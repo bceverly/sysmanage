@@ -4706,7 +4706,8 @@
       "tablet": "جهاز لوحي",
       "unknown": "غير معروف",
       "virtualAddress": "عنوان موجّه افتراضي",
-      "virtualMachine": "جهاز افتراضي"
+      "virtualMachine": "جهاز افتراضي",
+      "watch": "ساعة ذكية"
     },
     "nameSource": {
       "mdns": "mDNS",

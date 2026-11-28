@@ -23,6 +23,7 @@ export type DeviceType =
   | "phone"
   | "tablet"
   | "phone_or_tablet"
+  | "watch"
   | "camera"
   | "computer"
   | "network_equipment"

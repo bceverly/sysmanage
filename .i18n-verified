@@ -5148,6 +5148,7 @@ ar	cbdd0a9d3cc9c30d	model
 ar	cbe28437ee7d4283	human 'Child hosts' correctly rendered with glossary term for host
 ar	cbe3c241661f9a11	model
 ar	cbfc7cd36f8838e8	model
+ar	cbfe28b2f9f08729	human Hand-translated (Apple Watch device type), reviewed for meaning
 ar	cc0262f69b69d567	model
 ar	cc02f08bdfd0b607	model
 ar	cc0510d1378aee2f	model
@@ -6530,6 +6531,7 @@ de	029a43c753b44c4c	model
 de	029bab6ef6cb3d1b	model
 de	02baf2401cae5511	model
 de	02c030a9d0ffd859	model
+de	02cd1e36869792c8	human Hand-translated (Apple Watch device type), reviewed for meaning
 de	02da472602308de7	model
 de	02db39897e692619	model
 de	02dd8739565d5e34	model
@@ -17049,6 +17051,7 @@ es	ad7795892d5dc306	model
 es	ad78658610ec7ce9	model
 es	ada934f78f85d903	model
 es	adb6e7894ed5a180	model
+es	adb7058531d59224	human Hand-translated (Apple Watch device type), reviewed for meaning
 es	adb7b919af6729eb	model
 es	adc2735933bbe337	model
 es	add225be900f8597	model
@@ -22063,6 +22066,7 @@ fr	7434f9c4884da608	model
 fr	743bee416bdf219f	model
 fr	744ec2ddcb4716a4	model
 fr	745237ffd11eb97b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+fr	7459c02b72dc1028	human Hand-translated (Apple Watch device type), reviewed for meaning
 fr	745e6fa82acfeddd	model
 fr	7473a5d70151e442	model
 fr	74740b8885e2edbe	model
@@ -31541,6 +31545,7 @@ hi	f38375b63cc6d9d3	model
 hi	f3b108a861baba16	model
 hi	f3b3bfce72208f21	model
 hi	f3bf3915c3eb983a	model
+hi	f3bfdb5d872c0f91	human Hand-translated (Apple Watch device type), reviewed for meaning
 hi	f3c8efc0343c4463	model
 hi	f3ccbe701a011683	model
 hi	f3d2190b358b7ea6	model
@@ -32732,6 +32737,7 @@ it	22508b32c9250aa0	model
 it	225c1f19e99af9db	model
 it	2260a289b0da6f38	model
 it	22646b0d7ace1606	model
+it	22705e3c6c74a7cd	human Hand-translated (Apple Watch device type), reviewed for meaning
 it	227dfd6253131ae6	model
 it	22900850ef0f120f	model
 it	22998e2078aa8108	model
@@ -38784,6 +38790,7 @@ ja	16346bef7aa18325	model
 ja	1636f46f49d7f83e	model
 ja	16536b244b7a03c5	model
 ja	1656edb3668691b4	model
+ja	16573e778e754b26	human Hand-translated (Apple Watch device type), reviewed for meaning
 ja	165a210490bfd76f	model
 ja	166757ca461759f3	model
 ja	167a8f6f154d44b9	model
@@ -47743,6 +47750,7 @@ ko	7e8d9db11830234c	model
 ko	7e998a8768a538d0	model
 ko	7ea09586a2c0f58b	model
 ko	7eacf8a7b114e14e	model
+ko	7ead3aa498dca54d	human Hand-translated (Apple Watch device type), reviewed for meaning
 ko	7eb04ac7df01e741	model
 ko	7eb55b1132345377	model
 ko	7ec620ce450abb9a	model
@@ -52152,6 +52160,7 @@ nl	33597db8145e2aa6	model
 nl	3378e2e9382f6287	model
 nl	337ec243f262fb28	model
 nl	338aa8d88aff8f8d	model
+nl	338c361bb546ecf9	human Hand-translated (Apple Watch device type), reviewed for meaning
 nl	339d874ac689d223	model
 nl	33ab6f00fc2f4434	model
 nl	33b33e78c59df3c8	model
@@ -62937,6 +62946,7 @@ pt	e7581bdb24300fec	model
 pt	e7646896aec2ad1b	model
 pt	e7674366f4417abe	model
 pt	e76c2d4dc29a31c1	model
+pt	e76d6825c2e54f5f	human Hand-translated (Apple Watch device type), reviewed for meaning
 pt	e79733302c0e5790	model
 pt	e7aed0d021111ecc	model
 pt	e7b7e6ab22d560d4	model
@@ -66704,6 +66714,7 @@ ru	7cd0106f43e20869	model
 ru	7ce44d329240c26e	model
 ru	7ceed17ba13a3cab	model
 ru	7cfc446f6d1e261a	model
+ru	7d077639c9d63112	human Hand-translated (Apple Watch device type), reviewed for meaning
 ru	7d07dea5217a2694	model
 ru	7d14f8cc14de3fa6	model
 ru	7d217006b34cb0b2	model
@@ -72248,6 +72259,7 @@ zh_CN	58a0336d680830b2	model
 zh_CN	58a139c9f536a586	model
 zh_CN	58a84e7a36385e43	model
 zh_CN	58c1dfdfd6d9d3fe	model
+zh_CN	58ce7f765fb2daf3	human Hand-translated (Apple Watch device type), reviewed for meaning
 zh_CN	58daee99db01b69e	model
 zh_CN	58ee77f4522f40ce	model
 zh_CN	58f7119a5eddf652	model
@@ -81640,6 +81652,7 @@ zh_TW	d39b650324135d93	model
 zh_TW	d3df694fb424f388	model
 zh_TW	d3e87766bdbc7d23	model
 zh_TW	d3f427e9bd6f1aa5	model
+zh_TW	d3fbecf78ecba9cd	human Hand-translated (Apple Watch device type), reviewed for meaning
 zh_TW	d403e258c986a47f	model
 zh_TW	d41234a0c1fb74d1	model
 zh_TW	d413ed468fee22fb	model

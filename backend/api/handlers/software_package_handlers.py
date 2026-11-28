@@ -38,7 +38,8 @@ debug_logger = logging.getLogger("debug_logger")
 
 SOFTWARE_COLUMNS = ("package_name", "package_version", "package_manager",
                     "package_description", "architecture", "install_path",
-                    "channel", "revision", "confinement", "source_package")  # fmt: skip
+                    "channel", "revision", "confinement", "source_package",
+                    "source_version")  # fmt: skip
 
 
 def _software_row(package: dict) -> dict:
@@ -53,6 +54,7 @@ def _software_row(package: dict) -> dict:
         "revision": package.get("revision"),
         "confinement": package.get("confinement"),
         "source_package": package.get("source_package"),
+        "source_version": package.get("source_version"),
     }
 
 

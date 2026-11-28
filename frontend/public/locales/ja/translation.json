@@ -4706,7 +4706,8 @@
       "tablet": "タブレット",
       "unknown": "不明",
       "virtualAddress": "仮想ルーターアドレス",
-      "virtualMachine": "仮想マシン"
+      "virtualMachine": "仮想マシン",
+      "watch": "スマートウォッチ"
     },
     "nameSource": {
       "mdns": "mDNS",

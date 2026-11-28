@@ -4706,7 +4706,8 @@
       "tablet": "平板",
       "unknown": "未知",
       "virtualAddress": "虛擬路由器位址",
-      "virtualMachine": "虛擬機器"
+      "virtualMachine": "虛擬機器",
+      "watch": "智慧型手錶"
     },
     "nameSource": {
       "mdns": "mDNS",

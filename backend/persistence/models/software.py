@@ -116,6 +116,10 @@ class SoftwarePackage(Base):
     # The source package it was built from (Debian, RPM, Alpine): what those
     # distributions' advisories name (q110srcpkg).
     source_package = Column(String(255), nullable=True)
+    # That source package's version (Debian's ${source:Version}), which the
+    # advisories' fixed versions are in; a binary's own version can differ
+    # (libtalloc2 2.4.3+samba4.23.6 is samba 4.23.6) (q120srcver).
+    source_version = Column(String(255), nullable=True)
     confinement = Column(String(20), nullable=True)
     created_at = Column(DateTime, nullable=False)
     updated_at = Column(DateTime, nullable=False)

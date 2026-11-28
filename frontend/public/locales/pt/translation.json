@@ -4706,7 +4706,8 @@
       "tablet": "Tablet",
       "unknown": "Desconhecido",
       "virtualAddress": "Endereço de roteador virtual",
-      "virtualMachine": "Máquina virtual"
+      "virtualMachine": "Máquina virtual",
+      "watch": "Relógio inteligente"
     },
     "nameSource": {
       "mdns": "mDNS",

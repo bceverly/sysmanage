@@ -29,6 +29,7 @@ semantics must be stated, not assumed stable.
 All three tables are tenant data (tenant alembic chain), like ``host``.
 """
 
+import re
 import uuid
 from datetime import datetime, timezone
 
@@ -78,6 +79,34 @@ def hostname_entries(raw):
     return out
 
 
+# Apple devices answer mDNS under a fresh random name (a UUID) per service:
+# never chosen by anyone and never the same twice, so never shown.
+_RANDOM_NAME = re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE
+)
+# Names an OS gives every device of its kind (iOS sends "iPhone" in DHCP to
+# hide the owner's name) and 12-hex MAC-style labels: shown only when the
+# device has no name of its own.
+_GENERIC_NAMES = frozenset(
+    ("iphone", "ipad", "ipod", "watch", "android", "linux", "none", "localhost")
+)
+
+
+def _label(name):
+    return name.lower().split(".", 1)[0]
+
+
+def display_name(names):
+    """The name to show: the most trusted one that is the device's own
+    ("Lindas-iPhone-16-pro.local" over DHCP's "iPhone"), else the first."""
+    names = [e for e in names if not _RANDOM_NAME.match(_label(e["name"]))]
+    for entry in names:
+        label = _label(entry["name"])
+        if label not in _GENERIC_NAMES and not re.fullmatch(r"[0-9a-f]{12}", label):
+            return entry["name"]
+    return names[0]["name"] if names else None
+
+
 class DiscoveredAsset(Base):
     """One device seen on a segment, managed or not."""
 
@@ -124,7 +153,7 @@ class DiscoveredAsset(Base):
             "last_ip": self.last_ip,
             "ips": self.ips or [],
             "hostnames": names,
-            "display_name": names[0]["name"] if names else None,
+            "display_name": display_name(names),
             "evidence": self.evidence or {},
             "methods": self.methods or [],
             "vendor": self.vendor,

@@ -4706,7 +4706,8 @@
       "tablet": "태블릿",
       "unknown": "알 수 없음",
       "virtualAddress": "가상 라우터 주소",
-      "virtualMachine": "가상 머신"
+      "virtualMachine": "가상 머신",
+      "watch": "스마트워치"
     },
     "nameSource": {
       "mdns": "mDNS",

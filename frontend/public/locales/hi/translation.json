@@ -4706,7 +4706,8 @@
       "tablet": "टैबलेट",
       "unknown": "अज्ञात",
       "virtualAddress": "वर्चुअल राउटर पता",
-      "virtualMachine": "वर्चुअल मशीन"
+      "virtualMachine": "वर्चुअल मशीन",
+      "watch": "स्मार्टवॉच"
     },
     "nameSource": {
       "mdns": "mDNS",

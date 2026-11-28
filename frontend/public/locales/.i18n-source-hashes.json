@@ -606,6 +606,7 @@
   "assetDiscovery.type.unknown": "b764cdc0eab71374",
   "assetDiscovery.type.virtualAddress": "7bfc565e7caf2d88",
   "assetDiscovery.type.virtualMachine": "69f1754517781a6a",
+  "assetDiscovery.type.watch": "a71e757324467ccf",
   "assetDiscovery.unavailable.disabled": "2015e994de1cba16",
   "assetDiscovery.unavailable.notRoot": "27f855a6c221dc27",
   "assetDiscovery.unavailable.portInUse": "04da1d9589a5c5ff",
