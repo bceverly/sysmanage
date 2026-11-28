@@ -304,6 +304,27 @@ def _worst(cve_ids, cve_severity: Dict[str, Any]) -> Optional[str]:
     return max(ranked, key=_SEVERITY_RANK.get) if ranked else None
 
 
+def _advisory_values(record, adv_cols, dates, cve_severity) -> Dict[str, Any]:
+    """One advisory's columns, dates parsed; no severity takes its worst CVE's."""
+    values = _fit(
+        models.SharedAdvisory, {c: record.get(c) for c in adv_cols if c in record}
+    )
+    for field in dates & set(values):
+        values[field] = _when(values[field])
+    if not values.get("severity"):
+        values["severity"] = _worst(record.get("cves") or [], cve_severity)
+    return values
+
+
+def _advisory_packages(record, pkg_cols, row_id) -> List[Dict[str, Any]]:
+    return [
+        _fit(models.SharedAdvisoryPackage, dict(
+            {c: pkg.get(c) for c in pkg_cols if c in pkg}, id=uuid.uuid4(),
+            advisory_row_id=row_id))
+        for pkg in record.get("packages") or []
+    ]  # fmt: skip
+
+
 def _load_advisories(
     db: Session,
     records: List[Dict[str, Any]],
@@ -322,13 +343,7 @@ def _load_advisories(
     now = _now()
     new_rows, updates, packages, cves, ids = [], [], [], [], []
     for record in records:
-        values = _fit(
-            models.SharedAdvisory, {c: record.get(c) for c in adv_cols if c in record}
-        )
-        for field in dates & set(values):
-            values[field] = _when(values[field])
-        if not values.get("severity"):
-            values["severity"] = _worst(record.get("cves") or [], cve_severity)
+        values = _advisory_values(record, adv_cols, dates, cve_severity)
         key = (record.get("source"), record.get("advisory_id"))
         row_id = existing.get(key)
         if row_id is None:
@@ -338,12 +353,10 @@ def _load_advisories(
         else:
             updates.append(dict(values, id=row_id, updated_at=now))
         ids.append(row_id)
-        for pkg in record.get("packages") or []:
-            packages.append(_fit(models.SharedAdvisoryPackage, dict(
-                {c: pkg.get(c) for c in pkg_cols if c in pkg}, id=uuid.uuid4(), advisory_row_id=row_id)))  # fmt: skip
-        for cve in record.get("cves") or []:
-            cves.append({"id": uuid.uuid4(), "advisory_row_id": row_id, "cve_id": cve,
-                         "vulnerability_id": cves_known.get(cve)})  # fmt: skip
+        packages.extend(_advisory_packages(record, pkg_cols, row_id))
+        cves.extend({"id": uuid.uuid4(), "advisory_row_id": row_id, "cve_id": cve,
+                     "vulnerability_id": cves_known.get(cve)}
+                    for cve in record.get("cves") or [])  # fmt: skip
     _insert(db, models.SharedAdvisory, new_rows)
     if updates:
         db.bulk_update_mappings(models.SharedAdvisory, updates)

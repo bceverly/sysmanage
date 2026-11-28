@@ -48,9 +48,9 @@ const progressText = (progress: CloudCopyRun['progress'], t: TFunction): string 
             size: formatBytes(count('bytes_received')),
         });
     }
-    if (progress.dataset === undefined) return null;
+    if (typeof progress.dataset !== 'string') return null;
     return t('backups.cloudCopy.progress.upload', '{{dataset}}: {{size}} sent so far ({{done}} of {{total}} datasets done)', {
-        dataset: String(progress.dataset), size: formatBytes(count('bytes_uploaded')),
+        dataset: progress.dataset, size: formatBytes(count('bytes_uploaded')),
         done: count('datasets_done'), total: count('datasets_total'),
     });
 };
@@ -127,8 +127,12 @@ const CopyPanel: React.FC<{
         }
     };
 
-    const lock = copy.lock_verified === true ? t('backups.cloudCopy.lockOn', 'Object Lock on')
-        : copy.lock_verified === false ? t('backups.cloudCopy.lockOff', 'Object Lock OFF') : null;
+    let lock: string | null = null;
+    if (copy.lock_verified === true) lock = t('backups.cloudCopy.lockOn', 'Object Lock on');
+    else if (copy.lock_verified === false) lock = t('backups.cloudCopy.lockOff', 'Object Lock OFF');
+    const cost = copy.cost
+        ? ' ' + t('backups.cloudCopy.cost', '(about {{usd}} a month)', { usd: '$' + copy.cost.monthly_usd.toFixed(2) })
+        : '';
 
     return (
         <Stack spacing={1} sx={{ mb: 2 }}>
@@ -149,7 +153,7 @@ const CopyPanel: React.FC<{
                     when: copy.last_ok_at ? formatTime(copy.last_ok_at) : t('backups.cloudCopy.never', 'never'),
                     next: copy.enabled && copy.next_run_at ? formatTime(copy.next_run_at) : '-',
                 })}
-                {copy.cost ? ` ${t('backups.cloudCopy.cost', '(about {{usd}} a month)', { usd: `$${copy.cost.monthly_usd.toFixed(2)}` })}` : ''}
+                {cost}
             </Typography>
             <RunLine run={runs[0]} />
             {copy.last_error && <Alert severity="warning">{copy.last_error}</Alert>}
@@ -231,7 +235,7 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
     useEffect(load, [load, refreshKey, tick]);
     const refresh = useCallback(() => setTick(n => n + 1), []);
 
-    if (!data || !data.available) return null;
+    if (!data?.available) return null;
     if (!data.copies.length && !data.licensed) return null;
     const changed = () => {
         setOpen({ what: null, copy: null });

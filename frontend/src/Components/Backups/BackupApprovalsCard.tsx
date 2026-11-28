@@ -75,6 +75,15 @@ const BackupApprovalsCard: React.FC<{
 
   if (!licensed || !data) return null;
   const shown = data.requests.filter((r) => r.status === 'pending' || data.enabled);
+  // What a request restores: a fleet job's name, host count and paths, or one
+  // host's paths and snapshot.
+  const whatText = (r: RestoreRequest): string => {
+    if (r.kind !== 'fleet_restore') {
+      return t('backups.approvals.paths', '{{paths}} from {{snapshot}}', { paths: r.include.join(', '), snapshot: r.snapshot });
+    }
+    const what = t('backups.approvals.fleetWhat', '"{{name}}" over the files of {{count}} hosts', { name: r.name ?? '', count: r.hosts ?? 0 });
+    return r.include.length ? what + ': ' + r.include.join(', ') : what;
+  };
   const decide = (request: RestoreRequest) => {
     if (request.status !== 'pending') return null;
     if (request.requested_by === me) {
@@ -133,9 +142,7 @@ const BackupApprovalsCard: React.FC<{
               <TableRow key={r.id}>
                 <TableCell>{r.kind === 'fleet_restore' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
                 <TableCell>
-                  {r.kind === 'fleet_restore'
-                    ? `${t('backups.approvals.fleetWhat', '"{{name}}" over the files of {{count}} hosts', { name: r.name ?? '', count: r.hosts ?? 0 })}${r.include.length ? `: ${r.include.join(', ')}` : ''}`
-                    : t('backups.approvals.paths', '{{paths}} from {{snapshot}}', { paths: r.include.join(', '), snapshot: r.snapshot })}
+                  {whatText(r)}
                   {r.packages && <Chip size="small" sx={{ ml: 1 }} label={t('backups.approvals.packages', 'with packages')} />}
                 </TableCell>
                 <TableCell>{r.requested_by} ({formatTime(r.requested_at)})</TableCell>

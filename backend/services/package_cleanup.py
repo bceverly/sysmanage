@@ -17,7 +17,6 @@ Every request and result is a ``package_cleanup_run``; the agent's
 """
 
 import logging
-import re
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -35,7 +34,7 @@ queue_ops = QueueOperations()
 
 COMMAND = "package_cleanup"
 STATUSES = ("planned", "done", "refused", "failed", "unsupported", "boot_path_broken")
-_IMAGE = re.compile(r"^linux-image-(?:unsigned-)?(\d+\.\d+\.\d+-\d+.*)$")
+_IMAGE_PREFIXES = ("linux-image-unsigned-", "linux-image-")
 
 
 def _now() -> datetime:
@@ -63,10 +62,26 @@ def installed_kernels(db: Session, host) -> List[str]:
     )  # fmt: skip
     found = []
     for (name,) in names:
-        match = _IMAGE.match(name or "")
-        if match:
-            found.append(match.group(1))
+        release = _image_release(name or "")
+        if release:
+            found.append(release)
     return found
+
+
+def _image_release(name: str) -> Optional[str]:
+    """``6.8.0-139-generic`` from ``linux-image-[unsigned-]6.8.0-139-generic``:
+    a release that starts major.minor.patch-abi.  Plain string checks, not a
+    regular expression -- its ``.*`` after digits backtracked."""
+    prefix = next((p for p in _IMAGE_PREFIXES if name.startswith(p)), None)
+    if prefix is None:
+        return None
+    release = name[len(prefix) :]
+    version, dash, rest = release.partition("-")
+    parts = version.split(".")
+    if (dash and rest[:1].isdigit() and len(parts) == 3
+            and all(p.isdigit() for p in parts)):  # fmt: skip
+        return release
+    return None
 
 
 def request(

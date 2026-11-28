@@ -26,7 +26,7 @@ import json
 import re
 import urllib.parse
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
@@ -58,7 +58,8 @@ class OffsiteRefused(Exception):
 
 
 def now() -> datetime:
-    return datetime.utcnow()
+    """Naive UTC, as every column here is stored."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def engine():

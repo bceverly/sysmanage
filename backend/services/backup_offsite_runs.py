@@ -390,16 +390,8 @@ def _store_stream(
     return True
 
 
-def record_result(db: Session, host_id: Any, payload: Dict[str, Any]) -> None:
-    run = _run(db, host_id, payload)
-    if run is None or run.status not in offsite.PENDING:
-        return
-    status = payload.get("status")
-    run.status = status if status in _END else offsite.FAILED
-    run.finished_at = offsite.now()
-    errors = payload.get("errors") or []
-    run.message = "\n".join(str(e) for e in errors)[-_TEXT_LIMIT:] or None
-    copy = db.get(models.BackupOffsiteCopy, run.copy_id)
+def _record_moved(db: Session, run, payload: Dict[str, Any]) -> None:
+    """What the run moved: an upload's streams and bytes, a restore's bytes."""
     if run.action == offsite.UPLOAD:
         streams = payload.get("streams") or []
         stored = sum(
@@ -410,23 +402,41 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]) -> None:
         logger.info(
             "off-site run %s: %s, %d streams recorded", run.id, run.status, stored
         )
-    else:
-        if run.action == offsite.RESTORE:
-            run.bytes_moved = int(payload.get("bytes_received") or 0)
-        logger.info("off-site %s run %s: %s", run.action, run.id, run.status)
-    db.flush()
-    if copy is None:
         return
+    if run.action == offsite.RESTORE:
+        run.bytes_moved = int(payload.get("bytes_received") or 0)
+    logger.info("off-site %s run %s: %s", run.action, run.id, run.status)
+
+
+def _update_copy(copy, run, payload: Dict[str, Any]) -> None:
+    """The copy's own status after a check or an upload."""
     if run.action == offsite.CHECK and run.status == offsite.OK:
         copy.lock_verified = payload.get("object_lock")
         copy.checked_at = run.finished_at
-    if run.action in (offsite.CHECK, offsite.UPLOAD):
-        if run.status == offsite.OK:
-            copy.last_error = None
-            if run.action == offsite.UPLOAD:
-                copy.last_ok_at = run.finished_at
-        else:
-            copy.last_error = run.message or run.status
+    if run.action not in (offsite.CHECK, offsite.UPLOAD):
+        return
+    if run.status != offsite.OK:
+        copy.last_error = run.message or run.status
+        return
+    copy.last_error = None
+    if run.action == offsite.UPLOAD:
+        copy.last_ok_at = run.finished_at
+
+
+def record_result(db: Session, host_id: Any, payload: Dict[str, Any]) -> None:
+    run = _run(db, host_id, payload)
+    if run is None or run.status not in offsite.PENDING:
+        return
+    status = payload.get("status")
+    run.status = status if status in _END else offsite.FAILED
+    run.finished_at = offsite.now()
+    errors = payload.get("errors") or []
+    run.message = "\n".join(str(e) for e in errors)[-_TEXT_LIMIT:] or None
+    copy = db.get(models.BackupOffsiteCopy, run.copy_id)
+    _record_moved(db, run, payload)
+    db.flush()
+    if copy is not None:
+        _update_copy(copy, run, payload)
 
 
 def run_view(run: models.BackupOffsiteRun) -> Dict[str, Any]:

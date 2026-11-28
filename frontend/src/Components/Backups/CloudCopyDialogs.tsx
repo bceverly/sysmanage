@@ -51,7 +51,7 @@ export const CloudCopyDialog: React.FC<{
     onSaved: () => void;
 }> = ({ copy, overview, onClose, onSaved }) => {
     const { t } = useTranslation();
-    const start: CloudCopySettings = { ...(overview.defaults as CloudCopySettings), ...(copy?.settings ?? {}) };
+    const start: CloudCopySettings = { ...(overview.defaults as CloudCopySettings), ...copy?.settings };
     const freeTargets = overview.targets.filter(tg => !overview.copies.some(c => c.target_id === tg.id));
     const [targetId, setTargetId] = useState(copy?.target_id ?? freeTargets[0]?.id ?? '');
     const [bucket, setBucket] = useState(copy?.bucket ?? '');

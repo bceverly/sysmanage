@@ -30,7 +30,7 @@ import json
 import logging
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -209,7 +209,7 @@ def release(
 ) -> Dict[str, str]:
     """``{"access_key", "secret_key", "key"[, "session_token"]}`` for this
     host's own pending run, once."""
-    now = now or datetime.utcnow()
+    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
     run = run_for(db, host_id, run_id)
     _check_live(db, run, now)
     copy = db.get(models.BackupOffsiteCopy, run.copy_id)
