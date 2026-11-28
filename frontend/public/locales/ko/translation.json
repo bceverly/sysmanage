@@ -2344,8 +2344,6 @@
     "done": "완료",
     "enable": "MFA 활성화",
     "enabledTitle": "이중 인증: 활성화됨",
-    "enrollStep1": "1. 인증 앱을 열고 이 URI를 사용하여 새 계정을 추가하세요:",
-    "enrollStep1b": "또는 이 시크릿을 수동으로 입력하세요:",
     "enrollStep2": "2. 앱에 표시된 6자리 코드를 아래에 입력하여 확인하세요.",
     "enrollTitle": "이중 인증 설정",
     "invalidCode": "잘못된 코드입니다 -- 다시 시도하세요.",
@@ -2360,7 +2358,10 @@
     "regenerate": "백업 코드 재생성",
     "startError": "등록을 시작할 수 없습니다.",
     "statusError": "MFA 상태를 불러올 수 없습니다.",
-    "verifyAndEnroll": "확인 및 등록"
+    "verifyAndEnroll": "확인 및 등록",
+    "enrollScan": "1. 인증 앱으로 이 QR 코드를 스캔하세요.",
+    "enrollManual": "스캔할 수 없나요? 대신 앱에 이 키를 입력하세요:",
+    "qrLabel": "인증 앱용 QR 코드"
   },
   "migrationCompat": {
     "currently": "현재:",

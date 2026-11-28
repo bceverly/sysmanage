@@ -8,7 +8,8 @@
  * Drives four UI states:
  *
  *   1. Not enrolled -- "Enable MFA" button.
- *   2. Enrolling   -- secret + provisioning URI + first-code field.
+ *   2. Enrolling   -- QR code of the provisioning URI (the key typed by
+ *                    hand as a fallback) + first-code field.
  *   3. Enrolled    -- status summary + buttons to disable / regenerate
  *                    backup codes.
  *   4. Codes-shown -- backup codes panel after enroll/regenerate; user
@@ -38,6 +39,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { QRCodeSVG } from 'qrcode.react';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import KeyIcon from '@mui/icons-material/Key';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +55,11 @@ import {
 } from '../Services/mfa';
 import { appLocale } from '../utils/locale';
 import AsyncButton from './AsyncButton';
+
+/** The base32 key in groups of four, as authenticator apps show it: easier
+ *  to read off a screen and type.  Apps ignore the spaces. */
+export const groupSecret = (secret: string): string =>
+  (secret.replace(/\s+/g, '').match(/.{1,4}/g) || []).join(' ');
 
 const MfaEnrollmentCard: React.FC = () => {
   const { t } = useTranslation();
@@ -244,24 +251,30 @@ const MfaEnrollmentCard: React.FC = () => {
           </Stack>
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
           <Typography variant="body2" sx={{ mb: 1 }}>
-            {t('mfa.enrollStep1', '1. Open your authenticator app and add a new account using this URI:')}
+            {t('mfa.enrollScan', '1. Scan this QR code with your authenticator app.')}
           </Typography>
+          {/* Drawn here, in the browser: the secret never goes to a QR service.
+              Always dark on white with a quiet zone, which phone cameras need
+              even in dark mode. */}
           <Box
-            sx={{
-              fontFamily: 'monospace',
-              fontSize: '0.85rem',
-              wordBreak: 'break-all',
-              backgroundColor: 'gray.100',
-              p: 1.5,
-              borderRadius: 1,
-              mb: 2,
-            }}
+            sx={{ display: 'inline-block', backgroundColor: '#fff', p: 1, borderRadius: 1, mb: 2 }}
           >
-            {enrollData.provisioning_uri}
+            <QRCodeSVG
+              value={enrollData.provisioning_uri}
+              size={192}
+              marginSize={2}
+              bgColor="#ffffff"
+              fgColor="#000000"
+              title={t('mfa.qrLabel', 'QR code for your authenticator app')}
+              role="img"
+              aria-label={t('mfa.qrLabel', 'QR code for your authenticator app')}
+            />
           </Box>
-          <Typography variant="body2" sx={{ mb: 1 }}>
-            {t('mfa.enrollStep1b', 'Or enter this secret manually:')}{' '}
-            <strong style={{ fontFamily: 'monospace' }}>{enrollData.secret}</strong>
+          <Typography variant="body2" sx={{ mb: 2 }}>
+            {t('mfa.enrollManual', "Can't scan it? Enter this key in the app instead:")}{' '}
+            <strong style={{ fontFamily: 'monospace', wordBreak: 'break-all' }}>
+              {groupSecret(enrollData.secret)}
+            </strong>
           </Typography>
           <Typography variant="body2" sx={{ mb: 2 }}>
             {t('mfa.enrollStep2', '2. Enter the 6-digit code your app shows below to confirm.')}

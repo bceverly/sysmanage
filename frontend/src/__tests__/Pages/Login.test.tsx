@@ -250,7 +250,7 @@ describe('Login page (password and two-factor flow)', () => {
       expect(screen.getByRole('button', { name: 'Verify' })).toBeDisabled();
       vi.mocked(api.post).mockResolvedValueOnce({ data: { Authorization: 'h.tok-mfa.s' } });
       await submitCode(' 123456 ');
-      expect(api.post).toHaveBeenLastCalledWith('/api/v1/auth/mfa/verify', {
+      expect(api.post).toHaveBeenLastCalledWith('/api/auth/mfa/verify', {
         pending_token: 'pend-1',
         code: '123456',
       });

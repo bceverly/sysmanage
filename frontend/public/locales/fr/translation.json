@@ -2344,8 +2344,6 @@
     "done": "Terminé",
     "enable": "Activer MFA",
     "enabledTitle": "Authentification à deux facteurs : activée",
-    "enrollStep1": "1. Ouvrez votre application d'authentification et ajoutez un nouveau compte avec cet URI :",
-    "enrollStep1b": "Ou saisissez ce secret manuellement :",
     "enrollStep2": "2. Saisissez le code à 6 chiffres affiché par votre application pour confirmer.",
     "enrollTitle": "Configurer l'authentification à deux facteurs",
     "invalidCode": "Code invalide -- veuillez réessayer.",
@@ -2360,7 +2358,10 @@
     "regenerate": "Régénérer les codes de secours",
     "startError": "Impossible de démarrer l'inscription.",
     "statusError": "Impossible de charger le statut MFA.",
-    "verifyAndEnroll": "Vérifier et inscrire"
+    "verifyAndEnroll": "Vérifier et inscrire",
+    "enrollScan": "1. Scannez ce code QR avec votre application d'authentification.",
+    "enrollManual": "Impossible de le scanner ? Saisissez plutôt cette clé dans l'application :",
+    "qrLabel": "Code QR pour votre application d'authentification"
   },
   "migrationCompat": {
     "currently": "actuellement à",

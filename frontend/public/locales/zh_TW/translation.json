@@ -2344,8 +2344,6 @@
     "done": "完成",
     "enable": "啟用 MFA",
     "enabledTitle": "雙重驗證：已啟用",
-    "enrollStep1": "1. 開啟您的驗證應用程式，並使用此 URI 新增新帳戶：",
-    "enrollStep1b": "或手動輸入此密鑰：",
     "enrollStep2": "2. 輸入應用程式顯示的 6 位數程式碼以確認。",
     "enrollTitle": "設定雙重驗證",
     "invalidCode": "程式碼無效 -- 請重試。",
@@ -2360,7 +2358,10 @@
     "regenerate": "重新產生備用碼",
     "startError": "無法開始註冊。",
     "statusError": "無法載入 MFA 狀態。",
-    "verifyAndEnroll": "驗證並註冊"
+    "verifyAndEnroll": "驗證並註冊",
+    "enrollScan": "1. 使用驗證器應用程式掃描此 QR 碼。",
+    "enrollManual": "無法掃描？請改為在應用程式中輸入此金鑰：",
+    "qrLabel": "驗證器應用程式的 QR 碼"
   },
   "migrationCompat": {
     "currently": "目前為",

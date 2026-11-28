@@ -2344,8 +2344,6 @@
     "done": "Fertig",
     "enable": "MFA aktivieren",
     "enabledTitle": "Zwei-Faktor-Authentifizierung: aktiviert",
-    "enrollStep1": "1. Öffnen Sie Ihre Authenticator-App und fügen Sie ein neues Konto mit dieser URI hinzu:",
-    "enrollStep1b": "Oder geben Sie dieses Secret manuell ein:",
     "enrollStep2": "2. Geben Sie den 6-stelligen Code aus Ihrer App zur Bestätigung ein.",
     "enrollTitle": "Zwei-Faktor-Authentifizierung einrichten",
     "invalidCode": "Ungültiger Code -- bitte erneut versuchen.",
@@ -2360,7 +2358,10 @@
     "regenerate": "Backup-Codes neu generieren",
     "startError": "Registrierung konnte nicht gestartet werden.",
     "statusError": "MFA-Status konnte nicht geladen werden.",
-    "verifyAndEnroll": "Bestätigen & registrieren"
+    "verifyAndEnroll": "Bestätigen & registrieren",
+    "enrollScan": "1. Scannen Sie diesen QR-Code mit Ihrer Authenticator-App.",
+    "enrollManual": "Scannen nicht möglich? Geben Sie stattdessen diesen Schlüssel in der App ein:",
+    "qrLabel": "QR-Code für Ihre Authenticator-App"
   },
   "migrationCompat": {
     "currently": "aktuell bei",

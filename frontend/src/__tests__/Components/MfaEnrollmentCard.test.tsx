@@ -27,7 +27,7 @@ import {
   disableMfa,
   regenerateBackupCodes,
 } from "../../Services/mfa";
-import MfaEnrollmentCard from "../../Components/MfaEnrollmentCard";
+import MfaEnrollmentCard, { groupSecret } from "../../Components/MfaEnrollmentCard";
 
 const NOT_ENROLLED = {
   enrolled: false,
@@ -103,6 +103,23 @@ describe("MfaEnrollmentCard", () => {
       await screen.findByText("Set up Two-Factor Authentication"),
     ).toBeInTheDocument();
     expect(enrollStart).toHaveBeenCalled();
+  });
+
+  test("the setup step shows a QR code of the URI and the key to type instead", async () => {
+    const { container } = render(<MfaEnrollmentCard />);
+    fireEvent.click(await screen.findByRole("button", { name: "Enable MFA" }));
+    const qr = await screen.findByRole("img", { name: "QR code for your authenticator app" });
+    expect(qr.tagName.toLowerCase()).toBe("svg");
+    expect(container.querySelectorAll("svg path").length).toBeGreaterThan(0);
+    // the URI is in the code, not printed for anyone to type
+    expect(screen.queryByText("otpauth://totp/SysManage:ana")).not.toBeInTheDocument();
+    expect(screen.getByText("SECR ET12 3")).toBeInTheDocument();
+  });
+
+  test("the key is shown in groups of four", () => {
+    expect(groupSecret("JBSWY3DPEHPK3PXP")).toBe("JBSW Y3DP EHPK 3PXP");
+    expect(groupSecret(" JBSW Y3DP ")).toBe("JBSW Y3DP");
+    expect(groupSecret("")).toBe("");
   });
 
   test("reports a failure to start enrollment", async () => {

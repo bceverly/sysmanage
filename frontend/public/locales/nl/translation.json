@@ -2344,8 +2344,6 @@
     "done": "Klaar",
     "enable": "MFA inschakelen",
     "enabledTitle": "Tweefactorauthenticatie: ingeschakeld",
-    "enrollStep1": "1. Open uw authenticator-app en voeg een nieuwe account toe met deze URI:",
-    "enrollStep1b": "Of voer dit secret handmatig in:",
     "enrollStep2": "2. Voer de 6-cijferige code uit uw app in ter bevestiging.",
     "enrollTitle": "Tweefactorauthenticatie instellen",
     "invalidCode": "Ongeldige code -- probeer opnieuw.",
@@ -2360,7 +2358,10 @@
     "regenerate": "Back-upcodes opnieuw genereren",
     "startError": "Registratie kon niet worden gestart.",
     "statusError": "MFA-status kon niet worden geladen.",
-    "verifyAndEnroll": "Verifiëren & inschrijven"
+    "verifyAndEnroll": "Verifiëren & inschrijven",
+    "enrollScan": "1. Scan deze QR-code met uw authenticator-app.",
+    "enrollManual": "Lukt scannen niet? Voer dan deze sleutel in de app in:",
+    "qrLabel": "QR-code voor uw authenticator-app"
   },
   "migrationCompat": {
     "currently": "momenteel op",

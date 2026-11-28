@@ -2344,8 +2344,6 @@
     "done": "完了",
     "enable": "MFA を有効化",
     "enabledTitle": "二要素認証: 有効",
-    "enrollStep1": "1. 認証アプリを開き、この URI を使用して新しいアカウントを追加します:",
-    "enrollStep1b": "またはこのシークレットを手動で入力します:",
     "enrollStep2": "2. アプリに表示される 6 桁のコードを下に入力して確認します。",
     "enrollTitle": "二要素認証の設定",
     "invalidCode": "無効なコードです -- 再試行してください。",
@@ -2360,7 +2358,10 @@
     "regenerate": "バックアップコードを再生成",
     "startError": "登録を開始できませんでした。",
     "statusError": "MFA の状態を読み込めませんでした。",
-    "verifyAndEnroll": "確認して登録"
+    "verifyAndEnroll": "確認して登録",
+    "enrollScan": "1. 認証アプリでこの QR コードをスキャンします。",
+    "enrollManual": "スキャンできない場合は、代わりにこのキーをアプリに入力します:",
+    "qrLabel": "認証アプリ用の QR コード"
   },
   "migrationCompat": {
     "currently": "現在",

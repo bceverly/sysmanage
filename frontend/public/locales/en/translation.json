@@ -2363,8 +2363,6 @@
     "done": "Done",
     "enable": "Enable MFA",
     "enabledTitle": "Two-Factor Authentication: Enabled",
-    "enrollStep1": "1. Open your authenticator app and add a new account using this URI:",
-    "enrollStep1b": "Or enter this secret manually:",
     "enrollStep2": "2. Enter the 6-digit code your app shows below to confirm.",
     "enrollTitle": "Set up Two-Factor Authentication",
     "invalidCode": "Invalid code -- please try again.",
@@ -2379,7 +2377,10 @@
     "regenerate": "Regenerate backup codes",
     "startError": "Could not start enrollment.",
     "statusError": "Could not load MFA status.",
-    "verifyAndEnroll": "Verify & Enroll"
+    "verifyAndEnroll": "Verify & Enroll",
+    "enrollScan": "1. Scan this QR code with your authenticator app.",
+    "enrollManual": "Can't scan it? Enter this key in the app instead:",
+    "qrLabel": "QR code for your authenticator app"
   },
   "migrationCompat": {
     "currently": "currently at",

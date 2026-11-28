@@ -2344,8 +2344,6 @@
     "done": "完成",
     "enable": "启用 MFA",
     "enabledTitle": "双因素身份验证：已启用",
-    "enrollStep1": "1. 打开您的身份验证应用，并使用此 URI 添加新账户：",
-    "enrollStep1b": "或手动输入此密钥：",
     "enrollStep2": "2. 输入应用显示的 6 位代码以确认。",
     "enrollTitle": "设置双因素身份验证",
     "invalidCode": "代码无效 -- 请重试。",
@@ -2360,7 +2358,10 @@
     "regenerate": "重新生成备用代码",
     "startError": "无法开始注册。",
     "statusError": "无法加载 MFA 状态。",
-    "verifyAndEnroll": "验证并注册"
+    "verifyAndEnroll": "验证并注册",
+    "enrollScan": "1. 使用身份验证器应用扫描此二维码。",
+    "enrollManual": "无法扫描？请改为在应用中输入此密钥：",
+    "qrLabel": "身份验证器应用的二维码"
   },
   "migrationCompat": {
     "currently": "当前为",

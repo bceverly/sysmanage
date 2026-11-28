@@ -2344,8 +2344,6 @@
     "done": "Listo",
     "enable": "Activar MFA",
     "enabledTitle": "Autenticación de dos factores: activada",
-    "enrollStep1": "1. Abra su aplicación autenticadora y agregue una nueva cuenta usando este URI:",
-    "enrollStep1b": "O ingrese este secreto manualmente:",
     "enrollStep2": "2. Ingrese el código de 6 dígitos que muestra su aplicación para confirmar.",
     "enrollTitle": "Configurar autenticación de dos factores",
     "invalidCode": "Código no válido -- inténtelo de nuevo.",
@@ -2360,7 +2358,10 @@
     "regenerate": "Regenerar códigos de respaldo",
     "startError": "No se pudo iniciar el registro.",
     "statusError": "No se pudo cargar el estado de MFA.",
-    "verifyAndEnroll": "Verificar y registrar"
+    "verifyAndEnroll": "Verificar y registrar",
+    "enrollScan": "1. Escanee este código QR con su aplicación de autenticación.",
+    "enrollManual": "¿No puede escanearlo? Introduzca esta clave en la aplicación:",
+    "qrLabel": "Código QR para su aplicación de autenticación"
   },
   "migrationCompat": {
     "currently": "actualmente en",

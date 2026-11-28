@@ -56,7 +56,7 @@ describe('MFA API Service', () => {
       const result = await getMfaStatus();
 
       expect(result).toEqual(status);
-      expect(axiosInstance.get).toHaveBeenCalledWith('/api/v1/auth/mfa/status');
+      expect(axiosInstance.get).toHaveBeenCalledWith('/api/auth/mfa/status');
     });
 
     it('rethrows on failure', async () => {
@@ -78,7 +78,7 @@ describe('MFA API Service', () => {
       const result = await enrollStart();
 
       expect(result).toEqual(data);
-      expect(axiosInstance.post).toHaveBeenCalledWith('/api/v1/auth/mfa/enroll/start', {});
+      expect(axiosInstance.post).toHaveBeenCalledWith('/api/auth/mfa/enroll/start', {});
     });
 
     it('rethrows on failure', async () => {
@@ -98,7 +98,7 @@ describe('MFA API Service', () => {
       const result = await enrollComplete('123456');
 
       expect(result).toEqual(data);
-      expect(axiosInstance.post).toHaveBeenCalledWith('/api/v1/auth/mfa/enroll/complete', {
+      expect(axiosInstance.post).toHaveBeenCalledWith('/api/auth/mfa/enroll/complete', {
         code: '123456',
       });
     });
@@ -117,7 +117,7 @@ describe('MFA API Service', () => {
       const result = await disableMfa('pw');
 
       expect(result).toEqual(data);
-      expect(axiosInstance.post).toHaveBeenCalledWith('/api/v1/auth/mfa/disable', {
+      expect(axiosInstance.post).toHaveBeenCalledWith('/api/auth/mfa/disable', {
         password: 'pw',
       });
     });
@@ -140,7 +140,7 @@ describe('MFA API Service', () => {
 
       expect(result).toEqual(data);
       expect(axiosInstance.post).toHaveBeenCalledWith(
-        '/api/v1/auth/mfa/backup-codes/regenerate',
+        '/api/auth/mfa/backup-codes/regenerate',
         { code: '654321' },
       );
     });
@@ -166,7 +166,7 @@ describe('MFA API Service', () => {
       const result = await getMfaSettings();
 
       expect(result).toEqual(settings);
-      expect(axiosInstance.get).toHaveBeenCalledWith('/api/v1/settings/mfa');
+      expect(axiosInstance.get).toHaveBeenCalledWith('/api/settings/mfa');
     });
 
     it('rethrows on failure', async () => {
@@ -191,7 +191,7 @@ describe('MFA API Service', () => {
       const result = await updateMfaSettings(patch);
 
       expect(result).toEqual(updated);
-      expect(axiosInstance.put).toHaveBeenCalledWith('/api/v1/settings/mfa', patch);
+      expect(axiosInstance.put).toHaveBeenCalledWith('/api/settings/mfa', patch);
     });
 
     it('rethrows on failure', async () => {
