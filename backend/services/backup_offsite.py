@@ -376,7 +376,8 @@ def view(db: Session, copy: models.BackupOffsiteCopy) -> Dict[str, Any]:
         "key_id": current.key_id if current else None,
         "datasets": sorted(datasets.values(), key=lambda d: d["dataset"]),
         "bytes_stored": stored, "licensed": module is not None,
-        "overdue": overdue(copy),
+        "overdue": overdue(copy, db=db),
+        "host_datasets": host_datasets(db, copy),
     }  # fmt: skip
     if module is not None:
         normalized = module.offsite_settings(settings)
@@ -386,17 +387,136 @@ def view(db: Session, copy: models.BackupOffsiteCopy) -> Dict[str, Any]:
 
 
 OVERDUE_HOURS = 48
+PROGRESS_HOURS = 6
 
 
-def overdue(copy: models.BackupOffsiteCopy, at: Optional[datetime] = None) -> bool:
-    """No good upload in two days on a copy that is on (24.6-style alert)."""
+def progressing(db: Session, copy: models.BackupOffsiteCopy,
+                at: Optional[datetime] = None) -> bool:  # fmt: skip
+    """A run of the copy is going and reported progress lately.  A first full
+    of a large store takes days (production's 1.2 TB, 2026-11-27); while it
+    moves, the copy is not overdue."""
+    run = (
+        db.query(models.BackupOffsiteRun)
+        .filter(models.BackupOffsiteRun.copy_id == copy.id,
+                models.BackupOffsiteRun.status.in_(PENDING))  # fmt: skip
+        .first()
+    )
+    if run is None:
+        return False
+    try:
+        seen = json.loads(run.progress or "{}").get("seen_at")
+        heard = datetime.fromisoformat(seen) if seen else None
+    except (ValueError, TypeError, AttributeError):
+        heard = None
+    heard = heard or run.started_at or run.queued_at
+    return (
+        heard is not None
+        and ((at or now()) - heard).total_seconds() <= PROGRESS_HOURS * 3600
+    )
+
+
+def overdue(copy: models.BackupOffsiteCopy, at: Optional[datetime] = None,
+            db: Optional[Session] = None) -> bool:  # fmt: skip
+    """No good upload in two days on a copy that is on (24.6-style alert) --
+    unless, given ``db``, a run is going and making progress."""
     if not copy.enabled:
         return False
     since = copy.last_ok_at or copy.created_at
-    return (
+    late = (
         since is not None
         and ((at or now()) - since).total_seconds() > OVERDUE_HOURS * 3600
     )
+    return late and not (db is not None and progressing(db, copy, at))
+
+
+def attention(db: Session, copy: models.BackupOffsiteCopy,
+              at: Optional[datetime] = None) -> List[str]:  # fmt: skip
+    """What an alert says about a copy that is on: ``cloud_copy_failed`` (its
+    last check or upload failed), ``cloud_copy_overdue``."""
+    if not copy.enabled:
+        return []
+    found = ["cloud_copy_failed"] if copy.last_error else []
+    if overdue(copy, at, db):
+        found.append("cloud_copy_overdue")
+    return found
+
+
+MAX_HOST_DATASETS = 500
+
+
+def _bytes(value: Any) -> int:
+    return (
+        value
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0
+        else 0
+    )
+
+
+def note_host_datasets(copy: models.BackupOffsiteCopy, reported: Any) -> None:
+    """Keep the storage host's dataset list from a check or upload result
+    (agents from before it send none: the last list stays)."""
+    if not isinstance(reported, list):
+        return
+    kept = []
+    for item in reported[:MAX_HOST_DATASETS]:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            continue
+        kept.append({
+            "name": item["name"][:255],
+            "used": _bytes(item.get("used")),
+            "send_bytes": _bytes(item.get("send_bytes")),
+            "mountpoint": str(item.get("mountpoint") or "")[:1024],
+        })  # fmt: skip
+    copy.host_datasets = json.dumps(kept)
+    copy.host_datasets_at = now()
+
+
+def _in_copy(
+    name: str, root: Optional[str], exclude: List[str], include: List[str]
+) -> bool:
+    """Whether the copy takes ``name`` -- the agent's own rule (datasets.chosen):
+    the storage dataset and all under it, plus ``include``, minus ``exclude``
+    and everything under an excluded one."""
+    if any(name == d or name.startswith(d + "/") for d in exclude):
+        return False
+    under_root = root is not None and (name == root or name.startswith(root + "/"))
+    return under_root or name in include
+
+
+def host_datasets(
+    db: Session, copy: models.BackupOffsiteCopy
+) -> Optional[Dict[str, Any]]:
+    """The storage host's datasets, each with whether the copy takes it and,
+    with Professional+, what one full copy of it would cost a month in the
+    copy's storage class -- shown BEFORE an operator adds one.  None until an
+    agent has reported them."""
+    try:
+        listed = json.loads(copy.host_datasets) if copy.host_datasets else None
+    except ValueError:
+        listed = None
+    if not isinstance(listed, list):
+        return None
+    target = db.get(models.BackupTarget, copy.target_id)
+    path = ((target.storage_path or "") if target is not None else "").rstrip(
+        "/"
+    ) or "/"
+    root = next((d["name"] for d in listed if (d.get("mountpoint") or "").rstrip("/") == path),
+                None)  # fmt: skip
+    settings = settings_of(copy)
+    exclude = [str(d) for d in settings.get("exclude") or []]
+    include = [str(d) for d in settings.get("include") or []]
+    module = engine()
+    normalized = module.offsite_settings(settings) if module is not None else None
+    rows = []
+    for item in listed:
+        row = dict(item, in_copy=_in_copy(item["name"], root, exclude, include))
+        if module is not None:
+            row["monthly_usd"] = module.offsite_cost(
+                normalized, copy.storage_class, item.get("send_bytes") or 0
+            )["monthly_usd"]
+        rows.append(row)
+    return {"reported_at": _iso(copy.host_datasets_at), "storage_dataset": root,
+            "datasets": rows}  # fmt: skip
 
 
 def _iso(value: Optional[datetime]) -> Optional[str]:

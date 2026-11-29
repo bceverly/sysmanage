@@ -43,3 +43,23 @@ def test_a_generic_name_is_still_shown_when_it_is_all_there_is():
 
 def test_the_most_trusted_own_name_wins():
     assert display_name([_n("desk7", "dhcp"), _n("desk7-old.local")]) == "desk7"
+
+
+def test_reverse_dns_never_beats_a_devices_own_name():
+    # the Watch got opensuse's old address, and its PTR with it
+    names = [_n("Watch", "dhcp"), _n("opensuse.theeverlys.com", "ptr")]
+    assert display_name(names) == "Watch"
+    assert (
+        display_name([_n("opensuse.theeverlys.com", "ptr")])
+        == "opensuse.theeverlys.com"
+    )
+
+
+def test_the_device_name_is_what_it_calls_its_services():
+    from backend.persistence.models.asset_discovery import (  # pylint: disable=import-outside-toplevel
+        device_name,
+    )
+
+    evidence = {"mdns_instances": ["HP Color LaserJet MFP M477fnw (DE2F63)"]}
+    assert device_name(evidence) == "HP Color LaserJet MFP M477fnw (DE2F63)"
+    assert device_name({}) is None and device_name(None) is None

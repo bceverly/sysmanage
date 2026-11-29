@@ -88,4 +88,15 @@ describe('device hostnames', () => {
             '55:00:00:00:00:05', 'ff:00:00:00:00:01', '00:00:00:00:00:09',
         ]);
     });
+
+    test('the name it gives its services is shown above its host name', () => {
+        // production 2026-11-29: the printer people know by its print-dialog name
+        table([device('d4:6a:6a:9d:68:db', {
+            display_name: 'npide2f63.theeverlys.lan',
+            device_name: 'HP Color LaserJet MFP M477fnw (DE2F63)',
+            hostnames: [{ name: 'npide2f63.theeverlys.lan', source: 'dhcp_fqdn', seen_at: null }],
+        })]);
+        expect(screen.getByText('HP Color LaserJet MFP M477fnw (DE2F63)')).toBeInTheDocument();
+        expect(screen.getByTestId('device-name').textContent).toBe('npide2f63.theeverlys.lan');
+    });
 });

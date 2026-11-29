@@ -96,15 +96,36 @@ def _label(name):
     return name.lower().split(".", 1)[0]
 
 
+def _generic(label):
+    return label in _GENERIC_NAMES or bool(re.fullmatch(r"[0-9a-f]{12}", label))
+
+
 def display_name(names):
-    """The name to show: the most trusted one that is the device's own
-    ("Lindas-iPhone-16-pro.local" over DHCP's "iPhone"), else the first."""
+    """The name to show.  A device's OWN names (what it sent in DHCP, mDNS,
+    NetBIOS or LLMNR) come first -- its own real name ("Lindas-iPhone-16-pro"
+    over DHCP's "iPhone"), then its own generic one -- and only then reverse
+    DNS, which names the ADDRESS: a DHCP address handed to a new device keeps
+    the old owner's PTR (production, 2026-11-29: an Apple Watch shown as
+    "opensuse.theeverlys.com")."""
     names = [e for e in names if not _RANDOM_NAME.match(_label(e["name"]))]
-    for entry in names:
-        label = _label(entry["name"])
-        if label not in _GENERIC_NAMES and not re.fullmatch(r"[0-9a-f]{12}", label):
-            return entry["name"]
-    return names[0]["name"] if names else None
+    own = [e for e in names if e.get("source") != "ptr"]
+    for group in ([e for e in own if not _generic(_label(e["name"]))], own, names):
+        if group:
+            return group[0]["name"]
+    return None
+
+
+def device_name(evidence):
+    """The name a device gives its mDNS services -- what a print dialog or an
+    AirPlay menu shows -- or None (2026-11-29: the printer people know as
+    "HP Color LaserJet MFP M477fnw" showed only as NPIDE2F63)."""
+    names = (
+        (evidence or {}).get("mdns_instances") if isinstance(evidence, dict) else None
+    )
+    for name in names or []:
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+    return None
 
 
 class DiscoveredAsset(Base):
@@ -154,6 +175,8 @@ class DiscoveredAsset(Base):
             "ips": self.ips or [],
             "hostnames": names,
             "display_name": display_name(names),
+            # What the device calls its services (a print dialog's name).
+            "device_name": device_name(self.evidence),
             "evidence": self.evidence or {},
             "methods": self.methods or [],
             "vendor": self.vendor,

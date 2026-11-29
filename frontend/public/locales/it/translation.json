@@ -4162,7 +4162,10 @@
       "approveWarning": "Approvando, questa modifica viene applicata all'host con privilegi di amministratore alla sua prossima finestra di manutenzione (subito se non ne ha).",
       "reject": "Rifiuta",
       "approve": "Approva",
-      "statusColumn": "Stato"
+      "statusColumn": "Stato",
+      "withdrawnCount": "Ritirate perché il rilievo è scomparso: {{count}}",
+      "showWithdrawn": "Mostrale",
+      "hideWithdrawn": "Nascondile"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} host valutati su {{total}}",
@@ -4247,7 +4250,17 @@
         "name": "Postura SysManage"
       }
     },
-    "noThreatModel": "I controlli di postura a livello di installazione non vengono valutati finché non descrivi la tua installazione. Bastano pochi minuti."
+    "noThreatModel": "I controlli di postura a livello di installazione non vengono valutati finché non descrivi la tua installazione. Bastano pochi minuti.",
+    "check": {
+      "loadFailed": "Impossibile caricare i dettagli di questo controllo.",
+      "notInScan": "Questo controllo non è nell'ultima scansione di conformità dell'host.",
+      "why": "Perché è importante",
+      "found": "Rilevato su questo host",
+      "expected": "Atteso",
+      "fix": "Come correggerlo",
+      "copy": "Copia il comando",
+      "copied": "Copiato"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Scongelamento: {{ready}} di {{total}} parti pronte",
         "upload": "{{dataset}}: {{size}} inviati finora ({{done}} di {{total}} dataset completati)"
       },
-      "rotated": "Nuova chiave {{key}} creata. Il prossimo caricamento sarà una copia completa con questa chiave. Esporta di nuovo le chiavi: un'esportazione precedente non contiene questa chiave."
+      "rotated": "Nuova chiave {{key}} creata. Il prossimo caricamento sarà una copia completa con questa chiave. Esporta di nuovo le chiavi: un'esportazione precedente non contiene questa chiave.",
+      "others": {
+        "none": "Controlla il bucket per elencare gli altri dataset dell'host di archiviazione e quanto costerebbe ciascuno.",
+        "title": "Altri dataset sull'host di archiviazione",
+        "reported": "Come li ha segnalati l'host di archiviazione {{when}}. Ogni copia completa conservata viene addebitata di nuovo.",
+        "allIn": "Tutti i dataset dell'host di archiviazione sono già nella copia.",
+        "cost": "{{size}}, circa {{usd}} al mese per ogni copia completa",
+        "add": "Aggiungi"
+      },
+      "restoreOnto": "Ripristina su",
+      "restoreOntoHelp": "Un altro host quando l'host di archiviazione e il suo pool sono persi: la macchina reinstallata.",
+      "ownHost": "L'host di archiviazione della copia"
     }
   },
   "cloudBackup": {

@@ -4162,7 +4162,10 @@
       "approveWarning": "Bij goedkeuring wordt deze wijziging met beheerdersrechten op de host toegepast, tijdens het volgende onderhoudsvenster (direct als er geen is).",
       "reject": "Afwijzen",
       "approve": "Goedkeuren",
-      "statusColumn": "Status"
+      "statusColumn": "Status",
+      "withdrawnCount": "Ingetrokken omdat de bevinding verdween: {{count}}",
+      "showWithdrawn": "Tonen",
+      "hideWithdrawn": "Verbergen"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} van {{total}} hosts beoordeeld",
@@ -4247,7 +4250,17 @@
         "name": "SysManage-beveiligingsstatus"
       }
     },
-    "noThreatModel": "Postuurcontroles voor de hele installatie worden pas beoordeeld als u uw installatie hebt beschreven. Dat kost maar een paar minuten."
+    "noThreatModel": "Postuurcontroles voor de hele installatie worden pas beoordeeld als u uw installatie hebt beschreven. Dat kost maar een paar minuten.",
+    "check": {
+      "loadFailed": "De details van deze controle konden niet worden geladen.",
+      "notInScan": "Deze controle zit niet in de nieuwste compliancescan van de host.",
+      "why": "Waarom het ertoe doet",
+      "found": "Gevonden op deze host",
+      "expected": "Verwacht",
+      "fix": "Zo lost u het op",
+      "copy": "Opdracht kopiëren",
+      "copied": "Gekopieerd"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Ontdooien: {{ready}} van de {{total}} delen klaar",
         "upload": "{{dataset}}: {{size}} verzonden tot nu toe ({{done}} van de {{total}} datasets voltooid)"
       },
-      "rotated": "Nieuwe sleutel {{key}} aangemaakt. De volgende upload is een volledige kopie met deze sleutel. Exporteer de sleutels opnieuw: een eerdere export bevat deze sleutel niet."
+      "rotated": "Nieuwe sleutel {{key}} aangemaakt. De volgende upload is een volledige kopie met deze sleutel. Exporteer de sleutels opnieuw: een eerdere export bevat deze sleutel niet.",
+      "others": {
+        "none": "Controleer de bucket om de andere datasets van de opslaghost te zien en wat elk zou kosten.",
+        "title": "Andere datasets op de opslaghost",
+        "reported": "Zoals de opslaghost ze {{when}} meldde. Elke bewaarde volledige kopie wordt opnieuw gefactureerd.",
+        "allIn": "Alle datasets van de opslaghost zitten al in de kopie.",
+        "cost": "{{size}}, ongeveer {{usd}} per maand voor elke volledige kopie",
+        "add": "Toevoegen"
+      },
+      "restoreOnto": "Herstellen op",
+      "restoreOntoHelp": "Een andere host wanneer de opslaghost en zijn pool verloren zijn: de opnieuw geïnstalleerde machine.",
+      "ownHost": "De opslaghost van de kopie"
     }
   },
   "cloudBackup": {

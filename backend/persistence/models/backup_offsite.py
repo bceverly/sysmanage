@@ -58,6 +58,11 @@ class BackupOffsiteCopy(Base):
     # what the last check found: True / False, None = never asked or not allowed
     lock_verified = Column(Boolean, nullable=True)
     checked_at = Column(DateTime, nullable=True)
+    # JSON [{name, used, send_bytes, mountpoint}]: the storage host's datasets
+    # as its agent last reported them, shown with a cost before one is added
+    # (q121offsitesizes)
+    host_datasets = Column(Text, nullable=True)
+    host_datasets_at = Column(DateTime, nullable=True)
     alerted_at = Column(DateTime, nullable=True)
     created_by = Column(String(255), nullable=False)
     created_at = Column(DateTime, nullable=False)

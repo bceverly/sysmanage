@@ -90,6 +90,7 @@ def list_copies(db: Session = Depends(get_tenant_db),
         "targets": [{"id": str(t.id), "name": t.name, "storage_path": t.storage_path,
                      "has_storage_host": t.storage_host_id is not None}
                     for t in jobs.targets(db)],
+        "restore_hosts": runs.restore_hosts(db),
     }  # fmt: skip
 
 

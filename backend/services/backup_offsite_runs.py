@@ -32,7 +32,10 @@ from backend.persistence import models
 from backend.services import backup_offsite as offsite
 from backend.services import backup_offsite_secrets as secrets
 from backend.services import config_mgmt_dispatch, queue_clock
-from backend.services.agent_capability_service import UnsupportedCapabilityError
+from backend.services.agent_capability_service import (
+    UnsupportedCapabilityError,
+    host_supports,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +104,21 @@ def _host(
         return host
     _target, host = offsite.target_and_host(db, copy.target_id)
     return host
+
+
+def restore_hosts(db: Session) -> List[Dict[str, str]]:
+    """Hosts a cloud copy can be restored onto: approved, active, and whose
+    agent says it can run the copy.  After the storage host and its pool are
+    lost, the restore goes to the reinstalled machine, which is a new host
+    until its old files come back."""
+    hosts = (
+        db.query(models.Host)
+        .filter(models.Host.approval_status == "approved", models.Host.active.is_(True))
+        .order_by(models.Host.fqdn)
+        .all()
+    )
+    return [{"id": str(h.id), "fqdn": h.fqdn} for h in hosts
+            if host_supports(h, COMMAND) is True]  # fmt: skip
 
 
 def queue_check(db: Session, copy_id: Any, actor: str) -> models.BackupOffsiteRun:
@@ -437,6 +455,7 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]) -> None:
     db.flush()
     if copy is not None:
         _update_copy(copy, run, payload)
+        offsite.note_host_datasets(copy, payload.get("host_datasets"))
 
 
 def run_view(run: models.BackupOffsiteRun) -> Dict[str, Any]:

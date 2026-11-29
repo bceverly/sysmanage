@@ -4162,7 +4162,10 @@
       "approveWarning": "核准後，將於該主機的下一個維護時段以系統管理員權限套用此變更（若未設定維護時段則立即套用）。",
       "reject": "拒絕",
       "approve": "核准",
-      "statusColumn": "狀態"
+      "statusColumn": "狀態",
+      "withdrawnCount": "因發現項目已消失而撤回：{{count}}",
+      "showWithdrawn": "顯示",
+      "hideWithdrawn": "隱藏"
     },
     "summary": {
       "fleetAssessed": "已評估 {{assessed}} / {{total}} 台主機",
@@ -4247,7 +4250,17 @@
         "name": "SysManage 安全態勢"
       }
     },
-    "noThreatModel": "在您描述您的安裝環境之前，不會評估整個安裝範圍的安全態勢檢查。只需幾分鐘。"
+    "noThreatModel": "在您描述您的安裝環境之前，不會評估整個安裝範圍的安全態勢檢查。只需幾分鐘。",
+    "check": {
+      "loadFailed": "無法載入此檢查的詳細資料。",
+      "notInScan": "主機最近一次合規掃描中沒有此檢查。",
+      "why": "為何重要",
+      "found": "在此主機上發現",
+      "expected": "預期",
+      "fix": "如何修正",
+      "copy": "複製指令",
+      "copied": "已複製"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "解凍中：{{ready}} / {{total}} 個部分已就緒",
         "upload": "{{dataset}}：目前已傳送 {{size}}（{{total}} 個資料集中已完成 {{done}} 個）"
       },
-      "rotated": "已建立新金鑰 {{key}}。下一次上傳會是以此金鑰加密的完整副本。請重新匯出金鑰：先前的匯出不包含此金鑰。"
+      "rotated": "已建立新金鑰 {{key}}。下一次上傳會是以此金鑰加密的完整副本。請重新匯出金鑰：先前的匯出不包含此金鑰。",
+      "others": {
+        "none": "檢查儲存貯體即可列出儲存主機上的其他資料集及其各自的費用。",
+        "title": "儲存主機上的其他資料集",
+        "reported": "依據儲存主機在 {{when}} 的回報。保留的每份完整副本都會再次計費。",
+        "allIn": "儲存主機上的所有資料集都已在副本中。",
+        "cost": "{{size}}，每份完整副本每月約 {{usd}}",
+        "add": "新增"
+      },
+      "restoreOnto": "還原到",
+      "restoreOntoHelp": "當儲存主機及其集區都已遺失時選擇其他主機：重新安裝的機器。",
+      "ownHost": "副本所在的儲存主機"
     }
   },
   "cloudBackup": {

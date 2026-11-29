@@ -17,6 +17,7 @@ import {
     Box,
     Chip,
     CircularProgress,
+    Link,
     List,
     ListItem,
     ListItemText,
@@ -33,10 +34,22 @@ import {
 } from '../../Services/advisorService';
 import AdvisorScoreSummary from '../Advisor/AdvisorScoreSummary';
 import AdvisorProposalList from '../Advisor/AdvisorProposalList';
+import ComplianceCheckDialog from '../Advisor/ComplianceCheckDialog';
 import { gapText, lensLabel } from '../Advisor/advisorLabels';
 
-const Finding: React.FC<{ result: AdvisorResult }> = ({ result }) => {
+// The compliance check a remediation line names, when the finding's rows say
+// which (SM-COMP-001: "Resolve compliance check CIS-5.2.1 (ssh)").
+const checkOf = (result: AdvisorResult, line: string): string | null => {
+    for (const row of result.matches ?? []) {
+        const id = row.rule_id;
+        if (typeof id === 'string' && id && line.includes(id)) return id;
+    }
+    return null;
+};
+
+const Finding: React.FC<{ result: AdvisorResult; hostId: string }> = ({ result, hostId }) => {
     const { t } = useTranslation();
+    const [open, setOpen] = useState<string | null>(null);
     return (
         <ListItem alignItems="flex-start" divider>
             <ListItemText
@@ -50,9 +63,17 @@ const Finding: React.FC<{ result: AdvisorResult }> = ({ result }) => {
                 }
                 secondary={
                     <>
-                        {(result.remediation ?? []).map(line => (
-                            <Typography key={line} variant="body2" component="span" display="block">{line}</Typography>
-                        ))}
+                        {(result.remediation ?? []).map(line => {
+                            const check = checkOf(result, line);
+                            return check ? (
+                                <Link key={line} component="button" variant="body2" display="block"
+                                    sx={{ textAlign: 'left' }} onClick={() => setOpen(check)}>
+                                    {line}
+                                </Link>
+                            ) : (
+                                <Typography key={line} variant="body2" component="span" display="block">{line}</Typography>
+                            );
+                        })}
                         {(result.match_count ?? 0) > (result.remediation ?? []).length && (
                             <Typography variant="caption" component="span" display="block">
                                 {t('advisor.host.moreMatches', '{{count}} matches in total', { count: result.match_count })}
@@ -61,6 +82,7 @@ const Finding: React.FC<{ result: AdvisorResult }> = ({ result }) => {
                     </>
                 }
             />
+            {open && <ComplianceCheckDialog hostId={hostId} ruleId={open} onClose={() => setOpen(null)} />}
         </ListItem>
     );
 };
@@ -130,7 +152,7 @@ const HostAdvisorTab: React.FC<{ hostId: string }> = ({ hostId }) => {
                 </Alert>
             )}
             <Section title={t('advisor.host.findings', 'Findings')} count={view.findings.length} defaultExpanded>
-                <List dense>{view.findings.map(r => <Finding key={`${r.source}:${r.key}`} result={r} />)}</List>
+                <List dense>{view.findings.map(r => <Finding key={`${r.source}:${r.key}`} result={r} hostId={hostId} />)}</List>
             </Section>
             <Section title={t('advisor.host.notAssessable', 'Not assessable')} count={view.not_assessable.length}
                 defaultExpanded={view.not_assessable.length > 0}>

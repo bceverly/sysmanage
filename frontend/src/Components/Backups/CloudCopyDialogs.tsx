@@ -21,6 +21,7 @@ import {
     getSetupGuide, restoreCloudCopy, updateCloudCopy,
 } from '../../Services/backupCloudCopy';
 import { apiDetail, formatBytes, formatTime } from './backupLabels';
+import CloudCopyOtherDatasets from './CloudCopyOtherDatasets';
 
 // File names the commands above read (not prose).
 const LIFECYCLE_FILE = 'lifecycle.json';
@@ -138,6 +139,10 @@ export const CloudCopyDialog: React.FC<{
                                value={exclude} onChange={e => setExclude(e.target.value)} />
                     <TextField multiline minRows={2} label={t('backups.cloudCopy.include', "Other datasets on the storage host to copy (one per line)")}
                                value={include} onChange={e => setInclude(e.target.value)} />
+                    {copy && (
+                        <CloudCopyOtherDatasets listed={copy.host_datasets} include={lines(include)} exclude={lines(exclude)}
+                                                onAdd={name => setInclude(lines(include).concat(name).join('\n'))} />
+                    )}
                     <TextField label={t('backups.cloudCopy.endpoint', 'S3-compatible endpoint (leave empty for AWS)')} value={endpoint}
                                onChange={e => setEndpoint(e.target.value)} />
                     {error && <Alert severity="error">{error}</Alert>}
@@ -153,14 +158,15 @@ export const CloudCopyDialog: React.FC<{
 };
 
 /** Pick a restore point, see the thaw's cost and time, restore into a new dataset. */
-export const CloudRestoreDialog: React.FC<{ copy: CloudCopy; onClose: () => void; onStarted: () => void }> = ({
-    copy, onClose, onStarted,
-}) => {
+export const CloudRestoreDialog: React.FC<{
+    copy: CloudCopy; hosts?: { id: string; fqdn: string }[]; onClose: () => void; onStarted: () => void;
+}> = ({ copy, hosts, onClose, onStarted }) => {
     const { t } = useTranslation();
     const [points, setPoints] = useState<RestorePoint[] | null>(null);
     const [picked, setPicked] = useState('');
     const [tier, setTier] = useState('Bulk');
     const [target, setTarget] = useState('');
+    const [hostId, setHostId] = useState('');  // '' = the copy's own storage host
     const [cost, setCost] = useState<RestoreEstimate | null>(null);
     const [error, setError] = useState('');
     const point = points?.find(p => `${p.dataset}@${p.snapshot}` === picked);
@@ -181,7 +187,7 @@ export const CloudRestoreDialog: React.FC<{ copy: CloudCopy; onClose: () => void
     const start = async () => {
         if (!point) return;
         try {
-            await restoreCloudCopy(copy.id, point.dataset, point.snapshot, tier, target.trim());
+            await restoreCloudCopy(copy.id, point.dataset, point.snapshot, tier, target.trim(), hostId);
             onStarted();
         } catch (err) {
             setError(apiDetail(err, t('backups.cloudCopy.restoreFailed', 'The restore could not be started.')));
@@ -210,6 +216,14 @@ export const CloudRestoreDialog: React.FC<{ copy: CloudCopy; onClose: () => void
                     </TextField>
                     <TextField label={t('backups.cloudCopy.newDataset', 'New dataset to restore into')} value={target}
                                onChange={e => setTarget(e.target.value)} />
+                    {hosts && hosts.length > 0 && (
+                        <TextField select label={t('backups.cloudCopy.restoreOnto', 'Restore onto')} value={hostId}
+                                   onChange={e => setHostId(e.target.value)}
+                                   helperText={t('backups.cloudCopy.restoreOntoHelp', 'Another host when the storage host and its pool are gone: the reinstalled machine.')}>
+                            <MenuItem value="">{t('backups.cloudCopy.ownHost', "The copy's storage host")}</MenuItem>
+                            {hosts.map(h => <MenuItem key={h.id} value={h.id}>{h.fqdn}</MenuItem>)}
+                        </TextField>
+                    )}
                     {cost && (
                         <Alert severity="info">
                             {t('backups.cloudCopy.estimate', 'About {{hours}} hours to thaw {{size}} in {{parts}} parts; about {{thaw}} to thaw and {{transfer}} to download (AWS list prices, an estimate).', {

@@ -39,6 +39,22 @@ export interface CloudCopyDataset {
   key_id?: string;
 }
 
+export interface CloudCopyHostDataset {
+  name: string;
+  used: number;
+  send_bytes: number;
+  mountpoint: string;
+  in_copy: boolean;
+  // one full copy of it a month at the copy's storage class (Professional+)
+  monthly_usd?: number;
+}
+
+export interface CloudCopyHostDatasets {
+  reported_at: string | null;
+  storage_dataset: string | null;
+  datasets: CloudCopyHostDataset[];
+}
+
 export interface CloudCopy {
   id: string;
   target_id: string;
@@ -62,6 +78,9 @@ export interface CloudCopy {
   bytes_stored: number;
   licensed: boolean;
   overdue: boolean;
+  // The storage host's datasets as its agent last reported them; null until
+  // a check or an upload has run with an agent that sends them.
+  host_datasets?: CloudCopyHostDatasets | null;
   cost?: { monthly_usd: number; usd_per_tb_month: number; minimum_days: number };
   retention_days?: { incremental: number; monthly: number; yearly: number; minimum: number };
 }
@@ -72,6 +91,9 @@ export interface CloudCopyOverview {
   defaults: CloudCopySettings | null;
   copies: CloudCopy[];
   targets: { id: string; name: string; storage_path: string | null; has_storage_host: boolean }[];
+  // hosts a copy can be restored onto (its own storage host, or a
+  // reinstalled one after the pool is lost)
+  restore_hosts?: { id: string; fqdn: string }[];
 }
 
 export interface CloudCopyRun {
@@ -137,8 +159,9 @@ export const estimateRestore = async (id: string, dataset: string, snapshot: str
   (await axiosInstance.post<RestoreEstimate>(`${base}/${id}/restore/estimate`, { dataset, snapshot, tier })).data;
 export const restoreCloudCopy = async (
   id: string, dataset: string, snapshot: string, tier: string, targetDataset: string,
+  hostId?: string,
 ) => (await axiosInstance.post<CloudCopyRun>(`${base}/${id}/restore`, {
-  dataset, snapshot, tier, target_dataset: targetDataset,
+  dataset, snapshot, tier, target_dataset: targetDataset, host_id: hostId || undefined,
 })).data;
 export const exportCloudCopyKeys = async (id: string, reason: string, recipientKey?: string) => {
   const answer = await axiosInstance.post<string>(`${base}/${id}/export`, {

@@ -4162,7 +4162,10 @@
       "approveWarning": "Approving applies this change to the host with administrative rights, at its next maintenance window (immediately if it has none).",
       "reject": "Reject",
       "approve": "Approve",
-      "statusColumn": "Status"
+      "statusColumn": "Status",
+      "withdrawnCount": "Withdrawn because the finding went away: {{count}}",
+      "showWithdrawn": "Show them",
+      "hideWithdrawn": "Hide them"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} of {{total}} hosts assessed",
@@ -4247,7 +4250,17 @@
         "name": "SysManage posture"
       }
     },
-    "noThreatModel": "Installation-wide posture checks are not assessed until you describe your installation. It takes a few minutes."
+    "noThreatModel": "Installation-wide posture checks are not assessed until you describe your installation. It takes a few minutes.",
+    "check": {
+      "loadFailed": "The details of this check could not be loaded.",
+      "notInScan": "This check is not in the host's latest compliance scan.",
+      "why": "Why it matters",
+      "found": "Found on this host",
+      "expected": "Expected",
+      "fix": "How to fix it",
+      "copy": "Copy the command",
+      "copied": "Copied"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Thawing: {{ready}} of {{total}} parts ready",
         "upload": "{{dataset}}: {{size}} sent so far ({{done}} of {{total}} datasets done)"
       },
-      "rotated": "New key {{key}} made. The next upload is a full copy under it. Export the keys again: an earlier export does not hold this key."
+      "rotated": "New key {{key}} made. The next upload is a full copy under it. Export the keys again: an earlier export does not hold this key.",
+      "others": {
+        "none": "Check the bucket to list the storage host's other datasets and what each would cost.",
+        "title": "Other datasets on the storage host",
+        "reported": "As the storage host reported them {{when}}. Each full copy kept is billed again.",
+        "allIn": "Every dataset on the storage host is already in the copy.",
+        "cost": "{{size}}, about {{usd}} a month for each full copy",
+        "add": "Add"
+      },
+      "restoreOnto": "Restore onto",
+      "restoreOntoHelp": "Another host when the storage host and its pool are gone: the reinstalled machine.",
+      "ownHost": "The copy's storage host"
     }
   },
   "cloudBackup": {

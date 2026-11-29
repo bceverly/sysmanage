@@ -572,6 +572,7 @@ ar	161823a22556e2c9	model
 ar	161a22d91d6c2f44	model
 ar	161c33b9d8be82c3	model
 ar	16236c4bd71adb49	model
+ar	16253fedf15fd2c5	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	162ab443b6c297f3	model
 ar	1635b70737c92115	model
 ar	1659d55d3deb2ca8	model
@@ -829,6 +830,7 @@ ar	205f776a2f142deb	model
 ar	206e8e0b9fb1f056	model
 ar	207acebd459d1d78	model
 ar	208fa04a85ec5513	model
+ar	209c36135402139d	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	209db76088450509	model
 ar	20aa30d154369bbf	model
 ar	20b182491c3249bf	model
@@ -1114,6 +1116,7 @@ ar	2acb9b00e3caae41	human hand-translated by Claude, reviewed against the Englis
 ar	2adc48c8ef775066	model
 ar	2adc9d80f831e4bc	model
 ar	2ae78d71679a09db	model
+ar	2aed7dad3072990a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	2aeda43bd34d61b1	model
 ar	2af0b512d5a1b7c4	model
 ar	2b029b0934a63f07	model
@@ -1697,6 +1700,7 @@ ar	41fa5a6193693dbd	model
 ar	420c8d0f6ca110ac	model
 ar	4211f9f45ddab9c9	model
 ar	4214eb0163127d6f	model
+ar	42255a57a3562029	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	42440fc62c401b05	model
 ar	42485ae00ed6b1e0	model
 ar	4263cf6a044f2626	model
@@ -2129,6 +2133,7 @@ ar	5545a67c6673c4bd	model
 ar	5546efb6c840bbb2	model
 ar	554dff6f2d39ab3e	model
 ar	555cb6770649de17	model
+ar	555d743606378954	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	555dba5c29e7745e	model
 ar	555dfbf92d74e7bd	model
 ar	55662e13d2403f95	model
@@ -2618,6 +2623,7 @@ ar	68275abbb40a10a1	model
 ar	6832c56578d0d5dc	model
 ar	6835ed81ebf67a38	model
 ar	6839743ee1483ae1	model
+ar	683fd227c9589d53	human Hand-translated (restore onto another host), reviewed for meaning
 ar	6847837e18214b6b	model
 ar	6848246176c724de	model
 ar	68686e7da4498a4c	model
@@ -3070,6 +3076,7 @@ ar	794d2a54721664b0	model
 ar	795c496b67648a99	model
 ar	7969d44685c05f16	model
 ar	797a8a78d55223e1	model
+ar	79823840ba1e1af7	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	798ca095410a7e92	model
 ar	7993e731cf7b5d49	model
 ar	79ad2696e1296a6f	model
@@ -3391,6 +3398,7 @@ ar	86bc8670ff5433ba	model
 ar	86c9942bf9475cc1	model
 ar	86d88d508912e3b4	model
 ar	86de986215ed57c4	model
+ar	86e00ff1dd0a6b00	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	86f6799a16ae9971	model
 ar	870662e6aef50370	model
 ar	870cdbad7ecae043	model
@@ -4106,6 +4114,7 @@ ar	a25a070145546392	model
 ar	a25b3d778fe1c2c4	model
 ar	a25fcb64a67faa1e	model
 ar	a26540bfd6dc4a8a	model
+ar	a2655c1fa0abd537	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	a27423e095f88174	model
 ar	a27d6065d9ff38f8	model
 ar	a287557655773cd0	model
@@ -4492,6 +4501,7 @@ ar	b28a5bc3cea4d85c	model
 ar	b29ed2d87ab3212f	model
 ar	b2a20b91dfa744f7	model
 ar	b2ac3591f68d712d	model
+ar	b2b1816f2d2e28ac	human Hand-translated (restore onto another host), reviewed for meaning
 ar	b2b6dfc61dfe8155	model
 ar	b2b70c5e62e23b69	model
 ar	b2bf64143e574ef6	model
@@ -4731,6 +4741,7 @@ ar	bc251c7bd82f373c	model
 ar	bc2de1e3384f5518	model
 ar	bc3381cac9010c1b	model
 ar	bc38dd6231ab0a05	model
+ar	bc5752bd2ff84513	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	bc58bb88afba589b	model
 ar	bc71208ec08aabde	model
 ar	bc7d2135c39bc837	model
@@ -4775,6 +4786,7 @@ ar	bdff7685caa49eb4	model
 ar	be02a5b0d2636273	model
 ar	be0826e2e5a38a7f	model
 ar	be0ad9dcd8072c06	model
+ar	be0e35f20b1f2de3	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	be0f3ec78abc388c	model
 ar	be1cda82c7bbcf84	model
 ar	be288a42de3f4a2a	model
@@ -4826,6 +4838,7 @@ ar	bfe336f3880a17bb	model
 ar	bfe70bfa78f0d7a9	model
 ar	bfe894526b9a0590	model
 ar	bfe980da31141442	model
+ar	bff453cf60fb764d	human Hand-translated (restore onto another host), reviewed for meaning
 ar	bffb1624f96fdd44	model
 ar	c000e39a957eb6c1	model
 ar	c00520ab6bde6166	model
@@ -5579,6 +5592,7 @@ ar	dd034806cdf8f51d	model
 ar	dd0d7ab646ca61d8	model
 ar	dd100f26c1a5fb1d	model
 ar	dd2048023103eda0	model
+ar	dd2da2bb21f4256e	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	dd32df17489eb64b	model
 ar	dd3845065551dee9	model
 ar	dd4a73972f6128ff	model
@@ -5695,6 +5709,7 @@ ar	e1881e046599ee2c	model
 ar	e189ee2c84e0f988	model
 ar	e198f0a13c5df000	model
 ar	e1a8ca6703869a4a	model
+ar	e1a93be84ef787fe	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	e1aafc42d5563441	model
 ar	e1bab106610b702a	model
 ar	e1c95945a7226cde	model
@@ -5715,6 +5730,7 @@ ar	e25d72cdca21746c	model
 ar	e268dcb8576ef070	model
 ar	e27313e58978eeb7	model
 ar	e27e8d174e07f81f	model
+ar	e286b461ca5d48b6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	e28eda7b8ed4b97c	model
 ar	e2938a9bd6bfb386	model
 ar	e29cddb94a91b3b2	model
@@ -5772,6 +5788,7 @@ ar	e4a2b269bbbd472e	model
 ar	e4a5c74d2a1948b0	model
 ar	e4ac50c96c92525a	model
 ar	e4ac840124539174	model
+ar	e4b9539eafcaf7ff	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	e4c4a67f24b98f97	model
 ar	e4d03a459a350b18	model
 ar	e4d3c47a61ea26f0	model
@@ -5905,7 +5922,7 @@ ar	e99543a1cddda71b	model
 ar	e998b65dda22e4d1	model
 ar	e99f497625a9efbe	model
 ar	e9a2c6383dd6e767	model
-ar	e9a75bf840c7f5af	model
+ar	e9a75bf840c7f5af	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	e9ab57643037ca6b	model
 ar	e9b2253a023b3872	model
 ar	e9b4103dd7ee9bfc	model
@@ -5946,6 +5963,7 @@ ar	eb384ce63b2124e7	model
 ar	eb53f980ba567b69	model
 ar	eb5906a2ab9e58b0	model
 ar	eb6a9c90c3dc06e6	model
+ar	eb7fcfe78ff2b920	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	eb821c0637b21cf0	model
 ar	eb92ef3e16bee38c	model
 ar	eba49a2fd40e203d	model
@@ -6349,6 +6367,7 @@ ar	fb66201f0ee9dbb7	model
 ar	fb71a9a631407028	model
 ar	fb758360d4444198	model
 ar	fb78dbb9e1c5f65a	model
+ar	fb8240c842faff00	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	fb8faa45a14f13ef	model
 ar	fb90eb6991e44e98	model
 ar	fb949d408d8daa78	model
@@ -6938,6 +6957,7 @@ de	129dde2f08d9823b	model
 de	12a3a6f2e66aa747	model
 de	12a96cc9dc79c806	model
 de	12ab6886022b55cd	model
+de	12b4ad1a1f720d68	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	12b668615ed61c99	model
 de	12bd8c61fb64f852	model
 de	12c2885fae06cac8	model
@@ -7003,6 +7023,7 @@ de	14e34f8193bca9dc	model
 de	14fa7554d9522891	model
 de	1507dc7e2d8f5100	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	15213320f26a3519	model
+de	152e6c120ade9742	human Hand-translated (restore onto another host), reviewed for meaning
 de	1542951fda0b568b	model
 de	154b51b6d03b131d	model
 de	154bbaf8b0c70150	model
@@ -7091,6 +7112,7 @@ de	1856bfcb1020019a	model
 de	1860ae4fc8ac9b0b	model
 de	187f8243ac23f0dd	model
 de	18859f2edf6b4ecd	model
+de	188e7ac686f91303	human Hand-translated (restore onto another host), reviewed for meaning
 de	188f4294e040cbf2	model
 de	189dc63a0f8c5ec4	model
 de	18a9defd0a68642e	model
@@ -7128,6 +7150,7 @@ de	19af903608d20e40	model
 de	19b42b63733604c4	model
 de	19b9d29de8ab40ec	model
 de	19ba2d5635ee93f5	model
+de	19bb13f6a9ab2ec3	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	19c912f9944515f0	model
 de	19d25ad2a2acf269	model
 de	19de11eab1d31266	model
@@ -7186,6 +7209,7 @@ de	1c604a2dd346d4e4	model
 de	1c64537c2fa02679	model
 de	1c65f02925372fd0	model
 de	1c6f19ceda35e103	model
+de	1c9400eafdb67dc6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	1c9b18d9214f1641	model
 de	1c9dc756f2bc4eba	model
 de	1ca5d6129544d91b	model
@@ -7507,7 +7531,7 @@ de	29f5d200d9119b84	model
 de	2a155f1b032ddbd9	model
 de	2a1f1cfe95a008ed	model
 de	2a40520c909c71bd	model
-de	2a42302f9fe08521	model
+de	2a42302f9fe08521	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	2a47fee7dae07718	model
 de	2a5122b24c243289	model
 de	2a5c465b955fd616	model
@@ -7970,6 +7994,7 @@ de	3cd7ed3d181c5f8d	model
 de	3d09aa528a7b4e84	model
 de	3d0de0b2f9e65a12	model
 de	3d1a440f5ca0dde4	model
+de	3d28a0f40bd14608	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	3d2dc6a9de065a13	model
 de	3d387b92c7412247	model
 de	3d389964fb3d10ca	model
@@ -8089,6 +8114,7 @@ de	426b459926ad4a10	model
 de	42782ed0cf37c068	model
 de	42809d3508783992	model
 de	429f49a350e8bc34	model
+de	42a1d71b957773b1	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	42aec8dbcaa9aa98	model
 de	42af00c09345680b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	42b9be17e5e63ad0	model
@@ -8130,6 +8156,7 @@ de	43cf4a5ee02b83ce	model
 de	43d0e466dfe197a6	model
 de	43d9c02a6494e240	model
 de	43df0cb62a17d937	model
+de	43ea1b6d12b24abc	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	440c896366890c8f	model
 de	440d8f53403f8473	model
 de	4432c3437e9fec3a	model
@@ -8997,6 +9024,7 @@ de	68936b20371eac88	model
 de	68a0554709c147c8	model
 de	68a613266a089799	model
 de	68a982d1add86ce7	model
+de	68c22326d722d255	human Hand-translated (restore onto another host), reviewed for meaning
 de	68c5f382fc6c4178	model
 de	6907745b321502b7	model
 de	691561fff2d4e1e3	model
@@ -9042,6 +9070,7 @@ de	6aad74a5cf032c36	model
 de	6ab011e7a92a777d	model
 de	6ab37c9de3747d04	model
 de	6ac865ff79efe7c0	model
+de	6accfaba5955025a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	6acd4eb157990d1b	model
 de	6ad0f6d8740335fa	model
 de	6ad5eb05df0804c1	model
@@ -9173,6 +9202,7 @@ de	6fd3515335125f11	model
 de	6fe0b404ec86cd99	model
 de	6fef912ee87b0777	model
 de	6ff04f6c6afde502	model
+de	6ff18fd69202b7c9	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	6ffb0ce0e8848de2	model
 de	6ffb6e527d5fca9f	model
 de	700d0e50b0ee8348	model
@@ -9767,6 +9797,7 @@ de	876a7a57be978b5f	model
 de	876f46b5ca03adef	model
 de	87739f5ca74928ab	model
 de	877cdc25887fce1c	model
+de	877e141c446c384a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	877e524cc23fe4d2	model
 de	87897c7a96c9e23b	model
 de	878f6568ebece678	model
@@ -9987,6 +10018,7 @@ de	8fda4a0818ac6d35	model
 de	8fddf07a497c440e	model
 de	8fe0599f29a6ccd6	model
 de	8fe4d46e0af616ba	model
+de	8fe5bdd0dae7f3f4	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	8fee359557cea488	model
 de	8ff0cd105a2589da	model
 de	8ff9798b1448802b	model
@@ -10826,6 +10858,7 @@ de	b1ec793c4ee7ff83	model
 de	b1f16dce52ddcc1c	model
 de	b1f492ed37748545	model
 de	b1fae38e92fa0de2	model
+de	b2069c6a46d15e45	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	b20c354c54954de6	model
 de	b212d30fadeadcc4	model
 de	b21641adb2bb8549	model
@@ -11062,6 +11095,7 @@ de	ba858bd1f8e4e6af	model
 de	ba865a3d0d210030	model
 de	ba96089a7b30664e	model
 de	baa58e62d34e1a85	model
+de	baab07b68fe5b9ea	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	bab0006736ce19e6	model
 de	bad032689d7649ed	model
 de	bad8d92a5017375d	model
@@ -11745,6 +11779,7 @@ de	d5fb25d4fccc7445	model (verified in sysmanage-docs)
 de	d6045d3104d74e32	model
 de	d604fae1695da575	model
 de	d607cb9a4fe3b199	model
+de	d6080e893b4ce915	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	d6102d9be5d4f664	model
 de	d618bc1ec60d40ac	model
 de	d635cad94fdb971e	model
@@ -11838,6 +11873,7 @@ de	da7e97cca7f108dd	model
 de	da7ef8590fb5a50a	model
 de	da8460e08c7ba9a0	model
 de	da8d3443d64985d6	model
+de	da8edc036351b13f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	daa8e574ac3665ca	model
 de	dab8acdc08970dee	model
 de	daba70de9c422571	model
@@ -12352,12 +12388,14 @@ de	ef0afa017885e70b	model
 de	ef207a89dbeb5729	model
 de	ef683ef8aa85c678	model
 de	ef685b5f6a2eb8c8	model
+de	ef7e097a5d45d818	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	ef8139761fdc2546	model
 de	ef8235eca982e2cc	model
 de	ef85616c5199c234	model
 de	ef888b0f6d5e4e36	model
 de	ef8f2f5e30874c63	model
 de	ef92db2d8ead9558	model
+de	ef92f4e42b4b1d21	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 de	ef97aeb4fa514805	model
 de	efa2e8b0b4e3a1ee	model
 de	efb09cbda12fbb6f	model
@@ -13531,6 +13569,7 @@ es	1e8f3a59deaf5fc4	model
 es	1e938ff74aa1c9b5	model
 es	1eabb7231fffdefe	model
 es	1eba059534857eb5	model
+es	1ec0835801908ff7	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	1ec252c7f6b1c8d0	model
 es	1ec6eb40a9f02e1d	model
 es	1ec93bec19925820	model
@@ -14488,6 +14527,7 @@ es	45b62b82ba0bda8e	model
 es	45b8176d9cc51486	model
 es	45bbe9d340ef98ed	model
 es	45cc67172e3ba787	model
+es	45dd4a55815cf7da	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	45df7edb80cb74ca	model
 es	45e27125cee618b9	model
 es	461508b4862d4d91	model
@@ -14502,6 +14542,7 @@ es	469fed9f6ab9bf51	model
 es	46ab444ffba12361	model
 es	46abd38a94cb722f	model
 es	46aeb9cdb618245b	model
+es	46afd524af33c2f8	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	46b23b356d31b4cf	model
 es	46c18e44fba1c737	model
 es	46cf4ff86d99a98f	model
@@ -14517,6 +14558,7 @@ es	4734997bb297e2ce	model
 es	474900ae9f2558b5	model
 es	474dafec657d1e9e	model
 es	475980814ff9be85	model
+es	476d0c81cdb14db2	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	477f18673205357f	model
 es	478a23d0f3eb58a0	model
 es	478ab550a159a56f	model
@@ -14836,6 +14878,7 @@ es	547ce4863418b232	model
 es	54845239db926b1b	model
 es	54ab3aa5c0f689d6	model
 es	54d756cc48d53536	model
+es	54da1e084de1b040	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	550602e37de9f22b	model
 es	5509e53bc82ef6e3	model
 es	550c663f78cb789c	model
@@ -15029,6 +15072,7 @@ es	5c3c57f549fc5dc1	model
 es	5c3f6a8934a6cf77	model
 es	5c4d18e2f6cbf0d0	model
 es	5c56a98c0e06ea84	model
+es	5c5ba206d4a3f552	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	5c650d97c438bd8e	model
 es	5c651ba517b4aa42	model
 es	5c7106ced133bb5f	model
@@ -15299,6 +15343,7 @@ es	67252e597b98d693	model
 es	67279fc118e5fd70	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	672f342a41ba50f9	model
 es	672f4f6ed750aad0	model
+es	6764ea6cbba5c5c3	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	67667f4513670034	model
 es	67694c3519ea21e3	model
 es	67830f6a3a303b74	model (verified in sysmanage-docs)
@@ -15340,6 +15385,7 @@ es	689374d8dfc056f6	model
 es	6893d8a8f529bce2	model
 es	689c5d7922a002f4	model
 es	689e34dfca96c90b	model
+es	68a540a841bf709b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	68b04278630c04ec	model
 es	68b52a24ebd35b95	model
 es	68bc54e2fa169707	model
@@ -15479,6 +15525,7 @@ es	6e778798ea4ee82a	model
 es	6e7e29eb4f19b60c	model
 es	6e8337da8b8b300e	model
 es	6e83e61a3e135560	model
+es	6e8d775e8f81f7e8	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	6e8f45ef94a65b08	model
 es	6ebc7db542bfe93c	model
 es	6eccb144aa92dbbc	model
@@ -15794,6 +15841,7 @@ es	7a61826f625d64c3	model
 es	7a797750850f6ac9	model
 es	7a7f0d7f858ce596	model
 es	7a8545f301055745	model
+es	7a893fc35ebcba10	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	7a89d0a5335c940d	model
 es	7aa1b14e5924bd04	model
 es	7aaf8e9b1e97cbec	model
@@ -15847,7 +15895,7 @@ es	7c3fe8c5cacde68c	model
 es	7c43085e0e7c215b	model
 es	7c4753269e4f8a1d	model
 es	7c48491fb9d6a44e	model
-es	7c4a68375366e521	model
+es	7c4a68375366e521	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	7c4c0782a9a89ca3	model
 es	7c4ce7b80e635eca	model
 es	7c4f811f0d54d2f6	model
@@ -17053,6 +17101,7 @@ es	ada934f78f85d903	model
 es	adb6e7894ed5a180	model
 es	adb7058531d59224	human Hand-translated (Apple Watch device type), reviewed for meaning
 es	adb7b919af6729eb	model
+es	adbcfb6a19e88c6c	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	adc2735933bbe337	model
 es	add225be900f8597	model
 es	adfde9478ac5296d	model
@@ -17405,6 +17454,7 @@ es	bc2ca3f9abb55ab4	model
 es	bc35a888c0cd3bfb	model
 es	bc4a87f9fb1bf115	model
 es	bc4e16070953e1dd	model
+es	bc7180331d7cd235	human Hand-translated (restore onto another host), reviewed for meaning
 es	bc75d8bed3145c68	model
 es	bc81acca21425281	model
 es	bc864dc1e758237f	model
@@ -17541,6 +17591,7 @@ es	c1d58d18db137998	model
 es	c1f8043cbaf29c80	model
 es	c20201b152d7e0e4	model
 es	c207338f948e51d8	model
+es	c20b3c0ffe644f5b	human Hand-translated (restore onto another host), reviewed for meaning
 es	c22a76b6a31ca50f	model (verified in sysmanage-professional-plus)
 es	c23e3548308fb7ad	model
 es	c247bc7b82c1365f	model
@@ -17666,6 +17717,7 @@ es	c6d8fdbcd791860e	model
 es	c6e261d8f5b1d4d1	model
 es	c6e7f0241e8fb5de	model
 es	c6ee3b78ffb4566f	model
+es	c71a64533b7b626a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	c7212f511f7734c8	model
 es	c735627c4b9ec9fd	model
 es	c73bef98a64edede	model
@@ -17735,6 +17787,7 @@ es	c9a54f6e4a69c714	model
 es	c9aa2a110c6925c0	model
 es	c9aa699642e35cb8	model
 es	c9ac8c21ff903104	model
+es	c9b31f6a30dccbc1	human Hand-translated (restore onto another host), reviewed for meaning
 es	c9b55deddc4ed6de	model
 es	c9bd4bca0fb9fd50	model
 es	c9cf16e939379967	model
@@ -17898,7 +17951,7 @@ es	d0948f40f50fea8f	model
 es	d09c0b30791d04e0	model
 es	d0a4684fbc368f3b	model
 es	d0a556ca66d7ac9f	model
-es	d0b7805aa1a21a7f	model
+es	d0b7805aa1a21a7f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 es	d0b83b94e739ce73	model
 es	d0c1dcde84bb4581	model
 es	d0d57f4900a1dcd6	model
@@ -18729,6 +18782,7 @@ es	f07ff955349d7d76	model
 es	f0804e22e4fb27d4	model
 es	f09331cf609f8a0b	model
 es	f09b47a7e6d6b2b3	model
+es	f09f27671f37427d	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	f0a0ccab5616fff4	model
 es	f0a7525a2df52317	model
 es	f0b1aace4152ef77	model
@@ -19000,6 +19054,7 @@ es	fafef2c9040583d6	model
 es	fb1ace1f3b471ed6	model
 es	fb20c996bb25b0e1	model
 es	fb211905783d0843	model
+es	fb253b7583cb1970	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	fb25a628becb7786	model
 es	fb33466dc6f63a00	model
 es	fb39b1f67de6e49a	model
@@ -19068,6 +19123,7 @@ es	fdfadaef4c7489f2	model
 es	fe1f4da3017facf3	model
 es	fe3826a12fbb0eec	model
 es	fe39cbb45dd4a8c8	model
+es	fe5b4b8dc3b352e2	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 es	fe7fd02df763a7d6	model
 es	fe8a4109fec1765f	model
 es	fe9643a6ebaada6f	model
@@ -19595,6 +19651,7 @@ fr	1291887fb3db8142	model
 fr	12b40705a1e613a9	model
 fr	12b43b7695928590	model
 fr	12bdb2ed933cfd13	model
+fr	12c3cf5241ada9a6	human Hand-translated (restore onto another host), reviewed for meaning
 fr	12ce27d458f73365	model
 fr	12d0b7966b545214	model
 fr	12d38aef874229e9	model
@@ -19723,6 +19780,7 @@ fr	1819f0050f4be992	model
 fr	182474a627759a05	model
 fr	18331e10338511bd	model
 fr	1838e729b637b977	model
+fr	1845ff9cd2211709	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	1852cf1592d5dea9	model
 fr	185d93268a070ae0	model
 fr	187d798020af06c7	model
@@ -19751,6 +19809,7 @@ fr	1934b0f89075b9d1	model
 fr	194bffe6492446f2	model
 fr	194f77b90240e32c	model
 fr	195197baef440d40	model
+fr	195b1174b61dfd9c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	1966564be8f59ee4	model
 fr	19667ac8241a161c	model
 fr	196870ca6814e1cf	model
@@ -20311,6 +20370,7 @@ fr	2f247b06ceec9e55	model
 fr	2f316c26a08e7af3	model
 fr	2f32a93058a82b36	model
 fr	2f32d8616aaa69cd	model
+fr	2f3bce508cdac35b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	2f44716a5e0d1438	model
 fr	2f4de80b7f6a890b	model
 fr	2f66fff130ee3297	model
@@ -20628,6 +20688,7 @@ fr	3bf3e0c0804da8c1	model
 fr	3bf50aac6ca0f587	model
 fr	3bfb3e36cd4978e5	model
 fr	3c065a06aca67912	model (verified in sysmanage-professional-plus)
+fr	3c17cba1729dce97	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	3c1be60fbc7e7e59	model
 fr	3c1e227a0330dff6	model
 fr	3c2a3c375218d15f	model
@@ -20766,6 +20827,7 @@ fr	415161db0a08e0fc	model
 fr	4153834957d16766	model
 fr	4165ed2edb349dcc	model
 fr	416e2cd7fc0eda2e	model
+fr	41770f54ec5cf295	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	41848a549eec6e79	model
 fr	419565fef5baaa34	model
 fr	41987c9a2126dd9a	model
@@ -21315,7 +21377,7 @@ fr	5717a1315f5646b3	model
 fr	57289bac03a17f11	model
 fr	5735bf6f611912d8	model
 fr	5741481f88a1f471	model
-fr	5746bcd8f02ca186	model
+fr	5746bcd8f02ca186	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	57514a230ffaa3dc	human hand-translated by Claude, reviewed against the English (2026-11-13)
 fr	575362abeab99f7f	model
 fr	5754432bda9621b2	model
@@ -21636,6 +21698,7 @@ fr	62f1f0b06e2bdb9e	model
 fr	62f57704a4a46d30	model
 fr	6301f8f8abf6d5d4	model
 fr	63047f41e0980671	model
+fr	630ab04c7935eabc	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	632181b23f9962c4	model
 fr	632ea6213afd7301	model
 fr	63348231fc11d5db	model
@@ -21823,6 +21886,7 @@ fr	6a52eb9b11b230d8	model
 fr	6a6103921072fb10	model
 fr	6a6e6259415958e9	model
 fr	6a71de7d1fcaa568	model
+fr	6a80da4c4b20c620	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	6a862d1da01aa37f	model
 fr	6a86725f864948e3	model
 fr	6a87281c9c4c70bc	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -22026,6 +22090,7 @@ fr	72668357c53d3a81	model
 fr	72730b7432f934a5	model
 fr	72775c4a31f9fdfc	model
 fr	7279363278ee17e9	model
+fr	7282c102158f71a2	human Hand-translated (restore onto another host), reviewed for meaning
 fr	7285fa8f6302a065	model
 fr	72921d487a782c6b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 fr	729793ef7e9c8ad8	model
@@ -22932,6 +22997,7 @@ fr	9890e3938e6d3488	model
 fr	98931355bf7afbca	model
 fr	9895479be945c30a	model
 fr	98a9c0311af8d25b	model
+fr	98ccd295cf5d747c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	98d46130732a8db4	model
 fr	98dae8ec46fcf0fd	model
 fr	98e82e312e3677d6	model
@@ -23102,6 +23168,7 @@ fr	9fbf6b6438897d44	model
 fr	9fd13fcfb6254761	model
 fr	9fd231ddc0e8a5ea	model
 fr	9fd3139a60d742fa	model
+fr	9ff77638a89081d6	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	9ffaf0f11217de9d	model
 fr	a002a1f8c09e44a7	model
 fr	a00438764099ab47	model
@@ -23153,7 +23220,7 @@ fr	a1be1cc0162a5b56	model
 fr	a1cb7f570d44ad89	model
 fr	a1d3b0ed32d8fa49	human Column label for paths left out of the server backup; 'Exclu' is exact
 fr	a1da7bbd51b08697	model
-fr	a1e8cae1a67df2b4	model
+fr	a1e8cae1a67df2b4	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	a1f6a55a4448476f	model
 fr	a203441705781ffa	model
 fr	a2099207957e17ff	model
@@ -23292,11 +23359,13 @@ fr	a7c1c6771ba11923	model
 fr	a7d7f14268f14026	model
 fr	a7e0af625f095612	model
 fr	a7edea57b6ab1d97	model
+fr	a7ef476d902da42e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	a7fd9df96639b1b9	model
 fr	a7fea88878ce615e	model
 fr	a8044ad99f0bd8fb	model
 fr	a80dd1a5c2dbda54	model
 fr	a80f290e50bc1c66	model
+fr	a821957252801d42	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	a827ca027f9e38b7	model
 fr	a82938223726a4e5	model
 fr	a82d63c1bac86362	model
@@ -23842,6 +23911,7 @@ fr	bf0aaede24e44210	model
 fr	bf14e6858bfdbe2e	model
 fr	bf18da73be3a2ccf	model
 fr	bf31c588c6956c2a	model
+fr	bf45fa0ec27fc8e4	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	bf4892d11cf73cd9	model
 fr	bf4bf3d30917f975	model
 fr	bf50220856442225	model
@@ -24088,6 +24158,7 @@ fr	c89bf98b35cdbfec	model
 fr	c8a45c00e4f629c9	model
 fr	c8c4e77116ceeee0	model
 fr	c8c9076591501b74	model
+fr	c8d273bf34edb8ea	human Hand-translated (restore onto another host), reviewed for meaning
 fr	c8dcf3091022d7b8	model
 fr	c8e4385ee6982537	model
 fr	c8fef7dd220533ca	model
@@ -24425,6 +24496,7 @@ fr	d6bec3114d35ebab	model
 fr	d6ca812bbdd437f4	model
 fr	d6d131848817b2f4	model
 fr	d6dbc44ed17398ab	model
+fr	d6e1130c40faf4f6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	d6eee7b10b50e4c1	model
 fr	d6f36521bea6348c	model
 fr	d6f7749fa85b575a	model
@@ -24752,6 +24824,7 @@ fr	e3d1016a83281ac0	model
 fr	e3dcb1e621820e91	model
 fr	e3dea6c0b9454281	model
 fr	e3ea04f7fd262b17	model
+fr	e3fcfca9a9d193da	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	e4010af9f927e51c	model
 fr	e4038a58bf29be4b	model
 fr	e40db4db5a203923	model
@@ -24911,6 +24984,7 @@ fr	e9953ff93162f5bb	model
 fr	e9981abaf2d14524	model
 fr	e99c0ec4699027fe	model
 fr	e9cd58077473bfdd	model
+fr	e9d7780bdb777fab	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 fr	e9f3a66008c43f09	model
 fr	ea0589dc99f599ba	model
 fr	ea0b5867d71faad3	model
@@ -25884,6 +25958,7 @@ hi	105148db0a6442d1	human Hand-translated (kernel and package cleanup, 27.8), re
 hi	105b68f2405256f0	model
 hi	106d260547937d37	model
 hi	1088781b37f91e06	model
+hi	108ae7183cb1ef9c	human Hand-translated (restore onto another host), reviewed for meaning
 hi	1093001ea7acf14d	model
 hi	1096dac065f21e08	model
 hi	1096e7040530062c	model
@@ -26368,6 +26443,7 @@ hi	244c06a6ac6bf127	model
 hi	245204d1b5b6ee53	model
 hi	245fe8bfc8e1df66	model
 hi	24649665be5e8fb1	model
+hi	2464b8b09a097523	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	246f23bfa11d2abe	model
 hi	247aee31fcd5bddf	model
 hi	247bf37f8e96534c	model
@@ -26549,6 +26625,7 @@ hi	2bd756ff67e5b0cb	human Hand-corrected machine translation of the cloud copy s
 hi	2bdfbd18136d31b9	model
 hi	2be0cf0f2810e564	model
 hi	2bec21ac577c4995	model
+hi	2c1dd48da6724b51	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	2c24d77f1e41ba40	model
 hi	2c2ac014193a84ac	model
 hi	2c40b2538445eff2	model
@@ -26896,6 +26973,7 @@ hi	39ba0a7a503c9488	model
 hi	39bd9c593ab94e4a	model
 hi	39bf5d1d76a5100f	model
 hi	39c2fe33679492ce	model
+hi	39c84c88c77aea7b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	39dbd8b102ccbe48	model
 hi	39f42d372cc304a7	model
 hi	39fe294f5d2da551	human hand-translated by Claude, reviewed against the English (2026-11-13)
@@ -26996,6 +27074,7 @@ hi	3d5e76cba8f71daa	model
 hi	3d7008d6f42e2384	model
 hi	3d75f038128b6d2d	model
 hi	3d7794f7d616c550	model
+hi	3d7ab6b94d3a4384	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	3d800941f517bada	model
 hi	3d86f51d5d870c0e	model
 hi	3d89dcf031b41c00	model
@@ -27142,6 +27221,7 @@ hi	42d220693b4366ec	model
 hi	42d91ac9dd01bc74	model
 hi	42df8d287a5805c4	model
 hi	42e0e9650cba5fda	model
+hi	42e15f83318a98f8	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	42e31dd76d1f5d17	model
 hi	42e485b92a4aeed8	model
 hi	42e5ba321ccf20a9	model
@@ -27208,6 +27288,7 @@ hi	4587e49372b04412	model
 hi	458c6c0b945194aa	model
 hi	458f91670fcc96aa	model
 hi	45a75b9dcd365361	model
+hi	45c06d72cab5397a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	45c54b9fa894f545	model
 hi	45ccc9045c7739ba	model
 hi	45e2b315bc2d0b0d	model
@@ -27417,6 +27498,7 @@ hi	4ebd47b681c859bd	model
 hi	4ebd54f60e83cce6	model
 hi	4ec0a3c54e151eb7	model
 hi	4ee865ad53a25c3d	model
+hi	4ef11a5093b82097	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	4ef1cdd39a19b60a	model
 hi	4efc0c29bf66f70b	model
 hi	4efd25d3772f3df5	model
@@ -28017,6 +28099,7 @@ hi	672124f4b7fc1815	model
 hi	67230da315941d0c	model
 hi	672939d008c36ebb	model
 hi	67336a688e321573	model
+hi	6743cbb1894efdbc	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	67468799e2facada	model
 hi	675b60173100801e	model
 hi	675bb304d44bbee2	model
@@ -28106,6 +28189,7 @@ hi	6a3d78207aa88230	model
 hi	6a42101869725e7a	model
 hi	6a436dc9afd30eb9	model
 hi	6a454a27f3784da4	model
+hi	6a5d4da63aff06eb	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	6a66f7b37aad7624	model
 hi	6a6832de54126501	model
 hi	6a8841310dac956c	model
@@ -28277,6 +28361,7 @@ hi	71640e3a9a03754b	model
 hi	716562d65e32a635	model
 hi	716595d514907e41	model
 hi	716f897e8c2a489a	model
+hi	71843bd4b7172575	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	719992dbe34790aa	model
 hi	719ef987f30402d7	model
 hi	71a7abf834ae4f61	model
@@ -28465,6 +28550,7 @@ hi	79015869a155fd22	model
 hi	790777fab8fc38a1	model
 hi	790bb6162ac529c4	model
 hi	790e962f94489773	model
+hi	7918df4366a3e56b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	79294d9dadd4ab1d	model
 hi	7929c5b0bca8cb3f	model
 hi	792bb4657628cbe4	model
@@ -29454,6 +29540,7 @@ hi	a04f7b3cb658cca9	model
 hi	a05333aeb77b4549	model
 hi	a056766784c7d2a2	model
 hi	a064b75cfed408ce	model
+hi	a07ccfdafa483ad4	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	a081319d733e397f	model
 hi	a089ab8110680547	model
 hi	a08bbc81357b7fc2	model
@@ -30107,6 +30194,7 @@ hi	baf9bfb54d39a43f	model
 hi	bb03361198ed39d0	model
 hi	bb177392c347c95b	model
 hi	bb19030a6200a4fa	model
+hi	bb1e826533c63ecd	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	bb2601e419f94f41	model
 hi	bb5324af33572cdc	model
 hi	bb5b0661858c65c7	model
@@ -30369,6 +30457,7 @@ hi	c5305a8be541823a	model
 hi	c535387a8e3f7254	model
 hi	c539961f21464c55	model
 hi	c53dab9995de92af	model
+hi	c546202e86b943e6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	c54c7c25e7041196	model
 hi	c552d5913b74fde1	model
 hi	c553039ac0e1cbb2	model
@@ -30712,6 +30801,7 @@ hi	d3416c8444864e20	model
 hi	d34798dce9a24648	model
 hi	d350936b32d4e290	model
 hi	d351f00157f1a463	model
+hi	d356036fc8a1823f	human Hand-translated (restore onto another host), reviewed for meaning
 hi	d35a4c361b9e77b4	model
 hi	d36001c2a9f9504e	model
 hi	d3631f8bfe491add	model
@@ -31490,6 +31580,7 @@ hi	f0f14a2796157f1b	model
 hi	f0f91663eb0b812a	model
 hi	f104f76bc509c7aa	model
 hi	f112c5c00513ae9d	model
+hi	f125b8d56018f750	human Hand-translated (restore onto another host), reviewed for meaning
 hi	f12d1923e1d1e424	model
 hi	f146c4025a7d4721	model
 hi	f15013db2f119bd1	model
@@ -31556,7 +31647,7 @@ hi	f401591f40d9f221	model
 hi	f41c888d873fe984	model
 hi	f42476f37c5d84b9	model
 hi	f437f4791b6bd33a	model
-hi	f439820b7041c962	model
+hi	f439820b7041c962	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	f43bced7e3046007	model
 hi	f44c5e3dd8461f99	model
 hi	f45111b06aa6a1d3	model
@@ -31625,6 +31716,7 @@ hi	f6cd4bcf0606f4d7	model
 hi	f6cde941c28d6f1e	model
 hi	f70edac3cee910ac	model
 hi	f717655247afe05b	model
+hi	f7495f42380eb169	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	f74f4ce400511dd4	model
 hi	f74ffce03fb605c2	model
 hi	f7582a2da23a4f9f	model
@@ -31685,6 +31777,7 @@ hi	f953a765408e13fe	model
 hi	f9650b23d58211dc	model
 hi	f97048bf1a0205e9	model
 hi	f97f5a5528909e04	model
+hi	f986da41d04dcb6a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	f99135121257dc81	model
 hi	f99b077249025ada	model
 hi	f9a9933451bb936a	model
@@ -31982,6 +32075,7 @@ it	044b4762957413b0	model
 it	044c2cb5b6a100aa	model
 it	046615510f9a3f0a	model
 it	0472dc374ad06c6b	model
+it	0481ba791dd2ea5f	human Hand-translated (restore onto another host), reviewed for meaning
 it	0491588d485bf19f	model
 it	04976070cc4fdd6e	model
 it	049771f8bf9d2f0f	model
@@ -32185,6 +32279,7 @@ it	0c15c67e14f684a1	model
 it	0c1c856a8b7b179d	model
 it	0c201b8b5a0cfc1f	model
 it	0c225df70401c880	model
+it	0c23323bde3134f3	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	0c23792c3e59d1aa	model
 it	0c26ce13a0621a4e	model
 it	0c44ad85dc579a88	model
@@ -32945,6 +33040,7 @@ it	2a8e1fd231af591a	model
 it	2a90fb97c227dec2	model
 it	2a9ead8b0d71d145	model
 it	2aa4ea798536fbd9	model
+it	2aac8a922f5f8fe4	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	2ab03cc9b7ec1178	model
 it	2ab1f2efd5f29734	model
 it	2ab7eb492bb1a413	model
@@ -33118,6 +33214,7 @@ it	311f591a5c509fa8	model
 it	312606bca5864f7c	model
 it	312618fc97817f3a	model
 it	3126b823d5f7ee55	model
+it	31274d09501cd788	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	31291cb77c394cf5	model
 it	312b10eb86702504	model
 it	313d216b67039aaf	model
@@ -33320,6 +33417,7 @@ it	395699d563e54c69	model
 it	3958ef8ae11fd94b	model
 it	3975c8a4936da0bf	model (verified in sysmanage-docs)
 it	397683e4e8a7cd48	model
+it	3986367700470e08	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	39a3a43e750d0408	model
 it	39a775230dfb170b	model
 it	39a94bdcd30e216f	model
@@ -33910,6 +34008,7 @@ it	50e3da5a9b5babb6	model
 it	50fd4bce1bf4cd02	model
 it	50ffb105ea41a8b2	model
 it	5120f061f4ea147c	model
+it	512531c7c5723a1c	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	51275497af998a14	model
 it	5127d17a1974c3e7	model
 it	512d4d86322abb6a	model
@@ -33956,6 +34055,7 @@ it	531750a1bcc0430a	model
 it	53293b3edaee1961	model
 it	53354b67c2c3e435	model
 it	5337ad2a41d75181	model
+it	533ad993dcba3790	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	5341b4bc926b18a4	model
 it	53638f10e48e3d9d	model
 it	5369b4c5a89877a3	model
@@ -34337,6 +34437,7 @@ it	628e43845fda504d	model
 it	62a11b8c89348bf1	model
 it	62bdcdd4fc6d42f0	model
 it	62c8c1894849d2ac	model
+it	62c97ff75ac5b6ef	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	62cd0d81bff39a4d	model
 it	62cfe2c0a99fd286	model
 it	62d63dfbc31430ca	model
@@ -34498,6 +34599,7 @@ it	69cc62a2c73a09be	model
 it	69cf4ba7e5387045	model
 it	69d472f73d9ae2aa	model
 it	69d90230451eaa18	model
+it	69d91f5dde30517d	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	69dc2dccfacf96f5	model
 it	69f9bb357a7cd581	model
 it	69fbe2590a3b1cc6	model
@@ -34669,6 +34771,7 @@ it	7037555389aa3f31	model
 it	703a2b0db7cc7cdd	model
 it	7056dd3d6ddfe1b7	model
 it	70642ffe66cc345f	model
+it	706dc26fade6f97e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	706f28463697152d	model
 it	70705661fdbcf17d	model
 it	708703447916dca4	model
@@ -35291,6 +35394,7 @@ it	8a36203bc6900bd3	model
 it	8a387c7c157345e9	model
 it	8a486aa813b80e3a	model
 it	8a48ec427c3e1df9	model
+it	8a4ef74641b274a1	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	8a57e18bcc2f93d3	model
 it	8a59632964304ef7	model
 it	8a6934dd1a50a6b8	model
@@ -36327,6 +36431,7 @@ it	b39b2c8df2b3b99f	model
 it	b3a405079e01985c	model
 it	b3a51f6c9f4e4979	model
 it	b3a5cb192afb42de	model
+it	b3ac7e2e1394d284	human Hand-translated (restore onto another host), reviewed for meaning
 it	b3ae0818b06aee5d	model
 it	b3bb17c34d17230c	model
 it	b3c3a627fba2e65f	model
@@ -36466,6 +36571,7 @@ it	b7a05bedc1ab6e0d	model
 it	b7a3c0a52aedcd7e	model
 it	b7bd5d660f879337	model
 it	b7bdd040682cbace	model
+it	b7c19af370554193	human Hand-translated (restore onto another host), reviewed for meaning
 it	b7c2035b2bf70cfa	model
 it	b7c2a29cc468d166	model
 it	b7d2d05646e3d039	model
@@ -36488,6 +36594,7 @@ it	b88bcc4b70a518b7	model
 it	b8a37c17ba9211f4	model
 it	b8abf196b87eea30	model
 it	b8acf43e2e69affc	model
+it	b8c48f3f3a397854	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	b8cf371a4516e39b	model
 it	b8d61965316b8859	model
 it	b8e10ceac5d3bafc	model
@@ -36504,6 +36611,7 @@ it	b9314bea0f6e5216	model
 it	b931b49df1eda51b	model
 it	b9354cd09cb462fc	model
 it	b93ab2785e0c50d3	model
+it	b93af9a7de015138	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	b940690480518a67	model
 it	b9446646dc00f31f	model
 it	b9508a5d6218d7b2	model
@@ -36589,6 +36697,7 @@ it	bcf3a379a94d5916	model
 it	bd0afa54b4602fbb	model
 it	bd0d10c0cee69cd6	model
 it	bd175527987e547a	model
+it	bd1e0d51b8cc4992	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	bd1e810842721c57	model
 it	bd27e3ea64352f2a	model
 it	bd2bd1b0184d0f49	model
@@ -36609,6 +36718,7 @@ it	bdcb486bcee2d80e	model
 it	bdd3921986acff37	model
 it	bddaddefec4810c6	model
 it	bde86ebbe25f33ac	model
+it	be03bfba769c4938	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	be085111e7a9f51a	model
 it	be0ae1f255132085	model
 it	be1138cc7890159c	model
@@ -37089,7 +37199,7 @@ it	d28ebd0c9705c215	model
 it	d2a141d0e5ca76db	model
 it	d2a33f1d76fba4d3	model
 it	d2aaf747cbcbcbd8	model
-it	d2b0233faa91873a	model
+it	d2b0233faa91873a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	d2bb0353755a55df	model (verified in sysmanage-professional-plus)
 it	d2c7b66f5cda0493	model
 it	d2e315a88f7b12e4	model
@@ -37207,7 +37317,7 @@ it	d787f30faf48970e	model
 it	d7a99144cc46653e	model
 it	d7ad5aacae36dd73	model
 it	d7ad920f1299b541	model
-it	d7b4be227b4fa47c	model
+it	d7b4be227b4fa47c	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 it	d7c0813c339c45d5	model
 it	d7c9ab34a24f0069	model
 it	d7caa2fc1e548956	model (verified in sysmanage-professional-plus)
@@ -37450,6 +37560,7 @@ it	e13e79a13cb834c4	model
 it	e146f0ce0f3e28e6	model
 it	e14727d0b7044819	human hand-translated by Claude, reviewed against the English (2026-11-13)
 it	e14cf28eb92f46d2	human Label of a select whose options are 'a staging folder on each host' / 'over each host's own files': 'Dove ripristinare' (where to restore) is what 'Restore to' asks
+it	e1504b307897adb6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	e150a9af29f37a77	model
 it	e177fdcf780c40f4	model
 it	e188c6027bb459ba	model
@@ -38254,6 +38365,7 @@ ja	01f564210a36d80f	model
 ja	01f68815457639dc	model
 ja	01f698da23c538c0	model
 ja	01fb9a774835a7a8	model
+ja	01feec38559a4d13	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	02079ca4f66f679a	model
 ja	020a11af2e9d1d1b	model
 ja	02130d54711758e9	model
@@ -38410,6 +38522,7 @@ ja	075180d08f290b4f	model
 ja	075afee43c0fa064	model
 ja	077130280b67c8d2	model
 ja	07763d303f8e03e6	model
+ja	077ae6d1f5e55e9d	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	077be0c0637296bc	model
 ja	07815d5477d985e9	model
 ja	078c74ca8696bbc5	model
@@ -38892,6 +39005,7 @@ ja	1acd72d693e1e990	model
 ja	1ad6355fdfb3fd79	model
 ja	1ade406c42bdfd9b	model
 ja	1b000653c519cb0c	model
+ja	1b0c65161c9e17e2	human Hand-translated (restore onto another host), reviewed for meaning
 ja	1b13fe42ac8dff7f	model
 ja	1b16e65442892654	model
 ja	1b187a8980863f64	model
@@ -39174,7 +39288,7 @@ ja	2623737111b5451e	model
 ja	262b1ea5e029f67d	model
 ja	26362b2678bebcf8	model
 ja	264b26bfa507760d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
-ja	264c94457ac32b86	model
+ja	264c94457ac32b86	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	2659c732a3b61687	model
 ja	265f1fb2113fb15e	model
 ja	2666fb4dbc3eaa67	model
@@ -39758,6 +39872,7 @@ ja	3d7dfcb30fa68f72	model
 ja	3d8fdc8ce663823d	model
 ja	3d94a35eaa2b779c	model
 ja	3da0aa12a54dd356	model
+ja	3dab1ba3b2a8f255	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	3db99dc658462cbc	model
 ja	3dbeac0d1ef7de6f	model
 ja	3ddb7891271eb504	model
@@ -40038,6 +40153,7 @@ ja	492cc919c84ce796	model
 ja	493a58a36b965622	model
 ja	4949d1edf5208858	model
 ja	4950b1f81e84a45d	model
+ja	49586a812f07590f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	49655615bdf73df5	model
 ja	496c0e6cb6619dd5	model
 ja	496f7f0ab685a5d9	model
@@ -40705,6 +40821,7 @@ ja	666addb0a5136b5e	model
 ja	669f64c89f18d43b	model
 ja	66a1a619c815d0cd	model
 ja	66a3e80c0aad5ede	model
+ja	66a7263b6964dabb	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	66b34d38fb96e4d3	model
 ja	66b996f55e4776f3	model
 ja	66bc1fbd389ece0d	model
@@ -40793,6 +40910,7 @@ ja	6a3ab755961cdbb5	model
 ja	6a3bfdbf488c5ab2	model
 ja	6a587cea54144fc2	model
 ja	6a5b4e50fecd61ec	model
+ja	6a620b3135dc8839	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	6a67ea4392c8ea2b	model
 ja	6a6bb1acd88b432f	model
 ja	6a6f4a47207e0c81	model
@@ -41041,6 +41159,7 @@ ja	74557eb4306b0ef0	human Hand-corrected machine translation of the cloud copy s
 ja	745bc145abc614be	model
 ja	7461bd8cbc67d9a4	model
 ja	7466719929346519	model
+ja	74682236cd943577	human Hand-translated (restore onto another host), reviewed for meaning
 ja	747c9cf9dfa31358	model
 ja	747d4d29a9f92b6f	model
 ja	748112f48c01266d	model
@@ -41772,6 +41891,7 @@ ja	909d61cc74b5a2b3	model
 ja	909ecd39864c9241	model
 ja	90a360f4da689b0d	model
 ja	90a4c5548b998e9a	model
+ja	90a7ee312dcc6b1e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	90c2485f3e549158	model
 ja	90c6a1469356bfc7	model
 ja	90f866f06682abb8	model
@@ -42178,6 +42298,7 @@ ja	a0988dc6b276a361	model
 ja	a09bc15e9c30d4e8	model
 ja	a09be9db78d34077	model
 ja	a09fb36b81df7ae6	model
+ja	a0a188f476826b1d	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	a0ad334d7cd8c024	model
 ja	a0afb29cf2d287b7	model
 ja	a0b6b17533df9ce7	model
@@ -42417,6 +42538,7 @@ ja	aa15cc931affcce0	model
 ja	aa19d2dc4b1879ee	model
 ja	aa20e2e1c127c4bc	model
 ja	aa243daec16362a2	model
+ja	aa3f0fa179fbae05	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	aa5c9f4ffbe47ca6	model
 ja	aa5e56b96087ed8a	model
 ja	aa6196a5e8b61291	model
@@ -42964,6 +43086,7 @@ ja	bf92af60791f678a	model
 ja	bf9a6bce482f4762	model
 ja	bf9e93df0de57100	model
 ja	bfad7485561544d1	model
+ja	bfb0357d9298385b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	bfb2bfe48c5bd2f4	model
 ja	bfbc035ccb2f6f0b	model
 ja	bfbcbbd1a80decc0	model
@@ -43166,6 +43289,7 @@ ja	c76d82d5336a4370	model
 ja	c77093a7b788cfd6	model
 ja	c78b448f4db33372	model
 ja	c79f5f8a55f240c9	model
+ja	c7a4e62f693a7bef	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	c7a906f6ded2a84a	model
 ja	c7b8ff6c83cd7fb1	model
 ja	c7c63a6cd0d4bc55	model
@@ -43294,6 +43418,7 @@ ja	cc8ff59063284f76	model
 ja	cc90972ec41cbe9c	model
 ja	cca1a845a007e358	model
 ja	cca65e7b338ce9af	model
+ja	ccc195d8669a9247	human Hand-translated (restore onto another host), reviewed for meaning
 ja	ccc32d89141183b5	model
 ja	cccb3b75112b796f	model
 ja	cccba19d55bdf65d	model
@@ -43470,6 +43595,7 @@ ja	d39de95cb4d26a78	model
 ja	d3a99e8628a2a61a	model
 ja	d3b4816dc0a8703a	model
 ja	d3c13c7b8c800081	model
+ja	d3c7ab19bac99e33	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	d3d508bb1f558f35	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	d3d94d07ac07b1f0	model
 ja	d3e142722451314f	model
@@ -43995,6 +44121,7 @@ ja	e829426552a0d1af	model
 ja	e82a63c9c38fb869	model
 ja	e8345c11045d1bb4	model
 ja	e845f065153e0723	model
+ja	e8549a517969c9c2	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ja	e855594a51765fd5	model
 ja	e85878c5fad20921	model
 ja	e85d39ee9653fd05	model
@@ -44047,7 +44174,7 @@ ja	e9d14e9894a42ae0	model
 ja	e9d1c14f7dc89d32	model
 ja	e9d9261fdd631a43	model
 ja	e9e7d4ecf834de50	model
-ja	ea1ab9fde66f3661	model
+ja	ea1ab9fde66f3661	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	ea1e2386207bbc27	model
 ja	ea2fdf31c209bfda	model
 ja	ea368553da34be62	model
@@ -44063,6 +44190,7 @@ ja	ea7d41f06ddd3eb0	model
 ja	ea833b10dc9b3bdd	model
 ja	ea8693bca554fc63	model
 ja	ea887fe6e4a745de	model
+ja	ea95cbea64138b6b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	eaa141dc7d3f6eb1	model
 ja	eaa7bdec46058f1c	model
 ja	eaa7df1bc8e70f1d	model
@@ -44200,6 +44328,7 @@ ja	ef87e939ddd90550	model
 ja	ef89e7d5138d750b	model
 ja	ef8a7dd1437f0d44	model
 ja	ef90e41d09fbb174	model
+ja	ef9dc87b33f09b13	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	efa7783e64139b67	model
 ja	efacc771519a87b9	model
 ja	efad9090b1320b26	model
@@ -44627,6 +44756,7 @@ ko	0114acab92852fbf	model
 ko	011b952cf57304d3	model
 ko	011fbe82a02e1d50	model
 ko	0122a48466376aa0	model
+ko	0127d99c814245ba	human Hand-translated (restore onto another host), reviewed for meaning
 ko	013411f89c2fad4f	model
 ko	013aa4e958f5b683	model
 ko	015338aed64bb55d	model
@@ -45835,6 +45965,7 @@ ko	31459d629d1088e6	model
 ko	314c1c98957ce10f	model
 ko	3159f1cde2fda264	model
 ko	3163f475c42d31c0	model
+ko	3175c3d6c6b95ec7	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ko	3178621837a84cb2	model
 ko	317b2e516d12918e	model
 ko	319293fde426ceb6	model
@@ -46103,6 +46234,7 @@ ko	3c3fba215e5d47a2	model
 ko	3c418366ae93461a	model
 ko	3c42e19af7663ce6	model
 ko	3c523a2eed679b71	model
+ko	3c53cd5b10f9d2ce	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	3c66448f91dedb50	model
 ko	3c6a9f1e7b9f250c	model
 ko	3c6fca5458fee161	model
@@ -46336,6 +46468,7 @@ ko	452444a72ca0cb21	model
 ko	45289e62a24e6122	model
 ko	452e5a675736e4dd	model
 ko	453a4a10d98927e7	model
+ko	453e12a4407e650f	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	4542f0013bb637ec	model
 ko	4546356cb7f856bc	model
 ko	456bbd14f942457b	model
@@ -46377,6 +46510,7 @@ ko	47297e484ad02ee8	model
 ko	472b4f0413b6c08e	model
 ko	47614319661f93a5	model
 ko	476367bccaecfa78	model
+ko	4769754693d27618	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	4778fffd0ea2d5de	model
 ko	477af9ce44bd9348	model
 ko	477b462783554a1a	model
@@ -46410,6 +46544,7 @@ ko	485ceaf028ed5481	model
 ko	48653116f0229072	model
 ko	48777e7ff1c67fa3	model
 ko	4880842fda34730b	model
+ko	4892636da66ff81b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ko	48bbf4474279fb44	model
 ko	48d21a4d82e77063	model
 ko	48e0bd4f2e02fc42	model
@@ -46432,6 +46567,7 @@ ko	49c2f651ec6f56da	model
 ko	49cbacbb7dae0ea1	model
 ko	49dfbab871890e0e	model
 ko	49ecd153690539a0	model
+ko	49f3f0fa4d2cbd8c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	49f5bc3d1353a3d3	model
 ko	4a10cb8e4b79149b	model
 ko	4a12a4db7759f24a	model
@@ -46948,6 +47084,7 @@ ko	5e8b5672308433cd	model
 ko	5e988c0547b1109c	model
 ko	5ea038d508d92e0e	model
 ko	5eaeaa144c02baeb	model
+ko	5eb7bcc7f6a1b02e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	5ebab08278fddd65	model
 ko	5ec47c0124220e09	model
 ko	5ec63761f79a0d50	model
@@ -47042,6 +47179,7 @@ ko	6262a788b638ce75	model
 ko	626d666af8a7c04d	model
 ko	627c68a57401ea80	model
 ko	628c817fe8d1f8df	model
+ko	628ebbb30aa86ed7	human Hand-translated (restore onto another host), reviewed for meaning
 ko	62957e58daf825a1	model
 ko	629a90437a1d9f21	model
 ko	62ad818b1dc400b3	model (verified in sysmanage-docs)
@@ -48200,6 +48338,7 @@ ko	902bcdd6fafccc9c	model
 ko	902d8c6cd220c3a0	model
 ko	903d4adfd5b9f1ba	model
 ko	9047cd4a568cbaa4	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+ko	9066d79ce2809ba5	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ko	907abc6099c1f3b6	model
 ko	907c4eef3ae69593	model
 ko	909d4a312c08acb3	model
@@ -48230,6 +48369,7 @@ ko	91785e5ecadc8164	model
 ko	918abdd6c448096f	model
 ko	918cb5b2d90e0e4a	model
 ko	918f9ab82a8f3124	model
+ko	91979e441c2201a6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	91992717598586ab	model
 ko	919c22a033372f75	model
 ko	91b151a751998ac5	model
@@ -48347,6 +48487,7 @@ ko	959432bc6e548153	model
 ko	959704c29aab9177	model
 ko	95db939f5c07941d	model
 ko	95ff1f2a7e2adda9	model
+ko	96046d1a585a4b22	human Hand-translated (restore onto another host), reviewed for meaning
 ko	9607005612d5818e	model
 ko	960ea0587772b8b1	model
 ko	961b3717082262f3	model
@@ -48388,6 +48529,8 @@ ko	976886b34a57cbda	model
 ko	976b0e8912cf77bd	model
 ko	977c6534654cb5dc	model
 ko	977f39be86630079	model
+ko	97882af8138f7af8	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
+ko	97922ca9d79d6426	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ko	979456dff69db454	model
 ko	979581f66467c249	model
 ko	979aa72e07b86e88	model
@@ -48612,7 +48755,8 @@ ko	a16d55c5f108248b	model
 ko	a17622a3b6b9e797	model
 ko	a177831c7f3a14d6	model
 ko	a17999ba0b66e03b	model
-ko	a188e75fd2b1f47d	model
+ko	a17be91717ebe57c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
+ko	a188e75fd2b1f47d	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ko	a18d92d3f072f61f	model
 ko	a18ec7ccb77ac405	model
 ko	a1b49bea6f045c49	model
@@ -48764,6 +48908,7 @@ ko	a809b7b07a3ca499	model
 ko	a80e0e10ca107817	model
 ko	a8108e6dbbec888e	model
 ko	a811d96cfae0b932	model
+ko	a816ce039efd0245	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	a81a950cc8453a5d	model
 ko	a81fb9107817bdb4	model
 ko	a836d8461475266a	model
@@ -49145,6 +49290,7 @@ ko	b707a25a331f05a4	model
 ko	b71279f5bb65ab1d	model
 ko	b726eef44af675c8	model
 ko	b734728f373f03f7	model
+ko	b74c0a16117ee6cc	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	b78ba918cc5b7310	model
 ko	b78bf52ba170f19e	model
 ko	b79f314f74e210a3	model
@@ -49203,6 +49349,7 @@ ko	b9439b442a2b62e0	model
 ko	b94eae034bec37db	model
 ko	b9575d18a64b00b6	model
 ko	b958ca147f254f30	model
+ko	b95c1bc458221346	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	b96fea92700a588e	model
 ko	b9719a3e96b111de	model
 ko	b974bfcf70ffdba5	model
@@ -50824,7 +50971,7 @@ ko	fb1db1a94c78cae9	model
 ko	fb20a58f3f4b638d	model
 ko	fb214f276cc82dc3	model
 ko	fb225684c7c41da4	model
-ko	fb226d90614195f8	model
+ko	fb226d90614195f8	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	fb2edb4b2e925c6f	model
 ko	fb3d5e4b68483f1b	model
 ko	fb3e9cbce34f1ecf	model
@@ -51045,7 +51192,7 @@ nl	039b5ec7af69c023	model
 nl	039cab60ea661405	model
 nl	03b280f82085b963	model
 nl	03b8fb63eb7f132d	model
-nl	03bdd65e057628d7	model
+nl	03bdd65e057628d7	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	03e24c5cbc823dbb	model
 nl	03ef2d64bc86543a	model
 nl	03f0f9836152b7b4	model
@@ -51106,6 +51253,7 @@ nl	06525e225d3b2ec5	model
 nl	06671a7d6ca482c8	model
 nl	066b5eefbeaba72d	model
 nl	0675573381ec2779	model
+nl	069008541b3c3bc9	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	0695504d976e5e52	model
 nl	069bf35ac18b3117	model
 nl	069dc3bf783a2f55	model
@@ -51129,7 +51277,7 @@ nl	071d0c7956d79b01	model
 nl	071d4718d2be2c04	model
 nl	0721276eeb715e57	model
 nl	07278a687a584edb	model
-nl	072d379495bf2a01	model
+nl	072d379495bf2a01	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	07345f0f11faf4b4	model
 nl	073589312399a5ea	model
 nl	074847322ef8ad57	model
@@ -51164,6 +51312,7 @@ nl	08dd59999e5d056c	model
 nl	08e3c81556a2d1d0	model
 nl	08fa052d36b6a5c1	model
 nl	08fa1ae8e5258005	model
+nl	090852f2613f38bb	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	0913bca0655dd6b1	model
 nl	092d7dc5d4274534	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 nl	092d9758cf78f939	model
@@ -51745,6 +51894,7 @@ nl	2129fe3e86344aa5	model
 nl	212ad537bc7bf00c	model
 nl	21319ee04308aa42	model
 nl	2132071013fc55b0	model
+nl	2139d2ea5a580429	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	213bf58905790dac	model
 nl	215263a9186a0b5f	model
 nl	21586361d0903bc6	model
@@ -51928,6 +52078,7 @@ nl	29a7a7eb5576e2eb	model
 nl	29aa036730e6f12e	model
 nl	29b881fa92408205	model
 nl	29ba5f250e9093de	model
+nl	29bc191a4404890c	human Hand-translated (restore onto another host), reviewed for meaning
 nl	29c0bc4aa4d1c09e	model
 nl	29c9fb9daf0a922b	model
 nl	29d45300b0a16684	model
@@ -52196,6 +52347,7 @@ nl	34d8e8d855fad089	model
 nl	34dabfcb45d2d3d6	model
 nl	34dc42f700b8fcd0	model
 nl	34e30b4a5047b684	model
+nl	34e77b2464c0c989	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	34e8cf3f6ff855cb	model
 nl	34eec3b6c8956c95	model
 nl	34fcee511ae89f63	model
@@ -52273,6 +52425,7 @@ nl	37bf708f5c646fa9	model
 nl	37ce238ba50cc08c	model
 nl	37d4045f88d2134a	model (verified in sysmanage-docs)
 nl	37d9d2226985c314	model
+nl	37da4e66dd18b6e1	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	37ddbdafd2eeab6d	model
 nl	37e5c5917ad5b301	model
 nl	37f231d7d539638f	model
@@ -52417,6 +52570,7 @@ nl	3dc4eb048ad59f5d	model
 nl	3dc5653193160fa4	model
 nl	3dceac3bc5e5f675	model
 nl	3dd15f9750091eda	model
+nl	3dda3951434fb034	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	3de11ca190d7ac61	model
 nl	3de868205aeee123	model
 nl	3e0cecc6db892806	model
@@ -52905,6 +53059,7 @@ nl	512bb0ed28a349ba	model
 nl	513d414d0df79ee1	model
 nl	5166fa8da8c03d96	model
 nl	5169914baaefdd3f	model
+nl	5183ddb0327c3f04	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	518cf0709f727f28	model
 nl	518f4d041b212c57	model
 nl	51949ce23becb99b	model
@@ -54141,6 +54296,7 @@ nl	83495010bd4860cd	model
 nl	834b9df58f412174	model
 nl	83509c118325750c	model
 nl	836cd91fc67c4296	model
+nl	836d372d83fa2c06	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	8375d65abf292e89	model
 nl	837940da128352fe	model
 nl	839269d7fa5a5dcf	model
@@ -54214,6 +54370,7 @@ nl	86e17260c349d98d	model
 nl	86e5d6a3cfd02402	model
 nl	86ee7f5cfc3b4040	model
 nl	86f7eb09d6562d8b	model
+nl	86fa3a848944892f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	870055cb40c42cfb	model
 nl	870eec5031e18d6e	model
 nl	872d98bac97dec28	model
@@ -54741,6 +54898,7 @@ nl	9b4c634e6a3cd770	model
 nl	9b58fdd91ba15315	model
 nl	9b69224fd2a96301	model
 nl	9b72c898909631f1	model
+nl	9b92bf094690c571	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	9b9bae5a0be3568e	model
 nl	9ba6447547c1737e	model
 nl	9bb5a2970302ed8f	model
@@ -54868,6 +55026,7 @@ nl	a103295cbbb6c522	model
 nl	a109a7422be0ff3e	model
 nl	a10e4dfd332bbeeb	model
 nl	a10e911fb1d46ac1	model
+nl	a110b3f9522d6c4e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	a119d24cc2d895cc	model
 nl	a124c1ac737156f9	model
 nl	a12ac11eb9b2730c	model
@@ -55310,6 +55469,7 @@ nl	b1b50361a7a4d1d9	model
 nl	b1c97ffbc7a32809	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 nl	b1e8fbff5d4fe4c4	model
 nl	b1ee1b693f9b23b8	model
+nl	b1f88ecc9f80d5db	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	b207dc7858b14137	model
 nl	b22098fcd00c9d52	model
 nl	b225bb536e2fe1a3	model
@@ -55347,6 +55507,7 @@ nl	b38ac39505fc35d7	model
 nl	b38ee2cd9c65ea0e	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 nl	b3a129059c2c48dd	model
 nl	b3a2a51e5320552e	model
+nl	b3b512d860686596	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	b3be1ada88a706af	model
 nl	b3c97ec8aa683e45	model
 nl	b3d4bb6c0fbee87e	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
@@ -55716,6 +55877,7 @@ nl	c2d6d8d1d643e133	model
 nl	c2e0b2b31bb24be2	model
 nl	c2e2709932022ae0	model
 nl	c2e764913163799a	model
+nl	c2ec333014bf41f5	human Hand-translated (restore onto another host), reviewed for meaning
 nl	c2f2cef0f3e20fd4	model
 nl	c302bc8330548918	model
 nl	c308a79b35e28b50	model
@@ -55832,6 +55994,7 @@ nl	c7881e15cfda6e2e	model
 nl	c7925b2824be9d28	model
 nl	c7991118ca9ed2df	model
 nl	c79f3045fb84b843	model
+nl	c7a8ba589bc5be76	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	c7b593eba73f60fd	model
 nl	c7c3280b91e827ff	model
 nl	c7cefb12474ed16f	model
@@ -55905,6 +56068,7 @@ nl	ca6a2202226d6035	model
 nl	ca71fdba7c3ded7e	model
 nl	ca869a2dbcf50066	model
 nl	ca982cf64a342fc1	model
+nl	caa21e9e7bbfe3cd	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 nl	caacb07657be54e5	model
 nl	cab067d7e6cb918e	model
 nl	cab2408e1757fbae	model
@@ -56827,6 +56991,7 @@ nl	ed5a4f20fcb4bda3	model
 nl	ed6ab46593962e20	model
 nl	ed76e6d6073582cf	model
 nl	ed78388682d0a0ea	model
+nl	ed8a699e6bee8b53	human Hand-translated (restore onto another host), reviewed for meaning
 nl	ed8d8939c301c45c	model
 nl	edb79e1e3e57bcae	model
 nl	edbf87e3435613ba	model
@@ -57560,6 +57725,7 @@ pt	0d12dc601e97c42b	model
 pt	0d17bc9354a79e24	model
 pt	0d2fa263fa850594	model
 pt	0d3d55f1d0c287e4	model
+pt	0d464077555d7b17	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	0d4b322e3778e2c0	model
 pt	0d52977013fd679c	human hand-checked 2026-10-20: column header naming the host a job ran on (the host or the storage host)
 pt	0d7002746c3d0de7	model
@@ -57990,6 +58156,7 @@ pt	1e5fe7319ab6ad05	model
 pt	1e82157e799c5092	model
 pt	1e8df5e87a1e3ef4	model
 pt	1ea1599244fdbbd1	model
+pt	1ea2acd4118d18d2	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	1eaafc6a2c0cdcb1	model
 pt	1eb18d4cd6df4b45	model
 pt	1ebcd56f88042e20	model
@@ -58038,6 +58205,7 @@ pt	20c6796970f4161c	model
 pt	20d1acf948c27156	model
 pt	20d3d697a8accb02	model
 pt	20e0d5b4d5a2b185	model
+pt	20e16947640bae35	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	20eb334e2a92c17d	model
 pt	20fbc4a096fd1219	model
 pt	21050696579c286e	model
@@ -58573,7 +58741,7 @@ pt	36e28ac9455f818c	model
 pt	37062dbb9f7f27ee	model
 pt	370a5400d5c00a65	model
 pt	37175e68312ba688	model
-pt	372792b967dc2529	model
+pt	372792b967dc2529	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	3727950f8be6e8ed	model
 pt	3728b98dda65079f	model
 pt	375ba9d7311a62e6	model
@@ -58854,6 +59022,7 @@ pt	42be8241c21f532f	model
 pt	42bf3042e15db613	model
 pt	42caebf6534408f6	model
 pt	42d465dd3debef71	model
+pt	42eafde5cde14f7f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	4302d262b6547ac4	model
 pt	43037e86966a1cd1	model
 pt	430c975119690b69	model
@@ -59136,6 +59305,7 @@ pt	4d838ff5ecece873	model
 pt	4d87ec7db5510b0b	model
 pt	4d8e88d85430a2a2	model
 pt	4d9e61db09953308	model
+pt	4da15fa63fde095f	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	4da968d731d74ee7	model
 pt	4dab81b0af36b3f1	model
 pt	4dba7fb38386595b	model
@@ -59277,6 +59447,7 @@ pt	54293dc5a4ce47b3	model
 pt	5434081265709fa1	model
 pt	5434513319f37227	model
 pt	544b295c60988cd0	model
+pt	546c4495ad187fdd	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	547171df0d5523ca	model
 pt	547c62e2c141493e	model
 pt	5481ed7b2aa8c9f9	model
@@ -59845,6 +60016,7 @@ pt	6ad35e1c981a5928	model
 pt	6adb720c174afd26	model
 pt	6ae972d14fd9018e	model
 pt	6aecb8014f7f2db4	model
+pt	6aff97eaf138eb0a	human Hand-translated (restore onto another host), reviewed for meaning
 pt	6b1187d448abfa91	model
 pt	6b14927521bc02cf	model
 pt	6b5bd8abc4f6c782	model
@@ -60010,6 +60182,7 @@ pt	723ba05385188aa0	model
 pt	7240c56d921a62ce	model
 pt	724c6cd96e54878e	model
 pt	724d3fdf28aed553	model
+pt	725f6ca9eae95cff	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	7267ab5857236f3c	model
 pt	727420081e6aadfe	model
 pt	728299b87b9b4cc5	model
@@ -60296,6 +60469,7 @@ pt	7d5dc01c545a1bc6	model
 pt	7d60d67acf49ac79	model
 pt	7d6787eca5cbe5da	model
 pt	7d78195f45963eb2	model
+pt	7d8f1fe8f60d68b6	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	7d9c0a16df48fb18	model
 pt	7d9eed91a019e5a0	model
 pt	7db8b1124b940374	model
@@ -60565,7 +60739,7 @@ pt	87c26b0a0a12bfc5	model
 pt	87c593e22f29d370	model
 pt	87eb78104a3e9389	model
 pt	87f1d0f4543b18ee	model
-pt	87fb41d9c4c0a9f6	model
+pt	87fb41d9c4c0a9f6	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	8800e3e28a8e682d	model
 pt	8814daccd567ab64	model
 pt	882214be34d032eb	model
@@ -60899,6 +61073,7 @@ pt	960cd031cd4a71d1	model
 pt	962c4d0eca495746	model
 pt	962dbf31acdb2f49	model
 pt	9648c1474c0eb93d	model
+pt	96498677235544bf	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	9664da4601a6190f	model
 pt	96676e0f78fc1765	model
 pt	96a417c5791f09bb	model
@@ -61351,6 +61526,7 @@ pt	a71384fbf4e38d08	model
 pt	a7151b8915a38fad	model
 pt	a71ed5904904a3a8	model
 pt	a72c47234ba48e01	model
+pt	a730ff086fe127fa	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	a734c3906c4b5675	model
 pt	a73aae7d20b9da89	model
 pt	a74674aef6cc0b2a	model
@@ -61416,6 +61592,7 @@ pt	a92fbbd16ea2e80b	model
 pt	a93311694de6f8b5	model
 pt	a9451a7f180152ec	model
 pt	a94fca16311ec468	model
+pt	a96f79b7a83965b0	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 pt	a97d04b36535a999	model
 pt	a99fdc2395da4ea6	model
 pt	a9a9b8b8c22b229e	model
@@ -61591,6 +61768,7 @@ pt	b0dc1d2a8dc256e7	model
 pt	b0e8242ff705c883	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
 pt	b0ea103a5f4f4d8a	model
 pt	b0ed8de46305c2c4	model
+pt	b0f86885c47e60bd	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	b0ffb72f79d10195	model
 pt	b10205f0b05d77dc	model
 pt	b1029ec5f8c2cc5d	model
@@ -61654,6 +61832,7 @@ pt	b3a43cc9d115611e	model
 pt	b3ae97a22c900020	model
 pt	b3b7915e84aa0b95	model
 pt	b3bd6e583e68cb6c	model
+pt	b3dc9c1c5bdcf19a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	b3e1d10c3cdc6306	model
 pt	b3ea71fdb254b872	model
 pt	b3f45182876a562f	model
@@ -61708,6 +61887,7 @@ pt	b64df15b05b17f8d	model
 pt	b64fd9cff1f6aa39	model
 pt	b6501db19ccfdb1d	model
 pt	b658afd94c6ea680	model
+pt	b65ddcfe2174365c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	b65ef95e89996bba	model
 pt	b66555da1afb0c0b	model
 pt	b66c7a0d2534409b	model
@@ -62725,6 +62905,7 @@ pt	def97cbf9677de9c	model
 pt	defd2c22d3a973ae	model
 pt	deffa537eddc9212	model
 pt	df004da5c0e1ecc2	model
+pt	df0410d99856b2ec	human Hand-translated (restore onto another host), reviewed for meaning
 pt	df095cd282cc6ca1	model
 pt	df0c0e8bd9ea111d	model
 pt	df13bdd727b98175	model
@@ -63220,6 +63401,7 @@ pt	f1655ba6af59e513	model
 pt	f17db8974562de0f	model
 pt	f18b9aef652c5fe2	model
 pt	f18f93fb173d7196	model
+pt	f1959980b45b7503	human Hand-translated (restore onto another host), reviewed for meaning
 pt	f19719e7762b6e43	model
 pt	f19948ca395de2e0	model
 pt	f1a7fe5b3e1f3613	model
@@ -63394,6 +63576,7 @@ pt	f7e08e91977db044	model
 pt	f7efa061a3755d8f	model
 pt	f7f20274f8c35dd7	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	f7f215f742013989	model
+pt	f7f2ad93527b1388	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 pt	f7f642f1d7fe2c1b	model
 pt	f80c5cd864e1f162	model
 pt	f81b1e537ec8f97c	model
@@ -63663,6 +63846,7 @@ ru	027d2134728bbaa0	model
 ru	0280da154bffafc1	model
 ru	029e4c7e4291f159	model
 ru	02a35e5dbb615bff	model
+ru	02b01c3d89b2ff99	human Hand-translated (restore onto another host), reviewed for meaning
 ru	02b0d88fcbe4145d	model
 ru	02b6c1f084a512de	model
 ru	02b7a6fb8b100259	model
@@ -63762,7 +63946,7 @@ ru	0675d2c8ea7052a5	model
 ru	0675f192ca2cb5bd	model
 ru	067ad12b53e5564c	model
 ru	06816bb2c432b48a	model
-ru	068eb8df8a894ac8	model
+ru	068eb8df8a894ac8	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	06902fef7fec8e5b	model
 ru	06931a484afed527	model
 ru	069f0855c5527660	model
@@ -64350,6 +64534,7 @@ ru	1e88d15f71322562	model
 ru	1e9ff7bff87616f0	model
 ru	1eb12e61c849608d	model
 ru	1ec3063358c85c35	model
+ru	1ed5a88d58e3b4a4	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	1ed6b8273e0129c7	model
 ru	1ee94241b60926bd	model
 ru	1efae15ee06c9630	model
@@ -64655,6 +64840,7 @@ ru	2ae3bea55de75ed3	human Продолжить = resume
 ru	2ae6b8a63a14d8ec	model
 ru	2ae7844ac569c5e8	model
 ru	2ae97f538f0145bf	model
+ru	2aedb753f6967f10	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	2aefeb32be391a4c	model
 ru	2af6dca09e505291	model
 ru	2af713b6a98e43e2	model
@@ -64844,6 +65030,7 @@ ru	32072c3d722a971a	model
 ru	322d343717b7c8f8	model (verified in sysmanage-docs)
 ru	32406a61a2ef77d7	model
 ru	324486517b8e60c8	model
+ru	3248587c513c759e	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	324931e5eeabf8d8	model
 ru	32497ace1bd8466b	model
 ru	324a8299daa6cb2d	model
@@ -65204,6 +65391,7 @@ ru	4065bb6d68ffa746	model
 ru	407c341b71c251d6	model
 ru	407cabaed598ec46	model
 ru	409963a0ffbf1818	model
+ru	409b12821edc202d	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	40a03befe7be8568	model
 ru	40a125fc5c1d1ef4	model
 ru	40ae28f702766bfa	model
@@ -65572,6 +65760,7 @@ ru	4f34a02fc3e920f8	model
 ru	4f400dae9e97e3a2	model
 ru	4f4066eb0d701316	model
 ru	4f454c3948ea0fc6	model
+ru	4f45b8b151b6fa63	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	4f466cea77c70e41	model
 ru	4f4b9ef8aabeded4	model
 ru	4f581bdf60ccab47	model
@@ -66223,6 +66412,7 @@ ru	6926801fb9dbb417	model
 ru	6926dffcfdfa78e4	model
 ru	692a8d7f00d483eb	model
 ru	692ffb0d896f42c8	model
+ru	6935dfbb5a3e2795	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	695c1d9923748402	model
 ru	695cb5688cf1a5e3	model
 ru	695f0139d867f7e1	model
@@ -66630,6 +66820,7 @@ ru	795001c5b1505449	model
 ru	796638ec5849f992	model
 ru	797576ff437ed6ca	model
 ru	798539b065eaf6ee	model
+ru	79983a67bb258a2b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	799fb14884b426f5	model
 ru	79a1861e25bbf495	model
 ru	79a8307cb42662a3	model
@@ -66910,6 +67101,7 @@ ru	84624b78783a7277	model
 ru	846f240e23ee0e37	model
 ru	8484b6c758aede60	model
 ru	849a1b097a71dfa5	model
+ru	849f0a4e5dd53d2b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	849f560d68c1dd93	model
 ru	84a6634a352633a0	model
 ru	84b80fcbd1c7aadc	model
@@ -67041,6 +67233,7 @@ ru	8a42911db9c36851	model
 ru	8a50724740550f6f	model
 ru	8a66690fbd0d043c	model
 ru	8a78a6012e449049	model
+ru	8a903c1446f40a8b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	8a904fbf1c37e178	model
 ru	8a9799ebe130beee	model
 ru	8aa2fa15eef51635	model
@@ -67221,6 +67414,7 @@ ru	91c6b53ac55e4050	model
 ru	91c89b6806a7b3c1	model
 ru	91d56ec81e84cab4	model
 ru	91d5c5afde875d6c	model
+ru	91d6d82af9ea1a53	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	91d6f1356ebc4447	model
 ru	91d9d8d147d8402b	model
 ru	91e2f37176c1e8cb	model
@@ -67875,6 +68069,7 @@ ru	aa5b0bc6f74562a7	model
 ru	aa5c9ebc8c467ba5	model
 ru	aa7c44de16dab92e	model
 ru	aa897f201f96dc06	model
+ru	aa8aa620cdaed543	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	aa8cc7bba53b16bc	model
 ru	aa9ac289f3ad4aa5	model
 ru	aaa6611e38624774	model
@@ -68300,6 +68495,7 @@ ru	bc69642392445f75	model
 ru	bc6c5a8f55f0ae49	model
 ru	bc7158e14b158452	model
 ru	bc75df3965a9e856	model
+ru	bc8b4f67f730311a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	bc938063b48bb5cb	model
 ru	bc9ba23e374de5cb	model
 ru	bc9f6bcf6f24f295	model
@@ -68462,6 +68658,7 @@ ru	c305c4060993d836	human Hand-corrected machine translation of the cloud copy s
 ru	c3094a70382f74d2	model
 ru	c30de9d6121476f1	model
 ru	c31597676f736382	model
+ru	c31c1f3b64595230	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	c3243e41722a0ead	model
 ru	c325cae2f2ab4e41	model
 ru	c3314bd4c302ba2a	model
@@ -68557,6 +68754,7 @@ ru	c6800cc8ef7e356a	model
 ru	c680c1bd3b0a39a0	model
 ru	c68c8e8ca61ce95e	model
 ru	c6a514f120b39767	model
+ru	c6a9d193a04a0594	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	c6ba81dbb88dcab6	model
 ru	c6bf1698287ee7f5	model
 ru	c6c38ed426af0ada	model
@@ -68736,6 +68934,7 @@ ru	ce3f4c4661a7e345	model
 ru	ce43ad92322182f6	model
 ru	ce6129b531f1ff4a	model
 ru	ce64b20edf4cbcad	model
+ru	ce68abbf155c3cd7	human Hand-translated (restore onto another host), reviewed for meaning
 ru	ce702d9787cec5a5	model
 ru	ce78fa20376103d4	model
 ru	ce828f2bf238418a	model
@@ -68790,6 +68989,7 @@ ru	d0640fc045c54668	model
 ru	d087acc6cd48f8c7	model
 ru	d08e984b29a55ff7	model
 ru	d08fa69fdaf825b0	model
+ru	d0924d2f379fdb26	human Hand-translated (restore onto another host), reviewed for meaning
 ru	d09a38bcef13c658	model
 ru	d09c5c7ccb18ecf9	model
 ru	d0a5efd02d7773b0	model
@@ -68871,6 +69071,7 @@ ru	d3bf5783741bbbe4	model
 ru	d3c49403ea137a02	model
 ru	d3d15594d5a4160f	model
 ru	d3ee528e71770545	model
+ru	d3f91b45cbb266d7	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	d3fc29d2cb620446	model
 ru	d404cb1283eeca83	model
 ru	d407a3ad105461da	model
@@ -69464,7 +69665,7 @@ ru	eb31408093e34532	model
 ru	eb31ed881e1d611d	model
 ru	eb4673b0a81fb5d7	model
 ru	eb52816df5ec0a7e	model
-ru	eb566b17049ce9ca	model
+ru	eb566b17049ce9ca	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	eb581aa3ef6e0696	model
 ru	eb6ab50e15cdc157	model
 ru	eb6c21954d296697	model
@@ -70041,6 +70242,7 @@ zh_CN	00f27c51c454fd4f	model
 zh_CN	00f37757b821ca8e	model
 zh_CN	00f6c1d92f2f5181	model
 zh_CN	00fb5a69c4072d38	model
+zh_CN	0101b7d4fdfbcf2e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	01160a5ac0205cc7	model
 zh_CN	0125b0bccdbae838	model
 zh_CN	01264c6caddf830a	model
@@ -70339,6 +70541,7 @@ zh_CN	0c377f6d730a38e4	model
 zh_CN	0c38544ead957497	model
 zh_CN	0c44dd28afb587c6	model
 zh_CN	0c4dce37d8be1d1d	model
+zh_CN	0c4e96acd46b6e85	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	0c54d3d136622ae3	model
 zh_CN	0c63df4305b200f0	model
 zh_CN	0c6e753db246a640	model
@@ -70616,6 +70819,7 @@ zh_CN	16a80578028ea308	model
 zh_CN	16b895e785292fe9	model
 zh_CN	16ea8c125b1cbb8e	model
 zh_CN	16fa50914c1989f1	model
+zh_CN	16ffa48cccb453a0	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	17048fd2b476e6b5	model
 zh_CN	170f683dfcfdfc8f	model
 zh_CN	17139f4b2d115bb8	model
@@ -70705,7 +70909,7 @@ zh_CN	1ae828754bea3979	model
 zh_CN	1aef34d1805bde8d	model
 zh_CN	1af3ae69b53f32ad	model
 zh_CN	1b0de3fff0348b0e	model
-zh_CN	1b180fe956f37bee	model
+zh_CN	1b180fe956f37bee	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	1b1b382980cec67f	model
 zh_CN	1b1d867368df7731	model
 zh_CN	1b246c6c8b506049	model
@@ -71315,6 +71519,7 @@ zh_CN	32937f43febb2676	model
 zh_CN	32953f557ac3ac28	model
 zh_CN	32a22c10997324fd	model
 zh_CN	32a3c36b2f061268	model
+zh_CN	32a64f033257f1b5	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	32abb6b4255a9a35	model
 zh_CN	32b074ae77a9abf4	model
 zh_CN	32b1afec8106ad83	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -71812,6 +72017,7 @@ zh_CN	45884e5be5e242f6	model
 zh_CN	459e7229d8721bc6	model
 zh_CN	459fdb4a7fb6499d	model
 zh_CN	45ac163589beac8f	model
+zh_CN	45b4abea2d2f1a1e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	45bfe0f5457189a9	model
 zh_CN	45c3435ea0a3f1f9	model
 zh_CN	45c4f5c6e27065eb	model
@@ -71858,6 +72064,7 @@ zh_CN	47f07f8bf8897555	model
 zh_CN	47f477ee828a53f6	model
 zh_CN	481a40cf8c87037b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	4827255588b079bc	model
+zh_CN	482a2d1d4a51a70b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	4830b68e0480ed2f	model
 zh_CN	4844bdc060c13889	model
 zh_CN	4846557160635a4a	model
@@ -72083,6 +72290,7 @@ zh_CN	5150c9f8f63a9f5f	model
 zh_CN	51531cfc6e14c83d	model
 zh_CN	5153e226c58a384c	model
 zh_CN	51655b898b881dfc	model
+zh_CN	51682255690fdb3c	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	5171e7c66637f534	model
 zh_CN	51743ea0a4cb887a	model
 zh_CN	5175ec652e4cfadf	model
@@ -72118,6 +72326,7 @@ zh_CN	5319351a301978a4	model
 zh_CN	532668dd327ec317	model
 zh_CN	53385ff8532e5245	model
 zh_CN	533aa15c305a8b3d	model
+zh_CN	536dcaf53b1fe76b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	538a3aa590af9bfd	model
 zh_CN	53902deeea5483ca	model
 zh_CN	5391c1b493ab6133	model
@@ -72144,6 +72353,7 @@ zh_CN	544894f6ba89b0d4	model
 zh_CN	5452fc1671a01073	model
 zh_CN	545885217433c938	model
 zh_CN	5464ca8aaaa92aec	model
+zh_CN	54691ff09046f362	human Hand-translated (restore onto another host), reviewed for meaning
 zh_CN	546c76d97ccc7bf6	model
 zh_CN	546e2c4a062577de	model
 zh_CN	548c212b48d11db9	model
@@ -72840,6 +73050,7 @@ zh_CN	71deeda969737680	model
 zh_CN	71e776977353906e	model
 zh_CN	71efa731fa562fb5	model
 zh_CN	71fdc594a17201c4	model
+zh_CN	720eb66677387061	human Hand-translated (restore onto another host), reviewed for meaning
 zh_CN	722bccaffb36e940	model
 zh_CN	728c409340dd52f1	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	729ad8c3b062152e	model
@@ -73155,6 +73366,7 @@ zh_CN	7f246baa366fc844	model
 zh_CN	7f2a717b9bfacaf0	model
 zh_CN	7f429b10da980724	model
 zh_CN	7f4365f998b06fa2	model
+zh_CN	7f4a4c6c5b2e0aba	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	7f4ea4a0da5cea40	model
 zh_CN	7f5ebac376f26007	model
 zh_CN	7f68727acca62f83	model
@@ -73283,6 +73495,7 @@ zh_CN	84b60bfc92836b61	model
 zh_CN	84b991ac1273e604	model
 zh_CN	84bff96bb12a0dd4	model
 zh_CN	84c2e21bd53df463	model
+zh_CN	84c718a9eefbeacf	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	84d0edb96d5eaf9b	model
 zh_CN	84d1e1461a43987d	model
 zh_CN	84d2c5207954e4bb	model
@@ -74004,7 +74217,7 @@ zh_CN	a0cedee90dc7b9f7	model
 zh_CN	a0d3a9c43c2927e5	model
 zh_CN	a0e30f47d95b81e3	model
 zh_CN	a0e94e65c5f1f077	model
-zh_CN	a0f94b103321c371	model
+zh_CN	a0f94b103321c371	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	a0fa22657b200c5e	model
 zh_CN	a0fc77a0b156d8f2	model
 zh_CN	a0ffa1ffb8621dd9	model
@@ -74317,6 +74530,7 @@ zh_CN	ae2008d17639d983	model
 zh_CN	ae21932566dbd324	model
 zh_CN	ae2e516c299a792f	model
 zh_CN	ae3a5b7d9f10dc15	model
+zh_CN	ae3e1241f158d8ef	human Hand-translated (restore onto another host), reviewed for meaning
 zh_CN	ae42a2744b246943	model
 zh_CN	ae4584620e8685de	model
 zh_CN	ae52f6d65b198df1	model
@@ -74845,6 +75059,7 @@ zh_CN	c37d42de564ae854	model
 zh_CN	c37d7aa0228af381	model
 zh_CN	c37dca4cbadba503	model
 zh_CN	c37e6980e7cf32ae	model
+zh_CN	c38113aeed1c5a13	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	c382b738df21554c	model
 zh_CN	c38fd8cdf5fb08fe	model
 zh_CN	c38ffe2a16d965de	model
@@ -75340,6 +75555,7 @@ zh_CN	d69d5747ab7e7a8c	model
 zh_CN	d69f1eaf56e69c85	model
 zh_CN	d6cc5eb4040dcba0	model
 zh_CN	d6ebc3bc9cae0f1e	model
+zh_CN	d6f35523789b1f5a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	d6f7a9479b03cddd	model
 zh_CN	d6ff39dd7376c2b1	model
 zh_CN	d707f59a014099ad	model
@@ -75478,6 +75694,7 @@ zh_CN	dbdedf9def166165	model
 zh_CN	dbe0d47d86825470	model
 zh_CN	dbe5048e547c3262	model
 zh_CN	dbecd297f00e979f	model
+zh_CN	dbf0d8449b5a9b87	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	dbf24573b3ef237c	model
 zh_CN	dc0087be052717d1	model
 zh_CN	dc057f43317f0ba3	model
@@ -75796,6 +76013,7 @@ zh_CN	e9297ce30b5d2774	model
 zh_CN	e92c8af0df0c31e8	model
 zh_CN	e92e6b2fede6f365	model
 zh_CN	e944c259f167665b	model
+zh_CN	e94a6b890668d516	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	e95771c7fbc1b779	model
 zh_CN	e95ff80ce23de6bc	model
 zh_CN	e960faa3d93f67dc	model
@@ -76260,6 +76478,7 @@ zh_CN	fb1b2cd273b221c2	model
 zh_CN	fb1bc34fc731e4a4	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	fb27a3ddfc0b3821	model
 zh_CN	fb30a92fbda8b9dd	model
+zh_CN	fb3cba9d50387baa	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	fb47a235ce227149	model
 zh_CN	fb4907f0e5f4b99d	model
 zh_CN	fb50f9f737ca805e	model
@@ -76687,7 +76906,7 @@ zh_TW	0be0dbc1c1095eb4	model
 zh_TW	0be14379ea529273	model
 zh_TW	0bea4b76e4982327	model
 zh_TW	0bf4b6b19487f910	model
-zh_TW	0bf64e87226e4d9a	model
+zh_TW	0bf64e87226e4d9a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	0bf7502cb279a3c3	model
 zh_TW	0c0e8ac09f363753	model
 zh_TW	0c291b7d9ed65111	model
@@ -76757,6 +76976,7 @@ zh_TW	0e774903dd3440ba	model
 zh_TW	0e8b08432eb8cff2	model
 zh_TW	0e9821c37047dd57	model
 zh_TW	0e99ee2de211e5c9	model
+zh_TW	0e9b13c754d160b5	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	0e9d94fbe469d851	model
 zh_TW	0ea1f863e81f2119	model
 zh_TW	0eaa77de1f1e2174	model
@@ -76879,6 +77099,7 @@ zh_TW	138cdcc631e51bf8	model
 zh_TW	139cfa897abe1695	model
 zh_TW	13b0bbca309b0560	model
 zh_TW	13b7b654a8ee14d9	model
+zh_TW	13d0a54f49d9b511	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	13d385aefd59c955	model
 zh_TW	13f3ee875e7436e0	model
 zh_TW	140317adefcd12cc	model
@@ -77926,6 +78147,7 @@ zh_TW	3e1ac23af4730e1b	model
 zh_TW	3e1bd364d9a4a983	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	3e1bd8bbb3b976d9	model
 zh_TW	3e213aa3e0594579	model
+zh_TW	3e221b1c95f08436	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	3e26271750cc566e	model
 zh_TW	3e2ba6156bd4b59e	model
 zh_TW	3e2f209d99d4a0d4	model
@@ -78018,7 +78240,7 @@ zh_TW	4161dcd3846aeec6	model
 zh_TW	416be2e723b752e2	model
 zh_TW	4191d281f5255f83	model
 zh_TW	41996bd2ae4b3374	model
-zh_TW	41abf2282e5cae87	model
+zh_TW	41abf2282e5cae87	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	41c4837c3ab33e72	model
 zh_TW	41c692d4b9cc528f	model
 zh_TW	41de3de62f20d772	model
@@ -78368,6 +78590,7 @@ zh_TW	4ff1120e01a111ef	model
 zh_TW	4ffb19dc20a2e21b	model
 zh_TW	500572e24c20ba40	model
 zh_TW	50088f6dda8b89e1	model
+zh_TW	5017df6b15a086b5	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	5017ec0b3bb86cb0	model
 zh_TW	501bbf766a368f40	model
 zh_TW	5024bd5d587c12e4	model
@@ -78524,6 +78747,7 @@ zh_TW	56b4a43eb176dc18	model
 zh_TW	56b7e9151936ca5a	model
 zh_TW	56d4a493d62f04c3	model
 zh_TW	56d6062de89805a0	model
+zh_TW	56d8759e81f5d3e9	human Hand-translated (restore onto another host), reviewed for meaning
 zh_TW	56e1adb7918913dc	model
 zh_TW	56ee257469cce8ef	model
 zh_TW	56f07456d40d6f3b	model
@@ -78595,6 +78819,7 @@ zh_TW	598e922b234170f1	model
 zh_TW	599363181591c25d	model
 zh_TW	599927a1f67df137	model
 zh_TW	59a9758e361bd4cc	model
+zh_TW	59b25aac545f6b3f	human Hand-translated (restore onto another host), reviewed for meaning
 zh_TW	59b4f2f4856b946b	model
 zh_TW	59c18aab75af9588	model
 zh_TW	59cc91097d99a974	model
@@ -78941,6 +79166,7 @@ zh_TW	669ffa8a3ab338e3	model
 zh_TW	66a91db3cf973a1a	model
 zh_TW	66b109445e9ef881	model
 zh_TW	66b43c89baa87e13	model
+zh_TW	66c240172e9c8ec5	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	66c7bcd74cdd0b92	model
 zh_TW	66e7c8a997029c39	model
 zh_TW	6716a342ef6b7795	model
@@ -79123,6 +79349,7 @@ zh_TW	6e3d98879d353c7a	model
 zh_TW	6e44478f76dcfd8b	model
 zh_TW	6e57a44b2de65d2d	model
 zh_TW	6e622a727f3e56d8	model
+zh_TW	6e7dd35d91516f7b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	6e90341601625a00	model
 zh_TW	6e96b6d9a1029d66	model (verified in sysmanage-professional-plus)
 zh_TW	6ea7023872c5dce6	model
@@ -79214,6 +79441,7 @@ zh_TW	724918938f9289a3	model
 zh_TW	724e071cbbefc1dd	model
 zh_TW	724f01869ba2ff8e	model
 zh_TW	7252933ed3760b5f	model
+zh_TW	725ad510e86b0d04	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	7260a5e3e9bbf2ae	model
 zh_TW	72625ff3e23da4c4	model
 zh_TW	726750cd03e08888	model
@@ -79918,6 +80146,7 @@ zh_TW	8e8358bb1e253893	model
 zh_TW	8e8a98f9ea65f308	model
 zh_TW	8ea7ccf85cc42494	model
 zh_TW	8ebd6ff3d55b2627	model
+zh_TW	8ecd372a7c9b402b	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	8ed9b727db0696a6	model
 zh_TW	8ef386ead9ed6642	model
 zh_TW	8ef6ee47406af6e9	model
@@ -80792,6 +81021,7 @@ zh_TW	b17bb4960820b99b	model
 zh_TW	b17ccebbfdf04f73	model
 zh_TW	b18833c772640cc0	model
 zh_TW	b1bd1cb8442e9cb6	model
+zh_TW	b1c5e8bbec5227c7	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	b1cdd5df8faf7df4	model
 zh_TW	b1ce8a130ce5a95a	model
 zh_TW	b1cf0aeef8d16219	model
@@ -80889,6 +81119,7 @@ zh_TW	b55d5232e58ac1c0	model
 zh_TW	b56058f5162b3dde	model
 zh_TW	b56aa0233e1030d1	model
 zh_TW	b579d33ad42f14a1	model
+zh_TW	b5804683dad06d8f	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	b580d37c91e773c7	model
 zh_TW	b599b628dce93e81	model
 zh_TW	b59de0fcc1bb979b	model
@@ -81259,6 +81490,7 @@ zh_TW	c3db4c7d89a853fc	model
 zh_TW	c3de2542a9e0dbab	model
 zh_TW	c3e7710a3bd80323	model
 zh_TW	c3e9601a1814bde5	model
+zh_TW	c3f8ba44bed2d4c5	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	c3ff1e08a27fbb3a	model
 zh_TW	c401a5fe41d4d3ff	model
 zh_TW	c40f9ec5f1e93dca	model (verified in sysmanage-docs)
@@ -81577,6 +81809,7 @@ zh_TW	d09b14082bff95f0	model
 zh_TW	d09b64cf66026ad6	model
 zh_TW	d0b9d3e7ca5de2b4	model
 zh_TW	d0c2b52408caa06d	model
+zh_TW	d0e40a722a20e6ac	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	d0e9c9fa03ae1a54	model
 zh_TW	d0fc1432e2a3cc58	model
 zh_TW	d0ff0d4a195e2f70	model
@@ -81646,6 +81879,7 @@ zh_TW	d3466ec97b94ff70	model
 zh_TW	d34b8a4b8568f6f3	model
 zh_TW	d35cf372cde631fc	model
 zh_TW	d36261c68edfe77a	model
+zh_TW	d38214570a5ec7fe	human Hand-translated (restore onto another host), reviewed for meaning
 zh_TW	d3886a90e58b50cc	model
 zh_TW	d396a77c2c5a52dc	model
 zh_TW	d39b650324135d93	model
@@ -81702,6 +81936,7 @@ zh_TW	d5ae50cb2413c853	model
 zh_TW	d5b0e114970c8b7a	model
 zh_TW	d5b7ecae5175b659	model
 zh_TW	d5b8f5820e9ceeb4	model
+zh_TW	d5bef3d636c04141	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	d5bf86decd748dc6	model
 zh_TW	d5c135edba881159	model
 zh_TW	d5c4f96e78ba22bf	model
@@ -82232,6 +82467,7 @@ zh_TW	eb3acd4ff3264e3d	model
 zh_TW	eb3e1724100ef016	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	eb4930a23f854d5c	model
 zh_TW	eb4bff9931f3aceb	model
+zh_TW	eb5f84a7b93b4858	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	eb65beae45c7003c	model
 zh_TW	eb6887896251f375	model
 zh_TW	eb7771507dbb1dbe	model
@@ -82719,6 +82955,7 @@ zh_TW	fd45a6393bf3be19	model
 zh_TW	fd53bb6f43aedfc9	model
 zh_TW	fd5ca6c9211d0436	model
 zh_TW	fd5e7549de2d7474	model
+zh_TW	fd5f9c737f90b4bb	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_TW	fd6cdac386971d2d	model
 zh_TW	fd7512a5c2002be0	model
 zh_TW	fd75fa5d1e8dde80	model

@@ -88,6 +88,12 @@ const AdvisorProposalList: React.FC<Props> = ({ proposals, onChanged, hideHost }
     const { t } = useTranslation();
     const [pending, setPending] = useState<AdvisorProposal | null>(null);
     const [error, setError] = useState<string | null>(null);
+    // Withdrawn proposals (what they would fix was fixed another way) are
+    // history: one line, opened on request (Bryan, 2026-11-29: thirteen rows of
+    // "Withdrawn" buried the one that mattered).
+    const [showWithdrawn, setShowWithdrawn] = useState(false);
+    const withdrawn = proposals.filter(p => p.status === 'withdrawn').length;
+    const shown = showWithdrawn ? proposals : proposals.filter(p => p.status !== 'withdrawn');
 
     const decide = async (proposal: AdvisorProposal, approve: boolean) => {
         setError(null);
@@ -126,7 +132,7 @@ const AdvisorProposalList: React.FC<Props> = ({ proposals, onChanged, hideHost }
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    {proposals.map(p => (
+                    {shown.map(p => (
                         <TableRow key={p.id}>
                             {!hideHost && <TableCell>{p.fqdn}</TableCell>}
                             <TableCell>{p.key}</TableCell>
@@ -146,6 +152,21 @@ const AdvisorProposalList: React.FC<Props> = ({ proposals, onChanged, hideHost }
                             </TableCell>
                         </TableRow>
                     ))}
+                    {withdrawn > 0 && (
+                        <TableRow>
+                            <TableCell colSpan={hideHost ? 5 : 6}>
+                                <Typography variant="body2" color="text.secondary" component="span">
+                                    {t('advisor.proposal.withdrawnCount',
+                                        'Withdrawn because the finding went away: {{count}}', { count: withdrawn })}
+                                </Typography>
+                                <Button size="small" sx={{ ml: 1 }} onClick={() => setShowWithdrawn(v => !v)}>
+                                    {showWithdrawn
+                                        ? t('advisor.proposal.hideWithdrawn', 'Hide them')
+                                        : t('advisor.proposal.showWithdrawn', 'Show them')}
+                                </Button>
+                            </TableCell>
+                        </TableRow>
+                    )}
                 </TableBody>
             </Table>
             <Dialog open={pending !== null} onClose={() => setPending(null)} maxWidth="md" fullWidth>

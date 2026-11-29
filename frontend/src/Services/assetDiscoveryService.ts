@@ -83,6 +83,8 @@ export interface DiscoveredDevice {
   hostnames: HostnameEntry[];
   // hostnames[0].name -- the name the grid shows; null when it announced none.
   display_name?: string | null;
+  // what the device calls its mDNS services (a print dialog's name)
+  device_name?: string | null;
   // ssdp = what the device says it IS; ssdp_searches = what it searched for
   // (SSDP M-SEARCH), sent by agents from 2026-10-17 -- never identity.
   evidence: { mdns_services?: string[]; ssdp?: string[]; ssdp_searches?: string[] };

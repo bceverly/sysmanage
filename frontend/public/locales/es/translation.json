@@ -4162,7 +4162,10 @@
       "approveWarning": "Al aprobar, este cambio se aplica al host con privilegios de administrador en su próxima ventana de mantenimiento (de inmediato si no tiene ninguna).",
       "reject": "Rechazar",
       "approve": "Aprobar",
-      "statusColumn": "Estado"
+      "statusColumn": "Estado",
+      "withdrawnCount": "Retiradas porque el hallazgo desapareció: {{count}}",
+      "showWithdrawn": "Mostrarlas",
+      "hideWithdrawn": "Ocultarlas"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} de {{total}} hosts evaluados",
@@ -4247,7 +4250,17 @@
         "name": "Postura de SysManage"
       }
     },
-    "noThreatModel": "Las comprobaciones de postura de toda la instalación no se evalúan hasta que describa su instalación. Solo lleva unos minutos."
+    "noThreatModel": "Las comprobaciones de postura de toda la instalación no se evalúan hasta que describa su instalación. Solo lleva unos minutos.",
+    "check": {
+      "loadFailed": "No se pudieron cargar los detalles de esta comprobación.",
+      "notInScan": "Esta comprobación no está en el último análisis de cumplimiento del host.",
+      "why": "Por qué importa",
+      "found": "Encontrado en este host",
+      "expected": "Esperado",
+      "fix": "Cómo corregirlo",
+      "copy": "Copiar el comando",
+      "copied": "Copiado"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Descongelando: {{ready}} de {{total}} partes listas",
         "upload": "{{dataset}}: {{size}} subidos hasta ahora ({{done}} de {{total}} conjuntos de datos completados)"
       },
-      "rotated": "Se creó la nueva clave {{key}}. La próxima subida será una copia completa con ella. Vuelva a exportar las claves: una exportación anterior no contiene esta clave."
+      "rotated": "Se creó la nueva clave {{key}}. La próxima subida será una copia completa con ella. Vuelva a exportar las claves: una exportación anterior no contiene esta clave.",
+      "others": {
+        "none": "Compruebe el bucket para ver los demás conjuntos de datos del host de almacenamiento y lo que costaría cada uno.",
+        "title": "Otros conjuntos de datos del host de almacenamiento",
+        "reported": "Tal como los informó el host de almacenamiento {{when}}. Cada copia completa conservada se factura de nuevo.",
+        "allIn": "Todos los conjuntos de datos del host de almacenamiento ya están en la copia.",
+        "cost": "{{size}}, unos {{usd}} al mes por cada copia completa",
+        "add": "Añadir"
+      },
+      "restoreOnto": "Restaurar en",
+      "restoreOntoHelp": "Otro host cuando el host de almacenamiento y su pool se han perdido: la máquina reinstalada.",
+      "ownHost": "El host de almacenamiento de la copia"
     }
   },
   "cloudBackup": {

@@ -474,3 +474,105 @@ def test_the_exports_script_decrypts_an_object_without_sysmanage(tmp_path):
          str(tmp_path / "part")], capture_output=True, check=False,
     )  # fmt: skip
     assert cut.returncode != 0
+
+
+def test_a_copy_still_moving_is_not_overdue_and_a_stuck_one_is(
+    session, vault, licensed, sent
+):
+    # production 2026-11-28: nas's first full (1.2 TB) took days; it must not
+    # alert as overdue while it is uploading
+    s = _setup(session)
+    copy = _copy(session, s)
+    copy.created_at = offsite.now() - timedelta(days=3)
+    assert offsite.attention(session, copy) == ["cloud_copy_overdue"]
+    run = runs.queue_upload(session, copy.id, "ops")
+    runs.record_progress(session, str(s.nas.id), {"run_id": str(run.id), "part": 829})
+    assert offsite.overdue(copy, db=session) is False
+    assert offsite.attention(session, copy) == []
+    assert offsite.view(session, copy)["overdue"] is False
+    stuck = offsite.now() + timedelta(hours=7)
+    assert offsite.attention(session, copy, stuck) == ["cloud_copy_overdue"]
+
+
+def test_a_failed_copy_needs_attention_and_one_turned_off_does_not(
+    session, vault, licensed, sent
+):
+    s = _setup(session)
+    copy = _copy(session, s)
+    copy.last_error = "S3 403 AccessDenied"
+    assert offsite.attention(session, copy) == ["cloud_copy_failed"]
+    copy.enabled = False
+    assert offsite.attention(session, copy) == []
+
+
+NAS_DATASETS = [
+    {"name": "zfs-pool/backups/restate", "used": 1_170_000_000_000,
+     "send_bytes": 1_000, "mountpoint": "/srv/backups/restate"},
+    {"name": "zfs-pool/backups/restate/beast-61ea7160", "used": 131_000_000_000,
+     "send_bytes": 140_000_000_000, "mountpoint": "/srv/backups/restate/beast-61ea7160"},
+    {"name": "zfs-pool/backups/restate/cloud-photos", "used": 340_000_000_000,
+     "send_bytes": 350_000_000_000, "mountpoint": "/srv/backups/restate/cloud-photos"},
+    {"name": "zfs-pool/gdr", "used": 4_800_000_000_000,
+     "send_bytes": 5_000_000_000_000, "mountpoint": "/zfs-pool/gdr"},
+]  # fmt: skip
+
+
+def test_the_storage_hosts_datasets_come_with_a_cost_before_they_are_added(
+    session, vault, licensed, sent
+):
+    s = _setup(session)
+    copy = _copy(
+        session, s, settings={"exclude": ["zfs-pool/backups/restate/cloud-photos"]}
+    )
+    assert offsite.view(session, copy)["host_datasets"] is None  # nothing reported yet
+    run = runs.queue_check(session, copy.id, "ops")
+    runs.record_result(session, str(s.nas.id), {"run_id": str(run.id), "status": "ok",
+                                                "host_datasets": NAS_DATASETS})  # fmt: skip
+    listed = offsite.view(session, copy)["host_datasets"]
+    assert listed["storage_dataset"] == "zfs-pool/backups/restate"
+    rows = {d["name"]: d for d in listed["datasets"]}
+    assert rows["zfs-pool/backups/restate/beast-61ea7160"]["in_copy"] is True
+    assert rows["zfs-pool/backups/restate/cloud-photos"]["in_copy"] is False  # left out
+    assert rows["zfs-pool/gdr"]["in_copy"] is False  # outside the storage path
+    assert rows["zfs-pool/gdr"]["monthly_usd"] == 4.95  # 5 TB at the fake price
+
+
+def test_an_included_dataset_is_in_the_copy_and_a_bad_report_changes_nothing(
+    session, vault, licensed, sent
+):
+    s = _setup(session)
+    copy = _copy(session, s, settings={"include": ["zfs-pool/gdr"]})
+    offsite.note_host_datasets(copy, NAS_DATASETS)
+    rows = {
+        d["name"]: d for d in offsite.view(session, copy)["host_datasets"]["datasets"]
+    }
+    assert rows["zfs-pool/gdr"]["in_copy"] is True
+    offsite.note_host_datasets(copy, "not a list")
+    assert len(offsite.view(session, copy)["host_datasets"]["datasets"]) == 4
+    offsite.note_host_datasets(copy, [{"name": "x", "used": -5, "send_bytes": "lots"}])
+    assert offsite.view(session, copy)["host_datasets"]["datasets"][0]["used"] == 0
+
+
+def test_a_restore_can_be_sent_to_a_reinstalled_host(
+    session, vault, licensed, sent, monkeypatch
+):
+    # the pool died with the storage host: the restore goes to the new machine
+    s = _setup(session)
+    copy = _copy(session, s)
+    monkeypatch.setattr(
+        runs, "host_supports", lambda host, command: host.id == s.nas.id
+    )
+    assert [h["id"] for h in runs.restore_hosts(session)] == [str(s.nas.id)]
+    _uploaded(
+        session,
+        s,
+        copy,
+        [_stream(copy.id, "tank/b", "sysmanage-offsite-20261125T020000Z")],
+    )
+    rebuilt = models.Host(id=uuid.uuid4(), fqdn="nas-rebuilt.example.com", active=True,
+                          approval_status="approved")  # fmt: skip
+    session.add(rebuilt)
+    session.flush()
+    run = runs.queue_restore(session, copy.id, "tank/b", "sysmanage-offsite-20261125T020000Z",
+                             "tank/b", "Bulk", "ops", str(rebuilt.id))  # fmt: skip
+    assert run.host_id == rebuilt.id

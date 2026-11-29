@@ -38,6 +38,15 @@ vi.mock('../../../Services/advisorService', () => ({
     },
 }));
 
+vi.mock('../../../Services/complianceChecks', () => ({
+    getComplianceResults: vi.fn().mockResolvedValue([{
+        rule_id: 'CIS-5.2.1', rule_name: 'Ensure permissions on /etc/ssh/sshd_config are configured',
+        benchmark: 'CIS', severity: 'high', category: 'ssh',
+        description: 'SSH configuration file should be protected from unauthorized access.',
+        remediation: 'Run: chmod og-rwx /etc/ssh/sshd_config', status: 'fail',
+        actual_value: '0644', expected_value: '<= 0600',
+    }]),
+}));
 vi.mock('../../../Services/postureService', () => ({
     postureService: { getThreatModel: vi.fn() },
 }));
@@ -170,6 +179,15 @@ describe('AdvisorProposalList', () => {
         expect(await screen.findByText('the host could not take the command')).toBeInTheDocument();
     });
 
+    test('withdrawn proposals are one line until asked for', () => {
+        const old = (id: string) => ({ ...PROPOSAL, id, status: 'withdrawn' as const });
+        render(<AdvisorProposalList proposals={[PROPOSAL, old('w1'), old('w2')]} onChanged={vi.fn()} />);
+        expect(screen.getByText('Withdrawn because the finding went away: 2')).toBeInTheDocument();
+        expect(screen.getAllByRole('row')).toHaveLength(3); // header, the live one, the summary
+        fireEvent.click(screen.getByText('Show them'));
+        expect(screen.getAllByRole('row')).toHaveLength(5);
+    });
+
     test('an approved fix is queued, not applied, until its run returns', () => {
         render(<AdvisorProposalList proposals={[{ ...PROPOSAL, status: 'approved', command_id: 'c' }]}
             onChanged={vi.fn()} />);
@@ -199,6 +217,21 @@ describe('HostAdvisorTab', () => {
         expect(await screen.findByText('Upgrade mailcap from 3.70 to 3.75')).toBeInTheDocument();
         expect(screen.getByText('Not assessable (1)')).toBeInTheDocument();
         expect(screen.getByText('Configuration drift check: too old to trust')).toBeInTheDocument();
+    });
+
+    test('a failed compliance check opens with what was found and how to fix it', async () => {
+        svc.getHost.mockResolvedValue({ ...VIEW, findings: [{ source: 'shared', key: 'SM-COMP-001',
+            title: 'Failed high or critical compliance checks', lens: 'security', outcome: 'fires',
+            impact: 4, likelihood: 3, risk: 12, evaluated_at: null, match_count: 1,
+            matches: [{ rule_id: 'CIS-5.2.1', category: 'ssh' }],
+            remediation: ['Resolve compliance check CIS-5.2.1 (ssh)'], proposal: null }] });
+        svc.listProposals.mockResolvedValue([]);
+        render(<HostAdvisorTab hostId="h1" />);
+        fireEvent.click(await screen.findByText('Resolve compliance check CIS-5.2.1 (ssh)'));
+        expect(await screen.findByText('Ensure permissions on /etc/ssh/sshd_config are configured')).toBeInTheDocument();
+        expect(screen.getByText('0644')).toBeInTheDocument();
+        expect(screen.getByText('<= 0600')).toBeInTheDocument();
+        expect(screen.getByText('chmod og-rwx /etc/ssh/sshd_config')).toBeInTheDocument();
     });
 
     test('a host never evaluated says so', async () => {

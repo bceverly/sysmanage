@@ -146,8 +146,12 @@ const DeviceName: React.FC<{ device: DiscoveredDevice; name: string }> = ({ devi
 const Identity: React.FC<{ device: DiscoveredDevice }> = ({ device }) => {
     const { t } = useTranslation();
     const name = device.display_name ?? device.hostnames[0]?.name ?? null;
+    // The name it gives its services, as a print dialog shows it, above its
+    // host name when the two differ.
+    const shown = device.device_name && device.device_name !== name ? device.device_name : null;
     return (
         <Box>
+            {shown && <Typography variant="body2" sx={{ fontWeight: 500 }}>{shown}</Typography>}
             {name && <DeviceName device={device} name={name} />}
             <Typography variant={name ? 'caption' : 'body2'} display="block"
                 color={name ? 'text.secondary' : undefined} sx={{ fontFamily: 'monospace' }}>

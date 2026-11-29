@@ -14991,9 +14991,9 @@ ClamAV is deployed only to hosts reporting at least `av_auto_deploy.MIN_MEMORY_M
 
 Found on production: the license server's malware scans kept reporting EICAR and our own rule strings from `/opt/sysmanage-professional-plus/module-source/malware_engine/` (the rule source and its tests), and nothing could leave a directory out. Asking about it found more: scans could not be scheduled in SysManage (21.3 S8 was never built; the AV policy's `scan_schedule` put clamscan on each host's cron / Task Scheduler, whose results reached nobody); chkrootkit and rkhunter could be picked as a host's antivirus and were installed, but no scan ever ran them; the commercial antivirus we detect (Microsoft Defender on Windows, Defender for Endpoint on macOS) was read for status only; and the docs claimed CrowdStrike / SentinelOne / McAfee / Symantec detection that does not exist. Decided with Bryan: exclusions and schedules cover everything SysManage runs, as scoped policies (all hosts / a tag / one host, each switchable off for a host or tag); scheduling lives in SysManage and every scan runs through the agent.
 
-- [ ] **Every scanner a host has** -- BUILT 2026-11-25: two more scan legs beside the rule feed and ClamAV signatures. `rootkit`: chkrootkit (`-q`) and rkhunter (`--check --sk --rwo --nocolors`), whichever are installed, through new exact-argument sudoers rules on every platform's agent package (refused = `not_privileged`, a blind spot); chkrootkit INFECTED is high, its suspicious-files list low, rkhunter warnings medium; a rootkit finding resolves wherever the leg runs again and is never quarantined (it names what the checker saw). `vendor`: Defender's `MpCmdRun -Scan -ScanType 3 -File <path> -DisableRemediation` per path, or `mdatp scan custom --path` with the threats `mdatp threat list` newly shows; its detections are kept even when the product already quarantined the file. Optional legs: no such product on a host (or an agent from before them, `not_supported`) is NOT a blind spot. Engine `malware_engine` (legs, attribution, severities, `not_supported` / `not_privileged`, `quarantine_check(leg=)`), agent `collection/malware_scan_legs.py`. To tick: a lab run with chkrootkit + rkhunter + ClamAV on Linux and Defender on Windows (x13s); mdatp parsing is written to its documented output and unproven until a host with it exists
-- [ ] **Exclusions** -- BUILT 2026-11-25: exclusion policies (paths per OS family) plus a scan's own; resolved per host when its scan is planned (`plan_scan(exclude=)`), carried on the run (`malware_scan_run.exclude`), honored by the agent (clamscan `--exclude-dir` / `--exclude`; every other leg's detections under one dropped; an excluded scan root not scanned), and enforced again on the result for older agents; a finding under an exclusion is neither reported nor "resolved". Findings already open there stay open until decided (mark them false positive). To tick: the lab run above, then the license server's case on production
-- [ ] **Scheduled scans in SysManage** -- BUILT 2026-11-25 (21.3 S8): schedule policies (daily / weekly / monthly at a UTC time, or cron) started by the leader-elected malware tick as ordinary scan jobs over the hosts in scope, minus those switched off; scans wait for maintenance windows like any command; a schedule missed while the server was down runs once; Run now. Tables `malware_scan_policy` + `_override`, `malware_scan_job.exclude` / `policy_id` (migration `q117malwarepolicy`); API `/malware/policies` (+ `/run`, `/overrides`), `/malware/hosts/{id}/exclusions`; Malware page tab "Schedules and exclusions" in 14 languages. The host-side scan is retired: deploy plan v8 writes no cron / Task Scheduler scan and replaces an old one (an inert `/etc/cron.d/sysmanage-clamscan`, the Windows task deleted), so the next auto-deploy wave clears them fleet-wide. To tick: the lab run above with a schedule firing
+- [ ] **Every scanner a host has** -- BUILT 2026-11-25: two more scan legs beside the rule feed and ClamAV signatures. `rootkit`: chkrootkit (`-q`) and rkhunter (`--check --sk --rwo --nocolors`), whichever are installed, through new exact-argument sudoers rules on every platform's agent package (refused = `not_privileged`, a blind spot); chkrootkit INFECTED is high, its suspicious-files list low, rkhunter warnings medium; a rootkit finding resolves wherever the leg runs again and is never quarantined (it names what the checker saw). `vendor`: Defender's `MpCmdRun -Scan -ScanType 3 -File <path> -DisableRemediation` per path, or `mdatp scan custom --path` with the threats `mdatp threat list` newly shows; its detections are kept even when the product already quarantined the file. Optional legs: no such product on a host (or an agent from before them, `not_supported`) is NOT a blind spot. Engine `malware_engine` (legs, attribution, severities, `not_supported` / `not_privileged`, `quarantine_check(leg=)`), agent `collection/malware_scan_legs.py`. To tick: a lab run with chkrootkit + rkhunter + ClamAV on Linux and Defender on Windows (x13s); mdatp parsing is written to its documented output and unproven until a host with it exists -- LAB RUN 2026-11-28 (autoupd-lab on beast, Ubuntu 26.04, agent 3.15.0.18 as the packaged unprivileged `sysmanage-agent` user, chkrootkit 0.58b + rkhunter 1.4.6 + ClamAV 1.5.4 with clamd, gdr-t14 dev server): the feed leg (6 of 6 rules), the rootkit leg (chkrootkit AND rkhunter both ran: 27 findings, all rkhunter's first-run warnings -- users and groups the packages added, PermitRootLogin unset, two hidden files in /etc) and the signatures leg through clamd ran; Defender: `no_scanner`, correctly not a blind spot; with 2 GB of RAM the signatures leg said `insufficient_memory` and did not run, as designed. FOUND: an EICAR file in /home/bceverly was NOT detected -- the agent's user cannot open a 0750 home or /root, so clamdscan --fdpass gets 'Permission denied' per file and the leg still reads as ran (same for the feed leg): every home directory is a silent blind spot. Fix proposed to Bryan (a root-owned, fixed-argument scan helper in sudoers). Also: rkhunter warns about every package-made account until `rkhunter --propupd` takes a baseline. LEFT: that fix, then EICAR found; Defender on a Windows host.
+- [ ] **Exclusions** -- BUILT 2026-11-25: exclusion policies (paths per OS family) plus a scan's own; resolved per host when its scan is planned (`plan_scan(exclude=)`), carried on the run (`malware_scan_run.exclude`), honored by the agent (clamscan `--exclude-dir` / `--exclude`; every other leg's detections under one dropped; an excluded scan root not scanned), and enforced again on the result for older agents; a finding under an exclusion is neither reported nor "resolved". Findings already open there stay open until decided (mark them false positive). To tick: the lab run above, then the license server's case on production -- LAB RUN 2026-11-28 (autoupd-lab on beast, Ubuntu 26.04, agent 3.15.0.18 as the packaged unprivileged `sysmanage-agent` user, chkrootkit 0.58b + rkhunter 1.4.6 + ClamAV 1.5.4 with clamd, gdr-t14 dev server): a host exclusion policy for /home/bceverly/excluded was carried on the scheduled run (`malware_scan_run.exclude`) to the agent. LEFT: proving a detection under it is dropped, which waits on the home-directory blind spot above.
+- [x] **Scheduled scans in SysManage** -- BUILT 2026-11-25 (21.3 S8): schedule policies (daily / weekly / monthly at a UTC time, or cron) started by the leader-elected malware tick as ordinary scan jobs over the hosts in scope, minus those switched off; scans wait for maintenance windows like any command; a schedule missed while the server was down runs once; Run now. Tables `malware_scan_policy` + `_override`, `malware_scan_job.exclude` / `policy_id` (migration `q117malwarepolicy`); API `/malware/policies` (+ `/run`, `/overrides`), `/malware/hosts/{id}/exclusions`; Malware page tab "Schedules and exclusions" in 14 languages. The host-side scan is retired: deploy plan v8 writes no cron / Task Scheduler scan and replaces an old one (an inert `/etc/cron.d/sysmanage-clamscan`, the Windows task deleted), so the next auto-deploy wave clears them fleet-wide. To tick: the lab run above with a schedule firing -- LAB RUN 2026-11-28 (autoupd-lab on beast, Ubuntu 26.04, agent 3.15.0.18 as the packaged unprivileged `sysmanage-agent` user, chkrootkit 0.58b + rkhunter 1.4.6 + ClamAV 1.5.4 with clamd, gdr-t14 dev server): a host-scoped schedule (`*/10 * * * *`) fired by itself at 21:00 UTC through the malware tick as a scan job (requested by 'schedule: Lab: every 10 minutes'), carried the host's exclusion, ran every leg and completed (3,209 files); the schedule was then turned off.
 - [ ] **Commercial antivirus beyond Defender** -- not built: CrowdStrike, SentinelOne, Sophos, McAfee / Trellix, Symantec are not detected at all (the docs no longer say they are); each needs its own detection and, where the product has a local on-demand scan CLI, a vendor-leg runner. Decide which ones matter
 
 #### Full coverage on the comparison page (added 2026-11-23, Bryan: "fixed in this release ... a full filled ball on everything for sysmanage")
@@ -15019,6 +15019,7 @@ Every SysManage cell on sysmanage-docs `docs/comparison/` full, except the two t
 - [x] **A rebuilt host takes over its own record (2026-11-24):** the administrator's "Re-enroll Agent" (22.0: clear the credential, back to pending, approve again) stays for a person; a rebuild or migration instead issues a one-time code (`backend/security/agent_reenroll.py`; host `reenroll_code_*`, migration `q113reenroll`; only its SHA-256 kept, 24-hour expiry) that the new machine's first-boot step writes to `security.reenroll_code`; registering under the host's name with it mints a NEW token (the old stops at once), clears the host's agent certificate (25.10) and spends the code -- no re-approval and no race for who claims the host first. Naming a host, a wrong, spent or expired code still get nothing (tests). Agent sends it, redacted from logs
 - [ ] **restate 3.5.0.0 first (agreed 2026-11-24, restate session; Bryan approves there):** `run` job keys (`as`, `target`, `machine`, `buildsheet`, `autoinstall`), identity rules for the BSD and strict-snap agent databases and `/etc/sysmanage-agent.yaml`, `machine REPO::NAME --json` (a snapshot's OS, disks, NICs and MACs, for the dialogs' prefill) and a generic `--first-boot FILE` (SysManage's agent install and callback); later and designed first: `--image-at` restoring straight from a repository behind restate-proxy with a scoped, short-lived, replay-proof grant (so no export and no image hosting); `--target vm` driven by the machine JSON plus `--name` / `--memory` / `--cpus` / `--network` and keep-or-drop MACs; FreeBSD / OpenBSD unattended restore last. Asking restate for these replaced most of SysManage's own planned plumbing (image staging, answer-file splicing, NIC/MAC lists in the virtualization engine, per-snapshot host records)
 - [ ] **Clone / migrate (Enterprise):** to a VM (virtualization engine) or new metal with a fresh identity (`--as NAME`); the clone never keeps the source's SysManage agent database or host token (item 13) and enrolls as a new host
+  - **Slice plan, clone to a VM first (Bryan 2026-11-28; restate 3.5.0.2 has every piece):** (C1) the storage host runs `restate autoinstall --target vm --image-from REPO::SNAPSHOT --as NAME --first-boot <agent install + enroll script>` as a `run` job (`target`, `as`, `first_boot`, `image_from` + a scoped restate-proxy grant), and returns the autoinstall seed and the `virt-install` line -- no image export, no image hosting; (C2) the virtualization engine defines the VM on the KVM host the operator picks from that line (vCPUs, memory, disks from the machine description, capped as restate caps them; a NEW MAC; its own network), boots it on the seed, and tracks it as a child host; (C3) the clone's first boot installs the agent with a new enrollment token, so it enrolls as a NEW host -- never the source's agent database or host token -- and the source is untouched; (C4) the dialog "Clone to a virtual machine" on a host's Backups tab (snapshot, hypervisor host, name, sizes shown from the snapshot's machine description), held by four-eyes as kind `clone`, every step audited; (C5) lab proof on beast: a lab VM's snapshot cloned into a new VM that boots, enrolls as a new host, and holds the source's files with its own hostname, machine-id and SSH host keys
 - [ ] **Restore a host as a new child host, and migrate hosts (added 2026-11-13, Bryan):** one flow for "this host's backup, running somewhere else", built on the two items above:
   - **Restore to a new child host (Enterprise -- the virtualization engine builds it):** from a host's snapshot, "Restore as a new host" on a hypervisor host the operator picks (KVM / libvirt, bhyve, Hyper-V, VMware -- whatever the virtualization engine drives). The dialog shows the child's defaults taken from the source as the backup and the host record last saw it -- vCPUs, RAM, each disk's size (at least what the snapshot needs, from its du), each NIC with its MAC and IP address (kept where the hypervisor's network can carry it: same bridge / VLAN, a static address the source had; otherwise DHCP, and it says so), the OS and release, hostname -- and every field is editable before anything starts. Then one job: build the child, install the source's OS release (the provisioning engine's autoinstall), restore the snapshot into it (restate restore of the whole host, packages reinstalled at their versions), and enroll it. It keeps the source's name and address only when the operator chooses to replace the source (below); otherwise it enrolls with a fresh identity (`--as NAME`, never the source's agent database or host token, item 13). Progress per step, and the restore's checks (every file against its index, the signature when signed)
   - **Take the old host out of service (shut down: Community; wipe and re-enroll over PXE: Enterprise):** when the source is still up and reporting while the restore is being set up, the dialog offers what to do with it once the new host is up and healthy: leave it; shut it down (the agent's own shutdown command, so the address is free before the child takes it); or reboot it into PXE to wipe it and enroll it again as a blank, available host (the provisioning engine; offered only when the source has an active wired NIC with an address the PXE server can reach, and refused otherwise with why). Nothing is done to the source until the new host has restored and reported in, and a wipe needs the same second approver as a rebuild (four-eyes, below)
@@ -15098,7 +15099,7 @@ size and cost shown BEFORE they are added, alerts through the 24.6 alert
 channels (only the card's Overdue mark so far), and directories inside a
 dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
 
-- [ ] **Straight from the storage host (design rule, Bryan 2026-10-27):** the
+- [x] **Straight from the storage host (design rule, Bryan 2026-10-27):** the
       storage host's own agent reads the repositories, encrypts and uploads
       them directly to AWS; no backup data passes through the SysManage
       server, a federation controller or any other intermediate place.  The
@@ -15106,8 +15107,8 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       credentials and public key reach the storage host's agent the way
       24.6 S4 releases a restore key: fetched once over HTTPS for the job,
       never through the command queue, held only in memory or a root-only
-      tmpfs file, and removed when the job ends
-- [ ] **Post-quantum secure encryption: symmetric AES-256 only** (Bryan
+      tmpfs file, and removed when the job ends -- PROVEN by the lab runs (2026-11-26 S3 Standard, 2026-11-27 Deep Archive; gdr-t14 dev server, FreeBSD ZFS storage host, a real AWS bucket) and production's first full from nas (started 2026-11-27): the storage host's agent sends straight to S3; the credentials and key arrive once over HTTPS and reach the detached run on its standard input only.
+- [x] **Post-quantum secure encryption: symmetric AES-256 only** (Bryan
       2026-10-27, from an earlier design session): everything leaves the site
       encrypted with AES-256 under a key only the operator holds -- no RSA or
       elliptic-curve key wrapping anywhere, so there is nothing for a quantum
@@ -15116,11 +15117,11 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       the break-glass export (24.6 S6), and never sent to AWS.  This replaces
       the hybrid ML-KEM + X25519 idea first written here.  The restate
       repository's own OpenPGP encryption (24.6, RSA-3072) is not
-      post-quantum, so this symmetric layer goes on top
-- [ ] **Per-dataset ZFS sends:** each repository dataset on the storage host
+      post-quantum, so this symmetric layer goes on top -- PROVEN by the lab runs (2026-11-26 S3 Standard, 2026-11-27 Deep Archive; gdr-t14 dev server, FreeBSD ZFS storage host, a real AWS bucket): SMOC1 (AES-256-GCM under an HKDF subkey per object) end to end, and the Deep Archive restore decrypted byte for byte; nothing asymmetric anywhere.
+- [x] **Per-dataset ZFS sends:** each repository dataset on the storage host
       is sent on its own (`zfs send`, full then incremental), not as one
       recursive stream; restate's datasets appear as hosts are added, so a
-      new one starts with a full instead of breaking a recursive incremental
+      new one starts with a full instead of breaking a recursive incremental -- PROVEN: the lab's full + incremental chain, and production's first run sending nas's 17 repository datasets one by one.
 - [ ] **The storage host's other data, opt-in (added 2026-11-01, Bryan):**
       a storage host often keeps more than backups -- on nas about 4.8 TB of
       case data (`zfs-pool/gdr`), archives (`zfs-pool/legacy`,
@@ -15133,7 +15134,7 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       time of writing; retrieval slow and extra).  restate is not used for
       these: ZFS sends are the right tool for multi-terabyte datasets.  The
       storage host's own OS is already in the backup tree (24.13), so it
-      travels with the repositories
+      travels with the repositories -- BUILT 2026-11-28: every check and upload reports the storage host's datasets with their sizes (`zfs list -p ... logicalreferenced`, no sudo); the server keeps the list (q121offsitesizes) and the settings show each dataset the copy does not take, biggest first, with what one full copy costs a month in the copy's class, and Add. To tick: nas's list after release, and one dataset added.
 - [ ] **The storage host's own OS goes off-site for free (moved from 24.13
       2026-11-03, Bryan):** its self-backup repository (24.13) lives under the
       backup tree, so the cloud copy carries the storage host's OS along with
@@ -15144,66 +15145,66 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       disk with the pool intact; when the pool dies too, the pool comes back
       from this cloud copy first, then the 24.13 steps run unchanged. Write
       that step into "Recovering the storage host" (14 locales) and drill it
-      once on a throwaway VM, as 24.13's was
-- [ ] **Its own snapshot prefix:** the cloud copy takes and keeps its own
+      once on a throwaway VM, as 24.13's was -- WRITTEN 2026-11-28: "If the pool is lost too" in Recovering the storage host (14 locales): reinstall, recreate the pool under its old name, restore the storage-path dataset first onto the new host and set its mount point, then the rest (the storage host's own repository first), then the 24.13 steps from 3 on, deleting the temporary host at the end. For it the Restore dialog gained Restore onto (any host whose agent runs the copy; the API already took host_id). LEFT: the drill on a throwaway VM.
+- [x] **Its own snapshot prefix:** the cloud copy takes and keeps its own
       ZFS snapshots (e.g. `sysmanage-offsite-<time>`) as incremental bases --
       never sanoid's (or the storage-side seal's), which are pruned on their
-      own schedules and would break the chain
-- [ ] **Keys and credentials in OpenBAO:** the AWS credentials (an IAM
+      own schedules and would break the chain -- PROVEN in the lab and on nas: `@sysmanage-offsite-<UTC>` snapshots, kept as the incremental base; sanoid's untouched.
+- [x] **Keys and credentials in OpenBAO:** the AWS credentials (an IAM
       identity allowed only to put objects into its own bucket and prefix --
       no delete, no list beyond it) and the AES-256 key are generated or
       entered once and kept in OpenBAO (the tenant's path under
       multi-tenancy); the runner fetches them for one job and never writes
       them to disk; covered by key rotation (24.6 S5) and break-glass
-      (24.6 S6), since a lost key here is a lost last resort
-- [ ] **Immutable in the cloud:** the storage host holds UPLOAD-ONLY
+      (24.6 S6), since a lost key here is a lost last resort -- PROVEN: lab and production keys and credentials in OpenBAO, released per run; a New key in the lab (the Deep Archive full went up under the second key); production's keys exported to Bryan's vault through the break-glass export 2026-11-27.
+- [x] **Immutable in the cloud:** the storage host holds UPLOAD-ONLY
       credentials (put, no delete, no list beyond its prefix); deletion is
       done only by a bucket lifecycle rule, plus S3 Object Lock (compliance
       mode), so neither a compromised host, a compromised SysManage nor a
-      stolen credential can delete or shorten a copy before its retention ends
-- [ ] **Expiry about 210 days by default:** the lifecycle rule expires
+      stolen credential can delete or shorten a copy before its retention ends -- PROVEN in the lab 2026-11-26: with Bryan's ADMIN credentials, a delete with --version-id was refused by the COMPLIANCE lock; the storage host's identity has no Delete at all.
+- [x] **Expiry about 210 days by default:** the lifecycle rule expires
       incrementals and their fulls after ~210 days -- Deep Archive's 180-day
       minimum makes anything shorter cost the same -- with the longer-kept
       fulls of the grandfather-father-son settings under their own prefix
-      and rule
-- [ ] **Manifests in S3 Standard:** each upload's manifest (what it holds,
+      and rule -- DONE: the lifecycle rules from Bucket setup applied to production's bucket (9 rules, 2026-11-26); the lab's Deep Archive full carries 181 days to 2027-05-27.
+- [x] **Manifests in S3 Standard:** each upload's manifest (what it holds,
       which full it builds on, sizes, hashes) goes to S3 Standard, not Deep
       Archive, so a restore can be planned -- which objects to thaw, at what
-      cost -- without thawing anything first
-- [ ] **Full images with incrementals:** a periodic full copy of each
+      cost -- without thawing anything first -- PROVEN: the Deep Archive restore was planned from the manifests (m181 prefix, S3 Standard) with nothing thawed first.
+- [x] **Full images with incrementals:** a periodic full copy of each
       repository, with incrementals (only what is new since the last copy)
       between them, so a restore needs at most one full plus its chain;
-      the full / incremental cadence is configurable
-- [ ] **Grandfather-father-son retention:** daily / weekly / monthly / yearly
+      the full / incremental cadence is configurable -- PROVEN 2026-11-26: a full and an incremental restored together into a new dataset, every hash matching.
+- [x] **Grandfather-father-son retention:** daily / weekly / monthly / yearly
       counts, configurable, aware of Deep Archive's 180-day minimum storage
       charge (deleting earlier is still billed) -- the settings screen shows
       what a retention choice costs in early-deletion charges, and the
-      defaults never incur them
+      defaults never incur them -- DONE: each class's retention is computed from the storage class's minimum (Deep Archive 180 -> incrementals 180, fulls 210, yearly 2585 days), so no setting can incur an early-deletion charge and there is none to show.
 - [ ] **Exclusions:** leave out whole hosts and directories (repositories or
       paths inside the store) from the cloud copy, with the list shown on the
-      target
+      target -- Whole datasets work (the lab excluded the restate dataset). LEFT: directories inside a dataset -- a `zfs send` is all or nothing.
 - [ ] **Bandwidth limits by hour of day:** a weekly schedule of upload caps
       (e.g. a low cap during business hours, unlimited overnight), applied by
       the uploader as it runs; a copy that cannot finish in its window
-      resumes, never restarts
-- [ ] **Sane defaults (Bryan: "setup should be easy"):** a new cloud copy
+      resumes, never restarts -- Resume PROVEN (kill -9 mid-upload, the next run skipped the parts already sent, re-reading and proving them). LEFT: the cap measured on a weekday 08:00-18:00 on nas.
+- [x] **Sane defaults (Bryan: "setup should be easy"):** a new cloud copy
       needs only the bucket, region and credentials; everything else has a
       default chosen for safety and cost -- proposed: monthly full, daily
       incremental, keep 6 monthly and 7 yearly fulls (all past the 180-day
       minimum), every host and repository included, uploads capped during
-      08:00-18:00 local time and unlimited otherwise, Object Lock on
+      08:00-18:00 local time and unlimited otherwise, Object Lock on -- DONE: production was set up with only bucket, region and credentials changed (Deep Archive, monthly full, daily incremental, 6 monthly + 7 yearly, 08:00-18:00 weekday cap, Object Lock on).
 - [ ] **Restore from the cloud:** Deep Archive takes 12-48 hours to thaw, so
       a restore is a two-step job -- request the thaw of the full and its
       incrementals, then pull, decrypt and rebuild the repository on a
       storage host once they are ready -- with its progress and the
       expected thaw time shown, and the thaw cost estimated before it starts.
-      Community / OSS: works with no license and after a lapse
+      Community / OSS: works with no license and after a lapse -- PROVEN 2026-11-27 with a license: a Deep Archive full thawed (Standard tier, 8.5 h), received into a new dataset, all four hashes matching. LEFT: the same restore with no license (the unlicensed second server).
 - [ ] **Status and alerts:** last good cloud copy per repository, bytes
       stored, monthly cost estimate, and an alert (24.6 alerts) when a copy
-      is overdue or fails
+      is overdue or fails -- BUILT 2026-11-28: the Backup health alert covers the storage host's cloud copy -- the last check or upload failed (critical), or no good upload in 48 hours while no run has reported progress in 6 hours (a warning; a multi-day first full no longer counts as overdue, on the card either); `backup_offsite.attention` / `progressing`, alerting_engine `_cloud_copy_problems` (param `cloud_copy`, default on), 2 messages in 14 languages, docs. To tick: one firing for real after release (a run made to fail in the lab).
 - [ ] **Proof:** one repository copied, the site copy destroyed, and a file
       restored from the Deep Archive copy alone (an exit criterion when this
-      ships)
+      ships) -- Restoring from Deep Archive alone is PROVEN (above). LEFT: the 'site copy destroyed' part, done by the pool-dies drill.
 
 #### 27.4 Multi-tenancy (MULTITENANT_SAAS)
 

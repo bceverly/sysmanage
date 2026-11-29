@@ -4162,7 +4162,10 @@
       "approveWarning": "L'approbation applique cette modification à l'hôte avec des droits d'administration, lors de sa prochaine fenêtre de maintenance (immédiatement s'il n'en a pas).",
       "reject": "Rejeter",
       "approve": "Approuver",
-      "statusColumn": "État"
+      "statusColumn": "État",
+      "withdrawnCount": "Retirées parce que le constat a disparu : {{count}}",
+      "showWithdrawn": "Les afficher",
+      "hideWithdrawn": "Les masquer"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} hôtes évalués sur {{total}}",
@@ -4247,7 +4250,17 @@
         "name": "Posture SysManage"
       }
     },
-    "noThreatModel": "Les contrôles de posture à l'échelle de l'installation ne sont pas évalués tant que vous n'avez pas décrit votre installation. Cela ne prend que quelques minutes."
+    "noThreatModel": "Les contrôles de posture à l'échelle de l'installation ne sont pas évalués tant que vous n'avez pas décrit votre installation. Cela ne prend que quelques minutes.",
+    "check": {
+      "loadFailed": "Les détails de ce contrôle n'ont pas pu être chargés.",
+      "notInScan": "Ce contrôle ne figure pas dans la dernière analyse de conformité de l'hôte.",
+      "why": "Pourquoi c'est important",
+      "found": "Constaté sur cet hôte",
+      "expected": "Attendu",
+      "fix": "Comment corriger",
+      "copy": "Copier la commande",
+      "copied": "Copié"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Décongélation : {{ready}} sur {{total}} parties prêtes",
         "upload": "{{dataset}} : {{size}} envoyés jusqu'ici ({{done}} sur {{total}} jeux de données terminés)"
       },
-      "rotated": "Nouvelle clé {{key}} créée. Le prochain envoi sera une copie complète avec cette clé. Exportez de nouveau les clés : un export antérieur ne contient pas cette clé."
+      "rotated": "Nouvelle clé {{key}} créée. Le prochain envoi sera une copie complète avec cette clé. Exportez de nouveau les clés : un export antérieur ne contient pas cette clé.",
+      "others": {
+        "none": "Vérifiez le bucket pour lister les autres jeux de données de l'hôte de stockage et le coût de chacun.",
+        "title": "Autres jeux de données de l'hôte de stockage",
+        "reported": "Tels que l'hôte de stockage les a signalés {{when}}. Chaque copie complète conservée est facturée à nouveau.",
+        "allIn": "Tous les jeux de données de l'hôte de stockage sont déjà dans la copie.",
+        "cost": "{{size}}, environ {{usd}} par mois pour chaque copie complète",
+        "add": "Ajouter"
+      },
+      "restoreOnto": "Restaurer sur",
+      "restoreOntoHelp": "Un autre hôte lorsque l'hôte de stockage et son pool sont perdus : la machine réinstallée.",
+      "ownHost": "L'hôte de stockage de la copie"
     }
   },
   "cloudBackup": {

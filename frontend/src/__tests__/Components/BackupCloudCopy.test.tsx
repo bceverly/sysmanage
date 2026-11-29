@@ -137,7 +137,28 @@ test("a restore shows its cost first and goes into a new dataset", async () => {
   expect(await screen.findByText(/About 48 hours to thaw/)).toBeTruthy();
   fireEvent.click(screen.getByText("Thaw and restore"));
   await waitFor(() => expect(restoreCloudCopy).toHaveBeenCalledWith(
-    "c1", "tank/b", "sysmanage-offsite-20261125T020000Z", "Bulk", "tank/b-restored"));
+    "c1", "tank/b", "sysmanage-offsite-20261125T020000Z", "Bulk", "tank/b-restored", ""));
+});
+
+test("a restore can go onto another host when the storage host is gone", async () => {
+  vi.mocked(getCloudCopies).mockResolvedValue(
+    overview({ restore_hosts: [{ id: "h9", fqdn: "nas-rebuilt.lab" }] } as never));
+  vi.mocked(getRestorePoints).mockResolvedValue([
+    { dataset: "tank/b", snapshot: "sysmanage-offsite-20261125T020000Z", uploaded_at: "2026-11-25T02:30:00",
+      streams: 2, bytes: 4e9 },
+  ]);
+  vi.mocked(estimateRestore).mockResolvedValue({
+    bytes: 4e9, parts: 16, streams: 2, storage_class: "DEEP_ARCHIVE", tier: "Bulk", thaw_hours: 48,
+    usd_thaw: 0.01, usd_transfer: 0.36,
+  });
+  vi.mocked(restoreCloudCopy).mockResolvedValue({} as never);
+  render(<BackupCloudCopy canManage={false} canRestore />);
+  fireEvent.click(await screen.findByText("Restore"));
+  fireEvent.mouseDown(await screen.findByLabelText("Restore onto"));
+  fireEvent.click(await screen.findByText("nas-rebuilt.lab"));
+  fireEvent.click(screen.getByText("Thaw and restore"));
+  await waitFor(() => expect(restoreCloudCopy).toHaveBeenCalledWith(
+    "c1", "tank/b", "sysmanage-offsite-20261125T020000Z", "Bulk", "tank/b-restored", "h9"));
 });
 
 test("a job's result shows up on its own, and the asking stops once it is done", async () => {

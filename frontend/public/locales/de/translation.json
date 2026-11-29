@@ -4162,7 +4162,10 @@
       "approveWarning": "Mit der Genehmigung wird diese Änderung mit Administratorrechten auf den Host angewendet, im nächsten Wartungsfenster (sofort, falls keines festgelegt ist).",
       "reject": "Ablehnen",
       "approve": "Genehmigen",
-      "statusColumn": "Status"
+      "statusColumn": "Status",
+      "withdrawnCount": "Zurückgezogen, weil der Befund verschwunden ist: {{count}}",
+      "showWithdrawn": "Anzeigen",
+      "hideWithdrawn": "Ausblenden"
     },
     "summary": {
       "fleetAssessed": "{{assessed}} von {{total}} Hosts bewertet",
@@ -4247,7 +4250,17 @@
         "name": "SysManage-Sicherheitslage"
       }
     },
-    "noThreatModel": "Installationsweite Sicherheitsprüfungen werden erst bewertet, wenn Sie Ihre Installation beschrieben haben. Das dauert nur wenige Minuten."
+    "noThreatModel": "Installationsweite Sicherheitsprüfungen werden erst bewertet, wenn Sie Ihre Installation beschrieben haben. Das dauert nur wenige Minuten.",
+    "check": {
+      "loadFailed": "Die Details dieser Prüfung konnten nicht geladen werden.",
+      "notInScan": "Diese Prüfung ist nicht in der neuesten Compliance-Prüfung des Hosts enthalten.",
+      "why": "Warum es wichtig ist",
+      "found": "Auf diesem Host gefunden",
+      "expected": "Erwartet",
+      "fix": "So beheben Sie es",
+      "copy": "Befehl kopieren",
+      "copied": "Kopiert"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "Auftauen: {{ready}} von {{total}} Teilen bereit",
         "upload": "{{dataset}}: bisher {{size}} gesendet ({{done}} von {{total}} Datasets fertig)"
       },
-      "rotated": "Neuer Schlüssel {{key}} erstellt. Der nächste Upload ist eine vollständige Kopie mit diesem Schlüssel. Exportieren Sie die Schlüssel erneut: Ein früherer Export enthält diesen Schlüssel nicht."
+      "rotated": "Neuer Schlüssel {{key}} erstellt. Der nächste Upload ist eine vollständige Kopie mit diesem Schlüssel. Exportieren Sie die Schlüssel erneut: Ein früherer Export enthält diesen Schlüssel nicht.",
+      "others": {
+        "none": "Prüfen Sie den Bucket, um die anderen Datasets des Speicherhosts und ihre Kosten aufzulisten.",
+        "title": "Andere Datasets auf dem Speicherhost",
+        "reported": "So, wie der Speicherhost sie {{when}} gemeldet hat. Jede aufbewahrte Vollkopie wird erneut berechnet.",
+        "allIn": "Alle Datasets des Speicherhosts sind bereits in der Kopie.",
+        "cost": "{{size}}, etwa {{usd}} pro Monat für jede Vollkopie",
+        "add": "Hinzufügen"
+      },
+      "restoreOnto": "Wiederherstellen auf",
+      "restoreOntoHelp": "Ein anderer Host, wenn der Speicherhost und sein Pool verloren sind: die neu installierte Maschine.",
+      "ownHost": "Der Speicherhost der Kopie"
     }
   },
   "cloudBackup": {

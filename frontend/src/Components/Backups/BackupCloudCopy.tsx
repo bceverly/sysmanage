@@ -264,7 +264,8 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
                 <CloudCopyDialog copy={open.copy} overview={data} onClose={() => setOpen({ what: null, copy: null })} onSaved={changed} />
             )}
             {open.what === 'restore' && open.copy && (
-                <CloudRestoreDialog copy={open.copy} onClose={() => setOpen({ what: null, copy: null })} onStarted={changed} />
+                <CloudRestoreDialog copy={open.copy} hosts={data.restore_hosts} onClose={() => setOpen({ what: null, copy: null })}
+                                    onStarted={changed} />
             )}
             {open.what === 'export' && open.copy && (
                 <CloudKeyExportDialog copy={open.copy} onClose={() => setOpen({ what: null, copy: null })} />

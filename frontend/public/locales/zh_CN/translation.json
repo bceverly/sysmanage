@@ -4162,7 +4162,10 @@
       "approveWarning": "批准后，将在该主机的下一个维护窗口以管理员权限应用此更改（如果没有维护窗口则立即应用）。",
       "reject": "拒绝",
       "approve": "批准",
-      "statusColumn": "状态"
+      "statusColumn": "状态",
+      "withdrawnCount": "因发现项已消失而撤回：{{count}}",
+      "showWithdrawn": "显示",
+      "hideWithdrawn": "隐藏"
     },
     "summary": {
       "fleetAssessed": "已评估 {{assessed}} / {{total}} 台主机",
@@ -4247,7 +4250,17 @@
         "name": "SysManage 安全态势"
       }
     },
-    "noThreatModel": "在您描述您的安装环境之前，不会评估整个安装范围的安全态势检查。只需几分钟。"
+    "noThreatModel": "在您描述您的安装环境之前，不会评估整个安装范围的安全态势检查。只需几分钟。",
+    "check": {
+      "loadFailed": "无法加载此检查的详细信息。",
+      "notInScan": "主机最近一次合规扫描中没有此检查。",
+      "why": "为何重要",
+      "found": "在此主机上发现",
+      "expected": "预期",
+      "fix": "如何修复",
+      "copy": "复制命令",
+      "copied": "已复制"
+    }
   },
   "posture": {
     "action": {
@@ -6380,7 +6393,18 @@
         "thawing": "解冻中：{{ready}} / {{total}} 个部分已就绪",
         "upload": "{{dataset}}：目前已发送 {{size}}（{{total}} 个数据集中已完成 {{done}} 个）"
       },
-      "rotated": "已创建新密钥 {{key}}。下一次上传将是使用该密钥的完整副本。请重新导出密钥：之前的导出不包含此密钥。"
+      "rotated": "已创建新密钥 {{key}}。下一次上传将是使用该密钥的完整副本。请重新导出密钥：之前的导出不包含此密钥。",
+      "others": {
+        "none": "检查存储桶即可列出存储主机上的其他数据集及其各自的费用。",
+        "title": "存储主机上的其他数据集",
+        "reported": "依据存储主机在 {{when}} 的报告。保留的每份完整副本都会再次计费。",
+        "allIn": "存储主机上的所有数据集都已在副本中。",
+        "cost": "{{size}}，每份完整副本每月约 {{usd}}",
+        "add": "添加"
+      },
+      "restoreOnto": "恢复到",
+      "restoreOntoHelp": "当存储主机及其存储池都已丢失时选择其他主机：重新安装的机器。",
+      "ownHost": "副本所在的存储主机"
     }
   },
   "cloudBackup": {
