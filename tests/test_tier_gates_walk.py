@@ -99,6 +99,10 @@ PRO_PLUS_BACKUP = {
     ("GET", "/api/v1/backups/legal-holds"),
     ("POST", "/api/v1/host/{host_id}/backup-snapshots/{snapshot}/hold"),
     ("POST", "/api/v1/backups/legal-holds/{hold_id}/release"),
+    # ... and clone to a virtual machine (27.2, backup_ops_engine plus the
+    # virtualization engine).
+    ("GET", "/api/v1/host/{host_id}/backups/clone"),
+    ("POST", "/api/v1/host/{host_id}/backups/clone"),
     # ... and off-site copies (27.3): setting or stopping one.
     ("PUT", "/api/v1/backups/targets/{target_id}/replica"),
     # ... and the cloud copy (27.3, Pro+ backup_engine): setting one up and a
