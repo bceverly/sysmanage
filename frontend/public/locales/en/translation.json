@@ -5737,7 +5737,7 @@
       "clearBody": "Finished jobs leave this list; queued and running jobs stay. Nothing is removed from the audit log, and the backup status above is not affected.",
       "clearError": "The job list could not be cleared.",
       "paused": "Paused {{service}} for {{seconds}} s",
-      "dumpedLive": "Dumped {{service}} while it ran; its files were left out",
+      "dumpedLive": "{{service}} backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)",
       "pauseFailed": "Could not pause or resume {{service}}: {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Fleet restore",
       "fleetWhat_one": "\"{{name}}\" over the files of {{count}} host",
       "fleetWhat_other": "\"{{name}}\" over the files of {{count}} hosts",
-      "fleetWhat": "\"{{name}}\" over the files of {{count}} hosts"
+      "fleetWhat": "\"{{name}}\" over the files of {{count}} hosts",
+      "cloneWhat": "A clone, {{name}}, on {{hypervisor}} from {{snapshot}}"
     },
     "hold": {
       "button": "Legal hold",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Restore onto",
       "restoreOntoHelp": "Another host when the storage host and its pool are gone: the reinstalled machine.",
       "ownHost": "The copy's storage host"
+    },
+    "clone": {
+      "loadFailed": "What can be cloned could not be loaded.",
+      "held": "The clone waits for a second person with the Restore Files role to approve it.",
+      "started": "The storage host is writing the installer seed. {{name}} then installs on the hypervisor host and enrolls as a new host; follow it under that host's virtual machines.",
+      "failed": "The clone could not be started.",
+      "button": "Clone to a virtual machine",
+      "title": "Clone {{host}} to a virtual machine",
+      "help": "The snapshot is installed into a new virtual machine with a name, machine-id and SSH host keys of its own, and it enrolls as a new host. The host it was taken from is not touched.",
+      "snapshot": "Snapshot",
+      "hypervisor": "Hypervisor host (KVM)",
+      "noHypervisor": "No host has reported that it can run KVM virtual machines.",
+      "name": "Name of the new host",
+      "nameHelp": "Lowercase letters, digits and hyphens.",
+      "memory": "Memory (MiB)",
+      "vcpus": "vCPUs",
+      "sizeHelp": "Leave memory and vCPUs empty for the snapshot's own share: at most 8 GiB and 4 vCPUs, never more than the host had. The disks are sized from what the snapshot holds.",
+      "network": "Network",
+      "networkHelp": "A libvirt network on the hypervisor host, or bridge:NAME. The new host must reach the storage host and SysManage from it.",
+      "start": "Clone"
     }
   },
   "cloudBackup": {

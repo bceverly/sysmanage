@@ -5737,7 +5737,7 @@
       "clearBody": "Afgeronde taken verdwijnen uit deze lijst; taken in de wachtrij en lopende taken blijven. Er wordt niets uit het auditlogboek verwijderd en de back-upstatus hierboven verandert niet.",
       "clearError": "De takenlijst kon niet worden gewist.",
       "paused": "{{service}} {{seconds}} s gepauzeerd",
-      "dumpedLive": "Dump van {{service}} gemaakt terwijl het draaide; de bestanden ervan zijn weggelaten",
+      "dumpedLive": "{{service}} geback-upt als een consistente dump terwijl het bleef draaien (de actieve gegevensbestanden kunnen niet veilig worden gekopieerd en zijn daarom weggelaten)",
       "pauseFailed": "Kan {{service}} niet pauzeren of hervatten: {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Machinepark herstellen",
       "fleetWhat": "\"{{name}}\" boven de bestanden van {{count}} hosts",
       "fleetWhat_one": "\"{{name}}\" boven de bestanden van {{count}} host",
-      "fleetWhat_other": "\"{{name}}\" boven de bestanden van {{count}} hosts"
+      "fleetWhat_other": "\"{{name}}\" boven de bestanden van {{count}} hosts",
+      "cloneWhat": "Een kloon, {{name}}, op {{hypervisor}} uit {{snapshot}}"
     },
     "hold": {
       "button": "Juridische vasthouding",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Herstellen op",
       "restoreOntoHelp": "Een andere host wanneer de opslaghost en zijn pool verloren zijn: de opnieuw geïnstalleerde machine.",
       "ownHost": "De opslaghost van de kopie"
+    },
+    "clone": {
+      "loadFailed": "Wat er gekloond kan worden, kon niet worden geladen.",
+      "held": "De kloon wacht op goedkeuring door een tweede persoon met de rol Bestanden herstellen.",
+      "started": "De opslaghost schrijft de installatieseed. Daarna wordt {{name}} op de hypervisorhost geïnstalleerd en als nieuwe host geregistreerd; volg het bij de virtuele machines van die host.",
+      "failed": "De kloon kon niet worden gestart.",
+      "button": "Klonen naar een virtuele machine",
+      "title": "{{host}} klonen naar een virtuele machine",
+      "help": "De snapshot wordt geïnstalleerd in een nieuwe virtuele machine met een eigen naam, eigen machine-id en eigen SSH-hostsleutels, en wordt als nieuwe host geregistreerd. De host waarvan hij is gemaakt, blijft onaangeroerd.",
+      "snapshot": "Snapshot",
+      "hypervisor": "Hypervisorhost (KVM)",
+      "noHypervisor": "Geen enkele host heeft gemeld dat hij virtuele KVM-machines kan draaien.",
+      "name": "Naam van de nieuwe host",
+      "nameHelp": "Kleine letters, cijfers en koppeltekens.",
+      "memory": "Geheugen (MiB)",
+      "vcpus": "Virtuele CPU's (vCPUs)",
+      "sizeHelp": "Laat geheugen en vCPUs leeg voor het eigen aandeel van de snapshot: hoogstens 8 GiB en 4 vCPUs, nooit meer dan de host had. De schijven worden bemeten naar wat de snapshot bevat.",
+      "network": "Netwerk",
+      "networkHelp": "Een libvirt-netwerk op de hypervisorhost, of bridge:NAME. De nieuwe host moet daarvandaan de opslaghost en SysManage kunnen bereiken.",
+      "start": "Klonen"
     }
   },
   "cloudBackup": {

@@ -5737,7 +5737,7 @@
       "clearBody": "已完成的作業會從此清單中移除；排隊中和執行中的作業會保留。稽核記錄中的內容不會被刪除，上方的備份狀態也不受影響。",
       "clearError": "無法清除作業清單。",
       "paused": "已暫停 {{service}} {{seconds}} 秒",
-      "dumpedLive": "已在 {{service}} 執行時傾印；其檔案已排除",
+      "dumpedLive": "{{service}} 在持續執行的同時以一致的傾印方式完成備份（其執行中的資料檔案無法安全複製，因此未包含在內）",
       "pauseFailed": "無法暫停或繼續 {{service}}：{{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "主機群還原",
       "fleetWhat": "\"{{name}}\" 上的 {{count}} 個主機檔案",
       "fleetWhat_one": "\"{{name}}\" 涵蓋了 {{count}} 主機的檔案",
-      "fleetWhat_other": "\"{{name}}\" 上的 {{count}} 個主機檔案"
+      "fleetWhat_other": "\"{{name}}\" 上的 {{count}} 個主機檔案",
+      "cloneWhat": "複製 {{name}}，位於 {{hypervisor}}，來自 {{snapshot}}"
     },
     "hold": {
       "button": "法律保留",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "還原到",
       "restoreOntoHelp": "當儲存主機及其集區都已遺失時選擇其他主機：重新安裝的機器。",
       "ownHost": "副本所在的儲存主機"
+    },
+    "clone": {
+      "loadFailed": "無法載入可複製的內容。",
+      "held": "此複製正在等待具有「還原檔案」角色的第二個人核准。",
+      "started": "儲存主機正在寫入安裝程式的種子檔。接著 {{name}} 會安裝到虛擬機器管理程式主機上，並註冊為新主機；請在該主機的虛擬機器清單中追蹤進度。",
+      "failed": "無法啟動複製。",
+      "button": "複製到虛擬機器",
+      "title": "將 {{host}} 複製到虛擬機器",
+      "help": "快照會安裝到一台新的虛擬機器中，該虛擬機器擁有自己的名稱、machine-id 和 SSH 主機金鑰，並註冊為新主機。快照的來源主機不會受到任何變動。",
+      "snapshot": "快照",
+      "hypervisor": "虛擬機器管理程式主機 (KVM)",
+      "noHypervisor": "沒有主機回報能夠執行 KVM 虛擬機器。",
+      "name": "新主機的名稱",
+      "nameHelp": "小寫字母、數字和連字號。",
+      "memory": "記憶體 (MiB)",
+      "vcpus": "虛擬 CPU 數 (vCPUs)",
+      "sizeHelp": "將記憶體和 vCPUs 留白即使用快照本身的配額：最多 8 GiB 和 4 個 vCPUs，且絕不超過原主機所擁有的。磁碟大小依快照中的內容決定。",
+      "network": "網路",
+      "networkHelp": "虛擬機器管理程式主機上的 libvirt 網路，或 bridge:NAME。新主機必須能從該網路連到儲存主機和 SysManage。",
+      "start": "複製"
     }
   },
   "cloudBackup": {

@@ -516,7 +516,7 @@ describe("Backups page", () => {
       ] } });
     vi.mocked(getRuns).mockResolvedValue({ total: 1, runs: [live] });
     render(<MemoryRouter><Backups /></MemoryRouter>);
-    expect(await screen.findByText("Dumped postgresql 16-main while it ran; its files were left out"))
+    expect(await screen.findByText("postgresql 16-main backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)"))
       .toBeInTheDocument();
     expect(screen.queryByText(/^Paused postgresql/)).not.toBeInTheDocument();
   });

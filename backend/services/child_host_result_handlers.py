@@ -112,10 +112,11 @@ def _apply_child_host_op_result(
     action, child_id = primary_id.split(":", 1)
 
     # pylint: disable=import-outside-toplevel
-    from backend.persistence import db as _db
     from backend.persistence.models import HostChild
+    from backend.persistence.partitions import host_sessionmaker
 
-    session_local = _db.get_session_local()
+    # The parent's database holds its children (a tenant's, under tenants).
+    session_local = host_sessionmaker(host_id)
     with session_local() as session:
         child = session.query(HostChild).filter(HostChild.id == child_id).first()
         if child is None:

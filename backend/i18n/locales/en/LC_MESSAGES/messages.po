@@ -5,31 +5,31 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-11-26 08:05-0500\n"
+"POT-Creation-Date: 2026-11-29 11:35-0500\n"
 "Language: en\n"
 "Content-Type: text/plain; charset=ASCII\n"
 
-#: backend/security/communication_security.py:147
+#: backend/security/communication_security.py:149
 msgid "Invalid token signature"
 msgstr "Invalid token signature"
 
-#: backend/security/communication_security.py:156
+#: backend/security/communication_security.py:158
 msgid "Token expired"
 msgstr "Token expired"
 
-#: backend/security/communication_security.py:178
+#: backend/security/communication_security.py:180
 msgid "Malformed token"
 msgstr "Malformed token"
 
-#: backend/security/communication_security.py:454
+#: backend/security/communication_security.py:456
 msgid "Encrypted data expired"
 msgstr "Encrypted data expired"
 
-#: backend/security/communication_security.py:465
+#: backend/security/communication_security.py:467
 msgid "Invalid signature"
 msgstr "Invalid signature"
 
-#: backend/security/communication_security.py:472
+#: backend/security/communication_security.py:474
 msgid "Decryption failed"
 msgstr "Decryption failed"
 
@@ -132,7 +132,7 @@ msgstr "You do not have access to the selected account."
 #: backend/api/malware_policies.py:67 backend/api/posture.py:375
 #: backend/api/backups.py:138 backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
-#: backend/api/machines.py:149
+#: backend/api/machines.py:149 backend/api/package_cleanup.py:108
 #, python-format
 msgid "Permission denied: %s role required"
 msgstr "Permission denied: %s role required"
@@ -248,8 +248,8 @@ msgstr "Invalid host ID format"
 #: backend/api/updates/os_upgrade_routes.py:55
 #: backend/api/updates/query_routes.py:124
 #: backend/api/updates/execution_routes.py:274 backend/api/backups.py:150
-#: backend/api/backups.py:153 backend/api/auto_updates.py:238
-#: backend/api/auto_updates.py:317 backend/api/diagnostics.py:102
+#: backend/api/backups.py:153 backend/api/auto_updates.py:243
+#: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
 #: backend/api/packages.py:410 backend/api/lifecycle_actions.py:102
@@ -650,61 +650,61 @@ msgstr "hardware_updated"
 msgid "Failed to update hardware information"
 msgstr "Failed to update hardware information"
 
-#: backend/api/handlers/software_package_handlers.py:114
+#: backend/api/handlers/software_package_handlers.py:116
 msgid "software_inventory_updated"
 msgstr "software_inventory_updated"
 
-#: backend/api/handlers/software_package_handlers.py:123
+#: backend/api/handlers/software_package_handlers.py:125
 msgid "Failed to update software inventory"
 msgstr "Failed to update software inventory"
 
-#: backend/api/handlers/software_package_handlers.py:294
+#: backend/api/handlers/software_package_handlers.py:296
 #: backend/api/updates/report_routes.py:92
 #, python-format
 msgid "Failed to store updates: %s"
 msgstr "Failed to store updates: %s"
 
-#: backend/api/handlers/software_package_handlers.py:409
+#: backend/api/handlers/software_package_handlers.py:411
 #, python-format
 msgid "Failed to process package collection result: %s"
 msgstr "Failed to process package collection result: %s"
 
-#: backend/api/handlers/software_package_handlers.py:503
+#: backend/api/handlers/software_package_handlers.py:505
 #, python-format
 msgid "Failed to process third-party repository update: %s"
 msgstr "Failed to process third-party repository update: %s"
 
-#: backend/api/handlers/software_package_handlers.py:586
+#: backend/api/handlers/software_package_handlers.py:588
 #, python-format
 msgid "Failed to process antivirus status update: %s"
 msgstr "Failed to process antivirus status update: %s"
 
-#: backend/api/handlers/software_package_handlers.py:717
+#: backend/api/handlers/software_package_handlers.py:719
 #, python-format
 msgid "Failed to process commercial antivirus status update: %s"
 msgstr "Failed to process commercial antivirus status update: %s"
 
-#: backend/api/handlers/software_package_handlers.py:819
+#: backend/api/handlers/software_package_handlers.py:821
 #, python-format
 msgid "Failed to process firewall status update: %s"
 msgstr "Failed to process firewall status update: %s"
 
-#: backend/api/handlers/software_package_handlers.py:905
+#: backend/api/handlers/software_package_handlers.py:907
 #, python-format
 msgid "Failed to process Graylog status update: %s"
 msgstr "Failed to process Graylog status update: %s"
 
-#: backend/api/handlers/software_package_handlers.py:937
+#: backend/api/handlers/software_package_handlers.py:939
 msgid "Missing request_id in installation_complete"
 msgstr "Missing request_id in installation_complete"
 
-#: backend/api/handlers/software_package_handlers.py:954
+#: backend/api/handlers/software_package_handlers.py:956
 #: backend/api/agent.py:941 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "Installation request not found: %s"
 
-#: backend/api/handlers/software_package_handlers.py:995
+#: backend/api/handlers/software_package_handlers.py:997
 #: backend/api/packages.py:506
 #, python-format
 msgid "Failed to record installation completion: %s"
@@ -936,7 +936,7 @@ msgstr "Commercial Antivirus Status"
 msgid "User Security Roles (RBAC)"
 msgstr "User Security Roles (RBAC)"
 
-#: backend/api/reports/endpoints.py:250 backend/api/audit_log.py:468
+#: backend/api/reports/endpoints.py:250 backend/api/audit_log.py:471
 msgid "Audit Log"
 msgstr "Audit Log"
 
@@ -2975,28 +2975,29 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "Distribution deleted"
 
-#: backend/api/message_handlers_core.py:60
+#: backend/api/message_handlers_core.py:65
 msgid "Agent authentication failed: invalid host token"
 msgstr "Agent authentication failed: invalid host token"
 
-#: backend/api/message_handlers_core.py:69
+#: backend/api/message_handlers_core.py:74
 msgid "Host with token is not registered. Please re-register."
 msgstr "Host with token is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:90
+#: backend/api/message_handlers_core.py:95
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Agent authentication failed: invalid host ID"
 
-#: backend/api/message_handlers_core.py:99 backend/utils/host_validation.py:104
+#: backend/api/message_handlers_core.py:104
+#: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "Host with ID %s is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:155
+#: backend/api/message_handlers_core.py:160
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "Agent session refused: it did not prove it is this host"
 
-#: backend/api/message_handlers_core.py:169
+#: backend/api/message_handlers_core.py:174
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3004,24 +3005,24 @@ msgstr ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
 
-#: backend/api/message_handlers_core.py:198
+#: backend/api/message_handlers_core.py:203
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "Agent session refused: client certificate %s"
 
-#: backend/api/message_handlers_core.py:350 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:355 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "Host registration pending approval"
 
-#: backend/api/message_handlers_core.py:464
+#: backend/api/message_handlers_core.py:469
 msgid "Host auto-approved via child host creation"
 msgstr "Host auto-approved via child host creation"
 
-#: backend/api/message_handlers_core.py:588
+#: backend/api/message_handlers_core.py:593
 msgid "Agent registered and connected successfully"
 msgstr "Agent registered and connected successfully"
 
-#: backend/api/message_handlers_core.py:959
+#: backend/api/message_handlers_core.py:973
 msgid "Failed to process heartbeat"
 msgstr "Failed to process heartbeat"
 
@@ -3348,6 +3349,86 @@ msgstr ""
 #: backend/api/host_graylog.py:188
 msgid "Graylog attachment command queued successfully"
 msgstr "Graylog attachment command queued successfully"
+
+#: backend/api/backups_clone.py:49
+msgid ""
+"Cloning to a virtual machine needs the Enterprise backup operations and "
+"virtualization engines"
+msgstr ""
+"Cloning to a virtual machine needs the Enterprise backup operations and "
+"virtualization engines"
+
+#: backend/api/backups_clone.py:51
+msgid "This host is not backed up to a storage host"
+msgstr "This host is not backed up to a storage host"
+
+#: backend/api/backups_clone.py:52
+msgid "The storage host has not taken this host's backup settings yet"
+msgstr "The storage host has not taken this host's backup settings yet"
+
+#: backend/api/backups_clone.py:54
+msgid ""
+"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
+msgstr ""
+"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
+
+#: backend/api/backups_clone.py:56
+msgid ""
+"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
+msgstr ""
+"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
+
+#: backend/api/backups_clone.py:58
+msgid ""
+"This host's backups are encrypted to the escrow key, which SysManage never "
+"holds: it cannot read them to clone"
+msgstr ""
+"This host's backups are encrypted to the escrow key, which SysManage never "
+"holds: it cannot read them to clone"
+
+#: backend/api/backups_clone.py:60
+msgid ""
+"The host's backup target must serve restate-proxy: the new VM's installer "
+"reads the snapshot through it"
+msgstr ""
+"The host's backup target must serve restate-proxy: the new VM's installer "
+"reads the snapshot through it"
+
+#: backend/api/backups_clone.py:62
+msgid ""
+"The storage host's restate cannot make a virtual machine from a snapshot; "
+"upgrade restate to 3.5.0.2 or later"
+msgstr ""
+"The storage host's restate cannot make a virtual machine from a snapshot; "
+"upgrade restate to 3.5.0.2 or later"
+
+#: backend/api/backups_clone.py:64
+msgid "That snapshot is not one this host's repository holds"
+msgstr "That snapshot is not one this host's repository holds"
+
+#: backend/api/backups_clone.py:65
+msgid "That host cannot take a KVM virtual machine now"
+msgstr "That host cannot take a KVM virtual machine now"
+
+#: backend/api/backups_clone.py:66
+msgid "A host or virtual machine of that name already exists"
+msgstr "A host or virtual machine of that name already exists"
+
+#: backend/api/backups_clone.py:149
+msgid "This clone request has expired; ask for the clone again"
+msgstr "This clone request has expired; ask for the clone again"
+
+#: backend/api/backups_clone.py:150
+msgid "This clone request has already been decided"
+msgstr "This clone request has already been decided"
+
+#: backend/api/backups_clone.py:151
+msgid "A clone you asked for must be approved by someone else"
+msgstr "A clone you asked for must be approved by someone else"
+
+#: backend/api/backups_clone.py:152
+msgid "Only the person who asked for this clone can withdraw it"
+msgstr "Only the person who asked for this clone can withdraw it"
 
 #: backend/api/password_reset.py:322
 msgid ""
@@ -3817,15 +3898,15 @@ msgstr "Restore readiness needs the Enterprise backup operations engine"
 msgid "This host has no backup policy yet"
 msgstr "This host has no backup policy yet"
 
-#: backend/api/backups_breakglass.py:77 backend/api/backups_offsite.py:243
+#: backend/api/backups_breakglass.py:77 backend/api/backups_offsite.py:244
 msgid "Paste the OpenPGP public key to seal the export to"
 msgstr "Paste the OpenPGP public key to seal the export to"
 
-#: backend/api/backups_offsite.py:188
+#: backend/api/backups_offsite.py:189
 msgid "The setup guide needs Professional+"
 msgstr "The setup guide needs Professional+"
 
-#: backend/api/backups_offsite.py:221
+#: backend/api/backups_offsite.py:222
 msgid "Name the new dataset to restore into"
 msgstr "Name the new dataset to restore into"
 
@@ -4793,7 +4874,7 @@ msgstr "Orchestrated reboot initiated with %d running child host(s)"
 msgid "Reboot orchestration not found"
 msgstr "Reboot orchestration not found"
 
-#: backend/api/upgrade_profiles.py:55 backend/api/auto_updates.py:203
+#: backend/api/upgrade_profiles.py:55 backend/api/auto_updates.py:208
 msgid "Upgrade profile not found"
 msgstr "Upgrade profile not found"
 
@@ -4841,48 +4922,48 @@ msgstr "A rollout of this policy is still running or halted"
 msgid "Ran upgrade profile '%s' now"
 msgstr "Ran upgrade profile '%s' now"
 
-#: backend/api/auto_updates.py:68
+#: backend/api/auto_updates.py:71
 msgid "A reason is required"
 msgstr "A reason is required"
 
-#: backend/api/auto_updates.py:149
+#: backend/api/auto_updates.py:152
 #, python-format
 msgid "Held every automatic update policy: %s"
 msgstr "Held every automatic update policy: %s"
 
-#: backend/api/auto_updates.py:151
+#: backend/api/auto_updates.py:154
 msgid "Released the hold on every automatic update policy"
 msgstr "Released the hold on every automatic update policy"
 
-#: backend/api/auto_updates.py:180
+#: backend/api/auto_updates.py:185
 msgid "Changed the automatic update settings"
 msgstr "Changed the automatic update settings"
 
-#: backend/api/auto_updates.py:213
+#: backend/api/auto_updates.py:218
 #, python-format
 msgid "Held automatic update policy '%(policy)s': %(reason)s"
 msgstr "Held automatic update policy '%(policy)s': %(reason)s"
 
-#: backend/api/auto_updates.py:216
+#: backend/api/auto_updates.py:221
 #, python-format
 msgid "Released the hold on automatic update policy '%s'"
 msgstr "Released the hold on automatic update policy '%s'"
 
-#: backend/api/auto_updates.py:246
+#: backend/api/auto_updates.py:251
 #, python-format
 msgid "%(host)s will never be updated automatically: %(reason)s"
 msgstr "%(host)s will never be updated automatically: %(reason)s"
 
-#: backend/api/auto_updates.py:249
+#: backend/api/auto_updates.py:254
 #, python-format
 msgid "%s may be updated automatically again"
 msgstr "%s may be updated automatically again"
 
-#: backend/api/auto_updates.py:398
+#: backend/api/auto_updates.py:403
 msgid "Run not found"
 msgstr "Run not found"
 
-#: backend/api/auto_updates.py:406
+#: backend/api/auto_updates.py:411
 #, python-format
 msgid "Acknowledged the automatic update run on %s"
 msgstr "Acknowledged the automatic update run on %s"
@@ -5586,55 +5667,55 @@ msgstr "Permission denied: VIEW_AUDIT_LOG role required"
 msgid "Invalid user ID format"
 msgstr "Invalid user ID format"
 
-#: backend/api/audit_log.py:201
+#: backend/api/audit_log.py:204
 msgid "Number of entries to return"
 msgstr "Number of entries to return"
 
-#: backend/api/audit_log.py:203
+#: backend/api/audit_log.py:206
 msgid "Number of entries to skip"
 msgstr "Number of entries to skip"
 
-#: backend/api/audit_log.py:237
+#: backend/api/audit_log.py:240
 #, python-format
 msgid "Failed to retrieve audit logs: %s"
 msgstr "Failed to retrieve audit logs: %s"
 
-#: backend/api/audit_log.py:249
+#: backend/api/audit_log.py:252
 msgid "Export format: csv, pdf (OSS); json/cef/leef (Pro+)"
 msgstr "Export format: csv, pdf (OSS); json/cef/leef (Pro+)"
 
-#: backend/api/audit_log.py:272
+#: backend/api/audit_log.py:275
 #, python-format
 msgid "Unsupported export format: %s"
 msgstr "Unsupported export format: %s"
 
 # Reports-related strings
-#: backend/api/audit_log.py:470
+#: backend/api/audit_log.py:473
 msgid "Generated"
 msgstr "Generated"
 
-#: backend/api/audit_log.py:472
+#: backend/api/audit_log.py:475
 msgid "Total Entries"
 msgstr "Total Entries"
 
-#: backend/api/audit_log.py:479
+#: backend/api/audit_log.py:482
 msgid "No audit log entries found."
 msgstr "No audit log entries found."
 
-#: backend/api/audit_log.py:534
+#: backend/api/audit_log.py:537
 msgid "Invalid audit log ID format"
 msgstr "Invalid audit log ID format"
 
-#: backend/api/audit_log.py:545
+#: backend/api/audit_log.py:548
 msgid "Audit log entry not found"
 msgstr "Audit log entry not found"
 
-#: backend/api/audit_log.py:563
+#: backend/api/audit_log.py:566
 #, python-format
 msgid "Failed to retrieve audit log entry: %s"
 msgstr "Failed to retrieve audit log entry: %s"
 
-#: backend/api/audit_log.py:576
+#: backend/api/audit_log.py:579
 #, python-format
 msgid ""
 "%s export requires a SysManage Professional+ license. OSS tier supports CSV "
@@ -5643,7 +5724,7 @@ msgstr ""
 "%s export requires a SysManage Professional+ license. OSS tier supports CSV "
 "export."
 
-#: backend/api/audit_log.py:583
+#: backend/api/audit_log.py:586
 msgid "Use /api/v1/audit/export with Pro+ license"
 msgstr "Use /api/v1/audit/export with Pro+ license"
 
@@ -5930,12 +6011,16 @@ msgstr "What changed compares with the current repository only"
 msgid "A check of what changed is already running"
 msgstr "A check of what changed is already running"
 
-#: backend/websocket/message_router.py:305
+#: backend/api/package_cleanup.py:116
+msgid "Package cleanup requested"
+msgstr "Package cleanup requested"
+
+#: backend/websocket/message_router.py:310
 #, python-format
 msgid "Unknown message type in queue: %s"
 msgstr "Unknown message type in queue: %s"
 
-#: backend/websocket/message_router.py:310
+#: backend/websocket/message_router.py:315
 #, python-format
 msgid "Error routing message type %(message_type)s: %(error)s"
 msgstr "Error routing message type %(message_type)s: %(error)s"
@@ -6253,7 +6338,7 @@ msgstr "Unknown device status: %s"
 
 #: backend/services/asset_discovery_review.py:344
 #: backend/services/malware_quarantine.py:139
-#: backend/services/malware_review.py:239
+#: backend/services/malware_review.py:248
 msgid "A reason of at least 3 characters is required"
 msgstr "A reason of at least 3 characters is required"
 
@@ -6418,13 +6503,13 @@ msgstr ""
 "Confirm that packages will be installed, and packages the snapshot did not "
 "have removed, to match the snapshot"
 
-#: backend/services/auto_update_runner.py:365
+#: backend/services/auto_update_runner.py:367
 #, python-format
 msgid "Automatic update queued on %(host)s by policy '%(policy)s'"
 msgstr "Automatic update queued on %(host)s by policy '%(policy)s'"
 
-#: backend/services/auto_update_runner.py:561
-#: backend/services/auto_update_runner.py:597
+#: backend/services/auto_update_runner.py:563
+#: backend/services/auto_update_runner.py:599
 msgid "The host never reported the result"
 msgstr "The host never reported the result"
 
@@ -6433,35 +6518,35 @@ msgstr "The host never reported the result"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "Automatic reboot of %(host)s after policy '%(policy)s'"
 
-#: backend/services/backup_offsite_runs.py:74
+#: backend/services/backup_offsite_runs.py:77
 msgid "An off-site job for this copy is already queued or running"
 msgstr "An off-site job for this copy is already queued or running"
 
-#: backend/services/backup_offsite_runs.py:100
+#: backend/services/backup_offsite_runs.py:103
 msgid "No such host"
 msgstr "No such host"
 
-#: backend/services/backup_offsite_runs.py:167
+#: backend/services/backup_offsite_runs.py:185
 msgid "This off-site copy is turned off"
 msgstr "This off-site copy is turned off"
 
-#: backend/services/backup_offsite_runs.py:171
+#: backend/services/backup_offsite_runs.py:189
 msgid "This off-site copy has no key"
 msgstr "This off-site copy has no key"
 
-#: backend/services/backup_offsite_runs.py:207
+#: backend/services/backup_offsite_runs.py:225
 msgid "This restore point's chain is not complete in the bucket"
 msgstr "This restore point's chain is not complete in the bucket"
 
-#: backend/services/backup_offsite_runs.py:211
+#: backend/services/backup_offsite_runs.py:229
 msgid "This chain spans two keys"
 msgstr "This chain spans two keys"
 
-#: backend/services/backup_offsite_runs.py:253
+#: backend/services/backup_offsite_runs.py:271
 msgid "The thaw tier is Bulk or Standard"
 msgstr "The thaw tier is Bulk or Standard"
 
-#: backend/services/backup_offsite_runs.py:314
+#: backend/services/backup_offsite_runs.py:332
 msgid "The storage host has said nothing about this job for a day"
 msgstr "The storage host has said nothing about this job for a day"
 
@@ -6490,6 +6575,16 @@ msgstr "Choose at least one host to scan"
 #: backend/services/malware_scans.py:193
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "At most 500 hosts can be scanned in one request"
+
+#: backend/services/backup_clone.py:318
+#, python-format
+msgid "Installing from the snapshot of %s"
+msgstr "Installing from the snapshot of %s"
+
+#: backend/services/backup_clone.py:369
+#, python-format
+msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
+msgstr "Seed written; %(name)s is being installed on %(hypervisor)s"
 
 #: backend/services/cloud_backup_secrets.py:79
 msgid "Enter the Apple ID password"
@@ -6570,7 +6665,7 @@ msgid "A two-factor code is six digits"
 msgstr "A two-factor code is six digits"
 
 #: backend/services/cloud_backup_jobs.py:132
-#: backend/services/backup_offsite.py:127
+#: backend/services/backup_offsite.py:128
 msgid "The backup target has no storage host to run on"
 msgstr "The backup target has no storage host to run on"
 
@@ -6629,36 +6724,36 @@ msgstr "Off-site copies need a newer backup operations engine"
 msgid "Backup target not found"
 msgstr "Backup target not found"
 
-#: backend/services/backup_key_release.py:90
-#: backend/services/backup_key_release.py:159
+#: backend/services/backup_key_release.py:93
+#: backend/services/backup_key_release.py:162
 msgid "No such backup run for this host"
 msgstr "No such backup run for this host"
 
-#: backend/services/backup_key_release.py:96
+#: backend/services/backup_key_release.py:99
 msgid "This backup run does not need a key"
 msgstr "This backup run does not need a key"
 
-#: backend/services/backup_key_release.py:98
+#: backend/services/backup_key_release.py:101
 msgid "This backup run has already ended"
 msgstr "This backup run has already ended"
 
-#: backend/services/backup_key_release.py:100
+#: backend/services/backup_key_release.py:103
 msgid "This backup run's key was already released"
 msgstr "This backup run's key was already released"
 
-#: backend/services/backup_key_release.py:107
+#: backend/services/backup_key_release.py:110
 msgid "This backup run is too old to release its key"
 msgstr "This backup run is too old to release its key"
 
-#: backend/services/backup_key_release.py:125
+#: backend/services/backup_key_release.py:128
 msgid "This host's backups are not encrypted"
 msgstr "This host's backups are not encrypted"
 
-#: backend/services/backup_key_release.py:157
+#: backend/services/backup_key_release.py:160
 msgid "Snapshot signing is not turned on"
 msgstr "Snapshot signing is not turned on"
 
-#: backend/services/backup_key_release.py:166
+#: backend/services/backup_key_release.py:169
 msgid "Signed backups need the Professional+ backup engine"
 msgstr "Signed backups need the Professional+ backup engine"
 
@@ -6957,17 +7052,17 @@ msgstr "drive present but no readable disc inserted"
 msgid "no ISO filesystem on device (fstype=%s)"
 msgstr "no ISO filesystem on device (fstype=%s)"
 
-#: backend/services/audit_service.py:296
+#: backend/services/audit_service.py:309
 #, python-brace-format
 msgid "Created {entity_type} '{entity_name}'"
 msgstr "Created {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:344
+#: backend/services/audit_service.py:357
 #, python-brace-format
 msgid "Updated {entity_type} '{entity_name}'"
 msgstr "Updated {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:392
+#: backend/services/audit_service.py:405
 #, python-brace-format
 msgid "Deleted {entity_type} '{entity_name}'"
 msgstr "Deleted {entity_type} '{entity_name}'"
@@ -6977,12 +7072,12 @@ msgstr "Deleted {entity_type} '{entity_name}'"
 msgid "Unknown finding status: %s"
 msgstr "Unknown finding status: %s"
 
-#: backend/services/malware_review.py:236
+#: backend/services/malware_review.py:245
 #, python-format
 msgid "That decision cannot be made here: %s"
 msgstr "That decision cannot be made here: %s"
 
-#: backend/services/backup_offsite.py:79
+#: backend/services/backup_offsite.py:80
 msgid ""
 "Setting up and running the off-site cloud copy needs Professional+; "
 "restoring from it and exporting its keys do not"
@@ -6990,43 +7085,43 @@ msgstr ""
 "Setting up and running the off-site cloud copy needs Professional+; "
 "restoring from it and exporting its keys do not"
 
-#: backend/services/backup_offsite.py:108
+#: backend/services/backup_offsite.py:109
 msgid "No such off-site copy"
 msgstr "No such off-site copy"
 
-#: backend/services/backup_offsite.py:123
+#: backend/services/backup_offsite.py:124
 msgid "No such backup target"
 msgstr "No such backup target"
 
-#: backend/services/backup_offsite.py:142
+#: backend/services/backup_offsite.py:143
 msgid "The endpoint must be a plain https:// address"
 msgstr "The endpoint must be a plain https:// address"
 
-#: backend/services/backup_offsite.py:157
+#: backend/services/backup_offsite.py:158
 msgid "Enter the S3 bucket's name"
 msgstr "Enter the S3 bucket's name"
 
-#: backend/services/backup_offsite.py:160
+#: backend/services/backup_offsite.py:161
 msgid "Enter the bucket's AWS region"
 msgstr "Enter the bucket's AWS region"
 
-#: backend/services/backup_offsite.py:165
+#: backend/services/backup_offsite.py:166
 msgid "The prefix may hold letters, digits and - _ . / only"
 msgstr "The prefix may hold letters, digits and - _ . / only"
 
-#: backend/services/backup_offsite.py:170
+#: backend/services/backup_offsite.py:171
 msgid "Choose a storage class"
 msgstr "Choose a storage class"
 
-#: backend/services/backup_offsite.py:184
+#: backend/services/backup_offsite.py:185
 msgid "Enter the access key ID and secret access key"
 msgstr "Enter the access key ID and secret access key"
 
-#: backend/services/backup_offsite.py:208
+#: backend/services/backup_offsite.py:209
 msgid "An air-gapped site has no off-site cloud copy"
 msgstr "An air-gapped site has no off-site cloud copy"
 
-#: backend/services/backup_offsite.py:213
+#: backend/services/backup_offsite.py:214
 msgid "This target already has an off-site copy"
 msgstr "This target already has an off-site copy"
 
@@ -7935,7 +8030,3 @@ msgstr "macOS vulnerabilities by OS version, from NVD's affected-version data"
 
 #~ msgid "Deploying files to host"
 #~ msgstr "Deploying files to host"
-
-#: backend/api/package_cleanup.py
-msgid "Package cleanup requested"
-msgstr "Package cleanup requested"

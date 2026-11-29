@@ -5737,7 +5737,7 @@
       "clearBody": "已完成的作业会从此列表中移除；排队中和运行中的作业会保留。审计日志中的内容不会被删除，上方的备份状态也不受影响。",
       "clearError": "无法清除作业列表。",
       "paused": "已暂停 {{service}} {{seconds}} 秒",
-      "dumpedLive": "已在 {{service}} 运行时转储；其文件已排除",
+      "dumpedLive": "{{service}} 在持续运行的同时以一致的转储方式完成备份（其运行中的数据文件无法安全复制，因此未包含在内）",
       "pauseFailed": "无法暂停或恢复 {{service}}：{{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "主机群恢复",
       "fleetWhat": "\"{{name}}\" 覆盖的 {{count}} 主机文件",
       "fleetWhat_one": "\"{{name}}\" 覆盖了 {{count}} 主机的文件",
-      "fleetWhat_other": "\"{{name}}\" 覆盖的 {{count}} 主机文件"
+      "fleetWhat_other": "\"{{name}}\" 覆盖的 {{count}} 主机文件",
+      "cloneWhat": "克隆 {{name}}，位于 {{hypervisor}}，来自 {{snapshot}}"
     },
     "hold": {
       "button": "法律保留",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "恢复到",
       "restoreOntoHelp": "当存储主机及其存储池都已丢失时选择其他主机：重新安装的机器。",
       "ownHost": "副本所在的存储主机"
+    },
+    "clone": {
+      "loadFailed": "无法加载可克隆的内容。",
+      "held": "此克隆正在等待具有“恢复文件”角色的第二个人批准。",
+      "started": "存储主机正在写入安装程序的种子文件。随后 {{name}} 会安装到虚拟机管理程序主机上，并注册为新主机；请在该主机的虚拟机列表中跟踪进度。",
+      "failed": "无法启动克隆。",
+      "button": "克隆到虚拟机",
+      "title": "将 {{host}} 克隆到虚拟机",
+      "help": "快照会安装到一台新的虚拟机中，该虚拟机拥有自己的名称、machine-id 和 SSH 主机密钥，并注册为新主机。快照的来源主机不会受到任何改动。",
+      "snapshot": "快照",
+      "hypervisor": "虚拟机管理程序主机 (KVM)",
+      "noHypervisor": "没有主机报告能够运行 KVM 虚拟机。",
+      "name": "新主机的名称",
+      "nameHelp": "小写字母、数字和连字符。",
+      "memory": "内存 (MiB)",
+      "vcpus": "虚拟 CPU 数 (vCPUs)",
+      "sizeHelp": "将内存和 vCPUs 留空即使用快照自身的份额：最多 8 GiB 和 4 个 vCPUs，且绝不超过原主机所拥有的。磁盘大小根据快照中的内容确定。",
+      "network": "网络",
+      "networkHelp": "虚拟机管理程序主机上的 libvirt 网络，或 bridge:NAME。新主机必须能从该网络访问存储主机和 SysManage。",
+      "start": "克隆"
     }
   },
   "cloudBackup": {

@@ -5737,7 +5737,7 @@
       "clearBody": "I processi terminati escono da questo elenco; quelli in coda o in esecuzione restano. Dal registro di controllo non viene rimosso nulla e lo stato dei backup qui sopra non cambia.",
       "clearError": "Impossibile cancellare l'elenco dei processi.",
       "paused": "{{service}} sospeso per {{seconds}} s",
-      "dumpedLive": "Dump di {{service}} eseguito mentre era in funzione; i suoi file sono stati esclusi",
+      "dumpedLive": "{{service}} salvato come dump coerente mentre continuava a funzionare (i suoi file di dati in uso non si possono copiare in sicurezza, quindi sono esclusi)",
       "pauseFailed": "Impossibile sospendere o riprendere {{service}}: {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Ripristino della flotta",
       "fleetWhat": "\"{{name}}\" sui file di {{count}} host",
       "fleetWhat_one": "\"{{name}}\" sui file di {{count}} host",
-      "fleetWhat_other": "\"{{name}}\" sui file di {{count}} host"
+      "fleetWhat_other": "\"{{name}}\" sui file di {{count}} host",
+      "cloneWhat": "Un clone, {{name}}, su {{hypervisor}} dallo snapshot {{snapshot}}"
     },
     "hold": {
       "button": "Blocco legale",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Ripristina su",
       "restoreOntoHelp": "Un altro host quando l'host di archiviazione e il suo pool sono persi: la macchina reinstallata.",
       "ownHost": "L'host di archiviazione della copia"
+    },
+    "clone": {
+      "loadFailed": "Impossibile caricare ciò che si può clonare.",
+      "held": "Il clone attende l'approvazione di una seconda persona con il ruolo Ripristina file.",
+      "started": "L'host di archiviazione sta scrivendo il seed dell'installer. Poi {{name}} viene installato sull'host hypervisor e si registra come nuovo host; seguilo tra le macchine virtuali di quell'host.",
+      "failed": "Impossibile avviare il clone.",
+      "button": "Clona in una macchina virtuale",
+      "title": "Clona {{host}} in una macchina virtuale",
+      "help": "Lo snapshot viene installato in una nuova macchina virtuale con un nome, un machine-id e chiavi host SSH propri, che si registra come nuovo host. L'host da cui è stato preso non viene toccato.",
+      "snapshot": "Snapshot",
+      "hypervisor": "Host hypervisor (KVM)",
+      "noHypervisor": "Nessun host ha segnalato di poter eseguire macchine virtuali KVM.",
+      "name": "Nome del nuovo host",
+      "nameHelp": "Lettere minuscole, cifre e trattini.",
+      "memory": "Memoria (MiB)",
+      "vcpus": "CPU virtuali (vCPUs)",
+      "sizeHelp": "Lascia vuoti memoria e vCPUs per usare la quota propria dello snapshot: al massimo 8 GiB e 4 vCPUs, mai più di quanto avesse l'host. I dischi sono dimensionati in base a ciò che contiene lo snapshot.",
+      "network": "Rete",
+      "networkHelp": "Una rete libvirt sull'host hypervisor, oppure bridge:NAME. Da lì il nuovo host deve raggiungere l'host di archiviazione e SysManage.",
+      "start": "Clona"
     }
   },
   "cloudBackup": {

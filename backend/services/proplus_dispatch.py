@@ -28,7 +28,7 @@ import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.licensing.module_loader import module_loader
-from backend.persistence import db as _db
+from backend.persistence.partitions import host_sessionmaker
 from backend.persistence import models
 from backend.services import dispatch_correlations
 
@@ -694,7 +694,7 @@ def _apply_list_child_hosts_result(host_id: str, outcome: Dict[str, Any]) -> Non
     stub = _StubConnection()
     stub.host_id = host_id
 
-    session_local = _db.get_session_local()
+    session_local = host_sessionmaker(host_id)
     with session_local() as session:
         try:
             asyncio.run(handle_child_hosts_list_update(session, stub, fake_message))
@@ -722,7 +722,7 @@ def _apply_capability_probe_result(host_id: str, outcome: Dict[str, Any]) -> Non
     # pylint: disable=import-outside-toplevel
     from backend.persistence.models import Host
 
-    session_local = _db.get_session_local()
+    session_local = host_sessionmaker(host_id)
     with session_local() as session:
         host = session.query(Host).filter(Host.id == host_id).first()
         if host is None:

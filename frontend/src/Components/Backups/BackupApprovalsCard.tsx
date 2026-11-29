@@ -78,6 +78,11 @@ const BackupApprovalsCard: React.FC<{
   // What a request restores: a fleet job's name, host count and paths, or one
   // host's paths and snapshot.
   const whatText = (r: RestoreRequest): string => {
+    if (r.kind === 'clone') {
+      const where = r.target as { name?: string; fqdn?: string } | null | undefined;
+      return t('backups.approvals.cloneWhat', 'A clone, {{name}}, on {{hypervisor}} from {{snapshot}}',
+        { name: where?.name ?? '', hypervisor: where?.fqdn ?? '', snapshot: r.snapshot });
+    }
     if (r.kind !== 'fleet_restore') {
       return t('backups.approvals.paths', '{{paths}} from {{snapshot}}', { paths: r.include.join(', '), snapshot: r.snapshot });
     }

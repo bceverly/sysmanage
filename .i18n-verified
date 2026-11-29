@@ -561,7 +561,9 @@ ar	156e5e12a1fcf37c	model
 ar	15732291e1561a85	model
 ar	15747c68e4f2ce90	model
 ar	157704a411676946	model
+ar	1580eb7c355eba5f	human Hand-translated (clone to a virtual machine), reviewed
 ar	158999d73c29b2f9	model
+ar	15c928f5f0e98914	human Hand-translated (clone to a virtual machine), reviewed
 ar	15df5be0a08d2e3e	model
 ar	15e5a0ace333ae98	model
 ar	15f7ba8b22dd9752	model
@@ -984,6 +986,7 @@ ar	260ec29429fc22f6	model
 ar	261130219b417152	model
 ar	261caf6468dff176	model
 ar	26225239f64ca28d	model
+ar	2622b2b69f47a420	human Hand-translated (clone to a virtual machine), reviewed
 ar	26284d6e8081ed61	model
 ar	2629751bc8eca061	model
 ar	262a82ac52a8aa0a	model
@@ -1147,6 +1150,7 @@ ar	2bb9dc0b66c2b0c3	model
 ar	2bc71da5574c2296	model
 ar	2bcc824e2f7bc318	model
 ar	2bdd79205ed70cc2	model
+ar	2be0cd32df8263e4	human Hand-translated (clone to a virtual machine), reviewed
 ar	2be327348307677f	model
 ar	2be6b328ffb88eb4	model
 ar	2c17a30a03775540	model
@@ -1201,6 +1205,7 @@ ar	2d9224bd7ef3d472	model
 ar	2d93fcb21eb2f908	model
 ar	2da7190d25fc1c17	model
 ar	2dad154f2b91b78b	model
+ar	2db2b815c7abf872	human Hand-translated (clone to a virtual machine), reviewed
 ar	2dcb5415e8937e19	model
 ar	2dd55fdeb1e9ef60	model
 ar	2df9b6e2b8d786ed	model
@@ -1584,7 +1589,7 @@ ar	3d506a6fd6ed9332	model
 ar	3d727f1a93389a30	model
 ar	3d8103b2ff6a413a	model
 ar	3da5f3d44af40e7a	model
-ar	3db9d4b7994b7dc5	model
+ar	3db9d4b7994b7dc5	human Hand-translated (clone to a virtual machine), reviewed
 ar	3dc1a511cd6fa849	model
 ar	3dcb21f6382f040a	model
 ar	3dd4c5f664d34e27	model
@@ -1645,6 +1650,7 @@ ar	3fae32a7c8f5fdd5	model
 ar	3fb563390a1a4db6	model
 ar	3fbf7a3570989f0a	model
 ar	3fd37f2152e13ea5	model
+ar	3fda5c3baa9e140e	human Hand-translated (clone to a virtual machine), reviewed
 ar	3fe28adcc7a63dd3	model
 ar	3fe681b990e7caa9	model
 ar	3feb92509cd03acb	model
@@ -1652,6 +1658,8 @@ ar	3ffb678ef294973d	model
 ar	3ffcb3d8fe32f51c	model
 ar	40099698c807092d	model
 ar	4014d132070bde56	model
+ar	402c2c2d2539e510	human Hand-translated (clone to a virtual machine), reviewed
+ar	4052ad86705073da	human Hand-translated (clone to a virtual machine), reviewed
 ar	40667dc44d51c926	model
 ar	406f46fc18cf649e	model
 ar	40861e2d68cd84fb	model
@@ -1659,6 +1667,7 @@ ar	408b2f52376ded21	model
 ar	408f410cddc98962	model
 ar	4092c5b12b751e26	model
 ar	409980cbecff3182	model
+ar	40ad26570dd9167b	human Hand-translated (clone to a virtual machine), reviewed
 ar	40b4a0096a075dea	model
 ar	40ea8242dd563260	model
 ar	40f66dc0c1238c3e	model
@@ -1763,6 +1772,7 @@ ar	44ddf47be4bbd7d0	model
 ar	44e348f735162796	model
 ar	44e6679bdb1f0d0a	model
 ar	44eafe234506aa9f	model
+ar	44f2f42b1f0fd4d2	human Hand-translated (clone to a virtual machine), reviewed
 ar	44fe3a9806e19440	model
 ar	4531281c959c81ad	model (verified in sysmanage-docs)
 ar	453a4b7c20ec5de0	model
@@ -1958,6 +1968,7 @@ ar	4d274dc94aef7763	model
 ar	4d2bf403317271bc	model
 ar	4d3060a2f73ea9fd	model
 ar	4d3278daf0ab62e0	model
+ar	4d32826d8e8be837	human Hand-translated (clone to a virtual machine), reviewed
 ar	4d374241b67c5c5b	model
 ar	4d4692f7b2604320	model
 ar	4d4894b481cacc18	model
@@ -1973,6 +1984,7 @@ ar	4d9859ee5c479b14	model
 ar	4dabad5c512d10ed	model
 ar	4dae8bbce6b09ac9	model
 ar	4db9baa75111d503	model
+ar	4dc25a0efbd476bd	human Hand-translated (clone to a virtual machine), reviewed
 ar	4ddd3c9e261791f6	model
 ar	4de53b56973c5eb3	model
 ar	4de6bd94a760467b	model
@@ -2110,6 +2122,7 @@ ar	53f83f6d57e33ea2	model
 ar	54130932250fbc5d	model
 ar	541d2860525e1320	model
 ar	541dce1804333cb3	model
+ar	5432c34dc1213398	human Hand-translated (clone to a virtual machine), reviewed
 ar	5444d9dd26f007df	model
 ar	544b728234a7a8a9	model
 ar	547776171141c512	model
@@ -2126,6 +2139,7 @@ ar	54f6266477f86e90	model
 ar	5523fc56e00e6a77	model
 ar	552dd3439c4c1444	model
 ar	55306145e438dd56	model
+ar	5533acc1a372c7c1	human Hand-translated (clone to a virtual machine), reviewed
 ar	55416eb9bcc70f47	model
 ar	5541debd25348205	model
 ar	55441f9a72372a28	model
@@ -2608,6 +2622,7 @@ ar	67a2c3be7e2956ba	model
 ar	67a3e25a613d9bf3	model
 ar	67af74c11fa70697	model
 ar	67bfa1fe54f41cb3	model
+ar	67c65bb923631ffe	human Hand-translated (clone to a virtual machine), reviewed
 ar	67c80fd1b408757d	model
 ar	67cee33dbf2289a5	model
 ar	67df19c772d3bbca	model
@@ -2684,6 +2699,7 @@ ar	6a43a91cddf4e0fb	model
 ar	6a57299023a65ee9	model
 ar	6a89980400108e96	model
 ar	6a9be8a2bbe65b92	model
+ar	6aa2abf7d9e7cf74	human Hand-translated (clone to a virtual machine), reviewed
 ar	6aa35b0c45b07ca9	model
 ar	6aac445566f7445e	model
 ar	6aafdb6e2ce68ea1	model
@@ -2853,6 +2869,7 @@ ar	70c82aa423b47cd8	model
 ar	70d75a78c5d7cf08	model
 ar	70d849e1f9c16a7e	model
 ar	70f5dde238bdef2b	model
+ar	71084e1b630e424b	human Hand-translated (clone to a virtual machine), reviewed
 ar	7118e877410f078b	model
 ar	7127716c8f09dec2	model
 ar	712c3ef2325afa45	model
@@ -2989,6 +3006,7 @@ ar	75a92485ee71ec45	model
 ar	75ad10d066543d22	model
 ar	75b3aeecbbadd866	model
 ar	75c652023b963abb	model
+ar	75cbe1ed462ae2df	human Hand-translated (clone to a virtual machine), reviewed
 ar	75d055e3e3b4191c	model
 ar	75dea4fee378df63	model
 ar	75e30aab92d53f16	model
@@ -3063,6 +3081,7 @@ ar	789bd23727be3518	model
 ar	78aa4524e024bb58	model
 ar	78b8554c597c1de1	model
 ar	78c3b49af318e4c9	model
+ar	78c567dda1e93f10	human Hand-translated (clone to a virtual machine), reviewed
 ar	78ebfe7b4e5e9d47	model
 ar	78efb8f22abf5f70	model
 ar	790031d4e46cdcf9	model
@@ -3283,6 +3302,7 @@ ar	81cadc022607555e	model
 ar	81cc7dfb51354c66	model
 ar	81ce9c1775bfb5dc	model
 ar	81e82b0e24d9fe6e	model
+ar	81ef62867195228f	human Hand-translated (clone to a virtual machine), reviewed
 ar	81fb78707d4ec497	model
 ar	81fb798b381685df	model
 ar	820d4edc138b5d1e	model
@@ -3812,6 +3832,7 @@ ar	9632fc8924ee1f57	model
 ar	9640af31c6f7d546	model
 ar	9649b461ffc8f382	model
 ar	96546fa4b20cb24e	model
+ar	9655477045825c56	human Hand-translated (clone to a virtual machine), reviewed
 ar	965e844036da7ad3	model
 ar	96632fd69a222bea	model
 ar	966f77ef1b1a172b	model
@@ -3846,6 +3867,7 @@ ar	97a8bdd7a2f9b94c	model
 ar	97a9fcca42faf7e6	model
 ar	97cca96d467cf7d8	model
 ar	97e01b07a5fc3426	model
+ar	97faa97e229f83bd	human Hand-translated (clone to a virtual machine), reviewed
 ar	9814d2062ca7c1db	model
 ar	9816f0d37b59e5c1	model
 ar	982e9ee21a49aab4	model
@@ -4116,8 +4138,9 @@ ar	a25fcb64a67faa1e	model
 ar	a26540bfd6dc4a8a	model
 ar	a2655c1fa0abd537	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ar	a27423e095f88174	model
-ar	a27d6065d9ff38f8	model
+ar	a27d6065d9ff38f8	human Hand-translated (clone to a virtual machine), reviewed
 ar	a287557655773cd0	model
+ar	a2875f193c1aa755	human Hand-translated (clone to a virtual machine), reviewed
 ar	a28c937e84446543	model
 ar	a2911d369ef34ab7	model
 ar	a2940808decaa054	model
@@ -4222,6 +4245,7 @@ ar	a6e7f6edd13bd714	model
 ar	a6eb98859a703060	model
 ar	a6ffa559b1aef85b	model
 ar	a711ab8c79f69a57	model
+ar	a71509e73e199a43	human Hand-translated (clone to a virtual machine), reviewed
 ar	a7154f832b792eb4	model
 ar	a71b27a449f7b8bf	model
 ar	a71c45b0740ef3ab	model
@@ -4235,6 +4259,7 @@ ar	a78281f8ada201b6	model
 ar	a78927161314c77d	model
 ar	a78d2649b93df0c6	model
 ar	a792088bcb67d682	model
+ar	a7a7c4213837a85e	human Hand-translated (clone to a virtual machine), reviewed
 ar	a7b65d9843bd3130	model
 ar	a7ca6dd87409c59b	model
 ar	a7ddc24ed1d47eef	model
@@ -4844,6 +4869,7 @@ ar	c000e39a957eb6c1	model
 ar	c00520ab6bde6166	model
 ar	c00a058db0a7f799	model
 ar	c00cf89307791b30	model
+ar	c0181215e5dab195	human Hand-translated (clone to a virtual machine), reviewed
 ar	c0208f69e632c845	model
 ar	c036f5a8482f97b8	model
 ar	c03a5c1fd7b26dfb	model
@@ -5174,6 +5200,7 @@ ar	cc4c8758cf4fcb57	human hand-translated by Claude, reviewed against the Englis
 ar	cc54ffd8c06ac180	model
 ar	cc69aa63abab98f7	model
 ar	cc6ec1b2c90fc401	model
+ar	cc8a5cde912bfa70	human Hand-translated (clone to a virtual machine), reviewed
 ar	cc943e7c889605a5	model
 ar	cc9637fd64dc60ce	model
 ar	cc96bb7971ca860f	model
@@ -5311,6 +5338,7 @@ ar	d210e377d2477415	model
 ar	d22405889a6ad87a	model
 ar	d22a84ce4c9a1127	model
 ar	d239963765442a3a	model
+ar	d24463f42970c8e4	human Hand-translated (clone to a virtual machine), reviewed
 ar	d2553797d168fc99	model
 ar	d256c3eacb7d5b9b	model
 ar	d25843b2298ab672	model
@@ -5583,6 +5611,7 @@ ar	dcafef3f1297af92	model
 ar	dcb466d6a22bd4dc	model
 ar	dcb5cea68195411d	model
 ar	dcb69a9c207e5ea3	model
+ar	dcb8f8f3039c8154	human Hand-translated (clone to a virtual machine), reviewed
 ar	dcb925da771f6f90	model
 ar	dcc887576451c84f	model
 ar	dce39d0e0f387311	model
@@ -5621,6 +5650,7 @@ ar	de41a2d40a746edb	model
 ar	de464fc2d4bdf298	model
 ar	de4dcae73d1bcd0b	model
 ar	de592a016e3cf138	model
+ar	de658fdea8171217	human Hand-translated (clone to a virtual machine), reviewed
 ar	de69781a577abaa3	model
 ar	de751411ee28329d	model
 ar	de788edcb03c4ada	model
@@ -5860,6 +5890,7 @@ ar	e741a8c851416937	model
 ar	e74c02723a63369e	model
 ar	e74f3c47185d8a51	model
 ar	e756955d44f95893	model (verified in sysmanage-docs)
+ar	e762d3ef024ee530	human Hand-translated (clone to a virtual machine), reviewed
 ar	e764810337e35c44	model
 ar	e7787fb4810328c2	model
 ar	e77ef6dc80587fd8	model
@@ -5987,6 +6018,7 @@ ar	ec84b362734552d6	model
 ar	ec84c9f6a62400f0	model
 ar	ec88465a3cec2b72	model
 ar	ec9b74a0285c4ba4	model
+ar	ec9d925dcf0c3ce7	human Hand-translated (clone to a virtual machine), reviewed
 ar	eca635549497c908	model
 ar	ecb0c01627528d14	model
 ar	ecb1567bc7218a71	model
@@ -5996,6 +6028,7 @@ ar	ecc3408d70711511	model
 ar	eccbbefc53ebd1e8	model
 ar	ecd9b6c8186873a3	model
 ar	ecf402f676db65b5	model
+ar	ecf7d03854a8c5d7	human Hand-translated (live database dump wording), reviewed
 ar	ecf86b5282b2d0ee	model
 ar	ecfd11d04ddbfd8a	model
 ar	ed07f2b1dd389fc7	model
@@ -6036,6 +6069,7 @@ ar	ee43223b28dde33b	model
 ar	ee5c95f4d7ff5e88	model
 ar	ee624ca4bfabeb10	model
 ar	ee65b74da71e95c7	model
+ar	ee678bb67579635e	human Hand-translated (clone to a virtual machine), reviewed
 ar	ee7d584be6b71f09	model
 ar	ee8d67f920d29e95	model
 ar	ee95ee99384be562	model
@@ -6379,6 +6413,7 @@ ar	fbc7e38fd1b306dc	model
 ar	fbc8f3ff2ca80333	model
 ar	fbd009c807ae5420	model
 ar	fbe1bfa2d0225cba	model
+ar	fbe547b7e0e034e0	human Hand-translated (clone to a virtual machine), reviewed
 ar	fbec7c012b6fbbb3	model
 ar	fbf83ca2fd4d9a68	model
 ar	fc0b0e08dc6372a3	model
@@ -6511,6 +6546,7 @@ de	01064727d81c8145	model
 de	01341ad68fd69df6	model
 de	0142ceb1bbc2c139	model
 de	0142d4d50865231b	model
+de	0143091f9f9382d9	human Hand-translated (clone to a virtual machine), reviewed
 de	01503662843d60a9	model
 de	016d008726602a86	model
 de	01890926164a1b9e	model
@@ -6914,11 +6950,13 @@ de	10c41cb1e8c31372	model
 de	10ce3fed140832bb	model
 de	10dc2f006ce6b282	model
 de	10f92d1388e3d0df	model
+de	10fbe35b7f9262de	human Hand-translated (clone to a virtual machine), reviewed
 de	111b0d7f158090b4	model
 de	111c3cb671dcf99c	model
 de	111fd5d61a7544bf	model
 de	11211a6bb433518e	model
 de	1129a7e613e10d50	model
+de	113cdad7c35581d4	human Hand-translated (clone to a virtual machine), reviewed
 de	1147f2c3ae5922d2	model
 de	116263cc47b58c9f	model
 de	1163f3ab2e23c21b	model
@@ -7163,6 +7201,7 @@ de	1a4276b455d68350	model
 de	1a4296e8a78578bb	model
 de	1a45101e763998cd	model
 de	1a4837ef16a7f550	model
+de	1a620d4a231f6284	human Hand-translated (clone to a virtual machine), reviewed
 de	1a79cddea645238d	model
 de	1a7f6c62ebc67a42	model
 de	1a82f1a00bc1d791	model
@@ -7247,6 +7286,7 @@ de	1ded4ee219d60a4e	model
 de	1dfb7625832fee45	model
 de	1dfbbde8ebba09e2	model
 de	1e22b11f8903b030	model
+de	1e288ef078ed77a6	human Hand-translated (clone to a virtual machine), reviewed
 de	1e398228534381ce	model
 de	1e4262106f1eb27b	model
 de	1e5112208e5b4cee	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -7335,6 +7375,7 @@ de	21a30301514d520b	model
 de	21a72d6efa5202df	model
 de	21ab11e2f2d4c3b4	model
 de	21aca7b35f5941db	model
+de	21b60e738b59c81d	human Hand-translated (clone to a virtual machine), reviewed
 de	21c160f341a674af	model
 de	21f49985b15d2527	model
 de	21feebbc5c79e068	model
@@ -7476,6 +7517,7 @@ de	27d0de1bde888cce	model
 de	28010cbdc135f4c6	model
 de	28071b2dccf1dcc7	model
 de	2808ef45b721ff4b	model
+de	2809167c84c9ca7e	human Hand-translated (clone to a virtual machine), reviewed
 de	282865c6d9ecd951	model
 de	28294b53bfa6a59b	model
 de	282a14177b0894fd	model
@@ -7554,6 +7596,7 @@ de	2b1a2d09e90b95b2	model
 de	2b206baa625cd91f	model
 de	2b243265c624c26f	model
 de	2b244f8b6bbfde70	model
+de	2b37e5663f88280d	human Hand-translated (clone to a virtual machine), reviewed
 de	2b385f63bc5a0d4c	model
 de	2b39098630dfb6fe	model
 de	2b3b6cb7e809ba58	model
@@ -7619,6 +7662,7 @@ de	2db1d1ce377577a9	model
 de	2db66f01f86aa4d7	model
 de	2db679fef7b2f9e9	model
 de	2db96d5e3ab46aba	model
+de	2dd76898771d6215	human Hand-translated (clone to a virtual machine), reviewed
 de	2de4b88aaa9140bd	model
 de	2df1de8a3c019000	model
 de	2df38e211f702f17	model
@@ -7981,6 +8025,7 @@ de	3c5d594c0ed2400f	model
 de	3c5e89e18615685e	model
 de	3c5fb7e0f56baf66	model
 de	3c712ef0ca841762	model
+de	3c91427dd84160c5	human Hand-translated (clone to a virtual machine), reviewed
 de	3c944bd24412b189	model
 de	3c96fe1c67b4c5f6	model
 de	3c9a7159a079ecbf	model
@@ -8050,6 +8095,7 @@ de	3f877c422dad90f4	model
 de	3f89ea5b3be3cf38	model
 de	3f8d34f60a513b5d	model
 de	3f9cddc46f745014	model
+de	3facdcf3c0963bf8	human Hand-translated (clone to a virtual machine), reviewed
 de	3fb3652e09d8a90d	model
 de	3fcbf15af80dbf14	model
 de	3fd18b9c13e837bd	model
@@ -8220,6 +8266,7 @@ de	466d8ade88a58c86	model
 de	46726457caabd103	model
 de	4676826751011b56	model
 de	4676862ba600b2cf	model
+de	4677ba6c25b8c94e	human Hand-translated (live database dump wording), reviewed
 de	4689ade30d01e892	model
 de	46913489c5d5ec6f	model
 de	46961080bfd2482d	model
@@ -8419,6 +8466,7 @@ de	4e88239ac4d2292d	model
 de	4e89e9af23a7198d	model
 de	4e8cbb051e17eab7	model
 de	4e992def4273baee	model
+de	4eaba5815e3d1ef5	human Hand-translated (clone to a virtual machine), reviewed
 de	4eb5fcd490fe6f8e	model
 de	4ebd262ca790c892	model
 de	4ebfdc5259bbfaab	model
@@ -8581,6 +8629,7 @@ de	55e627f09b4e3827	model
 de	55ea248deb7f1247	model
 de	55ece9f3294d8df5	model
 de	561b88e68f3207cb	model
+de	5621ebe77463fb9d	human Hand-translated (clone to a virtual machine), reviewed
 de	564215f7e201598e	model
 de	564b0621fef7c36e	model
 de	564dd063826e148f	model
@@ -8611,6 +8660,7 @@ de	5725778e7e1a81e7	model
 de	5753f53e1f6b1787	model
 de	57584f5457aabb4b	model
 de	575b78f8924ab355	model
+de	575e3ed0f93c1a0c	human Hand-translated (clone to a virtual machine), reviewed
 de	575ec95ea4ec0982	model
 de	576bf88308332339	model
 de	57702d6b58d9cf06	model (verified in sysmanage-professional-plus)
@@ -8793,6 +8843,7 @@ de	5e15177cf24c8f83	model
 de	5e23a6653985591f	model
 de	5e2848c3c9a774b9	model
 de	5e2b76caecb1fe1f	model
+de	5e2c9c65f125cb69	human Hand-translated (clone to a virtual machine), reviewed
 de	5e52e0526deee09a	model
 de	5e7d27f6318b44d7	model
 de	5e7d3ca813a7bfc1	model
@@ -8884,6 +8935,7 @@ de	61c9699d2e8716ea	model
 de	61dc887165f3567e	model
 de	61fe49e87589b5b1	model
 de	62029788923bafbf	model
+de	620b62213c189963	human Hand-translated (clone to a virtual machine), reviewed
 de	620ee4263496c9af	model
 de	621b0b65aef7fb27	model
 de	62398ef51472d9f1	model
@@ -9168,6 +9220,7 @@ de	6e3483fd46c741ef	model
 de	6e43b53b1e4db1e1	model
 de	6e4492d1b6e93ffc	model
 de	6e667aa7bb1b368e	model
+de	6e6fabfefede5922	human Hand-translated (clone to a virtual machine), reviewed
 de	6e7489eb11110cdf	model
 de	6e763cd5f5b6388c	model
 de	6eabda58d1108e22	model
@@ -9241,6 +9294,7 @@ de	713dcb6ee9773bbf	model
 de	7149c24a1fec7807	model
 de	71752e1da04faf25	model
 de	717dc5daec873cc1	model
+de	71804aaa173d545f	human Hand-translated (clone to a virtual machine), reviewed
 de	7186767176f1f454	model
 de	71868aa66e3e5ce2	model
 de	718f7158ab1b6f1a	model
@@ -9362,6 +9416,7 @@ de	75fad1f71b3be868	model
 de	75fc2ad216bcd7cb	model
 de	760295f4e24c0ae0	model
 de	76039955f61c774e	model
+de	760fd3d3e8e77cd3	human Hand-translated (clone to a virtual machine), reviewed
 de	7614ec0a6e3227da	model
 de	761917538379e434	model
 de	761a824d426174c4	model
@@ -9388,6 +9443,7 @@ de	76c24c284c98faa4	model
 de	76c6df1ffdfc373f	model
 de	76cedb9acae946c8	model
 de	76fe9a7430c7b2a8	model
+de	77037a01d662be86	human Hand-translated (clone to a virtual machine), reviewed
 de	770505e575315d1c	model
 de	7730789aa07c6ffd	model
 de	7785f961fcf320b2	model
@@ -9490,6 +9546,7 @@ de	7b4cd5c98caa3d97	model
 de	7b4efc1d176c518f	model
 de	7b53f61736f9a421	model
 de	7b57b469195bfb57	model
+de	7b605c9c8c2b0ea6	human Hand-translated (clone to a virtual machine), reviewed
 de	7b681d72b89db5c5	model
 de	7b749c0668591cc8	model
 de	7b813bc4e265283c	model
@@ -9686,8 +9743,10 @@ de	8350554e4c619bfd	model
 de	836c0be37f551085	model
 de	836eac3b37b39bbd	model
 de	836f35581e5f6942	model
+de	8373a07c9ef93540	human Hand-translated (clone to a virtual machine), reviewed
 de	83742e0693a2934f	model
 de	837bc4b2caadbd3c	model
+de	837de3e32b67d05e	human Hand-translated (clone to a virtual machine), reviewed
 de	83907e544ef15d8b	model
 de	83919a96d12a3603	model
 de	8392e07d2f0368af	model
@@ -10225,6 +10284,7 @@ de	978043c3e44181ae	model
 de	9782dd44475bb458	model
 de	978f3e32f3563c4b	model
 de	9791db58a89dbbc3	model
+de	97928cd782d4bf38	human Hand-translated (clone to a virtual machine), reviewed
 de	97a4aa2cefc9ec1f	model
 de	97a5029a95473139	model
 de	97ae28adbe962861	model
@@ -10317,6 +10377,7 @@ de	9baebab1d7b8d587	model
 de	9bc58aabe3f27d31	model
 de	9bc73e3a3343e730	model
 de	9bce32580067dcc5	model
+de	9bd16e8ed0b7e907	human Hand-translated (clone to a virtual machine), reviewed
 de	9bd892391ea54e6b	model
 de	9bd9d118e1645c66	model
 de	9be647a71ad267ad	model
@@ -10366,6 +10427,7 @@ de	9dec1afbf88b0681	model
 de	9df67fa51c6f391a	model
 de	9dfbce4fe96cbeb1	model
 de	9e0a18a2fb20c7b4	model
+de	9e1a1ffcf8bc4652	human Hand-translated (clone to a virtual machine), reviewed
 de	9e1e1d60515c0dd7	model
 de	9e2db643706a48c9	model
 de	9e2f1d8fc0804e88	model
@@ -10617,9 +10679,11 @@ de	a8efd516070779c7	model
 de	a913bec5a06938c5	model
 de	a91da14e4030570e	model
 de	a927b67ee742d980	model
+de	a92b756b2bb823fc	human Hand-translated (clone to a virtual machine), reviewed
 de	a92c652c83ec6223	model
 de	a932c1e87bd63b34	model
 de	a935d7613f97d034	model
+de	a93714d25a5b2989	human Hand-translated (clone to a virtual machine), reviewed
 de	a9496b1f86a4b65e	model
 de	a94f83f23625e444	model
 de	a951e9b9eee2a877	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -10834,6 +10898,7 @@ de	b0fd0935d801a348	model
 de	b1009429d6c13b5e	model
 de	b114bf922f1276dd	model
 de	b11b60d555b08707	model
+de	b12e2b6f63472a44	human Hand-translated (clone to a virtual machine), reviewed
 de	b12e46083158917b	model
 de	b132494642388a89	model
 de	b14824666175be71	model
@@ -10982,6 +11047,7 @@ de	b6533c57d4bcca9a	model
 de	b655d6717a27254e	model
 de	b658bdd7bc7a540f	model
 de	b6597e2c5dfb56c1	model
+de	b677eb9d824c14d0	human Hand-translated (clone to a virtual machine), reviewed
 de	b678d46c76256e12	model
 de	b6882aed2b9a2f22	model
 de	b69906b94684c091	model
@@ -11620,6 +11686,7 @@ de	cf7630ba425c7912	model
 de	cf81ec233727c5f8	model
 de	cfa44e7d0dae5eaa	model
 de	cfce2e3b77b36144	model
+de	cfcf64011b50e80c	human Hand-translated (clone to a virtual machine), reviewed
 de	cfd1f51a886bdc89	model
 de	cfe4fd8cc2aa7291	model
 de	cfeaa049b7e72760	model
@@ -11697,6 +11764,7 @@ de	d26a5a882fcc615f	model
 de	d274722c61e22de7	model
 de	d274c1615f55224e	model
 de	d27fd8353de6a209	model
+de	d287f1c992664816	human Hand-translated (clone to a virtual machine), reviewed
 de	d289ff3d8093c201	model
 de	d296da09469a6933	model
 de	d29b0e62fa7b5863	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -11839,7 +11907,7 @@ de	d906285d503c18c3	model
 de	d916c3a3dda0011a	model
 de	d9218a576aa41109	model
 de	d944a9b6c070d707	model
-de	d945e9a23ef77ff8	model
+de	d945e9a23ef77ff8	human Hand-translated (clone to a virtual machine), reviewed
 de	d962da3582932e52	model
 de	d969bbd9efce42a0	model
 de	d972a367c6344a10	model
@@ -12179,6 +12247,7 @@ de	e5b9a0e6f05fd849	model
 de	e5d8d0f6c3f111cd	model
 de	e5dc690e755904c3	model
 de	e5def8b58148bbf0	model
+de	e5e7e71ae1a68002	human Hand-translated (clone to a virtual machine), reviewed
 de	e5eb6288f134fd67	model
 de	e5efc8ae4adb70d2	model
 de	e61a2fc84535ad88	model
@@ -12512,6 +12581,7 @@ de	f4031b46937c2424	model
 de	f40b15f2f5a7aca1	model
 de	f412fd1caf182e68	model
 de	f4221757982784fe	model
+de	f4259f60566dfe8e	human Hand-translated (clone to a virtual machine), reviewed
 de	f434aa38cf06d86e	model
 de	f43708f77ab8f30c	model
 de	f4409182349cd631	model
@@ -12798,6 +12868,7 @@ de	ffd7ca3c5cf2a68d	human Hand-corrected machine translation of the cloud copy s
 es	0001672fad77df7e	model
 es	00081f1c6177a66c	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	000911239aa48714	model
+es	000d3037bc1a33f4	human Hand-translated (clone to a virtual machine), reviewed
 es	002a4798d95d39cf	model
 es	003108e82c6a05bb	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 es	00352df0ddf29526	model
@@ -12826,6 +12897,7 @@ es	00fd5e3d8a598287	model
 es	01016193c03c29ab	model
 es	010a1a56cc6d432b	model
 es	0143591912a96550	model
+es	0145a4fa8e8987f8	human Hand-translated (clone to a virtual machine), reviewed
 es	014d7bf64686cac4	model
 es	0150d1f367b2e7d3	model
 es	015861b5bf85a96c	model
@@ -13086,6 +13158,7 @@ es	0a2ec23aef45c334	model
 es	0a359e8088cedc98	model
 es	0a3db6aaa687eaf7	model
 es	0a405b1e86391b94	model
+es	0a53ee0fb93bf0da	human Hand-translated (clone to a virtual machine), reviewed
 es	0a5f7e99a8c9341e	model
 es	0a792ab40b834a99	model
 es	0a8561df83c8d2dc	model
@@ -13435,6 +13508,7 @@ es	1914cdab9a8db12a	model
 es	191a0657f08476b5	model
 es	193fa9163177f179	model
 es	1969634bbf5494e5	model
+es	1969c21e860ceaf2	human Hand-translated (clone to a virtual machine), reviewed
 es	196e5ebb854e0e2d	model
 es	1975f2af8d554993	model
 es	19807f65169fbc3f	model
@@ -13458,6 +13532,7 @@ es	1a07ab7eed630104	model
 es	1a07e14fa0b9caf5	model
 es	1a1ea9c6374e326a	model
 es	1a2233b6ed245504	model
+es	1a2af73e120a2f87	human Hand-translated (clone to a virtual machine), reviewed
 es	1a3faa2254cfe304	model
 es	1a4f32657916ff7c	model
 es	1a58c97e6fb9368a	model
@@ -13637,6 +13712,7 @@ es	2145105d57f80f56	model
 es	214549f99fab7f53	model
 es	2145ddc2dbf53344	model
 es	217a6b756f825584	model
+es	2186358699105c89	human Hand-translated (clone to a virtual machine), reviewed
 es	2189e8fe598d2a48	model
 es	218b7cac01ad9191	model
 es	21972a34aebe473e	model (verified in sysmanage-professional-plus)
@@ -13814,6 +13890,7 @@ es	27d82fe99410ddf8	model
 es	27dbea032e92c3aa	model
 es	27e0403a8ec93c55	model
 es	27e2d76243bf7d16	model
+es	27fd563816e6442a	human Hand-translated (clone to a virtual machine), reviewed
 es	28106fb34de6a072	model
 es	2812568ca1a71772	model
 es	2837ec333a419956	model
@@ -14236,6 +14313,7 @@ es	395ece6e64f6e9ab	model
 es	396c67d70c8d3b7d	model
 es	396f0a4a0ba42149	model
 es	39718f74921f8dee	model
+es	397e9182e94f15d2	human Hand-translated (live database dump wording), reviewed
 es	398294dd16ff083e	model
 es	398838d9510ceadf	model
 es	398cceb9e04ec7b8	model
@@ -14273,6 +14351,7 @@ es	3b0da86fb477d767	model
 es	3b112a8c02d5c3ae	model
 es	3b1bfe953449c185	model
 es	3b484b4ab3705a58	model
+es	3b4bb71f2519cf9f	human Hand-translated (clone to a virtual machine), reviewed
 es	3b4c894ba1b3a690	model
 es	3b500c6c7b2172c8	model
 es	3b52bb8dff9b4597	model
@@ -14285,7 +14364,7 @@ es	3b750ce6cd4e76da	model
 es	3b76d6238b6309f4	model
 es	3b9204068dde0352	model
 es	3b953292464e962c	model
-es	3b9a6e6e33b560fb	model
+es	3b9a6e6e33b560fb	human Hand-translated (clone to a virtual machine), reviewed
 es	3bab912abd06735b	model
 es	3bb510c29f8bc5d3	model
 es	3bbe7aa673d318dd	model
@@ -14546,6 +14625,7 @@ es	46afd524af33c2f8	human Hand-translated (cloud copy dataset costs), reviewed f
 es	46b23b356d31b4cf	model
 es	46c18e44fba1c737	model
 es	46cf4ff86d99a98f	model
+es	46d004efc6e23fb1	human Hand-translated (clone to a virtual machine), reviewed
 es	46d21c39c96cfe1a	model
 es	46e069389eeee2c2	model
 es	46e82cbabea4299b	model
@@ -14781,6 +14861,7 @@ es	51084f256cad1810	model
 es	51097717a4f5cf03	model
 es	510f1dda97cda139	model
 es	5111bc16c404b55e	model
+es	5125eecfa3e6b4a7	human Hand-translated (clone to a virtual machine), reviewed
 es	512936bcedd25069	model
 es	512e551bf71dd404	model
 es	513362543676ce18	model
@@ -14890,6 +14971,7 @@ es	553447c339f4414d	model
 es	5537564326e85f6f	model
 es	55468420702635cb	model
 es	5561ba345255dc45	model
+es	55675801a5d87f7f	human Hand-translated (clone to a virtual machine), reviewed
 es	55768cf489282dc5	model
 es	558359af70491b27	model
 es	5597f11f43716c2a	model
@@ -15238,6 +15320,7 @@ es	62f1dbde85e0b42f	model
 es	631aadbf087785e8	model
 es	6324bab835f1ff06	model
 es	63394b011d11cb64	model
+es	633d361b841fed81	human Hand-translated (clone to a virtual machine), reviewed
 es	6344fdbc0acb2e8b	model
 es	6346894ae1a0a220	model
 es	634ab256a780e09d	model
@@ -15271,6 +15354,7 @@ es	641af6892aaa3e63	model
 es	642969a12f922509	model
 es	642aac4f1cd4fd98	model
 es	6435004a7fed76a7	model
+es	644d31525d4e761c	human Hand-translated (clone to a virtual machine), reviewed
 es	645660a64f214614	model
 es	645a54a1a75128b8	model
 es	6466f814a74adfed	model
@@ -15296,7 +15380,7 @@ es	65106a4e406ba4f1	model
 es	6511c52875c9eacd	model
 es	651618b06ca1c327	model
 es	652a6f265f4e057b	model
-es	65349fcf1aa9c35a	model
+es	65349fcf1aa9c35a	human Hand-translated (clone to a virtual machine), reviewed
 es	6535d29cea747b71	model
 es	654ce0d2f662785b	model
 es	65505e0cecb0046c	model
@@ -15341,6 +15425,7 @@ es	670df23c7be6f11f	model
 es	671783964ecf5d23	model
 es	67252e597b98d693	model
 es	67279fc118e5fd70	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+es	672922a28fa66d48	human Hand-translated (clone to a virtual machine), reviewed
 es	672f342a41ba50f9	model
 es	672f4f6ed750aad0	model
 es	6764ea6cbba5c5c3	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
@@ -15656,6 +15741,7 @@ es	73009fccda0079aa	model
 es	7309636b3975d1ea	model
 es	730b0c7235b7ee77	model
 es	730ffddf5d31bd2f	model
+es	73116e5a50b8cfa9	human Hand-translated (clone to a virtual machine), reviewed
 es	731237f4f408d42a	model
 es	731823428108fad6	model
 es	7318bc592dbe411c	model
@@ -15684,6 +15770,7 @@ es	744c75201ea4e73a	model
 es	744fb2f76d77129d	model
 es	7450ebcaefdd51c7	model
 es	7451c672023dae37	model
+es	746010cc97c542d9	human Hand-translated (clone to a virtual machine), reviewed
 es	7473db1e78f2a2a9	model
 es	74796b007c3229d8	model
 es	747d0ed540c5e174	model (verified in sysmanage-docs)
@@ -15960,6 +16047,7 @@ es	7f0ba28435bc18d1	model
 es	7f0ff879ce8e6c02	model
 es	7f4f5085643dfa83	model
 es	7f586276d0d77857	model
+es	7f672fb87bb8b889	human Hand-translated (clone to a virtual machine), reviewed
 es	7f7407fa45b92271	model
 es	7f8724d5766b6118	model
 es	7f897b3a528dc47d	model
@@ -16034,6 +16122,7 @@ es	821a3814c2bebf0f	model
 es	821edc84a6e9c6ba	model
 es	822cbc61dc59a8aa	model
 es	822d50c4be2cfc09	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+es	822e8866bdba2526	human Hand-translated (clone to a virtual machine), reviewed
 es	82334804a4ffe032	model
 es	82342ded1d1ba9b6	model
 es	823a96ba8b08d6d3	model
@@ -16254,6 +16343,7 @@ es	8b524860089d184a	model
 es	8b5532a3c655c38b	model
 es	8b55ea301fca0e3f	model
 es	8b6229f881104b66	model (verified in sysmanage-docs)
+es	8b6367c712322115	human Hand-translated (clone to a virtual machine), reviewed
 es	8b6527ff26d77b71	model
 es	8b6f1f0bc6067e51	model
 es	8b8edbc4ca5229cb	model
@@ -16424,6 +16514,7 @@ es	91f774cdcb2462e6	model
 es	921132e7bfa68725	model
 es	922505057797bfa3	model
 es	922a4d58228d1e46	model
+es	922b32bcf7470573	human Hand-translated (clone to a virtual machine), reviewed
 es	922b49f7fa763116	model
 es	92343067405b6e3a	model
 es	925545a126e51ddd	model
@@ -16502,6 +16593,7 @@ es	95819e45b58aad0b	model
 es	958920740f8bfc99	model
 es	959b3d66cedda31c	model
 es	95aca810c23f3b5b	model
+es	95b2fde48ff43736	human Hand-translated (clone to a virtual machine), reviewed
 es	95c2bd4eaf1f6969	model
 es	95dc9c9e7681e9d5	model
 es	95dec136d902a086	model
@@ -16644,6 +16736,7 @@ es	9b5d9f04ee0e1bca	model
 es	9b5f1585a61c0b5a	model
 es	9b600acbbda40abe	model
 es	9b7d5af7339464cd	model
+es	9b83d1b5f31743af	human Hand-translated (clone to a virtual machine), reviewed
 es	9b8e68be475d17a8	model
 es	9b9f8720c8b228d9	model
 es	9babc620f3a1941e	model
@@ -16757,6 +16850,7 @@ es	9f810ecd73b786c0	human Hand-corrected machine translation of the cloud copy s
 es	9f89f80d12f6d9bb	model
 es	9f95b1f4289d06a0	model
 es	9f990caa9edcbb41	model
+es	9f9d5b2c00da124e	human Hand-translated (clone to a virtual machine), reviewed
 es	9fb6125263fc6465	model
 es	9fbbbb4a11e9657f	model
 es	9fbbc96d3f6299a9	model
@@ -16833,6 +16927,7 @@ es	a28206f3c0109ddd	model
 es	a28b075fef726fe5	model
 es	a28cfd2eee82dcbb	model
 es	a2936f72a3b6d94c	model
+es	a2b985d890b8c268	human Hand-translated (clone to a virtual machine), reviewed
 es	a2be67625dc50248	model
 es	a2c199b9ea5761c0	model
 es	a2c3895c49165f5f	model
@@ -16978,6 +17073,7 @@ es	a8a9e1c694813f31	model
 es	a8b335ce6a19a9f0	model
 es	a8babb90bca444b7	model
 es	a8bd30e094629e3b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+es	a8cb6a8aa7933d27	human Hand-translated (clone to a virtual machine), reviewed
 es	a8d5520e0f5d152e	model
 es	a8dea54c10997297	model
 es	a8f21582860f0aaa	model
@@ -17062,6 +17158,7 @@ es	ac1c5df29787afc3	model
 es	ac1c82b362e4ed88	model
 es	ac1cd296b15cdbda	model
 es	ac2bb1901c7b9457	model
+es	ac2eca4b73061ec4	human Hand-translated (clone to a virtual machine), reviewed
 es	ac2fca89311ed0a5	model
 es	ac405839270cf467	model
 es	ac4e6caf686e63d2	model
@@ -17264,6 +17361,7 @@ es	b4abe2eaee7b04f2	model
 es	b4cc70c844ed6deb	model
 es	b4cec3a87b0bfddc	model
 es	b4e1324fa2f337f2	model
+es	b4e1f313123fc4ab	human Hand-translated (clone to a virtual machine), reviewed
 es	b4e534e1fb444ae7	model
 es	b4fdf8237e357a4c	model
 es	b5011a162bdd5aee	model
@@ -17337,6 +17435,7 @@ es	b826fe6bfd442752	model
 es	b82de586dd7f90af	model
 es	b82ebc0fd60a0429	model
 es	b83207b069f96e32	model
+es	b8388aadeed60fa7	human Hand-translated (clone to a virtual machine), reviewed
 es	b83ad87f933666ee	model
 es	b8401a95f7387bc0	model
 es	b846ff5abeebd840	model
@@ -17917,6 +18016,7 @@ es	cedeaf204b48c04e	model
 es	ceeb2c4eea457544	model
 es	cf072371a5633df2	model
 es	cf0f1c0da99be7ed	model
+es	cf1a8ac27d05100a	human Hand-translated (clone to a virtual machine), reviewed
 es	cf2f66ac8ef3b4fb	model
 es	cf3705768bc5569e	model
 es	cf3ae20c649f9962	model
@@ -17987,6 +18087,7 @@ es	d1e8c0c987dd3f25	model
 es	d1eaa83e8c8fd3aa	model
 es	d21c7e23328d6055	model
 es	d225df9da7b7501e	model
+es	d2314a80fa749ca0	human Hand-translated (clone to a virtual machine), reviewed
 es	d2435785018a4e04	model
 es	d24dc0816b4cd6c3	model
 es	d25507a92fe85079	model
@@ -18301,6 +18402,7 @@ es	de12864624c9af22	model
 es	de150395cb590fa0	model
 es	de18717ea7d7fda8	model
 es	de2783fc646ad006	model
+es	de2bf99bdc6921c1	human Hand-translated (clone to a virtual machine), reviewed
 es	de324d83f1cee49d	model
 es	de4087648fcc270c	model
 es	de42fdc954bf7bf3	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -18650,7 +18752,9 @@ es	eb73559b90f28d15	model
 es	eb7362b57e1a381f	model
 es	eb7ed2baa11bbc89	model
 es	eb89aef4c1ad5243	model
+es	eb8c2570a4133335	human Hand-translated (clone to a virtual machine), reviewed
 es	eb962e903ea37433	model
+es	eb9781dbb3ca1aeb	human Hand-translated (clone to a virtual machine), reviewed
 es	eb9b9a39f899b654	model
 es	eba41a9a5a6c958a	model
 es	ebb08d0c1102e267	model
@@ -19124,6 +19228,7 @@ es	fe1f4da3017facf3	model
 es	fe3826a12fbb0eec	model
 es	fe39cbb45dd4a8c8	model
 es	fe5b4b8dc3b352e2	human Hand-translated (compliance check details, withdrawn proposals), reviewed
+es	fe6d84917b57c6b9	human Hand-translated (clone to a virtual machine), reviewed
 es	fe7fd02df763a7d6	model
 es	fe8a4109fec1765f	model
 es	fe9643a6ebaada6f	model
@@ -19184,6 +19289,7 @@ fr	007e46c3f4dff93a	model
 fr	008866bce297ee90	model
 fr	0094c3053eb9b4a1	model
 fr	0095a78ccc307d14	model
+fr	009b95bc2ae788ec	human Hand-translated (clone to a virtual machine), reviewed
 fr	00a290981fd15cea	model
 fr	00a420f19adba530	model
 fr	00a77e46558358be	model
@@ -19417,6 +19523,7 @@ fr	08f9b13d29098941	model
 fr	08fa8d6e3f100a79	model
 fr	08ff5cdb457fad49	model
 fr	0904c89d54b850ba	model
+fr	091166686b5d8ddb	human Hand-translated (clone to a virtual machine), reviewed
 fr	0911cd2f98519540	model
 fr	0911d200cf050767	model
 fr	0940e0b6b8e8339d	model
@@ -19595,6 +19702,7 @@ fr	102b2ad6262569f5	model
 fr	104a66792e441670	model
 fr	104d4cd3d39eb19e	model
 fr	105511221a79599f	model
+fr	1063b74fd48f4518	human Hand-translated (clone to a virtual machine), reviewed
 fr	108a2a03bec6eabf	model
 fr	1096ce9e3e6d9956	model
 fr	1097b369bd704dc7	model
@@ -19736,7 +19844,7 @@ fr	16448603efb6631e	model
 fr	1651e2a0184812c5	model
 fr	16547076324bd444	model
 fr	1661be3011b871ce	model
-fr	166f98321c8070ef	model
+fr	166f98321c8070ef	human Hand-translated (clone to a virtual machine), reviewed
 fr	1676e16adf2d2241	model
 fr	1685c2af208065f1	model
 fr	168ddfb97f9f7b72	model
@@ -20416,6 +20524,7 @@ fr	30f5c561e7516397	model
 fr	31086a2d9cd31deb	model
 fr	311a53a69312c2ca	model
 fr	3123acc87953ed0d	model
+fr	31258f6c27c1835f	human Hand-translated (clone to a virtual machine), reviewed
 fr	312a1fde849b2de3	model
 fr	312bbfce6989a159	model
 fr	3139d1b59e4d2007	model
@@ -20497,7 +20606,7 @@ fr	33f2096bfb982f91	model
 fr	33f4fc3253b0f68f	model
 fr	33f76252f5903ebb	model
 fr	33f7fb239ca61ff6	model
-fr	3403cba422bd3e1d	model
+fr	3403cba422bd3e1d	human Hand-translated (clone to a virtual machine), reviewed
 fr	34065aa094b8cc67	model
 fr	34123b58ed783aad	model
 fr	3412981670a8d3a3	model
@@ -20733,6 +20842,7 @@ fr	3d78fdff80bcb285	model
 fr	3d7f04273a654489	model
 fr	3d8126b4ce954f99	model
 fr	3d8865198254317c	model
+fr	3d93e0a98a52a1bb	human Hand-translated (clone to a virtual machine), reviewed
 fr	3d96fa670cee4678	model
 fr	3db938be9e14c5e7	model
 fr	3dc44dffda37fff6	model
@@ -20749,6 +20859,7 @@ fr	3e1b623acb841a81	model
 fr	3e235b4b77767d84	model
 fr	3e2907d919466e1d	model
 fr	3e3f1bbbcb35b0b2	model
+fr	3e499ceb4830961c	human Hand-translated (clone to a virtual machine), reviewed
 fr	3e4c8c37fca0187b	model
 fr	3e4ccc0d7c0a3b36	model
 fr	3e5645e9487fff86	model
@@ -20813,6 +20924,7 @@ fr	40dc210d58605424	model
 fr	40df5352ed354446	model
 fr	40e565c58939a27e	model
 fr	40e94debe3393fb2	model
+fr	40eeafbe13e2cf3f	human Hand-translated (clone to a virtual machine), reviewed
 fr	40ef3863a2f6c424	model
 fr	40f2437c5de94b5b	model
 fr	40fe19ccbeed567f	model
@@ -20922,6 +21034,7 @@ fr	45147c30ea045f1f	model
 fr	451f820d0e983a1a	model
 fr	45313a14bc258dc0	model
 fr	453fe8495d30044c	model
+fr	454778b614499706	human Hand-translated (clone to a virtual machine), reviewed
 fr	454b52fcce0f7d86	model
 fr	4550af4d1c3b3355	model
 fr	456a3a381c8ae389	model
@@ -21091,6 +21204,7 @@ fr	4b4a40fc17a3b021	model
 fr	4b4b2c69937fc637	model
 fr	4b4e13869240860b	model
 fr	4b504f057fae32cb	model
+fr	4b57eaeffc8eb568	human Hand-translated (clone to a virtual machine), reviewed
 fr	4b5e0f722b1ba399	model
 fr	4b60ebf6c2969494	model
 fr	4b6d01949806f241	model
@@ -21119,6 +21233,7 @@ fr	4c8958e89cb3069b	model
 fr	4c8dc951f3fd6235	model
 fr	4c94a6a825b1d58a	model
 fr	4ca0ed902de4cd11	model
+fr	4cb8a4bc93fe2e36	human Hand-translated (clone to a virtual machine), reviewed
 fr	4cbc6814d2837d58	model
 fr	4cc496053852f832	model
 fr	4ccc820411594b45	model
@@ -21271,6 +21386,7 @@ fr	52af53dee3cd6085	model
 fr	52bed3f2ea0a1ad6	model
 fr	52c47406e0fd9de9	model
 fr	52c745a07681e1fe	model
+fr	52dca9252f7941ba	human Hand-translated (clone to a virtual machine), reviewed
 fr	52e47ef9f7adda53	model
 fr	52f62951fca79160	model
 fr	52fc4b9473effa78	model
@@ -21589,6 +21705,7 @@ fr	5ee47d9f956c4f47	model
 fr	5ee75d111f4bde3e	model
 fr	5f004e57a6639884	model
 fr	5f067b18a3849cb9	model
+fr	5f13fc519618a3e5	human Hand-translated (clone to a virtual machine), reviewed
 fr	5f1b2563a781d4f6	model
 fr	5f69b26827bacb64	model
 fr	5f7add762ae5a0d1	model
@@ -22193,6 +22310,7 @@ fr	7714178f9115754a	model
 fr	772300ef121a7d98	model
 fr	773a5a249348819e	model
 fr	7744147382c9e3ed	model
+fr	774939bdf480530c	human Hand-translated (clone to a virtual machine), reviewed
 fr	774bd06b76d5e4be	model
 fr	7751f963b2586b4e	model
 fr	7766a79a5621437f	model
@@ -22474,6 +22592,7 @@ fr	8356399e4268e70a	model
 fr	836e1d9c73169b61	model
 fr	837182a877ce6db6	model
 fr	837292f458e80c8f	model
+fr	83862b61a3b44eb8	human Hand-translated (clone to a virtual machine), reviewed
 fr	838d83d1ea1f6a42	model
 fr	83990f8b91a818cb	model
 fr	839e8e27048da3f4	model
@@ -22745,6 +22864,7 @@ fr	8dfff58ac3ef71e6	model
 fr	8e04d5c325afb829	model
 fr	8e08d97204324351	model
 fr	8e1ca868cc2baf3b	model
+fr	8e2526595a331841	human Hand-translated (clone to a virtual machine), reviewed
 fr	8e279c8eeccde3d7	model
 fr	8e60f71da7e12f04	model
 fr	8e6aa67544a05a97	model
@@ -22784,8 +22904,10 @@ fr	8ff67a6c06671b7f	model
 fr	8ffcd6ec89e75b44	model
 fr	9002976eab5abddc	model
 fr	9007f666ed1994de	model
+fr	9008970cc20a8d0f	human Hand-translated (clone to a virtual machine), reviewed
 fr	900f897f9d3d067e	model
 fr	901197461f6f5246	model
+fr	90195ab65d6dad7c	human Hand-translated (clone to a virtual machine), reviewed
 fr	902b27e4d2011bd5	model
 fr	903f3ab4381f0f31	model
 fr	90459c4609da7d32	model
@@ -23163,6 +23285,7 @@ fr	9fa636e8e93ad95b	model
 fr	9fa6e8a17f9f063a	model
 fr	9fa70a91d0f7e937	model
 fr	9fbb6176feeaf1a8	model
+fr	9fbb70e75ccadab5	human Hand-translated (clone to a virtual machine), reviewed
 fr	9fbc68bb5ed2920e	model
 fr	9fbf6b6438897d44	model
 fr	9fd13fcfb6254761	model
@@ -23246,6 +23369,7 @@ fr	a2f2e343c54e8ead	model
 fr	a2f37239a9fe01ab	model
 fr	a2fef3de3023cedd	model
 fr	a3082e69807d274e	model
+fr	a30a3360d174d337	human Hand-translated (clone to a virtual machine), reviewed
 fr	a328027003632523	model
 fr	a3311c6d3164c513	model
 fr	a33e96d290ca649a	model
@@ -23450,6 +23574,7 @@ fr	abd73e32dbcc114e	model
 fr	abe81b20ef066bbb	model
 fr	abe99c69690c49b9	model
 fr	abfe5261a7f4348b	model
+fr	ac03297abdd27a75	human Hand-translated (clone to a virtual machine), reviewed
 fr	ac08ae44bb75554e	model
 fr	ac0b880b25d08ff1	model
 fr	ac0e15fe7af72cf8	model
@@ -23611,6 +23736,7 @@ fr	b27ca73d906fc69b	model
 fr	b280d4209c026a86	model
 fr	b28262a8d0221338	model
 fr	b2933e265b2d90f5	model
+fr	b2951379ea218590	human Hand-translated (clone to a virtual machine), reviewed
 fr	b29acb6987f21ab3	model
 fr	b29e02d4f2490e54	model
 fr	b2a39f069f46095e	model
@@ -23799,9 +23925,11 @@ fr	ba4425b852c78c66	model
 fr	ba48b4d4c47a5d6c	model
 fr	ba4902fda85b34d7	model
 fr	ba50d44c8aaee74e	model
+fr	ba569a2f88177edb	human Hand-translated (clone to a virtual machine), reviewed
 fr	ba5cade9fc570cc6	model
 fr	ba5e2367a43d5dc7	model
 fr	ba60fce5f310fd6e	model
+fr	ba627c34bea2de9a	human Hand-translated (live database dump wording), reviewed
 fr	ba659fc05b54b053	model
 fr	ba73b51cbd4fa338	model
 fr	ba778964950f7d06	model
@@ -23833,6 +23961,7 @@ fr	bb6dcc708929e300	model
 fr	bb7108a00f5b3f8e	model
 fr	bb88745f10b0efa1	model
 fr	bba728ce1f0939ff	model
+fr	bba8ea799c1f59a8	human Hand-translated (clone to a virtual machine), reviewed
 fr	bbb05702ba7d25fe	model
 fr	bbb48ffa5b7743de	model
 fr	bbcaf0b628259374	model
@@ -23944,6 +24073,7 @@ fr	c045439a735dc4a1	model
 fr	c052127a52cba733	model
 fr	c052b5e7e22ea207	model
 fr	c05bdd79e5ac34fa	model
+fr	c065c0a4cec10608	human Hand-translated (clone to a virtual machine), reviewed
 fr	c06c983855abdc0c	model
 fr	c06e8b7f548313a3	model
 fr	c086dee5e5ceeda8	model
@@ -23976,6 +24106,7 @@ fr	c19d7c00de200ebb	model
 fr	c1a8a20b15a706c5	model
 fr	c1bec967b4d77487	model
 fr	c1cc86bd7df969d2	model
+fr	c1d67e72ecd4d6aa	human Hand-translated (clone to a virtual machine), reviewed
 fr	c1da791e6db0880a	model
 fr	c1e28789dc2603ad	model
 fr	c1e4a06817be4bd8	model
@@ -24026,6 +24157,7 @@ fr	c39ac6170d60715c	model
 fr	c3b68b6250f5e332	model
 fr	c3b783ace2ac3e40	model
 fr	c3ccd155dce2bd7f	model
+fr	c3d186ae563362b8	human Hand-translated (clone to a virtual machine), reviewed
 fr	c3d6736f984fd0c2	model
 fr	c3ddf0ab48f23615	model
 fr	c3e4c20ebb598f5f	model
@@ -24342,6 +24474,7 @@ fr	d06d303acb5fb4e3	model
 fr	d06fc3e2940c60a3	model
 fr	d07adf636befb2b2	model (verified in sysmanage-docs)
 fr	d09a270b96763137	model
+fr	d0ab65499c90bc49	human Hand-translated (clone to a virtual machine), reviewed
 fr	d0ab95f16e5c4ab4	model
 fr	d0af3c31544c92f6	model
 fr	d0c517cdf4e9a6b7	model
@@ -24505,6 +24638,7 @@ fr	d700819a0c83e686	model
 fr	d70b7ee3e0143017	model
 fr	d7110521d0f75b11	model
 fr	d718c4f8f7f536c6	model
+fr	d73f7f754c189420	human Hand-translated (clone to a virtual machine), reviewed
 fr	d76cdfe82f5913b1	model
 fr	d780236e3dc85a07	model
 fr	d786f2134318c71c	model
@@ -24734,6 +24868,7 @@ fr	e0905f32e651436e	model
 fr	e0aec126776bbae7	model
 fr	e0c2f20734629b0f	model
 fr	e0cb732b43fed2a3	model
+fr	e0ceb4f5c96b7c74	human Hand-translated (clone to a virtual machine), reviewed
 fr	e0d3bc6dce84cffb	model
 fr	e0d9c6a946845995	model
 fr	e0da8fba40ed3fc7	model
@@ -25164,6 +25299,7 @@ fr	f05313435321c296	model
 fr	f057499f94925c91	model
 fr	f078da1d02c4bdbb	model
 fr	f0851b0fc620a9be	model
+fr	f08826e2cf8e6e77	human Hand-translated (clone to a virtual machine), reviewed
 fr	f09420c9dd2b31ff	model
 fr	f098e2ea7981b7d3	model
 fr	f0a3c93ee7f9b53a	model
@@ -25186,6 +25322,7 @@ fr	f16723e2145f0a99	model
 fr	f170339e15ae1437	model
 fr	f18141062020f2f9	model
 fr	f1816cfe69ed93b8	model
+fr	f1a33a0aa74ed01f	human Hand-translated (clone to a virtual machine), reviewed
 fr	f1acba438347219f	model
 fr	f1b27973d5c9355f	model
 fr	f1c8ac85f9bf0fcd	model
@@ -25225,6 +25362,7 @@ fr	f30c301972da45c8	model
 fr	f31ca992553532e7	model
 fr	f323d7c1de9f4361	model
 fr	f32e1efa99c2f5b4	model
+fr	f33c6cbcbc8dc9e9	human Hand-translated (clone to a virtual machine), reviewed
 fr	f342de41f82e3fea	model
 fr	f358e8a54bbcaff0	model
 fr	f368ac59f49be803	model
@@ -25234,6 +25372,7 @@ fr	f38719023529a8bc	model
 fr	f395c5bbf6b82eb6	model
 fr	f3972a519ce8a6bc	model
 fr	f3a50e23285ab4d6	model
+fr	f3ac25492c6e1620	human Hand-translated (clone to a virtual machine), reviewed
 fr	f3c6d3a9575171f9	model
 fr	f3d13705093e4799	model
 fr	f3d4f971d50dfa82	model
@@ -25457,6 +25596,7 @@ fr	fd6b1e59c6570a94	model
 fr	fd81df220e2ea1eb	model
 fr	fd9853bd1c6cd787	model
 fr	fd9dfb8c4abf8099	model
+fr	fda6668ce16a21ea	human Hand-translated (clone to a virtual machine), reviewed
 fr	fdab23ac6278d483	model
 fr	fdb6952c903183f2	model
 fr	fdba555c575a2f8c	model
@@ -25515,6 +25655,7 @@ hi	0007f63ec6b7a2c9	model
 hi	000b25c1f52baaf9	model
 hi	0017806e2b782fad	model
 hi	00250d84d776ac06	model
+hi	003cf6cbf327e5e0	human Hand-translated (live database dump wording), reviewed
 hi	0041961fabe72a89	model
 hi	00511f64618b760d	model
 hi	005c164ebbf759f0	model
@@ -25689,6 +25830,7 @@ hi	063137b7dded1c5a	model
 hi	0638d0d298107999	model
 hi	06391a53f9fd69a7	model
 hi	0641e075481a65c6	model
+hi	064519e2d069bab2	human Hand-translated (clone to a virtual machine), reviewed
 hi	065a886207b8078b	model
 hi	065bbaf6a949d62c	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 hi	0666d725c07fadc0	model
@@ -25720,6 +25862,7 @@ hi	073c05df1ff17669	model
 hi	073d429078ede5e6	model
 hi	075022cae0ab2ef5	model
 hi	0762403c3b1ad92f	model
+hi	078da737a6a99528	human Hand-translated (clone to a virtual machine), reviewed
 hi	079123cec12adbc4	model
 hi	07ab3e241e459bee	model
 hi	07acc8f0612fd132	model
@@ -26062,6 +26205,7 @@ hi	14bde53fe023880b	model
 hi	14cf6a6639d8403c	model
 hi	14df11245ba22e6c	model
 hi	14e1b9354b2b8e02	model
+hi	14ed20cd4488592a	human Hand-translated (clone to a virtual machine), reviewed
 hi	14f9d57d4053ae10	model
 hi	15023b74fe587839	model
 hi	150ddd70e0df3220	model
@@ -26215,6 +26359,7 @@ hi	1acd0c062372492f	model
 hi	1ace4b06feea5619	model
 hi	1ad9092b208890b5	model
 hi	1ae89c5cb8915863	model
+hi	1ae99843819c9f0f	human Hand-translated (clone to a virtual machine), reviewed
 hi	1aeefae60d8fa778	model
 hi	1af063bf1643e9a6	model
 hi	1af6e5e1b1ce2cba	model
@@ -26825,6 +26970,7 @@ hi	338d98df4bcc0dcc	model
 hi	33919be678de4b72	model
 hi	339d26e42949a546	model
 hi	33a0641f7b3add46	model
+hi	33a1fed45f044b13	human Hand-translated (clone to a virtual machine), reviewed
 hi	33a61c21e87b7475	model
 hi	33a709426ad85264	model
 hi	33aeae7dd9bf99cd	model
@@ -27104,6 +27250,7 @@ hi	3e3f3b33223a1f02	model
 hi	3e3f8c510945feda	model
 hi	3e43b5c9d4ed32c6	model
 hi	3e49d6dd362a1dce	model
+hi	3e500d7cff588203	human Hand-translated (clone to a virtual machine), reviewed
 hi	3e7125617b325cb9	model
 hi	3e7bc8ff4d2f9c44	model
 hi	3e92c6b95421ab8b	model
@@ -27128,6 +27275,7 @@ hi	3f356ced7ef4f0e3	model
 hi	3f38a863e563b4e4	model
 hi	3f5926f6b1012948	model
 hi	3f6e9ad1e8ab6dcd	model
+hi	3f702ce07b0f1411	human Hand-translated (clone to a virtual machine), reviewed
 hi	3f76bd2b16eaa2dd	model
 hi	3f7dfd13f3c869c7	model
 hi	3fa80defadd30c88	model
@@ -27203,6 +27351,7 @@ hi	41ed36ecf464f598	model
 hi	4200e5c944d9a5d5	model
 hi	421999310449120c	model
 hi	422c1928c6c6e5e7	model
+hi	424523688629686b	human Hand-translated (clone to a virtual machine), reviewed
 hi	42602312469299b8	model
 hi	426cc5e72a1d0302	model
 hi	427435222b8c29b6	model
@@ -27280,6 +27429,7 @@ hi	45350a6d18624515	model
 hi	4535e9d3e3af088c	model
 hi	4538a6680519c58d	model
 hi	453e05560ab923d9	model
+hi	454416420aadc265	human Hand-translated (clone to a virtual machine), reviewed
 hi	454aca0117ddbfd4	model
 hi	454da01f5da19bd9	model
 hi	455c9792b4d42b1f	model
@@ -27313,6 +27463,7 @@ hi	46b73a600ed27a53	model
 hi	46c3753849c097bf	model
 hi	46c4a900fe63fb84	model
 hi	46d0f0538949cf53	model
+hi	46e4306d45e2dfce	human Hand-translated (clone to a virtual machine), reviewed
 hi	46e5d7c7e7266da3	model
 hi	47017b3073ce3016	model
 hi	471e6ed117542235	model
@@ -27356,8 +27507,9 @@ hi	489a53f6d01a8e84	model
 hi	48a75efa9added6d	model
 hi	48c8195a1cde94a5	model
 hi	48cdacaeb1cd20f7	model
-hi	48dc5594db0acdee	model
+hi	48dc5594db0acdee	human Hand-translated (clone to a virtual machine), reviewed
 hi	48deeaec40395104	model
+hi	48e8c0e2ef279667	human Hand-translated (clone to a virtual machine), reviewed
 hi	48e915690240b544	model
 hi	49063e7a1d395048	model
 hi	490dfc24d1840e78	model
@@ -27376,6 +27528,7 @@ hi	4976fefd796fdef2	model
 hi	49841db2a1903677	model
 hi	498ed552f3858444	model
 hi	4997470dd513f62d	model
+hi	4998a06eff3c8aa0	human Hand-translated (clone to a virtual machine), reviewed
 hi	499b01d4afb7878e	model
 hi	49a046d54eb08e3e	model
 hi	49a3c2881d9edb61	model
@@ -27485,6 +27638,7 @@ hi	4daa9fa18d817f3f	model
 hi	4dac1e821ca03cad	model
 hi	4dd99019646a1d4a	model
 hi	4ddc02635883435f	model
+hi	4ddd48c405b4b818	human Hand-translated (clone to a virtual machine), reviewed
 hi	4de266022376f4b5	model
 hi	4e2928aae33157fa	model
 hi	4e303a296d69b61b	model
@@ -27619,6 +27773,7 @@ hi	54b70b8482020238	model
 hi	54d3ae656a0bbf1a	model
 hi	54d8ed87b1a37d4e	model
 hi	54da2f2494a8c2cb	model
+hi	54e7854174e3ab1e	human Hand-translated (clone to a virtual machine), reviewed
 hi	54f39a38fb695875	model
 hi	55162daa503cd545	model
 hi	55172548202cea9e	model
@@ -27760,12 +27915,14 @@ hi	59c0be7877990ea2	model
 hi	59c2231a955bab0c	model
 hi	59cb6df8b7668228	model
 hi	59cc83f39f9085a2	model
+hi	59d81f2db650887e	human Hand-translated (clone to a virtual machine), reviewed
 hi	59eb637e92bc5ac7	model
 hi	59eeb0a496a76307	model
 hi	59f2565b2012c8e0	model
 hi	59f52bf636ca4135	model
 hi	5a1476c0e4bf9e54	model
 hi	5a17b37ea02c10a0	model
+hi	5a18cf799c6e5041	human Hand-translated (clone to a virtual machine), reviewed
 hi	5a31b64c05405c8d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 hi	5a37bcee662d5a38	model
 hi	5a3d3a102e071030	model
@@ -27773,6 +27930,7 @@ hi	5a48dde561fe53d1	human Hand-corrected machine translation of the cloud copy s
 hi	5a4a4ea0bd4ef980	model
 hi	5a560ed597127545	model
 hi	5a5b46df31da171c	model
+hi	5a5b5d6998d4b185	human Hand-translated (clone to a virtual machine), reviewed
 hi	5a6259772c7bad05	model
 hi	5a62c9f9229145e0	model
 hi	5a641140f32364cb	model
@@ -27909,6 +28067,7 @@ hi	5f3f67857fa30202	model
 hi	5f50f40f7865cb8d	model
 hi	5f583dae2ad6e9f3	model
 hi	5f845153d73e9b5c	model
+hi	5f856e6674f18159	human Hand-translated (clone to a virtual machine), reviewed
 hi	5f88337f9430cf2c	model
 hi	5f8dac70ffa29d3f	model
 hi	5fa38654b0ce3838	model
@@ -27948,6 +28107,7 @@ hi	6107d40c96dad503	model
 hi	61094b1e5248fabe	model
 hi	610b52989a0fd4e5	model
 hi	6110e37e83b8d601	model
+hi	6115f74efbfe80b4	human Hand-translated (clone to a virtual machine), reviewed
 hi	612d9dd23fad07d8	model
 hi	612f116964c6865c	model
 hi	612fa601f239f32e	model
@@ -28046,6 +28206,7 @@ hi	64fd98005384611d	model
 hi	650cec1c246e7e91	model
 hi	6526ea5db20bf03e	model
 hi	653b0fa3a569623e	model
+hi	653d264a25635055	human Hand-translated (clone to a virtual machine), reviewed
 hi	653efc8a9af58f6d	model
 hi	6554db87b26290e3	model
 hi	6558fff687345c1f	model
@@ -28344,6 +28505,8 @@ hi	7082fe81d2e9e38a	model
 hi	7087cfaffc800dea	model
 hi	709918f67521c9c6	model
 hi	709b285c94068b9d	model
+hi	70adfa786b85a6ff	human Hand-translated (clone to a virtual machine), reviewed
+hi	70b4a4cf0f44c2d8	human Hand-translated (clone to a virtual machine), reviewed
 hi	70b69b13850eed09	model
 hi	70bd1e4a98725ad3	model
 hi	70cb18ee217af843	model
@@ -28365,6 +28528,7 @@ hi	71843bd4b7172575	human Hand-translated (compliance check details, withdrawn p
 hi	719992dbe34790aa	model
 hi	719ef987f30402d7	model
 hi	71a7abf834ae4f61	model
+hi	71aea586dcc9f5bb	human Hand-translated (clone to a virtual machine), reviewed
 hi	71b6f1329742e6d9	model
 hi	71bd13cd12906219	model
 hi	71c2b8ea6adddbc4	human human: hand-corrected 2026-11-27
@@ -29446,6 +29610,7 @@ hi	9c69c93c3f5df853	model
 hi	9c6a2d40db5aae30	model
 hi	9c77ff6dd09dbd63	model
 hi	9c8077794d517bb8	model
+hi	9c8d9d62f7460dfd	human Hand-translated (clone to a virtual machine), reviewed
 hi	9c8dca93c3282d49	model
 hi	9c933a35856d9fb2	model
 hi	9c9ff08906076a58	model
@@ -29539,6 +29704,7 @@ hi	a048b1efd2a7a59b	model
 hi	a04f7b3cb658cca9	model
 hi	a05333aeb77b4549	model
 hi	a056766784c7d2a2	model
+hi	a05e6294cc2060ae	human Hand-translated (clone to a virtual machine), reviewed
 hi	a064b75cfed408ce	model
 hi	a07ccfdafa483ad4	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	a081319d733e397f	model
@@ -30490,6 +30656,7 @@ hi	c670059a5bcefd07	model
 hi	c67168455ba90745	model
 hi	c677eff6a5715eb9	model
 hi	c68c5d7680f92973	model
+hi	c690dc1575fd920f	human Hand-translated (clone to a virtual machine), reviewed
 hi	c6981ccb4cb9a013	model
 hi	c6a4c29f238fefd9	model
 hi	c6a6aa06692f2fd0	model
@@ -30528,6 +30695,7 @@ hi	c7fe340034d21ddd	model
 hi	c81605239e36dfc2	model
 hi	c819a36601a2d24c	model
 hi	c81e93247fb83cf8	model
+hi	c81eb3c09dd272e8	human Hand-translated (clone to a virtual machine), reviewed
 hi	c823362e6c1f803c	model
 hi	c832df40eb6be137	model
 hi	c83932b37987d7d4	model
@@ -30745,6 +30913,7 @@ hi	d0ca50305ecfe78d	model
 hi	d0d19abf58594877	model
 hi	d0db02112308583e	model
 hi	d0dd210bd28f6a9f	model
+hi	d0f2897683c12b14	human Hand-translated (clone to a virtual machine), reviewed
 hi	d1004f176c35550e	model
 hi	d104baf09ca56614	model
 hi	d110d4e497fa2d0a	model
@@ -30813,6 +30982,7 @@ hi	d3845c5f64a3d8ee	model
 hi	d38bbe80190dcfcb	model
 hi	d38f5ac321d40fde	model
 hi	d394dcc0efbe1653	model
+hi	d39627cfa72cf5a0	human Hand-translated (clone to a virtual machine), reviewed
 hi	d3a735585e799be4	model
 hi	d3bae7fbac3668e2	model
 hi	d3bc5cbe7cc85c8b	model
@@ -30945,6 +31115,7 @@ hi	d816e7a0ab902b28	model
 hi	d81ca5a05876a90b	model
 hi	d81eaa06b90e198e	model
 hi	d82065c1a2b0abd6	model
+hi	d82752d5a3ddafaf	human Hand-translated (clone to a virtual machine), reviewed
 hi	d837d8d8d50289ac	model
 hi	d8402f409817d4c2	model
 hi	d86ad2b5f28449a8	model
@@ -30988,6 +31159,7 @@ hi	d9d61355de7996fe	model
 hi	d9d8aac1e30c85c8	model
 hi	d9d9826f3f5933d7	model
 hi	d9dc89a2d5cab5e8	model
+hi	d9e20d00d2d4bfa4	human Hand-translated (clone to a virtual machine), reviewed
 hi	d9ed4f160d352d43	model
 hi	d9f90d79b6fb479f	model
 hi	da013c4708c727ac	model
@@ -31202,7 +31374,7 @@ hi	e1c14f59f31a8cfc	model
 hi	e1c7624b558d65fe	model
 hi	e1db1d656d68591e	model
 hi	e1e0b1d4f9299a6f	model
-hi	e1e1a2dabfbef3e5	model
+hi	e1e1a2dabfbef3e5	human Hand-translated (clone to a virtual machine), reviewed
 hi	e1e43f87cc2bb808	model
 hi	e1f1fa5f342e5e59	model
 hi	e1faa0491f40e5f5	model
@@ -31317,9 +31489,11 @@ hi	e6988db35dc4cbe7	model
 hi	e69a49ef05e0c981	model
 hi	e69dc2f8461d0b2b	model
 hi	e6a78f9730f01451	model
+hi	e6c3cba7286ce093	human Hand-translated (clone to a virtual machine), reviewed
 hi	e6c96593caa5b518	model
 hi	e6d24335099e0c4f	model
 hi	e6d63293f36fd425	model
+hi	e6e2c409769c9c05	human Hand-translated (clone to a virtual machine), reviewed
 hi	e6fa546ccb493e3a	model
 hi	e6fe2fe6b7c6884b	model
 hi	e704281bf6503da6	model
@@ -31910,6 +32084,7 @@ hi	fe700a31d8007118	model
 hi	fe7620e18883f160	model
 hi	fe762638a4346395	model
 hi	fe86fe0b26353520	model
+hi	fe880a4163882549	human Hand-translated (clone to a virtual machine), reviewed
 hi	fe8d4949bb97e111	model
 hi	fe8e56c1a7cd1490	model
 hi	fe8ea325c8f8ff92	model
@@ -32003,6 +32178,7 @@ it	01710b752ea2803e	model
 it	017f1364e88ea356	model
 it	019bae8584463ae3	model
 it	01ae5682bda5d3b0	model
+it	01bdc5ce6a40d88f	human Hand-translated (clone to a virtual machine), reviewed
 it	01d53c77a84fe08b	model
 it	01d6924fe034ca56	model
 it	01d9e08c18e4c1c1	model
@@ -32019,6 +32195,7 @@ it	02106641a49643bd	model
 it	02212deb2f396977	model
 it	0228a148954e0acd	model
 it	022e2c13fd64bfff	model
+it	023a243ac3d136a6	human Hand-translated (clone to a virtual machine), reviewed
 it	023fff84170cd57a	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 it	0258658318f2f486	model
 it	026909a82bf42852	model
@@ -32302,6 +32479,7 @@ it	0d08f7289766fc7b	model
 it	0d0a406da390b5e0	model
 it	0d152454ea87b468	model
 it	0d173cebafa57092	model
+it	0d2b3492948bd8e9	human Hand-translated (clone to a virtual machine), reviewed
 it	0d3b46a16132eae6	model
 it	0d4ac2adb4051e72	model
 it	0d5121442a1cb13d	model
@@ -32315,6 +32493,7 @@ it	0d776e23b2d10f17	model
 it	0d796937ddfae3ee	model
 it	0d7bb00af1cb3227	model
 it	0d836e4ef951872e	model
+it	0d9aa69d6200fe24	human Hand-translated (clone to a virtual machine), reviewed
 it	0db1a5a127c50274	model
 it	0dbd74e2328846ba	model
 it	0dc32a7a32cd97b3	model
@@ -32678,6 +32857,7 @@ it	1b8ecc90cc392910	model
 it	1b91f1ada219a56c	model
 it	1bc0aa2c8e2098af	model
 it	1bc15dca15bc436d	model
+it	1bc441fedac9d0a3	human Hand-translated (live database dump wording), reviewed
 it	1bd7a22a2efa9c11	model
 it	1bd8eae087f6a227	model
 it	1bdcf1bf2df9e785	model
@@ -32804,6 +32984,7 @@ it	210aa29e05a31856	model
 it	210d3b1bac4cb06b	model
 it	2111b21c6502a750	model
 it	211ad8104f289b7b	model
+it	213dbb4430eba76e	human Hand-translated (clone to a virtual machine), reviewed
 it	2140dc18b72be776	model
 it	214300424884183a	model
 it	2151e3d25d332ad7	model
@@ -32858,6 +33039,7 @@ it	233a9addea602706	model
 it	23430b12fd57440c	model
 it	2344a168ff47d743	model
 it	2354766721e856d7	model
+it	23586e6b8bed8b68	human Hand-translated (clone to a virtual machine), reviewed
 it	235d3995f0556bbd	model
 it	235fda45d21f087c	model
 it	237220ed05f7e84c	model
@@ -32905,6 +33087,7 @@ it	2507f8be153fa04f	model
 it	2518c651e4330460	model
 it	252e2ab29bc29b84	model
 it	254b850a7fed6520	model
+it	2560c3c37769d75b	human Hand-translated (clone to a virtual machine), reviewed
 it	2567aad8b2e86948	model
 it	256f5a1d9b2c263c	model
 it	2588174f439f4133	model
@@ -33020,6 +33203,7 @@ it	297e1fa27fd883bc	model
 it	29852f65d1e62251	model
 it	29998540c7ea0727	model
 it	29a2a53cee040074	model
+it	29b5bd3358078bd9	human Hand-translated (clone to a virtual machine), reviewed
 it	29cef2fe2159448f	model
 it	29f137c52c00e800	model
 it	29f13a52ee0a2076	model (verified in sysmanage-professional-plus)
@@ -33350,6 +33534,7 @@ it	36912d5fe9fab2d6	model
 it	36a209dd3b632480	model
 it	36a42a09cbda6942	model
 it	36c853c3eea955ea	model
+it	36e1bf36c8de79ca	human Hand-translated (clone to a virtual machine), reviewed
 it	36e3d3a7b0a21f7f	model
 it	36e6b53d85b9fb65	model
 it	36eb144e0eb47caf	model
@@ -33366,6 +33551,7 @@ it	375bdddbbf3baa58	model
 it	376596e8bef621de	model
 it	3774baece0d7b5e9	model
 it	377f85e8cbcfe555	model
+it	3788746fb044d76f	human Hand-translated (clone to a virtual machine), reviewed
 it	378fb1fadbda2a9d	model
 it	37965a8be221a572	model
 it	37a3e2d0a91e021b	model
@@ -33782,6 +33968,7 @@ it	4743b1943f3f137a	model
 it	474558c99f7bfe44	model
 it	4761d53e8a2912b8	model
 it	476cfcb0d5e2d411	model
+it	4775f4cc10086311	human Hand-translated (clone to a virtual machine), reviewed
 it	478471c6434bfcad	model
 it	478db1a24111993b	model
 it	478f038d5dad740f	model
@@ -34009,6 +34196,7 @@ it	50fd4bce1bf4cd02	model
 it	50ffb105ea41a8b2	model
 it	5120f061f4ea147c	model
 it	512531c7c5723a1c	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
+it	51274708dd806ebd	human Hand-translated (clone to a virtual machine), reviewed
 it	51275497af998a14	model
 it	5127d17a1974c3e7	model
 it	512d4d86322abb6a	model
@@ -34049,6 +34237,7 @@ it	52da2c1aee657a58	model
 it	52dd8a880b2647f2	model
 it	52f199d1db497bf7	model
 it	53001ba60bf7a48a	model
+it	5301f6001722e498	human Hand-translated (clone to a virtual machine), reviewed
 it	5315aba8f88f0f5d	model
 it	53165ebb3220a81a	model
 it	531750a1bcc0430a	model
@@ -34448,6 +34637,7 @@ it	62ff2168768195a7	model (verified in sysmanage-professional-plus)
 it	63076aa799d36319	model
 it	6309d199c7021eb8	model
 it	6322d346c32d39f7	model
+it	6323420409107c35	human Hand-translated (clone to a virtual machine), reviewed
 it	632c880390819474	model
 it	633b21fc2392558a	model
 it	6345a692095e8778	model
@@ -34584,7 +34774,9 @@ it	69046f4f1a3c37db	model
 it	6909667d36b819b2	model
 it	6925d60373b19eda	model
 it	6927c737d66ddc2a	model
+it	6929f05aa511ba03	human Hand-translated (clone to a virtual machine), reviewed
 it	69452a0b91a74a13	model
+it	6957d36d7ba9ff8e	human Hand-translated (clone to a virtual machine), reviewed
 it	695bdaf337018aba	model
 it	6979e0cac0fa981a	model
 it	697aa2a960c6097c	model
@@ -34806,6 +34998,7 @@ it	71fe636b0baaaf24	model
 it	720930970bdfa23a	model
 it	7209ccb7c4831e0d	model
 it	721240f1177b6863	model
+it	721a25b669066945	human Hand-translated (clone to a virtual machine), reviewed
 it	722a5294e2ff275a	model
 it	722c3077c9f7fe28	model
 it	7232cd0321ce2121	model
@@ -34861,6 +35054,7 @@ it	7425f4008006bac3	model
 it	742b14fc0fd0bed2	model
 it	742e2c04c448e34c	model
 it	743098c9424e5202	model
+it	744bd5d99acccd86	human Hand-translated (clone to a virtual machine), reviewed
 it	745c187b5ce40343	model
 it	74862e4e0848d850	model
 it	748d2dcaa5c167d8	model
@@ -34872,6 +35066,7 @@ it	74c3ff8f0504e239	model
 it	74c480825eadb872	model
 it	74c8ab1a7ec89545	model
 it	74c8c0421136d6dd	model
+it	74cc4b1e6f20d540	human Hand-translated (clone to a virtual machine), reviewed
 it	74cee03436b9da97	model
 it	74da2b280995ba08	model
 it	74e2fb12aeea6c1d	model
@@ -35152,6 +35347,7 @@ it	80364e119f9d3e2d	model
 it	805375845693fccc	model
 it	808249dcd873e87c	model
 it	8083b7f25a3edcf1	model
+it	8088babf973c5395	human Hand-translated (clone to a virtual machine), reviewed
 it	80995c7a93a2e5e8	model
 it	809b409e82a58e96	model
 it	80aa482abaa5ed14	model
@@ -35258,6 +35454,7 @@ it	84897c3f9e244d1f	model
 it	848c5783466399f5	model
 it	84956908053437fb	model
 it	84b587bb48de78ac	model
+it	84c21e6ec09c3923	human Hand-translated (clone to a virtual machine), reviewed
 it	84c368393d586f1a	model
 it	84c8cddf174301b8	model
 it	84cd789d5c0f2f11	model
@@ -36149,6 +36346,7 @@ it	a804cf95f67710bd	model
 it	a806b6d76d3f1af2	model
 it	a80da7f82a6b94f9	model
 it	a81191777a381a14	model
+it	a822e7351801c251	human Hand-translated (clone to a virtual machine), reviewed
 it	a830d9a3b465fb8c	model
 it	a86eb2afc904f497	model
 it	a875530e34949ccf	model
@@ -36356,6 +36554,7 @@ it	b0c73976543c71a5	model
 it	b0ce2aece27ed7d4	model
 it	b0d3fa717fa5d4d9	model
 it	b0d409d78bcaac15	model
+it	b0d6dd0453eb19ef	human Hand-translated (clone to a virtual machine), reviewed
 it	b0e9612ed6ee162d	model
 it	b0f0b2e0e2d38d0b	model
 it	b0fb609611a79c43	model
@@ -36401,6 +36600,7 @@ it	b296ffd2b1755b67	model
 it	b2a35fb051d01f76	model
 it	b2ac27fdfdf1ce7b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	b2bb15dd1de307f4	model
+it	b2c4702ff92f3213	human Hand-translated (clone to a virtual machine), reviewed
 it	b2c6ec39d8c8362a	model
 it	b2c86f28535b20a5	model
 it	b2cb63263abcb7fc	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -36518,6 +36718,7 @@ it	b6235bac29d389be	model
 it	b62467a3bd25d95c	model
 it	b62b94057a605506	model (verified in sysmanage-docs)
 it	b62c95812912a6eb	model
+it	b62f9be569f517d1	human Hand-translated (clone to a virtual machine), reviewed
 it	b634789d6f66bc75	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 it	b634a19317939aa9	model
 it	b63b919df6096fae	model
@@ -36577,6 +36778,7 @@ it	b7c2a29cc468d166	model
 it	b7d2d05646e3d039	model
 it	b7ef6483978a3763	model
 it	b7faf3e83836cb41	model
+it	b7fbdde0e2d1b3f7	human Hand-translated (clone to a virtual machine), reviewed
 it	b802410168d4ce87	model
 it	b808cc72ac9da417	model
 it	b8210f467dc3e397	model
@@ -36665,6 +36867,7 @@ it	bb83a88e8d123426	model
 it	bb85ac5d136f3732	model
 it	bb8658f74c15de4a	model
 it	bbaf01ce5cf61d3a	model
+it	bbbd6c958ddc337d	human Hand-translated (clone to a virtual machine), reviewed
 it	bbc9bf9d233d71ad	model
 it	bbd05b4778828926	model
 it	bbdd036fec3b293b	model
@@ -36823,6 +37026,7 @@ it	c22cddbc3213ddce	model
 it	c2470cfa45577beb	model
 it	c2475acf60378495	model
 it	c24a3f17c1173d9b	model
+it	c24ac9ffe7d24bc2	human Hand-translated (clone to a virtual machine), reviewed
 it	c24b74f7abcb43da	model
 it	c260c1d57cd3b387	model
 it	c266a59849635db1	model
@@ -36934,11 +37138,13 @@ it	c6e8de1c07d2d4e3	model
 it	c6f17649ef832719	model
 it	c6f8041fb588e754	model
 it	c6fa00bf9dcd30ef	model
+it	c7061f02371e8135	human Hand-translated (clone to a virtual machine), reviewed
 it	c7102604ceb57f9b	model
 it	c711294581c7e3a6	model
 it	c7167562397b81ae	model
 it	c72751aa056203e0	model
 it	c736999781de8ef7	model
+it	c73c2f48b0515dfb	human Hand-translated (clone to a virtual machine), reviewed
 it	c73f7fbf4ee12dce	model
 it	c748cff63afc13a1	model
 it	c74a2396601e2b80	model
@@ -36979,6 +37185,7 @@ it	c8edbe974b49d614	model
 it	c8ede731b5a41bfc	model
 it	c8f8ed70cf7af962	model
 it	c90fd15e33f41171	model
+it	c916fb9f57bb7d79	human Hand-translated (clone to a virtual machine), reviewed
 it	c91bd4514d81d973	model
 it	c91f2dd615816054	model
 it	c920b409e3bc6716	model
@@ -37013,7 +37220,7 @@ it	c9c745d788485335	model
 it	c9ddd486fd5bca77	model
 it	c9ed8f4c0acafe61	model
 it	c9f743daafd9d0a0	model
-it	ca06455bb6ffafcc	model
+it	ca06455bb6ffafcc	human Hand-translated (clone to a virtual machine), reviewed
 it	ca127d3942b86a7e	model
 it	ca20f812b84eaadf	model
 it	ca268f3da3f134da	model
@@ -37116,7 +37323,9 @@ it	cead79bb6b09ac00	model
 it	ceb023d6d439f3c6	model
 it	ceb69e8d9870ab5a	model
 it	cec6233eb1df95fd	model
+it	cec72917d1c7c118	human Hand-translated (clone to a virtual machine), reviewed
 it	ceca18335117256d	model
+it	cecc5569580a6ee3	human Hand-translated (clone to a virtual machine), reviewed
 it	cece35a22c867196	model
 it	cecf08ab50a33143	model
 it	ced52d4ccd8f860f	model
@@ -37252,6 +37461,7 @@ it	d4d2a2192c3aec14	model
 it	d4d65ffd862701df	model
 it	d4e9a5b574cdeaf3	model
 it	d4ec7676fbf6073a	model
+it	d4fa4fdb5d19ce13	human Hand-translated (clone to a virtual machine), reviewed
 it	d507637924c8b832	model
 it	d528b8fc17c90035	model
 it	d5552d5bc1f6a8d3	model
@@ -38457,6 +38667,7 @@ ja	0511feae2e10e4d6	model
 ja	0519c057438d6a8d	model
 ja	051a15a138504ed7	model
 ja	0534f56d102d6033	model
+ja	053a1a5c94d17eb3	human Hand-translated (clone to a virtual machine), reviewed
 ja	053f705164fc92ed	model
 ja	056767255d357fcb	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 ja	05794330fa89ffc5	model
@@ -38470,6 +38681,7 @@ ja	05b047cfe50bd306	model
 ja	05b995d1aeb805b5	model
 ja	05bf31eb341862f8	model
 ja	05c53d61a7c40243	model
+ja	05cceca80e90e391	human Hand-translated (clone to a virtual machine), reviewed
 ja	05df65cdaa589250	model
 ja	05e7fdc576c3e392	model (verified in sysmanage-docs)
 ja	05f17084325e1555	model
@@ -38853,6 +39065,7 @@ ja	1458ed38f8d46f98	model
 ja	1465e87a60ea4a74	model
 ja	146aa41b49941d02	model
 ja	146c94ee2c22f91b	model
+ja	147005191abe8aef	human Hand-translated (clone to a virtual machine), reviewed
 ja	147a236c1c0d9156	model
 ja	14849d46b8472d6a	model
 ja	148e571bb9eb0708	model
@@ -38914,6 +39127,7 @@ ja	16ab9d36f7166f91	model
 ja	16b817fd6e1a30d2	model
 ja	16c365c853499737	model
 ja	16e5e4c5e1eb549d	model
+ja	16e85139f89cc870	human Hand-translated (clone to a virtual machine), reviewed
 ja	16f59fb81bd4e6ca	model
 ja	16fa2124230bf58a	model
 ja	1706c70b20a2983a	model
@@ -39021,6 +39235,7 @@ ja	1b4e9a3b5c0c52f4	model
 ja	1b61060306b454d4	model
 ja	1b6dd13a70fc45a9	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	1bacb66fa4e4146c	model
+ja	1bad99f1492f8ad4	human Hand-translated (clone to a virtual machine), reviewed
 ja	1bb0f0063cce4623	model
 ja	1bb8a6aae3bb740d	model
 ja	1bc0b8616c00a6f3	model
@@ -39047,6 +39262,7 @@ ja	1c6b84f230cae67d	model
 ja	1c8492bd17ccb2ff	model
 ja	1c97c2c778d65cb6	model
 ja	1c994d4b84107a77	model
+ja	1cb1f8e7ff917ae4	human Hand-translated (clone to a virtual machine), reviewed
 ja	1cb8ee6f33f07b07	model (verified in sysmanage-docs)
 ja	1cbe08b62f36b507	model
 ja	1cbfbed4ba724977	model
@@ -39361,6 +39577,7 @@ ja	28ded7892431b8c1	model
 ja	28dff35aab89fbb8	model
 ja	28e23d19a7a45392	model
 ja	28e45afb287de256	model
+ja	29027fb7ef79285f	human Hand-translated (clone to a virtual machine), reviewed
 ja	2909da1d26374063	model
 ja	290fc150bd80b0a9	model
 ja	2910b38bd8d05878	model
@@ -39665,6 +39882,7 @@ ja	350ff5479a6f1732	model
 ja	3522fad11a03450c	model
 ja	3532c0714606f1ee	model
 ja	3535498fcd71681b	model
+ja	354495d77de3744b	human Hand-translated (clone to a virtual machine), reviewed
 ja	356f78b57ded96a4	model
 ja	35802f9bb253e360	model
 ja	358519ab8cfe0f9c	model
@@ -39772,6 +39990,7 @@ ja	397ebc60ac27622d	model
 ja	398e83d9852c2bae	model
 ja	39a37b9e5b518942	model
 ja	39a70921562358ae	model
+ja	39ace7467e262e46	human Hand-translated (live database dump wording), reviewed
 ja	39b558ec738f5b5a	model
 ja	39bea070fb923f6a	model
 ja	39c230a0a7bb0aa5	model
@@ -39803,7 +40022,7 @@ ja	3abc4ecf80560910	model
 ja	3ad522e30662f4f1	model
 ja	3ada1741ed25b248	model
 ja	3ae592f6fde78409	model
-ja	3ae884e752abc2b4	model
+ja	3ae884e752abc2b4	human Hand-translated (clone to a virtual machine), reviewed
 ja	3af039532ecfe941	model
 ja	3af3a9fa4fb78af8	model
 ja	3af3b7fcc57a1e8f	model
@@ -40158,6 +40377,7 @@ ja	49655615bdf73df5	model
 ja	496c0e6cb6619dd5	model
 ja	496f7f0ab685a5d9	model
 ja	49754b9a09ce54ae	model
+ja	4978b463fe668090	human Hand-translated (clone to a virtual machine), reviewed
 ja	4994044706355a0d	model
 ja	49982c14327f146f	model
 ja	49b935d861021b42	model
@@ -40341,6 +40561,7 @@ ja	51a566f6cd60f801	model
 ja	51a7bc9a5b0eed8f	model
 ja	51a9075d5d3c5200	model
 ja	51ad7f24e629cefa	model
+ja	51b2742901a983b1	human Hand-translated (clone to a virtual machine), reviewed
 ja	51c0d2be341ddb45	model
 ja	51ca0cdaf98a02cd	model
 ja	51d715f80871d84b	model
@@ -40467,6 +40688,7 @@ ja	574555531e712ed3	model
 ja	574f26c6c4fc4ae4	model
 ja	5758389b740e6675	model
 ja	575a4caa709c1b77	model
+ja	577ef50cc5a1da02	human Hand-translated (clone to a virtual machine), reviewed
 ja	5787b2125076547d	model
 ja	578fdd42fb764e44	model
 ja	5790cb99aac178bb	model
@@ -40568,6 +40790,7 @@ ja	5bd5e14448cb10ca	model
 ja	5bd7b5a3e64d61a7	model
 ja	5be63daf1c1016ec	model
 ja	5bea3391c3d7dc4f	model
+ja	5bed238f122382ad	human Hand-translated (clone to a virtual machine), reviewed
 ja	5bff04d836bfa6df	model
 ja	5bff45ac29da04e0	human Hand-reviewed: 作成 (create/build) is the standard Japanese UI verb for building a bundle; matches the sibling buttons Pro+ バンドルを作成 and サーバーバンドルを作成
 ja	5c090766527874bf	human Mode value Enforced (mTLS required); 必須 is the standard label
@@ -40818,6 +41041,7 @@ ja	663d2fc6ff4f975e	model
 ja	6642575596af2027	model
 ja	6644ef2ddcb14fb7	model
 ja	666addb0a5136b5e	model
+ja	667371132c51b085	human Hand-translated (clone to a virtual machine), reviewed
 ja	669f64c89f18d43b	model
 ja	66a1a619c815d0cd	model
 ja	66a3e80c0aad5ede	model
@@ -40887,6 +41111,7 @@ ja	690fc9eae8667ce3	model
 ja	691c513f005da798	model
 ja	691f1675413e461e	model
 ja	692449b26354f6dd	model
+ja	69325a599a40523a	human Hand-translated (clone to a virtual machine), reviewed
 ja	693d38cfc372809f	model
 ja	694d79a09ba3f7ef	model
 ja	69512f744978ad93	model
@@ -41057,6 +41282,7 @@ ja	703d2e45120b4ca8	model
 ja	703ebc5d14789866	model
 ja	7040e70d887b3f65	model
 ja	704a4c8022d0bf44	model
+ja	705a06d6924f7a14	human Hand-translated (clone to a virtual machine), reviewed
 ja	705a103bdc662ebb	model
 ja	70aa1a4104e28d69	model
 ja	70ade68a247c0f7d	model
@@ -41218,6 +41444,7 @@ ja	7709ea23593ecd65	model
 ja	771a8df699de643f	model
 ja	771ac8b5b7c547b7	model
 ja	771bec6d0f325aa0	model
+ja	771d7241969b0e9b	human Hand-translated (clone to a virtual machine), reviewed
 ja	772228d06225ed21	model
 ja	772a00dc0fd0b638	model
 ja	7742002549f4ecdd	model
@@ -41309,6 +41536,7 @@ ja	7a45d765dbb902b1	model
 ja	7a6a121f9265a8f4	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	7a6c7cba6c1b044a	model
 ja	7a6c9942788c1e50	model
+ja	7a6fbd33127e9f42	human Hand-translated (clone to a virtual machine), reviewed
 ja	7a8b9561cacb5e56	model
 ja	7aa259c54bc1e0e4	model
 ja	7ab09637df184a23	model
@@ -41446,6 +41674,7 @@ ja	7fbd96720f93373f	model
 ja	7fc4e89525c719d3	model (verified in sysmanage-docs)
 ja	7fd03874316e304e	model
 ja	7fdbc075916e50fa	model
+ja	7fe4e91d7698eaaa	human Hand-translated (clone to a virtual machine), reviewed
 ja	7fe7d386b53f3089	model
 ja	7fedc729111d26f2	model
 ja	7ff2bb0040e27f02	model
@@ -41547,6 +41776,7 @@ ja	83bd513a144137f9	human Hand-translated (kernel and package cleanup, 27.8), re
 ja	83d830ed517d796c	model
 ja	83da6b50cbbc6e70	model
 ja	83dfc6b683517788	model
+ja	83eb20d5ea62a4a0	human Hand-translated (clone to a virtual machine), reviewed
 ja	83f4dac989ef2a26	model
 ja	8405e2ee56fa837e	model
 ja	8422a1bb5525c059	model
@@ -41666,6 +41896,7 @@ ja	8842e950146175c6	model
 ja	88889b22fda0a519	model
 ja	888f87b3eaf15b8e	model
 ja	88923b6645bd83b5	model
+ja	889464a58f628540	human Hand-translated (clone to a virtual machine), reviewed
 ja	88a97faf37e0eba5	model
 ja	88b4d755fc9948a4	model
 ja	88bf22a0e88ebd35	model
@@ -41674,6 +41905,7 @@ ja	88c4024314dbfe18	model
 ja	88caf9d87619540c	model
 ja	88e7f155e3dc5efc	model
 ja	88ebc2ecb7947909	model
+ja	88f6ad8992c30ecb	human Hand-translated (clone to a virtual machine), reviewed
 ja	8902fc2c59bdbee6	model
 ja	890624ef19738044	model
 ja	8907ba88e510ef29	model
@@ -41822,6 +42054,7 @@ ja	8e38ef293160956e	model
 ja	8e3ad7512a628b4c	model
 ja	8e40e2dba1b753b4	model
 ja	8e47026dcb62e535	model
+ja	8e57fe684667d095	human Hand-translated (clone to a virtual machine), reviewed
 ja	8e5e4e4ea8638fdc	model
 ja	8e66407b4063c722	model
 ja	8e6d14dc0f83173e	model
@@ -41836,6 +42069,7 @@ ja	8ea80a862f2755ab	model
 ja	8eba8c47890b0168	model
 ja	8ec1c7005052b18c	model
 ja	8ec561cc2724a568	model
+ja	8ecbe6edf861d23b	human Hand-translated (clone to a virtual machine), reviewed
 ja	8ed0e1228b1bf67d	model
 ja	8ed982978d84644f	model
 ja	8eeb589e19289295	model
@@ -41877,6 +42111,7 @@ ja	8fe46aed3658110f	model
 ja	8fe9e9ad87133145	model
 ja	8feee493cf9d8c5d	model
 ja	8ff2e0380c383860	model
+ja	900fb79b3c23379d	human Hand-translated (clone to a virtual machine), reviewed
 ja	902fb912d41cb5aa	model
 ja	903b90550d3f586c	model
 ja	904511775e5a392d	model
@@ -41919,6 +42154,7 @@ ja	91ce6098c7ea754b	model
 ja	91d911f94597672e	human hand-checked 2026-10-20: column header for the time a job was queued; the rendering says exactly that
 ja	91f203868fe0a7c4	model
 ja	91f6c0bf5b5386ce	model
+ja	91f834c87de139ab	human Hand-translated (clone to a virtual machine), reviewed
 ja	91faf2966c270df1	model
 ja	9215f100ba399cfd	model
 ja	921c6c264312f1ba	model
@@ -42081,7 +42317,7 @@ ja	98058bbc7d2fc61f	model
 ja	980761b62ed186f9	model
 ja	98106584936d89f5	model
 ja	981d05f4ad7c6044	model
-ja	9826591bafacc644	model
+ja	9826591bafacc644	human Hand-translated (clone to a virtual machine), reviewed
 ja	982f1f6f2e4c46d2	model
 ja	9834495ac16e5077	model
 ja	983a53a44fed0bf7	model
@@ -42710,6 +42946,7 @@ ja	b0b54ad91492ade0	model
 ja	b0ba0c57fefe8b3a	model
 ja	b0ba2883b5db02d7	model
 ja	b0bf3d7705d6c83b	model
+ja	b0c1618f228d4a78	human Hand-translated (clone to a virtual machine), reviewed
 ja	b0d67915926cbbfe	model
 ja	b0e02ae237867d88	model
 ja	b0fcf262cbbbbf62	model
@@ -42864,6 +43101,7 @@ ja	b6d63ac03a472540	model
 ja	b6dd0147d907361a	model
 ja	b6e3bbbe79ea585f	model
 ja	b6eea3a3681b5eb1	model
+ja	b6f34fa3ead94a9a	human Hand-translated (clone to a virtual machine), reviewed
 ja	b6f68f640fb7aca6	model
 ja	b705bfbd448acdf3	model
 ja	b70ad087d4e8e64a	model
@@ -42872,6 +43110,7 @@ ja	b72271d651179048	model
 ja	b7635ab58a1ca454	model
 ja	b767dafa10995aab	model
 ja	b77728b0a63b5fd0	model
+ja	b779c924a0f76a76	human Hand-translated (clone to a virtual machine), reviewed
 ja	b77e39d6f731224e	model
 ja	b7803176d3546379	model
 ja	b796cc6308820863	model
@@ -42985,6 +43224,7 @@ ja	bbbafe9c9b2ab1f6	model
 ja	bbbfd3cd8c48742f	model
 ja	bbc0eb87cecb8938	model
 ja	bbc474ec87afdfa7	model
+ja	bbc99410af8626b8	human Hand-translated (clone to a virtual machine), reviewed
 ja	bbd9ebafdd9c7a9b	model
 ja	bbda9d58bc2e4930	model
 ja	bbdf551df53e52b0	model
@@ -43284,6 +43524,7 @@ ja	c7184deee5b32f96	model
 ja	c7207505585e825d	model
 ja	c730e97e7e725705	model
 ja	c733d91fa945e683	model
+ja	c73b46e6990844bb	human Hand-translated (clone to a virtual machine), reviewed
 ja	c750eced97401a53	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	c76d82d5336a4370	model
 ja	c77093a7b788cfd6	model
@@ -43960,6 +44201,7 @@ ja	e1b7f018fd39116d	model
 ja	e1c6c6e61fad236b	model
 ja	e1c6cea2ab7bf24d	model
 ja	e1cf636a29034268	model
+ja	e1df2f826200f0cc	human Hand-translated (clone to a virtual machine), reviewed
 ja	e1fa93bc3111b9fa	model
 ja	e1fb4693dd616bf1	model
 ja	e204064cebebbf04	model
@@ -44064,6 +44306,7 @@ ja	e54d3de5b992a6fd	model
 ja	e55ca761d0c50d4e	model
 ja	e56b192f55ca9751	model
 ja	e56e3ba64c7f07d9	model
+ja	e576ed82fb72b867	human Hand-translated (clone to a virtual machine), reviewed
 ja	e57db62907659caf	model
 ja	e57e164c79e65e46	model
 ja	e58184d5336b778e	model
@@ -44081,6 +44324,7 @@ ja	e63ec7de77cde4ae	model
 ja	e6402ad9fcfeb944	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	e6568df1e3ff2769	model
 ja	e65ea028e2067608	model
+ja	e6614b43b4f29a26	human Hand-translated (clone to a virtual machine), reviewed
 ja	e66b7d88106980d6	model
 ja	e6809b3fff730476	model
 ja	e683ee4f3342fc0c	model
@@ -44577,6 +44821,7 @@ ja	f9a0fbdfba620fda	model
 ja	f9a407ae1dec4ecd	model
 ja	f9aa5f6d1d1b3799	model
 ja	f9ab464aa948e68c	model
+ja	f9afc0cbca221a1c	human Hand-translated (clone to a virtual machine), reviewed
 ja	f9b240fe739d9c49	model
 ja	f9b27ae35c889a25	model
 ja	f9b6f4cbaaca5361	model
@@ -45824,6 +46069,7 @@ ko	2b79d6407494ebe1	model
 ko	2b83f33b3bd91251	model
 ko	2b92c7fb288ab9ef	model
 ko	2b9cb611987e2674	model
+ko	2b9eeecd4bceecc8	human Hand-translated (clone to a virtual machine), reviewed
 ko	2ba14b108d2c7106	model
 ko	2bb2231767c8e339	model
 ko	2bc991a7bbe72526	model
@@ -45878,6 +46124,8 @@ ko	2d71dc306b491801	model
 ko	2d71dda71559977a	model
 ko	2d736430f8d0ee51	model
 ko	2d8b247dd8e99d87	model
+ko	2d8bf2ae063875d1	human Hand-translated (clone to a virtual machine), reviewed
+ko	2d912f9a8b794b4d	human Hand-translated (clone to a virtual machine), reviewed
 ko	2d9d7465864cafe6	model
 ko	2da25ba4b4f404ee	model
 ko	2dac37c7bd4c390c	model
@@ -46011,6 +46259,7 @@ ko	32f5e3169f0f0048	model
 ko	32f9e581b2fd7580	model
 ko	330449015e09ce05	model
 ko	3332809dab4d9704	model
+ko	3334bd7a0202285f	human Hand-translated (clone to a virtual machine), reviewed
 ko	333a79771536f351	model
 ko	3343cec935ca9425	model
 ko	33442dc5d445c0ba	model
@@ -46039,6 +46288,7 @@ ko	3479a3a5957be28b	model
 ko	347ef56d62234708	model
 ko	3496146e7fcbeba8	model
 ko	3498924801c1bdf9	model
+ko	349f7b0742174b6c	human Hand-translated (clone to a virtual machine), reviewed
 ko	34ad361b3ee55389	model
 ko	34bc70aabab9ba11	model
 ko	34dfd502f2012b8d	model
@@ -46197,6 +46447,7 @@ ko	3aed6c1fe8098778	model
 ko	3af2f861496bb4cc	model
 ko	3b00dba77373ba4f	model
 ko	3b0d32a8d543f122	model
+ko	3b0fb32ff791b9dd	human Hand-translated (clone to a virtual machine), reviewed
 ko	3b196ad7f18eb644	model
 ko	3b355fce9e9fcd21	model
 ko	3b3e563e3af8876e	model
@@ -46313,6 +46564,7 @@ ko	3f4be764fc3ec789	model
 ko	3f5dbae5f13db74c	model
 ko	3f6ed67df7b596ba	model
 ko	3f70c80fa33fbc15	model
+ko	3f77aebf9dfdd1ad	human Hand-translated (clone to a virtual machine), reviewed
 ko	3f8575b517ce51b3	human hand-translated by Claude, reviewed against the English (2026-11-13)
 ko	3f85bed2a8ffbf56	model
 ko	3f85fb698388ecd4	model
@@ -46635,6 +46887,7 @@ ko	4c70060a410af1be	model
 ko	4c719e44ba915c0e	model
 ko	4c75e230fea16743	model
 ko	4c82d399511f9c50	model
+ko	4c84c437f9bcafef	human Hand-translated (clone to a virtual machine), reviewed
 ko	4c943004c7051c86	model
 ko	4c98cda3bd39d945	model
 ko	4ca3e84a743f550d	model
@@ -46654,6 +46907,7 @@ ko	4d575a6403f726a2	model
 ko	4d5dfe02a130540c	model
 ko	4d7c79d2afe4c982	model
 ko	4d91cb06255f8511	model
+ko	4d95b9fb062d8733	human Hand-translated (clone to a virtual machine), reviewed
 ko	4d9bdd9f31c33360	model
 ko	4d9cc267b3583688	model
 ko	4d9ccf3285eb8b79	model
@@ -46828,6 +47082,7 @@ ko	5443efc3e1d42d3c	model
 ko	545320209a60d9c3	model
 ko	5458e13fe8ed78cb	model
 ko	545c42069a424fb5	model
+ko	5477d86097643fe6	human Hand-translated (clone to a virtual machine), reviewed
 ko	547b5b2bf963b46f	model
 ko	5493c6afc1cb73e8	model
 ko	549bd5205624db08	model
@@ -46942,6 +47197,7 @@ ko	5907365d007215f7	model
 ko	591b9c9cced4c28e	model
 ko	5927c35ea1222272	model
 ko	593223f9f40e8b84	model
+ko	5933284f83afa662	human Hand-translated (clone to a virtual machine), reviewed
 ko	593503ef5808908c	model
 ko	59476b2bcbc347dd	model
 ko	594a70eacc3407bb	model
@@ -47123,6 +47379,7 @@ ko	5fd3d0f18aaa872a	model
 ko	5fd4f69a6a572221	model
 ko	5fdd02f837ebaa08	model
 ko	5fe2c0e40f3e73ca	model
+ko	5fe52995a82f04ab	human Hand-translated (clone to a virtual machine), reviewed
 ko	5feddbc49a4ec893	model
 ko	5fff3d550678d64f	model
 ko	6006bc5b79f4c2a9	model
@@ -47145,6 +47402,7 @@ ko	60c9dc23b04a16d8	model
 ko	60d78ed81b919a39	model
 ko	60deda0736758bf2	model
 ko	60f387d9796afaba	model
+ko	60fce3dcd4cfb869	human Hand-translated (clone to a virtual machine), reviewed
 ko	6102f0f0916d4ec8	model
 ko	61121ae13086fb98	model
 ko	61295fa7c30ae77c	model
@@ -47155,6 +47413,7 @@ ko	615a786a91c0cd16	model
 ko	615baa4425a31b80	model
 ko	616099551022e7c7	model
 ko	616570b0fe60f38f	model
+ko	617515e4946000bf	human Hand-translated (clone to a virtual machine), reviewed
 ko	617fd65b50b0f6fa	model
 ko	61822c39eef867d8	model
 ko	618d2be140f63a39	model
@@ -47337,6 +47596,7 @@ ko	6825b0914171b303	model
 ko	6838ff58a3bec060	model
 ko	6845a190e9976628	model
 ko	6848792a0f225c2b	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
+ko	684c425f3f29ed12	human Hand-translated (clone to a virtual machine), reviewed
 ko	6853e54f17818e16	model
 ko	68553cca4e5b6499	model
 ko	6855525ec37c3cb2	model
@@ -47509,6 +47769,7 @@ ko	6f1dd9585d066868	model
 ko	6f1fe20e237d7ded	model
 ko	6f26f154dedd2216	model
 ko	6f29db49a1e83716	model
+ko	6f2a381dd76663eb	human Hand-translated (clone to a virtual machine), reviewed
 ko	6f33bde6a9c19ffc	model
 ko	6f33d69ee38ef1b7	model
 ko	6f354b346500e4ed	model
@@ -47581,6 +47842,7 @@ ko	7226710a5f62618c	model
 ko	7227d5f834433568	model
 ko	7249270f2993192b	model
 ko	7269eb85d3f4fd09	model
+ko	726be7196bc9e129	human Hand-translated (clone to a virtual machine), reviewed
 ko	726ce2893752dc7b	model
 ko	72813e22453e214f	model
 ko	728de308eff622a3	model
@@ -47902,6 +48164,7 @@ ko	7eef9477429ebba0	model
 ko	7ef0e69a0e51c2a2	model
 ko	7f028f9ee24a4c80	model
 ko	7f0e587df27c4d88	model (verified in sysmanage-docs)
+ko	7f12d4f028ef0c37	human Hand-translated (clone to a virtual machine), reviewed
 ko	7f23a1328bdffa00	model
 ko	7f2795bbe79edf18	model
 ko	7f298ce30a7d9d1d	model
@@ -48410,6 +48673,7 @@ ko	92b585471e7fc215	model
 ko	92b728f164dbe55b	model
 ko	92ba347d5ad1e052	model
 ko	92c22d90473b8149	model
+ko	92c9d8ac313fcc22	human Hand-translated (clone to a virtual machine), reviewed
 ko	92da521d750136b2	model
 ko	92e5ce37456be4ab	model
 ko	92e9fbfbd8384931	model
@@ -48428,7 +48692,7 @@ ko	935d3c12cb98867a	model
 ko	936481c46be59f2c	model
 ko	936654d111b7c6ed	model
 ko	93727f0d333235de	model
-ko	93785e15be1ed142	model
+ko	93785e15be1ed142	human Hand-translated (clone to a virtual machine), reviewed
 ko	937a0984aef8f03a	model
 ko	937ddc84cee7bb4a	model
 ko	9385d62fc4075a36	model
@@ -48549,6 +48813,7 @@ ko	97f7bb651c97c93d	model
 ko	98062d39e182b49f	model
 ko	9807b6fafc257490	model
 ko	980ae5a40f172c8b	model
+ko	981e12c675a931cf	human Hand-translated (clone to a virtual machine), reviewed
 ko	982e215e74ff90d3	model
 ko	983bde675ba41d97	model
 ko	9855300a1e6064b1	model
@@ -48608,6 +48873,7 @@ ko	9b16ea75faa2a5fb	model
 ko	9b290a767bc2b657	model
 ko	9b33c24ecd04a362	model
 ko	9b44a1cf922984f5	model
+ko	9b46372dc370fdd1	human Hand-translated (clone to a virtual machine), reviewed
 ko	9b683a50441d0e1a	model
 ko	9b6d46fc89d7561a	model
 ko	9b6fb98a086f5594	model
@@ -48789,6 +49055,7 @@ ko	a2ef46f69653ca95	model
 ko	a2fa6e43e1944adc	model
 ko	a2fe04de9ea959c1	model
 ko	a30472f1cd0d569a	model
+ko	a3082f80d3d2950c	human Hand-translated (clone to a virtual machine), reviewed
 ko	a3112fcdf1af1729	model
 ko	a31229929e2f42fe	model
 ko	a31e10a847349c94	model
@@ -48841,6 +49108,7 @@ ko	a5557bc3993114f6	model
 ko	a5568b6593df14f8	model
 ko	a55c47a84f03e4b3	model
 ko	a55d8364473d16ca	model
+ko	a5674264adb2e350	human Hand-translated (clone to a virtual machine), reviewed
 ko	a578237f5a4bd567	model
 ko	a58c14b4cbeb69b8	model
 ko	a5a99c3113535a10	model
@@ -48922,7 +49190,7 @@ ko	a89b78c9bce70cea	model
 ko	a89bd6dcee62e5f1	model
 ko	a8a79b8bc918d20a	model
 ko	a8b683369222aa73	model
-ko	a8b7a46caf041fb8	model
+ko	a8b7a46caf041fb8	human Hand-translated (clone to a virtual machine), reviewed
 ko	a8b99477ca466768	model
 ko	a8beb1253ea2457d	model
 ko	a8c8b4c08b50dc50	model
@@ -49249,6 +49517,7 @@ ko	b560bac94a39b132	model
 ko	b569a3466c5b9b78	model
 ko	b5740d754b3d3e6a	model
 ko	b57b3924c3a7f4de	model
+ko	b58dc0121a48d315	human Hand-translated (live database dump wording), reviewed
 ko	b5a345c2785953b4	model
 ko	b5a87a1bc10fb0bd	model
 ko	b5abc1a73a795c52	model
@@ -49274,6 +49543,7 @@ ko	b68cf8dc55c5543d	model
 ko	b693b0d0ef346d5f	model
 ko	b694325cf2b33c15	model
 ko	b6a1f432e515350e	model
+ko	b6aa4795517c81e3	human Hand-translated (clone to a virtual machine), reviewed
 ko	b6bbb47dc843c1c9	model
 ko	b6c2ccc6f1cb7bb7	model
 ko	b6c554add210257a	model
@@ -49380,6 +49650,7 @@ ko	ba6b637641449e8d	model
 ko	ba6fd81fd5ec53a3	model
 ko	ba7472a05e5f6e6e	model
 ko	ba8b11ceed1e943f	model
+ko	ba91005d0c0f5d90	human Hand-translated (clone to a virtual machine), reviewed
 ko	ba929af1c9081702	model
 ko	ba984479168069b7	model
 ko	ba9baa7c0e8a16c9	model
@@ -49430,6 +49701,7 @@ ko	bc3812daa102a36d	model
 ko	bc4db071931b88e7	model
 ko	bc51e09c89b0cdc6	model
 ko	bc5ba7433ca3f78c	model
+ko	bc6350c6d1d256a1	human Hand-translated (clone to a virtual machine), reviewed
 ko	bc68da99d46ac060	model
 ko	bc8c2380cd29b802	model
 ko	bc91d9ede61f019f	model
@@ -49701,6 +49973,7 @@ ko	c77ab5558ec16347	model
 ko	c79533269eac5928	model
 ko	c7a3903d444f4a95	model
 ko	c7b60ee6e6496cda	model
+ko	c7b7c436731d10bb	human Hand-translated (clone to a virtual machine), reviewed
 ko	c7bb42436551c6d0	model
 ko	c7c1ce4f29f209e7	model
 ko	c7cbd2ebc198f0b1	model
@@ -49944,6 +50217,7 @@ ko	d0a1073ffdaaec15	model
 ko	d0a8932199b6f4d5	model
 ko	d0b3823ed3bdc5a0	model
 ko	d0baec0d2eec8321	model
+ko	d0bda5ab93a0404d	human Hand-translated (clone to a virtual machine), reviewed
 ko	d0c42b38951a65ef	model
 ko	d0cf811f7c8fccf8	model
 ko	d0db4f1d91331764	model
@@ -50047,6 +50321,7 @@ ko	d473aedba54cef89	model
 ko	d47d0a04c5ebdbe5	model
 ko	d48860eb4c6c7953	model
 ko	d4a0251176689c15	model
+ko	d4a0b686d417b01e	human Hand-translated (clone to a virtual machine), reviewed
 ko	d4a513aee76fd359	model
 ko	d4a7aa8fcad5ec65	model
 ko	d4a86b42122dfec0	model
@@ -50300,6 +50575,7 @@ ko	dff4882ea10d7877	model
 ko	e00581511e51264d	model
 ko	e009f546b22829f4	model
 ko	e00bbef12952e909	model
+ko	e016c5496c11a796	human Hand-translated (clone to a virtual machine), reviewed
 ko	e024102118ba912d	model
 ko	e026d8bd976b4274	model
 ko	e02727f7357d6304	model
@@ -50682,6 +50958,7 @@ ko	ef3aa0039771f98d	model
 ko	ef3e47778c487da6	model
 ko	ef54f760b90913ee	model
 ko	ef5565a2f18c3929	model
+ko	ef6ce5642f4ffa4b	human Hand-translated (clone to a virtual machine), reviewed
 ko	ef756436ddbbabb8	model
 ko	efab318e7ab3f24d	model
 ko	efc8bee122e71245	model
@@ -50877,6 +51154,7 @@ ko	f761fead5ab68e19	model
 ko	f776d0f20b932f13	model
 ko	f77ac2e4ab736094	model
 ko	f77badd42be5254c	model
+ko	f79c6e78e0b37fae	human Hand-translated (clone to a virtual machine), reviewed
 ko	f7a3812119869531	model
 ko	f7a50a36a3a35d38	model
 ko	f7cd3134d1e5df1d	model (verified in sysmanage-docs)
@@ -50963,6 +51241,7 @@ ko	fadb5ad30211d667	model
 ko	fae06f9d710d788a	model
 ko	faee856e11d26871	model
 ko	faf9d9e7361033eb	model
+ko	fafb979c397a0e70	human Hand-translated (clone to a virtual machine), reviewed
 ko	fb1511ccaa8a7be0	model
 ko	fb18835353175e79	model
 ko	fb190f019d7c5940	model
@@ -50982,6 +51261,7 @@ ko	fb55d86915e0e45f	model
 ko	fb598346145b5938	model
 ko	fb6d0ea264595c65	model
 ko	fb7d12adee33de23	model
+ko	fb8ef1cd1069be95	human Hand-translated (clone to a virtual machine), reviewed
 ko	fb9eb2ff23be5bd9	model
 ko	fba4c91328835a7d	model
 ko	fbc069f6723ae9c4	model
@@ -51620,6 +51900,7 @@ nl	165a5d4cdac5d0a7	model
 nl	165e863c3ac93070	model
 nl	16812fd7e090e950	model
 nl	1693498197603c48	model
+nl	169650fa8f237fec	human Hand-translated (clone to a virtual machine), reviewed
 nl	169f6be787f80c2a	model
 nl	16a3c46f9676643c	model
 nl	16b6efe3d9a93de7	model
@@ -51824,6 +52105,7 @@ nl	1e879bd3e886ea4f	model
 nl	1e95973650bb0dab	model
 nl	1ea6eae22e7b5f36	model
 nl	1eabd493f18212d7	model
+nl	1eb280e1c40b80c9	human Hand-translated (clone to a virtual machine), reviewed
 nl	1eb673271739e720	model
 nl	1ebd20727e4108de	model
 nl	1ebd48c36ef3b47f	model
@@ -52122,6 +52404,7 @@ nl	2b161edbbc8c8cdd	model
 nl	2b1e6448dacbd662	model
 nl	2b241d226ec3e54b	model
 nl	2b31a23f3de756e4	model
+nl	2b4b3b434db880ab	human Hand-translated (clone to a virtual machine), reviewed
 nl	2b4cf3cfba94ef95	model
 nl	2b719b53af03cac4	model
 nl	2b874ce1588b46ae	model
@@ -52130,6 +52413,8 @@ nl	2b923e8973277c86	model
 nl	2b9368e111766c2a	model
 nl	2b940657ff011661	model
 nl	2b9c1bc8e673514c	model
+nl	2ba6ca34081e3bea	human Hand-translated (clone to a virtual machine), reviewed
+nl	2bad74929bd8bff5	human Hand-translated (clone to a virtual machine), reviewed
 nl	2bb28878f0c74e3e	model
 nl	2bbb9f2fc28d2f44	model
 nl	2bd7d18527c6bbff	model
@@ -52378,7 +52663,9 @@ nl	35ffec9b61d02bd1	model
 nl	36097e99d6451513	model
 nl	360de4963c8cfcb1	model
 nl	3614c11820c1e66c	model
+nl	361757cb5453cb75	human Hand-translated (clone to a virtual machine), reviewed
 nl	36185feac74bebaa	model
+nl	361bbf04415d2863	human Hand-translated (clone to a virtual machine), reviewed
 nl	3620410fb186b39b	model
 nl	362ad254a986cb7a	model
 nl	362d1bcc8ab749a0	model
@@ -52545,6 +52832,7 @@ nl	3cc437ec90b2f932	model
 nl	3d1148a17d714737	model
 nl	3d13a68a477d8947	model
 nl	3d215104c6b06673	model
+nl	3d2a30e3e0d7971f	human Hand-translated (clone to a virtual machine), reviewed
 nl	3d2f535e44d18278	model
 nl	3d38180251627f73	model
 nl	3d4266c927bef383	model
@@ -52834,6 +53122,7 @@ nl	480cefd45bc00332	model
 nl	481bcb99a02c681e	model
 nl	4829c1467e545f74	model
 nl	48307d9c5536c892	model
+nl	48391e6ce443370d	human Hand-translated (clone to a virtual machine), reviewed
 nl	484087e5753173eb	model
 nl	48472f0c20d476be	model
 nl	48565e7c0b5a19db	model
@@ -53187,6 +53476,7 @@ nl	56a232d85345b9b8	model
 nl	56a3174aa2389679	model
 nl	56a73b65314d8174	model
 nl	56d8304a44de1e5d	model
+nl	56d8c81ae2c5326b	human Hand-translated (clone to a virtual machine), reviewed
 nl	56ef578a3ec5861c	model
 nl	56f2b0f38dab59c5	model
 nl	56f36bac8ac99bf4	model
@@ -53789,6 +54079,7 @@ nl	6f50365444a3ef72	model
 nl	6f5673503ef0020c	model
 nl	6f582dd5dbf63658	model
 nl	6f591a9d2cf26959	model
+nl	6f5a22b1de2f4e59	human Hand-translated (clone to a virtual machine), reviewed
 nl	6f5d3eafb8b6c83b	model
 nl	6f6a182708cd21b9	model
 nl	6f6a8a36d280c131	model
@@ -53842,6 +54133,7 @@ nl	71c7d5e2a41496c8	model
 nl	71eac79bc5087568	model
 nl	71f0e582889e59f2	model
 nl	7207d5582f700d51	model
+nl	7208200c687c0dc9	human Hand-translated (clone to a virtual machine), reviewed
 nl	7208f0867605cca6	model
 nl	720d37fdc86afd53	model
 nl	7212f7460f216e61	model (verified in sysmanage-docs)
@@ -53908,6 +54200,7 @@ nl	7423d2108653c978	model
 nl	7449e6e6d85d8c47	model
 nl	7451df119cce10e2	model
 nl	7468cb4b580a2dd2	model
+nl	7472fab230a24780	human Hand-translated (clone to a virtual machine), reviewed
 nl	7478fe0d12ce238c	model
 nl	74823a4f3c1e9958	model
 nl	748897d15931a294	model
@@ -54112,10 +54405,12 @@ nl	7b80ced8fc0f6b11	model
 nl	7bbbdbd6f3076be5	model
 nl	7bc527a7e56d9221	model
 nl	7bd500796260a0a0	model
+nl	7bea4dd30336cbe1	human Hand-translated (clone to a virtual machine), reviewed
 nl	7bf7023eaedd9632	model
 nl	7c09fccf6015a5eb	model
 nl	7c0a6fd6393c8f47	model
 nl	7c2c199ad3f1a4b9	model
+nl	7c58086ccf356021	human Hand-translated (clone to a virtual machine), reviewed
 nl	7c6e8aa421f05e69	model
 nl	7c82e0919a5bbaa5	model
 nl	7c83c2d67df6c66d	model
@@ -54166,6 +54461,7 @@ nl	7e20b18f639d63fc	model
 nl	7e2ff161a83094ff	model
 nl	7e3cae861590af2a	model
 nl	7e3ee895ae7d45c1	model
+nl	7e4b2214ee64aec5	human Hand-translated (clone to a virtual machine), reviewed
 nl	7e7b701bdda4c434	model
 nl	7e7e66ecb11c1801	model
 nl	7e883df79e8d2dd1	model
@@ -54175,6 +54471,7 @@ nl	7ea104b084c95180	model
 nl	7ea2622a3d185a39	model
 nl	7ebf39ed65c49097	model
 nl	7ec795eff0ceaa6e	model
+nl	7ed503f505527474	human Hand-translated (clone to a virtual machine), reviewed
 nl	7ee717846e66f949	model
 nl	7eee536c19536e40	model
 nl	7efc8cc24fdba840	model
@@ -54192,6 +54489,7 @@ nl	7f539335a3142fa7	model
 nl	7f55571c544288f3	model
 nl	7f5c459bc2e884c4	model
 nl	7f736e48220e81a8	model
+nl	7f8099a8c1d360d7	human Hand-translated (clone to a virtual machine), reviewed
 nl	7f85384350f6ff9f	human hand-translated by Claude, reviewed against the English (2026-11-13)
 nl	7f8ba7cf524db668	model
 nl	7fa61c72bffd26bb	model
@@ -54200,7 +54498,7 @@ nl	7fbc53b9f2a469ff	model
 nl	7fbf6d51790e9ae8	model
 nl	7fce5eebd255b3b6	model
 nl	7fd25c04a08b141b	model
-nl	7fdb42e25fb57b75	model
+nl	7fdb42e25fb57b75	human Hand-translated (clone to a virtual machine), reviewed
 nl	7ff35d55f044b580	model
 nl	80147d4ce88d6aa9	model
 nl	8022ddadf369a73d	model
@@ -54295,6 +54593,7 @@ nl	833b76ef7fb62be0	model
 nl	83495010bd4860cd	model
 nl	834b9df58f412174	model
 nl	83509c118325750c	model
+nl	8358d5325ddfc4ef	human Hand-translated (clone to a virtual machine), reviewed
 nl	836cd91fc67c4296	model
 nl	836d372d83fa2c06	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 nl	8375d65abf292e89	model
@@ -54311,6 +54610,7 @@ nl	840292404d523d8c	model
 nl	84150d667a3d1d54	model
 nl	84204e467a110456	model
 nl	842a1cbbf85270f3	model
+nl	84479cef98e96dad	human Hand-translated (clone to a virtual machine), reviewed
 nl	8447cbaad3982296	model
 nl	8453232b4fa9e855	model
 nl	845c7930e44843f1	model
@@ -54614,6 +54914,7 @@ nl	9008b6ea0bed2d69	model
 nl	9036a4a5d55b930d	model
 nl	90467acc00aba7cc	model
 nl	9046ad47482212b4	model
+nl	9046cf388f8e855e	human Hand-translated (clone to a virtual machine), reviewed
 nl	90519b790f3361f2	model
 nl	90835f816a7f1eb5	model
 nl	9099a41489f97893	model
@@ -54683,6 +54984,7 @@ nl	9287e85c546f3f3f	model
 nl	9289ff7875b7c88b	model
 nl	92946045df3546bd	model
 nl	92984b4324e5070f	model
+nl	929a1a8353583f72	human Hand-translated (clone to a virtual machine), reviewed
 nl	92a63606dcc9a77c	model
 nl	92a72c29d0692e6d	model
 nl	92cb774093ab6562	model
@@ -54871,6 +55173,7 @@ nl	9a3aaa0aea261a1c	model
 nl	9a456d242b3b60e5	model
 nl	9a46d31fcb8abafd	model
 nl	9a51ccce631b3b81	model
+nl	9a56c714b09cc6bd	human Hand-translated (clone to a virtual machine), reviewed
 nl	9a5bc15259193253	model
 nl	9a61456d877d6f13	model
 nl	9a6bb5abd9b75753	model
@@ -55414,6 +55717,7 @@ nl	afa0de1f71166fb3	model
 nl	afb22e92c846b6ca	model
 nl	afb67c8ed8f924fb	model
 nl	afb714be2803fdcc	model
+nl	afbc5afaa43f57ae	human Hand-translated (clone to a virtual machine), reviewed
 nl	afc514035c0426c5	model
 nl	afc6d00b4d1211cd	model
 nl	afcb169f10694b22	model
@@ -55454,6 +55758,7 @@ nl	b147894e3bee2b65	model
 nl	b154661e7bbe636f	model
 nl	b15a4f6a1a7c8504	model
 nl	b164e19516eb1ae2	model
+nl	b1659332e19c456d	human Hand-translated (clone to a virtual machine), reviewed
 nl	b16dd7c9a6379018	model
 nl	b177c1a484eb265d	model
 nl	b17e57dbd0a6ae72	model
@@ -55496,6 +55801,7 @@ nl	b2e4ee9f0f32ecdf	human Hour-range field label in the bandwidth dialog (Van 08
 nl	b2e8a7198d9c2ca6	model
 nl	b2f96df755cbd9f2	model
 nl	b3043f3e5e690700	model
+nl	b30d294866fde1d3	human Hand-translated (clone to a virtual machine), reviewed
 nl	b314f1e32910971d	model
 nl	b348edfdf64447c8	model
 nl	b34a2f27355426fd	model
@@ -55716,6 +56022,7 @@ nl	bc6b0193355519db	model
 nl	bc728df510dec5d2	model
 nl	bc7ed3a8545d0545	model
 nl	bc7f4ee72efd0d6c	model
+nl	bc7fa3d06a1ba1c9	human Hand-translated (clone to a virtual machine), reviewed
 nl	bc813e24ebb63317	model
 nl	bc8d57dc7ab13261	model
 nl	bc9d2562b79905b4	model
@@ -55822,6 +56129,7 @@ nl	c05a21051f559c9c	model
 nl	c05b0c710e8b8b0f	model
 nl	c05de77896852f0b	model
 nl	c0601d01f1c71fc2	model
+nl	c07d5bf18d3d8acb	human Hand-translated (clone to a virtual machine), reviewed
 nl	c0943b0c300214f0	model
 nl	c09596031a11bd9d	model
 nl	c09765a37e1bfa29	model
@@ -55888,6 +56196,7 @@ nl	c32e18194b80cea2	model
 nl	c32e8c26a01f6c30	model
 nl	c32f682541b8da1e	model
 nl	c32f6ccf87ef72a1	model (verified in sysmanage-docs)
+nl	c3446f73afec8040	human Hand-translated (clone to a virtual machine), reviewed
 nl	c3484b899f0cc104	model
 nl	c34e95a822f04b84	model
 nl	c359bb19fb400e48	model
@@ -56352,6 +56661,7 @@ nl	d53239fdc7797149	model
 nl	d5410d6db0d015a4	model
 nl	d54655702272259f	model
 nl	d55d2812e6de7ef4	model
+nl	d5677435aa174382	human Hand-translated (live database dump wording), reviewed
 nl	d5695c50f9637a5c	model
 nl	d5834db543af7a8b	model
 nl	d5841032813ab947	model
@@ -56369,6 +56679,7 @@ nl	d65f010857328a1a	model
 nl	d67ab74b06340de9	model
 nl	d69b6f68e44cfc73	model
 nl	d69d602e56be29ba	model
+nl	d69d6b9c28399575	human Hand-translated (clone to a virtual machine), reviewed
 nl	d6a6fbbc1bdbcbcc	model
 nl	d6d59435b5fb93e4	model
 nl	d6d7fac79d23add3	model
@@ -56752,6 +57063,7 @@ nl	e38760234a343b67	model
 nl	e387de9d7d2ed4fc	model
 nl	e38cb08fdab74ce4	model
 nl	e390dcc5090f7f01	model
+nl	e39cbf399a9b27f8	human Hand-translated (clone to a virtual machine), reviewed
 nl	e3b1bdb2be1fb7c7	model
 nl	e3c0f9351074e131	model
 nl	e3c8fb5149125f8a	model
@@ -56766,6 +57078,7 @@ nl	e40ad6cb7e108ab9	model
 nl	e41d99c917939164	model
 nl	e42193d2f0bc0beb	model
 nl	e421bf56188e065a	model
+nl	e425286e9edb8945	human Hand-translated (clone to a virtual machine), reviewed
 nl	e4262a6bd07d389a	model
 nl	e42ecf72e2637281	model
 nl	e44abcece541fb9e	model
@@ -56870,6 +57183,7 @@ nl	e80389be3e7900a1	model
 nl	e8169464a6b797fb	model
 nl	e818f820fa7f7b7a	model (verified in sysmanage-professional-plus)
 nl	e82851fc9ce5e69f	model
+nl	e8367230c0e596bd	human Hand-translated (clone to a virtual machine), reviewed
 nl	e839499443d941eb	model
 nl	e83b31ba7b9d22d1	model
 nl	e83c5eac27990b3a	model
@@ -57148,6 +57462,7 @@ nl	f4b9648b04a3cee8	model
 nl	f4c1449748078fa7	model
 nl	f4c74675cf92fb99	model
 nl	f4e076ccd610eb07	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+nl	f4e2693fe0621d8b	human Hand-translated (clone to a virtual machine), reviewed
 nl	f4e62386fa362355	model
 nl	f4fa8cf9c60892d2	model
 nl	f505a4299562e97b	model
@@ -57414,6 +57729,7 @@ pt	003cf47afcef623a	model
 pt	0049fd5749b1138a	model
 pt	004eed795e2198be	model
 pt	0058e32408b3f3df	model
+pt	00616d2e263aaf31	human Hand-translated (clone to a virtual machine), reviewed
 pt	006a084f5e73292b	model
 pt	0071fef5a7ce06f4	model
 pt	007a58f79191251d	model
@@ -57512,6 +57828,7 @@ pt	042428b0f489a6be	model
 pt	042c9cd0bd34faa0	model
 pt	04649d911ee6dda8	model
 pt	04686ac0b0d0da95	model
+pt	046f61922bcc0e95	human Hand-translated (clone to a virtual machine), reviewed
 pt	048c44a4b950216b	model
 pt	0498df291ae3be8c	model
 pt	04a30a17c486ff19	model
@@ -58026,6 +58343,7 @@ pt	18d03b0d216ad549	model
 pt	18d05100d1c29d8f	model
 pt	18d996514c8d1f90	model
 pt	18d9adce1e1ea872	model
+pt	18e160bce39b173f	human Hand-translated (clone to a virtual machine), reviewed
 pt	18e8c855c10a0997	model
 pt	1902bc31733db469	model
 pt	190e26cf8ca6339f	model
@@ -58463,6 +58781,7 @@ pt	2ad312d6abf4daea	model
 pt	2addf9b7cecb8c67	model
 pt	2ae9e15467d94db7	model
 pt	2aecb74c117772a1	model
+pt	2af86d88537250d9	human Hand-translated (clone to a virtual machine), reviewed
 pt	2b0751a99774c9dc	model
 pt	2b1666a4ebb1f51f	model
 pt	2b1e2576509f8267	model
@@ -58796,6 +59115,7 @@ pt	39c4369c9916a59b	model
 pt	39c943cbe98b0836	model
 pt	39d5941fa5ea60f2	model
 pt	39e469e39f56b53c	model
+pt	39ecad20cb0eead8	human Hand-translated (live database dump wording), reviewed
 pt	39ecca7649043411	model
 pt	39f626902ec03601	model
 pt	39f941e550d14949	model (verified in sysmanage-docs)
@@ -58853,6 +59173,7 @@ pt	3c6f6f88640a0b07	model
 pt	3c73b9c1c14f7214	model
 pt	3c79ffbaf4285efd	model
 pt	3c89ad0a57c3f97d	model
+pt	3c8bfef24bf8d096	human Hand-translated (clone to a virtual machine), reviewed
 pt	3c8c87029b249764	model
 pt	3c99c18a0b0b2f69	model
 pt	3ca84f7191595eeb	model
@@ -58882,6 +59203,7 @@ pt	3d576fdb2ad16359	model
 pt	3d5a84a68dca5ef2	model
 pt	3d63da2b5b06871b	model
 pt	3d6f87c8017824c0	model
+pt	3d70040c0a357336	human Hand-translated (clone to a virtual machine), reviewed
 pt	3d75a46a313aab48	model
 pt	3d7cc196f3305366	model
 pt	3d83863f81712e27	model
@@ -58924,6 +59246,7 @@ pt	3ec6612f614e1a86	model
 pt	3ee0e962e8ad7257	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	3eee99e3fa196e81	model
 pt	3ef15bc29ccc5686	model
+pt	3ef54733b1a9a99b	human Hand-translated (clone to a virtual machine), reviewed
 pt	3ef74356d81740b8	model
 pt	3ef8421346b1ce4c	model
 pt	3f0a4b1c8b252d20	model
@@ -58962,6 +59285,7 @@ pt	402f6b6ef916f1d5	model
 pt	40410b90e2d24cfb	model
 pt	40463d216a9b86a6	model
 pt	40590bbedd08eea9	model
+pt	4062ad7ea44841ca	human Hand-translated (clone to a virtual machine), reviewed
 pt	4062bfdb08225be4	model
 pt	4066f62989554200	model
 pt	4067e4700da08431	model
@@ -59213,6 +59537,7 @@ pt	4a2e01012d46c9a2	model
 pt	4a2f5b6036713b0c	model
 pt	4a2f7ced39940f6f	model
 pt	4a37326b83ae9d61	model
+pt	4a548f46f6f0611b	human Hand-translated (clone to a virtual machine), reviewed
 pt	4a5ed76b2fc87057	model
 pt	4a6c2bebb94bac6e	model
 pt	4a73ad3ddef82da9	model
@@ -59287,6 +59612,7 @@ pt	4c97b2d9d3968048	model
 pt	4c9f09ce382e2e58	model
 pt	4cac63c03e55c4c5	model
 pt	4ced750bcc0d16e2	model
+pt	4cf74b5762e5767c	human Hand-translated (clone to a virtual machine), reviewed
 pt	4cfcfe92d4f991e1	model
 pt	4d0949b7262f5249	model
 pt	4d1cc83737165e2a	model
@@ -59561,6 +59887,7 @@ pt	586bce6227563531	model
 pt	586e42e80e8593e6	model
 pt	58892fe95efb2971	model
 pt	5890a58131d0adec	model
+pt	58980a6f84fe5d24	human Hand-translated (clone to a virtual machine), reviewed
 pt	589d24f313c232ed	model
 pt	58a3221c657d20e5	model
 pt	58aaaca2d90fd224	model
@@ -59793,7 +60120,7 @@ pt	62b7220089a19f68	human Hand-corrected machine translation of the cloud copy s
 pt	62b8bcb7571f81af	model
 pt	62c816b6eb8eda81	model
 pt	62db8c56aa07d062	model
-pt	62e40ec423b70b7b	model
+pt	62e40ec423b70b7b	human Hand-translated (clone to a virtual machine), reviewed
 pt	62e60a0b2618c133	model
 pt	62e95ebaff5dc3c0	model
 pt	62f911d2117ba73a	model
@@ -59850,6 +60177,7 @@ pt	645bafebffc4bc11	model
 pt	646c986b8d7124a9	model
 pt	646cd774dcea4db5	model
 pt	646e1578e160e72a	model
+pt	6470a8a48a11c825	human Hand-translated (clone to a virtual machine), reviewed
 pt	647472913ec58078	model
 pt	647e722f511d4f8e	model
 pt	648860e1ff93ad6b	model
@@ -59891,6 +60219,7 @@ pt	65fbc6d5317b87df	model
 pt	66053f1fef6a4dac	model
 pt	661406155b2a84af	model
 pt	661b8bd069c841ed	model
+pt	66295c0e42313f4b	human Hand-translated (clone to a virtual machine), reviewed
 pt	662a1cf1a3af291d	model
 pt	6633de5b753103a9	model
 pt	6641ab88fd07cc70	model
@@ -59994,6 +60323,7 @@ pt	69910ae9efbf461e	model
 pt	6996e1e6052f09a5	human hand-translated by Claude, reviewed against the English (2026-11-13)
 pt	699c7ad12657d798	model
 pt	69a7aa8251b82522	model
+pt	69b105f6d14f8374	human Hand-translated (clone to a virtual machine), reviewed
 pt	69c05f72b2dc213a	model
 pt	69c0fbaa22fb14d4	model
 pt	69edfca8f04ad772	model
@@ -60002,6 +60332,7 @@ pt	6a1220f4ae28c942	model
 pt	6a2d85e9cad7cf04	model
 pt	6a2eb05134b48a63	model
 pt	6a4731e06878a845	model
+pt	6a6062e14596625a	human Hand-translated (clone to a virtual machine), reviewed
 pt	6a70bdf05c4400f6	model
 pt	6a75d17174ecf9fb	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 pt	6a8bfc8f685fa5fc	model
@@ -60093,8 +60424,10 @@ pt	6e4ad5fdbfe21dbf	model
 pt	6e7366529a294eb2	model
 pt	6e78e5e2a42e5b82	model
 pt	6e9dc6025f98b93f	model
+pt	6e9f29df6361708a	human Hand-translated (clone to a virtual machine), reviewed
 pt	6eb1b9e999510e0c	model
 pt	6eb930236766fa9d	model
+pt	6ebc172d279a0262	human Hand-translated (clone to a virtual machine), reviewed
 pt	6ec098be1b4b21ba	model
 pt	6ec53ea2148641bf	model
 pt	6ecbf526c85f1de7	model
@@ -60438,6 +60771,7 @@ pt	7beb7ab58e3c1495	model
 pt	7bee2e20a0e85bb2	model
 pt	7c0c550ff1847c0b	model
 pt	7c0fc95ccbea3614	model
+pt	7c1805af8b6d88c8	human Hand-translated (clone to a virtual machine), reviewed
 pt	7c2696c1edf2adab	model
 pt	7c26aa5e1c67c21d	model
 pt	7c3df558bccff436	model
@@ -60630,6 +60964,7 @@ pt	83031c192522174c	model
 pt	830b238350f7162b	human Correct
 pt	8316220cd4cba967	model
 pt	8333657386eb1b5c	model
+pt	8335cdbe795e794f	human Hand-translated (clone to a virtual machine), reviewed
 pt	8336f607f8bbb890	model
 pt	8379d3bbcc867ad5	model
 pt	8382ce82329a947f	model
@@ -61628,6 +61963,7 @@ pt	aacb8256aef87737	model
 pt	aad1b295af037e7d	model
 pt	aadd458a65c72dd5	model
 pt	aaf2122bf9122734	model
+pt	aafd47fd4e882445	human Hand-translated (clone to a virtual machine), reviewed
 pt	ab07101d58996ff3	model
 pt	ab0cfd949d92da1b	model
 pt	ab14bf29fe116b8f	model
@@ -61747,6 +62083,7 @@ pt	af71886fc57708ec	model
 pt	af8b6abbcecaa075	model
 pt	af905e1c696d5baa	model
 pt	afa3ce785bc9fb74	model
+pt	afc2f9c1a6e1fdd2	human Hand-translated (clone to a virtual machine), reviewed
 pt	afda653a5031f1ea	model
 pt	afeede2375b67faa	model
 pt	afffec3ac0af8a61	model
@@ -61760,6 +62097,7 @@ pt	b06d0ca72bf2d8cd	model
 pt	b07f6814393d2c03	model
 pt	b08a76d95eb852e3	model
 pt	b09be3d117fc0c3c	model
+pt	b0a047848afcf3ad	human Hand-translated (clone to a virtual machine), reviewed
 pt	b0ab7eb2f9c0be7c	model
 pt	b0c1ae70352e581b	model
 pt	b0c8e312687f9112	model
@@ -61795,6 +62133,7 @@ pt	b2079c917fa89d1f	model
 pt	b2079cc33d5f9475	model
 pt	b2089506106f9a52	model
 pt	b222f9d2ed13b71d	model
+pt	b232ed691b064bcc	human Hand-translated (clone to a virtual machine), reviewed
 pt	b233076ddbe1bf0c	model
 pt	b2454e5757423e49	model
 pt	b24ede76be4f5579	model
@@ -61844,6 +62183,7 @@ pt	b42bc906f4375b5a	model
 pt	b4417b0d3d4cb0f9	model
 pt	b47c847fe4004f58	model
 pt	b47e5219f519a736	model
+pt	b484bb367dec4894	human Hand-translated (clone to a virtual machine), reviewed
 pt	b486a0c836e09a90	model
 pt	b490e073c6de29e4	model
 pt	b4949b6f450cc8f1	model
@@ -61954,6 +62294,7 @@ pt	b87dbb7d1159e41e	model
 pt	b8807f6567e75004	model
 pt	b8835c439af85de0	model
 pt	b8858490e6c52f1f	model
+pt	b88b54f4b14e9519	human Hand-translated (clone to a virtual machine), reviewed
 pt	b8ab5ab8bdadb887	model
 pt	b8b484f20af23b98	model
 pt	b8b870394463780c	model
@@ -62107,7 +62448,7 @@ pt	be4b1e6dc903dd9a	model
 pt	be4eec146c0c0e95	model
 pt	be54b28f083f80ea	model
 pt	be6630bd648f0633	model
-pt	be6885f9d948ac8a	model
+pt	be6885f9d948ac8a	human Hand-translated (clone to a virtual machine), reviewed
 pt	be770c091da483e9	model
 pt	be83cd497fde21a6	model
 pt	be85ef4ea7ca85b3	model
@@ -62270,6 +62611,7 @@ pt	c45e0a04e5f12567	model
 pt	c461d6dec472eee7	model
 pt	c46b0696e5a4bd34	model
 pt	c481609c674271b1	model
+pt	c481bb46ea89d4c7	human Hand-translated (clone to a virtual machine), reviewed
 pt	c4868d66e39fd3af	model
 pt	c48c54fa7fae7ed6	model
 pt	c494903e0ab323ab	model
@@ -62286,6 +62628,7 @@ pt	c4efe627fdf2acf9	model
 pt	c503455ce90956fa	model
 pt	c50762edc3b5d05b	model
 pt	c50a30d4094a234a	model
+pt	c51c976ddbacf38b	human Hand-translated (clone to a virtual machine), reviewed
 pt	c522430f0beb5851	model
 pt	c534828ca9e337e4	human hand-translated by Claude, reviewed against the English (2026-11-13)
 pt	c53659110c76a3e2	model
@@ -62921,6 +63264,7 @@ pt	df73b739700906d8	model
 pt	df79bb655aa0f146	model
 pt	df8340e11c8deb0e	model
 pt	df891d3351e49b6e	model
+pt	dfa3e5216e59a2a4	human Hand-translated (clone to a virtual machine), reviewed
 pt	dfb7f0ed6f9289c5	model
 pt	dfd8e84df3e24ff6	model
 pt	dfda31ded7369fc2	model
@@ -63085,6 +63429,7 @@ pt	e5c142b49e0f9f63	model
 pt	e5c276a926890cb4	model
 pt	e5c36e9c721abbe9	model
 pt	e5d8418201dc2d94	model
+pt	e5dc7a9bbc131f74	human Hand-translated (clone to a virtual machine), reviewed
 pt	e5e3949b52e803f1	model
 pt	e5ee516258c09930	model
 pt	e5f35f24418effac	model
@@ -63345,6 +63690,7 @@ pt	ef82ddea4f5c7ba5	model
 pt	ef84e4c736911737	model
 pt	ef85683be84dbc99	model
 pt	ef942061f0e61c7b	model
+pt	efba2ce7e26d823a	human Hand-translated (clone to a virtual machine), reviewed
 pt	efce1b504384c02f	model
 pt	efd1b4af6343a499	model
 pt	efea138216f06e5c	model
@@ -63495,6 +63841,8 @@ pt	f50d05d063dac83b	model
 pt	f51a2f5fb33a4c56	model
 pt	f51d2870a48a49cb	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	f52c48950ea65c62	model
+pt	f53c69dc1452596c	human Hand-translated (clone to a virtual machine), reviewed
+pt	f54f8cec01895ba0	human Hand-translated (clone to a virtual machine), reviewed
 pt	f551a0fc308a0093	model
 pt	f554024ef418637e	model
 pt	f55712a87d67f3ab	model
@@ -63527,6 +63875,7 @@ pt	f627967c92d4aa7c	model
 pt	f628c96d59dff215	model
 pt	f62b4bfbbaf0b8bb	model
 pt	f62c7c9e687b4d2f	model
+pt	f64a1fe58fac7f16	human Hand-translated (clone to a virtual machine), reviewed
 pt	f661747b6ab2cc4f	model
 pt	f676f751ea699bb3	model
 pt	f6781b44cc0c0e33	model
@@ -63736,6 +64085,7 @@ pt	fe258d073d5fc8d4	model
 pt	fe27671cefa4c0d3	model
 pt	fe328a02122cbb1c	model
 pt	fe3da39d6bc6a7cd	model
+pt	fe3f7abccccb058f	human Hand-translated (clone to a virtual machine), reviewed
 pt	fe403fb78522d232	model
 pt	fe432f226ed04bfe	model
 pt	fe4a5302f5c7d49e	model
@@ -63810,6 +64160,7 @@ ru	0155e6fbeee0402c	model
 ru	0174450e7ac560be	model
 ru	01791d177fa99e6f	model
 ru	01793a3b4cc4eca4	model
+ru	018d58ccc27b69f4	human Hand-translated (clone to a virtual machine), reviewed
 ru	019ea8e82cc2b464	model
 ru	01aef8c8fdd45397	model
 ru	01b02351a595bc4b	model
@@ -63911,6 +64262,7 @@ ru	04ea8dbcb174cf2d	model
 ru	04ef8b3574eeb32f	model
 ru	04efeba7bab95e6e	model
 ru	0502c9c485af7f0b	model
+ru	051162c2c2e43a5b	human Hand-translated (clone to a virtual machine), reviewed
 ru	0525b7d3e0e7ac51	model
 ru	052cc181945c99b0	model
 ru	0559bb5f8186016f	model
@@ -64149,6 +64501,7 @@ ru	0e95d5c31248e3fe	model
 ru	0e9d055eb79a120d	model
 ru	0ea3461ad7da84fc	model
 ru	0ea7dd9336ce2c1f	model
+ru	0eb05ff76f737ff8	human Hand-translated (clone to a virtual machine), reviewed
 ru	0ec3f3815ebc9407	model
 ru	0ed39715b8c8d897	model
 ru	0ee4c2c1a2ad1954	model
@@ -64163,6 +64516,7 @@ ru	0f3478ec5d4d0d91	model
 ru	0f360596a7caba2a	model
 ru	0f3ae4e9a680b036	model
 ru	0f48db5af7fd4d14	model
+ru	0f8d7f8a715630aa	human Hand-translated (live database dump wording), reviewed
 ru	0fa5f223965674a6	model
 ru	0fb138a7419aad44	model
 ru	0fb56613d47ec73b	model
@@ -64342,7 +64696,7 @@ ru	15fee57d74b637ce	model
 ru	162000c14754cc8b	model
 ru	163f1e5fe731d542	model
 ru	16428a7083d403ba	model
-ru	164ea1e84d5d6673	model
+ru	164ea1e84d5d6673	human Hand-translated (clone to a virtual machine), reviewed
 ru	16562698962fd76a	model
 ru	165ffd62684b23af	model
 ru	166ebbc78fa16f60	model
@@ -64372,6 +64726,7 @@ ru	173aa78f1171751b	model
 ru	173c06ed8c81fb41	model
 ru	17408a1d1f83c466	model
 ru	17421e165a835a74	model
+ru	1747471200503590	human Hand-translated (clone to a virtual machine), reviewed
 ru	174881158b7cf321	model
 ru	176ab5b2a6731f21	model
 ru	1772838a15ad2ce6	model
@@ -64548,6 +64903,7 @@ ru	1f2156cb3b31ffee	model
 ru	1f2251d773e4b340	model
 ru	1f2316c01aea5b1b	model
 ru	1f2a74fd34a0e2f7	model
+ru	1f3442c1932d232d	human Hand-translated (clone to a virtual machine), reviewed
 ru	1f5194df3a22c7fd	model
 ru	1f63fe480be01012	model
 ru	1f691165fddc994b	model
@@ -64602,6 +64958,7 @@ ru	21b0bb153ac74f27	model
 ru	21b7ec878f001ec5	model
 ru	21b927f2d112b86d	model
 ru	21c5d7d4ae5dd7b0	model
+ru	21c69de08bc1175e	human Hand-translated (clone to a virtual machine), reviewed
 ru	21caf67f79bf70ef	model
 ru	21e09c66678be8a6	model
 ru	21e5152b4247269c	model
@@ -64733,6 +65090,7 @@ ru	26ed94be58ad61d0	model
 ru	26f0273c3f9e11fd	model
 ru	2717e85b614cfd71	model
 ru	2718368bb1538071	model
+ru	271c57b4a8a923fb	human Hand-translated (clone to a virtual machine), reviewed
 ru	27256423da9b972e	model
 ru	272832620f9a26aa	model
 ru	272a870519dbfa2b	model
@@ -64898,6 +65256,7 @@ ru	2ce39aee7b4f2066	model
 ru	2ce7f053301f2405	model
 ru	2cf0989d2ca23ee0	model
 ru	2cf73e384785518a	model
+ru	2d1d689eae21a772	human Hand-translated (clone to a virtual machine), reviewed
 ru	2d283a6dd1334903	model
 ru	2d2e667590ce2c6a	model
 ru	2d3f80aefed1e746	model
@@ -65542,8 +65901,10 @@ ru	46cca9f1bb7d16b1	model
 ru	46e8ba3817fa29be	model
 ru	46ec188048d3bb34	model
 ru	46f60f4ca2898938	model
+ru	46ff865f7d73f199	human Hand-translated (clone to a virtual machine), reviewed
 ru	47057d817e15fd2a	model
 ru	470bcaa1cc6f5ef6	model
+ru	4712b418ddf18452	human Hand-translated (clone to a virtual machine), reviewed
 ru	471753956cbd3580	model
 ru	4723eec83cd0495b	model
 ru	472c9953a0ec436a	model
@@ -65688,6 +66049,7 @@ ru	4cb32ebbf0766ad8	model
 ru	4cc0bff389cedaf9	model
 ru	4cc6b8381141191e	model
 ru	4ccaf9e4f6760b00	model
+ru	4ccc910fc71909c3	human Hand-translated (clone to a virtual machine), reviewed
 ru	4ce9b5543afac35a	model
 ru	4cfc2d928b5c5e1b	model
 ru	4cfec063a44c272a	model
@@ -65707,6 +66069,7 @@ ru	4d4e525e36de8ac6	model
 ru	4d503551d0d39ac9	model
 ru	4d562543e0f8e490	model
 ru	4d5fe8af806fcba6	model
+ru	4d6c357006eb0fdc	human Hand-translated (clone to a virtual machine), reviewed
 ru	4d7317e13d46ebf7	model
 ru	4d79c35614db2a8c	model
 ru	4d8c07869ebbb780	model
@@ -65749,6 +66112,7 @@ ru	4eac671d32c85cc8	model
 ru	4eccdb97d28e9707	model
 ru	4ed0067f88e7340d	model
 ru	4edf919d728073c1	model
+ru	4ee805bf020daba2	human Hand-translated (clone to a virtual machine), reviewed
 ru	4eea79c7c63d1e4e	model
 ru	4eedbc3dea35e009	model
 ru	4efa56d7a555242b	model
@@ -65881,11 +66245,13 @@ ru	53dc35a5172d7828	model
 ru	53e1c8b585d09639	model
 ru	53e8e12c1a0ca4a0	model
 ru	53ea98bf64996af4	model
+ru	53edb890c0214e27	human Hand-translated (clone to a virtual machine), reviewed
 ru	53f98b4f69fb1331	model
 ru	53fd10927018f3eb	model
 ru	53ff9fddee5de69a	model
 ru	5407465e52d2765b	model
 ru	542acd2c4634ccaf	model
+ru	5433a320c31b83e1	human Hand-translated (clone to a virtual machine), reviewed
 ru	5438cc6b0c245a58	model
 ru	543da1babc8c84eb	model
 ru	54437fd6728eb951	model
@@ -66406,6 +66772,7 @@ ru	6900b6255fa5be39	model
 ru	69067ea15560c127	model
 ru	69084ed5d09cad6a	model
 ru	690da95f3fbcf0ac	model
+ru	6911f736c6d78b84	human Hand-translated (clone to a virtual machine), reviewed
 ru	6917ec5087492425	model
 ru	691e386d12d29862	model
 ru	6926801fb9dbb417	model
@@ -66434,6 +66801,7 @@ ru	69d6a55c9e73fc13	model
 ru	69e4b994e0e81f7c	model
 ru	69e530d0686ef789	model
 ru	69ea87e1d03891e7	model
+ru	69ec66d90d803979	human Hand-translated (clone to a virtual machine), reviewed
 ru	69ef2a8b13e94a87	model
 ru	69f32b0640ca1f7f	model
 ru	6a0d613326d1daee	model
@@ -66844,6 +67212,7 @@ ru	7a2d4ae11fe9a5c3	human Hand-corrected machine translation of the cloud copy s
 ru	7a339a331c25cb54	model
 ru	7a3d8990834c4d9e	model
 ru	7a4caa91da809a95	model
+ru	7a526f4215875b82	human Hand-translated (clone to a virtual machine), reviewed
 ru	7a5b8cf4eef56a64	model
 ru	7a5c5888237f13fe	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ru	7a623840c1683452	model
@@ -66863,6 +67232,7 @@ ru	7ad54f96c77eedbc	model
 ru	7adadd1f90494162	model
 ru	7ae868dac5d32568	model
 ru	7aeb0d92f0dd69b7	model
+ru	7af032f7d0994656	human Hand-translated (clone to a virtual machine), reviewed
 ru	7af21fa796306516	model
 ru	7af683b58359eff1	model
 ru	7afc4392820835dc	model
@@ -67530,6 +67900,7 @@ ru	96321abb89e1a83c	model
 ru	9633906b5f4a1570	model
 ru	964cb9c885901357	model
 ru	964d43605b5d1c07	model
+ru	965851f44abfef12	human Hand-translated (clone to a virtual machine), reviewed
 ru	96585e10b3545be5	model
 ru	9659566f124f6fc4	model
 ru	965b6fde47f0d32d	model
@@ -67550,6 +67921,7 @@ ru	96cdb804a82f7383	model
 ru	96d1fe6b1f4122b9	model
 ru	96e91713529455ef	model
 ru	96f224ed7efd3541	model
+ru	96f3cef5e228f1c3	human Hand-translated (clone to a virtual machine), reviewed
 ru	96f5aed911b2bc77	model
 ru	96f615209e24130a	model
 ru	970f742a766f41b1	model
@@ -67650,6 +68022,7 @@ ru	9a698efff9fc5703	model
 ru	9a6a65d3c87c500e	model
 ru	9a725939d02f5ccf	model
 ru	9a78b9a259db1aca	model
+ru	9a82d49725f27879	human Hand-translated (clone to a virtual machine), reviewed
 ru	9a9dfd4b654614d5	model
 ru	9ab00719fb387ab0	model
 ru	9ab8d2e48a42eb87	model
@@ -67757,6 +68130,7 @@ ru	9e9e8e66a21b1ac8	model
 ru	9ea2443ba407a976	model
 ru	9eb4352438069a6e	model
 ru	9ee62c754878854e	model
+ru	9eed1101b4da4534	human Hand-translated (clone to a virtual machine), reviewed
 ru	9ef30aae85e95dab	model
 ru	9f0638a47d0d773f	model
 ru	9f1d3ab62a1bd1fa	model
@@ -67992,7 +68366,7 @@ ru	a75f7a85d056b622	model
 ru	a766ec6858d12e15	model
 ru	a768367ecef82011	model
 ru	a76c7f19e5aaddcf	model
-ru	a76f74343057524a	model
+ru	a76f74343057524a	human Hand-translated (clone to a virtual machine), reviewed
 ru	a78f9dd63d2146a3	model
 ru	a79a121c3bb45dbc	model
 ru	a79e1aaf3ccd440e	model
@@ -68073,6 +68447,7 @@ ru	aa8aa620cdaed543	human Hand-translated (cloud copy dataset costs), reviewed f
 ru	aa8cc7bba53b16bc	model
 ru	aa9ac289f3ad4aa5	model
 ru	aaa6611e38624774	model
+ru	aab2037f6c825322	human Hand-translated (clone to a virtual machine), reviewed
 ru	aac83225d6289f7f	model
 ru	aacac5a17d251f3d	model
 ru	aacd393761381231	model
@@ -68515,6 +68890,7 @@ ru	bd1341c02101cb14	model
 ru	bd1802735c80ab19	model
 ru	bd2103e96de802de	model
 ru	bd33d76bd4bc1dc1	model
+ru	bd3a792089a0d1b5	human Hand-translated (clone to a virtual machine), reviewed
 ru	bd5bf102640fe06c	model
 ru	bd5ea7e1d2241c45	model
 ru	bd63fd74f3124fef	model
@@ -68576,6 +68952,7 @@ ru	bf741774cbc8b968	model
 ru	bf86beb546723219	model
 ru	bf877373b095e1f7	model
 ru	bf95b95fd8623228	model
+ru	bfa0182fcd77e272	human Hand-translated (clone to a virtual machine), reviewed
 ru	bfbb62f5ded49bda	model
 ru	bfd535d0d6d5b977	model
 ru	bfd775d015b6f8f8	model
@@ -68625,6 +69002,7 @@ ru	c19b07d52170b7f4	model
 ru	c1b2836386541dc1	model
 ru	c1b2d207504abf9e	model
 ru	c1bef2e33b0401bf	model
+ru	c1c7d25f58e6ab32	human Hand-translated (clone to a virtual machine), reviewed
 ru	c1da0afea9ad26ec	model
 ru	c1db1f6c9e3323ad	model
 ru	c1ffe63fe8855376	model
@@ -68677,6 +69055,7 @@ ru	c3c9fe3757d2625c	model
 ru	c3d6364157bcedbc	model
 ru	c3d9a0e03fcff5b1	model
 ru	c3e9a630ce696dd9	model
+ru	c3f5df500a899556	human Hand-translated (clone to a virtual machine), reviewed
 ru	c3fc765ffd3d45d6	model
 ru	c405814bc0247636	model
 ru	c407cd44fcd260a4	model
@@ -68991,6 +69370,7 @@ ru	d08e984b29a55ff7	model
 ru	d08fa69fdaf825b0	model
 ru	d0924d2f379fdb26	human Hand-translated (restore onto another host), reviewed for meaning
 ru	d09a38bcef13c658	model
+ru	d09bf55924d51135	human Hand-translated (clone to a virtual machine), reviewed
 ru	d09c5c7ccb18ecf9	model
 ru	d0a5efd02d7773b0	model
 ru	d0ba44fa03e22d41	model
@@ -69084,6 +69464,7 @@ ru	d432d225d2be1bcc	model
 ru	d44dd1bfac8c3a4b	model
 ru	d44e0cbc0e4ac70a	model
 ru	d460da4fd369db5a	model
+ru	d468042647f5e3d4	human Hand-translated (clone to a virtual machine), reviewed
 ru	d46d46fda16be8c6	model
 ru	d472b0ae043cfe82	model
 ru	d477bfe5f85b231e	model
@@ -69279,6 +69660,7 @@ ru	dc6774fce69b530d	model
 ru	dc6e09e69d37209b	model
 ru	dc730640ff779c8e	model
 ru	dc80fd4334e5e153	model
+ru	dc8f8a89b629fc70	human Hand-translated (clone to a virtual machine), reviewed
 ru	dc9d70881324e551	model
 ru	dca0bd312fd80a92	model
 ru	dca1b3f3e25456bf	model
@@ -69456,6 +69838,7 @@ ru	e2ba3722958d236a	model
 ru	e2bbfacdc50c2a6b	model
 ru	e2c329c185088a80	model (verified in sysmanage-docs)
 ru	e2d3f4cda9a43be0	model
+ru	e2d3f9ce3c983489	human Hand-translated (clone to a virtual machine), reviewed
 ru	e2d7003425a0379d	model
 ru	e2e925905886493e	model
 ru	e2ebab46e4ed1f85	model
@@ -69606,6 +69989,7 @@ ru	e8050115da0903c4	model
 ru	e80df03259674012	model
 ru	e821d7e8ec25ddb9	model
 ru	e822541a44b3735e	model
+ru	e82f69f3a7582d6d	human Hand-translated (clone to a virtual machine), reviewed
 ru	e839a6d39546bad8	model
 ru	e83a34a9f364727d	model
 ru	e8455742177e8fda	model
@@ -69667,6 +70051,7 @@ ru	eb4673b0a81fb5d7	model
 ru	eb52816df5ec0a7e	model
 ru	eb566b17049ce9ca	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ru	eb581aa3ef6e0696	model
+ru	eb61473397e6ddb3	human Hand-translated (clone to a virtual machine), reviewed
 ru	eb6ab50e15cdc157	model
 ru	eb6c21954d296697	model
 ru	eb8b6e95c76a1e53	model
@@ -70524,6 +70909,7 @@ zh_CN	0b77e976d95b42d9	model
 zh_CN	0b835b80b9d057e8	model
 zh_CN	0b851ba522d75ead	model
 zh_CN	0b941f2a59686961	model
+zh_CN	0b9dbfae689527b7	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	0b9e8cd56c67c489	model
 zh_CN	0ba58e493edea7a3	model
 zh_CN	0ba8d1fb8d7c5ade	model
@@ -70628,6 +71014,7 @@ zh_CN	0f5ad1c068273c47	model
 zh_CN	0f618827aff4821d	model
 zh_CN	0f64ca7c272d03ff	model
 zh_CN	0f759f5ea6130bda	model
+zh_CN	0f75ca2cca492f6b	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	0f79d010b814a836	model
 zh_CN	0f80d2e76e81fc51	model
 zh_CN	0f95dd72ff0503e6	model
@@ -70853,6 +71240,7 @@ zh_CN	182b86e812f88bd9	model
 zh_CN	182bfc5456a31de4	model
 zh_CN	18324fd17403ce1f	model
 zh_CN	1843f26494c1edc8	model
+zh_CN	1844b215728a0e2a	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	18479aba610f7d36	model
 zh_CN	184f92fe49496383	model
 zh_CN	1868dab25db73799	model
@@ -71032,6 +71420,7 @@ zh_CN	1f719c7ef96801ce	model
 zh_CN	1f872d07f1ab88ae	model
 zh_CN	1fa0f921c13348e9	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	1fabbcd00cd49df1	model
+zh_CN	1fb0fcb54d21517b	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	1fb1c4e040bfda18	model
 zh_CN	1fcf4ff64cd7ad79	model
 zh_CN	1fd820b11252dd16	model
@@ -71435,6 +71824,7 @@ zh_CN	2f2342b7b1043250	model
 zh_CN	2f4477a273b27ce2	model
 zh_CN	2f585d5f96abbc31	model
 zh_CN	2f7e5ff63c3da5e8	model
+zh_CN	2f871d0885c7a747	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	2f879171c3657794	model
 zh_CN	2f8fc36994cb6f3e	model
 zh_CN	2f9b79f4c701c473	model
@@ -71635,6 +72025,7 @@ zh_CN	369558bcdc94aa27	model
 zh_CN	36b96d86f04f1230	model
 zh_CN	36bd8264a3b9e63a	model
 zh_CN	36c8434c02390594	model
+zh_CN	36cd1eb78f4aa361	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	36d20e1f77d3fbfd	model
 zh_CN	36d71ff02816b907	model
 zh_CN	36d95878ff5ee57e	model
@@ -71660,6 +72051,7 @@ zh_CN	37a4a2723f96bc6f	model
 zh_CN	37a68054859f2203	model
 zh_CN	37ae5e670cba5cd9	model
 zh_CN	37b2ea7769af91c3	model
+zh_CN	37b833cf0fc33e94	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	37bb3dc608a83ee0	model
 zh_CN	37c9fa5a7395f5c7	model
 zh_CN	37d77a86d7e7af06	model
@@ -71771,6 +72163,7 @@ zh_CN	3c749e0e5dda2d2e	model
 zh_CN	3c76020e1ef7656a	model
 zh_CN	3c7fa85df8f92c2a	model
 zh_CN	3c821713e897867f	model
+zh_CN	3c82616ceda7171e	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	3c82e644234788c7	model
 zh_CN	3c8b8b6ae9c00262	model
 zh_CN	3c8bbb4f4a3e8028	model
@@ -71899,6 +72292,7 @@ zh_CN	40ebbac1f106f31e	model
 zh_CN	40f93e573f84f8b4	model
 zh_CN	41015baab0958912	model
 zh_CN	4102fffb72dd68ca	model
+zh_CN	410ac0542b784dac	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	41156c4409e58fcb	model
 zh_CN	411878bf49a949e1	model
 zh_CN	41190af7820041f5	model
@@ -71923,6 +72317,7 @@ zh_CN	4211f761983bd8f2	model
 zh_CN	4220f36658cfc4ef	model
 zh_CN	4234fb2550717ebd	model
 zh_CN	424c2bbc1d16ccc9	model
+zh_CN	42543a184b3fd2db	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	4258c58c5e37e8ea	model
 zh_CN	425e4de4423be6d5	model
 zh_CN	425fc25860b13914	model
@@ -72039,6 +72434,7 @@ zh_CN	469b6bec56cce0ae	model
 zh_CN	469bfd123ffc3a89	human 主机群 = fleet (established term)
 zh_CN	46a51b76c3a7f17e	model
 zh_CN	46b722391191247a	model
+zh_CN	46bb5cfcb9a40fe7	human Hand-translated (live database dump wording), reviewed
 zh_CN	46c2866a3f5db939	model
 zh_CN	46c588312084162c	model
 zh_CN	46d3f2da4523a4b5	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -72578,7 +72974,7 @@ zh_CN	5d7038c58c2265cf	model
 zh_CN	5d7161fe286be6b2	model
 zh_CN	5d830eceeeac7662	model
 zh_CN	5d8f8f0bd798b519	model
-zh_CN	5d93a9471bd13e14	model
+zh_CN	5d93a9471bd13e14	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	5d99dafcc7141bb2	model
 zh_CN	5d9e13ca6f55029c	model
 zh_CN	5da6d8439a81eedd	model
@@ -72675,12 +73071,14 @@ zh_CN	61638685ed06e790	model
 zh_CN	616be6283411e3c4	model
 zh_CN	6175104de48e82b1	model
 zh_CN	6176b92ad2dcca88	model
+zh_CN	618103c56f98fe26	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	61811f347223f1e5	model
 zh_CN	618cd160b7e7eb37	model
 zh_CN	61929956d39af568	model
 zh_CN	619765304088a2ab	model
 zh_CN	619a65c7f34c648b	model
 zh_CN	61b81a0739e866e2	model
+zh_CN	61bf03ed77059071	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	61c4b8635009f67c	model
 zh_CN	61daa191f93a7547	model
 zh_CN	61dc74ee19d04200	model
@@ -72753,6 +73151,7 @@ zh_CN	6482e9f9743e07cf	model
 zh_CN	648ee2ba84ff5c77	model
 zh_CN	648facc7ded07ba8	model
 zh_CN	6492153118f8fa8e	model
+zh_CN	64b4d7d99f4b01f8	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	64ce342a0485dfad	model
 zh_CN	64e335f04e7e6f9e	model
 zh_CN	64e5617ded047cef	model
@@ -72786,6 +73185,7 @@ zh_CN	6613990081fcd511	model
 zh_CN	6618af0d18802260	model
 zh_CN	6618dc5cb688acde	model
 zh_CN	662560249565ce44	model
+zh_CN	6627ac2efa53b8ea	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	66450d0d91193ddf	model
 zh_CN	664ba99dff1b82dc	model
 zh_CN	665253565b03c0c3	model
@@ -72819,6 +73219,7 @@ zh_CN	677129bed4479026	model
 zh_CN	67759d545e19a718	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 zh_CN	67845ef09a7691d8	model
 zh_CN	67894cbc99655b41	model
+zh_CN	678b2e277fc385c7	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	679c17d83e86232b	model
 zh_CN	67a547cb764f8fbe	model
 zh_CN	67ba046bbb2e6271	model
@@ -72953,6 +73354,7 @@ zh_CN	6d7bfdcb8cb21b6d	model
 zh_CN	6d826538a641918c	model
 zh_CN	6d8d6ea94b818992	model
 zh_CN	6d97505153c19b04	model
+zh_CN	6dace0742f2b2d8e	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	6dae32c5067c39e6	model
 zh_CN	6dc8f2115d090fae	model
 zh_CN	6dd1b3f97504cd06	model
@@ -72976,6 +73378,7 @@ zh_CN	6e87fd1a9ca68b33	model
 zh_CN	6e9a0a73d54d820c	model
 zh_CN	6ea1af4bd4b801b3	model
 zh_CN	6eae636e9505046c	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+zh_CN	6eb5995fd8f79194	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	6eb8563eb17fde96	model
 zh_CN	6ec224eb0ebd360b	model
 zh_CN	6ecbf1a34f56ffbe	model
@@ -73083,6 +73486,7 @@ zh_CN	738335740f027fca	model
 zh_CN	73a1c93cd0daaf63	model
 zh_CN	73ad89588ad1ac13	model
 zh_CN	73b276ab3404b69d	model
+zh_CN	73c5504cbc966f37	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	73d8918e58372d5d	model
 zh_CN	73e8763242cae610	model
 zh_CN	73efa51000a7be83	model
@@ -73329,6 +73733,7 @@ zh_CN	7d61dfc4640123c7	model
 zh_CN	7d6400b35acdb2df	model (verified in sysmanage-docs)
 zh_CN	7d6da8711e95b3c1	model
 zh_CN	7d7057a24eb210d9	model
+zh_CN	7d7e199f4b58ed42	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	7d7ecff6928b4a6f	model
 zh_CN	7daaa55bd5b58d9f	model
 zh_CN	7dadab592acbee2e	model
@@ -73386,6 +73791,7 @@ zh_CN	8031ebf6b069cecf	model
 zh_CN	80412c6d21a34b72	model
 zh_CN	8048f57c1eac6f81	model
 zh_CN	804b600c017170bb	model
+zh_CN	80636f80d7bd88ca	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	8064d0eec955cd82	model
 zh_CN	806e0d29dfb75be2	model
 zh_CN	808b0299bb323077	model
@@ -74175,6 +74581,7 @@ zh_CN	9f04fb4f67d6e6dd	model
 zh_CN	9f080e4e37d148a2	model
 zh_CN	9f0c09807acac292	model
 zh_CN	9f0d810f25a4d239	model
+zh_CN	9f4983cfe9341f04	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	9f4ab54c6a5612c1	model
 zh_CN	9f5005d14b2b3823	model
 zh_CN	9f6612a38ad9a4fb	model
@@ -74965,6 +75372,7 @@ zh_CN	bfe49ba496fb2b55	model
 zh_CN	bfe7de6358de79f5	model
 zh_CN	bfeb601a8e9d23f0	model
 zh_CN	bff179d867d49f83	model
+zh_CN	c004b173c3185a3d	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	c00d6f0dff3dc403	model
 zh_CN	c01334eefc18afc2	model
 zh_CN	c02161a7998034fc	model
@@ -75012,6 +75420,7 @@ zh_CN	c236cb18cd1adb8e	model
 zh_CN	c23bb48cff42670b	model
 zh_CN	c240014a8352ec6e	model
 zh_CN	c2454c5ced2f0c9b	model
+zh_CN	c25260aa545c1458	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	c25474ea033ec3cb	model
 zh_CN	c2658fa4a562defa	model
 zh_CN	c266225556c5b226	model
@@ -75132,6 +75541,7 @@ zh_CN	c5d8ca76b464b514	model
 zh_CN	c5e66bd0d340231d	model
 zh_CN	c5f02d8de130582b	model
 zh_CN	c5f44b5d594590ab	model
+zh_CN	c60a584622cfa83b	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	c621acc7c998621f	model
 zh_CN	c622ebac2ed28b76	model
 zh_CN	c639861e9214d234	model
@@ -75155,7 +75565,7 @@ zh_CN	c6d520f6c9e89b98	model
 zh_CN	c6d851590ab066e2	model
 zh_CN	c6d89900dc044abd	model
 zh_CN	c6eb9dd93120ed01	model
-zh_CN	c7127632815537a3	model
+zh_CN	c7127632815537a3	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	c72bce8fdf01f5af	model
 zh_CN	c73f0253cf6602a5	model
 zh_CN	c7451779adb1f4d5	model
@@ -75313,6 +75723,7 @@ zh_CN	cd160b3935548180	model
 zh_CN	cd380657e9487982	model
 zh_CN	cd3cae754511e278	model
 zh_CN	cd46a2fa427282e4	model
+zh_CN	cd5109834cf24dc6	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	cd58eac80243fbec	model
 zh_CN	cd6ddee9ca2756cf	model
 zh_CN	cd78fbb09572e9d2	model
@@ -75375,6 +75786,7 @@ zh_CN	cf425ebed50f72e7	model
 zh_CN	cf511b93d123f016	model
 zh_CN	cf5e6f09a8040f1c	model
 zh_CN	cf659109aed5f350	model
+zh_CN	cf66148035668924	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	cf675a2dfe110d8e	model
 zh_CN	cf78cf3369a42ebe	model
 zh_CN	cf7b4d95c3c01dab	model
@@ -75509,6 +75921,7 @@ zh_CN	d5523c05471f08bc	model
 zh_CN	d55aebfbf08ce17c	model
 zh_CN	d567e3e0de183deb	model
 zh_CN	d57777b6a23ab5ab	model
+zh_CN	d587307c44984320	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	d58a2801de50295b	model
 zh_CN	d58b7743c71f25eb	model
 zh_CN	d59180b45efc3deb	model
@@ -75553,6 +75966,7 @@ zh_CN	d68e31c12f19dbd5	model
 zh_CN	d69c62911b534601	model
 zh_CN	d69d5747ab7e7a8c	model
 zh_CN	d69f1eaf56e69c85	model
+zh_CN	d6a889a30a186963	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	d6cc5eb4040dcba0	model
 zh_CN	d6ebc3bc9cae0f1e	model
 zh_CN	d6f35523789b1f5a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
@@ -75652,6 +76066,7 @@ zh_CN	da4083eeec3a2e2b	model
 zh_CN	da45c0fa6682a19d	model
 zh_CN	da4667338b82914a	model
 zh_CN	da57eea09f5a6516	model
+zh_CN	da5ba0acbe93bbb6	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	da5bcda1e374c5e2	model
 zh_CN	da625672df6cd6a3	model
 zh_CN	da63d27aab627e12	model
@@ -75764,6 +76179,7 @@ zh_CN	de9f60bf032f4bd6	human Hand-corrected machine translation of the cloud cop
 zh_CN	dea1456e0dfe4674	model
 zh_CN	deab3c3339966cd7	model
 zh_CN	deb2b614f4da2ce9	model
+zh_CN	deb856e1870b3cbf	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	debb42293444c377	model
 zh_CN	debe58a9acaf3ab4	model
 zh_CN	dedbeab562059833	model
@@ -75934,6 +76350,7 @@ zh_CN	e5f8068e3c9f58bf	model
 zh_CN	e601245a5c19a819	model
 zh_CN	e601cbd1d5f1861e	model
 zh_CN	e602442a13ca847e	model
+zh_CN	e616050b9e4bb25b	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	e617d810f38f6a66	model
 zh_CN	e61df9ca6fc8794f	model
 zh_CN	e62132aaa8e1da65	model
@@ -76118,6 +76535,7 @@ zh_CN	ed7e162fe97607fd	model
 zh_CN	ed7f1c4c00797891	model
 zh_CN	ed8e22111f1e6218	model
 zh_CN	ed8eeda624011888	model
+zh_CN	eda63ad113a7fa18	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	eda6893cb1d70e64	model
 zh_CN	eda92a16d0056e7f	model
 zh_CN	edcda2fe55b41f22	model
@@ -76184,6 +76602,7 @@ zh_CN	f05a3a43a13d8900	model
 zh_CN	f05d96df363dcb2b	model
 zh_CN	f06de4158b4adf0a	model
 zh_CN	f075b189a421e6ea	model
+zh_CN	f07f7805977b3c7a	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	f089b7769fe79e29	model
 zh_CN	f08f644bc2bd980f	model
 zh_CN	f097c1b0f5299219	model
@@ -76298,6 +76717,7 @@ zh_CN	f488059af292a8ba	model
 zh_CN	f48b2b626b6df51f	model
 zh_CN	f49268fcb255aac1	model
 zh_CN	f49901923894121a	model
+zh_CN	f4a055d54ffaf2e5	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	f4a849265aa7ec08	model
 zh_CN	f4a94cc3e63cf322	model
 zh_CN	f4ae4f98f271a65b	model
@@ -77049,6 +77469,7 @@ zh_TW	1165fae976518977	model
 zh_TW	1171f53e1737eb35	model
 zh_TW	117cada7592ae77d	model
 zh_TW	1185622442c62662	model
+zh_TW	118c668c5b3b848c	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	11a623c9549cb99a	model
 zh_TW	11a6e0428aed6eeb	model
 zh_TW	11b2fc65a8f262c3	model
@@ -77384,6 +77805,7 @@ zh_TW	20815ba02e87e8c4	model
 zh_TW	2084ac4b88e1ea6f	model
 zh_TW	2090fddf5b5890dc	model
 zh_TW	209ff778cdff5847	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
+zh_TW	20c25ba33907f913	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	20c993839a42abd3	model
 zh_TW	20cb39c5126f1b74	model
 zh_TW	20d008fcbfa3283c	model
@@ -78045,6 +78467,7 @@ zh_TW	3a62b8187dcef267	model
 zh_TW	3a68b313817e7da6	model
 zh_TW	3a70fc4eb4f6d860	model
 zh_TW	3a8873ed85ef6e41	model
+zh_TW	3a89baff02261bb5	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	3a8d51d1dacfaf55	model
 zh_TW	3a911a8b89a8f5d0	model
 zh_TW	3a973744c35eeabd	model
@@ -78345,6 +78768,7 @@ zh_TW	457b86a45a7d3ad1	model
 zh_TW	4584cb0741800bdd	model
 zh_TW	4584dde872a48e5d	model
 zh_TW	4585327d43c08c5c	model
+zh_TW	45869220087c09a1	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	459128308849dfe2	model
 zh_TW	459629335abd2b0a	model
 zh_TW	459ef22f48babc95	model
@@ -78652,6 +79076,7 @@ zh_TW	52fe8023afbe3f0d	model
 zh_TW	53112d60f8174c5f	model
 zh_TW	5316c3732a0b47ac	model
 zh_TW	532aeecfe74a6450	model
+zh_TW	53373b1f94fe54dd	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	533cbdcbad8a6f84	model
 zh_TW	53447e87e8f05c48	model
 zh_TW	5350a324c8578679	model
@@ -78683,6 +79108,7 @@ zh_TW	546d2e193d6bd71d	model
 zh_TW	54713b386eb28922	model
 zh_TW	5481acc533865446	model
 zh_TW	548460d49ba3d843	model
+zh_TW	548555179f3fc1ce	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	5487819018025171	model
 zh_TW	548c85bc78787612	model
 zh_TW	54b2237eb9cc720d	model
@@ -79009,6 +79435,7 @@ zh_TW	60f4c5f599b39a64	model
 zh_TW	60f55d0db02f21e1	model
 zh_TW	60f9e7f8b3ef3cef	model
 zh_TW	6101f56a5478a25a	model
+zh_TW	6104779acc0e4742	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	610543d37b9e63dc	model
 zh_TW	611343ae19bbaac5	model
 zh_TW	61145e1a8a8f91a8	model
@@ -79583,6 +80010,7 @@ zh_TW	77b56bebeaaabcda	model
 zh_TW	77b5f63c5b32d42d	model
 zh_TW	77ba0d9049234510	human 修剪 is the standard term for prune in backup tools (restic/borg docs); the model rejected five wordings
 zh_TW	77c160d256321639	model
+zh_TW	77c4727c7d3abec3	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	77ccf5530b565a0a	model
 zh_TW	77d12b09173f47bc	model
 zh_TW	77d5bd395e22368a	model
@@ -79737,8 +80165,10 @@ zh_TW	7e527d08778a92dd	model
 zh_TW	7e5981f0d7180508	model
 zh_TW	7e624ec44879b794	model
 zh_TW	7e632feee0959b60	model
+zh_TW	7e6950352a397295	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	7e6e921e01a60520	model
 zh_TW	7e7c5da9038ee14e	model
+zh_TW	7e7f2efc915222ed	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	7e8e890e70d05696	model
 zh_TW	7ead445a35e62705	model
 zh_TW	7ebfb333f5e5c785	model
@@ -79866,6 +80296,7 @@ zh_TW	83ecd44e1d6d2f6c	model
 zh_TW	8404a93a538b220b	model
 zh_TW	840c024581f9bda0	model
 zh_TW	840d556baa652114	model
+zh_TW	841d5afc374068f7	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	8435fb6ddddde732	model
 zh_TW	84468ee34cd41f4c	model
 zh_TW	84846f22fd5bc131	model
@@ -79918,6 +80349,7 @@ zh_TW	85d99b7478863152	model
 zh_TW	85ee68c563ae57de	model
 zh_TW	85ef9c24f6eb934f	model
 zh_TW	85f099fd538ab00d	model
+zh_TW	85fa82995d61f0eb	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	85fc9392b3435bf4	model
 zh_TW	860e80b40a924680	model
 zh_TW	86215accf18a9830	model
@@ -80006,7 +80438,7 @@ zh_TW	8914a55a6d03d0de	model
 zh_TW	891a27891bc73013	model
 zh_TW	891d0b307832db59	model
 zh_TW	8920174024313dc6	model
-zh_TW	89586ae0db9cca4e	model
+zh_TW	89586ae0db9cca4e	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	896696f38c40b163	model
 zh_TW	897040f8d38ca83d	model
 zh_TW	89739f8a94a269e0	model
@@ -80136,6 +80568,7 @@ zh_TW	8e3ea0517e4dbbac	model
 zh_TW	8e46bdb392b3b3e9	model
 zh_TW	8e4aec67523a2ad8	model
 zh_TW	8e4ee15c47ee8f35	model
+zh_TW	8e4f749a2a37bdad	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	8e5542b154eacbf5	model
 zh_TW	8e5c9c8274a836f8	model
 zh_TW	8e5dddad7cc205f6	model
@@ -80246,6 +80679,7 @@ zh_TW	92e4a14e496fa97e	human Hand-translated (kernel and package cleanup, 27.8)
 zh_TW	92e9648cb0da1dc0	model
 zh_TW	92f3e4d8290c1500	model
 zh_TW	930ba9676879ae3b	model
+zh_TW	93124216d1e0d3de	human Hand-translated (live database dump wording), reviewed
 zh_TW	931288d3b0df7d3a	model
 zh_TW	93241a3cc8b7eaba	model
 zh_TW	9327d7f37450cf45	model
@@ -80296,6 +80730,7 @@ zh_TW	94e5d5b39f722bcc	model
 zh_TW	94e951618e46b03a	model
 zh_TW	94ec114bc1a33c8b	model
 zh_TW	94f99626174bb38e	model
+zh_TW	9502d270bc96992f	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	9503dce23a868952	model
 zh_TW	950dc232d4acc475	model
 zh_TW	951efbf72839cdc5	model
@@ -80494,6 +80929,7 @@ zh_TW	9cb050d83e6ede0b	model
 zh_TW	9cc7301b0e00270f	model
 zh_TW	9ccce2f9a20fe299	model
 zh_TW	9cde150ba8412e35	model
+zh_TW	9cf44e927e6e87da	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	9cfdf0517e16cc7d	model
 zh_TW	9cfe7468cf75a862	model
 zh_TW	9d052fffabc7509a	model
@@ -80641,6 +81077,7 @@ zh_TW	a292c396de3a3880	model
 zh_TW	a293d43690e3716f	model
 zh_TW	a2b9debceb43c8e6	model
 zh_TW	a2d3aee47e642637	model
+zh_TW	a2dbdc4160572191	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	a2e2c973accce75b	model
 zh_TW	a2e42ae5cd0a4ae0	model
 zh_TW	a2e97d03cb987e30	model
@@ -80695,6 +81132,7 @@ zh_TW	a46fff676803db7a	model
 zh_TW	a471b305f1fc56b2	model
 zh_TW	a48245af20397357	model
 zh_TW	a484ce45cb22aa53	model
+zh_TW	a4869006fde5bf5f	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	a48b7f4fe98f55cd	model
 zh_TW	a4a9f76483e1f25e	model
 zh_TW	a4ac83f8a6515fb7	model
@@ -80781,7 +81219,7 @@ zh_TW	a7cede47192ce518	model
 zh_TW	a7eac05ecc65a3dd	model
 zh_TW	a7f795d673688f5f	model
 zh_TW	a7fd9becf628c2da	model
-zh_TW	a802cce3823b4b74	model
+zh_TW	a802cce3823b4b74	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	a8069a693275fdf6	model
 zh_TW	a809c546ac5da85f	model
 zh_TW	a813aa3e0352de1b	model
@@ -81234,6 +81672,7 @@ zh_TW	b99c6abb71e72808	model
 zh_TW	b9a359f5dacc3cdf	model
 zh_TW	b9ab30f6a200ecf1	model
 zh_TW	b9b1e28cfaf5ef9e	model (verified in sysmanage-docs)
+zh_TW	b9b1f3b4be5c5ea6	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	b9ce5aae57d03f5e	model
 zh_TW	b9d3b42691869b90	model
 zh_TW	b9d8fb418d3551e0	model
@@ -81289,6 +81728,7 @@ zh_TW	bbbba7fea7c12f10	model
 zh_TW	bbca500f090139dd	model
 zh_TW	bbe8a2f1a50431c5	model
 zh_TW	bbedb34948967704	model
+zh_TW	bbf032e2d228296d	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	bbf3f7cbceba5e81	model
 zh_TW	bc02129cf2616dc7	model
 zh_TW	bc1cf76a8ded817f	model
@@ -81392,6 +81832,7 @@ zh_TW	bfbe1043cbe8c53a	model
 zh_TW	bfc8512239cd907a	model
 zh_TW	bfcab08f17dd8383	model
 zh_TW	bfd2f3ef6e59cf30	model
+zh_TW	bfde30c4e82b34fd	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	c000c7e8e0461c7a	model
 zh_TW	c003754f97158d3c	model
 zh_TW	c0056e9de2036a9a	model
@@ -81535,6 +81976,7 @@ zh_TW	c60f48e6f909c624	model
 zh_TW	c61db390e12d16d9	model
 zh_TW	c62244c1f9635751	model
 zh_TW	c6301b16f4d7548d	model
+zh_TW	c635562da9d829de	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	c63c2f6b521a9e49	model
 zh_TW	c64577ba32304cc6	model
 zh_TW	c651ed1aab8c078f	model
@@ -81816,6 +82258,7 @@ zh_TW	d0ff0d4a195e2f70	model
 zh_TW	d104a40e0921b698	model
 zh_TW	d10b8e0e5bf8fc97	model
 zh_TW	d14103bcb86fe790	model
+zh_TW	d1465f9136177763	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	d1473a2f5b061d81	model
 zh_TW	d14da758550cf14e	model
 zh_TW	d14dfb52003f28ee	model
@@ -81827,6 +82270,7 @@ zh_TW	d1822d5b6496ee67	model
 zh_TW	d18334c2bafdc0bc	model (verified in sysmanage-docs)
 zh_TW	d18b04bfe31c05a7	model
 zh_TW	d1a7f9ca4ff984e9	model
+zh_TW	d1af1a938c1f067f	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	d1b0a247dbce7bd3	model
 zh_TW	d1b9128507ea7996	model
 zh_TW	d1b9141d5404274e	model
@@ -82286,6 +82730,7 @@ zh_TW	e402d808c5cee4e3	model
 zh_TW	e40f0f7e071fce35	model
 zh_TW	e4354e32870d3c24	model
 zh_TW	e4447286213f4686	model
+zh_TW	e454b3042ea88d67	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	e46aa8df9c2259fe	model (verified in sysmanage-professional-plus)
 zh_TW	e475cfcfce5fc1f2	model
 zh_TW	e47e963a58f4767c	model
@@ -82367,6 +82812,7 @@ zh_TW	e734ce8a87934ca9	model
 zh_TW	e74547281ed3a85c	model
 zh_TW	e75479398f681fef	model
 zh_TW	e7566b50d8120ca9	model
+zh_TW	e75893b94ad371af	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	e760cd9743125039	model
 zh_TW	e7698f4662c1e5c8	model
 zh_TW	e769e04ad42b831f	model
@@ -82377,6 +82823,7 @@ zh_TW	e7894ea735590e36	model
 zh_TW	e78fc3b393951a5b	model
 zh_TW	e793463fb0ba5597	model
 zh_TW	e793658107c63438	model
+zh_TW	e799f849eb752aa2	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	e79bc71b1999c1b6	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	e7a6d759d2bde404	model
 zh_TW	e7ab8751926e1f62	model
@@ -82486,10 +82933,12 @@ zh_TW	ebf11a48878e0a30	model
 zh_TW	ebf819b2f971a873	model
 zh_TW	ec196809de415b36	model
 zh_TW	ec1c0a2c4317cb7f	model
+zh_TW	ec1d385eaf5f4f79	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	ec269a5d363eb7d2	model
 zh_TW	ec291a9b1456270f	model
 zh_TW	ec2bf5ec367736a6	model
 zh_TW	ec2e2f165a97f487	model
+zh_TW	ec34a565c4122a72	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	ec392f91e4e28ddd	model
 zh_TW	ec447772bab68f79	model
 zh_TW	ec4561ce6ca199c7	model
@@ -82524,6 +82973,7 @@ zh_TW	ed2c4eadd593fa7e	model
 zh_TW	ed3a340ed76f9814	model
 zh_TW	ed43aeafe573f02f	model
 zh_TW	ed5b92f259f459f3	model
+zh_TW	ed6528df34d719a6	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	ed77a30627d52f41	model
 zh_TW	ed79117fdc9598da	model
 zh_TW	ed7dabc5fdeb7661	model
@@ -82553,6 +83003,7 @@ zh_TW	ee8cc6dbbe4f6b16	model
 zh_TW	ee8e4ee3f238af44	model
 zh_TW	ee966f879aa642c5	model
 zh_TW	ee9fc147f2277836	model
+zh_TW	eea8d73d5361d63b	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	eeb9d0d4111e4a65	model
 zh_TW	eebb9adcee327316	model
 zh_TW	eec511c5f677151a	model
@@ -82587,6 +83038,7 @@ zh_TW	effb116bb11d6869	model
 zh_TW	f002d412b203c76d	model
 zh_TW	f004f47b10462d02	model
 zh_TW	f00696f4940d426b	model
+zh_TW	f01d83b9acbd8954	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	f033faf8fdcfa090	model
 zh_TW	f03d0aff50b47601	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	f05fbd969cafef9d	model
@@ -82616,6 +83068,7 @@ zh_TW	f147522f5e4f30a7	model
 zh_TW	f14920f4f63b8417	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_TW	f15382501efc3c0b	model
 zh_TW	f16b7364b4ac2e4f	model
+zh_TW	f175dca6602c6840	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	f184babf6ca634fa	model
 zh_TW	f189de195de2ba0c	model
 zh_TW	f19979ee7cb922be	model
@@ -82727,6 +83180,7 @@ zh_TW	f5897f53c91a5d43	model
 zh_TW	f59a2048ccc4f586	model
 zh_TW	f5a6094252e73a77	model
 zh_TW	f5abb61c2b771eaf	model
+zh_TW	f5cb19a802ca24e6	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	f5cb7860f3fa8ac0	model
 zh_TW	f5e446c7cf4c84d2	model
 zh_TW	f5e7bc94b2a294cf	model
@@ -82985,6 +83439,7 @@ zh_TW	fec3b5bfdf474e27	model
 zh_TW	fed9237f60c81db9	model
 zh_TW	feeaa5b1d388cbdf	model
 zh_TW	feee0a7b17bc42b1	model
+zh_TW	fef1b78bf896b5ba	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	fef1b839a43daff4	model
 zh_TW	fef44e60256e424d	model (verified in sysmanage-docs)
 zh_TW	ff3b74d6c84ee23f	model

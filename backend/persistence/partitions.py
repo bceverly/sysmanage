@@ -434,3 +434,18 @@ def tenant_engine_for_host(host_id):
         sanitize_log(tenant_id),
     )
     return engine
+
+
+def host_sessionmaker(host_id):
+    """A sessionmaker on the database that holds ``host_id``'s rows: its
+    tenant's under multi-tenancy, else the application's own.
+
+    For background result handlers (a plan's answer, a capability probe):
+    the default session is the bootstrap database, where a tenant host's
+    rows are not, so their writes were silently lost (lab, 2026-11-29: no
+    tenant host ever kept its virtualization capabilities, and a tenant's
+    child host never left "creating")."""
+    engine = tenant_engine_for_host(host_id)
+    if engine is None:
+        return db.get_session_local()
+    return sessionmaker(autocommit=False, autoflush=False, bind=engine)

@@ -5737,7 +5737,7 @@
       "clearBody": "As tarefas concluídas saem desta lista; as que estão na fila ou em execução continuam. Nada é removido do log de auditoria, e o status de backup acima não é afetado.",
       "clearError": "Não foi possível limpar a lista de tarefas.",
       "paused": "{{service}} pausado por {{seconds}} s",
-      "dumpedLive": "Dump de {{service}} feito com o serviço em execução; seus arquivos foram deixados de fora",
+      "dumpedLive": "{{service}} copiado como um dump consistente enquanto continuava em execução (seus arquivos de dados em uso não podem ser copiados com segurança, por isso ficam de fora)",
       "pauseFailed": "Não foi possível pausar ou retomar {{service}}: {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Restaurar frota",
       "fleetWhat": "\"{{name}}\" sobre os arquivos de {{count}} hosts",
       "fleetWhat_one": "\"{{name}}\" sobre os arquivos do {{count}} host",
-      "fleetWhat_other": "\"{{name}}\" sobre os arquivos de {{count}} hosts"
+      "fleetWhat_other": "\"{{name}}\" sobre os arquivos de {{count}} hosts",
+      "cloneWhat": "Um clone, {{name}}, em {{hypervisor}} a partir de {{snapshot}}"
     },
     "hold": {
       "button": "Bloqueio legal",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Restaurar em",
       "restoreOntoHelp": "Outro host quando o host de armazenamento e o seu pool foram perdidos: a máquina reinstalada.",
       "ownHost": "O host de armazenamento da cópia"
+    },
+    "clone": {
+      "loadFailed": "Não foi possível carregar o que pode ser clonado.",
+      "held": "O clone aguarda a aprovação de uma segunda pessoa com a função Restaurar Arquivos.",
+      "started": "O host de armazenamento está gravando a semente do instalador. Em seguida, {{name}} é instalado no host hipervisor e se inscreve como um novo host; acompanhe-o nas máquinas virtuais desse host.",
+      "failed": "Não foi possível iniciar o clone.",
+      "button": "Clonar para uma máquina virtual",
+      "title": "Clonar {{host}} para uma máquina virtual",
+      "help": "O instantâneo é instalado em uma nova máquina virtual com nome, machine-id e chaves de host SSH próprios, e ela se inscreve como um novo host. O host de onde ele foi tirado não é alterado.",
+      "snapshot": "Instantâneo",
+      "hypervisor": "Host hipervisor (KVM)",
+      "noHypervisor": "Nenhum host informou que pode executar máquinas virtuais KVM.",
+      "name": "Nome do novo host",
+      "nameHelp": "Letras minúsculas, dígitos e hifens.",
+      "memory": "Memória (MiB)",
+      "vcpus": "CPUs virtuais (vCPUs)",
+      "sizeHelp": "Deixe a memória e as vCPUs vazias para usar a parcela própria do instantâneo: no máximo 8 GiB e 4 vCPUs, nunca mais do que o host tinha. Os discos são dimensionados pelo que o instantâneo contém.",
+      "network": "Rede",
+      "networkHelp": "Uma rede libvirt no host hipervisor, ou bridge:NAME. A partir dela, o novo host precisa alcançar o host de armazenamento e o SysManage.",
+      "start": "Clonar"
     }
   },
   "cloudBackup": {

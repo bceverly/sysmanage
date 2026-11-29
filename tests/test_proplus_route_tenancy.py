@@ -308,3 +308,31 @@ class TestTheSelfRoutingClaimIsChecked:
             "sessions itself. If it now uses the db_dependency we pass, the "
             "mount must switch to get_tenant_db + a shared session."
         )
+
+
+def test_background_result_writers_use_the_hosts_own_database(monkeypatch):
+    """A plan's answer for a TENANT host is written to that tenant's database,
+    never the bootstrap one (lab 2026-11-29: a tenant host's capability probe
+    and its child hosts' status were silently lost)."""
+    import inspect  # pylint: disable=import-outside-toplevel
+
+    from backend.persistence import (
+        partitions,
+    )  # pylint: disable=import-outside-toplevel
+    from backend.services import (  # pylint: disable=import-outside-toplevel
+        child_host_result_handlers,
+        proplus_dispatch,
+    )
+
+    for fn in (proplus_dispatch._apply_capability_probe_result,  # pylint: disable=protected-access
+               proplus_dispatch._apply_list_child_hosts_result,  # pylint: disable=protected-access
+               child_host_result_handlers._apply_child_host_op_result):  # pylint: disable=protected-access  # fmt: skip
+        source = inspect.getsource(fn)
+        assert (
+            "host_sessionmaker(host_id)" in source and "get_session_local" not in source
+        )
+    tenant = object()
+    monkeypatch.setattr(partitions, "tenant_engine_for_host", lambda host_id: tenant)
+    assert partitions.host_sessionmaker("h").kw["bind"] is tenant
+    monkeypatch.setattr(partitions, "tenant_engine_for_host", lambda host_id: None)
+    assert partitions.host_sessionmaker("h") is partitions.db.get_session_local()

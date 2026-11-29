@@ -55,6 +55,9 @@ KEYED_ACTIONS = (
     jobs.VERIFY,
     jobs.DIFF,
     backup_signing.SIGN,
+    # A clone's storage-side run reads the snapshot where it is, and its
+    # seed carries the key the new VM's installer decrypts it with (27.2).
+    "clone",
 )
 
 

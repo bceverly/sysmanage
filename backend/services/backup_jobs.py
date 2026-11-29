@@ -447,6 +447,8 @@ STORAGE_ABILITIES = (
     # The storage agent copies into a repository behind restate-proxy and
     # takes ``replicas`` in its configure (off-site copies, 27.3).
     "replica_copy",
+    # It writes a clone's VM seed from a snapshot (restate 3.5.0.2, 27.2).
+    "clone_vm",
 )
 
 
@@ -519,8 +521,9 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     actor: str,
     record: Optional[Dict[str, Any]] = None,
 ) -> models.BackupRun:
-    """Queue one command; ``record`` is kept on the run but never sent."""
-    run_id = uuid.uuid4()
+    """Queue one command; ``record`` is kept on the run but never sent.  A
+    ``run_id`` the caller chose (a clone's proxy client names it) is kept."""
+    run_id = as_uuid(parameters.get("run_id")) or uuid.uuid4()
     parameters = {"run_id": str(run_id), **parameters}
     run = models.BackupRun(
         id=run_id,

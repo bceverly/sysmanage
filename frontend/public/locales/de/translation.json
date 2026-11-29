@@ -5737,7 +5737,7 @@
       "clearBody": "Abgeschlossene Aufträge verschwinden aus dieser Liste; wartende und laufende bleiben. Aus dem Prüfprotokoll wird nichts entfernt, und der Sicherungsstatus oben ändert sich nicht.",
       "clearError": "Die Auftragsliste konnte nicht geleert werden.",
       "paused": "{{service}} für {{seconds}} s pausiert",
-      "dumpedLive": "{{service}} im laufenden Betrieb gedumpt; seine Dateien wurden ausgelassen",
+      "dumpedLive": "{{service}} als konsistenter Dump gesichert, während es weiterlief (seine laufenden Datendateien lassen sich nicht sicher kopieren und werden deshalb ausgelassen)",
       "pauseFailed": "{{service}} konnte nicht pausiert oder fortgesetzt werden: {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Flottenwiederherstellung",
       "fleetWhat": "\"{{name}}\" über die Dateien von {{count}} Hosts",
       "fleetWhat_one": "\"{{name}}\" über die Dateien von {{count}} Host",
-      "fleetWhat_other": "\"{{name}}\" über die Dateien von {{count}} Hosts"
+      "fleetWhat_other": "\"{{name}}\" über die Dateien von {{count}} Hosts",
+      "cloneWhat": "Ein Klon, {{name}}, auf {{hypervisor}} aus {{snapshot}}"
     },
     "hold": {
       "button": "Rechtliche Sperre",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Wiederherstellen auf",
       "restoreOntoHelp": "Ein anderer Host, wenn der Speicherhost und sein Pool verloren sind: die neu installierte Maschine.",
       "ownHost": "Der Speicherhost der Kopie"
+    },
+    "clone": {
+      "loadFailed": "Was geklont werden kann, konnte nicht geladen werden.",
+      "held": "Der Klon wartet auf die Freigabe durch eine zweite Person mit der Rolle Dateien wiederherstellen.",
+      "started": "Der Speicher-Host schreibt die Installationsvorlage. Danach wird {{name}} auf dem Hypervisor-Host installiert und als neuer Host angemeldet; Sie finden ihn unter den virtuellen Maschinen dieses Hosts.",
+      "failed": "Der Klon konnte nicht gestartet werden.",
+      "button": "Als virtuelle Maschine klonen",
+      "title": "{{host}} als virtuelle Maschine klonen",
+      "help": "Der Snapshot wird in eine neue virtuelle Maschine mit eigenem Namen, eigener machine-id und eigenen SSH-Hostschlüsseln installiert und als neuer Host angemeldet. Der Host, von dem er stammt, bleibt unberührt.",
+      "snapshot": "Snapshot",
+      "hypervisor": "Hypervisor-Host (KVM)",
+      "noHypervisor": "Kein Host hat gemeldet, dass er virtuelle KVM-Maschinen ausführen kann.",
+      "name": "Name des neuen Hosts",
+      "nameHelp": "Kleinbuchstaben, Ziffern und Bindestriche.",
+      "memory": "Arbeitsspeicher (MiB)",
+      "vcpus": "Virtuelle CPUs (vCPUs)",
+      "sizeHelp": "Lassen Sie Arbeitsspeicher und vCPUs leer, um den Anteil des Snapshots zu verwenden: höchstens 8 GiB und 4 vCPUs, nie mehr, als der Host hatte. Die Festplatten werden nach dem Inhalt des Snapshots bemessen.",
+      "network": "Netzwerk",
+      "networkHelp": "Ein libvirt-Netzwerk auf dem Hypervisor-Host oder bridge:NAME. Der neue Host muss darüber den Speicher-Host und SysManage erreichen.",
+      "start": "Klonen"
     }
   },
   "cloudBackup": {

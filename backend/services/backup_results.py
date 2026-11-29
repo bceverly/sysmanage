@@ -13,11 +13,10 @@ Two things come back for every job:
   word and result JSON, stored as sent -- and along the way
   ``backup_progress``.
 
-A good capture (``ok`` or ``incomplete``) is followed, on the storage host,
-by ``seal`` when the target seals, and ``prune`` only after the seal
-succeeded (a failed seal holds the prune back: never delete history that is
-not yet immutable).  The repository's size is each capture's
-``repository_bytes``.
+A good capture (``ok`` or ``incomplete``) is followed, on the storage host, by
+``seal`` when the target seals, and ``prune`` only after the seal succeeded (a
+failed seal holds the prune back: never delete history that is not yet
+immutable).  The repository's size is each capture's ``repository_bytes``.
 """
 
 import json
@@ -29,7 +28,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
-from backend.services import backup_drift
+from backend.services import backup_clone, backup_drift
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_host_reply as host_reply
 from backend.services import backup_jobs as jobs
@@ -852,6 +851,7 @@ def _after_prepare(db: Session, run: models.BackupRun, _policy_row, _result) -> 
 
 
 _AFTER = {
+    "clone": backup_clone.after_clone,
     "diff": backup_drift.after_diff,
     "prepare": _after_prepare,
     "sign": _after_sign,

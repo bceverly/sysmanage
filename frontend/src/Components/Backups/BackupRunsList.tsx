@@ -41,7 +41,7 @@ const pausedText = (t: TFunction, paused: PausedService): string => {
     }
     // Dumped while it ran (postgresql.stop=never): nothing was stopped.
     if (paused.leftOut) {
-        return t('backups.runs.dumpedLive', 'Dumped {{service}} while it ran; its files were left out', {
+        return t('backups.runs.dumpedLive', '{{service}} backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)', {
             service: paused.service });
     }
     return t('backups.runs.paused', 'Paused {{service}} for {{seconds}} s', {

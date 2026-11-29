@@ -5737,7 +5737,7 @@
       "clearBody": "Les tâches terminées quittent cette liste ; celles en attente ou en cours restent. Rien n'est supprimé du journal d'audit, et l'état des sauvegardes ci-dessus ne change pas.",
       "clearError": "La liste des tâches n'a pas pu être effacée.",
       "paused": "{{service}} mis en pause pendant {{seconds}} s",
-      "dumpedLive": "Vidage de {{service}} effectué pendant son fonctionnement ; ses fichiers ont été exclus",
+      "dumpedLive": "{{service}} sauvegardé sous forme d'un dump cohérent pendant qu'il continuait de tourner (ses fichiers de données en cours d'utilisation ne peuvent pas être copiés sans risque, ils sont donc exclus)",
       "pauseFailed": "Impossible de mettre en pause ou de reprendre {{service}} : {{message}}"
     },
     "status": {
@@ -6190,7 +6190,8 @@
       "fleet": "Restauration de la flotte",
       "fleetWhat": "\"{{name}}\" sur les fichiers de {{count}} hôtes",
       "fleetWhat_one": "\"{{name}}\" sur les fichiers de {{count}} hôte",
-      "fleetWhat_other": "\"{{name}}\" sur les fichiers de {{count}} hôtes"
+      "fleetWhat_other": "\"{{name}}\" sur les fichiers de {{count}} hôtes",
+      "cloneWhat": "Un clone, {{name}}, sur {{hypervisor}} à partir de {{snapshot}}"
     },
     "hold": {
       "button": "Conservation légale",
@@ -6405,6 +6406,26 @@
       "restoreOnto": "Restaurer sur",
       "restoreOntoHelp": "Un autre hôte lorsque l'hôte de stockage et son pool sont perdus : la machine réinstallée.",
       "ownHost": "L'hôte de stockage de la copie"
+    },
+    "clone": {
+      "loadFailed": "Impossible de charger ce qui peut être cloné.",
+      "held": "Le clone attend l'approbation d'une deuxième personne ayant le rôle Restaurer les fichiers.",
+      "started": "L'hôte de stockage écrit le fichier d'amorçage de l'installateur. {{name}} s'installe ensuite sur l'hôte hyperviseur et s'inscrit comme un nouvel hôte ; suivez-le parmi les machines virtuelles de cet hôte.",
+      "failed": "Impossible de lancer le clone.",
+      "button": "Cloner vers une machine virtuelle",
+      "title": "Cloner {{host}} vers une machine virtuelle",
+      "help": "L'instantané est installé dans une nouvelle machine virtuelle qui a son propre nom, son propre machine-id et ses propres clés d'hôte SSH, et il s'inscrit comme un nouvel hôte. L'hôte d'origine n'est pas modifié.",
+      "snapshot": "Instantané",
+      "hypervisor": "Hôte hyperviseur (KVM)",
+      "noHypervisor": "Aucun hôte n'a signalé pouvoir exécuter des machines virtuelles KVM.",
+      "name": "Nom du nouvel hôte",
+      "nameHelp": "Lettres minuscules, chiffres et tirets.",
+      "memory": "Mémoire (MiB)",
+      "vcpus": "Processeurs virtuels (vCPUs)",
+      "sizeHelp": "Laissez la mémoire et les vCPUs vides pour la part propre à l'instantané : au plus 8 GiB et 4 vCPUs, jamais plus que ce qu'avait l'hôte. Les disques sont dimensionnés d'après le contenu de l'instantané.",
+      "network": "Réseau",
+      "networkHelp": "Un réseau libvirt de l'hôte hyperviseur, ou bridge:NAME. Le nouvel hôte doit pouvoir y joindre l'hôte de stockage et SysManage.",
+      "start": "Cloner"
     }
   },
   "cloudBackup": {

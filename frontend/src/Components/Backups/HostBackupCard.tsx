@@ -41,6 +41,7 @@ import EquipForBackup from './EquipForBackup';
 import StorageReachNote from './StorageReachNote';
 import { VerificationLine } from './VerificationStatus';
 import { LegalHoldButton } from './BackupLegalHolds';
+import { CloneToVmButton } from './CloneToVmDialog';
 import { HostOffsite } from './BackupOffsite';
 import { HostMove } from './BackupMove';
 
@@ -69,6 +70,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
     const [data, setData] = useState<HostBackup | null>(null);
     const [canManage, setCanManage] = useState(false);
     const [canRestore, setCanRestore] = useState(false);
+    const [canClone, setCanClone] = useState(false);
     const [editing, setEditing] = useState(false);
     const [restoring, setRestoring] = useState(false);
     const [changes, setChanges] = useState(false);
@@ -84,10 +86,12 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
 
     useEffect(() => {
         void load();
-        Promise.all([hasPermission(SecurityRoles.MANAGE_BACKUPS), hasPermission(SecurityRoles.RESTORE_FILES)])
-            .then(([manage, restore]) => {
+        Promise.all([hasPermission(SecurityRoles.MANAGE_BACKUPS), hasPermission(SecurityRoles.RESTORE_FILES),
+            hasPermission(SecurityRoles.CREATE_CHILD_HOST)])
+            .then(([manage, restore, child]) => {
                 setCanManage(manage);
                 setCanRestore(restore);
+                setCanClone(restore && child);
             })
             .catch(() => undefined);
     }, [load]);
@@ -208,6 +212,9 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                         <Button size="small" onClick={() => setRestoring(true)} disabled={unreachable(data)}>
                             {t('backups.hosts.restore', 'Restore files')}
                         </Button>
+                    )}
+                    {canClone && data.snapshot_count > 0 && (
+                        <CloneToVmButton hostId={hostId} fqdn={data.fqdn} onStarted={() => void load()} />
                     )}
                     <Button size="small" onClick={() => void navigate('/backups')}>
                         {t('backups.card.open', 'All backups')}
