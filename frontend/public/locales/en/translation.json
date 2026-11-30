@@ -5597,7 +5597,7 @@
       "needsServerPolicy": "This host is the SysManage server, backed up as an ordinary host: its database is stopped for each backup, and OpenBAO's unseal key is copied into it. Configure backs it up as the server instead."
     },
     "coverage": {
-      "filesOnly": "Files only",
+      "filesAndList": "Files and package list (reinstall by hand)",
       "full": "Full (files and packages)",
       "unsupported": "Not supported"
     },

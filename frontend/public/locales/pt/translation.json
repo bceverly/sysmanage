@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Este host é o servidor SysManage, copiado como um host comum: seu banco de dados é parado a cada backup, e a chave de desselagem do OpenBAO é copiada para ele. Configurar faz o backup dele como servidor."
     },
     "coverage": {
-      "filesOnly": "Somente arquivos",
       "full": "Completa (arquivos e pacotes)",
-      "unsupported": "Não suportado"
+      "unsupported": "Não suportado",
+      "filesAndList": "Arquivos e lista de pacotes (reinstalação manual)"
     },
     "empty": "Ainda não há hosts aprovados.",
     "hosts": {

@@ -35,7 +35,7 @@ export const BACKUP_STATUS_ORDER: BackupStatus[] = [
   "no_policy",
 ];
 
-export type Coverage = "full" | "files_only" | "unsupported";
+export type Coverage = "full" | "files_and_list" | "unsupported";
 export type SealMode = "none" | "zfs_snapshot" | "btrfs_snapshot";
 /** Worst first, as the server orders them. */
 export type TargetWarning =

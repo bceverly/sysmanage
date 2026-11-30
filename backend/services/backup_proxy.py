@@ -50,8 +50,9 @@ DEFAULT_PORT = 8443
 # and capture into one through it (3.2.0.0).
 REMOTE_ABILITY = "remote_repository"
 REMOTE_CAPTURE = "remote_capture"
-# Platforms with no NFSv4 client: they back up through the proxy alone.
-PROXY_ONLY_PLATFORMS = ("OpenBSD", "NetBSD")
+# Platforms with no NFSv4 client: they back up through the proxy alone
+# (Windows: restate runs there, but the agent never mounts NFS).
+PROXY_ONLY_PLATFORMS = ("OpenBSD", "NetBSD", "Windows")
 # What the agent of a Linux host with no NFS client reports when its restate
 # captures through the proxy: it backs up that way alone, too.
 PROXY_ONLY_CAPABILITY = "backup_proxy_only"

@@ -119,10 +119,14 @@ const PACKAGE_MANAGER_OPTIONS = [
 // of them -- including any added after the profile was saved.  An explicit
 // list saved with every box ticked left new ones switched off (Bryan,
 // 2026-11-30), so ticking them all (or none) saves no list, and a profile
-// with no list opens with every box ticked.
-const ALL_MANAGERS = (): string[] => [...PACKAGE_MANAGER_OPTIONS];
+// with no list opens with every box ticked.  Firmware is the exception: the
+// engine applies fwupd only when a list names it, so "all" means every
+// manager but fwupd, and ticking fwupd keeps an explicit list.
+const FIRMWARE = 'fwupd';
+const ALL_MANAGERS = (): string[] => PACKAGE_MANAGER_OPTIONS.filter((pm) => pm !== FIRMWARE);
 const isAll = (selected: readonly string[]): boolean =>
-  selected.length === 0 || PACKAGE_MANAGER_OPTIONS.every((pm) => selected.includes(pm));
+  selected.length === 0 ||
+  (!selected.includes(FIRMWARE) && ALL_MANAGERS().every((pm) => selected.includes(pm)));
 export const managersForSave = (selected: readonly string[]): string[] =>
   isAll(selected) ? [] : [...selected];
 

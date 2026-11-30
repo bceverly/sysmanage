@@ -45,8 +45,12 @@ from backend.services import backup_tick
 from backend.services import queue_clock
 
 OVERDUE_GRACE = timedelta(hours=1)
+# Before restate said which package managers a restore reinstalls (and for a
+# host whose restate has not been asked yet): Debian and Ubuntu, whose apt it
+# reinstalls.  Windows unless its agent can run backups (an older agent
+# cannot drive restate there).
 FULL_COVERAGE = ("ubuntu", "debian")
-UNSUPPORTED = ("windows", "macos", "darwin")
+UNSUPPORTED = ("windows",)
 
 
 def iso(value) -> Optional[str]:
@@ -97,16 +101,32 @@ def _offsite_seal(db: Session, target: models.BackupTarget) -> Optional[Dict[str
     }
 
 
-def coverage(host: models.Host) -> str:
-    """``full`` (files plus the package baseline restate restores from),
-    ``files_only``, or ``unsupported`` (restate has no driver there)."""
+def _backs_up(host: models.Host) -> bool:
+    """This host's agent can run backups here (it advertises the capability,
+    and a proxy-only host's target is on the proxy)."""
+    return jobs.equipped(host)[0]
+
+
+def coverage(host: models.Host, policy: Optional[models.BackupPolicy] = None) -> str:
+    """``full`` (files, and a restore reinstalls the packages),
+    ``files_and_list`` (files, and the package list for a person to
+    reinstall from), or ``unsupported`` (restate has no driver there).
+
+    From what the host's own restate reports when it has (``reinstall`` /
+    ``package_list``, restate 3.5.0.4); otherwise from the OS's name.  macOS
+    was "unsupported" here long after its backups worked (2026-11-30)."""
+    found = set(jobs.abilities(policy)) if policy is not None else set()
+    if "reinstall" in found:
+        return "full"
+    if "package_list" in found:
+        return "files_and_list"
     platform = (host.platform or "").lower()
-    if platform in UNSUPPORTED:
+    if platform in UNSUPPORTED and not found and not _backs_up(host):
         return "unsupported"
     release = (host.platform_release or "").lower()
     if release.startswith(FULL_COVERAGE):
         return "full"
-    return "files_only"
+    return "files_and_list"
 
 
 def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
@@ -367,7 +387,7 @@ def host_status(
         "equip_blocker": backup_equip.blocker(db, host, now),
         # Can it reach the backup storage?  None = not known (never blocks).
         "reach": backup_reach.state(db, host),
-        "coverage": coverage(host),
+        "coverage": coverage(host, policy),
         "policy": policy_dict(policy) if policy else None,
         # Where its settings come from (24.6): its own, or a tag policy.
         "policy_source": backup_tag_policies.source_of(db, policy),

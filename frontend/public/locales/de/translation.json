@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Dieser Host ist der SysManage-Server und wird wie ein gewöhnlicher Host gesichert: Seine Datenbank wird bei jeder Sicherung angehalten, und der Entsiegelungsschlüssel von OpenBAO wird mitgesichert. „Konfigurieren“ sichert ihn stattdessen als Server."
     },
     "coverage": {
-      "filesOnly": "Nur Dateien",
       "full": "Vollständig (Dateien und Pakete)",
-      "unsupported": "Nicht unterstützt"
+      "unsupported": "Nicht unterstützt",
+      "filesAndList": "Dateien und Paketliste (manuelle Neuinstallation)"
     },
     "empty": "Es gibt noch keine genehmigten Hosts.",
     "hosts": {

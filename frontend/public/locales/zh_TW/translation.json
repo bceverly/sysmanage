@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "此主機是 SysManage 伺服器，卻被當作一般主機備份：每次備份都會停止其資料庫，且 OpenBAO 的解封金鑰會被複製到備份中。「設定」會改為將其作為伺服器備份。"
     },
     "coverage": {
-      "filesOnly": "僅檔案",
       "full": "完整（檔案和套件）",
-      "unsupported": "不支援"
+      "unsupported": "不支援",
+      "filesAndList": "檔案和套件清單（手動重新安裝）"
     },
     "empty": "尚無已核准的主機。",
     "hosts": {

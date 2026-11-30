@@ -82,7 +82,7 @@ export const reasonLabel = (t: TFunction, reason: string | null): string => {
 export const coverageLabel = (t: TFunction, coverage: Coverage): string => {
     const labels: Record<Coverage, string> = {
         full: t('backups.coverage.full', 'Full (files and packages)'),
-        files_only: t('backups.coverage.filesOnly', 'Files only'),
+        files_and_list: t('backups.coverage.filesAndList', 'Files and package list (reinstall by hand)'),
         unsupported: t('backups.coverage.unsupported', 'Not supported'),
     };
     return labels[coverage] ?? coverage;

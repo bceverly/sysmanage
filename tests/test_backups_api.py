@@ -471,12 +471,31 @@ def test_status_not_equipped_and_coverage(session):
     )
     assert (
         views.coverage(SimpleNamespace(platform="FreeBSD", platform_release="14.3"))
-        == "files_only"
+        == "files_and_list"
     )
     assert (
         views.coverage(SimpleNamespace(platform="Windows", platform_release="11"))
         == "unsupported"
     )
+    # macOS backs up (25.8): never "unsupported" again (2026-11-30).
+    assert (
+        views.coverage(SimpleNamespace(platform="macOS", platform_release="15.6"))
+        == "files_and_list"
+    )
+
+
+def test_coverage_comes_from_the_hosts_own_restate():
+    # What the host's restate reports (restore_package_managers) wins over
+    # the OS's name, both ways.
+    def policy(*abilities):
+        return SimpleNamespace(host_abilities=json.dumps(list(abilities)))
+
+    ubuntu = SimpleNamespace(platform="Linux", platform_release="Ubuntu 26.04")
+    openbsd = SimpleNamespace(platform="OpenBSD", platform_release="8.0")
+    assert views.coverage(ubuntu, policy("list", "reinstall")) == "full"
+    assert views.coverage(ubuntu, policy("package_list")) == "files_and_list"
+    assert views.coverage(openbsd, policy("reinstall")) == "full"
+    assert views.coverage(openbsd, policy("list")) == "files_and_list"
 
 
 def test_a_keyless_check_is_never_verified():
@@ -731,3 +750,15 @@ async def test_space_thresholds_are_validated_and_kept(session):
             made["id"], _target_body(space_low_percent=low, space_critical_percent=critical),
             session, MANAGER,
         )) in (400, 422)  # fmt: skip
+
+
+def test_windows_backs_up_through_the_proxy_once_its_agent_can():
+    # Windows is proxy-only (no NFS), and no longer "unsupported" once its
+    # agent drives restate there (2026-11-30).
+    from backend.services import backup_proxy  # noqa: PLC0415
+
+    windows = SimpleNamespace(platform="Windows", platform_release="11")
+    assert backup_proxy.needs_proxy(windows)
+    assert views.coverage(windows) == "unsupported"  # an agent that cannot
+    abilities = SimpleNamespace(host_abilities=json.dumps(["package_list"]))
+    assert views.coverage(windows, abilities) == "files_and_list"

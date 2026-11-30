@@ -47,6 +47,11 @@ _ABILITIES = (
     # Restores and browses its off-site copy through that target's proxy
     # (27.3); the server then sends ``offsite`` in the host's configure.
     "offsite_read",
+    # Whether a restore reinstalls this host's packages (``reinstall``) or
+    # restate only lists them (``package_list``), from restate's own
+    # ``restore_package_managers`` (2026-11-30): the coverage shown.
+    "reinstall",
+    "package_list",
 )
 
 

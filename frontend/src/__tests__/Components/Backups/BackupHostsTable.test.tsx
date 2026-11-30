@@ -122,8 +122,8 @@ describe("BackupHostsTable", () => {
   });
 
   test("coverage shows only when it is not full", () => {
-    show([host(), host({ host_id: "h2", fqdn: "files.lab", coverage: "files_only" })]);
-    expect(screen.getAllByRole("img", { name: "Files only" })).toHaveLength(1);
+    show([host(), host({ host_id: "h2", fqdn: "files.lab", coverage: "files_and_list" })]);
+    expect(screen.getAllByRole("img", { name: "Files and package list (reinstall by hand)" })).toHaveLength(1);
     expect(screen.queryByText("Full (files and packages)")).not.toBeInTheDocument();
   });
 

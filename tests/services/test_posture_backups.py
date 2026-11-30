@@ -43,11 +43,16 @@ def _counts(row):
 def test_a_host_restate_can_back_up_needs_an_enabled_policy(session):
     s = _setup(session)
     bare = _host(session, fqdn="bare.lab")
+    # Windows has no backups yet, so it is not a gap; macOS does since 25.8
+    # and is counted (it was skipped here as "unsupported" until 2026-11-30).
+    windows = _host(session, fqdn="win.lab")
+    windows.platform = "Windows"
     mac = _host(session, fqdn="mac.lab")
     mac.platform = "macOS"
     session.flush()
-    rows = _rows(session, [s.host, bare, mac])
-    assert _counts(rows["backup_policy"]) == (1, 1, 0)  # the Mac is not counted
+    rows = _rows(session, [s.host, bare, windows])
+    assert _counts(rows["backup_policy"]) == (1, 1, 0)  # Windows is not counted
+    assert _counts(_rows(session, [s.host, mac])["backup_policy"]) == (1, 1, 0)
     s.policy.enabled = False
     assert _counts(_rows(session, [s.host, bare])["backup_policy"]) == (0, 2, 0)
 

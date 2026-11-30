@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Este host es el servidor SysManage y se respalda como un host normal: su base de datos se detiene en cada copia de seguridad y la clave de desellado de OpenBAO se copia en ella. Configurar lo respalda como servidor en su lugar."
     },
     "coverage": {
-      "filesOnly": "Solo archivos",
       "full": "Completa (archivos y paquetes)",
-      "unsupported": "No compatible"
+      "unsupported": "No compatible",
+      "filesAndList": "Archivos y lista de paquetes (reinstalación manual)"
     },
     "empty": "Todavía no hay hosts aprobados.",
     "hosts": {

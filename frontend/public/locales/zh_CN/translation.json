@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "此主机是 SysManage 服务器，却被当作普通主机备份：每次备份都会停止其数据库，并且 OpenBAO 的解封密钥会被复制到备份中。“配置”会改为将其作为服务器备份。"
     },
     "coverage": {
-      "filesOnly": "仅文件",
       "full": "完整（文件和软件包）",
-      "unsupported": "不支持"
+      "unsupported": "不支持",
+      "filesAndList": "文件和包列表（手动重新安装）"
     },
     "empty": "还没有已批准的主机。",
     "hosts": {

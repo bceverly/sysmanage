@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Cet hôte est le serveur SysManage, sauvegardé comme un hôte ordinaire : sa base de données est arrêtée à chaque sauvegarde, et la clé de descellement d'OpenBAO y est copiée. Configurer le sauvegarde plutôt en tant que serveur."
     },
     "coverage": {
-      "filesOnly": "Fichiers uniquement",
       "full": "Complète (fichiers et paquets)",
-      "unsupported": "Non pris en charge"
+      "unsupported": "Non pris en charge",
+      "filesAndList": "Fichiers et liste des paquets (réinstallation manuelle)"
     },
     "empty": "Il n'y a encore aucun hôte approuvé.",
     "hosts": {

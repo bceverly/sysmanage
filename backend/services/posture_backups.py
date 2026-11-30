@@ -54,7 +54,7 @@ def _naive(when: Optional[datetime]) -> Optional[datetime]:
 
 
 def _policy_state(host, policy) -> Optional[str]:
-    if views.coverage(host) == "unsupported":
+    if views.coverage(host, policy) == "unsupported":
         return None  # restate cannot back it up: not a gap
     return "ok" if policy is not None and policy.enabled else "failing"
 

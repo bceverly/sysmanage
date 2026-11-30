@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "이 호스트는 SysManage 서버인데 일반 호스트로 백업되고 있습니다. 백업할 때마다 데이터베이스가 중지되고 OpenBAO의 봉인 해제 키가 백업에 복사됩니다. 구성을 사용하면 대신 서버로 백업됩니다."
     },
     "coverage": {
-      "filesOnly": "파일만",
       "full": "전체 (파일 및 패키지)",
-      "unsupported": "지원되지 않음"
+      "unsupported": "지원되지 않음",
+      "filesAndList": "파일 및 패키지 목록 (수동으로 재설치)"
     },
     "empty": "아직 승인된 호스트가 없습니다.",
     "hosts": {

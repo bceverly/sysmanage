@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Questo host è il server SysManage, sottoposto a backup come un host ordinario: il suo database viene arrestato a ogni backup e la chiave di unseal di OpenBAO vi viene copiata. Configura ne esegue invece il backup come server."
     },
     "coverage": {
-      "filesOnly": "Solo file",
       "full": "Completa (file e pacchetti)",
-      "unsupported": "Non supportato"
+      "unsupported": "Non supportato",
+      "filesAndList": "File ed elenco dei pacchetti (reinstallazione manuale)"
     },
     "empty": "Non ci sono ancora host approvati.",
     "hosts": {

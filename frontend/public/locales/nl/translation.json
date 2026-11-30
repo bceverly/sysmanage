@@ -5597,9 +5597,9 @@
       "needsServerPolicy": "Deze host is de SysManage-server en wordt als een gewone host geback-upt: de database wordt bij elke back-up gestopt en de ontzegelingssleutel van OpenBAO wordt erin gekopieerd. Configureren maakt er in plaats daarvan een back-up van als server."
     },
     "coverage": {
-      "filesOnly": "Alleen bestanden",
       "full": "Volledig (bestanden en pakketten)",
-      "unsupported": "Niet ondersteund"
+      "unsupported": "Niet ondersteund",
+      "filesAndList": "Bestanden en pakketlijst (handmatig opnieuw installeren)"
     },
     "empty": "Er zijn nog geen goedgekeurde hosts.",
     "hosts": {

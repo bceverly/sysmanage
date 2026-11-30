@@ -10,11 +10,16 @@ import { describe, expect, it } from 'vitest';
 import { managersForSave } from '../../Components/UpgradeProfilesSettings';
 
 describe('managersForSave', () => {
-    it('saves every box ticked as no list', () => {
-        const all = ['apt', 'dnf', 'yum', 'zypper', 'pacman', 'apk', 'pkg', 'pkg_add', 'syspatch',
-            'pkgin', 'snap', 'flatpak', 'fwupd', 'homebrew', 'brew', 'macports', 'mac_app_store',
-            'mas', 'winget', 'chocolatey', 'scoop', 'microsoft_store', 'Windows Update'];
-        expect(managersForSave(all)).toEqual([]);
+    const allButFirmware = ['apt', 'dnf', 'yum', 'zypper', 'pacman', 'apk', 'pkg', 'pkg_add',
+        'syspatch', 'pkgin', 'snap', 'flatpak', 'homebrew', 'brew', 'macports', 'mac_app_store',
+        'mas', 'winget', 'chocolatey', 'scoop', 'microsoft_store', 'Windows Update'];
+
+    it('saves every manager but firmware as no list', () => {
+        expect(managersForSave(allButFirmware)).toEqual([]);
+    });
+
+    it('keeps an explicit list when firmware is ticked (the engine applies fwupd only when named)', () => {
+        expect(managersForSave([...allButFirmware, 'fwupd'])).toEqual([...allButFirmware, 'fwupd']);
     });
 
     it('saves none ticked as no list', () => {
