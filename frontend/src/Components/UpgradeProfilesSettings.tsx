@@ -83,6 +83,12 @@ const AUTO_DEFAULTS = {
   rollout_stages: [] as RolloutStageInput[],
 };
 
+// Every name an agent reports updates under (OS release upgrades aside,
+// which a profile never applies).  The list stopped at Linux, Homebrew and
+// Windows' winget/Chocolatey, so a profile could not include OpenBSD's
+// syspatch and pkg_add, NetBSD's pkgin, Windows Update or the Mac App Store,
+// and their security patches were skipped (production, 2026-11-30).
+// ``brew`` is kept for profiles saved with it; agents report ``homebrew``.
 const PACKAGE_MANAGER_OPTIONS = [
   'apt',
   'dnf',
@@ -91,12 +97,34 @@ const PACKAGE_MANAGER_OPTIONS = [
   'pacman',
   'apk',
   'pkg',
+  'pkg_add',
+  'syspatch',
+  'pkgin',
   'snap',
   'flatpak',
+  'fwupd',
+  'homebrew',
   'brew',
+  'macports',
+  'mac_app_store',
+  'mas',
   'winget',
   'chocolatey',
+  'scoop',
+  'microsoft_store',
+  'Windows Update',
 ];
+
+// "Every package manager" is saved as NO list, which the engine reads as all
+// of them -- including any added after the profile was saved.  An explicit
+// list saved with every box ticked left new ones switched off (Bryan,
+// 2026-11-30), so ticking them all (or none) saves no list, and a profile
+// with no list opens with every box ticked.
+const ALL_MANAGERS = (): string[] => [...PACKAGE_MANAGER_OPTIONS];
+const isAll = (selected: readonly string[]): boolean =>
+  selected.length === 0 || PACKAGE_MANAGER_OPTIONS.every((pm) => selected.includes(pm));
+export const managersForSave = (selected: readonly string[]): string[] =>
+  isAll(selected) ? [] : [...selected];
 
 const UpgradeProfilesSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -168,7 +196,7 @@ const UpgradeProfilesSettings: React.FC = () => {
       cron: '0 3 * * *',
       enabled: true,
       security_only: false,
-      package_managers: [],
+      package_managers: ALL_MANAGERS(),
       staggered_window_min: 0,
       tag_id: '',
       ...AUTO_DEFAULTS,
@@ -183,7 +211,7 @@ const UpgradeProfilesSettings: React.FC = () => {
       cron: p.cron,
       enabled: p.enabled,
       security_only: p.security_only,
-      package_managers: p.package_managers ?? [],
+      package_managers: p.package_managers?.length ? p.package_managers : ALL_MANAGERS(),
       staggered_window_min: p.staggered_window_min,
       tag_id: p.tag_id ?? '',
       auto_apply: Boolean(p.auto_apply),
@@ -244,7 +272,7 @@ const UpgradeProfilesSettings: React.FC = () => {
       cron: form.cron.trim(),
       enabled: form.enabled,
       security_only: form.security_only,
-      package_managers: form.package_managers.length ? form.package_managers : null,
+      package_managers: managersForSave(form.package_managers),
       staggered_window_min: form.staggered_window_min,
       tag_id: form.tag_id || null,
       auto_apply: form.auto_apply,
@@ -610,7 +638,11 @@ const UpgradeProfilesSettings: React.FC = () => {
                         : e.target.value,
                   })
                 }
-                renderValue={(selected) => (selected as readonly string[]).join(', ')}
+                renderValue={(selected) =>
+                  isAll(selected as readonly string[])
+                    ? t('updates.filters.allManagers', 'All Package Managers')
+                    : (selected as readonly string[]).join(', ')
+                }
               >
                 {PACKAGE_MANAGER_OPTIONS.map((pm) => (
                   <MenuItem key={pm} value={pm}>

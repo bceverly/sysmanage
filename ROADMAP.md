@@ -15510,7 +15510,7 @@ Flatpak runtimes, package caches.
 #### 28.6 Supply chain and updates (all editions)
 
 - [ ] **Agent and server packages:** signed in every channel, signatures checked by the self-upgrade path, no download over plain HTTP, and the server unable to make an agent install a package from an arbitrary URL without the host's own consent
-- [ ] **Pro+ engine bundles:** their signature check reviewed end to end (who holds the key, what happens on a mismatch, downgrade protection)
+- [ ] **Pro+ engine bundles:** their signature check reviewed end to end (who holds the key, what happens on a mismatch, downgrade protection) -- the whole distribution chain behind them is 28.14
 - [ ] **Dependencies:** pinned with hashes where the toolchain allows, an SBOM per release, and a known-vulnerability scan that fails the build (the existing safety / pip-audit / npm audit gates reviewed for coverage)
 - [ ] **Build and CI:** release workflows' secrets and permissions reviewed (least-privilege tokens, no secrets to pull-request builds, pinned actions)
 
@@ -15808,6 +15808,159 @@ review.
 - [ ] **Linked from sysmanage-docs** (the evaluate pages and the security
       section), with the PDFs published beside them
 
+#### 28.14 The engine distribution chain: license server and R2 (Pro+ / Enterprise) (added 2026-11-30, Bryan)
+
+Bryan, 2026-11-30: a deep dive into the security of our objects on the
+license server and in the R2 bucket -- "that would be a nice way for an
+attacker to infiltrate a system."  Every licensed SysManage server downloads
+compiled engines (native code it loads into its own process, which commands
+the whole fleet) and signed plugin bundles (JavaScript it serves to every
+admin's browser) from this chain.  Whoever can put a file into it, or swap one
+on the way, runs code on every customer's server.  The 28.1 threat model gets
+this path as its own attacker model, and this section proves it is closed.
+
+What the chain is today (to be confirmed, not assumed): build boxes (gdr-t14,
+the macOS, Windows and BSD build machines, and the CI publish in
+`.github/workflows/build-modules.yml`) hold a read-write R2 key in their rclone
+config and push `storage/modules` to the private bucket
+`sysmanage-proplus-artifacts` with `make publish-modules` (additive,
+`--ignore-existing`, plus `INDEX.json`); the license server
+(license.sysmanage.org) pulls with a read-only key in `sudo make update`,
+registers each file's hash, and serves downloads either by signed R2 redirect
+(`modules.redirect`) or by streaming (`X-Module-Direct: 1`); a customer's
+server checks `MANIFEST.json` / `MANIFEST.sig` and the plugin signatures,
+then unpacks into `/var/lib/sysmanage/modules` and loads the `.so`.  The
+license server also runs a full Professional+ source checkout under
+`/opt/sysmanage-professional-plus`.
+
+- [ ] **Inventory every key and who holds it:** each R2 API token (builder
+      read-write, license-server read-only, any CI secret), its scope (bucket,
+      prefix, read / write / delete / list), where it is stored on each box and
+      with what file mode, who can read it, and when it was last rotated; the
+      engine and plugin signing keys (where the private halves live -- a build
+      box, OpenBAO, an HSM, a CI secret), the license-signing key, and the
+      license server's TLS key.  Written down as one table; anything broader
+      than its purpose narrowed (for example a builder key that can delete or
+      overwrite, or a read key that can list other buckets)
+- [ ] **The signing key is not on the machines that publish:** if a build
+      box's compromise gives both the R2 write key and the signing key, an
+      attacker can publish a valid malicious engine.  Decide and implement
+      where signing happens (an offline or OpenBAO-held key, a separate
+      signing step Bryan runs, or CI-held keys behind a protected environment)
+      so that the R2 write key alone is never enough
+- [ ] **Verification on the customer's server, end to end:** read the code
+      path from download to `import` -- the manifest signature and the hash of
+      every file in the bundle checked BEFORE anything is unpacked or loaded;
+      the public key pinned in the server package (not fetched); a missing,
+      unsigned or mismatched bundle refused and logged, never loaded "with a
+      warning"; tar extraction safe against `..`, absolute paths, symlinks and
+      hard links; the modules directory owned and moded so only the server's
+      updater writes it.  A test for each refusal
+- [ ] **Downgrade and replay:** a signed but OLD engine (one with a known
+      vulnerability) served as "latest" must be refused -- the manifest carries
+      the version and a minimum version, and a server never moves backwards
+      without an operator's explicit choice.  The same for plugin bundles
+- [ ] **Wrong engine, wrong platform, wrong tenant:** a validly signed bundle
+      for a different engine name, platform, architecture or license tier
+      cannot be installed in another's place (the signed manifest names what
+      it is for)
+- [ ] **The license server itself:** its exposed surface (nginx, the API,
+      SSH), OS and package patching, who can log in and how (keys only, MFA
+      where possible), the `/opt/sysmanage-professional-plus` checkout (why
+      full source is there, who can write it, whether a `git pull` of a
+      tampered branch would be served), what `sudo make update` runs as root,
+      its own backups and restore, and its logs and alerts (a new engine
+      version registered, an unusual download pattern, a failed signature)
+- [ ] **Download authorization:** license checks on every download endpoint
+      (a revoked or expired license cannot fetch new engines; one license
+      cannot fetch another tier's engines), signed redirect URLs short-lived
+      and scoped to one object, rate limits, and no endpoint that lists or
+      reads arbitrary paths (path traversal on `download-plugin/<engine>/<ver>`)
+- [ ] **The bucket:** private (no public URL, no custom domain), versioning
+      or object lock so a published version can never be silently replaced
+      even with the write key, lifecycle rules reviewed, Cloudflare account
+      access (who, MFA, API tokens on the account itself) and its audit log
+      checked; `make prune-modules` cannot remove a version servers still need
+- [ ] **Integrity monitoring:** a scheduled job (outside the build boxes)
+      that compares every published object's hash with what the license
+      server registered and what was signed, and alerts on any difference or
+      any object that appeared without a matching publish
+- [ ] **Build boxes and CI:** what a compromised build box or a malicious
+      pull request can reach (R2 write, signing, the license server); CI
+      publish jobs restricted to protected branches and tags, pinned actions,
+      secrets unavailable to forks; build provenance recorded per artifact
+      (which box, which commit, which toolchain) and, where the toolchain
+      allows, reproducible builds that a second box can confirm
+- [ ] **Air-gapped servers:** the same verification when engines arrive on
+      removable media or through the air-gap repository (an operator cannot be
+      tricked into importing an unsigned or downgraded bundle)
+- [ ] **Red-team it (with 28.8):** in the lab, try to get a modified engine
+      and a modified plugin bundle onto a lab server -- with the builder R2
+      key only, with read access to the license server, by replaying an old
+      signed version, and by a man in the middle between server and license
+      server -- and record what each achieved before and after this section
+- [ ] **Incident runbook (with 28.9):** a leaked R2 key, a leaked signing key,
+      a compromised license server or build box: what to revoke and rotate,
+      how to tell which servers loaded what, and how to push a clean version
+      everywhere
+
+#### 28.15 Engine updates without outages: the license server and the servers that pull from it (Pro+ / Enterprise) (added 2026-11-30, Bryan)
+
+Seen on 2026-11-30 while shipping vuln_engine 2.0.42 and malware_engine
+1.0.2.  The license server (1 CPU, 1 GB of memory) ran three update paths at
+once: Bryan's `sudo make update`, the `sysmanage-pro-module-sync` timer
+(`make sync-modules`: kept versions only) and root's 15-minute cron
+`scripts/pull-register.sh`, which copied the WHOLE bucket (2.9 GiB, 7,632
+files, every version back to av_management_engine 0.2.10) into the
+`~/dev` checkout and re-registered all of it.  Load sat near 20 with 1.2 GB of
+swap in use, `register_modules.py` held a transaction open for minutes, the
+API answered 502 for minutes after each restart, and uvicorn killed a
+replacement worker every 5 s (its health check timed out).  Production,
+restarted during those gaps, could not fetch its plugins and started on its
+old engines; it downloaded the new ones minutes later but kept running the
+old ones (an imported engine is not replaced until the process restarts),
+and its scans said so only through `scanner_version`.  It took three
+production restarts to load one release.
+
+- [x] **Worker health check (2026-11-30):** `--timeout-worker-healthcheck 30`
+      in `systemd/sysmanage-professional-plus.service`; installed by hand on
+      the license server (`make update` does not install this unit -- see the
+      next item)
+- [ ] **One update path, never two at once:** decide between the cron
+      script, the module-sync timer and `make update` (and what each is for),
+      remove the overlap, and hold one lock across pull, register and restart
+      so a second run waits or exits.  `make update` installs every unit the
+      license server runs, not just the module-sync ones
+- [ ] **Pull and register only what is new:** the same keep rule as
+      `sync-modules` everywhere (newest per engine / platform / architecture
+      plus what servers still need), only files the server lacks, and
+      `register_modules.py` registering only new files in short transactions;
+      a re-run on an up-to-date server does nothing
+- [ ] **Bounded load:** rclone parallelism and bandwidth suited to the box
+      (not `--transfers 8 --checkers 16` on one CPU), the pull run at a lower
+      CPU and I/O priority (`nice` / `ionice`, or systemd `CPUWeight` /
+      `IOWeight`), and the API kept responsive while it runs -- proven by a
+      publish of a new engine with the API timed during the pull
+- [ ] **Right-size the license server:** measure memory and CPU during a
+      publish after the fixes above; resize the droplet or drop to fewer
+      workers if it still swaps (4 workers on 1 CPU today)
+- [ ] **Restarts without a gap:** the API answers within seconds of a
+      restart (no multi-minute startup), or nginx serves a retryable `503`
+      with `Retry-After` instead of a bare 502
+- [ ] **A customer's server never starts on stale engines by accident:** the
+      startup update retries for a bounded time (with backoff) when the
+      license server answers 502 / 503 or times out, before engines load; if
+      it gives up, it says so plainly in the log and in the UI
+- [ ] **"Restart needed" when a newer engine arrives after startup:** the
+      server records which engine versions it LOADED versus which are on
+      disk; a newer one on disk raises a visible notice (the Pro+ status
+      page, the log, an alert) naming the engines and the restart that loads
+      them, instead of running the old code silently
+- [ ] **Proof:** publish an engine, run the license server's update path
+      while timing its API, and restart a lab server during it: the API never
+      502s, the lab server loads the new engine on its first restart, and a
+      server that downloaded after startup shows the notice
+
 ### Exit Criteria
 
 - [ ] The command inventory (28.1) is complete, generated, and every entry has a reviewed handler (28.2)
@@ -15836,6 +15989,8 @@ review.
 
 - [ ] **Ransomware resilience and the setup wizard (28.12):** a new installation opens in the wizard, Next through it yields a safe installation with backups scheduled per tier, the readiness scorecard reads real state, and the lab encryption test is detected, frozen and restored from the last clean point within its RTO
 - [ ] **Marketing one-pagers (28.13):** the three PDFs built by one make target from their Markdown masters, each fitting one page, every claim backed by the docs or the product, and linked from sysmanage-docs
+- [ ] **Engine updates without outages (28.15):** one update path with a lock, only new files pulled and registered, the license server's API responsive throughout a publish, and a customer's server that either loads the new engines on its first restart or says a restart is needed
+- [ ] **Engine distribution chain (28.14):** every key inventoried and narrowed, the signing key off the publishing machines, a customer's server proven to refuse a tampered, unsigned, downgraded or wrong-target bundle (one test each), and the red-team attempts recorded as contained
 - [ ] **Database schema quality (28.11):** tbls lint mandatory in CI for foreign-key indexes and duplicate relations with zero findings, the comment ratchet in place, and the Database reference category live on sysmanage.org for the release this phase ships
 - [ ] **Phase exit gate** (see [Phase Exit Gate](#phase-exit-gate-mandatory-final-item-for-every-phase)): all tests pass · lint issue-free · no performance regressions · SonarQube scans issue-free
 

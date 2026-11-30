@@ -14,6 +14,7 @@ import type { TFunction } from 'i18next';
 import type { BackupHost } from '../../Services/backups';
 import {
     formatBytes,
+    formatCount,
     heldNote,
     reachLabel,
     reachMessage,
@@ -50,7 +51,7 @@ const Progress: React.FC<{ row: BackupHost }> = ({ row }) => {
                 <Typography variant="caption" color="text.secondary" sx={ONE_LINE}>
                     {progress
                         ? t('backups.hosts.progress', '{{paths}} paths, {{size}} read', {
-                              paths: progress.paths ?? 0,
+                              paths: formatCount(progress.paths),
                               size: formatBytes(progress.read_bytes ?? 0),
                           })
                         : t('backups.run.queued', 'Queued')}

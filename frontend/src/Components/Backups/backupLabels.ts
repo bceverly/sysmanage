@@ -141,14 +141,22 @@ export const runStatusColor = (status: string): ChipColor => {
     return 'info';
 };
 
+// In the user's chosen locale: "276,28 GB" in German, not "276.28 GB".
+const fixed = (value: number, digits: number): string =>
+    value.toLocaleString(appLocale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
 export const formatBytes = (bytes: number | null | undefined): string => {
     if (bytes == null) return '--';
     if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
-    if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-    if (bytes < 1024 ** 4) return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
-    return `${(bytes / 1024 ** 4).toFixed(2)} TB`;
+    if (bytes < 1024 ** 2) return `${fixed(bytes / 1024, 1)} KB`;
+    if (bytes < 1024 ** 3) return `${fixed(bytes / 1024 ** 2, 1)} MB`;
+    if (bytes < 1024 ** 4) return `${fixed(bytes / 1024 ** 3, 2)} GB`;
+    return `${fixed(bytes / 1024 ** 4, 2)} TB`;
 };
+
+/** A count with the locale's grouping: "2,032,692" (or "2.032.692"). */
+export const formatCount = (value: number | null | undefined): string =>
+    (value ?? 0).toLocaleString(appLocale());
 
 export const formatTime = (iso: string | null | undefined): string => {
     if (!iso) return '--';
