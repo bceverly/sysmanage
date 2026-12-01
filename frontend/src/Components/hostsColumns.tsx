@@ -163,12 +163,14 @@ export function buildHostColumns({
                             />
                         )}
                         {row.reboot_required && (
-                            <Chip
-                                label={t('hosts.rebootRequired')}
-                                color="error"
-                                size="small"
-                                variant="outlined"
-                            />
+                            <Tooltip title={row.reboot_required_reason ?? ''}>
+                                <Chip
+                                    label={t('hosts.rebootRequired')}
+                                    color="error"
+                                    size="small"
+                                    variant="outlined"
+                                />
+                            </Tooltip>
                         )}
                         {row.package_manager_needs_repair && (
                             <Tooltip title={row.package_manager_repair_reason ?? ''}>

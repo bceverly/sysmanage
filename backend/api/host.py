@@ -50,7 +50,7 @@ from backend.i18n import _
 from backend.persistence import db, models
 from backend.security import agent_identity, agent_mtls
 from backend.security.roles import SecurityRoles
-from backend.services import disk_space
+from backend.services import disk_space, reboot_context
 from backend.services import agent_self_update_loss, maintenance_window_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
@@ -140,9 +140,9 @@ class HostRegistrationLegacy(BaseModel):
 # Copied as they are from the host row into every host view.
 _PLATFORM_FIELDS = (
     "platform", "platform_release", "platform_version", "machine_architecture",
-    "processor", "cpu_vendor", "cpu_model", "cpu_cores", "cpu_threads",
+    "processor", "cpu_vendor", "cpu_model", "cpu_cores", "cpu_threads", "reboot_required",
     "cpu_frequency_mhz", "memory_total_mb", "swap_total_mb", "reboot_unsafe_reason",
-    "boot_unlock_required", "boot_unlock_method",  # a disk passphrase at boot (2026-12-01)
+    "reboot_required_reason", "boot_unlock_required", "boot_unlock_method",  # 2026-12-01
 )  # fmt: skip
 
 
@@ -151,7 +151,6 @@ def _hardware_fields(host) -> dict:
     it needs a reboot or its package manager a repair (2026-11-13)."""
     return {
         **{name: getattr(host, name, None) for name in _PLATFORM_FIELDS},
-        "reboot_required": host.reboot_required,
         "package_manager_needs_repair": bool(
             getattr(host, "package_manager_needs_repair", False)
         ),
@@ -327,6 +326,7 @@ def get_host(host_id: str, current_user: str = Depends(get_current_user)):
             "approval_status": host.approval_status,
             **_hardware_fields(host),
             **_self_update_fields(session, host),
+            **reboot_context.livepatch(session, host),  # beside the reboot flag
             "timezone": getattr(host, "timezone", None),
             "is_agent_privileged": host.is_agent_privileged,
             "agent_version": host.agent_version,

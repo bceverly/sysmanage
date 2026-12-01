@@ -94,6 +94,10 @@ type SysManageHost = {
     user_access_updated_at?: string;
     // Update management fields
     reboot_required?: boolean;
+    // Why ("Kernel X is installed; Y is running") and, on one host's page,
+    // whether Livepatch lets the reboot wait (2026-12-01).
+    reboot_required_reason?: string | null;
+    livepatch?: { patch_state?: string | null; check_state?: string | null; kernel?: string | null } | null;
     reboot_required_updated_at?: string;
     /** Package manager needs repair (2026-11-13): an interrupted dpkg, broken
      *  dependencies -- every update fails until it is fixed. */
