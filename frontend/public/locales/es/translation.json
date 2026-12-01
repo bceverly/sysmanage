@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "Están seleccionadas las {{count}} actualizaciones de todas las páginas.",
     "allMatchingSelected_one": "Están seleccionadas las {{count}} actualizaciones de todas las páginas.",
     "allMatchingSelected_other": "Están seleccionadas las {{count}} actualizaciones de todas las páginas.",
-    "clearSelection": "Borrar la selección"
+    "clearSelection": "Borrar la selección",
+    "waiting": {
+      "behind": "[FALTANTE:updates.waiting.behind]",
+      "behindSince": "[FALTANTE:updates.waiting.behindSince]",
+      "installing": "Instalando",
+      "installingHint": "Este host está instalando actualizaciones ahora.",
+      "label": "Esperando",
+      "queued": "En cola para este host; su agente lo iniciará a continuación.",
+      "task": {
+        "backup": "una copia de seguridad",
+        "backupConfigure": "una configuración de copia de seguridad",
+        "deployment": "un despliegue de software",
+        "malwareScan": "un escaneo de malware",
+        "other": "otra tarea",
+        "packages": "un inventario de paquetes",
+        "queryPack": "un paquete de consultas"
+      },
+      "unknown": "Enviado a este host; su agente no ha indicado qué está haciendo."
+    }
   },
   "upgradeProfiles": {
     "add": "Agregar Perfil",

@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "すべてのページの {{count}} 件の更新がすべて選択されています。",
     "allMatchingSelected_one": "すべてのページの {{count}} 件の更新がすべて選択されています。",
     "allMatchingSelected_other": "すべてのページの {{count}} 件の更新がすべて選択されています。",
-    "clearSelection": "選択を解除"
+    "clearSelection": "選択を解除",
+    "waiting": {
+      "behind": "[MISSING:updates.waiting.behind] 遅れています",
+      "behindSince": "[MISSING:updates.waiting.behindSince] 以来遅れています",
+      "installing": "インストール中",
+      "installingHint": "このホストは現在更新をインストールしています。",
+      "label": "待機中",
+      "queued": "このホストにキューされています。そのエージェントが次に開始します。",
+      "task": {
+        "backup": "バックアップ",
+        "backupConfigure": "バックアップ構成",
+        "deployment": "ソフトウェアデプロイメント",
+        "malwareScan": "マルウェアスキャン",
+        "other": "別のタスク",
+        "packages": "パッケージインベントリ",
+        "queryPack": "クエリパック"
+      },
+      "unknown": "このホストに送信されました。そのエージェントは何をしているかを示していません。"
+    }
   },
   "upgradeProfiles": {
     "add": "プロファイルを追加",

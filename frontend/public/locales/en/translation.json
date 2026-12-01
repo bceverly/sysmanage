@@ -3826,7 +3826,25 @@
     "allMatchingSelected": "All {{count}} updates on every page are selected.",
     "allMatchingSelected_one": "All {{count}} updates on every page are selected.",
     "allMatchingSelected_other": "All {{count}} updates on every page are selected.",
-    "clearSelection": "Clear selection"
+    "clearSelection": "Clear selection",
+    "waiting": {
+      "behind": "[MISSING:updates.waiting.behind]",
+      "behindSince": "[MISSING:updates.waiting.behindSince]",
+      "installing": "Installing",
+      "installingHint": "This host is installing updates now.",
+      "label": "Waiting",
+      "queued": "Queued for this host; its agent will start it next.",
+      "task": {
+        "backup": "a backup",
+        "backupConfigure": "a backup configuration",
+        "deployment": "a software deployment",
+        "malwareScan": "a malware scan",
+        "other": "another task",
+        "packages": "a package inventory",
+        "queryPack": "a query pack"
+      },
+      "unknown": "Sent to this host; its agent has not said what it is doing."
+    }
   },
   "upgradeProfiles": {
     "add": "Add Profile",

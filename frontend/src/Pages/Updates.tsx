@@ -29,6 +29,7 @@ import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
 import './css/Updates.css';
 import PackageManagerRepairNotice from '../Components/PackageManagerRepairNotice';
 import DiskSpaceNotice from '../Components/DiskSpaceNotice';
+import UpdateWaitingPill from '../Components/UpdateWaitingPill';
 
 interface SelectedUpdate {
   hostId: string;
@@ -555,6 +556,7 @@ const Updates: React.FC = () => {
     if (localStatus) {
       switch (localStatus.status) {
         case 'pending':
+          if (update.waiting) return <UpdateWaitingPill waiting={update.waiting} />;
           return <span className="updates__status-pill pending">{t('updates.status.pending', 'Update Requested')}</span>;
         case 'success':
           return <span className="updates__status-pill success">{t('updates.status.success', 'Successfully Updated')}</span>;
@@ -567,6 +569,7 @@ const Updates: React.FC = () => {
     if (update.status) {
       switch (update.status) {
         case 'updating':
+          if (update.waiting) return <UpdateWaitingPill waiting={update.waiting} />;
           return <span className="updates__status-pill pending">{t('updates.status.pending', 'Update Requested')}</span>;
         case 'completed':
         case 'success':

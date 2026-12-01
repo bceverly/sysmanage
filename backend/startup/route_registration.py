@@ -138,6 +138,7 @@ from backend.api import (
     time_sync,
     time_sync_policy,
     time_sync_resync,
+    compliance_evidence_refresh,
     package_cleanup,
     ubuntu_pro_settings,
     updates,
@@ -486,6 +487,8 @@ def register_routes(app: FastAPI):
     _include_versioned(app, machines.router, tags=["machines"])
     _include_versioned(app, time_sync.router, tags=["time-sync"])
     _include_versioned(app, time_sync_resync.router, tags=["time-sync"])
+    # Run scan asks for fresh compliance evidence first (2026-11-30).
+    _include_versioned(app, compliance_evidence_refresh.router, tags=["compliance"])
     # 27.8: old kernels and unneeded packages, removed safely.
     _include_versioned(app, package_cleanup.router, tags=["packages"])
     _include_versioned(app, time_sync_policy.router, tags=["time-sync"])

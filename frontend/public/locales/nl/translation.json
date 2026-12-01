@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "Alle {{count}} updates op alle pagina's zijn geselecteerd.",
     "allMatchingSelected_one": "Alle {{count}} updates op alle pagina's zijn geselecteerd.",
     "allMatchingSelected_other": "Alle {{count}} updates op alle pagina's zijn geselecteerd.",
-    "clearSelection": "Selectie wissen"
+    "clearSelection": "Selectie wissen",
+    "waiting": {
+      "behind": "[ONBEKEND:updates.wachten.achter]",
+      "behindSince": "[ONBEKEND:updates.wachten.achterSinds]",
+      "installing": "Installeren",
+      "installingHint": "Deze host installeert nu updates.",
+      "label": "Wachten",
+      "queued": "Gepland voor deze host; zijn agent zal het volgende starten.",
+      "task": {
+        "backup": "een backup",
+        "backupConfigure": "een backupconfiguratie",
+        "deployment": "een softwareimplementatie",
+        "malwareScan": "een malware-scan",
+        "other": "een andere taak",
+        "packages": "een pakketinventaris",
+        "queryPack": "een querypakket"
+      },
+      "unknown": "Verzonden naar deze host; zijn agent heeft niet gezegd wat hij doet."
+    }
   },
   "upgradeProfiles": {
     "add": "Profiel toevoegen",

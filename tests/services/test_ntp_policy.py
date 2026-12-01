@@ -191,6 +191,44 @@ def test_auto_resync_on_breach_is_rate_limited(session):
     assert (row.host_id, row.requested_by) == (host.id, "system:ntp-policy")
 
 
+def test_auto_resync_is_on_by_default_without_a_policy_or_engine(session):
+    # x13s ran four minutes fast with no NTP policy and nothing resynced it
+    # (production, 2026-11-30): resync is on by default, and not Pro+.
+    now = datetime.utcnow()
+    host = _host(session, LAB, clock_offset_ms=240000.0, clock_measured_at=now)
+    with patch.object(np.clock_resync, "release"), patch.object(
+        np.config_mgmt_spec_shim, "engine_module", return_value=None
+    ):
+        assert np.reconcile(session)["resynced"] == 1
+    row = session.query(models.ClockResync).one()
+    assert (row.host_id, row.requested_by) == (host.id, "system:ntp-policy")
+
+
+def test_a_healthy_clock_is_left_alone_and_gets_no_state_row(session):
+    now = datetime.utcnow()
+    _host(session, LAB, clock_offset_ms=3.0, clock_measured_at=now)
+    with patch.object(np.clock_resync, "release"):
+        assert np.reconcile(session)["resynced"] == 0
+    assert session.query(models.NtpPolicyState).count() == 0
+
+
+def test_a_policy_can_turn_auto_resync_off(session):
+    now = datetime.utcnow()
+    _host(session, LAB, clock_offset_ms=9000.0, clock_measured_at=now)
+    np.set_policy(session, "fleet", "", LAB, False, False, "admin")
+    with patch.object(np.clock_resync, "release"):
+        assert np.reconcile(session)["resynced"] == 0
+    assert session.query(models.ClockResync).count() == 0
+
+
+def test_an_unprivileged_host_is_not_resynced(session):
+    now = datetime.utcnow()
+    _host(session, LAB, clock_offset_ms=9000.0, clock_measured_at=now,
+          is_agent_privileged=False)  # fmt: skip
+    with patch.object(np.clock_resync, "release"):
+        assert np.reconcile(session)["resynced"] == 0
+
+
 def test_policy_crud(session):
     np.set_policy(session, "fleet", "", LAB, True, True, "admin")
     np.set_policy(session, "fleet", "", ["x.lab"], False, False, "admin")

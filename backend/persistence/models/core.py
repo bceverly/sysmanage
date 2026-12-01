@@ -255,6 +255,10 @@ class Host(Base):
     )
     auto_update_opt_out_reason = Column(String(1000), nullable=True)
     boot_time = Column(DateTime, nullable=True)
+    # What the agent is running for the server and what waits behind it
+    # (JSON, from the heartbeat): the Updates page's "Waiting" pill.
+    agent_activity = Column(Text, nullable=True)
+    agent_activity_at = Column(DateTime, nullable=True)
 
     # Agent privilege status
     is_agent_privileged = Column(Boolean, nullable=True, default=False)

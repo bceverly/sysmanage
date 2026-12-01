@@ -58,7 +58,8 @@ describe("NtpPolicySettings", () => {
         scope_ref: "",
         servers: ["10.0.0.1", "10.0.0.2"],
         enforce: false,
-        auto_resync: false,
+        // Auto-resync is on unless switched off (2026-11-30).
+        auto_resync: true,
       }),
     );
   });

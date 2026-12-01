@@ -48,6 +48,8 @@ def test_set_list_and_judge(client, auth_headers, session, licensed):
         "/api/v1/time-sync/ntp-policies", json=body, headers=auth_headers
     )
     assert saved.status_code == 200 and saved.json()["enforce"] is True
+    # Auto-resync is on unless the policy turns it off (2026-11-30).
+    assert saved.json()["auto_resync"] is True
     listed = client.get("/api/v1/time-sync/ntp-policies", headers=auth_headers).json()
     assert [p["servers"] for p in listed["policies"]] == [["ntp1.lab"]]
     rows = {

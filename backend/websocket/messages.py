@@ -164,6 +164,8 @@ class CommandType(str, Enum):
     RESTORE_FILE = "restore_file"
     # Phase 23.3 S5: step the host's clock through its own time service.
     RESYNC_CLOCK = "resync_clock"
+    # Compliance: send fresh evidence now, so Run scan judges the host as it is.
+    COLLECT_COMPLIANCE_EVIDENCE = "collect_compliance_evidence"
     # Phase 24: restate backups.  backup_configure installs a policy's job
     # files on the host (or the storage host); backup_run runs one of them;
     # backup_restore restores into the agent's staging directory.

@@ -97,7 +97,7 @@ const NtpPolicySettings: React.FC<Props> = ({ tags, sites }) => {
     const [ref, setRef] = useState('');
     const [servers, setServers] = useState('');
     const [enforce, setEnforce] = useState(false);
-    const [autoResync, setAutoResync] = useState(false);
+    const [autoResync, setAutoResync] = useState(true);
 
     const load = useCallback(async () => {
         try {

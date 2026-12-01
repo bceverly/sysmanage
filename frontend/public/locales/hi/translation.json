@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "सभी पृष्ठों के सभी {{count}} अपडेट चुने गए हैं।",
     "allMatchingSelected_one": "सभी पृष्ठों के सभी {{count}} अपडेट चुने गए हैं।",
     "allMatchingSelected_other": "सभी पृष्ठों के सभी {{count}} अपडेट चुने गए हैं।",
-    "clearSelection": "चयन हटाएँ"
+    "clearSelection": "चयन हटाएँ",
+    "waiting": {
+      "behind": "[गायब:updates.waiting.behind]",
+      "behindSince": "[गायब:updates.waiting.behindSince]",
+      "installing": "स्थापित करना",
+      "installingHint": "यह होस्ट अब अपडेट स्थापित कर रहा है",
+      "label": "प्रतीक्षा कर रहा है",
+      "queued": "इस होस्ट के लिए कतार में है; इसका एजेंट इसे अगले चरण में शुरू करेगा",
+      "task": {
+        "backup": "एक बैकअप",
+        "backupConfigure": "एक बैकअप कॉन्फ़िगरेशन",
+        "deployment": "एक सॉफ़्टवेयर डिप्लॉयमेंट",
+        "malwareScan": "एक मैलवेयर स्कैन",
+        "other": "एक और टास्क",
+        "packages": "एक पैकेज इनवेंटरी",
+        "queryPack": "एक क्वेरी पैक"
+      },
+      "unknown": "इस होस्ट के लिए भेजा गया; इसका एजेंट ने अभी तक यह बताया नहीं कि वह क्या कर रहा है"
+    }
   },
   "upgradeProfiles": {
     "add": "प्रोफ़ाइल जोड़ें",

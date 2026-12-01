@@ -14,12 +14,37 @@ from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
+from backend.services import agent_activity
 
 from .constants import OS_UPGRADE_PACKAGE_MANAGERS
 from .models import UpdateStatsSummary
 
+# An update sent to its host and not yet answered.
+UPDATING = "updating"
+
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def _state(update, busy) -> dict:
+    """The row's status, and -- sent to its host and not yet answered -- what
+    the host's agent is busy with (the Updates page's "Waiting" pill)."""
+    state = {"status": update.status}
+    if update.status == UPDATING:
+        state["waiting"] = busy.get(str(update.host_id)) or {
+            "running": None,
+            "reported": False,
+        }
+    return state
+
+
+def _busy_hosts(session, rows) -> dict:
+    """What each host with an update in flight is busy with."""
+    ids = {u.host_id for u, _name in rows if u.status == UPDATING}
+    if not ids:
+        return {}
+    hosts = session.query(models.Host).filter(models.Host.id.in_(ids)).all()
+    return agent_activity.waiting_for(hosts)
 
 
 @router.get("/summary")
@@ -147,11 +172,13 @@ def get_host_updates(
 
             # Convert to dict format
             update_list = []
+            busy = agent_activity.waiting_for([host])
             for update in updates:
                 update_dict = {
                     "id": str(update.id),
                     "host_id": host_id,  # Add missing host_id
                     "hostname": host.fqdn,  # Add missing hostname
+                    **_state(update, busy),
                     "package_name": update.package_name,
                     "current_version": update.current_version,
                     "available_version": update.available_version,
@@ -262,11 +289,13 @@ def get_all_updates(  # pylint: disable=too-many-positional-arguments
 
             # Format response
             update_list = []
+            busy = _busy_hosts(session, updates_with_hosts)
             for update, hostname in updates_with_hosts:
                 update_dict = {
                     "id": str(update.id),
                     "host_id": str(update.host_id),
                     "hostname": hostname,
+                    **_state(update, busy),
                     "package_name": update.package_name,
                     "current_version": update.current_version,
                     "available_version": update.available_version,

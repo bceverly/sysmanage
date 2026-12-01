@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "Выбраны все обновления на всех страницах ({{count}}).",
     "allMatchingSelected_one": "Выбраны все обновления на всех страницах ({{count}}).",
     "allMatchingSelected_other": "Выбраны все обновления на всех страницах ({{count}}).",
-    "clearSelection": "Снять выделение"
+    "clearSelection": "Снять выделение",
+    "waiting": {
+      "behind": "[Пусто:updates.waiting.behind]",
+      "behindSince": "[Пусто:updates.waiting.behindSince]",
+      "installing": "Установка",
+      "installingHint": "Этот хост устанавливает обновления сейчас",
+      "label": "Ожидание",
+      "queued": "Очередь для этого хоста; его агент запустит его следующим",
+      "task": {
+        "backup": "резервная копия",
+        "backupConfigure": "конфигурация резервного копирования",
+        "deployment": "развертывание программного обеспечения",
+        "malwareScan": "сканирование на наличие вредоносных программ",
+        "other": "другое задание",
+        "packages": "инвентарь пакетов",
+        "queryPack": "пакет запросов"
+      },
+      "unknown": "Отправлено этому хосту; его агент не сказал, что он делает"
+    }
   },
   "upgradeProfiles": {
     "add": "Добавить профиль",

@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "已選取所有頁面上的全部 {{count}} 個更新。",
     "allMatchingSelected_one": "已選取所有頁面上的全部 {{count}} 個更新。",
     "allMatchingSelected_other": "已選取所有頁面上的全部 {{count}} 個更新。",
-    "clearSelection": "清除選取"
+    "clearSelection": "清除選取",
+    "waiting": {
+      "behind": "[缺失：updates.waiting.behind]",
+      "behindSince": "[缺失：updates.waiting.behindSince]",
+      "installing": "安裝中",
+      "installingHint": "此主機現在正在安裝更新。",
+      "label": "等待中",
+      "queued": "已排隊供此主機執行；其代理程式將下一步開始它。",
+      "task": {
+        "backup": "備份",
+        "backupConfigure": "備份設定",
+        "deployment": "軟體部署",
+        "malwareScan": "惡意軟體掃描",
+        "other": "另一個任務",
+        "packages": "套件清單",
+        "queryPack": "查詢包"
+      },
+      "unknown": "已發送至此主機；其代理程式尚未說明正在做什麼。"
+    }
   },
   "upgradeProfiles": {
     "add": "新增設定檔",

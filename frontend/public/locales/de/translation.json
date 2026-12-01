@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "Alle {{count}} Updates auf allen Seiten sind ausgewählt.",
     "allMatchingSelected_one": "Alle {{count}} Updates auf allen Seiten sind ausgewählt.",
     "allMatchingSelected_other": "Alle {{count}} Updates auf allen Seiten sind ausgewählt.",
-    "clearSelection": "Auswahl aufheben"
+    "clearSelection": "Auswahl aufheben",
+    "waiting": {
+      "behind": "[FEHLEND: updates.warten.hinter]",
+      "behindSince": "[FEHLEND: updates.warten.hinterSeit]",
+      "installing": "Installieren",
+      "installingHint": "Dieser Host installiert jetzt Updates.",
+      "label": "Warten",
+      "queued": "In der Warteschlange für diesen Host; sein Agent startet es nächstes.",
+      "task": {
+        "backup": "eine Sicherung",
+        "backupConfigure": "eine Sicherungskonfiguration",
+        "deployment": "eine Softwarebereitstellung",
+        "malwareScan": "ein Malware-Scan",
+        "other": "eine andere Aufgabe",
+        "packages": "ein Paketinventar",
+        "queryPack": "ein Abfragepaket"
+      },
+      "unknown": "An diesen Host gesendet; sein Agent hat nicht mitgeteilt, was er tut."
+    }
   },
   "upgradeProfiles": {
     "add": "Profil hinzufügen",

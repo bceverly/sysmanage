@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "已选择所有页面上的全部 {{count}} 个更新。",
     "allMatchingSelected_one": "已选择所有页面上的全部 {{count}} 个更新。",
     "allMatchingSelected_other": "已选择所有页面上的全部 {{count}} 个更新。",
-    "clearSelection": "清除选择"
+    "clearSelection": "清除选择",
+    "waiting": {
+      "behind": "[缺失：updates.waiting.behind]，落后",
+      "behindSince": "[缺失：updates.waiting.behindSince]",
+      "installing": "安装中",
+      "installingHint": "此主机现在正在安装更新。",
+      "label": "等待中",
+      "queued": "已排队在本主机上运行；其代理程序将在下一次启动它。",
+      "task": {
+        "backup": "一个备份",
+        "backupConfigure": "一个备份配置",
+        "deployment": "一次软件部署",
+        "malwareScan": "一次恶意软件扫描",
+        "other": "另一个任务",
+        "packages": "一个软件包清单",
+        "queryPack": "一个查询包"
+      },
+      "unknown": "已发送至此主机；其代理程序尚未说明正在做什么。"
+    }
   },
   "upgradeProfiles": {
     "add": "添加配置文件",

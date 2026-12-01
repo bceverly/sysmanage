@@ -39,6 +39,8 @@ WINDOW_EXEMPT_COMMANDS = frozenset(
         "collect_certificates",
         "collect_processes",
         "collect_diagnostics",
+        # Run scan's fresh compliance evidence: reads settings, changes nothing.
+        "collect_compliance_evidence",
         "check_reboot_status",
         "get_service_status",
         "get_capabilities",

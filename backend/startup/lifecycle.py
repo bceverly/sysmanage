@@ -760,7 +760,8 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
             )
 
             _track_background_task(singleton_task(clock_resync_tick_service()))
-            # S5b: the fleet NTP policy (idles without config_management_engine).
+            # S5b: the fleet NTP policy; auto-resyncs breaching clocks even
+            # without config_management_engine or any policy.
             from backend.services.ntp_policy import (  # noqa: PLC0415
                 ntp_policy_tick_service,
             )

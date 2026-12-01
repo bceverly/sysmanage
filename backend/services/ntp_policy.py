@@ -10,8 +10,9 @@ site and tag (an air-gapped site's internal pair).  ``compliance`` compares
 each host's reported configuration with its policy, field by field, through
 ``config_management_engine``; ``reconcile`` APPLIES an enforced policy -- the
 engine builds a plan for the time service the host really runs, sent through
-the agent's generic ``apply_deployment_plan`` -- and, where the policy says
-so, resyncs a clock that breached its bounds.
+the agent's generic ``apply_deployment_plan`` -- and resyncs a clock that
+breached its bounds: by default on every host, with or without a policy or
+the engine, unless a policy covering the host turns it off.
 
 Like antivirus auto-deploy (21.3): done means the agent said the plan
 SUCCEEDED (``record_result``, by command id); a failure is retried with
@@ -22,7 +23,7 @@ re-applied, no more than once per ``REAPPLY_AFTER``.  At most
 reaches hosts in waves.
 
 Without the engine nothing is judged and nothing applied: "no policy engine"
-is said, never "compliant".
+is said, never "compliant".  Auto-resync still runs.
 """
 
 from __future__ import annotations
@@ -221,9 +222,10 @@ def _push(db, module, host, policy, view, state, now) -> Optional[str]:
     return state.command_id
 
 
-def _auto_resync(db, host, status, state, now) -> bool:
+def _auto_resync(db, host, status, states, now) -> bool:
     if status not in (clock_status.STATUS_WARNING, clock_status.STATUS_CRITICAL):
         return False
+    state = _state(db, states, host)
     if state.auto_resync_at and state.auto_resync_at + AUTO_RESYNC_COOLDOWN > now:
         return False
     rows, _skipped = clock_resync.request(db, [host], SYSTEM_ACTOR)
@@ -246,15 +248,24 @@ class _Pass:
 
 
 def _reconcile_host(run: _Pass, host, verdict: Dict[str, Any]) -> None:
-    """Auto-resync and/or push the policy for one host, counting in ``run``."""
+    """Auto-resync and/or push the policy for one host, counting in ``run``.
+
+    Auto-resync is on by default: a host no policy covers is resynced when
+    its clock breaches its bounds, and only a policy that says
+    ``auto_resync: false`` turns it off for its hosts.  A Windows laptop
+    whose Windows Time had stopped ran four minutes fast with nothing
+    correcting it (x13s, production, 2026-11-30)."""
     policy = verdict.get("policy")
-    if policy is None or not host.is_agent_privileged:
+    if not host.is_agent_privileged:
         return
     db, summary, now = run.db, run.summary, run.now
-    if policy.auto_resync and _auto_resync(
-        db, host, run.clock_by_host.get(str(host.id)), _state(db, run.states, host), now
+    wanted = policy is None or bool(policy.auto_resync)
+    if wanted and _auto_resync(
+        db, host, run.clock_by_host.get(str(host.id)), run.states, now
     ):
         summary["resynced"] += 1
+    if policy is None or run.module is None:
+        return
     fixable = {f["code"] for f in verdict["findings"]} & _FIXABLE
     if not policy.enforce or not fixable or summary["pushed"] >= MAX_PUSHES_PER_PASS:
         return
@@ -267,17 +278,18 @@ def _reconcile_host(run: _Pass, host, verdict: Dict[str, Any]) -> None:
 
 
 def reconcile(db, now: Optional[datetime] = None) -> Dict[str, int]:
-    """Apply enforced policies and auto-resync breaching clocks.  Commits."""
+    """Apply enforced policies (with the engine) and auto-resync breaching
+    clocks (always: resync is not a Pro+ feature).  Commits."""
     now = now or _now()
     module = engine()
-    if module is None or not db.query(models.NtpPolicy).count():
-        return {"pushed": 0, "resynced": 0}
+    if module is not None and not db.query(models.NtpPolicy).count():
+        module = None  # no policy to judge or apply
     hosts = (
         db.query(models.Host)
         .filter(models.Host.approval_status == "approved", models.Host.active.is_(True))
         .all()
     )
-    judged = evaluate(db, hosts)
+    judged = evaluate(db, hosts) if module is not None else {}
     states = {str(s.host_id): s for s in db.query(models.NtpPolicyState)}
     _server, clocks = clock_status.evaluate(db, hosts, now)
     run = _Pass(
@@ -292,6 +304,8 @@ def reconcile(db, now: Optional[datetime] = None) -> Dict[str, int]:
     db.commit()
     if run.summary["pushed"]:
         logger.info("NTP policy: sent %d plan(s)", run.summary["pushed"])
+    if run.summary["resynced"]:
+        logger.info("NTP policy: resynced %d clock(s)", run.summary["resynced"])
     return run.summary
 
 
@@ -339,8 +353,6 @@ def run_one_tick() -> Dict[str, int]:
     )
 
     total = {"pushed": 0, "resynced": 0}
-    if engine() is None:
-        return total
     for label, _tenant, db_session in iter_host_databases():
         try:
             for key, value in reconcile(db_session).items():

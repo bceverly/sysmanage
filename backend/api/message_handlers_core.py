@@ -20,6 +20,7 @@ from backend.i18n import _
 from backend.persistence.models import Host, HostChild
 from backend.security import agent_identity, agent_mtls
 from backend.services import (
+    agent_activity,
     agent_version_change,
     clock_tracking,
     host_boot,
@@ -716,6 +717,7 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
                     host.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
 
                 host_boot.note_boot_time(host, message_data.get("boot_time"))
+                agent_activity.note(host, message_data.get("activity"))
                 # Which kernel this boot runs; proves kernels for the cleanup
                 # (27.8).  In a savepoint: a heartbeat never fails over it.
                 try:

@@ -44,7 +44,7 @@ class PolicyBody(BaseModel):
     scope_ref: str = ""
     servers: List[str]
     enforce: bool = False
-    auto_resync: bool = False
+    auto_resync: bool = True
 
 
 def _require_role(current_user) -> None:

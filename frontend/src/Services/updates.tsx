@@ -30,6 +30,19 @@ export interface PackageUpdate {
   status: string;
   detected_at: string;
   last_checked_at: string;
+  // Sent to its host and not yet answered: what the host's agent is busy with.
+  waiting?: UpdateWaiting;
+}
+
+export interface UpdateWaitingTask {
+  command_type: string;
+  command_id: string | null;
+  started_at: string | null;
+}
+
+export interface UpdateWaiting {
+  running: UpdateWaitingTask | null;
+  reported: boolean;
 }
 
 export interface UpdatesResponse {

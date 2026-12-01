@@ -3807,7 +3807,25 @@
     "allMatchingSelected": "모든 페이지의 업데이트 {{count}}개가 모두 선택되었습니다.",
     "allMatchingSelected_one": "모든 페이지의 업데이트 {{count}}개가 모두 선택되었습니다.",
     "allMatchingSelected_other": "모든 페이지의 업데이트 {{count}}개가 모두 선택되었습니다.",
-    "clearSelection": "선택 해제"
+    "clearSelection": "선택 해제",
+    "waiting": {
+      "behind": "[업데이트 대기 중 지연]",
+      "behindSince": "[업데이트 대기 중 지연 시간 미확인]",
+      "installing": "설치 중",
+      "installingHint": "이 호스트는 현재 업데이트를 설치하고 있습니다.",
+      "label": "대기 중",
+      "queued": "이 호스트에 큐된 작업으로, 에이전트가 다음에 시작할 예정입니다.",
+      "task": {
+        "backup": "백업",
+        "backupConfigure": "백업 구성",
+        "deployment": "소프트웨어 배포",
+        "malwareScan": "악성코드 스캔",
+        "other": "다른 작업",
+        "packages": "패키지 인벤토리",
+        "queryPack": "쿼리 팩"
+      },
+      "unknown": "이 호스트에 전송되었으며, 에이전트가 현재 작업을 수행하지 않았습니다."
+    }
   },
   "upgradeProfiles": {
     "add": "프로필 추가",
