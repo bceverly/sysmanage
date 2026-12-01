@@ -542,6 +542,10 @@ async def handle_hardware_update(  # NOSONAR
 
             # Add new storage devices
             for device in storage_devices:
+                # An agent's error entry has no name; storing it broke the
+                # whole update (x13s without wmic, 2026-12-01).
+                if not isinstance(device, dict) or not device.get("name"):
+                    continue
                 now = datetime.now(timezone.utc).replace(tzinfo=None)
 
                 # Determine if device is physical based on device type

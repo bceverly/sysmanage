@@ -395,6 +395,27 @@ class TestHandleHardwareUpdate:
         assert rows[0].total_size_bytes == 1_000_000
 
     @pytest.mark.asyncio
+    async def test_an_agent_error_entry_is_not_stored_as_a_disk(self):
+        # x13s without wmic, 2026-12-01: the nameless entry broke the update.
+        db = MagicMock()
+        result = await handle_hardware_update(
+            db,
+            _connection(),
+            {
+                "storage_devices": [
+                    {"error": "Failed to get Windows logical disk info: wmic"},
+                    {"name": "C:", "device_type": "logical"},
+                ],
+            },
+        )
+        from backend.persistence.models import StorageDevice
+
+        added = [c.args[0] for c in db.add.call_args_list]
+        rows = [a for a in added if isinstance(a, StorageDevice)]
+        assert [r.device_name for r in rows] == ["C:"]
+        assert result["message_type"] == "success"
+
+    @pytest.mark.asyncio
     async def test_exception_rolls_back(self):
         db = MagicMock()
         db.execute.side_effect = RuntimeError("db down")
