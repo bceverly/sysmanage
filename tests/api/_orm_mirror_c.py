@@ -11,7 +11,7 @@ SQLite-compatible, hand-written mirrors of the production models.  See
 
 import uuid
 
-from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, String
+from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, String, Text
 
 from backend.persistence.models.core import GUID
 from tests.api._orm_mirror_base import TestBase
@@ -108,9 +108,18 @@ class UbuntuProInfo(TestBase):
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
     host_id = Column(GUID(), nullable=False, unique=True)
     attached = Column(Boolean, nullable=False, default=False)
+    subscription_name = Column(String(255), nullable=True)
+    account_name = Column(String(255), nullable=True)
+    contract_name = Column(String(255), nullable=True)
+    tech_support_level = Column(String(100), nullable=True)
+    expires = Column(DateTime, nullable=True)
     livepatch_enabled = Column(Boolean, nullable=False, default=False)
+    livepatch_client_version = Column(String(50), nullable=True)
     livepatch_patch_state = Column(String(50), nullable=True)
     livepatch_check_state = Column(String(50), nullable=True)
+    livepatch_patch_version = Column(String(50), nullable=True)
     livepatch_kernel = Column(String(255), nullable=True)
+    livepatch_last_check = Column(DateTime, nullable=True)
+    livepatch_fixes = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, nullable=True)

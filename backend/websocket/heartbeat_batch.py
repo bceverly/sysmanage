@@ -71,6 +71,12 @@ def can_batch(connection, message_data: dict) -> bool:
     """True when this heartbeat changes nothing but ``last_access``."""
     if getattr(connection, "is_mock_connection", False):
         return False  # a queued heartbeat: never touches last_access
+    due = getattr(connection, "kernel_prove_due", None)
+    if (
+        isinstance(due, datetime)
+        and datetime.now(timezone.utc).replace(tzinfo=None) >= due
+    ):
+        return False  # the full path proves this boot's kernel (27.8)
     return getattr(connection, "heartbeat_fingerprint", None) == fingerprint(
         message_data
     )

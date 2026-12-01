@@ -723,6 +723,7 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
                 try:
                     with db.begin_nested():
                         kernel_boots.note(db, host, message_data.get("kernel_release"))
+                    connection.kernel_prove_due = kernel_boots.prove_due(db, host)
                 except Exception:  # pylint: disable=broad-except
                     logger.warning(
                         "Heartbeat: kernel boot of %s not recorded", host.fqdn

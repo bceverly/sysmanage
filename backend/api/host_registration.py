@@ -187,9 +187,9 @@ def _resolve_enrollment_tenant(raw_token):
     (site / access-group ``None`` unless the token carries them -- Phase 18.1 S4),
     or ``None`` when multi-tenancy is DISABLED or no token was supplied -- a
     token-less registration is still a legitimate server-scoped ("No tenant")
-    host while that concept exists.  Raises 403 for a supplied-but-invalid token
-    (unknown / revoked / expired / out of uses).  Consumes one use on success
-    (bumps use_count / last_used_at).
+    host while that concept exists.  Raises 403 for an unknown or revoked
+    token.  Takes no use: ``consume_enrollment_token`` does, only for a
+    registration that creates a host (2026-12-01).
 
     A MISSING token is NOT rejected here: the phantom-duplicate loophole is
     closed narrowly in ``register_host`` via ``_reject_if_fqdn_belongs_to_tenant``
@@ -211,12 +211,29 @@ def _resolve_enrollment_tenant(raw_token):
     from backend.services import enrollment_service  # noqa: PLC0415
 
     with partition_session(partition=PARTITION_REGISTRY) as session:
-        resolution = enrollment_service.validate_and_consume(session, raw_token)
+        resolution = enrollment_service.resolve(session, raw_token)
     if resolution is None:
         raise HTTPException(
             status_code=403, detail=_("Invalid or expired enrollment token")
         )
     return resolution
+
+
+def consume_enrollment_token(raw_token) -> None:
+    """A registration that creates a host takes one use of its token; 403
+    when it is expired or used up.  (Resolving it took none: an enrolled
+    agent sends it on every start -- 2026-12-01.)"""
+    from backend.persistence.partitions import (  # noqa: PLC0415
+        PARTITION_REGISTRY,
+        partition_session,
+    )
+    from backend.services import enrollment_service  # noqa: PLC0415
+
+    with partition_session(partition=PARTITION_REGISTRY) as session:
+        if not enrollment_service.consume(session, raw_token):
+            raise HTTPException(
+                status_code=403, detail=_("Invalid or expired enrollment token")
+            )
 
 
 def _apply_enrollment_token_placement(session, host, resolution):

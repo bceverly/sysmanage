@@ -15139,17 +15139,20 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       these: ZFS sends are the right tool for multi-terabyte datasets.  The
       storage host's own OS is already in the backup tree (24.13), so it
       travels with the repositories -- BUILT 2026-11-28: every check and upload reports the storage host's datasets with their sizes (`zfs list -p ... logicalreferenced`, no sudo); the server keeps the list (q121offsitesizes) and the settings show each dataset the copy does not take, biggest first, with what one full copy costs a month in the copy's class, and Add. To tick: nas's list after release, and one dataset added.
-- [ ] **The storage host's own OS goes off-site for free (moved from 24.13
+- [x] **The storage host's own OS goes off-site for free (moved from 24.13
       2026-11-03, Bryan):** its self-backup repository (24.13) lives under the
       backup tree, so the cloud copy carries the storage host's OS along with
       every other host's backups, with no separate setup; proven when a
-      storage host's OS is restored from the cloud copy alone
+      storage host's OS is restored from the cloud copy alone -- PROVEN
+      2026-12-01 by the pool-dies drill below: pooldrill's OS (marker files
+      and its agent config, hashes taken before) came back from the cloud
+      copy alone, every hash matching
 - [ ] **The pool-dies half of the storage-host recovery runbook (moved from
       24.13 2026-11-04, Bryan):** 24.13's runbook was drilled for a dead OS
       disk with the pool intact; when the pool dies too, the pool comes back
       from this cloud copy first, then the 24.13 steps run unchanged. Write
       that step into "Recovering the storage host" (14 locales) and drill it
-      once on a throwaway VM, as 24.13's was -- WRITTEN 2026-11-28: "If the pool is lost too" in Recovering the storage host (14 locales): reinstall, recreate the pool under its old name, restore the storage-path dataset first onto the new host and set its mount point, then the rest (the storage host's own repository first), then the 24.13 steps from 3 on, deleting the temporary host at the end. For it the Restore dialog gained Restore onto (any host whose agent runs the copy; the API already took host_id). LEFT: the drill on a throwaway VM.
+      once on a throwaway VM, as 24.13's was -- WRITTEN 2026-11-28: "If the pool is lost too" in Recovering the storage host (14 locales): reinstall, recreate the pool under its old name, restore the storage-path dataset first onto the new host and set its mount point, then the rest (the storage host's own repository first), then the 24.13 steps from 3 on, deleting the temporary host at the end. For it the Restore dialog gained Restore onto (any host whose agent runs the copy; the API already took host_id). DRILLED 2026-12-01 on a throwaway VM (pooldrill on beast: Ubuntu 26.04, pool `tank` on its own disk, storage path `tank/backups/restate`, its own repository inside; dev server, lab tenant, target "Pool drill", cloud copy 1c160838 to the lab bucket under `lab/pooldrill`, STANDARD class): full upload 57.9 MB at 20:53 UTC; both disks DELETED at 20:54 (the site copy destroyed); a fresh install, the runbook followed step by step -- pool re-created, the storage dataset restored onto the new host from the cloud (57.9 MB), mount point set, the build sheet, packages, files restored with the reinstall's fstab kept, boot files rebuilt, reboot, `zpool import -f` once, the agent back as the old host (3ebe52b9, still approved), a new capture into the restored repository, the temporary host deleted. Three defects found and fixed: (1) a reinstall under the old name is refused (`host_belongs_to_tenant` -- a host is its token, Phase 22.0), so step 1 now says to reinstall under a temporary name (14 locales); (2) the cloud restore failed with "Broken pipe": `zfs receive` refuses a dataset whose parent is gone, as all are on a pool created again -- the agent now creates the parents (`zfs create -p`; FreeBSD sudoers rule added) and reports zfs's own message instead of the pipe error; (3) an agent sends its enrollment token on every start and each one took a use, so a limited token locked its own enrolled host out ("Invalid or expired enrollment token"), as would any token after it expired -- the multitenancy engine gains `resolve_token` (no use, expiry and limit ignored, revocation honored) and `consume_token` (a use, only when a registration creates a host).
 - [x] **Its own snapshot prefix:** the cloud copy takes and keeps its own
       ZFS snapshots (e.g. `sysmanage-offsite-<time>`) as incremental bases --
       never sanoid's (or the storage-side seal's), which are pruned on their
@@ -15212,7 +15215,7 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       is overdue or fails -- BUILT 2026-11-28: the Backup health alert covers the storage host's cloud copy -- the last check or upload failed (critical), or no good upload in 48 hours while no run has reported progress in 6 hours (a warning; a multi-day first full no longer counts as overdue, on the card either); `backup_offsite.attention` / `progressing`, alerting_engine `_cloud_copy_problems` (param `cloud_copy`, default on), 2 messages in 14 languages, docs. To tick: one firing for real after release (a run made to fail in the lab). -- 2026-11-29 production: nas's first full finished 2026-11-27 02:00 -> 11-29 01:45 UTC (1,198 GB, 17 datasets, about 48 hours, ok) and the next night's incremental took 15 minutes (7.4 GB).
 - [ ] **Proof:** one repository copied, the site copy destroyed, and a file
       restored from the Deep Archive copy alone (an exit criterion when this
-      ships) -- Restoring from Deep Archive alone is PROVEN (above). LEFT: the 'site copy destroyed' part, done by the pool-dies drill.
+      ships) -- Restoring from Deep Archive alone is PROVEN (above); the site copy destroyed and everything restored from the cloud copy: PROVEN by the pool-dies drill 2026-12-01 (above, S3 Standard class -- Deep Archive's thaw was proven separately). Not ticked until the fixes from the drill ship
 
 #### 27.4 Multi-tenancy (MULTITENANT_SAAS)
 
@@ -15347,7 +15350,17 @@ by the automatic update policy, safely, without anyone at a prompt.
       modules kept), t480 22, netbsd 1 (gcc12-libs; py313-pyparsing kept),
       macbookair 0, x13s the component store.  Every production host has a
       proven boot, so none is refused.  Not yet: an apply on a BSD, macOS
-      or Windows host
+      or Windows host (waits for the agent release to reach production) --
+      THIRD KERNEL PROVEN 2026-12-01 on autoupd-lab (dev server): 7.0.0-43
+      and -44 installed, -44 running; 7.3.0-10 installed from -proposed;
+      rebooted into it 20:39 UTC; an apply at 20:40 was REFUSED
+      (running_kernel_not_proven); once proven, the plan kept 7.3.0-10
+      (running) and -44 (last_proven) and the apply removed -43's 8
+      packages and 3 orphans, /boot 24% -> 17%, both kept kernels' boot
+      files present.  Found on the way: a heartbeat that changes nothing is
+      batched (22.2) and skips the boot record, so a new kernel was proven
+      only by the next heartbeat that changed something -- an hour and
+      more; now a heartbeat is not batched once the boot can be proven
 
 **Why (2026-10-28).** Bryan runs `sudo apt autoremove` and removes old kernels by hand on
 every host.  SysManage should do it, and do it more safely than a person at a
@@ -15422,8 +15435,21 @@ Flatpak runtimes, package caches.
       snap revisions; `/boot` free space
 - [ ] **S3 review and apply** (OSS) -- host "Cleanup" card: plan dialog,
       apply-exactly-the-plan, post-removal boot-path check, audit, reinstall
-- [ ] **S4 alerts** -- `/boot` filling (default 80%), and "boot path broken
-      after cleanup" (critical), via the alerting engine
+- [x] **S4 alerts** -- `/boot` filling (default 80%), and "boot path broken
+      after cleanup" (critical), via the alerting engine -- BUILT 2026-12-01:
+      alerting_engine condition `kernel_hygiene` (stateful, one alert per
+      host, re-notified daily), from OSS `services/kernel_hygiene_health`:
+      a SEPARATE /boot at `boot_percent` (default 80, 0 off) is a warning,
+      one under the agent's 256 MiB /boot floor (kernel updates refused) is
+      critical, and the last finished cleanup ending `boot_path_broken` is
+      critical until a later one ends well (`boot_path_broken`, default on);
+      offered in the Alert Rules dialog in every edition with alerting (4
+      engine messages and the label in 14 languages, docs card on the
+      alerting page).  Checked against the dev server's hosts (autoupd-lab
+      /boot 15.3%: quiet at 80, a warning at 10; gdr-t14 has no separate
+      /boot).  Found on the way: the existing `disk_usage` condition read
+      `total_bytes` / `used_bytes`, which StorageDevice does not have, so
+      no disk usage rule had ever fired -- now the model's columns
 - [ ] **S5 fleet policy** (Pro+) -- scheduled cleanup per host group inside
       maintenance windows: keep-N, orphans yes/no, caches yes/no, never-remove
       list, report-only mode, canary-first rollout through fleet jobs (20.x),

@@ -82,3 +82,22 @@ def validate_and_consume(session, plaintext: str) -> Optional[dict]:
     if engine is None:
         return None
     return engine.validate_and_consume(session, plaintext)
+
+
+def resolve(session, plaintext: str) -> Optional[dict]:
+    """The placement a token names, without taking a use: an enrolled agent
+    sends its token on every start (2026-12-01).  An older engine has no
+    such call: it consumes here, as before."""
+    engine = seam.engine_module()
+    look = getattr(engine, "resolve_token", None) if engine is not None else None
+    if look is None:
+        return validate_and_consume(session, plaintext)
+    return look(session, plaintext)
+
+
+def consume(session, plaintext: str) -> bool:
+    """Take one use, for a registration that creates a host.  False when the
+    token is expired or out of uses (an older engine consumed in resolve)."""
+    engine = seam.engine_module()
+    take = getattr(engine, "consume_token", None) if engine is not None else None
+    return True if take is None else bool(take(session, plaintext))

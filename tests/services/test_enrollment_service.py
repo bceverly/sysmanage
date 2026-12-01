@@ -216,3 +216,33 @@ def test_token_carries_site_and_access_group(real_engine, db_session):
         "site_id": site,
         "access_group_id": group,
     }
+
+
+def test_resolving_takes_no_use_and_consuming_keeps_the_limits(real_engine, db_session):
+    """2026-12-01: an enrolled agent sends its token on every start; routing it
+    must not use a limited token up, nor refuse it once the token expires.
+    The limits apply to new hosts (consume); a revoked token routes nothing."""
+    if not hasattr(real_engine, "resolve_token"):
+        pytest.skip("the built multitenancy_engine predates resolve_token")
+    tenant = _tenant(db_session)
+    plaintext, row = enrollment_service.generate_token(
+        db_session, tenant.id, max_uses=1
+    )
+    assert enrollment_service.consume(db_session, plaintext) is True
+    assert enrollment_service.consume(db_session, plaintext) is False  # used up
+    for _ in range(3):
+        assert enrollment_service.resolve(db_session, plaintext)["tenant_id"] == str(
+            tenant.id
+        )
+    db_session.expire_all()
+    assert enrollment_service.list_tokens(db_session, tenant.id)[0].use_count == 1
+    expired, _ = enrollment_service.generate_token(
+        db_session, tenant.id, expires_at=_utcnow() - timedelta(minutes=1)
+    )
+    assert enrollment_service.resolve(db_session, expired)["tenant_id"] == str(
+        tenant.id
+    )
+    assert enrollment_service.consume(db_session, expired) is False
+    assert enrollment_service.revoke_token(db_session, tenant.id, row.id) is True
+    assert enrollment_service.resolve(db_session, plaintext) is None
+    assert enrollment_service.resolve(db_session, "sme_nope") is None

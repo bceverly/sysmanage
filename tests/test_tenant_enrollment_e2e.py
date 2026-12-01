@@ -220,3 +220,30 @@ class TestTenantEnrollmentEndToEnd:
 
         assert _count_hosts(mt_chain["tenant_engine"], "agent1.example.com") == 1
         assert _count_hosts(db_module.get_engine(), "agent1.example.com") == 0
+
+
+def test_an_enrolled_host_checks_in_on_a_used_up_token(mt_chain, monkeypatch):
+    """2026-12-01, pool-dies drill: an agent sends its token on every start.
+    Counting those used a limited token up, and the enrolled host was then
+    refused ("Invalid or expired enrollment token").  A use is taken only by
+    a registration that creates a host."""
+    from fastapi import HTTPException
+
+    uses = {"left": 1, "taken": 0}
+
+    def consume(_session, token):
+        if token != TOKEN or uses["left"] == 0:
+            return False
+        uses["left"] -= 1
+        uses["taken"] += 1
+        return True
+
+    monkeypatch.setattr(enrollment_service, "consume", consume)
+    _register()  # creates the host: the last use
+    _register()  # the same agent restarting: no use needed, no 403
+    assert uses["taken"] == 1
+    assert _count_hosts(mt_chain["tenant_engine"], "agent1.example.com") == 1
+    with pytest.raises(HTTPException) as refused:  # a NEW host needs a use
+        _register(fqdn="agent2.example.com")
+    assert refused.value.status_code == 403
+    assert _count_hosts(mt_chain["tenant_engine"], "agent2.example.com") == 0

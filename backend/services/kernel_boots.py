@@ -78,6 +78,17 @@ def note(
         row.proven_at = now
 
 
+def prove_due(db: Session, host) -> Optional[datetime]:
+    """When this boot's kernel can be proven, while it is not yet: a batched
+    heartbeat skips ``note``, so the first one after this must not be
+    batched (2026-12-01: autoupd-lab's new kernel stayed unproven for an
+    hour of identical heartbeats)."""
+    row = _this_boot(history(db, host.id), host.boot_time)
+    if row is None or row.proven_at is not None:
+        return None
+    return row.boot_time + PROVEN_AFTER
+
+
 def _prune(db: Session, host_id) -> None:
     boots = models.HostKernelBoot
     old = (

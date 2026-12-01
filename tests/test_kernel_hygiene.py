@@ -54,6 +54,28 @@ def test_a_kernel_is_proven_only_by_a_boot_that_stayed_up(db_session, host):
     assert len(kernel_boots.history(db_session, host.id)) == 1  # same boot, one row
 
 
+def test_a_heartbeat_is_not_batched_once_the_boot_can_be_proven(db_session, host):
+    # 2026-12-01: batched heartbeats skip ``note``, so autoupd-lab's new
+    # kernel stayed unproven for an hour of identical heartbeats.
+    from types import SimpleNamespace
+
+    from backend.websocket import heartbeat_batch as hb
+
+    now = datetime.utcnow()
+    _boot(db_session, host, now - timedelta(minutes=5), "7.3.0-10-generic", now)
+    due = kernel_boots.prove_due(db_session, host)
+    assert due == now - timedelta(minutes=5) + kernel_boots.PROVEN_AFTER
+    data = {"agent_version": "1"}
+    conn = SimpleNamespace(
+        heartbeat_fingerprint=hb.fingerprint(data), kernel_prove_due=due
+    )
+    assert hb.can_batch(conn, data)  # 10 minutes to go: batched
+    conn.kernel_prove_due = now - timedelta(seconds=1)
+    assert not hb.can_batch(conn, data)  # due: the full path proves it
+    _boot(db_session, host, now - timedelta(minutes=16), "7.3.0-10-generic", now)
+    assert kernel_boots.prove_due(db_session, host) is None  # proven: batch again
+
+
 def test_boot_time_jitter_is_the_same_boot(db_session, host):
     _boot(db_session, host, T0, "6.8.0-151-generic", T0 + timedelta(minutes=1))
     _boot(

@@ -41,6 +41,7 @@ from backend.api.host_registration import (  # pylint: disable=unused-import
     _refresh_existing_host,
     _reject_if_fqdn_belongs_to_tenant,
     _resolve_enrollment_tenant,
+    consume_enrollment_token,
     _validate_registration_key,
     existing_host_reply,
     registration_reply,
@@ -737,10 +738,8 @@ def register_host(registration_data: HostRegistration):
     Register a new host (agent) with the system.
     This endpoint does not require authentication for initial registration.
     """
-    # Phase 13.1: resolve the enrollment token BEFORE opening the host session --
-    # it both rejects a bad registration (403) and selects which database the
-    # host lives in.  None when MT is off / no token → server-scoped (bootstrap).
-    # A token is consumed even if the host already exists in the target tenant DB.
+    # Phase 13.1: the enrollment token picks the host's database (403 when
+    # unknown); a use is taken only below, when this creates a host.
     enrollment_resolution = _resolve_enrollment_tenant(
         registration_data.enrollment_token
     )
@@ -801,12 +800,13 @@ def register_host(registration_data: HostRegistration):
                 "absorbed": True,
             }
 
-        # Phase 13.1.F: enforce the enrolling tenant's host quota BEFORE creating
-        # the row (no-op single-tenant / when no limit is set).  Only new hosts
-        # reach here, so a tenant at its cap can still refresh its current fleet.
+        # Phase 13.1.F: the tenant's host quota, then a use of the token -- only
+        # a NEW host reaches here, so a fleet at its cap or token limit still checks in.
         host_utils.enforce_tenant_host_quota(
             session, enrollment_tenant_id, registration_data.fqdn
         )
+        if enrollment_tenant_id:
+            consume_enrollment_token(registration_data.enrollment_token)
 
         # Phase 8.1: validate optional registration_key BEFORE creating
         # the host row, so a bad key never even creates a pending host.

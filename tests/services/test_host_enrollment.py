@@ -112,16 +112,20 @@ def test_resolve_ignored_when_multitenancy_disabled(db_session):
         assert host_api._resolve_enrollment_tenant("sme_anything") is None
 
 
-def test_resolve_valid_token_returns_tenant_and_consumes(real_engine, db_session):
+def test_resolve_valid_token_returns_tenant(real_engine, db_session):
     tenant = _tenant(db_session)
     plaintext, _row = enrollment_service.generate_token(db_session, tenant.id)
     with patch("backend.config.config.is_multitenancy_enabled", return_value=True):
         resolved = host_api._resolve_enrollment_tenant(plaintext)
     assert resolved["tenant_id"] == str(tenant.id)
-    # One use was consumed (committed by the helper's own registry session;
-    # expire our session's identity map so we re-read the fresh value).
+    # Resolving takes no use (2026-12-01: an enrolled agent sends its token on
+    # every start); only creating a host does.  An engine older than
+    # resolve_token still consumes here.  Expire our identity map to re-read.
     db_session.expire_all()
-    assert enrollment_service.list_tokens(db_session, tenant.id)[0].use_count == 1
+    expected = 0 if hasattr(real_engine, "resolve_token") else 1
+    assert (
+        enrollment_service.list_tokens(db_session, tenant.id)[0].use_count == expected
+    )
 
 
 def test_resolve_invalid_token_rejects(db_session):
