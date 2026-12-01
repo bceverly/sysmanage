@@ -50,12 +50,17 @@ from typing import List, Optional
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import APIRouter, Body, Depends, HTTPException, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.auth.auth_handler import decode_mfa_pending_token, sign_jwt
+from backend.auth.auth_handler import (
+    decode_mfa_pending_token,
+    sign_jwt,
+    sign_refresh_token,
+)
+from backend.config import config
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.db import get_db
@@ -283,6 +288,7 @@ def enroll_complete(
 @router.post("/api/auth/mfa/verify")
 def mfa_verify(
     request: VerifyRequest,
+    response: Response,
     db: Session = Depends(get_db),
 ):
     """Exchange an MFA-pending token + TOTP / backup code for a real
@@ -325,6 +331,21 @@ def mfa_verify(
     from backend.api.auth import _default_tenant_id_for_user  # noqa: PLC0415
 
     tenant_id = _default_tenant_id_for_user(user.userid)
+    # The refresh cookie, as the password and single sign-on paths set it.
+    # Without it every MFA user was signed out when the first access token
+    # expired -- an hour after login, however busy (production, 2026-12-01:
+    # MFA login 13:30:11, three refreshes refused 403 at 14:30:15).
+    from backend.api.auth import (  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+        _is_secure_cookie_enabled,
+        _set_refresh_cookie,
+    )
+
+    _set_refresh_cookie(
+        response,
+        sign_refresh_token(user.userid, tenant_id=tenant_id),
+        config.get_jwt_refresh_timeout(),
+        _is_secure_cookie_enabled(config.get_config()),
+    )
     return {
         "Authorization": sign_jwt(user.userid, tenant_id=tenant_id),
         "method": method,

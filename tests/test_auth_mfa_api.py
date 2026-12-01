@@ -30,7 +30,7 @@ from unittest.mock import patch
 
 import pytest
 from argon2.exceptions import VerifyMismatchError
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 
 from backend.api import auth_mfa as mfa
 from backend.security.roles import SecurityRoles
@@ -243,8 +243,10 @@ class TestEnrollComplete:
 
 
 class TestMfaVerify:
-    async def _verify(self, token="pending", code="123456", db=None, **svc_kwargs):
+    async def _verify(self, token="pending", code="123456", db=None, response=None,
+                      **svc_kwargs):  # fmt: skip
         db = db or _FakeSession(User=[_user()])
+        response = response if response is not None else Response()
         with _Service(**svc_kwargs) as svc:
             with patch(f"{MOD}.decode_mfa_pending_token") as decode:
                 decode.return_value = {"user_id": "admin@invalid"} if token else None
@@ -255,6 +257,7 @@ class TestMfaVerify:
                     ):
                         out = mfa.mfa_verify(
                             mfa.VerifyRequest(pending_token=token or "x", code=code),
+                            response,
                             db=db,
                         )
         return out, svc
@@ -264,6 +267,23 @@ class TestMfaVerify:
         out, _ = await self._verify()
         assert out["Authorization"] == "jwt-token"
         assert out["method"] == "totp"
+
+    @pytest.mark.asyncio
+    async def test_a_verified_login_gets_the_refresh_cookie(self):
+        """Production, 2026-12-01: without it an MFA user was signed out when
+        the first access token expired -- an hour in, however busy."""
+        response = Response()
+        await self._verify(response=response)
+        cookie = response.headers.get("set-cookie", "")
+        assert cookie.startswith("refresh_token=") and "HttpOnly" in cookie
+        assert "Max-Age" in cookie or "expires=" in cookie.lower()
+
+    @pytest.mark.asyncio
+    async def test_a_refused_code_sets_no_cookie(self):
+        response = Response()
+        with pytest.raises(HTTPException):
+            await self._verify(response=response, code="000000")
+        assert "set-cookie" not in response.headers
 
     @pytest.mark.asyncio
     async def test_the_minted_token_carries_the_users_default_tenant(self):
@@ -279,7 +299,9 @@ class TestMfaVerify:
                         return_value="tenant-9",
                     ):
                         mfa.mfa_verify(
-                            mfa.VerifyRequest(pending_token="p", code="123456"), db=db
+                            mfa.VerifyRequest(pending_token="p", code="123456"),
+                            Response(),
+                            db=db,
                         )
         # Skipping this drops an MFA user into the bootstrap tenant, where
         # none of their hosts live.

@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Reparo do gerenciador de pacotes iniciado em {{count}} host(s).",
     "repairStarted_other": "Reparo do gerenciador de pacotes iniciado em {{count}} host(s).",
     "lostInAgentUpgrade": "Perdido durante a atualização do agente",
-    "lostInAgentUpgradeTip": "Este host caiu enquanto atualizava seu próprio pacote do agente. Abra o host para os comandos que consertam manualmente."
+    "lostInAgentUpgradeTip": "Este host caiu enquanto atualizava seu próprio pacote do agente. Abra o host para os comandos que consertam manualmente.",
+    "confirmRebootSelected": "Reiniciar {{n}} host(s)? Cada um estará indisponível por alguns minutos."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} está {{percent}}% cheio ({{free}} livres)",
     "percentLine": "Seu disco mais cheio está {{percent}}% cheio",
     "title": "O disco está quase cheio",
-    "why": "Libere espaço ou aumente o disco antes de atualizar: uma atualização que fica sem espaço para no meio do caminho."
+    "why": "Libere espaço ou aumente o disco antes de atualizar: uma atualização que fica sem espaço para no meio do caminho.",
+    "updateLine": "{{mount}} tem {{free}} livres; uma atualização precisa de {{need}}",
+    "updateTitle": "Não há espaço suficiente para atualizar",
+    "updateWhy": "Atualizações são recusadas até que haja espaço disponível: libere algum espaço ou aumente o disco."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Planejar limpeza",
     "apply": "Remover os pacotes listados ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Esses hosts solicitam uma frase de senha ao iniciar, e permanecem inativos até que alguém a digite no console:",
+    "method": {
+      "bitlocker": "PIN do BitLocker ou chave de inicialização",
+      "cgd": "frase de senha cgd",
+      "filevault": "Senha do FileVault",
+      "geli": "Frase de senha GELI",
+      "luks": "Frase de senha LUKS",
+      "other": "frase de senha do disco",
+      "softraid": "frase de senha softraid"
+    },
+    "single": "{{hostname}} solicita sua {{method}} ao iniciar, e permanece inativo até que alguém a digite no console.",
+    "title": "Alguém deve desbloquear o disco no console"
   }
 }

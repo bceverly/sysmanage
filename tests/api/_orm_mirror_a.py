@@ -160,6 +160,14 @@ class Host(TestBase):
     disk_fullest_mount = Column(String(255), nullable=True)
     disk_available_bytes = Column(Integer, nullable=True)
     disk_checked_at = Column(DateTime, nullable=True)
+    # A filesystem too small to take an update (q124updatefloor).
+    disk_update_short_mount = Column(String(255), nullable=True)
+    disk_update_short_free = Column(Integer, nullable=True)
+    disk_update_short_need = Column(Integer, nullable=True)
+    # A reboot stops at a disk passphrase prompt (q125bootunlock).
+    boot_unlock_required = Column(Boolean, nullable=True)
+    boot_unlock_method = Column(String(32), nullable=True)
+    boot_unlock_checked_at = Column(DateTime, nullable=True)
     # Automatic Ubuntu Pro attach, handled once (q90proautoattach).
     ubuntu_pro_auto_attach_at = Column(DateTime, nullable=True)
     auto_update_opt_out = Column(

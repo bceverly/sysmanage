@@ -15961,6 +15961,28 @@ production restarts to load one release.
       502s, the lab server loads the new engine on its first restart, and a
       server that downloaded after startup shows the notice
 
+#### 28.16 Platform parity: every feature on every platform (all editions) (added 2026-12-01, Bryan)
+
+**Why (Bryan, 2026-12-01):** "the whole point of sysmanage is that everything is supposed to be supported everywhere."  That day "Update agent" from the UI failed on three production hosts at once -- netbsd ("Unsupported platform: netbsd"), t480 ("Unsupported platform: openbsd") and x13s ("Agent update not yet supported on Windows") -- although every release already published their packages; the agent simply had no code for them, and the server offered the button anyway.  The same afternoon turned up more of the same kind: Windows 11 24H2 has no `wmic`, so x13s reported no CPU, memory or disks; the update disk check assumed the Linux layout and refused 64 updates on an OpenBSD host whose packages land on a 213 GB `/usr`.  Nobody has looked for these on purpose.  This item does.
+
+- [ ] **A generated parity matrix:** every command the agent accepts (the 28.1 inventory) and every server feature that reaches a host, against every platform the agent ships for -- Ubuntu / Debian, RHEL family, Fedora, openSUSE / SLES, Alpine, Arch, FreeBSD, OpenBSD, NetBSD, macOS, Windows x64 and ARM64, and the snap and Flatpak builds.  Each cell is "works", "does not apply" (with the reason: no such thing on that OS) or "gap".  Built from the code where it can be (handlers that return "Unsupported platform" / "not yet supported", `platform.system()` branches that fall through to a refusal, collectors with no branch for an OS), checked by hand where it cannot, and published in sysmanage-docs as the platform support page
+- [ ] **Every "gap" closed or written down:** implemented, or listed in the docs with what it would take and why it is not done yet.  "Does not apply" needs a reason a customer would accept
+- [ ] **A CI test that keeps it closed:** a new handler that refuses a platform without an entry in the matrix fails the build, the way a new route without an authorization check fails it (28.5)
+- [ ] **The UI never offers what a host cannot do:** where a gap remains, the server knows it (from the agent's capabilities) and the action is disabled with the reason, instead of sending a command that is sure to fail
+- [ ] **Release artifacts at parity:** every platform gets an installable, signed package in every release, named as its package manager expects, and an install-and-upgrade test per platform in CI or the lab
+- [ ] **Agent self-upgrade proven on every platform (built 2026-12-01):** Windows (MSI from a SYSTEM task), macOS (.pkg), OpenBSD and NetBSD (pkg_add, then restart) upgrade from the agent repository after a SHA-256 check, from a mirror only the host's own config can name; Linux and FreeBSD through their package managers, snap through snapd.  Proven end to end on a real host of each, old version to new, with the new agent reporting in
+- [ ] **Known gaps found 2026-12-01, each fixed or listed:**
+  - Arch (AUR): the PKGBUILD installs openSUSE's systemd unit, which runs `/opt/sysmanage-agent/.venv/bin/python3` (the package puts the agent in `/usr/lib/sysmanage-agent`) as a `sysmanage-agent` user nothing creates, and ships no sudoers file -- the package does not run as built, so self-upgrade there waits on it
+  - Flatpak: the sandbox has no permission to update itself; say so, or find the supported way
+  - OpenBSD release package published as `sysmanage-agent-<v>-openbsd80.tgz` while it declares `sysmanage-agent-<v>p0`; pkg_add refuses the mismatch (the agent renames it before installing; the release should publish the right name)
+  - NetBSD release package: `+BUILD_INFO` lacks the pkg_install version data (pkg_add warns), and its update dry run fails -- prove a real `pkg_add -u` on the lab VM
+  - Signatures: self-upgrade checks the published SHA-256 over HTTPS; packages are not signed in every channel (OpenBSD's are installed with `-D unsigned`) -- 28.6
+  - The OpenBSD hardware collector reports every disklabel partition node (about 80 zero-size `/dev/wdNx` entries on t480), and the host's fullest mount and free space come back empty
+  - Low disk: the UI warns at 90% used while the update check refuses below a free-space floor, so t480 refused updates with no warning shown; the two must agree
+  - The OpenBSD agent log labels local time as UTC
+  - Vulnerability scans on macOS assess only macOS itself: Homebrew formulas, apps and App Store apps (85 of macbookair's 85 packages) are "not assessed" because their CPE matches are fuzzy -- a Linux host has every package checked.  Find a sound source (Homebrew's own advisory data, OSV, vendor feeds) or say plainly in the UI and docs what is not covered; the same question for Windows applications
+- [ ] **Docs:** the platform support page (generated from the matrix) and, per platform, any step that differs, in all 14 languages
+
 ### Exit Criteria
 
 - [ ] The command inventory (28.1) is complete, generated, and every entry has a reviewed handler (28.2)
@@ -15992,6 +16014,7 @@ production restarts to load one release.
 - [ ] **Engine updates without outages (28.15):** one update path with a lock, only new files pulled and registered, the license server's API responsive throughout a publish, and a customer's server that either loads the new engines on its first restart or says a restart is needed
 - [ ] **Engine distribution chain (28.14):** every key inventoried and narrowed, the signing key off the publishing machines, a customer's server proven to refuse a tampered, unsigned, downgraded or wrong-target bundle (one test each), and the red-team attempts recorded as contained
 - [ ] **Database schema quality (28.11):** tbls lint mandatory in CI for foreign-key indexes and duplicate relations with zero findings, the comment ratchet in place, and the Database reference category live on sysmanage.org for the release this phase ships
+- [ ] **Platform parity (28.16):** the generated matrix is published, every gap closed or documented with its reason, the CI test refuses a new unlisted refusal, the UI disables what a host cannot do, and agent self-upgrade is proven on a real host of every platform
 - [ ] **Phase exit gate** (see [Phase Exit Gate](#phase-exit-gate-mandatory-final-item-for-every-phase)): all tests pass · lint issue-free · no performance regressions · SonarQube scans issue-free
 
 ---

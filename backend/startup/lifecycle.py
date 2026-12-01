@@ -26,6 +26,7 @@ from backend.persistence.partitions import get_shared_db
 from backend.security.certificate_manager import certificate_manager
 from backend.services.background_ticks import start_licensed_ticks
 from backend.services.email_service import email_service
+from backend.startup import loop_watchdog
 from backend.startup.leadership import check_worker_support, leadership, singleton_task
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket import heartbeat_batch
@@ -854,12 +855,14 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
         logger.exception("Exception args: %s", e.args)
         raise
 
+    loop_watchdog.start()  # logs every stack when the loop stops answering
     try:
         yield
     finally:
         # Shutdown runs however the server stops: a normal exit, a
         # cancellation, or an exception thrown into the lifespan.
         logger.info("=== FASTAPI LIFESPAN SHUTDOWN BEGIN ===")
+        loop_watchdog.stop()
         # Shutdown: Stop the license service
         logger.info("Stopping license service")
         try:

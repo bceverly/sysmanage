@@ -8,6 +8,10 @@
  * part-way and left its package manager half-configured.  Shown on the
  * host's page, the Updates page and the dashboard; renders nothing while
  * every disk has room.
+ *
+ * Also a host whose agent would refuse an update for want of room (a
+ * filesystem under its update floor) -- t480, 2026-12-01: 64 updates refused
+ * while its fullest disk was 79 % used and nothing here said a word.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -27,7 +31,18 @@ const SHOWN = 5;
 // At this much used a full disk is an emergency, not a warning.
 const CRITICAL_PERCENT = 97;
 
+const flagged = (host?: SysManageHost | null): boolean =>
+    Boolean(host?.disk_nearly_full || host?.disk_update_blocked);
+
 export const diskLine = (t: TFunction, host: SysManageHost): string => {
+    const short = host.disk_update_short;
+    if (host.disk_update_blocked && short && short.free != null && short.need != null) {
+        return t('diskSpace.updateLine', '{{mount}} has {{free}} free; an update needs {{need}}', {
+            mount: short.mount,
+            free: formatBytes(short.free),
+            need: formatBytes(short.need),
+        });
+    }
     const percent = Math.round(host.disk_used_percent ?? 0);
     if (host.disk_fullest_mount && host.disk_available_bytes != null) {
         return t('diskSpace.mountLine', '{{mount}} is {{percent}}% full ({{free}} free)', {
@@ -46,7 +61,7 @@ const DiskSpaceNotice: React.FC<{ host?: SysManageHost | null }> = ({ host }) =>
 
     useEffect(() => {
         if (host !== undefined) {
-            const shown = host?.disk_nearly_full ? [host] : [];
+            const shown = host && flagged(host) ? [host] : [];
             setHosts(shown);
             setTotal(shown.length);
             return;
@@ -64,13 +79,21 @@ const DiskSpaceNotice: React.FC<{ host?: SysManageHost | null }> = ({ host }) =>
 
     if (hosts.length === 0) return null;
     const critical = hosts.some((h) => (h.disk_used_percent ?? 0) >= CRITICAL_PERCENT);
+    // "Nearly full" when any is; otherwise every one is short of update room.
+    const nearlyFull = hosts.some((h) => h.disk_nearly_full);
     return (
         <Alert severity={critical ? 'error' : 'warning'} sx={{ mb: 2 }} data-testid="disk-space-notice">
-            <AlertTitle>{t('diskSpace.title', 'Disk nearly full')}</AlertTitle>
+            <AlertTitle>
+                {nearlyFull
+                    ? t('diskSpace.title', 'Disk nearly full')
+                    : t('diskSpace.updateTitle', 'Not enough room to update')}
+            </AlertTitle>
             {host ? (
                 <Box>
                     {diskLine(t, hosts[0])}.{' '}
-                    {t('diskSpace.why', 'Free some space or grow the disk before updating: an update that runs out of room stops part-way.')}
+                    {hosts[0].disk_nearly_full
+                        ? t('diskSpace.why', 'Free some space or grow the disk before updating: an update that runs out of room stops part-way.')
+                        : t('diskSpace.updateWhy', 'Updates are refused until there is room: free some space or grow the disk.')}
                 </Box>
             ) : (
                 <>

@@ -53,3 +53,23 @@ test("the dashboard names the hosts, an older agent by percentage", async () => 
   expect(await screen.findByText("old.example")).toBeInTheDocument();
   expect(screen.getByText(/Its fullest disk is 91% full/)).toBeInTheDocument();
 });
+
+// t480, 2026-12-01: 64 updates refused for want of room, nothing shown.
+const TIGHT = host({ id: "h3", fqdn: "t480.example", disk_nearly_full: false,
+  disk_used_percent: 79, disk_update_blocked: true,
+  disk_update_short: { mount: "/", free: 280 * 1048576, need: 512 * 1048576 } });
+
+test("a host its agent would refuse to update is warned on below 90%", () => {
+  show(<DiskSpaceNotice host={TIGHT} />);
+  expect(screen.getByText("Not enough room to update")).toBeInTheDocument();
+  expect(screen.getByText(/\/ has 280(\.0)? MB free; an update needs 512(\.0)? MB/)).toBeInTheDocument();
+  expect(screen.getByText(/Updates are refused until there is room/)).toBeInTheDocument();
+});
+
+test("the dashboard lists it beside nearly full hosts", async () => {
+  vi.mocked(doGetHostsSummary).mockResolvedValue({ disk_nearly_full: 2, disk_hosts: [FULL, TIGHT] } as never);
+  show(<DiskSpaceNotice />);
+  expect(await screen.findByText("t480.example")).toBeInTheDocument();
+  expect(screen.getByText("Disk nearly full")).toBeInTheDocument();
+  expect(screen.getByText(/an update needs 512(\.0)? MB/)).toBeInTheDocument();
+});

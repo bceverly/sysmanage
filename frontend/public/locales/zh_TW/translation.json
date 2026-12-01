@@ -2010,7 +2010,8 @@
     "repairStarted_one": "已在 {{count}} 台主機上開始修復套件管理員。",
     "repairStarted_other": "已在 {{count}} 台主機上開始修復套件管理員。",
     "lostInAgentUpgrade": "在代理程式升級過程中遺失",
-    "lostInAgentUpgradeTip": "此主機在升級自身代理程式套件時當機。開啟該主機即可查看手動修復它的命令。"
+    "lostInAgentUpgradeTip": "此主機在升級自身代理程式套件時當機。開啟該主機即可查看手動修復它的命令。",
+    "confirmRebootSelected": "重新啟動 {{n}} 台主機？每台主機會有幾分鐘無法使用。"
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} 已用 {{percent}}%（剩餘 {{free}}）",
     "percentLine": "最滿的磁碟已用 {{percent}}%",
     "title": "磁碟快滿了",
-    "why": "在更新前釋出一些空間或擴充磁碟：空間不足的更新會在中途停止。"
+    "why": "在更新前釋出一些空間或擴充磁碟：空間不足的更新會在中途停止。",
+    "updateLine": "{{mount}} 的可用空間為 {{free}}；更新需要 {{need}}",
+    "updateTitle": "空間不足，無法更新",
+    "updateWhy": "在有足夠空間之前，更新會被拒絕：請釋放一些空間或擴充磁碟。"
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "規劃清理",
     "apply": "移除列出的套件 ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "這些主機啟動時會要求輸入密語，在有人於主控台輸入之前都無法使用：",
+    "method": {
+      "bitlocker": "BitLocker PIN 或啟動金鑰",
+      "cgd": "cgd 密語",
+      "filevault": "FileVault 密碼",
+      "geli": "GELI 密語",
+      "luks": "LUKS 密語",
+      "other": "磁碟密語",
+      "softraid": "softraid 密語"
+    },
+    "single": "{{hostname}} 啟動時會要求輸入{{method}}，在有人於主控台輸入之前都無法使用。",
+    "title": "必須有人在主控台解鎖磁碟"
   }
 }

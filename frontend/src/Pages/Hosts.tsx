@@ -26,12 +26,14 @@ import { buildHostColumns } from '../Components/hostsColumns';
 import { isParentHost, sortHostsGrouped } from '../Components/hostGrouping';
 import { appLocale } from '../utils/locale';
 import { isUntagged } from '../Components/hostAssetTag';
+import BulkRebootDialog from '../Components/BulkRebootDialog';
 
 const Hosts = () => {
     const [tableData, setTableData] = useState<SysManageHost[]>([]);
     const [filteredData, setFilteredData] = useState<SysManageHost[]>([]);
     const [selection, setSelection] = useState<GridRowSelectionModel>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const [bulkRebootOpen, setBulkRebootOpen] = useState<boolean>(false);
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [searchColumn, setSearchColumn] = useState<string>('fqdn');
     const [selectedTags, setSelectedTags] = useState<string[]>([]);
@@ -221,13 +223,15 @@ const Hosts = () => {
         }
     }
 
+    // "Reboot Selected" asks first, naming any host that will stop at a disk
+    // passphrase prompt (t14's LUKS, 2026-12-01: it sent at once).
+    const rebootTargets = () => filteredData.filter(h =>
+        selection.some(id => h.id.toString() === id.toString()) && h.active && h.is_agent_privileged);
+
     const handleRebootSelected = async () => {
+        setBulkRebootOpen(false);
         try {
-            // Only reboot hosts that are active and have privileged agents
-            const activePrivilegedSelections = selection.filter(id => {
-                const host = filteredData.find(h => h.id.toString() === id.toString());
-                return host && host.active && host.is_agent_privileged;
-            });
+            const activePrivilegedSelections = rebootTargets().map(h => h.id);
 
             if (activePrivilegedSelections.length === 0) {
                 console.log('No active hosts with privileged agents selected');
@@ -791,13 +795,19 @@ const Hosts = () => {
                 onGetDiagnostics={handleGetDiagnostics}
                 onDeployOpenTelemetry={handleDeployOpenTelemetry}
                 onDeployAntivirus={handleDeployAntivirus}
-                onRebootSelected={handleRebootSelected}
+                onRebootSelected={() => setBulkRebootOpen(true)}
                 onShutdownSelected={handleShutdownSelected}
                 onUpdateAgentSelected={handleUpdateAgentSelected}
                 onDelete={handleDelete}
                 canRepairPackageManager={canRepairPackageManager}
                 hasRepairSelection={repairSelection.length > 0}
                 onRepairPackageManager={handleRepairPackageManager}
+            />
+            <BulkRebootDialog
+                open={bulkRebootOpen}
+                hosts={bulkRebootOpen ? rebootTargets() : []}
+                onCancel={() => setBulkRebootOpen(false)}
+                onConfirm={() => { void handleRebootSelected(); }}
             />
         </Box>
     );

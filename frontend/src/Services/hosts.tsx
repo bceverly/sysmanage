@@ -111,6 +111,12 @@ type SysManageHost = {
     disk_available_bytes?: number | null;
     disk_checked_at?: string | null;
     disk_nearly_full?: boolean;
+    // A reboot stops at a disk passphrase prompt (2026-12-01).
+    boot_unlock_required?: boolean | null;
+    boot_unlock_method?: string | null;
+    // A filesystem under the agent's update floor: updates are refused.
+    disk_update_blocked?: boolean;
+    disk_update_short?: { mount: string; free: number | null; need: number | null } | null;
     /** Agent lost during its own upgrade (2026-11-15): down, and silent since
      *  an update that included the agent's own package was sent to it. */
     agent_lost_in_self_update?: boolean;

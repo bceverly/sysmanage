@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Reparatur der Paketverwaltung auf {{count}} Host(s) gestartet.",
     "repairStarted_other": "Reparatur der Paketverwaltung auf {{count}} Host(s) gestartet.",
     "lostInAgentUpgrade": "Verloren während Agent-Upgrade",
-    "lostInAgentUpgradeTip": "Dieser Host ist während eines Upgrades seines eigenen Agenten-Pakets ausgefallen. Öffnen Sie den Host für die Befehle, um ihn manuell zu reparieren."
+    "lostInAgentUpgradeTip": "Dieser Host ist während eines Upgrades seines eigenen Agenten-Pakets ausgefallen. Öffnen Sie den Host für die Befehle, um ihn manuell zu reparieren.",
+    "confirmRebootSelected": "{{n}} Host(s) neu starten? Jeder ist einige Minuten lang nicht erreichbar."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} ist {{percent}}% gefüllt ({{free}} frei)",
     "percentLine": "Der vollste Datenträger ist {{percent}}% gefüllt",
     "title": "Datenträger fast voll",
-    "why": "Geben Sie Speicherplatz frei oder vergrößern Sie den Datenträger, bevor Sie aktualisieren: Ein Update, dem der Platz ausgeht, bricht mittendrin ab."
+    "why": "Geben Sie Speicherplatz frei oder vergrößern Sie den Datenträger, bevor Sie aktualisieren: Ein Update, dem der Platz ausgeht, bricht mittendrin ab.",
+    "updateLine": "{{mount}} hat {{free}} freien Speicherplatz; eine Aktualisierung benötigt {{need}}",
+    "updateTitle": "Nicht genügend Speicherplatz zum Aktualisieren",
+    "updateWhy": "Aktualisierungen werden abgelehnt, bis genug Platz da ist: Geben Sie Speicherplatz frei oder vergrößern Sie die Festplatte."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Bereinigung planen",
     "apply": "Aufgelistete Pakete entfernen ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Diese Hosts fragen beim Start nach einer Passphrase und bleiben unerreichbar, bis jemand sie an der Konsole eingibt:",
+    "method": {
+      "bitlocker": "BitLocker-PIN oder Startschlüssel",
+      "cgd": "cgd-Passphrase",
+      "filevault": "FileVault-Passwort",
+      "geli": "GELI-Passphrase",
+      "luks": "LUKS-Passphrase",
+      "other": "Festplatten-Passphrase",
+      "softraid": "softraid-Passphrase"
+    },
+    "single": "{{hostname}} fragt beim Start nach seiner {{method}} und bleibt unerreichbar, bis jemand sie an der Konsole eingibt.",
+    "title": "Jemand muss die Festplatte an der Konsole entsperren"
   }
 }

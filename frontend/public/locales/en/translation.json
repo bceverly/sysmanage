@@ -263,10 +263,10 @@
     "statusError": "Could not probe the import device.",
     "title": "Import from Media",
     "notice": {
-      "toolsNotBuilt": "The SysManage tools repository for {{distro}} {{version}} was not built: {{error}}",
+      "catalogFailed": "The security catalog could not be loaded: {{error}}",
       "catalogLoaded": "Security catalog loaded: {{cves}} CVEs and {{advisories}} advisories, made by the collector at {{made}}.",
       "catalogRefused": "The security catalog on this media does not match its signed manifest, so it was not loaded.",
-      "catalogFailed": "The security catalog could not be loaded: {{error}}"
+      "toolsNotBuilt": "The SysManage tools repository for {{distro}} {{version}} was not built: {{error}}"
     }
   },
   "airgapKeys": {
@@ -432,18 +432,16 @@
     "version": "Version"
   },
   "baselineDiff": {
-    "blindSpotCount": "{{count}} not compared",
-    "blindSpotsHelp": "These were not compared, because at least one host did not measure them. They are neither differences nor matches.",
     "category": {
       "certificates": "Certificates",
-      "files": "Watched files",
       "firewall": "Firewall",
       "groups": "Groups",
       "interfaces": "Network interfaces",
       "packages": "Packages",
       "repositories": "Repositories",
       "storage": "Storage",
-      "users": "Users"
+      "users": "Users",
+      "files": "Watched files"
     },
     "categoryMatches": "This category matches the reference host.",
     "compare": "Compare",
@@ -460,6 +458,14 @@
     "missingTitle": "On the reference, not on this host",
     "name": "Name",
     "noOtherHosts": "There is no other host to compare against yet.",
+    "reference": "Reference",
+    "referenceHost": "Reference host",
+    "summary": "{{count}} difference(s) from {{reference}}.",
+    "thisHost": "This host",
+    "title": "Compare to a reference host",
+    "truncated": "Only the first entries are listed; the counts above are exact.",
+    "blindSpotCount": "{{count}} not compared",
+    "blindSpotsHelp": "These were not compared, because at least one host did not measure them. They are neither differences nor matches.",
     "notComparable": "Not compared",
     "reason": {
       "insufficientPrivilege": "The agent does not have permission to read this.",
@@ -472,13 +478,7 @@
       "wrongPlatform": "This operating system does not have this category."
     },
     "reasonColumn": "Reason",
-    "reference": "Reference",
-    "referenceHost": "Reference host",
-    "side": "Host",
-    "summary": "{{count}} difference(s) from {{reference}}.",
-    "thisHost": "This host",
-    "title": "Compare to a reference host",
-    "truncated": "Only the first entries are listed; the counts above are exact."
+    "side": "Host"
   },
   "broadcast": {
     "confirm": "Send a refresh-inventory broadcast to all connected agents?",
@@ -596,10 +596,10 @@
     "repairWith": "Repair with {{profile}}",
     "seenSince": "First seen",
     "tabDrift": "Drifting hosts",
-    "tabFileWatches": "Watched files",
     "tabPlaybooks": "Remediation playbooks",
     "title": "Configuration Drift",
-    "view": "View"
+    "view": "View",
+    "tabFileWatches": "Watched files"
   },
   "configFleet": {
     "allHosts": "Every host",
@@ -1022,25 +1022,6 @@
       "description": "A subordinate server that runs autonomously and reports up to a coordinator. It keeps managing its own hosts even when the coordinator is unreachable, replaying queued data on reconnect.",
       "title": "Federation Site"
     }
-  },
-  "fileWatch": {
-    "add": "New list",
-    "cancel": "Cancel",
-    "contentNotice": "Only a checksum and file permissions are collected -- never the contents. It is therefore safe to watch secrets, though drift will report that a file changed rather than what changed inside it.",
-    "delete": "Delete list",
-    "deleteError": "Could not delete the list",
-    "disabled": "Disabled",
-    "empty": "No file watch lists yet.",
-    "enabled": "Enabled",
-    "loadError": "Could not load file watch lists",
-    "name": "Name",
-    "pathCount": "Paths",
-    "paths": "Paths, one per line",
-    "pathsHelp": "Absolute paths only. A relative path resolves differently on each host, so the same list would watch different files.",
-    "save": "Save",
-    "saveError": "Could not save the list",
-    "status": "Status",
-    "title": "File watch lists"
   },
   "firewallRoles": {
     "addPort": "Add Port",
@@ -1989,8 +1970,6 @@
     "scriptsDisabledTooltip": "Scripts Disabled Tooltip",
     "scriptsEnabled": "Scripts Enabled",
     "scriptsEnabledTooltip": "Scripts Enabled Tooltip",
-    "scriptsNeedApproval": "Scripts need approval",
-    "scriptsNeedApprovalTooltip": "This host's agent runs only scripts approved through the approval workflow (Professional+). One-off scripts are refused.",
     "secondsAgo": "{{seconds}}s ago",
     "securityAndSystemUpdates": "{{security}} security, {{system}} system updates",
     "securityUpdatesOnly": "{{count}} security updates",
@@ -2022,6 +2001,8 @@
     "reenrollFailed": "Failed to re-enroll the host",
     "heldCount": "Held: {{count}}",
     "heldTitle": "Commands are waiting for a maintenance window",
+    "scriptsNeedApproval": "Scripts need approval",
+    "scriptsNeedApprovalTooltip": "This host's agent runs only scripts approved through the approval workflow (Professional+). One-off scripts are refused.",
     "packageManagerNeedsRepair": "Package manager needs repair",
     "repairPackageManager": "Repair Package Manager",
     "requiresRepairHost": "Select a host whose package manager needs repair",
@@ -2029,7 +2010,8 @@
     "repairStarted_one": "Package manager repair started on {{count}} host(s).",
     "repairStarted_other": "Package manager repair started on {{count}} host(s).",
     "lostInAgentUpgrade": "Lost during agent upgrade",
-    "lostInAgentUpgradeTip": "This host went down while it was upgrading its own agent package. Open the host for the commands that repair it by hand."
+    "lostInAgentUpgradeTip": "This host went down while it was upgrading its own agent package. Open the host for the commands that repair it by hand.",
+    "confirmRebootSelected": "Reboot {{n}} host(s)? Each is unavailable for a few minutes."
   },
   "idp": {
     "action": {
@@ -4053,6 +4035,25 @@
     "administratorReadOnly": "Only an administrator can change this.",
     "adminChangeFailed": "Administrator rights could not be changed."
   },
+  "fileWatch": {
+    "add": "New list",
+    "cancel": "Cancel",
+    "contentNotice": "Only a checksum and file permissions are collected -- never the contents. It is therefore safe to watch secrets, though drift will report that a file changed rather than what changed inside it.",
+    "delete": "Delete list",
+    "deleteError": "Could not delete the list",
+    "disabled": "Disabled",
+    "empty": "No file watch lists yet.",
+    "enabled": "Enabled",
+    "loadError": "Could not load file watch lists",
+    "name": "Name",
+    "pathCount": "Paths",
+    "paths": "Paths, one per line",
+    "pathsHelp": "Absolute paths only. A relative path resolves differently on each host, so the same list would watch different files.",
+    "save": "Save",
+    "saveError": "Could not save the list",
+    "status": "Status",
+    "title": "File watch lists"
+  },
   "advisor": {
     "totals": {
       "title": "Host and rule results",
@@ -4255,8 +4256,8 @@
       "pmClocksInBounds": "Every host's clock is within its bounds",
       "pmBackupCoverage": "Every host that can be backed up has a backup policy",
       "pmBackupHealthy": "No host's backups have failed or fallen behind",
-      "pmBackupVerified": "Every host's backups passed a full-read verification in the last 30 days",
-      "pmBackupKeyEscrow": "Every encrypted host's backup keys are exported for break-glass"
+      "pmBackupKeyEscrow": "Every encrypted host's backup keys are exported for break-glass",
+      "pmBackupVerified": "Every host's backups passed a full-read verification in the last 30 days"
     },
     "curatedPack": {
       "baseline": {
@@ -4382,9 +4383,9 @@
         "dispatch_failed": "the change could not be sent to the host; see the server log"
       },
       "resync_clocks": "Check each host's time service and resynchronize the clocks outside their bounds.",
+      "export_backup_keys": "Export the backup keys again from the Backups page, sealed to your escrow key, and replace the older export.",
       "review_backups": "Configure a backup policy for each host that has none, and fix the backups that failed or are overdue, on the Backups page.",
-      "verify_backups": "Set a full-read verification cadence on each host's backup policy, and fix any failed pass.",
-      "export_backup_keys": "Export the backup keys again from the Backups page, sealed to your escrow key, and replace the older export."
+      "verify_backups": "Set a full-read verification cadence on each host's backup policy, and fix any failed pass."
     },
     "saved": "Threat model saved. The punch list is re-evaluated on the next advisor pass.",
     "stale": {
@@ -5615,9 +5616,9 @@
       "needsServerPolicy": "This host is the SysManage server, backed up as an ordinary host: its database is stopped for each backup, and OpenBAO's unseal key is copied into it. Configure backs it up as the server instead."
     },
     "coverage": {
-      "filesAndList": "Files and package list (reinstall by hand)",
       "full": "Full (files and packages)",
-      "unsupported": "Not supported"
+      "unsupported": "Not supported",
+      "filesAndList": "Files and package list (reinstall by hand)"
     },
     "empty": "There are no approved hosts yet.",
     "hosts": {
@@ -5653,7 +5654,6 @@
       "saveError": "The backup policy could not be saved.",
       "title": "Backup policy for {{host}}",
       "windowHelp": "Backups start only in the six hours from this hour.",
-      "windowLocal": "In your time zone: {{start}} to {{end}}.",
       "windowStart": "Start hour (UTC, optional)",
       "keepHelp": "Paths the built-in rules leave out, such as /home/*/Downloads. A path matched by a leave-out pattern is still left out.",
       "keepPaths": "Also back up (one path pattern per line)",
@@ -5671,7 +5671,8 @@
       "preview": "Preview the next prune",
       "previewError": "The preview could not be made.",
       "previewMore": "and {{n}} more",
-      "previewResult": "Next prune: {{kept}} kept, {{removed}} removed."
+      "previewResult": "Next prune: {{kept}} kept, {{removed}} removed.",
+      "windowLocal": "In your time zone: {{start}} to {{end}}."
     },
     "reason": {
       "agentOutdated": "Upgrade the agent",
@@ -6062,17 +6063,17 @@
       "export": "Export the keys"
     },
     "breakGlass": {
+      "button": "Break-glass key export",
       "community": "{{count}} host(s) have encrypted backups. Without the Professional+ license they keep backing up encrypted and can still be restored, and you can export their keys here, sealed to your own OpenPGP public key, for a restore with the SysManage server down.",
       "community_one": "{{count}} host has encrypted backups. Without the Professional+ license it keeps backing up encrypted and can still be restored, and you can export its keys here, sealed to your own OpenPGP public key, for a restore with the SysManage server down.",
       "community_other": "{{count}} hosts have encrypted backups. Without the Professional+ license they keep backing up encrypted and can still be restored, and you can export their keys here, sealed to your own OpenPGP public key, for a restore with the SysManage server down.",
-      "button": "Break-glass key export",
-      "title": "Break-glass key export",
-      "warning": "The file holds the SECRET keys of every encrypted backup. Keep it offline, away from the backups and the server, and destroy it when a newer export replaces it.",
-      "key": "Your OpenPGP PUBLIC key (armored)",
-      "saved": "Leave empty to use the saved escrow key {{fingerprint}}.",
-      "reason": "Why (goes in the audit log and the README)",
       "download": "Export and download",
-      "failed": "The keys could not be exported."
+      "failed": "The keys could not be exported.",
+      "key": "Your OpenPGP PUBLIC key (armored)",
+      "reason": "Why (goes in the audit log and the README)",
+      "saved": "Leave empty to use the saved escrow key {{fingerprint}}.",
+      "title": "Break-glass key export",
+      "warning": "The file holds the SECRET keys of every encrypted backup. Keep it offline, away from the backups and the server, and destroy it when a newer export replaces it."
     },
     "useTag": {
       "button": "Use the tag policy",
@@ -6206,9 +6207,9 @@
       "withdrawFailed": "The request could not be withdrawn.",
       "withdrawn": "Withdrawn",
       "fleet": "Fleet restore",
+      "fleetWhat": "\"{{name}}\" over the files of {{count}} hosts",
       "fleetWhat_one": "\"{{name}}\" over the files of {{count}} host",
       "fleetWhat_other": "\"{{name}}\" over the files of {{count}} hosts",
-      "fleetWhat": "\"{{name}}\" over the files of {{count}} hosts",
       "cloneWhat": "A clone, {{name}}, on {{hypervisor}} from {{snapshot}}"
     },
     "hold": {
@@ -6279,50 +6280,50 @@
       "sealed": "The old target seals its backups, so the old repository can be removed from {{date}}."
     },
     "fleet": {
-      "status": {
-        "awaiting": "Awaiting approval",
-        "running": "Running",
-        "completed": "Completed",
-        "canceled": "Canceled",
-        "rejected": "Not approved"
-      },
-      "host": {
-        "waiting": "Waiting",
-        "running": "Restoring",
-        "ok": "Restored",
-        "failed": "Failed",
-        "skipped": "Skipped",
-        "canceled": "Canceled",
-        "host": "Host",
-        "state": "State",
-        "snapshot": "Snapshot",
-        "note": "Note"
-      },
-      "createFailed": "The fleet restore could not be started.",
-      "newTitle": "Restore the same paths on many hosts",
-      "help": "Each host restores from its own snapshot: its newest, or its newest taken before the time you give -- the last good one before an incident. A few hosts restore at a time, so the storage host is never overwhelmed.",
-      "name": "Name",
-      "hosts": "Hosts",
-      "include": "Paths to restore, one per line",
-      "exclude": "Paths to leave out, one per line (optional)",
+      "asked": "Asked for",
       "before": "From the newest snapshot before (optional)",
-      "where": "Restore to",
-      "staging": "A staging folder on each host",
-      "inPlace": "Over each host's own files",
-      "confirmInPlace": "I understand each host's files at these paths will be replaced",
-      "preview": "Preview only: list what would be restored, change nothing",
-      "unsigned": "Restore from unsigned snapshots too",
-      "concurrency": "Hosts at a time",
-      "start": "Start the fleet restore",
+      "cancel": "Cancel",
       "cancelFailed": "The fleet restore could not be canceled.",
       "cardTitle": "Fleet restores",
-      "new": "New fleet restore",
-      "none": "No fleet restores yet.",
-      "state": "State",
-      "progress": "Hosts",
-      "asked": "Asked for",
+      "concurrency": "Hosts at a time",
+      "confirmInPlace": "I understand each host's files at these paths will be replaced",
+      "createFailed": "The fleet restore could not be started.",
       "details": "Hosts",
-      "cancel": "Cancel"
+      "exclude": "Paths to leave out, one per line (optional)",
+      "help": "Each host restores from its own snapshot: its newest, or its newest taken before the time you give -- the last good one before an incident. A few hosts restore at a time, so the storage host is never overwhelmed.",
+      "host": {
+        "canceled": "Canceled",
+        "failed": "Failed",
+        "host": "Host",
+        "note": "Note",
+        "ok": "Restored",
+        "running": "Restoring",
+        "skipped": "Skipped",
+        "snapshot": "Snapshot",
+        "state": "State",
+        "waiting": "Waiting"
+      },
+      "hosts": "Hosts",
+      "inPlace": "Over each host's own files",
+      "include": "Paths to restore, one per line",
+      "name": "Name",
+      "new": "New fleet restore",
+      "newTitle": "Restore the same paths on many hosts",
+      "none": "No fleet restores yet.",
+      "preview": "Preview only: list what would be restored, change nothing",
+      "progress": "Hosts",
+      "staging": "A staging folder on each host",
+      "start": "Start the fleet restore",
+      "state": "State",
+      "status": {
+        "awaiting": "Awaiting approval",
+        "canceled": "Canceled",
+        "completed": "Completed",
+        "rejected": "Not approved",
+        "running": "Running"
+      },
+      "unsigned": "Restore from unsigned snapshots too",
+      "where": "Restore to"
     },
     "cloudCopy": {
       "accessKey": "Access key ID",
@@ -6554,6 +6555,20 @@
     }
   },
   "securityRoles": {
+    "group": {
+      "host": "Host",
+      "ubuntu_pro": "Ubuntu Pro",
+      "host_account_management": "Host Account Management",
+      "integrations": "Integrations",
+      "package": "Package",
+      "reports": "Reports",
+      "scripts": "Scripts",
+      "secrets": "Secrets",
+      "security": "Security",
+      "settings": "Settings",
+      "user": "User",
+      "virtualization": "Virtualization"
+    },
     "role": {
       "add_default_repository": "Add Default Repository",
       "add_enabled_package_manager": "Add Enabled Package Manager",
@@ -6663,20 +6678,6 @@
       "view_host_details": "View Host Details",
       "view_report": "View Report",
       "view_user_security_roles": "View User Security Roles"
-    },
-    "group": {
-      "host": "Host",
-      "host_account_management": "Host Account Management",
-      "integrations": "Integrations",
-      "package": "Package",
-      "reports": "Reports",
-      "scripts": "Scripts",
-      "secrets": "Secrets",
-      "security": "Security",
-      "settings": "Settings",
-      "ubuntu_pro": "Ubuntu Pro",
-      "user": "User",
-      "virtualization": "Virtualization"
     }
   },
   "autoUpdates": {
@@ -6748,10 +6749,10 @@
     "title": "Automatic updates",
     "when": "When",
     "eligible": {
-      "criticalNow": "critical {{fix}}: eligible now",
       "now": "eligible now",
       "criticalOn": "critical {{fix}}: eligible on {{when}}",
-      "regularOn": "regular: eligible on {{when}}"
+      "regularOn": "regular: eligible on {{when}}",
+      "criticalNow": "critical {{fix}}: eligible now"
     },
     "pendingTitle": "Pending updates under this policy",
     "noCveData": "This host has no vulnerability scan or vendor advisories, so every patch on it waits the regular count.",
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} is {{percent}}% full ({{free}} free)",
     "percentLine": "Its fullest disk is {{percent}}% full",
     "title": "Disk nearly full",
-    "why": "Free some space or grow the disk before updating: an update that runs out of room stops part-way."
+    "why": "Free some space or grow the disk before updating: an update that runs out of room stops part-way.",
+    "updateLine": "{{mount}} has {{free}} free; an update needs {{need}}",
+    "updateTitle": "Not enough room to update",
+    "updateWhy": "Updates are refused until there is room: free some space or grow the disk."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Plan cleanup",
     "apply": "Remove the packages listed ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "These hosts ask for a passphrase when they start, and stay down until someone types it at the console:",
+    "method": {
+      "bitlocker": "BitLocker PIN or startup key",
+      "cgd": "cgd passphrase",
+      "filevault": "FileVault password",
+      "geli": "GELI passphrase",
+      "luks": "LUKS passphrase",
+      "other": "disk passphrase",
+      "softraid": "softraid passphrase"
+    },
+    "single": "{{hostname}} asks for its {{method}} when it starts, and stays down until someone types it at the console.",
+    "title": "Someone must unlock the disk at the console"
   }
 }

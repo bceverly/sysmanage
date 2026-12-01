@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Réparation du gestionnaire de paquets lancée sur {{count}} hôte(s).",
     "repairStarted_other": "Réparation du gestionnaire de paquets lancée sur {{count}} hôte(s).",
     "lostInAgentUpgrade": "Perdu pendant la mise à niveau de l'agent",
-    "lostInAgentUpgradeTip": "Cet hôte est tombé pendant la mise à niveau de son propre paquet d'agent. Ouvrez l'hôte pour voir les commandes qui le réparent manuellement."
+    "lostInAgentUpgradeTip": "Cet hôte est tombé pendant la mise à niveau de son propre paquet d'agent. Ouvrez l'hôte pour voir les commandes qui le réparent manuellement.",
+    "confirmRebootSelected": "Redémarrer {{n}} hôte(s) ? Chacun est indisponible pendant quelques minutes."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} est rempli à {{percent}} % ({{free}} libres)",
     "percentLine": "Son disque le plus plein est rempli à {{percent}} %",
     "title": "Le disque est presque plein",
-    "why": "Libérez de l'espace ou augmentez la taille du disque avant de mettre à jour : une mise à jour qui manque d'espace s'arrête en cours de route."
+    "why": "Libérez de l'espace ou augmentez la taille du disque avant de mettre à jour : une mise à jour qui manque d'espace s'arrête en cours de route.",
+    "updateLine": "{{mount}} a {{free}} libres ; une mise à jour nécessite {{need}}",
+    "updateTitle": "Pas assez d'espace pour mettre à jour",
+    "updateWhy": "Les mises à jour sont refusées tant qu'il n'y a pas d'espace disponible : libérez de l'espace ou agrandissez le disque."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Planifier le nettoyage",
     "apply": "Supprimer les paquets listés ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Ces hôtes demandent une phrase de passe au démarrage et restent injoignables jusqu'à ce que quelqu'un la saisisse à la console :",
+    "method": {
+      "bitlocker": "PIN ou clé de démarrage BitLocker",
+      "cgd": "phrase de passe cgd",
+      "filevault": "Mot de passe FileVault",
+      "geli": "Phrase de passe GELI",
+      "luks": "Phrase de passe LUKS",
+      "other": "phrase de passe disque",
+      "softraid": "phrase de passe softraid"
+    },
+    "single": "{{hostname}} demande sa {{method}} au démarrage et reste injoignable jusqu'à ce que quelqu'un la saisisse à la console.",
+    "title": "Quelqu'un doit déverrouiller le disque à la console"
   }
 }

@@ -141,7 +141,8 @@ class HostRegistrationLegacy(BaseModel):
 _PLATFORM_FIELDS = (
     "platform", "platform_release", "platform_version", "machine_architecture",
     "processor", "cpu_vendor", "cpu_model", "cpu_cores", "cpu_threads",
-    "cpu_frequency_mhz", "memory_total_mb", "swap_total_mb",
+    "cpu_frequency_mhz", "memory_total_mb", "swap_total_mb", "reboot_unsafe_reason",
+    "boot_unlock_required", "boot_unlock_method",  # a disk passphrase at boot (2026-12-01)
 )  # fmt: skip
 
 
@@ -162,7 +163,6 @@ def _hardware_fields(host) -> dict:
         ),
         # Not safe to reboot: it may not boot (2026-11-19).
         "reboot_unsafe": bool(getattr(host, "reboot_unsafe", False)),
-        "reboot_unsafe_reason": getattr(host, "reboot_unsafe_reason", None),
         **disk_space.view(host),  # the fullest filesystem; nearly full?
     }
 

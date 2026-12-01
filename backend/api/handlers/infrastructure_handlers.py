@@ -241,6 +241,29 @@ async def handle_script_execution_result(  # NOSONAR
         }
 
 
+_BOOT_UNLOCK_METHODS = {
+    "luks",
+    "filevault",
+    "bitlocker",
+    "geli",
+    "softraid_crypto",
+    "cgd",
+}
+
+
+def _record_boot_unlock(host, report) -> None:
+    """Keep whether a reboot stops at a disk passphrase prompt.  An agent
+    that says nothing (older) or cannot tell leaves it unknown."""
+    if not isinstance(report, dict) or not isinstance(report.get("required"), bool):
+        return
+    method = report.get("method")
+    host.boot_unlock_required = report["required"]
+    host.boot_unlock_method = (
+        method if report["required"] and method in _BOOT_UNLOCK_METHODS else None
+    )
+    host.boot_unlock_checked_at = datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 async def handle_reboot_status_update(  # NOSONAR
     db: Session, connection, message_data: dict
 ):
@@ -313,6 +336,8 @@ async def handle_reboot_status_update(  # NOSONAR
                 "reboot_required": host.reboot_required,
                 "reason": current_reason,
             }
+
+        _record_boot_unlock(host, message_data.get("boot_unlock"))
 
         # Update the reboot status
         host.reboot_required = reboot_required

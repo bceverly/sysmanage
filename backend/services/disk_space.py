@@ -58,6 +58,16 @@ _NOT_FILLABLE = {
 }
 _NOT_FILLABLE_MOUNTS = ("/snap/", "/proc", "/sys", "/dev", "/run")
 
+# The agent's update floors (sysmanage-agent operations/update_disk_preflight:
+# keep the two in step).  Below these an update is refused before it starts,
+# so the UI must say so -- t480, 2026-12-01: 64 updates refused for a root
+# with 280 MB free while the host showed no warning (its fullest disk was 79 %).
+MIB = 1024 * 1024
+UPDATE_FLOOR = 512 * MIB
+SPLIT_ROOT_FLOOR = 128 * MIB  # a root that holds neither /usr nor /var
+BOOT_FLOOR = 256 * MIB
+_UPDATE_MOUNTS = ("/", "/var", "/usr", "/usr/local", "/boot")
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -97,11 +107,61 @@ def fullest(devices: Iterable[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     return best
 
 
+def _free_by_mount(devices: Iterable[Any]) -> Dict[str, int]:
+    free: Dict[str, int] = {}
+    for device in devices:
+        if not isinstance(device, dict) or device.get("error"):
+            continue
+        sizes = device_sizes(device)
+        if _fillable(device, sizes):
+            mount = str(device.get("mount_point")).rstrip("\\") or "/"
+            free[mount] = int(sizes["available"])
+    return free
+
+
+def update_shortfall(devices: Iterable[Any]) -> Optional[Dict[str, Any]]:
+    """``{"mount", "free", "need"}`` of the first filesystem an update writes
+    to that is under the agent's floor, or None when each has room."""
+    free = _free_by_mount(devices)
+    drives = [m for m in free if m[:2].upper() == "C:"]
+    if drives:  # Windows: the system drive
+        need = UPDATE_FLOOR
+        mount = drives[0]
+        return (
+            {"mount": mount, "free": free[mount], "need": need}
+            if (free[mount] < need)
+            else None
+        )
+    split_root = "/usr" in free and "/var" in free
+    for mount in _UPDATE_MOUNTS:
+        if mount not in free:
+            continue
+        need = UPDATE_FLOOR
+        if mount == "/" and split_root:
+            need = SPLIT_ROOT_FLOOR
+        elif mount == "/boot":
+            need = BOOT_FLOOR
+        if free[mount] < need:
+            return {"mount": mount, "free": free[mount], "need": need}
+    return None
+
+
+def record_update_shortfall(host: Any, devices: List[Any]) -> None:
+    """Keep (or clear) the filesystem that would make an update refuse."""
+    if host is None or not _free_by_mount(devices or []):
+        return  # no sizes at all (an older Linux agent): leave as it was
+    short = update_shortfall(devices)
+    host.disk_update_short_mount = short["mount"][:255] if short else None
+    host.disk_update_short_free = short["free"] if short else None
+    host.disk_update_short_need = short["need"] if short else None
+
+
 def record_from_storage(host: Any, devices: List[Any]) -> bool:
     """The disk list arrived: keep its fullest filesystem.  False when no
     device carries its free space (an older Linux agent) -- the host
     metrics then speak for it."""
     found = fullest(devices or [])
+    record_update_shortfall(host, devices)
     if host is None or found is None:
         return False
     host.disk_used_percent = found["percent"]
@@ -143,12 +203,31 @@ def nearly_full(host: Any) -> bool:
     return percent is not None and percent >= WARN_PERCENT
 
 
+def update_blocked(host: Any) -> bool:
+    """Would the agent refuse an update for want of space?"""
+    return isinstance(getattr(host, "disk_update_short_mount", None), str)
+
+
+def _short(host: Any) -> Optional[Dict[str, Any]]:
+    if not update_blocked(host):
+        return None
+    free = _number(getattr(host, "disk_update_short_free", None))
+    need = _number(getattr(host, "disk_update_short_need", None))
+    return {
+        "mount": host.disk_update_short_mount,
+        "free": int(free) if free is not None else None,
+        "need": int(need) if need is not None else None,
+    }
+
+
 def view(host: Any) -> Dict[str, Any]:
     """What the host's page and the dashboard show."""
     checked = getattr(host, "disk_checked_at", None)
     mount = getattr(host, "disk_fullest_mount", None)
     available = _number(getattr(host, "disk_available_bytes", None))
     return {
+        "disk_update_blocked": update_blocked(host),
+        "disk_update_short": _short(host),
         "disk_used_percent": _number(getattr(host, "disk_used_percent", None)),
         "disk_fullest_mount": mount if isinstance(mount, str) else None,
         "disk_available_bytes": int(available) if available is not None else None,
@@ -163,13 +242,14 @@ def summary(session: Session) -> Dict[str, Any]:
     """Approved hosts with a nearly full disk: counted, the fullest named."""
     host = models.Host
     flagged = (host.approval_status == "approved") & (
-        host.disk_used_percent >= WARN_PERCENT
+        (host.disk_used_percent >= WARN_PERCENT)
+        | host.disk_update_short_mount.isnot(None)
     )
     count = session.query(func.count(host.id)).filter(flagged).scalar()
     rows = (
         session.query(host)
         .filter(flagged)
-        .order_by(host.disk_used_percent.desc(), host.fqdn)
+        .order_by(host.disk_used_percent.desc().nulls_last(), host.fqdn)
         .limit(NAMED)
         .all()
     )

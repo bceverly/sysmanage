@@ -148,3 +148,54 @@ def test_an_unapproved_or_unknown_host_is_ignored(session):
         session, uuid.uuid4(), {"metrics": {disk_space.METRIC_KEY: 99.0}}
     )
     assert not disk_space.record_from_metrics(session, None, {"metrics": {}})
+
+
+# --- the update floor (2026-12-01) ------------------------------------------------
+
+MIB = disk_space.MIB
+T480 = [  # OpenBSD's own layout: a 1 GB root, packages under /usr/local
+    _fs("/", 986 * MIB, 280 * MIB, fs="ffs"),
+    _fs("/usr", 246 * GIB, 213 * GIB, fs="ffs"),
+    _fs("/var", 58 * GIB, 11 * GIB, fs="ffs"),
+    _fs("/home", 127 * GIB, 69 * GIB, fs="ffs"),
+]
+
+
+def test_a_small_bsd_root_is_not_short_but_a_nearly_empty_one_is():
+    assert disk_space.update_shortfall(T480) is None  # 280 MB >= 128 MB
+    tight = [_fs("/", 986 * MIB, 60 * MIB, fs="ffs")] + T480[1:]
+    assert disk_space.update_shortfall(tight) == {
+        "mount": "/", "free": 60 * MIB, "need": disk_space.SPLIT_ROOT_FLOOR,
+    }  # fmt: skip
+
+
+def test_a_linux_root_holding_usr_needs_the_full_floor():
+    # 79 % used: never "nearly full", but the agent refuses an update.
+    linux = [_fs("/", 2 * GIB, 400 * MIB), _fs("/boot", GIB, 700 * MIB)]
+    assert not disk_space.fullest(linux)["percent"] >= disk_space.WARN_PERCENT
+    assert disk_space.update_shortfall(linux)["mount"] == "/"
+    assert disk_space.update_shortfall(
+        [_fs("/", 50 * GIB, 20 * GIB), _fs("/boot", GIB, 100 * MIB)]
+    ) == {"mount": "/boot", "free": 100 * MIB, "need": disk_space.BOOT_FLOOR}
+
+
+def test_windows_is_its_system_drive():
+    short = disk_space.update_shortfall([_fs("C:\\", 64 * GIB, 300 * MIB, fs="NTFS")])
+    assert short["mount"] == "C:" and short["need"] == disk_space.UPDATE_FLOOR
+
+
+@pytest.mark.asyncio
+async def test_a_host_updates_would_refuse_is_warned_on_and_then_cleared(session):
+    host = _host(session, fqdn="tight.example")
+    linux = [_fs("/", 2 * GIB, 400 * MIB, name="vda1")]
+    await handle_hardware_update(session, _Conn(host.id), {"storage_devices": linux})
+    session.refresh(host)
+    assert not disk_space.nearly_full(host) and disk_space.update_blocked(host)
+    shown = disk_space.view(host)["disk_update_short"]
+    assert shown == {"mount": "/", "free": 400 * MIB, "need": disk_space.UPDATE_FLOOR}
+    assert disk_space.summary(session)["disk_hosts"][0]["disk_update_blocked"]
+    roomy = [_fs("/", 2 * GIB, GIB, name="vda1")]
+    await handle_hardware_update(session, _Conn(host.id), {"storage_devices": roomy})
+    session.refresh(host)
+    assert not disk_space.update_blocked(host)
+    assert disk_space.summary(session)["disk_nearly_full"] == 0

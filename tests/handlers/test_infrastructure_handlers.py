@@ -335,6 +335,30 @@ class TestRebootStatusUpdate:
         db.commit.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_a_passphrase_at_boot_is_kept_and_junk_is_ignored(self):
+        """t14 (LUKS), 2026-12-01: rebooted from the UI it waited at the
+        console.  The agent now says so; the UI asks before a reboot."""
+        db = MagicMock()
+        host = MagicMock(reboot_required=False, reboot_required_reason=None,
+                         boot_unlock_required=None, boot_unlock_method=None)  # fmt: skip
+        db.query.return_value.filter.return_value.first.return_value = host
+        report = {"required": True, "method": "luks", "devices": ["nvme0n1p5_crypt"]}
+        await handle_reboot_status_update(
+            db, _connection(), {"hostname": "t14", "boot_unlock": report}
+        )
+        assert host.boot_unlock_required is True and host.boot_unlock_method == "luks"
+        # An unknown method is not stored; "cannot tell" changes nothing.
+        bogus = {"required": True, "method": "<script>"}
+        await handle_reboot_status_update(
+            db, _connection(), {"hostname": "t14", "boot_unlock": bogus}
+        )
+        assert host.boot_unlock_required is True and host.boot_unlock_method is None
+        await handle_reboot_status_update(
+            db, _connection(), {"hostname": "t14", "boot_unlock": {"required": None}}
+        )
+        assert host.boot_unlock_required is True
+
+    @pytest.mark.asyncio
     async def test_clearing_reboot_required_clears_reason(self):
         db = MagicMock()
         host = MagicMock(

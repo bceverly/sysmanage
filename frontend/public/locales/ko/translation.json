@@ -2010,7 +2010,8 @@
     "repairStarted_one": "호스트 {{count}}대에서 패키지 관리자 복구를 시작했습니다.",
     "repairStarted_other": "호스트 {{count}}대에서 패키지 관리자 복구를 시작했습니다.",
     "lostInAgentUpgrade": "에이전트 업그레이드 중 사라짐",
-    "lostInAgentUpgradeTip": "이 호스트는 자체 에이전트 패키지를 업그레이드하는 도중 다운되었습니다. 호스트를 열면 수동으로 복구하는 명령어를 볼 수 있습니다."
+    "lostInAgentUpgradeTip": "이 호스트는 자체 에이전트 패키지를 업그레이드하는 도중 다운되었습니다. 호스트를 열면 수동으로 복구하는 명령어를 볼 수 있습니다.",
+    "confirmRebootSelected": "호스트 {{n}}대를 재부팅할까요? 각 호스트는 몇 분 동안 사용할 수 없습니다."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} 사용률 {{percent}}% (여유 공간 {{free}})",
     "percentLine": "가장 많이 찬 디스크의 사용률은 {{percent}}%입니다",
     "title": "디스크 공간이 거의 없습니다",
-    "why": "업데이트하기 전에 공간을 확보하거나 디스크를 늘리세요. 공간이 부족한 업데이트는 중간에 멈춥니다."
+    "why": "업데이트하기 전에 공간을 확보하거나 디스크를 늘리세요. 공간이 부족한 업데이트는 중간에 멈춥니다.",
+    "updateLine": "{{mount}}의 여유 공간은 {{free}}이며, 업데이트에는 {{need}}가 필요합니다",
+    "updateTitle": "업데이트할 공간이 부족합니다",
+    "updateWhy": "공간이 생길 때까지 업데이트가 거부됩니다. 공간을 확보하거나 디스크를 늘리세요."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "정리 계획",
     "apply": "목록의 패키지 제거 ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "이 호스트들은 시작할 때 패스프레이즈를 요구하며, 누군가 콘솔에서 입력할 때까지 사용할 수 없습니다:",
+    "method": {
+      "bitlocker": "BitLocker PIN 또는 시작 키",
+      "cgd": "cgd 패스프레이즈",
+      "filevault": "FileVault 암호",
+      "geli": "GELI 패스프레이즈",
+      "luks": "LUKS 패스프레이즈",
+      "other": "디스크 패스프레이즈",
+      "softraid": "softraid 패스프레이즈"
+    },
+    "single": "{{hostname}}은(는) 시작할 때 {{method}}를 요구하며, 누군가 콘솔에서 입력할 때까지 사용할 수 없습니다.",
+    "title": "누군가 콘솔에서 디스크 잠금을 해제해야 합니다"
   }
 }

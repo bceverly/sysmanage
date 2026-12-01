@@ -34,6 +34,7 @@ import { SysManageHost, RebootPreCheckResponse, DiagnosticDetailResponse } from 
 import { ChildHost } from './hostDetailTypes';
 import { formatDate } from './hostDetailHelpers';
 import AsyncButton from '../AsyncButton';
+import BootUnlockNotice from '../BootUnlockNotice';
 
 interface HostConfirmDialogsProps {
     host: SysManageHost | null;
@@ -171,6 +172,7 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
                     {t('hosts.confirmReboot', 'Confirm System Reboot')}
                 </DialogTitle>
                 <DialogContent>
+                    {host && <BootUnlockNotice hosts={[host]} />}
                     {rebootPreCheckLoading && (
                         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
                             <CircularProgress size={24} />

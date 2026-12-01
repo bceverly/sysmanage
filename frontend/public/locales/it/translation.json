@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Riparazione del gestore dei pacchetti avviata su {{count}} host.",
     "repairStarted_other": "Riparazione del gestore dei pacchetti avviata su {{count}} host.",
     "lostInAgentUpgrade": "Perduto durante l'aggiornamento dell'agente",
-    "lostInAgentUpgradeTip": "Questo host si è spento durante l'aggiornamento del proprio pacchetto dell'agente. Apri l'host per i comandi che lo riparano manualmente."
+    "lostInAgentUpgradeTip": "Questo host si è spento durante l'aggiornamento del proprio pacchetto dell'agente. Apri l'host per i comandi che lo riparano manualmente.",
+    "confirmRebootSelected": "Riavviare {{n}} host? Ognuno resta irraggiungibile per qualche minuto."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} è {{percent}}% pieno ({{free}} libero)",
     "percentLine": "Il suo disco più pieno è {{percent}}% pieno",
     "title": "Il disco è quasi pieno",
-    "why": "Libera un po' di spazio o espandi il disco prima di aggiornare: un aggiornamento che esaurisce lo spazio si ferma a metà."
+    "why": "Libera un po' di spazio o espandi il disco prima di aggiornare: un aggiornamento che esaurisce lo spazio si ferma a metà.",
+    "updateLine": "{{mount}} ha {{free}} liberi; un aggiornamento richiede {{need}}",
+    "updateTitle": "Non c'è spazio sufficiente per l'aggiornamento",
+    "updateWhy": "Gli aggiornamenti vengono rifiutati finché non c'è spazio: libera un po' di spazio o ingrandisci il disco."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Pianifica pulizia",
     "apply": "Rimuovi i pacchetti elencati ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Questi host chiedono una passphrase all'avvio e restano irraggiungibili finché qualcuno non la digita alla console:",
+    "method": {
+      "bitlocker": "PIN o chiave di avvio BitLocker",
+      "cgd": "passphrase cgd",
+      "filevault": "Password FileVault",
+      "geli": "passphrase GELI",
+      "luks": "passphrase LUKS",
+      "other": "passphrase del disco",
+      "softraid": "passphrase softraid"
+    },
+    "single": "{{hostname}} chiede la sua {{method}} all'avvio e resta irraggiungibile finché qualcuno non la digita alla console.",
+    "title": "Qualcuno deve sbloccare il disco dalla console"
   }
 }

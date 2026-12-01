@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Herstel van de pakketbeheerder gestart op {{count}} host(s).",
     "repairStarted_other": "Herstel van de pakketbeheerder gestart op {{count}} host(s).",
     "lostInAgentUpgrade": "Verloren tijdens agent-upgrade",
-    "lostInAgentUpgradeTip": "Deze host is uitgevallen tijdens het upgraden van zijn eigen agentpakket. Open de host voor de opdrachten om hem handmatig te herstellen."
+    "lostInAgentUpgradeTip": "Deze host is uitgevallen tijdens het upgraden van zijn eigen agentpakket. Open de host voor de opdrachten om hem handmatig te herstellen.",
+    "confirmRebootSelected": "{{n}} host(s) herstarten? Elke host is enkele minuten onbereikbaar."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} is {{percent}}% vol ({{free}} vrij)",
     "percentLine": "De volste schijf is {{percent}}% vol",
     "title": "Schijf bijna vol",
-    "why": "Maak ruimte vrij of vergroot de schijf voordat u bijwerkt: een update die zonder ruimte komt te zitten, stopt halverwege."
+    "why": "Maak ruimte vrij of vergroot de schijf voordat u bijwerkt: een update die zonder ruimte komt te zitten, stopt halverwege.",
+    "updateLine": "{{mount}} heeft {{free}} vrije ruimte; een update vereist {{need}}",
+    "updateTitle": "Niet genoeg ruimte om te updaten",
+    "updateWhy": "Updates worden geweigerd totdat er ruimte vrij is: maak wat ruimte vrij of breid de schijf uit."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Opschoning plannen",
     "apply": "De vermelde pakketten verwijderen ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Deze hosts vragen bij het opstarten om een wachtwoordzin en blijven onbereikbaar tot iemand die in de console typt:",
+    "method": {
+      "bitlocker": "BitLocker-pincode of opstartsleutel",
+      "cgd": "cgd-wachtwoordzin",
+      "filevault": "FileVault-wachtwoord",
+      "geli": "GELI-wachtwoordzin",
+      "luks": "LUKS-wachtwoordzin",
+      "other": "schijfwachtwoordzin",
+      "softraid": "softraid-wachtwoordzin"
+    },
+    "single": "{{hostname}} vraagt bij het opstarten om zijn {{method}} en blijft onbereikbaar tot iemand die in de console typt.",
+    "title": "Iemand moet de schijf ontgrendelen via de console"
   }
 }

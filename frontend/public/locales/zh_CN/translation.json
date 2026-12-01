@@ -2010,7 +2010,8 @@
     "repairStarted_one": "已在 {{count}} 台主机上开始修复包管理器。",
     "repairStarted_other": "已在 {{count}} 台主机上开始修复包管理器。",
     "lostInAgentUpgrade": "在代理升级过程中丢失",
-    "lostInAgentUpgradeTip": "此主机在升级自身代理软件包时宕机。打开该主机即可查看手动修复它的命令。"
+    "lostInAgentUpgradeTip": "此主机在升级自身代理软件包时宕机。打开该主机即可查看手动修复它的命令。",
+    "confirmRebootSelected": "重启 {{n}} 台主机？每台主机会有几分钟无法使用。"
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} 已用 {{percent}}%（剩余 {{free}}）",
     "percentLine": "最满的磁盘已用 {{percent}}%",
     "title": "磁盘几乎满了",
-    "why": "在更新前释放一些空间或扩容磁盘：空间不足的更新会在中途停止。"
+    "why": "在更新前释放一些空间或扩容磁盘：空间不足的更新会在中途停止。",
+    "updateLine": "{{mount}} 的可用空间为 {{free}}；更新需要 {{need}}",
+    "updateTitle": "空间不足，无法更新",
+    "updateWhy": "在有足够空间之前，更新会被拒绝：请释放一些空间或扩容磁盘。"
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "计划清理",
     "apply": "移除列出的软件包 ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "这些主机启动时会要求输入密码短语，在有人于控制台输入之前一直无法使用：",
+    "method": {
+      "bitlocker": "BitLocker PIN 或启动密钥",
+      "cgd": "cgd 密码短语",
+      "filevault": "FileVault 密码",
+      "geli": "GELI 密码短语",
+      "luks": "LUKS 密码短语",
+      "other": "磁盘密码短语",
+      "softraid": "softraid 密码短语"
+    },
+    "single": "{{hostname}} 启动时会要求输入{{method}}，在有人于控制台输入之前一直无法使用。",
+    "title": "必须有人通过控制台解锁磁盘"
   }
 }

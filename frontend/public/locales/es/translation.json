@@ -2010,7 +2010,8 @@
     "repairStarted_one": "Reparación del gestor de paquetes iniciada en {{count}} host(s).",
     "repairStarted_other": "Reparación del gestor de paquetes iniciada en {{count}} host(s).",
     "lostInAgentUpgrade": "Perdido durante la actualización del agente",
-    "lostInAgentUpgradeTip": "Este host se apagó mientras actualizaba su propio paquete del agente. Abra el host para los comandos que lo reparan manualmente."
+    "lostInAgentUpgradeTip": "Este host se apagó mientras actualizaba su propio paquete del agente. Abra el host para los comandos que lo reparan manualmente.",
+    "confirmRebootSelected": "Reiniciar {{n}} host(s)? Cada uno está indisponible durante unos minutos."
   },
   "idp": {
     "action": {
@@ -6818,7 +6819,10 @@
     "mountLine": "{{mount}} está lleno al {{percent}}% ({{free}} libres)",
     "percentLine": "Su disco más lleno está al {{percent}}%",
     "title": "El disco está casi lleno",
-    "why": "Libere algo de espacio o amplíe el disco antes de actualizar: una actualización que se queda sin espacio se detiene a mitad de camino."
+    "why": "Libere algo de espacio o amplíe el disco antes de actualizar: una actualización que se queda sin espacio se detiene a mitad de camino.",
+    "updateLine": "{{mount}} tiene {{free}} libres; una actualización necesita {{need}}",
+    "updateTitle": "No hay suficiente espacio para la actualización",
+    "updateWhy": "Las actualizaciones se rechazan hasta que haya espacio: libere espacio o amplíe el disco."
   },
   "cleanup": {
     "kept": {
@@ -6852,5 +6856,19 @@
     },
     "plan": "Planificar limpieza",
     "apply": "Eliminar los paquetes listados ({{n}})"
+  },
+  "bootUnlock": {
+    "many": "Estos hosts piden una frase de contraseña al arrancar y no están disponibles hasta que alguien la escribe en la consola:",
+    "method": {
+      "bitlocker": "PIN de BitLocker o clave de arranque",
+      "cgd": "frase de contraseña cgd",
+      "filevault": "Contraseña de FileVault",
+      "geli": "frase de contraseña GELI",
+      "luks": "frase de contraseña LUKS",
+      "other": "frase de contraseña del disco",
+      "softraid": "frase de contraseña softraid"
+    },
+    "single": "{{hostname}} pide su {{method}} al arrancar y no está disponible hasta que alguien la escribe en la consola.",
+    "title": "Alguien debe desbloquear el disco en la consola"
   }
 }
