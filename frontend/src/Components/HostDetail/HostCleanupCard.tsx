@@ -32,6 +32,19 @@ const keptReason = (t: TFunction, reason: string): string => {
   }
 };
 
+// The Windows component store is one "package": superseded update files
+// that DISM removes (2026-12-01).
+const COMPONENT_STORE = 'windows-component-store';
+
+const itemText = (t: TFunction, p: { name: string; reason: string; kernel?: string | null }): string => {
+  if (p.name === COMPONENT_STORE) {
+    return t('cleanup.reason.componentStore', 'Windows component store: superseded update files');
+  }
+  return p.reason === 'old_kernel'
+    ? `${p.name} ${t('cleanup.reason.oldKernel', '(old kernel {{kernel}})', { kernel: p.kernel ?? '' })}`
+    : `${p.name} ${t('cleanup.reason.unneeded', '(no longer needed)')}`;
+};
+
 const refusalText = (t: TFunction, refusal: string): string => {
   if (refusal === 'running_kernel_not_proven') {
     return t('cleanup.refusal.notProven',
@@ -47,7 +60,7 @@ const statusText = (t: TFunction, run: CleanupRun): string => {
     case 'planned': return t('cleanup.status.planned', 'Planned. Packages that can be removed: {{n}}', { n: run.packages.length });
     case 'done': return t('cleanup.status.done', 'Done. Packages removed: {{n}}', { n: run.packages.length });
     case 'refused': return t('cleanup.status.refused', 'Refused: {{error}}', { error: run.error ?? '' });
-    case 'unsupported': return t('cleanup.status.unsupported', 'This host cannot clean up yet (apt hosts only, with a current agent).');
+    case 'unsupported': return t('cleanup.status.unsupported', 'This host cannot clean up: its package manager has no cleanup, or its agent is too old.');
     case 'boot_path_broken': return t('cleanup.status.bootPath', 'Removed, but the boot files of a kept kernel are missing: {{error}}', { error: run.error ?? '' });
     default: return t('cleanup.status.failed', 'Failed: {{error}}', { error: run.error ?? '' });
   }
@@ -96,6 +109,9 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
 
   if (!state) return null;
   const plan = latest?.mode === 'plan' && latest.status === 'planned' ? latest : null;
+  // Never offered for removal on BSD, macOS, Windows and non-apt Linux: the
+  // agent's own sudo / doas, Python and its modules (2026-12-01).
+  const agentNeeds = (plan?.kept ?? []).filter((k) => k.reason === 'agent_needs').map((k) => k.name);
   const old = state.installed_kernels.filter((k) => !state.protected.some((p) => p.release === k));
 
   return (
@@ -131,12 +147,17 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
           <Box sx={{ mb: 1, maxHeight: 200, overflow: 'auto' }}>
             {plan.packages.map((p) => (
               <Typography key={p.name} variant="body2" sx={{ fontFamily: 'monospace' }}>
-                {p.name} {p.reason === 'old_kernel'
-                  ? t('cleanup.reason.oldKernel', '(old kernel {{kernel}})', { kernel: p.kernel ?? '' })
-                  : t('cleanup.reason.unneeded', '(no longer needed)')}
+                {itemText(t, p)}
               </Typography>
             ))}
           </Box>
+        )}
+        {plan && agentNeeds.length > 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {t('cleanup.agentNeeds', 'Kept because SysManage needs them: {{names}}', {
+              names: agentNeeds.join(', '),
+            })}
+          </Typography>
         )}
         <Stack direction="row" spacing={1}>
           <Button size="small" disabled={busy || waiting || !!state.refusal}

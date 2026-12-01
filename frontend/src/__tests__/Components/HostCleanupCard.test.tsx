@@ -81,3 +81,16 @@ test("asks for a plan", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Plan cleanup" }));
   await waitFor(() => expect(svc.plan).toHaveBeenCalledWith("h1"));
 });
+
+// 2026-12-01: every platform plans now; the agent keeps what it relies on,
+// and Windows offers its component store.
+test("names what was kept for SysManage and the Windows component store", async () => {
+  svc.state.mockResolvedValue(state({ runs: [run({
+    packages: [{ name: "windows-component-store", kernel: null, reason: "unneeded" }],
+    kept: [{ name: "sudo", kernel: null, reason: "agent_needs" },
+           { name: "py311-yaml", kernel: null, reason: "agent_needs" }],
+  })] }));
+  render(<HostCleanupCard hostId="h1" />);
+  expect(await screen.findByText(/Windows component store: superseded update files/)).toBeTruthy();
+  expect(screen.getByText(/Kept because SysManage needs them: sudo, py311-yaml/)).toBeTruthy();
+});

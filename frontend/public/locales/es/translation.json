@@ -6840,7 +6840,7 @@
       "planned": "Planificado. Paquetes que se pueden eliminar: {{n}}",
       "done": "Hecho. Paquetes eliminados: {{n}}",
       "refused": "Rechazado: {{error}}",
-      "unsupported": "Este host aún no puede hacer limpieza (solo hosts con apt y un agente actualizado).",
+      "unsupported": "Este host no puede hacer limpieza: su gestor de paquetes no tiene limpieza o su agente es demasiado antiguo.",
       "bootPath": "Eliminado, pero faltan los archivos de arranque de un kernel conservado: {{error}}",
       "failed": "Falló: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Conservado: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(kernel antiguo {{kernel}})",
-      "unneeded": "(ya no es necesario)"
+      "unneeded": "(ya no es necesario)",
+      "componentStore": "Almacén de componentes de Windows: archivos de actualización obsoletos"
     },
     "plan": "Planificar limpieza",
-    "apply": "Eliminar los paquetes listados ({{n}})"
+    "apply": "Eliminar los paquetes listados ({{n}})",
+    "agentNeeds": "Se conservan porque SysManage los necesita: {{names}}"
   },
   "bootUnlock": {
     "many": "Estos hosts piden una frase de contraseña al arrancar y no están disponibles hasta que alguien la escribe en la consola:",

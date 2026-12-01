@@ -6840,7 +6840,7 @@
       "planned": "Planned. Packages that can be removed: {{n}}",
       "done": "Done. Packages removed: {{n}}",
       "refused": "Refused: {{error}}",
-      "unsupported": "This host cannot clean up yet (apt hosts only, with a current agent).",
+      "unsupported": "This host cannot clean up: its package manager has no cleanup, or its agent is too old.",
       "bootPath": "Removed, but the boot files of a kept kernel are missing: {{error}}",
       "failed": "Failed: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Kept: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(old kernel {{kernel}})",
-      "unneeded": "(no longer needed)"
+      "unneeded": "(no longer needed)",
+      "componentStore": "Windows component store: superseded update files"
     },
     "plan": "Plan cleanup",
-    "apply": "Remove the packages listed ({{n}})"
+    "apply": "Remove the packages listed ({{n}})",
+    "agentNeeds": "Kept because SysManage needs them: {{names}}"
   },
   "bootUnlock": {
     "many": "These hosts ask for a passphrase when they start, and stay down until someone types it at the console:",

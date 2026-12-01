@@ -6840,7 +6840,7 @@
       "planned": "Planejado. Pacotes que podem ser removidos: {{n}}",
       "done": "Concluído. Pacotes removidos: {{n}}",
       "refused": "Recusado: {{error}}",
-      "unsupported": "Este host ainda não pode fazer limpeza (somente hosts apt, com um agente atualizado).",
+      "unsupported": "Este host não pode fazer limpeza: o gerenciador de pacotes dele não tem limpeza, ou o agente é antigo demais.",
       "bootPath": "Removido, mas os arquivos de inicialização de um kernel mantido estão ausentes: {{error}}",
       "failed": "Falhou: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Mantido: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(kernel antigo {{kernel}})",
-      "unneeded": "(não é mais necessário)"
+      "unneeded": "(não é mais necessário)",
+      "componentStore": "Armazém de componentes do Windows: arquivos de atualização substituídos"
     },
     "plan": "Planejar limpeza",
-    "apply": "Remover os pacotes listados ({{n}})"
+    "apply": "Remover os pacotes listados ({{n}})",
+    "agentNeeds": "Mantidos porque o SysManage precisa deles: {{names}}"
   },
   "bootUnlock": {
     "many": "Esses hosts solicitam uma frase de senha ao iniciar, e permanecem inativos até que alguém a digite no console:",

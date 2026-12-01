@@ -6840,7 +6840,7 @@
       "planned": "Pianificato. Pacchetti rimovibili: {{n}}",
       "done": "Completato. Pacchetti rimossi: {{n}}",
       "refused": "Rifiutato: {{error}}",
-      "unsupported": "Questo host non può ancora eseguire la pulizia (solo host apt, con un agente aggiornato).",
+      "unsupported": "Questo host non può eseguire la pulizia: il suo gestore di pacchetti non ha una pulizia, oppure il suo agente è troppo vecchio.",
       "bootPath": "Rimosso, ma mancano i file di avvio di un kernel conservato: {{error}}",
       "failed": "Non riuscito: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Conservato: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(kernel vecchio {{kernel}})",
-      "unneeded": "(non più necessario)"
+      "unneeded": "(non più necessario)",
+      "componentStore": "Archivio dei componenti Windows: file di aggiornamento obsoleti"
     },
     "plan": "Pianifica pulizia",
-    "apply": "Rimuovi i pacchetti elencati ({{n}})"
+    "apply": "Rimuovi i pacchetti elencati ({{n}})",
+    "agentNeeds": "Mantenuto perché necessario per SysManage: {{names}}"
   },
   "bootUnlock": {
     "many": "Questi host chiedono una passphrase all'avvio e restano irraggiungibili finché qualcuno non la digita alla console:",

@@ -6840,7 +6840,7 @@
       "planned": "계획됨. 제거할 수 있는 패키지: {{n}}",
       "done": "완료. 제거된 패키지: {{n}}",
       "refused": "거부됨: {{error}}",
-      "unsupported": "이 호스트는 아직 정리할 수 없습니다 (apt 호스트만 가능, 최신 에이전트 필요).",
+      "unsupported": "이 호스트는 정리할 수 없습니다: 패키지 관리자에 정리 기능이 없거나 에이전트가 너무 오래되었습니다.",
       "bootPath": "제거했지만 유지된 커널의 부팅 파일이 없습니다: {{error}}",
       "failed": "실패: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "유지: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(오래된 커널 {{kernel}})",
-      "unneeded": "(더 이상 필요 없음)"
+      "unneeded": "(더 이상 필요 없음)",
+      "componentStore": "Windows 구성 요소 저장소: 대체된 업데이트 파일"
     },
     "plan": "정리 계획",
-    "apply": "목록의 패키지 제거 ({{n}})"
+    "apply": "목록의 패키지 제거 ({{n}})",
+    "agentNeeds": "SysManage에 필요하므로 유지됨: {{names}}"
   },
   "bootUnlock": {
     "many": "이 호스트들은 시작할 때 패스프레이즈를 요구하며, 누군가 콘솔에서 입력할 때까지 사용할 수 없습니다:",

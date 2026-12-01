@@ -6840,7 +6840,7 @@
       "planned": "Gepland. Pakketten die verwijderd kunnen worden: {{n}}",
       "done": "Klaar. Verwijderde pakketten: {{n}}",
       "refused": "Geweigerd: {{error}}",
-      "unsupported": "Deze host kan nog niet opschonen (alleen apt-hosts, met een actuele agent).",
+      "unsupported": "Deze host kan niet opschonen: de pakketbeheerder heeft geen opschoning, of de agent is te oud.",
       "bootPath": "Verwijderd, maar de opstartbestanden van een behouden kernel ontbreken: {{error}}",
       "failed": "Mislukt: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Behouden: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(oude kernel {{kernel}})",
-      "unneeded": "(niet meer nodig)"
+      "unneeded": "(niet meer nodig)",
+      "componentStore": "Windows-componentenarchief: vervangen updatebestanden"
     },
     "plan": "Opschoning plannen",
-    "apply": "De vermelde pakketten verwijderen ({{n}})"
+    "apply": "De vermelde pakketten verwijderen ({{n}})",
+    "agentNeeds": "Bewaard omdat SysManage ze nodig heeft: {{names}}"
   },
   "bootUnlock": {
     "many": "Deze hosts vragen bij het opstarten om een wachtwoordzin en blijven onbereikbaar tot iemand die in de console typt:",

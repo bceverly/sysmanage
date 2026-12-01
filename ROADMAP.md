@@ -15327,7 +15327,27 @@ by the automatic update policy, safely, without anyone at a prompt.
       tcl -- then 0 on the next run); the old kernel stayed on beast,
       license.sysmanage.org, nextcloud, ubiquiti and mail.archive until the new
       one had booted and been proven (2026-11-28 12:22-12:45 boots, proven
-      13:58-14:01)
+      13:58-14:01) -- EVERY PLATFORM 2026-12-01 (was apt only):
+      `package_cleanup_backends.py` in the agent -- dnf (kernel-core and its
+      modules removed as one set, boot check accepts the image under
+      /usr/lib/modules/<release>/), zypper, pacman (orphans only: one kernel
+      per package), FreeBSD pkg, NetBSD pkgin, OpenBSD (leaves not installed
+      by hand: `pkg_info -t` minus `pkg_info -m`, since `pkg_delete -an`
+      names nothing), Homebrew (run as the owner of its prefix) and the
+      Windows component store (DISM `/StartComponentCleanup` when DISM
+      recommends it; never `/ResetBase`); the same rules -- protected kernels
+      kept, refused when the simulation would take anything unplanned,
+      re-planned before apply -- and never what the agent relies on (sudo,
+      doas, Python and its modules, OpenSSL, CA roots, restate, ClamAV,
+      osquery, curl, rsync), shown on the card as "Kept because SysManage
+      needs them".  Applied in containers: Fedora 44 (tree + the
+      6.19.10-300 kernel removed, 7.3.6-200 kept, boot check passed), Arch
+      (orphan removed); zypper planned on Tumbleweed.  Planned read-only on
+      the lab hosts: FreeBSD 12 orphans (lsof, gtar, libpcap ...; 20+ py311
+      modules kept), t480 22, netbsd 1 (gcc12-libs; py313-pyparsing kept),
+      macbookair 0, x13s the component store.  Every production host has a
+      proven boot, so none is refused.  Not yet: an apply on a BSD, macOS
+      or Windows host
 
 **Why (2026-10-28).** Bryan runs `sudo apt autoremove` and removes old kernels by hand on
 every host.  SysManage should do it, and do it more safely than a person at a

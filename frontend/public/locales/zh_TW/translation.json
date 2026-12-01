@@ -6840,7 +6840,7 @@
       "planned": "已規劃。可移除的套件：{{n}}",
       "done": "已完成。已移除的套件：{{n}}",
       "refused": "已拒絕：{{error}}",
-      "unsupported": "此主機尚無法清理 (僅限 apt 主機，且需目前版本的代理程式)。",
+      "unsupported": "此主機無法清理：其套件管理器沒有清理功能，或其代理程式版本過舊。",
       "bootPath": "已移除，但某個保留核心的開機檔案遺失：{{error}}",
       "failed": "失敗：{{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "保留：{{release}} ({{why}})",
     "reason": {
       "oldKernel": "(舊核心 {{kernel}})",
-      "unneeded": "(不再需要)"
+      "unneeded": "(不再需要)",
+      "componentStore": "Windows 組件儲存庫：被取代的更新檔案"
     },
     "plan": "規劃清理",
-    "apply": "移除列出的套件 ({{n}})"
+    "apply": "移除列出的套件 ({{n}})",
+    "agentNeeds": "因 SysManage 需要而保留：{{names}}"
   },
   "bootUnlock": {
     "many": "這些主機啟動時會要求輸入密語，在有人於主控台輸入之前都無法使用：",

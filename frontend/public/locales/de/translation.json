@@ -6840,7 +6840,7 @@
       "planned": "Geplant. Entfernbare Pakete: {{n}}",
       "done": "Fertig. Entfernte Pakete: {{n}}",
       "refused": "Abgelehnt: {{error}}",
-      "unsupported": "Dieser Host kann noch nicht bereinigen (nur apt-Hosts mit aktuellem Agent).",
+      "unsupported": "Dieser Host kann nicht bereinigen: Sein Paketmanager hat keine Bereinigung, oder sein Agent ist zu alt.",
       "bootPath": "Entfernt, aber die Bootdateien eines behaltenen Kernels fehlen: {{error}}",
       "failed": "Fehlgeschlagen: {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Behalten: {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(alter Kernel {{kernel}})",
-      "unneeded": "(nicht mehr benötigt)"
+      "unneeded": "(nicht mehr benötigt)",
+      "componentStore": "Windows-Komponentenspeicher: ersetzte Updatedateien"
     },
     "plan": "Bereinigung planen",
-    "apply": "Aufgelistete Pakete entfernen ({{n}})"
+    "apply": "Aufgelistete Pakete entfernen ({{n}})",
+    "agentNeeds": "Behalten, weil SysManage sie braucht: {{names}}"
   },
   "bootUnlock": {
     "many": "Diese Hosts fragen beim Start nach einer Passphrase und bleiben unerreichbar, bis jemand sie an der Konsole eingibt:",

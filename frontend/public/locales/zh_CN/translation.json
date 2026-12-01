@@ -6840,7 +6840,7 @@
       "planned": "已计划。可移除的软件包：{{n}}",
       "done": "已完成。已移除的软件包：{{n}}",
       "refused": "已拒绝：{{error}}",
-      "unsupported": "此主机暂不能清理 (仅限 apt 主机，且需当前版本的代理)。",
+      "unsupported": "此主机无法清理：其包管理器没有清理功能，或其代理版本过旧。",
       "bootPath": "已移除，但某个保留内核的启动文件缺失：{{error}}",
       "failed": "失败：{{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "保留：{{release}} ({{why}})",
     "reason": {
       "oldKernel": "(旧内核 {{kernel}})",
-      "unneeded": "(不再需要)"
+      "unneeded": "(不再需要)",
+      "componentStore": "Windows 组件存储：已被取代的更新文件"
     },
     "plan": "计划清理",
-    "apply": "移除列出的软件包 ({{n}})"
+    "apply": "移除列出的软件包 ({{n}})",
+    "agentNeeds": "因 SysManage 需要而保留：{{names}}"
   },
   "bootUnlock": {
     "many": "这些主机启动时会要求输入密码短语，在有人于控制台输入之前一直无法使用：",

@@ -6840,7 +6840,7 @@
       "planned": "Planifié. Paquets pouvant être supprimés : {{n}}",
       "done": "Terminé. Paquets supprimés : {{n}}",
       "refused": "Refusé : {{error}}",
-      "unsupported": "Cet hôte ne peut pas encore effectuer de nettoyage (hôtes apt uniquement, avec un agent à jour).",
+      "unsupported": "Cet hôte ne peut pas effectuer de nettoyage : son gestionnaire de paquets n'a pas de nettoyage, ou son agent est trop ancien.",
       "bootPath": "Supprimé, mais les fichiers de démarrage d'un noyau conservé sont manquants : {{error}}",
       "failed": "Échec : {{error}}"
     },
@@ -6852,10 +6852,12 @@
     "keptChip": "Conservé : {{release}} ({{why}})",
     "reason": {
       "oldKernel": "(ancien noyau {{kernel}})",
-      "unneeded": "(plus nécessaire)"
+      "unneeded": "(plus nécessaire)",
+      "componentStore": "Magasin des composants Windows : fichiers de mise à jour remplacés"
     },
     "plan": "Planifier le nettoyage",
-    "apply": "Supprimer les paquets listés ({{n}})"
+    "apply": "Supprimer les paquets listés ({{n}})",
+    "agentNeeds": "Gardé car SysManage en a besoin : {{names}}"
   },
   "bootUnlock": {
     "many": "Ces hôtes demandent une phrase de passe au démarrage et restent injoignables jusqu'à ce que quelqu'un la saisisse à la console :",
