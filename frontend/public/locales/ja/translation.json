@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} は起動時に{{method}}を求め、誰かがコンソールで入力するまで起動しません。",
     "title": "コンソールでディスクのロックを解除する必要があります"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch は有効ですが、実行中のカーネルにパッチを適用していません ({{state}})。早めに再起動してください。",
+    "livepatchPatched": "Livepatch が実行中のカーネルにパッチを適用し続けているため、再起動はメンテナンスウィンドウまで待てます。",
+    "unknownState": "状態不明"
   }
 }

@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} chiede la sua {{method}} all'avvio e resta irraggiungibile finché qualcuno non la digita alla console.",
     "title": "Qualcuno deve sbloccare il disco dalla console"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch è attivo ma non ha aggiornato il kernel in esecuzione ({{state}}): riavvia presto.",
+    "livepatchPatched": "Livepatch mantiene aggiornato il kernel in esecuzione, quindi il riavvio può aspettare la sua finestra di manutenzione.",
+    "unknownState": "stato sconosciuto"
   }
 }

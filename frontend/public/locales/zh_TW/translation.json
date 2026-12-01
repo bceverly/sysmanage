@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} 啟動時會要求輸入{{method}}，在有人於主控台輸入之前都無法使用。",
     "title": "必須有人在主控台解鎖磁碟"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch 已啟用，但尚未修補執行中的核心（{{state}}）：請盡快重新啟動。",
+    "livepatchPatched": "Livepatch 正在為執行中的核心套用修補，因此重新啟動可以等到其維護時段。",
+    "unknownState": "狀態未知"
   }
 }

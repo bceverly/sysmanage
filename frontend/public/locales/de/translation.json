@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} fragt beim Start nach seiner {{method}} und bleibt unerreichbar, bis jemand sie an der Konsole eingibt.",
     "title": "Jemand muss die Festplatte an der Konsole entsperren"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch ist aktiviert, hat aber den laufenden Kernel nicht gepatcht ({{state}}): Neustart bald erforderlich.",
+    "livepatchPatched": "Livepatch hält den laufenden Kernel gepatcht, sodass der Neustart bis zu seiner Wartungszeit warten kann.",
+    "unknownState": "Unbekannter Zustand"
   }
 }

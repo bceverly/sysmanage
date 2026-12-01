@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} vraagt bij het opstarten om zijn {{method}} en blijft onbereikbaar tot iemand die in de console typt.",
     "title": "Iemand moet de schijf ontgrendelen via de console"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch is ingeschakeld maar heeft de lopende kernel nog niet gepatcht ({{state}}): herstart binnenkort.",
+    "livepatchPatched": "Livepatch houdt de lopende kernel bijgewerkt, zodat de herstart kan wachten tot het onderhoudsvenster.",
+    "unknownState": "onbekende status"
   }
 }

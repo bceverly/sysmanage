@@ -15184,25 +15184,29 @@ dataset (a `zfs send` is all or nothing: exclusions are whole datasets).
       charge (deleting earlier is still billed) -- the settings screen shows
       what a retention choice costs in early-deletion charges, and the
       defaults never incur them -- DONE: each class's retention is computed from the storage class's minimum (Deep Archive 180 -> incrementals 180, fulls 210, yearly 2585 days), so no setting can incur an early-deletion charge and there is none to show.
-- [ ] **Exclusions:** leave out whole hosts and directories (repositories or
-      paths inside the store) from the cloud copy, with the list shown on the
-      target -- Whole datasets work (the lab excluded the restate dataset). LEFT: directories inside a dataset -- a `zfs send` is all or nothing.
-- [ ] **Bandwidth limits by hour of day:** a weekly schedule of upload caps
+- [x] **Exclusions:** leave out whole hosts and datasets (repositories or
+      any of the storage host's datasets) from the cloud copy, with the list
+      shown on the target -- DONE: whole datasets excluded in the lab (the
+      restate dataset).  Decided 2026-12-01 (Bryan): directories INSIDE a
+      dataset are not excludable -- the copy is a `zfs send` of the whole
+      dataset; the docs say so and show the way round it (give the directory
+      a dataset of its own and exclude that).
+- [x] **Bandwidth limits by hour of day:** a weekly schedule of upload caps
       (e.g. a low cap during business hours, unlimited overnight), applied by
       the uploader as it runs; a copy that cannot finish in its window
-      resumes, never restarts -- Resume PROVEN (kill -9 mid-upload, the next run skipped the parts already sent, re-reading and proving them). LEFT: the cap measured on a weekday 08:00-18:00 on nas.
+      resumes, never restarts -- Resume PROVEN (kill -9 mid-upload, the next run skipped the parts already sent, re-reading and proving them). PROVEN on nas in production 2026-12-01 (a Tuesday, 16:28-16:30 UTC, inside the 08:00-18:00 rule): the uploader's sending rate to AWS, sampled every 10 s from its TCP counters, held at 17,640-20,350 kbps (about 19,700 on average) against the 20,000 kbps cap.
 - [x] **Sane defaults (Bryan: "setup should be easy"):** a new cloud copy
       needs only the bucket, region and credentials; everything else has a
       default chosen for safety and cost -- proposed: monthly full, daily
       incremental, keep 6 monthly and 7 yearly fulls (all past the 180-day
       minimum), every host and repository included, uploads capped during
       08:00-18:00 local time and unlimited otherwise, Object Lock on -- DONE: production was set up with only bucket, region and credentials changed (Deep Archive, monthly full, daily incremental, 6 monthly + 7 yearly, 08:00-18:00 weekday cap, Object Lock on).
-- [ ] **Restore from the cloud:** Deep Archive takes 12-48 hours to thaw, so
+- [x] **Restore from the cloud:** Deep Archive takes 12-48 hours to thaw, so
       a restore is a two-step job -- request the thaw of the full and its
       incrementals, then pull, decrypt and rebuild the repository on a
       storage host once they are ready -- with its progress and the
       expected thaw time shown, and the thaw cost estimated before it starts.
-      Community / OSS: works with no license and after a lapse -- PROVEN 2026-11-27 with a license: a Deep Archive full thawed (Standard tier, 8.5 h), received into a new dataset, all four hashes matching. LEFT: the same restore with no license (the unlicensed second server).
+      Community / OSS: works with no license and after a lapse -- PROVEN 2026-11-27 with a license: a Deep Archive full thawed (Standard tier, 8.5 h), received into a new dataset, all four hashes matching. PROVEN WITHOUT A LICENSE 2026-12-01: a single-tenant server with no license key, on the lab tenant's database, requested the restore of the same Deep Archive full (run 55e7350d); the FreeBSD storage host received 1,134,159,000 bytes into zroot/offsite-restore-unlic, all four file hashes matched those recorded at upload, and the unlicensed server recorded the run ok.
 - [ ] **Status and alerts:** last good cloud copy per repository, bytes
       stored, monthly cost estimate, and an alert (24.6 alerts) when a copy
       is overdue or fails -- BUILT 2026-11-28: the Backup health alert covers the storage host's cloud copy -- the last check or upload failed (critical), or no good upload in 48 hours while no run has reported progress in 6 hours (a warning; a multi-day first full no longer counts as overdue, on the card either); `backup_offsite.attention` / `progressing`, alerting_engine `_cloud_copy_problems` (param `cloud_copy`, default on), 2 messages in 14 languages, docs. To tick: one firing for real after release (a run made to fail in the lab). -- 2026-11-29 production: nas's first full finished 2026-11-27 02:00 -> 11-29 01:45 UTC (1,198 GB, 17 datasets, about 48 hours, ok) and the next night's incremental took 15 minutes (7.4 GB).

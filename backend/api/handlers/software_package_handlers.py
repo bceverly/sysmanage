@@ -242,7 +242,7 @@ async def handle_package_updates_update(  # NOSONAR
                 package_manager=package_update.get("package_manager", "unknown"),
                 update_type=update_type,
                 size_bytes=package_update.get("update_size"),
-                requires_reboot=False,  # Default, could be enhanced later
+                requires_reboot=bool(package_update.get("requires_reboot")),
                 held=bool(package_update.get("held")),  # pinned (26.1)
                 # Required timestamp fields
                 discovered_at=first_seen.keep(seen, package_update, new_version, now),

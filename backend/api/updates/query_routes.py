@@ -80,10 +80,17 @@ def get_update_summary(dependencies=Depends(JWTBearer())):
                 .count()
             )
 
-            # Count application updates (based on update_type)
+            # Count application updates (based on update_type).  OS upgrades
+            # are counted on their own below, not here as well (a macOS major
+            # upgrade arrives as "enhancement", 2026-12-01).
             application_updates = (
                 session.query(models.PackageUpdate)
-                .filter(models.PackageUpdate.update_type == "enhancement")
+                .filter(
+                    models.PackageUpdate.update_type == "enhancement",
+                    ~models.PackageUpdate.package_manager.in_(
+                        OS_UPGRADE_PACKAGE_MANAGERS
+                    ),
+                )
                 .count()
             )
 

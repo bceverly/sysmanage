@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} asks for its {{method}} when it starts, and stays down until someone types it at the console.",
     "title": "Someone must unlock the disk at the console"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch is on but has not patched the running kernel ({{state}}): reboot soon.",
+    "livepatchPatched": "Livepatch is keeping the running kernel patched, so the reboot can wait for its maintenance window.",
+    "unknownState": "state unknown"
   }
 }

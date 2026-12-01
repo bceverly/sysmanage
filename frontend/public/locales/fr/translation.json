@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} demande sa {{method}} au démarrage et reste injoignable jusqu'à ce que quelqu'un la saisisse à la console.",
     "title": "Quelqu'un doit déverrouiller le disque à la console"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch est activé mais n'a pas patché le noyau en cours d'exécution ({{state}}) : redémarrez bientôt.",
+    "livepatchPatched": "Livepatch maintient le noyau en cours d'exécution patché, de sorte que le redémarrage puisse attendre sa fenêtre de maintenance.",
+    "unknownState": "état inconnu"
   }
 }

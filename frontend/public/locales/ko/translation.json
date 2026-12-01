@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}}은(는) 시작할 때 {{method}}를 요구하며, 누군가 콘솔에서 입력할 때까지 사용할 수 없습니다.",
     "title": "누군가 콘솔에서 디스크 잠금을 해제해야 합니다"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch가 켜져 있지만 실행 중인 커널을 패치하지 않았습니다 ({{state}}). 곧 재부팅하세요.",
+    "livepatchPatched": "Livepatch가 실행 중인 커널을 패치하고 있으므로 재부팅은 유지보수 시간대까지 미룰 수 있습니다.",
+    "unknownState": "미확인"
   }
 }

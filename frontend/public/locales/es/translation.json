@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} pide su {{method}} al arrancar y no está disponible hasta que alguien la escribe en la consola.",
     "title": "Alguien debe desbloquear el disco en la consola"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch está activado pero no ha parcheado el núcleo en ejecución ({{state}}): reinicie pronto.",
+    "livepatchPatched": "Livepatch mantiene el núcleo en ejecución parcheado, por lo que el reinicio puede esperar hasta su ventana de mantenimiento.",
+    "unknownState": "estado desconocido"
   }
 }

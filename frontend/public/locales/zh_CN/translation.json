@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} 启动时会要求输入{{method}}，在有人于控制台输入之前一直无法使用。",
     "title": "必须有人通过控制台解锁磁盘"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "Livepatch 已启用，但尚未为运行中的内核打补丁（{{state}}）：请尽快重启。",
+    "livepatchPatched": "Livepatch 正在为运行中的内核打补丁，因此重启可以等到其维护窗口。",
+    "unknownState": "状态未知"
   }
 }

@@ -6870,5 +6870,10 @@
     },
     "single": "{{hostname}} solicita sua {{method}} ao iniciar, e permanece inativo até que alguém a digite no console.",
     "title": "Alguém deve desbloquear o disco no console"
+  },
+  "rebootNotice": {
+    "livepatchNotPatched": "O Livepatch está ativado, mas não atualizou o kernel em execução ({{state}}): reinicie em breve.",
+    "livepatchPatched": "O Livepatch está mantendo o kernel em execução atualizado, de modo que o reinício possa aguardar sua janela de manutenção.",
+    "unknownState": "estado desconhecido"
   }
 }

@@ -98,3 +98,19 @@ class AutoUpdateRollout(TestBase):
     halted_at = Column(DateTime, nullable=True)
     ended_by = Column(String(255), nullable=True)
     end_reason = Column(String(1000), nullable=True)
+
+
+class UbuntuProInfo(TestBase):
+    """Read by a host's page for the Livepatch state beside its reboot flag
+    (backend/services/reboot_context, 2026-12-01)."""
+
+    __tablename__ = "ubuntu_pro_info"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    host_id = Column(GUID(), nullable=False, unique=True)
+    attached = Column(Boolean, nullable=False, default=False)
+    livepatch_enabled = Column(Boolean, nullable=False, default=False)
+    livepatch_patch_state = Column(String(50), nullable=True)
+    livepatch_check_state = Column(String(50), nullable=True)
+    livepatch_kernel = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=True)
