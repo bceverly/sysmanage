@@ -4,12 +4,16 @@
 
 """
 This module houses the API routes for commercial antivirus status management in SysManage.
+
+A host can run several commercial products (2026-12-02): ``.../commercial-
+antivirus-products`` lists them all in the agent's order, and the older
+``.../commercial-antivirus-status`` still answers with the first.
 """
 
 import logging
 import uuid
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, validator
@@ -44,6 +48,10 @@ class CommercialAntivirusStatusResponse(BaseModel):
     signature_last_updated: Optional[datetime] = None
     signature_version: Optional[str] = None
     tamper_protection_enabled: Optional[bool] = None
+    vendor: Optional[str] = None
+    position: int = 0
+    on_demand_scan: Optional[bool] = None
+    mode: Optional[str] = None
     created_at: datetime
     last_updated: datetime
 
@@ -58,6 +66,37 @@ class CommercialAntivirusStatusResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+def _host_uuid(db: Session, host_id: str) -> uuid.UUID:
+    """The host's id, or the 400 / 404 its caller answers with."""
+    try:
+        host_uuid = uuid.UUID(host_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=_("Invalid host ID format")) from e
+    if not db.query(models.Host).filter(models.Host.id == host_uuid).first():
+        raise HTTPException(status_code=404, detail=_("Host not found"))
+    return host_uuid
+
+
+@router.get(
+    "/hosts/{host_id}/commercial-antivirus-products",
+    response_model=List[CommercialAntivirusStatusResponse],
+)
+def get_commercial_antivirus_products(
+    host_id: str,
+    db: Session = Depends(get_tenant_db),
+    dependencies=Depends(JWTBearer()),
+):
+    """Every commercial antivirus product the host reported, first the one
+    protecting it."""
+    host_uuid = _host_uuid(db, host_id)
+    return (
+        db.query(models.CommercialAntivirusStatus)
+        .filter(models.CommercialAntivirusStatus.host_id == host_uuid)
+        .order_by(models.CommercialAntivirusStatus.position)
+        .all()
+    )
 
 
 @router.get(
@@ -92,6 +131,7 @@ def get_commercial_antivirus_status(
         status = (
             db.query(models.CommercialAntivirusStatus)
             .filter(models.CommercialAntivirusStatus.host_id == host_uuid)
+            .order_by(models.CommercialAntivirusStatus.position)
             .first()
         )
 

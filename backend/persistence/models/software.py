@@ -424,7 +424,9 @@ class AntivirusStatus(Base):
 class CommercialAntivirusStatus(Base):
     """
     This class holds the object mapping for the commercial_antivirus_status table.
-    Stores commercial antivirus software status for hosts (e.g., Microsoft Defender, McAfee, Symantec).
+    Stores commercial antivirus software status for hosts: one row per
+    product (Microsoft Defender, CrowdStrike Falcon, SentinelOne, Sophos,
+    Trellix / McAfee, Symantec), ``position`` 0 first.
     """
 
     __tablename__ = "commercial_antivirus_status"
@@ -474,6 +476,18 @@ class CommercialAntivirusStatus(Base):
         Boolean, nullable=True
     )  # Tamper protection status
 
+    # Several products per host (2026-12-02, migration q132avproducts).
+    # vendor: defender, crowdstrike, sentinelone, sophos, trellix, symantec
+    # (NULL from an older agent).  position: the agent's order, 0 = the one
+    # protecting the host.  on_demand_scan: SysManage's malware scans can run
+    # this product's own scanner here (False: status only -- no local scan
+    # command, as CrowdStrike and SentinelOne have none).  mode: normal,
+    # passive, edr_block, reduced_functionality (NULL: not reported).
+    vendor = Column(String(32), nullable=True)
+    position = Column(Integer, nullable=False, default=0, server_default="0")
+    on_demand_scan = Column(Boolean, nullable=True)
+    mode = Column(String(32), nullable=True)
+
     # Timestamps
     created_at = Column(
         DateTime,
@@ -483,7 +497,7 @@ class CommercialAntivirusStatus(Base):
     last_updated = Column(DateTime, nullable=False)  # UTC datetime, stored as naive
 
     # Relationship back to Host
-    host = relationship("Host", back_populates="commercial_antivirus_status")
+    host = relationship("Host", back_populates="commercial_antivirus_products")
 
     def __repr__(self):
         return (

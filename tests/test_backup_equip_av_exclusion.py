@@ -69,3 +69,23 @@ async def test_an_older_agent_or_another_system_reports_nothing(
     state = _equipped(session)
     assert state["defender_exclusion"] is None
     assert state["antivirus_exclusions"] == []
+
+
+@pytest.mark.asyncio
+async def test_a_console_products_vendor_and_path_are_kept(session, sent):  # noqa: F811
+    state = _equipped(session, antivirus_exclusions=[
+        {"product": "CrowdStrike Falcon", "status": "manual", "vendor": "crowdstrike",
+         "exclude": "/usr/bin/restate"},
+        {"product": "Sophos", "status": "manual", "vendor": "sophos",
+         "exclude": "C:\\Program Files\\restate\\restate.exe"},
+        {"product": "Acme", "status": "manual", "vendor": "acme",
+         "exclude": "relative/restate"},
+        {"product": "Odd", "status": "manual", "exclude": "/bin/x\n<script>"}])  # fmt: skip
+    assert state["antivirus_exclusions"] == [
+        {"product": "CrowdStrike Falcon", "status": "manual",
+         "vendor": "crowdstrike", "exclude": "/usr/bin/restate"},
+        {"product": "Sophos", "status": "manual", "vendor": "sophos",
+         "exclude": "C:\\Program Files\\restate\\restate.exe"},
+        {"product": "Acme", "status": "manual"},
+        {"product": "Odd", "status": "manual"},
+    ]  # fmt: skip

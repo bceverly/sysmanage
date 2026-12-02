@@ -19,15 +19,15 @@ vi.mock("react-i18next", () => {
 });
 
 vi.mock("../../Services/commercialAntivirusService", () => ({
-  getCommercialAntivirusStatus: vi.fn(),
+  getCommercialAntivirusProducts: vi.fn(),
 }));
 
 vi.mock("../../utils/locale", () => ({ appLocale: () => "en-US" }));
 
-import { getCommercialAntivirusStatus } from "../../Services/commercialAntivirusService";
+import { getCommercialAntivirusProducts } from "../../Services/commercialAntivirusService";
 import CommercialAntivirusStatusCard from "../../Components/CommercialAntivirusStatusCard";
 
-const mockGet = vi.mocked(getCommercialAntivirusStatus);
+const mockGet = vi.mocked(getCommercialAntivirusProducts);
 
 const FULL = {
   id: "c1",
@@ -57,7 +57,7 @@ describe("CommercialAntivirusStatusCard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     errSpy = vi.spyOn(window.console, "error").mockImplementation(() => {});
-    mockGet.mockResolvedValue(FULL);
+    mockGet.mockResolvedValue([FULL]);
   });
 
   afterEach(() => {
@@ -87,7 +87,7 @@ describe("CommercialAntivirusStatusCard", () => {
   });
 
   test("shows not-protected and the scan-age variants", async () => {
-    mockGet.mockResolvedValue({
+    mockGet.mockResolvedValue([{
       ...FULL,
       antivirus_enabled: false,
       product_version: null,
@@ -96,7 +96,7 @@ describe("CommercialAntivirusStatusCard", () => {
       full_scan_end_time: null,
       signature_version: null,
       signature_last_updated: null,
-    });
+    }]);
     render(<CommercialAntivirusStatusCard hostId="h1" />);
     expect(await screen.findByText("Not Protected")).toBeInTheDocument();
     expect(screen.getByText("Last Full Scan: Never")).toBeInTheDocument();
@@ -106,14 +106,14 @@ describe("CommercialAntivirusStatusCard", () => {
   });
 
   test("unknown scan ages render N/A", async () => {
-    mockGet.mockResolvedValue({ ...FULL, full_scan_age: null, quick_scan_age: null });
+    mockGet.mockResolvedValue([{ ...FULL, full_scan_age: null, quick_scan_age: null }]);
     render(<CommercialAntivirusStatusCard hostId="h1" />);
     expect(await screen.findByText("Last Full Scan: N/A")).toBeInTheDocument();
     expect(screen.getByText("Last Quick Scan: N/A")).toBeInTheDocument();
   });
 
   test("shows the empty state when no product is detected", async () => {
-    mockGet.mockResolvedValue(null);
+    mockGet.mockResolvedValue([]);
     render(<CommercialAntivirusStatusCard hostId="h1" />);
     expect(
       await screen.findByText("No commercial antivirus detected"),
@@ -144,7 +144,7 @@ describe("CommercialAntivirusStatusCard", () => {
     expect(screen.getByText("Windows Defender")).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledTimes(1);
 
-    mockGet.mockResolvedValueOnce({ ...FULL, product_name: "CrowdStrike Falcon" });
+    mockGet.mockResolvedValueOnce([{ ...FULL, product_name: "CrowdStrike Falcon" }]);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30000);
     });
@@ -162,5 +162,38 @@ describe("CommercialAntivirusStatusCard", () => {
       "Error refreshing commercial antivirus status:",
       expect.any(Error),
     );
+  });
+
+  test("lists every product, and leaves out what a vendor did not report", async () => {
+    mockGet.mockResolvedValue([
+      {
+        ...FULL, id: "c2", product_name: "CrowdStrike Falcon", product_version: "7.18.17106.0",
+        vendor: "crowdstrike", position: 0, on_demand_scan: false, mode: null,
+        antispyware_enabled: null, realtime_protection_enabled: null,
+        tamper_protection_enabled: null, full_scan_age: null, quick_scan_age: null,
+        full_scan_end_time: null, signature_version: null, signature_last_updated: null,
+      },
+      { ...FULL, id: "c1", product_name: "Microsoft Defender", vendor: "defender",
+        position: 1, mode: "passive", on_demand_scan: true },
+    ]);
+    render(<CommercialAntivirusStatusCard hostId="h1" />);
+    expect(await screen.findByText("CrowdStrike Falcon")).toBeInTheDocument();
+    expect(screen.getByText("Microsoft Defender")).toBeInTheDocument();
+    expect(
+      screen.getByText("Status only: this product has no on-demand scan that SysManage can run on this host."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("SysManage's malware scans also run this product's own scanner on this host."),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Passive mode (another product protects this host)")).toBeInTheDocument();
+    // Falcon reports no scan ages: only Defender's are shown.
+    expect(screen.getAllByText(/^Last Full Scan:/)).toHaveLength(1);
+    expect(screen.getAllByText("Antispyware: Disabled")).toHaveLength(1);
+  });
+
+  test("reduced functionality mode is shown", async () => {
+    mockGet.mockResolvedValue([{ ...FULL, vendor: "crowdstrike", mode: "reduced_functionality" }]);
+    render(<CommercialAntivirusStatusCard hostId="h1" />);
+    expect(await screen.findByText("Reduced functionality mode")).toBeInTheDocument();
   });
 });

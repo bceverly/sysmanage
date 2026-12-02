@@ -2,6 +2,12 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
+// Every commercial antivirus product the host reported (2026-12-02: a host
+// can run several -- Microsoft Defender in passive mode beside CrowdStrike
+// Falcon, say), the one protecting it first.  Microsoft Defender reports
+// every field; the other vendors' local tools report less, so for them only
+// what they did report is shown.
+
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Card,
@@ -11,6 +17,7 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  Divider,
   Grid,
 } from '@mui/material';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -18,7 +25,8 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import WarningIcon from '@mui/icons-material/Warning';
 import { useTranslation } from 'react-i18next';
-import { CommercialAntivirusStatus, getCommercialAntivirusStatus } from '../Services/commercialAntivirusService';
+import type { TFunction } from 'i18next';
+import { CommercialAntivirusStatus, getCommercialAntivirusProducts } from '../Services/commercialAntivirusService';
 import { appLocale } from '../utils/locale';
 
 interface BooleanStatusProps {
@@ -53,6 +61,162 @@ const BooleanStatus: React.FC<BooleanStatusProps> = ({ value, label }) => {
   );
 };
 
+/** A product's running mode as a chip label, or null for normal / unknown. */
+export const modeLabel = (t: TFunction, mode?: string | null): string | null => {
+  switch (mode) {
+    case 'passive': return t('security.commercialMode.passive', 'Passive mode (another product protects this host)');
+    case 'edr_block': return t('security.commercialMode.edrBlock', 'EDR in block mode');
+    case 'reduced_functionality': return t('security.commercialMode.reducedFunctionality', 'Reduced functionality mode');
+    default: return null;
+  }
+};
+
+/** Whether SysManage's malware scans can run this product's own scanner. */
+export const scanLine = (t: TFunction, onDemand?: boolean | null): string | null => {
+  if (onDemand === true) {
+    return t('security.commercialScan.yes', "SysManage's malware scans also run this product's own scanner on this host.");
+  }
+  if (onDemand === false) {
+    return t('security.commercialScan.no', "Status only: this product has no on-demand scan that SysManage can run on this host.");
+  }
+  return null;
+};
+
+interface ProductProps {
+  product: CommercialAntivirusStatus;
+  formatDate: (value: string | null) => string;
+  formatDaysAgo: (value: number | null) => string;
+}
+
+const ProductDetails: React.FC<ProductProps> = ({ product, formatDate, formatDaysAgo }) => {
+  const { t } = useTranslation();
+  // Defender (and an older server's rows, which carry no vendor) report
+  // every field; for the other vendors an unreported field is left out.
+  const full = !product.vendor || product.vendor === 'defender';
+  const shown = (value: unknown) => full || (value !== null && value !== undefined);
+  const mode = modeLabel(t, product.mode);
+  const scan = scanLine(t, product.on_demand_scan);
+  const hasScanInfo = full || product.full_scan_age != null || product.quick_scan_age != null
+    || product.full_scan_end_time != null;
+  const hasSignatureInfo = full || !!product.signature_version || !!product.signature_last_updated;
+  return (
+    <>
+      {/* Product Information */}
+      <Box sx={{ mb: 2 }}>
+        <Typography variant="body2" sx={{ fontWeight: 'bold', mb: 1 }}>
+          {product.product_name}
+        </Typography>
+        {product.product_version && (
+          <Typography variant="caption" color="textSecondary">
+            {t('security.version', 'Version')}: {product.product_version}
+          </Typography>
+        )}
+      </Box>
+
+      {/* Status Chips */}
+      <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        {product.antivirus_enabled ? (
+          <Chip
+            label={t('security.protected', 'Protected')}
+            color="success"
+            size="small"
+            icon={<CheckCircleIcon />}
+          />
+        ) : shown(product.antivirus_enabled) && (
+          <Chip
+            label={t('security.notProtected', 'Not Protected')}
+            color="error"
+            size="small"
+            icon={<CancelIcon />}
+          />
+        )}
+        {mode && (
+          <Chip
+            label={mode}
+            color={product.mode === 'reduced_functionality' ? 'error' : 'warning'}
+            size="small"
+            variant="outlined"
+          />
+        )}
+      </Box>
+      {scan && (
+        <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 2 }}>
+          {scan}
+        </Typography>
+      )}
+
+      {/* Protection Status */}
+      <Grid container spacing={2}>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+            {t('security.protectionStatus', 'Protection Status')}
+          </Typography>
+          {shown(product.service_enabled) && (
+            <BooleanStatus value={product.service_enabled} label={t('security.coreService', 'Core Service')} />
+          )}
+          {shown(product.antivirus_enabled) && (
+            <BooleanStatus value={product.antivirus_enabled} label={t('security.antivirusProtection', 'Antivirus')} />
+          )}
+          {shown(product.antispyware_enabled) && (
+            <BooleanStatus value={product.antispyware_enabled} label={t('security.antispyware', 'Antispyware')} />
+          )}
+          {shown(product.realtime_protection_enabled) && (
+            <BooleanStatus
+              value={product.realtime_protection_enabled}
+              label={t('security.realtimeProtection', 'Real-time Protection')}
+            />
+          )}
+          {shown(product.tamper_protection_enabled) && (
+            <BooleanStatus
+              value={product.tamper_protection_enabled}
+              label={t('security.tamperProtection', 'Tamper Protection')}
+            />
+          )}
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          {hasScanInfo && (
+            <>
+              <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
+                {t('security.scanInformation', 'Scan Information')}
+              </Typography>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                {t('security.lastFullScan', 'Last Full Scan')}: {formatDaysAgo(product.full_scan_age)}
+              </Typography>
+              <Typography variant="body2" sx={{ mb: 1 }}>
+                {t('security.lastQuickScan', 'Last Quick Scan')}: {formatDaysAgo(product.quick_scan_age)}
+              </Typography>
+              {product.full_scan_end_time && (
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 1 }}>
+                  {formatDate(product.full_scan_end_time)}
+                </Typography>
+              )}
+            </>
+          )}
+
+          {hasSignatureInfo && (
+            <>
+              <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mt: hasScanInfo ? 2 : 0, mb: 1 }}>
+                {t('security.signatureInformation', 'Signature Information')}
+              </Typography>
+              {product.signature_version && (
+                <Typography variant="body2" sx={{ mb: 1 }}>
+                  {t('security.version', 'Version')}: {product.signature_version}
+                </Typography>
+              )}
+              {product.signature_last_updated && (
+                <Typography variant="caption" color="textSecondary">
+                  {t('security.lastUpdated', 'Last Updated')}: {formatDate(product.signature_last_updated)}
+                </Typography>
+              )}
+            </>
+          )}
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
 interface CommercialAntivirusStatusCardProps {
   hostId: string;
   refreshTrigger?: number;
@@ -67,7 +231,7 @@ const CommercialAntivirusStatusCard: React.FC<CommercialAntivirusStatusCardProps
   const { t } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<CommercialAntivirusStatus | null>(null);
+  const [products, setProducts] = useState<CommercialAntivirusStatus[]>([]);
   const isInitialLoad = useRef(true);
 
   useEffect(() => {
@@ -77,8 +241,8 @@ const CommercialAntivirusStatusCard: React.FC<CommercialAntivirusStatusCardProps
       }
       setError(null);
       try {
-        const data = await getCommercialAntivirusStatus(hostId);
-        setStatus(data);
+        const data = await getCommercialAntivirusProducts(hostId);
+        setProducts(data);
         isInitialLoad.current = false;
       } catch (err) {
         console.error('Error fetching commercial antivirus status:', err);
@@ -99,8 +263,8 @@ const CommercialAntivirusStatusCard: React.FC<CommercialAntivirusStatusCardProps
 
     const intervalId = setInterval(async () => {
       try {
-        const data = await getCommercialAntivirusStatus(hostId);
-        setStatus(data);
+        const data = await getCommercialAntivirusProducts(hostId);
+        setProducts(data);
       } catch (err) {
         console.error('Error refreshing commercial antivirus status:', err);
       }
@@ -130,14 +294,18 @@ const CommercialAntivirusStatusCard: React.FC<CommercialAntivirusStatusCardProps
     return t('security.daysAgo', '{{days}} days ago', { days });
   };
 
+  const title = (
+    <Typography variant="subtitle1" sx={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', fontSize: '1.1rem', mb: 2 }}>
+      <SecurityIcon sx={{ mr: 1 }} />
+      {t('security.commercialAntivirus', 'Antivirus - Commercial')}
+    </Typography>
+  );
+
   if (loading) {
     return (
       <Card sx={sx}>
         <CardContent>
-          <Typography variant="subtitle1" sx={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', fontSize: '1.1rem', mb: 2 }}>
-            <SecurityIcon sx={{ mr: 1 }} />
-            {t('security.commercialAntivirus', 'Antivirus - Commercial')}
-          </Typography>
+          {title}
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
             <CircularProgress />
           </Box>
@@ -150,121 +318,34 @@ const CommercialAntivirusStatusCard: React.FC<CommercialAntivirusStatusCardProps
     return (
       <Card sx={sx}>
         <CardContent>
-          <Typography variant="subtitle1" sx={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', fontSize: '1.1rem', mb: 2 }}>
-            <SecurityIcon sx={{ mr: 1 }} />
-            {t('security.commercialAntivirus', 'Antivirus - Commercial')}
-          </Typography>
+          {title}
           <Alert severity="error">{error}</Alert>
         </CardContent>
       </Card>
     );
   }
 
+  const listed = products.filter(product => product.product_name);
+  const lastUpdated = listed.length ? listed[0].last_updated : null;
+
   return (
     <Card sx={sx}>
       <CardContent>
-        <Typography variant="subtitle1" sx={{ display: 'flex', alignItems: 'center', fontWeight: 'bold', fontSize: '1.1rem', mb: 2 }}>
-          <SecurityIcon sx={{ mr: 1 }} />
-          {t('security.commercialAntivirus', 'Antivirus - Commercial')}
-        </Typography>
+        {title}
 
-        {status?.product_name ? (
+        {listed.length ? (
           <>
-            {/* Product Information */}
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="body2" sx={{ fontWeight: 'bold', mb: 1 }}>
-                {status.product_name}
-              </Typography>
-              {status.product_version && (
-                <Typography variant="caption" color="textSecondary">
-                  {t('security.version', 'Version')}: {status.product_version}
-                </Typography>
-              )}
-            </Box>
-
-            {/* Status Chips */}
-            <Box sx={{ mb: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              {status.antivirus_enabled ? (
-                <Chip
-                  label={t('security.protected', 'Protected')}
-                  color="success"
-                  size="small"
-                  icon={<CheckCircleIcon />}
-                />
-              ) : (
-                <Chip
-                  label={t('security.notProtected', 'Not Protected')}
-                  color="error"
-                  size="small"
-                  icon={<CancelIcon />}
-                />
-              )}
-            </Box>
-
-            {/* Protection Status */}
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
-                  {t('security.protectionStatus', 'Protection Status')}
-                </Typography>
-                <BooleanStatus
-                  value={status.service_enabled}
-                  label={t('security.coreService', 'Core Service')}
-                />
-                <BooleanStatus
-                  value={status.antivirus_enabled}
-                  label={t('security.antivirusProtection', 'Antivirus')}
-                />
-                <BooleanStatus
-                  value={status.antispyware_enabled}
-                  label={t('security.antispyware', 'Antispyware')}
-                />
-                <BooleanStatus
-                  value={status.realtime_protection_enabled}
-                  label={t('security.realtimeProtection', 'Real-time Protection')}
-                />
-                <BooleanStatus
-                  value={status.tamper_protection_enabled}
-                  label={t('security.tamperProtection', 'Tamper Protection')}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mb: 1 }}>
-                  {t('security.scanInformation', 'Scan Information')}
-                </Typography>
-                <Typography variant="body2" sx={{ mb: 1 }}>
-                  {t('security.lastFullScan', 'Last Full Scan')}: {formatDaysAgo(status.full_scan_age)}
-                </Typography>
-                <Typography variant="body2" sx={{ mb: 1 }}>
-                  {t('security.lastQuickScan', 'Last Quick Scan')}: {formatDaysAgo(status.quick_scan_age)}
-                </Typography>
-                {status.full_scan_end_time && (
-                  <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mb: 1 }}>
-                    {formatDate(status.full_scan_end_time)}
-                  </Typography>
-                )}
-
-                <Typography variant="caption" sx={{ fontWeight: 'bold', display: 'block', mt: 2, mb: 1 }}>
-                  {t('security.signatureInformation', 'Signature Information')}
-                </Typography>
-                {status.signature_version && (
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    {t('security.version', 'Version')}: {status.signature_version}
-                  </Typography>
-                )}
-                {status.signature_last_updated && (
-                  <Typography variant="caption" color="textSecondary">
-                    {t('security.lastUpdated', 'Last Updated')}: {formatDate(status.signature_last_updated)}
-                  </Typography>
-                )}
-              </Grid>
-            </Grid>
+            {listed.map((product, index) => (
+              <Box key={product.id}>
+                {index > 0 && <Divider sx={{ my: 2 }} />}
+                <ProductDetails product={product} formatDate={formatDate} formatDaysAgo={formatDaysAgo} />
+              </Box>
+            ))}
 
             {/* Last Updated */}
             <Box sx={{ mt: 2, pt: 2, borderTop: 1, borderColor: 'divider' }}>
               <Typography variant="caption" color="textSecondary">
-                {t('security.statusLastUpdated', 'Status last updated')}: {formatDate(status.last_updated)}
+                {t('security.statusLastUpdated', 'Status last updated')}: {formatDate(lastUpdated)}
               </Typography>
             </Box>
           </>

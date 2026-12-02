@@ -92,9 +92,11 @@ from backend.api.handlers.os_hardware_handlers import (
 
 # Import from process_handlers (Phase 13.3)
 from backend.api.handlers.process_handlers import handle_process_status_update
+from backend.api.handlers.commercial_antivirus_handlers import (
+    handle_commercial_antivirus_status_update,
+)
 from backend.api.handlers.software_package_handlers import (
     handle_antivirus_status_update,
-    handle_commercial_antivirus_status_update,
     handle_firewall_status_update,
     handle_graylog_status_update,
     handle_installation_complete,

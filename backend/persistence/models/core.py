@@ -440,11 +440,22 @@ class Host(Base):
         uselist=False,
         cascade=CASCADE_DELETE_ORPHAN,
     )
-    commercial_antivirus_status = relationship(
+    # Every commercial product the host runs (2026-12-02: a host can run
+    # several -- Defender passive beside CrowdStrike), in the agent's order;
+    # ``commercial_antivirus_status`` is the first of them (read-only), for
+    # the callers that show one.
+    commercial_antivirus_products = relationship(
         "CommercialAntivirusStatus",
         back_populates="host",
-        uselist=False,
+        order_by="CommercialAntivirusStatus.position",
         cascade=CASCADE_DELETE_ORPHAN,
+    )
+    commercial_antivirus_status = relationship(
+        "CommercialAntivirusStatus",
+        primaryjoin="and_(Host.id == foreign(CommercialAntivirusStatus.host_id), "
+        "CommercialAntivirusStatus.position == 0)",
+        uselist=False,
+        viewonly=True,
     )
     firewall_status = relationship(
         "FirewallStatus",

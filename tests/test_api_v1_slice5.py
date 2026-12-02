@@ -49,6 +49,7 @@ class TestHostScopedAvFwVersioned:
             "/hosts/{host_id}/antivirus-status",
             "/hosts/{host_id}/firewall-status",
             "/hosts/{host_id}/commercial-antivirus-status",
+            "/hosts/{host_id}/commercial-antivirus-products",
         ]:
             assert "/api/v1" + sub in paths, f"missing native /api/v1{sub}"
             assert (

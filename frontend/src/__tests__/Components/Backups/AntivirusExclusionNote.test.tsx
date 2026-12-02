@@ -59,4 +59,21 @@ describe("AntivirusExclusionNote", () => {
     rerender(<AntivirusExclusionNote equip={{ ...ok({ defender_exclusion: "added" }), status: "failed" }} />);
     expect(container).toBeEmptyDOMElement();
   });
+
+  test("a console product with its vendor says where to exclude which file", () => {
+    render(<AntivirusExclusionNote equip={ok({ antivirus_exclusions: [
+      { product: "CrowdStrike Falcon", status: "manual", vendor: "crowdstrike", exclude: "/usr/sbin/restate" },
+      { product: "Sophos", status: "manual", vendor: "sophos", exclude: "/usr/sbin/restate" },
+      { product: "Trellix", status: "manual", vendor: "trellix", exclude: "/usr/sbin/restate" },
+      { product: "SentinelOne", status: "manual", vendor: "sentinelone", exclude: "/usr/sbin/restate" },
+      { product: "Symantec", status: "manual", vendor: "symantec", exclude: "C:\\Program Files\\restate\\restate.exe" },
+      { product: "Cortex XDR", status: "manual" },
+    ] })} />);
+    expect(screen.getByText(/^CrowdStrike Falcon: in the Falcon console, .*\/usr\/sbin\/restate/)).toBeInTheDocument();
+    expect(screen.getByText(/^Sophos: in Sophos Central/)).toBeInTheDocument();
+    expect(screen.getByText(/^Trellix: in Trellix ePO/)).toBeInTheDocument();
+    expect(screen.getByText(/^SentinelOne: in the SentinelOne management console/)).toBeInTheDocument();
+    expect(screen.getByText(/^Symantec: in Symantec Endpoint Protection Manager/)).toBeInTheDocument();
+    expect(screen.getByText("Cortex XDR: add a process exclusion for restate in its management console")).toBeInTheDocument();
+  });
 });

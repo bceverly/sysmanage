@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { getCommercialAntivirusStatus } from '../commercialAntivirusService';
+import { getCommercialAntivirusProducts, getCommercialAntivirusStatus } from '../commercialAntivirusService';
 import axiosInstance from '../api';
 
 vi.mock('../api', () => ({
@@ -42,5 +42,19 @@ describe('Commercial Antivirus Service', () => {
     it('rethrows on error', async () => {
         vi.mocked(axiosInstance.get).mockRejectedValueOnce(new Error('boom'));
         await expect(getCommercialAntivirusStatus('h1')).rejects.toThrow('boom');
+    });
+
+    it('lists every product a host reported', async () => {
+        const data = [{ id: 'a1', host_id: 'h1', product_name: 'CrowdStrike Falcon' }];
+        vi.mocked(axiosInstance.get).mockResolvedValueOnce({ data } as never);
+        expect(await getCommercialAntivirusProducts('h1')).toEqual(data);
+        expect(axiosInstance.get).toHaveBeenCalledWith(
+            '/api/v1/hosts/h1/commercial-antivirus-products',
+        );
+    });
+
+    it('reads anything but a list as no products', async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValueOnce({ data: null } as never);
+        expect(await getCommercialAntivirusProducts('h1')).toEqual([]);
     });
 });

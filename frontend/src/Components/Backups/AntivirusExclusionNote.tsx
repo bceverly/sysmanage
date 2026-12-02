@@ -43,15 +43,41 @@ export const exclusionLines = (t: TFunction, equip?: BackupEquipState | null): L
             break;
     }
     for (const other of equip.antivirus_exclusions ?? []) {
-        lines.push(other.status === 'manual'
-            ? { warn: true, text: t('backups.equip.exclusion.manual',
-                '{{product}}: add a process exclusion for restate in its management console',
-                { product: other.product }) }
-            : { warn: false, text: t('backups.equip.exclusion.notSupported',
+        if (other.status !== 'manual') {
+            lines.push({ warn: false, text: t('backups.equip.exclusion.notSupported',
                 '{{product}}: SysManage cannot add an exclusion for restate to this product',
                 { product: other.product }) });
+        } else if (other.vendor && other.exclude) {
+            lines.push({ warn: true, text: consoleLine(t, other.vendor, other.product, other.exclude) });
+        } else {
+            lines.push({ warn: true, text: t('backups.equip.exclusion.manual',
+                '{{product}}: add a process exclusion for restate in its management console',
+                { product: other.product }) });
+        }
     }
     return lines;
+};
+
+/** Where in a vendor's console an operator excludes restate's executable. */
+export const consoleLine = (t: TFunction, vendor: string, product: string, path: string): string => {
+    const values = { product, path };
+    switch (vendor) {
+        case 'crowdstrike':
+            return t('backups.equip.exclusion.console.crowdstrike',
+                '{{product}}: in the Falcon console, add a Sensor Visibility exclusion for {{path}} (exclusions are set there, not on the host)', values);
+        case 'sentinelone':
+            return t('backups.equip.exclusion.console.sentinelone',
+                '{{product}}: in the SentinelOne management console, add a path exclusion for {{path}} (exclusions are set there, not on the host)', values);
+        case 'sophos':
+            return t('backups.equip.exclusion.console.sophos',
+                '{{product}}: in Sophos Central, add a global exclusion for the process {{path}} (exclusions are set there, not on the host)', values);
+        case 'trellix':
+            return t('backups.equip.exclusion.console.trellix',
+                '{{product}}: in Trellix ePO, add {{path}} as a low-risk process in the On-Access Scan policy (exclusions are set there, not on the host)', values);
+        default:
+            return t('backups.equip.exclusion.console.symantec',
+                '{{product}}: in Symantec Endpoint Protection Manager, add an application exception for {{path}} in the Exceptions policy (exclusions are set there, not on the host)', values);
+    }
 };
 
 const AntivirusExclusionNote: React.FC<{ equip?: BackupEquipState | null }> = ({ equip }) => {

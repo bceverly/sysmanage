@@ -508,8 +508,14 @@ export interface BackupEquipState {
    *  elsewhere (or an older agent). */
   defender_exclusion?: "added" | "present" | "blocked" | "failed" | "no_defender" | null;
   /** The other antivirus products: manual (the vendor's console) or
-   *  not_supported.  Never changed by Equip. */
-  antivirus_exclusions?: { product: string; status: "manual" | "not_supported" }[];
+   *  not_supported.  Never changed by Equip.  A console vendor's entry
+   *  (2026-12-02) also names its vendor and the executable to exclude. */
+  antivirus_exclusions?: {
+    product: string;
+    status: "manual" | "not_supported";
+    vendor?: "crowdstrike" | "sentinelone" | "sophos" | "trellix" | "symantec";
+    exclude?: string;
+  }[];
   requested_at: string | null;
   finished_at: string | null;
 }

@@ -50,6 +50,11 @@ FIXABLE = ("missing_tool", "tool_outdated", "missing_nfs_client")
 DEFENDER_EXCLUSION = ("added", "present", "blocked", "failed", "no_defender")
 OTHER_EXCLUSION = ("manual", "not_supported")
 MAX_PRODUCTS = 10
+# The endpoint products whose exclusions an operator sets in the vendor's
+# console (2026-12-02): the agent names the product's vendor and the restate
+# executable to exclude, and the Backups page says where to add it.
+CONSOLE_VENDORS = ("crowdstrike", "sentinelone", "sophos", "trellix", "symantec")
+_MAX_EXCLUDE_PATH = 400
 
 
 def _row(db: Session, host_id: Any) -> Optional[models.BackupEquip]:
@@ -141,9 +146,26 @@ def _exclusions(outcome: Dict[str, Any]) -> Tuple[Optional[str], Optional[str]]:
             continue
         name = str(item.get("product") or "").strip()[:100]
         if name:
-            products.append({"product": name, "status": item["status"]})
+            products.append(_product(name, item))
     products = products[:MAX_PRODUCTS]
     return defender, (json.dumps(products) if products else None)
+
+
+def _product(name: str, item: Dict[str, Any]) -> Dict[str, Any]:
+    """One other product, with its vendor and the executable to exclude in
+    its console when the agent named them (a newer agent)."""
+    product: Dict[str, Any] = {"product": name, "status": item["status"]}
+    if item.get("vendor") in CONSOLE_VENDORS:
+        product["vendor"] = item["vendor"]
+    path = item.get("exclude")
+    if (
+        isinstance(path, str)
+        and 0 < len(path) <= _MAX_EXCLUDE_PATH
+        and (path.startswith("/") or path[1:3] == ":\\")
+        and path.isprintable()
+    ):
+        product["exclude"] = path
+    return product
 
 
 def _serves_proxy(db: Session, host: models.Host) -> bool:

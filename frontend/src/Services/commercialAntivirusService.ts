@@ -20,6 +20,11 @@ export interface CommercialAntivirusStatus {
   signature_last_updated: string | null;
   signature_version: string | null;
   tamper_protection_enabled: boolean | null;
+  // Several products per host (2026-12-02); absent from an older server.
+  vendor?: 'defender' | 'crowdstrike' | 'sentinelone' | 'sophos' | 'trellix' | 'symantec' | null;
+  position?: number;
+  on_demand_scan?: boolean | null;
+  mode?: 'normal' | 'passive' | 'edr_block' | 'reduced_functionality' | null;
   created_at: string;
   last_updated: string;
 }
@@ -27,4 +32,10 @@ export interface CommercialAntivirusStatus {
 export const getCommercialAntivirusStatus = async (hostId: string): Promise<CommercialAntivirusStatus | null> => {
   const response = await axiosInstance.get<CommercialAntivirusStatus | null>(`/api/v1/hosts/${hostId}/commercial-antivirus-status`);
   return response.data;
+};
+
+/** Every commercial product the host reported, the one protecting it first. */
+export const getCommercialAntivirusProducts = async (hostId: string): Promise<CommercialAntivirusStatus[]> => {
+  const response = await axiosInstance.get<CommercialAntivirusStatus[]>(`/api/v1/hosts/${hostId}/commercial-antivirus-products`);
+  return Array.isArray(response.data) ? response.data : [];
 };
