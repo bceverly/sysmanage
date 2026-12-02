@@ -130,6 +130,7 @@ WINDOW_GATED_COMMANDS = frozenset(
         "cloud_drive_run",
         "cloud_dav_run",
         "cloud_notes_export",
+        "cloud_notes_run",
         # 27.3 the off-site cloud copy: an upload snapshots and destroys the
         # copy's own snapshots; a restore makes a dataset.  A check (one small
         # upload, nothing on the host) is exempt below.
@@ -173,7 +174,13 @@ _READ_ONLY_BACKUP = frozenset({"snapshots", "signatures", "estimate", "check"})
 # cloud_backup_run actions that only sign in or list (an operator is waiting).
 _INTERACTIVE_CLOUD = frozenset({"connect", "libraries", "check"})
 _CLOUD_RUNS = frozenset(
-    {"cloud_backup_run", "cloud_drive_run", "cloud_dav_run", "cloud_notes_export"}
+    {
+        "cloud_backup_run",
+        "cloud_drive_run",
+        "cloud_dav_run",
+        "cloud_notes_export",
+        "cloud_notes_run",
+    }
 )
 
 # Message types other than "command" that are change actions.

@@ -86,7 +86,7 @@ const CloudEnablePanel: React.FC<Props> = ({ data, canManage, onChanged }) => {
             )}
             {data.enabled && data.tools && Object.keys(data.tools).length > 0 && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
-                    {(['rclone', 'vdirsyncer'] as const).map(name => {
+                    {(['rclone', 'vdirsyncer', 'pyicloud'] as const).map(name => {
                         const found = data.tools?.[name];
                         if (!found) return null;
                         return found.version

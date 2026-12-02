@@ -5956,7 +5956,15 @@
       "recheckError": "无法请求检查。",
       "running": "正在配备：正在安装 restate...",
       "started": "正在安装 restate；这可能需要几分钟。",
-      "failNoLocal": "此隔离站点自己的存储库中没有适用于此系统的 restate 软件包"
+      "failNoLocal": "此隔离站点自己的存储库中没有适用于此系统的 restate 软件包",
+      "exclusion": {
+        "added": "Microsoft Defender：restate 已从实时扫描中排除（进程排除）",
+        "blocked": "Microsoft Defender：防篡改或策略阻止了 restate 的排除项，因此备份运行较慢",
+        "failed": "Microsoft Defender：无法添加 restate 的排除项",
+        "manual": "{{product}}：请在该产品的管理控制台中为 restate 添加进程排除项",
+        "notSupported": "{{product}}：SysManage 无法向此产品添加 restate 的排除项",
+        "help": "进程排除会停止对 restate 自身打开的文件进行实时扫描，因此扫描不会拖慢备份。它不添加任何文件夹或文件排除项：当任何其他程序打开这些文件时，以及在计划扫描中，这些文件仍会被扫描。"
+      }
     },
     "verify": {
       "title": "完整读取验证",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "该 Mac 上还没有此用户的“备忘录”数据库。请在该 Mac 上打开一次“备忘录”，然后点击“检查”。",
       "notSignedIn": "该 Mac 上没有用户使用此 Apple ID 登录 iCloud，因此那里没有其备忘录。请选择已登录此 Apple ID 的 Mac。",
       "notesNotSynced": "该 Mac 上已登录此 Apple ID，但其 iCloud 中的“备忘录”已关闭。请在该 Mac 上开启“备忘录”（系统设置，Apple 账户，iCloud），然后点击“检查”。",
-      "unexpectedPrompt": "下载工具提出了一个 SysManage 不会回答的问题，因此已被停止。下方的详细信息显示了它所询问的内容。"
+      "unexpectedPrompt": "下载工具提出了一个 SysManage 不会回答的问题，因此已被停止。下方的详细信息显示了它所询问的内容。",
+      "advancedDataProtection": "此 Apple ID 开启了高级数据保护，因此其备忘录只能在批准的设备上读取。请改为选择一台登录了此 Apple ID 的 Mac 来导出它们（编辑，从 Mac）。",
+      "notesNotInIcloud": "此 Apple ID 未在 iCloud 中保存任何备忘录。请在它的一台设备上为 iCloud 开启“备忘录”，然后点击“检查”。",
+      "writeRefused": "SysManage 拦截了一个可能更改 iCloud 内容的请求，因此本次运行已结束。iCloud 中没有任何内容被更改。下方的详细信息显示了该请求。",
+      "timedOut": "本次运行耗时过长，已被停止。没有任何内容丢失：下次会继续。"
     },
     "dashboard": {
       "needsSignIn": "需要登录的 iCloud 账户：{{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "日历通过 CalDAV 使用 vdirsyncer 复制，每个日程一个 .ics 文件，使用 App 专用密码（无需双重认证验证码，开启“高级数据保护”时也可使用）。在 iCloud 中删除的日程会保留在存储中。",
       "helpContacts": "联系人通过 CardDAV 使用 vdirsyncer 复制，每个联系人一个 .vcf 文件，使用 App 专用密码（无需双重认证验证码，开启“高级数据保护”时也可使用）。在 iCloud 中删除的联系人会保留在存储中。",
       "helpDrive": "iCloud Drive 通过 rclone 复制到备份存储。它需要 Apple ID 密码和双重认证登录（连接），Apple 会在大约 30 天后使该登录失效：SysManage 会提前发出警告。如果开启了“高级数据保护”，请先开启“在网页上访问 iCloud 数据”。iCloud 和存储中的任何内容都绝不会被删除。",
-      "helpNotes": "iCloud 无法下载备忘录，因此由一台登录了此 Apple ID 的受管 Mac 导出备忘录：每条备忘录一个 Markdown 文件及其附件，存入该 Mac 自己的文件夹，并随该 Mac 的备份一起保存。该 Mac 上的代理需要“完全磁盘访问权限”；锁定的备忘录在解锁之前会被跳过。",
+      "helpNotesCloud": "备忘录在存储主机上从 iCloud 读取：每条备忘录一个 HTML 页面，附件放在旁边，使用此账户的登录（连接，与照片相同）和 Apple ID 密码。首次运行之后，只读取有更改的备忘录。iCloud 中的任何内容都绝不会被更改，在 iCloud 中删除的备忘录也会保留在存储中。锁定的备忘录会被跳过。如果开启了高级数据保护，就无法用这种方式读取备忘录：请改为选择一台 Mac。",
+      "helpNotesMac": "由一台登录了此 Apple ID 的受管 Mac 导出备忘录：每条备忘录一个 Markdown 文件及其附件，存入该 Mac 自己的文件夹，并随该 Mac 的备份一起保存。开启了高级数据保护时，或对于用设备密码锁定的备忘录，请使用此方式。该 Mac 上的代理需要“完全磁盘访问权限”；锁定的备忘录在解锁之前会被跳过。",
       "into": "存入 {{dir}}/{{kind}}",
       "locked": "已跳过锁定的备忘录：{{n}} 条。请在“备忘录”中解锁，以将其包含在内。",
       "mac": "登录了此 Apple ID 的 Mac",
       "macHelp": "设置计划，使导出在此 Mac 的夜间备份之前运行。",
       "needsAppPassword": "请先为此账户添加 App 专用密码（编辑）。",
+      "needsPassword": "请先为此账户添加 Apple ID 密码（编辑）。",
+      "needsPyicloud": "存储主机上尚未安装 pyicloud：请点击上方的“修复或升级”，或选择一台 Mac（编辑）。",
       "needsRclone": "存储主机上尚未安装 rclone：请点击上方的“修复或升级”。",
       "needsVdirsyncer": "存储主机上尚未安装 vdirsyncer：请点击上方的“修复或升级”。",
       "noMacs": "还没有受管 Mac 可以导出备忘录：请先将登录了此 Apple ID 的 Mac 添加到 SysManage。",
       "notes": "备忘录",
+      "notesFromIcloud": "从 iCloud（无需 Mac）",
+      "notesFromMac": "从登录了此 Apple ID 的 Mac",
+      "notesSource": "备忘录的来源",
       "off": "已关闭",
       "offFailed": "无法关闭。",
       "onMac": "来自 {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "更多 iCloud 数据",
       "turnOff": "关闭",
       "turnOn": "开启",
+      "unreadable": "无法从 iCloud 读取的备忘录：{{n}} 条。从 Mac 导出（编辑，从 Mac）可以取回它们。",
       "wrongPlatform": "存储主机的操作系统无法运行此功能。"
     }
   },

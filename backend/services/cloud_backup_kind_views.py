@@ -21,12 +21,14 @@ from backend.services.agent_capability_service import get_capability_report
 STORAGE_TOOLS = {
     kinds.DRIVE: "cloud_drive_run",
     "dav": "cloud_dav_run",
+    kinds.NOTES: "cloud_notes_run",
 }
 NOTES_COMMAND = "cloud_notes_export"
 # The agent's capability group of each (sysmanage-agent core/capabilities.py).
 GROUPS = {
     "cloud_drive_run": "cloud_drive",
     "cloud_dav_run": "cloud_dav",
+    "cloud_notes_run": "cloud_notes_icloud",
     NOTES_COMMAND: "cloud_notes",
 }
 
@@ -110,7 +112,8 @@ def kind_dict(
         "session_created_at": _iso(row.session_created_at),
         "session_expires_at": _iso(kinds.drive_expires_at(row)),
         "session_expiring": kinds.drive_expiring(row, now),
-        "directory": kinds.directory_of(row.kind),
+        "directory": kinds.directory_of(row),
+        "notes_source": kinds.notes_source(row),
         "export_host_id": str(row.export_host_id) if row.export_host_id else None,
         "export_host": _host_name(db, row.export_host_id),
         "last_good_at": _iso(row.last_good_at),
@@ -148,7 +151,8 @@ def _reason(report: Optional[Dict[str, Any]], command: str) -> Dict[str, Any]:
 
 
 def storage_support(host) -> Dict[str, Dict[str, Any]]:
-    """Whether the storage host can run Drive and Contacts / Calendars."""
+    """Whether the storage host can run Drive, Contacts / Calendars and
+    Notes from iCloud."""
     report = get_capability_report(host) if host is not None else None
     return {name: _reason(report, command) for name, command in STORAGE_TOOLS.items()}
 

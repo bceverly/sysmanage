@@ -57,12 +57,15 @@ export interface CloudKind {
   session_expires_at: string | null;
   session_expiring: boolean;
   directory: string | null;
+  /** Notes only: "cloud" (from iCloud itself, the default) or "mac" (a
+   *  managed Mac exports them, the fallback).  Absent before this release. */
+  notes_source?: "cloud" | "mac" | null;
   export_host_id: string | null;
   export_host: string | null;
   last_good_at: string | null;
   items_local: number | null;
   bytes_local: number | null;
-  details: { collections?: string[]; locked?: number; notes?: number; [key: string]: unknown };
+  details: { collections?: string[]; locked?: number; notes?: number; unreadable?: number; [key: string]: unknown };
   run_requested: boolean;
   current_run: CloudRun | null;
   last_run: CloudRun | null;
@@ -72,6 +75,7 @@ export interface CloudKindSettings {
   enabled: boolean;
   interval_hours: number;
   window_start_hour: number | null;
+  notes_source?: "cloud" | "mac";
   export_host_id?: string | null;
 }
 
@@ -129,10 +133,11 @@ export interface CloudOverview {
   support?: { supported: boolean | null; reason: string | null };
   enable?: CloudEnable | null;
   enabled?: boolean;
-  /** 27.5: whether the storage host can run Drive ("drive") and Contacts /
-   *  Calendars ("dav"), what Enable installed for them, the Macs for Notes. */
-  kind_support?: Partial<Record<"drive" | "dav", { supported: boolean | null; reason: string | null }>>;
-  tools?: Partial<Record<"rclone" | "vdirsyncer", { version?: string | null; method?: string | null; reason?: string | null; message?: string | null }>>;
+  /** 27.5: whether the storage host can run Drive ("drive"), Contacts /
+   *  Calendars ("dav") and Notes from iCloud ("notes"), what Enable installed
+   *  for them, the Macs for Notes from a Mac. */
+  kind_support?: Partial<Record<"drive" | "dav" | "notes", { supported: boolean | null; reason: string | null }>>;
+  tools?: Partial<Record<"rclone" | "vdirsyncer" | "pyicloud", { version?: string | null; method?: string | null; reason?: string | null; message?: string | null }>>;
   notes_macs?: { id: string; fqdn: string; supported: boolean | null; reason: string | null }[];
   accounts: CloudAccount[];
 }

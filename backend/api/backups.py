@@ -473,6 +473,21 @@ def _run_host(db: Session, policy, host: models.Host, action: str):
     return storage.id
 
 
+def _capture_waits_for_encryption(
+    db: Session, current_user, host, policy
+) -> Dict[str, Any]:
+    """Back up now on a pool host whose first backup is being encrypted
+    (27.4): recorded as a request, which the scheduler starts once the
+    encrypted repository's job files have gone out -- a first backup written
+    in the clear could never be encrypted afterwards."""
+    policy.capture_requested_at = policy.capture_requested_at or jobs.now()
+    _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
+           "Backup capture requested", {"waiting": "encrypt_first"})  # fmt: skip
+    db.commit()
+    return {"id": None, "policy_id": str(policy.id), "host_id": str(host.id),
+            "action": "capture", "status": "waiting", "reason": "encrypt_first"}  # fmt: skip
+
+
 @router.post("/host/{host_id}/backup-now")
 def backup_now(
     host_id: str,
@@ -493,6 +508,10 @@ def backup_now(
         reach.refuse_if_blocked(db, host)
     if action == "capture":  # over the pool's quota past its grace (27.4)
         backup_quota.refuse_capture(db, policy)
+        if not jobs.pending(db, policy.id, action) and backup_quota.encrypt_first(
+            db, policy, host
+        ):
+            return _capture_waits_for_encryption(db, current_user, host, policy)
     if action == "repack" and jobs.encrypted(policy):
         # Rewriting packs needs the secret key, which the storage host never
         # holds (Pro+ backup_engine: it stays keyless).

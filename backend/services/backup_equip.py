@@ -13,6 +13,7 @@ agent for a fresh capability report, so the host reads "equipped" within
 seconds instead of after its agent's next restart.
 """
 
+import json
 import logging
 from datetime import timedelta
 from typing import Any, Dict, Optional, Tuple
@@ -43,6 +44,12 @@ IN_PROGRESS = "in_progress"
 STORAGE_UNREACHABLE = reach.UNREACHABLE
 # The equipped reasons Equip can fix (it installs restate and the NFS client).
 FIXABLE = ("missing_tool", "tool_outdated", "missing_nfs_client")
+# Windows: what Equip did about Microsoft Defender's real-time scanning of
+# restate (a process exclusion), and how every other antivirus product the
+# host reported stands -- manual (its vendor's console) or not_supported.
+DEFENDER_EXCLUSION = ("added", "present", "blocked", "failed", "no_defender")
+OTHER_EXCLUSION = ("manual", "not_supported")
+MAX_PRODUCTS = 10
 
 
 def _row(db: Session, host_id: Any) -> Optional[models.BackupEquip]:
@@ -107,9 +114,36 @@ def state(db: Session, host_id: Any, now=None) -> Optional[Dict[str, Any]]:
         "held": status == RUNNING and _held(db, row),
         "detail": row.detail,
         "installed": row.installed,
+        "defender_exclusion": row.defender_exclusion,
+        "antivirus_exclusions": _products(row.antivirus_exclusions),
         "requested_at": row.requested_at.isoformat() if row.requested_at else None,
         "finished_at": row.finished_at.isoformat() if row.finished_at else None,
     }
+
+
+def _products(stored: Optional[str]) -> list:
+    try:
+        found = json.loads(stored) if stored else []
+    except ValueError:
+        return []
+    return found if isinstance(found, list) else []
+
+
+def _exclusions(outcome: Dict[str, Any]) -> Tuple[Optional[str], Optional[str]]:
+    """``(defender_exclusion, antivirus_exclusions JSON)`` from the agent's
+    answer, only the values it may send; ``(None, None)`` from an older agent
+    or another system."""
+    defender = outcome.get("defender_exclusion")
+    defender = defender if defender in DEFENDER_EXCLUSION else None
+    products = []
+    for item in outcome.get("antivirus_exclusions") or []:
+        if not isinstance(item, dict) or item.get("status") not in OTHER_EXCLUSION:
+            continue
+        name = str(item.get("product") or "").strip()[:100]
+        if name:
+            products.append({"product": name, "status": item["status"]})
+    products = products[:MAX_PRODUCTS]
+    return defender, (json.dumps(products) if products else None)
 
 
 def _serves_proxy(db: Session, host: models.Host) -> bool:
@@ -156,6 +190,7 @@ def start(
     )
     row = _row(db, host.id) or models.BackupEquip(host_id=host.id)
     row.status, row.reason, row.detail, row.installed = RUNNING, None, None, None
+    row.defender_exclusion, row.antivirus_exclusions = None, None
     row.command_id = command_id
     row.requested_by = userid
     row.requested_at = jobs.now()
@@ -189,6 +224,10 @@ def record_result(db: Session, host_id: Any, message_data: Dict[str, Any]) -> bo
     if succeeded:
         row.status, row.reason = OK, None
         row.installed = str(outcome.get("installed") or "")[:32] or None
+        row.defender_exclusion, row.antivirus_exclusions = _exclusions(outcome)
+        if row.defender_exclusion in ("blocked", "failed"):
+            detail = outcome.get("defender_exclusion_detail") or ""
+            row.detail = str(detail)[-800:] or None
         capabilities.request_refresh(db, row.host_id)
     else:
         row.status = FAILED

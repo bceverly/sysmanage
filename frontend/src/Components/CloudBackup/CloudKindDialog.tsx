@@ -3,8 +3,10 @@
 // See the LICENSE file in the project root for the full terms.
 
 // Turn on (or change) iCloud Drive, Contacts, Calendars or Notes for one
-// account (ROADMAP 27.5): its schedule, and for Notes the Mac that exports
-// them.  Each kind says plainly what it needs.
+// account (ROADMAP 27.5): its schedule, and for Notes where they come from --
+// iCloud itself (the default) or a managed Mac (the fallback for Advanced
+// Data Protection and passcode-locked notes).  Each kind says plainly what it
+// needs.
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -15,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { setCloudKind } from '../../Services/cloudBackup';
 import type { CloudAccount, CloudKindName, CloudOverview } from '../../Services/cloudBackup';
 import { apiDetail } from '../Backups/backupLabels';
-import { kindLabel } from './cloudBackupLabels';
+import { kindLabel, kindSupportText } from './cloudBackupLabels';
 
 interface Props {
     open: boolean;
@@ -31,7 +33,9 @@ const numberOr = (text: string, fallback: number): number => {
     return Number.isFinite(value) ? value : fallback;
 };
 
-const KindHelp: React.FC<{ kind: CloudKindName }> = ({ kind }) => {
+type NotesSource = 'cloud' | 'mac';
+
+const KindHelp: React.FC<{ kind: CloudKindName; source: NotesSource }> = ({ kind, source }) => {
     const { t } = useTranslation();
     const text: Record<CloudKindName, string> = {
         drive: t('cloudBackup.kind.helpDrive',
@@ -40,8 +44,11 @@ const KindHelp: React.FC<{ kind: CloudKindName }> = ({ kind }) => {
             'Contacts are copied over CardDAV with vdirsyncer, one .vcf file per contact, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Contacts deleted in iCloud are kept on the storage.'),
         calendars: t('cloudBackup.kind.helpCalendars',
             'Calendars are copied over CalDAV with vdirsyncer, one .ics file per event, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Events deleted in iCloud are kept on the storage.'),
-        notes: t('cloudBackup.kind.helpNotes',
-            'iCloud has no way to download notes, so a managed Mac signed into this Apple ID exports them, one Markdown file per note with its attachments, into its own folder that the Mac\'s backups carry. The agent there needs Full Disk Access; locked notes are left out until they are unlocked.'),
+        notes: source === 'mac'
+            ? t('cloudBackup.kind.helpNotesMac',
+                'A managed Mac signed into this Apple ID exports the notes, one Markdown file per note with its attachments, into its own folder that the Mac\'s backups carry. Use it when Advanced Data Protection is on, or for notes locked with the device passcode. The agent there needs Full Disk Access; locked notes are left out until they are unlocked.')
+            : t('cloudBackup.kind.helpNotesCloud',
+                'The notes are read from iCloud on the storage host, one HTML page per note with its attachments beside it, using this account\'s sign-in (Connect, as for Photos) and the Apple ID password. After the first run only the notes that changed are read. Nothing is ever changed in iCloud, and notes deleted there are kept on the storage. Locked notes are left out. With Advanced Data Protection on, notes cannot be read this way: choose a Mac instead.'),
     };
     return <Alert severity="info">{text[kind]}</Alert>;
 };
@@ -53,6 +60,7 @@ const CloudKindDialog: React.FC<Props> = ({ open, kind, account, data, onClose, 
     const [intervalHours, setIntervalHours] = useState('24');
     const [windowStart, setWindowStart] = useState('');
     const [mac, setMac] = useState('');
+    const [source, setSource] = useState<NotesSource>('cloud');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
@@ -62,6 +70,7 @@ const CloudKindDialog: React.FC<Props> = ({ open, kind, account, data, onClose, 
         setIntervalHours(String(current?.interval_hours ?? 24));
         setWindowStart(current?.window_start_hour == null ? '' : String(current.window_start_hour));
         setMac(current?.export_host_id ?? '');
+        setSource(current?.notes_source === 'mac' || (current && !current.notes_source && current.export_host_id) ? 'mac' : 'cloud');
         setError('');
     }, [open, current]);
 
@@ -75,7 +84,9 @@ const CloudKindDialog: React.FC<Props> = ({ open, kind, account, data, onClose, 
                 enabled,
                 interval_hours: numberOr(intervalHours, 24),
                 window_start_hour: windowStart === '' ? null : numberOr(windowStart, 0),
-                ...(kind === 'notes' ? { export_host_id: mac || null } : {}),
+                ...(kind === 'notes'
+                    ? { notes_source: source, export_host_id: source === 'mac' ? mac || null : null }
+                    : {}),
             });
             onSaved();
         } catch (err) {
@@ -84,7 +95,10 @@ const CloudKindDialog: React.FC<Props> = ({ open, kind, account, data, onClose, 
             setBusy(false);
         }
     };
-    const ready = kind !== 'notes' || mac !== '';
+    const ready = kind !== 'notes' || source === 'cloud' || mac !== '';
+    const notesCloud = kind === 'notes' && source === 'cloud';
+    const cannot = notesCloud ? data.kind_support?.notes : undefined;
+    const cannotText = cannot?.supported === false ? kindSupportText(t, 'notes', cannot.reason) : null;
 
     return (
         <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
@@ -93,8 +107,20 @@ const CloudKindDialog: React.FC<Props> = ({ open, kind, account, data, onClose, 
             </DialogTitle>
             <DialogContent>
                 <Stack spacing={2} sx={{ mt: 1 }}>
-                    <KindHelp kind={kind} />
                     {kind === 'notes' && (
+                        <TextField select label={t('cloudBackup.kind.notesSource', 'Where the notes come from')} value={source}
+                            onChange={e => setSource(e.target.value as NotesSource)}
+                            slotProps={{ htmlInput: { 'data-testid': 'cloud-kind-notes-source' } }}>
+                            <MenuItem value="cloud">{t('cloudBackup.kind.notesFromIcloud', 'From iCloud (no Mac needed)')}</MenuItem>
+                            <MenuItem value="mac">{t('cloudBackup.kind.notesFromMac', 'From a Mac signed into this Apple ID')}</MenuItem>
+                        </TextField>
+                    )}
+                    <KindHelp kind={kind} source={source} />
+                    {notesCloud && !account.password_set && (
+                        <Alert severity="warning">{t('cloudBackup.kind.needsPassword', 'Add the Apple ID password to this account (Edit) first.')}</Alert>
+                    )}
+                    {cannotText && <Alert severity="warning">{cannotText}</Alert>}
+                    {kind === 'notes' && source === 'mac' && (
                         <TextField select label={t('cloudBackup.kind.mac', 'Mac signed into this Apple ID')} value={mac}
                             onChange={e => setMac(e.target.value)} required
                             helperText={macs.length === 0

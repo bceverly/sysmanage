@@ -442,6 +442,12 @@ class BackupEquip(Base):
     requested_by = Column(String(255), nullable=True)
     requested_at = Column(DateTime, nullable=False)
     finished_at = Column(DateTime, nullable=True)
+    # Windows (q131): Microsoft Defender's process exclusion for restate --
+    # added, present, blocked, failed or no_defender; NULL elsewhere.
+    defender_exclusion = Column(String(16), nullable=True)
+    # The other antivirus products, JSON list of {"product", "status"}
+    # (manual: the vendor's console; not_supported).
+    antivirus_exclusions = Column(Text, nullable=True)
 
 
 class BackupReach(Base):

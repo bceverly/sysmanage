@@ -120,6 +120,18 @@ const kindReasonText = (t: TFunction, reason: string | null, fallback: string | 
         case 'full_disk_access':
             return t('cloudBackup.reason.fullDiskAccess',
                 'macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/venv/bin/python3, restart the agent, then press Check.');
+        case 'advanced_data_protection':
+            return t('cloudBackup.reason.advancedDataProtection',
+                'This Apple ID has Advanced Data Protection on, so its notes can only be read on a device that approves it. Choose a Mac signed into this Apple ID to export them instead (Edit, From a Mac).');
+        case 'notes_not_in_icloud':
+            return t('cloudBackup.reason.notesNotInIcloud',
+                'This Apple ID keeps no notes in iCloud. Turn on Notes for iCloud on one of its devices, then press Check.');
+        case 'write_refused':
+            return t('cloudBackup.reason.writeRefused',
+                'SysManage stopped a request that could have changed something in iCloud, so the run ended. Nothing in iCloud was changed. The details below show the request.');
+        case 'timed_out':
+            return t('cloudBackup.reason.timedOut',
+                'The run took too long and was stopped. Nothing is lost: it carries on next time.');
         case 'no_notes_database':
             return t('cloudBackup.reason.noNotesDatabase',
                 'That Mac has no Notes database for this user yet. Open Notes on it once, then press Check.');
@@ -173,6 +185,10 @@ export const kindLabel = (t: TFunction, kind: CloudKindName): string => {
 export const kindSupportText = (t: TFunction, kind: CloudKindName, reason: string | null | undefined): string | null => {
     if (!reason) return null;
     if (reason === 'missing_tool') {
+        if (kind === 'notes') {
+            return t('cloudBackup.kind.needsPyicloud',
+                'pyicloud is not installed on the storage host yet: press Repair or upgrade above, or choose a Mac (Edit).');
+        }
         return kind === 'drive'
             ? t('cloudBackup.kind.needsRclone', 'rclone is not installed on the storage host yet: press Repair or upgrade above.')
             : t('cloudBackup.kind.needsVdirsyncer', 'vdirsyncer is not installed on the storage host yet: press Repair or upgrade above.');

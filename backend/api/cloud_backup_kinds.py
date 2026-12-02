@@ -50,7 +50,9 @@ class KindSettings(BaseModel):
     enabled: bool = True
     interval_hours: int = 24
     window_start_hour: Optional[int] = None
-    # Notes: the managed Mac signed into this Apple ID that exports them.
+    # Notes: "cloud" (from iCloud itself, the default) or "mac" (exported by
+    # the managed Mac signed into this Apple ID, ``export_host_id``).
+    notes_source: Optional[str] = Field(default=None, pattern="^(cloud|mac)$")
     export_host_id: Optional[str] = Field(default=None, max_length=64)
 
 
@@ -146,7 +148,8 @@ def cloud_kind_connect(
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
     """Drive: sign in with the two-factor code.  Contacts / Calendars:
-    check the app-specific password.  Notes: check the Mac."""
+    check the app-specific password.  Notes: check iCloud (the account's
+    sign-in, Advanced Data Protection) or the Mac."""
     _guard(current_user)
     kind = _kind(kind)
     account = account_api._account_or_404(
@@ -220,6 +223,8 @@ def _not_ready(account, row) -> str:
         return _("This needs a new sign-in first (Connect)")
     if row.kind in kinds.DAV_KINDS and not account.app_password_ref:
         return _("Add an app-specific password to this account first")
+    if kinds.notes_in_cloud(row):
+        return _("Add the Apple ID password to this account first")
     if row.kind == kinds.NOTES:
         return _("Choose the Mac that exports this account's notes")
     return _("Sign in to this account first (Connect)")

@@ -503,6 +503,13 @@ export interface BackupEquipState {
   held?: boolean;
   detail: string | null;
   installed: string | null;
+  /** Windows: Microsoft Defender's process exclusion for restate after a
+   *  good Equip -- added, present, blocked, failed or no_defender; null
+   *  elsewhere (or an older agent). */
+  defender_exclusion?: "added" | "present" | "blocked" | "failed" | "no_defender" | null;
+  /** The other antivirus products: manual (the vendor's console) or
+   *  not_supported.  Never changed by Equip. */
+  antivirus_exclusions?: { product: string; status: "manual" | "not_supported" }[];
   requested_at: string | null;
   finished_at: string | null;
 }

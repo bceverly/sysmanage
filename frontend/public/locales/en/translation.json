@@ -5956,7 +5956,15 @@
       "recheckError": "The check could not be requested.",
       "running": "Equipping: installing restate...",
       "started": "Installing restate; this can take a few minutes.",
-      "failNoLocal": "This air-gapped site has no restate package for this system in its own repository"
+      "failNoLocal": "This air-gapped site has no restate package for this system in its own repository",
+      "exclusion": {
+        "added": "Microsoft Defender: restate is excluded from real-time scanning (a process exclusion)",
+        "blocked": "Microsoft Defender: tamper protection or a policy blocked the exclusion for restate, so backups run slower",
+        "failed": "Microsoft Defender: the exclusion for restate could not be added",
+        "manual": "{{product}}: add a process exclusion for restate in its management console",
+        "notSupported": "{{product}}: SysManage cannot add an exclusion for restate to this product",
+        "help": "A process exclusion stops real-time scanning of the files restate itself opens, so scanning does not slow backups. It adds no folder or file exclusions: the same files are still scanned when any other program opens them, and by scheduled scans."
+      }
     },
     "verify": {
       "title": "Full-read verification",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "That Mac has no Notes database for this user yet. Open Notes on it once, then press Check.",
       "notSignedIn": "No user on that Mac is signed into iCloud with this Apple ID, so its notes are not there. Choose a Mac signed into this Apple ID.",
       "notesNotSynced": "The Apple ID is signed in on that Mac, but Notes is turned off for it in iCloud. Turn Notes on there (System Settings, Apple Account, iCloud), then press Check.",
-      "unexpectedPrompt": "The download tool asked a question SysManage does not answer, so it was stopped. The details below show what it asked."
+      "unexpectedPrompt": "The download tool asked a question SysManage does not answer, so it was stopped. The details below show what it asked.",
+      "advancedDataProtection": "This Apple ID has Advanced Data Protection on, so its notes can only be read on a device that approves it. Choose a Mac signed into this Apple ID to export them instead (Edit, From a Mac).",
+      "notesNotInIcloud": "This Apple ID keeps no notes in iCloud. Turn on Notes for iCloud on one of its devices, then press Check.",
+      "writeRefused": "SysManage stopped a request that could have changed something in iCloud, so the run ended. Nothing in iCloud was changed. The details below show the request.",
+      "timedOut": "The run took too long and was stopped. Nothing is lost: it carries on next time."
     },
     "dashboard": {
       "needsSignIn": "iCloud accounts that need sign-in: {{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "Calendars are copied over CalDAV with vdirsyncer, one .ics file per event, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Events deleted in iCloud are kept on the storage.",
       "helpContacts": "Contacts are copied over CardDAV with vdirsyncer, one .vcf file per contact, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Contacts deleted in iCloud are kept on the storage.",
       "helpDrive": "iCloud Drive is copied to the backup storage with rclone. It needs the Apple ID password and a two-factor sign-in (Connect), which Apple ends after about 30 days: SysManage warns before then. With Advanced Data Protection on, turn on \"Access iCloud Data on the Web\" first. Nothing is ever deleted in iCloud or on the storage.",
-      "helpNotes": "iCloud has no way to download notes, so a managed Mac signed into this Apple ID exports them, one Markdown file per note with its attachments, into its own folder that the Mac's backups carry. The agent there needs Full Disk Access; locked notes are left out until they are unlocked.",
+      "helpNotesCloud": "The notes are read from iCloud on the storage host, one HTML page per note with its attachments beside it, using this account's sign-in (Connect, as for Photos) and the Apple ID password. After the first run only the notes that changed are read. Nothing is ever changed in iCloud, and notes deleted there are kept on the storage. Locked notes are left out. With Advanced Data Protection on, notes cannot be read this way: choose a Mac instead.",
+      "helpNotesMac": "A managed Mac signed into this Apple ID exports the notes, one Markdown file per note with its attachments, into its own folder that the Mac's backups carry. Use it when Advanced Data Protection is on, or for notes locked with the device passcode. The agent there needs Full Disk Access; locked notes are left out until they are unlocked.",
       "into": "into {{dir}}/{{kind}}",
       "locked": "Locked notes left out: {{n}}. Unlock them in Notes to include them.",
       "mac": "Mac signed into this Apple ID",
       "macHelp": "Set the schedule so the export runs before this Mac's nightly backup.",
       "needsAppPassword": "Add an app-specific password to this account (Edit) first.",
+      "needsPassword": "Add the Apple ID password to this account (Edit) first.",
+      "needsPyicloud": "pyicloud is not installed on the storage host yet: press Repair or upgrade above, or choose a Mac (Edit).",
       "needsRclone": "rclone is not installed on the storage host yet: press Repair or upgrade above.",
       "needsVdirsyncer": "vdirsyncer is not installed on the storage host yet: press Repair or upgrade above.",
       "noMacs": "No managed Mac can export notes yet: add the Mac signed into this Apple ID to SysManage first.",
       "notes": "Notes",
+      "notesFromIcloud": "From iCloud (no Mac needed)",
+      "notesFromMac": "From a Mac signed into this Apple ID",
+      "notesSource": "Where the notes come from",
       "off": "Off",
       "offFailed": "It could not be turned off.",
       "onMac": "from {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "More of iCloud",
       "turnOff": "Turn off",
       "turnOn": "Turn on",
+      "unreadable": "Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.",
       "wrongPlatform": "The storage host's operating system cannot run this."
     }
   },

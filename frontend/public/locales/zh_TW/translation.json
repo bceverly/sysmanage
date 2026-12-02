@@ -5956,7 +5956,15 @@
       "recheckError": "無法要求檢查。",
       "running": "準備中：正在安裝 restate...",
       "started": "正在安裝 restate；這可能需要幾分鐘。",
-      "failNoLocal": "此隔離站點自己的儲存庫中沒有適用於此系統的 restate 套件"
+      "failNoLocal": "此隔離站點自己的儲存庫中沒有適用於此系統的 restate 套件",
+      "exclusion": {
+        "added": "Microsoft Defender：restate 已從即時掃描中排除（處理程序排除）",
+        "blocked": "Microsoft Defender：竄改防護或原則封鎖了 restate 的排除項目，因此備份執行較慢",
+        "failed": "Microsoft Defender：無法新增 restate 的排除項目",
+        "manual": "{{product}}：請在該產品的管理主控台中為 restate 新增處理程序排除項目",
+        "notSupported": "{{product}}：SysManage 無法為此產品新增 restate 的排除項目",
+        "help": "處理程序排除會停止對 restate 本身開啟的檔案進行即時掃描，因此掃描不會拖慢備份。它不會新增任何資料夾或檔案排除項目：當任何其他程式開啟這些檔案時，以及在排程掃描中，這些檔案仍會被掃描。"
+      }
     },
     "verify": {
       "title": "完整讀取驗證",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "該 Mac 上尚無此使用者的「備忘錄」資料庫。請在該 Mac 上開啟「備忘錄」一次，然後按下「檢查」。",
       "notSignedIn": "該 Mac 上沒有任何使用者以此 Apple ID 登入 iCloud，因此那裡沒有其備忘錄。請選擇已登入此 Apple ID 的 Mac。",
       "notesNotSynced": "該 Mac 已登入此 Apple ID，但其 iCloud 的「備忘錄」已關閉。請在該 Mac 上開啟「備忘錄」（系統設定，Apple 帳號，iCloud），然後按下「檢查」。",
-      "unexpectedPrompt": "下載工具提出了 SysManage 不會回答的問題，因此已停止。下方的詳細資訊顯示了它詢問的內容。"
+      "unexpectedPrompt": "下載工具提出了 SysManage 不會回答的問題，因此已停止。下方的詳細資訊顯示了它詢問的內容。",
+      "advancedDataProtection": "此 Apple ID 已開啟進階資料保護，因此其備忘錄只能在核准的裝置上讀取。請改為選擇一台已登入此 Apple ID 的 Mac 來匯出它們（編輯，從 Mac）。",
+      "notesNotInIcloud": "此 Apple ID 未在 iCloud 中保存任何備忘錄。請在它的一台裝置上為 iCloud 開啟「備忘錄」，然後按下「檢查」。",
+      "writeRefused": "SysManage 攔截了一個可能變更 iCloud 內容的要求，因此本次執行已結束。iCloud 中沒有任何內容被變更。下方的詳細資訊顯示了該要求。",
+      "timedOut": "本次執行耗時過長，已被停止。沒有任何內容遺失：下次會繼續。"
     },
     "dashboard": {
       "needsSignIn": "需要登入的 iCloud 帳號：{{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "日曆會透過 CalDAV 以 vdirsyncer 複製，每個活動一個 .ics 檔案，並使用 App 專用密碼（不需雙重認證驗證碼，開啟「進階資料保護」時也能使用）。在 iCloud 中刪除的活動會保留在儲存空間中。",
       "helpContacts": "聯絡人會透過 CardDAV 以 vdirsyncer 複製，每位聯絡人一個 .vcf 檔案，並使用 App 專用密碼（不需雙重認證驗證碼，開啟「進階資料保護」時也能使用）。在 iCloud 中刪除的聯絡人會保留在儲存空間中。",
       "helpDrive": "iCloud Drive 會透過 rclone 複製到備份儲存空間。它需要 Apple ID 密碼和雙重認證登入（連線），Apple 會在約 30 天後結束該登入：SysManage 會事先發出警告。若已開啟「進階資料保護」，請先開啟「在網頁上取用 iCloud 資料」。iCloud 和儲存空間中的任何內容都絕不會被刪除。",
-      "helpNotes": "iCloud 無法下載備忘錄，因此由一台已登入此 Apple ID 的受管理 Mac 匯出備忘錄：每則備忘錄一個 Markdown 檔案及其附件，存入該 Mac 自己的資料夾，並隨該 Mac 的備份一併保存。該 Mac 上的代理程式需要「完整磁碟取用權限」；上鎖的備忘錄在解鎖之前會被略過。",
+      "helpNotesCloud": "備忘錄會在儲存主機上從 iCloud 讀取：每則備忘錄一個 HTML 頁面，附件放在旁邊，使用此帳號的登入（連線，與照片相同）和 Apple ID 密碼。第一次執行之後，只會讀取有變更的備忘錄。iCloud 中的任何內容都絕不會被變更，在 iCloud 中刪除的備忘錄也會保留在儲存空間中。上鎖的備忘錄會被略過。若已開啟進階資料保護，就無法以這種方式讀取備忘錄：請改為選擇一台 Mac。",
+      "helpNotesMac": "由一台已登入此 Apple ID 的受管理 Mac 匯出備忘錄：每則備忘錄一個 Markdown 檔案及其附件，存入該 Mac 自己的資料夾，並隨該 Mac 的備份一併保存。開啟了進階資料保護時，或對於以裝置密碼上鎖的備忘錄，請使用此方式。該 Mac 上的代理程式需要「完整磁碟取用權限」；上鎖的備忘錄在解鎖之前會被略過。",
       "into": "存入 {{dir}}/{{kind}}",
       "locked": "已略過上鎖的備忘錄：{{n}} 則。請在「備忘錄」中解鎖，以將其納入。",
       "mac": "已登入此 Apple ID 的 Mac",
       "macHelp": "設定排程，讓匯出在此 Mac 的夜間備份之前執行。",
       "needsAppPassword": "請先為此帳號加入 App 專用密碼（編輯）。",
+      "needsPassword": "請先為此帳號加入 Apple ID 密碼（編輯）。",
+      "needsPyicloud": "儲存主機上尚未安裝 pyicloud：請按下上方的「修復或升級」，或選擇一台 Mac（編輯）。",
       "needsRclone": "儲存主機上尚未安裝 rclone：請按下上方的「修復或升級」。",
       "needsVdirsyncer": "儲存主機上尚未安裝 vdirsyncer：請按下上方的「修復或升級」。",
       "noMacs": "目前沒有受管理的 Mac 可以匯出備忘錄：請先將已登入此 Apple ID 的 Mac 加入 SysManage。",
       "notes": "備忘錄",
+      "notesFromIcloud": "從 iCloud（不需要 Mac）",
+      "notesFromMac": "從已登入此 Apple ID 的 Mac",
+      "notesSource": "備忘錄的來源",
       "off": "已關閉",
       "offFailed": "無法關閉。",
       "onMac": "來自 {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "更多 iCloud 資料",
       "turnOff": "關閉",
       "turnOn": "開啟",
+      "unreadable": "無法從 iCloud 讀取的備忘錄：{{n}} 則。從 Mac 匯出（編輯，從 Mac）可以取回它們。",
       "wrongPlatform": "儲存主機的作業系統無法執行此功能。"
     }
   },

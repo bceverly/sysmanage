@@ -422,6 +422,11 @@ def _start_requested_on(db: Session, target, actor: str) -> int:
             continue
         if started >= free:
             break
+        if quota.encrypt_first(db, policy, host):
+            # A pool host's first backup is encrypted first (27.4): the
+            # request stays and starts once the encrypted repository's job
+            # files have gone out (a later pass), never in the clear.
+            continue
         jobs.queue_run(db, policy, host.id, "capture", actor)
         policy.capture_requested_at = None
         started += 1

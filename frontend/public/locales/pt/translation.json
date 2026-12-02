@@ -5956,7 +5956,15 @@
       "recheckError": "Não foi possível solicitar a verificação.",
       "running": "Preparando: instalando o restate...",
       "started": "Instalando o restate; isso pode levar alguns minutos.",
-      "failNoLocal": "O repositório próprio deste site isolado não tem um pacote do restate para este sistema"
+      "failNoLocal": "O repositório próprio deste site isolado não tem um pacote do restate para este sistema",
+      "exclusion": {
+        "added": "Microsoft Defender: o restate está excluído da verificação em tempo real (uma exclusão de processo)",
+        "blocked": "Microsoft Defender: a proteção contra adulteração ou uma política bloqueou a exclusão do restate, por isso os backups ficam mais lentos",
+        "failed": "Microsoft Defender: não foi possível adicionar a exclusão do restate",
+        "manual": "{{product}}: adicione uma exclusão de processo para o restate no console de gerenciamento do produto",
+        "notSupported": "{{product}}: o SysManage não pode adicionar uma exclusão para o restate a este produto",
+        "help": "Uma exclusão de processo interrompe a verificação em tempo real dos arquivos que o próprio restate abre, para que a verificação não deixe os backups lentos. Ela não adiciona exclusões de pastas nem de arquivos: os mesmos arquivos continuam sendo verificados quando qualquer outro programa os abre e nas verificações agendadas."
+      }
     },
     "verify": {
       "title": "Verificação com leitura completa",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "Esse Mac ainda não tem um banco de dados do Notas para este usuário. Abra o Notas nele uma vez e pressione Verificar.",
       "notSignedIn": "Nenhum usuário nesse Mac iniciou sessão no iCloud com este Apple ID, então as notas dele não estão lá. Escolha um Mac com sessão iniciada neste Apple ID.",
       "notesNotSynced": "O Apple ID tem sessão iniciada nesse Mac, mas o Notas está desativado para ele no iCloud. Ative o Notas nesse Mac (Ajustes do Sistema, Conta Apple, iCloud) e pressione Verificar.",
-      "unexpectedPrompt": "A ferramenta de download fez uma pergunta que o SysManage não responde, então ela foi interrompida. Os detalhes abaixo mostram o que ela perguntou."
+      "unexpectedPrompt": "A ferramenta de download fez uma pergunta que o SysManage não responde, então ela foi interrompida. Os detalhes abaixo mostram o que ela perguntou.",
+      "advancedDataProtection": "Este Apple ID está com a Proteção Avançada de Dados ativada, então suas notas só podem ser lidas em um dispositivo que o aprove. Em vez disso, escolha um Mac com sessão iniciada neste Apple ID para exportá-las (Editar, De um Mac).",
+      "notesNotInIcloud": "Este Apple ID não guarda notas no iCloud. Ative o Notas para o iCloud em um dos dispositivos dele e pressione Verificar.",
+      "writeRefused": "O SysManage interrompeu uma solicitação que poderia ter alterado algo no iCloud, então a execução terminou. Nada foi alterado no iCloud. Os detalhes abaixo mostram a solicitação.",
+      "timedOut": "A execução demorou demais e foi interrompida. Nada foi perdido: ela continua na próxima vez."
     },
     "dashboard": {
       "needsSignIn": "Contas do iCloud que precisam de início de sessão: {{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "Os calendários são copiados via CalDAV com o vdirsyncer, um arquivo .ics por evento, usando uma senha de app (sem código de dois fatores, e funciona com a Proteção Avançada de Dados ativada). Os eventos excluídos no iCloud são mantidos no armazenamento.",
       "helpContacts": "Os contatos são copiados via CardDAV com o vdirsyncer, um arquivo .vcf por contato, usando uma senha de app (sem código de dois fatores, e funciona com a Proteção Avançada de Dados ativada). Os contatos excluídos no iCloud são mantidos no armazenamento.",
       "helpDrive": "O iCloud Drive é copiado para o armazenamento de backup com o rclone. Ele precisa da senha do Apple ID e de um início de sessão com dois fatores (Conectar), que a Apple encerra após cerca de 30 dias: o SysManage avisa antes disso. Com a Proteção Avançada de Dados ativada, ative primeiro \"Acessar Dados do iCloud na Web\". Nada é excluído no iCloud nem no armazenamento, nunca.",
-      "helpNotes": "O iCloud não oferece nenhuma forma de baixar notas, então um Mac gerenciado com sessão iniciada neste Apple ID as exporta, um arquivo Markdown por nota com seus anexos, para uma pasta própria que os backups do Mac incluem. O agente nesse Mac precisa de Acesso Total ao Disco; as notas bloqueadas ficam de fora até serem desbloqueadas.",
+      "helpNotesCloud": "As notas são lidas do iCloud no host de armazenamento, uma página HTML por nota com seus anexos ao lado, usando a sessão desta conta (Conectar, como para Fotos) e a senha do Apple ID. Depois da primeira execução, só as notas que mudaram são lidas. Nada é alterado no iCloud, nunca, e as notas apagadas lá são mantidas no armazenamento. As notas bloqueadas ficam de fora. Com a Proteção Avançada de Dados ativada, as notas não podem ser lidas dessa forma: escolha um Mac.",
+      "helpNotesMac": "Um Mac gerenciado com sessão iniciada neste Apple ID exporta as notas, um arquivo Markdown por nota com seus anexos, para uma pasta própria que os backups do Mac incluem. Use-o quando a Proteção Avançada de Dados estiver ativada, ou para notas bloqueadas com o código do dispositivo. O agente nesse Mac precisa de Acesso Total ao Disco; as notas bloqueadas ficam de fora até serem desbloqueadas.",
       "into": "para {{dir}}/{{kind}}",
       "locked": "Notas bloqueadas deixadas de fora: {{n}}. Desbloqueie-as no Notas para incluí-las.",
       "mac": "Mac com sessão iniciada neste Apple ID",
       "macHelp": "Defina o agendamento para que a exportação seja executada antes do backup noturno deste Mac.",
       "needsAppPassword": "Primeiro, adicione uma senha de app a esta conta (Editar).",
+      "needsPassword": "Primeiro, adicione a senha do Apple ID a esta conta (Editar).",
+      "needsPyicloud": "O pyicloud ainda não está instalado no host de armazenamento: pressione Reparar ou atualizar acima, ou escolha um Mac (Editar).",
       "needsRclone": "O rclone ainda não está instalado no host de armazenamento: pressione Reparar ou atualizar acima.",
       "needsVdirsyncer": "O vdirsyncer ainda não está instalado no host de armazenamento: pressione Reparar ou atualizar acima.",
       "noMacs": "Nenhum Mac gerenciado pode exportar notas ainda: primeiro adicione ao SysManage o Mac com sessão iniciada neste Apple ID.",
       "notes": "Notas",
+      "notesFromIcloud": "Do iCloud (nenhum Mac necessário)",
+      "notesFromMac": "De um Mac com sessão iniciada neste Apple ID",
+      "notesSource": "De onde vêm as notas",
       "off": "Desativado",
       "offFailed": "Não foi possível desativar.",
       "onMac": "de {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "Mais do iCloud",
       "turnOff": "Desativar",
       "turnOn": "Ativar",
+      "unreadable": "Notas que não puderam ser lidas do iCloud: {{n}}. Uma exportação de um Mac (Editar, De um Mac) pode trazê-las.",
       "wrongPlatform": "O sistema operacional do host de armazenamento não pode executar isso."
     }
   },

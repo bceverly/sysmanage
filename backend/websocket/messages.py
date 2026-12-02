@@ -194,6 +194,8 @@ class CommandType(str, Enum):
     CLOUD_DRIVE_RUN = "cloud_drive_run"
     CLOUD_DAV_RUN = "cloud_dav_run"
     CLOUD_NOTES_EXPORT = "cloud_notes_export"
+    # Notes from iCloud itself by pyicloud (reads only), on the storage host.
+    CLOUD_NOTES_RUN = "cloud_notes_run"
     # 27.3 the off-site cloud copy on the storage host: check, upload, restore.
     OFFSITE_CLOUD_RUN = "offsite_cloud_run"
     CHECK_REBOOT_STATUS = "check_reboot_status"

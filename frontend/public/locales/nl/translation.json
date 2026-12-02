@@ -5956,7 +5956,15 @@
       "recheckError": "De controle kon niet worden aangevraagd.",
       "running": "Bezig met uitrusten: restate wordt geïnstalleerd...",
       "started": "restate wordt geïnstalleerd; dit kan enkele minuten duren.",
-      "failNoLocal": "De eigen repository van deze afgeschermde site heeft geen restate-pakket voor dit systeem"
+      "failNoLocal": "De eigen repository van deze afgeschermde site heeft geen restate-pakket voor dit systeem",
+      "exclusion": {
+        "added": "Microsoft Defender: restate is uitgesloten van realtime scannen (een procesuitsluiting)",
+        "blocked": "Microsoft Defender: manipulatiebescherming of een beleid heeft de uitsluiting voor restate geblokkeerd, dus back-ups verlopen trager",
+        "failed": "Microsoft Defender: de uitsluiting voor restate kon niet worden toegevoegd",
+        "manual": "{{product}}: voeg een procesuitsluiting voor restate toe in de beheerconsole van het product",
+        "notSupported": "{{product}}: SysManage kan geen uitsluiting voor restate aan dit product toevoegen",
+        "help": "Een procesuitsluiting stopt het realtime scannen van de bestanden die restate zelf opent, zodat scannen back-ups niet vertraagt. Er worden geen map- of bestandsuitsluitingen toegevoegd: dezelfde bestanden worden nog steeds gescand wanneer een ander programma ze opent, en bij geplande scans."
+      }
     },
     "verify": {
       "title": "Verificatie met volledig lezen",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "Die Mac heeft nog geen Notities-database voor deze gebruiker. Open Notities daar één keer en druk dan op Controleren.",
       "notSignedIn": "Geen enkele gebruiker op die Mac is met deze Apple ID bij iCloud aangemeld, dus de notities staan daar niet. Kies een Mac die met deze Apple ID is aangemeld.",
       "notesNotSynced": "De Apple ID is op die Mac aangemeld, maar Notities staat daarvoor uit in iCloud. Schakel Notities daar in (Systeeminstellingen, Apple Account, iCloud) en druk dan op Controleren.",
-      "unexpectedPrompt": "Het downloadprogramma stelde een vraag die SysManage niet beantwoordt, dus is het gestopt. De details hieronder tonen wat het vroeg."
+      "unexpectedPrompt": "Het downloadprogramma stelde een vraag die SysManage niet beantwoordt, dus is het gestopt. De details hieronder tonen wat het vroeg.",
+      "advancedDataProtection": "Voor deze Apple ID staat geavanceerde gegevensbescherming aan, dus de notities kunnen alleen worden gelezen op een apparaat dat dit goedkeurt. Kies in plaats daarvan een Mac die met deze Apple ID is aangemeld om ze te exporteren (Bewerken, Van een Mac).",
+      "notesNotInIcloud": "Deze Apple ID bewaart geen notities in iCloud. Schakel Notities voor iCloud in op een van de apparaten en druk dan op Controleren.",
+      "writeRefused": "SysManage heeft een verzoek tegengehouden dat iets in iCloud had kunnen wijzigen, dus is de uitvoering beëindigd. Er is niets in iCloud gewijzigd. De details hieronder tonen het verzoek.",
+      "timedOut": "De uitvoering duurde te lang en is gestopt. Er gaat niets verloren: de volgende keer gaat hij verder."
     },
     "dashboard": {
       "needsSignIn": "iCloud-accounts die een aanmelding nodig hebben: {{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "Agenda's worden met vdirsyncer via CalDAV gekopieerd, één .ics-bestand per gebeurtenis, met een app-specifiek wachtwoord (geen tweefactorcode, en het werkt als Geavanceerde gegevensbescherming aan staat). Gebeurtenissen die in iCloud worden verwijderd, blijven in de opslag bewaard.",
       "helpContacts": "Contacten worden met vdirsyncer via CardDAV gekopieerd, één .vcf-bestand per contact, met een app-specifiek wachtwoord (geen tweefactorcode, en het werkt als Geavanceerde gegevensbescherming aan staat). Contacten die in iCloud worden verwijderd, blijven in de opslag bewaard.",
       "helpDrive": "iCloud Drive wordt met rclone naar de back-upopslag gekopieerd. Hiervoor zijn het wachtwoord van de Apple ID en een aanmelding met twee factoren (Verbinden) nodig, die Apple na ongeveer 30 dagen beëindigt: SysManage waarschuwt u vóór dat moment. Als Geavanceerde gegevensbescherming aan staat, schakelt u eerst \"Toegang tot iCloud-gegevens via het web\" in. Er wordt nooit iets verwijderd in iCloud of in de opslag.",
-      "helpNotes": "iCloud biedt geen manier om notities te downloaden, dus een beheerde Mac die met deze Apple ID is aangemeld, exporteert ze, één Markdown-bestand per notitie met de bijlagen, naar een eigen map die in de back-ups van de Mac wordt meegenomen. De agent daar heeft Volledige schijftoegang nodig; vergrendelde notities worden weggelaten totdat ze zijn ontgrendeld.",
+      "helpNotesCloud": "De notities worden op de opslaghost uit iCloud gelezen, één HTML-pagina per notitie met de bijlagen ernaast, met de aanmelding van dit account (Verbinden, zoals voor Foto's) en het wachtwoord van de Apple ID. Na de eerste keer worden alleen de gewijzigde notities gelezen. Er wordt nooit iets in iCloud gewijzigd, en notities die daar zijn verwijderd, blijven in de opslag bewaard. Vergrendelde notities worden weggelaten. Als geavanceerde gegevensbescherming aan staat, kunnen notities niet op deze manier worden gelezen: kies dan een Mac.",
+      "helpNotesMac": "Een beheerde Mac die met deze Apple ID is aangemeld, exporteert de notities, één Markdown-bestand per notitie met de bijlagen, naar een eigen map die in de back-ups van de Mac wordt meegenomen. Gebruik dit als geavanceerde gegevensbescherming aan staat, of voor notities die met de toegangscode van het apparaat zijn vergrendeld. De agent daar heeft Volledige schijftoegang nodig; vergrendelde notities worden weggelaten totdat ze zijn ontgrendeld.",
       "into": "naar {{dir}}/{{kind}}",
       "locked": "Vergrendelde notities weggelaten: {{n}}. Ontgrendel ze in Notities om ze mee te nemen.",
       "mac": "Mac die met deze Apple ID is aangemeld",
       "macHelp": "Stel het schema zo in dat de export vóór de nachtelijke back-up van deze Mac wordt uitgevoerd.",
       "needsAppPassword": "Voeg eerst een app-specifiek wachtwoord aan dit account toe (Bewerken).",
+      "needsPassword": "Voeg eerst het wachtwoord van de Apple ID aan dit account toe (Bewerken).",
+      "needsPyicloud": "pyicloud is nog niet geïnstalleerd op de opslaghost: druk hierboven op Herstellen of bijwerken, of kies een Mac (Bewerken).",
       "needsRclone": "rclone is nog niet geïnstalleerd op de opslaghost: druk hierboven op Herstellen of bijwerken.",
       "needsVdirsyncer": "vdirsyncer is nog niet geïnstalleerd op de opslaghost: druk hierboven op Herstellen of bijwerken.",
       "noMacs": "Nog geen enkele beheerde Mac kan notities exporteren: voeg eerst de Mac die met deze Apple ID is aangemeld toe aan SysManage.",
       "notes": "Notities",
+      "notesFromIcloud": "Uit iCloud (geen Mac nodig)",
+      "notesFromMac": "Van een Mac die met deze Apple ID is aangemeld",
+      "notesSource": "Waar de notities vandaan komen",
       "off": "Uit",
       "offFailed": "Het kon niet worden uitgeschakeld.",
       "onMac": "van {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "Meer van iCloud",
       "turnOff": "Uitschakelen",
       "turnOn": "Inschakelen",
+      "unreadable": "Notities die niet uit iCloud konden worden gelezen: {{n}}. Een export van een Mac (Bewerken, Van een Mac) kan ze ophalen.",
       "wrongPlatform": "Het besturingssysteem van de opslaghost kan dit niet uitvoeren."
     }
   },

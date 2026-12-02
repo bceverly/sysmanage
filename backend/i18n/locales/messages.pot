@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-02 02:35-0500\n"
+"POT-Creation-Date: 2026-12-02 12:08-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -340,12 +340,12 @@ msgstr ""
 msgid "%s is out of range"
 msgstr ""
 
-#: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:101
+#: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
 #: backend/api/backups.py:179
 msgid "Interval (hours)"
 msgstr ""
 
-#: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:104
+#: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
 #: backend/api/backups.py:180
 msgid "Window start hour"
 msgstr ""
@@ -380,23 +380,24 @@ msgstr ""
 msgid "OpenBAO could not store the app-specific password: %s"
 msgstr ""
 
-#: backend/api/cloud_backup.py:410 backend/services/cloud_backup_kinds.py:236
+#: backend/api/cloud_backup.py:410 backend/api/cloud_backup_kinds.py:227
+#: backend/services/cloud_backup_kinds.py:306
 msgid "Add the Apple ID password to this account first"
 msgstr ""
 
 #: backend/api/cloud_backup.py:414 backend/api/cloud_backup.py:462
-#: backend/api/cloud_backup_kinds.py:225
+#: backend/api/cloud_backup_kinds.py:230
 msgid "Sign in to this account first (Connect)"
 msgstr ""
 
 #: backend/api/cloud_backup.py:467 backend/services/cloud_backup_jobs.py:282
-#: backend/services/cloud_backup_kinds.py:251
+#: backend/services/cloud_backup_kinds.py:321
 msgid "Enable iCloud backup on the storage host first"
 msgstr ""
 
-#: backend/api/cloud_backup.py:472 backend/api/cloud_backup_kinds.py:196
+#: backend/api/cloud_backup.py:472 backend/api/cloud_backup_kinds.py:199
 #: backend/services/cloud_backup_jobs.py:286
-#: backend/services/cloud_backup_kinds.py:271
+#: backend/services/cloud_backup_kinds.py:341
 msgid "A job for this account is already queued or running"
 msgstr ""
 
@@ -3386,26 +3387,26 @@ msgstr ""
 msgid "Password reset email has been sent to {email}"
 msgstr ""
 
-#: backend/api/cloud_backup_kinds.py:75
+#: backend/api/cloud_backup_kinds.py:77
 msgid "This kind of iCloud data is not turned on"
 msgstr ""
 
-#: backend/api/cloud_backup_kinds.py:168
+#: backend/api/cloud_backup_kinds.py:171
 #, python-format
 msgid "OpenBAO could not store the iCloud Drive configuration key: %s"
 msgstr ""
 
-#: backend/api/cloud_backup_kinds.py:220
+#: backend/api/cloud_backup_kinds.py:223
 msgid "This needs a new sign-in first (Connect)"
 msgstr ""
 
-#: backend/api/cloud_backup_kinds.py:222
-#: backend/services/cloud_backup_kinds.py:240
+#: backend/api/cloud_backup_kinds.py:225
+#: backend/services/cloud_backup_kinds.py:310
 msgid "Add an app-specific password to this account first"
 msgstr ""
 
-#: backend/api/cloud_backup_kinds.py:224
-#: backend/services/cloud_backup_kinds.py:127
+#: backend/api/cloud_backup_kinds.py:229
+#: backend/services/cloud_backup_kinds.py:169
 msgid "Choose the Mac that exports this account's notes"
 msgstr ""
 
@@ -5937,12 +5938,12 @@ msgstr ""
 msgid "Package cleanup requested"
 msgstr ""
 
-#: backend/websocket/message_router.py:310
+#: backend/websocket/message_router.py:314
 #, python-format
 msgid "Unknown message type in queue: %s"
 msgstr ""
 
-#: backend/websocket/message_router.py:315
+#: backend/websocket/message_router.py:319
 #, python-format
 msgid "Error routing message type %(message_type)s: %(error)s"
 msgstr ""
@@ -6261,55 +6262,57 @@ msgstr ""
 msgid "This exclusion was already revoked"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:90
+#: backend/services/backup_offsite_secrets.py:91
 msgid "OpenBAO did not say where it stored the secret"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:96
+#: backend/services/backup_offsite_secrets.py:97
 msgid "This off-site copy has no secret in OpenBAO"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:99
-#: backend/services/backup_keys_read.py:70
+#: backend/services/backup_offsite_secrets.py:100
+#: backend/services/backup_offsite_secrets.py:106
+#: backend/services/backup_keys_read.py:65
+#: backend/services/backup_keys_read.py:74
 #: backend/services/cloud_backup_secrets.py:140
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:104
+#: backend/services/backup_offsite_secrets.py:111
 msgid "OpenBAO does not hold this off-site copy's secret"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:133
 #: backend/services/backup_offsite_secrets.py:140
+#: backend/services/backup_offsite_secrets.py:147
 msgid "The off-site credentials in OpenBAO are damaged"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:162
-#: backend/services/backup_offsite_secrets.py:164
+#: backend/services/backup_offsite_secrets.py:169
+#: backend/services/backup_offsite_secrets.py:171
 msgid "The off-site key in OpenBAO is damaged"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:196
+#: backend/services/backup_offsite_secrets.py:203
 msgid "No such off-site run for this host"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:202
+#: backend/services/backup_offsite_secrets.py:209
 msgid "This off-site run has already ended"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:204
+#: backend/services/backup_offsite_secrets.py:211
 msgid "This off-site run's secrets were already released"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:209
+#: backend/services/backup_offsite_secrets.py:216
 msgid "This off-site run is too old"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:222
+#: backend/services/backup_offsite_secrets.py:229
 msgid "This off-site copy was removed"
 msgstr ""
 
-#: backend/services/backup_offsite_secrets.py:225
+#: backend/services/backup_offsite_secrets.py:232
 msgid "The key this run needs is not held"
 msgstr ""
 
@@ -6409,45 +6412,45 @@ msgstr ""
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr ""
 
-#: backend/services/backup_quota.py:205
+#: backend/services/backup_quota.py:207
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
 "key export still work."
 msgstr ""
 
-#: backend/services/backup_quota.py:237
+#: backend/services/backup_quota.py:239
 #, python-format
 msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 
-#: backend/services/backup_quota.py:252
+#: backend/services/backup_quota.py:254
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
 msgstr ""
 
-#: backend/services/backup_quota.py:261
+#: backend/services/backup_quota.py:263
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 
-#: backend/services/backup_quota.py:307
+#: backend/services/backup_quota.py:316
 msgid "Backup storage nearly full"
 msgstr ""
 
-#: backend/services/backup_quota.py:308
+#: backend/services/backup_quota.py:317
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
 "Snapshots to keep, leave more out, or ask for a larger quota."
 msgstr ""
 
-#: backend/services/backup_quota.py:312
+#: backend/services/backup_quota.py:321
 msgid "Backup storage over quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:313
+#: backend/services/backup_quota.py:322
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6455,11 +6458,11 @@ msgid ""
 "existing snapshots are not affected."
 msgstr ""
 
-#: backend/services/backup_quota.py:318
+#: backend/services/backup_quota.py:327
 msgid "New backups blocked: backup storage over quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:319
+#: backend/services/backup_quota.py:328
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6467,11 +6470,11 @@ msgid ""
 "export and existing snapshots still work."
 msgstr ""
 
-#: backend/services/backup_quota.py:324
+#: backend/services/backup_quota.py:333
 msgid "Backup storage back within quota"
 msgstr ""
 
-#: backend/services/backup_quota.py:325
+#: backend/services/backup_quota.py:334
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -6524,7 +6527,7 @@ msgstr ""
 msgid "This policy has no backup key in OpenBAO"
 msgstr ""
 
-#: backend/services/backup_keys_read.py:76
+#: backend/services/backup_keys_read.py:80
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr ""
 
@@ -6536,12 +6539,12 @@ msgstr ""
 msgid "At most 500 hosts can be scanned in one request"
 msgstr ""
 
-#: backend/services/backup_clone.py:390
+#: backend/services/backup_clone.py:392
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr ""
 
-#: backend/services/backup_clone.py:458
+#: backend/services/backup_clone.py:503
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
@@ -6586,27 +6589,27 @@ msgstr ""
 msgid "This cloud backup account was deleted"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:229
+#: backend/services/cloud_backup_secrets.py:232
 msgid "This cloud backup run does not use that secret"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:232
+#: backend/services/cloud_backup_secrets.py:235
 msgid "This run's password was already released"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:257
+#: backend/services/cloud_backup_secrets.py:260
 msgid "This sign-in is not waiting for a code"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:261
+#: backend/services/cloud_backup_secrets.py:264
 msgid "This sign-in waited too long; press Connect again"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:274
+#: backend/services/cloud_backup_secrets.py:277
 msgid "This cloud backup run does not take a code"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:279
+#: backend/services/cloud_backup_secrets.py:282
 msgid "No two-factor code was entered in time"
 msgstr ""
 
@@ -6721,24 +6724,28 @@ msgstr ""
 msgid "Unknown action"
 msgstr ""
 
-#: backend/services/cloud_backup_kinds.py:75
+#: backend/services/cloud_backup_kinds.py:113
 msgid "Unknown kind of iCloud data"
 msgstr ""
 
-#: backend/services/cloud_backup_kinds.py:131
+#: backend/services/cloud_backup_kinds.py:173
 msgid "Notes can only be exported on a Mac signed into the Apple ID"
 msgstr ""
 
-#: backend/services/cloud_backup_kinds.py:134
+#: backend/services/cloud_backup_kinds.py:176
 msgid "That Mac is not approved yet"
 msgstr ""
 
-#: backend/services/cloud_backup_kinds.py:175
+#: backend/services/cloud_backup_kinds.py:217
 #, python-format
 msgid "This is already on for another account of the same Apple ID: %s"
 msgstr ""
 
-#: backend/services/cloud_backup_kinds.py:266
+#: backend/services/cloud_backup_kinds.py:248
+msgid "Unknown source for notes"
+msgstr ""
+
+#: backend/services/cloud_backup_kinds.py:336
 msgid "That job does not apply here"
 msgstr ""
 
@@ -7106,11 +7113,11 @@ msgstr ""
 msgid "This target already has an off-site copy"
 msgstr ""
 
-#: backend/services/cloud_backup_kind_tick.py:132
+#: backend/services/cloud_backup_kind_tick.py:136
 msgid "iCloud Drive sign-in ends soon: sign in again"
 msgstr ""
 
-#: backend/services/cloud_backup_kind_tick.py:134
+#: backend/services/cloud_backup_kind_tick.py:138
 #, python-format
 msgid ""
 "The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, "

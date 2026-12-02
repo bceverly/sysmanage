@@ -287,3 +287,60 @@ def test_a_first_backup_on_a_pool_is_encrypted_first(session):
     with patch.object(tick, "_encryption_engine", return_value=broken):
         assert quota.encrypt_first(session, other.policy, other.host) is True
         assert not other.policy.encrypt_public_key
+
+
+def _encrypting_engine():
+    def encrypt(db, policy, host):
+        policy.encrypt_public_key = "KEY"
+
+    return SimpleNamespace(enable_encryption=MagicMock(side_effect=encrypt))
+
+
+def test_a_requested_back_up_now_on_a_pool_waits_for_encryption(session):
+    """Found in the 27.4 lab proof (2026-12-02): the requested-capture path
+    started a pool host's first backup in the clear."""
+    s = _pool(session)
+    s.policy.capture_requested_at = NOW
+    session.commit()
+    engine = _encrypting_engine()
+    with patch.object(tick, "_encryption_engine", return_value=engine), patch.object(
+        jobs, "queue_run"
+    ) as queued:
+        assert tick._start_requested_on(session, s.target, "me") == 0
+        queued.assert_not_called()
+        assert s.policy.encrypt_public_key == "KEY"
+        assert s.policy.capture_requested_at == NOW  # kept: starts later
+        assert tick._start_requested_on(session, s.target, "me") == 1  # encrypted
+    queued.assert_called_once()
+    assert s.policy.capture_requested_at is None
+
+
+@pytest.mark.asyncio
+async def test_back_up_now_on_a_pool_encrypts_before_the_first_capture(session):
+    """Found in the 27.4 lab proof (2026-12-02): Back up now queued a pool
+    host's first capture unencrypted, skipping encrypt-first."""
+    s = _pool(session)
+    engine = _encrypting_engine()
+    with patch.object(tick, "_encryption_engine", return_value=engine), patch.object(
+        backups_api.jobs, "equipped", return_value=(True, None)
+    ), patch.object(backups_api.jobs, "queue_run") as queued:
+        out = backups_api.backup_now(
+            str(s.host.id), backups_api.RunBody(action="capture"), session, MANAGER
+        )
+    queued.assert_not_called()
+    assert out["status"] == "waiting" and out["reason"] == "encrypt_first"
+    assert s.policy.encrypt_public_key == "KEY"
+    assert s.policy.capture_requested_at is not None
+    # The tenant's own storage (no pool): Back up now runs at once, as ever.
+    own = _setup(session)
+    with patch.object(tick, "_encryption_engine", return_value=engine), patch.object(
+        backups_api.jobs, "equipped", return_value=(True, None)
+    ), patch.object(backups_api.jobs, "queue_run") as queued, patch.object(
+        backups_api.views, "run_dict", return_value={"status": "queued"}
+    ):
+        queued.return_value = MagicMock(id=uuid.uuid4())
+        backups_api.backup_now(
+            str(own.host.id), backups_api.RunBody(action="capture"), session, MANAGER
+        )
+    queued.assert_called_once()
+    assert not own.policy.encrypt_public_key

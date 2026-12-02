@@ -6,7 +6,8 @@
 // Contacts, Calendars and Notes beside Photos, each turned on separately with
 // its own schedule and status.  Drive signs in with the two-factor code (about
 // every 30 days); Contacts and Calendars use an app-specific password; Notes
-// come from a Mac signed into the Apple ID.
+// come from iCloud itself with the account's own sign-in, or from a Mac
+// signed into the Apple ID (the fallback).
 
 import React, { useState } from 'react';
 import { Box, Button, Chip, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
@@ -28,9 +29,14 @@ interface Props {
     onChanged: () => void;
 }
 
-const supportReason = (data: CloudOverview, kind: CloudKindName): string | null => {
-    if (kind === 'notes') return null;
-    const support = data.kind_support?.[kind === 'drive' ? 'drive' : 'dav'];
+const supportKey = (kind: CloudKindName): 'drive' | 'dav' | 'notes' =>
+    kind === 'drive' || kind === 'notes' ? kind : 'dav';
+
+/** Why the storage host cannot run a kind, or null.  Notes from a Mac never
+ *  depend on it. */
+const supportReason = (data: CloudOverview, kind: CloudKindName, row: CloudKind | null): string | null => {
+    if (kind === 'notes' && row?.notes_source === 'mac') return null;
+    const support = data.kind_support?.[supportKey(kind)];
     return support && support.supported === false ? support.reason : null;
 };
 
@@ -45,7 +51,8 @@ const CloudKindsPanel: React.FC<Props> = ({ account, data, canManage, act, onCha
                 <TableBody>
                     {CLOUD_KINDS.map(kind => (
                         <KindRow key={kind} kind={kind} row={account.kinds?.[kind] ?? null} account={account}
-                            unsupported={kindSupportText(t, kind, supportReason(data, kind))} canManage={canManage}
+                            unsupported={kindSupportText(t, kind, supportReason(data, kind, account.kinds?.[kind] ?? null))}
+                            canManage={canManage}
                             onEdit={() => setEditing(kind)}
                             onConnect={() => void act(() => connectCloudKind(account.id, kind),
                                 t('cloudBackup.kind.connectFailed', 'The sign-in or check could not be started.'))}
@@ -97,6 +104,13 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
             </Typography>
         );
     }
+    if (kind === 'notes' && row.notes_source !== 'mac' && !account.password_set) {
+        return (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.needsPassword', 'Add the Apple ID password to this account (Edit) first.')}
+            </Typography>
+        );
+    }
     if ((kind === 'contacts' || kind === 'calendars') && !account.app_password_set) {
         return (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
@@ -109,6 +123,14 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
         return (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.found', 'Found: {{names}}', { names: found.join(', ') })}
+            </Typography>
+        );
+    }
+    if (kind === 'notes' && row.details?.unreadable) {
+        return (
+            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.unreadable', 'Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.',
+                    { n: row.details.unreadable })}
             </Typography>
         );
     }
@@ -125,9 +147,13 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
 const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManage, onEdit, onConnect, onRun, onOff, onCode }) => {
     const { t } = useTranslation();
     const busy = row?.status === 'running' || row?.status === 'waiting_code';
-    const where = kind === 'notes'
+    const fromMac = kind === 'notes' && row?.notes_source === 'mac';
+    const where = fromMac
         ? (row?.export_host ? t('cloudBackup.kind.onMac', 'from {{host}}', { host: row.export_host }) : '')
         : t('cloudBackup.kind.into', 'into {{dir}}/{{kind}}', { dir: account.dir_name, kind });
+    // Notes can always be turned on: a Mac is there when the storage host
+    // cannot read them from iCloud.
+    const blocked = unsupported !== null && !(kind === 'notes' && !row);
     return (
         <TableRow>
             <TableCell sx={{ width: 180 }}>
@@ -154,7 +180,7 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
             <TableCell>{kind === 'drive' && row?.session_expires_at ? formatTime(row.session_expires_at) : ''}</TableCell>
             <TableCell align="right">
                 {canManage && (
-                    <KindActions kind={kind} row={row} busy={busy} blocked={unsupported !== null}
+                    <KindActions kind={kind} row={row} busy={busy} blocked={blocked}
                         onEdit={onEdit} onConnect={onConnect} onRun={onRun} onOff={onOff} onCode={onCode} />
                 )}
             </TableCell>

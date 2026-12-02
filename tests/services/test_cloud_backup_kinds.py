@@ -6,7 +6,8 @@
 Notes, each on its own; every secret stays in OpenBAO and reaches only the
 run of the kind that uses it, once; results land on the kind, never on
 Photos; Drive's 30-day sign-in reads "Needs sign-in" before and after it
-runs out; Notes go to a Mac, never the storage host."""
+runs out; Notes exported on a Mac go to that Mac, never the storage host
+(Notes from iCloud: test_cloud_backup_notes_cloud)."""
 
 # pylint: disable=redefined-outer-name,unused-argument
 
@@ -148,16 +149,17 @@ def test_kinds_turn_on_separately_and_belong_to_the_apple_id(session, sent, vaul
     assert off["kinds"]["contacts"] is None
 
 
-def test_notes_need_a_mac(session, sent, vault):
+def test_notes_from_a_mac_need_a_mac(session, sent, vault):
     s = _setup(session)
     _enabled(session, s)
     account = _account(session)
-    assert _refused(lambda: _on(session, account, "notes")) == 422
+    assert _refused(lambda: _on(session, account, "notes", notes_source="mac")) == 422
     assert _refused(lambda: _on(session, account, "notes",
                                 export_host_id=str(s.nas.id))) == 422  # fmt: skip
     mac = _mac(session)
     shown = _on(session, account, "notes", export_host_id=str(mac.id))
     assert shown["kinds"]["notes"]["export_host"] == "macbookair.lab"
+    assert shown["kinds"]["notes"]["notes_source"] == "mac"
     run = kinds_api.cloud_kind_connect(str(account.id), "notes", session, MANAGER)
     host, command, parameters = sent[-1]
     assert host == str(mac.id) and command == "cloud_notes_export"

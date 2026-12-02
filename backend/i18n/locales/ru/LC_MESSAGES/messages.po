@@ -4,8 +4,8 @@
 #
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 02:35-0500\n"
+"Report-Msgid-Bugs-To:  \n"
+"POT-Creation-Date: 2026-12-02 12:08-0500\n"
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -75,8 +75,8 @@ msgid ""
 "This host's client certificate has expired. The agent requests a new one "
 "automatically."
 msgstr ""
-"Срок действия клиентского сертификата этого хоста истек. Агент автоматически"
-" запрашивает новый."
+"Срок действия клиентского сертификата этого хоста истек. Агент автоматически "
+"запрашивает новый."
 
 #: backend/security/agent_mtls.py:317
 msgid "Unsupported elliptic curve in the request"
@@ -280,10 +280,9 @@ msgstr "Узел не одобрен"
 #: backend/api/opentelemetry/grafana_connection.py:201
 #: backend/api/cve_refresh_settings.py:67 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
-#: backend/api/packages_operations.py:247
-#: backend/api/license_management.py:107 backend/api/secrets/permissions.py:39
-#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
-#: backend/api/child_host_utils.py:67
+#: backend/api/packages_operations.py:247 backend/api/license_management.py:107
+#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
+#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
 msgid "User not found"
 msgstr "Пользователь не найден"
 
@@ -346,12 +345,12 @@ msgstr "Учетная запись облачного резервного ко
 msgid "%s is out of range"
 msgstr "%s вне допустимого диапазона"
 
-#: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:101
+#: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
 #: backend/api/backups.py:179
 msgid "Interval (hours)"
 msgstr "Интервал (часов)"
 
-#: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:104
+#: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
 #: backend/api/backups.py:180
 msgid "Window start hour"
 msgstr "Час начала окна"
@@ -386,23 +385,24 @@ msgstr "OpenBAO не удалось сохранить пароль: %s"
 msgid "OpenBAO could not store the app-specific password: %s"
 msgstr "OpenBAO не смог сохранить пароль приложения: %s"
 
-#: backend/api/cloud_backup.py:410 backend/services/cloud_backup_kinds.py:236
+#: backend/api/cloud_backup.py:410 backend/api/cloud_backup_kinds.py:227
+#: backend/services/cloud_backup_kinds.py:306
 msgid "Add the Apple ID password to this account first"
 msgstr "Сначала добавьте пароль Apple ID в эту учетную запись"
 
 #: backend/api/cloud_backup.py:414 backend/api/cloud_backup.py:462
-#: backend/api/cloud_backup_kinds.py:225
+#: backend/api/cloud_backup_kinds.py:230
 msgid "Sign in to this account first (Connect)"
 msgstr "Сначала войдите в эту учетную запись («Подключить»)"
 
 #: backend/api/cloud_backup.py:467 backend/services/cloud_backup_jobs.py:282
-#: backend/services/cloud_backup_kinds.py:251
+#: backend/services/cloud_backup_kinds.py:321
 msgid "Enable iCloud backup on the storage host first"
 msgstr "Сначала включите резервное копирование iCloud на хосте хранения"
 
-#: backend/api/cloud_backup.py:472 backend/api/cloud_backup_kinds.py:196
+#: backend/api/cloud_backup.py:472 backend/api/cloud_backup_kinds.py:199
 #: backend/services/cloud_backup_jobs.py:286
-#: backend/services/cloud_backup_kinds.py:271
+#: backend/services/cloud_backup_kinds.py:341
 msgid "A job for this account is already queued or running"
 msgstr "Задание для этой учетной записи уже в очереди или выполняется"
 
@@ -475,8 +475,7 @@ msgstr "Критическое заполнение хранилища"
 
 #: backend/api/backups_targets.py:91
 msgid "The storage space warning must be below the critical level"
-msgstr ""
-"Порог предупреждения о месте в хранилище должен быть ниже критического"
+msgstr "Порог предупреждения о месте в хранилище должен быть ниже критического"
 
 #: backend/api/backups_targets.py:93
 msgid "The backup service account is not a valid account name"
@@ -515,8 +514,8 @@ msgstr "Каталог снимков"
 #: backend/api/backups_targets.py:133
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
-" trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
+"trailing '/')"
 msgstr ""
 "%s должен быть простым абсолютным путем (буквы, цифры, '_', '.', '-' и '/'; "
 "без '/' в конце)"
@@ -850,9 +849,9 @@ msgid ""
 "confirm to enforce anyway."
 msgstr ""
 "Одобренных хостов, не предъявивших действительный клиентский сертификат за "
-"последние 24 часа: %d; если сделать сертификат обязательным сейчас, им будет"
-" отказано в подключении. Обновите их агенты или подтвердите, чтобы все равно"
-" сделать сертификат обязательным."
+"последние 24 часа: %d; если сделать сертификат обязательным сейчас, им будет "
+"отказано в подключении. Обновите их агенты или подтвердите, чтобы все равно "
+"сделать сертификат обязательным."
 
 #: backend/api/third_party_repos.py:223
 #, python-format
@@ -925,8 +924,8 @@ msgstr "Не удалось добавить отключение репозит
 
 #: backend/api/reports/endpoints.py:75
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade"
-" to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade "
+"to access this feature."
 msgstr ""
 "Генерация отчётов требует лицензии SysManage Professional+. Обновите для "
 "доступа к этой функции."
@@ -1085,8 +1084,8 @@ msgstr ""
 
 #: backend/api/host_registration.py:347
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token"
-" instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token "
+"instead of registering server-scoped."
 msgstr ""
 "Этот хост уже принадлежит арендатору. Вместо регистрации серверного уровня "
 "используйте токен регистрации для перерегистрации."
@@ -1451,8 +1450,8 @@ msgid ""
 "Permission denied: only an administrator can grant or remove administrator "
 "rights"
 msgstr ""
-"Доступ запрещён: только администратор может предоставлять или отзывать права"
-" администратора"
+"Доступ запрещён: только администратор может предоставлять или отзывать права "
+"администратора"
 
 #: backend/api/user.py:625
 #, python-brace-format
@@ -1532,8 +1531,7 @@ msgstr "Снимок не найден"
 
 #: backend/api/backups_restore_flow.py:60 backend/api/backups_recovery.py:62
 msgid "This snapshot is not signed; confirm to restore it anyway"
-msgstr ""
-"Этот снимок не подписан; подтвердите, чтобы всё равно восстановить его"
+msgstr "Этот снимок не подписан; подтвердите, чтобы всё равно восстановить его"
 
 #: backend/api/sso_session.py:232
 msgid "The single sign-on session has expired. Sign in again."
@@ -1805,8 +1803,8 @@ msgid ""
 "User account deletion requested. The user list will update automatically "
 "after deletion."
 msgstr ""
-"Запрошенное удаление учетной записи пользователя. Список пользователей будет"
-" автоматически обновлен после удаления."
+"Запрошенное удаление учетной записи пользователя. Список пользователей будет "
+"автоматически обновлен после удаления."
 
 #: backend/api/host_account_management.py:407
 msgid "Permission denied: DELETE_HOST_GROUP role required"
@@ -1861,8 +1859,8 @@ msgid ""
 "Mirror %(mirror_name)s is for %(package_manager)s, can't assign to a "
 "%(platform)s default"
 msgstr ""
-"Зеркало %(mirror_name)s предназначено для %(package_manager)s, не может быть"
-" назначено по умолчанию для платформы %(platform)s"
+"Зеркало %(mirror_name)s предназначено для %(package_manager)s, не может быть "
+"назначено по умолчанию для платформы %(platform)s"
 
 #: backend/api/repository_mirroring.py:697
 msgid "Unknown (platform, version, os_family) tuple"
@@ -1897,8 +1895,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:227
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be"
-" loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be "
+"loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr ""
 "Коллекция в изолированном режиме требует загрузки модуля "
@@ -1911,8 +1909,8 @@ msgid ""
 "Configure mirror settings before creating a collection run."
 msgstr ""
 "Отсутствуют глобальные параметры зеркалирования или не настроен "
-"mirror_root_path. Настройте параметры зеркалирования перед созданием запуска"
-" коллекции."
+"mirror_root_path. Настройте параметры зеркалирования перед созданием запуска "
+"коллекции."
 
 #: backend/api/airgap_collector_runs.py:298
 #, python-format
@@ -1975,8 +1973,8 @@ msgid ""
 "Created one-shot air-gap collection run '%(iso_label)s' with "
 "%(mirror_count)d target mirror(s); snapshots dispatched."
 msgstr ""
-"Создан одноразовый сбор данных в изоляции '%(iso_label)s' с %(mirror_count)d"
-" целевым зеркалом; отправлены снимки."
+"Создан одноразовый сбор данных в изоляции '%(iso_label)s' с %(mirror_count)d "
+"целевым зеркалом; отправлены снимки."
 
 #: backend/api/airgap_collector_runs.py:670
 #, python-format
@@ -1989,8 +1987,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:680
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
-" the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
+"the collection to rebuild."
 msgstr ""
 "Файловая система ISO больше не находится на диске; возможно, стадия сборки "
 "была очищена. Повторите сборку."
@@ -2017,8 +2015,8 @@ msgstr "Этот запуск не ожидает чистый диск (ста�
 #: backend/api/airgap_collector_runs.py:843
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
-" '%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
+"'%(iso_label)s'"
 msgstr ""
 "Вставлен чистый диск для диска %(disc)d из %(count)d сеанса сборки для "
 "изолированной сети '%(iso_label)s'"
@@ -2044,8 +2042,8 @@ msgstr "Профиль пакета не найден"
 
 #: backend/api/package_compliance.py:73
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please"
-" upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please "
+"upgrade to access this feature."
 msgstr ""
 "Профили соответствия пакетов требуют лицензии SysManage Professional. "
 "Пожалуйста, обновитесь для доступа к этой функции."
@@ -2075,8 +2073,8 @@ msgid ""
 "Scanned host '%(host_fqdn)s' against profile '%(profile_name)s': %(status)s "
 "(%(violation_count)d violation(s))"
 msgstr ""
-"Сканирование хоста '%(host_fqdn)s' по профилю '%(profile_name)s': %(status)s"
-" (%(violation_count)d нарушений)"
+"Сканирование хоста '%(host_fqdn)s' по профилю '%(profile_name)s': %(status)s "
+"(%(violation_count)d нарушений)"
 
 #: backend/api/package_compliance.py:500
 #, python-format
@@ -2366,8 +2364,8 @@ msgstr "OIDC секрет клиента не может быть разреше
 
 #: backend/api/external_idp.py:574 backend/api/external_idp.py:801
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to"
-" provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to "
+"provision your account first."
 msgstr ""
 "Связанного аккаунта SysManage с этим идентификатором IdP не существует. "
 "Обратитесь к администратору для создания вашего аккаунта."
@@ -2539,8 +2537,7 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "В одной задаче можно восстановить не более %d хостов"
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid ""
-"Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr ""
 "Пересборка требует модулей Enterprise для операций резервного копирования и "
 "подготовки"
@@ -2599,8 +2596,8 @@ msgstr ""
 #: backend/api/opentelemetry/eligibility.py:111
 #: backend/api/opentelemetry/grafana_connection.py:88
 #: backend/api/opentelemetry/grafana_connection.py:231
-#: backend/api/packages_operations.py:97
-#: backend/api/packages_operations.py:276 backend/api/error_constants.py:119
+#: backend/api/packages_operations.py:97 backend/api/packages_operations.py:276
+#: backend/api/error_constants.py:119
 msgid "Host not found or not active"
 msgstr "Узел не найден или не активен"
 
@@ -2637,11 +2634,11 @@ msgstr "URL Grafana недоступен"
 
 #: backend/api/opentelemetry/deployment.py:150
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
-" on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
+"on the server."
 msgstr ""
-"Для развертки OpenTelemetry требуется загрузить Pro+ observability_engine на"
-" сервере."
+"Для развертки OpenTelemetry требуется загрузить Pro+ observability_engine на "
+"сервере."
 
 #: backend/api/opentelemetry/deployment.py:177
 msgid "OpenTelemetry deployment queued successfully"
@@ -2654,8 +2651,8 @@ msgstr "Не удалось развернуть OpenTelemetry: %s"
 
 #: backend/api/opentelemetry/deployment.py:262
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
-" the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
+"the server."
 msgstr ""
 "Для удаления OpenTelemetry требуется загрузить набор инструментов "
 "observability_engine Pro+ на сервере."
@@ -2771,12 +2768,12 @@ msgstr "Не удалось отключить OpenTelemetry от Grafana: %s"
 
 #: backend/api/content_lifecycle.py:64
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
-" license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
+"license. Please upgrade to access this feature."
 msgstr ""
 "Управление жизненным циклом контента требует лицензии SysManage "
-"Professional+ (Enterprise). Пожалуйста, обновите лицензию для доступа к этой"
-" функции."
+"Professional+ (Enterprise). Пожалуйста, обновите лицензию для доступа к этой "
+"функции."
 
 #: backend/api/content_lifecycle.py:121
 msgid "Environment name is required"
@@ -2872,8 +2869,8 @@ msgstr "Зеркало '%s' не имеет назначенного хоста"
 #: backend/api/content_lifecycle.py:680 backend/api/content_lifecycle.py:722
 msgid "All mirrors in a content view must share one host in this release"
 msgstr ""
-"Все зеркала в представлении содержимого должны использовать одну хост-машину"
-" в этой версии"
+"Все зеркала в представлении содержимого должны использовать одну хост-машину "
+"в этой версии"
 
 #: backend/api/content_lifecycle.py:693
 #, python-format
@@ -2995,8 +2992,7 @@ msgstr "Команда перезапуска сетевого экрана от
 msgid "Firewall deploy command sent successfully"
 msgstr "Команда развертывания сетевого экрана отправлена успешно"
 
-#: backend/api/default_repositories.py:273
-#: backend/api/antivirus_defaults.py:71
+#: backend/api/default_repositories.py:273 backend/api/antivirus_defaults.py:71
 #: backend/api/enabled_package_managers.py:113
 msgid "OS name is required"
 msgstr "Требуется имя операционной системы"
@@ -3101,8 +3097,7 @@ msgstr "Запрошено обновление дочернего хоста"
 msgid ""
 "Distribution '%(name)s %(version)s' already exists for type '%(child_type)s'"
 msgstr ""
-"Распределение '%(name)s %(version)s' уже существует для типа "
-"'%(child_type)s'"
+"Распределение '%(name)s %(version)s' уже существует для типа '%(child_type)s'"
 
 #: backend/api/child_host_crud.py:833
 msgid "Distribution deleted"
@@ -3179,8 +3174,7 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "Цель '%(t)s' недопустима для %(f)s"
 
 #: backend/api/logging_settings.py:134
-msgid ""
-"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr ""
 "Передача удаленного syslog требует профессиональную лицензию (LOG_ROUTING)."
 
@@ -3256,8 +3250,7 @@ msgstr ""
 
 #: backend/api/child_host_virtualization.py:660
 msgid "Child host creation requested. This may take several minutes."
-msgstr ""
-"Запрошенная создание дочернего узла. Это может занять несколько минут."
+msgstr "Запрошенная создание дочернего узла. Это может занять несколько минут."
 
 #: backend/api/query_packs.py:53
 msgid "Invalid query pack ID format"
@@ -3398,8 +3391,7 @@ msgstr "Для этого нахождения не найдено соотве�
 #: backend/api/config_mgmt_remediation.py:426
 msgid "The profile this rule repairs with is missing or not active"
 msgstr ""
-"Профиль, по которому восстанавливается это правило, отсутствует или "
-"неактивен"
+"Профиль, по которому восстанавливается это правило, отсутствует или неактивен"
 
 #: backend/api/config_mgmt_remediation.py:460
 msgid "The repair was queued for this host"
@@ -3514,14 +3506,12 @@ msgstr ""
 #: backend/api/backups_clone.py:59
 msgid ""
 "Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
-msgstr ""
-"Пока в виртуальную машину можно клонировать только снимок хоста Ubuntu"
+msgstr "Пока в виртуальную машину можно клонировать только снимок хоста Ubuntu"
 
 #: backend/api/backups_clone.py:61
 msgid ""
 "Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
-msgstr ""
-"Пока в виртуальную машину можно клонировать только снимок хоста x86_64"
+msgstr "Пока в виртуальную машину можно клонировать только снимок хоста x86_64"
 
 #: backend/api/backups_clone.py:63
 msgid ""
@@ -3589,8 +3579,7 @@ msgid ""
 "Your password has been successfully reset. You can now log in with your new "
 "password."
 msgstr ""
-"Ваш пароль успешно сброшен. Теперь вы можете войти в систему с новым "
-"паролем."
+"Ваш пароль успешно сброшен. Теперь вы можете войти в систему с новым паролем."
 
 #: backend/api/password_reset.py:396
 msgid "Token is valid"
@@ -3613,26 +3602,26 @@ msgstr ""
 "На адрес {email} отправлено электронное сообщение с инструкциями по "
 "восстановлению пароля"
 
-#: backend/api/cloud_backup_kinds.py:75
+#: backend/api/cloud_backup_kinds.py:77
 msgid "This kind of iCloud data is not turned on"
 msgstr "Этот тип данных iCloud не включен"
 
-#: backend/api/cloud_backup_kinds.py:168
+#: backend/api/cloud_backup_kinds.py:171
 #, python-format
 msgid "OpenBAO could not store the iCloud Drive configuration key: %s"
 msgstr "OpenBAO не смог сохранить ключ конфигурации iCloud Drive: %s"
 
-#: backend/api/cloud_backup_kinds.py:220
+#: backend/api/cloud_backup_kinds.py:223
 msgid "This needs a new sign-in first (Connect)"
 msgstr "Сначала требуется новый вход («Подключить»)"
 
-#: backend/api/cloud_backup_kinds.py:222
-#: backend/services/cloud_backup_kinds.py:240
+#: backend/api/cloud_backup_kinds.py:225
+#: backend/services/cloud_backup_kinds.py:310
 msgid "Add an app-specific password to this account first"
 msgstr "Сначала добавьте пароль приложения в эту учетную запись"
 
-#: backend/api/cloud_backup_kinds.py:224
-#: backend/services/cloud_backup_kinds.py:127
+#: backend/api/cloud_backup_kinds.py:229
+#: backend/services/cloud_backup_kinds.py:169
 msgid "Choose the Mac that exports this account's notes"
 msgstr "Выберите Mac, который экспортирует заметки этой учетной записи"
 
@@ -3647,8 +3636,8 @@ msgstr ""
 
 #: backend/api/backups_equip.py:68
 msgid ""
-"restate has no package the agent can install on this operating system; build"
-" and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build "
+"and install it by hand (see restate's README)"
 msgstr ""
 "Для этой операционной системы нет пакета restate, который может установить "
 "агент; соберите и установите его вручную (см. README restate)"
@@ -3739,8 +3728,8 @@ msgstr "Укажите не более 25 правил пропускной сп
 
 #: backend/api/backups_transport.py:124
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
-" and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
+"and a rate (08-18 2MiB/s)"
 msgstr ""
 "Правило пропускной способности задаётся скоростью (512KiB/s, 2MiB/s, 1GiB/s "
 "или unlimited) либо часами и скоростью (08-18 2MiB/s)"
@@ -3941,8 +3930,8 @@ msgid ""
 "instructions and will be unable to log in."
 msgstr ""
 "Включите электронную почту в файле конфигурации YAML и настройте параметры "
-"SMTP. Без интеграции электронной почты новые пользователи не смогут получить"
-" инструкции по установке пароля и не смогут войти в систему."
+"SMTP. Без интеграции электронной почты новые пользователи не смогут получить "
+"инструкции по установке пароля и не смогут войти в систему."
 
 #: backend/api/security.py:175
 msgid "Default admin credentials are configured in your YAML file"
@@ -3997,11 +3986,9 @@ msgstr ""
 "Соль пароля использует значение по умолчанию, но JWT-секрет был изменён. "
 "Запуск: {command}"
 
-#: backend/api/ubuntu_pro_settings.py:76
-#: backend/api/ubuntu_pro_settings.py:318
+#: backend/api/ubuntu_pro_settings.py:76 backend/api/ubuntu_pro_settings.py:318
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
-msgstr ""
-"Ключ Ubuntu Pro должен начинаться с 'C' для ключей на основе контракта"
+msgstr "Ключ Ubuntu Pro должен начинаться с 'C' для ключей на основе контракта"
 
 #: backend/api/ubuntu_pro_settings.py:80
 msgid "Ubuntu Pro key appears to be too short"
@@ -4056,8 +4043,8 @@ msgstr ""
 #: backend/api/ubuntu_pro_settings.py:350
 msgid "No master key configured. Please configure a master key first."
 msgstr ""
-"Конфигурация главного ключа не настроена. Пожалуйста, настройте главный ключ"
-" в первую очередь."
+"Конфигурация главного ключа не настроена. Пожалуйста, настройте главный ключ "
+"в первую очередь."
 
 #: backend/api/ubuntu_pro_settings.py:381
 #: backend/api/updates/os_upgrade_routes.py:257
@@ -4150,8 +4137,7 @@ msgstr "Регистрация включена: хост недавно был 
 
 #: backend/api/host.py:880
 #, python-format
-msgid ""
-"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr ""
 "Узел '%(fqdn)s' подключен к арендатору %(tenant_id)s через токен подключения"
 
@@ -4310,8 +4296,7 @@ msgstr "Нет пакетов для установки"
 
 #: backend/api/packages_operations.py:179
 #, python-format
-msgid ""
-"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr ""
 "Добавлены в очередь установка %(package_count)d пакетов на хосте "
 "%(host_fqdn)s"
@@ -4459,8 +4444,8 @@ msgstr ""
 
 #: backend/api/auth.py:391
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from"
-" your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from "
+"your profile page before signing in."
 msgstr ""
 "Двухфакторная аутентификация требуется для этого аккаунта. Пожалуйста, "
 "зарегистрируйтесь через страницу вашего профиля перед входом в систему."
@@ -4497,8 +4482,8 @@ msgstr "Пароль успешно изменен"
 
 #: backend/api/profile.py:237
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
-" the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
+"the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
@@ -4546,8 +4531,7 @@ msgstr "Нет доступных обновлений ОС для этого х
 
 #: backend/api/updates/os_upgrade_routes.py:352
 #, python-format
-msgid ""
-"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr ""
 "Запущено обновление ОС на узле %(fqdn)s с %(upgrade_count)d обновлением(ями)"
 
@@ -4628,8 +4612,7 @@ msgstr "Неизвестный тип: %(kind)s (допустимые значе
 #: backend/api/dynamic_secrets.py:153
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
-"ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
 msgstr ""
 "Выдан динамический секрет '%(name)s' (тип=%(kind)s, роль=%(role)s, "
 "ttl=%(ttl)ds)"
@@ -4661,8 +4644,8 @@ msgid ""
 "WSL enablement requested. A reboot may be required to complete the "
 "installation."
 msgstr ""
-"Запрошенное включение WSL. Возможно, потребуется перезагрузка для завершения"
-" установки."
+"Запрошенное включение WSL. Возможно, потребуется перезагрузка для завершения "
+"установки."
 
 # LXD Container Management strings
 #: backend/api/child_host_virtualization_enable.py:213
@@ -4698,8 +4681,7 @@ msgstr "Запрошена инициализация VMM"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd "
-"daemon."
+"VMM initialization requested. The agent will enable and start the vmd daemon."
 msgstr "Запрошена инициализация VMM. Агент включит и запустит демон vmd."
 
 #: backend/api/child_host_virtualization_enable.py:348
@@ -4733,8 +4715,8 @@ msgstr "Запрошенная инициализация bhyve"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the"
-" system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the "
+"system for bhyve virtual machines."
 msgstr ""
 "Запрошенная инициализация bhyve. Агент загрузит vmm.ko и настроит систему "
 "для работы с виртуальными машинами bhyve."
@@ -4753,8 +4735,7 @@ msgid ""
 "configuration. This will fail if any VMs are running."
 msgstr ""
 "Запрошенное отключение bhyve. Агент выгрузит vmm.ko и обновит конфигурацию "
-"системы. Это завершится ошибкой, если какие-либо виртуальные машины "
-"работают."
+"системы. Это завершится ошибкой, если какие-либо виртуальные машины работают."
 
 #: backend/api/child_host_virtualization_enable.py:536
 msgid "Agent must be running with root privileges to enable KVM modules"
@@ -4766,8 +4747,8 @@ msgstr "Модули KVM разрешены"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via"
-" modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via "
+"modprobe."
 msgstr ""
 "Модули KVM включены по запросу. Агент загрузит модули ядра KVM с помощью "
 "команды modprobe."
@@ -4883,8 +4864,8 @@ msgstr ""
 #: backend/api/backups.py:251
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
-"Каждый путь, восстанавливаемый на место, должен быть конкретным, например "
-"/etc/nginx"
+"Каждый путь, восстанавливаемый на место, должен быть конкретным, например /"
+"etc/nginx"
 
 #: backend/api/backups.py:256
 msgid "Confirm that the host's files at these paths will be replaced"
@@ -5094,11 +5075,10 @@ msgstr ""
 "Обновите для доступа к этой функции."
 
 #: backend/api/reboot_orchestration.py:138
-msgid ""
-"No running child hosts found. Use the standard reboot endpoint instead."
+msgid "No running child hosts found. Use the standard reboot endpoint instead."
 msgstr ""
-"Запущенные дочерние хосты не найдены. Используйте стандартную конечную точку"
-" перезагрузки."
+"Запущенные дочерние хосты не найдены. Используйте стандартную конечную точку "
+"перезагрузки."
 
 #: backend/api/reboot_orchestration.py:207
 #, python-format
@@ -5117,11 +5097,11 @@ msgstr "Профиль обновления не найден"
 
 #: backend/api/upgrade_profiles.py:71
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
-" upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
+"upgrade to access this feature."
 msgstr ""
-"Запланированные профили обновлений требуют лицензии SysManage Professional+."
-" Выполните обновление для доступа к этой функции."
+"Запланированные профили обновлений требуют лицензии SysManage Professional+. "
+"Выполните обновление для доступа к этой функции."
 
 #: backend/api/upgrade_profiles.py:263
 msgid "Each fleet of a rollout needs its own tag"
@@ -5446,8 +5426,7 @@ msgstr "Инициировано развертывание антивируса
 #: backend/api/antivirus_status.py:349
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
-"hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
 msgstr ""
 "Запущено развертывание антивируса для %(success_count)d из %(total_count)d "
 "узлов"
@@ -5575,8 +5554,8 @@ msgid ""
 "Air-gap media export requires the air-gap collector engine (Enterprise). "
 "Please upgrade to access this feature."
 msgstr ""
-"Экспорт носителей в условиях изолированной сети требует использования движка"
-" сборщика для изолированных сетей (Enterprise). Обновитесь, чтобы получить "
+"Экспорт носителей в условиях изолированной сети требует использования движка "
+"сборщика для изолированных сетей (Enterprise). Обновитесь, чтобы получить "
 "доступ к этой функции."
 
 #: backend/api/content_lifecycle_export.py:84
@@ -5752,9 +5731,9 @@ msgstr ""
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would"
-" put two live machines on one host. Shut it down first, or migrate it with a"
-" new name"
+"This host still reports in: rebuilding it as itself on another machine would "
+"put two live machines on one host. Shut it down first, or migrate it with a "
+"new name"
 msgstr ""
 "Этот хост всё ещё выходит на связь: его пересборка под тем же именем на "
 "другой машине привела бы к двум работающим машинам на одном хосте. Сначала "
@@ -5992,8 +5971,8 @@ msgid ""
 "An administrator already exists. Sign in as that administrator to add more "
 "users."
 msgstr ""
-"Уже существует администратор. Войдите как этот администратор, чтобы добавить"
-" больше пользователей."
+"Уже существует администратор. Войдите как этот администратор, чтобы добавить "
+"больше пользователей."
 
 #: backend/api/audit_log.py:41
 msgid "Permission denied: VIEW_AUDIT_LOG role required"
@@ -6057,8 +6036,8 @@ msgid ""
 "%s export requires a SysManage Professional+ license. OSS tier supports CSV "
 "export."
 msgstr ""
-"Экспорт %s требует лицензии SysManage Professional+. Термин OSS поддерживает"
-" экспорт в формате CSV."
+"Экспорт %s требует лицензии SysManage Professional+. Термин OSS поддерживает "
+"экспорт в формате CSV."
 
 #: backend/api/audit_log.py:586
 msgid "Use /api/v1/audit/export with Pro+ license"
@@ -6143,8 +6122,7 @@ msgstr "Доступ запрещен: требуется роль ADD_ENABLED_P
 #: backend/api/enabled_package_managers.py:307
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS "
-"'%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
 msgstr ""
 "Пакетный менеджер '%(package_manager)s' уже включен для ОС '%(os_name)s'"
 
@@ -6338,8 +6316,8 @@ msgid ""
 "there to 2.2.0.12 or later, then save the policy without years and set them "
 "once it has reported in"
 msgstr ""
-"restate на хосте хранения пока не может хранить годовые снимки: обновите там"
-" restate до 2.2.0.12 или новее, затем сохраните политику без лет и задайте "
+"restate на хосте хранения пока не может хранить годовые снимки: обновите там "
+"restate до 2.2.0.12 или новее, затем сохраните политику без лет и задайте "
 "их, когда хост отчитается"
 
 #: backend/api/machines.py:168
@@ -6359,12 +6337,12 @@ msgstr "Проверка изменений уже выполняется"
 msgid "Package cleanup requested"
 msgstr "Запрошена очистка пакетов"
 
-#: backend/websocket/message_router.py:310
+#: backend/websocket/message_router.py:314
 #, python-format
 msgid "Unknown message type in queue: %s"
 msgstr "Неизвестный тип сообщения в очереди: %s"
 
-#: backend/websocket/message_router.py:315
+#: backend/websocket/message_router.py:319
 #, python-format
 msgid "Error routing message type %(message_type)s: %(error)s"
 msgstr "Ошибка маршрутизации типа сообщения %(message_type)s: %(error)s"
@@ -6447,8 +6425,8 @@ msgid ""
 "deleted host"
 msgstr ""
 "Хост %(host_id)s не найден в этой базе данных; откладываю %(count)d "
-"сообщение(я) в очереди на повторную отправку (БЕЗ удаления) -- возможно, это"
-" хост в процессе регистрации или уже удаленный хост"
+"сообщение(я) в очереди на повторную отправку (БЕЗ удаления) -- возможно, это "
+"хост в процессе регистрации или уже удаленный хост"
 
 #: backend/websocket/inbound_processor.py:407
 #, python-format
@@ -6628,8 +6606,8 @@ msgid ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
 "%(error)s"
 msgstr ""
-"Сообщение %(message_id)s окончательно не удалось после %(attempts)d попыток:"
-" %(error)s"
+"Сообщение %(message_id)s окончательно не удалось после %(attempts)d попыток: "
+"%(error)s"
 
 #: backend/websocket/queue_operations.py:916
 #, python-format
@@ -6712,57 +6690,59 @@ msgstr "Исключение не найдено"
 msgid "This exclusion was already revoked"
 msgstr "Это исключение уже отозвано"
 
-#: backend/services/backup_offsite_secrets.py:90
+#: backend/services/backup_offsite_secrets.py:91
 msgid "OpenBAO did not say where it stored the secret"
 msgstr "OpenBAO не указал, где он хранит секрет"
 
-#: backend/services/backup_offsite_secrets.py:96
+#: backend/services/backup_offsite_secrets.py:97
 msgid "This off-site copy has no secret in OpenBAO"
 msgstr "У этой копии на другой площадке нет секрета в OpenBAO"
 
-#: backend/services/backup_offsite_secrets.py:99
-#: backend/services/backup_keys_read.py:70
+#: backend/services/backup_offsite_secrets.py:100
+#: backend/services/backup_offsite_secrets.py:106
+#: backend/services/backup_keys_read.py:65
+#: backend/services/backup_keys_read.py:74
 #: backend/services/cloud_backup_secrets.py:140
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr ""
 "Этот ключ резервного копирования принадлежит другому арендатору и не может "
 "быть выдан"
 
-#: backend/services/backup_offsite_secrets.py:104
+#: backend/services/backup_offsite_secrets.py:111
 msgid "OpenBAO does not hold this off-site copy's secret"
 msgstr "OpenBAO не хранит секрет этой копии на другой площадке"
 
-#: backend/services/backup_offsite_secrets.py:133
 #: backend/services/backup_offsite_secrets.py:140
+#: backend/services/backup_offsite_secrets.py:147
 msgid "The off-site credentials in OpenBAO are damaged"
 msgstr "Учетные данные копии на другой площадке в OpenBAO повреждены"
 
-#: backend/services/backup_offsite_secrets.py:162
-#: backend/services/backup_offsite_secrets.py:164
+#: backend/services/backup_offsite_secrets.py:169
+#: backend/services/backup_offsite_secrets.py:171
 msgid "The off-site key in OpenBAO is damaged"
 msgstr "Ключ копии на другой площадке в OpenBAO поврежден"
 
-#: backend/services/backup_offsite_secrets.py:196
+#: backend/services/backup_offsite_secrets.py:203
 msgid "No such off-site run for this host"
 msgstr "Для этого хоста нет такого запуска копии на другой площадке"
 
-#: backend/services/backup_offsite_secrets.py:202
+#: backend/services/backup_offsite_secrets.py:209
 msgid "This off-site run has already ended"
 msgstr "Этот запуск копии на другой площадке уже завершен"
 
-#: backend/services/backup_offsite_secrets.py:204
+#: backend/services/backup_offsite_secrets.py:211
 msgid "This off-site run's secrets were already released"
 msgstr "Секреты этого запуска копии на другой площадке уже выданы"
 
-#: backend/services/backup_offsite_secrets.py:209
+#: backend/services/backup_offsite_secrets.py:216
 msgid "This off-site run is too old"
 msgstr "Этот запуск копии на другой площадке слишком старый"
 
-#: backend/services/backup_offsite_secrets.py:222
+#: backend/services/backup_offsite_secrets.py:229
 msgid "This off-site copy was removed"
 msgstr "Эта копия на другой площадке удалена"
 
-#: backend/services/backup_offsite_secrets.py:225
+#: backend/services/backup_offsite_secrets.py:232
 msgid "The key this run needs is not held"
 msgstr "Ключ, который нужен для этой работы, не удерживается"
 
@@ -6786,8 +6766,8 @@ msgid ""
 msgstr ""
 "Этот узел является сервером SysManage. Используйте «Создать резервную копию "
 "этого сервера SysManage»: база данных продолжает работать, ключ "
-"распечатывания OpenBAO не попадает в копию, а шифрование выполняется на ключ"
-" депонирования"
+"распечатывания OpenBAO не попадает в копию, а шифрование выполняется на ключ "
+"депонирования"
 
 #: backend/services/backup_server.py:181
 msgid ""
@@ -6805,13 +6785,18 @@ msgstr "Вход в iCloud скоро истечет: войдите снова"
 #: backend/services/cloud_backup_tick.py:359
 #, python-format
 msgid ""
-"The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
+"The iCloud sign-in for %(account)s ends around %(date)s. After that, "
+"SysManage cannot download its photos until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on this account. You will need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on this account. You will "
+"need the Apple ID's two-factor code."
 msgstr ""
-"Вход в iCloud для %(account)s истекает примерно %(date)s. После этого SysManage не сможет загружать фотографии, пока кто-нибудь не войдет снова.\n"
+"Вход в iCloud для %(account)s истекает примерно %(date)s. После этого "
+"SysManage не сможет загружать фотографии, пока кто-нибудь не войдет снова.\n"
 "\n"
-"Откройте «Резервные копии», затем «Облачное резервное копирование» и нажмите «Подключить» для этой учетной записи. Понадобится код двухфакторной аутентификации Apple ID."
+"Откройте «Резервные копии», затем «Облачное резервное копирование» и нажмите "
+"«Подключить» для этой учетной записи. Понадобится код двухфакторной "
+"аутентификации Apple ID."
 
 #: backend/services/config_mgmt_dispatch.py:58
 #, python-format
@@ -6876,7 +6861,7 @@ msgstr "Хост так и не сообщил результат"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "Автоматическая перезагрузка %(host)s после политики '%(policy)s'"
 
-#: backend/services/backup_quota.py:205
+#: backend/services/backup_quota.py:207
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
@@ -6886,15 +6871,14 @@ msgstr ""
 "резервные копии заблокированы, пока использование не станет ниже квоты. "
 "Восстановление, просмотр и экспорт ключей по-прежнему работают."
 
-#: backend/services/backup_quota.py:237
+#: backend/services/backup_quota.py:239
 #, python-format
-msgid ""
-"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "Тариф хранит не менее %d снимков; значение \"Сколько снимков хранить\" не "
 "может быть меньше"
 
-#: backend/services/backup_quota.py:252
+#: backend/services/backup_quota.py:254
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
@@ -6902,32 +6886,32 @@ msgstr ""
 "Эта цель резервного копирования является пулом хранения резервных копий "
 "оператора: её пути нельзя изменить"
 
-#: backend/services/backup_quota.py:261
+#: backend/services/backup_quota.py:263
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 "Эта цель резервного копирования является пулом хранения резервных копий "
 "оператора; её удаляет оператор"
 
-#: backend/services/backup_quota.py:307
+#: backend/services/backup_quota.py:316
 msgid "Backup storage nearly full"
 msgstr "Хранилище резервных копий почти заполнено"
 
-#: backend/services/backup_quota.py:308
+#: backend/services/backup_quota.py:317
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
 "Snapshots to keep, leave more out, or ask for a larger quota."
 msgstr ""
 "Резервные копии в пуле хранения занимают %(used)s из квоты %(quota)s. "
-"Уменьшите \"Сколько снимков хранить\", исключите больше данных или запросите"
-" большую квоту."
+"Уменьшите \"Сколько снимков хранить\", исключите больше данных или запросите "
+"большую квоту."
 
-#: backend/services/backup_quota.py:312
+#: backend/services/backup_quota.py:321
 msgid "Backup storage over quota"
 msgstr "Хранилище резервных копий превысило квоту"
 
-#: backend/services/backup_quota.py:313
+#: backend/services/backup_quota.py:322
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6935,14 +6919,14 @@ msgid ""
 "existing snapshots are not affected."
 msgstr ""
 "Резервные копии в пуле хранения занимают %(used)s, что больше квоты "
-"%(quota)s. Новые резервные копии прекратятся %(date)s, если использование не"
-" станет ниже квоты. Восстановление и существующие снимки не затронуты."
+"%(quota)s. Новые резервные копии прекратятся %(date)s, если использование не "
+"станет ниже квоты. Восстановление и существующие снимки не затронуты."
 
-#: backend/services/backup_quota.py:318
+#: backend/services/backup_quota.py:327
 msgid "New backups blocked: backup storage over quota"
 msgstr "Новые резервные копии заблокированы: хранилище превысило квоту"
 
-#: backend/services/backup_quota.py:319
+#: backend/services/backup_quota.py:328
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6954,11 +6938,11 @@ msgstr ""
 "Восстановление, просмотр, экспорт ключей и существующие снимки по-прежнему "
 "работают."
 
-#: backend/services/backup_quota.py:324
+#: backend/services/backup_quota.py:333
 msgid "Backup storage back within quota"
 msgstr "Хранилище резервных копий снова в пределах квоты"
 
-#: backend/services/backup_quota.py:325
+#: backend/services/backup_quota.py:334
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -7014,7 +6998,7 @@ msgstr ""
 msgid "This policy has no backup key in OpenBAO"
 msgstr "У этой политики нет ключа резервной копии в OpenBAO"
 
-#: backend/services/backup_keys_read.py:76
+#: backend/services/backup_keys_read.py:80
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO не хранит ключ резервной копии этой политики"
 
@@ -7026,12 +7010,12 @@ msgstr "Выберите хотя бы один хост для сканиров
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "За один запрос можно просканировать не более 500 хостов"
 
-#: backend/services/backup_clone.py:390
+#: backend/services/backup_clone.py:392
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Установка из снимка %s"
 
-#: backend/services/backup_clone.py:458
+#: backend/services/backup_clone.py:503
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Начальные данные записаны; %(name)s устанавливается на %(hypervisor)s"
@@ -7076,28 +7060,27 @@ msgstr "Этот запуск облачного резервного копир
 msgid "This cloud backup account was deleted"
 msgstr "Эта учетная запись облачного резервного копирования удалена"
 
-#: backend/services/cloud_backup_secrets.py:229
-msgid "This cloud backup run does not use that secret"
-msgstr ""
-"Этот запуск облачного резервного копирования не использует этот секрет"
-
 #: backend/services/cloud_backup_secrets.py:232
+msgid "This cloud backup run does not use that secret"
+msgstr "Этот запуск облачного резервного копирования не использует этот секрет"
+
+#: backend/services/cloud_backup_secrets.py:235
 msgid "This run's password was already released"
 msgstr "Пароль для этого запуска уже был выдан"
 
-#: backend/services/cloud_backup_secrets.py:257
+#: backend/services/cloud_backup_secrets.py:260
 msgid "This sign-in is not waiting for a code"
 msgstr "Этот вход не ожидает кода"
 
-#: backend/services/cloud_backup_secrets.py:261
+#: backend/services/cloud_backup_secrets.py:264
 msgid "This sign-in waited too long; press Connect again"
 msgstr "Этот вход ждал слишком долго; нажмите «Подключить» еще раз"
 
-#: backend/services/cloud_backup_secrets.py:274
+#: backend/services/cloud_backup_secrets.py:277
 msgid "This cloud backup run does not take a code"
 msgstr "Этот запуск облачного резервного копирования не принимает код"
 
-#: backend/services/cloud_backup_secrets.py:279
+#: backend/services/cloud_backup_secrets.py:282
 msgid "No two-factor code was entered in time"
 msgstr "Код двухфакторной аутентификации не был введен вовремя"
 
@@ -7138,8 +7121,8 @@ msgid ""
 "Another backup target already uses that storage path on that storage host, "
 "or one inside it or around it"
 msgstr ""
-"Другая целевая точка резервного копирования уже использует этот путь на этом"
-" хосте хранения или путь внутри него либо над ним"
+"Другая целевая точка резервного копирования уже использует этот путь на этом "
+"хосте хранения или путь внутри него либо над ним"
 
 #: backend/services/backup_targets.py:43
 msgid "Another backup target already uses that host mount point"
@@ -7165,9 +7148,9 @@ msgid ""
 "The off-site copy must be a target reached through restate-proxy, so this "
 "site can add to it but never delete from it"
 msgstr ""
-"Копия на другой площадке должна быть целевой точкой, доступной через "
-"restate-proxy, чтобы эта площадка могла добавлять в неё данные, но никогда "
-"ничего из неё не удаляла"
+"Копия на другой площадке должна быть целевой точкой, доступной через restate-"
+"proxy, чтобы эта площадка могла добавлять в неё данные, но никогда ничего из "
+"неё не удаляла"
 
 #: backend/services/backup_targets.py:101
 msgid ""
@@ -7211,8 +7194,7 @@ msgstr "Ключ этой задачи резервного копировани
 
 #: backend/services/backup_key_release.py:115
 msgid "This backup run is too old to release its key"
-msgstr ""
-"Эта задача резервного копирования слишком старая, чтобы выдать ее ключ"
+msgstr "Эта задача резервного копирования слишком старая, чтобы выдать ее ключ"
 
 #: backend/services/backup_key_release.py:133
 msgid "This host's backups are not encrypted"
@@ -7232,26 +7214,30 @@ msgstr ""
 msgid "Unknown action"
 msgstr "Неизвестное действие"
 
-#: backend/services/cloud_backup_kinds.py:75
+#: backend/services/cloud_backup_kinds.py:113
 msgid "Unknown kind of iCloud data"
 msgstr "Неизвестный тип данных iCloud"
 
-#: backend/services/cloud_backup_kinds.py:131
+#: backend/services/cloud_backup_kinds.py:173
 msgid "Notes can only be exported on a Mac signed into the Apple ID"
 msgstr ""
 "Заметки можно экспортировать только на Mac, на котором выполнен вход в этот "
 "Apple ID"
 
-#: backend/services/cloud_backup_kinds.py:134
+#: backend/services/cloud_backup_kinds.py:176
 msgid "That Mac is not approved yet"
 msgstr "Этот Mac еще не одобрен"
 
-#: backend/services/cloud_backup_kinds.py:175
+#: backend/services/cloud_backup_kinds.py:217
 #, python-format
 msgid "This is already on for another account of the same Apple ID: %s"
 msgstr "Это уже включено для другой учетной записи с тем же Apple ID: %s"
 
-#: backend/services/cloud_backup_kinds.py:266
+#: backend/services/cloud_backup_kinds.py:248
+msgid "Unknown source for notes"
+msgstr "Неизвестный источник заметок"
+
+#: backend/services/cloud_backup_kinds.py:336
 msgid "That job does not apply here"
 msgstr "Это задание здесь неприменимо"
 
@@ -7308,8 +7294,7 @@ msgstr "Укажите причину экспорта ключей (от %(min)
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr ""
-"OpenBAO не хранит все ключи резервных копий %s; ничего не было "
-"экспортировано"
+"OpenBAO не хранит все ключи резервных копий %s; ничего не было экспортировано"
 
 #: backend/services/backup_breakglass.py:457
 msgid "gpg did not seal the key export"
@@ -7322,8 +7307,8 @@ msgstr "Ни один из выбранных хостов не имеет за�
 #: backend/services/backup_reach.py:178
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
-" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
+"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "Этот хост не может связаться с restate-proxy хранилища резервных копий "
@@ -7362,13 +7347,20 @@ msgstr ""
 #: backend/services/backup_escrow.py:300
 #, python-format
 msgid ""
-"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-glass export made before this rotation does not hold the new keys, and backups taken from now on need them.\n"
+"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-"
+"glass export made before this rotation does not hold the new keys, and "
+"backups taken from now on need them.\n"
 "\n"
-"Open Backups, then a host's Encryption panel, and use \"Break-glass key export\" to make a new export. Keep it offline, and destroy the old one."
+"Open Backups, then a host's Encryption panel, and use \"Break-glass key "
+"export\" to make a new export. Keep it offline, and destroy the old one."
 msgstr ""
-"SysManage по расписанию обновил ключи шифрования резервных копий: %(count)d. Аварийный экспорт ключей, созданный до этого обновления, не содержит новых ключей, а они нужны для резервных копий, создаваемых с этого момента.\n"
+"SysManage по расписанию обновил ключи шифрования резервных копий: %(count)d. "
+"Аварийный экспорт ключей, созданный до этого обновления, не содержит новых "
+"ключей, а они нужны для резервных копий, создаваемых с этого момента.\n"
 "\n"
-"Откройте раздел Резервные копии, затем панель \"Шифрование\" одного из хостов и с помощью \"Аварийный экспорт ключей\" создайте новый экспорт. Храните его офлайн, а старый уничтожьте."
+"Откройте раздел Резервные копии, затем панель \"Шифрование\" одного из "
+"хостов и с помощью \"Аварийный экспорт ключей\" создайте новый экспорт. "
+"Храните его офлайн, а старый уничтожьте."
 
 #: backend/services/malware_policies.py:190
 msgid "Too many paths"
@@ -7447,13 +7439,13 @@ msgstr ""
 #: backend/services/backup_moves.py:77
 msgid "This host's storage host cannot copy backups yet; upgrade its agent"
 msgstr ""
-"Хост хранения этого хоста пока не может копировать резервные копии; обновите"
-" его агента"
+"Хост хранения этого хоста пока не может копировать резервные копии; обновите "
+"его агента"
 
 #: backend/services/backup_moves.py:80
 msgid ""
-"This host still has backups from before its repository was encrypted; it can"
-" move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can "
+"move once they have been pruned"
 msgstr ""
 "У этого хоста все еще есть резервные копии, сделанные до шифрования его "
 "репозитория; он сможет переместиться после того, как они будут очищены"
@@ -7475,8 +7467,8 @@ msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
 msgstr ""
-"Старый репозиторий этого хоста всё ещё хранится на той цели; сначала удалите"
-" его там"
+"Старый репозиторий этого хоста всё ещё хранится на той цели; сначала удалите "
+"его там"
 
 #: backend/services/backup_moves.py:92
 msgid "That target has no storage host yet"
@@ -7495,8 +7487,8 @@ msgstr "Старый репозиторий этого перемещения б
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"
 msgstr ""
-"Старая цель запечатывает свои резервные копии; этот старый репозиторий можно"
-" удалить начиная с %s"
+"Старая цель запечатывает свои резервные копии; этот старый репозиторий можно "
+"удалить начиная с %s"
 
 #: backend/services/network_sweep.py:65
 msgid "That is not a valid network"
@@ -7658,20 +7650,26 @@ msgstr ""
 msgid "This target already has an off-site copy"
 msgstr "У этой целевой точки уже есть копия на другой площадке"
 
-#: backend/services/cloud_backup_kind_tick.py:132
+#: backend/services/cloud_backup_kind_tick.py:136
 msgid "iCloud Drive sign-in ends soon: sign in again"
 msgstr "Вход в iCloud Drive скоро истечет: войдите снова"
 
-#: backend/services/cloud_backup_kind_tick.py:134
+#: backend/services/cloud_backup_kind_tick.py:138
 #, python-format
 msgid ""
-"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
+"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, "
+"SysManage cannot download its iCloud Drive until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on its Drive line. You will need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on its Drive line. You "
+"will need the Apple ID's two-factor code."
 msgstr ""
-"Вход в iCloud Drive для %(account)s истекает примерно %(date)s. После этого SysManage не сможет загружать iCloud Drive этой учетной записи, пока кто-нибудь снова не войдет.\n"
+"Вход в iCloud Drive для %(account)s истекает примерно %(date)s. После этого "
+"SysManage не сможет загружать iCloud Drive этой учетной записи, пока кто-"
+"нибудь снова не войдет.\n"
 "\n"
-"Откройте «Резервные копии», затем «Облачное резервное копирование», и нажмите «Подключить» в строке iCloud Drive. Понадобится код двухфакторной аутентификации этого Apple ID."
+"Откройте «Резервные копии», затем «Облачное резервное копирование», и "
+"нажмите «Подключить» в строке iCloud Drive. Понадобится код двухфакторной "
+"аутентификации этого Apple ID."
 
 #: backend/services/asset_tag_csv.py:372
 #, python-format
@@ -7773,8 +7771,7 @@ msgid ""
 "before the database was migrated. Restart the SysManage server to load it."
 msgstr ""
 "Этот модуль Professional+ лицензирован, но не загружен: сервер был запущен "
-"до миграции базы данных. Перезапустите сервер SysManage, чтобы загрузить "
-"его."
+"до миграции базы данных. Перезапустите сервер SysManage, чтобы загрузить его."
 
 #: backend/licensing/migration_compat.py:156
 msgid ""
@@ -7817,8 +7814,7 @@ msgstr "Уязвимости Windows и продуктов Microsoft"
 
 #: backend/vulnerability/cve_sources.py:55
 msgid "FreeBSD ports and base system vulnerabilities (what pkg audit reads)"
-msgstr ""
-"Уязвимости портов и базовой системы FreeBSD (то, что читает pkg audit)"
+msgstr "Уязвимости портов и базовой системы FreeBSD (то, что читает pkg audit)"
 
 #: backend/vulnerability/cve_sources.py:63
 msgid "NetBSD pkgsrc package vulnerabilities (what pkg_admin audit reads)"
@@ -7834,30 +7830,30 @@ msgstr ""
 #~ "Rollout of policy '%(policy)s' did not soak after fleet '%(fleet)s': it "
 #~ "applied a critical fix and stayed healthy"
 #~ msgstr ""
-#~ "Развертывание политики '%(policy)s' не завершилось после парка '%(fleet)s': "
-#~ "она применила критическую исправление и осталась здоровой"
+#~ "Развертывание политики '%(policy)s' не завершилось после парка "
+#~ "'%(fleet)s': она применила критическую исправление и осталась здоровой"
 
 #~ msgid ""
-#~ "Turn on Add swap to hosts below the memory floor on the antivirus defaults "
-#~ "page, or add memory."
+#~ "Turn on Add swap to hosts below the memory floor on the antivirus "
+#~ "defaults page, or add memory."
 #~ msgstr ""
 #~ "Включите добавление свопа для хостов ниже уровня памяти по умолчанию на "
 #~ "странице настроек антивируса, или добавьте память."
 
 #, python-format
 #~ msgid ""
-#~ "%(package)s needs at least %(needed)d MB of memory; this host has %(total)d "
-#~ "MB"
+#~ "%(package)s needs at least %(needed)d MB of memory; this host has "
+#~ "%(total)d MB"
 #~ msgstr ""
-#~ "%(package)s требуется не менее %(needed)d МБ памяти; у этого хоста %(total)d"
-#~ " МБ"
+#~ "%(package)s требуется не менее %(needed)d МБ памяти; у этого хоста "
+#~ "%(total)d МБ"
 
 #~ msgid ""
 #~ "This host already has backups on its target; it cannot move to another "
 #~ "target yet"
 #~ msgstr ""
-#~ "У этого хоста уже есть резервные копии на его целевой точке; пока его нельзя"
-#~ " перенести на другую"
+#~ "У этого хоста уже есть резервные копии на его целевой точке; пока его "
+#~ "нельзя перенести на другую"
 
 #~ msgid "This edition supports one backup target; edit the existing one"
 #~ msgstr ""
@@ -7866,7 +7862,8 @@ msgstr ""
 
 #, python-format
 #~ msgid ""
-#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d host(s)"
+#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d "
+#~ "host(s)"
 #~ msgstr ""
 #~ "Запущен профиль обновления '%(profile_name)s' на %(host_count)d хосте(-ах)"
 
@@ -7886,8 +7883,8 @@ msgstr ""
 #~ "This snapshot is encrypted; restoring or browsing it needs a restate that "
 #~ "can take the key for one job, which is not released yet"
 #~ msgstr ""
-#~ "Этот снимок зашифрован; для его восстановления или просмотра нужен restate, "
-#~ "который может принять ключ для одной задачи, а он еще не выпущен"
+#~ "Этот снимок зашифрован; для его восстановления или просмотра нужен "
+#~ "restate, который может принять ключ для одной задачи, а он еще не выпущен"
 
 #~ msgid "Days to keep seals"
 #~ msgstr "Дней хранения запечатанных снимков"
@@ -7901,8 +7898,8 @@ msgstr ""
 #~ msgid ""
 #~ "Message %(message_id)s not in SENT status (is %(status)s), skipping ack"
 #~ msgstr ""
-#~ "Сообщение %(message_id)s не в статусе SENT (является %(status)s), пропущено "
-#~ "подтверждение"
+#~ "Сообщение %(message_id)s не в статусе SENT (является %(status)s), "
+#~ "пропущено подтверждение"
 
 #, python-format
 #~ msgid "Processing messages for approved host %(host_id)s (FQDN: %(fqdn)s)"
@@ -7910,11 +7907,12 @@ msgstr ""
 #~ "Обработка сообщений для одобренного хоста %(host_id)s (FQDN: %(fqdn)s)"
 
 #~ msgid "Email service is disabled. Enable it in the configuration file."
-#~ msgstr "Служба электронной почты отключена. Включите её в файле конфигурации."
+#~ msgstr ""
+#~ "Служба электронной почты отключена. Включите её в файле конфигурации."
 
 #~ msgid ""
-#~ "Multi-factor authentication is required for this account. Please enrol from "
-#~ "your profile page before signing in."
+#~ "Multi-factor authentication is required for this account. Please enrol "
+#~ "from your profile page before signing in."
 #~ msgstr ""
 #~ "Требуется многофакторная аутентификация для этого аккаунта. Пожалуйста, "
 #~ "зарегистрируйтесь на странице профиля перед входом."
@@ -7954,8 +7952,8 @@ msgstr ""
 #, python-format
 #~ msgid "Mirror %s is for %s, can't assign to a %s default"
 #~ msgstr ""
-#~ "Зеркало %s предназначено для %s, нельзя назначить как значение по умолчанию "
-#~ "для %s"
+#~ "Зеркало %s предназначено для %s, нельзя назначить как значение по "
+#~ "умолчанию для %s"
 
 #, python-format
 #~ msgid ""
@@ -8083,8 +8081,8 @@ msgstr ""
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
-#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for "
+#~ "retry (NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr ""
 #~ "Узел '%s' не найден в этой базе данных; откладываются %d сообщения из "
 #~ "очереди (НЕ УДАЛЯЮТСЯ) -- возможно, это процесс регистрации или удаленный "
@@ -8155,8 +8153,8 @@ msgstr ""
 #, python-format
 #~ msgid "Message %s failed (attempt %d/%d), scheduled for retry in %d seconds"
 #~ msgstr ""
-#~ "Сообщение %s не удалось (попытка %d/%d), запланировано повторное выполнение "
-#~ "через %d секунд"
+#~ "Сообщение %s не удалось (попытка %d/%d), запланировано повторное "
+#~ "выполнение через %d секунд"
 
 #, python-format
 #~ msgid "Message %s permanently failed after %d attempts: %s"
@@ -8326,11 +8324,11 @@ msgstr ""
 #~ msgstr "Подтвердить Обновление ОС"
 
 #~ msgid ""
-#~ "This action will upgrade the operating system and require a system reboot. "
-#~ "Continue?"
+#~ "This action will upgrade the operating system and require a system "
+#~ "reboot. Continue?"
 #~ msgstr ""
-#~ "Это действие обновит операционную систему и потребует перезагрузки системы. "
-#~ "Продолжить?"
+#~ "Это действие обновит операционную систему и потребует перезагрузки "
+#~ "системы. Продолжить?"
 
 #~ msgid "OS upgrades are always security updates"
 #~ msgstr "Обновления ОС всегда являются обновлениями безопасности"
@@ -8444,8 +8442,8 @@ msgstr ""
 #~ msgstr "KVM/libvirt успешно инициализирован"
 
 #~ msgid ""
-#~ "Audit log export requires a SysManage Professional+ license. Please upgrade "
-#~ "to access CSV, JSON, CEF, and LEEF export formats."
+#~ "Audit log export requires a SysManage Professional+ license. Please "
+#~ "upgrade to access CSV, JSON, CEF, and LEEF export formats."
 #~ msgstr ""
 #~ "Экспорт журнала аудита требует лицензии SysManage Professional+. Обновите "
 #~ "для доступа к форматам экспорта CSV, JSON, CEF и LEEF."

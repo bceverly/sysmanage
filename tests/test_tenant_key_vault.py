@@ -323,3 +323,34 @@ def test_tenant_deletion_keeps_the_keys_unless_they_are_to_be_deleted(
     vault_engine.teardown_tenant_backup_vault(ACME, True, vault=FakeClient(bao),
                                               secrets=bao.secrets)  # fmt: skip
     assert tkv.mount_name(ACME) not in bao.mounts
+
+
+class _NoRoleEngine:
+    """An engine whose OpenBAO has no tenant token role yet (an installation
+    that has not rerun the bootstrap), or that fails some other way."""
+
+    def __init__(self, message):
+        self.message = message
+
+    def ensure_tenant_backup_vault(self, tenant_id):
+        raise RuntimeError(self.message)
+
+
+def test_a_missing_token_role_says_the_one_step_without_a_traceback(bao, caplog):
+    assert tkv.TENANT_VAULT_ROLE == boot.TENANT_VAULT_ROLE
+    engine = _NoRoleEngine(
+        'Vault API error: {"errors":["unknown role sysmanage-tenant-backup"]}'
+    )
+    with patch.object(tkv, "_engine", return_value=engine):
+        assert tkv.ensure(ACME) is None
+    (record,) = [r for r in caplog.records if r.name == tkv.logger.name]
+    assert record.levelname == "WARNING" and record.exc_info is None
+    assert "make provision-bootstrap" in record.getMessage()
+    assert ACME in record.getMessage()
+
+
+def test_any_other_mount_failure_is_still_logged_with_its_traceback(bao, caplog):
+    with patch.object(tkv, "_engine", return_value=_NoRoleEngine("permission denied")):
+        assert tkv.ensure(ACME) is None
+    (record,) = [r for r in caplog.records if r.name == tkv.logger.name]
+    assert record.levelname == "ERROR" and record.exc_info is not None

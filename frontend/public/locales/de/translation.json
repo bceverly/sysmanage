@@ -5956,7 +5956,15 @@
       "recheckError": "Die Prüfung konnte nicht angefordert werden.",
       "running": "Wird ausgestattet: restate wird installiert...",
       "started": "restate wird installiert; das kann einige Minuten dauern.",
-      "failNoLocal": "Das eigene Repository dieses vom Netz getrennten Standorts enthält kein restate-Paket für dieses System"
+      "failNoLocal": "Das eigene Repository dieses vom Netz getrennten Standorts enthält kein restate-Paket für dieses System",
+      "exclusion": {
+        "added": "Microsoft Defender: restate ist von der Echtzeitüberprüfung ausgenommen (ein Prozessausschluss)",
+        "blocked": "Microsoft Defender: Der Manipulationsschutz oder eine Richtlinie hat den Ausschluss für restate blockiert, daher laufen Backups langsamer",
+        "failed": "Microsoft Defender: Der Ausschluss für restate konnte nicht hinzugefügt werden",
+        "manual": "{{product}}: Fügen Sie in der Verwaltungskonsole des Produkts einen Prozessausschluss für restate hinzu",
+        "notSupported": "{{product}}: SysManage kann diesem Produkt keinen Ausschluss für restate hinzufügen",
+        "help": "Ein Prozessausschluss beendet die Echtzeitüberprüfung der Dateien, die restate selbst öffnet, sodass die Überprüfung Backups nicht verlangsamt. Er fügt keine Ordner- oder Dateiausschlüsse hinzu: Dieselben Dateien werden weiterhin überprüft, wenn ein anderes Programm sie öffnet, und bei geplanten Überprüfungen."
+      }
     },
     "verify": {
       "title": "Verifizierung mit vollständigem Lesen",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "Dieser Mac hat für diesen Benutzer noch keine Notizen-Datenbank. Öffnen Sie Notizen darauf einmal und klicken Sie dann auf Überprüfen.",
       "notSignedIn": "Auf diesem Mac ist kein Benutzer mit dieser Apple ID bei iCloud angemeldet, daher sind ihre Notizen dort nicht vorhanden. Wählen Sie einen Mac, der mit dieser Apple ID angemeldet ist.",
       "notesNotSynced": "Die Apple ID ist auf diesem Mac angemeldet, aber Notizen ist dafür in iCloud ausgeschaltet. Schalten Sie Notizen dort ein (Systemeinstellungen, Apple Account, iCloud) und klicken Sie dann auf Überprüfen.",
-      "unexpectedPrompt": "Das Download-Tool hat eine Frage gestellt, die SysManage nicht beantwortet, daher wurde es angehalten. Die Details unten zeigen, was es gefragt hat."
+      "unexpectedPrompt": "Das Download-Tool hat eine Frage gestellt, die SysManage nicht beantwortet, daher wurde es angehalten. Die Details unten zeigen, was es gefragt hat.",
+      "advancedDataProtection": "Für diese Apple ID ist der erweiterte Datenschutz aktiv, daher können ihre Notizen nur auf einem Gerät gelesen werden, das dies genehmigt. Wählen Sie stattdessen einen Mac, der mit dieser Apple ID angemeldet ist, um sie zu exportieren (Bearbeiten, Von einem Mac).",
+      "notesNotInIcloud": "Diese Apple ID speichert keine Notizen in iCloud. Schalten Sie auf einem ihrer Geräte Notizen für iCloud ein und klicken Sie dann auf Überprüfen.",
+      "writeRefused": "SysManage hat eine Anfrage gestoppt, die etwas in iCloud hätte ändern können, daher wurde der Lauf beendet. In iCloud wurde nichts geändert. Die Details unten zeigen die Anfrage.",
+      "timedOut": "Der Lauf hat zu lange gedauert und wurde gestoppt. Nichts geht verloren: Er wird beim nächsten Mal fortgesetzt."
     },
     "dashboard": {
       "needsSignIn": "iCloud-Konten, die eine Anmeldung benötigen: {{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "Kalender werden über CalDAV mit vdirsyncer kopiert, eine .ics-Datei pro Ereignis, mit einem App-spezifischen Passwort (kein Zwei-Faktor-Code, und es funktioniert auch bei aktiviertem Erweitertem Datenschutz). In iCloud gelöschte Ereignisse bleiben im Speicher erhalten.",
       "helpContacts": "Kontakte werden über CardDAV mit vdirsyncer kopiert, eine .vcf-Datei pro Kontakt, mit einem App-spezifischen Passwort (kein Zwei-Faktor-Code, und es funktioniert auch bei aktiviertem Erweitertem Datenschutz). In iCloud gelöschte Kontakte bleiben im Speicher erhalten.",
       "helpDrive": "iCloud Drive wird mit rclone in den Sicherungsspeicher kopiert. Dafür sind das Passwort der Apple ID und eine Zwei-Faktor-Anmeldung (Verbinden) nötig, die Apple nach etwa 30 Tagen beendet: SysManage warnt vorher. Wenn Erweiterter Datenschutz aktiviert ist, schalten Sie zuerst \"Auf iCloud-Daten im Web zugreifen\" ein. Weder in iCloud noch im Speicher wird jemals etwas gelöscht.",
-      "helpNotes": "iCloud bietet keine Möglichkeit, Notizen herunterzuladen, daher exportiert sie ein verwalteter Mac, der mit dieser Apple ID angemeldet ist, als eine Markdown-Datei pro Notiz samt Anhängen in einen eigenen Ordner, den die Sicherungen des Macs mitnehmen. Der Agent dort benötigt Festplattenvollzugriff; gesperrte Notizen werden ausgelassen, bis sie entsperrt sind.",
+      "helpNotesCloud": "Die Notizen werden auf dem Speicher-Host aus iCloud gelesen, eine HTML-Seite pro Notiz mit ihren Anhängen daneben, mit der Anmeldung dieses Kontos (Verbinden, wie bei Fotos) und dem Passwort der Apple ID. Nach dem ersten Lauf werden nur die geänderten Notizen gelesen. In iCloud wird nie etwas geändert, und dort gelöschte Notizen bleiben im Speicher erhalten. Gesperrte Notizen werden ausgelassen. Wenn der erweiterte Datenschutz aktiv ist, können Notizen auf diese Weise nicht gelesen werden: Wählen Sie stattdessen einen Mac.",
+      "helpNotesMac": "Ein verwalteter Mac, der mit dieser Apple ID angemeldet ist, exportiert die Notizen als eine Markdown-Datei pro Notiz samt Anhängen in einen eigenen Ordner, den die Sicherungen des Macs mitnehmen. Verwenden Sie dies, wenn der erweiterte Datenschutz aktiv ist, oder für Notizen, die mit dem Gerätecode gesperrt sind. Der Agent dort benötigt Festplattenvollzugriff; gesperrte Notizen werden ausgelassen, bis sie entsperrt sind.",
       "into": "nach {{dir}}/{{kind}}",
       "locked": "Ausgelassene gesperrte Notizen: {{n}}. Entsperren Sie sie in Notizen, um sie einzubeziehen.",
       "mac": "Mac, der mit dieser Apple ID angemeldet ist",
       "macHelp": "Legen Sie den Zeitplan so fest, dass der Export vor der nächtlichen Sicherung dieses Macs läuft.",
       "needsAppPassword": "Fügen Sie diesem Konto zuerst ein App-spezifisches Passwort hinzu (Bearbeiten).",
+      "needsPassword": "Fügen Sie diesem Konto zuerst das Passwort der Apple ID hinzu (Bearbeiten).",
+      "needsPyicloud": "pyicloud ist noch nicht auf dem Speicher-Host installiert: Klicken Sie oben auf Reparieren oder aktualisieren, oder wählen Sie einen Mac (Bearbeiten).",
       "needsRclone": "rclone ist noch nicht auf dem Speicher-Host installiert: Klicken Sie oben auf Reparieren oder aktualisieren.",
       "needsVdirsyncer": "vdirsyncer ist noch nicht auf dem Speicher-Host installiert: Klicken Sie oben auf Reparieren oder aktualisieren.",
       "noMacs": "Noch kann kein verwalteter Mac Notizen exportieren: Fügen Sie zuerst den Mac, der mit dieser Apple ID angemeldet ist, zu SysManage hinzu.",
       "notes": "Notizen",
+      "notesFromIcloud": "Aus iCloud (kein Mac nötig)",
+      "notesFromMac": "Von einem Mac, der mit dieser Apple ID angemeldet ist",
+      "notesSource": "Woher die Notizen kommen",
       "off": "Aus",
       "offFailed": "Es konnte nicht ausgeschaltet werden.",
       "onMac": "von {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "Weitere iCloud-Daten",
       "turnOff": "Ausschalten",
       "turnOn": "Einschalten",
+      "unreadable": "Notizen, die nicht aus iCloud gelesen werden konnten: {{n}}. Ein Export von einem Mac (Bearbeiten, Von einem Mac) kann sie holen.",
       "wrongPlatform": "Das Betriebssystem des Speicher-Hosts kann dies nicht ausführen."
     }
   },

@@ -45,6 +45,10 @@ TOKEN_SECRET = "backup_vault_token"  # nosec B105 - the tenant-secret's name
 ACCESSOR_SECRET = "backup_vault_accessor"  # nosec B105
 MIGRATED_SETTING = "backup.key_vault_migrated"
 ENGINE_HOOK = "ensure_tenant_backup_vault"
+# The token role `make provision-bootstrap` makes (scripts/provision_bootstrap.py
+# TENANT_VAULT_ROLE); OpenBAO says "unknown role <name>" until it exists.
+TENANT_VAULT_ROLE = "sysmanage-tenant-backup"
+NO_ROLE_MARK = f"unknown role {TENANT_VAULT_ROLE}"
 # Secret types that are backup keys: these move, and their old copies stop
 # being read once the move has finished.
 BACKUP_SECRET_TYPES = ("backup_key", "backup_offsite")
@@ -133,7 +137,18 @@ def ensure(tenant_id: str) -> Optional[str]:
         return None
     try:
         eng.ensure_tenant_backup_vault(tenant_id)
-    except Exception:  # pylint: disable=broad-except
+    except Exception as error:  # pylint: disable=broad-except
+        if NO_ROLE_MARK in str(error):
+            # An installation from before 27.4 that has not rerun the
+            # bootstrap: say the one step, not a traceback every pass.
+            logger.warning(
+                "The backup key mount of tenant %s waits: OpenBAO has no %s "
+                "token role yet. Fix: on the SysManage server, run "
+                "`make provision-bootstrap` once with the OpenBAO root token. "
+                "Until then this tenant's backup keys stay in the shared mount.",
+                tenant_id, TENANT_VAULT_ROLE,
+            )  # fmt: skip
+            return None
         logger.exception(
             "The backup key mount of tenant %s could not be made", tenant_id
         )

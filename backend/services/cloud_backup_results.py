@@ -301,6 +301,12 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
         cloud_backup_kind_tick.record_kind_result(db, run, payload, status)
     elif account is not None and run.action != cloud.REMOVE:
         _account_result(account, run, payload, status)
+        if run.action == cloud.CONNECT and status == cloud.OK:
+            # Notes from iCloud use this same sign-in (27.5).
+            # pylint: disable=import-outside-toplevel
+            from backend.services import cloud_backup_kinds  # noqa: PLC0415
+
+            cloud_backup_kinds.photos_signed_in(db, account.id)
     if run.action == cloud.REMOVE and status == cloud.OK and account is not None:
         db.delete(account)
     logger.info(

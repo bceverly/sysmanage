@@ -19,9 +19,16 @@ open-source tool:
   with Advanced Data Protection on), into ``icloud-<id>/contacts`` and
   ``/calendars``.  One way only: iCloud is read-only to it and nothing
   deleted in iCloud is deleted locally;
-* **Notes** -- no iCloud API: a managed Mac signed into the Apple ID
-  exports them (Markdown per note, attachments beside it) into the agent's
-  own directory, which that Mac's backups carry.
+* **Notes** -- from iCloud itself by default: pyicloud on the storage host
+  reads them (CloudKit, reads only) into ``icloud-<id>/notes``, one HTML page
+  per note with its attachments beside it, a changed note's earlier page
+  kept, incremental by CloudKit's sync token.  It signs in with the
+  account's own sign-in (Photos' Connect: one two-factor code serves both)
+  and the Apple ID password.  With Advanced Data Protection on it is
+  refused, and a managed Mac signed into the Apple ID exports them instead
+  (Markdown per note, attachments beside it, into the agent's own directory,
+  which that Mac's backups carry) -- the fallback, chosen by naming the Mac
+  (``export_host_id``); no Mac means iCloud.
 
 Nothing is ever deleted or changed in iCloud, and nothing downloaded is
 deleted locally.  Every secret is fetched by the agent for one run, over
@@ -50,6 +57,10 @@ ACTIONS = {
     CALENDARS: (CHECK, DOWNLOAD),
     NOTES: (CHECK, EXPORT),
 }
+# Notes from iCloud, on the storage host: a check, then downloads.
+NOTES_CLOUD_ACTIONS = (CHECK, DOWNLOAD)
+NOTES_CLOUD, NOTES_MAC = "cloud", "mac"
+NOTES_SOURCES = (NOTES_CLOUD, NOTES_MAC)
 SCHEDULED = {DRIVE: DOWNLOAD, CONTACTS: DOWNLOAD, CALENDARS: DOWNLOAD, NOTES: EXPORT}
 COMMANDS = {
     DRIVE: CommandType.CLOUD_DRIVE_RUN,
@@ -70,15 +81,46 @@ DRIVE_WARN_BEFORE = timedelta(days=5)
 DARWIN_PLATFORMS = ("macOS", "Darwin")
 
 
+def notes_in_cloud(row: Optional[models.CloudBackupKind]) -> bool:
+    """Notes from iCloud itself (the default): no Mac named."""
+    return row is not None and row.kind == NOTES and row.export_host_id is None
+
+
+def notes_on_mac(row: Optional[models.CloudBackupKind]) -> bool:
+    return row is not None and row.kind == NOTES and row.export_host_id is not None
+
+
+def actions_for(row: models.CloudBackupKind) -> Tuple[str, ...]:
+    return NOTES_CLOUD_ACTIONS if notes_in_cloud(row) else ACTIONS[row.kind]
+
+
+def scheduled_action(row: models.CloudBackupKind) -> str:
+    return DOWNLOAD if notes_in_cloud(row) else SCHEDULED[row.kind]
+
+
+def command_for(row: models.CloudBackupKind):
+    return CommandType.CLOUD_NOTES_RUN if notes_in_cloud(row) else COMMANDS[row.kind]
+
+
+def notes_source(row: Optional[models.CloudBackupKind]) -> Optional[str]:
+    if row is None or row.kind != NOTES:
+        return None
+    return NOTES_MAC if notes_on_mac(row) else NOTES_CLOUD
+
+
 def valid_kind(kind: Any) -> str:
     if kind not in KINDS:
         raise cloud.CloudBackupRefused(404, _("Unknown kind of iCloud data"))
     return kind
 
 
-def allowed_secrets(kind: Optional[str], action: str) -> Tuple[str, ...]:
-    """The secrets a run of ``kind`` / ``action`` may be given, each once."""
-    if kind is None:  # Photos (24.12): the Apple ID password, to icloudpd
+def allowed_secrets(
+    kind: Optional[str], action: str, in_cloud: bool = False
+) -> Tuple[str, ...]:
+    """The secrets a run of ``kind`` / ``action`` may be given, each once.
+    ``in_cloud``: a Notes run from iCloud (pyicloud signs in as icloudpd
+    does, with the Apple ID password)."""
+    if kind is None or (kind == NOTES and in_cloud):
         return (PASSWORD,)
     if kind == DRIVE:
         # A sign-in writes the password into rclone's encrypted
@@ -86,7 +128,7 @@ def allowed_secrets(kind: Optional[str], action: str) -> Tuple[str, ...]:
         return (PASSWORD, DRIVE_KEY) if action == CONNECT else (DRIVE_KEY,)
     if kind in DAV_KINDS:
         return (APP_PASSWORD,)
-    return ()  # Notes: the Mac reads its own database
+    return ()  # Notes on a Mac: it reads its own database
 
 
 def kind_row(
@@ -185,15 +227,7 @@ def upsert(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         )
         db.add(row)
     if kind == NOTES:
-        mac = notes_mac(db, settings.get("export_host_id"))
-        if row.export_host_id is not None and str(row.export_host_id) != str(mac.id):
-            # Another Mac: its check starts again.
-            row.state, row.state_message, row.session_created_at = (
-                cloud.STATE_NEW,
-                None,
-                None,
-            )
-        row.export_host_id = mac.id
+        _notes_source(db, row, settings)
     row.enabled = bool(settings.get("enabled", True))
     row.interval_hours = int(settings.get("interval_hours") or 24)
     row.window_start_hour = settings.get("window_start_hour")
@@ -202,14 +236,50 @@ def upsert(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     return row
 
 
+def _notes_source(
+    db: Session, row: models.CloudBackupKind, settings: Dict[str, Any]
+) -> None:
+    """From iCloud (the default) or from a named Mac; a change of source or
+    of Mac starts its check again."""
+    source = settings.get("notes_source") or (
+        NOTES_MAC if settings.get("export_host_id") else NOTES_CLOUD
+    )
+    if source not in NOTES_SOURCES:
+        raise cloud.CloudBackupRefused(422, _("Unknown source for notes"))
+    host_id = (
+        notes_mac(db, settings.get("export_host_id")).id
+        if source == NOTES_MAC
+        else None
+    )
+    if str(row.export_host_id) != str(host_id):
+        row.state, row.state_message, row.session_created_at = (
+            cloud.STATE_NEW,
+            None,
+            None,
+        )
+    row.export_host_id = host_id
+
+
+def photos_signed_in(db: Session, account_id: Any) -> int:
+    """The account's Connect (Photos) worked: Notes from iCloud uses the same
+    sign-in, so a "Needs sign-in" there is over.  How many were released."""
+    released = 0
+    for row in kinds_of(db, account_id).values():
+        if notes_in_cloud(row) and row.state == cloud.STATE_NEEDS_SIGN_IN:
+            row.state, row.state_message = cloud.STATE_NEW, None
+            row.updated_at = cloud.now()
+            released += 1
+    return released
+
+
 def pending_kind(db: Session, account_id: Any, kind: str) -> bool:
     return cloud.pending(db, account_id=account_id, kind=kind)
 
 
-def directory_of(kind: str) -> Optional[str]:
+def directory_of(row: models.CloudBackupKind) -> Optional[str]:
     """The kind's directory inside the account's own (``icloud-<id>``); Notes
-    are kept on the Mac."""
-    return None if kind == NOTES else kind
+    exported on a Mac are kept on the Mac."""
+    return None if notes_on_mac(row) else row.kind
 
 
 def parameters_for(
@@ -224,14 +294,14 @@ def parameters_for(
         "apple_id": account.apple_id,
         "dir_name": cloud.valid_dir(account.dir_name),
     }
-    if row.kind != NOTES:
+    if not notes_on_mac(row):
         parameters["storage_path"] = target.storage_path
     return parameters
 
 
 def _needs(account: models.CloudBackupAccount, row: models.CloudBackupKind) -> None:
     """Refuse a job whose secret is not in OpenBAO yet."""
-    if row.kind == DRIVE and not account.password_ref:
+    if (row.kind == DRIVE or notes_in_cloud(row)) and not account.password_ref:
         raise cloud.CloudBackupRefused(
             409, _("Add the Apple ID password to this account first")
         )
@@ -243,9 +313,9 @@ def _needs(account: models.CloudBackupAccount, row: models.CloudBackupKind) -> N
 
 def _where(db: Session, row: models.CloudBackupKind):
     """``(target, host)`` the kind's job runs on: the storage host, or for
-    Notes the Mac."""
+    Notes from a Mac that Mac."""
     target, storage = cloud.target_and_storage(db)
-    if row.kind != NOTES:
+    if not notes_on_mac(row):
         if not cloud.enabled(db, target.id):
             raise cloud.CloudBackupRefused(
                 409, _("Enable iCloud backup on the storage host first")
@@ -262,7 +332,7 @@ def queue_kind_run(
     actor: str,
 ) -> models.CloudBackupRun:
     """Send one job of a kind: a sign-in or check, a download, an export."""
-    if action not in ACTIONS[row.kind]:
+    if action not in actions_for(row):
         raise cloud.CloudBackupRefused(422, _("That job does not apply here"))
     _needs(account, row)
     target, host = _where(db, row)
@@ -278,7 +348,7 @@ def queue_kind_run(
         parameters_for(account, row, target),
         actor,
         account,
-        command=COMMANDS[row.kind],
+        command=command_for(row),
         kind=row.kind,
     )
     if row.kind == DRIVE and action == CONNECT:

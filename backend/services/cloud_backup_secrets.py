@@ -225,7 +225,10 @@ def release_secret(  # pylint: disable=too-many-arguments,too-many-positional-ar
     now = now or cloud.now()
     run = run_for(db, host_id, run_id)
     _check_live(db, run, now)
-    if which not in kinds.allowed_secrets(run.kind, run.action):
+    row = kinds.kind_row(db, run.account_id, run.kind) if run.kind else None
+    if which not in kinds.allowed_secrets(
+        run.kind, run.action, in_cloud=kinds.notes_in_cloud(row)
+    ):
         raise SecretRefused(409, _("This cloud backup run does not use that secret"))
     released = _released(run)
     if which in released or (which == "password" and run.password_released_at):

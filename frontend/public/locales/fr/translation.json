@@ -5956,7 +5956,15 @@
       "recheckError": "La vérification n'a pas pu être demandée.",
       "running": "Équipement en cours : installation de restate...",
       "started": "Installation de restate ; cela peut prendre quelques minutes.",
-      "failNoLocal": "Le dépôt propre à ce site isolé n'a pas de paquet restate pour ce système"
+      "failNoLocal": "Le dépôt propre à ce site isolé n'a pas de paquet restate pour ce système",
+      "exclusion": {
+        "added": "Microsoft Defender : restate est exclu de l'analyse en temps réel (une exclusion de processus)",
+        "blocked": "Microsoft Defender : la protection contre les falsifications ou une stratégie a bloqué l'exclusion de restate, les sauvegardes sont donc plus lentes",
+        "failed": "Microsoft Defender : l'exclusion de restate n'a pas pu être ajoutée",
+        "manual": "{{product}} : ajoutez une exclusion de processus pour restate dans sa console de gestion",
+        "notSupported": "{{product}} : SysManage ne peut pas ajouter d'exclusion pour restate à ce produit",
+        "help": "Une exclusion de processus arrête l'analyse en temps réel des fichiers que restate ouvre lui-même, afin que l'analyse ne ralentisse pas les sauvegardes. Elle n'ajoute aucune exclusion de dossier ni de fichier : les mêmes fichiers sont toujours analysés lorsqu'un autre programme les ouvre, ainsi que lors des analyses planifiées."
+      }
     },
     "verify": {
       "title": "Vérification par lecture complète",
@@ -6666,7 +6674,11 @@
       "noNotesDatabase": "Ce Mac n'a pas encore de base de données Notes pour cet utilisateur. Ouvrez Notes une fois sur ce Mac, puis cliquez sur Vérifier.",
       "notSignedIn": "Aucun utilisateur de ce Mac n'est connecté à iCloud avec cet Apple ID, ses notes n'y sont donc pas. Choisissez un Mac connecté à cet Apple ID.",
       "notesNotSynced": "L'Apple ID est connecté sur ce Mac, mais Notes y est désactivé dans iCloud. Activez Notes sur ce Mac (Réglages Système, Compte Apple, iCloud), puis cliquez sur Vérifier.",
-      "unexpectedPrompt": "L'outil de téléchargement a posé une question à laquelle SysManage ne répond pas, il a donc été arrêté. Les détails ci-dessous montrent la question posée."
+      "unexpectedPrompt": "L'outil de téléchargement a posé une question à laquelle SysManage ne répond pas, il a donc été arrêté. Les détails ci-dessous montrent la question posée.",
+      "advancedDataProtection": "La Protection avancée des données est activée pour cet Apple ID : ses notes ne peuvent donc être lues que sur un appareil qui l'approuve. Choisissez plutôt un Mac connecté à cet Apple ID pour les exporter (Modifier, Depuis un Mac).",
+      "notesNotInIcloud": "Cet Apple ID ne conserve aucune note dans iCloud. Activez Notes pour iCloud sur l'un de ses appareils, puis cliquez sur Vérifier.",
+      "writeRefused": "SysManage a arrêté une requête qui aurait pu modifier quelque chose dans iCloud, l'exécution s'est donc terminée. Rien n'a été modifié dans iCloud. Les détails ci-dessous montrent la requête.",
+      "timedOut": "L'exécution a pris trop de temps et a été arrêtée. Rien n'est perdu : elle reprend la prochaine fois."
     },
     "dashboard": {
       "needsSignIn": "Comptes iCloud à reconnecter : {{n}}",
@@ -6722,16 +6734,22 @@
       "helpCalendars": "Les calendriers sont copiés via CalDAV avec vdirsyncer, un fichier .ics par événement, à l'aide d'un mot de passe pour app (sans code à deux facteurs, et cela fonctionne même avec la Protection avancée des données activée). Les événements supprimés dans iCloud sont conservés sur le stockage.",
       "helpContacts": "Les contacts sont copiés via CardDAV avec vdirsyncer, un fichier .vcf par contact, à l'aide d'un mot de passe pour app (sans code à deux facteurs, et cela fonctionne même avec la Protection avancée des données activée). Les contacts supprimés dans iCloud sont conservés sur le stockage.",
       "helpDrive": "iCloud Drive est copié dans le stockage des sauvegardes avec rclone. Il faut le mot de passe de l'Apple ID et une connexion à deux facteurs (Connecter), à laquelle Apple met fin après environ 30 jours : SysManage prévient avant. Si la Protection avancée des données est activée, activez d'abord « Accéder aux données iCloud sur le web ». Rien n'est jamais supprimé dans iCloud ni sur le stockage.",
-      "helpNotes": "iCloud ne permet pas de télécharger les notes : un Mac géré connecté à cet Apple ID les exporte donc, un fichier Markdown par note avec ses pièces jointes, dans son propre dossier, que les sauvegardes de ce Mac emportent. L'agent de ce Mac a besoin de l'Accès complet au disque ; les notes verrouillées sont exclues tant qu'elles ne sont pas déverrouillées.",
+      "helpNotesCloud": "Les notes sont lues depuis iCloud sur l'hôte de stockage, une page HTML par note avec ses pièces jointes à côté, avec la connexion de ce compte (Connecter, comme pour Photos) et le mot de passe de l'Apple ID. Après la première exécution, seules les notes modifiées sont lues. Rien n'est jamais modifié dans iCloud, et les notes qui y sont supprimées restent sur le stockage. Les notes verrouillées sont exclues. Si la Protection avancée des données est activée, les notes ne peuvent pas être lues de cette façon : choisissez plutôt un Mac.",
+      "helpNotesMac": "Un Mac géré connecté à cet Apple ID exporte les notes, un fichier Markdown par note avec ses pièces jointes, dans son propre dossier, que les sauvegardes de ce Mac emportent. Utilisez-le si la Protection avancée des données est activée, ou pour les notes verrouillées avec le code de l'appareil. L'agent de ce Mac a besoin de l'Accès complet au disque ; les notes verrouillées sont exclues tant qu'elles ne sont pas déverrouillées.",
       "into": "dans {{dir}}/{{kind}}",
       "locked": "Notes verrouillées exclues : {{n}}. Déverrouillez-les dans Notes pour les inclure.",
       "mac": "Mac connecté à cet Apple ID",
       "macHelp": "Réglez la planification pour que l'exportation s'exécute avant la sauvegarde nocturne de ce Mac.",
       "needsAppPassword": "Ajoutez d'abord un mot de passe pour app à ce compte (Modifier).",
+      "needsPassword": "Ajoutez d'abord le mot de passe de l'Apple ID à ce compte (Modifier).",
+      "needsPyicloud": "pyicloud n'est pas encore installé sur l'hôte de stockage : cliquez sur Réparer ou mettre à niveau ci-dessus, ou choisissez un Mac (Modifier).",
       "needsRclone": "rclone n'est pas encore installé sur l'hôte de stockage : cliquez sur Réparer ou mettre à niveau ci-dessus.",
       "needsVdirsyncer": "vdirsyncer n'est pas encore installé sur l'hôte de stockage : cliquez sur Réparer ou mettre à niveau ci-dessus.",
       "noMacs": "Aucun Mac géré ne peut encore exporter les notes : ajoutez d'abord à SysManage le Mac connecté à cet Apple ID.",
       "notes": "Notes",
+      "notesFromIcloud": "Depuis iCloud (aucun Mac nécessaire)",
+      "notesFromMac": "Depuis un Mac connecté à cet Apple ID",
+      "notesSource": "Provenance des notes",
       "off": "Désactivé",
       "offFailed": "La désactivation a échoué.",
       "onMac": "depuis {{host}}",
@@ -6740,6 +6758,7 @@
       "tableLabel": "Autres données iCloud",
       "turnOff": "Désactiver",
       "turnOn": "Activer",
+      "unreadable": "Notes qui n'ont pas pu être lues depuis iCloud : {{n}}. Un export depuis un Mac (Modifier, Depuis un Mac) peut les récupérer.",
       "wrongPlatform": "Le système d'exploitation de l'hôte de stockage ne peut pas exécuter cette fonction."
     }
   },

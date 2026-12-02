@@ -4,8 +4,9 @@
 
 // More of iCloud (27.5): Drive, Contacts, Calendars and Notes beside Photos,
 // each turned on separately; Drive's two-factor code relayed as Photos'; a
-// refused app-specific password said plainly; Notes need a Mac; an account
-// may be added with only an app-specific password.
+// refused app-specific password said plainly; Notes come from iCloud by
+// default and from a Mac when chosen; an account may be added with only an
+// app-specific password.
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi, describe, test, expect, beforeEach } from "vitest";
@@ -91,12 +92,45 @@ describe("CloudKindsPanel", () => {
       { enabled: true, interval_hours: 24, window_start_hour: null }));
   });
 
-  test("Notes cannot be saved without a Mac", async () => {
+  test("Notes come from iCloud by default, with no Mac", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(OVERVIEW as never);
+    vi.mocked(setCloudKind).mockResolvedValue(ACCOUNT as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("cloud-kind-on-notes"));
+    expect(screen.getByText(/read from iCloud on the storage host/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("cloud-kind-save"));
+    await waitFor(() => expect(setCloudKind).toHaveBeenCalledWith("a1", "notes",
+      { enabled: true, interval_hours: 24, window_start_hour: null,
+        notes_source: "cloud", export_host_id: null }));
+  });
+
+  test("Notes from a Mac cannot be saved without a Mac", async () => {
     vi.mocked(getCloudOverview).mockResolvedValue(OVERVIEW as never);
     render(<CloudBackupSection onError={vi.fn()} />);
     fireEvent.click(await screen.findByTestId("cloud-kind-on-notes"));
-    expect(screen.getByText(/needs Full Disk Access/)).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("cloud-kind-notes-source"), { target: { value: "mac" } });
+    expect(await screen.findByText(/needs Full Disk Access/)).toBeInTheDocument();
     expect(screen.getByTestId("cloud-kind-save")).toBeDisabled();
+  });
+
+  test("Advanced Data Protection points to the Mac", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(withKinds({
+      notes: { ...KIND, kind: "notes", notes_source: "cloud", status: "failed", state_message: "x",
+        last_run: { ...RUN, kind: "notes", action: "check", status: "failed",
+          reason: "advanced_data_protection", waiting_code: false } },
+    }) as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText(/Advanced Data Protection on, so its notes/)).toBeInTheDocument();
+    expect(screen.getByText("into icloud-0000abcd/notes")).toBeInTheDocument();
+  });
+
+  test("Notes can still be turned on when the storage host cannot read iCloud", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue({
+      ...OVERVIEW, kind_support: { ...OVERVIEW.kind_support, notes: { supported: false, reason: "missing_tool" } },
+    } as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText(/pyicloud is not installed on the storage host yet/)).toBeInTheDocument();
+    expect(screen.getByTestId("cloud-kind-on-notes")).not.toBeDisabled();
   });
 
   test("relays Drive's two-factor code like Photos'", async () => {

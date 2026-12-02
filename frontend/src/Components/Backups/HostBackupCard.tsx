@@ -38,6 +38,7 @@ import {
     unreachable,
 } from './backupLabels';
 import EquipForBackup from './EquipForBackup';
+import AntivirusExclusionNote from './AntivirusExclusionNote';
 import StorageReachNote from './StorageReachNote';
 import { VerificationLine } from './VerificationStatus';
 import { LegalHoldButton } from './BackupLegalHolds';
@@ -139,6 +140,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                     </Alert>
                 )}
                 <StorageReachNote hostId={hostId} reach={data.reach} canManage={canManage} onChanged={() => void load()} />
+                <AntivirusExclusionNote equip={data.equip} />
                 {!data.target && (
                     <Typography variant="body2" color="text.secondary">
                         {t('backups.card.noTarget', 'No backup target is set up yet.')}

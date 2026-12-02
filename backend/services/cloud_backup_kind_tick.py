@@ -13,9 +13,9 @@ five minutes, with the target's free download slots:
    days before, it is warned about once (log, audit, e-mail when configured);
 2. each kind that is on and due -- ``interval_hours`` after its last good
    run (an hour after a failure), inside its UTC window when it has one --
-   or asked for by "Run now" is started.  Drive and Contacts / Calendars
-   share the target's slots with the captures and the photo downloads;
-   a Notes export runs on its Mac and takes no slot;
+   or asked for by "Run now" is started.  Drive, Contacts / Calendars and
+   Notes from iCloud share the target's slots with the captures and the
+   photo downloads; a Notes export on a Mac runs there and takes no slot;
 3. when Apple refuses Drive's download, it is tried again after 24.12's
    cooldowns, schedule on or off.
 
@@ -52,7 +52,7 @@ def _last(db: Session, row: models.CloudBackupKind):
         .filter(
             models.CloudBackupRun.account_id == row.account_id,
             models.CloudBackupRun.kind == row.kind,
-            models.CloudBackupRun.action == kinds.SCHEDULED[row.kind],
+            models.CloudBackupRun.action == kinds.scheduled_action(row),
             models.CloudBackupRun.status.in_(cloud.FINAL),
         )
         .order_by(models.CloudBackupRun.queued_at.desc())
@@ -73,13 +73,17 @@ def apple_retry_at(db: Session, row: models.CloudBackupKind) -> Optional[datetim
 
 
 def ready(account: models.CloudBackupAccount, row: models.CloudBackupKind) -> bool:
-    """Whether the kind has what a run needs: a sign-in, a password, a Mac."""
+    """Whether the kind has what a run needs: a sign-in, a password, a Mac.
+    Notes from iCloud need the Apple ID password (and the account's sign-in,
+    which a run reports as "Needs sign-in" when it is gone)."""
     if row.state == cloud.STATE_NEEDS_SIGN_IN:
         return False
     if row.kind == kinds.DRIVE:
         return row.session_created_at is not None
     if row.kind in kinds.DAV_KINDS:
         return bool(account.app_password_ref)
+    if kinds.notes_in_cloud(row):
+        return bool(account.password_ref)
     return row.export_host_id is not None
 
 
@@ -187,7 +191,7 @@ def warn_drive(
 def _start(db: Session, account, row, now: datetime) -> bool:
     actor = "run now" if row.run_requested_at is not None else "system"
     try:
-        kinds.queue_kind_run(db, account, row, kinds.SCHEDULED[row.kind], actor)
+        kinds.queue_kind_run(db, account, row, kinds.scheduled_action(row), actor)
     except cloud.CloudBackupRefused as refused:
         logger.warning(
             "Cloud backup %s for account %s not started: %s",
@@ -204,8 +208,8 @@ def _start(db: Session, account, row, now: datetime) -> bool:
 
 
 def start_due_kinds(db: Session, target, now: datetime, free: int) -> int:
-    """Queue the kinds that are due; Drive, Contacts and Calendars within
-    ``free`` slots, Notes on their Macs."""
+    """Queue the kinds that are due; Drive, Contacts, Calendars and Notes
+    from iCloud within ``free`` slots, Notes from a Mac on that Mac."""
     started = 0
     accounts = {}
     for row in kinds.kinds_for_target(db, target.id):
@@ -218,7 +222,7 @@ def start_due_kinds(db: Session, target, now: datetime, free: int) -> int:
             )
         lapse_drive(row, now)
         warn_drive(db, account, row, now)
-        uses_slot = row.kind != kinds.NOTES
+        uses_slot = not kinds.notes_on_mac(row)
         if uses_slot and started >= free:
             continue
         if kinds.pending_kind(db, row.account_id, row.kind):
