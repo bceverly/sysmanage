@@ -129,3 +129,39 @@ def test_no_deletion_setting_survives_the_upgrade():
     finally:
         with contextlib.suppress(OSError):
             os.unlink(db_path)
+
+
+def _columns(db_path, table):
+    conn = sqlite3.connect(db_path)
+    try:
+        return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+    finally:
+        conn.close()
+
+
+def test_kinds_arrive_and_go_idempotently():
+    """q128cloudkinds (27.5): the kind table, the app-specific password's
+    path (never the password), a run's kind and released secrets, Enable's
+    other tools -- a re-run a no-op, a downgrade removing exactly them."""
+    fd, db_path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    try:
+        _alembic(["upgrade", "head"], db_path)
+        kind = _columns(db_path, "cloud_backup_kind")
+        assert {"kind", "secret_ref", "export_host_id", "session_created_at"} <= kind
+        account = _columns(db_path, "cloud_backup_account")
+        assert "app_password_ref" in account and "app_password" not in account
+        assert {"kind", "released_secrets"} <= _columns(db_path, "cloud_backup_run")
+        assert "tools" in _columns(db_path, "cloud_backup_enable")
+        indexes = _state(db_path)[2]
+        assert "ix_cloud_backup_kind_account_kind" in indexes
+        _alembic(["stamp", "q127cleanuppolicy"], db_path)
+        _alembic(["upgrade", "head"], db_path)  # everything exists: a no-op
+        _alembic(["downgrade", "q127cleanuppolicy"], db_path)
+        assert _columns(db_path, "cloud_backup_kind") == set()
+        assert "app_password_ref" not in _columns(db_path, "cloud_backup_account")
+        assert "kind" not in _columns(db_path, "cloud_backup_run")
+        assert "password_ref" in _columns(db_path, "cloud_backup_account")
+    finally:
+        with contextlib.suppress(OSError):
+            os.unlink(db_path)

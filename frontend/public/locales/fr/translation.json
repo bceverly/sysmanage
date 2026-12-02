@@ -545,7 +545,8 @@
     "unknown": "Inconnu",
     "update": "Mettre à jour",
     "view": "Afficher",
-    "yes": "Oui"
+    "yes": "Oui",
+    "remove": "Supprimer"
   },
   "compliance": {
     "compliant": "Conforme",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "Non pris en charge sur ce système d'exploitation",
       "noNfsv4Client": "Ce système d'exploitation n'a pas de client NFSv4",
       "missingNfsClient": "Installer le client NFS",
-      "storageUnreachable": "Stockage des sauvegardes inaccessible"
+      "storageUnreachable": "Stockage des sauvegardes inaccessible",
+      "overQuota": "Quota de stockage dépassé"
     },
     "restore": {
       "confirm": "Restaurer dans la zone de préparation",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "Modifier les limites de bande passante",
       "details": "Détails",
       "location": "Emplacement (facultatif)",
-      "locationHelp": "Où elle est : un site, une salle ou un bâtiment."
+      "locationHelp": "Où elle est : un site, une salle ou un bâtiment.",
+      "poolLocked": "Défini par le pool de stockage de votre fournisseur ; ne peut pas être modifié."
     },
     "title": "Sauvegardes",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "Non scellé depuis la dernière sauvegarde : {{hosts}}",
       "storageDriveFailed": "L'hôte de stockage signale un disque ou une grappe en panne ({{names}}) : les sauvegardes de tous les hôtes sont en danger. Remplacez-le ou déplacez les sauvegardes.",
       "storageDriveWarning": "L'hôte de stockage signale un disque, une grappe ou un pool en avertissement ({{names}}). Voir Santé du matériel.",
-      "storageSpace": "Le système de fichiers du chemin de stockage est plein à {{percent}} % ({{free}} libres) : les sauvegardes s'arrêtent quand il est plein. Réduisez « Instantanés à conserver », excluez davantage ou ajoutez de l'espace."
+      "storageSpace": "Le système de fichiers du chemin de stockage est plein à {{percent}} % ({{free}} libres) : les sauvegardes s'arrêtent quand il est plein. Réduisez « Instantanés à conserver », excluez davantage ou ajoutez de l'espace.",
+      "quotaBlocked": "Quota dépassé et délai de grâce écoulé : les nouvelles sauvegardes sont bloquées jusqu'à ce que l'utilisation repasse en dessous. La restauration, la navigation et l'export de clés fonctionnent toujours.",
+      "quotaNear": "Les sauvegardes ici utilisent {{percent}} % de votre quota. Réduisez \"Instantanés à conserver\", excluez davantage de données ou demandez à votre fournisseur un quota plus élevé.",
+      "quotaOver": "Quota dépassé : les nouvelles sauvegardes s'arrêteront le {{date}} si l'utilisation ne repasse pas en dessous. Les restaurations ne sont pas concernées."
     },
     "storage": {
       "confirmed": "Fichiers de tâches de stockage confirmés : {{confirmed}} sur {{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" sur les fichiers de {{count}} hôtes",
       "fleetWhat_one": "\"{{name}}\" sur les fichiers de {{count}} hôte",
       "fleetWhat_other": "\"{{name}}\" sur les fichiers de {{count}} hôtes",
-      "cloneWhat": "Un clone, {{name}}, sur {{hypervisor}} à partir de {{snapshot}}"
+      "cloneWhat": "Un clone, {{name}}, sur {{hypervisor}} à partir de {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\" : {{count}} hôtes reconstruits par PXE",
+      "rebuildWhat": "{{snapshot}} installé par PXE sur {{mac}} sous le nom {{name}}",
+      "restoreToWhat": "L'intégralité de {{snapshot}} sur tous les fichiers de {{target}}",
+      "thenShutdown": "(ensuite, l'ancien hôte est arrêté)",
+      "thenWipe": "(ensuite, l'ancien hôte est effacé par PXE)"
     },
     "hold": {
       "button": "Conservation légale",
@@ -6323,7 +6334,9 @@
         "running": "En cours"
       },
       "unsigned": "Restaurer à partir de snapshots non signés aussi",
-      "where": "Restaurer à"
+      "where": "Restaurer à",
+      "confirmRebuild": "Je comprends que chaque hôte est réinstallé à partir de son instantané lors de son prochain démarrage sur le réseau",
+      "rebuild": "Reconstruire chaque hôte par PXE sur sa propre machine"
     },
     "cloudCopy": {
       "accessKey": "ID de clé d'accès",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "Laissez la mémoire et les vCPUs vides pour la part propre à l'instantané : au plus 8 GiB et 4 vCPUs, jamais plus que ce qu'avait l'hôte. Les disques sont dimensionnés d'après le contenu de l'instantané.",
       "network": "Réseau",
       "networkHelp": "Un réseau libvirt de l'hôte hyperviseur, ou bridge:NAME. Le nouvel hôte doit pouvoir y joindre l'hôte de stockage et SysManage.",
-      "start": "Cloner"
+      "start": "Cloner",
+      "fresh": "Migrer : effectuer d'abord une nouvelle sauvegarde de {{host}} et cloner celle-ci"
+    },
+    "drill": {
+      "addCheck": "Ajouter une vérification",
+      "button": "Exercices de restauration",
+      "checks": "Vérifications (le démarrage et l'inscription sont toujours la première)",
+      "enabled": "Exécuter des exercices selon une planification",
+      "every": "Tous les (jours)",
+      "file": "Fichier",
+      "help": "Selon ce calendrier, l'instantané le plus récent est cloné dans une machine virtuelle isolée qui a son propre nom et sa propre identité. Une fois qu'elle a démarré et s'est inscrite, son agent effectue les vérifications ci-dessous ; le résultat sert de preuve de restauration pour cet hôte, puis la machine virtuelle est détruite.",
+      "loadFailed": "Impossible de charger l'exercice.",
+      "path": "Chemin",
+      "port": "Port",
+      "portNumber": "Port TCP",
+      "runFailed": "Impossible de lancer l'exercice.",
+      "runNow": "Lancer un exercice maintenant",
+      "saveFailed": "Impossible d'enregistrer l'exercice.",
+      "saved": "Enregistré.",
+      "service": "Service",
+      "started": "Un exercice a démarré ; suivez-le sous Récupérations, sur la page Sauvegardes.",
+      "title": "Exercices de restauration pour {{host}}",
+      "unit": "Unité systemd",
+      "isolatedPlaceholder": "Réseau isolé des exercices",
+      "notIsolated": "Cet exercice n'est pas isolé : la copie rejoint {{network}}, d'où elle peut atteindre les services de l'hôte dont elle est la copie. Laissez le réseau vide pour utiliser le réseau isolé des exercices.",
+      "isolatedHelp": "La copie tourne sur un réseau qui lui est propre, créé par SysManage sur l'hôte hyperviseur, cloisonné pour qu'elle n'atteigne, en IPv4 comme en IPv6, que le restate-proxy de l'hôte de stockage, les sources de paquets qu'utilise l'hôte copié lui-même et SysManage : jamais le réseau local ni les services actifs de l'hôte dont elle est la copie. Si ce cloisonnement ne peut pas être mis en place, l'exercice ne s'exécute pas."
+    },
+    "rebuild": {
+      "button": "Reconstruire par PXE",
+      "failed": "Impossible de lancer la reconstruction.",
+      "held": "La reconstruction attend l'approbation d'une deuxième personne ayant le rôle Restaurer les fichiers.",
+      "help": "L'instantané est installé sur une machine qui démarre sur le réseau : l'hôte de stockage écrit un fichier d'amorçage de l'installateur qui lit l'instantané via restate-proxy, et SysManage le fournit à cette seule machine d'après son adresse MAC. Hôtes Ubuntu uniquement pour le moment.",
+      "identity": "Reconstruire en tant que",
+      "installSource": "Installateur sur lequel la machine démarre",
+      "keep": "Cet hôte, sur du matériel neuf ou réparé",
+      "keepHelp": "{{host}} lui-même, avec sa propre identité : il reprend son propre enregistrement à son premier démarrage. Pas tant qu'il se signale encore, sauf s'il est reconstruit sur sa propre machine.",
+      "loadFailed": "Impossible de charger ce qui peut être reconstruit.",
+      "mac": "Ou son adresse MAC",
+      "machine": "Machine cible",
+      "new": "Un nouvel hôte : migrer vers du nouveau matériel",
+      "newHelp": "Un nouvel hôte avec son propre nom (une migration vers du nouveau matériel) ; {{host}} reste intact jusqu'à ce que le nouvel hôte se soit signalé.",
+      "noSource": "Ajoutez d'abord une source d'installation autoinstall Ubuntu activée sous Provisionnement.",
+      "ownMachine": "Sa propre machine ({{mac}})",
+      "sourceHelp": "La version d'Ubuntu Server sur laquelle l'instantané a été pris.",
+      "start": "Reconstruire",
+      "started": "L'hôte de stockage écrit le fichier d'amorçage de l'installateur. Démarrez ensuite {{mac}} sur le réseau ; suivez l'opération sous Récupérations, sur la page Sauvegardes.",
+      "title": "Reconstruire {{host}} par PXE"
+    },
+    "recoveries": {
+      "building": "Installation et inscription",
+      "cancelFailed": "Impossible d'annuler la récupération.",
+      "canceled": "Annulée",
+      "capturing": "Nouvelle sauvegarde en cours",
+      "done": "Terminée",
+      "failed": "Échec",
+      "granting": "Autorisation de la restauration",
+      "installing": "Installation à partir de l'instantané",
+      "kind": "Type",
+      "kindClone": "Clonage vers une machine virtuelle",
+      "kindDrill": "Exercice de restauration",
+      "kindMigrate": "Migration d'hôte",
+      "kindRebuild": "Reconstruction par PXE",
+      "kindRestoreTo": "Restauration sur un autre hôte",
+      "left": "Laissé tel quel",
+      "notWiped": "Non effacé : il a démarré sur son propre disque",
+      "oldHost": "Ancien hôte",
+      "onto": "Restauré sur",
+      "probing": "Exécution des vérifications de l'exercice",
+      "rebooting": "Redémarrage",
+      "restoring": "Restauration en cours",
+      "seeding": "Écriture du fichier d'amorçage de l'installateur",
+      "shutDown": "Arrêté",
+      "source": "Hôte",
+      "sourceAction": "Mise hors service de l'ancien hôte",
+      "state": "Étape",
+      "title": "Récupérations",
+      "toShutDown": "À arrêter",
+      "toWipe": "À effacer",
+      "waitingBoot": "En attente du démarrage de la machine sur le réseau",
+      "wipeRebooting": "Redémarrage en PXE",
+      "wipeRefused": "Non effacé",
+      "wiping": "Effacement en cours"
+    },
+    "recovery": {
+      "afterHelp": "Effectué uniquement une fois que le nouvel hôte a terminé la restauration et s'est signalé. Le nouvel hôte ne prend jamais l'adresse de cet hôte tant que cet hôte est en marche.",
+      "afterLabel": "Ensuite, avec {{host}}",
+      "afterLeave": "Le laisser en marche",
+      "afterShutdown": "L'arrêter",
+      "afterWipe": "L'effacer par PXE et l'inscrire de nouveau comme hôte vierge",
+      "sheetCpus": "Processeurs",
+      "sheetDisks": "Disques",
+      "sheetMemory": "Mémoire (MiB)",
+      "sheetNics": "Réseau",
+      "sheetOs": "Système d'exploitation",
+      "wipeHelp": "Il redémarre et démarre {{mac}} sur le réseau ; il doit d'abord être configuré pour démarrer sur le réseau, sinon il redémarre sur son propre disque et est laissé tel quel.",
+      "wipeNoNic": "Cet hôte n'a aucune interface réseau filaire active dotée d'une adresse ; il ne peut donc pas être effacé par PXE.",
+      "wipeSource": "Source d'installation à utiliser pour l'effacer"
+    },
+    "restoreTo": {
+      "button": "Restaurer sur un autre hôte",
+      "enterpriseNote": "La création d'un nouvel hôte pour l'instantané, la reconstruction par PXE et les migrations nécessitent SysManage Enterprise.",
+      "failed": "Impossible de lancer la restauration.",
+      "held": "La restauration attend l'approbation d'une deuxième personne ayant le rôle Restaurer les fichiers.",
+      "help": "L'intégralité de l'instantané est restaurée sur un hôte que vous avez créé et inscrit. Cet hôte conserve son propre nom, son identité et ses paramètres réseau, et les paquets que contenait l'instantané sont réinstallés dans leurs versions. Rien n'est fait sur cet hôte tant que l'autre n'a pas restauré l'instantané et ne s'est pas de nouveau signalé.",
+      "loadFailed": "Impossible de charger ce qui peut être restauré.",
+      "noReboot": "Le redémarrer ensuite (non proposé : son disque demande une phrase secrète au démarrage)",
+      "noTarget": "Aucun autre hôte Linux actif de la même distribution doté d'un agent privilégié n'est inscrit.",
+      "overwrite": "Je comprends que tous les fichiers de l'hôte sur lequel la restauration est effectuée sont remplacés",
+      "packages": "Réinstaller les paquets de l'instantané dans leurs versions",
+      "reboot": "Le redémarrer ensuite, pour que chaque service adopte sa propre identité",
+      "shutdown": "Arrêter {{host}} une fois que l'autre hôte s'est signalé",
+      "start": "Restaurer",
+      "started": "La restauration a démarré. Suivez-la sous Récupérations, sur la page Sauvegardes.",
+      "target": "Hôte sur lequel restaurer",
+      "title": "Restaurer {{host}} sur un autre hôte",
+      "unsigned": "Restaurer même si l'instantané n'est pas signé"
+    },
+    "quota": {
+      "minKeep": "Votre forfait conserve au moins {{n}} instantanés de chaque hôte",
+      "noQuota": "{{used}} utilisés, aucun quota",
+      "provided": "Stockage issu du pool de votre fournisseur",
+      "safety": "Les restaurations, la navigation, l'export des clés et les instantanés existants ne sont jamais bloqués.",
+      "state": {
+        "blocked": "Quota dépassé : les nouvelles sauvegardes sont bloquées",
+        "near": "Proche du quota",
+        "ok": "Dans les limites du quota",
+        "over": "Quota dépassé : les nouvelles sauvegardes s'arrêtent le {{date}}",
+        "unknown": "Utilisation pas encore signalée"
+      },
+      "usage": "{{used}} sur {{quota}} ({{percent}} %)"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "Saisir le code",
       "connect": "Connecter",
       "runNow": "Exécuter maintenant",
-      "libraries": "Lister les photothèques"
+      "libraries": "Lister les photothèques",
+      "appPassword": "Mot de passe pour app (pour Contacts et Calendriers)",
+      "appPasswordHelp": "Créez-en un sur account.apple.com : Connexion et sécurité, Mots de passe pour les apps. Photos et iCloud Drive nécessitent le mot de passe de l'Apple ID ; Contacts et Calendriers nécessitent celui-ci. Saisissez au moins l'un des deux. Conservé dans OpenBAO, jamais réaffiché.",
+      "newAppPassword": "Nouveau mot de passe pour app (laissez vide pour conserver l'actuel)"
     },
     "status": {
       "new": "Pas encore connecté",
@@ -6492,7 +6637,9 @@
       "download": "Téléchargement",
       "reconcile": "Passe complète",
       "libraries": "Lister les photothèques",
-      "remove": "Suppression"
+      "remove": "Suppression",
+      "check": "Vérifier",
+      "export": "Exporter"
     },
     "reason": {
       "authFailed": "Apple n'a pas accepté la connexion pour ce compte. Vérifiez le mot de passe, puis cliquez sur Connecter et saisissez le code à deux facteurs.",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "L'emplacement des photos n'a pas pu être préparé sur le stockage.",
       "unknown": "La tâche ne s'est pas terminée. Les détails ci-dessous en donnent la raison.",
       "appleBusy": "Apple a refusé à plusieurs reprises les téléchargements pour ce compte, SysManage a donc cessé d'essayer. Rien n'est perdu : cliquez sur Exécuter maintenant pour continuer.",
-      "appleIndexing": "Apple préparait encore cette photothèque pour le téléchargement à chaque tentative, donc SysManage a cessé de réessayer. Tout va bien : appuyez sur Exécuter maintenant pour réessayer."
+      "appleIndexing": "Apple préparait encore cette photothèque pour le téléchargement à chaque tentative, donc SysManage a cessé de réessayer. Tout va bien : appuyez sur Exécuter maintenant pour réessayer.",
+      "appPasswordRejected": "iCloud n'a pas accepté le mot de passe pour app. Créez-en un nouveau sur account.apple.com (Connexion et sécurité, Mots de passe pour les apps) et saisissez-le avec Modifier.",
+      "fullDiskAccess": "macOS protège les données de Notes, l'agent SysManage de ce Mac a donc besoin de l'Accès complet au disque. Sur le Mac, ouvrez Réglages Système, Confidentialité et sécurité, Accès complet au disque, ajoutez /opt/sysmanage-agent/venv/bin/python3, redémarrez l'agent, puis cliquez sur Vérifier.",
+      "installFailed": "L'outil n'a pas pu être installé sur l'hôte de stockage. Les détails ci-dessous en donnent la raison ; cliquez sur Réparer ou mettre à niveau pour réessayer.",
+      "noNetwork": "L'hôte de stockage n'a pas pu joindre iCloud. Vérifiez sa connexion Internet, puis réessayez.",
+      "noNotesDatabase": "Ce Mac n'a pas encore de base de données Notes pour cet utilisateur. Ouvrez Notes une fois sur ce Mac, puis cliquez sur Vérifier.",
+      "notSignedIn": "Aucun utilisateur de ce Mac n'est connecté à iCloud avec cet Apple ID, ses notes n'y sont donc pas. Choisissez un Mac connecté à cet Apple ID.",
+      "notesNotSynced": "L'Apple ID est connecté sur ce Mac, mais Notes y est désactivé dans iCloud. Activez Notes sur ce Mac (Réglages Système, Compte Apple, iCloud), puis cliquez sur Vérifier.",
+      "unexpectedPrompt": "L'outil de téléchargement a posé une question à laquelle SysManage ne répond pas, il a donc été arrêté. Les détails ci-dessous montrent la question posée."
     },
     "dashboard": {
       "needsSignIn": "Comptes iCloud à reconnecter : {{n}}",
@@ -6551,7 +6706,41 @@
       "running": "Installation d'icloudpd et préparation du stockage sur {{host}}...",
       "again": "Réparer ou mettre à niveau",
       "button": "Activer la sauvegarde iCloud",
-      "root": "Les photos sont conservées sous {{path}} (préparé le {{when}})."
+      "root": "Les photos sont conservées sous {{path}} (préparé le {{when}}).",
+      "toolOff": "{{tool}} : non installé ({{why}})",
+      "toolOn": "{{tool}} version {{version}}"
+    },
+    "kind": {
+      "calendars": "Calendriers",
+      "check": "Vérifier",
+      "connectFailed": "La connexion ou la vérification n'a pas pu être lancée.",
+      "contacts": "Contacts",
+      "dialogTitle": "{{kind}} pour {{account}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "La connexion à iCloud Drive prend fin {{time}} : cliquez sur Connecter et saisissez le code à deux facteurs avant cette date.",
+      "found": "Trouvé : {{names}}",
+      "helpCalendars": "Les calendriers sont copiés via CalDAV avec vdirsyncer, un fichier .ics par événement, à l'aide d'un mot de passe pour app (sans code à deux facteurs, et cela fonctionne même avec la Protection avancée des données activée). Les événements supprimés dans iCloud sont conservés sur le stockage.",
+      "helpContacts": "Les contacts sont copiés via CardDAV avec vdirsyncer, un fichier .vcf par contact, à l'aide d'un mot de passe pour app (sans code à deux facteurs, et cela fonctionne même avec la Protection avancée des données activée). Les contacts supprimés dans iCloud sont conservés sur le stockage.",
+      "helpDrive": "iCloud Drive est copié dans le stockage des sauvegardes avec rclone. Il faut le mot de passe de l'Apple ID et une connexion à deux facteurs (Connecter), à laquelle Apple met fin après environ 30 jours : SysManage prévient avant. Si la Protection avancée des données est activée, activez d'abord « Accéder aux données iCloud sur le web ». Rien n'est jamais supprimé dans iCloud ni sur le stockage.",
+      "helpNotes": "iCloud ne permet pas de télécharger les notes : un Mac géré connecté à cet Apple ID les exporte donc, un fichier Markdown par note avec ses pièces jointes, dans son propre dossier, que les sauvegardes de ce Mac emportent. L'agent de ce Mac a besoin de l'Accès complet au disque ; les notes verrouillées sont exclues tant qu'elles ne sont pas déverrouillées.",
+      "into": "dans {{dir}}/{{kind}}",
+      "locked": "Notes verrouillées exclues : {{n}}. Déverrouillez-les dans Notes pour les inclure.",
+      "mac": "Mac connecté à cet Apple ID",
+      "macHelp": "Réglez la planification pour que l'exportation s'exécute avant la sauvegarde nocturne de ce Mac.",
+      "needsAppPassword": "Ajoutez d'abord un mot de passe pour app à ce compte (Modifier).",
+      "needsRclone": "rclone n'est pas encore installé sur l'hôte de stockage : cliquez sur Réparer ou mettre à niveau ci-dessus.",
+      "needsVdirsyncer": "vdirsyncer n'est pas encore installé sur l'hôte de stockage : cliquez sur Réparer ou mettre à niveau ci-dessus.",
+      "noMacs": "Aucun Mac géré ne peut encore exporter les notes : ajoutez d'abord à SysManage le Mac connecté à cet Apple ID.",
+      "notes": "Notes",
+      "off": "Désactivé",
+      "offFailed": "La désactivation a échoué.",
+      "onMac": "depuis {{host}}",
+      "photosLine": "Photos",
+      "saveFailed": "Les paramètres n'ont pas pu être enregistrés.",
+      "tableLabel": "Autres données iCloud",
+      "turnOff": "Désactiver",
+      "turnOn": "Activer",
+      "wrongPlatform": "Le système d'exploitation de l'hôte de stockage ne peut pas exécuter cette fonction."
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch est activé mais n'a pas patché le noyau en cours d'exécution ({{state}}) : redémarrez bientôt.",
     "livepatchPatched": "Livepatch maintient le noyau en cours d'exécution patché, de sorte que le redémarrage puisse attendre sa fenêtre de maintenance.",
     "unknownState": "état inconnu"
+  },
+  "cleanupPolicies": {
+    "add": "Nouvelle politique",
+    "allHosts": "Tous les hôtes",
+    "applies": "Supprime",
+    "caches": "Vider les caches de paquets",
+    "cachesHelp": "Jamais dans la même exécution qu'une suppression de noyau : le noyau supprimé reste dans le cache jusqu'à l'exécution suivante.",
+    "confirmDelete": "Supprimer la politique de nettoyage {{name}} ?",
+    "disabled": "Désactivée",
+    "editTitle": "Modifier la politique de nettoyage",
+    "empty": "Aucune politique de nettoyage pour l'instant.",
+    "enabled": "Activée",
+    "error": {
+      "cron": "La planification n'est pas une expression cron valide.",
+      "failurePct": "La part d'échecs doit être comprise entre 0 et 100.",
+      "keepKernels": "Conservez entre 2 et 10 noyaux.",
+      "mode": "Choisissez supprimer ou rapport uniquement.",
+      "nameRequired": "Donnez un nom à la politique.",
+      "neverRemove": "Chaque entrée Ne jamais supprimer est un nom de paquet ou un motif avec * et ?, sans espaces, ne commençant pas par un tiret.",
+      "rolloutOpen": "Cette politique est déjà en cours ; elle redémarrera une fois son exécution actuelle terminée.",
+      "save": "Impossible d'enregistrer la modification",
+      "soak": "Une durée d'observation est de 30 jours au maximum.",
+      "stageTag": "Choisissez une étiquette pour chaque flotte.",
+      "tooManyNeverRemove": "200 entrées Ne jamais supprimer au maximum.",
+      "tooManyStages": "20 flottes au maximum.",
+      "unknownTag": "Cette étiquette n'existe plus."
+    },
+    "fleet": {
+      "counts": "{{done}} nettoyé(s), {{failed}} en échec, {{inFlight}} en cours, {{proving}} en train de faire leurs preuves, {{other}} ignoré(s)",
+      "reportCounts": "{{done}} planifié(s), {{inFlight}} en attente, {{other}} ignoré(s)"
+    },
+    "halt": {
+      "bootPath": "un hôte n'a pas trouvé les fichiers de démarrage d'un noyau qu'il conserve après le nettoyage",
+      "failures": "trop de nettoyages ont échoué dans cette flotte",
+      "notReporting": "un hôte a cessé de faire des rapports après son nettoyage"
+    },
+    "haltedBecause": "Arrêté : {{reason}} ({{hosts}}). Plus rien n'est supprimé tant que quelqu'un ne l'a pas repris ou annulé.",
+    "host": {
+      "summary": "{{planned}} dans le plan, {{held}} retenu(s), {{removed}} supprimé(s), libère {{bytes}}"
+    },
+    "hosts": "Hôtes",
+    "keepKernels": "Noyaux à conserver (au moins)",
+    "keepKernelsHelp": "Jamais moins que les protections : le noyau en cours d'exécution, le plus récent installé et le dernier ayant fait ses preuves lors d'un démarrage sont toujours conservés.",
+    "mode": "Ce qu'elle fait",
+    "modeApply": "Supprimer ce que le plan liste",
+    "modeReport": "Rapport uniquement : planifier, ne rien supprimer",
+    "name": "Nom",
+    "neverRemove": "Ne jamais supprimer (un paquet ou un motif par ligne)",
+    "neverRemoveHelp": "Par exemple linux-tools-* ou zfs*. Conservés en plus de ce que l'agent conserve toujours lui-même.",
+    "newTitle": "Nouvelle politique de nettoyage",
+    "orphans": "Supprimer les paquets inutiles (orphelins)",
+    "refusal": {
+      "agent": "son agent ne peut pas effectuer de nettoyage",
+      "noAnswer": "l'hôte n'a pas répondu en un jour",
+      "notProven": "son noyau en cours d'exécution n'a pas encore fait ses preuves (il a démarré il y a moins de 15 minutes)",
+      "unknownKernel": "son noyau en cours d'exécution n'est pas encore connu"
+    },
+    "report": {
+      "asOf": "Mesuré",
+      "cacheBytes": "Cache des paquets",
+      "empty": "Aucun hôte n'a encore de plan de nettoyage. Exécutez une politique (le mode rapport uniquement suffit) pour mesurer.",
+      "host": "Hôte",
+      "oldKernels": "Anciens noyaux",
+      "orphans": "Paquets inutiles",
+      "packageBytes": "Paquets",
+      "reclaimable": "Récupérable",
+      "title": "Espace récupérable",
+      "total": "Récupérable sur l'ensemble de la flotte : {{total}} ({{packages}} dans les paquets, {{cache}} dans les caches de paquets) ; {{kernels}} anciens noyaux, {{orphans}} paquets inutiles.",
+      "unmeasured": "Hôtes dont l'agent ne signale pas encore les tailles : {{n}}. Leurs paquets sont comptés, pas leurs octets."
+    },
+    "reportOnly": "Rapport uniquement",
+    "runNow": "Exécuter maintenant",
+    "runs": "Exécutions récentes",
+    "schedule": "Planification (cron, UTC)",
+    "scheduleHelp": "Quand la politique démarre. Les suppressions attendent toujours la fenêtre de maintenance de chaque hôte.",
+    "step": {
+      "applyQueued": "En attente de sa fenêtre de maintenance",
+      "bootPathBroken": "Fichiers de démarrage manquants",
+      "done": "Nettoyé",
+      "failed": "Échec",
+      "notStarted": "Non démarré",
+      "planned": "Planifié",
+      "queued": "En attente de l'hôte",
+      "refused": "Refusé",
+      "unsupported": "Non pris en charge sur cet hôte"
+    },
+    "subtitle": "Anciens noyaux, paquets inutiles et caches de paquets supprimés selon une planification, dans la fenêtre de maintenance de chaque hôte, flotte par flotte : chaque flotte est nettoyée et fait ses preuves avant la suivante.",
+    "summary": "conserve {{n}} noyaux ; prochaine exécution {{when}}",
+    "taggedHosts": "Hôtes portant l'étiquette {{tag}}",
+    "title": "Politiques de nettoyage"
   }
 }

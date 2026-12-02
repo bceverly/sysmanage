@@ -1,0 +1,161 @@
+// Copyright (c) 2024-2026 Bryan Everly
+// Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+// See the LICENSE file in the project root for the full terms.
+
+// More of iCloud (27.5): Drive, Contacts, Calendars and Notes beside Photos,
+// each turned on separately; Drive's two-factor code relayed as Photos'; a
+// refused app-specific password said plainly; Notes need a Mac; an account
+// may be added with only an app-specific password.
+
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { vi, describe, test, expect, beforeEach } from "vitest";
+
+vi.mock("react-i18next", async () => {
+  const { t } = await import("../TimeSync/_i18nMock");
+  return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
+});
+vi.mock("../../../Services/permissions", () => ({
+  hasPermission: vi.fn(() => Promise.resolve(true)),
+  SecurityRoles: { MANAGE_CLOUD_BACKUPS: "Manage Cloud Backups" },
+}));
+vi.mock("../../../Services/cloudBackup", () => ({
+  CLOUD_KINDS: ["drive", "contacts", "calendars", "notes"],
+  getCloudOverview: vi.fn(),
+  enableCloudBackup: vi.fn(),
+  createCloudAccount: vi.fn(),
+  updateCloudAccount: vi.fn(),
+  deleteCloudAccount: vi.fn(),
+  connectCloudAccount: vi.fn(),
+  listCloudLibraries: vi.fn(),
+  runCloudAccountNow: vi.fn(),
+  sendCloudCode: vi.fn(),
+  setCloudKind: vi.fn(),
+  turnCloudKindOff: vi.fn(),
+  connectCloudKind: vi.fn(),
+  runCloudKindNow: vi.fn(),
+}));
+
+import {
+  connectCloudKind, createCloudAccount, getCloudOverview, sendCloudCode, setCloudKind,
+} from "../../../Services/cloudBackup";
+import CloudBackupSection from "../../../Components/CloudBackup/CloudBackupSection";
+
+const RUN = {
+  id: "k1", account_id: "a1", kind: "drive", action: "connect", status: "waiting_code",
+  queued_at: null, started_at: null, finished_at: null, requested_by: null,
+  progress: { phase: "waiting_code" }, message: null, reason: null, detail: null,
+  duration: null, exit_code: null, downloaded: null, present: null, failed: null,
+  bytes: null, waiting_code: true,
+};
+const KIND = {
+  enabled: true, interval_hours: 24, window_start_hour: null, status: "ok", ready: true,
+  retry_at: null, state_message: null, session_created_at: null, session_expires_at: null,
+  session_expiring: false, directory: null, export_host_id: null, export_host: null,
+  last_good_at: null, items_local: null, bytes_local: null, details: {},
+  run_requested: false, current_run: null, last_run: null,
+};
+const ACCOUNT = {
+  id: "a1", provider: "icloud", apple_id: "family@example.com", display_name: "Family",
+  library: "PrimarySync", libraries: [], password_set: true, password_set_at: null,
+  app_password_set: true, app_password_set_at: null,
+  dir_name: "icloud-0000abcd", enabled: true, interval_hours: 24, window_start_hour: null,
+  until_found: 50, status: "ok", state_message: null,
+  session_created_at: "2026-11-04T19:43:52Z", session_expires_at: null, session_expiring: false,
+  last_good_at: null, last_full_at: null, photos_local: null, bytes_local: null,
+  run_requested: false, retry_at: null, current_run: null, last_run: null, created_at: null,
+  kinds: { drive: null, contacts: null, calendars: null, notes: null },
+};
+const OVERVIEW = {
+  available: true, target: { id: "t", name: "nas", storage_path: "/srv/backups" },
+  storage_host: { id: "h", fqdn: "nas.lab" }, support: { supported: true, reason: null },
+  enable: null, enabled: true,
+  kind_support: { drive: { supported: true, reason: null }, dav: { supported: true, reason: null } },
+  tools: {}, notes_macs: [{ id: "m1", fqdn: "macbookair.lab", supported: true, reason: null }],
+  accounts: [ACCOUNT],
+};
+
+const withKinds = (kinds: Record<string, unknown>) =>
+  ({ ...OVERVIEW, accounts: [{ ...ACCOUNT, kinds: { ...ACCOUNT.kinds, ...kinds } }] });
+
+describe("CloudKindsPanel", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  test("turns Contacts on by itself, saying what it needs", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(OVERVIEW as never);
+    vi.mocked(setCloudKind).mockResolvedValue(ACCOUNT as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("cloud-kind-on-contacts"));
+    expect(screen.getByText(/using an app-specific password/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("cloud-kind-save"));
+    await waitFor(() => expect(setCloudKind).toHaveBeenCalledWith("a1", "contacts",
+      { enabled: true, interval_hours: 24, window_start_hour: null }));
+  });
+
+  test("Notes cannot be saved without a Mac", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(OVERVIEW as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("cloud-kind-on-notes"));
+    expect(screen.getByText(/needs Full Disk Access/)).toBeInTheDocument();
+    expect(screen.getByTestId("cloud-kind-save")).toBeDisabled();
+  });
+
+  test("relays Drive's two-factor code like Photos'", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(withKinds({
+      drive: { ...KIND, kind: "drive", status: "waiting_code", current_run: RUN },
+    }) as never);
+    vi.mocked(sendCloudCode).mockResolvedValue(RUN as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("cloud-kind-code-drive"));
+    fireEvent.change(screen.getByTestId("cloud-code"), { target: { value: "654321" } });
+    fireEvent.click(screen.getByText("Send code"));
+    await waitFor(() => expect(sendCloudCode).toHaveBeenCalledWith("k1", "654321"));
+  });
+
+  test("says a refused app-specific password plainly, and Check runs again", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(withKinds({
+      calendars: { ...KIND, kind: "calendars", status: "needs_sign_in", ready: false,
+        state_message: "x",
+        last_run: { ...RUN, kind: "calendars", action: "download", status: "needs_sign_in",
+          reason: "app_password_rejected", waiting_code: false } },
+    }) as never);
+    vi.mocked(connectCloudKind).mockResolvedValue(RUN as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText(/did not accept the app-specific password/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("cloud-kind-connect-calendars"));
+    await waitFor(() => expect(connectCloudKind).toHaveBeenCalledWith("a1", "calendars"));
+  });
+
+  test("warns before the Drive sign-in runs out", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue(withKinds({
+      drive: { ...KIND, kind: "drive", status: "needs_sign_in", session_expiring: true,
+        session_created_at: "2026-11-01T00:00:00", session_expires_at: "2026-12-01T00:00:00" },
+    }) as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText(/The iCloud Drive sign-in ends/)).toBeInTheDocument();
+  });
+
+  test("an account can start with only an app-specific password", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue({ ...OVERVIEW, accounts: [] } as never);
+    vi.mocked(createCloudAccount).mockResolvedValue(ACCOUNT as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    fireEvent.click(await screen.findByTestId("cloud-add"));
+    fireEvent.change(screen.getByTestId("cloud-apple-id"), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByTestId("cloud-name"), { target: { value: "Mine" } });
+    fireEvent.change(screen.getByTestId("cloud-app-password"), { target: { value: "abcd-efgh-ijkl-mnop" } });
+    fireEvent.click(screen.getByText("Save"));
+    await waitFor(() => expect(createCloudAccount).toHaveBeenCalledTimes(1));
+    const body = vi.mocked(createCloudAccount).mock.calls[0][0];
+    expect(body.app_password).toBe("abcd-efgh-ijkl-mnop");
+    expect(body).not.toHaveProperty("password");
+  });
+
+  test("a storage host without the tool says so instead of offering it", async () => {
+    vi.mocked(getCloudOverview).mockResolvedValue({
+      ...OVERVIEW, kind_support: { drive: { supported: false, reason: "missing_tool" },
+        dav: { supported: true, reason: null } },
+    } as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect(await screen.findByText(/rclone is not installed on the storage host yet/)).toBeInTheDocument();
+    expect(screen.getByTestId("cloud-kind-on-drive")).toBeDisabled();
+  });
+});

@@ -28,7 +28,15 @@ logger = logging.getLogger(__name__)
 
 _TEXT_LIMIT = 16000
 _STATUSES = (cloud.OK, cloud.FAILED, cloud.NEEDS_SIGN_IN)
-_PHASES = ("installing", "preparing", "signing_in", "waiting_code", "downloading")
+_PHASES = (
+    "installing",
+    "preparing",
+    "signing_in",
+    "waiting_code",
+    "downloading",
+    "checking",  # 27.5: a password or a Mac checked
+    "exporting",  # 27.5: notes exported on a Mac
+)
 
 
 def _int(value: Any) -> Optional[int]:
@@ -109,6 +117,25 @@ def _libraries(value: Any) -> Optional[List[str]]:
     return found
 
 
+_TOOLS = ("rclone", "vdirsyncer")
+
+
+def _tools(value: Any) -> Optional[Dict[str, Dict[str, Optional[str]]]]:
+    """27.5: what Enable installed beside icloudpd, or why it could not --
+    each tool on its own, so one that fails leaves the others usable."""
+    if not isinstance(value, dict):
+        return None
+    found = {}
+    for name in _TOOLS:
+        entry = value.get(name)
+        if isinstance(entry, dict):
+            found[name] = {
+                key: _text(entry.get(key), 500 if key == "message" else 64)
+                for key in ("version", "method", "reason", "message")
+            }
+    return found
+
+
 def _enable_result(db: Session, run, payload: Dict[str, Any], status: str) -> None:
     row = cloud.enable_row(db, run.target_id)
     if row is None or row.run_id != run.id:
@@ -119,6 +146,9 @@ def _enable_result(db: Session, run, payload: Dict[str, Any], status: str) -> No
     row.tool_version = _text(payload.get("tool_version"), 32) or row.tool_version
     row.install_method = _text(payload.get("install_method"), 16) or row.install_method
     row.cloud_root = _text(payload.get("cloud_root"), 1024) or row.cloud_root
+    tools = _tools(payload.get("tools"))
+    if tools is not None:
+        row.tools = json.dumps(tools)
     row.finished_at = cloud.now()
     if row.status == cloud.OK:
         # The agent now advertises cloud_backup_run: learn it at once, not at
@@ -228,7 +258,7 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
     if status not in _STATUSES:
         status = cloud.FAILED
     detail = _text(payload.get("detail"))
-    if _stopped_by_apple(run, status, detail):
+    if run.kind is None and _stopped_by_apple(run, status, detail):
         status = cloud.FAILED
         payload = {
             **payload,
@@ -260,10 +290,16 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
     run.progress = None
     if run.action == cloud.ENABLE:
         _enable_result(db, run, payload, status)
-    else:
+    elif run.kind is None:
         _ran_with(db, run, payload)
     account = _account(db, run)
-    if account is not None and run.action != cloud.REMOVE:
+    if run.kind is not None:
+        # 27.5: Drive, Contacts, Calendars or Notes -- its own status.
+        # pylint: disable=import-outside-toplevel
+        from backend.services import cloud_backup_kind_tick  # noqa: PLC0415
+
+        cloud_backup_kind_tick.record_kind_result(db, run, payload, status)
+    elif account is not None and run.action != cloud.REMOVE:
         _account_result(account, run, payload, status)
     if run.action == cloud.REMOVE and status == cloud.OK and account is not None:
         db.delete(account)
@@ -294,6 +330,7 @@ def _audit(db: Session, run, status: str) -> None:
         description=f"Cloud backup {run.action} finished: {status}",
         details={
             "run_id": str(run.id),
+            "kind": run.kind,
             "account_id": str(run.account_id) if run.account_id else None,
             "downloaded": run.downloaded,
             "failed": run.failed_count,

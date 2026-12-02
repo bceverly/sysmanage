@@ -6,7 +6,7 @@
 // send (ROADMAP 24.12).
 
 import type { TFunction } from 'i18next';
-import type { CloudAccountStatus, CloudRun, CloudSummary } from '../../Services/cloudBackup';
+import type { CloudAccountStatus, CloudKindName, CloudRun, CloudSummary } from '../../Services/cloudBackup';
 
 type ChipColor = 'default' | 'success' | 'warning' | 'error' | 'info';
 
@@ -48,6 +48,8 @@ export const actionLabel = (t: TFunction, action: CloudRun['action']): string =>
         reconcile: t('cloudBackup.action.reconcile', 'Full pass'),
         libraries: t('cloudBackup.action.libraries', 'List libraries'),
         remove: t('cloudBackup.action.remove', 'Removal'),
+        check: t('cloudBackup.action.check', 'Check'),
+        export: t('cloudBackup.action.export', 'Export'),
     };
     return labels[action] ?? action;
 };
@@ -99,6 +101,40 @@ export const reasonText = (t: TFunction, reason: string | null, fallback: string
         case 'prepare_failed':
             return t('cloudBackup.reason.prepareFailed', 'The place for the photos could not be prepared on the storage.');
         default:
+            return kindReasonText(t, reason, fallback);
+    }
+};
+
+/** The reasons Drive, Contacts, Calendars and Notes add (27.5). */
+const kindReasonText = (t: TFunction, reason: string | null, fallback: string | null): string => {
+    switch (reason) {
+        case 'app_password_rejected':
+            return t('cloudBackup.reason.appPasswordRejected',
+                'iCloud did not accept the app-specific password. Make a new one at account.apple.com (Sign-In and Security, App-Specific Passwords) and enter it with Edit.');
+        case 'notes_not_synced':
+            return t('cloudBackup.reason.notesNotSynced',
+                'The Apple ID is signed in on that Mac, but Notes is turned off for it in iCloud. Turn Notes on there (System Settings, Apple Account, iCloud), then press Check.');
+        case 'not_signed_in':
+            return t('cloudBackup.reason.notSignedIn',
+                'No user on that Mac is signed into iCloud with this Apple ID, so its notes are not there. Choose a Mac signed into this Apple ID.');
+        case 'full_disk_access':
+            return t('cloudBackup.reason.fullDiskAccess',
+                'macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/venv/bin/python3, restart the agent, then press Check.');
+        case 'no_notes_database':
+            return t('cloudBackup.reason.noNotesDatabase',
+                'That Mac has no Notes database for this user yet. Open Notes on it once, then press Check.');
+        case 'unexpected_prompt':
+            return t('cloudBackup.reason.unexpectedPrompt',
+                'The download tool asked a question SysManage does not answer, so it was stopped. The details below show what it asked.');
+        case 'no_network':
+            return t('cloudBackup.reason.noNetwork',
+                'The storage host could not reach iCloud. Check its internet connection, then try again.');
+        case 'install_failed':
+        case 'download_failed':
+        case 'tool_broken':
+            return t('cloudBackup.reason.installFailed',
+                'The tool could not be installed on the storage host. The details below say why; press Repair or upgrade to try again.');
+        default:
             return fallback || t('cloudBackup.reason.unknown', 'The job did not finish. The details below say why.');
     }
 };
@@ -121,3 +157,28 @@ export const dashboardNote = (t: TFunction, summary: CloudSummary | null): strin
 /** How many iCloud accounts need someone to act (the dashboard counts them). */
 export const attentionCount = (summary: CloudSummary | null): number =>
     summary?.enabled ? summary.needs_sign_in + summary.failed : 0;
+
+/** A kind's name on the page (27.5). */
+export const kindLabel = (t: TFunction, kind: CloudKindName): string => {
+    const labels: Record<CloudKindName, string> = {
+        drive: t('cloudBackup.kind.drive', 'iCloud Drive'),
+        contacts: t('cloudBackup.kind.contacts', 'Contacts'),
+        calendars: t('cloudBackup.kind.calendars', 'Calendars'),
+        notes: t('cloudBackup.kind.notes', 'Notes'),
+    };
+    return labels[kind] ?? kind;
+};
+
+/** Why the storage host cannot run a kind yet, or null when it can. */
+export const kindSupportText = (t: TFunction, kind: CloudKindName, reason: string | null | undefined): string | null => {
+    if (!reason) return null;
+    if (reason === 'missing_tool') {
+        return kind === 'drive'
+            ? t('cloudBackup.kind.needsRclone', 'rclone is not installed on the storage host yet: press Repair or upgrade above.')
+            : t('cloudBackup.kind.needsVdirsyncer', 'vdirsyncer is not installed on the storage host yet: press Repair or upgrade above.');
+    }
+    if (reason === 'wrong_platform') {
+        return t('cloudBackup.kind.wrongPlatform', 'The storage host\'s operating system cannot run this.');
+    }
+    return t('cloudBackup.reason.agentOutdated', 'The storage host\'s agent is too old for iCloud backup. Update the agent.');
+};

@@ -37,6 +37,7 @@ from backend.services import backup_package_restore as package_restore
 from backend.services import backup_proxy
 from backend.services import backup_replicas
 from backend.services import backup_proxy_limits
+from backend.services import backup_quota
 from backend.services import backup_storage_audit as storage_audit
 from backend.services import backup_storage_health as storage_health
 from backend.services import backup_storage_status as storage_status
@@ -137,6 +138,8 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     warnings = storage_status.target_warnings(target, storage, ready, status, health)
     audit = storage_audit.summarize(db, target)
     warnings += storage_audit.warnings(audit)
+    quota = backup_quota.view(db, target)  # the operator's pool (27.4)
+    warnings = backup_quota.warnings(db, target) + warnings
     return {
         "id": str(target.id),
         "name": target.name,
@@ -197,9 +200,14 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
             if target.sign_fingerprint and target.sign_public_key
             else None
         ),
+        # Multi-tenancy (27.4): the operator's pool this target is on, and
+        # the tenant's quota there; None for the tenant's own storage.
+        "pool_id": str(target.pool_id) if getattr(target, "pool_id", None) else None,
+        "quota": quota,
         "warnings": warnings,
         "problem": storage_status.has_problem(warnings)
-        or storage_audit.has_error(audit),
+        or storage_audit.has_error(audit)
+        or "quota_blocked" in warnings,
         "created_at": iso(target.created_at),
         "updated_at": iso(target.updated_at),
     }

@@ -26,6 +26,7 @@ Manage Cloud Backups:
   /backups/cloud/runs/{run_id}/code`` -- the code the operator received.
 * ``POST .../{id}/libraries`` -- list the account's libraries.
 * ``POST .../{id}/run-now`` -- download now.
+* Drive, Contacts, Calendars and Notes (27.5): ``cloud_backup_kinds``.
 
 Every change, sign-in and run is audited.  An air-gapped repository
 appliance has no internet, so the feature is hidden there (404).
@@ -44,6 +45,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import cloud_backup_jobs as cloud
+from backend.services import cloud_backup_kinds as kinds
 from backend.services import cloud_backup_secrets as secrets
 from backend.services import cloud_backup_views as views
 from backend.services.audit_service import ActionType, AuditService, EntityType
@@ -67,12 +69,16 @@ class AccountSettings(BaseModel):
 
 class AccountCreate(AccountSettings):
     apple_id: str = Field(min_length=3, max_length=255)
-    password: str = Field(min_length=1, max_length=1024)
+    # The Apple ID password (Photos, Drive) and/or an app-specific password
+    # (Contacts, Calendars, 27.5): at least one.
+    password: Optional[str] = Field(default=None, max_length=1024)
+    app_password: Optional[str] = Field(default=None, max_length=64)
 
 
 class AccountUpdate(AccountSettings):
     # A new password replaces the old one in OpenBAO; omitted = unchanged.
     password: Optional[str] = Field(default=None, max_length=1024)
+    app_password: Optional[str] = Field(default=None, max_length=64)
 
 
 class CodeBody(BaseModel):
@@ -158,8 +164,19 @@ def _apply(account: models.CloudBackupAccount, body: AccountSettings, library: s
 
 
 def _settings(body: AccountSettings) -> Dict[str, Any]:
-    """What an audit records: the settings, never the password."""
-    return body.model_dump(exclude={"password"})
+    """What an audit records: the settings, never a password."""
+    return body.model_dump(exclude={"password", "app_password"})
+
+
+def _store(store, account_id, value: str, failed: str) -> str:
+    """One secret into OpenBAO; its path, or a 503 saying why not
+    (``failed`` is the translated sentence, with one ``%s`` for why)."""
+    try:
+        return store(account_id, value)
+    except cloud.CloudBackupRefused as refused:
+        raise _refused(refused) from refused
+    except Exception as error:  # the vault's own message says why
+        raise HTTPException(status_code=503, detail=failed % error) from error
 
 
 # --- reading ------------------------------------------------------------------
@@ -252,16 +269,20 @@ def cloud_account_create(
         raise HTTPException(
             status_code=409, detail=_("This Apple ID and library are already added")
         )
-    account_id = uuid.uuid4()
-    try:
-        reference = secrets.store_password(account_id, body.password)
-    except cloud.CloudBackupRefused as refused:
-        raise _refused(refused) from refused
-    except Exception as error:  # the vault's own message says why
+    if not body.password and not (body.app_password or "").strip():
         raise HTTPException(
-            status_code=503,
-            detail=_("OpenBAO could not store the password: %s") % error,
-        ) from error
+            status_code=422,
+            detail=_("Enter the Apple ID password or an app-specific password"),
+        )
+    account_id = uuid.uuid4()
+    reference = app_reference = None
+    if body.password:
+        reference = _store(secrets.store_password, account_id, body.password,
+                           _("OpenBAO could not store the password: %s"))  # fmt: skip
+    if (body.app_password or "").strip():
+        app_reference = _store(
+            secrets.store_app_password, account_id, body.app_password,
+            _("OpenBAO could not store the app-specific password: %s"))  # fmt: skip
     now = cloud.now()
     account = models.CloudBackupAccount(
         id=account_id,
@@ -270,7 +291,9 @@ def cloud_account_create(
         apple_id=apple_id,
         dir_name=cloud.dir_name_for(account_id),
         password_ref=reference,
-        password_set_at=now,
+        password_set_at=now if reference else None,
+        app_password_ref=app_reference,
+        app_password_set_at=now if app_reference else None,
         state=cloud.STATE_NEW,
         created_by=current_user.userid,
         created_at=now,
@@ -295,24 +318,38 @@ def cloud_account_update(
     _require(current_user)
     account = _account_or_404(db, account_id)
     library = _validate(body)
-    old_reference = None
+    old_references = []
     if body.password:
-        try:
-            reference = secrets.store_password(account.id, body.password)
-        except Exception as error:  # the vault's own message says why
-            raise HTTPException(
-                status_code=503,
-                detail=_("OpenBAO could not store the password: %s") % error,
-            ) from error
-        old_reference, account.password_ref = account.password_ref, reference
-        account.password_set_at = cloud.now()
+        reference = _store(secrets.store_password, account.id, body.password,
+                           _("OpenBAO could not store the password: %s"))  # fmt: skip
+        old_references.append(account.password_ref)
+        account.password_ref, account.password_set_at = reference, cloud.now()
+    app_changed = bool((body.app_password or "").strip())
+    if app_changed:
+        reference = _store(
+            secrets.store_app_password, account.id, body.app_password,
+            _("OpenBAO could not store the app-specific password: %s"))  # fmt: skip
+        old_references.append(account.app_password_ref)
+        account.app_password_ref = reference
+        account.app_password_set_at = cloud.now()
+        _reset_dav(db, account)
     _apply(account, body, library)
     _audit(db, current_user, account.id, account.display_name,
            "iCloud account changed",
-           {**_settings(body), "password_changed": bool(body.password)})  # fmt: skip
+           {**_settings(body), "password_changed": bool(body.password),
+            "app_password_changed": app_changed})  # fmt: skip
     db.commit()
-    secrets.delete_password(old_reference)
+    for old in old_references:
+        secrets.delete_password(old)
     return views.account_dict(db, account)
+
+
+def _reset_dav(db: Session, account) -> None:
+    """A new app-specific password: Contacts and Calendars that needed
+    sign-in may run again (the next run proves it)."""
+    for row in kinds.kinds_of(db, account.id).values():
+        if row.kind in kinds.DAV_KINDS and row.state == cloud.STATE_NEEDS_SIGN_IN:
+            row.state, row.state_message = cloud.STATE_NEW, None
 
 
 @router.delete("/backups/cloud/accounts/{account_id}")
@@ -339,7 +376,9 @@ def cloud_account_delete(
         removal_reason = str(refused)
     else:
         removal_reason = None
-    reference = account.password_ref
+    references = [account.password_ref, account.app_password_ref]
+    for row in kinds.kinds_of(db, account.id).values():
+        references.append(kinds.remove_kind(db, row))
     name, apple_id = account.display_name, account.apple_id
     db.query(models.CloudBackupRun).filter(
         models.CloudBackupRun.account_id == account.id,
@@ -356,7 +395,8 @@ def cloud_account_delete(
             "removal_run": str(removal.id) if removal else None,
             "removal_refused": removal_reason})  # fmt: skip
     db.commit()
-    secrets.delete_password(reference)
+    for reference in references:
+        secrets.delete_password(reference)
     return {"deleted": True, "photos_kept": True}
 
 
@@ -364,6 +404,11 @@ def _run_job(db, current_user, account_id: str, action: str, label: str):
     _available()
     _require(current_user)
     account = _account_or_404(db, account_id)
+    if not account.password_ref:
+        raise HTTPException(
+            status_code=409,
+            detail=_("Add the Apple ID password to this account first"),
+        )
     if action != cloud.CONNECT and account.session_created_at is None:
         raise HTTPException(
             status_code=409, detail=_("Sign in to this account first (Connect)")

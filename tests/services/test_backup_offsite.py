@@ -97,7 +97,7 @@ class FakeEngine(SimpleNamespace):
 @pytest.fixture
 def vault(monkeypatch):
     fake = _Vault()
-    monkeypatch.setattr(secrets, "_vault", lambda vault=None: vault or fake)
+    monkeypatch.setattr(secrets, "_vault", lambda vault=None, **_kw: vault or fake)
     return fake
 
 

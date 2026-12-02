@@ -56,6 +56,7 @@ import { autoUpdatesService } from '../Services/autoUpdates';
 import AutoUpdatesPanel from './AutoUpdates/AutoUpdatesPanel';
 import AutomaticFields from './AutoUpdates/AutomaticFields';
 import RolloutsCard from './AutoUpdates/RolloutsCard';
+import CleanupPoliciesCard from './Cleanup/CleanupPoliciesCard';
 import { newStageUid, stagesToSend } from './AutoUpdates/RolloutFields';
 
 interface TagOption {
@@ -520,6 +521,7 @@ const UpgradeProfilesSettings: React.FC = () => {
 
       <AutoUpdatesPanel />
       <RolloutsCard />
+      <CleanupPoliciesCard />
 
       <Card>
         <CardHeader

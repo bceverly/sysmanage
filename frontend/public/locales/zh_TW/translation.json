@@ -545,7 +545,8 @@
     "unknown": "未知",
     "update": "更新",
     "view": "檢視",
-    "yes": "是"
+    "yes": "是",
+    "remove": "移除"
   },
   "compliance": {
     "compliant": "合規",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "此作業系統不支援",
       "noNfsv4Client": "此作業系統沒有 NFSv4 用戶端",
       "missingNfsClient": "安裝 NFS 用戶端",
-      "storageUnreachable": "無法連到備份儲存"
+      "storageUnreachable": "無法連到備份儲存",
+      "overQuota": "超出儲存配額"
     },
     "restore": {
       "confirm": "還原到暫存區",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "變更頻寬限制",
       "details": "詳細資料",
       "location": "位置（可選）",
-      "locationHelp": "位置：站點、房間或建築物。"
+      "locationHelp": "位置：站點、房間或建築物。",
+      "poolLocked": "由服務供應方的儲存池設定，無法變更。"
     },
     "title": "備份",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "自上次備份以來未封存：{{hosts}}",
       "storageDriveFailed": "儲存主機回報有磁碟機或陣列故障（{{names}}）：所有主機的備份都面臨風險。請更換它，或搬移備份。",
       "storageDriveWarning": "儲存主機回報有磁碟機、陣列或集區處於警告狀態（{{names}}）。請查看硬體健康。",
-      "storageSpace": "儲存路徑所在的檔案系統已使用 {{percent}}%（剩餘 {{free}}）：一旦寫滿，備份就會停止。請減少「保留的快照數」、排除更多內容或增加空間。"
+      "storageSpace": "儲存路徑所在的檔案系統已使用 {{percent}}%（剩餘 {{free}}）：一旦寫滿，備份就會停止。請減少「保留的快照數」、排除更多內容或增加空間。",
+      "quotaBlocked": "超出配額且寬限期已結束：在用量低於配額之前，新備份將被封鎖。還原、瀏覽和金鑰匯出仍可正常使用。",
+      "quotaNear": "此處的備份已使用您配額的 {{percent}}%。請減少「保留的快照數」、排除更多內容，或向服務供應方申請更大的配額。",
+      "quotaOver": "超出配額：除非用量降到配額以下，新備份將於 {{date}} 停止。還原不受影響。"
     },
     "storage": {
       "confirmed": "已確認的儲存作業檔案：{{confirmed}}/{{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" 上的 {{count}} 個主機檔案",
       "fleetWhat_one": "\"{{name}}\" 涵蓋了 {{count}} 主機的檔案",
       "fleetWhat_other": "\"{{name}}\" 上的 {{count}} 個主機檔案",
-      "cloneWhat": "複製 {{name}}，位於 {{hypervisor}}，來自 {{snapshot}}"
+      "cloneWhat": "複製 {{name}}，位於 {{hypervisor}}，來自 {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\"：透過 PXE 重建 {{count}} 台主機",
+      "rebuildWhat": "透過 PXE 將 {{snapshot}} 安裝到 {{mac}}，作為 {{name}}",
+      "restoreToWhat": "以整個 {{snapshot}} 覆寫 {{target}} 的所有檔案",
+      "thenShutdown": "（隨後關閉舊主機）",
+      "thenWipe": "（隨後透過 PXE 抹除舊主機）"
     },
     "hold": {
       "button": "法律保留",
@@ -6323,7 +6334,9 @@
         "running": "運行中"
       },
       "unsigned": "也從未簽署的快照還原",
-      "where": "還原到"
+      "where": "還原到",
+      "confirmRebuild": "我明白每台主機會在下次從網路開機時，從其快照重新安裝",
+      "rebuild": "透過 PXE 將每台主機重建到其自己的機器上"
     },
     "cloudCopy": {
       "accessKey": "存取金鑰 ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "將記憶體和 vCPUs 留白即使用快照本身的配額：最多 8 GiB 和 4 個 vCPUs，且絕不超過原主機所擁有的。磁碟大小依快照中的內容決定。",
       "network": "網路",
       "networkHelp": "虛擬機器管理程式主機上的 libvirt 網路，或 bridge:NAME。新主機必須能從該網路連到儲存主機和 SysManage。",
-      "start": "複製"
+      "start": "複製",
+      "fresh": "移轉：先為 {{host}} 建立一份新的備份，再複製該備份"
+    },
+    "drill": {
+      "addCheck": "新增檢查",
+      "button": "還原演練",
+      "checks": "檢查（開機並註冊一律是第一項）",
+      "enabled": "依排程執行演練",
+      "every": "每隔（天）",
+      "file": "檔案",
+      "help": "依此排程，最新快照會被複製到一台擁有自己名稱與身分的沙箱虛擬機器中。它開機並註冊後，其代理程式會執行下列檢查；結果即為此主機的還原證據，之後虛擬機器會被銷毀。",
+      "loadFailed": "無法載入演練。",
+      "path": "路徑",
+      "port": "連接埠",
+      "portNumber": "TCP 連接埠",
+      "runFailed": "無法啟動演練。",
+      "runNow": "立即執行演練",
+      "saveFailed": "無法儲存演練。",
+      "saved": "已儲存。",
+      "service": "服務",
+      "started": "演練已開始；請在「備份」頁面的「還原作業」下追蹤進度。",
+      "title": "{{host}} 的還原演練",
+      "unit": "systemd 單元",
+      "isolatedPlaceholder": "隔離的演練網路",
+      "notIsolated": "此演練未隔離：副本會加入 {{network}}，可存取其來源主機的服務。將網路留空即可使用隔離的演練網路。",
+      "isolatedHelp": "副本在 SysManage 於虛擬化主機上為它單獨建立的網路中執行，並受到限制，透過 IPv4 與 IPv6 只能存取儲存主機的 restate-proxy、被複製主機本身使用的套件來源與 SysManage：絕不能存取區域網路或其來源主機正在執行的服務。若無法套用此限制，演練不會執行。"
+    },
+    "rebuild": {
+      "button": "透過 PXE 重建",
+      "failed": "無法啟動重建。",
+      "held": "此重建正在等待具有「還原檔案」角色的第二個人核准。",
+      "help": "快照會安裝到一台從網路開機的機器上：儲存主機寫入一個透過 restate-proxy 讀取快照的安裝程式種子檔，SysManage 依 MAC 位址只將其提供給那一台機器。目前僅支援 Ubuntu 主機。",
+      "identity": "重建為",
+      "installSource": "機器開機所用的安裝程式",
+      "keep": "此主機，位於新的或修復後的硬體上",
+      "keepHelp": "{{host}} 本身，保留其自己的身分：它首次啟動時會接管自己的記錄。它仍在回報時不可使用，除非將其重建到它自己的機器上。",
+      "loadFailed": "無法載入可重建的內容。",
+      "mac": "或其 MAC 位址",
+      "machine": "機器",
+      "new": "新主機：移轉到新硬體",
+      "newHelp": "一台擁有自己名稱的新主機（移轉到新硬體）；在新主機回報之前，{{host}} 不會受到任何變動。",
+      "noSource": "請先在「佈建」下新增一個已啟用的 Ubuntu autoinstall 安裝來源。",
+      "ownMachine": "它自己的機器 ({{mac}})",
+      "sourceHelp": "建立快照時所用的 Ubuntu Server 版本。",
+      "start": "重建",
+      "started": "儲存主機正在寫入安裝程式的種子檔。接著請讓 {{mac}} 從網路開機；請在「備份」頁面的「還原作業」下追蹤進度。",
+      "title": "透過 PXE 重建 {{host}}"
+    },
+    "recoveries": {
+      "building": "正在安裝並註冊",
+      "cancelFailed": "無法取消此還原作業。",
+      "canceled": "已取消",
+      "capturing": "正在建立新的備份",
+      "done": "已完成",
+      "failed": "失敗",
+      "granting": "正在授予還原權限",
+      "installing": "正在從快照安裝",
+      "kind": "類型",
+      "kindClone": "複製到虛擬機器",
+      "kindDrill": "還原演練",
+      "kindMigrate": "移轉",
+      "kindRebuild": "透過 PXE 重建",
+      "kindRestoreTo": "還原到另一台主機",
+      "left": "維持原狀",
+      "notWiped": "未抹除：它從自己的磁碟開機",
+      "oldHost": "舊主機",
+      "onto": "還原至",
+      "probing": "正在執行演練檢查",
+      "rebooting": "正在重新開機",
+      "restoring": "正在還原",
+      "seeding": "正在寫入安裝程式的種子檔",
+      "shutDown": "已關機",
+      "source": "主機",
+      "sourceAction": "正在讓舊主機停止服務",
+      "state": "步驟",
+      "title": "還原作業",
+      "toShutDown": "待關機",
+      "toWipe": "待抹除",
+      "waitingBoot": "正在等待機器從網路開機",
+      "wipeRebooting": "正在重新開機進入 PXE",
+      "wipeRefused": "未抹除",
+      "wiping": "正在抹除"
+    },
+    "recovery": {
+      "afterHelp": "只在新主機完成還原並回報之後才執行。只要此主機仍在運作，新主機絕不會佔用此主機的位址。",
+      "afterLabel": "接著，對於 {{host}}",
+      "afterLeave": "保持運作",
+      "afterShutdown": "將其關機",
+      "afterWipe": "透過 PXE 抹除，並以空白主機重新註冊",
+      "sheetCpus": "CPU",
+      "sheetDisks": "磁碟",
+      "sheetMemory": "記憶體 (MiB)",
+      "sheetNics": "網路",
+      "sheetOs": "作業系統",
+      "wipeHelp": "它會重新開機並讓 {{mac}} 從網路開機；必須先將其設定為從網路開機，否則它會從自己的磁碟重新開機並維持原狀。",
+      "wipeNoNic": "此主機沒有具有位址的作用中有線網路介面，因此無法透過 PXE 抹除。",
+      "wipeSource": "用於抹除的安裝來源"
+    },
+    "restoreTo": {
+      "button": "還原到另一台主機",
+      "enterpriseNote": "為快照建置新主機、透過 PXE 重建以及移轉需要 SysManage Enterprise。",
+      "failed": "無法啟動還原。",
+      "held": "此還原正在等待具有「還原檔案」角色的第二個人核准。",
+      "help": "整個快照會還原到您建置並註冊的一台主機上。該主機保留自己的名稱、身分和網路設定，快照中的套件會依其原版本裝回。在另一台主機還原快照並再次回報之前，不會對此主機做任何動作。",
+      "loadFailed": "無法載入可還原的內容。",
+      "noReboot": "完成後重新開機（無法使用：其磁碟在開機時需要輸入密碼片語）",
+      "noTarget": "沒有註冊其他具有特權代理、發行版相同的作用中 Linux 主機。",
+      "overwrite": "我明白還原目標主機的所有檔案都會被取代",
+      "packages": "依原版本裝回快照中的套件",
+      "reboot": "完成後重新開機，讓每個服務都採用其自己的身分",
+      "shutdown": "在另一台主機回報後將 {{host}} 關機",
+      "start": "還原",
+      "started": "還原已開始。請在「備份」頁面的「還原作業」下追蹤進度。",
+      "target": "還原目標主機",
+      "title": "將 {{host}} 還原到另一台主機",
+      "unsigned": "即使快照未簽署也進行還原"
+    },
+    "quota": {
+      "minKeep": "您的方案為每台主機至少保留 {{n}} 個快照",
+      "noQuota": "已用 {{used}}，無配額",
+      "provided": "來自服務供應方儲存池的儲存空間",
+      "safety": "還原、瀏覽、金鑰匯出和現有快照永遠不會被封鎖。",
+      "state": {
+        "blocked": "超出配額：新備份已被封鎖",
+        "near": "接近配額",
+        "ok": "在配額內",
+        "over": "超出配額：新備份將於 {{date}} 停止",
+        "unknown": "尚未回報用量"
+      },
+      "usage": "已用 {{used}}，共 {{quota}}（{{percent}}%）"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "輸入驗證碼",
       "connect": "連線",
       "runNow": "立即執行",
-      "libraries": "列出圖庫"
+      "libraries": "列出圖庫",
+      "appPassword": "App 專用密碼（用於聯絡人與日曆）",
+      "appPasswordHelp": "請在 account.apple.com 建立：登入與安全性，App 專用密碼。照片和 iCloud Drive 需要 Apple ID 密碼；聯絡人與日曆需要此密碼。兩者至少輸入一個。保存在 OpenBAO 中，不會再次顯示。",
+      "newAppPassword": "新的 App 專用密碼（留空則保留目前的密碼）"
     },
     "status": {
       "new": "尚未登入",
@@ -6492,7 +6637,9 @@
       "download": "下載",
       "reconcile": "完整檢查",
       "libraries": "列出圖庫",
-      "remove": "移除"
+      "remove": "移除",
+      "check": "檢查",
+      "export": "匯出"
     },
     "reason": {
       "authFailed": "Apple 未接受此帳號的登入。請檢查密碼，然後按「連線」並輸入雙重認證碼。",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "無法在儲存空間上準備存放照片的位置。",
       "unknown": "工作未完成。下方的詳細資料說明了原因。",
       "appleBusy": "Apple 一直拒絕此帳號的下載，因此 SysManage 已停止重試。沒有任何內容遺失：請按「立即執行」繼續。",
-      "appleIndexing": "每次嘗試時 Apple 仍在準備此照片圖庫，因此 SysManage 已停止嘗試。一切正常：按「立即執行」再試一次。"
+      "appleIndexing": "每次嘗試時 Apple 仍在準備此照片圖庫，因此 SysManage 已停止嘗試。一切正常：按「立即執行」再試一次。",
+      "appPasswordRejected": "iCloud 不接受 App 專用密碼。請在 account.apple.com（登入與安全性，App 專用密碼）建立新密碼，然後透過「編輯」輸入。",
+      "fullDiskAccess": "macOS 會保護「備忘錄」的隱私，因此該 Mac 上的 SysManage 代理程式需要「完整磁碟取用權限」。請在 Mac 上開啟「系統設定」、「隱私權與安全性」、「完整磁碟取用權限」，加入 /opt/sysmanage-agent/venv/bin/python3，重新啟動代理程式，然後按下「檢查」。",
+      "installFailed": "無法在儲存主機上安裝此工具。下方的詳細資訊說明了原因；請按下「修復或升級」再試一次。",
+      "noNetwork": "儲存主機無法連線至 iCloud。請檢查其網際網路連線，然後再試一次。",
+      "noNotesDatabase": "該 Mac 上尚無此使用者的「備忘錄」資料庫。請在該 Mac 上開啟「備忘錄」一次，然後按下「檢查」。",
+      "notSignedIn": "該 Mac 上沒有任何使用者以此 Apple ID 登入 iCloud，因此那裡沒有其備忘錄。請選擇已登入此 Apple ID 的 Mac。",
+      "notesNotSynced": "該 Mac 已登入此 Apple ID，但其 iCloud 的「備忘錄」已關閉。請在該 Mac 上開啟「備忘錄」（系統設定，Apple 帳號，iCloud），然後按下「檢查」。",
+      "unexpectedPrompt": "下載工具提出了 SysManage 不會回答的問題，因此已停止。下方的詳細資訊顯示了它詢問的內容。"
     },
     "dashboard": {
       "needsSignIn": "需要登入的 iCloud 帳號：{{n}}",
@@ -6551,7 +6706,41 @@
       "running": "正在 {{host}} 上安裝 icloudpd 並準備儲存空間...",
       "again": "修復或升級",
       "button": "啟用 iCloud 備份",
-      "root": "照片保存在 {{path}} 下（準備於 {{when}}）。"
+      "root": "照片保存在 {{path}} 下（準備於 {{when}}）。",
+      "toolOff": "{{tool}}：未安裝（{{why}}）",
+      "toolOn": "{{tool}} 版本 {{version}}"
+    },
+    "kind": {
+      "calendars": "日曆",
+      "check": "檢查",
+      "connectFailed": "無法開始登入或檢查。",
+      "contacts": "聯絡人",
+      "dialogTitle": "{{account}} 的{{kind}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "iCloud Drive 登入將於 {{time}} 到期：請在此之前按下「連線」並輸入雙重認證驗證碼。",
+      "found": "已找到：{{names}}",
+      "helpCalendars": "日曆會透過 CalDAV 以 vdirsyncer 複製，每個活動一個 .ics 檔案，並使用 App 專用密碼（不需雙重認證驗證碼，開啟「進階資料保護」時也能使用）。在 iCloud 中刪除的活動會保留在儲存空間中。",
+      "helpContacts": "聯絡人會透過 CardDAV 以 vdirsyncer 複製，每位聯絡人一個 .vcf 檔案，並使用 App 專用密碼（不需雙重認證驗證碼，開啟「進階資料保護」時也能使用）。在 iCloud 中刪除的聯絡人會保留在儲存空間中。",
+      "helpDrive": "iCloud Drive 會透過 rclone 複製到備份儲存空間。它需要 Apple ID 密碼和雙重認證登入（連線），Apple 會在約 30 天後結束該登入：SysManage 會事先發出警告。若已開啟「進階資料保護」，請先開啟「在網頁上取用 iCloud 資料」。iCloud 和儲存空間中的任何內容都絕不會被刪除。",
+      "helpNotes": "iCloud 無法下載備忘錄，因此由一台已登入此 Apple ID 的受管理 Mac 匯出備忘錄：每則備忘錄一個 Markdown 檔案及其附件，存入該 Mac 自己的資料夾，並隨該 Mac 的備份一併保存。該 Mac 上的代理程式需要「完整磁碟取用權限」；上鎖的備忘錄在解鎖之前會被略過。",
+      "into": "存入 {{dir}}/{{kind}}",
+      "locked": "已略過上鎖的備忘錄：{{n}} 則。請在「備忘錄」中解鎖，以將其納入。",
+      "mac": "已登入此 Apple ID 的 Mac",
+      "macHelp": "設定排程，讓匯出在此 Mac 的夜間備份之前執行。",
+      "needsAppPassword": "請先為此帳號加入 App 專用密碼（編輯）。",
+      "needsRclone": "儲存主機上尚未安裝 rclone：請按下上方的「修復或升級」。",
+      "needsVdirsyncer": "儲存主機上尚未安裝 vdirsyncer：請按下上方的「修復或升級」。",
+      "noMacs": "目前沒有受管理的 Mac 可以匯出備忘錄：請先將已登入此 Apple ID 的 Mac 加入 SysManage。",
+      "notes": "備忘錄",
+      "off": "已關閉",
+      "offFailed": "無法關閉。",
+      "onMac": "來自 {{host}}",
+      "photosLine": "照片",
+      "saveFailed": "無法儲存設定。",
+      "tableLabel": "更多 iCloud 資料",
+      "turnOff": "關閉",
+      "turnOn": "開啟",
+      "wrongPlatform": "儲存主機的作業系統無法執行此功能。"
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch 已啟用，但尚未修補執行中的核心（{{state}}）：請盡快重新啟動。",
     "livepatchPatched": "Livepatch 正在為執行中的核心套用修補，因此重新啟動可以等到其維護時段。",
     "unknownState": "狀態未知"
+  },
+  "cleanupPolicies": {
+    "add": "新增策略",
+    "allHosts": "所有主機",
+    "applies": "移除",
+    "caches": "清理套件快取",
+    "cachesHelp": "絕不與核心移除在同一次執行中進行：被移除的核心會留在快取中，直到下一次執行。",
+    "confirmDelete": "要刪除清理策略 {{name}} 嗎？",
+    "disabled": "已停用",
+    "editTitle": "變更清理策略",
+    "empty": "尚無清理策略。",
+    "enabled": "已啟用",
+    "error": {
+      "cron": "此排程不是有效的 cron 運算式。",
+      "failurePct": "失敗比例必須介於 0 到 100 之間。",
+      "keepKernels": "請保留 2 到 10 個核心。",
+      "mode": "請選擇移除或僅報告。",
+      "nameRequired": "請為策略命名。",
+      "neverRemove": "每個「永不移除」項目都必須是套件名稱或包含 * 和 ? 的模式，不可含有空格，也不可以連字號開頭。",
+      "rolloutOpen": "此策略已在執行中；目前的執行結束後才會再次開始。",
+      "save": "無法儲存變更",
+      "soak": "觀察期最長為 30 天。",
+      "stageTag": "請為每個主機群選擇一個標籤。",
+      "tooManyNeverRemove": "「永不移除」項目最多 200 個。",
+      "tooManyStages": "最多 20 個主機群。",
+      "unknownTag": "該標籤已不存在。"
+    },
+    "fleet": {
+      "counts": "{{done}} 已清理，{{failed}} 失敗，{{inFlight}} 進行中，{{proving}} 正在驗證，{{other}} 已略過",
+      "reportCounts": "{{done}} 已規劃，{{inFlight}} 等候中，{{other}} 已略過"
+    },
+    "halt": {
+      "bootPath": "一台主機找不到清理後所保留核心的開機檔案",
+      "failures": "此主機群中失敗的清理過多",
+      "notReporting": "一台主機清理後停止回報"
+    },
+    "haltedBecause": "已停止：{{reason}}（{{hosts}}）。在有人繼續或取消之前，不會再移除任何項目。",
+    "host": {
+      "summary": "計畫中 {{planned}}，保留 {{held}}，已移除 {{removed}}，可釋放 {{bytes}}"
+    },
+    "hosts": "主機",
+    "keepKernels": "保留的核心數（至少）",
+    "keepKernelsHelp": "絕不少於保護措施的要求：正在執行的核心、已安裝的最新核心以及上一個經開機驗證的核心一律保留。",
+    "mode": "策略執行的操作",
+    "modeApply": "移除計畫中列出的項目",
+    "modeReport": "僅報告：只規劃，不移除任何項目",
+    "name": "名稱",
+    "neverRemove": "永不移除（每行一個套件或模式）",
+    "neverRemoveHelp": "例如 linux-tools-* 或 zfs*。在代理程式本身一律保留的項目之外額外保留。",
+    "newTitle": "新增清理策略",
+    "orphans": "移除不需要的套件（孤立套件）",
+    "refusal": {
+      "agent": "其代理程式無法執行清理",
+      "noAnswer": "主機在一天內未回應",
+      "notProven": "其正在執行的核心尚未通過驗證（開機不到 15 分鐘）",
+      "unknownKernel": "尚不知道其正在執行的核心"
+    },
+    "report": {
+      "asOf": "測量時間",
+      "cacheBytes": "套件快取",
+      "empty": "尚無主機有清理計畫。執行一個策略（僅報告即可）來進行測量。",
+      "host": "主機",
+      "oldKernels": "舊核心",
+      "orphans": "不需要的套件",
+      "packageBytes": "套件",
+      "reclaimable": "可回收",
+      "title": "可回收空間",
+      "total": "所有主機可回收：{{total}}（套件 {{packages}}，套件快取 {{cache}}）；舊核心 {{kernels}} 個，不需要的套件 {{orphans}} 個。",
+      "unmeasured": "代理程式尚未回報大小的主機：{{n}}。會統計其套件，但不統計其位元組數。"
+    },
+    "reportOnly": "僅報告",
+    "runNow": "立即執行",
+    "runs": "最近的執行",
+    "schedule": "排程（cron，UTC）",
+    "scheduleHelp": "策略開始的時間。移除作業仍會等候每台主機的維護窗口。",
+    "step": {
+      "applyQueued": "正在等候其維護窗口",
+      "bootPathBroken": "開機檔案遺失",
+      "done": "已清理",
+      "failed": "失敗",
+      "notStarted": "未開始",
+      "planned": "已規劃",
+      "queued": "正在等候主機",
+      "refused": "已拒絕",
+      "unsupported": "此主機不支援"
+    },
+    "subtitle": "依排程在每台主機的維護窗口內移除舊核心、不需要的套件和套件快取，按主機群逐一進行：每個主機群完成清理並通過驗證後才進行下一個。",
+    "summary": "保留 {{n}} 個核心；下次執行 {{when}}",
+    "taggedHosts": "帶有標籤 {{tag}} 的主機",
+    "title": "清理策略"
   }
 }

@@ -36,6 +36,7 @@ TENANT_DATA = (
     "api/asset_discovery.py",
     "api/asset_tags.py",
     "api/cloud_backup.py",
+    "api/cloud_backup_kinds.py",
     "api/default_repositories.py",
     "api/dynamic_secrets.py",
     "api/enabled_package_managers.py",
@@ -48,6 +49,7 @@ TENANT_DATA = (
     "api/time_sync_policy.py",
     "api/ubuntu_pro_settings.py",
     "services/cloud_backup_tick.py",
+    "services/cloud_backup_kind_tick.py",
 )
 # antivirus_defaults keeps ONE: the swap switch is a server setting.
 SERVER_SETTINGS_LEFT = {"api/antivirus_defaults.py": 1}

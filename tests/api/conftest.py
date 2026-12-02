@@ -133,6 +133,8 @@ def test_db():
     from tests.api._orm_mirror_c import (  # noqa: F401  pylint: disable=unused-import
         AutoUpdateRun,
         AutoUpdateSettings,
+        BackupDrillPolicy,
+        BackupRecovery,
         UbuntuProInfo,
         UpgradeProfileHost,
     )

@@ -38,6 +38,7 @@ export interface FleetRestore {
   approved_by: string | null;
   finished_at: string | null;
   hosts: number;
+  mode?: 'restore' | 'rebuild';
   counts: Record<string, number>;
   targets?: FleetRestoreTarget[];
 }
@@ -53,6 +54,9 @@ export interface FleetRestoreRequest {
   dry_run: boolean;
   acknowledge_unsigned: boolean;
   concurrency: number;
+  /** "rebuild" (27.2): each host rebuilt over PXE onto its own machine. */
+  mode?: 'restore' | 'rebuild';
+  install_source_id?: string | null;
 }
 
 export const listFleetRestores = async (): Promise<FleetRestore[]> =>

@@ -271,6 +271,12 @@ path "{db_mount}/config/*"   {{ capabilities = ["create", "update", "read"] }}
 path "{db_mount}/roles/*"    {{ capabilities = ["create", "update", "read"] }}
 path "{db_mount}/creds/*"    {{ capabilities = ["read"] }}
 path "{vault_mount}/data/sysmanage/provisioner" {{ capabilities = ["read"] }}
+# Backup multi-tenancy: each tenant's own backup key mount and policy, and its
+# token through the role below.  The server's runtime policy never reads them.
+path "sys/mounts/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "sys/policies/acl/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "auth/token/create/{TENANT_VAULT_ROLE}" {{ capabilities = ["create", "update"] }}
+path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
 """.strip()
     status, _ = _bao(
         addr,
@@ -287,6 +293,34 @@ path "{vault_mount}/data/sysmanage/provisioner" {{ capabilities = ["read"] }}
         )
     else:
         raise SystemExit(f"[fail] could not write policy (HTTP {status})")
+
+
+TENANT_VAULT_PREFIX = "sysmanage-backup-"
+TENANT_VAULT_ROLE = "sysmanage-tenant-backup"
+
+
+def _write_tenant_vault_role(addr, token):
+    """The token role each tenant's backup key token is minted through: only
+    ``sysmanage-backup-*`` policies, orphan, periodic (renewed while used)."""
+    status, _ = _bao(
+        addr,
+        token,
+        "POST",
+        f"auth/token/roles/{TENANT_VAULT_ROLE}",
+        {
+            "allowed_policies_glob": [f"{TENANT_VAULT_PREFIX}*"],
+            "orphan": True,
+            "renewable": True,
+            "token_period": "768h",
+            "token_no_default_policy": True,
+        },
+    )
+    if status in (200, 204):
+        print(f"[ok] wrote OpenBAO token role '{TENANT_VAULT_ROLE}'")
+    else:
+        raise SystemExit(
+            f"[fail] could not write the tenant token role (HTTP {status})"
+        )
 
 
 def _write_server_policy(addr, token, vault_mount, db_mount):
@@ -403,6 +437,7 @@ def main(argv=None):
     )
     _write_scoped_policy(args.bao_addr, args.bao_token, args.vault_mount, args.db_mount)
     _write_server_policy(args.bao_addr, args.bao_token, args.vault_mount, args.db_mount)
+    _write_tenant_vault_role(args.bao_addr, args.bao_token)
     if args.issue_server_token:
         _issue_server_token(args.bao_addr, args.bao_token)
 

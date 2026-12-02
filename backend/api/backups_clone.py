@@ -12,7 +12,7 @@ never touched.  Held for a second approver (kind ``clone``) when four-eyes
 approval is on; 402 without the Enterprise engines.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -42,6 +42,11 @@ class CloneBody(BaseModel):
     vcpus: Optional[int] = Field(default=None, ge=1, le=256)
     network: Optional[str] = Field(default=None, pattern=_NETWORK)
     iso_url: Optional[str] = Field(default=None, max_length=500)
+    # What is done to this host once the copy has reported in (27.2).
+    source_action: Literal["leave", "shutdown", "wipe"] = "leave"
+    wipe_source_id: Optional[str] = Field(default=None, max_length=64)
+    # Migrate: a fresh capture of the live host first, then its clone.
+    fresh_capture: bool = False
 
 
 def _messages() -> Dict[str, str]:
@@ -89,6 +94,8 @@ def clone_options(host_id: str, db: Session = Depends(get_tenant_db)) -> Dict[st
 
 
 def _start(db: Session, current_user, host, body: Dict[str, Any], approved_by=None):
+    if body.get("fresh_capture"):
+        return _start_migrate(db, current_user, host, body, approved_by)
     try:
         run = clones.perform(
             db, current_user.userid, host, body, approved_by=approved_by
@@ -106,6 +113,26 @@ def _start(db: Session, current_user, host, body: Dict[str, Any], approved_by=No
     return {"id": str(run.id), "status": run.status, "name": body["name"]}
 
 
+def _start_migrate(
+    db: Session, current_user, host, body: Dict[str, Any], approved_by=None
+):
+    try:
+        rec = clones.migrate(
+            db, current_user.userid, host, body, approved_by=approved_by
+        )
+    except clones.CloneRefused as refused:
+        raise _refuse(refused) from refused
+    _audit(
+        db, current_user, EntityType.HOST, host.id, host.fqdn,
+        "Migration to a virtual machine started",
+        {"recovery_id": str(rec.id), "approved_by": approved_by,
+         **{k: body.get(k) for k in ("name", "hypervisor_host_id", "source_action")}},
+    )  # fmt: skip
+    db.commit()
+    return {"id": str(rec.id), "recovery_id": str(rec.id), "status": rec.state,
+            "name": body["name"]}  # fmt: skip
+
+
 @router.post("/host/{host_id}/backups/clone")
 def clone_host(
     host_id: str,
@@ -117,15 +144,22 @@ def clone_host(
     _require(current_user, SecurityRoles.CREATE_CHILD_HOST)
     host = _host_or_404(db, host_id)
     payload = body.model_dump()
+    # pylint: disable-next=import-outside-toplevel
+    from backend.api.backups_recovery import _source_action_roles
+
+    _source_action_roles(
+        current_user, body.source_action, body.wipe_source_id, db, host
+    )
     try:
         _policy, _target, _storage, hypervisor = clones.check(db, host, payload)
     except clones.CloneRefused as refused:
         raise _refuse(refused) from refused
     held = four_eyes.hold_request(
-        db, current_user, host, kind=clones.KIND, payload=payload, facts={},
+        db, current_user, host, kind="migrate" if body.fresh_capture else clones.KIND,
+        payload=payload, facts={},
         audit_text="Clone to a virtual machine requested; waits for a second approver",
         target={"hypervisor_host_id": str(hypervisor.id), "fqdn": hypervisor.fqdn,
-                "name": body.name},
+                "name": body.name, "source_action": body.source_action},
     )  # fmt: skip
     if held is not None:
         return held

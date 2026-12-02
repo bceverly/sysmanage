@@ -43,6 +43,7 @@ import {
   getFleetRestore,
   listFleetRestores,
 } from '../../Services/backupFleetRestore';
+import { getRebuildOptions } from '../../Services/backupRecovery';
 import { apiDetail, formatTime } from './backupLabels';
 
 interface HostOption {
@@ -95,7 +96,10 @@ const NewFleetRestoreDialog: React.FC<{
   const [include, setInclude] = useState('');
   const [exclude, setExclude] = useState('');
   const [before, setBefore] = useState('');
-  const [where, setWhere] = useState<'staging' | 'in_place'>('staging');
+  const [where, setWhere] = useState<'staging' | 'in_place' | 'rebuild'>('staging');
+  const pxe = useModuleLicensed('provisioning_engine');
+  const [sources, setSources] = useState<{ id: string; name: string }[]>([]);
+  const [source, setSource] = useState('');
   const [confirmInPlace, setConfirmInPlace] = useState(false);
   const [preview, setPreview] = useState(false);
   const [unsigned, setUnsigned] = useState(false);
@@ -104,8 +108,17 @@ const NewFleetRestoreDialog: React.FC<{
   const [busy, setBusy] = useState(false);
 
   const inPlace = where === 'in_place';
-  const ready = name.trim() && chosen.length > 0 && lines(include).length > 0
-    && (!inPlace || preview || confirmInPlace);
+  const rebuild = where === 'rebuild';
+  const firstHost = chosen[0]?.host_id;
+  useEffect(() => {
+    if (!rebuild || !firstHost) return;
+    getRebuildOptions(firstHost).then((found) => {
+      setSources(found.install_sources ?? []);
+      setSource((current) => current || found.install_sources?.[0]?.id || '');
+    }).catch(() => setSources([]));
+  }, [rebuild, firstHost]);
+  const ready = name.trim() && chosen.length > 0
+    && (rebuild ? !!source && confirmInPlace : lines(include).length > 0 && (!inPlace || preview || confirmInPlace));
 
   const create = async () => {
     setBusy(true);
@@ -117,11 +130,13 @@ const NewFleetRestoreDialog: React.FC<{
         include: lines(include),
         exclude: lines(exclude),
         before: before ? new Date(before).toISOString() : null,
-        in_place: inPlace,
-        acknowledge_in_place: inPlace && confirmInPlace,
-        dry_run: preview,
+        in_place: inPlace || rebuild,
+        acknowledge_in_place: (inPlace || rebuild) && confirmInPlace,
+        dry_run: preview && !rebuild,
         acknowledge_unsigned: unsigned,
         concurrency,
+        mode: rebuild ? 'rebuild' : 'restore',
+        install_source_id: rebuild ? source : null,
       });
       onCreated();
     } catch (err) {
@@ -145,23 +160,40 @@ const NewFleetRestoreDialog: React.FC<{
             isOptionEqualToValue={(a, b) => a.host_id === b.host_id}
             onChange={(_e, value) => setChosen(value)}
             renderInput={(params) => <TextField {...params} label={t('backups.fleet.hosts', 'Hosts')} />} />
-          <TextField label={t('backups.fleet.include', 'Paths to restore, one per line')} value={include}
-            onChange={(e) => setInclude(e.target.value)} multiline minRows={2} placeholder="/etc/nginx" />
-          <TextField label={t('backups.fleet.exclude', 'Paths to leave out, one per line (optional)')} value={exclude}
-            onChange={(e) => setExclude(e.target.value)} multiline minRows={1} />
+          {!rebuild && (
+            <>
+              <TextField label={t('backups.fleet.include', 'Paths to restore, one per line')} value={include}
+                onChange={(e) => setInclude(e.target.value)} multiline minRows={2} placeholder="/etc/nginx" />
+              <TextField label={t('backups.fleet.exclude', 'Paths to leave out, one per line (optional)')} value={exclude}
+                onChange={(e) => setExclude(e.target.value)} multiline minRows={1} />
+            </>
+          )}
           <TextField type="datetime-local" label={t('backups.fleet.before', 'From the newest snapshot before (optional)')}
             value={before} onChange={(e) => setBefore(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
           <TextField select label={t('backups.fleet.where', 'Restore to')} value={where}
-            onChange={(e) => setWhere(e.target.value as 'staging' | 'in_place')}>
+            onChange={(e) => setWhere(e.target.value as 'staging' | 'in_place' | 'rebuild')}>
             <MenuItem value="staging">{t('backups.fleet.staging', 'A staging folder on each host')}</MenuItem>
             <MenuItem value="in_place">{t('backups.fleet.inPlace', "Over each host's own files")}</MenuItem>
+            {pxe && <MenuItem value="rebuild">{t('backups.fleet.rebuild', 'Rebuild each host over PXE onto its own machine')}</MenuItem>}
           </TextField>
+          {rebuild && (
+            <>
+              <TextField select label={t('backups.rebuild.installSource', 'Installer the machine boots')} value={source}
+                onChange={(e) => setSource(e.target.value)}>
+                {sources.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+              </TextField>
+              <FormControlLabel control={<Checkbox checked={confirmInPlace} onChange={(e) => setConfirmInPlace(e.target.checked)} />}
+                label={t('backups.fleet.confirmRebuild', 'I understand each host is reinstalled from its snapshot when it next boots from the network')} />
+            </>
+          )}
           {inPlace && !preview && (
             <FormControlLabel control={<Checkbox checked={confirmInPlace} onChange={(e) => setConfirmInPlace(e.target.checked)} />}
               label={t('backups.fleet.confirmInPlace', "I understand each host's files at these paths will be replaced")} />
           )}
-          <FormControlLabel control={<Checkbox checked={preview} onChange={(e) => setPreview(e.target.checked)} />}
-            label={t('backups.fleet.preview', 'Preview only: list what would be restored, change nothing')} />
+          {!rebuild && (
+            <FormControlLabel control={<Checkbox checked={preview} onChange={(e) => setPreview(e.target.checked)} />}
+              label={t('backups.fleet.preview', 'Preview only: list what would be restored, change nothing')} />
+          )}
           <FormControlLabel control={<Checkbox checked={unsigned} onChange={(e) => setUnsigned(e.target.checked)} />}
             label={t('backups.fleet.unsigned', 'Restore from unsigned snapshots too')} />
           <TextField type="number" label={t('backups.fleet.concurrency', 'Hosts at a time')} value={concurrency}

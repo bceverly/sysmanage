@@ -42,6 +42,8 @@ from .compliance_evidence import *
 from .backups import *
 from .cloud_backup import *
 from .backup_offsite import *
+from .backup_recovery import *
+from .backup_quota import *
 from .host_certificate import *
 from .host_role import *
 from .logging_config import *
@@ -303,6 +305,8 @@ __all__ = [
     "RegistryTenantDbVersion",
     "RegistryEnrollmentToken",
     "RegistryHostTenant",
+    "RegistryBackupPool",
+    "RegistryBackupPoolTenant",
     "TENANT_TIER_SILO",
     "TENANT_TIER_POOL",
     "TENANT_TIERS",

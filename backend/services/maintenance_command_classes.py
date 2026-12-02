@@ -124,6 +124,12 @@ WINDOW_GATED_COMMANDS = frozenset(
         "cloud_backup_enable",
         "cloud_backup_run",
         "cloud_backup_remove",
+        # 27.5 more of iCloud: Drive and Contacts / Calendars write to the
+        # storage, a Notes export writes on the Mac.  A sign-in or a password
+        # check (an operator waiting) is exempt below.
+        "cloud_drive_run",
+        "cloud_dav_run",
+        "cloud_notes_export",
         # 27.3 the off-site cloud copy: an upload snapshots and destroys the
         # copy's own snapshots; a restore makes a dataset.  A check (one small
         # upload, nothing on the host) is exempt below.
@@ -165,7 +171,10 @@ WINDOW_GATED_COMMANDS = frozenset(
 _READ_ONLY_BACKUP = frozenset({"snapshots", "signatures", "estimate", "check"})
 
 # cloud_backup_run actions that only sign in or list (an operator is waiting).
-_INTERACTIVE_CLOUD = frozenset({"connect", "libraries"})
+_INTERACTIVE_CLOUD = frozenset({"connect", "libraries", "check"})
+_CLOUD_RUNS = frozenset(
+    {"cloud_backup_run", "cloud_drive_run", "cloud_dav_run", "cloud_notes_export"}
+)
 
 # Message types other than "command" that are change actions.
 _GATED_MESSAGE_TYPES = frozenset({"update_request"})
@@ -199,9 +208,7 @@ def is_window_gated(message_type: str, message_data: Optional[str]) -> bool:
         return False  # a check-mode run reports drift and changes nothing
     if command_type == "backup_run" and params.get("action") in _READ_ONLY_BACKUP:
         return False  # lists, measures or verifies; changes nothing
-    if command_type == "cloud_backup_run" and params.get("action") in (
-        _INTERACTIVE_CLOUD
-    ):
+    if command_type in _CLOUD_RUNS and params.get("action") in _INTERACTIVE_CLOUD:
         return False  # a sign-in someone is typing a code for right now
     if command_type == "offsite_cloud_run" and params.get("action") == "check":
         return False  # proves the credentials; changes nothing on the host

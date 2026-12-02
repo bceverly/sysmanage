@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import cloud_backup_jobs as cloud
+from backend.services import cloud_backup_kind_views as kind_views
 from backend.services import cloud_backup_tick as tick
 from backend.services.agent_capability_service import get_capability_report
 
@@ -30,6 +31,7 @@ def run_dict(run: models.CloudBackupRun) -> Dict[str, Any]:
     return {
         "id": str(run.id),
         "account_id": str(run.account_id) if run.account_id else None,
+        "kind": run.kind,
         "action": run.action,
         "status": run.status,
         "queued_at": _iso(run.queued_at),
@@ -53,6 +55,7 @@ def run_dict(run: models.CloudBackupRun) -> Dict[str, Any]:
 def _current_run(db: Session, account_id) -> Optional[models.CloudBackupRun]:
     return (
         db.query(models.CloudBackupRun)
+        .filter(models.CloudBackupRun.kind.is_(None))
         .filter(
             models.CloudBackupRun.account_id == account_id,
             models.CloudBackupRun.status.in_(cloud.PENDING),
@@ -65,6 +68,7 @@ def _current_run(db: Session, account_id) -> Optional[models.CloudBackupRun]:
 def _last_run(db: Session, account_id) -> Optional[models.CloudBackupRun]:
     return (
         db.query(models.CloudBackupRun)
+        .filter(models.CloudBackupRun.kind.is_(None))
         .filter(
             models.CloudBackupRun.account_id == account_id,
             models.CloudBackupRun.action.in_(cloud.TRANSFER_ACTIONS),
@@ -121,6 +125,10 @@ def account_dict(db: Session, account: models.CloudBackupAccount) -> Dict[str, A
         "session_expiring": tick.expiring(account, now),
         "last_good_at": _iso(account.last_good_at),
         "last_full_at": _iso(account.last_full_at),
+        "app_password_set": bool(account.app_password_ref),
+        "app_password_set_at": _iso(account.app_password_set_at),
+        # 27.5: Drive, Contacts, Calendars and Notes; None for one that is off.
+        "kinds": kind_views.kinds_dict(db, account),
         "photos_local": account.photos_local,
         "bytes_local": account.bytes_local,
         "run_requested": account.run_requested_at is not None,
@@ -189,6 +197,12 @@ def overview(db: Session) -> Dict[str, Any]:
         "support": _support(host),
         "enable": _enable_dict(cloud.enable_row(db, target.id)),
         "enabled": cloud.enabled(db, target.id),
+        # 27.5: whether the storage host can run Drive and Contacts /
+        # Calendars, what Enable installed for them, and the Macs that can
+        # export Notes.
+        "kind_support": kind_views.storage_support(host),
+        "tools": kind_views.tools(cloud.enable_row(db, target.id)),
+        "notes_macs": kind_views.notes_macs(db),
         "accounts": [account_dict(db, a) for a in accounts(db, target.id)],
     }
 
@@ -234,4 +248,5 @@ def summary(db: Session) -> Dict[str, Any]:
             counts["ok"] += 1
         if word != cloud.NEEDS_SIGN_IN and tick.expiring(account, now):
             counts["expiring"] += 1
+        kind_views.kind_counts(db, account, counts)
     return counts

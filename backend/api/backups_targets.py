@@ -38,6 +38,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import backup_jobs as jobs
+from backend.services import backup_quota
 from backend.services import backup_moves as moves
 from backend.services import backup_storage_status as storage_fs
 from backend.services import backup_targets as targets
@@ -207,6 +208,7 @@ def update_target(
 ) -> Dict[str, Any]:
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     target = _target_or_404(db, target_id)
+    backup_quota.refuse_pool_edit(target, body)  # the operator's paths (27.4)
     storage_id = _validate_target(db, body)
     targets.refuse_clash(db, body, own_id=target.id)
     moved = (str(target.storage_host_id or ""), target.storage_path) != (
@@ -247,6 +249,7 @@ def delete_target(
 ) -> Dict[str, Any]:
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     target = _target_or_404(db, target_id)
+    backup_quota.refuse_pool_delete(target)  # the operator removes it (27.4)
     used = targets.in_use(db, target)
     if used["hosts"]:
         raise HTTPException(

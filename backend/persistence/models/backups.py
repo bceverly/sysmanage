@@ -128,6 +128,11 @@ class BackupTarget(Base):
     # another storage host, which the copies can be added to but never
     # deleted from.
     replica_target_id = Column(GUID(), nullable=True)
+    # Multi-tenancy (q129, 27.4): the operator's backup storage pool this
+    # target is the tenant's directory on -- a soft reference to
+    # registry_backup_pool (another partition).  Its paths are the
+    # operator's; NULL = the tenant's own storage.
+    pool_id = Column(GUID(), nullable=True)
     created_at = Column(DateTime, nullable=False)
     created_by = Column(String(255), nullable=True)
     updated_at = Column(DateTime, nullable=False)
@@ -513,6 +518,10 @@ class BackupFleetRestore(Base):
     created_at = Column(DateTime, nullable=False)
     approved_by = Column(String(255), nullable=True)
     finished_at = Column(DateTime, nullable=True)
+    # None / "restore": the paths restored on each host; "rebuild": each host
+    # rebuilt over PXE onto its own machine (q126recovery).
+    mode = Column(String(16), nullable=True)
+    install_source_id = Column(GUID(), nullable=True)
     targets = relationship(
         "BackupFleetRestoreTarget",
         back_populates="job",
@@ -548,6 +557,7 @@ class BackupFleetRestoreTarget(Base):
     position = Column(Integer, nullable=True)
     snapshot = Column(String(255), nullable=True)
     run_id = Column(GUID(), nullable=True)
+    recovery_id = Column(GUID(), nullable=True)  # a rebuild's (q126recovery)
     message = Column(String(500), nullable=True)
     started_at = Column(DateTime, nullable=True)
     finished_at = Column(DateTime, nullable=True)

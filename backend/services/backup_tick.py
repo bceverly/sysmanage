@@ -41,11 +41,13 @@ from sqlalchemy.orm import Session
 
 from backend.persistence import models
 from backend.persistence.partitions import iter_host_databases
-from backend.persistence.tenant_context import tenant_scope
+from backend.persistence.tenant_context import get_active_tenant, tenant_scope
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_escrow
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy
+from backend.services import backup_quota as quota
+from backend.services import tenant_key_vault
 from backend.services import backup_reach as reach
 from backend.services import backup_moves
 from backend.services import backup_replicas
@@ -260,6 +262,13 @@ def _maybe_capture(db, policy, target, host, now: datetime) -> bool:
     due = capture_due_at(db, policy)
     if due is not None and due > now:
         return False
+    # The operator's pool (27.4): over quota past the grace period, new
+    # captures stop (announced by backup_quota.meter); encrypted first.
+    if quota.captures_blocked(db, policy, now):
+        logger.info("Backup capture for host %s held: over quota", host.id)
+        return False
+    if quota.encrypt_first(db, policy, host):
+        return False  # the new, encrypted repository's job files go first
     if running_captures(db, target.id) >= max(1, target.max_concurrent or 1):
         logger.info("Backup capture for host %s waits: target is at capacity", host.id)
         return False
@@ -407,6 +416,10 @@ def _start_requested_on(db: Session, target, actor: str) -> int:
         if jobs.pending(db, policy.id, "capture"):
             policy.capture_requested_at = None  # already running: satisfied
             continue
+        if quota.captures_blocked(db, policy):
+            logger.error("Backup now for policy %s dropped: over quota", policy.id)
+            policy.capture_requested_at = None
+            continue
         if started >= free:
             break
         jobs.queue_run(db, policy, host.id, "capture", actor)
@@ -438,6 +451,9 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
     capture, scheduled or manual.
     """
     now = now or jobs.now()
+    # Multi-tenancy (27.4): this tenant's backup keys into its own OpenBAO
+    # mount, a few a pass (commits before deleting an old copy).
+    tenant_key_vault.migrate(db)
     fail_stuck(db, now)
     fail_undeliverable(db, now)
     removed = jobs.prune_run_history(db, now)
@@ -447,6 +463,8 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
     default = jobs.default_target(db)
     if default is None:
         return 0
+    # The operator's pool (27.4): this tenant's usage against its quota.
+    quota.meter(db, now, get_active_tenant())
     # Tag policies first (Pro+ 24.6): a host tagged since the last pass gets
     # its policy, and its job files, on this same pass.
     tag_policies.resolve(db)
@@ -468,6 +486,10 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
     from backend.services import backup_fleet_restore  # noqa: PLC0415
 
     backup_fleet_restore.tick(db, now)
+    # Recoveries (27.2): restores elsewhere, clones, rebuilds and drills.
+    from backend.services import backup_recovery_hooks  # noqa: PLC0415
+
+    backup_recovery_hooks.tick(db, now)
     return queued + reach_checks(db, now)
 
 

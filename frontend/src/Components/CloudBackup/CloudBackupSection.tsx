@@ -5,7 +5,9 @@
 // Cloud backup on the Backups page (ROADMAP 24.12, Community): iCloud Photos
 // downloaded to the backup storage by the target's storage host.  Enable it
 // once, then add accounts, sign each in (Connect, then the two-factor code)
-// and let the schedule run.  Hidden on an air-gapped server.
+// and let the schedule run.  Hidden on an air-gapped server.  Since 27.5 each
+// account also brings home iCloud Drive, Contacts, Calendars and Notes, each
+// turned on on its own (CloudKindsPanel).
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -23,10 +25,16 @@ import { apiDetail, formatBytes, formatTime } from '../Backups/backupLabels';
 import CloudAccountDialog from './CloudAccountDialog';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudEnablePanel from './CloudEnablePanel';
+import CloudKindsPanel from './CloudKindsPanel';
 import { accountStatusColor, accountStatusLabel, actionLabel, reasonText } from './cloudBackupLabels';
 
-const busyStatus = (account: CloudAccount): boolean =>
+const photosBusy = (account: CloudAccount): boolean =>
     account.status === 'running' || account.status === 'waiting_code';
+
+// Anything of the account's running: the page then refreshes faster.
+const busyStatus = (account: CloudAccount): boolean =>
+    photosBusy(account)
+    || Object.values(account.kinds ?? {}).some(kind => kind?.status === 'running' || kind?.status === 'waiting_code');
 
 const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ onError }) => {
     const { t } = useTranslation();
@@ -99,7 +107,8 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
                             </TableHead>
                             <TableBody>
                                 {data.accounts.map(account => (
-                                    <CloudAccountRow key={account.id} account={account} canManage={canManage}
+                                    <React.Fragment key={account.id}>
+                                    <CloudAccountRow account={account} canManage={canManage}
                                         onConnect={() => void act(() => connectCloudAccount(account.id),
                                             t('cloudBackup.account.connectFailed', 'The sign-in could not be started.'))}
                                         onRun={() => void act(() => runCloudAccountNow(account.id),
@@ -108,6 +117,13 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
                                             t('cloudBackup.account.librariesFailed', 'The libraries could not be listed.'))}
                                         onCode={() => setCodeFor(account)} onEdit={() => setEditing(account)}
                                         onDelete={() => setDeleting(account)} />
+                                    <TableRow>
+                                        <TableCell colSpan={6} sx={{ pt: 0 }}>
+                                            <CloudKindsPanel account={account} data={data} canManage={canManage}
+                                                act={act} onChanged={() => void load()} />
+                                        </TableCell>
+                                    </TableRow>
+                                    </React.Fragment>
                                 ))}
                             </TableBody>
                         </Table>
@@ -150,7 +166,7 @@ interface RowProps {
 const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, onRun, onLibraries, onCode, onEdit, onDelete }) => {
     const { t } = useTranslation();
     const run = account.current_run ?? account.last_run;
-    const busy = busyStatus(account);
+    const busy = photosBusy(account);
     const signedIn = account.session_created_at !== null;
     const problem = account.status === 'needs_sign_in' || account.status === 'failed';
     const progress = account.current_run?.progress;
@@ -161,6 +177,11 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                 <Typography variant="caption" color="text.secondary">
                     {t('cloudBackup.table.identity', '{{appleId}}, library {{library}}', { appleId: account.apple_id, library: account.library })}
                 </Typography>
+                {account.kinds && (
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        {t('cloudBackup.kind.photosLine', 'Photos')}
+                    </Typography>
+                )}
             </TableCell>
             <TableCell>
                 <Chip size="small" color={accountStatusColor(account.status)} label={accountStatusLabel(t, account.status)} />

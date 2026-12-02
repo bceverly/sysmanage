@@ -53,6 +53,9 @@ export type TargetWarning =
   | "storage_drive_warning"
   | "storage_space_critical"
   | "storage_space_low"
+  | "quota_near"
+  | "quota_over"
+  | "quota_blocked"
   | `audit_${string}`;
 
 /** One storage-audit finding summarized over the target's repositories. */
@@ -139,8 +142,29 @@ export interface ProxyBandwidth {
   reason?: 'unlicensed' | 'storage_too_old';
 }
 
+/** A tenant's quota on the operator's backup storage pool (multi-tenancy). */
+export interface TargetQuota {
+  quota_bytes: number | null;
+  used_bytes: number | null;
+  percent: number | null;
+  /** ok, near, over (in the grace period), blocked; null without the engine. */
+  state: "ok" | "near" | "over" | "blocked" | "unknown" | null;
+  over_since: string | null;
+  /** When new backups stop, while over the quota. */
+  blocks_at: string | null;
+  /** The plan's minimum snapshots every prune keeps. */
+  min_keep_last: number | null;
+  alert_percent: number;
+  grace_days: number;
+  metered_at: string | null;
+}
+
 export interface BackupTarget {
   transport?: TargetTransport;
+  /** The operator's backup storage pool this target is on; its paths are the
+   *  operator's.  Null for the tenant's own storage. */
+  pool_id?: string | null;
+  quota?: TargetQuota | null;
   proxy_bandwidth?: ProxyBandwidth;
   id: string;
   name: string;

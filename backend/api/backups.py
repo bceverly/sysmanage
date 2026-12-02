@@ -54,6 +54,7 @@ from backend.services import backup_server
 from backend.api import backups_restore_flow as restore_flow
 from backend.services import backup_four_eyes as four_eyes
 from backend.services import backup_jobs as jobs
+from backend.services import backup_quota
 from backend.services import backup_moves as moves
 from backend.services import backup_package_restore as package_restore
 from backend.services import backup_reach as reach
@@ -366,6 +367,7 @@ def save_policy(db, current_user, host, body: PolicyBody, mark=None) -> Dict[str
     policy = _policy_of(db, host)
     # Its target: the one named, else the one it has, else the default (27.3).
     target = targets.chosen(db, body.target_id, jobs.target_of(db, policy))
+    backup_quota.refuse_below_floor(db, target, body.keep_last)  # the plan's (27.4)
     # A host with backups elsewhere moves by copy, then switch: its policy
     # stays on its target until the copy is checked (27.3).
     move = moves.plan(db, policy, host, target, current_user.userid)
@@ -489,6 +491,8 @@ def backup_now(
     policy = _ready_policy(db, host, host_ack=action != jobs.PREPARE)
     if _RUNNABLE[action] == "host":
         reach.refuse_if_blocked(db, host)
+    if action == "capture":  # over the pool's quota past its grace (27.4)
+        backup_quota.refuse_capture(db, policy)
     if action == "repack" and jobs.encrypted(policy):
         # Rewriting packs needs the secret key, which the storage host never
         # holds (Pro+ backup_engine: it stays keyless).
@@ -530,6 +534,8 @@ def _bulk_skip_reason(db: Session, host: Optional[models.Host]) -> Optional[str]
         return "not_configured"
     if jobs.pending(db, policy.id, "capture"):
         return "running"
+    if backup_quota.captures_blocked(db, policy):
+        return "over_quota"
     return reach.UNREACHABLE if reach.blocked(db, host) else None
 
 

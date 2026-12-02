@@ -38,6 +38,7 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import queue_clock
+from backend.services import tenant_key_vault, tenant_secret_scope
 
 logger = logging.getLogger(__name__)
 
@@ -68,13 +69,14 @@ def _tenant_scope() -> str:
     return str(tenant) if tenant else "server"
 
 
-def _vault(vault=None):
+def _vault(vault=None, reference=None):
+    """The client for one call: the caller's, else the tenant's own mount
+    (27.4) -- for ``reference`` the one that may read it, else for writing."""
     if vault is not None:
         return vault
-    # pylint: disable=import-outside-toplevel
-    from backend.services.vault_service import VaultService  # noqa: PLC0415
-
-    return VaultService()
+    if reference:
+        return tenant_key_vault.vault_for_reference(reference)
+    return tenant_key_vault.vault_for_writes()
 
 
 def _store(name: str, text: str, vault=None) -> str:
@@ -93,7 +95,17 @@ def _store(name: str, text: str, vault=None) -> str:
 def _read(reference: Optional[str], vault=None) -> str:
     if not reference:
         raise SecretRefused(409, _("This off-site copy has no secret in OpenBAO"))
-    stored = _vault(vault).retrieve_secret(reference)
+    if tenant_secret_scope.is_foreign(reference):  # keys per tenant (27.4)
+        raise SecretRefused(
+            403, _("This backup key belongs to another tenant and cannot be released")
+        )
+    try:  # the tenant's own mount with its own token, or a key from before
+        client = _vault(vault, reference=reference)
+    except (tenant_key_vault.KeyVaultRefused, tenant_secret_scope.ForeignSecret) as no:
+        raise SecretRefused(
+            403, _("This backup key belongs to another tenant and cannot be released")
+        ) from no
+    stored = client.retrieve_secret(reference)
     content = stored.get("content") if isinstance(stored, dict) else None
     if not isinstance(content, str) or not content:
         raise SecretRefused(503, _("OpenBAO does not hold this off-site copy's secret"))
@@ -105,7 +117,7 @@ def delete(reference: Optional[str], vault=None) -> None:
     if not reference:
         return
     try:
-        _vault(vault).delete_secret(reference)
+        _vault(vault, reference=reference).delete_secret(reference)
     except Exception as error:  # pylint: disable=broad-exception-caught
         logger.warning("Could not delete an off-site copy's OpenBAO entry: %s", error)
 

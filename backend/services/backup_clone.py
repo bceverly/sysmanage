@@ -36,11 +36,17 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy as proxy
+from backend.services import backup_recovery as recovery
 
 logger = logging.getLogger(__name__)
 
 ACTION = "clone"
 KIND = "clone"
+CAPTURING = "capturing"
+SEEDING = "seeding"
+BUILDING = "building"
+# A clone's VM installs from the seed and enrolls within this many hours.
+BUILD_HOURS = 6
 ABILITY = "clone_vm"
 OPS_ENGINE = "backup_ops_engine"
 VIRT_ENGINE = "virtualization_engine"
@@ -241,11 +247,77 @@ def _enrollment_token(hypervisor: models.Host) -> Optional[str]:
 
 def perform(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     db: Session, actor: str, host: models.Host, body: Dict[str, Any],
-    approved_by: Optional[str] = None,
+    approved_by: Optional[str] = None, kind: str = recovery.CLONE,
 ) -> models.BackupRun:  # fmt: skip
     """Queue the storage host's half of the clone (checked again: things may
-    have changed while a request waited for its approver)."""
+    have changed while a request waited for its approver), and record it as
+    a recovery of ``kind`` (a clone, a migration's clone or a drill)."""
     policy, target, storage, hypervisor = check(db, host, body)
+    run = _queue_clone(db, actor, host, body, approved_by,
+                       (policy, target, storage, hypervisor))  # fmt: skip
+    recovery.create(
+        db, kind, host, state=SEEDING, requested_by=actor, policy_id=policy.id,
+        target_host_id=hypervisor.id, snapshot=body["snapshot"], name=body["name"],
+        run_id=run.id, approved_by=approved_by,
+        source_action=body.get("source_action") or recovery.LEAVE,
+        options={"network": body.get("network") or DEFAULT_NETWORK,
+                 "wipe_source_id": body.get("wipe_source_id")},
+    )  # fmt: skip
+    return run
+
+
+def migrate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session, actor: str, host: models.Host, body: Dict[str, Any],
+    approved_by: Optional[str] = None,
+) -> models.BackupRecovery:  # fmt: skip
+    """A live host to a virtual machine: a fresh capture first (asked for
+    as "Back up now" is, within the target's concurrency), then the clone
+    of that snapshot."""
+    policy, _target, _storage, hypervisor = check(db, host, body)
+    policy.capture_requested_at = policy.capture_requested_at or jobs.now()
+    kept = {k: v for k, v in body.items() if k != "snapshot"}
+    return recovery.create(
+        db, recovery.MIGRATE, host, state=CAPTURING, requested_by=actor,
+        policy_id=policy.id, target_host_id=hypervisor.id, name=body["name"],
+        approved_by=approved_by,
+        source_action=body.get("source_action") or recovery.LEAVE,
+        options={"network": body.get("network") or DEFAULT_NETWORK,
+                 "wipe_source_id": body.get("wipe_source_id"), "clone": kept},
+    )  # fmt: skip
+
+
+def _captured(db: Session, rec) -> None:
+    """The migration's fresh capture: clone it once it is in."""
+    run = (
+        db.query(models.BackupRun)
+        .filter(models.BackupRun.policy_id == rec.policy_id,
+                models.BackupRun.action == "capture",
+                models.BackupRun.queued_at >= rec.created_at)
+        .order_by(models.BackupRun.queued_at.desc())
+        .first()
+    )  # fmt: skip
+    if run is None or run.status in jobs.PENDING:
+        return
+    host = db.get(models.Host, rec.source_host_id)
+    if run.status not in jobs.GOOD_CAPTURE or not run.snapshot or host is None:
+        recovery.fail(rec, run.message or f"The fresh capture ended {run.status}")
+        return
+    body = dict(recovery.options(rec).get("clone") or {}, snapshot=run.snapshot)
+    try:
+        queued = _queue_clone(db, rec.requested_by, host, body, rec.approved_by,
+                              check(db, host, body))  # fmt: skip
+    except CloneRefused as refused:
+        recovery.fail(rec, f"The clone could not start: {refused.code}")
+        return
+    rec.run_id, rec.snapshot = queued.id, run.snapshot
+    recovery.move(rec, SEEDING)
+
+
+def _queue_clone(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session, actor: str, host: models.Host, body: Dict[str, Any],
+    approved_by: Optional[str], checked,
+) -> models.BackupRun:  # fmt: skip
+    policy, target, storage, hypervisor = checked
     run_id = str(uuid.uuid4())
     client = f"clone-{run_id}"
     enroll = {"auto_approve_token": str(uuid.uuid4())}
@@ -275,6 +347,8 @@ def perform(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         "network": body.get("network") or DEFAULT_NETWORK,
         "iso_url": body.get("iso_url") or iso_url(host),
         "approved_by": approved_by,
+        # A drill's sandbox on the hypervisor's isolated drill network.
+        "isolated": bool(body.get("isolated")),
     }
     run = jobs._queue(  # pylint: disable=protected-access
         db, policy, storage.id, ACTION, jobs.CommandType.BACKUP_RUN, params, actor,
@@ -307,7 +381,7 @@ def _strip_seed(run: models.BackupRun, result: Dict[str, Any]) -> None:
     run.parameters = json.dumps(params)
 
 
-def _child(run, params, hypervisor, source) -> models.HostChild:
+def _child(params, hypervisor, source) -> models.HostChild:
     now = jobs.now()
     return models.HostChild(
         parent_host_id=hypervisor.id,
@@ -324,6 +398,42 @@ def _child(run, params, hypervisor, source) -> models.HostChild:
     )
 
 
+def _drill_network(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session, virt, run, rec, params: Dict[str, Any], result: Dict[str, Any], source
+) -> Optional[Dict[str, Any]]:
+    """A drill's sandbox: its own network and its allow-list (storage proxy,
+    the source's package sources, SysManage server), or None -- the drill
+    failed, never put on an open network."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_drill_net as drill_net
+
+    why = None
+    if not hasattr(virt, "drill_plan_parts"):
+        why = ("The virtualization engine cannot fence a drill's network; update it, "
+               "or name a network for the drill")  # fmt: skip
+    else:
+        policy = db.get(models.BackupPolicy, rec.policy_id)
+        try:
+            server = (result.get("clone") or {}).get("server_url")
+            allow, dns, report = drill_net.allow_list(
+                drill_net.wanted(db, source, policy, server)
+            )
+        except drill_net.DrillNetRefused as refused:
+            why = str(refused)
+        else:
+            drill_id = uuid.UUID(str(rec.id)).hex
+            mode = drill_net.dns_mode(db.get(models.Host, rec.target_host_id))
+            drill_net.record(run, allow, dns, mode, report)
+            recovery.set_option(rec, drill_network=True, drill_dns=dns, drill_applied=allow,
+                                drill_dns_mode=mode, drill_hypervisor="kvm")  # fmt: skip
+            return {"isolated": True, "drill_id": drill_id, "allow": allow, "dns": dns,
+                    "dns_sets": mode == drill_net.NFTSET,
+                    "network": virt.drill_network_name(drill_id)}  # fmt: skip
+    recovery.fail(rec, why)
+    logger.error("Drill clone run %s: %s", run.id, why)
+    return None
+
+
 def after_clone(
     db: Session, run: models.BackupRun, _policy, result: Dict[str, Any]
 ) -> None:
@@ -332,6 +442,17 @@ def after_clone(
     params = _params(run)
     seed = (result.get("clone") or {}).get("seed") if run.status == "ok" else None
     vm = (result.get("clone") or {}).get("vm")
+    rec = recovery.by_run(db, run.id)
+    if (result.get("clone") or {}).get("target") == "metal" or params.get(
+        "target"
+    ) == "metal":
+        # A rebuild over PXE: the provisioning engine serves the seed.
+        # pylint: disable-next=import-outside-toplevel
+        from backend.services import backup_pxe
+
+        _strip_seed(run, result)
+        backup_pxe.after_seed(db, run, rec, seed)
+        return
     eng = engines()
     hypervisor = db.get(models.Host, jobs.as_uuid(params.get("hypervisor_host_id")))
     source = db.get(models.Host, jobs.as_uuid(params.get("source_host_id")))
@@ -344,15 +465,28 @@ def after_clone(
             run.status,
             run.message,
         )
+        if rec is not None:
+            recovery.fail(rec, run.message or f"The clone ended {run.status} "
+                                              "without a virtual machine to make")  # fmt: skip
         return
     virt = eng[1]
+    network = params.get("network") or DEFAULT_NETWORK
+    extra: Dict[str, Any] = {}
+    if params.get("isolated"):
+        extra = _drill_network(db, virt, run, rec, params, result, source)
+        if extra is None:
+            return
+        network = extra.pop("network")
     plan = virt.build_kvm_clone_plan(virt.KvmCloneRequest(
         vm_name=params["name"], seed=seed, iso_url=params.get("iso_url"), mac=params["mac"],
-        network=params.get("network") or DEFAULT_NETWORK, **shape,
+        network=network, **shape, **extra,
     ))  # fmt: skip
-    child = _child(run, params, hypervisor, source)
+    child = _child(params, hypervisor, source)
     db.add(child)
     db.flush()
+    if rec is not None:
+        rec.child_id = child.id
+        recovery.move(rec, BUILDING)
     # pylint: disable-next=import-outside-toplevel
     from backend.services.proplus_dispatch import (
         enqueue_apply_plan,
@@ -374,3 +508,42 @@ def after_clone(
         params["name"],
         hypervisor.fqdn,
     )
+
+
+# --- the copy enrolls ---------------------------------------------------------
+
+
+def _advance(db: Session, rec, now) -> None:
+    """Building: the copy has enrolled once its child host links to a host.
+    A drill then probes it; anything else goes on to the source."""
+    if rec.state in (CAPTURING, SEEDING):
+        if rec.state == CAPTURING:
+            _captured(db, rec)
+        if rec.state in (CAPTURING, SEEDING) and recovery.overdue(rec, now):
+            recovery.fail(rec, "The storage host did not answer the clone")
+        return
+    child = db.get(models.HostChild, rec.child_id) if rec.child_id else None
+    if child is None:
+        recovery.fail(rec, "The virtual machine's record is gone")
+        return
+    if child.status in ("error", "failed"):
+        recovery.fail(rec, getattr(child, "error_message", None)
+                      or "The virtual machine could not be made")  # fmt: skip
+        return
+    if child.child_host_id:
+        rec.new_host_id = child.child_host_id
+        if rec.kind == recovery.DRILL:
+            # pylint: disable-next=import-outside-toplevel
+            from backend.services import backup_drill
+
+            backup_drill.probe(db, rec)
+            return
+        recovery.new_host_up(db, rec)
+        return
+    if recovery.overdue(rec, now, BUILD_HOURS):
+        recovery.fail(rec, "The new host did not enroll in time")
+
+
+recovery.register(
+    recovery.Steps(states=(CAPTURING, SEEDING, BUILDING), advance=_advance)
+)

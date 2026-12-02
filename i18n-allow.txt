@@ -316,3 +316,12 @@ fr: hostDetail.swap
 backups.cloudCopy.dataset
 backups.cloudCopy.region
 backups.cloudCopy.action.upload
+
+# --- iCloud backup kinds: Apple's product name, and words French shares -------
+# "iCloud Drive" is Apple's name in every locale; French uses Contacts, Notes and
+# Photos as Apple's own app names, and "version" is the same word.
+cloudBackup.kind.drive
+cloudBackup.kind.contacts
+cloudBackup.kind.notes
+cloudBackup.kind.photosLine
+cloudBackup.enable.toolOn

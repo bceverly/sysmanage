@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
-from backend.services import backup_clone, backup_drift
+from backend.services import backup_drift, backup_recovery_hooks
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_host_reply as host_reply
 from backend.services import backup_jobs as jobs
@@ -851,7 +851,7 @@ def _after_prepare(db: Session, run: models.BackupRun, _policy_row, _result) -> 
 
 
 _AFTER = {
-    "clone": backup_clone.after_clone,
+    **backup_recovery_hooks.AFTER,  # clone, restore elsewhere, drill (27.2)
     "diff": backup_drift.after_diff,
     "prepare": _after_prepare,
     "sign": _after_sign,

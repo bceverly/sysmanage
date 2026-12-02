@@ -32,7 +32,7 @@ const INSTALLING = 'apply_updates';
 const UpdateWaitingPill: React.FC<{ waiting: UpdateWaiting }> = ({ waiting }) => {
   const { t, i18n } = useTranslation();
   const running = waiting.running;
-  if (running && running.command_type === INSTALLING) {
+  if (running?.command_type === INSTALLING) {
     return (
       <Tooltip title={t('updates.waiting.installingHint', 'This host is installing updates now.')}>
         <span className="updates__status-pill pending" data-testid="update-waiting-pill">

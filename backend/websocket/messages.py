@@ -189,6 +189,11 @@ class CommandType(str, Enum):
     CLOUD_BACKUP_ENABLE = "cloud_backup_enable"
     CLOUD_BACKUP_RUN = "cloud_backup_run"
     CLOUD_BACKUP_REMOVE = "cloud_backup_remove"
+    # 27.5 more of iCloud: Drive by rclone and Contacts / Calendars by
+    # vdirsyncer on the storage host, Notes exported on a managed Mac.
+    CLOUD_DRIVE_RUN = "cloud_drive_run"
+    CLOUD_DAV_RUN = "cloud_dav_run"
+    CLOUD_NOTES_EXPORT = "cloud_notes_export"
     # 27.3 the off-site cloud copy on the storage host: check, upload, restore.
     OFFSITE_CLOUD_RUN = "offsite_cloud_run"
     CHECK_REBOOT_STATUS = "check_reboot_status"

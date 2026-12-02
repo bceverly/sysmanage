@@ -16,10 +16,12 @@ import { useTranslation } from 'react-i18next';
 
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -28,6 +30,7 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { CloneOptions, cloneToVm, getCloneOptions } from '../../Services/backupClone';
 import { apiDetail } from './backupLabels';
+import SourceActionFields, { SourceAction } from './SourceActionFields';
 
 const NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -47,6 +50,8 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
   const [memory, setMemory] = useState('');
   const [vcpus, setVcpus] = useState('');
   const [network, setNetwork] = useState('default');
+  const [after, setAfter] = useState<SourceAction>({ action: 'leave', wipeSourceId: '' });
+  const [fresh, setFresh] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -73,6 +78,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
       const answer = await cloneToVm(hostId, {
         snapshot, hypervisor_host_id: hypervisor, name: name.trim(), network: network.trim() || null,
         memory_mib: optionalNumber(memory), vcpus: optionalNumber(vcpus),
+        source_action: after.action, wipe_source_id: after.wipeSourceId || null, fresh_capture: fresh,
       });
       setDone(answer.status === 'awaiting_approval'
         ? t('backups.clone.held', 'The clone waits for a second person with the Restore Files role to approve it.')
@@ -83,7 +89,8 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
     }
   };
   const nameOk = NAME.test(name.trim());
-  const ready = !!options?.available && !!snapshot && !!hypervisor && nameOk && !done;
+  const ready = !!options?.available && !!snapshot && !!hypervisor && nameOk && !done
+    && (after.action !== 'wipe' || !!after.wipeSourceId);
   return (
     <>
       <Button size="small" onClick={() => setOpen(true)}>{t('backups.clone.button', 'Clone to a virtual machine')}</Button>
@@ -126,6 +133,9 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
                 <TextField label={t('backups.clone.network', 'Network')} value={network}
                   onChange={(e) => setNetwork(e.target.value)}
                   helperText={t('backups.clone.networkHelp', 'A libvirt network on the hypervisor host, or bridge:NAME. The new host must reach the storage host and SysManage from it.')} />
+                <FormControlLabel control={<Checkbox checked={fresh} onChange={(e) => setFresh(e.target.checked)} />}
+                  label={t('backups.clone.fresh', 'Migrate: take a fresh backup of {{host}} first and clone that', { host: fqdn })} />
+                <SourceActionFields hostId={hostId} fqdn={fqdn} value={after} onChange={setAfter} />
               </Stack>
             )}
             {error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}

@@ -426,6 +426,7 @@ class TestHostResponseFormat:
             mock_session.query.return_value.filter.return_value.first.side_effect = [
                 mock_user,
                 mock_host,
+                None,  # no Ubuntu Pro / Livepatch row (reboot_context)
             ]
 
             ctx = create_mock_session_context(mock_session)

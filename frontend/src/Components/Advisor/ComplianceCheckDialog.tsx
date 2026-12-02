@@ -31,10 +31,14 @@ import { useTranslation } from 'react-i18next';
 import { getComplianceResults, type ComplianceCheckResult } from '../../Services/complianceChecks';
 import { copyToClipboard } from '../../utils/clipboard';
 
-// The fix text often carries a command: "Run: chmod og-rwx /etc/ssh/sshd_config".
+// A prefix check, not a regex: a whitespace run followed by ".+" backtracks.
+// A prefix check, not a regex: one with "\\s*(.+)" backtracks.
+const COMMAND_PREFIXES = ['Run:', 'Enable FIPS mode:'];
 const commandOf = (text: string): string | null => {
-    const match = /^(?:Run|Enable FIPS mode):\s*(.+)$/.exec(text.trim());
-    return match ? match[1].trim() : null;
+    const trimmed = text.trim();
+    const prefix = COMMAND_PREFIXES.find((p) => trimmed.startsWith(p));
+    const command = prefix ? trimmed.slice(prefix.length).trim() : '';
+    return command || null;
 };
 
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (

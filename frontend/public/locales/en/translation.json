@@ -545,7 +545,8 @@
     "unknown": "Unknown",
     "update": "Update",
     "view": "View",
-    "yes": "Yes"
+    "yes": "Yes",
+    "remove": "Remove"
   },
   "compliance": {
     "compliant": "Compliant",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "Not supported on this OS",
       "noNfsv4Client": "This OS has no NFSv4 client",
       "missingNfsClient": "Install the NFS client",
-      "storageUnreachable": "Cannot reach the backup storage"
+      "storageUnreachable": "Cannot reach the backup storage",
+      "overQuota": "Over the storage quota"
     },
     "restore": {
       "confirm": "Restore to staging",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "Change bandwidth limits",
       "details": "Details",
       "location": "Location (optional)",
-      "locationHelp": "Where it is: a site, room or building."
+      "locationHelp": "Where it is: a site, room or building.",
+      "poolLocked": "Set by your provider's storage pool; it cannot be changed."
     },
     "title": "Backups",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "Not sealed since the last backup: {{hosts}}",
       "storageDriveFailed": "The storage host reports a failed drive or array ({{names}}): every host's backups are at risk. Replace it, or move the backups.",
       "storageDriveWarning": "The storage host reports a drive, array or pool in warning ({{names}}). See Hardware Health.",
-      "storageSpace": "The storage path's filesystem is {{percent}}% full ({{free}} free): backups stop when it is full. Lower \"Snapshots to keep\", leave more out, or add space."
+      "storageSpace": "The storage path's filesystem is {{percent}}% full ({{free}} free): backups stop when it is full. Lower \"Snapshots to keep\", leave more out, or add space.",
+      "quotaBlocked": "Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.",
+      "quotaNear": "Backups here use {{percent}}% of your quota. Lower Snapshots to keep, leave more out, or ask your provider for a larger quota.",
+      "quotaOver": "Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected."
     },
     "storage": {
       "confirmed": "Storage job files confirmed: {{confirmed}} of {{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" over the files of {{count}} hosts",
       "fleetWhat_one": "\"{{name}}\" over the files of {{count}} host",
       "fleetWhat_other": "\"{{name}}\" over the files of {{count}} hosts",
-      "cloneWhat": "A clone, {{name}}, on {{hypervisor}} from {{snapshot}}"
+      "cloneWhat": "A clone, {{name}}, on {{hypervisor}} from {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\": {{count}} hosts rebuilt over PXE",
+      "rebuildWhat": "{{snapshot}} installed over PXE onto {{mac}} as {{name}}",
+      "restoreToWhat": "The whole of {{snapshot}} over every file of {{target}}",
+      "thenShutdown": "(then the old host is shut down)",
+      "thenWipe": "(then the old host is wiped over PXE)"
     },
     "hold": {
       "button": "Legal hold",
@@ -6323,7 +6334,9 @@
         "running": "Running"
       },
       "unsigned": "Restore from unsigned snapshots too",
-      "where": "Restore to"
+      "where": "Restore to",
+      "confirmRebuild": "I understand each host is reinstalled from its snapshot when it next boots from the network",
+      "rebuild": "Rebuild each host over PXE onto its own machine"
     },
     "cloudCopy": {
       "accessKey": "Access key ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "Leave memory and vCPUs empty for the snapshot's own share: at most 8 GiB and 4 vCPUs, never more than the host had. The disks are sized from what the snapshot holds.",
       "network": "Network",
       "networkHelp": "A libvirt network on the hypervisor host, or bridge:NAME. The new host must reach the storage host and SysManage from it.",
-      "start": "Clone"
+      "start": "Clone",
+      "fresh": "Migrate: take a fresh backup of {{host}} first and clone that"
+    },
+    "drill": {
+      "addCheck": "Add a check",
+      "button": "Restore drills",
+      "checks": "Checks (booting and enrolling is always the first)",
+      "enabled": "Run drills on a schedule",
+      "every": "Every (days)",
+      "file": "File",
+      "help": "On this schedule the newest snapshot is cloned into a sandbox virtual machine with a name and identity of its own. Once it boots and enrolls, its agent runs the checks below; the result is this host's restore evidence, and the virtual machine is destroyed afterwards.",
+      "loadFailed": "The drill could not be loaded.",
+      "path": "Path",
+      "port": "Port",
+      "portNumber": "TCP port",
+      "runFailed": "The drill could not be started.",
+      "runNow": "Run a drill now",
+      "saveFailed": "The drill could not be saved.",
+      "saved": "Saved.",
+      "service": "Service",
+      "started": "A drill has started; follow it under Recoveries on the Backups page.",
+      "title": "Restore drills for {{host}}",
+      "unit": "systemd unit",
+      "isolatedPlaceholder": "Isolated drill network",
+      "notIsolated": "This drill is not isolated: the copy joins {{network}}, where it can reach the services of the host it was copied from. Leave the network empty to use the isolated drill network.",
+      "isolatedHelp": "The copy runs on a network of its own that SysManage makes on the hypervisor host, fenced so it can reach only the storage host's restate-proxy, the package sources the copied host itself uses and SysManage, over IPv4 and IPv6: never the LAN or the live services of the host it was copied from. If the fence cannot be put up, the drill does not run."
+    },
+    "rebuild": {
+      "button": "Rebuild over PXE",
+      "failed": "The rebuild could not be started.",
+      "held": "The rebuild waits for a second person with the Restore Files role to approve it.",
+      "help": "The snapshot is installed onto a machine that boots from the network: the storage host writes an installer seed that reads the snapshot through restate-proxy, and SysManage serves it to that one machine by its MAC address. Ubuntu hosts only for now.",
+      "identity": "Rebuild as",
+      "installSource": "Installer the machine boots",
+      "keep": "This host, on new or repaired hardware",
+      "keepHelp": "{{host}} itself, with its own identity: it takes over its own record when it first starts. Not while it still reports in, unless it is rebuilt onto its own machine.",
+      "loadFailed": "What can be rebuilt could not be loaded.",
+      "mac": "Or its MAC address",
+      "machine": "Machine",
+      "new": "A new host: migrate to new hardware",
+      "newHelp": "A new host with a name of its own (a migration to new hardware); {{host}} is untouched until it has reported in.",
+      "noSource": "Add an enabled Ubuntu autoinstall install source under Provisioning first.",
+      "ownMachine": "Its own machine ({{mac}})",
+      "sourceHelp": "The Ubuntu Server release the snapshot was taken on.",
+      "start": "Rebuild",
+      "started": "The storage host is writing the installer seed. Then boot {{mac}} from the network; follow it under Recoveries on the Backups page.",
+      "title": "Rebuild {{host}} over PXE"
+    },
+    "recoveries": {
+      "building": "Installing and enrolling",
+      "cancelFailed": "The recovery could not be canceled.",
+      "canceled": "Canceled",
+      "capturing": "Taking a fresh backup",
+      "done": "Done",
+      "failed": "Failed",
+      "granting": "Granting the restore",
+      "installing": "Installing from the snapshot",
+      "kind": "Kind",
+      "kindClone": "Clone to a virtual machine",
+      "kindDrill": "Restore drill",
+      "kindMigrate": "Migration",
+      "kindRebuild": "Rebuild over PXE",
+      "kindRestoreTo": "Restore to another host",
+      "left": "Left as it is",
+      "notWiped": "Not wiped: it booted from its own disk",
+      "oldHost": "Old host",
+      "onto": "Restored onto",
+      "probing": "Running the drill's checks",
+      "rebooting": "Rebooting",
+      "restoring": "Restoring",
+      "seeding": "Writing the installer seed",
+      "shutDown": "Shut down",
+      "source": "Host",
+      "sourceAction": "Taking the old host out of service",
+      "state": "Step",
+      "title": "Recoveries",
+      "toShutDown": "To be shut down",
+      "toWipe": "To be wiped",
+      "waitingBoot": "Waiting for the machine to boot from the network",
+      "wipeRebooting": "Rebooting into PXE",
+      "wipeRefused": "Not wiped",
+      "wiping": "Being wiped"
+    },
+    "recovery": {
+      "afterHelp": "Done only once the new host has restored and reported in. The new host never takes this host's address while this host is up.",
+      "afterLabel": "Then, with {{host}}",
+      "afterLeave": "Leave it running",
+      "afterShutdown": "Shut it down",
+      "afterWipe": "Wipe it over PXE and enroll it again as a blank host",
+      "sheetCpus": "CPUs",
+      "sheetDisks": "Disks",
+      "sheetMemory": "Memory (MiB)",
+      "sheetNics": "Network",
+      "sheetOs": "Operating system",
+      "wipeHelp": "It reboots and boots {{mac}} from the network; it must be set to boot from the network first, or it comes back from its own disk and is left as it is.",
+      "wipeNoNic": "This host has no active wired network interface with an address, so it cannot be wiped over PXE.",
+      "wipeSource": "Install source to wipe it with"
+    },
+    "restoreTo": {
+      "button": "Restore to another host",
+      "enterpriseNote": "Building a new host for the snapshot, rebuilding over PXE and migrations need SysManage Enterprise.",
+      "failed": "The restore could not be started.",
+      "held": "The restore waits for a second person with the Restore Files role to approve it.",
+      "help": "The whole snapshot is restored onto a host you built and enrolled. That host keeps its own name, identity and network settings, and the packages the snapshot had are put back at their versions. Nothing is done to this host until the other one has restored the snapshot and reported in again.",
+      "loadFailed": "What can be restored could not be loaded.",
+      "noReboot": "Reboot it afterwards (not offered: its disk asks for a passphrase at boot)",
+      "noTarget": "No other active Linux host of the same distribution with a privileged agent is enrolled.",
+      "overwrite": "I understand that every file of the host restored onto is replaced",
+      "packages": "Put back the snapshot's packages at their versions",
+      "reboot": "Reboot it afterwards, for every service to take up its own identity",
+      "shutdown": "Shut {{host}} down once the other host has reported in",
+      "start": "Restore",
+      "started": "The restore has started. Follow it under Recoveries on the Backups page.",
+      "target": "Host to restore onto",
+      "title": "Restore {{host}} to another host",
+      "unsigned": "Restore it even if the snapshot is not signed"
+    },
+    "quota": {
+      "minKeep": "Your plan keeps at least {{n}} snapshots of each host",
+      "noQuota": "{{used}} used, no quota",
+      "provided": "Storage from your provider's pool",
+      "safety": "Restores, browsing, key export and existing snapshots are never blocked.",
+      "state": {
+        "blocked": "Over quota: new backups are blocked",
+        "near": "Near quota",
+        "ok": "Within quota",
+        "over": "Over quota: new backups stop on {{date}}",
+        "unknown": "Usage not reported yet"
+      },
+      "usage": "{{used}} of {{quota}} ({{percent}}%)"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "Enter code",
       "connect": "Connect",
       "runNow": "Run now",
-      "libraries": "List libraries"
+      "libraries": "List libraries",
+      "appPassword": "App-specific password (for Contacts and Calendars)",
+      "appPasswordHelp": "Make one at account.apple.com: Sign-In and Security, App-Specific Passwords. Photos and iCloud Drive need the Apple ID password; Contacts and Calendars need this one. Enter at least one of the two. Kept in OpenBAO, never shown again.",
+      "newAppPassword": "New app-specific password (leave empty to keep the current one)"
     },
     "status": {
       "new": "Not signed in yet",
@@ -6492,7 +6637,9 @@
       "download": "Download",
       "reconcile": "Full pass",
       "libraries": "List libraries",
-      "remove": "Removal"
+      "remove": "Removal",
+      "check": "Check",
+      "export": "Export"
     },
     "reason": {
       "authFailed": "Apple did not accept the sign-in for this account. Check the password, then press Connect and enter the two-factor code.",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "The place for the photos could not be prepared on the storage.",
       "unknown": "The job did not finish. The details below say why.",
       "appleBusy": "Apple kept refusing downloads for this account, so SysManage stopped trying. Nothing is lost: press Run now to carry on.",
-      "appleIndexing": "Apple was still preparing this library for download every time SysManage tried, so it stopped trying. Nothing is wrong: press Run now to try again."
+      "appleIndexing": "Apple was still preparing this library for download every time SysManage tried, so it stopped trying. Nothing is wrong: press Run now to try again.",
+      "appPasswordRejected": "iCloud did not accept the app-specific password. Make a new one at account.apple.com (Sign-In and Security, App-Specific Passwords) and enter it with Edit.",
+      "fullDiskAccess": "macOS keeps Notes private, so the SysManage agent on that Mac needs Full Disk Access. On the Mac, open System Settings, Privacy & Security, Full Disk Access, add /opt/sysmanage-agent/venv/bin/python3, restart the agent, then press Check.",
+      "installFailed": "The tool could not be installed on the storage host. The details below say why; press Repair or upgrade to try again.",
+      "noNetwork": "The storage host could not reach iCloud. Check its internet connection, then try again.",
+      "noNotesDatabase": "That Mac has no Notes database for this user yet. Open Notes on it once, then press Check.",
+      "notSignedIn": "No user on that Mac is signed into iCloud with this Apple ID, so its notes are not there. Choose a Mac signed into this Apple ID.",
+      "notesNotSynced": "The Apple ID is signed in on that Mac, but Notes is turned off for it in iCloud. Turn Notes on there (System Settings, Apple Account, iCloud), then press Check.",
+      "unexpectedPrompt": "The download tool asked a question SysManage does not answer, so it was stopped. The details below show what it asked."
     },
     "dashboard": {
       "needsSignIn": "iCloud accounts that need sign-in: {{n}}",
@@ -6551,7 +6706,41 @@
       "running": "Installing icloudpd and preparing the storage on {{host}}...",
       "again": "Repair or upgrade",
       "button": "Enable iCloud backup",
-      "root": "Photos are kept under {{path}} (prepared {{when}})."
+      "root": "Photos are kept under {{path}} (prepared {{when}}).",
+      "toolOff": "{{tool}}: not installed ({{why}})",
+      "toolOn": "{{tool}} version {{version}}"
+    },
+    "kind": {
+      "calendars": "Calendars",
+      "check": "Check",
+      "connectFailed": "The sign-in or check could not be started.",
+      "contacts": "Contacts",
+      "dialogTitle": "{{kind}} for {{account}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "The iCloud Drive sign-in ends {{time}}: press Connect and enter the two-factor code before then.",
+      "found": "Found: {{names}}",
+      "helpCalendars": "Calendars are copied over CalDAV with vdirsyncer, one .ics file per event, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Events deleted in iCloud are kept on the storage.",
+      "helpContacts": "Contacts are copied over CardDAV with vdirsyncer, one .vcf file per contact, using an app-specific password (no two-factor code, and it works with Advanced Data Protection on). Contacts deleted in iCloud are kept on the storage.",
+      "helpDrive": "iCloud Drive is copied to the backup storage with rclone. It needs the Apple ID password and a two-factor sign-in (Connect), which Apple ends after about 30 days: SysManage warns before then. With Advanced Data Protection on, turn on \"Access iCloud Data on the Web\" first. Nothing is ever deleted in iCloud or on the storage.",
+      "helpNotes": "iCloud has no way to download notes, so a managed Mac signed into this Apple ID exports them, one Markdown file per note with its attachments, into its own folder that the Mac's backups carry. The agent there needs Full Disk Access; locked notes are left out until they are unlocked.",
+      "into": "into {{dir}}/{{kind}}",
+      "locked": "Locked notes left out: {{n}}. Unlock them in Notes to include them.",
+      "mac": "Mac signed into this Apple ID",
+      "macHelp": "Set the schedule so the export runs before this Mac's nightly backup.",
+      "needsAppPassword": "Add an app-specific password to this account (Edit) first.",
+      "needsRclone": "rclone is not installed on the storage host yet: press Repair or upgrade above.",
+      "needsVdirsyncer": "vdirsyncer is not installed on the storage host yet: press Repair or upgrade above.",
+      "noMacs": "No managed Mac can export notes yet: add the Mac signed into this Apple ID to SysManage first.",
+      "notes": "Notes",
+      "off": "Off",
+      "offFailed": "It could not be turned off.",
+      "onMac": "from {{host}}",
+      "photosLine": "Photos",
+      "saveFailed": "The settings could not be saved.",
+      "tableLabel": "More of iCloud",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "wrongPlatform": "The storage host's operating system cannot run this."
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch is on but has not patched the running kernel ({{state}}): reboot soon.",
     "livepatchPatched": "Livepatch is keeping the running kernel patched, so the reboot can wait for its maintenance window.",
     "unknownState": "state unknown"
+  },
+  "cleanupPolicies": {
+    "add": "New policy",
+    "allHosts": "Every host",
+    "applies": "Removes",
+    "caches": "Clean the package caches",
+    "cachesHelp": "Never in the same run as a kernel removal: the removed kernel stays in the cache until the next run.",
+    "confirmDelete": "Delete the cleanup policy {{name}}?",
+    "disabled": "Disabled",
+    "editTitle": "Change cleanup policy",
+    "empty": "No cleanup policies yet.",
+    "enabled": "Enabled",
+    "error": {
+      "cron": "The schedule is not a valid cron expression.",
+      "failurePct": "The failure share is between 0 and 100.",
+      "keepKernels": "Keep between 2 and 10 kernels.",
+      "mode": "Choose apply or report only.",
+      "nameRequired": "Give the policy a name.",
+      "neverRemove": "Each never-remove entry is a package name or a pattern with * and ?, with no spaces, not starting with a dash.",
+      "rolloutOpen": "This policy is already running; it starts again once its current run ends.",
+      "save": "Could not save the change",
+      "soak": "A soak time is at most 30 days.",
+      "stageTag": "Choose a tag for every fleet.",
+      "tooManyNeverRemove": "At most 200 never-remove entries.",
+      "tooManyStages": "At most 20 fleets.",
+      "unknownTag": "That tag no longer exists."
+    },
+    "fleet": {
+      "counts": "{{done}} cleaned up, {{failed}} failed, {{inFlight}} in progress, {{proving}} proving themselves, {{other}} skipped",
+      "reportCounts": "{{done}} planned, {{inFlight}} waiting, {{other}} skipped"
+    },
+    "halt": {
+      "bootPath": "a host could not find the boot files of a kernel it keeps after the cleanup",
+      "failures": "too many cleanups in this fleet failed",
+      "notReporting": "a host stopped reporting after its cleanup"
+    },
+    "haltedBecause": "Halted: {{reason}} ({{hosts}}). Nothing more is removed until someone resumes or cancels it.",
+    "host": {
+      "summary": "{{planned}} in the plan, {{held}} held back, {{removed}} removed, frees {{bytes}}"
+    },
+    "hosts": "Hosts",
+    "keepKernels": "Kernels to keep (at least)",
+    "keepKernelsHelp": "Never fewer than the protections: the running kernel, the newest installed one and the last one proven by a boot are always kept.",
+    "mode": "What it does",
+    "modeApply": "Remove what the plan lists",
+    "modeReport": "Report only: plan, remove nothing",
+    "name": "Name",
+    "neverRemove": "Never remove (one package or pattern per line)",
+    "neverRemoveHelp": "For example linux-tools-* or zfs*. Kept on top of what the agent itself always keeps.",
+    "newTitle": "New cleanup policy",
+    "orphans": "Remove unneeded packages (orphans)",
+    "refusal": {
+      "agent": "its agent cannot clean up",
+      "noAnswer": "the host did not answer within a day",
+      "notProven": "its running kernel has not proven itself yet (it booted less than 15 minutes ago)",
+      "unknownKernel": "its running kernel is not known yet"
+    },
+    "report": {
+      "asOf": "Measured",
+      "cacheBytes": "Package cache",
+      "empty": "No host has a cleanup plan yet. Run a policy (report only is enough) to measure.",
+      "host": "Host",
+      "oldKernels": "Old kernels",
+      "orphans": "Unneeded packages",
+      "packageBytes": "Packages",
+      "reclaimable": "Reclaimable",
+      "title": "Reclaimable space",
+      "total": "Reclaimable across the fleet: {{total}} ({{packages}} in packages, {{cache}} in package caches); {{kernels}} old kernels, {{orphans}} unneeded packages.",
+      "unmeasured": "Hosts whose agent does not report sizes yet: {{n}}. Their packages are counted, not their bytes."
+    },
+    "reportOnly": "Report only",
+    "runNow": "Run now",
+    "runs": "Recent runs",
+    "schedule": "Schedule (cron, UTC)",
+    "scheduleHelp": "When the policy starts. Removals still wait for each host's maintenance window.",
+    "step": {
+      "applyQueued": "Waiting for its maintenance window",
+      "bootPathBroken": "Boot files missing",
+      "done": "Cleaned up",
+      "failed": "Failed",
+      "notStarted": "Not started",
+      "planned": "Planned",
+      "queued": "Waiting for the host",
+      "refused": "Refused",
+      "unsupported": "Not supported on this host"
+    },
+    "subtitle": "Old kernels, unneeded packages and package caches removed on a schedule, inside each host's maintenance window, fleet by fleet: each fleet cleans up and proves itself before the next.",
+    "summary": "keeps {{n}} kernels; next run {{when}}",
+    "taggedHosts": "Hosts tagged {{tag}}",
+    "title": "Cleanup policies"
   }
 }

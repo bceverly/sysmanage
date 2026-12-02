@@ -130,16 +130,20 @@ from backend.api import (
     backups_readiness,
     backups_four_eyes,
     backups_clone,
+    backups_drills,
+    backups_recovery,
     backups_legal_hold,
     backups_targets,
     backups_server,
     backups_setup,
     cloud_backup,
+    cloud_backup_kinds,
     time_sync,
     time_sync_policy,
     time_sync_resync,
     compliance_evidence_refresh,
     package_cleanup,
+    package_cleanup_policies,
     ubuntu_pro_settings,
     updates,
     upgrade_profiles,
@@ -510,10 +514,13 @@ def register_routes(app: FastAPI):
     _include_versioned(app, backups_fleet_restore.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_legal_hold.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_clone.router, tags=["backups"])  # 27.2
+    _include_versioned(app, backups_recovery.router, tags=["backups"])  # 27.2
+    _include_versioned(app, backups_drills.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_targets.router, tags=["backups"])  # 27.3
     _include_versioned(app, backups_setup.router, tags=["backups"])
     _include_versioned(app, backups_server.router, tags=["backups"])  # 25.9
     _include_versioned(app, cloud_backup.router, tags=["backups"])  # 24.12
+    _include_versioned(app, cloud_backup_kinds.router, tags=["backups"])  # 27.5
     _include_versioned(app, asset_tags.router, tags=["machines"])
     _include_versioned(app, asset_tag_csv.router, tags=["machines"])
 
@@ -614,6 +621,8 @@ def register_routes(app: FastAPI):
     _include_versioned(app, auto_updates.router, suffix="/auto-updates")
     # 26.4: fleet-by-fleet rollouts.
     _include_versioned(app, auto_update_rollouts.router, suffix="/auto-updates")
+    # 27.8 S5: fleet cleanup policies, fleet by fleet (Pro+).
+    _include_versioned(app, package_cleanup_policies.router, suffix="/cleanup-policies")
 
     logger.debug("Adding package-compliance router (native /api/v1 + deprecated alias)")
     _include_versioned(app, package_compliance.router, suffix="/package-profiles")

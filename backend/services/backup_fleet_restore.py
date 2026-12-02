@@ -40,6 +40,9 @@ logger = logging.getLogger(__name__)
 
 ENGINE = "backup_ops_engine"
 KIND = "fleet_restore"
+# A fleet of rebuilds (27.2): each host rebuilt over PXE onto its own machine.
+REBUILD_KIND = "fleet_rebuild"
+REBUILD = "rebuild"
 
 AWAITING = "awaiting_approval"
 RUNNING = "running"
@@ -83,6 +86,8 @@ def create(  # pylint: disable=too-many-arguments
     dry_run: bool,
     allow_unsigned: bool,
     concurrency: Optional[int],
+    mode: Optional[str] = None,
+    install_source_id: Optional[str] = None,
 ) -> models.BackupFleetRestore:
     """A new job with one waiting target per host; held for a second
     approver when four-eyes asks for it, else started."""
@@ -95,6 +100,8 @@ def create(  # pylint: disable=too-many-arguments
         dry_run=dry_run,
         allow_unsigned=allow_unsigned,
         concurrency=eng.fleet_concurrency(concurrency),
+        mode=mode,
+        install_source_id=jobs.as_uuid(install_source_id),
         status=RUNNING,
         created_by=user.userid,
         created_at=jobs.now(),
@@ -112,7 +119,7 @@ def create(  # pylint: disable=too-many-arguments
         db,
         user,
         first,
-        kind=KIND,
+        kind=REBUILD_KIND if mode == REBUILD else KIND,
         # The paths too: the second person approves overwriting THESE files
         # on every host, and the card showed only the job's name (2026-11-25).
         payload={
@@ -123,7 +130,7 @@ def create(  # pylint: disable=too-many-arguments
         },
         facts={"in_place": in_place, "dry_run": dry_run},
         audit_text="Fleet restore requested; waits for a second approver",
-        target={"fleet_restore_id": str(job.id)},
+        target={"fleet_restore_id": str(job.id), "mode": mode},
     )
     if held is not None:
         job.status = AWAITING
@@ -160,6 +167,9 @@ def cancel(db: Session, job: models.BackupFleetRestore) -> int:
 def _sync(db: Session, job: models.BackupFleetRestore, now: datetime) -> None:
     """Running targets whose restore has finished."""
     for target in job.targets:
+        if target.status == STARTED and target.recovery_id is not None:
+            _sync_rebuild(db, target, now)
+            continue
         if target.status != STARTED or target.run_id is None:
             continue
         run = db.get(models.BackupRun, target.run_id)
@@ -172,6 +182,41 @@ def _sync(db: Session, job: models.BackupFleetRestore, now: datetime) -> None:
         else:
             continue
         target.finished_at = now
+
+
+def _sync_rebuild(db: Session, target, now: datetime) -> None:
+    """A rebuild's host is done when its recovery is."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_recovery as recovery
+
+    rec = db.get(models.BackupRecovery, target.recovery_id)
+    if rec is None or rec.state in recovery.FINAL:
+        ok = rec is not None and rec.state == recovery.DONE
+        target.status = OK if ok else FAILED
+        if not ok:
+            target.message = (
+                (rec.message or rec.state) if rec else "The rebuild is gone"
+            )[:500]
+        target.finished_at = now
+
+
+def _start_rebuild(db: Session, job, target, host, name: str, now: datetime) -> None:
+    """Rebuild one host over PXE onto its own machine, as itself."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_pxe
+
+    mac = backup_pxe.wired_mac(db, host) or next(iter(sorted(backup_pxe.own_macs(db, host))),
+                                                 None)  # fmt: skip
+    body = {"snapshot": name, "mac": mac, "identity": "keep",
+            "install_source_id": str(job.install_source_id)}  # fmt: skip
+    try:
+        rec = backup_pxe.rebuild(db, job.created_by, host, body,
+                                 approved_by=job.approved_by, fleet_job_id=job.id)  # fmt: skip
+    except backup_pxe.PxeRefused as refused:
+        _refused(target, now, SKIPPED, f"Cannot be rebuilt: {refused.code}")
+        return
+    target.snapshot, target.status, target.started_at = name, STARTED, now
+    target.recovery_id, target.run_id = rec.id, rec.run_id
 
 
 def _refused(target, now: datetime, status: str, message: str) -> None:
@@ -190,8 +235,10 @@ def _start(db: Session, eng, job, target, now: datetime) -> None:
         _refused(target, now, SKIPPED, "The host no longer exists")
         return
     try:
-        policy = _ready_policy(db, host)
-        reach.refuse_if_blocked(db, host)
+        # A host to rebuild may be dead: its storage reach does not matter.
+        policy = _ready_policy(db, host, host_ack=job.mode != REBUILD)
+        if job.mode != REBUILD:
+            reach.refuse_if_blocked(db, host)
     except HTTPException as exc:
         _refused(target, now, SKIPPED, str(exc.detail))
         return
@@ -208,6 +255,9 @@ def _start(db: Session, eng, job, target, now: datetime) -> None:
     )
     if name is None:
         _refused(target, now, SKIPPED, "No snapshot to restore from")
+        return
+    if job.mode == REBUILD:
+        _start_rebuild(db, job, target, host, name, now)
         return
     body = RestoreBody(
         snapshot=name,
@@ -269,7 +319,7 @@ def _settle_held(db: Session, eng, now: datetime) -> None:
         request = (
             db.query(models.BackupRestoreRequest)
             .filter(
-                models.BackupRestoreRequest.kind == KIND,
+                models.BackupRestoreRequest.kind.in_((KIND, REBUILD_KIND)),
                 models.BackupRestoreRequest.target.like('%"' + str(job.id) + '"%'),
             )
             .first()
@@ -317,6 +367,7 @@ def view(
     out: Dict[str, Any] = {
         "id": str(job.id),
         "name": job.name,
+        "mode": job.mode or "restore",
         "status": job.status,
         "include": json.loads(job.include),
         "exclude": json.loads(job.exclude or "[]"),

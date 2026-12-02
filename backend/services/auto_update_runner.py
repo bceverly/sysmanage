@@ -655,6 +655,16 @@ def tick_database(db, eng, now, summary) -> None:
         db.rollback()
         logger.exception("Automatic updates: cleanup after runs failed")
     try:
+        # Fleet cleanup policies, fleet by fleet (27.8 S5).
+        from backend.services import (  # pylint: disable=import-outside-toplevel
+            package_cleanup_policy,
+        )
+
+        package_cleanup_policy.tick(db, eng, now)
+    except Exception:  # pylint: disable=broad-exception-caught
+        db.rollback()
+        logger.exception("Automatic updates: cleanup policies failed")
+    try:
         from backend.services import (  # pylint: disable=import-outside-toplevel
             auto_update_timing,
         )

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence import models
+from backend.services import tenant_key_vault, tenant_secret_scope
 
 PRIVATE_KEY_MARKER = "BEGIN PGP PRIVATE KEY BLOCK"
 
@@ -57,14 +58,22 @@ def secret_keys(policy, db: Optional[Session] = None, vault=None) -> List[str]:
     references = key_references(db, policy)
     if not references:
         raise BackupKeyReadError(_("This policy has no backup key in OpenBAO"))
-    if vault is None:
-        # pylint: disable=import-outside-toplevel
-        from backend.services.vault_service import VaultService
-
-        vault = VaultService()
     found = []
     for reference in references:
-        stored = vault.retrieve_secret(reference)
+        if tenant_secret_scope.is_foreign(reference):  # keys per tenant (27.4)
+            raise BackupKeyReadError(
+                _("This backup key belongs to another tenant and cannot be released")
+            )
+        try:  # the tenant's own mount with its own token, or a key from before
+            client = vault or tenant_key_vault.vault_for_reference(reference)
+        except (
+            tenant_key_vault.KeyVaultRefused,
+            tenant_secret_scope.ForeignSecret,
+        ) as no:
+            raise BackupKeyReadError(
+                _("This backup key belongs to another tenant and cannot be released")
+            ) from no
+        stored = client.retrieve_secret(reference)
         content = stored.get("content") if isinstance(stored, dict) else None
         if not isinstance(content, str) or PRIVATE_KEY_MARKER not in content:
             raise BackupKeyReadError(

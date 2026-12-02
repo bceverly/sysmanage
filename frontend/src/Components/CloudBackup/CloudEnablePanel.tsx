@@ -84,6 +84,18 @@ const CloudEnablePanel: React.FC<Props> = ({ data, canManage, onChanged }) => {
                     )}
                 </Alert>
             )}
+            {data.enabled && data.tools && Object.keys(data.tools).length > 0 && (
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+                    {(['rclone', 'vdirsyncer'] as const).map(name => {
+                        const found = data.tools?.[name];
+                        if (!found) return null;
+                        return found.version
+                            ? t('cloudBackup.enable.toolOn', '{{tool}} version {{version}}', { tool: name, version: found.version })
+                            : t('cloudBackup.enable.toolOff', '{{tool}}: not installed ({{why}})',
+                                { tool: name, why: reasonText(t, found.reason ?? null, found.message ?? null) });
+                    }).filter(Boolean).join('; ')}
+                </Typography>
+            )}
             {data.enabled && enable?.cloud_root && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
                     {t('cloudBackup.enable.root', 'Photos are kept under {{path}} (prepared {{when}}).',

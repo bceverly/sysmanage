@@ -78,10 +78,26 @@ const BackupApprovalsCard: React.FC<{
   // What a request restores: a fleet job's name, host count and paths, or one
   // host's paths and snapshot.
   const whatText = (r: RestoreRequest): string => {
-    if (r.kind === 'clone') {
-      const where = r.target as { name?: string; fqdn?: string } | null | undefined;
+    const where = r.target as { name?: string; fqdn?: string; mac?: string; source_action?: string } | null | undefined;
+    const then = where?.source_action && where.source_action !== 'leave'
+      ? ' ' + (where.source_action === 'wipe'
+        ? t('backups.approvals.thenWipe', '(then the old host is wiped over PXE)')
+        : t('backups.approvals.thenShutdown', '(then the old host is shut down)'))
+      : '';
+    if (r.kind === 'clone' || (r.kind === 'migrate' && !where?.mac)) {
       return t('backups.approvals.cloneWhat', 'A clone, {{name}}, on {{hypervisor}} from {{snapshot}}',
-        { name: where?.name ?? '', hypervisor: where?.fqdn ?? '', snapshot: r.snapshot });
+        { name: where?.name ?? '', hypervisor: where?.fqdn ?? '', snapshot: r.snapshot }) + then;
+    }
+    if (r.kind === 'restore_to') {
+      return t('backups.approvals.restoreToWhat', 'The whole of {{snapshot}} over every file of {{target}}',
+        { snapshot: r.snapshot, target: where?.fqdn ?? '' }) + then;
+    }
+    if (r.kind === 'rebuild' || r.kind === 'migrate') {
+      return t('backups.approvals.rebuildWhat', '{{snapshot}} installed over PXE onto {{mac}} as {{name}}',
+        { snapshot: r.snapshot, mac: where?.mac ?? '', name: where?.name ?? '' }) + then;
+    }
+    if (r.kind === 'fleet_rebuild') {
+      return t('backups.approvals.fleetRebuildWhat', '"{{name}}": {{count}} hosts rebuilt over PXE', { name: r.name ?? '', count: r.hosts ?? 0 });
     }
     if (r.kind !== 'fleet_restore') {
       return t('backups.approvals.paths', '{{paths}} from {{snapshot}}', { paths: r.include.join(', '), snapshot: r.snapshot });
@@ -145,7 +161,7 @@ const BackupApprovalsCard: React.FC<{
           <TableBody>
             {shown.map((r) => (
               <TableRow key={r.id}>
-                <TableCell>{r.kind === 'fleet_restore' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
+                <TableCell>{r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
                 <TableCell>
                   {whatText(r)}
                   {r.packages && <Chip size="small" sx={{ ml: 1 }} label={t('backups.approvals.packages', 'with packages')} />}

@@ -103,6 +103,12 @@ PRO_PLUS_BACKUP = {
     # virtualization engine).
     ("GET", "/api/v1/host/{host_id}/backups/clone"),
     ("POST", "/api/v1/host/{host_id}/backups/clone"),
+    # ... rebuild and restore drills (27.2, backup_ops_engine, 2026-12-01).
+    ("GET", "/api/v1/host/{host_id}/backups/rebuild"),
+    ("GET", "/api/v1/host/{host_id}/backups/drill"),
+    ("PUT", "/api/v1/host/{host_id}/backups/drill"),
+    ("POST", "/api/v1/host/{host_id}/backups/drill/run"),
+    ("GET", "/api/v1/backups/drills"),
     # ... and off-site copies (27.3): setting or stopping one.
     ("PUT", "/api/v1/backups/targets/{target_id}/replica"),
     # ... and the cloud copy (27.3, Pro+ backup_engine): setting one up and a

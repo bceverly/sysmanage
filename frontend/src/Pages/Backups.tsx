@@ -25,6 +25,7 @@ import { useVisiblePolling } from '../hooks/useVisiblePolling';
 import BackupReadinessCard from '../Components/Backups/BackupReadinessCard';
 import BackupApprovalsCard from '../Components/Backups/BackupApprovalsCard';
 import BackupFleetRestoresCard from '../Components/Backups/BackupFleetRestores';
+import BackupRecoveriesCard from '../Components/Backups/BackupRecoveriesCard';
 import BackupLegalHoldsCard from '../Components/Backups/BackupLegalHolds';
 import BackupCloudCopy from '../Components/Backups/BackupCloudCopy';
 
@@ -87,6 +88,7 @@ const Backups: React.FC = () => {
             <BackupReadinessCard canManage={canManage} refreshKey={refreshKey} />
             <BackupApprovalsCard canManage={canManage} canRestore={canRestore} onChanged={changed} />
             <BackupFleetRestoresCard canRestore={canRestore} hosts={data.hosts} refreshKey={refreshKey} />
+            <BackupRecoveriesCard canRestore={canRestore} refreshKey={refreshKey} />
             <BackupLegalHoldsCard canManage={canManage} refreshKey={refreshKey} />
             <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
             <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>

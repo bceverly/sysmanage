@@ -5,7 +5,9 @@
 """The storage host's agent asks for what an iCloud job needs (24.12).
 
 ``POST /api/agent/cloud-backup-secret`` -- the Apple ID password, for ONE
-run, once, at the moment icloudpd prompts for it.  ``POST
+run, once, at the moment icloudpd prompts for it; since 27.5 also the
+app-specific password (vdirsyncer) or Drive's rclone configuration key, each
+only to a run of the kind that uses it.  ``POST
 /api/agent/cloud-backup-code`` -- the two-factor code an operator typed, or
 ``{"code": null}`` while nobody has yet (the agent asks again).
 
@@ -31,11 +33,25 @@ from backend.services.audit_service import ActionType, AuditService, EntityType
 router = APIRouter()
 
 _NO_STORE = {"Cache-Control": "no-store"}
+_RELEASED = {
+    "password": "iCloud password released to the storage host",
+    "app_password": "iCloud app-specific password released to the storage host",
+    "drive_key": "iCloud Drive configuration key released to the storage host",
+}
 
 
 class RunRequest(BaseModel):
     host_id: str = Field(min_length=1, max_length=64)
     run_id: str = Field(min_length=1, max_length=64)
+
+
+class SecretRequest(RunRequest):
+    # 27.5: which one -- the Apple ID password (Photos, a Drive sign-in), the
+    # app-specific password (Contacts, Calendars) or Drive's configuration
+    # key.  An agent older than 27.5 sends none: the Apple ID password.
+    secret: str = Field(
+        default="password", pattern="^(password|app_password|drive_key)$"
+    )
 
 
 def _audit(db: Session, host_id: str, run_id: str, description: str) -> None:
@@ -56,24 +72,25 @@ def _audit(db: Session, host_id: str, run_id: str, description: str) -> None:
 @router.post("/agent/cloud-backup-secret")
 def agent_cloud_backup_secret(
     request: Request,
-    payload: RunRequest,
+    payload: SecretRequest,
     authorization: Optional[str] = Header(default=None),
     x_host_token: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
 ) -> JSONResponse:
-    """The Apple ID password for this host's own pending run, once."""
+    """One secret for this host's own pending run, once."""
+    which = getattr(payload, "secret", "password")
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:
         _verify_host(host_db, host_id, x_host_token, request)
         try:
-            password = secrets.release_password(host_db, host_id, payload.run_id)
+            password = secrets.release_secret(host_db, host_id, payload.run_id, which)
         except secrets.SecretRefused as refused:
             raise HTTPException(
                 status_code=refused.status, detail=str(refused)
             ) from refused
         _audit(host_db, host_id, payload.run_id,
-               "iCloud password released to the storage host")  # fmt: skip
+               _RELEASED.get(which, _RELEASED["password"]))  # fmt: skip
         host_db.commit()
     finally:
         if host_db is not db:

@@ -42,6 +42,7 @@ import BackupStorageStatus from './BackupStorageStatus';
 import BackupTransport, { TransportDialog } from './BackupTransport';
 import BackupProxyBandwidth, { BandwidthDialog } from './BackupProxyBandwidth';
 import { TargetOffsite } from './BackupOffsite';
+import BackupTargetQuota from './BackupTargetQuota';
 
 // Whether the card's details are open, per viewer (a convenience only).
 const DETAILS_KEY = 'sysmanage.backups.targetDetailsOpen';
@@ -118,6 +119,9 @@ export const TargetDialog: React.FC<{
     }, [open, target]);
 
     const set = (patch: Partial<TargetInput>) => setForm(f => ({ ...f, ...patch }));
+    // On the operator's pool its paths are the operator's (multi-tenancy).
+    const pooled = Boolean(target?.pool_id);
+    const lockedHelp = t('backups.target.poolLocked', "Set by your provider's storage pool; it cannot be changed.");
 
     const save = async () => {
         try {
@@ -151,7 +155,8 @@ export const TargetDialog: React.FC<{
                         helperText={t('backups.target.locationHelp', 'Where it is: a site, room or building.')} />
                     <TextField label={t('backups.target.hostMountPoint', 'Mount point on each host')}
                         value={form.host_mount_point} onChange={e => set({ host_mount_point: e.target.value })}
-                        helperText={t('backups.target.hostMountPointHelp',
+                        disabled={pooled}
+                        helperText={pooled ? lockedHelp : t('backups.target.hostMountPointHelp',
                             'Where every backed-up host mounts the target (NFS); each host writes only its own repository.')}
                         required />
                     <FormControl fullWidth>
@@ -164,7 +169,8 @@ export const TargetDialog: React.FC<{
                     </FormControl>
                     <TextField label={t('backups.target.storagePath', 'Path on the storage host')}
                         value={form.storage_path ?? ''} onChange={e => set({ storage_path: e.target.value || null })}
-                        helperText={t('backups.target.storagePathHelp',
+                        disabled={pooled}
+                        helperText={pooled ? lockedHelp : t('backups.target.storagePathHelp',
                             'The storage host prunes, checks and seals here; backed-up hosts never prune.')} />
                     <TextField type="number" label={t('backups.target.maxConcurrent', 'Backups at the same time')}
                         value={form.max_concurrent} slotProps={{ htmlInput: { min: 1, max: 50 } }}
@@ -207,7 +213,8 @@ export const TargetDialog: React.FC<{
                             'Every host\'s export maps to this account and its group. Default: restate.')} />
                     {form.seal_mode === 'zfs_snapshot' && (
                         <TextField label={t('backups.target.zfsDataset', 'ZFS dataset')} value={form.zfs_dataset ?? ''}
-                            onChange={e => set({ zfs_dataset: e.target.value || null })} required />
+                            onChange={e => set({ zfs_dataset: e.target.value || null })} required
+                            disabled={pooled} helperText={pooled ? lockedHelp : undefined} />
                     )}
                     {form.seal_mode !== 'none' && (
                         <TextField type="number" label={t('backups.target.sealKeepDays', 'Keep sealed snapshots for (days)')}
@@ -340,6 +347,7 @@ const BackupTargetCard: React.FC<{
                         <BackupTransport target={target} canManage={canManage} onChanged={onChanged} inline={false} />
                         <TargetOffsite target={target} targets={targets}
                             canChange={canManage && canMakeDefault} onChanged={onChanged} />
+                        <BackupTargetQuota target={target} />
                         <BackupStorageStatus target={target} hosts={hosts} canManage={canManage} part="warnings" />
                         <Accordion disableGutters elevation={0} expanded={detailsOpen}
                             onChange={(_e, expanded) => { setDetailsOpen(expanded); writeOpen(expanded); }}

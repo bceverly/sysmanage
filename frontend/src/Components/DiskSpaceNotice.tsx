@@ -36,7 +36,7 @@ const flagged = (host?: SysManageHost | null): boolean =>
 
 export const diskLine = (t: TFunction, host: SysManageHost): string => {
     const short = host.disk_update_short;
-    if (host.disk_update_blocked && short && short.free != null && short.need != null) {
+    if (host.disk_update_blocked && short?.free != null && short.need != null) {
         return t('diskSpace.updateLine', '{{mount}} has {{free}} free; an update needs {{need}}', {
             mount: short.mount,
             free: formatBytes(short.free),

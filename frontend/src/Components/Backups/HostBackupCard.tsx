@@ -42,6 +42,9 @@ import StorageReachNote from './StorageReachNote';
 import { VerificationLine } from './VerificationStatus';
 import { LegalHoldButton } from './BackupLegalHolds';
 import { CloneToVmButton } from './CloneToVmDialog';
+import { RebuildButton } from './RebuildDialog';
+import { RestoreDrillButton } from './RestoreDrillDialog';
+import { RestoreToHostButton } from './RestoreToHostDialog';
 import { HostOffsite } from './BackupOffsite';
 import { HostMove } from './BackupMove';
 
@@ -213,8 +216,17 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                             {t('backups.hosts.restore', 'Restore files')}
                         </Button>
                     )}
+                    {canRestore && data.snapshot_count > 0 && (
+                        <RestoreToHostButton hostId={hostId} fqdn={data.fqdn} onStarted={() => void load()} />
+                    )}
                     {canClone && data.snapshot_count > 0 && (
                         <CloneToVmButton hostId={hostId} fqdn={data.fqdn} onStarted={() => void load()} />
+                    )}
+                    {canRestore && data.snapshot_count > 0 && (
+                        <RebuildButton hostId={hostId} fqdn={data.fqdn} onStarted={() => void load()} />
+                    )}
+                    {canManage && canClone && data.snapshot_count > 0 && (
+                        <RestoreDrillButton hostId={hostId} fqdn={data.fqdn} />
                     )}
                     <Button size="small" onClick={() => void navigate('/backups')}>
                         {t('backups.card.open', 'All backups')}

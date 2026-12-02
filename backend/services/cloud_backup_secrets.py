@@ -26,6 +26,7 @@ handed over, and refused once ``CODE_WINDOW`` has passed.
 """
 
 import logging
+import secrets as token_source
 import uuid
 from datetime import datetime, timedelta
 from typing import Any, Optional
@@ -36,6 +37,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.services import cloud_backup_jobs as cloud
 from backend.services import queue_clock
+from backend.services import tenant_secret_scope
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +45,13 @@ RELEASE_WINDOW = timedelta(hours=1)
 # How long a job waits for an operator's code before giving up.
 CODE_WINDOW = timedelta(minutes=15)
 SECRET_TYPE = "cloud_backup"
-ACCOUNT_ACTIONS = (cloud.CONNECT, cloud.DOWNLOAD, cloud.RECONCILE, cloud.LIBRARIES)
+ACCOUNT_ACTIONS = (
+    cloud.CONNECT,
+    cloud.DOWNLOAD,
+    cloud.RECONCILE,
+    cloud.LIBRARIES,
+    "check",  # 27.5: Contacts / Calendars check their app-specific password
+)
 
 
 class SecretRefused(Exception):
@@ -77,9 +85,29 @@ def store_password(account_id: Any, password: str, vault=None) -> str:
     """Put the Apple ID password in OpenBAO; return its path."""
     if not password:
         raise cloud.CloudBackupRefused(422, _("Enter the Apple ID password"))
+    return _store(f"cloud-backup/{account_id}", password, vault)
+
+
+def store_app_password(account_id: Any, password: str, vault=None) -> str:
+    """The app-specific password Contacts and Calendars use (27.5), beside
+    the Apple ID password; its path."""
+    text = (password or "").strip()
+    if not text:
+        raise cloud.CloudBackupRefused(422, _("Enter the app-specific password"))
+    return _store(f"cloud-backup/{account_id}/app-password", text, vault)
+
+
+def store_drive_key(account_id: Any, vault=None) -> str:
+    """A new random key for Drive's encrypted rclone configuration (27.5);
+    its path.  Only the run that needs it ever sees it."""
+    key = token_source.token_hex(32)
+    return _store(f"cloud-backup/{account_id}/drive-key", key, vault)
+
+
+def _store(name: str, value: str, vault=None) -> str:
     stored = _vault(vault).store_secret(
-        secret_name=f"cloud-backup/{account_id}",
-        secret_data=password,
+        secret_name=name,
+        secret_data=value,
         secret_type=SECRET_TYPE,
         secret_subtype=_tenant_scope(),
     )
@@ -107,6 +135,10 @@ def delete_password(reference: Optional[str], vault=None) -> None:
 def read_password(reference: Optional[str], vault=None) -> str:
     if not reference:
         raise SecretRefused(409, _("This account has no password in OpenBAO"))
+    if tenant_secret_scope.is_foreign(reference):  # keys per tenant (27.4)
+        raise SecretRefused(
+            403, _("This backup key belongs to another tenant and cannot be released")
+        )
     stored = _vault(vault).retrieve_secret(reference)
     content = stored.get("content") if isinstance(stored, dict) else None
     if not isinstance(content, str) or not content:
@@ -157,22 +189,62 @@ def release_password(
     db: Session, host_id: str, run_id: Any, now: Optional[datetime] = None, vault=None
 ) -> str:
     """The account's password for this host's own pending run, once."""
+    return release_secret(db, host_id, run_id, "password", now=now, vault=vault)
+
+
+def _released(run: models.CloudBackupRun) -> list:
+    return [n for n in (run.released_secrets or "").split(",") if n]
+
+
+def _reference(db: Session, run, account, which: str) -> Optional[str]:
+    if which == "password":
+        return account.password_ref
+    if which == "app_password":
+        return account.app_password_ref
+    # pylint: disable=import-outside-toplevel
+    from backend.services import cloud_backup_kinds as kinds  # noqa: PLC0415
+
+    row = kinds.kind_row(db, account.id, run.kind) if run.kind else None
+    return row.secret_ref if row is not None else None
+
+
+def release_secret(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session,
+    host_id: str,
+    run_id: Any,
+    which: str,
+    now: Optional[datetime] = None,
+    vault=None,
+) -> str:
+    """One secret for this host's own pending run, once: the Apple ID
+    password, the app-specific password (Contacts, Calendars) or Drive's
+    configuration key -- only one the run's kind and job use (27.5)."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import cloud_backup_kinds as kinds  # noqa: PLC0415
+
     now = now or cloud.now()
     run = run_for(db, host_id, run_id)
     _check_live(db, run, now)
-    if run.password_released_at is not None:
+    if which not in kinds.allowed_secrets(run.kind, run.action):
+        raise SecretRefused(409, _("This cloud backup run does not use that secret"))
+    released = _released(run)
+    if which in released or (which == "password" and run.password_released_at):
         raise SecretRefused(409, _("This run's password was already released"))
     account = _account(db, run)
     try:
-        password = read_password(account.password_ref, vault=vault)
+        value = read_password(_reference(db, run, account, which), vault=vault)
     except SecretRefused:
         raise
     except Exception as error:  # the vault's own message says why
         logger.exception("Cloud backup run %s: its OpenBAO entry is unreadable", run.id)
         raise SecretRefused(503, str(error)) from error
-    run.password_released_at = now
-    logger.info("Cloud backup sign-in released to host %s for run %s", host_id, run.id)
-    return password
+    if which == "password":
+        run.password_released_at = now
+    run.released_secrets = ",".join(released + [which])
+    logger.info(
+        "Cloud backup %s released to host %s for run %s", which, host_id, run.id
+    )
+    return value
 
 
 def submit_code(

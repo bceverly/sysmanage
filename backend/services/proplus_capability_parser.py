@@ -61,6 +61,8 @@ def _kvm_capability(sections: Dict[str, list]):
         "needs_install": not (virsh or libvirtd),
         "needs_enable": cpu in ("vmx", "svm") and not devkvm,
         "needs_init": (virsh or libvirtd) and not (devkvm and libvirtd),
+        # A restore drill's network fills its allow-list from DNS (27.2).
+        "dnsmasq_nftset": section_flag(sections, "kvm", "dnsmasq_nftset") == "yes",
     }
 
 

@@ -35,6 +35,8 @@ queue_ops = QueueOperations()
 COMMAND = "package_cleanup"
 STATUSES = ("planned", "done", "refused", "failed", "unsupported", "boot_path_broken")
 _IMAGE_PREFIXES = ("linux-image-unsigned-", "linux-image-")
+# What a policy may add to the command; never the run id, mode or protections.
+POLICY_OPTIONS = ("never_remove", "orphans", "clean_caches")
 
 
 def _now() -> datetime:
@@ -87,16 +89,27 @@ def _image_release(name: str) -> Optional[str]:
 def request(
     db: Session, host, mode: str, who: Optional[str], trigger: str = "manual",
     approved: Optional[List[str]] = None, approve_plan: bool = False,
+    policy: Optional[Dict[str, Any]] = None,
 ) -> models.PackageCleanupRun:  # fmt: skip
     """Record a cleanup run and, unless refused, queue it to the agent.
-    The caller commits."""
+    The caller commits.
+
+    ``policy`` (a fleet cleanup policy's run, 27.8 S5): ``keep`` -- a
+    callable that may only ADD kernels to the protections (keep-N);
+    ``options`` -- ``never_remove``, ``orphans`` and ``clean_caches`` for the
+    agent; ``rollout`` -- ``(rollout_id, fleet index)``."""
     now = _now()
-    refusal, keep = kernel_boots.protected(db, host, installed_kernels(db, host))
+    policy = policy or {}
+    installed = installed_kernels(db, host)
+    refusal, keep = kernel_boots.protected(db, host, installed)
+    if not refusal and policy.get("keep"):
+        keep = _only_more(keep, policy["keep"](keep, installed))
+    rollout_id, stage = policy.get("rollout") or (None, None)
     run = models.PackageCleanupRun(
         host_id=host.id, mode="apply" if mode == "apply" else "plan",
         trigger=trigger, requested_by=who, protected=keep,
         approved=list(approved or []) if mode == "apply" else None,
-        created_at=now, status="queued",
+        created_at=now, status="queued", rollout_id=rollout_id, rollout_stage=stage,
     )  # fmt: skip
     db.add(run)
     db.flush()
@@ -114,6 +127,8 @@ def request(
     if run.mode == "apply":
         params["approved"] = run.approved or []
         params["approve_plan"] = bool(approve_plan)
+    options = policy.get("options") or {}
+    params.update({k: options[k] for k in POLICY_OPTIONS if k in options})
     message = create_command_message(COMMAND, params)
     queue_ops.enqueue_message(
         message_type="command", message_data=message,
@@ -121,6 +136,21 @@ def request(
         correlation_id=str(run.id),
     )  # fmt: skip
     return run
+
+
+def _only_more(keep, wanted) -> List[Dict[str, Any]]:
+    """The protections, plus whatever ``wanted`` adds -- never fewer (a
+    policy's keep-N can keep more kernels, never remove a protected one)."""
+    have = {k["release"] for k in keep}
+    extra = [dict(k) for k in wanted or []
+             if isinstance(k, dict) and k.get("release") and k["release"] not in have]  # fmt: skip
+    return list(keep) + extra
+
+
+def _size(value) -> Optional[int]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return max(0, int(value))
 
 
 def record_result(
@@ -144,6 +174,9 @@ def record_result(
     run.kept = _items(data.get("kept"))
     run.running_kernel = str(data.get("running_kernel") or "")[:128] or None
     run.error = str(data["error"])[:4000] if data.get("error") else None
+    run.reclaimable_bytes = _size(data.get("reclaimable_bytes"))
+    run.cache_bytes = _size(data.get("cache_bytes"))
+    run.cache_status = str(data.get("cache_status") or "")[:24] or None
     run.completed_at = _now()
     return run
 
@@ -154,9 +187,12 @@ def _items(value) -> List[Dict[str, Any]]:
     out = []
     for item in value[:5000]:
         if isinstance(item, dict) and item.get("name"):
-            out.append({"name": str(item["name"])[:255],
-                        "kernel": (str(item["kernel"])[:64] if item.get("kernel") else None),
-                        "reason": str(item.get("reason") or "")[:32]})  # fmt: skip
+            entry = {"name": str(item["name"])[:255],
+                     "kernel": (str(item["kernel"])[:64] if item.get("kernel") else None),
+                     "reason": str(item.get("reason") or "")[:32]}  # fmt: skip
+            if _size(item.get("bytes")) is not None:
+                entry["bytes"] = _size(item.get("bytes"))
+            out.append(entry)
     return out
 
 
@@ -174,6 +210,9 @@ def to_dict(run: models.PackageCleanupRun) -> Dict[str, Any]:
         "requested_by": run.requested_by, "protected": run.protected or [],
         "approved": run.approved, "packages": run.packages or [], "kept": run.kept or [],
         "running_kernel": run.running_kernel, "error": run.error,
+        "reclaimable_bytes": run.reclaimable_bytes, "cache_bytes": run.cache_bytes,
+        "cache_status": run.cache_status,
+        "rollout_id": str(run.rollout_id) if run.rollout_id else None,
         "created_at": run.created_at.isoformat() if run.created_at else None,
         "completed_at": run.completed_at.isoformat() if run.completed_at else None,
     }  # fmt: skip

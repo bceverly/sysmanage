@@ -174,6 +174,19 @@ def test_deprovision_skips_db_when_not_requested(real_engine):
     assert "errors" in result
 
 
+def test_deprovision_continues_when_the_backup_key_teardown_fails(real_engine):
+    """The backup key mount's teardown is best-effort: a failure there (a bad
+    id, OpenBAO unreachable) is recorded and the tenant's database and
+    registry rows still go (2026-12-02)."""
+    with patch.object(real_engine, "_teardown_openbao"), patch.object(
+        real_engine, "_drop_tenant_database"
+    ) as drop, patch.object(real_engine, "_delete_registry_records") as registry:
+        result = orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
+    drop.assert_called_once()
+    registry.assert_called_once()
+    assert any("backup key mount" in e for e in result["errors"])
+
+
 def test_deprovision_drops_db_when_requested(real_engine):
     with patch.object(real_engine, "_teardown_openbao"), patch.object(
         real_engine, "_drop_tenant_database"

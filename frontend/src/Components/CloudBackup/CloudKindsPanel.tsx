@@ -1,0 +1,207 @@
+// Copyright (c) 2024-2026 Bryan Everly
+// Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+// See the LICENSE file in the project root for the full terms.
+
+// The rest of iCloud for one account (ROADMAP 27.5, Community): iCloud Drive,
+// Contacts, Calendars and Notes beside Photos, each turned on separately with
+// its own schedule and status.  Drive signs in with the two-factor code (about
+// every 30 days); Contacts and Calendars use an app-specific password; Notes
+// come from a Mac signed into the Apple ID.
+
+import React, { useState } from 'react';
+import { Box, Button, Chip, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import {
+    CLOUD_KINDS, connectCloudKind, runCloudKindNow, turnCloudKindOff,
+} from '../../Services/cloudBackup';
+import type { CloudAccount, CloudKind, CloudKindName, CloudOverview } from '../../Services/cloudBackup';
+import { formatBytes, formatTime } from '../Backups/backupLabels';
+import CloudCodeDialog from './CloudCodeDialog';
+import CloudKindDialog from './CloudKindDialog';
+import { accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, reasonText } from './cloudBackupLabels';
+
+interface Props {
+    account: CloudAccount;
+    data: CloudOverview;
+    canManage: boolean;
+    act: (job: () => Promise<unknown>, failed: string) => Promise<void>;
+    onChanged: () => void;
+}
+
+const supportReason = (data: CloudOverview, kind: CloudKindName): string | null => {
+    if (kind === 'notes') return null;
+    const support = data.kind_support?.[kind === 'drive' ? 'drive' : 'dav'];
+    return support && support.supported === false ? support.reason : null;
+};
+
+const CloudKindsPanel: React.FC<Props> = ({ account, data, canManage, act, onChanged }) => {
+    const { t } = useTranslation();
+    const [editing, setEditing] = useState<CloudKindName | null>(null);
+    const [codeFor, setCodeFor] = useState<CloudKind | null>(null);
+    if (!account.kinds) return null;  // a server older than 27.5
+    return (
+        <Box sx={{ pl: 2, pb: 1 }}>
+            <Table size="small" aria-label={t('cloudBackup.kind.tableLabel', 'More of iCloud')}>
+                <TableBody>
+                    {CLOUD_KINDS.map(kind => (
+                        <KindRow key={kind} kind={kind} row={account.kinds?.[kind] ?? null} account={account}
+                            unsupported={kindSupportText(t, kind, supportReason(data, kind))} canManage={canManage}
+                            onEdit={() => setEditing(kind)}
+                            onConnect={() => void act(() => connectCloudKind(account.id, kind),
+                                t('cloudBackup.kind.connectFailed', 'The sign-in or check could not be started.'))}
+                            onRun={() => void act(() => runCloudKindNow(account.id, kind),
+                                t('cloudBackup.account.runFailed', 'The download could not be started.'))}
+                            onOff={() => void act(() => turnCloudKindOff(account.id, kind),
+                                t('cloudBackup.kind.offFailed', 'It could not be turned off.'))}
+                            onCode={() => setCodeFor(account.kinds?.[kind] ?? null)} />
+                    ))}
+                </TableBody>
+            </Table>
+            <CloudKindDialog open={editing !== null} kind={editing} account={account} data={data}
+                onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
+            <CloudCodeDialog runId={codeFor?.current_run?.id ?? null} accountName={account.display_name}
+                onClose={() => setCodeFor(null)} onSent={() => { setCodeFor(null); onChanged(); }} />
+        </Box>
+    );
+};
+
+interface RowProps {
+    kind: CloudKindName;
+    row: CloudKind | null;
+    account: CloudAccount;
+    unsupported: string | null;
+    canManage: boolean;
+    onEdit: () => void;
+    onConnect: () => void;
+    onRun: () => void;
+    onOff: () => void;
+    onCode: () => void;
+}
+
+const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAccount }> = ({ kind, row, account }) => {
+    const { t } = useTranslation();
+    const run = row.current_run ?? row.last_run;
+    const problem = row.status === 'needs_sign_in' || row.status === 'failed';
+    if (problem && row.session_expiring && row.state_message === null) {
+        return (
+            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.driveEndsSoon', 'The iCloud Drive sign-in ends {{time}}: press Connect and enter the two-factor code before then.',
+                    { time: formatTime(row.session_expires_at) })}
+            </Typography>
+        );
+    }
+    if (problem) {
+        return (
+            <Typography variant="caption" color="error" sx={{ display: 'block', maxWidth: 420 }}>
+                {reasonText(t, run?.reason ?? null, row.state_message)}
+            </Typography>
+        );
+    }
+    if ((kind === 'contacts' || kind === 'calendars') && !account.app_password_set) {
+        return (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.needsAppPassword', 'Add an app-specific password to this account (Edit) first.')}
+            </Typography>
+        );
+    }
+    const found = row.details?.collections;
+    if (found && found.length > 0) {
+        return (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.found', 'Found: {{names}}', { names: found.join(', ') })}
+            </Typography>
+        );
+    }
+    if (kind === 'notes' && row.details?.locked) {
+        return (
+            <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
+                {t('cloudBackup.kind.locked', 'Locked notes left out: {{n}}. Unlock them in Notes to include them.', { n: row.details.locked })}
+            </Typography>
+        );
+    }
+    return null;
+};
+
+const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManage, onEdit, onConnect, onRun, onOff, onCode }) => {
+    const { t } = useTranslation();
+    const busy = row?.status === 'running' || row?.status === 'waiting_code';
+    const where = kind === 'notes'
+        ? (row?.export_host ? t('cloudBackup.kind.onMac', 'from {{host}}', { host: row.export_host }) : '')
+        : t('cloudBackup.kind.into', 'into {{dir}}/{{kind}}', { dir: account.dir_name, kind });
+    return (
+        <TableRow>
+            <TableCell sx={{ width: 180 }}>
+                <Typography variant="body2">{kindLabel(t, kind)}</Typography>
+                {row && <Typography variant="caption" color="text.secondary">{where}</Typography>}
+            </TableCell>
+            <TableCell>
+                {row ? (
+                    <>
+                        <Chip size="small" color={accountStatusColor(row.status)} label={accountStatusLabel(t, row.status)} />
+                        <KindNote kind={kind} row={row} account={account} />
+                    </>
+                ) : (
+                    <Typography variant="body2" color="text.secondary">
+                        {unsupported ?? t('cloudBackup.kind.off', 'Off')}
+                    </Typography>
+                )}
+            </TableCell>
+            <TableCell>{row ? formatTime(row.last_good_at) : ''}</TableCell>
+            <TableCell>
+                {row?.items_local == null ? '' : t('cloudBackup.table.storedValue', '{{n}} items, {{size}}',
+                    { n: row.items_local, size: formatBytes(row.bytes_local) })}
+            </TableCell>
+            <TableCell>{kind === 'drive' && row?.session_expires_at ? formatTime(row.session_expires_at) : ''}</TableCell>
+            <TableCell align="right">
+                {canManage && (
+                    <KindActions kind={kind} row={row} busy={busy} blocked={unsupported !== null}
+                        onEdit={onEdit} onConnect={onConnect} onRun={onRun} onOff={onOff} onCode={onCode} />
+                )}
+            </TableCell>
+        </TableRow>
+    );
+};
+
+interface ActionProps {
+    kind: CloudKindName;
+    row: CloudKind | null;
+    busy: boolean;
+    blocked: boolean;
+    onEdit: () => void;
+    onConnect: () => void;
+    onRun: () => void;
+    onOff: () => void;
+    onCode: () => void;
+}
+
+const KindActions: React.FC<ActionProps> = ({ kind, row, busy, blocked, onEdit, onConnect, onRun, onOff, onCode }) => {
+    const { t } = useTranslation();
+    if (!row) {
+        return (
+            <Button size="small" variant="outlined" disabled={blocked} onClick={onEdit} data-testid={`cloud-kind-on-${kind}`}>
+                {t('cloudBackup.kind.turnOn', 'Turn on')}
+            </Button>
+        );
+    }
+    const signIn = kind === 'drive' ? t('cloudBackup.account.connect', 'Connect') : t('cloudBackup.kind.check', 'Check');
+    return (
+        <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+            {row.status === 'waiting_code' && (
+                <Button size="small" variant="contained" onClick={onCode} data-testid={`cloud-kind-code-${kind}`}>
+                    {t('cloudBackup.account.enterCode', 'Enter code')}
+                </Button>
+            )}
+            <Button size="small" variant={row.status === 'new' || row.status === 'needs_sign_in' ? 'contained' : 'text'}
+                disabled={busy || blocked} onClick={onConnect} data-testid={`cloud-kind-connect-${kind}`}>
+                {signIn}
+            </Button>
+            <Button size="small" disabled={busy || blocked || !row.ready} onClick={onRun}>
+                {t('cloudBackup.account.runNow', 'Run now')}
+            </Button>
+            <Button size="small" onClick={onEdit}>{t('common.edit', 'Edit')}</Button>
+            <Button size="small" color="error" disabled={busy} onClick={onOff}>{t('cloudBackup.kind.turnOff', 'Turn off')}</Button>
+        </Stack>
+    );
+};
+
+export default CloudKindsPanel;

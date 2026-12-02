@@ -65,7 +65,7 @@ from backend.api.package_handlers import (
     handle_packages_delta,
 )
 from backend.api.update_handlers import handle_update_apply_result
-from backend.services import package_manager_repair
+from backend.services import package_manager_repair, package_sources
 from backend.i18n import _
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket.messages import MessageType
@@ -159,6 +159,10 @@ async def route_inbound_message(  # NOSONAR
         elif message_type == MessageType.THIRD_PARTY_REPOSITORY_UPDATE:
             await handle_third_party_repository_update(
                 db, mock_connection, message_data
+            )
+            # Every enabled package source, for restore drills (27.2).
+            package_sources.record(
+                db, getattr(mock_connection, "host_id", None), message_data
             )
             success = True
 

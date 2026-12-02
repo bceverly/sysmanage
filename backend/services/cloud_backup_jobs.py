@@ -147,11 +147,32 @@ def enabled(db: Session, target_id: Any) -> bool:
     return row is not None and row.status == OK
 
 
-def pending(db: Session, account_id: Any = None, target_id: Any = None) -> bool:
+# ``kind`` for the runs of every kind (27.5); Photos' own runs have none.
+ANY_KIND = "*"
+
+
+def of_kind(query, kind: Optional[str]):
+    """Only the runs of one kind; ``None`` is Photos, ``ANY_KIND`` all."""
+    if kind == ANY_KIND:
+        return query
+    if kind is None:
+        return query.filter(models.CloudBackupRun.kind.is_(None))
+    return query.filter(models.CloudBackupRun.kind == kind)
+
+
+def pending(
+    db: Session,
+    account_id: Any = None,
+    target_id: Any = None,
+    kind: Optional[str] = None,
+) -> bool:
+    """A run still queued or running -- of Photos unless ``kind`` says
+    otherwise: each kind has its own tool and its own jobs (27.5)."""
     query = db.query(models.CloudBackupRun.id).filter(
         models.CloudBackupRun.status.in_(PENDING)
     )
     if account_id is not None:
+        query = of_kind(query, kind)
         query = query.filter(models.CloudBackupRun.account_id == account_id)
     if target_id is not None:
         query = query.filter(models.CloudBackupRun.target_id == target_id)
@@ -179,6 +200,8 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     parameters: Dict[str, Any],
     actor: str,
     account: Optional[models.CloudBackupAccount] = None,
+    command: Any = None,
+    kind: Optional[str] = None,
 ) -> models.CloudBackupRun:
     run_id = uuid.uuid4()
     run = models.CloudBackupRun(
@@ -186,6 +209,7 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         target_id=target.id,
         account_id=account.id if account is not None else None,
         host_id=host.id,
+        kind=kind,
         action=action,
         status=QUEUED,
         queued_at=now(),
@@ -193,7 +217,7 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     )
     db.add(run)
     db.flush()
-    command = {
+    command = command or {
         ENABLE: CommandType.CLOUD_BACKUP_ENABLE,
         REMOVE: CommandType.CLOUD_BACKUP_REMOVE,
     }.get(action, CommandType.CLOUD_BACKUP_RUN)
@@ -205,8 +229,8 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
             {"run_id": str(run_id), "action": action, **parameters},
         )
     except UnsupportedCapabilityError as refused:
-        # The storage host's agent cannot run it (yet): too old, an OS
-        # icloudpd has no build for, or iCloud backup not enabled there.
+        # The agent cannot run it (yet): too old, an OS the tool has no
+        # build for, or iCloud backup not enabled there.
         db.delete(run)
         raise CloudBackupRefused(409, str(refused)) from refused
     db.flush()

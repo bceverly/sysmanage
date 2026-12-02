@@ -46,6 +46,16 @@ vi.mock("../../Services/autoUpdates", () => ({
   },
 }));
 
+// The fleet cleanup card (Pro+) on this page: unlicensed, so it stays hidden
+// rather than reading the tag list mocked below as its rollouts.
+vi.mock("../../Services/cleanupPolicies", () => ({
+  cleanupPoliciesService: {
+    list: vi.fn(() => Promise.reject(new Error("402"))),
+    rollouts: vi.fn(() => Promise.reject(new Error("402"))),
+    report: vi.fn(() => Promise.reject(new Error("402"))),
+  },
+}));
+
 vi.mock("@mui/x-data-grid", () => ({
   DataGrid: ({
     rows,

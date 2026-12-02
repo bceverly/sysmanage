@@ -113,6 +113,10 @@ def facts(db: Session, policy: models.BackupPolicy) -> Dict[str, Any]:
                 "max_age_days": backup_verify.interval(policy) or None,
             }
         )
+    # A passing restore drill is proof too (27.2, Enterprise).
+    from backend.services import backup_drill  # noqa: PLC0415
+
+    evidence.extend(backup_drill.evidence(db, policy))
     return {
         "interval_hours": policy.interval_hours,
         "rpo_hours": policy.rpo_hours,

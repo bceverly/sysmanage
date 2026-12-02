@@ -222,6 +222,7 @@ class TestHostCRUD:
             mock_session.query.return_value.filter.return_value.first.side_effect = [
                 mock_user,  # User query (auth, main engine)
                 mock_host,  # Host query (tenant-routed)
+                None,  # no Ubuntu Pro / Livepatch row (reboot_context)
             ]
 
             ctx = create_mock_session_context(mock_session)

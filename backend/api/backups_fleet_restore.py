@@ -14,7 +14,7 @@ hosts.  Restore Files role; 402 without the engine.  See
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -46,6 +46,10 @@ class FleetRestoreBody(BaseModel):
     dry_run: bool = False
     acknowledge_unsigned: bool = False
     concurrency: Optional[int] = None
+    # "rebuild" (27.2): each host rebuilt over PXE onto its own machine, as
+    # itself, from the install source named -- no paths.
+    mode: Literal["restore", "rebuild"] = "restore"
+    install_source_id: Optional[str] = Field(default=None, max_length=64)
 
 
 def _engine_or_402():
@@ -89,6 +93,29 @@ def _hosts(db: Session, eng, ids: List[str]) -> List[models.Host]:
     return hosts
 
 
+def _check_rebuild(db: Session, body: FleetRestoreBody) -> None:
+    """A fleet of rebuilds needs the provisioning engine and an Ubuntu
+    install source for the machines to boot."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_pxe
+
+    if backup_pxe.engines() is None:
+        raise HTTPException(status_code=402, detail=missing_engine_detail(
+            backup_pxe.PROV_ENGINE,
+            _("Rebuilds need the Enterprise backup operations and provisioning engines"),
+        ))  # fmt: skip
+    wanted = str(body.install_source_id or "")
+    if wanted not in {
+        str(s.id) for s in backup_pxe.install_sources(db, ubuntu_only=True)
+    }:
+        raise HTTPException(
+            status_code=409,
+            detail=_(
+                "Choose an enabled Ubuntu install source for the machines to boot"
+            ),
+        )
+
+
 def _job_or_404(db: Session, job_id: str) -> models.BackupFleetRestore:
     try:
         job = db.get(models.BackupFleetRestore, uuid.UUID(job_id))
@@ -107,18 +134,24 @@ def create_fleet_restore(
 ) -> Dict[str, Any]:
     _require(current_user, SecurityRoles.RESTORE_FILES)
     eng = _engine_or_402()
-    # The same rules as one host's restore (paths, in place), said once.
-    _validate_restore(RestoreBody(
-        snapshot="fleet", include=body.include, exclude=body.exclude,
-        dry_run=body.dry_run, in_place=body.in_place,
-        acknowledge_in_place=body.acknowledge_in_place,
-    ))  # fmt: skip
+    if body.mode == fleet.REBUILD:
+        _check_rebuild(db, body)
+    else:
+        # The same rules as one host's restore (paths, in place), said once.
+        _validate_restore(RestoreBody(
+            snapshot="fleet", include=body.include, exclude=body.exclude,
+            dry_run=body.dry_run, in_place=body.in_place,
+            acknowledge_in_place=body.acknowledge_in_place,
+        ))  # fmt: skip
     hosts = _hosts(db, eng, body.host_ids)
+    rebuild = body.mode == fleet.REBUILD
     job = fleet.create(
-        db, current_user, eng, name=body.name, hosts=hosts, include=body.include,
-        exclude=body.exclude, before=_naive_utc(body.before), in_place=body.in_place,
-        dry_run=body.dry_run, allow_unsigned=body.acknowledge_unsigned,
-        concurrency=body.concurrency,
+        db, current_user, eng, name=body.name, hosts=hosts,
+        include=[] if rebuild else body.include, exclude=[] if rebuild else body.exclude,
+        before=_naive_utc(body.before), in_place=rebuild or body.in_place,
+        dry_run=False if rebuild else body.dry_run,
+        allow_unsigned=body.acknowledge_unsigned, concurrency=body.concurrency,
+        mode=body.mode if rebuild else None, install_source_id=body.install_source_id,
     )  # fmt: skip
     _audit(
         db, current_user, EntityType.BACKUP, job.id, job.name,
@@ -196,6 +229,22 @@ four_eyes.register(
             ),
             "expired": lambda: _(
                 "This fleet restore request has expired; ask for it again"
+            ),
+        },
+    ),
+)
+
+four_eyes.register(
+    fleet.REBUILD_KIND,
+    four_eyes.Kind(
+        role=SecurityRoles.RESTORE_FILES,
+        perform=_perform_approved,
+        refusals={
+            "own_request": lambda: _(
+                "A fleet rebuild you asked for must be approved by someone else"
+            ),
+            "expired": lambda: _(
+                "This fleet rebuild request has expired; ask for it again"
             ),
         },
     ),

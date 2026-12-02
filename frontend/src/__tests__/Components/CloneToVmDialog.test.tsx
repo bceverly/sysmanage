@@ -20,6 +20,7 @@ vi.mock("react-i18next", () => {
 });
 vi.mock("../../hooks/useModuleLicensed", () => ({ useModuleLicensed: vi.fn(() => true) }));
 vi.mock("../../Services/backupClone", () => ({ getCloneOptions: vi.fn(), cloneToVm: vi.fn() }));
+vi.mock("../../Services/backupRecovery", () => ({ getRebuildOptions: vi.fn() }));
 
 import { useModuleLicensed } from "../../hooks/useModuleLicensed";
 import { cloneToVm, getCloneOptions } from "../../Services/backupClone";
@@ -57,6 +58,7 @@ test("a clone of the newest snapshot to the first KVM host, sizes left to restat
   await waitFor(() => expect(cloneToVm).toHaveBeenCalledWith("h1", {
     snapshot: "20261129T030000Z", hypervisor_host_id: "k1", name: "web-clone",
     network: "default", memory_mib: null, vcpus: null,
+    source_action: "leave", wipe_source_id: null, fresh_capture: false,
   }));
   expect(await screen.findByText(/is writing the installer seed/)).toBeInTheDocument();
 });

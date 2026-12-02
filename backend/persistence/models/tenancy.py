@@ -428,3 +428,76 @@ class RegistryHostTenant(Base):
         Index("ix_registry_host_tenant_tenant", "tenant_id"),
         Index("ix_registry_host_tenant_updated", "updated_at"),
     )
+
+
+# Backup multi-tenancy (ROADMAP 27.4): the operator's backup storage pools.
+BACKUP_POOL_SHARED = "shared"  # one filesystem, a directory per tenant
+BACKUP_POOL_DEDICATED = "dedicated"  # separate storage per tenant
+BACKUP_POOL_KINDS = (BACKUP_POOL_SHARED, BACKUP_POOL_DEDICATED)
+BACKUP_REMOVAL_EXPORT = "export"  # the tenant takes its backups
+BACKUP_REMOVAL_DELETE = "delete"  # the tenant's backups are deleted
+BACKUP_REMOVAL_CHOICES = (BACKUP_REMOVAL_EXPORT, BACKUP_REMOVAL_DELETE)
+
+
+class RegistryBackupPool(Base):
+    """Storage the operator provides for tenants' backups.
+
+    The operator's capacity, location and kind, and where each tenant's
+    directory goes (``storage_root``/<tenant slug>).  The tenant's quota,
+    usage and its target (soft-referencing this id) are tenant data, in the
+    tenant's own database; only the operator's side is here.
+    """
+
+    __tablename__ = "registry_backup_pool"
+
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    name = Column(String(255), nullable=False, unique=True)
+    location = Column(String(255), nullable=True)
+    kind = Column(String(16), nullable=False, default=BACKUP_POOL_SHARED)
+    capacity_bytes = Column(BigInteger, nullable=True)
+    storage_root = Column(String(1024), nullable=False)
+    host_mount_point = Column(String(1024), nullable=False)
+    zfs_dataset_root = Column(String(255), nullable=True)
+    seal_mode = Column(String(16), nullable=False, default="none")
+    transport = Column(String(16), nullable=False, default="proxy")
+    proxy_port = Column(Integer, nullable=True)
+    is_default = Column(Boolean, nullable=False, default=False)
+    default_quota_bytes = Column(BigInteger, nullable=True)
+    default_min_keep_last = Column(Integer, nullable=True)
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    created_by = Column(String(255), nullable=True)
+    updated_at = Column(DateTime, nullable=False, default=_utcnow, onupdate=_utcnow)
+
+
+class RegistryBackupPoolTenant(Base):
+    """A tenant's place on a backup storage pool: its directory there, the
+    target made for it in the tenant's database (soft reference), and what
+    happens to its backups when the tenant is removed (audited)."""
+
+    __tablename__ = "registry_backup_pool_tenant"
+
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    pool_id = Column(
+        GUID(), ForeignKey("registry_backup_pool.id", ondelete="CASCADE"),
+        nullable=False,
+    )  # fmt: skip
+    tenant_id = Column(
+        GUID(), ForeignKey(_TENANT_FK, ondelete="CASCADE"), nullable=False,
+        unique=True,
+    )  # fmt: skip
+    namespace = Column(String(255), nullable=False)
+    storage_path = Column(String(1024), nullable=False)
+    target_id = Column(GUID(), nullable=True)
+    removal_choice = Column(String(16), nullable=True)
+    removal_decided_at = Column(DateTime, nullable=True)
+    removal_decided_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=_utcnow)
+    created_by = Column(String(255), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "pool_id", "namespace", name="uq_registry_backup_pool_tenant_namespace"
+        ),
+        Index("ix_registry_backup_pool_tenant_pool", "pool_id"),
+    )

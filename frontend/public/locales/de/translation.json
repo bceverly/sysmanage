@@ -545,7 +545,8 @@
     "unknown": "Unbekannt",
     "update": "Aktualisieren",
     "view": "Ansicht",
-    "yes": "Ja"
+    "yes": "Ja",
+    "remove": "Entfernen"
   },
   "compliance": {
     "compliant": "Konform",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "Auf diesem Betriebssystem nicht unterstützt",
       "noNfsv4Client": "Dieses Betriebssystem hat keinen NFSv4-Client",
       "missingNfsClient": "NFS-Client installieren",
-      "storageUnreachable": "Sicherungsspeicher nicht erreichbar"
+      "storageUnreachable": "Sicherungsspeicher nicht erreichbar",
+      "overQuota": "Speicherkontingent überschritten"
     },
     "restore": {
       "confirm": "In Staging wiederherstellen",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "Bandbreitenlimits ändern",
       "details": "Details",
       "location": "Standort (optional)",
-      "locationHelp": "Wo es ist: eine Site, ein Raum oder ein Gebäude."
+      "locationHelp": "Wo es ist: eine Site, ein Raum oder ein Gebäude.",
+      "poolLocked": "Vom Speicherpool Ihres Anbieters festgelegt; kann nicht geändert werden."
     },
     "title": "Sicherungen",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "Seit dem letzten Backup nicht versiegelt: {{hosts}}",
       "storageDriveFailed": "Der Speicher-Host meldet ein ausgefallenes Laufwerk oder Array ({{names}}): Die Sicherungen aller Hosts sind gefährdet. Ersetzen Sie es oder verlagern Sie die Sicherungen.",
       "storageDriveWarning": "Der Speicher-Host meldet ein Laufwerk, Array oder einen Pool mit Warnung ({{names}}). Siehe Hardware-Zustand.",
-      "storageSpace": "Das Dateisystem des Speicherpfads ist zu {{percent}} % voll ({{free}} frei): Wenn es voll ist, stoppen die Sicherungen. Senken Sie \"Zu behaltende Snapshots\", schließen Sie mehr aus oder schaffen Sie Platz."
+      "storageSpace": "Das Dateisystem des Speicherpfads ist zu {{percent}} % voll ({{free}} frei): Wenn es voll ist, stoppen die Sicherungen. Senken Sie \"Zu behaltende Snapshots\", schließen Sie mehr aus oder schaffen Sie Platz.",
+      "quotaBlocked": "Kontingent überschritten und Kulanzfrist abgelaufen: Neue Sicherungen sind gesperrt, bis die Belegung darunter liegt. Wiederherstellen, Durchsuchen und Schlüsselexport funktionieren weiterhin.",
+      "quotaNear": "Die Sicherungen hier belegen {{percent}} % Ihres Kontingents. Verringern Sie \"Aufzubewahrende Snapshots\", schließen Sie mehr aus oder fragen Sie Ihren Anbieter nach einem größeren Kontingent.",
+      "quotaOver": "Kontingent überschritten: Neue Sicherungen werden am {{date}} gestoppt, sofern die Belegung nicht darunter fällt. Wiederherstellungen sind nicht betroffen."
     },
     "storage": {
       "confirmed": "Speicher-Jobdateien bestätigt: {{confirmed}} von {{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" über die Dateien von {{count}} Hosts",
       "fleetWhat_one": "\"{{name}}\" über die Dateien von {{count}} Host",
       "fleetWhat_other": "\"{{name}}\" über die Dateien von {{count}} Hosts",
-      "cloneWhat": "Ein Klon, {{name}}, auf {{hypervisor}} aus {{snapshot}}"
+      "cloneWhat": "Ein Klon, {{name}}, auf {{hypervisor}} aus {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\": {{count}} Hosts über PXE neu aufgebaut",
+      "rebuildWhat": "{{snapshot}} über PXE auf {{mac}} als {{name}} installiert",
+      "restoreToWhat": "Der gesamte Snapshot {{snapshot}} über alle Dateien von {{target}}",
+      "thenShutdown": "(danach wird der alte Host heruntergefahren)",
+      "thenWipe": "(danach wird der alte Host über PXE gelöscht)"
     },
     "hold": {
       "button": "Rechtliche Sperre",
@@ -6323,7 +6334,9 @@
         "running": "Läuft"
       },
       "unsigned": "Auch aus nicht signierten Snapshots wiederherstellen",
-      "where": "Wiederherstellen auf"
+      "where": "Wiederherstellen auf",
+      "confirmRebuild": "Mir ist bewusst, dass jeder Host beim nächsten Start aus dem Netzwerk aus seinem Snapshot neu installiert wird",
+      "rebuild": "Jeden Host über PXE auf seiner eigenen Maschine neu aufbauen"
     },
     "cloudCopy": {
       "accessKey": "Zugriffsschlüssel-ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "Lassen Sie Arbeitsspeicher und vCPUs leer, um den Anteil des Snapshots zu verwenden: höchstens 8 GiB und 4 vCPUs, nie mehr, als der Host hatte. Die Festplatten werden nach dem Inhalt des Snapshots bemessen.",
       "network": "Netzwerk",
       "networkHelp": "Ein libvirt-Netzwerk auf dem Hypervisor-Host oder bridge:NAME. Der neue Host muss darüber den Speicher-Host und SysManage erreichen.",
-      "start": "Klonen"
+      "start": "Klonen",
+      "fresh": "Migrieren: zuerst eine neue Sicherung von {{host}} erstellen und diese klonen"
+    },
+    "drill": {
+      "addCheck": "Prüfung hinzufügen",
+      "button": "Wiederherstellungsübungen",
+      "checks": "Prüfungen (Starten und Anmelden ist immer die erste)",
+      "enabled": "Übungen nach Zeitplan ausführen",
+      "every": "Alle (Tage)",
+      "file": "Datei",
+      "help": "Nach diesem Zeitplan wird der neueste Snapshot in eine virtuelle Sandbox-Maschine mit eigenem Namen und eigener Identität geklont. Sobald sie startet und sich registriert, führt ihr Agent die folgenden Prüfungen aus; das Ergebnis ist der Wiederherstellungsnachweis dieses Hosts, und die virtuelle Maschine wird danach gelöscht.",
+      "loadFailed": "Die Übung konnte nicht geladen werden.",
+      "path": "Pfad",
+      "port": "Port",
+      "portNumber": "TCP-Port",
+      "runFailed": "Die Übung konnte nicht gestartet werden.",
+      "runNow": "Jetzt eine Übung ausführen",
+      "saveFailed": "Die Übung konnte nicht gespeichert werden.",
+      "saved": "Gespeichert.",
+      "service": "Dienst",
+      "started": "Eine Übung wurde gestartet; Sie können sie unter Wiederherstellungsvorgänge auf der Seite Sicherungen verfolgen.",
+      "title": "Wiederherstellungsübungen für {{host}}",
+      "unit": "systemd-Unit",
+      "isolatedPlaceholder": "Isoliertes Netzwerk für Wiederherstellungsübungen",
+      "notIsolated": "Diese Übung ist nicht isoliert: Die Kopie tritt {{network}} bei, wo sie die Dienste des Hosts erreichen kann, von dem sie kopiert wurde. Lassen Sie das Netzwerk leer, um das isolierte Übungsnetzwerk zu verwenden.",
+      "isolatedHelp": "Die Kopie läuft in einem eigenen Netzwerk, das SysManage auf dem Hypervisor-Host anlegt, und ist so abgeschottet, dass sie über IPv4 und IPv6 nur den restate-proxy des Speicher-Hosts, die Paketquellen des kopierten Hosts selbst und SysManage erreicht: nie das LAN oder die laufenden Dienste des Hosts, von dem sie kopiert wurde. Lässt sich diese Abschottung nicht einrichten, läuft die Übung nicht."
+    },
+    "rebuild": {
+      "button": "Über PXE neu aufbauen",
+      "failed": "Der Neuaufbau konnte nicht gestartet werden.",
+      "held": "Der Neuaufbau wartet auf die Freigabe durch eine zweite Person mit der Rolle Dateien wiederherstellen.",
+      "help": "Der Snapshot wird auf einer Maschine installiert, die aus dem Netzwerk startet: Der Speicher-Host schreibt eine Installationsvorlage, die den Snapshot über restate-proxy liest, und SysManage stellt sie genau dieser einen Maschine anhand ihrer MAC-Adresse bereit. Vorerst nur für Ubuntu-Hosts.",
+      "identity": "Neu aufbauen als",
+      "installSource": "Installationsprogramm, mit dem die Maschine startet",
+      "keep": "Dieser Host, auf neuer oder reparierter Hardware",
+      "keepHelp": "{{host}} selbst, mit seiner eigenen Identität: Er übernimmt beim ersten Start seinen eigenen Eintrag. Nicht, solange er sich noch meldet, es sei denn, er wird auf seiner eigenen Maschine neu aufgebaut.",
+      "loadFailed": "Was neu aufgebaut werden kann, konnte nicht geladen werden.",
+      "mac": "Oder ihre MAC-Adresse",
+      "machine": "Maschine",
+      "new": "Ein neuer Host: auf neue Hardware migrieren",
+      "newHelp": "Ein neuer Host mit eigenem Namen (eine Migration auf neue Hardware); {{host}} bleibt unberührt, bis sich der neue Host gemeldet hat.",
+      "noSource": "Fügen Sie zuerst unter Bereitstellung eine aktivierte Ubuntu-Autoinstall-Installationsquelle hinzu.",
+      "ownMachine": "Seine eigene Maschine ({{mac}})",
+      "sourceHelp": "Das Ubuntu Server-Release, auf dem der Snapshot erstellt wurde.",
+      "start": "Neu aufbauen",
+      "started": "Der Speicher-Host schreibt die Installationsvorlage. Starten Sie dann {{mac}} aus dem Netzwerk; Sie können den Vorgang unter Wiederherstellungsvorgänge auf der Seite Sicherungen verfolgen.",
+      "title": "{{host}} über PXE neu aufbauen"
+    },
+    "recoveries": {
+      "building": "Installation und Anmeldung",
+      "cancelFailed": "Der Wiederherstellungsvorgang konnte nicht abgebrochen werden.",
+      "canceled": "Abgebrochen",
+      "capturing": "Neue Sicherung wird erstellt",
+      "done": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "granting": "Wiederherstellung wird freigegeben",
+      "installing": "Installation aus dem Snapshot",
+      "kind": "Art",
+      "kindClone": "Als virtuelle Maschine klonen",
+      "kindDrill": "Wiederherstellungsübung",
+      "kindMigrate": "Host-Migration",
+      "kindRebuild": "Neuaufbau über PXE",
+      "kindRestoreTo": "Auf einem anderen Host wiederherstellen",
+      "left": "Unverändert gelassen",
+      "notWiped": "Nicht gelöscht: Er hat von seiner eigenen Festplatte gestartet",
+      "oldHost": "Alter Host",
+      "onto": "Wiederhergestellt auf",
+      "probing": "Prüfungen der Übung werden ausgeführt",
+      "rebooting": "Neustart",
+      "restoring": "Wiederherstellung läuft",
+      "seeding": "Installationsvorlage wird geschrieben",
+      "shutDown": "Heruntergefahren",
+      "source": "Host",
+      "sourceAction": "Alter Host wird außer Betrieb genommen",
+      "state": "Schritt",
+      "title": "Wiederherstellungsvorgänge",
+      "toShutDown": "Wird heruntergefahren",
+      "toWipe": "Wird gelöscht",
+      "waitingBoot": "Warten, bis die Maschine aus dem Netzwerk startet",
+      "wipeRebooting": "Neustart in PXE",
+      "wipeRefused": "Nicht gelöscht",
+      "wiping": "Wird gerade gelöscht"
+    },
+    "recovery": {
+      "afterHelp": "Erst ausgeführt, wenn der neue Host die Wiederherstellung abgeschlossen und sich gemeldet hat. Der neue Host übernimmt nie die Adresse dieses Hosts, solange dieser Host läuft.",
+      "afterLabel": "Danach mit {{host}}",
+      "afterLeave": "Weiterlaufen lassen",
+      "afterShutdown": "Herunterfahren",
+      "afterWipe": "Über PXE löschen und erneut als leeren Host anmelden",
+      "sheetCpus": "Prozessoren",
+      "sheetDisks": "Festplatten",
+      "sheetMemory": "Arbeitsspeicher (MiB)",
+      "sheetNics": "Netzwerk",
+      "sheetOs": "Betriebssystem",
+      "wipeHelp": "Er wird neu gestartet und startet {{mac}} aus dem Netzwerk; er muss zuvor auf Netzwerkstart eingestellt sein, sonst startet er wieder von seiner eigenen Festplatte und bleibt unverändert.",
+      "wipeNoNic": "Dieser Host hat keine aktive kabelgebundene Netzwerkschnittstelle mit einer Adresse und kann daher nicht über PXE gelöscht werden.",
+      "wipeSource": "Installationsquelle zum Löschen"
+    },
+    "restoreTo": {
+      "button": "Auf einem anderen Host wiederherstellen",
+      "enterpriseNote": "Einen neuen Host für den Snapshot aufzubauen, der Neuaufbau über PXE und Migrationen erfordern SysManage Enterprise.",
+      "failed": "Die Wiederherstellung konnte nicht gestartet werden.",
+      "held": "Die Wiederherstellung wartet auf die Freigabe durch eine zweite Person mit der Rolle Dateien wiederherstellen.",
+      "help": "Der gesamte Snapshot wird auf einem Host wiederhergestellt, den Sie aufgebaut und angemeldet haben. Dieser Host behält seinen eigenen Namen, seine Identität und seine Netzwerkeinstellungen, und die Pakete aus dem Snapshot werden in ihren Versionen wieder eingespielt. An diesem Host wird nichts verändert, bis der andere Host den Snapshot wiederhergestellt und sich erneut gemeldet hat.",
+      "loadFailed": "Was wiederhergestellt werden kann, konnte nicht geladen werden.",
+      "noReboot": "Danach neu starten (nicht verfügbar: Seine Festplatte fragt beim Start nach einer Passphrase)",
+      "noTarget": "Es ist kein anderer aktiver Linux-Host derselben Distribution mit privilegiertem Agenten angemeldet.",
+      "overwrite": "Mir ist bewusst, dass jede Datei des Ziel-Hosts der Wiederherstellung ersetzt wird",
+      "packages": "Die Pakete aus dem Snapshot in ihren Versionen wieder einspielen",
+      "reboot": "Danach neu starten, damit jeder Dienst seine eigene Identität übernimmt",
+      "shutdown": "{{host}} herunterfahren, sobald sich der andere Host gemeldet hat",
+      "start": "Wiederherstellen",
+      "started": "Die Wiederherstellung wurde gestartet. Sie können sie unter Wiederherstellungsvorgänge auf der Seite Sicherungen verfolgen.",
+      "target": "Host, auf dem wiederhergestellt wird",
+      "title": "{{host}} auf einem anderen Host wiederherstellen",
+      "unsigned": "Auch wiederherstellen, wenn der Snapshot nicht signiert ist"
+    },
+    "quota": {
+      "minKeep": "Ihr Tarif bewahrt mindestens {{n}} Snapshots je Host auf",
+      "noQuota": "{{used}} belegt, kein Kontingent",
+      "provided": "Speicher aus dem Pool Ihres Anbieters",
+      "safety": "Wiederherstellungen, Durchsuchen, Schlüsselexport und vorhandene Snapshots werden nie blockiert.",
+      "state": {
+        "blocked": "Kontingent überschritten: Neue Backups sind blockiert",
+        "near": "Kontingent fast erreicht",
+        "ok": "Innerhalb des Kontingents",
+        "over": "Kontingent überschritten: Neue Backups werden ab {{date}} gestoppt",
+        "unknown": "Nutzung noch nicht gemeldet"
+      },
+      "usage": "{{used}} von {{quota}} ({{percent}} %)"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "Code eingeben",
       "connect": "Verbinden",
       "runNow": "Jetzt ausführen",
-      "libraries": "Mediatheken auflisten"
+      "libraries": "Mediatheken auflisten",
+      "appPassword": "App-spezifisches Passwort (für Kontakte und Kalender)",
+      "appPasswordHelp": "Erstellen Sie eines unter account.apple.com: Anmeldung und Sicherheit, App-spezifische Passwörter. Fotos und iCloud Drive benötigen das Passwort der Apple ID; Kontakte und Kalender benötigen dieses. Geben Sie mindestens eines der beiden ein. Wird in OpenBAO aufbewahrt und nie wieder angezeigt.",
+      "newAppPassword": "Neues App-spezifisches Passwort (leer lassen, um das aktuelle zu behalten)"
     },
     "status": {
       "new": "Noch nicht angemeldet",
@@ -6492,7 +6637,9 @@
       "download": "Herunterladen",
       "reconcile": "Vollständiger Durchlauf",
       "libraries": "Mediatheken auflisten",
-      "remove": "Entfernen"
+      "remove": "Entfernen",
+      "check": "Überprüfen",
+      "export": "Exportieren"
     },
     "reason": {
       "authFailed": "Apple hat die Anmeldung für dieses Konto nicht akzeptiert. Prüfen Sie das Passwort, klicken Sie dann auf Verbinden und geben Sie den Zwei-Faktor-Code ein.",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "Der Ablageort für die Fotos konnte im Speicher nicht vorbereitet werden.",
       "unknown": "Der Auftrag wurde nicht abgeschlossen. Die Details unten nennen den Grund.",
       "appleBusy": "Apple hat Downloads für dieses Konto wiederholt abgelehnt, daher hat SysManage die Versuche eingestellt. Nichts geht verloren: Klicken Sie auf Jetzt ausführen, um fortzufahren.",
-      "appleIndexing": "Apple hat diese Mediathek bei jedem Versuch noch für den Download vorbereitet, daher hat SysManage aufgehört, es zu versuchen. Es ist alles in Ordnung: Drücken Sie Jetzt ausführen, um es erneut zu versuchen."
+      "appleIndexing": "Apple hat diese Mediathek bei jedem Versuch noch für den Download vorbereitet, daher hat SysManage aufgehört, es zu versuchen. Es ist alles in Ordnung: Drücken Sie Jetzt ausführen, um es erneut zu versuchen.",
+      "appPasswordRejected": "iCloud hat das App-spezifische Passwort nicht akzeptiert. Erstellen Sie unter account.apple.com ein neues (Anmeldung und Sicherheit, App-spezifische Passwörter) und geben Sie es mit Bearbeiten ein.",
+      "fullDiskAccess": "macOS hält Notizen privat, daher benötigt der SysManage-Agent auf diesem Mac Festplattenvollzugriff. Öffnen Sie auf dem Mac Systemeinstellungen, Datenschutz & Sicherheit, Festplattenvollzugriff, fügen Sie /opt/sysmanage-agent/venv/bin/python3 hinzu, starten Sie den Agenten neu und klicken Sie dann auf Überprüfen.",
+      "installFailed": "Das Tool konnte nicht auf dem Speicher-Host installiert werden. Die Details unten nennen den Grund; klicken Sie auf Reparieren oder aktualisieren, um es erneut zu versuchen.",
+      "noNetwork": "Der Speicher-Host konnte iCloud nicht erreichen. Prüfen Sie seine Internetverbindung und versuchen Sie es dann erneut.",
+      "noNotesDatabase": "Dieser Mac hat für diesen Benutzer noch keine Notizen-Datenbank. Öffnen Sie Notizen darauf einmal und klicken Sie dann auf Überprüfen.",
+      "notSignedIn": "Auf diesem Mac ist kein Benutzer mit dieser Apple ID bei iCloud angemeldet, daher sind ihre Notizen dort nicht vorhanden. Wählen Sie einen Mac, der mit dieser Apple ID angemeldet ist.",
+      "notesNotSynced": "Die Apple ID ist auf diesem Mac angemeldet, aber Notizen ist dafür in iCloud ausgeschaltet. Schalten Sie Notizen dort ein (Systemeinstellungen, Apple Account, iCloud) und klicken Sie dann auf Überprüfen.",
+      "unexpectedPrompt": "Das Download-Tool hat eine Frage gestellt, die SysManage nicht beantwortet, daher wurde es angehalten. Die Details unten zeigen, was es gefragt hat."
     },
     "dashboard": {
       "needsSignIn": "iCloud-Konten, die eine Anmeldung benötigen: {{n}}",
@@ -6551,7 +6706,41 @@
       "running": "icloudpd wird installiert und der Speicher auf {{host}} vorbereitet...",
       "again": "Reparieren oder aktualisieren",
       "button": "iCloud-Sicherung aktivieren",
-      "root": "Die Fotos liegen unter {{path}} (vorbereitet {{when}})."
+      "root": "Die Fotos liegen unter {{path}} (vorbereitet {{when}}).",
+      "toolOff": "{{tool}}: nicht installiert ({{why}})",
+      "toolOn": "{{tool}} Version {{version}}"
+    },
+    "kind": {
+      "calendars": "Kalender",
+      "check": "Überprüfen",
+      "connectFailed": "Die Anmeldung oder Überprüfung konnte nicht gestartet werden.",
+      "contacts": "Kontakte",
+      "dialogTitle": "{{kind}} für {{account}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "Die Anmeldung bei iCloud Drive endet {{time}}: Klicken Sie vorher auf Verbinden und geben Sie den Zwei-Faktor-Code ein.",
+      "found": "Gefunden: {{names}}",
+      "helpCalendars": "Kalender werden über CalDAV mit vdirsyncer kopiert, eine .ics-Datei pro Ereignis, mit einem App-spezifischen Passwort (kein Zwei-Faktor-Code, und es funktioniert auch bei aktiviertem Erweitertem Datenschutz). In iCloud gelöschte Ereignisse bleiben im Speicher erhalten.",
+      "helpContacts": "Kontakte werden über CardDAV mit vdirsyncer kopiert, eine .vcf-Datei pro Kontakt, mit einem App-spezifischen Passwort (kein Zwei-Faktor-Code, und es funktioniert auch bei aktiviertem Erweitertem Datenschutz). In iCloud gelöschte Kontakte bleiben im Speicher erhalten.",
+      "helpDrive": "iCloud Drive wird mit rclone in den Sicherungsspeicher kopiert. Dafür sind das Passwort der Apple ID und eine Zwei-Faktor-Anmeldung (Verbinden) nötig, die Apple nach etwa 30 Tagen beendet: SysManage warnt vorher. Wenn Erweiterter Datenschutz aktiviert ist, schalten Sie zuerst \"Auf iCloud-Daten im Web zugreifen\" ein. Weder in iCloud noch im Speicher wird jemals etwas gelöscht.",
+      "helpNotes": "iCloud bietet keine Möglichkeit, Notizen herunterzuladen, daher exportiert sie ein verwalteter Mac, der mit dieser Apple ID angemeldet ist, als eine Markdown-Datei pro Notiz samt Anhängen in einen eigenen Ordner, den die Sicherungen des Macs mitnehmen. Der Agent dort benötigt Festplattenvollzugriff; gesperrte Notizen werden ausgelassen, bis sie entsperrt sind.",
+      "into": "nach {{dir}}/{{kind}}",
+      "locked": "Ausgelassene gesperrte Notizen: {{n}}. Entsperren Sie sie in Notizen, um sie einzubeziehen.",
+      "mac": "Mac, der mit dieser Apple ID angemeldet ist",
+      "macHelp": "Legen Sie den Zeitplan so fest, dass der Export vor der nächtlichen Sicherung dieses Macs läuft.",
+      "needsAppPassword": "Fügen Sie diesem Konto zuerst ein App-spezifisches Passwort hinzu (Bearbeiten).",
+      "needsRclone": "rclone ist noch nicht auf dem Speicher-Host installiert: Klicken Sie oben auf Reparieren oder aktualisieren.",
+      "needsVdirsyncer": "vdirsyncer ist noch nicht auf dem Speicher-Host installiert: Klicken Sie oben auf Reparieren oder aktualisieren.",
+      "noMacs": "Noch kann kein verwalteter Mac Notizen exportieren: Fügen Sie zuerst den Mac, der mit dieser Apple ID angemeldet ist, zu SysManage hinzu.",
+      "notes": "Notizen",
+      "off": "Aus",
+      "offFailed": "Es konnte nicht ausgeschaltet werden.",
+      "onMac": "von {{host}}",
+      "photosLine": "Fotos",
+      "saveFailed": "Die Einstellungen konnten nicht gespeichert werden.",
+      "tableLabel": "Weitere iCloud-Daten",
+      "turnOff": "Ausschalten",
+      "turnOn": "Einschalten",
+      "wrongPlatform": "Das Betriebssystem des Speicher-Hosts kann dies nicht ausführen."
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch ist aktiviert, hat aber den laufenden Kernel nicht gepatcht ({{state}}): Neustart bald erforderlich.",
     "livepatchPatched": "Livepatch hält den laufenden Kernel gepatcht, sodass der Neustart bis zu seiner Wartungszeit warten kann.",
     "unknownState": "Unbekannter Zustand"
+  },
+  "cleanupPolicies": {
+    "add": "Neue Richtlinie",
+    "allHosts": "Alle Hosts",
+    "applies": "Entfernt",
+    "caches": "Paket-Caches leeren",
+    "cachesHelp": "Nie im selben Lauf wie eine Kernel-Entfernung: Der entfernte Kernel bleibt bis zum nächsten Lauf im Cache.",
+    "confirmDelete": "Die Bereinigungsrichtlinie {{name}} löschen?",
+    "disabled": "Deaktiviert",
+    "editTitle": "Bereinigungsrichtlinie ändern",
+    "empty": "Noch keine Bereinigungsrichtlinien.",
+    "enabled": "Aktiviert",
+    "error": {
+      "cron": "Der Zeitplan ist kein gültiger cron-Ausdruck.",
+      "failurePct": "Der Fehleranteil muss zwischen 0 und 100 liegen.",
+      "keepKernels": "Behalten Sie zwischen 2 und 10 Kernel.",
+      "mode": "Wählen Sie Entfernen oder Nur Bericht.",
+      "nameRequired": "Geben Sie der Richtlinie einen Namen.",
+      "neverRemove": "Jeder Eintrag unter Nie entfernen ist ein Paketname oder ein Muster mit * und ?, ohne Leerzeichen und nicht mit einem Bindestrich beginnend.",
+      "rolloutOpen": "Diese Richtlinie läuft bereits; sie startet erneut, sobald ihr aktueller Lauf endet.",
+      "save": "Die Änderung konnte nicht gespeichert werden",
+      "soak": "Eine Beobachtungszeit beträgt höchstens 30 Tage.",
+      "stageTag": "Wählen Sie für jede Flotte ein Tag.",
+      "tooManyNeverRemove": "Höchstens 200 Einträge unter Nie entfernen.",
+      "tooManyStages": "Höchstens 20 Flotten.",
+      "unknownTag": "Dieses Tag existiert nicht mehr."
+    },
+    "fleet": {
+      "counts": "{{done}} bereinigt, {{failed}} fehlgeschlagen, {{inFlight}} laufend, {{proving}} in Bewährung, {{other}} übersprungen",
+      "reportCounts": "{{done}} geplant, {{inFlight}} wartend, {{other}} übersprungen"
+    },
+    "halt": {
+      "bootPath": "ein Host fand die Bootdateien eines Kernels nicht, den er nach der Bereinigung behält",
+      "failures": "zu viele Bereinigungen in dieser Flotte sind fehlgeschlagen",
+      "notReporting": "ein Host meldete sich nach seiner Bereinigung nicht mehr"
+    },
+    "haltedBecause": "Angehalten: {{reason}} ({{hosts}}). Es wird nichts weiter entfernt, bis jemand den Lauf fortsetzt oder abbricht.",
+    "host": {
+      "summary": "{{planned}} im Plan, {{held}} zurückgehalten, {{removed}} entfernt, gibt {{bytes}} frei"
+    },
+    "hosts": "Hosts",
+    "keepKernels": "Zu behaltende Kernel (mindestens)",
+    "keepKernelsHelp": "Nie weniger als die Schutzmaßnahmen: Der laufende Kernel, der neueste installierte und der letzte durch einen Start bewährte Kernel werden immer behalten.",
+    "mode": "Was sie tut",
+    "modeApply": "Entfernen, was der Plan auflistet",
+    "modeReport": "Nur Bericht: planen, nichts entfernen",
+    "name": "Name",
+    "neverRemove": "Nie entfernen (ein Paket oder Muster pro Zeile)",
+    "neverRemoveHelp": "Zum Beispiel linux-tools-* oder zfs*. Wird zusätzlich zu dem behalten, was der Agent selbst immer behält.",
+    "newTitle": "Neue Bereinigungsrichtlinie",
+    "orphans": "Nicht mehr benötigte Pakete entfernen (verwaiste Pakete)",
+    "refusal": {
+      "agent": "sein Agent kann nicht bereinigen",
+      "noAnswer": "der Host hat nicht innerhalb eines Tages geantwortet",
+      "notProven": "sein laufender Kernel hat sich noch nicht bewährt (er wurde vor weniger als 15 Minuten gestartet)",
+      "unknownKernel": "sein laufender Kernel ist noch nicht bekannt"
+    },
+    "report": {
+      "asOf": "Gemessen",
+      "cacheBytes": "Paket-Cache",
+      "empty": "Noch kein Host hat einen Bereinigungsplan. Führen Sie eine Richtlinie aus (Nur Bericht genügt), um zu messen.",
+      "host": "Host",
+      "oldKernels": "Alte Kernel",
+      "orphans": "Nicht mehr benötigte Pakete",
+      "packageBytes": "Pakete",
+      "reclaimable": "Freigebbar",
+      "title": "Freigebbarer Speicherplatz",
+      "total": "Freigebbar in der gesamten Flotte: {{total}} ({{packages}} in Paketen, {{cache}} in Paket-Caches); {{kernels}} alte Kernel, {{orphans}} nicht mehr benötigte Pakete.",
+      "unmeasured": "Hosts, deren Agent noch keine Größen meldet: {{n}}. Ihre Pakete werden gezählt, ihre Bytes nicht."
+    },
+    "reportOnly": "Nur Bericht",
+    "runNow": "Jetzt ausführen",
+    "runs": "Letzte Läufe",
+    "schedule": "Zeitplan (cron, UTC)",
+    "scheduleHelp": "Wann die Richtlinie startet. Entfernungen warten weiterhin auf das Wartungsfenster des jeweiligen Hosts.",
+    "step": {
+      "applyQueued": "Wartet auf sein Wartungsfenster",
+      "bootPathBroken": "Bootdateien fehlen",
+      "done": "Bereinigt",
+      "failed": "Fehlgeschlagen",
+      "notStarted": "Nicht begonnen",
+      "planned": "Geplant",
+      "queued": "Wartet auf den Host",
+      "refused": "Abgelehnt",
+      "unsupported": "Auf diesem Host nicht unterstützt"
+    },
+    "subtitle": "Alte Kernel, nicht mehr benötigte Pakete und Paket-Caches werden nach Zeitplan entfernt, innerhalb des Wartungsfensters jedes Hosts, Flotte für Flotte: Jede Flotte wird bereinigt und bewährt sich, bevor die nächste beginnt.",
+    "summary": "behält {{n}} Kernel; nächster Lauf {{when}}",
+    "taggedHosts": "Hosts mit dem Tag {{tag}}",
+    "title": "Bereinigungsrichtlinien"
   }
 }

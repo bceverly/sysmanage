@@ -255,6 +255,13 @@ class TestParseCapabilityProbeStdout:
         # WSL "none" -- not present.
         assert "wsl" not in out["supported_types"]
 
+    def test_dnsmasq_nftset_is_reported_for_drill_networks(self):
+        base = "===KVM===\ncpu:vmx\ndevkvm:yes\nvirsh:yes\nlibvirtd:yes\n"
+        out = pd._parse_capability_probe_stdout(base + "dnsmasq_nftset:yes\n")
+        assert out["capabilities"]["kvm"]["dnsmasq_nftset"] is True
+        out = pd._parse_capability_probe_stdout(base)  # an older probe: not known
+        assert out["capabilities"]["kvm"]["dnsmasq_nftset"] is False
+
     def test_amd_cpu_detected(self):
         text = "===KVM===\ncpu:svm\ndevkvm:no\nvirsh:no\nlibvirtd:no\n"
         out = pd._parse_capability_probe_stdout(text)

@@ -760,6 +760,13 @@ def prune_keep(policy: models.BackupPolicy) -> Dict[str, int]:
     a lapsed one must never make a prune delete history the operator chose
     to keep (setting them is what needs Pro+)."""
     keep = {"keep_last": policy.keep_last}
+    # A tenant on the operator's pool: never fewer than its plan guarantees
+    # (27.4), whatever the license -- it only ever keeps more.
+    from backend.services.backup_quota import retention_floor  # noqa: PLC0415
+
+    floor = retention_floor(policy)
+    if floor and floor > (policy.keep_last or 0):
+        keep["keep_last"] = floor
     for key in GFS_KEYS:
         value = getattr(policy, key, None)
         if value:

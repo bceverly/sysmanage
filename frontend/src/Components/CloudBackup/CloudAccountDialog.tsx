@@ -35,6 +35,7 @@ const CloudAccountDialog: React.FC<Props> = ({ open, account, storageHost, onClo
     const [appleId, setAppleId] = useState('');
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
+    const [appPassword, setAppPassword] = useState('');
     const [library, setLibrary] = useState('PrimarySync');
     const [enabled, setEnabled] = useState(true);
     const [intervalHours, setIntervalHours] = useState('24');
@@ -48,6 +49,7 @@ const CloudAccountDialog: React.FC<Props> = ({ open, account, storageHost, onClo
         setAppleId(account?.apple_id ?? '');
         setName(account?.display_name ?? '');
         setPassword('');
+        setAppPassword('');
         setLibrary(account?.library ?? 'PrimarySync');
         setEnabled(account?.enabled ?? true);
         setIntervalHours(String(account?.interval_hours ?? 24));
@@ -68,13 +70,18 @@ const CloudAccountDialog: React.FC<Props> = ({ open, account, storageHost, onClo
             window_start_hour: windowStart === '' ? null : numberOr(windowStart, 0),
             until_found: numberOr(untilFound, 50),
         };
+        const secrets = {
+            ...(password ? { password } : {}),
+            ...(appPassword.trim() ? { app_password: appPassword.trim() } : {}),
+        };
         try {
             if (account) {
-                await updateCloudAccount(account.id, password ? { ...settings, password } : settings);
+                await updateCloudAccount(account.id, { ...settings, ...secrets });
             } else {
-                await createCloudAccount({ ...settings, apple_id: appleId.trim(), password });
+                await createCloudAccount({ ...settings, apple_id: appleId.trim(), ...secrets });
             }
             setPassword('');
+            setAppPassword('');
             onSaved();
         } catch (err) {
             setError(apiDetail(err, t('cloudBackup.account.saveFailed', 'The account could not be saved.')));
@@ -83,7 +90,8 @@ const CloudAccountDialog: React.FC<Props> = ({ open, account, storageHost, onClo
         }
     };
 
-    const ready = name.trim() !== '' && (account !== null || (appleId.trim() !== '' && password !== ''));
+    const ready = name.trim() !== ''
+        && (account !== null || (appleId.trim() !== '' && (password !== '' || appPassword.trim() !== '')));
 
     return (
         <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
@@ -107,11 +115,18 @@ const CloudAccountDialog: React.FC<Props> = ({ open, account, storageHost, onClo
                     <TextField type="password" label={account
                         ? t('cloudBackup.account.newPassword', 'New Apple ID password (leave empty to keep the current one)')
                         : t('cloudBackup.account.password', 'Apple ID password')}
-                        value={password} onChange={e => setPassword(e.target.value)} required={account === null}
+                        value={password} onChange={e => setPassword(e.target.value)}
                         autoComplete="new-password"
                         helperText={t('cloudBackup.account.passwordHelp',
                             'Kept in OpenBAO, never in the database. It is handed to the storage host for one job at a time and never shown again.')}
                         slotProps={{ htmlInput: { 'data-testid': 'cloud-password' } }} />
+                    <TextField type="password" label={account?.app_password_set
+                        ? t('cloudBackup.account.newAppPassword', 'New app-specific password (leave empty to keep the current one)')
+                        : t('cloudBackup.account.appPassword', 'App-specific password (for Contacts and Calendars)')}
+                        value={appPassword} onChange={e => setAppPassword(e.target.value)} autoComplete="new-password"
+                        helperText={t('cloudBackup.account.appPasswordHelp',
+                            'Make one at account.apple.com: Sign-In and Security, App-Specific Passwords. Photos and iCloud Drive need the Apple ID password; Contacts and Calendars need this one. Enter at least one of the two. Kept in OpenBAO, never shown again.')}
+                        slotProps={{ htmlInput: { 'data-testid': 'cloud-app-password' } }} />
                     {libraries.length > 0 ? (
                         <TextField select label={t('cloudBackup.account.library', 'Library')} value={library}
                             onChange={e => setLibrary(e.target.value)}>

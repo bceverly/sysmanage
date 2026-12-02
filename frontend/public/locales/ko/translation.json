@@ -545,7 +545,8 @@
     "unknown": "알 수 없음",
     "update": "업데이트",
     "view": "보기",
-    "yes": "예"
+    "yes": "예",
+    "remove": "제거"
   },
   "compliance": {
     "compliant": "준수",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "이 운영 체제에서는 지원되지 않음",
       "noNfsv4Client": "이 OS에는 NFSv4 클라이언트가 없습니다",
       "missingNfsClient": "NFS 클라이언트 설치",
-      "storageUnreachable": "백업 스토리지에 연결할 수 없음"
+      "storageUnreachable": "백업 스토리지에 연결할 수 없음",
+      "overQuota": "스토리지 쿼터 초과"
     },
     "restore": {
       "confirm": "스테이징 영역으로 복원",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "대역폭 제한 변경",
       "details": "세부 정보",
       "location": "위치 (선택 사항)",
-      "locationHelp": "그 위치: 사이트, 방 또는 건물."
+      "locationHelp": "그 위치: 사이트, 방 또는 건물.",
+      "poolLocked": "공급자의 스토리지 풀에서 설정되어 변경할 수 없습니다."
     },
     "title": "백업",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "마지막 백업 이후 봉인되지 않음: {{hosts}}",
       "storageDriveFailed": "스토리지 호스트가 고장 난 드라이브 또는 어레이({{names}})를 보고합니다. 모든 호스트의 백업이 위험합니다. 교체하거나 백업을 옮기세요.",
       "storageDriveWarning": "스토리지 호스트가 경고 상태의 드라이브, 어레이 또는 풀({{names}})을 보고합니다. 하드웨어 상태를 확인하세요.",
-      "storageSpace": "스토리지 경로의 파일 시스템이 {{percent}}% 찼습니다(여유 {{free}}). 가득 차면 백업이 중단됩니다. \"보관할 스냅샷\"을 줄이거나, 더 많이 제외하거나, 공간을 늘리세요."
+      "storageSpace": "스토리지 경로의 파일 시스템이 {{percent}}% 찼습니다(여유 {{free}}). 가득 차면 백업이 중단됩니다. \"보관할 스냅샷\"을 줄이거나, 더 많이 제외하거나, 공간을 늘리세요.",
+      "quotaBlocked": "쿼터 초과, 유예 기간 종료: 사용량이 쿼터 아래로 내려갈 때까지 새 백업이 차단됩니다. 복원, 탐색, 키 내보내기는 계속 작동합니다.",
+      "quotaNear": "이곳의 백업이 쿼터의 {{percent}}%를 사용하고 있습니다. \"보존할 스냅샷 수\"를 줄이거나, 더 많은 항목을 제외하거나, 공급자에게 더 큰 쿼터를 요청하십시오.",
+      "quotaOver": "쿼터 초과: 사용량이 쿼터 아래로 내려가지 않으면 새 백업은 {{date}}에 중지됩니다. 복원은 영향을 받지 않습니다."
     },
     "storage": {
       "confirmed": "확인된 스토리지 작업 파일: {{total}}개 중 {{confirmed}}개",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "{{name}}이 {{count}}개의 호스트의 파일 위에 있습니다",
       "fleetWhat_one": "{{name}}이 {{count}} 호스트의 파일 위에 있습니다",
       "fleetWhat_other": "{{name}}이 {{count}}개의 호스트의 파일 위에 있습니다",
-      "cloneWhat": "복제본 {{name}} ({{hypervisor}}에서, {{snapshot}} 기반)"
+      "cloneWhat": "복제본 {{name}} ({{hypervisor}}에서, {{snapshot}} 기반)",
+      "fleetRebuildWhat": "\"{{name}}\": PXE로 재구축되는 호스트 {{count}}개",
+      "rebuildWhat": "{{snapshot}}을(를) PXE로 {{mac}}에 {{name}}(으)로 설치",
+      "restoreToWhat": "{{snapshot}} 전체를 {{target}}의 모든 파일 위에 복원",
+      "thenShutdown": "(이후 기존 호스트가 종료됨)",
+      "thenWipe": "(이후 기존 호스트가 PXE로 완전 삭제됨)"
     },
     "hold": {
       "button": "법적 보유",
@@ -6323,7 +6334,9 @@
         "running": "실행 중"
       },
       "unsigned": "서명되지 않은 스냅샷에서도 복원하기",
-      "where": "복원하기"
+      "where": "복원하기",
+      "confirmRebuild": "각 호스트가 다음에 네트워크에서 부팅할 때 자체 스냅샷으로 재설치된다는 것을 이해합니다",
+      "rebuild": "각 호스트를 자체 머신에 PXE로 재구축"
     },
     "cloudCopy": {
       "accessKey": "액세스 키 ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "메모리와 vCPUs를 비워 두면 스냅샷 자체의 할당량을 사용합니다. 최대 8 GiB와 4 vCPUs이며 원래 호스트보다 많아지지 않습니다. 디스크 크기는 스냅샷에 담긴 내용에 맞춰 정해집니다.",
       "network": "네트워크",
       "networkHelp": "하이퍼바이저 호스트의 libvirt 네트워크 또는 bridge:NAME입니다. 새 호스트는 이 네트워크에서 스토리지 호스트와 SysManage에 연결할 수 있어야 합니다.",
-      "start": "복제"
+      "start": "복제",
+      "fresh": "마이그레이션: 먼저 {{host}}의 새 백업을 만든 다음 그것을 복제"
+    },
+    "drill": {
+      "addCheck": "검사 추가",
+      "button": "복원 훈련",
+      "checks": "검사 (부팅 및 등록은 항상 첫 번째 검사)",
+      "enabled": "일정에 따라 훈련 실행",
+      "every": "주기 (일)",
+      "file": "파일",
+      "help": "이 일정에 따라 최신 스냅샷이 고유한 이름과 ID를 가진 샌드박스 가상 머신으로 복제됩니다. 부팅되어 등록되면 에이전트가 아래 검사를 실행하고, 그 결과가 이 호스트의 복원 증거가 되며, 이후 가상 머신은 삭제됩니다.",
+      "loadFailed": "훈련을 불러오지 못했습니다.",
+      "path": "경로",
+      "port": "포트",
+      "portNumber": "TCP 포트",
+      "runFailed": "훈련을 시작하지 못했습니다.",
+      "runNow": "지금 훈련 실행",
+      "saveFailed": "훈련을 저장하지 못했습니다.",
+      "saved": "저장되었습니다.",
+      "service": "서비스",
+      "started": "훈련이 시작되었습니다. 백업 페이지의 복구 목록에서 진행 상황을 확인하십시오.",
+      "title": "{{host}}의 복원 훈련",
+      "unit": "systemd 유닛",
+      "isolatedPlaceholder": "격리된 훈련 네트워크",
+      "notIsolated": "이 훈련은 격리되지 않습니다. 복사본이 {{network}}에 연결되어 원본 호스트의 서비스에 접근할 수 있습니다. 격리된 훈련 네트워크를 사용하려면 네트워크를 비워 두십시오.",
+      "isolatedHelp": "복사본은 SysManage가 하이퍼바이저 호스트에 만드는 전용 네트워크에서 실행되며, IPv4와 IPv6 모두에서 스토리지 호스트의 restate-proxy, 복사된 호스트 자신이 쓰는 패키지 소스, SysManage에만 접근할 수 있도록 제한됩니다. LAN이나 원본 호스트의 실행 중인 서비스에는 절대 접근하지 않습니다. 이 제한을 적용할 수 없으면 훈련은 실행되지 않습니다."
+    },
+    "rebuild": {
+      "button": "PXE로 재구축",
+      "failed": "재구축을 시작하지 못했습니다.",
+      "held": "이 재구축은 파일 복원 역할을 가진 두 번째 사람의 승인을 기다리고 있습니다.",
+      "help": "스냅샷은 네트워크에서 부팅하는 머신에 설치됩니다. 스토리지 호스트가 restate-proxy를 통해 스냅샷을 읽는 설치 관리자 시드를 작성하고, SysManage는 MAC 주소로 지정된 해당 머신 한 대에만 이를 제공합니다. 현재는 Ubuntu 호스트만 지원합니다.",
+      "identity": "재구축할 대상",
+      "installSource": "머신이 부팅할 설치 관리자",
+      "keep": "이 호스트 (새 하드웨어 또는 수리된 하드웨어에서)",
+      "keepHelp": "자체 ID를 유지하는 {{host}} 자신입니다. 처음 시작할 때 자신의 기존 레코드를 이어받습니다. 자체 머신에 재구축하는 경우가 아니라면, 아직 보고 중인 동안에는 사용할 수 없습니다.",
+      "loadFailed": "재구축할 수 있는 항목을 불러오지 못했습니다.",
+      "mac": "또는 MAC 주소",
+      "machine": "머신",
+      "new": "새 호스트: 새 하드웨어로 마이그레이션",
+      "newHelp": "자체 이름을 가진 새 호스트입니다(새 하드웨어로의 마이그레이션). 새 호스트가 보고할 때까지 {{host}}은(는) 변경되지 않습니다.",
+      "noSource": "먼저 프로비저닝에서 활성화된 Ubuntu autoinstall 설치 소스를 추가하십시오.",
+      "ownMachine": "자체 머신 ({{mac}})",
+      "sourceHelp": "스냅샷을 만든 Ubuntu Server 릴리스입니다.",
+      "start": "재구축",
+      "started": "스토리지 호스트가 설치 관리자 시드를 작성하고 있습니다. 그다음 {{mac}}을(를) 네트워크에서 부팅하십시오. 백업 페이지의 복구 목록에서 진행 상황을 확인하십시오.",
+      "title": "PXE로 {{host}} 재구축"
+    },
+    "recoveries": {
+      "building": "설치 및 등록 중",
+      "cancelFailed": "복구를 취소하지 못했습니다.",
+      "canceled": "취소됨",
+      "capturing": "새 백업을 만드는 중",
+      "done": "완료",
+      "failed": "실패",
+      "granting": "복원 권한 부여 중",
+      "installing": "스냅샷에서 설치하는 중",
+      "kind": "종류",
+      "kindClone": "가상 머신으로 복제",
+      "kindDrill": "복원 훈련",
+      "kindMigrate": "마이그레이션",
+      "kindRebuild": "PXE로 재구축",
+      "kindRestoreTo": "다른 호스트로 복원",
+      "left": "그대로 둠",
+      "notWiped": "삭제되지 않음: 자체 디스크에서 부팅됨",
+      "oldHost": "기존 호스트",
+      "onto": "복원 대상",
+      "probing": "훈련 검사 실행 중",
+      "rebooting": "재부팅 중",
+      "restoring": "복원 중",
+      "seeding": "설치 관리자 시드 작성 중",
+      "shutDown": "종료됨",
+      "source": "호스트",
+      "sourceAction": "기존 호스트를 서비스에서 제외하는 중",
+      "state": "단계",
+      "title": "복구",
+      "toShutDown": "종료 예정",
+      "toWipe": "삭제 예정",
+      "waitingBoot": "머신이 네트워크에서 부팅되기를 기다리는 중",
+      "wipeRebooting": "PXE로 재부팅 중",
+      "wipeRefused": "삭제되지 않음",
+      "wiping": "삭제 중"
+    },
+    "recovery": {
+      "afterHelp": "새 호스트가 복원을 마치고 보고한 뒤에만 한 번 수행됩니다. 이 호스트가 실행 중인 동안에는 새 호스트가 절대 이 호스트의 주소를 가져가지 않습니다.",
+      "afterLabel": "이후 {{host}} 처리",
+      "afterLeave": "계속 실행",
+      "afterShutdown": "종료",
+      "afterWipe": "PXE로 완전 삭제한 후 빈 호스트로 다시 등록",
+      "sheetCpus": "CPU",
+      "sheetDisks": "디스크",
+      "sheetMemory": "메모리 (MiB)",
+      "sheetNics": "네트워크",
+      "sheetOs": "운영 체제",
+      "wipeHelp": "호스트가 재부팅되어 {{mac}}을(를) 네트워크에서 부팅합니다. 먼저 네트워크 부팅으로 설정되어 있어야 하며, 그렇지 않으면 자체 디스크에서 다시 부팅되어 그대로 남습니다.",
+      "wipeNoNic": "이 호스트에는 주소가 할당된 활성 유선 네트워크 인터페이스가 없으므로 PXE로 삭제할 수 없습니다.",
+      "wipeSource": "삭제에 사용할 설치 소스"
+    },
+    "restoreTo": {
+      "button": "다른 호스트로 복원",
+      "enterpriseNote": "스냅샷용 새 호스트 구축, PXE 재구축 및 마이그레이션에는 SysManage Enterprise가 필요합니다.",
+      "failed": "복원을 시작하지 못했습니다.",
+      "held": "이 복원은 파일 복원 역할을 가진 두 번째 사람의 승인을 기다리고 있습니다.",
+      "help": "직접 구축하고 등록한 호스트에 스냅샷 전체가 복원됩니다. 그 호스트는 자신의 이름, ID 및 네트워크 설정을 유지하며, 스냅샷에 있던 패키지가 해당 버전으로 다시 설치됩니다. 다른 호스트가 스냅샷을 복원하고 다시 보고할 때까지 이 호스트에는 아무 작업도 수행되지 않습니다.",
+      "loadFailed": "복원할 수 있는 항목을 불러오지 못했습니다.",
+      "noReboot": "이후 재부팅 (사용할 수 없음: 부팅 시 디스크가 암호를 요구함)",
+      "noTarget": "권한 있는 에이전트를 가진, 같은 배포판의 다른 활성 Linux 호스트가 등록되어 있지 않습니다.",
+      "overwrite": "복원 대상 호스트의 모든 파일이 대체된다는 것을 이해합니다",
+      "packages": "스냅샷의 패키지를 해당 버전으로 다시 설치",
+      "reboot": "모든 서비스가 자체 ID를 적용하도록 이후 재부팅",
+      "shutdown": "다른 호스트가 보고하면 {{host}} 종료",
+      "start": "복원",
+      "started": "복원이 시작되었습니다. 백업 페이지의 복구 목록에서 진행 상황을 확인하십시오.",
+      "target": "복원 대상 호스트",
+      "title": "{{host}}을(를) 다른 호스트로 복원",
+      "unsigned": "스냅샷이 서명되지 않았더라도 복원"
+    },
+    "quota": {
+      "minKeep": "요금제에 따라 각 호스트의 스냅샷을 최소 {{n}}개 보존합니다",
+      "noQuota": "{{used}} 사용됨, 쿼터 없음",
+      "provided": "공급자 풀의 스토리지",
+      "safety": "복원, 탐색, 키 내보내기 및 기존 스냅샷은 절대 차단되지 않습니다.",
+      "state": {
+        "blocked": "쿼터 초과: 새 백업이 차단되었습니다",
+        "near": "쿼터에 근접",
+        "ok": "쿼터 이내",
+        "over": "쿼터 초과: 새 백업이 {{date}}에 중지됩니다",
+        "unknown": "사용량이 아직 보고되지 않음"
+      },
+      "usage": "{{quota}} 중 {{used}}({{percent}}%)"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "코드 입력",
       "connect": "연결",
       "runNow": "지금 실행",
-      "libraries": "보관함 목록 보기"
+      "libraries": "보관함 목록 보기",
+      "appPassword": "앱 암호(연락처 및 캘린더용)",
+      "appPasswordHelp": "account.apple.com의 로그인 및 보안, 앱 암호에서 만드세요. 사진과 iCloud Drive에는 Apple ID 암호가, 연락처와 캘린더에는 이 암호가 필요합니다. 둘 중 하나 이상을 입력하세요. OpenBAO에 보관되며 다시 표시되지 않습니다.",
+      "newAppPassword": "새 앱 암호(현재 암호를 유지하려면 비워 두세요)"
     },
     "status": {
       "new": "아직 로그인하지 않음",
@@ -6492,7 +6637,9 @@
       "download": "다운로드",
       "reconcile": "전체 검사",
       "libraries": "보관함 목록 보기",
-      "remove": "제거"
+      "remove": "제거",
+      "check": "확인",
+      "export": "내보내기"
     },
     "reason": {
       "authFailed": "Apple이 이 계정의 로그인을 받아들이지 않았습니다. 암호를 확인한 다음 연결을 누르고 이중 인증 코드를 입력하세요.",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "스토리지에 사진을 둘 위치를 준비하지 못했습니다.",
       "unknown": "작업이 완료되지 않았습니다. 아래 세부 정보에 이유가 있습니다.",
       "appleBusy": "Apple이 이 계정의 다운로드를 계속 거부하여 SysManage가 재시도를 중단했습니다. 잃어버린 것은 없습니다. 계속하려면 지금 실행을 누르세요.",
-      "appleIndexing": "시도할 때마다 Apple이 이 사진 보관함을 아직 준비하고 있어 SysManage가 시도를 멈췄습니다. 문제는 없습니다. 다시 시도하려면 지금 실행을 누르세요."
+      "appleIndexing": "시도할 때마다 Apple이 이 사진 보관함을 아직 준비하고 있어 SysManage가 시도를 멈췄습니다. 문제는 없습니다. 다시 시도하려면 지금 실행을 누르세요.",
+      "appPasswordRejected": "iCloud가 앱 암호를 받아들이지 않았습니다. account.apple.com(로그인 및 보안, 앱 암호)에서 새 암호를 만들어 '편집'으로 입력하세요.",
+      "fullDiskAccess": "macOS는 메모를 비공개로 보호하므로 그 Mac의 SysManage 에이전트에 전체 디스크 접근 권한이 필요합니다. Mac에서 시스템 설정, 개인정보 보호 및 보안, 전체 디스크 접근 권한을 열고 /opt/sysmanage-agent/venv/bin/python3를 추가한 다음 에이전트를 다시 시작하고 '확인'을 누르세요.",
+      "installFailed": "스토리지 호스트에 도구를 설치하지 못했습니다. 아래 세부 정보에 이유가 나와 있습니다. 다시 시도하려면 '복구 또는 업그레이드'를 누르세요.",
+      "noNetwork": "스토리지 호스트가 iCloud에 연결할 수 없었습니다. 인터넷 연결을 확인한 다음 다시 시도하세요.",
+      "noNotesDatabase": "그 Mac에는 아직 이 사용자의 메모 데이터베이스가 없습니다. 그 Mac에서 메모를 한 번 연 다음 '확인'을 누르세요.",
+      "notSignedIn": "그 Mac에는 이 Apple ID로 iCloud에 로그인한 사용자가 없으므로 메모가 그곳에 없습니다. 이 Apple ID로 로그인된 Mac을 선택하세요.",
+      "notesNotSynced": "그 Mac에 Apple ID가 로그인되어 있지만 iCloud에서 메모가 꺼져 있습니다. 그 Mac에서 메모를 켠 다음(시스템 설정, Apple 계정, iCloud) '확인'을 누르세요.",
+      "unexpectedPrompt": "다운로드 도구가 SysManage가 답하지 않는 질문을 하여 중지되었습니다. 아래 세부 정보에 그 질문이 표시됩니다."
     },
     "dashboard": {
       "needsSignIn": "로그인이 필요한 iCloud 계정: {{n}}",
@@ -6551,7 +6706,41 @@
       "running": "{{host}}에 icloudpd를 설치하고 스토리지를 준비하는 중...",
       "again": "복구 또는 업그레이드",
       "button": "iCloud 백업 활성화",
-      "root": "사진은 {{path}} 아래에 보관됩니다({{when}}에 준비됨)."
+      "root": "사진은 {{path}} 아래에 보관됩니다({{when}}에 준비됨).",
+      "toolOff": "{{tool}}: 설치되지 않음 ({{why}})",
+      "toolOn": "{{tool}} 버전 {{version}}"
+    },
+    "kind": {
+      "calendars": "캘린더",
+      "check": "확인",
+      "connectFailed": "로그인 또는 확인을 시작하지 못했습니다.",
+      "contacts": "연락처",
+      "dialogTitle": "{{account}}의 {{kind}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "iCloud Drive 로그인이 {{time}}에 만료됩니다. 그 전에 '연결'을 누르고 이중 인증 코드를 입력하세요.",
+      "found": "찾음: {{names}}",
+      "helpCalendars": "캘린더는 vdirsyncer를 사용해 CalDAV로 이벤트마다 .ics 파일 하나씩 복사되며, 앱 암호를 사용합니다(이중 인증 코드가 필요 없고 고급 데이터 보호가 켜져 있어도 작동합니다). iCloud에서 삭제된 이벤트도 스토리지에 보관됩니다.",
+      "helpContacts": "연락처는 vdirsyncer를 사용해 CardDAV로 연락처마다 .vcf 파일 하나씩 복사되며, 앱 암호를 사용합니다(이중 인증 코드가 필요 없고 고급 데이터 보호가 켜져 있어도 작동합니다). iCloud에서 삭제된 연락처도 스토리지에 보관됩니다.",
+      "helpDrive": "iCloud Drive는 rclone으로 백업 스토리지에 복사됩니다. Apple ID 암호와 이중 인증 로그인('연결')이 필요하며, Apple은 약 30일 후 이 로그인을 종료합니다. SysManage가 그 전에 경고합니다. 고급 데이터 보호가 켜져 있으면 먼저 '웹에서 iCloud 데이터에 접근'을 켜세요. iCloud나 스토리지에서는 절대 아무것도 삭제되지 않습니다.",
+      "helpNotes": "iCloud에는 메모를 다운로드하는 방법이 없으므로, 이 Apple ID로 로그인된 관리 대상 Mac이 메모마다 Markdown 파일 하나와 첨부 파일로 내보내 그 Mac의 백업에 포함되는 자체 폴더에 저장합니다. 그 Mac의 에이전트에는 전체 디스크 접근 권한이 필요하며, 잠긴 메모는 잠금이 해제될 때까지 제외됩니다.",
+      "into": "{{dir}}/{{kind}}(으)로",
+      "locked": "제외된 잠긴 메모: {{n}}. 포함하려면 메모 앱에서 잠금을 해제하세요.",
+      "mac": "이 Apple ID로 로그인된 Mac",
+      "macHelp": "이 Mac의 야간 백업보다 먼저 내보내기가 실행되도록 일정을 설정하세요.",
+      "needsAppPassword": "먼저 이 계정에 앱 암호를 추가하세요('편집').",
+      "needsRclone": "스토리지 호스트에 아직 rclone이 설치되지 않았습니다. 위의 '복구 또는 업그레이드'를 누르세요.",
+      "needsVdirsyncer": "스토리지 호스트에 아직 vdirsyncer가 설치되지 않았습니다. 위의 '복구 또는 업그레이드'를 누르세요.",
+      "noMacs": "아직 메모를 내보낼 수 있는 관리 대상 Mac이 없습니다. 먼저 이 Apple ID로 로그인된 Mac을 SysManage에 추가하세요.",
+      "notes": "메모",
+      "off": "꺼짐",
+      "offFailed": "끄지 못했습니다.",
+      "onMac": "{{host}}에서",
+      "photosLine": "사진",
+      "saveFailed": "설정을 저장하지 못했습니다.",
+      "tableLabel": "iCloud의 다른 데이터",
+      "turnOff": "끄기",
+      "turnOn": "켜기",
+      "wrongPlatform": "스토리지 호스트의 운영 체제에서는 이 기능을 실행할 수 없습니다."
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch가 켜져 있지만 실행 중인 커널을 패치하지 않았습니다 ({{state}}). 곧 재부팅하세요.",
     "livepatchPatched": "Livepatch가 실행 중인 커널을 패치하고 있으므로 재부팅은 유지보수 시간대까지 미룰 수 있습니다.",
     "unknownState": "미확인"
+  },
+  "cleanupPolicies": {
+    "add": "새 정책",
+    "allHosts": "모든 호스트",
+    "applies": "제거 대상",
+    "caches": "패키지 캐시 정리",
+    "cachesHelp": "커널 제거와 같은 실행에서는 절대 수행하지 않습니다. 제거된 커널은 다음 실행까지 캐시에 남습니다.",
+    "confirmDelete": "정리 정책 {{name}}을(를) 삭제하시겠습니까?",
+    "disabled": "사용 안 함",
+    "editTitle": "정리 정책 변경",
+    "empty": "아직 정리 정책이 없습니다.",
+    "enabled": "활성화됨",
+    "error": {
+      "cron": "일정이 올바른 cron 표현식이 아닙니다.",
+      "failurePct": "실패 비율은 0에서 100 사이여야 합니다.",
+      "keepKernels": "유지할 커널은 2개에서 10개 사이여야 합니다.",
+      "mode": "제거 또는 보고 전용을 선택하십시오.",
+      "nameRequired": "정책 이름을 입력하십시오.",
+      "neverRemove": "제거 금지 항목은 각각 패키지 이름이거나 * 및 ?를 사용한 패턴이어야 하며, 공백을 포함할 수 없고 대시로 시작할 수 없습니다.",
+      "rolloutOpen": "이 정책은 이미 실행 중입니다. 현재 실행이 끝나면 다시 시작됩니다.",
+      "save": "변경 사항을 저장할 수 없습니다",
+      "soak": "관찰 기간은 최대 30일입니다.",
+      "stageTag": "모든 플릿에 태그를 선택하십시오.",
+      "tooManyNeverRemove": "제거 금지 항목은 최대 200개입니다.",
+      "tooManyStages": "플릿은 최대 20개입니다.",
+      "unknownTag": "해당 태그가 더 이상 존재하지 않습니다."
+    },
+    "fleet": {
+      "counts": "정리 완료 {{done}}, 실패 {{failed}}, 진행 중 {{inFlight}}, 검증 중 {{proving}}, 건너뜀 {{other}}",
+      "reportCounts": "계획됨 {{done}}, 대기 중 {{inFlight}}, 건너뜀 {{other}}"
+    },
+    "halt": {
+      "bootPath": "호스트가 정리 후 유지하는 커널의 부팅 파일을 찾을 수 없습니다",
+      "failures": "이 플릿에서 실패한 정리가 너무 많습니다",
+      "notReporting": "정리 후 호스트가 보고를 중단했습니다"
+    },
+    "haltedBecause": "중지됨: {{reason}} ({{hosts}}). 누군가 재개하거나 취소할 때까지 더 이상 제거되지 않습니다.",
+    "host": {
+      "summary": "계획 {{planned}}, 보류 {{held}}, 제거됨 {{removed}}, 확보 공간 {{bytes}}"
+    },
+    "hosts": "호스트",
+    "keepKernels": "유지할 커널 수 (최소)",
+    "keepKernelsHelp": "보호 대상보다 적게 유지하지 않습니다. 실행 중인 커널, 가장 최근에 설치된 커널, 부팅으로 마지막에 검증된 커널은 항상 유지됩니다.",
+    "mode": "정책이 하는 일",
+    "modeApply": "계획에 나열된 항목 제거",
+    "modeReport": "보고 전용: 계획만 하고 아무것도 제거하지 않음",
+    "name": "이름",
+    "neverRemove": "제거 금지 (한 줄에 패키지 또는 패턴 하나)",
+    "neverRemoveHelp": "예: linux-tools-* 또는 zfs*. 에이전트가 항상 유지하는 항목에 더해 유지됩니다.",
+    "newTitle": "새 정리 정책",
+    "orphans": "불필요한 패키지(고아 패키지) 제거",
+    "refusal": {
+      "agent": "에이전트가 정리를 수행할 수 없습니다",
+      "noAnswer": "호스트가 하루 안에 응답하지 않았습니다",
+      "notProven": "실행 중인 커널이 아직 검증되지 않았습니다 (부팅한 지 15분이 지나지 않음)",
+      "unknownKernel": "실행 중인 커널을 아직 알 수 없습니다"
+    },
+    "report": {
+      "asOf": "측정 시각",
+      "cacheBytes": "패키지 캐시",
+      "empty": "아직 정리 계획이 있는 호스트가 없습니다. 측정하려면 정책을 실행하십시오 (보고 전용으로도 충분합니다).",
+      "host": "호스트",
+      "oldKernels": "오래된 커널",
+      "orphans": "불필요한 패키지",
+      "packageBytes": "패키지",
+      "reclaimable": "확보 가능",
+      "title": "확보 가능한 공간",
+      "total": "플릿 전체에서 확보 가능: {{total}} (패키지 {{packages}}, 패키지 캐시 {{cache}}). 오래된 커널 {{kernels}}개, 불필요한 패키지 {{orphans}}개.",
+      "unmeasured": "에이전트가 아직 크기를 보고하지 않는 호스트: {{n}}. 이 호스트의 패키지 수는 집계되지만 용량은 집계되지 않습니다."
+    },
+    "reportOnly": "보고 전용",
+    "runNow": "지금 실행",
+    "runs": "최근 실행",
+    "schedule": "일정 (cron, UTC)",
+    "scheduleHelp": "정책이 시작되는 시점입니다. 제거는 여전히 각 호스트의 유지보수 윈도우를 기다립니다.",
+    "step": {
+      "applyQueued": "유지보수 윈도우 대기 중",
+      "bootPathBroken": "부팅 파일 없음",
+      "done": "정리 완료",
+      "failed": "실패",
+      "notStarted": "시작되지 않음",
+      "planned": "계획됨",
+      "queued": "호스트 대기 중",
+      "refused": "거부됨",
+      "unsupported": "이 호스트에서 지원되지 않음"
+    },
+    "subtitle": "오래된 커널, 불필요한 패키지, 패키지 캐시를 일정에 따라 각 호스트의 유지보수 윈도우 안에서 플릿별로 제거합니다. 각 플릿은 정리를 마치고 정상임이 검증된 후에야 다음 플릿이 시작됩니다.",
+    "summary": "커널 {{n}}개 유지, 다음 실행 {{when}}",
+    "taggedHosts": "{{tag}} 태그가 지정된 호스트",
+    "title": "정리 정책"
   }
 }

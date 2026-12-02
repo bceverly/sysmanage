@@ -545,7 +545,8 @@
     "unknown": "Onbekend",
     "update": "Bijwerken",
     "view": "Weergeven",
-    "yes": "Ja"
+    "yes": "Ja",
+    "remove": "Verwijderen"
   },
   "compliance": {
     "compliant": "Conform",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "Niet ondersteund op dit besturingssysteem",
       "noNfsv4Client": "Dit besturingssysteem heeft geen NFSv4-client",
       "missingNfsClient": "NFS-client installeren",
-      "storageUnreachable": "Back-upopslag niet bereikbaar"
+      "storageUnreachable": "Back-upopslag niet bereikbaar",
+      "overQuota": "Opslagquotum overschreden"
     },
     "restore": {
       "confirm": "Herstellen naar staging",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "Bandbreedtelimieten wijzigen",
       "details": "Details",
       "location": "Locatie (optioneel)",
-      "locationHelp": "Waar het zich bevindt: een site, kamer of gebouw."
+      "locationHelp": "Waar het zich bevindt: een site, kamer of gebouw.",
+      "poolLocked": "Vastgelegd door de opslagpool van uw provider; kan niet worden gewijzigd."
     },
     "title": "Back-ups",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "Niet verzegeld sinds de laatste back-up: {{hosts}}",
       "storageDriveFailed": "De opslaghost meldt een defecte schijf of array ({{names}}): de back-ups van alle hosts lopen gevaar. Vervang hem of verplaats de back-ups.",
       "storageDriveWarning": "De opslaghost meldt een schijf, array of pool met een waarschuwing ({{names}}). Zie Hardwarestatus.",
-      "storageSpace": "Het bestandssysteem van het opslagpad is {{percent}}% vol ({{free}} vrij): als het vol is, stoppen de back-ups. Verlaag \"Te bewaren snapshots\", sluit meer uit of voeg ruimte toe."
+      "storageSpace": "Het bestandssysteem van het opslagpad is {{percent}}% vol ({{free}} vrij): als het vol is, stoppen de back-ups. Verlaag \"Te bewaren snapshots\", sluit meer uit of voeg ruimte toe.",
+      "quotaBlocked": "Quotum overschreden en respijtperiode voorbij: nieuwe back-ups worden geblokkeerd tot het gebruik eronder ligt. Herstellen, bladeren en sleutelexport blijven werken.",
+      "quotaNear": "De back-ups hier gebruiken {{percent}}% van uw quotum. Verlaag \"Te bewaren snapshots\", sluit meer uit of vraag uw provider om een groter quotum.",
+      "quotaOver": "Quotum overschreden: nieuwe back-ups stoppen op {{date}} tenzij het gebruik eronder zakt. Herstelacties worden niet beïnvloed."
     },
     "storage": {
       "confirmed": "Opslagtaakbestanden bevestigd: {{confirmed}} van {{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" boven de bestanden van {{count}} hosts",
       "fleetWhat_one": "\"{{name}}\" boven de bestanden van {{count}} host",
       "fleetWhat_other": "\"{{name}}\" boven de bestanden van {{count}} hosts",
-      "cloneWhat": "Een kloon, {{name}}, op {{hypervisor}} uit {{snapshot}}"
+      "cloneWhat": "Een kloon, {{name}}, op {{hypervisor}} uit {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\": {{count}} hosts opnieuw opgebouwd via PXE",
+      "rebuildWhat": "{{snapshot}} via PXE geïnstalleerd op {{mac}} als {{name}}",
+      "restoreToWhat": "De volledige {{snapshot}} over alle bestanden van {{target}}",
+      "thenShutdown": "(daarna wordt de oude host uitgeschakeld)",
+      "thenWipe": "(daarna wordt de oude host via PXE gewist)"
     },
     "hold": {
       "button": "Juridische vasthouding",
@@ -6323,7 +6334,9 @@
         "running": "Aan het draaien"
       },
       "unsigned": "Ook herstellen uit niet-ondertekende snapshots",
-      "where": "Herstellen naar"
+      "where": "Herstellen naar",
+      "confirmRebuild": "Ik begrijp dat elke host vanuit zijn snapshot opnieuw wordt geïnstalleerd zodra hij de volgende keer via het netwerk opstart",
+      "rebuild": "Elke host via PXE opnieuw opbouwen op zijn eigen machine"
     },
     "cloudCopy": {
       "accessKey": "Toegangssleutel-ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "Laat geheugen en vCPUs leeg voor het eigen aandeel van de snapshot: hoogstens 8 GiB en 4 vCPUs, nooit meer dan de host had. De schijven worden bemeten naar wat de snapshot bevat.",
       "network": "Netwerk",
       "networkHelp": "Een libvirt-netwerk op de hypervisorhost, of bridge:NAME. De nieuwe host moet daarvandaan de opslaghost en SysManage kunnen bereiken.",
-      "start": "Klonen"
+      "start": "Klonen",
+      "fresh": "Migreren: maak eerst een nieuwe back-up van {{host}} en kloon die"
+    },
+    "drill": {
+      "addCheck": "Controle toevoegen",
+      "button": "Hersteloefeningen",
+      "checks": "Controles (opstarten en registreren is altijd de eerste)",
+      "enabled": "Oefeningen volgens schema uitvoeren",
+      "every": "Elke (dagen)",
+      "file": "Bestand",
+      "help": "Volgens dit schema wordt de nieuwste snapshot gekloond naar een afgeschermde virtuele machine met een eigen naam en identiteit. Zodra die opstart en zich registreert, voert de agent de controles hieronder uit; het resultaat is het herstelbewijs van deze host, en daarna wordt de virtuele machine verwijderd.",
+      "loadFailed": "De oefening kon niet worden geladen.",
+      "path": "Pad",
+      "port": "Poort",
+      "portNumber": "TCP-poort",
+      "runFailed": "De oefening kon niet worden gestart.",
+      "runNow": "Nu een oefening uitvoeren",
+      "saveFailed": "De oefening kon niet worden opgeslagen.",
+      "saved": "Opgeslagen.",
+      "service": "Service",
+      "started": "Er is een oefening gestart; volg deze onder Herstelacties op de pagina Back-ups.",
+      "title": "Hersteloefeningen voor {{host}}",
+      "unit": "systemd-unit",
+      "isolatedPlaceholder": "Geïsoleerd netwerk voor hersteloefeningen",
+      "notIsolated": "Deze oefening is niet geïsoleerd: de kopie komt in {{network}}, waar die de services van de oorspronkelijke host kan bereiken. Laat het netwerk leeg om het geïsoleerde oefennetwerk te gebruiken.",
+      "isolatedHelp": "De kopie draait op een eigen netwerk dat SysManage op de hypervisorhost aanmaakt, zo afgeschermd dat het via IPv4 en IPv6 alleen de restate-proxy van de opslaghost, de pakketbronnen van de gekopieerde host zelf en SysManage kan bereiken: nooit het LAN of de draaiende services van de oorspronkelijke host. Lukt die afscherming niet, dan loopt de oefening niet."
+    },
+    "rebuild": {
+      "button": "Opnieuw opbouwen via PXE",
+      "failed": "Het opnieuw opbouwen kon niet worden gestart.",
+      "held": "Het opnieuw opbouwen wacht op goedkeuring door een tweede persoon met de rol Bestanden herstellen.",
+      "help": "De snapshot wordt geïnstalleerd op een machine die via het netwerk opstart: de opslaghost schrijft een installatieseed die de snapshot via restate-proxy leest, en SysManage levert die alleen aan die ene machine, op basis van haar MAC-adres. Voorlopig alleen voor Ubuntu-hosts.",
+      "identity": "Opnieuw opbouwen als",
+      "installSource": "Installatieprogramma waarmee de machine opstart",
+      "keep": "Deze host, op nieuwe of gerepareerde hardware",
+      "keepHelp": "{{host}} zelf, met zijn eigen identiteit: bij de eerste start neemt hij zijn eigen record over. Niet zolang hij zich nog meldt, tenzij hij op zijn eigen machine opnieuw wordt opgebouwd.",
+      "loadFailed": "Wat er opnieuw kan worden opgebouwd, kon niet worden geladen.",
+      "mac": "Of het MAC-adres",
+      "machine": "Doelmachine",
+      "new": "Een nieuwe host: migreren naar nieuwe hardware",
+      "newHelp": "Een nieuwe host met een eigen naam (een migratie naar nieuwe hardware); {{host}} blijft onaangeroerd totdat de nieuwe host zich heeft gemeld.",
+      "noSource": "Voeg eerst onder Provisioning een ingeschakelde Ubuntu-autoinstall-installatiebron toe.",
+      "ownMachine": "Zijn eigen machine ({{mac}})",
+      "sourceHelp": "De Ubuntu Server-release waarop de snapshot is gemaakt.",
+      "start": "Opnieuw opbouwen",
+      "started": "De opslaghost schrijft de installatieseed. Start daarna {{mac}} op via het netwerk; volg het onder Herstelacties op de pagina Back-ups.",
+      "title": "{{host}} opnieuw opbouwen via PXE"
+    },
+    "recoveries": {
+      "building": "Installeren en registreren",
+      "cancelFailed": "De herstelactie kon niet worden geannuleerd.",
+      "canceled": "Geannuleerd",
+      "capturing": "Nieuwe back-up maken",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "granting": "Herstel toestaan",
+      "installing": "Installeren vanuit de snapshot",
+      "kind": "Soort",
+      "kindClone": "Klonen naar een virtuele machine",
+      "kindDrill": "Hersteloefening",
+      "kindMigrate": "Migratie",
+      "kindRebuild": "Opnieuw opbouwen via PXE",
+      "kindRestoreTo": "Herstellen naar een andere host",
+      "left": "Gelaten zoals hij is",
+      "notWiped": "Niet gewist: hij startte op vanaf zijn eigen schijf",
+      "oldHost": "Oude host",
+      "onto": "Hersteld op",
+      "probing": "Controles van de oefening uitvoeren",
+      "rebooting": "Opnieuw opstarten",
+      "restoring": "Herstellen",
+      "seeding": "Installatieseed schrijven",
+      "shutDown": "Uitgeschakeld",
+      "source": "Host",
+      "sourceAction": "De oude host buiten gebruik stellen",
+      "state": "Stap",
+      "title": "Herstelacties",
+      "toShutDown": "Wordt uitgeschakeld",
+      "toWipe": "Wordt gewist",
+      "waitingBoot": "Wachten tot de machine via het netwerk opstart",
+      "wipeRebooting": "Opnieuw opstarten naar PXE",
+      "wipeRefused": "Niet gewist",
+      "wiping": "Bezig met wissen"
+    },
+    "recovery": {
+      "afterHelp": "Wordt pas uitgevoerd zodra de nieuwe host heeft hersteld en zich heeft gemeld. De nieuwe host neemt nooit het adres van deze host over zolang deze host actief is.",
+      "afterLabel": "Daarna, met {{host}}",
+      "afterLeave": "Laten draaien",
+      "afterShutdown": "Uitschakelen",
+      "afterWipe": "Via PXE wissen en opnieuw registreren als lege host",
+      "sheetCpus": "CPU's",
+      "sheetDisks": "Schijven",
+      "sheetMemory": "Geheugen (MiB)",
+      "sheetNics": "Netwerk",
+      "sheetOs": "Besturingssysteem",
+      "wipeHelp": "Hij herstart en start {{mac}} op via het netwerk; hij moet eerst zijn ingesteld om via het netwerk op te starten, anders start hij weer op vanaf zijn eigen schijf en blijft hij zoals hij is.",
+      "wipeNoNic": "Deze host heeft geen actieve bekabelde netwerkinterface met een adres, dus hij kan niet via PXE worden gewist.",
+      "wipeSource": "Installatiebron om mee te wissen"
+    },
+    "restoreTo": {
+      "button": "Herstellen naar een andere host",
+      "enterpriseNote": "Een nieuwe host bouwen voor de snapshot, opnieuw opbouwen via PXE en migraties vereisen SysManage Enterprise.",
+      "failed": "Het herstel kon niet worden gestart.",
+      "held": "Het herstel wacht op goedkeuring door een tweede persoon met de rol Bestanden herstellen.",
+      "help": "De volledige snapshot wordt hersteld op een host die je zelf hebt gebouwd en geregistreerd. Die host behoudt zijn eigen naam, identiteit en netwerkinstellingen, en de pakketten uit de snapshot worden in hun versies teruggezet. Er gebeurt niets met deze host totdat de andere host de snapshot heeft hersteld en zich opnieuw heeft gemeld.",
+      "loadFailed": "Wat er hersteld kan worden, kon niet worden geladen.",
+      "noReboot": "Daarna opnieuw opstarten (niet beschikbaar: de schijf vraagt bij het opstarten om een wachtwoordzin)",
+      "noTarget": "Er is geen andere actieve Linux-host van dezelfde distributie met een agent met verhoogde rechten geregistreerd.",
+      "overwrite": "Ik begrijp dat alle bestanden van de host waarop wordt hersteld, worden vervangen",
+      "packages": "De pakketten uit de snapshot in hun versies terugzetten",
+      "reboot": "Daarna opnieuw opstarten, zodat elke service zijn eigen identiteit aanneemt",
+      "shutdown": "{{host}} uitschakelen zodra de andere host zich heeft gemeld",
+      "start": "Herstellen",
+      "started": "Het herstel is gestart. Volg het onder Herstelacties op de pagina Back-ups.",
+      "target": "Host om op te herstellen",
+      "title": "{{host}} herstellen naar een andere host",
+      "unsigned": "Ook herstellen als de snapshot niet is ondertekend"
+    },
+    "quota": {
+      "minKeep": "Uw abonnement bewaart minstens {{n}} snapshots van elke host",
+      "noQuota": "{{used}} gebruikt, geen quotum",
+      "provided": "Opslag uit de pool van uw provider",
+      "safety": "Herstelacties, bladeren, sleutelexport en bestaande snapshots worden nooit geblokkeerd.",
+      "state": {
+        "blocked": "Quotum overschreden: nieuwe back-ups zijn geblokkeerd",
+        "near": "Bijna aan quotum",
+        "ok": "Binnen quotum",
+        "over": "Quotum overschreden: nieuwe back-ups stoppen op {{date}}",
+        "unknown": "Gebruik nog niet gemeld"
+      },
+      "usage": "{{used}} van {{quota}} ({{percent}}%)"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "Code invoeren",
       "connect": "Verbinden",
       "runNow": "Nu uitvoeren",
-      "libraries": "Bibliotheken weergeven"
+      "libraries": "Bibliotheken weergeven",
+      "appPassword": "App-specifiek wachtwoord (voor Contacten en Agenda's)",
+      "appPasswordHelp": "Maak er een aan op account.apple.com: Inloggen en beveiliging, App-specifieke wachtwoorden. Foto's en iCloud Drive hebben het wachtwoord van de Apple ID nodig; Contacten en Agenda's hebben dit wachtwoord nodig. Vul ten minste een van de twee in. Bewaard in OpenBAO, nooit meer getoond.",
+      "newAppPassword": "Nieuw app-specifiek wachtwoord (leeg laten om het huidige te houden)"
     },
     "status": {
       "new": "Nog niet aangemeld",
@@ -6492,7 +6637,9 @@
       "download": "Downloaden",
       "reconcile": "Volledige ronde",
       "libraries": "Bibliotheken weergeven",
-      "remove": "Verwijderen"
+      "remove": "Verwijderen",
+      "check": "Controleren",
+      "export": "Exporteren"
     },
     "reason": {
       "authFailed": "Apple heeft de aanmelding voor dit account niet geaccepteerd. Controleer het wachtwoord, klik dan op Verbinden en voer de tweefactorcode in.",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "De plek voor de foto's kon niet in de opslag worden voorbereid.",
       "unknown": "De taak is niet voltooid. De details hieronder zeggen waarom.",
       "appleBusy": "Apple bleef downloads voor dit account weigeren, dus SysManage is gestopt met proberen. Er gaat niets verloren: klik op Nu uitvoeren om verder te gaan.",
-      "appleIndexing": "Apple was bij elke poging nog bezig deze fotobibliotheek voor te bereiden, dus SysManage is gestopt met proberen. Er is niets mis: druk op Nu uitvoeren om het opnieuw te proberen."
+      "appleIndexing": "Apple was bij elke poging nog bezig deze fotobibliotheek voor te bereiden, dus SysManage is gestopt met proberen. Er is niets mis: druk op Nu uitvoeren om het opnieuw te proberen.",
+      "appPasswordRejected": "iCloud heeft het app-specifieke wachtwoord niet geaccepteerd. Maak een nieuw wachtwoord aan op account.apple.com (Inloggen en beveiliging, App-specifieke wachtwoorden) en voer het in via Bewerken.",
+      "fullDiskAccess": "macOS houdt Notities privé, dus de SysManage-agent op die Mac heeft Volledige schijftoegang nodig. Open op de Mac Systeeminstellingen, Privacy en beveiliging, Volledige schijftoegang, voeg /opt/sysmanage-agent/venv/bin/python3 toe, start de agent opnieuw en druk dan op Controleren.",
+      "installFailed": "Het hulpmiddel kon niet op de opslaghost worden geïnstalleerd. De details hieronder geven aan waarom; druk op Herstellen of bijwerken om het opnieuw te proberen.",
+      "noNetwork": "De opslaghost kon iCloud niet bereiken. Controleer de internetverbinding ervan en probeer het opnieuw.",
+      "noNotesDatabase": "Die Mac heeft nog geen Notities-database voor deze gebruiker. Open Notities daar één keer en druk dan op Controleren.",
+      "notSignedIn": "Geen enkele gebruiker op die Mac is met deze Apple ID bij iCloud aangemeld, dus de notities staan daar niet. Kies een Mac die met deze Apple ID is aangemeld.",
+      "notesNotSynced": "De Apple ID is op die Mac aangemeld, maar Notities staat daarvoor uit in iCloud. Schakel Notities daar in (Systeeminstellingen, Apple Account, iCloud) en druk dan op Controleren.",
+      "unexpectedPrompt": "Het downloadprogramma stelde een vraag die SysManage niet beantwoordt, dus is het gestopt. De details hieronder tonen wat het vroeg."
     },
     "dashboard": {
       "needsSignIn": "iCloud-accounts die een aanmelding nodig hebben: {{n}}",
@@ -6551,7 +6706,41 @@
       "running": "icloudpd wordt geïnstalleerd en de opslag op {{host}} wordt voorbereid...",
       "again": "Herstellen of bijwerken",
       "button": "iCloud-back-up inschakelen",
-      "root": "De foto's staan onder {{path}} (voorbereid {{when}})."
+      "root": "De foto's staan onder {{path}} (voorbereid {{when}}).",
+      "toolOff": "{{tool}}: niet geïnstalleerd ({{why}})",
+      "toolOn": "{{tool}} versie {{version}}"
+    },
+    "kind": {
+      "calendars": "Agenda's",
+      "check": "Controleren",
+      "connectFailed": "De aanmelding of controle kon niet worden gestart.",
+      "contacts": "Contacten",
+      "dialogTitle": "{{kind}} voor {{account}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "De aanmelding voor iCloud Drive verloopt op {{time}}: druk vóór dat moment op Verbinden en voer de tweefactorcode in.",
+      "found": "Gevonden: {{names}}",
+      "helpCalendars": "Agenda's worden met vdirsyncer via CalDAV gekopieerd, één .ics-bestand per gebeurtenis, met een app-specifiek wachtwoord (geen tweefactorcode, en het werkt als Geavanceerde gegevensbescherming aan staat). Gebeurtenissen die in iCloud worden verwijderd, blijven in de opslag bewaard.",
+      "helpContacts": "Contacten worden met vdirsyncer via CardDAV gekopieerd, één .vcf-bestand per contact, met een app-specifiek wachtwoord (geen tweefactorcode, en het werkt als Geavanceerde gegevensbescherming aan staat). Contacten die in iCloud worden verwijderd, blijven in de opslag bewaard.",
+      "helpDrive": "iCloud Drive wordt met rclone naar de back-upopslag gekopieerd. Hiervoor zijn het wachtwoord van de Apple ID en een aanmelding met twee factoren (Verbinden) nodig, die Apple na ongeveer 30 dagen beëindigt: SysManage waarschuwt u vóór dat moment. Als Geavanceerde gegevensbescherming aan staat, schakelt u eerst \"Toegang tot iCloud-gegevens via het web\" in. Er wordt nooit iets verwijderd in iCloud of in de opslag.",
+      "helpNotes": "iCloud biedt geen manier om notities te downloaden, dus een beheerde Mac die met deze Apple ID is aangemeld, exporteert ze, één Markdown-bestand per notitie met de bijlagen, naar een eigen map die in de back-ups van de Mac wordt meegenomen. De agent daar heeft Volledige schijftoegang nodig; vergrendelde notities worden weggelaten totdat ze zijn ontgrendeld.",
+      "into": "naar {{dir}}/{{kind}}",
+      "locked": "Vergrendelde notities weggelaten: {{n}}. Ontgrendel ze in Notities om ze mee te nemen.",
+      "mac": "Mac die met deze Apple ID is aangemeld",
+      "macHelp": "Stel het schema zo in dat de export vóór de nachtelijke back-up van deze Mac wordt uitgevoerd.",
+      "needsAppPassword": "Voeg eerst een app-specifiek wachtwoord aan dit account toe (Bewerken).",
+      "needsRclone": "rclone is nog niet geïnstalleerd op de opslaghost: druk hierboven op Herstellen of bijwerken.",
+      "needsVdirsyncer": "vdirsyncer is nog niet geïnstalleerd op de opslaghost: druk hierboven op Herstellen of bijwerken.",
+      "noMacs": "Nog geen enkele beheerde Mac kan notities exporteren: voeg eerst de Mac die met deze Apple ID is aangemeld toe aan SysManage.",
+      "notes": "Notities",
+      "off": "Uit",
+      "offFailed": "Het kon niet worden uitgeschakeld.",
+      "onMac": "van {{host}}",
+      "photosLine": "Foto's",
+      "saveFailed": "De instellingen konden niet worden opgeslagen.",
+      "tableLabel": "Meer van iCloud",
+      "turnOff": "Uitschakelen",
+      "turnOn": "Inschakelen",
+      "wrongPlatform": "Het besturingssysteem van de opslaghost kan dit niet uitvoeren."
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch is ingeschakeld maar heeft de lopende kernel nog niet gepatcht ({{state}}): herstart binnenkort.",
     "livepatchPatched": "Livepatch houdt de lopende kernel bijgewerkt, zodat de herstart kan wachten tot het onderhoudsvenster.",
     "unknownState": "onbekende status"
+  },
+  "cleanupPolicies": {
+    "add": "Nieuw beleid",
+    "allHosts": "Elke host",
+    "applies": "Verwijdert",
+    "caches": "De pakketcaches opschonen",
+    "cachesHelp": "Nooit in dezelfde uitvoering als het verwijderen van een kernel: de verwijderde kernel blijft tot de volgende uitvoering in de cache.",
+    "confirmDelete": "Het opschoonbeleid {{name}} verwijderen?",
+    "disabled": "Uitgeschakeld",
+    "editTitle": "Opschoonbeleid wijzigen",
+    "empty": "Nog geen opschoonbeleid.",
+    "enabled": "Ingeschakeld",
+    "error": {
+      "cron": "De planning is geen geldige cron-expressie.",
+      "failurePct": "Het aandeel mislukkingen ligt tussen 0 en 100.",
+      "keepKernels": "Bewaar tussen 2 en 10 kernels.",
+      "mode": "Kies verwijderen of alleen rapporteren.",
+      "nameRequired": "Geef het beleid een naam.",
+      "neverRemove": "Elke nooit-verwijderen-regel is een pakketnaam of een patroon met * en ?, zonder spaties, en begint niet met een streepje.",
+      "rolloutOpen": "Dit beleid wordt al uitgevoerd; het start opnieuw zodra de huidige uitvoering klaar is.",
+      "save": "De wijziging kon niet worden opgeslagen",
+      "soak": "Een observatietijd is hoogstens 30 dagen.",
+      "stageTag": "Kies een label voor elke machinegroep.",
+      "tooManyNeverRemove": "Hoogstens 200 nooit-verwijderen-regels.",
+      "tooManyStages": "Hoogstens 20 machinegroepen.",
+      "unknownTag": "Dat label bestaat niet meer."
+    },
+    "fleet": {
+      "counts": "{{done}} opgeschoond, {{failed}} mislukt, {{inFlight}} bezig, {{proving}} bezig zich te bewijzen, {{other}} overgeslagen",
+      "reportCounts": "{{done}} gepland, {{inFlight}} wachtend, {{other}} overgeslagen"
+    },
+    "halt": {
+      "bootPath": "een host kon de opstartbestanden niet vinden van een kernel die hij na de opschoning behoudt",
+      "failures": "te veel opschoningen in deze machinegroep zijn mislukt",
+      "notReporting": "een host stopte met rapporteren na zijn opschoning"
+    },
+    "haltedBecause": "Gestopt: {{reason}} ({{hosts}}). Er wordt niets meer verwijderd totdat iemand het hervat of annuleert.",
+    "host": {
+      "summary": "{{planned}} in het plan, {{held}} tegengehouden, {{removed}} verwijderd, maakt {{bytes}} vrij"
+    },
+    "hosts": "Hosts",
+    "keepKernels": "Te behouden kernels (minimaal)",
+    "keepKernelsHelp": "Nooit minder dan de beveiligingen: de actieve kernel, de nieuwste geïnstalleerde en de laatste die zich bij een opstart heeft bewezen, blijven altijd behouden.",
+    "mode": "Wat het doet",
+    "modeApply": "Verwijderen wat het plan vermeldt",
+    "modeReport": "Alleen rapporteren: plannen, niets verwijderen",
+    "name": "Naam",
+    "neverRemove": "Nooit verwijderen (één pakket of patroon per regel)",
+    "neverRemoveHelp": "Bijvoorbeeld linux-tools-* of zfs*. Behouden bovenop wat de agent zelf altijd behoudt.",
+    "newTitle": "Nieuw opschoonbeleid",
+    "orphans": "Overbodige pakketten (wezen) verwijderen",
+    "refusal": {
+      "agent": "de agent kan niet opschonen",
+      "noAnswer": "de host antwoordde niet binnen een dag",
+      "notProven": "de actieve kernel heeft zich nog niet bewezen (hij is minder dan 15 minuten geleden opgestart)",
+      "unknownKernel": "de actieve kernel is nog niet bekend"
+    },
+    "report": {
+      "asOf": "Gemeten",
+      "cacheBytes": "Pakketcache",
+      "empty": "Nog geen enkele host heeft een opschoonplan. Voer een beleid uit (alleen rapporteren is genoeg) om te meten.",
+      "host": "Host",
+      "oldKernels": "Oude kernels",
+      "orphans": "Overbodige pakketten",
+      "packageBytes": "Pakketten",
+      "reclaimable": "Vrij te maken",
+      "title": "Vrij te maken ruimte",
+      "total": "Vrij te maken in de hele machinegroep: {{total}} ({{packages}} in pakketten, {{cache}} in pakketcaches); {{kernels}} oude kernels, {{orphans}} overbodige pakketten.",
+      "unmeasured": "Hosts waarvan de agent nog geen groottes rapporteert: {{n}}. Hun pakketten worden geteld, hun bytes niet."
+    },
+    "reportOnly": "Alleen rapporteren",
+    "runNow": "Nu uitvoeren",
+    "runs": "Recente uitvoeringen",
+    "schedule": "Planning (cron, UTC)",
+    "scheduleHelp": "Wanneer het beleid start. Verwijderingen wachten nog steeds op het onderhoudsvenster van elke host.",
+    "step": {
+      "applyQueued": "Wacht op zijn onderhoudsvenster",
+      "bootPathBroken": "Opstartbestanden ontbreken",
+      "done": "Opgeschoond",
+      "failed": "Mislukt",
+      "notStarted": "Niet gestart",
+      "planned": "Gepland",
+      "queued": "Wacht op de host",
+      "refused": "Geweigerd",
+      "unsupported": "Niet ondersteund op deze host"
+    },
+    "subtitle": "Oude kernels, overbodige pakketten en pakketcaches volgens een planning verwijderd, binnen het onderhoudsvenster van elke host, machinegroep na machinegroep: elke machinegroep schoont op en bewijst zich voordat de volgende start.",
+    "summary": "behoudt {{n}} kernels; volgende uitvoering {{when}}",
+    "taggedHosts": "Hosts met label {{tag}}",
+    "title": "Opschoonbeleid"
   }
 }

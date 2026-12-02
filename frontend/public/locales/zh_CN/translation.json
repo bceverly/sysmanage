@@ -545,7 +545,8 @@
     "unknown": "未知",
     "update": "更新",
     "view": "查看",
-    "yes": "是"
+    "yes": "是",
+    "remove": "移除"
   },
   "compliance": {
     "compliant": "合规",
@@ -5683,7 +5684,8 @@
       "wrongPlatform": "此操作系统不支持",
       "noNfsv4Client": "此操作系统没有 NFSv4 客户端",
       "missingNfsClient": "安装 NFS 客户端",
-      "storageUnreachable": "无法访问备份存储"
+      "storageUnreachable": "无法访问备份存储",
+      "overQuota": "超出存储配额"
     },
     "restore": {
       "confirm": "恢复到暂存目录",
@@ -5810,7 +5812,8 @@
       "changeBandwidth": "更改带宽限制",
       "details": "详细信息",
       "location": "位置（可选）",
-      "locationHelp": "它在哪里：一个站点、房间或建筑。"
+      "locationHelp": "它在哪里：一个站点、房间或建筑。",
+      "poolLocked": "由服务提供方的存储池设定，无法更改。"
     },
     "title": "备份",
     "warning": {
@@ -5826,7 +5829,10 @@
       "sealStale": "自上次备份以来未封存：{{hosts}}",
       "storageDriveFailed": "存储主机报告有驱动器或阵列故障（{{names}}）：所有主机的备份都面临风险。请更换它，或迁移备份。",
       "storageDriveWarning": "存储主机报告有驱动器、阵列或存储池处于警告状态（{{names}}）。请查看硬件健康。",
-      "storageSpace": "存储路径所在的文件系统已用 {{percent}}%（剩余 {{free}}）：一旦写满，备份就会停止。请减少“保留的快照数”、排除更多内容或增加空间。"
+      "storageSpace": "存储路径所在的文件系统已用 {{percent}}%（剩余 {{free}}）：一旦写满，备份就会停止。请减少“保留的快照数”、排除更多内容或增加空间。",
+      "quotaBlocked": "超出配额且宽限期已结束：在用量低于配额之前，新备份将被阻止。恢复、浏览和密钥导出仍可正常使用。",
+      "quotaNear": "此处的备份已使用您配额的 {{percent}}%。请减少“保留的快照数”、排除更多内容，或向服务提供方申请更大的配额。",
+      "quotaOver": "超出配额：除非用量降到配额以下，新备份将于 {{date}} 停止。恢复不受影响。"
     },
     "storage": {
       "confirmed": "已确认的存储作业文件：{{confirmed}}/{{total}}",
@@ -6210,7 +6216,12 @@
       "fleetWhat": "\"{{name}}\" 覆盖的 {{count}} 主机文件",
       "fleetWhat_one": "\"{{name}}\" 覆盖了 {{count}} 主机的文件",
       "fleetWhat_other": "\"{{name}}\" 覆盖的 {{count}} 主机文件",
-      "cloneWhat": "克隆 {{name}}，位于 {{hypervisor}}，来自 {{snapshot}}"
+      "cloneWhat": "克隆 {{name}}，位于 {{hypervisor}}，来自 {{snapshot}}",
+      "fleetRebuildWhat": "\"{{name}}\"：通过 PXE 重建 {{count}} 台主机",
+      "rebuildWhat": "通过 PXE 将 {{snapshot}} 安装到 {{mac}}，作为 {{name}}",
+      "restoreToWhat": "用整个 {{snapshot}} 覆盖 {{target}} 的所有文件",
+      "thenShutdown": "（随后关闭旧主机）",
+      "thenWipe": "（随后通过 PXE 擦除旧主机）"
     },
     "hold": {
       "button": "法律保留",
@@ -6323,7 +6334,9 @@
         "running": "运行"
       },
       "unsigned": "也从未签名的快照恢复",
-      "where": "恢复到"
+      "where": "恢复到",
+      "confirmRebuild": "我理解每台主机将在下次从网络启动时从其快照重新安装",
+      "rebuild": "通过 PXE 将每台主机重建到其自己的机器上"
     },
     "cloudCopy": {
       "accessKey": "访问密钥 ID",
@@ -6444,7 +6457,136 @@
       "sizeHelp": "将内存和 vCPUs 留空即使用快照自身的份额：最多 8 GiB 和 4 个 vCPUs，且绝不超过原主机所拥有的。磁盘大小根据快照中的内容确定。",
       "network": "网络",
       "networkHelp": "虚拟机管理程序主机上的 libvirt 网络，或 bridge:NAME。新主机必须能从该网络访问存储主机和 SysManage。",
-      "start": "克隆"
+      "start": "克隆",
+      "fresh": "迁移：先为 {{host}} 创建一份新的备份，然后克隆该备份"
+    },
+    "drill": {
+      "addCheck": "添加检查",
+      "button": "恢复演练",
+      "checks": "检查（启动并注册始终是第一项）",
+      "enabled": "按计划运行演练",
+      "every": "每隔（天）",
+      "file": "文件",
+      "help": "按此计划，最新快照会被克隆到一台拥有自己名称和身份的沙箱虚拟机中。它启动并注册后，其代理会运行下面的检查；结果作为此主机的恢复证据，之后虚拟机会被销毁。",
+      "loadFailed": "无法加载演练。",
+      "path": "路径",
+      "port": "端口",
+      "portNumber": "TCP 端口",
+      "runFailed": "无法启动演练。",
+      "runNow": "立即运行演练",
+      "saveFailed": "无法保存演练。",
+      "saved": "已保存。",
+      "service": "服务",
+      "started": "演练已开始；请在“备份”页面的“恢复操作”下跟踪进度。",
+      "title": "{{host}} 的恢复演练",
+      "unit": "systemd 单元",
+      "isolatedPlaceholder": "隔离的演练网络",
+      "notIsolated": "此演练未隔离：副本会加入 {{network}}，可以访问其来源主机的服务。将网络留空即可使用隔离的演练网络。",
+      "isolatedHelp": "副本运行在 SysManage 于虚拟化主机上为它单独创建的网络中，并受到限制，通过 IPv4 和 IPv6 只能访问存储主机的 restate-proxy、被复制主机自身使用的软件包源以及 SysManage：绝不能访问局域网或其来源主机正在运行的服务。如果无法施加此限制，演练不会运行。"
+    },
+    "rebuild": {
+      "button": "通过 PXE 重建",
+      "failed": "无法启动重建。",
+      "held": "此重建正在等待具有“恢复文件”角色的第二个人批准。",
+      "help": "快照会安装到一台从网络启动的机器上：存储主机写入一个通过 restate-proxy 读取快照的安装程序种子文件，SysManage 按 MAC 地址仅将其提供给那一台机器。目前仅支持 Ubuntu 主机。",
+      "identity": "重建为",
+      "installSource": "机器启动所用的安装程序",
+      "keep": "此主机，位于新的或修复后的硬件上",
+      "keepHelp": "{{host}} 本身，保留其自己的身份：它首次启动时会接管自己的记录。当它仍在报告时不可使用，除非将其重建到它自己的机器上。",
+      "loadFailed": "无法加载可重建的内容。",
+      "mac": "或其 MAC 地址",
+      "machine": "机器",
+      "new": "新主机：迁移到新硬件",
+      "newHelp": "一台拥有自己名称的新主机（迁移到新硬件）；在新主机报告之前，{{host}} 不会受到任何改动。",
+      "noSource": "请先在“预配”下添加一个已启用的 Ubuntu autoinstall 安装源。",
+      "ownMachine": "它自己的机器 ({{mac}})",
+      "sourceHelp": "拍摄快照时所用的 Ubuntu Server 版本。",
+      "start": "重建",
+      "started": "存储主机正在写入安装程序的种子文件。随后请让 {{mac}} 从网络启动；请在“备份”页面的“恢复操作”下跟踪进度。",
+      "title": "通过 PXE 重建 {{host}}"
+    },
+    "recoveries": {
+      "building": "正在安装并注册",
+      "cancelFailed": "无法取消该恢复操作。",
+      "canceled": "已取消",
+      "capturing": "正在创建新的备份",
+      "done": "已完成",
+      "failed": "失败",
+      "granting": "正在授予恢复权限",
+      "installing": "正在从快照安装",
+      "kind": "类型",
+      "kindClone": "克隆到虚拟机",
+      "kindDrill": "恢复演练",
+      "kindMigrate": "迁移",
+      "kindRebuild": "通过 PXE 重建",
+      "kindRestoreTo": "恢复到另一台主机",
+      "left": "保持原样",
+      "notWiped": "未擦除：它从自己的磁盘启动",
+      "oldHost": "旧主机",
+      "onto": "恢复到",
+      "probing": "正在运行演练检查",
+      "rebooting": "正在重启",
+      "restoring": "正在恢复",
+      "seeding": "正在写入安装程序的种子文件",
+      "shutDown": "已关闭",
+      "source": "主机",
+      "sourceAction": "正在让旧主机退出服务",
+      "state": "步骤",
+      "title": "恢复操作",
+      "toShutDown": "待关闭",
+      "toWipe": "待擦除",
+      "waitingBoot": "正在等待机器从网络启动",
+      "wipeRebooting": "正在重启进入 PXE",
+      "wipeRefused": "未擦除",
+      "wiping": "正在擦除"
+    },
+    "recovery": {
+      "afterHelp": "仅在新主机完成恢复并报告之后执行。只要此主机仍在运行，新主机绝不会占用此主机的地址。",
+      "afterLabel": "随后，对于 {{host}}",
+      "afterLeave": "保持运行",
+      "afterShutdown": "将其关闭",
+      "afterWipe": "通过 PXE 擦除，并作为空白主机重新注册",
+      "sheetCpus": "CPU",
+      "sheetDisks": "磁盘",
+      "sheetMemory": "内存 (MiB)",
+      "sheetNics": "网络",
+      "sheetOs": "操作系统",
+      "wipeHelp": "它会重启并让 {{mac}} 从网络启动；必须先将其设置为从网络启动，否则它会从自己的磁盘重新启动并保持原样。",
+      "wipeNoNic": "此主机没有带地址的活动有线网络接口，因此无法通过 PXE 擦除。",
+      "wipeSource": "用于擦除的安装源"
+    },
+    "restoreTo": {
+      "button": "恢复到另一台主机",
+      "enterpriseNote": "为快照构建新主机、通过 PXE 重建以及迁移需要 SysManage Enterprise。",
+      "failed": "无法启动恢复。",
+      "held": "此恢复正在等待具有“恢复文件”角色的第二个人批准。",
+      "help": "整个快照会恢复到您构建并注册的一台主机上。该主机保留自己的名称、身份和网络设置，快照中的软件包会按其原版本装回。在另一台主机恢复快照并再次报告之前，不会对此主机做任何操作。",
+      "loadFailed": "无法加载可恢复的内容。",
+      "noReboot": "完成后重启（不可用：其磁盘在启动时需要输入密码短语）",
+      "noTarget": "没有注册其他具有特权代理、发行版相同的活动 Linux 主机。",
+      "overwrite": "我理解恢复目标主机的所有文件都将被替换",
+      "packages": "按原版本装回快照中的软件包",
+      "reboot": "完成后重启，使每个服务都采用其自己的身份",
+      "shutdown": "在另一台主机报告后关闭 {{host}}",
+      "start": "恢复",
+      "started": "恢复已开始。请在“备份”页面的“恢复操作”下跟踪进度。",
+      "target": "恢复目标主机",
+      "title": "将 {{host}} 恢复到另一台主机",
+      "unsigned": "即使快照未签名也进行恢复"
+    },
+    "quota": {
+      "minKeep": "您的套餐为每台主机至少保留 {{n}} 个快照",
+      "noQuota": "已用 {{used}}，无配额",
+      "provided": "来自服务提供方存储池的存储",
+      "safety": "恢复、浏览、密钥导出和现有快照永远不会被阻止。",
+      "state": {
+        "blocked": "超出配额：新备份已被阻止",
+        "near": "接近配额",
+        "ok": "在配额内",
+        "over": "超出配额：新备份将于 {{date}} 停止",
+        "unknown": "尚未上报用量"
+      },
+      "usage": "已用 {{used}}，共 {{quota}}（{{percent}}%）"
     }
   },
   "cloudBackup": {
@@ -6475,7 +6617,10 @@
       "enterCode": "输入代码",
       "connect": "连接",
       "runNow": "立即运行",
-      "libraries": "列出资料库"
+      "libraries": "列出资料库",
+      "appPassword": "App 专用密码（用于联系人和日历）",
+      "appPasswordHelp": "请在 account.apple.com 创建：登录与安全性，App 专用密码。照片和 iCloud Drive 需要 Apple ID 密码；联系人和日历需要此密码。两者至少输入一个。保存在 OpenBAO 中，不会再次显示。",
+      "newAppPassword": "新的 App 专用密码（留空则保留当前密码）"
     },
     "status": {
       "new": "尚未登录",
@@ -6492,7 +6637,9 @@
       "download": "下载",
       "reconcile": "完整检查",
       "libraries": "列出资料库",
-      "remove": "移除"
+      "remove": "移除",
+      "check": "检查",
+      "export": "导出"
     },
     "reason": {
       "authFailed": "Apple 未接受此账户的登录。请检查密码，然后点击“连接”并输入双重认证代码。",
@@ -6511,7 +6658,15 @@
       "prepareFailed": "无法在存储上准备存放照片的位置。",
       "unknown": "作业未完成。下面的详细信息说明了原因。",
       "appleBusy": "Apple 一直拒绝此账户的下载，因此 SysManage 已停止重试。没有任何内容丢失：请点击“立即运行”继续。",
-      "appleIndexing": "每次尝试时 Apple 仍在准备此照片图库，因此 SysManage 已停止尝试。一切正常：按“立即运行”再试一次。"
+      "appleIndexing": "每次尝试时 Apple 仍在准备此照片图库，因此 SysManage 已停止尝试。一切正常：按“立即运行”再试一次。",
+      "appPasswordRejected": "iCloud 未接受 App 专用密码。请在 account.apple.com（登录与安全性，App 专用密码）创建一个新密码，然后通过“编辑”输入。",
+      "fullDiskAccess": "macOS 会保护“备忘录”的隐私，因此该 Mac 上的 SysManage 代理需要“完全磁盘访问权限”。请在 Mac 上打开“系统设置”，“隐私与安全性”，“完全磁盘访问权限”，添加 /opt/sysmanage-agent/venv/bin/python3，重启代理，然后点击“检查”。",
+      "installFailed": "无法在存储主机上安装该工具。下方的详细信息说明了原因；请点击“修复或升级”重试。",
+      "noNetwork": "存储主机无法连接到 iCloud。请检查其互联网连接，然后重试。",
+      "noNotesDatabase": "该 Mac 上还没有此用户的“备忘录”数据库。请在该 Mac 上打开一次“备忘录”，然后点击“检查”。",
+      "notSignedIn": "该 Mac 上没有用户使用此 Apple ID 登录 iCloud，因此那里没有其备忘录。请选择已登录此 Apple ID 的 Mac。",
+      "notesNotSynced": "该 Mac 上已登录此 Apple ID，但其 iCloud 中的“备忘录”已关闭。请在该 Mac 上开启“备忘录”（系统设置，Apple 账户，iCloud），然后点击“检查”。",
+      "unexpectedPrompt": "下载工具提出了一个 SysManage 不会回答的问题，因此已被停止。下方的详细信息显示了它所询问的内容。"
     },
     "dashboard": {
       "needsSignIn": "需要登录的 iCloud 账户：{{n}}",
@@ -6551,7 +6706,41 @@
       "running": "正在 {{host}} 上安装 icloudpd 并准备存储...",
       "again": "修复或升级",
       "button": "启用 iCloud 备份",
-      "root": "照片保存在 {{path}} 下（准备于 {{when}}）。"
+      "root": "照片保存在 {{path}} 下（准备于 {{when}}）。",
+      "toolOff": "{{tool}}：未安装（{{why}}）",
+      "toolOn": "{{tool}} 版本 {{version}}"
+    },
+    "kind": {
+      "calendars": "日历",
+      "check": "检查",
+      "connectFailed": "无法开始登录或检查。",
+      "contacts": "联系人",
+      "dialogTitle": "{{account}} 的{{kind}}",
+      "drive": "iCloud Drive",
+      "driveEndsSoon": "iCloud Drive 登录将于 {{time}} 到期：请在此之前点击“连接”并输入双重认证验证码。",
+      "found": "已找到：{{names}}",
+      "helpCalendars": "日历通过 CalDAV 使用 vdirsyncer 复制，每个日程一个 .ics 文件，使用 App 专用密码（无需双重认证验证码，开启“高级数据保护”时也可使用）。在 iCloud 中删除的日程会保留在存储中。",
+      "helpContacts": "联系人通过 CardDAV 使用 vdirsyncer 复制，每个联系人一个 .vcf 文件，使用 App 专用密码（无需双重认证验证码，开启“高级数据保护”时也可使用）。在 iCloud 中删除的联系人会保留在存储中。",
+      "helpDrive": "iCloud Drive 通过 rclone 复制到备份存储。它需要 Apple ID 密码和双重认证登录（连接），Apple 会在大约 30 天后使该登录失效：SysManage 会提前发出警告。如果开启了“高级数据保护”，请先开启“在网页上访问 iCloud 数据”。iCloud 和存储中的任何内容都绝不会被删除。",
+      "helpNotes": "iCloud 无法下载备忘录，因此由一台登录了此 Apple ID 的受管 Mac 导出备忘录：每条备忘录一个 Markdown 文件及其附件，存入该 Mac 自己的文件夹，并随该 Mac 的备份一起保存。该 Mac 上的代理需要“完全磁盘访问权限”；锁定的备忘录在解锁之前会被跳过。",
+      "into": "存入 {{dir}}/{{kind}}",
+      "locked": "已跳过锁定的备忘录：{{n}} 条。请在“备忘录”中解锁，以将其包含在内。",
+      "mac": "登录了此 Apple ID 的 Mac",
+      "macHelp": "设置计划，使导出在此 Mac 的夜间备份之前运行。",
+      "needsAppPassword": "请先为此账户添加 App 专用密码（编辑）。",
+      "needsRclone": "存储主机上尚未安装 rclone：请点击上方的“修复或升级”。",
+      "needsVdirsyncer": "存储主机上尚未安装 vdirsyncer：请点击上方的“修复或升级”。",
+      "noMacs": "还没有受管 Mac 可以导出备忘录：请先将登录了此 Apple ID 的 Mac 添加到 SysManage。",
+      "notes": "备忘录",
+      "off": "已关闭",
+      "offFailed": "无法关闭。",
+      "onMac": "来自 {{host}}",
+      "photosLine": "照片",
+      "saveFailed": "无法保存设置。",
+      "tableLabel": "更多 iCloud 数据",
+      "turnOff": "关闭",
+      "turnOn": "开启",
+      "wrongPlatform": "存储主机的操作系统无法运行此功能。"
     }
   },
   "securityRoles": {
@@ -6877,5 +7066,95 @@
     "livepatchNotPatched": "Livepatch 已启用，但尚未为运行中的内核打补丁（{{state}}）：请尽快重启。",
     "livepatchPatched": "Livepatch 正在为运行中的内核打补丁，因此重启可以等到其维护窗口。",
     "unknownState": "状态未知"
+  },
+  "cleanupPolicies": {
+    "add": "新建策略",
+    "allHosts": "所有主机",
+    "applies": "移除",
+    "caches": "清理软件包缓存",
+    "cachesHelp": "绝不与内核移除在同一次运行中进行：被移除的内核会留在缓存中，直到下一次运行。",
+    "confirmDelete": "删除清理策略 {{name}}？",
+    "disabled": "已禁用",
+    "editTitle": "更改清理策略",
+    "empty": "尚无清理策略。",
+    "enabled": "已启用",
+    "error": {
+      "cron": "该计划不是有效的 cron 表达式。",
+      "failurePct": "失败比例必须介于 0 到 100 之间。",
+      "keepKernels": "请保留 2 到 10 个内核。",
+      "mode": "请选择移除或仅报告。",
+      "nameRequired": "请为策略命名。",
+      "neverRemove": "每个“永不移除”条目都必须是软件包名称或包含 * 和 ? 的模式，不能含有空格，也不能以连字符开头。",
+      "rolloutOpen": "此策略已在运行；当前运行结束后才会再次开始。",
+      "save": "无法保存更改",
+      "soak": "观察期最长为 30 天。",
+      "stageTag": "请为每个主机群选择一个标签。",
+      "tooManyNeverRemove": "“永不移除”条目最多 200 个。",
+      "tooManyStages": "最多 20 个主机群。",
+      "unknownTag": "该标签已不存在。"
+    },
+    "fleet": {
+      "counts": "{{done}} 已清理，{{failed}} 失败，{{inFlight}} 进行中，{{proving}} 正在验证，{{other}} 已跳过",
+      "reportCounts": "{{done}} 已计划，{{inFlight}} 等待中，{{other}} 已跳过"
+    },
+    "halt": {
+      "bootPath": "一台主机找不到清理后所保留内核的启动文件",
+      "failures": "此主机群中失败的清理过多",
+      "notReporting": "一台主机清理后停止报告"
+    },
+    "haltedBecause": "已停止：{{reason}}（{{hosts}}）。在有人继续或取消之前，不会再移除任何内容。",
+    "host": {
+      "summary": "计划中 {{planned}}，保留 {{held}}，已移除 {{removed}}，可释放 {{bytes}}"
+    },
+    "hosts": "主机",
+    "keepKernels": "保留的内核数（至少）",
+    "keepKernelsHelp": "绝不少于保护措施的要求：正在运行的内核、已安装的最新内核以及上一个经启动验证的内核始终保留。",
+    "mode": "策略执行的操作",
+    "modeApply": "移除计划中列出的内容",
+    "modeReport": "仅报告：只计划，不移除任何内容",
+    "name": "名称",
+    "neverRemove": "永不移除（每行一个软件包或模式）",
+    "neverRemoveHelp": "例如 linux-tools-* 或 zfs*。在代理自身始终保留的内容之外额外保留。",
+    "newTitle": "新建清理策略",
+    "orphans": "移除不需要的软件包（孤立软件包）",
+    "refusal": {
+      "agent": "其代理无法执行清理",
+      "noAnswer": "主机在一天内未响应",
+      "notProven": "其正在运行的内核尚未通过验证（启动不到 15 分钟）",
+      "unknownKernel": "尚不知道其正在运行的内核"
+    },
+    "report": {
+      "asOf": "测量时间",
+      "cacheBytes": "软件包缓存",
+      "empty": "尚无主机有清理计划。运行一个策略（仅报告即可）来进行测量。",
+      "host": "主机",
+      "oldKernels": "旧内核",
+      "orphans": "不需要的软件包",
+      "packageBytes": "软件包",
+      "reclaimable": "可回收",
+      "title": "可回收空间",
+      "total": "所有主机可回收：{{total}}（软件包 {{packages}}，软件包缓存 {{cache}}）；旧内核 {{kernels}} 个，不需要的软件包 {{orphans}} 个。",
+      "unmeasured": "代理尚不报告大小的主机：{{n}}。会统计其软件包，但不统计其字节数。"
+    },
+    "reportOnly": "仅报告",
+    "runNow": "立即运行",
+    "runs": "最近的运行",
+    "schedule": "计划（cron，UTC）",
+    "scheduleHelp": "策略开始的时间。移除操作仍会等待每台主机的维护窗口。",
+    "step": {
+      "applyQueued": "正在等待其维护窗口",
+      "bootPathBroken": "启动文件缺失",
+      "done": "已清理",
+      "failed": "失败",
+      "notStarted": "未开始",
+      "planned": "已计划",
+      "queued": "正在等待主机",
+      "refused": "已拒绝",
+      "unsupported": "此主机不支持"
+    },
+    "subtitle": "按计划在每台主机的维护窗口内移除旧内核、不需要的软件包和软件包缓存，按主机群逐一进行：每个主机群完成清理并通过验证后才进行下一个。",
+    "summary": "保留 {{n}} 个内核；下次运行 {{when}}",
+    "taggedHosts": "带有标签 {{tag}} 的主机",
+    "title": "清理策略"
   }
 }

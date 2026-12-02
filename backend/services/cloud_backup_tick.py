@@ -157,6 +157,7 @@ def fail_stuck(db: Session, now: datetime) -> int:
 def _last(db: Session, account_id, statuses) -> Optional[models.CloudBackupRun]:
     return (
         db.query(models.CloudBackupRun)
+        .filter(models.CloudBackupRun.kind.is_(None))
         .filter(
             models.CloudBackupRun.account_id == account_id,
             models.CloudBackupRun.action.in_(cloud.TRANSFER_ACTIONS),
@@ -174,11 +175,14 @@ def _apple_busy(run: models.CloudBackupRun) -> bool:
     return reason in (APPLE_BUSY, APPLE_INDEXING)
 
 
-def apple_refusals(db: Session, account_id) -> List[models.CloudBackupRun]:
+def apple_refusals(
+    db: Session, account_id, kind: Optional[str] = None
+) -> List[models.CloudBackupRun]:
     """The account's latest downloads Apple refused, newest first, back to
-    the last one that ended any other way."""
+    the last one that ended any other way.  Photos' runs, or one kind's
+    (27.5: Drive's refusals are waited out the same way)."""
     recent = (
-        db.query(models.CloudBackupRun)
+        cloud.of_kind(db.query(models.CloudBackupRun), kind)
         .filter(
             models.CloudBackupRun.account_id == account_id,
             models.CloudBackupRun.action.in_(cloud.TRANSFER_ACTIONS),
@@ -291,7 +295,13 @@ def start_due(db: Session, target, _host, now: datetime) -> int:
         finally:
             account.run_requested_at = None
         started += 1
-    return started
+    # 27.5: Drive, Contacts, Calendars and Notes, in the slots left.
+    # pylint: disable=import-outside-toplevel
+    from backend.services import cloud_backup_kind_tick  # noqa: PLC0415
+
+    return started + cloud_backup_kind_tick.start_due_kinds(
+        db, target, now, max(0, free - started)
+    )
 
 
 def expires_at(account: models.CloudBackupAccount) -> Optional[datetime]:

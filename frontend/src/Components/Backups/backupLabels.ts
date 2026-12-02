@@ -74,6 +74,8 @@ export const reasonLabel = (t: TFunction, reason: string | null): string => {
             return t('backups.reason.noStorageHost', 'No storage host is set');
         case 'storage_unreachable':
             return t('backups.reason.storageUnreachable', 'Cannot reach the backup storage');
+        case 'over_quota':
+            return t('backups.reason.overQuota', 'Over the storage quota');
         default:
             return reason ?? '';
     }

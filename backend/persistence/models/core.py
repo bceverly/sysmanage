@@ -252,6 +252,11 @@ class Host(Base):
     boot_unlock_required = Column(Boolean, nullable=True)
     boot_unlock_method = Column(String(32), nullable=True)
     boot_unlock_checked_at = Column(DateTime, nullable=True)
+    # Every enabled package source the host installs from (apt / dnf / zypper,
+    # JSON), as its agent reports them: a restore drill's sandbox copy may
+    # reach these and nothing else (27.2, q130pkgsources).  NULL: never sent.
+    package_sources = Column(Text, nullable=True)
+    package_sources_at = Column(DateTime, nullable=True)
     # Automatic Ubuntu Pro attach, handled once (q90proautoattach).
     ubuntu_pro_auto_attach_at = Column(DateTime, nullable=True)
     # Automatic updates (26.1, q94autoupdate): a host that must never be

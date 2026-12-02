@@ -38,8 +38,10 @@ from backend.i18n import _
 from backend.licensing.migration_compat import missing_engine_detail
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
+from backend.persistence.tenant_context import tenant_scope
 from backend.services import backup_jobs as jobs
 from backend.services import backup_keys_read
+from backend.services import host_tenant_index
 from backend.services import backup_signing
 from backend.services import queue_clock
 
@@ -58,6 +60,9 @@ KEYED_ACTIONS = (
     # A clone's storage-side run reads the snapshot where it is, and its
     # seed carries the key the new VM's installer decrypts it with (27.2).
     "clone",
+    # A whole-host restore of this policy's snapshot onto ANOTHER enrolled
+    # host (27.2): that host's own run, asked for with Restore Files.
+    "transfer",
 )
 
 
@@ -130,7 +135,10 @@ def release(
     # never needs the Pro+ engine ("please don't hold someone's safety
     # hostage", Bryan, 2026-11-03).  Making and rotating keys still does.
     try:
-        keys = backup_keys_read.secret_keys(policy, db=db)
+        # As the host's own tenant (27.4): a key under another tenant's
+        # OpenBAO path is refused, whatever the row says.
+        with tenant_scope(host_tenant_index.tenant_for_host(host_id)):
+            keys = backup_keys_read.secret_keys(policy, db=db)
     except Exception as error:  # the reader's own message says why
         logger.exception(
             "Backup key for run %s (host %s, policy %s) could not be read: %s",

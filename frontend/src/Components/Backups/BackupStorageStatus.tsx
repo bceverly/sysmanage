@@ -138,6 +138,17 @@ const warningText = (
             return t('backups.warning.storageSpace',
                 'The storage path\'s filesystem is {{percent}}% full ({{free}} free): backups stop when it is full. Lower "Snapshots to keep", leave more out, or add space.',
                 { percent: target.storage_health?.space?.used_percent ?? '', free: formatBytes(target.storage_health?.space?.available_bytes) });
+        case 'quota_near':
+            return t('backups.warning.quotaNear',
+                'Backups here use {{percent}}% of your quota. Lower Snapshots to keep, leave more out, or ask your provider for a larger quota.',
+                { percent: target.quota?.percent ?? '' });
+        case 'quota_over':
+            return t('backups.warning.quotaOver',
+                'Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.',
+                { date: (target.quota?.blocks_at ?? '').slice(0, 10) });
+        case 'quota_blocked':
+            return t('backups.warning.quotaBlocked',
+                'Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.');
         default:
             if (warning.startsWith('audit_')) return auditText(t, target, hosts, warning);
             return warning;

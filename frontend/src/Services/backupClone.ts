@@ -28,6 +28,11 @@ export interface CloneRequest {
   vcpus?: number | null;
   network?: string | null;
   iso_url?: string | null;
+  /** What is done to the source once the copy has reported in (27.2). */
+  source_action?: 'leave' | 'shutdown' | 'wipe';
+  wipe_source_id?: string | null;
+  /** Migrate: a fresh capture of the live host first, then its clone. */
+  fresh_capture?: boolean;
 }
 
 /** Started (``id`` is the storage host's run), or held for a second approver. */

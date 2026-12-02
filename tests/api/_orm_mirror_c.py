@@ -3,7 +3,8 @@
 # See the LICENSE file in the project root for the full terms.
 
 """
-API-test ORM schema mirror, part C: automatic updates (ROADMAP 26.1-26.4).
+API-test ORM schema mirror, part C: automatic updates (ROADMAP 26.1-26.4) and
+recovery at scale (27.2).
 
 SQLite-compatible, hand-written mirrors of the production models.  See
 ``tests/api/conftest.py`` for the full rationale and the maintenance warning.
@@ -11,7 +12,16 @@ SQLite-compatible, hand-written mirrors of the production models.  See
 
 import uuid
 
-from sqlalchemy import JSON, Boolean, Column, DateTime, Integer, String, Text
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    Column,
+    DateTime,
+    Integer,
+    String,
+    Text,
+)
 
 from backend.persistence.models.core import GUID
 from tests.api._orm_mirror_base import TestBase
@@ -123,3 +133,115 @@ class UbuntuProInfo(TestBase):
     livepatch_fixes = Column(Text, nullable=True)
     created_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, nullable=True)
+
+
+# --- recovery at scale (27.2, q126recovery) ----------------------------------
+
+
+class BackupRecovery(TestBase):
+    __tablename__ = "backup_recovery"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    kind = Column(String(16), nullable=False)
+    state = Column(String(24), nullable=False)
+    source_host_id = Column(GUID(), nullable=False)
+    policy_id = Column(GUID(), nullable=True)
+    target_host_id = Column(GUID(), nullable=True)
+    new_host_id = Column(GUID(), nullable=True)
+    child_id = Column(GUID(), nullable=True)
+    assignment_id = Column(GUID(), nullable=True)
+    snapshot = Column(String(128), nullable=True)
+    name = Column(String(255), nullable=True)
+    options = Column(Text, nullable=True)
+    result = Column(Text, nullable=True)
+    source_action = Column(String(16), nullable=False, default="leave")
+    source_state = Column(String(24), nullable=True)
+    run_id = Column(GUID(), nullable=True)
+    message = Column(String(500), nullable=True)
+    fleet_job_id = Column(GUID(), nullable=True)
+    requested_by = Column(String(255), nullable=False)
+    approved_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    updated_at = Column(DateTime, nullable=False)
+    finished_at = Column(DateTime, nullable=True)
+
+
+class BackupDrillPolicy(TestBase):
+    __tablename__ = "backup_drill_policy"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    host_id = Column(GUID(), nullable=False, unique=True)
+    enabled = Column(Boolean, nullable=False, default=True)
+    interval_days = Column(Integer, nullable=False, default=30)
+    hypervisor_host_id = Column(GUID(), nullable=True)
+    network = Column(String(80), nullable=True)
+    probes = Column(Text, nullable=True)
+    last_started_at = Column(DateTime, nullable=True)
+    created_by = Column(String(255), nullable=False)
+    updated_at = Column(DateTime, nullable=False)
+
+
+# --- package and kernel hygiene, fleet cleanup policies (27.8, q119 + q127) --
+
+
+class PackageCleanupRun(TestBase):
+    __tablename__ = "package_cleanup_run"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    host_id = Column(GUID(), nullable=False)
+    mode = Column(String(8), nullable=False)
+    status = Column(String(20), nullable=False)
+    trigger = Column(String(16), nullable=False, default="manual")
+    requested_by = Column(String(255), nullable=True)
+    protected = Column(JSON, nullable=True)
+    approved = Column(JSON, nullable=True)
+    packages = Column(JSON, nullable=True)
+    kept = Column(JSON, nullable=True)
+    running_kernel = Column(String(128), nullable=True)
+    error = Column(Text, nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    completed_at = Column(DateTime, nullable=True)
+    rollout_id = Column(GUID(), nullable=True)
+    rollout_stage = Column(Integer, nullable=True)
+    reclaimable_bytes = Column(BigInteger, nullable=True)
+    cache_bytes = Column(BigInteger, nullable=True)
+    cache_status = Column(String(24), nullable=True)
+
+
+class PackageCleanupPolicy(TestBase):
+    __tablename__ = "package_cleanup_policy"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    name = Column(String(120), nullable=False)
+    enabled = Column(Boolean, nullable=False, default=True)
+    tag_id = Column(GUID(), nullable=True)
+    cron = Column(String(100), nullable=False)
+    mode = Column(String(8), nullable=False, default="apply")
+    keep_kernels = Column(Integer, nullable=False, default=2)
+    remove_orphans = Column(Boolean, nullable=False, default=True)
+    clean_caches = Column(Boolean, nullable=False, default=False)
+    never_remove = Column(JSON, nullable=True)
+    stages = Column(JSON, nullable=True)
+    max_failure_pct = Column(Integer, nullable=False, default=0)
+    next_run = Column(DateTime, nullable=True)
+    last_run = Column(DateTime, nullable=True)
+    created_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    updated_at = Column(DateTime, nullable=True)
+
+
+class PackageCleanupRollout(TestBase):
+    __tablename__ = "package_cleanup_rollout"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    policy_id = Column(GUID(), nullable=True)
+    policy_name = Column(String(120), nullable=False)
+    mode = Column(String(8), nullable=False)
+    options = Column(JSON, nullable=True)
+    status = Column(String(16), nullable=False)
+    stage_index = Column(Integer, nullable=False, default=0)
+    stages = Column(JSON, nullable=True)
+    triggered_by = Column(String(255), nullable=True)
+    started_at = Column(DateTime, nullable=False)
+    updated_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime, nullable=True)
+    halt_reason = Column(String(40), nullable=True)
+    halt_detail = Column(JSON, nullable=True)
+    halted_at = Column(DateTime, nullable=True)
+    ended_by = Column(String(255), nullable=True)
+    end_reason = Column(String(1000), nullable=True)
