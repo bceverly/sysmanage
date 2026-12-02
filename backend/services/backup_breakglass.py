@@ -308,6 +308,29 @@ def encrypted_pairs(db, host_ids=None):
     return sorted(pairs, key=lambda pair: pair[0].fqdn or "")
 
 
+def _read_key(reference, vault, host):
+    """One key, read the way a restore's key release reads it (27.4): never
+    one under another tenant's path (a tampered row), and a key in the
+    tenant's own OpenBAO mount with the tenant's own token -- the server's
+    token cannot read that mount, which would otherwise break the export a
+    tenant relies on to walk away with its own backups."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services import tenant_key_vault, tenant_secret_scope
+
+    if tenant_secret_scope.is_foreign(reference):
+        raise BreakGlassError(
+            _("This backup key belongs to another tenant and cannot be released")
+        )
+    try:
+        client = vault or tenant_key_vault.vault_for_reference(reference)
+    except (tenant_key_vault.KeyVaultRefused, tenant_secret_scope.ForeignSecret) as no:
+        raise BreakGlassError(
+            _("OpenBAO does not hold every backup key of %s; nothing was exported")
+            % host.fqdn
+        ) from no
+    return client.retrieve_secret(reference)
+
+
 def _held_keys(db, policy, host, vault, keys):
     rows = list((keys or policy_key_rows)(db, policy))
     if not rows and policy.encrypt_key_ref:  # encrypted before key rows existed
@@ -319,7 +342,7 @@ def _held_keys(db, policy, host, vault, keys):
     for row in rows:
         if not row.key_ref:
             continue  # the operator's own escrow key (25.9): nothing to export
-        stored = vault.retrieve_secret(row.key_ref)
+        stored = _read_key(row.key_ref, vault, host)
         content = stored.get("content") if isinstance(stored, dict) else None
         if not isinstance(content, str) or PRIVATE_KEY_MARKER not in content:
             raise BreakGlassError(
@@ -346,12 +369,8 @@ def gather_export(db, pairs, target, vault=None, keys=None):
     key missing would be found out only when it is needed.  Each entry names
     its own target's storage path and signer (``target`` when a policy's is
     not found)."""
-    if vault is None:
-        from backend.services.vault_service import (  # pylint: disable=import-outside-toplevel
-            VaultService,
-        )
-
-        vault = VaultService()
+    # vault None: each key is read with the client that may read it (the
+    # tenant's own mount and token, or the shared mount for a key from before).
     entries = []
     for host, policy in pairs:
         own = _policy_target(db, policy, target)

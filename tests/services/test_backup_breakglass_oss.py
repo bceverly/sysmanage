@@ -164,3 +164,56 @@ def test_a_real_operator_key_seals_and_opens_the_export():
         subprocess.run(["gpgconf", "--homedir", home, "--kill", "all"], check=False)
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+ACME, GLOBEX = str(uuid.uuid4()), str(uuid.uuid4())
+
+
+def test_break_glass_never_exports_another_tenants_key(session):
+    """Found in the 27.4 lab proof (2026-12-02): the export read every key
+    reference with the server's own token, with none of the key release's
+    tenant check -- a tampered row naming another tenant's key would have
+    been exported.  Now refused, and nothing is exported."""
+    from backend.persistence.tenant_context import tenant_scope  # noqa: PLC0415
+
+    s = _setup(session)
+    _encrypt(session, s)
+    theirs = f"secret/data/secrets/backup_key/{GLOBEX}/k1"
+    s.policy.encrypt_key_ref = theirs
+    _key_row(session, s.policy, theirs, datetime(2026, 11, 1))
+    vault = _Vault({theirs: SECRET % 9})
+    with tenant_scope(ACME), pytest.raises(bg.BreakGlassError):
+        bg.gather_export(session, [(s.host, s.policy)], s.target, vault=vault)
+    assert not vault.asked  # refused before OpenBAO is asked
+    with tenant_scope(GLOBEX):  # its own tenant may export it
+        (entry,) = bg.gather_export(
+            session, [(s.host, s.policy)], s.target, vault=vault
+        )
+    assert entry["keys"][0]["secret"] == SECRET % 9
+
+
+def test_break_glass_reads_a_tenant_mount_key_with_the_tenants_token(session):
+    """A key moved into the tenant's own OpenBAO mount (27.4) is read with
+    the tenant's token, which the server's token cannot do: the export must
+    keep working after the move."""
+    from unittest.mock import patch  # noqa: PLC0415
+
+    from backend.persistence.tenant_context import tenant_scope  # noqa: PLC0415
+    from backend.services import tenant_key_vault as tkv  # noqa: PLC0415
+
+    s = _setup(session)
+    _encrypt(session, s)
+    ref = f"sysmanage-backup-{ACME}/data/secrets/backup_key/{ACME}/k1"
+    s.policy.encrypt_key_ref = ref
+    _key_row(session, s.policy, ref, datetime(2026, 11, 1))
+    own = _Vault({ref: SECRET % 3})
+    with tenant_scope(ACME), patch.object(
+        tkv, "vault_for_reference", return_value=own
+    ) as chosen:
+        (entry,) = bg.gather_export(session, [(s.host, s.policy)], s.target)
+    chosen.assert_called_with(ref)
+    assert entry["keys"][0]["secret"] == SECRET % 3
+    with tenant_scope(ACME), patch.object(
+        tkv, "vault_for_reference", side_effect=tkv.KeyVaultRefused("no_token")
+    ), pytest.raises(bg.BreakGlassError):
+        bg.gather_export(session, [(s.host, s.policy)], s.target)

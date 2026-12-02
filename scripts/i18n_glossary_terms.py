@@ -520,7 +520,11 @@ TERMS: Dict[str, Dict[str, Dict[str, object]]] = {
         # ko 291 / 42 / 11.  The Hindi minority forms read as "warehouse
         # host"; the Korean ones are fluent but split the term, and 저장소
         # also means "repository", so they are not forbidden there.
-        "canonical": {"hi": "स्टोरेज होस्ट", "ko": "스토리지 호스트", "ar": "مضيف التخزين"},
+        "canonical": {
+            "hi": "स्टोरेज होस्ट",
+            "ko": "스토리지 호스트",
+            "ar": "مضيف التخزين",
+        },
         "forbid": {"hi": ["संग्रहण होस्ट", "भंडारण होस्ट"]},
     },
     "seal": {

@@ -186,6 +186,14 @@ def vault_for_reference(reference: Optional[str], tenant_id: Optional[str] = Non
     """The client that may read ``reference``; KeyVaultRefused otherwise."""
     tenant = _uuid(tenant_id) or _active_tenant()
     owner = tenant_of_reference(reference)
+    # Another tenant's path in the SHARED mount too (a key from before the
+    # move): the server's token could read it, so refuse it here, for every
+    # caller (27.4 lab proof, 2026-12-02: the signing key and the break-glass
+    # export read through this without the key release's own check).
+    if tenant and tenant_secret_scope.is_foreign(reference, tenant):
+        raise tenant_secret_scope.ForeignSecret(
+            tenant_secret_scope.reference_scope(reference)
+        )
     if owner is None:
         if (
             tenant

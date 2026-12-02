@@ -354,3 +354,20 @@ def test_any_other_mount_failure_is_still_logged_with_its_traceback(bao, caplog)
         assert tkv.ensure(ACME) is None
     (record,) = [r for r in caplog.records if r.name == tkv.logger.name]
     assert record.levelname == "ERROR" and record.exc_info is not None
+
+
+def test_another_tenants_shared_mount_key_is_refused_for_every_caller(bao):
+    """Found in the 27.4 lab proof (2026-12-02): a reference under another
+    tenant's path in the SHARED mount (a key from before the move) came back
+    with the server's client, so a caller without the key release's own check
+    (the signing key, the break-glass export) could read it."""
+    theirs = f"secret/data/secrets/backup_key/{GLOBEX}/k1"
+    with tenant_scope(ACME), pytest.raises(scope.ForeignSecret):
+        tkv.vault_for_reference(theirs)
+    with pytest.raises(scope.ForeignSecret):
+        tkv.vault_for_reference(theirs, tenant_id=ACME)
+    with tenant_scope(GLOBEX):  # its own tenant still reads it
+        assert tkv.vault_for_reference(theirs) is not None
+    server = "secret/data/secrets/backup_key/server/k1"  # server scope: never foreign
+    with tenant_scope(ACME):
+        assert tkv.vault_for_reference(server) is not None

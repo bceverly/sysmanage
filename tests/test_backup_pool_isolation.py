@@ -216,6 +216,10 @@ def _load_engine():
         return None
 
 
+def _no_real_openbao():
+    raise AssertionError("a test reached the real OpenBAO")
+
+
 @pytest.fixture
 def pool_engine(monkeypatch, db_session, tenant_dbs):
     mod = _load_engine()
@@ -226,6 +230,13 @@ def pool_engine(monkeypatch, db_session, tenant_dbs):
         mod, "_tenant_sessionmaker", lambda tid: sessionmaker(bind=engines[str(tid)])
     )
     monkeypatch.setattr(mod, "_require_provision_admin", lambda user: None)
+    # Never the real OpenBAO: unpatched, pool assignment made a real
+    # sysmanage-backup-<id> mount and policy for each test tenant in whatever
+    # OpenBAO the machine's sysmanage.yaml names (found 2026-12-02: 15 left on
+    # the dev server's).
+    vault_asked = []
+    monkeypatch.setattr(mod, "ensure_tenant_backup_vault_quietly", vault_asked.append)
+    monkeypatch.setattr(mod, "_oss_vault", _no_real_openbao)
     audits = []
     monkeypatch.setattr(mod, "_audit_backup_storage",
                         lambda *args, **kwargs: audits.append(args[1]))  # fmt: skip
