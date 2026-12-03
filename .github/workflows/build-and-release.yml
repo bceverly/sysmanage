@@ -400,7 +400,21 @@ jobs:
             # which reads like the mirror is down rather than like the VM has no
             # v6 route.  Forcing IPv4 skips the address that can never work.
             # Broke the 7.8 and 7.9 release jobs on 2026-08-25.
-            ftp -4 -o /tmp/ports.tar.gz "https://ftp.openbsd.org/pub/OpenBSD/8.0/ports.tar.gz"
+            # Mirrors in order: cdn.openbsd.org (the project's Fastly mirror)
+            # first, ftp.openbsd.org as the fallback.  ftp.openbsd.org refused
+            # every connection on 2026-12-03 and failed both OpenBSD release jobs
+            # ("ftp: connect: Connection refused"); cdn.openbsd.org served both.
+            rm -f /tmp/ports.tar.gz
+            for PORTS_HOST in cdn.openbsd.org ftp.openbsd.org; do
+              PORTS_URL="https://$PORTS_HOST/pub/OpenBSD/8.0/ports.tar.gz"
+              echo "Downloading ports from: $PORTS_URL"
+              ftp -4 -o /tmp/ports.tar.gz "$PORTS_URL" && break
+              rm -f /tmp/ports.tar.gz
+            done
+            if [ ! -s /tmp/ports.tar.gz ]; then
+              echo "ERROR: Failed to download ports.tar.gz from every mirror"
+              exit 1
+            fi
             tar xzf /tmp/ports.tar.gz -C /usr && rm /tmp/ports.tar.gz
 
             sh "$GITHUB_WORKSPACE/installer/openbsd/build-libs.sh" \
@@ -638,7 +652,21 @@ jobs:
             VERSION="${RELEASE_VERSION#v}"
             export FETCH_PACKAGES=
 
-            ftp -4 -o /tmp/ports.tar.gz "https://ftp.openbsd.org/pub/OpenBSD/${OPENBSD_VERSION}/ports.tar.gz"
+            # Mirrors in order: cdn.openbsd.org (the project's Fastly mirror)
+            # first, ftp.openbsd.org as the fallback.  ftp.openbsd.org refused
+            # every connection on 2026-12-03 and failed both OpenBSD release jobs
+            # ("ftp: connect: Connection refused"); cdn.openbsd.org served both.
+            rm -f /tmp/ports.tar.gz
+            for PORTS_HOST in cdn.openbsd.org ftp.openbsd.org; do
+              PORTS_URL="https://$PORTS_HOST/pub/OpenBSD/${OPENBSD_VERSION}/ports.tar.gz"
+              echo "Downloading ports from: $PORTS_URL"
+              ftp -4 -o /tmp/ports.tar.gz "$PORTS_URL" && break
+              rm -f /tmp/ports.tar.gz
+            done
+            if [ ! -s /tmp/ports.tar.gz ]; then
+              echo "ERROR: Failed to download ports.tar.gz from every mirror"
+              exit 1
+            fi
             tar xzf /tmp/ports.tar.gz -C /usr && rm /tmp/ports.tar.gz
 
             # Stage the port with the pre-built distinfo (ship exactly this).

@@ -970,6 +970,10 @@ def record_storage_audit(db: Session, host_id: Any, payload: Dict[str, Any]) -> 
     return True
 
 
+_PROGRESS_KEYS = ("phase", "paths", "read_bytes", "new_bytes", "total_bytes",
+                  "hook", "at")  # fmt: skip
+
+
 def record_progress(
     db: Session, host_id: Any, payload: Dict[str, Any]
 ) -> Optional[models.BackupRun]:
@@ -981,26 +985,12 @@ def record_progress(
         return run
     progress = payload.get("progress")
     source = progress if isinstance(progress, dict) else payload
-    keep = {
-        key: source.get(key)
-        for key in (
-            "phase",
-            "paths",
-            "read_bytes",
-            "new_bytes",
-            "total_bytes",
-            "hook",
-            "at",
-        )
-    }
+    keep = {key: source.get(key) for key in _PROGRESS_KEYS}
     keep["action"] = payload.get("action")
     run.progress = json.dumps(keep)
-    # The restate this run uses (agents since 2026-12-03 send it with their
-    # progress); the policy's own version still changes only when a run
-    # finishes, which is what re-sends the job files for a new restate.
-    version = payload.get("restate_version")
-    if version:
-        run.restate_version = str(version)[:64]
+    # The restate this run uses (the policy's changes only at the result).
+    if payload.get("restate_version"):
+        run.restate_version = str(payload["restate_version"])[:64]
     run.status = jobs.RUNNING
     run.started_at = run.started_at or jobs.now()
     return run
