@@ -330,6 +330,30 @@ def test_progress_is_kept_until_the_result(session, sent):
     assert run.progress is None
 
 
+def test_a_running_capture_shows_the_restate_it_uses(session, sent):
+    """x13s, 2026-12-03: restate upgraded to 4.1.0.3, the capture running
+    under it, yet the card said 4.0.0.8 -- the policy's version is the last
+    finished run's.  The running run's version is shown; the policy's own
+    changes only at the result (which is what re-sends the job files)."""
+    from backend.services import backup_views  # pylint: disable=import-outside-toplevel
+
+    s = _setup(session)
+    s.policy.restate_version = "4.0.0.8"
+    run = jobs.queue_run(session, s.policy, s.host.id, "capture")
+    results.record_progress(
+        session, s.host.id,
+        {"run_id": str(run.id), "action": "capture", "restate_version": "4.1.0.3",
+         "progress": {"phase": "walk", "paths": 0}},
+    )  # fmt: skip
+    session.commit()
+    assert run.restate_version == "4.1.0.3"
+    assert s.policy.restate_version == "4.0.0.8"
+    assert backup_views.policy_dict(s.policy)["restate_version"] == "4.1.0.3"
+    run.status = "failed"
+    session.commit()
+    assert backup_views.policy_dict(s.policy)["restate_version"] == "4.0.0.8"
+
+
 @pytest.mark.asyncio
 async def test_the_handlers_commit_and_never_raise(session, sent):
     s = _setup(session)

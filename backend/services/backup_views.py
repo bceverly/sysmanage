@@ -21,7 +21,7 @@ import json
 from datetime import timedelta
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from backend.persistence import models
 from backend.services import backup_equip
@@ -213,6 +213,27 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     }
 
 
+def _running_version(policy: models.BackupPolicy) -> Optional[str]:
+    """The restate a run going on now on the host uses, when its agent said:
+    the policy's version is the last FINISHED run's, so a capture under a
+    newly installed restate showed the old one (x13s, 2026-12-03)."""
+    db = object_session(policy)
+    if db is None:
+        return None
+    row = (
+        db.query(models.BackupRun.restate_version)
+        .filter(
+            models.BackupRun.policy_id == policy.id,
+            models.BackupRun.host_id == policy.host_id,
+            models.BackupRun.status == jobs.RUNNING,
+            models.BackupRun.restate_version.isnot(None),
+        )
+        .order_by(models.BackupRun.started_at.desc())
+        .first()
+    )
+    return row[0] if row else None
+
+
 def policy_dict(policy: models.BackupPolicy) -> Dict[str, Any]:
     return {
         "id": str(policy.id),
@@ -255,7 +276,7 @@ def policy_dict(policy: models.BackupPolicy) -> Dict[str, Any]:
         "storage_ready": policy.storage_acked_version >= 1,
         # The storage host has not given this repository its own export yet.
         "needs_prepare": storage_audit.needs_prepare(policy),
-        "restate_version": policy.restate_version,
+        "restate_version": _running_version(policy) or policy.restate_version,
         "storage_restate_version": policy.storage_restate_version,
         # Pro+ backup_engine: the current repository's key (never the secret
         # key) and the plain repository it replaced, still restorable.

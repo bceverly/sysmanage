@@ -995,6 +995,12 @@ def record_progress(
     }
     keep["action"] = payload.get("action")
     run.progress = json.dumps(keep)
+    # The restate this run uses (agents since 2026-12-03 send it with their
+    # progress); the policy's own version still changes only when a run
+    # finishes, which is what re-sends the job files for a new restate.
+    version = payload.get("restate_version")
+    if version:
+        run.restate_version = str(version)[:64]
     run.status = jobs.RUNNING
     run.started_at = run.started_at or jobs.now()
     return run
