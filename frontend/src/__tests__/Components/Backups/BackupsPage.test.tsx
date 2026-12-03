@@ -346,8 +346,23 @@ describe("Backups page", () => {
     render(<MemoryRouter><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByLabelText("Select every host that can be backed up or equipped now"));
     fireEvent.click(screen.getByText("Equip selected for backup (1)"));
-    await waitFor(() => expect(bulkEquipBackup).toHaveBeenCalledWith(["h6"]));
+    await waitFor(() => expect(bulkEquipBackup).toHaveBeenCalledWith(["h6"], false));
     expect(await screen.findByText("Equipping: 1. Skipped: 0.")).toBeInTheDocument();
+  });
+
+  test("Repair or upgrade restate sends only the picked hosts that are equipped", async () => {
+    vi.mocked(getBackupOverview).mockResolvedValue(overview({
+      hosts: [
+        host({}),
+        host({ host_id: "h6", fqdn: "new.lab", equipped: false, reason: "missing_tool",
+               status: "not_equipped", policy: null, equip_blocker: null }),
+      ],
+    }));
+    vi.mocked(bulkEquipBackup).mockResolvedValue({ requested: 1, started: 1, skipped: [] });
+    render(<MemoryRouter><Backups /></MemoryRouter>);
+    fireEvent.click(await screen.findByLabelText("Select every host that can be backed up or equipped now"));
+    fireEvent.click(screen.getByText("Repair or upgrade restate (1)"));
+    await waitFor(() => expect(bulkEquipBackup).toHaveBeenCalledWith(["h1"], true));
   });
 
   test("Set up backups sends the picked equipped hosts that have no policy", async () => {

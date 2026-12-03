@@ -65,6 +65,19 @@ const ProbeRow: React.FC<{ probe: DrillProbe; onChange: (p: DrillProbe) => void;
   );
 };
 
+// Each check row's own key: the list is edited in place, so an index would
+// move a row's state onto its neighbor when one above it is removed.
+interface ProbeEntry {
+  uid: string;
+  probe: DrillProbe;
+}
+
+let nextProbeUid = 0;
+const probeEntry = (probe: DrillProbe): ProbeEntry => {
+  nextProbeUid += 1;
+  return { uid: `probe-${nextProbeUid}`, probe };
+};
+
 const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => void }> = ({ hostId, fqdn, onClose }) => {
   const { t } = useTranslation();
   const [info, setInfo] = useState<DrillInfo | null>(null);
@@ -73,7 +86,7 @@ const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () =
   const [hypervisor, setHypervisor] = useState('');
   // Empty: the hypervisor's isolated drill network (the default).
   const [network, setNetwork] = useState('');
-  const [probes, setProbes] = useState<DrillProbe[]>([]);
+  const [probes, setProbes] = useState<ProbeEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
@@ -84,7 +97,7 @@ const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () =
     setDays(String(drill?.interval_days ?? 30));
     setHypervisor(drill?.hypervisor_host_id ?? found.hypervisors[0]?.id ?? '');
     setNetwork(drill?.network ?? '');
-    setProbes(drill?.probes ?? []);
+    setProbes((drill?.probes ?? []).map(probeEntry));
   }).catch((err) => setError(apiDetail(err, t('backups.drill.loadFailed', 'The drill could not be loaded.')))), [hostId, t]);
   useEffect(() => { void load(); }, [load]);
 
@@ -92,7 +105,8 @@ const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () =
     setError(null);
     try {
       await putDrill(hostId, {
-        enabled, interval_days: Number(days), hypervisor_host_id: hypervisor, network: network.trim() || null, probes,
+        enabled, interval_days: Number(days), hypervisor_host_id: hypervisor, network: network.trim() || null,
+        probes: probes.map((entry) => entry.probe),
       });
       setNote(t('backups.drill.saved', 'Saved.'));
       await load();
@@ -135,13 +149,13 @@ const RestoreDrillDialog: React.FC<{ hostId: string; fqdn: string; onClose: () =
             ? <Alert severity="warning">{t('backups.drill.notIsolated', 'This drill is not isolated: the copy joins {{network}}, where it can reach the services of the host it was copied from. Leave the network empty to use the isolated drill network.', { network: network.trim() })}</Alert>
             : <Typography variant="caption" color="text.secondary">{t('backups.drill.isolatedHelp', 'The copy runs on a network of its own that SysManage makes on the hypervisor host, fenced so it can reach only the storage host\'s restate-proxy, the package sources the copied host itself uses and SysManage, over IPv4 and IPv6: never the LAN or the live services of the host it was copied from. If the fence cannot be put up, the drill does not run.')}</Typography>}
           <Typography variant="subtitle2">{t('backups.drill.checks', 'Checks (booting and enrolling is always the first)')}</Typography>
-          {probes.map((p, i) => (
-            <ProbeRow key={i} probe={p}
-              onChange={(next) => setProbes(probes.map((q, j) => (j === i ? next : q)))}
-              onRemove={() => setProbes(probes.filter((_q, j) => j !== i))} />
+          {probes.map((entry) => (
+            <ProbeRow key={entry.uid} probe={entry.probe}
+              onChange={(next) => setProbes(probes.map((q) => (q.uid === entry.uid ? { ...q, probe: next } : q)))}
+              onRemove={() => setProbes(probes.filter((q) => q.uid !== entry.uid))} />
           ))}
           <Button size="small" sx={{ alignSelf: 'flex-start' }}
-            onClick={() => setProbes([...probes, { kind: 'service', unit: '' }])}>
+            onClick={() => setProbes([...probes, probeEntry({ kind: 'service', unit: '' })])}>
             {t('backups.drill.addCheck', 'Add a check')}
           </Button>
           {(info?.drills ?? []).map((d) => (

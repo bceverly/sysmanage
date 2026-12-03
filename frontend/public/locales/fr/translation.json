@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "Pas encore équipé pour les sauvegardes",
       "setupError": "Les sauvegardes n'ont pas pu être configurées.",
       "setupSelected": "Configurer les sauvegardes de la sélection ({{n}})",
-      "setupResult": "Configurés avec la politique par défaut : {{created}}. Ignorés : {{skipped}}. Choisissez les services à mettre en pause sur chaque hôte avec « Configurer »."
+      "setupResult": "Configurés avec la politique par défaut : {{created}}. Ignorés : {{skipped}}. Choisissez les services à mettre en pause sur chaque hôte avec « Configurer ».",
+      "upgradeSelected": "Réparer ou mettre à jour restate ({{n}})"
     },
     "repack": {
       "button": "Réempaqueter",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}} : dans Trellix ePO, ajoutez {{path}} comme processus à faible risque dans la stratégie Threat Prevention On-Access Scan (les exclusions se définissent là, pas sur l'hôte)",
           "symantec": "{{product}} : dans Symantec Endpoint Protection Manager, ajoutez une exception d'application pour {{path}} dans la stratégie Exceptions (les exclusions se définissent là, pas sur l'hôte)"
         }
-      }
+      },
+      "upgradeButton": "Réparer ou mettre à jour restate",
+      "upgradeStarted": "Installation de la dernière version de restate ; cela peut prendre quelques minutes.",
+      "upgradeError": "La réparation ou la mise à jour n'a pas pu être lancée."
     },
     "verify": {
       "title": "Vérification par lecture complète",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "Restaurer sur",
       "restoreOntoHelp": "Un autre hôte lorsque l'hôte de stockage et son pool sont perdus : la machine réinstallée.",
-      "ownHost": "L'hôte de stockage de la copie"
+      "ownHost": "L'hôte de stockage de la copie",
+      "datasetsSummary": "Jeux de données : {{n}}"
     },
     "clone": {
       "loadFailed": "Impossible de charger ce qui peut être cloné.",

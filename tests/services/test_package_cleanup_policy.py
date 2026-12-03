@@ -86,14 +86,16 @@ def _policy(session, eng, stages=(), **kw):
 
 
 def _commands(session, host):
-    out = []
-    for row in session.query(models.MessageQueue).filter(
+    rows = session.query(models.MessageQueue).filter(
         models.MessageQueue.host_id == host.id
-    ):
-        data = json.loads(row.message_data).get("data", {})
-        if data.get("command_type") == "package_cleanup":
-            out.append((data["parameters"], row.message_data))
-    return out
+    )
+    found = ((json.loads(row.message_data).get("data", {}), row.message_data)
+             for row in rows)  # fmt: skip
+    return [
+        (data["parameters"], raw)
+        for data, raw in found
+        if data.get("command_type") == "package_cleanup"
+    ]
 
 
 def _queued(session, host, mode):
@@ -221,7 +223,7 @@ def test_report_only_plans_every_fleet_and_removes_nothing(session, automation):
 
 
 def test_orphans_off_and_unsupported_hosts(session, automation):
-    tags, hosts = _fleets(session)
+    _tags, hosts = _fleets(session)
     _policy(session, automation, [], remove_orphans=False)
     _tick(session, automation, NOW)
     _answer(session, hosts.a, "plan")
@@ -307,7 +309,7 @@ def test_api_validates_saves_and_guards(session, automation):
 
 
 def test_api_answers_402_without_a_cleanup_aware_engine(session, monkeypatch):
-    monkeypatch.setattr(api, "_check_automation_module", lambda: SimpleNamespace())
+    monkeypatch.setattr(api, "_check_automation_module", SimpleNamespace)
     with pytest.raises(HTTPException) as err:
         api.list_policies(db=session, current_user=_user())
     assert err.value.status_code == 402

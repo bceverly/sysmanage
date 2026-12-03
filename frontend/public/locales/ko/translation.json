@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "아직 백업 준비가 되지 않았습니다",
       "setupError": "백업을 설정할 수 없습니다.",
       "setupSelected": "선택한 호스트 백업 설정({{n}})",
-      "setupResult": "기본 정책으로 설정됨: {{created}}. 건너뜀: {{skipped}}. 일시 중지할 서비스는 각 호스트의 \"구성\"에서 선택하세요."
+      "setupResult": "기본 정책으로 설정됨: {{created}}. 건너뜀: {{skipped}}. 일시 중지할 서비스는 각 호스트의 \"구성\"에서 선택하세요.",
+      "upgradeSelected": "restate 복구 또는 업그레이드 ({{n}})"
     },
     "repack": {
       "button": "다시 패킹",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: Trellix ePO에서 Threat Prevention On-Access Scan 정책에 {{path}}을(를) 저위험 프로세스로 추가하십시오 (제외는 호스트가 아니라 그곳에서 설정합니다)",
           "symantec": "{{product}}: Symantec Endpoint Protection Manager에서 Exceptions 정책에 {{path}}에 대한 응용 프로그램 예외를 추가하십시오 (제외는 호스트가 아니라 그곳에서 설정합니다)"
         }
-      }
+      },
+      "upgradeButton": "restate 복구 또는 업그레이드",
+      "upgradeStarted": "최신 restate를 설치하는 중입니다. 몇 분 정도 걸릴 수 있습니다.",
+      "upgradeError": "복구 또는 업그레이드를 시작할 수 없습니다."
     },
     "verify": {
       "title": "전체 읽기 검증",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "복원 대상",
       "restoreOntoHelp": "스토리지 호스트와 그 풀이 사라졌을 때의 다른 호스트: 다시 설치한 머신.",
-      "ownHost": "사본의 스토리지 호스트"
+      "ownHost": "사본의 스토리지 호스트",
+      "datasetsSummary": "데이터셋: {{n}}"
     },
     "clone": {
       "loadFailed": "복제할 수 있는 항목을 불러오지 못했습니다.",

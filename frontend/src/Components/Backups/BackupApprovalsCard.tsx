@@ -79,11 +79,12 @@ const BackupApprovalsCard: React.FC<{
   // host's paths and snapshot.
   const whatText = (r: RestoreRequest): string => {
     const where = r.target as { name?: string; fqdn?: string; mac?: string; source_action?: string } | null | undefined;
-    const then = where?.source_action && where.source_action !== 'leave'
-      ? ' ' + (where.source_action === 'wipe'
-        ? t('backups.approvals.thenWipe', '(then the old host is wiped over PXE)')
-        : t('backups.approvals.thenShutdown', '(then the old host is shut down)'))
-      : '';
+    let then = '';
+    if (where?.source_action === 'wipe') {
+      then = ' ' + t('backups.approvals.thenWipe', '(then the old host is wiped over PXE)');
+    } else if (where?.source_action && where.source_action !== 'leave') {
+      then = ' ' + t('backups.approvals.thenShutdown', '(then the old host is shut down)');
+    }
     if (r.kind === 'clone' || (r.kind === 'migrate' && !where?.mac)) {
       return t('backups.approvals.cloneWhat', 'A clone, {{name}}, on {{hypervisor}} from {{snapshot}}',
         { name: where?.name ?? '', hypervisor: where?.fqdn ?? '', snapshot: r.snapshot }) + then;

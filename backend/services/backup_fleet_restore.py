@@ -24,6 +24,7 @@ advanced.
 import json
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from types import SimpleNamespace
 from typing import Any, Dict, Iterable, List, Optional
@@ -72,6 +73,18 @@ def _actor(job: models.BackupFleetRestore):
     return SimpleNamespace(id=None, userid=job.created_by)
 
 
+@dataclass(frozen=True)
+class RestoreOptions:
+    """What each host restores and how: the same for every host."""
+
+    include: List[str]
+    exclude: List[str]
+    before: Optional[datetime]
+    in_place: bool
+    dry_run: bool
+    allow_unsigned: bool
+
+
 def create(  # pylint: disable=too-many-arguments
     db: Session,
     user,
@@ -79,12 +92,7 @@ def create(  # pylint: disable=too-many-arguments
     *,
     name: str,
     hosts: Iterable[models.Host],
-    include: List[str],
-    exclude: List[str],
-    before: Optional[datetime],
-    in_place: bool,
-    dry_run: bool,
-    allow_unsigned: bool,
+    options: RestoreOptions,
     concurrency: Optional[int],
     mode: Optional[str] = None,
     install_source_id: Optional[str] = None,
@@ -93,12 +101,12 @@ def create(  # pylint: disable=too-many-arguments
     approver when four-eyes asks for it, else started."""
     job = models.BackupFleetRestore(
         name=name,
-        include=json.dumps(include),
-        exclude=json.dumps(exclude),
-        before_at=before,
-        in_place=in_place,
-        dry_run=dry_run,
-        allow_unsigned=allow_unsigned,
+        include=json.dumps(options.include),
+        exclude=json.dumps(options.exclude),
+        before_at=options.before,
+        in_place=options.in_place,
+        dry_run=options.dry_run,
+        allow_unsigned=options.allow_unsigned,
         concurrency=eng.fleet_concurrency(concurrency),
         mode=mode,
         install_source_id=jobs.as_uuid(install_source_id),
@@ -126,9 +134,9 @@ def create(  # pylint: disable=too-many-arguments
             "job_id": str(job.id),
             "name": name,
             "hosts": len(job.targets),
-            "include": list(include),
+            "include": list(options.include),
         },
-        facts={"in_place": in_place, "dry_run": dry_run},
+        facts={"in_place": options.in_place, "dry_run": options.dry_run},
         audit_text="Fleet restore requested; waits for a second approver",
         target={"fleet_restore_id": str(job.id), "mode": mode},
     )
@@ -164,6 +172,20 @@ def cancel(db: Session, job: models.BackupFleetRestore) -> int:
     return canceled
 
 
+def _sync_run(db: Session, target) -> bool:
+    """A restore run's host: its status from the run; whether it finished."""
+    run = db.get(models.BackupRun, target.run_id)
+    if run is None:
+        target.status, target.message = FAILED, "The restore's run is gone"
+        return True
+    if run.status not in jobs.FINAL:
+        return False
+    target.status = OK if run.status == "ok" else FAILED
+    if target.status == FAILED:
+        target.message = (run.message or run.status)[:500]
+    return True
+
+
 def _sync(db: Session, job: models.BackupFleetRestore, now: datetime) -> None:
     """Running targets whose restore has finished."""
     for target in job.targets:
@@ -172,16 +194,8 @@ def _sync(db: Session, job: models.BackupFleetRestore, now: datetime) -> None:
             continue
         if target.status != STARTED or target.run_id is None:
             continue
-        run = db.get(models.BackupRun, target.run_id)
-        if run is None:
-            target.status, target.message = FAILED, "The restore's run is gone"
-        elif run.status in jobs.FINAL:
-            target.status = OK if run.status == "ok" else FAILED
-            if target.status == FAILED:
-                target.message = (run.message or run.status)[:500]
-        else:
-            continue
-        target.finished_at = now
+        if _sync_run(db, target):
+            target.finished_at = now
 
 
 def _sync_rebuild(db: Session, target, now: datetime) -> None:

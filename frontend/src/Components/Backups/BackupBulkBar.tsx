@@ -8,7 +8,9 @@
 // how many are waiting for a slot, and which were skipped and why.
 //
 // "Equip selected for backup" has each picked host that is not equipped
-// install restate (Phase 24); "Set up backups for selected" gives each picked
+// install restate (Phase 24), and "Repair or upgrade restate" has each picked
+// equipped host install the newest restate over its own (2026-12-03); "Set
+// up backups for selected" gives each picked
 // equipped host without a policy the default one (2026-10-29).  Each action
 // goes only to the picked hosts it applies to.
 
@@ -60,6 +62,7 @@ const BackupBulkBar: React.FC<{
     const [error, setError] = useState<string | null>(null);
     const picked = new Set(selected);
     const toEquip = rows.filter(r => picked.has(r.host_id) && !r.equipped).map(r => r.host_id);
+    const toUpgrade = rows.filter(r => picked.has(r.host_id) && r.equipped).map(r => r.host_id);
     const toBackUp = rows.filter(r => picked.has(r.host_id) && r.equipped && r.policy).map(r => r.host_id);
     const toSetUp = rows.filter(r => picked.has(r.host_id) && r.equipped && !r.policy).map(r => r.host_id);
 
@@ -75,10 +78,10 @@ const BackupBulkBar: React.FC<{
         }
     };
 
-    const equip = async () => {
+    const equip = async (upgrade = false) => {
         setError(null);
         try {
-            setEquipResult(await bulkEquipBackup(toEquip));
+            setEquipResult(await bulkEquipBackup(upgrade ? toUpgrade : toEquip, upgrade));
             onClear();
             onDone();
         } catch (err) {
@@ -113,9 +116,15 @@ const BackupBulkBar: React.FC<{
                         </AsyncButton>
                     )}
                     {toEquip.length > 0 && (
-                        <AsyncButton size="small" variant="outlined" onClick={equip}
+                        <AsyncButton size="small" variant="outlined" onClick={() => equip()}
                             busyLabel={t('backups.hosts.starting', 'Starting...')}>
                             {t('backups.bulk.equipSelected', 'Equip selected for backup ({{n}})', { n: toEquip.length })}
+                        </AsyncButton>
+                    )}
+                    {toUpgrade.length > 0 && (
+                        <AsyncButton size="small" variant="outlined" onClick={() => equip(true)}
+                            busyLabel={t('backups.hosts.starting', 'Starting...')}>
+                            {t('backups.bulk.upgradeSelected', 'Repair or upgrade restate ({{n}})', { n: toUpgrade.length })}
                         </AsyncButton>
                     )}
                     {toSetUp.length > 0 && (

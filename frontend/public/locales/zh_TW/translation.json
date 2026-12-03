@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "尚未準備好備份",
       "setupError": "無法設定備份。",
       "setupSelected": "為所選主機設定備份 ({{n}})",
-      "setupResult": "已使用預設原則設定：{{created}}。已略過：{{skipped}}。請在每台主機上透過「設定」選擇要暫停的服務。"
+      "setupResult": "已使用預設原則設定：{{created}}。已略過：{{skipped}}。請在每台主機上透過「設定」選擇要暫停的服務。",
+      "upgradeSelected": "修復或升級 restate ({{n}})"
     },
     "repack": {
       "button": "重新打包",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: 請在 Trellix ePO 的 Threat Prevention On-Access Scan 原則中將 {{path}} 新增為低風險處理程序 (排除項目在那裡設定，而不是在主機上)",
           "symantec": "{{product}}: 請在 Symantec Endpoint Protection Manager 的 Exceptions 原則中為 {{path}} 新增應用程式例外 (排除項目在那裡設定，而不是在主機上)"
         }
-      }
+      },
+      "upgradeButton": "修復或升級 restate",
+      "upgradeStarted": "正在安裝最新的 restate；這可能需要幾分鐘。",
+      "upgradeError": "無法啟動修復或升級。"
     },
     "verify": {
       "title": "完整讀取驗證",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "還原到",
       "restoreOntoHelp": "當儲存主機及其集區都已遺失時選擇其他主機：重新安裝的機器。",
-      "ownHost": "副本所在的儲存主機"
+      "ownHost": "副本所在的儲存主機",
+      "datasetsSummary": "資料集：{{n}}"
     },
     "clone": {
       "loadFailed": "無法載入可複製的內容。",

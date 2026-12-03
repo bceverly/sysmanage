@@ -23,6 +23,12 @@ const STATE_COLOR: Record<string, ChipColor> = {
     blocked: 'error',
 };
 
+const quotaBarColor = (state: TargetQuota['state']): 'error' | 'primary' | 'warning' => {
+    if (state === 'blocked') return 'error';
+    if (state === 'ok') return 'primary';
+    return 'warning';
+};
+
 const day = (iso: string | null): string => (iso ? iso.slice(0, 10) : '');
 
 export const quotaStateLabel = (t: TFunction, quota: TargetQuota): string => {
@@ -69,7 +75,7 @@ const BackupTargetQuota: React.FC<{ target: BackupTarget }> = ({ target }) => {
                     </Stack>
                     {percent !== null && (
                         <LinearProgress variant="determinate" value={Math.min(100, percent)}
-                            color={quota.state === 'blocked' ? 'error' : quota.state === 'ok' ? 'primary' : 'warning'}
+                            color={quotaBarColor(quota.state)}
                             sx={{ my: 0.5, maxWidth: 360 }}
                             aria-label={t('backups.quota.provided', "Storage from your provider's pool")} />
                     )}

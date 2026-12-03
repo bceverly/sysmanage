@@ -28,7 +28,13 @@ import { useVisiblePolling } from '../../hooks/useVisiblePolling';
 import { cancelRecovery, listRecoveries, Recovery } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
 
-const FINAL = ['done', 'failed', 'canceled'];
+const FINAL = new Set(['done', 'failed', 'canceled']);
+
+const stateColor = (state: string): 'error' | 'success' | 'default' => {
+  if (state === 'failed') return 'error';
+  if (state === 'done') return 'success';
+  return 'default';
+};
 
 export const recoveryKind = (t: TFunction, kind: string): string => ({
   restore_to: t('backups.recoveries.kindRestoreTo', 'Restore to another host'),
@@ -82,7 +88,7 @@ const BackupRecoveriesCard: React.FC<{ canRestore: boolean; refreshKey?: number 
     }
   }, []);
   useEffect(() => { void load(); }, [load, refreshKey]);
-  useVisiblePolling(load, 15000, !!rows?.some((r) => !FINAL.includes(r.state)));
+  useVisiblePolling(load, 15000, !!rows?.some((r) => !FINAL.has(r.state)));
 
   if (!rows || rows.length === 0) return null;
   const cancel = async (id: string) => {
@@ -118,12 +124,12 @@ const BackupRecoveriesCard: React.FC<{ canRestore: boolean; refreshKey?: number 
                 <TableCell>{r.new_host ?? r.target ?? r.name ?? r.mac}</TableCell>
                 <TableCell>
                   <Chip size="small" label={recoveryState(t, r.state)}
-                    color={r.state === 'failed' ? 'error' : r.state === 'done' ? 'success' : 'default'} />
+                    color={stateColor(r.state)} />
                   {r.message && <Typography variant="caption" display="block">{r.message}</Typography>}
                 </TableCell>
                 <TableCell>{r.kind === 'drill' ? '-' : sourceNote(t, r)}</TableCell>
                 <TableCell>
-                  {canRestore && !FINAL.includes(r.state) && (
+                  {canRestore && !FINAL.has(r.state) && (
                     <Button size="small" onClick={() => void cancel(r.id)}>{t('common.cancel', 'Cancel')}</Button>
                   )}
                 </TableCell>

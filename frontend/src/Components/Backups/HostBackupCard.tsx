@@ -139,6 +139,10 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                             canManage={canManage} onChanged={() => void load()} />
                     </Alert>
                 )}
+                {data.equipped && (
+                    <EquipForBackup hostId={hostId} equip={data.equip} blocker={data.equip_blocker}
+                        canManage={canManage} onChanged={() => void load()} upgrade />
+                )}
                 <StorageReachNote hostId={hostId} reach={data.reach} canManage={canManage} onChanged={() => void load()} />
                 <AntivirusExclusionNote equip={data.equip} />
                 {!data.target && (

@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "Noch nicht für Sicherungen ausgestattet",
       "setupError": "Sicherungen konnten nicht eingerichtet werden.",
       "setupSelected": "Sicherungen für Auswahl einrichten ({{n}})",
-      "setupResult": "Mit der Standardrichtlinie eingerichtet: {{created}}. Übersprungen: {{skipped}}. Wählen Sie die anzuhaltenden Dienste pro Host unter \"Konfigurieren\"."
+      "setupResult": "Mit der Standardrichtlinie eingerichtet: {{created}}. Übersprungen: {{skipped}}. Wählen Sie die anzuhaltenden Dienste pro Host unter \"Konfigurieren\".",
+      "upgradeSelected": "restate reparieren oder aktualisieren ({{n}})"
     },
     "repack": {
       "button": "Neu packen",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: Fügen Sie in Trellix ePO {{path}} als Prozess mit niedrigem Risiko in der Richtlinie „Threat Prevention On-Access Scan“ hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)",
           "symantec": "{{product}}: Fügen Sie in Symantec Endpoint Protection Manager in der Richtlinie „Exceptions“ eine Anwendungsausnahme für {{path}} hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)"
         }
-      }
+      },
+      "upgradeButton": "restate reparieren oder aktualisieren",
+      "upgradeStarted": "Die neueste Version von restate wird installiert; das kann einige Minuten dauern.",
+      "upgradeError": "Reparieren oder Aktualisieren konnte nicht gestartet werden."
     },
     "verify": {
       "title": "Verifizierung mit vollständigem Lesen",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "Wiederherstellen auf",
       "restoreOntoHelp": "Ein anderer Host, wenn der Speicherhost und sein Pool verloren sind: die neu installierte Maschine.",
-      "ownHost": "Der Speicherhost der Kopie"
+      "ownHost": "Der Speicherhost der Kopie",
+      "datasetsSummary": "Datasets: {{n}}"
     },
     "clone": {
       "loadFailed": "Was geklont werden kann, konnte nicht geladen werden.",

@@ -70,7 +70,10 @@ test("shows what is stored, the lock and the cost, and runs on request", async (
   expect(await screen.findByText("nas to s3://acme-offsite/nas (us-east-2, DEEP_ARCHIVE)")).toBeTruthy();
   expect(screen.getByText("Object Lock on")).toBeTruthy();
   expect(screen.getByText(/about \$1\.98 a month/)).toBeTruthy();
-  expect(screen.getByText("tank/backups/web-1a2b3c4d")).toBeTruthy();
+  // The dataset table is folded until asked for (2026-12-03).
+  expect(screen.queryByText("tank/backups/web-1a2b3c4d")).toBeNull();
+  fireEvent.click(screen.getByText("Datasets: 1"));
+  expect(await screen.findByText("tank/backups/web-1a2b3c4d")).toBeTruthy();
   fireEvent.click(screen.getByText("Run now"));
   await waitFor(() => expect(runCloudCopy).toHaveBeenCalledWith("c1"));
 });

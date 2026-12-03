@@ -314,6 +314,9 @@ fr: hostDetail.swap
 # a database record), "Region" is German as well, "Upload" is pt-BR usage.
 # Exact keys, so the prose around them still has to be translated.
 backups.cloudCopy.dataset
+# The folded dataset table's label (2026-12-03): the same ZFS word, plural.
+de: backups.cloudCopy.datasetsSummary
+nl: backups.cloudCopy.datasetsSummary
 backups.cloudCopy.region
 backups.cloudCopy.action.upload
 

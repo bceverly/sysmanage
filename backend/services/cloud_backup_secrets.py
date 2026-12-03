@@ -38,6 +38,7 @@ from backend.persistence import models
 from backend.services import cloud_backup_jobs as cloud
 from backend.services import queue_clock
 from backend.services import tenant_secret_scope
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
@@ -245,7 +246,10 @@ def release_secret(  # pylint: disable=too-many-arguments,too-many-positional-ar
         run.password_released_at = now
     run.released_secrets = ",".join(released + [which])
     logger.info(
-        "Cloud backup %s released to host %s for run %s", which, host_id, run.id
+        "Cloud backup %s released to host %s for run %s",
+        sanitize_log(which),
+        sanitize_log(host_id),
+        run.id,
     )
     return value
 

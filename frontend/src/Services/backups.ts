@@ -747,10 +747,13 @@ export interface BulkBackupResult {
 export const bulkBackupNow = async (hostIds: string[]): Promise<BulkBackupResult> =>
   (await axiosInstance.post<BulkBackupResult>(`${base}/backups/backup-now`, { host_ids: hostIds })).data;
 
-/** Have the host's agent install restate ("Equip for backup"). */
-export const equipBackup = async (hostId: string): Promise<{ command_id: string; equip: BackupEquipState | null }> =>
+/** Have the host's agent install restate ("Equip for backup"); with
+ *  `upgrade`, the newest restate over the one it has ("Repair or upgrade"). */
+export const equipBackup = async (
+  hostId: string, upgrade = false,
+): Promise<{ command_id: string; equip: BackupEquipState | null }> =>
   (await axiosInstance.post<{ command_id: string; equip: BackupEquipState | null }>(
-    `${base}/host/${hostId}/backup-equip`,
+    `${base}/host/${hostId}/backup-equip`, upgrade ? { upgrade: true } : undefined,
   )).data;
 
 export interface BulkEquipResult {
@@ -759,9 +762,10 @@ export interface BulkEquipResult {
   skipped: { host_id: string; fqdn: string | null; reason: string }[];
 }
 
-/** Equip for backup on many hosts; the rest come back with why. */
-export const bulkEquipBackup = async (hostIds: string[]): Promise<BulkEquipResult> =>
-  (await axiosInstance.post<BulkEquipResult>(`${base}/backups/equip`, { host_ids: hostIds })).data;
+/** Equip for backup (or, with `upgrade`, Repair or upgrade restate) on many
+ *  hosts; the rest come back with why. */
+export const bulkEquipBackup = async (hostIds: string[], upgrade = false): Promise<BulkEquipResult> =>
+  (await axiosInstance.post<BulkEquipResult>(`${base}/backups/equip`, { host_ids: hostIds, upgrade })).data;
 
 export interface BulkSetupResult {
   requested: number;

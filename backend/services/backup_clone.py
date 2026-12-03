@@ -22,12 +22,13 @@ can be cloned (402); four-eyes approval holds a clone (kind ``clone``)
 whenever the tenant has it on.  Every step is audited.
 """
 
+import inspect
 import json
 import logging
 import re
 import secrets
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -399,7 +400,7 @@ def _child(params, hypervisor, source) -> models.HostChild:
 
 
 def _drill_network(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-    db: Session, virt, run, rec, params: Dict[str, Any], result: Dict[str, Any], source
+    db: Session, virt, run, rec, result: Dict[str, Any], source
 ) -> Optional[Dict[str, Any]]:
     """A drill's sandbox: its own network and its allow-list (storage proxy,
     the source's package sources, SysManage server), or None -- the drill
@@ -434,59 +435,47 @@ def _drill_network(  # pylint: disable=too-many-arguments,too-many-positional-ar
     return None
 
 
-def after_clone(
-    db: Session, run: models.BackupRun, _policy, result: Dict[str, Any]
-) -> None:
-    """The storage host's half ended: on a seed, make the VM (the
-    hypervisor's plan) and track the copy as that host's child."""
-    params = _params(run)
-    seed = (result.get("clone") or {}).get("seed") if run.status == "ok" else None
-    vm = (result.get("clone") or {}).get("vm")
-    rec = recovery.by_run(db, run.id)
-    if (result.get("clone") or {}).get("target") == "metal" or params.get(
-        "target"
-    ) == "metal":
-        # A rebuild over PXE: the provisioning engine serves the seed.
-        # pylint: disable-next=import-outside-toplevel
-        from backend.services import backup_pxe
+def _is_metal(clone: Dict[str, Any], params: Dict[str, Any]) -> bool:
+    """A rebuild over PXE rather than a VM."""
+    return clone.get("target") == "metal" or params.get("target") == "metal"
 
-        _strip_seed(run, result)
-        backup_pxe.after_seed(db, run, rec, seed)
-        return
-    eng = engines()
-    hypervisor = db.get(models.Host, jobs.as_uuid(params.get("hypervisor_host_id")))
-    source = db.get(models.Host, jobs.as_uuid(params.get("source_host_id")))
-    shape = eng[0].clone_shape(vm, params) if eng and vm else None
+
+def _rebuild_on_metal(db: Session, run, rec, result: Dict[str, Any], seed) -> None:
+    """A rebuild over PXE: the provisioning engine serves the seed."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_pxe
+
     _strip_seed(run, result)
-    if not seed or shape is None or hypervisor is None or source is None:
-        logger.error(
-            "Clone run %s ended %s without a VM to make (%s)",
-            run.id,
-            run.status,
-            run.message,
-        )
-        if rec is not None:
-            recovery.fail(rec, run.message or f"The clone ended {run.status} "
-                                              "without a virtual machine to make")  # fmt: skip
-        return
-    virt = eng[1]
-    network = params.get("network") or DEFAULT_NETWORK
-    extra: Dict[str, Any] = {}
-    if params.get("isolated"):
-        extra = _drill_network(db, virt, run, rec, params, result, source)
-        if extra is None:
-            return
-        network = extra.pop("network")
-    plan = virt.build_kvm_clone_plan(virt.KvmCloneRequest(
-        vm_name=params["name"], seed=seed, iso_url=params.get("iso_url"), mac=params["mac"],
-        network=network, **shape, **extra,
-    ))  # fmt: skip
-    child = _child(params, hypervisor, source)
-    db.add(child)
-    db.flush()
+    backup_pxe.after_seed(db, run, rec, seed)
+
+
+def _no_vm_to_make(run, rec) -> None:
+    logger.error(
+        "Clone run %s ended %s without a VM to make (%s)",
+        run.id,
+        run.status,
+        run.message,
+    )
     if rec is not None:
-        rec.child_id = child.id
-        recovery.move(rec, BUILDING)
+        recovery.fail(rec, run.message or f"The clone ended {run.status} "
+                                          "without a virtual machine to make")  # fmt: skip
+
+
+def _network_and_extra(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    db: Session, virt, run, rec, params: Dict[str, Any], result: Dict[str, Any], source
+) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """The network the VM goes on and the plan's extra fields; None when a
+    drill's sandbox could not be made (the drill has failed)."""
+    if not params.get("isolated"):
+        return params.get("network") or DEFAULT_NETWORK, {}
+    extra = _drill_network(db, virt, run, rec, result, source)
+    if extra is None:
+        return None
+    return extra.pop("network"), extra
+
+
+def _send_plan(virt, hypervisor, child, plan) -> None:
+    """Queue the plan on the hypervisor and link its reply to the child."""
     # pylint: disable-next=import-outside-toplevel
     from backend.services.proplus_dispatch import (
         enqueue_apply_plan,
@@ -500,6 +489,63 @@ def after_clone(
     register_child_host_correlation(
         message_id, str(child.id), "create", str(hypervisor.id)
     )
+
+
+def _shape(ops, vm, params, hypervisor) -> Optional[Dict[str, Any]]:
+    """The copy's VM size, never more than the hypervisor can give one copy:
+    an original with as much memory as its hypervisor otherwise gets an
+    installer the OOM killer takes (lab, 2026-12-03).  An engine built
+    before ``clone_shape`` took the hypervisor sizes it as it always did."""
+    try:
+        takes = "hypervisor" in inspect.signature(ops.clone_shape).parameters
+    except (TypeError, ValueError):
+        takes = False
+    if not takes or hypervisor is None:
+        return ops.clone_shape(vm, params)
+    room = {
+        "memory_mib": hypervisor.memory_total_mb,
+        "cpus": hypervisor.cpu_threads or hypervisor.cpu_cores,
+    }
+    return ops.clone_shape(vm, params, room)
+
+
+def after_clone(
+    db: Session, run: models.BackupRun, _policy, result: Dict[str, Any]
+) -> None:
+    """The storage host's half ended: on a seed, make the VM (the
+    hypervisor's plan) and track the copy as that host's child."""
+    params = _params(run)
+    clone = result.get("clone") or {}
+    seed = clone.get("seed") if run.status == "ok" else None
+    vm = clone.get("vm")
+    rec = recovery.by_run(db, run.id)
+    if _is_metal(clone, params):
+        _rebuild_on_metal(db, run, rec, result, seed)
+        return
+    eng = engines()
+    hypervisor = db.get(models.Host, jobs.as_uuid(params.get("hypervisor_host_id")))
+    source = db.get(models.Host, jobs.as_uuid(params.get("source_host_id")))
+    shape = _shape(eng[0], vm, params, hypervisor) if eng and vm else None
+    _strip_seed(run, result)
+    if not seed or shape is None or hypervisor is None or source is None:
+        _no_vm_to_make(run, rec)
+        return
+    virt = eng[1]
+    where = _network_and_extra(db, virt, run, rec, params, result, source)
+    if where is None:
+        return
+    network, extra = where
+    plan = virt.build_kvm_clone_plan(virt.KvmCloneRequest(
+        vm_name=params["name"], seed=seed, iso_url=params.get("iso_url"), mac=params["mac"],
+        network=network, **shape, **extra,
+    ))  # fmt: skip
+    child = _child(params, hypervisor, source)
+    db.add(child)
+    db.flush()
+    if rec is not None:
+        rec.child_id = child.id
+        recovery.move(rec, BUILDING)
+    _send_plan(virt, hypervisor, child, plan)
     run.message = (_("Seed written; %(name)s is being installed on %(hypervisor)s")
                    % {"name": params["name"], "hypervisor": hypervisor.fqdn})[:500]  # fmt: skip
     logger.info(

@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "尚未准备好备份",
       "setupError": "无法设置备份。",
       "setupSelected": "为所选主机设置备份 ({{n}})",
-      "setupResult": "已使用默认策略设置：{{created}}。已跳过：{{skipped}}。请在每台主机上通过“配置”选择要暂停的服务。"
+      "setupResult": "已使用默认策略设置：{{created}}。已跳过：{{skipped}}。请在每台主机上通过“配置”选择要暂停的服务。",
+      "upgradeSelected": "修复或升级 restate ({{n}})"
     },
     "repack": {
       "button": "重新打包",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: 请在 Trellix ePO 的 Threat Prevention On-Access Scan 策略中将 {{path}} 添加为低风险进程 (排除项在那里设置，而不是在主机上)",
           "symantec": "{{product}}: 请在 Symantec Endpoint Protection Manager 的 Exceptions 策略中为 {{path}} 添加应用程序例外 (排除项在那里设置，而不是在主机上)"
         }
-      }
+      },
+      "upgradeButton": "修复或升级 restate",
+      "upgradeStarted": "正在安装最新的 restate；这可能需要几分钟。",
+      "upgradeError": "无法启动修复或升级。"
     },
     "verify": {
       "title": "完整读取验证",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "恢复到",
       "restoreOntoHelp": "当存储主机及其存储池都已丢失时选择其他主机：重新安装的机器。",
-      "ownHost": "副本所在的存储主机"
+      "ownHost": "副本所在的存储主机",
+      "datasetsSummary": "数据集：{{n}}"
     },
     "clone": {
       "loadFailed": "无法加载可克隆的内容。",

@@ -80,14 +80,19 @@ def _held(db: Session, row: models.BackupEquip) -> bool:
     return found is not None and found.held
 
 
-def blocker(db: Session, host: models.Host, now=None) -> Optional[str]:
-    """Why Equip for backup cannot start on this host now, or None."""
+def blocker(
+    db: Session, host: models.Host, now=None, upgrade: bool = False
+) -> Optional[str]:
+    """Why Equip for backup cannot start on this host now, or None.
+    ``upgrade`` ("Repair or upgrade restate", 2026-12-03): a host that can
+    already run backups is not refused as equipped -- the agent installs the
+    newest published restate over the one it has."""
     now = now or jobs.now()
     ready, reason = jobs.equipped(host)
     # A proxy target's storage host can already run restate and still lack
     # restate-proxy, or run an older one: Equip installs or upgrades it there
     # (production's nas, 2026-11-12, was refused as "already equipped").
-    if ready and _serves_proxy(db, host):
+    if ready and (upgrade or _serves_proxy(db, host)):
         ready, reason = False, "missing_tool"
     if ready or reason not in FIXABLE:
         return NOT_NEEDED if ready else reason
@@ -177,16 +182,19 @@ def _serves_proxy(db: Session, host: models.Host) -> bool:
     return any(backup_proxy.uses_proxy(t) for t in jobs.stored_on(db, host))
 
 
-def parameters(db: Session, host: models.Host) -> Dict[str, Any]:
+def parameters(db: Session, host: models.Host, upgrade: bool = False) -> Dict[str, Any]:
     """What Equip is told: ``proxy`` for the storage host of a target on
     restate-proxy (25.5), which then installs restate-proxy beside restate;
     ``local`` on an air-gapped site (25.9), where the host installs from the
-    site's own repositories and reaches no PPA, COPR or GitHub.  Never a
-    package name, URL or command -- the agent decides those."""
+    site's own repositories and reaches no PPA, COPR or GitHub; ``upgrade``
+    when restate is already there and the newest is wanted (where a package
+    manager would leave an installed package alone, the agent asks it to
+    upgrade).  Never a package name, URL or command -- the agent decides
+    those."""
     # pylint: disable=import-outside-toplevel
     from backend.services.cloud_backup_jobs import airgapped  # noqa: PLC0415
 
-    found: Dict[str, Any] = {}
+    found: Dict[str, Any] = {"upgrade": True} if upgrade else {}
     if _serves_proxy(db, host):
         found["proxy"] = True
     if airgapped():
@@ -195,20 +203,21 @@ def parameters(db: Session, host: models.Host) -> Dict[str, Any]:
 
 
 def start(
-    db: Session, host: models.Host, userid: str
+    db: Session, host: models.Host, userid: str, upgrade: bool = False
 ) -> Tuple[Optional[str], Optional[str]]:
-    """Ask the host's agent to install restate: ``(command_id, None)``, or
-    ``(None, blocker code)`` when it cannot start.  The caller commits."""
+    """Ask the host's agent to install restate (``upgrade``: or the newest
+    over the one it has): ``(command_id, None)``, or ``(None, blocker code)``
+    when it cannot start.  The caller commits."""
     # pylint: disable=import-outside-toplevel
     from backend.services.config_mgmt_dispatch import queue_command  # noqa: PLC0415
     from backend.websocket.messages import CommandType  # noqa: PLC0415
 
     reach.start(db, host)  # when due; an unknown answer never blocks
-    why = blocker(db, host)
+    why = blocker(db, host, upgrade=upgrade)
     if why:
         return None, why
     command_id = queue_command(
-        db, host.id, CommandType.EQUIP_BACKUP, parameters(db, host)
+        db, host.id, CommandType.EQUIP_BACKUP, parameters(db, host, upgrade)
     )
     row = _row(db, host.id) or models.BackupEquip(host_id=host.id)
     row.status, row.reason, row.detail, row.installed = RUNNING, None, None, None

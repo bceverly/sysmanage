@@ -18,8 +18,13 @@ import TableRow from '@mui/material/TableRow';
 
 import { HostSheet } from '../../Services/backupRecovery';
 
+const diskText = (d: HostSheet['disks'][number]): string => {
+  const size = d.size_gib ? ` ${d.size_gib} GiB` : '';
+  return `${d.name}${size}`;
+};
+
 const disks = (sheet?: HostSheet | null): string =>
-  (sheet?.disks ?? []).map((d) => `${d.name}${d.size_gib ? ` ${d.size_gib} GiB` : ''}`).join(', ');
+  (sheet?.disks ?? []).map(diskText).join(', ');
 
 const nics = (sheet?: HostSheet | null): string =>
   (sheet?.nics ?? []).map((n) => [n.name, n.mac, n.ipv4].filter(Boolean).join(' ')).join(', ');

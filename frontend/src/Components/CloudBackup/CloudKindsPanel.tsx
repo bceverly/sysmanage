@@ -37,7 +37,7 @@ const supportKey = (kind: CloudKindName): 'drive' | 'dav' | 'notes' =>
 const supportReason = (data: CloudOverview, kind: CloudKindName, row: CloudKind | null): string | null => {
     if (kind === 'notes' && row?.notes_source === 'mac') return null;
     const support = data.kind_support?.[supportKey(kind)];
-    return support && support.supported === false ? support.reason : null;
+    return support?.supported === false ? support.reason : null;
 };
 
 const CloudKindsPanel: React.FC<Props> = ({ account, data, canManage, act, onChanged }) => {
@@ -148,9 +148,10 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
     const { t } = useTranslation();
     const busy = row?.status === 'running' || row?.status === 'waiting_code';
     const fromMac = kind === 'notes' && row?.notes_source === 'mac';
-    const where = fromMac
-        ? (row?.export_host ? t('cloudBackup.kind.onMac', 'from {{host}}', { host: row.export_host }) : '')
-        : t('cloudBackup.kind.into', 'into {{dir}}/{{kind}}', { dir: account.dir_name, kind });
+    let where = t('cloudBackup.kind.into', 'into {{dir}}/{{kind}}', { dir: account.dir_name, kind });
+    if (fromMac) {
+        where = row?.export_host ? t('cloudBackup.kind.onMac', 'from {{host}}', { host: row.export_host }) : '';
+    }
     // Notes can always be turned on: a Mac is there when the storage host
     // cannot read them from iCloud.
     const blocked = unsupported !== null && !(kind === 'notes' && !row);

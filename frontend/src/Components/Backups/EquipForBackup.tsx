@@ -14,6 +14,11 @@
 // whether it can run restate only when it registered, so restate installed
 // by hand left the host "not equipped" until its agent restarted
 // (production, 2026-10-25).
+//
+// With ``upgrade`` (an equipped host, 2026-12-03) it offers "Repair or
+// upgrade restate" instead: the agent installs the newest published restate
+// over the one it has -- until then a host moved to a newer restate only by
+// hand.
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, CircularProgress, Stack, Tooltip, Typography } from '@mui/material';
@@ -31,6 +36,8 @@ const EQUIPPING_POLL_MS = 10000;
 // After a good install, how long to wait for the agent's confirmation before
 // treating the host as needing a look (Check again is always there).
 const CONFIRM_WINDOW_MS = 5 * 60 * 1000;
+// How long a failed Repair or upgrade stays on an equipped host's card.
+const FAILURE_SHOWN_MS = 24 * 60 * 60 * 1000;
 
 /** Why an Equip for backup failed, as something to act on. */
 export const equipFailureLabel = (t: TFunction, reason: string | null): string => {
@@ -70,7 +77,8 @@ const EquipForBackup: React.FC<{
     blocker: string | null | undefined;
     canManage: boolean;
     onChanged: () => void;
-}> = ({ hostId, equip, blocker, canManage, onChanged }) => {
+    upgrade?: boolean;
+}> = ({ hostId, equip, blocker, canManage, onChanged, upgrade = false }) => {
     const { t } = useTranslation();
     const [busy, setBusy] = useState(false);
     const [note, setNote] = useState<string | null>(null);
@@ -109,13 +117,21 @@ const EquipForBackup: React.FC<{
         t('backups.equip.started', 'Installing restate; this can take a few minutes.'),
         t('backups.equip.error', 'Equip for backup could not be started.'),
     );
+    const upgradeNow = () => act(
+        () => equipBackup(hostId, true),
+        t('backups.equip.upgradeStarted', 'Installing the newest restate; this can take a few minutes.'),
+        t('backups.equip.upgradeError', 'Repair or upgrade could not be started.'),
+    );
     const recheck = () => act(
         () => recheckBackup(hostId),
         t('backups.equip.checking', 'Asked the agent; the status updates in a few seconds.'),
         t('backups.equip.recheckError', 'The check could not be requested.'),
         RECHECK_WAIT_MS,
     );
-    const blocked = blockerLabel(t, blocker);
+    const blocked = upgrade ? null : blockerLabel(t, blocker);
+    // On an equipped host, an old failure (restate installed by hand since)
+    // is history, not news: shown for a day.
+    const recent = Date.now() - Date.parse(equip?.finished_at ?? '') < FAILURE_SHOWN_MS;
 
     return (
         <Stack spacing={0.5} sx={{ mt: 0.5 }}>
@@ -134,7 +150,7 @@ const EquipForBackup: React.FC<{
                     {t('backups.equip.installed', 'restate installed; waiting for the agent to confirm.')}
                 </Typography>
             )}
-            {equip?.status === 'failed' && (
+            {equip?.status === 'failed' && (!upgrade || recent) && (
                 <Tooltip title={equip.detail ?? ''} placement="bottom-start">
                     <Typography variant="caption" color="error">
                         {t('backups.equip.failed', 'Equip for backup failed: {{why}}', { why: equipFailureLabel(t, equip.reason) })}
@@ -143,12 +159,17 @@ const EquipForBackup: React.FC<{
             )}
             {blocked && <Typography variant="caption" color="text.secondary">{blocked}</Typography>}
             <Stack direction="row" spacing={1} alignItems="center">
-                {blocker === null && !installed && (
+                {upgrade && !equipping && !installed && (
+                    <Button size="small" variant="outlined" disabled={busy} onClick={() => void upgradeNow()}>
+                        {t('backups.equip.upgradeButton', 'Repair or upgrade restate')}
+                    </Button>
+                )}
+                {!upgrade && blocker === null && !installed && (
                     <Button size="small" variant="contained" disabled={busy} onClick={() => void equipNow()}>
                         {t('backups.equip.button', 'Equip for backup')}
                     </Button>
                 )}
-                {!equipping && (
+                {!upgrade && !equipping && (
                     <Button size="small" variant="outlined" disabled={busy} onClick={() => void recheck()}>
                         {t('backups.equip.recheck', 'Check again')}
                     </Button>

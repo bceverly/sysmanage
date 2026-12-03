@@ -73,6 +73,12 @@ COMMAND_NAMES = {kind: command.value for kind, command in COMMANDS.items()}
 
 PASSWORD, APP_PASSWORD, DRIVE_KEY = "password", "app_password", "drive_key"
 SECRETS = (PASSWORD, APP_PASSWORD, DRIVE_KEY)
+# The secrets each kind of run may be given (see allowed_secrets).
+PASSWORD_SECRETS: Tuple[str, ...] = (PASSWORD,)
+DRIVE_CONNECT_SECRETS: Tuple[str, ...] = (PASSWORD, DRIVE_KEY)
+DRIVE_RUN_SECRETS: Tuple[str, ...] = (DRIVE_KEY,)
+DAV_SECRETS: Tuple[str, ...] = (APP_PASSWORD,)
+NO_SECRETS: Tuple[str, ...] = ()
 
 # rclone's iCloud trust token lasts about 30 days (icloudpd's two months):
 # warn this long before, and show "Needs sign-in" once it has run out.
@@ -121,14 +127,14 @@ def allowed_secrets(
     ``in_cloud``: a Notes run from iCloud (pyicloud signs in as icloudpd
     does, with the Apple ID password)."""
     if kind is None or (kind == NOTES and in_cloud):
-        return (PASSWORD,)
+        return PASSWORD_SECRETS
     if kind == DRIVE:
         # A sign-in writes the password into rclone's encrypted
         # configuration; a download only opens that configuration.
-        return (PASSWORD, DRIVE_KEY) if action == CONNECT else (DRIVE_KEY,)
+        return DRIVE_CONNECT_SECRETS if action == CONNECT else DRIVE_RUN_SECRETS
     if kind in DAV_KINDS:
-        return (APP_PASSWORD,)
-    return ()  # Notes on a Mac: it reads its own database
+        return DAV_SECRETS
+    return NO_SECRETS  # Notes on a Mac: it reads its own database
 
 
 def kind_row(

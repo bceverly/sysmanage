@@ -345,13 +345,10 @@ def test_a_pool_with_tenants_keeps_its_paths_and_stays(pool_engine):
         f"{CP}/backup-pools/{pool_id}", json={"storage_root": "/srv/x"}
     )
     assert moved.status_code == 409
-    assert (
-        client.patch(
-            f"{CP}/backup-pools/{pool_id}", json={"capacity_bytes": 2}
-        ).status_code
-        == 200
-    )
-    assert client.delete(f"{CP}/backup-pools/{pool_id}").status_code == 409
+    resized = client.patch(f"{CP}/backup-pools/{pool_id}", json={"capacity_bytes": 2})
+    assert resized.status_code == 200
+    removed = client.delete(f"{CP}/backup-pools/{pool_id}")
+    assert removed.status_code == 409
     again = client.put(f"{CP}/tenants/{ACME}/backup-storage", json={"pool_id": pool_id})
     assert again.status_code == 409
 

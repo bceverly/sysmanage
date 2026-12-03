@@ -145,13 +145,16 @@ def create_fleet_restore(
         ))  # fmt: skip
     hosts = _hosts(db, eng, body.host_ids)
     rebuild = body.mode == fleet.REBUILD
-    job = fleet.create(
-        db, current_user, eng, name=body.name, hosts=hosts,
+    options = fleet.RestoreOptions(
         include=[] if rebuild else body.include, exclude=[] if rebuild else body.exclude,
         before=_naive_utc(body.before), in_place=rebuild or body.in_place,
         dry_run=False if rebuild else body.dry_run,
-        allow_unsigned=body.acknowledge_unsigned, concurrency=body.concurrency,
-        mode=body.mode if rebuild else None, install_source_id=body.install_source_id,
+        allow_unsigned=body.acknowledge_unsigned,
+    )  # fmt: skip
+    job = fleet.create(
+        db, current_user, eng, name=body.name, hosts=hosts, options=options,
+        concurrency=body.concurrency, mode=body.mode if rebuild else None,
+        install_source_id=body.install_source_id,
     )  # fmt: skip
     _audit(
         db, current_user, EntityType.BACKUP, job.id, job.name,

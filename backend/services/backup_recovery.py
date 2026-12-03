@@ -37,6 +37,7 @@ from sqlalchemy.orm import Session
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import config_mgmt_dispatch
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
@@ -144,8 +145,15 @@ def move(rec: models.BackupRecovery, state: str, message: Optional[str] = None) 
         rec.message = message[:500]
     if state in FINAL:
         rec.finished_at = rec.finished_at or rec.updated_at
-    logger.info("Recovery %s (%s) of host %s: %s%s", rec.id, rec.kind,
-                rec.source_host_id, state, f" ({message})" if message else "")  # fmt: skip
+    detail = f" ({sanitize_log(message)})" if message else ""
+    logger.info(
+        "Recovery %s (%s) of host %s: %s%s",
+        rec.id,
+        sanitize_log(rec.kind),
+        rec.source_host_id,
+        sanitize_log(state),
+        detail,
+    )
 
 
 def fail(rec: models.BackupRecovery, message: str) -> None:

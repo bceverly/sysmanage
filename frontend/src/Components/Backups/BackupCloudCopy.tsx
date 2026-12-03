@@ -13,8 +13,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-    Alert, Button, Chip, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography,
+    Accordion, AccordionDetails, AccordionSummary, Alert, Button, Chip, Paper, Stack, Table, TableBody,
+    TableCell, TableHead, TableRow, Typography,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -163,26 +165,39 @@ const CopyPanel: React.FC<{
                 </Alert>
             )}
             {copy.datasets.length > 0 && (
-                <Table size="small">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>{t('backups.cloudCopy.dataset', 'Dataset')}</TableCell>
-                            <TableCell>{t('backups.cloudCopy.lastUpload', 'Last upload')}</TableCell>
-                            <TableCell>{t('backups.cloudCopy.lastFull', 'Last full')}</TableCell>
-                            <TableCell align="right">{t('backups.cloudCopy.size', 'Stored')}</TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        {copy.datasets.map(d => (
-                            <TableRow key={d.dataset}>
-                                <TableCell>{d.dataset}</TableCell>
-                                <TableCell>{formatTime(d.last_uploaded_at ?? null)}</TableCell>
-                                <TableCell>{formatTime(d.last_full_at)}</TableCell>
-                                <TableCell align="right">{formatBytes(d.bytes_stored)}</TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                // Folded by default: the per-dataset table is wide, and the
+                // card's own line already says what is stored (Bryan,
+                // 2026-12-03).
+                <Accordion disableGutters variant="outlined" slotProps={{ transition: { unmountOnExit: true } }}
+                    sx={{ minWidth: 0, '&:before': { display: 'none' } }}>
+                    <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <Typography variant="body2">
+                            {t('backups.cloudCopy.datasetsSummary', 'Datasets: {{n}}', { n: copy.datasets.length })}
+                        </Typography>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ p: 0, overflowX: 'auto' }}>
+                        <Table size="small">
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>{t('backups.cloudCopy.dataset', 'Dataset')}</TableCell>
+                                    <TableCell>{t('backups.cloudCopy.lastUpload', 'Last upload')}</TableCell>
+                                    <TableCell>{t('backups.cloudCopy.lastFull', 'Last full')}</TableCell>
+                                    <TableCell align="right">{t('backups.cloudCopy.size', 'Stored')}</TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody>
+                                {copy.datasets.map(d => (
+                                    <TableRow key={d.dataset}>
+                                        <TableCell>{d.dataset}</TableCell>
+                                        <TableCell>{formatTime(d.last_uploaded_at ?? null)}</TableCell>
+                                        <TableCell>{formatTime(d.last_full_at)}</TableCell>
+                                        <TableCell align="right">{formatBytes(d.bytes_stored)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </AccordionDetails>
+                </Accordion>
             )}
             {error && <Alert severity="error">{error}</Alert>}
             {notice && <Alert severity="success" onClose={() => setNotice('')}>{notice}</Alert>}

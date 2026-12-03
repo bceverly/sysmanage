@@ -234,7 +234,7 @@ def test_a_bsd_drill_is_re_resolved_into_pf_and_torn_down_by_the_bsd_helper(
                         drill_dns_mode="re-resolve", drill_dns=["80=archive.ubuntu.com"],
                         drill_applied=["80=91.189.91.81"])  # fmt: skip
     session.commit()
-    drills.re_resolve(session, rec)
+    drills.re_resolve(rec)
     assert virt.calls == [("add", "bhyve", rec.id.hex, ["80=91.189.91.200"])]
     drills._remove_allow_list(rec)
     assert virt.calls[-1] == ("remove", "bhyve", rec.id.hex)

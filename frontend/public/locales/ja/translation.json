@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "まだバックアップの準備ができていません",
       "setupError": "バックアップを設定できませんでした。",
       "setupSelected": "選択したホストのバックアップを設定 ({{n}})",
-      "setupResult": "既定のポリシーで設定: {{created}}。スキップ: {{skipped}}。一時停止するサービスは各ホストの「構成」で選択してください。"
+      "setupResult": "既定のポリシーで設定: {{created}}。スキップ: {{skipped}}。一時停止するサービスは各ホストの「構成」で選択してください。",
+      "upgradeSelected": "restate を修復またはアップグレード ({{n}})"
     },
     "repack": {
       "button": "再パック",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: Trellix ePO で、Threat Prevention On-Access Scan ポリシーに {{path}} を低リスクプロセスとして追加してください (除外はホストではなくそこで設定します)",
           "symantec": "{{product}}: Symantec Endpoint Protection Manager で、Exceptions ポリシーに {{path}} のアプリケーション例外を追加してください (除外はホストではなくそこで設定します)"
         }
-      }
+      },
+      "upgradeButton": "restate を修復またはアップグレード",
+      "upgradeStarted": "最新の restate をインストールしています。数分かかる場合があります。",
+      "upgradeError": "修復またはアップグレードを開始できませんでした。"
     },
     "verify": {
       "title": "全読み取り検証",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "復元先",
       "restoreOntoHelp": "ストレージホストとそのプールが失われた場合の別のホスト（再インストールしたマシン）。",
-      "ownHost": "コピーのストレージホスト"
+      "ownHost": "コピーのストレージホスト",
+      "datasetsSummary": "データセット: {{n}}"
     },
     "clone": {
       "loadFailed": "クローンできる対象を読み込めませんでした。",

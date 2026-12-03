@@ -262,3 +262,29 @@ def test_a_clone_with_no_seed_makes_no_vm(session, sent, eng, plans):
     assert (
         session.query(models.HostChild).filter_by(child_name="web01-copy").count() == 0
     )
+
+
+def test_the_copy_is_sized_to_what_the_hypervisor_can_give():
+    """Lab, 2026-12-03: a copy as big as its hypervisor's memory had its
+    installer OOM-killed.  The hypervisor's sizes go to an engine that takes
+    them; an older engine is called as it always was."""
+    seen = []
+
+    class NewOps:
+        @staticmethod
+        def clone_shape(vm, asked, hypervisor=None):
+            seen.append(hypervisor)
+            return dict(vm)
+
+    hypervisor = SimpleNamespace(memory_total_mb=7934, cpu_threads=None, cpu_cores=4)
+    vm = {"memory_mib": 7934, "disks_gib": [10]}
+    assert (
+        clones._shape(NewOps(), vm, {}, hypervisor) == vm
+    )  # pylint: disable=protected-access
+    assert seen == [{"memory_mib": 7934, "cpus": 4}]
+    clones._shape(NewOps(), vm, {}, None)  # pylint: disable=protected-access
+    assert seen[-1] is None
+    # An engine built before clone_shape took the hypervisor.
+    assert (
+        clones._shape(FakeOps(), vm, {}, hypervisor)["memory_mib"] == 7934
+    )  # pylint: disable=protected-access

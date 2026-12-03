@@ -46,6 +46,25 @@ def record(db: Session, host_id: Any, message: Dict[str, Any]) -> bool:
     return True
 
 
+def _source_url(source: Any) -> str:
+    return source.get("url", "") if isinstance(source, dict) else ""
+
+
+def _destination(url: str) -> Tuple[Optional[Tuple[str, int]], bool]:
+    """``(host and port, reachable)`` of one source: no destination for a
+    local one (reachable) or one a drill cannot allow by name (not)."""
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return None, False
+    if parts.scheme in LOCAL_SCHEMES:
+        return None, True
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return None, False
+    return (parts.hostname, port or (443 if parts.scheme == "https" else 80)), True
+
+
 def destinations(
     host: models.Host,
 ) -> Tuple[Optional[List[Tuple[str, int]]], List[str]]:
@@ -62,19 +81,10 @@ def destinations(
     found: List[Tuple[str, int]] = []
     unreachable: List[str] = []
     for source in sources if isinstance(sources, list) else []:
-        url = source.get("url", "") if isinstance(source, dict) else ""
-        try:
-            parts = urlsplit(url)
-            port = parts.port
-        except ValueError:
+        url = _source_url(source)
+        dest, reachable = _destination(url)
+        if not reachable:
             unreachable.append(url)
-            continue
-        if parts.scheme in LOCAL_SCHEMES:
-            continue
-        if parts.scheme not in ("http", "https") or not parts.hostname:
-            unreachable.append(url)
-            continue
-        dest = (parts.hostname, port or (443 if parts.scheme == "https" else 80))
-        if dest not in found:
+        elif dest is not None and dest not in found:
             found.append(dest)
     return found, unreachable

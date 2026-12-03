@@ -25,8 +25,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import RolloutFields from '../AutoUpdates/RolloutFields';
-import { newStageUid, stagesToSend } from '../AutoUpdates/RolloutFields';
+import RolloutFields, { newStageUid, stagesToSend } from '../AutoUpdates/RolloutFields';
 import type { CleanupPolicy, CleanupPolicyInput } from '../../Services/cleanupPolicies';
 
 export const ALL_HOSTS = '__all__';

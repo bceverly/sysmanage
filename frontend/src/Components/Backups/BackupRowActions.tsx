@@ -18,7 +18,7 @@ import type { BackupHost } from '../../Services/backups';
 import { apiDetail, reachMessage, unreachable } from './backupLabels';
 import { BackupPrepareDialog } from './BackupPrepareButton';
 
-export type HostAction = 'reach' | 'equip' | 'recheck' | 'configure' | 'selfBackup' | 'backupNow' | 'prepare' | 'restore';
+export type HostAction = 'reach' | 'equip' | 'upgrade' | 'recheck' | 'configure' | 'selfBackup' | 'backupNow' | 'prepare' | 'restore';
 
 export interface ActionContext {
     canManage: boolean;
@@ -55,6 +55,9 @@ const manageActions = (row: BackupHost, hasTarget: boolean): HostAction[] => {
     // Also on the host's Backup tab; here so a new host needs no detour
     // (Bryan, 2026-10-31).
     if (row.policy && hasTarget) offered.push('prepare');
+    // The newest restate over the installed one (2026-12-03): until then an
+    // equipped host could move to a newer restate only by hand.
+    if (row.equipped && row.equip?.status !== 'running') offered.push('upgrade');
     return offered;
 };
 
@@ -103,6 +106,8 @@ const label = (t: TFunction, action: HostAction): string => {
             return t('backups.equip.recheck', 'Check again');
         case 'equip':
             return t('backups.equip.button', 'Equip for backup');
+        case 'upgrade':
+            return t('backups.equip.upgradeButton', 'Repair or upgrade restate');
         case 'configure':
             return t('backups.hosts.configure', 'Configure');
         case 'selfBackup':
@@ -175,6 +180,11 @@ const BackupRowActions: React.FC<{
                 void call(() => equipBackup(row.host_id),
                     t('backups.equip.started', 'Installing restate; this can take a few minutes.'),
                     t('backups.equip.error', 'Equip for backup could not be started.'));
+                return;
+            case 'upgrade':
+                void call(() => equipBackup(row.host_id, true),
+                    t('backups.equip.upgradeStarted', 'Installing the newest restate; this can take a few minutes.'),
+                    t('backups.equip.upgradeError', 'Repair or upgrade could not be started.'));
                 return;
             case 'recheck':
                 void call(() => recheckBackup(row.host_id),

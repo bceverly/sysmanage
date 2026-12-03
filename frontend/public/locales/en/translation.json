@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "Not equipped for backup yet",
       "setupError": "Backups could not be set up.",
       "setupSelected": "Set up backups for selected ({{n}})",
-      "setupResult": "Set up with the default policy: {{created}}. Skipped: {{skipped}}. Choose the services to pause on each host with Configure."
+      "setupResult": "Set up with the default policy: {{created}}. Skipped: {{skipped}}. Choose the services to pause on each host with Configure.",
+      "upgradeSelected": "Repair or upgrade restate ({{n}})"
     },
     "repack": {
       "button": "Repack",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: in Trellix ePO, add {{path}} as a low-risk process in the Threat Prevention On-Access Scan policy (exclusions are set there, not on the host)",
           "symantec": "{{product}}: in Symantec Endpoint Protection Manager, add an application exception for {{path}} in the Exceptions policy (exclusions are set there, not on the host)"
         }
-      }
+      },
+      "upgradeButton": "Repair or upgrade restate",
+      "upgradeStarted": "Installing the newest restate; this can take a few minutes.",
+      "upgradeError": "Repair or upgrade could not be started."
     },
     "verify": {
       "title": "Full-read verification",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "Restore onto",
       "restoreOntoHelp": "Another host when the storage host and its pool are gone: the reinstalled machine.",
-      "ownHost": "The copy's storage host"
+      "ownHost": "The copy's storage host",
+      "datasetsSummary": "Datasets: {{n}}"
     },
     "clone": {
       "loadFailed": "What can be cloned could not be loaded.",

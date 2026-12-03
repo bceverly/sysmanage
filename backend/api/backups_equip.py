@@ -14,7 +14,7 @@ again`` asks the agent for a fresh report now.
 host it backs up (backend/services/backup_equip.py); the agent decides how.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -73,17 +73,34 @@ def _refusal(code: str) -> HTTPException:
     return HTTPException(status_code=409, detail=text)
 
 
+class EquipBody(BaseModel):
+    # "Repair or upgrade restate": install the newest published restate on a
+    # host that can already run backups (2026-12-03).
+    upgrade: bool = False
+
+
+def _requested(upgrade: bool) -> str:
+    return (
+        "Repair or upgrade restate requested"
+        if upgrade
+        else "Equip for backup requested (install restate)"
+    )
+
+
 @router.post("/host/{host_id}/backup-equip")
 def backup_equip(
     host_id: str,
     db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
+    body: Optional[EquipBody] = None,
 ) -> Dict[str, Any]:
-    """Have the host's agent install restate; the Backups page shows it as
-    equipping until the agent answers."""
+    """Have the host's agent install restate (or, with ``upgrade``, the
+    newest over the one it has); the Backups page shows it as equipping
+    until the agent answers."""
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     host = _host_or_404(db, host_id)
-    command_id, why = equip.start(db, host, current_user.userid)
+    upgrade = bool(body and body.upgrade)
+    command_id, why = equip.start(db, host, current_user.userid, upgrade=upgrade)
     if why == equip.STORAGE_UNREACHABLE:
         raise HTTPException(status_code=409, detail=reach.message(db, host))
     if why:
@@ -94,7 +111,7 @@ def backup_equip(
         EntityType.HOST,
         host.id,
         host.fqdn,
-        "Equip for backup requested (install restate)",
+        _requested(upgrade),
         {"command_id": command_id},
     )
     db.commit()
@@ -103,6 +120,7 @@ def backup_equip(
 
 class BulkEquipBody(BaseModel):
     host_ids: List[str] = Field(min_length=1, max_length=500)
+    upgrade: bool = False
 
 
 @router.post("/backups/equip")
@@ -121,7 +139,9 @@ def bulk_backup_equip(
         except HTTPException:
             skipped.append({"host_id": host_id, "fqdn": None, "reason": "no_host"})
             continue
-        command_id, why = equip.start(db, host, current_user.userid)
+        command_id, why = equip.start(
+            db, host, current_user.userid, upgrade=body.upgrade
+        )
         if why:
             skipped.append({"host_id": host_id, "fqdn": host.fqdn, "reason": why})
             continue
@@ -132,7 +152,7 @@ def bulk_backup_equip(
             EntityType.HOST,
             host.id,
             host.fqdn,
-            "Equip for backup requested (install restate)",
+            _requested(body.upgrade),
             {"command_id": command_id},
         )
     db.commit()

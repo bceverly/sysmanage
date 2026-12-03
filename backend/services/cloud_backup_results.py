@@ -16,7 +16,7 @@ dashboard show it as "Needs sign-in" until someone presses Connect again.
 import json
 import logging
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -246,18 +246,12 @@ def _ran_with(db: Session, run, payload: Dict[str, Any]) -> None:
         row.tool_version = version
 
 
-def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
-    """Store one job's outcome; the run, or None when ignored."""
-    run = _run(db, host_id, payload)
-    if run is None:
-        return None
-    if run.status in cloud.FINAL:
-        logger.info("cloud backup run %s already ended; result ignored", run.id)
-        return run
+def _judged(run, payload: Dict[str, Any], detail) -> Tuple[str, Dict[str, Any]]:
+    """The run's status and the payload to store: Apple's refusals and
+    indexing read as failures with their own messages."""
     status = payload.get("status")
     if status not in _STATUSES:
         status = cloud.FAILED
-    detail = _text(payload.get("detail"))
     if run.kind is None and _stopped_by_apple(run, status, detail):
         status = cloud.FAILED
         payload = {
@@ -267,6 +261,11 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
         }
     if status == cloud.FAILED and _reason(payload, detail) == tick.APPLE_INDEXING:
         payload = {**payload, "message": APPLE_INDEXING_MESSAGE}
+    return status, payload
+
+
+def _store_outcome(run, payload: Dict[str, Any], status: str, detail) -> None:
+    """The run's own columns from the agent's result."""
     now = cloud.now()
     run.status = status
     run.finished_at = now
@@ -288,11 +287,10 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
         }
     )
     run.progress = None
-    if run.action == cloud.ENABLE:
-        _enable_result(db, run, payload, status)
-    elif run.kind is None:
-        _ran_with(db, run, payload)
-    account = _account(db, run)
+
+
+def _apply_to_owner(db: Session, run, account, payload: Dict[str, Any], status: str):
+    """What the result means for its kind or its account."""
     if run.kind is not None:
         # 27.5: Drive, Contacts, Calendars or Notes -- its own status.
         # pylint: disable=import-outside-toplevel
@@ -307,6 +305,25 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
             from backend.services import cloud_backup_kinds  # noqa: PLC0415
 
             cloud_backup_kinds.photos_signed_in(db, account.id)
+
+
+def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
+    """Store one job's outcome; the run, or None when ignored."""
+    run = _run(db, host_id, payload)
+    if run is None:
+        return None
+    if run.status in cloud.FINAL:
+        logger.info("cloud backup run %s already ended; result ignored", run.id)
+        return run
+    detail = _text(payload.get("detail"))
+    status, payload = _judged(run, payload, detail)
+    _store_outcome(run, payload, status, detail)
+    if run.action == cloud.ENABLE:
+        _enable_result(db, run, payload, status)
+    elif run.kind is None:
+        _ran_with(db, run, payload)
+    account = _account(db, run)
+    _apply_to_owner(db, run, account, payload, status)
     if run.action == cloud.REMOVE and status == cloud.OK and account is not None:
         db.delete(account)
     logger.info(

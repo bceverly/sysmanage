@@ -5,7 +5,7 @@
 // The host's Backup card re-reads itself while a job runs, so "Backing up"
 // turns into the result without a page reload, and stops once nothing runs.
 
-import { act, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi, describe, test, expect, afterEach } from "vitest";
 
 vi.mock("react-i18next", async () => {
@@ -19,10 +19,11 @@ vi.mock("../../../Services/permissions", () => ({
 }));
 vi.mock("../../../Services/backups", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../Services/backups")>();
-  return { ...actual, getHostBackup: vi.fn() };
+  return { ...actual, getHostBackup: vi.fn(), equipBackup: vi.fn() };
 });
 
-import { getHostBackup } from "../../../Services/backups";
+import { equipBackup, getHostBackup } from "../../../Services/backups";
+import { hasPermission } from "../../../Services/permissions";
 import type { HostBackup } from "../../../Services/backups";
 import HostBackupCard from "../../../Components/Backups/HostBackupCard";
 
@@ -68,5 +69,15 @@ describe("HostBackupCard", () => {
     await waitFor(() => expect(getHostBackup).toHaveBeenCalledTimes(1));
     await act(async () => { await vi.advanceTimersByTimeAsync(20000); });
     expect(getHostBackup).toHaveBeenCalledTimes(1);
+  });
+
+  test("an equipped host offers Repair or upgrade restate to a manager", async () => {
+    vi.mocked(hasPermission).mockResolvedValue(true);
+    vi.mocked(getHostBackup).mockResolvedValue(card(null));
+    vi.mocked(equipBackup).mockResolvedValue({ command_id: "c1", equip: null });
+    render(<HostBackupCard hostId="h1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Repair or upgrade restate" }));
+    await waitFor(() => expect(equipBackup).toHaveBeenCalledWith("h1", true));
+    vi.mocked(hasPermission).mockResolvedValue(false);
   });
 });

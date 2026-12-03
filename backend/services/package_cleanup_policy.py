@@ -240,7 +240,7 @@ def _runs(db, rollout_id, index) -> Dict[tuple, models.PackageCleanupRun]:
     return latest
 
 
-def _decide(db, eng, rollout, index, stage, runs, now) -> None:
+def _decide(db, eng, rollout, index, stage, runs) -> None:
     """Each host whose plan is in: what the policy removes, and the apply."""
     decided = stage.setdefault("decided", {})
     args = None
@@ -307,7 +307,7 @@ def stage_facts(db, eng, rollout, index, now) -> Dict[str, Any]:
     stage = stages[index]
     runs = _runs(db, rollout.id, index)
     _expire_plans(runs, now)
-    _decide(db, eng, rollout, index, stage, runs, now)
+    _decide(db, eng, rollout, index, stage, runs)
     _save(rollout, stages, now)
     db.flush()
     runs = _runs(db, rollout.id, index)

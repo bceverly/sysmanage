@@ -5873,7 +5873,8 @@
       "skipNotEquipped": "Nog niet uitgerust voor back-ups",
       "setupError": "Back-ups konden niet worden ingesteld.",
       "setupSelected": "Back-ups instellen voor selectie ({{n}})",
-      "setupResult": "Ingesteld met het standaardbeleid: {{created}}. Overgeslagen: {{skipped}}. Kies per host met \"Configureren\" welke services worden gepauzeerd."
+      "setupResult": "Ingesteld met het standaardbeleid: {{created}}. Overgeslagen: {{skipped}}. Kies per host met \"Configureren\" welke services worden gepauzeerd.",
+      "upgradeSelected": "restate herstellen of bijwerken ({{n}})"
     },
     "repack": {
       "button": "Opnieuw inpakken",
@@ -5980,7 +5981,10 @@
           "trellix": "{{product}}: voeg in Trellix ePO {{path}} toe als proces met laag risico in het beleid Threat Prevention On-Access Scan (uitzonderingen worden daar ingesteld, niet op de host)",
           "symantec": "{{product}}: voeg in Symantec Endpoint Protection Manager een toepassingsuitzondering toe voor {{path}} in het beleid Exceptions (uitzonderingen worden daar ingesteld, niet op de host)"
         }
-      }
+      },
+      "upgradeButton": "restate herstellen of bijwerken",
+      "upgradeStarted": "De nieuwste versie van restate wordt geïnstalleerd; dit kan enkele minuten duren.",
+      "upgradeError": "Herstellen of bijwerken kon niet worden gestart."
     },
     "verify": {
       "title": "Verificatie met volledig lezen",
@@ -6461,7 +6465,8 @@
       },
       "restoreOnto": "Herstellen op",
       "restoreOntoHelp": "Een andere host wanneer de opslaghost en zijn pool verloren zijn: de opnieuw geïnstalleerde machine.",
-      "ownHost": "De opslaghost van de kopie"
+      "ownHost": "De opslaghost van de kopie",
+      "datasetsSummary": "Datasets: {{n}}"
     },
     "clone": {
       "loadFailed": "Wat er gekloond kan worden, kon niet worden geladen.",

@@ -31,7 +31,7 @@ own backups, says WHERE a key is written and HOW a reference is read:
 
 import logging
 import uuid
-from typing import Any, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -251,6 +251,36 @@ def _copy(old, new, reference: str, tenant: str) -> str:
     return moved
 
 
+def _repoint(db: Session, moved: Dict[str, str]) -> None:
+    """Point every row that named a moved key at its new path."""
+    for row, column in _rows(db):
+        if getattr(row, column) in moved:
+            setattr(row, column, moved[getattr(row, column)])
+
+
+def _move_batch(db: Session, tenant: str, waiting: List[str], limit: int) -> int:
+    """Copy up to ``limit`` waiting keys into the tenant's mount, re-point
+    and commit their rows, then delete the old copies; how many moved."""
+    token = ensure(tenant)
+    if not token:
+        return 0
+    old, new = _vault_service(), client_for_token(token, mount_name(tenant))
+    moved = {}
+    for reference in waiting[:limit]:
+        moved[reference] = _copy(old, new, reference, tenant)
+    _repoint(db, moved)
+    db.commit()
+    for reference in moved:
+        old.delete_secret(reference)
+    if not pending(db):
+        _mark_migrated(tenant, True)
+    if moved:
+        logger.info(
+            "Moved %d backup keys of tenant %s to its mount", len(moved), tenant
+        )
+    return len(moved)
+
+
 def migrate(
     db: Session, tenant_id: Optional[str] = None, limit: int = MOVE_BATCH
 ) -> int:
@@ -274,26 +304,7 @@ def migrate(
             tenant
         ):  # a key written to the shared mount since (an older engine)
             _mark_migrated(tenant, False)
-        token = ensure(tenant)
-        if not token:
-            return 0
-        old, new = _vault_service(), client_for_token(token, mount_name(tenant))
-        moved = {}
-        for reference in waiting[:limit]:
-            moved[reference] = _copy(old, new, reference, tenant)
-        for row, column in _rows(db):
-            if getattr(row, column) in moved:
-                setattr(row, column, moved[getattr(row, column)])
-        db.commit()
-        for reference in moved:
-            old.delete_secret(reference)
-        if not pending(db):
-            _mark_migrated(tenant, True)
-        if moved:
-            logger.info(
-                "Moved %d backup keys of tenant %s to its mount", len(moved), tenant
-            )
-        return len(moved)
+        return _move_batch(db, tenant, waiting, limit)
     except Exception:  # pylint: disable=broad-except
         db.rollback()
         logger.exception("Moving the backup keys of tenant %s failed", tenant)

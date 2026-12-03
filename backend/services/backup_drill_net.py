@@ -131,6 +131,34 @@ def _groups(by_port: Dict[int, set]) -> List[str]:
     ]
 
 
+def _resolve_dests(
+    dests, resolver: Resolver, addrs: Dict[int, set], names: Dict[int, set]
+) -> List[Dict[str, Any]]:
+    """Resolve one purpose's destinations into ``addrs`` and ``names``;
+    the report entries, one per destination."""
+    entries = []
+    for host, port in dests:
+        try:
+            found = resolver(host, port)
+        except OSError:
+            found = []
+        entries.append({"name": host, "port": port, "addresses": found})
+        addrs.setdefault(port, set()).update(found)
+        if found and found != [host]:
+            names.setdefault(port, set()).add(host)  # a name, not a literal
+    return entries
+
+
+def _require_resolved(purpose: str, entries: List[Dict[str, Any]]) -> None:
+    """Refused when none of a purpose's destinations has an address."""
+    if not any(entry["addresses"] for entry in entries):
+        listed = ", ".join(f"{e['name']}:{e['port']}" for e in entries) or "none"
+        raise DrillNetRefused(
+            f"The drill's {purpose} destination could not be resolved ({listed}); "
+            "the drill does not run on an open network"
+        )
+
+
 def allow_list(
     wants: Wants, resolver: Optional[Resolver] = None
 ) -> Tuple[List[str], List[str], Dict[str, Any]]:
@@ -142,23 +170,9 @@ def allow_list(
     names: Dict[int, set] = {}
     report: Dict[str, Any] = {}
     for purpose, dests in wants.items():
-        entries = []
-        for host, port in dests:
-            try:
-                found = resolver(host, port)
-            except OSError:
-                found = []
-            entries.append({"name": host, "port": port, "addresses": found})
-            addrs.setdefault(port, set()).update(found)
-            if found and found != [host]:
-                names.setdefault(port, set()).add(host)  # a name, not a literal
+        entries = _resolve_dests(dests, resolver, addrs, names)
         report[purpose] = entries
-        if not any(entry["addresses"] for entry in entries):
-            listed = ", ".join(f"{e['name']}:{e['port']}" for e in entries) or "none"
-            raise DrillNetRefused(
-                f"The drill's {purpose} destination could not be resolved ({listed}); "
-                "the drill does not run on an open network"
-            )
+        _require_resolved(purpose, entries)
     if len(addrs) > MAX_PORTS or any(len(v) > MAX_ADDRESSES for v in addrs.values()):
         raise DrillNetRefused("The drill would need more destinations than its "
                               "allow-list can hold")  # fmt: skip

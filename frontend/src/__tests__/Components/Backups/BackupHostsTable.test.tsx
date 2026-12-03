@@ -19,7 +19,7 @@ vi.mock("../../../Services/backups", async (importOriginal) => {
     getServerBackup: vi.fn(() => new Promise(() => undefined)) };
 });
 
-import { backupNow } from "../../../Services/backups";
+import { backupNow, equipBackup } from "../../../Services/backups";
 import type { BackupHost, BackupPolicy } from "../../../Services/backups";
 import BackupHostsTable from "../../../Components/Backups/BackupHostsTable";
 import { hostActions } from "../../../Components/Backups/BackupRowActions";
@@ -81,7 +81,15 @@ describe("BackupHostsTable", () => {
     fireEvent.click(screen.getByRole("button", { name: "More: web.lab" }));
     const menu = screen.getByRole("menu");
     expect(within(menu).getAllByRole("menuitem").map(i => i.textContent))
-      .toEqual(["Configure", "Prepare storage", "Restore files"]);
+      .toEqual(["Configure", "Prepare storage", "Repair or upgrade restate", "Restore files"]);
+  });
+
+  test("Repair or upgrade restate asks the agent for the newest restate", async () => {
+    vi.mocked(equipBackup).mockResolvedValue({ command_id: "c1", equip: null });
+    show([host()]);
+    fireEvent.click(screen.getByRole("button", { name: "More: web.lab" }));
+    fireEvent.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: "Repair or upgrade restate" }));
+    await waitFor(() => expect(equipBackup).toHaveBeenCalledWith("h1", true));
   });
 
   test("Prepare storage asks first, then starts the prepare job", async () => {

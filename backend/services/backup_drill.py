@@ -192,7 +192,7 @@ def tick(db: Session, now: Optional[datetime] = None) -> None:
         models.BackupRecovery.kind == recovery.DRILL,
         models.BackupRecovery.state.notin_(recovery.FINAL),
     ):
-        re_resolve(db, rec)
+        re_resolve(rec)
         db.commit()
     for rec in db.query(models.BackupRecovery).filter(
         models.BackupRecovery.kind == recovery.DRILL,
@@ -288,7 +288,11 @@ _PLANS = {
 def drill_plan(virt, kind: str, action: str, drill_id: str, groups=None):
     """The engine's plan for ``action`` on a drill network of a ``kind``
     hypervisor (kvm, bhyve, vmm), or None when the engine has none."""
-    family = "kvm" if kind == "kvm" else ("bsd" if kind in ("bhyve", "vmm") else None)
+    family = None
+    if kind == "kvm":
+        family = "kvm"
+    elif kind in ("bhyve", "vmm"):
+        family = "bsd"
     name = _PLANS.get(family or "", {}).get(action)
     builder = getattr(virt, name, None) if name else None
     if builder is None:
@@ -323,7 +327,7 @@ def _remove_allow_list(rec: models.BackupRecovery) -> None:
         )
 
 
-def re_resolve(db: Session, rec: models.BackupRecovery) -> None:
+def re_resolve(rec: models.BackupRecovery) -> None:
     """Without DNS-filled sets (no dnsmasq nftset; always on pf): the drill's
     names resolved again while it runs, and what is new added (none removed)."""
     # pylint: disable-next=import-outside-toplevel

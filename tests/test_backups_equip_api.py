@@ -128,6 +128,11 @@ NEEDS_RESTATE = {
 }
 
 
+# An agent that can run backups and can install restate.
+EQUIPPED = {**NEEDS_RESTATE, "capabilities": ["diagnostics", "backup", "backup_equip"],
+            "unavailable": {}}  # fmt: skip
+
+
 def _needs_restate(host, report=None):
     host.agent_capabilities = json.dumps(report or NEEDS_RESTATE)
 
@@ -334,3 +339,53 @@ def test_the_host_row_carries_the_equip_state(session):
     assert row["equipped"] is False and row["equip"] is None
     assert row["equip_blocker"] is None  # Equip for backup is offered
     assert models.BackupEquip.__tablename__ == "backup_equip"
+
+
+@pytest.mark.asyncio
+async def test_repair_or_upgrade_reinstalls_on_an_equipped_host(session, sent):
+    """An equipped host is refused plain Equip but takes "Repair or upgrade
+    restate": the agent is told to upgrade, and the audit says which."""
+    s = _setup(session)
+    _needs_restate(s.host, EQUIPPED)
+    assert backup_equip.blocker(session, s.host) == "equipped"
+    assert backup_equip.blocker(session, s.host, upgrade=True) is None
+    answer = equip.backup_equip(
+        str(s.host.id), session, MANAGER, equip.EquipBody(upgrade=True)
+    )
+    assert answer["equip"]["status"] == "running"
+    assert sent[-1][:2] == (str(s.host.id), "equip_backup")
+    assert sent[-1][2] == {"upgrade": True}
+    audit = (
+        session.query(models.AuditLog)
+        .filter(models.AuditLog.entity_id == str(s.host.id))
+        .order_by(models.AuditLog.timestamp.desc())
+        .first()
+    )
+    assert audit is not None and "Repair or upgrade" in audit.description
+
+
+@pytest.mark.asyncio
+async def test_repair_or_upgrade_still_says_why_it_cannot_start(session, sent):
+    s = _setup(session)
+    _needs_restate(s.host, {**NEEDS_RESTATE, "capabilities": ["diagnostics"]})
+    assert backup_equip.blocker(session, s.host, upgrade=True) == "agent_outdated"
+    assert (
+        await _status(
+            lambda: equip.backup_equip(
+                str(s.host.id), session, MANAGER, equip.EquipBody(upgrade=True)
+            )
+        )
+        == 409
+    )
+    assert sent == []
+
+
+@pytest.mark.asyncio
+async def test_bulk_repair_or_upgrade_takes_equipped_hosts(session, sent):
+    s = _setup(session)
+    _needs_restate(s.host, EQUIPPED)
+    answer = equip.bulk_backup_equip(
+        equip.BulkEquipBody(host_ids=[str(s.host.id)], upgrade=True), session, MANAGER
+    )
+    assert answer["started"] == 1 and answer["skipped"] == []
+    assert sent[-1][2] == {"upgrade": True}
