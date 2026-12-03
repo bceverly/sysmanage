@@ -204,6 +204,29 @@ def latest(db: Session, host_id, limit: int = 10) -> List[models.PackageCleanupR
     )  # fmt: skip
 
 
+# What an apply that removed something reports as removed (a broken boot path
+# is still a removal: putting the packages back is one way to mend it).
+_REMOVED = ("done", "boot_path_broken")
+# Not a package: the Windows component store's superseded files, which DISM
+# removes for good.
+COMPONENT_STORE = "windows-component-store"
+# A disabled snap revision (``snap:NAME@REV``): snapd cannot install an old
+# revision back by name.
+SNAP_REVISION = "snap_revision"
+
+
+def reinstallable(run: Optional[models.PackageCleanupRun]) -> List[str]:
+    """The packages a finished apply removed that the package manager can
+    put back -- the one-click reinstall (ROADMAP 27.8 S3).  An old kernel's
+    packages stay in the package cache until the newer kernel is proven, so
+    putting one back needs no network."""
+    if run is None or run.mode != "apply" or run.status not in _REMOVED:
+        return []
+    return sorted({str(p["name"]) for p in run.packages or []
+                   if p.get("name") and p["name"] != COMPONENT_STORE
+                   and p.get("reason") != SNAP_REVISION})  # fmt: skip
+
+
 def to_dict(run: models.PackageCleanupRun) -> Dict[str, Any]:
     return {
         "id": str(run.id), "mode": run.mode, "status": run.status, "trigger": run.trigger,
@@ -211,7 +234,7 @@ def to_dict(run: models.PackageCleanupRun) -> Dict[str, Any]:
         "approved": run.approved, "packages": run.packages or [], "kept": run.kept or [],
         "running_kernel": run.running_kernel, "error": run.error,
         "reclaimable_bytes": run.reclaimable_bytes, "cache_bytes": run.cache_bytes,
-        "cache_status": run.cache_status,
+        "cache_status": run.cache_status, "reinstallable": reinstallable(run),
         "rollout_id": str(run.rollout_id) if run.rollout_id else None,
         "created_at": run.created_at.isoformat() if run.created_at else None,
         "completed_at": run.completed_at.isoformat() if run.completed_at else None,

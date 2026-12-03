@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "모든 페이지의 업데이트 {{count}}개가 모두 선택되었습니다.",
     "clearSelection": "선택 해제",
     "waiting": {
-      "behind": "[업데이트 대기 중 지연]",
-      "behindSince": "[업데이트 대기 중 지연 시간 미확인]",
+      "behind": "이 호스트에서 {{task}}이 완료될 때까지 기다리고 있습니다.",
+      "behindSince": "이 호스트에서 실행 중인 {{task}} (시작된 지 {{time}})가 완료될 때까지 기다리고 있습니다.",
       "installing": "설치 중",
       "installingHint": "이 호스트는 현재 업데이트를 설치하고 있습니다.",
       "label": "대기 중",
@@ -5768,7 +5768,11 @@
       "clearError": "작업 목록을 지울 수 없습니다.",
       "paused": "{{service}}을(를) {{seconds}}초 동안 일시 중지함",
       "dumpedLive": "{{service}}을(를) 계속 실행되는 동안 일관된 덤프로 백업했습니다 (실행 중인 데이터 파일은 안전하게 복사할 수 없어 제외했습니다)",
-      "pauseFailed": "{{service}}을(를) 일시 중지하거나 재개하지 못했습니다: {{message}}"
+      "pauseFailed": "{{service}}을(를) 일시 중지하거나 재개하지 못했습니다: {{message}}",
+      "jobLine": "{{action}}의 {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} 작업. 가장 새로운 것: {{job}}",
+      "summary_one": "{{count}} 작업: {{job}}",
+      "summary_other": "{{count}} 작업. 가장 새로운 것: {{job}}"
     },
     "status": {
       "disabled": "비활성화됨",
@@ -6083,7 +6087,10 @@
       "tag": "태그가 있는 호스트",
       "title": "태그별 정책",
       "verifyDays": "전체 읽기 검사 주기(일, 0 = 끔)",
-      "fromController": "연방 컨트롤러에서"
+      "fromController": "연방 컨트롤러에서",
+      "summary": "{{count}} 태그 정책; {{hosts}} 호스트가 이를 따릅니다.",
+      "summary_one": "{{count}} 태그 정책; {{hosts}} 호스트가 이를 따릅니다.",
+      "summary_other": "{{count}} 태그 정책; {{hosts}} 호스트가 이를 따릅니다."
     },
     "self": {
       "configure": "자체 백업 구성"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}}을(를) PXE로 {{mac}}에 {{name}}(으)로 설치",
       "restoreToWhat": "{{snapshot}} 전체를 {{target}}의 모든 파일 위에 복원",
       "thenShutdown": "(이후 기존 호스트가 종료됨)",
-      "thenWipe": "(이후 기존 호스트가 PXE로 완전 삭제됨)"
+      "thenWipe": "(이후 기존 호스트가 PXE로 완전 삭제됨)",
+      "summaryOff": "복원은 두 번째 승인자가 필요하지 않습니다.",
+      "summaryOn": "두 번째 승인자가 호스트의 자체 파일 복원에 필요합니다.",
+      "summaryWaiting": "기다리고 있는 {{count}}개",
+      "summaryWaiting_one": "기다리고 있는 {{count}}개",
+      "summaryWaiting_other": "기다리고 있는 {{count}}개"
     },
     "hold": {
       "button": "법적 보유",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "보유를 해제할 수 없었습니다.",
       "released": "{{who}} {{when}}에 의해 해제되었습니다.",
       "snapshot": "스냅샷",
-      "title": "{{host}}의 스냅샷에 법적 보유를 걸어두세요."
+      "title": "{{host}}의 스냅샷에 법적 보유를 걸어두세요.",
+      "summary": "{{count}} 유지; 모든 가지치기는 그들의 스냅샷을 유지합니다.",
+      "summary_one": "{{count}} 유지; 모든 가지치기(pruning)은 스냅샷을 유지합니다.",
+      "summary_other": "{{count}} 유지; 모든 가지치기는 그들의 스냅샷을 유지합니다."
     },
     "targets": {
       "add": "다른 대상 추가",
@@ -6364,7 +6379,10 @@
       "unsigned": "서명되지 않은 스냅샷에서도 복원하기",
       "where": "복원하기",
       "confirmRebuild": "각 호스트가 다음에 네트워크에서 부팅할 때 자체 스냅샷으로 재설치된다는 것을 이해합니다",
-      "rebuild": "각 호스트를 자체 머신에 PXE로 재구축"
+      "rebuild": "각 호스트를 자체 머신에 PXE로 재구축",
+      "summary": "{{count}}의 함대 복원; 가장 새로운 것, \"{{name}}\", {{when}} 요청",
+      "summary_one": "{{count}}의 함대 복원, \"{{name}}\", {{when}} 요청",
+      "summary_other": "{{count}}의 함대 복원; 가장 새로운 것, \"{{name}}\", {{when}} 요청"
     },
     "cloudCopy": {
       "accessKey": "액세스 키 ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "복원 대상",
       "restoreOntoHelp": "스토리지 호스트와 그 풀이 사라졌을 때의 다른 호스트: 다시 설치한 머신.",
       "ownHost": "사본의 스토리지 호스트",
-      "datasetsSummary": "데이터셋: {{n}}"
+      "datasetsSummary": "데이터셋: {{n}}",
+      "lockOffText": "버킷에 객체 잠금이 해제되어 있으므로 복사본을 삭제하거나 덮어쓸 수 있습니다.",
+      "overdueText": "클라우드 복사본이 만료되었습니다; 마지막 좋은 업로드가 {{when}}였습니다.",
+      "summary": "{{count}}의 클라우드 복사본, {{size}} 저장; 가장 새로운 좋은 업로드 {{when}}입니다.",
+      "summary_one": "{{count}}의 클라우드 복사본, {{size}} 저장; 마지막 좋은 업로드 {{when}}였습니다.",
+      "summary_other": "{{count}}의 클라우드 복사본, {{size}} 저장; 가장 새로운 좋은 업로드 {{when}}입니다."
     },
     "clone": {
       "loadFailed": "복제할 수 있는 항목을 불러오지 못했습니다.",
@@ -6484,6 +6507,7 @@
       "memory": "메모리 (MiB)",
       "vcpus": "가상 CPU 수 (vCPUs)",
       "sizeHelp": "메모리와 vCPUs를 비워 두면 스냅샷 자체의 할당량을 사용합니다. 최대 8 GiB와 4 vCPUs이며 원래 호스트보다 많아지지 않습니다. 디스크 크기는 스냅샷에 담긴 내용에 맞춰 정해집니다.",
+      "hypervisorCap": "요청한 값과 관계없이 사본은 하이퍼바이저 호스트 메모리의 절반까지만 받으며, vCPUs도 호스트가 가진 수를 넘지 않습니다.",
       "network": "네트워크",
       "networkHelp": "하이퍼바이저 호스트의 libvirt 네트워크 또는 bridge:NAME입니다. 새 호스트는 이 네트워크에서 스토리지 호스트와 SysManage에 연결할 수 있어야 합니다.",
       "start": "복제",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "머신이 네트워크에서 부팅되기를 기다리는 중",
       "wipeRebooting": "PXE로 재부팅 중",
       "wipeRefused": "삭제되지 않음",
-      "wiping": "삭제 중"
+      "wiping": "삭제 중",
+      "summary": "{{count}} 복구, {{running}} 진행 중",
+      "summary_one": "{{count}} 복구; {{running}} 진행 중",
+      "summary_other": "{{count}} 복구, {{running}} 진행 중"
     },
     "recovery": {
       "afterHelp": "새 호스트가 복원을 마치고 보고한 뒤에만 한 번 수행됩니다. 이 호스트가 실행 중인 동안에는 새 호스트가 절대 이 호스트의 주소를 가져가지 않습니다.",
@@ -6616,6 +6643,29 @@
         "unknown": "사용량이 아직 보고되지 않음"
       },
       "usage": "{{quota}} 중 {{used}}({{percent}}%)"
+    },
+    "attention": {
+      "hideDetails": "세부 사항 숨기기",
+      "needsAttention": "주의가 필요한 항목: {{count}}",
+      "showDetails": "세부 사항 표시",
+      "needsAttention_one": "주의가 필요한 항목: {{count}}",
+      "needsAttention_other": "주의가 필요한 항목: {{count}}"
+    },
+    "overview": {
+      "allClear": "주의할 것은 없습니다: 모든 호스트가 백업되고, 저장소는 건강하며, 기다리는 것이 없습니다.",
+      "flagged": "{{count}}을 확인해야 합니다",
+      "open": "열기 {{tab}}",
+      "server": "이 SysManage 서버는",
+      "flagged_one": "{{count}}을 살펴봐야 합니다",
+      "flagged_other": "{{count}}을 확인해야 합니다"
+    },
+    "tabs": {
+      "cloud": "클라우드 데이터",
+      "hosts": "호스트",
+      "jobs": "작업",
+      "overview": "개요",
+      "restores": "복원",
+      "storage": "저장소"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "켜기",
       "unreadable": "iCloud에서 읽지 못한 메모: {{n}}. Mac에서 내보내기('편집', 'Mac에서')로 가져올 수 있습니다.",
       "wrongPlatform": "스토리지 호스트의 운영 체제에서는 이 기능을 실행할 수 없습니다."
-    }
+    },
+    "never": "없음",
+    "noAccounts": "아직 iCloud 계정이 없습니다.",
+    "summary": "{{count}}의 iCloud 계정; 가장 새로운 다운로드 {{when}}",
+    "summary_one": "{{count}}의 iCloud 계정; 마지막 다운로드 {{when}}",
+    "summary_other": "{{count}}의 iCloud 계정; 가장 새로운 다운로드 {{when}}"
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(오래된 커널 {{kernel}})",
       "unneeded": "(더 이상 필요 없음)",
-      "componentStore": "Windows 구성 요소 저장소: 대체된 업데이트 파일"
+      "componentStore": "Windows 구성 요소 저장소: 대체된 업데이트 파일",
+      "snapRevision": "(이전 스냅 버전, 스냅 복구용으로 유지)"
     },
     "plan": "정리 계획",
     "apply": "목록의 패키지 제거 ({{n}})",
-    "agentNeeds": "SysManage에 필요하므로 유지됨: {{names}}"
+    "agentNeeds": "SysManage에 필요하므로 유지됨: {{names}}",
+    "reinstall": "제거된 항목 다시 설치",
+    "reinstallQueued": "이 정리 작업에서 제거된 패키지의 설치가 대기열에 추가되었습니다.",
+    "bootFull": "커널 업데이트에 너무 적은 공간입니다: 먼저 오래된 커널을 삭제하세요.",
+    "bootSpace": "/부팅: 사용 공간이 {{percent}}%이고, 자유 공간이 {{free}} MiB입니다."
   },
   "bootUnlock": {
     "many": "이 호스트들은 시작할 때 패스프레이즈를 요구하며, 누군가 콘솔에서 입력할 때까지 사용할 수 없습니다:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "호스트가 정리 후 유지하는 커널의 부팅 파일을 찾을 수 없습니다",
       "failures": "이 플릿에서 실패한 정리가 너무 많습니다",
-      "notReporting": "정리 후 호스트가 보고를 중단했습니다"
+      "notReporting": "정리 후 호스트가 보고를 중단했습니다",
+      "nothingCleaned": "이 플릿에는 정리된 호스트가 없습니다 (모든 계획은 거부되었거나 지원되지 않았기 때문에 아무것도 증명하지 못했습니다)"
     },
     "haltedBecause": "중지됨: {{reason}} ({{hosts}}). 누군가 재개하거나 취소할 때까지 더 이상 제거되지 않습니다.",
     "host": {

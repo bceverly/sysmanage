@@ -167,3 +167,6 @@ describe("CloudBackupSection", () => {
     expect(attentionCount({ ...summary, enabled: false })).toBe(0);
   });
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.cloud-backup", "1"); });

@@ -13,7 +13,10 @@ process never holds superuser/root:
 
   1. Enables OpenBAO's ``database`` secrets engine (idempotent).
   2. Creates a Postgres ``provisioner`` role with ONLY ``CREATEDB`` +
-     ``CREATEROLE`` (not superuser, not the app's data-runtime user).
+     ``CREATEROLE`` (not superuser, not the app's data-runtime user), and
+     membership of ``pg_signal_backend`` so deleting a tenant can end the
+     server's pooled connections to its database before dropping it (it can
+     never end a superuser's).
   3. Stores the provisioner credential in OpenBAO at
      ``<mount>/data/sysmanage/provisioner`` so the server can read it
      just-in-time.
@@ -122,6 +125,9 @@ def _create_pg_provisioner_direct(args, provisioner_password):
                     verb + " ROLE {} WITH LOGIN CREATEDB CREATEROLE PASSWORD {}"
                 ).format(role, sql.Literal(provisioner_password)),
             )
+            # Without it a tenant's database cannot be dropped while the
+            # server's workers hold pooled connections to it (lab, 2026-12-02).
+            cur.execute(sql.SQL("GRANT pg_signal_backend TO {}").format(role))
             print(
                 f"[ok] {'updated' if exists else 'created'} provisioner role "
                 f"'{args.provisioner_user}'"
@@ -152,6 +158,7 @@ def _provisioner_sql(args, provisioner_password):
         f'    CREATE ROLE "{role}" WITH LOGIN CREATEDB CREATEROLE '
         f"PASSWORD '{provisioner_password}';\n"
         "  END IF;\nEND\n$$;\n"
+        f'GRANT pg_signal_backend TO "{role}";\n'
     )
 
 

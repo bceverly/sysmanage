@@ -89,6 +89,8 @@ class TestLocalApply:
         assert seen["argv"][:4] == ["runuser", "-u", "postgres", "--"]
         assert "ON_ERROR_STOP=1" in seen["argv"]
         assert "PASSWORD 'pw123'" in seen["input"]
+        # Tenant deletion must be able to end the server's pooled connections.
+        assert 'GRANT pg_signal_backend TO "sysmanage_provisioner";' in seen["input"]
         assert "pw123" not in " ".join(seen["argv"])
 
     def test_psql_failure_falls_back(self, boot, tmp_path, monkeypatch, capsys):

@@ -40,6 +40,9 @@ const itemText = (t: TFunction, p: { name: string; reason: string; kernel?: stri
   if (p.name === COMPONENT_STORE) {
     return t('cleanup.reason.componentStore', 'Windows component store: superseded update files');
   }
+  if (p.reason === 'snap_revision') {
+    return `${p.name.replace(/^snap:/, '')} ${t('cleanup.reason.snapRevision', '(earlier snap revision, kept for snap revert)')}`;
+  }
   return p.reason === 'old_kernel'
     ? `${p.name} ${t('cleanup.reason.oldKernel', '(old kernel {{kernel}})', { kernel: p.kernel ?? '' })}`
     : `${p.name} ${t('cleanup.reason.unneeded', '(no longer needed)')}`;
@@ -75,6 +78,7 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
   const [state, setState] = useState<CleanupState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -122,6 +126,7 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
           <Typography variant="h6">{t('cleanup.title', 'Old kernels and unneeded packages')}</Typography>
         </Box>
         {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+        {notice && <Alert severity="success" sx={{ mb: 1 }} onClose={() => setNotice(null)}>{notice}</Alert>}
         <Typography variant="body2" sx={{ mb: 1 }}>
           {t('cleanup.kernels', 'Running {{running}}; {{installed}} kernels installed, {{old}} of them old.', {
             running: state.running_kernel ?? t('cleanup.unknown', 'unknown'),
@@ -129,6 +134,16 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
             old: old.length,
           })}
         </Typography>
+        {state.boot && (
+          <Typography variant="body2" sx={{ mb: 1 }}
+            color={state.boot.update_refused ? 'error' : 'text.primary'}>
+            {t('cleanup.bootSpace', '/boot: {{percent}}% used, {{free}} MiB free.', {
+              percent: state.boot.percent,
+              free: Math.floor(state.boot.free / 1048576),
+            })}
+            {state.boot.update_refused && ` ${t('cleanup.bootFull', 'Too little for a kernel update: remove an old kernel first.')}`}
+          </Typography>
+        )}
         {state.protected.length > 0 && (
           <Stack direction="row" spacing={1} sx={{ mb: 1, flexWrap: 'wrap', rowGap: 1 }}>
             {state.protected.map((p) => (
@@ -164,6 +179,16 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
             onClick={() => void act(() => packageCleanupService.plan(hostId))}>
             {t('cleanup.plan', 'Plan cleanup')}
           </Button>
+          {latest && (latest.reinstallable ?? []).length > 0 && (
+            <Button size="small" disabled={busy || waiting}
+              onClick={() => void act(async () => {
+                await packageCleanupService.reinstall(hostId, latest.id);
+                setNotice(t('cleanup.reinstallQueued', 'Install queued for the packages this cleanup removed.'));
+                return latest;
+              })}>
+              {t('cleanup.reinstall', 'Reinstall what was removed')}
+            </Button>
+          )}
           {plan && plan.packages.length > 0 && (
             <Button size="small" color="warning" disabled={busy || waiting}
               onClick={() => void act(() => packageCleanupService.apply(hostId, plan.packages.map((p) => p.name)))}>

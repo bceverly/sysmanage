@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "Sono selezionati tutti i {{count}} aggiornamenti di ogni pagina.",
     "clearSelection": "Cancella selezione",
     "waiting": {
-      "behind": "[MANCANTE: updates.waiting.behind]",
-      "behindSince": "[MANCANTE: updates.waiting.behindSince]",
+      "behind": "In attesa che {{task}} si concluda su questo host.",
+      "behindSince": "In attesa di {{task}} (in esecuzione da {{time}}) per completarsi su questo host.",
       "installing": "Installazione",
       "installingHint": "Questo host sta installando aggiornamenti al momento.",
       "label": "In attesa",
@@ -5768,7 +5768,11 @@
       "clearError": "Impossibile cancellare l'elenco dei processi.",
       "paused": "{{service}} sospeso per {{seconds}} s",
       "dumpedLive": "{{service}} salvato come dump coerente mentre continuava a funzionare (i suoi file di dati in uso non si possono copiare in sicurezza, quindi sono esclusi)",
-      "pauseFailed": "Impossibile sospendere o riprendere {{service}}: {{message}}"
+      "pauseFailed": "Impossibile sospendere o riprendere {{service}}: {{message}}",
+      "jobLine": "{{action}} su {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} processi. Il più recente: {{job}}",
+      "summary_one": "{{count}} processo: {{job}}",
+      "summary_other": "{{count}} processi. Il più recente: {{job}}"
     },
     "status": {
       "disabled": "Disattivato",
@@ -6083,7 +6087,10 @@
       "tag": "Host con il tag",
       "title": "Criteri per tag",
       "verifyDays": "Verifica con lettura completa ogni (giorni, 0 = disattivata)",
-      "fromController": "Dal controller della federazione"
+      "fromController": "Dal controller della federazione",
+      "summary": "{{count}} politiche di tag; i {{hosts}} host le seguono.",
+      "summary_one": "{{count}} politica di tag; i {{hosts}} host la seguono.",
+      "summary_other": "{{count}} politiche di tag; i {{hosts}} host le seguono."
     },
     "self": {
       "configure": "Configura il backup di questo host"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} installato via PXE su {{mac}} come {{name}}",
       "restoreToWhat": "L'intero {{snapshot}} sopra ogni file di {{target}}",
       "thenShutdown": "(poi il vecchio host viene spento)",
-      "thenWipe": "(poi il vecchio host viene cancellato via PXE)"
+      "thenWipe": "(poi il vecchio host viene cancellato via PXE)",
+      "summaryOff": "Le operazioni di ripristino non richiedono un secondo approvatore.",
+      "summaryOn": "È necessario un secondo approvatore per le operazioni di ripristino che coinvolgono i file dell'host.",
+      "summaryWaiting": "{{count}} in attesa",
+      "summaryWaiting_one": "{{count}} in attesa",
+      "summaryWaiting_other": "{{count}} in attesa"
     },
     "hold": {
       "button": "Blocco legale",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "La trattenuta non poteva essere rilasciata.",
       "released": "Rilasciata da {{who}} {{when}}",
       "snapshot": "Snapshot",
-      "title": "Poni una trattenuta legale su uno snapshot di {{host}}"
+      "title": "Poni una trattenuta legale su uno snapshot di {{host}}",
+      "summary": "{{count}} in attesa di eliminazione; ogni operazione di potatura conserva i loro snapshot.",
+      "summary_one": "{{count}} in attesa di eliminazione; ogni operazione di potatura conserva il suo snapshot.",
+      "summary_other": "{{count}} in attesa di eliminazione; ogni operazione di potatura conserva i loro snapshot."
     },
     "targets": {
       "add": "Aggiungi un altro target",
@@ -6364,7 +6379,10 @@
       "unsigned": "Ripristina anche da snapshot non firmati",
       "where": "Dove ripristinare",
       "confirmRebuild": "Capisco che ogni host viene reinstallato dal proprio snapshot al prossimo avvio dalla rete",
-      "rebuild": "Ricostruisci ogni host via PXE sulla propria macchina"
+      "rebuild": "Ricostruisci ogni host via PXE sulla propria macchina",
+      "summary": "{{count}} ripristini di flotta; il più recente, \"{{name}}\", richiesto per {{when}}.",
+      "summary_one": "{{count}} ripristino della flotta, \"{{name}}\", richiesto per {{when}}.",
+      "summary_other": "{{count}} ripristini di flotta; il più recente, \"{{name}}\", richiesto per {{when}}."
     },
     "cloudCopy": {
       "accessKey": "ID chiave di accesso",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Ripristina su",
       "restoreOntoHelp": "Un altro host quando l'host di archiviazione e il suo pool sono persi: la macchina reinstallata.",
       "ownHost": "L'host di archiviazione della copia",
-      "datasetsSummary": "Dataset: {{n}}"
+      "datasetsSummary": "Dataset: {{n}}",
+      "lockOffText": "Il blocco oggetto è disattivato sul bucket, quindi la copia può essere eliminata o sovrascritta.",
+      "overdueText": "La copia cloud è scaduta; l'ultimo upload valido è stato {{when}}.",
+      "summary": "{{count}} copie cloud, {{size}} memorizzate; l'upload più recente valido è {{when}}.",
+      "summary_one": "{{count}} copia cloud, {{size}} memorizzata; l'ultimo upload valido è {{when}}.",
+      "summary_other": "{{count}} copie cloud, {{size}} memorizzate; l'upload più recente valido è {{when}}."
     },
     "clone": {
       "loadFailed": "Impossibile caricare ciò che si può clonare.",
@@ -6484,6 +6507,7 @@
       "memory": "Memoria (MiB)",
       "vcpus": "CPU virtuali (vCPUs)",
       "sizeHelp": "Lascia vuoti memoria e vCPUs per usare la quota propria dello snapshot: al massimo 8 GiB e 4 vCPUs, mai più di quanto avesse l'host. I dischi sono dimensionati in base a ciò che contiene lo snapshot.",
+      "hypervisorCap": "Qualunque cosa venga richiesta, la copia riceve al massimo metà della memoria dell'host hypervisor e non più vCPUs di quante ne abbia.",
       "network": "Rete",
       "networkHelp": "Una rete libvirt sull'host hypervisor, oppure bridge:NAME. Da lì il nuovo host deve raggiungere l'host di archiviazione e SysManage.",
       "start": "Clona",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "In attesa che la macchina si avvii dalla rete",
       "wipeRebooting": "Riavvio in PXE",
       "wipeRefused": "Non cancellato",
-      "wiping": "Cancellazione in corso"
+      "wiping": "Cancellazione in corso",
+      "summary": "{{count}} operazioni di recupero, {{running}} in corso.",
+      "summary_one": "{{count}} operazione di recupero, {{running}} in corso.",
+      "summary_other": "{{count}} operazioni di recupero, {{running}} in corso."
     },
     "recovery": {
       "afterHelp": "Eseguito solo dopo che il nuovo host ha completato il ripristino e ha comunicato con il server. Il nuovo host non prende mai l'indirizzo di questo host finché questo host è attivo.",
@@ -6616,6 +6643,29 @@
         "unknown": "Utilizzo non ancora segnalato"
       },
       "usage": "{{used}} di {{quota}} ({{percent}}%)"
+    },
+    "attention": {
+      "hideDetails": "Nascondi dettagli",
+      "needsAttention": "Richiede attenzione: {{count}}",
+      "showDetails": "Mostra dettagli",
+      "needsAttention_one": "Richiede attenzione: {{count}}",
+      "needsAttention_other": "Richiede attenzione: {{count}}"
+    },
+    "overview": {
+      "allClear": "Nessuna attenzione è necessaria: ogni host sta eseguendo il backup, lo storage è in buona salute e non c'è nulla in attesa per te.",
+      "flagged": "{{count}} richiede un'ispezione",
+      "open": "Apri {{tab}}",
+      "server": "Questo server SysManage",
+      "flagged_one": "{{count}} ha bisogno di un'occhiata",
+      "flagged_other": "{{count}} richiede un'ispezione"
+    },
+    "tabs": {
+      "cloud": "Dati cloud",
+      "hosts": "Hosts",
+      "jobs": "Lavori",
+      "overview": "Panoramica",
+      "restores": "Ripristini",
+      "storage": "Archiviazione"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Attiva",
       "unreadable": "Note che non è stato possibile leggere da iCloud: {{n}}. Un'esportazione da un Mac (Modifica, Da un Mac) può recuperarle.",
       "wrongPlatform": "Il sistema operativo dell'host di archiviazione non può eseguire questa funzione."
-    }
+    },
+    "never": "Mai",
+    "noAccounts": "Non ci sono ancora account iCloud.",
+    "summary": "{{count}} account iCloud; il download più recente è {{when}}.",
+    "summary_one": "{{count}} account iCloud; l'ultimo download è stato {{when}}.",
+    "summary_other": "{{count}} account iCloud; il download più recente è {{when}}."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(kernel vecchio {{kernel}})",
       "unneeded": "(non più necessario)",
-      "componentStore": "Archivio dei componenti Windows: file di aggiornamento obsoleti"
+      "componentStore": "Archivio dei componenti Windows: file di aggiornamento obsoleti",
+      "snapRevision": "(versione precedente di snap, conservata per il ripristino di snap)"
     },
     "plan": "Pianifica pulizia",
     "apply": "Rimuovi i pacchetti elencati ({{n}})",
-    "agentNeeds": "Mantenuto perché necessario per SysManage: {{names}}"
+    "agentNeeds": "Mantenuto perché necessario per SysManage: {{names}}",
+    "reinstall": "Reinstalla ciò che è stato rimosso",
+    "reinstallQueued": "Installazione in coda per i pacchetti rimossi da questa pulizia.",
+    "bootFull": "Troppo poco spazio per un aggiornamento del kernel: rimuovere prima un vecchio kernel.",
+    "bootSpace": "/boot: {{percent}}% utilizzato, {{free}} MiB liberi."
   },
   "bootUnlock": {
     "many": "Questi host chiedono una passphrase all'avvio e restano irraggiungibili finché qualcuno non la digita alla console:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "un host non ha trovato i file di avvio di un kernel conservato dopo la pulizia",
       "failures": "troppe pulizie in questa flotta non sono riuscite",
-      "notReporting": "un host ha smesso di inviare report dopo la pulizia"
+      "notReporting": "un host ha smesso di inviare report dopo la pulizia",
+      "nothingCleaned": "nessun host in questa flotta è stato pulito (ogni piano è stato rifiutato o non supportato), quindi non ha dimostrato nulla"
     },
     "haltedBecause": "Interrotto: {{reason}} ({{hosts}}). Nulla viene più rimosso finché qualcuno non lo riprende o lo annulla.",
     "host": {

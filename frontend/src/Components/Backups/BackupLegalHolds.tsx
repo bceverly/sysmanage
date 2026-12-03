@@ -19,7 +19,6 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -33,6 +32,7 @@ import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { BackupSnapshot, getSnapshots } from '../../Services/backups';
 import { LegalHold, getLegalHolds, placeLegalHold, releaseLegalHold } from '../../Services/backupLegalHold';
 import { apiDetail, formatTime } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 /** "Legal hold" on a host's backup card: pick a snapshot, say whose and why. */
 export const LegalHoldButton: React.FC<{ hostId: string; fqdn: string; onPlaced?: () => void }> = ({
@@ -130,9 +130,11 @@ const BackupLegalHoldsCard: React.FC<{ canManage: boolean; refreshKey?: number }
     }
   };
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }} data-testid="backup-legal-holds">
-      <Typography variant="h6" sx={{ mb: 1 }}>{t('backups.hold.cardTitle', 'Legal holds')}</Typography>
-      {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+    <div data-testid="backup-legal-holds">
+    <AttentionCard id="legal-holds" title={t('backups.hold.cardTitle', 'Legal holds')}
+      summary={t('backups.hold.summary', '{{count}} holds in force; every prune keeps their snapshots.',
+        { count: holds.filter((h) => !h.released_at).length })}
+      items={error ? [{ key: 'error', severity: 'error', text: error }] : []}>
       <Table size="small">
         <TableHead>
           <TableRow>
@@ -163,7 +165,8 @@ const BackupLegalHoldsCard: React.FC<{ canManage: boolean; refreshKey?: number }
           ))}
         </TableBody>
       </Table>
-    </Paper>
+    </AttentionCard>
+    </div>
   );
 };
 

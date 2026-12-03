@@ -47,6 +47,7 @@ const DATA: FleetReadiness = {
 };
 
 beforeEach(() => {
+  localStorage.clear();
   vi.mocked(useModuleLicensed).mockReturnValue(true);
   vi.mocked(getReadiness).mockResolvedValue(DATA);
   vi.mocked(setRpo).mockReset();
@@ -66,7 +67,7 @@ test("hosts needing a look first, every host on request", async () => {
   expect(screen.getByText("never proven")).toBeInTheDocument();
   expect(screen.getByText("10 h ago / 48 h")).toBeInTheDocument();
   expect(screen.queryByText("db.lan")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByText("Show every host"));
+  fireEvent.click(screen.getByRole("button", { name: "Show details" }));
   expect(screen.getByText("db.lan")).toBeInTheDocument();
 });
 

@@ -25,7 +25,6 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -45,6 +44,7 @@ import {
 } from '../../Services/backupFleetRestore';
 import { getRebuildOptions } from '../../Services/backupRecovery';
 import { apiDetail, formatTime } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 interface HostOption {
   host_id: string;
@@ -84,6 +84,10 @@ const hostColor = (status: string): 'success' | 'error' | 'warning' | 'default' 
   if (status === 'running') return 'info';
   return 'default';
 };
+
+/** A job under way or waiting, or one in which a host failed. */
+const needsLook = (job: FleetRestore): boolean =>
+  job.status === 'running' || job.status === 'awaiting_approval' || Number(job.counts.failed ?? 0) > 0;
 
 const NewFleetRestoreDialog: React.FC<{
   hosts: HostOption[];
@@ -281,63 +285,76 @@ const BackupFleetRestoresCard: React.FC<{ canRestore: boolean; hosts: HostOption
       setError(apiDetail(err, t('backups.fleet.cancelFailed', 'The fleet restore could not be canceled.')));
     }
   };
+  const table = (rows: FleetRestore[]) => (
+    <Table size="small">
+      <TableHead>
+        <TableRow>
+          <TableCell>{t('backups.fleet.name', 'Name')}</TableCell>
+          <TableCell>{t('backups.fleet.state', 'State')}</TableCell>
+          <TableCell>{t('backups.fleet.progress', 'Hosts')}</TableCell>
+          <TableCell>{t('backups.fleet.asked', 'Asked for')}</TableCell>
+          <TableCell />
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((j) => (
+          <TableRow key={j.id}>
+            <TableCell>{j.name}</TableCell>
+            <TableCell>{jobStatusLabel(t, j.status)}</TableCell>
+            <TableCell>
+              <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+                {Object.entries(j.counts).map(([status, n]) => (
+                  <Chip key={status} size="small" color={hostColor(status)}
+                    label={`${hostStatusLabel(t, status)}: ${n}`} />
+                ))}
+              </Stack>
+            </TableCell>
+            <TableCell>{j.created_by}, {formatTime(j.created_at)}</TableCell>
+            <TableCell align="right">
+              <Button size="small" onClick={() => setShowing(j.id)}>{t('backups.fleet.details', 'Hosts')}</Button>
+              {(j.status === 'running' || j.status === 'awaiting_approval') && (
+                <Button size="small" color="warning" onClick={() => cancel(j.id)}>
+                  {t('backups.fleet.cancel', 'Cancel')}
+                </Button>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+  // Jobs under way, or with a host that failed, stay in view; finished
+  // clean ones fold away.
+  const live = jobs.filter(needsLook);
+  const done = jobs.filter((j) => !needsLook(j));
+  const failed = live.some((j) => Number(j.counts.failed ?? 0) > 0);
+  const summary = jobs.length === 0
+    ? t('backups.fleet.none', 'No fleet restores yet.')
+    : t('backups.fleet.summary', '{{count}} fleet restores; the newest, "{{name}}", asked for {{when}}.',
+      { count: jobs.length, name: jobs[0].name, when: formatTime(jobs[0].created_at) });
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }} data-testid="backup-fleet-restores">
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-        <Typography variant="h6">{t('backups.fleet.cardTitle', 'Fleet restores')}</Typography>
-        <Button size="small" variant="outlined" onClick={() => setCreating(true)} disabled={hosts.length === 0}>
-          {t('backups.fleet.new', 'New fleet restore')}
-        </Button>
-      </Stack>
-      {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-      {jobs.length === 0 ? (
-        <Typography variant="body2" color="text.secondary">
-          {t('backups.fleet.none', 'No fleet restores yet.')}
-        </Typography>
-      ) : (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t('backups.fleet.name', 'Name')}</TableCell>
-              <TableCell>{t('backups.fleet.state', 'State')}</TableCell>
-              <TableCell>{t('backups.fleet.progress', 'Hosts')}</TableCell>
-              <TableCell>{t('backups.fleet.asked', 'Asked for')}</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {jobs.map((j) => (
-              <TableRow key={j.id}>
-                <TableCell>{j.name}</TableCell>
-                <TableCell>{jobStatusLabel(t, j.status)}</TableCell>
-                <TableCell>
-                  <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
-                    {Object.entries(j.counts).map(([status, n]) => (
-                      <Chip key={status} size="small" color={hostColor(status)}
-                        label={`${hostStatusLabel(t, status)}: ${n}`} />
-                    ))}
-                  </Stack>
-                </TableCell>
-                <TableCell>{j.created_by}, {formatTime(j.created_at)}</TableCell>
-                <TableCell align="right">
-                  <Button size="small" onClick={() => setShowing(j.id)}>{t('backups.fleet.details', 'Hosts')}</Button>
-                  {(j.status === 'running' || j.status === 'awaiting_approval') && (
-                    <Button size="small" color="warning" onClick={() => cancel(j.id)}>
-                      {t('backups.fleet.cancel', 'Cancel')}
-                    </Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
+    <div data-testid="backup-fleet-restores">
+      <AttentionCard id="fleet-restores" title={t('backups.fleet.cardTitle', 'Fleet restores')}
+        actions={(
+          <Button size="small" variant="outlined" onClick={() => setCreating(true)} disabled={hosts.length === 0}>
+            {t('backups.fleet.new', 'New fleet restore')}
+          </Button>
+        )}
+        summary={summary} flag={{ count: live.length, severity: failed ? 'error' : 'warning' }}
+        attention={(
+          <>
+            {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+            {live.length > 0 && table(live)}
+          </>
+        )}>
+        {done.length > 0 && table(done)}
+      </AttentionCard>
       {creating && (
         <NewFleetRestoreDialog hosts={hosts} onClose={() => setCreating(false)}
           onCreated={() => { setCreating(false); void load(); }} />
       )}
       {showing && <FleetRestoreDetail id={showing} onClose={() => setShowing(null)} />}
-    </Paper>
+    </div>
   );
 };
 

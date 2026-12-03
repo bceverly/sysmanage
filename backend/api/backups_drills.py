@@ -132,6 +132,14 @@ def run_drill(
         raise HTTPException(
             status_code=409, detail=_("A drill of this host is running")
         )
+    if drills.hypervisor_busy(db, row.hypervisor_host_id):
+        # One drill per hypervisor: a second copy beside the first could
+        # starve it (two started at once on autoupd-lab, 2026-12-03).
+        raise HTTPException(
+            status_code=409,
+            detail=_("Another drill is running on this host's hypervisor; "
+                     "start this one when it finishes"),
+        )  # fmt: skip
     rec = drills.start(db, eng, row, jobs.now(), actor=current_user.userid)
     _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
            "Restore drill started", {"recovery_id": str(rec.id) if rec else None})  # fmt: skip

@@ -19,7 +19,7 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => value };
 });
 vi.mock("../../Services/packageCleanup", () => ({
-  packageCleanupService: { state: vi.fn(), plan: vi.fn(), apply: vi.fn() },
+  packageCleanupService: { state: vi.fn(), plan: vi.fn(), apply: vi.fn(), reinstall: vi.fn() },
 }));
 
 import { packageCleanupService } from "../../Services/packageCleanup";
@@ -93,4 +93,41 @@ test("names what was kept for SysManage and the Windows component store", async 
   render(<HostCleanupCard hostId="h1" />);
   expect(await screen.findByText(/Windows component store: superseded update files/)).toBeTruthy();
   expect(screen.getByText(/Kept because SysManage needs them: sudo, py311-yaml/)).toBeTruthy();
+});
+
+// 27.8 S3: what a cleanup removed can be put back in one click.
+test("reinstalls what the last cleanup removed", async () => {
+  svc.state.mockResolvedValue(state({ runs: [run({
+    mode: "apply", status: "done", reinstallable: ["libfoo1", "linux-image-6.8.0-94-generic"],
+  })] }));
+  svc.reinstall.mockResolvedValue({ packages: ["libfoo1"] });
+  render(<HostCleanupCard hostId="h1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Reinstall what was removed" }));
+  await waitFor(() => expect(svc.reinstall).toHaveBeenCalledWith("h1", "r1"));
+  expect(await screen.findByText(/Install queued for the packages this cleanup removed/)).toBeTruthy();
+});
+
+test("offers no reinstall when nothing was removed", async () => {
+  svc.state.mockResolvedValue(state({ runs: [run({ mode: "apply", status: "refused", reinstallable: [] })] }));
+  render(<HostCleanupCard hostId="h1" />);
+  await screen.findByText(/Refused/);
+  expect(screen.queryByRole("button", { name: "Reinstall what was removed" })).toBeNull();
+});
+
+// 27.8 S2: a separate /boot is where old kernels run out of room first.
+test("shows a separate /boot and says when it is too full for a kernel update", async () => {
+  svc.state.mockResolvedValue(state({
+    boot: { mount: "/boot", percent: 91.5, free: 200 * 1048576, total: 2048 * 1048576, update_refused: true },
+  }));
+  render(<HostCleanupCard hostId="h1" />);
+  expect(await screen.findByText(/\/boot: 91.5% used, 200 MiB free/)).toBeTruthy();
+  expect(screen.getByText(/Too little for a kernel update/)).toBeTruthy();
+});
+
+test("names an earlier snap revision as one", async () => {
+  svc.state.mockResolvedValue(state({ runs: [run({
+    packages: [{ name: "snap:lxd@33110", kernel: null, reason: "snap_revision" }],
+  })] }));
+  render(<HostCleanupCard hostId="h1" />);
+  expect(await screen.findByText(/lxd@33110 \(earlier snap revision/)).toBeTruthy();
 });

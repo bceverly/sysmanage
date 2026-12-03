@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "Todas as {{count}} atualizações de todas as páginas estão selecionadas.",
     "clearSelection": "Limpar seleção",
     "waiting": {
-      "behind": "[FALTANTE:updates.esperando.atrasado]",
-      "behindSince": "[FALTANTE:updates.esperando.atrasadoDesde]",
+      "behind": "Esperando por {{task}} terminar neste host.",
+      "behindSince": "Esperando por {{task}} (em execução desde {{time}}) terminar neste host.",
       "installing": "Instalando",
       "installingHint": "Este host está instalando atualizações agora.",
       "label": "Esperando",
@@ -5768,7 +5768,11 @@
       "clearError": "Não foi possível limpar a lista de tarefas.",
       "paused": "{{service}} pausado por {{seconds}} s",
       "dumpedLive": "{{service}} copiado como um dump consistente enquanto continuava em execução (seus arquivos de dados em uso não podem ser copiados com segurança, por isso ficam de fora)",
-      "pauseFailed": "Não foi possível pausar ou retomar {{service}}: {{message}}"
+      "pauseFailed": "Não foi possível pausar ou retomar {{service}}: {{message}}",
+      "jobLine": "{{action}} em {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} tarefas. Mais recente: {{job}}",
+      "summary_one": "{{count}} tarefa: {{job}}",
+      "summary_other": "{{count}} tarefas. Mais recente: {{job}}"
     },
     "status": {
       "disabled": "Desativado",
@@ -6083,7 +6087,10 @@
       "tag": "Hosts com o marcador",
       "title": "Políticas por marcador",
       "verifyDays": "Verificação com leitura completa a cada (dias, 0 = desativada)",
-      "fromController": "Do controlador de federação"
+      "fromController": "Do controlador de federação",
+      "summary": "{{count}} políticas de tag; {{hosts}} hosts as seguem.",
+      "summary_one": "{{count}} política de tag; {{hosts}} hosts a seguem.",
+      "summary_other": "{{count}} políticas de tag; {{hosts}} hosts as seguem."
     },
     "self": {
       "configure": "Configurar o backup deste host"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} instalado via PXE em {{mac}} como {{name}}",
       "restoreToWhat": "Todo o {{snapshot}} sobre todos os arquivos de {{target}}",
       "thenShutdown": "(depois o host antigo é desligado)",
-      "thenWipe": "(depois o host antigo é apagado via PXE)"
+      "thenWipe": "(depois o host antigo é apagado via PXE)",
+      "summaryOff": "Restaurações não precisam de um segundo aprovador.",
+      "summaryOn": "Um segundo aprovador é necessário para restaurações que afetam arquivos do próprio host.",
+      "summaryWaiting": "{{count}} aguardando.",
+      "summaryWaiting_one": "{{count}} aguardando.",
+      "summaryWaiting_other": "{{count}} aguardando."
     },
     "hold": {
       "button": "Bloqueio legal",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "O bloqueio não pôde ser liberado.",
       "released": "Liberado por {{who}} {{when}}",
       "snapshot": "Snapshot",
-      "title": "Colocar um bloqueio legal em um snapshot de {{host}}"
+      "title": "Colocar um bloqueio legal em um snapshot de {{host}}",
+      "summary": "{{count}} em vigor; cada poda mantém seus instantâneos.",
+      "summary_one": "{{count}} em vigor; cada poda mantém seu instantâneo.",
+      "summary_other": "{{count}} em vigor; cada poda mantém seus instantâneos."
     },
     "targets": {
       "add": "Adicionar outro destino",
@@ -6364,7 +6379,10 @@
       "unsigned": "Restaurar de instantâneos não assinados também",
       "where": "Restaurar para",
       "confirmRebuild": "Eu entendo que cada host é reinstalado a partir do seu instantâneo na próxima vez que inicializar pela rede",
-      "rebuild": "Reconstruir cada host via PXE em sua própria máquina"
+      "rebuild": "Reconstruir cada host via PXE em sua própria máquina",
+      "summary": "{{count}} restaurações de frota; a mais recente, \"{{name}}\", solicitou {{when}}.",
+      "summary_one": "{{count}} restauração de frota, \"{{name}}\", solicitou {{when}}.",
+      "summary_other": "{{count}} restaurações de frota; a mais recente, \"{{name}}\", solicitou {{when}}."
     },
     "cloudCopy": {
       "accessKey": "ID da chave de acesso",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Restaurar em",
       "restoreOntoHelp": "Outro host quando o host de armazenamento e o seu pool foram perdidos: a máquina reinstalada.",
       "ownHost": "O host de armazenamento da cópia",
-      "datasetsSummary": "Conjuntos de dados: {{n}}"
+      "datasetsSummary": "Conjuntos de dados: {{n}}",
+      "lockOffText": "O bloqueio de objeto está desativado na bucket, então a cópia pode ser excluída ou sobrescrita.",
+      "overdueText": "A cópia em nuvem está atrasada; o último upload bem-sucedido foi {{when}}.",
+      "summary": "{{count}} cópias em nuvem, {{size}} armazenadas; o upload mais recente bem-sucedido é {{when}}.",
+      "summary_one": "{{count}} cópia em nuvem, {{size}} armazenada; o último upload bem-sucedido foi {{when}}.",
+      "summary_other": "{{count}} cópias em nuvem, {{size}} armazenadas; o upload mais recente bem-sucedido é {{when}}."
     },
     "clone": {
       "loadFailed": "Não foi possível carregar o que pode ser clonado.",
@@ -6484,6 +6507,7 @@
       "memory": "Memória (MiB)",
       "vcpus": "CPUs virtuais (vCPUs)",
       "sizeHelp": "Deixe a memória e as vCPUs vazias para usar a parcela própria do instantâneo: no máximo 8 GiB e 4 vCPUs, nunca mais do que o host tinha. Os discos são dimensionados pelo que o instantâneo contém.",
+      "hypervisorCap": "Seja qual for o pedido, a cópia recebe no máximo metade da memória do host hipervisor e não mais vCPUs do que ele tem.",
       "network": "Rede",
       "networkHelp": "Uma rede libvirt no host hipervisor, ou bridge:NAME. A partir dela, o novo host precisa alcançar o host de armazenamento e o SysManage.",
       "start": "Clonar",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "Aguardando a máquina inicializar pela rede",
       "wipeRebooting": "Reinicializando em PXE",
       "wipeRefused": "Não apagado",
-      "wiping": "Sendo apagado"
+      "wiping": "Sendo apagado",
+      "summary": "{{count}} recuperações, {{running}} em andamento.",
+      "summary_one": "{{count}} recuperação, {{running}} em andamento.",
+      "summary_other": "{{count}} recuperações, {{running}} em andamento."
     },
     "recovery": {
       "afterHelp": "Feito somente depois que o novo host tiver restaurado e se reportado. O novo host nunca assume o endereço deste host enquanto este host estiver ativo.",
@@ -6616,6 +6643,29 @@
         "unknown": "Uso ainda não informado"
       },
       "usage": "{{used}} de {{quota}} ({{percent}}%)"
+    },
+    "attention": {
+      "hideDetails": "Ocultar detalhes",
+      "needsAttention": "Precisa de atenção: {{count}}",
+      "showDetails": "Exibir detalhes",
+      "needsAttention_one": "Precisa de atenção: {{count}}",
+      "needsAttention_other": "Precisa de atenção: {{count}}"
+    },
+    "overview": {
+      "allClear": "Nada precisa de atenção: todos os hosts estão fazendo backup, o armazenamento está saudável e nada está esperando por você.",
+      "flagged": "{{count}} precisa de uma verificação",
+      "open": "Abrir {{tab}}",
+      "server": "Este servidor SysManage",
+      "flagged_one": "{{count}} precisa de atenção",
+      "flagged_other": "{{count}} precisa de uma verificação"
+    },
+    "tabs": {
+      "cloud": "Dados em nuvem",
+      "hosts": "Hosts",
+      "jobs": "Tarefas",
+      "overview": "Visão geral",
+      "restores": "Restauros",
+      "storage": "Armazenamento"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Ativar",
       "unreadable": "Notas que não puderam ser lidas do iCloud: {{n}}. Uma exportação de um Mac (Editar, De um Mac) pode trazê-las.",
       "wrongPlatform": "O sistema operacional do host de armazenamento não pode executar isso."
-    }
+    },
+    "never": "nunca",
+    "noAccounts": "Nenhuma conta iCloud ainda configurada.",
+    "summary": "{{count}} contas iCloud; o download mais recente é {{when}}.",
+    "summary_one": "{{count}} conta iCloud; o último download foi {{when}}.",
+    "summary_other": "{{count}} contas iCloud; o download mais recente é {{when}}."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(kernel antigo {{kernel}})",
       "unneeded": "(não é mais necessário)",
-      "componentStore": "Armazém de componentes do Windows: arquivos de atualização substituídos"
+      "componentStore": "Armazém de componentes do Windows: arquivos de atualização substituídos",
+      "snapRevision": "(revisão anterior do snap, mantida para reversão de snap)"
     },
     "plan": "Planejar limpeza",
     "apply": "Remover os pacotes listados ({{n}})",
-    "agentNeeds": "Mantidos porque o SysManage precisa deles: {{names}}"
+    "agentNeeds": "Mantidos porque o SysManage precisa deles: {{names}}",
+    "reinstall": "Reinstalar o que foi removido",
+    "reinstallQueued": "Instalação enfileirada para os pacotes removidos por esta limpeza.",
+    "bootFull": "Muito pouco espaço para uma atualização do kernel: remova um kernel antigo primeiro.",
+    "bootSpace": "/boot: {{percent}}% usado, {{free}} MiB livres."
   },
   "bootUnlock": {
     "many": "Esses hosts solicitam uma frase de senha ao iniciar, e permanecem inativos até que alguém a digite no console:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "um host não encontrou os arquivos de inicialização de um kernel que mantém após a limpeza",
       "failures": "falharam limpezas demais nesta frota",
-      "notReporting": "um host parou de se reportar depois da limpeza"
+      "notReporting": "um host parou de se reportar depois da limpeza",
+      "nothingCleaned": "nenhum host nesta frota foi limpo (toda plan foi recusada ou não suportada), então isso provou nada"
     },
     "haltedBecause": "Interrompida: {{reason}} ({{hosts}}). Nada mais é removido até que alguém a retome ou a cancele.",
     "host": {

@@ -175,7 +175,8 @@ describe("Backups page", () => {
   });
 
   test("shows the target, the seal warning, versions and the not-equipped reasons", async () => {
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    localStorage.setItem("sysmanage.backups.card.recent-jobs", "1");
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Not sealed (no immutable copies)")).toBeInTheDocument();
     expect(screen.getByText(/restate versions in use/)).toHaveTextContent("2.0.0.0");
     expect(screen.getByText("Upgrade restate")).toBeInTheDocument();
@@ -189,7 +190,7 @@ describe("Backups page", () => {
       hosts: [host({ reach: { reachable: false, address: "192.168.4.10", port: 2049,
         storage_fqdn: "nas", error: "timed out", checked_at: "2026-10-30T12:00:00" } })],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     // Check again leads; Restore files waits in the menu, switched off.
     expect(await screen.findByRole("button", { name: "Check again" })).toBeEnabled();
     await openMore("web.lab");
@@ -208,14 +209,14 @@ describe("Backups page", () => {
       })],
       counts: { running: 1 },
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect((await screen.findAllByText("Backing up")).length).toBeGreaterThan(0);
     expect(screen.queryByText("Failed")).not.toBeInTheDocument();
   });
 
   test("the policy dialog saves leave-out and keep path patterns, one per line", async () => {
     vi.mocked(savePolicy).mockResolvedValue(policy);
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     await openMore("bare.lab");
     fireEvent.click(menuItem("Configure"));
     fireEvent.change(screen.getByLabelText("Leave out (one path pattern per line)"), {
@@ -246,7 +247,7 @@ describe("Backups page", () => {
       requested: 2, started: 1, waiting: 1,
       skipped: [{ host_id: "h4", fqdn: "db.lab", reason: "running" }],
     });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     const all = await screen.findByLabelText("Select every host that can be backed up or equipped now");
     // busy.lab is already backing up: it cannot be picked
     expect(screen.getByLabelText("Select busy.lab")).toBeDisabled();
@@ -264,7 +265,7 @@ describe("Backups page", () => {
                      policy: null, equip: null, equip_blocker: null })],
     }));
     vi.mocked(equipBackup).mockResolvedValue({ command_id: "c1", equip: null });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByText("Equip for backup"));
     await waitFor(() => expect(equipBackup).toHaveBeenCalledWith("h1"));
     expect(await screen.findByText("Installing restate; this can take a few minutes.")).toBeInTheDocument();
@@ -276,7 +277,7 @@ describe("Backups page", () => {
                      policy: null, equip_blocker: "not_applicable" })],
     }));
     vi.mocked(recheckBackup).mockResolvedValue({ command_id: "c2" });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     // no package for this system: no Equip button, but a way forward
     expect(await screen.findByText("Install restate by hand on this system (build it from source)")).toBeInTheDocument();
     expect(screen.queryByText("Equip for backup")).not.toBeInTheDocument();
@@ -297,7 +298,7 @@ describe("Backups page", () => {
                         requested_at: "2026-10-27T10:00:00", finished_at: "2026-10-27T10:01:00" } }),
       ],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Equipping: installing restate...")).toBeInTheDocument();
     // One line in the status cell; the full story is its tooltip.
     expect(screen.getByText(
@@ -313,7 +314,7 @@ describe("Backups page", () => {
         host({ host_id: "h2", fqdn: "db.lab", status: "overdue", capture_held: true }),
       ],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect((await screen.findAllByText("Waiting for window")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("The next backup waits for this host's maintenance window")).toHaveLength(1);
   });
@@ -327,7 +328,7 @@ describe("Backups page", () => {
                         requested_at: "2026-10-27T10:00:00", finished_at: null } }),
       ],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText(
       "Waiting for this host's maintenance window to install restate",
     )).toBeInTheDocument();
@@ -343,7 +344,7 @@ describe("Backups page", () => {
       ],
     }));
     vi.mocked(bulkEquipBackup).mockResolvedValue({ requested: 1, started: 1, skipped: [] });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByLabelText("Select every host that can be backed up or equipped now"));
     fireEvent.click(screen.getByText("Equip selected for backup (1)"));
     await waitFor(() => expect(bulkEquipBackup).toHaveBeenCalledWith(["h6"], false));
@@ -359,7 +360,7 @@ describe("Backups page", () => {
       ],
     }));
     vi.mocked(bulkEquipBackup).mockResolvedValue({ requested: 1, started: 1, skipped: [] });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByLabelText("Select every host that can be backed up or equipped now"));
     fireEvent.click(screen.getByText("Repair or upgrade restate (1)"));
     await waitFor(() => expect(bulkEquipBackup).toHaveBeenCalledWith(["h1"], true));
@@ -373,7 +374,7 @@ describe("Backups page", () => {
       ],
     }));
     vi.mocked(bulkSetupBackups).mockResolvedValue({ requested: 1, created: 1, skipped: [] });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByLabelText("Select nopolicy.lab"));
     fireEvent.click(screen.getByText("Set up backups for selected (1)"));
     await waitFor(() => expect(bulkSetupBackups).toHaveBeenCalledWith(["h7"]));
@@ -384,7 +385,7 @@ describe("Backups page", () => {
     vi.mocked(getBackupOverview).mockResolvedValue(overview({
       hosts: [host({ running: run({ action: "capture", status: "running" }) })],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     const box = await screen.findByLabelText(`Select ${host({}).fqdn}`);
     expect(box).toBeDisabled();
     fireEvent.mouseOver(box.closest("span") as HTMLElement);
@@ -395,13 +396,13 @@ describe("Backups page", () => {
     vi.mocked(getBackupOverview).mockResolvedValue(overview({
       hosts: [host({ capture_requested: true })],
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Waiting for a free slot")).toBeInTheDocument();
   });
 
   test("Clear asks first, then clears the job list and reloads it", async () => {
     vi.mocked(clearRuns).mockResolvedValue({ cleared: 1 });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     fireEvent.click(await screen.findByText("Clear list"));
     expect(screen.getByText("Clear the job list?")).toBeInTheDocument();
     expect(clearRuns).not.toHaveBeenCalled();
@@ -421,7 +422,7 @@ describe("Backups page", () => {
       action: "restore", status: "ok",
       result: { files: 1, bytes: 8, plan: ["/home/a/contract.txt"], content_read: false },
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     await openMore("web.lab");
     fireEvent.click(menuItem("Restore files"));
     fireEvent.click(await screen.findByLabelText("This snapshot is not signed. Restore it anyway."));
@@ -431,7 +432,7 @@ describe("Backups page", () => {
 
   test("Back up now queues a capture", async () => {
     vi.mocked(backupNow).mockResolvedValue(run({ action: "capture", status: "queued" }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     // web.lab leads with Back up now; old.lab (cannot run restate yet) keeps
     // it in its menu, switched off.
     const primary = await screen.findByRole("button", { name: "Back up now" });
@@ -459,7 +460,7 @@ describe("Backups page", () => {
     vi.mocked(restoreFiles).mockResolvedValue(
       run({ action: "restore", status: "ok", result: { files: 2, bytes: 10, plan: ["/etc/a"] } }),
     );
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     await openMore("web.lab");
     fireEvent.click(menuItem("Restore files"));
     const preview = await screen.findByText("Preview");
@@ -475,7 +476,7 @@ describe("Backups page", () => {
   });
 
   test("a status chip filters the hosts, and clicking it again shows all", async () => {
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("old.lab")).toBeInTheDocument();
     fireEvent.click(screen.getByText("Backed up: 1"));
     expect(screen.queryByText("old.lab")).not.toBeInTheDocument();
@@ -504,11 +505,12 @@ describe("Backups page", () => {
       hosts: [host({ status: "incomplete", last_capture: incomplete, last_good_capture: incomplete })],
       counts: { incomplete: 1 },
     }));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Files not read: 3")).toBeInTheDocument();
   });
 
   test("a capture's job shows each paused service and a failed pause", async () => {
+    localStorage.setItem("sysmanage.backups.card.recent-jobs", "1");
     const paused = run({ id: "r6", action: "capture", status: "incomplete",
       result: { quiesce: [
         { kind: "postgresql", name: "16-main", paused_at: "2026-10-23T02:00:00Z",
@@ -517,12 +519,13 @@ describe("Backups page", () => {
           resumed_at: "", status: "failed", message: "occ exited 1" },
       ] } });
     vi.mocked(getRuns).mockResolvedValue({ total: 1, runs: [paused] });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Paused postgresql 16-main for 12 s")).toBeInTheDocument();
     expect(screen.getByText("Could not pause or resume nextcloud: occ exited 1")).toBeInTheDocument();
   });
 
   test("a database dumped while it ran is not called paused", async () => {
+    localStorage.setItem("sysmanage.backups.card.recent-jobs", "1");
     // restate 3.0, postgresql.stop=never: nothing stopped, its files left out.
     const live = run({ id: "r7", action: "capture", status: "ok",
       result: { quiesce: [
@@ -530,7 +533,7 @@ describe("Backups page", () => {
           resumed_at: "2026-11-08T02:00:40Z", status: "ok", left_out: true, message: "" },
       ] } });
     vi.mocked(getRuns).mockResolvedValue({ total: 1, runs: [live] });
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("postgresql 16-main backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)"))
       .toBeInTheDocument();
     expect(screen.queryByText(/^Paused postgresql/)).not.toBeInTheDocument();
@@ -538,7 +541,7 @@ describe("Backups page", () => {
 
   test("a load failure is shown", async () => {
     vi.mocked(getBackupOverview).mockRejectedValue(new Error("boom"));
-    render(<MemoryRouter><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Could not load the backups.")).toBeInTheDocument();
   });
 });
@@ -558,3 +561,6 @@ describe("backup labels", () => {
     expect(rows.map(r => r.fqdn)).toEqual(["b", "a"]);
   });
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.removeItem("sysmanage.backups.card.recent-jobs"); localStorage.setItem("sysmanage.backups.card.tag-policies", "1"); localStorage.setItem("sysmanage.backups.card.cloud-copy", "1"); localStorage.setItem("sysmanage.backups.card.approvals", "1"); localStorage.setItem("sysmanage.backups.card.legal-holds", "1"); localStorage.setItem("sysmanage.backups.card.recoveries", "1"); localStorage.setItem("sysmanage.backups.card.fleet-restores", "1"); localStorage.setItem("sysmanage.backups.card.readiness", "1"); });

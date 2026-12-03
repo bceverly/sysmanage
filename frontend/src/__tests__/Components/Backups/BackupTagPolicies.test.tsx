@@ -93,3 +93,6 @@ describe("PolicySource", () => {
     expect(screen.getByText(/follows the tag policy Servers nightly/)).toBeInTheDocument();
   });
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.tag-policies", "1"); });

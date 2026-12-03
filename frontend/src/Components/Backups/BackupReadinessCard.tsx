@@ -22,7 +22,6 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -38,6 +37,7 @@ import {
   FleetReadiness, HostReadiness, READINESS_ORDER, ReadinessState, getReadiness, setRpo,
 } from '../../Services/backupReadiness';
 import { formatTime } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 type ChipColor = 'default' | 'success' | 'warning' | 'error';
 
@@ -119,12 +119,49 @@ function RpoDialog({ row, onClose, onSaved }: Readonly<{
   );
 }
 
+function ReadinessTable({ rows, canManage, onEdit }: Readonly<{
+  rows: HostReadiness[]; canManage: boolean; onEdit: (row: HostReadiness) => void;
+}>) {
+  const { t } = useTranslation();
+  return (
+    <Table size="small">
+      <TableHead>
+        <TableRow>
+          <TableCell>{t('backups.readiness.host', 'Host')}</TableCell>
+          <TableCell>{t('backups.readiness.state', 'Readiness')}</TableCell>
+          <TableCell>{t('backups.readiness.rpo', 'Last good backup / objective')}</TableCell>
+          <TableCell>{t('backups.readiness.rto', 'Expected restore time')}</TableCell>
+          <TableCell>{t('backups.readiness.proof', 'Proof')}</TableCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((row) => (
+          <TableRow key={row.policy_id}>
+            <TableCell>{row.fqdn}</TableCell>
+            <TableCell><Chip size="small" color={COLORS[row.state]} label={readinessLabel(t, row.state)} /></TableCell>
+            <TableCell>
+              {row.rpo.age_hours === null
+                ? t('backups.readiness.noBackup', 'none / {{target}} h', { target: row.rpo.target_hours })
+                : t('backups.readiness.age', '{{age}} h ago / {{target}} h', { age: row.rpo.age_hours, target: row.rpo.target_hours })}
+              {canManage && (
+                <IconButton size="small" aria-label={t('backups.readiness.editRpo', 'Change the recovery point objective')}
+                  onClick={() => onEdit(row)}><EditIcon fontSize="inherit" /></IconButton>
+              )}
+            </TableCell>
+            <TableCell title={basisLabel(t, row.rto.basis)}>{formatDuration(t, row.rto.seconds)}</TableCell>
+            <TableCell>{proofLabel(t, row)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 const BackupReadinessCard: React.FC<{ canManage: boolean; refreshKey?: number }> = ({ canManage, refreshKey }) => {
   const { t } = useTranslation();
   const licensed = useModuleLicensed('backup_ops_engine');
   const [data, setData] = useState<FleetReadiness | null>(null);
   const [editing, setEditing] = useState<HostReadiness | null>(null);
-  const [allShown, setAllShown] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -136,56 +173,33 @@ const BackupReadinessCard: React.FC<{ canManage: boolean; refreshKey?: number }>
   useEffect(() => { if (licensed) void load(); }, [licensed, load, refreshKey]);
 
   if (!licensed || !data || data.hosts.length === 0) return null;
-  const rows = allShown ? data.hosts : data.hosts.filter((h) => h.state !== 'ready');
+  // Hosts that need a look stay in view; the ready ones fold away.
+  const problems = data.hosts.filter((h) => h.state !== 'ready');
+  const ready = data.hosts.filter((h) => h.state === 'ready');
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }} data-testid="backup-readiness">
-      <Typography variant="h6" sx={{ mb: 1 }}>{t('backups.readiness.title', 'Restore readiness')}</Typography>
-      <Stack direction="row" spacing={1} sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
-        {READINESS_ORDER.filter((s) => data.counts[s]).map((s) => (
-          <Chip key={s} color={COLORS[s]} variant="outlined" label={`${readinessLabel(t, s)}: ${data.counts[s]}`} />
-        ))}
-        <Chip variant={allShown ? 'filled' : 'outlined'} onClick={() => setAllShown((v) => !v)}
-          label={allShown ? t('backups.readiness.onlyProblems', 'Only hosts needing a look') : t('backups.readiness.showAll', 'Show every host')} />
-      </Stack>
-      {rows.length === 0 ? (
-        <Alert severity="success">{t('backups.readiness.allReady', 'Every host is ready: backed up within its objective and proven readable.')}</Alert>
-      ) : (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t('backups.readiness.host', 'Host')}</TableCell>
-              <TableCell>{t('backups.readiness.state', 'Readiness')}</TableCell>
-              <TableCell>{t('backups.readiness.rpo', 'Last good backup / objective')}</TableCell>
-              <TableCell>{t('backups.readiness.rto', 'Expected restore time')}</TableCell>
-              <TableCell>{t('backups.readiness.proof', 'Proof')}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.policy_id}>
-                <TableCell>{row.fqdn}</TableCell>
-                <TableCell><Chip size="small" color={COLORS[row.state]} label={readinessLabel(t, row.state)} /></TableCell>
-                <TableCell>
-                  {row.rpo.age_hours === null
-                    ? t('backups.readiness.noBackup', 'none / {{target}} h', { target: row.rpo.target_hours })
-                    : t('backups.readiness.age', '{{age}} h ago / {{target}} h', { age: row.rpo.age_hours, target: row.rpo.target_hours })}
-                  {canManage && (
-                    <IconButton size="small" aria-label={t('backups.readiness.editRpo', 'Change the recovery point objective')}
-                      onClick={() => setEditing(row)}><EditIcon fontSize="inherit" /></IconButton>
-                  )}
-                </TableCell>
-                <TableCell title={basisLabel(t, row.rto.basis)}>{formatDuration(t, row.rto.seconds)}</TableCell>
-                <TableCell>{proofLabel(t, row)}</TableCell>
-              </TableRow>
+    <div data-testid="backup-readiness">
+      <AttentionCard id="readiness" title={t('backups.readiness.title', 'Restore readiness')}
+        summary={(
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }} alignItems="center">
+            {READINESS_ORDER.filter((s) => data.counts[s]).map((s) => (
+              <Chip key={s} color={COLORS[s]} variant="outlined" label={`${readinessLabel(t, s)}: ${data.counts[s]}`} />
             ))}
-          </TableBody>
-        </Table>
-      )}
+            {problems.length === 0 && (
+              <span>{t('backups.readiness.allReady', 'Every host is ready: backed up within its objective and proven readable.')}</span>
+            )}
+          </Stack>
+        )}
+        flag={{ count: problems.length, severity: problems.some((h) => COLORS[h.state] === 'error') ? 'error' : 'warning' }}
+        attention={problems.length > 0
+          ? <ReadinessTable rows={problems} canManage={canManage} onEdit={setEditing} />
+          : undefined}>
+        {ready.length > 0 && <ReadinessTable rows={ready} canManage={canManage} onEdit={setEditing} />}
+      </AttentionCard>
       {editing && (
         <RpoDialog row={editing} onClose={() => setEditing(null)}
           onSaved={() => { setEditing(null); void load(); }} />
       )}
-    </Paper>
+    </div>
   );
 };
 

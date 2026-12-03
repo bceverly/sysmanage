@@ -80,7 +80,7 @@ const staleHosts = (target: BackupTarget, hosts: BackupHost[], code: TargetWarni
     return ids.map(id => names.get(id) ?? id).join(', ');
 };
 
-const warningText = (
+export const warningText = (
     t: TFunction,
     target: BackupTarget,
     hosts: BackupHost[],

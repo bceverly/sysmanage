@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "Alle {{count}} updates op alle pagina's zijn geselecteerd.",
     "clearSelection": "Selectie wissen",
     "waiting": {
-      "behind": "[ONBEKEND:updates.wachten.achter]",
-      "behindSince": "[ONBEKEND:updates.wachten.achterSinds]",
+      "behind": "Wacht op {{task}} om te eindigen op deze host.",
+      "behindSince": "Wacht op {{task}} (aan de slag sinds {{time}}) om te eindigen op deze host.",
       "installing": "Installeren",
       "installingHint": "Deze host installeert nu updates.",
       "label": "Wachten",
@@ -5768,7 +5768,11 @@
       "clearError": "De takenlijst kon niet worden gewist.",
       "paused": "{{service}} {{seconds}} s gepauzeerd",
       "dumpedLive": "{{service}} geback-upt als een consistente dump terwijl het bleef draaien (de actieve gegevensbestanden kunnen niet veilig worden gekopieerd en zijn daarom weggelaten)",
-      "pauseFailed": "Kan {{service}} niet pauzeren of hervatten: {{message}}"
+      "pauseFailed": "Kan {{service}} niet pauzeren of hervatten: {{message}}",
+      "jobLine": "{{action}} op {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} taken. Nieuwste: {{job}}",
+      "summary_one": "{{count}} taak: {{job}}",
+      "summary_other": "{{count}} taken. Nieuwste: {{job}}"
     },
     "status": {
       "disabled": "Uitgeschakeld",
@@ -6083,7 +6087,10 @@
       "tag": "Hosts met het label",
       "title": "Beleid per label",
       "verifyDays": "Volledige leescontrole elke (dagen, 0 = uit)",
-      "fromController": "Vanuit de federatiecontroller"
+      "fromController": "Vanuit de federatiecontroller",
+      "summary": "{{count}} tagbeleid; {{hosts}} hosts volgen het.",
+      "summary_one": "{{count}} tagbeleid; {{hosts}} hosts volgen het.",
+      "summary_other": "{{count}} tagbeleid; {{hosts}} hosts volgen het."
     },
     "self": {
       "configure": "Eigen back-up configureren"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} via PXE geïnstalleerd op {{mac}} als {{name}}",
       "restoreToWhat": "De volledige {{snapshot}} over alle bestanden van {{target}}",
       "thenShutdown": "(daarna wordt de oude host uitgeschakeld)",
-      "thenWipe": "(daarna wordt de oude host via PXE gewist)"
+      "thenWipe": "(daarna wordt de oude host via PXE gewist)",
+      "summaryOff": "Hersteloperaties hebben geen tweede goedkeurder nodig.",
+      "summaryOn": "Een tweede goedkeurder is vereist voor hersteloperaties die bestanden van de host zelf betreffen.",
+      "summaryWaiting": "{{count}} wachtend",
+      "summaryWaiting_one": "{{count}} wachtend",
+      "summaryWaiting_other": "{{count}} wachtend"
     },
     "hold": {
       "button": "Juridische vasthouding",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "De vasthouding kon niet worden vrijgegeven.",
       "released": "Door {{who}} {{when}} vrijgegeven",
       "snapshot": "Snapshot",
-      "title": "Plaats een juridische vasthouding op een snapshot van {{host}}"
+      "title": "Plaats een juridische vasthouding op een snapshot van {{host}}",
+      "summary": "{{count}} in kracht houden; elke pruning houdt hun snapshots.",
+      "summary_one": "{{count}} in kracht houden; elke pruning houdt zijn snapshot.",
+      "summary_other": "{{count}} in kracht houden; elke pruning houdt hun snapshots."
     },
     "targets": {
       "add": "Een ander doel toevoegen",
@@ -6364,7 +6379,10 @@
       "unsigned": "Ook herstellen uit niet-ondertekende snapshots",
       "where": "Herstellen naar",
       "confirmRebuild": "Ik begrijp dat elke host vanuit zijn snapshot opnieuw wordt geïnstalleerd zodra hij de volgende keer via het netwerk opstart",
-      "rebuild": "Elke host via PXE opnieuw opbouwen op zijn eigen machine"
+      "rebuild": "Elke host via PXE opnieuw opbouwen op zijn eigen machine",
+      "summary": "{{count}} vloothersteloperaties; de nieuwste, \"{{name}}\", gevraagd voor {{when}}.",
+      "summary_one": "{{count}} vlootherstel, \"{{name}}\", gevraagd voor {{when}}.",
+      "summary_other": "{{count}} vloothersteloperaties; de nieuwste, \"{{name}}\", gevraagd voor {{when}}."
     },
     "cloudCopy": {
       "accessKey": "Toegangssleutel-ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Herstellen op",
       "restoreOntoHelp": "Een andere host wanneer de opslaghost en zijn pool verloren zijn: de opnieuw geïnstalleerde machine.",
       "ownHost": "De opslaghost van de kopie",
-      "datasetsSummary": "Datasets: {{n}}"
+      "datasetsSummary": "Datasets: {{n}}",
+      "lockOffText": "Object Lock staat uit op het bucket, dus de kopie kan worden verwijderd of overschreven.",
+      "overdueText": "De cloudkopie is verstreken; de laatste goede upload was {{when}}.",
+      "summary": "{{count}} cloudkopieën, {{size}} opgeslagen; nieuwste goede upload {{when}}.",
+      "summary_one": "{{count}} cloudkopie, {{size}} opgeslagen; laatste goede upload {{when}}.",
+      "summary_other": "{{count}} cloudkopieën, {{size}} opgeslagen; nieuwste goede upload {{when}}."
     },
     "clone": {
       "loadFailed": "Wat er gekloond kan worden, kon niet worden geladen.",
@@ -6484,6 +6507,7 @@
       "memory": "Geheugen (MiB)",
       "vcpus": "Virtuele CPU's (vCPUs)",
       "sizeHelp": "Laat geheugen en vCPUs leeg voor het eigen aandeel van de snapshot: hoogstens 8 GiB en 4 vCPUs, nooit meer dan de host had. De schijven worden bemeten naar wat de snapshot bevat.",
+      "hypervisorCap": "Wat er ook wordt gevraagd, de kopie krijgt hoogstens de helft van het geheugen van de hypervisorhost en niet meer vCPUs dan die heeft.",
       "network": "Netwerk",
       "networkHelp": "Een libvirt-netwerk op de hypervisorhost, of bridge:NAME. De nieuwe host moet daarvandaan de opslaghost en SysManage kunnen bereiken.",
       "start": "Klonen",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "Wachten tot de machine via het netwerk opstart",
       "wipeRebooting": "Opnieuw opstarten naar PXE",
       "wipeRefused": "Niet gewist",
-      "wiping": "Bezig met wissen"
+      "wiping": "Bezig met wissen",
+      "summary": "{{count}} hersteloperaties, {{running}} in uitvoering.",
+      "summary_one": "{{count}} herstel, {{running}} in uitvoering.",
+      "summary_other": "{{count}} hersteloperaties, {{running}} in uitvoering."
     },
     "recovery": {
       "afterHelp": "Wordt pas uitgevoerd zodra de nieuwe host heeft hersteld en zich heeft gemeld. De nieuwe host neemt nooit het adres van deze host over zolang deze host actief is.",
@@ -6616,6 +6643,29 @@
         "unknown": "Gebruik nog niet gemeld"
       },
       "usage": "{{used}} van {{quota}} ({{percent}}%)"
+    },
+    "attention": {
+      "hideDetails": "Details verbergen",
+      "needsAttention": "Vereist aandacht: {{count}}",
+      "showDetails": "Details tonen",
+      "needsAttention_one": "Vereist aandacht: {{count}}",
+      "needsAttention_other": "Vereist aandacht: {{count}}"
+    },
+    "overview": {
+      "allClear": "Er is niets dat aandacht vereist: elke host maakt een back-up, het opslagmedium is gezond en er wacht niets op jou.",
+      "flagged": "Ik heb een blik nodig op {{count}}",
+      "open": "{{tab}} openen",
+      "server": "Deze SysManage-server",
+      "flagged_one": "{{count}} heeft aandacht nodig",
+      "flagged_other": "Ik heb een blik nodig op {{count}}"
+    },
+    "tabs": {
+      "cloud": "Cloudgegevens",
+      "hosts": "Hosts",
+      "jobs": "Taken",
+      "overview": "Overzicht",
+      "restores": "Herstelacties",
+      "storage": "Opslag"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Inschakelen",
       "unreadable": "Notities die niet uit iCloud konden worden gelezen: {{n}}. Een export van een Mac (Bewerken, Van een Mac) kan ze ophalen.",
       "wrongPlatform": "Het besturingssysteem van de opslaghost kan dit niet uitvoeren."
-    }
+    },
+    "never": "Nooit",
+    "noAccounts": "Er zijn nog geen iCloud-accounts.",
+    "summary": "{{count}} iCloud-accounts; nieuwste download {{when}}.",
+    "summary_one": "{{count}} iCloud-account; laatste download {{when}}.",
+    "summary_other": "{{count}} iCloud-accounts; nieuwste download {{when}}."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(oude kernel {{kernel}})",
       "unneeded": "(niet meer nodig)",
-      "componentStore": "Windows-componentenarchief: vervangen updatebestanden"
+      "componentStore": "Windows-componentenarchief: vervangen updatebestanden",
+      "snapRevision": "(eerdere snap-revisie, bewaard voor snap-terugdraaien)"
     },
     "plan": "Opschoning plannen",
     "apply": "De vermelde pakketten verwijderen ({{n}})",
-    "agentNeeds": "Bewaard omdat SysManage ze nodig heeft: {{names}}"
+    "agentNeeds": "Bewaard omdat SysManage ze nodig heeft: {{names}}",
+    "reinstall": "Verwijderde pakketten opnieuw installeren",
+    "reinstallQueued": "Installatie in de wachtrij gezet voor de pakketten die deze opschoning heeft verwijderd.",
+    "bootFull": "Te weinig ruimte voor een kernelupdate: verwijder eerst een oude kernel.",
+    "bootSpace": "/boot: {{percent}}% gebruikt, {{free}} MiB beschikbaar."
   },
   "bootUnlock": {
     "many": "Deze hosts vragen bij het opstarten om een wachtwoordzin en blijven onbereikbaar tot iemand die in de console typt:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "een host kon de opstartbestanden niet vinden van een kernel die hij na de opschoning behoudt",
       "failures": "te veel opschoningen in deze machinegroep zijn mislukt",
-      "notReporting": "een host stopte met rapporteren na zijn opschoning"
+      "notReporting": "een host stopte met rapporteren na zijn opschoning",
+      "nothingCleaned": "geen enkele host in deze machinepark is opgeruimd (elke plan werd afgewezen of niet ondersteund), dus het bewijst niets"
     },
     "haltedBecause": "Gestopt: {{reason}} ({{hosts}}). Er wordt niets meer verwijderd totdat iemand het hervat of annuleert.",
     "host": {

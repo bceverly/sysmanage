@@ -28,6 +28,7 @@ import logging
 import re
 import secrets
 import uuid
+from datetime import timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -586,8 +587,34 @@ def _advance(db: Session, rec, now) -> None:
             return
         recovery.new_host_up(db, rec)
         return
+    if _hypervisor_silent(db, rec, now):
+        recovery.fail(
+            rec, "The hypervisor stopped answering while the copy was being made"
+        )
+        return
     if recovery.overdue(rec, now, BUILD_HOURS):
         recovery.fail(rec, "The new host did not enroll in time")
+
+
+# A hypervisor whose agent has not reported for this long while a copy is
+# being made on it has stopped (autoupd-lab kernel-panicked mid-install and the
+# drill sat in "building" for hours, 2026-12-03): fail now, not at BUILD_HOURS.
+HYPERVISOR_SILENT_MINUTES = 30
+
+
+def _hypervisor_silent(db: Session, rec, now) -> bool:
+    if rec.target_host_id is None:
+        return False
+    hypervisor = db.get(models.Host, rec.target_host_id)
+    heard = getattr(hypervisor, "last_access", None) if hypervisor else None
+    if heard is None:
+        return False
+    if getattr(heard, "tzinfo", None) is not None:
+        heard = heard.replace(tzinfo=None)
+    quiet = timedelta(minutes=HYPERVISOR_SILENT_MINUTES)
+    return now - heard > quiet and recovery.overdue(
+        rec, now, quiet.total_seconds() / 3600
+    )
 
 
 recovery.register(

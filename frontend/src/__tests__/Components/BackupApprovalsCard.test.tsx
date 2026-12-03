@@ -97,3 +97,6 @@ test("a held fleet restore shows the files it would overwrite (2026-11-25)", asy
   render(<BackupApprovalsCard canManage canRestore />);
   expect(await screen.findByText(/over the files of 7 hosts: \/etc\/nginx, \/srv\/www/)).toBeTruthy();
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.approvals", "1"); });

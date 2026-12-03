@@ -4,8 +4,8 @@
 #
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-02 12:08-0500\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 13:01-0500\n"
 "Language: nl\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -66,16 +66,16 @@ msgid ""
 "connection was refused."
 msgstr ""
 "Het clientcertificaat dat deze host aanbood is er niet geldig voor (niet "
-"uitgegeven door deze server, uitgegeven aan een andere host, of vervangen of "
-"ingetrokken). De verbinding is geweigerd."
+"uitgegeven door deze server, uitgegeven aan een andere host, of vervangen of"
+" ingetrokken). De verbinding is geweigerd."
 
 #: backend/security/agent_mtls.py:206
 msgid ""
 "This host's client certificate has expired. The agent requests a new one "
 "automatically."
 msgstr ""
-"Het clientcertificaat van deze host is verlopen. De agent vraagt automatisch "
-"een nieuw aan."
+"Het clientcertificaat van deze host is verlopen. De agent vraagt automatisch"
+" een nieuw aan."
 
 #: backend/security/agent_mtls.py:317
 msgid "Unsupported elliptic curve in the request"
@@ -133,7 +133,7 @@ msgstr "U heeft geen toegang tot het geselecteerde account."
 #: backend/api/posture.py:375 backend/api/backups.py:139
 #: backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
-#: backend/api/machines.py:149 backend/api/package_cleanup.py:108
+#: backend/api/machines.py:149 backend/api/package_cleanup.py:113
 #, python-format
 msgid "Permission denied: %s role required"
 msgstr "Toegang geweigerd: %s rol vereist"
@@ -227,7 +227,8 @@ msgstr "Ophalen van CA-certificaat mislukt: %s"
 #: backend/api/antivirus_status.py:212 backend/api/maintenance_windows.py:374
 #: backend/api/maintenance_windows.py:431 backend/api/firewall_roles.py:473
 #: backend/api/firewall_roles.py:544
-#: backend/api/commercial_antivirus_status.py:80
+#: backend/api/commercial_antivirus_status.py:76
+#: backend/api/commercial_antivirus_status.py:119
 msgid "Invalid host ID format"
 msgstr "Ongeldige host-ID formaat"
 
@@ -247,7 +248,7 @@ msgstr "Ongeldige host-ID formaat"
 #: backend/api/airgap_repository_buckets.py:64
 #: backend/api/malware_policies.py:234 backend/api/updates/report_routes.py:35
 #: backend/api/updates/os_upgrade_routes.py:55
-#: backend/api/updates/query_routes.py:156
+#: backend/api/updates/query_routes.py:160
 #: backend/api/updates/execution_routes.py:274 backend/api/backups.py:151
 #: backend/api/backups.py:154 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
@@ -258,7 +259,8 @@ msgstr "Ongeldige host-ID formaat"
 #: backend/api/repository_mirroring_setup.py:200
 #: backend/api/repository_mirroring_setup.py:261
 #: backend/api/scripts/routes_executions.py:71
-#: backend/api/commercial_antivirus_status.py:88 backend/api/machines.py:68
+#: backend/api/commercial_antivirus_status.py:78
+#: backend/api/commercial_antivirus_status.py:127 backend/api/machines.py:68
 msgid "Host not found"
 msgstr "Host niet gevonden"
 
@@ -279,9 +281,10 @@ msgstr "Host is niet goedgekeurd"
 #: backend/api/opentelemetry/grafana_connection.py:201
 #: backend/api/cve_refresh_settings.py:67 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
-#: backend/api/packages_operations.py:247 backend/api/license_management.py:107
-#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
-#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
+#: backend/api/packages_operations.py:247
+#: backend/api/license_management.py:107 backend/api/secrets/permissions.py:39
+#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
+#: backend/api/child_host_utils.py:67
 msgid "User not found"
 msgstr "Gebruiker niet gevonden"
 
@@ -383,7 +386,7 @@ msgid "OpenBAO could not store the app-specific password: %s"
 msgstr "OpenBAO kon het app-specifieke wachtwoord niet opslaan: %s"
 
 #: backend/api/cloud_backup.py:410 backend/api/cloud_backup_kinds.py:227
-#: backend/services/cloud_backup_kinds.py:306
+#: backend/services/cloud_backup_kinds.py:312
 msgid "Add the Apple ID password to this account first"
 msgstr "Voeg eerst het Apple ID-wachtwoord toe aan dit account"
 
@@ -393,13 +396,13 @@ msgid "Sign in to this account first (Connect)"
 msgstr "Meld u eerst aan bij dit account (Verbinden)"
 
 #: backend/api/cloud_backup.py:467 backend/services/cloud_backup_jobs.py:282
-#: backend/services/cloud_backup_kinds.py:321
+#: backend/services/cloud_backup_kinds.py:327
 msgid "Enable iCloud backup on the storage host first"
 msgstr "Schakel eerst iCloud-back-up in op de opslaghost"
 
 #: backend/api/cloud_backup.py:472 backend/api/cloud_backup_kinds.py:199
 #: backend/services/cloud_backup_jobs.py:286
-#: backend/services/cloud_backup_kinds.py:341
+#: backend/services/cloud_backup_kinds.py:347
 msgid "A job for this account is already queued or running"
 msgstr "Er staat al een taak voor dit account in de wachtrij of deze loopt al"
 
@@ -509,8 +512,8 @@ msgstr "Snapshotmap"
 #: backend/api/backups_targets.py:133
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
-"trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
+" trailing '/')"
 msgstr ""
 "%s moet een eenvoudig absoluut pad zijn (letters, cijfers, '_', '.', '-' en "
 "'/'; geen '/' aan het eind)"
@@ -525,7 +528,8 @@ msgstr "Verwijder eerst het back-upbeleid van de hosts, daarna het doel"
 
 #: backend/api/backups_targets.py:262
 msgid "A tag policy sends its hosts to this target; change it first"
-msgstr "Een tagbeleid stuurt zijn hosts naar dit doel; wijzig eerst dat beleid"
+msgstr ""
+"Een tagbeleid stuurt zijn hosts naar dit doel; wijzig eerst dat beleid"
 
 #: backend/api/backups_targets.py:267
 msgid "Make another target the default before deleting this one"
@@ -535,8 +539,8 @@ msgstr "Maak een ander doel de standaard voordat u dit doel verwijdert"
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
-"Een ander doel kopieert off-site naar dit doel; stop eerst de off-site kopie "
-"daarvan"
+"Een ander doel kopieert off-site naar dit doel; stop eerst de off-site kopie"
+" daarvan"
 
 #: backend/api/backups_targets.py:369
 msgid "This move is no longer under way"
@@ -674,65 +678,66 @@ msgstr "Hardware bijgewerkt"
 msgid "Failed to update hardware information"
 msgstr "Mislukt om de hardwareinformatie bij te werken"
 
-#: backend/api/handlers/software_package_handlers.py:116
+#: backend/api/handlers/software_package_handlers.py:121
 msgid "software_inventory_updated"
 msgstr "Software-inventaris bijgewerkt"
 
-#: backend/api/handlers/software_package_handlers.py:125
+#: backend/api/handlers/software_package_handlers.py:130
 msgid "Failed to update software inventory"
 msgstr "Mislukt om de softwareinventarisatie bij te werken"
 
-#: backend/api/handlers/software_package_handlers.py:296
+#: backend/api/handlers/software_package_handlers.py:301
 #: backend/api/updates/report_routes.py:92
 #, python-format
 msgid "Failed to store updates: %s"
 msgstr "Opslaan van updates mislukt: %s"
 
-#: backend/api/handlers/software_package_handlers.py:411
+#: backend/api/handlers/software_package_handlers.py:416
 #, python-format
 msgid "Failed to process package collection result: %s"
 msgstr "Mislukt om het pakketcollectieresultaat te verwerken: %s"
 
-#: backend/api/handlers/software_package_handlers.py:505
+#: backend/api/handlers/software_package_handlers.py:510
 #, python-format
 msgid "Failed to process third-party repository update: %s"
 msgstr "Mislukt om derde-partijrepository bij te werken: %s"
 
-#: backend/api/handlers/software_package_handlers.py:588
+#: backend/api/handlers/software_package_handlers.py:593
 #, python-format
 msgid "Failed to process antivirus status update: %s"
 msgstr "Fout bij verwerken van antivirus-statusupdate: %s"
 
-#: backend/api/handlers/software_package_handlers.py:719
-#, python-format
-msgid "Failed to process commercial antivirus status update: %s"
-msgstr "Fout bij verwerken van statusupdate commercieel antivirusprogramma: %s"
-
-#: backend/api/handlers/software_package_handlers.py:821
+#: backend/api/handlers/software_package_handlers.py:694
 #, python-format
 msgid "Failed to process firewall status update: %s"
 msgstr "Fout bij verwerken van firewallstatusupdate: %s"
 
-#: backend/api/handlers/software_package_handlers.py:907
+#: backend/api/handlers/software_package_handlers.py:780
 #, python-format
 msgid "Failed to process Graylog status update: %s"
 msgstr "Mislukt om de Graylog-status bij te werken: %s"
 
-#: backend/api/handlers/software_package_handlers.py:939
+#: backend/api/handlers/software_package_handlers.py:812
 msgid "Missing request_id in installation_complete"
 msgstr "Ontbrekende request_id in installatievoltooid"
 
-#: backend/api/handlers/software_package_handlers.py:956
+#: backend/api/handlers/software_package_handlers.py:829
 #: backend/api/agent.py:941 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "Installatiedeelverzoek niet gevonden: %s"
 
-#: backend/api/handlers/software_package_handlers.py:997
+#: backend/api/handlers/software_package_handlers.py:870
 #: backend/api/packages.py:506
 #, python-format
 msgid "Failed to record installation completion: %s"
 msgstr "Mislukt om installatiedoorvoer op te nemen: %s"
+
+#: backend/api/handlers/commercial_antivirus_handlers.py:169
+#, python-format
+msgid "Failed to process commercial antivirus status update: %s"
+msgstr ""
+"Fout bij verwerken van statusupdate commercieel antivirusprogramma: %s"
 
 #: backend/api/report_templates.py:50
 msgid "Report template not found"
@@ -800,8 +805,8 @@ msgid ""
 "If your account has MFA configured, an email with a verification code has "
 "been dispatched."
 msgstr ""
-"Indien uw account MFA (Multi-Factor Authentication) heeft geconfigureerd, is "
-"er een e-mail verzonden met een verificatiecode."
+"Indien uw account MFA (Multi-Factor Authentication) heeft geconfigureerd, is"
+" er een e-mail verzonden met een verificatiecode."
 
 #: backend/api/auth_mfa.py:455
 msgid "Invalid password."
@@ -913,8 +918,8 @@ msgstr "Mislukt om de repository uit te schakelen in de wachtrij: %s"
 
 #: backend/api/reports/endpoints.py:75
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade "
-"to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr ""
 "Rapportgeneratie vereist een SysManage Professional+-licentie. Upgrade om "
 "toegang te krijgen tot deze functie."
@@ -1074,11 +1079,11 @@ msgstr ""
 
 #: backend/api/host_registration.py:347
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token "
-"instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token"
+" instead of registering server-scoped."
 msgstr ""
-"Deze host behoort al tot een tenant. Registreer jezelf in plaats daarvan met "
-"de inschrijftoken, niet met een serverscopelijke registratie."
+"Deze host behoort al tot een tenant. Registreer jezelf in plaats daarvan met"
+" de inschrijftoken, niet met een serverscopelijke registratie."
 
 #: backend/api/backups_four_eyes.py:52
 msgid "Four-eyes approval needs the Enterprise backup operations engine"
@@ -1390,8 +1395,8 @@ msgid ""
 "No collector signing key found. Set this server's role to 'Air-Gap "
 "Collector' to generate one."
 msgstr ""
-"Geen collector-onderhandelings-sleutel gevonden. Stel de rol van deze server "
-"in op 'Air-Gap Collector' om er een te genereren."
+"Geen collector-onderhandelings-sleutel gevonden. Stel de rol van deze server"
+" in op 'Air-Gap Collector' om er een te genereren."
 
 #: backend/api/airgap_keys.py:96 backend/api/federation_identity.py:169
 #, python-format
@@ -1643,7 +1648,8 @@ msgstr "Toegang geweigerd: rol Hostproces beëindigen vereist"
 
 #: backend/api/processes.py:175
 msgid "Agent must be running in privileged mode to terminate processes"
-msgstr "De agent moet in bevoorrechte modus draaien om processen te beëindigen"
+msgstr ""
+"De agent moet in bevoorrechte modus draaien om processen te beëindigen"
 
 #: backend/api/processes.py:224
 msgid "Process termination requested. The list will update shortly."
@@ -1870,13 +1876,13 @@ msgid ""
 "Air-gap collection runs require a SysManage Professional+ license with the "
 "air-gap collector engine. Please upgrade to access this feature."
 msgstr ""
-"Air-gap-collectie uitvoeringen vereisen een SysManage Professional+ licentie "
-"met de air-gap collector engine. Upgrade voor toegang tot deze functie."
+"Air-gap-collectie uitvoeringen vereisen een SysManage Professional+ licentie"
+" met de air-gap collector engine. Upgrade voor toegang tot deze functie."
 
 #: backend/api/airgap_collector_runs.py:227
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be "
-"loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be"
+" loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr ""
 "Air-gap-collectie uitvoeringen vereisen dat het repository_mirroring_engine-"
@@ -1951,8 +1957,8 @@ msgid ""
 "Created one-shot air-gap collection run '%(iso_label)s' with "
 "%(mirror_count)d target mirror(s); snapshots dispatched."
 msgstr ""
-"Eénmalige air-gap-collectie-run '%(iso_label)s' gemaakt met %(mirror_count)d "
-"doel-mirror(s); snapshots verzonden."
+"Eénmalige air-gap-collectie-run '%(iso_label)s' gemaakt met %(mirror_count)d"
+" doel-mirror(s); snapshots verzonden."
 
 #: backend/api/airgap_collector_runs.py:670
 #, python-format
@@ -1965,8 +1971,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:680
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
-"the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
+" the collection to rebuild."
 msgstr ""
 "ISO-bestand is niet langer op schijf; de staging volume kan zijn "
 "schoongemaakt. Voer de verzameling opnieuw uit om te herbouwen."
@@ -1994,8 +2000,8 @@ msgstr "Deze uitvoering wacht niet op een lege schijf (status: %s)."
 #: backend/api/airgap_collector_runs.py:843
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
-"'%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
+" '%(iso_label)s'"
 msgstr ""
 "Lege schijf geplaatst voor schijf %(disc)d van %(count)d van air-gap "
 "collectie uitvoering '%(iso_label)s'"
@@ -2021,8 +2027,8 @@ msgstr "Pakketprofiel niet gevonden"
 
 #: backend/api/package_compliance.py:73
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please "
-"upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please"
+" upgrade to access this feature."
 msgstr ""
 "Pakket compatibiliteitsprofielen vereisen een SysManage Professional "
 "licentie. Upgrade voor toegang tot deze functie."
@@ -2169,6 +2175,14 @@ msgstr "Stel eerst de oefening van deze host in"
 #: backend/api/backups_drills.py:133
 msgid "A drill of this host is running"
 msgstr "Er loopt een oefening van deze host"
+
+#: backend/api/backups_drills.py:140
+msgid ""
+"Another drill is running on this host's hypervisor; start this one when it "
+"finishes"
+msgstr ""
+"Een andere taak wordt uitgevoerd op de hypervisor van deze host; start deze "
+"wanneer die klaar is."
 
 #: backend/api/federation_identity.py:90
 msgid "Could not load or generate the federation TLS certificate."
@@ -2342,11 +2356,11 @@ msgstr "Het OIDC-clientgeheim kon niet worden opgelost."
 
 #: backend/api/external_idp.py:574 backend/api/external_idp.py:801
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to "
-"provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to"
+" provision your account first."
 msgstr ""
-"Er is geen SysManage-account gekoppeld aan deze IdP-identiteit. Neem contact "
-"op met een beheerder om uw account eerst in te richten."
+"Er is geen SysManage-account gekoppeld aan deze IdP-identiteit. Neem contact"
+" op met een beheerder om uw account eerst in te richten."
 
 #: backend/api/external_idp.py:579 backend/api/external_idp.py:806
 msgid "Account is inactive."
@@ -2513,7 +2527,8 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "Ten hoogste %d hosts kunnen in één taak worden hersteld."
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid ""
+"Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr ""
 "Opnieuw opbouwen vereist de Enterprise-engines voor back-upbewerkingen en "
 "provisioning"
@@ -2527,27 +2542,27 @@ msgstr ""
 msgid "Fleet restore not found"
 msgstr "Vlootherstel niet gevonden."
 
-#: backend/api/backups_fleet_restore.py:215
+#: backend/api/backups_fleet_restore.py:218
 msgid "This fleet restore is no longer waiting"
 msgstr "Dit vlootherstel wacht niet langer."
 
-#: backend/api/backups_fleet_restore.py:228
+#: backend/api/backups_fleet_restore.py:231
 msgid "A fleet restore you asked for must be approved by someone else"
 msgstr ""
 "Een vlootherstel dat je hebt aangevraagd, moet door iemand anders worden "
 "goedgekeurd."
 
-#: backend/api/backups_fleet_restore.py:231
+#: backend/api/backups_fleet_restore.py:234
 msgid "This fleet restore request has expired; ask for it again"
 msgstr "Deze vlootherstelaanvraag is verlopen; vraag deze opnieuw aan."
 
-#: backend/api/backups_fleet_restore.py:244
+#: backend/api/backups_fleet_restore.py:247
 msgid "A fleet rebuild you asked for must be approved by someone else"
 msgstr ""
 "Het opnieuw opbouwen van een machinepark dat je hebt aangevraagd, moet door "
 "iemand anders worden goedgekeurd"
 
-#: backend/api/backups_fleet_restore.py:247
+#: backend/api/backups_fleet_restore.py:250
 msgid "This fleet rebuild request has expired; ask for it again"
 msgstr ""
 "Dit verzoek om een machinepark opnieuw op te bouwen is verlopen; vraag het "
@@ -2576,8 +2591,8 @@ msgstr ""
 #: backend/api/opentelemetry/eligibility.py:111
 #: backend/api/opentelemetry/grafana_connection.py:88
 #: backend/api/opentelemetry/grafana_connection.py:231
-#: backend/api/packages_operations.py:97 backend/api/packages_operations.py:276
-#: backend/api/error_constants.py:119
+#: backend/api/packages_operations.py:97
+#: backend/api/packages_operations.py:276 backend/api/error_constants.py:119
 msgid "Host not found or not active"
 msgstr "Host niet gevonden of niet actief"
 
@@ -2614,8 +2629,8 @@ msgstr "Grafana URL is niet beschikbaar"
 
 #: backend/api/opentelemetry/deployment.py:150
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
-"on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
+" on the server."
 msgstr ""
 "Een OpenTelemetry-deployement vereist het laden van de Pro+ "
 "observability_engine op de server."
@@ -2631,8 +2646,8 @@ msgstr "Mislukt om OpenTelemetry te implementeren: %s"
 
 #: backend/api/opentelemetry/deployment.py:262
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
-"the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
+" the server."
 msgstr ""
 "De verwijdering van OpenTelemetry vereist dat de Pro+ observability_engine "
 "op de server geladen wordt."
@@ -2748,11 +2763,11 @@ msgstr "Mislukt om OpenTelemetry van Grafana los te koppelen: %s"
 
 #: backend/api/content_lifecycle.py:64
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
-"license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
+" license. Please upgrade to access this feature."
 msgstr ""
-"Beheer van inhoudscycli vereist een SysManage Professional+ (Enterprise)-"
-"licentie. Upgrade voor toegang tot deze functie."
+"Beheer van inhoudscycli vereist een SysManage Professional+ "
+"(Enterprise)-licentie. Upgrade voor toegang tot deze functie."
 
 #: backend/api/content_lifecycle.py:121
 msgid "Environment name is required"
@@ -2969,7 +2984,8 @@ msgstr "Firewall-restart-commando succesvol verzonden"
 msgid "Firewall deploy command sent successfully"
 msgstr "Firewall-deploy-commando succesvol verzonden"
 
-#: backend/api/default_repositories.py:273 backend/api/antivirus_defaults.py:71
+#: backend/api/default_repositories.py:273
+#: backend/api/antivirus_defaults.py:71
 #: backend/api/enabled_package_managers.py:113
 msgid "OS name is required"
 msgstr "Naam van het besturingssysteem vereist"
@@ -3053,8 +3069,8 @@ msgid ""
 "Container/VM management requires a SysManage Professional+ license. Please "
 "upgrade to access this feature."
 msgstr ""
-"Container/VM-beheer vereist een SysManage Professional+-licentie. Upgrade om "
-"toegang te krijgen tot deze functie."
+"Container/VM-beheer vereist een SysManage Professional+-licentie. Upgrade om"
+" toegang te krijgen tot deze functie."
 
 #: backend/api/child_host_crud.py:425
 #, python-format
@@ -3108,8 +3124,8 @@ msgid ""
 "remove it from SysManage and approve its new registration."
 msgstr ""
 "Deze agent heeft niet bewezen dat het deze host is. Als de host opnieuw is "
-"geïnstalleerd, verwijder hem dan uit SysManage en keur de nieuwe registratie "
-"goed."
+"geïnstalleerd, verwijder hem dan uit SysManage en keur de nieuwe registratie"
+" goed."
 
 #: backend/api/message_handlers_core.py:204
 #, python-format
@@ -3148,7 +3164,8 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "Bestemming '%(t)s' is niet geldig voor %(f)s"
 
 #: backend/api/logging_settings.py:134
-msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid ""
+"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr "Verwijzing syslog vereist een Professional-licentie (LOG_ROUTING)."
 
 #: backend/api/logging_settings.py:141
@@ -3199,7 +3216,8 @@ msgstr "VM-naam is vereist voor bhyve virtuele machines"
 #: backend/api/child_host_virtualization.py:527
 msgid ""
 "Agent must be running with administrator privileges to create child hosts"
-msgstr "De agent moet met administratorrechten draaien om kindhosts te creëren"
+msgstr ""
+"De agent moet met administratorrechten draaien om kindhosts te creëren"
 
 #: backend/api/child_host_virtualization.py:549
 #, python-format
@@ -3364,7 +3382,8 @@ msgstr "Geen correctieregel overeenkomt met deze bevinding"
 
 #: backend/api/config_mgmt_remediation.py:426
 msgid "The profile this rule repairs with is missing or not active"
-msgstr "Het profiel waarmee deze regel repareert, is ontbrekend of niet actief"
+msgstr ""
+"Het profiel waarmee deze regel repareert, is ontbrekend of niet actief"
 
 #: backend/api/config_mgmt_remediation.py:460
 msgid "The repair was queued for this host"
@@ -3402,7 +3421,7 @@ msgstr "De federatiecontroller beheert dit tagbeleid; wijzig het daar"
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s moet een geheel getal van 0 tot %(max)d zijn"
 
-#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:160
+#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:180
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
@@ -3424,16 +3443,16 @@ msgstr "Deze host volgt al zijn labelbeleid"
 #: backend/api/backups_tag_policies.py:319
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr ""
-"Geen labelbeleid is van toepassing op deze host; er is niets om naar over te "
-"schakelen"
+"Geen labelbeleid is van toepassing op deze host; er is niets om naar over te"
+" schakelen"
 
 #: backend/api/image_mode_actions.py:75
 msgid ""
 "Image-mode host management requires a SysManage Enterprise license. Please "
 "upgrade to access this feature."
 msgstr ""
-"Beheer in afbeeldingmodus vereist een SysManage Enterprise-licentie. Upgrade "
-"voor toegang tot deze functie."
+"Beheer in afbeeldingmodus vereist een SysManage Enterprise-licentie. Upgrade"
+" voor toegang tot deze functie."
 
 #: backend/api/image_mode_actions.py:90
 msgid "This host is not an image-mode (bootc / rpm-ostree) host."
@@ -3473,7 +3492,8 @@ msgstr "Er wordt van deze host geen back-up gemaakt naar een opslaghost"
 #: backend/api/backups_clone.py:57
 msgid "The storage host has not taken this host's backup settings yet"
 msgstr ""
-"De opslaghost heeft de back-upinstellingen van deze host nog niet overgenomen"
+"De opslaghost heeft de back-upinstellingen van deze host nog niet "
+"overgenomen"
 
 #: backend/api/backups_clone.py:59
 msgid ""
@@ -3538,14 +3558,15 @@ msgstr ""
 #: backend/api/backups_clone.py:186
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr ""
-"Alleen de persoon die deze kloon heeft aangevraagd, kan de aanvraag intrekken"
+"Alleen de persoon die deze kloon heeft aangevraagd, kan de aanvraag "
+"intrekken"
 
 #: backend/api/password_reset.py:322
 msgid ""
 "If an account with that email exists, a password reset link has been sent."
 msgstr ""
-"Als een account met die e-mailadres bestaat, is er een link verzonden om het "
-"wachtwoord te herstellen."
+"Als een account met die e-mailadres bestaat, is er een link verzonden om het"
+" wachtwoord te herstellen."
 
 #: backend/api/password_reset.py:352 backend/api/password_reset.py:393
 msgid "Invalid or expired password reset token"
@@ -3570,8 +3591,8 @@ msgstr "Toegang geweigerd: RESET_USER_PASSWORD rol vereist"
 #: backend/api/password_reset.py:447
 msgid "Failed to send password reset email. Please check email configuration."
 msgstr ""
-"Mislukt om wachtwoordherstel-e-mail te versturen. Controleer de e-"
-"mailconfiguratie."
+"Mislukt om wachtwoordherstel-e-mail te versturen. Controleer de "
+"e-mailconfiguratie."
 
 #: backend/api/password_reset.py:453
 #, python-brace-format
@@ -3592,12 +3613,12 @@ msgid "This needs a new sign-in first (Connect)"
 msgstr "Hiervoor is eerst een nieuwe aanmelding nodig (Verbinden)"
 
 #: backend/api/cloud_backup_kinds.py:225
-#: backend/services/cloud_backup_kinds.py:310
+#: backend/services/cloud_backup_kinds.py:316
 msgid "Add an app-specific password to this account first"
 msgstr "Voeg eerst een app-specifiek wachtwoord toe aan dit account"
 
 #: backend/api/cloud_backup_kinds.py:229
-#: backend/services/cloud_backup_kinds.py:169
+#: backend/services/cloud_backup_kinds.py:175
 msgid "Choose the Mac that exports this account's notes"
 msgstr "Kies de Mac die de notities van dit account exporteert"
 
@@ -3608,13 +3629,13 @@ msgstr "Deze host kan al back-ups uitvoeren"
 #: backend/api/backups_equip.py:65
 msgid "This host's agent cannot install restate yet; upgrade the agent first"
 msgstr ""
-"De agent van deze host kan restate nog niet installeren; werk eerst de agent "
-"bij"
+"De agent van deze host kan restate nog niet installeren; werk eerst de agent"
+" bij"
 
 #: backend/api/backups_equip.py:68
 msgid ""
-"restate has no package the agent can install on this operating system; build "
-"and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build"
+" and install it by hand (see restate's README)"
 msgstr ""
 "restate heeft geen pakket dat de agent op dit besturingssysteem kan "
 "installeren; bouw en installeer het met de hand (zie de README van restate)"
@@ -3628,7 +3649,7 @@ msgstr "Deze host wordt al uitgerust"
 msgid "This host cannot run backups: %s"
 msgstr "Deze host kan geen back-ups uitvoeren: %s"
 
-#: backend/api/backups_equip.py:156
+#: backend/api/backups_equip.py:176
 msgid "This host's agent cannot check that yet; upgrade the agent first"
 msgstr ""
 "De agent van deze host kan dat nog niet controleren; werk eerst de agent bij"
@@ -3704,8 +3725,8 @@ msgstr "Geef hoogstens 25 bandbreedteregels op"
 
 #: backend/api/backups_transport.py:124
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
-"and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
+" and a rate (08-18 2MiB/s)"
 msgstr ""
 "Een bandbreedteregel is een snelheid (512KiB/s, 2MiB/s, 1GiB/s of "
 "unlimited), of uren en een snelheid (08-18 2MiB/s)"
@@ -3831,8 +3852,8 @@ msgid ""
 "agent_tls_spki in Settings, or check that nginx answers on this host."
 msgstr ""
 "Deze server kon het TLS-certificaat dat hij aan agents aanbiedt niet lezen. "
-"Stel agent_tls_spki in bij Instellingen, of controleer of nginx op deze host "
-"antwoordt."
+"Stel agent_tls_spki in bij Instellingen, of controleer of nginx op deze host"
+" antwoordt."
 
 # Tag management messages
 #: backend/api/tag.py:133
@@ -3909,15 +3930,16 @@ msgstr ""
 
 #: backend/api/security.py:175
 msgid "Default admin credentials are configured in your YAML file"
-msgstr "Standaard beheerdersreferenties zijn geconfigureerd in uw YAML-bestand"
+msgstr ""
+"Standaard beheerdersreferenties zijn geconfigureerd in uw YAML-bestand"
 
 #: backend/api/security.py:177
 msgid ""
 "Remove admin_userid and admin_password from your configuration file and "
 "restart the server"
 msgstr ""
-"Verwijder admin_userid en admin_password uit uw configuratiebestand en start "
-"de server opnieuw op"
+"Verwijder admin_userid en admin_password uit uw configuratiebestand en start"
+" de server opnieuw op"
 
 #: backend/api/security.py:192
 msgid "Default JWT secret is being used"
@@ -3959,7 +3981,8 @@ msgstr ""
 "Wachtwoord-salt gebruikt standaardwaarde maar JWT-geheim is gewijzigd. "
 "Uitvoeren: {command}"
 
-#: backend/api/ubuntu_pro_settings.py:76 backend/api/ubuntu_pro_settings.py:318
+#: backend/api/ubuntu_pro_settings.py:76
+#: backend/api/ubuntu_pro_settings.py:318
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
 msgstr ""
 "Ubuntu Pro sleutel moet met 'C' beginnen voor contractgebaseerde sleutels"
@@ -4110,7 +4133,8 @@ msgstr "Registratie opgepakt: host was recent verwijderd"
 
 #: backend/api/host.py:880
 #, python-format
-msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid ""
+"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr ""
 "Host '%(fqdn)s' is aangemeld bij tenant %(tenant_id)s via aanmeldings-token"
 
@@ -4268,7 +4292,8 @@ msgstr "Geen pakketten opgegeven voor installatie"
 
 #: backend/api/packages_operations.py:179
 #, python-format
-msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid ""
+"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr ""
 "%(package_count)d pakketten geïnstalleerd op host %(host_fqdn)s in de "
 "wachtrij gesteld"
@@ -4296,8 +4321,8 @@ msgstr "Geen pakketten opgegeven voor deinstallatie"
 msgid ""
 "Queued uninstallation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr ""
-"%(package_count)d pakketten verwijderd van host %(host_fqdn)s in de wachtrij "
-"gesteld"
+"%(package_count)d pakketten verwijderd van host %(host_fqdn)s in de wachtrij"
+" gesteld"
 
 #: backend/api/packages_operations.py:378
 #, python-format
@@ -4414,8 +4439,8 @@ msgstr "Account is vergrendeld vanwege te veel mislukte inlogpogingen"
 
 #: backend/api/auth.py:391
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from "
-"your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from"
+" your profile page before signing in."
 msgstr ""
 "Meervoudige authenticatie is vereist voor dit account. Meld u alstublieft "
 "aan via uw profielpagina voordat u zich aanmeldt."
@@ -4450,8 +4475,8 @@ msgstr "Wachtwoord succesvol gewijzigd"
 
 #: backend/api/profile.py:237
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
-"the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
+" the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
@@ -4498,7 +4523,8 @@ msgstr "Geen OS-upgrades beschikbaar voor deze host"
 
 #: backend/api/updates/os_upgrade_routes.py:352
 #, python-format
-msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgid ""
+"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr "OS-upgrade gestart op host %(fqdn)s met %(upgrade_count)d upgrade(s)"
 
 #: backend/api/updates/os_upgrade_routes.py:383
@@ -4509,22 +4535,22 @@ msgstr "Bijwerken van OS-commando in wachtrij voor host"
 msgid "Failed to queue OS upgrade command"
 msgstr "Fout bij het aanmaken van de OS-upgrade-opdracht in de wachtrij"
 
-#: backend/api/updates/query_routes.py:135
+#: backend/api/updates/query_routes.py:139
 #, python-format
 msgid "Failed to get update summary: %s"
 msgstr "Ophalen van update-samenvatting mislukt: %s"
 
-#: backend/api/updates/query_routes.py:237
+#: backend/api/updates/query_routes.py:241
 #, python-format
 msgid "Failed to get host updates: %s"
 msgstr "Ophalen van host-updates mislukt: %s"
 
-#: backend/api/updates/query_routes.py:341
+#: backend/api/updates/query_routes.py:345
 #, python-format
 msgid "Failed to get updates: %s"
 msgstr "Ophalen van updates mislukt: %s"
 
-#: backend/api/updates/query_routes.py:361
+#: backend/api/updates/query_routes.py:365
 #, python-format
 msgid "Failed to get update results: %s"
 msgstr "Mislukt om update-uitslagen op te halen: %s"
@@ -4578,7 +4604,8 @@ msgstr "Onbekend type: %(kind)s (mogelijk: %(allowed)s)"
 #: backend/api/dynamic_secrets.py:153
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
+"ttl=%(ttl)ds)"
 msgstr ""
 "Dynamische geheim '%(name)s' is uitgegeven (type=%(kind)s, rol=%(role)s, "
 "ttl=%(ttl)ds)"
@@ -4648,7 +4675,8 @@ msgstr "VMM-initialisatie aangevraagd"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd daemon."
+"VMM initialization requested. The agent will enable and start the vmd "
+"daemon."
 msgstr ""
 "VMM-initialisatie aangevraagd. De agent zal de vmd-daemon inschakelen en "
 "starten."
@@ -4685,8 +4713,8 @@ msgstr "bhyve initialisatie verzocht"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the "
-"system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the"
+" system for bhyve virtual machines."
 msgstr ""
 "bhyve initialisatie verzocht. De agent zal vmm.ko laden en het systeem voor "
 "bhyve virtuele machines configureren."
@@ -4718,8 +4746,8 @@ msgstr "KVM-modules inschakelen is vereist"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via "
-"modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via"
+" modprobe."
 msgstr ""
 "KVM-modules inschakelen is vereist. De agent zal de KVM-kernmodules via "
 "modprobe laden."
@@ -4753,7 +4781,8 @@ msgstr ""
 
 #: backend/api/child_host_virtualization_enable.py:714
 msgid "Bridge interface name is required for bridged networking mode"
-msgstr "De naam van de bridge-interface is vereist voor de bridge-netwerkmodus"
+msgstr ""
+"De naam van de bridge-interface is vereist voor de bridge-netwerkmodus"
 
 #: backend/api/child_host_virtualization_enable.py:736
 #, python-format
@@ -4861,20 +4890,21 @@ msgstr "De back-up van deze host is nog niet geconfigureerd"
 msgid "The backup storage host is not ready"
 msgstr "De opslaghost voor back-ups is niet gereed"
 
-#: backend/api/backups.py:486
+#: backend/api/backups.py:501
 msgid "Unknown backup action"
 msgstr "Onbekende back-upactie"
 
-#: backend/api/backups.py:501
+#: backend/api/backups.py:520
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr ""
-"Een versleutelde repository kan niet opnieuw worden ingepakt op de opslaghost"
+"Een versleutelde repository kan niet opnieuw worden ingepakt op de "
+"opslaghost"
 
-#: backend/api/backups.py:505
+#: backend/api/backups.py:524
 msgid "That backup job is already queued or running"
 msgstr "Die back-uptaak staat al in de wachtrij of wordt uitgevoerd"
 
-#: backend/api/backups.py:605
+#: backend/api/backups.py:624
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
@@ -4884,16 +4914,16 @@ msgstr ""
 "nooit heeft. Herstel hem met de hand met restate en die sleutel, zoals het "
 "herstelplan van de server beschrijft."
 
-#: backend/api/backups.py:624 backend/api/backups_drift.py:114
+#: backend/api/backups.py:643 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr "De restate van deze host kan dit nog niet; werk restate bij"
 
-#: backend/api/backups.py:636
+#: backend/api/backups.py:655
 msgid "This snapshot's repository is no longer kept"
 msgstr "De repository van deze snapshot wordt niet meer bewaard"
 
-#: backend/api/backups.py:719 backend/api/backups.py:722
+#: backend/api/backups.py:738 backend/api/backups.py:741
 msgid "Backup run not found"
 msgstr "Back-uptaak niet gevonden"
 
@@ -5049,7 +5079,8 @@ msgstr ""
 "Upgrade om toegang te krijgen tot deze functie."
 
 #: backend/api/reboot_orchestration.py:138
-msgid "No running child hosts found. Use the standard reboot endpoint instead."
+msgid ""
+"No running child hosts found. Use the standard reboot endpoint instead."
 msgstr ""
 "Geen draaiende kind-hosts gevonden. Gebruik in plaats daarvan het standaard "
 "herstart-eindpunt."
@@ -5069,8 +5100,8 @@ msgstr "Upgrade-profiel niet gevonden"
 
 #: backend/api/upgrade_profiles.py:71
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
+" upgrade to access this feature."
 msgstr ""
 "Geplande upgradeprofielen vereisen een SysManage Professional+ licentie. "
 "Voer een upgrade uit om toegang te krijgen tot deze functie."
@@ -5394,7 +5425,8 @@ msgstr "Antivirus-deploy gestart voor alle %d hosts"
 #: backend/api/antivirus_status.py:349
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
+"hosts"
 msgstr ""
 "Antivirus-deployering gestart voor %(success_count)d van de %(total_count)d "
 "hosts"
@@ -5460,7 +5492,8 @@ msgstr "Toegang geweigerd: {} rol vereist"
 
 #: backend/api/backups_drift.py:63
 msgid "The drift timeline needs the Professional+ backup engine"
-msgstr "De tijdlijn van afwijkingen vereist de back-upengine van Professional+"
+msgstr ""
+"De tijdlijn van afwijkingen vereist de back-upengine van Professional+"
 
 #: backend/api/backups_drift.py:83 backend/api/backups_browse.py:98
 msgid "The path must be absolute"
@@ -5696,13 +5729,13 @@ msgstr ""
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would "
-"put two live machines on one host. Shut it down first, or migrate it with a "
-"new name"
+"This host still reports in: rebuilding it as itself on another machine would"
+" put two live machines on one host. Shut it down first, or migrate it with a"
+" new name"
 msgstr ""
 "Deze host meldt zich nog: hem als zichzelf opnieuw opbouwen op een andere "
-"machine zou twee actieve machines op één host zetten. Schakel hem eerst uit, "
-"of migreer hem met een nieuwe naam"
+"machine zou twee actieve machines op één host zetten. Schakel hem eerst uit,"
+" of migreer hem met een nieuwe naam"
 
 #: backend/api/backups_recovery.py:66
 msgid "Choose an enabled Ubuntu install source for the machine to boot"
@@ -5763,8 +5796,8 @@ msgstr ""
 #: backend/api/backups_recovery.py:318
 msgid "A rebuild you asked for must be approved by someone else"
 msgstr ""
-"Het opnieuw opbouwen dat je hebt aangevraagd, moet door iemand anders worden "
-"goedgekeurd"
+"Het opnieuw opbouwen dat je hebt aangevraagd, moet door iemand anders worden"
+" goedgekeurd"
 
 #: backend/api/backups_recovery.py:319
 msgid "Only the person who asked for this rebuild can withdraw it"
@@ -5900,8 +5933,8 @@ msgid ""
 "Container image registry proxy requires a SysManage Professional+ license. "
 "Please upgrade to access this feature."
 msgstr ""
-"Container image registry proxy vereist een SysManage Professional+-licentie. "
-"Upgrade voor toegang tot deze functie."
+"Container image registry proxy vereist een SysManage Professional+-licentie."
+" Upgrade voor toegang tot deze functie."
 
 #: backend/api/repository_mirroring_setup.py:195
 #: backend/api/repository_mirroring_setup.py:257
@@ -6085,7 +6118,8 @@ msgstr "Toegang geweigerd: rol ADD_ENABLED_PACKAGE_MANAGER vereist"
 #: backend/api/enabled_package_managers.py:307
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS "
+"'%(os_name)s'"
 msgstr ""
 "Pakketbeheerder '%(package_manager)s' is al ingeschakeld voor OS "
 "'%(os_name)s'"
@@ -6258,7 +6292,7 @@ msgstr "Script succesvol verwijderd"
 msgid "Failed to delete saved script"
 msgstr "Mislukt om opgeslagen script te verwijderen"
 
-#: backend/api/commercial_antivirus_status.py:113
+#: backend/api/commercial_antivirus_status.py:153
 #, python-format
 msgid "Failed to retrieve commercial antivirus status: %s"
 msgstr "Mislukt om commerciële antivirusstatus op te halen: %s"
@@ -6277,8 +6311,8 @@ msgid ""
 "there to 2.2.0.12 or later, then save the policy without years and set them "
 "once it has reported in"
 msgstr ""
-"restate op de opslaghost kan nog geen jaarlijkse momentopnamen bewaren: werk "
-"restate daar bij naar 2.2.0.12 of nieuwer, sla het beleid dan op zonder "
+"restate op de opslaghost kan nog geen jaarlijkse momentopnamen bewaren: werk"
+" restate daar bij naar 2.2.0.12 of nieuwer, sla het beleid dan op zonder "
 "jaren en stel ze in zodra de host zich heeft gemeld"
 
 #: backend/api/machines.py:168
@@ -6294,9 +6328,14 @@ msgstr "Wat is veranderd vergelijkt alleen met de huidige repository"
 msgid "A check of what changed is already running"
 msgstr "Er loopt al een controle van wat er is gewijzigd"
 
-#: backend/api/package_cleanup.py:116
+#: backend/api/package_cleanup.py:121
 msgid "Package cleanup requested"
 msgstr "Pakketopschoning aangevraagd"
+
+#: backend/api/package_cleanup.py:148
+msgid "That cleanup removed nothing that can be installed again."
+msgstr ""
+"Die opschoning verwijderde niets dat opnieuw geïnstalleerd kan worden."
 
 #: backend/websocket/message_router.py:314
 #, python-format
@@ -6360,7 +6399,8 @@ msgstr "Mockverbinding: zou bericht %s verzenden"
 #, python-format
 msgid "Host %(hostname)s not found for message %(message_id)s, deleting"
 msgstr ""
-"Host %(hostname)s niet gevonden voor bericht %(message_id)s, wordt verwijderd"
+"Host %(hostname)s niet gevonden voor bericht %(message_id)s, wordt "
+"verwijderd"
 
 #: backend/websocket/inbound_processor.py:141
 #, python-format
@@ -6559,8 +6599,8 @@ msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 msgstr ""
-"Bericht %(message_id)s mislukt (poging %(attempt)d/%(max_retries)d), opnieuw "
-"proberen over %(backoff)d seconden"
+"Bericht %(message_id)s mislukt (poging %(attempt)d/%(max_retries)d), opnieuw"
+" proberen over %(backoff)d seconden"
 
 #: backend/websocket/queue_operations.py:898
 #, python-format
@@ -6663,7 +6703,8 @@ msgstr "Deze externe kopie heeft geen geheim in OpenBAO"
 #: backend/services/backup_offsite_secrets.py:106
 #: backend/services/backup_keys_read.py:65
 #: backend/services/backup_keys_read.py:74
-#: backend/services/cloud_backup_secrets.py:140
+#: backend/services/cloud_backup_secrets.py:141
+#: backend/services/backup_breakglass.py:322
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr ""
 "Deze back-upsleutel hoort bij een andere tenant en kan niet worden "
@@ -6746,18 +6787,13 @@ msgstr "De iCloud-aanmelding verloopt binnenkort: meld u opnieuw aan"
 #: backend/services/cloud_backup_tick.py:359
 #, python-format
 msgid ""
-"The iCloud sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its photos until someone signs in again.\n"
+"The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on this account. You will "
-"need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on this account. You will need the Apple ID's two-factor code."
 msgstr ""
-"De iCloud-aanmelding voor %(account)s verloopt rond %(date)s. Daarna kan "
-"SysManage de foto's niet meer downloaden totdat iemand zich opnieuw "
-"aanmeldt.\n"
+"De iCloud-aanmelding voor %(account)s verloopt rond %(date)s. Daarna kan SysManage de foto's niet meer downloaden totdat iemand zich opnieuw aanmeldt.\n"
 "\n"
-"Open Back-ups, dan Cloud-back-up, en klik bij dit account op Verbinden. U "
-"hebt de tweefactorcode van de Apple ID nodig."
+"Open Back-ups, dan Cloud-back-up, en klik bij dit account op Verbinden. U hebt de tweefactorcode van de Apple ID nodig."
 
 #: backend/services/config_mgmt_dispatch.py:58
 #, python-format
@@ -6832,7 +6868,8 @@ msgstr ""
 
 #: backend/services/backup_quota.py:239
 #, python-format
-msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid ""
+"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "Het abonnement bewaart minstens %d snapshots; \"Te bewaren snapshots\" kan "
 "niet lager zijn"
@@ -6971,77 +7008,77 @@ msgstr "Kies ten minste één host om te scannen"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "Er kunnen maximaal 500 hosts in één verzoek worden gescand"
 
-#: backend/services/backup_clone.py:392
+#: backend/services/backup_clone.py:394
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installatie vanaf de snapshot van %s"
 
-#: backend/services/backup_clone.py:503
+#: backend/services/backup_clone.py:550
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed geschreven; %(name)s wordt geïnstalleerd op %(hypervisor)s"
 
-#: backend/services/cloud_backup_secrets.py:87
+#: backend/services/cloud_backup_secrets.py:88
 msgid "Enter the Apple ID password"
 msgstr "Voer het wachtwoord van de Apple ID in"
 
-#: backend/services/cloud_backup_secrets.py:96
+#: backend/services/cloud_backup_secrets.py:97
 msgid "Enter the app-specific password"
 msgstr "Voer het app-specifieke wachtwoord in"
 
-#: backend/services/cloud_backup_secrets.py:117
+#: backend/services/cloud_backup_secrets.py:118
 msgid "OpenBAO did not say where it stored the password"
 msgstr "OpenBAO heeft niet aangegeven waar het wachtwoord is opgeslagen"
 
-#: backend/services/cloud_backup_secrets.py:137
+#: backend/services/cloud_backup_secrets.py:138
 msgid "This account has no password in OpenBAO"
 msgstr "Dit account heeft geen wachtwoord in OpenBAO"
 
-#: backend/services/cloud_backup_secrets.py:145
+#: backend/services/cloud_backup_secrets.py:146
 msgid "OpenBAO does not hold this account's password"
 msgstr "OpenBAO bevat het wachtwoord van dit account niet"
 
-#: backend/services/cloud_backup_secrets.py:161
+#: backend/services/cloud_backup_secrets.py:162
 msgid "No such cloud backup run for this host"
 msgstr "Er is geen zo'n cloud-back-uprun voor deze host"
 
-#: backend/services/cloud_backup_secrets.py:167
+#: backend/services/cloud_backup_secrets.py:168
 msgid "This cloud backup run does not sign in"
 msgstr "Deze cloud-back-uprun meldt zich niet aan"
 
-#: backend/services/cloud_backup_secrets.py:169
+#: backend/services/cloud_backup_secrets.py:170
 msgid "This cloud backup run has already ended"
 msgstr "Deze cloud-back-uprun is al beëindigd"
 
-#: backend/services/cloud_backup_secrets.py:174
+#: backend/services/cloud_backup_secrets.py:175
 msgid "This cloud backup run is too old"
 msgstr "Deze cloud-back-uprun is te oud"
 
-#: backend/services/cloud_backup_secrets.py:184
+#: backend/services/cloud_backup_secrets.py:185
 msgid "This cloud backup account was deleted"
 msgstr "Dit cloud-back-upaccount is verwijderd"
 
-#: backend/services/cloud_backup_secrets.py:232
+#: backend/services/cloud_backup_secrets.py:233
 msgid "This cloud backup run does not use that secret"
 msgstr "Deze uitvoering van de cloud-back-up gebruikt dat geheim niet"
 
-#: backend/services/cloud_backup_secrets.py:235
+#: backend/services/cloud_backup_secrets.py:236
 msgid "This run's password was already released"
 msgstr "Het wachtwoord voor deze run is al vrijgegeven"
 
-#: backend/services/cloud_backup_secrets.py:260
+#: backend/services/cloud_backup_secrets.py:264
 msgid "This sign-in is not waiting for a code"
 msgstr "Deze aanmelding wacht niet op een code"
 
-#: backend/services/cloud_backup_secrets.py:264
+#: backend/services/cloud_backup_secrets.py:268
 msgid "This sign-in waited too long; press Connect again"
 msgstr "Deze aanmelding heeft te lang gewacht; klik opnieuw op Verbinden"
 
-#: backend/services/cloud_backup_secrets.py:277
+#: backend/services/cloud_backup_secrets.py:281
 msgid "This cloud backup run does not take a code"
 msgstr "Deze cloud-back-uprun accepteert geen code"
 
-#: backend/services/cloud_backup_secrets.py:282
+#: backend/services/cloud_backup_secrets.py:286
 msgid "No two-factor code was entered in time"
 msgstr "Er is niet op tijd een tweefactorcode ingevoerd"
 
@@ -7112,8 +7149,8 @@ msgid ""
 "The off-site copy must be on another storage host; one on the same storage "
 "host is lost with it"
 msgstr ""
-"De off-site kopie moet op een andere opslaghost staan; een kopie op dezelfde "
-"opslaghost gaat samen met die host verloren"
+"De off-site kopie moet op een andere opslaghost staan; een kopie op dezelfde"
+" opslaghost gaat samen met die host verloren"
 
 #: backend/services/backup_targets.py:105
 msgid "That target already copies, directly or through others, to this one"
@@ -7165,30 +7202,30 @@ msgstr "Ondertekende back-ups vereisen de Professional+-back-upengine"
 msgid "Unknown action"
 msgstr "Onbekende actie"
 
-#: backend/services/cloud_backup_kinds.py:113
+#: backend/services/cloud_backup_kinds.py:119
 msgid "Unknown kind of iCloud data"
 msgstr "Onbekend type iCloud-gegevens"
 
-#: backend/services/cloud_backup_kinds.py:173
+#: backend/services/cloud_backup_kinds.py:179
 msgid "Notes can only be exported on a Mac signed into the Apple ID"
 msgstr ""
-"Notities kunnen alleen worden geëxporteerd op een Mac die met de Apple ID is "
-"aangemeld"
+"Notities kunnen alleen worden geëxporteerd op een Mac die met de Apple ID is"
+" aangemeld"
 
-#: backend/services/cloud_backup_kinds.py:176
+#: backend/services/cloud_backup_kinds.py:182
 msgid "That Mac is not approved yet"
 msgstr "Die Mac is nog niet goedgekeurd"
 
-#: backend/services/cloud_backup_kinds.py:217
+#: backend/services/cloud_backup_kinds.py:223
 #, python-format
 msgid "This is already on for another account of the same Apple ID: %s"
 msgstr "Dit staat al aan voor een ander account met dezelfde Apple ID: %s"
 
-#: backend/services/cloud_backup_kinds.py:248
+#: backend/services/cloud_backup_kinds.py:254
 msgid "Unknown source for notes"
 msgstr "Onbekende bron voor notities"
 
-#: backend/services/cloud_backup_kinds.py:336
+#: backend/services/cloud_backup_kinds.py:342
 msgid "That job does not apply here"
 msgstr "Die taak is hier niet van toepassing"
 
@@ -7245,25 +7282,26 @@ msgstr ""
 "Geef een reden waarom de sleutels worden geëxporteerd, in %(min)d tot "
 "%(max)d tekens."
 
-#: backend/services/backup_breakglass.py:326
+#: backend/services/backup_breakglass.py:328
+#: backend/services/backup_breakglass.py:349
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr ""
 "OpenBAO bewaart niet alle back-upsleutels van %s; niets is geëxporteerd."
 
-#: backend/services/backup_breakglass.py:457
+#: backend/services/backup_breakglass.py:476
 msgid "gpg did not seal the key export"
 msgstr "gpg verzegelde de sleutelexport niet."
 
-#: backend/services/backup_breakglass.py:468
+#: backend/services/backup_breakglass.py:487
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "Geen van de geselecteerde hosts heeft versleutelde back-ups."
 
 #: backend/services/backup_reach.py:178
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
-"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
+" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "Deze host kan de restate-proxy van de back-upopslag niet bereiken "
@@ -7299,21 +7337,13 @@ msgstr "Back-upsleutels geroteerd: maak een nieuwe noodexport van sleutels"
 #: backend/services/backup_escrow.py:300
 #, python-format
 msgid ""
-"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-"
-"glass export made before this rotation does not hold the new keys, and "
-"backups taken from now on need them.\n"
+"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-glass export made before this rotation does not hold the new keys, and backups taken from now on need them.\n"
 "\n"
-"Open Backups, then a host's Encryption panel, and use \"Break-glass key "
-"export\" to make a new export. Keep it offline, and destroy the old one."
+"Open Backups, then a host's Encryption panel, and use \"Break-glass key export\" to make a new export. Keep it offline, and destroy the old one."
 msgstr ""
-"SysManage heeft volgens schema %(count)d sleutel(s) voor back-"
-"upversleuteling geroteerd. Een noodexport van sleutels van vóór deze rotatie "
-"bevat de nieuwe sleutels niet, en back-ups die vanaf nu worden gemaakt "
-"hebben ze nodig.\n"
+"SysManage heeft volgens schema %(count)d sleutel(s) voor back-upversleuteling geroteerd. Een noodexport van sleutels van vóór deze rotatie bevat de nieuwe sleutels niet, en back-ups die vanaf nu worden gemaakt hebben ze nodig.\n"
 "\n"
-"Open Back-ups, daarna het paneel \"Versleuteling\" van een host, en gebruik "
-"\"Noodexport van sleutels\" om een nieuwe export te maken. Bewaar die "
-"offline en vernietig de oude."
+"Open Back-ups, daarna het paneel \"Versleuteling\" van een host, en gebruik \"Noodexport van sleutels\" om een nieuwe export te maken. Bewaar die offline en vernietig de oude."
 
 #: backend/services/malware_policies.py:190
 msgid "Too many paths"
@@ -7397,8 +7427,8 @@ msgstr ""
 
 #: backend/services/backup_moves.py:80
 msgid ""
-"This host still has backups from before its repository was encrypted; it can "
-"move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can"
+" move once they have been pruned"
 msgstr ""
 "Deze host heeft nog back-ups van vóór de versleuteling van zijn repository; "
 "hij kan worden verplaatst zodra ze zijn opgeschoond."
@@ -7613,18 +7643,13 @@ msgstr "De iCloud Drive-aanmelding verloopt binnenkort: meld u opnieuw aan"
 #: backend/services/cloud_backup_kind_tick.py:138
 #, python-format
 msgid ""
-"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its iCloud Drive until someone signs in again.\n"
+"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on its Drive line. You "
-"will need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on its Drive line. You will need the Apple ID's two-factor code."
 msgstr ""
-"De iCloud Drive-aanmelding voor %(account)s verloopt rond %(date)s. Daarna "
-"kan SysManage de iCloud Drive ervan niet downloaden totdat iemand zich "
-"opnieuw aanmeldt.\n"
+"De iCloud Drive-aanmelding voor %(account)s verloopt rond %(date)s. Daarna kan SysManage de iCloud Drive ervan niet downloaden totdat iemand zich opnieuw aanmeldt.\n"
 "\n"
-"Open Back-ups, dan Cloud-back-up, en druk op Verbinden in de regel iCloud "
-"Drive. U hebt de tweefactorcode van de Apple ID nodig."
+"Open Back-ups, dan Cloud-back-up, en druk op Verbinden in de regel iCloud Drive. U hebt de tweefactorcode van de Apple ID nodig."
 
 #: backend/services/asset_tag_csv.py:372
 #, python-format
@@ -7678,8 +7703,8 @@ msgstr "Die snapshot staat niet in de off-site kopie"
 #: backend/services/backup_replicas.py:780
 msgid "This host's agent cannot read its off-site copy yet; upgrade the agent"
 msgstr ""
-"De agent van deze host kan zijn off-site kopie nog niet lezen; werk de agent "
-"bij"
+"De agent van deze host kan zijn off-site kopie nog niet lezen; werk de agent"
+" bij"
 
 #: backend/services/auto_update_rollout.py:149
 #, python-format
@@ -7711,7 +7736,8 @@ msgstr ""
 #: backend/services/auto_update_rollout.py:405
 #, python-format
 msgid "Rollout of policy '%(policy)s' resumed past fleet '%(fleet)s'"
-msgstr "Uitrol van beleid '%(policy)s' hervat voorbij machinegroep '%(fleet)s'"
+msgstr ""
+"Uitrol van beleid '%(policy)s' hervat voorbij machinegroep '%(fleet)s'"
 
 #: backend/services/auto_update_rollout.py:422
 #, python-format
@@ -7732,9 +7758,9 @@ msgid ""
 "This Professional+ engine is licensed but needs a newer SysManage server. "
 "Upgrade the SysManage server package, then restart it."
 msgstr ""
-"Deze Professional+-engine is gelicentieerd maar heeft een nieuwere SysManage-"
-"server nodig. Werk het SysManage-serverpakket bij en start de server daarna "
-"opnieuw."
+"Deze Professional+-engine is gelicentieerd maar heeft een nieuwere "
+"SysManage-server nodig. Werk het SysManage-serverpakket bij en start de "
+"server daarna opnieuw."
 
 #: backend/licensing/migration_compat.py:160
 msgid ""
@@ -7742,8 +7768,8 @@ msgid ""
 "than it needs. Run the database migrations, then restart the SysManage "
 "server."
 msgstr ""
-"Deze Professional+-engine is gelicentieerd maar niet geladen: de database is "
-"ouder dan de engine nodig heeft. Voer de databasemigraties uit en start "
+"Deze Professional+-engine is gelicentieerd maar niet geladen: de database is"
+" ouder dan de engine nodig heeft. Voer de databasemigraties uit en start "
 "daarna de SysManage-server opnieuw."
 
 #: backend/vulnerability/cve_sources.py:23
@@ -7786,21 +7812,20 @@ msgstr ""
 #~ "Rollout of policy '%(policy)s' did not soak after fleet '%(fleet)s': it "
 #~ "applied a critical fix and stayed healthy"
 #~ msgstr ""
-#~ "Implementatie van beleid '%(policy)s' mislukte niet na de implementatie "
-#~ "van machinepark '%(fleet)s': het bracht een kritieke patch aan en bleef "
-#~ "gezond."
+#~ "Implementatie van beleid '%(policy)s' mislukte niet na de implementatie van "
+#~ "machinepark '%(fleet)s': het bracht een kritieke patch aan en bleef gezond."
 
 #~ msgid ""
-#~ "Turn on Add swap to hosts below the memory floor on the antivirus "
-#~ "defaults page, or add memory."
+#~ "Turn on Add swap to hosts below the memory floor on the antivirus defaults "
+#~ "page, or add memory."
 #~ msgstr ""
 #~ "Schakel 'Add swap' in voor hosts onder de geheugenvloer op de pagina met "
 #~ "antivirusinstellingen, of voeg geheugen toe."
 
 #, python-format
 #~ msgid ""
-#~ "%(package)s needs at least %(needed)d MB of memory; this host has "
-#~ "%(total)d MB"
+#~ "%(package)s needs at least %(needed)d MB of memory; this host has %(total)d "
+#~ "MB"
 #~ msgstr ""
 #~ "%(package)s heeft minstens %(needed)d MB geheugen nodig; deze host heeft "
 #~ "%(total)d MB"
@@ -7817,8 +7842,7 @@ msgstr ""
 
 #, python-format
 #~ msgid ""
-#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d "
-#~ "host(s)"
+#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d host(s)"
 #~ msgstr ""
 #~ "Upgrade-profiel '%(profile_name)s' geactiveerd tegenover %(host_count)d "
 #~ "host(s)"
@@ -7838,9 +7862,9 @@ msgstr ""
 #~ "This snapshot is encrypted; restoring or browsing it needs a restate that "
 #~ "can take the key for one job, which is not released yet"
 #~ msgstr ""
-#~ "Deze snapshot is versleuteld; om hem te herstellen of te doorbladeren is "
-#~ "een restate nodig die de sleutel voor één taak kan aannemen, en die is "
-#~ "nog niet uitgebracht"
+#~ "Deze snapshot is versleuteld; om hem te herstellen of te doorbladeren is een"
+#~ " restate nodig die de sleutel voor één taak kan aannemen, en die is nog niet"
+#~ " uitgebracht"
 
 #~ msgid "Days to keep seals"
 #~ msgstr "Dagen dat verzegelde snapshots bewaard blijven"
@@ -7859,20 +7883,18 @@ msgstr ""
 
 #, python-format
 #~ msgid "Processing messages for approved host %(host_id)s (FQDN: %(fqdn)s)"
-#~ msgstr ""
-#~ "Verwerk berichten voor goedgekeurde host %(host_id)s (FQDN: %(fqdn)s)"
+#~ msgstr "Verwerk berichten voor goedgekeurde host %(host_id)s (FQDN: %(fqdn)s)"
 
 #~ msgid "Email service is disabled. Enable it in the configuration file."
 #~ msgstr ""
-#~ "E-mailservice is uitgeschakeld. Schakel deze in het configuratiebestand "
-#~ "in."
+#~ "E-mailservice is uitgeschakeld. Schakel deze in het configuratiebestand in."
 
 #~ msgid ""
-#~ "Multi-factor authentication is required for this account. Please enrol "
-#~ "from your profile page before signing in."
+#~ "Multi-factor authentication is required for this account. Please enrol from "
+#~ "your profile page before signing in."
 #~ msgstr ""
-#~ "Meervoudige verificatie is vereist voor deze account. Meld je aan vanaf "
-#~ "jouw profielpagina om dit in te stellen."
+#~ "Meervoudige verificatie is vereist voor deze account. Meld je aan vanaf jouw"
+#~ " profielpagina om dit in te stellen."
 
 #, python-format
 #~ msgid "Package collection requested from host %s"
@@ -7955,8 +7977,7 @@ msgstr ""
 
 #, python-format
 #~ msgid "Host '%s' enrolled via registration key '%s' (auto_approve=%s)"
-#~ msgstr ""
-#~ "Host '%s' is aangemeld via registratie sleutel '%s' (auto_approve=%s)"
+#~ msgstr "Host '%s' is aangemeld via registratie sleutel '%s' (auto_approve=%s)"
 
 #, python-format
 #~ msgid "Queued installation of %d packages on host %s"
@@ -8038,20 +8059,20 @@ msgstr ""
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for "
-#~ "retry (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
+#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr ""
 #~ "Host %s niet gevonden in deze database; %d wachtrijberichten worden "
-#~ "uitgesteld (worden NIET verwijderd) -- kan een aanmelding zijn die nog "
-#~ "bezig is of een verwijderde host"
+#~ "uitgesteld (worden NIET verwijderd) -- kan een aanmelding zijn die nog bezig"
+#~ " is of een verwijderde host"
 
 #, python-format
 #~ msgid ""
 #~ "Host %s (FQDN: %s) no longer approved (status: %s), deleting all its "
 #~ "messages from queue"
 #~ msgstr ""
-#~ "Host %s (FQDN: %s) is niet goedgekeurd (status: %s), alle berichten "
-#~ "worden verwijderd uit de wachtrij"
+#~ "Host %s (FQDN: %s) is niet goedgekeurd (status: %s), alle berichten worden "
+#~ "verwijderd uit de wachtrij"
 
 #, python-format
 #~ msgid "Deleted %d messages for unapproved host %s"
@@ -8099,8 +8120,7 @@ msgstr ""
 
 #, python-format
 #~ msgid "Message %s not in SENT status (is %s), skipping ack"
-#~ msgstr ""
-#~ "Bericht %s niet in VERZONDEN status (is %s), bevestiging overgeslagen"
+#~ msgstr "Bericht %s niet in VERZONDEN status (is %s), bevestiging overgeslagen"
 
 #, python-format
 #~ msgid "Failed to mark message %s as acknowledged: %s"
@@ -8277,8 +8297,8 @@ msgstr ""
 #~ msgstr "OS-upgrade Bevestigen"
 
 #~ msgid ""
-#~ "This action will upgrade the operating system and require a system "
-#~ "reboot. Continue?"
+#~ "This action will upgrade the operating system and require a system reboot. "
+#~ "Continue?"
 #~ msgstr ""
 #~ "Deze actie zal het besturingssysteem upgraden en een systeemherstart "
 #~ "vereisen. Doorgaan?"
@@ -8395,12 +8415,12 @@ msgstr ""
 #~ msgstr "KVM/libvirt succesvol geïnitialiseerd"
 
 #~ msgid ""
-#~ "Audit log export requires a SysManage Professional+ license. Please "
-#~ "upgrade to access CSV, JSON, CEF, and LEEF export formats."
+#~ "Audit log export requires a SysManage Professional+ license. Please upgrade "
+#~ "to access CSV, JSON, CEF, and LEEF export formats."
 #~ msgstr ""
-#~ "Het exporteren van het auditlogboek vereist een SysManage Professional+-"
-#~ "licentie. Upgrade om toegang te krijgen tot de exportformaten CSV, JSON, "
-#~ "CEF en LEEF."
+#~ "Het exporteren van het auditlogboek vereist een SysManage "
+#~ "Professional+-licentie. Upgrade om toegang te krijgen tot de exportformaten "
+#~ "CSV, JSON, CEF en LEEF."
 
 # Pro+ redirect messages
 #~ msgid "Use /api/v1/reports/view/{report_type} with Pro+ license"

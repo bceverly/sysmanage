@@ -13,7 +13,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-    Accordion, AccordionDetails, AccordionSummary, Alert, Button, Chip, Paper, Stack, Table, TableBody,
+    Accordion, AccordionDetails, AccordionSummary, Alert, Button, Chip, Stack, Table, TableBody,
     TableCell, TableHead, TableRow, Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -25,6 +25,8 @@ import {
     rotateCloudCopyKey, runCloudCopy, updateCloudCopy,
 } from '../../Services/backupCloudCopy';
 import { apiDetail, formatBytes, formatTime } from './backupLabels';
+import AttentionCard from './AttentionCard';
+import type { AttentionItem } from './AttentionCard';
 import {
     CloudCopyDialog, CloudKeyExportDialog, CloudRestoreDialog, CloudSetupGuideDialog,
 } from './CloudCopyDialogs';
@@ -85,6 +87,30 @@ const RunLine: React.FC<{ run: CloudCopyRun | undefined }> = ({ run }) => {
         {progress && <Typography variant="body2" color="text.secondary">{progress}</Typography>}
         </>
     );
+};
+
+/** What about one copy needs a look: overdue, its last error, Object Lock
+ * off, or frozen by a lapsed license. */
+export const copyAttention = (t: TFunction, copy: CloudCopy, targetName: string): AttentionItem[] => {
+    const items: AttentionItem[] = [];
+    const where = `${targetName}: `;
+    if (copy.overdue) {
+        items.push({ key: `${copy.id}-overdue`, severity: 'error',
+            text: where + t('backups.cloudCopy.overdueText', 'the cloud copy is overdue; the last good upload was {{when}}.', {
+                when: copy.last_ok_at ? formatTime(copy.last_ok_at) : t('backups.cloudCopy.never', 'never') }) });
+    }
+    if (copy.last_error) {
+        items.push({ key: `${copy.id}-error`, severity: 'warning', text: where + copy.last_error });
+    }
+    if (copy.lock_verified === false) {
+        items.push({ key: `${copy.id}-lock`, severity: 'warning',
+            text: where + t('backups.cloudCopy.lockOffText', 'Object Lock is off on the bucket, so the copy can be deleted or overwritten.') });
+    }
+    if (!copy.licensed) {
+        items.push({ key: `${copy.id}-frozen`, severity: 'info',
+            text: where + t('backups.cloudCopy.frozen', 'Without Professional+ the copy is frozen: no new uploads, and everything in the bucket can still be restored.') });
+    }
+    return items;
 };
 
 const CopyPanel: React.FC<{
@@ -158,12 +184,6 @@ const CopyPanel: React.FC<{
                 {cost}
             </Typography>
             <RunLine run={runs[0]} />
-            {copy.last_error && <Alert severity="warning">{copy.last_error}</Alert>}
-            {!copy.licensed && (
-                <Alert severity="info">
-                    {t('backups.cloudCopy.frozen', 'Without Professional+ the copy is frozen: no new uploads, and everything in the bucket can still be restored.')}
-                </Alert>
-            )}
             {copy.datasets.length > 0 && (
                 // Folded by default: the per-dataset table is wide, and the
                 // card's own line already says what is stored (Bryan,
@@ -259,22 +279,38 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
     const name = (id: string) => data.targets.find(tg => tg.id === id)?.name ?? id;
     const free = data.targets.some(tg => tg.has_storage_host && !data.copies.some(c => c.target_id === tg.id));
 
+    const items = data.copies.flatMap(copy => copyAttention(t, copy, name(copy.target_id)));
+    const newest = data.copies.map(c => c.last_ok_at).filter((w): w is string => !!w).sort().pop();
+    const stored = data.copies.reduce((sum, c) => sum + (c.bytes_stored ?? 0), 0);
+    const summary = data.copies.length
+        ? t('backups.cloudCopy.summary', '{{count}} cloud copies, {{size}} stored; newest good upload {{when}}.', {
+            count: data.copies.length, size: formatBytes(stored),
+            when: newest ? formatTime(newest) : t('backups.cloudCopy.never', 'never'),
+        })
+        : t('backups.cloudCopy.intro', "Two is one, one is none: an encrypted copy of the storage host's backups in your own S3 bucket, for the day the site is gone.");
+
     return (
-        <Paper sx={{ p: 2, mb: 2 }}>
-            <Typography variant="h6">{t('backups.cloudCopy.title', 'Cloud copy (off-site)')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {t('backups.cloudCopy.intro', "Two is one, one is none: an encrypted copy of the storage host's backups in your own S3 bucket, for the day the site is gone.")}
-            </Typography>
-            {data.copies.map(copy => (
-                <CopyPanel key={copy.id} copy={copy} targetName={name(copy.target_id)} canManage={canManage}
-                           canRestore={canRestore} onChanged={changed} onRefresh={refresh}
-                           onOpen={what => setOpen({ what, copy })} />
-            ))}
-            {canManage && data.licensed && free && (
-                <Button variant="outlined" onClick={() => setOpen({ what: 'setup', copy: null })}>
+        <>
+        <AttentionCard id="cloud-copy" title={t('backups.cloudCopy.title', 'Cloud copy (off-site)')}
+            summary={summary} items={items}
+            actions={canManage && data.licensed && free ? (
+                <Button size="small" variant="outlined" onClick={() => setOpen({ what: 'setup', copy: null })}>
                     {t('backups.cloudCopy.setUp', 'Set up the cloud copy')}
                 </Button>
+            ) : undefined}>
+            {data.copies.length > 0 && (
+                <>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                        {t('backups.cloudCopy.intro', "Two is one, one is none: an encrypted copy of the storage host's backups in your own S3 bucket, for the day the site is gone.")}
+                    </Typography>
+                    {data.copies.map(copy => (
+                        <CopyPanel key={copy.id} copy={copy} targetName={name(copy.target_id)} canManage={canManage}
+                                   canRestore={canRestore} onChanged={changed} onRefresh={refresh}
+                                   onOpen={what => setOpen({ what, copy })} />
+                    ))}
+                </>
             )}
+        </AttentionCard>
             {(open.what === 'setup' || open.what === 'edit') && (
                 <CloudCopyDialog copy={open.copy} overview={data} onClose={() => setOpen({ what: null, copy: null })} onSaved={changed} />
             )}
@@ -288,7 +324,7 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
             {open.what === 'guide' && open.copy && (
                 <CloudSetupGuideDialog copy={open.copy} onClose={() => setOpen({ what: null, copy: null })} />
             )}
-        </Paper>
+        </>
     );
 };
 

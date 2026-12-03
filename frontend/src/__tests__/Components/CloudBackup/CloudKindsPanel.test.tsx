@@ -193,3 +193,6 @@ describe("CloudKindsPanel", () => {
     expect(screen.getByTestId("cloud-kind-on-drive")).toBeDisabled();
   });
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.cloud-backup", "1"); });

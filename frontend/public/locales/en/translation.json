@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "All {{count}} updates on every page are selected.",
     "clearSelection": "Clear selection",
     "waiting": {
-      "behind": "[MISSING:updates.waiting.behind]",
-      "behindSince": "[MISSING:updates.waiting.behindSince]",
+      "behind": "Waiting for {{task}} to finish on this host.",
+      "behindSince": "Waiting for {{task}} (running since {{time}}) to finish on this host.",
       "installing": "Installing",
       "installingHint": "This host is installing updates now.",
       "label": "Waiting",
@@ -5768,7 +5768,11 @@
       "clearError": "The job list could not be cleared.",
       "paused": "Paused {{service}} for {{seconds}} s",
       "dumpedLive": "{{service}} backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)",
-      "pauseFailed": "Could not pause or resume {{service}}: {{message}}"
+      "pauseFailed": "Could not pause or resume {{service}}: {{message}}",
+      "jobLine": "{{action}} on {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} jobs. Newest: {{job}}",
+      "summary_one": "{{count}} job: {{job}}",
+      "summary_other": "{{count}} jobs. Newest: {{job}}"
     },
     "status": {
       "disabled": "Disabled",
@@ -6083,7 +6087,10 @@
       "tag": "Hosts with the tag",
       "title": "Policies by tag",
       "verifyDays": "Full-read check every (days, 0 = off)",
-      "fromController": "From the federation controller"
+      "fromController": "From the federation controller",
+      "summary": "{{count}} tag policies; {{hosts}} hosts follow them.",
+      "summary_one": "{{count}} tag policy; {{hosts}} hosts follow it.",
+      "summary_other": "{{count}} tag policies; {{hosts}} hosts follow them."
     },
     "self": {
       "configure": "Configure self-backup"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} installed over PXE onto {{mac}} as {{name}}",
       "restoreToWhat": "The whole of {{snapshot}} over every file of {{target}}",
       "thenShutdown": "(then the old host is shut down)",
-      "thenWipe": "(then the old host is wiped over PXE)"
+      "thenWipe": "(then the old host is wiped over PXE)",
+      "summaryOn": "A second approver is required for restores over a host's own files.",
+      "summaryOff": "Restores do not need a second approver.",
+      "summaryWaiting": "{{count}} waiting.",
+      "summaryWaiting_one": "{{count}} waiting.",
+      "summaryWaiting_other": "{{count}} waiting."
     },
     "hold": {
       "button": "Legal hold",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "The hold could not be released.",
       "released": "Released by {{who}} {{when}}",
       "snapshot": "Snapshot",
-      "title": "Place a legal hold on a snapshot of {{host}}"
+      "title": "Place a legal hold on a snapshot of {{host}}",
+      "summary": "{{count}} holds in force; every prune keeps their snapshots.",
+      "summary_one": "{{count}} hold in force; every prune keeps its snapshot.",
+      "summary_other": "{{count}} holds in force; every prune keeps their snapshots."
     },
     "targets": {
       "add": "Add another target",
@@ -6364,7 +6379,10 @@
       "unsigned": "Restore from unsigned snapshots too",
       "where": "Restore to",
       "confirmRebuild": "I understand each host is reinstalled from its snapshot when it next boots from the network",
-      "rebuild": "Rebuild each host over PXE onto its own machine"
+      "rebuild": "Rebuild each host over PXE onto its own machine",
+      "summary": "{{count}} fleet restores; the newest, \"{{name}}\", asked for {{when}}.",
+      "summary_one": "{{count}} fleet restore, \"{{name}}\", asked for {{when}}.",
+      "summary_other": "{{count}} fleet restores; the newest, \"{{name}}\", asked for {{when}}."
     },
     "cloudCopy": {
       "accessKey": "Access key ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Restore onto",
       "restoreOntoHelp": "Another host when the storage host and its pool are gone: the reinstalled machine.",
       "ownHost": "The copy's storage host",
-      "datasetsSummary": "Datasets: {{n}}"
+      "datasetsSummary": "Datasets: {{n}}",
+      "summary": "{{count}} cloud copies, {{size}} stored; newest good upload {{when}}.",
+      "summary_one": "{{count}} cloud copy, {{size}} stored; last good upload {{when}}.",
+      "summary_other": "{{count}} cloud copies, {{size}} stored; newest good upload {{when}}.",
+      "overdueText": "the cloud copy is overdue; the last good upload was {{when}}.",
+      "lockOffText": "Object Lock is off on the bucket, so the copy can be deleted or overwritten."
     },
     "clone": {
       "loadFailed": "What can be cloned could not be loaded.",
@@ -6484,6 +6507,7 @@
       "memory": "Memory (MiB)",
       "vcpus": "vCPUs",
       "sizeHelp": "Leave memory and vCPUs empty for the snapshot's own share: at most 8 GiB and 4 vCPUs, never more than the host had. The disks are sized from what the snapshot holds.",
+      "hypervisorCap": "Whatever is asked, the copy gets at most half the hypervisor host's memory and no more vCPUs than it has.",
       "network": "Network",
       "networkHelp": "A libvirt network on the hypervisor host, or bridge:NAME. The new host must reach the storage host and SysManage from it.",
       "start": "Clone",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "Waiting for the machine to boot from the network",
       "wipeRebooting": "Rebooting into PXE",
       "wipeRefused": "Not wiped",
-      "wiping": "Being wiped"
+      "wiping": "Being wiped",
+      "summary": "{{count}} recoveries, {{running}} under way.",
+      "summary_one": "{{count}} recovery, {{running}} under way.",
+      "summary_other": "{{count}} recoveries, {{running}} under way."
     },
     "recovery": {
       "afterHelp": "Done only once the new host has restored and reported in. The new host never takes this host's address while this host is up.",
@@ -6616,6 +6643,29 @@
         "unknown": "Usage not reported yet"
       },
       "usage": "{{used}} of {{quota}} ({{percent}}%)"
+    },
+    "attention": {
+      "needsAttention": "Needs attention: {{count}}",
+      "needsAttention_one": "Needs attention: {{count}}",
+      "needsAttention_other": "Needs attention: {{count}}",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "hosts": "Hosts",
+      "storage": "Storage",
+      "restores": "Restores",
+      "cloud": "Cloud data",
+      "jobs": "Jobs"
+    },
+    "overview": {
+      "allClear": "Nothing needs attention: every host is backing up, the storage is healthy and nothing is waiting on you.",
+      "open": "Open {{tab}}",
+      "server": "This SysManage server",
+      "flagged": "{{count}} need a look",
+      "flagged_one": "{{count}} needs a look",
+      "flagged_other": "{{count}} need a look"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Turn on",
       "unreadable": "Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.",
       "wrongPlatform": "The storage host's operating system cannot run this."
-    }
+    },
+    "summary": "{{count}} iCloud accounts; newest download {{when}}.",
+    "summary_one": "{{count}} iCloud account; last download {{when}}.",
+    "summary_other": "{{count}} iCloud accounts; newest download {{when}}.",
+    "never": "never",
+    "noAccounts": "No iCloud accounts yet."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(old kernel {{kernel}})",
       "unneeded": "(no longer needed)",
-      "componentStore": "Windows component store: superseded update files"
+      "componentStore": "Windows component store: superseded update files",
+      "snapRevision": "(earlier snap revision, kept for snap revert)"
     },
     "plan": "Plan cleanup",
     "apply": "Remove the packages listed ({{n}})",
-    "agentNeeds": "Kept because SysManage needs them: {{names}}"
+    "agentNeeds": "Kept because SysManage needs them: {{names}}",
+    "reinstall": "Reinstall what was removed",
+    "reinstallQueued": "Install queued for the packages this cleanup removed.",
+    "bootFull": "Too little for a kernel update: remove an old kernel first.",
+    "bootSpace": "/boot: {{percent}}% used, {{free}} MiB free."
   },
   "bootUnlock": {
     "many": "These hosts ask for a passphrase when they start, and stay down until someone types it at the console:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "a host could not find the boot files of a kernel it keeps after the cleanup",
       "failures": "too many cleanups in this fleet failed",
-      "notReporting": "a host stopped reporting after its cleanup"
+      "notReporting": "a host stopped reporting after its cleanup",
+      "nothingCleaned": "no host in this fleet cleaned up (every plan was refused or not supported), so it proved nothing"
     },
     "haltedBecause": "Halted: {{reason}} ({{hosts}}). Nothing more is removed until someone resumes or cancels it.",
     "host": {

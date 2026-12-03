@@ -206,3 +206,6 @@ test("a restore shows its thaw, then what it has received", async () => {
   render(<BackupCloudCopy canManage canRestore />);
   expect(await screen.findByText(/downloaded and received so far/)).toBeTruthy();
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.cloud-copy", "1"); });

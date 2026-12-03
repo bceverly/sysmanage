@@ -72,3 +72,6 @@ test("a hold needs whose and why before it can be placed", async () => {
   await waitFor(() =>
     expect(placeLegalHold).toHaveBeenCalledWith("h1", "20261101T010000Z", "Case 114", "Litigation"));
 });
+
+// These tests read the cards' details, which start folded (AttentionCard).
+beforeEach(() => { localStorage.setItem("sysmanage.backups.card.legal-holds", "1"); });

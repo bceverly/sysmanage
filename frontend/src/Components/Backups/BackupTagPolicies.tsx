@@ -13,8 +13,6 @@ import {
     Button,
     Chip,
     IconButton,
-    Paper,
-    Stack,
     Table,
     TableBody,
     TableCell,
@@ -37,6 +35,7 @@ import {
 import type { HostTag, TagPolicy, TagPolicyOutcome } from '../../Services/backupTagPolicies';
 import TagPolicyDialog from './TagPolicyDialog';
 import { apiDetail } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 const BackupTagPolicies: React.FC<{
     canManage: boolean;
@@ -102,21 +101,24 @@ const BackupTagPolicies: React.FC<{
     };
 
     return (
-        <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-                <Typography variant="h6">{t('backups.tagPolicies.title', 'Policies by tag')}</Typography>
-                {canManage && (
-                    <Stack direction="row" spacing={1}>
-                        <AsyncButton size="small" onClick={applyNow} disabled={!rows?.length}>
-                            {t('backups.tagPolicies.apply', 'Apply now')}
-                        </AsyncButton>
-                        <Button size="small" variant="outlined" disabled={tags.length === 0}
-                            onClick={() => { setEditing(null); setOpen(true); }}>
-                            {t('backups.tagPolicies.add', 'Add tag policy')}
-                        </Button>
-                    </Stack>
-                )}
-            </Stack>
+        <>
+        <AttentionCard id="tag-policies" title={t('backups.tagPolicies.title', 'Policies by tag')}
+            actions={canManage ? (
+                <>
+                    <AsyncButton size="small" onClick={applyNow} disabled={!rows?.length}>
+                        {t('backups.tagPolicies.apply', 'Apply now')}
+                    </AsyncButton>
+                    <Button size="small" variant="outlined" disabled={tags.length === 0}
+                        onClick={() => { setEditing(null); setOpen(true); }}>
+                        {t('backups.tagPolicies.add', 'Add tag policy')}
+                    </Button>
+                </>
+            ) : undefined}
+            summary={rows && rows.length > 0
+                ? t('backups.tagPolicies.summary', '{{count}} tag policies; {{hosts}} hosts follow them.', {
+                    count: rows.length, hosts: rows.reduce((sum, row) => sum + row.hosts_applied, 0) })
+                : undefined}
+            autoOpen={rows !== null && rows.length === 0}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                 {t('backups.tagPolicies.help',
                     'Every host with the tag gets these settings. Where several cover a host, the lowest priority wins; a host\'s own policy (Configure) always wins.')}
@@ -182,9 +184,10 @@ const BackupTagPolicies: React.FC<{
                     </TableBody>
                 </Table>
             )}
+        </AttentionCard>
             <TagPolicyDialog open={open} tags={tags} existing={editing}
                 onClose={() => setOpen(false)} onSaved={saved} />
-        </Paper>
+        </>
     );
 };
 

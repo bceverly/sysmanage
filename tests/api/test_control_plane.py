@@ -6,11 +6,12 @@
 Tests for the multi-tenancy control-plane API.
 
 The entire control-plane surface moved into the licensed ``multitenancy_engine``
-(Pro+ relocation, moat slice 8); the OSS build ships only a 501 stub.  These
+(Pro+ relocation, moat slice 8); the OSS build ships only a stub that answers
+the standard license error (402, or 503 when licensed but not loaded).  These
 tests therefore come in two flavours:
 
 * **Stub contract** (always runs) -- mounts the OSS ``control_plane.router`` and
-  asserts the unlicensed 501 + the bearer-token gate.
+  asserts the unlicensed 402 / licensed-but-absent 503 + the bearer-token gate.
 * **Behavioral** (skips without the compiled ``.so``) -- builds the *engine's*
   router via the shared ``real_engine`` fixture and exercises every endpoint
   end-to-end, with the registry-session dependency overridden to the in-memory
@@ -65,17 +66,39 @@ def test_stub_requires_authentication():
     assert resp.status_code in (401, 403)
 
 
-def test_stub_returns_501_when_engine_absent():
+_STUB_CALLS = [
+    ("get", "/api/v1/control-plane/status"),
+    ("get", "/api/v1/control-plane/tenants"),
+    ("post", "/api/v1/control-plane/tenants"),
+    ("delete", "/api/v1/control-plane/tenants/acme"),
+    ("get", "/api/v1/control-plane/backup-pools"),
+]
+
+
+def test_stub_answers_402_without_the_license():
+    """Phase 27 edition audit (2026-12-03): the stub answered 501; every
+    license answer is a 402 naming the module (tests/test_tier_gates_walk.py)."""
     client = _stub_client()
-    # Any route, any method → unlicensed.
-    for method, path in [
-        ("get", "/api/v1/control-plane/status"),
-        ("get", "/api/v1/control-plane/tenants"),
-        ("post", "/api/v1/control-plane/tenants"),
-    ]:
-        resp = getattr(client, method)(path)
-        assert resp.status_code == 501
-        assert "licensed" in resp.json()["detail"].lower()
+    with patch(
+        "backend.licensing.feature_gate.license_service.has_module", return_value=False
+    ):
+        for method, path in _STUB_CALLS:
+            resp = getattr(client, method)(path)
+            assert resp.status_code == 402, (path, resp.text)
+            detail = resp.json()["detail"]
+            assert detail["error"] == "pro_plus_required"
+            assert detail["module"] == "multitenancy_engine"
+
+
+def test_stub_answers_503_when_licensed_but_the_engine_is_absent():
+    client = _stub_client()
+    with patch(
+        "backend.licensing.feature_gate.license_service.has_module", return_value=True
+    ):
+        for method, path in _STUB_CALLS:
+            resp = getattr(client, method)(path)
+            assert resp.status_code == 503, (path, resp.text)
+            assert resp.json()["detail"]["error"] == "module_not_available"
 
 
 # ---------------------------------------------------------------------------

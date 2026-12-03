@@ -266,6 +266,17 @@ async def test_without_the_engines_nothing_is_rebuilt(session, monkeypatch):
     assert (
         await _status(lambda: rec_api.rebuild_options(str(s.host.id), session)) == 402
     )
+    # The rebuild itself, with a body that would otherwise be accepted
+    # (Phase 27 edition audit, 2026-12-03).
+    _dead(session, s)
+    _nic(session, s.host, MAC)
+    body = _rebuild_body(s, _source(session))
+    assert (
+        await _status(
+            lambda: rec_api.rebuild_host(str(s.host.id), body, session, CAROL)
+        )
+        == 402
+    )
 
 
 def test_a_canceled_rebuild_disarms_the_machine_and_withdraws_the_code(
@@ -400,6 +411,25 @@ def test_a_drill_clones_probes_records_evidence_and_destroys(
     assert len(_runs(sent, "clone")) == 1
 
 
+def test_drills_on_one_hypervisor_run_one_at_a_time(
+    session, sent, engs, plans, monkeypatch
+):
+    """Lab, 2026-12-03: each copy may take half the hypervisor's memory, so a
+    due drill waits while another runs there and starts on a later tick."""
+    s = _lab(session)
+    _drill(session, s, engs, monkeypatch)
+    other = _host(session, fqdn="other.lab")
+    busy = recovery.create(session, recovery.DRILL, other, state=clones.BUILDING,
+                           requested_by="x", target_host_id=s.kvm.id)  # fmt: skip
+    session.commit()
+    drills.tick(session)
+    assert not _runs(sent, "clone")
+    recovery.fail(busy, "lab")
+    session.commit()
+    drills.tick(session)
+    assert len(_runs(sent, "clone")) == 1
+
+
 def test_a_drill_whose_check_fails_is_a_failed_drill(
     session, sent, engs, plans, monkeypatch
 ):
@@ -447,3 +477,55 @@ async def test_drill_settings_need_both_roles_and_a_hypervisor(session, engs):
     bad = drills_api.DrillBody(hypervisor_host_id=str(s.nas.id))
     assert await _status(lambda: drills_api.put_drill(
         str(s.host.id), bad, session, CAROL)) == 409  # fmt: skip
+
+
+def test_a_drill_whose_hypervisor_goes_silent_fails_without_waiting_hours(
+    session, sent, engs, plans, monkeypatch
+):
+    """autoupd-lab kernel-panicked mid-install and its drill sat in
+    "building" for hours (2026-12-03): a hypervisor not heard from for half
+    an hour fails the build now, with the reason."""
+    s = _lab(session)
+    destroyed = _drill(session, s, engs, monkeypatch)
+    drills.tick(session)
+    rec = session.query(models.BackupRecovery).filter_by(kind="drill").one()
+    _result(session, s.nas.id, rec.run_id, s.policy, "clone",
+            result={"status": "ok", "clone": {"seed": SEED, "vm": VM, "server_url": SERVER}})  # fmt: skip
+    session.refresh(rec)
+    assert rec.state == "building"
+    s.kvm.last_access = jobs.now()  # it is answering: the build waits
+    rec.updated_at = jobs.now() - timedelta(minutes=45)
+    session.commit()
+    recovery.tick(session)
+    session.refresh(rec)
+    assert rec.state == "building"
+    s.kvm.last_access = jobs.now() - timedelta(minutes=40)  # it has gone quiet
+    session.commit()
+    recovery.tick(session)
+    drills.tick(session)
+    session.refresh(rec)
+    assert rec.state == "failed" and "hypervisor stopped answering" in rec.message
+    assert destroyed
+
+
+@pytest.mark.asyncio
+async def test_run_now_refuses_while_another_drill_runs_on_the_hypervisor(
+    session, sent, engs, plans, monkeypatch
+):
+    """Two drills started in the same minute on autoupd-lab (2026-12-03): the
+    tick waits for a busy hypervisor, and Run drill now must too."""
+    s = _lab(session)
+    _drill(session, s, engs, monkeypatch)
+    other = _host(session, fqdn="other.lab")
+    busy = recovery.create(session, recovery.DRILL, other, state=clones.BUILDING,
+                           requested_by="x", target_host_id=s.kvm.id)  # fmt: skip
+    session.commit()
+    assert (
+        await _status(lambda: drills_api.run_drill(str(s.host.id), session, CAROL))
+        == 409
+    )
+    assert not _runs(sent, "clone")
+    recovery.fail(busy, "lab")
+    session.commit()
+    rec = drills_api.run_drill(str(s.host.id), session, CAROL)
+    assert rec["state"] and len(_runs(sent, "clone")) == 1

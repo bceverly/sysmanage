@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "Alle {{count}} Updates auf allen Seiten sind ausgewählt.",
     "clearSelection": "Auswahl aufheben",
     "waiting": {
-      "behind": "[FEHLEND: updates.warten.hinter]",
-      "behindSince": "[FEHLEND: updates.warten.hinterSeit]",
+      "behind": "Warten auf {{task}} auf diesem Host zu enden.",
+      "behindSince": "Warten auf {{task}} (ausgeführt seit {{time}}) auf diesem Host zu enden.",
       "installing": "Installieren",
       "installingHint": "Dieser Host installiert jetzt Updates.",
       "label": "Warten",
@@ -5768,7 +5768,11 @@
       "clearError": "Die Auftragsliste konnte nicht geleert werden.",
       "paused": "{{service}} für {{seconds}} s pausiert",
       "dumpedLive": "{{service}} als konsistenter Dump gesichert, während es weiterlief (seine laufenden Datendateien lassen sich nicht sicher kopieren und werden deshalb ausgelassen)",
-      "pauseFailed": "{{service}} konnte nicht pausiert oder fortgesetzt werden: {{message}}"
+      "pauseFailed": "{{service}} konnte nicht pausiert oder fortgesetzt werden: {{message}}",
+      "jobLine": "{{action}} auf {{host}}: {{status}}, {{when}}",
+      "summary": "{{count}} Aufträge. Neuester: {{job}}",
+      "summary_one": "{{count}} Auftrag: {{job}}",
+      "summary_other": "{{count}} Aufträge. Neuester: {{job}}"
     },
     "status": {
       "disabled": "Deaktiviert",
@@ -6083,7 +6087,10 @@
       "tag": "Hosts mit dem Tag",
       "title": "Richtlinien nach Tag",
       "verifyDays": "Vollständige Leseprüfung alle (Tage, 0 = aus)",
-      "fromController": "Aus dem Federation-Controller"
+      "fromController": "Aus dem Federation-Controller",
+      "summary": "{{count}} Tag-Richtlinien; {{hosts}} Hosts folgen ihnen.",
+      "summary_one": "{{count}} Tag-Richtlinie; {{hosts}} Hosts folgen ihr.",
+      "summary_other": "{{count}} Tag-Richtlinien; {{hosts}} Hosts folgen ihnen."
     },
     "self": {
       "configure": "Eigensicherung konfigurieren"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} über PXE auf {{mac}} als {{name}} installiert",
       "restoreToWhat": "Der gesamte Snapshot {{snapshot}} über alle Dateien von {{target}}",
       "thenShutdown": "(danach wird der alte Host heruntergefahren)",
-      "thenWipe": "(danach wird der alte Host über PXE gelöscht)"
+      "thenWipe": "(danach wird der alte Host über PXE gelöscht)",
+      "summaryOff": "Wiederherstellungen benötigen keinen zweiten Genehmiger.",
+      "summaryOn": "Ein zweiter Genehmiger ist für Wiederherstellungen erforderlich, die Dateien des Hosts selbst betreffen.",
+      "summaryWaiting": "{{count}} warten.",
+      "summaryWaiting_one": "{{count}} warten.",
+      "summaryWaiting_other": "{{count}} warten."
     },
     "hold": {
       "button": "Rechtliche Sperre",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "Die Sperre konnte nicht freigegeben werden.",
       "released": "Von {{who}} {{when}} freigegeben",
       "snapshot": "Snapshot",
-      "title": "Setze eine rechtliche Sperre auf ein Snapshot von {{host}}"
+      "title": "Setze eine rechtliche Sperre auf ein Snapshot von {{host}}",
+      "summary": "{{count}} in Kraft halten; jede Verjüngung behält ihre Snapshots.",
+      "summary_one": "{{count}} in Kraft halten; jede Verjüngung behält sein Snapshot.",
+      "summary_other": "{{count}} in Kraft halten; jede Verjüngung behält ihre Snapshots."
     },
     "targets": {
       "add": "Ein weiteres Ziel hinzufügen",
@@ -6364,7 +6379,10 @@
       "unsigned": "Auch aus nicht signierten Snapshots wiederherstellen",
       "where": "Wiederherstellen auf",
       "confirmRebuild": "Mir ist bewusst, dass jeder Host beim nächsten Start aus dem Netzwerk aus seinem Snapshot neu installiert wird",
-      "rebuild": "Jeden Host über PXE auf seiner eigenen Maschine neu aufbauen"
+      "rebuild": "Jeden Host über PXE auf seiner eigenen Maschine neu aufbauen",
+      "summary": "{{count}} Flottenwiederherstellungen; die neueste, \"{{name}}\", angefordert für {{when}}.",
+      "summary_one": "{{count}} Flottenwiederherstellung, \"{{name}}\", angefordert für {{when}}.",
+      "summary_other": "{{count}} Flottenwiederherstellungen; die neueste, \"{{name}}\", angefordert für {{when}}."
     },
     "cloudCopy": {
       "accessKey": "Zugriffsschlüssel-ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Wiederherstellen auf",
       "restoreOntoHelp": "Ein anderer Host, wenn der Speicherhost und sein Pool verloren sind: die neu installierte Maschine.",
       "ownHost": "Der Speicherhost der Kopie",
-      "datasetsSummary": "Datasets: {{n}}"
+      "datasetsSummary": "Datasets: {{n}}",
+      "lockOffText": "Objekt-Lock ist deaktiviert im Bucket, daher kann die Kopie gelöscht oder überschrieben werden.",
+      "overdueText": "Die Cloud-Kopie ist überfällig; der letzte gute Upload war {{when}}.",
+      "summary": "{{count}} Cloud-Kopien, {{size}} gespeichert; neueste gute Übertragung {{when}}.",
+      "summary_one": "{{count}} Cloud-Kopie, {{size}} gespeichert; letzte gute Übertragung {{when}}.",
+      "summary_other": "{{count}} Cloud-Kopien, {{size}} gespeichert; neueste gute Übertragung {{when}}."
     },
     "clone": {
       "loadFailed": "Was geklont werden kann, konnte nicht geladen werden.",
@@ -6484,6 +6507,7 @@
       "memory": "Arbeitsspeicher (MiB)",
       "vcpus": "Virtuelle CPUs (vCPUs)",
       "sizeHelp": "Lassen Sie Arbeitsspeicher und vCPUs leer, um den Anteil des Snapshots zu verwenden: höchstens 8 GiB und 4 vCPUs, nie mehr, als der Host hatte. Die Festplatten werden nach dem Inhalt des Snapshots bemessen.",
+      "hypervisorCap": "Unabhängig von der Angabe erhält die Kopie höchstens die Hälfte des Arbeitsspeichers des Hypervisor-Hosts und nicht mehr vCPUs, als dieser hat.",
       "network": "Netzwerk",
       "networkHelp": "Ein libvirt-Netzwerk auf dem Hypervisor-Host oder bridge:NAME. Der neue Host muss darüber den Speicher-Host und SysManage erreichen.",
       "start": "Klonen",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "Warten, bis die Maschine aus dem Netzwerk startet",
       "wipeRebooting": "Neustart in PXE",
       "wipeRefused": "Nicht gelöscht",
-      "wiping": "Wird gerade gelöscht"
+      "wiping": "Wird gerade gelöscht",
+      "summary": "{{count}} Wiederherstellungen, {{running}} im Gange.",
+      "summary_one": "{{count}} Wiederherstellung, {{running}} im Gange.",
+      "summary_other": "{{count}} Wiederherstellungen, {{running}} im Gange."
     },
     "recovery": {
       "afterHelp": "Erst ausgeführt, wenn der neue Host die Wiederherstellung abgeschlossen und sich gemeldet hat. Der neue Host übernimmt nie die Adresse dieses Hosts, solange dieser Host läuft.",
@@ -6616,6 +6643,29 @@
         "unknown": "Nutzung noch nicht gemeldet"
       },
       "usage": "{{used}} von {{quota}} ({{percent}} %)"
+    },
+    "attention": {
+      "hideDetails": "Details verbergen",
+      "needsAttention": "Benötigt Aufmerksamkeit: {{count}}",
+      "showDetails": "Details anzeigen",
+      "needsAttention_one": "Benötigt Aufmerksamkeit: {{count}}",
+      "needsAttention_other": "Benötigt Aufmerksamkeit: {{count}}"
+    },
+    "overview": {
+      "allClear": "Kein Eingreifen erforderlich: Alle Hosts sind gesichert, das Speichersystem ist intakt und es wartet nichts auf Sie.",
+      "flagged": "Ich brauche einen Blick auf {{count}}",
+      "open": "Offen {{tab}}",
+      "server": "Dieser SysManage-Server",
+      "flagged_one": "{{count}} benötigt eine Überprüfung",
+      "flagged_other": "Ich brauche einen Blick auf {{count}}"
+    },
+    "tabs": {
+      "cloud": "Cloud-Daten",
+      "hosts": "Hosts",
+      "jobs": "Jobs",
+      "overview": "Übersicht",
+      "restores": "Wiederherstellungen",
+      "storage": "Speicher"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Einschalten",
       "unreadable": "Notizen, die nicht aus iCloud gelesen werden konnten: {{n}}. Ein Export von einem Mac (Bearbeiten, Von einem Mac) kann sie holen.",
       "wrongPlatform": "Das Betriebssystem des Speicher-Hosts kann dies nicht ausführen."
-    }
+    },
+    "never": "nie",
+    "noAccounts": "Keine iCloud-Konten vorhanden.",
+    "summary": "{{count}} iCloud-Konten; neuester Download {{when}}.",
+    "summary_one": "{{count}} iCloud-Konto; letzter Download {{when}}.",
+    "summary_other": "{{count}} iCloud-Konten; neuester Download {{when}}."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(alter Kernel {{kernel}})",
       "unneeded": "(nicht mehr benötigt)",
-      "componentStore": "Windows-Komponentenspeicher: ersetzte Updatedateien"
+      "componentStore": "Windows-Komponentenspeicher: ersetzte Updatedateien",
+      "snapRevision": "(frühere Snap-Revision, für Snap-Rückgängig-Machen aufbewahrt)"
     },
     "plan": "Bereinigung planen",
     "apply": "Aufgelistete Pakete entfernen ({{n}})",
-    "agentNeeds": "Behalten, weil SysManage sie braucht: {{names}}"
+    "agentNeeds": "Behalten, weil SysManage sie braucht: {{names}}",
+    "reinstall": "Entferntes neu installieren",
+    "reinstallQueued": "Installation der Pakete, die diese Bereinigung entfernt hat, ist eingeplant.",
+    "bootFull": "Zu wenig Platz für eine Kernel-Aktualisierung: Entfernen Sie zunächst einen alten Kernel.",
+    "bootSpace": "/boot: {{percent}} % verwendet, {{free}} MiB frei."
   },
   "bootUnlock": {
     "many": "Diese Hosts fragen beim Start nach einer Passphrase und bleiben unerreichbar, bis jemand sie an der Konsole eingibt:",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "ein Host fand die Bootdateien eines Kernels nicht, den er nach der Bereinigung behält",
       "failures": "zu viele Bereinigungen in dieser Flotte sind fehlgeschlagen",
-      "notReporting": "ein Host meldete sich nach seiner Bereinigung nicht mehr"
+      "notReporting": "ein Host meldete sich nach seiner Bereinigung nicht mehr",
+      "nothingCleaned": "kein Host dieser Flotte wurde bereinigt (jeder Plan wurde abgelehnt oder nicht unterstützt), sie hat also nichts bewiesen"
     },
     "haltedBecause": "Angehalten: {{reason}} ({{hosts}}). Es wird nichts weiter entfernt, bis jemand den Lauf fortsetzt oder abbricht.",
     "host": {

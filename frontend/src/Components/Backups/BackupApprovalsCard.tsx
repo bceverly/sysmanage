@@ -17,7 +17,6 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import Table from '@mui/material/Table';
@@ -32,6 +31,7 @@ import {
   FourEyes, RestoreRequest, approveRestore, getFourEyes, rejectRestore, setFourEyes, withdrawRestore,
 } from '../../Services/backupFourEyes';
 import { apiDetail, formatTime } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 export const requestStatusLabel = (t: TFunction, status: string): string => {
   const labels: Record<string, string> = {
@@ -132,53 +132,68 @@ const BackupApprovalsCard: React.FC<{
     );
   };
 
+  const table = (rows: RestoreRequest[]) => (
+    <Table size="small">
+      <TableHead>
+        <TableRow>
+          <TableCell>{t('backups.approvals.host', 'Host')}</TableCell>
+          <TableCell>{t('backups.approvals.what', 'What')}</TableCell>
+          <TableCell>{t('backups.approvals.requested', 'Asked for by')}</TableCell>
+          <TableCell>{t('backups.approvals.status', 'Status')}</TableCell>
+          <TableCell />
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((r) => (
+          <TableRow key={r.id}>
+            <TableCell>{r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
+            <TableCell>
+              {whatText(r)}
+              {r.packages && <Chip size="small" sx={{ ml: 1 }} label={t('backups.approvals.packages', 'with packages')} />}
+            </TableCell>
+            <TableCell>{r.requested_by} ({formatTime(r.requested_at)})</TableCell>
+            <TableCell>
+              {requestStatusLabel(t, r.status)}
+              {r.decided_by && r.status !== 'pending' ? ` (${r.decided_by})` : ''}
+            </TableCell>
+            <TableCell>{decide(r)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+  // Waiting restores need someone: always in view.  The setting and the
+  // decided ones fold away.
+  const pending = shown.filter((r) => r.status === 'pending');
+  const decided = shown.filter((r) => r.status !== 'pending');
+  const summary = (data.enabled
+    ? t('backups.approvals.summaryOn', 'A second approver is required for restores over a host\'s own files.')
+    : t('backups.approvals.summaryOff', 'Restores do not need a second approver.'))
+    + ' ' + (pending.length
+      ? t('backups.approvals.summaryWaiting', '{{count}} waiting.', { count: pending.length })
+      : t('backups.approvals.none', 'No restore is waiting.'));
+
   return (
-    <Paper variant="outlined" sx={{ p: 2, mb: 3, overflowX: 'auto' }} data-testid="backup-approvals">
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
-        <Typography variant="h6">{t('backups.approvals.title', 'Restores awaiting approval')}</Typography>
+    <div data-testid="backup-approvals">
+      <AttentionCard id="approvals" title={t('backups.approvals.title', 'Restores awaiting approval')}
+        summary={summary} flag={{ count: pending.length, severity: 'warning' }}
+        attention={(
+          <>
+            {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+            {pending.length > 0 && table(pending)}
+          </>
+        )}>
         <FormControlLabel
           control={<Switch checked={data.enabled} disabled={!canManage}
             onChange={(e) => act(() => setFourEyes(e.target.checked),
               t('backups.approvals.settingFailed', 'The setting could not be saved.'))} />}
           label={t('backups.approvals.setting', 'Restores over a host\'s own files need a second approver')} />
-      </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        {t('backups.approvals.help', 'A request no one approves within {{hours}} hours expires. Restores into staging and previews never wait.', { hours: data.ttl_hours })}
-      </Typography>
-      {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-      {shown.length === 0 ? (
-        <Typography variant="body2">{t('backups.approvals.none', 'No restore is waiting.')}</Typography>
-      ) : (
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t('backups.approvals.host', 'Host')}</TableCell>
-              <TableCell>{t('backups.approvals.what', 'What')}</TableCell>
-              <TableCell>{t('backups.approvals.requested', 'Asked for by')}</TableCell>
-              <TableCell>{t('backups.approvals.status', 'Status')}</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {shown.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell>{r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
-                <TableCell>
-                  {whatText(r)}
-                  {r.packages && <Chip size="small" sx={{ ml: 1 }} label={t('backups.approvals.packages', 'with packages')} />}
-                </TableCell>
-                <TableCell>{r.requested_by} ({formatTime(r.requested_at)})</TableCell>
-                <TableCell>
-                  {requestStatusLabel(t, r.status)}
-                  {r.decided_by && r.status !== 'pending' ? ` (${r.decided_by})` : ''}
-                </TableCell>
-                <TableCell>{decide(r)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      )}
-    </Paper>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+          {t('backups.approvals.help', 'A request no one approves within {{hours}} hours expires. Restores into staging and previews never wait.', { hours: data.ttl_hours })}
+        </Typography>
+        {decided.length > 0 && table(decided)}
+      </AttentionCard>
+    </div>
   );
 };
 

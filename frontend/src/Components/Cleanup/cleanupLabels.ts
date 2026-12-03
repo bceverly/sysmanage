@@ -39,6 +39,10 @@ export function haltLabel(t: TFunction, reason: string | null): string {
     ),
     not_reporting: t('cleanupPolicies.halt.notReporting', 'a host stopped reporting after its cleanup'),
     cleanup_failures: t('cleanupPolicies.halt.failures', 'too many cleanups in this fleet failed'),
+    nothing_cleaned: t(
+      'cleanupPolicies.halt.nothingCleaned',
+      'no host in this fleet cleaned up (every plan was refused or not supported), so it proved nothing',
+    ),
   };
   return (reason && labels[reason]) || reason || '';
 }

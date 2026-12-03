@@ -137,6 +137,25 @@ def _live_drill(db: Session, host_id) -> bool:
     )
 
 
+def hypervisor_busy(db: Session, hypervisor_id) -> bool:
+    """A drill already runs on this hypervisor.  Drills there run one at a
+    time: each copy may take half its memory (``clone_shape``), so two at
+    once could starve it as one copy sized like the original did (lab,
+    2026-12-03).  The next drill starts on a later tick."""
+    if hypervisor_id is None:
+        return False
+    return (
+        db.query(models.BackupRecovery)
+        .filter(
+            models.BackupRecovery.target_host_id == hypervisor_id,
+            models.BackupRecovery.kind == recovery.DRILL,
+            models.BackupRecovery.state.notin_(recovery.FINAL),
+        )
+        .first()
+        is not None
+    )
+
+
 def start(db: Session, eng, row: models.BackupDrillPolicy, now: datetime, actor=None):
     """Clone the host's newest snapshot into a sandbox VM now; a drill that
     cannot start is recorded as a failed drill, with why."""
@@ -177,7 +196,7 @@ def tick(db: Session, now: Optional[datetime] = None) -> None:
     for row in db.query(models.BackupDrillPolicy).filter(
         models.BackupDrillPolicy.enabled.is_(True)
     ):
-        if _live_drill(db, row.host_id):
+        if _live_drill(db, row.host_id) or hypervisor_busy(db, row.hypervisor_host_id):
             continue
         if eng.drill_due(row.enabled, row.interval_days, row.last_started_at, now):
             try:

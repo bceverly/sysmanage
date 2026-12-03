@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "Les {{count}} mises à jour de toutes les pages sont sélectionnées.",
     "clearSelection": "Effacer la sélection",
     "waiting": {
-      "behind": "[MANQUANT : updates.waiting.behind]",
-      "behindSince": "[MANQUANT : updates.waiting.behindSince]",
+      "behind": "En attente de {{task}} de se terminer sur cet hôte.",
+      "behindSince": "En attente de {{task}} (exécuté depuis {{time}}) de se terminer sur cet hôte.",
       "installing": "Installation",
       "installingHint": "Cet hôte installe des mises à jour maintenant.",
       "label": "En attente",
@@ -5768,7 +5768,11 @@
       "clearError": "La liste des tâches n'a pas pu être effacée.",
       "paused": "{{service}} mis en pause pendant {{seconds}} s",
       "dumpedLive": "{{service}} sauvegardé sous forme d'un dump cohérent pendant qu'il continuait de tourner (ses fichiers de données en cours d'utilisation ne peuvent pas être copiés sans risque, ils sont donc exclus)",
-      "pauseFailed": "Impossible de mettre en pause ou de reprendre {{service}} : {{message}}"
+      "pauseFailed": "Impossible de mettre en pause ou de reprendre {{service}} : {{message}}",
+      "jobLine": "{{action}} sur {{host}} : {{status}}, {{when}}",
+      "summary": "{{count}} tâches. La plus récente : {{job}}",
+      "summary_one": "{{count}} tâche : {{job}}",
+      "summary_other": "{{count}} tâches. La plus récente : {{job}}"
     },
     "status": {
       "disabled": "Désactivé",
@@ -6083,7 +6087,10 @@
       "tag": "Hôtes portant l'étiquette",
       "title": "Politiques par étiquette",
       "verifyDays": "Vérification par lecture complète tous les (jours, 0 = désactivée)",
-      "fromController": "Depuis le contrôleur de fédération"
+      "fromController": "Depuis le contrôleur de fédération",
+      "summary": "{{count}} politiques de balisage ; {{hosts}} hôtes les suivent.",
+      "summary_one": "{{count}} politique de balisage ; {{hosts}} hôtes la suivent.",
+      "summary_other": "{{count}} politiques de balisage ; {{hosts}} hôtes les suivent."
     },
     "self": {
       "configure": "Configurer la sauvegarde de cet hôte"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} installé par PXE sur {{mac}} sous le nom {{name}}",
       "restoreToWhat": "L'intégralité de {{snapshot}} sur tous les fichiers de {{target}}",
       "thenShutdown": "(ensuite, l'ancien hôte est arrêté)",
-      "thenWipe": "(ensuite, l'ancien hôte est effacé par PXE)"
+      "thenWipe": "(ensuite, l'ancien hôte est effacé par PXE)",
+      "summaryOff": "Les restaurations n'ont pas besoin d'un deuxième approbateur.",
+      "summaryOn": "Un deuxième approbateur est requis pour les restaurations qui affectent les fichiers propres d'un hôte.",
+      "summaryWaiting": "{{count}} en attente.",
+      "summaryWaiting_one": "{{count}} en attente.",
+      "summaryWaiting_other": "{{count}} en attente."
     },
     "hold": {
       "button": "Conservation légale",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "La conservation ne pouvait pas être libérée.",
       "released": "Libérée par {{who}} {{when}}",
       "snapshot": "Instantané",
-      "title": "Placer une conservation légale sur un instantané de {{host}}"
+      "title": "Placer une conservation légale sur un instantané de {{host}}",
+      "summary": "{{count}} en attente ; chaque nettoyage conserve leurs instantanés.",
+      "summary_one": "{{count}} en attente ; chaque nettoyage conserve son instantané.",
+      "summary_other": "{{count}} en attente ; chaque nettoyage conserve leurs instantanés."
     },
     "targets": {
       "add": "Ajouter une autre cible",
@@ -6364,7 +6379,10 @@
       "unsigned": "Restaurer à partir de snapshots non signés aussi",
       "where": "Restaurer à",
       "confirmRebuild": "Je comprends que chaque hôte est réinstallé à partir de son instantané lors de son prochain démarrage sur le réseau",
-      "rebuild": "Reconstruire chaque hôte par PXE sur sa propre machine"
+      "rebuild": "Reconstruire chaque hôte par PXE sur sa propre machine",
+      "summary": "{{count}} restaurations de flotte ; la plus récente, « {{name}} », demandée pour {{when}}.",
+      "summary_one": "{{count}} restauration de flotte, « {{name}} », demandée pour {{when}}.",
+      "summary_other": "{{count}} restaurations de flotte ; la plus récente, « {{name}} », demandée pour {{when}}."
     },
     "cloudCopy": {
       "accessKey": "ID de clé d'accès",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "Restaurer sur",
       "restoreOntoHelp": "Un autre hôte lorsque l'hôte de stockage et son pool sont perdus : la machine réinstallée.",
       "ownHost": "L'hôte de stockage de la copie",
-      "datasetsSummary": "Jeux de données : {{n}}"
+      "datasetsSummary": "Jeux de données : {{n}}",
+      "lockOffText": "Le verrou d'objet est désactivé sur le seau, la copie peut donc être supprimée ou écrasée.",
+      "overdueText": "La copie cloud est en retard ; le dernier bon téléchargement était {{when}}.",
+      "summary": "{{count}} copies cloud, {{size}} stockées ; la dernière bonne mise à jour est {{when}}.",
+      "summary_one": "{{count}} copie cloud, {{size}} stockée ; le dernier bon téléchargement est {{when}}.",
+      "summary_other": "{{count}} copies cloud, {{size}} stockées ; la dernière bonne mise à jour est {{when}}."
     },
     "clone": {
       "loadFailed": "Impossible de charger ce qui peut être cloné.",
@@ -6484,6 +6507,7 @@
       "memory": "Mémoire (MiB)",
       "vcpus": "Processeurs virtuels (vCPUs)",
       "sizeHelp": "Laissez la mémoire et les vCPUs vides pour la part propre à l'instantané : au plus 8 GiB et 4 vCPUs, jamais plus que ce qu'avait l'hôte. Les disques sont dimensionnés d'après le contenu de l'instantané.",
+      "hypervisorCap": "Quelle que soit la demande, la copie reçoit au plus la moitié de la mémoire de l'hôte hyperviseur et pas plus de vCPUs qu'il n'en possède.",
       "network": "Réseau",
       "networkHelp": "Un réseau libvirt de l'hôte hyperviseur, ou bridge:NAME. Le nouvel hôte doit pouvoir y joindre l'hôte de stockage et SysManage.",
       "start": "Cloner",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "En attente du démarrage de la machine sur le réseau",
       "wipeRebooting": "Redémarrage en PXE",
       "wipeRefused": "Non effacé",
-      "wiping": "Effacement en cours"
+      "wiping": "Effacement en cours",
+      "summary": "{{count}} récupérations, {{running}} en cours.",
+      "summary_one": "{{count}} récupération, {{running}} en cours.",
+      "summary_other": "{{count}} récupérations, {{running}} en cours."
     },
     "recovery": {
       "afterHelp": "Effectué uniquement une fois que le nouvel hôte a terminé la restauration et s'est signalé. Le nouvel hôte ne prend jamais l'adresse de cet hôte tant que cet hôte est en marche.",
@@ -6616,6 +6643,29 @@
         "unknown": "Utilisation pas encore signalée"
       },
       "usage": "{{used}} sur {{quota}} ({{percent}} %)"
+    },
+    "attention": {
+      "hideDetails": "Masquer les détails",
+      "needsAttention": "Nécessite une attention : {{count}}",
+      "showDetails": "Afficher les détails",
+      "needsAttention_one": "Nécessite une attention : {{count}}",
+      "needsAttention_other": "Nécessite une attention : {{count}}"
+    },
+    "overview": {
+      "allClear": "Rien n'a besoin d'attention : chaque hôte est en sauvegarde, le stockage est sain et rien ne vous attend.",
+      "flagged": "Il faut examiner {{count}}",
+      "open": "Ouvrir {{tab}}",
+      "server": "Ce serveur SysManage",
+      "flagged_one": "{{count}} a besoin d'une vérification",
+      "flagged_other": "Il faut examiner {{count}}"
+    },
+    "tabs": {
+      "cloud": "Données cloud",
+      "hosts": "Hôtes",
+      "jobs": "Tâches",
+      "overview": "Présentation générale",
+      "restores": "Restaurations",
+      "storage": "Stockage"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "Activer",
       "unreadable": "Notes qui n'ont pas pu être lues depuis iCloud : {{n}}. Un export depuis un Mac (Modifier, Depuis un Mac) peut les récupérer.",
       "wrongPlatform": "Le système d'exploitation de l'hôte de stockage ne peut pas exécuter cette fonction."
-    }
+    },
+    "never": "Jamais",
+    "noAccounts": "Aucun compte iCloud n'est encore configuré.",
+    "summary": "{{count}} comptes iCloud ; le téléchargement le plus récent est {{when}}.",
+    "summary_one": "{{count}} compte iCloud ; le dernier téléchargement est {{when}}.",
+    "summary_other": "{{count}} comptes iCloud ; le téléchargement le plus récent est {{when}}."
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(ancien noyau {{kernel}})",
       "unneeded": "(plus nécessaire)",
-      "componentStore": "Magasin des composants Windows : fichiers de mise à jour remplacés"
+      "componentStore": "Magasin des composants Windows : fichiers de mise à jour remplacés",
+      "snapRevision": "(révision antérieure de snap, conservée pour le retour en arrière de snap)"
     },
     "plan": "Planifier le nettoyage",
     "apply": "Supprimer les paquets listés ({{n}})",
-    "agentNeeds": "Gardé car SysManage en a besoin : {{names}}"
+    "agentNeeds": "Gardé car SysManage en a besoin : {{names}}",
+    "reinstall": "Réinstaller ce qui a été supprimé",
+    "reinstallQueued": "Installation en file d'attente pour les paquets supprimés par ce nettoyage.",
+    "bootFull": "Trop peu d'espace pour une mise à jour du noyau : supprimez un ancien noyau en premier.",
+    "bootSpace": "/boot : {{percent}} % utilisé, {{free}} Mio libres."
   },
   "bootUnlock": {
     "many": "Ces hôtes demandent une phrase de passe au démarrage et restent injoignables jusqu'à ce que quelqu'un la saisisse à la console :",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "un hôte n'a pas trouvé les fichiers de démarrage d'un noyau qu'il conserve après le nettoyage",
       "failures": "trop de nettoyages ont échoué dans cette flotte",
-      "notReporting": "un hôte a cessé de faire des rapports après son nettoyage"
+      "notReporting": "un hôte a cessé de faire des rapports après son nettoyage",
+      "nothingCleaned": "aucun hôte de cette flotte n'a été nettoyé (chaque plan a été refusé ou n'est pas pris en charge) : elle n'a donc rien prouvé"
     },
     "haltedBecause": "Arrêté : {{reason}} ({{hosts}}). Plus rien n'est supprimé tant que quelqu'un ne l'a pas repris ou annulé.",
     "host": {

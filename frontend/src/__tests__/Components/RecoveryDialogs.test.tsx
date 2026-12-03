@@ -100,6 +100,13 @@ test("no rebuild button without the provisioning engine", () => {
   expect(container).toBeEmptyDOMElement();
 });
 
+test("no restore drill button without the Enterprise engines", () => {
+  // Phase 27 edition audit (2026-12-03): every Enterprise entry point hides.
+  vi.mocked(useModuleLicensed).mockReturnValue(false);
+  const { container } = render(<RestoreDrillButton hostId="h1" fqdn="web01.lan" />);
+  expect(container).toBeEmptyDOMElement();
+});
+
 test("the recoveries card shows each step and cancels one under way", async () => {
   vi.mocked(listRecoveries).mockResolvedValue([{
     id: "c1", kind: "restore_to", state: "restoring", source_host_id: "h1", source: "web01.lan",

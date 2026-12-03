@@ -117,3 +117,13 @@ describe('CleanupPoliciesCard', () => {
     await waitFor(() => expect(svc.run).toHaveBeenCalledWith('p1'));
   });
 });
+
+// 2026-12-03: a fleet where no host cleaned up halts (it proved nothing).
+describe('haltLabel', () => {
+  test('names a fleet that cleaned up nothing', async () => {
+    const { haltLabel } = await import('../cleanupLabels');
+    const t = ((_k: string, fallback: string) => fallback) as unknown as Parameters<typeof haltLabel>[0];
+    expect(haltLabel(t, 'nothing_cleaned')).toMatch(/no host in this fleet cleaned up/);
+    expect(haltLabel(t, 'something_new')).toBe('something_new');
+  });
+});

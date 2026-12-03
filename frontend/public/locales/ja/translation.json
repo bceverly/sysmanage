@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "すべてのページの {{count}} 件の更新がすべて選択されています。",
     "clearSelection": "選択を解除",
     "waiting": {
-      "behind": "[MISSING:updates.waiting.behind] 遅れています",
-      "behindSince": "[MISSING:updates.waiting.behindSince] 以来遅れています",
+      "behind": "このホスト上で{{task}} が完了するのを待機しています。",
+      "behindSince": "このホスト上で実行中の{{task}}（{{time}} 以来実行中）が完了するのを待機しています。",
       "installing": "インストール中",
       "installingHint": "このホストは現在更新をインストールしています。",
       "label": "待機中",
@@ -5768,7 +5768,11 @@
       "clearError": "ジョブの一覧をクリアできませんでした。",
       "paused": "{{service}} を {{seconds}} 秒間一時停止しました",
       "dumpedLive": "{{service}} は稼働したまま整合性のあるダンプとしてバックアップしました (稼働中のデータファイルは安全にコピーできないため除外しています)",
-      "pauseFailed": "{{service}} を一時停止または再開できませんでした: {{message}}"
+      "pauseFailed": "{{service}} を一時停止または再開できませんでした: {{message}}",
+      "jobLine": "{{action}}を{{host}}で実行：{{status}}, {{when}}",
+      "summary": "{{count}}のジョブ。最新の: {{job}}",
+      "summary_other": "{{count}}のジョブ。最新の: {{job}}",
+      "summary_one": "{{count}} 件のジョブ：{{job}}"
     },
     "status": {
       "disabled": "無効",
@@ -6083,7 +6087,10 @@
       "tag": "タグを持つホスト",
       "title": "タグ別ポリシー",
       "verifyDays": "全読み取りチェックの間隔（日、0 = オフ）",
-      "fromController": "フェデレーションコントローラーから"
+      "fromController": "フェデレーションコントローラーから",
+      "summary": "{{count}} ポリシーにタグが付けられています； {{hosts}} それに従うホストがそれらにあります。",
+      "summary_one": "ポリシー{{count}}にタグが付けられています；{{hosts}}ホストがそのポリシーに従っています。",
+      "summary_other": "{{count}} ポリシーにタグが付けられています； {{hosts}} それに従うホストがそれらにあります。"
     },
     "self": {
       "configure": "自身のバックアップを設定"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "{{snapshot}} を PXE 経由で {{mac}} に {{name}} としてインストール",
       "restoreToWhat": "{{snapshot}} 全体で {{target}} のすべてのファイルを上書き",
       "thenShutdown": "(その後、旧ホストはシャットダウンされます)",
-      "thenWipe": "(その後、旧ホストは PXE 経由で消去されます)"
+      "thenWipe": "(その後、旧ホストは PXE 経由で消去されます)",
+      "summaryOff": "復元には第二の承認者は必要ありません。",
+      "summaryOn": "ホストのファイル上での復元には、2番目の承認者が必要です。",
+      "summaryWaiting": "待機中: {{count}}",
+      "summaryWaiting_one": "待機中: {{count}}",
+      "summaryWaiting_other": "待機中: {{count}}"
     },
     "hold": {
       "button": "法的保持",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "保持を解除できません。",
       "released": "{{who}}{{when}}によって解放された",
       "snapshot": "スナップショット",
-      "title": "{{host}}のスナップショットの法的保持を設定する"
+      "title": "{{host}}のスナップショットの法的保持を設定する",
+      "summary": "{{count}} は有効なまま保持されます。すべての剪定は、そのスナップショットを保持します。",
+      "summary_one": "{{count}} 保持中；すべての剪定はスナップショットを保持する。",
+      "summary_other": "{{count}} は有効なまま保持されます。すべての剪定は、そのスナップショットを保持します。"
     },
     "targets": {
       "add": "別のターゲットを追加する",
@@ -6364,7 +6379,10 @@
       "unsigned": "未署名スナップショットからも復元する",
       "where": "復元先",
       "confirmRebuild": "各ホストは、次回ネットワークから起動したときにそのスナップショットから再インストールされることを理解しています",
-      "rebuild": "各ホストを PXE 経由で自身のマシン上に再構築"
+      "rebuild": "各ホストを PXE 経由で自身のマシン上に再構築",
+      "summary": "{{count}} フリート復元；最新の、\"{{name}}\"は{{when}}に要求されました。",
+      "summary_one": "{{count}} フリート復元、\"{{name}}\" が {{when}} に要求されました。",
+      "summary_other": "{{count}} フリート復元；最新の、\"{{name}}\"は{{when}}に要求されました。"
     },
     "cloudCopy": {
       "accessKey": "アクセスキー ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "復元先",
       "restoreOntoHelp": "ストレージホストとそのプールが失われた場合の別のホスト（再インストールしたマシン）。",
       "ownHost": "コピーのストレージホスト",
-      "datasetsSummary": "データセット: {{n}}"
+      "datasetsSummary": "データセット: {{n}}",
+      "lockOffText": "バケットのオブジェクトロックがオフになっているため、コピーを削除または上書きできます。",
+      "overdueText": "クラウドコピーは期限切れです。最後の正常なアップロードは{{when}}でした。",
+      "summary": "{{count}}のクラウドコピー、{{size}}が保存されています。最新の良いアップロードは{{when}}です。",
+      "summary_one": "クラウドコピー{{count}}、ストレージに保存{{size}}；最後の正常なアップロードは{{when}}です。",
+      "summary_other": "{{count}}のクラウドコピー、{{size}}が保存されています。最新の良いアップロードは{{when}}です。"
     },
     "clone": {
       "loadFailed": "クローンできる対象を読み込めませんでした。",
@@ -6484,6 +6507,7 @@
       "memory": "メモリ (MiB)",
       "vcpus": "仮想 CPU 数 (vCPUs)",
       "sizeHelp": "メモリと vCPUs を空欄にすると、スナップショット本来の割り当てになります。最大 8 GiB、4 vCPUs で、元のホストを超えることはありません。ディスクはスナップショットの内容に合わせたサイズになります。",
+      "hypervisorCap": "指定に関係なく、コピーに割り当てられるのはハイパーバイザーホストのメモリの半分までで、vCPUs もホストが持つ数を超えません。",
       "network": "ネットワーク",
       "networkHelp": "ハイパーバイザーホスト上の libvirt ネットワーク、または bridge:NAME。新しいホストはそこからストレージホストと SysManage に到達できる必要があります。",
       "start": "クローン",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "マシンがネットワークから起動するのを待っています",
       "wipeRebooting": "PXE で再起動中",
       "wipeRefused": "消去されていません",
-      "wiping": "消去中"
+      "wiping": "消去中",
+      "summary": "復旧 {{count}} 件、うち {{running}} 件が進行中。",
+      "summary_one": "復旧 {{count}} 件、うち {{running}} 件が進行中。",
+      "summary_other": "復旧 {{count}} 件、うち {{running}} 件が進行中。"
     },
     "recovery": {
       "afterHelp": "新しいホストが復元を終えてサーバーに報告した後にのみ実行されます。このホストが稼働している間、新しいホストがこのホストのアドレスを引き継ぐことはありません。",
@@ -6616,6 +6643,29 @@
         "unknown": "使用量はまだ報告されていません"
       },
       "usage": "{{quota}} 中 {{used}} ({{percent}}%)"
+    },
+    "attention": {
+      "hideDetails": "詳細を非表示にする",
+      "needsAttention": "注意が必要：{{count}}",
+      "showDetails": "詳細を表示",
+      "needsAttention_one": "注意が必要：{{count}}",
+      "needsAttention_other": "注意が必要：{{count}}"
+    },
+    "overview": {
+      "allClear": "注意する必要はありません:すべてのホストがバックアップされており、ストレージは健康で、あなたを待つものは何もありません。",
+      "flagged": "{{count}}件の確認が必要です",
+      "open": "オープン {{tab}}",
+      "server": "このSysManageサーバー",
+      "flagged_one": "{{count}} を見直す必要があります",
+      "flagged_other": "{{count}}件の確認が必要です"
+    },
+    "tabs": {
+      "cloud": "クラウドデータ",
+      "hosts": "ホスト",
+      "jobs": "ジョブ",
+      "overview": "概要",
+      "restores": "復元",
+      "storage": "ストレージ"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "オンにする",
       "unreadable": "iCloud から読み込めなかったメモ: {{n}} 件。Mac からのエクスポート ([編集]、[Mac から]) で取得できます。",
       "wrongPlatform": "ストレージホストのオペレーティングシステムではこれを実行できません。"
-    }
+    },
+    "never": "決して",
+    "noAccounts": "まだiCloudアカウントはありません。",
+    "summary": "{{count}}アイクラウドアカウント；最新のダウンロード{{when}}。",
+    "summary_one": "{{count}}アイクラウドアカウント; 最後のダウンロード {{when}}.",
+    "summary_other": "{{count}}アイクラウドアカウント；最新のダウンロード{{when}}。"
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(古いカーネル {{kernel}})",
       "unneeded": "(不要になりました)",
-      "componentStore": "Windows コンポーネントストア: 置き換えられた更新ファイル"
+      "componentStore": "Windows コンポーネントストア: 置き換えられた更新ファイル",
+      "snapRevision": "(以前のスナップリビジョン、スナップロールバックのために保持されています)"
     },
     "plan": "クリーンアップを計画",
     "apply": "一覧のパッケージを削除 ({{n}})",
-    "agentNeeds": "SysManage が必要とするため保持: {{names}}"
+    "agentNeeds": "SysManage が必要とするため保持: {{names}}",
+    "reinstall": "削除したものを再インストール",
+    "reinstallQueued": "このクリーンアップで削除されたパッケージのインストールをキューに追加しました。",
+    "bootFull": "古いカーネルを削除してから、カーネルの更新を行ってください。",
+    "bootSpace": "/boot: 使用量が{{percent}}%で、空き容量が{{free}}MiBです。"
   },
   "bootUnlock": {
     "many": "これらのホストは起動時にパスフレーズを求め、誰かがコンソールで入力するまで起動しません：",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "ホストが、クリーンアップ後に保持するカーネルのブートファイルを見つけられませんでした",
       "failures": "このフリートで失敗したクリーンアップが多すぎます",
-      "notReporting": "クリーンアップ後、ホストは報告を停止しました"
+      "notReporting": "クリーンアップ後、ホストは報告を停止しました",
+      "nothingCleaned": "このフリートでクリーンアップされたホストはありません（すべてのプランが拒否されたか、サポートされていません）。そのため何も証明されていません"
     },
     "haltedBecause": "停止: {{reason}} ({{hosts}})。誰かが再開またはキャンセルするまで、これ以上何も削除されません。",
     "host": {

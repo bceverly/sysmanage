@@ -14,8 +14,6 @@ import type { TFunction } from 'i18next';
 
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -27,8 +25,20 @@ import Typography from '@mui/material/Typography';
 import { useVisiblePolling } from '../../hooks/useVisiblePolling';
 import { cancelRecovery, listRecoveries, Recovery } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
+import AttentionCard from './AttentionCard';
 
 const FINAL = new Set(['done', 'failed', 'canceled']);
+
+// A failure stays in view this long; after that it folds away with the rest.
+const FAILED_SHOWN_MS = 7 * 24 * 3600 * 1000;
+
+/** Under way, or failed (a drill whose checks failed counts) in the last week. */
+const needsLook = (r: Recovery, now: number): boolean => {
+  if (!FINAL.has(r.state)) return true;
+  const bad = r.state === 'failed' || (r.kind === 'drill' && r.result?.passed === false);
+  const when = Date.parse(r.finished_at ?? r.created_at ?? '');
+  return bad && (Number.isNaN(when) || now - when < FAILED_SHOWN_MS);
+};
 
 const stateColor = (state: string): 'error' | 'success' | 'default' => {
   if (state === 'failed') return 'error';
@@ -100,45 +110,58 @@ const BackupRecoveriesCard: React.FC<{ canRestore: boolean; refreshKey?: number 
       setError(apiDetail(err, t('backups.recoveries.cancelFailed', 'The recovery could not be canceled.')));
     }
   };
+  const table = (list: Recovery[]) => (
+    <Table size="small">
+      <TableHead>
+        <TableRow>
+          <TableCell>{t('backups.recoveries.kind', 'Kind')}</TableCell>
+          <TableCell>{t('backups.recoveries.source', 'Host')}</TableCell>
+          <TableCell>{t('backups.recoveries.onto', 'Restored onto')}</TableCell>
+          <TableCell>{t('backups.recoveries.state', 'Step')}</TableCell>
+          <TableCell>{t('backups.recoveries.oldHost', 'Old host')}</TableCell>
+          <TableCell />
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {list.map((r) => (
+          <TableRow key={r.id}>
+            <TableCell>{recoveryKind(t, r.kind)}</TableCell>
+            <TableCell>{r.source}</TableCell>
+            <TableCell>{r.new_host ?? r.target ?? r.name ?? r.mac}</TableCell>
+            <TableCell>
+              <Chip size="small" label={recoveryState(t, r.state)}
+                color={stateColor(r.state)} />
+              {r.message && <Typography variant="caption" display="block">{r.message}</Typography>}
+            </TableCell>
+            <TableCell>{r.kind === 'drill' ? '-' : sourceNote(t, r)}</TableCell>
+            <TableCell>
+              {canRestore && !FINAL.has(r.state) && (
+                <Button size="small" onClick={() => void cancel(r.id)}>{t('common.cancel', 'Cancel')}</Button>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+  const now = Date.now();
+  const live = rows.filter((r) => needsLook(r, now));
+  const rest = rows.filter((r) => !needsLook(r, now));
+  const underWay = rows.filter((r) => !FINAL.has(r.state)).length;
+  const failed = live.filter((r) => FINAL.has(r.state)).length;
   return (
-    <Card>
-      <CardContent>
-        <Typography variant="h6" sx={{ mb: 1 }}>{t('backups.recoveries.title', 'Recoveries')}</Typography>
-        {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
-        <Table size="small">
-          <TableHead>
-            <TableRow>
-              <TableCell>{t('backups.recoveries.kind', 'Kind')}</TableCell>
-              <TableCell>{t('backups.recoveries.source', 'Host')}</TableCell>
-              <TableCell>{t('backups.recoveries.onto', 'Restored onto')}</TableCell>
-              <TableCell>{t('backups.recoveries.state', 'Step')}</TableCell>
-              <TableCell>{t('backups.recoveries.oldHost', 'Old host')}</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map((r) => (
-              <TableRow key={r.id}>
-                <TableCell>{recoveryKind(t, r.kind)}</TableCell>
-                <TableCell>{r.source}</TableCell>
-                <TableCell>{r.new_host ?? r.target ?? r.name ?? r.mac}</TableCell>
-                <TableCell>
-                  <Chip size="small" label={recoveryState(t, r.state)}
-                    color={stateColor(r.state)} />
-                  {r.message && <Typography variant="caption" display="block">{r.message}</Typography>}
-                </TableCell>
-                <TableCell>{r.kind === 'drill' ? '-' : sourceNote(t, r)}</TableCell>
-                <TableCell>
-                  {canRestore && !FINAL.has(r.state) && (
-                    <Button size="small" onClick={() => void cancel(r.id)}>{t('common.cancel', 'Cancel')}</Button>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <AttentionCard id="recoveries" title={t('backups.recoveries.title', 'Recoveries')}
+      summary={t('backups.recoveries.summary', '{{count}} recoveries, {{running}} under way.',
+        { count: rows.length, running: underWay })}
+      flag={{ count: live.length, severity: failed ? 'error' : 'info' }}
+      attention={(
+        <>
+          {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+          {live.length > 0 && table(live)}
+        </>
+      )}>
+      {rest.length > 0 && table(rest)}
+    </AttentionCard>
   );
 };
 

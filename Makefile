@@ -1486,6 +1486,11 @@ i18n-verify: $(VENV_ACTIVATE)
 i18n-verify-run: $(VENV_ACTIVATE)
 	@$(PYTHON) scripts/i18n_verify.py --service "$(SERVICE)"
 
+# Leaked seeding placeholders ([MISSING:key], and its translations) in every
+# locale file of sysmanage and the sibling repos.  A phase exit criterion.
+i18n-missing-audit: $(VENV_ACTIVATE)
+	@$(PYTHON) scripts/i18n_missing_audit.py
+
 i18n-strict: $(VENV_ACTIVATE)
 	@echo "=== i18n strict (English-identical + stale) ==="
 	@$(PYTHON) scripts/i18n_strict.py

@@ -235,6 +235,7 @@ def test_the_walk_is_not_blind():
         ("POST", "/api/v1/fleet/bulk"),  # an engine stub
         ("GET", "/api/v1/advisor/rules"),  # a module-gated OSS router
         ("GET", "/api/v1/backups/overview"),  # Community
+        ("GET", "/api/v1/control-plane/{_path:path}"),  # the tenant plane's stub
     ):
         assert route in found, route
 

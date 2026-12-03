@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "已選取所有頁面上的全部 {{count}} 個更新。",
     "clearSelection": "清除選取",
     "waiting": {
-      "behind": "[缺失：updates.waiting.behind]",
-      "behindSince": "[缺失：updates.waiting.behindSince]",
+      "behind": "等待 {{task}} 在此主機上完成。",
+      "behindSince": "等待 {{task}} (自 {{time}} 開始運行以來) 在此主機上完成。",
       "installing": "安裝中",
       "installingHint": "此主機現在正在安裝更新。",
       "label": "等待中",
@@ -5768,7 +5768,11 @@
       "clearError": "無法清除作業清單。",
       "paused": "已暫停 {{service}} {{seconds}} 秒",
       "dumpedLive": "{{service}} 在持續執行的同時以一致的傾印方式完成備份（其執行中的資料檔案無法安全複製，因此未包含在內）",
-      "pauseFailed": "無法暫停或繼續 {{service}}：{{message}}"
+      "pauseFailed": "無法暫停或繼續 {{service}}：{{message}}",
+      "jobLine": "在 {{host}} 上{{action}}：{{status}}，{{when}}",
+      "summary": "{{count}} 作業。最新：{{job}}",
+      "summary_one": "{{count}} 作業：{{job}}",
+      "summary_other": "{{count}} 作業。最新：{{job}}"
     },
     "status": {
       "disabled": "已停用",
@@ -6083,7 +6087,10 @@
       "tag": "帶有該標籤的主機",
       "title": "依標籤的原則",
       "verifyDays": "完整讀取檢查間隔（天，0 = 關閉）",
-      "fromController": "來自聯邦控制器"
+      "fromController": "來自聯邦控制器",
+      "summary": "{{count}} 策略標籤； {{hosts}} 主機遵循它們。",
+      "summary_one": "{{count}} 策略； {{hosts}} 主機遵循它。",
+      "summary_other": "{{count}} 策略標籤； {{hosts}} 主機遵循它們。"
     },
     "self": {
       "configure": "設定自身備份"
@@ -6213,7 +6220,7 @@
       "showAll": "顯示所有主機",
       "stale": "{{how}} (過期了)",
       "state": "準備就緒",
-      "title": "恢復就緒",
+      "title": "還原就緒",
       "unproven": "未經驗證",
       "verified": "已驗證於 {{when}}"
     },
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "透過 PXE 將 {{snapshot}} 安裝到 {{mac}}，作為 {{name}}",
       "restoreToWhat": "以整個 {{snapshot}} 覆寫 {{target}} 的所有檔案",
       "thenShutdown": "（隨後關閉舊主機）",
-      "thenWipe": "（隨後透過 PXE 抹除舊主機）"
+      "thenWipe": "（隨後透過 PXE 抹除舊主機）",
+      "summaryOff": "恢復操作無需第二個審核人。",
+      "summaryOn": "需要一位第二個審核人來恢復主機自己的檔案。",
+      "summaryWaiting": "等待中：{{count}}",
+      "summaryWaiting_one": "等待中：{{count}}",
+      "summaryWaiting_other": "等待中：{{count}}"
     },
     "hold": {
       "button": "法律保留",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "無法釋放鎖定。",
       "released": "由 {{who}} {{when}} 釋放",
       "snapshot": "快照",
-      "title": "在 {{host}} 的快照上放置法律鎖定"
+      "title": "在 {{host}} 的快照上放置法律鎖定",
+      "summary": "{{count}} 有效；每次修剪後仍保留快照。",
+      "summary_one": "保持 {{count}} 個備份；每次修剪後仍保留快照。",
+      "summary_other": "{{count}} 有效；每次修剪後仍保留快照。"
     },
     "targets": {
       "add": "新增另一個目標",
@@ -6364,7 +6379,10 @@
       "unsigned": "也從未簽署的快照還原",
       "where": "還原到",
       "confirmRebuild": "我明白每台主機會在下次從網路開機時，從其快照重新安裝",
-      "rebuild": "透過 PXE 將每台主機重建到其自己的機器上"
+      "rebuild": "透過 PXE 將每台主機重建到其自己的機器上",
+      "summary": "{{count}} 群組的主機恢復；最新的，\"{{name}}\"，要求在{{when}}。",
+      "summary_one": "恢復主機群 {{count}} 個，\"{{name}}\"，要求在 {{when}}。",
+      "summary_other": "{{count}} 群組的主機恢復；最新的，\"{{name}}\"，要求在{{when}}。"
     },
     "cloudCopy": {
       "accessKey": "存取金鑰 ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "還原到",
       "restoreOntoHelp": "當儲存主機及其集區都已遺失時選擇其他主機：重新安裝的機器。",
       "ownHost": "副本所在的儲存主機",
-      "datasetsSummary": "資料集：{{n}}"
+      "datasetsSummary": "資料集：{{n}}",
+      "lockOffText": "桶上的物件鎖已關閉，因此可以刪除或覆寫副本。",
+      "overdueText": "雲端備份已過期；最後一次正常上傳時間為 {{when}}。",
+      "summary": "{{count}}雲端備份，{{size}}儲存；最新良好上傳{{when}}。",
+      "summary_one": "{{count}} 雲端備份，{{size}} 儲存；最後一次成功上傳 {{when}}。",
+      "summary_other": "{{count}}雲端備份，{{size}}儲存；最新良好上傳{{when}}。"
     },
     "clone": {
       "loadFailed": "無法載入可複製的內容。",
@@ -6484,6 +6507,7 @@
       "memory": "記憶體 (MiB)",
       "vcpus": "虛擬 CPU 數 (vCPUs)",
       "sizeHelp": "將記憶體和 vCPUs 留白即使用快照本身的配額：最多 8 GiB 和 4 個 vCPUs，且絕不超過原主機所擁有的。磁碟大小依快照中的內容決定。",
+      "hypervisorCap": "無論要求多少，副本最多取得虛擬機器管理程式主機一半的記憶體，vCPUs 也不會超過該主機所擁有的數量。",
       "network": "網路",
       "networkHelp": "虛擬機器管理程式主機上的 libvirt 網路，或 bridge:NAME。新主機必須能從該網路連到儲存主機和 SysManage。",
       "start": "複製",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "正在等待機器從網路開機",
       "wipeRebooting": "正在重新開機進入 PXE",
       "wipeRefused": "未抹除",
-      "wiping": "正在抹除"
+      "wiping": "正在抹除",
+      "summary": "{{count}} 項復原，其中 {{running}} 項進行中。",
+      "summary_one": "{{count}} 項復原，其中 {{running}} 項進行中。",
+      "summary_other": "{{count}} 項復原，其中 {{running}} 項進行中。"
     },
     "recovery": {
       "afterHelp": "只在新主機完成還原並回報之後才執行。只要此主機仍在運作，新主機絕不會佔用此主機的位址。",
@@ -6616,6 +6643,29 @@
         "unknown": "尚未回報用量"
       },
       "usage": "已用 {{used}}，共 {{quota}}（{{percent}}%）"
+    },
+    "attention": {
+      "hideDetails": "隱藏詳細資訊",
+      "needsAttention": "需要注意：{{count}}",
+      "showDetails": "顯示詳細資訊",
+      "needsAttention_one": "需要注意：{{count}}",
+      "needsAttention_other": "需要注意：{{count}}"
+    },
+    "overview": {
+      "allClear": "無需關注：所有主機都在備份，儲存狀態健康且沒有等待您的任務。",
+      "flagged": "{{count}} 需要查看",
+      "open": "打開 {{tab}}",
+      "server": "這個 SysManage 伺服器",
+      "flagged_one": "{{count}} 需要關注",
+      "flagged_other": "{{count}} 需要查看"
+    },
+    "tabs": {
+      "cloud": "雲端資料",
+      "hosts": "主機",
+      "jobs": "作業",
+      "overview": "概覽",
+      "restores": "還原",
+      "storage": "儲存空間"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "開啟",
       "unreadable": "無法從 iCloud 讀取的備忘錄：{{n}} 則。從 Mac 匯出（編輯，從 Mac）可以取回它們。",
       "wrongPlatform": "儲存主機的作業系統無法執行此功能。"
-    }
+    },
+    "never": "永遠不",
+    "noAccounts": "尚未建立 iCloud 帳戶。",
+    "summary": "{{count}}蘋果帳戶；最新下載 {{when}}。",
+    "summary_one": "{{count}}蘋果帳戶；最後下載 {{when}}。",
+    "summary_other": "{{count}}蘋果帳戶；最新下載 {{when}}。"
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(舊核心 {{kernel}})",
       "unneeded": "(不再需要)",
-      "componentStore": "Windows 組件儲存庫：被取代的更新檔案"
+      "componentStore": "Windows 組件儲存庫：被取代的更新檔案",
+      "snapRevision": "（較早的快照版本，保留以供回退使用）"
     },
     "plan": "規劃清理",
     "apply": "移除列出的套件 ({{n}})",
-    "agentNeeds": "因 SysManage 需要而保留：{{names}}"
+    "agentNeeds": "因 SysManage 需要而保留：{{names}}",
+    "reinstall": "重新安裝已移除的內容",
+    "reinstallQueued": "已將此次清理移除的套件加入安裝佇列。",
+    "bootFull": "內核更新空間不足：請先刪除舊內核。",
+    "bootSpace": "/boot：已使用 {{percent}}%，剩餘 {{free}} MiB。"
   },
   "bootUnlock": {
     "many": "這些主機啟動時會要求輸入密語，在有人於主控台輸入之前都無法使用：",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "一台主機找不到清理後所保留核心的開機檔案",
       "failures": "此主機群中失敗的清理過多",
-      "notReporting": "一台主機清理後停止回報"
+      "notReporting": "一台主機清理後停止回報",
+      "nothingCleaned": "此主機群中沒有任何主機已清理完成（每個計劃都被拒絕或不支援），因此它證明了無甚意義"
     },
     "haltedBecause": "已停止：{{reason}}（{{hosts}}）。在有人繼續或取消之前，不會再移除任何項目。",
     "host": {

@@ -22,12 +22,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.packages_models import PackageInstallRequest
+from backend.api.packages_operations import install_packages_operation
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import kernel_boots, package_cleanup
+from backend.services import kernel_boots, kernel_hygiene_health, package_cleanup
 from backend.services.audit_service import ActionType, AuditService, EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -75,6 +77,9 @@ def cleanup_state(
         "proven_kernels": proven,
         "protected": keep,
         "refusal": refusal,
+        # A separate /boot's space (None where /boot is part of /): what old
+        # kernels fill first (27.8 S2).
+        "boot": kernel_hygiene_health.boot_space(db, host.id),
         "runs": [
             package_cleanup.to_dict(r) for r in package_cleanup.latest(db, host.id)
         ],
@@ -118,3 +123,34 @@ def apply_cleanup(
             "status": run.status})  # fmt: skip
     db.commit()
     return package_cleanup.to_dict(run)
+
+
+@router.post("/host/{host_id}/cleanup/{run_id}/reinstall")
+def reinstall_removed(
+    host_id: str,
+    run_id: str,
+    db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
+) -> Dict[str, Any]:
+    """Put back what a finished cleanup removed, through the ordinary package
+    install (its Add Package role check, its audit entry and its request)."""
+    host = _host_or_404(db, host_id)
+    try:
+        run = db.get(models.PackageCleanupRun, uuid.UUID(run_id))
+    except ValueError:
+        run = None
+    if run is None or run.host_id != host.id:
+        raise HTTPException(status_code=404, detail={"code": "cleanup_run_not_found"})
+    names = package_cleanup.reinstallable(run)
+    if not names:
+        raise HTTPException(
+            status_code=409,
+            detail=_("That cleanup removed nothing that can be installed again."),
+        )
+    answer = install_packages_operation(
+        str(host.id),
+        PackageInstallRequest(package_names=names, requested_by=current_user.userid),
+        db,
+        current_user.userid,
+    )
+    return dict(answer.model_dump(), packages=names)

@@ -23,6 +23,8 @@ export interface CleanupRun {
   kept: CleanupItem[];
   running_kernel: string | null;
   error: string | null;
+  // What a finished apply removed that can be installed again (27.8 S3).
+  reinstallable?: string[];
   created_at: string | null;
   completed_at: string | null;
 }
@@ -33,6 +35,8 @@ export interface CleanupState {
   proven_kernels: string[];
   protected: { release: string; reason: string }[];
   refusal: string | null;
+  // A separate /boot (null where /boot is part of /).
+  boot?: { mount: string; percent: number; free: number; total: number; update_refused: boolean } | null;
   runs: CleanupRun[];
 }
 
@@ -45,5 +49,8 @@ export const packageCleanupService = {
   },
   async apply(hostId: string, packages: string[]): Promise<CleanupRun> {
     return (await axiosInstance.post(`/api/v1/host/${hostId}/cleanup/apply`, { packages })).data;
+  },
+  async reinstall(hostId: string, runId: string): Promise<{ packages: string[] }> {
+    return (await axiosInstance.post(`/api/v1/host/${hostId}/cleanup/${runId}/reinstall`)).data;
   },
 };

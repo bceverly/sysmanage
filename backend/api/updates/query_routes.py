@@ -58,27 +58,31 @@ def get_update_summary(dependencies=Depends(JWTBearer())):
                 session.query(models.Host).filter(models.Host.active.is_(True)).count()
             )
 
+            # Package updates only: OS upgrades have their own page and their
+            # own count (os_upgrades) and are not in the list these numbers
+            # head -- a pending macOS upgrade made the page, and the bell,
+            # say 3 updates on 2 hosts over a list of 2 on 1 (2026-12-03).
+            packages = session.query(models.PackageUpdate).filter(
+                ~models.PackageUpdate.package_manager.in_(OS_UPGRADE_PACKAGE_MANAGERS)
+            )
+
             # Count hosts with updates
             hosts_with_updates = (
-                session.query(models.PackageUpdate.host_id).distinct().count()
+                packages.with_entities(models.PackageUpdate.host_id).distinct().count()
             )
 
             # Count total updates
-            total_updates = session.query(models.PackageUpdate).count()
+            total_updates = packages.count()
 
             # Count security updates (based on update_type)
-            security_updates = (
-                session.query(models.PackageUpdate)
-                .filter(models.PackageUpdate.update_type == "security")
-                .count()
-            )
+            security_updates = packages.filter(
+                models.PackageUpdate.update_type == "security"
+            ).count()
 
             # Count system updates (based on update_type)
-            system_updates = (
-                session.query(models.PackageUpdate)
-                .filter(models.PackageUpdate.update_type == "system")
-                .count()
-            )
+            system_updates = packages.filter(
+                models.PackageUpdate.update_type == "system"
+            ).count()
 
             # Count application updates (based on update_type).  OS upgrades
             # are counted on their own below, not here as well (a macOS major

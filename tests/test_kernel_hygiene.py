@@ -301,3 +301,99 @@ def test_auto_update_cleanup_off_and_pending_reboot(db_session, host):
             auto_update_cleanup.after_runs(db_session, T0, "apply") == 0
         )  # reboot pending
         assert auto_update_cleanup.after_runs(db_session, T0, "off") == 0
+
+
+def _applied(db, host, status="done", packages=None, mode="apply"):
+    run = models.PackageCleanupRun(
+        id=uuid.uuid4(), host_id=host.id, mode=mode, status=status, trigger="manual",
+        packages=packages if packages is not None else [
+            {"name": "linux-image-6.8.0-94-generic", "kernel": "6.8.0-94", "reason": "old_kernel"},
+            {"name": "libfoo1", "kernel": None, "reason": "unneeded"},
+        ],
+        created_at=T0,
+    )  # fmt: skip
+    db.add(run)
+    db.flush()
+    return run
+
+
+def test_what_a_cleanup_removed_can_be_put_back(db_session, host):
+    run = _applied(db_session, host)
+    assert package_cleanup.reinstallable(run) == [
+        "libfoo1",
+        "linux-image-6.8.0-94-generic",
+    ]
+    assert package_cleanup.to_dict(run)[
+        "reinstallable"
+    ] == package_cleanup.reinstallable(run)
+    assert package_cleanup.reinstallable(_applied(db_session, host, "boot_path_broken"))
+
+
+@pytest.mark.parametrize("status,mode", [("refused", "apply"), ("failed", "apply"),
+                                         ("queued", "apply"), ("planned", "plan")])  # fmt: skip
+def test_nothing_to_put_back_unless_something_was_removed(
+    db_session, host, status, mode
+):
+    assert (
+        package_cleanup.reinstallable(_applied(db_session, host, status, mode=mode))
+        == []
+    )
+
+
+def test_the_windows_component_store_cannot_be_put_back(db_session, host):
+    run = _applied(db_session, host, packages=[
+        {"name": package_cleanup.COMPONENT_STORE, "reason": "unneeded"}])  # fmt: skip
+    assert package_cleanup.reinstallable(run) == []
+
+
+def test_reinstall_goes_through_the_ordinary_package_install(db_session, host):
+    from backend.api import (
+        package_cleanup as api,
+    )  # pylint: disable=import-outside-toplevel
+
+    run = _applied(db_session, host)
+    user = type("U", (), {"userid": "admin@example.com"})()
+    with patch.object(api, "install_packages_operation") as install:
+        install.return_value.model_dump.return_value = {"success": True}
+        answer = api.reinstall_removed(str(host.id), str(run.id), db_session, user)
+    request = install.call_args.args[1]
+    assert request.package_names == ["libfoo1", "linux-image-6.8.0-94-generic"]
+    assert install.call_args.args[3] == "admin@example.com"
+    assert answer["packages"] == request.package_names
+
+
+def test_reinstall_refuses_another_hosts_run_and_an_empty_one(db_session, host):
+    from fastapi import HTTPException  # pylint: disable=import-outside-toplevel
+
+    from backend.api import (
+        package_cleanup as api,
+    )  # pylint: disable=import-outside-toplevel
+
+    user = type("U", (), {"userid": "admin@example.com"})()
+    with pytest.raises(HTTPException) as missing:
+        api.reinstall_removed(str(host.id), str(uuid.uuid4()), db_session, user)
+    assert missing.value.status_code == 404
+    with pytest.raises(HTTPException) as empty:
+        api.reinstall_removed(str(host.id), str(_applied(db_session, host, "refused").id),
+                              db_session, user)  # fmt: skip
+    assert empty.value.status_code == 409
+
+
+def test_the_cleanup_state_shows_a_separate_boot(db_session, host):
+    from backend.api import (
+        package_cleanup as api,
+    )  # pylint: disable=import-outside-toplevel
+
+    db_session.add(models.StorageDevice(
+        host_id=host.id, device_name="/dev/sda2", mount_point="/boot", last_updated=T0,
+        total_size_bytes=2 * 1024**3, used_size_bytes=1024**3, available_size_bytes=1024**3))  # fmt: skip
+    db_session.flush()
+    boot = api.cleanup_state(str(host.id), db_session, None)["boot"]
+    assert (boot["percent"], boot["update_refused"]) == (50.0, False)
+
+
+def test_a_removed_snap_revision_is_not_offered_back(db_session, host):
+    run = _applied(db_session, host, packages=[
+        {"name": "snap:lxd@33110", "kernel": None, "reason": "snap_revision"},
+        {"name": "libfoo1", "kernel": None, "reason": "unneeded"}])  # fmt: skip
+    assert package_cleanup.reinstallable(run) == ["libfoo1"]

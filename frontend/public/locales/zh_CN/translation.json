@@ -3820,8 +3820,8 @@
     "allMatchingSelected_other": "已选择所有页面上的全部 {{count}} 个更新。",
     "clearSelection": "清除选择",
     "waiting": {
-      "behind": "[缺失：updates.waiting.behind]，落后",
-      "behindSince": "[缺失：updates.waiting.behindSince]",
+      "behind": "正在等待 {{task}} 在这一主机上完成。",
+      "behindSince": "正在等待 {{task}}（自 {{time}} 开始运行）在这一主机上完成。",
       "installing": "安装中",
       "installingHint": "此主机现在正在安装更新。",
       "label": "等待中",
@@ -5768,7 +5768,11 @@
       "clearError": "无法清除作业列表。",
       "paused": "已暂停 {{service}} {{seconds}} 秒",
       "dumpedLive": "{{service}} 在持续运行的同时以一致的转储方式完成备份（其运行中的数据文件无法安全复制，因此未包含在内）",
-      "pauseFailed": "无法暂停或恢复 {{service}}：{{message}}"
+      "pauseFailed": "无法暂停或恢复 {{service}}：{{message}}",
+      "jobLine": "{{action}} 在 {{host}} 上：{{status}}、{{when}}",
+      "summary": "{{count}} 作业。最新的：{{job}}",
+      "summary_one": "{{count}} 作业：{{job}}",
+      "summary_other": "{{count}} 作业。最新的：{{job}}"
     },
     "status": {
       "disabled": "已禁用",
@@ -6083,7 +6087,10 @@
       "tag": "带有该标签的主机",
       "title": "按标签的策略",
       "verifyDays": "完整读取检查间隔（天，0 = 关闭）",
-      "fromController": "来自联邦控制器"
+      "fromController": "来自联邦控制器",
+      "summary": "{{count}} 标签策略；{{hosts}} 主机遵循它们。",
+      "summary_one": "{{count}} 标签策略；{{hosts}} 主机遵循它。",
+      "summary_other": "{{count}} 标签策略；{{hosts}} 主机遵循它们。"
     },
     "self": {
       "configure": "配置自身备份"
@@ -6249,7 +6256,12 @@
       "rebuildWhat": "通过 PXE 将 {{snapshot}} 安装到 {{mac}}，作为 {{name}}",
       "restoreToWhat": "用整个 {{snapshot}} 覆盖 {{target}} 的所有文件",
       "thenShutdown": "（随后关闭旧主机）",
-      "thenWipe": "（随后通过 PXE 擦除旧主机）"
+      "thenWipe": "（随后通过 PXE 擦除旧主机）",
+      "summaryOff": "恢复不需要第二个审核人。",
+      "summaryOn": "需要第二个审核人来恢复主机自己的文件。",
+      "summaryWaiting": "等待中：{{count}}",
+      "summaryWaiting_one": "等待中：{{count}}",
+      "summaryWaiting_other": "等待中：{{count}}"
     },
     "hold": {
       "button": "法律保留",
@@ -6267,7 +6279,10 @@
       "releaseFailed": "无法释放挂起的任务。",
       "released": "由 {{who}} {{when}} 发布",
       "snapshot": "快照",
-      "title": "在{{host}}的快照上放置法律保留"
+      "title": "在{{host}}的快照上放置法律保留",
+      "summary": "{{count}} 有效；每次修剪后都会保留快照。",
+      "summary_one": "保持 {{count}} 个实例；每次修剪都会保留快照。",
+      "summary_other": "{{count}} 有效；每次修剪后都会保留快照。"
     },
     "targets": {
       "add": "添加另一个目标",
@@ -6364,7 +6379,10 @@
       "unsigned": "也从未签名的快照恢复",
       "where": "恢复到",
       "confirmRebuild": "我理解每台主机将在下次从网络启动时从其快照重新安装",
-      "rebuild": "通过 PXE 将每台主机重建到其自己的机器上"
+      "rebuild": "通过 PXE 将每台主机重建到其自己的机器上",
+      "summary": "{{count}} 机群恢复；最新的，\"{{name}}\"，要求在{{when}}。",
+      "summary_one": "恢复主机群 {{count}} 个，名为 {{name}}，请求于 {{when}}。",
+      "summary_other": "{{count}} 机群恢复；最新的，\"{{name}}\"，要求在{{when}}。"
     },
     "cloudCopy": {
       "accessKey": "访问密钥 ID",
@@ -6466,7 +6484,12 @@
       "restoreOnto": "恢复到",
       "restoreOntoHelp": "当存储主机及其存储池都已丢失时选择其他主机：重新安装的机器。",
       "ownHost": "副本所在的存储主机",
-      "datasetsSummary": "数据集：{{n}}"
+      "datasetsSummary": "数据集：{{n}}",
+      "lockOffText": "存储桶的对象锁已关闭，可以删除或覆盖副本。",
+      "overdueText": "云端副本已过期；上次正常上传时间为 {{when}}。",
+      "summary": "{{count}}云副本，{{size}}已存储；最新良好上传{{when}}。",
+      "summary_one": "{{count}} 云副本，{{size}} 存储；最后一次成功上传 {{when}}。",
+      "summary_other": "{{count}}云副本，{{size}}已存储；最新良好上传{{when}}。"
     },
     "clone": {
       "loadFailed": "无法加载可克隆的内容。",
@@ -6484,6 +6507,7 @@
       "memory": "内存 (MiB)",
       "vcpus": "虚拟 CPU 数 (vCPUs)",
       "sizeHelp": "将内存和 vCPUs 留空即使用快照自身的份额：最多 8 GiB 和 4 个 vCPUs，且绝不超过原主机所拥有的。磁盘大小根据快照中的内容确定。",
+      "hypervisorCap": "无论请求多少，副本最多获得虚拟机管理程序主机一半的内存，vCPUs 也不会超过该主机所拥有的数量。",
       "network": "网络",
       "networkHelp": "虚拟机管理程序主机上的 libvirt 网络，或 bridge:NAME。新主机必须能从该网络访问存储主机和 SysManage。",
       "start": "克隆",
@@ -6567,7 +6591,10 @@
       "waitingBoot": "正在等待机器从网络启动",
       "wipeRebooting": "正在重启进入 PXE",
       "wipeRefused": "未擦除",
-      "wiping": "正在擦除"
+      "wiping": "正在擦除",
+      "summary": "{{count}} 恢复中，{{running}} 在进行中。",
+      "summary_one": "{{count}} 恢复，{{running}} 在进行中。",
+      "summary_other": "{{count}} 恢复中，{{running}} 在进行中。"
     },
     "recovery": {
       "afterHelp": "仅在新主机完成恢复并报告之后执行。只要此主机仍在运行，新主机绝不会占用此主机的地址。",
@@ -6616,6 +6643,29 @@
         "unknown": "尚未上报用量"
       },
       "usage": "已用 {{used}}，共 {{quota}}（{{percent}}%）"
+    },
+    "attention": {
+      "hideDetails": "隐藏细节",
+      "needsAttention": "需要关注：{{count}}",
+      "showDetails": "显示详细信息",
+      "needsAttention_one": "需要关注：{{count}}",
+      "needsAttention_other": "需要关注：{{count}}"
+    },
+    "overview": {
+      "allClear": "无需关注：每个主机都在备份，存储健康且没有等待您的任务。",
+      "flagged": "需要检查{{count}}",
+      "open": "打开 {{tab}}",
+      "server": "这个 SysManage 服务器",
+      "flagged_one": "需要对 {{count}} 进行检查",
+      "flagged_other": "需要检查{{count}}"
+    },
+    "tabs": {
+      "cloud": "云数据",
+      "hosts": "主机",
+      "jobs": "作业",
+      "overview": "概览",
+      "restores": "恢复",
+      "storage": "存储"
     }
   },
   "cloudBackup": {
@@ -6781,7 +6831,12 @@
       "turnOn": "开启",
       "unreadable": "无法从 iCloud 读取的备忘录：{{n}} 条。从 Mac 导出（编辑，从 Mac）可以取回它们。",
       "wrongPlatform": "存储主机的操作系统无法运行此功能。"
-    }
+    },
+    "never": "从未",
+    "noAccounts": "尚未创建 iCloud 账户。",
+    "summary": "{{count}}苹果账户；最新下载{{when}}。",
+    "summary_one": "{{count}}苹果账户；上次下载 {{when}}。",
+    "summary_other": "{{count}}苹果账户；最新下载{{when}}。"
   },
   "securityRoles": {
     "group": {
@@ -7082,11 +7137,16 @@
     "reason": {
       "oldKernel": "(旧内核 {{kernel}})",
       "unneeded": "(不再需要)",
-      "componentStore": "Windows 组件存储：已被取代的更新文件"
+      "componentStore": "Windows 组件存储：已被取代的更新文件",
+      "snapRevision": "（较早的快照版本，用于快照回滚而保留）"
     },
     "plan": "计划清理",
     "apply": "移除列出的软件包 ({{n}})",
-    "agentNeeds": "因 SysManage 需要而保留：{{names}}"
+    "agentNeeds": "因 SysManage 需要而保留：{{names}}",
+    "reinstall": "重新安装已删除的内容",
+    "reinstallQueued": "已将此次清理删除的软件包加入安装队列。",
+    "bootFull": "内核更新空间不足：请先删除一个旧内核。",
+    "bootSpace": "/boot：已用 {{percent}}%，{{free}} MiB 可用。"
   },
   "bootUnlock": {
     "many": "这些主机启动时会要求输入密码短语，在有人于控制台输入之前一直无法使用：",
@@ -7140,7 +7200,8 @@
     "halt": {
       "bootPath": "一台主机找不到清理后所保留内核的启动文件",
       "failures": "此主机群中失败的清理过多",
-      "notReporting": "一台主机清理后停止报告"
+      "notReporting": "一台主机清理后停止报告",
+      "nothingCleaned": "在这个主机群中没有一台主机已清理（每个计划都被拒绝或不支持），所以这证明了什么也没证明"
     },
     "haltedBecause": "已停止：{{reason}}（{{hosts}}）。在有人继续或取消之前，不会再移除任何内容。",
     "host": {

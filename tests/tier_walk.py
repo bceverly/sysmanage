@@ -58,9 +58,12 @@ def build_app():
     register_exception_handlers(app, [])
     register_routes(app)
     register_app_routes(app)
+    # Multi-tenancy configured, so the control plane's stub is mounted and
+    # walked too: it answered 501 rather than 402 until the Phase 27 edition
+    # audit (2026-12-03), unseen because the walk's config has it off.
     with patch(
         "backend.licensing.module_loader.module_loader.get_module", return_value=None
-    ):
+    ), patch("backend.config.config.is_multitenancy_enabled", return_value=True):
         mount_proplus_routes(app)
     return app
 
