@@ -685,15 +685,12 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
                                 cve_refresh_service,
                             )
 
-                            cve_refresh_service.start_scheduler()
-                            logger.info("CVE refresh scheduler started")
-
-                            cve_refresh_task = singleton_task(
-                                cve_refresh_service.check_and_refresh_if_overdue(
-                                    db_maker=get_shared_db,
-                                )
+                            # Leader only, cleanup first, the refresh off
+                            # the event loop (cve_refresh_service).
+                            cve_refresh_task = cve_refresh_service.start_scheduler(
+                                db_maker=get_shared_db
                             )
-                            logger.info("CVE refresh staleness check task started")
+                            logger.info("CVE refresh scheduler started")
                         except Exception as vuln_e:
                             logger.warning(
                                 "Failed to start CVE refresh background task: %s",

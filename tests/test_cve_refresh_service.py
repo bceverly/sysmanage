@@ -383,11 +383,25 @@ class TestCveRefreshServiceScheduler:
     """Tests for CveRefreshService scheduler methods."""
 
     @patch("backend.vulnerability.cve_refresh_service._get_module")
-    def test_start_scheduler_success(self, mock_get_module):
-        """Test start_scheduler delegates to module."""
+    @pytest.mark.asyncio
+    async def test_start_scheduler_runs_the_engines_on_the_leader(
+        self, mock_get_module
+    ):
+        """The engine's scheduler starts through singleton_task (one worker,
+        not one per worker), after the startup cleanup, and stops with the
+        task.  Screenshot VM, 2026-12-03: one import per worker at once."""
+        import asyncio
+
         from backend.vulnerability.cve_refresh_service import CveRefreshService
 
+        calls = []
         mock_cve_service = MagicMock()
+        mock_cve_service.start_scheduler.side_effect = lambda: calls.append("start")
+
+        async def stop():
+            calls.append("stop")
+
+        mock_cve_service.stop_scheduler.side_effect = stop
         mock_vuln_engine = MagicMock()
         mock_vuln_engine._cve_refresh_service = mock_cve_service
         mock_get_module.return_value = mock_vuln_engine
@@ -395,9 +409,21 @@ class TestCveRefreshServiceScheduler:
         service = CveRefreshService()
         service._module_configured = True
 
-        service.start_scheduler()
+        async def cleanup(db_maker):
+            calls.append(("cleanup", db_maker))
 
-        mock_cve_service.start_scheduler.assert_called_once()
+        service.check_and_refresh_if_overdue = cleanup
+        with patch(
+            "backend.vulnerability.cve_refresh_service.singleton_task",
+            side_effect=asyncio.create_task,
+        ) as singleton:
+            task = service.start_scheduler(db_maker="maker")
+            await asyncio.sleep(0)
+            assert singleton.call_count == 1
+            assert calls == [("cleanup", "maker"), "start"]
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        assert calls[-1] == "stop"
 
     @patch("backend.vulnerability.cve_refresh_service._get_module")
     def test_start_scheduler_no_module(self, mock_get_module):
