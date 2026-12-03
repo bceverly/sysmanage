@@ -7,7 +7,9 @@
 // estimate walked about 3,700 paths a minute, and about 90,000 once restate's
 // process was excluded.  Equip adds that process exclusion where Defender
 // runs; tamper protection or a policy may block it.  Other products are
-// never changed: the host says which need their vendor's console.
+// never changed: the host says which need their vendor's console, and for
+// CrowdStrike, SentinelOne, Sophos, Trellix and Symantec (on Windows, Linux
+// and macOS alike, 2026-12-02) which file to exclude and where.
 
 import React from 'react';
 import { Stack, Tooltip, Typography } from '@mui/material';
@@ -67,13 +69,13 @@ export const consoleLine = (t: TFunction, vendor: string, product: string, path:
                 '{{product}}: in the Falcon console, add a Sensor Visibility exclusion for {{path}} (exclusions are set there, not on the host)', values);
         case 'sentinelone':
             return t('backups.equip.exclusion.console.sentinelone',
-                '{{product}}: in the SentinelOne management console, add a path exclusion for {{path}} (exclusions are set there, not on the host)', values);
+                '{{product}}: in the SentinelOne management console, add a path exclusion for {{path}} in Interoperability or Performance Focus mode (exclusions are set there, not on the host)', values);
         case 'sophos':
             return t('backups.equip.exclusion.console.sophos',
-                '{{product}}: in Sophos Central, add a global exclusion for the process {{path}} (exclusions are set there, not on the host)', values);
+                '{{product}}: in Sophos Central, add a global exclusion for {{path}} (exclusions are set there, not on the host)', values);
         case 'trellix':
             return t('backups.equip.exclusion.console.trellix',
-                '{{product}}: in Trellix ePO, add {{path}} as a low-risk process in the On-Access Scan policy (exclusions are set there, not on the host)', values);
+                '{{product}}: in Trellix ePO, add {{path}} as a low-risk process in the Threat Prevention On-Access Scan policy (exclusions are set there, not on the host)', values);
         default:
             return t('backups.equip.exclusion.console.symantec',
                 '{{product}}: in Symantec Endpoint Protection Manager, add an application exception for {{path}} in the Exceptions policy (exclusions are set there, not on the host)', values);

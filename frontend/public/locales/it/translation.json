@@ -3359,6 +3359,15 @@
       "prompt": "Non esiste ancora un account amministratore, quindi i host non possono essere approvati. Creane uno ora - non è necessaria la configurazione dell'email.",
       "signOut": "Esci",
       "title": "Crea il tuo amministratore"
+    },
+    "commercialMode": {
+      "passive": "Modalità passiva (un altro prodotto protegge questo host)",
+      "edrBlock": "EDR in modalità di blocco",
+      "reducedFunctionality": "Modalità a funzionalità ridotta"
+    },
+    "commercialScan": {
+      "yes": "Le scansioni malware di SysManage eseguono anche lo scanner di questo prodotto su questo host.",
+      "no": "Solo stato: questo prodotto non ha una scansione su richiesta che SysManage possa eseguire su questo host."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Feed di regole",
       "signatures": "Firme ClamAV",
       "rootkit": "Controllo rootkit (chkrootkit, rkhunter)",
-      "vendor": "Antivirus dell'host (Microsoft Defender)"
+      "vendor": "Antivirus dell'host (Microsoft Defender, Sophos)"
     },
     "loadError": "Impossibile caricare i rilevamenti di malware.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: non è stato possibile aggiungere l'esclusione per restate",
         "manual": "{{product}}: aggiungere un'esclusione di processo per restate nella sua console di gestione",
         "notSupported": "{{product}}: SysManage non può aggiungere un'esclusione per restate a questo prodotto",
-        "help": "Un'esclusione di processo interrompe l'analisi in tempo reale dei file che restate stesso apre, così l'analisi non rallenta i backup. Non aggiunge esclusioni di cartelle o file: gli stessi file vengono comunque analizzati quando un altro programma li apre e durante le analisi pianificate."
+        "help": "Un'esclusione di processo interrompe l'analisi in tempo reale dei file che restate stesso apre, così l'analisi non rallenta i backup. Non aggiunge esclusioni di cartelle o file: gli stessi file vengono comunque analizzati quando un altro programma li apre e durante le analisi pianificate.",
+        "console": {
+          "crowdstrike": "{{product}}: nella console Falcon, aggiungi un'esclusione Sensor Visibility per {{path}} (le esclusioni si impostano lì, non sull'host)",
+          "sentinelone": "{{product}}: nella console di gestione di SentinelOne, aggiungi un'esclusione di percorso per {{path}} in modalità Interoperability o Performance Focus (le esclusioni si impostano lì, non sull'host)",
+          "sophos": "{{product}}: in Sophos Central, aggiungi un'esclusione globale per {{path}} (le esclusioni si impostano lì, non sull'host)",
+          "trellix": "{{product}}: in Trellix ePO, aggiungi {{path}} come processo a basso rischio nel criterio Threat Prevention On-Access Scan (le esclusioni si impostano lì, non sull'host)",
+          "symantec": "{{product}}: in Symantec Endpoint Protection Manager, aggiungi un'eccezione dell'applicazione per {{path}} nel criterio Exceptions (le esclusioni si impostano lì, non sull'host)"
+        }
       }
     },
     "verify": {

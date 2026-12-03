@@ -3359,6 +3359,15 @@
       "prompt": "No administrator account exists yet, so hosts cannot be approved. Create one now -- no email setup needed.",
       "signOut": "Sign out",
       "title": "Create your administrator"
+    },
+    "commercialMode": {
+      "passive": "Passive mode (another product protects this host)",
+      "edrBlock": "EDR in block mode",
+      "reducedFunctionality": "Reduced functionality mode"
+    },
+    "commercialScan": {
+      "yes": "SysManage's malware scans also run this product's own scanner on this host.",
+      "no": "Status only: this product has no on-demand scan that SysManage can run on this host."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Rule feed",
       "signatures": "ClamAV signatures",
       "rootkit": "Rootkit checks (chkrootkit, rkhunter)",
-      "vendor": "Host antivirus (Microsoft Defender)"
+      "vendor": "Host antivirus (Microsoft Defender, Sophos)"
     },
     "loadError": "Malware findings could not be loaded.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: the exclusion for restate could not be added",
         "manual": "{{product}}: add a process exclusion for restate in its management console",
         "notSupported": "{{product}}: SysManage cannot add an exclusion for restate to this product",
-        "help": "A process exclusion stops real-time scanning of the files restate itself opens, so scanning does not slow backups. It adds no folder or file exclusions: the same files are still scanned when any other program opens them, and by scheduled scans."
+        "help": "A process exclusion stops real-time scanning of the files restate itself opens, so scanning does not slow backups. It adds no folder or file exclusions: the same files are still scanned when any other program opens them, and by scheduled scans.",
+        "console": {
+          "crowdstrike": "{{product}}: in the Falcon console, add a Sensor Visibility exclusion for {{path}} (exclusions are set there, not on the host)",
+          "sentinelone": "{{product}}: in the SentinelOne management console, add a path exclusion for {{path}} in Interoperability or Performance Focus mode (exclusions are set there, not on the host)",
+          "sophos": "{{product}}: in Sophos Central, add a global exclusion for {{path}} (exclusions are set there, not on the host)",
+          "trellix": "{{product}}: in Trellix ePO, add {{path}} as a low-risk process in the Threat Prevention On-Access Scan policy (exclusions are set there, not on the host)",
+          "symantec": "{{product}}: in Symantec Endpoint Protection Manager, add an application exception for {{path}} in the Exceptions policy (exclusions are set there, not on the host)"
+        }
       }
     },
     "verify": {

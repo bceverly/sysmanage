@@ -3359,6 +3359,15 @@
       "prompt": "Nenhuma conta de administrador existe ainda, então os hosts não podem ser aprovados. Crie uma agora; nenhuma configuração de e-mail é necessária.",
       "signOut": "Desconectar",
       "title": "Crie seu administrador"
+    },
+    "commercialMode": {
+      "passive": "Modo passivo (outro produto protege este host)",
+      "edrBlock": "EDR em modo de bloqueio",
+      "reducedFunctionality": "Modo de funcionalidade reduzida"
+    },
+    "commercialScan": {
+      "yes": "As verificações de malware do SysManage também executam o próprio verificador deste produto neste host.",
+      "no": "Somente status: este produto não tem uma verificação sob demanda que o SysManage possa executar neste host."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Feed de regras",
       "signatures": "Assinaturas do ClamAV",
       "rootkit": "Verificações de rootkit (chkrootkit, rkhunter)",
-      "vendor": "Antivírus do Host (Microsoft Defender)"
+      "vendor": "Antivírus do host (Microsoft Defender, Sophos)"
     },
     "loadError": "Não foi possível carregar as constatações de malware.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: não foi possível adicionar a exclusão do restate",
         "manual": "{{product}}: adicione uma exclusão de processo para o restate no console de gerenciamento do produto",
         "notSupported": "{{product}}: o SysManage não pode adicionar uma exclusão para o restate a este produto",
-        "help": "Uma exclusão de processo interrompe a verificação em tempo real dos arquivos que o próprio restate abre, para que a verificação não deixe os backups lentos. Ela não adiciona exclusões de pastas nem de arquivos: os mesmos arquivos continuam sendo verificados quando qualquer outro programa os abre e nas verificações agendadas."
+        "help": "Uma exclusão de processo interrompe a verificação em tempo real dos arquivos que o próprio restate abre, para que a verificação não deixe os backups lentos. Ela não adiciona exclusões de pastas nem de arquivos: os mesmos arquivos continuam sendo verificados quando qualquer outro programa os abre e nas verificações agendadas.",
+        "console": {
+          "crowdstrike": "{{product}}: no console do Falcon, adicione uma exclusão de Sensor Visibility para {{path}} (as exclusões são definidas lá, não no host)",
+          "sentinelone": "{{product}}: no console de gerenciamento do SentinelOne, adicione uma exclusão de caminho para {{path}} no modo Interoperability ou Performance Focus (as exclusões são definidas lá, não no host)",
+          "sophos": "{{product}}: no Sophos Central, adicione uma exclusão global para {{path}} (as exclusões são definidas lá, não no host)",
+          "trellix": "{{product}}: no Trellix ePO, adicione {{path}} como processo de baixo risco na política Threat Prevention On-Access Scan (as exclusões são definidas lá, não no host)",
+          "symantec": "{{product}}: no Symantec Endpoint Protection Manager, adicione uma exceção de aplicativo para {{path}} na política Exceptions (as exclusões são definidas lá, não no host)"
+        }
       }
     },
     "verify": {

@@ -3359,6 +3359,15 @@
       "prompt": "還沒有管理員帳戶，因此主機無法被批准。現在建立一個 - 不需要設定電子郵件。",
       "signOut": "登出",
       "title": "建立您的管理員"
+    },
+    "commercialMode": {
+      "passive": "被動模式 (由另一個產品保護此主機)",
+      "edrBlock": "封鎖模式下的 EDR",
+      "reducedFunctionality": "功能受限模式"
+    },
+    "commercialScan": {
+      "yes": "SysManage 的惡意軟體掃描也會在此主機上執行該產品自己的掃描程式。",
+      "no": "僅狀態: 此產品沒有 SysManage 可以在此主機上執行的隨選掃描。"
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "規則來源",
       "signatures": "ClamAV 病毒碼",
       "rootkit": "根基檢查 (chkrootkit, rkhunter)",
-      "vendor": "主機防病毒 (Microsoft Defender)"
+      "vendor": "主機防毒軟體 (Microsoft Defender、Sophos)"
     },
     "loadError": "無法載入惡意軟體偵測結果。",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender：無法新增 restate 的排除項目",
         "manual": "{{product}}：請在該產品的管理主控台中為 restate 新增處理程序排除項目",
         "notSupported": "{{product}}：SysManage 無法為此產品新增 restate 的排除項目",
-        "help": "處理程序排除會停止對 restate 本身開啟的檔案進行即時掃描，因此掃描不會拖慢備份。它不會新增任何資料夾或檔案排除項目：當任何其他程式開啟這些檔案時，以及在排程掃描中，這些檔案仍會被掃描。"
+        "help": "處理程序排除會停止對 restate 本身開啟的檔案進行即時掃描，因此掃描不會拖慢備份。它不會新增任何資料夾或檔案排除項目：當任何其他程式開啟這些檔案時，以及在排程掃描中，這些檔案仍會被掃描。",
+        "console": {
+          "crowdstrike": "{{product}}: 請在 Falcon 主控台中為 {{path}} 新增 Sensor Visibility 排除項目 (排除項目在那裡設定，而不是在主機上)",
+          "sentinelone": "{{product}}: 請在 SentinelOne 管理主控台中，以 Interoperability 或 Performance Focus 模式為 {{path}} 新增路徑排除項目 (排除項目在那裡設定，而不是在主機上)",
+          "sophos": "{{product}}: 請在 Sophos Central 中為 {{path}} 新增全域排除項目 (排除項目在那裡設定，而不是在主機上)",
+          "trellix": "{{product}}: 請在 Trellix ePO 的 Threat Prevention On-Access Scan 原則中將 {{path}} 新增為低風險處理程序 (排除項目在那裡設定，而不是在主機上)",
+          "symantec": "{{product}}: 請在 Symantec Endpoint Protection Manager 的 Exceptions 原則中為 {{path}} 新增應用程式例外 (排除項目在那裡設定，而不是在主機上)"
+        }
       }
     },
     "verify": {

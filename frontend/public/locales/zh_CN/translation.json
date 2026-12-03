@@ -3359,6 +3359,15 @@
       "prompt": "还没有管理员账户，因此主机无法被批准。现在创建一个 - 无需设置邮箱。之后用它登录，然后从 `sysmanage.yaml` 中删除恢复账户。",
       "signOut": "退出",
       "title": "创建您的管理员"
+    },
+    "commercialMode": {
+      "passive": "被动模式 (由另一个产品保护此主机)",
+      "edrBlock": "阻止模式下的 EDR",
+      "reducedFunctionality": "功能受限模式"
+    },
+    "commercialScan": {
+      "yes": "SysManage 的恶意软件扫描也会在此主机上运行该产品自己的扫描程序。",
+      "no": "仅状态: 该产品没有 SysManage 可以在此主机上运行的按需扫描。"
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "规则源",
       "signatures": "ClamAV 特征码",
       "rootkit": "根克检查 (chkrootkit, rkhunter)",
-      "vendor": "主机防病毒 (Microsoft Defender)"
+      "vendor": "主机防病毒软件 (Microsoft Defender、Sophos)"
     },
     "loadError": "无法加载恶意软件检测结果。",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender：无法添加 restate 的排除项",
         "manual": "{{product}}：请在该产品的管理控制台中为 restate 添加进程排除项",
         "notSupported": "{{product}}：SysManage 无法向此产品添加 restate 的排除项",
-        "help": "进程排除会停止对 restate 自身打开的文件进行实时扫描，因此扫描不会拖慢备份。它不添加任何文件夹或文件排除项：当任何其他程序打开这些文件时，以及在计划扫描中，这些文件仍会被扫描。"
+        "help": "进程排除会停止对 restate 自身打开的文件进行实时扫描，因此扫描不会拖慢备份。它不添加任何文件夹或文件排除项：当任何其他程序打开这些文件时，以及在计划扫描中，这些文件仍会被扫描。",
+        "console": {
+          "crowdstrike": "{{product}}: 请在 Falcon 控制台中为 {{path}} 添加 Sensor Visibility 排除项 (排除项在那里设置，而不是在主机上)",
+          "sentinelone": "{{product}}: 请在 SentinelOne 管理控制台中，以 Interoperability 或 Performance Focus 模式为 {{path}} 添加路径排除项 (排除项在那里设置，而不是在主机上)",
+          "sophos": "{{product}}: 请在 Sophos Central 中为 {{path}} 添加全局排除项 (排除项在那里设置，而不是在主机上)",
+          "trellix": "{{product}}: 请在 Trellix ePO 的 Threat Prevention On-Access Scan 策略中将 {{path}} 添加为低风险进程 (排除项在那里设置，而不是在主机上)",
+          "symantec": "{{product}}: 请在 Symantec Endpoint Protection Manager 的 Exceptions 策略中为 {{path}} 添加应用程序例外 (排除项在那里设置，而不是在主机上)"
+        }
       }
     },
     "verify": {

@@ -3359,6 +3359,15 @@
       "prompt": "Aucun compte d'administrateur n'existe encore, donc les hôtes ne peuvent pas être approuvés. Créez-en un maintenant, aucune configuration e-mail n'est requise.",
       "signOut": "Déconnexion",
       "title": "Créez votre administrateur"
+    },
+    "commercialMode": {
+      "passive": "Mode passif (un autre produit protège cet hôte)",
+      "edrBlock": "EDR en mode blocage",
+      "reducedFunctionality": "Mode de fonctionnalité réduite"
+    },
+    "commercialScan": {
+      "yes": "Les analyses de logiciels malveillants de SysManage exécutent aussi le propre analyseur de ce produit sur cet hôte.",
+      "no": "État uniquement : ce produit n'a pas d'analyse à la demande que SysManage puisse lancer sur cet hôte."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Flux de règles",
       "signatures": "Signatures ClamAV",
       "rootkit": "Vérifications de rootkit (chkrootkit, rkhunter)",
-      "vendor": "Antivirus de l'hôte (Microsoft Defender)"
+      "vendor": "Antivirus de l'hôte (Microsoft Defender, Sophos)"
     },
     "loadError": "Impossible de charger les constats de logiciels malveillants.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender : l'exclusion de restate n'a pas pu être ajoutée",
         "manual": "{{product}} : ajoutez une exclusion de processus pour restate dans sa console de gestion",
         "notSupported": "{{product}} : SysManage ne peut pas ajouter d'exclusion pour restate à ce produit",
-        "help": "Une exclusion de processus arrête l'analyse en temps réel des fichiers que restate ouvre lui-même, afin que l'analyse ne ralentisse pas les sauvegardes. Elle n'ajoute aucune exclusion de dossier ni de fichier : les mêmes fichiers sont toujours analysés lorsqu'un autre programme les ouvre, ainsi que lors des analyses planifiées."
+        "help": "Une exclusion de processus arrête l'analyse en temps réel des fichiers que restate ouvre lui-même, afin que l'analyse ne ralentisse pas les sauvegardes. Elle n'ajoute aucune exclusion de dossier ni de fichier : les mêmes fichiers sont toujours analysés lorsqu'un autre programme les ouvre, ainsi que lors des analyses planifiées.",
+        "console": {
+          "crowdstrike": "{{product}} : dans la console Falcon, ajoutez une exclusion Sensor Visibility pour {{path}} (les exclusions se définissent là, pas sur l'hôte)",
+          "sentinelone": "{{product}} : dans la console de gestion SentinelOne, ajoutez une exclusion de chemin pour {{path}} en mode Interoperability ou Performance Focus (les exclusions se définissent là, pas sur l'hôte)",
+          "sophos": "{{product}} : dans Sophos Central, ajoutez une exclusion globale pour {{path}} (les exclusions se définissent là, pas sur l'hôte)",
+          "trellix": "{{product}} : dans Trellix ePO, ajoutez {{path}} comme processus à faible risque dans la stratégie Threat Prevention On-Access Scan (les exclusions se définissent là, pas sur l'hôte)",
+          "symantec": "{{product}} : dans Symantec Endpoint Protection Manager, ajoutez une exception d'application pour {{path}} dans la stratégie Exceptions (les exclusions se définissent là, pas sur l'hôte)"
+        }
       }
     },
     "verify": {

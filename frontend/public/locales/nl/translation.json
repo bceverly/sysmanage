@@ -3359,6 +3359,15 @@
       "prompt": "Er bestaat nog geen beheerdersaccount, dus hosts kunnen niet worden goedgekeurd. Maak er nu een -- geen e-mailinstellingen nodig.",
       "signOut": "Log uit",
       "title": "Maak uw beheerder aan"
+    },
+    "commercialMode": {
+      "passive": "Passieve modus (een ander product beschermt deze host)",
+      "edrBlock": "EDR in blokkeermodus",
+      "reducedFunctionality": "Modus met beperkte functionaliteit"
+    },
+    "commercialScan": {
+      "yes": "De malwarescans van SysManage voeren op deze host ook de eigen scanner van dit product uit.",
+      "no": "Alleen status: dit product heeft geen scan op aanvraag die SysManage op deze host kan uitvoeren."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Regelfeed",
       "signatures": "ClamAV-signatures",
       "rootkit": "Rootkit-controles (chkrootkit, rkhunter)",
-      "vendor": "Antivirus voor de host (Microsoft Defender)"
+      "vendor": "Antivirus op de host (Microsoft Defender, Sophos)"
     },
     "loadError": "Malwarebevindingen konden niet worden geladen.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: de uitsluiting voor restate kon niet worden toegevoegd",
         "manual": "{{product}}: voeg een procesuitsluiting voor restate toe in de beheerconsole van het product",
         "notSupported": "{{product}}: SysManage kan geen uitsluiting voor restate aan dit product toevoegen",
-        "help": "Een procesuitsluiting stopt het realtime scannen van de bestanden die restate zelf opent, zodat scannen back-ups niet vertraagt. Er worden geen map- of bestandsuitsluitingen toegevoegd: dezelfde bestanden worden nog steeds gescand wanneer een ander programma ze opent, en bij geplande scans."
+        "help": "Een procesuitsluiting stopt het realtime scannen van de bestanden die restate zelf opent, zodat scannen back-ups niet vertraagt. Er worden geen map- of bestandsuitsluitingen toegevoegd: dezelfde bestanden worden nog steeds gescand wanneer een ander programma ze opent, en bij geplande scans.",
+        "console": {
+          "crowdstrike": "{{product}}: voeg in de Falcon-console een Sensor Visibility-uitzondering toe voor {{path}} (uitzonderingen worden daar ingesteld, niet op de host)",
+          "sentinelone": "{{product}}: voeg in de beheerconsole van SentinelOne een paduitzondering toe voor {{path}} in de modus Interoperability of Performance Focus (uitzonderingen worden daar ingesteld, niet op de host)",
+          "sophos": "{{product}}: voeg in Sophos Central een globale uitzondering toe voor {{path}} (uitzonderingen worden daar ingesteld, niet op de host)",
+          "trellix": "{{product}}: voeg in Trellix ePO {{path}} toe als proces met laag risico in het beleid Threat Prevention On-Access Scan (uitzonderingen worden daar ingesteld, niet op de host)",
+          "symantec": "{{product}}: voeg in Symantec Endpoint Protection Manager een toepassingsuitzondering toe voor {{path}} in het beleid Exceptions (uitzonderingen worden daar ingesteld, niet op de host)"
+        }
       }
     },
     "verify": {

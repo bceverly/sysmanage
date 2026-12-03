@@ -3359,6 +3359,15 @@
       "prompt": "Noch kein Administratorkonto vorhanden, daher können Hosts nicht genehmigt werden. Erstellen Sie eines jetzt - keine E-Mail-Einrichtung erforderlich.",
       "signOut": "Ausloggen",
       "title": "Erstellen Sie Ihren Administrator"
+    },
+    "commercialMode": {
+      "passive": "Passiver Modus (ein anderes Produkt schützt diesen Host)",
+      "edrBlock": "EDR im Blockmodus",
+      "reducedFunctionality": "Modus mit eingeschränkter Funktionalität"
+    },
+    "commercialScan": {
+      "yes": "Die Malware-Scans von SysManage führen auf diesem Host auch den eigenen Scanner dieses Produkts aus.",
+      "no": "Nur Status: Dieses Produkt hat keinen bedarfsgesteuerten Scan, den SysManage auf diesem Host ausführen kann."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Regel-Feed",
       "signatures": "ClamAV-Signaturen",
       "rootkit": "Wurzelkit-Überprüfungen (chkrootkit, rkhunter)",
-      "vendor": "Antiviren-Software des Hosts (Microsoft Defender)"
+      "vendor": "Host-Virenschutz (Microsoft Defender, Sophos)"
     },
     "loadError": "Schadsoftware-Befunde konnten nicht geladen werden.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: Der Ausschluss für restate konnte nicht hinzugefügt werden",
         "manual": "{{product}}: Fügen Sie in der Verwaltungskonsole des Produkts einen Prozessausschluss für restate hinzu",
         "notSupported": "{{product}}: SysManage kann diesem Produkt keinen Ausschluss für restate hinzufügen",
-        "help": "Ein Prozessausschluss beendet die Echtzeitüberprüfung der Dateien, die restate selbst öffnet, sodass die Überprüfung Backups nicht verlangsamt. Er fügt keine Ordner- oder Dateiausschlüsse hinzu: Dieselben Dateien werden weiterhin überprüft, wenn ein anderes Programm sie öffnet, und bei geplanten Überprüfungen."
+        "help": "Ein Prozessausschluss beendet die Echtzeitüberprüfung der Dateien, die restate selbst öffnet, sodass die Überprüfung Backups nicht verlangsamt. Er fügt keine Ordner- oder Dateiausschlüsse hinzu: Dieselben Dateien werden weiterhin überprüft, wenn ein anderes Programm sie öffnet, und bei geplanten Überprüfungen.",
+        "console": {
+          "crowdstrike": "{{product}}: Fügen Sie in der Falcon-Konsole eine Sensor-Visibility-Ausnahme für {{path}} hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)",
+          "sentinelone": "{{product}}: Fügen Sie in der SentinelOne-Verwaltungskonsole eine Pfadausnahme für {{path}} im Modus Interoperability oder Performance Focus hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)",
+          "sophos": "{{product}}: Fügen Sie in Sophos Central eine globale Ausnahme für {{path}} hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)",
+          "trellix": "{{product}}: Fügen Sie in Trellix ePO {{path}} als Prozess mit niedrigem Risiko in der Richtlinie „Threat Prevention On-Access Scan“ hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)",
+          "symantec": "{{product}}: Fügen Sie in Symantec Endpoint Protection Manager in der Richtlinie „Exceptions“ eine Anwendungsausnahme für {{path}} hinzu (Ausnahmen werden dort festgelegt, nicht auf dem Host)"
+        }
       }
     },
     "verify": {

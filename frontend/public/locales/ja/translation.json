@@ -3359,6 +3359,15 @@
       "prompt": "まだ管理者アカウントが存在しないため、ホストは承認できません。今すぐ作成してください -- メール設定は必要ありません。",
       "signOut": "ログアウト",
       "title": "あなたの管理者を作成する"
+    },
+    "commercialMode": {
+      "passive": "パッシブモード (別の製品がこのホストを保護しています)",
+      "edrBlock": "ブロックモードの EDR",
+      "reducedFunctionality": "機能制限モード"
+    },
+    "commercialScan": {
+      "yes": "SysManage のマルウェアスキャンは、このホストでこの製品自体のスキャナーも実行します。",
+      "no": "状態のみ: この製品には、SysManage がこのホストで実行できるオンデマンドスキャンがありません。"
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "ルールフィード",
       "signatures": "ClamAV シグネチャ",
       "rootkit": "ルートキットチェック (chkrootkit, rkhunter)",
-      "vendor": "ホストのウイルス対策 (Microsoft Defender)"
+      "vendor": "ホストのウイルス対策 (Microsoft Defender、Sophos)"
     },
     "loadError": "マルウェアの検出事項を読み込めませんでした。",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: restate の除外を追加できませんでした",
         "manual": "{{product}}: 製品の管理コンソールで restate のプロセスの除外を追加してください",
         "notSupported": "{{product}}: SysManage はこの製品に restate の除外を追加できません",
-        "help": "プロセスの除外により、restate 自身が開くファイルのリアルタイム スキャンが停止するため、スキャンによってバックアップが遅くなりません。フォルダーやファイルの除外は追加されません。同じファイルは、他のプログラムが開いたときや定期スキャンで引き続きスキャンされます。"
+        "help": "プロセスの除外により、restate 自身が開くファイルのリアルタイム スキャンが停止するため、スキャンによってバックアップが遅くなりません。フォルダーやファイルの除外は追加されません。同じファイルは、他のプログラムが開いたときや定期スキャンで引き続きスキャンされます。",
+        "console": {
+          "crowdstrike": "{{product}}: Falcon コンソールで {{path}} の Sensor Visibility 除外を追加してください (除外はホストではなくそこで設定します)",
+          "sentinelone": "{{product}}: SentinelOne 管理コンソールで、Interoperability または Performance Focus モードの {{path}} のパス除外を追加してください (除外はホストではなくそこで設定します)",
+          "sophos": "{{product}}: Sophos Central で {{path}} のグローバル除外を追加してください (除外はホストではなくそこで設定します)",
+          "trellix": "{{product}}: Trellix ePO で、Threat Prevention On-Access Scan ポリシーに {{path}} を低リスクプロセスとして追加してください (除外はホストではなくそこで設定します)",
+          "symantec": "{{product}}: Symantec Endpoint Protection Manager で、Exceptions ポリシーに {{path}} のアプリケーション例外を追加してください (除外はホストではなくそこで設定します)"
+        }
       }
     },
     "verify": {

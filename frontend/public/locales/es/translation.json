@@ -3359,6 +3359,15 @@
       "prompt": "Aún no existe una cuenta de administrador, por lo que los hosts no pueden ser aprobados. Crea una ahora; no se requiere configuración de correo electrónico.",
       "signOut": "Cerrar sesión",
       "title": "Crea tu administrador"
+    },
+    "commercialMode": {
+      "passive": "Modo pasivo (otro producto protege este host)",
+      "edrBlock": "EDR en modo de bloqueo",
+      "reducedFunctionality": "Modo de funcionalidad reducida"
+    },
+    "commercialScan": {
+      "yes": "Los análisis de malware de SysManage también ejecutan el propio escáner de este producto en este host.",
+      "no": "Solo estado: este producto no tiene un análisis bajo demanda que SysManage pueda ejecutar en este host."
     }
   },
   "serverDown": {
@@ -4814,7 +4823,7 @@
       "feed": "Fuente de reglas",
       "signatures": "Firmas de ClamAV",
       "rootkit": "Comprobaciones de rootkit (chkrootkit, rkhunter)",
-      "vendor": "Antivirus del host (Microsoft Defender)"
+      "vendor": "Antivirus del host (Microsoft Defender, Sophos)"
     },
     "loadError": "No se pudieron cargar los hallazgos de software malicioso.",
     "reason": {
@@ -5963,7 +5972,14 @@
         "failed": "Microsoft Defender: no se pudo agregar la exclusión de restate",
         "manual": "{{product}}: agregue una exclusión de proceso para restate en su consola de administración",
         "notSupported": "{{product}}: SysManage no puede agregar una exclusión para restate a este producto",
-        "help": "Una exclusión de proceso detiene el análisis en tiempo real de los archivos que abre el propio restate, de modo que el análisis no ralentiza las copias de seguridad. No agrega exclusiones de carpetas ni de archivos: los mismos archivos se siguen analizando cuando cualquier otro programa los abre, y en los análisis programados."
+        "help": "Una exclusión de proceso detiene el análisis en tiempo real de los archivos que abre el propio restate, de modo que el análisis no ralentiza las copias de seguridad. No agrega exclusiones de carpetas ni de archivos: los mismos archivos se siguen analizando cuando cualquier otro programa los abre, y en los análisis programados.",
+        "console": {
+          "crowdstrike": "{{product}}: en la consola de Falcon, agregue una exclusión de Sensor Visibility para {{path}} (las exclusiones se configuran allí, no en el host)",
+          "sentinelone": "{{product}}: en la consola de administración de SentinelOne, agregue una exclusión de ruta para {{path}} en el modo Interoperability o Performance Focus (las exclusiones se configuran allí, no en el host)",
+          "sophos": "{{product}}: en Sophos Central, agregue una exclusión global para {{path}} (las exclusiones se configuran allí, no en el host)",
+          "trellix": "{{product}}: en Trellix ePO, agregue {{path}} como proceso de bajo riesgo en la directiva Threat Prevention On-Access Scan (las exclusiones se configuran allí, no en el host)",
+          "symantec": "{{product}}: en Symantec Endpoint Protection Manager, agregue una excepción de aplicación para {{path}} en la directiva Exceptions (las exclusiones se configuran allí, no en el host)"
+        }
       }
     },
     "verify": {
