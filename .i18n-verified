@@ -2397,7 +2397,6 @@ ar	5ada0fb7882b66dc	model
 ar	5adb384fa6810d47	model
 ar	5adb804e5e12c8f7	model
 ar	5adbcdb11984653d	model
-ar	5ae48daa221e1bf1	model
 ar	5aeeae8a4d953343	model
 ar	5afdaf2d536ae5f0	model
 ar	5b0ca46cab706728	model
@@ -6697,7 +6696,6 @@ ar	fac6068f943155a7	model
 ar	facbbc2b99c13dff	model
 ar	facead92c76d6e5d	model
 ar	facf29c616e174b1	model
-ar	fadc5e1bdba5c71b	model
 ar	faddbbb37a2e3606	model
 ar	fadf22145a0d5f35	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	fae6c807fb91f518	model (verified in sysmanage-docs)
@@ -11797,7 +11795,6 @@ de	bcc41cf4aabfd782	model
 de	bcc942f3b6d5b5f9	model
 de	bcd310ed69fa5595	model
 de	bcd842ddcfa0329b	model
-de	bcf03fb5f5f51934	model
 de	bcff48e1fa8fe341	model
 de	bd028c131c14c415	model
 de	bd05c0ee8206638d	human hand-translated by Claude, reviewed against the English (2026-11-13)
@@ -12620,7 +12617,6 @@ de	dd07474bad37cfb5	model
 de	dd1536d0870c21a0	model
 de	dd333ca5c5f0dfa4	model
 de	dd3b9ac65104587c	model
-de	dd4d1a6c83e56209	model
 de	dd52b25ff75c6507	model
 de	dd59ede073aed34c	model
 de	dd5ea080dd0942a2	model
@@ -15640,7 +15636,6 @@ es	513a0f18e086953e	model
 es	51406a2398c4ccfb	model
 es	5156f74f019ed0e8	model
 es	515705a4af514ef7	model
-es	51747038892379fe	model
 es	517e5e70ebe760c8	model
 es	51832fa42e921c9f	model
 es	5183932e53c146fa	model
@@ -19570,7 +19565,6 @@ es	e5d3b22a71f5fe41	model
 es	e5e33ee4359240e7	model
 es	e5f31b68f9c745ed	model
 es	e5f56d6ff7227b40	model
-es	e5f8c2c1878a6b0f	model
 es	e600bb5aec9c0228	model
 es	e610f05357b42001	model
 es	e611b6777e02732a	model
@@ -21329,7 +21323,6 @@ fr	2755dc218f180d7d	model
 fr	2762464d4b9c3147	model
 fr	2762e4cca426157b	model
 fr	2768fc4519bf6519	model
-fr	276e2bcffb0f2a72	model
 fr	2770a89ece49cf16	model
 fr	2770d63365237134	model
 fr	2773cc20f3665725	model
@@ -23031,7 +23024,6 @@ fr	66516b17793b9a79	human Hand-corrected machine translation of the cloud copy s
 fr	66575c67d679cc8d	model
 fr	665806a4a0b912d1	model
 fr	665c307b7d33c49f	model
-fr	66666645c064b612	model
 fr	66666e541459e97d	model
 fr	66669dd0bd55df45	model
 fr	666b516322e19e31	model
@@ -27744,7 +27736,6 @@ hi	1aa8993323c80445	model
 hi	1aa92f2736db3333	model
 hi	1ab3ae55e846998e	model
 hi	1ab96e5885b284ca	model
-hi	1ac05e76865f38e1	model
 hi	1aca2fc675fa9080	model
 hi	1acd0c062372492f	model
 hi	1ace4b06feea5619	model
@@ -30168,7 +30159,6 @@ hi	7770d8dcf959d497	model
 hi	7773378b4b4b7386	model
 hi	777e155df52154cf	model
 hi	778d584b05ac11c5	model
-hi	77961b16fd5fd9a3	model
 hi	779d3fc3e13b57bf	model
 hi	77a4ac24ad968c6b	model
 hi	77b259821ce45c19	model
@@ -30957,6 +30947,7 @@ hi	947ffcadce3a35a4	model
 hi	9481b5389ceb12c2	model
 hi	948e83a8575dc0cc	model
 hi	948f03ec32ac5dcb	model
+hi	949aec610a093112	model
 hi	94a4f43a9dbe5875	model
 hi	94a51f10bdcdeda0	model
 hi	94a67df1d38dceb7	model
@@ -31020,7 +31011,6 @@ hi	972a246971fa913a	model
 hi	972c0fc3f28a4e83	model
 hi	973283ac89d0a44c	model
 hi	97494f78333fe248	model
-hi	9749735eda9676e3	model
 hi	97541ce73698f18b	model
 hi	9756d577a3bacf19	model
 hi	975bbc9557e56acb	model
@@ -31089,6 +31079,7 @@ hi	99aabfc4487f0abe	model
 hi	99b2af0508905cab	model
 hi	99b392a2f2522eb5	model
 hi	99b46c4f96c3c969	model
+hi	99b74cae57998ca3	model
 hi	99e1a013000cf84a	model
 hi	99e57520855e2412	model
 hi	99f440f0e9f609ac	model
@@ -31313,7 +31304,6 @@ hi	a2a2ace6c12bb51c	model
 hi	a2a3762cf55f0f3a	model
 hi	a2a41c3db53a9794	model
 hi	a2b2ed58937859e5	model
-hi	a2b8b79590411138	model
 hi	a2bb22ba0368de46	model
 hi	a2bb6992ccda8045	model
 hi	a2bbc0b1474d5206	model
@@ -31758,6 +31748,7 @@ hi	b3c516aa0892dc87	model (verified in sysmanage-professional-plus)
 hi	b3cf22510442cbae	model
 hi	b3d43175662bc4b3	model
 hi	b3d805324d51e2b3	model
+hi	b3d9e62d92f11b08	model
 hi	b3dc0a6e3e3ed0d5	model
 hi	b3e12bce00381d33	model
 hi	b3e6771e8a889cb8	model
@@ -32515,7 +32506,6 @@ hi	d07352ad57b85064	model
 hi	d0876576885afc84	model
 hi	d08d92dec2cf5c05	model
 hi	d09eab7076665055	model
-hi	d09fa40b42ceba93	model
 hi	d0a3dfc45f0ff52a	model
 hi	d0aebb6634f94e73	model
 hi	d0bf4eadab293189	model
@@ -32586,7 +32576,7 @@ hi	d350936b32d4e290	model
 hi	d351f00157f1a463	model
 hi	d356036fc8a1823f	human Hand-translated (restore onto another host), reviewed for meaning
 hi	d35a4c361b9e77b4	model
-hi	d35edecb64fa750a	model
+hi	d35efdf5a051800b	model
 hi	d36001c2a9f9504e	model
 hi	d3631f8bfe491add	model
 hi	d363cb8e5ec5fa9a	model
@@ -37227,7 +37217,6 @@ it	8192c9135deec51b	model
 it	81956167978fe164	model
 it	819728615297f32d	model
 it	819aaf01915bd6be	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
-it	81a44d69735eb1cd	model
 it	81a897e0fe64da1a	model
 it	81c601c1e6cfa323	model
 it	81c9bb036da6b6f1	model
@@ -40472,7 +40461,6 @@ it	fcb957eedfc0173c	model
 it	fcc05592cc8c0423	model
 it	fccac7a7f6dedc5f	model
 it	fce6e171c9dee554	model
-it	fce96dc95ce6fa12	model
 it	fceceb3798ee3013	model
 it	fcecfe9d91ffdfc3	model
 it	fceffb243368d3a3	model
@@ -44935,7 +44923,6 @@ ja	a71ee6c13423d8e3	model
 ja	a729c3caa02759bf	model
 ja	a73a175f0fe88e9f	model
 ja	a73c3ac6ee813556	model
-ja	a74e82061af45123	model
 ja	a7512a04c9ceadd1	model
 ja	a768ec9a676ec47a	model
 ja	a7705ef8f47338af	model
@@ -46277,7 +46264,6 @@ ja	d9538e200dd895b9	model
 ja	d964ae4fd7e2ae89	model
 ja	d967446cb3066cd9	model
 ja	d974d163d60cbd01	model
-ja	d97ae2b0d07e900e	model
 ja	d97db4a46c668d51	model
 ja	d99fe5c13b0e847c	model
 ja	d9a37664307b6d5a	model
@@ -47413,6 +47399,7 @@ ko	03b81e9e5c163c52	model
 ko	03bd02a9a0030774	model
 ko	03c0dacc454097d9	model
 ko	03cedf826f1e2474	model
+ko	03d4ab89646f7960	model
 ko	03db3ba6d43fc7c5	model
 ko	03ed2ae51c4480be	model
 ko	03edb41ec68d0868	model
@@ -47546,6 +47533,7 @@ ko	08e755e55a3e783e	model
 ko	08ee9217bf4eb9ee	model
 ko	090a4705bdcbd8c9	model
 ko	0911b5b709747164	model
+ko	091e77effdfc3903	model
 ko	092081a7e9a76e44	model
 ko	09308bfe8391431b	model
 ko	093ec0ec03112ec2	model
@@ -48396,7 +48384,6 @@ ko	286db49c743d5351	model
 ko	2878d196ae6170a6	model
 ko	288901ab6096fc46	model
 ko	288b4766fc518299	model
-ko	28907dcdbcbc839c	model
 ko	2890df582c51436d	model
 ko	28957e726b149b10	model
 ko	289c913c39cc7db2	model
@@ -50122,7 +50109,6 @@ ko	696e9f683746566b	model
 ko	697c6e16156669c7	model
 ko	698c12b56b2ccbac	model
 ko	6990476ab542ffa5	model
-ko	69970313061cd7fd	model
 ko	699e3eda382227e5	model
 ko	699f258c5c1cc3c1	model
 ko	69a07594008372a4	model
@@ -53304,7 +53290,6 @@ ko	e3d9b50de39de0b0	model
 ko	e3e000e6ab294a79	model
 ko	e3e6cd06e9b01c0f	model
 ko	e3edaf2ef2ccb252	model
-ko	e3f2e578fce2d48d	model
 ko	e3f80fee517952e5	model
 ko	e3f9ba7b94b93ecc	model
 ko	e40076c3a236523d	model
@@ -53581,7 +53566,6 @@ ko	ee2bf474f4554aa5	model
 ko	ee2c9a8001569f15	model
 ko	ee2e6e0a2d8822ec	model
 ko	ee35e6f5f1c55089	model
-ko	ee3c83bf2db3e0cc	model
 ko	ee467366887ef5bb	model
 ko	ee649ba069b1eacc	model
 ko	ee681805e4ebb8ca	model
@@ -57931,7 +57915,6 @@ nl	966a98ed28b71283	model
 nl	9675dd237bcc0358	model
 nl	9687d0b3a759dfbb	model
 nl	968c3baf3d03541b	model
-nl	969288284efc83ef	model
 nl	9697476fb1a21389	model
 nl	969d6862a5531b8b	model
 nl	96a3c885fb75f34a	model
@@ -58439,7 +58422,6 @@ nl	a90ba48fa67dc1ff	model
 nl	a90cd2e217094414	model
 nl	a92c2064bcbbb691	model
 nl	a930a4c47c4eda1f	model
-nl	a934e91044077a5a	model
 nl	a93cc9c4cbba5601	model
 nl	a93cebbd6ea691d4	model
 nl	a94e22ecb32eb95d	model
@@ -64904,7 +64886,6 @@ pt	a04db0d445fb11a5	model
 pt	a0583c4abb1fc07e	model
 pt	a0598e84b370c1f9	model
 pt	a05a150cf3393ccd	model
-pt	a05bacad9946a6fa	model
 pt	a05d4281e5aee46b	model
 pt	a0694fc327d4eb39	model
 pt	a06c84d8a8fa42f1	model
@@ -65868,7 +65849,6 @@ pt	c38053af4e8bb68f	model
 pt	c39c1de713b489fa	model
 pt	c3a0bfca66c35e91	model
 pt	c3c05c6bef51c2cb	model
-pt	c3cc37d6f691240e	model
 pt	c3e50a2166ba8176	model
 pt	c3eff2a39c1fdd06	model
 pt	c40d26ca1952f3b0	model
@@ -73833,7 +73813,6 @@ ru	f12af795b56621c9	model
 ru	f131e6f6b179f9d7	model
 ru	f1325cc8cfe51507	model
 ru	f140858656b33f89	model
-ru	f14f5f6eebfa7401	model
 ru	f1513474fde45b11	model
 ru	f1519666f59b2296	model
 ru	f1523ca4bbfef281	model
@@ -73944,7 +73923,6 @@ ru	f47d41666aaa42e7	model
 ru	f4854ec23c357b98	model
 ru	f4882b0c2b953faa	model
 ru	f48c8b59b24e5a51	model
-ru	f4a5c3c4b9bf03ee	model
 ru	f4b2749b4e7d6df3	model
 ru	f4c010855c5e90e8	model
 ru	f4d0e63d1259d72e	model
@@ -77421,7 +77399,6 @@ zh_CN	7844e8b40625b092	model
 zh_CN	78565d903531fd0e	model
 zh_CN	786205070cd75a0e	model
 zh_CN	786d44beb66b59b9	model
-zh_CN	78711e52a8998db6	model
 zh_CN	787dc4d88795e225	model
 zh_CN	788fe600664001dd	model
 zh_CN	7890f94fe9bc1489	model
@@ -79764,7 +79741,6 @@ zh_CN	d1bb84cfd4a3a1b0	model
 zh_CN	d1cb6dd8d80c3efe	model
 zh_CN	d1d05ff763596eb2	model
 zh_CN	d1e213a5ea4a078d	model
-zh_CN	d1ef067aafb5701f	model
 zh_CN	d1f22bab73903c31	model
 zh_CN	d1f87b9fb70fe65b	model
 zh_CN	d1f8d2f7f4e701c3	model
@@ -85067,7 +85043,6 @@ zh_TW	9a2024e25c2df4a5	model
 zh_TW	9a296783be2b5e18	model
 zh_TW	9a34fe3dd0b38323	model
 zh_TW	9a42a34e69d7f66b	model
-zh_TW	9a4862123665e4b5	model
 zh_TW	9a4fdb573b49e256	model
 zh_TW	9a6a88a6c839d30e	model
 zh_TW	9a81f6dbb57b4a5e	model
@@ -85730,7 +85705,6 @@ zh_TW	b3804e778a438d84	model
 zh_TW	b38ac3d23b34a196	model
 zh_TW	b3a9f024d54e7a7a	model
 zh_TW	b3b1768d1cbb8501	model
-zh_TW	b3c520ad344e0e70	model
 zh_TW	b3cc601067f7b4e8	model
 zh_TW	b3d4ed1bb6266076	model
 zh_TW	b3db424349f96547	model
