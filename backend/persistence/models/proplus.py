@@ -9,7 +9,16 @@ Pro+ licensing and health analysis models for SysManage.
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    true,
+)
 from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import backref, relationship
 
@@ -397,6 +406,11 @@ class CveRefreshSettings(Base):
     refresh_interval_hours = Column(
         Integer, nullable=False, default=24
     )  # Default: daily
+    # True: the server sets refresh_interval_hours from the threat models
+    # (vulnerability/cve_refresh_interval.py); picking an interval clears it.
+    interval_automatic = Column(
+        Boolean, nullable=False, default=True, server_default=true()
+    )
     enabled_sources = Column(
         JSON,
         nullable=False,

@@ -4279,7 +4279,6 @@
         "name": "Posture SysManage"
       }
     },
-    "noThreatModel": "Les contrôles de posture à l'échelle de l'installation ne sont pas évalués tant que vous n'avez pas décrit votre installation. Cela ne prend que quelques minutes.",
     "check": {
       "loadFailed": "Les détails de ce contrôle n'ont pas pu être chargés.",
       "notInScan": "Ce contrôle ne figure pas dans la dernière analyse de conformité de l'hôte.",
@@ -6763,7 +6762,6 @@
       "stored": "Stocké",
       "signIn": "Fin de la connexion",
       "actions": "Actions possibles",
-      "identity": "{{appleId}}, photothèque {{library}}",
       "progress": "{{action}} : {{n}} téléchargées",
       "lastRun": "Dernière exécution : {{downloaded}} nouvelles, {{present}} déjà présentes, {{failed}} en échec",
       "storedValue": "{{n}} éléments, {{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "Photothèques trouvées : {{names}}. Choisissez-en une avec Modifier.",
       "librariesOnlyPersonal": "Seule la photothèque personnelle a été trouvée : il n'y a aucune photothèque partagée à choisir.",
       "retryAt": "Apple limite les téléchargements pour ce compte. Rien n'est perdu : SysManage réessaiera à {{time}}.",
-      "indexingRetryAt": "Apple prépare encore cette photothèque pour le téléchargement, ce qu'il fait la première fois qu'une photothèque est consultée en dehors des appareils Apple. Tout va bien : SysManage réessaiera à {{time}}."
+      "indexingRetryAt": "Apple prépare encore cette photothèque pour le téléchargement, ce qu'il fait la première fois qu'une photothèque est consultée en dehors des appareils Apple. Tout va bien : SysManage réessaiera à {{time}}.",
+      "accounts": "Comptes",
+      "library": "photothèque {{library}}",
+      "services": "Services"
     },
     "code": {
       "failed": "Le code n'a pas pu être envoyé.",
@@ -6824,7 +6825,6 @@
       "onMac": "depuis {{host}}",
       "photosLine": "Photos",
       "saveFailed": "Les paramètres n'ont pas pu être enregistrés.",
-      "tableLabel": "Autres données iCloud",
       "turnOff": "Désactiver",
       "turnOn": "Activer",
       "unreadable": "Notes qui n'ont pas pu être lues depuis iCloud : {{n}}. Un export depuis un Mac (Modifier, Depuis un Mac) peut les récupérer.",
@@ -6834,7 +6834,11 @@
     "noAccounts": "Aucun compte iCloud n'est encore configuré.",
     "summary": "{{count}} comptes iCloud ; le téléchargement le plus récent est {{when}}.",
     "summary_one": "{{count}} compte iCloud ; le dernier téléchargement est {{when}}.",
-    "summary_other": "{{count}} comptes iCloud ; le téléchargement le plus récent est {{when}}."
+    "summary_other": "{{count}} comptes iCloud ; le téléchargement le plus récent est {{when}}.",
+    "problem": {
+      "line": "{{account}}, {{service}}: {{problem}}",
+      "signInEnds": "La connexion se termine {{time}} : appuyez sur Connecter et entrez le code à deux facteurs avant l'expiration."
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "conserve {{n}} noyaux ; prochaine exécution {{when}}",
     "taggedHosts": "Hôtes portant l'étiquette {{tag}}",
     "title": "Politiques de nettoyage"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage ne connaît pas les risques auxquels est exposée votre installation, donc ses contrôles de posture ne sont pas évalués et ses valeurs par défaut ne peuvent pas être adaptées à vos besoins. Remplir le questionnaire prend quelques minutes.",
+    "start": "Décrivez votre installation",
+    "title": "Aucun modèle de menace encore",
+    "userText": "SysManage ne connaît pas les risques auxquels est exposée votre installation, donc ses contrôles de posture ne sont pas évalués. Demandez à un administrateur de remplir le questionnaire du modèle de menace sur la page Conseiller."
   }
 }

@@ -72,17 +72,20 @@ export interface AttentionCardProps {
     flag?: { count: number; severity: AlertColor };
     /** Nothing is set up yet: show the details (the setup) open. */
     autoOpen?: boolean;
+    /** The details are the card itself (a paged list): never folded. */
+    alwaysOpen?: boolean;
     /** The healthy detail, folded by default. */
     children?: React.ReactNode;
 }
 
 const AttentionCard: React.FC<AttentionCardProps> = ({
-    id, title, actions, summary, items = [], attention, flag, autoOpen = false, children,
+    id, title, actions, summary, items = [], attention, flag, autoOpen = false, alwaysOpen = false, children,
 }) => {
     const { t } = useTranslation();
     const [chosen, setChosen] = useState<boolean | null>(() => readOpen(id));
     const hasDetails = children !== undefined && children !== null && children !== false;
-    const open = autoOpen || chosen === true;
+    const fixed = autoOpen || alwaysOpen;
+    const open = fixed || chosen === true;
     const flagged = flag && flag.count > 0 ? [{ key: 'flag', severity: flag.severity, text: '' }] : [];
     const worst = worstSeverity([...items, ...flagged]);
     const count = items.length + (flag && flag.count > 0 ? flag.count : 0);
@@ -92,7 +95,7 @@ const AttentionCard: React.FC<AttentionCardProps> = ({
         ...items.filter(item => item.severity !== 'success')
             .map(item => ({ key: item.key, severity: item.severity, text: item.text })),
         ...(flag && flag.count > 0 ? [{
-            key: 'flag', severity: flag.severity,
+            key: 'flag', severity: flag.severity, count: flag.count,
             text: t('backups.overview.flagged', '{{count}} need a look', { count: flag.count }),
         }] : []),
     ]);
@@ -131,7 +134,7 @@ const AttentionCard: React.FC<AttentionCardProps> = ({
                 </Stack>
             )}
             {attention && <Box sx={{ mb: 1 }}>{attention}</Box>}
-            {hasDetails && !autoOpen && (
+            {hasDetails && !fixed && (
                 <Button size="small" onClick={toggle} aria-expanded={open}
                     aria-controls={`backup-card-${id}-details`}
                     endIcon={open ? <ExpandLessIcon /> : <ExpandMoreIcon />}>

@@ -47,19 +47,14 @@ vi.mock('../../../Services/complianceChecks', () => ({
         actual_value: '0644', expected_value: '<= 0600',
     }]),
 }));
-vi.mock('../../../Services/postureService', () => ({
-    postureService: { getThreatModel: vi.fn() },
-}));
-
 // The Posture tab's own behavior is tested elsewhere; here only whether the
-// banner hands it the "open the questionnaire" request.
+// reminder's link hands it the "open the questionnaire" request.
 vi.mock('../../Posture/PostureTab', () => ({
     default: ({ startWizard }: { startWizard?: boolean }) => (
         <div data-testid="posture-tab">{startWizard ? 'wizard requested' : 'posture'}</div>
     ),
 }));
 
-import { postureService } from '../../../Services/postureService';
 import { advisorService } from '../../../Services/advisorService';
 import type { AdvisorFeed, AdvisorHostView, AdvisorProposal } from '../../../Services/advisorService';
 import AdvisorScoreSummary from '../AdvisorScoreSummary';
@@ -244,38 +239,23 @@ describe('HostAdvisorTab', () => {
 });
 
 describe('Advisor page', () => {
-    const posture = vi.mocked(postureService);
-    const loadPage = () => {
+    const loadPage = (url = '/advisor') => {
         svc.getFeed.mockResolvedValue(FEED);
         svc.listProposals.mockResolvedValue([PROPOSAL]);
         svc.listPacks.mockResolvedValue([]);
-        render(<MemoryRouter><Advisor /></MemoryRouter>);
+        render(<MemoryRouter initialEntries={[url]}><Advisor /></MemoryRouter>);
     };
 
-    test('points at the questionnaire while there is no threat model', async () => {
-        posture.getThreatModel.mockResolvedValue({ current: null, versions: [] });
-        loadPage();
-        expect(await screen.findByTestId('advisor-no-threat-model')).toBeInTheDocument();
-        fireEvent.click(screen.getByText('Start the questionnaire'));
+    // The page-wide reminder (ThreatModelBanner, 2026-12-04) links here.
+    test('the reminder\'s link opens the questionnaire on the Posture tab', async () => {
+        loadPage('/advisor?tab=posture&start=1');
         expect(await screen.findByText('wizard requested')).toBeInTheDocument();
     });
 
-    test('says nothing once a threat model exists', async () => {
-        posture.getThreatModel.mockResolvedValue({
-            current: { model_version: 1 } as never,
-            versions: [],
-        });
+    test('a plain visit opens neither', async () => {
         loadPage();
         expect(await screen.findByText('2 findings')).toBeInTheDocument();
-        await waitFor(() => expect(posture.getThreatModel).toHaveBeenCalled());
-        expect(screen.queryByTestId('advisor-no-threat-model')).toBeNull();
-    });
-
-    test('says nothing when the check itself fails', async () => {
-        posture.getThreatModel.mockRejectedValue(new Error('403'));
-        loadPage();
-        expect(await screen.findByText('2 findings')).toBeInTheDocument();
-        expect(screen.queryByTestId('advisor-no-threat-model')).toBeNull();
+        expect(screen.queryByTestId('posture-tab')).toBeNull();
     });
 
     test('loads the fleet and evaluates on request', async () => {

@@ -97,7 +97,7 @@ const detailLine = (t: TFunction, row: BackupHost): React.ReactElement | null =>
     if (held) return <Line text={held} color="text.secondary" />;
     const skipped = unreadableOf(row.last_good_capture);
     if (skipped) {
-        return <Line text={t('backups.hosts.unreadable', 'Files not read: {{n}}', { n: skipped.count })}
+        return <Line text={t('backups.hosts.unreadable', 'Files not read: {{n}}', { n: formatCount(skipped.count) })}
             tip={skipped.first.join('\n')} color="warning.main" />;
     }
     return null;

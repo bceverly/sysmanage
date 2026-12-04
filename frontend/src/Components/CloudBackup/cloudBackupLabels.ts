@@ -6,6 +6,7 @@
 // send (ROADMAP 24.12).
 
 import type { TFunction } from 'i18next';
+import { formatCount } from '../Backups/backupLabels';
 import type { CloudAccountStatus, CloudKindName, CloudRun, CloudSummary } from '../../Services/cloudBackup';
 
 type ChipColor = 'default' | 'success' | 'warning' | 'error' | 'info';
@@ -155,13 +156,13 @@ const kindReasonText = (t: TFunction, reason: string | null, fallback: string | 
 export const dashboardNote = (t: TFunction, summary: CloudSummary | null): string | null => {
     if (!summary?.enabled) return null;
     if (summary.needs_sign_in > 0) {
-        return t('cloudBackup.dashboard.needsSignIn', 'iCloud accounts that need sign-in: {{n}}', { n: summary.needs_sign_in });
+        return t('cloudBackup.dashboard.needsSignIn', 'iCloud accounts that need sign-in: {{n}}', { n: formatCount(summary.needs_sign_in) });
     }
     if (summary.failed > 0) {
-        return t('cloudBackup.dashboard.failed', 'iCloud accounts that failed: {{n}}', { n: summary.failed });
+        return t('cloudBackup.dashboard.failed', 'iCloud accounts that failed: {{n}}', { n: formatCount(summary.failed) });
     }
     if (summary.expiring > 0) {
-        return t('cloudBackup.dashboard.expiring', 'iCloud sign-ins that end soon: {{n}}', { n: summary.expiring });
+        return t('cloudBackup.dashboard.expiring', 'iCloud sign-ins that end soon: {{n}}', { n: formatCount(summary.expiring) });
     }
     return null;
 };

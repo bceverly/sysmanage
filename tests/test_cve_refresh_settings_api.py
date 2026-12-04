@@ -30,6 +30,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from backend.api import cve_refresh_settings as cve
+from backend.utils.async_bridge import run_to_completion
 from backend.vulnerability.cve_refresh_service import CveRefreshError
 
 MOD = "backend.api.cve_refresh_settings"
@@ -118,6 +119,14 @@ class _Service:
             "refresh_from_source": self._refresh,
         }
         self.defaults.update(overrides)
+        # The route calls refresh_source_now; it runs whichever
+        # refresh_from_source the test gave, on a loop of its own.
+        self.defaults.setdefault(
+            "refresh_source_now",
+            lambda db, source, key: run_to_completion(
+                self.defaults["refresh_from_source"](db, source, key)
+            ),
+        )
 
     def _update(self, **kwargs):
         for key, value in kwargs.items():
@@ -313,6 +322,44 @@ class TestUpdateSettings:
         assert out.refresh_interval_hours == 48
 
     @pytest.mark.asyncio
+    async def test_picking_an_interval_ends_automatic(self):
+        db = _FakeSession(User=[_user()])
+        service = _Service(settings=_settings(interval_automatic=True))
+        with patch.object(
+            cve.cve_refresh_interval, "recommended", return_value=(4, "targeted")
+        ):
+            out, _ = await self._put(
+                db,
+                cve.CveRefreshSettingsUpdate(refresh_interval_hours=1),
+                service=service,
+            )
+        assert service.settings.interval_automatic is False
+        assert out.interval_automatic is False and out.refresh_interval_hours == 1
+        # what automatic would choose is still shown beside the choice
+        assert (out.recommended_interval_hours, out.recommended_reason) == (
+            4,
+            "targeted",
+        )
+
+    @pytest.mark.asyncio
+    async def test_automatic_again_takes_the_threat_model_interval_now(self):
+        db = _FakeSession(User=[_user()])
+        service = _Service(
+            settings=_settings(interval_automatic=False, refresh_interval_hours=1)
+        )
+        with patch.object(
+            cve.cve_refresh_interval, "recommended", return_value=(4, "targeted")
+        ):
+            out, _ = await self._put(
+                db,
+                cve.CveRefreshSettingsUpdate(interval_automatic=True),
+                service=service,
+            )
+        assert out.interval_automatic is True and out.refresh_interval_hours == 4
+        # the next refresh moves with it: four hours after the last one
+        assert service.settings.next_refresh_at == datetime(2026, 1, 1, 4)
+
+    @pytest.mark.asyncio
     async def test_the_response_still_hides_the_key(self):
         db = _FakeSession(User=[_user()])
         out, _ = await self._put(
@@ -444,6 +491,17 @@ class TestTriggerRefresh:
         assert out.total_packages == 3
         # The stored key is handed to the fetcher, not to the caller.
         assert service.refreshed == [("ubuntu", "secret-key")]
+
+    @pytest.mark.asyncio
+    async def test_refresh_now_while_the_scheduled_refresh_runs_says_so(self):
+        # Production 2026-12-04: Refresh now ran beside the scheduled import
+        # and every source after the first failed "Event loop is closed".
+        db = _FakeSession(User=[_user()])
+        busy = _Service(refresh_source_now=lambda db, source, key: None)
+        with pytest.raises(HTTPException) as exc:
+            await self._refresh(db, service=busy)
+        assert exc.value.status_code == 409
+        assert "already running" in exc.value.detail
 
     @pytest.mark.asyncio
     async def test_a_full_refresh_covers_every_enabled_source(self):

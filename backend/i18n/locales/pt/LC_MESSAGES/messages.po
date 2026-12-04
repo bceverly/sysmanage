@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 13:01-0500\n"
+"POT-Creation-Date: 2026-12-04 08:14-0500\n"
 "Language: pt\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -279,7 +279,7 @@ msgstr "O host não está aprovado"
 #: backend/api/opentelemetry/eligibility.py:62
 #: backend/api/opentelemetry/grafana_connection.py:58
 #: backend/api/opentelemetry/grafana_connection.py:201
-#: backend/api/cve_refresh_settings.py:67 backend/api/scim.py:216
+#: backend/api/cve_refresh_settings.py:75 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
 #: backend/api/packages_operations.py:247
 #: backend/api/license_management.py:107 backend/api/secrets/permissions.py:39
@@ -2903,7 +2903,15 @@ msgstr "O componente '%s' ainda não tem uma versão publicada"
 msgid "Component '%s' has no repositories"
 msgstr "O componente '%s' não possui repositórios"
 
-#: backend/api/cve_refresh_settings.py:59
+#: backend/api/cve_refresh_settings.py:45
+msgid ""
+"A CVE database refresh is already running. Wait for it to finish, then "
+"refresh again if needed."
+msgstr ""
+"Um banco de dados CVE está sendo atualizado. Espere até que ele termine, e "
+"depois faça uma nova atualização se necessário."
+
+#: backend/api/cve_refresh_settings.py:67
 msgid ""
 "CVE feed management requires a SysManage Professional+ license. Please "
 "upgrade to access this feature."
@@ -2911,69 +2919,69 @@ msgstr ""
 "O gerenciamento de feeds CVE requer uma licença SysManage Professional+. Por"
 " favor, atualize para acessar este recurso."
 
-#: backend/api/cve_refresh_settings.py:68
+#: backend/api/cve_refresh_settings.py:76
 msgid "Permission denied: Administrator role required"
 msgstr "Permissão negada: papel Administrador necessário"
 
-#: backend/api/cve_refresh_settings.py:123
+#: backend/api/cve_refresh_settings.py:131
 msgid "Refresh interval must be at least 1 hour"
 msgstr "Intervalo de atualização deve ser pelo menos 1 hora"
 
-#: backend/api/cve_refresh_settings.py:125
+#: backend/api/cve_refresh_settings.py:133
 msgid "Refresh interval cannot exceed 168 hours (1 week)"
 msgstr "Intervalo de atualização não pode exceder 168 horas (1 semana)"
 
-#: backend/api/cve_refresh_settings.py:136
-#: backend/api/cve_refresh_settings.py:387
+#: backend/api/cve_refresh_settings.py:144
+#: backend/api/cve_refresh_settings.py:395
 #, python-format
 msgid "Invalid CVE source: %s"
 msgstr "Fonte CVE inválida: %s"
 
-#: backend/api/cve_refresh_settings.py:228
+#: backend/api/cve_refresh_settings.py:236
 #, python-format
 msgid "Failed to retrieve CVE refresh settings: %s"
 msgstr "Falha ao recuperar configurações de atualização do CVE: %s"
 
-#: backend/api/cve_refresh_settings.py:295
+#: backend/api/cve_refresh_settings.py:303
 #, python-format
 msgid "Failed to update CVE refresh settings: %s"
 msgstr "Falha ao atualizar configurações de atualização do CVE: %s"
 
-#: backend/api/cve_refresh_settings.py:312
+#: backend/api/cve_refresh_settings.py:320
 #, python-format
 msgid "Failed to retrieve CVE database statistics: %s"
 msgstr "Falha ao recuperar estatísticas do banco de dados CVE: %s"
 
-#: backend/api/cve_refresh_settings.py:327
+#: backend/api/cve_refresh_settings.py:335
 msgid "Limit must be between 1 and 100"
 msgstr "O limite deve estar entre 1 e 100"
 
-#: backend/api/cve_refresh_settings.py:350
+#: backend/api/cve_refresh_settings.py:358
 #, python-format
 msgid "Failed to retrieve CVE ingestion history: %s"
 msgstr "Falha ao recuperar o histórico de ingestão de CVE: %s"
 
-#: backend/api/cve_refresh_settings.py:433
+#: backend/api/cve_refresh_settings.py:451
 #, python-format
 msgid "Source %(source)s failed: %(error)s"
 msgstr "Fonte %(source)s falhou: %(error)s"
 
-#: backend/api/cve_refresh_settings.py:448
+#: backend/api/cve_refresh_settings.py:468
 #, python-format
 msgid "CVE refresh failed: %s"
 msgstr "Falha ao atualizar CVEs: %s"
 
-#: backend/api/cve_refresh_settings.py:453
+#: backend/api/cve_refresh_settings.py:473
 #, python-format
 msgid "Failed to trigger CVE refresh: %s"
 msgstr "Falha ao disparar atualização de CVE: %s"
 
 # Secret deployment messages
-#: backend/api/cve_refresh_settings.py:491
+#: backend/api/cve_refresh_settings.py:511
 msgid "NVD API key cleared successfully"
 msgstr "Chave da API do NVD limpa com sucesso"
 
-#: backend/api/cve_refresh_settings.py:497
+#: backend/api/cve_refresh_settings.py:517
 msgid "Failed to clear NVD API key"
 msgstr "Falha ao limpar a chave de API NVD"
 

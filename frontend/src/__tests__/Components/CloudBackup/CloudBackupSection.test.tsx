@@ -27,6 +27,10 @@ vi.mock("../../../Services/cloudBackup", () => ({
   listCloudLibraries: vi.fn(),
   runCloudAccountNow: vi.fn(),
   sendCloudCode: vi.fn(),
+  connectCloudKind: vi.fn(),
+  runCloudKindNow: vi.fn(),
+  turnCloudKindOff: vi.fn(),
+  CLOUD_KINDS: ["drive", "contacts", "calendars", "notes"],
 }));
 
 import {
@@ -75,7 +79,8 @@ describe("CloudBackupSection", () => {
     vi.mocked(getCloudOverview).mockResolvedValue({ ...OVERVIEW, enabled: true, accounts: [ACCOUNT] } as never);
     render(<CloudBackupSection onError={vi.fn()} />);
     expect(await screen.findByText("Needs sign-in")).toBeInTheDocument();
-    expect(screen.getByText(/Apple did not accept the sign-in/)).toBeInTheDocument();
+    // Named twice: in the problems at the top and on the Photos row.
+    expect(screen.getAllByText(/Apple did not accept the sign-in/).length).toBe(2);
   });
 
   test("relays the two-factor code for a waiting sign-in", async () => {

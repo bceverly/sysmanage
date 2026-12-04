@@ -2,27 +2,29 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-// The rest of iCloud for one account (ROADMAP 27.5, Community): iCloud Drive,
-// Contacts, Calendars and Notes beside Photos, each turned on separately with
-// its own schedule and status.  Drive signs in with the two-factor code (about
+// The rest of iCloud (ROADMAP 27.5, Community): iCloud Drive, Contacts,
+// Calendars and Notes beside Photos, each turned on separately per account
+// with its own schedule and status.  Shown one table per service, a row per
+// account (Bryan, 2026-12-04: details by service, not by account).  Drive signs in with the two-factor code (about
 // every 30 days); Contacts and Calendars use an app-specific password; Notes
 // come from iCloud itself with the account's own sign-in, or from a Mac
 // signed into the Apple ID (the fallback).
 
 import React, { useState } from 'react';
-import { Box, Button, Chip, Stack, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Button, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import {
-    CLOUD_KINDS, connectCloudKind, runCloudKindNow, turnCloudKindOff,
+    connectCloudKind, runCloudKindNow, turnCloudKindOff,
 } from '../../Services/cloudBackup';
 import type { CloudAccount, CloudKind, CloudKindName, CloudOverview } from '../../Services/cloudBackup';
-import { formatBytes, formatTime } from '../Backups/backupLabels';
+import { formatBytes, formatCount, formatTime } from '../Backups/backupLabels';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudKindDialog from './CloudKindDialog';
 import { accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, reasonText } from './cloudBackupLabels';
 
 interface Props {
-    account: CloudAccount;
+    kind: CloudKindName;
+    accounts: CloudAccount[];
     data: CloudOverview;
     canManage: boolean;
     act: (job: () => Promise<unknown>, failed: string) => Promise<void>;
@@ -40,35 +42,58 @@ const supportReason = (data: CloudOverview, kind: CloudKindName, row: CloudKind 
     return support?.supported === false ? support.reason : null;
 };
 
-const CloudKindsPanel: React.FC<Props> = ({ account, data, canManage, act, onChanged }) => {
+/** One service's table: a row per account. */
+const CloudKindsPanel: React.FC<Props> = ({ kind, accounts, data, canManage, act, onChanged }) => {
     const { t } = useTranslation();
-    const [editing, setEditing] = useState<CloudKindName | null>(null);
-    const [codeFor, setCodeFor] = useState<CloudKind | null>(null);
-    if (!account.kinds) return null;  // a server older than 27.5
+    const [editing, setEditing] = useState<CloudAccount | null>(null);
+    const [codeFor, setCodeFor] = useState<CloudAccount | null>(null);
+    const shown = accounts.filter(account => account.kinds);  // a server older than 27.5 has none
+    if (shown.length === 0) return null;
     return (
-        <Box sx={{ pl: 2, pb: 1 }}>
-            <Table size="small" aria-label={t('cloudBackup.kind.tableLabel', 'More of iCloud')}>
+        <Box sx={{ mb: 2 }} data-testid={`cloud-service-${kind}`}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{kindLabel(t, kind)}</Typography>
+            <Table size="small" aria-label={kindLabel(t, kind)}>
+                <ServiceHead />
                 <TableBody>
-                    {CLOUD_KINDS.map(kind => (
-                        <KindRow key={kind} kind={kind} row={account.kinds?.[kind] ?? null} account={account}
+                    {shown.map(account => (
+                        <KindRow key={account.id} kind={kind} row={account.kinds?.[kind] ?? null} account={account}
                             unsupported={kindSupportText(t, kind, supportReason(data, kind, account.kinds?.[kind] ?? null))}
                             canManage={canManage}
-                            onEdit={() => setEditing(kind)}
+                            onEdit={() => setEditing(account)}
                             onConnect={() => void act(() => connectCloudKind(account.id, kind),
                                 t('cloudBackup.kind.connectFailed', 'The sign-in or check could not be started.'))}
                             onRun={() => void act(() => runCloudKindNow(account.id, kind),
                                 t('cloudBackup.account.runFailed', 'The download could not be started.'))}
                             onOff={() => void act(() => turnCloudKindOff(account.id, kind),
                                 t('cloudBackup.kind.offFailed', 'It could not be turned off.'))}
-                            onCode={() => setCodeFor(account.kinds?.[kind] ?? null)} />
+                            onCode={() => setCodeFor(account)} />
                     ))}
                 </TableBody>
             </Table>
-            <CloudKindDialog open={editing !== null} kind={editing} account={account} data={data}
-                onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
-            <CloudCodeDialog runId={codeFor?.current_run?.id ?? null} accountName={account.display_name}
+            {editing && (
+                <CloudKindDialog open kind={kind} account={editing} data={data}
+                    onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged(); }} />
+            )}
+            <CloudCodeDialog runId={codeFor?.kinds?.[kind]?.current_run?.id ?? null} accountName={codeFor?.display_name ?? ''}
                 onClose={() => setCodeFor(null)} onSent={() => { setCodeFor(null); onChanged(); }} />
         </Box>
+    );
+};
+
+/** The columns every service table shares (Photos' too). */
+export const ServiceHead: React.FC = () => {
+    const { t } = useTranslation();
+    return (
+        <TableHead>
+            <TableRow>
+                <TableCell sx={{ width: 220 }}>{t('cloudBackup.table.account', 'Account')}</TableCell>
+                <TableCell>{t('cloudBackup.table.status', 'Status')}</TableCell>
+                <TableCell>{t('cloudBackup.table.lastGood', 'Last download')}</TableCell>
+                <TableCell>{t('cloudBackup.table.stored', 'Stored')}</TableCell>
+                <TableCell>{t('cloudBackup.table.signIn', 'Sign-in ends')}</TableCell>
+                <TableCell align="right">{t('cloudBackup.table.actions', 'Actions')}</TableCell>
+            </TableRow>
+        </TableHead>
     );
 };
 
@@ -130,14 +155,14 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
         return (
             <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
                 {t('cloudBackup.kind.unreadable', 'Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.',
-                    { n: row.details.unreadable })}
+                    { n: formatCount(row.details.unreadable) })}
             </Typography>
         );
     }
     if (kind === 'notes' && row.details?.locked) {
         return (
             <Typography variant="caption" color="warning.main" sx={{ display: 'block', maxWidth: 420 }}>
-                {t('cloudBackup.kind.locked', 'Locked notes left out: {{n}}. Unlock them in Notes to include them.', { n: row.details.locked })}
+                {t('cloudBackup.kind.locked', 'Locked notes left out: {{n}}. Unlock them in Notes to include them.', { n: formatCount(row.details.locked) })}
             </Typography>
         );
     }
@@ -157,8 +182,8 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
     const blocked = unsupported !== null && !(kind === 'notes' && !row);
     return (
         <TableRow>
-            <TableCell sx={{ width: 180 }}>
-                <Typography variant="body2">{kindLabel(t, kind)}</Typography>
+            <TableCell sx={{ width: 220 }}>
+                <Typography variant="body2">{account.display_name}</Typography>
                 {row && <Typography variant="caption" color="text.secondary">{where}</Typography>}
             </TableCell>
             <TableCell>
@@ -176,7 +201,7 @@ const KindRow: React.FC<RowProps> = ({ kind, row, account, unsupported, canManag
             <TableCell>{row ? formatTime(row.last_good_at) : ''}</TableCell>
             <TableCell>
                 {row?.items_local == null ? '' : t('cloudBackup.table.storedValue', '{{n}} items, {{size}}',
-                    { n: row.items_local, size: formatBytes(row.bytes_local) })}
+                    { n: formatCount(row.items_local), size: formatBytes(row.bytes_local) })}
             </TableCell>
             <TableCell>{kind === 'drive' && row?.session_expires_at ? formatTime(row.session_expires_at) : ''}</TableCell>
             <TableCell align="right">

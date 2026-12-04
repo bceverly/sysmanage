@@ -9,9 +9,11 @@ when the window opened (2026-10-27)."""
 
 import uuid
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import backup_results as results
 from backend.services import backup_tick as tick
 from backend.services import backup_views as views
 from backend.services import queue_clock
@@ -168,3 +170,45 @@ def test_no_engine_no_rotation_and_an_engine_failure_never_stops_the_tick(
     monkeypatch.setattr(tick, "_encryption_engine", lambda: _Engine(fail=True))
     assert tick.rotate_keys(session, target, NOW) == 0  # logged, not raised
     tick.reconcile(session, NOW)  # and the pass itself still runs
+
+
+def _report(session, s, run, at):
+    with patch.object(jobs, "now", return_value=at):
+        results.record_progress(
+            session, s.host.id, {"run_id": str(run.id), "action": "capture",
+                                 "progress": {"phase": "walk", "paths": 9}},
+        )  # fmt: skip
+
+
+def test_a_long_capture_that_reports_is_not_stuck(session):
+    """x13s, 2026-12-04: a 487 GB first capture over a slow link was failed
+    at twelve hours while it was still reporting progress."""
+    s = _setup(session)
+    run = _run(session, s, status="running", queued_at=NOW - timedelta(hours=13))
+    _queue(session, run, status="sent", started_at=NOW - timedelta(hours=13))
+    _report(session, s, run, NOW - timedelta(minutes=1))
+    assert tick.fail_stuck(session, NOW) == 0
+    assert run.status == "running"
+
+
+def test_a_capture_that_falls_silent_is_failed_after_three_hours(session):
+    s = _setup(session)
+    run = _run(session, s, status="running", queued_at=NOW - timedelta(hours=5))
+    _queue(session, run, status="sent", started_at=NOW - timedelta(hours=5))
+    _report(session, s, run, NOW - timedelta(hours=2))
+    assert tick.fail_stuck(session, NOW) == 0
+    assert tick.fail_stuck(session, NOW + timedelta(hours=1, minutes=1)) == 1
+    assert (run.status, run.message) == ("failed", "no progress for 3 hours")
+
+
+def test_the_host_clock_does_not_decide_silence(session):
+    """Progress carries restate's own "at"; a host clock hours ahead must not
+    keep a silent run open, so the server's receipt time counts."""
+    s = _setup(session)
+    run = _run(session, s, status="running", queued_at=NOW - timedelta(hours=5))
+    with patch.object(jobs, "now", return_value=NOW - timedelta(hours=4)):
+        results.record_progress(
+            session, s.host.id, {"run_id": str(run.id), "action": "capture",
+                                 "progress": {"at": "2026-10-21T03:00:00Z"}},
+        )  # fmt: skip
+    assert tick.fail_stuck(session, NOW) == 1

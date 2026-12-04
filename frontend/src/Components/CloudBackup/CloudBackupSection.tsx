@@ -16,42 +16,43 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import {
-    connectCloudAccount, deleteCloudAccount, getCloudOverview, listCloudLibraries, runCloudAccountNow,
+    CLOUD_KINDS, connectCloudAccount, connectCloudKind, deleteCloudAccount, getCloudOverview,
+    listCloudLibraries, runCloudAccountNow, runCloudKindNow,
 } from '../../Services/cloudBackup';
 import type { CloudAccount, CloudOverview } from '../../Services/cloudBackup';
 import { hasPermission, SecurityRoles } from '../../Services/permissions';
 import { useVisiblePolling } from '../../hooks/useVisiblePolling';
-import { apiDetail, formatBytes, formatTime } from '../Backups/backupLabels';
+import { apiDetail, formatBytes, formatCount, formatTime } from '../Backups/backupLabels';
 import AttentionCard from '../Backups/AttentionCard';
+import type { AttentionItem } from '../Backups/AttentionCard';
 import CloudAccountDialog from './CloudAccountDialog';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudEnablePanel from './CloudEnablePanel';
-import CloudKindsPanel from './CloudKindsPanel';
+import CloudKindsPanel, { ServiceHead } from './CloudKindsPanel';
 import { accountStatusColor, accountStatusLabel, actionLabel, reasonText } from './cloudBackupLabels';
+import { cloudProblems, serviceLabel } from './cloudProblems';
+import type { CloudProblem, CloudService } from './cloudProblems';
 
 const photosBusy = (account: CloudAccount): boolean =>
     account.status === 'running' || account.status === 'waiting_code';
-
-const TROUBLE = new Set(['needs_sign_in', 'failed', 'waiting_code']);
-
-/** The account, or one of its kinds, needs someone: a sign-in, a code, a
- * failure, or a sign-in about to end. */
-const needsLook = (account: CloudAccount): boolean =>
-    TROUBLE.has(account.status)
-    || Boolean(account.session_expiring)
-    || Object.values(account.kinds ?? {}).some(kind => !!kind && TROUBLE.has(kind.status));
 
 // Anything of the account's running: the page then refreshes faster.
 const busyStatus = (account: CloudAccount): boolean =>
     photosBusy(account)
     || Object.values(account.kinds ?? {}).some(kind => kind?.status === 'running' || kind?.status === 'waiting_code');
 
+const SERVICES: CloudService[] = ['photos', ...CLOUD_KINDS];
+
+/** The run a two-factor code answers, for Photos or one of the kinds. */
+const codeRun = (account: CloudAccount, service: CloudService): string | null =>
+    (service === 'photos' ? account.current_run : account.kinds?.[service]?.current_run)?.id ?? null;
+
 const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ onError }) => {
     const { t } = useTranslation();
     const [data, setData] = useState<CloudOverview | null>(null);
     const [canManage, setCanManage] = useState(false);
     const [editing, setEditing] = useState<CloudAccount | null | undefined>(undefined);
-    const [codeFor, setCodeFor] = useState<CloudAccount | null>(null);
+    const [codeFor, setCodeFor] = useState<{ runId: string | null; name: string } | null>(null);
     const [deleting, setDeleting] = useState<CloudAccount | null>(null);
 
     const load = useCallback(async () => {
@@ -84,48 +85,50 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
         setDeleting(null);
         await act(() => deleteCloudAccount(account.id), t('cloudBackup.account.deleteFailed', 'The account could not be deleted.'));
     };
+    const connect = (account: CloudAccount, service: CloudService) => void act(
+        () => (service === 'photos' ? connectCloudAccount(account.id) : connectCloudKind(account.id, service)),
+        service === 'photos'
+            ? t('cloudBackup.account.connectFailed', 'The sign-in could not be started.')
+            : t('cloudBackup.kind.connectFailed', 'The sign-in or check could not be started.'));
+    const runNow = (account: CloudAccount, service: CloudService) => void act(
+        () => (service === 'photos' ? runCloudAccountNow(account.id) : runCloudKindNow(account.id, service)),
+        t('cloudBackup.account.runFailed', 'The download could not be started.'));
     const host = data.storage_host?.fqdn ?? '';
-
-    const table = (accounts: CloudAccount[]) => (
-        <Table size="small">
-            <TableHead>
-                <TableRow>
-                    <TableCell>{t('cloudBackup.table.account', 'Account')}</TableCell>
-                    <TableCell>{t('cloudBackup.table.status', 'Status')}</TableCell>
-                    <TableCell>{t('cloudBackup.table.lastGood', 'Last download')}</TableCell>
-                    <TableCell>{t('cloudBackup.table.stored', 'Stored')}</TableCell>
-                    <TableCell>{t('cloudBackup.table.signIn', 'Sign-in ends')}</TableCell>
-                    <TableCell align="right">{t('cloudBackup.table.actions', 'Actions')}</TableCell>
-                </TableRow>
-            </TableHead>
-            <TableBody>
-                {accounts.map(account => (
-                    <React.Fragment key={account.id}>
-                    <CloudAccountRow account={account} canManage={canManage}
-                        onConnect={() => void act(() => connectCloudAccount(account.id),
-                            t('cloudBackup.account.connectFailed', 'The sign-in could not be started.'))}
-                        onRun={() => void act(() => runCloudAccountNow(account.id),
-                            t('cloudBackup.account.runFailed', 'The download could not be started.'))}
-                        onLibraries={() => void act(() => listCloudLibraries(account.id),
-                            t('cloudBackup.account.librariesFailed', 'The libraries could not be listed.'))}
-                        onCode={() => setCodeFor(account)} onEdit={() => setEditing(account)}
-                        onDelete={() => setDeleting(account)} />
-                    <TableRow>
-                        <TableCell colSpan={6} sx={{ pt: 0 }}>
-                            <CloudKindsPanel account={account} data={data} canManage={canManage}
-                                act={act} onChanged={() => void load()} />
-                        </TableCell>
-                    </TableRow>
-                    </React.Fragment>
-                ))}
-            </TableBody>
-        </Table>
-    );
     const ready = Boolean(data.target && data.storage_host);
-    // Accounts that need someone (a sign-in, a code, a failure) stay in view;
-    // the ones downloading as they should fold away.
-    const trouble = data.accounts.filter(needsLook);
-    const fine = data.accounts.filter(account => !needsLook(account));
+
+    const fixButton = (problem: CloudProblem): React.ReactNode => {
+        if (!canManage) return undefined;
+        const { account, service, fix } = problem;
+        if (fix === 'code') {
+            return (
+                <Button size="small" color="inherit" onClick={() => setCodeFor({ runId: codeRun(account, service), name: account.display_name })}>
+                    {t('cloudBackup.account.enterCode', 'Enter code')}
+                </Button>
+            );
+        }
+        if (fix === 'connect') {
+            return (
+                <Button size="small" color="inherit" onClick={() => connect(account, service)}>
+                    {t('cloudBackup.account.connect', 'Connect')}
+                </Button>
+            );
+        }
+        return (
+            <Button size="small" color="inherit" onClick={() => runNow(account, service)}>
+                {t('cloudBackup.account.runNow', 'Run now')}
+            </Button>
+        );
+    };
+    // One line per account and service that needs someone; the rest of the
+    // card is the details by service, never folded.
+    const items: AttentionItem[] = ready
+        ? cloudProblems(t, data.accounts).map(problem => ({
+            key: problem.key, severity: problem.severity, action: fixButton(problem),
+            text: t('cloudBackup.problem.line', '{{account}}, {{service}}: {{problem}}', {
+                account: problem.account.display_name, service: serviceLabel(t, problem.service), problem: problem.text }),
+        }))
+        : [{ key: 'no-target', severity: 'info',
+             text: t('cloudBackup.noTarget', 'iCloud Photos are downloaded by the backup storage host. Set up the backup target with a storage host first.') }];  // fmt: skip
     const newest = data.accounts.map(a => a.last_good_at).filter((w): w is string => !!w).sort().pop();
     let summary: string | undefined;
     if (ready && data.accounts.length > 0) {
@@ -134,6 +137,7 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
     } else if (ready && data.enabled) {
         summary = t('cloudBackup.noAccounts', 'No iCloud accounts yet.');
     }
+    const accounts = data.accounts;
 
     return (
         <>
@@ -143,22 +147,40 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
                     {t('cloudBackup.account.add', 'Add iCloud account')}
                 </Button>
             ) : undefined}
-            summary={summary}
-            items={ready ? [] : [{ key: 'no-target', severity: 'info',
-                text: t('cloudBackup.noTarget', 'iCloud Photos are downloaded by the backup storage host. Set up the backup target with a storage host first.') }]}
-            flag={{ count: trouble.length, severity: 'warning' }}
-            attention={ready && trouble.length > 0 ? table(trouble) : undefined}
-            autoOpen={ready && !data.enabled}>
+            summary={summary} items={items} autoOpen={ready && !data.enabled} alwaysOpen={ready}>
             {ready && (
                 <>
                     <CloudEnablePanel data={data} canManage={canManage} onChanged={() => void load()} />
-                    {fine.length > 0 && table(fine)}
+                    {accounts.length > 0 && (
+                        <>
+                            <AccountsTable accounts={accounts} canManage={canManage}
+                                onEdit={setEditing} onDelete={setDeleting} />
+                            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{serviceLabel(t, 'photos')}</Typography>
+                            <Table size="small" aria-label={serviceLabel(t, 'photos')} sx={{ mb: 2 }} data-testid="cloud-service-photos">
+                                <ServiceHead />
+                                <TableBody>
+                                    {accounts.map(account => (
+                                        <CloudAccountRow key={account.id} account={account} canManage={canManage}
+                                            onConnect={() => connect(account, 'photos')}
+                                            onRun={() => runNow(account, 'photos')}
+                                            onLibraries={() => void act(() => listCloudLibraries(account.id),
+                                                t('cloudBackup.account.librariesFailed', 'The libraries could not be listed.'))}
+                                            onCode={() => setCodeFor({ runId: codeRun(account, 'photos'), name: account.display_name })} />
+                                    ))}
+                                </TableBody>
+                            </Table>
+                            {CLOUD_KINDS.map(kind => (
+                                <CloudKindsPanel key={kind} kind={kind} accounts={accounts} data={data}
+                                    canManage={canManage} act={act} onChanged={() => void load()} />
+                            ))}
+                        </>
+                    )}
                 </>
             )}
         </AttentionCard>
             <CloudAccountDialog open={editing !== undefined} account={editing ?? null} storageHost={host}
                 onClose={() => setEditing(undefined)} onSaved={() => { setEditing(undefined); void load(); }} />
-            <CloudCodeDialog runId={codeFor?.current_run?.id ?? null} accountName={codeFor?.display_name ?? ''}
+            <CloudCodeDialog runId={codeFor?.runId ?? null} accountName={codeFor?.name ?? ''}
                 onClose={() => setCodeFor(null)} onSent={() => { setCodeFor(null); void load(); }} />
             <Dialog open={deleting !== null} onClose={() => setDeleting(null)}>
                 <DialogTitle>{t('cloudBackup.account.deleteTitle', 'Delete this iCloud account?')}</DialogTitle>
@@ -178,6 +200,58 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
     );
 };
 
+/** One row per account: who it is, how each service stands, Edit and Delete. */
+const AccountsTable: React.FC<{
+    accounts: CloudAccount[];
+    canManage: boolean;
+    onEdit: (account: CloudAccount) => void;
+    onDelete: (account: CloudAccount) => void;
+}> = ({ accounts, canManage, onEdit, onDelete }) => {
+    const { t } = useTranslation();
+    return (
+        <Table size="small" sx={{ mb: 2 }} data-testid="cloud-accounts"
+            aria-label={t('cloudBackup.table.accounts', 'Accounts')}>
+            <TableHead>
+                <TableRow>
+                    <TableCell sx={{ width: 220 }}>{t('cloudBackup.table.account', 'Account')}</TableCell>
+                    <TableCell>{t('cloudBackup.table.services', 'Services')}</TableCell>
+                    <TableCell align="right">{t('cloudBackup.table.actions', 'Actions')}</TableCell>
+                </TableRow>
+            </TableHead>
+            <TableBody>
+                {accounts.map(account => (
+                    <TableRow key={account.id}>
+                        <TableCell>
+                            <Typography variant="body2">{account.display_name}</Typography>
+                            <Typography variant="caption" color="text.secondary">{account.apple_id}</Typography>
+                        </TableCell>
+                        <TableCell>
+                            <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+                                {SERVICES.map(service => {
+                                    const status = service === 'photos' ? account.status : account.kinds?.[service]?.status;
+                                    if (!status) return null;  // turned off
+                                    return (
+                                        <Chip key={service} size="small" variant="outlined" color={accountStatusColor(status)}
+                                            label={`${serviceLabel(t, service)}: ${accountStatusLabel(t, status)}`} />
+                                    );
+                                })}
+                            </Stack>
+                        </TableCell>
+                        <TableCell align="right">
+                            {canManage && (
+                                <Stack direction="row" spacing={1} justifyContent="flex-end">
+                                    <Button size="small" onClick={() => onEdit(account)}>{t('common.edit', 'Edit')}</Button>
+                                    <Button size="small" color="error" onClick={() => onDelete(account)}>{t('common.delete', 'Delete')}</Button>
+                                </Stack>
+                            )}
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+};
+
 interface RowProps {
     account: CloudAccount;
     canManage: boolean;
@@ -185,11 +259,9 @@ interface RowProps {
     onRun: () => void;
     onLibraries: () => void;
     onCode: () => void;
-    onEdit: () => void;
-    onDelete: () => void;
 }
 
-const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, onRun, onLibraries, onCode, onEdit, onDelete }) => {
+const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, onRun, onLibraries, onCode }) => {
     const { t } = useTranslation();
     const run = account.current_run ?? account.last_run;
     const busy = photosBusy(account);
@@ -201,20 +273,15 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
             <TableCell>
                 <Typography variant="body2">{account.display_name}</Typography>
                 <Typography variant="caption" color="text.secondary">
-                    {t('cloudBackup.table.identity', '{{appleId}}, library {{library}}', { appleId: account.apple_id, library: account.library })}
+                    {t('cloudBackup.table.library', 'photo library {{library}}', { library: account.library })}
                 </Typography>
-                {account.kinds && (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                        {t('cloudBackup.kind.photosLine', 'Photos')}
-                    </Typography>
-                )}
             </TableCell>
             <TableCell>
                 <Chip size="small" color={accountStatusColor(account.status)} label={accountStatusLabel(t, account.status)} />
                 {busy && account.current_run && (
                     <Typography variant="caption" sx={{ display: 'block' }}>
                         {t('cloudBackup.table.progress', '{{action}}: {{n}} downloaded',
-                            { action: actionLabel(t, account.current_run.action), n: progress?.downloaded ?? 0 })}
+                            { action: actionLabel(t, account.current_run.action), n: formatCount(progress?.downloaded ?? 0) })}
                     </Typography>
                 )}
                 {account.status === 'cooling_down' && (
@@ -244,14 +311,14 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                 {!busy && run?.status === 'ok' && run.action !== 'connect' && run.action !== 'libraries' && (
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                         {t('cloudBackup.table.lastRun', 'Last run: {{downloaded}} new, {{present}} already present, {{failed}} failed',
-                            { downloaded: run.downloaded ?? 0, present: run.present ?? 0, failed: run.failed ?? 0 })}
+                            { downloaded: formatCount(run.downloaded ?? 0), present: formatCount(run.present ?? 0), failed: formatCount(run.failed ?? 0) })}
                     </Typography>
                 )}
             </TableCell>
             <TableCell>{formatTime(account.last_good_at)}</TableCell>
             <TableCell>
                 {account.photos_local == null ? '--' : t('cloudBackup.table.storedValue', '{{n}} items, {{size}}',
-                    { n: account.photos_local, size: formatBytes(account.bytes_local) })}
+                    { n: formatCount(account.photos_local), size: formatBytes(account.bytes_local) })}
             </TableCell>
             <TableCell>
                 {signedIn ? formatTime(account.session_expires_at) : '--'}
@@ -276,8 +343,6 @@ const CloudAccountRow: React.FC<RowProps> = ({ account, canManage, onConnect, on
                         <Button size="small" disabled={busy || !signedIn} onClick={onLibraries}>
                             {t('cloudBackup.account.libraries', 'List libraries')}
                         </Button>
-                        <Button size="small" onClick={onEdit}>{t('common.edit', 'Edit')}</Button>
-                        <Button size="small" color="error" onClick={onDelete}>{t('common.delete', 'Delete')}</Button>
                     </Stack>
                 )}
             </TableCell>

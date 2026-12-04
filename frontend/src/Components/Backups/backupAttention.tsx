@@ -23,6 +23,9 @@ export interface AttentionEntry {
     key: string;
     severity: AlertColor;
     text: React.ReactNode;
+    /** How many things this line stands for ("Failed: 3" is three hosts);
+     *  the tab badges add these, so a badge matches the numbers it sums. */
+    count?: number;
 }
 
 /** What one card (or the page itself) reports. */
@@ -64,7 +67,7 @@ export const TabScope: React.FC<{ tab: BackupTab; children: React.ReactNode }> =
 );
 
 const signature = (items: AttentionEntry[]): string =>
-    items.map(i => `${i.key}:${i.severity}:${typeof i.text === 'string' ? i.text : ''}`).join('|');
+    items.map(i => `${i.key}:${i.severity}:${i.count ?? 1}:${typeof i.text === 'string' ? i.text : ''}`).join('|');
 
 /** Report ``items`` (only what needs a look) as card ``id`` on its tab.
  *  Outside the Backups page (a card rendered alone) it does nothing. */
@@ -88,8 +91,9 @@ export const useTabCounts = (reports: Record<string, AttentionReport>): Record<B
     useMemo(() => {
         const counts = Object.fromEntries(BACKUP_TABS.map(tab => [tab, 0])) as Record<BackupTab, number>;
         for (const r of Object.values(reports)) {
-            counts[r.tab] += r.items.length;
-            counts.overview += r.items.length;
+            const n = r.items.reduce((sum, item) => sum + (item.count ?? 1), 0);
+            counts[r.tab] += n;
+            counts.overview += n;
         }
         return counts;
     }, [reports]);

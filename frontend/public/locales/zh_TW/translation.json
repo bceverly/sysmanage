@@ -4279,7 +4279,6 @@
         "name": "SysManage 安全態勢"
       }
     },
-    "noThreatModel": "在您描述您的安裝環境之前，不會評估整個安裝範圍的安全態勢檢查。只需幾分鐘。",
     "check": {
       "loadFailed": "無法載入此檢查的詳細資料。",
       "notInScan": "主機最近一次合規掃描中沒有此檢查。",
@@ -6763,7 +6762,6 @@
       "stored": "已儲存",
       "signIn": "登入到期",
       "actions": "動作",
-      "identity": "{{appleId}}，圖庫 {{library}}",
       "progress": "{{action}}：已下載 {{n}} 個",
       "lastRun": "上次執行：新增 {{downloaded}} 個，已有 {{present}} 個，失敗 {{failed}} 個",
       "storedValue": "{{n}} 個項目，{{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "找到的圖庫：{{names}}。請透過「編輯」選擇一個。",
       "librariesOnlyPersonal": "只找到個人圖庫：沒有可選擇的共享圖庫。",
       "retryAt": "Apple 正在限制此帳號的下載。沒有任何內容遺失：SysManage 將在 {{time}} 重試。",
-      "indexingRetryAt": "Apple 仍在為下載準備此照片圖庫；首次從 Apple 裝置以外存取圖庫時會這樣。一切正常：SysManage 將在 {{time}} 重試。"
+      "indexingRetryAt": "Apple 仍在為下載準備此照片圖庫；首次從 Apple 裝置以外存取圖庫時會這樣。一切正常：SysManage 將在 {{time}} 重試。",
+      "accounts": "帳號",
+      "library": "照片圖庫 {{library}}",
+      "services": "服務"
     },
     "code": {
       "failed": "無法傳送驗證碼。",
@@ -6824,7 +6825,6 @@
       "onMac": "來自 {{host}}",
       "photosLine": "照片",
       "saveFailed": "無法儲存設定。",
-      "tableLabel": "更多 iCloud 資料",
       "turnOff": "關閉",
       "turnOn": "開啟",
       "unreadable": "無法從 iCloud 讀取的備忘錄：{{n}} 則。從 Mac 匯出（編輯，從 Mac）可以取回它們。",
@@ -6834,7 +6834,11 @@
     "noAccounts": "尚未建立 iCloud 帳戶。",
     "summary": "{{count}}蘋果帳戶；最新下載 {{when}}。",
     "summary_one": "{{count}}蘋果帳戶；最後下載 {{when}}。",
-    "summary_other": "{{count}}蘋果帳戶；最新下載 {{when}}。"
+    "summary_other": "{{count}}蘋果帳戶；最新下載 {{when}}。",
+    "problem": {
+      "line": "{{account}}，{{service}}：{{problem}}",
+      "signInEnds": "登入結束 {{time}}：按連接並輸入雙因素驗證碼前。"
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "保留 {{n}} 個核心；下次執行 {{when}}",
     "taggedHosts": "帶有標籤 {{tag}} 的主機",
     "title": "清理策略"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage 不知道您的系統面臨哪些威脅，因此不會評估其姿態檢查，預設值也無法配合您的風險。回答問卷只需幾分鐘。",
+    "start": "描述您的系統環境",
+    "title": "還沒有威脅模型",
+    "userText": "SysManage 不知道您的系統面臨哪些威脅，因此不會評估其姿態檢查。請管理員在「顧問」頁面回答威脅模型問卷。"
   }
 }

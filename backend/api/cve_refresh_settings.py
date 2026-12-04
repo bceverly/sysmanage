@@ -30,7 +30,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import get_shared_db
 from backend.services.audit_service import AuditService, EntityType
-from backend.utils.async_bridge import run_to_completion
+from backend.vulnerability import cve_refresh_interval
 from backend.vulnerability.cve_refresh_service import (
     CVE_SOURCES,
     CveRefreshError,
@@ -38,6 +38,15 @@ from backend.vulnerability.cve_refresh_service import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _refresh_running() -> str:
+    """Refresh now while another refresh (usually the scheduled one) runs."""
+    return _(
+        "A CVE database refresh is already running. Wait for it to finish, "
+        "then refresh again if needed."
+    )
+
 
 router = APIRouter()
 
@@ -87,6 +96,11 @@ class CveRefreshSettingsResponse(BaseModel):
     refresh_interval_hours: int
     enabled_sources: List[str]
     has_nvd_api_key: bool
+    # The interval follows the threat models (cve_refresh_interval) unless
+    # an interval was picked; what automatic would choose, and why.
+    interval_automatic: bool = True
+    recommended_interval_hours: int = 24
+    recommended_reason: str = "no_model"
     last_refresh_at: Optional[datetime] = None
     next_refresh_at: Optional[datetime] = None
     created_at: datetime
@@ -110,6 +124,9 @@ class CveRefreshSettingsUpdate(BaseModel):
 
     enabled: Optional[bool] = None
     refresh_interval_hours: Optional[int] = None
+    # True: follow the threat models again.  An interval sent without it is
+    # a choice, and switches automatic off.
+    interval_automatic: Optional[bool] = None
     enabled_sources: Optional[List[str]] = None
     nvd_api_key: Optional[str] = None
 
@@ -202,6 +219,38 @@ def get_available_sources(dependencies=Depends(JWTBearer())):
     }
 
 
+def _settings_response(settings) -> CveRefreshSettingsResponse:
+    hours, reason = cve_refresh_interval.recommended()
+    return CveRefreshSettingsResponse(
+        id=str(settings.id),
+        enabled=settings.enabled,
+        refresh_interval_hours=settings.refresh_interval_hours,
+        enabled_sources=settings.enabled_sources or [],
+        has_nvd_api_key=settings.nvd_api_key is not None,
+        interval_automatic=bool(getattr(settings, "interval_automatic", False)),
+        recommended_interval_hours=hours,
+        recommended_reason=reason,
+        last_refresh_at=settings.last_refresh_at,
+        next_refresh_at=settings.next_refresh_at,
+        created_at=settings.created_at,
+        updated_at=settings.updated_at,
+    )
+
+
+def _set_interval_mode(db, settings, update: "CveRefreshSettingsUpdate") -> None:
+    """Automatic again, or a picked interval that ends automatic."""
+    if update.interval_automatic:
+        settings.interval_automatic = True
+        cve_refresh_interval.apply_automatic(settings)
+    elif (
+        update.refresh_interval_hours is not None or update.interval_automatic is False
+    ):
+        settings.interval_automatic = False
+    else:
+        return
+    db.commit()
+
+
 @router.get("/settings", response_model=CveRefreshSettingsResponse)
 def get_cve_refresh_settings(
     db: Session = Depends(get_shared_db), dependencies=Depends(JWTBearer())
@@ -209,18 +258,7 @@ def get_cve_refresh_settings(
     """Get current CVE refresh settings."""
     _check_vuln_engine_module()
     try:
-        settings = cve_refresh_service.get_settings(db)
-        return CveRefreshSettingsResponse(
-            id=str(settings.id),
-            enabled=settings.enabled,
-            refresh_interval_hours=settings.refresh_interval_hours,
-            enabled_sources=settings.enabled_sources or [],
-            has_nvd_api_key=settings.nvd_api_key is not None,
-            last_refresh_at=settings.last_refresh_at,
-            next_refresh_at=settings.next_refresh_at,
-            created_at=settings.created_at,
-            updated_at=settings.updated_at,
-        )
+        return _settings_response(cve_refresh_service.get_settings(db))
     except Exception as e:
         logger.exception("Error getting CVE refresh settings: %s", e)
         raise HTTPException(
@@ -258,6 +296,7 @@ def update_cve_refresh_settings(
             enabled_sources=settings_update.enabled_sources,
             nvd_api_key=settings_update.nvd_api_key,
         )
+        _set_interval_mode(db, settings, settings_update)
 
         # Log audit entry
         AuditService.log_update(
@@ -270,22 +309,15 @@ def update_cve_refresh_settings(
             details={
                 "enabled": settings.enabled,
                 "refresh_interval_hours": settings.refresh_interval_hours,
+                "interval_automatic": bool(
+                    getattr(settings, "interval_automatic", False)
+                ),
                 "enabled_sources": settings.enabled_sources,
                 "has_nvd_api_key": settings.nvd_api_key is not None,
             },
         )
 
-        return CveRefreshSettingsResponse(
-            id=str(settings.id),
-            enabled=settings.enabled,
-            refresh_interval_hours=settings.refresh_interval_hours,
-            enabled_sources=settings.enabled_sources or [],
-            has_nvd_api_key=settings.nvd_api_key is not None,
-            last_refresh_at=settings.last_refresh_at,
-            next_refresh_at=settings.next_refresh_at,
-            created_at=settings.created_at,
-            updated_at=settings.updated_at,
-        )
+        return _settings_response(settings)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
@@ -366,7 +398,7 @@ def trigger_cve_refresh(
     Otherwise, refresh from all enabled sources.
 
     A plain ``def``: FastAPI runs it in its thread pool, and each refresh runs
-    on an event loop of its own (``run_to_completion``).  It downloads feeds and
+    on the engine's own event loop, one refresh at a time (``refresh_source_now``).  It downloads feeds and
     writes the CVE database for minutes; on the server's event loop, its
     blocking database calls would stall every other request meanwhile.
     """
@@ -391,11 +423,11 @@ def trigger_cve_refresh(
         # Run the refresh (this can take a while)
         if source:
             settings = cve_refresh_service.get_settings(db)
-            result = run_to_completion(
-                cve_refresh_service.refresh_from_source(
-                    db, source, settings.nvd_api_key
-                )
+            result = cve_refresh_service.refresh_source_now(
+                db, source, settings.nvd_api_key
             )
+            if result is None:
+                raise HTTPException(status_code=409, detail=_refresh_running())
             return RefreshResultResponse(
                 started_at=datetime.now().isoformat(),
                 completed_at=datetime.now().isoformat(),
@@ -418,14 +450,24 @@ def trigger_cve_refresh(
 
             for src in enabled_sources:
                 try:
-                    src_result = run_to_completion(
-                        cve_refresh_service.refresh_from_source(
-                            db, src, settings.nvd_api_key
-                        )
+                    src_result = cve_refresh_service.refresh_source_now(
+                        db, src, settings.nvd_api_key
                     )
+                    if src_result is None:
+                        if not all_sources:  # the scheduled refresh is running
+                            raise HTTPException(
+                                status_code=409, detail=_refresh_running()
+                            )
+                        all_sources[src] = {
+                            "status": "skipped",
+                            "error": _refresh_running(),
+                        }
+                        continue
                     all_sources[src] = {"status": "success", **src_result}
                     total_vulns += src_result.get("vulnerabilities_processed", 0)
                     total_pkgs += src_result.get("packages_processed", 0)
+                except HTTPException:
+                    raise
                 except Exception as src_e:
                     logger.exception("CVE refresh failed for source %s: %s", src, src_e)
                     all_sources[src] = {"status": "error", "error": str(src_e)}
@@ -443,6 +485,8 @@ def trigger_cve_refresh(
                 errors=all_errors,
             )
 
+    except HTTPException:
+        raise
     except CveRefreshError as e:
         raise HTTPException(
             status_code=500, detail=_("CVE refresh failed: %s") % str(e)

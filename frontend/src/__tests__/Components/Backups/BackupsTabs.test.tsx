@@ -173,7 +173,8 @@ describe("Backups page tabs (2026-12-03)", () => {
     expect(within(hosts).getByText(/Not equipped: 2|not_equipped: 2/i)).toBeInTheDocument();
     expect(screen.getByTestId("backups-overview-storage")).toBeInTheDocument();
     expect(screen.queryByTestId("backups-overview-jobs")).not.toBeInTheDocument();
-    expect(screen.getByTestId("backups-tab-hosts-count")).toHaveTextContent("1");
+    // The badge counts hosts, not lines: "Not equipped: 2" is two (2026-12-04).
+    expect(screen.getByTestId("backups-tab-hosts-count")).toHaveTextContent("2");
   });
 
   test("the tab comes from the URL, and Open moves to it", async () => {

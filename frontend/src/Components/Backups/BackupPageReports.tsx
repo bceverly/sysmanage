@@ -12,7 +12,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { BackupOverview, BackupStatus } from '../../Services/backups';
-import { statusLabel } from './backupLabels';
+import { formatCount, statusLabel } from './backupLabels';
 import { serverMessage } from './BackupServerCard';
 import { warningSeverity, warningText } from './BackupStorageStatus';
 import { quotaStateLabel } from './BackupTargetQuota';
@@ -33,7 +33,8 @@ const HOST_ATTENTION: [BackupStatus, AttentionEntry['severity']][] = [
 export const hostItems = (t: TFunction, data: BackupOverview): AttentionEntry[] =>
     HOST_ATTENTION.filter(([status]) => (data.counts[status] ?? 0) > 0)
         .map(([status, severity]) => ({
-            key: status, severity, text: `${statusLabel(t, status)}: ${data.counts[status]}`,
+            key: status, severity, count: data.counts[status],
+            text: `${statusLabel(t, status)}: ${formatCount(data.counts[status])}`,
         }));
 
 const QUOTA_SEVERITY: Record<string, AttentionEntry['severity']> = { near: 'warning', over: 'warning', blocked: 'error' };

@@ -253,6 +253,9 @@ threatModel.option.regs.cmmc_800_171
 # "{{host}}: {{reason}}" -- a failed-host line in the posture remedy result;
 # pure interpolation around a colon.
 posture.remedy.hostFailed
+# "{{account}}, {{service}}: {{problem}}" -- a Cloud data problem line;
+# pure interpolation around a comma and a colon.
+cloudBackup.problem.line
 # Phase 21.6: discovery protocol names -- identical in every language.
 assetDiscovery.method.mdns
 assetDiscovery.method.ssdp

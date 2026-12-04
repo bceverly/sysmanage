@@ -181,6 +181,8 @@ describe("Backups page", () => {
     expect(screen.getByText(/restate versions in use/)).toHaveTextContent("2.0.0.0");
     expect(screen.getByText("Upgrade restate")).toBeInTheDocument();
     expect(screen.getByText("Install restate")).toBeInTheDocument();
+    // The jobs list loads when its tab is opened.
+    fireEvent.click(screen.getByTestId("backups-tab-jobs"));
     expect(await screen.findByText("Metadata check passed")).toBeInTheDocument();
     expect(screen.queryByText("Verified")).not.toBeInTheDocument();
   });
@@ -519,7 +521,7 @@ describe("Backups page", () => {
           resumed_at: "", status: "failed", message: "occ exited 1" },
       ] } });
     vi.mocked(getRuns).mockResolvedValue({ total: 1, runs: [paused] });
-    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=jobs"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("Paused postgresql 16-main for 12 s")).toBeInTheDocument();
     expect(screen.getByText("Could not pause or resume nextcloud: occ exited 1")).toBeInTheDocument();
   });
@@ -533,7 +535,7 @@ describe("Backups page", () => {
           resumed_at: "2026-11-08T02:00:40Z", status: "ok", left_out: true, message: "" },
       ] } });
     vi.mocked(getRuns).mockResolvedValue({ total: 1, runs: [live] });
-    render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
+    render(<MemoryRouter initialEntries={["/backups?tab=jobs"]}><Backups /></MemoryRouter>);
     expect(await screen.findByText("postgresql 16-main backed up as a consistent dump while it kept running (its live data files cannot be copied safely, so they are left out)"))
       .toBeInTheDocument();
     expect(screen.queryByText(/^Paused postgresql/)).not.toBeInTheDocument();

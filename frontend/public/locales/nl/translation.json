@@ -4279,7 +4279,6 @@
         "name": "SysManage-beveiligingsstatus"
       }
     },
-    "noThreatModel": "Postuurcontroles voor de hele installatie worden pas beoordeeld als u uw installatie hebt beschreven. Dat kost maar een paar minuten.",
     "check": {
       "loadFailed": "De details van deze controle konden niet worden geladen.",
       "notInScan": "Deze controle zit niet in de nieuwste compliancescan van de host.",
@@ -6763,7 +6762,6 @@
       "stored": "Opgeslagen",
       "signIn": "Aanmelding verloopt",
       "actions": "Acties",
-      "identity": "{{appleId}}, bibliotheek {{library}}",
       "progress": "{{action}}: {{n}} gedownload",
       "lastRun": "Laatste run: {{downloaded}} nieuw, {{present}} al aanwezig, {{failed}} mislukt",
       "storedValue": "{{n}} bestanden, {{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "Gevonden bibliotheken: {{names}}. Kies er een met Bewerken.",
       "librariesOnlyPersonal": "Alleen de persoonlijke bibliotheek is gevonden: er is geen gedeelde bibliotheek om te kiezen.",
       "retryAt": "Apple beperkt downloads voor dit account. Er gaat niets verloren: SysManage probeert het om {{time}} opnieuw.",
-      "indexingRetryAt": "Apple bereidt deze fotobibliotheek nog voor op downloaden; dat gebeurt de eerste keer dat een bibliotheek van buiten de eigen apparaten van Apple wordt benaderd. Er is niets mis: SysManage probeert het om {{time}} opnieuw."
+      "indexingRetryAt": "Apple bereidt deze fotobibliotheek nog voor op downloaden; dat gebeurt de eerste keer dat een bibliotheek van buiten de eigen apparaten van Apple wordt benaderd. Er is niets mis: SysManage probeert het om {{time}} opnieuw.",
+      "accounts": "Gebruikersaccounts",
+      "library": "fotobibliotheek {{library}}",
+      "services": "Services"
     },
     "code": {
       "failed": "De code kon niet worden verzonden.",
@@ -6824,7 +6825,6 @@
       "onMac": "van {{host}}",
       "photosLine": "Foto's",
       "saveFailed": "De instellingen konden niet worden opgeslagen.",
-      "tableLabel": "Meer van iCloud",
       "turnOff": "Uitschakelen",
       "turnOn": "Inschakelen",
       "unreadable": "Notities die niet uit iCloud konden worden gelezen: {{n}}. Een export van een Mac (Bewerken, Van een Mac) kan ze ophalen.",
@@ -6834,7 +6834,11 @@
     "noAccounts": "Er zijn nog geen iCloud-accounts.",
     "summary": "{{count}} iCloud-accounts; nieuwste download {{when}}.",
     "summary_one": "{{count}} iCloud-account; laatste download {{when}}.",
-    "summary_other": "{{count}} iCloud-accounts; nieuwste download {{when}}."
+    "summary_other": "{{count}} iCloud-accounts; nieuwste download {{when}}.",
+    "problem": {
+      "line": "{{account}}, {{service}}: {{problem}}",
+      "signInEnds": "De aanmelding eindigt {{time}}: druk op Verbind en voer de twee-factor code in voordat het verloopt."
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "behoudt {{n}} kernels; volgende uitvoering {{when}}",
     "taggedHosts": "Hosts met label {{tag}}",
     "title": "Opschoonbeleid"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage kent de risico's waar uw installatie mee te maken heeft niet, dus kunnen zijn beveiligingscontroles niet worden geëvalueerd en kunnen zijn standaardinstellingen niet aan uw behoeften worden aangepast. Het invullen van het formulier duurt enkele minuten.",
+    "start": "Beschrijf uw installatie",
+    "title": "Er is nog geen bedreigingsmodel",
+    "userText": "SysManage kent de risico's waar uw installatie mee te maken heeft niet, dus kunnen zijn beveiligingscontroles niet worden geëvalueerd. Vraag een beheerder om het bedreigingsmodelformulier op de Adviseurpagina in te vullen."
   }
 }

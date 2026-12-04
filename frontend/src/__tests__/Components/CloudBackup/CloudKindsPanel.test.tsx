@@ -120,7 +120,8 @@ describe("CloudKindsPanel", () => {
           reason: "advanced_data_protection", waiting_code: false } },
     }) as never);
     render(<CloudBackupSection onError={vi.fn()} />);
-    expect(await screen.findByText(/Advanced Data Protection on, so its notes/)).toBeInTheDocument();
+    // Named twice: in the problems at the top and on its service's row.
+    expect((await screen.findAllByText(/Advanced Data Protection on, so its notes/)).length).toBe(2);
     expect(screen.getByText("into icloud-0000abcd/notes")).toBeInTheDocument();
   });
 
@@ -154,7 +155,8 @@ describe("CloudKindsPanel", () => {
     }) as never);
     vi.mocked(connectCloudKind).mockResolvedValue(RUN as never);
     render(<CloudBackupSection onError={vi.fn()} />);
-    expect(await screen.findByText(/did not accept the app-specific password/)).toBeInTheDocument();
+    // Named twice: in the problems at the top and on its service's row.
+    expect((await screen.findAllByText(/did not accept the app-specific password/)).length).toBe(2);
     fireEvent.click(screen.getByTestId("cloud-kind-connect-calendars"));
     await waitFor(() => expect(connectCloudKind).toHaveBeenCalledWith("a1", "calendars"));
   });

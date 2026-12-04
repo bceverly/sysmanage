@@ -33,6 +33,7 @@ No target, or no equipped host, is a clean no-op.  Community: always runs.
 """
 
 import asyncio
+import json
 import logging
 from datetime import datetime, timedelta
 from typing import List, Optional
@@ -69,6 +70,11 @@ UNDELIVERED = (QueueStatus.FAILED, QueueStatus.EXPIRED)
 TICK_INTERVAL_SECONDS = 300
 ERROR_BACKOFF_SECONDS = 60
 STUCK_AFTER = timedelta(hours=12)
+# A run that reports progress is stuck only once it falls silent this long
+# (a first capture of a big disk over a slow link runs past twelve hours:
+# x13s, 487 GB at about 7 MB/s, failed at 12 h while still reporting,
+# 2026-12-04).
+SILENT_AFTER = timedelta(hours=3)
 BUSY_RETRY = timedelta(minutes=30)
 FAILED_RETRY = timedelta(hours=1)
 # A protect that left files unprotected runs again: right after a capture the
@@ -86,40 +92,61 @@ WINDOW_HOURS = 6
 _TASK: Optional[asyncio.Task] = None
 
 
+def _last_heard(run: models.BackupRun) -> Optional[datetime]:
+    """When the server last stored progress for the run (its own clock, so a
+    host whose clock runs ahead cannot keep a dead run open)."""
+    try:
+        heard = json.loads(run.progress or "{}").get("heard_at")
+        return datetime.fromisoformat(heard) if heard else None
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _why_stuck(run: models.BackupRun, sent, now: datetime) -> Optional[str]:
+    heard = _last_heard(run)
+    if heard is not None:  # it reports: stuck once it falls silent
+        return "no progress for 3 hours" if now - heard > SILENT_AFTER else None
+    started = queue_clock.clock_start(sent.get(str(run.command_id)), run.queued_at)
+    if started is not None and started < now - STUCK_AFTER:
+        return "no result within 12 hours"
+    return None
+
+
 def fail_stuck(db: Session, now: datetime) -> int:
     """Close runs no result will ever answer, loudly.
 
     The twelve hours count from when the command was SENT: a run held by
     the host's maintenance window, or waiting for its agent to come back,
     is not stuck -- failing it queued a second one, and the host got both
-    when the window opened (services/queue_clock.py)."""
+    when the window opened (services/queue_clock.py).  A run that reports
+    progress is stuck only once it has been silent for SILENT_AFTER."""
     candidates = (
         db.query(models.BackupRun)
         .filter(
             models.BackupRun.status.in_(jobs.PENDING),
-            models.BackupRun.queued_at < now - STUCK_AFTER,
+            models.BackupRun.queued_at < now - SILENT_AFTER,
         )
         .all()
     )
     sent = queue_clock.deliveries(db, [run.command_id for run in candidates])
-    stuck = []
+    closed = 0
     for run in candidates:
-        started = queue_clock.clock_start(sent.get(str(run.command_id)), run.queued_at)
-        if started is not None and started < now - STUCK_AFTER:
-            stuck.append(run)
-    for run in stuck:
+        why = _why_stuck(run, sent, now)
+        if why is None:
+            continue
         run.status = "failed"
         run.finished_at = now
-        run.message = "no result within 12 hours"
+        run.message = why
+        closed += 1
         logger.error(
-            "Backup %s run %s for policy %s on host %s got no result in 12 hours; "
-            "marked failed",
+            "Backup %s run %s for policy %s on host %s: %s; marked failed",
             run.action,
             run.id,
             run.policy_id,
             run.host_id,
+            why,
         )
-    return len(stuck)
+    return closed
 
 
 def fail_undeliverable(db: Session, now: datetime) -> int:

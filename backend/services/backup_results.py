@@ -987,6 +987,7 @@ def record_progress(
     source = progress if isinstance(progress, dict) else payload
     keep = {key: source.get(key) for key in _PROGRESS_KEYS}
     keep["action"] = payload.get("action")
+    keep["heard_at"] = jobs.now().isoformat()  # server clock: see fail_stuck
     run.progress = json.dumps(keep)
     # The restate this run uses (the policy's changes only at the result).
     if payload.get("restate_version"):

@@ -56,7 +56,9 @@ const BackupRecentJobs: React.FC<{
     refreshKey?: number;
     canManage: boolean;
     onCleared: () => void;
-}> = ({ hostNames, refreshKey = 0, canManage, onCleared }) => {
+    /** Whether the Jobs tab is open: the paged list loads (and polls) only then. */
+    shown?: boolean;
+}> = ({ hostNames, refreshKey = 0, canManage, onCleared, shown = true }) => {
     const { t } = useTranslation();
     const [runs, setRuns] = useState<BackupRun[] | null>(null);
     const [total, setTotal] = useState(0);
@@ -89,8 +91,8 @@ const BackupRecentJobs: React.FC<{
     return (
         <AttentionCard id="recent-jobs" title={t('backups.runs.title', 'Recent jobs')}
             actions={canManage ? <BackupClearJobs onCleared={onCleared} /> : undefined}
-            summary={summary} items={items}>
-            {runs && runs.length > 0 && <BackupRunsList hostNames={hostNames} refreshKey={refreshKey} />}
+            summary={summary} items={items} alwaysOpen>
+            {shown && runs && runs.length > 0 && <BackupRunsList hostNames={hostNames} refreshKey={refreshKey} />}
         </AttentionCard>
     );
 };

@@ -4279,7 +4279,6 @@
         "name": "SysManage 態勢"
       }
     },
-    "noThreatModel": "インストール全体のポスチャーチェックは、インストール環境を説明するまで評価されません。数分で完了します。",
     "check": {
       "loadFailed": "このチェックの詳細を読み込めませんでした。",
       "notInScan": "このチェックはホストの最新のコンプライアンススキャンに含まれていません。",
@@ -6763,7 +6762,6 @@
       "stored": "保存済み",
       "signIn": "サインインの期限",
       "actions": "操作",
-      "identity": "{{appleId}}、ライブラリ {{library}}",
       "progress": "{{action}}: {{n}} 件ダウンロード済み",
       "lastRun": "前回の実行: 新規 {{downloaded}} 件、既存 {{present}} 件、失敗 {{failed}} 件",
       "storedValue": "{{n}} 項目、{{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "見つかったライブラリ: {{names}}。編集で選択してください。",
       "librariesOnlyPersonal": "個人用ライブラリのみが見つかりました。選択できる共有ライブラリはありません。",
       "retryAt": "Apple がこのアカウントのダウンロードを制限しています。失われたものはありません。SysManage は {{time}} に再試行します。",
-      "indexingRetryAt": "Apple はこのフォトライブラリをダウンロードできるよう準備中です。これは、ライブラリに Apple 製デバイス以外から初めてアクセスしたときに行われます。問題はありません。SysManage は {{time}} に再試行します。"
+      "indexingRetryAt": "Apple はこのフォトライブラリをダウンロードできるよう準備中です。これは、ライブラリに Apple 製デバイス以外から初めてアクセスしたときに行われます。問題はありません。SysManage は {{time}} に再試行します。",
+      "accounts": "アカウント",
+      "library": "写真ライブラリ {{library}}",
+      "services": "サービス"
     },
     "code": {
       "failed": "コードを送信できませんでした。",
@@ -6824,7 +6825,6 @@
       "onMac": "{{host}} から",
       "photosLine": "写真",
       "saveFailed": "設定を保存できませんでした。",
-      "tableLabel": "その他の iCloud データ",
       "turnOff": "オフにする",
       "turnOn": "オンにする",
       "unreadable": "iCloud から読み込めなかったメモ: {{n}} 件。Mac からのエクスポート ([編集]、[Mac から]) で取得できます。",
@@ -6834,7 +6834,11 @@
     "noAccounts": "まだiCloudアカウントはありません。",
     "summary": "{{count}}アイクラウドアカウント；最新のダウンロード{{when}}。",
     "summary_one": "{{count}}アイクラウドアカウント; 最後のダウンロード {{when}}.",
-    "summary_other": "{{count}}アイクラウドアカウント；最新のダウンロード{{when}}。"
+    "summary_other": "{{count}}アイクラウドアカウント；最新のダウンロード{{when}}。",
+    "problem": {
+      "line": "{{account}}、{{service}}: {{problem}}",
+      "signInEnds": "サインインは {{time}} に終了します。それまでに「接続」を押して、2 要素認証コードを入力してください。"
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "カーネルを {{n}} 個保持。次回の実行: {{when}}",
     "taggedHosts": "タグ {{tag}} の付いたホスト",
     "title": "クリーンアップポリシー"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage はインストール環境が直面している脅威を把握していないため、態勢チェックは評価されず、既定値もリスクに合わせられません。質問票への回答は数分で終わります。",
+    "start": "インストール環境を説明する",
+    "title": "脅威モデルはまだありません",
+    "userText": "SysManage はインストール環境が直面している脅威を把握していないため、態勢チェックは評価されません。アドバイザーのページにある脅威モデルの質問票に回答するよう、管理者に依頼してください。"
   }
 }

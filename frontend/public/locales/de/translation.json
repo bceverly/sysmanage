@@ -4279,7 +4279,6 @@
         "name": "SysManage-Sicherheitslage"
       }
     },
-    "noThreatModel": "Installationsweite Sicherheitsprüfungen werden erst bewertet, wenn Sie Ihre Installation beschrieben haben. Das dauert nur wenige Minuten.",
     "check": {
       "loadFailed": "Die Details dieser Prüfung konnten nicht geladen werden.",
       "notInScan": "Diese Prüfung ist nicht in der neuesten Compliance-Prüfung des Hosts enthalten.",
@@ -6763,7 +6762,6 @@
       "stored": "Gespeichert",
       "signIn": "Anmeldung endet",
       "actions": "Aktionen",
-      "identity": "{{appleId}}, Mediathek {{library}}",
       "progress": "{{action}}: {{n}} heruntergeladen",
       "lastRun": "Letzter Lauf: {{downloaded}} neu, {{present}} bereits vorhanden, {{failed}} fehlgeschlagen",
       "storedValue": "{{n}} Objekte, {{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "Gefundene Mediatheken: {{names}}. Wählen Sie eine mit Bearbeiten.",
       "librariesOnlyPersonal": "Nur die persönliche Mediathek wurde gefunden: Es gibt keine geteilte Mediathek zur Auswahl.",
       "retryAt": "Apple begrenzt Downloads für dieses Konto. Nichts geht verloren: SysManage versucht es um {{time}} erneut.",
-      "indexingRetryAt": "Apple bereitet diese Mediathek noch für den Download vor; das geschieht, wenn eine Mediathek zum ersten Mal von außerhalb der Apple-Geräte abgerufen wird. Es ist alles in Ordnung: SysManage versucht es um {{time}} erneut."
+      "indexingRetryAt": "Apple bereitet diese Mediathek noch für den Download vor; das geschieht, wenn eine Mediathek zum ersten Mal von außerhalb der Apple-Geräte abgerufen wird. Es ist alles in Ordnung: SysManage versucht es um {{time}} erneut.",
+      "accounts": "Konten",
+      "library": "Mediathek {{library}}",
+      "services": "Dienste"
     },
     "code": {
       "failed": "Der Code konnte nicht gesendet werden.",
@@ -6824,7 +6825,6 @@
       "onMac": "von {{host}}",
       "photosLine": "Fotos",
       "saveFailed": "Die Einstellungen konnten nicht gespeichert werden.",
-      "tableLabel": "Weitere iCloud-Daten",
       "turnOff": "Ausschalten",
       "turnOn": "Einschalten",
       "unreadable": "Notizen, die nicht aus iCloud gelesen werden konnten: {{n}}. Ein Export von einem Mac (Bearbeiten, Von einem Mac) kann sie holen.",
@@ -6834,7 +6834,11 @@
     "noAccounts": "Keine iCloud-Konten vorhanden.",
     "summary": "{{count}} iCloud-Konten; neuester Download {{when}}.",
     "summary_one": "{{count}} iCloud-Konto; letzter Download {{when}}.",
-    "summary_other": "{{count}} iCloud-Konten; neuester Download {{when}}."
+    "summary_other": "{{count}} iCloud-Konten; neuester Download {{when}}.",
+    "problem": {
+      "line": "{{account}}, {{service}}: {{problem}}",
+      "signInEnds": "Die Anmeldung endet {{time}}: Drücken Sie Verbinden und geben Sie den zweifaktorigen Code ein, bevor es abläuft."
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "behält {{n}} Kernel; nächster Lauf {{when}}",
     "taggedHosts": "Hosts mit dem Tag {{tag}}",
     "title": "Bereinigungsrichtlinien"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage weiß nicht, welchen Bedrohungen Ihre Installation ausgesetzt ist. Deshalb werden die Prüfungen der Sicherheitslage nicht bewertet, und die Standardeinstellungen können nicht zu Ihrem Risiko passen. Das Ausfüllen des Fragebogens dauert nur wenige Minuten.",
+    "start": "Beschreiben Sie Ihre Installation",
+    "title": "Es liegt noch kein Bedrohungsmodell vor",
+    "userText": "SysManage weiß nicht, welchen Bedrohungen Ihre Installation ausgesetzt ist. Deshalb werden die Prüfungen der Sicherheitslage nicht bewertet. Bitten Sie einen Administrator, den Fragebogen zum Bedrohungsmodell auf der Seite „Berater“ auszufüllen."
   }
 }

@@ -177,7 +177,8 @@ const Backups: React.FC = () => {
                 <CloudBackupSection onError={setMessage} />
             </TabPanel>
             <TabPanel tab="jobs" shown={tab}>
-                <BackupRecentJobs hostNames={hostNames} refreshKey={refreshKey} canManage={canManage} onCleared={changed} />
+                <BackupRecentJobs hostNames={hostNames} refreshKey={refreshKey} canManage={canManage} onCleared={changed}
+                    shown={tab === 'jobs'} />
             </TabPanel>
             <Snackbar open={message !== null} autoHideDuration={6000} onClose={() => setMessage(null)}>
                 <Alert severity="error" onClose={() => setMessage(null)}>{message}</Alert>

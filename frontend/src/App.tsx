@@ -25,6 +25,7 @@ import ConnectionProvider from './Components/ConnectionProvider';
 import CommandPalette from './Components/CommandPalette';
 import SecurityWarningBanner from './Components/SecurityWarningBanner';
 import MigrationCompatBanner from './Components/MigrationCompatBanner';
+import ThreatModelBanner from './Components/ThreatModelBanner';
 import Login from './Pages/Login';
 import ResetPassword from './Pages/ResetPassword';
 import SsoCallback from './Pages/SsoCallback';
@@ -277,6 +278,7 @@ function App() {
                 <Navbar />
                 <CommandPalette />
                 <MigrationCompatBanner />
+                <ThreatModelBanner />
                 <PluginAppBanners />
                 <SecurityWarningBanner />
                   <main className="main-content">

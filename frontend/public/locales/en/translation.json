@@ -4279,7 +4279,6 @@
         "name": "SysManage posture"
       }
     },
-    "noThreatModel": "Installation-wide posture checks are not assessed until you describe your installation. It takes a few minutes.",
     "check": {
       "loadFailed": "The details of this check could not be loaded.",
       "notInScan": "This check is not in the host's latest compliance scan.",
@@ -6763,7 +6762,6 @@
       "stored": "Stored",
       "signIn": "Sign-in ends",
       "actions": "Actions",
-      "identity": "{{appleId}}, library {{library}}",
       "progress": "{{action}}: {{n}} downloaded",
       "lastRun": "Last run: {{downloaded}} new, {{present}} already present, {{failed}} failed",
       "storedValue": "{{n}} items, {{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "Libraries found: {{names}}. Choose one with Edit.",
       "librariesOnlyPersonal": "Only the personal library was found: there is no shared library to choose.",
       "retryAt": "Apple is limiting downloads for this account. Nothing is lost: SysManage tries again at {{time}}.",
-      "indexingRetryAt": "Apple is still preparing this library for download, which it does the first time a library is reached from outside Apple's own devices. Nothing is wrong: SysManage tries again at {{time}}."
+      "indexingRetryAt": "Apple is still preparing this library for download, which it does the first time a library is reached from outside Apple's own devices. Nothing is wrong: SysManage tries again at {{time}}.",
+      "accounts": "Accounts",
+      "library": "photo library {{library}}",
+      "services": "Services"
     },
     "code": {
       "failed": "The code could not be sent.",
@@ -6824,7 +6825,6 @@
       "onMac": "from {{host}}",
       "photosLine": "Photos",
       "saveFailed": "The settings could not be saved.",
-      "tableLabel": "More of iCloud",
       "turnOff": "Turn off",
       "turnOn": "Turn on",
       "unreadable": "Notes that could not be read from iCloud: {{n}}. A Mac export (Edit, From a Mac) can bring them.",
@@ -6834,7 +6834,11 @@
     "summary_one": "{{count}} iCloud account; last download {{when}}.",
     "summary_other": "{{count}} iCloud accounts; newest download {{when}}.",
     "never": "never",
-    "noAccounts": "No iCloud accounts yet."
+    "noAccounts": "No iCloud accounts yet.",
+    "problem": {
+      "line": "{{account}}, {{service}}: {{problem}}",
+      "signInEnds": "The sign-in ends {{time}}: press Connect and enter the two-factor code before then."
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "keeps {{n}} kernels; next run {{when}}",
     "taggedHosts": "Hosts tagged {{tag}}",
     "title": "Cleanup policies"
+  },
+  "threatModelBanner": {
+    "adminText": "SysManage does not know what your installation faces, so its posture checks are not assessed and its defaults cannot match your risk. Answering the questionnaire takes a few minutes.",
+    "start": "Describe your installation",
+    "title": "No threat model yet",
+    "userText": "SysManage does not know what your installation faces, so its posture checks are not assessed. Ask an administrator to answer the threat model questionnaire on the Advisor page."
   }
 }

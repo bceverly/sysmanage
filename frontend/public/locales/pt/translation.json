@@ -4279,7 +4279,6 @@
         "name": "Postura do SysManage"
       }
     },
-    "noThreatModel": "As verificações de postura de toda a instalação não são avaliadas até que você descreva sua instalação. Leva só alguns minutos.",
     "check": {
       "loadFailed": "Não foi possível carregar os detalhes desta verificação.",
       "notInScan": "Esta verificação não está na verificação de conformidade mais recente do host.",
@@ -6763,7 +6762,6 @@
       "stored": "Armazenado",
       "signIn": "Fim do início de sessão",
       "actions": "Ações",
-      "identity": "{{appleId}}, biblioteca {{library}}",
       "progress": "{{action}}: {{n}} baixadas",
       "lastRun": "Última execução: {{downloaded}} novas, {{present}} já presentes, {{failed}} com falha",
       "storedValue": "{{n}} itens, {{size}}",
@@ -6771,7 +6769,10 @@
       "librariesFound": "Bibliotecas encontradas: {{names}}. Escolha uma com Editar.",
       "librariesOnlyPersonal": "Apenas a biblioteca pessoal foi encontrada: não há nenhuma biblioteca compartilhada para escolher.",
       "retryAt": "A Apple está limitando os downloads desta conta. Nada foi perdido: o SysManage tentará novamente às {{time}}.",
-      "indexingRetryAt": "A Apple ainda está preparando esta fototeca para download, o que ela faz na primeira vez que uma fototeca é acessada de fora dos dispositivos Apple. Está tudo certo: o SysManage tentará novamente às {{time}}."
+      "indexingRetryAt": "A Apple ainda está preparando esta fototeca para download, o que ela faz na primeira vez que uma fototeca é acessada de fora dos dispositivos Apple. Está tudo certo: o SysManage tentará novamente às {{time}}.",
+      "accounts": "Contas",
+      "library": "fototeca {{library}}",
+      "services": "Serviços"
     },
     "code": {
       "failed": "Não foi possível enviar o código.",
@@ -6824,7 +6825,6 @@
       "onMac": "de {{host}}",
       "photosLine": "Fotos",
       "saveFailed": "Não foi possível salvar as configurações.",
-      "tableLabel": "Mais do iCloud",
       "turnOff": "Desativar",
       "turnOn": "Ativar",
       "unreadable": "Notas que não puderam ser lidas do iCloud: {{n}}. Uma exportação de um Mac (Editar, De um Mac) pode trazê-las.",
@@ -6834,7 +6834,11 @@
     "noAccounts": "Nenhuma conta iCloud ainda configurada.",
     "summary": "{{count}} contas iCloud; o download mais recente é {{when}}.",
     "summary_one": "{{count}} conta iCloud; o último download foi {{when}}.",
-    "summary_other": "{{count}} contas iCloud; o download mais recente é {{when}}."
+    "summary_other": "{{count}} contas iCloud; o download mais recente é {{when}}.",
+    "problem": {
+      "line": "{{account}}, {{service}}: {{problem}}",
+      "signInEnds": "O login termina {{time}}: pressione Conectar e insira o código de dois fatores antes disso."
+    }
   },
   "securityRoles": {
     "group": {
@@ -7255,5 +7259,11 @@
     "summary": "mantém {{n}} kernels; próxima execução {{when}}",
     "taggedHosts": "Hosts com o marcador {{tag}}",
     "title": "Políticas de limpeza"
+  },
+  "threatModelBanner": {
+    "adminText": "O SysManage não conhece as ameaças enfrentadas pela sua instalação, então as verificações de postura não são avaliadas e os padrões não podem se ajustar ao seu risco. Responder ao questionário leva alguns minutos.",
+    "start": "Descreva sua instalação",
+    "title": "Ainda não há modelo de ameaça",
+    "userText": "O SysManage não conhece as ameaças enfrentadas pela sua instalação, então as verificações de postura não são avaliadas. Peça a um administrador para responder ao questionário do modelo de ameaça na página Assistente."
   }
 }
