@@ -16,6 +16,7 @@ dashboard show it as "Needs sign-in" until someone presses Connect again.
 import json
 import logging
 import uuid
+from datetime import timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
@@ -269,7 +270,10 @@ def _store_outcome(run, payload: Dict[str, Any], status: str, detail) -> None:
     now = cloud.now()
     run.status = status
     run.finished_at = now
-    run.started_at = run.started_at or now
+    # A run that sent no progress (a short one) started ``duration`` seconds
+    # ago, not now: Drive runs all read 0 s (production, 2026-12-04).
+    duration = _int(payload.get("duration")) or 0
+    run.started_at = run.started_at or now - timedelta(seconds=max(0, duration))
     run.mfa_code = None
     run.exit_code = (
         payload.get("exit_code") if isinstance(payload.get("exit_code"), int) else None
@@ -336,8 +340,8 @@ def record_result(db: Session, host_id: Any, payload: Dict[str, Any]):
 
 def _audit(db: Session, run, status: str) -> None:
     # pylint: disable=import-outside-toplevel
-    from backend.services.audit_service import (  # noqa: PLC0415
-        ActionType,
+    from backend.services.audit_service import (
+        ActionType,  # noqa: PLC0415
         AuditService,
         EntityType,
     )

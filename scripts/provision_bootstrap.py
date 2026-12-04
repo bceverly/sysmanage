@@ -272,6 +272,20 @@ def _store_provisioner_secret(addr, token, vault_mount, args, provisioner_passwo
         raise SystemExit(f"[fail] could not store provisioner secret (HTTP {status})")
 
 
+def _existing_provisioner_password(addr, token, vault_mount, user):
+    """The provisioner password an earlier run stored, for the same role.
+
+    A re-run without --provisioner-password used to make a NEW password and
+    ALTER the role to it, while every existing tenant's OpenBAO database
+    connection still held the old one -- OpenBAO then issued no credentials
+    for any existing tenant (2026-12-04).  Re-running keeps the password."""
+    status, body = _bao(addr, token, "GET", f"{vault_mount}/data/sysmanage/provisioner")
+    data = ((body or {}).get("data") or {}).get("data") or {} if status == 200 else {}
+    if data.get("user") == user and data.get("password"):
+        return data["password"]
+    return None
+
+
 def _write_scoped_policy(addr, token, vault_mount, db_mount):
     """Write the least-privilege policy for the server's provisioning identity."""
     policy = f"""
@@ -424,7 +438,8 @@ def main(argv=None):
     parser.add_argument(
         "--provisioner-password",
         default="",
-        help="Provisioner role password; a strong one is generated if omitted.",
+        help="Provisioner role password; if omitted, the one an earlier run stored "
+        "in OpenBAO is kept, else a strong one is generated.",
     )
     parser.add_argument(
         "--issue-server-token",
@@ -435,7 +450,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.bao_token = _bao_token(args)
 
-    provisioner_password = args.provisioner_password or secrets.token_urlsafe(32)
+    provisioner_password = (
+        args.provisioner_password
+        or _existing_provisioner_password(
+            args.bao_addr, args.bao_token, args.vault_mount, args.provisioner_user
+        )
+        or secrets.token_urlsafe(32)
+    )
 
     print("=== SysManage provisioning bootstrap ===")
     # OpenBAO setup + store the provisioner credential (same password the PG

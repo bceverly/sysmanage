@@ -6618,7 +6618,7 @@
       "enterpriseNote": "Een nieuwe host bouwen voor de snapshot, opnieuw opbouwen via PXE en migraties vereisen SysManage Enterprise.",
       "failed": "Het herstel kon niet worden gestart.",
       "held": "Het herstel wacht op goedkeuring door een tweede persoon met de rol Bestanden herstellen.",
-      "help": "De volledige snapshot wordt hersteld op een host die je zelf hebt gebouwd en geregistreerd. Die host behoudt zijn eigen naam, identiteit en netwerkinstellingen, en de pakketten uit de snapshot worden in hun versies teruggezet. Er gebeurt niets met deze host totdat de andere host de snapshot heeft hersteld en zich opnieuw heeft gemeld.",
+      "help": "De volledige snapshot wordt hersteld op een host die u hebt gebouwd en ingeschreven. Die host behoudt zijn eigen naam en identiteit, en de pakketten uit de snapshot worden in hun versies teruggezet. Er wordt niets met deze host gedaan totdat de andere host de snapshot heeft hersteld en zich opnieuw heeft gemeld.",
       "loadFailed": "Wat er hersteld kan worden, kon niet worden geladen.",
       "noReboot": "Daarna opnieuw opstarten (niet beschikbaar: de schijf vraagt bij het opstarten om een wachtwoordzin)",
       "noTarget": "Er is geen andere actieve Linux-host van dezelfde distributie met een agent met verhoogde rechten geregistreerd.",
@@ -6668,6 +6668,11 @@
       "overview": "Overzicht",
       "restores": "Herstelacties",
       "storage": "Opslag"
+    },
+    "keepNetwork": {
+      "help": "Als u dit vakje uitvinkt, worden ook de netwerkinstellingen van de snapshot hersteld, inclusief een vast adres dat de oude host had.",
+      "installed": "De netwerkinstellingen behouden die het installatieprogramma instelt, niet die van de snapshot",
+      "onto": "De netwerkinstellingen van de host waarop wordt hersteld behouden, niet die van de snapshot"
     }
   },
   "cloudBackup": {

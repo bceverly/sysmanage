@@ -14,8 +14,9 @@ source's whole snapshot onto it:
 2. ``_after_grant`` -- the TARGET host gets a ``transfer`` run with the token:
    restate restores the whole snapshot into place ``as`` the target's own
    name, so the target keeps its identity (host name, machine-id, SSH host
-   keys, its SysManage agent and token) and its own network settings, and
-   the packages the snapshot had are put back at their versions.
+   keys, its SysManage agent and token) -- and its own network settings
+   unless the operator chose the snapshot's (``keep_network``) -- and the
+   packages the snapshot had are put back at their versions.
 3. ``_after_restore`` -- the target reboots (unless its disk asks for a
    passphrase at boot) and must report in again.
 4. Then the source is left or shut down (``backup_recovery``).
@@ -192,6 +193,15 @@ def check(db: Session, source: models.Host, body: Dict[str, Any]):
     return policy, target, storage, onto, row
 
 
+def keep_network(body: Dict[str, Any]) -> bool:
+    """The host restored onto keeps its own network settings unless the
+    operator chose the snapshot's (``keep_network: false``): it is another
+    machine, and a fixed address the source had would put two live hosts
+    on one address."""
+    value = body.get("keep_network")
+    return value if isinstance(value, bool) else True
+
+
 def perform(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     db: Session, actor: str, source: models.Host, body: Dict[str, Any],
     approved_by: Optional[str] = None,
@@ -216,7 +226,8 @@ def perform(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         name=onto.fqdn, run_id=run.id, approved_by=approved_by,
         source_action=body.get("source_action") or recovery.LEAVE,
         options={"packages": bool(body.get("packages", True)), "reboot": reboot,
-                 "allow_unverified": not row.signed, "token": token},
+                 "allow_unverified": not row.signed, "token": token,
+                 "keep_network": keep_network(body)},
     )  # fmt: skip
     logger.info("Restore of %s (snapshot %s) onto %s queued as recovery %s",
                 source.fqdn, row.name, onto.fqdn, rec.id)  # fmt: skip
@@ -241,6 +252,7 @@ def _after_grant(db: Session, rec, run, _result) -> None:
                   **proxy.trust(target)},
         "token": token, "as": short_name(onto), "packages": opts.get("packages", True),
         "allow_unverified": bool(opts.get("allow_unverified")),
+        "keep_network": opts.get("keep_network", True) is not False,
         "needs_key": jobs.encrypted(policy),
     }  # fmt: skip
     if getattr(target, "sign_public_key", None):

@@ -24,6 +24,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import backup_clone as clones
 from backend.services import backup_four_eyes as four_eyes
 from backend.services import backup_results as results
+from backend.services import backup_seed_network as seed_network
 from tests.services.test_backup_results import _host, _setup
 from tests.test_backups_api import (  # noqa: F401  pylint: disable=unused-import
     _status,
@@ -41,7 +42,16 @@ def _person(userid, *roles):
 ROLES = (SecurityRoles.RESTORE_FILES, SecurityRoles.CREATE_CHILD_HOST)
 ALICE = _person("alice@example.com", *ROLES)
 BOB = _person("bob@example.com", *ROLES)
-SEED = "#cloud-config\nautoinstall:\n  version: 1\n"
+# A seed as restate's autoinstall writes it for one copy: the installer's
+# restore leaves the copy's /etc/netplan alone (``--as`` and that exclude).
+SEED = (
+    "#cloud-config\nautoinstall:\n  version: 1\n  late-commands:\n"
+    '    - "r=; for p in /target/usr/sbin/restate; do [ -x \\"$p\\" ] && r=$p '
+    '&& break; done; if [ -n \\"$r\\" ]; then \\"$r\\" restore --root /target '
+    "--exclude /etc/fstab --exclude /etc/crypttab --allow-unverified --as "
+    '\\"$c\\" --exclude /etc/netplan /run/restate/image || [ \\"$?\\" -eq 3 ]; '
+    'else exit 1; fi"\n'
+)
 VM = {
     "memory_mib": 4096,
     "vcpus": 2,
@@ -240,9 +250,12 @@ def test_the_seed_becomes_the_hypervisors_plan_and_a_child_host(
     host_id, plan = plans[0]
     assert host_id == str(s.kvm.id) and plan["vm_name"] == "web01-copy"
     (req,) = eng[1].requests
+    # The copy keeps the network its installer gave it (the default).
     assert (
-        req.seed == SEED and req.disks_gib == [12] and req.mac.startswith("52:54:00:")
+        req.seed == seed_network.apply(SEED, True)
+        and "--exclude /etc/systemd/network" in req.seed
     )
+    assert req.disks_gib == [12] and req.mac.startswith("52:54:00:")
     assert req.iso_url.endswith("ubuntu-26.04-live-server-amd64.iso")
     child = session.query(models.HostChild).filter_by(child_name="web01-copy").one()
     assert child.parent_host_id == s.kvm.id and child.status == "creating"

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-04 08:14-0500\n"
+"POT-Creation-Date: 2026-12-04 16:41-0500\n"
 "Language: en\n"
 "Content-Type: text/plain; charset=ASCII\n"
 
@@ -254,7 +254,7 @@ msgstr "Invalid host ID format"
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
-#: backend/api/packages.py:410 backend/api/backups_recovery.py:268
+#: backend/api/packages.py:410 backend/api/backups_recovery.py:277
 #: backend/api/lifecycle_actions.py:102
 #: backend/api/repository_mirroring_setup.py:200
 #: backend/api/repository_mirroring_setup.py:261
@@ -279,7 +279,7 @@ msgstr "Host is not approved"
 #: backend/api/opentelemetry/eligibility.py:62
 #: backend/api/opentelemetry/grafana_connection.py:58
 #: backend/api/opentelemetry/grafana_connection.py:201
-#: backend/api/cve_refresh_settings.py:75 backend/api/scim.py:216
+#: backend/api/cve_refresh_settings.py:76 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
 #: backend/api/packages_operations.py:247 backend/api/license_management.py:107
 #: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
@@ -1084,7 +1084,7 @@ msgstr ""
 msgid "Four-eyes approval needs the Enterprise backup operations engine"
 msgstr "Four-eyes approval needs the Enterprise backup operations engine"
 
-#: backend/api/backups_four_eyes.py:61 backend/api/backups_recovery.py:312
+#: backend/api/backups_four_eyes.py:61 backend/api/backups_recovery.py:321
 msgid "This restore request has expired; ask for the restore again"
 msgstr "This restore request has expired; ask for the restore again"
 
@@ -1096,11 +1096,11 @@ msgstr "This restore request has already been decided"
 msgid "Permission denied: Restore Files role required"
 msgstr "Permission denied: Restore Files role required"
 
-#: backend/api/backups_four_eyes.py:67 backend/api/backups_recovery.py:313
+#: backend/api/backups_four_eyes.py:67 backend/api/backups_recovery.py:322
 msgid "A restore you asked for must be approved by someone else"
 msgstr "A restore you asked for must be approved by someone else"
 
-#: backend/api/backups_four_eyes.py:71 backend/api/backups_recovery.py:314
+#: backend/api/backups_four_eyes.py:71 backend/api/backups_recovery.py:323
 msgid "Only the person who asked for this restore can withdraw it"
 msgstr "Only the person who asked for this restore can withdraw it"
 
@@ -2145,7 +2145,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "A drill can have at most 20 checks"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:70
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "That host cannot take a KVM virtual machine now"
 
@@ -2850,7 +2850,7 @@ msgstr "Component '%s' has no published version yet"
 msgid "Component '%s' has no repositories"
 msgstr "Component '%s' has no repositories"
 
-#: backend/api/cve_refresh_settings.py:45
+#: backend/api/cve_refresh_settings.py:46
 msgid ""
 "A CVE database refresh is already running. Wait for it to finish, then "
 "refresh again if needed."
@@ -2858,7 +2858,7 @@ msgstr ""
 "A CVE database refresh is already running. Wait for it to finish, then "
 "refresh again if needed."
 
-#: backend/api/cve_refresh_settings.py:67
+#: backend/api/cve_refresh_settings.py:68
 msgid ""
 "CVE feed management requires a SysManage Professional+ license. Please "
 "upgrade to access this feature."
@@ -2866,69 +2866,69 @@ msgstr ""
 "CVE feed management requires a SysManage Professional+ license. Please "
 "upgrade to access this feature."
 
-#: backend/api/cve_refresh_settings.py:76
+#: backend/api/cve_refresh_settings.py:77
 msgid "Permission denied: Administrator role required"
 msgstr "Permission denied: Administrator role required"
 
-#: backend/api/cve_refresh_settings.py:131
+#: backend/api/cve_refresh_settings.py:140
 msgid "Refresh interval must be at least 1 hour"
 msgstr "Refresh interval must be at least 1 hour"
 
-#: backend/api/cve_refresh_settings.py:133
+#: backend/api/cve_refresh_settings.py:142
 msgid "Refresh interval cannot exceed 168 hours (1 week)"
 msgstr "Refresh interval cannot exceed 168 hours (1 week)"
 
-#: backend/api/cve_refresh_settings.py:144
-#: backend/api/cve_refresh_settings.py:395
+#: backend/api/cve_refresh_settings.py:153
+#: backend/api/cve_refresh_settings.py:488
 #, python-format
 msgid "Invalid CVE source: %s"
 msgstr "Invalid CVE source: %s"
 
-#: backend/api/cve_refresh_settings.py:236
+#: backend/api/cve_refresh_settings.py:266
 #, python-format
 msgid "Failed to retrieve CVE refresh settings: %s"
 msgstr "Failed to retrieve CVE refresh settings: %s"
 
-#: backend/api/cve_refresh_settings.py:303
+#: backend/api/cve_refresh_settings.py:327
 #, python-format
 msgid "Failed to update CVE refresh settings: %s"
 msgstr "Failed to update CVE refresh settings: %s"
 
-#: backend/api/cve_refresh_settings.py:320
+#: backend/api/cve_refresh_settings.py:344
 #, python-format
 msgid "Failed to retrieve CVE database statistics: %s"
 msgstr "Failed to retrieve CVE database statistics: %s"
 
-#: backend/api/cve_refresh_settings.py:335
+#: backend/api/cve_refresh_settings.py:359
 msgid "Limit must be between 1 and 100"
 msgstr "Limit must be between 1 and 100"
 
-#: backend/api/cve_refresh_settings.py:358
+#: backend/api/cve_refresh_settings.py:382
 #, python-format
 msgid "Failed to retrieve CVE ingestion history: %s"
 msgstr "Failed to retrieve CVE ingestion history: %s"
 
-#: backend/api/cve_refresh_settings.py:451
+#: backend/api/cve_refresh_settings.py:417
 #, python-format
 msgid "Source %(source)s failed: %(error)s"
 msgstr "Source %(source)s failed: %(error)s"
 
-#: backend/api/cve_refresh_settings.py:468
+#: backend/api/cve_refresh_settings.py:500
 #, python-format
 msgid "CVE refresh failed: %s"
 msgstr "CVE refresh failed: %s"
 
-#: backend/api/cve_refresh_settings.py:473
+#: backend/api/cve_refresh_settings.py:505
 #, python-format
 msgid "Failed to trigger CVE refresh: %s"
 msgstr "Failed to trigger CVE refresh: %s"
 
 # Secret deployment messages
-#: backend/api/cve_refresh_settings.py:511
+#: backend/api/cve_refresh_settings.py:543
 msgid "NVD API key cleared successfully"
 msgstr "NVD API key cleared successfully"
 
-#: backend/api/cve_refresh_settings.py:517
+#: backend/api/cve_refresh_settings.py:549
 msgid "Failed to clear NVD API key"
 msgstr "Failed to clear NVD API key"
 
@@ -3030,7 +3030,7 @@ msgstr "Failed to delete default repository: %s"
 
 # Pro+ feature gate messages
 #: backend/api/child_host_crud.py:70
-#: backend/api/child_host_virtualization.py:65
+#: backend/api/child_host_virtualization.py:68
 #: backend/api/child_host_virtualization_status.py:38
 #: backend/api/child_host_virtualization_enable.py:40
 msgid ""
@@ -3064,29 +3064,29 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "Distribution deleted"
 
-#: backend/api/message_handlers_core.py:66
+#: backend/api/message_handlers_core.py:67
 msgid "Agent authentication failed: invalid host token"
 msgstr "Agent authentication failed: invalid host token"
 
-#: backend/api/message_handlers_core.py:75
+#: backend/api/message_handlers_core.py:76
 msgid "Host with token is not registered. Please re-register."
 msgstr "Host with token is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:96
+#: backend/api/message_handlers_core.py:97
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Agent authentication failed: invalid host ID"
 
-#: backend/api/message_handlers_core.py:105
+#: backend/api/message_handlers_core.py:106
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "Host with ID %s is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:161
+#: backend/api/message_handlers_core.py:162
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "Agent session refused: it did not prove it is this host"
 
-#: backend/api/message_handlers_core.py:175
+#: backend/api/message_handlers_core.py:176
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3094,24 +3094,24 @@ msgstr ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
 
-#: backend/api/message_handlers_core.py:204
+#: backend/api/message_handlers_core.py:205
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "Agent session refused: client certificate %s"
 
-#: backend/api/message_handlers_core.py:356 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "Host registration pending approval"
 
-#: backend/api/message_handlers_core.py:470
+#: backend/api/message_handlers_core.py:471
 msgid "Host auto-approved via child host creation"
 msgstr "Host auto-approved via child host creation"
 
-#: backend/api/message_handlers_core.py:594
+#: backend/api/message_handlers_core.py:595
 msgid "Agent registered and connected successfully"
 msgstr "Agent registered and connected successfully"
 
-#: backend/api/message_handlers_core.py:976
+#: backend/api/message_handlers_core.py:986
 msgid "Failed to process heartbeat"
 msgstr "Failed to process heartbeat"
 
@@ -3153,50 +3153,50 @@ msgid "Unknown OS family: %s"
 msgstr "Unknown OS family: %s"
 
 # LXD Container Management strings
-#: backend/api/child_host_virtualization.py:172
+#: backend/api/child_host_virtualization.py:175
 #: backend/api/child_host_virtualization_enable.py:150
 msgid "WSL is only supported on Windows hosts"
 msgstr "WSL is only supported on Windows hosts"
 
 # KVM/libvirt Virtual Machine Management strings
-#: backend/api/child_host_virtualization.py:178
+#: backend/api/child_host_virtualization.py:181
 #: backend/api/error_constants.py:97
 msgid "KVM is only supported on Linux hosts"
 msgstr "KVM is only supported on Linux hosts"
 
-#: backend/api/child_host_virtualization.py:187
+#: backend/api/child_host_virtualization.py:190
 msgid "Container name is required for LXD containers"
 msgstr "Container name is required for LXD containers"
 
-#: backend/api/child_host_virtualization.py:191
+#: backend/api/child_host_virtualization.py:194
 msgid "VM name is required for VMM virtual machines"
 msgstr "VM name is required for VMM virtual machines"
 
-#: backend/api/child_host_virtualization.py:195
+#: backend/api/child_host_virtualization.py:198
 msgid "VM name is required for KVM virtual machines"
 msgstr "VM name is required for KVM virtual machines"
 
-#: backend/api/child_host_virtualization.py:199
+#: backend/api/child_host_virtualization.py:202
 msgid "VM name is required for bhyve virtual machines"
 msgstr "VM name is required for bhyve virtual machines"
 
-#: backend/api/child_host_virtualization.py:527
+#: backend/api/child_host_virtualization.py:526
 msgid ""
 "Agent must be running with administrator privileges to create child hosts"
 msgstr ""
 "Agent must be running with administrator privileges to create child hosts"
 
-#: backend/api/child_host_virtualization.py:549
+#: backend/api/child_host_virtualization.py:548
 #, python-format
 msgid "A child host named '%s' already exists on this host"
 msgstr "A child host named '%s' already exists on this host"
 
-#: backend/api/child_host_virtualization.py:632
+#: backend/api/child_host_virtualization.py:631
 #, python-format
 msgid "Child host creation requested: %(child_name)s (%(distribution)s)"
 msgstr "Child host creation requested: %(child_name)s (%(distribution)s)"
 
-#: backend/api/child_host_virtualization.py:655
+#: backend/api/child_host_virtualization.py:654
 msgid ""
 "Child host creation requested. This may take several minutes. The host will "
 "be automatically approved when it connects."
@@ -3204,7 +3204,7 @@ msgstr ""
 "Child host creation requested. This may take several minutes. The host will "
 "be automatically approved when it connects."
 
-#: backend/api/child_host_virtualization.py:660
+#: backend/api/child_host_virtualization.py:659
 msgid "Child host creation requested. This may take several minutes."
 msgstr "Child host creation requested. This may take several minutes."
 
@@ -3439,7 +3439,7 @@ msgstr ""
 msgid "Graylog attachment command queued successfully"
 msgstr "Graylog attachment command queued successfully"
 
-#: backend/api/backups_clone.py:54
+#: backend/api/backups_clone.py:56
 msgid ""
 "Cloning to a virtual machine needs the Enterprise backup operations and "
 "virtualization engines"
@@ -3447,43 +3447,43 @@ msgstr ""
 "Cloning to a virtual machine needs the Enterprise backup operations and "
 "virtualization engines"
 
-#: backend/api/backups_clone.py:56
+#: backend/api/backups_clone.py:58
 msgid "This host is not backed up to a storage host"
 msgstr "This host is not backed up to a storage host"
 
-#: backend/api/backups_clone.py:57
+#: backend/api/backups_clone.py:59
 msgid "The storage host has not taken this host's backup settings yet"
 msgstr "The storage host has not taken this host's backup settings yet"
 
-#: backend/api/backups_clone.py:59
-msgid ""
-"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
-msgstr ""
-"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
-
 #: backend/api/backups_clone.py:61
 msgid ""
-"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
+"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
 msgstr ""
-"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
+"Only an Ubuntu host's snapshot can be cloned to a virtual machine for now"
 
 #: backend/api/backups_clone.py:63
 msgid ""
-"This host's backups are encrypted to the escrow key, which SysManage never "
-"holds: it cannot read them to clone"
+"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
 msgstr ""
-"This host's backups are encrypted to the escrow key, which SysManage never "
-"holds: it cannot read them to clone"
+"Only an x86_64 host's snapshot can be cloned to a virtual machine for now"
 
 #: backend/api/backups_clone.py:65
 msgid ""
+"This host's backups are encrypted to the escrow key, which SysManage never "
+"holds: it cannot read them to clone"
+msgstr ""
+"This host's backups are encrypted to the escrow key, which SysManage never "
+"holds: it cannot read them to clone"
+
+#: backend/api/backups_clone.py:67
+msgid ""
 "The host's backup target must serve restate-proxy: the new VM's installer "
 "reads the snapshot through it"
 msgstr ""
 "The host's backup target must serve restate-proxy: the new VM's installer "
 "reads the snapshot through it"
 
-#: backend/api/backups_clone.py:67
+#: backend/api/backups_clone.py:69
 msgid ""
 "The storage host's restate cannot make a virtual machine from a snapshot; "
 "upgrade restate to 3.5.0.2 or later"
@@ -3491,27 +3491,27 @@ msgstr ""
 "The storage host's restate cannot make a virtual machine from a snapshot; "
 "upgrade restate to 3.5.0.2 or later"
 
-#: backend/api/backups_clone.py:69
+#: backend/api/backups_clone.py:71
 msgid "That snapshot is not one this host's repository holds"
 msgstr "That snapshot is not one this host's repository holds"
 
-#: backend/api/backups_clone.py:71
+#: backend/api/backups_clone.py:73
 msgid "A host or virtual machine of that name already exists"
 msgstr "A host or virtual machine of that name already exists"
 
-#: backend/api/backups_clone.py:183
+#: backend/api/backups_clone.py:187
 msgid "This clone request has expired; ask for the clone again"
 msgstr "This clone request has expired; ask for the clone again"
 
-#: backend/api/backups_clone.py:184
+#: backend/api/backups_clone.py:188
 msgid "This clone request has already been decided"
 msgstr "This clone request has already been decided"
 
-#: backend/api/backups_clone.py:185
+#: backend/api/backups_clone.py:189
 msgid "A clone you asked for must be approved by someone else"
 msgstr "A clone you asked for must be approved by someone else"
 
-#: backend/api/backups_clone.py:186
+#: backend/api/backups_clone.py:190
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "Only the person who asked for this clone can withdraw it"
 
@@ -5668,27 +5668,27 @@ msgstr ""
 "The old host has no active wired network interface with an address to boot "
 "from the network"
 
-#: backend/api/backups_recovery.py:160
+#: backend/api/backups_recovery.py:163
 msgid "Confirm that every file of the host restored onto is replaced"
 msgstr "Confirm that every file of the host restored onto is replaced"
 
-#: backend/api/backups_recovery.py:282 backend/api/backups_recovery.py:285
+#: backend/api/backups_recovery.py:291 backend/api/backups_recovery.py:294
 msgid "Recovery not found"
 msgstr "Recovery not found"
 
-#: backend/api/backups_recovery.py:289
+#: backend/api/backups_recovery.py:298
 msgid "This recovery has already ended"
 msgstr "This recovery has already ended"
 
-#: backend/api/backups_recovery.py:317
+#: backend/api/backups_recovery.py:326
 msgid "This rebuild request has expired; ask for the rebuild again"
 msgstr "This rebuild request has expired; ask for the rebuild again"
 
-#: backend/api/backups_recovery.py:318
+#: backend/api/backups_recovery.py:327
 msgid "A rebuild you asked for must be approved by someone else"
 msgstr "A rebuild you asked for must be approved by someone else"
 
-#: backend/api/backups_recovery.py:319
+#: backend/api/backups_recovery.py:328
 msgid "Only the person who asked for this rebuild can withdraw it"
 msgstr "Only the person who asked for this rebuild can withdraw it"
 
@@ -6581,7 +6581,7 @@ msgstr "This off-site copy has no secret in OpenBAO"
 #: backend/services/backup_keys_read.py:65
 #: backend/services/backup_keys_read.py:74
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:322
+#: backend/services/backup_breakglass.py:325
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "This backup key belongs to another tenant and cannot be released"
 
@@ -6875,15 +6875,32 @@ msgstr "Choose at least one host to scan"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "At most 500 hosts can be scanned in one request"
 
-#: backend/services/backup_clone.py:394
+#: backend/services/backup_clone.py:406
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installing from the snapshot of %s"
 
-#: backend/services/backup_clone.py:550
+#: backend/services/backup_clone.py:533
+msgid ""
+"The installer seed has no restore step that the network choice can be "
+"applied to; nothing was installed"
+msgstr ""
+"The installer seed has no restore step that the network choice can be "
+"applied to; nothing was installed"
+
+#: backend/services/backup_clone.py:578
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed written; %(name)s is being installed on %(hypervisor)s"
+
+#: backend/services/backup_clone.py:635
+#, python-format
+msgid "Enrolled as a new host: %s"
+msgstr "Enrolled as a new host: %s"
+
+#: backend/services/backup_clone.py:639
+msgid "Installed and started; waiting for the new host to enroll"
+msgstr "Installed and started; waiting for the new host to enroll"
 
 #: backend/services/cloud_backup_secrets.py:88
 msgid "Enter the Apple ID password"
@@ -7099,58 +7116,58 @@ msgid ""
 msgstr ""
 "Neither host has a file watch list assigned, so there is nothing to compare."
 
-#: backend/services/backup_breakglass.py:181
+#: backend/services/backup_breakglass.py:184
 #, python-format
 msgid "gpg failed: %s"
 msgstr "gpg failed: %s"
 
-#: backend/services/backup_breakglass.py:199
+#: backend/services/backup_breakglass.py:202
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "gpg is not installed on the SysManage server; install GnuPG"
 
-#: backend/services/backup_breakglass.py:209
-#: backend/services/backup_breakglass.py:232
+#: backend/services/backup_breakglass.py:212
+#: backend/services/backup_breakglass.py:235
 msgid "gpg could not read that public key"
 msgstr "gpg could not read that public key"
 
-#: backend/services/backup_breakglass.py:217
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:220
+#: backend/services/backup_breakglass.py:227
 msgid "Paste one armored OpenPGP public key"
 msgstr "Paste one armored OpenPGP public key"
 
-#: backend/services/backup_breakglass.py:221
+#: backend/services/backup_breakglass.py:224
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:241
+#: backend/services/backup_breakglass.py:244
 msgid "Paste exactly one public key, not several"
 msgstr "Paste exactly one public key, not several"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:247
 msgid "That key is expired, revoked or not valid"
 msgstr "That key is expired, revoked or not valid"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:250
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr "That key cannot encrypt (it has no usable encryption key)"
 
-#: backend/services/backup_breakglass.py:264
+#: backend/services/backup_breakglass.py:267
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr "Say why the keys are exported, in %(min)d to %(max)d characters"
 
-#: backend/services/backup_breakglass.py:328
-#: backend/services/backup_breakglass.py:349
+#: backend/services/backup_breakglass.py:331
+#: backend/services/backup_breakglass.py:352
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr "OpenBAO does not hold every backup key of %s; nothing was exported"
 
-#: backend/services/backup_breakglass.py:476
+#: backend/services/backup_breakglass.py:479
 msgid "gpg did not seal the key export"
 msgstr "gpg did not seal the key export"
 
-#: backend/services/backup_breakglass.py:487
+#: backend/services/backup_breakglass.py:490
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "None of the chosen hosts has encrypted backups"
 
@@ -7412,17 +7429,17 @@ msgstr "drive present but no readable disc inserted"
 msgid "no ISO filesystem on device (fstype=%s)"
 msgstr "no ISO filesystem on device (fstype=%s)"
 
-#: backend/services/audit_service.py:309
+#: backend/services/audit_service.py:317
 #, python-brace-format
 msgid "Created {entity_type} '{entity_name}'"
 msgstr "Created {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:357
+#: backend/services/audit_service.py:365
 #, python-brace-format
 msgid "Updated {entity_type} '{entity_name}'"
 msgstr "Updated {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:405
+#: backend/services/audit_service.py:413
 #, python-brace-format
 msgid "Deleted {entity_type} '{entity_name}'"
 msgstr "Deleted {entity_type} '{entity_name}'"

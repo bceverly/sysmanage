@@ -29,6 +29,7 @@ from backend.services import backup_jobs as jobs
 from backend.services import backup_pxe as pxe
 from backend.services import backup_readiness as readiness
 from backend.services import backup_recovery as recovery
+from backend.services import backup_seed_network as seed_network
 from tests.services.test_backup_clone import (  # noqa: F401  pylint: disable=unused-import
     SEED,
     VM,
@@ -221,7 +222,12 @@ def test_a_dead_host_is_rebuilt_as_itself_over_pxe(session, sent, engs, plans):
     rec = session.get(models.BackupRecovery, uuid.UUID(out["recovery_id"]))
     assert rec.state == "waiting_boot" and plans == []  # no VM
     template = session.query(models.ProvisioningTemplate).one()
-    assert template.body == SEED
+    # Another machine: it keeps the network its installer gave it.
+    assert template.body == seed_network.apply(SEED, True)
+    assert (
+        json.loads(session.get(models.BackupRun, rec.run_id).parameters)["keep_network"]
+        is True
+    )
     row = session.get(models.HostInstallAssignment, rec.assignment_id)
     assert row.mac_address == MAC and row.finish_template_id == template.id
     run = session.get(models.BackupRun, rec.run_id)
@@ -257,6 +263,30 @@ async def test_a_live_host_is_not_rebuilt_as_itself_on_another_machine(
     _result(session, s.nas.id, out["id"], s.policy, "clone",
             result={"status": "ok", "clone": {"seed": SEED, "vm": None, "target": "metal"}})  # fmt: skip
     assert [c[0] for c in sent if c[1] == "reboot_system"] == [str(s.host.id)]
+    # Its own machine: the snapshot's own network settings come back.
+    rec = session.get(models.BackupRecovery, uuid.UUID(out["recovery_id"]))
+    assert recovery.options(rec)["keep_network"] is False
+    template = session.query(models.ProvisioningTemplate).one()
+    assert "--exclude /etc/netplan" not in template.body
+
+
+def test_the_operator_chooses_whose_network_a_rebuild_keeps(session, sent, engs):
+    s = _lab(session)
+    s.host.last_access = jobs.now()
+    session.commit()
+    _nic(session, s.host, MAC)
+    source = _source(session)
+    out = rec_api.rebuild_host(str(s.host.id), _rebuild_body(s, source, keep_network=True),
+                               session, CAROL)  # fmt: skip
+    _result(session, s.nas.id, out["id"], s.policy, "clone",
+            result={"status": "ok", "clone": {"seed": SEED, "vm": None, "target": "metal"}})  # fmt: skip
+    rec = session.get(models.BackupRecovery, uuid.UUID(out["recovery_id"]))
+    assert recovery.options(rec)["keep_network"] is True
+    body = session.query(models.ProvisioningTemplate).one().body
+    assert body == seed_network.apply(SEED, True)
+    audit = session.query(models.AuditLog).filter(
+        models.AuditLog.description == "Rebuild over PXE started").one()  # fmt: skip
+    assert audit.details["keep_network"] is True
 
 
 @pytest.mark.asyncio

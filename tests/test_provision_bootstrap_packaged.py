@@ -129,3 +129,48 @@ class TestLocalApply:
     def test_bad_identifier_is_refused(self, boot, tmp_path):
         with pytest.raises(SystemExit):
             boot._provisioner_sql(_args(tmp_path, provisioner_user='x"; DROP'), "pw")
+
+
+class TestRerun:
+    """A re-run without --provisioner-password keeps the stored password: a
+    new one would leave every existing tenant's OpenBAO database connection
+    holding the old one (2026-12-04)."""
+
+    def _stored(self, boot, monkeypatch, status, data):
+        calls = []
+
+        def fake_bao(_addr, _token, method, path, payload=None):
+            calls.append((method, path))
+            return status, {"data": {"data": data}}
+
+        monkeypatch.setattr(boot, "_bao", fake_bao)
+        return calls
+
+    def test_the_stored_password_is_kept(self, boot, monkeypatch):
+        calls = self._stored(
+            boot, monkeypatch, 200, {"user": "sysmanage_provisioner", "password": "old"}
+        )
+        found = boot._existing_provisioner_password(
+            "http://bao", "t", "secret", "sysmanage_provisioner"
+        )
+        assert found == "old"
+        assert calls == [("GET", "secret/data/sysmanage/provisioner")]
+
+    @pytest.mark.parametrize(
+        "status,data",
+        [
+            (404, {}),
+            (200, {"user": "another_role", "password": "old"}),
+            (200, {"user": "sysmanage_provisioner"}),
+        ],
+    )
+    def test_nothing_stored_for_this_role_makes_a_new_one(
+        self, boot, monkeypatch, status, data
+    ):
+        self._stored(boot, monkeypatch, status, data)
+        assert (
+            boot._existing_provisioner_password(
+                "http://bao", "t", "secret", "sysmanage_provisioner"
+            )
+            is None
+        )

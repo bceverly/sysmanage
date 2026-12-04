@@ -27,6 +27,7 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { getRebuildOptions, rebuildHost, RebuildOptions } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
+import KeepNetworkField from './KeepNetworkField';
 import RecoverySheet, { sheetColumn } from './RecoverySheet';
 import SourceActionFields, { SourceAction } from './SourceActionFields';
 
@@ -44,6 +45,9 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
   const [mac, setMac] = useState('');
   const [name, setName] = useState('');
   const [after, setAfter] = useState<SourceAction>({ action: 'leave', wipeSourceId: '' });
+  // Unless the operator chose: the snapshot's own network for the host
+  // rebuilt as itself onto its own machine, the installer's anywhere else.
+  const [keepChoice, setKeepChoice] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -59,13 +63,15 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
   }, [hostId, fqdn, t]);
 
   const machine = options?.machines?.find((m) => m.mac === mac.toLowerCase());
+  const ownMachine = !!options?.own_mac && mac.toLowerCase() === options.own_mac.toLowerCase();
+  const keepNetwork = keepChoice ?? !(identity === 'keep' && ownMachine);
   const start = async () => {
     setError(null);
     try {
       const answer = await rebuildHost(hostId, {
         snapshot, install_source_id: source, mac: mac.toLowerCase(), identity,
         name: identity === 'new' ? name : null, source_action: identity === 'new' ? after.action : 'leave',
-        wipe_source_id: after.wipeSourceId || null,
+        wipe_source_id: after.wipeSourceId || null, keep_network: keepNetwork,
       });
       setDone(answer.status === 'awaiting_approval'
         ? t('backups.rebuild.held', 'The rebuild waits for a second person with the Restore Files role to approve it.')
@@ -124,6 +130,7 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
                 : t('backups.rebuild.sourceHelp', 'The Ubuntu Server release the snapshot was taken on.')}>
               {(options.install_sources ?? []).map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
             </TextField>
+            <KeepNetworkField checked={keepNetwork} onChange={setKeepChoice} installed />
             {identity === 'new' && (
               <>
                 <TextField label={t('backups.clone.name', 'Name of the new host')} value={name}

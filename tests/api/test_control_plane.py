@@ -307,6 +307,33 @@ def test_delete_tenant_happy_path(real_engine, db_session):
     assert kwargs["drop_database"] is True
 
 
+def test_delete_tenant_whose_database_stays_is_a_failure(real_engine, db_session):
+    """Lab, 2026-12-02: the tenant's database was left behind and the delete
+    still answered 200.  Now it fails, audited, naming why."""
+    client = _engine_client(db_session, real_engine)
+    _, tenant_id = _make_user_and_tenant(client)  # slug "acme"
+    summary = {
+        "openbao_removed": True,
+        "database_dropped": False,
+        "registry_removed": False,
+        "errors": ["drop database tenant_acme: GRANT pg_signal_backend TO prov"],
+    }
+    with patch.object(real_engine, "_require_provision_admin"), patch.object(
+        real_engine, "_audit_delete"
+    ) as audit, patch(
+        "backend.services.tenant_orchestration.deprovision_tenant",
+        return_value=summary,
+    ):
+        resp = client.request(
+            "DELETE",
+            f"/api/v1/control-plane/tenants/{tenant_id}",
+            json={"confirm": "acme", "drop_database": True},
+        )
+    assert resp.status_code == 502
+    assert "GRANT pg_signal_backend TO prov" in resp.json()["detail"]
+    assert audit.call_args.kwargs["success"] is False
+
+
 def test_delete_tenant_unknown_returns_404(real_engine, db_session):
     client = _engine_client(db_session, real_engine)
     with patch.object(real_engine, "_require_provision_admin"):

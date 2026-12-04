@@ -38,6 +38,8 @@ export interface RestoreToRequest {
   source_action: 'leave' | 'shutdown';
   acknowledge_unsigned: boolean;
   acknowledge_overwrite: boolean;
+  /** The host restored onto keeps its own network settings, not the snapshot's. */
+  keep_network: boolean;
 }
 
 /** Started (``recovery_id``), or held for a second approver. */
@@ -80,6 +82,8 @@ export interface RebuildRequest {
   name?: string | null;
   source_action: 'leave' | 'shutdown' | 'wipe';
   wipe_source_id?: string | null;
+  /** The machine keeps the network its installer gave it, not the snapshot's. */
+  keep_network: boolean;
 }
 
 export interface DrillCheck {
@@ -106,6 +110,7 @@ export interface Recovery {
   message: string | null;
   result: { passed: boolean; checks: DrillCheck[] } | null;
   mac: string | null;
+  keep_network?: boolean | null;
   requested_by: string;
   approved_by: string | null;
   created_at: string | null;

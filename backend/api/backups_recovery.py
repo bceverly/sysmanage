@@ -113,6 +113,8 @@ class RestoreToBody(BaseModel):
     acknowledge_unsigned: bool = False
     # Every file of the target is replaced by the snapshot's: say so.
     acknowledge_overwrite: bool = False
+    # The target keeps its own network settings, not the snapshot's.
+    keep_network: bool = True
 
 
 @router.get("/host/{host_id}/backups/restore-to")
@@ -139,7 +141,8 @@ def _start_transfer(
         "Restore onto another host started",
         {"recovery_id": str(rec.id), "approved_by": approved_by,
          **{k: body.get(k) for k in ("snapshot", "target_host_id", "packages", "reboot",
-                                     "source_action")}},
+                                     "source_action")},
+         "keep_network": transfer.keep_network(body)},
     )  # fmt: skip
     db.commit()
     return {"id": str(rec.run_id), "recovery_id": str(rec.id), "status": rec.state}
@@ -187,6 +190,9 @@ class RebuildBody(BaseModel):
     name: Optional[str] = Field(default=None, pattern=_NAME)
     source_action: Literal["leave", "shutdown", "wipe"] = "leave"
     wipe_source_id: Optional[str] = Field(default=None, max_length=64)
+    # The machine keeps the network its installer gave it, not the
+    # snapshot's; unset: yes, unless the host is rebuilt onto its own machine.
+    keep_network: Optional[bool] = None
 
 
 @router.get("/host/{host_id}/backups/rebuild")
@@ -216,7 +222,8 @@ def _start_rebuild(
         else "Migration to new hardware started",
         {"recovery_id": str(rec.id), "approved_by": approved_by,
          **{k: body.get(k) for k in ("snapshot", "mac", "identity", "name",
-                                     "install_source_id", "source_action")}},
+                                     "install_source_id", "source_action")},
+         "keep_network": pxe.keep_network(db, host, body)},
     )  # fmt: skip
     db.commit()
     return {"id": str(rec.run_id), "recovery_id": str(rec.id), "status": rec.state}
@@ -236,6 +243,8 @@ def rebuild_host(
         raise _refuse("name_taken")
     if body.identity == "keep":
         payload["source_action"] = recovery.LEAVE
+    # Settled now, so an approver sees (and approves) what will be done.
+    payload["keep_network"] = pxe.keep_network(db, host, payload)
     _source_action_roles(
         current_user, payload["source_action"], body.wipe_source_id, db, host
     )

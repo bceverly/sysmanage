@@ -5,8 +5,8 @@
 /**
  * Restore to another host (ROADMAP 27.2, Community): the host's whole
  * snapshot restored onto a replacement the operator built and enrolled by
- * hand.  The replacement keeps its own name, identity and network; it
- * reboots and reports in, and only then is this host left or shut down.
+ * hand.  The replacement keeps its own name and identity, and its own
+ * network unless the operator chooses the snapshot's; it reboots and reports in, and only then is this host left or shut down.
  * Building the replacement, PXE and migrations are Enterprise.
  */
 
@@ -29,6 +29,7 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { getRestoreToOptions, restoreToHost, RestoreToOptions } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
+import KeepNetworkField from './KeepNetworkField';
 import RecoverySheet, { sheetColumn } from './RecoverySheet';
 
 const RestoreToHostDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => void; onStarted?: () => void }> = ({
@@ -44,6 +45,8 @@ const RestoreToHostDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
   const [shutdown, setShutdown] = useState(false);
   const [unsigned, setUnsigned] = useState(false);
   const [overwrite, setOverwrite] = useState(false);
+  // Another machine: its own network, not the snapshot's, unless chosen.
+  const [keepNetwork, setKeepNetwork] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -61,7 +64,7 @@ const RestoreToHostDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
       const answer = await restoreToHost(hostId, {
         snapshot, target_host_id: onto, packages, reboot: reboot && !target?.boot_unlock,
         source_action: shutdown ? 'shutdown' : 'leave', acknowledge_unsigned: unsigned,
-        acknowledge_overwrite: overwrite,
+        acknowledge_overwrite: overwrite, keep_network: keepNetwork,
       });
       setDone(answer.status === 'awaiting_approval'
         ? t('backups.restoreTo.held', 'The restore waits for a second person with the Restore Files role to approve it.')
@@ -77,7 +80,7 @@ const RestoreToHostDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
       <DialogTitle>{t('backups.restoreTo.title', 'Restore {{host}} to another host', { host: fqdn })}</DialogTitle>
       <DialogContent>
         <Typography variant="body2" sx={{ mb: 2 }}>
-          {t('backups.restoreTo.help', 'The whole snapshot is restored onto a host you built and enrolled. That host keeps its own name, identity and network settings, and the packages the snapshot had are put back at their versions. Nothing is done to this host until the other one has restored the snapshot and reported in again.')}
+          {t('backups.restoreTo.help', 'The whole snapshot is restored onto a host you built and enrolled. That host keeps its own name and identity, and the packages the snapshot had are put back at their versions. Nothing is done to this host until the other one has restored the snapshot and reported in again.')}
         </Typography>
         {!enterprise && (
           <Alert severity="info" sx={{ mb: 2 }}>
@@ -106,6 +109,7 @@ const RestoreToHostDialog: React.FC<{ hostId: string; fqdn: string; onClose: () 
             )}
             <FormControlLabel control={<Checkbox checked={packages} onChange={(e) => setPackages(e.target.checked)} />}
               label={t('backups.restoreTo.packages', 'Put back the snapshot\'s packages at their versions')} />
+            <KeepNetworkField checked={keepNetwork} onChange={setKeepNetwork} />
             <FormControlLabel control={<Checkbox checked={reboot && !target?.boot_unlock} disabled={!!target?.boot_unlock}
               onChange={(e) => setReboot(e.target.checked)} />}
               label={target?.boot_unlock

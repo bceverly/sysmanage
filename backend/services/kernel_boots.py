@@ -25,6 +25,7 @@ No cleanup runs while the running kernel itself is not proven (the host
 just booted it): there is no known-good kernel to fall back on yet.
 """
 
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -121,6 +122,18 @@ def running_kernel(db: Session, host) -> Optional[str]:
     return row.kernel_release if row else None
 
 
+def reported_running(host) -> Optional[str]:
+    """The kernel the host's own OS report says it runs, if it said."""
+    details = host.os_details
+    if isinstance(details, str):
+        try:
+            details = json.loads(details)
+        except ValueError:
+            return None
+    value = details.get("kernel_release") if isinstance(details, dict) else None
+    return str(value) if value else None
+
+
 def protected(
     db: Session, host, installed: Iterable[str]
 ) -> Tuple[Optional[str], List[Dict[str, Any]]]:
@@ -131,6 +144,13 @@ def protected(
     if current is None:
         return "unknown_running_kernel", []
     if current.proven_at is None:
+        return "running_kernel_not_proven", []
+    reported = reported_running(host)
+    if reported and reported != current.kernel_release:
+        # The host reports a kernel its boot history has not seen yet: it has
+        # rebooted and the heartbeat carrying the new boot is still to come.
+        # Judged by the old boot, a cleanup ran one minute into an unproven
+        # kernel (lab, 2026-12-04: autoupd-lab3 on 7.3.0-10).
         return "running_kernel_not_proven", []
     installed = sorted(set(installed or []), key=version_key, reverse=True)
     keep: Dict[str, str] = {current.kernel_release: "running"}

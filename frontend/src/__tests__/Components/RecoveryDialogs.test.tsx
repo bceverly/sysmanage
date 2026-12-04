@@ -70,9 +70,27 @@ test("a restore onto another host needs a target and the overwrite confirmation"
   await waitFor(() => expect(restoreToHost).toHaveBeenCalledWith("h1", {
     snapshot: "20261201T030000Z", target_host_id: "h2", packages: true, reboot: true,
     source_action: "shutdown", acknowledge_unsigned: false, acknowledge_overwrite: true,
+    keep_network: true,
   }));
   expect(await screen.findByText(/The restore has started/)).toBeInTheDocument();
   expect(screen.getAllByText("web02.lan").length).toBeGreaterThan(0);
+});
+
+test("the host restored onto can take the snapshot's network settings instead", async () => {
+  render(<RestoreToHostButton hostId="h1" fqdn="web01.lan" />);
+  fireEvent.click(screen.getByRole("button", { name: "Restore to another host" }));
+  const start = await screen.findByRole("button", { name: "Restore" });
+  fireEvent.mouseDown(screen.getByLabelText("Host to restore onto"));
+  fireEvent.click(await screen.findByRole("option", { name: "web02.lan" }));
+  const keep = screen.getByLabelText(/Keep the network settings of the host restored onto/);
+  expect(keep).toBeChecked();
+  expect(screen.getByText(/including any fixed address the old host had/)).toBeInTheDocument();
+  fireEvent.click(keep);
+  fireEvent.click(screen.getByLabelText(/every file of the host restored onto is replaced/));
+  await waitFor(() => expect(start).not.toBeDisabled());
+  fireEvent.click(start);
+  await waitFor(() => expect(restoreToHost).toHaveBeenCalledWith("h1",
+    expect.objectContaining({ keep_network: false })));
 });
 
 test("without Enterprise the restore dialog says what needs it", async () => {
@@ -91,7 +109,26 @@ test("a dead host is rebuilt as itself onto its own machine by default", async (
   await waitFor(() => expect(rebuildHost).toHaveBeenCalledWith("h1", {
     snapshot: "20261201T030000Z", install_source_id: "s1", mac: "aa:bb:cc:dd:ee:01",
     identity: "keep", name: null, source_action: "leave", wipe_source_id: null,
+    keep_network: false,
   }));
+});
+
+test("a rebuild onto another machine keeps that machine's network unless told not to", async () => {
+  render(<RebuildButton hostId="h1" fqdn="web01.lan" />);
+  fireEvent.click(screen.getByRole("button", { name: "Rebuild over PXE" }));
+  const start = await screen.findByRole("button", { name: "Rebuild" });
+  await waitFor(() => expect(start).not.toBeDisabled());
+  const keep = screen.getByLabelText(/Keep the network settings the installer sets up/);
+  expect(keep).not.toBeChecked(); // its own machine: the snapshot's network
+  fireEvent.change(screen.getByLabelText("Or its MAC address"), { target: { value: "00:1b:21:aa:bb:cc" } });
+  await waitFor(() => expect(keep).toBeChecked());
+  fireEvent.click(keep); // the operator's choice sticks
+  fireEvent.change(screen.getByLabelText("Or its MAC address"), { target: { value: "aa:bb:cc:dd:ee:01" } });
+  expect(keep).not.toBeChecked();
+  fireEvent.click(keep);
+  fireEvent.click(start);
+  await waitFor(() => expect(rebuildHost).toHaveBeenCalledWith("h1",
+    expect.objectContaining({ mac: "aa:bb:cc:dd:ee:01", keep_network: true })));
 });
 
 test("no rebuild button without the provisioning engine", () => {

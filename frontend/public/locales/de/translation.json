@@ -6618,7 +6618,7 @@
       "enterpriseNote": "Einen neuen Host für den Snapshot aufzubauen, der Neuaufbau über PXE und Migrationen erfordern SysManage Enterprise.",
       "failed": "Die Wiederherstellung konnte nicht gestartet werden.",
       "held": "Die Wiederherstellung wartet auf die Freigabe durch eine zweite Person mit der Rolle Dateien wiederherstellen.",
-      "help": "Der gesamte Snapshot wird auf einem Host wiederhergestellt, den Sie aufgebaut und angemeldet haben. Dieser Host behält seinen eigenen Namen, seine Identität und seine Netzwerkeinstellungen, und die Pakete aus dem Snapshot werden in ihren Versionen wieder eingespielt. An diesem Host wird nichts verändert, bis der andere Host den Snapshot wiederhergestellt und sich erneut gemeldet hat.",
+      "help": "Der gesamte Snapshot wird auf einem Host wiederhergestellt, den Sie aufgebaut und registriert haben. Dieser Host behält seinen eigenen Namen und seine Identität, und die Pakete aus dem Snapshot werden in ihren Versionen wieder eingespielt. An diesem Host wird nichts geändert, bis der andere den Snapshot wiederhergestellt und sich erneut gemeldet hat.",
       "loadFailed": "Was wiederhergestellt werden kann, konnte nicht geladen werden.",
       "noReboot": "Danach neu starten (nicht verfügbar: Seine Festplatte fragt beim Start nach einer Passphrase)",
       "noTarget": "Es ist kein anderer aktiver Linux-Host derselben Distribution mit privilegiertem Agenten angemeldet.",
@@ -6668,6 +6668,11 @@
       "overview": "Übersicht",
       "restores": "Wiederherstellungen",
       "storage": "Speicher"
+    },
+    "keepNetwork": {
+      "help": "Wenn Sie dieses Kästchen deaktivieren, werden auch die Netzwerkeinstellungen des Snapshots wiederhergestellt, einschließlich einer festen Adresse, die der alte Host hatte.",
+      "installed": "Die vom Installationsprogramm eingerichteten Netzwerkeinstellungen behalten, nicht die des Snapshots",
+      "onto": "Die Netzwerkeinstellungen des Ziel-Hosts der Wiederherstellung behalten, nicht die des Snapshots"
     }
   },
   "cloudBackup": {

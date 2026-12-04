@@ -125,6 +125,14 @@ class TestIsAtOrAbove:
         # Head should be at-or-above the original child_host migration
         assert is_at_or_above("v3uchildist0", "a1c2d3e4f5g6", cfg) is True
 
+    def test_ancestry_read_from_any_working_directory(self, tmp_path, monkeypatch):
+        # alembic.ini's script_location is relative; a process started outside
+        # the install directory must still read the scripts (lab, 2026-12-04:
+        # every engine with a minimum revision was refused).
+        monkeypatch.chdir(tmp_path)
+        cfg = default_alembic_cfg_path()
+        assert is_at_or_above("v3uchildist0", "a1c2d3e4f5g6", cfg) is True
+
 
 class TestCheckModuleCompatibility:
     def test_no_min_revision_clears_and_returns_none(self):

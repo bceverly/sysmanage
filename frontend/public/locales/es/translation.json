@@ -6618,7 +6618,7 @@
       "enterpriseNote": "Crear un host nuevo para la instantánea, reconstruir mediante PXE y las migraciones requieren SysManage Enterprise.",
       "failed": "No se pudo iniciar la restauración.",
       "held": "La restauración espera a que la apruebe una segunda persona con el rol Restaurar Archivos.",
-      "help": "Toda la instantánea se restaura en un host que usted ha creado e inscrito. Ese host conserva su propio nombre, su identidad y su configuración de red, y los paquetes que tenía la instantánea se reinstalan en sus versiones. No se hace nada en este host hasta que el otro haya restaurado la instantánea y haya vuelto a informar.",
+      "help": "La instantánea completa se restaura en un host que usted creó y registró. Ese host conserva su propio nombre e identidad, y los paquetes de la instantánea se reinstalan en sus versiones. No se hace nada en este host hasta que el otro haya restaurado la instantánea y se haya vuelto a reportar.",
       "loadFailed": "No se pudo cargar lo que se puede restaurar.",
       "noReboot": "Reiniciarlo después (no disponible: su disco pide una frase de contraseña al arrancar)",
       "noTarget": "No hay inscrito ningún otro host Linux activo de la misma distribución con un agente con privilegios.",
@@ -6668,6 +6668,11 @@
       "overview": "Descripción general",
       "restores": "Restauraciones",
       "storage": "Almacenamiento"
+    },
+    "keepNetwork": {
+      "help": "Si desmarca esta casilla, también se restaura la configuración de red de la instantánea, incluida cualquier dirección fija que tuviera el host antiguo.",
+      "installed": "Conservar la configuración de red que establece el instalador, no la de la instantánea",
+      "onto": "Conservar la configuración de red del host en el que se restaura, no la de la instantánea"
     }
   },
   "cloudBackup": {

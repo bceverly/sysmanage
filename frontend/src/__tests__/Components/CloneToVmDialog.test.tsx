@@ -59,8 +59,20 @@ test("a clone of the newest snapshot to the first KVM host, sizes left to restat
     snapshot: "20261129T030000Z", hypervisor_host_id: "k1", name: "web-clone",
     network: "default", memory_mib: null, vcpus: null,
     source_action: "leave", wipe_source_id: null, fresh_capture: false,
+    keep_network: true,
   }));
   expect(await screen.findByText(/is writing the installer seed/)).toBeInTheDocument();
+});
+
+test("the copy can take the snapshot's network settings instead", async () => {
+  const start = await open();
+  await waitFor(() => expect(start).not.toBeDisabled());
+  const keep = screen.getByLabelText(/Keep the network settings the installer sets up/);
+  expect(keep).toBeChecked();
+  fireEvent.click(keep);
+  fireEvent.click(start);
+  await waitFor(() => expect(cloneToVm).toHaveBeenCalledWith("h1",
+    expect.objectContaining({ keep_network: false })));
 });
 
 test("a name that is not a host name cannot be cloned to", async () => {

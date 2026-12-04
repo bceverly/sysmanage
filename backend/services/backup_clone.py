@@ -39,6 +39,7 @@ from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy as proxy
 from backend.services import backup_recovery as recovery
+from backend.services import backup_seed_network as seed_network
 
 logger = logging.getLogger(__name__)
 
@@ -263,9 +264,17 @@ def perform(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         run_id=run.id, approved_by=approved_by,
         source_action=body.get("source_action") or recovery.LEAVE,
         options={"network": body.get("network") or DEFAULT_NETWORK,
-                 "wipe_source_id": body.get("wipe_source_id")},
+                 "wipe_source_id": body.get("wipe_source_id"),
+                 "keep_network": keep_network(body)},
     )  # fmt: skip
     return run
+
+
+def keep_network(body: Dict[str, Any]) -> bool:
+    """A copy on another machine keeps the network its installer gave it
+    unless the operator chose the snapshot's (``keep_network: false``)."""
+    value = body.get("keep_network")
+    return value if isinstance(value, bool) else True
 
 
 def migrate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
@@ -284,7 +293,8 @@ def migrate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         approved_by=approved_by,
         source_action=body.get("source_action") or recovery.LEAVE,
         options={"network": body.get("network") or DEFAULT_NETWORK,
-                 "wipe_source_id": body.get("wipe_source_id"), "clone": kept},
+                 "wipe_source_id": body.get("wipe_source_id"), "clone": kept,
+                 "keep_network": keep_network(body)},
     )  # fmt: skip
 
 
@@ -351,6 +361,8 @@ def _queue_clone(  # pylint: disable=too-many-arguments,too-many-positional-argu
         "approved_by": approved_by,
         # A drill's sandbox on the hypervisor's isolated drill network.
         "isolated": bool(body.get("isolated")),
+        # Whose network settings the installer's restore keeps (the seed's).
+        "keep_network": keep_network(body),
     }
     run = jobs._queue(  # pylint: disable=protected-access
         db, policy, storage.id, ACTION, jobs.CommandType.BACKUP_RUN, params, actor,
@@ -510,6 +522,22 @@ def _shape(ops, vm, params, hypervisor) -> Optional[Dict[str, Any]]:
     return ops.clone_shape(vm, params, room)
 
 
+def _with_network(run, params: Dict[str, Any], seed: Optional[str]) -> Optional[str]:
+    """The seed with the operator's network choice in its restore; None (the
+    run's message says why) when restate wrote no restore to put it in."""
+    if not seed:
+        return seed
+    try:
+        return seed_network.apply(seed, params.get("keep_network"))
+    except seed_network.SeedNetworkError:
+        run.message = _("The installer seed has no restore step that the network "
+                        "choice can be applied to; nothing was installed")  # fmt: skip
+        logger.error(
+            "Clone run %s: the seed has no %r line", run.id, seed_network.RESTORE
+        )
+        return None
+
+
 def after_clone(
     db: Session, run: models.BackupRun, _policy, result: Dict[str, Any]
 ) -> None:
@@ -517,7 +545,7 @@ def after_clone(
     hypervisor's plan) and track the copy as that host's child."""
     params = _params(run)
     clone = result.get("clone") or {}
-    seed = clone.get("seed") if run.status == "ok" else None
+    seed = _with_network(run, params, clone.get("seed") if run.status == "ok" else None)
     vm = clone.get("vm")
     rec = recovery.by_run(db, run.id)
     if _is_metal(clone, params):
@@ -577,6 +605,7 @@ def _advance(db: Session, rec, now) -> None:
         recovery.fail(rec, getattr(child, "error_message", None)
                       or "The virtual machine could not be made")  # fmt: skip
         return
+    _child_step(db, child, now)
     if child.child_host_id:
         rec.new_host_id = child.child_host_id
         if rec.kind == recovery.DRILL:
@@ -594,6 +623,28 @@ def _advance(db: Session, rec, now) -> None:
         return
     if recovery.overdue(rec, now, BUILD_HOURS):
         recovery.fail(rec, "The new host did not enroll in time")
+
+
+def _child_step(db: Session, child: models.HostChild, now) -> None:
+    """The child host's step moves on from "Installing from the snapshot"
+    once the copy is up: its VM started (the plan finished), then it
+    enrolled -- and a child still marked creating then is running."""
+    if child.child_host_id:
+        host = db.get(models.Host, child.child_host_id)
+        name = (host.fqdn if host is not None else None) or child.child_name
+        step = _("Enrolled as a new host: %s") % name
+        if child.status == "creating":
+            child.status = "running"
+    elif child.status == "running":
+        step = _("Installed and started; waiting for the new host to enroll")
+    else:
+        return
+    if child.installation_step != step[:100]:
+        child.installation_step = step[:100]
+        child.installation_step_number = None
+        child.installation_total_steps = None
+        child.installation_step_at = now
+        child.updated_at = now
 
 
 # A hypervisor whose agent has not reported for this long while a copy is

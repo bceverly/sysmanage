@@ -6618,7 +6618,7 @@
       "enterpriseNote": "La création d'un nouvel hôte pour l'instantané, la reconstruction par PXE et les migrations nécessitent SysManage Enterprise.",
       "failed": "Impossible de lancer la restauration.",
       "held": "La restauration attend l'approbation d'une deuxième personne ayant le rôle Restaurer les fichiers.",
-      "help": "L'intégralité de l'instantané est restaurée sur un hôte que vous avez créé et inscrit. Cet hôte conserve son propre nom, son identité et ses paramètres réseau, et les paquets que contenait l'instantané sont réinstallés dans leurs versions. Rien n'est fait sur cet hôte tant que l'autre n'a pas restauré l'instantané et ne s'est pas de nouveau signalé.",
+      "help": "L'instantané complet est restauré sur un hôte que vous avez construit et inscrit. Cet hôte conserve son propre nom et son identité, et les paquets de l'instantané sont réinstallés dans leurs versions. Rien n'est fait sur cet hôte tant que l'autre n'a pas restauré l'instantané et ne s'est pas de nouveau signalé.",
       "loadFailed": "Impossible de charger ce qui peut être restauré.",
       "noReboot": "Le redémarrer ensuite (non proposé : son disque demande une phrase secrète au démarrage)",
       "noTarget": "Aucun autre hôte Linux actif de la même distribution doté d'un agent privilégié n'est inscrit.",
@@ -6668,6 +6668,11 @@
       "overview": "Présentation générale",
       "restores": "Restaurations",
       "storage": "Stockage"
+    },
+    "keepNetwork": {
+      "help": "Si vous décochez cette case, les paramètres réseau de l'instantané sont également restaurés, y compris toute adresse fixe qu'avait l'ancien hôte.",
+      "installed": "Conserver les paramètres réseau définis par l'installateur, et non ceux de l'instantané",
+      "onto": "Conserver les paramètres réseau de l'hôte sur lequel la restauration est effectuée, et non ceux de l'instantané"
     }
   },
   "cloudBackup": {

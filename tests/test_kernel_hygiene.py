@@ -141,6 +141,28 @@ def test_unknown_running_kernel_refuses(db_session, host):
     assert (refusal, keep) == ("unknown_running_kernel", [])
 
 
+def test_a_reboot_the_boot_history_has_not_seen_yet_refuses(db_session, host):
+    """The OS report says a new kernel runs before the heartbeat with the new
+    boot arrives: judged by the old, proven boot, a cleanup ran one minute
+    into an unproven kernel (lab, 2026-12-04)."""
+    _boot(db_session, host, T0 - timedelta(days=1), "6.8.0-149-generic", T0)
+    details = json.loads(host.os_details)
+    assert (
+        kernel_boots.protected(db_session, host, details["installed_kernels"])[0]
+        is None
+    )
+    host.os_details = json.dumps({**details, "kernel_release": "6.8.0-151-generic"})
+    refusal, keep = kernel_boots.protected(
+        db_session, host, details["installed_kernels"]
+    )
+    assert (refusal, keep) == ("running_kernel_not_proven", [])
+    host.os_details = json.dumps({**details, "kernel_release": "6.8.0-149-generic"})
+    assert (
+        kernel_boots.protected(db_session, host, details["installed_kernels"])[0]
+        is None
+    )
+
+
 def test_minimum_two_kernels(db_session, host):
     host.os_details = json.dumps(
         {"installed_kernels": ["6.8.0-151-generic", "6.8.0-149-generic"]}

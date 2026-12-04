@@ -33,6 +33,8 @@ export interface CloneRequest {
   wipe_source_id?: string | null;
   /** Migrate: a fresh capture of the live host first, then its clone. */
   fresh_capture?: boolean;
+  /** The copy keeps the network its installer gave it, not the snapshot's. */
+  keep_network?: boolean;
 }
 
 /** Started (``id`` is the storage host's run), or held for a second approver. */

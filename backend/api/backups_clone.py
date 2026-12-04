@@ -47,6 +47,8 @@ class CloneBody(BaseModel):
     wipe_source_id: Optional[str] = Field(default=None, max_length=64)
     # Migrate: a fresh capture of the live host first, then its clone.
     fresh_capture: bool = False
+    # The copy keeps the network its installer gave it, not the snapshot's.
+    keep_network: bool = True
 
 
 def _messages() -> Dict[str, str]:
@@ -107,7 +109,8 @@ def _start(db: Session, current_user, host, body: Dict[str, Any], approved_by=No
         "Clone to a virtual machine started",
         {"run_id": str(run.id), "approved_by": approved_by,
          **{k: body.get(k) for k in ("snapshot", "name", "hypervisor_host_id",
-                                     "memory_mib", "vcpus", "network")}},
+                                     "memory_mib", "vcpus", "network")},
+         "keep_network": clones.keep_network(body)},
     )  # fmt: skip
     db.commit()
     return {"id": str(run.id), "status": run.status, "name": body["name"]}
@@ -126,7 +129,8 @@ def _start_migrate(
         db, current_user, EntityType.HOST, host.id, host.fqdn,
         "Migration to a virtual machine started",
         {"recovery_id": str(rec.id), "approved_by": approved_by,
-         **{k: body.get(k) for k in ("name", "hypervisor_host_id", "source_action")}},
+         **{k: body.get(k) for k in ("name", "hypervisor_host_id", "source_action")},
+         "keep_network": clones.keep_network(body)},
     )  # fmt: skip
     db.commit()
     return {"id": str(rec.id), "recovery_id": str(rec.id), "status": rec.state,

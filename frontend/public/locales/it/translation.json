@@ -6618,7 +6618,7 @@
       "enterpriseNote": "La creazione di un nuovo host per lo snapshot, la ricostruzione via PXE e le migrazioni richiedono SysManage Enterprise.",
       "failed": "Impossibile avviare il ripristino.",
       "held": "Il ripristino attende l'approvazione di una seconda persona con il ruolo Ripristina file.",
-      "help": "L'intero snapshot viene ripristinato su un host che hai creato e registrato. Quell'host mantiene il proprio nome, la propria identità e le proprie impostazioni di rete, e i pacchetti presenti nello snapshot vengono reinstallati alle loro versioni. A questo host non viene fatto nulla finché l'altro non ha ripristinato lo snapshot e non ha di nuovo comunicato con il server.",
+      "help": "L'intero snapshot viene ripristinato su un host da te costruito e registrato. Questo host mantiene il suo nome e la sua identità, e i pacchetti presenti nello snapshot vengono reimpostati alle loro versioni originali. Non viene fatto nulla a questo host fino a quando l'altro non ha ripristinato lo snapshot e segnalato nuovamente la sua presenza.",
       "loadFailed": "Impossibile caricare ciò che si può ripristinare.",
       "noReboot": "Riavvialo al termine (non disponibile: il suo disco richiede una passphrase all'avvio)",
       "noTarget": "Non è registrato nessun altro host Linux attivo della stessa distribuzione con un agente privilegiato.",
@@ -6668,6 +6668,11 @@
       "overview": "Panoramica",
       "restores": "Ripristini",
       "storage": "Archiviazione"
+    },
+    "keepNetwork": {
+      "help": "Se deselezioni questa casella, vengono ripristinate anche le impostazioni di rete dello snapshot, compreso qualsiasi indirizzo fisso che aveva il vecchio host.",
+      "installed": "Mantieni le impostazioni di rete configurate dall'installer, non quelle dello snapshot",
+      "onto": "Mantieni le impostazioni di rete dell'host su cui si ripristina, non quelle dello snapshot"
     }
   },
   "cloudBackup": {

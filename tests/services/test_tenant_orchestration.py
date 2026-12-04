@@ -174,13 +174,21 @@ def test_deprovision_skips_db_when_not_requested(real_engine):
     assert "errors" in result
 
 
+def _dropped(_names, result):
+    result["database_dropped"] = True
+
+
 def test_deprovision_continues_when_the_backup_key_teardown_fails(real_engine):
     """The backup key mount's teardown is best-effort: a failure there (a bad
     id, OpenBAO unreachable) is recorded and the tenant's database and
     registry rows still go (2026-12-02)."""
     with patch.object(real_engine, "_teardown_openbao"), patch.object(
-        real_engine, "_drop_tenant_database"
-    ) as drop, patch.object(real_engine, "_delete_registry_records") as registry:
+        real_engine, "_provisioner_can_end_connections", return_value=True
+    ), patch.object(
+        real_engine, "_drop_tenant_database", side_effect=_dropped
+    ) as drop, patch.object(
+        real_engine, "_delete_registry_records"
+    ) as registry:
         result = orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
     drop.assert_called_once()
     registry.assert_called_once()
@@ -189,10 +197,43 @@ def test_deprovision_continues_when_the_backup_key_teardown_fails(real_engine):
 
 def test_deprovision_drops_db_when_requested(real_engine):
     with patch.object(real_engine, "_teardown_openbao"), patch.object(
-        real_engine, "_drop_tenant_database"
-    ) as drop, patch.object(real_engine, "_delete_registry_records"):
-        orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
+        real_engine, "_provisioner_can_end_connections", return_value=True
+    ), patch.object(
+        real_engine, "_drop_tenant_database", side_effect=_dropped
+    ) as drop, patch.object(
+        real_engine, "_delete_registry_records"
+    ):
+        result = orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
     drop.assert_called_once()
+    assert result["database_dropped"] is True
+
+
+def test_deprovision_keeps_the_tenant_when_its_database_stays(real_engine):
+    """Lab, 2026-12-02: the database was left behind but the registry rows
+    went, so the delete could not be retried.  Now the rows are kept."""
+    with patch.object(real_engine, "_teardown_openbao"), patch.object(
+        real_engine, "_provisioner_can_end_connections", return_value=True
+    ), patch.object(real_engine, "_drop_tenant_database"), patch.object(
+        real_engine, "_delete_registry_records"
+    ) as registry:
+        result = orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
+    registry.assert_not_called()
+    assert result["database_dropped"] is False
+    assert result["registry_removed"] is False
+
+
+def test_deprovision_tears_nothing_down_when_the_drop_cannot_succeed(real_engine):
+    with patch.object(
+        real_engine, "_provisioner_can_end_connections", return_value=False
+    ), patch.object(real_engine, "_teardown_openbao") as bao, patch.object(
+        real_engine, "_drop_tenant_database"
+    ) as drop, patch.object(
+        real_engine, "_delete_registry_records"
+    ) as registry:
+        orch.deprovision_tenant("t-1", slug="acme", drop_database=True)
+    bao.assert_not_called()
+    drop.assert_not_called()
+    registry.assert_not_called()
 
 
 def test_teardown_openbao_revokes_then_deletes(real_engine):

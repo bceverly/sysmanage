@@ -256,6 +256,19 @@ def test_results_land_on_the_kind_never_on_photos(session, sent, vault):
     assert account.state == cloud.STATE_NEW
 
 
+def test_a_run_with_no_progress_keeps_its_real_duration(session, sent, vault):
+    """A run that sent no progress started ``duration`` seconds before its
+    result, not at it (production's Drive runs all read 0 s, 2026-12-04)."""
+    s = _setup(session)
+    _enabled(session, s)
+    account = _account(session)
+    _on(session, account, "drive")
+    row = kinds.kind_row(session, account.id, "drive")
+    run = kinds.queue_kind_run(session, account, row, "download", "t")
+    _result(session, s.nas.id, run, downloaded=3, duration=14)
+    assert (run.finished_at - run.started_at).total_seconds() == 14
+
+
 def test_enable_records_the_other_tools(session, sent):
     s = _setup(session)
     api.cloud_enable(session, MANAGER)

@@ -265,6 +265,22 @@ def rebuild_check(db: Session, host: models.Host, body: Dict[str, Any]):
     return policy, target, storage
 
 
+def keep_network_default(keep_identity: bool, own_machine: bool) -> bool:
+    """A host rebuilt as itself onto its own machine gets its own network
+    settings back from the snapshot; onto any other machine (or as a new
+    host) it keeps the network the installer gave it."""
+    return not (keep_identity and own_machine)
+
+
+def keep_network(db: Session, host: models.Host, body: Dict[str, Any]) -> bool:
+    """The operator's choice, else the default for where it goes."""
+    value = body.get("keep_network")
+    if isinstance(value, bool):
+        return value
+    own = (body.get("mac") or "").lower() in own_macs(db, host)
+    return keep_network_default(body.get("identity", "keep") == "keep", own)
+
+
 def rebuild(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     db: Session, actor: str, host: models.Host, body: Dict[str, Any],
     approved_by: Optional[str] = None, fleet_job_id=None,
@@ -291,9 +307,11 @@ def rebuild(  # pylint: disable=too-many-arguments,too-many-positional-arguments
                   **proxy.trust(target)},
         "enroll": enroll, "hours": GRANT_HOURS, "needs_key": jobs.encrypted(policy),
     }  # fmt: skip
+    network = keep_network(db, host, body)
     run = jobs._queue(  # pylint: disable=protected-access
         db, policy, storage.id, clones.ACTION, jobs.CommandType.BACKUP_RUN, params, actor,
-        record={"source_host_id": str(host.id), "approved_by": approved_by},
+        record={"source_host_id": str(host.id), "approved_by": approved_by,
+                "keep_network": network},
     )  # fmt: skip
     return recovery.create(
         db, recovery.REBUILD if keep else recovery.MIGRATE, host,
@@ -304,7 +322,8 @@ def rebuild(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         options={"mac": body["mac"].lower(), "target": "metal",
                  "own_machine": body["mac"].lower() in own_macs(db, host),
                  "install_source_id": body["install_source_id"],
-                 "wipe_source_id": body.get("wipe_source_id")},
+                 "wipe_source_id": body.get("wipe_source_id"),
+                 "keep_network": network},
     )  # fmt: skip
 
 

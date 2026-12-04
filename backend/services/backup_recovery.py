@@ -313,6 +313,7 @@ def view(db: Session, rec: models.BackupRecovery) -> Dict[str, Any]:
         "message": rec.message,
         "result": _result(rec),
         "mac": opts.get("mac"),
+        "keep_network": opts.get("keep_network"),
         "requested_by": rec.requested_by,
         "approved_by": rec.approved_by,
         "created_at": _iso(rec.created_at),

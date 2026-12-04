@@ -6618,7 +6618,7 @@
       "enterpriseNote": "Building a new host for the snapshot, rebuilding over PXE and migrations need SysManage Enterprise.",
       "failed": "The restore could not be started.",
       "held": "The restore waits for a second person with the Restore Files role to approve it.",
-      "help": "The whole snapshot is restored onto a host you built and enrolled. That host keeps its own name, identity and network settings, and the packages the snapshot had are put back at their versions. Nothing is done to this host until the other one has restored the snapshot and reported in again.",
+      "help": "The whole snapshot is restored onto a host you built and enrolled. That host keeps its own name and identity, and the packages the snapshot had are put back at their versions. Nothing is done to this host until the other one has restored the snapshot and reported in again.",
       "loadFailed": "What can be restored could not be loaded.",
       "noReboot": "Reboot it afterwards (not offered: its disk asks for a passphrase at boot)",
       "noTarget": "No other active Linux host of the same distribution with a privileged agent is enrolled.",
@@ -6668,6 +6668,11 @@
       "flagged": "{{count}} need a look",
       "flagged_one": "{{count}} needs a look",
       "flagged_other": "{{count}} need a look"
+    },
+    "keepNetwork": {
+      "help": "If you clear this box, the snapshot's network settings are restored as well, including any fixed address the old host had.",
+      "installed": "Keep the network settings the installer sets up, not the snapshot's",
+      "onto": "Keep the network settings of the host restored onto, not the snapshot's"
     }
   },
   "cloudBackup": {

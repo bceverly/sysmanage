@@ -194,7 +194,21 @@ def _load_script_directory(alembic_cfg_path: str):
         return None
 
     try:
-        return ScriptDirectory.from_config(Config(alembic_cfg_path))
+        config = Config(alembic_cfg_path)
+        # alembic.ini names ``script_location = alembic``, which alembic reads
+        # against the PROCESS's working directory: a server (or a tool) started
+        # anywhere but the install directory read no scripts and refused every
+        # engine that declares a minimum revision (lab, 2026-12-04).  Read it
+        # against alembic.ini's own directory instead.
+        location = config.get_main_option("script_location")
+        if location and not os.path.isabs(location) and "%(here)s" not in location:
+            config.set_main_option(
+                "script_location",
+                os.path.join(
+                    os.path.dirname(os.path.abspath(alembic_cfg_path)), location
+                ),
+            )
+        return ScriptDirectory.from_config(config)
     except Exception as exc:  # pylint: disable=broad-exception-caught
         logger.warning("Could not read alembic config %s: %s", alembic_cfg_path, exc)
         return None

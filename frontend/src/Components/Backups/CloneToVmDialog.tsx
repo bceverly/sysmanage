@@ -30,6 +30,7 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { CloneOptions, cloneToVm, getCloneOptions } from '../../Services/backupClone';
 import { apiDetail } from './backupLabels';
+import KeepNetworkField from './KeepNetworkField';
 import SourceActionFields, { SourceAction } from './SourceActionFields';
 
 const NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -52,6 +53,8 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
   const [network, setNetwork] = useState('default');
   const [after, setAfter] = useState<SourceAction>({ action: 'leave', wipeSourceId: '' });
   const [fresh, setFresh] = useState(false);
+  // A new machine: the network its installer gives it, unless chosen.
+  const [keepNetwork, setKeepNetwork] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -79,6 +82,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
         snapshot, hypervisor_host_id: hypervisor, name: name.trim(), network: network.trim() || null,
         memory_mib: optionalNumber(memory), vcpus: optionalNumber(vcpus),
         source_action: after.action, wipe_source_id: after.wipeSourceId || null, fresh_capture: fresh,
+        keep_network: keepNetwork,
       });
       setDone(answer.status === 'awaiting_approval'
         ? t('backups.clone.held', 'The clone waits for a second person with the Restore Files role to approve it.')
@@ -135,6 +139,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
                 <TextField label={t('backups.clone.network', 'Network')} value={network}
                   onChange={(e) => setNetwork(e.target.value)}
                   helperText={t('backups.clone.networkHelp', 'A libvirt network on the hypervisor host, or bridge:NAME. The new host must reach the storage host and SysManage from it.')} />
+                <KeepNetworkField checked={keepNetwork} onChange={setKeepNetwork} installed />
                 <FormControlLabel control={<Checkbox checked={fresh} onChange={(e) => setFresh(e.target.checked)} />}
                   label={t('backups.clone.fresh', 'Migrate: take a fresh backup of {{host}} first and clone that', { host: fqdn })} />
                 <SourceActionFields hostId={hostId} fqdn={fqdn} value={after} onChange={setAfter} />
