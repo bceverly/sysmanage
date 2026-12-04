@@ -5650,7 +5650,10 @@
       "unreadable": "Fichiers non lus : {{n}}",
       "showAll": "Afficher tous les hôtes",
       "heldNote": "La prochaine sauvegarde attend la fenêtre de maintenance de cet hôte",
-      "needsServerPolicy": "Le serveur SysManage : sauvegardez-le en tant que serveur"
+      "needsServerPolicy": "Le serveur SysManage : sauvegardez-le en tant que serveur",
+      "cloudOnlySkipped": "Fichiers uniquement dans le cloud ignorés : {{n}}",
+      "protectedSkipped": "Fichiers protégés ignorés : {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "Impossible de charger les sauvegardes.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "Lecture depuis la copie hors site sur {{target}} via son proxy : le stockage de sauvegarde de ce site n'est pas utilisé, cela fonctionne donc même lorsqu'il est en panne.",
       "source": "Restaurer à partir de",
       "sourceHere": "Stockage de sauvegarde de ce site",
-      "sourceOffsite": "Copie hors site sur {{target}}"
+      "sourceOffsite": "Copie hors site sur {{target}}",
+      "cloudOnly": "Fichiers uniquement dans le cloud non restaurés : {{n}}. Ils étaient dans le cloud, et non sur le disque, au moment de la sauvegarde ; le service cloud les possède toujours."
     },
     "run": {
       "busy": "Occupé, nouvelle tentative prévue",
@@ -5825,7 +5829,8 @@
       "details": "Détails",
       "location": "Emplacement (facultatif)",
       "locationHelp": "Où elle est : un site, une salle ou un bâtiment.",
-      "poolLocked": "Défini par le pool de stockage de votre fournisseur ; ne peut pas être modifié."
+      "poolLocked": "Défini par le pool de stockage de votre fournisseur ; ne peut pas être modifié.",
+      "proxyVersion": "restate-proxy {{version}} sur {{host}}"
     },
     "title": "Sauvegardes",
     "warning": {

@@ -184,6 +184,8 @@ export interface BackupTarget {
   host_mount_point: string;
   storage_host_id: string | null;
   storage_hostname: string | null;
+  /** The storage host's restate-proxy, as its agent last reported. */
+  storage_restate_proxy_version?: string | null;
   storage_path: string | null;
   storage_reason: string | null;
   max_concurrent: number;
@@ -411,6 +413,9 @@ export interface BackupMove {
 
 export interface BackupHost {
   host_id: string;
+  /** What its agent last reported, with or without a policy (2026-12-04). */
+  restate_version?: string | null;
+  restate_proxy_version?: string | null;
   /** Off-site copies of its repository (27.3). */
   offsite?: OffsiteCopy[];
   /** Its move to another target, with its backups (27.3). */

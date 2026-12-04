@@ -182,13 +182,22 @@ def chosen(
         target = current or jobs.default_target(db)
     if target is None:
         raise HTTPException(status_code=409, detail=_("Set up the backup target first"))
-    if current is not None and target.id == current.id:
-        return target
-    default = jobs.default_target(db)
-    if current is None and default is not None and target.id == default.id:
-        return target
-    engine_or_402()
+    if not _license_free(db, target, current):
+        engine_or_402()
     return target
+
+
+def _license_free(
+    db: Session,
+    target: models.BackupTarget,
+    current: Optional[models.BackupTarget],
+) -> bool:
+    """Whether putting a policy on ``target`` needs no license: it keeps
+    the policy where it is, or puts a new policy on the default."""
+    if current is not None:
+        return target.id == current.id
+    default = jobs.default_target(db)
+    return default is not None and target.id == default.id
 
 
 def in_use(db: Session, target) -> Dict[str, int]:

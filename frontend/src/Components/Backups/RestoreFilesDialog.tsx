@@ -224,7 +224,7 @@ const RestoreFilesDialog: React.FC<{
             if (dryRun) {
                 setPreview(run);
                 setRestore(null);
-            } else if ((run.status as string) === 'awaiting_approval') {
+            } else if (run.status === 'awaiting_approval') {
                 setAwaiting(true);
             } else {
                 setRestore(run);

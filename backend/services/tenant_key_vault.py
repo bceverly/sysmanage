@@ -41,7 +41,7 @@ from backend.services import tenant_secret_scope
 logger = logging.getLogger(__name__)
 
 MOUNT_PREFIX = "sysmanage-backup-"
-TOKEN_SECRET = "backup_vault_token"  # nosec B105 - the tenant-secret's name
+TOKEN_SECRET = "backup_vault_token"  # nosec B105  # the tenant-secret's name
 ACCESSOR_SECRET = "backup_vault_accessor"  # nosec B105
 MIGRATED_SETTING = "backup.key_vault_migrated"
 ENGINE_HOOK = "ensure_tenant_backup_vault"

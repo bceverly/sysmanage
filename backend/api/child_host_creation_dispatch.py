@@ -492,7 +492,7 @@ def _try_kvm_plan_based_creation(command_params, host_id):
 
         _enqueue_create_plan(host_id, merged_plan, command_params, 2400)
         return True
-    except Exception as exc:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         # Engine path declined; the caller raises 502 to surface the failure.
         _vlog.warning(
             "KVM plan path failed for host %s: %s -- engine path declined",
@@ -558,7 +558,7 @@ def _bhyve_synthesize_download_plan(virt_engine, vm_name, cloud_image_url):
             virt_engine.build_kvm_image_download_plan(download_req),
             base_image_path,
         )
-    except Exception as exc:  # nosec B110
+    except Exception as exc:
         logging.getLogger(__name__).warning(
             "bhyve plan path: image download synthesis failed (%s); "
             "engine path declined",
@@ -649,7 +649,7 @@ def _try_bhyve_plan_based_creation(command_params, host_id):
         )
         _enqueue_create_plan(host_id, merged_plan, command_params, 3600)
         return True
-    except Exception as exc:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         logging.getLogger(__name__).warning(
             "bhyve plan path failed for host %s; engine path declined: %s",
             sanitize_log(host_id),
@@ -667,8 +667,8 @@ def _try_bhyve_plan_based_creation(command_params, host_id):
 # any wire -- vmd's bridged tap lives on the parent host's RFC1918 LAN.
 # Extracted as constants because SonarQube flags inline IP literals as a
 # security hotspot; keeping them here makes the intent explicit.
-_VMM_DEFAULT_GATEWAY_IP = "100.64.0.1"  # nosec B104  # NOSONAR
-_VMM_DEFAULT_VM_IP = "100.64.0.101"  # nosec B104  # NOSONAR
+_VMM_DEFAULT_GATEWAY_IP = "100.64.0.1"  # NOSONAR
+_VMM_DEFAULT_VM_IP = "100.64.0.101"  # NOSONAR
 
 
 def _resolve_vmm_linux_autoinstall(engine_fields, command_params):
@@ -769,7 +769,7 @@ def _try_vmm_plan_based_creation(command_params, host_id):
 
         _enqueue_create_plan(host_id, plan, command_params, 2400)
         return True
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 
@@ -816,7 +816,7 @@ def _try_wsl_plan_based_creation(command_params, host_id):
         # pylint: disable=import-outside-toplevel
         _enqueue_create_plan(host_id, plan, command_params, 2400)
         return True
-    except Exception as exc:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         logging.getLogger(__name__).warning(
             "WSL engine plan path failed for host %s; falling back to legacy "
             "execute_command_sequence: %s",
@@ -873,7 +873,7 @@ def _try_lxd_plan_based_creation(command_params, host_id):
         # pylint: disable=import-outside-toplevel
         _enqueue_create_plan(host_id, plan, command_params, 2400)
         return True
-    except Exception as exc:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception as exc:  # pylint: disable=broad-exception-caught
         logging.getLogger(__name__).warning(
             "LXD engine plan path failed for host %s; falling back to legacy "
             "execute_command_sequence: %s",

@@ -248,6 +248,21 @@ describe("BackupTargetCard layout (2026-11-13)", () => {
     expect(screen.getByText(/Seal each backup/)).toBeInTheDocument();
   });
 
+  test("a proxy target names the storage host's restate-proxy under Details (2026-12-04)", () => {
+    show(target({
+      storage_hostname: "nas.lab", storage_restate_proxy_version: "4.1.0.5",
+      transport: { transport: "proxy", url: "https://nas:8443", proxy_ca: true } as BackupTarget["transport"],
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.getByText("restate-proxy 4.1.0.5 on nas.lab")).toBeInTheDocument();
+  });
+
+  test("an NFS target says nothing of a proxy", () => {
+    show(target({ storage_hostname: "nas.lab", storage_restate_proxy_version: "4.1.0.5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.queryByText(/restate-proxy 4.1.0.5/)).toBeNull();
+  });
+
   test("a viewer gets no buttons", () => {
     show(target());
     expect(screen.queryByRole("button", { name: "Edit target" })).toBeNull();

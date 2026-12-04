@@ -22,6 +22,7 @@ import {
     statusColor,
     statusLabel,
     unreachable,
+    skippedOf,
     unreadableOf,
 } from './backupLabels';
 import { blockerLabel, equipFailureLabel } from './EquipForBackup';
@@ -99,6 +100,15 @@ const detailLine = (t: TFunction, row: BackupHost): React.ReactElement | null =>
     if (skipped) {
         return <Line text={t('backups.hosts.unreadable', 'Files not read: {{n}}', { n: formatCount(skipped.count) })}
             tip={skipped.first.join('\n')} color="warning.main" />;
+    }
+    const passed = skippedOf(row.last_good_capture);
+    if (passed) {
+        // Skipped on purpose, so not a warning: the capture is complete.
+        const parts = [
+            passed.cloudOnly > 0 && t('backups.hosts.cloudOnlySkipped', 'Cloud-only files skipped: {{n}}', { n: formatCount(passed.cloudOnly) }),
+            passed.protectedPaths > 0 && t('backups.hosts.protectedSkipped', 'Protected files skipped: {{n}}', { n: formatCount(passed.protectedPaths) }),
+        ].filter(Boolean);
+        return <Line text={parts.join(' · ')} tip={passed.tip.join('\n')} color="text.secondary" />;
     }
     return null;
 };

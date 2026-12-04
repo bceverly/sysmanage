@@ -118,8 +118,13 @@ pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
 # Note: Using minimum versions to allow pip to resolve compatible version sets
 
 # Instrumentation packages and exporters must be compatible with the resolved API/SDK version
-opentelemetry-api>=1.45.2  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603; the SDK moves with the API
-opentelemetry-sdk>=1.45.2
+# <1.46 (2026-12-04): 1.46.0 deprecates opentelemetry._logs, which
+# opentelemetry-instrumentation 0.67b0 (log_utils.py) still imports -- and so does
+# fastapi 0.165.1, past our pin -- so every test run would fail on that
+# DeprecationWarning.  Lift the cap when they import opentelemetry.logs.  The SDK
+# moves with the API.
+opentelemetry-api>=1.45.2,<1.46  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603
+opentelemetry-sdk>=1.45.2,<1.46
 opentelemetry-instrumentation>=0.48b0
 opentelemetry-instrumentation-fastapi>=0.48b0
 opentelemetry-instrumentation-sqlalchemy>=0.48b0

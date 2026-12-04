@@ -249,7 +249,7 @@ def _try_bhyve_plan_based_deletion(vm_name: str, host_id: str, child_id: str) ->
     try:
         plan = virt_engine.build_bhyve_delete_plan(vm_name)
         return _dispatch_delete_plan(plan, host_id, child_id, 300)
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 
@@ -261,7 +261,7 @@ def _try_vmm_plan_based_deletion(vm_name: str, host_id: str, child_id: str) -> b
     try:
         plan = virt_engine.build_vmm_delete_plan(vm_name)
         return _dispatch_delete_plan(plan, host_id, child_id, 300)
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 
@@ -279,7 +279,7 @@ def _try_kvm_plan_based_deletion(vm_name: str, host_id: str, child_id: str) -> b
         delete_req = virt_engine.VmDeleteRequest(vm_name=vm_name, purge_storage=True)
         plan = virt_engine.build_kvm_delete_plan(delete_req)
         return _dispatch_delete_plan(plan, host_id, child_id, 300)
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 
@@ -293,7 +293,7 @@ def _try_lxd_plan_based_deletion(
     try:
         plan = container_engine.build_lxd_delete_plan(container_name)
         return _dispatch_delete_plan(plan, host_id, child_id, 180)
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 
@@ -312,7 +312,7 @@ def _try_wsl_plan_based_deletion(distro_name: str, host_id: str, child_id: str) 
     try:
         plan = container_engine.build_wsl_delete_plan(distro_name)
         return _dispatch_delete_plan(plan, host_id, child_id, 180)
-    except Exception:  # nosec B110  pylint: disable=broad-exception-caught
+    except Exception:  # pylint: disable=broad-exception-caught
         return False
 
 

@@ -373,6 +373,14 @@ const BackupTargetCard: React.FC<{
                                         ? t('backups.target.signingOn', 'On, key {{fingerprint}}', { fingerprint: target.signing.fingerprint })
                                         : t('backups.target.signingOff', 'Off (Professional+)')}
                                 </Typography>
+                                {onProxy && target.storage_restate_proxy_version && (
+                                    <Typography variant="body2" color="text.secondary">
+                                        {t('backups.target.proxyVersion', 'restate-proxy {{version}} on {{host}}', {
+                                            version: target.storage_restate_proxy_version,
+                                            host: target.storage_hostname,
+                                        })}
+                                    </Typography>
+                                )}
                                 {versions.length > 0 && (
                                     <Typography variant="body2" color="text.secondary">
                                         {t('backups.target.restateVersions', 'restate versions in use')}: {versions.join(', ')}

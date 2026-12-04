@@ -32,7 +32,7 @@ import asyncio
 import json
 import shlex
 import statistics
-import subprocess  # nosec B404 - fixed argv lists to ssh/scp
+import subprocess  # nosec B404  # fixed argv lists to ssh/scp
 import time
 from collections import Counter
 from types import SimpleNamespace

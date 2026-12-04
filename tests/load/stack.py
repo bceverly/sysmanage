@@ -32,7 +32,7 @@ import shlex
 import shutil
 import signal
 import socket
-import subprocess  # nosec B404 - fixed argv lists, no shell
+import subprocess  # nosec B404  # fixed argv lists, no shell
 import sys
 import time
 import urllib.error
@@ -60,7 +60,7 @@ PG_DB = "sysmanage_load"
 
 
 def _run(argv, **kwargs):
-    return subprocess.run(argv, check=True, **kwargs)  # nosec B603 - fixed argv
+    return subprocess.run(argv, check=True, **kwargs)  # nosec B603  # fixed argv
 
 
 def _save(state):
@@ -94,7 +94,7 @@ def _start_postgres(password, max_connections=500):
         stdout=subprocess.DEVNULL,
     )  # fmt: skip
     for _ in range(60):
-        ready = subprocess.run(  # nosec B603 B607 - fixed argv
+        ready = subprocess.run(  # nosec B603 B607  # fixed argv
             ["docker", "exec", CONTAINER, "pg_isready", "-U", PG_USER, "-d", PG_DB],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
         )  # fmt: skip
@@ -120,7 +120,7 @@ def native() -> bool:
 
 def _pg_stat_statements_available() -> bool:
     try:
-        libdir = subprocess.run(  # nosec B603 B607 - fixed argv
+        libdir = subprocess.run(  # nosec B603 B607  # fixed argv
             ["pg_config", "--pkglibdir"], capture_output=True, text=True, check=True
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
@@ -130,7 +130,7 @@ def _pg_stat_statements_available() -> bool:
 
 def _stop_postgres_native():
     if (PGDATA / "postmaster.pid").exists():
-        subprocess.run(  # nosec B603 B607 - fixed argv
+        subprocess.run(  # nosec B603 B607  # fixed argv
             ["pg_ctl", "-D", str(PGDATA), "-m", "fast", "-w", "stop"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
         )  # fmt: skip
@@ -165,7 +165,7 @@ def _start_postgres_native(password, max_connections=500):
 
 
 def _container_exists():
-    out = subprocess.run(  # nosec B603 B607 - fixed argv
+    out = subprocess.run(  # nosec B603 B607  # fixed argv
         ["docker", "ps", "-aq", "-f", f"name=^{CONTAINER}$"],
         capture_output=True, text=True, check=False,
     )  # fmt: skip
@@ -273,7 +273,7 @@ def _wait_healthy(port, timeout=120):
         try:
             with urllib.request.urlopen(
                 url, timeout=2
-            ) as resp:  # nosec B310 - fixed local URL
+            ) as resp:  # nosec B310  # fixed local URL
                 if resp.status == 200:
                     return
         except (urllib.error.URLError, OSError):
@@ -467,7 +467,7 @@ def down():
     if state.get("container") and native():
         _stop_postgres_native()
     elif state.get("container"):
-        subprocess.run(  # nosec B603 B607 - fixed argv
+        subprocess.run(  # nosec B603 B607  # fixed argv
             ["docker", "rm", "-f", CONTAINER],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
         )  # fmt: skip

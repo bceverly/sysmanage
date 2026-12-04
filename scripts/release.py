@@ -31,7 +31,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import subprocess  # nosec B404 - git plumbing, argument lists only, never shell
+import subprocess  # nosec B404  # git plumbing, argument lists only, never shell
 import sys
 from pathlib import Path
 
@@ -76,7 +76,7 @@ def git(
     """Run a git command in the repo root.  Never uses a shell.  With
     ``check``, a failure prints git's own output, then raises."""
     result = (
-        subprocess.run(  # nosec B603 B607 - fixed argv, no shell, no user interpolation
+        subprocess.run(  # nosec B603 B607  # fixed argv, no shell, no user interpolation
             ["git", *args],
             cwd=REPO_ROOT,
             capture_output=True,
@@ -257,7 +257,7 @@ def bump_markers(version: str, dry_run: bool) -> int:
     # dot-separated numbers.  argv is a fixed list and shell=False, so even a
     # hostile value would be one argv element, never a command.
     # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
-    result = subprocess.run(  # nosec B603 - fixed argv from this repo, no shell
+    result = subprocess.run(  # nosec B603  # fixed argv from this repo, no shell
         args, cwd=REPO_ROOT, check=False
     )
     # Without --fix the script reports drift as a non-zero exit; before a
@@ -298,7 +298,7 @@ def run_lint(version: str) -> int:
     # lint-version forwards this one to check_version_drift.py --version.
     env = dict(os.environ, SYSMANAGE_RELEASE_VERSION=version)
     try:
-        result = subprocess.run(  # nosec B603 B607 - fixed argv, no shell
+        result = subprocess.run(  # nosec B603 B607  # fixed argv, no shell
             cmd, cwd=REPO_ROOT, check=False, env=env
         )
     except FileNotFoundError:

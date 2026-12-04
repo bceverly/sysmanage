@@ -29,7 +29,7 @@ import json
 import os
 import re
 import shutil
-import subprocess  # nosec B404 - fixed argv, never a shell
+import subprocess  # nosec B404  # fixed argv, never a shell
 import tarfile
 import tempfile
 import types
@@ -152,10 +152,13 @@ with GNUPGHOME pointing at it.
 """
 
 
+# Only ever a parent for mkdtemp's private 0700 directory, never a file.
+_DEV_SHM = "/dev/shm"  # nosec B108  # NOSONAR S5443
+
+
 def _tmp_root(isdir=os.path.isdir, access=os.access):
     """A tmpfs for the GnuPG home when the server has one."""
-    # Only ever a parent for mkdtemp's private 0700 directory, never a file.
-    for candidate in ("/dev/shm", "/run/shm"):  # nosec B108  # NOSONAR S5443
+    for candidate in (_DEV_SHM, "/run/shm"):
         if isdir(candidate) and access(candidate, os.W_OK | os.X_OK):
             return candidate
     return None
@@ -175,7 +178,7 @@ def _gpg(gpg, home, args, run, stdin=None):
     argv = [gpg, "--homedir", home, "--batch", "--no-tty",
             "--pinentry-mode", "loopback", "--passphrase", ""] + list(args)  # fmt: skip
     done = run(argv, input=stdin, capture_output=True, timeout=_GPG_SECONDS,
-               check=False)  # nosec B603  # fmt: skip
+               check=False)  # fmt: skip
     if done.returncode != 0:
         detail = (done.stderr or b"").decode("utf-8", "replace").strip()
         raise BreakGlassError(_("gpg failed: %s") % detail[-300:])
@@ -186,7 +189,7 @@ def _remove_home(home, run):
     """Stop the GnuPG home's gpg-agent and remove the home, whatever happened."""
     try:
         run([shutil.which("gpgconf") or "gpgconf", "--homedir", home, "--kill", "all"],
-            capture_output=True, timeout=30, check=False)  # nosec B603  # fmt: skip
+            capture_output=True, timeout=30, check=False)  # fmt: skip
     except (OSError, subprocess.SubprocessError):
         pass  # no agent running, or no gpgconf: removing the home is what matters
     shutil.rmtree(home, ignore_errors=True)

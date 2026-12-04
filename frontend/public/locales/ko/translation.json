@@ -5650,7 +5650,10 @@
       "unreadable": "읽지 못한 파일: {{n}}",
       "showAll": "모든 호스트 표시",
       "heldNote": "다음 백업은 이 호스트의 유지 관리 기간을 기다립니다",
-      "needsServerPolicy": "SysManage 서버: 서버로 백업하세요"
+      "needsServerPolicy": "SysManage 서버: 서버로 백업하세요",
+      "cloudOnlySkipped": "클라우드 전용 파일이 건너뛰어졌습니다: {{n}}",
+      "protectedSkipped": "보호된 파일이 건너뛰어졌습니다: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "백업을 불러올 수 없습니다.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "{{target}}의 오프사이트 복사본을 해당 프록시를 통해 읽습니다. 이 사이트의 백업 저장소는 사용되지 않으므로 그 저장소가 다운된 상태에서도 작동합니다.",
       "source": "복원 원본",
       "sourceHere": "이 사이트의 백업 저장소",
-      "sourceOffsite": "{{target}}의 오프사이트 복사본"
+      "sourceOffsite": "{{target}}의 오프사이트 복사본",
+      "cloudOnly": "클라우드 전용 파일이 복원되지 않았습니다: {{n}}. 백업 시 디스크에 없었던 파일들이 클라우드 서비스에 여전히 존재합니다."
     },
     "run": {
       "busy": "사용 중, 다시 시도합니다",
@@ -5825,7 +5829,8 @@
       "details": "세부 정보",
       "location": "위치 (선택 사항)",
       "locationHelp": "그 위치: 사이트, 방 또는 건물.",
-      "poolLocked": "공급자의 스토리지 풀에서 설정되어 변경할 수 없습니다."
+      "poolLocked": "공급자의 스토리지 풀에서 설정되어 변경할 수 없습니다.",
+      "proxyVersion": "restate-proxy {{version}}가 {{host}}에서 건너뛰어졌습니다"
     },
     "title": "백업",
     "warning": {

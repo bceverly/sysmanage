@@ -58,7 +58,7 @@ def upgrade() -> None:
             op.add_column(TABLE, column())
     op.execute(
         sa.text(
-            f"UPDATE {TABLE} SET vendor = 'defender' "  # nosec B608 - constant table
+            f"UPDATE {TABLE} SET vendor = 'defender' "  # nosec B608  # constant table
             "WHERE vendor IS NULL AND product_name LIKE 'Microsoft Defender%'"
         )
     )

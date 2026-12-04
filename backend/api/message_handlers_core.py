@@ -25,6 +25,7 @@ from backend.services import (
     clock_tracking,
     host_boot,
     kernel_boots,
+    restate_versions,
 )
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
@@ -453,7 +454,7 @@ def _auto_approve_via_child_token(db, host, hostname, auto_approve_token):
         apply_default_mirrors_for_new_host(str(host.id))
     except (
         Exception
-    ) as exc:  # pylint: disable=broad-except  # nosec B110 - mirror auto-apply is best-effort
+    ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
         logger.warning(
             "Default-mirror auto-apply failed for auto-approved host %s: %s",
             sanitize_log(hostname),
@@ -758,6 +759,15 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
                 agent_version_change.note_agent_version(
                     db, host, message_data.get("agent_version")
                 )
+                # restate and restate-proxy: the Backups pages follow an
+                # upgrade without reconfiguring the host (2026-12-04).
+                try:
+                    with db.begin_nested():
+                        restate_versions.note_reported(
+                            db, host, message_data.get("backup_tools")
+                        )
+                except Exception:  # pylint: disable=broad-except
+                    logger.warning("Heartbeat: restate of %s not recorded", host.fqdn)
 
                 # Phase 12.7: resolve public-IP -> geo when the agent reports it.
                 # The agent fetches its public IP at startup + on the

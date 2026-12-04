@@ -221,7 +221,13 @@ class AuditService:
         entry_id = uuid.uuid4()
         entry_timestamp = datetime.now(timezone.utc).replace(tzinfo=None)
 
-        # Compute integrity hash for tamper-evident logging
+        # Compute integrity hash for tamper-evident logging.  Every part is
+        # already stored in clear in this same row, so the digest protects no
+        # secret; it only lets the audit engine's verifier (which recomputes
+        # this exact SHA-256 over these parts) detect an edited row.  CodeQL's
+        # py/weak-sensitive-data-hashing sees names like
+        # ActionType.PASSWORD_RESET and asks for a password KDF -- a salted
+        # slow KDF would break verification and protect nothing.
         hash_parts = [
             str(entry_id),
             str(entry_timestamp),
@@ -232,7 +238,9 @@ class AuditService:
             str(description),
             str(result.value),
         ]
-        integrity_hash = hashlib.sha256("|".join(hash_parts).encode()).hexdigest()
+        integrity_hash = hashlib.sha256(
+            "|".join(hash_parts).encode()  # lgtm[py/weak-sensitive-data-hashing]
+        ).hexdigest()
 
         audit_entry = AuditLog(
             id=entry_id,

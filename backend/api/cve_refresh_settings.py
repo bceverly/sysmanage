@@ -383,6 +383,83 @@ def get_ingestion_history(
         ) from e
 
 
+def _refresh_single_source(db: Session, source: str) -> RefreshResultResponse:
+    """Refresh one named source; 409 while another refresh is running."""
+    settings = cve_refresh_service.get_settings(db)
+    result = cve_refresh_service.refresh_source_now(db, source, settings.nvd_api_key)
+    if result is None:
+        raise HTTPException(status_code=409, detail=_refresh_running())
+    return RefreshResultResponse(
+        started_at=datetime.now().isoformat(),
+        completed_at=datetime.now().isoformat(),
+        sources={source: {"status": "success", **result}},
+        total_vulnerabilities=result.get("vulnerabilities_processed", 0),
+        total_packages=result.get("packages_processed", 0),
+        errors=[],
+    )
+
+
+def _refresh_each_source(
+    db: Session, src: str, nvd_api_key: Optional[str], outcome: Dict[str, Any]
+) -> None:
+    """Refresh ``src`` into ``outcome``; a failure is recorded, not raised,
+    so one source failing never stops the others.  409 only when the
+    scheduled refresh is running before any source has run."""
+    sources = outcome["sources"]
+    try:
+        src_result = cve_refresh_service.refresh_source_now(db, src, nvd_api_key)
+    except HTTPException:
+        raise
+    except Exception as src_e:
+        logger.exception("CVE refresh failed for source %s: %s", src, src_e)
+        sources[src] = {"status": "error", "error": str(src_e)}
+        outcome["errors"].append(
+            _("Source %(source)s failed: %(error)s")
+            % {"source": src, "error": str(src_e)}
+        )
+        return
+    if src_result is None:
+        if not sources:  # the scheduled refresh is running
+            raise HTTPException(status_code=409, detail=_refresh_running())
+        sources[src] = {"status": "skipped", "error": _refresh_running()}
+        return
+    sources[src] = {"status": "success", **src_result}
+    outcome["vulns"] += src_result.get("vulnerabilities_processed", 0)
+    outcome["pkgs"] += src_result.get("packages_processed", 0)
+
+
+def _refresh_enabled_sources(db: Session) -> RefreshResultResponse:
+    """Refresh each enabled source individually so that one source failure
+    does not prevent the remaining sources from running."""
+    settings = cve_refresh_service.get_settings(db)
+    enabled_sources = settings.enabled_sources or list(CVE_SOURCES.keys())
+    started_at = datetime.now().isoformat()
+    outcome: Dict[str, Any] = {"sources": {}, "errors": [], "vulns": 0, "pkgs": 0}
+    for src in enabled_sources:
+        _refresh_each_source(db, src, settings.nvd_api_key, outcome)
+    return RefreshResultResponse(
+        started_at=started_at,
+        completed_at=datetime.now().isoformat(),
+        sources=outcome["sources"],
+        total_vulnerabilities=outcome["vulns"],
+        total_packages=outcome["pkgs"],
+        errors=outcome["errors"],
+    )
+
+
+def _require_admin(db: Session, current_user):
+    """The signed-in user's row; 401 when unknown, 403 when not an admin."""
+    auth_user = db.query(models.User).filter(models.User.userid == current_user).first()
+    if not auth_user:
+        raise HTTPException(status_code=401, detail=_(ERROR_USER_NOT_FOUND))
+    if not auth_user.is_admin:
+        raise HTTPException(
+            status_code=403,
+            detail=_(ERROR_ADMIN_REQUIRED),
+        )
+    return auth_user
+
+
 @router.post("/refresh", response_model=RefreshResultResponse)
 def trigger_cve_refresh(
     background_tasks: BackgroundTasks,
@@ -404,15 +481,7 @@ def trigger_cve_refresh(
     """
     _check_vuln_engine_module()
     # Check user permissions - require admin for CVE refresh
-    auth_user = db.query(models.User).filter(models.User.userid == current_user).first()
-    if not auth_user:
-        raise HTTPException(status_code=401, detail=_(ERROR_USER_NOT_FOUND))
-
-    if not auth_user.is_admin:
-        raise HTTPException(
-            status_code=403,
-            detail=_(ERROR_ADMIN_REQUIRED),
-        )
+    _require_admin(db, current_user)
 
     if source and source not in CVE_SOURCES:
         raise HTTPException(
@@ -422,69 +491,8 @@ def trigger_cve_refresh(
     try:
         # Run the refresh (this can take a while)
         if source:
-            settings = cve_refresh_service.get_settings(db)
-            result = cve_refresh_service.refresh_source_now(
-                db, source, settings.nvd_api_key
-            )
-            if result is None:
-                raise HTTPException(status_code=409, detail=_refresh_running())
-            return RefreshResultResponse(
-                started_at=datetime.now().isoformat(),
-                completed_at=datetime.now().isoformat(),
-                sources={source: {"status": "success", **result}},
-                total_vulnerabilities=result.get("vulnerabilities_processed", 0),
-                total_packages=result.get("packages_processed", 0),
-                errors=[],
-            )
-        else:
-            # Refresh each enabled source individually so that one source
-            # failure does not prevent the remaining sources from running.
-            settings = cve_refresh_service.get_settings(db)
-            enabled_sources = settings.enabled_sources or list(CVE_SOURCES.keys())
-            started_at = datetime.now().isoformat()
-
-            all_sources: Dict[str, Any] = {}
-            all_errors: List[str] = []
-            total_vulns = 0
-            total_pkgs = 0
-
-            for src in enabled_sources:
-                try:
-                    src_result = cve_refresh_service.refresh_source_now(
-                        db, src, settings.nvd_api_key
-                    )
-                    if src_result is None:
-                        if not all_sources:  # the scheduled refresh is running
-                            raise HTTPException(
-                                status_code=409, detail=_refresh_running()
-                            )
-                        all_sources[src] = {
-                            "status": "skipped",
-                            "error": _refresh_running(),
-                        }
-                        continue
-                    all_sources[src] = {"status": "success", **src_result}
-                    total_vulns += src_result.get("vulnerabilities_processed", 0)
-                    total_pkgs += src_result.get("packages_processed", 0)
-                except HTTPException:
-                    raise
-                except Exception as src_e:
-                    logger.exception("CVE refresh failed for source %s: %s", src, src_e)
-                    all_sources[src] = {"status": "error", "error": str(src_e)}
-                    all_errors.append(
-                        _("Source %(source)s failed: %(error)s")
-                        % {"source": src, "error": str(src_e)}
-                    )
-
-            return RefreshResultResponse(
-                started_at=started_at,
-                completed_at=datetime.now().isoformat(),
-                sources=all_sources,
-                total_vulnerabilities=total_vulns,
-                total_packages=total_pkgs,
-                errors=all_errors,
-            )
-
+            return _refresh_single_source(db, source)
+        return _refresh_enabled_sources(db)
     except HTTPException:
         raise
     except CveRefreshError as e:

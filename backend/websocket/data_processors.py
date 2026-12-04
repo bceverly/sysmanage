@@ -26,12 +26,14 @@ def process_user_accounts(db: Session, host_id: str, users_data: list):
     """Process user accounts data for a host."""
     for user_data in users_data:
         if not user_data.get("error"):  # Skip error entries
+            # The account's login shell, a column value, not subprocess(shell=).
+            login_shell = user_data.get("shell")
             user_account = UserAccount(
                 host_id=host_id,
                 username=user_data.get("username"),
                 uid=user_data.get("uid"),
                 home_directory=user_data.get("home_directory"),
-                shell=user_data.get("shell"),  # nosec B604
+                shell=login_shell,  # nosec B604
                 is_system_user=user_data.get("is_system_user", False),
                 created_at=datetime.now(timezone.utc).replace(tzinfo=None),
                 updated_at=datetime.now(timezone.utc).replace(tzinfo=None),

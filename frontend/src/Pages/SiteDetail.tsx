@@ -56,7 +56,6 @@ import {
   doResumeFederationSite,
   doSuspendFederationSite,
   FederationAlert,
-  FederationDashboardRollupResponse,
   FederationDispatchedCommand,
   FederationSiteSyncStatus,
   FederationSiteSyncTimeline,
@@ -129,7 +128,7 @@ const SiteDetail: React.FC = () => {
   }, [siteId]);
 
   // Latest compliance + vulnerability rollup the site has pushed up.
-  const [rollup, setRollup] = useState<FederationDashboardRollupResponse | null>(
+  const [rollup, setRollup] = useState<FederationDashboardWithBackup | null>(
     null,
   );
 
@@ -729,7 +728,7 @@ const SiteDetail: React.FC = () => {
         {/* Backup status card (Phase 27.1): the site's backup STATUS --
             the backups themselves stay on the site's own storage. */}
         <SiteBackupCard
-          backup={(rollup as FederationDashboardWithBackup | null)?.backup_rollup}
+          backup={rollup?.backup_rollup}
         />
 
         {/* Active commands card (Phase 12.10 visibility) ---------------

@@ -200,6 +200,30 @@ export const unreadableOf = (run: BackupRun | null): { count: number; first: str
     return { count, first };
 };
 
+/** What a capture skipped on purpose (restate 4.1.0.5): cloud-only files
+ *  (OneDrive, iCloud Drive placeholders -- reading one would download it) and
+ *  macOS protected paths.  Neither makes the capture incomplete.  The tip
+ *  lists the cloud folders, then the first paths. */
+export interface Skipped { cloudOnly: number; protectedPaths: number; tip: string[] }
+
+export const skippedOf = (run: BackupRun | null): Skipped | null => {
+    const result = run?.result as {
+        skipped_cloud_only?: { count?: number; providers?: string[]; first?: string[] };
+        skipped_protected?: { count?: number; first?: UnreadablePath[] };
+    } | null | undefined;
+    const cloudOnly = result?.skipped_cloud_only?.count ?? 0;
+    const protectedPaths = result?.skipped_protected?.count ?? 0;
+    if (cloudOnly <= 0 && protectedPaths <= 0) return null;
+    const paths = (result?.skipped_protected?.first ?? []).map(entry =>
+        typeof entry === 'string' ? entry : [entry.path, entry.reason].filter(Boolean).join(': '));
+    const tip = [
+        ...(result?.skipped_cloud_only?.providers ?? []),
+        ...(result?.skipped_cloud_only?.first ?? []),
+        ...paths,
+    ];
+    return { cloudOnly, protectedPaths, tip };
+};
+
 /** Each service restate paused for a capture: kind and name, how long it was
  *  paused, and how it ended (restate's result ``quiesce`` list). */
 export interface PausedService {

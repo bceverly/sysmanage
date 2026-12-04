@@ -5650,7 +5650,10 @@
       "unreadable": "未讀取的檔案：{{n}}",
       "showAll": "顯示所有主機",
       "heldNote": "下一次備份將等待此主機的維護時段",
-      "needsServerPolicy": "SysManage 伺服器：請將其作為伺服器備份"
+      "needsServerPolicy": "SysManage 伺服器：請將其作為伺服器備份",
+      "cloudOnlySkipped": "雲端僅文件被跳過：{{n}}",
+      "protectedSkipped": "受保護的文件被跳過：{{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "無法載入備份。",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "透過其代理從位於 {{target}} 的異地副本讀取：不使用此站點的備份儲存空間，因此在該儲存空間停機時仍可運作。",
       "source": "還原來源",
       "sourceHere": "此站點的備份儲存空間",
-      "sourceOffsite": "位於 {{target}} 的異地副本"
+      "sourceOffsite": "位於 {{target}} 的異地副本",
+      "cloudOnly": "雲端僅文件未恢復：{{n}}。它們在備份時位於雲端，而非磁碟上；雲端服務仍保留著它們。"
     },
     "run": {
       "busy": "忙碌，將重試",
@@ -5825,7 +5829,8 @@
       "details": "詳細資料",
       "location": "位置（可選）",
       "locationHelp": "位置：站點、房間或建築物。",
-      "poolLocked": "由服務供應方的儲存池設定，無法變更。"
+      "poolLocked": "由服務供應方的儲存池設定，無法變更。",
+      "proxyVersion": "重申代理 {{version}} 在 {{host}}"
     },
     "title": "備份",
     "warning": {

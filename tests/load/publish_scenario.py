@@ -39,7 +39,7 @@ import json
 import os
 import random
 import shutil
-import subprocess  # nosec B404 - fixed argv
+import subprocess  # nosec B404  # fixed argv
 import sys
 import tarfile
 import tempfile
@@ -66,7 +66,7 @@ def build_engine(workdir: Path, version: str) -> bytes:
         f"setup(ext_modules=cythonize('{CODE}.pyx', quiet=True))\n",
         encoding="utf-8",
     )
-    subprocess.run(  # nosec B603 - fixed argv
+    subprocess.run(  # nosec B603  # fixed argv
         [sys.executable, "setup.py", "build_ext", "--inplace"],
         cwd=src, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )  # fmt: skip

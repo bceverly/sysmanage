@@ -69,7 +69,7 @@ def _ttl(engine) -> float:
     if getattr(engine, "rebound_hosts", None) is None:
         return CACHE_TTL_SECONDS
     # Spread so a cache filled during a storm does not expire all at once.
-    return LONG_TTL_SECONDS * random.uniform(0.9, 1.1)  # nosec B311 - load spread
+    return LONG_TTL_SECONDS * random.uniform(0.9, 1.1)  # nosec B311  # load spread
 
 
 def _drop_rebound(engine, now: float) -> None:

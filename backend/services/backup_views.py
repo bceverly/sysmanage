@@ -154,6 +154,10 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
             str(target.storage_host_id) if target.storage_host_id else None
         ),
         "storage_hostname": storage.fqdn if storage else None,
+        # As the storage host's agent last reported (2026-12-04).
+        "storage_restate_proxy_version": (
+            getattr(storage, "restate_proxy_version", None) if storage else None
+        ),
         "storage_path": target.storage_path,
         "storage_reason": None if ready else reason,
         "max_concurrent": target.max_concurrent,
@@ -417,6 +421,9 @@ def host_status(
         # Can it reach the backup storage?  None = not known (never blocks).
         "reach": backup_reach.state(db, host),
         "coverage": coverage(host, policy),
+        # What its agent last reported, with or without a policy (2026-12-04).
+        "restate_version": getattr(host, "restate_version", None),
+        "restate_proxy_version": getattr(host, "restate_proxy_version", None),
         "policy": policy_dict(policy) if policy else None,
         # Where its settings come from (24.6): its own, or a tag policy.
         "policy_source": backup_tag_policies.source_of(db, policy),

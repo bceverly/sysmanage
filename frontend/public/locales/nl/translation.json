@@ -5650,7 +5650,10 @@
       "unreadable": "Niet gelezen bestanden: {{n}}",
       "showAll": "Alle hosts tonen",
       "heldNote": "De volgende back-up wacht op het onderhoudsvenster van deze host",
-      "needsServerPolicy": "De SysManage-server: maak er een back-up van als server"
+      "needsServerPolicy": "De SysManage-server: maak er een back-up van als server",
+      "cloudOnlySkipped": "Cloud-alleenbestanden zijn overgeslagen: {{n}}",
+      "protectedSkipped": "Beschermde bestanden zijn overgeslagen: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "De back-ups konden niet worden geladen.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "Lezen vanaf de off-site kopie op {{target}} via de proxy daarvan: de back-upopslag van deze site wordt niet gebruikt, dus dit werkt ook als die niet beschikbaar is.",
       "source": "Herstel vanuit",
       "sourceHere": "De back-upopslag van deze site",
-      "sourceOffsite": "Off-site kopie op {{target}}"
+      "sourceOffsite": "Off-site kopie op {{target}}",
+      "cloudOnly": "Cloud-alleenbestanden zijn niet hersteld: {{n}}. Ze waren in de cloud, niet op het schijfje, toen de back-up werd genomen; de cloudservice heeft ze nog steeds."
     },
     "run": {
       "busy": "Bezet, wordt opnieuw geprobeerd",
@@ -5825,7 +5829,8 @@
       "details": "Details",
       "location": "Locatie (optioneel)",
       "locationHelp": "Waar het zich bevindt: een site, kamer of gebouw.",
-      "poolLocked": "Vastgelegd door de opslagpool van uw provider; kan niet worden gewijzigd."
+      "poolLocked": "Vastgelegd door de opslagpool van uw provider; kan niet worden gewijzigd.",
+      "proxyVersion": "restate-proxy {{version}} op {{host}}"
     },
     "title": "Back-ups",
     "warning": {

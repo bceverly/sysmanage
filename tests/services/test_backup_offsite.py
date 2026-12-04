@@ -454,7 +454,7 @@ def _smoc(key: bytes, data: bytes, chunk_log2: int = 12) -> bytes:
 def test_the_exports_script_decrypts_an_object_without_sysmanage(tmp_path):
     # pylint: disable=import-outside-toplevel
     import os
-    import subprocess  # nosec B404 - runs the export's own script
+    import subprocess  # nosec B404  # runs the export's own script
     import sys
 
     key = os.urandom(32)
@@ -462,14 +462,14 @@ def test_the_exports_script_decrypts_an_object_without_sysmanage(tmp_path):
     (tmp_path / "k.key").write_text(base64.b64encode(key).decode() + "\n")
     (tmp_path / "part").write_bytes(_smoc(key, data))
     (tmp_path / "smoc_decrypt.py").write_text(export._DECRYPT)
-    done = subprocess.run(  # nosec B603 - fixed argv
+    done = subprocess.run(  # nosec B603  # fixed argv
         [sys.executable, str(tmp_path / "smoc_decrypt.py"), str(tmp_path / "k.key"),
          str(tmp_path / "part")], capture_output=True, check=False,
     )  # fmt: skip
     assert done.returncode == 0, done.stderr
     assert done.stdout == data
     (tmp_path / "part").write_bytes(_smoc(key, data)[:-1])
-    cut = subprocess.run(  # nosec B603 - fixed argv
+    cut = subprocess.run(  # nosec B603  # fixed argv
         [sys.executable, str(tmp_path / "smoc_decrypt.py"), str(tmp_path / "k.key"),
          str(tmp_path / "part")], capture_output=True, check=False,
     )  # fmt: skip

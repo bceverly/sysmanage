@@ -43,7 +43,7 @@ const UpdateWaitingPill: React.FC<{ waiting: UpdateWaiting }> = ({ waiting }) =>
   }
   let hint: string;
   if (running) {
-    const task = taskName(t as T, running.command_type);
+    const task = taskName(t, running.command_type);
     const since = running.started_at
       ? new Date(running.started_at).toLocaleTimeString(i18n.language, {
         hour: 'numeric', minute: '2-digit',

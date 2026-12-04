@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
-import subprocess  # nosec B404 - fixed lsblk argv, no shell
+import subprocess  # nosec B404  # fixed lsblk argv, no shell
 from typing import List, Optional
 
 from backend.i18n import _
@@ -49,7 +49,7 @@ def _run_lsblk() -> Optional[dict]:
     if not lsblk:
         return None
     try:
-        proc = subprocess.run(  # nosec B603 - fixed argv, no shell, trusted bin
+        proc = subprocess.run(  # nosec B603  # fixed argv, no shell, trusted bin
             [
                 lsblk,
                 "-J",

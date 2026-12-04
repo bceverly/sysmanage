@@ -14,6 +14,7 @@ import { Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { BackupRun } from '../../Services/backups';
+import { formatCount } from './backupLabels';
 
 export interface RestoreNote {
     text: string;
@@ -85,6 +86,14 @@ export const restoreNotes = (t: TFunction, run: BackupRun): RestoreNote[] => {
         notes.push({ warning: true, text: t('backups.restore.unmatched',
             '{{n}} of your paths matched nothing in the snapshot: {{paths}}',
             { n: unmatched.length, paths: unmatched.join(', ') }) });
+    }
+    // restate 4.1.0.5: files that were cloud-only when backed up hold no
+    // content to restore; restate counts them apart from what it refused.
+    const cloudOnly = typeof restore.cloud_only === 'number' ? restore.cloud_only : 0;
+    if (cloudOnly > 0) {
+        notes.push({ warning: false, text: t('backups.restore.cloudOnly',
+            'Cloud-only files not restored: {{n}}. They were in the cloud, not on the disk, when the backup was taken; the cloud service still has them.',
+            { n: formatCount(cloudOnly) }) });
     }
     for (const entry of list(restore.resolved) as Resolved[]) {
         if (!text(entry?.include) || !text(entry?.path)) continue;

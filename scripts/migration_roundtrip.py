@@ -33,7 +33,7 @@ locally against a disposable Postgres if you set ``DATABASE_URL``.
 
 import os
 import re
-import subprocess  # nosec B404 -- orchestrating local CLI tools
+import subprocess  # nosec B404  # orchestrating local CLI tools
 import sys
 import tempfile
 from pathlib import Path
@@ -45,7 +45,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 def _run(cmd: List[str], **kwargs) -> subprocess.CompletedProcess:
     """Run a subprocess; on failure, print stdout/stderr and re-raise."""
     print(f"$ {' '.join(cmd)}", flush=True)
-    return subprocess.run(  # nosec B603 -- argv is constructed in this file, not user input
+    return subprocess.run(  # nosec B603  # argv is constructed in this file, not user input
         cmd,
         check=True,
         text=True,
@@ -76,7 +76,7 @@ def _dump_schema(db_url: str, out_path: Path) -> None:
     """
     raw = out_path.with_suffix(".raw.sql")
     with open(raw, "w", encoding="utf-8") as fh:
-        subprocess.run(  # nosec B603,B607 -- pg_dump invocation w/ CI-controlled URL
+        subprocess.run(  # nosec B603 B607  # pg_dump invocation w/ CI-controlled URL
             ["pg_dump", "--schema-only", "--no-owner", "--no-privileges", db_url],
             check=True,
             stdout=fh,

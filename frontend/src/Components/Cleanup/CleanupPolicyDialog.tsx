@@ -131,7 +131,7 @@ const CleanupPolicyDialog: React.FC<Props> = ({ open, policy, tags, error, onClo
               labelId="cleanup-policy-mode"
               label={t('cleanupPolicies.mode', 'What it does')}
               value={form.mode}
-              onChange={(e) => setForm({ ...form, mode: e.target.value as 'apply' | 'report' })}
+              onChange={(e) => setForm({ ...form, mode: e.target.value })}
             >
               <MenuItem value="apply">{t('cleanupPolicies.modeApply', 'Remove what the plan lists')}</MenuItem>
               <MenuItem value="report">{t('cleanupPolicies.modeReport', 'Report only: plan, remove nothing')}</MenuItem>

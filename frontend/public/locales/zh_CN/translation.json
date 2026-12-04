@@ -5650,7 +5650,10 @@
       "unreadable": "未读取的文件：{{n}}",
       "showAll": "显示所有主机",
       "heldNote": "下一次备份将等待此主机的维护时段",
-      "needsServerPolicy": "SysManage 服务器：请将其作为服务器备份"
+      "needsServerPolicy": "SysManage 服务器：请将其作为服务器备份",
+      "cloudOnlySkipped": "跳过仅云文件：{{n}}",
+      "protectedSkipped": "跳过受保护文件：{{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "无法加载备份。",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "通过其代理从位于 {{target}} 的异地副本读取：不使用本站点的备份存储，因此在该存储停机时也能工作。",
       "source": "恢复来源",
       "sourceHere": "本站点的备份存储",
-      "sourceOffsite": "位于 {{target}} 的异地副本"
+      "sourceOffsite": "位于 {{target}} 的异地副本",
+      "cloudOnly": "仅云文件未恢复：{{n}}。它们在备份时位于云端，而非磁盘；云服务仍保留这些文件。"
     },
     "run": {
       "busy": "忙碌，将重试",
@@ -5825,7 +5829,8 @@
       "details": "详细信息",
       "location": "位置（可选）",
       "locationHelp": "它在哪里：一个站点、房间或建筑。",
-      "poolLocked": "由服务提供方的存储池设定，无法更改。"
+      "poolLocked": "由服务提供方的存储池设定，无法更改。",
+      "proxyVersion": "{{host}} 上的 restate-proxy {{version}}"
     },
     "title": "备份",
     "warning": {

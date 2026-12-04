@@ -150,7 +150,7 @@ def get_server_info():
             logger.exception(
                 "server-info handler failed; returning safe-degraded envelope"
             )
-        except Exception:  # nosec B110  # pylint: disable=broad-exception-caught
+        except Exception:  # pylint: disable=broad-exception-caught
             # Logging itself can fail during interpreter shutdown
             # (closed file handles, broken handlers).  We deliberately
             # swallow because the alternative -- re-raising from the

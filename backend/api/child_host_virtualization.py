@@ -51,8 +51,11 @@ router.include_router(status_router)
 router.include_router(enable_router)
 
 
+# The listen-all address, only ever compared against a configured host.
+_LISTEN_ALL_HOST = "0.0.0.0"  # nosec B104  # string comparison, not binding
+
 # Secret type label for Windows license keys, so they group in the Secrets UI.
-WINDOWS_LICENSE_KEY_TYPE = "windows_license"  # nosec B105  # label, not a password
+WINDOWS_LICENSE_KEY_TYPE = "windows_license"  # label, not a password
 
 
 def _check_container_module():
@@ -154,7 +157,7 @@ def _get_cloud_image_url(distribution):
             )
         except Exception:  # pylint: disable=broad-exception-caught
             # Engine raised -- fall through to inline fallback below.
-            pass  # nosec B110 - engine optional; OSS fallback below
+            pass  # nosec B110  # engine optional; OSS fallback below
     if distribution.cloud_image_url:
         return distribution.cloud_image_url
     if distribution.install_identifier:
@@ -219,11 +222,7 @@ def _resolve_server_url(api_host):
     actual routable IP so child hosts (e.g. LXD containers) can connect
     back to the server.
     """
-    if api_host not in (
-        "0.0.0.0",  # nosec B104  # string comparison, not binding
-        "localhost",
-        "127.0.0.1",
-    ):
+    if api_host not in (_LISTEN_ALL_HOST, "localhost", "127.0.0.1"):
         return api_host
 
     import socket
@@ -239,7 +238,7 @@ def _resolve_server_url(api_host):
         # -- no packet is sent, so the destination address is irrelevant.
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
-            sock.connect(("8.8.8.8", 80))  # NOSONAR  # nosec B104
+            sock.connect(("8.8.8.8", 80))  # NOSONAR
             server_url = sock.getsockname()[0]
         finally:
             sock.close()
@@ -287,7 +286,7 @@ def _detect_autoinstall_mode(distribution):
                 or ""
             )
         except Exception:  # pylint: disable=broad-exception-caught
-            pass  # nosec B110 - engine optional; OSS heuristic below
+            pass  # nosec B110  # engine optional; OSS heuristic below
     if not distribution.install_identifier:
         return ""
     install_id = distribution.install_identifier.lower()

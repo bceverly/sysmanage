@@ -129,6 +129,17 @@ describe("BackupHostsTable", () => {
     expect(screen.queryByText("Not configured")).not.toBeInTheDocument();
   });
 
+  test("restate's version is what the agent reported, with or without a policy; the proxy's too (2026-12-04)", () => {
+    show([
+      host(),
+      host({ host_id: "h2", fqdn: "new.lab", policy: null, restate_version: "4.1.0.5" }),
+      host({ host_id: "h3", fqdn: "nas.lab", policy: null, restate_version: "4.1.0.5", restate_proxy_version: "4.1.0.5" }),
+    ]);
+    expect(screen.getByText("restate 2.2.0.14")).toBeInTheDocument();  // the policy's, as a backup ran
+    expect(screen.getAllByText("restate 4.1.0.5")).toHaveLength(2);
+    expect(screen.getAllByText("restate-proxy 4.1.0.5")).toHaveLength(1);
+  });
+
   test("coverage shows only when it is not full", () => {
     show([host(), host({ host_id: "h2", fqdn: "files.lab", coverage: "files_and_list" })]);
     expect(screen.getAllByRole("img", { name: "Files and package list (reinstall by hand)" })).toHaveLength(1);

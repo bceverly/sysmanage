@@ -70,7 +70,7 @@ def mint_tokens(state) -> Dict[str, str]:
         state["config"], state["code"], multitenancy=True
     )
     tenants = [t["id"] for t in state["tenants"]]
-    out = subprocess.run(  # nosec B603 - fixed interpreter, our own script
+    out = subprocess.run(  # nosec B603  # fixed interpreter, our own script
         [sys.executable, "-c", _MINT, stack_mt.ADMIN, json.dumps(tenants)],
         cwd=state["code"], env=env, capture_output=True, text=True, check=False,
     )  # fmt: skip

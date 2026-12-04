@@ -42,7 +42,7 @@ from backend.services import enrollment_service, host_tenant_index
 from backend.websocket import inbound_processor
 from backend.websocket.queue_enums import QueueDirection, QueueStatus
 
-TOKEN = "sme_e2e_token"  # nosec B105 - test fixture token, not a real secret
+TOKEN = "sme_e2e_token"  # nosec B105  # test fixture token, not a real secret
 TENANT_ID = "11111111-1111-1111-1111-111111111111"
 
 

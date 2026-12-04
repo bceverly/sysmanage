@@ -550,7 +550,7 @@ class AlertRule(Base):
     # host_down, reboot_required, updates_available, disk_usage, cve_severity,
     # custom_metric, process_resource, config_drift, malware_detected, and
     # (Phase 23.3 S6, stateful: raised once, resolved on recovery)
-    # clock_offset, time_sync_lost.
+    # clock_offset, time_sync_lost; and (2026-12-04, rule-level) unfixed_cve.
     condition_type = Column(String(50), nullable=False)
     condition_params = Column(JSON, nullable=False)  # Condition-specific parameters
     severity = Column(

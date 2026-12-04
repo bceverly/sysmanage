@@ -19,7 +19,7 @@ how many platforms are enabled.  The caller polls the row's
 import logging
 import os
 import shutil
-import subprocess  # nosec B404 - intentional: we exec the bundled build script (path + arg fully controlled below)
+import subprocess  # nosec B404  # intentional: we exec the bundled build script (path + arg fully controlled below)
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -127,7 +127,7 @@ def _cleanup_staging(staging: Path) -> None:
     except OSError:
         pass
     try:
-        subprocess.run(  # nosec B603 B607 - fixed docker argv for staging cleanup
+        subprocess.run(  # nosec B603 B607  # fixed docker argv for staging cleanup
             [
                 "docker",
                 "run",
@@ -187,7 +187,7 @@ def _execute_build(bundle_id: uuid.UUID, product: str, script: Path) -> None:
     # sysmanage-<product>-bundle.iso; we rename after the run.
     try:
         with open(log_path, "wb") as log_f:
-            proc = subprocess.run(  # nosec B603 - args are fully controlled
+            proc = subprocess.run(  # nosec B603  # args are fully controlled
                 [str(script), product],
                 stdout=log_f,
                 stderr=subprocess.STDOUT,

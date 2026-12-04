@@ -52,6 +52,8 @@ class Host(TestBase):
     reenroll_code_by = Column(String(255), nullable=True)
     last_access = Column(DateTime)
     status = Column(String(20), nullable=False, server_default="up")
+    restate_version = Column(String(64), nullable=True)
+    restate_proxy_version = Column(String(64), nullable=True)
     approval_status = Column(String(20), nullable=False, server_default="pending")
     client_certificate = Column(
         String, nullable=True

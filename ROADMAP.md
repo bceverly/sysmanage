@@ -16180,6 +16180,18 @@ LibreSSL's own release notes: 4.1 (OpenBSD 7.7) imported ML-KEM-768/1024 interna
 - **Old backups** stay RSA-wrapped until re-keyed; re-encrypting Deep Archive copies costs retrieval and early deletion
 - **Package size** grows by a static OpenSSL per binary
 
+#### 28.19 Documentation audit: the docs say what the code does (all editions) (added 2026-12-04, Bryan)
+
+The documentation has grown feature by feature for two years, written as each one shipped.  Behavior has changed since (defaults, limits, names, which edition has what), and some pages describe a design that was revised before it was built.  A customer who follows the docs and finds the product does something else stops trusting both.  This is a deep audit, page by page, against the code itself -- not against memory or the ROADMAP.
+
+- [ ] **Inventory:** every page of sysmanage-docs (hand-authored and generated), every in-app help text and tooltip that explains behavior, every man page and README that ships with an install, listed with the code each one describes (engine, service, endpoint, agent module).
+- [ ] **Each claim checked against the code:** defaults, intervals, limits, thresholds, retry counts, file paths, ports, command names, menu and button names, role and permission requirements, edition gating, and platform support.  Where the code and the docs disagree, decide which is right (a bug in the code is fixed, not documented), and correct the other.
+- [ ] **Every UI path walked:** each documented procedure followed click by click on a current build of every edition; a step that no longer exists, is renamed, or moved is corrected, and its screenshot regenerated through `make screenshots` (no hand-taken screenshots).
+- [ ] **Gaps filled:** every user-visible feature, setting, alert condition, report and API surface has documentation; a feature found undocumented gets its page.
+- [ ] **Removed and renamed things:** pages, settings and terms for features that were removed or renamed are deleted or redirected, and nothing links to them.
+- [ ] **All 14 languages follow:** each corrected English string re-translated and verified (`make translate`, the verifier, the docs i18n gates), and the hand-translated pages re-done by hand.
+- [ ] **A guard for the future:** a check in each repo's CI that flags a change to a documented default, setting name or UI label without a matching sysmanage-docs change (a list of documented constants the check reads), so the docs cannot silently drift again.
+
 ### Exit Criteria
 
 - [ ] The command inventory (28.1) is complete, generated, and every entry has a reviewed handler (28.2)
@@ -16214,6 +16226,7 @@ LibreSSL's own release notes: 4.1 (OpenBSD 7.7) imported ML-KEM-768/1024 interna
 - [ ] **Platform parity (28.16):** the generated matrix is published, every gap closed or documented with its reason, the CI test refuses a new unlisted refusal, the UI disables what a host cannot do, and agent self-upgrade is proven on a real host of every platform
 - [ ] **Apple signing and Full Disk Access (28.17):** the agent .pkg, its Python, restate and restate-proxy signed with the Developer ID and notarized in CI; the server serves a signed Full Disk Access profile; and on macbookair a grant made once survives an upgrade of both, with a capture that reads every file
 - [ ] **Post-quantum (28.18):** every SysManage connection on every supported OS negotiates X25519MLKEM768 and the server requires it on the agent connection (proven per OS in CI or the lab, OpenBSD 7.9 decided on its VM result); new backup repositories wrap their keys with hybrid ML-KEM and old ones have a working re-key path; engine bundles, the agent identity and signed commands carry ML-DSA; the FIPS trade-off documented
+- [ ] **Documentation audit (28.19):** every docs page, help text and man page checked claim by claim against the code and corrected, every documented procedure walked on a current build with regenerated screenshots, every undocumented feature documented, all 14 languages re-translated and verified, and the CI drift check in place.
 - [ ] **Audit the i18n files for leaked `[MISSING` placeholders.** Run `make i18n-missing-audit` (sysmanage; it reads all four repos' JSON locales and gettext catalogs) and fix every hit: a seeding step that cannot find a key's English writes `[MISSING:the.key]` as the value, the translator then translates the placeholder (`[FEHLEND: ...]`, `[缺失：...]`, or a bracketed phrase with no key), and the UI shows it instead of the code's English while every other i18n gate passes. A hit is fixed by putting the real English in `en`, setting every other language to `[TODO] <English>`, then translate and verify. Clean = zero hits. Added 2026-12-03 (Bryan) after the Updates page's "Waiting" tooltip showed `[MISSING:updates.waiting.behind]` and its translations in all 14 languages
 - [ ] **Phase exit gate** (see [Phase Exit Gate](#phase-exit-gate-mandatory-final-item-for-every-phase)): all tests pass · lint issue-free · no performance regressions · SonarQube scans issue-free
 

@@ -385,7 +385,7 @@ async def _run_docker(
     spawn error or timeout.  Fixed argv, no user input.
     """
     try:
-        proc = await asyncio.create_subprocess_exec(  # nosec B603 - fixed args
+        proc = await asyncio.create_subprocess_exec(  # fixed args
             docker_path,
             *args,
             stdout=asyncio.subprocess.PIPE,

@@ -168,7 +168,7 @@ class TestDispatch:
             assert column in fws.WATCH_SQL
 
     def test_watch_sql_is_built_from_bare_identifiers(self):
-        """Keeps the ``# nosec B608`` on WATCH_SQL honest.
+        """Keeps the ``# nosec B608  # `` on WATCH_SQL honest.
 
         That suppression rests on both interpolated operands being constant
         SQL identifiers. Nothing stops a later edit from putting an expression,

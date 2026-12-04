@@ -129,9 +129,18 @@ const HostCell: React.FC<{ row: BackupHost }> = ({ row }) => {
                     {t('backups.hosts.needsServerPolicy', 'The SysManage server: back it up as the server')}
                 </Typography>
             )}
-            {row.policy?.restate_version && (
-                <Typography variant="caption" color="text.secondary" sx={NOWRAP}>
-                    {t('backups.hosts.restateVersion', 'restate {{version}}', { version: row.policy.restate_version })}
+            {(row.policy?.restate_version || row.restate_version) && (
+                // The policy's names the restate a running backup uses; the
+                // host's is what its agent last reported.
+                <Typography variant="caption" color="text.secondary" display="block" sx={NOWRAP}>
+                    {t('backups.hosts.restateVersion', 'restate {{version}}', {
+                        version: row.policy?.restate_version || row.restate_version,
+                    })}
+                </Typography>
+            )}
+            {row.restate_proxy_version && (
+                <Typography variant="caption" color="text.secondary" display="block" sx={NOWRAP}>
+                    {t('backups.hosts.restateProxyVersion', 'restate-proxy {{version}}', { version: row.restate_proxy_version })}
                 </Typography>
             )}
         </TableCell>

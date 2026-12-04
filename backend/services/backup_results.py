@@ -40,6 +40,7 @@ from backend.services import backup_replicas
 from backend.services import backup_signing
 from backend.services import backup_storage_status as storage_status
 from backend.services import backup_tick
+from backend.services.restate_versions import note_version as _note_version
 
 logger = logging.getLogger(__name__)
 
@@ -523,31 +524,6 @@ def _configured_version(
     as it is -- those files already suit it, so nothing is re-sent."""
     if policy is not None and isinstance(version, str) and version:
         setattr(policy, _version_field(role), version[:64])
-
-
-def _note_version(
-    policy: models.BackupPolicy, field: str, version: Optional[str]
-) -> None:
-    """Record which restate ran; when it CHANGED, re-send the job files.
-
-    The agent writes job files for the restate it found at configure time --
-    a key such as ``create`` only when that restate lists it.  A restate
-    upgraded in place keeps those old job files until something re-sends
-    them (lab, 2026-10-20: 2.0.0.1 -> 2.0.0.4 never got ``create``), so a
-    new version bumps ``config_version`` and the scheduler re-configures.
-    """
-    if not version:
-        return
-    known = getattr(policy, field)
-    if known and known != version:
-        policy.config_version += 1
-        logger.info(
-            "Backup policy %s: restate changed %s -> %s; re-sending job files",
-            policy.id,
-            known,
-            version,
-        )
-    setattr(policy, field, version)
 
 
 def _after_capture(

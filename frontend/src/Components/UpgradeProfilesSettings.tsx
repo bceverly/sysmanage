@@ -645,7 +645,7 @@ const UpgradeProfilesSettings: React.FC = () => {
                   })
                 }
                 renderValue={(selected) =>
-                  isAll(selected as readonly string[])
+                  isAll(selected)
                     ? t('updates.filters.allManagers', 'All Package Managers')
                     : (selected as readonly string[]).join(', ')
                 }

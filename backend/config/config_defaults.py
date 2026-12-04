@@ -40,7 +40,7 @@ DEFAULTS = {
     "vault": {
         "enabled": False,
         "url": "http://localhost:8200",
-        "token": "",  # nosec B105
+        "token": "",
         "mount_path": "secret",
         # Phase 13.1.C: OpenBAO's database secrets engine, which brokers
         # dynamic per-tenant DB credentials.
@@ -65,7 +65,7 @@ DEFAULTS = {
             "use_tls": True,
             "use_ssl": False,
             "username": "",
-            "password": "",  # nosec B105
+            "password": "",
             "timeout": 30,
         },
         "from_address": "noreply@localhost",

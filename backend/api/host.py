@@ -901,7 +901,7 @@ def register_host(registration_data: HostRegistration):
                 apply_default_mirrors_for_new_host(str(host.id))
             except (
                 Exception
-            ) as exc:  # pylint: disable=broad-except  # nosec B110 - mirror auto-apply is best-effort
+            ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
                 logger.warning(
                     "Default-mirror auto-apply failed for host %s: %s",
                     host.fqdn,

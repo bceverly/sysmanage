@@ -64,6 +64,7 @@ def fingerprint(message_data: dict) -> tuple:
         tuple(shells) if isinstance(shells, list) else shells,
         message_data.get("agent_version"),
         message_data.get("public_ip"),
+        repr(message_data.get("backup_tools")),
     )
 
 

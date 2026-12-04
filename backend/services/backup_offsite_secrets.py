@@ -43,7 +43,7 @@ from backend.services import tenant_key_vault, tenant_secret_scope
 logger = logging.getLogger(__name__)
 
 RELEASE_WINDOW = timedelta(hours=1)
-SECRET_TYPE = "backup_offsite"  # nosec B105 - an OpenBAO category name, not a secret
+SECRET_TYPE = "backup_offsite"  # nosec B105  # an OpenBAO category name, not a secret
 KEY_BYTES = 32
 _KEY_ID_LABEL = b"sysmanage-offsite-key-id"
 PENDING = ("queued", "running")

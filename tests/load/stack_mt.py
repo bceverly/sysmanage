@@ -37,7 +37,7 @@ import platform
 import secrets
 import shutil
 import signal
-import subprocess  # nosec B404 - fixed argv lists, no shell
+import subprocess  # nosec B404  # fixed argv lists, no shell
 import sys
 import tarfile
 import time
@@ -190,7 +190,7 @@ def mt_config(
 
 
 def _api(port, method, path, token=None, body=None, timeout=300):
-    req = urllib.request.Request(  # nosec B310 - fixed local URL
+    req = urllib.request.Request(  # nosec B310  # fixed local URL
         f"http://127.0.0.1:{port}{path}", method=method,
         data=json.dumps(body).encode() if body is not None else None,
         headers={"Content-Type": "application/json",

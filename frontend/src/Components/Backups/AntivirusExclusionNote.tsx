@@ -25,7 +25,7 @@ interface Line {
 
 /** The lines to show; [] when Equip reported nothing (or no Defender). */
 export const exclusionLines = (t: TFunction, equip?: BackupEquipState | null): Line[] => {
-    if (!equip || equip.status !== 'ok') return [];
+    if (equip?.status !== 'ok') return [];
     const lines: Line[] = [];
     switch (equip.defender_exclusion) {
         case 'added':

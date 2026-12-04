@@ -409,7 +409,7 @@ class TestCveRefreshServiceScheduler:
         service = CveRefreshService()
         service._module_configured = True
 
-        async def cleanup(db_maker):
+        def cleanup(db_maker):
             calls.append(("cleanup", db_maker))
 
         service.check_and_refresh_if_overdue = cleanup

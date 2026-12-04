@@ -48,12 +48,14 @@ from backend.config.runtime_mode import is_dev_mode
 
 logger = logging.getLogger(__name__)
 
+# The IPv4 listen-all address.  Compared against configured hosts, and
+# returned as the bind host only in dev mode (see ``resolve_api_bind_host``).
+ALL_INTERFACES_V4 = "0.0.0.0"  # nosec B104  # a named value, bound only in dev mode
+
 # Values that mean "every interface".  The empty string is included because
 # some stacks treat a missing host as a wildcard, and "*" because people write
 # it expecting it to work.
-WILDCARD_HOSTS = frozenset(
-    {"0.0.0.0", "::", "[::]", "*", ""}  # nosec B104 - compared against, never bound
-)
+WILDCARD_HOSTS = frozenset({ALL_INTERFACES_V4, "::", "[::]", "*", ""})
 
 # Hosts that are unambiguously local-only and never worth a warning.
 LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
@@ -112,7 +114,7 @@ def resolve_api_bind_host(app_config: Dict[str, Any]) -> str:
     ):
         return configured
 
-    return "0.0.0.0"  # nosec B104 - dev mode only; see the docstring
+    return ALL_INTERFACES_V4  # dev mode only; see the docstring
 
 
 def check_api_bind(app_config: Dict[str, Any], log: logging.Logger = None) -> bool:

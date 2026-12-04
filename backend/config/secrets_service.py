@@ -94,7 +94,7 @@ def get_config_secret_bag() -> Optional[dict]:
         if hit:
             return bag
         bag = _read_bag_from_openbao()
-        ttl = _CACHE_TTL_SECONDS * random.uniform(  # nosec B311 - spreading load
+        ttl = _CACHE_TTL_SECONDS * random.uniform(  # nosec B311  # spreading load
             1 - _CACHE_TTL_SPREAD, 1 + _CACHE_TTL_SPREAD
         )
         with _cache_lock:

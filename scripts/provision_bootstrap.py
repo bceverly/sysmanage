@@ -127,7 +127,10 @@ def _create_pg_provisioner_direct(args, provisioner_password):
             )
             # Without it a tenant's database cannot be dropped while the
             # server's workers hold pooled connections to it (lab, 2026-12-02).
-            cur.execute(sql.SQL("GRANT pg_signal_backend TO {}").format(role))
+            # A fixed statement; the role name is quoted by sql.Identifier.
+            cur.execute(  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+                sql.SQL("GRANT pg_signal_backend TO {}").format(role)
+            )
             print(
                 f"[ok] {'updated' if exists else 'created'} provisioner role "
                 f"'{args.provisioner_user}'"

@@ -280,7 +280,7 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
     const free = data.targets.some(tg => tg.has_storage_host && !data.copies.some(c => c.target_id === tg.id));
 
     const items = data.copies.flatMap(copy => copyAttention(t, copy, name(copy.target_id)));
-    const newest = data.copies.map(c => c.last_ok_at).filter((w): w is string => !!w).sort().pop();
+    const newest = data.copies.map(c => c.last_ok_at).filter((w): w is string => !!w).sort((a, b) => a.localeCompare(b)).pop();
     const stored = data.copies.reduce((sum, c) => sum + (c.bytes_stored ?? 0), 0);
     const summary = data.copies.length
         ? t('backups.cloudCopy.summary', '{{count}} cloud copies, {{size}} stored; newest good upload {{when}}.', {

@@ -37,6 +37,9 @@ from uuid import uuid4
 SUPPORTED_SHELLS = ("bash", "zsh", "sh", "ksh", "powershell", "cmd")
 # The deploy-plan "kind" the agent treats as a script (operations/script_approval.py).
 SCRIPT_PLAN_KIND = "script"
+# Where a POSIX ad-hoc script lands on the agent; build_adhoc_script_plan
+# explains why /tmp is safe for a uuid4-named, atomically written file.
+_POSIX_SCRIPT_PREFIX = "/tmp/sysmanage_script_"  # nosec B108  # NOSONAR S5443
 
 
 def build_adhoc_script_plan(
@@ -86,7 +89,7 @@ def build_adhoc_script_plan(
         # the rename -- a pre-existing symlink at this exact path is
         # essentially impossible AND would cause the rename to fail rather
         # than overwrite, so symlink attacks don't apply.
-        script_path = f"/tmp/sysmanage_script_{uuid4().hex}.sh"  # nosec B108
+        script_path = f"{_POSIX_SCRIPT_PREFIX}{uuid4().hex}.sh"
         argv = [f"/bin/{shell}", script_path]
         cleanup = ["rm", "-f", script_path]
 

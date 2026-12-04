@@ -179,7 +179,7 @@ class _GeoLite2ReaderHolder:
                     self._reader.close()
                 except (
                     Exception
-                ):  # nosec B110 - best-effort close before reopen; the new Reader replaces it regardless  # pylint: disable=broad-exception-caught
+                ):  # nosec B110  # best-effort close before reopen; the new Reader replaces it regardless  # pylint: disable=broad-exception-caught
                     pass
                 self._reader = None
             if not os.path.isfile(db_path):
@@ -212,7 +212,7 @@ class _GeoLite2ReaderHolder:
                     self._reader.close()
                 except (
                     Exception
-                ):  # nosec B110 - teardown path; nothing else can recover if close() raises  # pylint: disable=broad-exception-caught
+                ):  # nosec B110  # teardown path; nothing else can recover if close() raises  # pylint: disable=broad-exception-caught
                     pass
                 self._reader = None
                 self._reader_path = None
@@ -500,7 +500,7 @@ def _safe_extract_tarball(tar: tarfile.TarFile, extract_dir: str) -> bool:
             return False
         tar.extract(
             member, extract_dir
-        )  # nosec B202  # path validated above + data extraction_filter set
+        )  # path validated above + data extraction_filter set
     return True
 
 

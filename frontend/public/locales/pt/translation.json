@@ -5650,7 +5650,10 @@
       "unreadable": "Arquivos não lidos: {{n}}",
       "showAll": "Mostrar todos os hosts",
       "heldNote": "O próximo backup aguarda a janela de manutenção deste host",
-      "needsServerPolicy": "O servidor SysManage: faça o backup dele como servidor"
+      "needsServerPolicy": "O servidor SysManage: faça o backup dele como servidor",
+      "cloudOnlySkipped": "Arquivos apenas em nuvem ignorados: {{n}}",
+      "protectedSkipped": "Arquivos protegidos ignorados: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "Não foi possível carregar os backups.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "Lê da cópia off-site em {{target}} através do proxy dela: o armazenamento de backup deste site não é usado, então isso funciona mesmo enquanto ele está fora do ar.",
       "source": "Restaurar de",
       "sourceHere": "Armazenamento de backup deste site",
-      "sourceOffsite": "Cópia off-site em {{target}}"
+      "sourceOffsite": "Cópia off-site em {{target}}",
+      "cloudOnly": "Arquivos apenas em nuvem não restaurados: {{n}}. Eles estavam na nuvem, não no disco, quando o backup foi feito; o serviço em nuvem ainda os possui."
     },
     "run": {
       "busy": "Ocupado, será tentado novamente",
@@ -5825,7 +5829,8 @@
       "details": "Detalhes",
       "location": "Localização (opcional)",
       "locationHelp": "Onde está: um site, sala ou edifício.",
-      "poolLocked": "Definido pelo pool de armazenamento do seu provedor; não pode ser alterado."
+      "poolLocked": "Definido pelo pool de armazenamento do seu provedor; não pode ser alterado.",
+      "proxyVersion": "restate-proxy {{version}} em {{host}}"
     },
     "title": "Backups",
     "warning": {

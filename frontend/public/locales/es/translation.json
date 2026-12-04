@@ -5650,7 +5650,10 @@
       "unreadable": "Archivos no leídos: {{n}}",
       "showAll": "Mostrar todos los hosts",
       "heldNote": "La próxima copia de seguridad espera la ventana de mantenimiento de este host",
-      "needsServerPolicy": "El servidor SysManage: respáldelo como servidor"
+      "needsServerPolicy": "El servidor SysManage: respáldelo como servidor",
+      "cloudOnlySkipped": "Archivos solo en la nube omitidos: {{n}}",
+      "protectedSkipped": "Archivos protegidos omitidos: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "No se pudieron cargar las copias de seguridad.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "Leer desde la copia fuera del sitio en {{target}} a través de su proxy: no se utiliza el almacenamiento de copias de seguridad de este sitio, por lo que esto funciona aunque esté caído.",
       "source": "Restaurar desde",
       "sourceHere": "Almacenamiento de copias de seguridad de este sitio",
-      "sourceOffsite": "Copia fuera del sitio en {{target}}"
+      "sourceOffsite": "Copia fuera del sitio en {{target}}",
+      "cloudOnly": "Archivos solo en la nube no restaurados: {{n}}. Estaban en la nube, no en el disco, cuando se realizó la copia de seguridad; el servicio en la nube todavía los tiene."
     },
     "run": {
       "busy": "Ocupado, se reintentará",
@@ -5825,7 +5829,8 @@
       "details": "Detalles",
       "location": "Ubicación (opcional)",
       "locationHelp": "Dónde está: un sitio, una sala o un edificio.",
-      "poolLocked": "Lo define el pool de almacenamiento de su proveedor; no se puede cambiar."
+      "poolLocked": "Lo define el pool de almacenamiento de su proveedor; no se puede cambiar.",
+      "proxyVersion": "restate-proxy {{version}} en {{host}}"
     },
     "title": "Copias de seguridad",
     "warning": {

@@ -226,7 +226,9 @@ export function SiteBackupCard({
         )}
       </Typography>
     );
-  } else if (!backup.configured) {
+  } else if (backup.configured) {
+    body = <BackupSummary backup={backup} />;
+  } else {
     body = (
       <Typography variant="body2" color="text.secondary">
         {t(
@@ -235,8 +237,6 @@ export function SiteBackupCard({
         )}
       </Typography>
     );
-  } else {
-    body = <BackupSummary backup={backup} />;
   }
   return (
     <Grid size={{ xs: 12 }}>

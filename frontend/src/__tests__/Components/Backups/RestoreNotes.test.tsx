@@ -31,6 +31,14 @@ describe("restoreNotes", () => {
     expect(notes({ id: "x", status: "ok", result: null } as unknown as BackupRun)).toEqual([]);
   });
 
+  test("cloud-only files restate could not restore are counted, not a warning (4.1.0.5)", () => {
+    const [note] = notes(run({ cloud_only: 1234 }));
+    expect(note.warning).toBe(false);
+    expect(note.text).toMatch(/^Cloud-only files not restored: 1,234\./);
+    expect(notes(run({ cloud_only: 0 }))).toEqual([]);
+    expect(notes(run({ cloud_only: "9" }))).toEqual([]);
+  });
+
   test("each hook status says how it went; failures are warnings, first", () => {
     const all = notes(run({ hooks: ["junk", hook("ran"), hook("unknown"), hook("failed"),
       hook("no_hook"), { dump_dir: "/d/x", status: "unreadable" }, hook("odd")] }, "incomplete"));

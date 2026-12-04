@@ -5650,7 +5650,10 @@
       "unreadable": "Files not read: {{n}}",
       "showAll": "Show all hosts",
       "heldNote": "The next backup waits for this host's maintenance window",
-      "needsServerPolicy": "The SysManage server: back it up as the server"
+      "needsServerPolicy": "The SysManage server: back it up as the server",
+      "cloudOnlySkipped": "Cloud-only files skipped: {{n}}",
+      "protectedSkipped": "Protected files skipped: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "Could not load the backups.",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "Read from the off-site copy at {{target}} through its proxy: this site's backup storage is not used, so this works while it is down.",
       "source": "Restore from",
       "sourceHere": "This site's backup storage",
-      "sourceOffsite": "Off-site copy at {{target}}"
+      "sourceOffsite": "Off-site copy at {{target}}",
+      "cloudOnly": "Cloud-only files not restored: {{n}}. They were in the cloud, not on the disk, when the backup was taken; the cloud service still has them."
     },
     "run": {
       "busy": "Busy, will retry",
@@ -5825,7 +5829,8 @@
       "details": "Details",
       "location": "Location (optional)",
       "locationHelp": "Where it is: a site, room or building.",
-      "poolLocked": "Set by your provider's storage pool; it cannot be changed."
+      "poolLocked": "Set by your provider's storage pool; it cannot be changed.",
+      "proxyVersion": "restate-proxy {{version}} on {{host}}"
     },
     "title": "Backups",
     "warning": {

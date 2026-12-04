@@ -129,7 +129,7 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
         }))
         : [{ key: 'no-target', severity: 'info',
              text: t('cloudBackup.noTarget', 'iCloud Photos are downloaded by the backup storage host. Set up the backup target with a storage host first.') }];  // fmt: skip
-    const newest = data.accounts.map(a => a.last_good_at).filter((w): w is string => !!w).sort().pop();
+    const newest = data.accounts.map(a => a.last_good_at).filter((w): w is string => !!w).sort((a, b) => a.localeCompare(b)).pop();
     let summary: string | undefined;
     if (ready && data.accounts.length > 0) {
         summary = t('cloudBackup.summary', '{{count}} iCloud accounts; newest download {{when}}.', {

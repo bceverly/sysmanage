@@ -314,6 +314,10 @@ class Host(Base):
         Boolean, nullable=False, default=False, server_default=false()
     )
     agent_capabilities_updated_at = Column(DateTime, nullable=True)
+    # The restate and restate-proxy this host runs, from its heartbeat and
+    # Request Host Data (q133, 2026-12-04); NULL when not installed.
+    restate_version = Column(String(64), nullable=True)
+    restate_proxy_version = Column(String(64), nullable=True)
 
     # Virtualization capabilities (JSON - list of supported types like ["wsl", "hyperv"])
     virtualization_types = Column(Text, nullable=True)

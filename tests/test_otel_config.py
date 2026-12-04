@@ -100,7 +100,7 @@ class TestTelemetrySettings:
 
         section = {
             "otlp_endpoint": "http://yaml:4317",
-            "prometheus_addr": "0.0.0.0",  # nosec B104 - an operator's explicit choice
+            "prometheus_addr": "0.0.0.0",  # nosec B104  # an operator's explicit choice
             "prometheus_port": 9464,
         }
         with patch.object(otel_config, "_telemetry_config", return_value=section):

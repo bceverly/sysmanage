@@ -114,7 +114,7 @@ def _chat(base, model, key, system, user, timeout=120):
             ],
         }
     ).encode("utf-8")
-    req = urllib.request.Request(  # nosec B310 - operator-configured local URL
+    req = urllib.request.Request(  # nosec B310  # operator-configured local URL
         f"{base}/chat/completions",
         data=payload,
         headers={

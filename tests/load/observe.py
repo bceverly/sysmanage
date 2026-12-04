@@ -14,7 +14,7 @@ database it watches.
 
 import asyncio
 import os
-import subprocess  # nosec B404 - fixed argv (ps, pgrep)
+import subprocess  # nosec B404  # fixed argv (ps, pgrep)
 import time
 from typing import List, Optional
 
@@ -54,7 +54,7 @@ def _ps_tree(pid: int) -> list:
     while todo:
         current = todo.pop()
         tree.append(current)
-        out = subprocess.run(  # nosec B603 B607 - fixed argv
+        out = subprocess.run(  # nosec B603 B607  # fixed argv
             ["pgrep", "-P", str(current)], capture_output=True, text=True, check=False
         ).stdout
         todo.extend(int(child) for child in out.split())
@@ -76,7 +76,7 @@ def _ps_readings(pid: int):
     # Every process, filtered here: OpenBSD's ps reads only the first pid of
     # "-p a,b" (and only the last of repeated -p), which measured just the
     # supervisor and showed a busy server at 0.3% CPU.
-    out = subprocess.run(  # nosec B603 B607 - fixed argv
+    out = subprocess.run(  # nosec B603 B607  # fixed argv
         ["ps", "-A", "-o", "pid=,rss=,time="],
         capture_output=True, text=True, check=False,
     ).stdout  # fmt: skip
@@ -99,7 +99,7 @@ RUN_COMMANDS = ("postgres", "docker-proxy", "containerd", "dockerd", "bao", "ssh
 
 def _all_cpu_seconds() -> dict:
     """pid -> (ppid, command, cpu seconds) for every process, via ``ps``."""
-    out = subprocess.run(  # nosec B603 B607 - fixed argv
+    out = subprocess.run(  # nosec B603 B607  # fixed argv
         ["ps", "-A", "-o", "pid=,ppid=,comm=,time="],
         capture_output=True, text=True, check=False,
     ).stdout  # fmt: skip

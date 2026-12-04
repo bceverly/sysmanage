@@ -37,6 +37,7 @@ Design notes (mirrors the other OSS background loops, e.g.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 from datetime import datetime, timedelta, timezone
 
@@ -136,10 +137,9 @@ def _run_one_pass() -> int:
         except Exception:  # pylint: disable=broad-except
             # Log loudly with the tenant context; never let one database's
             # failure abort the sweep or kill the loop.
-            try:
+            # A failed rollback must not hide the prune failure logged below.
+            with contextlib.suppress(Exception):
                 session.rollback()
-            except Exception:  # nosec B110  # pylint: disable=broad-except
-                pass
             logger.exception(
                 "custom-metric retention: prune FAILED for %s (tenant_id=%s); "
                 "skipping it this pass",
@@ -148,10 +148,9 @@ def _run_one_pass() -> int:
             )
         finally:
             # iter_host_databases hands us ownership of every session it opens.
-            try:
+            # A failed close must not abort the sweep of the other databases.
+            with contextlib.suppress(Exception):
                 session.close()
-            except Exception:  # nosec B110  # pylint: disable=broad-except
-                pass
 
     return total_deleted
 

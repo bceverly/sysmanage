@@ -253,7 +253,18 @@ def test_a_host_whose_kernel_is_not_proven_is_refused_and_counted_aside(
     _tick(session, automation, NOW)
     run = session.query(models.PackageCleanupRun).filter_by(host_id=hosts.a.id).one()
     assert run.status == "refused" and run.error == "running_kernel_not_proven"
-    assert _rollout(session).stage_index == 1  # nothing to prove: the next fleet
+    # The canary cleaned nothing, so it proved nothing: the next fleet waits
+    # for the operator (lab 2026-12-03, automation_engine's nothing_cleaned).
+    rollout = _rollout(session)
+    assert rollout.status == "halted" and rollout.halt_reason == "nothing_cleaned"
+    assert rollout.stage_index == 0 and rollout.halt_detail["culprits"] == [
+        str(hosts.a.id)
+    ]
+    assert not _commands(session, hosts.b)
+    policies.resume(session, rollout, "admin", "rebooted on purpose", NOW)
+    session.commit()
+    _tick(session, automation, NOW)
+    assert _rollout(session).stage_index == 1 and _commands(session, hosts.b)
 
 
 def test_one_open_rollout_per_policy_and_deleting_the_policy_ends_it(

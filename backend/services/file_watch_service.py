@@ -72,7 +72,11 @@ WATCH_COLUMNS = (
 # runs against the agent's in-memory SQLite fact database. There is no server
 # statement here to inject into. ``test_watch_sql_is_built_from_bare_identifiers``
 # keeps the first claim true if the column tuple is ever edited.
-WATCH_SQL = f"SELECT {', '.join(WATCH_COLUMNS)} FROM {WATCH_TABLE}"  # nosec B608
+# A %-format rather than an f-string: bandit checks each literal piece of an
+# f-string on its own, so the marker would cover pieces it cannot match.
+_WATCH_COLUMN_LIST = ", ".join(WATCH_COLUMNS)
+# pylint: disable-next=consider-using-f-string
+WATCH_SQL = "SELECT %s FROM %s" % (_WATCH_COLUMN_LIST, WATCH_TABLE)  # nosec B608
 
 
 def _utcnow() -> datetime:

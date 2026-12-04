@@ -256,7 +256,7 @@ async def handle_os_version_update(  # NOSONAR
                             )
                     except (
                         Exception
-                    ) as exc:  # pylint: disable=broad-except  # nosec B110 - mirror auto-apply is best-effort
+                    ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
                         debug_logger.warning(
                             "Default-mirror auto-apply retry failed for host %s: %s",
                             host.fqdn,

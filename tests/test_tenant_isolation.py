@@ -36,8 +36,8 @@ from backend.services import enrollment_service, host_tenant_index
 
 TENANT_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
 TENANT_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
-TOKEN_A = "sme_token_a"  # nosec B105 - test fixture token
-TOKEN_B = "sme_token_b"  # nosec B105 - test fixture token
+TOKEN_A = "sme_token_a"  # nosec B105  # test fixture token
+TOKEN_B = "sme_token_b"  # nosec B105  # test fixture token
 
 
 def _fresh_engine():

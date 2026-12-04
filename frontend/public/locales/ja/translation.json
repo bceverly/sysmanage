@@ -5650,7 +5650,10 @@
       "unreadable": "読み取れなかったファイル: {{n}}",
       "showAll": "すべてのホストを表示",
       "heldNote": "次のバックアップは、このホストのメンテナンスウィンドウを待っています",
-      "needsServerPolicy": "SysManage サーバー: サーバーとしてバックアップしてください"
+      "needsServerPolicy": "SysManage サーバー: サーバーとしてバックアップしてください",
+      "cloudOnlySkipped": "クラウドのみファイルはスキップされました: {{n}}",
+      "protectedSkipped": "保護されたファイルはスキップされました: {{n}}",
+      "restateProxyVersion": "restate-proxy {{version}}"
     },
     "loadError": "バックアップを読み込めませんでした。",
     "policy": {
@@ -5736,7 +5739,8 @@
       "offsiteNote": "オフサイトコピーのプロキシ経由で読み取ります（{{target}}）：このサイトのバックアップストレージは使用されないため、ダウンしている間でも動作します。",
       "source": "次から復元",
       "sourceHere": "このサイトのバックアップストレージ",
-      "sourceOffsite": "{{target}} にあるオフサイトコピー"
+      "sourceOffsite": "{{target}} にあるオフサイトコピー",
+      "cloudOnly": "クラウドのみファイルは復元されませんでした: {{n}}。バックアップが取られたとき、それらはディスク上になく、クラウドに存在していました。クラウドサービスはまだそれらを保持しています。"
     },
     "run": {
       "busy": "使用中、再試行します",
@@ -5825,7 +5829,8 @@
       "details": "詳細",
       "location": "場所（オプション）",
       "locationHelp": "その場所: サイト、部屋または建物。",
-      "poolLocked": "プロバイダーのストレージプールで設定されています。変更できません。"
+      "poolLocked": "プロバイダーのストレージプールで設定されています。変更できません。",
+      "proxyVersion": "{{host}} 上の restate-proxy {{version}}"
     },
     "title": "バックアップ",
     "warning": {

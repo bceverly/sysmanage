@@ -164,7 +164,7 @@ const AutoUpdatesPanel: React.FC = () => {
             labelId="auto-updates-cleanup-label"
             label={t('autoUpdates.cleanup', 'After a run, old kernels and unneeded packages')}
             value={settings.cleanup_mode ?? 'apply'}
-            onChange={(e) => void setCleanup(e.target.value as CleanupMode)}
+            onChange={(e) => void setCleanup(e.target.value)}
           >
             <MenuItem value="apply">{t('autoUpdates.cleanupApply', 'Are removed (the last good kernel is always kept)')}</MenuItem>
             <MenuItem value="report">{t('autoUpdates.cleanupReport', 'Are listed, not removed')}</MenuItem>

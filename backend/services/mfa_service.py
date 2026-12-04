@@ -171,7 +171,7 @@ def consume_backup_code(enrollment: UserMfaEnrollment, supplied: str) -> bool:
             continue
         except (
             Exception
-        ):  # pylint: disable=broad-except  # nosec B112 - skip malformed hashes; never accept on error
+        ):  # pylint: disable=broad-except  # nosec B112  # skip malformed hashes; never accept on error
             continue
         matched_index = idx
         break
