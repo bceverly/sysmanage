@@ -38,6 +38,7 @@ import {
 } from '../../Services/backupReadiness';
 import { formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 type ChipColor = 'default' | 'success' | 'warning' | 'error';
 
@@ -162,14 +163,17 @@ const BackupReadinessCard: React.FC<{ canManage: boolean; refreshKey?: number }>
   const licensed = useModuleLicensed('backup_ops_engine');
   const [data, setData] = useState<FleetReadiness | null>(null);
   const [editing, setEditing] = useState<HostReadiness | null>(null);
+  const loaded = useFirstLoad('readiness', licensed);
 
   const load = useCallback(async () => {
     try {
       setData(await getReadiness());
     } catch {
       setData(null);
+    } finally {
+      loaded();
     }
-  }, []);
+  }, [loaded]);
   useEffect(() => { if (licensed) void load(); }, [licensed, load, refreshKey]);
 
   if (!licensed || !data || data.hosts.length === 0) return null;

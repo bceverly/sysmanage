@@ -15,9 +15,12 @@ approved, active host whose agent can run backups:
    (sooner after a failure, later after ``busy``), inside the policy's UTC
    window when it has one, spread across the hour by ``host_offset`` so a
    fleet does not start at once, and never more than the target's
-   ``max_concurrent`` captures at a time;
+   ``max_concurrent`` captures at a time -- and only once the host (and the
+   storage host) have accepted the CURRENT job files and the repository is
+   ready (``backup_job_files``);
 3. storage upkeep, on the storage host only: finish a seal-then-prune a
-   capture's result could not queue, and ``check`` every
+   capture's result could not queue, prune after new keep rules and while
+   captures are blocked over a quota, and ``check`` every
    ``check_interval_days``;
 4. with Pro+ backup_engine, rotate the encryption keys that are due;
 5. with Pro+ backup_engine, a full-read verification on the host every
@@ -45,6 +48,7 @@ from backend.persistence.partitions import iter_host_databases
 from backend.persistence.tenant_context import get_active_tenant, tenant_scope
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_escrow
+from backend.services import backup_job_files as job_files
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy
 from backend.services import backup_quota as quota
@@ -296,6 +300,10 @@ def _maybe_capture(db, policy, target, host, now: datetime) -> bool:
         return False
     if quota.encrypt_first(db, policy, host):
         return False  # the new, encrypted repository's job files go first
+    held = job_files.capture_hold(db, policy, target)
+    if held is not None:  # never with older job files, nor before its repository
+        logger.info("Backup capture for host %s waits: %s", host.id, held)
+        return False
     if running_captures(db, target.id) >= max(1, target.max_concurrent or 1):
         logger.info("Backup capture for host %s waits: target is at capacity", host.id)
         return False
@@ -363,10 +371,27 @@ def _upkeep_action(db, policy, target, now: datetime) -> Optional[str]:
         return "prune"
     if captured is None:
         return None
+    if _prune_without_capture(db, policy, pruned, now):
+        return "prune"
     checked = _last_finished(db, policy, "check", ("ok", "different"))
     if checked is None or checked + timedelta(days=policy.check_interval_days) <= now:
         return "check"
     return None
+
+
+def _prune_without_capture(db, policy, pruned, now: datetime) -> bool:
+    """A prune no capture will bring (27.4 lab, 2026-12-04: a tenant over its
+    quota lowered Snapshots to keep and nothing ran for 11 minutes, since a
+    prune followed only a capture and a blocked tenant cannot capture):
+    after new keep rules reach the storage host, and while captures are
+    blocked, once every interval -- so usage can fall and the block lift on
+    its own."""
+    if job_files.retention_changed(db, policy):
+        return True
+    if not quota.captures_blocked(db, policy, now):
+        return False
+    every = timedelta(hours=policy.interval_hours or 24)
+    return pruned is None or pruned + every <= now
 
 
 def _storage_upkeep(db, policy, target, now: datetime) -> Optional[str]:
@@ -449,10 +474,13 @@ def _start_requested_on(db: Session, target, actor: str) -> int:
             continue
         if started >= free:
             break
-        if quota.encrypt_first(db, policy, host):
-            # A pool host's first backup is encrypted first (27.4): the
-            # request stays and starts once the encrypted repository's job
-            # files have gone out (a later pass), never in the clear.
+        if quota.encrypt_first(db, policy, host) or job_files.capture_hold(
+            db, policy, target
+        ):
+            # A pool host's first backup is encrypted first (27.4), and no
+            # capture runs before the host has the CURRENT job files and its
+            # repository is ready: the request stays and starts once they
+            # have gone out (a later pass), never in the clear.
             continue
         jobs.queue_run(db, policy, host.id, "capture", actor)
         policy.capture_requested_at = None

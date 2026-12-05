@@ -28,7 +28,8 @@ import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from backend.licensing.module_loader import module_loader
-from backend.persistence.partitions import host_sessionmaker
+from backend.persistence.partitions import host_sessionmaker, lend_session
+from backend.persistence.partitions import same_database as _same_database
 from backend.persistence import models
 from backend.services import dispatch_correlations
 
@@ -115,7 +116,7 @@ _CORRELATIONS_LOCK = threading.Lock()
 
 
 def _register_correlation(
-    message_id: str, engine: str, primary_id: str, host_id: str
+    message_id: str, engine: str, primary_id: str, host_id: str, db: Any = None
 ) -> None:
     """Remember where a dispatch's result goes: in memory for this worker,
     and in the host's database for any other worker that handles the result
@@ -124,7 +125,9 @@ def _register_correlation(
         _CORRELATIONS[message_id] = (engine, primary_id, host_id)
     bind = _correlation_bind(host_id)
     if bind is not None:
-        dispatch_correlations.save(bind, message_id, engine, primary_id, host_id)
+        dispatch_correlations.save(
+            bind, message_id, engine, primary_id, host_id, _same_database(db, bind)
+        )
 
 
 def _pop_correlation(message_id: str, db: Any = None) -> Optional[Tuple[str, str, str]]:
@@ -134,13 +137,18 @@ def _pop_correlation(message_id: str, db: Any = None) -> Optional[Tuple[str, str
         found = _CORRELATIONS.pop(message_id, None)
     bind = db.get_bind() if db is not None else None
     if found is not None:
-        bind = bind or _correlation_bind(found[2])
         if bind is not None:
-            dispatch_correlations.forget(bind, message_id)
+            dispatch_correlations.forget(bind, message_id, db)
+        else:
+            bind = _correlation_bind(found[2])
+            if bind is not None:
+                dispatch_correlations.forget(bind, message_id)
         return found
     if bind is None:
         return None
-    return dispatch_correlations.take(bind, message_id)
+    # On the handler's own connection: a second checkout from a full tenant
+    # pool timed out and dropped the result (see dispatch_correlations).
+    return dispatch_correlations.take(bind, message_id, db)
 
 
 def _correlation_bind(host_id: str) -> Any:
@@ -163,12 +171,14 @@ def correlation_count() -> int:
         return len(_CORRELATIONS)
 
 
-def enqueue_apply_plan(host_id: str, plan: dict, timeout: int = 300) -> str:
+def enqueue_apply_plan(
+    host_id: str, plan: dict, timeout: int = 300, db: Any = None
+) -> str:
     """Public alias of ``_enqueue_apply_plan`` for cross-module use
     (e.g., the Pro+ router-factory dispatch_plan_fn parameter).  The
     internal private name is retained for the existing callers and
     their test fixtures."""
-    return _enqueue_apply_plan(host_id, plan, timeout)
+    return _enqueue_apply_plan(host_id, plan, timeout, db)
 
 
 def _outbound_engine(host_id: str) -> Any:
@@ -205,7 +215,9 @@ def _outbound_engine(host_id: str) -> Any:
     return engine
 
 
-def _enqueue_apply_plan(host_id: str, plan: dict, timeout: int = 300) -> str:
+def _enqueue_apply_plan(
+    host_id: str, plan: dict, timeout: int = 300, db: Any = None
+) -> str:
     """
     Wrap a deploy plan in an APPLY_DEPLOYMENT_PLAN message and queue it.
 
@@ -243,6 +255,19 @@ def _enqueue_apply_plan(host_id: str, plan: dict, timeout: int = 300) -> str:
     from sqlalchemy.orm import sessionmaker  # noqa: PLC0415
 
     engine = _outbound_engine(host_id)
+    caller = _same_database(db, engine)
+    if caller is not None:
+        # Queued in the caller's session (flushed; the caller commits): the
+        # handler already holds this pool's connection, and a second
+        # checkout from a full tenant pool timed out (lab, 2026-12-04).
+        return _queue_ops.enqueue_message(
+            message_type="command",
+            message_data=message.to_dict(),
+            direction=QueueDirection.OUTBOUND,
+            host_id=str(host_id),
+            message_id=shared_id,
+            db=caller,
+        )
     session_local = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     with session_local() as session:
         message_id = _queue_ops.enqueue_message(
@@ -262,7 +287,7 @@ def _enqueue_apply_plan(host_id: str, plan: dict, timeout: int = 300) -> str:
 
 
 def register_child_host_correlation(
-    message_id: str, child_id: str, action: str, host_id: str
+    message_id: str, child_id: str, action: str, host_id: str, db: Any = None
 ) -> None:
     """Register an engine-path child host operation for result-routing.
 
@@ -277,6 +302,7 @@ def register_child_host_correlation(
         "child_host_op",
         f"{action}:{child_id}",
         host_id,
+        db,
     )
 
 
@@ -826,7 +852,8 @@ def _apply_simple_result(handler, engine_name, primary_id, host_id, outcome) -> 
     try:
         handler(primary_id, host_id, outcome)
     except Exception as exc:
-        logger.warning(
+        # The result is lost: nothing retries it (ERROR, not a warning).
+        logger.exception(
             "Failed to apply %s result for %s on host %s: %s",
             engine_name,
             primary_id,
@@ -901,7 +928,19 @@ def route_proplus_command_result(
     correlation = _pop_correlation(command_id, db)
     if correlation is None:
         return False
+    # A correlated result is routed (handled here, lost or failed) whatever
+    # becomes of it: the caller never handles it as a plain result.
+    if db is None:
+        _route_correlated(command_id, correlation, result_data)
+        return True
+    # The handlers work on this connection (see partitions.lend_session).
+    with lend_session(db):
+        _route_correlated(command_id, correlation, result_data)
+    return True
 
+
+def _route_correlated(command_id: str, correlation, result_data: dict) -> None:
+    """Apply a correlated result with its engine's handler."""
     engine_name, primary_id, host_id = correlation
     outcome = _extract_command_outcome(result_data)
 
@@ -912,13 +951,13 @@ def route_proplus_command_result(
     simple_handler = _SIMPLE_RESULT_HANDLERS.get(engine_name)
     if simple_handler is not None:
         _apply_simple_result(simple_handler, engine_name, primary_id, host_id, outcome)
-        return True
+        return
 
     # Federated commands fanned out to local agents need a DB session and a
     # different call shape, so they route on their own.
     if engine_name == "federation_command":
         _route_federation_command_result(primary_id, host_id, outcome)
-        return True
+        return
 
     # Existing module-loaded engines (automation_engine, fleet_engine).
     engine = module_loader.get_module(engine_name)
@@ -929,7 +968,7 @@ def route_proplus_command_result(
             command_id,
             engine_name,
         )
-        return True
+        return
 
     try:
         _apply_engine_result(engine, engine_name, primary_id, host_id, outcome)
@@ -941,7 +980,6 @@ def route_proplus_command_result(
             host_id,
             exc,
         )
-    return True
 
 
 # Re-export (see the note at "Automation engine dispatch").  At the bottom:

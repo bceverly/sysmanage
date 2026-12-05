@@ -106,3 +106,195 @@ def test_a_database_failure_never_breaks_dispatch(worker_memory):
         assert dispatch_correlations.take(broken, "m-3") is None
     finally:
         broken.dispose()
+
+
+def test_a_full_pool_does_not_lose_the_result(tmp_path, worker_memory):
+    """The handler already holds its pool's only connection: the claim runs
+    on that connection, never waiting for a second one (a tenant pool of 2
+    per worker was full after a restart and a clone's result was dropped,
+    lab, 2026-12-04)."""
+    full = create_engine(
+        f"sqlite:///{tmp_path / 'q.db'}", pool_size=1, max_overflow=0, pool_timeout=1
+    )
+    try:
+        models.DispatchCorrelation.__table__.create(full)
+        with patch.object(proplus_dispatch, "_outbound_engine", return_value=full):
+            proplus_dispatch.register_airgap_run_correlation(
+                "m-9", "mirroring", "run-9", "h-9"
+            )
+        worker_memory.clear()
+        db = Session(bind=full)
+        try:
+            db.connection()  # the handler's connection: the pool is now empty
+            with patch.object(proplus_dispatch, "_apply_simple_result") as applied:
+                assert proplus_dispatch.route_proplus_command_result(
+                    "m-9", {"success": True, "result": {}}, db
+                )
+            assert applied.call_args.args[1:4] == (
+                "airgap_run",
+                "mirroring:run-9",
+                "h-9",
+            )
+            db.commit()
+        finally:
+            db.close()
+        with Session(bind=full) as check:
+            assert check.get(models.DispatchCorrelation, "m-9") is None
+    finally:
+        full.dispose()
+
+
+def test_a_plan_is_queued_on_the_callers_full_pool(tmp_path, worker_memory):
+    """A backup result's handler makes a clone's plan while it holds its
+    pool's only connection: the plan and its correlation go in on that
+    connection (the plan of drill abeff95d was lost to a timed-out second
+    checkout, lab 2026-12-04)."""
+    full = create_engine(
+        f"sqlite:///{tmp_path / 'q.db'}", pool_size=1, max_overflow=0, pool_timeout=1
+    )
+    try:
+        models.DispatchCorrelation.__table__.create(full)
+        db = Session(bind=full)
+        try:
+            db.connection()  # the handler's connection: the pool is now empty
+            with patch.object(
+                proplus_dispatch, "_outbound_engine", return_value=full
+            ), patch.object(
+                proplus_dispatch._queue_ops, "enqueue_message", return_value="m-5"
+            ) as queued:
+                message_id = proplus_dispatch.enqueue_apply_plan(
+                    "h-5", {"action": "create"}, timeout=60, db=db
+                )
+                proplus_dispatch.register_child_host_correlation(
+                    message_id, "c-5", "create", "h-5", db
+                )
+            assert message_id == "m-5"
+            assert queued.call_args.kwargs["db"] is db
+            db.commit()
+        finally:
+            db.close()
+        with Session(bind=full) as check:
+            row = check.get(models.DispatchCorrelation, "m-5")
+            assert (row.engine, row.primary_id) == ("child_host_op", "create:c-5")
+    finally:
+        full.dispose()
+
+
+def test_a_session_on_another_database_is_not_used(bind, worker_memory):
+    other = create_engine("sqlite://")
+    try:
+        with Session(bind=other) as foreign:
+            assert proplus_dispatch._same_database(foreign, bind) is None
+        with Session(bind=bind) as same:
+            assert proplus_dispatch._same_database(same, bind) is same
+        assert proplus_dispatch._same_database(None, bind) is None
+    finally:
+        other.dispose()
+
+
+def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_memory):
+    """The router holds its pool's only connection when a clone's plan fails:
+    the child host is marked failed on that connection, not lost to a second
+    checkout (a drill's failed install went unrecorded and the drill waited
+    six hours for a host that was never coming, lab 2026-12-05)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.persistence import partitions
+
+    full = create_engine(
+        f"sqlite:///{tmp_path / 'q.db'}", pool_size=1, max_overflow=0, pool_timeout=1
+    )
+    try:
+        models.DispatchCorrelation.__table__.create(full)
+        models.HostChild.__table__.create(full)
+        with Session(bind=full) as setup:
+            child = models.HostChild(
+                parent_host_id="00000000-0000-0000-0000-000000000001",
+                child_name="drill-x",
+                child_type="kvm",
+                status="creating",
+            )
+            setup.add(child)
+            setup.commit()
+            child_id = str(child.id)
+        with patch.object(proplus_dispatch, "_outbound_engine", return_value=full):
+            proplus_dispatch.register_child_host_correlation(
+                "m-7", child_id, "create", "h-7"
+            )
+        worker_memory.clear()
+        db = Session(bind=full)
+        try:
+            db.connection()  # the router's connection: the pool is now empty
+            with patch.object(partitions, "tenant_engine_for_host", return_value=full):
+                assert proplus_dispatch.route_proplus_command_result(
+                    "m-7",
+                    {
+                        "success": False,
+                        "error": "the installer did not finish",
+                        "result": {},
+                    },
+                    db,
+                )
+            db.commit()
+        finally:
+            db.close()
+        with Session(bind=full) as check:
+            row = check.get(models.HostChild, child.id)
+            assert row.status == "error"
+            assert "installer did not finish" in row.error_message
+            assert check.get(models.DispatchCorrelation, "m-7") is None
+    finally:
+        full.dispose()
+
+
+def test_a_session_on_another_database_is_not_lent(bind):
+    # pylint: disable-next=import-outside-toplevel
+    from backend.persistence import partitions
+
+    other = create_engine("sqlite://")
+    try:
+        with Session(bind=bind) as router, partitions.lend_session(router):
+            assert partitions._lent_maker(other) is None
+            assert partitions._lent_maker(None) is None
+            assert partitions._lent_maker(bind) is not None
+        assert partitions._lent_maker(bind) is None
+    finally:
+        other.dispose()
+
+
+def test_a_plan_queued_inside_a_handler_uses_its_lent_connection(
+    tmp_path, worker_memory
+):
+    """A drill's verdict queues its teardown with no session of its own while
+    the inbound handler holds the pool's only connection: the plan goes in
+    on the lent session (a second checkout timed out and rolled the passing
+    verdict back, lab 2026-12-05)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.persistence import partitions
+
+    full = create_engine(
+        f"sqlite:///{tmp_path / 'q.db'}", pool_size=1, max_overflow=0, pool_timeout=1
+    )
+    try:
+        models.DispatchCorrelation.__table__.create(full)
+        db = Session(bind=full)
+        try:
+            db.connection()  # the handler's connection: the pool is now empty
+            with partitions.lend_session(db), patch.object(
+                proplus_dispatch, "_outbound_engine", return_value=full
+            ), patch.object(
+                proplus_dispatch._queue_ops, "enqueue_message", return_value="m-8"
+            ) as queued:
+                message_id = proplus_dispatch.enqueue_apply_plan(
+                    "h-8", {"action": "clone_teardown"}, timeout=60
+                )
+                proplus_dispatch.register_child_host_correlation(
+                    message_id, "c-8", "delete", "h-8"
+                )
+            assert queued.call_args.kwargs["db"] is db
+            db.commit()
+        finally:
+            db.close()
+        with Session(bind=full) as check:
+            assert check.get(models.DispatchCorrelation, "m-8") is not None
+    finally:
+        full.dispose()

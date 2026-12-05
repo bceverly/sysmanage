@@ -38,6 +38,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import backup_proxy as proxy
+from backend.services import backup_clone_teardown as teardown
 from backend.services import backup_recovery as recovery
 from backend.services import backup_seed_network as seed_network
 
@@ -487,20 +488,24 @@ def _network_and_extra(  # pylint: disable=too-many-arguments,too-many-positiona
     return extra.pop("network"), extra
 
 
-def _send_plan(virt, hypervisor, child, plan) -> None:
-    """Queue the plan on the hypervisor and link its reply to the child."""
+def _send_plan(virt, hypervisor, child, plan, db=None) -> None:
+    """Queue the plan on the hypervisor and link its reply to the child, in
+    ``db`` when it is the hypervisor's database (committed with it)."""
     # pylint: disable-next=import-outside-toplevel
     from backend.services.proplus_dispatch import (
         enqueue_apply_plan,
         register_child_host_correlation,
     )
 
-    minutes = getattr(virt, "CLONE_INSTALL_MINUTES", 120)
+    # The install, and one more for an installer that failed early.
+    minutes = getattr(virt, "CLONE_INSTALL_MINUTES", 120) + getattr(
+        virt, "CLONE_RETRY_MINUTES", 0
+    )
     message_id = enqueue_apply_plan(
-        str(hypervisor.id), plan, timeout=minutes * 60 + 1800
+        str(hypervisor.id), plan, timeout=minutes * 60 + 1800, db=db
     )
     register_child_host_correlation(
-        message_id, str(child.id), "create", str(hypervisor.id)
+        message_id, str(child.id), "create", str(hypervisor.id), db
     )
 
 
@@ -538,6 +543,17 @@ def _with_network(run, params: Dict[str, Any], seed: Optional[str]) -> Optional[
         return None
 
 
+def _building(rec, child, extra: Dict[str, Any], shape: Dict[str, Any]) -> None:
+    """The recovery (if any) owns the child being made and is building."""
+    if rec is None:
+        return
+    rec.child_id = child.id
+    if extra.get("owner"):
+        recovery.set_option(rec, vm_owner=extra["owner"],
+                            vm_disks=len(shape.get("disks_gib") or [1]))  # fmt: skip
+    recovery.move(rec, BUILDING)
+
+
 def after_clone(
     db: Session, run: models.BackupRun, _policy, result: Dict[str, Any]
 ) -> None:
@@ -548,6 +564,12 @@ def after_clone(
     seed = _with_network(run, params, clone.get("seed") if run.status == "ok" else None)
     vm = clone.get("vm")
     rec = recovery.by_run(db, run.id)
+    if rec is not None and rec.state in recovery.FINAL:
+        # Canceled (or failed) while the seed was written: nothing is made.
+        _strip_seed(run, result)
+        logger.info("Clone run %s: recovery %s ended %s; no VM is made",
+                    run.id, rec.id, rec.state)  # fmt: skip
+        return
     if _is_metal(clone, params):
         _rebuild_on_metal(db, run, rec, result, seed)
         return
@@ -564,6 +586,9 @@ def after_clone(
     if where is None:
         return
     network, extra = where
+    if rec is not None and teardown.engine_tags(virt):
+        # The VM carries its recovery's tag: only it is ever torn down.
+        extra["owner"] = teardown.owner_of(rec)
     plan = virt.build_kvm_clone_plan(virt.KvmCloneRequest(
         vm_name=params["name"], seed=seed, iso_url=params.get("iso_url"), mac=params["mac"],
         network=network, **shape, **extra,
@@ -571,10 +596,8 @@ def after_clone(
     child = _child(params, hypervisor, source)
     db.add(child)
     db.flush()
-    if rec is not None:
-        rec.child_id = child.id
-        recovery.move(rec, BUILDING)
-    _send_plan(virt, hypervisor, child, plan)
+    _building(rec, child, extra, shape)
+    _send_plan(virt, hypervisor, child, plan, db)
     run.message = (_("Seed written; %(name)s is being installed on %(hypervisor)s")
                    % {"name": params["name"], "hypervisor": hypervisor.fqdn})[:500]  # fmt: skip
     logger.info(
@@ -602,8 +625,8 @@ def _advance(db: Session, rec, now) -> None:
         recovery.fail(rec, "The virtual machine's record is gone")
         return
     if child.status in ("error", "failed"):
-        recovery.fail(rec, getattr(child, "error_message", None)
-                      or "The virtual machine could not be made")  # fmt: skip
+        _fail_building(db, rec, getattr(child, "error_message", None)
+                       or "The virtual machine could not be made")  # fmt: skip
         return
     _child_step(db, child, now)
     if child.child_host_id:
@@ -617,12 +640,26 @@ def _advance(db: Session, rec, now) -> None:
         recovery.new_host_up(db, rec)
         return
     if _hypervisor_silent(db, rec, now):
-        recovery.fail(
-            rec, "The hypervisor stopped answering while the copy was being made"
+        _fail_building(
+            db, rec, "The hypervisor stopped answering while the copy was being made"
         )
         return
     if recovery.overdue(rec, now, BUILD_HOURS):
-        recovery.fail(rec, "The new host did not enroll in time")
+        _fail_building(db, rec, "The new host did not enroll in time")
+
+
+def _fail_building(db: Session, rec, message: str) -> None:
+    """A copy that failed while it was being made: what its plan made goes
+    (canceled the same way, ``_cancel``)."""
+    recovery.fail(rec, message)
+    teardown.after_stop(db, rec)
+
+
+def _cancel(db: Session, rec) -> None:
+    """Canceled once its VM was being made: the VM, its disks and seed (and
+    a drill's sandbox network) go at once, not at the next drill tick."""
+    if rec.state == BUILDING:
+        teardown.after_stop(db, rec)
 
 
 def _child_step(db: Session, child: models.HostChild, now) -> None:
@@ -669,5 +706,7 @@ def _hypervisor_silent(db: Session, rec, now) -> bool:
 
 
 recovery.register(
-    recovery.Steps(states=(CAPTURING, SEEDING, BUILDING), advance=_advance)
+    recovery.Steps(
+        states=(CAPTURING, SEEDING, BUILDING), advance=_advance, cancel=_cancel
+    )
 )

@@ -54,12 +54,27 @@ class TestToken:
         (tmp_path / "init.json").write_text(json.dumps({"root_token": "root"}))
         assert boot._bao_token(_args(tmp_path)) == "root"
 
+    def test_a_source_checkouts_credentials_after_that(
+        self, boot, tmp_path, monkeypatch
+    ):
+        monkeypatch.delenv("BAO_TOKEN", raising=False)
+        creds = tmp_path / ".vault_credentials"
+        creds.write_text("UNSEAL_KEY=k\nROOT_TOKEN=checkout\n")
+        monkeypatch.setattr(boot, "_CHECKOUT_CREDENTIALS", str(creds))
+        assert boot._bao_token(_args(tmp_path)) == "checkout"
+        (tmp_path / "init.json").write_text(json.dumps({"root_token": "root"}))
+        assert boot._bao_token(_args(tmp_path)) == "root"  # the appliance's first
+
     def test_nothing_says_how_to_supply_one(self, boot, tmp_path, monkeypatch):
         monkeypatch.delenv("BAO_TOKEN", raising=False)
+        monkeypatch.setattr(
+            boot, "_CHECKOUT_CREDENTIALS", str(tmp_path / ".vault_credentials")
+        )
         with pytest.raises(SystemExit) as exc:
             boot._bao_token(_args(tmp_path))
         assert "--bao-token" in str(exc.value)
         assert "init.json" in str(exc.value)
+        assert ".vault_credentials" in str(exc.value)
 
 
 class TestLocalApply:

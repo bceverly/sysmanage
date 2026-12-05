@@ -37,7 +37,7 @@ import BackupCloudCopy from '../Components/Backups/BackupCloudCopy';
 import BackupOverviewTab, { tabLabel, worstOnTab } from '../Components/Backups/BackupOverviewTab';
 import BackupPageReports from '../Components/Backups/BackupPageReports';
 import {
-    AttentionProvider, BACKUP_TABS, isBackupTab, TabScope, useAttentionStore, useTabCounts,
+    AttentionLoading, AttentionProvider, BACKUP_TABS, isBackupTab, TabScope, useAttentionStore, useTabCounts,
 } from '../Components/Backups/backupAttention';
 import type { BackupTab } from '../Components/Backups/backupAttention';
 
@@ -56,6 +56,9 @@ const Backups: React.FC = () => {
     const [notice, setNotice] = useState<string | null>(null);
     const [canManage, setCanManage] = useState(false);
     const [canRestore, setCanRestore] = useState(false);
+    // Which cards show depends on the roles: until they are known, the
+    // Overview cannot say all is clear.
+    const [rolesKnown, setRolesKnown] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     // A status chip filters the hosts table; clicking it again shows all.
     const [shown, setShown] = useState<BackupStatus | null>(null);
@@ -89,7 +92,8 @@ const Backups: React.FC = () => {
                 setCanManage(manage);
                 setCanRestore(restore);
             })
-            .catch(() => undefined);
+            .catch(() => undefined)
+            .finally(() => setRolesKnown(true));
     }, [load]);
     useVisiblePolling(load, 15000, true);
 
@@ -114,6 +118,7 @@ const Backups: React.FC = () => {
         <AttentionProvider report={report}>
         <Box>
             <Typography variant="h5" sx={{ mb: 2 }}>{t('backups.title', 'Backups')}</Typography>
+            <AttentionLoading id="page-roles" loading={!rolesKnown} />
             <BackupEscrowBanner refreshKey={refreshKey} />
             <BackupPageReports data={data} />
             <Tabs value={tab} onChange={(_e, next: BackupTab) => openTab(next)} sx={{ mb: 2 }}

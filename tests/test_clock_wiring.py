@@ -91,10 +91,12 @@ def test_other_refusals_and_unbound_connections_are_not_measured():
 def test_a_resync_result_is_routed_to_its_row():
     from backend.api import message_handlers  # noqa: PLC0415
 
+    db = MagicMock()
+    db.get.return_value = None  # no stored Pro+ correlation for this command
     with patch("backend.services.clock_resync.record_result") as record:
         out = asyncio.run(
             message_handlers.handle_command_result(
-                MagicMock(),
+                db,
                 SimpleNamespace(hostname="x13s"),
                 {"command_id": "c1", "command_type": "resync_clock", "success": True},
             )

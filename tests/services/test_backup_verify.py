@@ -220,6 +220,35 @@ async def test_setting_the_cadence_needs_the_engine(session):
         assert saved["interval_hours"] == 12 and saved["verify_interval_days"] == 30
 
 
+def test_a_new_policy_is_verified_monthly_with_the_engine(session):
+    # production, 2026-12-05: hosts given policies with verification off by
+    # default were never verified and read "unproven" for good.
+    s = _setup(session)
+    session.delete(s.policy)
+    session.commit()
+    unset = api.PolicyBody(keep_last=7)
+    with patch.object(retention, "_engine", return_value=object()):
+        saved = api.put_policy(str(s.host.id), unset, session, MANAGER)
+        assert saved["verify_interval_days"] == retention.DEFAULT_VERIFY_DAYS == 30
+        # not given again: the policy keeps its own, even one turned off
+        off = api.PolicyBody(keep_last=7, verify_interval_days=0)
+        assert api.put_policy(str(s.host.id), off, session, MANAGER)[
+            "verify_interval_days"] == 0  # fmt: skip
+        assert api.put_policy(str(s.host.id), unset, session, MANAGER)[
+            "verify_interval_days"] == 0  # fmt: skip
+
+
+def test_a_new_policy_without_the_engine_is_not_verified(session):
+    s = _setup(session)
+    session.delete(s.policy)
+    session.commit()
+    with patch.object(retention, "_engine", return_value=None):
+        saved = api.put_policy(
+            str(s.host.id), api.PolicyBody(keep_last=7), session, MANAGER
+        )
+        assert saved["verify_interval_days"] == 0
+
+
 def test_q69_adds_its_column_idempotently_and_reversibly():
     def columns(path):
         conn = sqlite3.connect(path)

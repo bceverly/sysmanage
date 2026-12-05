@@ -63,6 +63,14 @@ COUNTS = (
 LISTS = ("quiesce_with", "keep_paths", "skip_paths")
 
 
+def _stored(key: str, value):
+    """A count as stored: 0 is NULL ("not used"), except verification's,
+    where 0 is "turned off" and NULL "never set" (on by default, q135)."""
+    if key == "verify_interval_days":
+        return value or 0
+    return value or None
+
+
 def engine_loaded() -> bool:
     return module_loader.get_module("backup_engine") is not None
 
@@ -106,7 +114,7 @@ def apply_settings(policy: models.BackupPolicy, settings: Dict[str, Any]) -> boo
     for key in SCALARS:
         setattr(policy, key, wanted[key])
     for key in COUNTS:
-        setattr(policy, key, wanted[key] or None)
+        setattr(policy, key, _stored(key, wanted[key]))
     for key in LISTS:
         setattr(policy, key, json.dumps(wanted[key]))
     policy.updated_at = jobs.now()

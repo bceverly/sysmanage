@@ -59,8 +59,14 @@ def _apply_child_host_create_result(child, outcome: Dict[str, Any]) -> None:
 
             child.installed_at = datetime.now(timezone.utc).replace(tzinfo=None)
     else:
+        # The step that failed says why (a clone's install: "the installer
+        # failed before the restore began: ..."), not the plan's first step,
+        # whose stderr is empty when it passed (2026-12-04).
+        # pylint: disable-next=import-outside-toplevel
+        from backend.services.proplus_dispatch import _best_failure_text
+
         child.status = "error"
-        child.error_message = _outcome_error_text(outcome, "create failed")
+        child.error_message = outcome["error"] or _best_failure_text(outcome)
 
 
 def _apply_child_host_lifecycle_result(

@@ -36,6 +36,7 @@ import type { HostTag, TagPolicy, TagPolicyOutcome } from '../../Services/backup
 import TagPolicyDialog from './TagPolicyDialog';
 import { apiDetail } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 const BackupTagPolicies: React.FC<{
     canManage: boolean;
@@ -49,6 +50,7 @@ const BackupTagPolicies: React.FC<{
     const [tags, setTags] = useState<HostTag[]>([]);
     const [editing, setEditing] = useState<TagPolicy | null>(null);
     const [open, setOpen] = useState(false);
+    const loaded = useFirstLoad('tag-policies', licensed);
 
     const load = useCallback(async () => {
         try {
@@ -57,8 +59,10 @@ const BackupTagPolicies: React.FC<{
             setTags(hostTags);
         } catch {
             setRows([]);
+        } finally {
+            loaded();
         }
-    }, []);
+    }, [loaded]);
 
     useEffect(() => {
         if (licensed) void load();

@@ -16,6 +16,11 @@ Tenant data, in the tenant's own database, beside its backup targets:
 * ``backup_usage_sample`` -- one row a day: the day's peak and latest usage
   and the quota then, metered from the repository usage report, for
   billing.
+* ``backup_repository_usage`` -- each repository on a target as last sized,
+  kept after its policy is deleted or moves elsewhere: the data stays on
+  the pool, so it counts against the quota until the storage host no longer
+  lists its directory (lab, 2026-12-04: deleting a host's policy read 0
+  bytes used while 162,928,242 stayed on the pool).
 
 The operator's pool itself (capacity, location, kind) is registry data
 (``registry_backup_pool``); ``pool_id`` here is a soft reference to it.
@@ -23,7 +28,7 @@ The operator's pool itself (capacity, location, kind) is registry data
 
 import uuid
 
-from sqlalchemy import BigInteger, Column, DateTime, Integer, String
+from sqlalchemy import BigInteger, Column, DateTime, Integer, String, UniqueConstraint
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
@@ -61,3 +66,24 @@ class BackupUsageSample(Base):
     last_bytes = Column(BigInteger, nullable=True)
     quota_bytes = Column(BigInteger, nullable=True)
     updated_at = Column(DateTime, nullable=False)
+
+
+class BackupRepositoryUsage(Base):
+    """One repository's size on a target, as last measured (27.4)."""
+
+    __tablename__ = "backup_repository_usage"
+    __table_args__ = (
+        UniqueConstraint("target_id", "repo_dir", name="uq_backup_repository_usage"),
+    )
+
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    # Soft references: the row outlives the policy, and the host.
+    target_id = Column(GUID(), nullable=False, index=True)
+    repo_dir = Column(String(255), nullable=False)
+    policy_id = Column(GUID(), nullable=True)
+    host_id = Column(GUID(), nullable=True)
+    bytes = Column(BigInteger, nullable=True)
+    measured_at = Column(DateTime, nullable=False)
+    # When the storage host's listing of the target no longer had it: from
+    # then on it is not counted (NULL = still there, as far as is known).
+    gone_at = Column(DateTime, nullable=True)

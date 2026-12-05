@@ -86,6 +86,9 @@ export const GFS_DEFAULTS: Partial<PolicyInput> = {
     keep_weekly: 8,
     keep_monthly: 12,
     keep_yearly: 3,
+    // Scheduled verification on, monthly: off by default, new hosts were
+    // never proven restorable (production, 2026-12-05).
+    verify_interval_days: 30,
 };
 
 // The pause hooks restate ships.  A host lists the ones whose service it

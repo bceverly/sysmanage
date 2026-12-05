@@ -334,6 +334,67 @@ def test_delete_tenant_whose_database_stays_is_a_failure(real_engine, db_session
     assert audit.call_args.kwargs["success"] is False
 
 
+_DELETED = {
+    "openbao_removed": True,
+    "database_dropped": False,
+    "registry_removed": True,
+    "backup_keys_deleted": True,
+    "errors": [],
+}
+
+
+def _delete_byos_tenant(real_engine, db_session, *, held, body):
+    """DELETE a tenant whose backups are on its own storage (no pool)."""
+    client = _engine_client(db_session, real_engine)
+    _, tenant_id = _make_user_and_tenant(client)  # slug "acme"
+    with patch.object(real_engine, "_require_provision_admin"), patch.object(
+        real_engine, "_audit_delete"
+    ), patch.object(real_engine, "tenant_backup_keys_held", return_value=held), patch(
+        "backend.services.tenant_orchestration.deprovision_tenant",
+        return_value=_DELETED,
+    ) as dep:
+        resp = client.request(
+            "DELETE", f"/api/v1/control-plane/tenants/{tenant_id}", json=body
+        )
+    return resp, dep
+
+
+def test_delete_byos_tenant_holding_keys_is_refused_until_they_are_exported(
+    real_engine, db_session
+):
+    """Bryan, 2026-12-05: a tenant whose backups are on its own storage has
+    its backup keys held here; deleting it deletes them, so the request must
+    confirm the tenant exported them -- never kept or deleted silently."""
+    resp, dep = _delete_byos_tenant(
+        real_engine, db_session, held=True, body={"confirm": "acme"}
+    )
+    assert resp.status_code == 409
+    detail = resp.json()["detail"]
+    assert "export its keys first" in detail
+    assert "Break-glass key export" in detail
+    dep.assert_not_called()
+
+
+def test_delete_byos_tenant_with_exported_keys_deletes_them(real_engine, db_session):
+    resp, dep = _delete_byos_tenant(
+        real_engine,
+        db_session,
+        held=True,
+        body={"confirm": "acme", "keys_exported": True},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["backup_keys_deleted"] is True
+    assert dep.call_args.kwargs["keys_exported"] is True
+
+
+def test_delete_tenant_without_backup_keys_needs_no_export(real_engine, db_session):
+    resp, dep = _delete_byos_tenant(
+        real_engine, db_session, held=False, body={"confirm": "acme"}
+    )
+    assert resp.status_code == 200
+    assert "keys_exported" not in dep.call_args.kwargs
+
+
 def test_delete_tenant_unknown_returns_404(real_engine, db_session):
     client = _engine_client(db_session, real_engine)
     with patch.object(real_engine, "_require_provision_admin"):

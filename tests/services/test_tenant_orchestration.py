@@ -311,3 +311,56 @@ def test_auto_provision_happy_path_orchestrates_all_steps(real_engine):
     assert result["openbao_role"] == "acme-role"
     assert result["revision"] == "rev123"
     assert result["status"] == "provisioned"
+
+
+def test_deprovision_passes_the_key_export_confirmation_on():
+    """The delete route's ``keys_exported`` reaches the engine (27.4)."""
+    engine = MagicMock()
+    engine.deprovision_tenant.return_value = {"errors": []}
+    with patch.object(orch, "_engine_or_raise", return_value=engine):
+        orch.deprovision_tenant("t-1", slug="acme", keys_exported=True)
+    assert engine.deprovision_tenant.call_args.kwargs["keys_exported"] is True
+
+
+class _NoMember:
+    """A registry session in which the tenant is on no backup pool."""
+
+    def query(self, *_args):
+        return self
+
+    def filter(self, *_args):
+        return self
+
+    def first(self):
+        return None
+
+
+def _registry_without_member(**_kwargs):
+    from contextlib import contextmanager  # pylint: disable=import-outside-toplevel
+
+    @contextmanager
+    def _session():
+        yield _NoMember()
+
+    return _session()
+
+
+@pytest.mark.parametrize("exported", [False, True])
+def test_a_byos_tenants_keys_go_only_when_their_export_was_confirmed(
+    real_engine, exported
+):
+    """Bryan, 2026-12-05: never kept silently, never deleted silently."""
+    with patch(
+        "backend.persistence.partitions.partition_session",
+        side_effect=_registry_without_member,
+    ), patch.object(real_engine, "_teardown_openbao"), patch.object(
+        real_engine, "teardown_tenant_backup_vault", return_value=[]
+    ) as keys, patch.object(
+        real_engine, "_delete_shared_secrets"
+    ) as shared, patch.object(
+        real_engine, "_delete_registry_records"
+    ):
+        result = orch.deprovision_tenant("t-1", slug="acme", keys_exported=exported)
+    assert keys.call_args.args[1] is exported
+    assert shared.call_args.args[1] is exported
+    assert result["backup_keys_deleted"] is exported

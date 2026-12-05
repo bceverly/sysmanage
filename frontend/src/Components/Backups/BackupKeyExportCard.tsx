@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { exportBreakGlass, getBreakGlassInfo, BreakGlassInfo } from '../../Services/backups';
 import { apiDetail } from './backupLabels';
+import { useFirstLoad } from './backupAttention';
 
 const saveBlob = (blob: Blob, name: string): void => {
     const url = globalThis.URL.createObjectURL(blob);
@@ -39,14 +40,16 @@ const BackupKeyExportCard: React.FC<{ refreshKey?: number }> = ({ refreshKey }) 
     const [key, setKey] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    // Fetches only unlicensed (licensed, the Pro+ Encryption panel does this).
+    const loaded = useFirstLoad('key-export', !licensed);
 
     useEffect(() => {
         let live = true;
         if (!licensed) {
-            getBreakGlassInfo().then(found => { if (live) setInfo(found); }).catch(() => undefined);
+            getBreakGlassInfo().then(found => { if (live) setInfo(found); }).catch(() => undefined).finally(loaded);
         }
         return () => { live = false; };
-    }, [licensed, refreshKey]);
+    }, [licensed, refreshKey, loaded]);
 
     // Licensed: the Pro+ Encryption panel does this (and more).
     if (licensed || !info?.available) return null;

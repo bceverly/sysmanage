@@ -261,15 +261,31 @@ def _advance(db: Session, rec, now) -> None:
         _judge(db, rec, [], True)  # booted, but no probe answered
 
 
+def _cancel(db: Session, rec) -> None:
+    """Canceled while its probes ran: the sandbox goes at once."""
+    teardown(db, rec)
+
+
 recovery.register(
-    recovery.Steps(states=(PROBING,), advance=_advance, after_run=_after_probe)
+    recovery.Steps(
+        states=(PROBING,), advance=_advance, after_run=_after_probe, cancel=_cancel
+    )
 )
 
 
 def teardown(db: Session, rec: models.BackupRecovery) -> None:
-    """Destroy the sandbox VM and drop its host record; the verdict stays."""
+    """Destroy the sandbox VM and drop its host record; the verdict stays.
+    A VM that carries this drill's tag is removed by the tagged teardown
+    (backup_clone_teardown: never a VM the drill did not make); one made
+    before the tag existed is removed by name, as it always was."""
     # pylint: disable-next=import-outside-toplevel
     from backend.api import child_host_crud
+
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_clone_teardown
+
+    if backup_clone_teardown.teardown(db, rec):
+        return
 
     # pylint: disable-next=import-outside-toplevel
     from backend.api.recent_host_deletions import record_recent_child_host_deletion

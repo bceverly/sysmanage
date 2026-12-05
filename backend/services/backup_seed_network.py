@@ -47,7 +47,9 @@ NETWORK_PATHS = (
 # The installer's restore, as restate writes it into the seed's
 # late-commands (``rs_image_restore_command``: ``"$r" restore --root DEST``).
 RESTORE = "restore --root /target"
-_EXCLUDE = re.compile(r" --exclude (\S+?)(?=[\s\"'\\]|$)")
+# A path runs to the first space, quote or backslash (the seed's YAML
+# quoting around the line), or to its end.
+_EXCLUDE = re.compile(r" --exclude ([^\s\"'\\]+)")
 
 
 class SeedNetworkError(Exception):

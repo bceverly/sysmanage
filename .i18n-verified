@@ -2547,6 +2547,7 @@ ar	5f951aef0e633168	model
 ar	5f9adb31f5d1936e	model
 ar	5faad44e8b57f67d	model
 ar	5fb0cb91bca52136	model
+ar	5fbabb8d8e0a09bf	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ar	5fbad8a3c8c1d1c3	model
 ar	5fbbe2cac51221e8	model
 ar	5fe02278733384d7	model
@@ -3718,6 +3719,7 @@ ar	8b04cb91292b5ec9	model
 ar	8b2d39f6f40c6c81	model
 ar	8b34442723e077db	model
 ar	8b44c5199d7b683f	model
+ar	8b4bfa33847fc640	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 ar	8b4c88dca3655483	model
 ar	8b4e58c94da98df9	model
 ar	8b51ed106dcb56f5	model
@@ -6531,6 +6533,7 @@ ar	f3f61bc265de70d7	model
 ar	f3fd6cd3c0ce20a2	model
 ar	f401e517e589d658	model
 ar	f417b71428cf52ed	model
+ar	f41b202e4b8ac9be	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ar	f41c4b7c420ca67e	model
 ar	f41ce17a6e268fd4	model
 ar	f43173417eee32af	model
@@ -9073,6 +9076,7 @@ de	5559b13aa63634da	model
 de	5564b90b56dff3d4	model
 de	557682394175b1eb	model
 de	55805dc408be2fda	model
+de	5582bdcd7d12f729	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 de	55b18cc7ba3fcd06	model
 de	55b63c93f1bd341f	model
 de	55be405453815554	model
@@ -9891,6 +9895,7 @@ de	753b6256a29a20f4	model
 de	753f3ccefe542bd9	model
 de	75482b401d9ffe0d	model
 de	754c6d8445f00dc9	model
+de	75582d4a829e004c	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 de	755c9f1308e24d13	model
 de	758145e53e709e89	model
 de	758d93463e1e3494	model
@@ -12886,6 +12891,7 @@ de	e53b5fbe620ca44e	model
 de	e5416812539f462b	model
 de	e544c77d2b770316	model
 de	e54fd27e5c25152b	model
+de	e5531d19507f0962	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 de	e5657d4a80428570	model
 de	e565ec0a87f3e81d	model
 de	e57bcfc2fc95ff1f	model
@@ -18118,6 +18124,7 @@ es	acae3e39a6af7514	model
 es	acb0554db3c3d56c	model
 es	acbab307f4c92d5f	model
 es	acbd05b0b547025b	model
+es	acc9c28f8ec0b39b	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 es	acd4881906102fbf	model
 es	acf923e5bbd0d168	model
 es	acfe55dadbce06e4	model
@@ -19445,6 +19452,7 @@ es	df7e6ebc4378989b	model
 es	df8a568bf7b5786c	model
 es	df9fd9da3d47b3dc	model
 es	dfa02fc3939d0a7f	model
+es	dfb50de24bfbafca	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 es	dfc2bb86f1b184d4	model
 es	dfd4af8fd03b28fc	model
 es	dfe63e393c3fc0f2	model
@@ -19594,6 +19602,7 @@ es	e5293a7a515e4c85	model
 es	e52b5591fe06905d	model
 es	e538f22e819d1a9e	model
 es	e553ef2391e52b51	model
+es	e55751b67f624586	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 es	e557e58f54286444	model
 es	e571395d48cf3b36	model
 es	e573308f738b87ad	model
@@ -22566,6 +22575,7 @@ fr	5434b95edf4a6592	model
 fr	5438d0841ebc21b2	model
 fr	543cd5aeadb98f15	model
 fr	543d3fd27cc572d7	model
+fr	54491fed19f2c284	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 fr	544c155f8aba6563	model
 fr	54714041ea18a39f	model
 fr	547dd31060f5f5a9	model
@@ -23545,6 +23555,7 @@ fr	784732bfc3003309	model
 fr	7861abe4dde9cc84	model
 fr	787c663340ed13d8	model
 fr	788e4757508ba66f	model
+fr	7896748dc0580b4a	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 fr	789e9f09ed478a6b	model
 fr	78a0e0b3188b2463	human hand-checked 2026-10-20: column header for the time a job was queued; the rendering says exactly that
 fr	78a3e2260f50dddf	model
@@ -25899,6 +25910,7 @@ fr	d42cfda765fc1016	model
 fr	d42e0b45ed43f489	model
 fr	d43e4d891d32fb09	model
 fr	d43eac2e23469df6	model
+fr	d44510de1cf718b9	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 fr	d45239ff8ea15d5e	model
 fr	d45ef742a9b10f94	model
 fr	d467b126e07262ce	model
@@ -27704,6 +27716,7 @@ hi	17075a8688310feb	model
 hi	170cef15e4b22b9f	model
 hi	171096fc7c9a70a2	model
 hi	171a8f0936164b14	model
+hi	172b7fc08ad96bb8	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 hi	172c3f087ef8571e	model
 hi	173d873221675ccf	model
 hi	173dd50fc339f7c6	model
@@ -28299,6 +28312,7 @@ hi	2ebc1a8da57d3403	model
 hi	2ec4f87b93f65f61	model
 hi	2ec86b7f2e19b82d	model
 hi	2ecb41de51dce613	model
+hi	2ecf750f625906ef	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 hi	2ed92da07fb56d7b	model
 hi	2ee2a96214c5e4a0	model
 hi	2ee562acc175075f	model
@@ -28995,6 +29009,7 @@ hi	486e940e1e94e3a0	model
 hi	486ed16a481c6aa0	model
 hi	486fe59227d03e9a	model
 hi	487aef3904cb1a78	model
+hi	48947e47aacfb6d9	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 hi	489a53f6d01a8e84	model
 hi	48a75efa9added6d	model
 hi	48c8195a1cde94a5	model
@@ -34534,6 +34549,7 @@ it	1817d0afef5bd006	model
 it	181df5c1d950bf52	model
 it	1850c3f7148905d4	model
 it	185cc19d651e6e2c	model
+it	185e17e716668173	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 it	1864b607e9eb5015	model
 it	18677595bae35a32	model
 it	1870faa36160e27a	model
@@ -38076,6 +38092,7 @@ it	9f9ad4ccff200f88	model
 it	9fae366acd215cc5	model
 it	9fb2dfb0e4ccdf53	model
 it	9fbf2051e04fa52e	model
+it	9fc6137213df06cb	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 it	9fc6b1990e78dd59	model
 it	9fcb433866ae926c	model
 it	9fda71047b876fcc	model
@@ -38673,6 +38690,7 @@ it	b4a836d7c8282324	model
 it	b4b341cbfacf4255	model
 it	b4b76385337a4810	model
 it	b4b98e913255d0d9	model
+it	b4ba7e765be048ab	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 it	b4cd62816a9c57fe	model
 it	b4d1dac19e7a1b7e	model
 it	b4d222657cb01460	model
@@ -41604,6 +41622,7 @@ ja	243e6f1230baeffc	model
 ja	246c0d49e7e0ce3e	model
 ja	2477f59f42a618cb	model
 ja	247a69bed96e02eb	model
+ja	247fa295d2d89280	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ja	2487ce8564d52831	model
 ja	24ac8ad56ba66028	model
 ja	24b52316bbefa70d	model
@@ -45027,6 +45046,7 @@ ja	a77bf696a2ef536a	model
 ja	a77db9a241b5cb38	model
 ja	a77f42f3577024b5	model
 ja	a78105ebb9fedb60	model
+ja	a788918956e313bf	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 ja	a78f9358ec43fe13	model
 ja	a79e9549ac8d1c01	model
 ja	a7b8a061302a13ca	model
@@ -46634,6 +46654,7 @@ ja	e2b9682c19c7d5b8	model
 ja	e2cc03217bd1e70e	model
 ja	e2cf4571289c09ba	model
 ja	e2d696e89c1796cd	model
+ja	e2d85934bac6e687	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ja	e2daaf9118783206	model
 ja	e2e7c911760644f5	model
 ja	e2ea3386c2e0375b	model
@@ -48051,6 +48072,7 @@ ko	1863bcc2b34a2d76	model
 ko	186424ce7485fd80	model
 ko	18756c7572bb7214	model
 ko	187d9ae47fbc9dc0	model
+ko	187f8f4968b930a9	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ko	18927e374986bf4d	model
 ko	1897c9141292feb0	model
 ko	18aab9c62008e1ab	model
@@ -48662,6 +48684,7 @@ ko	2e9c80e4ea09e075	model
 ko	2e9e69743dd8a74c	model
 ko	2ea78e29edcf05c3	model
 ko	2eb0f31d3e45ebfd	model
+ko	2ec953169f392eb8	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 ko	2ecbcbd463cd3b7b	model
 ko	2eda210ea195fde9	model
 ko	2edfe28b44c1741c	model
@@ -52892,6 +52915,7 @@ ko	cf6fb38a6ad47ee8	model
 ko	cf7b2136db2d3c7d	model
 ko	cf87c0502788d174	model
 ko	cf9653ba744329b3	model
+ko	cf9853e979f3f03b	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ko	cfa161bfc8362768	model
 ko	cfa2032e54447928	model
 ko	cfab70ee141ee277	human 재정의 is the standard Korean UI term for override (consistent with maintenanceWindows.state.override and the Phase 23.3 strings)
@@ -56135,6 +56159,7 @@ nl	4d92deb132dda66d	model
 nl	4d944b478e3dd3b2	model
 nl	4da117cb2eb974d7	model
 nl	4da4211789fd24ab	model
+nl	4da4d57f77ef6768	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 nl	4dae85b43c0a4f4e	model
 nl	4db4a1a6eacc126f	model
 nl	4dc343020e9f334c	model
@@ -58291,6 +58316,7 @@ nl	9fc40a8ab9e1cf86	model
 nl	9fc5abc96fda981f	model
 nl	9fc63c060df05fd4	model
 nl	9fcd8c1d8aadd1f7	model
+nl	9fdd3db8bfeaed77	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 nl	9fed59f67ad52fc4	model
 nl	9fff143675d082a3	model (verified in sysmanage-professional-plus)
 nl	a008a210ef378ae8	model
@@ -60057,6 +60083,7 @@ nl	e02fd13a7b767b3e	model
 nl	e0364c17fd1dec3f	model
 nl	e0488a116d89422e	model
 nl	e050ba649b459e5e	model
+nl	e056eba04cd6461b	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 nl	e05fc8de57ff851e	model
 nl	e06e8c3f8563cd14	model
 nl	e070d05785b75578	model
@@ -62802,6 +62829,7 @@ pt	4b0e70f2ba6f24c5	model
 pt	4b11858e8038cf7a	model
 pt	4b130e271afbdae5	model
 pt	4b170f4ba3ab2d5c	model
+pt	4b1bd23d1fdb73de	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 pt	4b1df087e85a31c8	model
 pt	4b410f915fd2725c	model
 pt	4b4146982944f4a4	model
@@ -64344,6 +64372,7 @@ pt	8564e5f75c7e282e	model
 pt	8585e20a12f1da7e	model
 pt	858f9c135245919b	model
 pt	859171c65b9713eb	model
+pt	859e5ff2b85c657f	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 pt	85a0c3ac8f02f66e	model
 pt	85a11190fdd8ad17	model
 pt	85a7c851432e1199	model
@@ -66771,6 +66800,7 @@ pt	e291fa2dd8ccdb7e	model
 pt	e29d2757987742c5	model
 pt	e2ac0644e3a13005	model
 pt	e2c7c46e2704ab84	model
+pt	e2cbeedb3544014a	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 pt	e2cd0a11fb926b4f	model
 pt	e2d7b812ec66f55f	model
 pt	e2ed14a28d3aba93	model
@@ -69235,6 +69265,7 @@ ru	3da2afac5c02812d	model
 ru	3da5bbe912201998	model
 ru	3daff1c649000a68	model
 ru	3dbddafb3da192ef	model
+ru	3dc0048509554b5f	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 ru	3dc854b9e119d788	model
 ru	3dc855859054dcd4	model
 ru	3dcbb444a74611a2	model
@@ -72650,6 +72681,7 @@ ru	bf2956d679652527	model
 ru	bf2bd858183899a8	model
 ru	bf3530a32e67796b	model
 ru	bf35bcc246221f79	model
+ru	bf3f0a463b31c905	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ru	bf4d9c2f32436f7d	model
 ru	bf5679853d9a9ee0	model
 ru	bf73b56f75609050	model
@@ -72994,6 +73026,7 @@ ru	cc55f0216cf026c6	model
 ru	cc5b837c3d8a7374	model
 ru	cc6189d679faaa27	model
 ru	cc686538bea2a6b1	model
+ru	cc6c0f1abe31013c	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ru	cc7509ae47110c00	model
 ru	cc7e232a72f20d06	model
 ru	cc805718d28af1e7	model
@@ -76039,6 +76072,7 @@ zh_CN	3beb006cf0aff09b	model
 zh_CN	3bfd201f686c634d	model
 zh_CN	3c0048bd971979f1	model
 zh_CN	3c096a55159c7440	model
+zh_CN	3c0c112b7418ecd0	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 zh_CN	3c0f116dda3b256d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	3c10b0ed8ae0c7c0	model
 zh_CN	3c1b8b426eb34530	model
@@ -80621,6 +80655,7 @@ zh_CN	ec60ed5d87b15956	model
 zh_CN	ec737e4fe387bb57	model
 zh_CN	ec7f3c3f49d79468	model
 zh_CN	ec8a30b0469e3bdb	model
+zh_CN	ec92ff4726aaf51e	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 zh_CN	ec93c8d08b86aac8	model
 zh_CN	ec969eb3cf583c7c	model
 zh_CN	ec9c693c78fe687f	model
@@ -80912,6 +80947,7 @@ zh_CN	f6ef19aeed15a34f	model (verified in sysmanage-docs)
 zh_CN	f6f4458bec86eb4f	model
 zh_CN	f6fdd45d62ab957f	model
 zh_CN	f6fe0c7f78ce84c8	model
+zh_CN	f70cf455e706eac1	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 zh_CN	f71b01190c090519	model
 zh_CN	f71c8b03a2fdc402	model
 zh_CN	f71d836f1f74e50a	model
@@ -82164,6 +82200,7 @@ zh_TW	26da7ae66b2ade20	model
 zh_TW	26e00c5d535117a5	model
 zh_TW	26e9a056bff1df60	model
 zh_TW	26f4e667f357f2a2	model
+zh_TW	27025d7d3de0eac3	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 zh_TW	2704dc70eb4733c0	model
 zh_TW	2709f09f60901644	model
 zh_TW	270b42aa9e8c6755	model
@@ -83984,6 +84021,7 @@ zh_TW	6ab6fa4dee9ad34d	model
 zh_TW	6abc790cd52e83d7	model (verified in sysmanage-docs)
 zh_TW	6aceb45840d7f1ff	model
 zh_TW	6ad84390e4bc41e1	model
+zh_TW	6ae07070737a0941	human human: hand-translated 2026-12-05 (a rollout fleet waiting out its soak time)
 zh_TW	6ae303b173324bc2	model
 zh_TW	6aea1006e5bfb364	model
 zh_TW	6aecea38832381f6	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
@@ -87724,6 +87762,7 @@ zh_TW	f84446a1f6393a64	model
 zh_TW	f844c20ce5aa8a3d	model
 zh_TW	f84514d6c3971157	model
 zh_TW	f868cb733b4845c7	model
+zh_TW	f877d8012debfaaa	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 zh_TW	f8826710b8463bd9	model
 zh_TW	f88d44631697d7f3	model
 zh_TW	f8931da4d65bd3a3	model

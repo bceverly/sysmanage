@@ -33,6 +33,7 @@ import { BackupSnapshot, getSnapshots } from '../../Services/backups';
 import { LegalHold, getLegalHolds, placeLegalHold, releaseLegalHold } from '../../Services/backupLegalHold';
 import { apiDetail, formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 /** "Legal hold" on a host's backup card: pick a snapshot, say whose and why. */
 export const LegalHoldButton: React.FC<{ hostId: string; fqdn: string; onPlaced?: () => void }> = ({
@@ -109,14 +110,17 @@ const BackupLegalHoldsCard: React.FC<{ canManage: boolean; refreshKey?: number }
   const licensed = useModuleLicensed('backup_ops_engine');
   const [holds, setHolds] = useState<LegalHold[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const loaded = useFirstLoad('legal-holds', licensed);
 
   const load = useCallback(async () => {
     try {
       setHolds(await getLegalHolds());
     } catch {
       setHolds(null);
+    } finally {
+      loaded();
     }
-  }, []);
+  }, [loaded]);
   useEffect(() => { if (licensed) void load(); }, [licensed, load, refreshKey]);
 
   if (!licensed || !holds || holds.length === 0) return null;

@@ -53,10 +53,12 @@ from backend.services import backup_escrow
 from backend.services import backup_server
 from backend.api import backups_restore_flow as restore_flow
 from backend.services import backup_four_eyes as four_eyes
+from backend.services import backup_job_files as job_files
 from backend.services import backup_jobs as jobs
 from backend.services import backup_quota
 from backend.services import backup_moves as moves
 from backend.services import backup_package_restore as package_restore
+from backend.services import backup_pool_usage as pool_usage
 from backend.services import backup_reach as reach
 from backend.services import backup_targets as targets
 from backend.services import backup_tick
@@ -88,8 +90,10 @@ class PolicyBody(BaseModel):
     keep_weekly: int = 0
     keep_monthly: int = 0
     keep_yearly: int = 0
-    # Pro+ scheduled verification: a full-read check every N days (0 = off).
-    verify_interval_days: int = 0
+    # Pro+ scheduled verification: a full-read check every N days (0 = off);
+    # None keeps a policy's own, and gives a new one the default (on with
+    # the Pro+ engine: retention.DEFAULT_VERIFY_DAYS).
+    verify_interval_days: Optional[int] = None
     check_interval_days: int = 7
     quiesce: bool = False
     quiesce_with: List[str] = Field(default_factory=list)
@@ -416,12 +420,15 @@ def delete_policy(
     db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
-    """Stops scheduling; the repository and its snapshots are left alone."""
+    """Stops scheduling; the repository and its snapshots are left alone --
+    and, on the operator's pool, keep counting against the quota until the
+    storage no longer holds them (27.4)."""
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     host = _host_or_404(db, host_id)
     policy = _policy_of(db, host)
     if policy is None:
         raise HTTPException(status_code=404, detail=_("No backup policy"))
+    pool_usage.remember_policy(db, policy)
     _audit(
         db,
         current_user,
@@ -473,19 +480,30 @@ def _run_host(db: Session, policy, host: models.Host, action: str):
     return storage.id
 
 
-def _capture_waits_for_encryption(
-    db: Session, current_user, host, policy
+def _capture_waits(
+    db: Session, current_user, host, policy, reason: str
 ) -> Dict[str, Any]:
-    """Back up now on a pool host whose first backup is being encrypted
-    (27.4): recorded as a request, which the scheduler starts once the
-    encrypted repository's job files have gone out -- a first backup written
-    in the clear could never be encrypted afterwards."""
+    """Back up now that cannot start yet (27.4): a pool host's first backup
+    being encrypted, or job files the host (or the storage host) has not
+    accepted, or a new repository not yet prepared.  Recorded as a request,
+    which the scheduler starts once they are there -- a capture with older
+    job files can write into the wrong repository, in the clear."""
     policy.capture_requested_at = policy.capture_requested_at or jobs.now()
+    backup_tick.configure_now(db)  # the job files go out now
     _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
-           "Backup capture requested", {"waiting": "encrypt_first"})  # fmt: skip
+           "Backup capture requested", {"waiting": reason})  # fmt: skip
     db.commit()
     return {"id": None, "policy_id": str(policy.id), "host_id": str(host.id),
-            "action": "capture", "status": "waiting", "reason": "encrypt_first"}  # fmt: skip
+            "action": "capture", "status": "waiting", "reason": reason}  # fmt: skip
+
+
+def _capture_wait_reason(db: Session, policy, host, action: str) -> Optional[str]:
+    """Why a "Back up now" capture is recorded as a request, or None."""
+    if action != "capture" or jobs.pending(db, policy.id, action):
+        return None
+    if backup_quota.encrypt_first(db, policy, host):
+        return "encrypt_first"
+    return job_files.capture_hold(db, policy)
 
 
 @router.post("/host/{host_id}/backup-now")
@@ -508,10 +526,9 @@ def backup_now(
         reach.refuse_if_blocked(db, host)
     if action == "capture":  # over the pool's quota past its grace (27.4)
         backup_quota.refuse_capture(db, policy)
-        if not jobs.pending(db, policy.id, action) and backup_quota.encrypt_first(
-            db, policy, host
-        ):
-            return _capture_waits_for_encryption(db, current_user, host, policy)
+    waiting = _capture_wait_reason(db, policy, host, action)
+    if waiting is not None:
+        return _capture_waits(db, current_user, host, policy, waiting)
     if action == "repack" and jobs.encrypted(policy):
         # Rewriting packs needs the secret key, which the storage host never
         # holds (Pro+ backup_engine: it stays keyless).

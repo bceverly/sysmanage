@@ -3,14 +3,16 @@
 // See the LICENSE file in the project root for the full terms.
 
 // The Backups page's Overview tab: only what needs a look, from every other
-// tab, each group with a button to its tab.  When nothing does, it says so.
+// tab, each group with a button to its tab.  When nothing does, it says so,
+// but only once every card has loaded (or failed to): until then it says it
+// is still checking, never that all is clear (Bryan, 2026-12-05).
 
 import React from 'react';
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
 import type { AlertColor } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { BACKUP_TABS } from './backupAttention';
+import { anyPending, BACKUP_TABS, readyReports } from './backupAttention';
 import type { AttentionReport, BackupTab } from './backupAttention';
 
 export const tabLabel = (t: TFunction, tab: BackupTab): string => {
@@ -29,7 +31,7 @@ const RANK: Record<AlertColor, number> = { error: 3, warning: 2, info: 1, succes
 /** The worst severity reported on ``tab`` (its label's badge color). */
 export const worstOnTab = (reports: Record<string, AttentionReport>, tab: BackupTab): AlertColor | null => {
     let worst: AlertColor | null = null;
-    for (const report of Object.values(reports)) {
+    for (const [, report] of readyReports(reports)) {
         if (tab !== 'overview' && report.tab !== tab) continue;
         for (const item of report.items) {
             if (worst === null || RANK[item.severity] > RANK[worst]) worst = item.severity;
@@ -41,18 +43,34 @@ export const worstOnTab = (reports: Record<string, AttentionReport>, tab: Backup
 const worstRank = (report: AttentionReport): number =>
     report.items.reduce((worst, item) => Math.max(worst, RANK[item.severity]), 0);
 
+/** Neutral, not green: some cards have not answered yet. */
+const Checking: React.FC<{ text: string; testId: string }> = ({ text, testId }) => (
+    <Stack direction="row" spacing={1} alignItems="center" data-testid={testId} role="status">
+        <CircularProgress size={16} />
+        <Typography variant="body2" color="text.secondary">{text}</Typography>
+    </Stack>
+);
+
 const BackupOverviewTab: React.FC<{
     reports: Record<string, AttentionReport>;
     onOpen: (tab: BackupTab) => void;
 }> = ({ reports, onOpen }) => {
     const { t } = useTranslation();
+    const ready = readyReports(reports);
+    const pending = anyPending(reports);
     const groups = BACKUP_TABS.filter(tab => tab !== 'overview')
         .map(tab => ({
             tab,
-            entries: Object.entries(reports).filter(([, r]) => r.tab === tab)
+            entries: ready.filter(([, r]) => r.tab === tab)
                 .sort(([, a], [, b]) => (worstRank(b) - worstRank(a))),
         }))
         .filter(group => group.entries.length > 0);
+    if (groups.length === 0 && pending) {
+        return (
+            <Checking testId="backups-checking"
+                text={t('backups.overview.checking', 'Checking every section for anything that needs attention...')} />
+        );
+    }
     if (groups.length === 0) {
         return (
             <Alert severity="success" data-testid="backups-all-clear">
@@ -81,6 +99,10 @@ const BackupOverviewTab: React.FC<{
                     </Stack>
                 </Paper>
             ))}
+            {pending && (
+                <Checking testId="backups-checking-more"
+                    text={t('backups.overview.checkingMore', 'Other sections are still loading.')} />
+            )}
         </Stack>
     );
 };

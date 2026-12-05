@@ -32,7 +32,7 @@ def test_a_named_network_is_not_isolated():
 
 def test_an_engine_that_cannot_isolate_makes_no_vm(monkeypatch):
     failed = []
-    rec = SimpleNamespace(id="r1")
+    rec = SimpleNamespace(id="r1", state=clones.SEEDING)
     run = SimpleNamespace(
         id="run1", status="ok", message=None, parameters=None, result=None
     )

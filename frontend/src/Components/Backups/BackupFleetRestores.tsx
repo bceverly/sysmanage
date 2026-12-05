@@ -45,6 +45,7 @@ import {
 import { getRebuildOptions } from '../../Services/backupRecovery';
 import { apiDetail, formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 interface HostOption {
   host_id: string;
@@ -265,14 +266,17 @@ const BackupFleetRestoresCard: React.FC<{ canRestore: boolean; hosts: HostOption
   const [creating, setCreating] = useState(false);
   const [showing, setShowing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const loaded = useFirstLoad('fleet-restores', licensed && canRestore);
 
   const load = useCallback(async () => {
     try {
       setJobs(await listFleetRestores());
     } catch {
       setJobs(null);
+    } finally {
+      loaded();
     }
-  }, []);
+  }, [loaded]);
   useEffect(() => { if (licensed && canRestore) void load(); }, [licensed, canRestore, load, refreshKey]);
 
   if (!licensed || !canRestore || jobs === null) return null;

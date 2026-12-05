@@ -18,6 +18,7 @@ from sqlalchemy import and_, or_, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.i18n import _
+from backend.persistence.partitions import lend_session
 from backend.startup.leadership import leadership, multi_process
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket import report_window
@@ -701,9 +702,13 @@ async def process_validated_message(
         # Route to appropriate handler based on message type.  The handler's
         # writes go to the HOST's database (handler_db) -- the tenant DB for a
         # tenant host -- even when the queue row lives in the bootstrap queue.
-        success = await route_inbound_message(
-            message.message_type, handler_db, mock_connection, message_data
-        )
+        # One connection for the handler and all it calls (queued plans,
+        # correlations, result handlers): a second checkout from a full tenant
+        # pool timed out and rolled a drill's verdict back (lab 2026-12-05).
+        with lend_session(handler_db):
+            success = await route_inbound_message(
+                message.message_type, handler_db, mock_connection, message_data
+            )
 
         # Persist the handler's writes on the host DB when it's a separate
         # (tenant) session -- the caller only commits the queue DB.

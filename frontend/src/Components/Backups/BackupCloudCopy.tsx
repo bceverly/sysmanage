@@ -26,6 +26,7 @@ import {
 } from '../../Services/backupCloudCopy';
 import { apiDetail, formatBytes, formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 import type { AttentionItem } from './AttentionCard';
 import {
     CloudCopyDialog, CloudKeyExportDialog, CloudRestoreDialog, CloudSetupGuideDialog,
@@ -263,10 +264,11 @@ const BackupCloudCopy: React.FC<{ canManage: boolean; canRestore: boolean; refre
     const [data, setData] = useState<CloudCopyOverview | null>(null);
     const [open, setOpen] = useState<{ what: Open; copy: CloudCopy | null }>({ what: null, copy: null });
     const [tick, setTick] = useState(0);
+    const loaded = useFirstLoad('cloud-copy', true);
 
     const load = useCallback(() => {
-        getCloudCopies().then(setData).catch(() => setData(null));
-    }, []);
+        getCloudCopies().then(setData).catch(() => setData(null)).finally(loaded);
+    }, [loaded]);
     useEffect(load, [load, refreshKey, tick]);
     const refresh = useCallback(() => setTick(n => n + 1), []);
 

@@ -624,10 +624,11 @@ def queue_run(  # pylint: disable=too-many-arguments,too-many-positional-argumen
     the storage host.  The caller picks the right host."""
     if action not in HOST_ACTIONS + STORAGE_ACTIONS:
         raise ValueError(f"unknown backup action {action!r}")
-    # A prepare remembers the address its export was made for, so a later
-    # address change can re-prepare it (backup_results).
-    if action == PREPARE:
-        record = dict(record or {}, client_address=policy.storage_client_address)
+    # What it runs with: a prepare's address (a later change re-prepares), a
+    # capture's repository and encryption, a prune's keep rules (27.4).
+    from backend.services.backup_job_files import run_record  # noqa: PLC0415
+
+    record = run_record(policy, action, record)
     return _queue(
         db,
         policy,

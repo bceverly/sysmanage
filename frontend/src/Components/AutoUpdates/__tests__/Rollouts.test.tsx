@@ -144,6 +144,41 @@ describe('RolloutsCard', () => {
     expect(screen.queryByText('Resume')).toBeNull();
   });
 
+  test('a fleet whose hosts are all done waits out its soak as "Soaking" (production, 2026-12-05)', async () => {
+    const soaking = rollout({
+      status: 'running', stage_index: 0, halt_reason: null, halt_detail: {},
+      stages: [
+        { ...rollout().stages[0], status: 'running', soak_until: '2026-12-05T20:01:09',
+          counts: { hosts: 1, applied: 1, failed: 0, in_flight: 0, other: 0 },
+          hosts: [host('a', 'succeeded')] },
+        rollout().stages[1],
+      ],
+    });
+    svc.rollouts.mockResolvedValue([soaking]);
+    render(<RolloutsCard />);
+    expect(await screen.findByText('Soaking')).toBeTruthy();
+    // Only the rollout itself is still in progress, not its soaking fleet.
+    expect(screen.getAllByText('In progress')).toHaveLength(1);
+    expect(screen.getByText(/soak time ends/)).toBeTruthy();
+  });
+
+  test('a fleet still applying stays "In progress" with no soak time shown', async () => {
+    const applying = rollout({
+      status: 'running', stage_index: 0, halt_reason: null, halt_detail: {},
+      stages: [
+        { ...rollout().stages[0], status: 'running', soak_until: '2026-12-05T20:01:09',
+          counts: { hosts: 1, applied: 0, failed: 0, in_flight: 1, other: 0 },
+          hosts: [host('a', 'running')] },
+        rollout().stages[1],
+      ],
+    });
+    svc.rollouts.mockResolvedValue([applying]);
+    render(<RolloutsCard />);
+    await waitFor(() => expect(screen.getAllByText('In progress')).toHaveLength(2));  // rollout + fleet
+    expect(screen.queryByText('Soaking')).toBeNull();
+    expect(screen.queryByText(/soak time ends/)).toBeNull();
+  });
+
   test('without the Enterprise engine nothing is shown', async () => {
     svc.rollouts.mockRejectedValue(new Error('402'));
     const { container } = render(<RolloutsCard />);

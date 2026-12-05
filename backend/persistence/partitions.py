@@ -30,6 +30,7 @@ this partition?", turning multi-tenancy on later is a config flip, not a
 code change at every call site.
 """
 
+import contextvars
 import logging
 from contextlib import contextmanager
 
@@ -447,5 +448,68 @@ def host_sessionmaker(host_id):
     child host never left "creating")."""
     engine = tenant_engine_for_host(host_id)
     if engine is None:
-        return db.get_session_local()
-    return sessionmaker(autocommit=False, autoflush=False, bind=engine)
+        maker = db.get_session_local()
+        return _lent_maker(getattr(maker, "kw", {}).get("bind")) or maker
+    return _lent_maker(engine) or sessionmaker(
+        autocommit=False, autoflush=False, bind=engine
+    )
+
+
+# The session a result is being routed in (``lend_session``).
+_LENT_SESSION: contextvars.ContextVar = contextvars.ContextVar(
+    "sysmanage_lent_result_session", default=None
+)
+
+
+@contextmanager
+def lend_session(session):
+    """While a result is routed in ``session``, ``host_sessionmaker`` hands
+    its handlers that session's own connection, each joined as a savepoint,
+    instead of a second checkout from the same pool.
+
+    A tenant pool holds two connections per worker; the router already holds
+    one, so a handler's second checkout timed out and the result was dropped
+    (lab 2026-12-05: a drill's failed install was never recorded and the drill
+    waited six hours for a host that was never coming).  The handlers' own
+    commits release their savepoints; the router's caller commits the work."""
+    token = _LENT_SESSION.set(session)
+    try:
+        yield
+    finally:
+        _LENT_SESSION.reset(token)
+
+
+def same_database(db, engine):
+    """``db`` when it is a session on ``engine`` (the caller's connection can
+    be used: a second checkout from a full tenant pool timed out and lost a
+    clone's plan, lab 2026-12-04), else None.  With no ``db``, the session an
+    inbound message is handled in (``partitions.lend_session``): a drill's
+    teardown, queued from its verdict, timed out the same way and rolled the
+    passing verdict back (lab 2026-12-05)."""
+    if db is None:
+        db = _LENT_SESSION.get()
+    if db is None or engine is None:
+        return None
+    try:
+        return db if db.get_bind() is engine else None
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+
+
+def _lent_maker(engine):
+    """A sessionmaker on the lent session's connection when it is on
+    ``engine``, else None (another database: a fresh session as before)."""
+    lent = _LENT_SESSION.get()
+    if lent is None or engine is None:
+        return None
+    try:
+        if lent.get_bind() is not engine:
+            return None
+        lent.flush()
+        connection = lent.connection()
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.warning("The routing session could not be lent; opening another")
+        return None
+    return sessionmaker(
+        autoflush=False, bind=connection, join_transaction_mode="create_savepoint"
+    )

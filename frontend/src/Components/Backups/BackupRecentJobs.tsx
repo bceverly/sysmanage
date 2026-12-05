@@ -14,6 +14,7 @@ import { getRuns } from '../../Services/backups';
 import type { BackupRun } from '../../Services/backups';
 import { useVisiblePolling } from '../../hooks/useVisiblePolling';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 import type { AttentionItem } from './AttentionCard';
 import BackupClearJobs from './BackupClearJobs';
 import BackupRunsList from './BackupRunsList';
@@ -62,6 +63,7 @@ const BackupRecentJobs: React.FC<{
     const { t } = useTranslation();
     const [runs, setRuns] = useState<BackupRun[] | null>(null);
     const [total, setTotal] = useState(0);
+    const loaded = useFirstLoad('recent-jobs', true);
 
     const load = useCallback(async () => {
         try {
@@ -70,8 +72,10 @@ const BackupRecentJobs: React.FC<{
             setTotal(data.total);
         } catch {
             setRuns(null);
+        } finally {
+            loaded();
         }
-    }, []);
+    }, [loaded]);
     useEffect(() => { void load(); }, [load, refreshKey]);
     useVisiblePolling(load, 15000, true);
 

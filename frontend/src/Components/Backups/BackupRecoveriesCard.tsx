@@ -26,6 +26,7 @@ import { useVisiblePolling } from '../../hooks/useVisiblePolling';
 import { cancelRecovery, listRecoveries, Recovery } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 const FINAL = new Set(['done', 'failed', 'canceled']);
 
@@ -89,14 +90,17 @@ const BackupRecoveriesCard: React.FC<{ canRestore: boolean; refreshKey?: number 
   const { t } = useTranslation();
   const [rows, setRows] = useState<Recovery[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const loaded = useFirstLoad('recoveries', true);
 
   const load = useCallback(async () => {
     try {
       setRows(await listRecoveries());
     } catch {
       setRows(null);
+    } finally {
+      loaded();
     }
-  }, []);
+  }, [loaded]);
   useEffect(() => { void load(); }, [load, refreshKey]);
   useVisiblePolling(load, 15000, !!rows?.some((r) => !FINAL.has(r.state)));
 

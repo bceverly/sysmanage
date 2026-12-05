@@ -32,6 +32,7 @@ import {
 } from '../../Services/backupFourEyes';
 import { apiDetail, formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
+import { useFirstLoad } from './backupAttention';
 
 export const requestStatusLabel = (t: TFunction, status: string): string => {
   const labels: Record<string, string> = {
@@ -52,14 +53,17 @@ const BackupApprovalsCard: React.FC<{
   const [data, setData] = useState<FourEyes | null>(null);
   const [error, setError] = useState<string | null>(null);
   const me = localStorage.getItem('userid') ?? '';
+  const loaded = useFirstLoad('approvals', licensed);
 
   const load = useCallback(async () => {
     try {
       setData(await getFourEyes());
     } catch {
       setData(null);
+    } finally {
+      loaded();
     }
-  }, []);
+  }, [loaded]);
   useEffect(() => { if (licensed) void load(); }, [licensed, load]);
 
   const act = async (action: () => Promise<unknown>, failure: string) => {

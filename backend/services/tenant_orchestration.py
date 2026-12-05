@@ -62,8 +62,18 @@ def auto_provision_tenant(
     )
 
 
-def deprovision_tenant(tenant_id, *, slug: str, drop_database: bool = False) -> dict:
-    """Tear down a tenant: OpenBAO role/config, (optionally) the DB, registry rows."""
+def deprovision_tenant(
+    tenant_id, *, slug: str, drop_database: bool = False, keys_exported: bool = False
+) -> dict:
+    """Tear down a tenant: OpenBAO role/config, (optionally) the DB, registry rows.
+
+    ``keys_exported``: the delete request confirmed that a tenant whose
+    backups are on its own storage has exported its backup keys, so they are
+    deleted with it (27.4, 2026-12-05).
+    """
     return _engine_or_raise().deprovision_tenant(
-        tenant_id, slug=slug, drop_database=drop_database
+        tenant_id,
+        slug=slug,
+        drop_database=drop_database,
+        keys_exported=keys_exported,
     )

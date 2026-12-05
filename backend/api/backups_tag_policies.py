@@ -120,7 +120,9 @@ def checked_settings(db: Session, body: TagPolicyBody) -> Dict[str, Any]:
     )
     abilities = jobs.target_storage_abilities(db, target.id) if target else None
     retention.check_yearly(None, values, abilities)
-    retention.check_verify_change(None, body.settings)
+    body.settings.verify_interval_days = retention.check_verify_change(
+        None, body.settings
+    )
     # The target is the tag policy's own column, not a host setting.
     return body.settings.model_dump(exclude={"target_id"})
 

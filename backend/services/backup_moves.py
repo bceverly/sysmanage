@@ -43,11 +43,12 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, Optional, Tuple
 
 from fastapi import HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import backup_pool_usage as pool_usage
 from backend.services import backup_proxy as proxy
 from backend.services import backup_replicas as replicas
 from backend.websocket.messages import CommandType
@@ -569,6 +570,8 @@ def _after_retire(row: models.BackupMove, run: models.BackupRun) -> None:
     if run.status == "ok":
         row.status, row.error = RETIRED, None
         logger.info("Move %s: the old repository is removed", row.id)
+        if row.from_target_id is not None:  # no longer counted on a pool (27.4)
+            pool_usage.removed(object_session(row), row.from_target_id, row.repo_dir)
         return
     row.status = SWITCHED  # the tick tries again
     row.error = (run.message or run.status or "")[:1000] or None

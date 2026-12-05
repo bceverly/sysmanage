@@ -32,6 +32,10 @@ from backend.services import backup_jobs as jobs
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
 MAX_VERIFY_DAYS = 365
+# A new policy's verification with the Pro+ engine: on, monthly.  Off by
+# default, the hosts added to production on 2026-11-30 (t14, t480, netbsd,
+# macbookair, x13s) were never verified and read "unproven" for good.
+DEFAULT_VERIFY_DAYS = 30
 
 # The most each count may be (restate takes any; these keep a typo sane).
 GFS_LIMITS = {
@@ -96,14 +100,18 @@ def check_gfs_change(
 def check_verify_change(policy: Optional[models.BackupPolicy], body: Any) -> int:
     """The scheduled-verification cadence to store (days, 0 = off); HTTP 422
     out of range, 402 when it CHANGES without the engine."""
-    days = getattr(body, "verify_interval_days", None) or 0
+    stored = (getattr(policy, "verify_interval_days", None) or 0) if policy else 0
+    days = getattr(body, "verify_interval_days", None)
+    if days is None:  # not given: its own, or a new policy's default
+        if policy:
+            return stored
+        return DEFAULT_VERIFY_DAYS if _engine() else 0
     if not 0 <= days <= MAX_VERIFY_DAYS:
         raise HTTPException(
             status_code=422,
             detail=_("%(field)s must be a whole number from 0 to %(max)d")
             % {"field": "verify_interval_days", "max": MAX_VERIFY_DAYS},
         )
-    stored = (getattr(policy, "verify_interval_days", None) or 0) if policy else 0
     if days != stored and _engine() is None:
         raise HTTPException(
             status_code=402,
@@ -142,7 +150,10 @@ def check_yearly(
 
 def apply_gfs(policy: models.BackupPolicy, values: Dict[str, int]) -> None:
     for key, value in values.items():
-        setattr(policy, key, value or None)
+        # Verification's 0 is "turned off", kept apart from NULL ("never
+        # set"), which is on by default (q135verifyon).
+        keep_zero = key == "verify_interval_days"
+        setattr(policy, key, value if keep_zero else (value or None))
 
 
 @router.get("/host/{host_id}/backup-retention-preview")

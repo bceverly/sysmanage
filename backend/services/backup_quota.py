@@ -12,7 +12,8 @@ both in the tenant's own database.  This module is the open-source side:
 * usage is metered from the repository usage report -- each repository's
   size as restate's ``du`` reported it after its last prune -- summed over
   the tenant's pool targets, once a scheduler pass, with a daily sample kept
-  for billing;
+  for billing; a repository left there (its policy deleted, its host moved)
+  counts until the storage host no longer has it (``backup_pool_usage``);
 * what that usage MEANS (ok / near / over / blocked) is the engine's
   (``backup_quota_state``); without the engine there is no multi-tenancy and
   nothing is enforced -- a lapse never stops a backup;
@@ -39,6 +40,7 @@ from sqlalchemy.orm import Session, object_session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import backup_pool_usage as pool_usage
 
 logger = logging.getLogger(__name__)
 
@@ -70,39 +72,15 @@ def quota_row(db: Session) -> Optional[models.BackupQuota]:
     return db.query(models.BackupQuota).order_by(models.BackupQuota.created_at).first()
 
 
-def _sum_known(values) -> Optional[int]:
-    known = [int(v) for v in values if v is not None]
-    return sum(known) if known else None
-
-
-def usage_bytes(db: Session, target_ids: List[Any]) -> Optional[int]:
+def usage_bytes(
+    db: Session, target_ids: List[Any], now: Optional[datetime] = None
+) -> Optional[int]:
     """Bytes the tenant holds on its pool targets: every repository there as
-    its usage report last sized it, off-site copies kept there, and moves
-    still copying in.  0 with nothing there; None while nothing is sized."""
-    if not target_ids:
-        return 0
-    policies = (
-        db.query(models.BackupPolicy.repository_bytes)
-        .filter(models.BackupPolicy.target_id.in_(target_ids))
-        .all()
-    )
-    replicas = (
-        db.query(models.BackupReplica.repository_bytes)
-        .filter(models.BackupReplica.target_id.in_(target_ids))
-        .all()
-    )
-    moves = (
-        db.query(models.BackupMove.repository_bytes)
-        .filter(
-            models.BackupMove.target_id.in_(target_ids),
-            models.BackupMove.switched_at.is_(None),
-        )
-        .all()
-    )
-    rows = policies + replicas + moves
-    if not rows:
-        return 0
-    return _sum_known(value for (value,) in rows)
+    its usage report last sized it -- off-site copies kept there and moves
+    still copying in included -- and every repository left there by a
+    deleted policy or a move until it is gone (``backup_pool_usage``).  0
+    with nothing there; None while nothing is sized."""
+    return pool_usage.total(db, target_ids, now)
 
 
 def _state(
@@ -176,7 +154,7 @@ def meter(db: Session, now: Optional[datetime] = None, tenant_id=None) -> Option
             return None
         now = now or jobs.now()
         db.flush()  # this pass's results count
-        used = usage_bytes(db, [t.id for t in pool_targets(db)])
+        used = usage_bytes(db, [t.id for t in pool_targets(db)], now)
         row.used_bytes = used
         row.metered_at = now
         state = _state(row, now) or {}

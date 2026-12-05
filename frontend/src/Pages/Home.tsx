@@ -101,6 +101,13 @@ const getBackupColor = (summary: BackupSummary): string => BACKUP_COLORS[backupS
 const GAUGE_HEIGHT = 170;
 const GAUGE_HEIGHT_WITH_NOTE = 130;
 
+// The first load shows one spinner for the whole card area and draws the
+// grid only once every card's data is in, so the cards (the Pro+ ones too)
+// appear together instead of popping in one by one.  A fetch that never
+// returns must not hold the page: after this long the grid is drawn anyway,
+// the cards still waiting in their own loading state.
+export const FIRST_LOAD_TIMEOUT_MS = 10000;
+
 const DashboardCard: React.FC<DashboardCardProps> = ({
     title,
     value,
@@ -210,7 +217,10 @@ const Dashboard = () => {
     // 26.1 (Enterprise): automatic runs that failed, never reported, or whose
     // reboot did not come back.  null = no engine: the card is not shown.
     const [autoCounts, setAutoCounts] = useState<AutoUpdateCounts | null>(null);
+    // loading: the first load is still in flight (cards show their spinners);
+    // firstLoadTimedOut: it took too long, so the grid is drawn regardless.
     const [loading, setLoading] = useState<boolean>(true);
+    const [firstLoadTimedOut, setFirstLoadTimedOut] = useState<boolean>(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [cardVisibility, setCardVisibility] = useState<Record<string, boolean>>({
         hosts: true,
@@ -305,13 +315,12 @@ const Dashboard = () => {
         setServerUnprotected(Boolean(summary.server_unprotected));
     };
 
-    const fetchData = useCallback(async (isInitialLoad = false) => {
-        if (isInitialLoad) {
-            setLoading(true);
-        }
-
+    // Every card's data, the license-dependent ones (automatic updates, the
+    // iCloud note) included, in one settled batch: the first load waits for
+    // all of it.  A rejected fetch counts as done.
+    const fetchData = useCallback(async () => {
         try {
-            const [hostsResponse, updatesResponse, antivirusResponse, otelResponse, clocksResponse, hardwareResponse, backupsResponse] = await Promise.allSettled([
+            const [hostsResponse, updatesResponse, antivirusResponse, otelResponse, clocksResponse, hardwareResponse, backupsResponse, cloudResponse, autoResponse] = await Promise.allSettled([
                 doGetHostsSummary(),
                 updatesService.getUpdatesSummary(),
                 axiosInstance.get('/api/v1/antivirus-coverage'),
@@ -319,12 +328,11 @@ const Dashboard = () => {
                 getFleetSummary(),
                 getHardwareSummary(),
                 getBackupSummary(),
+                getCloudSummary(),
+                autoUpdatesService.settings(),
             ]);
-            getCloudSummary().then(setCloudSummary).catch(() => setCloudSummary(null));
-            autoUpdatesService
-                .settings()
-                .then((s) => setAutoCounts(s.counts ?? null))
-                .catch(() => setAutoCounts(null));
+            setCloudSummary(cloudResponse.status === 'fulfilled' ? cloudResponse.value : null);
+            setAutoCounts(autoResponse.status === 'fulfilled' ? autoResponse.value.counts ?? null : null);
 
             processHostsResponse(hostsResponse);
             processUpdatesResponse(updatesResponse);
@@ -335,10 +343,6 @@ const Dashboard = () => {
             processBackupsResponse(backupsResponse);
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
-        } finally {
-            if (isInitialLoad) {
-                setLoading(false);
-            }
         }
     }, []);
 
@@ -395,15 +399,24 @@ const Dashboard = () => {
             return;
         }
 
-        // Load card preferences
-        void loadCardPreferences();
-
-        // Initial data fetch; the refresh below repeats it every 30 seconds
-        // while the tab is visible.
-        void fetchData(true);
+        // The first load: card preferences (which cards show) and every
+        // card's data.  The refresh below repeats the data every 30 seconds
+        // while the tab is visible, without the full-page spinner.
+        let active = true;
+        const timer = globalThis.setTimeout(() => {
+            if (active) setFirstLoadTimedOut(true);
+        }, FIRST_LOAD_TIMEOUT_MS);
+        void Promise.allSettled([loadCardPreferences(), fetchData()]).then(() => {
+            globalThis.clearTimeout(timer);
+            if (active) setLoading(false);
+        });
+        return () => {
+            active = false;
+            globalThis.clearTimeout(timer);
+        };
     }, [navigate, fetchData]);
 
-    useVisiblePolling(() => fetchData(false), 30000, Boolean(localStorage.getItem('bearer_token')));
+    useVisiblePolling(fetchData, 30000, Boolean(localStorage.getItem('bearer_token')));
 
     const handleHostsClick = () => {
         void navigate('/hosts');
@@ -480,157 +493,163 @@ const Dashboard = () => {
             <PackageManagerRepairNotice />
             <DiskSpaceNotice />
 
-            <Grid container spacing={3}>
-                {cardVisibility.hosts && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.hosts')}
-                            value={hostsTotal}
-                            maxValue={hostsTotal || 1}
-                            color={hostStatusColor}
-                            onClick={handleHostsClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.updates && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.updates')}
-                            value={hostsWithUpdates}
-                            maxValue={hostsTotal || 1}
-                            color={updatesColor}
-                            onClick={handleUpdatesClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.security && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.security')}
-                            value={securityUpdates}
-                            maxValue={updatesTotal || 1}
-                            color={securityColor}
-                            onClick={handleSecurityClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.reboot && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.rebootRequired')}
-                            value={rebootRequired}
-                            maxValue={hostsTotal || 1}
-                            color={rebootColor}
-                            onClick={handleRebootClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {autoProblems !== null && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.autoUpdateProblems', 'Automatic update problems')}
-                            value={autoProblems}
-                            maxValue={Math.max(autoProblems, 1)}
-                            color={autoProblems > 0 ? COLOR_RED : COLOR_GREEN}
-                            onClick={handleAutoUpdatesClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {autoCounts?.reboot_waiting !== undefined && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.autoRebootsWaiting', 'Automatic reboots waiting for a window')}
-                            value={autoCounts.reboot_waiting}
-                            maxValue={Math.max(autoCounts.reboot_waiting, 1)}
-                            color={autoCounts.reboot_waiting > 0 ? COLOR_YELLOW : COLOR_GREEN}
-                            onClick={handleAutoUpdatesClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {rollouts !== null && (
-                    <Grid>
-                        <DashboardCard
-                            title={
-                                rollouts.halted > 0
-                                    ? t('dashboard.rolloutsHalted', 'Rollouts halted: {{count}}', { count: rollouts.halted })
-                                    : t('dashboard.rolloutsRunning', 'Rollouts in progress')
-                            }
-                            value={rollouts.running + rollouts.halted}
-                            maxValue={Math.max(rollouts.running + rollouts.halted, 1)}
-                            color={rolloutColor(rollouts)}
-                            onClick={handleAutoUpdatesClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.antivirus && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.antivirusCoverage')}
-                            value={antivirusCoverage}
-                            maxValue={100}
-                            color={antivirusColor}
-                            onClick={handleAntivirusClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.opentelemetry && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.openTelemetryCoverage')}
-                            value={otelCoverage}
-                            maxValue={100}
-                            color={otelColor}
-                            onClick={handleOtelClick}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.clocks && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.clocksOutOfBounds', 'Clocks out of bounds')}
-                            value={clocksOut}
-                            maxValue={clocksTotal || 1}
-                            color={clocksColor}
-                            onClick={() => void navigate('/time-sync')}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.hardware && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.hardwareNeedsAttention', 'Hardware needing attention')}
-                            value={hardwareOut}
-                            maxValue={hardwareTotal || 1}
-                            color={hardwareColor}
-                            onClick={() => void navigate('/hardware-health')}
-                            loading={loading}
-                        />
-                    </Grid>
-                )}
-                {cardVisibility.backups && (
-                    <Grid>
-                        <DashboardCard
-                            title={t('dashboard.backupsAttention', 'Backups needing attention')}
-                            value={backupsOut + attentionCount(cloudSummary)}
-                            maxValue={(backupsTotal + (cloudSummary?.enabled ? cloudSummary.accounts : 0)) || 1}
-                            color={backupsColor}
-                            onClick={() => void navigate('/backups')}
-                            loading={loading}
-                            note={backupsNote()}
-                        />
-                    </Grid>
-                )}
-            </Grid>
+            {loading && !firstLoadTimedOut ? (
+                <Box display="flex" justifyContent="center" alignItems="center" py={10}>
+                    <CircularProgress size={60} aria-label={t('common.loading', 'Loading...')} />
+                </Box>
+            ) : (
+                <Grid container spacing={3}>
+                    {cardVisibility.hosts && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.hosts')}
+                                value={hostsTotal}
+                                maxValue={hostsTotal || 1}
+                                color={hostStatusColor}
+                                onClick={handleHostsClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.updates && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.updates')}
+                                value={hostsWithUpdates}
+                                maxValue={hostsTotal || 1}
+                                color={updatesColor}
+                                onClick={handleUpdatesClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.security && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.security')}
+                                value={securityUpdates}
+                                maxValue={updatesTotal || 1}
+                                color={securityColor}
+                                onClick={handleSecurityClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.reboot && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.rebootRequired')}
+                                value={rebootRequired}
+                                maxValue={hostsTotal || 1}
+                                color={rebootColor}
+                                onClick={handleRebootClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {autoProblems !== null && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.autoUpdateProblems', 'Automatic update problems')}
+                                value={autoProblems}
+                                maxValue={Math.max(autoProblems, 1)}
+                                color={autoProblems > 0 ? COLOR_RED : COLOR_GREEN}
+                                onClick={handleAutoUpdatesClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {autoCounts?.reboot_waiting !== undefined && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.autoRebootsWaiting', 'Automatic reboots waiting for a window')}
+                                value={autoCounts.reboot_waiting}
+                                maxValue={Math.max(autoCounts.reboot_waiting, 1)}
+                                color={autoCounts.reboot_waiting > 0 ? COLOR_YELLOW : COLOR_GREEN}
+                                onClick={handleAutoUpdatesClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {rollouts !== null && (
+                        <Grid>
+                            <DashboardCard
+                                title={
+                                    rollouts.halted > 0
+                                        ? t('dashboard.rolloutsHalted', 'Rollouts halted: {{count}}', { count: rollouts.halted })
+                                        : t('dashboard.rolloutsRunning', 'Rollouts in progress')
+                                }
+                                value={rollouts.running + rollouts.halted}
+                                maxValue={Math.max(rollouts.running + rollouts.halted, 1)}
+                                color={rolloutColor(rollouts)}
+                                onClick={handleAutoUpdatesClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.antivirus && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.antivirusCoverage')}
+                                value={antivirusCoverage}
+                                maxValue={100}
+                                color={antivirusColor}
+                                onClick={handleAntivirusClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.opentelemetry && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.openTelemetryCoverage')}
+                                value={otelCoverage}
+                                maxValue={100}
+                                color={otelColor}
+                                onClick={handleOtelClick}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.clocks && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.clocksOutOfBounds', 'Clocks out of bounds')}
+                                value={clocksOut}
+                                maxValue={clocksTotal || 1}
+                                color={clocksColor}
+                                onClick={() => void navigate('/time-sync')}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.hardware && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.hardwareNeedsAttention', 'Hardware needing attention')}
+                                value={hardwareOut}
+                                maxValue={hardwareTotal || 1}
+                                color={hardwareColor}
+                                onClick={() => void navigate('/hardware-health')}
+                                loading={loading}
+                            />
+                        </Grid>
+                    )}
+                    {cardVisibility.backups && (
+                        <Grid>
+                            <DashboardCard
+                                title={t('dashboard.backupsAttention', 'Backups needing attention')}
+                                value={backupsOut + attentionCount(cloudSummary)}
+                                maxValue={(backupsTotal + (cloudSummary?.enabled ? cloudSummary.accounts : 0)) || 1}
+                                color={backupsColor}
+                                onClick={() => void navigate('/backups')}
+                                loading={loading}
+                                note={backupsNote()}
+                            />
+                        </Grid>
+                    )}
+                </Grid>
+            )}
 
             <DashboardSettingsDialog
                 open={settingsOpen}

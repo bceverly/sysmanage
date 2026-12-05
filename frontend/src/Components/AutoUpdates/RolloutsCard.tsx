@@ -42,13 +42,16 @@ const Fleet: React.FC<{ stage: RolloutStage; current: boolean }> = ({ stage, cur
   const { t } = useTranslation();
   const [open, setOpen] = useState(current);
   const counts = stage.counts;
+  // Every host in the fleet is done and the rollout is waiting out the soak
+  // time: "Soaking", not "In progress" (Bryan, 2026-12-05).
+  const soaking = Boolean(stage.soak_until) && stage.status === 'running' && (counts?.in_flight ?? 1) === 0;
   return (
     <Box sx={{ pl: 1, borderLeft: 2, borderColor: current ? 'primary.main' : 'divider', mb: 1 }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography variant="body2" sx={{ fontWeight: current ? 600 : 400 }}>
           {fleetName(t, stage)}
         </Typography>
-        <Chip size="small" label={fleetStatusLabel(t, stage.status)} />
+        <Chip size="small" label={soaking ? t('autoUpdates.fleet.soaking', 'Soaking') : fleetStatusLabel(t, stage.status)} />
         <Typography variant="caption" color="text.secondary">
           {t('autoUpdates.fleet.hosts', '{{count}} host(s)', { count: stage.host_ids.length })}
           {counts && stage.status !== 'pending'
@@ -60,7 +63,7 @@ const Fleet: React.FC<{ stage: RolloutStage; current: boolean }> = ({ stage, cur
               })}`
             : ''}
         </Typography>
-        {stage.soak_until && stage.status === 'running' && (counts?.in_flight ?? 1) === 0 && (
+        {soaking && stage.soak_until && (
           <Typography variant="caption">
             {t('autoUpdates.fleet.soakUntil', 'soak time ends {{when}}', {
               when: formatUTCTimestamp(stage.soak_until, '--'),

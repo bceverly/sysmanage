@@ -233,9 +233,29 @@ def _apply_pg_provisioner_sql(args, provisioner_password):
     return True
 
 
+# A source checkout's OpenBAO (`make start-openbao`) keeps its root token
+# here, 0600 and its operator's own; `make provision-bootstrap` failed on
+# gdr-t14 (2026-12-05) because only the packaged init.json was looked at.
+_CHECKOUT_CREDENTIALS = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".vault_credentials"
+)
+
+
+def _checkout_root_token():
+    try:
+        with open(_CHECKOUT_CREDENTIALS, encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("ROOT_TOKEN="):
+                    return line.split("=", 1)[1].strip() or None
+    except OSError:
+        pass
+    return None
+
+
 def _bao_token(args):
-    """The OpenBAO admin token: --bao-token, BAO_TOKEN, or the appliance's
-    init material (root-only), in that order."""
+    """The OpenBAO admin token: --bao-token, BAO_TOKEN, the appliance's
+    init material (root-only), or a source checkout's .vault_credentials,
+    in that order."""
     if args.bao_token:
         return args.bao_token
     if os.environ.get("BAO_TOKEN"):
@@ -245,10 +265,12 @@ def _bao_token(args):
             token = json.load(handle).get("root_token")
     except (OSError, ValueError):
         token = None
+    token = token or _checkout_root_token()
     if not token:
         raise SystemExit(
             "[fail] no OpenBAO admin token: pass --bao-token, set BAO_TOKEN, "
-            f"or run as root so {args.bao_init_file} can be read"
+            f"run as root so {args.bao_init_file} can be read, or (from a source "
+            f"checkout) keep ROOT_TOKEN in {_CHECKOUT_CREDENTIALS}"
         )
     return token
 

@@ -19,6 +19,7 @@ from typing import Any, Dict, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
@@ -44,8 +45,8 @@ def note_version(
         logger.info(
             "Backup policy %s: restate changed %s -> %s; re-sending job files",
             policy.id,
-            known,
-            version,
+            sanitize_log(known),  # the agent reported both: no forged lines
+            sanitize_log(version),
         )
     setattr(policy, field, version)
 

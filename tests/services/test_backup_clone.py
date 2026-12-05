@@ -113,10 +113,10 @@ def plans(monkeypatch):
 
     queued = []
     monkeypatch.setattr(proplus_dispatch, "enqueue_apply_plan",
-                        lambda host_id, plan, timeout=300: queued.append((host_id, plan))
+                        lambda host_id, plan, timeout=300, db=None: queued.append((host_id, plan))
                         or "msg-1")  # fmt: skip
     monkeypatch.setattr(proplus_dispatch, "register_child_host_correlation",
-                        lambda *a: queued.append(("correlation",) + a))  # fmt: skip
+                        lambda *a: queued.append(("correlation",) + a[:4]))  # fmt: skip
     return queued
 
 

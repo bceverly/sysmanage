@@ -25,6 +25,7 @@ import { useVisiblePolling } from '../../hooks/useVisiblePolling';
 import { apiDetail, formatBytes, formatCount, formatTime } from '../Backups/backupLabels';
 import AttentionCard from '../Backups/AttentionCard';
 import type { AttentionItem } from '../Backups/AttentionCard';
+import { useFirstLoad } from '../Backups/backupAttention';
 import CloudAccountDialog from './CloudAccountDialog';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudEnablePanel from './CloudEnablePanel';
@@ -54,14 +55,17 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
     const [editing, setEditing] = useState<CloudAccount | null | undefined>(undefined);
     const [codeFor, setCodeFor] = useState<{ runId: string | null; name: string } | null>(null);
     const [deleting, setDeleting] = useState<CloudAccount | null>(null);
+    const loaded = useFirstLoad('cloud-backup', true);
 
     const load = useCallback(async () => {
         try {
             setData(await getCloudOverview());
         } catch {
             setData(null);
+        } finally {
+            loaded();
         }
-    }, []);
+    }, [loaded]);
     useEffect(() => {
         void load();
         hasPermission(SecurityRoles.MANAGE_CLOUD_BACKUPS).then(setCanManage).catch(() => undefined);

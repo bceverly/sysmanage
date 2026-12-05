@@ -31,8 +31,10 @@ from backend.persistence import models
 from backend.services import backup_drift, backup_recovery_hooks
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_host_reply as host_reply
+from backend.services import backup_job_files as job_files
 from backend.services import backup_jobs as jobs
 from backend.services import backup_network_mounts as network_mounts
+from backend.services import backup_pool_usage as pool_usage
 from backend.services import backup_proxy
 from backend.services import backup_moves
 from backend.services import backup_proxy_cert
@@ -112,6 +114,8 @@ def _acknowledge(db: Session, run: models.BackupRun) -> None:
         policy.storage_acked_version = max(policy.storage_acked_version or 0, version)
     if role != "storage":  # host, or self: both sides on one machine (24.13)
         policy.host_acked_version = max(policy.host_acked_version or 0, version)
+    if policy.capture_requested_at:  # a waiting Back up now may start (27.4)
+        backup_tick.start_requested(db)
     # restate-proxy token rotation: the storage host holds the host's next
     # token and both sides are current, so the host may now switch to it.
     if backup_proxy.release_next(db, policy):
@@ -431,6 +435,8 @@ def _store_outcome(run: models.BackupRun, payload: Dict[str, Any]) -> Dict[str, 
     run.exit_code = _int(payload.get("exit"))
     result = payload.get("result")
     result = result if isinstance(result, dict) else {}
+    if isinstance(payload.get("job"), dict):  # the job file it ran (27.4)
+        result = {**result, "job": payload["job"]}
     run.result = json.dumps(result)
     run.started_at = _parse_time(payload.get("started_at")) or run.started_at
     run.finished_at = _parse_time(payload.get("finished_at")) or jobs.now()
@@ -448,6 +454,9 @@ def _store_outcome(run: models.BackupRun, payload: Dict[str, Any]) -> Dict[str, 
 def _upsert_snapshot(
     db: Session, policy: models.BackupPolicy, name: str, fields: Dict[str, Any]
 ) -> models.BackupSnapshot:
+    fields = dict(fields)  # repository_dir: where a capture really wrote it
+    told = "repository_dir" in fields
+    where = fields.pop("repository_dir", policy.repository_dir)
     row = (
         db.query(models.BackupSnapshot)
         .filter(
@@ -463,9 +472,11 @@ def _upsert_snapshot(
             host_id=policy.host_id,
             name=name,
             signed=False,
-            repository_dir=policy.repository_dir,
+            repository_dir=where,
         )
         db.add(row)
+    elif told:
+        row.repository_dir = where
     for key, value in fields.items():
         if value is not None:
             setattr(row, key, value)
@@ -542,6 +553,7 @@ def _after_capture(
             result.get("repository"),
             run.host_id,
         )
+    where = job_files.captured_repository(db, policy, run, result)
     if run.snapshot:
         _upsert_snapshot(
             db,
@@ -552,11 +564,12 @@ def _after_capture(
                 "bytes": _int(result.get("read_bytes")),
                 "new_bytes": _int(result.get("new_bytes")),
                 "files": _int(result.get("paths")),
+                "repository_dir": where,
             },
         )
     repository = _int(result.get("repository_bytes"))
-    if repository is not None:
-        policy.repository_bytes = repository
+    if repository is not None and where == policy.repository_dir:
+        policy.repository_bytes = repository  # another repository's is not this
     backup_drift.after_capture(db, policy, run)  # Pro+ drift timeline (24.7)
     if run.snapshot and backup_signing.wanted(db, policy) and _sign(db, policy, run):
         return  # protect follows the sign (restate cannot sign protected)
@@ -872,6 +885,8 @@ def record_result(
         getattr(policy, "host_id", None)
     ):
         _store_audit(policy, payload.get("storage_audit"))
+        # What is on the target now: left repositories stop counting (27.4).
+        pool_usage.reconcile_listing(db, run, policy, payload.get("storage_entries"))
     after = _AFTER.get(run.action)
     if policy is not None and after is not None:
         after(db, run, policy, result)

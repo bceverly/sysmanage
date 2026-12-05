@@ -238,13 +238,13 @@ class TestHandleCommandResult:
             "exit_code": None,
         }
 
+        db = MagicMock()
+        db.get.return_value = None  # no stored Pro+ correlation for this command
         with patch(
             "backend.api.handlers.handle_package_collection",
             new_callable=MagicMock,
         ) as mock_handler:
-            result = await handle_command_result(
-                MagicMock(), mock_connection, message_data
-            )
+            result = await handle_command_result(db, mock_connection, message_data)
 
         mock_handler.assert_not_called()
         assert result["message_type"] == "command_result_ack"

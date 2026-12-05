@@ -33,6 +33,9 @@ export interface AttentionReport {
     tab: BackupTab;
     title: React.ReactNode;
     items: AttentionEntry[];
+    /** A card still loading (``useAttentionLoading``): no items, never
+     *  counted, but the Overview must not say all is clear while it waits. */
+    pending?: boolean;
 }
 
 type Report = (id: string, report: AttentionReport | null) => void;
@@ -45,7 +48,7 @@ export const useAttentionStore = (): [Record<string, AttentionReport>, Report] =
     const [reports, setReports] = useState<Record<string, AttentionReport>>({});
     const report = useCallback<Report>((id, next) => {
         setReports(current => {
-            if (next === null || next.items.length === 0) {
+            if (next === null || (next.items.length === 0 && !next.pending)) {
                 if (!(id in current)) return current;
                 const rest = { ...current };
                 delete rest[id];
@@ -86,11 +89,56 @@ export const useReportAttention = (id: string, title: React.ReactNode, items: At
     }, [report, id]);
 };
 
+// A pending marker has its own key, so it never replaces the card's report.
+const pendingKey = (id: string): string => `${id}#loading`;
+
+/** Mark card ``id`` as still loading while ``loading`` is true (Bryan,
+ *  2026-12-05: the Overview said all was clear before the cards had loaded).
+ *  The marker is cleared when ``loading`` turns false and on unmount, and
+ *  never adds to a count.  Outside the Backups page it does nothing. */
+export const useAttentionLoading = (id: string, loading: boolean): void => {
+    const report = useContext(ReportContext);
+    const tab = useContext(TabContext);
+    const key = pendingKey(id);
+    useEffect(() => {
+        if (!report) return;
+        report(key, loading ? { tab: tab ?? 'overview', title: '', items: [], pending: true } : null);
+    }, [report, tab, key, loading]);
+    useEffect(() => () => {
+        if (report) report(key, null);
+    }, [report, key]);
+};
+
+/** The same marker as a component, for a parent that holds the store
+ *  itself (the page, while it asks which cards this user may see). */
+export const AttentionLoading: React.FC<{ id: string; loading: boolean }> = ({ id, loading }) => {
+    useAttentionLoading(id, loading);
+    return null;
+};
+
+/** A card's first load: pending while ``active`` (licensed, permitted)
+ *  until the returned callback is called, which a card calls when its
+ *  first load has finished OR failed, so a failure never holds back the
+ *  all-clear.  Later refreshes do not mark it pending again. */
+export const useFirstLoad = (id: string, active: boolean): (() => void) => {
+    const [settled, setSettled] = useState(false);
+    useAttentionLoading(id, active && !settled);
+    return useCallback(() => setSettled(true), []);
+};
+
+/** Is any card on the page still loading? */
+export const anyPending = (reports: Record<string, AttentionReport>): boolean =>
+    Object.values(reports).some(r => r.pending);
+
+/** The reports that carry items (not pending markers). */
+export const readyReports = (reports: Record<string, AttentionReport>): [string, AttentionReport][] =>
+    Object.entries(reports).filter(([, r]) => !r.pending);
+
 /** How many items need a look on each tab (the Overview counts them all). */
 export const useTabCounts = (reports: Record<string, AttentionReport>): Record<BackupTab, number> =>
     useMemo(() => {
         const counts = Object.fromEntries(BACKUP_TABS.map(tab => [tab, 0])) as Record<BackupTab, number>;
-        for (const r of Object.values(reports)) {
+        for (const [, r] of readyReports(reports)) {
             const n = r.items.reduce((sum, item) => sum + (item.count ?? 1), 0);
             counts[r.tab] += n;
             counts.overview += n;
