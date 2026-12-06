@@ -308,7 +308,10 @@ class TestApiReportsTheDeferral:
         check_module_compatibility(
             "thing", {"min_oss_alembic_revision": UNKNOWN_REV}, session, ALEMBIC_CFG
         )
-        response = get_module_compatibility(current_user="u@example.com")
+        # The administrator lookup (restart_pending) reads the user table,
+        # which this test's database need not have.
+        with patch("backend.api.license_management._is_admin", return_value=False):
+            response = get_module_compatibility(current_user="u@example.com")
         assert [
             e.kind for e in response.incompatibilities if e.module_code == "thing"
         ] == [KIND_SERVER_TOO_OLD]
