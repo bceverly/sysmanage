@@ -1895,6 +1895,15 @@
             "presenting": "Presented",
             "presentingTip": "This host presents a valid client certificate."
         },
+        "keyExchange": {
+            "classical": "Classical",
+            "classicalTip": "This host connects with classical key exchange only: traffic recorded today could be decrypted by a future quantum computer. Its TLS library is too old.",
+            "column": "Key exchange",
+            "postQuantum": "Post-quantum",
+            "postQuantumTip": "This host connects with post-quantum key exchange: its traffic cannot be recorded now and decrypted later.",
+            "unknown": "Unknown",
+            "unknownTip": "Not reported yet: the agent reports it once it is updated."
+        },
         "childHostFilter": "Child host filter",
         "childHostOf": "Child host of {{parent}}",
         "childHostsOnly": "Child hosts only",
@@ -7284,5 +7293,37 @@
         "start": "Describe your installation",
         "title": "No threat model yet",
         "userText": "SysManage does not know what your installation faces, so its posture checks are not assessed. Ask an administrator to answer the threat model questionnaire on the Advisor page."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Classical: {{classical}}. Not reporting: {{unknown}}. Their traffic could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.",
+            "classicalTitle": "Some hosts do not use post-quantum key exchange",
+            "readyAction": "Refuse classical connections",
+            "readyText": "Everything looks good. Refuse classical connections now, so no host can fall back to them.",
+            "readyTitle": "Every host uses post-quantum key exchange",
+            "serverText": "Its nginx uses {{library}}, so every connection uses classical key exchange, which a future quantum computer could decrypt from recorded traffic. Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or later (or LibreSSL 4.3 or later).",
+            "serverTitle": "This server cannot offer post-quantum key exchange",
+            "showHosts": "Show hosts"
+        },
+        "card": {
+            "adminOnly": "Only an administrator can change this setting.",
+            "allow": "Allow classical connections",
+            "browser": "Your browser:",
+            "browserClassical": "classical ({{group}}): use a current browser to change this setting",
+            "browserPq": "post-quantum ({{group}})",
+            "browserRefused": "Your browser connected with classical key exchange, so this server will not take the change from it. Use a current browser.",
+            "browserUnknown": "not reported (there is no nginx in front of this server)",
+            "counts": "Hosts seen in the last 7 days: post-quantum {{pq}}, classical {{classical}}, not reporting {{unknown}}.",
+            "intro": "Traffic recorded today can be decrypted once a large quantum computer exists, unless its key exchange was post-quantum. Refusing classical connections makes every agent use post-quantum key exchange; an agent that cannot is refused with a reason naming what to upgrade.",
+            "leftOut": "Left out when classical connections were refused. They look down until their agents are upgraded by hand; allowing classical connections again readmits them:",
+            "loadError": "Could not load the post-quantum settings.",
+            "notReady": "Not yet post-quantum:",
+            "requireAnyway": "Refuse them anyway",
+            "saveError": "Could not change the setting.",
+            "server": "This server's nginx: {{library}}",
+            "statusAllowed": "Classical connections are allowed.",
+            "statusRequired": "Classical connections are refused.",
+            "title": "Post-quantum key exchange"
+        }
     }
 }

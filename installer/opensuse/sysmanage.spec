@@ -251,6 +251,59 @@ if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mt
         echo '[OK] nginx will ask agents for their client certificates.'
     fi
 fi
+if command -v nginx >/dev/null 2>&1; then
+    # Post-quantum (28.18): tell each agent which key exchange its connection
+    # negotiated, so the server can list the hosts still on classical key
+    # exchange.  Rewritten on every upgrade through the agent-mtls include
+    # every installed configuration already has -- no hand edit, ever.  Kept
+    # only if nginx accepts it (nginx before 1.21.5 has no $ssl_curve, and a
+    # fresh install has no certificate yet); a rejected rewrite puts the
+    # previous copy back, and the next upgrade tries again.
+    mkdir -p "$(dirname '/etc/sysmanage/nginx/agent-mtls-tls-group.conf')"
+    if [ -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf' ]; then cp -p '/etc/sysmanage/nginx/agent-mtls-tls-group.conf' '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'; fi
+    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): post-quantum.' \
+        'add_header X-SysManage-TLS-Group $ssl_curve always;' \
+        'set $sysmanage_pq_required "";' \
+        'if (-f "/var/lib/sysmanage/tls/post-quantum-required") { set $sysmanage_pq_required "r"; }' \
+        'add_header X-SysManage-PQ-Required $sysmanage_pq_required always;' \
+        'set $sysmanage_pq_classical "c";' \
+        'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }' \
+        'set $sysmanage_pq_agent "";' \
+        'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }' \
+        'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent";' \
+        'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\n"; }' \
+        'set $sysmanage_pq_require "";' \
+        'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }' \
+        'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";' \
+        'if ($sysmanage_pq_gate = "qc") { return 426 "Your browser connected with classical key exchange: use a current browser to require post-quantum.\n"; }' > '/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+    if nginx -t >/dev/null 2>&1; then
+        rm -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'
+        # A graceful reload, here: the one below runs only when the
+        # certificate sits at the packaged path, and many sites keep theirs
+        # elsewhere (certbot's live directory, for one).
+        systemctl reload nginx >/dev/null 2>&1 || true
+    elif [ -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' ]; then
+        mv -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' '/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+    else
+        rm -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+        echo '[!] Key-exchange report for agents left out of nginx for now.'
+    fi
+fi
+if command -v nginx >/dev/null 2>&1; then
+    # Post-quantum (28.18): can this nginx offer X25519MLKEM768 at all?
+    pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    [ -n "$pq_tls" ] || pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    case "$pq_tls" in
+        "OpenSSL 3."[5-9]*|"OpenSSL 3."[1-9][0-9]*|"OpenSSL "[4-9]*|"LibreSSL 4."[3-9]*|"LibreSSL "[5-9]*)
+            echo "[OK] nginx can offer post-quantum key exchange ($pq_tls)." ;;
+        "")
+            echo '[!] Could not tell which TLS library nginx uses (nginx -V).' ;;
+        *)
+            echo "[!] nginx uses $pq_tls: it CANNOT offer post-quantum key exchange."
+            echo '    Every connection stays classical until the operating system or nginx'
+            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.' ;;
+    esac
+fi
 if [ ! -f '/etc/sysmanage/tls/server.crt' ] || [ ! -f '/etc/sysmanage/tls/server.key' ]; then
     echo ''
     echo '[!] TLS certificate NOT FOUND - nginx will refuse to start.'
@@ -338,6 +391,24 @@ echo ''
 echo 'Agents then need outbound 443 to this host and nothing else.  If you are'
 echo 'only developing, set `dev_mode: true` in the server configuration instead:'
 echo 'that skips nginx entirely and serves the UI and API directly.'
+echo ''
+echo '====================================================================='
+echo 'POST-QUANTUM KEY EXCHANGE - FINISHING THE MOVE'
+echo '====================================================================='
+echo 'Traffic recorded today can be decrypted once a large quantum computer'
+echo 'exists, unless its key exchange was post-quantum.  SysManage starts out'
+echo 'ALLOWING classical connections, so no agent is cut off by an upgrade, and'
+echo 'warns on every page until every host is post-quantum.  To finish:'
+echo ''
+echo '1. Check that this server can offer it:'
+echo '     nginx -V'
+echo '   It needs OpenSSL 3.5 or later (or LibreSSL 4.3 or later).  An older one'
+echo '   cannot offer post-quantum key exchange to anyone: upgrade the operating'
+echo '   system or nginx first.  The check below says which this host has.'
+echo '2. Upgrade the agents until the Key exchange column in the Hosts list says'
+echo '   Post-quantum for every host and the warning banner turns green.'
+echo '3. Settings -> Configuration -> Refuse classical connections.  Do it from a'
+echo '   current browser: the server refuses the change from a classical one.'
 # END GENERATED TLS MESSAGE
 echo ''
 echo "4. Start the Services"

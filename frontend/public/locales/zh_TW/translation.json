@@ -1895,6 +1895,15 @@
             "presenting": "已提供",
             "presentingTip": "此主機提供了有效的用戶端憑證。"
         },
+        "keyExchange": {
+            "classical": "傳統",
+            "classicalTip": "此主機僅使用傳統金鑰交換進行連線：今天記錄的流量可能被未來的量子電腦解密。其 TLS 程式庫過舊。",
+            "column": "金鑰交換",
+            "postQuantum": "後量子",
+            "postQuantumTip": "此主機使用後量子金鑰交換進行連線：其流量無法被現在記錄、日後解密。",
+            "unknown": "未知",
+            "unknownTip": "尚未回報：代理程式更新後會回報。"
+        },
         "childHostFilter": "子主機篩選器",
         "childHostOf": "{{parent}}的子主機",
         "childHostsOnly": "僅子主機",
@@ -7284,5 +7293,37 @@
         "start": "描述您的系統環境",
         "title": "還沒有威脅模型",
         "userText": "SysManage 不知道您的系統面臨哪些威脅，因此不會評估其姿態檢查。請管理員在「顧問」頁面回答威脅模型問卷。"
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "傳統：{{classical}}。未回報：{{unknown}}。它們的流量可能今天被錄下，並被未來的量子電腦解密。請趁它們仍能連線時升級其代理程式；主機清單中的「金鑰交換」欄會顯示是哪些主機。",
+            "classicalTitle": "部分主機未使用後量子金鑰交換",
+            "readyAction": "拒絕傳統連線",
+            "readyText": "一切正常。現在就拒絕傳統連線，讓任何主機都無法退回使用它們。",
+            "readyTitle": "所有主機都使用後量子金鑰交換",
+            "serverText": "其 nginx 使用 {{library}}，因此每個連線都使用傳統金鑰交換，未來的量子電腦可能會解密錄下的流量。請將伺服器的作業系統或 nginx 升級到使用 OpenSSL 3.5 或更新版本（或 LibreSSL 4.3 或更新版本）的版本。",
+            "serverTitle": "此伺服器無法提供後量子金鑰交換",
+            "showHosts": "顯示主機"
+        },
+        "card": {
+            "adminOnly": "只有管理員可以變更此設定。",
+            "allow": "允許傳統連線",
+            "browser": "您的瀏覽器：",
+            "browserClassical": "傳統（{{group}}）：請使用最新的瀏覽器變更此設定",
+            "browserPq": "後量子（{{group}}）",
+            "browserRefused": "您的瀏覽器使用傳統金鑰交換進行連線，因此此伺服器不會接受來自它的變更。請使用最新的瀏覽器。",
+            "browserUnknown": "未回報（此伺服器前面沒有 nginx）",
+            "counts": "最近 7 天內出現的主機：後量子 {{pq}}，傳統 {{classical}}，未回報 {{unknown}}。",
+            "intro": "今天錄下的流量在大型量子電腦出現後即可被解密，除非其金鑰交換是後量子的。拒絕傳統連線會讓每個代理程式都使用後量子金鑰交換；無法做到的代理程式會被拒絕，並說明需要升級什麼。",
+            "leftOut": "拒絕傳統連線時被排除的主機。在手動升級其代理程式之前，它們看起來處於離線狀態；重新允許傳統連線即可讓它們重新接入：",
+            "loadError": "無法載入後量子設定。",
+            "notReady": "尚未使用後量子：",
+            "requireAnyway": "仍然拒絕",
+            "saveError": "無法變更此設定。",
+            "server": "此伺服器的 nginx：{{library}}",
+            "statusAllowed": "傳統連線已被允許。",
+            "statusRequired": "傳統連線已被拒絕。",
+            "title": "後量子金鑰交換"
+        }
     }
 }

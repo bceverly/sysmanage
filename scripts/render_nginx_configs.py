@@ -281,6 +281,24 @@ Check it before starting:
 Agents then need outbound 443 to this host and nothing else.  If you are
 only developing, set `dev_mode: true` in the server configuration instead:
 that skips nginx entirely and serves the UI and API directly.
+
+=====================================================================
+POST-QUANTUM KEY EXCHANGE - FINISHING THE MOVE
+=====================================================================
+Traffic recorded today can be decrypted once a large quantum computer
+exists, unless its key exchange was post-quantum.  SysManage starts out
+ALLOWING classical connections, so no agent is cut off by an upgrade, and
+warns on every page until every host is post-quantum.  To finish:
+
+1. Check that this server can offer it:
+     nginx -V
+   It needs OpenSSL 3.5 or later (or LibreSSL 4.3 or later).  An older one
+   cannot offer post-quantum key exchange to anyone: upgrade the operating
+   system or nginx first.  The check below says which this host has.
+2. Upgrade the agents until the Key exchange column in the Hosts list says
+   Post-quantum for every host and the warning banner turns green.
+3. Settings -> Configuration -> Refuse classical connections.  Do it from a
+   current browser: the server refuses the change from a classical one.
 """
 
 
@@ -347,6 +365,45 @@ PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && command -v 
         echo '[OK] nginx will ask agents for their client certificates.'
     fi
 fi
+if command -v nginx >/dev/null 2>&1; then
+    # Post-quantum (28.18): tell each agent which key exchange its connection
+    # negotiated, so the server can list the hosts still on classical key
+    # exchange.  Rewritten on every upgrade through the agent-mtls include
+    # every installed configuration already has -- no hand edit, ever.  Kept
+    # only if nginx accepts it (nginx before 1.21.5 has no $ssl_curve, and a
+    # fresh install has no certificate yet); a rejected rewrite puts the
+    # previous copy back, and the next upgrade tries again.
+    mkdir -p "$(dirname '@TLS_GROUP_SNIPPET@')"
+    if [ -f '@TLS_GROUP_SNIPPET@' ]; then cp -p '@TLS_GROUP_SNIPPET@' '@TLS_GROUP_SNIPPET@.prev'; fi
+    printf '%s\\n' @PQ_SNIPPET_LINES@ > '@TLS_GROUP_SNIPPET@'
+    if nginx -t >/dev/null 2>&1; then
+        rm -f '@TLS_GROUP_SNIPPET@.prev'
+        # A graceful reload, here: the one below runs only when the
+        # certificate sits at the packaged path, and many sites keep theirs
+        # elsewhere (certbot's live directory, for one).
+        @RELOAD_CMD@ >/dev/null 2>&1 || true
+    elif [ -f '@TLS_GROUP_SNIPPET@.prev' ]; then
+        mv -f '@TLS_GROUP_SNIPPET@.prev' '@TLS_GROUP_SNIPPET@'
+    else
+        rm -f '@TLS_GROUP_SNIPPET@'
+        echo '[!] Key-exchange report for agents left out of nginx for now.'
+    fi
+fi
+if command -v nginx >/dev/null 2>&1; then
+    # Post-quantum (28.18): can this nginx offer X25519MLKEM768 at all?
+    pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
+    [ -n "$pq_tls" ] || pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
+    case "$pq_tls" in
+        "OpenSSL 3."[5-9]*|"OpenSSL 3."[1-9][0-9]*|"OpenSSL "[4-9]*|"LibreSSL 4."[3-9]*|"LibreSSL "[5-9]*)
+            echo "[OK] nginx can offer post-quantum key exchange ($pq_tls)." ;;
+        "")
+            echo '[!] Could not tell which TLS library nginx uses (nginx -V).' ;;
+        *)
+            echo "[!] nginx uses $pq_tls: it CANNOT offer post-quantum key exchange."
+            echo '    Every connection stays classical until the operating system or nginx'
+            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.' ;;
+    esac
+fi
 if [ ! -f '@TLS_CERT@' ] || [ ! -f '@TLS_KEY@' ]; then
     echo ''
     echo '[!] TLS certificate NOT FOUND - nginx will refuse to start.'
@@ -364,6 +421,54 @@ else
     echo '[!] nginx REJECTED the configuration:'
     nginx -t 2>&1 | sed 's/^/      /'
 fi"""
+
+# What the package writes into agent-mtls-tls-group.conf (28.18), inside the
+# TLS server block of every installed configuration.  Server-level ``if`` runs
+# before any location, so this reaches every request with no other edit.
+#   - Each response names the key exchange its connection negotiated, and
+#     whether this server requires post-quantum: a current agent checks both
+#     with a token-free request before it sends anything else.
+#   - The requirement is the flag file the server writes when an admin turns
+#     on "Refuse classical connections" -- checked per request, so turning it
+#     on or off needs no reload.  With it on, an agent path over a classical
+#     connection is refused with 426.
+#   - Turning the requirement ON is refused from a classical browser, so an
+#     admin cannot lock themselves out (turning it off is always allowed).
+# nginx prints a hybrid group by name where its OpenSSL can, else by codepoint.
+PQ_SNIPPET = (
+    "# Written by the SysManage package (rewritten on upgrade): post-quantum.",
+    "add_header X-SysManage-TLS-Group $ssl_curve always;",
+    'set $sysmanage_pq_required "";',
+    'if (-f "@PQ_FLAG@") { set $sysmanage_pq_required "r"; }',
+    "add_header X-SysManage-PQ-Required $sysmanage_pq_required always;",
+    'set $sysmanage_pq_classical "c";',
+    'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }',
+    'set $sysmanage_pq_agent "";',
+    'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }',
+    'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent";',
+    'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\\n"; }',
+    'set $sysmanage_pq_require "";',
+    'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }',
+    'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";',
+    'if ($sysmanage_pq_gate = "qc") { return 426 "Your browser connected with classical key exchange: use a current browser to require post-quantum.\\n"; }',
+)
+
+
+def pq_flag(platform: str) -> str:
+    """The flag file the server writes (backend/services/post_quantum.py)."""
+    root = PLATFORMS[platform]["AIRGAP_ROOT"].strip('"').rstrip("/")
+    return root.rsplit("/", 1)[0] + "/tls/post-quantum-required"
+
+
+def _pq_snippet_lines(platform: str) -> str:
+    flag = pq_flag(platform)
+    for line in PQ_SNIPPET:
+        if "'" in line:
+            raise SystemExit(f"ERROR: a quote in the post-quantum snippet: {line!r}")
+    return " \\\n        ".join(
+        "'" + line.replace("@PQ_FLAG@", flag) + "'" for line in PQ_SNIPPET
+    )
+
 
 PREFLIGHT_BEGIN = (
     "# BEGIN GENERATED TLS PREFLIGHT - edit scripts/render_nginx_configs.py"
@@ -385,7 +490,13 @@ def preflight_block(platform: str, indent: str = "") -> str:
     configuration, in order to apply one nginx has already refused.
     """
     text = PREFLIGHT
-    for key, value in PLATFORMS[platform].items():
+    values = dict(PLATFORMS[platform])
+    # Beside the mTLS snippet, and matched by the same include glob.
+    values["TLS_GROUP_SNIPPET"] = values["MTLS_SNIPPET"].replace(
+        "agent-mtls.conf", "agent-mtls-tls-group.conf"
+    )
+    values["PQ_SNIPPET_LINES"] = _pq_snippet_lines(platform)
+    for key, value in values.items():
         text = text.replace(f"@{key}@", value)
     lines = [f"{indent}{PREFLIGHT_BEGIN}"]
     lines += [f"{indent}{line}" if line else "" for line in text.split("\n")]

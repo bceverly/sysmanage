@@ -26,6 +26,7 @@ from backend.services import (
     host_boot,
     kernel_boots,
     restate_versions,
+    tls_posture,
 )
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
@@ -719,6 +720,7 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
 
                 host_boot.note_boot_time(host, message_data.get("boot_time"))
                 agent_activity.note(host, message_data.get("activity"))
+                tls_posture.note(host, message_data.get("tls"))  # 28.18
                 # Which kernel this boot runs; proves kernels for the cleanup
                 # (27.8).  In a savepoint: a heartbeat never fails over it.
                 try:

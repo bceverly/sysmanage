@@ -1895,6 +1895,15 @@
             "presenting": "Vorgelegt",
             "presentingTip": "Dieser Host legt ein gültiges Client-Zertifikat vor."
         },
+        "keyExchange": {
+            "classical": "Klassisch",
+            "classicalTip": "Dieser Host verbindet sich nur mit klassischem Schlüsselaustausch: Heute aufgezeichneter Datenverkehr könnte von einem künftigen Quantencomputer entschlüsselt werden. Seine TLS-Bibliothek ist zu alt.",
+            "column": "Schlüsselaustausch",
+            "postQuantum": "Post-Quanten",
+            "postQuantumTip": "Dieser Host verbindet sich mit Post-Quanten-Schlüsselaustausch: Sein Datenverkehr kann nicht heute aufgezeichnet und später entschlüsselt werden.",
+            "unknown": "Unbekannt",
+            "unknownTip": "Noch nicht gemeldet: Der Agent meldet es, sobald er aktualisiert ist."
+        },
         "childHostFilter": "Unterhost-Filter",
         "childHostOf": "Unterhost von {{parent}}",
         "childHostsOnly": "Nur Unterhosts",
@@ -7284,5 +7293,37 @@
         "start": "Beschreiben Sie Ihre Installation",
         "title": "Es liegt noch kein Bedrohungsmodell vor",
         "userText": "SysManage weiß nicht, welchen Bedrohungen Ihre Installation ausgesetzt ist. Deshalb werden die Prüfungen der Sicherheitslage nicht bewertet. Bitten Sie einen Administrator, den Fragebogen zum Bedrohungsmodell auf der Seite „Berater“ auszufüllen."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Klassisch: {{classical}}. Ohne Meldung: {{unknown}}. Ihr Datenverkehr könnte heute aufgezeichnet und von einem künftigen Quantencomputer entschlüsselt werden. Aktualisieren Sie ihre Agenten, solange sie sich noch verbinden können; die Spalte Schlüsselaustausch in der Hostliste zeigt, welche es sind.",
+            "classicalTitle": "Einige Hosts verwenden keinen Post-Quanten-Schlüsselaustausch",
+            "readyAction": "Klassische Verbindungen abweisen",
+            "readyText": "Alles in Ordnung. Weisen Sie klassische Verbindungen jetzt ab, damit kein Host darauf zurückfallen kann.",
+            "readyTitle": "Alle Hosts verwenden Post-Quanten-Schlüsselaustausch",
+            "serverText": "Sein nginx verwendet {{library}}, daher nutzt jede Verbindung klassischen Schlüsselaustausch, den ein künftiger Quantencomputer aus aufgezeichnetem Datenverkehr entschlüsseln könnte. Aktualisieren Sie das Betriebssystem des Servers oder nginx auf eine Version mit OpenSSL 3.5 oder neuer (oder LibreSSL 4.3 oder neuer).",
+            "serverTitle": "Dieser Server kann keinen Post-Quanten-Schlüsselaustausch anbieten",
+            "showHosts": "Hosts anzeigen"
+        },
+        "card": {
+            "adminOnly": "Nur ein Administrator kann diese Einstellung ändern.",
+            "allow": "Klassische Verbindungen erlauben",
+            "browser": "Ihr Browser:",
+            "browserClassical": "klassisch ({{group}}): Verwenden Sie einen aktuellen Browser, um diese Einstellung zu ändern",
+            "browserPq": "Post-Quanten ({{group}})",
+            "browserRefused": "Ihr Browser hat sich mit klassischem Schlüsselaustausch verbunden, daher nimmt dieser Server die Änderung von ihm nicht an. Verwenden Sie einen aktuellen Browser.",
+            "browserUnknown": "nicht gemeldet (vor diesem Server läuft kein nginx)",
+            "counts": "In den letzten 7 Tagen gesehene Hosts: Post-Quanten {{pq}}, klassisch {{classical}}, ohne Meldung {{unknown}}.",
+            "intro": "Heute aufgezeichneter Datenverkehr kann entschlüsselt werden, sobald ein großer Quantencomputer existiert, es sei denn, sein Schlüsselaustausch war Post-Quanten-sicher. Wenn klassische Verbindungen abgewiesen werden, nutzt jeder Agent Post-Quanten-Schlüsselaustausch; ein Agent, der das nicht kann, wird mit einer Begründung abgewiesen, die nennt, was zu aktualisieren ist.",
+            "leftOut": "Beim Abweisen klassischer Verbindungen ausgeschlossen. Sie erscheinen als nicht erreichbar, bis ihre Agenten von Hand aktualisiert werden; wenn klassische Verbindungen wieder erlaubt werden, sind sie wieder zugelassen:",
+            "loadError": "Die Post-Quanten-Einstellungen konnten nicht geladen werden.",
+            "notReady": "Noch nicht Post-Quanten:",
+            "requireAnyway": "Trotzdem abweisen",
+            "saveError": "Die Einstellung konnte nicht geändert werden.",
+            "server": "nginx dieses Servers: {{library}}",
+            "statusAllowed": "Klassische Verbindungen sind erlaubt.",
+            "statusRequired": "Klassische Verbindungen werden abgewiesen.",
+            "title": "Post-Quanten-Schlüsselaustausch"
+        }
     }
 }

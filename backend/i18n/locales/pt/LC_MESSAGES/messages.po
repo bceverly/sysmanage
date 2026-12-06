@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "Language: pt\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1165,6 +1165,55 @@ msgstr ""
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
 msgstr "Erro inesperado ao verificar a saúde do Graylog"
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr ""
+"Somente um administrador pode alterar como o SysManage trata conexões "
+"clássicas."
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+"O SysManage não conseguiu gravar %s, então o nginx não pode aplicar a "
+"configuração. Verifique se o serviço do SysManage pode gravar nesse "
+"diretório."
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+"O nginx deste servidor usa %s, que não pode oferecer troca de chaves pós-"
+"quântica. Primeiro atualize o sistema operacional do servidor ou o nginx "
+"para um com OpenSSL 3.5 ou posterior (ou LibreSSL 4.3 ou posterior)."
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+"Nenhum host se conectou ainda com troca de chaves pós-quântica, então o "
+"SysManage não pode saber se este servidor a oferece. Primeiro atualize um "
+"agente e espere que ele informe."
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
+msgstr ""
+"%d host(s) ainda se conectam com troca de chaves clássica ou não a informam. "
+"Recusar conexões clássicas agora os desconecta até que seus agentes sejam "
+"atualizados manualmente."
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3109,29 +3158,29 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "Distribuição excluída"
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr "Falha na autenticação do agente: token do host inválida"
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr "Host com token não está registrado. Por favor, re-inscreva-se."
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Falha na autenticação do agente: ID do host inválida"
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "O host com ID %s não está registrado. Por favor, re-inscreva-se."
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "Sessão do agente recusada: não provou que é este host"
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3139,24 +3188,24 @@ msgstr ""
 "Este agente não provou que é este host. Se o host foi reinstalado, remova-o "
 "do SysManage e aprove o novo registro."
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "Sessão do agente recusada: certificado de cliente %s"
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "Inscrição do host pendente de aprovação"
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr "Host auto-aprovado via criação de filho"
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr "Agente registrado e conectado com sucesso"
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr "Falha ao processar o batimento cardíaco"
 
@@ -4900,7 +4949,9 @@ msgstr "Este host ainda não pode executar backups (%s)"
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
-msgstr "O destino de backup deste host usa o restate-proxy, que ainda não está configurado: escolha o host de armazenamento que executa o restate-proxy"
+msgstr ""
+"O destino de backup deste host usa o restate-proxy, que ainda não está "
+"configurado: escolha o host de armazenamento que executa o restate-proxy"
 
 #: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"

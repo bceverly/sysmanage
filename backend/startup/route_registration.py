@@ -19,6 +19,7 @@ from backend.api import (
     agent_backup_key,
     agent_certificate,
     agent_mtls_settings,
+    post_quantum_settings,
     agent_cloud_backup,
     agent_offsite,
     agent_poll,
@@ -285,6 +286,7 @@ def register_routes(app: FastAPI):
     # Configuration UI).  Phase 13.2.1: native /api/v1/settings + /api alias.
     _include_versioned(app, server_settings.router, tags=["settings"])
     _include_versioned(app, agent_mtls_settings.router, tags=["settings"])
+    _include_versioned(app, post_quantum_settings.router, tags=["settings"])
     logger.debug("Server-settings router added")
 
     # Phase 11 B2 -- air-gap collection schedules.  Routes are

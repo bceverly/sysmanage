@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1138,6 +1138,49 @@ msgstr "连接失败 - Graylog 服务器可能已关闭或无法访问"
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
 msgstr "检查 Graylog 健康状态时出现意外错误"
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr "只有管理员可以更改 SysManage 处理传统连接的方式。"
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+"SysManage 无法写入 %s，因此 nginx 无法执行该设置。请检查 SysManage 服务是否可"
+"以写入该目录。"
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+"此服务器的 nginx 使用 %s，无法提供后量子密钥交换。请先将服务器的操作系统或 "
+"nginx 升级到使用 OpenSSL 3.5 或更高版本（或 LibreSSL 4.3 或更高版本）的版本。"
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+"尚无主机使用后量子密钥交换进行连接，因此 SysManage 无法判断此服务器是否提供该"
+"功能。请先升级一个代理并等待其报告。"
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
+msgstr ""
+"%d 台主机仍使用传统密钥交换进行连接或未报告。现在拒绝传统连接会使它们断开，直"
+"到手动升级其代理。"
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -2996,29 +3039,29 @@ msgstr "类型 '%(child_type)s' 已存在发行版 '%(name)s %(version)s'"
 msgid "Distribution deleted"
 msgstr "发行版已删除"
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr "代理身份验证失败：无效的主机令牌"
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr "使用令牌的主机未注册，请重新注册。"
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr "代理身份验证失败：无效的主机ID"
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "ID 为 %s 的主机未注册，请重新注册。"
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "已拒绝代理会话：它未证明自己是此主机"
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3026,24 +3069,24 @@ msgstr ""
 "此代理未证明自己是此主机。如果主机已重新安装，请从 SysManage 中删除它，然后批"
 "准其新的注册。"
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "代理会话被拒绝：客户端证书 %s"
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "主机注册待批准"
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr "主机自动批准，因为创建了子主机"
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr "代理注册并连接成功"
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr "处理心跳失败"
 
@@ -4672,7 +4715,9 @@ msgstr "此主机暂时无法运行备份（%s）"
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
-msgstr "此主机的备份目标使用 restate-proxy，但它尚未设置：请选择运行 restate-proxy 的存储主机"
+msgstr ""
+"此主机的备份目标使用 restate-proxy，但它尚未设置：请选择运行 restate-proxy 的"
+"存储主机"
 
 #: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"

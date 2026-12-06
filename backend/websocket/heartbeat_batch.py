@@ -65,6 +65,7 @@ def fingerprint(message_data: dict) -> tuple:
         message_data.get("agent_version"),
         message_data.get("public_ip"),
         repr(message_data.get("backup_tools")),
+        repr(message_data.get("tls")),  # the key exchange (28.18)
     )
 
 

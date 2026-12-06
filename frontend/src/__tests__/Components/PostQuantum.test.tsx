@@ -1,0 +1,127 @@
+// Copyright (c) 2024-2026 Bryan Everly
+// Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+// See the LICENSE file in the project root for the full terms.
+
+// Post-quantum key exchange (28.18): the banner during the move, and the
+// setting that refuses classical connections without locking anyone out.
+
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const i18n = vi.hoisted(() => {
+    // One stable t, as react-i18next gives: a new one per render reloads the card.
+    const t = (_k: string, fallback?: string | object, values?: Record<string, unknown>) => {
+        let text = typeof fallback === 'string' ? fallback : _k;
+        for (const [name, value] of Object.entries(values ?? {})) {
+            text = text.replace(`{{${name}}}`, String(value));
+        }
+        return text;
+    };
+    return { t };
+});
+vi.mock('react-i18next', () => ({ useTranslation: () => i18n }));
+
+const service = vi.hoisted(() => ({ get: vi.fn(), require: vi.fn(), allow: vi.fn() }));
+vi.mock('../../Services/postQuantum', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../../Services/postQuantum')>()),
+    postQuantumService: service,
+}));
+
+import PostQuantumBanner, { bannerKind } from '../../Components/PostQuantumBanner';
+import PostQuantumCard from '../../Components/PostQuantumCard';
+import type { PostQuantumStatus } from '../../Services/postQuantum';
+
+const status = (over: Partial<PostQuantumStatus> = {}, hosts: Partial<PostQuantumStatus['hosts']> = {}): PostQuantumStatus => ({
+    required: false,
+    hosts: { post_quantum: 3, classical: 0, unknown: 0, not_ready: [], ...hosts },
+    server_tls_library: 'OpenSSL 3.5.5',
+    server_capable: true,
+    left_out: [],
+    can_change: true,
+    ...over,
+});
+
+describe('which banner', () => {
+    it('warns while hosts are classical or silent', () => {
+        expect(bannerKind(status({}, { classical: 1 }))).toBe('classical');
+        expect(bannerKind(status({}, { unknown: 2 }))).toBe('classical');
+    });
+    it('says all is well, to someone who can act on it', () => {
+        expect(bannerKind(status())).toBe('ready');
+        expect(bannerKind(status({ can_change: false }))).toBeNull();
+    });
+    it('names a server that cannot do it first', () => {
+        expect(bannerKind(status({ server_capable: false }, { classical: 2 }))).toBe('server');
+    });
+    it('says nothing once required, or with no hosts', () => {
+        expect(bannerKind(status({ required: true }, { classical: 1 }))).toBeNull();
+        expect(bannerKind(status({}, { post_quantum: 0 }))).toBeNull();
+        expect(bannerKind(null)).toBeNull();
+    });
+});
+
+describe('PostQuantumBanner', () => {
+    beforeEach(() => {
+        localStorage.setItem('bearer_token', 'x');
+        service.get.mockReset();
+    });
+
+    it('counts the hosts that need upgrading', async () => {
+        service.get.mockResolvedValue({ status: status({}, { classical: 2, unknown: 1 }), browserGroup: null });
+        render(<MemoryRouter><PostQuantumBanner /></MemoryRouter>);
+        const banner = await screen.findByTestId('post-quantum-banner');
+        expect(banner).toHaveTextContent('Classical: 2. Not reporting: 1.');
+        expect(banner).toHaveTextContent('Show hosts');
+    });
+
+    it('turns to "everything looks good" with the way to the setting', async () => {
+        service.get.mockResolvedValue({ status: status(), browserGroup: null });
+        render(<MemoryRouter><PostQuantumBanner /></MemoryRouter>);
+        const banner = await screen.findByTestId('post-quantum-banner');
+        expect(banner.getAttribute('data-kind')).toBe('ready');
+        expect(banner).toHaveTextContent('Refuse classical connections');
+    });
+});
+
+describe('PostQuantumCard', () => {
+    beforeEach(() => {
+        service.get.mockReset();
+        service.require.mockReset();
+    });
+
+    it('will not take the change from a classical browser', async () => {
+        service.get.mockResolvedValue({ status: status(), browserGroup: 'X25519' });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-browser')).toHaveTextContent('classical (X25519)');
+        expect(screen.getByTestId('post-quantum-require')).toBeDisabled();
+    });
+
+    it('not before a host has connected post-quantum', async () => {
+        service.get.mockResolvedValue({ status: status({}, { post_quantum: 0, classical: 1 }), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-require')).toBeDisabled();
+    });
+
+    it('asks for confirmation while hosts are not ready', async () => {
+        service.get.mockResolvedValue({ status: status({}, { classical: 1 }), browserGroup: 'X25519MLKEM768' });
+        service.require.mockRejectedValueOnce({
+            response: { status: 409, data: { detail: { code: 'hosts_not_ready', message: '1 host(s) still connect...' } } },
+        });
+        service.require.mockResolvedValueOnce({ status: status({ required: true }), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        fireEvent.click(await screen.findByTestId('post-quantum-require'));
+        fireEvent.click(await screen.findByText('Refuse them anyway'));
+        await waitFor(() => expect(service.require).toHaveBeenLastCalledWith(true));
+        await waitFor(() => expect(screen.getByTestId('post-quantum-state')).toHaveTextContent('Classical connections are refused.'));
+    });
+
+    it('lists the hosts left out once refused', async () => {
+        service.get.mockResolvedValue({
+            status: status({ required: true, left_out: [{ id: '1', fqdn: 'old.lab', tls_status: 'classical', tls_group: 'X25519' }] }),
+            browserGroup: 'X25519MLKEM768',
+        });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-hosts')).toHaveTextContent('old.lab');
+    });
+});

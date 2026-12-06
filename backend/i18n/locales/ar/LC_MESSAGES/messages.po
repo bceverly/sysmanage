@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1154,6 +1154,53 @@ msgstr "فشل الاتصال - قد يكون خادم Graylog معطلاً أو
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
 msgstr "خطأ غير متوقع في فحص صحة Graylog"
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr ""
+"لا يمكن إلا للمسؤول تغيير طريقة تعامل SysManage مع الاتصالات التقليدية."
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+"تعذّر على SysManage كتابة %s، لذا لا يمكن لـ nginx تطبيق الإعداد. تحقق من أن "
+"خدمة SysManage يمكنها الكتابة في ذلك الدليل."
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+"يستخدم nginx على هذا الخادم %s، الذي لا يمكنه تقديم تبادل مفاتيح ما بعد "
+"الكم. قم أولًا بترقية نظام تشغيل الخادم أو nginx إلى إصدار يستخدم OpenSSL 3.5 "
+"أو أحدث (أو LibreSSL 4.3 أو أحدث)."
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+"لم يتصل أي مضيف بعد باستخدام تبادل مفاتيح ما بعد الكم، لذا لا يمكن لـ "
+"SysManage معرفة ما إذا كان هذا الخادم يقدمه. قم أولًا بترقية وكيل وانتظر حتى "
+"يبلّغ."
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
+msgstr ""
+"عدد المضيفين الذين ما زالوا يتصلون بتبادل المفاتيح التقليدي أو لا يبلّغون "
+"عنه: %d. رفض الاتصالات التقليدية الآن يقطع اتصالهم حتى تتم ترقية وكلائهم "
+"يدويًا."
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3045,29 +3092,29 @@ msgstr "'%(name)s %(version)s' من نوع '%(child_type)s' موجود بالف�
 msgid "Distribution deleted"
 msgstr "تم حذف التوزيعة"
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr "فشل التحقق من هوية وكيل: توكن المستضيف غير صحيح"
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr "المضيف الذي يحمل رمزًا غير مسجل. الرجاء إعادة التسجيل."
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr "فشل التحقق من هوية وكيل: معرف المستضِغف غير صحيح"
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "المضيف الذي يحمل رقم %s لم يتم التسجيل. الرجاء إعادة التسجيل."
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "تم رفض جلسة الوكيل: لم تثبت أنها هذا المضيف"
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3075,24 +3122,24 @@ msgstr ""
 "لم يثبت هذا الوكيل أنه هذا المضيف. إذا تمت إعادة تثبيت المضيف، فأزله من "
 "SysManage ووافق على تسجيله الجديد."
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "تم رفض جلسة الوكيل: شهادة العميل %s"
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "تمت الموافقة على تسجيل المضيف وانتظار التحقق منها"
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr "تم الموافقة تلقائيًا عند إنشاء مضيف فرعي"
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr "تم تسجيل وكيل وإحالته بنجاح"
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr "فشل في معالجة النبضة القلبية"
 
@@ -4761,7 +4808,9 @@ msgstr "لا يستطيع هذا المضيف تشغيل النسخ الاحتي
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
-msgstr "وجهة النسخ الاحتياطي لهذا المضيف تستخدم restate-proxy، الذي لم يُعدّ بعد: اختر مضيف التخزين الذي يشغّل restate-proxy"
+msgstr ""
+"وجهة النسخ الاحتياطي لهذا المضيف تستخدم restate-proxy، الذي لم يُعدّ بعد: اختر "
+"مضيف التخزين الذي يشغّل restate-proxy"
 
 #: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"

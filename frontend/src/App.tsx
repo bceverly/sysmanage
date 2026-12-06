@@ -26,6 +26,7 @@ import CommandPalette from './Components/CommandPalette';
 import SecurityWarningBanner from './Components/SecurityWarningBanner';
 import MigrationCompatBanner from './Components/MigrationCompatBanner';
 import ThreatModelBanner from './Components/ThreatModelBanner';
+import PostQuantumBanner from './Components/PostQuantumBanner';
 import Login from './Pages/Login';
 import ResetPassword from './Pages/ResetPassword';
 import SsoCallback from './Pages/SsoCallback';
@@ -279,6 +280,7 @@ function App() {
                 <CommandPalette />
                 <MigrationCompatBanner />
                 <ThreatModelBanner />
+                <PostQuantumBanner />
                 <PluginAppBanners />
                 <SecurityWarningBanner />
                   <main className="main-content">

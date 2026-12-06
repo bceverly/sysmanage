@@ -1895,6 +1895,15 @@
             "presenting": "Apresentado",
             "presentingTip": "Este host apresenta um certificado de cliente válido."
         },
+        "keyExchange": {
+            "classical": "Clássico",
+            "classicalTip": "Este host se conecta apenas com troca de chaves clássica: o tráfego gravado hoje poderia ser decifrado por um futuro computador quântico. Sua biblioteca TLS é antiga demais.",
+            "column": "Troca de chaves",
+            "postQuantum": "Pós-quântico",
+            "postQuantumTip": "Este host se conecta com troca de chaves pós-quântica: seu tráfego não pode ser gravado agora e decifrado depois.",
+            "unknown": "Desconhecido",
+            "unknownTip": "Ainda não informado: o agente informa assim que for atualizado."
+        },
         "childHostFilter": "Filtro de host filho",
         "childHostOf": "Host filho de {{parent}}",
         "childHostsOnly": "Apenas hosts filhos",
@@ -7284,5 +7293,37 @@
         "start": "Descreva sua instalação",
         "title": "Ainda não há modelo de ameaça",
         "userText": "O SysManage não conhece as ameaças enfrentadas pela sua instalação, então as verificações de postura não são avaliadas. Peça a um administrador para responder ao questionário do modelo de ameaça na página Assistente."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Clássicos: {{classical}}. Sem informar: {{unknown}}. O tráfego deles poderia ser gravado hoje e decifrado por um futuro computador quântico. Atualize os agentes deles enquanto ainda podem se conectar; a coluna Troca de chaves na lista de hosts mostra quais são.",
+            "classicalTitle": "Alguns hosts não usam troca de chaves pós-quântica",
+            "readyAction": "Recusar conexões clássicas",
+            "readyText": "Tudo certo. Recuse agora as conexões clássicas para que nenhum host possa voltar a usá-las.",
+            "readyTitle": "Todos os hosts usam troca de chaves pós-quântica",
+            "serverText": "O nginx dele usa {{library}}, então toda conexão usa troca de chaves clássica, que um futuro computador quântico poderia decifrar a partir do tráfego gravado. Atualize o sistema operacional do servidor ou o nginx para um com OpenSSL 3.5 ou posterior (ou LibreSSL 4.3 ou posterior).",
+            "serverTitle": "Este servidor não pode oferecer troca de chaves pós-quântica",
+            "showHosts": "Mostrar hosts"
+        },
+        "card": {
+            "adminOnly": "Somente um administrador pode alterar esta configuração.",
+            "allow": "Permitir conexões clássicas",
+            "browser": "Seu navegador:",
+            "browserClassical": "clássico ({{group}}): use um navegador atual para alterar esta configuração",
+            "browserPq": "pós-quântico ({{group}})",
+            "browserRefused": "Seu navegador se conectou com troca de chaves clássica, então este servidor não aceitará a alteração a partir dele. Use um navegador atual.",
+            "browserUnknown": "não informado (não há nginx na frente deste servidor)",
+            "counts": "Hosts vistos nos últimos 7 dias: pós-quânticos {{pq}}, clássicos {{classical}}, sem informar {{unknown}}.",
+            "intro": "O tráfego gravado hoje pode ser decifrado assim que existir um computador quântico grande, a menos que sua troca de chaves tenha sido pós-quântica. Recusar conexões clássicas faz todo agente usar troca de chaves pós-quântica; um agente que não puder é recusado com um motivo que indica o que atualizar.",
+            "leftOut": "Excluídos quando as conexões clássicas foram recusadas. Eles aparecem como inativos até que seus agentes sejam atualizados manualmente; permitir de novo as conexões clássicas os readmite:",
+            "loadError": "Não foi possível carregar as configurações pós-quânticas.",
+            "notReady": "Ainda não pós-quânticos:",
+            "requireAnyway": "Recusar mesmo assim",
+            "saveError": "Não foi possível alterar a configuração.",
+            "server": "nginx deste servidor: {{library}}",
+            "statusAllowed": "As conexões clássicas são permitidas.",
+            "statusRequired": "As conexões clássicas são recusadas.",
+            "title": "Troca de chaves pós-quântica"
+        }
     }
 }

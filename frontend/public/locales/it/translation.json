@@ -1895,6 +1895,15 @@
             "presenting": "Presentato",
             "presentingTip": "Questo host presenta un certificato client valido."
         },
+        "keyExchange": {
+            "classical": "Classico",
+            "classicalTip": "Questo host si connette solo con uno scambio di chiavi classico: il traffico registrato oggi potrebbe essere decifrato da un futuro computer quantistico. La sua libreria TLS è troppo vecchia.",
+            "column": "Scambio di chiavi",
+            "postQuantum": "Post-quantistico",
+            "postQuantumTip": "Questo host si connette con uno scambio di chiavi post-quantistico: il suo traffico non può essere registrato ora e decifrato in seguito.",
+            "unknown": "Sconosciuto",
+            "unknownTip": "Non ancora segnalato: l'agente lo segnala non appena viene aggiornato."
+        },
         "childHostFilter": "Filtro host figlio",
         "childHostOf": "Host figlio di {{parent}}",
         "childHostsOnly": "Solo host figlio",
@@ -7284,5 +7293,37 @@
         "start": "Descrivi la tua installazione",
         "title": "Non esiste ancora un modello di minaccia",
         "userText": "SysManage non conosce le minacce a cui è esposta la tua installazione, quindi i controlli della postura non vengono valutati. Chiedi a un amministratore di rispondere al questionario sul modello di minaccia nella pagina Consulente."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Classici: {{classical}}. Senza segnalazione: {{unknown}}. Il loro traffico potrebbe essere registrato oggi e decifrato da un futuro computer quantistico. Aggiornare i loro agenti finché possono ancora connettersi; la colonna Scambio di chiavi nell'elenco degli host mostra quali sono.",
+            "classicalTitle": "Alcuni host non usano lo scambio di chiavi post-quantistico",
+            "readyAction": "Rifiuta le connessioni classiche",
+            "readyText": "È tutto a posto. Rifiutare ora le connessioni classiche, così nessun host potrà tornare a usarle.",
+            "readyTitle": "Tutti gli host usano lo scambio di chiavi post-quantistico",
+            "serverText": "Il suo nginx usa {{library}}, quindi ogni connessione usa uno scambio di chiavi classico, che un futuro computer quantistico potrebbe decifrare dal traffico registrato. Aggiornare il sistema operativo del server o nginx a una versione con OpenSSL 3.5 o successivo (o LibreSSL 4.3 o successivo).",
+            "serverTitle": "Questo server non può offrire lo scambio di chiavi post-quantistico",
+            "showHosts": "Mostra host"
+        },
+        "card": {
+            "adminOnly": "Solo un amministratore può modificare questa impostazione.",
+            "allow": "Consenti le connessioni classiche",
+            "browser": "Il tuo browser:",
+            "browserClassical": "classico ({{group}}): usare un browser aggiornato per modificare questa impostazione",
+            "browserPq": "post-quantistico ({{group}})",
+            "browserRefused": "Il browser si è connesso con uno scambio di chiavi classico, quindi questo server non accetterà la modifica da esso. Usare un browser aggiornato.",
+            "browserUnknown": "non segnalato (nessun nginx davanti a questo server)",
+            "counts": "Host visti negli ultimi 7 giorni: post-quantistici {{pq}}, classici {{classical}}, senza segnalazione {{unknown}}.",
+            "intro": "Il traffico registrato oggi può essere decifrato non appena esisterà un grande computer quantistico, a meno che il suo scambio di chiavi non fosse post-quantistico. Rifiutare le connessioni classiche fa sì che ogni agente usi lo scambio di chiavi post-quantistico; un agente che non può farlo viene rifiutato con un motivo che indica cosa aggiornare.",
+            "leftOut": "Esclusi quando le connessioni classiche sono state rifiutate. Risultano non attivi finché i loro agenti non vengono aggiornati a mano; consentire di nuovo le connessioni classiche li riammette:",
+            "loadError": "Impossibile caricare le impostazioni post-quantistiche.",
+            "notReady": "Non ancora post-quantistici:",
+            "requireAnyway": "Rifiutali comunque",
+            "saveError": "Impossibile modificare l'impostazione.",
+            "server": "nginx di questo server: {{library}}",
+            "statusAllowed": "Le connessioni classiche sono consentite.",
+            "statusRequired": "Le connessioni classiche vengono rifiutate.",
+            "title": "Scambio di chiavi post-quantistico"
+        }
     }
 }

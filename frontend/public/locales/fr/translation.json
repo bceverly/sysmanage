@@ -1895,6 +1895,15 @@
             "presenting": "Présenté",
             "presentingTip": "Cet hôte présente un certificat client valide."
         },
+        "keyExchange": {
+            "classical": "Classique",
+            "classicalTip": "Cet hôte se connecte uniquement avec un échange de clés classique : le trafic enregistré aujourd'hui pourrait être déchiffré par un futur ordinateur quantique. Sa bibliothèque TLS est trop ancienne.",
+            "column": "Échange de clés",
+            "postQuantum": "Post-quantique",
+            "postQuantumTip": "Cet hôte se connecte avec un échange de clés post-quantique : son trafic ne peut pas être enregistré maintenant et déchiffré plus tard.",
+            "unknown": "Inconnu",
+            "unknownTip": "Pas encore signalé : l'agent le signale dès qu'il est mis à jour."
+        },
         "childHostFilter": "Filtre d'hôte enfant",
         "childHostOf": "Hôte enfant de {{parent}}",
         "childHostsOnly": "Hôtes enfants uniquement",
@@ -7284,5 +7293,37 @@
         "start": "Décrivez votre installation",
         "title": "Aucun modèle de menace encore",
         "userText": "SysManage ne connaît pas les risques auxquels est exposée votre installation, donc ses contrôles de posture ne sont pas évalués. Demandez à un administrateur de remplir le questionnaire du modèle de menace sur la page Conseiller."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Classiques : {{classical}}. Sans signalement : {{unknown}}. Leur trafic pourrait être enregistré aujourd'hui et déchiffré par un futur ordinateur quantique. Mettez à jour leurs agents tant qu'ils peuvent encore se connecter ; la colonne Échange de clés de la liste des hôtes indique lesquels.",
+            "classicalTitle": "Certains hôtes n'utilisent pas d'échange de clés post-quantique",
+            "readyAction": "Refuser les connexions classiques",
+            "readyText": "Tout est en ordre. Refusez maintenant les connexions classiques pour qu'aucun hôte ne puisse y revenir.",
+            "readyTitle": "Tous les hôtes utilisent un échange de clés post-quantique",
+            "serverText": "Son nginx utilise {{library}}, donc chaque connexion utilise un échange de clés classique, qu'un futur ordinateur quantique pourrait déchiffrer à partir du trafic enregistré. Mettez à jour le système d'exploitation du serveur ou nginx vers une version avec OpenSSL 3.5 ou ultérieur (ou LibreSSL 4.3 ou ultérieur).",
+            "serverTitle": "Ce serveur ne peut pas proposer d'échange de clés post-quantique",
+            "showHosts": "Afficher les hôtes"
+        },
+        "card": {
+            "adminOnly": "Seul un administrateur peut modifier ce paramètre.",
+            "allow": "Autoriser les connexions classiques",
+            "browser": "Votre navigateur :",
+            "browserClassical": "classique ({{group}}) : utilisez un navigateur récent pour modifier ce paramètre",
+            "browserPq": "post-quantique ({{group}})",
+            "browserRefused": "Votre navigateur s'est connecté avec un échange de clés classique, ce serveur n'acceptera donc pas la modification depuis celui-ci. Utilisez un navigateur récent.",
+            "browserUnknown": "non signalé (aucun nginx devant ce serveur)",
+            "counts": "Hôtes vus ces 7 derniers jours : post-quantiques {{pq}}, classiques {{classical}}, sans signalement {{unknown}}.",
+            "intro": "Le trafic enregistré aujourd'hui pourra être déchiffré dès qu'un grand ordinateur quantique existera, sauf si son échange de clés était post-quantique. Refuser les connexions classiques oblige chaque agent à utiliser un échange de clés post-quantique ; un agent qui ne le peut pas est refusé avec un motif indiquant quoi mettre à jour.",
+            "leftOut": "Exclus lors du refus des connexions classiques. Ils semblent hors ligne jusqu'à ce que leurs agents soient mis à jour à la main ; autoriser de nouveau les connexions classiques les réadmet :",
+            "loadError": "Impossible de charger les paramètres post-quantiques.",
+            "notReady": "Pas encore post-quantiques :",
+            "requireAnyway": "Les refuser quand même",
+            "saveError": "Impossible de modifier le paramètre.",
+            "server": "nginx de ce serveur : {{library}}",
+            "statusAllowed": "Les connexions classiques sont autorisées.",
+            "statusRequired": "Les connexions classiques sont refusées.",
+            "title": "Échange de clés post-quantique"
+        }
     }
 }

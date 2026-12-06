@@ -1,0 +1,213 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+"""Moving the fleet to post-quantum key exchange (28.18).
+
+While classical connections are allowed, every page says how many hosts are
+still classical or not reporting, so an admin can push those agents their
+upgrade while they can still connect.  When every host is post-quantum the
+banner says so and links to "Refuse classical connections".
+
+The setting is installation-wide (one nginx serves every tenant) and reaches
+nginx with no reload: this module writes or deletes a flag file beside the
+server's data, and the package-written include (render_nginx_configs.py,
+``PQ_SNIPPET``) checks it on every request.  The database holds the setting;
+the file follows it (``reconcile``), so a restore or a new data directory
+cannot leave nginx enforcing something the settings page says is off.
+"""
+
+import logging
+import os
+import re
+import shutil
+import subprocess  # nosec B404
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional
+
+from backend.config import settings_service
+from backend.persistence import models
+from backend.persistence.partitions import iter_host_databases
+from backend.services import airgap_paths, tls_posture
+
+logger = logging.getLogger(__name__)
+
+SETTING = "post_quantum_required"
+LEFT_OUT_SETTING = "post_quantum_left_out"
+# Hosts not heard from in this long are not counted: one powered-off machine
+# must not hold the "everything looks good" banner back for ever.
+SEEN_WITHIN = timedelta(days=7)
+LISTED = 50
+
+# Until every supported OS's current agent can do post-quantum (the runtime
+# work in 28.18), a fresh install allows classical too; that release writes
+# "allow" for existing installations and then flips this.
+DEFAULT_REQUIRED = False
+
+
+def flag_path() -> str:
+    """Where nginx looks: ``<data dir>/tls/post-quantum-required``."""
+    data_dir = os.path.dirname(airgap_paths.repo_root())
+    return os.path.join(data_dir, "tls", "post-quantum-required")
+
+
+def required() -> bool:
+    """Whether classical connections are refused."""
+    value = settings_service.get_setting(SETTING)
+    return DEFAULT_REQUIRED if value is None else bool(value)
+
+
+def write_flag(on: bool, path: Optional[str] = None) -> None:
+    """Make the flag file match ``on``; raises OSError when it cannot."""
+    path = path or flag_path()
+    if on:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(
+                "SysManage refuses classical key exchange on agent connections.\n"
+                "Change it in Settings -> Configuration, not here: the server\n"
+                "puts this file back to match its setting when it starts.\n"
+            )
+    elif os.path.exists(path):
+        os.remove(path)
+
+
+def reconcile() -> None:
+    """At startup: the file follows the setting.  Never fatal."""
+    try:
+        write_flag(required())
+    except OSError as error:
+        logger.warning(
+            "Post-quantum: could not update %s to match the setting: %s",
+            flag_path(),
+            error,
+        )
+
+
+def _host_row(host, status: str, tenant_id) -> Dict:
+    return {
+        "id": str(host.id),
+        "fqdn": host.fqdn,
+        "tls_status": status,
+        "tls_group": host.tls_group,
+        "tls_library": host.tls_library,
+        "tenant_id": str(tenant_id) if tenant_id else None,
+    }
+
+
+def fleet(now: Optional[datetime] = None) -> Dict:
+    """Counts over every host-bearing database: approved hosts seen within
+    ``SEEN_WITHIN``, by key exchange, and the first ``LISTED`` not ready."""
+    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    cutoff = now - SEEN_WITHIN
+    counts = {tls_posture.POST_QUANTUM: 0, tls_posture.CLASSICAL: 0}
+    counts[tls_posture.UNKNOWN] = 0
+    not_ready: List[Dict] = []
+    for label, tenant_id, session in iter_host_databases():
+        try:
+            hosts = (
+                session.query(models.Host)
+                .filter(
+                    models.Host.approval_status == "approved",
+                    models.Host.last_access >= cutoff,
+                )
+                .all()
+            )
+            for host in hosts:
+                status = tls_posture.status(host)
+                counts[status] += 1
+                if status != tls_posture.POST_QUANTUM:
+                    not_ready.append(_host_row(host, status, tenant_id))
+        except Exception:  # pylint: disable=broad-except
+            logger.exception("Post-quantum: hosts in %s not counted", label)
+        finally:
+            session.close()
+    not_ready.sort(key=lambda row: (row["tls_status"], row["fqdn"] or ""))
+    return {
+        "post_quantum": counts[tls_posture.POST_QUANTUM],
+        "classical": counts[tls_posture.CLASSICAL],
+        "unknown": counts[tls_posture.UNKNOWN],
+        "not_ready": not_ready[:LISTED],
+    }
+
+
+# --- this server's own nginx -----------------------------------------------
+
+_NGINX_CACHE: Dict[str, object] = {}
+_NGINX_TTL = 3600.0
+_LIBRARY = re.compile(r"(OpenSSL|LibreSSL) (\d+)\.(\d+)(?:\.(\d+))?")
+
+
+def library_capable(name: str, major: int, minor: int) -> bool:
+    """OpenSSL 3.5+ or LibreSSL 4.3+ can negotiate X25519MLKEM768."""
+    if name == "OpenSSL":
+        return (major, minor) >= (3, 5)
+    return (major, minor) >= (4, 3)
+
+
+def parse_nginx_v(text: str) -> Optional[Dict]:
+    """The TLS library nginx runs with, from ``nginx -V``."""
+    running = re.search(r"running with ((?:OpenSSL|LibreSSL) [\d.]+)", text)
+    found = _LIBRARY.search(running.group(1) if running else text)
+    if not found:
+        return None
+    name, major, minor = found.group(1), int(found.group(2)), int(found.group(3))
+    return {
+        "library": found.group(0),
+        "capable": library_capable(name, major, minor),
+    }
+
+
+def server_nginx() -> Optional[Dict]:
+    """``{"library", "capable"}`` for this host's nginx, or None (no nginx
+    here -- a development server, or nginx on another machine).  Cached."""
+    cached = _NGINX_CACHE.get("value")
+    if cached is not None and time.monotonic() - _NGINX_CACHE["at"] < _NGINX_TTL:
+        return cached or None
+    value: Dict = {}
+    binary = shutil.which("nginx") or next(
+        (
+            path
+            for path in (
+                "/usr/sbin/nginx",
+                "/usr/local/sbin/nginx",
+                "/usr/pkg/sbin/nginx",
+            )
+            if os.path.exists(path)
+        ),
+        None,
+    )
+    if binary:
+        try:
+            # A fixed argv (nginx -V), no shell.
+            done = subprocess.run(  # nosec B603
+                [binary, "-V"], capture_output=True, text=True, timeout=10, check=False
+            )
+            value = parse_nginx_v(done.stderr + done.stdout) or {}
+        except (OSError, subprocess.SubprocessError) as error:
+            logger.debug("Post-quantum: nginx -V failed: %s", error)
+    _NGINX_CACHE.update(value=value, at=time.monotonic())
+    return value or None
+
+
+def summary() -> Dict:
+    """Everything the banner and the settings card show."""
+    hosts = fleet()
+    nginx = server_nginx()
+    left_out = settings_service.get_setting(LEFT_OUT_SETTING) or []
+    return {
+        "required": required(),
+        "hosts": hosts,
+        "server_tls_library": nginx["library"] if nginx else None,
+        "server_capable": nginx["capable"] if nginx else None,
+        "left_out": left_out if required() else [],
+    }
+
+
+def set_required(on: bool, left_out: Optional[List[Dict]] = None) -> None:
+    """Store the setting and move the flag file with it.  The file is written
+    first: a setting nginx cannot see would be a lie on the settings page."""
+    write_flag(on)
+    settings_service.set_setting(SETTING, bool(on))
+    settings_service.set_setting(LEFT_OUT_SETTING, list(left_out or []) if on else [])

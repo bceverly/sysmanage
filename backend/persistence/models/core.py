@@ -272,6 +272,10 @@ class Host(Base):
     # (JSON, from the heartbeat): the Updates page's "Waiting" pill.
     agent_activity = Column(Text, nullable=True)
     agent_activity_at = Column(DateTime, nullable=True)
+    # Post-quantum (28.18): the key exchange nginx negotiated on the agent's
+    # connection, as the agent relays it, and the agent's TLS library.
+    tls_group = Column(String(64), nullable=True)
+    tls_library = Column(String(128), nullable=True)
 
     # Agent privilege status
     is_agent_privileged = Column(Boolean, nullable=True, default=False)

@@ -1895,6 +1895,15 @@
             "presenting": "Presentado",
             "presentingTip": "Este host presenta un certificado de cliente válido."
         },
+        "keyExchange": {
+            "classical": "Clásico",
+            "classicalTip": "Este host se conecta solo con intercambio de claves clásico: el tráfico grabado hoy podría descifrarlo un futuro ordenador cuántico. Su biblioteca TLS es demasiado antigua.",
+            "column": "Intercambio de claves",
+            "postQuantum": "Poscuántico",
+            "postQuantumTip": "Este host se conecta con intercambio de claves poscuántico: su tráfico no puede grabarse ahora y descifrarse más tarde.",
+            "unknown": "Desconocido",
+            "unknownTip": "Aún no informado: el agente lo informa en cuanto se actualiza."
+        },
         "childHostFilter": "Filtro de host hijo",
         "childHostOf": "Host hijo de {{parent}}",
         "childHostsOnly": "Solo hosts hijos",
@@ -7284,5 +7293,37 @@
         "start": "Describa su instalación",
         "title": "Aún no tiene un modelo de amenaza",
         "userText": "SysManage no sabe a qué se enfrenta su instalación, por lo que no se evalúan sus comprobaciones de postura. Pida a un administrador que responda el cuestionario del modelo de amenaza en la página del Asesor."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Clásicos: {{classical}}. Sin informar: {{unknown}}. Su tráfico podría grabarse hoy y descifrarlo un futuro ordenador cuántico. Actualice sus agentes mientras aún puedan conectarse; la columna Intercambio de claves de la lista de hosts muestra cuáles son.",
+            "classicalTitle": "Algunos hosts no usan intercambio de claves poscuántico",
+            "readyAction": "Rechazar conexiones clásicas",
+            "readyText": "Todo está en orden. Rechace ahora las conexiones clásicas para que ningún host pueda volver a ellas.",
+            "readyTitle": "Todos los hosts usan intercambio de claves poscuántico",
+            "serverText": "Su nginx usa {{library}}, así que cada conexión usa intercambio de claves clásico, que un futuro ordenador cuántico podría descifrar a partir del tráfico grabado. Actualice el sistema operativo del servidor o nginx a uno con OpenSSL 3.5 o posterior (o LibreSSL 4.3 o posterior).",
+            "serverTitle": "Este servidor no puede ofrecer intercambio de claves poscuántico",
+            "showHosts": "Mostrar hosts"
+        },
+        "card": {
+            "adminOnly": "Solo un administrador puede cambiar esta configuración.",
+            "allow": "Permitir conexiones clásicas",
+            "browser": "Su navegador:",
+            "browserClassical": "clásico ({{group}}): use un navegador actual para cambiar esta configuración",
+            "browserPq": "poscuántico ({{group}})",
+            "browserRefused": "Su navegador se conectó con intercambio de claves clásico, así que este servidor no aceptará el cambio desde él. Use un navegador actual.",
+            "browserUnknown": "sin informar (no hay nginx delante de este servidor)",
+            "counts": "Hosts vistos en los últimos 7 días: poscuánticos {{pq}}, clásicos {{classical}}, sin informar {{unknown}}.",
+            "intro": "El tráfico grabado hoy puede descifrarse en cuanto exista un ordenador cuántico grande, salvo que su intercambio de claves fuera poscuántico. Rechazar las conexiones clásicas hace que todos los agentes usen intercambio de claves poscuántico; un agente que no pueda hacerlo se rechaza con un motivo que indica qué actualizar.",
+            "leftOut": "Excluidos al rechazar las conexiones clásicas. Aparecen como caídos hasta que sus agentes se actualicen a mano; permitir de nuevo las conexiones clásicas los readmite:",
+            "loadError": "No se pudo cargar la configuración poscuántica.",
+            "notReady": "Aún no poscuánticos:",
+            "requireAnyway": "Rechazarlos de todos modos",
+            "saveError": "No se pudo cambiar la configuración.",
+            "server": "nginx de este servidor: {{library}}",
+            "statusAllowed": "Las conexiones clásicas están permitidas.",
+            "statusRequired": "Las conexiones clásicas se rechazan.",
+            "title": "Intercambio de claves poscuántico"
+        }
     }
 }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1127,6 +1127,41 @@ msgstr ""
 
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
 msgstr ""
 
 #: backend/api/openbao.py:58
@@ -2942,52 +2977,52 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr ""
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr ""
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
 msgstr ""
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr ""
 

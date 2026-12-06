@@ -42,6 +42,25 @@ export function certificateStatus(t: TFunction, status: string):
     }
 }
 
+/** tls_status from GET /hosts (28.18) -> label, tooltip and color.  Literal
+ *  t() calls, so the i18n checks can see every key. */
+export function keyExchangeStatus(t: TFunction, status: string | undefined):
+    { label: string; tip: string; color: ChipColor } | null {
+    switch (status) {
+        case 'post_quantum':
+            return { label: t('hosts.keyExchange.postQuantum', 'Post-quantum'),
+                tip: t('hosts.keyExchange.postQuantumTip', 'This host connects with post-quantum key exchange: its traffic cannot be recorded now and decrypted later.'), color: 'success' };
+        case 'classical':
+            return { label: t('hosts.keyExchange.classical', 'Classical'),
+                tip: t('hosts.keyExchange.classicalTip', 'This host connects with classical key exchange only: traffic recorded today could be decrypted by a future quantum computer. Its TLS library is too old.'), color: 'warning' };
+        case 'unknown':
+            return { label: t('hosts.keyExchange.unknown', 'Unknown'),
+                tip: t('hosts.keyExchange.unknownTip', 'Not reported yet: the agent reports it once it is updated.'), color: 'default' };
+        default:
+            return null;
+    }
+}
+
 /** The up/down chip.  A host lost during its own agent upgrade (2026-11-15)
  *  says so instead of a bare "down": nothing on the server can bring it back. */
 function statusChip(t: TFunction, row: SysManageHost, displayStatus: string, diffMinutes: number) {
@@ -293,6 +312,25 @@ export function buildHostColumns({
                 return (
                     <Chip label={status.label} title={status.tip} color={status.color}
                         size="small" variant="outlined" />
+                );
+            }
+        },
+        {
+            // Post-quantum (28.18): who would be refused once SysManage
+            // requires post-quantum key exchange on the agent connection.
+            field: 'tls_status',
+            headerName: t('hosts.keyExchange.column', 'Key exchange'),
+            width: 130,
+            renderCell: (params) => {
+                const status = keyExchangeStatus(t, params.value as string);
+                if (!status || params.row.approval_status !== 'approved') {
+                    return null;
+                }
+                const detail = [params.row.tls_group, params.row.tls_library].filter(Boolean).join(', ');
+                return (
+                    <Chip label={status.label} title={detail ? `${status.tip} (${detail})` : status.tip}
+                        color={status.color} size="small" variant="outlined"
+                        data-testid="key-exchange-chip" />
                 );
             }
         },

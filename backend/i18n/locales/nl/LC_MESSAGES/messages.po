@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "Language: nl\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1162,6 +1162,55 @@ msgstr ""
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
 msgstr "Onverwachte fout bij controleren Graylog status"
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr ""
+"Alleen een beheerder kan wijzigen hoe SysManage klassieke verbindingen "
+"behandelt."
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+"SysManage kon %s niet schrijven, dus nginx kan de instelling niet afdwingen. "
+"Controleer of de SysManage-service naar die map mag schrijven."
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+"De nginx van deze server gebruikt %s, dat geen post-kwantum "
+"sleuteluitwisseling kan aanbieden. Werk eerst het besturingssysteem van de "
+"server of nginx bij naar een versie met OpenSSL 3.5 of later (of LibreSSL "
+"4.3 of later)."
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+"Nog geen enkele host heeft verbinding gemaakt met post-kwantum "
+"sleuteluitwisseling, dus SysManage kan niet vaststellen of deze server die "
+"aanbiedt. Werk eerst een agent bij en wacht tot die het meldt."
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
+msgstr ""
+"%d host(s) maken nog verbinding met klassieke sleuteluitwisseling of melden "
+"die niet. Als klassieke verbindingen nu worden geweigerd, zijn ze afgesloten "
+"tot hun agents met de hand zijn bijgewerkt."
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3098,29 +3147,29 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "Distributie verwijderd"
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr "Agentverificatie mislukt: ongeldig host-token"
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr "Host met token is niet geregistreerd. Registreer opnieuw."
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Agentverificatie mislukt: ongeldige host-ID"
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "Host met ID %s is niet geregistreerd. Registreer opnieuw."
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "Agentsessie geweigerd: deze heeft niet bewezen dat het deze host is"
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3129,24 +3178,24 @@ msgstr ""
 "geïnstalleerd, verwijder hem dan uit SysManage en keur de nieuwe registratie "
 "goed."
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "Agentsessie geweigerd: clientcertificaat %s"
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "Hostregistratie in afwachting van goedkeuring"
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr "Host automatisch goedgekeurd via het aanmaken van een kind-host"
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr "Agent geregistreerd en verbinding tot stand gebracht"
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr "Fout bij verwerken van hartslag"
 
@@ -4875,7 +4924,9 @@ msgstr "Deze host kan nog geen back-ups uitvoeren (%s)"
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
-msgstr "Het back-updoel van deze host gebruikt restate-proxy, dat nog niet is ingesteld: kies de opslaghost waarop restate-proxy draait"
+msgstr ""
+"Het back-updoel van deze host gebruikt restate-proxy, dat nog niet is "
+"ingesteld: kies de opslaghost waarop restate-proxy draait"
 
 #: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"

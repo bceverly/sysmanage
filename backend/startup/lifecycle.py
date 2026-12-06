@@ -160,6 +160,11 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.warning("Could not apply DB logging settings: %s", exc)
 
+        # Post-quantum (28.18): nginx's flag file follows the stored setting.
+        from backend.services import post_quantum  # noqa: PLC0415
+
+        post_quantum.reconcile()
+
         # Startup: Initialize Pro+ license service
         logger.info("=== LICENSE SERVICE INITIALIZATION ===")
         logger.info("About to initialize license service")

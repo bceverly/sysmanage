@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-05 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 10:30-0500\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -1168,6 +1168,52 @@ msgstr ""
 #: backend/api/graylog_integration.py:556
 msgid "Unexpected error checking Graylog health"
 msgstr "Graylogヘルスチェック中に予期しないエラーが発生しました"
+
+#: backend/api/post_quantum_settings.py:90
+msgid ""
+"Only an administrator can change how SysManage treats classical connections."
+msgstr "SysManage が従来型の接続をどう扱うかを変更できるのは管理者だけです。"
+
+#: backend/api/post_quantum_settings.py:102
+#, python-format
+msgid ""
+"SysManage could not write %s, so nginx cannot enforce the setting. Check "
+"that the SysManage service can write to that directory."
+msgstr ""
+"SysManage は %s を書き込めなかったため、nginx はこの設定を適用できません。"
+"SysManage サービスがそのディレクトリに書き込めることを確認してください。"
+
+#: backend/api/post_quantum_settings.py:125
+#, python-format
+msgid ""
+"This server's nginx uses %s, which cannot offer post-quantum key exchange. "
+"Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or "
+"later (or LibreSSL 4.3 or later) first."
+msgstr ""
+"このサーバーの nginx は %s を使用しており、ポスト量子鍵交換を提供できません。"
+"まずサーバーのオペレーティングシステムまたは nginx を、OpenSSL 3.5 以降 (また"
+"は LibreSSL 4.3 以降) を使うものに更新してください。"
+
+#: backend/api/post_quantum_settings.py:133
+msgid ""
+"No host has connected with post-quantum key exchange yet, so SysManage "
+"cannot tell that this server offers it. Upgrade an agent and wait for it to "
+"report first."
+msgstr ""
+"ポスト量子鍵交換で接続したホストがまだないため、SysManage はこのサーバーがそ"
+"れを提供しているか判断できません。まずエージェントを更新し、報告されるまで"
+"待ってください。"
+
+#: backend/api/post_quantum_settings.py:140
+#, python-format
+msgid ""
+"%d host(s) still connect with classical key exchange or do not report it. "
+"Refusing classical connections now cuts them off until their agents are "
+"upgraded by hand."
+msgstr ""
+"%d 台のホストがまだ従来型の鍵交換で接続しているか、報告していません。今すぐ従"
+"来型の接続を拒否すると、エージェントを手動で更新するまでそれらのホストは切断"
+"されます。"
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3088,31 +3134,31 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "ディストリビューションが削除されました"
 
-#: backend/api/message_handlers_core.py:67
+#: backend/api/message_handlers_core.py:68
 msgid "Agent authentication failed: invalid host token"
 msgstr "Agent 認証に失敗しました：無効なホストトークン"
 
-#: backend/api/message_handlers_core.py:76
+#: backend/api/message_handlers_core.py:77
 msgid "Host with token is not registered. Please re-register."
 msgstr "トークンを使用したホストの登録がありません。再登録をお願いします。"
 
-#: backend/api/message_handlers_core.py:97
+#: backend/api/message_handlers_core.py:98
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Agent 認証に失敗しました：無効なホスト ID"
 
-#: backend/api/message_handlers_core.py:106
+#: backend/api/message_handlers_core.py:107
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "ID %s のホストは登録されていません。再登録をお願いします。"
 
-#: backend/api/message_handlers_core.py:162
+#: backend/api/message_handlers_core.py:163
 msgid "Agent session refused: it did not prove it is this host"
 msgstr ""
 "エージェント セッションを拒否しました: このホストであることを証明しませんでし"
 "た"
 
-#: backend/api/message_handlers_core.py:176
+#: backend/api/message_handlers_core.py:177
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3120,24 +3166,24 @@ msgstr ""
 "このエージェントは、このホストであることを証明しませんでした。ホストを再イン"
 "ストールした場合は、SysManage から削除し、新しい登録を承認してください。"
 
-#: backend/api/message_handlers_core.py:205
+#: backend/api/message_handlers_core.py:206
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "エージェントセッションを拒否しました: クライアント証明書 %s"
 
-#: backend/api/message_handlers_core.py:357 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
 msgid "Host registration pending approval"
 msgstr "ホスト登録が承認待ちです"
 
-#: backend/api/message_handlers_core.py:471
+#: backend/api/message_handlers_core.py:472
 msgid "Host auto-approved via child host creation"
 msgstr "ホストは自動的に承認されました（子ホスト作成時）"
 
-#: backend/api/message_handlers_core.py:595
+#: backend/api/message_handlers_core.py:596
 msgid "Agent registered and connected successfully"
 msgstr "Agent の登録と接続に成功しました"
 
-#: backend/api/message_handlers_core.py:986
+#: backend/api/message_handlers_core.py:988
 msgid "Failed to process heartbeat"
 msgstr "ハートビートの処理に失敗しました"
 
@@ -4868,7 +4914,9 @@ msgstr "このホストはまだバックアップを実行できません（%s�
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
-msgstr "このホストのバックアップターゲットは restate-proxy を使用しますが、まだ設定されていません: restate-proxy を実行するストレージホストを選択してください"
+msgstr ""
+"このホストのバックアップターゲットは restate-proxy を使用しますが、まだ設定さ"
+"れていません: restate-proxy を実行するストレージホストを選択してください"
 
 #: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"

@@ -1,0 +1,69 @@
+// Copyright (c) 2024-2026 Bryan Everly
+// Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+// See the LICENSE file in the project root for the full terms.
+
+// Post-quantum key exchange (28.18): where the fleet stands, and the switch
+// that refuses classical connections.  Installation-wide.
+
+import axiosInstance from './api';
+
+export interface PostQuantumHost {
+  id: string;
+  fqdn?: string | null;
+  tls_status: 'classical' | 'unknown' | 'post_quantum';
+  tls_group?: string | null;
+  tls_library?: string | null;
+  tenant_id?: string | null;
+}
+
+export interface PostQuantumStatus {
+  required: boolean;
+  hosts: {
+    post_quantum: number;
+    classical: number;
+    unknown: number;
+    not_ready: PostQuantumHost[];
+  };
+  server_tls_library?: string | null;
+  server_capable?: boolean | null;
+  left_out: PostQuantumHost[];
+  can_change: boolean;
+}
+
+export interface PostQuantumView {
+  status: PostQuantumStatus;
+  /** The key exchange THIS browser's connection negotiated, as nginx tells
+   *  it; null with no nginx in front (a development server). */
+  browserGroup: string | null;
+}
+
+const PATH = '/api/v1/security/post-quantum';
+export const GROUP_HEADER = 'x-sysmanage-tls-group';
+
+/** A hybrid ML-KEM group, by name or by IANA codepoint. */
+export const isPostQuantumGroup = (group?: string | null): boolean => {
+  if (!group) return false;
+  const value = group.trim().toLowerCase();
+  return value.includes('mlkem') || ['0x11eb', '0x11ec', '0x11ed'].includes(value);
+};
+
+const view = (response: { data: PostQuantumStatus; headers?: Record<string, unknown> }): PostQuantumView => {
+  const header = response.headers?.[GROUP_HEADER];
+  return { status: response.data, browserGroup: typeof header === 'string' && header ? header : null };
+};
+
+export const postQuantumService = {
+  async get(): Promise<PostQuantumView> {
+    return view(await axiosInstance.get<PostQuantumStatus>(PATH));
+  },
+
+  /** 409 ``hosts_not_ready`` until confirmed with ``force``; nginx answers
+   *  426 when this browser's own connection is classical. */
+  async require(force = false): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/require`, { force }));
+  },
+
+  async allow(): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/allow`));
+  },
+};

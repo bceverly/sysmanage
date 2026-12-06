@@ -51,7 +51,7 @@ from backend.i18n import _
 from backend.persistence import db, models
 from backend.security import agent_identity, agent_mtls
 from backend.security.roles import SecurityRoles
-from backend.services import disk_space, reboot_context
+from backend.services import disk_space, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
@@ -520,6 +520,7 @@ def _get_all_hosts_sync(tenant_id=None):
                 "status": host.status,
                 "approval_status": host.approval_status,
                 "certificate_status": agent_mtls.certificate_status(host),
+                **tls_posture.fields(host),  # post-quantum or not (28.18)
                 "held_commands": held.get(str(host.id), 0),
                 **_hardware_fields(host),
                 **agent_self_update_loss.fields(lost.get(host.id)),
@@ -534,7 +535,6 @@ def _get_all_hosts_sync(tenant_id=None):
                     host, "script_approval_required", False
                 ),
                 "enabled_shells": getattr(host, "enabled_shells", None),
-                # Include parent host ID for child host filtering
                 "parent_host_id": (
                     str(getattr(host, "parent_host_id", None))
                     if getattr(host, "parent_host_id", None)

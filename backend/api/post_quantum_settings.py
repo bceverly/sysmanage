@@ -1,0 +1,167 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+"""Post-quantum key exchange: where the fleet stands, and the switch (28.18).
+
+``GET  /api/security/post-quantum``          -- the banner and settings card.
+``POST /api/security/post-quantum/require``  -- refuse classical connections.
+``POST /api/security/post-quantum/allow``    -- allow them again.
+
+Installation-wide: one nginx serves every tenant.  Changing it takes an
+administrator.  Turning the requirement on is refused
+
+- by nginx itself, from a browser whose own connection is classical (the
+  package-written include gates ``/require``), so an admin cannot lock
+  themselves out -- ``/allow`` is never gated;
+- here, until a host has connected post-quantum (proof that this server's
+  nginx can) or when this server's nginx is known not to;
+- here, while hosts are not ready, unless ``force``: they are then listed on
+  the settings page, because once refused they look merely "down".
+"""
+
+from typing import List, Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import sessionmaker
+
+from backend.api.user import _is_administrator
+from backend.auth.auth_bearer import JWTBearer, get_current_user
+from backend.i18n import _
+from backend.persistence import db as db_module
+from backend.services import post_quantum
+from backend.utils.verbosity_logger import get_logger
+
+logger = get_logger("backend.api.post_quantum_settings")
+
+router = APIRouter()
+
+
+class HostRef(BaseModel):
+    id: str
+    fqdn: Optional[str] = None
+    tls_status: str
+    tls_group: Optional[str] = None
+    tls_library: Optional[str] = None
+    tenant_id: Optional[str] = None
+
+
+class FleetCounts(BaseModel):
+    post_quantum: int
+    classical: int
+    unknown: int
+    not_ready: List[HostRef]
+
+
+class PostQuantumStatus(BaseModel):
+    required: bool
+    hosts: FleetCounts
+    server_tls_library: Optional[str] = None
+    server_capable: Optional[bool] = None
+    left_out: List[HostRef]
+    can_change: bool
+
+
+class RequireRequest(BaseModel):
+    force: bool = False
+
+
+def _admin(user: str) -> bool:
+    with sessionmaker(bind=db_module.get_engine())() as session:
+        return _is_administrator(session, user)
+
+
+def _status(user: str) -> PostQuantumStatus:
+    return PostQuantumStatus(**post_quantum.summary(), can_change=_admin(user))
+
+
+def _refuse(status: int, code: str, message: str, **extra) -> HTTPException:
+    return HTTPException(
+        status_code=status, detail={"code": code, "message": message, **extra}
+    )
+
+
+def _require_admin(user: str) -> None:
+    if not _admin(user):
+        raise _refuse(
+            403,
+            "admin_required",
+            _(
+                "Only an administrator can change how SysManage treats classical connections."
+            ),
+        )
+
+
+def _apply(on: bool, user: str, left_out=None) -> None:
+    try:
+        post_quantum.set_required(on, left_out)
+    except OSError as error:
+        logger.error(
+            "Post-quantum: could not write %s: %s", post_quantum.flag_path(), error
+        )
+        raise _refuse(
+            500,
+            "flag_not_written",
+            _(
+                "SysManage could not write %s, so nginx cannot enforce the setting. Check that the SysManage service can write to that directory."
+            )
+            % post_quantum.flag_path(),
+        ) from error
+    logger.info(
+        "Post-quantum key exchange %s by %s", "required" if on else "allowed", user
+    )
+
+
+@router.get("/security/post-quantum", dependencies=[Depends(JWTBearer())])
+def get_post_quantum(user: str = Depends(get_current_user)) -> PostQuantumStatus:
+    """Where the fleet stands, and whether classical connections are refused."""
+    return _status(user)
+
+
+@router.post("/security/post-quantum/require", dependencies=[Depends(JWTBearer())])
+def require_post_quantum(
+    payload: RequireRequest, user: str = Depends(get_current_user)
+) -> PostQuantumStatus:
+    """Refuse classical connections from now on."""
+    _require_admin(user)
+    summary = post_quantum.summary()
+    if summary["server_capable"] is False:
+        raise _refuse(
+            409,
+            "server_not_capable",
+            _(
+                "This server's nginx uses %s, which cannot offer post-quantum key exchange. Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or later (or LibreSSL 4.3 or later) first."
+            )
+            % summary["server_tls_library"],
+        )
+    hosts = summary["hosts"]
+    if not hosts["post_quantum"]:
+        raise _refuse(
+            409,
+            "no_post_quantum_host",
+            _(
+                "No host has connected with post-quantum key exchange yet, so SysManage cannot tell that this server offers it. Upgrade an agent and wait for it to report first."
+            ),
+        )
+    waiting = hosts["classical"] + hosts["unknown"]
+    if waiting and not payload.force:
+        raise _refuse(
+            409,
+            "hosts_not_ready",
+            _(
+                "%d host(s) still connect with classical key exchange or do not report it. Refusing classical connections now cuts them off until their agents are upgraded by hand."
+            )
+            % waiting,
+            count=waiting,
+        )
+    _apply(True, user, hosts["not_ready"] if waiting else [])
+    return _status(user)
+
+
+@router.post("/security/post-quantum/allow", dependencies=[Depends(JWTBearer())])
+def allow_classical(user: str = Depends(get_current_user)) -> PostQuantumStatus:
+    """Allow classical connections again (readmits the hosts left out)."""
+    _require_admin(user)
+    _apply(False, user)
+    return _status(user)

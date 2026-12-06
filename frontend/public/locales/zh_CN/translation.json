@@ -1895,6 +1895,15 @@
             "presenting": "已提供",
             "presentingTip": "此主机提供了有效的客户端证书。"
         },
+        "keyExchange": {
+            "classical": "传统",
+            "classicalTip": "此主机仅使用传统密钥交换进行连接：今天记录的流量可能被未来的量子计算机解密。其 TLS 库过旧。",
+            "column": "密钥交换",
+            "postQuantum": "后量子",
+            "postQuantumTip": "此主机使用后量子密钥交换进行连接：其流量无法被现在记录、日后解密。",
+            "unknown": "未知",
+            "unknownTip": "尚未报告：代理更新后会报告。"
+        },
         "childHostFilter": "子主机筛选器",
         "childHostOf": "{{parent}}的子主机",
         "childHostsOnly": "仅子主机",
@@ -7284,5 +7293,37 @@
         "start": "描述您的安装环境",
         "title": "还没有威胁模型",
         "userText": "SysManage 不知道您的安装环境面临哪些威胁，因此不会评估其姿态检查。请管理员在“顾问”页面回答威胁模型问卷。"
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "传统：{{classical}}。未报告：{{unknown}}。它们的流量可能今天被录下，并被未来的量子计算机解密。请趁它们仍能连接时升级其代理；主机列表中的“密钥交换”列会显示是哪些主机。",
+            "classicalTitle": "部分主机未使用后量子密钥交换",
+            "readyAction": "拒绝传统连接",
+            "readyText": "一切正常。现在就拒绝传统连接，使任何主机都无法退回使用它们。",
+            "readyTitle": "所有主机都使用后量子密钥交换",
+            "serverText": "其 nginx 使用 {{library}}，因此每个连接都使用传统密钥交换，未来的量子计算机可能会解密录下的流量。请将服务器的操作系统或 nginx 升级到使用 OpenSSL 3.5 或更高版本（或 LibreSSL 4.3 或更高版本）的版本。",
+            "serverTitle": "此服务器无法提供后量子密钥交换",
+            "showHosts": "显示主机"
+        },
+        "card": {
+            "adminOnly": "只有管理员可以更改此设置。",
+            "allow": "允许传统连接",
+            "browser": "您的浏览器：",
+            "browserClassical": "传统（{{group}}）：请使用最新的浏览器更改此设置",
+            "browserPq": "后量子（{{group}}）",
+            "browserRefused": "您的浏览器使用传统密钥交换进行连接，因此此服务器不会接受来自它的更改。请使用最新的浏览器。",
+            "browserUnknown": "未报告（此服务器前面没有 nginx）",
+            "counts": "最近 7 天内出现的主机：后量子 {{pq}}，传统 {{classical}}，未报告 {{unknown}}。",
+            "intro": "今天录下的流量在大型量子计算机出现后即可被解密，除非其密钥交换是后量子的。拒绝传统连接会使每个代理都使用后量子密钥交换；无法做到的代理会被拒绝，并说明需要升级什么。",
+            "leftOut": "拒绝传统连接时被排除的主机。在手动升级其代理之前，它们看起来处于离线状态；重新允许传统连接即可让它们重新接入：",
+            "loadError": "无法加载后量子设置。",
+            "notReady": "尚未使用后量子：",
+            "requireAnyway": "仍然拒绝",
+            "saveError": "无法更改该设置。",
+            "server": "此服务器的 nginx：{{library}}",
+            "statusAllowed": "传统连接已被允许。",
+            "statusRequired": "传统连接已被拒绝。",
+            "title": "后量子密钥交换"
+        }
     }
 }

@@ -1895,6 +1895,15 @@
             "presenting": "Aangeboden",
             "presentingTip": "Deze host biedt een geldig clientcertificaat aan."
         },
+        "keyExchange": {
+            "classical": "Klassiek",
+            "classicalTip": "Deze host maakt alleen verbinding met klassieke sleuteluitwisseling: vandaag opgenomen verkeer kan door een toekomstige kwantumcomputer worden ontsleuteld. De TLS-bibliotheek is te oud.",
+            "column": "Sleuteluitwisseling",
+            "postQuantum": "Post-kwantum",
+            "postQuantumTip": "Deze host maakt verbinding met post-kwantum sleuteluitwisseling: het verkeer kan niet nu worden opgenomen en later worden ontsleuteld.",
+            "unknown": "Onbekend",
+            "unknownTip": "Nog niet gemeld: de agent meldt het zodra hij is bijgewerkt."
+        },
         "childHostFilter": "Onderliggende host filter",
         "childHostOf": "Onderliggende host van {{parent}}",
         "childHostsOnly": "Alleen onderliggende hosts",
@@ -7284,5 +7293,37 @@
         "start": "Beschrijf uw installatie",
         "title": "Er is nog geen bedreigingsmodel",
         "userText": "SysManage kent de risico's waar uw installatie mee te maken heeft niet, dus kunnen zijn beveiligingscontroles niet worden geëvalueerd. Vraag een beheerder om het bedreigingsmodelformulier op de Adviseurpagina in te vullen."
+    },
+    "postQuantum": {
+        "banner": {
+            "classicalText": "Klassiek: {{classical}}. Geen melding: {{unknown}}. Hun verkeer kan vandaag worden opgenomen en door een toekomstige kwantumcomputer worden ontsleuteld. Werk hun agents bij zolang ze nog verbinding kunnen maken; de kolom Sleuteluitwisseling in de hostlijst toont welke het zijn.",
+            "classicalTitle": "Sommige hosts gebruiken geen post-kwantum sleuteluitwisseling",
+            "readyAction": "Klassieke verbindingen weigeren",
+            "readyText": "Alles ziet er goed uit. Weiger nu klassieke verbindingen, zodat geen host daarop kan terugvallen.",
+            "readyTitle": "Elke host gebruikt post-kwantum sleuteluitwisseling",
+            "serverText": "De nginx ervan gebruikt {{library}}, dus elke verbinding gebruikt klassieke sleuteluitwisseling, die een toekomstige kwantumcomputer uit opgenomen verkeer zou kunnen ontsleutelen. Werk het besturingssysteem van de server of nginx bij naar een versie met OpenSSL 3.5 of later (of LibreSSL 4.3 of later).",
+            "serverTitle": "Deze server kan geen post-kwantum sleuteluitwisseling aanbieden",
+            "showHosts": "Hosts tonen"
+        },
+        "card": {
+            "adminOnly": "Alleen een beheerder kan deze instelling wijzigen.",
+            "allow": "Klassieke verbindingen toestaan",
+            "browser": "Uw browser:",
+            "browserClassical": "klassiek ({{group}}): gebruik een actuele browser om deze instelling te wijzigen",
+            "browserPq": "post-kwantum ({{group}})",
+            "browserRefused": "Uw browser maakte verbinding met klassieke sleuteluitwisseling, dus deze server accepteert de wijziging daarvan niet. Gebruik een actuele browser.",
+            "browserUnknown": "niet gemeld (er staat geen nginx voor deze server)",
+            "counts": "Hosts gezien in de laatste 7 dagen: post-kwantum {{pq}}, klassiek {{classical}}, geen melding {{unknown}}.",
+            "intro": "Vandaag opgenomen verkeer kan worden ontsleuteld zodra er een grote kwantumcomputer bestaat, tenzij de sleuteluitwisseling post-kwantum was. Door klassieke verbindingen te weigeren gebruikt elke agent post-kwantum sleuteluitwisseling; een agent die dat niet kan, wordt geweigerd met een reden die zegt wat er moet worden bijgewerkt.",
+            "leftOut": "Buitengesloten toen klassieke verbindingen werden geweigerd. Ze lijken offline tot hun agents met de hand zijn bijgewerkt; klassieke verbindingen weer toestaan laat ze weer toe:",
+            "loadError": "De post-kwantuminstellingen konden niet worden geladen.",
+            "notReady": "Nog niet post-kwantum:",
+            "requireAnyway": "Toch weigeren",
+            "saveError": "De instelling kon niet worden gewijzigd.",
+            "server": "nginx van deze server: {{library}}",
+            "statusAllowed": "Klassieke verbindingen zijn toegestaan.",
+            "statusRequired": "Klassieke verbindingen worden geweigerd.",
+            "title": "Post-kwantum sleuteluitwisseling"
+        }
     }
 }
