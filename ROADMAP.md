@@ -698,7 +698,7 @@ the explicit bullet is added to the in-progress and future phases.)
 
 ### Release Versioning
 
-**Current Version:** v3.15.0.0
+**Current Version:** v3.16.0.0
 
 *(Derived from this file, not from git: the Target Release of the first
 phase whose "Phase exit gate" item is still unticked -- the release the phase
