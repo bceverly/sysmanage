@@ -137,9 +137,10 @@ const MigrationCompatBanner: React.FC = () => {
       ref={ref}
       sx={{
         // Sit directly BELOW the fixed navbar (top: var(--security-banner-height),
-        // height ~7rem) instead of over it, at a z-index below the navbar's (1000).
+        // its measured height in --navbar-height) instead of over it, at a
+        // z-index below the navbar's (1000).
         position: 'fixed',
-        top: 'calc(var(--security-banner-height, 0px) + 7rem)',
+        top: 'calc(var(--security-banner-height, 0px) + var(--navbar-height, 7rem))',
         left: 0,
         right: 0,
         zIndex: 999,

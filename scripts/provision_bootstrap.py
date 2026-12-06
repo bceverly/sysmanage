@@ -248,7 +248,7 @@ def _checkout_root_token():
                 if line.startswith("ROOT_TOKEN="):
                     return line.split("=", 1)[1].strip() or None
     except OSError:
-        pass
+        return None  # no source checkout here: the other sources are tried
     return None
 
 

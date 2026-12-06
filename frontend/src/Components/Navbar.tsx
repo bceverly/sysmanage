@@ -19,6 +19,7 @@ import type { AboutServerInfo } from "./AboutDialog";
 import { useFederationLicensed } from "../Services/federation";
 import NotificationBell from "./NotificationBell";
 import { useMenubarFits } from "./useMenubarFits";
+import { useNavbarHeight } from "./useNavbarHeight";
 import {
   getCachedLicense,
   onLicenseChange,
@@ -277,6 +278,7 @@ const Navbar = () => {
   // Measured: the menubar shows only while it fits beside the logo and the
   // toolbar; otherwise the compact menu button and drawer take over.
   const navRef = useRef<HTMLElement>(null);
+  const headerRef = useNavbarHeight();
   const logoRef = useRef<HTMLAnchorElement>(null);
   const menubarRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -432,7 +434,7 @@ const Navbar = () => {
   }
 
   return (
-    <header className="header">
+    <header ref={headerRef} className="header">
       <nav ref={navRef} className={`nav container${menubarFits ? '' : ' nav--compact'}`}>
         <NavLink ref={logoRef} to="/" className="nav__logo" title={t('nav.dashboard', 'Dashboard')}>
           <img src={SysManageLogo} alt={t('nav.logoAlt', 'SysManage')} className="nav__logo-img" />

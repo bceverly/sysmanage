@@ -81,7 +81,7 @@ const ThreatModelBanner: React.FC = () => {
             sx={{
                 // Below the navbar and the migration banner, above the page.
                 position: 'fixed',
-                top: 'calc(var(--security-banner-height, 0px) + 7rem + var(--migration-banner-height, 0px))',
+                top: 'calc(var(--security-banner-height, 0px) + var(--navbar-height, 7rem) + var(--migration-banner-height, 0px))',
                 left: 0,
                 right: 0,
                 zIndex: 998,
