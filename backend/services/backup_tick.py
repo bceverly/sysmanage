@@ -453,6 +453,8 @@ def start_requested(db: Session, actor: str = jobs.SYSTEM_ACTOR) -> int:
 
 def _start_requested_on(db: Session, target, actor: str) -> int:
     """start_requested for one target: each has its own concurrency."""
+    if backup_proxy.proxy_pending(target):
+        return 0  # the requests wait for its proxy address (not set up yet)
     free = max(1, target.max_concurrent or 1) - running_captures(db, target.id)
     started = 0
     for policy in _requested(db, target):
@@ -494,6 +496,8 @@ def configure_now(db: Session) -> None:
     configuration only -- never a capture."""
     db.flush()
     for target in jobs.targets(db):
+        if backup_proxy.proxy_pending(target):
+            continue  # restate-proxy not set up yet: nothing to send
         storage_ready = _eligible(jobs.storage_host(db, target))
         for policy in _target_policies(db, target):
             host = _policy_host(db, policy)
@@ -554,7 +558,15 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
 
 
 def _reconcile_target(db: Session, target, now: datetime) -> int:
-    """One target's share of a pass: its keys, grants and policies."""
+    """One target's share of a pass: its keys, grants and policies.  A
+    target on restate-proxy with no proxy address yet gets nothing: its
+    hosts are sent no job files and no jobs (and never NFS ones instead)
+    until the tenant chooses the storage host that runs restate-proxy; the
+    Backups page shows it as not set up yet."""
+    if backup_proxy.proxy_pending(target):
+        logger.debug("Backup target %s: restate-proxy not set up yet; "
+                     "nothing sent", target.id)  # fmt: skip
+        return 0
     # Keys first, so a rotated key's job files go out on this same pass.
     rotate_keys(db, target, now)
     # restate-proxy (25.5): a host joined, left or was deleted -- re-send the

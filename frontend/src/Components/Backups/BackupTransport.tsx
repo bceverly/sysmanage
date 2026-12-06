@@ -145,14 +145,23 @@ const BackupTransport: React.FC<{
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const proxy = target.transport?.transport === 'proxy';
+    // A proxy target with no proxy address yet: never shown as NFS.
+    const pending = proxy && Boolean(target.transport?.pending);
     const certificate = target.transport?.certificate;
+    const via = () => {
+        if (pending) {
+            return t('backups.transport.viaProxyPending',
+                'restate-proxy (not set up yet: choose the storage host that runs restate-proxy)');
+        }
+        return proxy
+            ? <>{t('backups.transport.viaProxy', 'restate-proxy at')} <code>{target.transport?.url}</code></>
+            : t('backups.transport.viaNfs', 'NFS');
+    };
     return (
         <Typography variant="body2" component="div">
             {t('backups.transport.title', 'How hosts reach the storage')}:{' '}
-            {proxy
-                ? <>{t('backups.transport.viaProxy', 'restate-proxy at')} <code>{target.transport?.url}</code></>
-                : t('backups.transport.viaNfs', 'NFS')}
-            {proxy && !target.transport?.proxy_ca && (
+            {via()}
+            {proxy && !pending && !target.transport?.proxy_ca && (
                 <Typography variant="caption" color="text.secondary" display="block">
                     {certificate
                         ? t('backups.transport.certIssued',

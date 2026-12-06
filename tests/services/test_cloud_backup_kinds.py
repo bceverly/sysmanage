@@ -276,10 +276,12 @@ def test_enable_records_the_other_tools(session, sent):
     with patch("backend.services.agent_capability_service.request_refresh"):
         _result(session, s.nas.id, run, tool_version="1.33.0",
                 tools={"rclone": {"version": "1.76.0", "method": "binary"},
-                       "vdirsyncer": {"reason": "no_python", "message": "x"}})  # fmt: skip
+                       "vdirsyncer": {"reason": "no_python", "message": "x"},
+                       "pyicloud": {"version": "2026.11.2", "method": "venv"}})  # fmt: skip
     overview = views.overview(session)
     assert overview["tools"]["rclone"]["version"] == "1.76.0"
     assert overview["tools"]["vdirsyncer"]["reason"] == "no_python"
+    assert overview["tools"]["pyicloud"]["version"] == "2026.11.2"
 
 
 # --- the schedule -----------------------------------------------------------------

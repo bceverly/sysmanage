@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-04 16:41-0500\n"
+"POT-Creation-Date: 2026-12-05 14:40-0500\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -130,7 +130,7 @@ msgstr "選択したアカウントにアクセス権限がありません"
 #: backend/api/hardware_health.py:231 backend/api/hardware_health.py:409
 #: backend/api/package_cleanup_policies.py:84 backend/api/time_sync.py:66
 #: backend/api/config_mgmt_jobs.py:168 backend/api/malware_policies.py:67
-#: backend/api/posture.py:375 backend/api/backups.py:139
+#: backend/api/posture.py:375 backend/api/backups.py:144
 #: backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
 #: backend/api/machines.py:149 backend/api/package_cleanup.py:113
@@ -252,8 +252,8 @@ msgstr "ホストIDの形式が無効です"
 #: backend/api/malware_policies.py:234 backend/api/updates/report_routes.py:35
 #: backend/api/updates/os_upgrade_routes.py:55
 #: backend/api/updates/query_routes.py:160
-#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:151
-#: backend/api/backups.py:154 backend/api/auto_updates.py:243
+#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:156
+#: backend/api/backups.py:159 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
@@ -343,18 +343,18 @@ msgstr "このサーバーでは利用できません"
 msgid "Cloud backup account not found"
 msgstr "クラウドバックアップのアカウントが見つかりません"
 
-#: backend/api/cloud_backup.py:142 backend/api/backups.py:175
+#: backend/api/cloud_backup.py:142 backend/api/backups.py:180
 #, python-format
 msgid "%s is out of range"
 msgstr "%s が範囲外です"
 
 #: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
-#: backend/api/backups.py:179
+#: backend/api/backups.py:184
 msgid "Interval (hours)"
 msgstr "間隔（時間）"
 
 #: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
-#: backend/api/backups.py:180
+#: backend/api/backups.py:185
 msgid "Window start hour"
 msgstr "時間帯の開始時刻"
 
@@ -447,72 +447,72 @@ msgstr "UUID形式が無効: %s"
 msgid "Role with ID %s does not exist"
 msgstr "役割ID %s は存在しません"
 
-#: backend/api/backups_targets.py:81
+#: backend/api/backups_targets.py:82
 msgid "Host mount point"
 msgstr "ホストのマウントポイント"
 
-#: backend/api/backups_targets.py:82 backend/api/backups_targets.py:127
+#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
 msgid "Storage path"
 msgstr "ストレージパス"
 
-#: backend/api/backups_targets.py:83
+#: backend/api/backups_targets.py:84
 msgid "Concurrent backups"
 msgstr "同時バックアップ数"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:85
 msgid "Days to keep sealed snapshots"
 msgstr "封印したスナップショットの保持日数"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:86
 msgid "Write cache budget"
 msgstr "書き込みキャッシュの上限"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:87
 msgid "Storage space warning"
 msgstr "ストレージ容量の警告"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:88
 msgid "Storage space critical"
 msgstr "ストレージ容量が重大"
 
-#: backend/api/backups_targets.py:91
+#: backend/api/backups_targets.py:92
 msgid "The storage space warning must be below the critical level"
 msgstr "ストレージ容量の警告は重大レベルより低くする必要があります"
 
-#: backend/api/backups_targets.py:93
+#: backend/api/backups_targets.py:94
 msgid "The backup service account is not a valid account name"
 msgstr "バックアップ用サービスアカウントが有効なアカウント名ではありません"
 
-#: backend/api/backups_targets.py:95
+#: backend/api/backups_targets.py:96
 msgid "Unknown seal mode"
 msgstr "不明な封印モードです"
 
-#: backend/api/backups_targets.py:97
+#: backend/api/backups_targets.py:98
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "ZFS スナップショットによる封印にはデータセット名が必要です"
 
-#: backend/api/backups_targets.py:99
+#: backend/api/backups_targets.py:100
 msgid "The ZFS dataset name is not valid"
 msgstr "ZFS データセット名が無効です"
 
-#: backend/api/backups_targets.py:106
+#: backend/api/backups_targets.py:107
 msgid "A storage host needs the storage path"
 msgstr "ストレージホストにはストレージパスが必要です"
 
-#: backend/api/backups_targets.py:123
+#: backend/api/backups_targets.py:124
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr ""
 "btrfs スナップショットによる封印にはスナップショットディレクトリが必要です"
 
-#: backend/api/backups_targets.py:125
+#: backend/api/backups_targets.py:126
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "btrfs スナップショットによる封印にはストレージパスが必要です"
 
-#: backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:129
 msgid "Snapshot directory"
 msgstr "スナップショットディレクトリ"
 
-#: backend/api/backups_targets.py:133
+#: backend/api/backups_targets.py:134
 #, python-format
 msgid ""
 "%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
@@ -521,33 +521,33 @@ msgstr ""
 "%s は単純な絶対パスである必要があります (英字、数字、'_'、'.'、'-'、'/' の"
 "み。末尾に '/' は不可)"
 
-#: backend/api/backups_targets.py:141
+#: backend/api/backups_targets.py:142
 msgid "The snapshot directory must be outside the storage path"
 msgstr "スナップショットディレクトリはストレージパスの外にある必要があります"
 
-#: backend/api/backups_targets.py:257
+#: backend/api/backups_targets.py:263
 msgid "Remove the hosts' backup policies before the target"
 msgstr ""
 "バックアップ先より先に、各ホストのバックアップポリシーを削除してください"
 
-#: backend/api/backups_targets.py:262
+#: backend/api/backups_targets.py:268
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr ""
 "タグポリシーがそのホストをこのターゲットに送っています。先にそのポリシーを変"
 "更してください"
 
-#: backend/api/backups_targets.py:267
+#: backend/api/backups_targets.py:273
 msgid "Make another target the default before deleting this one"
 msgstr "このターゲットを削除する前に、別のターゲットをデフォルトにしてください"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:279
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
 "別のターゲットがこのターゲットへオフサイトコピーしています。先にそのオフサイ"
 "トコピーを停止してください"
 
-#: backend/api/backups_targets.py:369
+#: backend/api/backups_targets.py:375
 msgid "This move is no longer under way"
 msgstr "この移動はもはや進行中ではありません"
 
@@ -3409,32 +3409,32 @@ msgstr ""
 "このタグポリシーはフェデレーションコントローラーが管理しています。変更はコン"
 "トローラーで行ってください"
 
-#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:67
-#: backend/api/backups_retention.py:103
+#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:71
+#: backend/api/backups_retention.py:112
 #, python-format
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s は 0 から %(max)d までの整数にしてください"
 
-#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:180
+#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:180
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
 msgstr "先にバックアップ先を設定してください"
 
-#: backend/api/backups_tag_policies.py:230
-#: backend/api/backups_tag_policies.py:265
+#: backend/api/backups_tag_policies.py:232
+#: backend/api/backups_tag_policies.py:267
 msgid "A tag policy has that name"
 msgstr "その名前のタグポリシーはすでにあります"
 
-#: backend/api/backups_tag_policies.py:316
+#: backend/api/backups_tag_policies.py:318
 msgid "This host has no backup policy"
 msgstr "このホストにはバックアップポリシーがありません"
 
-#: backend/api/backups_tag_policies.py:317
+#: backend/api/backups_tag_policies.py:319
 msgid "This host already follows its tag policy"
 msgstr "このホストはすでにタグポリシーに従っています"
 
-#: backend/api/backups_tag_policies.py:319
+#: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr "このホストに適用されるタグポリシーがないため、切り替え先がありません"
 
@@ -4788,28 +4788,28 @@ msgid "KVM network list requested. Results will be returned shortly."
 msgstr ""
 "KVMネットワーク一覧がリクエストされました。まもなく結果が表示されます。"
 
-#: backend/api/backups.py:170
+#: backend/api/backups.py:175
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr "%s は '..' を含まない絶対パスである必要があります"
 
-#: backend/api/backups.py:181
+#: backend/api/backups.py:186
 msgid "Snapshots to keep"
 msgstr "保持するスナップショット数"
 
-#: backend/api/backups.py:182
+#: backend/api/backups.py:187
 msgid "Check interval (days)"
 msgstr "チェック間隔（日）"
 
-#: backend/api/backups.py:186
+#: backend/api/backups.py:191
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr "一時停止フックは小文字の短い名前で最大 10 個までです"
 
-#: backend/api/backups.py:199
+#: backend/api/backups.py:204
 msgid "At most 50 path rules can be set"
 msgstr "パスルールは最大で50個まで設定できます"
 
-#: backend/api/backups.py:210
+#: backend/api/backups.py:215
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
@@ -4817,74 +4817,80 @@ msgstr ""
 "各パスルールは先頭や末尾のスペースがない512文字以内の一行です。また、先頭に#"
 "を含んではいけません"
 
-#: backend/api/backups.py:218 backend/api/backups_drift.py:103
+#: backend/api/backups.py:223 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr "スナップショット名が無効です"
 
-#: backend/api/backups.py:220
+#: backend/api/backups.py:225
 msgid "At most 50 paths can be restored at once"
 msgstr "一度に復元できるパスは最大 50 個です"
 
-#: backend/api/backups.py:223
+#: backend/api/backups.py:228
 msgid "A restore path is empty or too long"
 msgstr "復元パスが空か、長すぎます"
 
-#: backend/api/backups.py:225
+#: backend/api/backups.py:230
 msgid "A restore path must not contain '..'"
 msgstr "復元パスに '..' を含めることはできません"
 
-#: backend/api/backups.py:231
+#: backend/api/backups.py:236
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr ""
 "復元するパスは /home/alice/notes.txt のような絶対パスである必要があります"
 
-#: backend/api/backups.py:245
+#: backend/api/backups.py:250
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr ""
 "元に戻すパスを指定してください。ホスト全体を元の場所に復元することはできませ"
 "ん"
 
-#: backend/api/backups.py:251
+#: backend/api/backups.py:256
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
 "元の場所に復元する各パスは、/etc/nginx のように具体的である必要があります"
 
-#: backend/api/backups.py:256
+#: backend/api/backups.py:261
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr ""
 "これらのパスにあるホストのファイルが置き換えられることを確認してください"
 
-#: backend/api/backups.py:424
+#: backend/api/backups.py:431
 msgid "No backup policy"
 msgstr "バックアップポリシーがありません"
 
-#: backend/api/backups.py:448
+#: backend/api/backups.py:456
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr "このホストはまだバックアップを実行できません（%s）"
 
-#: backend/api/backups.py:454
+#: backend/api/backups.py:462
+msgid ""
+"This host's backup target is on restate-proxy, which is not set up yet: "
+"choose the storage host that runs restate-proxy"
+msgstr "このホストのバックアップターゲットは restate-proxy を使用しますが、まだ設定されていません: restate-proxy を実行するストレージホストを選択してください"
+
+#: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"
 msgstr "このホストのバックアップはまだ設定されていません"
 
-#: backend/api/backups.py:471
+#: backend/api/backups.py:485
 msgid "The backup storage host is not ready"
 msgstr "バックアップのストレージホストの準備ができていません"
 
-#: backend/api/backups.py:501
+#: backend/api/backups.py:526
 msgid "Unknown backup action"
 msgstr "不明なバックアップ操作です"
 
-#: backend/api/backups.py:520
+#: backend/api/backups.py:544
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr "暗号化されたリポジトリはストレージホストで再パックできません"
 
-#: backend/api/backups.py:524
+#: backend/api/backups.py:548
 msgid "That backup job is already queued or running"
 msgstr "そのバックアップジョブはすでにキューにあるか実行中です"
 
-#: backend/api/backups.py:624
+#: backend/api/backups.py:648
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
@@ -4894,17 +4900,17 @@ msgstr ""
 "キーを保持しません。サーバー復旧手順書のとおり、restate とそのキーを使って手"
 "動で復元してください。"
 
-#: backend/api/backups.py:643 backend/api/backups_drift.py:114
+#: backend/api/backups.py:667 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr ""
 "このホストの restate ではまだこの操作ができません。restate を更新してください"
 
-#: backend/api/backups.py:655
+#: backend/api/backups.py:679
 msgid "This snapshot's repository is no longer kept"
 msgstr "このスナップショットのリポジトリはもう保持されていません"
 
-#: backend/api/backups.py:738 backend/api/backups.py:741
+#: backend/api/backups.py:762 backend/api/backups.py:765
 msgid "Backup run not found"
 msgstr "バックアップジョブが見つかりません"
 
@@ -6284,18 +6290,18 @@ msgstr "保存済みスクリプトの削除に失敗しました"
 msgid "Failed to retrieve commercial antivirus status: %s"
 msgstr "商用アンチウイルスステータスの取得に失敗しました: %s"
 
-#: backend/api/backups_retention.py:54
+#: backend/api/backups_retention.py:58
 msgid "Grandfather-father-son retention needs the Professional+ backup engine"
 msgstr ""
 "GFS (祖父・父・子) 方式の保持には Professional+ のバックアップエンジンが必要"
 "です"
 
-#: backend/api/backups_retention.py:112
+#: backend/api/backups_retention.py:120
 msgid "Scheduled verification needs the Professional+ backup engine"
 msgstr ""
 "スケジュールされた検証には Professional+ のバックアップエンジンが必要です"
 
-#: backend/api/backups_retention.py:136
+#: backend/api/backups_retention.py:144
 msgid ""
 "The storage host's restate cannot keep yearly snapshots yet: update restate "
 "there to 2.2.0.12 or later, then save the policy without years and set them "
@@ -6387,14 +6393,14 @@ msgstr "失敗したメッセージを削除できませんでした: %s"
 msgid "Mock connection: would send message %s"
 msgstr "モック接続：メッセージ %s を送信します"
 
-#: backend/websocket/inbound_processor.py:130
+#: backend/websocket/inbound_processor.py:131
 #, python-format
 msgid "Host %(hostname)s not found for message %(message_id)s, deleting"
 msgstr ""
 "メッセージ %(message_id)s に該当するホスト '%(hostname)s' を見つけることがで"
 "きません。メッセージを削除します"
 
-#: backend/websocket/inbound_processor.py:141
+#: backend/websocket/inbound_processor.py:142
 #, python-format
 msgid ""
 "Host %(hostname)s not approved (status: %(status)s) for message "
@@ -6403,7 +6409,7 @@ msgstr ""
 "ステータス：%(status)s のホスト '%(hostname)s' がメッセージ %(message_id)s に"
 "対して承認されていません。メッセージを削除します"
 
-#: backend/websocket/inbound_processor.py:158
+#: backend/websocket/inbound_processor.py:159
 #, python-format
 msgid ""
 "Processing NULL host_id message for approved host %(hostname)s (ID: "
@@ -6412,7 +6418,7 @@ msgstr ""
 "承認済みホスト %(hostname)s (ID: %(host_id)s) の NULL host_id メッセージを処"
 "理しています"
 
-#: backend/websocket/inbound_processor.py:382
+#: backend/websocket/inbound_processor.py:383
 #, python-format
 msgid ""
 "Host %(host_id)s not found on this database; deferring %(count)d queued "
@@ -6423,7 +6429,7 @@ msgstr ""
 "たメッセージを再試行のために保留します（削除はしない）----登録処理中か、また"
 "は既に削除されたホストかもしれません"
 
-#: backend/websocket/inbound_processor.py:407
+#: backend/websocket/inbound_processor.py:408
 #, python-format
 msgid ""
 "Host %(host_id)s (FQDN: %(fqdn)s) no longer approved (status: %(status)s), "
@@ -6432,41 +6438,41 @@ msgstr ""
 "ホスト %(host_id)s (FQDN: %(fqdn)s) の承認が解除されました（ステータス："
 "%(status)s）。キューからそのメッセージをすべて削除します"
 
-#: backend/websocket/inbound_processor.py:413
+#: backend/websocket/inbound_processor.py:414
 #, python-format
 msgid "Deleted %(count)d messages for unapproved host %(host_id)s"
 msgstr ""
 "承認されていないホスト %(host_id)s に属する %(count)d のメッセージを削除しま"
 "した"
 
-#: backend/websocket/inbound_processor.py:531
+#: backend/websocket/inbound_processor.py:532
 #, python-format
 msgid "Processing message with NULL host_id: %s"
 msgstr "NULL host_id のメッセージを処理中: %s"
 
-#: backend/websocket/inbound_processor.py:542
+#: backend/websocket/inbound_processor.py:543
 #, python-format
 msgid "Processing SYSTEM_INFO registration message %s"
 msgstr "SYSTEM_INFO 登録メッセージ %s を処理中"
 
-#: backend/websocket/inbound_processor.py:565
+#: backend/websocket/inbound_processor.py:566
 #, python-format
 msgid "Message %s missing hostname and host_id, deleting"
 msgstr "メッセージ %s にホスト名と host_id が欠落しているため、削除します"
 
-#: backend/websocket/inbound_processor.py:581
+#: backend/websocket/inbound_processor.py:582
 #, python-format
 msgid "Error processing NULL host_id message %(message_id)s: %(error)s"
 msgstr ""
 "NULL ホスト ID のメッセージ %(message_id)s の処理中にエラーが発生しました: "
 "%(error)s"
 
-#: backend/websocket/inbound_processor.py:668
+#: backend/websocket/inbound_processor.py:669
 #, python-format
 msgid "Could not mark message %s as processing"
 msgstr "メッセージ %s を処理中としてマークすることができません"
 
-#: backend/websocket/inbound_processor.py:689
+#: backend/websocket/inbound_processor.py:690
 #, python-format
 msgid ""
 "Processing queued message: %(message_id)s (type: %(message_type)s, host: "
@@ -6475,31 +6481,31 @@ msgstr ""
 "キューに登録されたメッセージ %(message_id)s (タイプ: %(message_type)s, ホス"
 "ト: %(host)s) を処理しています"
 
-#: backend/websocket/inbound_processor.py:718
+#: backend/websocket/inbound_processor.py:723
 #, python-format
 msgid ""
 "Successfully processed and completed message: %(message_id)s for host "
 "%(host)s"
 msgstr "メッセージの処理と完了が成功しました: %(message_id)s ホスト %(host)s"
 
-#: backend/websocket/inbound_processor.py:728
+#: backend/websocket/inbound_processor.py:733
 #, python-format
 msgid "Failed to process message %s: unknown message type"
 msgstr "メッセージ%sの処理に失敗しました: 知らないメッセージタイプ"
 
-#: backend/websocket/inbound_processor.py:749
+#: backend/websocket/inbound_processor.py:754
 #, python-format
 msgid "Error processing message %(message_id)s for host %(host)s: %(error)s"
 msgstr ""
 "ホスト %(host)s に対するメッセージ %(message_id)s の処理中にエラーが発生しま"
 "した: %(error)s"
 
-#: backend/websocket/inbound_processor.py:779
+#: backend/websocket/inbound_processor.py:784
 #, python-format
 msgid "Could not mark SYSTEM_INFO message %s as processing"
 msgstr "SYSTEM_INFOメッセージ %s を処理中としてマークすることができません"
 
-#: backend/websocket/inbound_processor.py:811
+#: backend/websocket/inbound_processor.py:816
 #, python-format
 msgid "Error processing SYSTEM_INFO message %(message_id)s: %(error)s"
 msgstr ""
@@ -6859,7 +6865,7 @@ msgstr "ホストが結果を報告しませんでした"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "ポリシー '%(policy)s' の後の %(host)s の自動再起動"
 
-#: backend/services/backup_quota.py:207
+#: backend/services/backup_quota.py:185
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
@@ -6869,14 +6875,14 @@ msgstr ""
 "クォータを下回るまで、新しいバックアップはブロックされます。復元、参照、鍵の"
 "エクスポートは引き続き使用できます。"
 
-#: backend/services/backup_quota.py:239
+#: backend/services/backup_quota.py:217
 #, python-format
 msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "プランでは少なくとも %d 個のスナップショットを保持します。「保持するスナップ"
 "ショット数」をこれより小さくすることはできません"
 
-#: backend/services/backup_quota.py:254
+#: backend/services/backup_quota.py:232
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
@@ -6884,18 +6890,18 @@ msgstr ""
 "このバックアップ先はオペレーターのバックアップストレージプールです。パスは変"
 "更できません"
 
-#: backend/services/backup_quota.py:263
+#: backend/services/backup_quota.py:241
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 "このバックアップ先はオペレーターのバックアップストレージプールです。削除はオ"
 "ペレーターが行います"
 
-#: backend/services/backup_quota.py:316
+#: backend/services/backup_quota.py:294
 msgid "Backup storage nearly full"
 msgstr "バックアップストレージがほぼ満杯です"
 
-#: backend/services/backup_quota.py:317
+#: backend/services/backup_quota.py:295
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
@@ -6905,11 +6911,11 @@ msgstr ""
 "しています。「保持するスナップショット数」を減らすか、除外する対象を増やす"
 "か、より大きなクォータを依頼してください。"
 
-#: backend/services/backup_quota.py:321
+#: backend/services/backup_quota.py:299
 msgid "Backup storage over quota"
 msgstr "バックアップストレージがクォータを超えています"
 
-#: backend/services/backup_quota.py:322
+#: backend/services/backup_quota.py:300
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6920,12 +6926,12 @@ msgstr ""
 "クォータを超えています。使用量がクォータを下回らない限り、新しいバックアップ"
 "は %(date)s に停止します。復元と既存のスナップショットには影響しません。"
 
-#: backend/services/backup_quota.py:327
+#: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
 msgstr ""
 "新しいバックアップをブロック: バックアップストレージがクォータを超えています"
 
-#: backend/services/backup_quota.py:328
+#: backend/services/backup_quota.py:306
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6937,11 +6943,11 @@ msgstr ""
 "ます。復元、参照、鍵のエクスポート、既存のスナップショットは引き続き使用でき"
 "ます。"
 
-#: backend/services/backup_quota.py:333
+#: backend/services/backup_quota.py:311
 msgid "Backup storage back within quota"
 msgstr "バックアップストレージがクォータ内に戻りました"
 
-#: backend/services/backup_quota.py:334
+#: backend/services/backup_quota.py:312
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -7008,12 +7014,12 @@ msgstr "スキャンするホストを少なくとも 1 台選択してくださ
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "1 回のリクエストでスキャンできるホストは最大 500 台です"
 
-#: backend/services/backup_clone.py:406
+#: backend/services/backup_clone.py:407
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "%s のスナップショットからインストールしています"
 
-#: backend/services/backup_clone.py:533
+#: backend/services/backup_clone.py:538
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7021,18 +7027,18 @@ msgstr ""
 "インストーラーのシードには、ネットワーク選択を適用できる復元手順がありませ"
 "ん。何もインストールされていません"
 
-#: backend/services/backup_clone.py:578
+#: backend/services/backup_clone.py:601
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
 "シードを書き込みました。%(name)s を %(hypervisor)s にインストールしています"
 
-#: backend/services/backup_clone.py:635
+#: backend/services/backup_clone.py:672
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "新しいホストとして登録されました: %s"
 
-#: backend/services/backup_clone.py:639
+#: backend/services/backup_clone.py:676
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "インストールして起動しました。新しいホストの登録を待っています"
 
@@ -7321,7 +7327,7 @@ msgstr "gpg が鍵のエクスポートを封印しませんでした"
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "選択されたホストのうち、暗号化バックアップはありません"
 
-#: backend/services/backup_reach.py:178
+#: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
 "This host cannot reach the backup storage's restate-proxy (%(address)s, port "
@@ -7332,7 +7338,7 @@ msgstr ""
 "%(port)s）に到達できません: %(error)s。バックアップには、そこへのネットワーク"
 "経路と、このホストが信頼する証明書が必要です。"
 
-#: backend/services/backup_reach.py:188
+#: backend/services/backup_reach.py:191
 #, python-format
 msgid ""
 "This host is behind NAT: the backup storage (%(storage)s) sees it as "
@@ -7345,7 +7351,7 @@ msgstr ""
 "ストを NAT の内側に置くのではなく、ストレージホストのネットワーク (仮想マシン"
 "の場合はブリッジネットワーク) に接続してください。"
 
-#: backend/services/backup_reach.py:198
+#: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
 "This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
@@ -7446,20 +7452,20 @@ msgstr "参照ホストが見つかりません"
 msgid "Target host not found"
 msgstr "ターゲットホストが見つかりません"
 
-#: backend/services/backup_moves.py:74
+#: backend/services/backup_moves.py:75
 msgid ""
 "A host with backups can move only to a target reached through restate-proxy"
 msgstr ""
 "バックアップがあるホストは、restate-proxy を介して到達できるターゲットにのみ"
 "移動できます"
 
-#: backend/services/backup_moves.py:77
+#: backend/services/backup_moves.py:78
 msgid "This host's storage host cannot copy backups yet; upgrade its agent"
 msgstr ""
 "このホストのストレージホストはまだバックアップのコピーができません。そのエー"
 "ジェントをアップグレードしてください"
 
-#: backend/services/backup_moves.py:80
+#: backend/services/backup_moves.py:81
 msgid ""
 "This host still has backups from before its repository was encrypted; it can "
 "move once they have been pruned"
@@ -7467,7 +7473,7 @@ msgstr ""
 "このホストには、リポジトリが暗号化される前のバックアップがまだ残っています。"
 "それらが整理された後に移動できます"
 
-#: backend/services/backup_moves.py:84
+#: backend/services/backup_moves.py:85
 msgid ""
 "That target holds this host's off-site copy; stop copying to it, or choose "
 "another target"
@@ -7475,11 +7481,11 @@ msgstr ""
 "そのターゲットにはこのホストのオフサイトコピーがあります。そこへのコピーを停"
 "止するか、別のターゲットを選択してください"
 
-#: backend/services/backup_moves.py:87
+#: backend/services/backup_moves.py:88
 msgid "This host is already moving to another target"
 msgstr "このホストはすでに別のターゲットに移動中です"
 
-#: backend/services/backup_moves.py:89
+#: backend/services/backup_moves.py:90
 msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
@@ -7487,19 +7493,19 @@ msgstr ""
 "このホストの古いリポジトリはまだそのターゲットに保持されています。先にそこで"
 "削除してください"
 
-#: backend/services/backup_moves.py:92
+#: backend/services/backup_moves.py:93
 msgid "That target has no storage host yet"
 msgstr "そのターゲットにはまだストレージホストがありません"
 
-#: backend/services/backup_moves.py:482
+#: backend/services/backup_moves.py:483
 msgid "Move not found"
 msgstr "移動が見つかりません"
 
-#: backend/services/backup_moves.py:618 backend/services/backup_moves.py:638
+#: backend/services/backup_moves.py:621 backend/services/backup_moves.py:641
 msgid "This move's old repository is no longer kept"
 msgstr "この移動の古いリポジトリはもう保持されていません"
 
-#: backend/services/backup_moves.py:625
+#: backend/services/backup_moves.py:628
 #, python-format
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"

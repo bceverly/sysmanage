@@ -40,6 +40,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import backup_jobs as jobs
 from backend.services import backup_quota
 from backend.services import backup_moves as moves
+from backend.services import backup_proxy as proxy
 from backend.services import backup_storage_status as storage_fs
 from backend.services import backup_targets as targets
 from backend.services import backup_tick
@@ -218,6 +219,9 @@ def update_target(
     _apply_target(target, body, storage_id)
     if moved:  # the filesystem report was about the old place
         storage_fs.forget_storage_fs(target)
+    # A pool target on restate-proxy (27.4) is set up once the tenant chooses
+    # the storage host that runs it: the proxy address is that host's name.
+    adopted = proxy.adopt_storage_host(target, jobs.storage_host(db, target))
     # Every host's job files name the mount point; the storage side's, the
     # path and seal.  Re-send both.
     for policy in (
@@ -234,8 +238,10 @@ def update_target(
         target.id,
         target.name,
         "Backup target changed",
-        body.model_dump(),
+        body.model_dump() | ({"proxy_host": target.proxy_host} if adopted else {}),
     )
+    if adopted:  # the grants the storage host is to write
+        proxy.sync_clients(db, target)
     backup_tick.configure_now(db)  # take effect now, not on the next tick
     db.commit()
     return views.target_dict(target, db)

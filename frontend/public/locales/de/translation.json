@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "Diese Pro+ Engines wurden für einen neueren SysManage-Server gebaut und können sich nicht laden. Das Ausführen von Datenbankmigrationen hilft nicht: Aktualisieren Sie zunächst das Paket des SysManage-Servers, dann starten Sie sysmanage neu.",
         "serverTooOldTitle": "Die Pro+ Engine benötigt einen neueren SysManage-Server",
         "restartTitle": "SysManage neu starten, um Pro+-Engines zu laden",
-        "restartIntro": "Die Datenbank wurde migriert, aber diese Pro+-Engines wurden beim Serverstart abgelehnt und bleiben bis zu einem Neustart deaktiviert. Starten Sie sysmanage neu, um sie zu laden."
+        "restartIntro": "Die Datenbank wurde migriert, aber diese Pro+-Engines wurden beim Serverstart abgelehnt und bleiben bis zu einem Neustart deaktiviert. Starten Sie sysmanage neu, um sie zu laden.",
+        "engineUpdateTitle": "Engine-Updates heruntergeladen: SysManage neu starten, um sie anzuwenden",
+        "engineUpdateIntro": "SysManage führt weiterhin die Pro+-Engine-Versionen aus, die beim Start geladen wurden. Starten Sie sysmanage neu, um die heruntergeladenen Versionen auszuführen."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "Noch keine Federations-Standorte angemeldet. Melden Sie zuerst einen Standort an.",
             "statusLine": "Push-Status: {{status}}",
             "statusLineWithAttempts": "Push-Status: {{status}} ({{attempts}} Versuche)",
+            "statusLineWithAttempts_one": "Push-Status: {{status}} ({{attempts}} Versuch)",
+            "statusLineWithAttempts_other": "Push-Status: {{status}} ({{attempts}} Versuche)",
             "submit": "Zuweisungen speichern",
             "success": "Politikanweisungen aktualisiert.",
             "title": "Zu Sites zuweisen"
@@ -5849,7 +5853,8 @@
             "storageSpace": "Das Dateisystem des Speicherpfads ist zu {{percent}} % voll ({{free}} frei): Wenn es voll ist, stoppen die Sicherungen. Senken Sie \"Zu behaltende Snapshots\", schließen Sie mehr aus oder schaffen Sie Platz.",
             "quotaBlocked": "Kontingent überschritten und Kulanzfrist abgelaufen: Neue Sicherungen sind gesperrt, bis die Belegung darunter liegt. Wiederherstellen, Durchsuchen und Schlüsselexport funktionieren weiterhin.",
             "quotaNear": "Die Sicherungen hier belegen {{percent}} % Ihres Kontingents. Verringern Sie \"Aufzubewahrende Snapshots\", schließen Sie mehr aus oder fragen Sie Ihren Anbieter nach einem größeren Kontingent.",
-            "quotaOver": "Kontingent überschritten: Neue Sicherungen werden am {{date}} gestoppt, sofern die Belegung nicht darunter fällt. Wiederherstellungen sind nicht betroffen."
+            "quotaOver": "Kontingent überschritten: Neue Sicherungen werden am {{date}} gestoppt, sofern die Belegung nicht darunter fällt. Wiederherstellungen sind nicht betroffen.",
+            "proxyNotSetUp": "restate-proxy ist noch nicht eingerichtet, daher erhält kein Host Backup-Einstellungen oder -Aufträge für dieses Ziel. Wählen Sie mit „Ziel bearbeiten“ den Speicher-Host, auf dem restate-proxy läuft, oder geben Sie mit „Ändern, wie Hosts den Speicher erreichen“ seine Adresse an."
         },
         "storage": {
             "confirmed": "Speicher-Jobdateien bestätigt: {{confirmed}} von {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "Wie Hosts den Speicher erreichen",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy unter",
+            "viaProxyPending": "restate-proxy (noch nicht eingerichtet: Wählen Sie den Speicher-Host, auf dem restate-proxy läuft)",
             "certIssued": "Zertifikat von der SysManage-CA, gültig bis {{date}}",
             "certWaiting": "Wartet darauf, dass der Speicher-Host sein Zertifikat anfordert"
         },

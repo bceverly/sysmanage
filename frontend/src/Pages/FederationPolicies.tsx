@@ -907,7 +907,7 @@ const FederationPolicies: React.FC = () => {
                       ? t(
                           "policies.assign.statusLineWithAttempts",
                           "Push status: {{status}} ({{attempts}} attempts)",
-                          { status: assignment.push_status, attempts },
+                          { status: assignment.push_status, attempts, count: attempts },
                         )
                       : t(
                           "policies.assign.statusLine",

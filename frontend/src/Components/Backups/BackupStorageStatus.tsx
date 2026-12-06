@@ -146,6 +146,9 @@ export const warningText = (
             return t('backups.warning.quotaOver',
                 'Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.',
                 { date: (target.quota?.blocks_at ?? '').slice(0, 10) });
+        case 'proxy_not_set_up':
+            return t('backups.warning.proxyNotSetUp',
+                'restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage.');
         case 'quota_blocked':
             return t('backups.warning.quotaBlocked',
                 'Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.');

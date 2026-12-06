@@ -56,6 +56,7 @@ export type TargetWarning =
   | "quota_near"
   | "quota_over"
   | "quota_blocked"
+  | "proxy_not_set_up"
   | `audit_${string}`;
 
 /** One storage-audit finding summarized over the target's repositories. */
@@ -114,6 +115,9 @@ export interface StorageStatus {
 /** How hosts reach a target's storage (ROADMAP 25.5): NFS, or restate-proxy. */
 export interface TargetTransport {
   transport: 'nfs' | 'proxy';
+  /** On restate-proxy with no proxy address yet (a provider pool's target
+   *  before the storage host is chosen): nothing is sent to its hosts. */
+  pending?: boolean;
   proxy_host?: string;
   proxy_port?: number;
   proxy_pin_sha256?: string | null;

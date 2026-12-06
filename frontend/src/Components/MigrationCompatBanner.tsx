@@ -25,9 +25,18 @@ interface PendingEngineUpdate {
   kept_version?: string | null;
 }
 
+// An engine downloaded after the server started: the process keeps running the
+// version it loaded until SysManage restarts.  Only sent to administrators.
+interface EngineRestartEntry {
+  code: string;
+  loaded_version: string;
+  available_version: string;
+}
+
 interface ModuleCompatibilityResponse {
   incompatibilities: ModuleCompatibilityEntry[];
   pending_updates?: PendingEngineUpdate[];
+  restart_pending?: EngineRestartEntry[];
 }
 
 /**
@@ -46,17 +55,23 @@ interface ModuleCompatibilityResponse {
  * loaded by a restart, so once the migrations have run its entry asks for a
  * restart instead of still asking for the migrations.  When such an update was refused and
  * the installed version kept, an informational notice says so instead.
+ *
+ * An engine update downloaded after startup is on disk but NOT running: a
+ * re-import from the same file returns the code the process already loaded.
+ * Administrators are told to restart SysManage, with each engine's running and
+ * downloaded versions; the notice goes away once a restart has loaded them.
  */
 const MigrationCompatBanner: React.FC = () => {
   const { t } = useTranslation();
   const [entries, setEntries] = useState<ModuleCompatibilityEntry[]>([]);
   const [pending, setPending] = useState<PendingEngineUpdate[]>([]);
+  const [restartPending, setRestartPending] = useState<EngineRestartEntry[]>([]);
   const migrationEntries = entries.filter(
     (e) => e.kind !== 'server_too_old' && e.kind !== 'restart_needed',
   );
   const tooNewEntries = entries.filter((e) => e.kind === 'server_too_old');
   const restartEntries = entries.filter((e) => e.kind === 'restart_needed');
-  const visible = entries.length > 0 || pending.length > 0;
+  const visible = entries.length > 0 || pending.length > 0 || restartPending.length > 0;
   const ref = useRef<HTMLDivElement>(null);
 
   // Reserve layout space so the fixed banner pushes content down instead of
@@ -71,7 +86,7 @@ const MigrationCompatBanner: React.FC = () => {
     }
     root.style.setProperty('--migration-banner-height', `${ref.current.offsetHeight}px`);
     return clear;
-  }, [entries, pending, visible]);
+  }, [entries, pending, restartPending, visible]);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +97,7 @@ const MigrationCompatBanner: React.FC = () => {
         if (!cancelled) {
           setEntries([]);
           setPending([]);
+          setRestartPending([]);
         }
         return;
       }
@@ -92,12 +108,14 @@ const MigrationCompatBanner: React.FC = () => {
         if (!cancelled) {
           setEntries(response.data?.incompatibilities ?? []);
           setPending(response.data?.pending_updates ?? []);
+          setRestartPending(response.data?.restart_pending ?? []);
         }
       } catch {
         // Endpoint may not exist on older servers; treat as no incompatibilities.
         if (!cancelled) {
           setEntries([]);
           setPending([]);
+          setRestartPending([]);
         }
       }
     };
@@ -156,6 +174,32 @@ const MigrationCompatBanner: React.FC = () => {
                 {e.current_revision
                   ? `; ${t('migrationCompat.currently', 'currently at')} ${e.current_revision}`
                   : `; ${t('migrationCompat.noVersion', 'no alembic_version row found')}`}
+              </li>
+            ))}
+          </Box>
+        </Alert>
+      )}
+      {restartPending.length > 0 && (
+        <Alert
+          severity="warning"
+          variant="filled"
+          sx={{ borderRadius: 0 }}
+          data-testid="engine-restart-banner"
+        >
+          <AlertTitle>
+            {t(
+              'migrationCompat.engineUpdateTitle',
+              'Engine updates downloaded: restart SysManage to apply them',
+            )}
+          </AlertTitle>
+          {t(
+            'migrationCompat.engineUpdateIntro',
+            'SysManage keeps running the Pro+ engine versions it loaded when it started. Restart sysmanage to run the downloaded versions.',
+          )}
+          <Box component="ul" sx={{ mt: 1, mb: 0, pl: 3 }}>
+            {restartPending.map((e) => (
+              <li key={e.code}>
+                <strong>{e.code}</strong> {`${e.loaded_version} -> ${e.available_version}`}
               </li>
             ))}
           </Box>

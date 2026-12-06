@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "Esses motores Pro+ foram construídos para um servidor SysManage mais novo e não podem carregar. Executar migrações de banco de dados não ajudará: atualize o pacote do servidor SysManage, depois reinicie o sysmanage.",
         "serverTooOldTitle": "O motor Pro+ precisa de um servidor SysManage mais novo",
         "restartTitle": "Reinicie o SysManage para carregar os mecanismos Pro+",
-        "restartIntro": "O banco de dados foi migrado, mas estes mecanismos Pro+ foram recusados quando o servidor foi iniciado e permanecem desativados até que ele seja reiniciado. Reinicie o sysmanage para carregá-los."
+        "restartIntro": "O banco de dados foi migrado, mas estes mecanismos Pro+ foram recusados quando o servidor foi iniciado e permanecem desativados até que ele seja reiniciado. Reinicie o sysmanage para carregá-los.",
+        "engineUpdateTitle": "Atualizações de mecanismos baixadas: reinicie o SysManage para aplicá-las",
+        "engineUpdateIntro": "O SysManage continua executando as versões dos mecanismos Pro+ que carregou ao iniciar. Reinicie o sysmanage para executar as versões baixadas."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "Ainda não hâ sites federados inscritos. Inscrita um site primeiro.",
             "statusLine": "Status do envio: {{status}}",
             "statusLineWithAttempts": "Status do envio: {{status}} ({{attempts}} tentativas)",
+            "statusLineWithAttempts_one": "Status do envio: {{status}} ({{attempts}} tentativa)",
+            "statusLineWithAttempts_other": "Status do envio: {{status}} ({{attempts}} tentativas)",
             "submit": "Salvar atribuições",
             "success": "As atribuições de política foram atualizadas.",
             "title": "Atribuir aos sites"
@@ -5849,7 +5853,8 @@
             "storageSpace": "O sistema de arquivos do caminho de armazenamento está {{percent}}% cheio ({{free}} livres): os backups param quando ele enche. Diminua \"Snapshots a manter\", exclua mais ou adicione espaço.",
             "quotaBlocked": "Cota excedida e período de carência encerrado: novos backups estão bloqueados até que o uso fique abaixo dela. A restauração, a navegação e a exportação de chaves continuam funcionando.",
             "quotaNear": "Os backups aqui usam {{percent}}% da sua cota. Reduza \"Snapshots a manter\", exclua mais itens ou peça ao seu provedor uma cota maior.",
-            "quotaOver": "Cota excedida: novos backups param em {{date}}, a menos que o uso fique abaixo dela. Restaurações não são afetadas."
+            "quotaOver": "Cota excedida: novos backups param em {{date}}, a menos que o uso fique abaixo dela. Restaurações não são afetadas.",
+            "proxyNotSetUp": "O restate-proxy ainda não está configurado, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Escolha o host de armazenamento que executa o restate-proxy em Editar destino, ou informe o endereço dele em Alterar como os hosts chegam ao armazenamento."
         },
         "storage": {
             "confirmed": "Arquivos de tarefas de armazenamento confirmados: {{confirmed}} de {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "Como os hosts acessam o armazenamento",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy em",
+            "viaProxyPending": "restate-proxy (ainda não configurado: escolha o host de armazenamento que executa o restate-proxy)",
             "certIssued": "Certificado da CA do SysManage, válido até {{date}}",
             "certWaiting": "Aguardando o host de armazenamento solicitar seu certificado"
         },

@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "Estos motores Pro+ fueron construidos para un servidor SysManage más nuevo y no pueden cargar. Ejecutar migraciones de base de datos no ayudará: actualice el paquete del servidor SysManage, luego reinicie sysmanage.",
         "serverTooOldTitle": "El motor Pro+ necesita un servidor SysManage más nuevo",
         "restartTitle": "Reinicie SysManage para cargar los motores Pro+",
-        "restartIntro": "La base de datos se ha migrado, pero estos motores Pro+ se rechazaron al iniciarse el servidor y permanecen desactivados hasta que se reinicie. Reinicie sysmanage para cargarlos."
+        "restartIntro": "La base de datos se ha migrado, pero estos motores Pro+ se rechazaron al iniciarse el servidor y permanecen desactivados hasta que se reinicie. Reinicie sysmanage para cargarlos.",
+        "engineUpdateTitle": "Actualizaciones de motores descargadas: reinicie SysManage para aplicarlas",
+        "engineUpdateIntro": "SysManage sigue ejecutando las versiones de los motores Pro+ que cargó al iniciarse. Reinicie sysmanage para ejecutar las versiones descargadas."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "Aún no están inscritos sitios de federación. Inscríba un sitio primero.",
             "statusLine": "Estado del envío: {{status}}",
             "statusLineWithAttempts": "Estado del envío: {{status}} ({{attempts}} intentos)",
+            "statusLineWithAttempts_one": "Estado del envío: {{status}} ({{attempts}} intento)",
+            "statusLineWithAttempts_other": "Estado del envío: {{status}} ({{attempts}} intentos)",
             "submit": "Guardar asignaciones",
             "success": "Actualizaciones de asignaciones de política realizadas.",
             "title": "Asignar a sitios"
@@ -5849,7 +5853,8 @@
             "storageSpace": "El sistema de archivos de la ruta de almacenamiento está lleno al {{percent}} % ({{free}} libres): las copias de seguridad se detienen cuando se llena. Reduzca \"Instantáneas que conservar\", excluya más o añada espacio.",
             "quotaBlocked": "Cuota superada y periodo de gracia terminado: las nuevas copias de seguridad están bloqueadas hasta que el uso quede por debajo de ella. La restauración, la exploración y la exportación de claves siguen funcionando.",
             "quotaNear": "Las copias de seguridad de aquí usan el {{percent}} % de su cuota. Reduzca \"Instantáneas que conservar\", excluya más contenido o pida a su proveedor una cuota mayor.",
-            "quotaOver": "Cuota superada: las nuevas copias de seguridad se detendrán el {{date}} a menos que el uso baje de ella. Las restauraciones no se ven afectadas."
+            "quotaOver": "Cuota superada: las nuevas copias de seguridad se detendrán el {{date}} a menos que el uso baje de ella. Las restauraciones no se ven afectadas.",
+            "proxyNotSetUp": "restate-proxy aún no está configurado, así que ningún host recibe la configuración ni los trabajos de copia de seguridad de este destino. Elija el host de almacenamiento que ejecuta restate-proxy con Editar destino, o indique su dirección con Cambiar cómo llegan los hosts al almacenamiento."
         },
         "storage": {
             "confirmed": "Archivos de trabajos de almacenamiento confirmados: {{confirmed}} de {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "Cómo acceden los hosts al almacenamiento",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy en",
+            "viaProxyPending": "restate-proxy (aún no configurado: elija el host de almacenamiento que ejecuta restate-proxy)",
             "certIssued": "Certificado de la CA de SysManage, válido hasta {{date}}",
             "certWaiting": "Esperando a que el host de almacenamiento solicite su certificado"
         },

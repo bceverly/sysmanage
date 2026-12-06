@@ -279,7 +279,12 @@ if __name__ == "__main__":
     try:
         if workers > 1:
             startup_logger.info("Launching uvicorn with %d workers", workers)
-            uvicorn.run("backend.main:app", workers=workers, **run_kwargs)
+            uvicorn.run(
+                "backend.main:app",
+                workers=workers,
+                timeout_worker_healthcheck=worker_count.healthcheck_timeout(app_config),
+                **run_kwargs,
+            )
         else:
             uvicorn.run(app, **run_kwargs)
     except Exception as e:

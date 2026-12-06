@@ -46,6 +46,9 @@ from backend.services import backup_tick
 from backend.services import queue_clock
 
 OVERDUE_GRACE = timedelta(hours=1)
+# A target on restate-proxy with no proxy address yet (27.4 pool targets):
+# shown for attention, never counted as a broken storage side.
+PROXY_NOT_SET_UP = "proxy_not_set_up"
 # Before restate said which package managers a restore reinstalls (and for a
 # host whose restate has not been asked yet): Debian and Ubuntu, whose apt it
 # reinstalls.  Windows unless its agent can run backups (an older agent
@@ -140,6 +143,9 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     warnings += storage_audit.warnings(audit)
     quota = backup_quota.view(db, target)  # the operator's pool (27.4)
     warnings = backup_quota.warnings(db, target) + warnings
+    if backup_proxy.proxy_pending(target):
+        # Not a failure: nothing is sent to its hosts until it is set up.
+        warnings = [PROXY_NOT_SET_UP] + warnings
     return {
         "id": str(target.id),
         "name": target.name,

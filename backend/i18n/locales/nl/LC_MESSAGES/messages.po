@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-04 16:41-0500\n"
+"POT-Creation-Date: 2026-12-05 14:40-0500\n"
 "Language: nl\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -130,7 +130,7 @@ msgstr "U heeft geen toegang tot het geselecteerde account."
 #: backend/api/hardware_health.py:231 backend/api/hardware_health.py:409
 #: backend/api/package_cleanup_policies.py:84 backend/api/time_sync.py:66
 #: backend/api/config_mgmt_jobs.py:168 backend/api/malware_policies.py:67
-#: backend/api/posture.py:375 backend/api/backups.py:139
+#: backend/api/posture.py:375 backend/api/backups.py:144
 #: backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
 #: backend/api/machines.py:149 backend/api/package_cleanup.py:113
@@ -249,8 +249,8 @@ msgstr "Ongeldige host-ID formaat"
 #: backend/api/malware_policies.py:234 backend/api/updates/report_routes.py:35
 #: backend/api/updates/os_upgrade_routes.py:55
 #: backend/api/updates/query_routes.py:160
-#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:151
-#: backend/api/backups.py:154 backend/api/auto_updates.py:243
+#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:156
+#: backend/api/backups.py:159 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
@@ -339,18 +339,18 @@ msgstr "Niet beschikbaar op deze server"
 msgid "Cloud backup account not found"
 msgstr "Cloud-back-upaccount niet gevonden"
 
-#: backend/api/cloud_backup.py:142 backend/api/backups.py:175
+#: backend/api/cloud_backup.py:142 backend/api/backups.py:180
 #, python-format
 msgid "%s is out of range"
 msgstr "%s valt buiten het toegestane bereik"
 
 #: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
-#: backend/api/backups.py:179
+#: backend/api/backups.py:184
 msgid "Interval (hours)"
 msgstr "Interval (uren)"
 
 #: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
-#: backend/api/backups.py:180
+#: backend/api/backups.py:185
 msgid "Window start hour"
 msgstr "Startuur van het tijdvenster"
 
@@ -443,72 +443,72 @@ msgstr "Ongeldig UUID-formaat: %s"
 msgid "Role with ID %s does not exist"
 msgstr "Rol met ID %s bestaat niet"
 
-#: backend/api/backups_targets.py:81
+#: backend/api/backups_targets.py:82
 msgid "Host mount point"
 msgstr "Koppelpunt op de host"
 
-#: backend/api/backups_targets.py:82 backend/api/backups_targets.py:127
+#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
 msgid "Storage path"
 msgstr "Opslagpad"
 
-#: backend/api/backups_targets.py:83
+#: backend/api/backups_targets.py:84
 msgid "Concurrent backups"
 msgstr "Gelijktijdige back-ups"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:85
 msgid "Days to keep sealed snapshots"
 msgstr "Dagen dat verzegelde snapshots bewaard blijven"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:86
 msgid "Write cache budget"
 msgstr "Budget voor de schrijfcache"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:87
 msgid "Storage space warning"
 msgstr "Waarschuwing opslagruimte"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:88
 msgid "Storage space critical"
 msgstr "Opslagruimte kritiek"
 
-#: backend/api/backups_targets.py:91
+#: backend/api/backups_targets.py:92
 msgid "The storage space warning must be below the critical level"
 msgstr ""
 "De waarschuwing voor opslagruimte moet lager zijn dan het kritieke niveau"
 
-#: backend/api/backups_targets.py:93
+#: backend/api/backups_targets.py:94
 msgid "The backup service account is not a valid account name"
 msgstr "Het back-upserviceaccount is geen geldige accountnaam"
 
-#: backend/api/backups_targets.py:95
+#: backend/api/backups_targets.py:96
 msgid "Unknown seal mode"
 msgstr "Onbekende verzegelmodus"
 
-#: backend/api/backups_targets.py:97
+#: backend/api/backups_targets.py:98
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "Verzegelen met een ZFS-snapshot vereist de naam van de dataset"
 
-#: backend/api/backups_targets.py:99
+#: backend/api/backups_targets.py:100
 msgid "The ZFS dataset name is not valid"
 msgstr "De naam van de ZFS-dataset is ongeldig"
 
-#: backend/api/backups_targets.py:106
+#: backend/api/backups_targets.py:107
 msgid "A storage host needs the storage path"
 msgstr "Een opslaghost heeft het opslagpad nodig"
 
-#: backend/api/backups_targets.py:123
+#: backend/api/backups_targets.py:124
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr "Een verzegeling met btrfs-snapshots heeft de snapshotmap nodig"
 
-#: backend/api/backups_targets.py:125
+#: backend/api/backups_targets.py:126
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "Een verzegeling met btrfs-snapshots heeft het opslagpad nodig"
 
-#: backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:129
 msgid "Snapshot directory"
 msgstr "Snapshotmap"
 
-#: backend/api/backups_targets.py:133
+#: backend/api/backups_targets.py:134
 #, python-format
 msgid ""
 "%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
@@ -517,30 +517,30 @@ msgstr ""
 "%s moet een eenvoudig absoluut pad zijn (letters, cijfers, '_', '.', '-' en "
 "'/'; geen '/' aan het eind)"
 
-#: backend/api/backups_targets.py:141
+#: backend/api/backups_targets.py:142
 msgid "The snapshot directory must be outside the storage path"
 msgstr "De snapshotmap moet buiten het opslagpad liggen"
 
-#: backend/api/backups_targets.py:257
+#: backend/api/backups_targets.py:263
 msgid "Remove the hosts' backup policies before the target"
 msgstr "Verwijder eerst het back-upbeleid van de hosts, daarna het doel"
 
-#: backend/api/backups_targets.py:262
+#: backend/api/backups_targets.py:268
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr "Een tagbeleid stuurt zijn hosts naar dit doel; wijzig eerst dat beleid"
 
-#: backend/api/backups_targets.py:267
+#: backend/api/backups_targets.py:273
 msgid "Make another target the default before deleting this one"
 msgstr "Maak een ander doel de standaard voordat u dit doel verwijdert"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:279
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
 "Een ander doel kopieert off-site naar dit doel; stop eerst de off-site kopie "
 "daarvan"
 
-#: backend/api/backups_targets.py:369
+#: backend/api/backups_targets.py:375
 msgid "This move is no longer under way"
 msgstr "Deze verplaatsing is al beëindigd."
 
@@ -3414,32 +3414,32 @@ msgstr "Labelbeleid niet gevonden"
 msgid "The federation controller manages this tag policy; change it there"
 msgstr "De federatiecontroller beheert dit tagbeleid; wijzig het daar"
 
-#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:67
-#: backend/api/backups_retention.py:103
+#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:71
+#: backend/api/backups_retention.py:112
 #, python-format
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s moet een geheel getal van 0 tot %(max)d zijn"
 
-#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:180
+#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:180
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
 msgstr "Stel eerst het back-updoel in"
 
-#: backend/api/backups_tag_policies.py:230
-#: backend/api/backups_tag_policies.py:265
+#: backend/api/backups_tag_policies.py:232
+#: backend/api/backups_tag_policies.py:267
 msgid "A tag policy has that name"
 msgstr "Er is al een labelbeleid met die naam"
 
-#: backend/api/backups_tag_policies.py:316
+#: backend/api/backups_tag_policies.py:318
 msgid "This host has no backup policy"
 msgstr "Deze host heeft geen back-upbeleid"
 
-#: backend/api/backups_tag_policies.py:317
+#: backend/api/backups_tag_policies.py:319
 msgid "This host already follows its tag policy"
 msgstr "Deze host volgt al zijn labelbeleid"
 
-#: backend/api/backups_tag_policies.py:319
+#: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr ""
 "Geen labelbeleid is van toepassing op deze host; er is niets om naar over te "
@@ -4796,28 +4796,28 @@ msgid "KVM network list requested. Results will be returned shortly."
 msgstr ""
 "KVM-netwerklijst aangevraagd. De resultaten worden binnenkort weergegeven."
 
-#: backend/api/backups.py:170
+#: backend/api/backups.py:175
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr "%s moet een absoluut pad zonder '..' zijn"
 
-#: backend/api/backups.py:181
+#: backend/api/backups.py:186
 msgid "Snapshots to keep"
 msgstr "Te bewaren snapshots"
 
-#: backend/api/backups.py:182
+#: backend/api/backups.py:187
 msgid "Check interval (days)"
 msgstr "Controle-interval (dagen)"
 
-#: backend/api/backups.py:186
+#: backend/api/backups.py:191
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr "Pauzehooks moeten maximaal 10 korte namen in kleine letters zijn"
 
-#: backend/api/backups.py:199
+#: backend/api/backups.py:204
 msgid "At most 50 path rules can be set"
 msgstr "Maximaal 50 padregels kunnen worden ingesteld"
 
-#: backend/api/backups.py:210
+#: backend/api/backups.py:215
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
@@ -4825,74 +4825,80 @@ msgstr ""
 "Elke padregel is één regel van maximaal 512 tekens lang, zonder leidende of "
 "afsluitende spaties of een leidende #"
 
-#: backend/api/backups.py:218 backend/api/backups_drift.py:103
+#: backend/api/backups.py:223 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr "De naam van de snapshot is ongeldig"
 
-#: backend/api/backups.py:220
+#: backend/api/backups.py:225
 msgid "At most 50 paths can be restored at once"
 msgstr "Er kunnen maximaal 50 paden tegelijk worden hersteld"
 
-#: backend/api/backups.py:223
+#: backend/api/backups.py:228
 msgid "A restore path is empty or too long"
 msgstr "Een herstelpad is leeg of te lang"
 
-#: backend/api/backups.py:225
+#: backend/api/backups.py:230
 msgid "A restore path must not contain '..'"
 msgstr "Een herstelpad mag geen '..' bevatten"
 
-#: backend/api/backups.py:231
+#: backend/api/backups.py:236
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr "Een herstelpad moet absoluut zijn, zoals /home/alice/notes.txt"
 
-#: backend/api/backups.py:245
+#: backend/api/backups.py:250
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr ""
 "Geef de terug te zetten paden op; een hele host wordt niet op de "
 "oorspronkelijke plek hersteld"
 
-#: backend/api/backups.py:251
+#: backend/api/backups.py:256
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
 "Elk pad dat op de oorspronkelijke plek wordt hersteld, moet specifiek zijn, "
 "zoals /etc/nginx"
 
-#: backend/api/backups.py:256
+#: backend/api/backups.py:261
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr "Bevestig dat de bestanden van de host op deze paden worden vervangen"
 
-#: backend/api/backups.py:424
+#: backend/api/backups.py:431
 msgid "No backup policy"
 msgstr "Geen back-upbeleid"
 
-#: backend/api/backups.py:448
+#: backend/api/backups.py:456
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr "Deze host kan nog geen back-ups uitvoeren (%s)"
 
-#: backend/api/backups.py:454
+#: backend/api/backups.py:462
+msgid ""
+"This host's backup target is on restate-proxy, which is not set up yet: "
+"choose the storage host that runs restate-proxy"
+msgstr "Het back-updoel van deze host gebruikt restate-proxy, dat nog niet is ingesteld: kies de opslaghost waarop restate-proxy draait"
+
+#: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"
 msgstr "De back-up van deze host is nog niet geconfigureerd"
 
-#: backend/api/backups.py:471
+#: backend/api/backups.py:485
 msgid "The backup storage host is not ready"
 msgstr "De opslaghost voor back-ups is niet gereed"
 
-#: backend/api/backups.py:501
+#: backend/api/backups.py:526
 msgid "Unknown backup action"
 msgstr "Onbekende back-upactie"
 
-#: backend/api/backups.py:520
+#: backend/api/backups.py:544
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr ""
 "Een versleutelde repository kan niet opnieuw worden ingepakt op de opslaghost"
 
-#: backend/api/backups.py:524
+#: backend/api/backups.py:548
 msgid "That backup job is already queued or running"
 msgstr "Die back-uptaak staat al in de wachtrij of wordt uitgevoerd"
 
-#: backend/api/backups.py:624
+#: backend/api/backups.py:648
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
@@ -4902,16 +4908,16 @@ msgstr ""
 "nooit heeft. Herstel hem met de hand met restate en die sleutel, zoals het "
 "herstelplan van de server beschrijft."
 
-#: backend/api/backups.py:643 backend/api/backups_drift.py:114
+#: backend/api/backups.py:667 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr "De restate van deze host kan dit nog niet; werk restate bij"
 
-#: backend/api/backups.py:655
+#: backend/api/backups.py:679
 msgid "This snapshot's repository is no longer kept"
 msgstr "De repository van deze snapshot wordt niet meer bewaard"
 
-#: backend/api/backups.py:738 backend/api/backups.py:741
+#: backend/api/backups.py:762 backend/api/backups.py:765
 msgid "Backup run not found"
 msgstr "Back-uptaak niet gevonden"
 
@@ -6281,15 +6287,15 @@ msgstr "Mislukt om opgeslagen script te verwijderen"
 msgid "Failed to retrieve commercial antivirus status: %s"
 msgstr "Mislukt om commerciële antivirusstatus op te halen: %s"
 
-#: backend/api/backups_retention.py:54
+#: backend/api/backups_retention.py:58
 msgid "Grandfather-father-son retention needs the Professional+ backup engine"
 msgstr "Grootvader-vader-zoon-retentie vereist de Professional+-back-upengine"
 
-#: backend/api/backups_retention.py:112
+#: backend/api/backups_retention.py:120
 msgid "Scheduled verification needs the Professional+ backup engine"
 msgstr "Geplande verificatie vereist de Professional+-back-upengine"
 
-#: backend/api/backups_retention.py:136
+#: backend/api/backups_retention.py:144
 msgid ""
 "The storage host's restate cannot keep yearly snapshots yet: update restate "
 "there to 2.2.0.12 or later, then save the policy without years and set them "
@@ -6378,13 +6384,13 @@ msgstr "Mislukt om oude berichten te verwijderen: %s"
 msgid "Mock connection: would send message %s"
 msgstr "Mockverbinding: zou bericht %s verzenden"
 
-#: backend/websocket/inbound_processor.py:130
+#: backend/websocket/inbound_processor.py:131
 #, python-format
 msgid "Host %(hostname)s not found for message %(message_id)s, deleting"
 msgstr ""
 "Host %(hostname)s niet gevonden voor bericht %(message_id)s, wordt verwijderd"
 
-#: backend/websocket/inbound_processor.py:141
+#: backend/websocket/inbound_processor.py:142
 #, python-format
 msgid ""
 "Host %(hostname)s not approved (status: %(status)s) for message "
@@ -6393,7 +6399,7 @@ msgstr ""
 "Host %(hostname)s niet goedgekeurd (status: %(status)s) voor bericht "
 "%(message_id)s, verwijderen"
 
-#: backend/websocket/inbound_processor.py:158
+#: backend/websocket/inbound_processor.py:159
 #, python-format
 msgid ""
 "Processing NULL host_id message for approved host %(hostname)s (ID: "
@@ -6402,7 +6408,7 @@ msgstr ""
 "Verwerk NULL host_id bericht voor goedgekeurde host %(hostname)s (ID: "
 "%(host_id)s)"
 
-#: backend/websocket/inbound_processor.py:382
+#: backend/websocket/inbound_processor.py:383
 #, python-format
 msgid ""
 "Host %(host_id)s not found on this database; deferring %(count)d queued "
@@ -6413,7 +6419,7 @@ msgstr ""
 "de wachtrij worden voorlopig teruggesteld (NIET verwijderd) - kan een "
 "aanhangige inschrijving of een verwijderde host zijn"
 
-#: backend/websocket/inbound_processor.py:407
+#: backend/websocket/inbound_processor.py:408
 #, python-format
 msgid ""
 "Host %(host_id)s (FQDN: %(fqdn)s) no longer approved (status: %(status)s), "
@@ -6422,38 +6428,38 @@ msgstr ""
 "Host %(host_id)s (FQDN: %(fqdn)s) is niet meer goedgekeurd (status: "
 "%(status)s), alle berichten worden verwijderd uit de wachtrij"
 
-#: backend/websocket/inbound_processor.py:413
+#: backend/websocket/inbound_processor.py:414
 #, python-format
 msgid "Deleted %(count)d messages for unapproved host %(host_id)s"
 msgstr "%(count)d berichten verwijderd voor ongoedgekeurde host %(host_id)s"
 
-#: backend/websocket/inbound_processor.py:531
+#: backend/websocket/inbound_processor.py:532
 #, python-format
 msgid "Processing message with NULL host_id: %s"
 msgstr "Verwerk bericht met NULL host_id: %s"
 
-#: backend/websocket/inbound_processor.py:542
+#: backend/websocket/inbound_processor.py:543
 #, python-format
 msgid "Processing SYSTEM_INFO registration message %s"
 msgstr "Verwerk SYSTEM_INFO registratiebericht %s"
 
-#: backend/websocket/inbound_processor.py:565
+#: backend/websocket/inbound_processor.py:566
 #, python-format
 msgid "Message %s missing hostname and host_id, deleting"
 msgstr "Bericht %s mist hostname en host_id, wordt verwijderd"
 
-#: backend/websocket/inbound_processor.py:581
+#: backend/websocket/inbound_processor.py:582
 #, python-format
 msgid "Error processing NULL host_id message %(message_id)s: %(error)s"
 msgstr ""
 "Fout bij het verwerken van NULL-host_id-bericht %(message_id)s: %(error)s"
 
-#: backend/websocket/inbound_processor.py:668
+#: backend/websocket/inbound_processor.py:669
 #, python-format
 msgid "Could not mark message %s as processing"
 msgstr "Kon bericht %s niet markeren als verwerkt"
 
-#: backend/websocket/inbound_processor.py:689
+#: backend/websocket/inbound_processor.py:690
 #, python-format
 msgid ""
 "Processing queued message: %(message_id)s (type: %(message_type)s, host: "
@@ -6462,7 +6468,7 @@ msgstr ""
 "Verwerk in de wachtrij staande boodschap: %(message_id)s (type: "
 "%(message_type)s, host: %(host)s)"
 
-#: backend/websocket/inbound_processor.py:718
+#: backend/websocket/inbound_processor.py:723
 #, python-format
 msgid ""
 "Successfully processed and completed message: %(message_id)s for host "
@@ -6470,24 +6476,24 @@ msgid ""
 msgstr ""
 "Bericht %(message_id)s voor host %(host)s succesvol verwerkt en voltooid"
 
-#: backend/websocket/inbound_processor.py:728
+#: backend/websocket/inbound_processor.py:733
 #, python-format
 msgid "Failed to process message %s: unknown message type"
 msgstr "Fout bij verwerken van bericht %s: onbekend berichttype"
 
-#: backend/websocket/inbound_processor.py:749
+#: backend/websocket/inbound_processor.py:754
 #, python-format
 msgid "Error processing message %(message_id)s for host %(host)s: %(error)s"
 msgstr ""
 "Fout bij het verwerken van bericht %(message_id)s voor host %(host)s: "
 "%(error)s"
 
-#: backend/websocket/inbound_processor.py:779
+#: backend/websocket/inbound_processor.py:784
 #, python-format
 msgid "Could not mark SYSTEM_INFO message %s as processing"
 msgstr "Kon bericht %s niet markeren als verwerkt"
 
-#: backend/websocket/inbound_processor.py:811
+#: backend/websocket/inbound_processor.py:816
 #, python-format
 msgid "Error processing SYSTEM_INFO message %(message_id)s: %(error)s"
 msgstr ""
@@ -6843,7 +6849,7 @@ msgstr "De host heeft het resultaat nooit gemeld"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "Automatische herstart van %(host)s na beleid '%(policy)s'"
 
-#: backend/services/backup_quota.py:207
+#: backend/services/backup_quota.py:185
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
@@ -6853,14 +6859,14 @@ msgstr ""
 "nieuwe back-ups worden geblokkeerd tot het gebruik onder het quotum ligt. "
 "Herstellen, bladeren en sleutelexport blijven werken."
 
-#: backend/services/backup_quota.py:239
+#: backend/services/backup_quota.py:217
 #, python-format
 msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "Het abonnement bewaart minstens %d snapshots; \"Te bewaren snapshots\" kan "
 "niet lager zijn"
 
-#: backend/services/backup_quota.py:254
+#: backend/services/backup_quota.py:232
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
@@ -6868,18 +6874,18 @@ msgstr ""
 "Dit back-updoel is de back-upopslagpool van de operator: de paden ervan "
 "kunnen niet worden gewijzigd"
 
-#: backend/services/backup_quota.py:263
+#: backend/services/backup_quota.py:241
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 "Dit back-updoel is de back-upopslagpool van de operator; de operator "
 "verwijdert het"
 
-#: backend/services/backup_quota.py:316
+#: backend/services/backup_quota.py:294
 msgid "Backup storage nearly full"
 msgstr "Back-upopslag bijna vol"
 
-#: backend/services/backup_quota.py:317
+#: backend/services/backup_quota.py:295
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
@@ -6889,11 +6895,11 @@ msgstr ""
 "%(quota)s. Verlaag \"Te bewaren snapshots\", sluit meer uit of vraag om een "
 "groter quotum."
 
-#: backend/services/backup_quota.py:321
+#: backend/services/backup_quota.py:299
 msgid "Backup storage over quota"
 msgstr "Back-upopslag boven quotum"
 
-#: backend/services/backup_quota.py:322
+#: backend/services/backup_quota.py:300
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6904,11 +6910,11 @@ msgstr ""
 "%(quota)s. Nieuwe back-ups stoppen op %(date)s tenzij het gebruik onder het "
 "quotum zakt. Herstelacties en bestaande snapshots worden niet beïnvloed."
 
-#: backend/services/backup_quota.py:327
+#: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
 msgstr "Nieuwe back-ups geblokkeerd: back-upopslag boven quotum"
 
-#: backend/services/backup_quota.py:328
+#: backend/services/backup_quota.py:306
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6920,11 +6926,11 @@ msgstr ""
 "geblokkeerd. Herstellen, bladeren, sleutelexport en bestaande snapshots "
 "blijven werken."
 
-#: backend/services/backup_quota.py:333
+#: backend/services/backup_quota.py:311
 msgid "Backup storage back within quota"
 msgstr "Back-upopslag weer binnen quotum"
 
-#: backend/services/backup_quota.py:334
+#: backend/services/backup_quota.py:312
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -6994,12 +7000,12 @@ msgstr "Kies ten minste één host om te scannen"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "Er kunnen maximaal 500 hosts in één verzoek worden gescand"
 
-#: backend/services/backup_clone.py:406
+#: backend/services/backup_clone.py:407
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installatie vanaf de snapshot van %s"
 
-#: backend/services/backup_clone.py:533
+#: backend/services/backup_clone.py:538
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7007,17 +7013,17 @@ msgstr ""
 "De installatieseed heeft geen herstelstap die de netwerkkeuze kan toepassen; "
 "niets is geïnstalleerd"
 
-#: backend/services/backup_clone.py:578
+#: backend/services/backup_clone.py:601
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed geschreven; %(name)s wordt geïnstalleerd op %(hypervisor)s"
 
-#: backend/services/backup_clone.py:635
+#: backend/services/backup_clone.py:672
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Ingeschreven als nieuwe host: %s"
 
-#: backend/services/backup_clone.py:639
+#: backend/services/backup_clone.py:676
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr ""
 "Geïnstalleerd en gestart; wachtend op de nieuwe host om zich te registreren"
@@ -7301,7 +7307,7 @@ msgstr "gpg verzegelde de sleutelexport niet."
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "Geen van de geselecteerde hosts heeft versleutelde back-ups."
 
-#: backend/services/backup_reach.py:178
+#: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
 "This host cannot reach the backup storage's restate-proxy (%(address)s, port "
@@ -7312,7 +7318,7 @@ msgstr ""
 "(%(address)s, poort %(port)s): %(error)s. Back-ups hebben een netwerkpad "
 "ernaartoe nodig, en een certificaat dat deze host vertrouwt."
 
-#: backend/services/backup_reach.py:188
+#: backend/services/backup_reach.py:191
 #, python-format
 msgid ""
 "This host is behind NAT: the backup storage (%(storage)s) sees it as "
@@ -7325,7 +7331,7 @@ msgstr ""
 "op het netwerk van de opslaghost (een gebridged netwerk voor een virtuele "
 "machine) in plaats van achter zijn NAT."
 
-#: backend/services/backup_reach.py:198
+#: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
 "This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
@@ -7424,20 +7430,20 @@ msgstr "Verwijzingshost niet gevonden"
 msgid "Target host not found"
 msgstr "Doelhost niet gevonden"
 
-#: backend/services/backup_moves.py:74
+#: backend/services/backup_moves.py:75
 msgid ""
 "A host with backups can move only to a target reached through restate-proxy"
 msgstr ""
 "Een host met back-ups kan alleen naar een doel verplaatsen dat via restate-"
 "proxy bereikbaar is."
 
-#: backend/services/backup_moves.py:77
+#: backend/services/backup_moves.py:78
 msgid "This host's storage host cannot copy backups yet; upgrade its agent"
 msgstr ""
 "De opslaghost van deze host kan nog geen back-ups kopiëren; upgrade zijn "
 "agent."
 
-#: backend/services/backup_moves.py:80
+#: backend/services/backup_moves.py:81
 msgid ""
 "This host still has backups from before its repository was encrypted; it can "
 "move once they have been pruned"
@@ -7445,7 +7451,7 @@ msgstr ""
 "Deze host heeft nog back-ups van vóór de versleuteling van zijn repository; "
 "hij kan worden verplaatst zodra ze zijn opgeschoond."
 
-#: backend/services/backup_moves.py:84
+#: backend/services/backup_moves.py:85
 msgid ""
 "That target holds this host's off-site copy; stop copying to it, or choose "
 "another target"
@@ -7453,11 +7459,11 @@ msgstr ""
 "Dat doel bevat een off-site kopie van deze host; stop het kopiëren ernaar "
 "toe, of kies een ander doel."
 
-#: backend/services/backup_moves.py:87
+#: backend/services/backup_moves.py:88
 msgid "This host is already moving to another target"
 msgstr "Deze host wordt al naar een ander doel verplaatst."
 
-#: backend/services/backup_moves.py:89
+#: backend/services/backup_moves.py:90
 msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
@@ -7465,19 +7471,19 @@ msgstr ""
 "De oude repository van deze host wordt nog op dat doel bewaard; verwijder "
 "hem daar eerst"
 
-#: backend/services/backup_moves.py:92
+#: backend/services/backup_moves.py:93
 msgid "That target has no storage host yet"
 msgstr "Dat doel heeft nog geen opslaghost."
 
-#: backend/services/backup_moves.py:482
+#: backend/services/backup_moves.py:483
 msgid "Move not found"
 msgstr "Verplaatsing niet gevonden."
 
-#: backend/services/backup_moves.py:618 backend/services/backup_moves.py:638
+#: backend/services/backup_moves.py:621 backend/services/backup_moves.py:641
 msgid "This move's old repository is no longer kept"
 msgstr "De oude repository van deze verplaatsing wordt niet meer bewaard"
 
-#: backend/services/backup_moves.py:625
+#: backend/services/backup_moves.py:628
 #, python-format
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"

@@ -25,7 +25,7 @@ import aiohttp
 from sqlalchemy.orm import sessionmaker
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat
+from backend.licensing import engine_compat, engine_restart
 from backend.licensing.module_loader_mixin import ModuleLoaderUpdatesMixin
 from backend.licensing.module_signature import ModuleSignatureError, verify_module_dir
 from backend.licensing.plugin_bundle_loader import PluginBundleLoader
@@ -584,6 +584,9 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
             module = importlib.util.module_from_spec(spec)
             sys.modules[module_code] = module
             spec.loader.exec_module(module)
+            # What this process now RUNS: a later import from the same file
+            # does not replace it, so only a restart loads a newer bundle.
+            engine_restart.note_loaded(module_code, file_path, module)
 
             # Pro+ i18n: give the module a request-language-aware translator
             # bound to its OWN bundled gettext catalog.  The plugin bundle ships

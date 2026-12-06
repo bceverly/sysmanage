@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "These Pro+ engines were built for a newer SysManage server and cannot load. Running database migrations will not help: upgrade the SysManage server package, then restart sysmanage.",
         "serverTooOldTitle": "Pro+ engine needs a newer SysManage server",
         "restartTitle": "Restart SysManage to load Pro+ engines",
-        "restartIntro": "The database has been migrated, but these Pro+ engines were refused when the server started and stay off until it restarts. Restart sysmanage to load them."
+        "restartIntro": "The database has been migrated, but these Pro+ engines were refused when the server started and stay off until it restarts. Restart sysmanage to load them.",
+        "engineUpdateTitle": "Engine updates downloaded: restart SysManage to apply them",
+        "engineUpdateIntro": "SysManage keeps running the Pro+ engine versions it loaded when it started. Restart sysmanage to run the downloaded versions."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "No federation sites are enrolled.  Enroll a site first.",
             "statusLine": "Push status: {{status}}",
             "statusLineWithAttempts": "Push status: {{status}} ({{attempts}} attempts)",
+            "statusLineWithAttempts_one": "Push status: {{status}} ({{attempts}} attempt)",
+            "statusLineWithAttempts_other": "Push status: {{status}} ({{attempts}} attempts)",
             "submit": "Save assignments",
             "success": "Policy assignments updated.",
             "title": "Assign to sites"
@@ -5849,7 +5853,8 @@
             "storageSpace": "The storage path's filesystem is {{percent}}% full ({{free}} free): backups stop when it is full. Lower \"Snapshots to keep\", leave more out, or add space.",
             "quotaBlocked": "Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.",
             "quotaNear": "Backups here use {{percent}}% of your quota. Lower Snapshots to keep, leave more out, or ask your provider for a larger quota.",
-            "quotaOver": "Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected."
+            "quotaOver": "Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.",
+            "proxyNotSetUp": "restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage."
         },
         "storage": {
             "confirmed": "Storage job files confirmed: {{confirmed}} of {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "How hosts reach the storage",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy at",
+            "viaProxyPending": "restate-proxy (not set up yet: choose the storage host that runs restate-proxy)",
             "certIssued": "Certificate from the SysManage CA, valid until {{date}}",
             "certWaiting": "Waiting for the storage host to ask for its certificate"
         },

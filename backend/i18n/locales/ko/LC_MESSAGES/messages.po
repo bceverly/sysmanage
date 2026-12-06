@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-04 16:41-0500\n"
+"POT-Creation-Date: 2026-12-05 14:40-0500\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -130,7 +130,7 @@ msgstr "선택한 계정에 액세스 권한이 없습니다."
 #: backend/api/hardware_health.py:231 backend/api/hardware_health.py:409
 #: backend/api/package_cleanup_policies.py:84 backend/api/time_sync.py:66
 #: backend/api/config_mgmt_jobs.py:168 backend/api/malware_policies.py:67
-#: backend/api/posture.py:375 backend/api/backups.py:139
+#: backend/api/posture.py:375 backend/api/backups.py:144
 #: backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
 #: backend/api/machines.py:149 backend/api/package_cleanup.py:113
@@ -250,8 +250,8 @@ msgstr "호스트 ID 형식이 잘못되었습니다"
 #: backend/api/malware_policies.py:234 backend/api/updates/report_routes.py:35
 #: backend/api/updates/os_upgrade_routes.py:55
 #: backend/api/updates/query_routes.py:160
-#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:151
-#: backend/api/backups.py:154 backend/api/auto_updates.py:243
+#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:156
+#: backend/api/backups.py:159 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
@@ -340,18 +340,18 @@ msgstr "이 서버에서는 사용할 수 없습니다"
 msgid "Cloud backup account not found"
 msgstr "클라우드 백업 계정을 찾을 수 없습니다"
 
-#: backend/api/cloud_backup.py:142 backend/api/backups.py:175
+#: backend/api/cloud_backup.py:142 backend/api/backups.py:180
 #, python-format
 msgid "%s is out of range"
 msgstr "%s이(가) 허용 범위를 벗어났습니다"
 
 #: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
-#: backend/api/backups.py:179
+#: backend/api/backups.py:184
 msgid "Interval (hours)"
 msgstr "간격 (시간)"
 
 #: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
-#: backend/api/backups.py:180
+#: backend/api/backups.py:185
 msgid "Window start hour"
 msgstr "시간대 시작 시각"
 
@@ -444,71 +444,71 @@ msgstr "잘못된 UUID 형식: %s"
 msgid "Role with ID %s does not exist"
 msgstr "ID %s의 역할이 존재하지 않습니다"
 
-#: backend/api/backups_targets.py:81
+#: backend/api/backups_targets.py:82
 msgid "Host mount point"
 msgstr "호스트 마운트 지점"
 
-#: backend/api/backups_targets.py:82 backend/api/backups_targets.py:127
+#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
 msgid "Storage path"
 msgstr "스토리지 경로"
 
-#: backend/api/backups_targets.py:83
+#: backend/api/backups_targets.py:84
 msgid "Concurrent backups"
 msgstr "동시 백업 수"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:85
 msgid "Days to keep sealed snapshots"
 msgstr "봉인된 스냅샷 보관 일수"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:86
 msgid "Write cache budget"
 msgstr "쓰기 캐시 한도"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:87
 msgid "Storage space warning"
 msgstr "스토리지 공간 경고"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:88
 msgid "Storage space critical"
 msgstr "스토리지 공간 심각"
 
-#: backend/api/backups_targets.py:91
+#: backend/api/backups_targets.py:92
 msgid "The storage space warning must be below the critical level"
 msgstr "스토리지 공간 경고는 심각 수준보다 낮아야 합니다"
 
-#: backend/api/backups_targets.py:93
+#: backend/api/backups_targets.py:94
 msgid "The backup service account is not a valid account name"
 msgstr "백업 서비스 계정이 유효한 계정 이름이 아닙니다"
 
-#: backend/api/backups_targets.py:95
+#: backend/api/backups_targets.py:96
 msgid "Unknown seal mode"
 msgstr "알 수 없는 봉인 모드입니다"
 
-#: backend/api/backups_targets.py:97
+#: backend/api/backups_targets.py:98
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "ZFS 스냅샷 봉인에는 데이터 세트 이름이 필요합니다"
 
-#: backend/api/backups_targets.py:99
+#: backend/api/backups_targets.py:100
 msgid "The ZFS dataset name is not valid"
 msgstr "ZFS 데이터 세트 이름이 올바르지 않습니다"
 
-#: backend/api/backups_targets.py:106
+#: backend/api/backups_targets.py:107
 msgid "A storage host needs the storage path"
 msgstr "스토리지 호스트에는 스토리지 경로가 필요합니다"
 
-#: backend/api/backups_targets.py:123
+#: backend/api/backups_targets.py:124
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr "btrfs 스냅샷 봉인에는 스냅샷 디렉터리가 필요합니다"
 
-#: backend/api/backups_targets.py:125
+#: backend/api/backups_targets.py:126
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "btrfs 스냅샷 봉인에는 스토리지 경로가 필요합니다"
 
-#: backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:129
 msgid "Snapshot directory"
 msgstr "스냅샷 디렉터리"
 
-#: backend/api/backups_targets.py:133
+#: backend/api/backups_targets.py:134
 #, python-format
 msgid ""
 "%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
@@ -517,32 +517,32 @@ msgstr ""
 "%s은(는) 단순한 절대 경로여야 합니다(문자, 숫자, '_', '.', '-', '/'만 사용, "
 "끝에 '/' 없음)"
 
-#: backend/api/backups_targets.py:141
+#: backend/api/backups_targets.py:142
 msgid "The snapshot directory must be outside the storage path"
 msgstr "스냅샷 디렉터리는 스토리지 경로 바깥에 있어야 합니다"
 
-#: backend/api/backups_targets.py:257
+#: backend/api/backups_targets.py:263
 msgid "Remove the hosts' backup policies before the target"
 msgstr "대상을 삭제하기 전에 호스트의 백업 정책을 제거하세요"
 
-#: backend/api/backups_targets.py:262
+#: backend/api/backups_targets.py:268
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr ""
 "태그 정책이 해당 호스트를 이 대상으로 보내고 있습니다. 먼저 그 정책을 변경하"
 "세요"
 
-#: backend/api/backups_targets.py:267
+#: backend/api/backups_targets.py:273
 msgid "Make another target the default before deleting this one"
 msgstr "이 대상을 삭제하기 전에 다른 대상을 기본값으로 지정하세요"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:279
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
 "다른 대상이 이 대상으로 오프사이트 복사를 하고 있습니다. 먼저 그 대상의 오프"
 "사이트 복사를 중지하세요"
 
-#: backend/api/backups_targets.py:369
+#: backend/api/backups_targets.py:375
 msgid "This move is no longer under way"
 msgstr "이 이동은 더 이상 진행 중이 아닙니다."
 
@@ -3369,32 +3369,32 @@ msgstr "태그 정책을 찾을 수 없습니다"
 msgid "The federation controller manages this tag policy; change it there"
 msgstr "연방 컨트롤러가 이 태그 정책을 관리합니다; 그곳에서 변경하세요"
 
-#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:67
-#: backend/api/backups_retention.py:103
+#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:71
+#: backend/api/backups_retention.py:112
 #, python-format
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s은(는) 0부터 %(max)d까지의 정수여야 합니다"
 
-#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:180
+#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:180
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
 msgstr "먼저 백업 대상을 설정하세요"
 
-#: backend/api/backups_tag_policies.py:230
-#: backend/api/backups_tag_policies.py:265
+#: backend/api/backups_tag_policies.py:232
+#: backend/api/backups_tag_policies.py:267
 msgid "A tag policy has that name"
 msgstr "같은 이름의 태그 정책이 이미 있습니다"
 
-#: backend/api/backups_tag_policies.py:316
+#: backend/api/backups_tag_policies.py:318
 msgid "This host has no backup policy"
 msgstr "이 호스트에는 백업 정책이 없습니다"
 
-#: backend/api/backups_tag_policies.py:317
+#: backend/api/backups_tag_policies.py:319
 msgid "This host already follows its tag policy"
 msgstr "이 호스트는 이미 태그 정책을 따르고 있습니다"
 
-#: backend/api/backups_tag_policies.py:319
+#: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr "이 호스트에 적용되는 태그 정책이 없어 전환할 대상이 없습니다"
 
@@ -4711,97 +4711,103 @@ msgstr "KVM 네트워크는 Linux 호스트에서만 사용할 수 있습니다"
 msgid "KVM network list requested. Results will be returned shortly."
 msgstr "KVM 네트워크 목록이 요청되었습니다. 결과가 곧 표시됩니다."
 
-#: backend/api/backups.py:170
+#: backend/api/backups.py:175
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr "%s은(는) '..'이 없는 절대 경로여야 합니다"
 
-#: backend/api/backups.py:181
+#: backend/api/backups.py:186
 msgid "Snapshots to keep"
 msgstr "보존할 스냅샷 수"
 
-#: backend/api/backups.py:182
+#: backend/api/backups.py:187
 msgid "Check interval (days)"
 msgstr "검사 간격 (일)"
 
-#: backend/api/backups.py:186
+#: backend/api/backups.py:191
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr "일시 중지 후크는 소문자로 된 짧은 이름 최대 10개여야 합니다"
 
-#: backend/api/backups.py:199
+#: backend/api/backups.py:204
 msgid "At most 50 path rules can be set"
 msgstr "경로 규칙은 최대 50개까지 설정할 수 있습니다"
 
-#: backend/api/backups.py:210
+#: backend/api/backups.py:215
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
 msgstr ""
 "각 경로 규칙은 앞뒤 공백이나 #으로 시작하지 않는 512자 이내의 한 줄입니다"
 
-#: backend/api/backups.py:218 backend/api/backups_drift.py:103
+#: backend/api/backups.py:223 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr "스냅샷 이름이 올바르지 않습니다"
 
-#: backend/api/backups.py:220
+#: backend/api/backups.py:225
 msgid "At most 50 paths can be restored at once"
 msgstr "한 번에 최대 50개 경로만 복원할 수 있습니다"
 
-#: backend/api/backups.py:223
+#: backend/api/backups.py:228
 msgid "A restore path is empty or too long"
 msgstr "복원 경로가 비어 있거나 너무 깁니다"
 
-#: backend/api/backups.py:225
+#: backend/api/backups.py:230
 msgid "A restore path must not contain '..'"
 msgstr "복원 경로에 '..'을 포함할 수 없습니다"
 
-#: backend/api/backups.py:231
+#: backend/api/backups.py:236
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr "복원 경로는 /home/alice/notes.txt처럼 절대 경로여야 합니다"
 
-#: backend/api/backups.py:245
+#: backend/api/backups.py:250
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr "되돌릴 경로를 지정하세요. 호스트 전체는 원래 위치로 복원되지 않습니다"
 
-#: backend/api/backups.py:251
+#: backend/api/backups.py:256
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr "원래 위치로 복원하는 각 경로는 /etc/nginx처럼 구체적이어야 합니다"
 
-#: backend/api/backups.py:256
+#: backend/api/backups.py:261
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr "이 경로에 있는 호스트의 파일이 대체된다는 것을 확인하세요"
 
-#: backend/api/backups.py:424
+#: backend/api/backups.py:431
 msgid "No backup policy"
 msgstr "백업 정책이 없습니다"
 
-#: backend/api/backups.py:448
+#: backend/api/backups.py:456
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr "이 호스트는 아직 백업을 실행할 수 없습니다 (%s)"
 
-#: backend/api/backups.py:454
+#: backend/api/backups.py:462
+msgid ""
+"This host's backup target is on restate-proxy, which is not set up yet: "
+"choose the storage host that runs restate-proxy"
+msgstr "이 호스트의 백업 대상은 restate-proxy를 사용하지만 아직 설정되지 않았습니다: restate-proxy를 실행하는 스토리지 호스트를 선택하세요"
+
+#: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"
 msgstr "이 호스트의 백업이 아직 구성되지 않았습니다"
 
-#: backend/api/backups.py:471
+#: backend/api/backups.py:485
 msgid "The backup storage host is not ready"
 msgstr "백업 스토리지 호스트가 준비되지 않았습니다"
 
-#: backend/api/backups.py:501
+#: backend/api/backups.py:526
 msgid "Unknown backup action"
 msgstr "알 수 없는 백업 작업입니다"
 
-#: backend/api/backups.py:520
+#: backend/api/backups.py:544
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr "암호화된 저장소는 스토리지 호스트에서 다시 압축할 수 없습니다"
 
-#: backend/api/backups.py:524
+#: backend/api/backups.py:548
 msgid "That backup job is already queued or running"
 msgstr "해당 백업 작업이 이미 대기 중이거나 실행 중입니다"
 
-#: backend/api/backups.py:624
+#: backend/api/backups.py:648
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
@@ -4810,18 +4816,18 @@ msgstr ""
 "이 백업은 SysManage가 보관하지 않는 비상용 에스크로 키로 암호화되어 있습니"
 "다. 서버 복구 런북에 설명된 대로 restate와 그 키를 사용해 직접 복원하세요."
 
-#: backend/api/backups.py:643 backend/api/backups_drift.py:114
+#: backend/api/backups.py:667 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr ""
 "이 호스트의 restate는 아직 이 작업을 할 수 없습니다. restate를 업그레이드하세"
 "요"
 
-#: backend/api/backups.py:655
+#: backend/api/backups.py:679
 msgid "This snapshot's repository is no longer kept"
 msgstr "이 스냅샷의 저장소는 더 이상 보관되지 않습니다"
 
-#: backend/api/backups.py:738 backend/api/backups.py:741
+#: backend/api/backups.py:762 backend/api/backups.py:765
 msgid "Backup run not found"
 msgstr "백업 작업을 찾을 수 없습니다"
 
@@ -6175,15 +6181,15 @@ msgstr "저장된 스크립트 지우기 실패"
 msgid "Failed to retrieve commercial antivirus status: %s"
 msgstr "상업용 ANTIVIRUS 상태를 가져오는데 실패했습니다: %s"
 
-#: backend/api/backups_retention.py:54
+#: backend/api/backups_retention.py:58
 msgid "Grandfather-father-son retention needs the Professional+ backup engine"
 msgstr "GFS(조부-부-자) 보존에는 Professional+ 백업 엔진이 필요합니다"
 
-#: backend/api/backups_retention.py:112
+#: backend/api/backups_retention.py:120
 msgid "Scheduled verification needs the Professional+ backup engine"
 msgstr "예약된 검증에는 Professional+ 백업 엔진이 필요합니다"
 
-#: backend/api/backups_retention.py:136
+#: backend/api/backups_retention.py:144
 msgid ""
 "The storage host's restate cannot keep yearly snapshots yet: update restate "
 "there to 2.2.0.12 or later, then save the policy without years and set them "
@@ -6271,12 +6277,12 @@ msgstr "실패한 메시지 지우기 실패: %s"
 msgid "Mock connection: would send message %s"
 msgstr "모킹 연결: 메시지 %s를 전송합니다"
 
-#: backend/websocket/inbound_processor.py:130
+#: backend/websocket/inbound_processor.py:131
 #, python-format
 msgid "Host %(hostname)s not found for message %(message_id)s, deleting"
 msgstr "메시지 %(message_id)s에서 %(hostname)s 호스트가 존재하지 않아 삭제됨"
 
-#: backend/websocket/inbound_processor.py:141
+#: backend/websocket/inbound_processor.py:142
 #, python-format
 msgid ""
 "Host %(hostname)s not approved (status: %(status)s) for message "
@@ -6285,7 +6291,7 @@ msgstr ""
 "%(status)s 상태로 승인이 거부된 %(hostname)s 호스트에 대한 메시지 "
 "%(message_id)s를 삭제함"
 
-#: backend/websocket/inbound_processor.py:158
+#: backend/websocket/inbound_processor.py:159
 #, python-format
 msgid ""
 "Processing NULL host_id message for approved host %(hostname)s (ID: "
@@ -6294,7 +6300,7 @@ msgstr ""
 "승인된 호스트 %(hostname)s (ID: %(host_id)s)의 NULL host_id 메시지를 처리합니"
 "다."
 
-#: backend/websocket/inbound_processor.py:382
+#: backend/websocket/inbound_processor.py:383
 #, python-format
 msgid ""
 "Host %(host_id)s not found on this database; deferring %(count)d queued "
@@ -6305,7 +6311,7 @@ msgstr ""
 "중인 메시지(들)을 재시도로 미루기(삭제하지 않음) -- 등록 중일 수 있거나 삭제"
 "된 호스트일 수 있습니다"
 
-#: backend/websocket/inbound_processor.py:407
+#: backend/websocket/inbound_processor.py:408
 #, python-format
 msgid ""
 "Host %(host_id)s (FQDN: %(fqdn)s) no longer approved (status: %(status)s), "
@@ -6314,37 +6320,37 @@ msgstr ""
 "%(status)s 상태로 승인되지 않은 %(host_id)s 호스트 (FQDN: %(fqdn)s)의 모든 메"
 "시지 대기열에서 삭제됨"
 
-#: backend/websocket/inbound_processor.py:413
+#: backend/websocket/inbound_processor.py:414
 #, python-format
 msgid "Deleted %(count)d messages for unapproved host %(host_id)s"
 msgstr "승인되지 않은 %(host_id)s 호스트에 대한 메시지 %(count)d 개 삭제됨"
 
-#: backend/websocket/inbound_processor.py:531
+#: backend/websocket/inbound_processor.py:532
 #, python-format
 msgid "Processing message with NULL host_id: %s"
 msgstr "NULL host_id 메시지를 처리 중입니다: %s"
 
-#: backend/websocket/inbound_processor.py:542
+#: backend/websocket/inbound_processor.py:543
 #, python-format
 msgid "Processing SYSTEM_INFO registration message %s"
 msgstr "SYSTEM_INFO 등록 메시지 처리 중: %s"
 
-#: backend/websocket/inbound_processor.py:565
+#: backend/websocket/inbound_processor.py:566
 #, python-format
 msgid "Message %s missing hostname and host_id, deleting"
 msgstr "메시지 %s 호스트 이름 및 host_id 정보 없음, 삭제됨"
 
-#: backend/websocket/inbound_processor.py:581
+#: backend/websocket/inbound_processor.py:582
 #, python-format
 msgid "Error processing NULL host_id message %(message_id)s: %(error)s"
 msgstr "NULL 호스트 ID 메시지 %(message_id)s 처리 중 오류 발생: %(error)s"
 
-#: backend/websocket/inbound_processor.py:668
+#: backend/websocket/inbound_processor.py:669
 #, python-format
 msgid "Could not mark message %s as processing"
 msgstr "메시지 %s 를 처리 중으로 표시할 수 없습니다."
 
-#: backend/websocket/inbound_processor.py:689
+#: backend/websocket/inbound_processor.py:690
 #, python-format
 msgid ""
 "Processing queued message: %(message_id)s (type: %(message_type)s, host: "
@@ -6352,30 +6358,30 @@ msgid ""
 msgstr ""
 "대기열 메시지 처리: %(message_id)s (type: %(message_type)s, host: %(host)s)"
 
-#: backend/websocket/inbound_processor.py:718
+#: backend/websocket/inbound_processor.py:723
 #, python-format
 msgid ""
 "Successfully processed and completed message: %(message_id)s for host "
 "%(host)s"
 msgstr "호스트 %(host)s의 메시지 ID %(message_id)s 처리 및 완료 성공"
 
-#: backend/websocket/inbound_processor.py:728
+#: backend/websocket/inbound_processor.py:733
 #, python-format
 msgid "Failed to process message %s: unknown message type"
 msgstr "메시지 %s 처리에 실패했습니다: 알 수 없는 메시지 유형"
 
-#: backend/websocket/inbound_processor.py:749
+#: backend/websocket/inbound_processor.py:754
 #, python-format
 msgid "Error processing message %(message_id)s for host %(host)s: %(error)s"
 msgstr ""
 "%(host)s 호스트에 대한 메시지 %(message_id)s 처리 중 오류 발생: %(error)s"
 
-#: backend/websocket/inbound_processor.py:779
+#: backend/websocket/inbound_processor.py:784
 #, python-format
 msgid "Could not mark SYSTEM_INFO message %s as processing"
 msgstr "SYSTEM_INFO 메시지 %s 를 처리 중으로 표시할 수 없습니다."
 
-#: backend/websocket/inbound_processor.py:811
+#: backend/websocket/inbound_processor.py:816
 #, python-format
 msgid "Error processing SYSTEM_INFO message %(message_id)s: %(error)s"
 msgstr "SYSTEM_INFO 메시지 %(message_id)s 처리 중 오류 발생: %(error)s"
@@ -6725,7 +6731,7 @@ msgstr "호스트가 결과를 보고하지 않았습니다"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "정책 '%(policy)s'에 따른 %(host)s 자동 재부팅"
 
-#: backend/services/backup_quota.py:207
+#: backend/services/backup_quota.py:185
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
@@ -6735,30 +6741,30 @@ msgstr ""
 "래로 내려갈 때까지 새 백업이 차단됩니다. 복원, 탐색, 키 내보내기는 계속 작동"
 "합니다."
 
-#: backend/services/backup_quota.py:239
+#: backend/services/backup_quota.py:217
 #, python-format
 msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "요금제는 스냅샷을 최소 %d개 보존합니다. \"보존할 스냅샷 수\"는 이보다 작게 설"
 "정할 수 없습니다"
 
-#: backend/services/backup_quota.py:254
+#: backend/services/backup_quota.py:232
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
 msgstr ""
 "이 백업 대상은 운영자의 백업 스토리지 풀입니다. 경로를 변경할 수 없습니다"
 
-#: backend/services/backup_quota.py:263
+#: backend/services/backup_quota.py:241
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr "이 백업 대상은 운영자의 백업 스토리지 풀입니다. 운영자가 제거합니다"
 
-#: backend/services/backup_quota.py:316
+#: backend/services/backup_quota.py:294
 msgid "Backup storage nearly full"
 msgstr "백업 스토리지가 거의 가득 찼습니다"
 
-#: backend/services/backup_quota.py:317
+#: backend/services/backup_quota.py:295
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
@@ -6768,11 +6774,11 @@ msgstr ""
 "할 스냅샷 수\"를 줄이거나, 더 많은 항목을 제외하거나, 더 큰 할당량을 요청하십"
 "시오."
 
-#: backend/services/backup_quota.py:321
+#: backend/services/backup_quota.py:299
 msgid "Backup storage over quota"
 msgstr "백업 스토리지가 할당량을 초과했습니다"
 
-#: backend/services/backup_quota.py:322
+#: backend/services/backup_quota.py:300
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6783,11 +6789,11 @@ msgstr ""
 "용량이 할당량 아래로 내려가지 않으면 새 백업은 %(date)s에 중지됩니다. 복원과 "
 "기존 스냅샷은 영향을 받지 않습니다."
 
-#: backend/services/backup_quota.py:327
+#: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
 msgstr "새 백업 차단됨: 백업 스토리지가 할당량을 초과했습니다"
 
-#: backend/services/backup_quota.py:328
+#: backend/services/backup_quota.py:306
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6798,11 +6804,11 @@ msgstr ""
 "간이 끝났습니다. 새 백업이 차단되었습니다. 복원, 탐색, 키 내보내기 및 기존 스"
 "냅샷은 계속 작동합니다."
 
-#: backend/services/backup_quota.py:333
+#: backend/services/backup_quota.py:311
 msgid "Backup storage back within quota"
 msgstr "백업 스토리지가 다시 할당량 이내입니다"
 
-#: backend/services/backup_quota.py:334
+#: backend/services/backup_quota.py:312
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -6870,12 +6876,12 @@ msgstr "스캔할 호스트를 하나 이상 선택하세요"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "한 번의 요청으로 최대 500개의 호스트를 스캔할 수 있습니다"
 
-#: backend/services/backup_clone.py:406
+#: backend/services/backup_clone.py:407
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "%s의 스냅샷에서 설치하는 중"
 
-#: backend/services/backup_clone.py:533
+#: backend/services/backup_clone.py:538
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -6883,17 +6889,17 @@ msgstr ""
 "설치 관리자 시드에는 네트워크 선택을 적용할 수 있는 복원 단계가 없습니다. 아"
 "무것도 설치되지 않았습니다"
 
-#: backend/services/backup_clone.py:578
+#: backend/services/backup_clone.py:601
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "시드를 작성했습니다. %(name)s을(를) %(hypervisor)s에 설치하는 중입니다"
 
-#: backend/services/backup_clone.py:635
+#: backend/services/backup_clone.py:672
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "새로운 호스트로 등록되었습니다: %s"
 
-#: backend/services/backup_clone.py:639
+#: backend/services/backup_clone.py:676
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr ""
 "설치 및 시작이 완료되었습니다. 새로운 호스트의 등록을 기다리고 있습니다."
@@ -7172,7 +7178,7 @@ msgstr "gpg는 키 내보내기를 봉인하지 못했습니다."
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "선택된 호스트 중 하나도 암호화된 백업을 가지고 있지 않습니다."
 
-#: backend/services/backup_reach.py:178
+#: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
 "This host cannot reach the backup storage's restate-proxy (%(address)s, port "
@@ -7183,7 +7189,7 @@ msgstr ""
 "할 수 없습니다: %(error)s. 백업에는 그곳까지의 네트워크 경로와 이 호스트가 신"
 "뢰하는 인증서가 필요합니다."
 
-#: backend/services/backup_reach.py:188
+#: backend/services/backup_reach.py:191
 #, python-format
 msgid ""
 "This host is behind NAT: the backup storage (%(storage)s) sees it as "
@@ -7196,7 +7202,7 @@ msgstr ""
 "NAT 뒤에 두지 말고 스토리지 호스트의 네트워크(가상 머신의 경우 브리지 네트워"
 "크)에 연결하세요."
 
-#: backend/services/backup_reach.py:198
+#: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
 "This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
@@ -7293,20 +7299,20 @@ msgstr "참조 호스트가 찾히지 않았습니다"
 msgid "Target host not found"
 msgstr "타겟 호스트가 찾히지 않았습니다"
 
-#: backend/services/backup_moves.py:74
+#: backend/services/backup_moves.py:75
 msgid ""
 "A host with backups can move only to a target reached through restate-proxy"
 msgstr ""
 "백업이 있는 호스트는 restate-proxy를 통해 연결되는 대상으로만 이동할 수 있습"
 "니다."
 
-#: backend/services/backup_moves.py:77
+#: backend/services/backup_moves.py:78
 msgid "This host's storage host cannot copy backups yet; upgrade its agent"
 msgstr ""
 "이 호스트의 저장소 호스트는 아직 백업을 복사할 수 없습니다; 에이전트를 업그레"
 "이드하세요."
 
-#: backend/services/backup_moves.py:80
+#: backend/services/backup_moves.py:81
 msgid ""
 "This host still has backups from before its repository was encrypted; it can "
 "move once they have been pruned"
@@ -7314,7 +7320,7 @@ msgstr ""
 "이 호스트는 저장소 암호화 이전 백업이 남아있습니다; 그 백업이 제거될 때까지 "
 "이동할 수 없습니다."
 
-#: backend/services/backup_moves.py:84
+#: backend/services/backup_moves.py:85
 msgid ""
 "That target holds this host's off-site copy; stop copying to it, or choose "
 "another target"
@@ -7322,11 +7328,11 @@ msgstr ""
 "그 대상은 이 호스트의 오프사이트 복사본을 보유하고 있습니다; 복사 작업을 중단"
 "하거나 다른 대상을 선택하세요."
 
-#: backend/services/backup_moves.py:87
+#: backend/services/backup_moves.py:88
 msgid "This host is already moving to another target"
 msgstr "이 호스트는 이미 다른 대상으로 이동 중입니다."
 
-#: backend/services/backup_moves.py:89
+#: backend/services/backup_moves.py:90
 msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
@@ -7334,19 +7340,19 @@ msgstr ""
 "이 호스트의 이전 저장소가 아직 그 대상에 보관되어 있습니다. 먼저 그곳에서 제"
 "거하세요"
 
-#: backend/services/backup_moves.py:92
+#: backend/services/backup_moves.py:93
 msgid "That target has no storage host yet"
 msgstr "그 대상은 아직 저장 호스트가 없습니다."
 
-#: backend/services/backup_moves.py:482
+#: backend/services/backup_moves.py:483
 msgid "Move not found"
 msgstr "이동을 찾을 수 없습니다."
 
-#: backend/services/backup_moves.py:618 backend/services/backup_moves.py:638
+#: backend/services/backup_moves.py:621 backend/services/backup_moves.py:641
 msgid "This move's old repository is no longer kept"
 msgstr "이 이동의 이전 저장소는 더 이상 보관되지 않습니다"
 
-#: backend/services/backup_moves.py:625
+#: backend/services/backup_moves.py:628
 #, python-format
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"

@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "이 Pro+ 엔진들은 더 새로운 SysManage 서버를 위해 만들어졌고, 로드할 수 없습니다. 데이터베이스 마이그레이션을 실행해도 도움이 되지 않습니다: SysManage 서버 패키지를 업그레이드한 후 sysmanage를 재시작하세요.",
         "serverTooOldTitle": "Pro+ 엔진은 더 새로운 SysManage 서버를 필요로 합니다.",
         "restartTitle": "Pro+ 엔진을 로드하려면 SysManage를 다시 시작하십시오",
-        "restartIntro": "데이터베이스는 마이그레이션되었지만 이 Pro+ 엔진은 서버 시작 시 거부되어 다시 시작할 때까지 꺼진 상태로 남아 있습니다. 엔진을 로드하려면 sysmanage를 다시 시작하십시오."
+        "restartIntro": "데이터베이스는 마이그레이션되었지만 이 Pro+ 엔진은 서버 시작 시 거부되어 다시 시작할 때까지 꺼진 상태로 남아 있습니다. 엔진을 로드하려면 sysmanage를 다시 시작하십시오.",
+        "engineUpdateTitle": "엔진 업데이트를 다운로드했습니다: 적용하려면 SysManage를 다시 시작하십시오",
+        "engineUpdateIntro": "SysManage는 시작할 때 로드한 Pro+ 엔진 버전을 계속 실행합니다. 다운로드한 버전을 실행하려면 sysmanage를 다시 시작하십시오."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "등록된 연방 사이트가 없습니다. 먼저 하위 SysManage 서버를 등록하세요.",
             "statusLine": "전송 상태: {{status}}",
             "statusLineWithAttempts": "전송 상태: {{status}} ({{attempts}} 회 시도)",
+            "statusLineWithAttempts_one": "전송 상태: {{status}} ({{attempts}} 회 시도)",
+            "statusLineWithAttempts_other": "전송 상태: {{status}} ({{attempts}} 회 시도)",
             "submit": "할당값 저장",
             "success": "정책 할당 업데이트됨.",
             "title": "사이트에 할당"
@@ -5849,7 +5853,8 @@
             "storageSpace": "스토리지 경로의 파일 시스템이 {{percent}}% 찼습니다(여유 {{free}}). 가득 차면 백업이 중단됩니다. \"보관할 스냅샷\"을 줄이거나, 더 많이 제외하거나, 공간을 늘리세요.",
             "quotaBlocked": "쿼터 초과, 유예 기간 종료: 사용량이 쿼터 아래로 내려갈 때까지 새 백업이 차단됩니다. 복원, 탐색, 키 내보내기는 계속 작동합니다.",
             "quotaNear": "이곳의 백업이 쿼터의 {{percent}}%를 사용하고 있습니다. \"보존할 스냅샷 수\"를 줄이거나, 더 많은 항목을 제외하거나, 공급자에게 더 큰 쿼터를 요청하십시오.",
-            "quotaOver": "쿼터 초과: 사용량이 쿼터 아래로 내려가지 않으면 새 백업은 {{date}}에 중지됩니다. 복원은 영향을 받지 않습니다."
+            "quotaOver": "쿼터 초과: 사용량이 쿼터 아래로 내려가지 않으면 새 백업은 {{date}}에 중지됩니다. 복원은 영향을 받지 않습니다.",
+            "proxyNotSetUp": "restate-proxy가 아직 설정되지 않아 이 대상의 백업 설정이나 작업이 어떤 호스트에도 전송되지 않습니다. 대상 편집에서 restate-proxy를 실행하는 스토리지 호스트를 선택하거나, 호스트가 스토리지에 연결하는 방식 변경에서 그 주소를 입력하세요."
         },
         "storage": {
             "confirmed": "확인된 스토리지 작업 파일: {{total}}개 중 {{confirmed}}개",
@@ -6173,6 +6178,7 @@
             "title": "호스트의 스토리지 접근 방식",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy 주소:",
+            "viaProxyPending": "restate-proxy (아직 설정되지 않음: restate-proxy를 실행하는 스토리지 호스트를 선택하세요)",
             "certIssued": "SysManage CA가 발급한 인증서, {{date}}까지 유효",
             "certWaiting": "스토리지 호스트가 인증서를 요청하기를 기다리는 중"
         },

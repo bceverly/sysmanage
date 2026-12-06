@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "這些 Pro+ 引擎是為較新版本的 SysManage 伺服器建置的，無法載入。執行資料庫遷移無濟於事：請升級 SysManage 伺服器套件，然後重新啟動 sysmanage。",
         "serverTooOldTitle": "Pro+ 引擎需要較新版本的 SysManage 伺服器",
         "restartTitle": "重新啟動 SysManage 以載入 Pro+ 引擎",
-        "restartIntro": "資料庫已移轉，但這些 Pro+ 引擎在伺服器啟動時遭到拒絕，在伺服器重新啟動之前會保持關閉。請重新啟動 sysmanage 以載入它們。"
+        "restartIntro": "資料庫已移轉，但這些 Pro+ 引擎在伺服器啟動時遭到拒絕，在伺服器重新啟動之前會保持關閉。請重新啟動 sysmanage 以載入它們。",
+        "engineUpdateTitle": "引擎更新已下載：請重新啟動 SysManage 以套用更新",
+        "engineUpdateIntro": "SysManage 會繼續執行啟動時載入的 Pro+ 引擎版本。請重新啟動 sysmanage 以執行已下載的版本。"
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "尚無已註冊的聯邦站點。首先註冊一個站點。",
             "statusLine": "推送狀態：{{status}}",
             "statusLineWithAttempts": "推送狀態：{{status}}（{{attempts}} 次嘗試）",
+            "statusLineWithAttempts_one": "推送狀態：{{status}}（{{attempts}} 次嘗試）",
+            "statusLineWithAttempts_other": "推送狀態：{{status}}（{{attempts}} 次嘗試）",
             "submit": "保存分配",
             "success": "策略分配已更新。",
             "title": "分配到站點"
@@ -5849,7 +5853,8 @@
             "storageSpace": "儲存路徑所在的檔案系統已使用 {{percent}}%（剩餘 {{free}}）：一旦寫滿，備份就會停止。請減少「保留的快照數」、排除更多內容或增加空間。",
             "quotaBlocked": "超出配額且寬限期已結束：在用量低於配額之前，新備份將被封鎖。還原、瀏覽和金鑰匯出仍可正常使用。",
             "quotaNear": "此處的備份已使用您配額的 {{percent}}%。請減少「保留的快照數」、排除更多內容，或向服務供應方申請更大的配額。",
-            "quotaOver": "超出配額：除非用量降到配額以下，新備份將於 {{date}} 停止。還原不受影響。"
+            "quotaOver": "超出配額：除非用量降到配額以下，新備份將於 {{date}} 停止。還原不受影響。",
+            "proxyNotSetUp": "restate-proxy 尚未設定，因此不會向任何主機傳送此目標的備份設定或工作。請透過「編輯目標」選擇執行 restate-proxy 的儲存主機，或透過「變更主機存取儲存的方式」填入其位址。"
         },
         "storage": {
             "confirmed": "已確認的儲存作業檔案：{{confirmed}}/{{total}}",
@@ -6173,6 +6178,7 @@
             "title": "主機存取儲存空間的方式",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy 位於",
+            "viaProxyPending": "restate-proxy（尚未設定：請選擇執行 restate-proxy 的儲存主機）",
             "certIssued": "由 SysManage CA 簽發的憑證，有效期至 {{date}}",
             "certWaiting": "正在等待儲存主機申請其憑證"
         },

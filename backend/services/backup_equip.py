@@ -175,11 +175,12 @@ def _product(name: str, item: Dict[str, Any]) -> Dict[str, Any]:
 
 def _serves_proxy(db: Session, host: models.Host) -> bool:
     """This host is the storage host of a target on restate-proxy (25.5) --
-    any of them, with several targets (27.3)."""
+    any of them, with several targets (27.3), its proxy address set or not:
+    the proxy it is to run is installed either way."""
     # pylint: disable=import-outside-toplevel
     from backend.services import backup_proxy  # noqa: PLC0415
 
-    return any(backup_proxy.uses_proxy(t) for t in jobs.stored_on(db, host))
+    return any(backup_proxy.on_proxy(t) for t in jobs.stored_on(db, host))
 
 
 def parameters(db: Session, host: models.Host, upgrade: bool = False) -> Dict[str, Any]:

@@ -118,7 +118,9 @@ def _libraries(value: Any) -> Optional[List[str]]:
     return found
 
 
-_TOOLS = ("rclone", "vdirsyncer")
+# pyicloud (Notes from iCloud) too: dropping it hid its version and
+# install failure from the Backups page (found 2026-12-05).
+_TOOLS = ("rclone", "vdirsyncer", "pyicloud")
 
 
 def _tools(value: Any) -> Optional[Dict[str, Dict[str, Optional[str]]]]:

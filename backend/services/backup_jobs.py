@@ -235,8 +235,10 @@ def equipped(host: Optional[models.Host]) -> Tuple[bool, Optional[str]]:
 
 
 def _target_on_proxy(host: models.Host) -> bool:
+    """Its target is on restate-proxy, set up or not: one whose proxy is not
+    set up yet holds the host back on its own, never as an NFS target."""
     db = object_session(host)
-    return db is not None and proxy.uses_proxy(host_target(db, host))
+    return db is not None and proxy.on_proxy(host_target(db, host))
 
 
 def _json_strings(text: Optional[str]) -> List[str]:
@@ -522,7 +524,9 @@ def _queue(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     record: Optional[Dict[str, Any]] = None,
 ) -> models.BackupRun:
     """Queue one command; ``record`` is kept on the run but never sent.  A
-    ``run_id`` the caller chose (a clone's proxy client names it) is kept."""
+    ``run_id`` the caller chose (a clone's proxy client names it) is kept.
+    Nothing is sent for a target whose restate-proxy is not set up yet."""
+    proxy.refuse_pending(target_of(db, policy))
     run_id = as_uuid(parameters.get("run_id")) or uuid.uuid4()
     parameters = {"run_id": str(run_id), **parameters}
     run = models.BackupRun(
@@ -580,6 +584,8 @@ def queue_configure(
     # pylint: disable=import-outside-toplevel
     from backend.services import backup_replicas  # noqa: PLC0415
 
+    # A proxy target with no proxy address yet: never NFS job files instead.
+    proxy.refuse_pending(target)
     if role == SELF_ROLE:
         payload = self_configuration(policy, target, host)
         run_host = host.id

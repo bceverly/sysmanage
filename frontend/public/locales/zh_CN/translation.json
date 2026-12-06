@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "这些 Pro+ 引擎是为较新版本的 SysManage 服务器构建的，无法加载。运行数据库迁移无济于事：请升级 SysManage 服务器软件包，然后重启 sysmanage。",
         "serverTooOldTitle": "Pro+ 引擎需要较新版本的 SysManage 服务器",
         "restartTitle": "重新启动 SysManage 以加载 Pro+ 引擎",
-        "restartIntro": "数据库已迁移，但这些 Pro+ 引擎在服务器启动时被拒绝，在服务器重新启动之前将保持关闭。请重新启动 sysmanage 以加载它们。"
+        "restartIntro": "数据库已迁移，但这些 Pro+ 引擎在服务器启动时被拒绝，在服务器重新启动之前将保持关闭。请重新启动 sysmanage 以加载它们。",
+        "engineUpdateTitle": "引擎更新已下载：请重新启动 SysManage 以应用更新",
+        "engineUpdateIntro": "SysManage 会继续运行启动时加载的 Pro+ 引擎版本。请重新启动 sysmanage 以运行已下载的版本。"
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "没有注册的联邦站点。先注册一个站点。",
             "statusLine": "推送状态：{{status}}",
             "statusLineWithAttempts": "推送状态：{{status}} ({{attempts}} 次尝试)",
+            "statusLineWithAttempts_one": "推送状态：{{status}} ({{attempts}} 次尝试)",
+            "statusLineWithAttempts_other": "推送状态：{{status}} ({{attempts}} 次尝试)",
             "submit": "保存分配",
             "success": "策略分配已更新。",
             "title": "分配到站点"
@@ -5849,7 +5853,8 @@
             "storageSpace": "存储路径所在的文件系统已用 {{percent}}%（剩余 {{free}}）：一旦写满，备份就会停止。请减少“保留的快照数”、排除更多内容或增加空间。",
             "quotaBlocked": "超出配额且宽限期已结束：在用量低于配额之前，新备份将被阻止。恢复、浏览和密钥导出仍可正常使用。",
             "quotaNear": "此处的备份已使用您配额的 {{percent}}%。请减少“保留的快照数”、排除更多内容，或向服务提供方申请更大的配额。",
-            "quotaOver": "超出配额：除非用量降到配额以下，新备份将于 {{date}} 停止。恢复不受影响。"
+            "quotaOver": "超出配额：除非用量降到配额以下，新备份将于 {{date}} 停止。恢复不受影响。",
+            "proxyNotSetUp": "restate-proxy 尚未设置，因此不会向任何主机发送此目标的备份设置或作业。请通过“编辑目标”选择运行 restate-proxy 的存储主机，或通过“更改主机访问存储的方式”填写其地址。"
         },
         "storage": {
             "confirmed": "已确认的存储作业文件：{{confirmed}}/{{total}}",
@@ -6173,6 +6178,7 @@
             "title": "主机如何访问存储",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy，地址：",
+            "viaProxyPending": "restate-proxy（尚未设置：请选择运行 restate-proxy 的存储主机）",
             "certIssued": "由 SysManage CA 签发的证书，有效期至 {{date}}",
             "certWaiting": "正在等待存储主机申请其证书"
         },

@@ -20,7 +20,7 @@ from typing import Any, Dict, List
 import aiohttp
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat
+from backend.licensing import engine_compat, engine_restart
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.licensing.module_loader")
@@ -355,3 +355,6 @@ class ModuleLoaderUpdatesMixin:
         except Exception as e:
             self.last_update_failures = ["<update check raised>"]
             logger.exception("Module update check failed: %s", e)
+        # A swapped engine is NOT running yet (same-path re-import returns the
+        # code already mapped): say so once per pass, naming each version.
+        engine_restart.log_pending_restart()

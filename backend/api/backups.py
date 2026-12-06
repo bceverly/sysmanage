@@ -59,6 +59,7 @@ from backend.services import backup_quota
 from backend.services import backup_moves as moves
 from backend.services import backup_package_restore as package_restore
 from backend.services import backup_pool_usage as pool_usage
+from backend.services import backup_proxy
 from backend.services import backup_reach as reach
 from backend.services import backup_targets as targets
 from backend.services import backup_tick
@@ -455,6 +456,12 @@ def _ready_policy(
             detail=_("This host cannot run backups yet (%s)") % reason,
         )
     policy = _policy_of(db, host)
+    if policy is not None and backup_proxy.proxy_pending(jobs.target_of(db, policy)):
+        raise HTTPException(
+            status_code=409,
+            detail=_("This host's backup target is on restate-proxy, which is not "
+                     "set up yet: choose the storage host that runs restate-proxy"),
+        )  # fmt: skip
     if policy is None or (host_ack and policy.host_acked_version < 1):
         raise HTTPException(
             status_code=409,

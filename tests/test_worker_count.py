@@ -65,3 +65,19 @@ def test_sqlite_always_gets_one():
     count, why = _resolve({"api": {"workers": 4}}, sqlite=True)
     assert count == 1 and "SQLite" in why
     assert _resolve({}, sqlite=True)[0] == 1
+
+
+def test_healthcheck_timeout_defaults_long_enough_for_a_slow_import():
+    # uvicorn's own 5 s killed every replacement worker on a loaded machine.
+    assert w.healthcheck_timeout(None) == w.DEFAULT_HEALTHCHECK_SECONDS
+    assert w.healthcheck_timeout({"api": {}}) == 60
+
+
+def test_healthcheck_timeout_is_configurable():
+    assert w.healthcheck_timeout({"api": {"worker_healthcheck_seconds": 120}}) == 120
+    assert w.healthcheck_timeout({"api": {"worker_healthcheck_seconds": "45"}}) == 45
+
+
+@pytest.mark.parametrize("bad", [0, -3, "soon", ""])
+def test_a_bad_healthcheck_timeout_falls_back_to_the_default(bad):
+    assert w.healthcheck_timeout({"api": {"worker_healthcheck_seconds": bad}}) == 60

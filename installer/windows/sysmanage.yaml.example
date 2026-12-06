@@ -57,6 +57,7 @@ api:
   # most one per GB of memory beyond 2 GB, at most 16; SQLite always 1.
   # A number overrides it; SYSMANAGE_UVICORN_WORKERS overrides both.
   # workers: auto
+  # worker_healthcheck_seconds: 60   # a new worker must answer within this; raise it on a slow or loaded machine
 
 registry:
   # The registry/bootstrap database.  Renamed from 'database:' -- the

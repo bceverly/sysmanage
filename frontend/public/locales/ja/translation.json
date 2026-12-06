@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "これらの Pro+ エンジンは、より新しい SysManage サーバー向けに構築されており、ロードできません。データベースのマイグレーションを実行しても役立ちません：SysManage サーバーパッケージをアップグレードし、sysmanage を再起動してください。",
         "serverTooOldTitle": "Pro+ エンジンはより新しい SysManage サーバーを必要とします",
         "restartTitle": "Pro+ エンジンを読み込むには SysManage を再起動してください",
-        "restartIntro": "データベースは移行済みですが、これらの Pro+ エンジンはサーバーの起動時に拒否されたため、再起動するまで無効のままです。読み込むには sysmanage を再起動してください。"
+        "restartIntro": "データベースは移行済みですが、これらの Pro+ エンジンはサーバーの起動時に拒否されたため、再起動するまで無効のままです。読み込むには sysmanage を再起動してください。",
+        "engineUpdateTitle": "エンジンの更新をダウンロードしました: 適用するには SysManage を再起動してください",
+        "engineUpdateIntro": "SysManage は起動時に読み込んだ Pro+ エンジンのバージョンを引き続き実行します。ダウンロードしたバージョンを実行するには sysmanage を再起動してください。"
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "連携サイトは登録されていません。サブオーディナートSysManageサーバーを最初に登録します。",
             "statusLine": "プッシュ状態: {{status}}",
             "statusLineWithAttempts": "プッシュ状態: {{status}} ({{attempts}} 回の試行)",
+            "statusLineWithAttempts_one": "プッシュ状態: {{status}} ({{attempts}} 回の試行)",
+            "statusLineWithAttempts_other": "プッシュ状態: {{status}} ({{attempts}} 回の試行)",
             "submit": "割り当てを保存",
             "success": "ポリシーアサインメントが更新されました。",
             "title": "サイトへの割り当て"
@@ -5849,7 +5853,8 @@
             "storageSpace": "ストレージパスのファイルシステムは {{percent}}% 使用中です (空き {{free}})。いっぱいになるとバックアップが止まります。「保持するスナップショット数」を減らすか、除外を増やすか、容量を追加してください。",
             "quotaBlocked": "クォータ超過、猶予期間も終了: 使用量がクォータを下回るまで、新しいバックアップはブロックされます。復元、参照、鍵のエクスポートは引き続き使用できます。",
             "quotaNear": "ここのバックアップはクォータの {{percent}}% を使用しています。「保持するスナップショット数」を減らすか、除外する対象を増やすか、プロバイダーにより大きなクォータを依頼してください。",
-            "quotaOver": "クォータ超過: 使用量がクォータを下回らない限り、新しいバックアップは {{date}} に停止します。復元には影響しません。"
+            "quotaOver": "クォータ超過: 使用量がクォータを下回らない限り、新しいバックアップは {{date}} に停止します。復元には影響しません。",
+            "proxyNotSetUp": "restate-proxy がまだ設定されていないため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。「ターゲットを編集」で restate-proxy を実行するストレージホストを選択するか、「ホストからストレージへの接続方法を変更」でそのアドレスを指定してください。"
         },
         "storage": {
             "confirmed": "確認済みのストレージジョブファイル: {{total}} 件中 {{confirmed}} 件",
@@ -6173,6 +6178,7 @@
             "title": "ホストからストレージへの接続方法",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy 接続先:",
+            "viaProxyPending": "restate-proxy（未設定: restate-proxy を実行するストレージホストを選択してください）",
             "certIssued": "SysManage CA が発行した証明書、{{date}} まで有効",
             "certWaiting": "ストレージホストが証明書を要求するのを待っています"
         },

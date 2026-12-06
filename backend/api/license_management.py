@@ -189,11 +189,28 @@ class PendingEngineUpdateEntry(BaseModel):
     kept_version: Optional[str] = None
 
 
+class EngineRestartEntry(BaseModel):
+    """An engine update on disk that this server process is not running yet."""
+
+    code: str
+    loaded_version: str
+    available_version: str
+
+
 class ModuleCompatibilityResponse(BaseModel):
     """Pro+ modules that cannot load (or update) on this server's schema."""
 
     incompatibilities: List[ModuleCompatibilityEntry]
     pending_updates: List[PendingEngineUpdateEntry] = Field(default_factory=list)
+    # Administrators only (empty for everyone else): engines downloaded after
+    # startup, which only a restart of SysManage loads (ROADMAP 28.15).
+    restart_pending: List[EngineRestartEntry] = Field(default_factory=list)
+
+
+def _is_admin(session, current_user: str) -> bool:
+    """Whether ``current_user`` is an administrator."""
+    user = session.query(models.User).filter(models.User.userid == current_user).first()
+    return bool(user and user.is_admin)
 
 
 @router.get("/license/module-compat", response_model=ModuleCompatibilityResponse)
@@ -211,16 +228,19 @@ def get_module_compatibility(
     safety net -- the normal path is for migrations to be run as part of the
     upgrade procedure.  ``pending_updates`` lists engine updates that were
     not installed because they need a newer server; the installed version
-    of each stays in use.
+    of each stays in use.  ``restart_pending`` (administrators only) lists
+    engines updated on disk after this server process loaded them: the
+    process keeps running the old code until SysManage restarts.  Each
+    worker answers for the engines IT loaded, against the shared disk.
     """
     # pylint: disable=import-outside-toplevel
     from backend.licensing.engine_compat import get_pending_updates
+    from backend.licensing.engine_restart import pending_restart
     from backend.licensing.migration_compat import refresh_incompatibilities
-
-    del current_user  # auth-only check; no per-user filtering
 
     with sessionmaker(bind=db_module.get_engine())() as session:
         incompatibilities = refresh_incompatibilities(session)
+        restart = pending_restart() if _is_admin(session, current_user) else []
 
     entries = [
         ModuleCompatibilityEntry(
@@ -242,5 +262,14 @@ def get_module_compatibility(
         for item in get_pending_updates()
     ]
     return ModuleCompatibilityResponse(
-        incompatibilities=entries, pending_updates=pending
+        incompatibilities=entries,
+        pending_updates=pending,
+        restart_pending=[
+            EngineRestartEntry(
+                code=item.code,
+                loaded_version=item.loaded_version,
+                available_version=item.available_version,
+            )
+            for item in restart
+        ],
     )

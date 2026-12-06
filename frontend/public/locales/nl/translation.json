@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "Deze Pro+ engines zijn gebouwd voor een nieuwere versie van de SysManage server en kunnen niet laden. Het uitvoeren van database-migraties zal niet helpen: upgrade eerst het pakket van de SysManage server, en start dan sysmanage opnieuw.",
         "serverTooOldTitle": "De Pro+ engine heeft een nieuwere versie van de SysManage server nodig",
         "restartTitle": "Start SysManage opnieuw om Pro+-engines te laden",
-        "restartIntro": "De database is gemigreerd, maar deze Pro+-engines zijn bij het starten van de server geweigerd en blijven uit totdat de server opnieuw wordt gestart. Start sysmanage opnieuw om ze te laden."
+        "restartIntro": "De database is gemigreerd, maar deze Pro+-engines zijn bij het starten van de server geweigerd en blijven uit totdat de server opnieuw wordt gestart. Start sysmanage opnieuw om ze te laden.",
+        "engineUpdateTitle": "Engine-updates gedownload: start SysManage opnieuw om ze toe te passen",
+        "engineUpdateIntro": "SysManage blijft de Pro+-engineversies uitvoeren die bij het starten zijn geladen. Start sysmanage opnieuw om de gedownloade versies uit te voeren."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "Geen federatiesites ingeschreven. Inschrijf eerst een site.",
             "statusLine": "Doorstuurstatus: {{status}}",
             "statusLineWithAttempts": "Doorstuurstatus: {{status}} ({{attempts}} pogingen)",
+            "statusLineWithAttempts_one": "Doorstuurstatus: {{status}} ({{attempts}} poging)",
+            "statusLineWithAttempts_other": "Doorstuurstatus: {{status}} ({{attempts}} pogingen)",
             "submit": "Toewijzingen opslaan",
             "success": "Toegewezen beleidsregels bijgewerkt.",
             "title": "Toewijzen aan locaties"
@@ -5849,7 +5853,8 @@
             "storageSpace": "Het bestandssysteem van het opslagpad is {{percent}}% vol ({{free}} vrij): als het vol is, stoppen de back-ups. Verlaag \"Te bewaren snapshots\", sluit meer uit of voeg ruimte toe.",
             "quotaBlocked": "Quotum overschreden en respijtperiode voorbij: nieuwe back-ups worden geblokkeerd tot het gebruik eronder ligt. Herstellen, bladeren en sleutelexport blijven werken.",
             "quotaNear": "De back-ups hier gebruiken {{percent}}% van uw quotum. Verlaag \"Te bewaren snapshots\", sluit meer uit of vraag uw provider om een groter quotum.",
-            "quotaOver": "Quotum overschreden: nieuwe back-ups stoppen op {{date}} tenzij het gebruik eronder zakt. Herstelacties worden niet beïnvloed."
+            "quotaOver": "Quotum overschreden: nieuwe back-ups stoppen op {{date}} tenzij het gebruik eronder zakt. Herstelacties worden niet beïnvloed.",
+            "proxyNotSetUp": "restate-proxy is nog niet ingesteld, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Kies met Doel bewerken de opslaghost waarop restate-proxy draait, of geef met Wijzigen hoe hosts de opslag bereiken het adres op."
         },
         "storage": {
             "confirmed": "Opslagtaakbestanden bevestigd: {{confirmed}} van {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "Hoe hosts de opslag bereiken",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy op",
+            "viaProxyPending": "restate-proxy (nog niet ingesteld: kies de opslaghost waarop restate-proxy draait)",
             "certIssued": "Certificaat van de SysManage-CA, geldig tot {{date}}",
             "certWaiting": "Wacht tot de opslaghost zijn certificaat aanvraagt"
         },

@@ -21,6 +21,8 @@ vi.mock("../../../Services/backups", async (importOriginal) => {
 import { setTransport } from "../../../Services/backups";
 import type { BackupTarget } from "../../../Services/backups";
 import BackupTransport from "../../../Components/Backups/BackupTransport";
+import { warningSeverity, warningText } from "../../../Components/Backups/BackupStorageStatus";
+import type { TFunction } from "i18next";
 
 const target = (over: Partial<BackupTarget> = {}): BackupTarget => ({
   id: "t1",
@@ -99,6 +101,24 @@ describe("BackupTransport", () => {
     // A site CA of the operator's own: SysManage issues nothing, says nothing.
     rerender(<BackupTransport target={proxyTarget(true)} canManage={false} onChanged={vi.fn()} />);
     expect(screen.queryByText(/SysManage CA|Waiting for the storage host/)).toBeNull();
+  });
+
+  test("a proxy target with no proxy address yet says not set up, never NFS", () => {
+    const pending = target({ transport: { transport: "proxy", pending: true, proxy_port: 8443 } });
+    render(<BackupTransport target={pending} canManage={false} onChanged={vi.fn()} />);
+    const line = screen.getByText(/How hosts reach the storage/).textContent ?? "";
+    expect(line).toContain("restate-proxy (not set up yet: choose the storage host that runs restate-proxy)");
+    expect(line).not.toContain("NFS");
+    // No certificate is awaited for a proxy that has no address yet.
+    expect(screen.queryByText(/Waiting for the storage host/)).toBeNull();
+  });
+
+  test("its warning is an attention item, not an error", () => {
+    const pending = target({ transport: { transport: "proxy", pending: true }, warnings: ["proxy_not_set_up"] });
+    expect(warningSeverity("proxy_not_set_up", pending)).toBe("warning");
+    const text = String(warningText(((_k: string, d: string) => d) as unknown as TFunction, pending, [], "proxy_not_set_up"));
+    expect(text).toContain("restate-proxy is not set up yet");
+    expect(text).not.toContain("NFS");
   });
 
   test("a refusal is shown in the dialog", async () => {

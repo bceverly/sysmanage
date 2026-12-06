@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import MigrationCompatBanner from '../../Components/MigrationCompatBanner';
@@ -60,5 +60,39 @@ describe('MigrationCompatBanner', () => {
     expect(await screen.findByText('Restart SysManage to load Pro+ engines')).toBeInTheDocument();
     expect(screen.getByText('backup_engine')).toBeInTheDocument();
     expect(screen.queryByText('Database migration required')).toBeNull();
+  });
+
+  it('says nothing about engine restarts while loaded and on-disk versions match', async () => {
+    answer('migration_pending');
+    render(<MigrationCompatBanner />);
+    await screen.findByText('Database migration required');
+    expect(screen.queryByTestId('engine-restart-banner')).toBeNull();
+  });
+
+  it('asks an administrator to restart for engine updates downloaded after startup', async () => {
+    get.mockResolvedValue({
+      data: {
+        incompatibilities: [],
+        pending_updates: [],
+        restart_pending: [
+          { code: 'vuln_engine', loaded_version: '2.0.51', available_version: '2.0.52' },
+        ],
+      },
+    });
+    render(<MigrationCompatBanner />);
+    expect(
+      await screen.findByText('Engine updates downloaded: restart SysManage to apply them'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('vuln_engine')).toBeInTheDocument();
+    expect(screen.getByText('2.0.51 -> 2.0.52')).toBeInTheDocument();
+  });
+
+  it('shows no banner once a restart has loaded the downloaded versions', async () => {
+    get.mockResolvedValue({
+      data: { incompatibilities: [], pending_updates: [], restart_pending: [] },
+    });
+    const { container } = render(<MigrationCompatBanner />);
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    expect(container).toBeEmptyDOMElement();
   });
 });

@@ -94,3 +94,29 @@ def _sqlite_cap(count: int, sqlite: bool, why: str) -> Tuple[int, str]:
     if sqlite and count > 1:
         return 1, f"{why}, but SQLite supports one worker"
     return count, why
+
+
+# How long uvicorn waits for a worker to answer its health check before it
+# kills and replaces it.  uvicorn's default is 5 s, but a new worker cannot
+# answer until it has imported the whole server: 29 s on an 8-core machine at
+# load 27 (2026-12-05), so every replacement worker was killed before it
+# started, every 5 s, for as long as the load lasted.  The license server hit
+# the same loop on 2026-11-30 (fixed there with --timeout-worker-healthcheck).
+# ``api.worker_healthcheck_seconds`` in sysmanage.yaml overrides it.
+DEFAULT_HEALTHCHECK_SECONDS = 60
+
+
+def healthcheck_timeout(app_config: Optional[dict]) -> int:
+    """Seconds uvicorn gives a worker to answer its health check."""
+    configured = ((app_config or {}).get("api") or {}).get("worker_healthcheck_seconds")
+    if configured is None:
+        return DEFAULT_HEALTHCHECK_SECONDS
+    seconds = _positive_int(configured)
+    if seconds is None:
+        logger.warning(
+            "api.worker_healthcheck_seconds=%r is not a positive number; using %d",
+            configured,
+            DEFAULT_HEALTHCHECK_SECONDS,
+        )
+        return DEFAULT_HEALTHCHECK_SECONDS
+    return seconds

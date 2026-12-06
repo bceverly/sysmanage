@@ -76,8 +76,11 @@ def storage_address(db: Session, host: models.Host) -> Optional[Dict[str, Any]]:
     must reach: the storage host of ITS target (27.3: each host has one) as
     it mounts from it (its IPv4, port 2049, backup_jobs.nfs_source), or the
     target's restate-proxy (``proxy``: what the agent's TLS check needs).
-    None when there is no storage host."""
+    None when there is no storage host, or its target's restate-proxy is not
+    set up yet (no address: never the storage host's NFS instead)."""
     target = jobs.host_target(db, host)
+    if proxy.proxy_pending(target):
+        return None
     storage = jobs.storage_host(db, target)
     if storage is None:
         return None

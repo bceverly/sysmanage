@@ -349,6 +349,15 @@ test.describe('Pro+ Navigation', () => {
     await page.goto('/');
     try { await page.waitForLoadState('networkidle', { timeout: 3000 }); } catch { /* networkidle timeout ok */ }
 
+    // When the menu bar doesn't fit, the navbar collapses into a drawer whose
+    // links are rendered off-screen until it is opened: Playwright counts them
+    // visible yet can never click them.  Open the drawer first.
+    const toggle = page.locator('#nav-toggle');
+    if (await toggle.isVisible()) {
+      await toggle.click();
+      await expect(page.locator('.nav__drawer.show-menu')).toBeVisible();
+    }
+
     // Try to find and click Pro+ nav links
     const vulnLink = page.getByRole('link', { name: /vuln|cve/i }).first();
     const complianceLink = page.getByRole('link', { name: /compliance/i }).first();

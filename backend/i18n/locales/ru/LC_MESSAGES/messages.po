@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-04 16:41-0500\n"
+"POT-Creation-Date: 2026-12-05 14:40-0500\n"
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -131,7 +131,7 @@ msgstr "У вас нет доступа к выбранной учетной з�
 #: backend/api/hardware_health.py:231 backend/api/hardware_health.py:409
 #: backend/api/package_cleanup_policies.py:84 backend/api/time_sync.py:66
 #: backend/api/config_mgmt_jobs.py:168 backend/api/malware_policies.py:67
-#: backend/api/posture.py:375 backend/api/backups.py:139
+#: backend/api/posture.py:375 backend/api/backups.py:144
 #: backend/api/config_mgmt_profiles.py:136
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:91
 #: backend/api/machines.py:149 backend/api/package_cleanup.py:113
@@ -250,8 +250,8 @@ msgstr "Неверный формат идентификатора узла"
 #: backend/api/malware_policies.py:234 backend/api/updates/report_routes.py:35
 #: backend/api/updates/os_upgrade_routes.py:55
 #: backend/api/updates/query_routes.py:160
-#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:151
-#: backend/api/backups.py:154 backend/api/auto_updates.py:243
+#: backend/api/updates/execution_routes.py:274 backend/api/backups.py:156
+#: backend/api/backups.py:159 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:102
 #: backend/api/diagnostics.py:235 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:224 backend/api/child_host_utils.py:110
@@ -342,18 +342,18 @@ msgstr "Недоступно на этом сервере"
 msgid "Cloud backup account not found"
 msgstr "Учетная запись облачного резервного копирования не найдена"
 
-#: backend/api/cloud_backup.py:142 backend/api/backups.py:175
+#: backend/api/cloud_backup.py:142 backend/api/backups.py:180
 #, python-format
 msgid "%s is out of range"
 msgstr "%s вне допустимого диапазона"
 
 #: backend/api/cloud_backup.py:147 backend/api/cloud_backup_kinds.py:103
-#: backend/api/backups.py:179
+#: backend/api/backups.py:184
 msgid "Interval (hours)"
 msgstr "Интервал (часов)"
 
 #: backend/api/cloud_backup.py:148 backend/api/cloud_backup_kinds.py:106
-#: backend/api/backups.py:180
+#: backend/api/backups.py:185
 msgid "Window start hour"
 msgstr "Час начала окна"
 
@@ -447,73 +447,73 @@ msgstr "Неправильный формат UUID: %s"
 msgid "Role with ID %s does not exist"
 msgstr "Роль с ID %s не существует"
 
-#: backend/api/backups_targets.py:81
+#: backend/api/backups_targets.py:82
 msgid "Host mount point"
 msgstr "Точка монтирования на хосте"
 
-#: backend/api/backups_targets.py:82 backend/api/backups_targets.py:127
+#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
 msgid "Storage path"
 msgstr "Путь хранения"
 
-#: backend/api/backups_targets.py:83
+#: backend/api/backups_targets.py:84
 msgid "Concurrent backups"
 msgstr "Одновременные резервные копии"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:85
 msgid "Days to keep sealed snapshots"
 msgstr "Дней хранения запечатанных снимков"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:86
 msgid "Write cache budget"
 msgstr "Лимит кеша записи"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:87
 msgid "Storage space warning"
 msgstr "Предупреждение о месте в хранилище"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:88
 msgid "Storage space critical"
 msgstr "Критическое заполнение хранилища"
 
-#: backend/api/backups_targets.py:91
+#: backend/api/backups_targets.py:92
 msgid "The storage space warning must be below the critical level"
 msgstr "Порог предупреждения о месте в хранилище должен быть ниже критического"
 
-#: backend/api/backups_targets.py:93
+#: backend/api/backups_targets.py:94
 msgid "The backup service account is not a valid account name"
 msgstr ""
 "Служебная учетная запись резервного копирования не является допустимым "
 "именем учетной записи"
 
-#: backend/api/backups_targets.py:95
+#: backend/api/backups_targets.py:96
 msgid "Unknown seal mode"
 msgstr "Неизвестный режим запечатывания"
 
-#: backend/api/backups_targets.py:97
+#: backend/api/backups_targets.py:98
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "Для запечатывания снимком ZFS нужно имя набора данных"
 
-#: backend/api/backups_targets.py:99
+#: backend/api/backups_targets.py:100
 msgid "The ZFS dataset name is not valid"
 msgstr "Недопустимое имя набора данных ZFS"
 
-#: backend/api/backups_targets.py:106
+#: backend/api/backups_targets.py:107
 msgid "A storage host needs the storage path"
 msgstr "Для хоста хранения нужен путь хранения"
 
-#: backend/api/backups_targets.py:123
+#: backend/api/backups_targets.py:124
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr "Для запечатывания снимком btrfs нужен каталог снимков"
 
-#: backend/api/backups_targets.py:125
+#: backend/api/backups_targets.py:126
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "Для запечатывания снимком btrfs нужен путь хранения"
 
-#: backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:129
 msgid "Snapshot directory"
 msgstr "Каталог снимков"
 
-#: backend/api/backups_targets.py:133
+#: backend/api/backups_targets.py:134
 #, python-format
 msgid ""
 "%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
@@ -522,34 +522,34 @@ msgstr ""
 "%s должен быть простым абсолютным путем (буквы, цифры, '_', '.', '-' и '/'; "
 "без '/' в конце)"
 
-#: backend/api/backups_targets.py:141
+#: backend/api/backups_targets.py:142
 msgid "The snapshot directory must be outside the storage path"
 msgstr "Каталог снимков должен находиться вне пути хранения"
 
-#: backend/api/backups_targets.py:257
+#: backend/api/backups_targets.py:263
 msgid "Remove the hosts' backup policies before the target"
 msgstr "Сначала удалите политики резервного копирования хостов, затем цель"
 
-#: backend/api/backups_targets.py:262
+#: backend/api/backups_targets.py:268
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr ""
 "Политика тегов направляет свои хосты на эту целевую точку; сначала измените "
 "политику"
 
-#: backend/api/backups_targets.py:267
+#: backend/api/backups_targets.py:273
 msgid "Make another target the default before deleting this one"
 msgstr ""
 "Прежде чем удалить эту целевую точку, назначьте целевой точкой по умолчанию "
 "другую"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:279
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
 "В эту целевую точку копирует другая целевая точка; сначала остановите её "
 "копирование на другую площадку"
 
-#: backend/api/backups_targets.py:369
+#: backend/api/backups_targets.py:375
 msgid "This move is no longer under way"
 msgstr "Это перемещение больше не в процессе"
 
@@ -3443,32 +3443,32 @@ msgstr "Политика по тегу не найдена"
 msgid "The federation controller manages this tag policy; change it there"
 msgstr "Контроллер федерации управляет этой политикой тегов; измените её там"
 
-#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:67
-#: backend/api/backups_retention.py:103
+#: backend/api/backups_tag_policies.py:111 backend/api/backups_retention.py:71
+#: backend/api/backups_retention.py:112
 #, python-format
 msgid "%(field)s must be a whole number from 0 to %(max)d"
 msgstr "%(field)s должно быть целым числом от 0 до %(max)d"
 
-#: backend/api/backups_tag_policies.py:226 backend/api/backups_equip.py:180
+#: backend/api/backups_tag_policies.py:228 backend/api/backups_equip.py:180
 #: backend/services/cloud_backup_jobs.py:128
 #: backend/services/backup_targets.py:184
 msgid "Set up the backup target first"
 msgstr "Сначала настройте цель резервного копирования"
 
-#: backend/api/backups_tag_policies.py:230
-#: backend/api/backups_tag_policies.py:265
+#: backend/api/backups_tag_policies.py:232
+#: backend/api/backups_tag_policies.py:267
 msgid "A tag policy has that name"
 msgstr "Политика по тегу с таким названием уже есть"
 
-#: backend/api/backups_tag_policies.py:316
+#: backend/api/backups_tag_policies.py:318
 msgid "This host has no backup policy"
 msgstr "У этого хоста нет политики резервного копирования"
 
-#: backend/api/backups_tag_policies.py:317
+#: backend/api/backups_tag_policies.py:319
 msgid "This host already follows its tag policy"
 msgstr "Этот хост уже следует своей политике по тегу"
 
-#: backend/api/backups_tag_policies.py:319
+#: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
 msgstr ""
 "Ни одна политика по тегу не охватывает этот хост; переключаться не на что"
@@ -4822,28 +4822,28 @@ msgid "KVM network list requested. Results will be returned shortly."
 msgstr ""
 "Запрошен список сетей KVM. Результаты будут отображены в ближайшее время."
 
-#: backend/api/backups.py:170
+#: backend/api/backups.py:175
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr "%s должен быть абсолютным путем без '..'"
 
-#: backend/api/backups.py:181
+#: backend/api/backups.py:186
 msgid "Snapshots to keep"
 msgstr "Сколько снимков хранить"
 
-#: backend/api/backups.py:182
+#: backend/api/backups.py:187
 msgid "Check interval (days)"
 msgstr "Интервал проверки (дней)"
 
-#: backend/api/backups.py:186
+#: backend/api/backups.py:191
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr "Хуки приостановки: не более 10 коротких имен в нижнем регистре"
 
-#: backend/api/backups.py:199
+#: backend/api/backups.py:204
 msgid "At most 50 path rules can be set"
 msgstr "Не более 50 правил для путей можно задать"
 
-#: backend/api/backups.py:210
+#: backend/api/backups.py:215
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
@@ -4851,74 +4851,80 @@ msgstr ""
 "Каждое правило пути состоит из одной строки не более 512 символов без "
 "начальных или конечных пробелов или начального символа #"
 
-#: backend/api/backups.py:218 backend/api/backups_drift.py:103
+#: backend/api/backups.py:223 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr "Недопустимое имя снимка"
 
-#: backend/api/backups.py:220
+#: backend/api/backups.py:225
 msgid "At most 50 paths can be restored at once"
 msgstr "За один раз можно восстановить не более 50 путей"
 
-#: backend/api/backups.py:223
+#: backend/api/backups.py:228
 msgid "A restore path is empty or too long"
 msgstr "Путь восстановления пуст или слишком длинный"
 
-#: backend/api/backups.py:225
+#: backend/api/backups.py:230
 msgid "A restore path must not contain '..'"
 msgstr "Путь восстановления не должен содержать '..'"
 
-#: backend/api/backups.py:231
+#: backend/api/backups.py:236
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr ""
 "Путь восстановления должен быть абсолютным, например /home/alice/notes.txt"
 
-#: backend/api/backups.py:245
+#: backend/api/backups.py:250
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr ""
 "Укажите пути для возврата на место; хост целиком на место не "
 "восстанавливается"
 
-#: backend/api/backups.py:251
+#: backend/api/backups.py:256
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
 "Каждый путь, восстанавливаемый на место, должен быть конкретным, например /"
 "etc/nginx"
 
-#: backend/api/backups.py:256
+#: backend/api/backups.py:261
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr "Подтвердите, что файлы хоста по этим путям будут заменены"
 
-#: backend/api/backups.py:424
+#: backend/api/backups.py:431
 msgid "No backup policy"
 msgstr "Нет политики резервного копирования"
 
-#: backend/api/backups.py:448
+#: backend/api/backups.py:456
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr "Этот хост пока не может выполнять резервное копирование (%s)"
 
-#: backend/api/backups.py:454
+#: backend/api/backups.py:462
+msgid ""
+"This host's backup target is on restate-proxy, which is not set up yet: "
+"choose the storage host that runs restate-proxy"
+msgstr "Цель резервного копирования этого узла использует restate-proxy, который ещё не настроен: выберите хост хранения, на котором работает restate-proxy"
+
+#: backend/api/backups.py:468
 msgid "This host's backup is not configured yet"
 msgstr "Резервное копирование этого хоста еще не настроено"
 
-#: backend/api/backups.py:471
+#: backend/api/backups.py:485
 msgid "The backup storage host is not ready"
 msgstr "Хост хранения резервных копий не готов"
 
-#: backend/api/backups.py:501
+#: backend/api/backups.py:526
 msgid "Unknown backup action"
 msgstr "Неизвестное действие резервного копирования"
 
-#: backend/api/backups.py:520
+#: backend/api/backups.py:544
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr "Зашифрованный репозиторий нельзя переупаковать на хосте хранения"
 
-#: backend/api/backups.py:524
+#: backend/api/backups.py:548
 msgid "That backup job is already queued or running"
 msgstr "Это задание резервного копирования уже в очереди или выполняется"
 
-#: backend/api/backups.py:624
+#: backend/api/backups.py:648
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
@@ -4928,16 +4934,16 @@ msgstr ""
 "который SysManage никогда не хранит. Восстановите ее вручную с помощью "
 "restate и этого ключа, как описано в руководстве по восстановлению сервера."
 
-#: backend/api/backups.py:643 backend/api/backups_drift.py:114
+#: backend/api/backups.py:667 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr "restate на этом хосте пока не умеет этого; обновите restate"
 
-#: backend/api/backups.py:655
+#: backend/api/backups.py:679
 msgid "This snapshot's repository is no longer kept"
 msgstr "Репозиторий этого снимка больше не хранится"
 
-#: backend/api/backups.py:738 backend/api/backups.py:741
+#: backend/api/backups.py:762 backend/api/backups.py:765
 msgid "Backup run not found"
 msgstr "Задание резервного копирования не найдено"
 
@@ -6317,18 +6323,18 @@ msgstr "Не удалось удалить сохраненный скрипт"
 msgid "Failed to retrieve commercial antivirus status: %s"
 msgstr "Не удалось получить статус коммерческого антивируса: %s"
 
-#: backend/api/backups_retention.py:54
+#: backend/api/backups_retention.py:58
 msgid "Grandfather-father-son retention needs the Professional+ backup engine"
 msgstr ""
 "Для хранения по схеме «дед-отец-сын» нужен модуль резервного копирования "
 "Professional+"
 
-#: backend/api/backups_retention.py:112
+#: backend/api/backups_retention.py:120
 msgid "Scheduled verification needs the Professional+ backup engine"
 msgstr ""
 "Для плановой проверки нужен модуль резервного копирования Professional+"
 
-#: backend/api/backups_retention.py:136
+#: backend/api/backups_retention.py:144
 msgid ""
 "The storage host's restate cannot keep yearly snapshots yet: update restate "
 "there to 2.2.0.12 or later, then save the policy without years and set them "
@@ -6416,12 +6422,12 @@ msgstr "Не удалось удалить сообщения об ошибка�
 msgid "Mock connection: would send message %s"
 msgstr "Мock соединение: отправка сообщения %s"
 
-#: backend/websocket/inbound_processor.py:130
+#: backend/websocket/inbound_processor.py:131
 #, python-format
 msgid "Host %(hostname)s not found for message %(message_id)s, deleting"
 msgstr "Хост %(hostname)s не найден для сообщения %(message_id)s, удаляю"
 
-#: backend/websocket/inbound_processor.py:141
+#: backend/websocket/inbound_processor.py:142
 #, python-format
 msgid ""
 "Host %(hostname)s not approved (status: %(status)s) for message "
@@ -6430,7 +6436,7 @@ msgstr ""
 "Узел %(hostname)s не одобрен (статус: %(status)s) для сообщения "
 "%(message_id)s, удаляется"
 
-#: backend/websocket/inbound_processor.py:158
+#: backend/websocket/inbound_processor.py:159
 #, python-format
 msgid ""
 "Processing NULL host_id message for approved host %(hostname)s (ID: "
@@ -6439,7 +6445,7 @@ msgstr ""
 "Обработка сообщения с NULL host_id для одобренного хоста %(hostname)s (ID: "
 "%(host_id)s)"
 
-#: backend/websocket/inbound_processor.py:382
+#: backend/websocket/inbound_processor.py:383
 #, python-format
 msgid ""
 "Host %(host_id)s not found on this database; deferring %(count)d queued "
@@ -6450,7 +6456,7 @@ msgstr ""
 "сообщение(я) в очереди на повторную отправку (БЕЗ удаления) -- возможно, это "
 "хост в процессе регистрации или уже удаленный хост"
 
-#: backend/websocket/inbound_processor.py:407
+#: backend/websocket/inbound_processor.py:408
 #, python-format
 msgid ""
 "Host %(host_id)s (FQDN: %(fqdn)s) no longer approved (status: %(status)s), "
@@ -6459,37 +6465,37 @@ msgstr ""
 "Узел %(host_id)s (FQDN: %(fqdn)s) больше не одобрен (статус: %(status)s), "
 "удаляются все его сообщения из очереди"
 
-#: backend/websocket/inbound_processor.py:413
+#: backend/websocket/inbound_processor.py:414
 #, python-format
 msgid "Deleted %(count)d messages for unapproved host %(host_id)s"
 msgstr "Удалено %(count)d сообщений для неодобренного узла %(host_id)s"
 
-#: backend/websocket/inbound_processor.py:531
+#: backend/websocket/inbound_processor.py:532
 #, python-format
 msgid "Processing message with NULL host_id: %s"
 msgstr "Обработка сообщения с NULL host_id: %s"
 
-#: backend/websocket/inbound_processor.py:542
+#: backend/websocket/inbound_processor.py:543
 #, python-format
 msgid "Processing SYSTEM_INFO registration message %s"
 msgstr "Обработка SYSTEM_INFO сообщения регистрации %s"
 
-#: backend/websocket/inbound_processor.py:565
+#: backend/websocket/inbound_processor.py:566
 #, python-format
 msgid "Message %s missing hostname and host_id, deleting"
 msgstr "Сообщение %s отсутствует имя узла и host_id, удаляется"
 
-#: backend/websocket/inbound_processor.py:581
+#: backend/websocket/inbound_processor.py:582
 #, python-format
 msgid "Error processing NULL host_id message %(message_id)s: %(error)s"
 msgstr "Ошибка обработки сообщения NULL host_id %(message_id)s: %(error)s"
 
-#: backend/websocket/inbound_processor.py:668
+#: backend/websocket/inbound_processor.py:669
 #, python-format
 msgid "Could not mark message %s as processing"
 msgstr "Не удалось пометить сообщение %s как обрабатываемое"
 
-#: backend/websocket/inbound_processor.py:689
+#: backend/websocket/inbound_processor.py:690
 #, python-format
 msgid ""
 "Processing queued message: %(message_id)s (type: %(message_type)s, host: "
@@ -6498,7 +6504,7 @@ msgstr ""
 "Добавлено в очередь сообщение: %(message_id)s (тип: %(message_type)s, хост: "
 "%(host)s)"
 
-#: backend/websocket/inbound_processor.py:718
+#: backend/websocket/inbound_processor.py:723
 #, python-format
 msgid ""
 "Successfully processed and completed message: %(message_id)s for host "
@@ -6506,23 +6512,23 @@ msgid ""
 msgstr ""
 "Успешно обработано и завершено сообщение: %(message_id)s для хоста %(host)s"
 
-#: backend/websocket/inbound_processor.py:728
+#: backend/websocket/inbound_processor.py:733
 #, python-format
 msgid "Failed to process message %s: unknown message type"
 msgstr "Не удалось обработать сообщение %s: неизвестный тип сообщения"
 
-#: backend/websocket/inbound_processor.py:749
+#: backend/websocket/inbound_processor.py:754
 #, python-format
 msgid "Error processing message %(message_id)s for host %(host)s: %(error)s"
 msgstr ""
 "Ошибка при обработке сообщения %(message_id)s для узла %(host)s: %(error)s"
 
-#: backend/websocket/inbound_processor.py:779
+#: backend/websocket/inbound_processor.py:784
 #, python-format
 msgid "Could not mark SYSTEM_INFO message %s as processing"
 msgstr "Не удалось пометить сообщение SYSTEM_INFO %s как обрабатываемое"
 
-#: backend/websocket/inbound_processor.py:811
+#: backend/websocket/inbound_processor.py:816
 #, python-format
 msgid "Error processing SYSTEM_INFO message %(message_id)s: %(error)s"
 msgstr "Ошибка при обработке SYSTEM_INFO сообщения %(message_id)s: %(error)s"
@@ -6884,7 +6890,7 @@ msgstr "Хост так и не сообщил результат"
 msgid "Automatic reboot of %(host)s after policy '%(policy)s'"
 msgstr "Автоматическая перезагрузка %(host)s после политики '%(policy)s'"
 
-#: backend/services/backup_quota.py:207
+#: backend/services/backup_quota.py:185
 msgid ""
 "The backup storage is over its quota and the grace period has ended: new "
 "backups are blocked until usage is under the quota. Restores, browsing and "
@@ -6894,14 +6900,14 @@ msgstr ""
 "резервные копии заблокированы, пока использование не станет ниже квоты. "
 "Восстановление, просмотр и экспорт ключей по-прежнему работают."
 
-#: backend/services/backup_quota.py:239
+#: backend/services/backup_quota.py:217
 #, python-format
 msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "Тариф хранит не менее %d снимков; значение \"Сколько снимков хранить\" не "
 "может быть меньше"
 
-#: backend/services/backup_quota.py:254
+#: backend/services/backup_quota.py:232
 msgid ""
 "This target is the operator's backup storage pool: its paths cannot be "
 "changed"
@@ -6909,18 +6915,18 @@ msgstr ""
 "Эта цель резервного копирования является пулом хранения резервных копий "
 "оператора: её пути нельзя изменить"
 
-#: backend/services/backup_quota.py:263
+#: backend/services/backup_quota.py:241
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
 "Эта цель резервного копирования является пулом хранения резервных копий "
 "оператора; её удаляет оператор"
 
-#: backend/services/backup_quota.py:316
+#: backend/services/backup_quota.py:294
 msgid "Backup storage nearly full"
 msgstr "Хранилище резервных копий почти заполнено"
 
-#: backend/services/backup_quota.py:317
+#: backend/services/backup_quota.py:295
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
@@ -6930,11 +6936,11 @@ msgstr ""
 "Уменьшите \"Сколько снимков хранить\", исключите больше данных или запросите "
 "большую квоту."
 
-#: backend/services/backup_quota.py:321
+#: backend/services/backup_quota.py:299
 msgid "Backup storage over quota"
 msgstr "Хранилище резервных копий превысило квоту"
 
-#: backend/services/backup_quota.py:322
+#: backend/services/backup_quota.py:300
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota. New "
@@ -6945,11 +6951,11 @@ msgstr ""
 "%(quota)s. Новые резервные копии прекратятся %(date)s, если использование не "
 "станет ниже квоты. Восстановление и существующие снимки не затронуты."
 
-#: backend/services/backup_quota.py:327
+#: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
 msgstr "Новые резервные копии заблокированы: хранилище превысило квоту"
 
-#: backend/services/backup_quota.py:328
+#: backend/services/backup_quota.py:306
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s, over the %(quota)s quota, and the "
@@ -6961,11 +6967,11 @@ msgstr ""
 "Восстановление, просмотр, экспорт ключей и существующие снимки по-прежнему "
 "работают."
 
-#: backend/services/backup_quota.py:333
+#: backend/services/backup_quota.py:311
 msgid "Backup storage back within quota"
 msgstr "Хранилище резервных копий снова в пределах квоты"
 
-#: backend/services/backup_quota.py:334
+#: backend/services/backup_quota.py:312
 #, python-format
 msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota again; new "
@@ -7033,12 +7039,12 @@ msgstr "Выберите хотя бы один хост для сканиров
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "За один запрос можно просканировать не более 500 хостов"
 
-#: backend/services/backup_clone.py:406
+#: backend/services/backup_clone.py:407
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Установка из снимка %s"
 
-#: backend/services/backup_clone.py:533
+#: backend/services/backup_clone.py:538
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7046,17 +7052,17 @@ msgstr ""
 "В начальных данных установщика нет шага восстановления, к которому можно "
 "применить выбор сети; ничего не установлено"
 
-#: backend/services/backup_clone.py:578
+#: backend/services/backup_clone.py:601
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Начальные данные записаны; %(name)s устанавливается на %(hypervisor)s"
 
-#: backend/services/backup_clone.py:635
+#: backend/services/backup_clone.py:672
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Зарегистрирован новый хост: %s"
 
-#: backend/services/backup_clone.py:639
+#: backend/services/backup_clone.py:676
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "Установлено и запущено; ожидается регистрация нового хоста"
 
@@ -7345,7 +7351,7 @@ msgstr "gpg не запечатал экспорт ключа"
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "Ни один из выбранных хостов не имеет зашифрованных резервных копий"
 
-#: backend/services/backup_reach.py:178
+#: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
 "This host cannot reach the backup storage's restate-proxy (%(address)s, port "
@@ -7356,7 +7362,7 @@ msgstr ""
 "(%(address)s, порт %(port)s): %(error)s. Для резервного копирования нужен "
 "сетевой путь к нему и сертификат, которому этот хост доверяет."
 
-#: backend/services/backup_reach.py:188
+#: backend/services/backup_reach.py:191
 #, python-format
 msgid ""
 "This host is behind NAT: the backup storage (%(storage)s) sees it as "
@@ -7369,7 +7375,7 @@ msgstr ""
 "Подключите хост к сети хоста хранения (для виртуальной машины это сеть в "
 "режиме моста), а не размещайте его за NAT."
 
-#: backend/services/backup_reach.py:198
+#: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
 "This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
@@ -7470,20 +7476,20 @@ msgstr "Хост-ссылка не найдена"
 msgid "Target host not found"
 msgstr "Целевой хост не найден"
 
-#: backend/services/backup_moves.py:74
+#: backend/services/backup_moves.py:75
 msgid ""
 "A host with backups can move only to a target reached through restate-proxy"
 msgstr ""
 "Хост с резервными копиями может перемещаться только к цели, доступной через "
 "restate-proxy"
 
-#: backend/services/backup_moves.py:77
+#: backend/services/backup_moves.py:78
 msgid "This host's storage host cannot copy backups yet; upgrade its agent"
 msgstr ""
 "Хост хранения этого хоста пока не может копировать резервные копии; обновите "
 "его агента"
 
-#: backend/services/backup_moves.py:80
+#: backend/services/backup_moves.py:81
 msgid ""
 "This host still has backups from before its repository was encrypted; it can "
 "move once they have been pruned"
@@ -7491,7 +7497,7 @@ msgstr ""
 "У этого хоста все еще есть резервные копии, сделанные до шифрования его "
 "репозитория; он сможет переместиться после того, как они будут очищены"
 
-#: backend/services/backup_moves.py:84
+#: backend/services/backup_moves.py:85
 msgid ""
 "That target holds this host's off-site copy; stop copying to it, or choose "
 "another target"
@@ -7499,11 +7505,11 @@ msgstr ""
 "Эта цель содержит копию этого хоста на другой площадке; остановите "
 "копирование в нее или выберите другую цель"
 
-#: backend/services/backup_moves.py:87
+#: backend/services/backup_moves.py:88
 msgid "This host is already moving to another target"
 msgstr "Этот хост уже перемещается к другой цели"
 
-#: backend/services/backup_moves.py:89
+#: backend/services/backup_moves.py:90
 msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
@@ -7511,19 +7517,19 @@ msgstr ""
 "Старый репозиторий этого хоста всё ещё хранится на той цели; сначала удалите "
 "его там"
 
-#: backend/services/backup_moves.py:92
+#: backend/services/backup_moves.py:93
 msgid "That target has no storage host yet"
 msgstr "У этой цели еще нет хоста хранения"
 
-#: backend/services/backup_moves.py:482
+#: backend/services/backup_moves.py:483
 msgid "Move not found"
 msgstr "Перемещение не найдено"
 
-#: backend/services/backup_moves.py:618 backend/services/backup_moves.py:638
+#: backend/services/backup_moves.py:621 backend/services/backup_moves.py:641
 msgid "This move's old repository is no longer kept"
 msgstr "Старый репозиторий этого перемещения больше не хранится"
 
-#: backend/services/backup_moves.py:625
+#: backend/services/backup_moves.py:628
 #, python-format
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"

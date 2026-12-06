@@ -2379,7 +2379,9 @@
         "serverTooOldIntro": "Questi motori Pro+ sono stati costruiti per un server SysManage più recente e non possono caricarsi. L'esecuzione delle migrazioni del database non aiuterà: aggiornare il pacchetto del server SysManage, quindi riavviare sysmanage.",
         "serverTooOldTitle": "Il motore Pro+ richiede un server SysManage più recente",
         "restartTitle": "Riavviare SysManage per caricare i motori Pro+",
-        "restartIntro": "Il database è stato migrato, ma questi motori Pro+ sono stati rifiutati all'avvio del server e restano disattivati fino al riavvio. Riavviare sysmanage per caricarli."
+        "restartIntro": "Il database è stato migrato, ma questi motori Pro+ sono stati rifiutati all'avvio del server e restano disattivati fino al riavvio. Riavviare sysmanage per caricarli.",
+        "engineUpdateTitle": "Aggiornamenti dei motori scaricati: riavviare SysManage per applicarli",
+        "engineUpdateIntro": "SysManage continua a eseguire le versioni dei motori Pro+ caricate all'avvio. Riavviare sysmanage per eseguire le versioni scaricate."
     },
     "mirror": {
         "action": {
@@ -2733,6 +2735,8 @@
             "noSites": "Ancora non ci sono siti federati. Enrolla un sito per iniziare.",
             "statusLine": "Stato push: {{status}}",
             "statusLineWithAttempts": "Stato push: {{status}} ({{attempts}} tentativi)",
+            "statusLineWithAttempts_one": "Stato push: {{status}} ({{attempts}} tentativo)",
+            "statusLineWithAttempts_other": "Stato push: {{status}} ({{attempts}} tentativi)",
             "submit": "Salva assegnazioni",
             "success": "Assegnazioni delle politiche aggiornate.",
             "title": "Assegna a siti"
@@ -5849,7 +5853,8 @@
             "storageSpace": "Il file system del percorso di archiviazione è pieno al {{percent}}% ({{free}} liberi): quando è pieno i backup si fermano. Riduci \"Snapshot da conservare\", escludi di più o aggiungi spazio.",
             "quotaBlocked": "Quota superata e periodo di tolleranza terminato: i nuovi backup sono bloccati finché l'utilizzo non torna sotto la quota. Ripristino, consultazione ed esportazione delle chiavi continuano a funzionare.",
             "quotaNear": "I backup qui usano il {{percent}}% della vostra quota. Riducete \"Snapshot da conservare\", escludete altri dati o chiedete al vostro fornitore una quota maggiore.",
-            "quotaOver": "Quota superata: i nuovi backup si fermeranno il {{date}} se l'utilizzo non torna sotto la quota. I ripristini non sono interessati."
+            "quotaOver": "Quota superata: i nuovi backup si fermeranno il {{date}} se l'utilizzo non torna sotto la quota. I ripristini non sono interessati.",
+            "proxyNotSetUp": "restate-proxy non è ancora configurato, quindi nessun host riceve impostazioni o processi di backup per questa destinazione. Scegli l'host di archiviazione che esegue restate-proxy con Modifica destinazione, oppure indica il suo indirizzo con Modifica come gli host raggiungono l'archiviazione."
         },
         "storage": {
             "confirmed": "File dei processi di archiviazione confermati: {{confirmed}} su {{total}}",
@@ -6173,6 +6178,7 @@
             "title": "Come gli host raggiungono l'archiviazione",
             "viaNfs": "NFS",
             "viaProxy": "restate-proxy su",
+            "viaProxyPending": "restate-proxy (non ancora configurato: scegli l'host di archiviazione che esegue restate-proxy)",
             "certIssued": "Certificato dalla CA di SysManage, valido fino al {{date}}",
             "certWaiting": "In attesa che l'host di archiviazione richieda il suo certificato"
         },

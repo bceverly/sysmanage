@@ -139,12 +139,51 @@ def check_settings(
             "proxy_pin_sha256": pin, "proxy_ca_pem": ca_pem}  # fmt: skip
 
 
+class ProxyNotSetUp(RuntimeError):
+    """A backup job for a target on restate-proxy that has no proxy address
+    yet: nothing may be sent for it (and never NFS settings instead)."""
+
+
+def on_proxy(target: Optional[models.BackupTarget]) -> bool:
+    """The target's transport is restate-proxy, set up or not."""
+    return target is not None and getattr(target, "transport", None) == PROXY
+
+
 def uses_proxy(target: Optional[models.BackupTarget]) -> bool:
-    return (
-        target is not None
-        and getattr(target, "transport", None) == PROXY
-        and bool(getattr(target, "proxy_host", None))
-    )
+    """On restate-proxy, with the address hosts reach it at."""
+    return on_proxy(target) and bool(getattr(target, "proxy_host", None))
+
+
+def proxy_pending(target: Optional[models.BackupTarget]) -> bool:
+    """On restate-proxy, but with no proxy address yet: a provider pool's
+    target (27.4) before the tenant has chosen the storage host that runs
+    restate-proxy.  Such a target is never treated as NFS: its hosts are
+    sent no job files and no jobs until it has one (2026-12-05)."""
+    return on_proxy(target) and not getattr(target, "proxy_host", None)
+
+
+def refuse_pending(target: Optional[models.BackupTarget]) -> None:
+    """Raise ProxyNotSetUp for a target whose proxy is not set up yet."""
+    if proxy_pending(target):
+        raise ProxyNotSetUp(f"backup target {getattr(target, 'id', None)}: "
+                            "restate-proxy is not set up yet")  # fmt: skip
+
+
+def adopt_storage_host(
+    target: models.BackupTarget, storage: Optional[models.Host]
+) -> bool:
+    """A target whose proxy is not set up yet takes its storage host's name
+    as the proxy address once one is chosen: restate-proxy runs on the
+    storage host, and its certificate is issued for that name.  True when
+    the target took it; from then on it is a proxy target like any other."""
+    if not proxy_pending(target) or storage is None:
+        return False
+    try:
+        target.proxy_host = check_host(storage.fqdn)
+    except ProxySettingsRefused:
+        return False  # not a usable name: the operator sets the address
+    target.proxy_port = target.proxy_port or DEFAULT_PORT
+    return True
 
 
 def base_url(target: models.BackupTarget) -> str:
@@ -480,7 +519,14 @@ def store_tokens(policy: Optional[models.BackupPolicy], reply: Any) -> bool:
 
 
 def target_view(target: models.BackupTarget) -> Dict[str, Any]:
-    """The transport, for the Backups page."""
+    """The transport, for the Backups page.  A proxy target with no proxy
+    address yet is shown as restate-proxy, not set up -- never as NFS."""
+    if proxy_pending(target):
+        return {
+            "transport": PROXY,
+            "pending": True,
+            "proxy_port": target.proxy_port or DEFAULT_PORT,
+        }
     if not uses_proxy(target):
         return {"transport": NFS}
     return {
