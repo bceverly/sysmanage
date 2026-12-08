@@ -7,7 +7,8 @@
 Until 2026-11-05 the package had no ``files`` section (so ``pkg`` installed
 nothing), depended on ``py311-*`` packages FreeBSD no longer builds, and its
 nginx config carried the port's literal ``%%PREFIX%%`` tokens (found by
-installing it on a fresh FreeBSD 14.5 VM).
+installing it on a fresh FreeBSD 14.5 VM).  Since ROADMAP 28.18 it carries
+its own Python (OpenSSL 3.5) and depends on no FreeBSD Python package.
 """
 
 import hashlib
@@ -20,6 +21,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "installer" / "freebsd" / "build_pkg_manifest.py"
+RUNTIME = "usr/local/lib/sysmanage/python/bin/python3.12"
 
 pytestmark = pytest.mark.skipif(
     sys.platform == "win32", reason="POSIX file modes; the package is built on Linux"
@@ -44,6 +46,14 @@ def _stage(root: Path) -> Path:
     hcl = root / "usr/local/etc/openbao/openbao.hcl"
     hcl.parent.mkdir(parents=True)
     hcl.write_text("storage {}\n")
+    python = root / RUNTIME
+    python.parent.mkdir(parents=True)
+    python.write_text("ELF\n")
+    python.chmod(0o755)
+    (python.parent.parent / "SYSMANAGE-OS-PACKAGES").write_text(
+        "postgresql18-client databases/postgresql18-client\n"
+        "jpeg-turbo graphics/jpeg-turbo\n"
+    )
     return root
 
 
@@ -61,6 +71,8 @@ def test_every_file_is_listed_with_its_checksum_and_mode(tmp_path, monkeypatch):
         main,
         "/usr/local/etc/rc.d/sysmanage",
         "/usr/local/etc/openbao/openbao.hcl",
+        "/" + RUNTIME,
+        "/usr/local/lib/sysmanage/python/SYSMANAGE-OS-PACKAGES",
     }
     staged = tmp_path / "staging" / main.lstrip("/")
     assert files[main]["sum"] == f"1${hashlib.sha256(staged.read_bytes()).hexdigest()}"
@@ -72,15 +84,11 @@ def test_every_file_is_listed_with_its_checksum_and_mode(tmp_path, monkeypatch):
     assert oct(rc.stat().st_mode & 0o777) == "0o755"
 
 
-def test_dependencies_come_from_the_port_in_the_current_python_flavor(
-    tmp_path, monkeypatch
-):
+def test_no_freebsd_python_only_the_runtimes_libraries_and_nginx(tmp_path, monkeypatch):
     deps = _build(tmp_path, monkeypatch)["deps"]
-    assert not [name for name in deps if name.startswith("py311")]
-    # Imported by the backend; the port's list once lacked both.
-    assert deps["py312-regex"]["origin"] == "textproc/py-regex"
-    assert "py312-packaging" in deps
-    assert deps["python312"]["origin"] == "lang/python312"
+    assert not [name for name in deps if name.startswith(("py3", "python3"))]
+    assert deps["postgresql18-client"]["origin"] == "databases/postgresql18-client"
+    assert deps["jpeg-turbo"]["origin"] == "graphics/jpeg-turbo"
     assert deps["nginx"]["origin"] == "www/nginx"
     # Origins are plain category/port, without the port's @flavor suffix.
     assert not [d for d in deps.values() if "@" in d["origin"]]
@@ -90,6 +98,10 @@ def test_post_install_compiles_nothing_and_starts_no_daemon(tmp_path, monkeypatc
     script = _build(tmp_path, monkeypatch)["scripts"]["post-install"]
     assert "pip install" not in script and "python3.11" not in script
     assert "--system-site-packages" in script
+    # The venv is made on the package's own Python, and one an older
+    # package made on FreeBSD's python3.12 is made again.
+    assert '"$RUNTIME_HOME/python3.12" -m venv' in script
+    assert "home = $RUNTIME_HOME" in script
     # pkg reaps processes a package script leaves running.
     assert "service openbao start >" not in script
 
@@ -98,3 +110,44 @@ def test_an_empty_staging_tree_is_refused(tmp_path, monkeypatch):
     (tmp_path / "staging" / "usr").mkdir(parents=True)
     monkeypatch.setattr(sys, "argv", ["x", str(tmp_path / "staging"), "1.0"])
     assert _load().main() == 1
+
+
+def test_a_package_without_its_python_is_refused(tmp_path, monkeypatch):
+    staging = _stage(tmp_path / "staging")
+    (staging / RUNTIME).unlink()
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "1.0"])
+    assert _load().main() == 1
+
+
+def test_a_package_without_the_runtimes_os_packages_is_refused(tmp_path, monkeypatch):
+    staging = _stage(tmp_path / "staging")
+    (staging / RUNTIME).parent.parent.joinpath("SYSMANAGE-OS-PACKAGES").unlink()
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "1.0"])
+    assert _load().main() == 1
+
+
+def test_every_bsd_script_runs_the_private_python():
+    for path, python in (
+        (
+            "installer/freebsd/openbao.rc",
+            "/usr/local/lib/sysmanage/python/bin/python3.12",
+        ),
+        ("installer/netbsd/openbao.rc", "/usr/pkg/lib/sysmanage/python/bin/python3.12"),
+        (
+            "canary/bin/sysmanage-canary",
+            "/usr/local/lib/sysmanage/python/bin/python3.12",
+        ),
+        ("canary/bin/sysmanage-canary", "/usr/pkg/lib/sysmanage/python/bin/python3.12"),
+    ):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert python in text, path
+        assert "/usr/local/bin/python3.12 " not in text, path
+        assert "/usr/pkg/bin/python3.12 " not in text, path
+
+
+def test_every_directory_the_package_creates_is_listed(tmp_path, monkeypatch):
+    dirs = _build(tmp_path, monkeypatch)["directories"]
+    assert "/usr/local/lib/sysmanage/backend" in dirs
+    assert "/usr/local/lib/sysmanage/python/bin" in dirs
+    # Never the system's own, so deinstalling never tries to remove them.
+    assert "/usr/local/lib" not in dirs and "/usr/local/etc/rc.d" not in dirs

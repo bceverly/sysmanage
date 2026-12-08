@@ -129,8 +129,8 @@ class VaultService:
 
         Phase 13.1.H bootstrap: ``sysmanage.yaml`` no longer carries the vault
         token.  The OpenBAO init/unseal one-shot writes an app-readable token
-        file (default ``/etc/sysmanage/openbao-token``, owned by the service
-        user, 0640); we read it here so the data plane can authenticate to the
+        file (default ``/etc/sysmanage/openbao-token``, root's, readable by
+        the service's group, 0640); we read it here so the data plane can authenticate to the
         local OpenBAO without a secret in YAML.  Best-effort: returns "" if the
         file is absent/unreadable, and the existing YAML ``vault.token`` (if
         any) still wins.

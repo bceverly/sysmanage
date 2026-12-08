@@ -212,11 +212,15 @@ Write-Host ""
 # is expensive to rebuild (static OpenSSL for cryptography, a special-cased
 # grpcio build).  Matching the interpreter to the existing wheels is the cheap
 # direction.
-$PythonVersion = "3.13.15"
-$PythonRelease = "20260814"
+$PythonVersion = "3.13.18"
+$PythonRelease = "20261201"
+# The OpenSSL this build carries; kept current with the release and hashes by
+# .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py),
+# which moves the patch release only, never the 3.13 minor the ARM64 wheels need.
+$PythonOpenSSL = "3.5.10"
 $PythonHashes = @{
-    "arm64" = "b75b76d7d5ce6db7af426de8ea09d587fe6ac01d1f4238fb6fccda64bf01aee7"
-    "x64"   = "4ca61e4b09c2240cc50cc6910c90664051e93ab7caa2f48b3c6b3c070670c0bd"
+    "arm64" = "de58bd3391e4950085ad1886dee1969b0f290f7be6f81348e87e9606dc4f30bc"
+    "x64"   = "f8d22ea1ca7274e0f48910911c0082b5b0562b1dd254d1aafa56887a2b4eee10"
 }
 $PythonTriple = @{ "arm64" = "aarch64-pc-windows-msvc"; "x64" = "x86_64-pc-windows-msvc" }
 

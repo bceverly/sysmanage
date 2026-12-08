@@ -100,22 +100,44 @@ def _wait_for_listener(addr: str, attempts: int = 30, delay: float = 1.0) -> boo
     return False
 
 
+def _write_private(path: str, text: str, mode: int, gid=None) -> None:
+    """Replace ``path`` with ``text`` without ever writing through a link.
+
+    This runs as root, and on older installs the directory belonged to the
+    service account (/etc/sysmanage) or to OpenBAO's (/var/lib/openbao).
+    Opening the path itself followed whatever that account had put there: a
+    symlink to /etc/shadow was truncated, written and then handed over by a
+    path chown (2026-12-08).  So the content goes to a NEW file (mkstemp:
+    O_CREAT | O_EXCL, never following a link), gets its mode and owner
+    through the open descriptor, and is renamed over the name -- a rename
+    replaces the directory entry, never the file a link points at.
+    """
+    import tempfile  # noqa: PLC0415
+
+    directory = os.path.dirname(path) or "."
+    os.makedirs(directory, exist_ok=True)
+    fd, temp = tempfile.mkstemp(dir=directory, prefix=f".{os.path.basename(path)}.")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            if hasattr(os, "fchmod"):
+                os.fchmod(handle.fileno(), mode)
+            if gid is not None and hasattr(os, "fchown"):
+                os.fchown(handle.fileno(), -1, gid)
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except OSError:
+            pass
+        raise
+
+
 def _write_keyfile(keyfile: str, payload: dict) -> None:
     """Write init material with restrictive perms (root-owned, 0600)."""
-    directory = os.path.dirname(keyfile) or "."
-    os.makedirs(directory, exist_ok=True)
-    # Create with 0600 from the start (umask-independent) so the secret is
-    # never briefly world-readable between create and chmod.
-    fd = os.open(keyfile, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    try:
-        with os.fdopen(fd, "w") as handle:
-            json.dump(payload, handle)
-    finally:
-        try:
-            os.chmod(keyfile, 0o600)
-        except OSError as exc:
-            # Best-effort: the file was already created with 0o600 above.
-            logger.debug("chmod on keyfile failed (already 0600): %s", exc)
+    _write_private(keyfile, json.dumps(payload), 0o600)
 
 
 def _unseal(addr: str, keys) -> bool:
@@ -140,30 +162,27 @@ def _root_token(keyfile: str):
 def _write_app_token(app_token_file: str, owner, token: str) -> None:
     """Write an app-readable OpenBAO token file (0640, optionally chowned).
 
-    Phase 13.1.H bootstrap: the data-plane app (running as the service user,
+    The data-plane app (running as the service user,
     not root) reads this to authenticate to the local OpenBAO, so no token
     lives in sysmanage.yaml.  Single-node appliance: the app token is the root
     token; scoping it to a least-privilege policy is a hardening follow-up.
     """
-    directory = os.path.dirname(app_token_file) or "."
-    os.makedirs(directory, exist_ok=True)
-    fd = os.open(app_token_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)
-    with os.fdopen(fd, "w") as handle:
-        handle.write(token)
+    gid = None
     if owner:
         try:
             import grp  # noqa: PLC0415
-            import pwd  # noqa: PLC0415
 
-            uid = pwd.getpwnam(owner).pw_uid
             gid = grp.getgrnam(owner).gr_gid
-            os.chown(app_token_file, uid, gid)
-        except (KeyError, OSError, ImportError) as exc:
-            # Best-effort chown (owner may not exist / not permitted); the file
-            # is still written 0640 and usable by root.
-            # Logs only the chown failure (a filesystem error) -- no token value.
+        except (KeyError, ImportError) as exc:
+            # No such group (or no grp module, on Windows): the file is still
+            # written 0640 and usable by root.
+            # Logs only the lookup failure -- no token value.
             # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-            logger.debug("chown on app token file failed: %s", exc)
+            logger.debug("app token group lookup failed: %s", exc)
+    # Root keeps the file; the service reads it through its group.  It was
+    # chowned to the service account, which then owned a copy of OpenBAO's
+    # root token it could replace (2026-12-08).
+    _write_private(app_token_file, token, 0o640, gid)
     print(f"App OpenBAO token written to {app_token_file} (0640).")
 
 

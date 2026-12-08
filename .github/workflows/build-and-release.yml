@@ -1060,12 +1060,130 @@ jobs:
             installer/dist/sysmanage-*.rpm
             installer/dist/sysmanage-*.rpm.sha256
 
+  # The private Python the FreeBSD 14 and NetBSD 10 server packages carry
+  # (ROADMAP 28.18): their own Pythons link OpenSSL 3.0, which cannot
+  # negotiate post-quantum key exchange, and python-build-standalone has no
+  # BSD builds.  installer/bsd-python/build-runtime.sh (the same file as in
+  # sysmanage-agent) builds CPython, OpenSSL 3.5 and every module
+  # requirements-prod.txt names from pinned, checksummed sources in a VM of
+  # the target release -- the OLDEST supported minor, since a FreeBSD or
+  # NetBSD binary runs on later minors of its major, not earlier ones.  Unlike
+  # the agent's, it links two OS libraries (decided 2026-12-07): libpq for
+  # psycopg's compiled driver and libjpeg for Pillow; the runtime records
+  # their packages, and the package depends on them.  ~40 minutes, so the
+  # result is cached on everything that decides it.
+  bsd-runtime:
+    name: BSD private Python (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    needs: wait-for-tests
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: freebsd14
+            os: freebsd
+            release: '14.4'
+            prefix: /usr/local/lib/sysmanage/python
+            packages: postgresql18-client jpeg-turbo
+            # libintl: psycopg_c links it (pg_config LIBS); it comes with the
+            # PostgreSQL client package as its dependency.
+            libs: /usr/local/lib/libpq.so* /usr/local/lib/libjpeg.so* /usr/local/lib/libintl.so*
+          - name: netbsd10
+            os: netbsd
+            release: '10.1'
+            prefix: /usr/pkg/lib/sysmanage/python
+            # libcares: grpcio's (its bundled c-ares has no NetBSD config).
+            packages: postgresql18-client jpeg libcares
+            # libfreetype: Pillow's font module (_imagingft) finds the X11
+            # base set's; the server uses only Image, so it loads only if
+            # fonts are asked for (a host without the X sets runs fine).
+            libs: /usr/pkg/lib/libpq.so* /usr/pkg/lib/libjpeg.so* /usr/pkg/lib/libintl.so* /usr/pkg/lib/libcares.so* /usr/X11R7/lib/libfreetype.so*
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Restore a cached runtime
+        id: cache
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: bsd-runtime
+          # r1: bump it when this job's packages, libs or import list change
+          # (they are not in a file the hash covers).
+          key: bsd-runtime-server-r8-${{ matrix.name }}-${{ matrix.release }}-${{ hashFiles('installer/bsd-python/**', 'requirements-prod.txt') }}
+
+      - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
+        # A dead guest image retries ssh forever; a healthy VM boots in ~2-4 min.
+        timeout-minutes: 15
+        with:
+          operating_system: ${{ matrix.os }}
+          version: ${{ matrix.release }}
+          memory: 8G
+          cpu_count: 4
+
+      - name: Build the runtime in the VM
+        if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 120
+        shell: cpa.sh {0}
+        env:
+          PREFIX: ${{ matrix.prefix }}
+          NAME: ${{ matrix.name }}
+          PACKAGES: ${{ matrix.packages }}
+          LIBS: ${{ matrix.libs }}
+        run: |
+          set -e
+          # The archive lands in the workspace, which cpa.sh copies back
+          # to the runner after this step.  sudo drops the environment, so
+          # the settings go through env(1).
+          mkdir -p bsd-runtime
+          # No SAML (decided 2026-12-07): python3-saml needs libxmlsec1,
+          # whose crypto is the OS's OpenSSL 3.0; the BSD server package
+          # never had it.
+          sudo env RUNTIME_PKGS="$PACKAGES" RUNTIME_DEPENDS="$PACKAGES" \
+            RUNTIME_LIBS="$LIBS" RUNTIME_SKIP="python3-saml" \
+            RUNTIME_IMPORTS="fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core orjson ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent" \
+            sh installer/bsd-python/build-runtime.sh "$PREFIX" \
+            "$(pwd)/bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz" \
+            requirements-prod.txt -- "psycopg[c]"
+          sudo chown -R "$(id -u)" bsd-runtime
+
+      - name: Check the runtime archive
+        env:
+          NAME: ${{ matrix.name }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          ARCHIVE="bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz"
+          [ -s "$ARCHIVE" ] || { echo "::error::$ARCHIVE was not produced"; exit 1; }
+          for member in bin/python3.12 SYSMANAGE-OS-PACKAGES; do
+            tar -tzf "$ARCHIVE" | grep -qx "${PREFIX#/}/$member" || {
+              echo "::error::$ARCHIVE has no ${PREFIX#/}/$member"; exit 1; }
+          done
+          tar -xzOf "$ARCHIVE" "${PREFIX#/}/SYSMANAGE-RUNTIME" | head -4
+          tar -xzOf "$ARCHIVE" "${PREFIX#/}/SYSMANAGE-OS-PACKAGES"
+          ls -l "$ARCHIVE"
+
+      - name: Save the runtime to the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: bsd-runtime
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Upload the runtime
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sysmanage-server-python-${{ matrix.name }}-amd64
+          path: bsd-runtime/sysmanage-server-python-${{ matrix.name }}-amd64.tar.gz
+
   # FreeBSD Package Build
   build-freebsd-pkg:
     name: Build FreeBSD Package
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: wait-for-tests
+    needs: [wait-for-tests, bsd-runtime]
 
     steps:
       - name: Checkout code
@@ -1124,12 +1242,18 @@ jobs:
           cd frontend
           npm run build
 
+      - name: Download the private Python
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: sysmanage-server-python-freebsd14-amd64
+          path: bsd-runtime
+
       - name: Build FreeBSD package
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           echo "Building FreeBSD package for version: ${VERSION}"
-          make installer-freebsd
+          make installer-freebsd BSD_RUNTIME=bsd-runtime/sysmanage-server-python-freebsd14-amd64.tar.gz
 
       - name: Upload FreeBSD package as artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -1220,7 +1344,7 @@ jobs:
     name: Build NetBSD Package
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: wait-for-tests
+    needs: [wait-for-tests, bsd-runtime]
 
     steps:
       - name: Checkout code
@@ -1278,12 +1402,18 @@ jobs:
           cd frontend
           npm run build
 
+      - name: Download the private Python
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: sysmanage-server-python-netbsd10-amd64
+          path: bsd-runtime
+
       - name: Build NetBSD package
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           echo "Building NetBSD package for version: ${VERSION}"
-          make installer-netbsd
+          make installer-netbsd BSD_RUNTIME=bsd-runtime/sysmanage-server-python-netbsd10-amd64.tar.gz
 
       - name: Upload NetBSD package as artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

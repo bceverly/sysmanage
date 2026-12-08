@@ -1,6 +1,10 @@
 #!/bin/sh
 
 PKG_PREFIX=${PKG_PREFIX:-/usr/pkg}
+# pkg_add runs this as `+INSTALL <pkgname> <stage>`: the stage is the
+# second argument.  Reading only $STAGE meant no step ever ran (the agent
+# package's defect, found 2026-11-30; this one had it too).
+STAGE=${STAGE:-$2}
 
 case ${STAGE} in
 PRE-INSTALL)
@@ -25,12 +29,27 @@ POST-INSTALL)
 	mkdir -p /var/run/sysmanage
 	mkdir -p /etc/sysmanage
 
-	# Set ownership
-	chown -R sysmanage:sysmanage /usr/pkg/lib/sysmanage
+	# Ownership (2026-12-08): root owns everything root runs or reads as
+	# configuration; the service account owns only what it writes.  The
+	# install tree -- its private Python and .venv included -- was the
+	# service's (chown -R) while root ran code from it: the OpenBAO unseal
+	# helper on every start, this script's Python steps on every upgrade.
+	# And root wrote the OpenBAO token into the service's /etc/sysmanage,
+	# through any link placed there.  Either let code running as sysmanage
+	# become root.  The server writes only /var/lib/sysmanage,
+	# /var/log/sysmanage, its pid in /var/run/sysmanage and its agent CA in
+	# /etc/sysmanage/certs.  Re-run on every upgrade, so an existing install
+	# is put right too.
+	chown -R root:wheel /usr/pkg/lib/sysmanage
+	chmod -R go-w /usr/pkg/lib/sysmanage
 	chown -R sysmanage:sysmanage /var/lib/sysmanage
 	chown -R sysmanage:sysmanage /var/log/sysmanage
 	chown -R sysmanage:sysmanage /var/run/sysmanage
-	chown -R sysmanage:sysmanage /etc/sysmanage
+	chown -R root:sysmanage /etc/sysmanage
+	chmod -R go-w /etc/sysmanage
+	chmod 750 /etc/sysmanage
+	install -d -o sysmanage -g sysmanage -m 0750 /etc/sysmanage/certs
+	chown -R sysmanage:sysmanage /etc/sysmanage/certs
 
 	# Use existing config or create from example
 	if [ -f /etc/sysmanage.yaml ]; then
@@ -38,25 +57,28 @@ POST-INSTALL)
 	elif [ ! -f /usr/pkg/etc/sysmanage/config.yaml ]; then
 		cp /usr/pkg/etc/sysmanage/sysmanage.yaml.example \
 			/usr/pkg/etc/sysmanage/config.yaml
+		# Readable by the service account: the server and sysmanage-migrate
+		# run as it (root-only 640 stopped both; lab, NetBSD 10.1, 2026-12-07).
+		chown root:sysmanage /usr/pkg/etc/sysmanage/config.yaml
 		chmod 640 /usr/pkg/etc/sysmanage/config.yaml
 		NEW_CONFIG=1
 	fi
 
-	# Create Python virtual environment and install dependencies
+	# The server runs on the package's own Python (/usr/pkg/lib/sysmanage/
+	# python: CPython with OpenSSL 3.5 and every module requirements-prod.txt
+	# names, psycopg's compiled driver included; ROADMAP 28.18): pkgsrc's
+	# Python links OpenSSL 3.0, which cannot negotiate post-quantum key
+	# exchange.  .venv only gives it a stable interpreter path that sees
+	# those modules; nothing is downloaded or compiled.  A .venv made on
+	# pkgsrc's python3.12 (older packages pip-installed into one) is made
+	# again on this one, or the upgraded server would keep running the old.
 	cd /usr/pkg/lib/sysmanage
-	/usr/pkg/bin/python3.12 -m venv .venv
-	.venv/bin/pip install --quiet --upgrade pip
-	.venv/bin/pip install --quiet -r "$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
-	# The compiled PostgreSQL driver (Phase 22): pkgsrc has no psycopg-c and
-	# PyPI no NetBSD wheel, so build it here against the installed libpq.  The
-	# pure-Python psycopg calls libpq through ctypes and is several times
-	# slower under load; without a compiler or pg_config it stays in use.
-	PSYV=$(.venv/bin/python -c "import psycopg; print(psycopg.__version__)" 2>/dev/null)
-	if [ -n "$PSYV" ] && { [ -x /usr/pkg/bin/pg_config ] || command -v pg_config >/dev/null 2>&1; }; then
-		PATH="/usr/pkg/bin:$PATH" TMPDIR=/var/tmp .venv/bin/pip install --quiet "psycopg-c==$PSYV" \
-			|| echo "WARNING: psycopg-c did not build; using the slower pure-Python PostgreSQL driver"
-	else
-		echo "WARNING: pg_config not found; using the slower pure-Python PostgreSQL driver"
+	RUNTIME_HOME=/usr/pkg/lib/sysmanage/python/bin
+	if [ -d .venv ] && ! grep -qx "home = $RUNTIME_HOME" .venv/pyvenv.cfg 2>/dev/null; then
+		rm -rf .venv
+	fi
+	if [ ! -x .venv/bin/python ]; then
+		"$RUNTIME_HOME/python3.12" -m venv --system-site-packages --without-pip .venv
 	fi
 	# Size the database connection pool for THIS machine (Phase 22.2): adds a
 	# commented database_pool block only if the config has none -- an
@@ -121,13 +143,19 @@ POST-INSTALL)
 	echo "   The database can be on this server or a remote host."
 	echo ""
 	echo "   To set up a local database:"
-	echo "     pkg_add postgresql16-server postgresql16-client"
-	echo "     su - postgres -c 'initdb --locale=C -D /usr/pkg/pgsql/data'"
-	echo "     echo 'postgresql=YES' >> /etc/rc.conf"
-	echo "     /etc/rc.d/postgresql start"
-	echo "     su - postgres -c 'createuser sysmanage'"
-	echo "     su - postgres -c 'createdb sysmanage -O sysmanage'"
-	echo "     su - postgres -c \"psql -c \\\"ALTER USER sysmanage WITH PASSWORD 'your-password';\\\"\""
+	# What worked on NetBSD 10.1 (lab, 2026-12-07): pkgsrc's account is
+	# pgsql (nologin, so su -m), its rc script must be copied, and the
+	# default SysV semaphore limits are too small for PostgreSQL's initdb.
+	# Server 18, matching the postgresql18-client this package depends on.
+	echo "     pkgin install postgresql18-server"
+	echo "     sysctl -w kern.ipc.semmni=128 kern.ipc.semmns=2048 kern.ipc.semmnu=256"
+	echo "       (and each of the three settings on its own line in /etc/sysctl.conf)"
+	echo "     cp /usr/pkg/share/examples/rc.d/pgsql /etc/rc.d/"
+	echo "     echo 'pgsql=YES' >> /etc/rc.conf"
+	echo "     /etc/rc.d/pgsql start"
+	echo "     su -m pgsql -c 'createuser sysmanage'"
+	echo "     su -m pgsql -c 'createdb sysmanage -O sysmanage'"
+	echo "     su -m pgsql -c \"psql -d postgres -c \\\"ALTER USER sysmanage WITH PASSWORD 'your-password';\\\"\""
 	echo ""
 	echo "2. Configuration File"
 	echo "   ------------------"
@@ -139,13 +167,12 @@ POST-INSTALL)
 	echo "3. Database Initialization"
 	echo "   -----------------------"
 	echo "   Run database migrations (control-plane chains + every tenant database):"
-	echo "     cd /usr/pkg/lib/sysmanage"
-	echo "     sudo -u sysmanage .venv/bin/python scripts/sysmanage_migrate.py"
+	echo "   as root, now and after every upgrade:"
+	echo "     sysmanage-migrate"
 	echo ""
 	echo "4. Web Server Setup"
 	echo "   ----------------"
-	echo "   Install and configure nginx:"
-	echo "     pkg_add nginx"
+	echo "   Configure nginx (installed with this package):"
 	echo "     cp /usr/pkg/share/examples/sysmanage/sysmanage-nginx.conf /usr/pkg/etc/nginx/conf.d/"
 	echo "     echo 'nginx=YES' >> /etc/rc.conf"
 	echo "     /etc/rc.d/nginx start"

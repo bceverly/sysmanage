@@ -25,7 +25,10 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/sysmanage /var/log/sysmanage /etc/sysmanage
+# In /etc the server writes only its agent CA (certs/); the rest of
+# /etc/sysmanage -- the OpenBAO token, nginx snippets, TLS keys -- is root's
+# (2026-12-08).  "-": no failure on an install that has no certs/ yet.
+ReadWritePaths=/var/lib/sysmanage /var/log/sysmanage -/etc/sysmanage/certs
 
 # Resource limits
 LimitNOFILE=65536

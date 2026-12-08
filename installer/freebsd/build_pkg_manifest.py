@@ -19,10 +19,16 @@ on a current FreeBSD (the same defects the agent package had):
     on FreeBSD means compiling pydantic-core and cryptography from source.
 
 This script lists every staged file with its SHA-256 (``1$<hex>``, a
-checksum form ``pkg`` accepts) and takes the dependencies from the FreeBSD
-port's RUN_DEPENDS (packaging/freebsd-ports/sysutils/sysmanage/Makefile),
-so the port and the package declare the same set.  The server then runs on
-those system packages, as the port does.  The archive must be packed with
+checksum form ``pkg`` accepts).  Since ROADMAP 28.18 the package carries its
+own Python (installer/bsd-python/build-runtime.sh, staged under
+/usr/local/lib/sysmanage/python): FreeBSD's Pythons link base OpenSSL 3.0,
+which cannot negotiate post-quantum key exchange.  So its dependencies are
+the FreeBSD port's RUN_DEPENDS (packaging/freebsd-ports/sysutils/sysmanage/
+Makefile) WITHOUT the Python ones -- the port still runs on the ports
+collection's Python (decided 2026-12-07) -- plus the OS libraries that
+runtime was built against (libpq, libjpeg; decided 2026-12-07), which
+build-runtime.sh records in the runtime itself (SYSMANAGE-OS-PACKAGES).
+The archive must be packed with
 ABSOLUTE member paths (``bsdtar -P -s ',^usr,/usr,'``): ``pkg`` matches
 archive entries to the manifest by full path, and a relative ``usr/...``
 entry matches nothing.
@@ -42,13 +48,12 @@ PORT_MAKEFILE = (
     HERE.parent.parent / "packaging/freebsd-ports/sysutils/sysmanage/Makefile"
 )
 
-# FreeBSD's default Python flavor; the port's ${PY_FLAVOR} resolves to it.
-PY_PREFIX = "py312-"
-
-# Not in the port's RUN_DEPENDS (it uses USES=python and USES=pgsql), but a
-# binary package has to name them.  PostgreSQL itself is left out on
-# purpose: the database may be on another host.
-EXTRA_DEPS = {"python312": "lang/python312"}
+# The private Python's interpreter: a package without it would install a
+# server that cannot start.
+RUNTIME_PYTHON = "/usr/local/lib/sysmanage/python/bin/python3.12"
+# The OS packages that runtime was built against, as build-runtime.sh
+# records them (RUNTIME_DEPENDS).
+RUNTIME_OS_PACKAGES = "/usr/local/lib/sysmanage/python/SYSMANAGE-OS-PACKAGES"
 
 # Files that need something other than 0644 / 0755.
 PERMS = {"/usr/local/etc/openbao/openbao.hcl": "0640"}
@@ -69,16 +74,27 @@ DEP = re.compile(
 
 
 def port_deps() -> dict:
-    """The port's RUN_DEPENDS as binary package names and origins."""
+    """The port's non-Python RUN_DEPENDS as binary package names and origins
+    (the private runtime replaces its ${PYTHON_PKGNAMEPREFIX} ones)."""
     text = PORT_MAKEFILE.read_text(encoding="utf-8")
     block = text[text.index("RUN_DEPENDS=") :].split("\n\n", 1)[0]
     deps = {}
     for line in block.replace("RUN_DEPENDS=", " ").splitlines():
         match = DEP.match(line)
-        if match:
-            python, name, origin = match.groups()
-            deps[(PY_PREFIX if python else "") + name] = origin.split("@")[0]
-    return {**EXTRA_DEPS, **deps}
+        if match and not match.group(1):
+            deps[match.group(2)] = match.group(3).split("@")[0]
+    return deps
+
+
+def runtime_deps(path: Path) -> dict:
+    """The OS packages the private runtime was built against: one
+    ``NAME ORIGIN`` per line (``pkg query '%n %o'``)."""
+    deps = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            name, origin = line.split()
+            deps[name] = origin
+    return deps
 
 
 def file_entries(staging: Path) -> dict:
@@ -102,6 +118,39 @@ def file_entries(staging: Path) -> dict:
     return entries
 
 
+# Directories every FreeBSD system already has (hier(7) / BSD.local.dist),
+# or that nginx's package owns; the package never claims them, so
+# deinstalling it never tries to remove them.
+SYSTEM_DIRS = frozenset(
+    {
+        "/usr",
+        "/usr/local",
+        "/usr/local/bin",
+        "/usr/local/etc",
+        "/usr/local/etc/nginx",
+        "/usr/local/etc/rc.d",
+        "/usr/local/lib",
+        "/usr/local/sbin",
+        "/usr/local/share",
+        "/usr/local/share/doc",
+    }
+)
+
+
+def directory_entries(staging: Path) -> dict:
+    """Every staged directory the package creates, keyed by its installed
+    path.  Without them pkg printed "Directory ... not specified in the
+    manifest, skipping" for each one (1,482 lines on a fresh FreeBSD 14.4,
+    lab 2026-12-07; the agent package had the same, fixed 2026-12-04)."""
+    entries = {}
+    for path in sorted((staging / "usr").rglob("*")):
+        installed = "/" + str(path.relative_to(staging))
+        if path.is_dir() and installed not in SYSTEM_DIRS:
+            path.chmod(0o755)
+            entries[installed] = {"uname": "root", "gname": "wheel", "perm": "0755"}
+    return entries
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print(__doc__.strip().splitlines()[-1])
@@ -113,9 +162,23 @@ def main() -> int:
             f"ERROR: no files under {staging}/usr -- refusing to build an empty package"
         )
         return 1
-    deps = port_deps()
-    if len(deps) < 10:
-        print(f"ERROR: read only {len(deps)} dependencies from {PORT_MAKEFILE}")
+    if RUNTIME_PYTHON not in files:
+        print(
+            f"ERROR: {RUNTIME_PYTHON} is not staged -- unpack the private Python "
+            "(installer/bsd-python/build-runtime.sh) into the staging directory first"
+        )
+        return 1
+    if RUNTIME_OS_PACKAGES not in files:
+        print(
+            f"ERROR: {RUNTIME_OS_PACKAGES} is not staged -- an older runtime archive?"
+        )
+        return 1
+    deps = {
+        **port_deps(),
+        **runtime_deps(staging / RUNTIME_OS_PACKAGES.lstrip("/")),
+    }
+    if "nginx" not in deps or not any(n.startswith("postgresql") for n in deps):
+        print(f"ERROR: expected nginx and a PostgreSQL client among {sorted(deps)}")
         return 1
     flatsize = sum((staging / path.lstrip("/")).stat().st_size for path in files)
     compact = {**COMMON, "version": version, "flatsize": flatsize}
@@ -128,6 +191,7 @@ def main() -> int:
         "licenses": ["AGPLv3"],
         "deps": {name: {"origin": origin} for name, origin in deps.items()},
         "files": files,
+        "directories": directory_entries(staging),
         "scripts": {
             "post-install": (HERE / "post-install.sh").read_text(encoding="utf-8"),
             "pre-deinstall": "#!/bin/sh\nservice sysmanage stop 2>/dev/null || true\n",

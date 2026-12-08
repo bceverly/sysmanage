@@ -50,8 +50,8 @@ openbao_prestart()
 openbao_poststart()
 {
 	# Idempotent init/unseal; the helper waits for the listener.  stdlib-only,
-	# so the system python is fine.
-	/usr/local/bin/python3.12 \
+	# run by the package's own Python (it depends on no OS Python).
+	/usr/local/lib/sysmanage/python/bin/python3.12 \
 		/usr/local/lib/sysmanage/scripts/openbao_init_unseal.py \
 		--addr http://127.0.0.1:8200 --keyfile ${openbao_keyfile} \
 		--app-token-file /etc/sysmanage/openbao-token --app-token-owner sysmanage \

@@ -38,8 +38,11 @@
 #   An archive is installed only when its sha256 matches the value pinned
 #   below, wherever it came from.  Never pipes a download into a shell.
 
-PBS_TAG="20261110"
+PBS_TAG="20261201"
 PBS_PYTHON="3.12.16"
+# The OpenSSL this build carries; kept current with the tag and sums by
+# .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py).
+PBS_OPENSSL="3.5.10"
 PBS_URL="${SYSMANAGE_PYTHON_URL:-https://github.com/astral-sh/python-build-standalone/releases/download/${PBS_TAG}}"
 MIN_MINOR=11
 
@@ -64,19 +67,19 @@ done
 case "$(uname -m)" in
 	x86_64|amd64)
 		TRIPLE="x86_64-unknown-linux-gnu"
-		SHA256="6a9e62dad033790aef722dbd370e0ce76ce17b73627ba3ae679f537049350b39" ;;
+		SHA256="9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617" ;;
 	aarch64|arm64)
 		TRIPLE="aarch64-unknown-linux-gnu"
-		SHA256="b6a41defec4975d94b4ff1950236e7383e5c02ba40ea48c9ec33c66087a35aab" ;;
+		SHA256="75e8448caee1ad84d8ed3b923e7f48046da746b5f944acc9ff0834b5d27d4f67" ;;
 	riscv64)
 		TRIPLE="riscv64-unknown-linux-gnu"
-		SHA256="bda9b504221e23b7670a20bcacfa989273cfdc20dfda7d9e4d441c44fd83fd6f" ;;
+		SHA256="5e31caf16e111dd1091f8b29c2be0365a2d781925349d744ebed9d0838b1b88f" ;;
 	ppc64le)
 		TRIPLE="ppc64le-unknown-linux-gnu"
-		SHA256="51cd1c86949dfeb5e8afc6019e6049779ec5b63f6706619f79bc46c179c6454d" ;;
+		SHA256="cf7bcf2572b4359fcba981b78ad375b31a96f702f95ff1b1e0a2f910940d8e0d" ;;
 	s390x)
 		TRIPLE="s390x-unknown-linux-gnu"
-		SHA256="7fa92933a7fc0a4db002188010eadffec9fe60fb337bb1dfe4b65a7d93ee1661" ;;
+		SHA256="071d727a9e8db61b25083b3ee2e38d090d6a4ac894daf05e3f7b290dc2948f15" ;;
 	*)
 		TRIPLE=""
 		SHA256="" ;;

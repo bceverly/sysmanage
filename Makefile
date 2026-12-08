@@ -3206,6 +3206,15 @@ installer-freebsd: build
 	echo ""; \
 	echo "Building FreeBSD package..."; \
 	find "$$PACKAGE_ROOT" -name __pycache__ -prune -exec rm -rf {} +; \
+	if [ -z "$(BSD_RUNTIME)" ] || [ ! -f "$(BSD_RUNTIME)" ]; then \
+		echo "ERROR: the FreeBSD package carries its own Python (ROADMAP 28.18)."; \
+		echo "  1. Build it in a FreeBSD 14 VM, as root (see the bsd-runtime job in"; \
+		echo "     .github/workflows/build-and-release.yml for the arguments):"; \
+		echo "       sh installer/bsd-python/build-runtime.sh /usr/local/lib/sysmanage/python OUT.tar.gz requirements-prod.txt"; \
+		echo "  2. make installer-freebsd BSD_RUNTIME=/path/to/OUT.tar.gz"; \
+		exit 1; \
+	fi; \
+	tar -xzf "$(BSD_RUNTIME)" -C "$$PACKAGE_ROOT" usr/local/lib/sysmanage/python || exit 1; \
 	python3 installer/freebsd/build_pkg_manifest.py "$$PACKAGE_ROOT" "$$VERSION" || exit 1; \
 	TAR=$$(command -v bsdtar || echo tar); \
 	(cd "$$PACKAGE_ROOT" && $$TAR --zstd -cPf "$$BUILD_DIR/sysmanage-$$VERSION.pkg" --format=pax \
@@ -3419,8 +3428,6 @@ installer-netbsd: build
 	@echo ""
 	@CURRENT_DIR=$$(pwd); \
 	OUTPUT_DIR="$$CURRENT_DIR/installer/dist"; \
-	BUILD_DIR="$$CURRENT_DIR/build/netbsd"; \
-	PACKAGE_ROOT="$$BUILD_DIR/package-root"; \
 	echo "Determining version..."; \
 	if [ -n "$$VERSION" ]; then \
 		echo "Using VERSION from environment: $$VERSION"; \
@@ -3443,135 +3450,25 @@ installer-netbsd: build
 	echo ""; \
 	echo "Generating SBOM files..."; \
 	$(MAKE) sbom; \
-	echo "✓ SBOM files generated"; \
-	echo ""; \
-	echo "Cleaning build directory..."; \
-	rm -rf "$$BUILD_DIR"; \
-	mkdir -p "$$PACKAGE_ROOT"; \
-	echo "✓ Build directory prepared: $$BUILD_DIR"; \
-	echo ""; \
-	echo "Creating package directory structure..."; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/backend"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/frontend/dist"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/frontend/public"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/etc/sysmanage"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/share/examples/sysmanage"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/share/doc/sysmanage/sbom"; \
-	mkdir -p "$$PACKAGE_ROOT/var/lib/sysmanage"; \
-	mkdir -p "$$PACKAGE_ROOT/var/log/sysmanage"; \
-	mkdir -p "$$PACKAGE_ROOT/var/run/sysmanage"; \
-	echo "✓ Package directories created"; \
-	echo ""; \
-	echo "Copying server files..."; \
-	rsync -a --exclude='htmlcov' --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' --exclude='node_modules' --exclude='.venv' backend/ "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/backend/"; \
-	rsync -a --exclude='node_modules' --exclude='coverage' frontend/dist/ "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/frontend/dist/"; \
-	rsync -a --exclude='node_modules' --exclude='coverage' frontend/public/ "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/frontend/public/"; \
-	cp -r alembic "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/"; \
-	cp alembic.ini "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/"; \
-	cp requirements.txt "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/"; \
-	cp -r config "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/" 2>/dev/null || true; \
-	cp -r scripts "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage/" 2>/dev/null || true; \
-	echo "✓ Server files copied"; \
-	echo ""; \
-	echo "Copying configuration files..."; \
-	cp installer/netbsd/sysmanage.yaml.example "$$PACKAGE_ROOT/usr/pkg/etc/sysmanage/"; \
-	cp installer/netbsd/sysmanage.rc "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d/sysmanage"; \
-	cp installer/netbsd/sysmanage-nginx.conf "$$PACKAGE_ROOT/usr/pkg/share/examples/sysmanage/"; \
-	chmod +x "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d/sysmanage"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/etc/openbao"; \
-	cp installer/netbsd/openbao.rc "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d/openbao"; \
-	chmod +x "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d/openbao"; \
-	cp installer/openbao/openbao.hcl "$$PACKAGE_ROOT/usr/pkg/etc/openbao/openbao.hcl"; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage-canary" "$$PACKAGE_ROOT/usr/pkg/bin" \
-		"$$PACKAGE_ROOT/usr/pkg/share/examples/sysmanage-canary"; \
-	rsync -a --exclude='__pycache__' --exclude='*.pyc' canary/sysmanage_canary "$$PACKAGE_ROOT/usr/pkg/lib/sysmanage-canary/"; \
-	install -m 755 canary/bin/sysmanage-canary "$$PACKAGE_ROOT/usr/pkg/bin/sysmanage-canary"; \
-	install -m 755 canary/service/netbsd-sysmanage_canary.rc "$$PACKAGE_ROOT/usr/pkg/share/examples/rc.d/sysmanage_canary"; \
-	install -m 644 canary/sysmanage-canary.yaml.example "$$PACKAGE_ROOT/usr/pkg/share/examples/sysmanage-canary/"; \
-	echo "✓ Configuration files copied"; \
-	echo ""; \
-	echo "Copying SBOM..."; \
-	mkdir -p "$$PACKAGE_ROOT/usr/pkg/share/doc/sysmanage/sbom"; \
-	if [ -f sbom/backend-sbom.json ]; then \
-		cp sbom/backend-sbom.json "$$PACKAGE_ROOT/usr/pkg/share/doc/sysmanage/sbom/"; \
-	fi; \
-	if [ -f sbom/frontend-sbom.json ]; then \
-		cp sbom/frontend-sbom.json "$$PACKAGE_ROOT/usr/pkg/share/doc/sysmanage/sbom/"; \
-	fi; \
-	echo "✓ SBOM copied"; \
-	echo ""; \
-	echo "Copying package metadata files..."; \
-	cp installer/netbsd/+INSTALL "$$BUILD_DIR/"; \
-	cp installer/netbsd/+DESC "$$BUILD_DIR/"; \
-	cp installer/netbsd/+COMMENT "$$BUILD_DIR/"; \
-	cp installer/netbsd/+BUILD_INFO "$$BUILD_DIR/"; \
-	chmod +x "$$BUILD_DIR/+INSTALL"; \
-	echo "✓ Metadata files copied"; \
-	echo ""; \
-	echo "Creating packing list with dependencies..."; \
-	{ \
-		echo "@name sysmanage-$$VERSION"; \
-		echo "@comment SysManage Server - Centralized system management server for NetBSD"; \
-		echo "@pkgdep python312>=3.12"; \
-		echo "@pkgdep py312-pip"; \
-		echo "@pkgdep postgresql16-server>=16.0"; \
-		echo "@pkgdep nginx>=1.24"; \
-		cd "$$PACKAGE_ROOT" && find . -type f -o -type l | sed 's,^\./,,'; \
-		cd "$$PACKAGE_ROOT" && find . -type d | sed 's,^\./,,' | grep -v '^\.' | sed 's,^,@dirrm ,'; \
-	} | sort -u > "$$BUILD_DIR/+CONTENTS"; \
-	echo "✓ Packing list created with dependencies"; \
-	echo ""; \
-	echo "Building package..."; \
-	if command -v pkg_create >/dev/null 2>&1; then \
-		echo "Using native NetBSD pkg_create..."; \
-		pkg_create \
-			-B "$$BUILD_DIR/+BUILD_INFO" \
-			-c "$$BUILD_DIR/+COMMENT" \
-			-d "$$BUILD_DIR/+DESC" \
-			-I "$$BUILD_DIR/+INSTALL" \
-			-f "$$BUILD_DIR/+CONTENTS" \
-			-p "$$PACKAGE_ROOT" \
-			"$$BUILD_DIR/sysmanage-$$VERSION-netbsd.tgz"; \
-	else \
-		echo "Using tar for cross-platform build..."; \
-		mkdir -p "$$BUILD_DIR/pkg-staging"; \
-		cp "$$BUILD_DIR/+BUILD_INFO" "$$BUILD_DIR/pkg-staging/"; \
-		cp "$$BUILD_DIR/+COMMENT" "$$BUILD_DIR/pkg-staging/"; \
-		cp "$$BUILD_DIR/+DESC" "$$BUILD_DIR/pkg-staging/"; \
-		cp "$$BUILD_DIR/+INSTALL" "$$BUILD_DIR/pkg-staging/"; \
-		cp "$$BUILD_DIR/+CONTENTS" "$$BUILD_DIR/pkg-staging/"; \
-		cd "$$BUILD_DIR/pkg-staging" && tar -czf "../sysmanage-$$VERSION-netbsd.tgz" \
-			+BUILD_INFO +COMMENT +DESC +INSTALL +CONTENTS \
-			-C "$$PACKAGE_ROOT" .; \
-	fi; \
-	if [ $$? -eq 0 ]; then \
-		PACKAGE_FILE="sysmanage-$$VERSION-netbsd.tgz"; \
-		if [ -f "$$BUILD_DIR/$$PACKAGE_FILE" ]; then \
-			mkdir -p "$$OUTPUT_DIR"; \
-			mv "$$BUILD_DIR/$$PACKAGE_FILE" "$$OUTPUT_DIR/"; \
-			if command -v sha256 >/dev/null 2>&1; then \
-				cd "$$OUTPUT_DIR" && sha256 $$PACKAGE_FILE > $$PACKAGE_FILE.sha256; \
-			else \
-				cd "$$OUTPUT_DIR" && sha256sum $$PACKAGE_FILE > $$PACKAGE_FILE.sha256; \
-			fi; \
-			echo ""; \
-			echo "✓ NetBSD package created successfully: $$OUTPUT_DIR/$$PACKAGE_FILE"; \
-			echo ""; \
-			echo "Installation commands:"; \
-			echo "  sudo pkg_add $$OUTPUT_DIR/$$PACKAGE_FILE"; \
-			echo "  sudo cp /usr/pkg/share/examples/rc.d/sysmanage /etc/rc.d/"; \
-			echo "  sudo sh -c 'echo sysmanage=YES >> /etc/rc.conf'"; \
-			echo "  sudo /etc/rc.d/sysmanage start"; \
-			echo ""; \
-		else \
-			echo "ERROR: Package file not found after build: $$BUILD_DIR/$$PACKAGE_FILE"; \
-			exit 1; \
-		fi; \
-	else \
-		echo "ERROR: pkg_create command failed"; \
+	if [ -z "$(BSD_RUNTIME)" ] || [ ! -f "$(BSD_RUNTIME)" ]; then \
+		echo "ERROR: the NetBSD package carries its own Python (ROADMAP 28.18)."; \
+		echo "  1. Build it in a NetBSD 10 VM, as root (see the bsd-runtime job in"; \
+		echo "     .github/workflows/build-and-release.yml for the arguments):"; \
+		echo "       sh installer/bsd-python/build-runtime.sh /usr/pkg/lib/sysmanage/python OUT.tar.gz requirements-prod.txt"; \
+		echo "  2. make installer-netbsd BSD_RUNTIME=/path/to/OUT.tar.gz"; \
 		exit 1; \
-	fi
+	fi; \
+	PACKAGE=$$(python3 installer/netbsd/make_package.py --version "$$VERSION" \
+		--runtime "$(BSD_RUNTIME)" --out "$$OUTPUT_DIR") || exit 1; \
+	cd "$$OUTPUT_DIR" && sha256sum "$$(basename "$$PACKAGE")" > "$$(basename "$$PACKAGE").sha256"; \
+	echo ""; \
+	echo "NetBSD package created: $$PACKAGE"; \
+	echo ""; \
+	echo "Installation commands:"; \
+	echo "  sudo pkg_add $$PACKAGE"; \
+	echo "  sudo cp /usr/pkg/share/examples/rc.d/sysmanage /etc/rc.d/"; \
+	echo "  sudo sh -c 'echo sysmanage=YES >> /etc/rc.conf'"; \
+	echo "  sudo /etc/rc.d/sysmanage start"
 
 # Build Alpine .apk packages using Docker (replicates CI/CD Alpine build)
 # Supports ALPINE_VERSIONS env var (default: "3.19 3.20 3.21")

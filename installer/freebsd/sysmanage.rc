@@ -34,6 +34,10 @@ command_args="-f -P ${sysmanage_pidfile} -r -t ${name} -o ${sysmanage_logfile} \
 # The server reads the config named here; without it it read
 # /etc/sysmanage.yaml, not the file this package writes (2026-11-05).
 export SYSMANAGE_CONFIG="${sysmanage_config}"
+# Logs go to /var/log/sysmanage, as on Linux: the install tree is root's
+# and read-only to the server (2026-12-08), so the logs/ it made beside its
+# code by default can no longer be written.
+export SYSMANAGE_LOG_DIR="/var/log/sysmanage"
 # Run from the install directory: ``python -m backend.main`` imports the
 # app from there and the server writes logs/ beside it.  rc.subr cd's to
 # ${name}_chdir before starting; daemon(8) alone starts in /.
@@ -66,8 +70,8 @@ sysmanage_prestart()
 		return 1
 	fi
 
-	# The package's post-install creates .venv on FreeBSD's own py312
-	# packages; it is never rebuilt here.  Migrations are not run here
+	# The package's post-install creates .venv on the package's own Python
+	# (ROADMAP 28.18); it is never rebuilt here.  Migrations are not run here
 	# either -- the operator runs scripts/sysmanage_migrate.py, as on every
 	# other platform (a bare ``alembic upgrade head`` predates the three
 	# migration chains).

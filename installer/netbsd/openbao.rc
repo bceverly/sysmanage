@@ -25,8 +25,9 @@ openbao_start()
 	su -m openbao -c "$command server -config=/usr/pkg/etc/openbao/openbao.hcl </dev/null >> /var/log/openbao.log 2>&1 &"
 	sleep 1
 	pgrep -f 'bao server' > "$pidfile" 2>/dev/null || true
-	# Idempotent init/unseal (the helper waits for the listener).
-	/usr/pkg/bin/python3.12 \
+	# Idempotent init/unseal (the helper waits for the listener), run by the
+	# package's own Python (it depends on no OS Python).
+	/usr/pkg/lib/sysmanage/python/bin/python3.12 \
 		/usr/pkg/lib/sysmanage/scripts/openbao_init_unseal.py \
 		--addr http://127.0.0.1:8200 --keyfile /var/lib/openbao/init.json \
 		--app-token-file /etc/sysmanage/openbao-token --app-token-owner sysmanage \

@@ -26,6 +26,16 @@ load_rc_config $name
 : ${sysmanage_pidfile:="/var/run/sysmanage/server.pid"}
 : ${sysmanage_logfile:="/var/log/sysmanage/server.log"}
 
+# The server reads the config named here (su -m below keeps it); without it
+# it read /etc/sysmanage.yaml, not the file this package writes, and did not
+# start (lab, NetBSD 10.1, 2026-12-07; FreeBSD's rc has had it since
+# 2026-11-05).
+export SYSMANAGE_CONFIG="${sysmanage_config}"
+# Logs go to /var/log/sysmanage, as on Linux: the install tree is root's
+# and read-only to the server (2026-12-08), so the logs/ it made beside its
+# code by default can no longer be written.
+export SYSMANAGE_LOG_DIR="/var/log/sysmanage"
+
 # Command to execute
 command="/usr/pkg/lib/sysmanage/.venv/bin/python"
 # backend.main (not uvicorn directly): it binds api.host/api.port from sysmanage.yaml and sizes the workers for this machine (Phase 22.2)
@@ -70,39 +80,27 @@ sysmanage_prestart()
 	fi
 
 	# Check if database is configured
-	if ! grep -q "database:" "${sysmanage_config}"; then
+	# Not commented out: a comment mentioning the word used to satisfy this.
+	if ! grep -Eq "^(registry|database):" "${sysmanage_config}"; then
 		echo "Database not configured in ${sysmanage_config}"
 		echo "Please configure the database connection before starting."
 		return 1
 	fi
 
-	# Check if virtual environment exists
-	if [ ! -d "/usr/pkg/lib/sysmanage/.venv" ]; then
-		echo "Python virtual environment not found. Reinstalling dependencies..."
-		cd /usr/pkg/lib/sysmanage
-		/usr/pkg/bin/python3.12 -m venv .venv
-		.venv/bin/pip install --quiet --upgrade pip
-		.venv/bin/pip install --quiet -r "$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
-		# The compiled PostgreSQL driver (Phase 22): pkgsrc has no psycopg-c and
-		# PyPI no NetBSD wheel, so build it here against the installed libpq.  The
-		# pure-Python psycopg calls libpq through ctypes and is several times
-		# slower under load; without a compiler or pg_config it stays in use.
-		PSYV=$(.venv/bin/python -c "import psycopg; print(psycopg.__version__)" 2>/dev/null)
-		if [ -n "$PSYV" ] && { [ -x /usr/pkg/bin/pg_config ] || command -v pg_config >/dev/null 2>&1; }; then
-			PATH="/usr/pkg/bin:$PATH" TMPDIR=/var/tmp .venv/bin/pip install --quiet "psycopg-c==$PSYV" \
-				|| echo "WARNING: psycopg-c did not build; using the slower pure-Python PostgreSQL driver"
-		else
-			echo "WARNING: pg_config not found; using the slower pure-Python PostgreSQL driver"
-		fi
+	# The venv the package made on its own Python (+INSTALL); made again
+	# here if it was removed.  Nothing is downloaded: the runtime carries
+	# every module (ROADMAP 28.18).
+	if [ ! -x "/usr/pkg/lib/sysmanage/.venv/bin/python" ]; then
+		echo "Python virtual environment not found; making it again."
+		/usr/pkg/lib/sysmanage/python/bin/python3.12 -m venv \
+			--system-site-packages --without-pip /usr/pkg/lib/sysmanage/.venv || return 1
+		# Root's, like the rest of the tree (2026-12-08): the service only
+		# reads it.
 	fi
 
-	# Run database migrations
-	echo "Running database migrations..."
-	cd /usr/pkg/lib/sysmanage
-	su -m ${sysmanage_user} -c ".venv/bin/python -m alembic upgrade head" || {
-		echo "Database migration failed. Please check your database configuration."
-		return 1
-	}
+	# Migrations are not run here -- the operator runs sysmanage-migrate, as
+	# on every other platform (a bare ``alembic upgrade head`` predates the
+	# three migration chains and migrated only one of them).
 
 	echo "Starting SysManage Server..."
 }

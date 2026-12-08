@@ -22,20 +22,41 @@ mkdir -p /var/lib/sysmanage
 mkdir -p /var/log/sysmanage
 mkdir -p /etc/sysmanage
 
-# Set ownership
-chown -R sysmanage:sysmanage /usr/local/lib/sysmanage
+# Ownership (2026-12-08): root owns everything root runs or reads as
+# configuration; the service account owns only what it writes.  The install
+# tree -- its private Python and .venv included -- was the service's
+# (chown -R) while root ran code from it: the OpenBAO unseal helper on every
+# start, this script's Python steps on every upgrade.  And root wrote the
+# OpenBAO token into the service's /etc/sysmanage, through any link placed
+# there.  Either let code running as sysmanage become root.  The server
+# writes only /var/lib/sysmanage, /var/log/sysmanage and its agent CA in
+# /etc/sysmanage/certs.  Re-run on every upgrade, so an existing install is
+# put right too.
+chown -R root:wheel /usr/local/lib/sysmanage
+chmod -R go-w /usr/local/lib/sysmanage
 chown -R sysmanage:sysmanage /var/lib/sysmanage
 chown -R sysmanage:sysmanage /var/log/sysmanage
-chown -R sysmanage:sysmanage /etc/sysmanage
+chown -R root:sysmanage /etc/sysmanage
+chmod -R go-w /etc/sysmanage
+chmod 750 /etc/sysmanage
+install -d -o sysmanage -g sysmanage -m 0750 /etc/sysmanage/certs
+chown -R sysmanage:sysmanage /etc/sysmanage/certs
 
-# The server runs on FreeBSD's own Python packages (this package's py312-*
-# dependencies), as the FreeBSD port does.  .venv only gives it a stable
-# interpreter path that sees them; nothing is downloaded or compiled.  The
-# old post-install pip-installed requirements.txt here, which on FreeBSD
-# meant building pydantic-core and cryptography from source.
+# The server runs on the package's own Python (/usr/local/lib/sysmanage/
+# python: CPython with OpenSSL 3.5 and every module requirements-prod.txt
+# names, built by installer/bsd-python/build-runtime.sh; ROADMAP 28.18):
+# FreeBSD's Pythons link base OpenSSL 3.0, which cannot negotiate
+# post-quantum key exchange.  .venv only gives it a stable interpreter path
+# that sees those modules; nothing is downloaded or compiled.  A .venv an
+# earlier package made on FreeBSD's python3.12 is made again on this one,
+# or an upgraded server would keep running the old interpreter.
 cd /usr/local/lib/sysmanage
+RUNTIME_HOME=/usr/local/lib/sysmanage/python/bin
+if [ -d .venv ] && ! grep -qx "home = $RUNTIME_HOME" .venv/pyvenv.cfg 2>/dev/null; then
+    rm -rf .venv
+fi
 if [ ! -x .venv/bin/python ]; then
-    python3.12 -m venv --system-site-packages --without-pip .venv
+    "$RUNTIME_HOME/python3.12" -m venv --system-site-packages --without-pip .venv
 fi
 
 # Use existing config or create symlink to system config

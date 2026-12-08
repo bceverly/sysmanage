@@ -218,11 +218,27 @@ fi
 exit 0
 
 %post
-# Set ownership of application directories
-chown -R sysmanage:sysmanage /opt/sysmanage
+# Ownership (2026-12-08): root owns everything root runs or reads as
+# configuration; the service account owns only what it writes.  The
+# install tree, its Python and .venv were the service's (chown -R) while
+# root ran code from them -- the OpenBAO unseal helper on every start,
+# this script's Python steps on every upgrade -- and root wrote the
+# OpenBAO token into the service's /etc/sysmanage, through any link
+# placed there.  Either let code running as sysmanage become root.  The
+# server writes only /var/lib/sysmanage, /var/log/sysmanage and its
+# agent CA in /etc/sysmanage/certs.  Re-run on every upgrade, so an
+# existing install is put right too.
+chown -R root:root /opt/sysmanage
+chmod -R go-w /opt/sysmanage
 chown -R sysmanage:sysmanage /var/lib/sysmanage
 chown -R sysmanage:sysmanage /var/log/sysmanage
-chown -R sysmanage:sysmanage /etc/sysmanage
+chown -R root:sysmanage /etc/sysmanage
+chmod -R go-w /etc/sysmanage
+install -d -o sysmanage -g sysmanage -m 0750 /etc/sysmanage/certs
+chown -R sysmanage:sysmanage /etc/sysmanage/certs
+if [ -f /etc/sysmanage.yaml ]; then
+    chown root:sysmanage /etc/sysmanage.yaml
+fi
 
 # Set proper permissions
 chmod 755 /opt/sysmanage
@@ -260,7 +276,7 @@ cd -
 # Create config file if it doesn't exist
 if [ ! -f /etc/sysmanage.yaml ]; then
     cp /etc/sysmanage/sysmanage.yaml.example /etc/sysmanage.yaml
-    chown sysmanage:sysmanage /etc/sysmanage.yaml
+    chown root:sysmanage /etc/sysmanage.yaml
     chmod 640 /etc/sysmanage.yaml
     # Generate this install's secrets (Lucky 13 #12): jwt_secret, password_salt and
     # the recovery admin password -- only in a config just created from the example.
