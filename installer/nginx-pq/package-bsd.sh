@@ -21,6 +21,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 FILES=$HERE/files
 TREE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 VERSION=$2
+# An empty version makes sysmanage-nginx-.pkg and the job looks for a file
+# that was never made (v3.16.0.0, where the VM never got VERSION).
+[ -n "$VERSION" ] || { echo "package-bsd.sh: VERSION is empty" >&2; exit 2; }
 mkdir -p "$3"
 OUTDIR=$(cd "$3" && pwd)
 PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/pkg/sbin:/usr/pkg/bin

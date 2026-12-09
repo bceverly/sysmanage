@@ -1113,6 +1113,22 @@ jobs:
           # (they are not in a file the hash covers).
           key: bsd-runtime-server-r8-${{ matrix.name }}-${{ matrix.release }}-${{ hashFiles('installer/bsd-python/**', 'requirements-prod.txt') }}
 
+      - name: Write the settings the VM step reads
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          PREFIX: ${{ matrix.prefix }}
+          NAME: ${{ matrix.name }}
+          PACKAGES: ${{ matrix.packages }}
+          LIBS: ${{ matrix.libs }}
+        run: |
+          # cpa.sh does not pass a step's env: into the VM -- on v3.16.0.0
+          # PREFIX arrived empty (CPython configured with prefix "") and
+          # VERSION too (sysmanage-nginx-.pkg).  The workspace IS synced
+          # into the VM, so the values travel in a file the VM step sources.
+          printf "PREFIX='%s'\nNAME='%s'\nPACKAGES='%s'\nLIBS='%s'\n" \
+            "$PREFIX" "$NAME" "$PACKAGES" "$LIBS" > cpa-env.sh
+          cat cpa-env.sh
+
       - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
         if: steps.cache.outputs.cache-hit != 'true'
         uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
@@ -1128,13 +1144,10 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         timeout-minutes: 120
         shell: cpa.sh {0}
-        env:
-          PREFIX: ${{ matrix.prefix }}
-          NAME: ${{ matrix.name }}
-          PACKAGES: ${{ matrix.packages }}
-          LIBS: ${{ matrix.libs }}
         run: |
           set -e
+          . ./cpa-env.sh
+          [ -n "$PREFIX" ] && [ -n "$NAME" ] || { echo "cpa-env.sh is incomplete"; exit 1; }
           # The archive lands in the workspace, which cpa.sh copies back
           # to the runner after this step.  sudo drops the environment, so
           # the settings go through env(1).
@@ -1997,8 +2010,10 @@ jobs:
       - name: Enable riscv64 emulation
         if: steps.cache.outputs.cache-hit != 'true' && matrix.platform == 'linux/riscv64'
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q qemu-user-static binfmt-support
+          # Ubuntu 26.04 runners made qemu-user-static a virtual package
+          # ("no installation candidate", v3.16.0.0); register the
+          # emulator from the image Pro+ uses instead of the runner's packages.
+          docker run --rm --privileged tonistiigi/binfmt --install riscv64
           docker run --rm --platform linux/riscv64 "${{ matrix.image }}" uname -m
 
       - name: Build nginx
@@ -2085,6 +2100,17 @@ jobs:
         id: version
         run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
 
+      - name: Write the settings the VM step reads
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # cpa.sh does not pass a step's env: into the VM -- on v3.16.0.0
+          # PREFIX arrived empty (CPython configured with prefix "") and
+          # VERSION too (sysmanage-nginx-.pkg).  The workspace IS synced
+          # into the VM, so the values travel in a file the VM step sources.
+          printf "VERSION='%s'\n" "$VERSION" > cpa-env.sh
+          cat cpa-env.sh
+
       - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
         uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
         timeout-minutes: 15
@@ -2097,10 +2123,10 @@ jobs:
       - name: Build and package nginx in the VM
         timeout-minutes: 60
         shell: cpa.sh {0}
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -e
+          . ./cpa-env.sh
+          [ -n "$VERSION" ] || { echo "cpa-env.sh has no VERSION"; exit 1; }
           sudo sh installer/nginx-pq/build-nginx.sh "$(pwd)/nginx-tree/tree.tar.gz"
           sudo sh installer/nginx-pq/package-bsd.sh "$(pwd)/nginx-tree/tree.tar.gz" "$VERSION" "$(pwd)/nginx-pkgs"
           sudo chown -R "$(id -u)" nginx-tree nginx-pkgs
