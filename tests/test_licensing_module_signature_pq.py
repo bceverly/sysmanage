@@ -25,6 +25,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from backend.licensing import module_signature as ms
 
 mldsa = pytest.importorskip("cryptography.hazmat.primitives.asymmetric.mldsa")
+try:
+    mldsa.MLDSA87PrivateKey.generate()
+except Exception:  # pylint: disable=broad-except
+    # The module imports even where the OpenSSL behind cryptography has no
+    # ML-DSA (FreeBSD ports and NetBSD pkgsrc, on OpenSSL 3.0).
+    pytest.skip("this cryptography's OpenSSL has no ML-DSA", allow_module_level=True)
 
 PLATFORM = {"platform": "linux", "architecture": "x86_64", "python_version": "abi3"}
 SO_NAME = "demo_engine.abi3.so"
