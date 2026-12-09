@@ -50,7 +50,7 @@ chown -R sysmanage:sysmanage /etc/sysmanage/certs
 # that sees those modules; nothing is downloaded or compiled.  A .venv an
 # earlier package made on FreeBSD's python3.12 is made again on this one,
 # or an upgraded server would keep running the old interpreter.
-cd /usr/local/lib/sysmanage
+cd /usr/local/lib/sysmanage || exit 1
 RUNTIME_HOME=/usr/local/lib/sysmanage/python/bin
 if [ -d .venv ] && ! grep -qx "home = $RUNTIME_HOME" .venv/pyvenv.cfg 2>/dev/null; then
     rm -rf .venv

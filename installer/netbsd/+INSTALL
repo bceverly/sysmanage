@@ -72,7 +72,7 @@ POST-INSTALL)
 	# those modules; nothing is downloaded or compiled.  A .venv made on
 	# pkgsrc's python3.12 (older packages pip-installed into one) is made
 	# again on this one, or the upgraded server would keep running the old.
-	cd /usr/pkg/lib/sysmanage
+	cd /usr/pkg/lib/sysmanage || exit 1
 	RUNTIME_HOME=/usr/pkg/lib/sysmanage/python/bin
 	if [ -d .venv ] && ! grep -qx "home = $RUNTIME_HOME" .venv/pyvenv.cfg 2>/dev/null; then
 		rm -rf .venv
@@ -89,6 +89,18 @@ POST-INSTALL)
 	if [ "${NEW_CONFIG:-0}" = 1 ]; then
 		.venv/bin/python -m backend.config.install_secrets --apply /usr/pkg/etc/sysmanage/config.yaml || true
 	fi
+
+	# An rc script the administrator already copied into /etc/rc.d is kept
+	# current: pkg_add -u leaves that copy alone, and the old one pointed the
+	# server's log at the install tree, now root's -- backend.log stopped
+	# after an upgrade (lab, NetBSD 10.1, 2026-12-09).  One not copied yet
+	# is left for the administrator, as the message below says.
+	for rc in sysmanage sysmanage_canary; do
+		if [ -f "/etc/rc.d/$rc" ] && [ -f "/usr/pkg/share/examples/rc.d/$rc" ]; then
+			cp "/usr/pkg/share/examples/rc.d/$rc" "/etc/rc.d/$rc"
+			chmod 555 "/etc/rc.d/$rc"
+		fi
+	done
 
 	# OpenBAO secrets broker -- provision the static prebuilt binary (NetBSD
 	# has no OpenBAO package), install the rc.d service, create the user.
@@ -152,7 +164,10 @@ POST-INSTALL)
 	echo "       (and each of the three settings on its own line in /etc/sysctl.conf)"
 	echo "     cp /usr/pkg/share/examples/rc.d/pgsql /etc/rc.d/"
 	echo "     echo 'pgsql=YES' >> /etc/rc.conf"
-	echo "     /etc/rc.d/pgsql start"
+	# LC_ALL=C: the first start runs initdb, which refuses a locale this host
+	# lacks -- such as the LANG an ssh client from Linux forwards (lab,
+	# 2026-12-09: "invalid locale settings").
+	echo "     env LC_ALL=C /etc/rc.d/pgsql start"
 	echo "     su -m pgsql -c 'createuser sysmanage'"
 	echo "     su -m pgsql -c 'createdb sysmanage -O sysmanage'"
 	echo "     su -m pgsql -c \"psql -d postgres -c \\\"ALTER USER sysmanage WITH PASSWORD 'your-password';\\\"\""

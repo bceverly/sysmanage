@@ -14,15 +14,21 @@ name="openbao"
 rcvar=$name
 pidfile="/var/run/openbao.pid"
 command="/usr/pkg/bin/bao"
+# In a directory of OpenBAO's own: the server runs as openbao, and its log was
+# /var/log/openbao.log, which only root may create -- so OpenBAO never started
+# ("cannot create /var/log/openbao.log: permission denied"; lab, NetBSD 10.1,
+# 2026-12-09).
+logfile="/var/log/openbao/openbao.log"
 start_cmd="openbao_start"
 stop_cmd="openbao_stop"
 
 openbao_start()
 {
 	[ -x "$command" ] || command="/usr/local/bin/bao"
-	install -d -o openbao -g openbao /var/lib/openbao /var/lib/openbao/data
+	install -d -o openbao -g openbao /var/lib/openbao /var/lib/openbao/data \
+		/var/log/openbao
 	echo "Starting openbao."
-	su -m openbao -c "$command server -config=/usr/pkg/etc/openbao/openbao.hcl </dev/null >> /var/log/openbao.log 2>&1 &"
+	su -m openbao -c "$command server -config=/usr/pkg/etc/openbao/openbao.hcl </dev/null >> $logfile 2>&1 &"
 	sleep 1
 	pgrep -f 'bao server' > "$pidfile" 2>/dev/null || true
 	# Idempotent init/unseal (the helper waits for the listener), run by the
@@ -32,7 +38,7 @@ openbao_start()
 		--addr http://127.0.0.1:8200 --keyfile /var/lib/openbao/init.json \
 		--app-token-file /etc/sysmanage/openbao-token --app-token-owner sysmanage \
 		2>/dev/null || \
-		echo "openbao: init/unseal did not complete; see /var/log/openbao.log"
+		echo "openbao: init/unseal did not complete; see $logfile"
 }
 
 openbao_stop()

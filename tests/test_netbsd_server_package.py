@@ -155,3 +155,20 @@ def test_install_script_reads_the_stage_and_downloads_nothing():
     assert "/usr/pkg/lib/sysmanage/python/bin/python3.12 -m venv" in rc
     # The server finds the config the package writes.
     assert 'export SYSMANAGE_CONFIG="${sysmanage_config}"' in rc
+
+
+def test_openbao_logs_where_openbao_may_write():
+    """OpenBAO runs as openbao: a log in /var/log itself could not be
+    created, and OpenBAO never started (lab, NetBSD 10.1, 2026-12-09)."""
+    rc = (REPO / "installer" / "netbsd" / "openbao.rc").read_text(encoding="utf-8")
+    assert 'logfile="/var/log/openbao/openbao.log"' in rc
+    assert ">> /var/log/openbao.log" not in rc
+    assert "-o openbao -g openbao" in rc and "/var/log/openbao\n" in rc
+
+
+def test_upgrade_refreshes_an_installed_rc_script():
+    """pkg_add -u leaves /etc/rc.d alone; the old sysmanage rc logged into
+    the now read-only tree (lab, NetBSD 10.1, 2026-12-09)."""
+    script = (REPO / "installer" / "netbsd" / "+INSTALL").read_text(encoding="utf-8")
+    assert "for rc in sysmanage sysmanage_canary; do" in script
+    assert 'cp "/usr/pkg/share/examples/rc.d/$rc" "/etc/rc.d/$rc"' in script
