@@ -54,6 +54,13 @@ describe('which banner', () => {
     it('names a server that cannot do it first', () => {
         expect(bannerKind(status({ server_capable: false }, { classical: 2 }))).toBe('server');
     });
+    it('stays quiet on a FIPS server, which cannot be anything but classical', () => {
+        expect(bannerKind(status({ server_fips: true }, { classical: 3 }))).toBeNull();
+    });
+    it('does not ask to upgrade FIPS hosts, nor call the fleet ready with them', () => {
+        expect(bannerKind(status({}, { classical: 2, fips: 2 }))).toBeNull();
+        expect(bannerKind(status({}, { classical: 3, fips: 2 }))).toBe('classical');
+    });
     it('says nothing once required, or with no hosts', () => {
         expect(bannerKind(status({ required: true }, { classical: 1 }))).toBeNull();
         expect(bannerKind(status({}, { post_quantum: 0 }))).toBeNull();
@@ -114,6 +121,27 @@ describe('PostQuantumCard', () => {
         fireEvent.click(await screen.findByText('Refuse them anyway'));
         await waitFor(() => expect(service.require).toHaveBeenLastCalledWith(true));
         await waitFor(() => expect(screen.getByTestId('post-quantum-state')).toHaveTextContent('Classical connections are refused.'));
+    });
+
+    it('says a FIPS server stays classical, and will not offer the switch', async () => {
+        service.get.mockResolvedValue({ status: status({ server_fips: true }), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-fips')).toHaveTextContent('FIPS mode');
+        expect(screen.getByTestId('post-quantum-require')).toBeDisabled();
+    });
+
+    it('labels FIPS hosts among those not yet post-quantum', async () => {
+        service.get.mockResolvedValue({
+            status: status({}, {
+                classical: 1,
+                fips: 1,
+                not_ready: [{ id: '1', fqdn: 'fips.lab', tls_status: 'classical', fips: true }],
+            }),
+            browserGroup: 'X25519MLKEM768',
+        });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-fips-hosts')).toHaveTextContent('Hosts in FIPS mode: 1');
+        expect(screen.getByTestId('post-quantum-hosts')).toHaveTextContent('FIPS mode');
     });
 
     it('lists the hosts left out once refused', async () => {

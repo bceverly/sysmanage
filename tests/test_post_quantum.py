@@ -70,7 +70,7 @@ def test_the_flag_follows_the_setting(tmp_path):
     post_quantum.write_flag(False, str(flag))  # already gone: fine
 
 
-def _summary(post=3, classical=0, unknown=0, capable=True, required=False):
+def _summary(post=3, classical=0, unknown=0, capable=True, required=False, fips=False):
     return {
         "required": required,
         "hosts": {
@@ -83,6 +83,7 @@ def _summary(post=3, classical=0, unknown=0, capable=True, required=False):
         },
         "server_tls_library": "OpenSSL 3.0.13" if capable is False else "OpenSSL 3.5.9",
         "server_capable": capable,
+        "server_fips": fips,
         "left_out": [],
     }
 
@@ -108,6 +109,24 @@ def test_not_on_a_server_whose_nginx_cannot(monkeypatch, admin):
     error = _refusal(monkeypatch, _summary(capable=False))
     assert error.status_code == 409 and error.detail["code"] == "server_not_capable"
     assert not admin
+
+
+def test_not_on_a_server_in_fips_mode(monkeypatch, admin):
+    """FIPS and post-quantum exclude each other until validated modules have
+    ML-KEM: even with every host ready and force, the switch stays off."""
+    error = _refusal(monkeypatch, _summary(fips=True), force=True)
+    assert error.status_code == 409 and error.detail["code"] == "server_fips"
+    assert not admin
+
+
+@pytest.mark.parametrize(
+    "content, expected", [("1\n", True), ("0\n", False), (None, False)]
+)
+def test_server_fips_reads_the_kernel_flag(tmp_path, content, expected):
+    path = tmp_path / "fips_enabled"
+    if content is not None:
+        path.write_text(content)
+    assert post_quantum.server_fips(str(path), system="Linux") is expected
 
 
 def test_not_before_any_host_has_connected_post_quantum(monkeypatch, admin):
@@ -183,6 +202,7 @@ def test_the_fleet_counts_recent_approved_hosts_only(monkeypatch):
         ("silent.lab", "approved", now, None),
         ("dead.lab", "approved", now - timedelta(days=30), "X25519"),
         ("new.lab", "pending", now, "X25519"),
+        ("fips.lab", "approved", now, "secp384r1"),
     ]
     session = sessionmaker(bind=engine)()
     for fqdn, approval, seen, group in rows:
@@ -194,6 +214,7 @@ def test_the_fleet_counts_recent_approved_hosts_only(monkeypatch):
                 last_access=seen,
                 tls_group=group,
                 active=True,
+                fips_enabled=fqdn == "fips.lab",
             )
         )
     session.commit()
@@ -203,6 +224,13 @@ def test_the_fleet_counts_recent_approved_hosts_only(monkeypatch):
         lambda: iter([("bootstrap", None, session)]),
     )
     fleet = post_quantum.fleet(now)
-    assert (fleet["post_quantum"], fleet["classical"], fleet["unknown"]) == (1, 1, 1)
-    assert [row["fqdn"] for row in fleet["not_ready"]] == ["old.lab", "silent.lab"]
+    assert (fleet["post_quantum"], fleet["classical"], fleet["unknown"]) == (1, 2, 1)
+    assert [row["fqdn"] for row in fleet["not_ready"]] == [
+        "fips.lab",
+        "old.lab",
+        "silent.lab",
+    ]
+    # Classical because of FIPS mode, which an agent upgrade does not change.
+    assert fleet["fips"] == 1
+    assert [row["fips"] for row in fleet["not_ready"]] == [True, False, False]
     engine.dispose()

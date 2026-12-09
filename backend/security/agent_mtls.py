@@ -49,6 +49,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
 from backend.i18n import _
+from backend.security import identity_pq
 from backend.security.certificate_manager import certificate_manager
 from backend.utils.verbosity_logger import get_logger, sanitize_log
 
@@ -457,9 +458,13 @@ def identity_document(spki: List[str], now=None) -> dict:
         },
         separators=(",", ":"),
     ).encode()
-    return {
+    document = {
         "ca_certificate": certificate_manager.get_ca_certificate().decode(),
         "identity_certificate": identity_pem.decode(),
         "statement": base64.b64encode(statement).decode(),
         "signature": base64.b64encode(_sign(key, statement)).decode(),
     }
+    # The post-quantum signature over the same bytes, from a key the agent
+    # pins (identity_pq).  Absent only where the library has no ML-DSA.
+    document.update(identity_pq.sign_statement(statement) or {})
+    return document

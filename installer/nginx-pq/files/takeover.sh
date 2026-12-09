@@ -141,7 +141,30 @@ other_sites() {
 	esac
 }
 
+# A FIPS-mode host keeps the system nginx and the system TLS library: ours
+# carries an OpenSSL that is not a validated module, and validated modules
+# have no ML-KEM yet, so FIPS and post-quantum exclude each other for now
+# (ROADMAP 28.18).
+fips_mode() {
+	[ "$(cat /proc/sys/crypto/fips_enabled 2>/dev/null)" = 1 ]
+}
+
 start() {
+	if fips_mode; then
+		if svc_active "$OURS"; then
+			# FIPS switched on after the takeover: say so, change nothing.
+			echo "[!] This host now runs in FIPS mode, but sysmanage-nginx (not a"
+			echo "    validated module) serves SysManage.  To hand the ports back"
+			echo "    to the system nginx:"
+			echo "        $0 stop"
+			return 0
+		fi
+		echo "[!] sysmanage-nginx left stopped: this host runs in FIPS mode."
+		echo "    The system nginx keeps serving SysManage with its validated TLS"
+		echo "    library, so connections stay classical (no post-quantum key"
+		echo "    exchange) until validated modules include ML-KEM."
+		return 0
+	fi
 	others=$(other_sites)
 	if [ -n "$others" ] && ! svc_active "$OURS"; then
 		echo "[!] sysmanage-nginx left stopped: the system nginx also serves"

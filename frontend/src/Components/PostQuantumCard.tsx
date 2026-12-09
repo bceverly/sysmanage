@@ -77,7 +77,8 @@ const PostQuantumCard: React.FC = () => {
     const { status, browserGroup } = data;
     const hosts = status.hosts;
     const browserPq = isPostQuantumGroup(browserGroup);
-    const canRequire = status.can_change && browserPq && hosts.post_quantum > 0 && status.server_capable !== false;
+    const canRequire = status.can_change && browserPq && hosts.post_quantum > 0
+        && status.server_capable !== false && !status.server_fips;
 
     const hostList = (rows: PostQuantumHost[]) => (
         <List dense data-testid="post-quantum-hosts">
@@ -85,7 +86,12 @@ const PostQuantumCard: React.FC = () => {
                 <ListItem key={`${row.tenant_id ?? ''}${row.id}`} disableGutters>
                     <ListItemText
                         primary={row.fqdn ?? row.id}
-                        secondary={[keyExchangeStatus(t, row.tls_status)?.label, row.tls_group, row.tls_library].filter(Boolean).join(', ')}
+                        secondary={[
+                            keyExchangeStatus(t, row.tls_status)?.label,
+                            row.fips ? t('postQuantum.card.fipsHost', 'FIPS mode') : null,
+                            row.tls_group,
+                            row.tls_library,
+                        ].filter(Boolean).join(', ')}
                     />
                 </ListItem>
             ))}
@@ -125,6 +131,16 @@ const PostQuantumCard: React.FC = () => {
                     <Typography variant="body2" sx={{ mb: 1 }}>
                         {t('postQuantum.card.server', "This server's nginx: {{library}}", { library: status.server_tls_library })}
                     </Typography>
+                )}
+                {status.server_fips && (
+                    <Alert severity="info" sx={{ my: 1 }} data-testid="post-quantum-fips">
+                        {t('postQuantum.card.serverFips', "This server runs in FIPS mode. It keeps the system nginx and its validated TLS library, which has no post-quantum key exchange yet, so connections to it stay classical and classical connections cannot be refused. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM.")}
+                    </Alert>
+                )}
+                {!status.server_fips && (hosts.fips ?? 0) > 0 && (
+                    <Alert severity="info" sx={{ my: 1 }} data-testid="post-quantum-fips-hosts">
+                        {t('postQuantum.card.fipsHosts', 'Hosts in FIPS mode: {{fips}}. They stay classical until validated modules include ML-KEM, whatever their agent version. Refusing classical connections cuts them off.', { fips: hosts.fips })}
+                    </Alert>
                 )}
                 {!status.can_change && (
                     <Alert severity="info" sx={{ my: 1 }}>{t('postQuantum.card.adminOnly', 'Only an administrator can change this setting.')}</Alert>

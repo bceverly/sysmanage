@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-06 10:30-0500\n"
+"POT-Creation-Date: 2026-12-09 12:05-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,43 +57,43 @@ msgstr ""
 msgid "Login attempt allowed"
 msgstr ""
 
-#: backend/security/agent_mtls.py:196
+#: backend/security/agent_mtls.py:197
 msgid ""
 "This server requires a client certificate from this host, and none was "
 "presented. The agent requests one automatically; if this persists, check "
 "that the agent is up to date."
 msgstr ""
 
-#: backend/security/agent_mtls.py:201
+#: backend/security/agent_mtls.py:202
 msgid ""
 "The client certificate this host presented is not valid for it (not issued "
 "by this server, issued to another host, or replaced or revoked). The "
 "connection was refused."
 msgstr ""
 
-#: backend/security/agent_mtls.py:206
+#: backend/security/agent_mtls.py:207
 msgid ""
 "This host's client certificate has expired. The agent requests a new one "
 "automatically."
 msgstr ""
 
-#: backend/security/agent_mtls.py:317
+#: backend/security/agent_mtls.py:318
 msgid "Unsupported elliptic curve in the request"
 msgstr ""
 
-#: backend/security/agent_mtls.py:321
+#: backend/security/agent_mtls.py:322
 msgid "RSA keys must be at least 2048 bits"
 msgstr ""
 
-#: backend/security/agent_mtls.py:323
+#: backend/security/agent_mtls.py:324
 msgid "Unsupported key type in the request"
 msgstr ""
 
-#: backend/security/agent_mtls.py:336
+#: backend/security/agent_mtls.py:337
 msgid "The certificate request could not be read"
 msgstr ""
 
-#: backend/security/agent_mtls.py:338
+#: backend/security/agent_mtls.py:339
 msgid "The certificate request's signature is not valid"
 msgstr ""
 
@@ -1129,19 +1129,27 @@ msgstr ""
 msgid "Unexpected error checking Graylog health"
 msgstr ""
 
-#: backend/api/post_quantum_settings.py:90
+#: backend/api/post_quantum_settings.py:96
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr ""
 
-#: backend/api/post_quantum_settings.py:102
+#: backend/api/post_quantum_settings.py:112
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
 "that the SysManage service can write to that directory."
 msgstr ""
 
-#: backend/api/post_quantum_settings.py:125
+#: backend/api/post_quantum_settings.py:139
+msgid ""
+"This server runs in FIPS mode. Its validated TLS library has no post-quantum "
+"key exchange yet, so connections to it stay classical and post-quantum "
+"cannot be required. FIPS mode and post-quantum key exchange cannot both be "
+"on until validated modules include ML-KEM."
+msgstr ""
+
+#: backend/api/post_quantum_settings.py:147
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1149,14 +1157,14 @@ msgid ""
 "later (or LibreSSL 4.3 or later) first."
 msgstr ""
 
-#: backend/api/post_quantum_settings.py:133
+#: backend/api/post_quantum_settings.py:157
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
 "report first."
 msgstr ""
 
-#: backend/api/post_quantum_settings.py:140
+#: backend/api/post_quantum_settings.py:166
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "

@@ -26,8 +26,15 @@ export function bannerKind(status: PostQuantumStatus | null): BannerKind {
     if (!status || status.required) return null;
     const { post_quantum: pq, classical, unknown } = status.hosts;
     if (pq + classical + unknown === 0) return null;
+    // A FIPS server stays classical by choice (its validated TLS library has
+    // no ML-KEM yet): the settings card says so, no banner nags about it.
+    if (status.server_fips) return null;
     if (status.server_capable === false) return 'server';
-    if (classical + unknown > 0) return 'classical';
+    // FIPS-mode hosts are classical by policy, and an agent upgrade does not
+    // change that, so they do not count as hosts to upgrade -- nor as ready.
+    const fips = status.hosts.fips ?? 0;
+    if (classical + unknown - fips > 0) return 'classical';
+    if (fips > 0) return null;
     return status.can_change ? 'ready' : null;
 }
 

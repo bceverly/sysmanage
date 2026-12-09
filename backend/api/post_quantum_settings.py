@@ -14,6 +14,8 @@ administrator.  Turning the requirement on is refused
 - by nginx itself, from a browser whose own connection is classical (the
   package-written include gates ``/require``), so an admin cannot lock
   themselves out -- ``/allow`` is never gated;
+- here, while this server runs in FIPS mode: its validated TLS library has
+  no ML-KEM yet, so the two cannot both be on;
 - here, until a host has connected post-quantum (proof that this server's
   nginx can) or when this server's nginx is known not to;
 - here, while hosts are not ready, unless ``force``: they are then listed on
@@ -45,12 +47,14 @@ class HostRef(BaseModel):
     tls_group: Optional[str] = None
     tls_library: Optional[str] = None
     tenant_id: Optional[str] = None
+    fips: bool = False
 
 
 class FleetCounts(BaseModel):
     post_quantum: int
     classical: int
     unknown: int
+    fips: int = 0
     not_ready: List[HostRef]
 
 
@@ -59,6 +63,7 @@ class PostQuantumStatus(BaseModel):
     hosts: FleetCounts
     server_tls_library: Optional[str] = None
     server_capable: Optional[bool] = None
+    server_fips: bool = False
     left_out: List[HostRef]
     can_change: bool
 
@@ -126,6 +131,14 @@ def require_post_quantum(
     """Refuse classical connections from now on."""
     _require_admin(user)
     summary = post_quantum.summary()
+    if summary["server_fips"]:
+        raise _refuse(
+            409,
+            "server_fips",
+            _(
+                "This server runs in FIPS mode. Its validated TLS library has no post-quantum key exchange yet, so connections to it stay classical and post-quantum cannot be required. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM."
+            ),
+        )
     if summary["server_capable"] is False:
         raise _refuse(
             409,

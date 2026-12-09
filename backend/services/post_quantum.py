@@ -19,6 +19,7 @@ cannot leave nginx enforcing something the settings page says is off.
 
 import logging
 import os
+import platform
 import re
 import shutil
 import subprocess  # nosec B404
@@ -93,6 +94,10 @@ def _host_row(host, status: str, tenant_id) -> Dict:
         "tls_group": host.tls_group,
         "tls_library": host.tls_library,
         "tenant_id": str(tenant_id) if tenant_id else None,
+        # A FIPS-mode host is classical by policy, not by an old agent: it
+        # stays classical until validated modules include ML-KEM, and an
+        # agent upgrade does not change that.
+        "fips": bool(getattr(host, "fips_enabled", False)),
     }
 
 
@@ -103,6 +108,7 @@ def fleet(now: Optional[datetime] = None) -> Dict:
     cutoff = now - SEEN_WITHIN
     counts = {tls_posture.POST_QUANTUM: 0, tls_posture.CLASSICAL: 0}
     counts[tls_posture.UNKNOWN] = 0
+    fips = 0
     not_ready: List[Dict] = []
     for label, tenant_id, session in iter_host_databases():
         try:
@@ -118,7 +124,9 @@ def fleet(now: Optional[datetime] = None) -> Dict:
                 status = tls_posture.status(host)
                 counts[status] += 1
                 if status != tls_posture.POST_QUANTUM:
-                    not_ready.append(_host_row(host, status, tenant_id))
+                    row = _host_row(host, status, tenant_id)
+                    fips += row["fips"]
+                    not_ready.append(row)
         except Exception:  # pylint: disable=broad-except
             logger.exception("Post-quantum: hosts in %s not counted", label)
         finally:
@@ -128,6 +136,7 @@ def fleet(now: Optional[datetime] = None) -> Dict:
         "post_quantum": counts[tls_posture.POST_QUANTUM],
         "classical": counts[tls_posture.CLASSICAL],
         "unknown": counts[tls_posture.UNKNOWN],
+        "fips": fips,
         "not_ready": not_ready[:LISTED],
     }
 
@@ -191,6 +200,34 @@ def server_nginx() -> Optional[Dict]:
     return value or None
 
 
+def server_fips(
+    proc_path: str = "/proc/sys/crypto/fips_enabled", system: Optional[str] = None
+) -> bool:
+    """Whether this server runs in FIPS mode (Linux kernel flag, Windows policy).
+
+    A FIPS installation keeps the system nginx and its validated TLS library,
+    which has no ML-KEM yet: FIPS and post-quantum exclude each other until
+    validated modules include it (28.18).
+    """
+    system = system or platform.system()
+    if system == "Windows":
+        try:
+            import winreg  # pylint: disable=import-outside-toplevel,import-error
+
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"SYSTEM\CurrentControlSet\Control\Lsa\FipsAlgorithmPolicy",
+            ) as key:
+                return winreg.QueryValueEx(key, "Enabled")[0] == 1
+        except OSError:
+            return False
+    try:
+        with open(proc_path, encoding="ascii") as handle:
+            return handle.read().strip() == "1"
+    except OSError:
+        return False
+
+
 def summary() -> Dict:
     """Everything the banner and the settings card show."""
     hosts = fleet()
@@ -201,6 +238,7 @@ def summary() -> Dict:
         "hosts": hosts,
         "server_tls_library": nginx["library"] if nginx else None,
         "server_capable": nginx["capable"] if nginx else None,
+        "server_fips": server_fips(),
         "left_out": left_out if required() else [],
     }
 

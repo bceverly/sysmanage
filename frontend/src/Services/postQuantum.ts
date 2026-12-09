@@ -14,6 +14,8 @@ export interface PostQuantumHost {
   tls_group?: string | null;
   tls_library?: string | null;
   tenant_id?: string | null;
+  /** Classical by policy: FIPS mode, which an agent upgrade does not change. */
+  fips?: boolean;
 }
 
 export interface PostQuantumStatus {
@@ -22,10 +24,13 @@ export interface PostQuantumStatus {
     post_quantum: number;
     classical: number;
     unknown: number;
+    fips?: number;
     not_ready: PostQuantumHost[];
   };
   server_tls_library?: string | null;
   server_capable?: boolean | null;
+  /** This server runs in FIPS mode: post-quantum cannot be required. */
+  server_fips?: boolean;
   left_out: PostQuantumHost[];
   can_change: boolean;
 }
