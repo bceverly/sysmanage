@@ -1,0 +1,35 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# sysmanage-nginx for Alpine (ROADMAP 28.18): packages a tree build-nginx.sh
+# made on the oldest Alpine served (musl), with the package's own files.
+# package-alpine.sh sets pkgver and supplies the sources.
+pkgname=sysmanage-nginx
+pkgver=0.0.0
+pkgrel=0
+pkgdesc="nginx with OpenSSL 3.5 for SysManage (post-quantum key exchange)"
+url="https://sysmanage.org"
+arch="x86_64 aarch64"
+license="BSD-2-Clause AND Apache-2.0 AND BSD-3-Clause AND Zlib"
+install="$pkgname.post-install $pkgname.post-upgrade $pkgname.pre-deinstall"
+# The tree is built and checked by build-nginx.sh: take it as it is.
+options="!check !strip !tracedeps"
+source="sysmanage-nginx-tree.tar.gz
+	nginx.conf.in
+	sysmanage-nginx.initd
+	takeover.sh
+	"
+
+package() {
+	mkdir -p "$pkgdir"
+	cp -a "$srcdir/usr" "$pkgdir/"
+	install -d "$pkgdir/etc/init.d" "$pkgdir/etc/sysmanage-nginx" "$pkgdir/usr/lib/sysmanage-nginx/libexec" \
+		"$pkgdir/var/lib/sysmanage-nginx"
+	install -d -m 0750 "$pkgdir/var/log/sysmanage-nginx"
+	sed -e "s|@USER@|nginx|" -e "s|@PREFIX@|/usr/lib/sysmanage-nginx|" \
+		-e "s|@SITE@|/etc/nginx/http.d/sysmanage-nginx.conf|" \
+		"$srcdir/nginx.conf.in" > "$pkgdir/etc/sysmanage-nginx/nginx.conf"
+	install -m 0755 "$srcdir/sysmanage-nginx.initd" "$pkgdir/etc/init.d/sysmanage-nginx"
+	install -m 0755 "$srcdir/takeover.sh" "$pkgdir/usr/lib/sysmanage-nginx/libexec/takeover.sh"
+}

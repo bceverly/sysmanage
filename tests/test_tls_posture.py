@@ -49,4 +49,36 @@ def test_every_post_install_script_writes_the_report_and_reloads():
         assert f"> '{snippet}'" in block, platform
         assert "add_header X-SysManage-TLS-Group $ssl_curve always;" in block
         reload_cmd = render_nginx_configs.PLATFORMS[platform]["RELOAD_CMD"]
-        assert f"{reload_cmd} >/dev/null 2>&1 || true" in block, platform
+        # Reloaded through the selection: the system nginx unless
+        # sysmanage-nginx serves SysManage (28.18).
+        assert f"sm_reload='{reload_cmd}'" in block, platform
+        assert "$sm_reload >/dev/null 2>&1 || true" in block, platform
+
+
+def test_the_post_install_uses_sysmanage_nginx_where_it_is_installed():
+    """28.18 (2026-12-09): where sysmanage-nginx is installed, every test,
+    reload and version check is ITS, and the server's package hands it the
+    ports once a certificate exists.  No step names the system nginx
+    directly, which would test a configuration nothing serves."""
+    for platform in render_nginx_configs.POST_INSTALL_SCRIPTS:
+        block = render_nginx_configs.preflight_block(platform)
+        code = [
+            line.strip()
+            for line in block.splitlines()
+            if line.strip() and not line.strip().startswith(("#", "echo"))
+        ]
+        for line in code:
+            assert not line.startswith("nginx "), (platform, line)
+            assert "if nginx" not in line and "! nginx" not in line, (platform, line)
+            assert "$(nginx" not in line and "command -v nginx" not in line.replace(
+                "|| command -v nginx", ""
+            ), (platform, line)
+        if platform not in render_nginx_configs.SM_NGINX:
+            continue
+        binary, conf, reload_cmd = render_nginx_configs.SM_NGINX[platform]
+        assert f"if [ -x '{binary}' ]; then" in block, platform
+        assert f"sm_nginx='{binary} -c {conf}'" in block, platform
+        assert f"sm_reload='{reload_cmd}'" in block, platform
+        takeover = binary.replace("/sbin/nginx", "/libexec/takeover.sh")
+        cert = render_nginx_configs.PLATFORMS[platform]["TLS_CERT"]
+        assert f"if [ -x '{takeover}' ] && [ -f '{cert}' ]; then" in block, platform

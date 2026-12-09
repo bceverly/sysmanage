@@ -1,0 +1,48 @@
+#!/bin/sh
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# PROVIDE: sysmanage_nginx
+# REQUIRE: LOGIN @REQUIRE@
+# KEYWORD: shutdown
+#
+# sysmanage-nginx: nginx with OpenSSL 3.5 serving SysManage (post-quantum
+# key exchange).  Enable with sysmanage_nginx_enable="YES" (FreeBSD) or
+# sysmanage_nginx=YES (NetBSD) in /etc/rc.conf; its package does that when
+# it takes ports 80 and 443.
+
+. /etc/rc.subr
+
+name="sysmanage_nginx"
+rcvar=@RCVAR@
+command="@PREFIX@/sbin/nginx"
+conf="@CONF@"
+command_args="-c ${conf}"
+pidfile="@STATE@/nginx.pid"
+required_files="${conf}"
+extra_commands="reload configtest"
+start_precmd="sysmanage_nginx_prestart"
+reload_precmd="sysmanage_nginx_configtest_quiet"
+configtest_cmd="sysmanage_nginx_configtest"
+sig_reload="HUP"
+
+sysmanage_nginx_prestart()
+{
+	mkdir -p "@STATE@" /var/log/sysmanage-nginx
+	"${command}" -t -q -c "${conf}"
+}
+
+sysmanage_nginx_configtest_quiet()
+{
+	"${command}" -t -q -c "${conf}"
+}
+
+sysmanage_nginx_configtest()
+{
+	"${command}" -t -c "${conf}"
+}
+
+load_rc_config "${name}"
+@DEFAULT@
+run_rc_command "$1"

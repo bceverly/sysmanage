@@ -172,3 +172,21 @@ def test_upgrade_refreshes_an_installed_rc_script():
     script = (REPO / "installer" / "netbsd" / "+INSTALL").read_text(encoding="utf-8")
     assert "for rc in sysmanage sysmanage_canary; do" in script
     assert 'cp "/usr/pkg/share/examples/rc.d/$rc" "/etc/rc.d/$rc"' in script
+
+
+def test_nginx_serves_the_console_from_where_the_package_puts_it():
+    """The NetBSD site pointed at /opt/sysmanage/frontend/dist, a Linux
+    path, while the package installs the console under its prefix: every
+    console page was a 404 (found 2026-12-09)."""
+    spec = importlib.util.spec_from_file_location(
+        "render_nginx_configs", REPO / "scripts" / "render_nginx_configs.py"
+    )
+    render = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(render)
+    maker = (REPO / "installer" / "netbsd" / "make_package.py").read_text()
+    assert 'lib / "frontend" / "dist"' in maker
+    assert 'PREFIX = "/usr/pkg"' in maker
+    root = render.PLATFORMS["netbsd"]["FRONTEND_ROOT"]
+    assert root == "/usr/pkg/lib/sysmanage/frontend/dist"
+    site = (REPO / "installer" / "netbsd" / "sysmanage-nginx.conf").read_text()
+    assert f"root {root};" in site

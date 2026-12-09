@@ -90,6 +90,20 @@ if [ -f "$NGINX_CONF" ] && ! grep -q 'sysmanage-nginx.conf' "$NGINX_CONF"; then
 ' "$NGINX_CONF"
 fi
 
+# sysmanage-nginx (ROADMAP 28.18): FreeBSD's nginx links base OpenSSL 3.0,
+# which cannot offer post-quantum key exchange.  Where the sysmanage-nginx
+# package (OpenSSL 3.5) is installed it serves this same site, and once a
+# certificate exists it takes ports 80 and 443 from the system nginx (only
+# when that serves nothing else).  Once only; a no-op after.
+SM_TAKEOVER=/usr/local/lib/sysmanage-nginx/libexec/takeover.sh
+if [ -x "$SM_TAKEOVER" ] && [ -f /usr/local/etc/sysmanage/tls/server.crt ]; then
+    # From a package script: FreeBSD's pkg stops anything a script starts.
+    SYSMANAGE_NGINX_FROM_PKG=1 "$SM_TAKEOVER" start || true
+elif [ ! -x "$SM_TAKEOVER" ]; then
+    echo "Post-quantum key exchange: install the sysmanage-nginx package from this"
+    echo "release (nginx with OpenSSL 3.5); FreeBSD's own nginx cannot offer it."
+fi
+
 # OpenBAO secrets broker -- install binary, create user, enable + start
 # (the openbao rc.d service runs init/unseal in its start_postcmd).
 if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
@@ -164,6 +178,8 @@ echo "     sysrc nginx_enable=YES"
 echo "     service openbao start"
 echo "     service sysmanage start"
 echo "     service nginx start"
+echo "   (With sysmanage-nginx installed, it serves SysManage instead of nginx:"
+echo "     $SM_TAKEOVER start )"
 echo ""
 echo "Log files: /var/log/sysmanage/"
 echo ""

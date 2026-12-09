@@ -249,7 +249,18 @@ fi
 
 # Configure nginx
 # BEGIN GENERATED TLS PREFLIGHT - edit scripts/render_nginx_configs.py
-if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mtls.conf' ] && command -v nginx >/dev/null 2>&1; then
+# Which nginx serves SysManage (28.18): sysmanage-nginx where it is
+# installed (this OS's own nginx cannot offer post-quantum key exchange),
+# else the system's.
+sm_nginx=nginx
+sm_reload='systemctl reload nginx'
+if [ -x '/usr/lib/sysmanage-nginx/sbin/nginx' ]; then
+    sm_nginx='/usr/lib/sysmanage-nginx/sbin/nginx -c /etc/sysmanage-nginx/nginx.conf'
+    sm_reload='systemctl reload sysmanage-nginx'
+fi
+sm_have_nginx=0
+if [ -x '/usr/lib/sysmanage-nginx/sbin/nginx' ] || command -v nginx >/dev/null 2>&1; then sm_have_nginx=1; fi
+if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mtls.conf' ] && [ "$sm_have_nginx" = 1 ]; then
     # Agent mutual TLS: ask agents for their client certificate, advertising
     # only the SysManage CA (browsers are never prompted).  Kept only if nginx
     # accepts it, so a bad CA file can never stop nginx from starting.
@@ -257,7 +268,7 @@ if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mt
     printf '%s\n' '# Written by the SysManage package: agent mutual TLS.' \
         'ssl_verify_client optional_no_ca;' \
         'ssl_client_certificate /etc/sysmanage/certs/ca.crt;' > '/etc/sysmanage/nginx/agent-mtls.conf'
-    if ! nginx -t >/dev/null 2>&1; then
+    if ! $sm_nginx -t >/dev/null 2>&1; then
         # Rejected -- or nginx cannot pass its test yet (no TLS certificate on
         # a fresh install).  Either way leave nginx as it was; the next
         # upgrade tries again.
@@ -267,7 +278,7 @@ if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mt
         echo '[OK] nginx will ask agents for their client certificates.'
     fi
 fi
-if command -v nginx >/dev/null 2>&1; then
+if [ "$sm_have_nginx" = 1 ]; then
     # Post-quantum (28.18): tell each agent which key exchange its connection
     # negotiated, so the server can list the hosts still on classical key
     # exchange.  Rewritten on every upgrade through the agent-mtls include
@@ -292,12 +303,12 @@ if command -v nginx >/dev/null 2>&1; then
         'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }' \
         'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";' \
         'if ($sysmanage_pq_gate = "qc") { return 426 "Your browser connected with classical key exchange: use a current browser to require post-quantum.\n"; }' > '/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
-    if nginx -t >/dev/null 2>&1; then
+    if $sm_nginx -t >/dev/null 2>&1; then
         rm -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'
         # A graceful reload, here: the one below runs only when the
         # certificate sits at the packaged path, and many sites keep theirs
         # elsewhere (certbot's live directory, for one).
-        systemctl reload nginx >/dev/null 2>&1 || true
+        $sm_reload >/dev/null 2>&1 || true
     elif [ -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' ]; then
         mv -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' '/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
     else
@@ -305,19 +316,23 @@ if command -v nginx >/dev/null 2>&1; then
         echo '[!] Key-exchange report for agents left out of nginx for now.'
     fi
 fi
-if command -v nginx >/dev/null 2>&1; then
+if [ "$sm_have_nginx" = 1 ]; then
     # Post-quantum (28.18): can this nginx offer X25519MLKEM768 at all?
-    pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
-    [ -n "$pq_tls" ] || pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    [ -n "$pq_tls" ] || pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
     case "$pq_tls" in
         "OpenSSL 3."[5-9]*|"OpenSSL 3."[1-9][0-9]*|"OpenSSL "[4-9]*|"LibreSSL 4."[3-9]*|"LibreSSL "[5-9]*)
             echo "[OK] nginx can offer post-quantum key exchange ($pq_tls)." ;;
         "")
-            echo '[!] Could not tell which TLS library nginx uses (nginx -V).' ;;
+            echo "[!] Could not tell which TLS library nginx uses ($sm_nginx -V)." ;;
         *)
             echo "[!] nginx uses $pq_tls: it CANNOT offer post-quantum key exchange."
             echo '    Every connection stays classical until the operating system or nginx'
-            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.' ;;
+            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.'
+            if [ 'yes' = yes ]; then
+                echo '    Or install the sysmanage-nginx package from this release (nginx with'
+                echo '    OpenSSL 3.5): it takes ports 80 and 443 when this nginx serves only SysManage.'
+            fi ;;
     esac
 fi
 if [ ! -f '/etc/sysmanage/tls/server.crt' ] || [ ! -f '/etc/sysmanage/tls/server.key' ]; then
@@ -326,16 +341,21 @@ if [ ! -f '/etc/sysmanage/tls/server.crt' ] || [ ! -f '/etc/sysmanage/tls/server
     echo '    expected: /etc/sysmanage/tls/server.crt'
     echo '              /etc/sysmanage/tls/server.key'
     echo '    Install them (see the TLS section above), then run:'
-    echo '        nginx -t && systemctl reload nginx'
+    echo "        $sm_nginx -t && $sm_reload"
     echo '    nginx was left alone, so anything already serving keeps serving.'
-elif ! command -v nginx >/dev/null 2>&1; then
+elif [ "$sm_have_nginx" != 1 ]; then
     echo '[!] nginx is not installed; SysManage serves the console through it.'
-elif nginx -t >/dev/null 2>&1; then
-    systemctl reload nginx >/dev/null 2>&1 || true
+elif $sm_nginx -t >/dev/null 2>&1; then
+    $sm_reload >/dev/null 2>&1 || true
     echo '[OK] nginx configuration is valid; reloaded.'
 else
     echo '[!] nginx REJECTED the configuration:'
-    nginx -t 2>&1 | sed 's/^/      /'
+    $sm_nginx -t 2>&1 | sed 's/^/      /'
+fi
+if [ -x '/usr/lib/sysmanage-nginx/libexec/takeover.sh' ] && [ -f '/etc/sysmanage/tls/server.crt' ]; then
+    # sysmanage-nginx installed before this server, or before its
+    # certificate: it takes ports 80 and 443 now (once only; a no-op after).
+    '/usr/lib/sysmanage-nginx/libexec/takeover.sh' start || true
 fi
 # END GENERATED TLS PREFLIGHT
 

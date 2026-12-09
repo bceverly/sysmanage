@@ -1936,6 +1936,197 @@ jobs:
           if-no-files-found: ignore
 
   # Consolidated Release - Publish packages to Cloudflare R2 and create GitHub release
+  # sysmanage-nginx (ROADMAP 28.18, decided 2026-12-09): nginx with OpenSSL
+  # 3.5 linked in, a separate per-processor package for the systems whose
+  # own nginx cannot offer post-quantum key exchange.  The binary is built
+  # on the OLDEST C library served (AlmaLinux 8, glibc 2.28: every supported
+  # Debian, Ubuntu, Red Hat-family and SUSE release; Alpine 3.20 for musl;
+  # Ubuntu 22.04 for riscv64, served only on Ubuntu) and cached on its
+  # recipe and pins, so a release only repackages it with its version.
+  # build-nginx.sh fails unless the binary links only the C library and a
+  # live nginx negotiates X25519MLKEM768 while still admitting classical.
+  build-sysmanage-nginx:
+    name: sysmanage-nginx (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    needs: wait-for-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            runner: ubuntu-latest
+            image: almalinux:8
+            platform: linux/amd64
+            formats: deb rpm
+          - name: linux-aarch64
+            runner: ubuntu-24.04-arm
+            image: almalinux:8
+            platform: linux/arm64
+            formats: deb rpm
+          - name: linux-riscv64
+            runner: ubuntu-latest
+            image: ubuntu:22.04
+            platform: linux/riscv64
+            formats: deb
+          - name: alpine-x86_64
+            runner: ubuntu-latest
+            image: alpine:3.20
+            platform: linux/amd64
+            formats: apk
+          - name: alpine-aarch64
+            runner: ubuntu-24.04-arm
+            image: alpine:3.20
+            platform: linux/arm64
+            formats: apk
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Determine version
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore a cached build
+        id: cache
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: nginx-tree
+          key: sysmanage-nginx-r1-${{ matrix.name }}-${{ matrix.image }}-${{ hashFiles('installer/nginx-pq/build-nginx.sh', 'installer/nginx-pq/pins', 'installer/bsd-python/pins') }}
+
+      - name: Enable riscv64 emulation
+        if: steps.cache.outputs.cache-hit != 'true' && matrix.platform == 'linux/riscv64'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-user-static binfmt-support
+          docker run --rm --platform linux/riscv64 "${{ matrix.image }}" uname -m
+
+      - name: Build nginx
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          IMAGE: ${{ matrix.image }}
+          PLATFORM: ${{ matrix.platform }}
+          NAME: ${{ matrix.name }}
+        run: |
+          mkdir -p nginx-tree
+          docker run --rm --platform "$PLATFORM" -v "$PWD:/w" -w /w "$IMAGE" \
+            sh installer/nginx-pq/build-nginx.sh "/w/nginx-tree/sysmanage-nginx-$NAME.tar.gz"
+          sudo chown -R "$(id -u)" nginx-tree
+
+      - name: Save the build to the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: nginx-tree
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NAME: ${{ matrix.name }}
+          FORMATS: ${{ matrix.formats }}
+          IMAGE: ${{ matrix.image }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          TREE="nginx-tree/sysmanage-nginx-$NAME.tar.gz"
+          mkdir -p nginx-pkgs
+          for f in $FORMATS; do
+            case "$f" in
+              deb) sh installer/nginx-pq/package-linux.sh deb "$TREE" "$VERSION" nginx-pkgs ;;
+              rpm)
+                sudo apt-get install -y -q rpm >/dev/null
+                sh installer/nginx-pq/package-linux.sh rpm "$TREE" "$VERSION" nginx-pkgs ;;
+              apk)
+                docker run --rm --platform "$PLATFORM" -v "$PWD:/w" -w /w "$IMAGE" \
+                  sh installer/nginx-pq/package-alpine.sh "$TREE" "$VERSION" nginx-pkgs
+                sudo chown -R "$(id -u)" nginx-pkgs
+                # Named like the server's Alpine packages, with the processor.
+                arch=${NAME#alpine-}
+                mv "nginx-pkgs/sysmanage-nginx-$VERSION-r0.apk" \
+                   "nginx-pkgs/sysmanage-nginx-$VERSION-alpine-$arch.apk" ;;
+            esac
+          done
+          cd nginx-pkgs
+          for p in *; do sha256sum "$p" > "$p.sha256"; done
+          ls -l
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sysmanage-nginx-${{ matrix.name }}
+          path: nginx-pkgs/*
+
+  # sysmanage-nginx for FreeBSD 14 and NetBSD 10 (ROADMAP 28.18): built AND
+  # packaged in a VM of the release (`pkg create` / `pkg_create` are only
+  # there).  No cache: the VM is needed to package anyway, and the build is
+  # minutes.
+  build-sysmanage-nginx-bsd:
+    name: sysmanage-nginx (${{ matrix.os }} ${{ matrix.release }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: wait-for-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: freebsd
+            release: '14.4'
+            suffix: ''
+            ext: pkg
+          - os: netbsd
+            release: '10.1'
+            suffix: '-netbsd'
+            ext: tgz
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Determine version
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+
+      - name: Start the ${{ matrix.os }} ${{ matrix.release }} VM
+        uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
+        timeout-minutes: 15
+        with:
+          operating_system: ${{ matrix.os }}
+          version: ${{ matrix.release }}
+          memory: 8G
+          cpu_count: 4
+
+      - name: Build and package nginx in the VM
+        timeout-minutes: 60
+        shell: cpa.sh {0}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -e
+          sudo sh installer/nginx-pq/build-nginx.sh "$(pwd)/nginx-tree/tree.tar.gz"
+          sudo sh installer/nginx-pq/package-bsd.sh "$(pwd)/nginx-tree/tree.tar.gz" "$VERSION" "$(pwd)/nginx-pkgs"
+          sudo chown -R "$(id -u)" nginx-tree nginx-pkgs
+
+      - name: Name and checksum the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SUFFIX: ${{ matrix.suffix }}
+          EXT: ${{ matrix.ext }}
+        run: |
+          cd nginx-pkgs
+          # NetBSD's carries -netbsd, as the server's does.
+          if [ -n "$SUFFIX" ]; then
+            mv "sysmanage-nginx-$VERSION.$EXT" "sysmanage-nginx-$VERSION$SUFFIX.$EXT"
+          fi
+          f="sysmanage-nginx-$VERSION$SUFFIX.$EXT"
+          [ -s "$f" ] || { echo "::error::$f was not produced"; exit 1; }
+          sha256sum "$f" > "$f.sha256"
+          ls -l
+
+      - name: Upload the package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sysmanage-nginx-${{ matrix.os }}
+          path: nginx-pkgs/*
+
   release:
     name: Create Release and Publish to R2
     runs-on: ubuntu-latest
@@ -1944,7 +2135,7 @@ jobs:
     # days, and this job's publish works the same way.  Each sync says how
     # long it took.
     timeout-minutes: 360
-    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine]
+    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd]
 
     steps:
       - name: Checkout code
@@ -2070,6 +2261,13 @@ jobs:
           cp $RF/sysmanage_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
           cp $RF/sysmanage-canary_*.deb "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
           cp $RF/sysmanage-canary_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/" 2>/dev/null || true
+          # sysmanage-nginx (28.18): per processor, one deb for every Debian
+          # and Ubuntu, one rpm for the Red Hat family and SUSE alike.  Its
+          # Alpine apks match the sysmanage-*-alpine* lines below.
+          cp $RF/sysmanage-nginx_*.deb $RF/sysmanage-nginx_*.deb.sha256 "repo/server/deb/pool/main/$VERSION-1/"
+          for d in centos opensuse; do
+            cp $RF/sysmanage-nginx-*.rpm $RF/sysmanage-nginx-*.rpm.sha256 "repo/server/rpm/$d/$VERSION/"
+          done
           cp $RF/sysmanage-openbsd-port-*.tar.gz "repo/server/openbsd/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-openbsd-port-*.tar.gz.sha256 "repo/server/openbsd/$VERSION/" 2>/dev/null || true
           # Pre-built binary packages (.tgz) per supported OpenBSD release.
@@ -2152,7 +2350,9 @@ jobs:
           # by 2026-08-16).  Kept in step by
           # sysmanage-agent/scripts/sync_repo_tooling.py.
           echo "Regenerating apt repository metadata..."
-          "${{ github.workspace }}/scripts/build-apt-repo.sh" repo/server/deb
+          # riscv64 too: sysmanage-nginx is per processor (the server itself
+          # is "all").
+          APT_REPO_ARCHES="amd64 arm64 riscv64" "${{ github.workspace }}/scripts/build-apt-repo.sh" repo/server/deb
 
           # Publish the apt keyring beside the server repo, as the agent does.
           if [ -n "${APT_SIGNING_KEY_ID:-}" ]; then

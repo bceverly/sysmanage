@@ -41,8 +41,12 @@ $ErrorActionPreference = "Stop"
 # Pinned, not "latest".  An installer that silently tracks upstream changes the
 # software it deploys without anyone choosing to -- and the hash below only
 # means anything against a fixed version.  Bump both together.
-$NginxVersion = "1.28.0"
-$NginxSha256 = "db8c7a529f84c819702bd1c50926b27d961a48b4f72fc7c46b30314fc2bbfd7c"
+# 1.30.8 (2026-12-09, ROADMAP 28.18): nginx.org's Windows build links OpenSSL
+# 3.5.9, so the Windows server can offer post-quantum key exchange
+# (X25519MLKEM768); 1.28.0's had OpenSSL 3.0.15.  Signature checked first:
+# Sergey Kandaurov, D6786CE303D9A9022998DC6CC8464D549AF75C0A.
+$NginxVersion = "1.30.8"
+$NginxSha256 = "ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
 $NginxUrl = "https://nginx.org/download/nginx-$NginxVersion.zip"
 
 $NginxDir = Join-Path $InstallDir "nginx"

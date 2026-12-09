@@ -1,0 +1,31 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# sysmanage-nginx: nginx with OpenSSL 3.5, serving SysManage where the
+# operating system's own nginx cannot offer post-quantum key exchange.
+# SysManage's site is the one the server package installs for the system
+# nginx (included below), so there is one copy of it, kept by the server's
+# upgrades.  This file is a configuration file: an edit here survives
+# upgrades.
+
+# The account the OS's own nginx runs as: it can already read everything
+# SysManage serves.
+user @USER@;
+worker_processes auto;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include @PREFIX@/conf/mime.types;
+    default_type application/octet-stream;
+    sendfile on;
+    tcp_nopush on;
+    keepalive_timeout 65;
+    server_tokens off;
+    types_hash_max_size 2048;
+
+    include @SITE@;
+}

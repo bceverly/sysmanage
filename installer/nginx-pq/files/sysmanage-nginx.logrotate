@@ -1,0 +1,13 @@
+/var/log/sysmanage-nginx/*.log {
+	daily
+	missingok
+	rotate 14
+	compress
+	delaycompress
+	notifempty
+	create 0640 root root
+	sharedscripts
+	postrotate
+		[ ! -f /var/lib/sysmanage-nginx/nginx.pid ] || kill -USR1 "$(cat /var/lib/sysmanage-nginx/nginx.pid)"
+	endscript
+}

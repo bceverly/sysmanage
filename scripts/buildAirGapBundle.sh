@@ -1462,8 +1462,8 @@ _fetch_latest_release_asset() {
 # is exactly what this stages.  Version and hash are pinned to match that
 # script; if they drift the installer refuses the archive rather than extracting
 # something unverified.
-NGINX_WIN_VERSION="1.28.0"
-NGINX_WIN_SHA256="db8c7a529f84c819702bd1c50926b27d961a48b4f72fc7c46b30314fc2bbfd7c"
+NGINX_WIN_VERSION="1.30.8"
+NGINX_WIN_SHA256="ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
 
 _stage_nginx_windows() {
   local outdir="$1"

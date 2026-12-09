@@ -1,0 +1,25 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+[Unit]
+Description=nginx with OpenSSL 3.5 serving SysManage (post-quantum key exchange)
+Documentation=https://sysmanage.org
+After=network-online.target
+Wants=network-online.target
+Conflicts=nginx.service
+
+[Service]
+Type=forking
+PIDFile=/var/lib/sysmanage-nginx/nginx.pid
+ExecStartPre=/usr/lib/sysmanage-nginx/sbin/nginx -t -q -c /etc/sysmanage-nginx/nginx.conf
+ExecStart=/usr/lib/sysmanage-nginx/sbin/nginx -c /etc/sysmanage-nginx/nginx.conf
+ExecReload=/usr/lib/sysmanage-nginx/sbin/nginx -t -q -c /etc/sysmanage-nginx/nginx.conf
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s QUIT $MAINPID
+TimeoutStopSec=10
+KillMode=mixed
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

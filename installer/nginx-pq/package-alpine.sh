@@ -1,0 +1,41 @@
+#!/bin/sh
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Package a build-nginx.sh tree (Alpine, musl) as the sysmanage-nginx apk.
+# Runs as root in an Alpine container of the tree's processor (abuild packs
+# for the machine it runs on).
+#
+#   package-alpine.sh TREE.tar.gz VERSION OUTDIR
+#
+# Signed with a key made for this build, as the server's apk is: install
+# with `apk add --allow-untrusted`.
+
+set -eu
+
+[ $# -eq 3 ] || { echo "usage: $0 TREE.tar.gz VERSION OUTDIR" >&2; exit 2; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+TREE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+VERSION=$2
+mkdir -p "$3"
+OUTDIR=$(cd "$3" && pwd)
+
+apk add --no-cache alpine-sdk sudo >/dev/null
+id builder >/dev/null 2>&1 || { adduser -D builder; addgroup builder abuild; }
+echo "builder ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/builder
+
+B=/home/builder/aports/sysutils/sysmanage-nginx
+rm -rf "$B" /home/builder/packages
+mkdir -p "$B"
+cp "$HERE/alpine/APKBUILD" "$HERE"/alpine/sysmanage-nginx.* "$B/"
+cp "$HERE/files/nginx.conf.in" "$HERE/files/sysmanage-nginx.initd" "$HERE/files/takeover.sh" "$B/"
+cp "$TREE" "$B/sysmanage-nginx-tree.tar.gz"
+sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$B/APKBUILD"
+chown -R builder:builder /home/builder
+[ -f /home/builder/.abuild/abuild.conf ] || sudo -u builder abuild-keygen -a -i -n >/dev/null 2>&1
+cd "$B"
+sudo -u builder abuild checksum >/dev/null
+sudo -u builder abuild -r
+find /home/builder/packages -name "sysmanage-nginx-$VERSION-r0.apk" -exec cp {} "$OUTDIR/" \;
+ls "$OUTDIR/sysmanage-nginx-$VERSION-r0.apk"

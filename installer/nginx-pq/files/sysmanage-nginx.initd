@@ -1,0 +1,31 @@
+#!/sbin/openrc-run
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+description="nginx with OpenSSL 3.5 serving SysManage (post-quantum key exchange)"
+extra_started_commands="reload"
+
+command="/usr/lib/sysmanage-nginx/sbin/nginx"
+cfgfile="/etc/sysmanage-nginx/nginx.conf"
+command_args="-c $cfgfile"
+pidfile="/var/lib/sysmanage-nginx/nginx.pid"
+required_files="$cfgfile"
+
+depend() {
+	need net
+	use dns logger
+	after firewall
+}
+
+start_pre() {
+	checkpath -d -m 0755 /var/lib/sysmanage-nginx /var/log/sysmanage-nginx
+	$command -t -q $command_args
+}
+
+reload() {
+	$command -t -q $command_args || return 1
+	ebegin "Reloading $RC_SVCNAME"
+	start-stop-daemon --signal HUP --pidfile "$pidfile"
+	eend $?
+}

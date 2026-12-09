@@ -1,0 +1,33 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# The sources of sysmanage-nginx: nginx with OpenSSL 3.5 linked in, for the
+# operating systems whose own nginx links an older OpenSSL and so cannot
+# offer post-quantum key exchange (ROADMAP 28.18).  build-nginx.sh refuses
+# any download whose SHA-256 is not the one here.  Sourced by sh: NAME=value.
+#
+# OpenSSL is NOT pinned here: build-nginx.sh reads OPENSSL_* from
+# installer/bsd-python/pins, so the private Python and this nginx always
+# carry the same OpenSSL, kept current by .github/workflows/pinned-python.yml.
+#
+# Where each SHA-256 comes from: computed here (2026-12-09) after a good
+# OpenPGP signature on the release by its maintainer --
+#   nginx  Sergey Kandaurov, D6786CE303D9A9022998DC6CC8464D549AF75C0A
+#          (one of the keys at nginx.org/en/pgp_keys.html)
+#   PCRE2  Nicholas Wilson, BACF71F10404D5761C09D392021DE40BFB63B406
+#   zlib   Mark Adler, 5ED46A6721D365587791E2AA783FCD8E58BCAFBA
+# All three are moved by hand, by the same rule: the newest release of the
+# stable nginx line, PCRE2 and zlib, its signature checked first.
+
+NGINX_VERSION=1.30.8
+NGINX_URL=https://nginx.org/download/nginx-1.30.8.tar.gz
+NGINX_SHA256=f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1
+
+PCRE2_VERSION=10.49
+PCRE2_URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
+PCRE2_SHA256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
+
+ZLIB_VERSION=1.4
+ZLIB_URL=https://zlib.net/zlib-1.4.tar.gz
+ZLIB_SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584

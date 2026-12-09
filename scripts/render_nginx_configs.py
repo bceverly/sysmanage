@@ -112,7 +112,9 @@ PLATFORMS: Dict[str, Dict[str, str]] = {
     "netbsd": {
         "RELOAD_CMD": "/etc/rc.d/nginx reload",
         "CONF_PATH": "/usr/pkg/etc/nginx/conf.d/sysmanage-nginx.conf",
-        "FRONTEND_ROOT": "/opt/sysmanage/frontend/dist",
+        # Where make_package.py installs it (was /opt/..., a Linux path:
+        # the console 404'd on NetBSD; found 2026-12-09).
+        "FRONTEND_ROOT": "/usr/pkg/lib/sysmanage/frontend/dist",
         "AIRGAP_ROOT": "/var/lib/sysmanage/airgap-repo/",
         "AIRGAP_TOOLS_ROOT": "/var/lib/sysmanage/airgap-tools/",
         "TLS_CERT": "/usr/pkg/etc/sysmanage/tls/server.crt",
@@ -215,6 +217,60 @@ PORT_COPY = (
     / "files"
     / "sysmanage-nginx.conf.in"
 )
+
+
+# sysmanage-nginx (ROADMAP 28.18, decided 2026-12-09): nginx with OpenSSL 3.5
+# linked in, packaged separately, for the operating systems whose own nginx
+# cannot offer post-quantum key exchange.  Where it is installed it serves
+# SysManage (its nginx.conf includes CONF_PATH) and the system nginx is
+# stopped; every generated step below then tests and reloads IT.  A platform
+# not listed here always uses the system nginx.
+#   platform: (binary, its nginx.conf, reload command)
+SM_NGINX: Dict[str, tuple] = {
+    "ubuntu": (
+        "/usr/lib/sysmanage-nginx/sbin/nginx",
+        "/etc/sysmanage-nginx/nginx.conf",
+        "systemctl reload sysmanage-nginx",
+    ),
+    "centos": (
+        "/usr/lib/sysmanage-nginx/sbin/nginx",
+        "/etc/sysmanage-nginx/nginx.conf",
+        "systemctl reload sysmanage-nginx",
+    ),
+    "opensuse": (
+        "/usr/lib/sysmanage-nginx/sbin/nginx",
+        "/etc/sysmanage-nginx/nginx.conf",
+        "systemctl reload sysmanage-nginx",
+    ),
+    "alpine": (
+        "/usr/lib/sysmanage-nginx/sbin/nginx",
+        "/etc/sysmanage-nginx/nginx.conf",
+        "rc-service sysmanage-nginx reload",
+    ),
+    "freebsd": (
+        "/usr/local/lib/sysmanage-nginx/sbin/nginx",
+        "/usr/local/etc/sysmanage-nginx/nginx.conf",
+        "service sysmanage_nginx reload",
+    ),
+    "netbsd": (
+        "/usr/pkg/lib/sysmanage-nginx/sbin/nginx",
+        "/usr/pkg/etc/sysmanage-nginx/nginx.conf",
+        "/etc/rc.d/sysmanage_nginx reload",
+    ),
+}
+
+SELECTOR = """# Which nginx serves SysManage (28.18): sysmanage-nginx where it is
+# installed (this OS's own nginx cannot offer post-quantum key exchange),
+# else the system's.
+sm_nginx=nginx
+sm_reload='@RELOAD_CMD@'
+if [ -x '@SM_BIN@' ]; then
+    sm_nginx='@SM_BIN@ -c @SM_CONF@'
+    sm_reload='@SM_RELOAD@'
+fi
+sm_have_nginx=0
+if [ -x '@SM_BIN@' ] || command -v nginx >/dev/null 2>&1; then sm_have_nginx=1; fi
+"""
 
 
 def _server_ciphers() -> str:
@@ -347,7 +403,7 @@ def shell_block(platform: str, indent: str = "\t") -> str:
     return "\n".join(lines) + "\n"
 
 
-PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && command -v nginx >/dev/null 2>&1; then
+PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && [ "$sm_have_nginx" = 1 ]; then
     # Agent mutual TLS: ask agents for their client certificate, advertising
     # only the SysManage CA (browsers are never prompted).  Kept only if nginx
     # accepts it, so a bad CA file can never stop nginx from starting.
@@ -355,7 +411,7 @@ PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && command -v 
     printf '%s\\n' '# Written by the SysManage package: agent mutual TLS.' \\
         'ssl_verify_client optional_no_ca;' \\
         'ssl_client_certificate @CA_CERT@;' > '@MTLS_SNIPPET@'
-    if ! nginx -t >/dev/null 2>&1; then
+    if ! $sm_nginx -t >/dev/null 2>&1; then
         # Rejected -- or nginx cannot pass its test yet (no TLS certificate on
         # a fresh install).  Either way leave nginx as it was; the next
         # upgrade tries again.
@@ -365,7 +421,7 @@ PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && command -v 
         echo '[OK] nginx will ask agents for their client certificates.'
     fi
 fi
-if command -v nginx >/dev/null 2>&1; then
+if [ "$sm_have_nginx" = 1 ]; then
     # Post-quantum (28.18): tell each agent which key exchange its connection
     # negotiated, so the server can list the hosts still on classical key
     # exchange.  Rewritten on every upgrade through the agent-mtls include
@@ -376,12 +432,12 @@ if command -v nginx >/dev/null 2>&1; then
     mkdir -p "$(dirname '@TLS_GROUP_SNIPPET@')"
     if [ -f '@TLS_GROUP_SNIPPET@' ]; then cp -p '@TLS_GROUP_SNIPPET@' '@TLS_GROUP_SNIPPET@.prev'; fi
     printf '%s\\n' @PQ_SNIPPET_LINES@ > '@TLS_GROUP_SNIPPET@'
-    if nginx -t >/dev/null 2>&1; then
+    if $sm_nginx -t >/dev/null 2>&1; then
         rm -f '@TLS_GROUP_SNIPPET@.prev'
         # A graceful reload, here: the one below runs only when the
         # certificate sits at the packaged path, and many sites keep theirs
         # elsewhere (certbot's live directory, for one).
-        @RELOAD_CMD@ >/dev/null 2>&1 || true
+        $sm_reload >/dev/null 2>&1 || true
     elif [ -f '@TLS_GROUP_SNIPPET@.prev' ]; then
         mv -f '@TLS_GROUP_SNIPPET@.prev' '@TLS_GROUP_SNIPPET@'
     else
@@ -389,19 +445,23 @@ if command -v nginx >/dev/null 2>&1; then
         echo '[!] Key-exchange report for agents left out of nginx for now.'
     fi
 fi
-if command -v nginx >/dev/null 2>&1; then
+if [ "$sm_have_nginx" = 1 ]; then
     # Post-quantum (28.18): can this nginx offer X25519MLKEM768 at all?
-    pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
-    [ -n "$pq_tls" ] || pq_tls=$(nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
+    pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
+    [ -n "$pq_tls" ] || pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\\1/p' | head -n 1)
     case "$pq_tls" in
         "OpenSSL 3."[5-9]*|"OpenSSL 3."[1-9][0-9]*|"OpenSSL "[4-9]*|"LibreSSL 4."[3-9]*|"LibreSSL "[5-9]*)
             echo "[OK] nginx can offer post-quantum key exchange ($pq_tls)." ;;
         "")
-            echo '[!] Could not tell which TLS library nginx uses (nginx -V).' ;;
+            echo "[!] Could not tell which TLS library nginx uses ($sm_nginx -V)." ;;
         *)
             echo "[!] nginx uses $pq_tls: it CANNOT offer post-quantum key exchange."
             echo '    Every connection stays classical until the operating system or nginx'
-            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.' ;;
+            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.'
+            if [ '@SM_OFFERED@' = yes ]; then
+                echo '    Or install the sysmanage-nginx package from this release (nginx with'
+                echo '    OpenSSL 3.5): it takes ports 80 and 443 when this nginx serves only SysManage.'
+            fi ;;
     esac
 fi
 if [ ! -f '@TLS_CERT@' ] || [ ! -f '@TLS_KEY@' ]; then
@@ -410,16 +470,21 @@ if [ ! -f '@TLS_CERT@' ] || [ ! -f '@TLS_KEY@' ]; then
     echo '    expected: @TLS_CERT@'
     echo '              @TLS_KEY@'
     echo '    Install them (see the TLS section above), then run:'
-    echo '        nginx -t && @RELOAD_CMD@'
+    echo "        $sm_nginx -t && $sm_reload"
     echo '    nginx was left alone, so anything already serving keeps serving.'
-elif ! command -v nginx >/dev/null 2>&1; then
+elif [ "$sm_have_nginx" != 1 ]; then
     echo '[!] nginx is not installed; SysManage serves the console through it.'
-elif nginx -t >/dev/null 2>&1; then
-    @RELOAD_CMD@ >/dev/null 2>&1 || true
+elif $sm_nginx -t >/dev/null 2>&1; then
+    $sm_reload >/dev/null 2>&1 || true
     echo '[OK] nginx configuration is valid; reloaded.'
 else
     echo '[!] nginx REJECTED the configuration:'
-    nginx -t 2>&1 | sed 's/^/      /'
+    $sm_nginx -t 2>&1 | sed 's/^/      /'
+fi
+if [ -x '@SM_TAKEOVER@' ] && [ -f '@TLS_CERT@' ]; then
+    # sysmanage-nginx installed before this server, or before its
+    # certificate: it takes ports 80 and 443 now (once only; a no-op after).
+    '@SM_TAKEOVER@' start || true
 fi"""
 
 # What the package writes into agent-mtls-tls-group.conf (28.18), inside the
@@ -489,8 +554,19 @@ def preflight_block(platform: str, indent: str = "") -> str:
     take down a site that is currently serving perfectly well on the old
     configuration, in order to apply one nginx has already refused.
     """
-    text = PREFLIGHT
+    text = SELECTOR + PREFLIGHT
     values = dict(PLATFORMS[platform])
+    # A platform with no sysmanage-nginx tests a path that never exists.
+    sm_bin, sm_conf, sm_reload = SM_NGINX.get(
+        platform, ("/nonexistent/sysmanage-nginx", "/nonexistent", "true")
+    )
+    values.update(
+        SM_BIN=sm_bin,
+        SM_CONF=sm_conf,
+        SM_RELOAD=sm_reload,
+        SM_TAKEOVER=sm_bin.replace("/sbin/nginx", "/libexec/takeover.sh"),
+        SM_OFFERED="yes" if platform in SM_NGINX else "no",
+    )
     # Beside the mTLS snippet, and matched by the same include glob.
     values["TLS_GROUP_SNIPPET"] = values["MTLS_SNIPPET"].replace(
         "agent-mtls.conf", "agent-mtls-tls-group.conf"
