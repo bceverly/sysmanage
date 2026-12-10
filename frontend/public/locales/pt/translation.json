@@ -7303,7 +7303,10 @@
       "readyTitle": "Todos os hosts usam troca de chaves pós-quântica",
       "serverText": "O nginx dele usa {{library}}, então toda conexão usa troca de chaves clássica, que um futuro computador quântico poderia decifrar a partir do tráfego gravado. Atualize o sistema operacional do servidor ou o nginx para um com OpenSSL 3.5 ou posterior (ou LibreSSL 4.3 ou posterior).",
       "serverTitle": "Este servidor não pode oferecer troca de chaves pós-quântica",
-      "showHosts": "Mostrar hosts"
+      "showHosts": "Mostrar hosts",
+      "refusedAction": "Revisar",
+      "refusedTitle": "Conexões clássicas foram recusadas",
+      "refusedText": "Agentes tentaram se conectar com troca de chaves clássica e foram recusados: {{refused}} nos últimos 7 dias. Revise-os: um que você não reconheça pode ser uma ameaça."
     },
     "card": {
       "adminOnly": "Somente um administrador pode alterar esta configuração.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 ou posterior",
       "safari": "Apple Safari 26 ou posterior (macOS, iOS e iPadOS 26)",
       "next": "Atualize seu navegador ou mude para um destes e, depois, abra novamente o endereço deste servidor."
+    },
+    "refused": {
+      "clear": "Limpar a lista",
+      "title": "Conexões clássicas recusadas",
+      "text": "Estes agentes tentaram se conectar com troca de chaves clássica nos últimos 7 dias e foram recusados. Trate como ameaça qualquer um que você não reconheça. Para um host que você conhece, como um notebook que estava fora, permita conexões clássicas, atualize o agente dele e depois recuse conexões clássicas de novo.",
+      "noName": "nenhum nome informado",
+      "known": "host conhecido",
+      "unverified": "não é um host verificado",
+      "lastSeen": "última tentativa {{when}}",
+      "attempts": "tentativas: {{attempts}}"
     }
   }
 }

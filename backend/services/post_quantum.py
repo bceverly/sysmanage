@@ -22,6 +22,7 @@ import os
 import platform
 import re
 import shutil
+import socket
 import subprocess  # nosec B404
 import time
 from datetime import datetime, timedelta, timezone
@@ -295,7 +296,27 @@ def summary() -> Dict:
         "server_fips_override": fips and fips_override_allowed(),
         "left_out": left_out if required() else [],
         "channel": channel_summary(),
+        # sysmanage.yaml's security.post_quantum_banner (no UI switch).
+        "banner": banner_shown(),
+        # Classical agents refused while the requirement is on (pq_refusals).
+        "refused": _refused(),
+        "server_fqdn": socket.getfqdn(),
     }
+
+
+def banner_shown() -> bool:
+    """sysmanage.yaml shows the migration banner (see config)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.config import config
+
+    return config.is_post_quantum_banner_shown()
+
+
+def _refused() -> List[Dict]:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import pq_refusals
+
+    return pq_refusals.recent()
 
 
 def channel_summary() -> Dict:

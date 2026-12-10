@@ -26,6 +26,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.agent_poll import refuse_plain_if_required
 from backend.api.handlers import handle_os_version_update  # re-export for tests
 from backend.api.message_handlers import (
     handle_command_acknowledgment,
@@ -70,10 +71,21 @@ public_router = APIRouter()  # For public endpoints (no prefix)
 
 @public_router.post("/agent/auth")
 async def authenticate_agent(request: Request):
-    """
-    Generate authentication token for agent WebSocket connection.
-    This endpoint should be called before establishing WebSocket connection.
-    """
+    """Connection token for an agent's WebSocket or polls.  Agents that can
+    seal send this inside the post-quantum seal (agent_poll_sealed)."""
+    refuse_plain_if_required()
+    headers = request.headers
+    return await run_in_threadpool(
+        issue_connection_token,
+        request,
+        headers.get("x-agent-hostname"),
+        headers.get("x-host-id"),
+        headers.get("x-host-token"),
+    )
+
+
+def issue_connection_token(request, hostname, host_id_claim, host_token):
+    """The /agent/auth answer, for the plain route and the sealed one."""
     # The real client behind a trusted reverse proxy, never a header anyone
     # can write (Phase 22.2; see client_address).
     client_host = request_client_address(request)
@@ -81,11 +93,7 @@ async def authenticate_agent(request: Request):
     # Phase 22.2: a VERIFIED agent is limited by host, so the agents behind
     # one NAT address no longer share one allowance; only an agent without an
     # identity yet (first registration, older agents) is counted by address.
-    host_id = await run_in_threadpool(
-        verified_host_id,
-        request.headers.get("x-host-id"),
-        request.headers.get("x-host-token"),
-    )
+    host_id = verified_host_id(host_id_claim, host_token)
     limits = websocket_security.connection_limits()
     if host_id:
         key, limit = f"host:{host_id}", limits["per_host"]
@@ -106,20 +114,19 @@ async def authenticate_agent(request: Request):
         )
 
     websocket_security.record_connection_attempt(key)
-
-    # For now, we'll extract hostname from headers or use IP
-    # In a full implementation, this might come from client certificates
-    agent_hostname = request.headers.get("x-agent-hostname", client_host)
-
-    # Generate connection token
-    token = websocket_security.generate_connection_token(agent_hostname, client_host)
-
+    token = websocket_security.generate_connection_token(
+        hostname or client_host, client_host
+    )
     return {
         "connection_token": token,
         "expires_in": 3600,
         "websocket_endpoint": "/api/agent/connect",
-        # The agent opens the post-quantum channel only when offered (28.23).
+        # The agent opens the post-quantum channel only when offered (28.23),
+        # and then sends this token inside it rather than in the URL.
         "pq_channel": pq_channel.VERSION if pq_link.offered() else 0,
+        "pq_channel_token": (
+            pq_link.TOKEN_IN_CHANNEL_VERSION if pq_link.offered() else 0
+        ),
     }
 
 
@@ -128,6 +135,8 @@ async def _authenticate_agent_socket(websocket, db, client_host):
     the session, and return (False, None).  Returns (True, connection_id)."""
     auth_token = websocket.query_params.get("token")
     logger.info("Auth token present", extra={"token_present": bool(auth_token)})
+    if not auth_token and pq_link.offered():
+        return True, None  # it must come inside the channel (pq_link._open)
     if not auth_token:
         logger.warning(
             "WEBSOCKET_PROTOCOL_ERROR: No auth token provided",
@@ -203,10 +212,7 @@ async def _agent_message_loop(connection, connection_id, pending, pending_at):
 
 @router.websocket("/agent/connect")
 async def agent_connect(websocket: WebSocket):
-    """
-    Handle secure WebSocket connections from agents with full bidirectional communication.
-    Enhanced with authentication and message validation.
-    """
+    """An agent's WebSocket: authenticated, then its messages processed."""
     logger.info("WebSocket connection attempt started")
     # Resolved exactly as /agent/auth resolves it: the connection token is
     # bound to this address.
@@ -215,7 +221,6 @@ async def agent_connect(websocket: WebSocket):
         "Client host: %s", client_host
     )  # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
 
-    # Get database session for audit logging
     db = next(get_db())
     authenticated, connection_id = await _authenticate_agent_socket(
         websocket, db, client_host
@@ -223,14 +228,12 @@ async def agent_connect(websocket: WebSocket):
     if not authenticated:
         return
 
-    # Accept connection and register with connection manager
     logger.info("About to accept WebSocket connection...")
     connection = await connection_manager.connect(websocket)
     connection.client_cert_header = websocket.headers.get("x-ssl-client-cert")
     logger.info(
         "WebSocket connection established, connection ID: %s", connection.agent_id
     )
-    logger.info("Connection object created, waiting for messages...")
     # Phase 22.2: the handshake's session is done.  It used to stay open for
     # the life of the connection -- hours -- so each connected agent pinned a
     # pooled connection and ~50 agents exhausted the pool and stalled the
@@ -242,13 +245,16 @@ async def agent_connect(websocket: WebSocket):
         # ROADMAP 28.23: a client_hello opens the post-quantum channel and
         # replaces connection.websocket; any other first frame is plain JSON.
         try:
-            pending, pending_at = await pq_link.open_channel(connection)
+            pending, pending_at = await pq_link.open_channel(
+                connection,
+                pq_link.token_check(client_host) if not connection_id else None,
+            )
         except pq_channel.ChannelError as error:
             logger.warning(
                 "Post-quantum channel refused from %s: %s", client_host, error
             )
             await websocket.close(
-                code=pq_link.CLOSE_CHANNEL_FAILED, reason=str(error)[:120]
+                code=pq_link.close_code(error), reason=str(error)[:120]
             )
             return
         await _agent_message_loop(connection, connection_id, pending, pending_at)

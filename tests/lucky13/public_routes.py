@@ -86,6 +86,16 @@ PUBLIC_ROUTES = {
     # Dispatches only to the agent secret endpoints in SEALED_ROUTES, each of
     # which checks the same credentials, carried inside the seal.
     ("POST", "/api/agent/sealed"): _AGENT,
+    # Where nginx sends an agent it refuses for classical key exchange: always
+    # answers 426, only records the attempt (pq_refusals, capped, throttled).
+    ("GET", "/api/agent/pq-refused"): "records a refused classical agent "
+    "connection and answers 426; changes nothing else",
+    ("POST", "/api/agent/pq-refused"): "records a refused classical agent "
+    "connection and answers 426; changes nothing else",
+    ("PUT", "/api/agent/pq-refused"): "records a refused classical agent "
+    "connection and answers 426; changes nothing else",
+    ("DELETE", "/api/agent/pq-refused"): "records a refused classical agent "
+    "connection and answers 426; changes nothing else",
     # Same credentials as the poll (connection token + X-Host-Token), and
     # releases only the asking host's own pending run's keys, once.
     ("POST", "/api/agent/backup-key"): _AGENT,

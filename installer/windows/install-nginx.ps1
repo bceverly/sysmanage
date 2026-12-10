@@ -219,6 +219,74 @@ function Set-SysManageConfig {
     Write-Log "Added include for sysmanage-nginx.conf to nginx.conf"
 }
 
+# Post-quantum key exchange (28.18): the snippet every other platform's
+# package writes, so this server can tell agents which key exchange they
+# negotiated, list the classical ones, and refuse them once an administrator
+# turns that on.  Rewritten on every install and upgrade; picked up by the
+# agent-mtls*.conf include in sysmanage-nginx.conf.
+# BEGIN GENERATED POST-QUANTUM SNIPPET - edit scripts/render_nginx_configs.py
+$PqSnippetLines = @(
+    '# Written by the SysManage package (rewritten on upgrade): post-quantum.'
+    'add_header X-SysManage-TLS-Group $ssl_curve always;'
+    'set $sysmanage_pq_required "";'
+    'if (-f "C:/ProgramData/SysManage/tls/post-quantum-required") { set $sysmanage_pq_required "r"; }'
+    'add_header X-SysManage-PQ-Required $sysmanage_pq_required always;'
+    'set $sysmanage_pq_classical "c";'
+    'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }'
+    'set $sysmanage_pq_agent "";'
+    'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }'
+    'set $sysmanage_pq_pass "";'
+    'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }'
+    'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";'
+    'if ($sysmanage_pq_gate = "rca") { rewrite ^ /api/agent/pq-refused?path=$uri? last; }'
+    'set $sysmanage_pq_lang "en";'
+    'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }'
+    'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }'
+    'if ($http_accept_language ~* "^zh-(tw|hk|mo|hant)") { set $sysmanage_pq_lang "zh_TW"; }'
+    'if ($sysmanage_pq_gate = "rc") { return 302 /pq-browser/$sysmanage_pq_lang.html; }'
+    'set $sysmanage_pq_require "";'
+    'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }'
+    'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";'
+    'if ($sysmanage_pq_gate = "qc") { return 426 "Your browser connected with classical key exchange: use a current browser to require post-quantum.\n"; }'
+)
+# END GENERATED POST-QUANTUM SNIPPET
+
+function Set-PostQuantumSnippet {
+    <#
+        Write agent-mtls-tls-group.conf, keeping it only if nginx accepts it.
+        A fresh install fails `nginx -t` for want of a certificate, so the
+        snippet is dropped only when nginx passes WITHOUT it (then it is this
+        file nginx rejects), as the Linux and BSD packages do.
+    #>
+    $dir = "C:\ProgramData\SysManage\nginx"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $file = Join-Path $dir "agent-mtls-tls-group.conf"
+    $prev = "$file.prev"
+    if (Test-Path $file) { Copy-Item -Path $file -Destination $prev -Force }
+    $text = ($PqSnippetLines -join "`n") + "`n"
+    # BOM-less, for the reason given in Set-SysManageConfig.
+    [System.IO.File]::WriteAllText($file, $text, (New-Object System.Text.UTF8Encoding($false)))
+    if (Test-NginxConfig) {
+        Remove-Item -Path $prev -Force -ErrorAction SilentlyContinue
+        Write-Log "Post-quantum key exchange report and requirement written to $file"
+        return
+    }
+    Move-Item -Path $file -Destination "$file.try" -Force
+    if (Test-NginxConfig) {
+        # nginx rejects THIS file: put the previous copy back, if any.
+        Remove-Item -Path "$file.try" -Force -ErrorAction SilentlyContinue
+        if (Test-Path $prev) {
+            Move-Item -Path $prev -Destination $file -Force
+        }
+        Write-Log "WARNING: nginx rejected the post-quantum snippet; left out for now"
+        return
+    }
+    # Something else fails (no certificate yet): keep the new snippet.
+    Move-Item -Path "$file.try" -Destination $file -Force
+    Remove-Item -Path $prev -Force -ErrorAction SilentlyContinue
+    Write-Log "Post-quantum key exchange report and requirement written to $file"
+}
+
 function Register-NginxService {
     <#
         Run nginx under NSSM, the same supervisor the API service uses.
@@ -306,6 +374,7 @@ try {
     $zip = Get-NginxZip
     Install-NginxFiles -Zip $zip
     Set-SysManageConfig
+    Set-PostQuantumSnippet
     Register-NginxService
 
     if (Test-NginxConfig) {

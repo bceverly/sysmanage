@@ -201,7 +201,7 @@ if [ "$sm_have_nginx" = 1 ]; then
         'set $sysmanage_pq_pass "";' \
         'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }' \
         'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";' \
-        'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\n"; }' \
+        'if ($sysmanage_pq_gate = "rca") { rewrite ^ /api/agent/pq-refused?path=$uri? last; }' \
         'set $sysmanage_pq_lang "en";' \
         'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }' \
         'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }' \

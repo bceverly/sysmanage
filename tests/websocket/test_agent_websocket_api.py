@@ -106,12 +106,12 @@ class TestAgentConnect:
 
     @pytest.mark.asyncio
     async def test_agent_connect_no_token(self, mock_websocket):
-        """Test connection attempt without authentication token."""
+        """Without the post-quantum channel, a token-less connection is refused."""
         mock_websocket.query_params = {}  # No token
 
         with patch("backend.api.agent.get_db") as mock_get_db, patch(
             "backend.api.agent.AuditService"
-        ) as mock_audit:
+        ), patch("backend.api.agent.pq_link.offered", return_value=False):
             mock_db = Mock()
             mock_db.close = Mock()
             mock_get_db.return_value = iter([mock_db])
@@ -123,11 +123,62 @@ class TestAgentConnect:
             )
 
     @pytest.mark.asyncio
+    async def test_agent_connect_token_in_the_channel(self, mock_websocket):
+        """With the channel offered, a token-less connection is accepted and
+        must present its token inside the channel; a refusal there closes as
+        a refused token (4001), so the agent fetches a fresh one."""
+        from backend.websocket import pq_link  # noqa: PLC0415
+
+        mock_websocket.query_params = {}
+        seen = {}
+
+        async def refusing(_connection, check_token=None):
+            seen["check_token"] = check_token
+            raise pq_link.TokenRefused("connection token refused: Token expired")
+
+        with patch("backend.api.agent.get_db") as mock_get_db, patch(
+            "backend.api.agent.AuditService"
+        ), patch("backend.api.agent.pq_link.offered", return_value=True), patch(
+            "backend.api.agent.pq_link.open_channel", side_effect=refusing
+        ):
+            mock_get_db.return_value = iter([Mock()])
+            await agent_connect(mock_websocket)
+
+        assert callable(seen["check_token"])
+        mock_websocket.close.assert_called_once_with(
+            code=4001, reason="connection token refused: Token expired"
+        )
+
+    @pytest.mark.asyncio
+    async def test_agent_connect_url_token_needs_no_channel_token(self, mock_websocket):
+        """A valid ``?token=`` (older agents) is not asked for it again."""
+        seen = {}
+
+        async def plain(_connection, check_token=None):
+            seen["check_token"] = check_token
+            raise RuntimeError("WebSocket is not connected")
+
+        with patch("backend.api.agent.get_db") as mock_get_db, patch(
+            "backend.api.agent.websocket_security"
+        ) as mock_security, patch("backend.api.agent.AuditService"), patch(
+            "backend.api.agent.pq_link.open_channel", side_effect=plain
+        ):
+            mock_get_db.return_value = iter([Mock()])
+            mock_security.validate_connection_token.return_value = (
+                True,
+                "conn-1",
+                "Token valid",
+            )
+            await agent_connect(mock_websocket)
+
+        assert seen["check_token"] is None
+
+    @pytest.mark.asyncio
     async def test_agent_connect_invalid_token(self, mock_websocket):
         """Test connection attempt with invalid token."""
         with patch("backend.api.agent.get_db") as mock_get_db, patch(
             "backend.api.agent.websocket_security"
-        ) as mock_security, patch("backend.api.agent.AuditService") as mock_audit:
+        ) as mock_security, patch("backend.api.agent.AuditService"):
             mock_db = Mock()
             mock_db.close = Mock()
             mock_get_db.return_value = iter([mock_db])

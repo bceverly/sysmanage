@@ -7303,7 +7303,10 @@
       "readyTitle": "Alle Hosts verwenden Post-Quanten-Schlüsselaustausch",
       "serverText": "Sein nginx verwendet {{library}}, daher nutzt jede Verbindung klassischen Schlüsselaustausch, den ein künftiger Quantencomputer aus aufgezeichnetem Datenverkehr entschlüsseln könnte. Aktualisieren Sie das Betriebssystem des Servers oder nginx auf eine Version mit OpenSSL 3.5 oder neuer (oder LibreSSL 4.3 oder neuer).",
       "serverTitle": "Dieser Server kann keinen Post-Quanten-Schlüsselaustausch anbieten",
-      "showHosts": "Hosts anzeigen"
+      "showHosts": "Hosts anzeigen",
+      "refusedAction": "Prüfen",
+      "refusedTitle": "Klassische Verbindungen wurden abgewiesen",
+      "refusedText": "Agenten haben versucht, sich mit klassischem Schlüsselaustausch zu verbinden, und wurden abgewiesen: {{refused}} in den letzten 7 Tagen. Prüfen Sie sie: Ein Agent, den Sie nicht wiedererkennen, kann eine Bedrohung sein."
     },
     "card": {
       "adminOnly": "Nur ein Administrator kann diese Einstellung ändern.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 oder neuer",
       "safari": "Apple Safari 26 oder neuer (macOS, iOS und iPadOS 26)",
       "next": "Aktualisieren Sie Ihren Browser oder wechseln Sie zu einem dieser Browser, und öffnen Sie dann die Adresse dieses Servers erneut."
+    },
+    "refused": {
+      "clear": "Liste leeren",
+      "title": "Abgewiesene klassische Verbindungen",
+      "text": "Diese Agenten haben in den letzten 7 Tagen versucht, sich mit klassischem Schlüsselaustausch zu verbinden, und wurden abgewiesen. Behandeln Sie einen Agenten, den Sie nicht wiedererkennen, als Bedrohung. Bei einem Host, den Sie kennen, etwa einem Laptop, der unterwegs war, erlauben Sie klassische Verbindungen, aktualisieren Sie seinen Agenten und weisen Sie klassische Verbindungen dann wieder ab.",
+      "noName": "kein Name angegeben",
+      "known": "bekannter Host",
+      "unverified": "kein verifizierter Host",
+      "lastSeen": "letzter Versuch {{when}}",
+      "attempts": "Versuche: {{attempts}}"
     }
   }
 }

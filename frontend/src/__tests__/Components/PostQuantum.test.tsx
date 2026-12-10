@@ -22,7 +22,7 @@ const i18n = vi.hoisted(() => {
 });
 vi.mock('react-i18next', () => ({ useTranslation: () => i18n }));
 
-const service = vi.hoisted(() => ({ get: vi.fn(), require: vi.fn(), allow: vi.fn() }));
+const service = vi.hoisted(() => ({ get: vi.fn(), require: vi.fn(), allow: vi.fn(), clearRefused: vi.fn() }));
 vi.mock('../../Services/postQuantum', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../Services/postQuantum')>()),
     postQuantumService: service,
@@ -63,6 +63,17 @@ describe('which banner', () => {
     it('does not ask to upgrade FIPS hosts, nor call the fleet ready with them', () => {
         expect(bannerKind(status({}, { classical: 2, fips: 2 }))).toBeNull();
         expect(bannerKind(status({}, { classical: 3, fips: 2 }))).toBe('classical');
+    });
+    it('hides the migration banner only when sysmanage.yaml says so', () => {
+        expect(bannerKind(status({ banner: false }, { classical: 1 }))).toBeNull();
+        expect(bannerKind(status({ banner: false }))).toBeNull();
+        expect(bannerKind(status({ banner: true }, { classical: 1 }))).toBe('classical');
+    });
+    it('shows an error once refused agents tried to connect, whatever sysmanage.yaml says', () => {
+        const refused = [{ verified: true, host_id: 'h1', name: 'laptop', count: 2 }];
+        expect(bannerKind(status({ required: true, refused }))).toBe('refused');
+        expect(bannerKind(status({ required: true, refused, banner: false }))).toBe('refused');
+        expect(bannerKind(status({ required: true, refused: [] }))).toBeNull();
     });
     it('says nothing once required, or with no hosts', () => {
         expect(bannerKind(status({ required: true }, { classical: 1 }))).toBeNull();
@@ -197,5 +208,32 @@ describe('PostQuantumCard', () => {
         });
         render(<PostQuantumCard />);
         expect(await screen.findByTestId('post-quantum-hosts')).toHaveTextContent('old.lab');
+    });
+
+    it('lists refused classical connections, known and unknown, with a way to clear them', async () => {
+        const refused = [
+            { verified: true, host_id: 'h1', name: 'laptop.lab', address: '10.0.0.5', last_seen: '2026-12-10T12:00:00+00:00', count: 3 },
+            { verified: false, name: 'who.example', address: '203.0.113.9', last_seen: '2026-12-10T12:00:00+00:00', count: 1 },
+        ];
+        service.get.mockResolvedValue({ status: status({ required: true, refused }), browserGroup: 'X25519MLKEM768' });
+        service.clearRefused.mockResolvedValue({ status: status({ required: true, refused: [] }), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        const panel = await screen.findByTestId('post-quantum-refused');
+        expect(panel).toHaveTextContent('laptop.lab');
+        expect(panel).toHaveTextContent('known host');
+        expect(panel).toHaveTextContent('who.example');
+        expect(panel).toHaveTextContent('not a verified host');
+        expect(panel).toHaveTextContent('attempts: 3');
+        fireEvent.click(screen.getByText('Clear the list'));
+        await waitFor(() => expect(screen.queryByTestId('post-quantum-refused')).toBeNull());
+        expect(service.clearRefused).toHaveBeenCalled();
+    });
+
+    it('offers no clear button to someone who cannot change the setting', async () => {
+        const refused = [{ verified: false, name: 'x', count: 1 }];
+        service.get.mockResolvedValue({ status: status({ required: true, refused, can_change: false }), browserGroup: null });
+        render(<PostQuantumCard />);
+        await screen.findByTestId('post-quantum-refused');
+        expect(screen.queryByText('Clear the list')).toBeNull();
     });
 });

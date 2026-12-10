@@ -20,6 +20,7 @@ from sqlalchemy.orm import sessionmaker
 
 # Import the new router modules
 from backend.api import (
+    agent_poll,
     host_account_management,
     host_approval,
     host_data_updates,
@@ -734,10 +735,8 @@ def add_host(new_host: Host, current_user: str = Depends(get_current_user)):
 
 @public_router.post("/host/register")
 def register_host(registration_data: HostRegistration):
-    """
-    Register a new host (agent) with the system.
-    This endpoint does not require authentication for initial registration.
-    """
+    """Register a host (no login; agents that can seal send it sealed)."""
+    agent_poll.refuse_plain_if_required()
     # Phase 13.1: the enrollment token picks the host's database (403 when
     # unknown); a use is taken only below, when this creates a host.
     enrollment_resolution = _resolve_enrollment_tenant(

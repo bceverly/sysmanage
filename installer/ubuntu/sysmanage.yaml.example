@@ -89,6 +89,12 @@ security:
   # every start and the settings page says so while it is set.
   # post_quantum_in_fips: false
 
+  # The banner on every page while hosts still use classical key exchange (or
+  # this server's nginx cannot offer post-quantum).  There is no switch for it
+  # in the UI; set this to false only if you must hide it.  It never hides the
+  # error shown when classical agent connections are being refused.
+  # post_quantum_banner: true
+
 # Web UI host/port.  Nginx serves the static frontend on this port and
 # reverse-proxies /api/* to the backend on api.port above.
 webui:

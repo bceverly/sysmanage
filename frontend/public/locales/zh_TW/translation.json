@@ -7303,7 +7303,10 @@
       "readyTitle": "所有主機都使用後量子金鑰交換",
       "serverText": "其 nginx 使用 {{library}}，因此每個連線都使用傳統金鑰交換，未來的量子電腦可能會解密錄下的流量。請將伺服器的作業系統或 nginx 升級到使用 OpenSSL 3.5 或更新版本（或 LibreSSL 4.3 或更新版本）的版本。",
       "serverTitle": "此伺服器無法提供後量子金鑰交換",
-      "showHosts": "顯示主機"
+      "showHosts": "顯示主機",
+      "refusedAction": "檢視",
+      "refusedTitle": "已拒絕傳統連線",
+      "refusedText": "有代理程式嘗試使用傳統金鑰交換進行連線並被拒絕：最近 7 天內 {{refused}} 個。請檢視它們：您不認得的代理程式可能是威脅。"
     },
     "card": {
       "adminOnly": "只有管理員可以變更此設定。",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 或更新版本",
       "safari": "Apple Safari 26 或更新版本（macOS、iOS 和 iPadOS 26）",
       "next": "請更新您的瀏覽器或改用其中之一，然後再次開啟此伺服器的位址。"
+    },
+    "refused": {
+      "clear": "清除清單",
+      "title": "被拒絕的傳統連線",
+      "text": "這些代理程式在最近 7 天內嘗試使用傳統金鑰交換進行連線並被拒絕。請將您不認得的代理程式視為威脅。對於您了解的主機，例如曾經外出的筆記型電腦，請允許傳統連線、升級其代理程式，然後再次拒絕傳統連線。",
+      "noName": "未提供名稱",
+      "known": "已知主機",
+      "unverified": "不是已驗證的主機",
+      "lastSeen": "最後嘗試 {{when}}",
+      "attempts": "嘗試次數：{{attempts}}"
     }
   }
 }

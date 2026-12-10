@@ -12,6 +12,7 @@ ar	007388ff81047e2b	model
 ar	007535ed4ab868a5	model
 ar	00786c1ca9cdc499	model
 ar	008c8cce3e9008d4	model
+ar	0092d6ef226a336f	human Hand-translated (post-quantum refused connections), reviewed for meaning
 ar	00a17584cfc0f6ff	model
 ar	00b754a3a7a7650c	model
 ar	00bccb0b496fa837	model
@@ -35,6 +36,7 @@ ar	016cd53e002e63fc	model
 ar	016e9d220a40ae6c	model
 ar	01745d793dd3171f	model
 ar	017fc1da1c5c5999	model
+ar	01a122126af1da4d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	01a2d1c004cc9a5f	model
 ar	01ab34c11770d599	model
 ar	01b086dce3bbeabf	model
@@ -935,6 +937,7 @@ ar	22a96119b0abdc93	model
 ar	22b7d1d7237561d6	model
 ar	22c4444e5eedc9b1	model
 ar	22cc780c85ccbb99	model
+ar	22cd58f34f0c0bbe	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	22d6f6bc58fd4a9f	model
 ar	22d8b1105af4ada2	model
 ar	22d920f30d7a3bce	model
@@ -1448,6 +1451,7 @@ ar	349dc2a36748cf5c	model
 ar	34b19a5b6ead3414	model
 ar	34b7721fdc335edc	model
 ar	34b8bfdbc821b05a	model
+ar	34cd271cf15be25a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	34d750f56f6e0c62	model
 ar	34e69ae93040f6c0	model
 ar	34e78891dc637a80	model
@@ -1468,7 +1472,7 @@ ar	357c690caf7df283	model
 ar	358ce48239d73e67	model
 ar	358f840cbb5d90bd	model
 ar	35919d7912eb9980	model
-ar	35a19032a816b014	model
+ar	35a19032a816b014	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	35aa9761f1e4538b	model
 ar	35bae1376ac465e4	model
 ar	35becd8222d77366	model
@@ -1805,6 +1809,7 @@ ar	41ee99276b00c923	model
 ar	41efbaa034bf8e0d	model
 ar	41f1ed65f3ec9079	model
 ar	41fa5a6193693dbd	model
+ar	4209ee6da86fdc1a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	420c8d0f6ca110ac	model
 ar	4211f9f45ddab9c9	model
 ar	4214eb0163127d6f	model
@@ -2931,6 +2936,7 @@ ar	6c4364e075208131	model
 ar	6c56e6fa6c5b0b83	model
 ar	6c58813820d8b2f2	model
 ar	6c5ce9f33bb53da0	model
+ar	6c6ab29ae0cc8aec	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	6c70d17bf16626a6	model
 ar	6c762a637d5b80d6	model
 ar	6c769e6e9b17b024	model
@@ -3021,6 +3027,7 @@ ar	6f944ff431ab23ad	model
 ar	6fa519609d41f69e	model
 ar	6fa69d44757e6367	model
 ar	6fadd4fde93ff105	model
+ar	6fbe8671d055ed0e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	6fbeadbbf98236ae	model
 ar	6fce1f51bd0db7dc	model
 ar	6fd7bb4f149e367d	model
@@ -3619,6 +3626,7 @@ ar	867ff16fc4a82f12	model
 ar	8697adc84481aa38	model
 ar	86a3fd6cdc22e3a3	model
 ar	86a55568ba235f1e	model
+ar	86a5f3db4ed029ec	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	86bbc5c2d2b18b13	model
 ar	86bc8670ff5433ba	model
 ar	86c9942bf9475cc1	model
@@ -4273,6 +4281,7 @@ ar	9e026be6176083a9	model
 ar	9e14a97c54298c0f	model
 ar	9e162f1d2150987f	model
 ar	9e171ac492daea48	model
+ar	9e1e25320b7c2d2e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	9e218b1a666145fa	model
 ar	9e246f9960abc1bd	model
 ar	9e266fd365cf0636	model
@@ -4776,6 +4785,7 @@ ar	b0da29a2dd40cf25	model
 ar	b0db263c51a57b73	model
 ar	b0ec2a0522656ef3	model
 ar	b0ef111f0e8085e1	model
+ar	b0f7fc37bd009fe2	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	b10311488508b29e	model
 ar	b1093e9a2e1ca7c5	model
 ar	b10cae4b150b0637	model (verified in sysmanage-docs)
@@ -5920,6 +5930,7 @@ ar	db2d2a0482bc18c7	model
 ar	db3234f5ed5d80a9	model
 ar	db4665b216708b07	model
 ar	db4a12c9024db4e4	model
+ar	db4d653c443a6cc2	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ar	db5eace1f4bdb415	model
 ar	db61c8c5f984d5a5	model
 ar	db7645b68bcd346b	model
@@ -7785,6 +7796,7 @@ de	1f2e14f4a1bdc7c1	model
 de	1f3e533ced5f7101	model
 de	1f48e6399a8d8a1f	model
 de	1f4e8473602db84d	model
+de	1f53e72ae0ea52d2	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	1f5c461c9d19a8df	model
 de	1f5ee35e0c22e1ec	model
 de	1f60e4753556e252	model
@@ -7987,6 +7999,7 @@ de	276f540eb487f045	model
 de	27707d2eb63b7983	model
 de	2786350c5e45a8ab	model
 de	278712d19dcb51c2	model
+de	278b2859cc088e2b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	27aa5b69be7debed	model
 de	27ac5c0fe7c65ab3	model
 de	27ad5f205de553d7	model
@@ -8741,6 +8754,7 @@ de	43df0cb62a17d937	model
 de	43ea1b6d12b24abc	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	440c896366890c8f	model
 de	440d8f53403f8473	model
+de	442786472c056c9e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	4432c3437e9fec3a	model
 de	444bceeb8d3e6bb6	model
 de	444c15c72257a1fa	model
@@ -10056,7 +10070,7 @@ de	76be7c023f7dc813	model
 de	76c24c284c98faa4	model
 de	76c6df1ffdfc373f	model
 de	76cc953777ca13a1	model
-de	76cedb9acae946c8	model
+de	76cedb9acae946c8	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	76fe9a7430c7b2a8	model
 de	77037a01d662be86	human Hand-translated (clone to a virtual machine), reviewed
 de	770505e575315d1c	model
@@ -10187,6 +10201,7 @@ de	7bd8327a697285dc	model
 de	7bdae8870b826fa3	model
 de	7bdb9648237d786d	model
 de	7be99f34daf3feec	model
+de	7c0ed3590dae6c24	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	7c10bb9401ff4a55	model
 de	7c13fa5fd0cc83a2	model
 de	7c1e69a7a9c4ace0	model
@@ -10621,6 +10636,7 @@ de	8bd53f70fdc20dc9	human Hand-corrected machine translation of the cloud copy s
 de	8bd5a91026c8a7ec	model
 de	8be3455cc75f9d6d	model
 de	8bf063c50bb4e905	model
+de	8bf7a946a1d423c7	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	8c07368b853ce37b	model
 de	8c097ddd35e56abe	model
 de	8c224663a0644a27	model
@@ -11191,6 +11207,7 @@ de	a0de22257c8500f6	model
 de	a0e62b01b59969f2	model
 de	a0f19c342e634217	model
 de	a0fa5cafd313c5e7	model
+de	a10f9ff638621808	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	a10fce0a767ccf3f	model
 de	a115b483f409d784	model
 de	a116bada771076c0	model
@@ -11427,6 +11444,7 @@ de	aa229438230a5452	model
 de	aa24429fd244af8d	model
 de	aa40b1481e0d6a1f	model
 de	aa42a68b87c6c3e2	model
+de	aa4564a107904a36	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	aa4d129f973f3678	model
 de	aa4f395802825e5a	model
 de	aa4fb915efeb70f4	model
@@ -11759,6 +11777,7 @@ de	b58b0f97284357de	model
 de	b5a9de21abebdcce	model
 de	b5bdceb9a00d6cb0	model
 de	b5cda04867b32716	model
+de	b5d8bc5cd0fc0b00	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	b5e32c1d8ad6ae92	model
 de	b5e77a402e6e96b7	model
 de	b5fbd74a8d974263	model
@@ -11800,6 +11819,7 @@ de	b72d73ff9759ea66	model
 de	b72e376f86a9d750	model
 de	b73a8e1fdee960b2	model
 de	b74f8981ee891eb3	model
+de	b751d2f84047160a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	b75803f6ebeb684f	model
 de	b7590602663bd84a	model
 de	b75bcb7099056bac	model
@@ -12136,6 +12156,7 @@ de	c2e82e406923ccd9	model
 de	c2ef59cea5f130ae	model
 de	c2fb7b0035be0e52	model
 de	c300b068cd18b3ae	model
+de	c30433cf1d364ccd	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	c30f77807f84915d	model
 de	c313028949c66037	model
 de	c31a8e52b453c8a1	model
@@ -12739,6 +12760,7 @@ de	dabb5936fea4dc5f	model
 de	dac160a11dab0c13	model
 de	dad2ea0e3e324455	model
 de	dad66ee8bef2c6a4	model
+de	dadc89400f182d4e	human Hand-translated (post-quantum refused connections), reviewed for meaning
 de	dae6995abcc78777	model
 de	dae8611421c5a808	model
 de	daedb89c966a0740	model
@@ -14592,6 +14614,7 @@ es	203f59321aaf61a0	model
 es	204ae361ccd02c19	model
 es	205653cb75df75e7	model
 es	205c6885391e5fa1	model
+es	205e4c6be284da93	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	206c75c3787e53a6	model
 es	2071f446032436fa	model
 es	207556a8f8cdd86e	model
@@ -14878,6 +14901,7 @@ es	2a9cf083518c7018	model
 es	2aaa62cff9520079	model
 es	2aac7df654916fb3	model
 es	2abeb0811049a6be	human Column label for paths kept in the server backup; 'Incluido en la copia' is the natural Spanish label
+es	2ac13a2eaa2b710d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	2ac76eb958c1e30e	model
 es	2ac8276fc6fe289c	model
 es	2ad4cb4601956c29	model
@@ -14941,6 +14965,7 @@ es	2d1035d75a6ac762	model
 es	2d1136ffa22e260f	model
 es	2d2413278c4f4b8d	model
 es	2d24a38c8cfc8db5	model
+es	2d32d5a1fa7ba9b6	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	2d32d5aacc26e8ba	model
 es	2d3977aaf34ceae8	model
 es	2d6bb7af11c12131	model
@@ -16346,6 +16371,7 @@ es	62d716ba23aceaf7	model
 es	62f1dbde85e0b42f	model
 es	631aadbf087785e8	model
 es	6324bab835f1ff06	model
+es	6324ced05f8a08d3	human Hand-translated (post-quantum refused connections), reviewed for meaning
 es	63394b011d11cb64	model
 es	633d361b841fed81	human Hand-translated (clone to a virtual machine), reviewed
 es	6344fdbc0acb2e8b	model
@@ -16588,6 +16614,7 @@ es	6bb2fbcb56f6e7aa	model
 es	6bb5a5d59a0df203	model
 es	6bbb53053b6d436a	model
 es	6be4d8d414d78444	model
+es	6bf41e73159b63f1	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	6bfb93e6fa30e96c	model
 es	6c058bc264b3f040	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	6c0ca89dcac3d3be	model
@@ -17040,6 +17067,7 @@ es	7b976e40bb1646ab	model
 es	7b9977f1b98752ce	model
 es	7ba742d5778908df	model
 es	7bb29c75b642a562	model
+es	7bbe5e4a98cd4388	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	7bc6683c5eb388f1	model
 es	7bc96da820c71b43	model
 es	7bcb16fb957cf08b	model
@@ -17472,6 +17500,7 @@ es	8cce9c375375ce73	model
 es	8cd2678a4dff9f13	model
 es	8ce51124861830b6	model
 es	8ce7463c3b9f64e4	model
+es	8cef787c99a8a2a8	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	8cf21e0072c4257c	model
 es	8d0eba5f6bd4657e	model
 es	8d17ec106d584b99	model
@@ -18500,6 +18529,7 @@ es	b3912182036b53e1	model
 es	b3a670b6dd3b46f9	model
 es	b3ab03cb2771a0b6	model
 es	b3acfc39f789f88e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+es	b3b1db1df909e4df	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	b3cc090ae7a71ba1	model
 es	b3de6282736f0dd5	model
 es	b3e4c0ee8033e335	model
@@ -18609,6 +18639,7 @@ es	b82ebc0fd60a0429	model
 es	b83207b069f96e32	model
 es	b8388aadeed60fa7	human Hand-translated (clone to a virtual machine), reviewed
 es	b83ad87f933666ee	model
+es	b83c3e5cc9e3bf62	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	b8401a95f7387bc0	model
 es	b846ff5abeebd840	model
 es	b85feaebcadf60d2	model
@@ -19102,6 +19133,7 @@ es	ca37e7c43ba661ab	model
 es	ca3cef1c6ae1f060	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	ca4e5cec9f42e1d3	model
 es	ca5caf234f7f3eee	model
+es	ca66de0a6e51d993	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	ca766b4dd38ce4d4	model
 es	ca7de5e0ba56db64	model
 es	ca830326c1503906	model
@@ -19266,7 +19298,7 @@ es	d0b7805aa1a21a7f	human Hand-translated (cloud copy dataset costs), reviewed f
 es	d0b83b94e739ce73	model
 es	d0c1dcde84bb4581	model
 es	d0d57f4900a1dcd6	model
-es	d0d83c3fec2bd985	human Correct
+es	d0d83c3fec2bd985	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	d0e2cf81b73952a9	model
 es	d0f76a7d0e8adba2	model
 es	d0f9a107935530c8	model
@@ -19871,6 +19903,7 @@ es	e695cc34f82af924	model
 es	e6ac57ef0237addf	model
 es	e6ad6214cb0fb187	model
 es	e6afe51dc6608591	model
+es	e6b1f8dbbe483782	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 es	e6bdde3775b2b293	model
 es	e6bfc205eb645f41	model
 es	e6ced6c48975ff46	model
@@ -20577,6 +20610,7 @@ fr	00a2ae33a05f9d86	model
 fr	00a420f19adba530	model
 fr	00a77e46558358be	model
 fr	00a9aa9b8184e0a3	model
+fr	00ade6d0fd9b7fd2	human Hand-translated (post-quantum refused connections), reviewed for meaning
 fr	00cc878ad431cec5	model
 fr	00d7bccc49d9513f	model
 fr	00d8cf378d58a9cf	model
@@ -21844,6 +21878,7 @@ fr	2f351187988263a6	model
 fr	2f3bce508cdac35b	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 fr	2f44716a5e0d1438	model
 fr	2f4de80b7f6a890b	model
+fr	2f5c87d2446a92b7	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	2f66fff130ee3297	model
 fr	2f68f1f78f31a454	model
 fr	2f6c87c9bda06739	model
@@ -22060,6 +22095,7 @@ fr	371e90ee32cb0b55	model
 fr	371feb56c79c85e3	model
 fr	37212a071d8cbd66	model
 fr	3738932de59636dd	model
+fr	373bd8afd5ba11f0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	373f88ce1648cef7	model
 fr	374ba25b5998720e	model
 fr	374e61239662b45e	model
@@ -22285,6 +22321,7 @@ fr	3fbb852e4595bf07	model
 fr	3fcfbae862c1439f	model
 fr	3fd47a1a1c5d0719	model
 fr	3fd71682f75e1fc8	model
+fr	3fdd5e6f2e855346	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	3fe70c1282e1efde	model
 fr	3ff5294be79adfb1	model
 fr	3ff90ab43df72d88	model
@@ -22600,6 +22637,7 @@ fr	4b09385c75f651c8	model
 fr	4b09fe8b991f3879	model
 fr	4b1238543525a8d7	model
 fr	4b14632df7f3e53c	model
+fr	4b1fd0a2a54b0ee4	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	4b262ee5798c58cb	model
 fr	4b2647ba352a1945	human Standard abbreviation
 fr	4b2b714e8a8af6fa	model
@@ -22820,6 +22858,7 @@ fr	536a030a4cba6d22	model
 fr	53784420c3d67636	model
 fr	537cc0a2ef9f928e	model
 fr	537d4ddc1facb9b1	model
+fr	53820fc36f8f09dd	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	5385a227d14dc293	model
 fr	53a74f71bb45871c	model
 fr	53ccd87edf19c0c9	model
@@ -23414,6 +23453,7 @@ fr	687103f03ae4db54	model
 fr	687513260629cc12	model
 fr	687de2d642ece33a	model
 fr	6887aaabe53033f3	model
+fr	68940bcc4d4f7999	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	689c29d76a46b1b2	model
 fr	68b44b121c652962	model
 fr	68b6e37df7ac31f1	model
@@ -23529,7 +23569,7 @@ fr	6d1400ac172d774d	model
 fr	6d245c864b397c93	model
 fr	6d29c23372ad78dc	model
 fr	6d342c228d22baa7	model
-fr	6d41abcc15c65d80	human Correct
+fr	6d41abcc15c65d80	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	6d56d0a60a882b9a	model
 fr	6d5adb5cf138a37b	model
 fr	6d5c439c911edd35	model
@@ -24438,6 +24478,7 @@ fr	90459c4609da7d32	model
 fr	90570837a0ea8702	model
 fr	905920a4cc04a7e4	model
 fr	905cb10905674d50	model
+fr	905d139a5bcee9d0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	90a10fc8732c2b91	model
 fr	90af246b7641d669	model
 fr	90c7d13c0a294737	model
@@ -24761,6 +24802,7 @@ fr	9c9aa6cff37fbf7a	model
 fr	9ca10d0dcf13d7a1	model
 fr	9ca3044c833560de	model
 fr	9cad9de73c79f008	model
+fr	9cbb7f0ed9ac08b2	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	9ccf022dd88ba158	model
 fr	9cd77cbcb1cb5ced	model
 fr	9cddf06fc64c7e40	model
@@ -25058,6 +25100,7 @@ fr	a827ca027f9e38b7	model
 fr	a82938223726a4e5	model
 fr	a82d63c1bac86362	model
 fr	a84d7db509a9234e	model
+fr	a87a20ebf9505c11	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	a88e11f03835f493	model
 fr	a89909034e6066b5	model
 fr	a8a2ac9b500ed01d	human Hand-translated (kernel and package cleanup, 27.8)
@@ -25104,6 +25147,7 @@ fr	aa2700dfba7fbaeb	model
 fr	aa278ff466982716	model
 fr	aa2b4bd441fbc5bb	model
 fr	aa2dbd317eb7fb9a	model
+fr	aa2f051b6c72149e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 fr	aa32b7ea7b99793e	model
 fr	aa36507c7a0023ae	model
 fr	aa39d04ad7271286	model
@@ -27433,6 +27477,7 @@ hi	01ee440852b11601	model
 hi	01f111aca36f70df	model
 hi	01f19a1e6c51b308	model
 hi	0206629da25c225b	model
+hi	0218c5b1b81c7b3d	human Hand-translated (post-quantum refused connections), reviewed for meaning
 hi	021b13dfdeaed3fd	model
 hi	021ddf82da13abc1	model
 hi	022927b3e46b0a93	model
@@ -28372,6 +28417,7 @@ hi	243cec1dc472d637	model
 hi	243e8692c15a2fd1	model
 hi	244c06a6ac6bf127	model
 hi	245204d1b5b6ee53	model
+hi	245d3e4dc26c348e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	245fe8bfc8e1df66	model
 hi	24649665be5e8fb1	model
 hi	2464b8b09a097523	human Hand-translated (compliance check details, withdrawn proposals), reviewed
@@ -29074,6 +29120,7 @@ hi	3e3f8c510945feda	model
 hi	3e43b5c9d4ed32c6	model
 hi	3e49d6dd362a1dce	model
 hi	3e500d7cff588203	human Hand-translated (clone to a virtual machine), reviewed
+hi	3e599d0648a32664	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	3e7125617b325cb9	model
 hi	3e7bc8ff4d2f9c44	model
 hi	3e92c6b95421ab8b	model
@@ -29119,6 +29166,7 @@ hi	401a568c5b5b9989	model
 hi	401b754f7d6c965b	model
 hi	401fa8fcd5801e42	model
 hi	40251a9e6db0f440	model
+hi	402f57662973fae3	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	403bbf3bed8d2516	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 hi	403c7391fc63d948	model
 hi	403e8b2c27924e22	model
@@ -29400,6 +29448,7 @@ hi	4a4193124f5812a1	model
 hi	4a43d59d2a7371fb	model
 hi	4a48e64de1f86fde	model
 hi	4a49f620a474a465	model
+hi	4a62a0205f7bf681	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	4a773f8d6f65d131	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 hi	4a796cd5d077065a	model
 hi	4aa25e956808fe9b	model
@@ -29966,6 +30015,7 @@ hi	60095da1912ab667	model
 hi	600d95d8f4d75480	model
 hi	6025f7accd456c6a	model
 hi	602f9e2f88c9453d	model
+hi	603868b585aec96e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	603beb8638cc5b37	model
 hi	603ecdec4be79f41	model
 hi	60497e817133b744	model
@@ -30179,6 +30229,7 @@ hi	67d9f73f71c7d6bb	model
 hi	67dccbda8febce25	model
 hi	67f169131d7d8217	model
 hi	67f260863662606e	model
+hi	67f2b22dfdc30133	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	67f2bd649b99d5c4	model
 hi	67f3091b2946dc02	model
 hi	6801377e648c0aa8	model
@@ -30841,6 +30892,7 @@ hi	805bb2a9f3f418cd	model
 hi	805cac0aeb0bcecf	model
 hi	806651a4b94eec2a	model
 hi	806869c2c60867ef	model
+hi	80687b692add3051	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	80737b16b03cc2df	model
 hi	8076d58e2c905965	model
 hi	809b88be9749a8e8	model
@@ -31155,6 +31207,7 @@ hi	8b5546314a9815a1	model
 hi	8b6902cccd0c0577	model
 hi	8b6f60f28fa695be	model
 hi	8b75b6a49301ac6e	model
+hi	8b9365058f306fcf	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	8b9b5c5285350a0e	model
 hi	8bb4a1b199589723	model
 hi	8bd50aaf53e87f7c	model
@@ -32484,12 +32537,13 @@ hi	be1c44c967cbb99f	model
 hi	be1d008f71eac8e6	model
 hi	be20e351931920c8	model
 hi	be2428d4f2a2fa7c	model
+hi	be26bfe4f6a9c7a0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	be2c2104aae1901b	model
 hi	be2c3aa6304aab85	model
 hi	be3687884b17cff9	model
 hi	be3865e238110e04	model
 hi	be3a3fafda2da2d5	model
-hi	be5c4dcb5352a049	model
+hi	be5c4dcb5352a049	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	be63eff2dcd6692f	model
 hi	be641d13d4993ec1	model
 hi	be67ac3d6adf5267	model
@@ -33182,6 +33236,7 @@ hi	d7b7e5df8cc230ea	model
 hi	d7b9f09e6f3fe4ad	model
 hi	d7bcacee43a449f4	model
 hi	d7c3a85a67d1ac20	model
+hi	d7d83fb60598c425	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 hi	d7e1588103080484	model
 hi	d7fbf6065ea462a7	model
 hi	d8096f8ca565d32f	model
@@ -34289,6 +34344,7 @@ hi	fff36fca11e9bed8	model
 hi	fff4dd08799e01e0	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	fff5f623fdf10be5	model
 hi	fffd4120c54e80ee	model
+it	000945f54ea07def	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	001833a8108d060b	model
 it	00256bc1b651538e	model
 it	002b7f983a578f50	model
@@ -35420,6 +35476,7 @@ it	29998540c7ea0727	model
 it	29a2a53cee040074	model
 it	29b5bd3358078bd9	human Hand-translated (clone to a virtual machine), reviewed
 it	29cef2fe2159448f	model
+it	29eb021be2d852d9	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	29f137c52c00e800	model
 it	29f13a52ee0a2076	model (verified in sysmanage-professional-plus)
 it	29f1954ed5e1b99f	model
@@ -35518,6 +35575,7 @@ it	2d2a7e9588822daf	model
 it	2d2db19fd3a58081	model
 it	2d2e217fef95ff5f	model
 it	2d5b9fc9962f06ae	model
+it	2d5f6409b75fbfff	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	2d6162c9e6304cc7	model
 it	2d65c5692b9da4bb	model
 it	2d732d6a5bfe2606	model
@@ -35857,6 +35915,7 @@ it	39ea771d37de604b	model
 it	39ead65471a71ac9	model
 it	3a0b9cd6ec278fa1	model
 it	3a1b454e582715f2	model
+it	3a32fa82fe0d4508	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	3a3d7a5afe655107	model
 it	3a3f59545f82a53c	model
 it	3a46416c0791221b	model
@@ -36846,6 +36905,7 @@ it	5f335330acad1804	model
 it	5f3f1701c2f20f1f	model
 it	5f462a49ad07537f	model
 it	5f4a679e61408706	model
+it	5f4d8298eaca9d2d	human Hand-translated (post-quantum refused connections), reviewed for meaning
 it	5f56f146aaa17fa0	model
 it	5f793e9468adfdb3	model
 it	5f8b80aa1b1a32c3	model
@@ -36862,6 +36922,7 @@ it	5fe945188cc62702	model
 it	5ff0501f2e7c38fa	model
 it	5ff4d85cdd0e125c	model
 it	5ff5014a98b4f138	model
+it	5ff92a07cba520f1	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	600b63fe06d7a0ca	model
 it	600e1e632e35bcf4	model
 it	601be1783023b446	model
@@ -37222,6 +37283,7 @@ it	6dc30db03298ae1c	model
 it	6dca95b7aeab700e	model
 it	6dcf3c688c3cf420	model
 it	6dd494e5dd7d3b68	model
+it	6de4ebdfb6dc3315	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	6de4f23830d81800	model
 it	6de5e0a722801836	model
 it	6de87f9057b3c3ef	model
@@ -38105,6 +38167,7 @@ it	8f7872635bde57f2	model
 it	8f89af894822a3e9	model
 it	8f8bb569812e9c50	model
 it	8f949ac7a2bd59fa	model
+it	8f9d123d1574792b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	8f9d61827ef2f565	model
 it	8f9f3dcf80ad4551	model
 it	8fa56fe16672d2cc	model
@@ -38763,6 +38826,7 @@ it	a79995f2d4a14f9b	model
 it	a7b36fe0ae746f7b	model
 it	a7c4c39b6ad382d9	model
 it	a7c88caaf4e37969	model
+it	a7cc27aac94bf495	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	a7d01f42923c0756	model
 it	a7e287c387663dc4	model
 it	a7e2e2b7a28bc22f	model
@@ -40346,7 +40410,7 @@ it	e2a2fbcc7f21b43d	model
 it	e2bf97fbffd694d0	model
 it	e2c56e95695d5bc8	model
 it	e2d0323804090bab	model
-it	e2d71263ed1dce3e	model
+it	e2d71263ed1dce3e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	e2d71cac83362f31	model
 it	e2ebd45e538a7795	model
 it	e2f2cc2d6ca20210	model
@@ -40607,6 +40671,7 @@ it	ec9c728bbe22584b	model
 it	ecab37f554d9f056	model
 it	ecb93d67ac4167bb	model
 it	ecbc781dda625a32	model
+it	ecc63dcba05f0bf3	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 it	ecc9922fb4829114	model
 it	ecd2a8a7cc9645ce	model
 it	ecd754ab1a91d435	model
@@ -41110,6 +41175,7 @@ it	ffdbef00fa3810ff	model
 it	ffde15506fef8012	model
 it	ffef4b3e9d1b3fef	model
 it	fff3e882f82bec1d	model
+it	fffcdd05e2fc631a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	0008ee6feb58036e	model
 ja	00157bc430d48dae	model
 ja	00296d260ddd74d8	model
@@ -41228,6 +41294,7 @@ ja	0445e973c8a9cc96	model
 ja	04539f0e1949ab53	model
 ja	045b389ea3db6d38	model
 ja	046324f77f42cbbd	model
+ja	046e3efb1e326b32	human Hand-translated (post-quantum refused connections), reviewed for meaning
 ja	04742251b8313f0e	model
 ja	0474b25bdfcbfbbe	model
 ja	0474d2a2f193be7f	model
@@ -41360,6 +41427,7 @@ ja	089e1e82657745e7	model
 ja	08a713cf7ca2268d	model
 ja	08b444e678491d2d	model
 ja	08b61d7044973b4f	model
+ja	08c982004be62c15	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	08cb3951ba2e8b4f	model
 ja	08dff4bd39d7f2ed	model
 ja	08e04ecb3000232a	model
@@ -41401,6 +41469,7 @@ ja	0a4434b98f495feb	model
 ja	0a44c1a99a255aee	model
 ja	0a4e000e22dfd908	model
 ja	0a56ff6fe90a4135	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
+ja	0a5754d8009a65e4	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	0a5801440dba8eba	model
 ja	0a5b99e265e0310d	model
 ja	0a5f662e561d7026	model
@@ -41427,6 +41496,7 @@ ja	0b25a533ba7bb76a	model
 ja	0b2ab663ebe1f1e1	model
 ja	0b2bede6ba333672	model
 ja	0b4038e9d46f42ad	model (verified in sysmanage-docs)
+ja	0b44b1e53a682c0e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	0b646b6f0cb44d9c	model
 ja	0b71e53c3d6a5fce	model
 ja	0b936aa72fabf7e0	model
@@ -42047,6 +42117,7 @@ ja	2215959696387b69	model
 ja	221640a88372ac16	model
 ja	2246785531321787	model
 ja	226d33e6d5e2fe08	model
+ja	22718e60cd94b83c	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	228b84b703a43d30	model
 ja	228de1291f32ee66	model
 ja	228de2c58614f689	model
@@ -42330,7 +42401,7 @@ ja	2cd34dfec2416baf	model
 ja	2cd40bb2cee92b33	model
 ja	2cdd6ef353e54e88	model
 ja	2ce38cc55b975c18	model
-ja	2cf3a49923395e81	human 確認 is a natural label for a Review action
+ja	2cf3a49923395e81	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	2cf9edd2332531c4	model
 ja	2cfdf3d95fe2ee7a	model
 ja	2d05a9b06deeb7ac	model
@@ -42532,6 +42603,7 @@ ja	3442780905c63bc4	model
 ja	34484fe4b339ded9	model
 ja	344a00dbd4495a03	model
 ja	34521b8372871fac	model
+ja	345967583b4e06bd	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	34709ed8b23a6d6e	model
 ja	3472b637274383b5	model
 ja	34804172c37ff18c	model
@@ -42983,6 +43055,7 @@ ja	44b959dd34821097	model
 ja	44c2182aa4628030	model
 ja	44c3db664ef5b5ea	model
 ja	44c78ebc0a05380b	model
+ja	44f08e546c603fb5	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	4520aec7be24d95a	model
 ja	452ba44ea4413e4b	model
 ja	45323a8c7a4230bf	model
@@ -43618,6 +43691,7 @@ ja	5e9968136e4afafc	model
 ja	5ea55e56b59e2259	model
 ja	5ea5f83f2d693df1	model
 ja	5ea8d8cd60ede15d	model
+ja	5eab08a568b3513b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	5eb6f700d7c472a2	model
 ja	5eba2c25ade7d499	model
 ja	5ebc1610f492f429	model
@@ -44005,6 +44079,7 @@ ja	6d9c467383fff731	model
 ja	6dae29fbb7f7cf0f	model
 ja	6daff00b69e7f36b	model
 ja	6db24312e87a24ce	model
+ja	6db6f7a22c011312	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	6dbcd470fb5f9f73	model
 ja	6dd9d780e8112151	model
 ja	6de8d20b6763876c	model
@@ -44376,6 +44451,7 @@ ja	7c32e408ff2f27ee	model
 ja	7c494d120b72075f	model
 ja	7c4e82d49e7055dc	model
 ja	7c518ac7282b691a	model
+ja	7c5866daac281f6d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	7c5c5f5dd74db614	model
 ja	7c5e1e1ee88f4094	model
 ja	7c6c0b6f34b78404	model
@@ -45333,6 +45409,7 @@ ja	9e7ac0aa6d59eb98	model
 ja	9e7c6b5a389cb459	model
 ja	9e7e015087ded3cd	model
 ja	9e847dbd22afbb9f	model
+ja	9e9858df1df8976e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	9e9dd11b8430e3a6	model
 ja	9ea54bfc543503c5	model
 ja	9ea7bb4cf75721c1	model
@@ -48133,6 +48210,7 @@ ko	05a64447e3c25793	model
 ko	05ab164e1050f16b	model
 ko	05ac4ce893af2d53	model
 ko	05b617a61c5d41c8	model
+ko	05c3bfdbc2cb5f9a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	05c41981f4577b5f	model
 ko	05e920f0ea69d484	model
 ko	05ee5cb146eefac9	model
@@ -48356,6 +48434,7 @@ ko	0e76fe8433819f17	model
 ko	0e8b19221c624093	model
 ko	0e923044209bea84	model
 ko	0ea495df380f9886	model
+ko	0eacd1d8e1ed6eb5	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	0ebeb1e3b6225c9e	model
 ko	0ec50d09d161184e	model
 ko	0ece5d87ffd55e58	model
@@ -48589,6 +48668,7 @@ ko	178cd26e81e92a25	model
 ko	179de30955c4ec1e	model
 ko	179ec53cbac4a11e	model
 ko	17a2cddc2a6ec67b	model
+ko	17a3a16e25d6fb69	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	17b5b398ca434f9f	model
 ko	17bb351807d4749b	model
 ko	17bc3951b4f3ef30	model
@@ -48666,6 +48746,7 @@ ko	19b3a13da6bcafd0	human deliberate: 재정의 is the standard Korean UI term f
 ko	19b9973da2d6fa97	model
 ko	19bc4fef5a2b7184	model
 ko	19c342896e0676ef	model
+ko	19ca1a2bdafe5e3f	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	19dc5c7d8adc9145	model
 ko	19e2b694ad3051e0	model
 ko	19e411429219918e	model
@@ -49720,6 +49801,7 @@ ko	408f60c771696e6f	model
 ko	40918f9ac9c30568	model
 ko	4092a2bc7c57f7af	model
 ko	40a993122c42d7dd	model
+ko	40b862b750400c7a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	40cce109c213c7bd	model
 ko	40d247c40be17d67	model
 ko	40d89ead72d23d3a	model
@@ -50135,6 +50217,7 @@ ko	50e41df08eaff125	model
 ko	50e4e233c91e9d71	model
 ko	50f28454a5f96f31	model
 ko	50f5a0652bc72c2e	model
+ko	50f8c93bf587bd52	human Hand-translated (post-quantum refused connections), reviewed for meaning
 ko	50ff97532c0fd07c	model
 ko	510b2c838d1165ca	model (verified in sysmanage-professional-plus)
 ko	51316b47fd5b9f91	model
@@ -52493,6 +52576,7 @@ ko	a9575623c8296283	model
 ko	a95dc677afc05fcb	model
 ko	a9713487fd59f332	model
 ko	a972ead8186cbda2	model
+ko	a9834073088b0af2	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	a98813d6f18a035e	model
 ko	a98bc0d85d8986f1	human Hand-translated (MFA QR code enrollment), reviewed for meaning
 ko	a98dae78add954cb	model
@@ -53053,6 +53137,7 @@ ko	be31deb439b992fb	model
 ko	be34931cb217fb7c	model
 ko	be360863e7d7893d	model
 ko	be3991b634023484	model
+ko	be49dad709660b9d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	be4fab215f6b036c	model
 ko	be60ecd2ad81fecc	model
 ko	be63d6815d306485	model
@@ -53264,6 +53349,7 @@ ko	c6039b240675ae80	model
 ko	c60d87d13130f0f2	model
 ko	c613a6dcae5aa1af	model
 ko	c61d3b01247c0a6f	model
+ko	c622b5cdb1e90239	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	c627b1d7be262c61	model
 ko	c628a9e0699f3109	model
 ko	c639ab8eae68de8b	model
@@ -54361,6 +54447,7 @@ ko	ef6ce5642f4ffa4b	human Hand-translated (clone to a virtual machine), reviewed
 ko	ef756436ddbbabb8	model
 ko	ef908c433c40c34d	human (verified in sysmanage-professional-plus)
 ko	efab318e7ab3f24d	model
+ko	efad98865187aa37	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	efc8bee122e71245	model
 ko	efcf9975896ccf0e	model
 ko	efd070eef525372f	model
@@ -54540,7 +54627,7 @@ ko	f68be7c1d297c068	model
 ko	f68d9e99e3f74913	model
 ko	f68e89d0359928fd	model
 ko	f6a9b0e3a41557ef	model
-ko	f6b4f3366dcc338b	model
+ko	f6b4f3366dcc338b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	f6b5036709d6c49f	model
 ko	f6b711403ea69919	model
 ko	f6b99c8cf502421f	model
@@ -54750,6 +54837,7 @@ ko	fe061224c99a8019	model
 ko	fe17e718ab855866	model
 ko	fe307a6a33fa9f05	model
 ko	fe5d0301bc3c1e20	model
+ko	fe5f408edf397401	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	fe6387a7be189fc5	model
 ko	fe64f1e688ccc404	model
 ko	fe75c67b1756bc24	model
@@ -55266,6 +55354,7 @@ nl	12138d2201cef9e1	model
 nl	12195aed3e4d8e8e	model
 nl	121c5be6962707e4	model
 nl	124bd986f58ef435	model (verified in sysmanage-professional-plus)
+nl	125fe11e26aadc74	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	1269c2c962f96161	model
 nl	12755dc1e42b8bce	model
 nl	129e91a89768999e	model
@@ -56211,6 +56300,7 @@ nl	371daa6cc8761267	model
 nl	3720ed285a5d216c	model
 nl	3722276f22c0acd0	model
 nl	372506d003bebaee	model
+nl	3728c7626448c63f	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	372af427bf2a05b9	model
 nl	372fb551c1431d72	model
 nl	373d2f6a194ea72f	model
@@ -56421,6 +56511,7 @@ nl	3efbf12ff2fc451c	model
 nl	3f06fdd47c0911b8	model
 nl	3f0a0898fd0a28c6	model
 nl	3f13cb0c66d38d62	model
+nl	3f15a6e1b268ed23	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	3f1745e7482955b4	model
 nl	3f2a22a917d7d336	model
 nl	3f2ec8e619638475	model (verified in sysmanage-docs)
@@ -57624,6 +57715,7 @@ nl	6c3f21cd91c5d6a4	model
 nl	6c51d9a1b7cb224b	model
 nl	6c5280dd3c6b8360	model
 nl	6c85862ac6e5fc93	model
+nl	6c8ce5e4131c52e0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	6c9e5b16f174ddb8	model
 nl	6cc0ed5bdda936c2	model
 nl	6cc20e3f45ebffc2	model
@@ -58336,6 +58428,7 @@ nl	87b64cae8e64e00e	model
 nl	87b958cbf91f21dd	model
 nl	87d1d67c8307eb43	model
 nl	87dd00d8e67907de	model
+nl	87e8d6c9c82c3ebc	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	87eb7b610f9a35ff	model
 nl	87f9214e166578a7	model
 nl	881f0ef50f603036	model
@@ -58706,6 +58799,7 @@ nl	9565d4e6c9249663	model
 nl	957177cff989ca07	model
 nl	95719a7a04ec0fd3	model
 nl	957379a5ebb0dfcb	model
+nl	9578d95cee5b3960	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	9586d94bdc788cd5	model
 nl	958ce602c0c27f47	model
 nl	95940eee7c861551	model
@@ -58937,6 +59031,7 @@ nl	9d1989b05a5b6e2b	model
 nl	9d1f97d84c3c48cc	model
 nl	9d21efd2fc1b82c2	model
 nl	9d28bf79f6b68ccd	model
+nl	9d3bb3306d29f03e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	9d4f7b08b9a74584	model
 nl	9d5d90b891d23158	model
 nl	9d66b0d9b2034d0d	model
@@ -59268,6 +59363,7 @@ nl	a97f3f23ba2da773	model
 nl	a989cdab91d0bb86	model
 nl	a98d4e4a359d984b	model
 nl	a98fc11063dfb9ef	model
+nl	a9902244b7b57069	human Hand-translated (post-quantum refused connections), reviewed for meaning
 nl	a99513cc6d37c4a2	model
 nl	a99fadbc879a454e	model
 nl	a9a0cb3e013caa49	model
@@ -59377,6 +59473,7 @@ nl	ad0bf2f02863713a	model
 nl	ad17864cd5c49d15	model
 nl	ad1d09294681c6d1	model
 nl	ad23fdd820ca5a1f	model
+nl	ad3b966481105180	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	ad3e6e17a34f02f2	model
 nl	ad4019dc9ab0dca8	model
 nl	ad4336d530719a94	model
@@ -59459,6 +59556,7 @@ nl	b0294f1c98d05068	model
 nl	b03217f5a1debc4e	model
 nl	b0425dd99e086da2	model
 nl	b04844cea03ccb3e	model
+nl	b04d518f9b740868	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	b04db7a00087e2c7	model
 nl	b0558e68cd7c1fdc	model
 nl	b05b16cf7dc05d25	model
@@ -59783,6 +59881,7 @@ nl	bcb17e6df36f665e	model
 nl	bcb3a7cb24d3edea	model
 nl	bcb95e5ca8e74b39	model
 nl	bcba490a770aa608	model
+nl	bcc3f521f6e20dfa	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	bcc90251e6ca984d	model
 nl	bcc98088291a15b4	model
 nl	bcd0ec245aa4f52c	model
@@ -61040,6 +61139,7 @@ nl	e95155d4df32ad21	model
 nl	e965f24624c64bca	model
 nl	e96c157e8b18d4ff	model
 nl	e9830168e4609b19	model
+nl	e99557e61ecdb46a	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	e9b08753ebf64dcc	model
 nl	e9b0e356cc797324	model
 nl	e9c7a0910048845e	model
@@ -62452,6 +62552,7 @@ pt	21ad095d8570bbbd	model
 pt	21ae01ddc7017a32	model
 pt	21b9a8db5ba20889	model
 pt	21c50a1e6f3cf453	model
+pt	21c7b6de1d53364e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	21cb0099333f4250	model
 pt	21d2de6f14b1ac5f	model
 pt	21d3ac4e33c9aa3f	model
@@ -62643,6 +62744,7 @@ pt	281eaac087b03a98	model
 pt	282ab298088b88cc	model
 pt	282f756b93bffd61	model
 pt	283d13cb905718bc	model
+pt	284e7260bba17a44	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	2863f5d4ea7d313f	model
 pt	28847b73ac335670	model
 pt	28871835b38821b2	model
@@ -63119,6 +63221,7 @@ pt	3c6d1de9b5624352	model
 pt	3c6e6fa3773811b3	model
 pt	3c6f6f88640a0b07	model
 pt	3c73b9c1c14f7214	model
+pt	3c750885b596f18b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	3c79ffbaf4285efd	model
 pt	3c89ad0a57c3f97d	model
 pt	3c8bfef24bf8d096	human Hand-translated (clone to a virtual machine), reviewed
@@ -64198,7 +64301,7 @@ pt	642214849df2258e	model
 pt	642af7560996db87	model
 pt	642e59404933dbbe	model
 pt	6435e6b0c570e6b1	model
-pt	6436a0a9d660b59f	human Correct
+pt	6436a0a9d660b59f	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	64415e19effe0e08	model
 pt	645232a207c12186	model
 pt	645b2cd277f5c85d	model
@@ -64664,6 +64767,7 @@ pt	74f5e9c85b75d25d	model
 pt	750daa5a718f3b5f	model
 pt	7517a86520791b04	model
 pt	7517ab79a47509ac	model
+pt	7521341e402cd56d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	7521947cb45636aa	model
 pt	752b776507fa6691	model
 pt	752c32965e71a2bf	model
@@ -65039,6 +65143,7 @@ pt	8274ddf7f34dd12a	model
 pt	8274f07d3efc0f7a	model
 pt	827dfc8255e3c90c	model
 pt	828beabaa581574d	model
+pt	8298a1524a866dc9	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	829a3297ce42d946	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 pt	82ae12b69595fb49	model
 pt	82c5448f5a103781	model
@@ -65345,6 +65450,7 @@ pt	8ec18dd210649df6	model
 pt	8edad74e8a8ba237	model
 pt	8ee3838178747fa3	model
 pt	8ee888a534ede0e5	model
+pt	8ee984893ddfd33f	human Hand-translated (post-quantum refused connections), reviewed for meaning
 pt	8ef4399c070720c6	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	8efb92ea434512bf	model
 pt	8f017f159ef83994	model
@@ -65590,6 +65696,7 @@ pt	98899092c12401f0	model
 pt	989522cc94527cac	model
 pt	98997a3f14912a17	model
 pt	989a3842ac93d7a0	model
+pt	989b3cd206ea1b98	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	98a28bb7f481fe79	model
 pt	98a8761b1999b775	model
 pt	98b0be2b907f07f6	model
@@ -65719,6 +65826,7 @@ pt	9d4c42d0c6a4d67b	model
 pt	9d55c4c1d3747e38	model
 pt	9d598e3a7ba702a9	model
 pt	9d5a82748aca42c1	model
+pt	9d60ca1d78df70fd	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	9d6855d9d2424e94	model
 pt	9d6a47fa998dfddc	model
 pt	9d7bf476ab50b09a	model
@@ -66191,6 +66299,7 @@ pt	ae207e56ec5a9c83	model
 pt	ae23814a167c4a17	model
 pt	ae2f74194064dc98	model
 pt	ae381c5523621c1d	model
+pt	ae433c0e35a43f00	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	ae45b7ea93229876	model
 pt	ae4a92ce4eec61ac	model
 pt	ae4d059b332f95f4	model
@@ -66640,6 +66749,7 @@ pt	bea184473f4a45bb	model
 pt	beadf3359598d702	model
 pt	beb20d287c861673	model
 pt	bec177a0aef7f814	model
+pt	bec407a555c6bed7	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	bed88a7ca403df86	model
 pt	bee0e7de35998352	model
 pt	bee739787a64e782	model
@@ -67952,6 +68062,7 @@ pt	f009c86f0b9810c8	model
 pt	f00a16987db24844	model
 pt	f019d36f2038bab0	model
 pt	f01a1e663d63ffd3	model
+pt	f0252e817bc4a1a5	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 pt	f02632e7818ffea8	model
 pt	f0356e6c0181f35d	model
 pt	f042c64012342fba	model
@@ -69140,6 +69251,7 @@ ru	1b40480e60968516	model
 ru	1b42be8169984aba	model
 ru	1b44f967a278394c	model
 ru	1b489b88e8f2f45e	model
+ru	1b4a7ea593f331fe	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	1b5fa673afb2c3ee	model
 ru	1b66e3bb553c9693	model
 ru	1b69348dbc4c1b71	model
@@ -69935,6 +70047,7 @@ ru	38899f477552f36e	model
 ru	388b7b27071220bb	model
 ru	389d8fe867b1374e	model
 ru	38b2ed4ff496b920	model
+ru	38dbd3b1a39093e3	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	38e9f28b1f60a92f	model
 ru	38ebc00c0f7d7203	model
 ru	38f6f2d69dbf43ea	model
@@ -70107,6 +70220,7 @@ ru	3eed9f349f646911	model
 ru	3ef0842d2efb2265	model
 ru	3ef6d73f8066a08d	model
 ru	3f02345e61c9cb6f	model
+ru	3f4513fafe5446a0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	3f5fffadf8ff2038	model
 ru	3f6ef2f48214bce3	model
 ru	3f70f50d179b191f	model
@@ -72785,6 +72899,7 @@ ru	a325a4cbed4b9be6	model
 ru	a326a5cb2232dff6	model
 ru	a32c342948f5c48f	model
 ru	a3368c633dafbd2a	model
+ru	a33947b7cbc66b6a	human Hand-translated (post-quantum refused connections), reviewed for meaning
 ru	a35359b3f62fb878	model
 ru	a355c30d29d3b5cb	model
 ru	a372c4a5d4a5d47d	model
@@ -72813,7 +72928,7 @@ ru	a41c6973e35faabf	model
 ru	a4238a38e3e01f26	model
 ru	a429ef2447a77a4a	model
 ru	a43315268b0d4a50	model
-ru	a4383413bfa1ce3b	human Проверить is a natural action label for Review
+ru	a4383413bfa1ce3b	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	a43cada38f61f6c5	model
 ru	a43eef46b89d4acf	model
 ru	a440958733f52e8a	model
@@ -73005,6 +73120,7 @@ ru	aad86fbe974f1569	model
 ru	aae22f174d0b59e6	model
 ru	aae3c21773f0bc7d	model
 ru	aae5a2f72e1f8b53	model
+ru	aaed86fadec3fed9	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	aaf5f7486c32fe54	model
 ru	ab13420c4c8cd4a1	model
 ru	ab360c4062d609a8	model
@@ -74067,6 +74183,7 @@ ru	d399d35b76267094	model
 ru	d3bf5783741bbbe4	model
 ru	d3c49403ea137a02	model
 ru	d3d15594d5a4160f	model
+ru	d3e4e671ac29a5ee	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	d3ee528e71770545	model
 ru	d3f91b45cbb266d7	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	d3fc29d2cb620446	model
@@ -74172,6 +74289,7 @@ ru	d80f958befe558d1	model
 ru	d82682b52093ac68	model
 ru	d82ac05c6570b7ee	model
 ru	d83421e3da2d76ee	model
+ru	d83463c340370c27	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	d83758345df0c929	model
 ru	d83a00dceb5a95da	model
 ru	d83d8d87562f18d6	model
@@ -74284,6 +74402,8 @@ ru	dc0ba712a49c4108	model
 ru	dc0dbbe7c4f55f16	model
 ru	dc11b9a4c1ca1288	model
 ru	dc25d92e11e4679f	model
+ru	dc32a096c603c2be	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
+ru	dc40cdf8739e2d2d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	dc5f098db627e42b	model
 ru	dc61bf029ad2c073	model
 ru	dc65822cdd053b71	model
@@ -74410,6 +74530,7 @@ ru	e07011717be1dd13	model
 ru	e0717ee7b387d0fb	model
 ru	e077e9ff2d3612e2	model
 ru	e07a1f4967b4ed93	model
+ru	e07fe7600ad22873	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	e081202347f0d628	model
 ru	e09018dd5bc7035b	model
 ru	e0a3959afb8ff27c	model
@@ -74568,6 +74689,7 @@ ru	e60866193bac4221	model
 ru	e60c24fd45d7b956	model
 ru	e6178a6d41f2ea84	model
 ru	e621e7ec4d7cac2a	model
+ru	e623156369d0fd5c	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	e62f1363f84d30cd	model
 ru	e63370696ac01b1d	model
 ru	e6444ab04e85b823	model
@@ -76541,6 +76663,7 @@ zh_CN	2ccb81f62d350b69	model
 zh_CN	2cd02d376b2525b7	model
 zh_CN	2ce1ffe5e6ed15a5	model
 zh_CN	2cf17736092f4df5	model
+zh_CN	2cf1b980a39c85b6	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	2cf803c533a5cae4	model
 zh_CN	2d365146ceb2ceb5	model
 zh_CN	2d4f2e3f6e9dc516	model
@@ -76665,6 +76788,7 @@ zh_CN	31f990a4dc7c1b60	model
 zh_CN	32005dbb70d5b7fa	model
 zh_CN	320ffa6349289d3d	model
 zh_CN	321a0e45f4d0902e	model
+zh_CN	321d76278742bafc	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	3223c1ad92081e07	model
 zh_CN	32250a556f1d0f8b	model
 zh_CN	32263d25b59c6bdc	model
@@ -79239,6 +79363,7 @@ zh_CN	93e7702061b41e33	model
 zh_CN	93f3d25d99941061	model
 zh_CN	93fb2ffc240f89bb	model
 zh_CN	9400f5deefaef77b	model
+zh_CN	9404c4a979510503	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	94077ca6b5c7647f	model
 zh_CN	941f1212899b2c1a	model
 zh_CN	942578a0cf2c351e	model
@@ -79360,6 +79485,7 @@ zh_CN	98276fddd1abcac8	model
 zh_CN	9828bc9784dad8ad	model
 zh_CN	982db30e9540ed2b	model
 zh_CN	9831703f09b21013	model
+zh_CN	984335e3e44bdb50	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	984d77512b80fc30	model
 zh_CN	9851896573341291	model
 zh_CN	9853f7847ac9969c	model
@@ -79640,6 +79766,7 @@ zh_CN	a29b11bc7a88b49a	model
 zh_CN	a2a038af8c7f9884	model
 zh_CN	a2a0f0aa5b841e0c	model
 zh_CN	a2b3057c0d8913b0	model
+zh_CN	a2bcdff8add96c4c	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	a2c36fb32e05c062	model
 zh_CN	a2edf01e5c244350	model
 zh_CN	a30a025275269023	model
@@ -80277,6 +80404,7 @@ zh_CN	bbc0098dedd15ced	model
 zh_CN	bbc056dd22b2520a	model
 zh_CN	bbcaa8d23d1f791b	model
 zh_CN	bbdca4208470205e	model
+zh_CN	bbdea2feaa1ed6a7	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	bbe6c55d791c7476	model
 zh_CN	bbfd9f32c7a7471d	model
 zh_CN	bc11e1145f013d5b	model
@@ -80954,6 +81082,7 @@ zh_CN	d4f3b26262ed30da	model
 zh_CN	d4fdd40298911d82	model
 zh_CN	d50818ac4a8e52d0	model
 zh_CN	d51336c3b1e31199	model
+zh_CN	d52233cb741d2b8d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	d525cf9e2981dc66	model
 zh_CN	d5489a500f313d3a	model
 zh_CN	d54d15f86862e1b2	model
@@ -81102,6 +81231,7 @@ zh_CN	d9ddfe1c5f6c22f8	model
 zh_CN	d9e13aced235c93e	model
 zh_CN	d9f50241b87dc0fe	model
 zh_CN	d9f852a276b0df5c	model
+zh_CN	d9fc3151581b1d27	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	d9ff01dcfb2574ae	model
 zh_CN	da09ecedfd2b6007	model
 zh_CN	da0b346bbf10e572	model
@@ -81320,6 +81450,7 @@ zh_CN	e1c63094ea736690	model
 zh_CN	e1c8c9d383bfa1e2	model
 zh_CN	e1d9fc434cdd2ca9	model
 zh_CN	e1f210adec25a510	model
+zh_CN	e1f3f491e26ce840	human Hand-translated (post-quantum refused connections), reviewed for meaning
 zh_CN	e2036d31a0ec1cfe	model
 zh_CN	e209609f45b324fd	model
 zh_CN	e20cae02dc142f51	model
@@ -81364,6 +81495,7 @@ zh_CN	e3b0705176fffc65	model
 zh_CN	e3d03f7ed4899c9d	model
 zh_CN	e3d1084d370f3f34	model
 zh_CN	e3dbfc516b859416	model
+zh_CN	e3dfafb8f156cb04	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	e3e0dc7fef3aa061	model
 zh_CN	e3f4c247f80ec2c7	model
 zh_CN	e4079bbd3e616db1	model
@@ -81426,6 +81558,7 @@ zh_CN	e616050b9e4bb25b	human Hand-translated (clone to a virtual machine), revie
 zh_CN	e617d810f38f6a66	model
 zh_CN	e61df9ca6fc8794f	model
 zh_CN	e62132aaa8e1da65	model
+zh_CN	e6218ddb3dbf82dc	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	e624cb30c6a0c60b	model
 zh_CN	e62bd115d59a9a88	model
 zh_CN	e649ed4d4db83171	model
@@ -81602,6 +81735,7 @@ zh_CN	ecab781950ea4bca	model
 zh_CN	ecafc83d6a664b6d	model
 zh_CN	ecb0b5a4ac2a04ab	model
 zh_CN	ecb3b3f19e01bd66	model
+zh_CN	ecb58d5c696fe8f4	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	ecbb852bcd41afe6	model
 zh_CN	ecc0c6af32a236fb	model
 zh_CN	ecc49e1ed2ebf0ee	model
@@ -83177,6 +83311,7 @@ zh_TW	27b74d4131252660	human Hand-corrected machine translation of the cloud cop
 zh_TW	27bfe2d561e7fbe6	model
 zh_TW	27c43e21b9224389	model
 zh_TW	27e325b2f203684a	model
+zh_TW	27e943b48c273f69	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	27f9fb9ed3e3b227	model
 zh_TW	280a96137f9bd54a	model
 zh_TW	281a0baf3da4794d	model
@@ -83762,6 +83897,7 @@ zh_TW	3cfdd4cd0bd1c946	model
 zh_TW	3d07173fcc657fb6	model
 zh_TW	3d0ab1b29e52d0af	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_TW	3d26af1ccbc86037	model
+zh_TW	3d2c02908ca9e489	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	3d3190246c6d39af	model
 zh_TW	3d374a45833fa516	model
 zh_TW	3d3c3dbc739c6079	model
@@ -84125,6 +84261,7 @@ zh_TW	4a6ac332c103c75b	model
 zh_TW	4a8522355ef43486	model
 zh_TW	4a9e6efaba005989	model
 zh_TW	4aa5d4f3458d2e61	model
+zh_TW	4aa6ac1f626fcd55	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	4ab32e7b11dd0a04	model
 zh_TW	4aba276465970f52	model
 zh_TW	4ac149b972549577	model
@@ -84809,6 +84946,7 @@ zh_TW	63a5a42845819c44	model
 zh_TW	63a804e479422ded	model
 zh_TW	63c15c61f724f1e6	model
 zh_TW	63c70791d9cf7b9f	model
+zh_TW	63d50f0c0c261ed8	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	63d9322a685d3d30	model
 zh_TW	63ee405be47242a4	model
 zh_TW	63f2d217548cdd61	model
@@ -85044,6 +85182,7 @@ zh_TW	6c4119d4c222ac7c	model
 zh_TW	6c5429f5748f96c5	model
 zh_TW	6c6239b45b10ad2d	model
 zh_TW	6c7643fd5f230cc7	model
+zh_TW	6c7f4d19724e87fd	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	6c7fbe8519c3e064	model
 zh_TW	6c8203430cefdc29	model
 zh_TW	6c934796448def1f	model
@@ -85606,6 +85745,7 @@ zh_TW	826539925841e380	model
 zh_TW	8271fdedd89456d6	model
 zh_TW	827c6fcf4b7cd7b4	model
 zh_TW	82858316cffe0dc3	model
+zh_TW	8285ac27a5d51ed8	human Hand-translated (post-quantum refused connections), reviewed for meaning
 zh_TW	828791f8ea9e6f93	model
 zh_TW	828d1e71e2429a42	model
 zh_TW	82940f23c57b7da5	model
@@ -86550,6 +86690,7 @@ zh_TW	a51f5a56f1538c03	model
 zh_TW	a531629818dddf69	model
 zh_TW	a5429bad9930db98	model
 zh_TW	a55c8e5d5f662c5a	model
+zh_TW	a561b1e4ba87e154	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	a563b27abfb147f9	model
 zh_TW	a56ca235373c85b7	model
 zh_TW	a56ce34954894182	model
@@ -87498,6 +87639,7 @@ zh_TW	c8e5a5e2e6962671	model
 zh_TW	c8e8889fde866429	model
 zh_TW	c8ea79e3f21dd140	model
 zh_TW	c8f260495caed4f1	model
+zh_TW	c901798216ed8b77	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	c901a95adccb32fc	model
 zh_TW	c9108641ecbe7b1b	model
 zh_TW	c92338eaadc457d8	model
@@ -88194,6 +88336,7 @@ zh_TW	e323549cf188cffc	model
 zh_TW	e32488e81eee0ee8	model
 zh_TW	e33d5d6c6bfefc52	model
 zh_TW	e34e62dfcf3daf8e	model
+zh_TW	e3562ab4eefaf805	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	e36128db64037039	model
 zh_TW	e3652ed06b9c3e22	human 過期 is standard for stale
 zh_TW	e365f6fb4d70828b	model
@@ -88297,6 +88440,7 @@ zh_TW	e6a6b18e56260950	model
 zh_TW	e6ab8b1837dc11b2	model
 zh_TW	e6ae477d2257599d	model
 zh_TW	e6bf5a280a4475cf	model
+zh_TW	e6c734b4ec729250	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	e6de3f7a1dc7435b	model
 zh_TW	e6e24226daec0cea	model
 zh_TW	e6f04942f1fc8a59	model
@@ -88485,6 +88629,7 @@ zh_TW	ed8d6b794ce6668b	human Hand-corrected machine translation of the cloud cop
 zh_TW	ed9edd707ce47f84	model
 zh_TW	edbc92515d9917b6	model
 zh_TW	edc0e0e4557bc536	model
+zh_TW	edc162ef3c14ce82	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	edca020aa5040c6d	model
 zh_TW	edd8089309d913de	model
 zh_TW	eddaae4c8fcfcaf9	model
@@ -88608,6 +88753,7 @@ zh_TW	f242851188b9da65	model
 zh_TW	f2492e578d163fb7	model
 zh_TW	f24df50daa18324f	model
 zh_TW	f24e39a9366e5de4	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+zh_TW	f25c8868ea32594c	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_TW	f26df3a3606e050c	model
 zh_TW	f27150c578e08af2	model
 zh_TW	f272668a34c132fe	model

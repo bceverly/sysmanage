@@ -15,7 +15,13 @@ fits it to the agent WebSocket:
   received; any other first frame is an older agent speaking plain JSON, and
   is handed back to be processed as usual;
 - when post-quantum authentication is REQUIRED (:func:`required`), a plain
-  first frame closes the connection instead.
+  first frame closes the connection instead;
+- an agent that knows this server takes the connection token inside the
+  channel (``pq_channel_token`` in the /api/agent/auth answer) connects with
+  no ``?token=`` in the URL and sends the token as its first sealed message
+  (:data:`TOKEN_MESSAGE`), so it never crosses classical TLS.  The server
+  checks it (:func:`token_check`, bound to the client address as the URL
+  token is) before reading anything else.
 
 The server's long-term ML-DSA-87 key is the identity key of ROADMAP 28.18
 (``server-identity-mldsa.key`` in the certificates directory), so the key an
@@ -24,11 +30,13 @@ agent pinned from the identity statement is the key that signs the channel.
 
 import asyncio
 import functools
+import json
 import os
 import time
 from typing import Optional, Tuple
 
 from backend.security import identity_pq, pq_channel
+from backend.security.communication_security import websocket_security
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.websocket.pq_link")
@@ -38,6 +46,34 @@ HANDSHAKE_TIMEOUT_SECONDS = 30
 # Close code for a refused or failed channel (4000-4999 are application codes).
 CLOSE_CHANNEL_FAILED = 4430
 CLOSE_CHANNEL_REQUIRED = 4431
+# A refused connection token closes as a refused ``?token=`` does, so the
+# agent fetches a fresh one.
+CLOSE_TOKEN_REFUSED = 4001
+# The first sealed message of an agent that kept its token out of the URL.
+TOKEN_MESSAGE = "channel_token"
+# The /api/agent/auth field saying this server takes the token in the channel.
+TOKEN_IN_CHANNEL_VERSION = 1
+
+
+class TokenRefused(pq_channel.ChannelError):
+    """The connection token sent inside the channel is missing or invalid."""
+
+    close_code = CLOSE_TOKEN_REFUSED
+
+
+def close_code(error: Exception) -> int:
+    """The WebSocket close code for a channel failure."""
+    return getattr(error, "close_code", CLOSE_CHANNEL_FAILED)
+
+
+def token_check(client_host: str):
+    """A checker for the token an agent sends inside the channel: the same
+    validation, bound to the same address, as a ``?token=`` gets."""
+
+    def check(token: str):
+        return websocket_security.validate_connection_token(token, client_host)
+
+    return check
 
 
 @functools.lru_cache(maxsize=1)
@@ -126,27 +162,54 @@ async def _handshake(websocket, client_hello: str) -> SecureSocket:
     return SecureSocket(websocket, session)
 
 
-async def open_channel(connection) -> Tuple[Optional[str], Optional[float]]:
+async def open_channel(
+    connection, check_token=None
+) -> Tuple[Optional[str], Optional[float]]:
     """Read the agent's first frame and set the connection up accordingly.
 
     Returns ``(first_message, received_at)`` for an agent speaking plain JSON
     (the caller processes it as usual), or ``(None, None)`` once the channel
-    is open.  Raises :class:`pq_channel.ChannelError` when the connection must
-    be closed; the caller closes it with :data:`CLOSE_CHANNEL_FAILED`.
+    is open.  ``check_token`` (:func:`token_check`) is given when the agent
+    connected without ``?token=``: it must then open the channel and send its
+    token first.  Raises :class:`pq_channel.ChannelError` when the connection
+    must be closed; the caller closes it with :func:`close_code`.
     """
     connection.channel_ready.clear()
     try:
-        return await _open(connection)
+        return await _open(connection, check_token)
     finally:
         connection.channel_ready.set()
 
 
-async def _open(connection) -> Tuple[Optional[str], Optional[float]]:
+async def _receive_token(connection, check_token) -> None:
+    """The agent's first sealed message: its connection token, checked."""
+    try:
+        frame = await asyncio.wait_for(
+            connection.websocket.receive_text(), timeout=HANDSHAKE_TIMEOUT_SECONDS
+        )
+        message = json.loads(frame)
+    except (asyncio.TimeoutError, ValueError) as error:
+        raise TokenRefused("the agent sent no connection token") from error
+    if not isinstance(message, dict) or message.get("message_type") != TOKEN_MESSAGE:
+        raise TokenRefused(
+            "the agent's first message on the channel was not its connection token"
+        )
+    checked = check_token(str(message.get("token") or ""))  # (valid, id, error)
+    if not checked[0]:
+        raise TokenRefused(f"connection token refused: {checked[2]}")
+
+
+async def _open(connection, check_token) -> Tuple[Optional[str], Optional[float]]:
     websocket = connection.websocket
     first = await websocket.receive_text()
     received_at = time.time()
     if not pq_channel.is_client_hello(first):
         connection.pq_channel = False
+        if check_token is not None:
+            raise pq_channel.ChannelError(
+                "no connection token: an agent that leaves it out of the URL "
+                "must open the post-quantum channel"
+            )
         if required():
             raise pq_channel.ChannelError(
                 "post-quantum authentication is required and this agent did "
@@ -160,6 +223,8 @@ async def _open(connection) -> Tuple[Optional[str], Optional[float]]:
             "the agent did not finish the handshake"
         ) from error
     connection.pq_channel = True
+    if check_token is not None:
+        await _receive_token(connection, check_token)
     logger.info(
         "Post-quantum channel open (%s) for connection %s",
         pq_channel.SUITE,

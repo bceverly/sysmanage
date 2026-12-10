@@ -7303,7 +7303,10 @@
       "readyTitle": "Tous les hôtes utilisent un échange de clés post-quantique",
       "serverText": "Son nginx utilise {{library}}, donc chaque connexion utilise un échange de clés classique, qu'un futur ordinateur quantique pourrait déchiffrer à partir du trafic enregistré. Mettez à jour le système d'exploitation du serveur ou nginx vers une version avec OpenSSL 3.5 ou ultérieur (ou LibreSSL 4.3 ou ultérieur).",
       "serverTitle": "Ce serveur ne peut pas proposer d'échange de clés post-quantique",
-      "showHosts": "Afficher les hôtes"
+      "showHosts": "Afficher les hôtes",
+      "refusedAction": "Examiner",
+      "refusedTitle": "Des connexions classiques ont été refusées",
+      "refusedText": "Des agents ont tenté de se connecter avec un échange de clés classique et ont été refusés : {{refused}} au cours des 7 derniers jours. Examinez-les : un agent que vous ne reconnaissez pas peut être une menace."
     },
     "card": {
       "adminOnly": "Seul un administrateur peut modifier ce paramètre.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 ou version ultérieure",
       "safari": "Apple Safari 26 ou version ultérieure (macOS, iOS et iPadOS 26)",
       "next": "Mettez à jour votre navigateur ou passez à l'un de ceux-ci, puis ouvrez de nouveau l'adresse de ce serveur."
+    },
+    "refused": {
+      "clear": "Vider la liste",
+      "title": "Connexions classiques refusées",
+      "text": "Ces agents ont tenté de se connecter avec un échange de clés classique au cours des 7 derniers jours et ont été refusés. Traitez comme une menace tout agent que vous ne reconnaissez pas. Pour un hôte que vous connaissez, par exemple un ordinateur portable qui était en déplacement, autorisez les connexions classiques, mettez à jour son agent, puis refusez de nouveau les connexions classiques.",
+      "noName": "aucun nom fourni",
+      "known": "hôte connu",
+      "unverified": "pas un hôte vérifié",
+      "lastSeen": "dernière tentative {{when}}",
+      "attempts": "tentatives : {{attempts}}"
     }
   }
 }

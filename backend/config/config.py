@@ -500,6 +500,17 @@ def is_post_quantum_in_fips_allowed() -> bool:
     return bool(security.get("post_quantum_in_fips", False))
 
 
+def is_post_quantum_banner_shown() -> bool:
+    """``security.post_quantum_banner`` in sysmanage.yaml (Bryan 2026-12-10).
+
+    The banner on every page while hosts are classical (or this server's
+    nginx cannot offer post-quantum) has no switch in the UI: an operator who
+    must hide it sets this to false in the file.  Default: shown.  It never
+    hides the error about refused classical connections."""
+    security = config.get("security") or {}
+    return bool(security.get("post_quantum_banner", True))
+
+
 def get_vault_url():
     """
     Get the vault server URL.

@@ -35,7 +35,7 @@ class TestWebSocketConnect:
     async def test_agent_connect_no_auth_token(
         self, mock_get_db, mock_audit_log, mock_websocket
     ):
-        """Test WebSocket connection with no auth token."""
+        """Without the post-quantum channel, a token-less connection is refused."""
         # Remove token from query params
         mock_websocket.query_params = {}
 
@@ -44,7 +44,8 @@ class TestWebSocketConnect:
         mock_db.close = Mock()
         mock_get_db.return_value = iter([mock_db])
 
-        await agent_connect(mock_websocket)
+        with patch("backend.api.agent.pq_link.offered", return_value=False):
+            await agent_connect(mock_websocket)
 
         # Should close with auth error
         mock_websocket.close.assert_called_once_with(

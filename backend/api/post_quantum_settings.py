@@ -36,7 +36,7 @@ from backend.api.user import _is_administrator
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import db as db_module
-from backend.services import post_quantum
+from backend.services import post_quantum, pq_refusals
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.api.post_quantum_settings")
@@ -78,6 +78,19 @@ class FleetCounts(BaseModel):
     restate_not_ready: List[RestateRef] = []
 
 
+class Refusal(BaseModel):
+    """A classical agent connection refused while the requirement is on."""
+
+    host_id: Optional[str] = None
+    verified: bool = False
+    name: Optional[str] = None
+    address: Optional[str] = None
+    path: Optional[str] = None
+    first_seen: Optional[str] = None
+    last_seen: Optional[str] = None
+    count: int = 0
+
+
 class ChannelStatus(BaseModel):
     offered: bool = False
     required: bool = False
@@ -94,6 +107,10 @@ class PostQuantumStatus(BaseModel):
     left_out: List[HostRef]
     channel: Optional[ChannelStatus] = None
     can_change: bool
+    # sysmanage.yaml security.post_quantum_banner; there is no UI switch.
+    banner: bool = True
+    refused: List[Refusal] = []
+    server_fqdn: Optional[str] = None
 
 
 class RequireRequest(BaseModel):
@@ -228,6 +245,25 @@ def allow_classical(user: str = Depends(get_current_user)) -> PostQuantumStatus:
     """Allow classical connections again (readmits the hosts left out)."""
     _require_admin(user)
     _apply(False, user)
+    return _status(user)
+
+
+@router.post(
+    "/security/post-quantum/refused/clear", dependencies=[Depends(JWTBearer())]
+)
+def clear_refused(user: str = Depends(get_current_user)) -> PostQuantumStatus:
+    """Forget the recorded refused classical connections (dealt with)."""
+    _require_admin(user)
+    try:
+        pq_refusals.clear()
+    except OSError as error:
+        logger.error("Post-quantum: could not clear %s: %s", pq_refusals.path(), error)
+        raise _refuse(
+            500,
+            "refused_not_cleared",
+            _("SysManage could not clear the list of refused connections."),
+        ) from error
+    logger.info("Post-quantum: %s cleared the refused classical connections", user)
     return _status(user)
 
 

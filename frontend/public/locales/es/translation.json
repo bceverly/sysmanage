@@ -7303,7 +7303,10 @@
       "readyTitle": "Todos los hosts usan intercambio de claves poscuántico",
       "serverText": "Su nginx usa {{library}}, así que cada conexión usa intercambio de claves clásico, que un futuro ordenador cuántico podría descifrar a partir del tráfico grabado. Actualice el sistema operativo del servidor o nginx a uno con OpenSSL 3.5 o posterior (o LibreSSL 4.3 o posterior).",
       "serverTitle": "Este servidor no puede ofrecer intercambio de claves poscuántico",
-      "showHosts": "Mostrar hosts"
+      "showHosts": "Mostrar hosts",
+      "refusedAction": "Revisar",
+      "refusedTitle": "Se rechazaron conexiones clásicas",
+      "refusedText": "Algunos agentes intentaron conectarse con intercambio de claves clásico y se rechazaron: {{refused}} en los últimos 7 días. Revíselos: uno que no reconozca puede ser una amenaza."
     },
     "card": {
       "adminOnly": "Solo un administrador puede cambiar esta configuración.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 o posterior",
       "safari": "Apple Safari 26 o posterior (macOS, iOS y iPadOS 26)",
       "next": "Actualice su navegador o cambie a uno de estos y, después, vuelva a abrir la dirección de este servidor."
+    },
+    "refused": {
+      "clear": "Vaciar la lista",
+      "title": "Conexiones clásicas rechazadas",
+      "text": "Estos agentes intentaron conectarse con intercambio de claves clásico en los últimos 7 días y se rechazaron. Trate como una amenaza a cualquiera que no reconozca. Para un host que conozca, como un portátil que estuvo fuera, permita las conexiones clásicas, actualice su agente y luego vuelva a rechazar las conexiones clásicas.",
+      "noName": "sin nombre",
+      "known": "host conocido",
+      "unverified": "no es un host verificado",
+      "lastSeen": "último intento {{when}}",
+      "attempts": "intentos: {{attempts}}"
     }
   }
 }

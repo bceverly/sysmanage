@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-10 02:57-0500\n"
+"POT-Creation-Date: 2026-12-10 08:35-0500\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -711,7 +711,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "缺少request_id在安裝完成中"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:967 backend/api/packages.py:486
+#: backend/api/agent.py:973 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "未找到安裝請求：%s"
@@ -1139,12 +1139,12 @@ msgstr "連線失敗 - Graylog 伺服器可能已關閉或無法存取"
 msgid "Unexpected error checking Graylog health"
 msgstr "檢查 Graylog 健康狀態時發生意外錯誤"
 
-#: backend/api/post_quantum_settings.py:124
+#: backend/api/post_quantum_settings.py:141
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr "只有管理員可以變更 SysManage 處理傳統連線的方式。"
 
-#: backend/api/post_quantum_settings.py:140
+#: backend/api/post_quantum_settings.py:157
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
@@ -1153,7 +1153,7 @@ msgstr ""
 "SysManage 無法寫入 %s，因此 nginx 無法執行此設定。請確認 SysManage 服務可以寫"
 "入該目錄。"
 
-#: backend/api/post_quantum_settings.py:167
+#: backend/api/post_quantum_settings.py:184
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum "
 "key exchange yet, so connections to it stay classical and post-quantum "
@@ -1164,7 +1164,7 @@ msgstr ""
 "保持古典的，無法要求使用後量子密鑰交換。直到驗證模組包含ML-KEM，FIPS模式和後"
 "量子密鑰交換都無法同時啟用。"
 
-#: backend/api/post_quantum_settings.py:171
+#: backend/api/post_quantum_settings.py:188
 msgid ""
 "To allow it anyway, set security.post_quantum_in_fips: true in "
 "sysmanage.yaml and restart SysManage. Connections that use post-quantum key "
@@ -1173,7 +1173,7 @@ msgstr ""
 "如仍要允許，請在 sysmanage.yaml 中設定 security.post_quantum_in_fips: true，"
 "然後重新啟動 SysManage。此後，使用後量子金鑰交換的連線將位於 FIPS 邊界之外。"
 
-#: backend/api/post_quantum_settings.py:185
+#: backend/api/post_quantum_settings.py:202
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1183,7 +1183,7 @@ msgstr ""
 "此伺服器的 nginx 使用 %s，無法提供後量子金鑰交換。請先將伺服器的作業系統或 "
 "nginx 升級到使用 OpenSSL 3.5 或更新版本（或 LibreSSL 4.3 或更新版本）的版本。"
 
-#: backend/api/post_quantum_settings.py:195
+#: backend/api/post_quantum_settings.py:212
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
@@ -1192,7 +1192,7 @@ msgstr ""
 "尚無主機使用後量子金鑰交換進行連線，因此 SysManage 無法判斷此伺服器是否提供此"
 "功能。請先升級一個代理程式並等待其回報。"
 
-#: backend/api/post_quantum_settings.py:205
+#: backend/api/post_quantum_settings.py:222
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
@@ -1202,17 +1202,21 @@ msgstr ""
 "%d 台主機仍使用傳統金鑰交換進行連線或未回報。現在拒絕傳統連線會使它們中斷，直"
 "到手動升級其代理程式為止。"
 
-#: backend/api/post_quantum_settings.py:212
+#: backend/api/post_quantum_settings.py:229
 #, python-format
 msgid ""
 "%d host(s) back up through restate-proxy with a restate older than 5.3.0.0, "
 "which offers no post-quantum key exchange. Their backups stop until restate "
 "is upgraded."
 msgstr ""
-"%d 台主機透過 restate-proxy 進行備份，所用的 restate 早於 5.3.0.0，不提供後量子金鑰交換。在升級 restate "
-"之前，它們的備份會停止。"
+"%d 台主機透過 restate-proxy 進行備份，所用的 restate 早於 5.3.0.0，不提供後量"
+"子金鑰交換。在升級 restate 之前，它們的備份會停止。"
 
-#: backend/api/post_quantum_settings.py:248
+#: backend/api/post_quantum_settings.py:264
+msgid "SysManage could not clear the list of refused connections."
+msgstr "SysManage 無法清除被拒絕連線的清單。"
+
+#: backend/api/post_quantum_settings.py:284
 msgid ""
 "This server cannot run the post-quantum channel: its crypto library has no "
 "ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
@@ -1221,13 +1225,13 @@ msgstr ""
 "本伺服器無法執行後量子通道：其加密函式庫缺少 ML-KEM 或 ML-DSA，或其 ML-DSA 身"
 "分金鑰遺失。代理程式將完全無法連線。"
 
-#: backend/api/post_quantum_settings.py:257
+#: backend/api/post_quantum_settings.py:293
 msgid ""
 "No host has connected through the post-quantum channel yet. Upgrade an agent "
 "and wait for it to connect first."
 msgstr "尚無主機透過後量子通道連線。請先升級一個代理程式，並等待它連線。"
 
-#: backend/api/post_quantum_settings.py:266
+#: backend/api/post_quantum_settings.py:302
 #, python-format
 msgid ""
 "%d host(s) do not connect through the post-quantum channel yet. Requiring it "
@@ -1236,7 +1240,7 @@ msgstr ""
 "有 %d 台主機尚未透過後量子通道連線。現在強制要求此通道會切斷它們的連線，直到"
 "其代理程式以手動方式升級。"
 
-#: backend/api/post_quantum_settings.py:294
+#: backend/api/post_quantum_settings.py:330
 #, python-format
 msgid ""
 "SysManage could not write %s. Check that the SysManage service can write to "
@@ -3135,7 +3139,7 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr "代理工作階段遭拒絕：用戶端憑證 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:856
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:862
 msgid "Host registration pending approval"
 msgstr "主機註冊待批准"
 
@@ -4059,40 +4063,40 @@ msgstr "已變更清理策略"
 msgid "Cleanup policy deleted"
 msgstr "已刪除清理策略"
 
-#: backend/api/host.py:234
+#: backend/api/host.py:235
 msgid "Permission denied: DELETE_HOST role required"
 msgstr "權限被拒絕：需要 DELETE_HOST 角色"
 
-#: backend/api/host.py:298
+#: backend/api/host.py:299
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr "權限 denied: VIEW_HOST_DETAILS 角色所需"
 
-#: backend/api/host.py:688
+#: backend/api/host.py:689
 msgid "Host already exists"
 msgstr "主機已存在"
 
-#: backend/api/host.py:799
+#: backend/api/host.py:798
 msgid "Registration absorbed: host was recently deleted"
 msgstr "註冊被吸收：主機最近已被刪除"
 
-#: backend/api/host.py:880
+#: backend/api/host.py:879
 #, python-format
 msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "主機 '%(fqdn)s' 通過入網令牌加入租戶 %(tenant_id)s"
 
-#: backend/api/agent_poll.py:120
+#: backend/api/agent_poll.py:142
 msgid "Missing agent connection token"
 msgstr "缺少代理連接令牌"
 
-#: backend/api/agent_poll.py:141
+#: backend/api/agent_poll.py:163
 msgid "Invalid or expired connection token"
 msgstr "無效或已過期的連接令牌"
 
-#: backend/api/agent_poll.py:174
+#: backend/api/agent_poll.py:196
 msgid "Host authentication failed for this poll"
 msgstr "此次輪詢的主機驗證失敗"
 
-#: backend/api/agent_poll.py:212
+#: backend/api/agent_poll.py:234
 msgid "Tenant routing is temporarily unavailable"
 msgstr "租戶路由暫時無法使用"
 
@@ -5075,80 +5079,80 @@ msgstr "找不到執行"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "已確認 %s 上的自動更新執行"
 
-#: backend/api/agent.py:104
+#: backend/api/agent.py:112
 msgid "Rate limit exceeded"
 msgstr "超出速率限制"
 
-#: backend/api/agent.py:142
+#: backend/api/agent.py:151
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "來自 %s 的 Agent WebSocket 連接嘗試未帶令牌"
 
-#: backend/api/agent.py:150
+#: backend/api/agent.py:159
 msgid "Authentication token required"
 msgstr "需要認證權杖"
 
-#: backend/api/agent.py:172
+#: backend/api/agent.py:181
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "來自 %s 的 Agent WebSocket 身份驗證失敗"
 
-#: backend/api/agent.py:179
+#: backend/api/agent.py:188
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "認證失敗：%s"
 
-#: backend/api/agent.py:371
+#: backend/api/agent.py:377
 msgid "Message failed security validation"
 msgstr "訊息安全驗證失敗"
 
-#: backend/api/agent.py:415
+#: backend/api/agent.py:421
 msgid "Message must be valid JSON"
 msgstr "訊息必須是有效的JSON"
 
-#: backend/api/agent.py:730
+#: backend/api/agent.py:736
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent 消息驗證失敗：缺少 hostname 和 host_id"
 
-#: backend/api/agent.py:749
+#: backend/api/agent.py:755
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "來自未註冊主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:766
+#: backend/api/agent.py:772
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "來自未批准主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:798
+#: backend/api/agent.py:804
 msgid "Message must include hostname or host_id for host validation"
 msgstr "消息必須包含主機名或host_id以進行主機驗證"
 
-#: backend/api/agent.py:816
+#: backend/api/agent.py:822
 msgid "Host ID no longer valid - please re-register"
 msgstr "主機 ID 已不再有效 - 請重新註冊"
 
-#: backend/api/agent.py:828
+#: backend/api/agent.py:834
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "主機 ID 和主機名不匹配 - 請重新註冊"
 
-#: backend/api/agent.py:845
+#: backend/api/agent.py:851
 msgid "Host must register before sending inventory data"
 msgstr "主機必須先註冊才能發送存貨數據"
 
-#: backend/api/agent.py:922
+#: backend/api/agent.py:928
 msgid "Missing or invalid authorization header"
 msgstr "缺少或無效的授權頭信息"
 
-#: backend/api/agent.py:954
+#: backend/api/agent.py:960
 msgid "Invalid host authentication"
 msgstr "主機驗證無效"
 
-#: backend/api/agent.py:987 backend/api/packages.py:498
+#: backend/api/agent.py:993 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "安裝完成記錄"
 
-#: backend/api/agent.py:993 backend/api/error_constants.py:193
+#: backend/api/agent.py:999 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "內部伺服器錯誤"
 

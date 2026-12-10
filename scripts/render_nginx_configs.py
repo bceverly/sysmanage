@@ -518,7 +518,7 @@ fi"""
 #   - The requirement is the flag file the server writes when an admin turns
 #     on "Refuse classical connections" -- checked per request, so turning it
 #     on or off needs no reload.  With it on, an agent path over a classical
-#     connection is refused with 426.
+#     connection is refused with 426 by the server, which records the attempt.
 #   - Turning the requirement ON is refused from a classical browser, so an
 #     admin cannot lock themselves out (turning it off is always allowed).
 # nginx prints a hybrid group by name where its OpenSSL can, else by codepoint.
@@ -538,7 +538,10 @@ PQ_SNIPPET = (
     'set $sysmanage_pq_pass "";',
     'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }',
     'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";',
-    'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\\n"; }',
+    # Refused agents go to the server, which records who tried and answers 426
+    # (backend/api/agent_pq_refused.py), so the admin sees them; the trailing
+    # "?" drops the original query string (a token in a WebSocket URL).
+    'if ($sysmanage_pq_gate = "rca") { rewrite ^ /api/agent/pq-refused?path=$uri? last; }',
     # A browser gets the page in its first language (frontend/public/pq-browser,
     # scripts/render_pq_browser_pages.py); a redirect, so no cache stores the
     # page under the app's own addresses.
@@ -643,6 +646,60 @@ def inject_preflight(platform: str, check: bool) -> str:
         return ""
     if check:
         return f"{script.relative_to(REPO)}: TLS preflight is stale"
+    script.write_text(updated, encoding="utf-8")
+    return ""
+
+
+# Windows and OpenBSD have no package post-install script that writes the
+# post-quantum snippet, so it is generated into the script that does run as
+# administrator there: install-nginx.ps1 (every install and upgrade) and the
+# OpenBSD rc script's rc_pre (every start, so after every upgrade).
+PQ_BEGIN = (
+    "# BEGIN GENERATED POST-QUANTUM SNIPPET - edit scripts/render_nginx_configs.py"
+)
+PQ_END = "# END GENERATED POST-QUANTUM SNIPPET"
+PQ_SCRIPTS = {
+    "windows": REPO / "installer" / "windows" / "install-nginx.ps1",
+    "openbsd": REPO / "installer" / "openbsd" / "files" / "sysmanage.rc",
+}
+
+
+def pq_block(platform: str, indent: str) -> str:
+    """The snippet's lines as a PowerShell array or a shell function."""
+    flag = pq_flag(platform)
+    lines = [line.replace("@PQ_FLAG@", flag) for line in PQ_SNIPPET]
+    for line in lines:
+        if "'" in line:
+            raise SystemExit(f"ERROR: a quote in the post-quantum snippet: {line!r}")
+    if platform == "windows":
+        body = ["$PqSnippetLines = @("] + [f"    '{line}'" for line in lines] + [")"]
+    else:
+        body = ["sysmanage_pq_snippet() {", "\tprintf '%s\\n' \\"]
+        body += [f"\t    '{line}' \\" for line in lines[:-1]]
+        body += [f"\t    '{lines[-1]}'", "}"]
+    out = [f"{indent}{PQ_BEGIN}"] + [f"{indent}{line}" for line in body]
+    return "\n".join(out + [f"{indent}{PQ_END}"]) + "\n"
+
+
+def inject_pq(platform: str, check: bool) -> str:
+    """Refresh the generated post-quantum snippet in a Windows/OpenBSD script."""
+    script = PQ_SCRIPTS.get(platform)
+    if script is None or not script.is_file():
+        return ""
+    text = script.read_text(encoding="utf-8")
+    if PQ_BEGIN not in text:
+        return f"{script.relative_to(REPO)}: post-quantum snippet markers missing"
+    start = text.index(PQ_BEGIN)
+    line_start = text.rfind("\n", 0, start) + 1
+    indent = text[line_start:start]
+    end = text.index(PQ_END, start) + len(PQ_END)
+    end_of_line = text.find("\n", end)
+    end_of_line = len(text) if end_of_line == -1 else end_of_line + 1
+    updated = text[:line_start] + pq_block(platform, indent) + text[end_of_line:]
+    if updated == text:
+        return ""
+    if check:
+        return f"{script.relative_to(REPO)}: post-quantum snippet is stale"
     script.write_text(updated, encoding="utf-8")
     return ""
 
@@ -810,7 +867,7 @@ def main() -> int:
             message_target.write_text(message, encoding="utf-8")
             written.append(str(message_target.relative_to(REPO)))
 
-        for injector in (inject_message, inject_preflight):
+        for injector in (inject_message, inject_preflight, inject_pq):
             problem = injector(platform, args.check)
             if problem:
                 problems.append(problem)

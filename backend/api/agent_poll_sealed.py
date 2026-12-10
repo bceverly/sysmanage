@@ -15,7 +15,8 @@ messages nor the credentials.  Once opened, the poll goes through exactly the
 same checks and queue work as a plain one (agent_poll.serve_poll).
 
 ``POST /api/agent/sealed`` does the same for the agent REST calls that
-return secrets -- a backup run's keys, cloud passwords and credentials --
+carry or return secrets -- registration (the host token), the connection
+token (/api/agent/auth), a backup run's keys, cloud passwords and credentials --
 dispatching an opened call to the very handler its plain path reaches, from a
 fixed list (SEALED_ROUTES), and sealing that handler's status and body.
 
@@ -31,11 +32,18 @@ import json
 from typing import Any, Dict
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from backend.api import agent_backup_key, agent_cloud_backup, agent_offsite
+from backend.api import (
+    agent,
+    agent_backup_key,
+    agent_cloud_backup,
+    agent_offsite,
+    host,
+)
 from backend.api.agent_poll import SEALED_CALL, PollRequest, serve_poll
 from backend.persistence.db import get_db
 from backend.security import poll_keys, pq_channel, pq_poll
@@ -120,48 +128,73 @@ def agent_poll_sealed(
     return reply.seal(response.model_dump_json())
 
 
-# The agent REST calls that may travel sealed: path -> (handler, body model).
-# Only these; the path inside a sealed call cannot reach anything else.
+def _credentialed(handler, model):
+    """A handler that takes the agent's credentials and a JSON body."""
+
+    def run(request, inner, db):
+        return handler(
+            request=request,
+            payload=model(**inner["body"]),
+            authorization=inner.get("authorization"),
+            x_host_token=inner.get("host_token"),
+            db=db,
+        )
+
+    return run
+
+
+def _auth(request, inner, _db):
+    """/api/agent/auth: what the plain call sends as headers travels inside."""
+    headers = inner.get("headers") or {}
+    return agent.issue_connection_token(
+        request,
+        headers.get("x-agent-hostname"),
+        headers.get("x-host-id"),
+        headers.get("x-host-token"),
+    )
+
+
+def _register(_request, inner, _db):
+    """/api/host/register: no credentials yet; the reply holds the host token."""
+    return host.register_host(host.HostRegistration(**inner["body"]))
+
+
+# The agent REST calls that may travel sealed: path -> runner.  Only these;
+# the path inside a sealed call cannot reach anything else.
 SEALED_ROUTES = {
-    "/api/agent/backup-key": (
-        agent_backup_key.agent_backup_key,
-        agent_backup_key.KeyRequest,
+    "/api/agent/auth": _auth,
+    "/api/host/register": _register,
+    "/api/agent/backup-key": _credentialed(
+        agent_backup_key.agent_backup_key, agent_backup_key.KeyRequest
     ),
-    "/api/agent/cloud-backup-secret": (
-        agent_cloud_backup.agent_cloud_backup_secret,
-        agent_cloud_backup.SecretRequest,
+    "/api/agent/cloud-backup-secret": _credentialed(
+        agent_cloud_backup.agent_cloud_backup_secret, agent_cloud_backup.SecretRequest
     ),
-    "/api/agent/cloud-backup-code": (
-        agent_cloud_backup.agent_cloud_backup_code,
-        agent_cloud_backup.RunRequest,
+    "/api/agent/cloud-backup-code": _credentialed(
+        agent_cloud_backup.agent_cloud_backup_code, agent_cloud_backup.RunRequest
     ),
-    "/api/agent/offsite-cloud-secret": (
-        agent_offsite.agent_offsite_cloud_secret,
-        agent_cloud_backup.RunRequest,
+    "/api/agent/offsite-cloud-secret": _credentialed(
+        agent_offsite.agent_offsite_cloud_secret, agent_cloud_backup.RunRequest
     ),
 }
 
 
 def _dispatch(request: Request, inner: Dict[str, Any], db: Session):
     """``(status, body)`` of the handler an opened sealed call names."""
-    handler, model = SEALED_ROUTES[inner["path"]]
-    payload = model(**inner["body"])
     token = SEALED_CALL.set(True)
     try:
-        response = handler(
-            request=request,
-            payload=payload,
-            authorization=inner.get("authorization"),
-            x_host_token=inner.get("host_token"),
-            db=db,
-        )
+        response = SEALED_ROUTES[inner["path"]](request, inner, db)
     except HTTPException as error:
         return error.status_code, {"detail": error.detail}
+    except ValidationError as error:
+        # The body inside the seal failed its model, as a plain call's would.
+        return 422, {"detail": json.loads(error.json(include_url=False))}
     finally:
         SEALED_CALL.reset(token)
     if isinstance(response, JSONResponse):
         return response.status_code, json.loads(bytes(response.body))
-    return 200, response
+    # As FastAPI would encode it for the plain call (UUIDs, datetimes, models).
+    return 200, jsonable_encoder(response)
 
 
 @router.post("/agent/sealed")

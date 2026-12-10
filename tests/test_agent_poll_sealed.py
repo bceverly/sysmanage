@@ -12,10 +12,12 @@ WebSocket upgrade would be the way round the channel.
 
 # pylint: disable=redefined-outer-name,protected-access
 
+import asyncio
 import json
+import os
 import time
 import uuid
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastapi import FastAPI
@@ -108,7 +110,9 @@ def test_the_key_is_stored_privately_and_reused(client, tmp_path):
     first = _published(client).kid
     assert _published(client).kid == first
     path = tmp_path / poll_keys.KEY_FILE
-    assert path.stat().st_mode & 0o777 == 0o600
+    assert path.exists()
+    if os.name != "nt":  # Windows has no POSIX file modes
+        assert path.stat().st_mode & 0o777 == 0o600
 
 
 def test_a_sealed_poll_is_served_and_answered_sealed(client):
@@ -225,7 +229,9 @@ def test_a_sealed_call_reaches_its_handler_and_is_answered_sealed(client):
 
     route = (
         "/api/agent/backup-key",
-        (fake_handler, agent_poll_sealed.agent_backup_key.KeyRequest),
+        agent_poll_sealed._credentialed(
+            fake_handler, agent_poll_sealed.agent_backup_key.KeyRequest
+        ),
     )
     call = _sealed_call(client, route[0], {"host_id": HOST, "run_id": "r1"})
     with patch.dict(agent_poll_sealed.SEALED_ROUTES, dict([route])), patch.object(
@@ -249,9 +255,8 @@ def test_a_handlers_refusal_comes_back_sealed(client):
         raise agent_poll_sealed.HTTPException(status_code=403, detail="not yours")
 
     route = {
-        "/api/agent/backup-key": (
-            refusing,
-            agent_poll_sealed.agent_backup_key.KeyRequest,
+        "/api/agent/backup-key": agent_poll_sealed._credentialed(
+            refusing, agent_poll_sealed.agent_backup_key.KeyRequest
         )
     }
     call = _sealed_call(
@@ -289,8 +294,13 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
         (agent_cloud_backup.agent_cloud_backup_code, agent_cloud_backup.RunRequest),
         (agent_offsite.agent_offsite_cloud_secret, agent_cloud_backup.RunRequest),
     ]
-    assert {c[0] for c in calls} == {
-        h for h, _m in agent_poll_sealed.SEALED_ROUTES.values()
+    assert set(agent_poll_sealed.SEALED_ROUTES) == {
+        "/api/agent/auth",
+        "/api/host/register",
+        "/api/agent/backup-key",
+        "/api/agent/cloud-backup-secret",
+        "/api/agent/cloud-backup-code",
+        "/api/agent/offsite-cloud-secret",
     }
     with patch.object(agent_poll.pq_link, "required", return_value=True):
         for handler, _model in calls:
@@ -298,3 +308,101 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
                 handler(request=None, payload=None, authorization=None,
                         x_host_token=None, db=None)  # fmt: skip
             assert refused.value.status_code == 426
+
+
+def test_registration_and_auth_refuse_plain_calls_once_required():
+    with patch.object(agent_poll.pq_link, "required", return_value=True):
+        with pytest.raises(agent_poll_sealed.HTTPException) as refused:
+            asyncio.run(agent_poll_sealed.agent.authenticate_agent(MagicMock()))
+        assert refused.value.status_code == 426
+        with pytest.raises(agent_poll_sealed.HTTPException) as refused:
+            agent_poll_sealed.host.register_host(
+                agent_poll_sealed.host.HostRegistration.model_construct()
+            )
+        assert refused.value.status_code == 426
+
+
+# ------------------------------------------- registration and connection token
+
+
+def _opened(call, response):
+    assert response.status_code == 200
+    return json.loads(call.open_reply(response.json()))
+
+
+def test_a_sealed_auth_reads_its_headers_from_inside_the_seal(client):
+    auth = agent_poll_sealed.agent
+    inner = {
+        "path": "/api/agent/auth",
+        "headers": {
+            "x-agent-hostname": "a.example",
+            "x-host-id": HOST,
+            "x-host-token": SECRET,
+        },
+        "body": {},
+    }
+    call = pq_poll.SealedPoll(_published(client), json.dumps(inner))
+    with patch.object(
+        auth, "verified_host_id", return_value=HOST
+    ) as verified, patch.object(auth, "websocket_security") as security, patch.object(
+        agent_poll.pq_link, "required", return_value=True
+    ):
+        security.is_connection_rate_limited.return_value = False
+        security.generate_connection_token.return_value = "CONNECTION-TOKEN"
+        response = client.post("/api/agent/sealed", json=call.envelope)
+    assert "CONNECTION-TOKEN" not in response.text
+    opened = _opened(call, response)
+    assert opened["status"] == 200
+    assert opened["body"]["connection_token"] == "CONNECTION-TOKEN"
+    # This server takes the token inside the channel, not in the URL.
+    assert opened["body"]["pq_channel_token"] == 1
+    verified.assert_called_once_with(HOST, SECRET)
+    security.record_connection_attempt.assert_called_once_with(f"host:{HOST}")
+    assert security.generate_connection_token.call_args[0][0] == "a.example"
+
+
+def test_a_sealed_auth_rate_limit_keeps_its_wait(client):
+    auth = agent_poll_sealed.agent
+    inner = {"path": "/api/agent/auth", "headers": {}, "body": {}}
+    call = pq_poll.SealedPoll(_published(client), json.dumps(inner))
+    with patch.object(auth, "websocket_security") as security:
+        security.is_connection_rate_limited.return_value = True
+        security.retry_after.return_value = 42
+        opened = _opened(call, client.post("/api/agent/sealed", json=call.envelope))
+    assert opened["status"] == 429
+    assert opened["body"]["retry_after"] == 42
+
+
+def test_a_sealed_registration_returns_the_host_token_sealed(client):
+    seen = {}
+
+    def register(data):
+        seen["data"] = data
+        seen["sealed"] = agent_poll.SEALED_CALL.get()
+        return {"id": uuid.UUID(HOST), "host_token": "NEW-HOST-TOKEN"}
+
+    body = {"hostname": "new.example", "fqdn": "new.example", "active": True}
+    call = pq_poll.SealedPoll(
+        _published(client),
+        json.dumps({"path": "/api/host/register", "body": body}),
+    )
+    with patch.object(agent_poll_sealed.host, "register_host", register):
+        response = client.post("/api/agent/sealed", json=call.envelope)
+    assert "NEW-HOST-TOKEN" not in response.text
+    opened = _opened(call, response)
+    assert opened == {
+        "status": 200,
+        "body": {"id": HOST, "host_token": "NEW-HOST-TOKEN"},
+    }
+    assert seen["data"].fqdn == "new.example"
+    assert seen["sealed"] is True
+
+
+def test_a_sealed_body_that_fails_its_model_answers_422_sealed(client):
+    call = pq_poll.SealedPoll(
+        _published(client),
+        json.dumps({"path": "/api/host/register", "body": {"fqdn": "x"}}),
+    )
+    opened = _opened(call, client.post("/api/agent/sealed", json=call.envelope))
+    assert opened["status"] == 422
+    assert any("hostname" in item["loc"] for item in opened["body"]["detail"])

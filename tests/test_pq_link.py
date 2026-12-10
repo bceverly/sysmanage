@@ -216,3 +216,94 @@ def test_a_send_gives_up_when_the_handshake_never_finishes(monkeypatch):
     connection.channel_ready.clear()
     assert asyncio.run(connection.send_message({"message_type": "x"})) is False
     assert connection.websocket.sent == []
+
+
+# ------------------------------------------- the connection token in the channel
+
+
+class TokenAgent(AgentSide):
+    """An agent that left ``?token=`` out and sends it as its first sealed
+    message (or ``first`` instead, to test what the server refuses)."""
+
+    def __init__(self, first):
+        super().__init__()
+        self.first = first
+
+    async def send_text(self, text):
+        await super().send_text(text)
+        if '"server_finish"' in text and self.first is not None:
+            self.incoming.put_nowait(self.session.seal(self.first))
+
+
+def _checker(seen):
+    def check(token):
+        seen.append(token)
+        if token == "good-token":
+            return True, "conn-7", "Token valid"
+        return False, None, "Invalid token signature"
+
+    return check
+
+
+def _token_message(token):
+    return json.dumps({"message_type": pq_link.TOKEN_MESSAGE, "token": token})
+
+
+def test_a_token_inside_the_channel_is_checked_and_accepted():
+    seen = []
+    agent = TokenAgent(_token_message("good-token"))
+    connection = _connection(agent)
+    assert asyncio.run(pq_link.open_channel(connection, _checker(seen))) == (
+        None,
+        None,
+    )
+    assert seen == ["good-token"]
+    assert connection.pq_channel is True
+    # The token only ever crossed the wire sealed.
+    assert not any("good-token" in frame for frame in agent.sent)
+
+
+@pytest.mark.parametrize(
+    "first,match",
+    [
+        (_token_message("forged"), "connection token refused"),
+        ('{"message_type": "heartbeat"}', "not its connection token"),
+        ("not json", "sent no connection token"),
+    ],
+)
+def test_a_bad_or_missing_token_inside_the_channel_is_refused(first, match):
+    connection = _connection(TokenAgent(first))
+    with pytest.raises(pq_link.TokenRefused, match=match) as refused:
+        asyncio.run(pq_link.open_channel(connection, _checker([])))
+    assert pq_link.close_code(refused.value) == pq_link.CLOSE_TOKEN_REFUSED
+
+
+def test_a_silent_agent_without_a_url_token_times_out(monkeypatch):
+    monkeypatch.setattr(pq_link, "HANDSHAKE_TIMEOUT_SECONDS", 0.05)
+    connection = _connection(TokenAgent(None))
+    with pytest.raises(pq_link.TokenRefused, match="sent no connection token"):
+        asyncio.run(pq_link.open_channel(connection, _checker([])))
+
+
+def test_no_url_token_and_no_channel_is_refused():
+    connection = _connection(FakeSocket(['{"message_type": "system_info"}']))
+    with pytest.raises(pq_channel.ChannelError, match="no connection token") as error:
+        asyncio.run(pq_link.open_channel(connection, _checker([])))
+    assert pq_link.close_code(error.value) == pq_link.CLOSE_CHANNEL_FAILED
+
+
+def test_a_url_token_agent_still_connects_plain_without_a_checker():
+    connection = _connection(FakeSocket(['{"message_type": "system_info"}']))
+    first, _at = asyncio.run(pq_link.open_channel(connection, None))
+    assert first == '{"message_type": "system_info"}'
+
+
+def test_the_checker_validates_against_the_client_address(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        pq_link.websocket_security,
+        "validate_connection_token",
+        lambda token, host: calls.append((token, host)) or (True, "c", ""),
+    )
+    assert pq_link.token_check("198.51.100.4")("t")[0] is True
+    assert calls == [("t", "198.51.100.4")]

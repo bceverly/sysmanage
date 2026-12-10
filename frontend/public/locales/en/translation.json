@@ -7303,7 +7303,10 @@
       "readyTitle": "Every host uses post-quantum key exchange",
       "serverText": "Its nginx uses {{library}}, so every connection uses classical key exchange, which a future quantum computer could decrypt from recorded traffic. Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or later (or LibreSSL 4.3 or later).",
       "serverTitle": "This server cannot offer post-quantum key exchange",
-      "showHosts": "Show hosts"
+      "showHosts": "Show hosts",
+      "refusedAction": "Review",
+      "refusedTitle": "Classical connections were refused",
+      "refusedText": "Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat."
     },
     "card": {
       "adminOnly": "Only an administrator can change this setting.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 or later",
       "safari": "Apple Safari 26 or later (macOS, iOS and iPadOS 26)",
       "next": "Update your browser or switch to one of these, then open this server's address again."
+    },
+    "refused": {
+      "clear": "Clear the list",
+      "title": "Classical connections refused",
+      "text": "These agents tried to connect with classical key exchange in the last 7 days and were refused. Treat one you do not recognize as a threat. For a host you know, such as a laptop that was away, allow classical connections, upgrade its agent, then refuse classical connections again.",
+      "noName": "no name given",
+      "known": "known host",
+      "unverified": "not a verified host",
+      "lastSeen": "last tried {{when}}",
+      "attempts": "attempts: {{attempts}}"
     }
   }
 }

@@ -11,6 +11,11 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 # Disable debug package generation (no debug symbols in Python bytecode)
 %global debug_package %{nil}
 %global _enable_debug_package 0
+# No /usr/lib/.build-id links: the bundled virtualenv carries the same PyPI
+# wheels (aiohttp, frozenlist, bcrypt ...) as the agent package, so both
+# claimed the same build-id paths and the second package refused to install
+# beside the first (server + agent on one EL9 host, found 2026-12-10).
+%global _build_id_links none
 %global __os_install_post /usr/lib/rpm/brp-compress %{nil}
 
 # Disable automatic Python dependency generation
@@ -226,6 +231,16 @@ chmod 755 /var/lib/sysmanage
 chmod 755 /var/log/sysmanage
 chmod 750 /etc/sysmanage
 
+# SELinux (enforcing by default on EL, and on openSUSE Tumbleweed): nginx
+# may not connect to the backend on 127.0.0.1:8080 (http_cache_port_t), so
+# every page and agent call was a 502 on a fresh install (Rocky 9.9 lab,
+# 2026-12-10).  httpd_can_network_relay is the boolean meant for a reverse
+# proxy; it allows only the HTTP port types, not any port.
+if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; then
+    setsebool -P httpd_can_network_relay 1 || \
+        echo "WARNING: could not set the SELinux boolean httpd_can_network_relay; nginx cannot reach SysManage until it is set: setsebool -P httpd_can_network_relay 1"
+fi
+
 # Note: The virtualenv is already installed in %install
 # We don't need to recreate it here
 # The venv paths have been fixed during build to point to /opt/sysmanage
@@ -305,7 +320,7 @@ if [ "$sm_have_nginx" = 1 ]; then
         'set $sysmanage_pq_pass "";' \
         'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }' \
         'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";' \
-        'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\n"; }' \
+        'if ($sysmanage_pq_gate = "rca") { rewrite ^ /api/agent/pq-refused?path=$uri? last; }' \
         'set $sysmanage_pq_lang "en";' \
         'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }' \
         'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }' \

@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { keyExchangeStatus } from './hostsColumns';
+import PostQuantumRefusals from './PostQuantumRefusals';
 import {
     PostQuantumHost, PostQuantumView, isPostQuantumGroup, postQuantumService,
 } from '../Services/postQuantum';
@@ -202,6 +203,12 @@ const PostQuantumCard: React.FC = () => {
                         </List>
                     </Box>
                 )}
+                <PostQuantumRefusals
+                    refused={status.refused ?? []}
+                    canChange={status.can_change}
+                    saving={saving}
+                    onClear={() => void change(() => postQuantumService.clearRefused())}
+                />
                 {status.required && status.left_out.length > 0 && (
                     <Box sx={{ mt: 2 }}>
                         <Typography variant="body2">{t('postQuantum.card.leftOut', 'Left out when classical connections were refused. They look down until their agents are upgraded by hand; allowing classical connections again readmits them:')}</Typography>

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-10 02:57-0500\n"
+"POT-Creation-Date: 2026-12-10 08:35-0500\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -723,7 +723,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "installation_complete에서 request_id가 누락됨"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:967 backend/api/packages.py:486
+#: backend/api/agent.py:973 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "설정 요청을 찾을 수 없습니다: %s"
@@ -1160,12 +1160,12 @@ msgstr "연결 실패 - Graylog 서버가 다운되었거나 연결할 수 없�
 msgid "Unexpected error checking Graylog health"
 msgstr "Graylog 상태 확인 중 예기치 않은 오류 발생"
 
-#: backend/api/post_quantum_settings.py:124
+#: backend/api/post_quantum_settings.py:141
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr "SysManage가 고전적 연결을 처리하는 방식은 관리자만 변경할 수 있습니다."
 
-#: backend/api/post_quantum_settings.py:140
+#: backend/api/post_quantum_settings.py:157
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
@@ -1174,7 +1174,7 @@ msgstr ""
 "SysManage가 %s 파일을 쓰지 못해 nginx가 이 설정을 적용할 수 없습니다. "
 "SysManage 서비스가 해당 디렉터리에 쓸 수 있는지 확인하십시오."
 
-#: backend/api/post_quantum_settings.py:167
+#: backend/api/post_quantum_settings.py:184
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum "
 "key exchange yet, so connections to it stay classical and post-quantum "
@@ -1186,7 +1186,7 @@ msgstr ""
 "다. FIPS 모드와 양자 저항 키 교환은 동시에 활성화할 수 없습니다. 검증된 모듈"
 "에 ML-KEM이 포함될 때까지 말입니다."
 
-#: backend/api/post_quantum_settings.py:171
+#: backend/api/post_quantum_settings.py:188
 msgid ""
 "To allow it anyway, set security.post_quantum_in_fips: true in "
 "sysmanage.yaml and restart SysManage. Connections that use post-quantum key "
@@ -1196,7 +1196,7 @@ msgstr ""
 "정하고 SysManage를 다시 시작하십시오. 그러면 포스트 양자 키 교환을 사용하는 "
 "연결은 FIPS 경계 밖에 있게 됩니다."
 
-#: backend/api/post_quantum_settings.py:185
+#: backend/api/post_quantum_settings.py:202
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1207,7 +1207,7 @@ msgstr ""
 "다. 먼저 서버의 운영 체제나 nginx를 OpenSSL 3.5 이상(또는 LibreSSL 4.3 이상)"
 "을 사용하는 버전으로 업그레이드하십시오."
 
-#: backend/api/post_quantum_settings.py:195
+#: backend/api/post_quantum_settings.py:212
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
@@ -1217,7 +1217,7 @@ msgstr ""
 "제공하는지 알 수 없습니다. 먼저 에이전트를 업그레이드하고 보고될 때까지 기다"
 "리십시오."
 
-#: backend/api/post_quantum_settings.py:205
+#: backend/api/post_quantum_settings.py:222
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
@@ -1228,17 +1228,22 @@ msgstr ""
 "금 고전적 연결을 거부하면 에이전트를 수동으로 업그레이드할 때까지 이 호스트들"
 "의 연결이 끊어집니다."
 
-#: backend/api/post_quantum_settings.py:212
+#: backend/api/post_quantum_settings.py:229
 #, python-format
 msgid ""
 "%d host(s) back up through restate-proxy with a restate older than 5.3.0.0, "
 "which offers no post-quantum key exchange. Their backups stop until restate "
 "is upgraded."
 msgstr ""
-"호스트 %d대가 5.3.0.0보다 오래된 restate로 restate-proxy를 통해 백업하며, 이 restate는 포스트 양자 키 "
-"교환을 제공하지 않습니다. restate를 업그레이드할 때까지 이 호스트들의 백업이 중지됩니다."
+"호스트 %d대가 5.3.0.0보다 오래된 restate로 restate-proxy를 통해 백업하며, 이 "
+"restate는 포스트 양자 키 교환을 제공하지 않습니다. restate를 업그레이드할 때"
+"까지 이 호스트들의 백업이 중지됩니다."
 
-#: backend/api/post_quantum_settings.py:248
+#: backend/api/post_quantum_settings.py:264
+msgid "SysManage could not clear the list of refused connections."
+msgstr "SysManage가 거부된 연결 목록을 지우지 못했습니다."
+
+#: backend/api/post_quantum_settings.py:284
 msgid ""
 "This server cannot run the post-quantum channel: its crypto library has no "
 "ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
@@ -1248,7 +1253,7 @@ msgstr ""
 "또는 ML-DSA가 없거나 이 서버의 ML-DSA 식별 키가 없습니다. 에이전트가 전혀 연"
 "결할 수 없게 됩니다."
 
-#: backend/api/post_quantum_settings.py:257
+#: backend/api/post_quantum_settings.py:293
 msgid ""
 "No host has connected through the post-quantum channel yet. Upgrade an agent "
 "and wait for it to connect first."
@@ -1256,7 +1261,7 @@ msgstr ""
 "아직 포스트 양자 채널을 통해 연결한 호스트가 없습니다. 먼저 에이전트 하나를 "
 "업그레이드하고 연결될 때까지 기다리십시오."
 
-#: backend/api/post_quantum_settings.py:266
+#: backend/api/post_quantum_settings.py:302
 #, python-format
 msgid ""
 "%d host(s) do not connect through the post-quantum channel yet. Requiring it "
@@ -1266,7 +1271,7 @@ msgstr ""
 "로 설정하면 해당 에이전트를 수동으로 업그레이드할 때까지 이 호스트들은 차단됩"
 "니다."
 
-#: backend/api/post_quantum_settings.py:294
+#: backend/api/post_quantum_settings.py:330
 #, python-format
 msgid ""
 "SysManage could not write %s. Check that the SysManage service can write to "
@@ -3206,7 +3211,7 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr "에이전트 세션 거부됨: 클라이언트 인증서 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:856
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:862
 msgid "Host registration pending approval"
 msgstr "호스트 등록 승인 대기 중입니다."
 
@@ -4157,40 +4162,40 @@ msgstr "정리 정책이 변경되었습니다"
 msgid "Cleanup policy deleted"
 msgstr "정리 정책이 삭제되었습니다"
 
-#: backend/api/host.py:234
+#: backend/api/host.py:235
 msgid "Permission denied: DELETE_HOST role required"
 msgstr "퍼미션 denied: DELETE_HOST 역할 필요"
 
-#: backend/api/host.py:298
+#: backend/api/host.py:299
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr "퍼미션 denied: VIEW_HOST_DETAILS 역할 필요"
 
-#: backend/api/host.py:688
+#: backend/api/host.py:689
 msgid "Host already exists"
 msgstr "호스트가 이미 존재합니다"
 
-#: backend/api/host.py:799
+#: backend/api/host.py:798
 msgid "Registration absorbed: host was recently deleted"
 msgstr "등록 흡수: 호스트가 최근에 삭제되었습니다"
 
-#: backend/api/host.py:880
+#: backend/api/host.py:879
 #, python-format
 msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "'%(fqdn)s' 호스트가 '%(tenant_id)s' 테넌트로 등록됨 (등록 토큰 사용)"
 
-#: backend/api/agent_poll.py:120
+#: backend/api/agent_poll.py:142
 msgid "Missing agent connection token"
 msgstr "연결 토큰 누락"
 
-#: backend/api/agent_poll.py:141
+#: backend/api/agent_poll.py:163
 msgid "Invalid or expired connection token"
 msgstr "유효하지 않거나 만료된 연결 토큰"
 
-#: backend/api/agent_poll.py:174
+#: backend/api/agent_poll.py:196
 msgid "Host authentication failed for this poll"
 msgstr "이 폴링에 대한 호스트 인증에 실패했습니다"
 
-#: backend/api/agent_poll.py:212
+#: backend/api/agent_poll.py:234
 msgid "Tenant routing is temporarily unavailable"
 msgstr "테넌트 라우팅을 일시적으로 사용할 수 없습니다"
 
@@ -5208,81 +5213,81 @@ msgstr "실행을 찾을 수 없습니다"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "%s의 자동 업데이트 실행을 확인했습니다"
 
-#: backend/api/agent.py:104
+#: backend/api/agent.py:112
 msgid "Rate limit exceeded"
 msgstr "속도 제한 초과"
 
-#: backend/api/agent.py:142
+#: backend/api/agent.py:151
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "Agent WebSocket 연결이 토큰 없이 %s에서 시도되었습니다"
 
-#: backend/api/agent.py:150
+#: backend/api/agent.py:159
 msgid "Authentication token required"
 msgstr "인증 토큰이 필요합니다"
 
-#: backend/api/agent.py:172
+#: backend/api/agent.py:181
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "Agent WebSocket 인증이 %s에서 실패했습니다"
 
-#: backend/api/agent.py:179
+#: backend/api/agent.py:188
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "인증 실패: %s"
 
-#: backend/api/agent.py:371
+#: backend/api/agent.py:377
 msgid "Message failed security validation"
 msgstr "메시지 보안 검증 실패"
 
-#: backend/api/agent.py:415
+#: backend/api/agent.py:421
 msgid "Message must be valid JSON"
 msgstr "메시지는 유효한 JSON이어야 합니다"
 
-#: backend/api/agent.py:730
+#: backend/api/agent.py:736
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent 메시지 검증 실패: hostname 및 host_id 누락"
 
-#: backend/api/agent.py:749
+#: backend/api/agent.py:755
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "미등록 호스트에서의 에이전트 메시지: {hostname}"
 
-#: backend/api/agent.py:766
+#: backend/api/agent.py:772
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "미승인 호스트에서의 에이전트 메시지: {hostname}"
 
-#: backend/api/agent.py:798
+#: backend/api/agent.py:804
 msgid "Message must include hostname or host_id for host validation"
 msgstr ""
 "메시지에는 호스트 검증을 위한 호스트명 또는 host_id가 포함되어야 합니다"
 
-#: backend/api/agent.py:816
+#: backend/api/agent.py:822
 msgid "Host ID no longer valid - please re-register"
 msgstr "호스트 ID가 더 이상 유효하지 않음 - 다시 등록해주세요"
 
-#: backend/api/agent.py:828
+#: backend/api/agent.py:834
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "호스트 ID와 호스트명이 일치하지 않음 - 다시 등록해주세요"
 
-#: backend/api/agent.py:845
+#: backend/api/agent.py:851
 msgid "Host must register before sending inventory data"
 msgstr "호스트는 등록 후 인벤토리 데이터 전송을 해야 합니다."
 
-#: backend/api/agent.py:922
+#: backend/api/agent.py:928
 msgid "Missing or invalid authorization header"
 msgstr "누락 또는 유효하지 않은 인증 헤더"
 
-#: backend/api/agent.py:954
+#: backend/api/agent.py:960
 msgid "Invalid host authentication"
 msgstr "호스트 인증 정보가 잘못되었습니다"
 
-#: backend/api/agent.py:987 backend/api/packages.py:498
+#: backend/api/agent.py:993 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "설치 완료 기록 저장됨"
 
-#: backend/api/agent.py:993 backend/api/error_constants.py:193
+#: backend/api/agent.py:999 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "내부 서버 오류"
 

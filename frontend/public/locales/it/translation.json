@@ -7303,7 +7303,10 @@
       "readyTitle": "Tutti gli host usano lo scambio di chiavi post-quantistico",
       "serverText": "Il suo nginx usa {{library}}, quindi ogni connessione usa uno scambio di chiavi classico, che un futuro computer quantistico potrebbe decifrare dal traffico registrato. Aggiornare il sistema operativo del server o nginx a una versione con OpenSSL 3.5 o successivo (o LibreSSL 4.3 o successivo).",
       "serverTitle": "Questo server non può offrire lo scambio di chiavi post-quantistico",
-      "showHosts": "Mostra host"
+      "showHosts": "Mostra host",
+      "refusedAction": "Esamina",
+      "refusedTitle": "Alcune connessioni classiche sono state rifiutate",
+      "refusedText": "Alcuni agenti hanno tentato di connettersi con uno scambio di chiavi classico e sono stati rifiutati: {{refused}} negli ultimi 7 giorni. Esaminarli: uno che non si riconosce potrebbe essere una minaccia."
     },
     "card": {
       "adminOnly": "Solo un amministratore può modificare questa impostazione.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 o versioni successive",
       "safari": "Apple Safari 26 o versioni successive (macOS, iOS e iPadOS 26)",
       "next": "Aggiornare il browser o passare a uno di questi, quindi aprire di nuovo l'indirizzo di questo server."
+    },
+    "refused": {
+      "clear": "Svuota l'elenco",
+      "title": "Connessioni classiche rifiutate",
+      "text": "Questi agenti hanno tentato di connettersi con uno scambio di chiavi classico negli ultimi 7 giorni e sono stati rifiutati. Trattare come una minaccia qualsiasi agente che non si riconosce. Per un host conosciuto, ad esempio un portatile che era fuori sede, consentire le connessioni classiche, aggiornarne l'agente, quindi rifiutare di nuovo le connessioni classiche.",
+      "noName": "nessun nome fornito",
+      "known": "host conosciuto",
+      "unverified": "non è un host verificato",
+      "lastSeen": "ultimo tentativo {{when}}",
+      "attempts": "tentativi: {{attempts}}"
     }
   }
 }

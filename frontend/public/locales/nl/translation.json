@@ -7303,7 +7303,10 @@
       "readyTitle": "Elke host gebruikt post-kwantum sleuteluitwisseling",
       "serverText": "De nginx ervan gebruikt {{library}}, dus elke verbinding gebruikt klassieke sleuteluitwisseling, die een toekomstige kwantumcomputer uit opgenomen verkeer zou kunnen ontsleutelen. Werk het besturingssysteem van de server of nginx bij naar een versie met OpenSSL 3.5 of later (of LibreSSL 4.3 of later).",
       "serverTitle": "Deze server kan geen post-kwantum sleuteluitwisseling aanbieden",
-      "showHosts": "Hosts tonen"
+      "showHosts": "Hosts tonen",
+      "refusedAction": "Bekijken",
+      "refusedTitle": "Klassieke verbindingen zijn geweigerd",
+      "refusedText": "Agents probeerden verbinding te maken met klassieke sleuteluitwisseling en werden geweigerd: {{refused}} in de laatste 7 dagen. Bekijk ze: een agent die u niet herkent, kan een bedreiging zijn."
     },
     "card": {
       "adminOnly": "Alleen een beheerder kan deze instelling wijzigen.",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 of nieuwer",
       "safari": "Apple Safari 26 of nieuwer (macOS, iOS en iPadOS 26)",
       "next": "Werk uw browser bij of stap over op een van deze browsers en open daarna het adres van deze server opnieuw."
+    },
+    "refused": {
+      "clear": "Lijst wissen",
+      "title": "Geweigerde klassieke verbindingen",
+      "text": "Deze agents probeerden in de laatste 7 dagen verbinding te maken met klassieke sleuteluitwisseling en werden geweigerd. Behandel een agent die u niet herkent als een bedreiging. Voor een host die u kent, zoals een laptop die weg was, staat u klassieke verbindingen toe, werkt u de agent ervan bij en weigert u daarna weer klassieke verbindingen.",
+      "noName": "geen naam opgegeven",
+      "known": "bekende host",
+      "unverified": "geen geverifieerde host",
+      "lastSeen": "laatste poging {{when}}",
+      "attempts": "pogingen: {{attempts}}"
     }
   }
 }

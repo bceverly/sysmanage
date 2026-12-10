@@ -19,11 +19,16 @@ import { PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
 export const POST_QUANTUM_SETTING = '/settings#configuration';
 const HEIGHT_VAR = '--post-quantum-banner-height';
 
-type BannerKind = 'server' | 'classical' | 'ready' | null;
+type BannerKind = 'refused' | 'server' | 'classical' | 'ready' | null;
 
 /** Which banner, if any, a status calls for. */
 export function bannerKind(status: PostQuantumStatus | null): BannerKind {
-    if (!status || status.required) return null;
+    if (!status) return null;
+    // Agents refused for classical key exchange: an error, always shown (the
+    // sysmanage.yaml setting hides only the migration banner below).
+    if (status.required) return (status.refused ?? []).length > 0 ? 'refused' : null;
+    // sysmanage.yaml's security.post_quantum_banner: false (no UI switch).
+    if (status.banner === false) return null;
     const { post_quantum: pq, classical, unknown } = status.hosts;
     if (pq + classical + unknown === 0) return null;
     // A FIPS server stays classical by choice (its validated TLS library has
@@ -102,6 +107,21 @@ const PostQuantumBanner: React.FC = () => {
                 zIndex: 997,
             }}
         >
+            {kind === 'refused' && (
+                <Alert
+                    severity="error"
+                    variant="filled"
+                    sx={{ borderRadius: 0 }}
+                    action={(
+                        <Button color="inherit" variant="outlined" size="small" onClick={() => navigate(POST_QUANTUM_SETTING)}>
+                            {t('postQuantum.banner.refusedAction', 'Review')}
+                        </Button>
+                    )}
+                >
+                    <AlertTitle>{t('postQuantum.banner.refusedTitle', 'Classical connections were refused')}</AlertTitle>
+                    {t('postQuantum.banner.refusedText', 'Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.', { refused: (status.refused ?? []).length })}
+                </Alert>
+            )}
             {kind === 'server' && (
                 <Alert severity="warning" variant="filled" sx={{ borderRadius: 0 }}>
                     <AlertTitle>{t('postQuantum.banner.serverTitle', 'This server cannot offer post-quantum key exchange')}</AlertTitle>

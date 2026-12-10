@@ -7303,7 +7303,10 @@
       "readyTitle": "所有主机都使用后量子密钥交换",
       "serverText": "其 nginx 使用 {{library}}，因此每个连接都使用传统密钥交换，未来的量子计算机可能会解密录下的流量。请将服务器的操作系统或 nginx 升级到使用 OpenSSL 3.5 或更高版本（或 LibreSSL 4.3 或更高版本）的版本。",
       "serverTitle": "此服务器无法提供后量子密钥交换",
-      "showHosts": "显示主机"
+      "showHosts": "显示主机",
+      "refusedAction": "查看",
+      "refusedTitle": "已拒绝传统连接",
+      "refusedText": "有代理尝试使用传统密钥交换进行连接并被拒绝：最近 7 天内 {{refused}} 个。请查看它们：您不认识的代理可能是威胁。"
     },
     "card": {
       "adminOnly": "只有管理员可以更改此设置。",
@@ -7358,6 +7361,16 @@
       "firefox": "Mozilla Firefox 132 或更高版本",
       "safari": "Apple Safari 26 或更高版本（macOS、iOS 和 iPadOS 26）",
       "next": "请更新您的浏览器或改用其中之一，然后再次打开此服务器的地址。"
+    },
+    "refused": {
+      "clear": "清空列表",
+      "title": "被拒绝的传统连接",
+      "text": "这些代理在最近 7 天内尝试使用传统密钥交换进行连接并被拒绝。请将您不认识的代理视为威胁。对于您了解的主机，例如曾经外出的笔记本电脑，请允许传统连接，升级其代理，然后再次拒绝传统连接。",
+      "noName": "未提供名称",
+      "known": "已知主机",
+      "unverified": "不是已验证的主机",
+      "lastSeen": "最后尝试 {{when}}",
+      "attempts": "尝试次数：{{attempts}}"
     }
   }
 }

@@ -5,6 +5,7 @@
 """Refusing classical key exchange, and the move to it (28.18)."""
 
 import importlib.util
+import shutil
 from pathlib import Path
 
 import pytest
@@ -294,3 +295,61 @@ def test_the_fleet_counts_recent_approved_hosts_only(monkeypatch):
     assert fleet["fips"] == 1
     assert [row["fips"] for row in fleet["not_ready"]] == [True, False, False]
     engine.dispose()
+
+
+def test_a_refused_agent_goes_to_the_server_without_its_query_string():
+    """The server records the refusal; a token in a WebSocket URL is dropped."""
+    snippet = "\n".join(_render().PQ_SNIPPET)
+    assert "rewrite ^ /api/agent/pq-refused?path=$uri? last;" in snippet
+    assert 'return 426 "This server requires post-quantum' not in snippet
+
+
+@pytest.mark.parametrize("platform", ["windows", "openbsd"])
+def test_windows_and_openbsd_write_the_snippet_too(platform):
+    """No package post-install script runs there, so the scripts that do run
+    as administrator carry it -- and match the generator."""
+    render = _render()
+    script = render.PQ_SCRIPTS[platform].read_text(encoding="utf-8")
+    assert render.pq_block(platform, "") in script
+    assert render.inject_pq(platform, check=True) == ""
+    flag = render.pq_flag(platform)
+    assert flag in script
+    assert "post-quantum-required" in flag
+
+
+def test_the_openbsd_function_prints_exactly_the_snippet(tmp_path):
+    import subprocess  # pylint: disable=import-outside-toplevel
+
+    render = _render()
+    script = tmp_path / "pq.sh"
+    script.write_text(render.pq_block("openbsd", "") + "sysmanage_pq_snippet\n")
+    printed = subprocess.run(  # nosec B603 B607
+        ["sh", str(script)], capture_output=True, text=True, check=True
+    ).stdout
+    expected = [
+        line.replace("@PQ_FLAG@", render.pq_flag("openbsd"))
+        for line in render.PQ_SNIPPET
+    ]
+    assert printed.splitlines() == expected
+
+
+@pytest.mark.skipif(not shutil.which("pwsh"), reason="needs PowerShell")
+def test_the_windows_array_holds_exactly_the_snippet(tmp_path):
+    import subprocess  # pylint: disable=import-outside-toplevel
+
+    render = _render()
+    script = tmp_path / "pq.ps1"
+    script.write_text(
+        render.pq_block("windows", "") + "$PqSnippetLines | ForEach-Object { $_ }\n"
+    )
+    printed = subprocess.run(  # nosec B603 B607
+        ["pwsh", "-NoProfile", "-File", str(script)],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    expected = [
+        line.replace("@PQ_FLAG@", render.pq_flag("windows"))
+        for line in render.PQ_SNIPPET
+    ]
+    assert printed.splitlines() == expected

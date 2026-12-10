@@ -36,6 +36,20 @@ export interface PostQuantumChannel {
   key_sha256?: string | null;
 }
 
+/** A classical agent connection refused while they are refused (28.18). */
+export interface PostQuantumRefusal {
+  /** Set only when the agent's host id and token verified. */
+  host_id?: string | null;
+  verified: boolean;
+  /** The host name the agent gave; a claim unless ``verified``. */
+  name?: string | null;
+  address?: string | null;
+  path?: string | null;
+  first_seen?: string | null;
+  last_seen?: string | null;
+  count: number;
+}
+
 export interface PostQuantumStatus {
   required: boolean;
   hosts: {
@@ -60,6 +74,11 @@ export interface PostQuantumStatus {
   left_out: PostQuantumHost[];
   channel?: PostQuantumChannel | null;
   can_change: boolean;
+  /** sysmanage.yaml's security.post_quantum_banner (no switch in the UI). */
+  banner?: boolean;
+  /** Classical agent connections refused in the last 7 days. */
+  refused?: PostQuantumRefusal[];
+  server_fqdn?: string | null;
 }
 
 export interface PostQuantumView {
@@ -106,5 +125,10 @@ export const postQuantumService = {
 
   async allowWithoutChannel(): Promise<PostQuantumView> {
     return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/allow-channel`));
+  },
+
+  /** Forget the recorded refused connections (administrators only). */
+  async clearRefused(): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/refused/clear`));
   },
 };

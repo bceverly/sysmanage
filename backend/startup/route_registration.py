@@ -24,6 +24,7 @@ from backend.api import (
     agent_offsite,
     agent_poll,
     agent_poll_sealed,
+    agent_pq_refused,
     airgap_agent_mirrors,
     airgap_bundles,
     airgap_collection_schedule,
@@ -393,6 +394,10 @@ def register_routes(app: FastAPI):
     app.include_router(
         agent_poll_sealed.router, prefix="/api", tags=["agent"]
     )  # /api/agent/pq-poll-key, /api/agent/poll-sealed
+    # Where nginx sends an agent it refuses for classical key exchange (28.18).
+    app.include_router(
+        agent_pq_refused.router, prefix="/api", tags=["agent"]
+    )  # /api/agent/pq-refused
 
     # Pro+ backup encryption (24.6 S4): a host fetches its run's decryption
     # keys here, with the poll's credentials -- never through the queue.
