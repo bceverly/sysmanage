@@ -57,6 +57,21 @@ if ! ftp -o "$ASSET" "$URL"; then
 fi
 [ -s "$ASSET" ] || fail "downloaded file is empty"
 
+# 1b. Check its SHA-256 before running it.  v2.5.4's pin is in
+# installer/openbao/bao-sha256.txt; any other version is checked against
+# upstream's checksums-openbsd.txt from the same release.
+if [ "$VER" = "2.5.4" ]; then
+	WANT="4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e"
+else
+	ftp -o checksums-openbsd.txt "https://github.com/openbao/openbao/releases/download/v${VER}/checksums-openbsd.txt" \
+		|| fail "could not download checksums-openbsd.txt for v${VER}"
+	WANT="$(awk -v f="$ASSET" '$2 == f {print $1}' checksums-openbsd.txt)"
+	[ -n "$WANT" ] || fail "checksums-openbsd.txt for v${VER} has no entry for ${ASSET}"
+fi
+GOT="$(sha256 -q "$ASSET")"
+[ "$GOT" = "$WANT" ] || fail "SHA-256 mismatch for ${ASSET}: expected ${WANT}, got ${GOT}"
+say "SHA-256 verified"
+
 # 2. Extract ------------------------------------------------------------------
 say "Extracting ..."
 tar xzf "$ASSET" || fail "tar extract failed"

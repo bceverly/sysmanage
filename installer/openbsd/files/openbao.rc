@@ -28,15 +28,24 @@ OPENBAO_VERSION="2.5.4"
 rc_pre() {
 	# OpenBSD has no OpenBAO package -- provision the verified prebuilt if absent.
 	if [ ! -x /usr/local/bin/bao ]; then
+		# SHA-256 from upstream's checksums-openbsd.txt for this release
+		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
 		case "$(uname -m)" in
-			amd64)	_a="x86_64" ;;
-			arm64)	_a="arm64" ;;
+			amd64)	_a="x86_64"
+				_s="4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e" ;;
+			arm64)	_a="arm64"
+				_s="31f31b2a94c1f365b1b61de39cdbf9f64be0efe120bd991ff6f6c60178cb2706" ;;
 			*)	echo "openbao: unsupported arch $(uname -m)"; return 1 ;;
 		esac
 		_u="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Openbsd_${_a}.tar.gz"
 		if /usr/bin/ftp -o /tmp/bao.tgz "$_u" 2>/dev/null; then
-			tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
-			chmod 0755 /usr/local/bin/bao 2>/dev/null
+			_g="$(sha256 -q /tmp/bao.tgz)"
+			if [ "$_g" = "$_s" ]; then
+				tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
+				chmod 0755 /usr/local/bin/bao 2>/dev/null
+			else
+				echo "openbao: download refused: SHA-256 $_g does not match the pinned $_s"
+			fi
 		fi
 		rm -f /tmp/bao.tgz
 		if [ ! -x /usr/local/bin/bao ]; then

@@ -50,8 +50,11 @@ chown -R sysmanage:sysmanage /etc/sysmanage/certs
 # that sees those modules; nothing is downloaded or compiled.  A .venv an
 # earlier package made on FreeBSD's python3.12 is made again on this one,
 # or an upgraded server would keep running the old interpreter.
+# Where the release's own Python can (FreeBSD 15: base OpenSSL 3.5), the
+# package carries none and depends on python312 and its py312-* modules.
 cd /usr/local/lib/sysmanage || exit 1
 RUNTIME_HOME=/usr/local/lib/sysmanage/python/bin
+[ -x "$RUNTIME_HOME/python3.12" ] || RUNTIME_HOME=/usr/local/bin
 if [ -d .venv ] && ! grep -qx "home = $RUNTIME_HOME" .venv/pyvenv.cfg 2>/dev/null; then
     rm -rf .venv
 fi
@@ -110,16 +113,24 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
     pkg install -y openbao >/dev/null 2>&1 || true
     if [ ! -x /usr/local/bin/bao ]; then
         OPENBAO_VERSION="2.5.4"
+        # SHA-256 from upstream's checksums-freebsd.txt for this release
+        # (installer/openbao/bao-sha256.txt); a mismatch is refused.
         case "$(uname -m)" in
-            amd64) BAO_ARCH="x86_64" ;;
-            arm64|aarch64) BAO_ARCH="arm64" ;;
+            amd64) BAO_ARCH="x86_64"
+                BAO_SHA256="220885ea069e0eade4640b08a64a7b2b471705732354f526c33129e7d919347c" ;;
+            arm64|aarch64) BAO_ARCH="arm64"
+                BAO_SHA256="e372320f60bd7ebf7b6cd6168ead68837e5961cd6976baf1229bbc7c94cad7a4" ;;
             *) BAO_ARCH="" ;;
         esac
-        if [ -n "$BAO_ARCH" ]; then
-            fetch -o /tmp/bao.tgz "https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Freebsd_${BAO_ARCH}.tar.gz" 2>/dev/null \
-                && tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
-            rm -f /tmp/bao.tgz
+        if [ -n "$BAO_ARCH" ] && fetch -o /tmp/bao.tgz "https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Freebsd_${BAO_ARCH}.tar.gz" 2>/dev/null; then
+            GOT="$(sha256 -q /tmp/bao.tgz)"
+            if [ "$GOT" = "$BAO_SHA256" ]; then
+                tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
+            else
+                echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+            fi
         fi
+        rm -f /tmp/bao.tgz
     fi
 fi
 if command -v bao >/dev/null 2>&1 || [ -x /usr/local/bin/bao ]; then

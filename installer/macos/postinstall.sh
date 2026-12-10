@@ -79,15 +79,26 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
 	fi
 	if [ ! -x /usr/local/bin/bao ] && ! command -v bao >/dev/null 2>&1; then
 		OPENBAO_VERSION="2.5.4"
+		# SHA-256 from upstream's checksums-darwin.txt for this release
+		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
 		case "$(uname -m)" in
-			arm64) BAO_ARCH="arm64" ;;
-			x86_64) BAO_ARCH="x86_64" ;;
+			arm64) BAO_ARCH="arm64"
+				BAO_SHA256="7cce0f8d6a45f277562b7fe6bcd064488446ebe09ad329ee5aaa91c221597fba" ;;
+			x86_64) BAO_ARCH="x86_64"
+				BAO_SHA256="1c307bb1fa7fe2c9063f298908b815f093d1c91f82560b880f8cfadc74a29bdc" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ]; then
 			URL="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Darwin_${BAO_ARCH}.tar.gz"
-			curl -fsSL "$URL" -o /tmp/bao.tgz 2>/dev/null \
-				&& tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
+			if curl -fsSL "$URL" -o /tmp/bao.tgz 2>/dev/null; then
+				GOT="$(shasum -a 256 /tmp/bao.tgz | awk '{print $1}')"
+				if [ "$GOT" = "$BAO_SHA256" ]; then
+					mkdir -p /usr/local/bin
+					tar -xzf /tmp/bao.tgz -C /usr/local/bin bao 2>/dev/null
+				else
+					echo "[WARNING] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+				fi
+			fi
 			rm -f /tmp/bao.tgz
 		fi
 	fi

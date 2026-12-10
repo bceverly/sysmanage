@@ -338,8 +338,12 @@ parts:
       # snap; the static Linux binary runs fine inside the snap.
       mkdir -p $CRAFT_PART_INSTALL/bin
       OPENBAO_VERSION=2.5.4
+      # SHA-256 from upstream's checksums-linux.txt for this release
+      # (installer/openbao/bao-sha256.txt); the build fails on a mismatch.
+      BAO_SHA256=7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f
       wget -qO /tmp/bao.tgz \
         "https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Linux_x86_64.tar.gz"
+      echo "${BAO_SHA256}  /tmp/bao.tgz" | sha256sum -c -
       tar -xzf /tmp/bao.tgz -C $CRAFT_PART_INSTALL/bin bao
       chmod +x $CRAFT_PART_INSTALL/bin/bao
       rm -f /tmp/bao.tgz

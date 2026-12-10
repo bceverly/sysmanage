@@ -8,7 +8,9 @@ Until 2026-11-05 the package had no ``files`` section (so ``pkg`` installed
 nothing), depended on ``py311-*`` packages FreeBSD no longer builds, and its
 nginx config carried the port's literal ``%%PREFIX%%`` tokens (found by
 installing it on a fresh FreeBSD 14.5 VM).  Since ROADMAP 28.18 it carries
-its own Python (OpenSSL 3.5) and depends on no FreeBSD Python package.
+its own Python (OpenSSL 3.5) where the release's own cannot do post-quantum
+key exchange (FreeBSD 14), and depends on the release's python312 and the
+port's py312-* modules where it can (FreeBSD 15).
 """
 
 import hashlib
@@ -143,6 +145,53 @@ def test_every_bsd_script_runs_the_private_python():
         assert python in text, path
         assert "/usr/local/bin/python3.12 " not in text, path
         assert "/usr/pkg/bin/python3.12 " not in text, path
+
+
+def _system(tmp_path, monkeypatch, runtime=False, major="15"):
+    staging = _stage(tmp_path / "staging")
+    if not runtime:
+        import shutil  # noqa: PLC0415
+
+        shutil.rmtree(staging / "usr/local/lib/sysmanage/python")
+    monkeypatch.setattr(
+        sys, "argv", ["x", str(staging), "3.16.0.9", "--system-python", major]
+    )
+    return staging, _load().main()
+
+
+def test_the_system_python_form_depends_on_the_releases_python(tmp_path, monkeypatch):
+    """FreeBSD 15: base OpenSSL 3.5, so the port's own dependencies."""
+    staging, result = _system(tmp_path, monkeypatch)
+    assert result == 0
+    manifest = json.loads((staging / "+MANIFEST").read_text())
+    deps = manifest["deps"]
+    assert deps["python312"] == {"origin": "lang/python312"}
+    assert "nginx" in deps and "postgresql18-client" in deps
+    python_deps = [name for name in deps if name.startswith("py312-")]
+    # Every ${PYTHON_PKGNAMEPREFIX} dependency of the port, as py312-*.
+    port = (ROOT / "packaging/freebsd-ports/sysutils/sysmanage/Makefile").read_text()
+    assert len(python_deps) == port.count("${PYTHON_PKGNAMEPREFIX}")
+    assert manifest["arch"] == "FreeBSD:15:amd64"
+
+
+def test_the_system_python_form_refuses_a_staged_private_python(tmp_path, monkeypatch):
+    staging, result = _system(tmp_path, monkeypatch, runtime=True)
+    assert result == 1
+    assert not (staging / "+MANIFEST").exists()
+
+
+def test_the_bundled_form_runs_on_any_major(tmp_path, monkeypatch):
+    assert _build(tmp_path, monkeypatch)["arch"] == "FreeBSD:*:amd64"
+
+
+def test_scripts_fall_back_to_the_releases_python():
+    """The bundled Python first, the release's where the package has none."""
+    rc = (ROOT / "installer/freebsd/openbao.rc").read_text()
+    assert rc.index("/usr/local/lib/sysmanage/python/bin/python3.12") < rc.index(
+        '[ -x "$_python" ] || _python=/usr/local/bin/python3.12'
+    )
+    post = (ROOT / "installer/freebsd/post-install.sh").read_text()
+    assert '[ -x "$RUNTIME_HOME/python3.12" ] || RUNTIME_HOME=/usr/local/bin' in post
 
 
 def test_every_directory_the_package_creates_is_listed(tmp_path, monkeypatch):

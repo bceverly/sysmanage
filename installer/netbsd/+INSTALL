@@ -106,17 +106,29 @@ POST-INSTALL)
 	# has no OpenBAO package), install the rc.d service, create the user.
 	if [ ! -x /usr/pkg/bin/bao ] && [ ! -x /usr/local/bin/bao ]; then
 		OPENBAO_VERSION="2.5.4"
+		# SHA-256 from upstream's checksums-netbsd.txt for this release
+		# (installer/openbao/bao-sha256.txt); a mismatch is refused.
 		case "$(uname -m)" in
-			x86_64|amd64) BAO_ARCH="x86_64" ;;
-			aarch64|arm64) BAO_ARCH="arm64" ;;
+			x86_64|amd64) BAO_ARCH="x86_64"
+				BAO_SHA256="a67b8503b7b78da13c54ffe36369682433410cfe9bd4979824f1abfc0ce96315" ;;
+			aarch64|arm64) BAO_ARCH="arm64"
+				BAO_SHA256="08a4e7bc62c13be9eb9e53ee77a874a5e622359d0e0cb1dd4d8302db68ce775d" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ]; then
 			URL="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Netbsd_${BAO_ARCH}.tar.gz"
+			rm -f /tmp/bao.tgz
 			if command -v ftp >/dev/null 2>&1; then
 				ftp -o /tmp/bao.tgz "$URL" 2>/dev/null || true
 			fi
-			[ -f /tmp/bao.tgz ] && tar -xzf /tmp/bao.tgz -C /usr/pkg/bin bao 2>/dev/null
+			if [ -f /tmp/bao.tgz ]; then
+				GOT="$(/usr/bin/sha256 -q /tmp/bao.tgz)"
+				if [ "$GOT" = "$BAO_SHA256" ]; then
+					tar -xzf /tmp/bao.tgz -C /usr/pkg/bin bao 2>/dev/null
+				else
+					echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+				fi
+			fi
 			rm -f /tmp/bao.tgz
 		fi
 	fi

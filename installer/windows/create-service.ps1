@@ -284,15 +284,27 @@ try {
     $BaoExe = Join-Path $InstallDir "bao.exe"
     if (-not (Test-Path $BaoExe)) {
         $OpenBaoVersion = "2.5.4"
-        $Arch = if ([Environment]::Is64BitOperatingSystem) { "x86_64" } else { "386" }
+        # SHA-256 from upstream's checksums-windows.txt for this release
+        # (installer/openbao/bao-sha256.txt).  The archive is unpacked into
+        # the install directory and run as SYSTEM, so a mismatch is refused.
+        $BaoPins = @{
+            "x86_64" = "abe759dec0b0aa7c6733f456a8a59c91840b5b4ec3db297567900cd7e298e3d4"
+            "arm64"  = "e313470be790417f1765f3a718308f2c2c4811f45800f26f22b943e6201d57d5"
+        }
+        $Arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "x86_64" }
         $BaoUrl = "https://github.com/openbao/openbao/releases/download/v$OpenBaoVersion/bao_${OpenBaoVersion}_Windows_${Arch}.zip"
         $BaoZip = Join-Path $env:TEMP "bao.zip"
         try {
             Invoke-WebRequest -Uri $BaoUrl -OutFile $BaoZip -UseBasicParsing -ErrorAction Stop
+            $Got = (Get-FileHash -Path $BaoZip -Algorithm SHA256).Hash.ToLower()
+            if ($Got -ne $BaoPins[$Arch]) {
+                throw "SHA-256 $Got does not match the pinned $($BaoPins[$Arch]); refusing to install it"
+            }
             Expand-Archive -Path $BaoZip -DestinationPath $InstallDir -Force
-            Remove-Item $BaoZip -ErrorAction SilentlyContinue
         } catch {
-            Write-Log "WARNING: could not download OpenBAO: $_"
+            Write-Log "WARNING: could not install OpenBAO: $_"
+        } finally {
+            Remove-Item $BaoZip -ErrorAction SilentlyContinue
         }
     }
 

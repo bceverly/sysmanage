@@ -17,17 +17,28 @@ if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
 	if [ -x "$BUNDLED_BAO" ]; then
 		install -m 755 "$BUNDLED_BAO" /usr/local/bin/bao
 	else
+		# SHA-256 of each archive, from upstream's checksums-linux.txt for
+		# this release (installer/openbao/bao-sha256.txt).  The archive is
+		# installed as root, so one that does not match is refused.
 		case "$(uname -m)" in
-			x86_64) BAO_ARCH="x86_64" ;;
-			aarch64) BAO_ARCH="arm64" ;;
-			armv7l) BAO_ARCH="armv6" ;;
+			x86_64) BAO_ARCH="x86_64"
+				BAO_SHA256="7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f" ;;
+			aarch64) BAO_ARCH="arm64"
+				BAO_SHA256="05801b244f7a4fd8aac8b6e5d3b080bff95a2287e78ea601a60eb2cf2e1e99ab" ;;
+			armv7l) BAO_ARCH="armv6"
+				BAO_SHA256="cda01af05128a87434a82058302a6cfae5e72aef60cdeb637f7c745945bb563d" ;;
 			*) BAO_ARCH="" ;;
 		esac
 		if [ -n "$BAO_ARCH" ] && command -v wget >/dev/null 2>&1; then
 			URL="https://github.com/openbao/openbao/releases/download/v${OPENBAO_VERSION}/bao_${OPENBAO_VERSION}_Linux_${BAO_ARCH}.tar.gz"
 			if wget -qO /tmp/bao.tgz "$URL" 2>/dev/null; then
-				tar -xzf /tmp/bao.tgz -C /tmp bao 2>/dev/null \
-					&& install -m 755 /tmp/bao /usr/local/bin/bao
+				GOT="$(sha256sum /tmp/bao.tgz | awk '{print $1}')"
+				if [ "$GOT" = "$BAO_SHA256" ]; then
+					tar -xzf /tmp/bao.tgz -C /tmp bao 2>/dev/null \
+						&& install -m 755 /tmp/bao /usr/local/bin/bao
+				else
+					echo "[!] OpenBAO download refused: SHA-256 $GOT does not match the pinned $BAO_SHA256."
+				fi
 				rm -f /tmp/bao.tgz /tmp/bao
 			fi
 		fi

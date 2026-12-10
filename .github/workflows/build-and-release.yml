@@ -1060,10 +1060,14 @@ jobs:
             installer/dist/sysmanage-*.rpm
             installer/dist/sysmanage-*.rpm.sha256
 
-  # The private Python the FreeBSD 14 and NetBSD 10 server packages carry
-  # (ROADMAP 28.18): their own Pythons link OpenSSL 3.0, which cannot
-  # negotiate post-quantum key exchange, and python-build-standalone has no
-  # BSD builds.  installer/bsd-python/build-runtime.sh (the same file as in
+  # The private Python the BSD server packages carry WHERE THE RELEASE'S OWN
+  # PYTHON CANNOT negotiate post-quantum key exchange (ROADMAP 28.18), and
+  # python-build-standalone has no BSD builds.  Each leg first asks that
+  # release's own python3.12, in a VM of it (installer/bsd-python/decide.py,
+  # the same file as in sysmanage-agent): "system" packages depend on the
+  # OS's Python and the port's py312-* modules (FreeBSD 15: base OpenSSL
+  # 3.5), "bundle" builds the runtime (FreeBSD 14 and NetBSD 10: OpenSSL
+  # 3.0).  No hand-kept list: as old releases leave support, fewer bundle.  installer/bsd-python/build-runtime.sh (the same file as in
   # sysmanage-agent) builds CPython, OpenSSL 3.5 and every module
   # requirements-prod.txt names from pinned, checksummed sources in a VM of
   # the target release -- the OLDEST supported minor, since a FreeBSD or
@@ -1088,6 +1092,12 @@ jobs:
             packages: postgresql18-client jpeg-turbo
             # libintl: psycopg_c links it (pg_config LIBS); it comes with the
             # PostgreSQL client package as its dependency.
+            libs: /usr/local/lib/libpq.so* /usr/local/lib/libjpeg.so* /usr/local/lib/libintl.so*
+          - name: freebsd15
+            os: freebsd
+            release: '15.0'
+            prefix: /usr/local/lib/sysmanage/python
+            packages: postgresql18-client jpeg-turbo
             libs: /usr/local/lib/libpq.so* /usr/local/lib/libjpeg.so* /usr/local/lib/libintl.so*
           - name: netbsd10
             os: netbsd
@@ -1152,6 +1162,17 @@ jobs:
           # to the runner after this step.  sudo drops the environment, so
           # the settings go through env(1).
           mkdir -p bsd-runtime
+          # The release's own Python 3.12 decides whether it needs ours.
+          case "$(uname -s)" in
+            FreeBSD) sudo pkg install -y python312 ;;
+            NetBSD) sudo pkgin -y install python312 ;;
+          esac
+          CHOICE=$(python3.12 installer/bsd-python/decide.py --python python3.12 --min 3.11)
+          echo "$CHOICE" > "bsd-runtime/choice-$NAME"
+          if [ "$CHOICE" = system ]; then
+            sudo chown -R "$(id -u)" bsd-runtime
+            exit 0
+          fi
           # No SAML (decided 2026-12-07): python3-saml needs libxmlsec1,
           # whose crypto is the OS's OpenSSL 3.0; the BSD server package
           # never had it.
@@ -1169,6 +1190,15 @@ jobs:
           PREFIX: ${{ matrix.prefix }}
         run: |
           ARCHIVE="bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz"
+          CHOICE=$(cat "bsd-runtime/choice-$NAME" 2>/dev/null || echo missing)
+          echo "$NAME: $CHOICE"
+          case "$CHOICE" in
+            system)
+              [ ! -e "$ARCHIVE" ] || { echo "::error::$NAME uses the system Python but a runtime was built"; exit 1; }
+              exit 0 ;;
+            bundle) ;;
+            *) echo "::error::bsd-runtime/choice-$NAME is $CHOICE, not system or bundle"; exit 1 ;;
+          esac
           [ -s "$ARCHIVE" ] || { echo "::error::$ARCHIVE was not produced"; exit 1; }
           for member in bin/python3.12 SYSMANAGE-OS-PACKAGES; do
             tar -tzf "$ARCHIVE" | grep -qx "${PREFIX#/}/$member" || {
@@ -1189,7 +1219,10 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: sysmanage-server-python-${{ matrix.name }}-amd64
-          path: bsd-runtime/sysmanage-server-python-${{ matrix.name }}-amd64.tar.gz
+          # The choice always; the runtime only where it was built.
+          path: |
+            bsd-runtime/choice-${{ matrix.name }}
+            bsd-runtime/sysmanage-server-python-${{ matrix.name }}-amd64.tar.gz
 
   # FreeBSD Package Build
   build-freebsd-pkg:
@@ -1197,6 +1230,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     needs: [wait-for-tests, bsd-runtime]
+    # One package per FreeBSD release, carrying our Python or depending on
+    # the release's own as its bsd-runtime leg decided (ROADMAP 28.18).  The
+    # oldest also goes out under the old name (sysmanage-V.pkg): it runs on
+    # every later major, so older install paths keep working.
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: freebsd14
+            major: '14'
+            legacy: true
+          - name: freebsd15
+            major: '15'
+            legacy: false
 
     steps:
       - name: Checkout code
@@ -1258,20 +1305,32 @@ jobs:
       - name: Download the private Python
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: sysmanage-server-python-freebsd14-amd64
+          name: sysmanage-server-python-${{ matrix.name }}-amd64
           path: bsd-runtime
 
       - name: Build FreeBSD package
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          NAME: ${{ matrix.name }}
+          MAJOR: ${{ matrix.major }}
+          LEGACY: ${{ matrix.legacy }}
         run: |
-          echo "Building FreeBSD package for version: ${VERSION}"
-          make installer-freebsd BSD_RUNTIME=bsd-runtime/sysmanage-server-python-freebsd14-amd64.tar.gz
+          CHOICE=$(cat "bsd-runtime/choice-$NAME")
+          echo "Building the FreeBSD $MAJOR package ($CHOICE Python) for version: ${VERSION}"
+          if [ "$CHOICE" = system ]; then
+            make installer-freebsd BSD_SYSTEM_PYTHON="$MAJOR" FREEBSD_PKG_SUFFIX="-$NAME"
+          else
+            make installer-freebsd BSD_RUNTIME="bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz" FREEBSD_PKG_SUFFIX="-$NAME"
+          fi
+          if [ "$LEGACY" = true ]; then
+            cp "installer/dist/sysmanage-$VERSION-$NAME.pkg" "installer/dist/sysmanage-$VERSION.pkg"
+            (cd installer/dist && sha256sum "sysmanage-$VERSION.pkg" > "sysmanage-$VERSION.pkg.sha256")
+          fi
 
       - name: Upload FreeBSD package as artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: sysmanage-freebsd-pkg
+          name: sysmanage-${{ matrix.name }}-pkg
           path: |
             installer/dist/sysmanage-*.pkg
             installer/dist/sysmanage-*.pkg.sha256
@@ -1420,6 +1479,20 @@ jobs:
         with:
           name: sysmanage-server-python-netbsd10-amd64
           path: bsd-runtime
+
+      - name: Check the release still needs our Python
+        # bsd-runtime asked NetBSD 10's own python3.12 (ROADMAP 28.18): its
+        # OpenSSL 3.0 cannot do post-quantum key exchange, so it says
+        # "bundle".  A release that says "system" needs a package form that
+        # depends on pkgsrc's Python, as FreeBSD 15's does; it is not built
+        # yet, so stop rather than ship a runtime the release does not need.
+        run: |
+          CHOICE=$(cat bsd-runtime/choice-netbsd10)
+          echo "NetBSD 10: $CHOICE Python"
+          [ "$CHOICE" = bundle ] || {
+            echo "::error::NetBSD 10's own Python can now do post-quantum key exchange: add a system-Python form to installer/netbsd/make_package.py (as installer/freebsd/build_pkg_manifest.py --system-python) and use it here"
+            exit 1
+          }
 
       - name: Build NetBSD package
         env:
@@ -2711,10 +2784,15 @@ jobs:
           \`\`\`
 
           ### FreeBSD
+          One package per release (14, 15): FreeBSD 14's carries its own Python
+          (OpenSSL 3.5, for post-quantum key exchange); FreeBSD 15's uses the
+          system Python, whose base OpenSSL 3.5 already does.  \`pkg install\`
+          (not \`pkg add\`) fetches what it depends on.
           \`\`\`bash
           # Download and install
-          fetch https://github.com/$REPO/releases/download/$REF_NAME/sysmanage-${VERSION}.pkg
-          sudo pkg add ./sysmanage-${VERSION}.pkg
+          MAJOR=\$(freebsd-version -u | cut -d. -f1)
+          fetch https://github.com/$REPO/releases/download/$REF_NAME/sysmanage-${VERSION}-freebsd\$MAJOR.pkg
+          sudo pkg install -y ./sysmanage-${VERSION}-freebsd\$MAJOR.pkg
 
           # The package automatically installs nginx and PostgreSQL as dependencies
           # Initialize PostgreSQL (if not already done)

@@ -33,7 +33,20 @@ ABSOLUTE member paths (``bsdtar -P -s ',^usr,/usr,'``): ``pkg`` matches
 archive entries to the manifest by full path, and a relative ``usr/...``
 entry matches nothing.
 
-Usage: build_pkg_manifest.py <staging dir> <version>
+Two forms, chosen per FreeBSD release by the release job (bundle only where
+the OS's own Python cannot do post-quantum key exchange, so the bundling
+disappears as old releases leave support):
+
+  * bundled (default): as above, for every FreeBSD major from the one the
+    runtime was built on;
+  * ``--system-python MAJOR``: that release's own ``python312`` links an
+    OpenSSL that can (``pinned_python.py decide`` said "system" in a VM of
+    it; FreeBSD 15's base OpenSSL is 3.5), so the dependencies are the
+    port's RUN_DEPENDS INCLUDING the Python ones, as the port has them,
+    plus python312 and the PostgreSQL client, and the package is marked
+    for that major only.
+
+Usage: build_pkg_manifest.py <staging dir> <version> [--system-python MAJOR]
 """
 
 import hashlib
@@ -73,9 +86,19 @@ DEP = re.compile(
 )
 
 
-def port_deps() -> dict:
-    """The port's non-Python RUN_DEPENDS as binary package names and origins
-    (the private runtime replaces its ${PYTHON_PKGNAMEPREFIX} ones)."""
+# The system-Python form's own additions: the interpreter (the port has it
+# through USES=python) and the PostgreSQL client the bundled runtime is
+# built against (the port's USES=pgsql).
+SYSTEM_DEPS = {
+    "python312": "lang/python312",
+    "postgresql18-client": "databases/postgresql18-client",
+}
+
+
+def port_deps(python: bool = False) -> dict:
+    """The port's RUN_DEPENDS as binary package names and origins: without
+    the ${PYTHON_PKGNAMEPREFIX} ones (the private runtime replaces them),
+    or, with ``python``, with them as py312-*."""
     text = PORT_MAKEFILE.read_text(encoding="utf-8")
     block = text[text.index("RUN_DEPENDS=") :].split("\n\n", 1)[0]
     deps = {}
@@ -83,6 +106,8 @@ def port_deps() -> dict:
         match = DEP.match(line)
         if match and not match.group(1):
             deps[match.group(2)] = match.group(3).split("@")[0]
+        elif match and python:
+            deps["py312-" + match.group(2)] = match.group(3).split("@")[0]
     return deps
 
 
@@ -151,37 +176,64 @@ def directory_entries(staging: Path) -> dict:
     return entries
 
 
+def _arguments(argv):
+    """``(staging, version, system_major)``; system_major is None for the
+    bundled form.  Raises ValueError on anything else."""
+    if len(argv) == 2:
+        return Path(argv[0]), argv[1], None
+    if len(argv) == 4 and argv[2] == "--system-python" and argv[3].isdigit():
+        return Path(argv[0]), argv[1], argv[3]
+    raise ValueError("usage")
+
+
+def _dependencies(staging: Path, files: dict, system_major):
+    """The package's dependencies, or an error message."""
+    if system_major:
+        if RUNTIME_PYTHON in files:
+            return None, (
+                f"ERROR: {RUNTIME_PYTHON} is staged but the package uses the "
+                "system Python -- stage it without the private Python"
+            )
+        return {**port_deps(python=True), **SYSTEM_DEPS}, None
+    if RUNTIME_PYTHON not in files:
+        return None, (
+            f"ERROR: {RUNTIME_PYTHON} is not staged -- unpack the private Python "
+            "(installer/bsd-python/build-runtime.sh) into the staging directory first"
+        )
+    if RUNTIME_OS_PACKAGES not in files:
+        return None, (
+            f"ERROR: {RUNTIME_OS_PACKAGES} is not staged -- an older runtime archive?"
+        )
+    return {
+        **port_deps(),
+        **runtime_deps(staging / RUNTIME_OS_PACKAGES.lstrip("/")),
+    }, None
+
+
 def main() -> int:
-    if len(sys.argv) != 3:
+    try:
+        staging, version, system_major = _arguments(sys.argv[1:])
+    except ValueError:
         print(__doc__.strip().splitlines()[-1])
         return 2
-    staging, version = Path(sys.argv[1]), sys.argv[2]
     files = file_entries(staging)
     if not files:
         print(
             f"ERROR: no files under {staging}/usr -- refusing to build an empty package"
         )
         return 1
-    if RUNTIME_PYTHON not in files:
-        print(
-            f"ERROR: {RUNTIME_PYTHON} is not staged -- unpack the private Python "
-            "(installer/bsd-python/build-runtime.sh) into the staging directory first"
-        )
+    deps, error = _dependencies(staging, files, system_major)
+    if error:
+        print(error)
         return 1
-    if RUNTIME_OS_PACKAGES not in files:
-        print(
-            f"ERROR: {RUNTIME_OS_PACKAGES} is not staged -- an older runtime archive?"
-        )
-        return 1
-    deps = {
-        **port_deps(),
-        **runtime_deps(staging / RUNTIME_OS_PACKAGES.lstrip("/")),
-    }
     if "nginx" not in deps or not any(n.startswith("postgresql") for n in deps):
         print(f"ERROR: expected nginx and a PostgreSQL client among {sorted(deps)}")
         return 1
     flatsize = sum((staging / path.lstrip("/")).stat().st_size for path in files)
     compact = {**COMMON, "version": version, "flatsize": flatsize}
+    if system_major:
+        # Only that major's repository has a python312 that links OpenSSL 3.5.
+        compact["arch"] = f"FreeBSD:{system_major}:amd64"
     full = {
         **compact,
         "desc": "SysManage server: one web console and API for inventory, updates, "
@@ -204,7 +256,8 @@ def main() -> int:
     (staging / "+MANIFEST").write_text(
         json.dumps(full, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"+MANIFEST: {len(files)} files, {len(deps)} dependencies")
+    form = f"system Python, FreeBSD {system_major}" if system_major else "bundled"
+    print(f"+MANIFEST ({form}): {len(files)} files, {len(deps)} dependencies")
     return 0
 
 

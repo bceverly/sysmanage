@@ -18,11 +18,12 @@ import urllib.parse
 import zipfile
 
 import requests
+from openbao_pins import digest_matches
 
-# Pinned, known-good OpenBAO version.  Used as the universal fallback and as the
-# REQUIRED version on OpenBSD, where the prebuilt is version-sensitive
-# (pinsyscalls/W^X) and v2.5.4 is the release verified to run on OpenBSD 7.9
-# (Phase 13.1.I -- scripts/verify-openbao-openbsd.sh).
+# Pinned, known-good OpenBAO version, the only one this script installs: its
+# archives' SHA-256 are pinned in installer/openbao/bao-sha256.txt, and on
+# OpenBSD, where the prebuilt is version-sensitive (pinsyscalls/W^X), v2.5.4 is
+# the release verified to run (scripts/verify-openbao-openbsd.sh).
 _PINNED_VERSION = "v2.5.4"
 
 
@@ -531,25 +532,12 @@ def install_from_binary():
             print("Please install manually or use the package manager option.")
             return False
 
-        # OpenBSD: pin to the verified version -- the prebuilt is version-sensitive
-        # under pinsyscalls/W^X, and v2.5.4 is the release verified to run there.
-        # Everything else tracks "latest" with the pinned version as a fallback.
-        if platform_str.startswith("openbsd"):
-            version = _PINNED_VERSION
-            print(f"OpenBSD: using pinned, verified version {version}")
-        else:
-            try:
-                import json
-
-                api_url = "https://api.github.com/repos/openbao/openbao/releases/latest"
-                with urllib.request.urlopen(api_url) as response:
-                    release_data = json.loads(response.read().decode())
-                    version = release_data["tag_name"]
-                    print(f"Latest version: {version}")
-            except Exception as e:
-                print(f"Could not fetch latest version: {e}")
-                version = _PINNED_VERSION
-                print(f"Using fallback version: {version}")
+        # Always the pinned version: its archives' SHA-256 are pinned in
+        # installer/openbao/bao-sha256.txt and checked after download, and on
+        # OpenBSD it is also the release verified to run (pinsyscalls/W^X).
+        # A newer release means bumping _PINNED_VERSION and that file.
+        version = _PINNED_VERSION
+        print(f"Using pinned version {version}")
 
         # OpenBAO download URL pattern - try different naming conventions
         base_url = f"https://github.com/openbao/openbao/releases/download/{version}"
@@ -620,6 +608,9 @@ def install_from_binary():
                         for chunk in response.iter_content(chunk_size=8192):
                             f.write(chunk)
                     print("Download completed successfully!")
+                    if not digest_matches(file_path, filename):
+                        os.unlink(file_path)
+                        continue
                     downloaded_file = file_path
                     break
                 except Exception as e:

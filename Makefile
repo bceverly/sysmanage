@@ -3206,40 +3206,48 @@ installer-freebsd: build
 	echo ""; \
 	echo "Building FreeBSD package..."; \
 	find "$$PACKAGE_ROOT" -name __pycache__ -prune -exec rm -rf {} +; \
-	if [ -z "$(BSD_RUNTIME)" ] || [ ! -f "$(BSD_RUNTIME)" ]; then \
-		echo "ERROR: the FreeBSD package carries its own Python (ROADMAP 28.18)."; \
-		echo "  1. Build it in a FreeBSD 14 VM, as root (see the bsd-runtime job in"; \
-		echo "     .github/workflows/build-and-release.yml for the arguments):"; \
-		echo "       sh installer/bsd-python/build-runtime.sh /usr/local/lib/sysmanage/python OUT.tar.gz requirements-prod.txt"; \
-		echo "  2. make installer-freebsd BSD_RUNTIME=/path/to/OUT.tar.gz"; \
-		exit 1; \
+	if [ -n "$(BSD_SYSTEM_PYTHON)" ]; then \
+		echo "FreeBSD $(BSD_SYSTEM_PYTHON): the release's own Python (ROADMAP 28.18)"; \
+		python3 installer/freebsd/build_pkg_manifest.py "$$PACKAGE_ROOT" "$$VERSION" --system-python "$(BSD_SYSTEM_PYTHON)" || exit 1; \
+	else \
+		if [ -z "$(BSD_RUNTIME)" ] || [ ! -f "$(BSD_RUNTIME)" ]; then \
+			echo "ERROR: this FreeBSD package carries its own Python (ROADMAP 28.18)."; \
+			echo "  Where the release's own python3.12 links OpenSSL 3.5 (FreeBSD 15):"; \
+			echo "       make installer-freebsd BSD_SYSTEM_PYTHON=15"; \
+			echo "  Otherwise (FreeBSD 14):"; \
+			echo "  1. Build it in a FreeBSD 14 VM, as root (see the bsd-runtime job in"; \
+			echo "     .github/workflows/build-and-release.yml for the arguments):"; \
+			echo "       sh installer/bsd-python/build-runtime.sh /usr/local/lib/sysmanage/python OUT.tar.gz requirements-prod.txt"; \
+			echo "  2. make installer-freebsd BSD_RUNTIME=/path/to/OUT.tar.gz"; \
+			exit 1; \
+		fi; \
+		tar -xzf "$(BSD_RUNTIME)" -C "$$PACKAGE_ROOT" usr/local/lib/sysmanage/python || exit 1; \
+		python3 installer/freebsd/build_pkg_manifest.py "$$PACKAGE_ROOT" "$$VERSION" || exit 1; \
 	fi; \
-	tar -xzf "$(BSD_RUNTIME)" -C "$$PACKAGE_ROOT" usr/local/lib/sysmanage/python || exit 1; \
-	python3 installer/freebsd/build_pkg_manifest.py "$$PACKAGE_ROOT" "$$VERSION" || exit 1; \
 	TAR=$$(command -v bsdtar || echo tar); \
-	(cd "$$PACKAGE_ROOT" && $$TAR --zstd -cPf "$$BUILD_DIR/sysmanage-$$VERSION.pkg" --format=pax \
+	(cd "$$PACKAGE_ROOT" && $$TAR --zstd -cPf "$$BUILD_DIR/sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg" --format=pax \
 		--uid=0 --gid=0 -s ',^usr,/usr,' +COMPACT_MANIFEST +MANIFEST usr) || exit 1; \
 	LISTED=$$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["files"]))' "$$PACKAGE_ROOT/+MANIFEST"); \
-	PACKED=$$($$TAR -tf "$$BUILD_DIR/sysmanage-$$VERSION.pkg" | grep -v '/$$' | grep -c '^/usr/'); \
+	PACKED=$$($$TAR -tf "$$BUILD_DIR/sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg" | grep -v '/$$' | grep -c '^/usr/'); \
 	echo "manifest lists $$LISTED files; archive holds $$PACKED"; \
 	if [ "$$LISTED" -eq 0 ] || [ "$$LISTED" -ne "$$PACKED" ]; then \
 		echo "ERROR: FreeBSD package manifest and archive disagree"; exit 1; \
 	fi; \
 	if [ $$? -eq 0 ]; then \
-		PACKAGE_FILE=$$(ls -1 $$BUILD_DIR/sysmanage-$$VERSION.pkg 2>/dev/null | head -1); \
+		PACKAGE_FILE=$$(ls -1 $$BUILD_DIR/sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg 2>/dev/null | head -1); \
 		if [ -n "$$PACKAGE_FILE" ]; then \
 			mkdir -p "$$OUTPUT_DIR"; \
 			mv "$$PACKAGE_FILE" "$$OUTPUT_DIR/"; \
 			if command -v sha256 >/dev/null 2>&1; then \
-				cd "$$OUTPUT_DIR" && sha256 sysmanage-$$VERSION.pkg > sysmanage-$$VERSION.pkg.sha256; \
+				cd "$$OUTPUT_DIR" && sha256 sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg > sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg.sha256; \
 			else \
-				cd "$$OUTPUT_DIR" && sha256sum sysmanage-$$VERSION.pkg > sysmanage-$$VERSION.pkg.sha256; \
+				cd "$$OUTPUT_DIR" && sha256sum sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg > sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg.sha256; \
 			fi; \
 			echo ""; \
-			echo "✓ FreeBSD package created successfully: $$OUTPUT_DIR/sysmanage-$$VERSION.pkg"; \
+			echo "✓ FreeBSD package created successfully: $$OUTPUT_DIR/sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg"; \
 			echo ""; \
 			echo "Installation commands:"; \
-			echo "  pkg install -y $$OUTPUT_DIR/sysmanage-$$VERSION.pkg   (as root; not pkg add)"; \
+			echo "  pkg install -y $$OUTPUT_DIR/sysmanage-$$VERSION$(FREEBSD_PKG_SUFFIX).pkg   (as root; not pkg add)"; \
 			echo "  sudo sysrc sysmanage_enable=YES"; \
 			echo "  sudo sysrc nginx_enable=YES"; \
 			echo "  sudo service sysmanage start"; \

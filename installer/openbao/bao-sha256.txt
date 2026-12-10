@@ -1,0 +1,42 @@
+# SHA-256 of each OpenBAO release artifact a SysManage installer downloads.
+# Copied from upstream's per-OS checksum files for the same release
+# (checksums-linux.txt, -darwin, -freebsd, -netbsd, -openbsd, -windows at
+# https://github.com/openbao/openbao/releases/download/v2.5.4/).
+#
+# Every installer that downloads OpenBAO carries its own copy of the lines
+# it needs (a package script runs on a host that has no copy of this
+# repository) and refuses an archive whose hash does not match.
+# tests/test_openbao_pins.py checks those copies against this file, so a
+# version bump changes OPENBAO_VERSION, this file and every installer together.
+7cce0f8d6a45f277562b7fe6bcd064488446ebe09ad329ee5aaa91c221597fba  bao_2.5.4_Darwin_arm64.tar.gz
+1c307bb1fa7fe2c9063f298908b815f093d1c91f82560b880f8cfadc74a29bdc  bao_2.5.4_Darwin_x86_64.tar.gz
+e372320f60bd7ebf7b6cd6168ead68837e5961cd6976baf1229bbc7c94cad7a4  bao_2.5.4_Freebsd_arm64.tar.gz
+3e7e277674291086e65765cd510a49d87e65281d33b106c94583e6b730242f1e  bao_2.5.4_Freebsd_armv6.tar.gz
+220885ea069e0eade4640b08a64a7b2b471705732354f526c33129e7d919347c  bao_2.5.4_Freebsd_x86_64.tar.gz
+05801b244f7a4fd8aac8b6e5d3b080bff95a2287e78ea601a60eb2cf2e1e99ab  bao_2.5.4_Linux_arm64.tar.gz
+cda01af05128a87434a82058302a6cfae5e72aef60cdeb637f7c745945bb563d  bao_2.5.4_Linux_armv6.tar.gz
+a01d9cc8682bd6736e24d771be8c92b839551ae9967ef4940bdffc4568eab50e  bao_2.5.4_Linux_ppc64le.tar.gz
+702d9d56e8f9a44c7c55329abe65417c1414d6fbe2047a5c9234c89c1768f5f9  bao_2.5.4_Linux_riscv64.tar.gz
+04805ba5940a223a6ee7c1ab6fa2682fa954a3bb4858fe9fcddb0f3b99e7637b  bao_2.5.4_Linux_s390x.tar.gz
+7690853adccaf9bc413768e6bfed4d0ac5222b67f808ba71af0930189f22f94f  bao_2.5.4_Linux_x86_64.tar.gz
+08a4e7bc62c13be9eb9e53ee77a874a5e622359d0e0cb1dd4d8302db68ce775d  bao_2.5.4_Netbsd_arm64.tar.gz
+cd2c5e407a7ec28e4ae72a35945f95394c51425b6e2b775f3d64698cef03c7fa  bao_2.5.4_Netbsd_armv6.tar.gz
+a67b8503b7b78da13c54ffe36369682433410cfe9bd4979824f1abfc0ce96315  bao_2.5.4_Netbsd_x86_64.tar.gz
+31f31b2a94c1f365b1b61de39cdbf9f64be0efe120bd991ff6f6c60178cb2706  bao_2.5.4_Openbsd_arm64.tar.gz
+a52a95e30a5da53bd1bb52f986713bd053a04a5f1237ae6b47760d21f2957b49  bao_2.5.4_Openbsd_armv6.tar.gz
+4ab69348f54f6e8a0c41a326f7c76bd4c474fc45f200ae80b1ca740bd2a85a0e  bao_2.5.4_Openbsd_x86_64.tar.gz
+e313470be790417f1765f3a718308f2c2c4811f45800f26f22b943e6201d57d5  bao_2.5.4_Windows_arm64.zip
+d44572d3778d8fff44d6a205486c12249d972320f4b534006951a6bf105c5dd9  bao_2.5.4_Windows_armv6.zip
+abe759dec0b0aa7c6733f456a8a59c91840b5b4ec3db297567900cd7e298e3d4  bao_2.5.4_Windows_x86_64.zip
+dd807d5adeb72552472f8b886a46fd59ff8836b299cc21df88f134527df15110  openbao_2.5.4_linux_amd64.deb
+745af95f3bb6d159d074df0a74a0856e51aa677d6815c7a411067810d10f16e7  openbao_2.5.4_linux_amd64.rpm
+2101f3c79af7fabc6303dcdbce770c704b3ebd8e1872e0fbbe06a6a53d6e1276  openbao_2.5.4_linux_arm64.deb
+e57b3639f2161b3080905d47a91b44207ce45767d2f9af86d13a9faf43345d4b  openbao_2.5.4_linux_arm64.rpm
+55c2fbb77ea0af32ef735b60c4e7c194a7002981a9497d18bc966e79660bf00a  openbao_2.5.4_linux_armv6.deb
+acf7f46bcafdd196a929cb7e9bd2914c607d358571eafed1ed6a40f094107822  openbao_2.5.4_linux_armv6.rpm
+c52e5e5a07be3d4ad3bacbddfc8b2c4a91c0fca97bb28ede71fd76bccb0817f6  openbao_2.5.4_linux_ppc64le.deb
+9c4120a404dfb9e9326f38afb7b6f1d4559bd0586296b966a6ac8434f00e2c26  openbao_2.5.4_linux_ppc64le.rpm
+ab196384d6f0bc47505d5ed338ab5fbc92920496a375d12ff193bd3868fae7f4  openbao_2.5.4_linux_riscv64.deb
+d81e7616fc1133eb6b017fe33a7de9b52dd9407c81f21878751e9e6e9a7f2d06  openbao_2.5.4_linux_riscv64.rpm
+28f19d2afc55c0aef2a4742e636b7519c0579556243a56f483671bb2341c4ff3  openbao_2.5.4_linux_s390x.deb
+5cc42ed5d5daea0930f3c531461da1f06f9d9d4902a151094555b3525b670c16  openbao_2.5.4_linux_s390x.rpm
