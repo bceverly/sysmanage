@@ -85,7 +85,7 @@ class TestAuthenticateAgent:
 
             # Should use IP as hostname fallback
             mock_security.generate_connection_token.assert_called_once_with(
-                "192.168.1.100", "192.168.1.100"
+                "192.168.1.100", "192.168.1.100", None  # no host proven
             )
 
 

@@ -74,8 +74,13 @@ def _command_keys_in_a_temporary_directory(tmp_path_factory):
     the signing keys into the real certificates directory."""
     from backend.security import command_keys  # noqa: PLC0415
 
+    from backend.security import queued_before_keys  # noqa: PLC0415
+
     path = tmp_path_factory.mktemp("command-keys") / command_keys.KEY_FILE
-    with patch.object(command_keys, "key_path", lambda: path):
+    # Fresh keys would start a sweep of the configured (real) database.
+    with patch.object(command_keys, "key_path", lambda: path), patch.object(
+        queued_before_keys, "start", lambda: None
+    ):
         yield
 
 

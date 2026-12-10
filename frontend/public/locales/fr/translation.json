@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "Hôtes : {{n}}",
       "backupTargetProblem": "Requiert votre attention",
       "backupTargetUsed": "{{percent}}% plein",
-      "backupTargets": "Cibles de sauvegarde sur le site"
+      "backupTargets": "Cibles de sauvegarde sur le site",
+      "backupVerifyWaiting": "Vérification en attente : {{n}}"
     },
     "empty": "Aucun site n'est inscrit encore. Inscription d'un serveur SysManage subordonné pour commencer.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Emplacement (facultatif)",
       "locationHelp": "Où elle est : un site, une salle ou un bâtiment.",
       "poolLocked": "Défini par le pool de stockage de votre fournisseur ; ne peut pas être modifié.",
-      "proxyVersion": "restate-proxy {{version}} sur {{host}}"
+      "proxyVersion": "restate-proxy {{version}} sur {{host}}",
+      "maxConcurrentVerify": "Vérifications simultanées sur l'hôte de stockage",
+      "maxConcurrentVerifyHelp": "Chaque vérification relit un dépôt entier ; plus il y en a en même temps, plus chacune est lente."
     },
     "title": "Sauvegardes",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Pas encore vérifié",
       "readOnly": "Relit tout le dépôt tous les {{days}} jours (le modifier nécessite Professional+).",
       "field": "Relire tout le dépôt tous les (jours)",
-      "help": "0 = désactivé. Chaque passage lit tout le dépôt sur le réseau : comptez en semaines plutôt qu'en jours."
+      "help": "0 = désactivé. Chaque passage lit tout le dépôt sur le réseau : comptez en semaines plutôt qu'en jours.",
+      "waiting": "En attente de son tour sur l'hôte de stockage"
     },
     "forecast": {
       "title": "Prévision",

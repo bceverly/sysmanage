@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "Host: {{n}}",
       "backupTargetProblem": "Richiede attenzione",
       "backupTargetUsed": "{{percent}}% pieno",
-      "backupTargets": "Target di backup del sito"
+      "backupTargets": "Target di backup del sito",
+      "backupVerifyWaiting": "Verifica in attesa: {{n}}"
     },
     "empty": "Ancora non ci sono siti federati. Enrolla un server sottordinato SysManage per iniziare.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Posizione (facoltativa)",
       "locationHelp": "Dove si trova: un sito, una stanza o un edificio.",
       "poolLocked": "Impostato dal pool di archiviazione del vostro fornitore; non può essere modificato.",
-      "proxyVersion": "proxy restate {{version}} su {{host}}"
+      "proxyVersion": "proxy restate {{version}} su {{host}}",
+      "maxConcurrentVerify": "Verifiche simultanee sull'host di archiviazione",
+      "maxConcurrentVerifyHelp": "Ogni verifica rilegge un intero repository; più verifiche contemporanee rendono ciascuna più lenta."
     },
     "title": "Backup",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Non ancora verificato",
       "readOnly": "Rilegge l'intero repository ogni {{days}} giorni (modificarlo richiede Professional+).",
       "field": "Rileggere l'intero repository ogni (giorni)",
-      "help": "0 = disattivato. Ogni passaggio legge l'intero repository in rete, quindi meglio settimane che giorni."
+      "help": "0 = disattivato. Ogni passaggio legge l'intero repository in rete, quindi meglio settimane che giorni.",
+      "waiting": "In attesa del proprio turno sull'host di archiviazione"
     },
     "forecast": {
       "title": "Previsione",

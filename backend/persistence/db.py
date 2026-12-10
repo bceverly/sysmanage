@@ -128,6 +128,13 @@ def _sized_engine(url, the_config):
         pool_sizing,
     )  # pylint: disable=import-outside-toplevel
 
+    from backend.persistence import (  # pylint: disable=import-outside-toplevel
+        pool_watch,
+    )
+
+    # Who holds the connections, logged when one is slow or the pool runs
+    # out (28.20); every pool, the tenants' included.
+    pool_watch.install(the_config)
     if not url.startswith("postgresql"):
         # SQLite (development): SQLAlchemy picks the right pool class itself.
         return create_engine(url, connect_args={}, echo=False, **HA_ENGINE_KWARGS)

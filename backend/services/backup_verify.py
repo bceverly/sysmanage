@@ -13,11 +13,24 @@ costs the repository's size in NFS traffic (restate, 2026-10-28): hence a
 cadence in days, never while a capture of that host is queued or running,
 and a day's wait after a failed pass.
 
+Passes that fall due together are kept apart (ROADMAP 28.20; production
+2026-12-05: five started at once while another host captured 498 GB to the
+same NAS, and each crawled at about 0.3 MB/s for days):
+
+* at most ``max_concurrent_verify`` (a target setting, default 1) run at once
+  per STORAGE host, counted across every target on it -- the rest wait their
+  turn and show as "waiting";
+* a repository never verified starts its first pass a fixed delay after its
+  first good capture, by host (a hash, so a restart does not bunch them
+  again), spread over the cadence or a week, whichever is shorter.  After
+  that each pass is due a cadence after the last, so they stay apart.
+
 Setting the cadence needs the Pro+ backup engine; without the engine nothing
 is queued (nothing could release the keys) and a repository whose last good
 pass is older than its cadence shows "unverified".
 """
 
+import hashlib
 import logging
 from datetime import datetime, timedelta
 from typing import Any, Dict, Optional
@@ -40,13 +53,16 @@ FAILED_RETRY = timedelta(hours=24)
 # nothing failed, so try again soon, as the storage-side jobs do.
 BUSY_RETRY = timedelta(minutes=30)
 GOOD = ("ok",)
+# A never-verified repository's first pass is spread over at most this.
+SPREAD_MAX_HOURS = 7 * 24
 
-OFF, VERIFIED, UNVERIFIED, FAILED, RUNNING = (
+OFF, VERIFIED, UNVERIFIED, FAILED, RUNNING, WAITING = (
     "off",
     "verified",
     "unverified",
     "failed",
     "running",
+    "waiting",  # due or queued, but not started: its turn on the storage host
 )
 
 
@@ -78,6 +94,67 @@ def _since(policy: models.BackupPolicy) -> Optional[datetime]:
     return max(marks) if marks else None
 
 
+def first_pass_delay(policy: models.BackupPolicy, days: int) -> timedelta:
+    """How long after its first good capture a never-verified repository's
+    first pass waits: fixed per host, spread over min(cadence, a week)."""
+    span = max(1, min(days * 24, SPREAD_MAX_HOURS))
+    key = str(getattr(policy, "host_id", None) or policy.id).encode("utf-8")
+    digest = hashlib.sha256(key).digest()
+    return timedelta(hours=int.from_bytes(digest[:8], "big") % span)
+
+
+def _first_pass_anchor(db: Session, policy: models.BackupPolicy) -> Optional[datetime]:
+    """Since when a never-verified repository could have been verified: its
+    first good capture, or the last change to what reading it means
+    (encryption turned on, key rotated), whichever is later."""
+    first = (
+        db.query(models.BackupRun)
+        .filter(
+            models.BackupRun.policy_id == policy.id,
+            models.BackupRun.action == "capture",
+            models.BackupRun.status.in_(jobs.GOOD_CAPTURE),
+        )
+        .order_by(models.BackupRun.queued_at.asc())
+        .first()
+    )
+    if first is None:
+        return None
+    since = _since(policy)
+    return max(_ended(first), since) if since is not None else _ended(first)
+
+
+def storage_full(db: Session, policy: models.BackupPolicy) -> bool:
+    """The policy's storage host already runs as many verifications as its
+    target allows (counted across every target on that storage host)."""
+    target = (
+        db.query(models.BackupTarget)
+        .filter(models.BackupTarget.id == policy.target_id)
+        .first()
+    )
+    if target is None:
+        return False
+    limit = max(1, int(getattr(target, "max_concurrent_verify", None) or 1))
+    target_ids = [target.id]
+    if target.storage_host_id is not None:
+        target_ids = [
+            row.id
+            for row in db.query(models.BackupTarget.id).filter(
+                models.BackupTarget.storage_host_id == target.storage_host_id
+            )
+        ]
+    running = (
+        db.query(models.BackupRun.id)
+        .join(models.BackupPolicy, models.BackupRun.policy_id == models.BackupPolicy.id)
+        .filter(
+            models.BackupPolicy.target_id.in_(target_ids),
+            models.BackupRun.action == VERIFY,
+            models.BackupRun.status.in_(jobs.PENDING),
+        )
+        .count()
+    )
+    return running >= limit
+
+
 def last_good(db: Session, policy: models.BackupPolicy) -> Optional[models.BackupRun]:
     """The latest good pass over the repository as it is now, or None."""
     good = jobs.latest_run(db, policy.id, VERIFY, statuses=GOOD)
@@ -101,8 +178,12 @@ def state(db: Session, policy: models.BackupPolicy, now: datetime) -> Dict[str, 
     }
     if not days:
         out["state"] = OFF
+    elif latest is not None and latest.status == jobs.QUEUED:
+        out["state"] = WAITING  # sent, not started by the host yet
     elif latest is not None and latest.status in jobs.PENDING:
         out["state"] = RUNNING
+    elif due(db, policy, now) and storage_full(db, policy):
+        out["state"] = WAITING  # due, behind another pass on the storage host
     elif latest is not None and latest.status not in GOOD:
         out["state"] = FAILED
     elif good is not None and _ended(good) + timedelta(days=days) > now:
@@ -133,7 +214,10 @@ def due(db: Session, policy: models.BackupPolicy, now: datetime) -> bool:
         if _ended(latest) + wait > now:
             return False
     good = last_good(db, policy)
-    return good is None or _ended(good) + timedelta(days=days) <= now
+    if good is None:
+        anchor = _first_pass_anchor(db, policy)
+        return anchor is not None and (anchor + first_pass_delay(policy, days) <= now)
+    return _ended(good) + timedelta(days=days) <= now
 
 
 def maybe_verify(
@@ -162,6 +246,13 @@ def maybe_verify(
             "take a key yet",
             policy.id,
             host.id,
+        )
+        return False
+    if storage_full(db, policy):
+        logger.debug(
+            "Backup policy %s: verification due, waiting for another pass on "
+            "its storage host to finish",
+            policy.id,
         )
         return False
     jobs.queue_verify(db, policy, host.id, needs_key=needs_key)

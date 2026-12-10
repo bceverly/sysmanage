@@ -70,6 +70,7 @@ const EMPTY: TargetInput = {
     storage_host_id: null,
     storage_path: '/srv/backups/restate',
     max_concurrent: 2,
+    max_concurrent_verify: 1,
     seal_mode: 'none',
     zfs_dataset: null,
     btrfs_snapshot_dir: null,
@@ -89,6 +90,7 @@ const toInput = (target: BackupTarget | null): TargetInput =>
               storage_host_id: target.storage_host_id,
               storage_path: target.storage_path,
               max_concurrent: target.max_concurrent,
+              max_concurrent_verify: target.max_concurrent_verify,
               seal_mode: target.seal_mode,
               zfs_dataset: target.zfs_dataset,
               btrfs_snapshot_dir: target.btrfs_snapshot_dir,
@@ -175,6 +177,12 @@ export const TargetDialog: React.FC<{
                     <TextField type="number" label={t('backups.target.maxConcurrent', 'Backups at the same time')}
                         value={form.max_concurrent} slotProps={{ htmlInput: { min: 1, max: 50 } }}
                         onChange={e => set({ max_concurrent: Number(e.target.value) })} />
+                    <TextField type="number"
+                        label={t('backups.target.maxConcurrentVerify', 'Verifications at the same time on the storage host')}
+                        value={form.max_concurrent_verify} slotProps={{ htmlInput: { min: 1, max: 50 } }}
+                        helperText={t('backups.target.maxConcurrentVerifyHelp',
+                            'Each verification reads a whole repository back; more at once makes each one slower.')}
+                        onChange={e => set({ max_concurrent_verify: Number(e.target.value) })} />
                     <FormControl fullWidth>
                         <InputLabel id="backup-seal-mode">{t('backups.target.sealMode', 'Seal each backup')}</InputLabel>
                         <Select labelId="backup-seal-mode" label={t('backups.target.sealMode', 'Seal each backup')}

@@ -193,6 +193,7 @@ export interface BackupTarget {
   storage_path: string | null;
   storage_reason: string | null;
   max_concurrent: number;
+  max_concurrent_verify: number;
   seal_mode: SealMode;
   zfs_dataset: string | null;
   btrfs_snapshot_dir: string | null;
@@ -224,6 +225,7 @@ export interface TargetInput {
   storage_host_id: string | null;
   storage_path: string | null;
   max_concurrent: number;
+  max_concurrent_verify: number;
   seal_mode: SealMode;
   zfs_dataset: string | null;
   btrfs_snapshot_dir: string | null;
@@ -832,7 +834,7 @@ export const restoreFiles = async (hostId: string, input: RestoreInput): Promise
 /** A repository's scheduled full-read verification (Pro+ 24.6). */
 export interface Verification {
   interval_days: number;
-  state: "off" | "verified" | "unverified" | "failed" | "running";
+  state: "off" | "verified" | "unverified" | "failed" | "running" | "waiting";
   last_good_at: string | null;
   last_status: string | null;
   last_at: string | null;

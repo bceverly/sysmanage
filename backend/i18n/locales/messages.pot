@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-10 09:41-0500\n"
+"POT-Creation-Date: 2026-12-10 11:44-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,48 +17,48 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: backend/security/command_keys.py:323
+#: backend/security/command_keys.py:334
 msgid "Rotate or replace this server's command-signing keys."
 msgstr ""
 
-#: backend/security/command_keys.py:329
+#: backend/security/command_keys.py:340
 msgid "routine rotation: the new key is used from tomorrow"
 msgstr ""
 
-#: backend/security/command_keys.py:334
+#: backend/security/command_keys.py:345
 msgid "the key was lost or stolen: a new key is used at once"
 msgstr ""
 
-#: backend/security/command_keys.py:338
+#: backend/security/command_keys.py:349
 msgid "This server's crypto library has no ML-DSA"
 msgstr ""
 
-#: backend/security/command_keys.py:342
+#: backend/security/command_keys.py:353
 #, python-format
 msgid "New command-signing key %(kid)s, used from %(start)s"
 msgstr ""
 
-#: backend/security/communication_security.py:149
+#: backend/security/communication_security.py:169
 msgid "Invalid token signature"
 msgstr ""
 
-#: backend/security/communication_security.py:158
+#: backend/security/communication_security.py:178
 msgid "Token expired"
 msgstr ""
 
-#: backend/security/communication_security.py:180
+#: backend/security/communication_security.py:200
 msgid "Malformed token"
 msgstr ""
 
-#: backend/security/communication_security.py:456
+#: backend/security/communication_security.py:476
 msgid "Encrypted data expired"
 msgstr ""
 
-#: backend/security/communication_security.py:467
+#: backend/security/communication_security.py:487
 msgid "Invalid signature"
 msgstr ""
 
-#: backend/security/communication_security.py:474
+#: backend/security/communication_security.py:494
 msgid "Decryption failed"
 msgstr ""
 
@@ -138,6 +138,11 @@ msgstr ""
 
 #: backend/security/agent_pq_auth.py:185
 msgid "That host has no post-quantum identity key on record."
+msgstr ""
+
+#: backend/security/session_binding.py:86 backend/api/agent_poll.py:165
+#: backend/api/agent_poll.py:182
+msgid "Invalid or expired connection token"
 msgstr ""
 
 #: backend/auth/auth_bearer.py:50
@@ -484,99 +489,103 @@ msgstr ""
 msgid "Role with ID %s does not exist"
 msgstr ""
 
-#: backend/api/backups_targets.py:82
+#: backend/api/backups_targets.py:84
 msgid "Host mount point"
 msgstr ""
 
-#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:85 backend/api/backups_targets.py:131
 msgid "Storage path"
 msgstr ""
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:86
 msgid "Concurrent backups"
 msgstr ""
 
-#: backend/api/backups_targets.py:85
-msgid "Days to keep sealed snapshots"
-msgstr ""
-
-#: backend/api/backups_targets.py:86
-msgid "Write cache budget"
-msgstr ""
-
 #: backend/api/backups_targets.py:87
-msgid "Storage space warning"
+msgid "Concurrent verifications"
 msgstr ""
 
 #: backend/api/backups_targets.py:88
+msgid "Days to keep sealed snapshots"
+msgstr ""
+
+#: backend/api/backups_targets.py:89
+msgid "Write cache budget"
+msgstr ""
+
+#: backend/api/backups_targets.py:90
+msgid "Storage space warning"
+msgstr ""
+
+#: backend/api/backups_targets.py:91
 msgid "Storage space critical"
 msgstr ""
 
-#: backend/api/backups_targets.py:92
+#: backend/api/backups_targets.py:95
 msgid "The storage space warning must be below the critical level"
 msgstr ""
 
-#: backend/api/backups_targets.py:94
+#: backend/api/backups_targets.py:97
 msgid "The backup service account is not a valid account name"
 msgstr ""
 
-#: backend/api/backups_targets.py:96
+#: backend/api/backups_targets.py:99
 msgid "Unknown seal mode"
 msgstr ""
 
-#: backend/api/backups_targets.py:98
+#: backend/api/backups_targets.py:101
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr ""
 
-#: backend/api/backups_targets.py:100
+#: backend/api/backups_targets.py:103
 msgid "The ZFS dataset name is not valid"
 msgstr ""
 
-#: backend/api/backups_targets.py:107
+#: backend/api/backups_targets.py:110
 msgid "A storage host needs the storage path"
 msgstr ""
 
-#: backend/api/backups_targets.py:124
+#: backend/api/backups_targets.py:127
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr ""
 
-#: backend/api/backups_targets.py:126
+#: backend/api/backups_targets.py:129
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr ""
 
-#: backend/api/backups_targets.py:129
+#: backend/api/backups_targets.py:132
 msgid "Snapshot directory"
 msgstr ""
 
-#: backend/api/backups_targets.py:134
+#: backend/api/backups_targets.py:137
 #, python-format
 msgid ""
 "%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
 "trailing '/')"
 msgstr ""
 
-#: backend/api/backups_targets.py:142
+#: backend/api/backups_targets.py:145
 msgid "The snapshot directory must be outside the storage path"
 msgstr ""
 
-#: backend/api/backups_targets.py:263
+#: backend/api/backups_targets.py:267
 msgid "Remove the hosts' backup policies before the target"
 msgstr ""
 
-#: backend/api/backups_targets.py:268
+#: backend/api/backups_targets.py:272
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr ""
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:277
 msgid "Make another target the default before deleting this one"
 msgstr ""
 
-#: backend/api/backups_targets.py:279
+#: backend/api/backups_targets.py:283
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr ""
 
-#: backend/api/backups_targets.py:375
+#: backend/api/backups_targets.py:379
 msgid "This move is no longer under way"
 msgstr ""
 
@@ -754,7 +763,7 @@ msgid "Missing request_id in installation_complete"
 msgstr ""
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:969 backend/api/packages.py:486
+#: backend/api/agent.py:974 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr ""
@@ -3107,19 +3116,19 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:858
+#: backend/api/message_handlers_core.py:360 backend/api/agent.py:863
 msgid "Host registration pending approval"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:472
+#: backend/api/message_handlers_core.py:474
 msgid "Host auto-approved via child host creation"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:596
+#: backend/api/message_handlers_core.py:598
 msgid "Agent registered and connected successfully"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:989
+#: backend/api/message_handlers_core.py:991
 msgid "Failed to process heartbeat"
 msgstr ""
 
@@ -4039,15 +4048,11 @@ msgstr ""
 msgid "Missing agent connection token"
 msgstr ""
 
-#: backend/api/agent_poll.py:163
-msgid "Invalid or expired connection token"
-msgstr ""
-
-#: backend/api/agent_poll.py:196
+#: backend/api/agent_poll.py:214
 msgid "Host authentication failed for this poll"
 msgstr ""
 
-#: backend/api/agent_poll.py:234
+#: backend/api/agent_poll.py:253
 msgid "Tenant routing is temporarily unavailable"
 msgstr ""
 
@@ -5010,80 +5015,80 @@ msgstr ""
 msgid "Acknowledged the automatic update run on %s"
 msgstr ""
 
-#: backend/api/agent.py:108
+#: backend/api/agent.py:107
 msgid "Rate limit exceeded"
 msgstr ""
 
-#: backend/api/agent.py:147
+#: backend/api/agent.py:146
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr ""
 
-#: backend/api/agent.py:155
+#: backend/api/agent.py:154
 msgid "Authentication token required"
 msgstr ""
 
-#: backend/api/agent.py:177
+#: backend/api/agent.py:176
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr ""
 
-#: backend/api/agent.py:184
+#: backend/api/agent.py:183
 #, python-format
 msgid "Authentication failed: %s"
 msgstr ""
 
-#: backend/api/agent.py:373
+#: backend/api/agent.py:380
 msgid "Message failed security validation"
 msgstr ""
 
-#: backend/api/agent.py:417
+#: backend/api/agent.py:422
 msgid "Message must be valid JSON"
 msgstr ""
 
-#: backend/api/agent.py:732
+#: backend/api/agent.py:737
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr ""
 
-#: backend/api/agent.py:751
+#: backend/api/agent.py:756
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr ""
 
-#: backend/api/agent.py:768
+#: backend/api/agent.py:773
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr ""
 
-#: backend/api/agent.py:800
+#: backend/api/agent.py:805
 msgid "Message must include hostname or host_id for host validation"
 msgstr ""
 
-#: backend/api/agent.py:818
+#: backend/api/agent.py:823
 msgid "Host ID no longer valid - please re-register"
 msgstr ""
 
-#: backend/api/agent.py:830
+#: backend/api/agent.py:835
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr ""
 
-#: backend/api/agent.py:847
+#: backend/api/agent.py:852
 msgid "Host must register before sending inventory data"
 msgstr ""
 
-#: backend/api/agent.py:924
+#: backend/api/agent.py:929
 msgid "Missing or invalid authorization header"
 msgstr ""
 
-#: backend/api/agent.py:956
+#: backend/api/agent.py:961
 msgid "Invalid host authentication"
 msgstr ""
 
-#: backend/api/agent.py:989 backend/api/packages.py:498
+#: backend/api/agent.py:994 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr ""
 
-#: backend/api/agent.py:995 backend/api/error_constants.py:193
+#: backend/api/agent.py:1000 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr ""
 
@@ -6368,6 +6373,10 @@ msgstr ""
 
 #: backend/websocket/queue_manager.py:47
 msgid "Server message queue manager initialized"
+msgstr ""
+
+#: backend/startup/exception_handlers.py:146
+msgid "The server is busy. Try again in a few seconds."
 msgstr ""
 
 #: backend/startup/rate_limit_middleware.py:100

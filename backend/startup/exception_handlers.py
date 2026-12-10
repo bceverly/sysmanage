@@ -11,7 +11,11 @@ are properly set on error responses.
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from backend.i18n import _
+from backend.persistence import pool_watch
 
 from backend.services.agent_capability_service import UnsupportedCapabilityError
 from backend.utils.verbosity_logger import get_logger
@@ -20,6 +24,9 @@ logger = get_logger("backend.startup.exceptions")
 
 # Log message format constant for request debugging
 LOG_MSG_REQUEST_METHOD_HEADERS = "Request method: %s, Headers: %s"
+
+# How long a client is told to wait when every database connection is busy.
+POOL_BUSY_RETRY_AFTER_SECONDS = 5
 
 # Headers whose values are credentials.  They were logged in full on every
 # error, which put bearer tokens and session cookies in the server log.
@@ -123,6 +130,26 @@ def register_exception_handlers(app: FastAPI, origins: list):
         return response
 
     logger.info("HTTP exception handler registered")
+
+    @app.exception_handler(PoolTimeoutError)
+    async def pool_timeout_handler(request: Request, exc: PoolTimeoutError):
+        """Every database connection stayed busy past the pool timeout
+        (production 2026-12-05, a restart under load): a retryable 503 with
+        Retry-After, never a 500, and the log names who held them."""
+        pool_watch.log_holders(
+            f"No database connection for {request.method} {request.url.path} "
+            f"({exc})"
+        )
+        response = JSONResponse(
+            status_code=503,
+            content={
+                "detail": _("The server is busy. Try again in a few seconds."),
+                "reason": "database_busy",
+            },
+            headers={"Retry-After": str(POOL_BUSY_RETRY_AFTER_SECONDS)},
+        )
+        _allow_origin(response, request.headers.get("origin"), origins)
+        return response
 
     @app.exception_handler(500)
     async def internal_server_error_handler(request: Request, exc: Exception):

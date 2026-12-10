@@ -7,3 +7,12 @@ not enabled.  It is best run on another machine; to run it here:
      sysmanage-canary --config ${SYSCONFDIR}/sysmanage-canary.yaml --test-email
   3. rcctl enable sysmanage_canary && rcctl start sysmanage_canary
      (the first start creates its _sysmanage_canary user)
+
+Post-quantum key exchange: OpenBSD's own nginx cannot report or require
+it, so install sysmanage-nginx from the same release as this package
+(sysmanage-nginx-<version>-openbsd<release>.tgz, beside it on the releases
+page).  It serves /etc/nginx/conf.d/sysmanage-nginx.conf as the service
+sysmanage_nginx and takes ports 80 and 443 from OpenBSD's nginx once
+/etc/sysmanage/tls/server.crt is in place.  A server that already serves
+SysManage from a site file copied elsewhere is left alone until that file's
+changes are moved into /etc/nginx/conf.d/sysmanage-nginx.conf.

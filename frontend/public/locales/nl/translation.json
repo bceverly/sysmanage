@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "Aantal hosts: {{n}}",
       "backupTargetProblem": "Vraagt aandacht",
       "backupTargetUsed": "{{percent}}% vol",
-      "backupTargets": "Back-updoelen op de site"
+      "backupTargets": "Back-updoelen op de site",
+      "backupVerifyWaiting": "Verificatie wacht: {{n}}"
     },
     "empty": "Geen sites ingeschreven tot nu toe. Inschrijf eerst een ondergeschikte SysManage-server om aan de slag te gaan.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Locatie (optioneel)",
       "locationHelp": "Waar het zich bevindt: een site, kamer of gebouw.",
       "poolLocked": "Vastgelegd door de opslagpool van uw provider; kan niet worden gewijzigd.",
-      "proxyVersion": "restate-proxy {{version}} op {{host}}"
+      "proxyVersion": "restate-proxy {{version}} op {{host}}",
+      "maxConcurrentVerify": "Gelijktijdige verificaties op de opslaghost",
+      "maxConcurrentVerifyHelp": "Elke verificatie leest een volledige repository terug; hoe meer tegelijk, hoe trager elke verificatie."
     },
     "title": "Back-ups",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Nog niet geverifieerd",
       "readOnly": "Leest de hele repository elke {{days}} dagen terug (wijzigen vereist Professional+).",
       "field": "De hele repository elke (dagen) teruglezen",
-      "help": "0 = uit. Elke ronde leest de hele repository over het netwerk, dus liever weken dan dagen."
+      "help": "0 = uit. Elke ronde leest de hele repository over het netwerk, dus liever weken dan dagen.",
+      "waiting": "Wacht op zijn beurt op de opslaghost"
     },
     "forecast": {
       "title": "Prognose",

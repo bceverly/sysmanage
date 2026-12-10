@@ -18,7 +18,7 @@ from backend.api.error_constants import error_host_not_registered
 from backend.api.host_registration import tenant_host_refusal
 from backend.i18n import _
 from backend.persistence.models import Host, HostChild
-from backend.security import agent_identity, agent_mtls
+from backend.security import agent_identity, agent_mtls, session_binding
 from backend.services import (
     agent_activity,
     agent_version_change,
@@ -245,6 +245,8 @@ async def _handle_system_info_impl(db: Session, connection, message_data: dict):
     refusal = _certificate_refusal(db, connection, claim)
     if refusal is not None:
         return refusal
+    if await session_binding.system_info_refused(connection, claim.host):
+        return None  # closed: its connection token names another host (28.4)
     ipv4 = message_data.get("ipv4")
     ipv6 = message_data.get("ipv6")
     platform = message_data.get("platform")

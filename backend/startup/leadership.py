@@ -45,7 +45,7 @@ from typing import Optional
 
 from sqlalchemy import text
 
-from backend.persistence import pool_sizing
+from backend.persistence import pool_sizing, pool_watch
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger(__name__)
@@ -91,6 +91,7 @@ class Leadership:
     def _try_acquire(self) -> bool:
         """Take the lock on a connection this process then keeps; blocking."""
         conn = self._engine.connect().execution_options(isolation_level="AUTOCOMMIT")
+        pool_watch.long_lived(conn)  # kept for the process's life, on purpose
         try:
             held = bool(
                 conn.execute(
@@ -128,6 +129,7 @@ class Leadership:
             conn = self._engine.connect().execution_options(
                 isolation_level="AUTOCOMMIT"
             )
+            pool_watch.long_lived(conn)  # kept for the process's life, on purpose
             try:
                 conn.execute(
                     text("SELECT pg_advisory_lock_shared(:c, :k)"), {"c": c, "k": k}

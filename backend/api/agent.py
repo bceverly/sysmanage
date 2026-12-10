@@ -39,6 +39,7 @@ from backend.i18n import _
 from backend.persistence.db import get_db
 from backend.persistence.models import Host, InstallationRequest
 from backend.security import agent_pq_auth
+from backend.security import session_binding
 from backend.security.agent_identity import verified_host_id
 from backend.security.client_address import request_client_address
 from backend.security import pq_channel
@@ -97,11 +98,9 @@ def issue_connection_token(request, hostname, host_id_claim, host_token):
         key, limit = f"ip:{client_host}", limits["per_address"]
 
     if websocket_security.is_connection_rate_limited(key, limit):
-        # 429, not 200: a 200 with no token was read by agents as an EMPTY
-        # token, whose WebSocket rejection they took for "this network blocks
-        # WebSockets" -- demoting them to polling (found 2026-09-29).  The
-        # wait is computed and jittered: a fixed 900 s sent every refused
-        # agent back in the same second.
+        # 429, not 200: agents read a token-less 200 as "WebSockets blocked"
+        # and fell back to polling (2026-09-29).  The wait is jittered: a
+        # fixed 900 s sent every refused agent back in the same second.
         retry_after = websocket_security.retry_after(key)
         return JSONResponse(
             status_code=429,
@@ -111,7 +110,7 @@ def issue_connection_token(request, hostname, host_id_claim, host_token):
 
     websocket_security.record_connection_attempt(key)
     token = websocket_security.generate_connection_token(
-        hostname or client_host, client_host
+        hostname or client_host, client_host, host_id
     )
     return {
         "connection_token": token,
@@ -227,14 +226,16 @@ async def agent_connect(websocket: WebSocket):
     logger.info("About to accept WebSocket connection...")
     connection = await connection_manager.connect(websocket)
     connection.client_cert_header = websocket.headers.get("x-ssl-client-cert")
+    # The host its token was issued to (session_binding; a channel token sets it).
+    connection.token_host_id = websocket_security.token_host_id(
+        websocket.query_params.get("token")
+    )
+    connection.binding_enforced = True
     logger.info(
         "WebSocket connection established, connection ID: %s", connection.agent_id
     )
-    # Phase 22.2: the handshake's session is done.  It used to stay open for
-    # the life of the connection -- hours -- so each connected agent pinned a
-    # pooled connection and ~50 agents exhausted the pool and stalled the
-    # whole server (the scale-harness baseline).  Each message now takes its
-    # own short-lived session and gives it back.
+    # Phase 22.2: close the handshake's session -- held for the connection's
+    # life, ~50 agents exhausted the pool.  Each message takes its own.
     db.close()
 
     try:
@@ -243,7 +244,11 @@ async def agent_connect(websocket: WebSocket):
         try:
             pending, pending_at = await pq_link.open_channel(
                 connection,
-                pq_link.token_check(client_host) if not connection_id else None,
+                (
+                    pq_link.token_check(client_host, connection)
+                    if not connection_id
+                    else None
+                ),
             )
         except pq_channel.ChannelError as error:
             logger.warning(
@@ -359,6 +364,8 @@ async def _process_websocket_message(
     """Process a single WebSocket message from the agent."""
     try:
         raw_message = json.loads(data)
+        if await session_binding.refuse_unbound(raw_message, connection):
+            return  # speaking as a key-enrolled host its token was not issued to
 
         # Validate message integrity and structure
         is_valid, validation_error = websocket_security.validate_message_integrity(
@@ -389,10 +396,8 @@ async def _process_websocket_message(
             message_size,
         )
 
-        # Handle time-sensitive messages immediately (heartbeats, system_info,
-        # command_acknowledgment). These should not be queued as they need
-        # immediate processing. Command acks are especially time-sensitive
-        # because the server has a 60-second ack timeout window.
+        # Heartbeats, system_info and command acks are handled at once, not
+        # queued: acks especially, against the server's 60-second ack window.
         if message.message_type in [
             MessageType.HEARTBEAT,
             MessageType.SYSTEM_INFO,

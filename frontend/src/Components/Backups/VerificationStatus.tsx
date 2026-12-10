@@ -23,6 +23,8 @@ export const verificationText = (t: TFunction, v: Verification): string => {
                 { when: formatTime(v.last_good_at) });
         case 'running':
             return t('backups.verify.running', 'Running now');
+        case 'waiting':
+            return t('backups.verify.waiting', 'Waiting for its turn on the storage host');
         case 'failed':
             return t('backups.verify.failed', 'The last pass failed');
         default:

@@ -66,12 +66,17 @@ def close_code(error: Exception) -> int:
     return getattr(error, "close_code", CLOSE_CHANNEL_FAILED)
 
 
-def token_check(client_host: str):
+def token_check(client_host: str, connection=None):
     """A checker for the token an agent sends inside the channel: the same
-    validation, bound to the same address, as a ``?token=`` gets."""
+    validation, bound to the same address, as a ``?token=`` gets.  An accepted
+    token also records the host it was issued to on ``connection``
+    (security/session_binding.py)."""
 
     def check(token: str):
-        return websocket_security.validate_connection_token(token, client_host)
+        checked = websocket_security.validate_connection_token(token, client_host)
+        if checked[0] and connection is not None:
+            connection.token_host_id = websocket_security.token_host_id(token)
+        return checked
 
     return check
 

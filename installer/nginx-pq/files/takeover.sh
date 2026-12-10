@@ -196,7 +196,7 @@ fips_override() {
 	' "$_cfg"
 }
 
-start() {
+do_start() {
 	if fips_mode && fips_override; then
 		echo "[!] WARNING: this host runs in FIPS mode, but sysmanage.yaml sets"
 		echo "    security.post_quantum_in_fips, so sysmanage-nginx (OpenSSL 3.5, not"
@@ -225,7 +225,8 @@ start() {
 		echo "[!] sysmanage-nginx left stopped: the system nginx serves SysManage from"
 		echo "    a file other than $SITE.  That file is what"
 		echo "    sysmanage-nginx serves, so taking over would drop your changes."
-		echo "    Move them into it (and include it instead), then run:"
+		echo "    Copy your changes into it, point the system nginx's include at it"
+		echo "    (or remove that include), then run:"
 		echo "        $0 start"
 		return 0
 	fi
@@ -287,7 +288,9 @@ start() {
 	return 0
 }
 
-stop() {
+# Not stop(): OpenBSD's ksh has a built-in alias `stop` (kill -STOP), which
+# turned `stop() {` into a syntax error (lab, OpenBSD 8.0, 2026-12-10).
+do_stop() {
 	if [ "$DEFER" = 1 ]; then
 		# Left running (its files go, the process keeps serving) so the
 		# site does not go dark before the system nginx is started.
@@ -317,7 +320,7 @@ stop() {
 }
 
 case "${1:-}" in
-	start) start ;;
-	stop) stop ;;
+	start) do_start ;;
+	stop) do_stop ;;
 	*) echo "usage: $0 start|stop" >&2; exit 2 ;;
 esac

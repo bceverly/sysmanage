@@ -5,52 +5,52 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 09:41-0500\n"
+"POT-Creation-Date: 2026-12-10 11:44-0500\n"
 "Language: ko\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: backend/security/command_keys.py:323
+#: backend/security/command_keys.py:334
 msgid "Rotate or replace this server's command-signing keys."
 msgstr "이 서버의 명령 서명 키를 교체하거나 대체합니다."
 
-#: backend/security/command_keys.py:329
+#: backend/security/command_keys.py:340
 msgid "routine rotation: the new key is used from tomorrow"
 msgstr "정기 교체: 새 키는 내일부터 사용됩니다"
 
-#: backend/security/command_keys.py:334
+#: backend/security/command_keys.py:345
 msgid "the key was lost or stolen: a new key is used at once"
 msgstr "키를 분실했거나 도난당함: 새 키를 즉시 사용합니다"
 
-#: backend/security/command_keys.py:338
+#: backend/security/command_keys.py:349
 msgid "This server's crypto library has no ML-DSA"
 msgstr "이 서버의 암호 라이브러리에는 ML-DSA가 없습니다"
 
-#: backend/security/command_keys.py:342
+#: backend/security/command_keys.py:353
 #, python-format
 msgid "New command-signing key %(kid)s, used from %(start)s"
 msgstr "새 명령 서명 키 %(kid)s, %(start)s부터 사용"
 
-#: backend/security/communication_security.py:149
+#: backend/security/communication_security.py:169
 msgid "Invalid token signature"
 msgstr "잘못된 토큰 서명"
 
-#: backend/security/communication_security.py:158
+#: backend/security/communication_security.py:178
 msgid "Token expired"
 msgstr "토큰 만료"
 
-#: backend/security/communication_security.py:180
+#: backend/security/communication_security.py:200
 msgid "Malformed token"
 msgstr "형식이 잘못된 토큰"
 
-#: backend/security/communication_security.py:456
+#: backend/security/communication_security.py:476
 msgid "Encrypted data expired"
 msgstr "암호화된 데이터 만료"
 
-#: backend/security/communication_security.py:467
+#: backend/security/communication_security.py:487
 msgid "Invalid signature"
 msgstr "잘못된 서명"
 
-#: backend/security/communication_security.py:474
+#: backend/security/communication_security.py:494
 msgid "Decryption failed"
 msgstr "암호화 해제 실패"
 
@@ -73,20 +73,20 @@ msgstr "로그인 시도 허용됨"
 #: backend/security/agent_mtls.py:197
 msgid ""
 "This server requires a client certificate from this host, and none was "
-"presented. The agent requests one automatically; if this persists, check "
-"that the agent is up to date."
+"presented. The agent requests one automatically; if this persists, check that"
+" the agent is up to date."
 msgstr ""
 "이 서버는 이 호스트에 클라이언트 인증서를 요구하지만 제시된 인증서가 없습니다. 에이전트가 자동으로 인증서를 요청합니다. 이 문제가 "
 "계속되면 에이전트가 최신 버전인지 확인하십시오."
 
 #: backend/security/agent_mtls.py:202
 msgid ""
-"The client certificate this host presented is not valid for it (not issued "
-"by this server, issued to another host, or replaced or revoked). The "
-"connection was refused."
+"The client certificate this host presented is not valid for it (not issued by"
+" this server, issued to another host, or replaced or revoked). The connection"
+" was refused."
 msgstr ""
-"이 호스트가 제시한 클라이언트 인증서는 이 호스트에 유효하지 않습니다(이 서버가 발급하지 않았거나, 다른 호스트에 발급되었거나, 교체 "
-"또는 폐기됨). 연결이 거부되었습니다."
+"이 호스트가 제시한 클라이언트 인증서는 이 호스트에 유효하지 않습니다(이 서버가 발급하지 않았거나, 다른 호스트에 발급되었거나, 교체 또는"
+" 폐기됨). 연결이 거부되었습니다."
 
 #: backend/security/agent_mtls.py:207
 msgid ""
@@ -135,6 +135,11 @@ msgstr "삭제했습니다. 호스트는 다음 연결 시 새 키를 등록합�
 #: backend/security/agent_pq_auth.py:185
 msgid "That host has no post-quantum identity key on record."
 msgstr "해당 호스트에 등록된 양자 내성 ID 키가 없습니다."
+
+#: backend/security/session_binding.py:86 backend/api/agent_poll.py:165
+#: backend/api/agent_poll.py:182
+msgid "Invalid or expired connection token"
+msgstr "유효하지 않거나 만료된 연결 토큰"
 
 #: backend/auth/auth_bearer.py:50
 msgid "Invalid authentication scheme."
@@ -320,10 +325,9 @@ msgstr "호스트가 승인이 되지 않았습니다."
 #: backend/api/opentelemetry/grafana_connection.py:201
 #: backend/api/cve_refresh_settings.py:76 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
-#: backend/api/packages_operations.py:247
-#: backend/api/license_management.py:107 backend/api/secrets/permissions.py:39
-#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
-#: backend/api/child_host_utils.py:67
+#: backend/api/packages_operations.py:247 backend/api/license_management.py:107
+#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
+#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
 msgid "User not found"
 msgstr "사용자를 찾을 수 없습니다"
 
@@ -481,99 +485,103 @@ msgstr "잘못된 UUID 형식: %s"
 msgid "Role with ID %s does not exist"
 msgstr "ID %s의 역할이 존재하지 않습니다"
 
-#: backend/api/backups_targets.py:82
+#: backend/api/backups_targets.py:84
 msgid "Host mount point"
 msgstr "호스트 마운트 지점"
 
-#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:85 backend/api/backups_targets.py:131
 msgid "Storage path"
 msgstr "스토리지 경로"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:86
 msgid "Concurrent backups"
 msgstr "동시 백업 수"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:87
+msgid "Concurrent verifications"
+msgstr "동시 검증 수"
+
+#: backend/api/backups_targets.py:88
 msgid "Days to keep sealed snapshots"
 msgstr "봉인된 스냅샷 보관 일수"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:89
 msgid "Write cache budget"
 msgstr "쓰기 캐시 한도"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:90
 msgid "Storage space warning"
 msgstr "스토리지 공간 경고"
 
-#: backend/api/backups_targets.py:88
+#: backend/api/backups_targets.py:91
 msgid "Storage space critical"
 msgstr "스토리지 공간 심각"
 
-#: backend/api/backups_targets.py:92
+#: backend/api/backups_targets.py:95
 msgid "The storage space warning must be below the critical level"
 msgstr "스토리지 공간 경고는 심각 수준보다 낮아야 합니다"
 
-#: backend/api/backups_targets.py:94
+#: backend/api/backups_targets.py:97
 msgid "The backup service account is not a valid account name"
 msgstr "백업 서비스 계정이 유효한 계정 이름이 아닙니다"
 
-#: backend/api/backups_targets.py:96
+#: backend/api/backups_targets.py:99
 msgid "Unknown seal mode"
 msgstr "알 수 없는 봉인 모드입니다"
 
-#: backend/api/backups_targets.py:98
+#: backend/api/backups_targets.py:101
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "ZFS 스냅샷 봉인에는 데이터 세트 이름이 필요합니다"
 
-#: backend/api/backups_targets.py:100
+#: backend/api/backups_targets.py:103
 msgid "The ZFS dataset name is not valid"
 msgstr "ZFS 데이터 세트 이름이 올바르지 않습니다"
 
-#: backend/api/backups_targets.py:107
+#: backend/api/backups_targets.py:110
 msgid "A storage host needs the storage path"
 msgstr "스토리지 호스트에는 스토리지 경로가 필요합니다"
 
-#: backend/api/backups_targets.py:124
+#: backend/api/backups_targets.py:127
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr "btrfs 스냅샷 봉인에는 스냅샷 디렉터리가 필요합니다"
 
-#: backend/api/backups_targets.py:126
+#: backend/api/backups_targets.py:129
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "btrfs 스냅샷 봉인에는 스토리지 경로가 필요합니다"
 
-#: backend/api/backups_targets.py:129
+#: backend/api/backups_targets.py:132
 msgid "Snapshot directory"
 msgstr "스냅샷 디렉터리"
 
-#: backend/api/backups_targets.py:134
+#: backend/api/backups_targets.py:137
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
-" trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
+"trailing '/')"
 msgstr "%s은(는) 단순한 절대 경로여야 합니다(문자, 숫자, '_', '.', '-', '/'만 사용, 끝에 '/' 없음)"
 
-#: backend/api/backups_targets.py:142
+#: backend/api/backups_targets.py:145
 msgid "The snapshot directory must be outside the storage path"
 msgstr "스냅샷 디렉터리는 스토리지 경로 바깥에 있어야 합니다"
 
-#: backend/api/backups_targets.py:263
+#: backend/api/backups_targets.py:267
 msgid "Remove the hosts' backup policies before the target"
 msgstr "대상을 삭제하기 전에 호스트의 백업 정책을 제거하세요"
 
-#: backend/api/backups_targets.py:268
+#: backend/api/backups_targets.py:272
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr "태그 정책이 해당 호스트를 이 대상으로 보내고 있습니다. 먼저 그 정책을 변경하세요"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:277
 msgid "Make another target the default before deleting this one"
 msgstr "이 대상을 삭제하기 전에 다른 대상을 기본값으로 지정하세요"
 
-#: backend/api/backups_targets.py:279
+#: backend/api/backups_targets.py:283
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr "다른 대상이 이 대상으로 오프사이트 복사를 하고 있습니다. 먼저 그 대상의 오프사이트 복사를 중지하세요"
 
-#: backend/api/backups_targets.py:375
+#: backend/api/backups_targets.py:379
 msgid "This move is no longer under way"
 msgstr "이 이동은 더 이상 진행 중이 아닙니다."
 
@@ -752,7 +760,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "installation_complete에서 request_id가 누락됨"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:969 backend/api/packages.py:486
+#: backend/api/agent.py:974 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "설정 요청을 찾을 수 없습니다: %s"
@@ -866,9 +874,9 @@ msgstr "모드는 \"off\", \"optional\", \"enforced\" 중 하나여야 합니다
 #: backend/api/agent_mtls_settings.py:162
 #, python-format
 msgid ""
-"%d approved host(s) have not presented a valid client certificate in the "
-"last 24 hours; enforcing now would refuse them. Update their agents, or "
-"confirm to enforce anyway."
+"%d approved host(s) have not presented a valid client certificate in the last"
+" 24 hours; enforcing now would refuse them. Update their agents, or confirm "
+"to enforce anyway."
 msgstr ""
 "승인된 호스트 %d개가 지난 24시간 동안 유효한 클라이언트 인증서를 제시하지 않았습니다. 지금 인증서를 필수로 하면 이 호스트들은 "
 "거부됩니다. 해당 에이전트를 업데이트하거나, 그래도 필수로 하려면 확인하십시오."
@@ -944,8 +952,8 @@ msgstr "저장소 비활성화를 대기열에 추가하는 데 실패했습니�
 
 #: backend/api/reports/endpoints.py:75
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade"
-" to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade "
+"to access this feature."
 msgstr "보고서 생성에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드하세요."
 
 #: backend/api/reports/endpoints.py:86
@@ -1096,8 +1104,8 @@ msgstr ""
 
 #: backend/api/host_registration.py:347
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token"
-" instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token "
+"instead of registering server-scoped."
 msgstr "이 호스트는 이미 테넌트에 속해 있습니다. 서버 범위로 등록하는 대신 그 인rollment 토큰으로 재등록하십시오."
 
 #: backend/api/backups_four_eyes.py:52
@@ -1185,18 +1193,18 @@ msgstr "SysManage가 고전적 연결을 처리하는 방식은 관리자만 변
 #: backend/api/post_quantum_settings.py:157
 #, python-format
 msgid ""
-"SysManage could not write %s, so nginx cannot enforce the setting. Check "
-"that the SysManage service can write to that directory."
+"SysManage could not write %s, so nginx cannot enforce the setting. Check that"
+" the SysManage service can write to that directory."
 msgstr ""
-"SysManage가 %s 파일을 쓰지 못해 nginx가 이 설정을 적용할 수 없습니다. SysManage 서비스가 해당 디렉터리에 쓸 수"
-" 있는지 확인하십시오."
+"SysManage가 %s 파일을 쓰지 못해 nginx가 이 설정을 적용할 수 없습니다. SysManage 서비스가 해당 디렉터리에 쓸 수 "
+"있는지 확인하십시오."
 
 #: backend/api/post_quantum_settings.py:184
 msgid ""
-"This server runs in FIPS mode. Its validated TLS library has no post-quantum"
-" key exchange yet, so connections to it stay classical and post-quantum "
-"cannot be required. FIPS mode and post-quantum key exchange cannot both be "
-"on until validated modules include ML-KEM."
+"This server runs in FIPS mode. Its validated TLS library has no post-quantum "
+"key exchange yet, so connections to it stay classical and post-quantum cannot"
+" be required. FIPS mode and post-quantum key exchange cannot both be on until"
+" validated modules include ML-KEM."
 msgstr ""
 "이 서버는 FIPS 모드에서 실행됩니다. 검증된 TLS 라이브러리는 아직 양자 저항 키 교환을 지원하지 않으므로 이 서버로 연결될 때는 "
 "고전적인 암호화만 사용됩니다. FIPS 모드와 양자 저항 키 교환은 동시에 활성화할 수 없습니다. 검증된 모듈에 ML-KEM이 포함될 "
@@ -1204,9 +1212,9 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:188
 msgid ""
-"To allow it anyway, set security.post_quantum_in_fips: true in "
-"sysmanage.yaml and restart SysManage. Connections that use post-quantum key "
-"exchange are then outside the FIPS boundary."
+"To allow it anyway, set security.post_quantum_in_fips: true in sysmanage.yaml"
+" and restart SysManage. Connections that use post-quantum key exchange are "
+"then outside the FIPS boundary."
 msgstr ""
 "그래도 허용하려면 sysmanage.yaml에서 security.post_quantum_in_fips: true를 설정하고 "
 "SysManage를 다시 시작하십시오. 그러면 포스트 양자 키 교환을 사용하는 연결은 FIPS 경계 밖에 있게 됩니다."
@@ -1223,9 +1231,9 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:212
 msgid ""
-"No host has connected with post-quantum key exchange yet, so SysManage "
-"cannot tell that this server offers it. Upgrade an agent and wait for it to "
-"report first."
+"No host has connected with post-quantum key exchange yet, so SysManage cannot"
+" tell that this server offers it. Upgrade an agent and wait for it to report "
+"first."
 msgstr ""
 "아직 포스트 양자 키 교환으로 연결한 호스트가 없어 SysManage가 이 서버가 이를 제공하는지 알 수 없습니다. 먼저 에이전트를 "
 "업그레이드하고 보고될 때까지 기다리십시오."
@@ -1237,8 +1245,8 @@ msgid ""
 "Refusing classical connections now cuts them off until their agents are "
 "upgraded by hand."
 msgstr ""
-"호스트 %d대가 아직 고전적 키 교환으로 연결하거나 이를 보고하지 않습니다. 지금 고전적 연결을 거부하면 에이전트를 수동으로 업그레이드할"
-" 때까지 이 호스트들의 연결이 끊어집니다."
+"호스트 %d대가 아직 고전적 키 교환으로 연결하거나 이를 보고하지 않습니다. 지금 고전적 연결을 거부하면 에이전트를 수동으로 업그레이드할 "
+"때까지 이 호스트들의 연결이 끊어집니다."
 
 #: backend/api/post_quantum_settings.py:229
 #, python-format
@@ -1260,23 +1268,23 @@ msgid ""
 "ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
 "connect at all."
 msgstr ""
-"이 서버는 포스트 양자 채널을 실행할 수 없습니다. 암호화 라이브러리에 ML-KEM 또는 ML-DSA가 없거나 이 서버의 ML-DSA "
-"식별 키가 없습니다. 에이전트가 전혀 연결할 수 없게 됩니다."
+"이 서버는 포스트 양자 채널을 실행할 수 없습니다. 암호화 라이브러리에 ML-KEM 또는 ML-DSA가 없거나 이 서버의 ML-DSA 식별"
+" 키가 없습니다. 에이전트가 전혀 연결할 수 없게 됩니다."
 
 #: backend/api/post_quantum_settings.py:293
 msgid ""
-"No host has connected through the post-quantum channel yet. Upgrade an agent"
-" and wait for it to connect first."
+"No host has connected through the post-quantum channel yet. Upgrade an agent "
+"and wait for it to connect first."
 msgstr "아직 포스트 양자 채널을 통해 연결한 호스트가 없습니다. 먼저 에이전트 하나를 업그레이드하고 연결될 때까지 기다리십시오."
 
 #: backend/api/post_quantum_settings.py:302
 #, python-format
 msgid ""
-"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
-" now cuts them off until their agents are upgraded by hand."
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it "
+"now cuts them off until their agents are upgraded by hand."
 msgstr ""
-"호스트 %d개가 아직 포스트 양자 채널을 통해 연결하지 않습니다. 지금 이를 필수로 설정하면 해당 에이전트를 수동으로 업그레이드할 때까지"
-" 이 호스트들은 차단됩니다."
+"호스트 %d개가 아직 포스트 양자 채널을 통해 연결하지 않습니다. 지금 이를 필수로 설정하면 해당 에이전트를 수동으로 업그레이드할 때까지 "
+"이 호스트들은 차단됩니다."
 
 #: backend/api/post_quantum_settings.py:330
 #, python-format
@@ -1509,8 +1517,8 @@ msgstr "이미지 캡처를 실행했습니다"
 
 #: backend/api/airgap_keys.py:72
 msgid ""
-"No collector signing key found. Set this server's role to 'Air-Gap "
-"Collector' to generate one."
+"No collector signing key found. Set this server's role to 'Air-Gap Collector'"
+" to generate one."
 msgstr "수집 키가 없습니다. 이 서버의 역할을 '오프라인 수집기(Air-Gap Collector)'로 설정하여 하나를 생성하세요."
 
 #: backend/api/airgap_keys.py:96 backend/api/federation_identity.py:169
@@ -1777,11 +1785,10 @@ msgstr "태그를 찾을 수 없습니다"
 #: backend/api/broadcast.py:215
 #, python-format
 msgid ""
-"Broadcast '%(action)s' delivered to %(delivered)d host(s) "
-"(filter=%(filter)s, %(elapsed).0fms)"
+"Broadcast '%(action)s' delivered to %(delivered)d host(s) (filter=%(filter)s,"
+" %(elapsed).0fms)"
 msgstr ""
-"브로드캐스트 '%(action)s'가 %(delivered)d 호스트에게 전달됨 (필터=%(filter)s, "
-"%(elapsed).0fms)"
+"브로드캐스트 '%(action)s'가 %(delivered)d 호스트에게 전달됨 (필터=%(filter)s, %(elapsed).0fms)"
 
 #: backend/api/package_handlers.py:72
 msgid "Missing batch_id"
@@ -1790,11 +1797,11 @@ msgstr "batch_id가 누락됨"
 #: backend/api/package_handlers.py:97
 #, python-format
 msgid ""
-"Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) attempted "
-"to report packages for %(os_name)s %(os_version)s"
+"Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) attempted to"
+" report packages for %(os_name)s %(os_version)s"
 msgstr ""
-"%(host_fqdn)s (%(host_platform)s %(host_platform_release)s) 호스트가 %(os_name)s"
-" %(os_version)s 운영 체제의 패키지를 보고하려 시도함"
+"%(host_fqdn)s (%(host_platform)s %(host_platform_release)s) 호스트가 %(os_name)s "
+"%(os_version)s 운영 체제의 패키지를 보고하려 시도함"
 
 #: backend/api/package_handlers.py:178
 #, python-format
@@ -1933,8 +1940,8 @@ msgstr "미러 틱은 크론 평가를 위해 automation_engine이 필요합니�
 #: backend/api/repository_mirroring.py:605
 #, python-format
 msgid ""
-"Mirror %s has not completed a successful sync yet -- wait for sync to "
-"succeed before assigning it as a default."
+"Mirror %s has not completed a successful sync yet -- wait for sync to succeed"
+" before assigning it as a default."
 msgstr "미러 %s는 아직 성공적인 동기화를 완료하지 않았습니다 -- 기본 미러로 지정하기 전에 동기화가 성공할 때까지 기다려주세요."
 
 #: backend/api/repository_mirroring.py:614
@@ -1973,13 +1980,13 @@ msgid ""
 "Air-gap collection runs require a SysManage Professional+ license with the "
 "air-gap collector engine. Please upgrade to access this feature."
 msgstr ""
-"공기 격리 수집 실행을 위해서는 공기 격리 수집 엔진이 포함된 SysManage 프로페셔널+ 라이선스가 필요합니다. 이 기능에 "
-"액세스하려면 업그레이드해 주세요."
+"공기 격리 수집 실행을 위해서는 공기 격리 수집 엔진이 포함된 SysManage 프로페셔널+ 라이선스가 필요합니다. 이 기능에 액세스하려면"
+" 업그레이드해 주세요."
 
 #: backend/api/airgap_collector_runs.py:227
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be"
-" loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be "
+"loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr ""
 "에어갭 컬렉션을 실행하려면 repository_mirroring_engine 모듈이 로드되어야 합니다. 컬렉터는 각 타겟의 번들 파일을 "
@@ -1987,8 +1994,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:238
 msgid ""
-"Global mirror settings missing or mirror_root_path not configured.  "
-"Configure mirror settings before creating a collection run."
+"Global mirror settings missing or mirror_root_path not configured.  Configure"
+" mirror settings before creating a collection run."
 msgstr ""
 "전역 미러 설정 또는 mirror_root_path가 구성되지 않았습니다. 수집 실행을 생성하기 전에 미러 설정을 구성해야 합니다."
 
@@ -1999,8 +2006,8 @@ msgid ""
 "mirror to be tied to a catalog version so distro / version can be derived.  "
 "Edit the mirror and pick a version from the dropdown."
 msgstr ""
-"미러 %r의 known_version_id가 설정되어 있지 않습니다; 옵션-B 수집 작업은 미러가 카탈로그 버전에 연결되어 있어야 "
-"합니다. 이로써 배포판 / 버전을 파악할 수 있습니다. 미러를 편집하고 드롭다운에서 버전을 선택하세요."
+"미러 %r의 known_version_id가 설정되어 있지 않습니다; 옵션-B 수집 작업은 미러가 카탈로그 버전에 연결되어 있어야 합니다."
+" 이로써 배포판 / 버전을 파악할 수 있습니다. 미러를 편집하고 드롭다운에서 버전을 선택하세요."
 
 #: backend/api/airgap_collector_runs.py:327
 #, python-format
@@ -2033,8 +2040,8 @@ msgstr "미러 %r이 비활성화되어 있습니다; 수집 실행에서 사용
 #: backend/api/airgap_collector_runs.py:451
 #, python-format
 msgid ""
-"All target mirrors must live on the same host (the collection plan "
-"dispatches to a single agent). Selected mirrors span %d hosts."
+"All target mirrors must live on the same host (the collection plan dispatches"
+" to a single agent). Selected mirrors span %d hosts."
 msgstr ""
 "모든 대상 미러는 동일한 호스트에 존재해야 합니다(수집 계획은 단일 에이전트로 디스패치됩니다). 선택된 미러가 %d개의 호스트를 "
 "포함합니다."
@@ -2042,8 +2049,8 @@ msgstr ""
 #: backend/api/airgap_collector_runs.py:547
 #, python-format
 msgid ""
-"Created one-shot air-gap collection run '%(iso_label)s' with "
-"%(mirror_count)d target mirror(s); snapshots dispatched."
+"Created one-shot air-gap collection run '%(iso_label)s' with %(mirror_count)d"
+" target mirror(s); snapshots dispatched."
 msgstr ""
 "'%(iso_label)s' 일회성 공기 격리 수집 실행을 생성함; %(mirror_count)d 개의 대상 미러로 스냅샷 전송됨."
 
@@ -2056,8 +2063,8 @@ msgstr "ISO가 아직 다운로드 준비가 되지 않았습니다(상태: %s).
 
 #: backend/api/airgap_collector_runs.py:680
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
-" the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
+"the collection to rebuild."
 msgstr "ISO 파일이 더 이상 디스크에 존재하지 않음; 스테이징 볼륨이 정리되었을 수 있습니다. 수집을 다시 실행하여 재구축하세요."
 
 #: backend/api/airgap_collector_runs.py:697
@@ -2081,8 +2088,8 @@ msgstr "이 실행은 빈 디스크를 기다리고 있지 않습니다 (상태:
 #: backend/api/airgap_collector_runs.py:843
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
-" '%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
+"'%(iso_label)s'"
 msgstr "오프라인 수집 실행 '%(iso_label)s'의 디스크 %(disc)d/%(count)d에 사용할 빈 디스크를 넣었습니다"
 
 #: backend/api/airgap_collector_runs.py:885
@@ -2106,8 +2113,8 @@ msgstr "패키지 프로필을 찾을 수 없습니다."
 
 #: backend/api/package_compliance.py:73
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please"
-" upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please "
+"upgrade to access this feature."
 msgstr ""
 "패키지 준수 프로필은 SysManage Professional 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드해 주세요."
 
@@ -2423,8 +2430,8 @@ msgstr "OIDC 클라이언트 시크릿을 해결할 수 없습니다."
 
 #: backend/api/external_idp.py:574 backend/api/external_idp.py:801
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to"
-" provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to "
+"provision your account first."
 msgstr "이 IdP 인식에 연결된 SysManage 계정이 없습니다. 관리자에게 먼저 계정을 제공받으세요."
 
 #: backend/api/external_idp.py:579 backend/api/external_idp.py:806
@@ -2587,8 +2594,7 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "한 작업에서 최대 %d 호스트를 복원할 수 있습니다."
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid ""
-"Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr "재구축에는 Enterprise 백업 운영 엔진과 프로비저닝 엔진이 필요합니다"
 
 #: backend/api/backups_fleet_restore.py:114
@@ -2641,8 +2647,8 @@ msgstr ""
 #: backend/api/opentelemetry/eligibility.py:111
 #: backend/api/opentelemetry/grafana_connection.py:88
 #: backend/api/opentelemetry/grafana_connection.py:231
-#: backend/api/packages_operations.py:97
-#: backend/api/packages_operations.py:276 backend/api/error_constants.py:119
+#: backend/api/packages_operations.py:97 backend/api/packages_operations.py:276
+#: backend/api/error_constants.py:119
 msgid "Host not found or not active"
 msgstr "호스트가 찾을 수 없거나 활성화되어 있지 않음"
 
@@ -2679,8 +2685,8 @@ msgstr "Grafana URL이 사용할 수 없습니다"
 
 #: backend/api/opentelemetry/deployment.py:150
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
-" on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
+"on the server."
 msgstr "OpenTelemetry 배포를 위해 서버에 Pro+ observability_engine이 로드되어 있어야 합니다."
 
 #: backend/api/opentelemetry/deployment.py:177
@@ -2694,8 +2700,8 @@ msgstr "오픈 telemetry 배포 실패: %s"
 
 #: backend/api/opentelemetry/deployment.py:262
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
-" the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
+"the server."
 msgstr "OpenTelemetry 제거를 위해서는 서버에 Pro+ observability_engine이 로드되어 있어야 합니다."
 
 #: backend/api/opentelemetry/deployment.py:289
@@ -2773,8 +2779,8 @@ msgstr "OpenTelemetry 재시작에 실패했습니다: %s"
 
 #: backend/api/opentelemetry/grafana_connection.py:127
 msgid ""
-"OpenTelemetry Grafana connection requires the Pro+ observability_engine to "
-"be loaded on the server."
+"OpenTelemetry Grafana connection requires the Pro+ observability_engine to be"
+" loaded on the server."
 msgstr ""
 "OpenTelemetry Grafana 연결을 위해 서버에 Pro+ observability_engine이 로드되어 있어야 합니다."
 
@@ -2789,8 +2795,8 @@ msgstr "오픈 telemetry를 그래파나에 연결할 수 없습니다: %s"
 
 #: backend/api/opentelemetry/grafana_connection.py:247
 msgid ""
-"OpenTelemetry Grafana disconnection requires the Pro+ observability_engine "
-"to be loaded on the server."
+"OpenTelemetry Grafana disconnection requires the Pro+ observability_engine to"
+" be loaded on the server."
 msgstr ""
 "OpenTelemetry Grafana 연결 해제를 위해 서버에 Pro+ observability_engine이 로드되어 있어야 합니다."
 
@@ -2805,8 +2811,8 @@ msgstr "오픈 telemetry를 그래파나에서 분리할 수 없습니다: %s"
 
 #: backend/api/content_lifecycle.py:64
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
-" license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
+"license. Please upgrade to access this feature."
 msgstr ""
 "콘텐츠 라이프사이클 관리에는 SysManage 프로페셔널+(엔터프라이즈) 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드해 "
 "주세요."
@@ -3027,8 +3033,7 @@ msgstr "방화벽 재시작 명령을 성공적으로 전송했습니다"
 msgid "Firewall deploy command sent successfully"
 msgstr "방화벽 배포 명령을 성공적으로 전송했습니다"
 
-#: backend/api/default_repositories.py:273
-#: backend/api/antivirus_defaults.py:71
+#: backend/api/default_repositories.py:273 backend/api/antivirus_defaults.py:71
 #: backend/api/enabled_package_managers.py:113
 msgid "OS name is required"
 msgstr "OS 이름은 필수 항목입니다"
@@ -3161,8 +3166,8 @@ msgstr "에이전트 세션 거부됨: 이 호스트임을 증명하지 않았�
 
 #: backend/api/message_handlers_core.py:177
 msgid ""
-"This agent did not prove it is this host. If the host was reinstalled, "
-"remove it from SysManage and approve its new registration."
+"This agent did not prove it is this host. If the host was reinstalled, remove"
+" it from SysManage and approve its new registration."
 msgstr ""
 "이 에이전트는 이 호스트임을 증명하지 않았습니다. 호스트를 다시 설치한 경우 SysManage에서 제거한 후 새 등록을 승인하세요."
 
@@ -3171,19 +3176,19 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr "에이전트 세션 거부됨: 클라이언트 인증서 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:858
+#: backend/api/message_handlers_core.py:360 backend/api/agent.py:863
 msgid "Host registration pending approval"
 msgstr "호스트 등록 승인 대기 중입니다."
 
-#: backend/api/message_handlers_core.py:472
+#: backend/api/message_handlers_core.py:474
 msgid "Host auto-approved via child host creation"
 msgstr "호스트 자동 승인됨(자식 호스트 생성 시)"
 
-#: backend/api/message_handlers_core.py:596
+#: backend/api/message_handlers_core.py:598
 msgid "Agent registered and connected successfully"
 msgstr "_AGENT이 성공적으로 등록되고 연결됨_"
 
-#: backend/api/message_handlers_core.py:989
+#: backend/api/message_handlers_core.py:991
 msgid "Failed to process heartbeat"
 msgstr "심장 박동 처리에 실패했습니다"
 
@@ -3203,8 +3208,7 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "대상 '%(t)s'은(는) %(f)s에 유효하지 않습니다"
 
 #: backend/api/logging_settings.py:134
-msgid ""
-"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr "리모트 시스로그 포워딩은 Professional 라이선스(LOG_ROUTING)가 필요합니다."
 
 #: backend/api/logging_settings.py:141
@@ -3481,8 +3485,7 @@ msgid ""
 "Image-mode host management requires a SysManage Enterprise license. Please "
 "upgrade to access this feature."
 msgstr ""
-"이미지 모드 호스트 관리는 SysManage Enterprise 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드를 진행해 "
-"주세요."
+"이미지 모드 호스트 관리는 SysManage Enterprise 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드를 진행해 주세요."
 
 #: backend/api/image_mode_actions.py:90
 msgid "This host is not an image-mode (bootc / rpm-ostree) host."
@@ -3636,11 +3639,10 @@ msgstr "이 호스트의 에이전트는 아직 restate를 설치할 수 없습�
 
 #: backend/api/backups_equip.py:68
 msgid ""
-"restate has no package the agent can install on this operating system; build"
-" and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build "
+"and install it by hand (see restate's README)"
 msgstr ""
-"이 운영 체제에는 에이전트가 설치할 수 있는 restate 패키지가 없습니다. 직접 빌드하여 설치하세요 (restate README "
-"참조)"
+"이 운영 체제에는 에이전트가 설치할 수 있는 restate 패키지가 없습니다. 직접 빌드하여 설치하세요 (restate README 참조)"
 
 #: backend/api/backups_equip.py:71
 msgid "Equipping this host is already in progress"
@@ -3726,11 +3728,10 @@ msgstr "대역폭 규칙은 최대 25개까지 지정하십시오"
 
 #: backend/api/backups_transport.py:124
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
-" and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
+"and a rate (08-18 2MiB/s)"
 msgstr ""
-"대역폭 규칙은 속도(512KiB/s, 2MiB/s, 1GiB/s 또는 unlimited)이거나 시간대와 속도(08-18 "
-"2MiB/s)입니다"
+"대역폭 규칙은 속도(512KiB/s, 2MiB/s, 1GiB/s 또는 unlimited)이거나 시간대와 속도(08-18 2MiB/s)입니다"
 
 #: backend/api/backups_transport.py:128
 msgid "A bandwidth rate must be at least 64KiB/s"
@@ -3837,8 +3838,8 @@ msgstr "이 호스트는 아직 승인되지 않았습니다"
 
 #: backend/api/agent_certificate.py:90
 msgid ""
-"This host already has a valid certificate; present it to renew, or wait "
-"until it is close to expiry"
+"This host already has a valid certificate; present it to renew, or wait until"
+" it is close to expiry"
 msgstr "이 호스트에는 이미 유효한 인증서가 있습니다. 갱신하려면 해당 인증서를 제시하거나 만료가 가까워질 때까지 기다리십시오"
 
 #: backend/api/agent_certificate.py:138
@@ -3965,8 +3966,7 @@ msgid ""
 "{command}"
 msgstr "비밀번호 솔트가 기본값을 사용하지만 JWT 시크릿이 변경되었습니다. 실행: {command}"
 
-#: backend/api/ubuntu_pro_settings.py:76
-#: backend/api/ubuntu_pro_settings.py:318
+#: backend/api/ubuntu_pro_settings.py:76 backend/api/ubuntu_pro_settings.py:318
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
 msgstr "Ubuntu Pro 키의 길이가 너무 짧습니다"
 
@@ -4112,23 +4112,18 @@ msgstr "등록 흡수: 호스트가 최근에 삭제되었습니다"
 
 #: backend/api/host.py:879
 #, python-format
-msgid ""
-"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "'%(fqdn)s' 호스트가 '%(tenant_id)s' 테넌트로 등록됨 (등록 토큰 사용)"
 
 #: backend/api/agent_poll.py:142
 msgid "Missing agent connection token"
 msgstr "연결 토큰 누락"
 
-#: backend/api/agent_poll.py:163
-msgid "Invalid or expired connection token"
-msgstr "유효하지 않거나 만료된 연결 토큰"
-
-#: backend/api/agent_poll.py:196
+#: backend/api/agent_poll.py:214
 msgid "Host authentication failed for this poll"
 msgstr "이 폴링에 대한 호스트 인증에 실패했습니다"
 
-#: backend/api/agent_poll.py:234
+#: backend/api/agent_poll.py:253
 msgid "Tenant routing is temporarily unavailable"
 msgstr "테넌트 라우팅을 일시적으로 사용할 수 없습니다"
 
@@ -4267,8 +4262,7 @@ msgstr "패키지 설치를 위한 패키지가 지정되지 않았습니다"
 
 #: backend/api/packages_operations.py:179
 #, python-format
-msgid ""
-"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr "%(package_count)d개 패키지를 호스트 %(host_fqdn)s에 설치 대기열에 추가했습니다."
 
 #: backend/api/packages_operations.py:199
@@ -4407,8 +4401,8 @@ msgstr "로그인 시도 실패가 너무 많아 계정이 잠겼습니다"
 
 #: backend/api/auth.py:391
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from"
-" your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from "
+"your profile page before signing in."
 msgstr "이 계정에는 다단계 인증이 필요합니다. 로그인하기 전에 프로필 페이지에서 등록해 주세요."
 
 #: backend/api/auth.py:480
@@ -4441,8 +4435,8 @@ msgstr "비밀번호 변경 성공"
 
 #: backend/api/profile.py:237
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
-" the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
+"the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
@@ -4483,8 +4477,7 @@ msgstr "이 호스트에 사용 가능한 OS 업그레이드가 없습니다"
 
 #: backend/api/updates/os_upgrade_routes.py:352
 #, python-format
-msgid ""
-"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr "호스트 %(fqdn)s에 대한 OS 업그레이드 시작됨 (%(upgrade_count)d 개의 업그레이드 포함)"
 
 #: backend/api/updates/os_upgrade_routes.py:383
@@ -4562,8 +4555,7 @@ msgstr "알려지지 않은 종류: %(kind)s (허용된 값: %(allowed)s)"
 #: backend/api/dynamic_secrets.py:153
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
-"ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
 msgstr "동적 비밀번호 '%(name)s' (종류=%(kind)s, 역할=%(role)s, 만료 시간=%(ttl)ds)를 발급함"
 
 #: backend/api/dynamic_secrets.py:186
@@ -4627,8 +4619,7 @@ msgstr "VMM 초기화가 요청되었습니다"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd "
-"daemon."
+"VMM initialization requested. The agent will enable and start the vmd daemon."
 msgstr "VMM 초기화가 요청되었습니다. 에이전트가 vmd 데몬을 활성화하고 시작합니다."
 
 #: backend/api/child_host_virtualization_enable.py:348
@@ -4660,8 +4651,8 @@ msgstr "bhyve 초기화 요청됨"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the"
-" system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the "
+"system for bhyve virtual machines."
 msgstr "bhyve 초기화 요청됨. 에이전트는 vmm.ko를 로드하고 bhyve 가상 머신을 위한 시스템 구성에 설정합니다."
 
 #: backend/api/child_host_virtualization_enable.py:474
@@ -4690,8 +4681,8 @@ msgstr "KVM 모듈 활성화 요청됨"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via"
-" modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via "
+"modprobe."
 msgstr "KVM 모듈 활성화 요청됨. 에이전트는 modprobe를 사용하여 KVM 커널 모듈을 로드할 것입니다."
 
 #: backend/api/child_host_virtualization_enable.py:600
@@ -4846,8 +4837,8 @@ msgid ""
 "never holds. Restore it by hand with restate and that key, as the server "
 "recovery runbook describes."
 msgstr ""
-"이 백업은 SysManage가 보관하지 않는 비상용 에스크로 키로 암호화되어 있습니다. 서버 복구 런북에 설명된 대로 restate와 그"
-" 키를 사용해 직접 복원하세요."
+"이 백업은 SysManage가 보관하지 않는 비상용 에스크로 키로 암호화되어 있습니다. 서버 복구 런북에 설명된 대로 restate와 그 "
+"키를 사용해 직접 복원하세요."
 
 #: backend/api/backups.py:667 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
@@ -4939,8 +4930,8 @@ msgstr "비밀이 존재하지 않습니다"
 
 #: backend/api/secrets/crud.py:47
 msgid ""
-"Secrets management requires a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Secrets management requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr "시크릿 관리에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드하세요."
 
 #: backend/api/secrets/crud.py:129
@@ -4966,8 +4957,8 @@ msgstr "{count}개의 비밀이 삭제되었습니다"
 
 #: backend/api/secrets/deployment.py:35
 msgid ""
-"Secrets deployment requires a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Secrets deployment requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr "시크릿 배포에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드하세요."
 
 #: backend/api/secrets/deployment.py:56
@@ -4989,8 +4980,8 @@ msgstr "채널 '{channel}'는 미러링할 수 없습니다."
 
 #: backend/api/airgap_agent_mirrors.py:105
 msgid ""
-"Mirror URL must be an http/https/ftp/file URL with no spaces, quotes or "
-"shell metacharacters."
+"Mirror URL must be an http/https/ftp/file URL with no spaces, quotes or shell"
+" metacharacters."
 msgstr ""
 "미러 URL은 공백, 따옴표 또는 쉘 특수 문자를 포함하지 않는 http/https/ftp/file 형식의 URL이어야 합니다."
 
@@ -5008,8 +4999,7 @@ msgstr ""
 "오케스트레이션 재부팅에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드하세요."
 
 #: backend/api/reboot_orchestration.py:138
-msgid ""
-"No running child hosts found. Use the standard reboot endpoint instead."
+msgid "No running child hosts found. Use the standard reboot endpoint instead."
 msgstr "실행 중인 자식 호스트를 찾을 수 없습니다. 대신 표준 재부팅 엔드포인트를 사용하세요."
 
 #: backend/api/reboot_orchestration.py:207
@@ -5027,8 +5017,8 @@ msgstr "업그레이드 프로필을 찾을 수 없습니다."
 
 #: backend/api/upgrade_profiles.py:71
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
-" upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
+"upgrade to access this feature."
 msgstr ""
 "예약된 업그레이드 프로필에는 SysManage Professional+ 라이선스가 필요합니다. 이 기능에 액세스하려면 업그레이드하세요."
 
@@ -5114,80 +5104,80 @@ msgstr "실행을 찾을 수 없습니다"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "%s의 자동 업데이트 실행을 확인했습니다"
 
-#: backend/api/agent.py:108
+#: backend/api/agent.py:107
 msgid "Rate limit exceeded"
 msgstr "속도 제한 초과"
 
-#: backend/api/agent.py:147
+#: backend/api/agent.py:146
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "Agent WebSocket 연결이 토큰 없이 %s에서 시도되었습니다"
 
-#: backend/api/agent.py:155
+#: backend/api/agent.py:154
 msgid "Authentication token required"
 msgstr "인증 토큰이 필요합니다"
 
-#: backend/api/agent.py:177
+#: backend/api/agent.py:176
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "Agent WebSocket 인증이 %s에서 실패했습니다"
 
-#: backend/api/agent.py:184
+#: backend/api/agent.py:183
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "인증 실패: %s"
 
-#: backend/api/agent.py:373
+#: backend/api/agent.py:380
 msgid "Message failed security validation"
 msgstr "메시지 보안 검증 실패"
 
-#: backend/api/agent.py:417
+#: backend/api/agent.py:422
 msgid "Message must be valid JSON"
 msgstr "메시지는 유효한 JSON이어야 합니다"
 
-#: backend/api/agent.py:732
+#: backend/api/agent.py:737
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent 메시지 검증 실패: hostname 및 host_id 누락"
 
-#: backend/api/agent.py:751
+#: backend/api/agent.py:756
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "미등록 호스트에서의 에이전트 메시지: {hostname}"
 
-#: backend/api/agent.py:768
+#: backend/api/agent.py:773
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "미승인 호스트에서의 에이전트 메시지: {hostname}"
 
-#: backend/api/agent.py:800
+#: backend/api/agent.py:805
 msgid "Message must include hostname or host_id for host validation"
 msgstr "메시지에는 호스트 검증을 위한 호스트명 또는 host_id가 포함되어야 합니다"
 
-#: backend/api/agent.py:818
+#: backend/api/agent.py:823
 msgid "Host ID no longer valid - please re-register"
 msgstr "호스트 ID가 더 이상 유효하지 않음 - 다시 등록해주세요"
 
-#: backend/api/agent.py:830
+#: backend/api/agent.py:835
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "호스트 ID와 호스트명이 일치하지 않음 - 다시 등록해주세요"
 
-#: backend/api/agent.py:847
+#: backend/api/agent.py:852
 msgid "Host must register before sending inventory data"
 msgstr "호스트는 등록 후 인벤토리 데이터 전송을 해야 합니다."
 
-#: backend/api/agent.py:924
+#: backend/api/agent.py:929
 msgid "Missing or invalid authorization header"
 msgstr "누락 또는 유효하지 않은 인증 헤더"
 
-#: backend/api/agent.py:956
+#: backend/api/agent.py:961
 msgid "Invalid host authentication"
 msgstr "호스트 인증 정보가 잘못되었습니다"
 
-#: backend/api/agent.py:989 backend/api/packages.py:498
+#: backend/api/agent.py:994 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "설치 완료 기록 저장됨"
 
-#: backend/api/agent.py:995 backend/api/error_constants.py:193
+#: backend/api/agent.py:1000 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "내부 서버 오류"
 
@@ -5219,8 +5209,7 @@ msgstr "이 호스트는 구성 프로필이 큐에 대기 중입니다."
 msgid ""
 "The storage host's restate cannot keep a held snapshot through a prune; "
 "upgrade it to 3.4.0.0 or later first"
-msgstr ""
-"저장 호스트의 restate는 prune을 통해 보유된 스냅샷을 유지할 수 없습니다. 3.4.0.0 이상으로 업그레이드하세요."
+msgstr "저장 호스트의 restate는 prune을 통해 보유된 스냅샷을 유지할 수 없습니다. 3.4.0.0 이상으로 업그레이드하세요."
 
 #: backend/api/backups_legal_hold.py:51
 msgid "This snapshot is already on hold"
@@ -5348,8 +5337,7 @@ msgstr "전체 %d 호스트에 대한 안티바이러스 배포가 시작되었�
 #: backend/api/antivirus_status.py:349
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
-"hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
 msgstr "%(success_count)d 개의 %(total_count)d 호스트에 대한 Antivirus 배포 시작됨"
 
 #: backend/api/antivirus_status.py:355
@@ -5362,8 +5350,8 @@ msgid ""
 "%(package)s needs at least %(needed)d MB of memory and swap; this host has "
 "%(total)d MB of memory and %(swap)d MB of swap"
 msgstr ""
-"%(package)s에는 메모리와 스왑을 합쳐 최소 %(needed)d MB가 필요합니다. 이 호스트의 메모리는 %(total)d MB,"
-" 스왑은 %(swap)d MB입니다"
+"%(package)s에는 메모리와 스왑을 합쳐 최소 %(needed)d MB가 필요합니다. 이 호스트의 메모리는 %(total)d MB, "
+"스왑은 %(swap)d MB입니다"
 
 #: backend/api/antivirus_status.py:389
 msgid ""
@@ -5633,21 +5621,21 @@ msgstr "보고서 브랜딩 로고가 제거되었습니다"
 
 #: backend/api/backups_recovery.py:59
 msgid ""
-"That host cannot take this restore: it must be another active, approved "
-"Linux host of the same distribution with a privileged agent, and not the "
-"storage host"
+"That host cannot take this restore: it must be another active, approved Linux"
+" host of the same distribution with a privileged agent, and not the storage "
+"host"
 msgstr ""
 "해당 호스트는 이 복원을 받을 수 없습니다. 권한 있는 에이전트를 가진, 같은 배포판의 승인된 다른 활성 Linux 호스트여야 하며 "
 "스토리지 호스트가 아니어야 합니다"
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would"
-" put two live machines on one host. Shut it down first, or migrate it with a"
-" new name"
+"This host still reports in: rebuilding it as itself on another machine would "
+"put two live machines on one host. Shut it down first, or migrate it with a "
+"new name"
 msgstr ""
-"이 호스트는 아직 보고 중입니다. 다른 머신에 자기 자신으로 재구축하면 하나의 호스트에 실행 중인 머신 두 대가 생깁니다. 먼저 "
-"종료하거나 새 이름으로 마이그레이션하십시오"
+"이 호스트는 아직 보고 중입니다. 다른 머신에 자기 자신으로 재구축하면 하나의 호스트에 실행 중인 머신 두 대가 생깁니다. 먼저 종료하거나"
+" 새 이름으로 마이그레이션하십시오"
 
 #: backend/api/backups_recovery.py:66
 msgid "Choose an enabled Ubuntu install source for the machine to boot"
@@ -6004,8 +5992,7 @@ msgstr "퍼미션 denied: ADD_ENABLED_PACKAGE_MANAGER 역할 필요"
 #: backend/api/enabled_package_managers.py:307
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS "
-"'%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
 msgstr "'%(package_manager)s' 패키지 매니저는 이미 OS '%(os_name)s'에서 사용 중입니다."
 
 #: backend/api/enabled_package_managers.py:382
@@ -6462,8 +6449,8 @@ msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 msgstr ""
-"메시지 %(message_id)s가 실패 (재시도 횟수: %(attempt)d/%(max_retries)d), %(backoff)d 초 "
-"후 재시도 예정"
+"메시지 %(message_id)s가 실패 (재시도 횟수: %(attempt)d/%(max_retries)d), %(backoff)d 초 후"
+" 재시도 예정"
 
 #: backend/websocket/queue_operations.py:908
 #, python-format
@@ -6502,6 +6489,10 @@ msgstr "메시지 프로세서가 중단됨"
 #: backend/websocket/queue_manager.py:47
 msgid "Server message queue manager initialized"
 msgstr "서버 메시지 큐 관리자가 초기화되었습니다"
+
+#: backend/startup/exception_handlers.py:146
+msgid "The server is busy. Try again in a few seconds."
+msgstr "서버가 사용 중입니다. 몇 초 후에 다시 시도하세요."
 
 #: backend/startup/rate_limit_middleware.py:100
 msgid "Rate limit exceeded. Please retry later."
@@ -6633,8 +6624,8 @@ msgid ""
 "Save a break-glass escrow key first: the SysManage server's own backup is "
 "encrypted to it, so restoring OpenBAO never needs a key kept inside OpenBAO"
 msgstr ""
-"먼저 비상용 에스크로 키를 저장하세요. SysManage 서버 자체의 백업은 이 키로 암호화되므로 OpenBAO를 복원할 때 "
-"OpenBAO 안에 보관된 키가 필요하지 않습니다"
+"먼저 비상용 에스크로 키를 저장하세요. SysManage 서버 자체의 백업은 이 키로 암호화되므로 OpenBAO를 복원할 때 OpenBAO"
+" 안에 보관된 키가 필요하지 않습니다"
 
 #: backend/services/cloud_backup_tick.py:357
 msgid "iCloud sign-in ends soon: sign in again"
@@ -6714,13 +6705,12 @@ msgid ""
 "backups are blocked until usage is under the quota. Restores, browsing and "
 "key export still work."
 msgstr ""
-"백업 스토리지가 할당량을 초과했고 유예 기간이 끝났습니다. 사용량이 할당량 아래로 내려갈 때까지 새 백업이 차단됩니다. 복원, 탐색, 키"
-" 내보내기는 계속 작동합니다."
+"백업 스토리지가 할당량을 초과했고 유예 기간이 끝났습니다. 사용량이 할당량 아래로 내려갈 때까지 새 백업이 차단됩니다. 복원, 탐색, 키 "
+"내보내기는 계속 작동합니다."
 
 #: backend/services/backup_quota.py:217
 #, python-format
-msgid ""
-"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr "요금제는 스냅샷을 최소 %d개 보존합니다. \"보존할 스냅샷 수\"는 이보다 작게 설정할 수 없습니다"
 
 #: backend/services/backup_quota.py:232
@@ -6758,8 +6748,8 @@ msgid ""
 "backups stop on %(date)s unless usage falls under the quota. Restores and "
 "existing snapshots are not affected."
 msgstr ""
-"스토리지 풀의 백업이 %(used)s를 사용하여 %(quota)s 할당량을 초과했습니다. 사용량이 할당량 아래로 내려가지 않으면 새 "
-"백업은 %(date)s에 중지됩니다. 복원과 기존 스냅샷은 영향을 받지 않습니다."
+"스토리지 풀의 백업이 %(used)s를 사용하여 %(quota)s 할당량을 초과했습니다. 사용량이 할당량 아래로 내려가지 않으면 새 백업은"
+" %(date)s에 중지됩니다. 복원과 기존 스냅샷은 영향을 받지 않습니다."
 
 #: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
@@ -6851,8 +6841,8 @@ msgstr "%s의 스냅샷에서 설치하는 중"
 
 #: backend/services/backup_clone.py:538
 msgid ""
-"The installer seed has no restore step that the network choice can be "
-"applied to; nothing was installed"
+"The installer seed has no restore step that the network choice can be applied"
+" to; nothing was installed"
 msgstr "설치 관리자 시드에는 네트워크 선택을 적용할 수 있는 복원 단계가 없습니다. 아무것도 설치되지 않았습니다"
 
 #: backend/services/backup_clone.py:601
@@ -6965,8 +6955,8 @@ msgstr "다른 백업 대상이 이미 그 이름을 사용하고 있습니다"
 
 #: backend/services/backup_targets.py:37
 msgid ""
-"Another backup target already uses that storage path on that storage host, "
-"or one inside it or around it"
+"Another backup target already uses that storage path on that storage host, or"
+" one inside it or around it"
 msgstr "다른 백업 대상이 이미 해당 스토리지 호스트에서 그 스토리지 경로, 또는 그 안이나 상위의 경로를 사용하고 있습니다"
 
 #: backend/services/backup_targets.py:43
@@ -6987,8 +6977,8 @@ msgid ""
 "The off-site copy must be a target reached through restate-proxy, so this "
 "site can add to it but never delete from it"
 msgstr ""
-"오프사이트 복사본은 restate-proxy를 통해 연결되는 대상이어야 합니다. 그래야 이 사이트가 거기에 추가할 수는 있지만 삭제할 "
-"수는 없습니다"
+"오프사이트 복사본은 restate-proxy를 통해 연결되는 대상이어야 합니다. 그래야 이 사이트가 거기에 추가할 수는 있지만 삭제할 수는"
+" 없습니다"
 
 #: backend/services/backup_targets.py:101
 msgid ""
@@ -7134,8 +7124,8 @@ msgstr "선택된 호스트 중 하나도 암호화된 백업을 가지고 있�
 #: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
-" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
+"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "이 호스트는 백업 스토리지의 restate-proxy(%(address)s, 포트 %(port)s)에 연결할 수 없습니다: "
@@ -7150,17 +7140,17 @@ msgid ""
 "behind its NAT."
 msgstr ""
 "이 호스트는 NAT 뒤에 있습니다. 백업 스토리지(%(storage)s)에서 이 호스트가 %(address)s가 아니라 "
-"%(seen)s(으)로 보이므로 마운트를 거부합니다. 호스트를 NAT 뒤에 두지 말고 스토리지 호스트의 네트워크(가상 머신의 경우 브리지"
-" 네트워크)에 연결하세요."
+"%(seen)s(으)로 보이므로 마운트를 거부합니다. 호스트를 NAT 뒤에 두지 말고 스토리지 호스트의 네트워크(가상 머신의 경우 브리지 "
+"네트워크)에 연결하세요."
 
 #: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
-"This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
-"port %(port)s). Backups need a network path to it."
+"This host cannot reach the backup storage (%(storage)s, %(address)s, NFS port"
+" %(port)s). Backups need a network path to it."
 msgstr ""
-"이 호스트는 백업 스토리지(%(storage)s, %(address)s, NFS 포트 %(port)s)에 연결할 수 없습니다. 백업하려면"
-" 그곳까지의 네트워크 경로가 필요합니다."
+"이 호스트는 백업 스토리지(%(storage)s, %(address)s, NFS 포트 %(port)s)에 연결할 수 없습니다. 백업하려면 "
+"그곳까지의 네트워크 경로가 필요합니다."
 
 #: backend/services/backup_escrow.py:298
 msgid "Backup keys rotated: make a new break-glass export"
@@ -7255,8 +7245,8 @@ msgstr "이 호스트의 저장소 호스트는 아직 백업을 복사할 수 �
 
 #: backend/services/backup_moves.py:81
 msgid ""
-"This host still has backups from before its repository was encrypted; it can"
-" move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can "
+"move once they have been pruned"
 msgstr "이 호스트는 저장소 암호화 이전 백업이 남아있습니다; 그 백업이 제거될 때까지 이동할 수 없습니다."
 
 #: backend/services/backup_moves.py:85
@@ -7399,8 +7389,8 @@ msgstr "여기서는 해당 결정을 내릴 수 없습니다: %s"
 
 #: backend/services/backup_offsite.py:80
 msgid ""
-"Setting up and running the off-site cloud copy needs Professional+; "
-"restoring from it and exporting its keys do not"
+"Setting up and running the off-site cloud copy needs Professional+; restoring"
+" from it and exporting its keys do not"
 msgstr ""
 "오프사이트 클라우드 복사본 설정 및 실행에는 Professional+가 필요합니다. 복원 및 키 내보내는 작업은 필요하지 않습니다."
 
@@ -7498,8 +7488,8 @@ msgstr "이 호스트는 오프사이트 복사본이 없습니다."
 
 #: backend/services/backup_replicas.py:781
 msgid ""
-"The off-site copy cannot be read yet: its storage host has not been told "
-"this host's read token"
+"The off-site copy cannot be read yet: its storage host has not been told this"
+" host's read token"
 msgstr "오프사이트 복사본을 아직 읽을 수 없습니다: 해당 스토리지 호스트가 이 호스트의 읽기 토큰을 아직 전달받지 못했습니다"
 
 #: backend/services/backup_replicas.py:784
@@ -7566,8 +7556,8 @@ msgid ""
 "than it needs. Run the database migrations, then restart the SysManage "
 "server."
 msgstr ""
-"이 Professional+ 엔진은 라이선스가 있지만 로드되지 않았습니다. 데이터베이스가 엔진에 필요한 것보다 오래되었습니다. "
-"데이터베이스 마이그레이션을 실행한 다음 SysManage 서버를 다시 시작하십시오."
+"이 Professional+ 엔진은 라이선스가 있지만 로드되지 않았습니다. 데이터베이스가 엔진에 필요한 것보다 오래되었습니다. 데이터베이스"
+" 마이그레이션을 실행한 다음 SysManage 서버를 다시 시작하십시오."
 
 #: backend/vulnerability/cve_sources.py:23
 msgid "Primary CVE data source from NIST (includes Apple/macOS CVEs)"
@@ -7622,8 +7612,8 @@ msgstr "OS 버전별 macOS 취약점(NVD의 영향받는 버전 데이터 기준
 #~ "%(package)s에는 최소 %(needed)d MB의 메모리가 필요합니다. 이 호스트의 메모리는 %(total)d MB입니다"
 
 #~ msgid ""
-#~ "This host already has backups on its target; it cannot move to another "
-#~ "target yet"
+#~ "This host already has backups on its target; it cannot move to another target"
+#~ " yet"
 #~ msgstr "이 호스트는 현재 대상에 이미 백업이 있어 아직 다른 대상으로 옮길 수 없습니다"
 
 #~ msgid "This edition supports one backup target; edit the existing one"
@@ -7645,8 +7635,8 @@ msgstr "OS 버전별 macOS 취약점(NVD의 영향받는 버전 데이터 기준
 #~ msgstr "암호화된 백업에는 Professional+ 백업 엔진이 필요합니다"
 
 #~ msgid ""
-#~ "This snapshot is encrypted; restoring or browsing it needs a restate that "
-#~ "can take the key for one job, which is not released yet"
+#~ "This snapshot is encrypted; restoring or browsing it needs a restate that can"
+#~ " take the key for one job, which is not released yet"
 #~ msgstr ""
 #~ "이 스냅샷은 암호화되어 있습니다. 복원하거나 탐색하려면 작업 하나에 대한 키를 받을 수 있는 restate가 필요하지만 아직 출시되지 "
 #~ "않았습니다"
@@ -7658,8 +7648,7 @@ msgstr "OS 버전별 macOS 취약점(NVD의 영향받는 버전 데이터 기준
 #~ msgstr "특정 이벤트 또는 모든 오픈 이벤트 중 하나를 선택해야 합니다. 두 가지 모두 선택할 수 없습니다."
 
 #, python-format
-#~ msgid ""
-#~ "Message %(message_id)s not in SENT status (is %(status)s), skipping ack"
+#~ msgid "Message %(message_id)s not in SENT status (is %(status)s), skipping ack"
 #~ msgstr "메시지 %(message_id)s가 SENT 상태가 아님 (현재 상태: %(status)s)으로 확인 무시됨"
 
 #, python-format
@@ -7831,16 +7820,16 @@ msgstr "OS 버전별 macOS 취약점(NVD의 영향받는 버전 데이터 기준
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
-#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for retry "
+#~ "(NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr ""
-#~ "호스트 '%s'가 이 데이터베이스에 존재하지 않음; %d개의 대기 중인 메시지를 재시도로 미루어 놓습니다(삭제하지 않음) -- 등록 중일"
-#~ " 가능성이 있거나 삭제된 호스트일 수 있습니다."
+#~ "호스트 '%s'가 이 데이터베이스에 존재하지 않음; %d개의 대기 중인 메시지를 재시도로 미루어 놓습니다(삭제하지 않음) -- 등록 중일 "
+#~ "가능성이 있거나 삭제된 호스트일 수 있습니다."
 
 #, python-format
 #~ msgid ""
-#~ "Host %s (FQDN: %s) no longer approved (status: %s), deleting all its "
-#~ "messages from queue"
+#~ "Host %s (FQDN: %s) no longer approved (status: %s), deleting all its messages"
+#~ " from queue"
 #~ msgstr "호스트 %s (FQDN: %s)가 더 이상 승인되지 않았습니다(status: %s), 모든 메시지를 큐에서 삭제합니다"
 
 #, python-format
@@ -8185,8 +8174,8 @@ msgstr "OS 버전별 macOS 취약점(NVD의 영향받는 버전 데이터 기준
 #~ "Audit log export requires a SysManage Professional+ license. Please upgrade "
 #~ "to access CSV, JSON, CEF, and LEEF export formats."
 #~ msgstr ""
-#~ "감사 로그 내보내기에는 SysManage Professional+ 라이선스가 필요합니다. CSV, JSON, CEF 및 LEEF 내보내기"
-#~ " 형식에 액세스하려면 업그레이드하세요."
+#~ "감사 로그 내보내기에는 SysManage Professional+ 라이선스가 필요합니다. CSV, JSON, CEF 및 LEEF 내보내기 "
+#~ "형식에 액세스하려면 업그레이드하세요."
 
 # Pro+ redirect messages
 #~ msgid "Use /api/v1/reports/view/{report_type} with Pro+ license"

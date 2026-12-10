@@ -50,6 +50,7 @@ ar	01dc56b58f2c8abe	model
 ar	01ea0d6dd21fab16	model
 ar	01ecbb9d7c0fe2c8	model
 ar	01fbcfd7a6610b78	model
+ar	02096a1549f505af	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ar	021113c5076913ee	model
 ar	0212cf51013330ba	model
 ar	024206906bc3161f	model
@@ -2216,6 +2217,7 @@ ar	525d9e74dd79b7fb	model
 ar	525e78a96b761985	model
 ar	52630f4dabadbd56	model
 ar	5263d96392cbb127	model
+ar	5274432b80858429	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ar	527882e4043f281d	model
 ar	528556efd62af060	model
 ar	528b528a4145bc47	model
@@ -2776,6 +2778,7 @@ ar	66ccf5b0ee07fc85	model
 ar	66d393699a6e29c7	model
 ar	66f3264ca9b1e756	model
 ar	66fb8cfd6094df3a	model
+ar	6709d6539efb6f00	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ar	670dcaee165b6148	model
 ar	6710fa81dd73c43c	model
 ar	671213e8553d2cd0	model
@@ -3127,6 +3130,7 @@ ar	7356192b542f3772	model
 ar	735b9c9f12890ce3	model
 ar	736fe065e750c277	model
 ar	73700aeeb92fb153	model
+ar	738d33b60f976754	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ar	738f8f7c7151141b	model
 ar	7392a9be62232741	model
 ar	739abab703071409	model
@@ -5215,6 +5219,7 @@ ar	c05615a78991efc3	model
 ar	c0772b9a93799437	model
 ar	c07d7c7116cb917f	model
 ar	c0872f03f0da9fee	model
+ar	c08f60b95f35b095	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ar	c0a81ff57a9776d3	model
 ar	c0a8aa56860c4f43	model
 ar	c0b39703b4a3d162	model
@@ -6870,6 +6875,7 @@ ar	fc50296d4858ee35	model
 ar	fc504919b2684d67	model
 ar	fc5b0a9108d66b17	model
 ar	fc5e389252239a74	model
+ar	fc6ac22bf52b836e	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 ar	fc755f0aba376aac	model
 ar	fc775dd13fef94c6	model
 ar	fc7b77100dd682d2	model
@@ -9135,6 +9141,7 @@ de	527fd1e38e1bbd53	model
 de	528453d6dd34bf67	model
 de	528c7df8d9f4f3cd	model
 de	529084e4fc1a35f6	model
+de	52992a3bfdfe3b31	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 de	529db251ace41ddb	model
 de	52a3351f323909fb	model
 de	52b431255142243f	model
@@ -9315,6 +9322,7 @@ de	59495654eca76faa	model
 de	594f1ac5cfdd6694	model
 de	5954964153b08b65	model
 de	5954e8514a80995a	model
+de	595839169a6b78f9	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 de	595c0a1fc6fe6900	model
 de	59773a915fec2874	model
 de	59988e78e1241f36	model
@@ -9977,6 +9985,7 @@ de	72bf46dc367c03cd	model
 de	72c4f7415079bfb8	model
 de	72dd4f2fcbc51f69	model
 de	72df626aca237cb9	model
+de	72e517618b42c3c7	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 de	72e83292cf7f709a	model
 de	72e8cc3be157a4a9	model
 de	72eeebc9dc532d95	model
@@ -10327,6 +10336,7 @@ de	803ba9fe5a2ccd7f	model
 de	803e2fceb49a29d5	model
 de	803ed68d85bbd937	model
 de	80534e2259e19715	model
+de	805d8b9b8b8dec84	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 de	80686220a0290fe7	model
 de	8068fefbb6c392e7	model
 de	8074cf4853f2f9cf	model
@@ -10842,6 +10852,7 @@ de	91fe31b2da9a7c38	model
 de	92076016c0bcc64f	model
 de	92130c10003ea963	model
 de	92154f16c2ce7761	model
+de	922acfcaae6dc689	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 de	922d524bc3d71580	model
 de	923cab6e72c51f4c	model
 de	924d386242f570f9	model
@@ -12084,6 +12095,7 @@ de	bf9f614d05c6b179	model
 de	bfa195cabe78c8ee	model
 de	bfa2a9f870d9ff70	model
 de	bfb482c51e1f1e25	model
+de	bfc6291a7c774a2f	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 de	bfccd604190182a1	model
 de	bfd6dbb056be20ca	model
 de	bfd9c3a67495f5f5	model
@@ -14531,6 +14543,7 @@ es	1c76f9fcf6ce1228	model
 es	1c7bb98bf2c89c73	model
 es	1c912b74c4b6b4c2	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
 es	1c9333da762d07cd	model
+es	1c9ae139380737f0	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	1ca644740353564b	model
 es	1cbf4e1be28dbe45	model
 es	1cc2e4c72ed4617b	model
@@ -16133,6 +16146,7 @@ es	59dd058af3acdb29	model
 es	59e31568bf5fb1b9	model
 es	59e495a73164106b	model
 es	59e6c778de56e24a	model
+es	59e717ddf50c6088	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	59e87d9bf69ee542	model
 es	59f805a957dafd05	model
 es	59f96e6b68ce971d	model
@@ -16902,6 +16916,7 @@ es	74de1ab9e5a1d658	model
 es	74e75ecb2c15b710	model
 es	74f0e10e614bf83c	model
 es	74f1a5a9baf0963e	model
+es	74f39a2e8f6fc01c	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 es	74fb2a2bafcdd0af	model
 es	7506c0e2f97affa1	model
 es	75078ae9a3f59066	model
@@ -17194,6 +17209,7 @@ es	7f897b3a528dc47d	model
 es	7f8a80cb4ed5f148	model
 es	7f8d9add6530c208	model
 es	7f97f22303f9efd2	model
+es	7f9818c78e3c66fd	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	7f9851167fc2ea42	model
 es	7f994a4e293d4b46	model
 es	7faababa07577eb6	model
@@ -18850,6 +18866,7 @@ es	bed09f0a86acd1c4	model
 es	beeb0e1553918977	model
 es	bef5e183c116c51f	model
 es	bf053e993721e72f	model
+es	bf1479a3110da843	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	bf20103c8c3d681c	model
 es	bf225da10ac817f2	model
 es	bf264e9f630cd726	model
@@ -20475,6 +20492,7 @@ es	fa2d3b340a9f3e70	model
 es	fa3e091726000210	model
 es	fa4cb5cef0d74d74	model
 es	fa58b393c8b150f5	model
+es	fa631fafeb60ba48	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	fa704379be0c3bbd	model
 es	fa81a21038c8e29f	model
 es	fa85b4c50f9bbfcb	model
@@ -21542,6 +21560,7 @@ fr	221c7bf049f7ab3d	model
 fr	222e41908a78befa	model
 fr	22314003b0f67bde	model
 fr	2235ffb930b03a5b	model
+fr	223cc033a975c23d	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 fr	2255d589cb41c850	model
 fr	22589948ca67cdb7	model
 fr	2260b8457d8ea1b7	model
@@ -21571,6 +21590,7 @@ fr	22eecbf14a8fd6e6	model
 fr	22f448327c2c8601	model
 fr	2303994c74a1a7c3	model
 fr	23074209e51b8b59	model
+fr	2314083b935ec0f5	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	2314e046bd8f1ad1	model
 fr	231a95136ba53c08	model
 fr	231fba9f2704bbd2	model
@@ -21883,6 +21903,7 @@ fr	2e32cc1b9fe0cc3a	model
 fr	2e50aaa266816247	model
 fr	2e539b57488c172d	model
 fr	2e551d64c512a18d	model
+fr	2e5ef3cf1eb5d760	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	2e6c59037eee5606	model
 fr	2e81abb1f910028c	model
 fr	2e855006277e24e5	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -22352,6 +22373,7 @@ fr	3f44d8a04756585c	model
 fr	3f5330b7a5eba54c	model
 fr	3f69d627a3ddeb64	model
 fr	3f6d90af70ae3b50	model
+fr	3f715584e46d3173	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	3f7dba8473d12eb4	model
 fr	3f9735e1a59f01db	model
 fr	3faa75acc24f1938	model
@@ -24242,6 +24264,7 @@ fr	85db65c98d54df6b	human Hand-translated (kernel and package cleanup, 27.8), re
 fr	85ead4f1fa7a5526	model
 fr	85faab5dbe729b95	model
 fr	85fd67a7cfca5b7d	model
+fr	85fdf98739a1f6e7	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	8600f458f35e7c4e	model
 fr	8603417d33464fd6	model
 fr	8612fcf365769171	model
@@ -26004,6 +26027,7 @@ fr	c93776fd3f19f359	model
 fr	c94163ee639dfc09	model
 fr	c94aa08974775873	model
 fr	c94db1e56c707408	model
+fr	c94e40782bc5e1b3	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	c9614463acc0c434	model
 fr	c96624270af16098	model
 fr	c96c1ec99823aa34	model
@@ -28350,6 +28374,7 @@ hi	1f2d210ace2c4568	model
 hi	1f381fae4aa27338	model
 hi	1f687cfc963026d9	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	1f714d20708d93d9	model
+hi	1f74a3e2f37eb496	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 hi	1f75289cfaf4648e	model
 hi	1f7576914b45c617	model
 hi	1f8de6355840d387	model
@@ -28388,6 +28413,7 @@ hi	20cc6b174cc73a62	model
 hi	20cddbde2cda71e0	model
 hi	20d6804b0efbb81f	model
 hi	20f2f640b5630548	model
+hi	20f42897adc30a03	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 hi	20fbee722b15ef57	model
 hi	20ff28bad93f41b9	model
 hi	211468c955a47cf5	model
@@ -29963,6 +29989,7 @@ hi	5c49a3b954d5e00d	model
 hi	5c63bed355163662	model
 hi	5c6fdd319f154c52	model
 hi	5c78b55a8d7050ed	model
+hi	5c9105c10ff24b94	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 hi	5c94f9109672f21e	model
 hi	5c95f9166856ea76	model
 hi	5c9c30cf11fdfeea	model
@@ -30313,6 +30340,7 @@ hi	68c4f532cc66a480	model
 hi	68d02267d345671f	model
 hi	68d03b732e22284a	model
 hi	68db76125cf60fcb	model
+hi	68de07439711ec91	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 hi	68dfed568e0ab195	model
 hi	68f9685036365c1d	model
 hi	68fa10b667ca15ac	model
@@ -32254,6 +32282,7 @@ hi	b0c70477c2d8c373	model
 hi	b0e384ac30b19cc4	model
 hi	b0e3dcd43f087d7c	model
 hi	b0ed22544d40ad63	model
+hi	b0edeb5655db5dc4	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 hi	b0fbef9e167cf9d7	model
 hi	b1249c74220ae77e	model
 hi	b12756c2ee9128c0	model
@@ -33114,6 +33143,7 @@ hi	d197d3b9529db22c	model
 hi	d1998598f0be5f17	model
 hi	d1a5f2751249b5d7	model
 hi	d1b72ac1f744417f	model
+hi	d1b9d58980c2939e	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 hi	d1d32e28a7143072	model
 hi	d1d8029f59c4ad23	model
 hi	d1e130575855882a	model
@@ -34902,6 +34932,7 @@ it	11ee053dfbd413dc	model
 it	11eef93c116406ea	model
 it	12114868c658c549	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	121fa5d99e1e3067	model
+it	123568d3c72b5ba3	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 it	124f1ef5b413a517	model
 it	125c1acaf1a521dc	model
 it	1266de66c84a3461	model
@@ -36299,6 +36330,7 @@ it	4504ed904fa7407e	model
 it	450645cd319c8aa6	model
 it	4508b7fceaedd5ef	model
 it	450bb2eaa2840317	model
+it	450fefb3b2c25bec	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 it	451f21a431085a90	model
 it	4533b4953f2af53b	model
 it	4539a15a2e0f8c7e	model
@@ -37260,6 +37292,7 @@ it	6a50a2ebb499e28d	model
 it	6a53ecd6fd0d568e	model
 it	6a59915c517474d9	model
 it	6a72036869094b35	model
+it	6a791a14e4bb49ac	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 it	6a797536809f9d62	model
 it	6a7fe6c3b97fd449	model
 it	6a861b9af2c32118	model
@@ -38078,6 +38111,7 @@ it	89809c3c9eba6578	model
 it	898f5125ccc7f48a	model
 it	8996ff55f0b08146	model
 it	89a34a39cd8882b1	model
+it	89c0970933869dfd	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 it	89ce878d550695e9	model
 it	89d13ccdf9ea94fc	model
 it	89dfa26d924379f7	model
@@ -38317,6 +38351,7 @@ it	927dd4e21f01445d	model
 it	927f788f44cbfc85	model (verified in sysmanage-docs)
 it	9284a2473abfde77	model
 it	9290bec6ff492337	model
+it	929165dae7d2cfcb	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 it	929238a555047124	model
 it	92929a0f2193774d	model
 it	929387efc20bbb93	model
@@ -39373,6 +39408,7 @@ it	b7c2a29cc468d166	model
 it	b7cb5eb26d64f033	model
 it	b7d2d05646e3d039	model
 it	b7ef6483978a3763	model
+it	b7f18a6e2b879627	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 it	b7faf3e83836cb41	model
 it	b7fbdde0e2d1b3f7	human Hand-translated (clone to a virtual machine), reviewed
 it	b802410168d4ce87	model
@@ -41884,6 +41920,7 @@ ja	1656edb3668691b4	model
 ja	16573e778e754b26	human Hand-translated (Apple Watch device type), reviewed for meaning
 ja	165a210490bfd76f	model
 ja	166757ca461759f3	model
+ja	16695d5b4aab40fb	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 ja	167a8f6f154d44b9	model
 ja	16803f2427075187	model
 ja	169531c64cb3f8d1	model
@@ -43441,6 +43478,7 @@ ja	51a7bc9a5b0eed8f	model
 ja	51a9075d5d3c5200	model
 ja	51ad7f24e629cefa	model
 ja	51b2742901a983b1	human Hand-translated (clone to a virtual machine), reviewed
+ja	51b93aefedf0163c	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ja	51c0d2be341ddb45	model
 ja	51ca0cdaf98a02cd	model
 ja	51d715f80871d84b	model
@@ -44400,6 +44438,7 @@ ja	77b685fff18207a8	model
 ja	77bc8e6a41336ead	model
 ja	77bdf6efdf3441cf	model
 ja	77d409eafd8059c6	model
+ja	77d71d4ece31c96d	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ja	77d7e35f8df74771	model
 ja	77d9e0cd74c85328	model
 ja	77e420b5d69e87f2	model
@@ -44571,6 +44610,7 @@ ja	7dd33b14ec2005ec	model
 ja	7de8f93abfb26132	model
 ja	7df75401d69ff4a2	model
 ja	7dfcb8346f5d6a4f	model
+ja	7e047abb52f08d65	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ja	7e07f06f2ef9870a	model
 ja	7e13d317186fc5df	model
 ja	7e21023be10e63cb	model
@@ -45118,6 +45158,7 @@ ja	9124ea53f83d9db5	model
 ja	9137106f34342f55	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	9137d6b5d724f103	model
 ja	913b5704c8b3b70d	model
+ja	91445116ebfda0b0	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ja	9147d137c49e2dfd	model
 ja	914aa89c34d7525c	model
 ja	9153794c56142307	model
@@ -47313,6 +47354,7 @@ ja	e1920a786736fc04	model
 ja	e1950af73e9f15cb	model
 ja	e197b59f3f02b2eb	model
 ja	e1b20a23e1b14913	model
+ja	e1b6e9cd0fdb23d6	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ja	e1b7f018fd39116d	model
 ja	e1c6c6e61fad236b	model
 ja	e1c6cea2ab7bf24d	model
@@ -48731,6 +48773,7 @@ ko	164f04814b585e8a	model
 ko	165473f1525705af	model
 ko	1669180117bf28e1	model
 ko	167511477df73240	model
+ko	16776ca9784d3c85	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ko	168937878995b734	model
 ko	169ccd8b8eb0aef0	model
 ko	16bc08e5ed4fe23d	model
@@ -49679,6 +49722,7 @@ ko	397f8c7982eb146a	model
 ko	39aa142cd0b205d1	model
 ko	39ad9607390303aa	model
 ko	39c1f15b7663c236	model
+ko	39cf88c9fcca4cca	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ko	39d602d31c93a2f4	model
 ko	39da1f4cffd46a50	model
 ko	39df6377b2151e46	model
@@ -50920,6 +50964,7 @@ ko	66eeb226cc6545a5	model
 ko	66f32294c776b558	model
 ko	66f9086c3592fcbf	model
 ko	66fa606525ca1293	model
+ko	6707d1316a644851	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ko	670cd7724c8bb3f6	model
 ko	671227282eb5c241	model
 ko	6714f194b7b9a449	model
@@ -51525,6 +51570,7 @@ ko	7de791383c1022bb	model
 ko	7df5cff81508b753	model
 ko	7dfb0567d1938815	model
 ko	7dff86ee2afb642b	model
+ko	7e0383ea6544f190	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ko	7e0dbb707429029b	model
 ko	7e0e8cc340e98638	model
 ko	7e0f4c5dead9567f	model
@@ -51854,6 +51900,7 @@ ko	89d422d66da63692	model
 ko	89dd728593cb3d3a	model
 ko	89e9fda1e67ca67b	model
 ko	89fd07275ea166d9	model
+ko	8a03e75871053e59	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ko	8a0699fb5cc3a556	model
 ko	8a0f9f1e0a2a9328	model
 ko	8a12c8d85c886a25	model
@@ -52044,6 +52091,7 @@ ko	90e2bf871323dea6	human Hand-translated (MFA QR code enrollment), reviewed for
 ko	90e38c416ddb5952	model
 ko	90e956c45ff90bd2	model
 ko	90fd5a2784588d33	model
+ko	91033c71d0ceeff8	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 ko	910a5ce2969c2343	model
 ko	910dd1c30833f2e1	model
 ko	911573836c935f5b	model
@@ -56018,6 +56066,7 @@ nl	281439a8038e8a03	model
 nl	28164f5b8ce8bc24	model
 nl	28216a103d1c2640	model
 nl	282d0c3814436972	model
+nl	2862adcf1b272387	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 nl	286ab1404ebb8be1	model
 nl	286ae04ccca5bfe2	model
 nl	28709d31223aacc4	model
@@ -57437,6 +57486,7 @@ nl	5e0268b9e5bfd4e3	model
 nl	5e0cdc9eb58bb73e	model
 nl	5e13172da5eb23f7	model
 nl	5e13b88e301aec0b	model
+nl	5e13e66e6a35d6b6	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 nl	5e23ae997bbb30f6	model
 nl	5e31a83ab9ca6580	model
 nl	5e383108691274d9	model
@@ -58236,6 +58286,7 @@ nl	7bd500796260a0a0	model
 nl	7bea4dd30336cbe1	human Hand-translated (clone to a virtual machine), reviewed
 nl	7bf7023eaedd9632	model
 nl	7bf914ea6a96ce9e	model
+nl	7c0740fe118e6460	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 nl	7c09fccf6015a5eb	model
 nl	7c0a6fd6393c8f47	model
 nl	7c2c199ad3f1a4b9	model
@@ -58722,6 +58773,7 @@ nl	8e57c12aeb539740	model
 nl	8e5dd1a6857259fb	model
 nl	8e5ec3ed2373d436	model
 nl	8e65ca7da4ba4311	model
+nl	8e67018f8a68ba44	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 nl	8e6c62e9e6e96802	model
 nl	8e6ce8036605b3bb	model
 nl	8e70a04d3ea82999	model
@@ -60185,6 +60237,7 @@ nl	c40b4081938cb218	model
 nl	c4171e9ea8c3e370	model
 nl	c4256813dc5fd908	model
 nl	c42b7f31e030d00e	model
+nl	c43f86895d7e4608	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 nl	c44050ccc9c4cca1	model
 nl	c441fb5650a8acb9	model
 nl	c443f0c1505baab3	model
@@ -61338,6 +61391,7 @@ nl	ed4f96ef5983c3ca	model
 nl	ed5a4f20fcb4bda3	model
 nl	ed684faae02f47cc	model
 nl	ed6ab46593962e20	model
+nl	ed6dde21f55c0195	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 nl	ed76e6d6073582cf	model
 nl	ed77be8dfc609731	model
 nl	ed78388682d0a0ea	model
@@ -63133,6 +63187,7 @@ pt	3386298fe6278ce1	model
 pt	33883009be4ad987	model
 pt	339142933f4cf9ec	model
 pt	3397ae64005ed9f1	model
+pt	33a065e0acece0fc	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 pt	33a33856a001c56b	model
 pt	33a7cc592878930a	model
 pt	33adfa4c03495ac5	model
@@ -63231,6 +63286,7 @@ pt	37af70ef34bed2b3	model
 pt	37baffd186b2d939	model
 pt	37c3d8a3667cb67b	model
 pt	37d82cf8a98e8f22	model
+pt	37ddc1a608bb4b0e	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 pt	37fa62ba97520bdb	model
 pt	381021c2c56e05e4	human deliberate: a scoped bound that replaces the default; 'exception'/'custom setting'/재정의 is the natural UI term (Phase 23.3 hand translation)
 pt	381d339fc82f0fdf	model
@@ -64206,6 +64262,7 @@ pt	5cafd4f42be7855c	model
 pt	5cb1f085ab947ea8	model
 pt	5cb65660ef3212cc	model
 pt	5cdba2fe8c9dabd4	model
+pt	5ce912133b1df8a3	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 pt	5cf3f9c82cec43e3	model
 pt	5cf9eda6620b4961	model
 pt	5cfab4adc9af5aaa	model
@@ -64843,6 +64900,7 @@ pt	73a5752ab542e279	model
 pt	73a703e9bc9e41d4	model
 pt	73a7e72465198582	model
 pt	73b0bd2fa08509d7	model
+pt	73b979f30846a995	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 pt	73c0d9d3f46dd679	model
 pt	73c341c93e832bc4	model
 pt	73c906049b266873	model
@@ -66052,6 +66110,7 @@ pt	a12b22e1f1a67ec8	model
 pt	a1355506f77480cd	model
 pt	a14b45c2b0f7314f	model
 pt	a14f3334004f1974	model
+pt	a15e989b86dd8924	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 pt	a1627bacb7e40aab	model
 pt	a16756593de919c9	model
 pt	a17c2235a22f80b2	model
@@ -67219,6 +67278,7 @@ pt	cc455eb8d43c5347	model
 pt	cc63dd375ddf32b2	model
 pt	cc645e89271184f9	model
 pt	cc67e789403d7a48	model
+pt	cc6dee991bf4e966	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 pt	cc7511944b636d99	model
 pt	cc75ea259f8e0287	model
 pt	cc8f968dc9848aa7	model
@@ -69295,6 +69355,7 @@ ru	1811cdf10ce8071d	model
 ru	1813f4444bee6652	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	18242c2099569fc8	model
 ru	1827f0ce49e397c6	model
+ru	18320f9564fe3f39	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ru	183c981266f1e35d	model
 ru	183fa1a42d080ef0	model
 ru	184b570bc05c19d4	model
@@ -69810,6 +69871,7 @@ ru	2b66c8a3483fa85e	model
 ru	2b706cf63740ada4	human Парк = fleet (established term)
 ru	2b7219075dcd5fc4	model
 ru	2b852b8ca0749eab	model
+ru	2b8b942dbd725b26	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ru	2ba0ab6fb9efedcb	model
 ru	2ba3a98c10940fb9	model
 ru	2ba8c561d2bb9b69	model
@@ -71743,6 +71805,7 @@ ru	733836050964cde7	model
 ru	733ab81d662c2c43	model
 ru	73435afa2754a75a	model
 ru	735e1b5c59c5c423	model
+ru	73705bdf1632fc6f	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ru	739f80464b02a445	model
 ru	73ae472b8df61aa3	model
 ru	73aee2d5d68bc1cf	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
@@ -73725,6 +73788,7 @@ ru	bdcc73ebfbebc49a	model
 ru	bdcdf7cd8f181fdb	model
 ru	bdd0d834fea872b7	model
 ru	bdd1b20a8370b5fb	model
+ru	bdd326ae88a3fddc	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 ru	bdd51b840ec12b81	model
 ru	bdd5aee69726e294	model
 ru	bde0d249138e2715	model
@@ -74770,6 +74834,7 @@ ru	e410174df01ece86	model
 ru	e417529eadcb8def	model
 ru	e42a821efb94c379	model
 ru	e43a8def3f76ebaf	model
+ru	e442a759c356966f	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ru	e445ca7351f514d0	model
 ru	e44e5d3d451c16bb	model
 ru	e474087e783405be	model
@@ -74939,6 +75004,7 @@ ru	ea9779b11bddc25e	model
 ru	ea98e4e9007f84e5	model
 ru	ea9b16a4742f94f8	model
 ru	ea9e8275180aef12	model
+ru	eaa30fc4c0da9665	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 ru	eac10b772bd12de8	model
 ru	eacbed8f3bee916f	model
 ru	ead7a701dbf757c3	model
@@ -77231,6 +77297,7 @@ zh_CN	3c82e644234788c7	model
 zh_CN	3c8b8b6ae9c00262	model
 zh_CN	3c8bbb4f4a3e8028	model
 zh_CN	3c92f1c16c0c6b09	model
+zh_CN	3c9d31986a78a4ff	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_CN	3ca345051addd642	model
 zh_CN	3ca94599d651ed80	model
 zh_CN	3caff09735ff66e3	model
@@ -77503,6 +77570,7 @@ zh_CN	45d88e9de496cc19	model
 zh_CN	45f3ad6313f66977	model
 zh_CN	460e9a9341410c35	model
 zh_CN	46114181e9de63e6	model
+zh_CN	4627f223fe6a4024	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_CN	463d225291c30c21	model
 zh_CN	46480b1343ef2e20	model
 zh_CN	464ea538bee25628	model
@@ -78225,6 +78293,7 @@ zh_CN	61f19faf91080c3f	model
 zh_CN	61f6122de4f1d2c5	model
 zh_CN	6206f9eb35cc2b2e	model
 zh_CN	62070fbfc13ab131	model
+zh_CN	620a71872359d661	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 zh_CN	620a848a4c62ea1a	model
 zh_CN	6215d232f163fd2d	model
 zh_CN	621ae7fe76706a77	model
@@ -78450,6 +78519,7 @@ zh_CN	6ac8d8dd82895b54	model
 zh_CN	6acbb2a4ab275813	model
 zh_CN	6ad46c313da4c30c	model
 zh_CN	6ae753ff4ced1e1c	model
+zh_CN	6af48ba343c92386	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_CN	6afd855a4e25ecba	model
 zh_CN	6b0325705eebdbe9	model
 zh_CN	6b03c90c289b8607	model
@@ -78927,6 +78997,7 @@ zh_CN	7e2ed67b19d29f9e	model
 zh_CN	7e3644743bbd3549	model
 zh_CN	7e47140bcffebd93	model
 zh_CN	7e49b2e1042081ef	model
+zh_CN	7e62633056e19c82	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_CN	7e69117cb5e8467a	model
 zh_CN	7ea5dc45b8a82060	model
 zh_CN	7ea8d9eeecf0b45d	human 过期 is standard for stale
@@ -80148,6 +80219,7 @@ zh_CN	ac9c0d2141e7ea87	model
 zh_CN	ac9d111f01fe6eb3	model
 zh_CN	ac9ffa543053290f	model
 zh_CN	aca2779d1b0976b7	model
+zh_CN	acad998b2680877e	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_CN	acb68549e7c7b252	model
 zh_CN	accc32912a514bda	model
 zh_CN	acd066ffab492965	model
@@ -83118,6 +83190,7 @@ zh_TW	1a89113fe40a7484	human Hand-corrected machine translation of the cloud cop
 zh_TW	1a8d9412307e835e	model
 zh_TW	1a98e016d62a33f1	model
 zh_TW	1a9a6b68e8021b4a	model
+zh_TW	1a9c8c15be6a4f5d	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	1aa7350b30b6519d	model
 zh_TW	1aad8a850f0d4d15	model
 zh_TW	1abbee663a9f0494	model
@@ -84387,6 +84460,7 @@ zh_TW	490b6661a3d7e990	model
 zh_TW	490e5066c6a4739a	model
 zh_TW	494b5d181c476972	model
 zh_TW	495f172525740f34	model
+zh_TW	497160f3fbde4194	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	49720a6db080b765	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	4973ef29f7270fb8	model
 zh_TW	497ed1c2d89bc9c2	model
@@ -86165,6 +86239,7 @@ zh_TW	8bb54e3ac64a4b11	model
 zh_TW	8bb8f32fe0d4ea90	model
 zh_TW	8bc0e8f0d68a8fb5	model
 zh_TW	8bd30da7c2304074	model
+zh_TW	8bd41caaf50f558b	human Hand-translated 2026-12-10 (retryable 503 when every database connection is busy, ROADMAP 28.20)
 zh_TW	8bd96a135999b2b5	model
 zh_TW	8bda1a910b56093b	model
 zh_TW	8be49b42d68a7e16	model
@@ -86796,6 +86871,7 @@ zh_TW	a363153b64b0901f	model
 zh_TW	a36b44c049316b60	model
 zh_TW	a36cf2983adfbe50	model
 zh_TW	a36dba44d3c01f45	model
+zh_TW	a37292d8c958aa44	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	a37da89658798f9c	model
 zh_TW	a38398815dbbf7f7	model
 zh_TW	a388e01beafaab89	model
@@ -87416,6 +87492,7 @@ zh_TW	ba78898ebc3cdd0c	model
 zh_TW	ba7d001c3f715ee7	model
 zh_TW	ba8dbecd691546dc	model
 zh_TW	ba92ca28da91fe34	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+zh_TW	ba92df6d89a35b9b	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	baaf6c2809591048	model
 zh_TW	bac6597aa99f36ab	model
 zh_TW	bad12a0e984fe87c	model
@@ -88890,6 +88967,7 @@ zh_TW	f19979ee7cb922be	model
 zh_TW	f19b05808c98b2b0	model
 zh_TW	f1a3921be0229b21	model
 zh_TW	f1c132851f98d7f8	model
+zh_TW	f1cbd7db44037da0	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 zh_TW	f1d2b13f426d004f	model
 zh_TW	f1d45c1fb4239ab9	model
 zh_TW	f1d6ec7630d7d4f2	model

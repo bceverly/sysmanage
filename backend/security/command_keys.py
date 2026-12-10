@@ -196,14 +196,25 @@ def _in_use(pair: KeyPair, now: int) -> bool:
 def _signing_pair(now: int) -> Optional[KeyPair]:
     pairs = [p for p in _pairs() if _in_use(p, now)]
     if not pairs:
+        _created.clear()
         pairs = [p for p in _update(_first_key) if _in_use(p, now)]
+        if _created:
+            # The first keys ever: sign what was queued before them, once.
+            from backend.security import queued_before_keys  # noqa: PLC0415
+
+            queued_before_keys.start()
     return max(pairs, key=lambda p: p.active_from, default=None)
+
+
+_created: List[bool] = []  # set by _first_key when it made the first keys
 
 
 def _first_key(pairs: List[KeyPair], now: int) -> List[KeyPair]:
     if any(_in_use(p, now) for p in pairs):
         return pairs  # another worker created it meanwhile
     logger.info("Creating this server's command-signing keys")
+    if not pairs:
+        _created.append(True)
     return pairs + [KeyPair.generate(now)]
 
 

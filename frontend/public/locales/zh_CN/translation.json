@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "主机: {{n}}",
       "backupTargetProblem": "需要关注",
       "backupTargetUsed": "已用 {{percent}}%",
-      "backupTargets": "站点备份目标"
+      "backupTargets": "站点备份目标",
+      "backupVerifyWaiting": "等待中的验证：{{n}}"
     },
     "empty": "还没有注册站点。先注册一个下属SysManage服务器开始使用。",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "位置（可选）",
       "locationHelp": "它在哪里：一个站点、房间或建筑。",
       "poolLocked": "由服务提供方的存储池设定，无法更改。",
-      "proxyVersion": "{{host}} 上的 restate-proxy {{version}}"
+      "proxyVersion": "{{host}} 上的 restate-proxy {{version}}",
+      "maxConcurrentVerify": "存储主机上同时进行的验证数",
+      "maxConcurrentVerifyHelp": "每次验证都会完整读回一个存储库；同时进行的越多，每一个就越慢。"
     },
     "title": "备份",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "尚未验证",
       "readOnly": "每 {{days}} 天重新读取整个存储库（更改此项需要 Professional+）。",
       "field": "每隔（天）重新读取整个存储库",
-      "help": "0 = 关闭。每次都会通过网络读取整个存储库，因此请按周而不是按天设置。"
+      "help": "0 = 关闭。每次都会通过网络读取整个存储库，因此请按周而不是按天设置。",
+      "waiting": "正在存储主机上排队等候"
     },
     "forecast": {
       "title": "预测",

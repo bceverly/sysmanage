@@ -57,7 +57,7 @@ from backend.i18n import _
 from backend.persistence.db import get_db
 from backend.persistence.models import Host
 from backend.persistence.partitions import tenant_engine_for_host
-from backend.security import agent_mtls
+from backend.security import agent_mtls, session_binding
 from backend.security.communication_security import websocket_security
 from backend.utils.log_sanitize import scrub
 from backend.utils.verbosity_logger import get_logger
@@ -143,6 +143,8 @@ def _authenticated_host_id(
 
     client_host = request.client.host if request.client else "unknown"
     is_valid = websocket_security.validate_connection_token(token, client_host)[0]
+    # For _verify_host: the host this token was issued to (session_binding).
+    request.state.token_host_id = websocket_security.token_host_id(token)
     try:
         host_id = str(uuid.UUID(str(payload.host_id)))
     except ValueError:
@@ -163,6 +165,22 @@ def _authenticated_host_id(
             status_code=401, detail=_("Invalid or expired connection token")
         )
     return host_id
+
+
+def _refuse_unbound(host: Host, request: Request) -> None:
+    """A key-enrolled host is served only with a connection token issued to
+    it (security/session_binding.py): its host token and an anonymous token
+    are not enough -- for polls and the secret routes alike."""
+    token_host_id = getattr(request.state, "token_host_id", None)
+    if not session_binding.bound(host, token_host_id):
+        logger.warning(
+            "Agent poll rejected: host %s has an agent key and this connection "
+            "token was not issued to it",
+            scrub(str(host.id)),
+        )
+        raise HTTPException(
+            status_code=401, detail=_("Invalid or expired connection token")
+        )
 
 
 def _verify_host(
@@ -196,6 +214,7 @@ def _verify_host(
             status_code=401, detail=_("Host authentication failed for this poll")
         )
     if request is not None:
+        _refuse_unbound(host, request)
         _check_certificate(db, host, request, certificate_bootstrap)
     return host
 

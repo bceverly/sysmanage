@@ -43,6 +43,13 @@ def loaded_engine(monkeypatch):
     return loaded
 
 
+@pytest.fixture(autouse=True)
+def no_first_pass_delay(monkeypatch):
+    """Most tests are about the cadence, not the spread of first passes
+    (test_first_passes_are_spread_by_host covers that)."""
+    monkeypatch.setattr(verify, "first_pass_delay", lambda _p, _d: timedelta(0))
+
+
 def _run(session, s, action, status, ended, host=None):
     run = models.BackupRun(
         policy_id=s.policy.id, host_id=(host or s.host).id, action=action,
@@ -269,3 +276,59 @@ def test_q69_adds_its_column_idempotently_and_reversibly():
         _alembic(["upgrade", "head"], path)
     finally:
         os.unlink(path)
+
+
+def test_first_passes_are_spread_by_host(monkeypatch):
+    """Production 2026-12-05: hosts added together all started their first
+    verification at once.  The delay is fixed per host (a restart changes
+    nothing) and stays within min(cadence, a week)."""
+    monkeypatch.undo()
+    hosts = [models.BackupPolicy(host_id=f"00000000-0000-0000-0000-{n:012d}")
+             for n in range(40)]  # fmt: skip
+    delays = [verify.first_pass_delay(p, 30) for p in hosts]
+    assert delays == [verify.first_pass_delay(p, 30) for p in hosts]
+    assert all(timedelta(0) <= d < timedelta(days=7) for d in delays)
+    assert len(set(delays)) > 30  # spread, not bunched
+    assert all(verify.first_pass_delay(p, 2) < timedelta(days=2) for p in hosts)
+
+
+def test_a_first_pass_waits_its_delay_after_the_first_capture(
+    session, sent, loaded_engine, monkeypatch
+):
+    s = _setup(session)
+    _ready(session, s)  # first good capture: NOW - 1 day
+    monkeypatch.setattr(verify, "first_pass_delay", lambda _p, _d: timedelta(days=3))
+    assert not verify.maybe_verify(session, s.policy, s.host, NOW)
+    assert verify.maybe_verify(session, s.policy, s.host, NOW + timedelta(days=2))
+
+
+def test_one_verification_at_a_time_per_storage_host(session, sent, loaded_engine):
+    """Five fell due together on one NAS and each crawled; now they queue."""
+    first, second = _setup(session), _setup(session)
+    second.target.storage_host_id = first.nas.id  # another target, same NAS
+    for s in (first, second):
+        _ready(session, s)
+    assert verify.maybe_verify(session, first.policy, first.host, NOW)
+    assert not verify.maybe_verify(session, second.policy, second.host, NOW)
+    assert verify.state(session, second.policy, NOW)["state"] == verify.WAITING
+    # queued but not started by its host: waiting too, not "running"
+    assert verify.state(session, first.policy, NOW)["state"] == verify.WAITING
+
+    # the setting (the asking target's own value applies)
+    first.target.max_concurrent_verify = second.target.max_concurrent_verify = 2
+    assert verify.maybe_verify(session, second.policy, second.host, NOW)
+
+
+def test_the_turn_passes_when_the_first_pass_ends(session, sent, loaded_engine):
+    first, second = _setup(session), _setup(session)
+    second.target.storage_host_id = first.nas.id
+    for s in (first, second):
+        _ready(session, s)
+    assert verify.maybe_verify(session, first.policy, first.host, NOW)
+    (run,) = _verifies(session, first)
+    run.status = jobs.RUNNING
+    session.flush()
+    assert verify.state(session, first.policy, NOW)["state"] == verify.RUNNING
+    run.status, run.finished_at = "ok", NOW
+    session.flush()
+    assert verify.maybe_verify(session, second.policy, second.host, NOW)

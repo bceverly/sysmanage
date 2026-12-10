@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "Hosts: {{n}}",
       "backupTargetProblem": "Needs attention",
       "backupTargetUsed": "{{percent}}% full",
-      "backupTargets": "Backup targets at the site"
+      "backupTargets": "Backup targets at the site",
+      "backupVerifyWaiting": "Verification waiting: {{n}}"
     },
     "empty": "No sites are enrolled yet. Enroll a subordinate SysManage server to get started.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Location (optional)",
       "locationHelp": "Where it is: a site, room or building.",
       "poolLocked": "Set by your provider's storage pool; it cannot be changed.",
-      "proxyVersion": "restate-proxy {{version}} on {{host}}"
+      "proxyVersion": "restate-proxy {{version}} on {{host}}",
+      "maxConcurrentVerify": "Verifications at the same time on the storage host",
+      "maxConcurrentVerifyHelp": "Each verification reads a whole repository back; more at once makes each one slower."
     },
     "title": "Backups",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Not verified yet",
       "readOnly": "Reads the whole repository back every {{days}} days (changing this needs Professional+).",
       "field": "Read the whole repository back every (days)",
-      "help": "0 = off. Each pass reads the whole repository over the network, so weeks rather than days."
+      "help": "0 = off. Each pass reads the whole repository over the network, so weeks rather than days.",
+      "waiting": "Waiting for its turn on the storage host"
     },
     "forecast": {
       "title": "Forecast",

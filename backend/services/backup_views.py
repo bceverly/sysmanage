@@ -167,6 +167,7 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
         "storage_path": target.storage_path,
         "storage_reason": None if ready else reason,
         "max_concurrent": target.max_concurrent,
+        "max_concurrent_verify": target.max_concurrent_verify or 1,
         "seal_mode": target.seal_mode or "none",
         "zfs_dataset": target.zfs_dataset,
         "btrfs_snapshot_dir": target.btrfs_snapshot_dir,

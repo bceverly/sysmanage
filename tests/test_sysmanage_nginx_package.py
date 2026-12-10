@@ -150,7 +150,7 @@ def test_ports_are_handed_over_and_back_at_the_right_moments():
 
 def test_takeover_never_strands_a_working_nginx():
     takeover = (FILES / "takeover.sh").read_text(encoding="utf-8")
-    start = takeover.split("\nstart() {", 1)[1].split("\n}\n", 1)[0]
+    start = takeover.split("\ndo_start() {", 1)[1].split("\n}\n", 1)[0]
     # Other sites: refuse before touching anything.
     assert start.index("other_sites") < start.index("svc_stop nginx")
     # A configuration that fails its test: leave the system nginx alone.
@@ -158,7 +158,7 @@ def test_takeover_never_strands_a_working_nginx():
     # A failed start gives the ports back.
     assert "giving the ports back" in start
     # Only what this script disabled is re-enabled on removal.
-    stop = takeover.split("\nstop() {", 1)[1].split("\n}\n", 1)[0]
+    stop = takeover.split("\ndo_stop() {", 1)[1].split("\n}\n", 1)[0]
     assert 'if [ -f "$MARK" ]; then' in stop
 
 
@@ -205,11 +205,11 @@ def test_freebsd_package_scripts_never_start_a_daemon():
         '[ "$(uname -s)" = FreeBSD ] && [ "${SYSMANAGE_NGINX_FROM_PKG:-0}" = 1 ]'
         in takeover
     )
-    start = takeover.split("\nstart() {", 1)[1].split("\n}\n", 1)[0]
+    start = takeover.split("\ndo_start() {", 1)[1].split("\n}\n", 1)[0]
     deferred = start.split('if [ "$DEFER" = 1 ]; then', 1)[1].split("\n\tfi\n", 1)[0]
     assert "svc_start" not in deferred and "svc_stop" not in deferred
     assert "service nginx onestop; service $OURS start" in deferred
-    stop = takeover.split("\nstop() {", 1)[1].split("\n}\n", 1)[0]
+    stop = takeover.split("\ndo_stop() {", 1)[1].split("\n}\n", 1)[0]
     deferred = stop.split('if [ "$DEFER" = 1 ]; then', 1)[1].split("\n\tfi\n", 1)[0]
     assert "svc_start" not in deferred and "svc_stop" not in deferred
     bsd = (PQ / "package-bsd.sh").read_text(encoding="utf-8")

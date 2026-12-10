@@ -213,16 +213,17 @@ def _tenant_pool():
     """``LOAD_TENANT_POOL=SIZE+OVERFLOW`` (e.g. ``5+10``) sets the per-tenant
     pool, for comparing it against the computed default; unset, the server
     computes it as an installation would."""
+    pool = {}
     raw = os.environ.get("LOAD_TENANT_POOL", "").strip()
-    if not raw:
-        return {}
-    size, _plus, overflow = raw.partition("+")
-    return {
-        "database_pool": {
-            "tenant_size": int(size),
-            "tenant_max_overflow": int(overflow or 0),
-        }
-    }
+    if raw:
+        size, _plus, overflow = raw.partition("+")
+        pool.update(tenant_size=int(size), tenant_max_overflow=int(overflow or 0))
+    # ``LOAD_POOL_HOLD_WARNING=SECONDS``: log every connection held longer
+    # (backend/persistence/pool_watch.py), to find who fills a pool.
+    hold = os.environ.get("LOAD_POOL_HOLD_WARNING", "").strip()
+    if hold:
+        pool["hold_warning_seconds"] = float(hold)
+    return {"database_pool": pool} if pool else {}
 
 
 def _server_env(config_path, code=REPO, multitenancy=False):

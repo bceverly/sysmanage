@@ -193,10 +193,13 @@ OpenBSD)
 		echo "@sample $ETC/"
 		echo "@sample $ETC/nginx.conf"
 		echo "@rcscript $RCDIR/sysmanage_nginx"
-		echo "@sample $STATE/"
-		echo "@mode 0750"
-		echo "@sample /var/log/sysmanage-nginx/"
-		echo "@mode"
+		# The state and log directories fill up while it runs, so they are
+		# made here (and again by rc_pre) rather than listed: pkg_delete
+		# would fail to remove them and print an error for each.  They stay
+		# after removal, like any port's logs; pkg_delete -c removes them.
+		echo "@exec install -d -m 0755 $STATE"
+		echo "@exec install -d -m 0750 /var/log/sysmanage-nginx"
+		echo "@extraunexec rm -rf $STATE /var/log/sysmanage-nginx"
 		echo "@exec env SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh start || true"
 	} > "$WORK/plist"
 	echo "$DESC" > "$WORK/desc"

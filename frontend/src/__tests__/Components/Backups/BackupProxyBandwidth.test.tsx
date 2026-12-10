@@ -32,6 +32,7 @@ const target = (bandwidth?: ProxyBandwidth, transport: "nfs" | "proxy" = "proxy"
   storage_path: "/srv/backups/restate",
   storage_reason: null,
   max_concurrent: 2,
+  max_concurrent_verify: 1,
   seal_mode: "none",
   zfs_dataset: null,
   btrfs_snapshot_dir: null,

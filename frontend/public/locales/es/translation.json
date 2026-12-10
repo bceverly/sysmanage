@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "N.º de hosts: {{n}}",
       "backupTargetProblem": "Necesita atención",
       "backupTargetUsed": "{{percent}}% lleno",
-      "backupTargets": "Destinos de respaldo en el sitio"
+      "backupTargets": "Destinos de respaldo en el sitio",
+      "backupVerifyWaiting": "Verificación en espera: {{n}}"
     },
     "empty": "Aún no están inscritos sitios. Inscríba un servidor SysManage subordinado para comenzar.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Ubicación (opcional)",
       "locationHelp": "Dónde está: un sitio, una sala o un edificio.",
       "poolLocked": "Lo define el pool de almacenamiento de su proveedor; no se puede cambiar.",
-      "proxyVersion": "restate-proxy {{version}} en {{host}}"
+      "proxyVersion": "restate-proxy {{version}} en {{host}}",
+      "maxConcurrentVerify": "Verificaciones simultáneas en el host de almacenamiento",
+      "maxConcurrentVerifyHelp": "Cada verificación vuelve a leer un repositorio entero; cuantas más a la vez, más lenta es cada una."
     },
     "title": "Copias de seguridad",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Aún no verificado",
       "readOnly": "Vuelve a leer todo el repositorio cada {{days}} días (cambiarlo requiere Professional+).",
       "field": "Volver a leer todo el repositorio cada (días)",
-      "help": "0 = desactivado. Cada pasada lee todo el repositorio por la red, así que mejor semanas que días."
+      "help": "0 = desactivado. Cada pasada lee todo el repositorio por la red, así que mejor semanas que días.",
+      "waiting": "Esperando su turno en el host de almacenamiento"
     },
     "forecast": {
       "title": "Previsión",

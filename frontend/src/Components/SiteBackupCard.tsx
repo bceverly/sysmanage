@@ -30,7 +30,14 @@ import {
   statusLabel,
 } from "./Backups/backupLabels";
 
-const VERIFICATION_ORDER = ["verified", "unverified", "failed", "running", "off"];
+const VERIFICATION_ORDER = [
+  "verified",
+  "unverified",
+  "failed",
+  "running",
+  "waiting",
+  "off",
+];
 
 function verificationLabel(
   t: TFunction,
@@ -48,6 +55,10 @@ function verificationLabel(
       });
     case "running":
       return t("sites.detail.backupVerifying", "Verifying now: {{n}}", { n });
+    case "waiting":
+      return t("sites.detail.backupVerifyWaiting", "Verification waiting: {{n}}", {
+        n,
+      });
     default:
       return t("sites.detail.backupVerifyOff", "Verification off: {{n}}", { n });
   }

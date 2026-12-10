@@ -60,6 +60,13 @@ describe("VerificationStatus", () => {
     expect(screen.getByText(/Not verified yet/)).toBeInTheDocument();
   });
 
+  test("a pass waiting for the storage host says so, and needs no attention", () => {
+    const { container, rerender } = render(<VerificationLine verification={v("waiting")} />);
+    expect(screen.getByText(/Waiting for its turn on the storage host/)).toBeInTheDocument();
+    rerender(<VerificationCaption verification={v("waiting")} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   test("the table caption appears only when attention is needed", () => {
     const { container, rerender } = render(<VerificationCaption verification={v("verified",
       { last_good_at: "2026-10-27T03:00:00" })} />);

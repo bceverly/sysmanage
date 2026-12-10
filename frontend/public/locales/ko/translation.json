@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "호스트: {{n}}",
       "backupTargetProblem": "주의가 필요함",
       "backupTargetUsed": "{{percent}}% 사용 중",
-      "backupTargets": "사이트의 백업 대상"
+      "backupTargets": "사이트의 백업 대상",
+      "backupVerifyWaiting": "대기 중인 검증: {{n}}"
     },
     "empty": "등록된 사이트가 없습니다. 하위 SysManage 서버를 등록하여 시작하세요.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "위치 (선택 사항)",
       "locationHelp": "그 위치: 사이트, 방 또는 건물.",
       "poolLocked": "공급자의 스토리지 풀에서 설정되어 변경할 수 없습니다.",
-      "proxyVersion": "restate-proxy {{version}}가 {{host}}에서 건너뛰어졌습니다"
+      "proxyVersion": "restate-proxy {{version}}가 {{host}}에서 건너뛰어졌습니다",
+      "maxConcurrentVerify": "스토리지 호스트의 동시 검증 수",
+      "maxConcurrentVerifyHelp": "각 검증은 저장소 전체를 다시 읽습니다. 동시에 실행하는 수가 많을수록 각각이 느려집니다."
     },
     "title": "백업",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "아직 검증되지 않음",
       "readOnly": "{{days}}일마다 전체 저장소를 다시 읽습니다(변경하려면 Professional+가 필요합니다).",
       "field": "전체 저장소를 다시 읽는 주기(일)",
-      "help": "0 = 끄기. 매번 네트워크를 통해 전체 저장소를 읽으므로 일 단위보다 주 단위로 설정하세요."
+      "help": "0 = 끄기. 매번 네트워크를 통해 전체 저장소를 읽으므로 일 단위보다 주 단위로 설정하세요.",
+      "waiting": "스토리지 호스트에서 차례를 기다리는 중"
     },
     "forecast": {
       "title": "예측",

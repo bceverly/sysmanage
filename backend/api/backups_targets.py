@@ -64,6 +64,8 @@ class TargetBody(BaseModel):
     storage_host_id: Optional[str] = None
     storage_path: Optional[str] = Field(default=None, max_length=1024)
     max_concurrent: int = 2
+    # Full-read verifications at once on the storage host (28.20).
+    max_concurrent_verify: int = 1
     seal_mode: str = "none"
     zfs_dataset: Optional[str] = Field(default=None, max_length=255)
     btrfs_snapshot_dir: Optional[str] = Field(default=None, max_length=1024)
@@ -82,6 +84,7 @@ def _validate_target(db: Session, body: TargetBody) -> Optional[uuid.UUID]:
     _absolute_path(body.host_mount_point, _("Host mount point"))
     _absolute_path(body.storage_path, _("Storage path"))
     _in_range(body.max_concurrent, 1, 50, _("Concurrent backups"))
+    _in_range(body.max_concurrent_verify, 1, 50, _("Concurrent verifications"))
     _in_range(body.seal_keep_days, 1, 3650, _("Days to keep sealed snapshots"))
     _in_range(body.cache_budget_gb, 1, 10000, _("Write cache budget"))
     _in_range(body.space_low_percent, 50, 99, _("Storage space warning"))
@@ -149,6 +152,7 @@ def _apply_target(target: models.BackupTarget, body: TargetBody, storage_id) -> 
     target.storage_host_id = storage_id
     target.storage_path = body.storage_path
     target.max_concurrent = body.max_concurrent
+    target.max_concurrent_verify = body.max_concurrent_verify
     target.seal_mode = body.seal_mode
     target.zfs_dataset = body.zfs_dataset or None
     target.btrfs_snapshot_dir = body.btrfs_snapshot_dir or None

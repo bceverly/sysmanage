@@ -62,13 +62,19 @@ class WebSocketSecurityManager:
         self.connection_attempts: Dict[str, list] = {}
         self._cleanup_expired_connections()
 
-    def generate_connection_token(self, agent_hostname: str, client_ip: str) -> str:
+    def generate_connection_token(
+        self, agent_hostname: str, client_ip: str, host_id: Optional[str] = None
+    ) -> str:
         """
         Generate a secure connection token for WebSocket authentication.
 
         Args:
             agent_hostname: The hostname of the connecting agent
             client_ip: IP address of the connecting agent
+            host_id: The host the request PROVED it is (host token, and its
+                agent key where one is on record), or None; a session may act
+                as a key-enrolled host only with a token naming it
+                (security/session_binding.py)
 
         Returns:
             Base64 encoded connection token
@@ -84,6 +90,7 @@ class WebSocketSecurityManager:
             "client_ip": client_ip,
             "timestamp": timestamp,
             "expires": timestamp + 3600,  # 1 hour expiry
+            "host_id": str(host_id) if host_id else None,
         }
 
         # Sign the payload
@@ -110,6 +117,19 @@ class WebSocketSecurityManager:
         # Encode as base64
         token_bytes = json.dumps(token_data).encode()
         return base64.b64encode(token_bytes).decode()
+
+    @staticmethod
+    def token_host_id(token: Optional[str]) -> Optional[str]:
+        """The host a token was issued to (None: none proven, or unreadable).
+
+        Reads the payload only: call it on a token validate_connection_token
+        has accepted, whose signature covers this field."""
+        try:
+            token_data = json.loads(base64.b64decode((token or "").encode()))
+            host_id = token_data.get("payload", {}).get("host_id")
+        except (ValueError, TypeError, AttributeError):
+            return None
+        return str(host_id) if host_id else None
 
     def validate_connection_token(
         self, token: str, client_ip: str

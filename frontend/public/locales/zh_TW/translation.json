@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "主機: {{n}}",
       "backupTargetProblem": "需要注意",
       "backupTargetUsed": "已用 {{percent}}%",
-      "backupTargets": "站點的備份目標"
+      "backupTargets": "站點的備份目標",
+      "backupVerifyWaiting": "等待中的驗證: {{n}}"
     },
     "empty": "還沒有註冊站點。註冊一個下屬 SysManage 伺服器開始使用。",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "位置（可選）",
       "locationHelp": "位置：站點、房間或建築物。",
       "poolLocked": "由服務供應方的儲存池設定，無法變更。",
-      "proxyVersion": "重申代理 {{version}} 在 {{host}}"
+      "proxyVersion": "重申代理 {{version}} 在 {{host}}",
+      "maxConcurrentVerify": "儲存主機上同時進行的驗證數",
+      "maxConcurrentVerifyHelp": "每次驗證都會完整讀回一個存放庫；同時進行的越多，每一個就越慢。"
     },
     "title": "備份",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "尚未驗證",
       "readOnly": "每 {{days}} 天重新讀取整個存放庫（變更此項需要 Professional+）。",
       "field": "每隔（天）重新讀取整個存放庫",
-      "help": "0 = 關閉。每次都會透過網路讀取整個存放庫，因此請按週而非按天設定。"
+      "help": "0 = 關閉。每次都會透過網路讀取整個存放庫，因此請按週而非按天設定。",
+      "waiting": "正在儲存主機上排隊等候"
     },
     "forecast": {
       "title": "預測",

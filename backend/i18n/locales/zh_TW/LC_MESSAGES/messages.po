@@ -5,52 +5,52 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 09:41-0500\n"
+"POT-Creation-Date: 2026-12-10 11:44-0500\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: backend/security/command_keys.py:323
+#: backend/security/command_keys.py:334
 msgid "Rotate or replace this server's command-signing keys."
 msgstr "輪替或取代此伺服器的命令簽署金鑰。"
 
-#: backend/security/command_keys.py:329
+#: backend/security/command_keys.py:340
 msgid "routine rotation: the new key is used from tomorrow"
 msgstr "例行輪替：新金鑰從明天起使用"
 
-#: backend/security/command_keys.py:334
+#: backend/security/command_keys.py:345
 msgid "the key was lost or stolen: a new key is used at once"
 msgstr "金鑰遺失或遭竊：立即使用新金鑰"
 
-#: backend/security/command_keys.py:338
+#: backend/security/command_keys.py:349
 msgid "This server's crypto library has no ML-DSA"
 msgstr "此伺服器的加密程式庫不支援 ML-DSA"
 
-#: backend/security/command_keys.py:342
+#: backend/security/command_keys.py:353
 #, python-format
 msgid "New command-signing key %(kid)s, used from %(start)s"
 msgstr "新的命令簽署金鑰 %(kid)s，自 %(start)s 起使用"
 
-#: backend/security/communication_security.py:149
+#: backend/security/communication_security.py:169
 msgid "Invalid token signature"
 msgstr "無效的權杖簽名"
 
-#: backend/security/communication_security.py:158
+#: backend/security/communication_security.py:178
 msgid "Token expired"
 msgstr "權杖過期"
 
-#: backend/security/communication_security.py:180
+#: backend/security/communication_security.py:200
 msgid "Malformed token"
 msgstr "令牌格式無效"
 
-#: backend/security/communication_security.py:456
+#: backend/security/communication_security.py:476
 msgid "Encrypted data expired"
 msgstr "加密資料過期"
 
-#: backend/security/communication_security.py:467
+#: backend/security/communication_security.py:487
 msgid "Invalid signature"
 msgstr "無效簽名"
 
-#: backend/security/communication_security.py:474
+#: backend/security/communication_security.py:494
 msgid "Decryption failed"
 msgstr "解密失敗"
 
@@ -73,15 +73,15 @@ msgstr "登錄嘗試允許"
 #: backend/security/agent_mtls.py:197
 msgid ""
 "This server requires a client certificate from this host, and none was "
-"presented. The agent requests one automatically; if this persists, check "
-"that the agent is up to date."
+"presented. The agent requests one automatically; if this persists, check that"
+" the agent is up to date."
 msgstr "此伺服器要求此主機提供用戶端憑證，但未提供任何憑證。代理會自動申請憑證；如果此問題持續發生，請檢查代理是否為最新版本。"
 
 #: backend/security/agent_mtls.py:202
 msgid ""
-"The client certificate this host presented is not valid for it (not issued "
-"by this server, issued to another host, or replaced or revoked). The "
-"connection was refused."
+"The client certificate this host presented is not valid for it (not issued by"
+" this server, issued to another host, or replaced or revoked). The connection"
+" was refused."
 msgstr "此主機提供的用戶端憑證對該主機無效（不是由此伺服器簽發、簽發給其他主機，或已被取代或撤銷）。連線已被拒絕。"
 
 #: backend/security/agent_mtls.py:207
@@ -131,6 +131,11 @@ msgstr "已清除。主機會在下次連線時登記新金鑰。"
 #: backend/security/agent_pq_auth.py:185
 msgid "That host has no post-quantum identity key on record."
 msgstr "該主機沒有登記的後量子身分金鑰。"
+
+#: backend/security/session_binding.py:86 backend/api/agent_poll.py:165
+#: backend/api/agent_poll.py:182
+msgid "Invalid or expired connection token"
+msgstr "無效或已過期的連接令牌"
 
 #: backend/auth/auth_bearer.py:50
 msgid "Invalid authentication scheme."
@@ -316,10 +321,9 @@ msgstr "主機尚未被批准"
 #: backend/api/opentelemetry/grafana_connection.py:201
 #: backend/api/cve_refresh_settings.py:76 backend/api/scim.py:216
 #: backend/api/scim.py:226 backend/api/packages_operations.py:68
-#: backend/api/packages_operations.py:247
-#: backend/api/license_management.py:107 backend/api/secrets/permissions.py:39
-#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
-#: backend/api/child_host_utils.py:67
+#: backend/api/packages_operations.py:247 backend/api/license_management.py:107
+#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
+#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
 msgid "User not found"
 msgstr "找不到用戶"
 
@@ -477,99 +481,103 @@ msgstr "UUID 格式無效：%s"
 msgid "Role with ID %s does not exist"
 msgstr "ID 為 %s 的角色不存在"
 
-#: backend/api/backups_targets.py:82
+#: backend/api/backups_targets.py:84
 msgid "Host mount point"
 msgstr "主機掛載點"
 
-#: backend/api/backups_targets.py:83 backend/api/backups_targets.py:128
+#: backend/api/backups_targets.py:85 backend/api/backups_targets.py:131
 msgid "Storage path"
 msgstr "儲存路徑"
 
-#: backend/api/backups_targets.py:84
+#: backend/api/backups_targets.py:86
 msgid "Concurrent backups"
 msgstr "同時進行的備份數"
 
-#: backend/api/backups_targets.py:85
+#: backend/api/backups_targets.py:87
+msgid "Concurrent verifications"
+msgstr "同時進行的驗證數"
+
+#: backend/api/backups_targets.py:88
 msgid "Days to keep sealed snapshots"
 msgstr "封存快照保留天數"
 
-#: backend/api/backups_targets.py:86
+#: backend/api/backups_targets.py:89
 msgid "Write cache budget"
 msgstr "寫入快取預算"
 
-#: backend/api/backups_targets.py:87
+#: backend/api/backups_targets.py:90
 msgid "Storage space warning"
 msgstr "儲存空間警告"
 
-#: backend/api/backups_targets.py:88
+#: backend/api/backups_targets.py:91
 msgid "Storage space critical"
 msgstr "儲存空間嚴重"
 
-#: backend/api/backups_targets.py:92
+#: backend/api/backups_targets.py:95
 msgid "The storage space warning must be below the critical level"
 msgstr "儲存空間警告必須低於嚴重等級"
 
-#: backend/api/backups_targets.py:94
+#: backend/api/backups_targets.py:97
 msgid "The backup service account is not a valid account name"
 msgstr "備份服務帳戶不是有效的帳戶名稱"
 
-#: backend/api/backups_targets.py:96
+#: backend/api/backups_targets.py:99
 msgid "Unknown seal mode"
 msgstr "未知的封存模式"
 
-#: backend/api/backups_targets.py:98
+#: backend/api/backups_targets.py:101
 msgid "A ZFS snapshot seal needs the dataset name"
 msgstr "使用 ZFS 快照封存需要資料集名稱"
 
-#: backend/api/backups_targets.py:100
+#: backend/api/backups_targets.py:103
 msgid "The ZFS dataset name is not valid"
 msgstr "ZFS 資料集名稱無效"
 
-#: backend/api/backups_targets.py:107
+#: backend/api/backups_targets.py:110
 msgid "A storage host needs the storage path"
 msgstr "儲存主機需要儲存路徑"
 
-#: backend/api/backups_targets.py:124
+#: backend/api/backups_targets.py:127
 msgid "A btrfs snapshot seal needs the snapshot directory"
 msgstr "btrfs 快照封存需要快照目錄"
 
-#: backend/api/backups_targets.py:126
+#: backend/api/backups_targets.py:129
 msgid "A btrfs snapshot seal needs the storage path"
 msgstr "btrfs 快照封存需要儲存路徑"
 
-#: backend/api/backups_targets.py:129
+#: backend/api/backups_targets.py:132
 msgid "Snapshot directory"
 msgstr "快照目錄"
 
-#: backend/api/backups_targets.py:134
+#: backend/api/backups_targets.py:137
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
-" trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
+"trailing '/')"
 msgstr "%s 必須是簡單的絕對路徑（僅限字母、數字、'_'、'.'、'-' 和 '/'；結尾不能有 '/'）"
 
-#: backend/api/backups_targets.py:142
+#: backend/api/backups_targets.py:145
 msgid "The snapshot directory must be outside the storage path"
 msgstr "快照目錄必須位於儲存路徑之外"
 
-#: backend/api/backups_targets.py:263
+#: backend/api/backups_targets.py:267
 msgid "Remove the hosts' backup policies before the target"
 msgstr "請先移除各主機的備份原則，再移除目標"
 
-#: backend/api/backups_targets.py:268
+#: backend/api/backups_targets.py:272
 msgid "A tag policy sends its hosts to this target; change it first"
 msgstr "有標籤原則將其主機送往此目標；請先修改該原則"
 
-#: backend/api/backups_targets.py:273
+#: backend/api/backups_targets.py:277
 msgid "Make another target the default before deleting this one"
 msgstr "刪除此目標之前，請先將另一個目標設為預設"
 
-#: backend/api/backups_targets.py:279
+#: backend/api/backups_targets.py:283
 msgid ""
 "Another target copies off-site to this one; stop its off-site copy first"
 msgstr "另一個目標正在向此目標進行異地複製；請先停止它的異地複製"
 
-#: backend/api/backups_targets.py:375
+#: backend/api/backups_targets.py:379
 msgid "This move is no longer under way"
 msgstr "此移動已不再進行中"
 
@@ -747,7 +755,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "缺少request_id在安裝完成中"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:969 backend/api/packages.py:486
+#: backend/api/agent.py:974 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "未找到安裝請求：%s"
@@ -861,9 +869,9 @@ msgstr "模式必須為 \"off\"、\"optional\" 或 \"enforced\""
 #: backend/api/agent_mtls_settings.py:162
 #, python-format
 msgid ""
-"%d approved host(s) have not presented a valid client certificate in the "
-"last 24 hours; enforcing now would refuse them. Update their agents, or "
-"confirm to enforce anyway."
+"%d approved host(s) have not presented a valid client certificate in the last"
+" 24 hours; enforcing now would refuse them. Update their agents, or confirm "
+"to enforce anyway."
 msgstr ""
 "有 %d 台已核准的主機在過去 24 小時內未提供有效的用戶端憑證；現在強制要求憑證將會拒絕這些主機。請更新它們的代理，或確認仍要強制要求憑證。"
 
@@ -938,8 +946,8 @@ msgstr "無法將倉庫禁用命令加入佇列：%s"
 
 #: backend/api/reports/endpoints.py:75
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade"
-" to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade "
+"to access this feature."
 msgstr "報告產生需要 SysManage Professional+ 授權。請升級以存取此功能。"
 
 #: backend/api/reports/endpoints.py:86
@@ -1087,8 +1095,8 @@ msgstr "這台主機屬於一個租戶，但代理未指定是哪一台。重新
 
 #: backend/api/host_registration.py:347
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token"
-" instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token "
+"instead of registering server-scoped."
 msgstr "此主機已屬於一個租戶。請使用其入駐令牌重新註冊，而不是進行伺服器範圍的註冊。"
 
 #: backend/api/backups_four_eyes.py:52
@@ -1176,25 +1184,25 @@ msgstr "只有管理員可以變更 SysManage 處理傳統連線的方式。"
 #: backend/api/post_quantum_settings.py:157
 #, python-format
 msgid ""
-"SysManage could not write %s, so nginx cannot enforce the setting. Check "
-"that the SysManage service can write to that directory."
+"SysManage could not write %s, so nginx cannot enforce the setting. Check that"
+" the SysManage service can write to that directory."
 msgstr "SysManage 無法寫入 %s，因此 nginx 無法執行此設定。請確認 SysManage 服務可以寫入該目錄。"
 
 #: backend/api/post_quantum_settings.py:184
 msgid ""
-"This server runs in FIPS mode. Its validated TLS library has no post-quantum"
-" key exchange yet, so connections to it stay classical and post-quantum "
-"cannot be required. FIPS mode and post-quantum key exchange cannot both be "
-"on until validated modules include ML-KEM."
+"This server runs in FIPS mode. Its validated TLS library has no post-quantum "
+"key exchange yet, so connections to it stay classical and post-quantum cannot"
+" be required. FIPS mode and post-quantum key exchange cannot both be on until"
+" validated modules include ML-KEM."
 msgstr ""
 "這個伺服器以FIPS模式運行。其驗證的TLS庫目前沒有後量子密鑰交換，因此連接到它仍保持古典的，無法要求使用後量子密鑰交換。直到驗證模組包含ML-"
 "KEM，FIPS模式和後量子密鑰交換都無法同時啟用。"
 
 #: backend/api/post_quantum_settings.py:188
 msgid ""
-"To allow it anyway, set security.post_quantum_in_fips: true in "
-"sysmanage.yaml and restart SysManage. Connections that use post-quantum key "
-"exchange are then outside the FIPS boundary."
+"To allow it anyway, set security.post_quantum_in_fips: true in sysmanage.yaml"
+" and restart SysManage. Connections that use post-quantum key exchange are "
+"then outside the FIPS boundary."
 msgstr ""
 "如仍要允許，請在 sysmanage.yaml 中設定 security.post_quantum_in_fips: true，然後重新啟動 "
 "SysManage。此後，使用後量子金鑰交換的連線將位於 FIPS 邊界之外。"
@@ -1211,9 +1219,9 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:212
 msgid ""
-"No host has connected with post-quantum key exchange yet, so SysManage "
-"cannot tell that this server offers it. Upgrade an agent and wait for it to "
-"report first."
+"No host has connected with post-quantum key exchange yet, so SysManage cannot"
+" tell that this server offers it. Upgrade an agent and wait for it to report "
+"first."
 msgstr "尚無主機使用後量子金鑰交換進行連線，因此 SysManage 無法判斷此伺服器是否提供此功能。請先升級一個代理程式並等待其回報。"
 
 #: backend/api/post_quantum_settings.py:222
@@ -1247,15 +1255,15 @@ msgstr "本伺服器無法執行後量子通道：其加密函式庫缺少 ML-KE
 
 #: backend/api/post_quantum_settings.py:293
 msgid ""
-"No host has connected through the post-quantum channel yet. Upgrade an agent"
-" and wait for it to connect first."
+"No host has connected through the post-quantum channel yet. Upgrade an agent "
+"and wait for it to connect first."
 msgstr "尚無主機透過後量子通道連線。請先升級一個代理程式，並等待它連線。"
 
 #: backend/api/post_quantum_settings.py:302
 #, python-format
 msgid ""
-"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
-" now cuts them off until their agents are upgraded by hand."
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it "
+"now cuts them off until their agents are upgraded by hand."
 msgstr "有 %d 台主機尚未透過後量子通道連線。現在強制要求此通道會切斷它們的連線，直到其代理程式以手動方式升級。"
 
 #: backend/api/post_quantum_settings.py:330
@@ -1488,8 +1496,8 @@ msgstr "已派遣圖像捕獲"
 
 #: backend/api/airgap_keys.py:72
 msgid ""
-"No collector signing key found. Set this server's role to 'Air-Gap "
-"Collector' to generate one."
+"No collector signing key found. Set this server's role to 'Air-Gap Collector'"
+" to generate one."
 msgstr "找不到收集器簽名密鑰。將此服務器的角色設置為'Air-Gap Collector'以生成一個。"
 
 #: backend/api/airgap_keys.py:96 backend/api/federation_identity.py:169
@@ -1756,8 +1764,8 @@ msgstr "找不到標籤"
 #: backend/api/broadcast.py:215
 #, python-format
 msgid ""
-"Broadcast '%(action)s' delivered to %(delivered)d host(s) "
-"(filter=%(filter)s, %(elapsed).0fms)"
+"Broadcast '%(action)s' delivered to %(delivered)d host(s) (filter=%(filter)s,"
+" %(elapsed).0fms)"
 msgstr ""
 "廣播 '%(action)s' 已發送到 %(delivered)d 主機 (過濾器=%(filter)s, %(elapsed).0fms)"
 
@@ -1768,8 +1776,8 @@ msgstr "缺少batch_id"
 #: backend/api/package_handlers.py:97
 #, python-format
 msgid ""
-"Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) attempted "
-"to report packages for %(os_name)s %(os_version)s"
+"Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) attempted to"
+" report packages for %(os_name)s %(os_version)s"
 msgstr ""
 "主機 %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) 將其報告的系統版本為 "
 "%(os_name)s %(os_version)s 的包嘗試報告"
@@ -1911,8 +1919,8 @@ msgstr "鏡像tick需要automation_engine進行cron評估。"
 #: backend/api/repository_mirroring.py:605
 #, python-format
 msgid ""
-"Mirror %s has not completed a successful sync yet -- wait for sync to "
-"succeed before assigning it as a default."
+"Mirror %s has not completed a successful sync yet -- wait for sync to succeed"
+" before assigning it as a default."
 msgstr "鏡像%s尚未完成成功的同步----等待同步成功後再設置為默認值。"
 
 #: backend/api/repository_mirroring.py:614
@@ -1952,15 +1960,15 @@ msgstr "隔離收集運行需要 SysManage Professional+ 許可證，該許可�
 
 #: backend/api/airgap_collector_runs.py:227
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be"
-" loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be "
+"loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr "隔離收集運行需要載入 repository_mirroring_engine 模組----收集器從鏡像樹快照中讀取每個目標的捆綁包。"
 
 #: backend/api/airgap_collector_runs.py:238
 msgid ""
-"Global mirror settings missing or mirror_root_path not configured.  "
-"Configure mirror settings before creating a collection run."
+"Global mirror settings missing or mirror_root_path not configured.  Configure"
+" mirror settings before creating a collection run."
 msgstr "全局鏡像設定缺失或 mirror_root_path 尚未配置。請在創建集合運行之前配置鏡像設定。"
 
 #: backend/api/airgap_collector_runs.py:298
@@ -2003,15 +2011,15 @@ msgstr "鏡像%r已被禁用；啟用並同步後才能在收集運行中使用�
 #: backend/api/airgap_collector_runs.py:451
 #, python-format
 msgid ""
-"All target mirrors must live on the same host (the collection plan "
-"dispatches to a single agent). Selected mirrors span %d hosts."
+"All target mirrors must live on the same host (the collection plan dispatches"
+" to a single agent). Selected mirrors span %d hosts."
 msgstr "所有目標鏡像必須位於同一主機上（收集計劃分派給單一 Agent）。選擇的鏡像跨越 %d 個主機。"
 
 #: backend/api/airgap_collector_runs.py:547
 #, python-format
 msgid ""
-"Created one-shot air-gap collection run '%(iso_label)s' with "
-"%(mirror_count)d target mirror(s); snapshots dispatched."
+"Created one-shot air-gap collection run '%(iso_label)s' with %(mirror_count)d"
+" target mirror(s); snapshots dispatched."
 msgstr "已為空氣隔離收集運行 '%(iso_label)s' 創建一次性快照，目標鏡像數量為 %(mirror_count)d；快照已發送。"
 
 #: backend/api/airgap_collector_runs.py:670
@@ -2023,8 +2031,8 @@ msgstr "ISO 尚未準備好下載（狀態：%s）。請等待運行達到 ISO_B
 
 #: backend/api/airgap_collector_runs.py:680
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
-" the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
+"the collection to rebuild."
 msgstr "ISO 檔案已不在磁碟上；暫存卷可能已被清潔。重新執行收集以重建。"
 
 #: backend/api/airgap_collector_runs.py:697
@@ -2048,8 +2056,8 @@ msgstr "此運行未在等待空白光碟（狀態：%s）。"
 #: backend/api/airgap_collector_runs.py:843
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
-" '%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
+"'%(iso_label)s'"
 msgstr "已為離線集合運行 '%(iso_label)s' 的第 %(disc)d 張光碟（共 %(count)d 張）放入空白光碟"
 
 #: backend/api/airgap_collector_runs.py:885
@@ -2073,8 +2081,8 @@ msgstr "套件配置文件未找到"
 
 #: backend/api/package_compliance.py:73
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please"
-" upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please "
+"upgrade to access this feature."
 msgstr "包符合性配置檔需要 SysManage Professional 許可證。請升級以使用此功能。"
 
 #: backend/api/package_compliance.py:200
@@ -2388,8 +2396,8 @@ msgstr "OIDC客戶端密鑰無法解析。"
 
 #: backend/api/external_idp.py:574 backend/api/external_idp.py:801
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to"
-" provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to "
+"provision your account first."
 msgstr "沒有與此身份提供者身份相關聯的SysManage帳戶。請先要求管理員為您建立帳戶。"
 
 #: backend/api/external_idp.py:579 backend/api/external_idp.py:806
@@ -2552,8 +2560,7 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "一次作業最多可以恢復 %d 個主機"
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid ""
-"Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr "重建需要 Enterprise 備份作業引擎和佈建引擎"
 
 #: backend/api/backups_fleet_restore.py:114
@@ -2602,8 +2609,8 @@ msgstr "主機配置需要 SysManage Professional+ 許可證，並包含配置�
 #: backend/api/opentelemetry/eligibility.py:111
 #: backend/api/opentelemetry/grafana_connection.py:88
 #: backend/api/opentelemetry/grafana_connection.py:231
-#: backend/api/packages_operations.py:97
-#: backend/api/packages_operations.py:276 backend/api/error_constants.py:119
+#: backend/api/packages_operations.py:97 backend/api/packages_operations.py:276
+#: backend/api/error_constants.py:119
 msgid "Host not found or not active"
 msgstr "找不到主機或主機未激活"
 
@@ -2640,8 +2647,8 @@ msgstr "Grafana URL 不可用"
 
 #: backend/api/opentelemetry/deployment.py:150
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
-" on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
+"on the server."
 msgstr "OpenTelemetry部署需要在伺服器上載入Pro+ observability_engine。"
 
 #: backend/api/opentelemetry/deployment.py:177
@@ -2655,8 +2662,8 @@ msgstr "部署 OpenTelemetry 時失敗：%s"
 
 #: backend/api/opentelemetry/deployment.py:262
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
-" the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
+"the server."
 msgstr "移除 OpenTelemetry 需要伺服器上載入 Pro+ observability_engine"
 
 #: backend/api/opentelemetry/deployment.py:289
@@ -2734,8 +2741,8 @@ msgstr "無法重新啟動OpenTelemetry：%s"
 
 #: backend/api/opentelemetry/grafana_connection.py:127
 msgid ""
-"OpenTelemetry Grafana connection requires the Pro+ observability_engine to "
-"be loaded on the server."
+"OpenTelemetry Grafana connection requires the Pro+ observability_engine to be"
+" loaded on the server."
 msgstr "OpenTelemetry Grafana連接需要在伺服器上載入Pro+ observability_engine。"
 
 #: backend/api/opentelemetry/grafana_connection.py:160
@@ -2749,8 +2756,8 @@ msgstr "將 OpenTelemetry 連接到 Grafana 時失敗：%s"
 
 #: backend/api/opentelemetry/grafana_connection.py:247
 msgid ""
-"OpenTelemetry Grafana disconnection requires the Pro+ observability_engine "
-"to be loaded on the server."
+"OpenTelemetry Grafana disconnection requires the Pro+ observability_engine to"
+" be loaded on the server."
 msgstr "OpenTelemetry Grafana斷開連接需要在伺服器上載入Pro+ observability_engine。"
 
 #: backend/api/opentelemetry/grafana_connection.py:277
@@ -2764,8 +2771,8 @@ msgstr "將 OpenTelemetry 從 Grafana 斷開時失敗：%s"
 
 #: backend/api/content_lifecycle.py:64
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
-" license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
+"license. Please upgrade to access this feature."
 msgstr "內容生命周期管理需要SysManage Professional+（Enterprise）許可證。請升級以訪問此功能。"
 
 #: backend/api/content_lifecycle.py:121
@@ -2826,8 +2833,8 @@ msgstr "該 '%s' 過濾器需要諮詢引擎，但此引擎未載入"
 #, python-format
 msgid "The '%s' filter needs a non-empty 'packages' list"
 msgstr ""
-"\\u2018%s\\u2019 \\u63d0\\u5240 \\u9700\\u8981 \\u4e00\\u4e2a \\u975e\\u7a7a"
-" \\u2018packages\\u2019 \\u5217\\u8868"
+"\\u2018%s\\u2019 \\u63d0\\u5240 \\u9700\\u8981 \\u4e00\\u4e2a \\u975e\\u7a7a "
+"\\u2018packages\\u2019 \\u5217\\u8868"
 
 #: backend/api/content_lifecycle.py:389
 #, python-format
@@ -2985,8 +2992,7 @@ msgstr "防火牆重啟命令已成功發送"
 msgid "Firewall deploy command sent successfully"
 msgstr "防火牆部署命令已成功發送"
 
-#: backend/api/default_repositories.py:273
-#: backend/api/antivirus_defaults.py:71
+#: backend/api/default_repositories.py:273 backend/api/antivirus_defaults.py:71
 #: backend/api/enabled_package_managers.py:113
 msgid "OS name is required"
 msgstr "需要指定作業系統名稱"
@@ -3117,8 +3123,8 @@ msgstr "已拒絕代理程式工作階段：它未證明自己是此主機"
 
 #: backend/api/message_handlers_core.py:177
 msgid ""
-"This agent did not prove it is this host. If the host was reinstalled, "
-"remove it from SysManage and approve its new registration."
+"This agent did not prove it is this host. If the host was reinstalled, remove"
+" it from SysManage and approve its new registration."
 msgstr "此代理程式未證明自己是此主機。如果主機已重新安裝，請從 SysManage 中移除它，然後核准其新的註冊。"
 
 #: backend/api/message_handlers_core.py:206
@@ -3126,19 +3132,19 @@ msgstr "此代理程式未證明自己是此主機。如果主機已重新安裝
 msgid "Agent session refused: client certificate %s"
 msgstr "代理工作階段遭拒絕：用戶端憑證 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:858
+#: backend/api/message_handlers_core.py:360 backend/api/agent.py:863
 msgid "Host registration pending approval"
 msgstr "主機註冊待批准"
 
-#: backend/api/message_handlers_core.py:472
+#: backend/api/message_handlers_core.py:474
 msgid "Host auto-approved via child host creation"
 msgstr "主機自動批准通過子主機建立"
 
-#: backend/api/message_handlers_core.py:596
+#: backend/api/message_handlers_core.py:598
 msgid "Agent registered and connected successfully"
 msgstr "Agent 註冊並成功連接"
 
-#: backend/api/message_handlers_core.py:989
+#: backend/api/message_handlers_core.py:991
 msgid "Failed to process heartbeat"
 msgstr "無法處理心跳"
 
@@ -3158,8 +3164,7 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "目標 '%(t)s' 對 %(f)s 無效"
 
 #: backend/api/logging_settings.py:134
-msgid ""
-"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr "遠端 syslog 轉發需要一個專業許可證（LOG_ROUTING）。"
 
 #: backend/api/logging_settings.py:141
@@ -3588,8 +3593,8 @@ msgstr "此主機的代理程式還不能安裝 restate；請先升級代理程�
 
 #: backend/api/backups_equip.py:68
 msgid ""
-"restate has no package the agent can install on this operating system; build"
-" and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build "
+"and install it by hand (see restate's README)"
 msgstr "restate 沒有代理程式可在此作業系統上安裝的套件；請手動建置並安裝（請參閱 restate 的 README）"
 
 #: backend/api/backups_equip.py:71
@@ -3676,8 +3681,8 @@ msgstr "最多指定 25 條頻寬規則"
 
 #: backend/api/backups_transport.py:124
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
-" and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
+"and a rate (08-18 2MiB/s)"
 msgstr "頻寬規則是一個速率（512KiB/s、2MiB/s、1GiB/s 或 unlimited），或者時段加速率（08-18 2MiB/s）"
 
 #: backend/api/backups_transport.py:128
@@ -3785,8 +3790,8 @@ msgstr "此主機尚未獲得核准"
 
 #: backend/api/agent_certificate.py:90
 msgid ""
-"This host already has a valid certificate; present it to renew, or wait "
-"until it is close to expiry"
+"This host already has a valid certificate; present it to renew, or wait until"
+" it is close to expiry"
 msgstr "此主機已有有效的憑證；請提供該憑證以進行續約，或等到憑證即將到期時再操作"
 
 #: backend/api/agent_certificate.py:138
@@ -3909,8 +3914,7 @@ msgid ""
 "{command}"
 msgstr "密碼鹽使用預設值，但 JWT 密鑰已變更。執行：{command}"
 
-#: backend/api/ubuntu_pro_settings.py:76
-#: backend/api/ubuntu_pro_settings.py:318
+#: backend/api/ubuntu_pro_settings.py:76 backend/api/ubuntu_pro_settings.py:318
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
 msgstr "Ubuntu Pro 基於合同的密鑰必須以 'C' 開頭"
 
@@ -4056,23 +4060,18 @@ msgstr "註冊被吸收：主機最近已被刪除"
 
 #: backend/api/host.py:879
 #, python-format
-msgid ""
-"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "主機 '%(fqdn)s' 通過入網令牌加入租戶 %(tenant_id)s"
 
 #: backend/api/agent_poll.py:142
 msgid "Missing agent connection token"
 msgstr "缺少代理連接令牌"
 
-#: backend/api/agent_poll.py:163
-msgid "Invalid or expired connection token"
-msgstr "無效或已過期的連接令牌"
-
-#: backend/api/agent_poll.py:196
+#: backend/api/agent_poll.py:214
 msgid "Host authentication failed for this poll"
 msgstr "此次輪詢的主機驗證失敗"
 
-#: backend/api/agent_poll.py:234
+#: backend/api/agent_poll.py:253
 msgid "Tenant routing is temporarily unavailable"
 msgstr "租戶路由暫時無法使用"
 
@@ -4211,8 +4210,7 @@ msgstr "未指定要安裝的包"
 
 #: backend/api/packages_operations.py:179
 #, python-format
-msgid ""
-"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr "在主機 %(host_fqdn)s 上安裝了 %(package_count)d 個包"
 
 #: backend/api/packages_operations.py:199
@@ -4351,8 +4349,8 @@ msgstr "由於登入嘗試失敗次數過多，帳戶已被鎖定"
 
 #: backend/api/auth.py:391
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from"
-" your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from "
+"your profile page before signing in."
 msgstr "多因素驗證對這個帳戶需要。請在您的設定檔頁面註冊，然後再登入。"
 
 #: backend/api/auth.py:480
@@ -4385,8 +4383,8 @@ msgstr "密碼已成功更改"
 
 #: backend/api/profile.py:237
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
-" the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
+"the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
@@ -4426,8 +4424,7 @@ msgstr "此主機沒有可用的作業系統升級"
 
 #: backend/api/updates/os_upgrade_routes.py:352
 #, python-format
-msgid ""
-"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr "在主機 %(fqdn)s 上啟動了 OS 升級，升級數量為 %(upgrade_count)d"
 
 #: backend/api/updates/os_upgrade_routes.py:383
@@ -4505,8 +4502,7 @@ msgstr "未知種類：%(kind)s (允許值：%(allowed)s)"
 #: backend/api/dynamic_secrets.py:153
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
-"ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
 msgstr "發行動態密鑰 '%(name)s'（類型=%(kind)s，角色=%(role)s，有效期=%(ttl)ds）"
 
 #: backend/api/dynamic_secrets.py:186
@@ -4570,8 +4566,7 @@ msgstr "已請求VMM初始化"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd "
-"daemon."
+"VMM initialization requested. The agent will enable and start the vmd daemon."
 msgstr "已請求VMM初始化。代理將啟用並啟動vmd守護程序。"
 
 #: backend/api/child_host_virtualization_enable.py:348
@@ -4603,8 +4598,8 @@ msgstr "bhyve 初始化請求"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the"
-" system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the "
+"system for bhyve virtual machines."
 msgstr "bhyve 初始化請求。代理將加載 vmm.ko 並為 bhyve 虛擬機配置系統。"
 
 #: backend/api/child_host_virtualization_enable.py:474
@@ -4631,8 +4626,8 @@ msgstr "請求啟用KVM模塊"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via"
-" modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via "
+"modprobe."
 msgstr "請求啟用KVM模塊。代理將通過modprobe加載KVM內核模塊。"
 
 #: backend/api/child_host_virtualization_enable.py:600
@@ -4874,8 +4869,8 @@ msgstr "未找到密鑰"
 
 #: backend/api/secrets/crud.py:47
 msgid ""
-"Secrets management requires a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Secrets management requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr "密鑰管理需要 SysManage Professional+ 授權。請升級以存取此功能。"
 
 #: backend/api/secrets/crud.py:129
@@ -4901,8 +4896,8 @@ msgstr "已刪除 {count} 個密鑰"
 
 #: backend/api/secrets/deployment.py:35
 msgid ""
-"Secrets deployment requires a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Secrets deployment requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr "密鑰部署需要 SysManage Professional+ 授權。請升級以存取此功能。"
 
 #: backend/api/secrets/deployment.py:56
@@ -4924,8 +4919,8 @@ msgstr "通道 '{channel}' 無法鏡像。"
 
 #: backend/api/airgap_agent_mirrors.py:105
 msgid ""
-"Mirror URL must be an http/https/ftp/file URL with no spaces, quotes or "
-"shell metacharacters."
+"Mirror URL must be an http/https/ftp/file URL with no spaces, quotes or shell"
+" metacharacters."
 msgstr "鏡像 URL 必須是不含空格、引號或 shell 特殊字符的 http/https/ftp/file 類型的 URL。"
 
 #: backend/api/airgap_agent_mirrors.py:138
@@ -4941,8 +4936,7 @@ msgid ""
 msgstr "編排重新啟動需要 SysManage Professional+ 授權。請升級以存取此功能。"
 
 #: backend/api/reboot_orchestration.py:138
-msgid ""
-"No running child hosts found. Use the standard reboot endpoint instead."
+msgid "No running child hosts found. Use the standard reboot endpoint instead."
 msgstr "未找到正在執行的子主機。請改用標準重新啟動端點。"
 
 #: backend/api/reboot_orchestration.py:207
@@ -4960,8 +4954,8 @@ msgstr "找不到升級設定檔"
 
 #: backend/api/upgrade_profiles.py:71
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
-" upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
+"upgrade to access this feature."
 msgstr "排程升級設定檔需要 SysManage Professional+ 授權。請升級以存取此功能。"
 
 #: backend/api/upgrade_profiles.py:263
@@ -5046,80 +5040,80 @@ msgstr "找不到執行"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "已確認 %s 上的自動更新執行"
 
-#: backend/api/agent.py:108
+#: backend/api/agent.py:107
 msgid "Rate limit exceeded"
 msgstr "超出速率限制"
 
-#: backend/api/agent.py:147
+#: backend/api/agent.py:146
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "來自 %s 的 Agent WebSocket 連接嘗試未帶令牌"
 
-#: backend/api/agent.py:155
+#: backend/api/agent.py:154
 msgid "Authentication token required"
 msgstr "需要認證權杖"
 
-#: backend/api/agent.py:177
+#: backend/api/agent.py:176
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "來自 %s 的 Agent WebSocket 身份驗證失敗"
 
-#: backend/api/agent.py:184
+#: backend/api/agent.py:183
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "認證失敗：%s"
 
-#: backend/api/agent.py:373
+#: backend/api/agent.py:380
 msgid "Message failed security validation"
 msgstr "訊息安全驗證失敗"
 
-#: backend/api/agent.py:417
+#: backend/api/agent.py:422
 msgid "Message must be valid JSON"
 msgstr "訊息必須是有效的JSON"
 
-#: backend/api/agent.py:732
+#: backend/api/agent.py:737
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent 消息驗證失敗：缺少 hostname 和 host_id"
 
-#: backend/api/agent.py:751
+#: backend/api/agent.py:756
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "來自未註冊主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:768
+#: backend/api/agent.py:773
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "來自未批准主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:800
+#: backend/api/agent.py:805
 msgid "Message must include hostname or host_id for host validation"
 msgstr "消息必須包含主機名或host_id以進行主機驗證"
 
-#: backend/api/agent.py:818
+#: backend/api/agent.py:823
 msgid "Host ID no longer valid - please re-register"
 msgstr "主機 ID 已不再有效 - 請重新註冊"
 
-#: backend/api/agent.py:830
+#: backend/api/agent.py:835
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "主機 ID 和主機名不匹配 - 請重新註冊"
 
-#: backend/api/agent.py:847
+#: backend/api/agent.py:852
 msgid "Host must register before sending inventory data"
 msgstr "主機必須先註冊才能發送存貨數據"
 
-#: backend/api/agent.py:924
+#: backend/api/agent.py:929
 msgid "Missing or invalid authorization header"
 msgstr "缺少或無效的授權頭信息"
 
-#: backend/api/agent.py:956
+#: backend/api/agent.py:961
 msgid "Invalid host authentication"
 msgstr "主機驗證無效"
 
-#: backend/api/agent.py:989 backend/api/packages.py:498
+#: backend/api/agent.py:994 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "安裝完成記錄"
 
-#: backend/api/agent.py:995 backend/api/error_constants.py:193
+#: backend/api/agent.py:1000 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "內部伺服器錯誤"
 
@@ -5279,8 +5273,7 @@ msgstr "已啟動對所有 %d 個主機的防病毒部署"
 #: backend/api/antivirus_status.py:349
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
-"hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
 msgstr "已為 %(success_count)d of %(total_count)d 主機部署防毒軟件"
 
 #: backend/api/antivirus_status.py:355
@@ -5293,8 +5286,8 @@ msgid ""
 "%(package)s needs at least %(needed)d MB of memory and swap; this host has "
 "%(total)d MB of memory and %(swap)d MB of swap"
 msgstr ""
-"這個 %(package)s 需要至少 %(needed)d MB 的記憶體和交換空間；此主機有 %(total)d MB 的記憶體和 %(swap)d"
-" MB 的交換空間"
+"這個 %(package)s 需要至少 %(needed)d MB 的記憶體和交換空間；此主機有 %(total)d MB 的記憶體和 %(swap)d "
+"MB 的交換空間"
 
 #: backend/api/antivirus_status.py:389
 msgid ""
@@ -5564,16 +5557,16 @@ msgstr "已移除報告品牌標誌"
 
 #: backend/api/backups_recovery.py:59
 msgid ""
-"That host cannot take this restore: it must be another active, approved "
-"Linux host of the same distribution with a privileged agent, and not the "
-"storage host"
+"That host cannot take this restore: it must be another active, approved Linux"
+" host of the same distribution with a privileged agent, and not the storage "
+"host"
 msgstr "該主機無法接受此還原：它必須是另一台具有特權代理、發行版相同、作用中且已核准的 Linux 主機，且不能是儲存主機"
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would"
-" put two live machines on one host. Shut it down first, or migrate it with a"
-" new name"
+"This host still reports in: rebuilding it as itself on another machine would "
+"put two live machines on one host. Shut it down first, or migrate it with a "
+"new name"
 msgstr "此主機仍在回報：以其自身身分在另一台機器上重建會讓兩台運作中的機器對應同一個主機。請先將其關機，或以新名稱移轉"
 
 #: backend/api/backups_recovery.py:66
@@ -5928,8 +5921,7 @@ msgstr "權限被拒絕：需要 ADD_ENABLED_PACKAGE_MANAGER 角色"
 #: backend/api/enabled_package_managers.py:307
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS "
-"'%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
 msgstr "包管理器 '%(package_manager)s' 已經啟用於作業系統 '%(os_name)s'"
 
 #: backend/api/enabled_package_managers.py:382
@@ -6424,6 +6416,10 @@ msgstr "消息處理程序已停止"
 msgid "Server message queue manager initialized"
 msgstr "伺服器消息佇列管理器初始化完成"
 
+#: backend/startup/exception_handlers.py:146
+msgid "The server is busy. Try again in a few seconds."
+msgstr "伺服器忙碌中。請幾秒鐘後再試一次。"
+
 #: backend/startup/rate_limit_middleware.py:100
 msgid "Rate limit exceeded. Please retry later."
 msgstr "超出速率限制。請稍後再試。"
@@ -6636,8 +6632,7 @@ msgstr "備份儲存空間已超出配額且寬限期已結束：在用量低於
 
 #: backend/services/backup_quota.py:217
 #, python-format
-msgid ""
-"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr "此方案至少保留 %d 個快照；「保留的快照數」不能更低"
 
 #: backend/services/backup_quota.py:232
@@ -6765,8 +6760,8 @@ msgstr "正在從 %s 的快照安裝"
 
 #: backend/services/backup_clone.py:538
 msgid ""
-"The installer seed has no restore step that the network choice can be "
-"applied to; nothing was installed"
+"The installer seed has no restore step that the network choice can be applied"
+" to; nothing was installed"
 msgstr "安裝程式的種子檔中沒有可套用網路選擇的還原步驟；未安裝任何內容"
 
 #: backend/services/backup_clone.py:601
@@ -6879,8 +6874,8 @@ msgstr "另一個備份目標已使用該名稱"
 
 #: backend/services/backup_targets.py:37
 msgid ""
-"Another backup target already uses that storage path on that storage host, "
-"or one inside it or around it"
+"Another backup target already uses that storage path on that storage host, or"
+" one inside it or around it"
 msgstr "另一個備份目標已在該儲存主機上使用該儲存路徑，或其內部或上層的路徑"
 
 #: backend/services/backup_targets.py:43
@@ -7046,8 +7041,8 @@ msgstr "沒有選擇的主機有加密備份"
 #: backend/services/backup_reach.py:181
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
-" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
+"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "此主機無法連線到備份儲存的 restate-proxy（%(address)s，連接埠 "
@@ -7067,8 +7062,8 @@ msgstr ""
 #: backend/services/backup_reach.py:201
 #, python-format
 msgid ""
-"This host cannot reach the backup storage (%(storage)s, %(address)s, NFS "
-"port %(port)s). Backups need a network path to it."
+"This host cannot reach the backup storage (%(storage)s, %(address)s, NFS port"
+" %(port)s). Backups need a network path to it."
 msgstr "此主機無法連到備份儲存（%(storage)s、%(address)s、NFS 連接埠 %(port)s）。備份需要一條通往它的網路路徑。"
 
 #: backend/services/backup_escrow.py:298
@@ -7164,8 +7159,8 @@ msgstr "此主機的儲存主機尚未能夠複製備份；升級其代理程式
 
 #: backend/services/backup_moves.py:81
 msgid ""
-"This host still has backups from before its repository was encrypted; it can"
-" move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can "
+"move once they have been pruned"
 msgstr "此主機仍有其儲存庫加密之前的備份；修剪這些備份後即可移動"
 
 #: backend/services/backup_moves.py:85
@@ -7308,8 +7303,8 @@ msgstr "無法在此作出該處置: %s"
 
 #: backend/services/backup_offsite.py:80
 msgid ""
-"Setting up and running the off-site cloud copy needs Professional+; "
-"restoring from it and exporting its keys do not"
+"Setting up and running the off-site cloud copy needs Professional+; restoring"
+" from it and exporting its keys do not"
 msgstr "設定和執行異地雲端副本需要 Professional+；從中還原和匯出其金鑰則不需要"
 
 #: backend/services/backup_offsite.py:109
@@ -7406,8 +7401,8 @@ msgstr "此主機沒有異地副本"
 
 #: backend/services/backup_replicas.py:781
 msgid ""
-"The off-site copy cannot be read yet: its storage host has not been told "
-"this host's read token"
+"The off-site copy cannot be read yet: its storage host has not been told this"
+" host's read token"
 msgstr "異地副本暫時無法讀取：其儲存主機尚未獲知此主機的讀取令牌"
 
 #: backend/services/backup_replicas.py:784
@@ -7520,8 +7515,8 @@ msgstr "依作業系統版本列出的 macOS 弱點（來自 NVD 的受影響版
 #~ msgstr "%(package)s 至少需要 %(needed)d MB 記憶體；此主機只有 %(total)d MB"
 
 #~ msgid ""
-#~ "This host already has backups on its target; it cannot move to another "
-#~ "target yet"
+#~ "This host already has backups on its target; it cannot move to another target"
+#~ " yet"
 #~ msgstr "此主機在其目標上已有備份；暫時無法移至其他目標"
 
 #~ msgid "This edition supports one backup target; edit the existing one"
@@ -7543,8 +7538,8 @@ msgstr "依作業系統版本列出的 macOS 弱點（來自 NVD 的受影響版
 #~ msgstr "加密備份需要 Professional+ 備份引擎"
 
 #~ msgid ""
-#~ "This snapshot is encrypted; restoring or browsing it needs a restate that "
-#~ "can take the key for one job, which is not released yet"
+#~ "This snapshot is encrypted; restoring or browsing it needs a restate that can"
+#~ " take the key for one job, which is not released yet"
 #~ msgstr "此快照已加密；若要還原或瀏覽，需要一個能為單一工作接收金鑰的 restate，但該版本尚未發布"
 
 #~ msgid "Days to keep seals"
@@ -7554,8 +7549,7 @@ msgstr "依作業系統版本列出的 macOS 弱點（來自 NVD 的受影響版
 #~ msgstr "選擇特定事件或所有開放事件，但不可同時選擇兩者。"
 
 #, python-format
-#~ msgid ""
-#~ "Message %(message_id)s not in SENT status (is %(status)s), skipping ack"
+#~ msgid "Message %(message_id)s not in SENT status (is %(status)s), skipping ack"
 #~ msgstr "消息 %(message_id)s 狀態不是 SENT，跳過確認（當前狀態為：%(status)s）"
 
 #, python-format
@@ -7727,14 +7721,14 @@ msgstr "依作業系統版本列出的 macOS 弱點（來自 NVD 的受影響版
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
-#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for retry "
+#~ "(NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr "主機 '%s' 在此資料庫中不存在；將延遲 %d 個佇列中的消息（不會刪除）----可能是正在註冊或已刪除的主機"
 
 #, python-format
 #~ msgid ""
-#~ "Host %s (FQDN: %s) no longer approved (status: %s), deleting all its "
-#~ "messages from queue"
+#~ "Host %s (FQDN: %s) no longer approved (status: %s), deleting all its messages"
+#~ " from queue"
 #~ msgstr "主機 %s (FQDN: %s) 已不再批准（狀態：%s），正在從佇列中刪除所有其消息"
 
 #, python-format

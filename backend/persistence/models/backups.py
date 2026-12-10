@@ -72,6 +72,11 @@ class BackupTarget(Base):
     storage_host_id = Column(GUID(), nullable=True, index=True)
     storage_path = Column(String(1024), nullable=True)
     max_concurrent = Column(Integer, nullable=False, default=2)
+    # Full-read verifications (restate check --read-all) at once per STORAGE
+    # host, counted across every target on it (q139, ROADMAP 28.20).
+    max_concurrent_verify = Column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
     seal_mode = Column(String(16), nullable=False, default="none")
     zfs_dataset = Column(String(255), nullable=True)
     # btrfs seal: read-only snapshots of storage_path (the subvolume) go here.

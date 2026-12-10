@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "Anzahl Hosts: {{n}}",
       "backupTargetProblem": "Erfordert Aufmerksamkeit",
       "backupTargetUsed": "{{percent}}% voll",
-      "backupTargets": "Backup-Ziele am Standort"
+      "backupTargets": "Backup-Ziele am Standort",
+      "backupVerifyWaiting": "Verifizierung wartet: {{n}}"
     },
     "empty": "Noch keine Standorte angemeldet. Melden Sie einen untergeordneten SysManage-Server an, um loszulegen.",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "Standort (optional)",
       "locationHelp": "Wo es ist: eine Site, ein Raum oder ein Gebäude.",
       "poolLocked": "Vom Speicherpool Ihres Anbieters festgelegt; kann nicht geändert werden.",
-      "proxyVersion": "restate-proxy {{version}} auf {{host}}"
+      "proxyVersion": "restate-proxy {{version}} auf {{host}}",
+      "maxConcurrentVerify": "Gleichzeitige Verifizierungen auf dem Speicher-Host",
+      "maxConcurrentVerifyHelp": "Jede Verifizierung liest ein ganzes Repository zurück; je mehr gleichzeitig laufen, desto langsamer wird jede einzelne."
     },
     "title": "Sicherungen",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "Noch nicht verifiziert",
       "readOnly": "Liest das gesamte Repository alle {{days}} Tage zurück (eine Änderung erfordert Professional+).",
       "field": "Das gesamte Repository alle (Tage) zurücklesen",
-      "help": "0 = aus. Jeder Durchlauf liest das gesamte Repository über das Netzwerk, also eher Wochen als Tage."
+      "help": "0 = aus. Jeder Durchlauf liest das gesamte Repository über das Netzwerk, also eher Wochen als Tage.",
+      "waiting": "Wartet, bis es auf dem Speicher-Host an der Reihe ist"
     },
     "forecast": {
       "title": "Prognose",

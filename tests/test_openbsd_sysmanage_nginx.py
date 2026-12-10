@@ -13,6 +13,7 @@ the OpenBSD package, the server's rc script and the takeover agreeing.
 
 import importlib.util
 import os
+import re
 import shutil
 import subprocess  # nosec B404  # runs the repository's own shell functions
 from pathlib import Path
@@ -120,6 +121,21 @@ def test_openbsd_package_hands_the_ports_over_with_plist_commands():
     assert "pkg_create" in block
 
 
+def test_openbsd_package_never_lists_the_directories_it_fills():
+    """pkg_delete printed "Directory not empty" for the state and log
+    directories: they are made at install (and by rc_pre) instead, kept at
+    removal like any port's logs, and removed by pkg_delete -c."""
+    bsd = (PQ / "package-bsd.sh").read_text(encoding="utf-8")
+    block = bsd.split("\nOpenBSD)\n", 1)[1].split(";;", 1)[0]
+    assert "@sample $STATE" not in block
+    assert "@sample /var/log/sysmanage-nginx" not in block
+    # made before the takeover's nginx -t, which opens the error log
+    made = block.index('"@exec install -d -m 0750 /var/log/sysmanage-nginx"')
+    assert made < block.index('"@exec env SYSMANAGE_NGINX_FROM_PKG=1')
+    assert '"@exec install -d -m 0755 $STATE"' in block
+    assert '"@extraunexec rm -rf $STATE /var/log/sysmanage-nginx"' in block
+
+
 @NEEDS_SH
 @pytest.mark.parametrize(
     "lib, ok",
@@ -224,7 +240,7 @@ def test_takeover_keeps_an_older_servers_hand_copied_site(
 
 def test_takeover_checks_the_site_before_touching_the_system_nginx():
     takeover = (FILES / "takeover.sh").read_text(encoding="utf-8")
-    start = takeover.split("\nstart() {", 1)[1].split("\n}\n", 1)[0]
+    start = takeover.split("\ndo_start() {", 1)[1].split("\n}\n", 1)[0]
     assert start.index("serves_our_site") < start.index("svc_stop nginx")
     # Elsewhere the check is a no-op.
     assert "\nSITE=\n" in takeover
@@ -243,3 +259,25 @@ def test_ci_builds_one_package_per_openbsd_release():
     assert "sysmanage-nginx-$VERSION-openbsd$NODOT.tgz" in job
     # The publish step's pattern carries it beside the server's packages.
     assert 'cp $RF/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/' in workflow
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        FILES / "takeover.sh",
+        FILES / "sysmanage_nginx.openbsd.rc.in",
+        OPENBSD / "files" / "sysmanage.rc",
+    ],
+    ids=lambda p: p.name,
+)
+def test_no_function_is_named_after_a_ksh_alias(script):
+    """OpenBSD's sh is ksh, whose built-in aliases expand where a function is
+    defined: `stop() {` became `kill -STOP() {`, a syntax error that broke
+    the package's takeover (lab, OpenBSD 8.0, 2026-12-10)."""
+    aliases = {
+        "autoload", "functions", "hash", "history", "integer",
+        "login", "nohup", "r", "stop", "suspend", "type",
+    }  # fmt: skip
+    text = script.read_text(encoding="utf-8")
+    defined = set(re.findall(r"^([A-Za-z_][A-Za-z0-9_]*)\(\) \{", text, re.M))
+    assert not defined & aliases

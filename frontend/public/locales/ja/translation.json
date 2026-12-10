@@ -3526,7 +3526,8 @@
       "backupTargetHosts": "ホスト: {{n}}",
       "backupTargetProblem": "注意が必要",
       "backupTargetUsed": "{{percent}}% 使用中",
-      "backupTargets": "サイトのバックアップ先"
+      "backupTargets": "サイトのバックアップ先",
+      "backupVerifyWaiting": "待機中の検証: {{n}}"
     },
     "empty": "連携サイトはありません。サブオーディナートSysManageサーバーを最初に登録してください。",
     "enroll": {
@@ -5843,7 +5844,9 @@
       "location": "場所（オプション）",
       "locationHelp": "その場所: サイト、部屋または建物。",
       "poolLocked": "プロバイダーのストレージプールで設定されています。変更できません。",
-      "proxyVersion": "{{host}} 上の restate-proxy {{version}}"
+      "proxyVersion": "{{host}} 上の restate-proxy {{version}}",
+      "maxConcurrentVerify": "ストレージホストでの同時検証数",
+      "maxConcurrentVerifyHelp": "検証のたびにリポジトリ全体を読み戻します。同時に実行する数が多いほど、それぞれが遅くなります。"
     },
     "title": "バックアップ",
     "warning": {
@@ -6017,7 +6020,8 @@
       "never": "まだ検証されていません",
       "readOnly": "{{days}} 日ごとにリポジトリ全体を読み直します（変更には Professional+ が必要です）。",
       "field": "リポジトリ全体を読み直す間隔（日）",
-      "help": "0 = オフ。毎回リポジトリ全体をネットワーク越しに読むため、日単位ではなく週単位で設定してください。"
+      "help": "0 = オフ。毎回リポジトリ全体をネットワーク越しに読むため、日単位ではなく週単位で設定してください。",
+      "waiting": "ストレージホストで順番待ち"
     },
     "forecast": {
       "title": "予測",
