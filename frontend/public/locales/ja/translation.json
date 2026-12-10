@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "それでもこれらのホストのいずれかにポスト量子鍵交換を使用させるには、そのホストのエージェント設定で security.post_quantum_in_fips: true を設定してください。その場合、そのホストの接続は FIPS 境界の外になり、そのエージェントは接続のたびに警告をログに記録します。",
       "serverFipsHowTo": "それでも許可するには、sysmanage.yaml で security.post_quantum_in_fips: true を設定し、SysManage を再起動してください。その場合、ポスト量子鍵交換を使用する接続は FIPS 境界の外になります。",
       "serverFipsOverride": "このサーバーはFIPSモードで動作していますが、sysmanage.yaml で security.post_quantum_in_fips が設定されているため、ここではポスト量子鍵交換が許可されています。ML-KEM はまだどの FIPS 140-3 検証済みモジュールにも含まれていないため、ML-KEM を使用する接続は FIPS 境界の外になります。このサーバーをFIPSモードのみに保つには、この設定を削除してください。",
-      "restateNotReady": "これらのホストは、5.3.0.0 より古い restate を使って restate-proxy 経由でバックアップしています。この restate はポスト量子鍵交換に対応していません。従来型の接続を拒否している間、restate をアップグレードするまでこれらのホストのバックアップは停止します:",
+      "restateNotReady": "これらのホストは、5.3.0.3 より古い restate を使って restate-proxy 経由でバックアップしています。この restate はポスト量子鍵交換に対応していません。従来型の接続を拒否している間、restate をアップグレードするまでこれらのホストのバックアップは停止します:",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "restate のバージョンは報告されていません"
     },

@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "Om een van deze hosts toch post-kwantum sleuteluitwisseling te laten gebruiken, stelt u security.post_quantum_in_fips: true in de agentconfiguratie van die host in. De verbinding ervan valt dan buiten de FIPS-grens, en de agent ervan logt bij elke verbinding een waarschuwing.",
       "serverFipsHowTo": "Om het toch toe te staan, stelt u security.post_quantum_in_fips: true in sysmanage.yaml in en start u SysManage opnieuw. Verbindingen die post-kwantum sleuteluitwisseling gebruiken, vallen dan buiten de FIPS-grens.",
       "serverFipsOverride": "Deze server draait in FIPS modus, maar sysmanage.yaml stelt security.post_quantum_in_fips in, dus post-kwantum sleuteluitwisseling is hier toegestaan. ML-KEM zit nog in geen enkele volgens FIPS 140-3 gevalideerde module: verbindingen die het gebruiken vallen buiten de FIPS-grens. Verwijder de instelling om deze server uitsluitend in FIPS modus te houden.",
-      "restateNotReady": "Deze hosts maken back-ups via restate-proxy met een restate ouder dan 5.3.0.0, die geen post-kwantum sleuteluitwisseling biedt. Zolang klassieke verbindingen worden geweigerd, stoppen hun back-ups tot restate is bijgewerkt:",
+      "restateNotReady": "Deze hosts maken back-ups via restate-proxy met een restate ouder dan 5.3.0.3, die geen post-kwantum sleuteluitwisseling biedt. Zolang klassieke verbindingen worden geweigerd, stoppen hun back-ups tot restate is bijgewerkt:",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "restate-versie niet gemeld"
     },

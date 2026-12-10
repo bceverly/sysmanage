@@ -24,6 +24,8 @@ set -u
 
 PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/pkg/sbin:/usr/pkg/bin
 OURS=sysmanage-nginx
+# The site file ours includes, checked against the system nginx (OpenBSD).
+SITE=
 case "$(uname -s)" in
 	FreeBSD)
 		PREFIX=/usr/local/lib/sysmanage-nginx
@@ -33,6 +35,12 @@ case "$(uname -s)" in
 	NetBSD)
 		PREFIX=/usr/pkg/lib/sysmanage-nginx
 		CONF=/usr/pkg/etc/sysmanage-nginx/nginx.conf
+		STATE=/var/db/sysmanage-nginx
+		OURS=sysmanage_nginx ;;
+	OpenBSD)
+		PREFIX=/usr/local/lib/sysmanage-nginx
+		SITE=/etc/nginx/conf.d/sysmanage-nginx.conf
+		CONF=/etc/sysmanage-nginx/nginx.conf
 		STATE=/var/db/sysmanage-nginx
 		OURS=sysmanage_nginx ;;
 	*)
@@ -79,6 +87,15 @@ elif [ "$(uname -s)" = NetBSD ]; then
 	svc_stop() { "/etc/rc.d/$1" stop >/dev/null 2>&1; }
 	svc_reload() { "/etc/rc.d/$1" reload; }
 	svc_known() { [ -x "/etc/rc.d/$1" ]; }
+elif [ "$(uname -s)" = OpenBSD ]; then
+	svc_enabled() { rcctl ls on 2>/dev/null | grep -qx "$1"; }
+	svc_active() { rcctl check "$1" >/dev/null 2>&1; }
+	svc_enable() { rcctl enable "$1" >/dev/null 2>&1; }
+	svc_disable() { rcctl disable "$1" >/dev/null 2>&1; }
+	svc_start() { rcctl start "$1"; }
+	svc_stop() { rcctl stop "$1" >/dev/null 2>&1; }
+	svc_reload() { rcctl reload "$1"; }
+	svc_known() { [ -x "/etc/rc.d/$1" ]; }
 elif command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
 	svc_enabled() { systemctl is-enabled --quiet "$1" 2>/dev/null; }
 	svc_active() { systemctl is-active --quiet "$1" 2>/dev/null; }
@@ -113,7 +130,7 @@ fi
 # ("unknown"): never take the ports from what cannot be seen.
 other_sites() {
 	case "$(uname -s)" in
-	FreeBSD | NetBSD)
+	FreeBSD | NetBSD | OpenBSD)
 		command -v nginx >/dev/null 2>&1 || return 0
 		if ! dump=$(nginx -T 2>/dev/null); then
 			printf ' %s' "(unknown: 'nginx -T' fails)"
@@ -139,6 +156,18 @@ other_sites() {
 			esac
 		done ;;
 	esac
+}
+
+# OpenBSD's server package never installed a site file: an older server
+# serves SysManage from one the administrator copied, wherever they put it.
+# Taking over is safe only when the system nginx (if it serves anything)
+# reads the same file ours does.
+serves_our_site() {
+	[ -n "$SITE" ] || return 0
+	svc_enabled nginx || svc_active nginx || return 0
+	nginx -T 2>/dev/null | grep -q "^# configuration file $SITE:" && return 0
+	nginx -T 2>/dev/null | grep -q "^# configuration file .*sysmanage" && return 1
+	return 0
 }
 
 # A FIPS-mode host keeps the system nginx and the system TLS library: ours
@@ -189,6 +218,14 @@ start() {
 		echo "    exchange) until validated modules include ML-KEM.  To use it"
 		echo "    anyway (outside the FIPS boundary), set"
 		echo "    security.post_quantum_in_fips: true in sysmanage.yaml, then run:"
+		echo "        $0 start"
+		return 0
+	fi
+	if ! serves_our_site && ! svc_active "$OURS"; then
+		echo "[!] sysmanage-nginx left stopped: the system nginx serves SysManage from"
+		echo "    a file other than $SITE.  That file is what"
+		echo "    sysmanage-nginx serves, so taking over would drop your changes."
+		echo "    Move them into it (and include it instead), then run:"
 		echo "        $0 start"
 		return 0
 	fi

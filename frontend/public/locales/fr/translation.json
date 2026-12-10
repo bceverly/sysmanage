@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "Pour qu'un de ces hôtes utilise malgré tout l'échange de clés post-quantique, définissez security.post_quantum_in_fips: true dans la configuration de l'agent de cet hôte. Sa connexion est alors hors du périmètre FIPS, et son agent consigne un avertissement à chaque connexion.",
       "serverFipsHowTo": "Pour l'autoriser malgré tout, définissez security.post_quantum_in_fips: true dans sysmanage.yaml et redémarrez SysManage. Les connexions qui utilisent l'échange de clés post-quantique sont alors hors du périmètre FIPS.",
       "serverFipsOverride": "Ce serveur fonctionne en mode FIPS, mais sysmanage.yaml définit security.post_quantum_in_fips, donc l'échange de clés post-quantique est autorisé ici. ML-KEM ne figure encore dans aucun module validé FIPS 140-3 : les connexions qui l'utilisent sont hors du périmètre FIPS. Supprimez ce paramètre pour que ce serveur reste uniquement en mode FIPS.",
-      "restateNotReady": "Ces hôtes sauvegardent via restate-proxy avec un restate antérieur à 5.3.0.0, qui n'offre aucun échange de clés post-quantique. Tant que les connexions classiques sont refusées, leurs sauvegardes s'arrêtent jusqu'à la mise à jour de restate :",
+      "restateNotReady": "Ces hôtes sauvegardent via restate-proxy avec un restate antérieur à 5.3.0.3, qui n'offre aucun échange de clés post-quantique. Tant que les connexions classiques sont refusées, leurs sauvegardes s'arrêtent jusqu'à la mise à jour de restate :",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "version de restate non signalée"
     },

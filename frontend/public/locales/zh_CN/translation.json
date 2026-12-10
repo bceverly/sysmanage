@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "如仍要让其中某台主机使用后量子密钥交换，请在该主机的代理配置中设置 security.post_quantum_in_fips: true。此后，该主机的连接将位于 FIPS 边界之外，并且其代理会在每次连接时记录一条警告。",
       "serverFipsHowTo": "如仍要允许，请在 sysmanage.yaml 中设置 security.post_quantum_in_fips: true，然后重新启动 SysManage。此后，使用后量子密钥交换的连接将位于 FIPS 边界之外。",
       "serverFipsOverride": "此服务器以 FIPS 模式运行，但 sysmanage.yaml 设置了 security.post_quantum_in_fips，因此此处允许后量子密钥交换。ML-KEM 尚未包含在任何经 FIPS 140-3 验证的模块中：使用 ML-KEM 的连接位于 FIPS 边界之外。如要让此服务器保持仅限 FIPS 模式，请删除该设置。",
-      "restateNotReady": "这些主机通过 restate-proxy 进行备份，所用的 restate 早于 5.3.0.0，不提供后量子密钥交换。在拒绝传统连接期间，它们的备份会停止，直到升级 restate：",
+      "restateNotReady": "这些主机通过 restate-proxy 进行备份，所用的 restate 早于 5.3.0.3，不提供后量子密钥交换。在拒绝传统连接期间，它们的备份会停止，直到升级 restate：",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "未报告 restate 版本"
     },

@@ -280,6 +280,9 @@ class Host(Base):
     # post-quantum channel, "none" when it does not -- the server's own
     # knowledge of the connection, never the agent's claim.
     pq_channel = Column(String(16), nullable=True)
+    # ROADMAP 28.4: the agent's own ML-DSA-87 public key (base64), recorded
+    # from its first valid proof; /agent/auth then needs a proof from it.
+    agent_pq_key = Column(Text, nullable=True)
 
     # Agent privilege status
     is_agent_privileged = Column(Boolean, nullable=True, default=False)

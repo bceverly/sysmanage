@@ -14,7 +14,7 @@
 # Paths follow the OS (overridable in the environment):
 #   NGINX_PREFIX  the binary, mime.types and the build record
 #                 Linux /usr/lib/sysmanage-nginx, FreeBSD /usr/local/lib/...,
-#                 NetBSD /usr/pkg/lib/..., macOS /usr/local/lib/...
+#                 NetBSD /usr/pkg/lib/..., OpenBSD and macOS /usr/local/lib/...
 #   NGINX_LOGS    /var/log/sysmanage-nginx
 #   NGINX_STATE   its temporary files: /var/lib/sysmanage-nginx (Linux),
 #                 /var/db/sysmanage-nginx (BSDs, macOS)
@@ -87,6 +87,20 @@ case "$OS" in
 		CC_OPT="-O2 -fstack-protector-strong -fPIE"
 		LD_OPT="-pie -Wl,-z,relro -Wl,-z,now"
 		ALLOWED="libc.so.12 libpthread.so.1 libm.so.0 libcrypt.so.1" ;;
+	OpenBSD)
+		# OpenBSD's own nginx links LibreSSL, whose $ssl_curve is empty for
+		# every group, and chroots its workers to /var/www, where they never
+		# see the post-quantum flag (lab, OpenBSD 8.0, 2026-12-10).  This one
+		# links OpenSSL 3.5 and does not chroot.  Built per release: OpenBSD
+		# keeps no library ABI across releases.
+		PREFIX=${NGINX_PREFIX:-/usr/local/lib/sysmanage-nginx}
+		STATE=${NGINX_STATE:-/var/db/sysmanage-nginx}
+		tools pkg_add -I curl gmake
+		JOBS=$(sysctl -n hw.ncpu)
+		CC_OPT="-O2 -fstack-protector-strong -fPIE"
+		LD_OPT="-pie -Wl,-z,relro -Wl,-z,now"
+		# Base libraries carry their release's version (libc.so.104.0 on 8.0).
+		ALLOWED="libc.so.* libpthread.so.* libm.so.*" ;;
 	Darwin)
 		PREFIX=${NGINX_PREFIX:-/usr/local/lib/sysmanage-nginx}
 		STATE=${NGINX_STATE:-/var/db/sysmanage-nginx}
@@ -108,7 +122,8 @@ fi
 MAKE="make"
 command -v gmake >/dev/null 2>&1 && MAKE=gmake
 
-WORK=$(mktemp -d /tmp/sm-nginx.XXXXXX)
+# TMPDIR where /tmp is small (an OpenBSD lab VM's is under 1 GB).
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/sm-nginx.XXXXXX")
 mkdir -p "$WORK/src"
 # zlib's Makefile runs `make` by name.  On the BSDs that is BSD make, which
 # refuses the jobserver flags gmake hands down ("illegal argument to -j"):
@@ -216,12 +231,19 @@ case "$OS" in
 	Darwin) LIBS=$(otool -L "$NGINX" | tail -n +2 | awk '{print $1}') ;;
 	*) LIBS=$(readelf -d "$NGINX" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p') ;;
 esac
+# Each ALLOWED entry is a shell pattern (OpenBSD's carry a version).
+allowed() {
+	for pat in $ALLOWED; do
+		# shellcheck disable=SC2254  # the entry IS the pattern
+		case "$1" in $pat) return 0 ;; esac
+	done
+	return 1
+}
+set -f
 for lib in $LIBS; do
-	case " $ALLOWED " in
-		*" $lib "*) ;;
-		*) echo "  $NGINX needs $lib"; BAD=1 ;;
-	esac
+	allowed "$lib" || { echo "  $NGINX needs $lib"; BAD=1; }
 done
+set +f
 
 # A live nginx: post-quantum for a client that offers it, classical still
 # admitted (refused, when an administrator asks, by SysManage after the

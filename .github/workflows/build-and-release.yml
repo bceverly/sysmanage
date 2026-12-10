@@ -2226,6 +2226,66 @@ jobs:
           name: sysmanage-nginx-${{ matrix.os }}
           path: nginx-pkgs/*
 
+  # OpenBSD's own nginx links LibreSSL ($ssl_curve empty) and chroots its
+  # workers to /var/www, out of reach of the post-quantum flag, so the server
+  # can neither measure nor enforce post-quantum key exchange with it (lab,
+  # OpenBSD 8.0, 2026-12-10).  One package per release: OpenBSD keeps no
+  # library ABI across releases.  Named like the server's (-openbsd80), so
+  # the publish step's sysmanage-*-openbsd*.tgz pattern carries it.
+  build-sysmanage-nginx-openbsd:
+    name: sysmanage-nginx (OpenBSD ${{ matrix.openbsd-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: wait-for-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        openbsd-version: ['7.9', '8.0']
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Determine version
+        id: version
+        run: echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and package nginx on OpenBSD ${{ matrix.openbsd-version }}
+        uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3 # v1.4.9
+        timeout-minutes: 75
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        with:
+          release: ${{ matrix.openbsd-version }}
+          usesh: true
+          sync: rsync
+          envs: 'RELEASE_VERSION'
+          run: |
+            set -ex
+            VERSION="${RELEASE_VERSION#v}"
+            [ -n "$VERSION" ] || { echo "no VERSION"; exit 1; }
+            NODOT=$(echo "${{ matrix.openbsd-version }}" | tr -d '.')
+            sh installer/nginx-pq/build-nginx.sh "$GITHUB_WORKSPACE/nginx-tree/tree.tar.gz"
+            sh installer/nginx-pq/package-bsd.sh "$GITHUB_WORKSPACE/nginx-tree/tree.tar.gz" "$VERSION" "$GITHUB_WORKSPACE/nginx-pkgs"
+            mv "$GITHUB_WORKSPACE/nginx-pkgs/sysmanage-nginx-$VERSION.tgz" \
+              "$GITHUB_WORKSPACE/nginx-pkgs/sysmanage-nginx-$VERSION-openbsd$NODOT.tgz"
+
+      - name: Checksum the package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd nginx-pkgs
+          NODOT=$(echo '${{ matrix.openbsd-version }}' | tr -d '.')
+          f="sysmanage-nginx-$VERSION-openbsd$NODOT.tgz"
+          [ -s "$f" ] || { echo "::error::$f was not produced"; exit 1; }
+          sha256sum "$f" > "$f.sha256"
+          ls -l
+
+      - name: Upload the package
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sysmanage-nginx-openbsd-${{ matrix.openbsd-version }}
+          path: nginx-pkgs/*
+
   release:
     name: Create Release and Publish to R2
     runs-on: ubuntu-latest
@@ -2234,7 +2294,7 @@ jobs:
     # days, and this job's publish works the same way.  Each sync says how
     # long it took.
     timeout-minutes: 360
-    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd]
+    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd]
 
     steps:
       - name: Checkout code

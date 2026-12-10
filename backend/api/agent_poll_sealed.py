@@ -46,7 +46,7 @@ from backend.api import (
 )
 from backend.api.agent_poll import SEALED_CALL, PollRequest, serve_poll
 from backend.persistence.db import get_db
-from backend.security import poll_keys, pq_channel, pq_poll
+from backend.security import agent_pq_auth, command_keys, poll_keys, pq_channel, pq_poll
 from backend.utils.log_sanitize import scrub
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket import pq_link
@@ -79,6 +79,11 @@ def pq_poll_key() -> Dict[str, Any]:
         raise HTTPException(
             status_code=503, detail={"code": "pq_poll_busy", "message": str(error)}
         ) from error
+    # The command-signing keys, signed by the same identity key (28.4).
+    try:
+        document["command_keys"] = command_keys.announcement(key)
+    except OSError as error:
+        logger.error("Could not publish the command-signing keys: %s", error)
     return document
 
 
@@ -146,12 +151,8 @@ def _credentialed(handler, model):
 def _auth(request, inner, _db):
     """/api/agent/auth: what the plain call sends as headers travels inside."""
     headers = inner.get("headers") or {}
-    return agent.issue_connection_token(
-        request,
-        headers.get("x-agent-hostname"),
-        headers.get("x-host-id"),
-        headers.get("x-host-token"),
-    )
+    # With the agent's proof of its own ML-DSA key (28.4).
+    return agent_pq_auth.issue(agent.issue_connection_token, request, headers)
 
 
 def _register(_request, inner, _db):

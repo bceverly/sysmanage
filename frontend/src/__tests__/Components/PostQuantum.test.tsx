@@ -150,7 +150,7 @@ describe('PostQuantumCard', () => {
         });
         render(<PostQuantumCard />);
         const list = await screen.findByTestId('post-quantum-restate');
-        expect(list).toHaveTextContent('older than 5.3.0.0');
+        expect(list).toHaveTextContent('older than 5.3.0.3');
         expect(list).toHaveTextContent('old.lab');
         expect(list).toHaveTextContent('restate 5.2.0.3');
         expect(list).toHaveTextContent('restate version not reported');

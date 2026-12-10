@@ -18,7 +18,7 @@ from backend.services import proxy_post_quantum as ppq
 from tests.services.test_backup_results import _setup
 
 
-def _on_proxy(session, abilities=(ppq.ABILITY,), restate="5.3.0.0"):
+def _on_proxy(session, abilities=(ppq.ABILITY,), restate="5.3.0.3"):
     """A host backing up through a proxy whose storage host reported
     ``abilities``, with restate ``restate`` on the backed-up host."""
     s = _setup(session)
@@ -42,7 +42,8 @@ def required(monkeypatch):
 @pytest.mark.parametrize(
     "version, ready",
     [
-        ("5.3.0.0", True),
+        ("5.3.0.3", True),
+        ("5.3.0.2", False),
         ("5.3.1.2", True),
         ("6.0", True),
         ("5.2.0.9", False),
@@ -89,7 +90,7 @@ def test_old_restate_clients_are_listed(session):
             "tenant_id": "tenant-1",
         }
     ]
-    s.host.restate_version = "5.3.0.0"
+    s.host.restate_version = "5.3.0.3"
     session.commit()
     assert not ppq.classical_clients(session)
 

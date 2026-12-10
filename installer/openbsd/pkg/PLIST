@@ -45,10 +45,17 @@ share/doc/sysmanage/sbom/frontend-sbom.json
 @comment Example configuration
 share/examples/sysmanage/
 share/examples/sysmanage/sysmanage.yaml
-@sample ${SYSCONFDIR}/sysmanage.yaml
+share/examples/sysmanage/sysmanage-nginx.conf
+@sample /etc/nginx/
+@sample /etc/nginx/conf.d/
+@sample /etc/nginx/conf.d/sysmanage-nginx.conf
+@comment No @sample for sysmanage.yaml: pkg_add copied the example to /etc at
+@comment 0644 with its CHANGE_ME secrets, so rc_pre's first-start branch (0600 +
+@comment install_secrets) never ran.  rc_pre creates it instead (lab 2026-12-10).
 @comment OpenBAO config (installed to /etc/openbao/openbao.hcl)
 share/examples/openbao/
 share/examples/openbao/openbao.hcl
+@sample ${SYSCONFDIR}/openbao/
 @sample ${SYSCONFDIR}/openbao/openbao.hcl
 @comment Data directories
 @sample /var/db/sysmanage/

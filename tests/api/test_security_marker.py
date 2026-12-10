@@ -381,6 +381,9 @@ def test_ws_connect_without_token_is_closed(client, monkeypatch):
     # real configured Postgres in CI.  The auth-failure close path is what
     # we care about -- stub the audit log to a no-op for these two tests.
     monkeypatch.setattr("backend.api.agent.AuditService.log", lambda *a, **kw: None)
+    # A socket with no token must speak first; a silent one is closed once
+    # the handshake window passes (shortened here).
+    monkeypatch.setattr("backend.websocket.pq_link.HANDSHAKE_TIMEOUT_SECONDS", 1)
     code = _ws_close_code(client, "/api/agent/connect")
     # 4001 / 4401 are application-level WS close codes; 1000 is "normal".
     # Anything other than a clean session-open should surface here as
@@ -390,8 +393,8 @@ def test_ws_connect_without_token_is_closed(client, monkeypatch):
         "auth gate broken"
     )
     assert code != 1000, (
-        f"WS closed with code 1000 (normal) for an anonymous connect; "
-        f"expected 4xxx auth-failure"
+        "WS closed with code 1000 (normal) for an anonymous connect; "
+        "expected 4xxx auth-failure"
     )
 
 
@@ -406,7 +409,7 @@ def test_ws_connect_with_invalid_token_is_closed(client, monkeypatch):
     assert (
         code is not None
     ), "WS /api/agent/connect did not close on invalid token -- auth gate broken"
-    assert code != 1000, f"WS closed normally (1000) on invalid token; expected 4xxx"
+    assert code != 1000, "WS closed normally (1000) on invalid token; expected 4xxx"
 
 
 # -----------------------------------------------------------------------

@@ -201,7 +201,20 @@ async def _receive_token(connection, check_token) -> None:
 
 async def _open(connection, check_token) -> Tuple[Optional[str], Optional[float]]:
     websocket = connection.websocket
-    first = await websocket.receive_text()
+    if check_token is None:
+        first = await websocket.receive_text()
+    else:
+        # No token in the URL: nothing has authenticated this socket yet, so
+        # it may not sit silent holding a connection (found 2026-12-10: an
+        # anonymous socket that never spoke was kept open for good).
+        try:
+            first = await asyncio.wait_for(
+                websocket.receive_text(), timeout=HANDSHAKE_TIMEOUT_SECONDS
+            )
+        except asyncio.TimeoutError as error:
+            raise pq_channel.ChannelError(
+                "no connection token and no handshake from the agent"
+            ) from error
     received_at = time.time()
     if not pq_channel.is_client_hello(first):
         connection.pq_channel = False

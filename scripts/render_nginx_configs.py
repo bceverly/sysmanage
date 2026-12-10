@@ -128,7 +128,9 @@ PLATFORMS: Dict[str, Dict[str, str]] = {
     "openbsd": {
         "RELOAD_CMD": "rcctl reload nginx",
         "CONF_PATH": "/etc/nginx/conf.d/sysmanage-nginx.conf",
-        "FRONTEND_ROOT": "/var/www/sysmanage",
+        # The package's own copy: sysmanage-nginx does not chroot to
+        # /var/www as OpenBSD's nginx does (28.18, 2026-12-10).
+        "FRONTEND_ROOT": "/usr/local/share/sysmanage/frontend",
         "AIRGAP_ROOT": "/var/db/sysmanage/airgap-repo/",
         "AIRGAP_TOOLS_ROOT": "/var/db/sysmanage/airgap-tools/",
         "TLS_CERT": "/etc/sysmanage/tls/server.crt",
@@ -258,6 +260,14 @@ SM_NGINX: Dict[str, tuple] = {
         "/usr/pkg/lib/sysmanage-nginx/sbin/nginx",
         "/usr/pkg/etc/sysmanage-nginx/nginx.conf",
         "/etc/rc.d/sysmanage_nginx reload",
+    ),
+    # OpenBSD's own nginx links LibreSSL ($ssl_curve empty) and chroots to
+    # /var/www (the flag out of reach), so it can neither measure nor enforce
+    # post-quantum (lab, OpenBSD 8.0, 2026-12-10): the server needs this one.
+    "openbsd": (
+        "/usr/local/lib/sysmanage-nginx/sbin/nginx",
+        "/etc/sysmanage-nginx/nginx.conf",
+        "rcctl reload sysmanage_nginx",
     ),
 }
 

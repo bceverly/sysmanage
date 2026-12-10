@@ -140,6 +140,11 @@ do-install:
 	test -f ${WRKSRC}/sysmanage.yaml.example && \
 		${INSTALL_DATA} ${WRKSRC}/sysmanage.yaml.example \
 			${PREFIX}/share/examples/sysmanage/sysmanage.yaml || true
+	# The site file sysmanage-nginx includes; @sample puts it in
+	# /etc/nginx/conf.d/ unless one is there (no nginx.conf of OpenBSD's own
+	# nginx includes that directory, so the system nginx is not changed).
+	${INSTALL_DATA} ${WRKSRC}/installer/openbsd/sysmanage-nginx.conf \
+		${PREFIX}/share/examples/sysmanage/sysmanage-nginx.conf
 
 	# Documentation
 	${INSTALL_DATA_DIR} ${PREFIX}/share/doc/sysmanage

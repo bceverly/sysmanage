@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-10 08:35-0500\n"
+"POT-Creation-Date: 2026-12-10 09:41-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,27 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: backend/security/command_keys.py:323
+msgid "Rotate or replace this server's command-signing keys."
+msgstr ""
+
+#: backend/security/command_keys.py:329
+msgid "routine rotation: the new key is used from tomorrow"
+msgstr ""
+
+#: backend/security/command_keys.py:334
+msgid "the key was lost or stolen: a new key is used at once"
+msgstr ""
+
+#: backend/security/command_keys.py:338
+msgid "This server's crypto library has no ML-DSA"
+msgstr ""
+
+#: backend/security/command_keys.py:342
+#, python-format
+msgid "New command-signing key %(kid)s, used from %(start)s"
+msgstr ""
 
 #: backend/security/communication_security.py:149
 msgid "Invalid token signature"
@@ -95,6 +116,28 @@ msgstr ""
 
 #: backend/security/agent_mtls.py:339
 msgid "The certificate request's signature is not valid"
+msgstr ""
+
+#: backend/security/agent_pq_auth.py:131
+msgid ""
+"This host must prove it holds its post-quantum identity key; its host token "
+"alone is not enough."
+msgstr ""
+
+#: backend/security/agent_pq_auth.py:171
+msgid "Forget the post-quantum identity key a host enrolled."
+msgstr ""
+
+#: backend/security/agent_pq_auth.py:178
+msgid "the host that lost its key: it enrolls a new one when it next connects"
+msgstr ""
+
+#: backend/security/agent_pq_auth.py:183
+msgid "Cleared. The host enrolls its new key when it next connects."
+msgstr ""
+
+#: backend/security/agent_pq_auth.py:185
+msgid "That host has no post-quantum identity key on record."
 msgstr ""
 
 #: backend/auth/auth_bearer.py:50
@@ -711,7 +754,7 @@ msgid "Missing request_id in installation_complete"
 msgstr ""
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:973 backend/api/packages.py:486
+#: backend/api/agent.py:969 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr ""
@@ -1182,7 +1225,7 @@ msgstr ""
 #: backend/api/post_quantum_settings.py:229
 #, python-format
 msgid ""
-"%d host(s) back up through restate-proxy with a restate older than 5.3.0.0, "
+"%d host(s) back up through restate-proxy with a restate older than 5.3.0.3, "
 "which offers no post-quantum key exchange. Their backups stop until restate "
 "is upgraded."
 msgstr ""
@@ -3064,7 +3107,7 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:862
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:858
 msgid "Host registration pending approval"
 msgstr ""
 
@@ -4967,80 +5010,80 @@ msgstr ""
 msgid "Acknowledged the automatic update run on %s"
 msgstr ""
 
-#: backend/api/agent.py:112
+#: backend/api/agent.py:108
 msgid "Rate limit exceeded"
 msgstr ""
 
-#: backend/api/agent.py:151
+#: backend/api/agent.py:147
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr ""
 
-#: backend/api/agent.py:159
+#: backend/api/agent.py:155
 msgid "Authentication token required"
 msgstr ""
 
-#: backend/api/agent.py:181
+#: backend/api/agent.py:177
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr ""
 
-#: backend/api/agent.py:188
+#: backend/api/agent.py:184
 #, python-format
 msgid "Authentication failed: %s"
 msgstr ""
 
-#: backend/api/agent.py:377
+#: backend/api/agent.py:373
 msgid "Message failed security validation"
 msgstr ""
 
-#: backend/api/agent.py:421
+#: backend/api/agent.py:417
 msgid "Message must be valid JSON"
 msgstr ""
 
-#: backend/api/agent.py:736
+#: backend/api/agent.py:732
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr ""
 
-#: backend/api/agent.py:755
+#: backend/api/agent.py:751
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr ""
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:768
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr ""
 
-#: backend/api/agent.py:804
+#: backend/api/agent.py:800
 msgid "Message must include hostname or host_id for host validation"
 msgstr ""
 
-#: backend/api/agent.py:822
+#: backend/api/agent.py:818
 msgid "Host ID no longer valid - please re-register"
 msgstr ""
 
-#: backend/api/agent.py:834
+#: backend/api/agent.py:830
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr ""
 
-#: backend/api/agent.py:851
+#: backend/api/agent.py:847
 msgid "Host must register before sending inventory data"
 msgstr ""
 
-#: backend/api/agent.py:928
+#: backend/api/agent.py:924
 msgid "Missing or invalid authorization header"
 msgstr ""
 
-#: backend/api/agent.py:960
+#: backend/api/agent.py:956
 msgid "Invalid host authentication"
 msgstr ""
 
-#: backend/api/agent.py:993 backend/api/packages.py:498
+#: backend/api/agent.py:989 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr ""
 
-#: backend/api/agent.py:999 backend/api/error_constants.py:193
+#: backend/api/agent.py:995 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr ""
 
@@ -6210,98 +6253,98 @@ msgstr ""
 msgid "Failed to get failed messages: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:160
+#: backend/websocket/queue_operations.py:170
 #, python-brace-format
 msgid "Host ID {host_id} not found"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:317
+#: backend/websocket/queue_operations.py:327
 #, python-format
 msgid ""
 "Enqueued message: id=%(message_id)s, type=%(message_type)s, "
 "direction=%(direction)s, host_id=%(host_id)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:517
+#: backend/websocket/queue_operations.py:527
 #, python-format
 msgid "Marked message as processing: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:524
+#: backend/websocket/queue_operations.py:534
 #, python-format
 msgid "Failed to mark message %(message_id)s as processing: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:567
+#: backend/websocket/queue_operations.py:577
 #, python-format
 msgid "Marked message as completed: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:574
+#: backend/websocket/queue_operations.py:584
 #, python-format
 msgid "Failed to mark message %(message_id)s as completed: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:675
+#: backend/websocket/queue_operations.py:685
 #, python-format
 msgid "Marked message as sent (awaiting ack): %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:682
+#: backend/websocket/queue_operations.py:692
 #, python-format
 msgid "Failed to mark message %(message_id)s as sent: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:711
+#: backend/websocket/queue_operations.py:721
 #, python-format
 msgid "Cannot acknowledge unknown message: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:721
+#: backend/websocket/queue_operations.py:731
 #, python-format
 msgid "Message acknowledged by agent: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:734
+#: backend/websocket/queue_operations.py:744
 #, python-format
 msgid "Failed to mark message %(message_id)s as acknowledged: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:798
+#: backend/websocket/queue_operations.py:808
 #, python-format
 msgid "No acknowledgment received within %d seconds"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:810
+#: backend/websocket/queue_operations.py:820
 #, python-format
 msgid "Scheduled %d unacknowledged messages for retry"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:818
+#: backend/websocket/queue_operations.py:828
 #, python-format
 msgid "Error retrying unacknowledged messages: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:882
+#: backend/websocket/queue_operations.py:892
 #, python-format
 msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:898
+#: backend/websocket/queue_operations.py:908
 #, python-format
 msgid ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
 "%(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:916
+#: backend/websocket/queue_operations.py:926
 #, python-format
 msgid "Failed to mark message %(message_id)s as failed: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:938
+#: backend/websocket/queue_operations.py:948
 #, python-format
 msgid "Failed to deserialize message %(message_id)s: %(error)s"
 msgstr ""

@@ -226,7 +226,7 @@ def require_post_quantum(
         if restate:
             reasons.append(
                 _(
-                    "%d host(s) back up through restate-proxy with a restate older than 5.3.0.0, which offers no post-quantum key exchange. Their backups stop until restate is upgraded."
+                    "%d host(s) back up through restate-proxy with a restate older than 5.3.0.3, which offers no post-quantum key exchange. Their backups stop until restate is upgraded."
                 )
                 % restate
             )

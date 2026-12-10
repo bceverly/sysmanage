@@ -125,6 +125,16 @@ class QueueOperations:
         if hasattr(message_type, "value"):
             message_type = message_type.value
 
+        # ROADMAP 28.4: a message for a host is signed HERE, where it is
+        # queued, so a row that bypassed this code carries no signature and
+        # an agent holding command keys refuses it.
+        if direction == QueueDirection.OUTBOUND and host_id is not None:
+            from backend.security import command_keys  # noqa: PLC0415
+
+            message_data = command_keys.sign_envelope(
+                message_data, host_id, scheduled_at
+            )
+
         # Serialize message data
         serialized_data = json.dumps(message_data, default=str)
 

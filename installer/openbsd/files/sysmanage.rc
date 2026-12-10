@@ -64,34 +64,65 @@ sysmanage_pq_snippet() {
 }
 # END GENERATED POST-QUANTUM SNIPPET
 
+# sysmanage-nginx (nginx with OpenSSL 3.5, its own package): OpenBSD's own
+# nginx links LibreSSL, whose $ssl_curve is empty, and chroots to /var/www,
+# where the flag below is out of reach -- it can neither measure nor enforce
+# post-quantum (lab, OpenBSD 8.0, 2026-12-10).  Where sysmanage-nginx is
+# installed, the snippet is tested against and reloaded into IT.
+SM_NGINX_BIN=/usr/local/lib/sysmanage-nginx/sbin/nginx
+SM_NGINX_CONF=/etc/sysmanage-nginx/nginx.conf
+SM_NGINX_TAKEOVER=/usr/local/lib/sysmanage-nginx/libexec/takeover.sh
+
+sysmanage_nginx_test() {
+	if [ -x ${SM_NGINX_BIN} ]; then
+		${SM_NGINX_BIN} -t -q -c ${SM_NGINX_CONF} >/dev/null 2>&1
+	else
+		nginx -t >/dev/null 2>&1
+	fi
+}
+
+sysmanage_nginx_reload() {
+	local _svc=nginx
+	[ -x ${SM_NGINX_BIN} ] && _svc=sysmanage_nginx
+	rcctl check ${_svc} >/dev/null 2>&1 && rcctl reload ${_svc} >/dev/null 2>&1
+	return 0
+}
+
 sysmanage_pq_write() {
 	# Kept only if nginx accepts it; a missing certificate is not its fault.
 	local _f=/etc/sysmanage/nginx/agent-mtls-tls-group.conf
-	command -v nginx >/dev/null 2>&1 || return 0
+	[ -x ${SM_NGINX_BIN} ] || command -v nginx >/dev/null 2>&1 || return 0
 	install -d -m 0755 /etc/sysmanage/nginx
 	[ -f ${_f} ] && cp -p ${_f} ${_f}.prev
 	sysmanage_pq_snippet > ${_f}
-	if nginx -t >/dev/null 2>&1; then
+	if sysmanage_nginx_test; then
 		rm -f ${_f}.prev
-		rcctl check nginx >/dev/null 2>&1 && rcctl reload nginx >/dev/null 2>&1
-		return 0
-	fi
-	mv -f ${_f} ${_f}.try
-	if nginx -t >/dev/null 2>&1; then
-		# nginx rejects THIS file: put the previous copy back, if any.
-		rm -f ${_f}.try
-		[ -f ${_f}.prev ] && mv -f ${_f}.prev ${_f}
-		echo "WARNING: nginx rejected the post-quantum snippet; left out for now"
+		sysmanage_nginx_reload
 	else
-		mv -f ${_f}.try ${_f}
-		rm -f ${_f}.prev
+		mv -f ${_f} ${_f}.try
+		if sysmanage_nginx_test; then
+			# nginx rejects THIS file: put the previous copy back, if any.
+			rm -f ${_f}.try
+			[ -f ${_f}.prev ] && mv -f ${_f}.prev ${_f}
+			echo "WARNING: nginx rejected the post-quantum snippet; left out for now"
+		else
+			mv -f ${_f}.try ${_f}
+			rm -f ${_f}.prev
+		fi
+	fi
+	# sysmanage-nginx installed before this server, or before its
+	# certificate: it takes ports 80 and 443 now (a no-op once it has).
+	if [ -x ${SM_NGINX_TAKEOVER} ] && [ -f /etc/sysmanage/tls/server.crt ]; then
+		${SM_NGINX_TAKEOVER} start || true
 	fi
 	return 0
 }
 
 rc_pre() {
 	# Ensure required directories exist with correct permissions
-	install -d -m 0750 ${SYSMANAGE_DB_DIR}
+	# 0751: nginx's workers (www) must reach tls/post-quantum-required and
+	# the air-gap trees inside it; others still cannot list it.
+	install -d -m 0751 ${SYSMANAGE_DB_DIR}
 	install -d -m 0750 ${SYSMANAGE_LOG_DIR}
 	sysmanage_pq_write
 
@@ -117,8 +148,20 @@ rc_pre() {
 		return 1
 	fi
 
-	# Check if database is configured
-	if ! grep -q "postgresql://" ${SYSMANAGE_CONFIG} 2>/dev/null; then
+	# A config the old package's @sample copied into place: readable by
+	# everyone and holding the example's published secrets.  Tighten it,
+	# but never rewrite the secrets here -- on a live install they key MFA
+	# secrets and password hashes (see backend/config/install_secrets.py).
+	chmod 0600 ${SYSMANAGE_CONFIG}
+	if grep -q "CHANGE_ME" ${SYSMANAGE_CONFIG} 2>/dev/null; then
+		echo "WARNING: ${SYSMANAGE_CONFIG} still holds CHANGE_ME placeholders."
+		echo "Replace them (jwt_secret, password_salt, passwords) before exposing this server."
+	fi
+
+	# The database is the registry: block (or the older database: block);
+	# the config has never held a postgresql:// URL, so the old check here
+	# refused every start (lab 2026-12-10).
+	if ! grep -Eq "^(registry|database):" ${SYSMANAGE_CONFIG} 2>/dev/null; then
 		echo "WARNING: PostgreSQL database not configured in ${SYSMANAGE_CONFIG}"
 		echo "Please configure database connection before starting."
 		return 1

@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "Um einem dieser Hosts dennoch Post-Quanten-Schlüsselaustausch zu erlauben, setzen Sie security.post_quantum_in_fips: true in der Agentenkonfiguration dieses Hosts. Seine Verbindung liegt dann außerhalb der FIPS-Grenze, und sein Agent protokolliert bei jeder Verbindung eine Warnung.",
       "serverFipsHowTo": "Um es dennoch zu erlauben, setzen Sie security.post_quantum_in_fips: true in sysmanage.yaml und starten Sie SysManage neu. Verbindungen mit Post-Quanten-Schlüsselaustausch liegen dann außerhalb der FIPS-Grenze.",
       "serverFipsOverride": "Dieser Server läuft im FIPS-Modus, aber sysmanage.yaml setzt security.post_quantum_in_fips, daher ist Post-Quanten-Schlüsselaustausch hier erlaubt. ML-KEM ist noch in keinem nach FIPS 140-3 validierten Modul enthalten: Verbindungen, die ML-KEM verwenden, liegen außerhalb der FIPS-Grenze. Entfernen Sie die Einstellung, damit dieser Server ausschließlich im FIPS-Modus bleibt.",
-      "restateNotReady": "Diese Hosts sichern über restate-proxy mit einer restate-Version älter als 5.3.0.0, die keinen Post-Quanten-Schlüsselaustausch bietet. Solange klassische Verbindungen abgewiesen werden, stoppen ihre Backups, bis restate aktualisiert wird:",
+      "restateNotReady": "Diese Hosts sichern über restate-proxy mit einer restate-Version älter als 5.3.0.3, die keinen Post-Quanten-Schlüsselaustausch bietet. Solange klassische Verbindungen abgewiesen werden, stoppen ihre Backups, bis restate aktualisiert wird:",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "restate-Version nicht gemeldet"
     },

@@ -195,7 +195,7 @@ def test_hosts_not_ready_need_confirmation_and_are_listed(monkeypatch, admin):
 
 
 def test_old_restate_clients_need_confirmation_too(monkeypatch, admin):
-    """Hosts whose restate is older than 5.3.0.0 would have their backups
+    """Hosts whose restate is older than 5.3.0.3 would have their backups
     refused by a proxy that requires post-quantum (restate 5.3.0.0)."""
     summary = _summary()
     summary["hosts"]["restate_classical"] = 2

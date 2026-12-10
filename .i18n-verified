@@ -1455,6 +1455,7 @@ ar	34cd271cf15be25a	human Hand-translated (post-quantum refused connections), re
 ar	34d750f56f6e0c62	model
 ar	34e69ae93040f6c0	model
 ar	34e78891dc637a80	model
+ar	34e790ea554f041e	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	34f6bcb3ca355f50	model
 ar	34fce82fa35f1b15	model
 ar	35008e0c41042901	model
@@ -1500,6 +1501,7 @@ ar	365ef3d41a57c55c	model
 ar	366a16f1da4e2a16	model
 ar	367b54e4c1bfe471	model
 ar	368023d165e979f0	model
+ar	368176aea8c2a0d0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	36843edd30c6dc45	model
 ar	368640b8dabf92a3	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	36887c624ad36a04	model
@@ -1610,6 +1612,7 @@ ar	3a2d6cedb740389c	model
 ar	3a31d0bd6f8f333f	model
 ar	3a3fa704442c2c5b	model
 ar	3a4949a39c6f7a40	model
+ar	3a4fa981d0c5d755	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	3a5745371dcdd9bf	model
 ar	3a7e3c3370b31ea4	model
 ar	3a8eee3dbce7b0a3	model
@@ -1869,6 +1872,7 @@ ar	4433b1dceda9d841	model
 ar	4449e4c4c96c85c7	model
 ar	445da9aa19146452	model
 ar	446a2558a50dc56c	model
+ar	448b0474545277d1	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	44917fc99cd33a90	model
 ar	44a2c44686d4c15a	model
 ar	44a542cd5391e5cf	model
@@ -2600,6 +2604,7 @@ ar	6074ca57f2b55038	model
 ar	607e0ff338629438	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	608ed475a00b9ea6	model
 ar	60a75fdaeb7dac33	model (verified in sysmanage-professional-plus)
+ar	60ac28087155ed3b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	60b5cc100107be2b	model
 ar	60b63650e0dfdc8c	model
 ar	60d92a92899e2a02	model
@@ -3341,6 +3346,7 @@ ar	7b3182d7dce3eeaf	model
 ar	7b39413737411357	model
 ar	7b5f5ac09ad05a3b	model
 ar	7b65cd46018534ef	model
+ar	7b6d8efdc8fdb855	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ar	7b6e81967e135816	model
 ar	7b70a59adeebff4e	model
 ar	7b72936ca1543dcf	model
@@ -3547,6 +3553,7 @@ ar	8313f20bddfda8bb	model
 ar	8323fb0f10259a49	model
 ar	8332b95b29295747	model
 ar	834a3a0f0166ea93	model
+ar	834d1481e3ab5d2b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	83510c59b230166f	model
 ar	836b8aadf6378334	model
 ar	83705a460b9bf243	model
@@ -4382,8 +4389,10 @@ ar	a19069021824a13e	model
 ar	a19647f5407a019c	model
 ar	a19ff1ee712ac51b	model
 ar	a1a0516686b32c68	model
+ar	a1a7a008ba89aaa3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	a1b23a495af51482	model
 ar	a1bd7bfe31df048a	model
+ar	a1be65afb9b54105	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	a1d2345be3bf004a	model
 ar	a1e734b738d3ecfc	model
 ar	a1f010d4062ca965	model
@@ -5333,6 +5342,7 @@ ar	c5305f1267ba0c79	model
 ar	c54148d3ec09e0fa	model
 ar	c5422a3c6befa066	model
 ar	c54d9fa29ca14e3b	model
+ar	c55476da20ec4e38	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	c56837a932f33cf1	model
 ar	c56e12ff4d362470	model
 ar	c57225c0d0690e90	model
@@ -5517,6 +5527,7 @@ ar	cb6ccd707fc3f7ac	model
 ar	cb77c1514824c6f3	model
 ar	cb78a7d1d35828b6	model
 ar	cb806c87273942a0	model
+ar	cb8887d4aae3500b	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ar	cb8f6666467f6674	model
 ar	cb96956f50e10e22	model
 ar	cb9d771c082a4ec7	human clock offset = clock deviation/skew; this is the correct technical term
@@ -6267,6 +6278,7 @@ ar	e74c02723a63369e	model
 ar	e74f3c47185d8a51	model
 ar	e756955d44f95893	model (verified in sysmanage-docs)
 ar	e75ec4ce565afc4a	model
+ar	e7611d4fdf9d11f9	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ar	e762d3ef024ee530	human Hand-translated (clone to a virtual machine), reviewed
 ar	e764810337e35c44	model
 ar	e7787fb4810328c2	model
@@ -8756,6 +8768,7 @@ de	440c896366890c8f	model
 de	440d8f53403f8473	model
 de	442786472c056c9e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 de	4432c3437e9fec3a	model
+de	443d0929d630c1a0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	444bceeb8d3e6bb6	model
 de	444c15c72257a1fa	model
 de	4460d1df3a5f53ca	model
@@ -9871,6 +9884,7 @@ de	6f914e95458075e5	model
 de	6fa7f45ef385a27a	model
 de	6fc0426b9e6004ef	model
 de	6fc3f1d0057cd893	model
+de	6fcb787727729af7	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	6fd3515335125f11	model
 de	6fe0b404ec86cd99	model
 de	6fef912ee87b0777	model
@@ -9974,6 +9988,7 @@ de	7300ab402d4ae349	model
 de	730858d2ca9fb34a	model
 de	73129bd55fbb4fa4	model
 de	731fb43f06fb5966	model
+de	73237ef48d6e50cf	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	7324079ff3649fb7	model
 de	7327a98a29168e1c	model (verified in sysmanage-docs)
 de	7339605065e3d651	model
@@ -10096,6 +10111,7 @@ de	77f1de1e9baf437b	model
 de	77f42f1db001f98e	model
 de	7802ac0284289100	model
 de	78060e194b65d2d1	model
+de	7807405b5647cebc	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	7811764ba95f0615	model
 de	782f0c8bff4aacaa	model
 de	7832d6c8c7fb6e36	model
@@ -10384,6 +10400,7 @@ de	82e07f2b807c74e3	model
 de	82f2556984ee77b2	model
 de	8301d6868bb4d469	model
 de	83071c02d121f28f	model
+de	8325a8b2aae938e3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	8326637a773f3601	model
 de	8329975fcfe43718	model
 de	832e291e7f3092f9	model
@@ -10442,6 +10459,7 @@ de	84df2298d6ed8bba	model
 de	84e564eadb9d21c3	model
 de	84ee208c8bf9b794	model
 de	84f010b6ec3e3f40	model
+de	84f2b2913aeebc63	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 de	84f5365670af9c9a	model
 de	84fa79f6de7ea439	model
 de	8509b9d920d3a55c	model
@@ -11023,6 +11041,7 @@ de	9924c5b26ec66364	model
 de	992e05317f656899	model
 de	9942d626238af2d3	model
 de	99495fad50ae6994	model
+de	995bcce5ff44b517	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	996e418e1bddd5b8	model
 de	9978407b693df8ae	model
 de	9979613c7d3fbae3	model
@@ -11414,6 +11433,7 @@ de	a92c652c83ec6223	model
 de	a932c1e87bd63b34	model
 de	a935d7613f97d034	model
 de	a93714d25a5b2989	human Hand-translated (clone to a virtual machine), reviewed
+de	a946b10b66697d5b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	a9496b1f86a4b65e	model
 de	a94f83f23625e444	model
 de	a951e9b9eee2a877	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -12345,6 +12365,7 @@ de	ca3c7102f4c2efe4	human hand-reviewed 2026-10-10; the 8b judge disagreed (know
 de	ca3ed31a959f39e2	model
 de	ca4b4792ba3754f2	model
 de	ca523d8d0e321760	model
+de	ca562537e76fe231	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 de	ca578e59b89ca8ee	model
 de	ca7d6422ca72949d	model
 de	ca81700949c186a1	model
@@ -13210,6 +13231,7 @@ de	eb22a00b1e7a7c76	model
 de	eb23ac2af8733045	model
 de	eb2c757b11fa8c24	model
 de	eb3415deedb10840	model
+de	eb450707b0e3c911	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	eb55a2ca275a5eb8	model
 de	eb5c3bb4ac26abf4	model
 de	eb614ee1d2180862	model
@@ -13396,6 +13418,7 @@ de	f2be87bb695948ef	model
 de	f2c856198fbc1e31	model
 de	f2ccd6186486e457	model
 de	f2d77cf0b9b04229	model (verified in sysmanage-docs)
+de	f2db2100274038f3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	f2e465251e9f5e9d	model
 de	f2ee895aef06ce32	model
 de	f2f65293fb40f42f	model
@@ -13730,6 +13753,7 @@ de	ff7b2e8319ccab7b	model
 de	ff7ecc378e6f6c8e	model
 de	ff7f62e54f8e90a5	model
 de	ff876a6a77e3879f	model
+de	ff9594d49b0df539	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	ff99191683026e7c	model
 de	ff9d02b820013699	model
 de	ffa11278f14f1946	model
@@ -13913,6 +13937,7 @@ es	05d3562c6680cdf9	model
 es	05ed201e70d78cb9	model
 es	05ee8169fdeee10e	model
 es	06052ccda9738b4c	model
+es	0611c88c122c0ab6	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	06141469aa37fd37	model
 es	0622a9c2842bc043	model
 es	062cfa0b6a5fb780	model
@@ -14086,6 +14111,7 @@ es	0b97444305876231	model
 es	0bb31231c1ef2cbc	model
 es	0bbc3a8558d62584	model
 es	0bbcdcd7cebc5b64	model
+es	0bc0291b0dac13e3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	0bca3841375a55b1	model
 es	0bcb771ef30b8b86	model
 es	0bcb8f11e4867006	model
@@ -14245,6 +14271,7 @@ es	1150e70e783da5b9	model
 es	1155396e8123944e	model
 es	115622389b576180	model
 es	115695eef29cdb8d	model
+es	11660e426406a793	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	11750d249ef130d5	model
 es	1177da58ea58eebb	model
 es	11832db20eb55701	model
@@ -15762,6 +15789,7 @@ es	4ce0b65f6f4f67e7	model
 es	4ce143a8543fd1fe	model
 es	4d0af2233f762433	model
 es	4d194338e5c92294	model
+es	4d1c54f4f14e2aff	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	4d1e96c4a4b05177	model
 es	4d1f0c0efc6e6e86	model (verified in sysmanage-docs)
 es	4d22f94c381d4f3c	model
@@ -15790,6 +15818,7 @@ es	4db163375e11d7f0	model
 es	4dd36eb4c91e206a	model
 es	4ddb5b3f05b99c14	model
 es	4de903128db40c7f	model
+es	4dea4c724bbe66b4	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	4df07855f46baa05	model
 es	4df287bfe6e6ae64	model
 es	4df2cd325aaf8d1f	model
@@ -16328,6 +16357,7 @@ es	616b79cd25e652da	model
 es	617be92ace8d7965	model
 es	6182bfbe54afa78b	model
 es	618753c5d896886e	model
+es	6189d8f2a13e3937	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	6197e2512985fde6	model
 es	619a191d84473d1f	model
 es	619d6c2f77645887	model
@@ -16954,6 +16984,7 @@ es	77c46ea94dc7c52f	model
 es	77ccb4b3b7693b4d	model
 es	77d4c07d62da20af	model
 es	77d903c24618bc38	model
+es	77e57f7614188d56	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	77e6d56c41cf4108	model
 es	77f88d207291b66c	model
 es	77f9cd295bf28d37	model
@@ -17106,6 +17137,7 @@ es	7ce32510ca1530b7	model
 es	7ce80d79f56a9f67	model
 es	7cf9ab493db95463	model
 es	7cfb25515f3e8e4e	model
+es	7d31742b5cba8620	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	7d33d7b2044c9280	model (verified in sysmanage-docs)
 es	7d394d50effd54fa	model
 es	7d4405dccb8dc2b4	model
@@ -17457,6 +17489,7 @@ es	8acc662cb3425e1e	model
 es	8ae428b1807aa398	model
 es	8af94923fad09db1	model
 es	8afb31988b58bede	model
+es	8afe5a6bff4e91b2	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	8b0bd570a7f0854e	model
 es	8b14c9d76ea8762c	model
 es	8b432126aec762aa	model
@@ -19770,6 +19803,7 @@ es	e1ce8023090626b1	model
 es	e1ddb0bb2d90f018	model
 es	e1dde8d29241370b	model
 es	e20302e50d28c43b	model
+es	e2084ac9ed9cfb0c	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 es	e20a0dcea36cc5ba	model
 es	e217bacef41df9b8	model
 es	e2356233b3180b9a	model
@@ -20333,6 +20367,7 @@ es	f62a46449bac4e1f	model
 es	f63236ce1d8aa873	model
 es	f6424fbc913a41b4	model
 es	f6479a43e55fb26d	model
+es	f647a92a034da293	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 es	f6487bf6511e2013	model
 es	f6504149f7f8b28e	model
 es	f6651f20f13c9e4e	model
@@ -20489,6 +20524,7 @@ es	fbd719391b946944	model
 es	fbd7e1a9c8e185f6	model
 es	fbd890c7ca095e46	model
 es	fbec198449d739e0	model
+es	fbedaab42b1f4f83	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 es	fbf4ce6f5bc6e113	model
 es	fbfe9939abfcde78	model
 es	fbfec07ce926767b	model
@@ -21051,6 +21087,7 @@ fr	10f3aa3022c94b58	model
 fr	10f621e7da3b58a7	model
 fr	10f62cdd4ceb1ae3	model
 fr	10f9969b9b9986c9	model
+fr	1106ce77a5a3e3c5	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	1112fbda5244b03e	model
 fr	1113b881302e3feb	model
 fr	111f7f156e25b430	model
@@ -21541,6 +21578,7 @@ fr	23298279ae89cf92	model
 fr	232d001d1daac49c	model
 fr	23313c0ec46f4d56	model
 fr	233bbafc508df3c9	model
+fr	233e8815d3b54116	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	2342449da5a95cd7	model
 fr	23464e5dbe6ae068	model
 fr	2349b1fc58037c30	model
@@ -22204,6 +22242,7 @@ fr	3b9094abf8efda7d	model
 fr	3b93ccb19bb3b789	model
 fr	3b982885c0a1cde4	model
 fr	3ba0180df4090c61	model
+fr	3bb2184c502b96a8	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	3bc3ab44d176d92d	model
 fr	3bd16b93da3e1b47	model
 fr	3bd3074890e3308f	model
@@ -22417,6 +22456,7 @@ fr	43565a0774cd7961	model
 fr	43574cd25d60ed23	model
 fr	43598933834eb9e8	model
 fr	4366dc18c49f0c67	model
+fr	436c8fc4e94e8a63	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	4375045e150d77c9	model
 fr	4375d1b5d2db3587	model
 fr	4377ba4a9ac9dda7	model
@@ -22762,6 +22802,7 @@ fr	4f877289904a8201	model
 fr	4f9d46bff15a9294	model
 fr	4faad77dac45a163	model
 fr	4fb49c8e1fd114bc	model
+fr	4fb602947347d119	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	4fbd5952ece33880	model
 fr	4fbee388fda80994	model
 fr	4fc2fdb111058970	model
@@ -22927,6 +22968,7 @@ fr	5619f999a9b268fe	model
 fr	561a5f821fa9c290	model
 fr	561ae614c668c8aa	model
 fr	561af1e1e54582d8	model
+fr	5620e3ac3ae7671c	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	562ede582ef806ac	model
 fr	562fbea67f8c73e1	model
 fr	5647786b601f4c9d	model
@@ -23601,6 +23643,7 @@ fr	6e38768beadab5c0	model
 fr	6e4d740e8ef30c4c	model
 fr	6e4f73c30c7613c2	model
 fr	6e62fa06da3e44df	model
+fr	6e6889db3ed31f4d	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	6e6ee19da907b2ce	model
 fr	6e83a90d21db07d2	model
 fr	6e86b35669c73a3d	model
@@ -23628,6 +23671,7 @@ fr	6f3d65c75040d93a	model
 fr	6f3f99acafbf0b59	model
 fr	6f5cd4da838d1b71	model
 fr	6f5f1d86aee7df8e	model
+fr	6f7a06b65d951ead	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	6f8772a1eb896419	model
 fr	6f8eaed0b298cd50	human hand-translated by Claude, reviewed against the English (2026-11-13)
 fr	6f93c26cc5413d3f	model
@@ -23755,6 +23799,7 @@ fr	73f4c0e9906b0b13	model
 fr	73f8034d89c48a55	model
 fr	740caf7f13f0d916	model
 fr	7420fab4eb2bdfcf	model
+fr	7424b843b26c0ed0	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 fr	742d9b688f7a6b7e	model
 fr	7431945fb35f2d59	model
 fr	7434f9c4884da608	model
@@ -23808,6 +23853,7 @@ fr	75fef4bf02b0b451	model
 fr	760c64419156ee80	model
 fr	7610b6fb8eb248e7	model
 fr	76134b4800f4e0bc	model
+fr	761ed1857e40b7e1	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	7630486d38050bbc	model
 fr	7648a3351398fea6	model
 fr	764f30b10d2638e5	model
@@ -24606,6 +24652,7 @@ fr	955b2b6219bdc271	model
 fr	955c0e4db777999c	model
 fr	955e45db4c0384b0	model
 fr	9582fa8b2623a1ca	model
+fr	95897d43209bf9be	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 fr	95a3f526ca68ea67	model
 fr	95abdc2d57509de1	model
 fr	95bcbf03160b8408	model
@@ -25912,6 +25959,7 @@ fr	c77fc7e75a0928cc	model
 fr	c77fcd1b68bf68d6	model
 fr	c780af542210b8aa	model
 fr	c7819d062e8a792d	model
+fr	c78aa0fdc98b2910	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 fr	c7a095d5f717aa26	model
 fr	c7a54da1caf372c4	model
 fr	c7b9827e46c98f04	model
@@ -28188,6 +28236,7 @@ hi	1b33a3535774ff23	human 'space that can be freed': the column of disk space a 
 hi	1b3917200c0e6a13	model
 hi	1b51e55c17b60da7	model
 hi	1b555b448c631f18	model
+hi	1b582f5ce051d620	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	1b59e26dc677fadf	model
 hi	1b60d09f736cf4d2	model
 hi	1b62fa82dd3be1ea	model
@@ -28394,6 +28443,7 @@ hi	22e910dddb13e80c	model
 hi	22ee4c00e3109b47	model
 hi	22ef4f4b162d3aef	model
 hi	22ffb80edd2af0b4	model
+hi	231e5333e82a238f	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 hi	2323c6b199a4849b	model
 hi	23366d6517e6f832	model
 hi	2338703e6412df3f	model
@@ -30316,6 +30366,7 @@ hi	6adae84511a753b0	model (verified in sysmanage-professional-plus)
 hi	6add86031edba4a3	model
 hi	6ae0027735bf88ef	model
 hi	6af45884e7cc4b14	model
+hi	6af766e770c9614b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	6b03278535ec57a7	model
 hi	6b0b937dff71a336	model
 hi	6b266080aa808da1	model
@@ -30565,6 +30616,7 @@ hi	7469e1ec2ccda579	model
 hi	746a44e45ceda827	model
 hi	746ac73659c508f8	model
 hi	74971deff1479a13	model
+hi	749bd0815a5dd312	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	74a224938daf7132	model
 hi	74aeed957cf902cd	model
 hi	74b2994e7acabf8a	model
@@ -30838,6 +30890,7 @@ hi	7e47ef4f9f3cc73b	model
 hi	7e4a7ee952d9ac3c	model
 hi	7e6e5612a1f4b44d	model
 hi	7e71326f60c3d4b8	model
+hi	7e7246208e73601c	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	7e783a1fb96fd5c1	model
 hi	7e895190e1a12713	model
 hi	7e9c0ad28c963f4f	model
@@ -30989,6 +31042,7 @@ hi	840db23a377f2cb5	model
 hi	840fa5486ec6f013	model
 hi	84111ab27c21149e	model
 hi	841c3c56a416dbad	model
+hi	842e4ef0fc4d4fae	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	842e7014445bd192	model
 hi	8434b9c52ebbb1a5	model
 hi	8437fd245204b993	model
@@ -31168,6 +31222,7 @@ hi	8a06e11abac53960	model
 hi	8a15a5ba0845f85a	model
 hi	8a191e292d2b01b7	model
 hi	8a1bfdc8a39d7032	model
+hi	8a32ea1a2cc7124d	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	8a35f9233744b313	model
 hi	8a3972ecda84d8b2	model
 hi	8a4256196fcf8822	model
@@ -31375,6 +31430,7 @@ hi	91ada3c47fefce4c	model
 hi	91b99f78baeec4ec	model
 hi	91c24306ddf27d61	model
 hi	91c4132b562852cb	model
+hi	91c55e238d117cd4	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 hi	91f3a184a3c89dc5	model
 hi	91f653b4ff752d12	model
 hi	91fe8cd2ea7e6c2f	model
@@ -31992,6 +32048,7 @@ hi	a938a4991508e19f	model
 hi	a93a067bf8a734d4	model
 hi	a94f03a32e1d79ba	model
 hi	a952f2d3eb96fecd	model
+hi	a957e946e260f938	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	a958ea3ce213af2a	model
 hi	a95b0410cde65179	model
 hi	a968c6f349226c4b	model
@@ -32505,7 +32562,9 @@ hi	bce27d8a8deffde3	model
 hi	bcf506d97a77a8e8	model
 hi	bd0ce00fd64dc473	model
 hi	bd1523e52344249e	model
+hi	bd1707579d58fd44	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	bd316b3a6ccd1126	model
+hi	bd464502d19e1952	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	bd55a49b5952a750	model
 hi	bd5b60573004adbf	model
 hi	bd60e50801e7ee97	model
@@ -33562,6 +33621,7 @@ hi	e363cf8545490083	model
 hi	e36b0736d81fdfb8	model
 hi	e3a31dfe87e21b41	model
 hi	e3ace55827dfca85	model
+hi	e3adfc27a9a60783	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 hi	e3c02165488759bf	model
 hi	e3c7f531662738a8	model
 hi	e3c9f6c037d5e095	model
@@ -35334,6 +35394,7 @@ it	2485de990c9c7df2	model
 it	2489a2bccd2354e1	model
 it	249135aef225d255	model
 it	249e124a5afbdf29	model
+it	24a74ed3e4758e53	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	24a8e30091fb0431	model
 it	24b6d561b3f826dd	model
 it	24cc7b98d4ff99ce	model
@@ -35456,6 +35517,7 @@ it	28a7eaf4f3bb29f4	model
 it	28aac3c1c43115cf	model
 it	28d1354a1cec7c6d	model
 it	28da8e33aede1048	model
+it	28db5037dc47f285	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	28e4d8ddc92b37a5	model
 it	28ea14a0bfbd886d	model
 it	290c25e02cdba8a5	model
@@ -35825,6 +35887,7 @@ it	3664bacd44a9536e	model
 it	366ad4fbf879b115	model
 it	367e713ed9c3bbcc	model
 it	367fca32095d86bb	model
+it	3697fba7ff15c0b0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	36a209dd3b632480	model
 it	36a42a09cbda6942	model
 it	36b4149d8df911b0	model
@@ -35890,6 +35953,7 @@ it	38cdc598e87fe175	model
 it	38cdd973461ae9e0	model
 it	38d9176fe9d78757	model
 it	38e04bf5ffbb9362	model
+it	38ea918e9d7ba323	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	38f27a63ec1480b5	model
 it	3900f571d7d5d0fb	model
 it	390ebec7fdb63d65	model
@@ -36199,6 +36263,7 @@ it	43ef2f0dc58d199f	model
 it	440acd0d362d2e86	model
 it	44141d2402a8206a	model
 it	441b3a3030b5838d	model
+it	441dae2159f8dc44	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 it	4426f2e0d415c70b	model
 it	443c37c6138a7aed	model
 it	443ce1055b153be9	model
@@ -36222,6 +36287,7 @@ it	44c46a9f8138dd65	model
 it	44cb5f7cfb4ecdec	model
 it	44d539961c1c5ef7	model
 it	44db8d793419c89d	model
+it	44e0dafa2eca188f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	44e8fbe7fe6ec58c	model
 it	44e99f74dc1debc3	model
 it	44f36ba9cdce3d4d	model
@@ -37235,6 +37301,7 @@ it	6c042fdaca43d214	model
 it	6c0966dc6386fc35	model
 it	6c1d0c5c6a009664	model
 it	6c279d8dd087fa7d	model
+it	6c3408d46559f3f5	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	6c3b9ff6101b9ee7	model
 it	6c4e563dd3026503	model
 it	6c50378667cb4289	model
@@ -37352,6 +37419,7 @@ it	6fe3ec52d2b576af	model
 it	6feaa84efe5d6cb7	model
 it	7000290bee860792	model
 it	70056a1c6afcfc84	model
+it	7007c28f3d9a6b35	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	701cbfc596edbe5e	model
 it	701fc605daeb589e	model
 it	70217b50e92a8244	model
@@ -37948,6 +38016,7 @@ it	86bf083df2657af9	model
 it	86db7d8591aa1b95	model
 it	86eb5e53788e9821	model
 it	870f1e22cc33f876	model
+it	87251dcc7da6d3d3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	875128b88fd24c49	model
 it	875322cd66e1b645	model
 it	8759fc793137e9fc	model
@@ -39287,6 +39356,7 @@ it	b76add683fc16479	model
 it	b76c3d578b337a2d	model
 it	b76c90a7e7f929d1	model
 it	b76e2039eed53ce0	model
+it	b770cf501775183d	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 it	b773080124165b28	model
 it	b77bc043914afaac	model
 it	b788a50e0ef53070	model
@@ -39716,6 +39786,7 @@ it	c8119e0127ba413c	model
 it	c8322b2e283389e0	model
 it	c832aeebf2ba1c16	model
 it	c83b2abcdce15691	model
+it	c83fe5e6a98e65c0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	c84035bcffba966a	model
 it	c846e5322bda6356	model
 it	c85585e5ba9895dd	model
@@ -40394,6 +40465,7 @@ it	e20d6eb795fd32e9	model
 it	e20e35791390e0af	model
 it	e212acf3faba0fd2	model
 it	e2183502a889cee5	model
+it	e22df16042c8639c	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	e22dfc474138c8d6	model
 it	e23a83ba3a7d9aca	model
 it	e240f6f921008285	model
@@ -41455,6 +41527,7 @@ ja	099e19cba65911fe	model
 ja	099fc5016360238d	model
 ja	09b4b6e5a7467af1	model
 ja	09b759581bcccea0	model
+ja	09c7eb82fee47997	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	09ce2fca6f972b09	model
 ja	09e86aec57c4046c	model
 ja	09f92bd8edb5fd9e	model
@@ -44347,6 +44420,7 @@ ja	785c872656200b45	model
 ja	785dd46b076db8e9	model
 ja	785de5d086b82e34	model
 ja	785f8a6cee91e3cb	model
+ja	786056a7d497d2a3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	786f826cc8872dae	model
 ja	7878a74b8998ca99	model
 ja	787dcc695a35bd29	model
@@ -45370,6 +45444,7 @@ ja	9cba9e19e9e25239	model
 ja	9ccbab229cfe1044	model
 ja	9cd4ba7a47a33e3c	model
 ja	9cda1e8e5781fd09	model
+ja	9ce925cff4be6cf2	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	9ceca59cfce9e491	model
 ja	9d048a8f8bbb3663	model
 ja	9d2f5523c6766a9e	model
@@ -45805,6 +45880,7 @@ ja	ad2ea8994bb742bd	model
 ja	ad3dc5701668165e	model
 ja	ad4ebdbbc13d0d91	model
 ja	ad5f3625ad310826	model
+ja	ad6b1416e0ff500e	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	ad6e62dd2f39469d	model
 ja	ad70563031d09f85	model
 ja	ad765e722c4789d1	model
@@ -45815,6 +45891,7 @@ ja	ad95570b60be0d71	model (verified in sysmanage-agent)
 ja	ada4dd37db83e955	model
 ja	ada7964a03d103e4	model
 ja	adab3ccef0dfed52	model
+ja	adbb4c54010e47c9	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ja	adbd4be5fefc1a03	model
 ja	adc85170e32943f1	model
 ja	adcbc01c868f3c71	model
@@ -46268,6 +46345,7 @@ ja	be1df4eb100fb736	model
 ja	be27ea54ee11cabe	model
 ja	be2c844eb929fd60	model
 ja	be3538f02ba5be8d	model
+ja	be3e1dc7d6735742	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	be498410d3b9d4b9	model
 ja	be4bf6384eea0395	model
 ja	be58cd1c44ec0dd5	model
@@ -46291,6 +46369,7 @@ ja	bef9a6983574736a	model
 ja	befa5cbdac7fec4b	model
 ja	befd18d21647f3cc	model
 ja	bf191002998a1f76	model
+ja	bf1b626fd66330ea	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	bf2f195a36a262d0	model
 ja	bf41c0b3ef3b221d	model
 ja	bf4f0d636260be56	model
@@ -46634,6 +46713,7 @@ ja	cbf1b43266e4ebc4	model
 ja	cbf39dc01ec65965	model
 ja	cbf43bfc8204dc9b	model
 ja	cbf6642ae2c0633a	model
+ja	cbfa7441a6b6f033	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	cbfb0a819cb48db9	model
 ja	cbfbc7df66e78fec	model
 ja	cc005659f6a74a03	model
@@ -47121,6 +47201,7 @@ ja	dd926ef0bafeee59	model
 ja	dda37e66a75f182a	model
 ja	dda6740e544bc811	model
 ja	dda76e9741ae31e4	model
+ja	dda78ccaa361811a	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ja	ddb362a7b9482f0e	model (verified in sysmanage-professional-plus)
 ja	ddb38f618b9aee6e	model
 ja	ddc13826854314d0	model
@@ -47136,6 +47217,7 @@ ja	ddf476694073e511	model
 ja	ddf7949d2552ff3c	model
 ja	ddf946b861a66173	model
 ja	de00c012ffa2445e	model
+ja	de07d0e4470eae8f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	de0ff89650535086	model
 ja	de1bf09c53ec8d9b	model
 ja	de25f9c29541ab4f	model
@@ -47938,6 +48020,7 @@ ja	fb48f1e4bee62612	model
 ja	fb49eba38efb83a6	model
 ja	fb51320042ba7944	model
 ja	fb6d487c24b29f1d	model
+ja	fb8d26ac13b06f24	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	fb9c280778b8846a	model
 ja	fbaaed8888dd7182	model
 ja	fbb645d7a2768de0	model
@@ -48002,6 +48085,7 @@ ja	fe050d1590d1caf1	model
 ja	fe22add25a244940	model
 ja	fe28210b6bff6d7f	model
 ja	fe29686afca0c6c2	model
+ja	fe346ac2e46de9f2	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	fe537e1a7271be0a	model
 ja	fe59d7d17f0a4072	model
 ja	fe5d699061d12a46	model
@@ -49077,6 +49161,7 @@ ko	257d30ae71ccda9c	model
 ko	25865b3ab29a030c	model
 ko	259251f0271c3a70	model
 ko	259e873b9008c16b	model
+ko	25b50c29ef05e37a	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	25c4c379cdc1f723	model
 ko	25cab0a2ea777b74	model
 ko	25ccee14044f6f11	model
@@ -49282,6 +49367,7 @@ ko	2cf6607fbd73caaa	model
 ko	2d0f4f4546ee5023	model
 ko	2d180fb84906babf	model (verified in sysmanage-docs)
 ko	2d19337f1ffa9448	model
+ko	2d25f59c6ea15bef	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	2d277053ddf39e7a	model
 ko	2d2839b495a451f9	model
 ko	2d2df18e189c09d4	model
@@ -49427,6 +49513,7 @@ ko	326db01e47336860	model
 ko	326e2cc4fc83428c	model
 ko	3275a93a5cfe3a1a	model
 ko	3280cf3d05c4f625	model
+ko	3280dd2840cbce48	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	3281f06db89e1bea	model
 ko	329a4d895c5d26a3	model
 ko	32b8f9d537f6cf9a	model
@@ -49740,6 +49827,7 @@ ko	3e84bc6eae6e381b	model
 ko	3e910d136a817ea7	model
 ko	3e9576b30b204f16	model
 ko	3e98bb8a40595e1f	model
+ko	3ea618dd93aa6730	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ko	3eb373906d7dd57b	model
 ko	3eb967d069249ac2	model
 ko	3ebb8b6abf05b214	model
@@ -49809,6 +49897,7 @@ ko	40e7485edda30576	model
 ko	40e9cffd303aaad6	model
 ko	40ef80908580e2ea	model
 ko	40efb6ca0db68257	model
+ko	40f2ece35e7df34f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	410671d4c3961e29	model
 ko	410afe5bb5ab7acf	model
 ko	412171160543172f	model
@@ -50359,6 +50448,7 @@ ko	55eae2d22a0e00de	model
 ko	55fc930d4a5aa8ad	model
 ko	56029159418d5c07	model
 ko	560520ffad6d6737	model
+ko	561096ba84c453c9	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	56224c44fccef47e	model
 ko	5622af7ea4fa9d73	model
 ko	562640d1f13a9e2d	model
@@ -51250,6 +51340,7 @@ ko	768d0d5e0dd75221	model
 ko	7691ac73f7ea166b	model
 ko	76945b6bfcf891b3	model
 ko	76a3962c256228b1	model
+ko	76a7d9292e6bd3bb	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	76aed93ad3340832	model
 ko	76b37fa36c35d9d6	model
 ko	76b91764c3af7947	model
@@ -52776,6 +52867,7 @@ ko	b110d8e6d7e4aa4f	model
 ko	b111fb5988c5384d	model
 ko	b1148365e5929aa1	model
 ko	b1164a286a35486a	model
+ko	b116af35ff0f99f9	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	b11b2d4d8b904ead	model
 ko	b124b3ff1c8fa44a	model
 ko	b12e2b070edea8e6	model
@@ -53177,6 +53269,7 @@ ko	bf702b663215ffb2	model
 ko	bf80cc0906505b48	model
 ko	bf8ca36fc44d366f	model
 ko	bf906a2afaac9bc9	model
+ko	bf9b037ff883208d	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	bf9c0110f4c8ab65	model
 ko	bfa16cbf16d49e5f	model
 ko	bfadcb676689ac03	model
@@ -53573,6 +53666,7 @@ ko	cdec05fa18d7f581	model
 ko	cdf5a1dc9442420b	model
 ko	cdfc9817d6f45e83	model
 ko	ce0b2af84aa0e776	model
+ko	ce1bfa9b571dd3d5	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	ce239e17c3ebcc2f	model
 ko	ce2621558ba395e4	model
 ko	ce2daf1710f5e00c	model
@@ -53908,6 +54002,7 @@ ko	da8e219b3eb0c474	model
 ko	da8fc48df3cb3a9e	model
 ko	daaa612d57f107a2	model
 ko	daaa6a04907978c5	model
+ko	dabdc7873bcf7496	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ko	dac6319f2f88f3c5	model
 ko	daca6271b084d6d9	model
 ko	dad1119ceb106c0d	model
@@ -54738,6 +54833,7 @@ ko	fa5e0d0733acd406	model
 ko	fa634365073b34bf	model
 ko	fa6b6edd6b5f68df	model
 ko	fa7b3dd3a3800075	model
+ko	fa8c56ce4bde909b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	fa90f76ecf63073b	model
 ko	faa0bf03c995f469	model
 ko	fab90ce262d494dc	model
@@ -55367,6 +55463,7 @@ nl	12d2e350be1029b7	model
 nl	12d91dcda5af6965	model
 nl	12d9405cbfee36fe	model
 nl	12dbb83d2a295490	model
+nl	12dc2c0986def9a7	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 nl	12e92098cff04315	model
 nl	130a9bcad2975d5e	model
 nl	13170e27dfa26021	model
@@ -55936,6 +56033,7 @@ nl	28d1d058118f59da	model
 nl	28db23815fab4af3	model
 nl	28dbf0df659a55de	model
 nl	28e61008dddff74b	model
+nl	28ecccbd481485bd	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	290dc254382c7f0d	model
 nl	29259bbf9e2f1b43	model
 nl	2937519e5928c0f8	model
@@ -57530,6 +57628,7 @@ nl	6510392e60bed759	model
 nl	6512d8338a66c466	model
 nl	6517bdb0e58e7711	model
 nl	65220ec8ea7fae7f	model
+nl	652323bcc67a5dbb	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	65274728b2053617	model
 nl	652c6205bf33c9ad	model
 nl	652e011e6b51205a	model
@@ -57884,6 +57983,7 @@ nl	72f435b7b60d10b1	model
 nl	7300f7956ce318b8	model
 nl	7307eaf34c5ec1bc	model
 nl	7314812ea582a827	model
+nl	7322e4b9b490fda4	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	732aa765cc41135e	model
 nl	733c34ba73c674d2	model
 nl	7342d6e874511374	model
@@ -58229,6 +58329,7 @@ nl	7f8099a8c1d360d7	human Hand-translated (clone to a virtual machine), reviewed
 nl	7f85384350f6ff9f	human hand-translated by Claude, reviewed against the English (2026-11-13)
 nl	7f8ba7cf524db668	model
 nl	7fa61c72bffd26bb	model
+nl	7fa8d5115bdc9f1f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	7fb8a6c7df09d388	model
 nl	7fbc53b9f2a469ff	model
 nl	7fbf6d51790e9ae8	model
@@ -58873,6 +58974,7 @@ nl	97d39fc06413671d	model
 nl	97d44facbd3be31b	model
 nl	97e480740cec76f3	model
 nl	97e607ab3e699f68	model
+nl	97e83544bac72881	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 nl	97f2b0fbe23cae61	model
 nl	97f4c3157e8b79ff	model
 nl	980030a97d2a780f	model
@@ -60063,6 +60165,7 @@ nl	c34e95a822f04b84	model
 nl	c359bb19fb400e48	model
 nl	c36b14feee91edc0	model
 nl	c36f72d937a3445d	model
+nl	c3715a347de8525a	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	c371651045d24715	model
 nl	c384fe9559ec24b6	model
 nl	c3854997d3359c33	model
@@ -60202,6 +60305,7 @@ nl	c874fa2e2f872639	model
 nl	c8803ed553bf1288	model
 nl	c8908afa4d0dfdd1	model
 nl	c8b7098057a7b41d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+nl	c8b7dbbfe6d15b96	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	c8b84337cc537a43	model
 nl	c8cb0997579c4596	model
 nl	c8d671be67b43a54	model
@@ -60734,6 +60838,7 @@ nl	dbf59bbf08d8ce7b	model
 nl	dbf5c6f97767cb57	model
 nl	dbf96091f56dae19	model
 nl	dbfffa3cc29b1ae5	model
+nl	dc04669fe97e1da3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	dc125f6bc47a5241	model
 nl	dc15bff96cff6b2b	model
 nl	dc162cd9d008a0e6	model
@@ -60926,6 +61031,7 @@ nl	e1cee9afa76bb80e	model
 nl	e1dba53040443e1a	model
 nl	e1e50b7f1217e780	model
 nl	e1eb13adb29283d0	model
+nl	e1ee60c8f57dc2e3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	e20bf94d8309a824	model
 nl	e21e92cbaf0148c4	model
 nl	e23e3ef57daf627a	model
@@ -61157,6 +61263,7 @@ nl	ea2dc2a15274c3a0	model
 nl	ea345188142c90c0	model
 nl	ea37b23cf556e684	model
 nl	ea3b05bf5574fa34	model
+nl	ea4243b37a7702b7	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	ea50033d1fb2828e	model
 nl	ea5c5e3f3cc40a17	model
 nl	ea64ba810632e8d9	model
@@ -61397,6 +61504,7 @@ nl	f47a0292dad76b8e	model
 nl	f47ef09ec4f20b94	model
 nl	f4a22760ff721892	model
 nl	f4b9648b04a3cee8	model
+nl	f4c0ed264ca18503	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 nl	f4c1449748078fa7	model
 nl	f4c74675cf92fb99	model
 nl	f4e076ccd610eb07	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -62155,6 +62263,7 @@ pt	1291b88c94895e4f	model
 pt	12936f1bcbbe8966	model
 pt	12af004db19d9bea	model
 pt	12c05cd64324b156	model
+pt	12c2959e8e5cd4c2	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	12c9008a336da554	model
 pt	12d0848130ebd679	model
 pt	12d7142ef5c9a06c	model
@@ -62550,6 +62659,7 @@ pt	21913f2aac453831	model
 pt	2196ba1c67a29b92	model
 pt	21ad095d8570bbbd	model
 pt	21ae01ddc7017a32	model
+pt	21aff63e6f81b1d6	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	21b9a8db5ba20889	model
 pt	21c50a1e6f3cf453	model
 pt	21c7b6de1d53364e	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
@@ -62657,6 +62767,7 @@ pt	25594e5b05548d70	model
 pt	255cddf662efcefb	model
 pt	25617680183d7d26	model
 pt	25663641c76c498c	model
+pt	25670c1da466648b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	2569f41a37f4c750	model
 pt	257062565835b07b	model
 pt	25802afbeaf6174e	model
@@ -62690,6 +62801,7 @@ pt	26508bb0d371ad4a	model
 pt	2658fb0a4e6d2a2f	model
 pt	265f788b24b27bfd	model
 pt	2690210112942088	model
+pt	26942ac9a86d861f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	269a0dd20da2422e	model
 pt	269ba7e41ee8a3f3	model
 pt	26a8409deed0b605	model (verified in sysmanage-professional-plus)
@@ -63758,6 +63870,7 @@ pt	4f69598a9bb9bfc2	model
 pt	4f6d7201fe1d89cd	model
 pt	4f7279687cf44974	model
 pt	4f745c7954d26bb9	model
+pt	4f774720b22e4751	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	4f8397cd176e8714	model
 pt	4f8e895eff3d92c8	model
 pt	4f91d0c536856d14	model
@@ -64174,6 +64287,7 @@ pt	5fda5b5d367d2b48	model
 pt	5fed51d5262fc666	model
 pt	5ff4bfc0420de640	model
 pt	5ff6dd48db4b461b	model
+pt	5ff80cb6b4709213	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	60086e0fd389f091	model
 pt	6016c8d2d99803ed	model
 pt	601f12c17778d21f	model
@@ -65548,6 +65662,7 @@ pt	9237e26e33932137	model
 pt	9238b8097fb791a8	model
 pt	924389701271504a	model
 pt	924900cb0dca4ded	model
+pt	924a21f1d4a5d42f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	924ad06e6726da5d	model
 pt	924f36bfd04a3318	model
 pt	926f195350a80ded	model
@@ -66353,6 +66468,7 @@ pt	b0077720242f9778	model
 pt	b01098bd67d7f3f2	model
 pt	b0135d83260f112c	model
 pt	b01a7c9cb340a360	model
+pt	b02906104e0ac9aa	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	b04949d0ad952d3e	model
 pt	b06d0ca72bf2d8cd	model
 pt	b07f6814393d2c03	model
@@ -67085,6 +67201,7 @@ pt	cb5e45634a3b2552	model
 pt	cb86a21e316e94b9	model
 pt	cb9293741bd7d483	model
 pt	cb9fa914dad49570	model
+pt	cbaa5758dc51472f	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 pt	cbb12967d78b8e09	model
 pt	cbbb5d48e697eef5	model
 pt	cbc1ef24fa9b9761	model
@@ -67343,6 +67460,7 @@ pt	d568be0e8e56eacb	model
 pt	d572d6436079537d	model
 pt	d57c32bfed4a9110	model
 pt	d58a52cb81b6e1c4	model
+pt	d58b80d0785af8ce	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	d5944c1d6aaffa03	model
 pt	d59df87b46e9e224	model
 pt	d5a187d77c53f39d	model
@@ -68207,6 +68325,7 @@ pt	f54f8cec01895ba0	human Hand-translated (clone to a virtual machine), reviewed
 pt	f551a0fc308a0093	model
 pt	f554024ef418637e	model
 pt	f55712a87d67f3ab	model
+pt	f563aa8cae85f44c	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 pt	f56e580d352a9071	model
 pt	f5767499b67b45ad	model
 pt	f57850d98b0c422f	model
@@ -68285,6 +68404,7 @@ pt	f7a7dfb835cbc7f5	model
 pt	f7a8c07a3393b37b	model
 pt	f7ad89001269ea1d	model
 pt	f7b1c7fd8f62e282	model
+pt	f7b4a2fffc845bc1	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 pt	f7b75def4bfb664b	model
 pt	f7c59a256d905970	human Hand-translated (MFA QR code enrollment), reviewed for meaning
 pt	f7cc259fbf3365b9	model
@@ -68801,6 +68921,7 @@ ru	0a5a162b91a89a74	model
 ru	0a6189d6d2ab6733	model
 ru	0a69051a6cdad192	model
 ru	0a915243acbb2880	model
+ru	0a922cae5ce59181	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	0a92c9609ac5be94	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ru	0a939b8651db8140	model
 ru	0a9ce4f1e531ebbf	model
@@ -68832,6 +68953,7 @@ ru	0b4fcc8b0650570d	model
 ru	0b607235847b9279	model
 ru	0b7ac81b278a3dd5	model
 ru	0b7de308ebb1bcbe	model
+ru	0b84ec060d8c7f36	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	0b9b70fc0bc614fa	model
 ru	0ba26dd1d88ee7af	model
 ru	0bb06b533d8a0ea7	model
@@ -69170,6 +69292,7 @@ ru	17e2f8311f469931	model
 ru	17e97832d2804696	model
 ru	17f3b86bcda4b112	model
 ru	1811cdf10ce8071d	model
+ru	1813f4444bee6652	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	18242c2099569fc8	model
 ru	1827f0ce49e397c6	model
 ru	183c981266f1e35d	model
@@ -69462,6 +69585,7 @@ ru	23c932459fc00ce1	model
 ru	23dc486cf969ff00	model
 ru	23eb42b2a1f785f9	model
 ru	23f51b9f41f33b79	model
+ru	2403af207f285bcc	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ru	240858a86feca40e	model
 ru	24183a5f4f3dd78c	model
 ru	24334a436cc59908	model
@@ -69946,6 +70070,7 @@ ru	3562596939d50b97	model
 ru	35664d250d72a3ce	model
 ru	357073d317212b72	model
 ru	3570ef73b2f61f03	model
+ru	3573624c202a6639	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	3577e00a45da6c1e	model
 ru	358a9e1be28ab4ed	model
 ru	358ab28a1b891614	model
@@ -70313,6 +70438,7 @@ ru	42ea83f77f3b4371	model
 ru	42f065b705a0662d	model
 ru	430927a71032aea4	model
 ru	4311b083526254ea	model
+ru	4331c71bf92d500e	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	433cb4f40ec72a04	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ru	433dd96f33c0712b	model
 ru	433f942a1ca39ff8	model
@@ -71860,6 +71986,7 @@ ru	7cb8b9acb2c36ece	model
 ru	7cca10208055eb00	model
 ru	7cd0106f43e20869	model
 ru	7ce44d329240c26e	model
+ru	7cf5614be7f38746	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	7cfc446f6d1e261a	model
 ru	7d077639c9d63112	human Hand-translated (Apple Watch device type), reviewed for meaning
 ru	7d07dea5217a2694	model
@@ -71876,6 +72003,7 @@ ru	7d4ac83a6d369d99	model
 ru	7d571991867e1910	model
 ru	7d5cc9a7b760e379	model
 ru	7d5dde09647cc52e	model
+ru	7d6a86f870cca2c6	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	7d7b72e8072d9c61	model
 ru	7d7e48852a78caee	model
 ru	7d9ed0d9b8d2552e	model
@@ -72611,6 +72739,7 @@ ru	988a3affca8f7b18	model
 ru	988cad9996456ec9	model
 ru	988e23f057c79142	model
 ru	989598b81c7c7b30	model
+ru	98a13b9651ba10db	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ru	98a73fdb3e44237b	model
 ru	98b10cc2524ec41e	model
 ru	98b4b60020ad4508	model
@@ -73375,6 +73504,7 @@ ru	b4f2fd2abed0f70b	model
 ru	b4fec7e869d3d9b4	model
 ru	b50014d69dc5e57e	model
 ru	b5026917f12b6124	model
+ru	b50cd01e43352500	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	b514e59d43d092dd	model
 ru	b5153d9a1f26f9b0	model
 ru	b51c5f1fa4478430	model
@@ -74121,6 +74251,7 @@ ru	d13643e6aea448cc	model
 ru	d1442a842cc68633	model
 ru	d14640808a1b9981	model
 ru	d1510958bd1adf70	model
+ru	d15462d5e6d0c162	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	d15bff4d2ff611c7	model
 ru	d15db3a74dbc2c45	model
 ru	d15fae1c909bb350	model
@@ -75316,6 +75447,7 @@ ru	fc62f377e7274ece	model
 ru	fc6494719d0f6c47	model
 ru	fc66785275889a9e	model
 ru	fc79fe1efdde3764	model
+ru	fc8530e2869372d3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ru	fc892d9f4a06f976	model
 ru	fc8c93a7015bdf55	model
 ru	fc938d318a4e70c6	model
@@ -75740,6 +75872,7 @@ zh_CN	0b332d3a65e09595	model
 zh_CN	0b483288c0ab2cd4	model
 zh_CN	0b6e42231d0e80ef	model
 zh_CN	0b72710cd298c095	model
+zh_CN	0b7407960c9d8492	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	0b77c3221dda50e6	model
 zh_CN	0b77e976d95b42d9	model
 zh_CN	0b835b80b9d057e8	model
@@ -76663,6 +76796,7 @@ zh_CN	2ccb81f62d350b69	model
 zh_CN	2cd02d376b2525b7	model
 zh_CN	2ce1ffe5e6ed15a5	model
 zh_CN	2cf17736092f4df5	model
+zh_CN	2cf1892e12df0e6c	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 zh_CN	2cf1b980a39c85b6	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	2cf803c533a5cae4	model
 zh_CN	2d365146ceb2ceb5	model
@@ -76688,6 +76822,7 @@ zh_CN	2df5fe766172575f	model
 zh_CN	2e03d2fee9d2246a	model
 zh_CN	2e09a7933bddd719	model
 zh_CN	2e0d6a5217a999b8	model
+zh_CN	2e194a2c0098f893	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	2e1967d534e2bae0	model
 zh_CN	2e1a9cf44b72727f	model
 zh_CN	2e255f25eb9d7073	model
@@ -77147,6 +77282,7 @@ zh_CN	3e8e8e94e59580fa	model
 zh_CN	3e938588fcf9950b	model
 zh_CN	3e96738179741945	model
 zh_CN	3e96bef91e31f2a5	model
+zh_CN	3e9ac96e93d6ff11	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	3ea61129d8b3a057	model
 zh_CN	3eb03fa0ce1c203c	model
 zh_CN	3eb596cc7eb44f1e	model
@@ -77234,6 +77370,7 @@ zh_CN	410ac0542b784dac	human Hand-translated (clone to a virtual machine), revie
 zh_CN	41156c4409e58fcb	model
 zh_CN	411878bf49a949e1	model
 zh_CN	41190af7820041f5	model
+zh_CN	4132b5833aa3b105	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	41477c6524d279de	model
 zh_CN	4156ea36117fcd01	model
 zh_CN	415aeb9088c1d17a	model
@@ -77299,6 +77436,7 @@ zh_CN	4392bcd446f03e41	model
 zh_CN	43a1d403e8194ac8	model
 zh_CN	43b0aaadd4316211	model
 zh_CN	43b14c2f416c1694	human Acceptable header for profiles
+zh_CN	43b744d84eb76fd1	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	43b7b97bb25d3c11	model
 zh_CN	43bd36b0b41dda04	human Acceptable timestamp header
 zh_CN	43c0a71645b64665	model
@@ -77560,6 +77698,7 @@ zh_CN	4dfaad8c3f231c27	model
 zh_CN	4e05ea3a23601ac1	model
 zh_CN	4e063e5bc70135a1	model
 zh_CN	4e1188b2dd91f802	model
+zh_CN	4e192ff4de8a7f43	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	4e1e809570f75dc5	model
 zh_CN	4e2208f023df378a	model
 zh_CN	4e22700218434773	model
@@ -77812,6 +77951,7 @@ zh_CN	579e7c687a8d252a	model
 zh_CN	579f48906e60f7d8	model
 zh_CN	579f84eb29f963b7	model
 zh_CN	57ab24429aae1f83	model
+zh_CN	57b32771c96ecdd1	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	57ba439eb3062527	model
 zh_CN	57c02e4754f0efb0	model
 zh_CN	57c8961686e402b6	model
@@ -79395,6 +79535,7 @@ zh_CN	94d35e0ba4bcc78a	model
 zh_CN	94d7fbe2f6218ae4	model
 zh_CN	94d81cce85a5fc8b	model
 zh_CN	94dbffb11975647e	model
+zh_CN	94f2fef9e5722bae	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	94f7014fb5ca61d7	model
 zh_CN	94f7d015f1d22a06	model
 zh_CN	9500693300213b17	model
@@ -80922,6 +81063,7 @@ zh_CN	ce717a40f42c6c5d	model
 zh_CN	ce72d34948c20cda	model
 zh_CN	ce7e54bb8140b02c	model
 zh_CN	ce94382a8a56047c	model
+zh_CN	ce99c247727cca7b	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	ce9c629b6db78ddb	model
 zh_CN	cea078f9c93f1e08	model
 zh_CN	cea8c6b915035d43	model
@@ -81178,6 +81320,7 @@ zh_CN	d80ce8c892f6715d	model
 zh_CN	d82600925bd5583b	model
 zh_CN	d8403dc6a1085dc2	model
 zh_CN	d849c5ff7a1f87ba	model
+zh_CN	d8746b3726cc161f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	d87a067da75f8ab5	model
 zh_CN	d87b66d30b59c92c	model
 zh_CN	d87ec3384b0d5a5b	model
@@ -81996,6 +82139,7 @@ zh_CN	f63c9c098c20284a	model
 zh_CN	f659d0b0ffa21538	model
 zh_CN	f661a817a7dca64b	model
 zh_CN	f666db6e7a33a9eb	model
+zh_CN	f67318ad94ce0434	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 zh_CN	f673d52b82f1e195	model
 zh_CN	f67ff53bf934b7a9	model
 zh_CN	f68f3c7e271d0dea	model
@@ -82765,6 +82909,7 @@ zh_TW	11fb72e588ca8058	model
 zh_TW	12148e6927739c76	model
 zh_TW	12260ea0d9c24aed	model
 zh_TW	1236f5947fdca655	model
+zh_TW	123adeaa19150c73	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	123ea2de603a9840	model
 zh_TW	124633c99e16992e	model
 zh_TW	1252814436a73449	model
@@ -83149,6 +83294,7 @@ zh_TW	21d962894cada16f	model
 zh_TW	21dde1da871cd24f	model
 zh_TW	21dfa4b3bca3ebb5	model
 zh_TW	21e4c7bbc3246411	model
+zh_TW	21e79821396b868c	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	21f48cc7d232c527	model
 zh_TW	22120df42f57dea1	model
 zh_TW	2221dc4ee8f1f37c	model
@@ -83187,6 +83333,7 @@ zh_TW	235713e4fb59623d	model
 zh_TW	235ab5a802fcbbe8	model
 zh_TW	235b7d4469da3226	model
 zh_TW	2362feea57d7f9ea	model
+zh_TW	236744becefefff3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	236949bd9f6cb747	model
 zh_TW	23709c05473f4537	model
 zh_TW	2377824c060f3fdf	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -83533,6 +83680,7 @@ zh_TW	2fddd8d7299317c3	model
 zh_TW	2fdffb5569824d6e	model
 zh_TW	2fe0b559b0a182d4	model
 zh_TW	2fe227acd6c1e587	model
+zh_TW	2feb3f808075afda	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	2fedd28a25a6243c	model
 zh_TW	2ffefc98f00da722	model
 zh_TW	3003b00b19d8f2b5	model
@@ -84643,6 +84791,7 @@ zh_TW	58fc57a55032ba1e	model
 zh_TW	5904a5b949951912	model
 zh_TW	5906cbe3542d9425	model
 zh_TW	590c974014bde80a	model
+zh_TW	591691402d0895b6	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 zh_TW	59237659ca6f3977	model
 zh_TW	5924e541cb9bdcc5	model
 zh_TW	5943472028e6e5ef	model
@@ -85680,9 +85829,11 @@ zh_TW	801860024b8b8745	model
 zh_TW	802012bbb71877d4	model (verified in sysmanage-docs)
 zh_TW	802127801c79c80a	model
 zh_TW	8024f56bc17182aa	model
+zh_TW	8027d3ed30330770	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	8029046485a6d178	model
 zh_TW	8039f7c9e1b08b5b	model
 zh_TW	803cb8d4a04dca80	model
+zh_TW	80423e6bb1170f48	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	80467941864254b8	model
 zh_TW	804ad6a02ebee159	model
 zh_TW	804d9531a3bc6a7e	model
@@ -85707,6 +85858,7 @@ zh_TW	80de0af7caf910fa	model
 zh_TW	80ed9a719e256d37	model
 zh_TW	80ee8e7a66a14104	model (verified in sysmanage-docs)
 zh_TW	8107908ee2b731c4	model
+zh_TW	811a2a0b9c6a54f3	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	811b1c926ca3d5e0	model
 zh_TW	812dda96e1e12abd	model
 zh_TW	813694e447ceb7b8	model
@@ -86548,6 +86700,7 @@ zh_TW	9feb2a9bf37e9965	model
 zh_TW	9ff0abe916818539	model
 zh_TW	9ff4ef6ca03d8fc1	model
 zh_TW	9fff43dff4f3abfa	model
+zh_TW	a01cd8bdecfad0ba	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 zh_TW	a01d62adc1d99c9b	model
 zh_TW	a026b920b5ab3840	model
 zh_TW	a03e574ded86d5b7	model
@@ -87404,6 +87557,7 @@ zh_TW	bfb0dfd7de9dd350	model
 zh_TW	bfb173d54d856f4c	model
 zh_TW	bfb270f7b316590b	model
 zh_TW	bfbe1043cbe8c53a	model
+zh_TW	bfc4c3eeb501a1a7	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	bfc8512239cd907a	model
 zh_TW	bfcab08f17dd8383	model
 zh_TW	bfd2f3ef6e59cf30	model
@@ -87855,6 +88009,7 @@ zh_TW	d09b14082bff95f0	model
 zh_TW	d09b64cf66026ad6	model
 zh_TW	d0b9d3e7ca5de2b4	model
 zh_TW	d0c2b52408caa06d	model
+zh_TW	d0dd54b1b09621ce	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	d0e40a722a20e6ac	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	d0e9c9fa03ae1a54	model
 zh_TW	d0fc1432e2a3cc58	model
@@ -88450,6 +88605,7 @@ zh_TW	e702acafc0ae1815	model
 zh_TW	e706914dfc5197a9	model
 zh_TW	e7078d83e911e102	model
 zh_TW	e711803e8c422051	model
+zh_TW	e7162cfbc2ed38d0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_TW	e734ce8a87934ca9	model
 zh_TW	e7364e4eabbfcd0d	model
 zh_TW	e74547281ed3a85c	model

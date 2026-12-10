@@ -188,7 +188,7 @@ const PostQuantumCard: React.FC = () => {
                 )}
                 {(hosts.restate_not_ready ?? []).length > 0 && (
                     <Box sx={{ mt: 2 }} data-testid="post-quantum-restate">
-                        <Typography variant="body2">{t('postQuantum.card.restateNotReady', 'These hosts back up through restate-proxy with a restate older than 5.3.0.0, which offers no post-quantum key exchange. While classical connections are refused, their backups stop until restate is upgraded:')}</Typography>
+                        <Typography variant="body2">{t('postQuantum.card.restateNotReady', 'These hosts back up through restate-proxy with a restate older than 5.3.0.3, which offers no post-quantum key exchange. While classical connections are refused, their backups stop until restate is upgraded:')}</Typography>
                         <List dense>
                             {(hosts.restate_not_ready ?? []).map((row) => (
                                 <ListItem key={`${row.tenant_id ?? ''}${row.id}`} disableGutters>

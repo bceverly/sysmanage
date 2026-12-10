@@ -1,0 +1,31 @@
+#!/bin/ksh
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# sysmanage-nginx: nginx with OpenSSL 3.5 serving SysManage (post-quantum
+# key exchange).  OpenBSD's own nginx links LibreSSL, which cannot report
+# the negotiated group, and chroots to /var/www, where the post-quantum
+# flag is out of reach; this one does neither.  Enabled with
+# `rcctl enable sysmanage_nginx`; its package does that when it takes
+# ports 80 and 443.
+
+daemon="@PREFIX@/sbin/nginx"
+daemon_flags="-c @CONF@"
+
+. /etc/rc.d/rc.subr
+
+pexp="nginx: master process ${daemon}${daemon_flags:+ ${daemon_flags}}"
+rc_stop_signal=QUIT
+
+rc_pre() {
+	install -d -m 0755 @STATE@
+	install -d -m 0750 /var/log/sysmanage-nginx
+	${daemon} ${daemon_flags} -t -q
+}
+
+rc_configtest() {
+	${daemon} ${daemon_flags} -t
+}
+
+rc_cmd $1

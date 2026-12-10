@@ -7333,7 +7333,7 @@
       "fipsHostsHowTo": "如仍要讓其中某台主機使用後量子金鑰交換，請在該主機的代理程式設定中設定 security.post_quantum_in_fips: true。此後，該主機的連線將位於 FIPS 邊界之外，且其代理程式會在每次連線時記錄一則警告。",
       "serverFipsHowTo": "如仍要允許，請在 sysmanage.yaml 中設定 security.post_quantum_in_fips: true，然後重新啟動 SysManage。此後，使用後量子金鑰交換的連線將位於 FIPS 邊界之外。",
       "serverFipsOverride": "此伺服器以 FIPS 模式執行，但 sysmanage.yaml 設定了 security.post_quantum_in_fips，因此此處允許後量子金鑰交換。ML-KEM 尚未包含在任何經 FIPS 140-3 驗證的模組中：使用 ML-KEM 的連線位於 FIPS 邊界之外。如要讓此伺服器維持僅限 FIPS 模式，請移除該設定。",
-      "restateNotReady": "這些主機透過 restate-proxy 進行備份，所用的 restate 早於 5.3.0.0，不提供後量子金鑰交換。在拒絕傳統連線期間，它們的備份會停止，直到升級 restate 為止：",
+      "restateNotReady": "這些主機透過 restate-proxy 進行備份，所用的 restate 早於 5.3.0.3，不提供後量子金鑰交換。在拒絕傳統連線期間，它們的備份會停止，直到升級 restate 為止：",
       "restateVersion": "restate {{version}}",
       "restateUnknown": "未回報 restate 版本"
     },

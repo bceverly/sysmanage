@@ -4,7 +4,7 @@
 # See the LICENSE file in the project root for the full terms.
 #
 # Package a build-nginx.sh tree as sysmanage-nginx for FreeBSD (.pkg, with
-# `pkg create`) or NetBSD (.tgz, with `pkg_create`).  Runs on the BSD the
+# `pkg create`), NetBSD or OpenBSD (.tgz, with each one's `pkg_create`).  Runs on the BSD the
 # tree was built on, as root, after build-nginx.sh (CI's VM, or a lab VM).
 #
 #   package-bsd.sh TREE.tar.gz VERSION OUTDIR
@@ -52,6 +52,13 @@ case "$OS" in
 		RCVAR=sysmanage_nginx
 		DEFAULT=''
 		REQUIRE=DAEMON ;;
+	OpenBSD)
+		LOCAL=/usr/local
+		USER=www
+		# The server package's site file (installer/openbsd).
+		SITE=/etc/nginx/conf.d/sysmanage-nginx.conf
+		ETC=/etc/sysmanage-nginx
+		RCDIR=/etc/rc.d ;;
 	*) echo "package-bsd.sh: $OS is not a target" >&2; exit 2 ;;
 esac
 PREFIX=$LOCAL/lib/sysmanage-nginx
@@ -64,11 +71,24 @@ mkdir -p "$ROOT"
 tar -xzf "$TREE" -C "$ROOT"
 [ -x "$ROOT$PREFIX/sbin/nginx" ] || { echo "$TREE holds no $PREFIX/sbin/nginx" >&2; exit 1; }
 mkdir -p "$ROOT$ETC" "$ROOT$RCDIR" "$ROOT$PREFIX/libexec" "$ROOT$STATE" "$ROOT/var/log/sysmanage-nginx"
+# OpenBSD keeps a package's sample under share/examples; @sample copies it
+# to /etc unless one is there.
+SAMPLE=$ROOT$ETC/nginx.conf.sample
+if [ "$OS" = OpenBSD ]; then
+	SAMPLE=$ROOT$LOCAL/share/examples/sysmanage-nginx/nginx.conf
+	mkdir -p "$(dirname "$SAMPLE")"
+	rmdir "$ROOT$ETC"
+fi
 sed -e "s|@USER@|$USER|" -e "s|@PREFIX@|$PREFIX|" -e "s|@SITE@|$SITE|" \
-	"$FILES/nginx.conf.in" > "$ROOT$ETC/nginx.conf.sample"
-sed -e "s|@PREFIX@|$PREFIX|g" -e "s|@CONF@|$ETC/nginx.conf|" -e "s|@STATE@|$STATE|g" \
-	-e "s|@RCVAR@|$RCVAR|" -e "s|@DEFAULT@|$DEFAULT|" -e "s|@REQUIRE@|$REQUIRE|" \
-	"$FILES/sysmanage_nginx.rc.in" > "$ROOT$RCDIR/sysmanage_nginx"
+	"$FILES/nginx.conf.in" > "$SAMPLE"
+if [ "$OS" = OpenBSD ]; then
+	sed -e "s|@PREFIX@|$PREFIX|g" -e "s|@CONF@|$ETC/nginx.conf|" -e "s|@STATE@|$STATE|g" \
+		"$FILES/sysmanage_nginx.openbsd.rc.in" > "$ROOT$RCDIR/sysmanage_nginx"
+else
+	sed -e "s|@PREFIX@|$PREFIX|g" -e "s|@CONF@|$ETC/nginx.conf|" -e "s|@STATE@|$STATE|g" \
+		-e "s|@RCVAR@|$RCVAR|" -e "s|@DEFAULT@|$DEFAULT|" -e "s|@REQUIRE@|$REQUIRE|" \
+		"$FILES/sysmanage_nginx.rc.in" > "$ROOT$RCDIR/sysmanage_nginx"
+fi
 chmod 0755 "$ROOT$RCDIR/sysmanage_nginx"
 install -m 0755 "$FILES/takeover.sh" "$ROOT$PREFIX/libexec/takeover.sh"
 OSSL=$(sed -n 's/^openssl \([^ ]*\).*/\1/p' "$ROOT$PREFIX/SYSMANAGE-NGINX")
@@ -152,6 +172,39 @@ EOI
 	(cd "$OUTDIR" && pkg_create -p "$ROOT$LOCAL" -I "$LOCAL" -f "$WORK/plist" \
 		-c "$WORK/comment" -d "$WORK/desc" -B "$WORK/build-info" \
 		-i "$WORK/install" -k "$WORK/deinstall" "sysmanage-nginx-$VERSION.tgz")
+	OUT=$OUTDIR/sysmanage-nginx-$VERSION.tgz ;;
+OpenBSD)
+	# OpenBSD runs no package scripts: @sample installs the configuration
+	# and the directories, @rcscript the rc script, @exec / @unexec-delete
+	# hand the ports over (the removal one first, while takeover.sh is
+	# still there).  The rc script is outside LOCAL, hence its full path.
+	# pkg_create sets the name, pkgpath and arch itself (-D, -A), and
+	# refuses a COMMENT over 60 characters.
+	{
+		echo "@unexec-delete env SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh stop || true"
+		# Its own directories are listed too (the shared ones, lib/ and
+		# share/examples/, belong to the base system).
+		( cd "$ROOT$LOCAL" && {
+			find lib/sysmanage-nginx share/examples/sysmanage-nginx -type d |
+				sed 's|$|/|'
+			grep -v '^share/examples/sysmanage-nginx/nginx.conf$' "$WORK/files"
+		} | sort )
+		echo "share/examples/sysmanage-nginx/nginx.conf"
+		echo "@sample $ETC/"
+		echo "@sample $ETC/nginx.conf"
+		echo "@rcscript $RCDIR/sysmanage_nginx"
+		echo "@sample $STATE/"
+		echo "@mode 0750"
+		echo "@sample /var/log/sysmanage-nginx/"
+		echo "@mode"
+		echo "@exec env SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh start || true"
+	} > "$WORK/plist"
+	echo "$DESC" > "$WORK/desc"
+	rmdir "$ROOT$STATE" "$ROOT/var/log/sysmanage-nginx" 2>/dev/null || true
+	(cd "$OUTDIR" && pkg_create -A "$(uname -m)" -d "$WORK/desc" \
+		-D COMMENT="nginx with OpenSSL 3.5 for SysManage (post-quantum)" \
+		-D MAINTAINER="Bryan Everly <bryan@theeverlys.com>" -D FULLPKGPATH=sysutils/sysmanage-nginx \
+		-f "$WORK/plist" -B "$ROOT" -p "$LOCAL" "sysmanage-nginx-$VERSION.tgz")
 	OUT=$OUTDIR/sysmanage-nginx-$VERSION.tgz ;;
 esac
 ls -l "$OUT"

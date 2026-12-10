@@ -27,3 +27,16 @@ def _single_tenant_unless_a_test_says_otherwise(monkeypatch):
     section["enabled"] = False
     monkeypatch.setitem(config.config, "multitenancy", section)
     monkeypatch.delenv("SYSMANAGE_MULTITENANCY", raising=False)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _command_keys_in_a_temporary_directory(tmp_path_factory):
+    """Messages queued for a host are signed (ROADMAP 28.4); no test may write
+    the signing keys into the real certificates directory."""
+    from unittest.mock import patch  # noqa: PLC0415
+
+    from backend.security import command_keys  # noqa: PLC0415
+
+    path = tmp_path_factory.mktemp("command-keys") / command_keys.KEY_FILE
+    with patch.object(command_keys, "key_path", lambda: path):
+        yield

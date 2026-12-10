@@ -82,8 +82,10 @@ def test_nginx_sends_a_classical_browser_to_the_page():
     )
     # The page itself, and the package trees, are never redirected.
     assert "^/(pq-browser|airgap-repo|airgap-tools)/" in snippet
-    # Agents keep their 426 with the reason.
-    assert 'if ($sysmanage_pq_gate = "rca") { return 426' in snippet
+    # Agents go to the server, which records the attempt and answers 426.
+    assert (
+        'if ($sysmanage_pq_gate = "rca") { rewrite ^ /api/agent/pq-refused' in snippet
+    )
 
 
 def test_nginx_picks_only_languages_that_have_a_page():

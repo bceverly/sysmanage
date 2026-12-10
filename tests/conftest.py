@@ -68,6 +68,17 @@ from backend.websocket.connection_manager import ConnectionManager
 MAX_TEST_ID_LENGTH = 500
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _command_keys_in_a_temporary_directory(tmp_path_factory):
+    """Messages queued for a host are signed (ROADMAP 28.4); no test may write
+    the signing keys into the real certificates directory."""
+    from backend.security import command_keys  # noqa: PLC0415
+
+    path = tmp_path_factory.mktemp("command-keys") / command_keys.KEY_FILE
+    with patch.object(command_keys, "key_path", lambda: path):
+        yield
+
+
 def pytest_collection_modifyitems(config, items):  # pylint: disable=unused-argument
     """Fail collection on a test id too long for a CI log line."""
     too_long = [item.nodeid for item in items if len(item.nodeid) > MAX_TEST_ID_LENGTH]

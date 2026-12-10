@@ -69,7 +69,11 @@ def _record(request: Request, name, path_tried) -> None:
     )
 
 
-@router.api_route("/agent/pq-refused", methods=["GET", "POST", "PUT", "DELETE"])
+@router.api_route(
+    "/agent/pq-refused",
+    methods=["GET", "POST", "PUT", "DELETE"],
+    include_in_schema=False,  # nginx rewrite target; one id per method otherwise
+)
 async def agent_pq_refused(request: Request) -> JSONResponse:
     """Record a classical agent connection nginx refused, and refuse it."""
     if os.path.exists(post_quantum.flag_path()):  # what nginx reads

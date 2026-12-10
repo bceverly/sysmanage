@@ -13,10 +13,12 @@ ability only when both it and its restate-proxy understand the key, so an
 older agent (whose configure refuses unknown keys) is never sent it.
 
 Which hosts would be cut off is known before the setting is turned on: a
-restate older than 5.3.0.0 reaches the proxy through curl, which offers no
+restate older than 5.3.0.3 reaches the proxy through curl, which offers no
 post-quantum group on several systems (Windows' Schannel never does), so a
 host whose target is on a proxy counts as not ready until its restate is
-5.3.0.0 or later -- or until it reports a version at all.
+5.3.0.3 or later -- or until it reports a version at all.  5.3.0.3, not
+5.3.0.0: the first release on every channel (the Launchpad PPA); 5.3.0.1-.3
+changed no interface (restate session, 2026-12-10).
 """
 
 import logging
@@ -30,7 +32,7 @@ from backend.persistence import models
 logger = logging.getLogger(__name__)
 
 ABILITY = "proxy_post_quantum"
-MIN_RESTATE = (5, 3, 0, 0)
+MIN_RESTATE = (5, 3, 0, 3)
 _VERSION = re.compile(r"^(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?")
 
 

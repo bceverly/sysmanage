@@ -38,6 +38,7 @@ from backend.config.config_push import config_push_manager
 from backend.i18n import _
 from backend.persistence.db import get_db
 from backend.persistence.models import Host, InstallationRequest
+from backend.security import agent_pq_auth
 from backend.security.agent_identity import verified_host_id
 from backend.security.client_address import request_client_address
 from backend.security import pq_channel
@@ -74,13 +75,8 @@ async def authenticate_agent(request: Request):
     """Connection token for an agent's WebSocket or polls.  Agents that can
     seal send this inside the post-quantum seal (agent_poll_sealed)."""
     refuse_plain_if_required()
-    headers = request.headers
     return await run_in_threadpool(
-        issue_connection_token,
-        request,
-        headers.get("x-agent-hostname"),
-        headers.get("x-host-id"),
-        headers.get("x-host-token"),
+        agent_pq_auth.issue, issue_connection_token, request, request.headers
     )
 
 

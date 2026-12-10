@@ -68,7 +68,7 @@ do-install:
 		${PREFIX}/share/examples/sysmanage/sysmanage.yaml
 # The OPENBSD config, not openSUSE's.  This shipped installer/opensuse/'s copy,
 # whose document root is /opt/sysmanage/frontend/dist -- a path that does not
-# exist on OpenBSD (the frontend lives in /var/www/sysmanage), so the console
+# exist on OpenBSD (the frontend lives under share/sysmanage), so the console
 # 404'd even after an admin copied the example into place.  Both files are
 # generated from one template by scripts/render_nginx_configs.py; this just
 # has to name the right one.
