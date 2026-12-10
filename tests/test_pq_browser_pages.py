@@ -1,4 +1,6 @@
 # Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
 """The "your browser is too old" pages (scripts/render_pq_browser_pages.py)
 and the nginx lines that send a classical browser to them."""
 
