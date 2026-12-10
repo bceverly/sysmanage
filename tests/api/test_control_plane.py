@@ -291,7 +291,7 @@ def test_delete_tenant_happy_path(real_engine, db_session):
     }
     with patch.object(real_engine, "_require_provision_admin"), patch.object(
         real_engine, "_audit_delete"
-    ), patch(
+    ), patch.object(real_engine, "tenant_backup_keys_held", return_value=False), patch(
         "backend.services.tenant_orchestration.deprovision_tenant",
         return_value=summary,
     ) as dep:
@@ -320,7 +320,9 @@ def test_delete_tenant_whose_database_stays_is_a_failure(real_engine, db_session
     }
     with patch.object(real_engine, "_require_provision_admin"), patch.object(
         real_engine, "_audit_delete"
-    ) as audit, patch(
+    ) as audit, patch.object(
+        real_engine, "tenant_backup_keys_held", return_value=False
+    ), patch(
         "backend.services.tenant_orchestration.deprovision_tenant",
         return_value=summary,
     ):

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:05-0500\n"
+"POT-Creation-Date: 2026-12-09 15:21-0500\n"
 "Language: pt\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -724,7 +724,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "Falta request_id em installation_complete"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:941 backend/api/packages.py:486
+#: backend/api/agent.py:964 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "Solicitação de instalação não encontrada: %s"
@@ -1168,14 +1168,14 @@ msgstr ""
 msgid "Unexpected error checking Graylog health"
 msgstr "Erro inesperado ao verificar a saúde do Graylog"
 
-#: backend/api/post_quantum_settings.py:96
+#: backend/api/post_quantum_settings.py:111
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr ""
 "Somente um administrador pode alterar como o SysManage trata conexões "
 "clássicas."
 
-#: backend/api/post_quantum_settings.py:112
+#: backend/api/post_quantum_settings.py:127
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
@@ -1185,7 +1185,7 @@ msgstr ""
 "configuração. Verifique se o serviço do SysManage pode gravar nesse "
 "diretório."
 
-#: backend/api/post_quantum_settings.py:139
+#: backend/api/post_quantum_settings.py:154
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum"
 " key exchange yet, so connections to it stay classical and post-quantum "
@@ -1198,7 +1198,7 @@ msgstr ""
 " chaves pós-quantum não podem estar ambos ativados até que módulos validados"
 " incluam ML-KEM."
 
-#: backend/api/post_quantum_settings.py:147
+#: backend/api/post_quantum_settings.py:162
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1209,7 +1209,7 @@ msgstr ""
 "quântica. Primeiro atualize o sistema operacional do servidor ou o nginx "
 "para um com OpenSSL 3.5 ou posterior (ou LibreSSL 4.3 ou posterior)."
 
-#: backend/api/post_quantum_settings.py:157
+#: backend/api/post_quantum_settings.py:172
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
@@ -1219,7 +1219,7 @@ msgstr ""
 "SysManage não pode saber se este servidor a oferece. Primeiro atualize um "
 "agente e espere que ele informe."
 
-#: backend/api/post_quantum_settings.py:166
+#: backend/api/post_quantum_settings.py:181
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
@@ -1229,6 +1229,42 @@ msgstr ""
 "%d host(s) ainda se conectam com troca de chaves clássica ou não a informam."
 " Recusar conexões clássicas agora os desconecta até que seus agentes sejam "
 "atualizados manualmente."
+
+#: backend/api/post_quantum_settings.py:212
+msgid ""
+"This server cannot run the post-quantum channel: its crypto library has no "
+"ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
+"connect at all."
+msgstr ""
+"Este servidor não pode executar o canal pós-quântico: sua biblioteca "
+"criptográfica não tem ML-KEM ou ML-DSA, ou sua chave de identidade ML-DSA "
+"está ausente. Os agentes não conseguiriam se conectar de forma alguma."
+
+#: backend/api/post_quantum_settings.py:221
+msgid ""
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
+msgstr ""
+"Nenhum host se conectou ainda pelo canal pós-quântico. Primeiro atualize um "
+"agente e aguarde até que ele se conecte."
+
+#: backend/api/post_quantum_settings.py:230
+#, python-format
+msgid ""
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+" now cuts them off until their agents are upgraded by hand."
+msgstr ""
+"%d host(s) ainda não se conectam pelo canal pós-quântico. Exigi-lo agora os "
+"desconecta até que seus agentes sejam atualizados manualmente."
+
+#: backend/api/post_quantum_settings.py:258
+#, python-format
+msgid ""
+"SysManage could not write %s. Check that the SysManage service can write to "
+"that directory."
+msgstr ""
+"O SysManage não conseguiu gravar %s. Verifique se o serviço do SysManage "
+"pode gravar nesse diretório."
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3215,7 +3251,7 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr "Sessão do agente recusada: certificado de cliente %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:853
 msgid "Host registration pending approval"
 msgstr "Inscrição do host pendente de aprovação"
 
@@ -3227,7 +3263,7 @@ msgstr "Host auto-aprovado via criação de filho"
 msgid "Agent registered and connected successfully"
 msgstr "Agente registrado e conectado com sucesso"
 
-#: backend/api/message_handlers_core.py:988
+#: backend/api/message_handlers_core.py:989
 msgid "Failed to process heartbeat"
 msgstr "Falha ao processar o batimento cardíaco"
 
@@ -5304,81 +5340,81 @@ msgstr "Execução não encontrada"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "Execução de atualização automática em %s confirmada"
 
-#: backend/api/agent.py:102
+#: backend/api/agent.py:104
 msgid "Rate limit exceeded"
 msgstr "Limite de taxa excedido"
 
-#: backend/api/agent.py:165
+#: backend/api/agent.py:169
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "Falha na autenticação WebSocket do agente de %s"
 
-#: backend/api/agent.py:175
+#: backend/api/agent.py:179
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "Falha na autenticação: %s"
 
-#: backend/api/agent.py:191
+#: backend/api/agent.py:195
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "Tentativa de conexão WebSocket sem token de %s"
 
-#: backend/api/agent.py:200
+#: backend/api/agent.py:204
 msgid "Authentication token required"
 msgstr "Token de autenticação necessário"
 
-#: backend/api/agent.py:345
+#: backend/api/agent.py:368
 msgid "Message failed security validation"
 msgstr "Mensagem falhou na validação de segurança"
 
-#: backend/api/agent.py:389
+#: backend/api/agent.py:412
 msgid "Message must be valid JSON"
 msgstr "Mensagem deve ser JSON válido"
 
-#: backend/api/agent.py:704
+#: backend/api/agent.py:727
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Falha na validacção da mensagem do agente: falta hostname e host_id"
 
-#: backend/api/agent.py:723
+#: backend/api/agent.py:746
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "Mensagem de agente de um host não registrado: {hostname}"
 
-#: backend/api/agent.py:740
+#: backend/api/agent.py:763
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "Mensagem de agente de um host não aprovado: {hostname}"
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:795
 msgid "Message must include hostname or host_id for host validation"
 msgstr "Mensagem deve incluir hostname ou host_id para validação do host"
 
-#: backend/api/agent.py:790
+#: backend/api/agent.py:813
 msgid "Host ID no longer valid - please re-register"
 msgstr "O ID do host não é mais válido - por favor, re-inscreva-se"
 
-#: backend/api/agent.py:802
+#: backend/api/agent.py:825
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr ""
 "ID do host e nome do hospedeiro não correspondem - por favor, re-inscreva-se"
 
-#: backend/api/agent.py:819
+#: backend/api/agent.py:842
 msgid "Host must register before sending inventory data"
 msgstr "O host deve se registrar antes de enviar dados de inventario"
 
-#: backend/api/agent.py:896
+#: backend/api/agent.py:919
 msgid "Missing or invalid authorization header"
 msgstr "Falta ou cabeçalho de autorização inválido"
 
-#: backend/api/agent.py:928
+#: backend/api/agent.py:951
 msgid "Invalid host authentication"
 msgstr "Autentificação de host inválida"
 
-#: backend/api/agent.py:961 backend/api/packages.py:498
+#: backend/api/agent.py:984 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "Registro de conclusão da instalação gravado"
 
-#: backend/api/agent.py:967 backend/api/error_constants.py:193
+#: backend/api/agent.py:990 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "Erro interno do servidor"
 

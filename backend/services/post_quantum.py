@@ -98,7 +98,18 @@ def _host_row(host, status: str, tenant_id) -> Dict:
         # stays classical until validated modules include ML-KEM, and an
         # agent upgrade does not change that.
         "fips": bool(getattr(host, "fips_enabled", False)),
+        # The post-quantum channel (28.23), as the server observed it.
+        "pq_channel": getattr(host, "pq_channel", None),
     }
+
+
+def _count_channel(host, status, tenant_id, counts, not_ready) -> None:
+    """Tally one host's post-quantum channel (28.23); list it unless it has one."""
+    value = getattr(host, "pq_channel", None)
+    key = value if value in ("authenticated", "none") else "unknown"
+    counts[key] += 1
+    if key != "authenticated":
+        not_ready.append(_host_row(host, status, tenant_id))
 
 
 def fleet(now: Optional[datetime] = None) -> Dict:
@@ -110,6 +121,8 @@ def fleet(now: Optional[datetime] = None) -> Dict:
     counts[tls_posture.UNKNOWN] = 0
     fips = 0
     not_ready: List[Dict] = []
+    channel = {"authenticated": 0, "none": 0, "unknown": 0}
+    channel_not_ready: List[Dict] = []
     for label, tenant_id, session in iter_host_databases():
         try:
             hosts = (
@@ -123,6 +136,7 @@ def fleet(now: Optional[datetime] = None) -> Dict:
             for host in hosts:
                 status = tls_posture.status(host)
                 counts[status] += 1
+                _count_channel(host, status, tenant_id, channel, channel_not_ready)
                 if status != tls_posture.POST_QUANTUM:
                     row = _host_row(host, status, tenant_id)
                     fips += row["fips"]
@@ -132,12 +146,17 @@ def fleet(now: Optional[datetime] = None) -> Dict:
         finally:
             session.close()
     not_ready.sort(key=lambda row: (row["tls_status"], row["fqdn"] or ""))
+    channel_not_ready.sort(key=lambda row: row["fqdn"] or "")
     return {
         "post_quantum": counts[tls_posture.POST_QUANTUM],
         "classical": counts[tls_posture.CLASSICAL],
         "unknown": counts[tls_posture.UNKNOWN],
         "fips": fips,
         "not_ready": not_ready[:LISTED],
+        "channel_authenticated": channel["authenticated"],
+        "channel_none": channel["none"],
+        "channel_unknown": channel["unknown"],
+        "channel_not_ready": channel_not_ready[:LISTED],
     }
 
 
@@ -240,7 +259,36 @@ def summary() -> Dict:
         "server_capable": nginx["capable"] if nginx else None,
         "server_fips": server_fips(),
         "left_out": left_out if required() else [],
+        "channel": channel_summary(),
     }
+
+
+def channel_summary() -> Dict:
+    """The post-quantum channel (28.23): offered, required, and the SHA-256
+    of the ML-DSA key agents pin -- shown so an operator can compare it with
+    what an agent logged, or put it in an agent's configuration up front."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.websocket import pq_link
+
+    return {
+        "offered": pq_link.offered(),
+        "required": pq_link.required(),
+        "key_sha256": pq_link.key_sha256(),
+    }
+
+
+def set_channel_required(on: bool) -> None:
+    """Create or remove the flag every worker checks on each new connection."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.websocket import pq_link
+
+    path = pq_link.required_flag_path()
+    if on:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write("refuse agents without the post-quantum channel\n")
+    elif os.path.exists(path):
+        os.remove(path)
 
 
 def set_required(on: bool, left_out: Optional[List[Dict]] = None) -> None:

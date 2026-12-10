@@ -7327,6 +7327,21 @@
       "fipsHost": "FIPS-Modus",
       "fipsHosts": "Hosts im FIPS-Modus: {{fips}}. Sie bleiben klassisch, bis validierte Module ML-KEM umfassen, unabhängig von der Agentenversion. Klassische Verbindungen abzulehnen schneidet sie ab.",
       "serverFips": "Dieser Server läuft im FIPS-Modus. Er behält das System nginx und seine validierte TLS-Bibliothek bei, die noch keinen post-quantitativen Schlüsselaustausch hat, sodass Verbindungen zu ihm klassisch bleiben und klassische Verbindungen nicht abgelehnt werden können. FIPS-Modus und post-quantitativer Schlüsselaustausch können beide nicht gleichzeitig aktiv sein, bis validierte Module ML-KEM umfassen."
+    },
+    "channel": {
+      "allow": "Agenten ohne den Kanal akzeptieren",
+      "counts": "In den letzten 7 Tagen gesehene Hosts: mit dem Kanal {{with}}, ohne ihn {{without}}, noch nicht bekannt {{unknown}}.",
+      "fingerprint": "Der Post-Quanten-Schlüssel dieses Servers (SHA-256). Agenten protokollieren den Schlüssel, den sie pinnen; vergleichen Sie beide. Um selbst beim ersten Kontakt nichts Klassischem zu vertrauen, tragen Sie ihn in der Konfiguration des Agenten als security.server_pq_key_sha256 ein:",
+      "hostNone": "ohne ihn verbunden (älterer Agent oder kein ML-KEM / ML-DSA in seiner Kryptobibliothek)",
+      "hostUnknown": "seit der Aktualisierung dieses Servers nicht verbunden",
+      "intro": "In jeder Agentenverbindung führen der Agent und dieser Server einen zweiten Schlüsselaustausch durch, der mit dem ML-DSA-Schlüssel dieses Servers authentifiziert wird, und verschlüsseln anschließend jede Nachricht damit. Ein Mittelsmann mit einem gefälschten TLS-Zertifikat kann dann weder Befehle lesen noch eigene senden.",
+      "loadError": "Die Einstellungen des Post-Quanten-Kanals konnten nicht geladen werden.",
+      "notReady": "Ohne den Post-Quanten-Kanal:",
+      "require": "Agenten ohne den Kanal abweisen",
+      "statusAllowed": "Agenten ohne den Post-Quanten-Kanal werden akzeptiert.",
+      "statusRequired": "Agenten ohne den Post-Quanten-Kanal werden abgewiesen.",
+      "title": "Post-Quanten-Agentenkanal",
+      "unavailable": "Dieser Server kann den Post-Quanten-Kanal nicht betreiben: Seiner Kryptobibliothek fehlt ML-KEM oder ML-DSA, oder sein ML-DSA-Identitätsschlüssel ist nicht vorhanden. Agenten verbinden sich ohne ihn."
     }
   }
 }

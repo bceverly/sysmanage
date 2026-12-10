@@ -39,6 +39,7 @@ from backend.persistence.db import get_db
 from backend.persistence.models import Host, InstallationRequest
 from backend.security.agent_identity import verified_host_id
 from backend.security.client_address import request_client_address
+from backend.security import pq_channel
 from backend.security.communication_security import websocket_security
 from backend.services import clock_tracking
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
@@ -46,6 +47,7 @@ from backend.utils.async_bridge import run_to_completion
 from backend.utils.verbosity_logger import get_logger, sanitize_log
 from backend.websocket import admission
 from backend.websocket import delivery_confirmation as delivery
+from backend.websocket import pq_link
 from backend.websocket.connection_manager import connection_manager
 from backend.websocket.messages import ErrorMessage, MessageType, create_message
 
@@ -116,6 +118,8 @@ async def authenticate_agent(request: Request):
         "connection_token": token,
         "expires_in": 3600,
         "websocket_endpoint": "/api/agent/connect",
+        # The agent opens the post-quantum channel only when offered (28.23).
+        "pq_channel": pq_channel.VERSION if pq_link.offered() else 0,
     }
 
 
@@ -216,12 +220,27 @@ async def agent_connect(websocket: WebSocket):
     db.close()
 
     try:
+        # ROADMAP 28.23: a client_hello opens the post-quantum channel and
+        # replaces connection.websocket; any other first frame is plain JSON.
+        try:
+            pending, pending_at = await pq_link.open_channel(connection)
+        except pq_channel.ChannelError as error:
+            logger.warning(
+                "Post-quantum channel refused from %s: %s", client_host, error
+            )
+            await websocket.close(
+                code=pq_link.CLOSE_CHANNEL_FAILED, reason=str(error)[:120]
+            )
+            return
         while True:
             # Receive message from agent
-            data = await websocket.receive_text()
-            # t4 of the clock measurement (Phase 23.3): taken before parsing
-            # or any queue, so neither counts against the host's clock.
-            received_at = time.time()
+            if pending is not None:
+                data, received_at, pending = pending, pending_at, None
+            else:
+                data = await connection.websocket.receive_text()
+                # t4 of the clock measurement (Phase 23.3): taken before
+                # parsing or any queue, so neither counts against the clock.
+                received_at = time.time()
             logger.info("Received WebSocket message: %s...", data[:100])
             db = next(get_db())
             try:
@@ -231,6 +250,10 @@ async def agent_connect(websocket: WebSocket):
             finally:
                 db.close()
 
+    except pq_channel.ChannelError as e:
+        # A frame failed authentication: altered, replayed or injected.
+        logger.warning("Post-quantum channel broken from %s: %s", client_host, e)
+        await websocket.close(code=pq_link.CLOSE_CHANNEL_FAILED, reason=str(e)[:120])
     except WebSocketDisconnect as e:
         # Agent disconnected - normal cleanup handled in finally
         logger.info(

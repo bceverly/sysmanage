@@ -16,6 +16,16 @@ export interface PostQuantumHost {
   tenant_id?: string | null;
   /** Classical by policy: FIPS mode, which an agent upgrade does not change. */
   fips?: boolean;
+  /** The post-quantum channel (28.23), as the server observed it. */
+  pq_channel?: 'authenticated' | 'none' | null;
+}
+
+/** The post-quantum channel inside the agent connection (28.23). */
+export interface PostQuantumChannel {
+  offered: boolean;
+  required: boolean;
+  /** SHA-256 of the server's ML-DSA key: what agents pin. */
+  key_sha256?: string | null;
 }
 
 export interface PostQuantumStatus {
@@ -26,12 +36,17 @@ export interface PostQuantumStatus {
     unknown: number;
     fips?: number;
     not_ready: PostQuantumHost[];
+    channel_authenticated?: number;
+    channel_none?: number;
+    channel_unknown?: number;
+    channel_not_ready?: PostQuantumHost[];
   };
   server_tls_library?: string | null;
   server_capable?: boolean | null;
   /** This server runs in FIPS mode: post-quantum cannot be required. */
   server_fips?: boolean;
   left_out: PostQuantumHost[];
+  channel?: PostQuantumChannel | null;
   can_change: boolean;
 }
 
@@ -70,5 +85,14 @@ export const postQuantumService = {
 
   async allow(): Promise<PostQuantumView> {
     return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/allow`));
+  },
+
+  /** 409 ``hosts_not_ready`` until confirmed with ``force``. */
+  async requireChannel(force = false): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/require-channel`, { force }));
+  },
+
+  async allowWithoutChannel(): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/allow-channel`));
   },
 };

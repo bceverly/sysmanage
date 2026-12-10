@@ -7327,6 +7327,21 @@
       "fipsHost": "Modo FIPS",
       "fipsHosts": "Hosts em modo FIPS: {{fips}}. Eles permanecem clássicos até que módulos validados incluam ML-KEM, independentemente da versão do agente. Recusar conexões clássicas os desconecta.",
       "serverFips": "Este servidor roda em modo FIPS. Ele mantém o sistema nginx e sua biblioteca TLS validada, que ainda não possui troca de chaves pós-quantum, então as conexões para ele permanecem clássicas e conexões clássicas não podem ser recusadas. Modo FIPS e troca de chaves pós-quantum não podem estar ativos ao mesmo tempo até que módulos validados incluam ML-KEM."
+    },
+    "channel": {
+      "allow": "Aceitar agentes sem o canal",
+      "counts": "Hosts vistos nos últimos 7 dias: com o canal {{with}}, sem ele {{without}}, ainda desconhecidos {{unknown}}.",
+      "fingerprint": "A chave pós-quântica deste servidor (SHA-256). Os agentes registram em log a chave que fixam; compare as duas. Para não confiar em nada clássico mesmo no primeiro contato, defina-a como security.server_pq_key_sha256 na configuração do agente:",
+      "hostNone": "conectado sem ele (agente mais antigo, ou sem ML-KEM / ML-DSA em sua biblioteca criptográfica)",
+      "hostUnknown": "não conectado desde que este servidor foi atualizado",
+      "intro": "Dentro de cada conexão de agente, o agente e este servidor realizam uma segunda troca de chaves, autenticada com a chave ML-DSA deste servidor, e então criptografam cada mensagem com ela. Assim, um intermediário com um certificado TLS forjado não consegue ler os comandos nem enviar os seus próprios.",
+      "loadError": "Não foi possível carregar as configurações do canal pós-quântico.",
+      "notReady": "Sem o canal pós-quântico:",
+      "require": "Recusar agentes sem o canal",
+      "statusAllowed": "Agentes sem o canal pós-quântico são aceitos.",
+      "statusRequired": "Agentes sem o canal pós-quântico são recusados.",
+      "title": "Canal pós-quântico dos agentes",
+      "unavailable": "Este servidor não pode executar o canal pós-quântico: sua biblioteca criptográfica não tem ML-KEM ou ML-DSA, ou sua chave de identidade ML-DSA está ausente. Os agentes se conectam sem ele."
     }
   }
 }

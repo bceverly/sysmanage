@@ -7327,6 +7327,21 @@
       "fipsHost": "FIPS mode",
       "fipsHosts": "Hosts in FIPS mode: {{fips}}. They stay classical until validated modules include ML-KEM, whatever their agent version. Refusing classical connections cuts them off.",
       "serverFips": "This server runs in FIPS mode. It keeps the system nginx and its validated TLS library, which has no post-quantum key exchange yet, so connections to it stay classical and classical connections cannot be refused. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM."
+    },
+    "channel": {
+      "allow": "Accept agents without the channel",
+      "counts": "Hosts seen in the last 7 days: with the channel {{with}}, without it {{without}}, not yet known {{unknown}}.",
+      "fingerprint": "This server's post-quantum key (SHA-256). Agents log the key they pin; compare the two. To trust nothing classical even on first contact, set it as security.server_pq_key_sha256 in the agent's configuration:",
+      "hostNone": "connected without it (older agent, or no ML-KEM / ML-DSA in its crypto library)",
+      "hostUnknown": "not connected since this server was upgraded",
+      "intro": "Inside every agent connection, the agent and this server run a second key exchange that is authenticated with this server's ML-DSA key, and then encrypt every message with it. A middleman with a forged TLS certificate can then neither read commands nor send its own.",
+      "loadError": "Could not load the post-quantum channel settings.",
+      "notReady": "Without the post-quantum channel:",
+      "require": "Refuse agents without the channel",
+      "statusAllowed": "Agents without the post-quantum channel are accepted.",
+      "statusRequired": "Agents without the post-quantum channel are refused.",
+      "title": "Post-quantum agent channel",
+      "unavailable": "This server cannot run the post-quantum channel: its crypto library has no ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents connect without it."
     }
   }
 }

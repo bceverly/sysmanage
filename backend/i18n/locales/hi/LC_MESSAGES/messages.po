@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:05-0500\n"
+"POT-Creation-Date: 2026-12-09 15:21-0500\n"
 "Language: hi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -726,7 +726,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "installation_complete में request_id नहीं पाया गया"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:941 backend/api/packages.py:486
+#: backend/api/agent.py:964 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "इनस्टॉलेशन अनुरोध %s के लिए मिल नहीं पाया"
@@ -1170,14 +1170,14 @@ msgstr "कनेक्शन विफल - Graylog सर्वर डाउ�
 msgid "Unexpected error checking Graylog health"
 msgstr "Graylog स्वास्थ्य जांचने में अप्रत्याशित त्रुटि"
 
-#: backend/api/post_quantum_settings.py:96
+#: backend/api/post_quantum_settings.py:111
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr ""
 "केवल एक व्यवस्थापक बदल सकता है कि SysManage पारंपरिक कनेक्शनों को कैसे "
 "संभालता है।"
 
-#: backend/api/post_quantum_settings.py:112
+#: backend/api/post_quantum_settings.py:127
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
@@ -1186,7 +1186,7 @@ msgstr ""
 "SysManage %s नहीं लिख सका, इसलिए nginx इस सेटिंग को लागू नहीं कर सकता। "
 "जाँचें कि SysManage सेवा उस निर्देशिका में लिख सकती है।"
 
-#: backend/api/post_quantum_settings.py:139
+#: backend/api/post_quantum_settings.py:154
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum"
 " key exchange yet, so connections to it stay classical and post-quantum "
@@ -1199,7 +1199,7 @@ msgstr ""
 "की एक्सचेंज दोनों एक साथ तब तक नहीं हो सकते जब तक सत्यापित मॉड्यूल ML-KEM "
 "शामिल नहीं कर लेते।"
 
-#: backend/api/post_quantum_settings.py:147
+#: backend/api/post_quantum_settings.py:162
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1210,7 +1210,7 @@ msgstr ""
 "नहीं कर सकता। पहले सर्वर के ऑपरेटिंग सिस्टम या nginx को OpenSSL 3.5 या बाद "
 "के (या LibreSSL 4.3 या बाद के) संस्करण वाले संस्करण में अपग्रेड करें।"
 
-#: backend/api/post_quantum_settings.py:157
+#: backend/api/post_quantum_settings.py:172
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
@@ -1220,7 +1220,7 @@ msgstr ""
 "SysManage यह नहीं बता सकता कि यह सर्वर इसे प्रदान करता है या नहीं। पहले एक "
 "एजेंट अपग्रेड करें और उसके रिपोर्ट करने की प्रतीक्षा करें।"
 
-#: backend/api/post_quantum_settings.py:166
+#: backend/api/post_quantum_settings.py:181
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
@@ -1230,6 +1230,43 @@ msgstr ""
 "%d होस्ट अभी भी पारंपरिक कुंजी विनिमय से कनेक्ट होते हैं या इसकी रिपोर्ट "
 "नहीं करते। अभी पारंपरिक कनेक्शन अस्वीकार करने से वे तब तक कट जाएँगे जब तक "
 "उनके एजेंट हाथ से अपग्रेड नहीं किए जाते।"
+
+#: backend/api/post_quantum_settings.py:212
+msgid ""
+"This server cannot run the post-quantum channel: its crypto library has no "
+"ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
+"connect at all."
+msgstr ""
+"यह सर्वर पोस्ट-क्वांटम चैनल नहीं चला सकता: इसकी क्रिप्टो लाइब्रेरी में ML-"
+"KEM या ML-DSA नहीं है, या इसकी ML-DSA पहचान कुंजी मौजूद नहीं है। एजेंट "
+"बिल्कुल भी कनेक्ट नहीं हो पाते।"
+
+#: backend/api/post_quantum_settings.py:221
+msgid ""
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
+msgstr ""
+"अभी तक कोई भी होस्ट पोस्ट-क्वांटम चैनल के ज़रिए कनेक्ट नहीं हुआ है। पहले "
+"किसी एजेंट को अपग्रेड करें और उसके कनेक्ट होने की प्रतीक्षा करें।"
+
+#: backend/api/post_quantum_settings.py:230
+#, python-format
+msgid ""
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+" now cuts them off until their agents are upgraded by hand."
+msgstr ""
+"%d होस्ट अभी तक पोस्ट-क्वांटम चैनल के ज़रिए कनेक्ट नहीं होते। इसे अभी "
+"अनिवार्य करने से वे तब तक कट जाते हैं जब तक उनके एजेंट हाथ से अपग्रेड नहीं "
+"किए जाते।"
+
+#: backend/api/post_quantum_settings.py:258
+#, python-format
+msgid ""
+"SysManage could not write %s. Check that the SysManage service can write to "
+"that directory."
+msgstr ""
+"SysManage %s को नहीं लिख सका। जांचें कि SysManage सेवा उस निर्देशिका में लिख"
+" सकती है।"
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3206,7 +3243,7 @@ msgstr ""
 msgid "Agent session refused: client certificate %s"
 msgstr "एजेंट सत्र अस्वीकार किया गया: क्लाइंट प्रमाणपत्र %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:853
 msgid "Host registration pending approval"
 msgstr "होस्ट रजिस्ट्रेशन प्रतीक्षा में है"
 
@@ -3220,7 +3257,7 @@ msgstr ""
 msgid "Agent registered and connected successfully"
 msgstr "एजेंट की पंजीकरण और संपर्क सफलतापूर्वक हुआ"
 
-#: backend/api/message_handlers_core.py:988
+#: backend/api/message_handlers_core.py:989
 msgid "Failed to process heartbeat"
 msgstr "हैर्टबीट प्रोसेस करने में विफल हुए"
 
@@ -5259,83 +5296,83 @@ msgstr "रन नहीं मिला"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "%s पर स्वचालित अपडेट रन की पुष्टि की गई"
 
-#: backend/api/agent.py:102
+#: backend/api/agent.py:104
 msgid "Rate limit exceeded"
 msgstr "दर सीमा पार"
 
-#: backend/api/agent.py:165
+#: backend/api/agent.py:169
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "%s से एजेंट WebSocket प्रमाणन विफल हो गया"
 
-#: backend/api/agent.py:175
+#: backend/api/agent.py:179
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "प्रमाणीकरण असफल: %s"
 
-#: backend/api/agent.py:191
+#: backend/api/agent.py:195
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "%s से टोकन के बिना एजेंट WebSocket कनेक्शन प्रयास किया गया"
 
-#: backend/api/agent.py:200
+#: backend/api/agent.py:204
 msgid "Authentication token required"
 msgstr "प्रमाणीकरण टोकन आवश्यक"
 
-#: backend/api/agent.py:345
+#: backend/api/agent.py:368
 msgid "Message failed security validation"
 msgstr "संदेश सुरक्षा सत्यापन में असफल"
 
-#: backend/api/agent.py:389
+#: backend/api/agent.py:412
 msgid "Message must be valid JSON"
 msgstr "संदेश वैध JSON होना चाहिए"
 
-#: backend/api/agent.py:704
+#: backend/api/agent.py:727
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr ""
 "एजेंट मैसेज वैलिडेशन फ़ैल हो गई: hostname और host_id की प्रत्याशा की गई"
 
-#: backend/api/agent.py:723
+#: backend/api/agent.py:746
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "अनरजिस्ट्रेड होस्ट से एजेंट मैसेज: {hostname}"
 
-#: backend/api/agent.py:740
+#: backend/api/agent.py:763
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "अनुमोदित नहीं किया गया होस्ट से एजेंट मैसेज: {hostname}"
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:795
 msgid "Message must include hostname or host_id for host validation"
 msgstr "संदेश में होस्टनेम या host_id की जरूरत है होस्ट संशोधन के लिए"
 
-#: backend/api/agent.py:790
+#: backend/api/agent.py:813
 msgid "Host ID no longer valid - please re-register"
 msgstr "होस्ट ID अकारात्मक नहीं है - कृपया पुनः रजिस्टर करें"
 
-#: backend/api/agent.py:802
+#: backend/api/agent.py:825
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr ""
 "HostException और होस्टनेम मतलब असाइन करने से भिन्न हैं - कृपया पुनः रजिस्त्र"
 " करें"
 
-#: backend/api/agent.py:819
+#: backend/api/agent.py:842
 msgid "Host must register before sending inventory data"
 msgstr "होस्ट की रजिस्ट्रेशन करना होता है पहले इनवेंटरी डेटा भेजने से"
 
-#: backend/api/agent.py:896
+#: backend/api/agent.py:919
 msgid "Missing or invalid authorization header"
 msgstr "अधिकारिता मेम्बर नहीं पाया गया या गलत है"
 
-#: backend/api/agent.py:928
+#: backend/api/agent.py:951
 msgid "Invalid host authentication"
 msgstr "अवैध होस्ट प्रमाणीकरण"
 
-#: backend/api/agent.py:961 backend/api/packages.py:498
+#: backend/api/agent.py:984 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "इनस्तॉलेशन पूरा होने का रिकॉर्ड बनाया गया है"
 
-#: backend/api/agent.py:967 backend/api/error_constants.py:193
+#: backend/api/agent.py:990 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "आंतरिक सर्वर त्रुटि"
 

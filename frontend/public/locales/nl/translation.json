@@ -7327,6 +7327,21 @@
       "fipsHost": "FIPS modus",
       "fipsHosts": "Hosts in FIPS modus: {{fips}}. Ze blijven klassiek tot gevalideerde modules ML-KEM bevatten, ongeacht de agentversie. Het weigeren van klassieke verbindingen snijdt ze eruit.",
       "serverFips": "Deze server draait in FIPS modus. Het houdt het systeem nginx en zijn gevalideerde TLS bibliotheek, die nog geen post-kwantum sleuteluitwisseling heeft, dus verbindingen naar deze server blijven klassiek en klassieke verbindingen kunnen niet worden geweigerd. FIPS modus en post-kwantum sleuteluitwisseling kunnen beide niet tegelijkertijd aan tot gevalideerde modules ML-KEM bevatten."
+    },
+    "channel": {
+      "allow": "Agents zonder het kanaal accepteren",
+      "counts": "Hosts gezien in de afgelopen 7 dagen: met het kanaal {{with}}, zonder {{without}}, nog niet bekend {{unknown}}.",
+      "fingerprint": "De post-kwantumsleutel van deze server (SHA-256). Agents loggen de sleutel die ze vastpinnen; vergelijk de twee. Om zelfs bij het eerste contact niets klassieks te vertrouwen, stelt u deze in als security.server_pq_key_sha256 in de configuratie van de agent:",
+      "hostNone": "verbonden zonder het kanaal (oudere agent, of geen ML-KEM / ML-DSA in de cryptobibliotheek)",
+      "hostUnknown": "niet verbonden sinds deze server is bijgewerkt",
+      "intro": "Binnen elke agentverbinding voeren de agent en deze server een tweede sleuteluitwisseling uit die wordt geauthenticeerd met de ML-DSA-sleutel van deze server, en versleutelen ze daarna elk bericht daarmee. Een tussenpersoon met een vervalst TLS-certificaat kan dan geen opdrachten lezen en ook geen eigen opdrachten sturen.",
+      "loadError": "Kan de instellingen van het post-kwantumkanaal niet laden.",
+      "notReady": "Zonder het post-kwantumkanaal:",
+      "require": "Agents zonder het kanaal weigeren",
+      "statusAllowed": "Agents zonder het post-kwantumkanaal worden geaccepteerd.",
+      "statusRequired": "Agents zonder het post-kwantumkanaal worden geweigerd.",
+      "title": "Post-kwantumkanaal voor agents",
+      "unavailable": "Deze server kan het post-kwantumkanaal niet uitvoeren: de cryptobibliotheek ervan heeft geen ML-KEM of ML-DSA, of de ML-DSA-identiteitssleutel ontbreekt. Agents maken verbinding zonder dit kanaal."
     }
   }
 }

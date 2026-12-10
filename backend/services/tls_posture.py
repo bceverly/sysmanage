@@ -25,6 +25,8 @@ _HYBRID_CODEPOINTS = {"0x11eb", "0x11ec", "0x11ed"}
 POST_QUANTUM = "post_quantum"
 CLASSICAL = "classical"
 UNKNOWN = "unknown"
+CHANNEL_AUTHENTICATED = "authenticated"
+CHANNEL_NONE = "none"
 
 
 def _clean(value, limit: int) -> Optional[str]:
@@ -43,6 +45,15 @@ def note(host, report) -> None:
         return
     host.tls_group = _clean(report.get("group"), 64)
     host.tls_library = _clean(report.get("library"), 128)
+
+
+def note_channel(host, connection) -> None:
+    """Record whether the live connection runs the post-quantum channel
+    (28.23).  The server KNOWS this -- it ran the handshake -- so nothing the
+    agent says is used.  A queued (mock) connection says nothing."""
+    value = getattr(connection, "pq_channel", None)
+    if isinstance(value, bool):
+        host.pq_channel = CHANNEL_AUTHENTICATED if value else CHANNEL_NONE
 
 
 def is_post_quantum(group: Optional[str]) -> bool:
@@ -68,4 +79,5 @@ def fields(host) -> dict:
         "tls_status": status(host),
         "tls_group": getattr(host, "tls_group", None),
         "tls_library": getattr(host, "tls_library", None),
+        "pq_channel": getattr(host, "pq_channel", None),
     }

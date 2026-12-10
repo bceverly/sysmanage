@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:05-0500\n"
+"POT-Creation-Date: 2026-12-09 15:21-0500\n"
 "Language: zh_TW\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -704,7 +704,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "缺少request_id在安裝完成中"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:941 backend/api/packages.py:486
+#: backend/api/agent.py:964 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "未找到安裝請求：%s"
@@ -1125,19 +1125,19 @@ msgstr "連線失敗 - Graylog 伺服器可能已關閉或無法存取"
 msgid "Unexpected error checking Graylog health"
 msgstr "檢查 Graylog 健康狀態時發生意外錯誤"
 
-#: backend/api/post_quantum_settings.py:96
+#: backend/api/post_quantum_settings.py:111
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr "只有管理員可以變更 SysManage 處理傳統連線的方式。"
 
-#: backend/api/post_quantum_settings.py:112
+#: backend/api/post_quantum_settings.py:127
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
 "that the SysManage service can write to that directory."
 msgstr "SysManage 無法寫入 %s，因此 nginx 無法執行此設定。請確認 SysManage 服務可以寫入該目錄。"
 
-#: backend/api/post_quantum_settings.py:139
+#: backend/api/post_quantum_settings.py:154
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum"
 " key exchange yet, so connections to it stay classical and post-quantum "
@@ -1147,7 +1147,7 @@ msgstr ""
 "這個伺服器以FIPS模式運行。其驗證的TLS庫目前沒有後量子密鑰交換，因此連接到它仍保持古典的，無法要求使用後量子密鑰交換。直到驗證模組包含ML-"
 "KEM，FIPS模式和後量子密鑰交換都無法同時啟用。"
 
-#: backend/api/post_quantum_settings.py:147
+#: backend/api/post_quantum_settings.py:162
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1157,20 +1157,47 @@ msgstr ""
 "此伺服器的 nginx 使用 %s，無法提供後量子金鑰交換。請先將伺服器的作業系統或 nginx 升級到使用 OpenSSL 3.5 或更新版本（或 "
 "LibreSSL 4.3 或更新版本）的版本。"
 
-#: backend/api/post_quantum_settings.py:157
+#: backend/api/post_quantum_settings.py:172
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
 "report first."
 msgstr "尚無主機使用後量子金鑰交換進行連線，因此 SysManage 無法判斷此伺服器是否提供此功能。請先升級一個代理程式並等待其回報。"
 
-#: backend/api/post_quantum_settings.py:166
+#: backend/api/post_quantum_settings.py:181
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
 "Refusing classical connections now cuts them off until their agents are "
 "upgraded by hand."
 msgstr "%d 台主機仍使用傳統金鑰交換進行連線或未回報。現在拒絕傳統連線會使它們中斷，直到手動升級其代理程式為止。"
+
+#: backend/api/post_quantum_settings.py:212
+msgid ""
+"This server cannot run the post-quantum channel: its crypto library has no "
+"ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
+"connect at all."
+msgstr "本伺服器無法執行後量子通道：其加密函式庫缺少 ML-KEM 或 ML-DSA，或其 ML-DSA 身分金鑰遺失。代理程式將完全無法連線。"
+
+#: backend/api/post_quantum_settings.py:221
+msgid ""
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
+msgstr "尚無主機透過後量子通道連線。請先升級一個代理程式，並等待它連線。"
+
+#: backend/api/post_quantum_settings.py:230
+#, python-format
+msgid ""
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+" now cuts them off until their agents are upgraded by hand."
+msgstr "有 %d 台主機尚未透過後量子通道連線。現在強制要求此通道會切斷它們的連線，直到其代理程式以手動方式升級。"
+
+#: backend/api/post_quantum_settings.py:258
+#, python-format
+msgid ""
+"SysManage could not write %s. Check that the SysManage service can write to "
+"that directory."
+msgstr "SysManage 無法寫入 %s。請確認 SysManage 服務可以寫入該目錄。"
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3033,7 +3060,7 @@ msgstr "此代理程式未證明自己是此主機。如果主機已重新安裝
 msgid "Agent session refused: client certificate %s"
 msgstr "代理工作階段遭拒絕：用戶端憑證 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:853
 msgid "Host registration pending approval"
 msgstr "主機註冊待批准"
 
@@ -3045,7 +3072,7 @@ msgstr "主機自動批准通過子主機建立"
 msgid "Agent registered and connected successfully"
 msgstr "Agent 註冊並成功連接"
 
-#: backend/api/message_handlers_core.py:988
+#: backend/api/message_handlers_core.py:989
 msgid "Failed to process heartbeat"
 msgstr "無法處理心跳"
 
@@ -4953,80 +4980,80 @@ msgstr "找不到執行"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "已確認 %s 上的自動更新執行"
 
-#: backend/api/agent.py:102
+#: backend/api/agent.py:104
 msgid "Rate limit exceeded"
 msgstr "超出速率限制"
 
-#: backend/api/agent.py:165
+#: backend/api/agent.py:169
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "來自 %s 的 Agent WebSocket 身份驗證失敗"
 
-#: backend/api/agent.py:175
+#: backend/api/agent.py:179
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "認證失敗：%s"
 
-#: backend/api/agent.py:191
+#: backend/api/agent.py:195
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "來自 %s 的 Agent WebSocket 連接嘗試未帶令牌"
 
-#: backend/api/agent.py:200
+#: backend/api/agent.py:204
 msgid "Authentication token required"
 msgstr "需要認證權杖"
 
-#: backend/api/agent.py:345
+#: backend/api/agent.py:368
 msgid "Message failed security validation"
 msgstr "訊息安全驗證失敗"
 
-#: backend/api/agent.py:389
+#: backend/api/agent.py:412
 msgid "Message must be valid JSON"
 msgstr "訊息必須是有效的JSON"
 
-#: backend/api/agent.py:704
+#: backend/api/agent.py:727
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent 消息驗證失敗：缺少 hostname 和 host_id"
 
-#: backend/api/agent.py:723
+#: backend/api/agent.py:746
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "來自未註冊主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:740
+#: backend/api/agent.py:763
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "來自未批准主機的 Agent 消息：{hostname}"
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:795
 msgid "Message must include hostname or host_id for host validation"
 msgstr "消息必須包含主機名或host_id以進行主機驗證"
 
-#: backend/api/agent.py:790
+#: backend/api/agent.py:813
 msgid "Host ID no longer valid - please re-register"
 msgstr "主機 ID 已不再有效 - 請重新註冊"
 
-#: backend/api/agent.py:802
+#: backend/api/agent.py:825
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "主機 ID 和主機名不匹配 - 請重新註冊"
 
-#: backend/api/agent.py:819
+#: backend/api/agent.py:842
 msgid "Host must register before sending inventory data"
 msgstr "主機必須先註冊才能發送存貨數據"
 
-#: backend/api/agent.py:896
+#: backend/api/agent.py:919
 msgid "Missing or invalid authorization header"
 msgstr "缺少或無效的授權頭信息"
 
-#: backend/api/agent.py:928
+#: backend/api/agent.py:951
 msgid "Invalid host authentication"
 msgstr "主機驗證無效"
 
-#: backend/api/agent.py:961 backend/api/packages.py:498
+#: backend/api/agent.py:984 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "安裝完成記錄"
 
-#: backend/api/agent.py:967 backend/api/error_constants.py:193
+#: backend/api/agent.py:990 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "內部伺服器錯誤"
 

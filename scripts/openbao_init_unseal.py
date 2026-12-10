@@ -40,6 +40,7 @@ and root token still go to the same root-only key file.
 """
 
 import argparse
+import contextlib
 import json
 import logging
 import os
@@ -128,10 +129,9 @@ def _write_private(path: str, text: str, mode: int, gid=None) -> None:
             os.fsync(handle.fileno())
         os.replace(temp, path)
     except BaseException:
-        try:
+        # The temp file may already be gone; the original error matters more.
+        with contextlib.suppress(OSError):
             os.unlink(temp)
-        except OSError:
-            pass
         raise
 
 

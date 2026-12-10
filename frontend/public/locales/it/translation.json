@@ -7327,6 +7327,21 @@
       "fipsHost": "Modalità FIPS",
       "fipsHosts": "Host in modalità FIPS: {{fips}}. Rimanono classici fino a quando i moduli validati includono ML-KEM, indipendentemente dalla versione dell'agente. Rifiutare le connessioni classiche li isolerebbe.",
       "serverFips": "Questo server funziona in modalità FIPS. Mantiene il sistema nginx e la sua libreria TLS validata, che non include ancora lo scambio di chiavi post-quantico, quindi le connessioni a esso rimangono classiche e le connessioni classiche non possono essere rifiutate. La modalità FIPS e lo scambio di chiavi post-quantico non possono essere attivi contemporaneamente fino a quando i moduli validati non includono ML-KEM."
+    },
+    "channel": {
+      "allow": "Accetta gli agenti senza il canale",
+      "counts": "Host visti negli ultimi 7 giorni: con il canale {{with}}, senza {{without}}, non ancora noti {{unknown}}.",
+      "fingerprint": "La chiave post-quantistica di questo server (SHA-256). Gli agenti registrano nel log la chiave su cui eseguono il pinning; confrontare le due. Per non fidarsi di nulla di classico nemmeno al primo contatto, impostarla come security.server_pq_key_sha256 nella configurazione dell'agente:",
+      "hostNone": "connesso senza di esso (agente meno recente, oppure nessun ML-KEM / ML-DSA nella sua libreria crittografica)",
+      "hostUnknown": "non connesso dall'aggiornamento di questo server",
+      "intro": "All'interno di ogni connessione dell'agente, l'agente e questo server eseguono un secondo scambio di chiavi autenticato con la chiave ML-DSA di questo server, quindi cifrano ogni messaggio con essa. Un intermediario con un certificato TLS contraffatto non può così né leggere i comandi né inviarne di propri.",
+      "loadError": "Impossibile caricare le impostazioni del canale post-quantistico.",
+      "notReady": "Senza il canale post-quantistico:",
+      "require": "Rifiuta gli agenti senza il canale",
+      "statusAllowed": "Gli agenti senza il canale post-quantistico vengono accettati.",
+      "statusRequired": "Gli agenti senza il canale post-quantistico vengono rifiutati.",
+      "title": "Canale post-quantistico degli agenti",
+      "unavailable": "Questo server non può eseguire il canale post-quantistico: la sua libreria crittografica non dispone di ML-KEM o di ML-DSA, oppure manca la sua chiave di identità ML-DSA. Gli agenti si connettono senza di esso."
     }
   }
 }

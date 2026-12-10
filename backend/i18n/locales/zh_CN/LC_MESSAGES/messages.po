@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:05-0500\n"
+"POT-Creation-Date: 2026-12-09 15:21-0500\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -704,7 +704,7 @@ msgid "Missing request_id in installation_complete"
 msgstr "在安装完成请求中缺少 request_id"
 
 #: backend/api/handlers/software_package_handlers.py:829
-#: backend/api/agent.py:941 backend/api/packages.py:486
+#: backend/api/agent.py:964 backend/api/packages.py:486
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "未找到安装请求: %s"
@@ -1125,19 +1125,19 @@ msgstr "连接失败 - Graylog 服务器可能已关闭或无法访问"
 msgid "Unexpected error checking Graylog health"
 msgstr "检查 Graylog 健康状态时出现意外错误"
 
-#: backend/api/post_quantum_settings.py:96
+#: backend/api/post_quantum_settings.py:111
 msgid ""
 "Only an administrator can change how SysManage treats classical connections."
 msgstr "只有管理员可以更改 SysManage 处理传统连接的方式。"
 
-#: backend/api/post_quantum_settings.py:112
+#: backend/api/post_quantum_settings.py:127
 #, python-format
 msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
 "that the SysManage service can write to that directory."
 msgstr "SysManage 无法写入 %s，因此 nginx 无法执行该设置。请检查 SysManage 服务是否可以写入该目录。"
 
-#: backend/api/post_quantum_settings.py:139
+#: backend/api/post_quantum_settings.py:154
 msgid ""
 "This server runs in FIPS mode. Its validated TLS library has no post-quantum"
 " key exchange yet, so connections to it stay classical and post-quantum "
@@ -1147,7 +1147,7 @@ msgstr ""
 "这个服务器以FIPS模式运行。它的验证TLS库还没有后量子密钥交换，因此连接到它将保持经典的，不支持要求后量子密钥交换。直到验证模块包含ML-"
 "KEM，FIPS模式和后量子密钥交换都无法同时启用。"
 
-#: backend/api/post_quantum_settings.py:147
+#: backend/api/post_quantum_settings.py:162
 #, python-format
 msgid ""
 "This server's nginx uses %s, which cannot offer post-quantum key exchange. "
@@ -1157,20 +1157,47 @@ msgstr ""
 "此服务器的 nginx 使用 %s，无法提供后量子密钥交换。请先将服务器的操作系统或 nginx 升级到使用 OpenSSL 3.5 或更高版本（或 "
 "LibreSSL 4.3 或更高版本）的版本。"
 
-#: backend/api/post_quantum_settings.py:157
+#: backend/api/post_quantum_settings.py:172
 msgid ""
 "No host has connected with post-quantum key exchange yet, so SysManage "
 "cannot tell that this server offers it. Upgrade an agent and wait for it to "
 "report first."
 msgstr "尚无主机使用后量子密钥交换进行连接，因此 SysManage 无法判断此服务器是否提供该功能。请先升级一个代理并等待其报告。"
 
-#: backend/api/post_quantum_settings.py:166
+#: backend/api/post_quantum_settings.py:181
 #, python-format
 msgid ""
 "%d host(s) still connect with classical key exchange or do not report it. "
 "Refusing classical connections now cuts them off until their agents are "
 "upgraded by hand."
 msgstr "%d 台主机仍使用传统密钥交换进行连接或未报告。现在拒绝传统连接会使它们断开，直到手动升级其代理。"
+
+#: backend/api/post_quantum_settings.py:212
+msgid ""
+"This server cannot run the post-quantum channel: its crypto library has no "
+"ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not "
+"connect at all."
+msgstr "本服务器无法运行后量子通道：其加密库缺少 ML-KEM 或 ML-DSA，或者其 ML-DSA 身份密钥缺失。代理将完全无法连接。"
+
+#: backend/api/post_quantum_settings.py:221
+msgid ""
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
+msgstr "尚无主机通过后量子通道连接。请先升级一个代理，并等待它连接。"
+
+#: backend/api/post_quantum_settings.py:230
+#, python-format
+msgid ""
+"%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+" now cuts them off until their agents are upgraded by hand."
+msgstr "有 %d 台主机尚未通过后量子通道连接。现在强制要求该通道会切断它们，直到其代理被手动升级。"
+
+#: backend/api/post_quantum_settings.py:258
+#, python-format
+msgid ""
+"SysManage could not write %s. Check that the SysManage service can write to "
+"that directory."
+msgstr "SysManage 无法写入 %s。请检查 SysManage 服务是否可以写入该目录。"
 
 #: backend/api/openbao.py:58
 msgid "Invalid PID file"
@@ -3032,7 +3059,7 @@ msgstr "此代理未证明自己是此主机。如果主机已重新安装，请
 msgid "Agent session refused: client certificate %s"
 msgstr "代理会话被拒绝：客户端证书 %s"
 
-#: backend/api/message_handlers_core.py:358 backend/api/agent.py:830
+#: backend/api/message_handlers_core.py:358 backend/api/agent.py:853
 msgid "Host registration pending approval"
 msgstr "主机注册待批准"
 
@@ -3044,7 +3071,7 @@ msgstr "主机自动批准，因为创建了子主机"
 msgid "Agent registered and connected successfully"
 msgstr "代理注册并连接成功"
 
-#: backend/api/message_handlers_core.py:988
+#: backend/api/message_handlers_core.py:989
 msgid "Failed to process heartbeat"
 msgstr "处理心跳失败"
 
@@ -4952,80 +4979,80 @@ msgstr "未找到运行"
 msgid "Acknowledged the automatic update run on %s"
 msgstr "已确认 %s 上的自动更新运行"
 
-#: backend/api/agent.py:102
+#: backend/api/agent.py:104
 msgid "Rate limit exceeded"
 msgstr "超出速率限制"
 
-#: backend/api/agent.py:165
+#: backend/api/agent.py:169
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr "代理 WebSocket 认证失败来自 %s"
 
-#: backend/api/agent.py:175
+#: backend/api/agent.py:179
 #, python-format
 msgid "Authentication failed: %s"
 msgstr "认证失败：%s"
 
-#: backend/api/agent.py:191
+#: backend/api/agent.py:195
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr "代理 WebSocket 连接尝试未携带令牌，来源：%s"
 
-#: backend/api/agent.py:200
+#: backend/api/agent.py:204
 msgid "Authentication token required"
 msgstr "需要认证令牌"
 
-#: backend/api/agent.py:345
+#: backend/api/agent.py:368
 msgid "Message failed security validation"
 msgstr "消息安全验证失败"
 
-#: backend/api/agent.py:389
+#: backend/api/agent.py:412
 msgid "Message must be valid JSON"
 msgstr "消息必须是有效的JSON"
 
-#: backend/api/agent.py:704
+#: backend/api/agent.py:727
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "代理消息验证失败：缺少主机名和host_id"
 
-#: backend/api/agent.py:723
+#: backend/api/agent.py:746
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "未注册主机的消息：{hostname}"
 
-#: backend/api/agent.py:740
+#: backend/api/agent.py:763
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "来自未批准主机的代理消息：{hostname}"
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:795
 msgid "Message must include hostname or host_id for host validation"
 msgstr "消息必须包含主机名或host_id以进行主机验证"
 
-#: backend/api/agent.py:790
+#: backend/api/agent.py:813
 msgid "Host ID no longer valid - please re-register"
 msgstr "主机 ID 已失效，请重新注册"
 
-#: backend/api/agent.py:802
+#: backend/api/agent.py:825
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "主机 ID 和主机名不符，请重新注册"
 
-#: backend/api/agent.py:819
+#: backend/api/agent.py:842
 msgid "Host must register before sending inventory data"
 msgstr "主机在发送清单数据前必须注册"
 
-#: backend/api/agent.py:896
+#: backend/api/agent.py:919
 msgid "Missing or invalid authorization header"
 msgstr "缺少或无效的授权头信息"
 
-#: backend/api/agent.py:928
+#: backend/api/agent.py:951
 msgid "Invalid host authentication"
 msgstr "无效的主机认证"
 
-#: backend/api/agent.py:961 backend/api/packages.py:498
+#: backend/api/agent.py:984 backend/api/packages.py:498
 msgid "Installation completion recorded"
 msgstr "安装完成记录"
 
-#: backend/api/agent.py:967 backend/api/error_constants.py:193
+#: backend/api/agent.py:990 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "内部服务器错误"
 

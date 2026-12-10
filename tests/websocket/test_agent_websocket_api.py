@@ -162,6 +162,8 @@ class TestAgentConnect:
 
             mock_connection = Mock()
             mock_connection.agent_id = "agent-123"
+            # The real connection holds the socket it was made from.
+            mock_connection.websocket = mock_websocket
             mock_cm.connect = AsyncMock(return_value=mock_connection)
 
             await agent_connect(mock_websocket)
@@ -190,7 +192,9 @@ class TestAgentConnect:
             "backend.api.agent._process_websocket_message", new=AsyncMock()
         ) as process:
             mock_security.validate_connection_token.return_value = (True, "c", "Valid")
-            mock_cm.connect = AsyncMock(return_value=Mock(agent_id="agent-1"))
+            mock_cm.connect = AsyncMock(
+                return_value=Mock(agent_id="agent-1", websocket=mock_websocket)
+            )
             await agent_connect(mock_websocket)
 
         # One for the handshake, one per message -- each closed.

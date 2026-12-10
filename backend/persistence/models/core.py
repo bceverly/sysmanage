@@ -276,6 +276,10 @@ class Host(Base):
     # connection, as the agent relays it, and the agent's TLS library.
     tls_group = Column(String(64), nullable=True)
     tls_library = Column(String(128), nullable=True)
+    # ROADMAP 28.23: "authenticated" when the agent's live connection runs the
+    # post-quantum channel, "none" when it does not -- the server's own
+    # knowledge of the connection, never the agent's claim.
+    pq_channel = Column(String(16), nullable=True)
 
     # Agent privilege status
     is_agent_privileged = Column(Boolean, nullable=True, default=False)

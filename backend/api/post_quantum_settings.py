@@ -6,6 +6,8 @@
 
 ``GET  /api/security/post-quantum``          -- the banner and settings card.
 ``POST /api/security/post-quantum/require``  -- refuse classical connections.
+``POST /api/security/post-quantum/require-channel`` / ``allow-channel`` --
+refuse agents without the post-quantum channel (28.23), or accept them again.
 ``POST /api/security/post-quantum/allow``    -- allow them again.
 
 Installation-wide: one nginx serves every tenant.  Changing it takes an
@@ -22,6 +24,7 @@ administrator.  Turning the requirement on is refused
   the settings page, because once refused they look merely "down".
 """
 
+import os
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -48,6 +51,7 @@ class HostRef(BaseModel):
     tls_library: Optional[str] = None
     tenant_id: Optional[str] = None
     fips: bool = False
+    pq_channel: Optional[str] = None
 
 
 class FleetCounts(BaseModel):
@@ -56,6 +60,16 @@ class FleetCounts(BaseModel):
     unknown: int
     fips: int = 0
     not_ready: List[HostRef]
+    channel_authenticated: int = 0
+    channel_none: int = 0
+    channel_unknown: int = 0
+    channel_not_ready: List[HostRef] = []
+
+
+class ChannelStatus(BaseModel):
+    offered: bool = False
+    required: bool = False
+    key_sha256: Optional[str] = None
 
 
 class PostQuantumStatus(BaseModel):
@@ -65,6 +79,7 @@ class PostQuantumStatus(BaseModel):
     server_capable: Optional[bool] = None
     server_fips: bool = False
     left_out: List[HostRef]
+    channel: Optional[ChannelStatus] = None
     can_change: bool
 
 
@@ -178,3 +193,70 @@ def allow_classical(user: str = Depends(get_current_user)) -> PostQuantumStatus:
     _require_admin(user)
     _apply(False, user)
     return _status(user)
+
+
+@router.post(
+    "/security/post-quantum/require-channel", dependencies=[Depends(JWTBearer())]
+)
+def require_channel(
+    payload: RequireRequest, user: str = Depends(get_current_user)
+) -> PostQuantumStatus:
+    """Refuse agents that do not open the post-quantum channel (28.23)."""
+    _require_admin(user)
+    summary = post_quantum.summary()
+    if not summary["channel"]["offered"]:
+        raise _refuse(
+            409,
+            "channel_not_offered",
+            _(
+                "This server cannot run the post-quantum channel: its crypto library has no ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents could not connect at all."
+            ),
+        )
+    hosts = summary["hosts"]
+    if not hosts["channel_authenticated"]:
+        raise _refuse(
+            409,
+            "no_channel_host",
+            _(
+                "No host has connected through the post-quantum channel yet. Upgrade an agent and wait for it to connect first."
+            ),
+        )
+    waiting = hosts["channel_none"] + hosts["channel_unknown"]
+    if waiting and not payload.force:
+        raise _refuse(
+            409,
+            "hosts_not_ready",
+            _(
+                "%d host(s) do not connect through the post-quantum channel yet. Requiring it now cuts them off until their agents are upgraded by hand."
+            )
+            % waiting,
+            count=waiting,
+        )
+    _set_channel(True, user)
+    return _status(user)
+
+
+@router.post(
+    "/security/post-quantum/allow-channel", dependencies=[Depends(JWTBearer())]
+)
+def allow_without_channel(user: str = Depends(get_current_user)) -> PostQuantumStatus:
+    """Accept agents without the post-quantum channel again."""
+    _require_admin(user)
+    _set_channel(False, user)
+    return _status(user)
+
+
+def _set_channel(on: bool, user: str) -> None:
+    try:
+        post_quantum.set_channel_required(on)
+    except OSError as error:
+        logger.error("Post-quantum channel: could not change the flag: %s", error)
+        raise _refuse(
+            500,
+            "flag_not_written",
+            _(
+                "SysManage could not write %s. Check that the SysManage service can write to that directory."
+            )
+            % os.path.dirname(post_quantum.flag_path()),
+        ) from error
+    logger.info("Post-quantum channel %s by %s", "required" if on else "optional", user)

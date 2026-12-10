@@ -186,6 +186,7 @@ class Host(TestBase):
     # Post-quantum key exchange (28.18)
     tls_group = Column(String(64), nullable=True)
     tls_library = Column(String(128), nullable=True)
+    pq_channel = Column(String(16), nullable=True)
 
     # Agent privilege status
     is_agent_privileged = Column(Boolean, nullable=True, default=False)

@@ -7327,6 +7327,21 @@
       "fipsHost": "Modo FIPS",
       "fipsHosts": "Los hosts en modo FIPS: {{fips}}. Se mantienen clásicos hasta que los módulos validados incluyan ML-KEM, independientemente de la versión del agente. Rechazar conexiones clásicas los desconecta.",
       "serverFips": "Este servidor funciona en modo FIPS. Mantiene el sistema nginx y su biblioteca TLS validada, que aún no tiene intercambio de claves postcuánticas, por lo que las conexiones a él siguen siendo clásicas y las conexiones clásicas no pueden ser rechazadas. El modo FIPS y el intercambio de claves postcuánticas no pueden estar activos al mismo tiempo hasta que los módulos validados incluyan ML-KEM."
+    },
+    "channel": {
+      "allow": "Aceptar agentes sin el canal",
+      "counts": "Hosts vistos en los últimos 7 días: con el canal {{with}}, sin él {{without}}, aún desconocidos {{unknown}}.",
+      "fingerprint": "La clave poscuántica de este servidor (SHA-256). Los agentes registran la clave que fijan; compare ambas. Para no confiar en nada clásico ni siquiera en el primer contacto, establézcala como security.server_pq_key_sha256 en la configuración del agente:",
+      "hostNone": "conectado sin él (agente antiguo, o sin ML-KEM / ML-DSA en su biblioteca criptográfica)",
+      "hostUnknown": "no se ha conectado desde que se actualizó este servidor",
+      "intro": "Dentro de cada conexión de agente, el agente y este servidor realizan un segundo intercambio de claves autenticado con la clave ML-DSA de este servidor y, a continuación, cifran cada mensaje con ella. Así, un intermediario con un certificado TLS falsificado no puede leer los comandos ni enviar los suyos.",
+      "loadError": "No se pudo cargar la configuración del canal poscuántico.",
+      "notReady": "Sin el canal poscuántico:",
+      "require": "Rechazar agentes sin el canal",
+      "statusAllowed": "Se aceptan los agentes sin el canal poscuántico.",
+      "statusRequired": "Se rechazan los agentes sin el canal poscuántico.",
+      "title": "Canal poscuántico de los agentes",
+      "unavailable": "Este servidor no puede ejecutar el canal poscuántico: su biblioteca criptográfica carece de ML-KEM o de ML-DSA, o falta su clave de identidad ML-DSA. Los agentes se conectan sin él."
     }
   }
 }

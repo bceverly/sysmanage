@@ -37,6 +37,10 @@ from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
+# ROADMAP 28.23: longest a send waits for a connection's channel handshake
+# (pq_link times the handshake out at 30 seconds).
+CHANNEL_WAIT_SECONDS = 35
+
 
 # Module names from which direct send/broadcast is sanctioned.
 # Everything else must enqueue via QueueOperations.enqueue_message.
@@ -121,9 +125,24 @@ class AgentConnection:
         # The client certificate nginx forwarded on the upgrade request
         # (X-SSL-Client-Cert), checked at SYSTEM_INFO (agent mutual TLS, 25.10).
         self.client_cert_header = None
+        # ROADMAP 28.23: cleared while the first frame decides whether this
+        # connection runs the post-quantum channel (pq_link.open_channel).  A
+        # send in that window waits: written mid-handshake it would break the
+        # handshake, and dropped it would be marked delivered by the queue.
+        self.channel_ready = asyncio.Event()
+        self.channel_ready.set()
 
     async def send_message(self, message: dict):
         """Send a message to this agent."""
+        if not self.channel_ready.is_set():
+            try:
+                await asyncio.wait_for(self.channel_ready.wait(), CHANNEL_WAIT_SECONDS)
+            except asyncio.TimeoutError:
+                logger.warning(
+                    "Connection %s did not finish its channel handshake; not sent",
+                    self.agent_id,
+                )
+                return False
         try:
             # t1 of the clock measurement (Phase 23.3): stamped HERE, at the
             # socket write, on a copy -- callers may reuse their dict.

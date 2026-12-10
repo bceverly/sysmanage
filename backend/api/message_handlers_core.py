@@ -721,6 +721,7 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
                 host_boot.note_boot_time(host, message_data.get("boot_time"))
                 agent_activity.note(host, message_data.get("activity"))
                 tls_posture.note(host, message_data.get("tls"))  # 28.18
+                tls_posture.note_channel(host, connection)  # 28.23
                 # Which kernel this boot runs; proves kernels for the cleanup
                 # (27.8).  In a savepoint: a heartbeat never fails over it.
                 try:
