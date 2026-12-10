@@ -849,6 +849,12 @@ def main() -> int:
     )
     fleet.add_argument("--sample-seconds", type=float, default=5.0)
     fleet.add_argument(
+        "--restart-scans", type=int, default=0,
+        help="fleet-restart-storm, multi-tenant: manual vulnerability scans after the restart",
+    )  # fmt: skip
+    fleet.add_argument("--scan-delay", type=float, default=60.0,
+                       help="seconds after the restart before those scans")  # fmt: skip
+    fleet.add_argument(
         "--pass-seconds",
         type=float,
         default=60.0,

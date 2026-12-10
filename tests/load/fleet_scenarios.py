@@ -40,7 +40,7 @@ from typing import List, Optional
 
 from sqlalchemy import create_engine, text
 
-from tests.load import fleet_shards
+from tests.load import burst_scenarios, fleet_shards
 from tests.load import stack
 from tests.load.fleet import COLLECTION_S, Fleet
 from tests.load.observe import Observer
@@ -248,6 +248,30 @@ async def _timeline(fleet, started, interval):
         fleet.stats.snapshot(time.monotonic() - started)
 
 
+async def _scan_setup(args, state) -> Optional[dict]:
+    """``--restart-scans N``: mint the console's token and note where the
+    server log stands, before the restart (28.20)."""
+    if not getattr(args, "restart_scans", 0) or not state.get("multitenancy"):
+        return None
+    tokens = await asyncio.to_thread(burst_scenarios.mint_tokens, state)
+    log = stack.STATE_DIR / "server.log"
+    return {"tokens": tokens, "log_offset": log.stat().st_size if log.exists() else 0}
+
+
+async def _after_restart(args, scan_setup) -> None:
+    """The rest of the run after a restart; with ``--restart-scans``, the
+    manual scans arrive ``--scan-delay`` seconds in, as on 2026-12-05."""
+    if scan_setup is None:
+        await asyncio.sleep(args.duration_seconds)
+        return
+    await asyncio.sleep(args.scan_delay)
+    scan_setup["result"] = await burst_scenarios.restart_scans(
+        scan_setup["tokens"], scan_setup["log_offset"], args.restart_scans,
+        max(30.0, args.duration_seconds - args.scan_delay),
+    )  # fmt: skip
+    print(f"  restart scans: {json.dumps(scan_setup['result'])}")
+
+
 async def run_fleet(args) -> dict:
     """Run one fleet scenario against the stack; returns the report."""
     if not args.reuse_stack:
@@ -287,6 +311,7 @@ async def run_fleet(args) -> dict:
     # start today's code can get, so the restart's damage stands out.
     fleet.start(ramp_seconds=COLLECTION_S / args.time_scale)
     restart_t = None
+    scan_setup = await _scan_setup(args, state)
     try:
         if args.scenario == "fleet-restart-storm":
             await asyncio.sleep(args.warmup_seconds)
@@ -298,7 +323,7 @@ async def run_fleet(args) -> dict:
             await asyncio.to_thread(
                 stack.restart_server, stack.load_state(), args.down_seconds
             )
-            await asyncio.sleep(args.duration_seconds)
+            await _after_restart(args, scan_setup)
         elif args.scenario == "fleet-agent-restart":
             await asyncio.sleep(args.warmup_seconds)
             restart_t = round(time.monotonic() - started, 1)
@@ -316,6 +341,8 @@ async def run_fleet(args) -> dict:
         await observer.stop()
     summary = _summarize(f"{args.scenario}-{args.agents}", fleet, observer, restart_t,
                          args.warmup_seconds)  # fmt: skip
+    if scan_setup is not None:
+        summary["restart_scans"] = scan_setup.get("result")
     return {
         "scenario": args.scenario,
         # compare.py matches run-over-run by scenario name under "scenarios".

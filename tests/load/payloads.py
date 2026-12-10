@@ -14,6 +14,7 @@ itself instead of the server.
 """
 
 import json
+import os
 import random
 import uuid
 from datetime import datetime, timezone
@@ -44,8 +45,10 @@ class Payloads:
     def __init__(self, packages=600, seed=22):
         rng = random.Random(seed)
         self.packages = packages
+        real = _package_list(packages)
         self.software = json.dumps([
-            {"package_name": f"pkg-{i:04d}", "version": f"{rng.randint(0, 9)}.{rng.randint(0, 40)}.{rng.randint(0, 99)}-1ubuntu1",
+            {"package_name": real[i][0] if real else f"pkg-{i:04d}",
+             "version": real[i][1] if real else f"{rng.randint(0, 9)}.{rng.randint(0, 40)}.{rng.randint(0, 99)}-1ubuntu1",
              "architecture": "amd64", "description": f"Synthetic package number {i} for load testing",
              "package_manager": "apt", "source": "ubuntu", "is_system_package": i % 3 == 0,
              "is_user_installed": i % 3 != 0, "size_bytes": rng.randint(10_000, 50_000_000)}
@@ -85,6 +88,19 @@ class Payloads:
                  "ipv4_address": "10.0.0.10", "ipv6_address": None, "subnet_mask": "255.255.255.0",
                  "speed_mbps": 10000}]),
         }  # fmt: skip
+
+
+def _package_list(count):
+    """``LOAD_PACKAGE_LIST``: a file of ``name version`` lines -- real package
+    names, so a vulnerability scan has CVE data to match against (the
+    synthetic ``pkg-NNNN`` names match nothing and a scan takes no time).
+    Repeated when shorter than ``count``; None when unset."""
+    path = os.environ.get("LOAD_PACKAGE_LIST", "").strip()
+    if not path:
+        return None
+    with open(path, encoding="utf-8") as fh:
+        rows = [tuple(line.split()[:2]) for line in fh if len(line.split()) >= 2]
+    return [rows[i % len(rows)] for i in range(count)] if rows else None
 
 
 def envelope(message_type, data, spliced=None):

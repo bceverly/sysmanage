@@ -242,3 +242,87 @@ def burst_verdict(burst: dict) -> List[str]:
             f"health max {burst['health_max']} s during the burst (limit {HEALTH_MAX_LIMIT} s): the loop stalled"
         )
     return problems
+
+
+# -- manual scans while a restarted server is still catching up (28.20) --------
+
+
+async def _scan(session, base, token, host_id, results):
+    started = time.monotonic()
+    try:
+        async with session.post(
+            f"{base}/api/v1/vuln/host/{host_id}/vulnerability-scan",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=aiohttp.ClientTimeout(total=120),
+        ) as r:
+            await r.read()
+            status = r.status
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        status = type(exc).__name__
+    results.append((status, round(time.monotonic() - started, 2)))
+
+
+async def _console(session, base, token, stop: asyncio.Event, results):
+    """What an open console does meanwhile: the host list every 2 s."""
+    while not stop.is_set():
+        started = time.monotonic()
+        try:
+            async with session.get(
+                f"{base}/api/v1/hosts",
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=aiohttp.ClientTimeout(total=60),
+            ) as r:
+                await r.read()
+                status = r.status
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            status = type(exc).__name__
+        results.append((status, round(time.monotonic() - started, 2)))
+        await asyncio.sleep(2)
+
+
+def _log_counts(log_offset: int) -> dict:
+    with open(stack.STATE_DIR / "server.log", "rb") as fh:
+        fh.seek(log_offset)
+        text_ = fh.read().decode("utf-8", "replace")
+    held = [
+        line.split("was held for", 1)[1].strip()
+        for line in text_.splitlines()
+        if "pool_watch" in line and "was held for" in line and "WARNING:" in line
+    ]
+    return {"pool_timeouts": text_.count("QueuePool limit"), "slow_holds": held}
+
+
+async def restart_scans(tokens, log_offset, scans: int, console_seconds: float) -> dict:
+    """Production 2026-12-05: about a minute after a restart, four manual
+    vulnerability scans waited 30 s for a tenant connection and one got a
+    500.  Fire ``scans`` of them (one per host, 2 s apart) while the console
+    polls the host list; every answer and every slow hold is counted."""
+    state = stack.load_state()
+    base = f"http://127.0.0.1:{state['port']}"
+    token = next(iter(tokens.values()))
+    async with aiohttp.ClientSession() as session:
+        hosts = await _hosts(session, base, token)
+        stop = asyncio.Event()
+        console: List[tuple] = []
+        poller = asyncio.create_task(_console(session, base, token, stop, console))
+        results: List[tuple] = []
+        fired = []
+        for host in hosts[:scans]:
+            fired.append(
+                asyncio.create_task(_scan(session, base, token, host, results))
+            )
+            await asyncio.sleep(2)
+        await asyncio.gather(*fired)
+        await asyncio.sleep(max(0.0, console_seconds - 2 * len(fired)))
+        stop.set()
+        await poller
+    statuses: Dict[str, int] = {}
+    for status, _t in results + console:
+        statuses[str(status)] = statuses.get(str(status), 0) + 1
+    return {
+        "scans": results,
+        "console_requests": len(console),
+        "console_max": max((t for _s, t in console), default=None),
+        "statuses": statuses,
+        **await asyncio.to_thread(_log_counts, log_offset),
+    }

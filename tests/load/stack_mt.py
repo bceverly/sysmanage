@@ -119,27 +119,47 @@ def _license(out: Path) -> str:
     return (out / "license.jwt").read_text(encoding="utf-8").strip()
 
 
-def _engine_bundle() -> Path:
-    root = PROPLUS_DIR / "storage" / "modules" / ENGINE
+def engines() -> list:
+    """The engines to load: always the multi-tenancy engine, plus
+    ``LOAD_ENGINES`` (comma-separated codes, or ``all`` for every engine
+    built for this machine -- what a licensed production server runs, so a
+    run includes their background passes and routes)."""
+    raw = os.environ.get("LOAD_ENGINES", "").strip()
+    if raw == "all":
+        root = PROPLUS_DIR / "storage" / "modules"
+        extra = sorted(
+            p.name for p in root.iterdir() if p.is_dir() and _bundles(p.name)
+        )
+    else:
+        extra = [code.strip() for code in raw.split(",") if code.strip()]
+    return [ENGINE] + [code for code in extra if code != ENGINE]
+
+
+def _bundles(code: str) -> list:
+    root = PROPLUS_DIR / "storage" / "modules" / code
     plat = platform.system().lower()
     arch = {"amd64": "x86_64", "arm64": "aarch64"}.get(
         platform.machine().lower(), platform.machine().lower()
     )
-    bundles = sorted(root.glob(f"*/{plat}/{arch}/abi3/*.tar.gz"),
-                     key=lambda p: [int(x) for x in p.parts[-5].split(".")])  # fmt: skip
+    return sorted(root.glob(f"*/{plat}/{arch}/abi3/*.tar.gz"),
+                  key=lambda p: [int(x) for x in p.parts[-5].split(".")])  # fmt: skip
+
+
+def _engine_bundle(code: str) -> Path:
+    bundles = _bundles(code)
     if not bundles:
         raise SystemExit(
-            f"no built {ENGINE} bundle under {root} -- build the engine first"
+            f"no built {code} bundle for this machine -- build the engine first"
         )
     return bundles[-1]
 
 
-def _install_engine(modules: Path) -> Path:
+def _install_engine(modules: Path, code: str = ENGINE) -> Path:
     pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
-    dest = modules / f"{ENGINE}_{pyver}"
+    dest = modules / f"{code}_{pyver}"
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
-    with tarfile.open(_engine_bundle(), "r:gz") as tar:
+    with tarfile.open(_engine_bundle(code), "r:gz") as tar:
         tar.extractall(dest, filter="data")
     return dest
 
@@ -250,7 +270,9 @@ def up_mt(port: int, tenants: int, bind_host: str = "127.0.0.1") -> dict:
     bao_url = _bao_up(bao_token)
     print("self-signing a multitenant_saas license ...", flush=True)
     license_key = _license(state_dir / "license")
-    engine_dir = _install_engine(state_dir / "modules")
+    engine_dirs = {
+        code: _install_engine(state_dir / "modules", code) for code in engines()
+    }
     cfg = mt_config(stack._config(port, db, bind_host), bao_url, bao_token,  # pylint: disable=protected-access
                     license_key, state_dir)  # fmt: skip
     config_path = state_dir / "sysmanage-load.yaml"
@@ -263,9 +285,10 @@ def up_mt(port: int, tenants: int, bind_host: str = "127.0.0.1") -> dict:
     print("migrating the registry / shared / tenant chains ...", flush=True)
     stack._run([sys.executable, "scripts/sysmanage_migrate.py", "--no-tenants"],  # pylint: disable=protected-access
                cwd=code, env=env, stdout=subprocess.DEVNULL)  # fmt: skip
-    pyver = engine_dir.name.rsplit("_", 1)[1]
-    stack._run([sys.executable, "-c", _REGISTER, str(engine_dir), ENGINE, pyver],  # pylint: disable=protected-access
-               cwd=code, env=env, stdout=subprocess.DEVNULL)  # fmt: skip
+    for engine_code, engine_dir in engine_dirs.items():
+        pyver = engine_dir.name.rsplit("_", 1)[1]
+        stack._run([sys.executable, "-c", _REGISTER, str(engine_dir), engine_code, pyver],  # pylint: disable=protected-access
+                   cwd=code, env=env, stdout=subprocess.DEVNULL)  # fmt: skip
     admin_password = "Load-" + secrets.token_urlsafe(12)
     stack._run([sys.executable, "-c", _ADMIN, ADMIN, admin_password], cwd=code,  # pylint: disable=protected-access
                env=env, stdout=subprocess.DEVNULL)  # fmt: skip
@@ -287,8 +310,36 @@ def up_mt(port: int, tenants: int, bind_host: str = "127.0.0.1") -> dict:
     print(f"creating {tenants} tenant(s) ...", flush=True)
     state["tenants"] = make_tenants(port, admin_password, tenants, base_url)
     stack._save(state)  # pylint: disable=protected-access
+    if os.environ.get("LOAD_CVE_FROM"):
+        print("copying the CVE catalog ...", flush=True)
+        copy_cve_data(state, os.environ["LOAD_CVE_FROM"])
     print(f"multi-tenant load stack up: {tenants} tenants on http://127.0.0.1:{port}")
     return state
+
+
+CVE_TABLES = ("shared_vulnerability", "shared_package_vulnerability",
+              "shared_vulnerability_ingestion_log")  # fmt: skip
+
+
+def copy_cve_data(state: dict, source_url: str) -> None:
+    """Copy a real CVE catalog (``LOAD_CVE_FROM``: a PostgreSQL URL whose
+    shared tables hold one, e.g. a dev server's) into this stack, so a
+    vulnerability scan does the work it does in production -- with an empty
+    catalog it matches nothing and takes no time.  Data only, triggers off
+    while loading (the tables' foreign keys)."""
+    with subprocess.Popen(  # nosec B603 B607  # fixed argv
+        ["pg_dump", "--data-only", "--disable-triggers", "--no-owner",
+         *[f"--table={table}" for table in CVE_TABLES], source_url],
+        stdout=subprocess.PIPE,
+    ) as dump:  # fmt: skip
+        load = subprocess.run(  # nosec B603 B607  # fixed argv
+            ["psql", "-q", "-v", "ON_ERROR_STOP=1", state["db_url"]],
+            stdin=dump.stdout, stdout=subprocess.DEVNULL, check=False,
+        )  # fmt: skip
+        dump.stdout.close()
+        dumped = dump.wait()
+    if dumped != 0 or load.returncode != 0:
+        raise SystemExit("copying the CVE catalog failed (see above)")
 
 
 def down_mt() -> None:

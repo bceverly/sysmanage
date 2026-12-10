@@ -178,7 +178,11 @@ def _config(port, db, bind_host="127.0.0.1"):
         "api": {"host": bind_host, "port": port, "certFile": "", "keyFile": "", "chainFile": "",
                 # --bind-host 0.0.0.0 is deliberate (a fleet on another
                 # machine); unacknowledged, the server binds loopback.
-                "allow_public_bind": bind_host in ("0.0.0.0", "::")},
+                "allow_public_bind": bind_host in ("0.0.0.0", "::"),
+                # LOAD_WORKERS: a production server's worker count (a 2-CPU,
+                # 3 GB droplet runs one); unset, the server picks for this box.
+                **({"workers": int(os.environ["LOAD_WORKERS"])}
+                   if os.environ.get("LOAD_WORKERS") else {})},
         "database": db,
         "security": {
             "password_salt": secrets.token_hex(32),
