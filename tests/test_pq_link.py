@@ -106,7 +106,8 @@ def test_a_client_hello_opens_the_channel():
         secured = connection.websocket
         await secured.send_text('{"command": "update"}')
         assert "update" not in agent.sent[-1]
-        assert agent.session.open(agent.sent[-1]) == '{"command": "update"}'
+        opened = agent.session.open(agent.sent[-1])
+        assert opened == '{"command": "update"}'
         agent.incoming.put_nowait(agent.session.seal('{"message_type": "heartbeat"}'))
         return await secured.receive_text()
 
@@ -200,7 +201,8 @@ def test_a_send_during_the_handshake_waits_and_goes_out_sealed():
     assert not any('"message_type": "x"' in frame for frame in agent.sent)
     sealed = [frame for frame in agent.sent if '"smpq_data"' in frame]
     assert len(sealed) == 1
-    assert json.loads(agent.session.open(sealed[0]))["message_type"] == "x"
+    opened = json.loads(agent.session.open(sealed[0]))
+    assert opened["message_type"] == "x"
     assert connection.channel_ready.is_set()
 
 

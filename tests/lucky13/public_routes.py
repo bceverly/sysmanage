@@ -75,6 +75,17 @@ PUBLIC_ROUTES = {
     ("WS", "/api/agent/connect"): _AGENT,
     ("POST", "/api/agent/installation-complete"): _AGENT,
     ("POST", "/api/agent/poll"): _AGENT,
+    # The poll-key document is public on purpose: an ML-KEM / X25519 public
+    # key signed by the server's ML-DSA identity key, which agents check
+    # against their pin; it carries no secret and changes nothing.
+    ("GET", "/api/agent/pq-poll-key"): "sealed polling: a signed public key "
+    "(backend/security/pq_poll.py); no secret, no state change",
+    # Same credentials as the plain poll, carried INSIDE the seal (connection
+    # token + host token, checked by agent_poll.serve_poll).
+    ("POST", "/api/agent/poll-sealed"): _AGENT,
+    # Dispatches only to the agent secret endpoints in SEALED_ROUTES, each of
+    # which checks the same credentials, carried inside the seal.
+    ("POST", "/api/agent/sealed"): _AGENT,
     # Same credentials as the poll (connection token + X-Host-Token), and
     # releases only the asking host's own pending run's keys, once.
     ("POST", "/api/agent/backup-key"): _AGENT,

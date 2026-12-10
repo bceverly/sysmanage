@@ -187,6 +187,8 @@ de,nl,pt: re:^Snapshots: \{\{n\}\}$
 backups.hosts.restateVersion
 # restate-proxy's version on the hosts table (2026-12-04): a product name and a number.
 backups.hosts.restateProxyVersion
+# The same "restate {{version}}" on the post-quantum card's restate list.
+postQuantum.card.restateVersion
 
 # --- single-locale cognates --------------------------------------------------
 fr: re:(Actions?|Application|Architecture|Configuration|Description|Diagnostics|Direction|Image|Instrumentation|Invitations|Notes|Production|Secrets?|Source|Violations|permissions|commercial)

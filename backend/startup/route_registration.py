@@ -23,6 +23,7 @@ from backend.api import (
     agent_cloud_backup,
     agent_offsite,
     agent_poll,
+    agent_poll_sealed,
     airgap_agent_mirrors,
     airgap_bundles,
     airgap_collection_schedule,
@@ -388,6 +389,10 @@ def register_routes(app: FastAPI):
         agent_poll.router, prefix="/api", tags=["agent"]
     )  # /api/agent/poll
     logger.debug("Agent poll router added")
+    # The same, inside the post-quantum seal (backend/security/pq_poll.py).
+    app.include_router(
+        agent_poll_sealed.router, prefix="/api", tags=["agent"]
+    )  # /api/agent/pq-poll-key, /api/agent/poll-sealed
 
     # Pro+ backup encryption (24.6 S4): a host fetches its run's decryption
     # keys here, with the poll's credentials -- never through the queue.

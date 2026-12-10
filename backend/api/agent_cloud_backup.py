@@ -25,7 +25,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.api.agent_poll import _authenticated_host_id, _host_session, _verify_host
+from backend.api.agent_poll import (
+    _authenticated_host_id,
+    _host_session,
+    _verify_host,
+    refuse_plain_if_required,
+)
 from backend.persistence.db import get_db
 from backend.services import cloud_backup_secrets as secrets
 from backend.services.audit_service import ActionType, AuditService, EntityType
@@ -78,6 +83,7 @@ def agent_cloud_backup_secret(
     db: Session = Depends(get_db),
 ) -> JSONResponse:
     """One secret for this host's own pending run, once."""
+    refuse_plain_if_required()  # sealed by agent_poll_sealed.py
     which = getattr(payload, "secret", "password")
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
@@ -107,6 +113,7 @@ def agent_cloud_backup_code(
     db: Session = Depends(get_db),
 ) -> JSONResponse:
     """The operator's two-factor code for this host's waiting sign-in."""
+    refuse_plain_if_required()  # sealed by agent_poll_sealed.py
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:

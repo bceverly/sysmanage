@@ -85,6 +85,12 @@ fi
 # ports 80 and 443 ahead of the stock "localhost" server.  The certificate
 # goes in /usr/local/etc/sysmanage/tls (server.crt, server.key).
 install -d -m 0755 /usr/local/etc/sysmanage/tls
+# The server's data directory (backend/services/airgap_paths.py: FreeBSD's is
+# /var/db/sysmanage).  The server writes tls/post-quantum-required there when
+# an admin turns on "Refuse classical connections", and nginx checks it on
+# every request; with no directory the switch failed with a 500 (found on
+# FreeBSD 15, 2026-12-10).
+install -d -o sysmanage -g sysmanage -m 0755 /var/db/sysmanage /var/db/sysmanage/tls
 NGINX_CONF=/usr/local/etc/nginx/nginx.conf
 if [ -f "$NGINX_CONF" ] && ! grep -q 'sysmanage-nginx.conf' "$NGINX_CONF"; then
     cp -p "$NGINX_CONF" "$NGINX_CONF.before-sysmanage"
@@ -93,22 +99,150 @@ if [ -f "$NGINX_CONF" ] && ! grep -q 'sysmanage-nginx.conf' "$NGINX_CONF"; then
 ' "$NGINX_CONF"
 fi
 
-# sysmanage-nginx (ROADMAP 28.18): FreeBSD's nginx links base OpenSSL 3.0,
-# which cannot offer post-quantum key exchange.  Where the sysmanage-nginx
-# package (OpenSSL 3.5) is installed it serves this same site, and once a
-# certificate exists it takes ports 80 and 443 from the system nginx (only
-# when that serves nothing else).  Once only; a no-op after.
-SM_TAKEOVER=/usr/local/lib/sysmanage-nginx/libexec/takeover.sh
-if [ -x "$SM_TAKEOVER" ] && [ -f /usr/local/etc/sysmanage/tls/server.crt ]; then
-    # From a package script: FreeBSD's pkg stops anything a script starts.
-    SYSMANAGE_NGINX_FROM_PKG=1 "$SM_TAKEOVER" start || true
-elif [ ! -x "$SM_TAKEOVER" ]; then
-    echo "Post-quantum key exchange: install the sysmanage-nginx package from this"
-    echo "release (nginx with OpenSSL 3.5); FreeBSD's own nginx cannot offer it."
+# Which nginx serves SysManage, agent mutual TLS, the post-quantum report and
+# gate (28.18), whether this nginx can offer post-quantum key exchange at all
+# (FreeBSD 14's links OpenSSL 3.0; FreeBSD 15's links 3.5), and handing ports
+# 80 and 443 to sysmanage-nginx where it is installed.  Generated, as on every
+# other platform: FreeBSD's was written by hand and never wrote the
+# post-quantum include (found 2026-12-10).
+# BEGIN GENERATED TLS PREFLIGHT - edit scripts/render_nginx_configs.py
+# Which nginx serves SysManage (28.18): sysmanage-nginx where it is
+# installed (this OS's own nginx cannot offer post-quantum key exchange),
+# else the system's.
+sm_nginx=nginx
+sm_reload='service nginx reload'
+if [ -x '/usr/local/lib/sysmanage-nginx/sbin/nginx' ]; then
+    sm_nginx='/usr/local/lib/sysmanage-nginx/sbin/nginx -c /usr/local/etc/sysmanage-nginx/nginx.conf'
+    sm_reload='service sysmanage_nginx reload'
 fi
+sm_have_nginx=0
+if [ -x '/usr/local/lib/sysmanage-nginx/sbin/nginx' ] || command -v nginx >/dev/null 2>&1; then sm_have_nginx=1; fi
+if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf' ] && [ "$sm_have_nginx" = 1 ]; then
+    # Agent mutual TLS: ask agents for their client certificate, advertising
+    # only the SysManage CA (browsers are never prompted).  Kept only if nginx
+    # accepts it, so a bad CA file can never stop nginx from starting.
+    mkdir -p "$(dirname '/usr/local/etc/sysmanage/nginx/agent-mtls.conf')"
+    printf '%s\n' '# Written by the SysManage package: agent mutual TLS.' \
+        'ssl_verify_client optional_no_ca;' \
+        'ssl_client_certificate /etc/sysmanage/certs/ca.crt;' > '/usr/local/etc/sysmanage/nginx/agent-mtls.conf'
+    if $sm_nginx -t >/dev/null 2>&1; then
+        echo '[OK] nginx will ask agents for their client certificates.'
+    else
+        # Removed only when IT is what nginx rejects: a fresh install fails
+        # the test for want of a TLS certificate, and dropping the snippet
+        # then left it out until the next upgrade.
+        mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf' '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try'
+            echo '[!] Agent certificate settings left out of nginx for now.'
+        else
+            mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try' '/usr/local/etc/sysmanage/nginx/agent-mtls.conf'
+        fi
+    fi
+fi
+if [ "$sm_have_nginx" = 1 ]; then
+    # Post-quantum (28.18): tell each agent which key exchange its connection
+    # negotiated, so the server can list the hosts still on classical key
+    # exchange.  Rewritten on every upgrade through the agent-mtls include
+    # every installed configuration already has -- no hand edit, ever.  Kept
+    # only if nginx accepts it (nginx before 1.21.5 has no $ssl_curve, and a
+    # fresh install has no certificate yet); a rejected rewrite puts the
+    # previous copy back, and the next upgrade tries again.
+    mkdir -p "$(dirname '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf')"
+    if [ -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf' ]; then cp -p '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'; fi
+    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): post-quantum.' \
+        'add_header X-SysManage-TLS-Group $ssl_curve always;' \
+        'set $sysmanage_pq_required "";' \
+        'if (-f "/var/db/sysmanage/tls/post-quantum-required") { set $sysmanage_pq_required "r"; }' \
+        'add_header X-SysManage-PQ-Required $sysmanage_pq_required always;' \
+        'set $sysmanage_pq_classical "c";' \
+        'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }' \
+        'set $sysmanage_pq_agent "";' \
+        'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }' \
+        'set $sysmanage_pq_pass "";' \
+        'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }' \
+        'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";' \
+        'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\n"; }' \
+        'set $sysmanage_pq_lang "en";' \
+        'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }' \
+        'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }' \
+        'if ($http_accept_language ~* "^zh-(tw|hk|mo|hant)") { set $sysmanage_pq_lang "zh_TW"; }' \
+        'if ($sysmanage_pq_gate = "rc") { return 302 /pq-browser/$sysmanage_pq_lang.html; }' \
+        'set $sysmanage_pq_require "";' \
+        'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }' \
+        'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";' \
+        'if ($sysmanage_pq_gate = "qc") { return 426 "Your browser connected with classical key exchange: use a current browser to require post-quantum.\n"; }' > '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+    if $sm_nginx -t >/dev/null 2>&1; then
+        rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'
+        # A graceful reload, here: the one below runs only when the
+        # certificate sits at the packaged path, and many sites keep theirs
+        # elsewhere (certbot's live directory, for one).
+        $sm_reload >/dev/null 2>&1 || true
+    else
+        # Is it THIS file nginx rejects?  Test without it.  A fresh install
+        # fails for want of a TLS certificate, and dropping the snippet then
+        # left a new server with no key-exchange report and no enforcement
+        # until its next upgrade (found on FreeBSD 15, 2026-12-10).
+        mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try'
+            if [ -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' ]; then
+                mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+            else
+                echo '[!] Key-exchange report for agents left out of nginx for now.'
+            fi
+        else
+            # Something else (the certificate) fails: keep the new snippet.
+            mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'
+        fi
+    fi
+fi
+if [ "$sm_have_nginx" = 1 ]; then
+    # Post-quantum (28.18): can this nginx offer X25519MLKEM768 at all?
+    pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*running with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    [ -n "$pq_tls" ] || pq_tls=$($sm_nginx -V 2>&1 | sed -n -E 's/.*built with ((OpenSSL|LibreSSL) [0-9.]+).*/\1/p' | head -n 1)
+    case "$pq_tls" in
+        "OpenSSL 3."[5-9]*|"OpenSSL 3."[1-9][0-9]*|"OpenSSL "[4-9]*|"LibreSSL 4."[3-9]*|"LibreSSL "[5-9]*)
+            echo "[OK] nginx can offer post-quantum key exchange ($pq_tls)." ;;
+        "")
+            echo "[!] Could not tell which TLS library nginx uses ($sm_nginx -V)." ;;
+        *)
+            echo "[!] nginx uses $pq_tls: it CANNOT offer post-quantum key exchange."
+            echo '    Every connection stays classical until the operating system or nginx'
+            echo '    is upgraded to OpenSSL 3.5+ (or LibreSSL 4.3+).  See the POST-QUANTUM install notes.'
+            if [ 'yes' = yes ]; then
+                echo '    Or install the sysmanage-nginx package from this release (nginx with'
+                echo '    OpenSSL 3.5): it takes ports 80 and 443 when this nginx serves only SysManage.'
+            fi ;;
+    esac
+fi
+if [ ! -f '/usr/local/etc/sysmanage/tls/server.crt' ] || [ ! -f '/usr/local/etc/sysmanage/tls/server.key' ]; then
+    echo ''
+    echo '[!] TLS certificate NOT FOUND - nginx will refuse to start.'
+    echo '    expected: /usr/local/etc/sysmanage/tls/server.crt'
+    echo '              /usr/local/etc/sysmanage/tls/server.key'
+    echo '    Install them (see the TLS section above), then run:'
+    echo "        $sm_nginx -t && $sm_reload"
+    echo '    nginx was left alone, so anything already serving keeps serving.'
+elif [ "$sm_have_nginx" != 1 ]; then
+    echo '[!] nginx is not installed; SysManage serves the console through it.'
+elif $sm_nginx -t >/dev/null 2>&1; then
+    $sm_reload >/dev/null 2>&1 || true
+    echo '[OK] nginx configuration is valid; reloaded.'
+else
+    echo '[!] nginx REJECTED the configuration:'
+    $sm_nginx -t 2>&1 | sed 's/^/      /'
+fi
+if [ -x '/usr/local/lib/sysmanage-nginx/libexec/takeover.sh' ] && [ -f '/usr/local/etc/sysmanage/tls/server.crt' ]; then
+    # sysmanage-nginx installed before this server, or before its
+    # certificate: it takes ports 80 and 443 now (once only; a no-op after).
+    SYSMANAGE_NGINX_FROM_PKG=1 '/usr/local/lib/sysmanage-nginx/libexec/takeover.sh' start || true
+fi
+# END GENERATED TLS PREFLIGHT
 
 # OpenBAO secrets broker -- install binary, create user, enable + start
-# (the openbao rc.d service runs init/unseal in its start_postcmd).
+# (the sysmanage_openbao rc.d service runs init/unseal in its start_postcmd).
 if ! command -v bao >/dev/null 2>&1 && [ ! -x /usr/local/bin/bao ]; then
     pkg install -y openbao >/dev/null 2>&1 || true
     if [ ! -x /usr/local/bin/bao ]; then
@@ -146,7 +280,14 @@ if command -v bao >/dev/null 2>&1 || [ -x /usr/local/bin/bao ]; then
     # Enabled, not started: pkg reaps every process a package script leaves
     # running, so a daemon started here dies when this script ends (found on
     # FreeBSD 14.5 2026-11-05).  Its first start initializes and unseals it.
-    sysrc openbao_enable=YES >/dev/null 2>&1 || true
+    # The service is sysmanage_openbao (FreeBSD's own openbao package owns
+    # rc.d/openbao).  An older SysManage package enabled it as openbao_enable:
+    # moved across, unless FreeBSD's openbao is configured for its own use
+    # (its config, /usr/local/etc/openbao.hcl, exists).
+    if [ "$(sysrc -n openbao_enable 2>/dev/null)" = YES ] && [ ! -e /usr/local/etc/openbao.hcl ]; then
+        sysrc -x openbao_enable >/dev/null 2>&1 || true
+    fi
+    sysrc sysmanage_openbao_enable=YES >/dev/null 2>&1 || true
 else
     echo "[!] OpenBAO ('bao') not installed; install it or set vault.enabled=false."
 fi
@@ -186,13 +327,27 @@ echo "4. Start the Services"
 echo "   ------------------"
 echo "     sysrc sysmanage_enable=YES"
 echo "     sysrc nginx_enable=YES"
-echo "     service openbao start"
+echo "     service sysmanage_openbao start"
 echo "     service sysmanage start"
 echo "     service nginx start"
 echo "   (With sysmanage-nginx installed, it serves SysManage instead of nginx:"
-echo "     $SM_TAKEOVER start )"
+echo "     /usr/local/lib/sysmanage-nginx/libexec/takeover.sh start )"
 echo ""
 echo "Log files: /var/log/sysmanage/"
+
+# An upgrade stops the server (the old package's pre-deinstall) and pkg kills
+# anything a package script starts, so it cannot be started again from here:
+# say so, loudly, or an upgraded server just stays down (found on FreeBSD 15,
+# 2026-12-10).  Migrations first: the new code may need the new schema.
+if [ "$(sysrc -n sysmanage_enable 2>/dev/null)" = YES ] && ! service sysmanage status >/dev/null 2>&1; then
+    echo ""
+    echo "=========================================="
+    echo "[!] SysManage is NOT RUNNING: the upgrade stopped it."
+    echo "    Finish the upgrade, as root:"
+    echo "      sysmanage-migrate"
+    echo "      service sysmanage start"
+    echo "=========================================="
+fi
 echo ""
 # sysmanage-canary (Phase 22.9): its own unprivileged user and a 0600
 # config from the example (never overwritten); not enabled until configured.

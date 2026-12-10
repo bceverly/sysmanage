@@ -90,6 +90,8 @@ PLATFORMS: Dict[str, Dict[str, str]] = {
         "TLS_CERT": "%%PREFIX%%/etc/sysmanage/tls/server.crt",
         "TLS_KEY": "%%PREFIX%%/etc/sysmanage/tls/server.key",
         "MTLS_INCLUDE": "%%PREFIX%%/etc/sysmanage/nginx/agent-mtls*.conf",
+        "MTLS_SNIPPET": "%%PREFIX%%/etc/sysmanage/nginx/agent-mtls.conf",
+        "CA_CERT": "/etc/sysmanage/certs/ca.crt",
     },
     "macos": {
         # FRONTEND_ROOT tracks where the .pkg ACTUALLY puts the frontend --
@@ -374,6 +376,8 @@ def tls_message(platform: str) -> str:
 POST_INSTALL_SCRIPTS = {
     "alpine": REPO / "installer" / "alpine" / "sysmanage.post-install",
     "centos": REPO / "installer" / "centos" / "sysmanage.spec",
+    # The binary package's script (the port has its own pkg-message).
+    "freebsd": REPO / "installer" / "freebsd" / "post-install.sh",
     "macos": REPO / "installer" / "macos" / "postinstall.sh",
     "netbsd": REPO / "installer" / "netbsd" / "+INSTALL",
     "opensuse": REPO / "installer" / "opensuse" / "sysmanage.spec",
@@ -411,14 +415,19 @@ PREFLIGHT = """if [ -f '@CA_CERT@' ] && [ ! -f '@MTLS_SNIPPET@' ] && [ "$sm_have
     printf '%s\\n' '# Written by the SysManage package: agent mutual TLS.' \\
         'ssl_verify_client optional_no_ca;' \\
         'ssl_client_certificate @CA_CERT@;' > '@MTLS_SNIPPET@'
-    if ! $sm_nginx -t >/dev/null 2>&1; then
-        # Rejected -- or nginx cannot pass its test yet (no TLS certificate on
-        # a fresh install).  Either way leave nginx as it was; the next
-        # upgrade tries again.
-        rm -f '@MTLS_SNIPPET@'
-        echo '[!] Agent certificate settings left out of nginx for now.'
-    else
+    if $sm_nginx -t >/dev/null 2>&1; then
         echo '[OK] nginx will ask agents for their client certificates.'
+    else
+        # Removed only when IT is what nginx rejects: a fresh install fails
+        # the test for want of a TLS certificate, and dropping the snippet
+        # then left it out until the next upgrade.
+        mv -f '@MTLS_SNIPPET@' '@MTLS_SNIPPET@.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '@MTLS_SNIPPET@.try'
+            echo '[!] Agent certificate settings left out of nginx for now.'
+        else
+            mv -f '@MTLS_SNIPPET@.try' '@MTLS_SNIPPET@'
+        fi
     fi
 fi
 if [ "$sm_have_nginx" = 1 ]; then
@@ -438,11 +447,24 @@ if [ "$sm_have_nginx" = 1 ]; then
         # certificate sits at the packaged path, and many sites keep theirs
         # elsewhere (certbot's live directory, for one).
         $sm_reload >/dev/null 2>&1 || true
-    elif [ -f '@TLS_GROUP_SNIPPET@.prev' ]; then
-        mv -f '@TLS_GROUP_SNIPPET@.prev' '@TLS_GROUP_SNIPPET@'
     else
-        rm -f '@TLS_GROUP_SNIPPET@'
-        echo '[!] Key-exchange report for agents left out of nginx for now.'
+        # Is it THIS file nginx rejects?  Test without it.  A fresh install
+        # fails for want of a TLS certificate, and dropping the snippet then
+        # left a new server with no key-exchange report and no enforcement
+        # until its next upgrade (found on FreeBSD 15, 2026-12-10).
+        mv -f '@TLS_GROUP_SNIPPET@' '@TLS_GROUP_SNIPPET@.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '@TLS_GROUP_SNIPPET@.try'
+            if [ -f '@TLS_GROUP_SNIPPET@.prev' ]; then
+                mv -f '@TLS_GROUP_SNIPPET@.prev' '@TLS_GROUP_SNIPPET@'
+            else
+                echo '[!] Key-exchange report for agents left out of nginx for now.'
+            fi
+        else
+            # Something else (the certificate) fails: keep the new snippet.
+            mv -f '@TLS_GROUP_SNIPPET@.try' '@TLS_GROUP_SNIPPET@'
+            rm -f '@TLS_GROUP_SNIPPET@.prev'
+        fi
     fi
 fi
 if [ "$sm_have_nginx" = 1 ]; then
@@ -484,7 +506,7 @@ fi
 if [ -x '@SM_TAKEOVER@' ] && [ -f '@TLS_CERT@' ]; then
     # sysmanage-nginx installed before this server, or before its
     # certificate: it takes ports 80 and 443 now (once only; a no-op after).
-    '@SM_TAKEOVER@' start || true
+    @SM_TAKEOVER_ENV@'@SM_TAKEOVER@' start || true
 fi"""
 
 # What the package writes into agent-mtls-tls-group.conf (28.18), inside the
@@ -510,8 +532,21 @@ PQ_SNIPPET = (
     'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }',
     'set $sysmanage_pq_agent "";',
     'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }',
-    'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent";',
+    # Passed on a classical connection even when it is refused: the browser
+    # page itself, and the air-gap package trees (signed public packages, no
+    # credentials; apt and dnf often cannot do post-quantum yet).
+    'set $sysmanage_pq_pass "";',
+    'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }',
+    'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";',
     'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\\n"; }',
+    # A browser gets the page in its first language (frontend/public/pq-browser,
+    # scripts/render_pq_browser_pages.py); a redirect, so no cache stores the
+    # page under the app's own addresses.
+    'set $sysmanage_pq_lang "en";',
+    'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }',
+    'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }',
+    'if ($http_accept_language ~* "^zh-(tw|hk|mo|hant)") { set $sysmanage_pq_lang "zh_TW"; }',
+    'if ($sysmanage_pq_gate = "rc") { return 302 /pq-browser/$sysmanage_pq_lang.html; }',
     'set $sysmanage_pq_require "";',
     'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }',
     'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";',
@@ -566,6 +601,9 @@ def preflight_block(platform: str, indent: str = "") -> str:
         SM_RELOAD=sm_reload,
         SM_TAKEOVER=sm_bin.replace("/sbin/nginx", "/libexec/takeover.sh"),
         SM_OFFERED="yes" if platform in SM_NGINX else "no",
+        # FreeBSD's pkg kills every process a package script leaves running,
+        # so from one, takeover.sh only switches rc.conf and says what to run.
+        SM_TAKEOVER_ENV="SYSMANAGE_NGINX_FROM_PKG=1 " if platform == "freebsd" else "",
     )
     # Beside the mTLS snippet, and matched by the same include glob.
     values["TLS_GROUP_SNIPPET"] = values["MTLS_SNIPPET"].replace(
@@ -574,6 +612,9 @@ def preflight_block(platform: str, indent: str = "") -> str:
     values["PQ_SNIPPET_LINES"] = _pq_snippet_lines(platform)
     for key, value in values.items():
         text = text.replace(f"@{key}@", value)
+    # The FreeBSD table serves the port too (%%PREFIX%%, filled in by the
+    # ports tree); the binary package installs under /usr/local.
+    text = text.replace("%%PREFIX%%", "/usr/local")
     lines = [f"{indent}{PREFLIGHT_BEGIN}"]
     lines += [f"{indent}{line}" if line else "" for line in text.split("\n")]
     lines.append(f"{indent}{PREFLIGHT_END}")

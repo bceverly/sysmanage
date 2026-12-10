@@ -7326,7 +7326,13 @@
       "title": "Post-quantum key exchange",
       "fipsHost": "FIPS mode",
       "fipsHosts": "Hosts in FIPS mode: {{fips}}. They stay classical until validated modules include ML-KEM, whatever their agent version. Refusing classical connections cuts them off.",
-      "serverFips": "This server runs in FIPS mode. It keeps the system nginx and its validated TLS library, which has no post-quantum key exchange yet, so connections to it stay classical and classical connections cannot be refused. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM."
+      "fipsHostsHowTo": "To let one use post-quantum key exchange anyway, set security.post_quantum_in_fips: true in that host's agent configuration. Its connection is then outside the FIPS boundary, and its agent logs a warning on every connection.",
+      "serverFips": "This server runs in FIPS mode. It keeps the system nginx and its validated TLS library, which has no post-quantum key exchange yet, so connections to it stay classical and classical connections cannot be refused. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM.",
+      "serverFipsHowTo": "To allow it anyway, set security.post_quantum_in_fips: true in sysmanage.yaml and restart SysManage. Connections that use post-quantum key exchange are then outside the FIPS boundary.",
+      "serverFipsOverride": "This server runs in FIPS mode, but sysmanage.yaml sets security.post_quantum_in_fips, so post-quantum key exchange is allowed here. ML-KEM is in no FIPS 140-3 validated module yet: connections that use it are outside the FIPS boundary. Remove the setting to keep this server FIPS-only.",
+      "restateNotReady": "These hosts back up through restate-proxy with a restate older than 5.3.0.0, which offers no post-quantum key exchange. While classical connections are refused, their backups stop until restate is upgraded:",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "restate version not reported"
     },
     "channel": {
       "allow": "Accept agents without the channel",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Agents without the post-quantum channel are refused.",
       "title": "Post-quantum agent channel",
       "unavailable": "This server cannot run the post-quantum channel: its crypto library has no ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents connect without it."
+    },
+    "browserPage": {
+      "title": "Your browser cannot connect to this server",
+      "why": "This SysManage server accepts only connections that use post-quantum key exchange, so that what you send and see here cannot be decrypted by a future quantum computer, even if someone records it today. Your browser connected with older, classical key exchange, so the server shows this page instead of SysManage.",
+      "works": "These browsers use post-quantum key exchange:",
+      "chrome": "Google Chrome 131 or later",
+      "edge": "Microsoft Edge 131 or later",
+      "firefox": "Mozilla Firefox 132 or later",
+      "safari": "Apple Safari 26 or later (macOS, iOS and iPadOS 26)",
+      "next": "Update your browser or switch to one of these, then open this server's address again."
     }
   }
 }

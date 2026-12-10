@@ -19,12 +19,10 @@ is re-pinned deliberately -- the same recovery as a replaced CA.
 """
 
 import base64
-import functools
 import os
 from typing import Optional
 
-from cryptography.hazmat.primitives import serialization
-
+from backend.security import pq_channel, pq_native
 from backend.security.certificate_manager import certificate_manager
 from backend.utils.verbosity_logger import get_logger
 
@@ -34,17 +32,11 @@ KEY_FILE = "server-identity-mldsa.key"
 ALGORITHM = "ML-DSA-87"
 
 
-@functools.lru_cache(maxsize=1)
 def _mldsa():
-    """The ML-DSA module, or None when this server's library has none."""
-    try:
-        # pylint: disable-next=import-outside-toplevel
-        from cryptography.hazmat.primitives.asymmetric import mldsa
-
-        mldsa.MLDSA87PrivateKey.generate()
-        return mldsa
-    except Exception:  # noqa: BLE001  ImportError or UnsupportedAlgorithm
-        return None
+    """The ML-DSA module (cryptography's, or the C fallback the OpenBSD and
+    ports builds compile: pq_channel.modules), or None when there is none."""
+    found = pq_channel.modules()
+    return found[1] if found else None
 
 
 def key_path():
@@ -58,17 +50,21 @@ def load_or_create_key():
         return None
     path = key_path()
     if path.exists():
-        key = serialization.load_pem_private_key(path.read_bytes(), password=None)
-        if not isinstance(key, mldsa.MLDSA87PrivateKey):
-            logger.error("%s is not an ML-DSA-87 key; not signing with it", path)
+        # The seed-only PKCS#8 form cryptography writes, read the same way
+        # whichever implementation runs it (pq_native's strict reader), so a
+        # key moves between a LibreSSL host and an OpenSSL one unchanged.
+        try:
+            seed = pq_native.mldsa87_seed_from_pem(path.read_bytes())
+        except ValueError as error:
+            logger.error(
+                "%s is not usable as an ML-DSA-87 key (%s); not signing with it",
+                path,
+                error,
+            )
             return None
-        return key
+        return mldsa.MLDSA87PrivateKey.from_seed_bytes(seed)
     key = mldsa.MLDSA87PrivateKey.generate()
-    pem = key.private_bytes(
-        serialization.Encoding.PEM,
-        serialization.PrivateFormat.PKCS8,
-        serialization.NoEncryption(),
-    )
+    pem = pq_native.mldsa87_seed_to_pem(key.private_bytes_raw())
     try:
         # O_EXCL: two workers starting together must not each write a key.
         fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

@@ -18,15 +18,32 @@ try:
 except ImportError:  # the agent repository
     from src.security import pq_channel
 
+
+def _build_native_fallback():
+    """Where cryptography has no ML-KEM / ML-DSA (OpenBSD's LibreSSL, ports on
+    OpenSSL 3.0), build the C fallback the packages ship, so these tests run
+    there too -- on the implementation those hosts really use."""
+    # pylint: disable-next=import-outside-toplevel
+    import subprocess  # nosec B404
+    import sys  # pylint: disable=import-outside-toplevel
+
+    build = pq_channel.__file__.replace("pq_channel.py", "pqnative/build.py")
+    subprocess.run(  # nosec B603  # fixed arguments
+        [sys.executable, "-I", build, "--check"], capture_output=True, check=False
+    )
+    pq_channel._pq_modules.cache_clear()  # pylint: disable=protected-access
+
+
 if not pq_channel.supported():
-    # FreeBSD ports / NetBSD pkgsrc cryptography on OpenSSL 3.0: the modules
-    # import, the algorithms do not run.
+    _build_native_fallback()
+if not pq_channel.supported():
     pytest.skip(
-        "this cryptography's OpenSSL has no ML-KEM / ML-DSA", allow_module_level=True
+        "no ML-KEM / ML-DSA here: neither cryptography's nor the C fallback",
+        allow_module_level=True,
     )
 
-# pylint: disable-next=wrong-import-position,wrong-import-order
-from cryptography.hazmat.primitives.asymmetric import mldsa  # noqa: E402
+# cryptography's, or the C fallback: whichever this host's channel uses.
+mldsa = pq_channel.modules()[1]
 
 ChannelError = pq_channel.ChannelError
 
@@ -54,8 +71,11 @@ def _handshake(server_key, pinned):
 def test_handshake_and_messages_both_ways(server_key, server_pin):
     client, server = _handshake(server_key, server_pin)
     for text in ('{"message_type": "heartbeat"}', '{"command": "reboot"}'):
-        assert server.open(client.seal(text)) == text
-        assert client.open(server.seal(text)) == text
+        # open() advances the counters: called outside the asserts.
+        received = server.open(client.seal(text))
+        answered = client.open(server.seal(text))
+        assert received == text
+        assert answered == text
 
 
 def test_sealed_frames_do_not_carry_the_message(server_key, server_pin):
@@ -163,10 +183,9 @@ def test_replayed_frame_is_refused(server_key, server_pin):
 
 def test_reordered_frames_are_refused(server_key, server_pin):
     client, server = _handshake(server_key, server_pin)
-    first, second = client.seal('{"n": 1}'), client.seal('{"n": 2}')
+    _first, second = client.seal('{"n": 1}'), client.seal('{"n": 2}')
     with pytest.raises(ChannelError):
         server.open(second)
-    del first
 
 
 def test_a_frame_for_the_other_direction_is_refused(server_key, server_pin):

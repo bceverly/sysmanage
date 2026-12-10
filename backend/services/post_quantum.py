@@ -123,6 +123,10 @@ def fleet(now: Optional[datetime] = None) -> Dict:
     not_ready: List[Dict] = []
     channel = {"authenticated": 0, "none": 0, "unknown": 0}
     channel_not_ready: List[Dict] = []
+    restate_not_ready: List[Dict] = []
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import proxy_post_quantum
+
     for label, tenant_id, session in iter_host_databases():
         try:
             hosts = (
@@ -141,6 +145,9 @@ def fleet(now: Optional[datetime] = None) -> Dict:
                     row = _host_row(host, status, tenant_id)
                     fips += row["fips"]
                     not_ready.append(row)
+            restate_not_ready.extend(
+                proxy_post_quantum.classical_clients(session, tenant_id)
+            )
         except Exception:  # pylint: disable=broad-except
             logger.exception("Post-quantum: hosts in %s not counted", label)
         finally:
@@ -157,6 +164,9 @@ def fleet(now: Optional[datetime] = None) -> Dict:
         "channel_none": channel["none"],
         "channel_unknown": channel["unknown"],
         "channel_not_ready": channel_not_ready[:LISTED],
+        # Hosts whose restate a proxy requiring post-quantum would refuse.
+        "restate_classical": len(restate_not_ready),
+        "restate_not_ready": restate_not_ready[:LISTED],
     }
 
 
@@ -247,17 +257,42 @@ def server_fips(
         return False
 
 
+def fips_override_allowed() -> bool:
+    """sysmanage.yaml allows post-quantum on a FIPS server (see config)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.config import config
+
+    return config.is_post_quantum_in_fips_allowed()
+
+
+def warn_if_fips_override(log=None) -> bool:
+    """At start: say so loudly when a FIPS server allows post-quantum."""
+    if not (server_fips() and fips_override_allowed()):
+        return False
+    (log or logger).warning(
+        "This server runs in FIPS mode, but sysmanage.yaml sets "
+        "security.post_quantum_in_fips: post-quantum key exchange (ML-KEM) may "
+        "be required and served. ML-KEM is in no FIPS 140-3 validated module "
+        "yet, so those connections are outside the FIPS boundary. Remove the "
+        "setting to keep this server FIPS-only."
+    )
+    return True
+
+
 def summary() -> Dict:
     """Everything the banner and the settings card show."""
     hosts = fleet()
     nginx = server_nginx()
+    fips = server_fips()
     left_out = settings_service.get_setting(LEFT_OUT_SETTING) or []
     return {
         "required": required(),
         "hosts": hosts,
         "server_tls_library": nginx["library"] if nginx else None,
         "server_capable": nginx["capable"] if nginx else None,
-        "server_fips": server_fips(),
+        "server_fips": fips,
+        # sysmanage.yaml's security.post_quantum_in_fips: allowed anyway.
+        "server_fips_override": fips and fips_override_allowed(),
         "left_out": left_out if required() else [],
         "channel": channel_summary(),
     }
@@ -297,3 +332,8 @@ def set_required(on: bool, left_out: Optional[List[Dict]] = None) -> None:
     write_flag(on)
     settings_service.set_setting(SETTING, bool(on))
     settings_service.set_setting(LEFT_OUT_SETTING, list(left_out or []) if on else [])
+    # Every restate-proxy that can take it follows (restate 5.3.0.0).
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import proxy_post_quantum
+
+    proxy_post_quantum.resend_everywhere()

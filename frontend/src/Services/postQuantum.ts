@@ -21,6 +21,14 @@ export interface PostQuantumHost {
 }
 
 /** The post-quantum channel inside the agent connection (28.23). */
+/** A host whose restate a proxy requiring post-quantum would refuse. */
+export interface RestateClient {
+    id: string;
+    fqdn?: string | null;
+    restate_version?: string | null;
+    tenant_id?: string | null;
+}
+
 export interface PostQuantumChannel {
   offered: boolean;
   required: boolean;
@@ -40,11 +48,15 @@ export interface PostQuantumStatus {
     channel_none?: number;
     channel_unknown?: number;
     channel_not_ready?: PostQuantumHost[];
+    restate_classical?: number;
+    restate_not_ready?: RestateClient[];
   };
   server_tls_library?: string | null;
   server_capable?: boolean | null;
   /** This server runs in FIPS mode: post-quantum cannot be required. */
   server_fips?: boolean;
+  /** sysmanage.yaml's security.post_quantum_in_fips: allowed anyway. */
+  server_fips_override?: boolean;
   left_out: PostQuantumHost[];
   channel?: PostQuantumChannel | null;
   can_change: boolean;

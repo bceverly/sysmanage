@@ -51,6 +51,11 @@ DYNAMIC_KEY_PREFIXES = (
     "maintenanceWindows.day.",  # Phase 14.2 -- t(`maintenanceWindows.day.${d}`)
     "maintenanceWindows.state.",  # Phase 14.2 -- t(`maintenanceWindows.state.${status.state}`)
     "nav.role.",  # Phase 11 -- role chip uses t(`nav.role.${serverRole}`)
+    # Not read by t() at all: scripts/render_pq_browser_pages.py renders these
+    # into the static frontend/public/pq-browser/<lang>.html pages that nginx
+    # serves to a browser using classical key exchange.  Stripping them would
+    # delete the text of those pages.
+    "postQuantum.browserPage.",
     # Phase 21.1 S4 -- the run-status chip uses
     # t(`queryPacks.runStatus.${run.status}`).  NOT strippable: these four are
     # live translations the scanner cannot see, and "partial" in particular

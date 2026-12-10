@@ -181,21 +181,23 @@ def _trusted_pq_keys() -> list:
     """The ML-DSA-87 anchors this server can use; [] if its library has none.
 
     ``cryptography`` gained ML-DSA in 47 and only with OpenSSL 3.5 or later
-    behind it (the PyPI wheels carry their own).  A server whose library lacks
-    it -- a FreeBSD ports build on the base system's OpenSSL 3.0 -- cannot
-    check the post-quantum layer; during the dual-accept window it says so and
-    relies on the Ed25519 signature, which it always checks.
+    behind it (the PyPI wheels carry their own).  Where it lacks it (LibreSSL,
+    a ports build on OpenSSL 3.0) the C fallback the package compiles stands in
+    (backend/security/pq_native.py).  A server with neither cannot check the
+    post-quantum layer; during the dual-accept window it says so and relies on
+    the Ed25519 signature, which it always checks.
     """
-    try:
-        # pylint: disable-next=import-outside-toplevel
-        from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA87PublicKey
-    except ImportError:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.security import pq_channel
+
+    found = pq_channel.modules()  # cryptography's, or the C fallback
+    if found is None:
         return []
     keys = []
     for encoded in _TRUSTED_PQ_KEYS:
         try:
             keys.append(
-                MLDSA87PublicKey.from_public_bytes(
+                found[1].MLDSA87PublicKey.from_public_bytes(
                     base64.b64decode(encoded, validate=True)
                 )
             )

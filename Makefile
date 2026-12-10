@@ -3182,8 +3182,8 @@ installer-freebsd: build
 	fi; \
 	cp installer/freebsd/sysmanage.rc "$$PACKAGE_ROOT/usr/local/etc/rc.d/sysmanage"; \
 	chmod +x "$$PACKAGE_ROOT/usr/local/etc/rc.d/sysmanage"; \
-	cp installer/freebsd/openbao.rc "$$PACKAGE_ROOT/usr/local/etc/rc.d/openbao"; \
-	chmod +x "$$PACKAGE_ROOT/usr/local/etc/rc.d/openbao"; \
+	cp installer/freebsd/sysmanage_openbao.rc "$$PACKAGE_ROOT/usr/local/etc/rc.d/sysmanage_openbao"; \
+	chmod +x "$$PACKAGE_ROOT/usr/local/etc/rc.d/sysmanage_openbao"; \
 	cp installer/openbao/openbao.hcl "$$PACKAGE_ROOT/usr/local/etc/openbao/openbao.hcl"; \
 	mkdir -p "$$PACKAGE_ROOT/usr/local/lib/sysmanage-canary" "$$PACKAGE_ROOT/usr/local/bin" \
 		"$$PACKAGE_ROOT/usr/local/share/sysmanage-canary"; \

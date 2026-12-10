@@ -98,7 +98,7 @@ RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}aiohttp>0:www/py-aiohttp@${PY_FLAVOR} \
 # Confirmed 2026-08-10 with ``make run-depends-list | grep node``; nothing in
 # the build, poudriere, check-plist or stage-qa notices, because a superfluous
 # runtime dependency is not an error -- just a cost paid by everyone.
-USES=		nodejs:build npm:npm,build pgsql:15+ python:3.11+,run shebangfix
+USES=		nodejs:build npm:npm,build pgsql:15+ python:3.11+ shebangfix
 
 # shebangfix does nothing without SHEBANG_FILES: it rewrites only the files
 # named here.  sysmanage_migrate.py starts with "#!/usr/bin/env python3",
@@ -185,10 +185,8 @@ SUB_LIST+=	PYTHON_CMD=${PYTHON_CMD}
 # USE_RC_SUBR handles the rc script; SUB_FILES covers the rest.
 SUB_FILES=	pkg-message sysmanage-nginx.conf
 
-# NO_ARCH stays: the PACKAGE is architecture-independent (Python source plus
-# the static JS/CSS vite emits).  The BUILD is not -- it runs node -- but that is
-# a build-time property and does not make the package arch-specific.
-NO_ARCH=	yes
+# NO NO_ARCH: the package carries one compiled module (do-build's
+# backend/security/pqnative/_pqnative.so), so it is architecture-specific.
 
 # NO_BUILD is deliberately GONE.  The port compiles the web UI itself in
 # do-build below.
@@ -223,11 +221,17 @@ PLIST_SUB+=	PORTNAME=${PORTNAME} VERSION=${DISTVERSION}
 # The explicit test afterwards matters: vite can exit 0 having emitted nothing
 # useful, and an empty dist/ produces a package that installs cleanly and
 # serves a blank page.  Fail here instead.
+#
+# ML-KEM / ML-DSA for the post-quantum channel, the identity statement and
+# engine signatures where py-cryptography's library lacks them
+# (backend/security/pq_native.py).  Plain C from the distfile, no network.
 do-build:
 	cd ${WRKSRC}/frontend && ${SETENV} ${MAKE_ENV} ${LOCALBASE}/bin/npm run build
 	@${TEST} -s ${WRKSRC}/frontend/dist/index.html || { \
 		${ECHO_MSG} "ERROR: vite produced no frontend/dist/index.html." ; \
 		exit 1 ; }
+	cd ${WRKSRC} && CC="${CC}" ${PYTHON_CMD} -I backend/security/pqnative/build.py \
+		--plain-name --check
 
 do-install:
 	${MKDIR} ${STAGEDIR}${PREFIX}/libexec/${PORTNAME}

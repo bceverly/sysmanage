@@ -72,6 +72,7 @@ def merge(parts: List[Dict]) -> Dict:
         "bytes_sent": sum(p["bytes_sent"] for p in parts),
         "heartbeat_rtt_ms": [v for p in parts for v in p["heartbeat_rtt_ms"]],
         "report_windows": [v for p in parts for v in p.get("report_windows", [])],
+        "channel_seconds": [v for p in parts for v in p.get("channel_seconds", [])],
     }
     for key in ("counts", "sent", "errors_received"):
         total = Counter()

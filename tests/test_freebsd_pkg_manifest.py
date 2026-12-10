@@ -106,6 +106,7 @@ def test_post_install_compiles_nothing_and_starts_no_daemon(tmp_path, monkeypatc
     assert "home = $RUNTIME_HOME" in script
     # pkg reaps processes a package script leaves running.
     assert "service openbao start >" not in script
+    assert "service sysmanage_openbao start >" not in script
 
 
 def test_an_empty_staging_tree_is_refused(tmp_path, monkeypatch):
@@ -131,7 +132,7 @@ def test_a_package_without_the_runtimes_os_packages_is_refused(tmp_path, monkeyp
 def test_every_bsd_script_runs_the_private_python():
     for path, python in (
         (
-            "installer/freebsd/openbao.rc",
+            "installer/freebsd/sysmanage_openbao.rc",
             "/usr/local/lib/sysmanage/python/bin/python3.12",
         ),
         ("installer/netbsd/openbao.rc", "/usr/pkg/lib/sysmanage/python/bin/python3.12"),
@@ -186,7 +187,7 @@ def test_the_bundled_form_runs_on_any_major(tmp_path, monkeypatch):
 
 def test_scripts_fall_back_to_the_releases_python():
     """The bundled Python first, the release's where the package has none."""
-    rc = (ROOT / "installer/freebsd/openbao.rc").read_text()
+    rc = (ROOT / "installer/freebsd/sysmanage_openbao.rc").read_text()
     assert rc.index("/usr/local/lib/sysmanage/python/bin/python3.12") < rc.index(
         '[ -x "$_python" ] || _python=/usr/local/bin/python3.12'
     )
@@ -200,3 +201,48 @@ def test_every_directory_the_package_creates_is_listed(tmp_path, monkeypatch):
     assert "/usr/local/lib/sysmanage/python/bin" in dirs
     # Never the system's own, so deinstalling never tries to remove them.
     assert "/usr/local/lib" not in dirs and "/usr/local/etc/rc.d" not in dirs
+
+
+def test_the_openbao_service_does_not_collide_with_freebsds_package():
+    """FreeBSD's openbao package owns rc.d/openbao and openbao_enable; with
+    ours the same, the two packages refused to install together (FreeBSD
+    15.0, 2026-12-10).  Ours is sysmanage_openbao, and an older package's
+    openbao_enable=YES is moved across on upgrade."""
+    rc = (ROOT / "installer/freebsd/sysmanage_openbao.rc").read_text()
+    assert 'name="sysmanage_openbao"' in rc
+    assert 'rcvar="sysmanage_openbao_enable"' in rc
+    assert "# PROVIDE: sysmanage_openbao" in rc
+    makefile = (ROOT / "Makefile").read_text()
+    assert "usr/local/etc/rc.d/sysmanage_openbao" in makefile
+    assert 'usr/local/etc/rc.d/openbao"' not in makefile
+    post = (ROOT / "installer/freebsd/post-install.sh").read_text()
+    assert "sysrc sysmanage_openbao_enable=YES" in post
+    assert "sysrc -x openbao_enable" in post
+    assert "sysrc openbao_enable=YES" not in post
+
+
+def test_an_upgrade_says_the_server_must_be_started_again():
+    """pkg kills what a package script starts, so an upgraded server stays
+    stopped: the post-install says so and how to finish (2026-12-10)."""
+    post = (ROOT / "installer/freebsd/post-install.sh").read_text()
+    check = '[ "$(sysrc -n sysmanage_enable 2>/dev/null)" = YES ] && ! service sysmanage status'
+    assert check in post
+    tail = post[post.index(check) :]
+    assert tail.index("sysmanage-migrate") < tail.index("service sysmanage start")
+
+
+def test_the_data_directory_the_post_quantum_flag_lives_in_exists():
+    """The server writes <data dir>/tls/post-quantum-required; nginx reads it."""
+    import importlib.util  # pylint: disable=import-outside-toplevel
+
+    spec = importlib.util.spec_from_file_location(
+        "_render", ROOT / "scripts" / "render_nginx_configs.py"
+    )
+    render = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(render)
+    flag_dir = render.pq_flag("freebsd").rsplit("/", 1)[0]
+    post = (ROOT / "installer/freebsd/post-install.sh").read_text()
+    assert (
+        f"install -d -o sysmanage -g sysmanage -m 0755 /var/db/sysmanage {flag_dir}"
+        in post
+    )

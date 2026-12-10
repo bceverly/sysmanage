@@ -7326,7 +7326,13 @@
       "title": "Scambio di chiavi post-quantistico",
       "fipsHost": "Modalità FIPS",
       "fipsHosts": "Host in modalità FIPS: {{fips}}. Rimanono classici fino a quando i moduli validati includono ML-KEM, indipendentemente dalla versione dell'agente. Rifiutare le connessioni classiche li isolerebbe.",
-      "serverFips": "Questo server funziona in modalità FIPS. Mantiene il sistema nginx e la sua libreria TLS validata, che non include ancora lo scambio di chiavi post-quantico, quindi le connessioni a esso rimangono classiche e le connessioni classiche non possono essere rifiutate. La modalità FIPS e lo scambio di chiavi post-quantico non possono essere attivi contemporaneamente fino a quando i moduli validati non includono ML-KEM."
+      "serverFips": "Questo server funziona in modalità FIPS. Mantiene il sistema nginx e la sua libreria TLS validata, che non include ancora lo scambio di chiavi post-quantico, quindi le connessioni a esso rimangono classiche e le connessioni classiche non possono essere rifiutate. La modalità FIPS e lo scambio di chiavi post-quantico non possono essere attivi contemporaneamente fino a quando i moduli validati non includono ML-KEM.",
+      "fipsHostsHowTo": "Per consentire comunque a uno di questi host di usare lo scambio di chiavi post-quantistico, impostare security.post_quantum_in_fips: true nella configurazione dell'agente di quell'host. La sua connessione è quindi al di fuori del perimetro FIPS e il suo agente registra un avviso a ogni connessione.",
+      "serverFipsHowTo": "Per consentirlo comunque, impostare security.post_quantum_in_fips: true in sysmanage.yaml e riavviare SysManage. Le connessioni che usano lo scambio di chiavi post-quantistico sono quindi al di fuori del perimetro FIPS.",
+      "serverFipsOverride": "Questo server funziona in modalità FIPS, ma sysmanage.yaml imposta security.post_quantum_in_fips, quindi qui lo scambio di chiavi post-quantistico è consentito. ML-KEM non è ancora in alcun modulo validato FIPS 140-3: le connessioni che lo usano sono al di fuori del perimetro FIPS. Rimuovere l'impostazione per mantenere questo server solo in modalità FIPS.",
+      "restateNotReady": "Questi host eseguono il backup tramite restate-proxy con un restate precedente alla 5.3.0.0, che non offre lo scambio di chiavi post-quantistico. Finché le connessioni classiche vengono rifiutate, i loro backup si interrompono fino all'aggiornamento di restate:",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "versione di restate non segnalata"
     },
     "channel": {
       "allow": "Accetta gli agenti senza il canale",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Gli agenti senza il canale post-quantistico vengono rifiutati.",
       "title": "Canale post-quantistico degli agenti",
       "unavailable": "Questo server non può eseguire il canale post-quantistico: la sua libreria crittografica non dispone di ML-KEM o di ML-DSA, oppure manca la sua chiave di identità ML-DSA. Gli agenti si connettono senza di esso."
+    },
+    "browserPage": {
+      "title": "Il tuo browser non può connettersi a questo server",
+      "why": "Questo server SysManage accetta solo connessioni che usano lo scambio di chiavi post-quantistico, in modo che ciò che si invia e si vede qui non possa essere decifrato da un futuro computer quantistico, anche se qualcuno lo registra oggi. Il browser si è connesso con uno scambio di chiavi classico, meno recente, quindi il server mostra questa pagina anziché SysManage.",
+      "works": "Questi browser usano lo scambio di chiavi post-quantistico:",
+      "chrome": "Google Chrome 131 o versioni successive",
+      "edge": "Microsoft Edge 131 o versioni successive",
+      "firefox": "Mozilla Firefox 132 o versioni successive",
+      "safari": "Apple Safari 26 o versioni successive (macOS, iOS e iPadOS 26)",
+      "next": "Aggiornare il browser o passare a uno di questi, quindi aprire di nuovo l'indirizzo di questo server."
     }
   }
 }

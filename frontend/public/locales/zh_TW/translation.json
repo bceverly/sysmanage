@@ -7326,7 +7326,13 @@
       "title": "後量子金鑰交換",
       "fipsHost": "FIPS 模式",
       "fipsHosts": "在 FIPS 模式下的主機: {{fips}}。它們保持古典的，直到包含 ML-KEM 的驗證模組。拒絕古典連接會將它們隔離。",
-      "serverFips": "這個伺服器運行在 FIPS 模式下。它保留系統中的 nginx 和其驗證 TLS 庫，該庫目前沒有後量子密鑰交換，因此連接仍為古典的，而古典連接無法被拒絕。FIPS 模式和後量子密鑰交換不能同時啟用，除非包含 ML-KEM 的驗證模組。"
+      "serverFips": "這個伺服器運行在 FIPS 模式下。它保留系統中的 nginx 和其驗證 TLS 庫，該庫目前沒有後量子密鑰交換，因此連接仍為古典的，而古典連接無法被拒絕。FIPS 模式和後量子密鑰交換不能同時啟用，除非包含 ML-KEM 的驗證模組。",
+      "fipsHostsHowTo": "如仍要讓其中某台主機使用後量子金鑰交換，請在該主機的代理程式設定中設定 security.post_quantum_in_fips: true。此後，該主機的連線將位於 FIPS 邊界之外，且其代理程式會在每次連線時記錄一則警告。",
+      "serverFipsHowTo": "如仍要允許，請在 sysmanage.yaml 中設定 security.post_quantum_in_fips: true，然後重新啟動 SysManage。此後，使用後量子金鑰交換的連線將位於 FIPS 邊界之外。",
+      "serverFipsOverride": "此伺服器以 FIPS 模式執行，但 sysmanage.yaml 設定了 security.post_quantum_in_fips，因此此處允許後量子金鑰交換。ML-KEM 尚未包含在任何經 FIPS 140-3 驗證的模組中：使用 ML-KEM 的連線位於 FIPS 邊界之外。如要讓此伺服器維持僅限 FIPS 模式，請移除該設定。",
+      "restateNotReady": "這些主機透過 restate-proxy 進行備份，所用的 restate 早於 5.3.0.0，不提供後量子金鑰交換。在拒絕傳統連線期間，它們的備份會停止，直到升級 restate 為止：",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "未回報 restate 版本"
     },
     "channel": {
       "allow": "接受不使用此通道的代理程式",
@@ -7342,6 +7348,16 @@
       "statusRequired": "不使用後量子通道的代理程式會被拒絕。",
       "title": "後量子代理程式通道",
       "unavailable": "本伺服器無法執行後量子通道：其加密函式庫缺少 ML-KEM 或 ML-DSA，或其 ML-DSA 身分金鑰遺失。代理程式將在不使用此通道的情況下連線。"
+    },
+    "browserPage": {
+      "title": "您的瀏覽器無法連線到此伺服器",
+      "why": "此 SysManage 伺服器只接受使用後量子金鑰交換的連線，這樣即使有人今天錄下您在此傳送和檢視的內容，未來的量子電腦也無法將其解密。您的瀏覽器使用較舊的傳統金鑰交換進行連線，因此伺服器顯示此頁面，而不是 SysManage。",
+      "works": "以下瀏覽器使用後量子金鑰交換：",
+      "chrome": "Google Chrome 131 或更新版本",
+      "edge": "Microsoft Edge 131 或更新版本",
+      "firefox": "Mozilla Firefox 132 或更新版本",
+      "safari": "Apple Safari 26 或更新版本（macOS、iOS 和 iPadOS 26）",
+      "next": "請更新您的瀏覽器或改用其中之一，然後再次開啟此伺服器的位址。"
     }
   }
 }

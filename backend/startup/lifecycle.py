@@ -164,6 +164,7 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
         from backend.services import post_quantum  # noqa: PLC0415
 
         post_quantum.reconcile()
+        post_quantum.warn_if_fips_override()
 
         # Startup: Initialize Pro+ license service
         logger.info("=== LICENSE SERVICE INITIALIZATION ===")

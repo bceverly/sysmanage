@@ -57,6 +57,9 @@ describe('which banner', () => {
     it('stays quiet on a FIPS server, which cannot be anything but classical', () => {
         expect(bannerKind(status({ server_fips: true }, { classical: 3 }))).toBeNull();
     });
+    it('nags again on a FIPS server whose sysmanage.yaml allows post-quantum', () => {
+        expect(bannerKind(status({ server_fips: true, server_fips_override: true }, { classical: 3 }))).toBe('classical');
+    });
     it('does not ask to upgrade FIPS hosts, nor call the fleet ready with them', () => {
         expect(bannerKind(status({}, { classical: 2, fips: 2 }))).toBeNull();
         expect(bannerKind(status({}, { classical: 3, fips: 2 }))).toBe('classical');
@@ -123,11 +126,54 @@ describe('PostQuantumCard', () => {
         await waitFor(() => expect(screen.getByTestId('post-quantum-state')).toHaveTextContent('Classical connections are refused.'));
     });
 
+    it('lists hosts whose restate a proxy requiring post-quantum would refuse', async () => {
+        service.get.mockResolvedValue({
+            status: status({}, {
+                restate_classical: 2,
+                restate_not_ready: [
+                    { id: 'a', fqdn: 'old.lab', restate_version: '5.2.0.3' },
+                    { id: 'b', fqdn: 'quiet.lab', restate_version: null },
+                ],
+            }),
+            browserGroup: 'X25519MLKEM768',
+        });
+        render(<PostQuantumCard />);
+        const list = await screen.findByTestId('post-quantum-restate');
+        expect(list).toHaveTextContent('older than 5.3.0.0');
+        expect(list).toHaveTextContent('old.lab');
+        expect(list).toHaveTextContent('restate 5.2.0.3');
+        expect(list).toHaveTextContent('restate version not reported');
+    });
+
+    it('shows no restate list when every client is ready', async () => {
+        service.get.mockResolvedValue({ status: status(), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        await screen.findByTestId('post-quantum-require');
+        expect(screen.queryByTestId('post-quantum-restate')).toBeNull();
+    });
+
     it('says a FIPS server stays classical, and will not offer the switch', async () => {
         service.get.mockResolvedValue({ status: status({ server_fips: true }), browserGroup: 'X25519MLKEM768' });
         render(<PostQuantumCard />);
         expect(await screen.findByTestId('post-quantum-fips')).toHaveTextContent('FIPS mode');
         expect(screen.getByTestId('post-quantum-require')).toBeDisabled();
+    });
+
+    it('says how to allow it anyway on a FIPS server', async () => {
+        service.get.mockResolvedValue({ status: status({ server_fips: true }), browserGroup: 'X25519MLKEM768' });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-fips')).toHaveTextContent('security.post_quantum_in_fips');
+    });
+
+    it('warns, and offers the switch, on a FIPS server with the override', async () => {
+        service.get.mockResolvedValue({
+            status: status({ server_fips: true, server_fips_override: true }),
+            browserGroup: 'X25519MLKEM768',
+        });
+        render(<PostQuantumCard />);
+        expect(await screen.findByTestId('post-quantum-fips-override')).toHaveTextContent('outside the FIPS boundary');
+        expect(screen.queryByTestId('post-quantum-fips')).toBeNull();
+        expect(screen.getByTestId('post-quantum-require')).not.toBeDisabled();
     });
 
     it('labels FIPS hosts among those not yet post-quantum', async () => {

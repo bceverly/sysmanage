@@ -250,14 +250,19 @@ if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/usr/local/etc/sysmanage/ngin
     printf '%s\n' '# Written by the SysManage package: agent mutual TLS.' \
         'ssl_verify_client optional_no_ca;' \
         'ssl_client_certificate /etc/sysmanage/certs/ca.crt;' > '/usr/local/etc/sysmanage/nginx/agent-mtls.conf'
-    if ! $sm_nginx -t >/dev/null 2>&1; then
-        # Rejected -- or nginx cannot pass its test yet (no TLS certificate on
-        # a fresh install).  Either way leave nginx as it was; the next
-        # upgrade tries again.
-        rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf'
-        echo '[!] Agent certificate settings left out of nginx for now.'
-    else
+    if $sm_nginx -t >/dev/null 2>&1; then
         echo '[OK] nginx will ask agents for their client certificates.'
+    else
+        # Removed only when IT is what nginx rejects: a fresh install fails
+        # the test for want of a TLS certificate, and dropping the snippet
+        # then left it out until the next upgrade.
+        mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf' '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try'
+            echo '[!] Agent certificate settings left out of nginx for now.'
+        else
+            mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls.conf.try' '/usr/local/etc/sysmanage/nginx/agent-mtls.conf'
+        fi
     fi
 fi
 if [ "$sm_have_nginx" = 1 ]; then
@@ -279,8 +284,15 @@ if [ "$sm_have_nginx" = 1 ]; then
         'if ($ssl_curve ~* "mlkem|^0x11e[bcd]$") { set $sysmanage_pq_classical ""; }' \
         'set $sysmanage_pq_agent "";' \
         'if ($uri ~ "^/(api/agent/|api/(v1/)?host/register|ws(/|$))") { set $sysmanage_pq_agent "a"; }' \
-        'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent";' \
+        'set $sysmanage_pq_pass "";' \
+        'if ($uri ~ "^/(pq-browser|airgap-repo|airgap-tools)/") { set $sysmanage_pq_pass "p"; }' \
+        'set $sysmanage_pq_gate "$sysmanage_pq_required$sysmanage_pq_classical$sysmanage_pq_agent$sysmanage_pq_pass";' \
         'if ($sysmanage_pq_gate = "rca") { return 426 "This server requires post-quantum key exchange: upgrade this agent.\n"; }' \
+        'set $sysmanage_pq_lang "en";' \
+        'if ($http_accept_language ~ "^(ar|de|es|fr|hi|it|ja|ko|nl|pt|ru)") { set $sysmanage_pq_lang $1; }' \
+        'if ($http_accept_language ~* "^zh") { set $sysmanage_pq_lang "zh_CN"; }' \
+        'if ($http_accept_language ~* "^zh-(tw|hk|mo|hant)") { set $sysmanage_pq_lang "zh_TW"; }' \
+        'if ($sysmanage_pq_gate = "rc") { return 302 /pq-browser/$sysmanage_pq_lang.html; }' \
         'set $sysmanage_pq_require "";' \
         'if ($uri ~ "^/api/(v1/)?security/post-quantum/require") { set $sysmanage_pq_require "q"; }' \
         'set $sysmanage_pq_gate "$sysmanage_pq_require$sysmanage_pq_classical";' \
@@ -291,11 +303,24 @@ if [ "$sm_have_nginx" = 1 ]; then
         # certificate sits at the packaged path, and many sites keep theirs
         # elsewhere (certbot's live directory, for one).
         $sm_reload >/dev/null 2>&1 || true
-    elif [ -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' ]; then
-        mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
     else
-        rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
-        echo '[!] Key-exchange report for agents left out of nginx for now.'
+        # Is it THIS file nginx rejects?  Test without it.  A fresh install
+        # fails for want of a TLS certificate, and dropping the snippet then
+        # left a new server with no key-exchange report and no enforcement
+        # until its next upgrade (found on FreeBSD 15, 2026-12-10).
+        mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try'
+        if $sm_nginx -t >/dev/null 2>&1; then
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try'
+            if [ -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' ]; then
+                mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+            else
+                echo '[!] Key-exchange report for agents left out of nginx for now.'
+            fi
+        else
+            # Something else (the certificate) fails: keep the new snippet.
+            mv -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.try' '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf'
+            rm -f '/usr/local/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'
+        fi
     fi
 fi
 if [ "$sm_have_nginx" = 1 ]; then

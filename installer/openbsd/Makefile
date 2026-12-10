@@ -90,6 +90,9 @@ SYSMANAGE_GROUP =	_sysmanage
 post-extract:
 	printf '__version__ = "%s"\n' "${V}" > ${WRKSRC}/backend/__init__.py
 
+# do-build also compiles ML-KEM / ML-DSA for the post-quantum channel, the
+# identity statement and engine signatures, which py-cryptography on LibreSSL
+# lacks (backend/security/pq_native.py).  Plain C from the distfile.
 do-build:
 	@test -f ${WRKSRC}/psycopg-c/pyproject.toml || { \
 		echo "ERROR: ${WRKSRC}/psycopg-c is missing -- the distfile predates" ; \
@@ -97,6 +100,8 @@ do-build:
 		exit 1 ; }
 	cd ${WRKSRC}/psycopg-c && ${MODPY_BIN} -m build --wheel --no-isolation \
 		--skip-dependency-check --outdir ${WRKDIR}/psycopg-c-dist .
+	cd ${WRKSRC} && CC="${CC}" ${MODPY_BIN} -I backend/security/pqnative/build.py \
+		--plain-name --check
 
 do-install:
 	# Backend Python application

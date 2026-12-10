@@ -53,6 +53,7 @@ def _stats(fleet: Fleet) -> dict:
         # of many MB (the controller reads it as one line).
         "heartbeat_rtt_ms": _sample(stats.heartbeat_rtt_ms),
         "report_windows": _sample(stats.report_windows),
+        "channel_seconds": _sample(stats.channel_seconds),
         "connected_at_end": stats.connected_at_end,
         "bytes_sent": stats.bytes_sent,
         "timeline": stats.timeline,
@@ -89,7 +90,7 @@ async def run(args) -> dict:
     fleet = Fleet(args.base, args.agents, 1, args.time_scale, args.packages,
                   send_on_change=args.send_on_change, jitter=args.jitter,
                   identity_auth=args.identity_auth, bind_source=False,
-                  report_window=args.report_window,
+                  report_window=args.report_window, pq_channel=args.pq_channel,
                   enrollment_tokens=[t for t in args.enrollment_tokens.split(",") if t],
                   first_index=args.first_index)  # fmt: skip
     await fleet.register_all()
@@ -123,6 +124,7 @@ def main(argv=None) -> int:
     parser.add_argument("--jitter", action="store_true")
     parser.add_argument("--identity-auth", action="store_true")
     parser.add_argument("--report-window", action="store_true")
+    parser.add_argument("--pq-channel", action="store_true")
     parser.add_argument("--first-index", type=int, default=0,
                         help="number of this shard's first agent (several shards)")  # fmt: skip
     parser.add_argument("--enrollment-tokens", default="",

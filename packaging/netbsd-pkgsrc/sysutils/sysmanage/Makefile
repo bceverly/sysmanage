@@ -19,8 +19,7 @@ LICENSE=	gnu-agpl-v3
 
 WRKSRC=		${WRKDIR}/sysmanage-${PKGVERSION_NOREV}
 
-USE_LANGUAGES=	# none
-NO_BUILD=	yes
+USE_LANGUAGES=	c
 NO_CONFIGURE=	yes
 PKG_DESTDIR_SUPPORT=	user-destdir
 
@@ -78,6 +77,18 @@ do-install:
 # by scripts/render_nginx_configs.py.
 	${INSTALL_DATA} ${WRKSRC}/installer/netbsd/sysmanage-nginx.conf \
 		${DESTDIR}${PREFIX}/share/examples/sysmanage/sysmanage-nginx.conf
+
+# ML-KEM / ML-DSA for the post-quantum channel, the identity statement and
+# engine signatures where py-cryptography's library lacks them
+# (backend/security/pq_native.py).  Plain C from the distfile, no network.
+do-build:
+	cd ${WRKSRC} && CC="${CC}" ${PYTHONBIN} -I backend/security/pqnative/build.py \
+		--plain-name --check
+
+# backend/ and alembic/ change every release: list what do-install staged
+# rather than enumerating them in PLIST (which names only the fixed files).
+GENERATE_PLIST+=	cd ${DESTDIR}${PREFIX} && \
+	${FIND} libexec/sysmanage/backend libexec/sysmanage/alembic -type f -print | ${SORT};
 
 .include "../../lang/python/application.mk"
 .include "../../mk/bsd.pkg.mk"

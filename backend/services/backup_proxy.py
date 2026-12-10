@@ -477,6 +477,13 @@ def storage_proxy(
         out["export"] = False
     # pylint: disable=import-outside-toplevel
     from backend.services import backup_proxy_cert  # noqa: PLC0415
+    from backend.services import backup_jobs, proxy_post_quantum  # noqa: PLC0415
+
+    if enabled:
+        # Its restate-proxy follows "Refuse classical connections" (28.18).
+        out.update(
+            proxy_post_quantum.storage_block(backup_jobs.storage_abilities(policy))
+        )
 
     cert = backup_proxy_cert.storage_block(target) if enabled else None
     if cert is not None:

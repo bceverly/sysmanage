@@ -84,8 +84,14 @@ def test_generate_stores_hash_not_plaintext(real_engine, db_session):
         db_session, tenant.id, label="laptops"
     )
     assert plaintext.startswith("sme_")
-    assert row.token_hash == real_engine.hash_token(plaintext)
-    assert plaintext not in (row.token_hash, row.label)
+    secret, fingerprint = enrollment_service.split_token(plaintext)
+    # Only the secret is stored (hashed); the fingerprint is this server's
+    # post-quantum key, for the agent to pin (ROADMAP 28.23).
+    assert row.token_hash == real_engine.hash_token(secret)
+    from backend.websocket import pq_link
+
+    assert fingerprint == pq_link.key_sha256()
+    assert secret not in (row.token_hash, row.label)
     assert row.label == "laptops"
 
 
@@ -246,3 +252,57 @@ def test_resolving_takes_no_use_and_consuming_keeps_the_limits(real_engine, db_s
     assert enrollment_service.revoke_token(db_session, tenant.id, row.id) is True
     assert enrollment_service.resolve(db_session, plaintext) is None
     assert enrollment_service.resolve(db_session, "sme_nope") is None
+
+
+# ---------------------------------------------------------------------------
+# The post-quantum key fingerprint a token carries (ROADMAP 28.23)
+# ---------------------------------------------------------------------------
+
+_FP = "ab" * 32
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (f"sme_abc.pq1.{_FP}", ("sme_abc", _FP)),
+        (f"sme_abc.pq1.{_FP.upper()}", ("sme_abc", _FP)),
+        ("sme_abc", ("sme_abc", None)),
+        # A damaged fingerprint is never pinned; the secret still works.
+        ("sme_abc.pq1.nothex", ("sme_abc", None)),
+        (f"sme_abc.pq1.{_FP[:-2]}", ("sme_abc", None)),
+        ("", ("", None)),
+    ],
+)
+def test_split_token(text, expected):
+    assert enrollment_service.split_token(text) == expected
+
+
+def test_lookups_use_only_the_secret(monkeypatch):
+    seen = []
+    fake = MagicMock()
+    fake.validate_and_consume.side_effect = lambda s, p: seen.append(p) or {"t": 1}
+    fake.resolve_token.side_effect = lambda s, p: seen.append(p) or {"t": 1}
+    fake.consume_token.side_effect = lambda s, p: seen.append(p) or True
+    monkeypatch.setattr(seam, "engine_module", lambda: fake)
+    token = f"sme_abc.pq1.{_FP}"
+    enrollment_service.validate_and_consume(None, token)
+    enrollment_service.resolve(None, token)
+    enrollment_service.consume(None, token)
+    # An older agent sends the whole string; a bare secret still works too.
+    enrollment_service.resolve(None, "sme_abc")
+    assert seen == ["sme_abc"] * 4
+
+
+def test_no_fingerprint_without_a_post_quantum_key(monkeypatch):
+    from backend.websocket import pq_link
+
+    fake = MagicMock()
+    fake.generate_token.return_value = ("sme_abc", "row")
+    monkeypatch.setattr(seam, "engine_module", lambda: fake)
+    monkeypatch.setattr(pq_link, "key_sha256", lambda: None)
+    assert enrollment_service.generate_token(None, "t-1") == ("sme_abc", "row")
+    monkeypatch.setattr(pq_link, "key_sha256", lambda: _FP)
+    assert enrollment_service.generate_token(None, "t-1") == (
+        f"sme_abc.pq1.{_FP}",
+        "row",
+    )

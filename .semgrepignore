@@ -34,3 +34,7 @@ backend/api/reports.py
 
 # Alembic database migration files - raw SQL queries are legitimate for schema changes
 alembic/versions/
+
+# Third-party vendored C: mlkem-native / mldsa-native
+# (backend/security/pqnative/vendor/VENDORED.txt)
+backend/security/pqnative/vendor/

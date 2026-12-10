@@ -7326,7 +7326,13 @@
       "title": "Post-kwantum sleuteluitwisseling",
       "fipsHost": "FIPS modus",
       "fipsHosts": "Hosts in FIPS modus: {{fips}}. Ze blijven klassiek tot gevalideerde modules ML-KEM bevatten, ongeacht de agentversie. Het weigeren van klassieke verbindingen snijdt ze eruit.",
-      "serverFips": "Deze server draait in FIPS modus. Het houdt het systeem nginx en zijn gevalideerde TLS bibliotheek, die nog geen post-kwantum sleuteluitwisseling heeft, dus verbindingen naar deze server blijven klassiek en klassieke verbindingen kunnen niet worden geweigerd. FIPS modus en post-kwantum sleuteluitwisseling kunnen beide niet tegelijkertijd aan tot gevalideerde modules ML-KEM bevatten."
+      "serverFips": "Deze server draait in FIPS modus. Het houdt het systeem nginx en zijn gevalideerde TLS bibliotheek, die nog geen post-kwantum sleuteluitwisseling heeft, dus verbindingen naar deze server blijven klassiek en klassieke verbindingen kunnen niet worden geweigerd. FIPS modus en post-kwantum sleuteluitwisseling kunnen beide niet tegelijkertijd aan tot gevalideerde modules ML-KEM bevatten.",
+      "fipsHostsHowTo": "Om een van deze hosts toch post-kwantum sleuteluitwisseling te laten gebruiken, stelt u security.post_quantum_in_fips: true in de agentconfiguratie van die host in. De verbinding ervan valt dan buiten de FIPS-grens, en de agent ervan logt bij elke verbinding een waarschuwing.",
+      "serverFipsHowTo": "Om het toch toe te staan, stelt u security.post_quantum_in_fips: true in sysmanage.yaml in en start u SysManage opnieuw. Verbindingen die post-kwantum sleuteluitwisseling gebruiken, vallen dan buiten de FIPS-grens.",
+      "serverFipsOverride": "Deze server draait in FIPS modus, maar sysmanage.yaml stelt security.post_quantum_in_fips in, dus post-kwantum sleuteluitwisseling is hier toegestaan. ML-KEM zit nog in geen enkele volgens FIPS 140-3 gevalideerde module: verbindingen die het gebruiken vallen buiten de FIPS-grens. Verwijder de instelling om deze server uitsluitend in FIPS modus te houden.",
+      "restateNotReady": "Deze hosts maken back-ups via restate-proxy met een restate ouder dan 5.3.0.0, die geen post-kwantum sleuteluitwisseling biedt. Zolang klassieke verbindingen worden geweigerd, stoppen hun back-ups tot restate is bijgewerkt:",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "restate-versie niet gemeld"
     },
     "channel": {
       "allow": "Agents zonder het kanaal accepteren",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Agents zonder het post-kwantumkanaal worden geweigerd.",
       "title": "Post-kwantumkanaal voor agents",
       "unavailable": "Deze server kan het post-kwantumkanaal niet uitvoeren: de cryptobibliotheek ervan heeft geen ML-KEM of ML-DSA, of de ML-DSA-identiteitssleutel ontbreekt. Agents maken verbinding zonder dit kanaal."
+    },
+    "browserPage": {
+      "title": "Uw browser kan geen verbinding maken met deze server",
+      "why": "Deze SysManage-server accepteert alleen verbindingen die post-kwantum sleuteluitwisseling gebruiken, zodat wat u hier verzendt en ziet niet door een toekomstige kwantumcomputer kan worden ontsleuteld, zelfs als iemand het vandaag opneemt. Uw browser maakte verbinding met oudere, klassieke sleuteluitwisseling, dus de server toont deze pagina in plaats van SysManage.",
+      "works": "Deze browsers gebruiken post-kwantum sleuteluitwisseling:",
+      "chrome": "Google Chrome 131 of nieuwer",
+      "edge": "Microsoft Edge 131 of nieuwer",
+      "firefox": "Mozilla Firefox 132 of nieuwer",
+      "safari": "Apple Safari 26 of nieuwer (macOS, iOS en iPadOS 26)",
+      "next": "Werk uw browser bij of stap over op een van deze browsers en open daarna het adres van deze server opnieuw."
     }
   }
 }

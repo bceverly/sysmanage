@@ -7326,7 +7326,13 @@
       "title": "Intercambio de claves poscuántico",
       "fipsHost": "Modo FIPS",
       "fipsHosts": "Los hosts en modo FIPS: {{fips}}. Se mantienen clásicos hasta que los módulos validados incluyan ML-KEM, independientemente de la versión del agente. Rechazar conexiones clásicas los desconecta.",
-      "serverFips": "Este servidor funciona en modo FIPS. Mantiene el sistema nginx y su biblioteca TLS validada, que aún no tiene intercambio de claves postcuánticas, por lo que las conexiones a él siguen siendo clásicas y las conexiones clásicas no pueden ser rechazadas. El modo FIPS y el intercambio de claves postcuánticas no pueden estar activos al mismo tiempo hasta que los módulos validados incluyan ML-KEM."
+      "serverFips": "Este servidor funciona en modo FIPS. Mantiene el sistema nginx y su biblioteca TLS validada, que aún no tiene intercambio de claves postcuánticas, por lo que las conexiones a él siguen siendo clásicas y las conexiones clásicas no pueden ser rechazadas. El modo FIPS y el intercambio de claves postcuánticas no pueden estar activos al mismo tiempo hasta que los módulos validados incluyan ML-KEM.",
+      "fipsHostsHowTo": "Para permitir que uno de ellos use igualmente el intercambio de claves poscuántico, establezca security.post_quantum_in_fips: true en la configuración del agente de ese host. Su conexión queda entonces fuera del límite de FIPS, y su agente registra una advertencia en cada conexión.",
+      "serverFipsHowTo": "Para permitirlo de todos modos, establezca security.post_quantum_in_fips: true en sysmanage.yaml y reinicie SysManage. Las conexiones que usan intercambio de claves poscuántico quedan entonces fuera del límite de FIPS.",
+      "serverFipsOverride": "Este servidor funciona en modo FIPS, pero sysmanage.yaml establece security.post_quantum_in_fips, por lo que aquí se permite el intercambio de claves poscuántico. ML-KEM todavía no está en ningún módulo validado según FIPS 140-3: las conexiones que lo usan quedan fuera del límite de FIPS. Elimine el ajuste para que este servidor siga siendo solo FIPS.",
+      "restateNotReady": "Estos hosts hacen copias de seguridad a través de restate-proxy con un restate anterior a 5.3.0.0, que no ofrece intercambio de claves poscuántico. Mientras se rechacen las conexiones clásicas, sus copias de seguridad se detienen hasta que se actualice restate:",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "versión de restate sin informar"
     },
     "channel": {
       "allow": "Aceptar agentes sin el canal",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Se rechazan los agentes sin el canal poscuántico.",
       "title": "Canal poscuántico de los agentes",
       "unavailable": "Este servidor no puede ejecutar el canal poscuántico: su biblioteca criptográfica carece de ML-KEM o de ML-DSA, o falta su clave de identidad ML-DSA. Los agentes se conectan sin él."
+    },
+    "browserPage": {
+      "title": "Su navegador no puede conectarse a este servidor",
+      "why": "Este servidor de SysManage solo acepta conexiones que usan intercambio de claves poscuántico, para que lo que envía y ve aquí no pueda descifrarlo un futuro ordenador cuántico, aunque alguien lo grabe hoy. Su navegador se conectó con intercambio de claves clásico, más antiguo, así que el servidor muestra esta página en lugar de SysManage.",
+      "works": "Estos navegadores usan intercambio de claves poscuántico:",
+      "chrome": "Google Chrome 131 o posterior",
+      "edge": "Microsoft Edge 131 o posterior",
+      "firefox": "Mozilla Firefox 132 o posterior",
+      "safari": "Apple Safari 26 o posterior (macOS, iOS y iPadOS 26)",
+      "next": "Actualice su navegador o cambie a uno de estos y, después, vuelva a abrir la dirección de este servidor."
     }
   }
 }

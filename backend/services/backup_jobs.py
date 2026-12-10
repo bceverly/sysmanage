@@ -451,7 +451,13 @@ STORAGE_ABILITIES = (
     "replica_copy",
     # It writes a clone's VM seed from a snapshot (restate 3.5.0.2, 27.2).
     "clone_vm",
+    # Its restate-proxy takes post_quantum_tls (restate 5.3.0.0, 28.18).
+    "proxy_post_quantum",
 )
+
+
+# Abilities whose arrival changes what the storage host's configure holds.
+_CONFIGURE_ABILITIES = {SIGNATURES, "replica_copy", "proxy_post_quantum"}
 
 
 def store_storage_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:
@@ -462,13 +468,11 @@ def store_storage_abilities(policy: Optional[models.BackupPolicy], found: Any) -
     the configure it answered was built before the server knew."""
     if policy is None or not isinstance(found, list):
         return
-    could = storage_lists_signatures(policy)
-    copied = "replica_copy" in storage_abilities(policy)
+    before = set(storage_abilities(policy))
     policy.storage_abilities = json.dumps(sorted(set(found) & set(STORAGE_ABILITIES)))
-    # A new ability the next configure uses: signatures, or off-site copies.
-    if (storage_lists_signatures(policy) and not could) or (
-        "replica_copy" in storage_abilities(policy) and not copied
-    ):
+    # A new ability the next configure uses: signatures, off-site copies, or
+    # a restate-proxy that takes post_quantum_tls (sent as soon as it can be).
+    if (set(storage_abilities(policy)) - before) & _CONFIGURE_ABILITIES:
         policy.config_version += 1
 
 

@@ -39,6 +39,8 @@ from typing import Dict, List, Optional
 import aiohttp
 import websockets
 
+from backend.security import pq_channel
+
 from tests.load import payloads
 
 HEARTBEAT_S = 30
@@ -87,6 +89,8 @@ class FleetStats:
     command_arrivals: List[tuple] = field(default_factory=list)
     # initial_report_window_seconds from each registration_success (22.2)
     report_windows: List[float] = field(default_factory=list)
+    # Seconds each post-quantum channel handshake took (--pq-channel).
+    channel_seconds: List[float] = field(default_factory=list)
     connected: int = 0
     connected_at_end: int = 0
     polling: int = 0
@@ -102,6 +106,35 @@ class FleetStats:
         self._window_sent = 0
         self.timeline.append(row)
         return row
+
+
+class _Sealed:
+    """The agent's post-quantum channel (agent pq_link.py) over a websocket:
+    every frame sealed on the way out and opened on the way in."""
+
+    def __init__(self, ws, session):
+        self._ws = ws
+        self._session = session
+
+    async def send(self, text: str) -> None:
+        await self._ws.send(self._session.seal(text))
+
+    def __aiter__(self):
+        return self._frames()
+
+    async def _frames(self):
+        async for frame in self._ws:
+            yield self._session.open(frame)
+
+
+async def _open_channel(ws):
+    """The four-frame handshake, as the agent runs it (no pin: the harness
+    stack makes a fresh identity key each time)."""
+    client = pq_channel.ClientHandshake()
+    await ws.send(client.hello())
+    finish = client.finish(await ws.recv(), None)
+    await ws.send(finish)
+    return _Sealed(ws, client.complete(await ws.recv()))
 
 
 class SimAgent:  # pylint: disable=too-many-instance-attributes
@@ -283,6 +316,11 @@ class SimAgent:  # pylint: disable=too-many-instance-attributes
                 ping_interval=HEARTBEAT_S, ping_timeout=HEARTBEAT_S / 2, max_size=2**24,
             ) as ws:  # fmt: skip
                 self.structural = 0
+                if self.fleet.pq_channel:
+                    started = time.perf_counter()
+                    ws = await _open_channel(ws)
+                    stats.channel_seconds.append(time.perf_counter() - started)
+                    stats.counts["channel_ok"] += 1
                 stats.counts["connect_ok"] += 1
                 stats.connected += 1
                 try:
@@ -492,6 +530,7 @@ class Fleet:
         jitter: bool = False,
         identity_auth: bool = False,
         bind_source: bool = True,
+        pq_channel: bool = False,
         report_window: bool = False,
         enrollment_tokens=(),
         first_index: int = 0,
@@ -505,6 +544,8 @@ class Fleet:
         self.send_on_change = send_on_change
         self.jitter = jitter
         self.identity_auth = identity_auth
+        # Agent 3.16 (ROADMAP 28.18): the post-quantum channel inside TLS.
+        self.pq_channel = pq_channel
         # False on a REMOTE load machine: the 127.20.x.y loopback addresses
         # only reach a server on the same machine; there every agent shares
         # the machine's address -- the large-NAT case.

@@ -875,6 +875,11 @@ def main() -> int:
         help="agents spread their first reports over the server's suggested window (agent 22.2)",
     )
     fleet.add_argument(
+        "--pq-channel",
+        action="store_true",
+        help="agents open the post-quantum channel inside TLS and seal every frame (agent 3.16)",
+    )
+    fleet.add_argument(
         "--forget-on-restart",
         action="store_true",
         help="fleet-agent-restart: agents lose their send-on-change memory (before agent 22.2)",

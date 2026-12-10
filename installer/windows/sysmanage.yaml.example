@@ -101,6 +101,16 @@ security:
   jwt_auth_timeout: 600
   jwt_refresh_timeout: 60000
 
+  # FIPS mode (Linux /proc/sys/crypto/fips_enabled = 1, or Windows' FIPS
+  # policy): SysManage keeps the system nginx and its validated TLS library,
+  # so connections stay classical and "Refuse classical connections" cannot
+  # be turned on.  Setting this to true allows post-quantum key exchange
+  # anyway (sysmanage-nginx may take over, and the setting can be turned on).
+  # WARNING: ML-KEM is in no FIPS 140-3 validated module yet, so those
+  # connections are outside the FIPS boundary; SysManage logs a warning at
+  # every start and the settings page says so while it is set.
+  # post_quantum_in_fips: false
+
 webui:
   host: "localhost"
   port: 3000

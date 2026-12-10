@@ -20,6 +20,15 @@ from tests.lucky13.conftest import REPO
 
 # (check, repo-relative path) -> why this occurrence is safe.
 ALLOWED = {
+    ("4", "backend/security/pq_native.py"): (
+        "loads the post-quantum C module from a fixed name beside itself in "
+        "the installed package (pqnative/_pqnative*.so, compiled by the package "
+        "build), never a path from configuration or request data"
+    ),
+    ("4", "backend/security/pqnative/build.py"): (
+        "a build-time tool: loads the module it has just compiled, at a fixed "
+        "path beside itself, to self-test it before a package ships it"
+    ),
     ("4", "backend/licensing/module_loader.py"): (
         "loads Pro+ engines only from the local modules directory, after the "
         "bundle's signature is verified (module_signature.verify_module_dir)"

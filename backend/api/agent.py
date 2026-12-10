@@ -123,6 +123,84 @@ async def authenticate_agent(request: Request):
     }
 
 
+async def _authenticate_agent_socket(websocket, db, client_host):
+    """Check the connection token; on failure audit it, close the socket and
+    the session, and return (False, None).  Returns (True, connection_id)."""
+    auth_token = websocket.query_params.get("token")
+    logger.info("Auth token present", extra={"token_present": bool(auth_token)})
+    if not auth_token:
+        logger.warning(
+            "WEBSOCKET_PROTOCOL_ERROR: No auth token provided",
+            extra={"client_host": client_host},
+        )
+        AuditService.log(
+            db=db,
+            action_type=ActionType.AGENT_MESSAGE,
+            entity_type=EntityType.AGENT,
+            entity_id=None,
+            entity_name="unknown",
+            description=_("Agent WebSocket connection attempted without token from %s")
+            % client_host,
+            result=Result.FAILURE,
+            details={"client_host": client_host},
+            error_message="No authentication token provided",
+            ip_address=client_host,
+        )
+        db.close()
+        await websocket.close(code=4000, reason=_("Authentication token required"))
+        return False, None
+
+    logger.info("Validating auth token...")
+    is_valid, connection_id, error_msg = websocket_security.validate_connection_token(
+        auth_token, client_host
+    )
+    logger.info("Token validation result", extra={"is_valid": is_valid})
+    if is_valid:
+        return True, connection_id
+    if error_msg:
+        logger.debug("Token validation error details available")
+    logger.warning(
+        "WEBSOCKET_PROTOCOL_ERROR: Authentication failed",
+        extra={"client_host": client_host},
+    )
+    AuditService.log(
+        db=db,
+        action_type=ActionType.AGENT_MESSAGE,
+        entity_type=EntityType.AGENT,
+        entity_id=None,
+        entity_name="unknown",
+        description=_("Agent WebSocket authentication failed from %s") % client_host,
+        result=Result.FAILURE,
+        details={"client_host": client_host},
+        error_message=error_msg,
+        ip_address=client_host,
+    )
+    db.close()
+    await websocket.close(code=4001, reason=_("Authentication failed: %s") % error_msg)
+    return False, None
+
+
+async def _agent_message_loop(connection, connection_id, pending, pending_at):
+    """Receive and process frames until the connection ends; the first frame
+    may already have been read (``pending``) by the channel handshake."""
+    while True:
+        if pending is not None:
+            data, received_at, pending = pending, pending_at, None
+        else:
+            data = await connection.websocket.receive_text()
+            # t4 of the clock measurement (Phase 23.3): taken before
+            # parsing or any queue, so neither counts against the clock.
+            received_at = time.time()
+        logger.info("Received WebSocket message: %s...", data[:100])
+        db = next(get_db())
+        try:
+            await _process_websocket_message(
+                data, connection, db, connection_id, received_at
+            )
+        finally:
+            db.close()
+
+
 @router.websocket("/agent/connect")
 async def agent_connect(websocket: WebSocket):
     """
@@ -137,71 +215,12 @@ async def agent_connect(websocket: WebSocket):
         "Client host: %s", client_host
     )  # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
 
-    # Check for authentication token in query parameters
-    auth_token = websocket.query_params.get("token")
-    logger.info("Auth token present", extra={"token_present": bool(auth_token)})
-    connection_id = None
-
     # Get database session for audit logging
     db = next(get_db())
-
-    if auth_token:
-        logger.info("Validating auth token...")
-        is_valid, connection_id, error_msg = (
-            websocket_security.validate_connection_token(auth_token, client_host)
-        )
-        logger.info("Token validation result", extra={"is_valid": is_valid})
-        if not is_valid and error_msg:
-            logger.debug("Token validation error details available")
-        if not is_valid:
-            logger.warning(
-                "WEBSOCKET_PROTOCOL_ERROR: Authentication failed",
-                extra={"client_host": client_host},
-            )
-
-            # Log authentication failure
-            AuditService.log(
-                db=db,
-                action_type=ActionType.AGENT_MESSAGE,
-                entity_type=EntityType.AGENT,
-                entity_id=None,
-                entity_name="unknown",
-                description=_("Agent WebSocket authentication failed from %s")
-                % client_host,
-                result=Result.FAILURE,
-                details={"client_host": client_host},
-                error_message=error_msg,
-                ip_address=client_host,
-            )
-
-            db.close()
-            await websocket.close(
-                code=4001, reason=_("Authentication failed: %s") % error_msg
-            )
-            return
-    else:
-        logger.warning(
-            "WEBSOCKET_PROTOCOL_ERROR: No auth token provided",
-            extra={"client_host": client_host},
-        )
-
-        # Log missing token
-        AuditService.log(
-            db=db,
-            action_type=ActionType.AGENT_MESSAGE,
-            entity_type=EntityType.AGENT,
-            entity_id=None,
-            entity_name="unknown",
-            description=_("Agent WebSocket connection attempted without token from %s")
-            % client_host,
-            result=Result.FAILURE,
-            details={"client_host": client_host},
-            error_message="No authentication token provided",
-            ip_address=client_host,
-        )
-
-        db.close()
-        await websocket.close(code=4000, reason=_("Authentication token required"))
+    authenticated, connection_id = await _authenticate_agent_socket(
+        websocket, db, client_host
+    )
+    if not authenticated:
         return
 
     # Accept connection and register with connection manager
@@ -232,23 +251,7 @@ async def agent_connect(websocket: WebSocket):
                 code=pq_link.CLOSE_CHANNEL_FAILED, reason=str(error)[:120]
             )
             return
-        while True:
-            # Receive message from agent
-            if pending is not None:
-                data, received_at, pending = pending, pending_at, None
-            else:
-                data = await connection.websocket.receive_text()
-                # t4 of the clock measurement (Phase 23.3): taken before
-                # parsing or any queue, so neither counts against the clock.
-                received_at = time.time()
-            logger.info("Received WebSocket message: %s...", data[:100])
-            db = next(get_db())
-            try:
-                await _process_websocket_message(
-                    data, connection, db, connection_id, received_at
-                )
-            finally:
-                db.close()
+        await _agent_message_loop(connection, connection_id, pending, pending_at)
 
     except pq_channel.ChannelError as e:
         # A frame failed authentication: altered, replayed or injected.

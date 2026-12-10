@@ -19,7 +19,12 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from backend.api.agent_poll import _authenticated_host_id, _host_session, _verify_host
+from backend.api.agent_poll import (
+    _authenticated_host_id,
+    _host_session,
+    _verify_host,
+    refuse_plain_if_required,
+)
 from backend.persistence.db import get_db
 from backend.services import backup_key_release as key_release
 from backend.services.audit_service import ActionType, AuditService, EntityType
@@ -56,6 +61,7 @@ def agent_backup_key(
     db: Session = Depends(get_db),
 ) -> JSONResponse:
     """The decryption keys for this host's own pending run, once."""
+    refuse_plain_if_required()  # sealed by agent_poll_sealed.py
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:

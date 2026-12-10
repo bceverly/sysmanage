@@ -77,8 +77,10 @@ const PostQuantumCard: React.FC = () => {
     const { status, browserGroup } = data;
     const hosts = status.hosts;
     const browserPq = isPostQuantumGroup(browserGroup);
+    // FIPS keeps it off unless sysmanage.yaml sets security.post_quantum_in_fips.
+    const fipsBlocks = !!status.server_fips && !status.server_fips_override;
     const canRequire = status.can_change && browserPq && hosts.post_quantum > 0
-        && status.server_capable !== false && !status.server_fips;
+        && status.server_capable !== false && !fipsBlocks;
 
     const hostList = (rows: PostQuantumHost[]) => (
         <List dense data-testid="post-quantum-hosts">
@@ -132,14 +134,23 @@ const PostQuantumCard: React.FC = () => {
                         {t('postQuantum.card.server', "This server's nginx: {{library}}", { library: status.server_tls_library })}
                     </Typography>
                 )}
-                {status.server_fips && (
+                {fipsBlocks && (
                     <Alert severity="info" sx={{ my: 1 }} data-testid="post-quantum-fips">
                         {t('postQuantum.card.serverFips', "This server runs in FIPS mode. It keeps the system nginx and its validated TLS library, which has no post-quantum key exchange yet, so connections to it stay classical and classical connections cannot be refused. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM.")}
+                        {' '}
+                        {t('postQuantum.card.serverFipsHowTo', 'To allow it anyway, set security.post_quantum_in_fips: true in sysmanage.yaml and restart SysManage. Connections that use post-quantum key exchange are then outside the FIPS boundary.')}
+                    </Alert>
+                )}
+                {status.server_fips && status.server_fips_override && (
+                    <Alert severity="warning" sx={{ my: 1 }} data-testid="post-quantum-fips-override">
+                        {t('postQuantum.card.serverFipsOverride', 'This server runs in FIPS mode, but sysmanage.yaml sets security.post_quantum_in_fips, so post-quantum key exchange is allowed here. ML-KEM is in no FIPS 140-3 validated module yet: connections that use it are outside the FIPS boundary. Remove the setting to keep this server FIPS-only.')}
                     </Alert>
                 )}
                 {!status.server_fips && (hosts.fips ?? 0) > 0 && (
                     <Alert severity="info" sx={{ my: 1 }} data-testid="post-quantum-fips-hosts">
                         {t('postQuantum.card.fipsHosts', 'Hosts in FIPS mode: {{fips}}. They stay classical until validated modules include ML-KEM, whatever their agent version. Refusing classical connections cuts them off.', { fips: hosts.fips })}
+                        {' '}
+                        {t('postQuantum.card.fipsHostsHowTo', "To let one use post-quantum key exchange anyway, set security.post_quantum_in_fips: true in that host's agent configuration. Its connection is then outside the FIPS boundary, and its agent logs a warning on every connection.")}
                     </Alert>
                 )}
                 {!status.can_change && (
@@ -172,6 +183,23 @@ const PostQuantumCard: React.FC = () => {
                     <Box sx={{ mt: 2 }}>
                         <Typography variant="body2">{t('postQuantum.card.notReady', 'Not yet post-quantum:')}</Typography>
                         {hostList(hosts.not_ready)}
+                    </Box>
+                )}
+                {(hosts.restate_not_ready ?? []).length > 0 && (
+                    <Box sx={{ mt: 2 }} data-testid="post-quantum-restate">
+                        <Typography variant="body2">{t('postQuantum.card.restateNotReady', 'These hosts back up through restate-proxy with a restate older than 5.3.0.0, which offers no post-quantum key exchange. While classical connections are refused, their backups stop until restate is upgraded:')}</Typography>
+                        <List dense>
+                            {(hosts.restate_not_ready ?? []).map((row) => (
+                                <ListItem key={`${row.tenant_id ?? ''}${row.id}`} disableGutters>
+                                    <ListItemText
+                                        primary={row.fqdn ?? row.id}
+                                        secondary={row.restate_version
+                                            ? t('postQuantum.card.restateVersion', 'restate {{version}}', { version: row.restate_version })
+                                            : t('postQuantum.card.restateUnknown', 'restate version not reported')}
+                                    />
+                                </ListItem>
+                            ))}
+                        </List>
                     </Box>
                 )}
                 {status.required && status.left_out.length > 0 && (

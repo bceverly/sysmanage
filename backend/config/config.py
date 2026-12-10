@@ -486,6 +486,20 @@ def is_vault_enabled():
     return config["vault"]["enabled"]
 
 
+def is_post_quantum_in_fips_allowed() -> bool:
+    """``security.post_quantum_in_fips`` in sysmanage.yaml (Bryan 2026-12-10).
+
+    A FIPS-mode server normally refuses to require post-quantum key exchange:
+    ML-KEM is in no FIPS 140-3 validated module yet.  An operator may allow
+    it anyway, knowingly taking those connections outside the FIPS boundary;
+    the server then warns at start and on the settings page.  Read from the
+    file (not the Settings table) because the installers read it too, before
+    any database exists (installer/nginx-pq/files/takeover.sh).
+    """
+    security = config.get("security") or {}
+    return bool(security.get("post_quantum_in_fips", False))
+
+
 def get_vault_url():
     """
     Get the vault server URL.

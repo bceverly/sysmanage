@@ -1,0 +1,68 @@
+#!/bin/sh
+
+# PROVIDE: sysmanage_openbao
+# REQUIRE: NETWORKING
+# BEFORE: sysmanage
+# KEYWORD: shutdown
+
+# OpenBAO secrets broker for SysManage.  Named sysmanage_openbao, not openbao:
+# FreeBSD's own openbao package installs rc.d/openbao (and uses openbao_enable)
+# and the two packages refused to install together (found on FreeBSD 15.0,
+# 2026-12-10).  Runs the local single-node `bao`
+# server and, once its listener is up, initializes + unseals it via the
+# shared helper.  See docs/planning/openbao-deployment-and-airgap.md.
+
+. /etc/rc.subr
+
+name="sysmanage_openbao"
+rcvar="sysmanage_openbao_enable"
+desc="OpenBAO secrets broker (SysManage)"
+
+load_rc_config $name
+
+: ${sysmanage_openbao_enable:="NO"}
+: ${sysmanage_openbao_config:="/usr/local/etc/openbao/openbao.hcl"}
+# NOT sysmanage_openbao_user: ${name}_user is an rc.subr knob, and when it is set
+# rc.subr runs daemon(8) itself as that user, which then cannot open the
+# root-owned log and pid file ("daemon: open: Permission denied", found on
+# FreeBSD 14.5 2026-11-05).  daemon -u drops privileges for bao alone.
+: ${sysmanage_openbao_runas:="openbao"}
+: ${sysmanage_openbao_pidfile:="/var/run/openbao/openbao.pid"}
+: ${sysmanage_openbao_logfile:="/var/log/openbao.log"}
+: ${sysmanage_openbao_keyfile:="/var/lib/openbao/init.json"}
+
+command="/usr/sbin/daemon"
+# ``-f`` with ``-o``: stdio to /dev/null first, then output to the log file.
+# ``-o`` alone left the supervisor holding the caller's terminal, so
+# ``service ... start`` over ssh never returned (reproduced on FreeBSD
+# 2026-10-03; with ``-f`` it returns and the log still fills).
+command_args="-f -u ${sysmanage_openbao_runas} -P ${sysmanage_openbao_pidfile} -r -t ${name} -o ${sysmanage_openbao_logfile} \
+    /usr/local/bin/bao server -config=${sysmanage_openbao_config}"
+pidfile="${sysmanage_openbao_pidfile}"
+required_files="${sysmanage_openbao_config}"
+
+start_precmd="sysmanage_openbao_prestart"
+start_postcmd="sysmanage_openbao_poststart"
+
+sysmanage_openbao_prestart()
+{
+	install -d -o ${sysmanage_openbao_runas} -g ${sysmanage_openbao_runas} \
+		/var/run/openbao /var/lib/openbao /var/lib/openbao/data
+}
+
+sysmanage_openbao_poststart()
+{
+	# Idempotent init/unseal; the helper waits for the listener.  stdlib-only,
+	# run by the package's own Python, or the release's where the package
+	# carries none (FreeBSD 15).
+	_python=/usr/local/lib/sysmanage/python/bin/python3.12
+	[ -x "$_python" ] || _python=/usr/local/bin/python3.12
+	"$_python" \
+		/usr/local/lib/sysmanage/scripts/openbao_init_unseal.py \
+		--addr http://127.0.0.1:8200 --keyfile ${sysmanage_openbao_keyfile} \
+		--app-token-file /etc/sysmanage/openbao-token --app-token-owner sysmanage \
+		2>/dev/null || \
+		echo "openbao: init/unseal did not complete; see ${sysmanage_openbao_logfile}"
+}
+
+run_rc_command "$1"

@@ -70,7 +70,15 @@ def test_the_flag_follows_the_setting(tmp_path):
     post_quantum.write_flag(False, str(flag))  # already gone: fine
 
 
-def _summary(post=3, classical=0, unknown=0, capable=True, required=False, fips=False):
+def _summary(
+    post=3,
+    classical=0,
+    unknown=0,
+    capable=True,
+    required=False,
+    fips=False,
+    override=False,
+):
     return {
         "required": required,
         "hosts": {
@@ -84,6 +92,7 @@ def _summary(post=3, classical=0, unknown=0, capable=True, required=False, fips=
         "server_tls_library": "OpenSSL 3.0.13" if capable is False else "OpenSSL 3.5.9",
         "server_capable": capable,
         "server_fips": fips,
+        "server_fips_override": fips and override,
         "left_out": [],
     }
 
@@ -119,6 +128,46 @@ def test_not_on_a_server_in_fips_mode(monkeypatch, admin):
     assert not admin
 
 
+def test_the_fips_refusal_says_how_to_allow_it_anyway(monkeypatch, admin):
+    error = _refusal(monkeypatch, _summary(fips=True), force=True)
+    assert "security.post_quantum_in_fips" in error.detail["message"]
+
+
+def test_a_fips_server_with_the_override_can_require_it(monkeypatch, admin):
+    """sysmanage.yaml's security.post_quantum_in_fips: the operator's call."""
+    monkeypatch.setattr(
+        post_quantum, "summary", lambda: _summary(fips=True, override=True)
+    )
+    api.require_post_quantum(api.RequireRequest(), user="admin@x")
+    assert admin == [(True, [])]
+
+
+@pytest.mark.parametrize(
+    "fips, allowed, warned",
+    [(True, True, True), (True, False, False), (False, True, False)],
+)
+def test_the_override_is_warned_about_at_start(monkeypatch, fips, allowed, warned):
+    messages = []
+    monkeypatch.setattr(post_quantum, "server_fips", lambda: fips)
+    monkeypatch.setattr(post_quantum, "fips_override_allowed", lambda: allowed)
+    log = type("Log", (), {"warning": lambda self, m, *a: messages.append(m)})()
+    assert post_quantum.warn_if_fips_override(log) is warned
+    assert bool(messages) is warned
+    if warned:
+        assert "outside the FIPS boundary" in messages[0]
+
+
+@pytest.mark.parametrize(
+    "security, expected",
+    [({"post_quantum_in_fips": True}, True), ({}, False), (None, False)],
+)
+def test_the_override_comes_from_sysmanage_yaml(monkeypatch, security, expected):
+    from backend.config import config as config_module
+
+    monkeypatch.setitem(config_module.config, "security", security)
+    assert config_module.is_post_quantum_in_fips_allowed() is expected
+
+
 @pytest.mark.parametrize(
     "content, expected", [("1\n", True), ("0\n", False), (None, False)]
 )
@@ -142,6 +191,17 @@ def test_hosts_not_ready_need_confirmation_and_are_listed(monkeypatch, admin):
     assert admin == [
         (True, [{"id": "1", "fqdn": "old.lab", "tls_status": "classical"}])
     ]
+
+
+def test_old_restate_clients_need_confirmation_too(monkeypatch, admin):
+    """Hosts whose restate is older than 5.3.0.0 would have their backups
+    refused by a proxy that requires post-quantum (restate 5.3.0.0)."""
+    summary = _summary()
+    summary["hosts"]["restate_classical"] = 2
+    error = _refusal(monkeypatch, summary)
+    assert error.detail["code"] == "hosts_not_ready" and error.detail["count"] == 2
+    assert "restate" in error.detail["message"]
+    assert not admin
 
 
 def test_everything_ready_turns_it_on(monkeypatch, admin):

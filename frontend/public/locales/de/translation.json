@@ -7326,7 +7326,13 @@
       "title": "Post-Quanten-Schlüsselaustausch",
       "fipsHost": "FIPS-Modus",
       "fipsHosts": "Hosts im FIPS-Modus: {{fips}}. Sie bleiben klassisch, bis validierte Module ML-KEM umfassen, unabhängig von der Agentenversion. Klassische Verbindungen abzulehnen schneidet sie ab.",
-      "serverFips": "Dieser Server läuft im FIPS-Modus. Er behält das System nginx und seine validierte TLS-Bibliothek bei, die noch keinen post-quantitativen Schlüsselaustausch hat, sodass Verbindungen zu ihm klassisch bleiben und klassische Verbindungen nicht abgelehnt werden können. FIPS-Modus und post-quantitativer Schlüsselaustausch können beide nicht gleichzeitig aktiv sein, bis validierte Module ML-KEM umfassen."
+      "serverFips": "Dieser Server läuft im FIPS-Modus. Er behält das System nginx und seine validierte TLS-Bibliothek bei, die noch keinen post-quantitativen Schlüsselaustausch hat, sodass Verbindungen zu ihm klassisch bleiben und klassische Verbindungen nicht abgelehnt werden können. FIPS-Modus und post-quantitativer Schlüsselaustausch können beide nicht gleichzeitig aktiv sein, bis validierte Module ML-KEM umfassen.",
+      "fipsHostsHowTo": "Um einem dieser Hosts dennoch Post-Quanten-Schlüsselaustausch zu erlauben, setzen Sie security.post_quantum_in_fips: true in der Agentenkonfiguration dieses Hosts. Seine Verbindung liegt dann außerhalb der FIPS-Grenze, und sein Agent protokolliert bei jeder Verbindung eine Warnung.",
+      "serverFipsHowTo": "Um es dennoch zu erlauben, setzen Sie security.post_quantum_in_fips: true in sysmanage.yaml und starten Sie SysManage neu. Verbindungen mit Post-Quanten-Schlüsselaustausch liegen dann außerhalb der FIPS-Grenze.",
+      "serverFipsOverride": "Dieser Server läuft im FIPS-Modus, aber sysmanage.yaml setzt security.post_quantum_in_fips, daher ist Post-Quanten-Schlüsselaustausch hier erlaubt. ML-KEM ist noch in keinem nach FIPS 140-3 validierten Modul enthalten: Verbindungen, die ML-KEM verwenden, liegen außerhalb der FIPS-Grenze. Entfernen Sie die Einstellung, damit dieser Server ausschließlich im FIPS-Modus bleibt.",
+      "restateNotReady": "Diese Hosts sichern über restate-proxy mit einer restate-Version älter als 5.3.0.0, die keinen Post-Quanten-Schlüsselaustausch bietet. Solange klassische Verbindungen abgewiesen werden, stoppen ihre Backups, bis restate aktualisiert wird:",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "restate-Version nicht gemeldet"
     },
     "channel": {
       "allow": "Agenten ohne den Kanal akzeptieren",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Agenten ohne den Post-Quanten-Kanal werden abgewiesen.",
       "title": "Post-Quanten-Agentenkanal",
       "unavailable": "Dieser Server kann den Post-Quanten-Kanal nicht betreiben: Seiner Kryptobibliothek fehlt ML-KEM oder ML-DSA, oder sein ML-DSA-Identitätsschlüssel ist nicht vorhanden. Agenten verbinden sich ohne ihn."
+    },
+    "browserPage": {
+      "title": "Ihr Browser kann keine Verbindung zu diesem Server herstellen",
+      "why": "Dieser SysManage-Server akzeptiert nur Verbindungen, die Post-Quanten-Schlüsselaustausch verwenden, damit das, was Sie hier senden und sehen, nicht von einem künftigen Quantencomputer entschlüsselt werden kann, selbst wenn jemand es heute aufzeichnet. Ihr Browser hat sich mit älterem, klassischem Schlüsselaustausch verbunden, daher zeigt der Server diese Seite statt SysManage an.",
+      "works": "Diese Browser verwenden Post-Quanten-Schlüsselaustausch:",
+      "chrome": "Google Chrome 131 oder neuer",
+      "edge": "Microsoft Edge 131 oder neuer",
+      "firefox": "Mozilla Firefox 132 oder neuer",
+      "safari": "Apple Safari 26 oder neuer (macOS, iOS und iPadOS 26)",
+      "next": "Aktualisieren Sie Ihren Browser oder wechseln Sie zu einem dieser Browser, und öffnen Sie dann die Adresse dieses Servers erneut."
     }
   }
 }

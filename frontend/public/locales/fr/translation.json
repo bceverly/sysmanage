@@ -7326,7 +7326,13 @@
       "title": "Échange de clés post-quantique",
       "fipsHost": "Mode FIPS",
       "fipsHosts": "Les hôtes en mode FIPS : {{fips}}. Ils restent classiques jusqu'à ce que les modules validés incluent ML-KEM, quel que soit leur version d'agent. Refuser les connexions classiques les isole.",
-      "serverFips": "Ce serveur fonctionne en mode FIPS. Il conserve le système nginx et sa bibliothèque TLS validée, qui ne prend pas encore en charge l'échange de clés post-quantique, donc les connexions à celui-ci restent classiques et les connexions classiques ne peuvent pas être refusées. Le mode FIPS et l'échange de clés post-quantique ne peuvent pas tous deux être activés jusqu'à ce que les modules validés incluent ML-KEM."
+      "serverFips": "Ce serveur fonctionne en mode FIPS. Il conserve le système nginx et sa bibliothèque TLS validée, qui ne prend pas encore en charge l'échange de clés post-quantique, donc les connexions à celui-ci restent classiques et les connexions classiques ne peuvent pas être refusées. Le mode FIPS et l'échange de clés post-quantique ne peuvent pas tous deux être activés jusqu'à ce que les modules validés incluent ML-KEM.",
+      "fipsHostsHowTo": "Pour qu'un de ces hôtes utilise malgré tout l'échange de clés post-quantique, définissez security.post_quantum_in_fips: true dans la configuration de l'agent de cet hôte. Sa connexion est alors hors du périmètre FIPS, et son agent consigne un avertissement à chaque connexion.",
+      "serverFipsHowTo": "Pour l'autoriser malgré tout, définissez security.post_quantum_in_fips: true dans sysmanage.yaml et redémarrez SysManage. Les connexions qui utilisent l'échange de clés post-quantique sont alors hors du périmètre FIPS.",
+      "serverFipsOverride": "Ce serveur fonctionne en mode FIPS, mais sysmanage.yaml définit security.post_quantum_in_fips, donc l'échange de clés post-quantique est autorisé ici. ML-KEM ne figure encore dans aucun module validé FIPS 140-3 : les connexions qui l'utilisent sont hors du périmètre FIPS. Supprimez ce paramètre pour que ce serveur reste uniquement en mode FIPS.",
+      "restateNotReady": "Ces hôtes sauvegardent via restate-proxy avec un restate antérieur à 5.3.0.0, qui n'offre aucun échange de clés post-quantique. Tant que les connexions classiques sont refusées, leurs sauvegardes s'arrêtent jusqu'à la mise à jour de restate :",
+      "restateVersion": "restate {{version}}",
+      "restateUnknown": "version de restate non signalée"
     },
     "channel": {
       "allow": "Accepter les agents sans le canal",
@@ -7342,6 +7348,16 @@
       "statusRequired": "Les agents sans le canal post-quantique sont refusés.",
       "title": "Canal post-quantique des agents",
       "unavailable": "Ce serveur ne peut pas exécuter le canal post-quantique : sa bibliothèque cryptographique ne dispose pas de ML-KEM ou de ML-DSA, ou sa clé d'identité ML-DSA est absente. Les agents se connectent sans lui."
+    },
+    "browserPage": {
+      "title": "Votre navigateur ne peut pas se connecter à ce serveur",
+      "why": "Ce serveur SysManage n'accepte que les connexions qui utilisent un échange de clés post-quantique, afin que ce que vous envoyez et voyez ici ne puisse pas être déchiffré par un futur ordinateur quantique, même si quelqu'un l'enregistre aujourd'hui. Votre navigateur s'est connecté avec un échange de clés classique, plus ancien ; le serveur affiche donc cette page au lieu de SysManage.",
+      "works": "Ces navigateurs utilisent l'échange de clés post-quantique :",
+      "chrome": "Google Chrome 131 ou version ultérieure",
+      "edge": "Microsoft Edge 131 ou version ultérieure",
+      "firefox": "Mozilla Firefox 132 ou version ultérieure",
+      "safari": "Apple Safari 26 ou version ultérieure (macOS, iOS et iPadOS 26)",
+      "next": "Mettez à jour votre navigateur ou passez à l'un de ceux-ci, puis ouvrez de nouveau l'adresse de ce serveur."
     }
   }
 }

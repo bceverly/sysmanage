@@ -165,6 +165,9 @@ def _summarize(name, fleet, observer, restart_t, warmup):
                                            if restart_t is not None and row["t"] > restart_t),
         "report_window_p50_s": _pct(getattr(stats, "report_windows", []), 0.50),
         "report_window_max_s": _pct(getattr(stats, "report_windows", []), 1.0),
+        "pq_channels_opened": stats.counts["channel_ok"],
+        "pq_handshake_p50_ms": _pct([s * 1000 for s in getattr(stats, "channel_seconds", [])], 0.50),
+        "pq_handshake_p95_ms": _pct([s * 1000 for s in getattr(stats, "channel_seconds", [])], 0.95),
         "health_p95_ms": _pct(_series(samples, "health_ms"), 0.95),
         "health_max_ms": _pct(_series(samples, "health_ms"), 1.0),
         "health_failures": sum(1 for s in samples if s.get("health_ms") is None),
@@ -262,6 +265,7 @@ async def run_fleet(args) -> dict:
         jitter=args.jitter,
         identity_auth=getattr(args, "identity_auth", False),
         report_window=getattr(args, "report_window", False),
+        pq_channel=getattr(args, "pq_channel", False),
         enrollment_tokens=_tokens(state),
     )
     print(
@@ -327,8 +331,12 @@ async def run_fleet(args) -> dict:
 # -- the fleet on another machine ------------------------------------------------
 
 _REMOTE_DIR = "sysmanage-loadsim"
+# The channel module too (fleet.py imports it); the remote venv then needs a
+# cryptography with ML-KEM / ML-DSA (the server's own pin) for --pq-channel.
 _SHIPPED = ("tests/__init__.py", "tests/load/__init__.py", "tests/load/fleet.py",
-            "tests/load/payloads.py", "tests/load/fleet_remote.py")  # fmt: skip
+            "tests/load/payloads.py", "tests/load/fleet_remote.py",
+            "backend/__init__.py", "backend/security/__init__.py",
+            "backend/security/pq_channel.py")  # fmt: skip
 
 
 def _ship_code(host: str) -> None:
@@ -336,7 +344,7 @@ def _ship_code(host: str) -> None:
     aiohttp + websockets is expected at ``~/sysmanage-loadsim/venv``)."""
     root = stack.REPO
     subprocess.run(["ssh", "-o", "BatchMode=yes", host,
-                    f"mkdir -p {_REMOTE_DIR}/code/tests/load"], check=True)  # fmt: skip
+                    f"mkdir -p {_REMOTE_DIR}/code/tests/load {_REMOTE_DIR}/code/backend/security"], check=True)  # fmt: skip
     for rel in _SHIPPED:
         subprocess.run(["scp", "-q", "-o", "BatchMode=yes", str(root / rel),
                         f"{host}:{_REMOTE_DIR}/code/{rel}"], check=True)  # fmt: skip
@@ -349,6 +357,7 @@ def _remote_fleet(stats: dict) -> SimpleNamespace:
         errors_received=Counter(stats["errors_received"]),
         heartbeat_rtt_ms=stats["heartbeat_rtt_ms"],
         report_windows=stats.get("report_windows", []),
+        channel_seconds=stats.get("channel_seconds", []),
         connected_at_end=stats["connected_at_end"], bytes_sent=stats["bytes_sent"],
         timeline=stats["timeline"],
     )  # fmt: skip
@@ -370,7 +379,8 @@ async def _start_shard(args, state, shard, run_seconds):
     flags = [f for f, on in (("--send-on-change", args.send_on_change),
                              ("--jitter", args.jitter),
                              ("--identity-auth", getattr(args, "identity_auth", False)),
-                             ("--report-window", getattr(args, "report_window", False))) if on]  # fmt: skip
+                             ("--report-window", getattr(args, "report_window", False)),
+                             ("--pq-channel", getattr(args, "pq_channel", False))) if on]  # fmt: skip
     inner = " ".join(
         # Every agent holds a socket: raise the soft file limit to the hard
         # one (1024 by default on Ubuntu).  sh -c: the login shell may be csh.

@@ -17,7 +17,8 @@ administrator.  Turning the requirement on is refused
   package-written include gates ``/require``), so an admin cannot lock
   themselves out -- ``/allow`` is never gated;
 - here, while this server runs in FIPS mode: its validated TLS library has
-  no ML-KEM yet, so the two cannot both be on;
+  no ML-KEM yet, so the two cannot both be on -- unless sysmanage.yaml sets
+  ``security.post_quantum_in_fips`` (the operator's call, warned about);
 - here, until a host has connected post-quantum (proof that this server's
   nginx can) or when this server's nginx is known not to;
 - here, while hosts are not ready, unless ``force``: they are then listed on
@@ -54,6 +55,15 @@ class HostRef(BaseModel):
     pq_channel: Optional[str] = None
 
 
+class RestateRef(BaseModel):
+    """A host whose restate a proxy requiring post-quantum would refuse."""
+
+    id: str
+    fqdn: Optional[str] = None
+    restate_version: Optional[str] = None
+    tenant_id: Optional[str] = None
+
+
 class FleetCounts(BaseModel):
     post_quantum: int
     classical: int
@@ -64,6 +74,8 @@ class FleetCounts(BaseModel):
     channel_none: int = 0
     channel_unknown: int = 0
     channel_not_ready: List[HostRef] = []
+    restate_classical: int = 0
+    restate_not_ready: List[RestateRef] = []
 
 
 class ChannelStatus(BaseModel):
@@ -78,6 +90,7 @@ class PostQuantumStatus(BaseModel):
     server_tls_library: Optional[str] = None
     server_capable: Optional[bool] = None
     server_fips: bool = False
+    server_fips_override: bool = False
     left_out: List[HostRef]
     channel: Optional[ChannelStatus] = None
     can_change: bool
@@ -146,13 +159,23 @@ def require_post_quantum(
     """Refuse classical connections from now on."""
     _require_admin(user)
     summary = post_quantum.summary()
-    if summary["server_fips"]:
+    if summary["server_fips"] and not summary.get("server_fips_override"):
         raise _refuse(
             409,
             "server_fips",
             _(
                 "This server runs in FIPS mode. Its validated TLS library has no post-quantum key exchange yet, so connections to it stay classical and post-quantum cannot be required. FIPS mode and post-quantum key exchange cannot both be on until validated modules include ML-KEM."
+            )
+            + " "
+            + _(
+                "To allow it anyway, set security.post_quantum_in_fips: true in sysmanage.yaml and restart SysManage. Connections that use post-quantum key exchange are then outside the FIPS boundary."
             ),
+        )
+    if summary["server_fips"]:
+        logger.warning(
+            "Post-quantum required on a FIPS server by %s "
+            "(security.post_quantum_in_fips is set)",
+            user,
         )
     if summary["server_capable"] is False:
         raise _refuse(
@@ -173,15 +196,28 @@ def require_post_quantum(
             ),
         )
     waiting = hosts["classical"] + hosts["unknown"]
-    if waiting and not payload.force:
+    restate = hosts.get("restate_classical", 0)
+    if (waiting or restate) and not payload.force:
+        reasons = []
+        if waiting:
+            reasons.append(
+                _(
+                    "%d host(s) still connect with classical key exchange or do not report it. Refusing classical connections now cuts them off until their agents are upgraded by hand."
+                )
+                % waiting
+            )
+        if restate:
+            reasons.append(
+                _(
+                    "%d host(s) back up through restate-proxy with a restate older than 5.3.0.0, which offers no post-quantum key exchange. Their backups stop until restate is upgraded."
+                )
+                % restate
+            )
         raise _refuse(
             409,
             "hosts_not_ready",
-            _(
-                "%d host(s) still connect with classical key exchange or do not report it. Refusing classical connections now cuts them off until their agents are upgraded by hand."
-            )
-            % waiting,
-            count=waiting,
+            " ".join(reasons),
+            count=waiting + restate,
         )
     _apply(True, user, hosts["not_ready"] if waiting else [])
     return _status(user)

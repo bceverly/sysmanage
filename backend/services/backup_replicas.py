@@ -347,6 +347,12 @@ def configuration(
     cert = backup_proxy_cert.storage_block(holder)
     if cert is not None:
         block["cert"] = cert
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import proxy_post_quantum  # noqa: PLC0415
+
+    block.update(
+        proxy_post_quantum.storage_block(jobs.target_storage_abilities(db, holder.id))
+    )
     return {
         "policy_id": str(row.id),
         "role": "storage",

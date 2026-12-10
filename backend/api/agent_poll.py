@@ -44,6 +44,7 @@ short polls rather than to a broken agent.
 
 from __future__ import annotations
 
+import contextvars
 import hmac
 import uuid
 from typing import Any, Dict, List, Optional
@@ -60,7 +61,7 @@ from backend.security import agent_mtls
 from backend.security.communication_security import websocket_security
 from backend.utils.log_sanitize import scrub
 from backend.utils.verbosity_logger import get_logger
-from backend.websocket import delivery_confirmation, poll_presence
+from backend.websocket import delivery_confirmation, poll_presence, pq_link
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_manager import server_queue_manager
 
@@ -96,6 +97,27 @@ class PollRequest(BaseModel):
 class PollResponse(BaseModel):
     messages: List[Dict[str, Any]] = Field(default_factory=list)
     poll_interval: int = 5
+
+
+# Set while agent_poll_sealed.py dispatches an opened sealed call, so a
+# handler can tell it arrived inside the post-quantum seal.
+SEALED_CALL: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "sysmanage_sealed_agent_call", default=False
+)
+
+
+def refuse_plain_if_required() -> None:
+    """With "refuse agents without the channel" on, a plain (unsealed) agent
+    REST call is refused: otherwise plain HTTPS would be the way round it."""
+    if pq_link.required() and not SEALED_CALL.get():
+        raise HTTPException(
+            status_code=426,
+            detail={
+                "code": "pq_channel_required",
+                "message": "post-quantum authentication is required: this "
+                "agent cannot seal its requests (upgrade the agent)",
+            },
+        )
 
 
 def _authenticated_host_id(
@@ -232,10 +254,26 @@ def agent_poll(
     transport delivered them. Outbound messages are dequeued and marked sent,
     the same bookkeeping ``outbound_processor`` performs.
     """
+    # The WebSocket refuses an agent without the post-quantum channel; polling
+    # must too, or refusing the upgrade would be the way round it.  Agents
+    # that can seal their polls use /agent/poll-sealed.
+    refuse_plain_if_required()
+    return serve_poll(request, payload, authorization, x_host_token, db)
+
+
+def serve_poll(
+    request: Request,
+    payload: PollRequest,
+    authorization: Optional[str],
+    host_token: Optional[str],
+    db: Session,
+) -> PollResponse:
+    """One poll, after its transport is accepted: plain (agent_poll) or sealed
+    (agent_poll_sealed.py) -- the same checks and queue work either way."""
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:
-        _verify_host(host_db, host_id, x_host_token, request)
+        _verify_host(host_db, host_id, host_token, request)
         response = _exchange(host_db, host_id, payload)
         host_db.commit()
     finally:

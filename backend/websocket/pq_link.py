@@ -50,6 +50,12 @@ def _signing_key():
         return None
 
 
+def signing_key():
+    """The ML-DSA-87 identity key (None if unusable): it signs the channel and
+    the sealed-poll key (backend/api/agent_poll_sealed.py)."""
+    return _signing_key()
+
+
 def offered() -> bool:
     """Whether this server can run the channel (library AND key)."""
     return pq_channel.supported() and _signing_key() is not None

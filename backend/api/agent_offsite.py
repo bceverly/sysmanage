@@ -20,7 +20,12 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from backend.api.agent_cloud_backup import RunRequest, _audit
-from backend.api.agent_poll import _authenticated_host_id, _host_session, _verify_host
+from backend.api.agent_poll import (
+    _authenticated_host_id,
+    _host_session,
+    _verify_host,
+    refuse_plain_if_required,
+)
 from backend.persistence.db import get_db
 from backend.services import backup_offsite_secrets as secrets
 
@@ -38,6 +43,7 @@ def agent_offsite_cloud_secret(
     db: Session = Depends(get_db),
 ) -> JSONResponse:
     """This host's own pending off-site run's credentials and key, once."""
+    refuse_plain_if_required()  # sealed by agent_poll_sealed.py
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:

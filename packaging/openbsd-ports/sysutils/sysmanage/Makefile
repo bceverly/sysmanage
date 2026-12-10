@@ -47,9 +47,14 @@ RUN_DEPENDS =		www/py-aiohttp${MODPY_FLAVOR} \
 			databases/postgresql-server \
 			www/nginx
 
-NO_BUILD =		Yes
 NO_TEST =		Yes
-PKG_ARCH =		*
+
+# ML-KEM / ML-DSA for the post-quantum channel, the identity statement and
+# engine signatures where py-cryptography's library lacks them
+# (backend/security/pq_native.py).  Plain C from the distfile, no network.
+do-build:
+	cd ${WRKSRC} && CC="${CC}" ${MODPY_BIN} -I backend/security/pqnative/build.py \
+		--plain-name --check
 
 SUBST_VARS +=		SYSCONFDIR LOCALSTATEDIR
 

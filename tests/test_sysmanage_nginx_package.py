@@ -12,8 +12,13 @@ and each package hands the ports over and back at the right moments.
 """
 
 import importlib.util
+import os
+import shutil
+import subprocess  # nosec B404  # runs the repository's own shell function
 import re
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 PQ = REPO / "installer" / "nginx-pq"
@@ -210,4 +215,49 @@ def test_freebsd_package_scripts_never_start_a_daemon():
     assert "SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh start" in bsd
     assert "SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh stop" in bsd
     server = (REPO / "installer" / "freebsd" / "post-install.sh").read_text()
-    assert 'SYSMANAGE_NGINX_FROM_PKG=1 "$SM_TAKEOVER" start' in server
+    # The generated preflight (render_nginx_configs.py) starts it this way.
+    assert (
+        "SYSMANAGE_NGINX_FROM_PKG=1 '/usr/local/lib/sysmanage-nginx/libexec/takeover.sh' start"
+        in server
+    )
+
+
+def _fips_override_function() -> str:
+    text = (FILES / "takeover.sh").read_text(encoding="utf-8")
+    start = text.index("fips_override() {")
+    return text[start : text.index("\n}\n", start) + 3]
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="needs a POSIX shell")
+@pytest.mark.parametrize(
+    "yaml_text, allowed",
+    [
+        ("security:\n  post_quantum_in_fips: true\n", True),
+        ("security:\n  jwt_secret: x\n  post_quantum_in_fips: yes  # ok\n", True),
+        ("security:\n  post_quantum_in_fips: 'true'\n", True),
+        ("security:\n  post_quantum_in_fips: false\n", False),
+        ("security:\n  # post_quantum_in_fips: true\n", False),
+        ("server:\n  post_quantum_in_fips: true\n", False),
+        ("post_quantum_in_fips: true\n", False),
+    ],
+)
+def test_takeover_reads_the_fips_override_from_sysmanage_yaml(
+    tmp_path, yaml_text, allowed
+):
+    """A FIPS host keeps the system nginx unless sysmanage.yaml allows
+    post-quantum anyway (security.post_quantum_in_fips, 2026-12-10)."""
+    config = tmp_path / "sysmanage.yaml"
+    config.write_text(yaml_text)
+    script = _fips_override_function() + "fips_override\n"
+    done = subprocess.run(  # nosec B603 B607  # the repository's own script
+        ["sh", "-c", script],
+        env={"PATH": os.environ["PATH"], "SYSMANAGE_CONFIG": str(config)},
+        check=False,
+    )
+    assert (done.returncode == 0) is allowed
+
+
+def test_takeover_warns_when_the_fips_override_is_used():
+    text = (FILES / "takeover.sh").read_text(encoding="utf-8")
+    assert "if fips_mode && fips_override; then" in text
+    assert "outside the FIPS boundary" in text

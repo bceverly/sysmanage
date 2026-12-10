@@ -149,8 +149,32 @@ fips_mode() {
 	[ "$(cat /proc/sys/crypto/fips_enabled 2>/dev/null)" = 1 ]
 }
 
+# sysmanage.yaml's security.post_quantum_in_fips (Bryan 2026-12-10): the
+# operator allows post-quantum on a FIPS host anyway, knowing ML-KEM is in no
+# validated module yet.  Read with awk -- the block-style mapping the
+# installers write; anything else counts as not set, which keeps FIPS.
+fips_override() {
+	_cfg="${SYSMANAGE_CONFIG:-/etc/sysmanage.yaml}"
+	[ -r "$_cfg" ] || return 1
+	awk '
+		{ sub(/#.*/, "") }
+		/^[^ \t]/ { sec = ($0 ~ /^security:[ \t]*$/) ; next }
+		sec && /^[ \t]+post_quantum_in_fips:/ {
+			v = $0; sub(/^[^:]*:[ \t]*/, "", v); gsub(/[ \t\047"]/, "", v)
+			found = (tolower(v) == "true" || tolower(v) == "yes" || tolower(v) == "on")
+		}
+		END { exit found ? 0 : 1 }
+	' "$_cfg"
+}
+
 start() {
-	if fips_mode; then
+	if fips_mode && fips_override; then
+		echo "[!] WARNING: this host runs in FIPS mode, but sysmanage.yaml sets"
+		echo "    security.post_quantum_in_fips, so sysmanage-nginx (OpenSSL 3.5, not"
+		echo "    a validated module) takes over and offers post-quantum key exchange."
+		echo "    Its connections are outside the FIPS boundary.  Remove the setting"
+		echo "    and run '$0 stop' to hand the ports back to the system nginx."
+	elif fips_mode; then
 		if svc_active "$OURS"; then
 			# FIPS switched on after the takeover: say so, change nothing.
 			echo "[!] This host now runs in FIPS mode, but sysmanage-nginx (not a"
@@ -162,7 +186,10 @@ start() {
 		echo "[!] sysmanage-nginx left stopped: this host runs in FIPS mode."
 		echo "    The system nginx keeps serving SysManage with its validated TLS"
 		echo "    library, so connections stay classical (no post-quantum key"
-		echo "    exchange) until validated modules include ML-KEM."
+		echo "    exchange) until validated modules include ML-KEM.  To use it"
+		echo "    anyway (outside the FIPS boundary), set"
+		echo "    security.post_quantum_in_fips: true in sysmanage.yaml, then run:"
+		echo "        $0 start"
 		return 0
 	fi
 	others=$(other_sites)
