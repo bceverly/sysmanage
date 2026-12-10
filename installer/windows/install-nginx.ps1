@@ -334,7 +334,13 @@ function Register-NginxService {
     & $nssm install $ServiceName $exe 2>&1 | Out-File -FilePath $LogFile -Append
     # -p <prefix> so nginx resolves conf/ and logs/ relative to its own dir
     # rather than the service's working directory (which is C:\Windows\System32).
-    & $nssm set $ServiceName AppParameters "-p `"$NginxDir`"" 2>&1 | Out-File -FilePath $LogFile -Append
+    # Written to nssm's registry value, not with `nssm set ... AppParameters`:
+    # Windows PowerShell 5.1 drops the quotes inside an argument it passes to
+    # a native program, so nssm stored  -p C:\Program Files\SysManage Server\nginx
+    # unquoted, nginx got three arguments and exited 1, and the service never
+    # started (Windows Server 2025 lab, 2026-12-10).
+    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$ServiceName\Parameters" `
+        -Name AppParameters -Value "-p `"$NginxDir`""
     & $nssm set $ServiceName AppDirectory $NginxDir 2>&1 | Out-File -FilePath $LogFile -Append
     & $nssm set $ServiceName Start SERVICE_AUTO_START 2>&1 | Out-File -FilePath $LogFile -Append
     & $nssm set $ServiceName Description "nginx reverse proxy for SysManage Server (TLS termination, web console)" 2>&1 | Out-File -FilePath $LogFile -Append
