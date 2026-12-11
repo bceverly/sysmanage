@@ -29,5 +29,7 @@ PCRE2_URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pc
 PCRE2_SHA256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
 
 ZLIB_VERSION=1.4
-ZLIB_URL=https://zlib.net/zlib-1.4.tar.gz
+# GitHub's release asset, not zlib.net: zlib.net once answered 200 with
+# other bytes (OpenBSD CI, 2026-12-11).  The same file, the same signature.
+ZLIB_URL=https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
 ZLIB_SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584

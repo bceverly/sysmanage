@@ -159,6 +159,11 @@ fetch() {
 	got=$(file_sha256 "$file")
 	if [ "$got" != "$3" ]; then
 		echo "build-nginx.sh: $1 has SHA-256 $got, expected $3" >&2
+		# What arrived instead: its size and first bytes (an HTML page from a
+		# CDN reads as one at a glance).
+		echo "build-nginx.sh: $2 gave $(wc -c < "$file" | tr -d ' ') bytes, starting:" >&2
+		dd if="$file" bs=160 count=1 2>/dev/null | tr -c '[:print:]\n' '.' >&2
+		echo >&2
 		exit 1
 	fi
 	tar -xzf "$file" -C "$WORK/src"
