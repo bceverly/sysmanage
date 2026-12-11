@@ -2294,7 +2294,7 @@ jobs:
     # days, and this job's publish works the same way.  Each sync says how
     # long it took.
     timeout-minutes: 360
-    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd]
+    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, pq-native-arch]
 
     steps:
       - name: Checkout code
@@ -3253,13 +3253,20 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     uses: ./.github/workflows/riscv64-wheels.yml
 
+  # The post-quantum C module on aarch64 and riscv64 (pq-native-arch.yml):
+  # OpenBSD, ports FreeBSD and pkgsrc NetBSD agents run the channel on it,
+  # so neither the release nor the Launchpad upload goes out without it.
+  pq-native-arch:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/pq-native-arch.yml
+
   deploy-launchpad:
     name: Deploy to Launchpad PPA (${{ matrix.release_name }})
     runs-on: ubuntu-22.04
     timeout-minutes: 30
-    needs: [build-ubuntu, build-riscv64-wheels]
+    needs: [build-ubuntu, build-riscv64-wheels, pq-native-arch]
     # Runs even when a riscv64 wheel build failed: that only costs riscv64.
-    if: startsWith(github.ref, 'refs/tags/') && !cancelled() && needs.build-ubuntu.result == 'success'
+    if: startsWith(github.ref, 'refs/tags/') && !cancelled() && needs.build-ubuntu.result == 'success' && needs.pq-native-arch.result == 'success'
     strategy:
       # Don't let one series' upload hiccup (e.g. a transient Launchpad SSH auth
       # timeout, or a not-yet-open series) cancel the others -- each PPA target

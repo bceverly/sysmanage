@@ -244,3 +244,18 @@ def test_module_signature_anchor_loads_on_the_fallback(native, monkeypatch):
     keys = module_signature._trusted_pq_keys()
     assert len(keys) == len(module_signature._TRUSTED_PQ_KEYS) == 1
     assert isinstance(keys[0], native.MLDSA87PublicKey)
+
+
+def test_the_arch_check_passes_here_with_the_x86_64_digest():
+    """scripts/pqnative_arch_check.py is what CI runs on aarch64 and riscv64
+    (pq-native-arch.yml); here it proves its expected digest is still this
+    module's, so a change to the C code fails before those jobs do."""
+    if not _have_toolchain():
+        pytest.skip("no C compiler or Python headers here")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    done = subprocess.run(  # nosec B603
+        [sys.executable, "-I", os.path.join(root, "scripts", "pqnative_arch_check.py"),
+         "--cc", os.environ.get("CC") or "cc", os.path.join(root, "backend/security/pqnative")],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr
