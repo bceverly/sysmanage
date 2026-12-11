@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2306,7 +2306,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "يمكن أن يحتوي التمرين على 20 فحصًا على الأكثر"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "لا يستطيع هذا المضيف استقبال آلة KVM افتراضية الآن"
 
@@ -3644,23 +3644,33 @@ msgstr ""
 msgid "That snapshot is not one this host's repository holds"
 msgstr "هذه اللقطة ليست من اللقطات التي يحتفظ بها مستودع هذا المضيف"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"هذه اللقطة مختومة بمفتاح ما بعد الكم، ولا يستطيع المثبّت الذي يقلع به "
+"الاستنساخ قراءته بعد: استنسخ لقطة التُقطت قبل أن يصبح مفتاح المضيف مفتاح ما "
+"بعد الكم"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "يوجد بالفعل مضيف أو آلة افتراضية بهذا الاسم"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "انتهت صلاحية طلب الاستنساخ هذا؛ اطلب الاستنساخ مرة أخرى"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "تم البت في طلب الاستنساخ هذا بالفعل"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr "يجب أن يوافق شخص آخر على الاستنساخ الذي طلبته"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "لا يستطيع سحب طلب الاستنساخ هذا إلا الشخص الذي قدّمه"
 
@@ -6718,10 +6728,10 @@ msgstr "هذه النسخة خارج الموقع لا تحتوي على أي أ
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "مفتاح النسخ الاحتياطي هذا يخص مستأجرًا آخر ولا يمكن تسليمه"
 
@@ -6999,11 +7009,11 @@ msgstr "تم تطبيق علامة الأصول المحجوزة %s"
 msgid "%(failed_count)d of %(total_count)d child host(s) failed to restart"
 msgstr "%(failed_count)d من %(total_count)d مستضياف فرعي فشل في إعادة التشغيل"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "لا تحتوي هذه السياسة على مفتاح نسخ احتياطي في OpenBAO"
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "لا يحتفظ OpenBAO بمفتاح النسخ الاحتياطي لهذه السياسة"
 
@@ -7015,12 +7025,12 @@ msgstr "اختر مضيفًا واحدًا على الأقل لفحصه"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "يمكن فحص 500 مضيف كحد أقصى في طلب واحد"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "جارٍ التثبيت من لقطة %s"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7028,17 +7038,17 @@ msgstr ""
 "بذور المثبت لا تحتوي على خطوة استعادة يمكن تطبيق اختيار الشبكة عليها؛ لم يتم "
 "تثبيت أي شيء"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "كُتبت البذرة؛ يجري تثبيت %(name)s على %(hypervisor)s"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "تم تسجيل المضيف الجديد: %s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "تم التثبيت والتشغيل؛ في انتظار تسجيل المضيف الجديد"
 
@@ -7257,58 +7267,58 @@ msgid ""
 msgstr ""
 "لا يوجد لدى أي من المضيفين قائمة مراقبة ملفات، لذلك لا يوجد شيء لمقارنته"
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "فشل gpg: %s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "gpg غير مثبت على خادم SysManage؛ ثبّت GnuPG"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "لم يتمكن gpg من قراءة ذلك المفتاح العام"
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "الصق مفتاح OpenPGP عاماً واحداً بصيغة ASCII المدرعة"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "هذا مفتاح سري؛ الصق المفتاح العام (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "قم بلصق مفتاح عام واحد فقط، وليس عدة مفاتيح"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "انتهت صلاحية هذا المفتاح أو تم إلغاؤه أو أنه غير صحيح"
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr "لا يمكن لهذا المفتاح تشفير (ليس لديه مفتاح تشفير صالح)"
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr "أدخل سبب تصدير المفاتيح، في %(min)d إلى %(max)d أحرف"
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr "لا يحتفظ OpenBAO بمفتاح كل نسخة احتياطية لـ %s؛ لم يتم تصدير أي شيء"
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "لم يختم gpg تصدير المفاتيح"
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "لا يوجد أي من المضيفين المختارين لديه نسخ احتياطية مشفرة"
 

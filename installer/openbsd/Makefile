@@ -62,7 +62,6 @@ RUN_DEPENDS =		databases/py-alembic${MODPY_FLAVOR} \
 			security/py-argon2-cffi${MODPY_FLAVOR} \
 			security/py-bcrypt${MODPY_FLAVOR} \
 			security/py-cryptography${MODPY_FLAVOR} \
-			textproc/py-orjson${MODPY_FLAVOR} \
 			textproc/py-yaml${MODPY_FLAVOR} \
 			www/py-aiohttp${MODPY_FLAVOR} \
 			www/py-jinja2${MODPY_FLAVOR}

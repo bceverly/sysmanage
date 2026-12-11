@@ -5645,7 +5645,10 @@
       "writeCache": "Caché de escritura en este host: {{size}}",
       "writeCacheOver": "por encima del límite de {{budget}} GB",
       "encrypted": "Cifrado",
-      "needsServerPolicy": "Este host es el servidor SysManage y se respalda como un host normal: su base de datos se detiene en cada copia de seguridad y la clave de desellado de OpenBAO se copia en ella. Configurar lo respalda como servidor en su lugar."
+      "needsServerPolicy": "Este host es el servidor SysManage y se respalda como un host normal: su base de datos se detiene en cada copia de seguridad y la clave de desellado de OpenBAO se copia en ella. Configurar lo respalda como servidor en su lugar.",
+      "encryptedPostQuantum": "Cifrado, poscuántico",
+      "encryptedPostQuantumTip": "Las copias de seguridad nuevas se sellan con una clave ML-KEM-1024 + X448, que un ordenador cuántico no puede romper.",
+      "encryptedOpenpgpTip": "Las copias de seguridad nuevas se sellan con una clave RSA. La próxima rotación de clave las pasa a una clave poscuántica cuando este host, su host de almacenamiento y restate-proxy ejecuten restate 5.1 o posterior."
     },
     "coverage": {
       "full": "Completa (archivos y paquetes)",

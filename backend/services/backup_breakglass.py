@@ -38,6 +38,7 @@ from datetime import datetime, timezone
 
 from backend.i18n import _
 from backend.persistence import models
+from backend.services import backup_key_kinds
 from backend.services.backup_keys_read import key_references
 
 
@@ -53,7 +54,7 @@ MAX_RECIPIENT_BYTES = 64 * 1024
 MIN_REASON_CHARS = 10
 MAX_REASON_CHARS = 500
 SIGNING_FILE = "keys/signing.pub.asc"
-PRIVATE_KEY_MARKER = "BEGIN PGP PRIVATE KEY BLOCK"
+PRIVATE_KEY_MARKER = backup_key_kinds.OPENPGP_SECRET_MARKER
 _GPG_SECONDS = 120
 _FINGERPRINT = re.compile(r"^[0-9A-F]{40}$")
 # gpg-agent listens on Unix sockets inside the GnuPG home, and a socket path
@@ -76,8 +77,12 @@ What is inside
 manifest.json   every host in this export: its repository, where that
                 repository lives on the storage host, and its keys (newest
                 first) with when each was made and replaced
-keys/<host>/    one file per key: an armored OpenPGP secret key
-                (gpg --export-secret-keys), ready for restate --decrypt-with
+keys/<host>/    one file per key, ready for restate --decrypt-with: an
+                armored OpenPGP secret key (gpg --export-secret-keys) ending
+                in .asc, or a post-quantum key (ML-KEM-1024 + X448, as
+                restate keygen makes) ending in .sec, which needs restate
+                5.1 or later.  A host whose key was rotated from one kind to
+                the other has both: give them all, restate takes either
 keys/signing.pub.asc
                 when snapshot signing is on: the PUBLIC key the storage
                 host signs each snapshot with, for restate --trusted-key
@@ -347,7 +352,7 @@ def _held_keys(db, policy, host, vault, keys):
             continue  # the operator's own escrow key (25.9): nothing to export
         stored = _read_key(row.key_ref, vault, host)
         content = stored.get("content") if isinstance(stored, dict) else None
-        if not isinstance(content, str) or PRIVATE_KEY_MARKER not in content:
+        if not backup_key_kinds.is_secret_key(content):
             raise BreakGlassError(
                 _("OpenBAO does not hold every backup key of %s; nothing was exported")
                 % host.fqdn
@@ -432,7 +437,8 @@ def build_bundle(entries, made, who, reason, recipient, signer=None):
         folder = _safe_name(entry["host"])
         listed = []
         for number, key in enumerate(entry["keys"], start=1):
-            name = f"keys/{folder}/{number}-{key['fingerprint']}.asc"
+            suffix = backup_key_kinds.file_suffix(key["secret"])
+            name = f"keys/{folder}/{number}-{key['fingerprint']}{suffix}"
             files.append((name, key["secret"].encode("utf-8")))
             listed.append(
                 {k: v for k, v in key.items() if k != "secret"} | {"file": name}

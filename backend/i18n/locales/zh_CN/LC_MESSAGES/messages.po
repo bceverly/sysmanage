@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2257,7 +2257,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "一个演练最多可包含 20 项检查"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "该主机目前无法接收 KVM 虚拟机"
 
@@ -3572,23 +3572,32 @@ msgstr ""
 msgid "That snapshot is not one this host's repository holds"
 msgstr "该快照不在此主机的存储库中"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"该快照使用后量子密钥封装，克隆启动所用的安装程序目前还无法读取：请克隆在主机"
+"密钥变为后量子密钥之前创建的快照"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "已存在同名的主机或虚拟机"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "此克隆请求已过期；请重新请求克隆"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "此克隆请求已有决定"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr "您请求的克隆必须由其他人批准"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "只有请求此克隆的人才能撤回该请求"
 
@@ -6584,10 +6593,10 @@ msgstr "此异地副本在 OpenBAO 中没有机密"
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "此备份密钥属于另一个租户，无法发放"
 
@@ -6854,11 +6863,11 @@ msgstr "已应用保留的资产标签 %s"
 msgid "%(failed_count)d of %(total_count)d child host(s) failed to restart"
 msgstr "%(failed_count)d of %(total_count)d 子主机重启失败"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "这个策略在 OpenBAO 中没有备份密钥"
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO 不持有此策略的备份密钥"
 
@@ -6870,28 +6879,28 @@ msgstr "请至少选择一台要扫描的主机"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "一次请求最多可扫描 500 台主机"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "正在从 %s 的快照安装"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 msgstr "安装程序的种子文件中没有可应用网络选择的恢复步骤；未安装任何内容"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "种子文件已写入；正在 %(hypervisor)s 上安装 %(name)s"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "已作为新主机注册：%s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "安装并启动；等待新主机注册"
 
@@ -7103,58 +7112,58 @@ msgid ""
 "Neither host has a file watch list assigned, so there is nothing to compare."
 msgstr "没有主机分配文件监控列表，因此没有可比较的内容。"
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "gpg 失败：%s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "SysManage 服务器上未安装 gpg；请安装 GnuPG"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "gpg 无法读取该公钥"
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "请粘贴一个 ASCII armor 格式的 OpenPGP 公钥"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "这是私钥；请粘贴公钥（gpg --armor --export）"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "请粘贴一个公钥，不是一堆公钥"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "该密钥已过期、被撤销或无效"
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr "该密钥无法加密（它没有可用的加密密钥）"
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr "请用 %(min)d 到 %(max)d 个字符说明为什么要导出密钥"
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr "OpenBAO不持有每一次备份的密钥 %s；没有内容被导出"
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "gpg 未能封存密钥导出"
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "没有选择的主机有加密备份"
 

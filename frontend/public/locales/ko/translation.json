@@ -5645,7 +5645,10 @@
       "writeCache": "이 호스트의 쓰기 캐시: {{size}}",
       "writeCacheOver": "한도 {{budget}} GB 초과",
       "encrypted": "암호화됨",
-      "needsServerPolicy": "이 호스트는 SysManage 서버인데 일반 호스트로 백업되고 있습니다. 백업할 때마다 데이터베이스가 중지되고 OpenBAO의 봉인 해제 키가 백업에 복사됩니다. 구성을 사용하면 대신 서버로 백업됩니다."
+      "needsServerPolicy": "이 호스트는 SysManage 서버인데 일반 호스트로 백업되고 있습니다. 백업할 때마다 데이터베이스가 중지되고 OpenBAO의 봉인 해제 키가 백업에 복사됩니다. 구성을 사용하면 대신 서버로 백업됩니다.",
+      "encryptedPostQuantum": "암호화됨, 포스트 양자",
+      "encryptedPostQuantumTip": "새 백업은 ML-KEM-1024 + X448 키로 봉인되며, 양자 컴퓨터로도 이 키를 깰 수 없습니다.",
+      "encryptedOpenpgpTip": "새 백업은 RSA 키로 봉인됩니다. 이 호스트, 해당 스토리지 호스트, restate-proxy가 모두 restate 5.1 이상을 실행하면 다음 키 교체 때 포스트 양자 키로 옮겨집니다."
     },
     "coverage": {
       "full": "전체 (파일 및 패키지)",

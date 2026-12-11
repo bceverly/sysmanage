@@ -5645,7 +5645,10 @@
       "writeCache": "Schrijfcache op deze host: {{size}}",
       "writeCacheOver": "boven het budget van {{budget}} GB",
       "encrypted": "Versleuteld",
-      "needsServerPolicy": "Deze host is de SysManage-server en wordt als een gewone host geback-upt: de database wordt bij elke back-up gestopt en de ontzegelingssleutel van OpenBAO wordt erin gekopieerd. Configureren maakt er in plaats daarvan een back-up van als server."
+      "needsServerPolicy": "Deze host is de SysManage-server en wordt als een gewone host geback-upt: de database wordt bij elke back-up gestopt en de ontzegelingssleutel van OpenBAO wordt erin gekopieerd. Configureren maakt er in plaats daarvan een back-up van als server.",
+      "encryptedPostQuantum": "Versleuteld, post-kwantum",
+      "encryptedPostQuantumTip": "Nieuwe back-ups worden verzegeld met een ML-KEM-1024 + X448-sleutel, die een kwantumcomputer niet kan kraken.",
+      "encryptedOpenpgpTip": "Nieuwe back-ups worden verzegeld met een RSA-sleutel. De volgende sleutelrotatie zet ze over op een post-kwantumsleutel zodra deze host, zijn opslaghost en restate-proxy allemaal restate 5.1 of later draaien."
     },
     "coverage": {
       "full": "Volledig (bestanden en pakketten)",

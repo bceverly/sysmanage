@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: nl\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2349,7 +2349,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "Een oefening kan hoogstens 20 controles hebben"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "Die host kan nu geen virtuele KVM-machine aannemen"
 
@@ -3725,24 +3725,35 @@ msgid "That snapshot is not one this host's repository holds"
 msgstr ""
 "Die snapshot hoort niet bij de snapshots in de repository van deze host"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"Die snapshot is verzegeld met een post-kwantumsleutel, die het "
+"installatieprogramma waarmee een kloon opstart nog niet kan lezen: kloon een "
+"snapshot die is gemaakt voordat de sleutel van de host een post-"
+"kwantumsleutel werd"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "Er bestaat al een host of virtuele machine met die naam"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "Deze kloonaanvraag is verlopen; vraag de kloon opnieuw aan"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "Over deze kloonaanvraag is al beslist"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr ""
 "Een kloon die u hebt aangevraagd, moet door iemand anders worden goedgekeurd"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr ""
 "Alleen de persoon die deze kloon heeft aangevraagd, kan de aanvraag intrekken"
@@ -6880,10 +6891,10 @@ msgstr "Deze externe kopie heeft geen geheim in OpenBAO"
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr ""
 "Deze back-upsleutel hoort bij een andere tenant en kan niet worden "
@@ -7175,11 +7186,11 @@ msgstr ""
 "%(failed_count)d van de %(total_count)d kind-host(s) is niet herstart "
 "geslaagd"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "Dit beleid heeft geen back-upsleutel in OpenBAO."
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO bewaart geen back-upsleutel voor deze beleid."
 
@@ -7191,12 +7202,12 @@ msgstr "Kies ten minste één host om te scannen"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "Er kunnen maximaal 500 hosts in één verzoek worden gescand"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installatie vanaf de snapshot van %s"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7204,17 +7215,17 @@ msgstr ""
 "De installatieseed heeft geen herstelstap die de netwerkkeuze kan toepassen; "
 "niets is geïnstalleerd"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed geschreven; %(name)s wordt geïnstalleerd op %(hypervisor)s"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Ingeschreven als nieuwe host: %s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr ""
 "Geïnstalleerd en gestart; wachtend op de nieuwe host om zich te registreren"
@@ -7437,64 +7448,64 @@ msgstr ""
 "Geen van de hosts heeft een bestandwaarschuwingslijst toegewezen, dus er is "
 "niets te vergelijken."
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "gpg mislukt: %s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "gpg is niet geïnstalleerd op de SysManage-server; installeer GnuPG"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "gpg kon die openbare sleutel niet lezen."
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "Plak één openbare OpenPGP-sleutel in ASCII-armor-formaat"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr ""
 "Dat is een GEHEIME sleutel; plak de PUBLIEKE sleutel (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "Plak precies één openbare sleutel, niet meerdere."
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "Die sleutel is verlopen, ingetrokken of ongeldig."
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr ""
 "Die sleutel kan niet versleutelen (het heeft geen bruikbare "
 "versleutelingssleutel)."
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr ""
 "Geef een reden waarom de sleutels worden geëxporteerd, in %(min)d tot "
 "%(max)d tekens."
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr ""
 "OpenBAO bewaart niet alle back-upsleutels van %s; niets is geëxporteerd."
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "gpg verzegelde de sleutelexport niet."
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "Geen van de geselecteerde hosts heeft versleutelde back-ups."
 

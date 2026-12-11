@@ -5,7 +5,7 @@
 # riscv64 wheels for the Launchpad source upload.
 #
 # Launchpad builders have no network, and PyPI has no riscv64 wheels for
-# twelve server dependencies (cryptography, orjson, watchfiles, bcrypt, gevent,
+# eleven server dependencies (cryptography, watchfiles, bcrypt, gevent,
 # Pillow, PyYAML, ...).  The package's postinst builds its venv on the target
 # from PyPI, so a riscv64 server would have to compile them during apt install
 # -- four of them Rust, with no toolchain.  These wheels ride in the source

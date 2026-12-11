@@ -5645,7 +5645,10 @@
       "writeCache": "Cache di scrittura su questo host: {{size}}",
       "writeCacheOver": "oltre il limite di {{budget}} GB",
       "encrypted": "Cifrato",
-      "needsServerPolicy": "Questo host è il server SysManage, sottoposto a backup come un host ordinario: il suo database viene arrestato a ogni backup e la chiave di unseal di OpenBAO vi viene copiata. Configura ne esegue invece il backup come server."
+      "needsServerPolicy": "Questo host è il server SysManage, sottoposto a backup come un host ordinario: il suo database viene arrestato a ogni backup e la chiave di unseal di OpenBAO vi viene copiata. Configura ne esegue invece il backup come server.",
+      "encryptedPostQuantum": "Cifrato, post-quantistico",
+      "encryptedPostQuantumTip": "I nuovi backup sono sigillati con una chiave ML-KEM-1024 + X448, che un computer quantistico non può violare.",
+      "encryptedOpenpgpTip": "I nuovi backup sono sigillati con una chiave RSA. La prossima rotazione della chiave li sposta su una chiave post-quantistica non appena questo host, il suo host di archiviazione e restate-proxy eseguono tutti restate 5.1 o successivo."
     },
     "coverage": {
       "full": "Completa (file e pacchetti)",

@@ -69,6 +69,9 @@ def _messages() -> Dict[str, str]:
         "storage_restate": _("The storage host's restate cannot make a virtual machine "
                              "from a snapshot; upgrade restate to 3.5.0.2 or later"),
         "no_snapshot": _("That snapshot is not one this host's repository holds"),
+        "post_quantum": _("That snapshot is sealed to a post-quantum key, which the "
+                          "installer a clone boots cannot read yet: clone a snapshot "
+                          "taken before the host's key became a post-quantum one"),
         "no_hypervisor": _("That host cannot take a KVM virtual machine now"),
         "name_taken": _("A host or virtual machine of that name already exists"),
     }  # fmt: skip

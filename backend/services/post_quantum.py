@@ -42,10 +42,15 @@ LEFT_OUT_SETTING = "post_quantum_left_out"
 SEEN_WITHIN = timedelta(days=7)
 LISTED = 50
 
-# Until every supported OS's current agent can do post-quantum (the runtime
-# work in 28.18), a fresh install allows classical too; that release writes
-# "allow" for existing installations and then flips this.
+# An installation made before post-quantum became the default keeps allowing
+# classical connections until an admin requires post-quantum.  A NEW one has
+# both requirements switched on once, at its first start
+# (apply_new_install_defaults).
 DEFAULT_REQUIRED = False
+# server_configuration.settings: "existing" (written by migration
+# q140pqdefaults where users or hosts already existed) or "applied" (the new
+# installation defaults were set).  Absent = not decided yet.
+DEFAULTS_SETTING = "post_quantum_defaults"
 
 
 def flag_path() -> str:
@@ -75,8 +80,61 @@ def write_flag(on: bool, path: Optional[str] = None) -> None:
         os.remove(path)
 
 
+def _any_host() -> bool:
+    """Whether any database this server serves holds a host."""
+    for *_where, session in iter_host_databases():
+        if session.query(models.Host.id).first() is not None:
+            return True
+    return False
+
+
+def _refuse_by_default() -> bool:
+    """Refuse classical connections on a new installation only where this
+    server's nginx can offer post-quantum and FIPS mode does not stand in the
+    way -- the same conditions the "Refuse classical connections" switch
+    checks, so a default never locks out every agent."""
+    nginx = server_nginx()
+    if not nginx or not nginx.get("capable"):
+        return False
+    return not server_fips() or fips_override_allowed()
+
+
+def apply_new_install_defaults() -> Optional[str]:
+    """Once per installation, at its first start: on a new installation
+    require the post-quantum agent channel and (where nginx can offer it)
+    refuse classical key exchange.  An installation that already has hosts
+    keeps what it had.  Returns what was decided, or None when it already
+    was.  An admin can switch either off afterward; this never runs again."""
+    if settings_service.get_setting(DEFAULTS_SETTING) is not None:
+        return None
+    if _any_host():
+        # Upgraded before migration q140pqdefaults ran: an existing one.
+        settings_service.set_setting(DEFAULTS_SETTING, "existing")
+        return "existing"
+    set_channel_required(True)
+    refuse = _refuse_by_default()
+    if settings_service.get_setting(SETTING) is None:
+        settings_service.set_setting(SETTING, refuse)
+    settings_service.set_setting(DEFAULTS_SETTING, "applied")
+    logger.info(
+        "Post-quantum: new installation, so agents must use the post-quantum "
+        "channel%s",
+        (
+            " and classical key exchange is refused"
+            if refuse
+            else "; classical key exchange stays allowed because this server's "
+            "nginx cannot offer post-quantum (or FIPS mode is on)"
+        ),
+    )
+    return "applied"
+
+
 def reconcile() -> None:
     """At startup: the file follows the setting.  Never fatal."""
+    try:
+        apply_new_install_defaults()
+    except Exception as error:  # pylint: disable=broad-exception-caught
+        logger.warning("Post-quantum: new-installation defaults not applied: %s", error)
     try:
         write_flag(required())
     except OSError as error:

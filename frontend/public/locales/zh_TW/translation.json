@@ -5645,7 +5645,10 @@
       "writeCache": "此主機上的寫入快取：{{size}}",
       "writeCacheOver": "超出 {{budget}} GB 上限",
       "encrypted": "已加密",
-      "needsServerPolicy": "此主機是 SysManage 伺服器，卻被當作一般主機備份：每次備份都會停止其資料庫，且 OpenBAO 的解封金鑰會被複製到備份中。「設定」會改為將其作為伺服器備份。"
+      "needsServerPolicy": "此主機是 SysManage 伺服器，卻被當作一般主機備份：每次備份都會停止其資料庫，且 OpenBAO 的解封金鑰會被複製到備份中。「設定」會改為將其作為伺服器備份。",
+      "encryptedPostQuantum": "已加密，後量子",
+      "encryptedPostQuantumTip": "新的備份使用 ML-KEM-1024 + X448 金鑰封裝，量子電腦無法破解該金鑰。",
+      "encryptedOpenpgpTip": "新的備份使用 RSA 金鑰封裝。一旦此主機、其儲存主機和 restate-proxy 都執行 restate 5.1 或更新版本，下一次金鑰輪替就會將它們移至後量子金鑰。"
     },
     "coverage": {
       "full": "完整（檔案和套件）",

@@ -22,7 +22,6 @@ pkgbase = sysmanage
 	depends = python-jinja
 	depends = python-mako
 	depends = python-markupsafe
-	depends = python-orjson
 	depends = python-pillow
 	depends = python-psutil
 	depends = python-psycopg

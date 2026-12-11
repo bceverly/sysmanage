@@ -52,6 +52,9 @@ _ABILITIES = (
     # ``restore_package_managers`` (2026-11-30): the coverage shown.
     "reinstall",
     "package_list",
+    # restate 5.1+ seals to (and reads with) post-quantum keys, and this
+    # agent takes them: the Pro+ engine makes ML-KEM keys only then.
+    "post_quantum_keys",
 )
 
 

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2383,7 +2383,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "Un exercice peut comporter au plus 20 vérifications"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr ""
 "Cet hôte ne peut pas accueillir de machine virtuelle KVM pour le moment"
@@ -3800,24 +3800,34 @@ msgid "That snapshot is not one this host's repository holds"
 msgstr ""
 "Cet instantané ne fait pas partie de ceux que contient le dépôt de cet hôte"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"Cet instantané est scellé avec une clé post-quantique, que l'installateur "
+"sur lequel démarre un clone ne sait pas encore lire : clonez un instantané "
+"pris avant que la clé de l'hôte ne devienne post-quantique"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "Un hôte ou une machine virtuelle portant ce nom existe déjà"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "Cette demande de clone a expiré ; demandez à nouveau le clone"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "Une décision a déjà été prise sur cette demande de clone"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr ""
 "Un clone que vous avez demandé doit être approuvé par quelqu'un d'autre"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "Seule la personne qui a demandé ce clone peut retirer la demande"
 
@@ -7032,10 +7042,10 @@ msgstr "Cette copie hors site n'a pas de secret dans OpenBAO"
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr ""
 "Cette clé de sauvegarde appartient à un autre locataire et ne peut pas être "
@@ -7336,11 +7346,11 @@ msgstr ""
 "%(failed_count)d sur %(total_count)d hôte(s) enfants ont échoué lors du "
 "redemarrage"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "Cette politique n'a pas de clé de sauvegarde dans OpenBAO"
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO ne conserve pas la clé de sauvegarde de cette politique"
 
@@ -7352,12 +7362,12 @@ msgstr "Choisissez au moins un hôte à analyser"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "Au plus 500 hôtes peuvent être analysés en une seule requête"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installation depuis l'instantané de %s"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7365,19 +7375,19 @@ msgstr ""
 "Le fichier d'amorçage de l'installateur ne contient aucune étape de "
 "restauration à laquelle appliquer le choix du réseau ; rien n'a été installé"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
 "Fichier d'amorçage écrit ; %(name)s est en cours d'installation sur "
 "%(hypervisor)s"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Enregistré comme un nouvel hôte : %s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "Installé et démarré ; en attente de l'enregistrement du nouvel hôte"
 
@@ -7605,63 +7615,63 @@ msgstr ""
 "Aucun des hôtes n'a une liste de surveillance de fichiers assignée, il n'y a "
 "donc rien à comparer."
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "Erreur gpg : %s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "gpg n'est pas installé sur le serveur SysManage ; installez GnuPG"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "gpg n'a pas pu lire cette clé publique"
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "Collez une clé publique OpenPGP au format ASCII armor"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "C'est une clé SECRÈTE ; collez la clé PUBLIQUE (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "Collez exactement une clé publique, pas plusieurs"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "Cette clé est expirée, révoquée ou invalide"
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr ""
 "Cette clé ne peut chiffrer (elle ne possède pas de clé de chiffrement "
 "utilisable)"
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr ""
 "Indiquez pourquoi les clés sont exportées, en %(min)d à %(max)d caractères"
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr ""
 "OpenBAO ne conserve pas toutes les clés de sauvegarde de %s ; aucune "
 "exportation n'a eu lieu"
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "gpg n'a pas scellé l'exportation de la clé"
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "Aucun des hôtes sélectionnés n'a de sauvegardes chiffrées"
 

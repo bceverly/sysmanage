@@ -37,6 +37,7 @@ from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import backup_key_kinds
 from backend.services import backup_proxy as proxy
 from backend.services import backup_clone_teardown as teardown
 from backend.services import backup_recovery as recovery
@@ -132,6 +133,47 @@ def _good_snapshots(
     ]  # fmt: skip
 
 
+def post_quantum_since(db: Session, policy: models.BackupPolicy):
+    """When the policy's first post-quantum key was made, or None: every
+    snapshot from then on is sealed to one, and the installer a clone boots
+    reads OpenPGP keys only (restate's autoinstall), so it cannot be
+    cloned.  A post-quantum key's id is 16 hex digits, an OpenPGP
+    fingerprint 40."""
+    rows = (
+        db.query(models.BackupPolicyKey.fingerprint, models.BackupPolicyKey.created_at)
+        .filter(models.BackupPolicyKey.policy_id == policy.id)
+        .all()
+    )
+    times = [made for print_, made in rows if made and len(print_ or "") == 16]
+    kind = backup_key_kinds.key_kind(getattr(policy, "encrypt_public_key", None))
+    if not times and kind == backup_key_kinds.POST_QUANTUM:
+        times = [t for t in (policy.encrypt_rotated_at or policy.encrypted_at,) if t]
+    return min(times) if times else None
+
+
+def cloneable(rows: List[models.BackupSnapshot], since) -> List[models.BackupSnapshot]:
+    """The snapshots sealed before ``since`` (all of them when None).  With
+    no capture time, the time the server first saw it: never earlier than
+    the capture, so a snapshot seen before ``since`` was sealed before it."""
+    if since is None:
+        return rows
+    return [row for row in rows if (row.created_at or row.seen_at) is not None
+            and (row.created_at or row.seen_at) < since]  # fmt: skip
+
+
+def _refuse_post_quantum(db, policy, host, snapshot: Optional[str]) -> None:
+    """CloneRefused("post_quantum") when the snapshot asked for (or, with
+    none asked for, every snapshot) is sealed to a post-quantum key."""
+    good = _good_snapshots(db, policy, host)
+    since = post_quantum_since(db, policy)
+    names = {row.name for row in cloneable(good, since)}
+    if snapshot:
+        if snapshot not in names and snapshot in {row.name for row in good}:
+            raise CloneRefused("post_quantum")
+    elif good and not names:
+        raise CloneRefused("post_quantum")
+
+
 def _is_ubuntu(host: models.Host) -> bool:
     text = f"{host.platform or ''} {host.platform_release or ''}".lower()
     return "ubuntu" in text
@@ -205,6 +247,7 @@ def options(db: Session, host: models.Host) -> Dict[str, Any]:
         raise CloneRefused("not_licensed", 402)
     try:
         policy, target, _storage = _source(db, host)
+        _refuse_post_quantum(db, policy, host, None)
     except CloneRefused as refused:
         return {"available": False, "refusal": refused.code}
     refusal = eng[0].clone_refusal(facts(db, host, policy, target, None, None, None))
@@ -213,7 +256,8 @@ def options(db: Session, host: models.Host) -> Dict[str, Any]:
     return {
         "available": refusal is None,
         "refusal": refusal,
-        "snapshots": [row.name for row in _good_snapshots(db, policy, host)][:100],
+        "snapshots": [row.name for row in cloneable(
+            _good_snapshots(db, policy, host), post_quantum_since(db, policy))][:100],
         "hypervisors": [{"id": str(h.id), "fqdn": h.fqdn} for h in hypervisors(db)],
         "defaults": {"name": f"{short}-clone", "network": DEFAULT_NETWORK,
                      "iso_url": iso_url(host)},  # fmt: skip
@@ -227,6 +271,7 @@ def check(db: Session, host: models.Host, body: Dict[str, Any]):
     if eng is None:
         raise CloneRefused("not_licensed", 402)
     policy, target, storage = _source(db, host)
+    _refuse_post_quantum(db, policy, host, body.get("snapshot"))
     hypervisor = db.get(models.Host, jobs.as_uuid(body.get("hypervisor_host_id")))
     if hypervisor is None:
         raise CloneRefused("no_hypervisor")
@@ -286,6 +331,10 @@ def migrate(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     as "Back up now" is, within the target's concurrency), then the clone
     of that snapshot."""
     policy, _target, _storage, hypervisor = check(db, host, body)
+    key = getattr(policy, "encrypt_public_key", None)
+    if backup_key_kinds.key_kind(key) == backup_key_kinds.POST_QUANTUM:
+        # The fresh capture would be sealed to the post-quantum key.
+        raise CloneRefused("post_quantum")
     policy.capture_requested_at = policy.capture_requested_at or jobs.now()
     kept = {k: v for k, v in body.items() if k != "snapshot"}
     return recovery.create(

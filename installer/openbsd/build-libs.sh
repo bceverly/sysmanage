@@ -47,7 +47,7 @@ STAGE="${OUT}/${TOP}"
 # match RUN_DEPENDS in the port Makefile.  Their transitive C/Rust builders
 # (pydantic-core, greenlet, cffi, MarkupSafe, ...) are provided by those ports.
 PORT_PROVIDED="aiohttp alembic annotated-types argon2-cffi Babel bcrypt cffi \
-cryptography gevent greenlet Jinja2 Mako MarkupSafe orjson Pillow pycparser \
+cryptography gevent greenlet Jinja2 Mako MarkupSafe Pillow pycparser \
 pydantic pydantic-core PyYAML regex reportlab SQLAlchemy websockets zope.event \
 zope.interface"
 
@@ -89,7 +89,7 @@ python3-saml"
 # 2026.1.15; both satisfy requirements-prod's regex>=2024.11.6.
 PKGS="py3-alembic py3-sqlalchemy py3-babel py3-gevent py3-pydantic py3-Pillow \
 py3-websockets py3-reportlab py3-argon2-cffi py3-bcrypt py3-cryptography \
-py3-orjson py3-yaml py3-aiohttp py3-jinja2 py3-regex"
+py3-yaml py3-aiohttp py3-jinja2 py3-regex"
 
 echo "=== Installing dependency ports (so the venv skips them) ==="
 # Retried: a mirror that drops one download mid-handshake ("ftp: TLS

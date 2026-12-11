@@ -84,7 +84,7 @@ def test_an_encrypted_policy_sends_the_public_key_and_both_repositories(session)
     assert storage["target"]["repo_dir"] == base + "-enc"
     assert "encrypt_key" not in storage  # the storage host stays keyless
     shown = views.policy_dict(s.policy)["encryption"]
-    assert shown == {"fingerprint": "A" * 40, "since": "2026-10-25T12:00:00",
+    assert shown == {"fingerprint": "A" * 40, "key_kind": "openpgp", "since": "2026-10-25T12:00:00",
                      "previous_repository": base}  # fmt: skip
     assert "secret/" not in json.dumps(views.policy_dict(s.policy))
 

@@ -5645,7 +5645,10 @@
       "writeCache": "Schreibcache auf diesem Host: {{size}}",
       "writeCacheOver": "über dem Budget von {{budget}} GB",
       "encrypted": "Verschlüsselt",
-      "needsServerPolicy": "Dieser Host ist der SysManage-Server und wird wie ein gewöhnlicher Host gesichert: Seine Datenbank wird bei jeder Sicherung angehalten, und der Entsiegelungsschlüssel von OpenBAO wird mitgesichert. „Konfigurieren“ sichert ihn stattdessen als Server."
+      "needsServerPolicy": "Dieser Host ist der SysManage-Server und wird wie ein gewöhnlicher Host gesichert: Seine Datenbank wird bei jeder Sicherung angehalten, und der Entsiegelungsschlüssel von OpenBAO wird mitgesichert. „Konfigurieren“ sichert ihn stattdessen als Server.",
+      "encryptedPostQuantum": "Verschlüsselt, Post-Quanten",
+      "encryptedPostQuantumTip": "Neue Sicherungen werden mit einem ML-KEM-1024 + X448-Schlüssel versiegelt, den ein Quantencomputer nicht brechen kann.",
+      "encryptedOpenpgpTip": "Neue Sicherungen werden mit einem RSA-Schlüssel versiegelt. Die nächste Schlüsselrotation stellt sie auf einen Post-Quanten-Schlüssel um, sobald dieser Host, sein Speicherhost und restate-proxy alle restate 5.1 oder neuer ausführen."
     },
     "coverage": {
       "full": "Vollständig (Dateien und Pakete)",

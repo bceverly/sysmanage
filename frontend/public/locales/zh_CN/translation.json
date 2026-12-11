@@ -5645,7 +5645,10 @@
       "writeCache": "此主机上的写入缓存：{{size}}",
       "writeCacheOver": "超出 {{budget}} GB 上限",
       "encrypted": "已加密",
-      "needsServerPolicy": "此主机是 SysManage 服务器，却被当作普通主机备份：每次备份都会停止其数据库，并且 OpenBAO 的解封密钥会被复制到备份中。“配置”会改为将其作为服务器备份。"
+      "needsServerPolicy": "此主机是 SysManage 服务器，却被当作普通主机备份：每次备份都会停止其数据库，并且 OpenBAO 的解封密钥会被复制到备份中。“配置”会改为将其作为服务器备份。",
+      "encryptedPostQuantum": "已加密，后量子",
+      "encryptedPostQuantumTip": "新的备份使用 ML-KEM-1024 + X448 密钥封装，量子计算机无法破解该密钥。",
+      "encryptedOpenpgpTip": "新的备份使用 RSA 密钥封装。一旦此主机、其存储主机和 restate-proxy 都运行 restate 5.1 或更高版本，下一次密钥轮换就会将它们迁移到后量子密钥。"
     },
     "coverage": {
       "full": "完整（文件和软件包）",

@@ -28,7 +28,6 @@ itsdangerous==2.2.0
 Jinja2>=3.1.6
 Mako==1.4.3  # CVE-2026-102991 Windows drive-letter path traversal (fixed 1.4.2; was 1.3.12)
 MarkupSafe==3.0.2
-orjson==3.11.6  # CVE-2025-67221 (no recursion limit on deeply nested JSON)
 packaging>=24.0
 # Semgrep ssc-bac23567 (Brotli 1.0.3-1.2.0 decoder out-of-bounds write) flags
 # 13.0.0: its wheels bundle libbrotlidec 1.2.0, and no Pillow release ships a

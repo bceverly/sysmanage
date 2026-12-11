@@ -5645,7 +5645,10 @@
       "writeCache": "Cache d'écriture sur cet hôte : {{size}}",
       "writeCacheOver": "au-delà du budget de {{budget}} GB",
       "encrypted": "Chiffré",
-      "needsServerPolicy": "Cet hôte est le serveur SysManage, sauvegardé comme un hôte ordinaire : sa base de données est arrêtée à chaque sauvegarde, et la clé de descellement d'OpenBAO y est copiée. Configurer le sauvegarde plutôt en tant que serveur."
+      "needsServerPolicy": "Cet hôte est le serveur SysManage, sauvegardé comme un hôte ordinaire : sa base de données est arrêtée à chaque sauvegarde, et la clé de descellement d'OpenBAO y est copiée. Configurer le sauvegarde plutôt en tant que serveur.",
+      "encryptedPostQuantum": "Chiffré, post-quantique",
+      "encryptedPostQuantumTip": "Les nouvelles sauvegardes sont scellées avec une clé ML-KEM-1024 + X448, qu'un ordinateur quantique ne peut pas casser.",
+      "encryptedOpenpgpTip": "Les nouvelles sauvegardes sont scellées avec une clé RSA. La prochaine rotation de clé les fait passer à une clé post-quantique dès que cet hôte, son hôte de stockage et restate-proxy exécutent tous restate 5.1 ou une version ultérieure."
     },
     "coverage": {
       "full": "Complète (fichiers et paquets)",

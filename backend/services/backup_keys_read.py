@@ -23,9 +23,10 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence import models
-from backend.services import tenant_key_vault, tenant_secret_scope
+from backend.services import backup_key_kinds, tenant_key_vault, tenant_secret_scope
 
-PRIVATE_KEY_MARKER = "BEGIN PGP PRIVATE KEY BLOCK"
+# Kept for callers that import it; a key of either kind is read (backup_key_kinds).
+PRIVATE_KEY_MARKER = backup_key_kinds.OPENPGP_SECRET_MARKER
 
 
 class BackupKeyReadError(Exception):
@@ -75,7 +76,7 @@ def secret_keys(policy, db: Optional[Session] = None, vault=None) -> List[str]:
             ) from no
         stored = client.retrieve_secret(reference)
         content = stored.get("content") if isinstance(stored, dict) else None
-        if not isinstance(content, str) or PRIVATE_KEY_MARKER not in content:
+        if not backup_key_kinds.is_secret_key(content):
             raise BackupKeyReadError(
                 _("OpenBAO does not hold this policy's backup key")
             )

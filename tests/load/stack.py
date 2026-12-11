@@ -432,8 +432,35 @@ def up(port, db_url, pin=True, bind_host="127.0.0.1"):
         "server_pid": None,
     }
     _save(state)
+    keep_pq_defaults_off(state["db_url"])
     pid = start_server(state)
     print(f"load stack up: server pid {pid} on http://127.0.0.1:{port}")
+
+
+def keep_pq_defaults_off(db_url: str) -> None:
+    """Mark the load database as an existing installation, so its server's
+    first start does not apply the new-installation post-quantum defaults
+    (post_quantum.apply_new_install_defaults).  Those write flag files under
+    the shared data directory, where they would also switch on the
+    requirement for any other SysManage server on this machine, and a
+    simulated fleet without --pq-channel would land in the upgrade lane."""
+    from sqlalchemy import (
+        create_engine,
+        inspect,
+        text,
+    )  # pylint: disable=import-outside-toplevel
+
+    engine = create_engine(db_url.replace("postgresql://", "postgresql+psycopg://", 1))
+    try:
+        with engine.begin() as conn:
+            if "server_configuration" not in inspect(conn).get_table_names():
+                return
+            conn.execute(text(
+                "UPDATE server_configuration SET settings = (COALESCE(settings::jsonb, "
+                "'{}'::jsonb) || '{\"post_quantum_defaults\": \"existing\"}'::jsonb)::json"
+            ))  # fmt: skip
+    finally:
+        engine.dispose()
 
 
 def reset():
@@ -467,6 +494,7 @@ def reset():
         engine.dispose()
     _run([sys.executable, "scripts/sysmanage_migrate.py"], cwd=_code(state),
          env=_server_env(state["config"], _code(state)), stdout=subprocess.DEVNULL)  # fmt: skip
+    keep_pq_defaults_off(state["db_url"])
     return start_server(state)
 
 

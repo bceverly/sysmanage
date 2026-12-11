@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session, object_session
 
 from backend.persistence import models
 from backend.services import backup_equip
+from backend.services import backup_key_kinds
 from backend.services import backup_reach
 from backend.services import backup_server
 from backend.services import backup_server_paths as server_paths
@@ -294,6 +295,8 @@ def policy_dict(policy: models.BackupPolicy) -> Dict[str, Any]:
         "encryption": (
             {
                 "fingerprint": policy.encrypt_fingerprint,
+                # post-quantum (ML-KEM-1024 + X448) or openpgp: new captures' key.
+                "key_kind": backup_key_kinds.key_kind(policy.encrypt_public_key),
                 "since": iso(policy.encrypted_at),
                 "previous_repository": policy.previous_repository_dir,
             }

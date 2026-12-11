@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2333,7 +2333,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "1 つの訓練に設定できるチェックは最大 20 個です"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "そのホストは現在 KVM 仮想マシンを受け入れられません"
 
@@ -3704,23 +3704,33 @@ msgstr ""
 msgid "That snapshot is not one this host's repository holds"
 msgstr "そのスナップショットは、このホストのリポジトリにあるものではありません"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"そのスナップショットはポスト量子鍵で封印されており、クローンが起動するインス"
+"トーラーはまだそれを読めません。ホストの鍵がポスト量子鍵になる前に取得したス"
+"ナップショットをクローンしてください"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "その名前のホストまたは仮想マシンはすでに存在します"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "このクローン要求は期限切れです。もう一度クローンを要求してください"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "このクローン要求はすでに決定済みです"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr "自分が要求したクローンは、他の人が承認する必要があります"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "このクローン要求を取り下げられるのは、要求した本人だけです"
 
@@ -6884,10 +6894,10 @@ msgstr "このオフサイトコピーはOpenBAOにシークレットを含ん�
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "このバックアップ鍵は別のテナントのものであるため、引き渡せません"
 
@@ -7175,11 +7185,11 @@ msgstr "保留中の資産タグ %s を適用しました"
 msgid "%(failed_count)d of %(total_count)d child host(s) failed to restart"
 msgstr "%(failed_count)d of %(total_count)d 子ホストが再起動に失敗しました"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "このポリシーにはOpenBAOにバックアップキーがありません"
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAOはこのポリシーのバックアップキーを保持していません"
 
@@ -7191,12 +7201,12 @@ msgstr "スキャンするホストを少なくとも 1 台選択してくださ
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "1 回のリクエストでスキャンできるホストは最大 500 台です"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "%s のスナップショットからインストールしています"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7204,18 +7214,18 @@ msgstr ""
 "インストーラーのシードには、ネットワーク選択を適用できる復元手順がありませ"
 "ん。何もインストールされていません"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
 "シードを書き込みました。%(name)s を %(hypervisor)s にインストールしています"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "新しいホストとして登録されました: %s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "インストールして起動しました。新しいホストの登録を待っています"
 
@@ -7445,62 +7455,62 @@ msgstr ""
 "ホストにファイル監視リストが割り当てられていないため、比較するものが何もあり"
 "ません。"
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "gpgエラー: %s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr ""
 "SysManageサーバーにgpgがインストールされていません。GnuPGをインストールしてく"
 "ださい"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "gpgはその公開鍵を読み取ることができませんでした"
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "ASCII アーマー形式の OpenPGP 公開鍵を 1 つ貼り付けてください"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "これは秘密鍵です。公開鍵を貼り付けてください (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "正確に1つの公開鍵を貼り付けてください、複数の鍵は貼らないでください"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "そのキーは期限切れ、取り消し、または無効です"
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr "そのキーは暗号化できません（有効な暗号化キーがありません）"
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr "%(min)dから%(max)d文字でキーエクスポートの理由を説明してください"
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr ""
 "OpenBAOは、%sのすべてのバックアップキーを保持していません。何もエクスポートさ"
 "れていません"
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "gpg が鍵のエクスポートを封印しませんでした"
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "選択されたホストのうち、暗号化バックアップはありません"
 

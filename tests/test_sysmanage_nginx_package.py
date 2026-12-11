@@ -178,9 +178,15 @@ def test_ci_builds_and_publishes_every_processor():
     # The oldest C libraries served.
     assert "image: almalinux:8" in job and "image: alpine:3.20" in job
     release_needs = workflow.split("\n  release:", 1)[1].split("steps:", 1)[0]
-    assert "build-sysmanage-nginx," in release_needs
-    assert "build-sysmanage-nginx-bsd," in release_needs
-    assert "build-sysmanage-nginx-openbsd]" in release_needs
+    needed = {
+        name.strip()
+        for name in release_needs.split("needs:", 1)[1]
+        .split("[", 1)[1]
+        .split("]", 1)[0]
+        .split(",")
+    }
+    assert {"build-sysmanage-nginx", "build-sysmanage-nginx-bsd",
+            "build-sysmanage-nginx-openbsd"} <= needed  # fmt: skip
     # The BSDs build and package in a VM of the release; NetBSD's file is
     # named like the server's, which the publish step's pattern expects.
     bsd = workflow.split("  build-sysmanage-nginx-bsd:", 1)[1].split("\n  release:", 1)[

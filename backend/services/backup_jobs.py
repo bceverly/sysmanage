@@ -453,6 +453,7 @@ STORAGE_ABILITIES = (
     "clone_vm",
     # Its restate-proxy takes post_quantum_tls (restate 5.3.0.0, 28.18).
     "proxy_post_quantum",
+    "post_quantum_keys",  # its restate AND proxy seal to ML-KEM keys (5.1+)
 )
 
 

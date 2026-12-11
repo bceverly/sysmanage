@@ -306,6 +306,7 @@ def up_mt(port: int, tenants: int, bind_host: str = "127.0.0.1") -> dict:
              "multitenancy": True, "bao_container": BAO_CONTAINER,
              "bind_host": bind_host}  # fmt: skip
     stack._save(state)  # pylint: disable=protected-access
+    stack.keep_pq_defaults_off(state["db_url"])
     stack.start_server(state)
     print(f"creating {tenants} tenant(s) ...", flush=True)
     state["tenants"] = make_tenants(port, admin_password, tenants, base_url)

@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 08:23-0500\n"
+"POT-Creation-Date: 2026-12-11 11:50-0500\n"
 "Language: hi\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -2304,7 +2304,7 @@ msgstr ""
 msgid "A drill can have at most 20 checks"
 msgstr "एक अभ्यास में अधिकतम 20 जाँचें हो सकती हैं"
 
-#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:72
+#: backend/api/backups_drills.py:72 backend/api/backups_clone.py:75
 msgid "That host cannot take a KVM virtual machine now"
 msgstr "वह होस्ट अभी KVM वर्चुअल मशीन नहीं ले सकता"
 
@@ -3648,23 +3648,32 @@ msgstr ""
 msgid "That snapshot is not one this host's repository holds"
 msgstr "वह स्नैपशॉट इस होस्ट की रिपॉज़िटरी में मौजूद स्नैपशॉट में से नहीं है"
 
-#: backend/api/backups_clone.py:73
+#: backend/api/backups_clone.py:72
+msgid ""
+"That snapshot is sealed to a post-quantum key, which the installer a clone "
+"boots cannot read yet: clone a snapshot taken before the host's key became a "
+"post-quantum one"
+msgstr ""
+"वह स्नैपशॉट पोस्ट-क्वांटम कुंजी से सील है, जिसे क्लोन जिस इंस्टॉलर से बूट होता है वह अभी नहीं "
+"पढ़ सकता: वह स्नैपशॉट क्लोन करें जो होस्ट की कुंजी के पोस्ट-क्वांटम बनने से पहले लिया गया था"
+
+#: backend/api/backups_clone.py:76
 msgid "A host or virtual machine of that name already exists"
 msgstr "उस नाम का होस्ट या वर्चुअल मशीन पहले से मौजूद है"
 
-#: backend/api/backups_clone.py:187
+#: backend/api/backups_clone.py:190
 msgid "This clone request has expired; ask for the clone again"
 msgstr "इस क्लोन अनुरोध की समय-सीमा समाप्त हो गई है; क्लोन के लिए फिर से अनुरोध करें"
 
-#: backend/api/backups_clone.py:188
+#: backend/api/backups_clone.py:191
 msgid "This clone request has already been decided"
 msgstr "इस क्लोन अनुरोध पर पहले ही निर्णय हो चुका है"
 
-#: backend/api/backups_clone.py:189
+#: backend/api/backups_clone.py:192
 msgid "A clone you asked for must be approved by someone else"
 msgstr "आपके द्वारा माँगे गए क्लोन को किसी और को स्वीकृत करना होगा"
 
-#: backend/api/backups_clone.py:190
+#: backend/api/backups_clone.py:193
 msgid "Only the person who asked for this clone can withdraw it"
 msgstr "केवल वही व्यक्ति इस क्लोन अनुरोध को वापस ले सकता है जिसने इसे माँगा था"
 
@@ -6731,10 +6740,10 @@ msgstr "इस ऑफ़-साइट कॉपी में ओपनबाओ 
 
 #: backend/services/backup_offsite_secrets.py:100
 #: backend/services/backup_offsite_secrets.py:106
-#: backend/services/backup_keys_read.py:65
-#: backend/services/backup_keys_read.py:74
+#: backend/services/backup_keys_read.py:66
+#: backend/services/backup_keys_read.py:75
 #: backend/services/cloud_backup_secrets.py:141
-#: backend/services/backup_breakglass.py:325
+#: backend/services/backup_breakglass.py:330
 msgid "This backup key belongs to another tenant and cannot be released"
 msgstr "यह बैकअप कुंजी किसी दूसरे टेनेंट की है और इसे जारी नहीं किया जा सकता"
 
@@ -7010,11 +7019,11 @@ msgstr "होल्ड किया गया एसेट टैग %s ला�
 msgid "%(failed_count)d of %(total_count)d child host(s) failed to restart"
 msgstr "%(failed_count)d आयामी होस्ट(s) में से %(total_count)d का पुनरारंभ विफल रहा"
 
-#: backend/services/backup_keys_read.py:60
+#: backend/services/backup_keys_read.py:61
 msgid "This policy has no backup key in OpenBAO"
 msgstr "इस पॉलिसी में OpenBAO में कोई बैकअप कुंजी नहीं है"
 
-#: backend/services/backup_keys_read.py:80
+#: backend/services/backup_keys_read.py:81
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "OpenBAO इस पॉलिसी की बैकअप कुंजी नहीं रखता है"
 
@@ -7026,12 +7035,12 @@ msgstr "स्कैन करने के लिए कम से कम ए�
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "एक अनुरोध में अधिकतम 500 होस्ट स्कैन किए जा सकते हैं"
 
-#: backend/services/backup_clone.py:407
+#: backend/services/backup_clone.py:453
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "%s के स्नैपशॉट से इंस्टॉल हो रहा है"
 
-#: backend/services/backup_clone.py:538
+#: backend/services/backup_clone.py:584
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7039,17 +7048,17 @@ msgstr ""
 "इंस्टॉलर सीड में कोई रिस्टोर चरण नहीं है जिसमें नेटवर्क विकल्प लागू किया जा सके; कुछ भी "
 "स्थापित नहीं हुआ"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:647
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "सीड लिखा गया; %(name)s को %(hypervisor)s पर इंस्टॉल किया जा रहा है"
 
-#: backend/services/backup_clone.py:672
+#: backend/services/backup_clone.py:718
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "एक नए होस्ट के रूप में पंजीकृत: %s"
 
-#: backend/services/backup_clone.py:676
+#: backend/services/backup_clone.py:722
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "स्थापित और शुरू हो गया; नए होस्ट का पंजीकरण प्रतीक्षा कर रहा है"
 
@@ -7268,59 +7277,59 @@ msgstr ""
 "कोई होस्ट के लिए फ़ाइल वॉच लिस्ट असाइन नहीं की गई है, इसलिए तुलना करने के लिए कुछ भी "
 "नहीं है"
 
-#: backend/services/backup_breakglass.py:184
+#: backend/services/backup_breakglass.py:189
 #, python-format
 msgid "gpg failed: %s"
 msgstr "gpg विफल: %s"
 
-#: backend/services/backup_breakglass.py:202
+#: backend/services/backup_breakglass.py:207
 msgid "gpg is not installed on the SysManage server; install GnuPG"
 msgstr "SysManage सर्वर पर gpg स्थापित नहीं है; GnuPG स्थापित करें"
 
-#: backend/services/backup_breakglass.py:212
-#: backend/services/backup_breakglass.py:235
+#: backend/services/backup_breakglass.py:217
+#: backend/services/backup_breakglass.py:240
 msgid "gpg could not read that public key"
 msgstr "gpg उस सार्वजनिक कुंजी को पढ़ नहीं सका"
 
-#: backend/services/backup_breakglass.py:220
-#: backend/services/backup_breakglass.py:227
+#: backend/services/backup_breakglass.py:225
+#: backend/services/backup_breakglass.py:232
 msgid "Paste one armored OpenPGP public key"
 msgstr "ASCII armor प्रारूप में एक OpenPGP सार्वजनिक कुंजी पेस्ट करें"
 
-#: backend/services/backup_breakglass.py:224
+#: backend/services/backup_breakglass.py:229
 #: backend/services/backup_escrow.py:229
 msgid "That is a SECRET key; paste the PUBLIC key (gpg --armor --export)"
 msgstr "यह एक गुप्त कुंजी है; सार्वजनिक कुंजी चिपकाएँ (gpg --armor --export)"
 
-#: backend/services/backup_breakglass.py:244
+#: backend/services/backup_breakglass.py:249
 msgid "Paste exactly one public key, not several"
 msgstr "एक सार्वजनिक कुंजी को सही ढंग से पेस्ट करें, कई नहीं"
 
-#: backend/services/backup_breakglass.py:247
+#: backend/services/backup_breakglass.py:252
 msgid "That key is expired, revoked or not valid"
 msgstr "उस कुंजी समाप्त, रद्द या अमान्य है"
 
-#: backend/services/backup_breakglass.py:250
+#: backend/services/backup_breakglass.py:255
 msgid "That key cannot encrypt (it has no usable encryption key)"
 msgstr ""
 "उस कुंजी को एन्क्रिप्ट नहीं किया जा सकता (उसके पास कोई उपयोगी एन्क्रिप्शन कुंजी नहीं है)"
 
-#: backend/services/backup_breakglass.py:267
+#: backend/services/backup_breakglass.py:272
 #, python-format
 msgid "Say why the keys are exported, in %(min)d to %(max)d characters"
 msgstr "%(min)d से %(max)d वर्णों में कुंजियों के निर्यात का कारण बताएं"
 
-#: backend/services/backup_breakglass.py:331
-#: backend/services/backup_breakglass.py:352
+#: backend/services/backup_breakglass.py:336
+#: backend/services/backup_breakglass.py:357
 #, python-format
 msgid "OpenBAO does not hold every backup key of %s; nothing was exported"
 msgstr "OpenBAO %s के सभी बैकअप कुंजियों को नहीं रखता है; कुछ भी निर्यात नहीं हुआ"
 
-#: backend/services/backup_breakglass.py:479
+#: backend/services/backup_breakglass.py:485
 msgid "gpg did not seal the key export"
 msgstr "gpg ने कुंजी निर्यात को सील नहीं किया"
 
-#: backend/services/backup_breakglass.py:490
+#: backend/services/backup_breakglass.py:496
 msgid "None of the chosen hosts has encrypted backups"
 msgstr "चुने गए किसी भी होस्ट पर एन्क्रिप्टेड बैकअप नहीं हैं"
 

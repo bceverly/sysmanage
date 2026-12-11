@@ -5645,7 +5645,10 @@
       "writeCache": "Write cache on this host: {{size}}",
       "writeCacheOver": "over the {{budget}} GB budget",
       "encrypted": "Encrypted",
-      "needsServerPolicy": "This host is the SysManage server, backed up as an ordinary host: its database is stopped for each backup, and OpenBAO's unseal key is copied into it. Configure backs it up as the server instead."
+      "needsServerPolicy": "This host is the SysManage server, backed up as an ordinary host: its database is stopped for each backup, and OpenBAO's unseal key is copied into it. Configure backs it up as the server instead.",
+      "encryptedPostQuantum": "Encrypted, post-quantum",
+      "encryptedPostQuantumTip": "New backups are sealed to an ML-KEM-1024 + X448 key, which a quantum computer cannot break.",
+      "encryptedOpenpgpTip": "New backups are sealed to an RSA key. The next key rotation moves them to a post-quantum key once this host, its storage host and restate-proxy all run restate 5.1 or later."
     },
     "coverage": {
       "full": "Full (files and packages)",

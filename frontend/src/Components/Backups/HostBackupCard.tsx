@@ -40,6 +40,7 @@ import {
 import EquipForBackup from './EquipForBackup';
 import AntivirusExclusionNote from './AntivirusExclusionNote';
 import StorageReachNote from './StorageReachNote';
+import EncryptedChip from './EncryptedChip';
 import { VerificationLine } from './VerificationStatus';
 import { LegalHoldButton } from './BackupLegalHolds';
 import { CloneToVmButton } from './CloneToVmDialog';
@@ -123,9 +124,7 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
                     <BackupIcon />
                     <Typography variant="h6" sx={{ flexGrow: 1 }}>{t('backups.card.title', 'Backup')}</Typography>
-                    {data.policy?.encryption && (
-                        <Chip size="small" variant="outlined" label={t('backups.card.encrypted', 'Encrypted')} />
-                    )}
+                    {data.policy?.encryption && <EncryptedChip kind={data.policy.encryption.key_kind} />}
                     <Chip size="small" color={statusColor(data.status)} label={statusLabel(t, data.status)} />
                 </Stack>
                 {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}

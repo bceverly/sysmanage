@@ -14,7 +14,7 @@
 # and requirements.txt):
 #   FastAPI / Starlette / Uvicorn / SQLAlchemy / Alembic / psycopg /
 #   aiohttp / cryptography / bcrypt / argon2-cffi / PyYAML / Pillow /
-#   defusedxml / Jinja2 / orjson / Mako / etc.
+#   defusedxml / Jinja2 / Mako / etc.
 #
 # PostgreSQL 15+ and nginx are runtime deps (matches the RPM spec which
 # pins postgresql-server >= 12 and Requires: nginx).
@@ -41,7 +41,6 @@ depends=(
     'python-jinja'
     'python-mako'
     'python-markupsafe'
-    'python-orjson'
     'python-pillow'
     'python-psutil'
     'python-psycopg'
