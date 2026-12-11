@@ -21,12 +21,15 @@ atomically under a lock so every worker can record.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 from backend.services import post_quantum
+
+logger = logging.getLogger(__name__)
 
 FILE_NAME = "pq-refused.json"
 MAX_ENTRIES = 200
@@ -128,4 +131,4 @@ def clear() -> None:
     try:
         os.remove(path())
     except FileNotFoundError:
-        pass
+        logger.debug("no refused-attempts file to clear at %s", path())

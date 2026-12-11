@@ -287,8 +287,21 @@ def _configure(db, policy, target, host, storage_ready: bool) -> bool:
     return policy.host_acked_version >= 1
 
 
+def _verifying(db, policy) -> bool:
+    """A full-read verification is reading this repository.  Nothing that
+    writes or removes packs runs alongside it: a prune can take the very
+    snapshot being read, and a capture's session competes with it for hours
+    (production 2026-12-07..11: x13s and macbookair verifications ran for
+    days while captures and prunes ran on the same repository)."""
+    return jobs.pending(db, policy.id, verify.VERIFY)
+
+
 def _maybe_capture(db, policy, target, host, now: datetime) -> bool:
     if jobs.pending(db, policy.id, "capture") or not in_window(policy, now):
+        return False
+    if _verifying(db, policy):
+        logger.info("Backup capture for host %s waits: a verification is reading "
+                    "its repository", host.id)  # fmt: skip
         return False
     due = capture_due_at(db, policy)
     if due is not None and due > now:
@@ -402,6 +415,8 @@ def _storage_upkeep(db, policy, target, now: datetime) -> Optional[str]:
         return None
     if any(jobs.pending(db, policy.id, a) for a in jobs.STORAGE_ACTIONS):
         return None  # one storage job per repository at a time
+    if _verifying(db, policy):
+        return None  # never under a verification's read
     # A protect again is outside the capture chain: seal and prune followed
     # the first one already.
     record = {"chain": False} if action == "protect" else None

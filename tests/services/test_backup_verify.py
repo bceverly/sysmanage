@@ -103,6 +103,17 @@ def test_never_beside_a_capture_and_never_before_one(session, sent, loaded_engin
     assert not verify.maybe_verify(session, s.policy, s.host, NOW)
 
 
+def test_never_under_a_storage_job(session, sent, loaded_engine):
+    """A prune or repack removes packs: a full read never starts beside one."""
+    s = _setup(session)
+    _ready(session, s)
+    prune = _run(session, s, "prune", "running", NOW, host=s.nas)
+    assert not verify.maybe_verify(session, s.policy, s.host, NOW)
+    prune.status, prune.finished_at = "ok", NOW
+    session.flush()
+    assert verify.maybe_verify(session, s.policy, s.host, NOW)
+
+
 def test_cadence_and_retry_after_a_failure(session, sent, loaded_engine):
     s = _setup(session)
     _ready(session, s, days=30)

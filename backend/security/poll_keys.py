@@ -94,7 +94,7 @@ def _take_lock(path) -> bool:
         if time.time() - lock.stat().st_mtime > _LOCK_STALE_SECONDS:
             lock.unlink()  # a worker died mid-rotation
     except FileNotFoundError:
-        pass
+        logger.debug("no stale poll-key lock at %s", lock)
     try:
         os.close(os.open(str(lock), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
         return True
@@ -106,7 +106,7 @@ def _release_lock(path) -> None:
     try:
         path.with_name(f"{path.name}.lock").unlink()
     except FileNotFoundError:
-        pass
+        logger.debug("poll-key lock for %s was already gone", path)
 
 
 def keys() -> Dict[str, pq_poll.PollKey]:

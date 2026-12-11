@@ -58,7 +58,8 @@ def test_the_simulated_agent_opens_the_real_channel():
         await sealed.send('{"message_type": "heartbeat"}')
         frame = await to_server.get()
         assert "heartbeat" not in frame
-        assert json.loads(session.open(frame))["message_type"] == "heartbeat"
+        opened = json.loads(session.open(frame))
+        assert opened["message_type"] == "heartbeat"
         # Server -> agent: the agent's frames come out opened.
         await to_agent.put(session.seal('{"command": "x"}'))
         await to_agent.put(None)

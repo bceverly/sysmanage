@@ -11,6 +11,7 @@ TLS, to a websockets server answering with the server's own handshake code.
 # pylint: disable=protected-access,redefined-outer-name
 
 import asyncio
+import contextlib
 import json
 import pathlib
 import ssl
@@ -159,11 +160,10 @@ async def _upstream(server_key, inbox):
         finish, session = handshake.accept(await socket.recv())
         await socket.send(finish)
         await socket.send(session.seal('{"message_type": "command_ack"}'))
-        try:
+        # A tampered frame ends this connection; the test reads inbox.
+        with contextlib.suppress(pq_channel.ChannelError):
             async for frame in socket:
                 inbox.append(session.open(frame))
-        except pq_channel.ChannelError:
-            pass
 
     return await websockets.serve(handler, "127.0.0.1", 0)
 

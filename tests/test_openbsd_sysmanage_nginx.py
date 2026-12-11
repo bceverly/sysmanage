@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess  # nosec B404  # runs the repository's own shell functions
+import sys
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,12 @@ REPO = Path(__file__).resolve().parent.parent
 PQ = REPO / "installer" / "nginx-pq"
 FILES = PQ / "files"
 OPENBSD = REPO / "installer" / "openbsd"
-NEEDS_SH = pytest.mark.skipif(shutil.which("sh") is None, reason="needs a shell")
+# A POSIX shell with stub tools on PATH: not Windows, whose Git sh never finds
+# them (PATH there is ";"-separated; CI windows leg, 2026-12-11).
+NEEDS_SH = pytest.mark.skipif(
+    sys.platform == "win32" or shutil.which("sh") is None,
+    reason="needs a POSIX shell",
+)
 
 
 def _render():

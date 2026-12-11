@@ -761,11 +761,11 @@ async def _serve(options) -> int:
                 getattr(signal, name), stop.set
             )
         except (NotImplementedError, AttributeError):  # Windows: Ctrl-C ends it
-            pass
+            logger.debug("no %s handler on this platform; Ctrl-C ends the relay", name)
     try:
         await asyncio.wait_for(stop.wait(), options.duration or None)
     except asyncio.TimeoutError:
-        pass
+        logger.debug("--duration of %ss elapsed; stopping the relay", options.duration)
     finally:
         # Not ``async with server``: from Python 3.12 its wait_closed() waits
         # for every open connection, and an agent's WebSocket never closes on
@@ -776,7 +776,7 @@ async def _serve(options) -> int:
         try:
             await asyncio.wait_for(server.wait_closed(), 5)
         except asyncio.TimeoutError:
-            pass
+            logger.debug("relay connections did not close within 5s; exiting anyway")
     ok, reason = verdict.passed()
     relay.event(
         verdict="PASS" if ok else "FAIL",

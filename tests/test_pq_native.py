@@ -138,8 +138,10 @@ def _handshake(agent_modules, server_modules, monkeypatch):
     monkeypatch.setattr(pq_channel, "_pq_modules", lambda: server_modules)
     server_finish, server_session = server.accept(finish)
     client_session = client.complete(server_finish)
-    assert server_session.open(client_session.seal("up")) == "up"
-    assert client_session.open(server_session.seal("down")) == "down"
+    upward = server_session.open(client_session.seal("up"))
+    assert upward == "up"
+    downward = client_session.open(server_session.seal("down"))
+    assert downward == "down"
 
 
 @pytest.mark.parametrize(

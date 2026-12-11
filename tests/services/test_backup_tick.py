@@ -415,3 +415,19 @@ def test_a_moved_host_gets_its_storage_jobs_re_sent(session, sent):
     assert s.policy.config_version == version + 1
     storage = [p for _h, c, p in sent if p.get("role") == "storage"]
     assert storage[-1]["target"]["client_address"] == "192.168.4.200"
+
+
+def test_a_verification_holds_captures_and_storage_jobs(session, sent):
+    """Production, 2026-12-07..11: a days-long full read ran while captures
+    and prunes ran on the same repository; nothing that writes or removes
+    packs runs while one reads it."""
+    s = _setup(session)
+    _finish(session, s.policy, s.host.id, "capture", at=NOW - timedelta(days=2))
+    verify_run = _finish(session, s.policy, s.host.id, "verify", "running", at=NOW)
+    verify_run.finished_at = None
+    later = NOW + timedelta(hours=1)
+    tick.reconcile(session, later)
+    assert not [a for a in _actions(sent) if a[1] in ("capture", "prune", "seal")]
+    verify_run.status, verify_run.finished_at = "ok", later
+    tick.reconcile(session, later)
+    assert [a for a in _actions(sent) if a[1] in ("capture", "prune", "seal")]

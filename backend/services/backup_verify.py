@@ -208,6 +208,9 @@ def due(db: Session, policy: models.BackupPolicy, now: datetime) -> bool:
         return False
     if jobs.pending(db, policy.id, VERIFY) or jobs.pending(db, policy.id, "capture"):
         return False
+    # Nor under a storage job: a prune or repack removes packs mid-read.
+    if any(jobs.pending(db, policy.id, a) for a in jobs.STORAGE_ACTIONS):
+        return False
     latest = jobs.latest_run(db, policy.id, VERIFY)
     if latest is not None and latest.status not in GOOD:
         wait = BUSY_RETRY if latest.status == "busy" else FAILED_RETRY
