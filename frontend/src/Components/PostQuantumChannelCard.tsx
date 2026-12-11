@@ -5,7 +5,8 @@
 // The post-quantum channel inside the agent connection (28.23): the key
 // agents pin (shown so an operator can compare it with what an agent logged,
 // or configure it on agents up front), which hosts use the channel, and the
-// switch that refuses agents without it.
+// switch that requires it.  Required, an agent without it is not cut off: it
+// is sent only the agent update until it is upgraded (pq_upgrade_lane.py).
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -30,6 +31,7 @@ const PostQuantumChannelCard: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [updates, setUpdates] = useState<Record<string, 'sent' | 'failed'>>({});
 
     const load = useCallback(async () => {
         try {
@@ -61,6 +63,18 @@ const PostQuantumChannelCard: React.FC = () => {
         }
     };
 
+    const updateAgents = async (ids: string[]) => {
+        const results = await Promise.all(ids.map(async (id) => {
+            try {
+                await postQuantumService.updateAgent(id);
+                return [id, 'sent'] as const;
+            } catch {
+                return [id, 'failed'] as const;
+            }
+        }));
+        setUpdates((prev) => ({ ...prev, ...Object.fromEntries(results) }));
+    };
+
     if (!data) {
         return error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null;
     }
@@ -70,6 +84,8 @@ const PostQuantumChannelCard: React.FC = () => {
     const authenticated = hosts.channel_authenticated ?? 0;
     const notReady = hosts.channel_not_ready ?? [];
     const canRequire = status.can_change && !!channel?.offered && authenticated > 0;
+    // Required: the hosts that connect without it are in the upgrade lane.
+    const lane = channel?.required ? notReady.filter((row) => row.pq_channel === 'none') : [];
 
     return (
         <Card variant="outlined" sx={{ mb: 2 }} data-testid="post-quantum-channel-card">
@@ -99,7 +115,7 @@ const PostQuantumChannelCard: React.FC = () => {
                 )}
                 <Typography variant="body2" sx={{ mb: 1 }} data-testid="post-quantum-channel-state">
                     {channel?.required
-                        ? t('postQuantum.channel.statusRequired', 'Agents without the post-quantum channel are refused.')
+                        ? t('postQuantum.channel.statusLane', 'The post-quantum channel is required. An agent without it is sent only the agent update, and its reports are not stored, until it is upgraded.')
                         : t('postQuantum.channel.statusAllowed', 'Agents without the post-quantum channel are accepted.')}
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 1 }}>
@@ -112,7 +128,7 @@ const PostQuantumChannelCard: React.FC = () => {
                     <Alert severity="warning" sx={{ my: 1 }} action={(
                         <Button color="inherit" size="small" disabled={saving}
                             onClick={() => void change(() => postQuantumService.requireChannel(true))}>
-                            {t('postQuantum.card.requireAnyway', 'Refuse them anyway')}
+                            {t('postQuantum.channel.requireAnyway', 'Require it anyway')}
                         </Button>
                     )}>
                         {confirm}
@@ -127,7 +143,7 @@ const PostQuantumChannelCard: React.FC = () => {
                     ) : (
                         <Button variant="contained" disabled={saving || !canRequire} data-testid="post-quantum-channel-require"
                             onClick={() => void change(() => postQuantumService.requireChannel(false))}>
-                            {t('postQuantum.channel.require', 'Refuse agents without the channel')}
+                            {t('postQuantum.channel.requireLane', 'Require the post-quantum channel')}
                         </Button>
                     )}
                 </Box>
@@ -142,6 +158,39 @@ const PostQuantumChannelCard: React.FC = () => {
                                         secondary={row.pq_channel === 'none'
                                             ? t('postQuantum.channel.hostNone', 'connected without it (older agent, or no ML-KEM / ML-DSA in its crypto library)')
                                             : t('postQuantum.channel.hostUnknown', 'not connected since this server was upgraded')}
+                                    />
+                                </ListItem>
+                            ))}
+                        </List>
+                    </Box>
+                )}
+                {lane.length > 0 && (
+                    <Box sx={{ mt: 2 }}>
+                        <Alert severity="warning" sx={{ mb: 1 }} data-testid="post-quantum-channel-lane"
+                            action={(
+                                <Button color="inherit" size="small" data-testid="post-quantum-channel-update-all"
+                                    onClick={() => void updateAgents(lane.map((row) => row.id))}>
+                                    {t('postQuantum.channel.updateAll', 'Update all their agents')}
+                                </Button>
+                            )}>
+                            {t('postQuantum.channel.laneIntro', 'These hosts get only the agent update until they connect with the channel. A host whose crypto library has no ML-KEM or ML-DSA (FIPS mode, for example) stays here after the update.')}
+                        </Alert>
+                        <List dense data-testid="post-quantum-channel-lane-hosts">
+                            {lane.map((row) => (
+                                <ListItem key={`${row.tenant_id ?? ''}${row.id}`} disableGutters
+                                    secondaryAction={(
+                                        <Button size="small" disabled={updates[row.id] === 'sent'}
+                                            onClick={() => void updateAgents([row.id])}>
+                                            {t('postQuantum.channel.updateAgent', 'Update agent')}
+                                        </Button>
+                                    )}>
+                                    <ListItemText
+                                        primary={row.fqdn ?? row.id}
+                                        secondary={updates[row.id] === 'sent'
+                                            ? t('postQuantum.channel.updateSent', 'Update sent; it shows here until the agent reconnects with the channel.')
+                                            : updates[row.id] === 'failed'
+                                                ? t('postQuantum.channel.updateFailed', 'Could not send the update (it needs the Update Agent role).')
+                                                : t('postQuantum.channel.hostLane', 'upgrade only: receives nothing but the agent update')}
                                     />
                                 </ListItem>
                             ))}

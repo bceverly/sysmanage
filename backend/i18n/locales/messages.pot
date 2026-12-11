@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-10 11:44-0500\n"
+"POT-Creation-Date: 2026-12-11 08:23-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -118,25 +118,25 @@ msgstr ""
 msgid "The certificate request's signature is not valid"
 msgstr ""
 
-#: backend/security/agent_pq_auth.py:131
+#: backend/security/agent_pq_auth.py:133
 msgid ""
 "This host must prove it holds its post-quantum identity key; its host token "
 "alone is not enough."
 msgstr ""
 
-#: backend/security/agent_pq_auth.py:171
+#: backend/security/agent_pq_auth.py:173
 msgid "Forget the post-quantum identity key a host enrolled."
 msgstr ""
 
-#: backend/security/agent_pq_auth.py:178
+#: backend/security/agent_pq_auth.py:180
 msgid "the host that lost its key: it enrolls a new one when it next connects"
 msgstr ""
 
-#: backend/security/agent_pq_auth.py:183
+#: backend/security/agent_pq_auth.py:185
 msgid "Cleared. The host enrolls its new key when it next connects."
 msgstr ""
 
-#: backend/security/agent_pq_auth.py:185
+#: backend/security/agent_pq_auth.py:187
 msgid "That host has no post-quantum identity key on record."
 msgstr ""
 
@@ -1259,8 +1259,9 @@ msgstr ""
 #: backend/api/post_quantum_settings.py:302
 #, python-format
 msgid ""
-"%d host(s) do not connect through the post-quantum channel yet. Requiring it "
-"now cuts them off until their agents are upgraded by hand."
+"%d host(s) do not connect through the post-quantum channel yet. Once it is "
+"required, they are sent only the agent update and their reports are not "
+"stored until their agents are upgraded."
 msgstr ""
 
 #: backend/api/post_quantum_settings.py:330
@@ -3101,34 +3102,34 @@ msgstr ""
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr ""
 
-#: backend/api/message_handlers_core.py:163
+#: backend/api/message_handlers_core.py:162
 msgid "Agent session refused: it did not prove it is this host"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:177
+#: backend/api/message_handlers_core.py:176
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
 msgstr ""
 
-#: backend/api/message_handlers_core.py:206
+#: backend/api/message_handlers_core.py:205
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:360 backend/api/agent.py:863
+#: backend/api/message_handlers_core.py:359 backend/api/agent.py:863
 msgid "Host registration pending approval"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:474
+#: backend/api/message_handlers_core.py:473
 msgid "Host auto-approved via child host creation"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:598
+#: backend/api/message_handlers_core.py:597
 msgid "Agent registered and connected successfully"
 msgstr ""
 
-#: backend/api/message_handlers_core.py:991
+#: backend/api/message_handlers_core.py:990
 msgid "Failed to process heartbeat"
 msgstr ""
 
@@ -5015,25 +5016,25 @@ msgstr ""
 msgid "Acknowledged the automatic update run on %s"
 msgstr ""
 
-#: backend/api/agent.py:107
+#: backend/api/agent.py:105
 msgid "Rate limit exceeded"
 msgstr ""
 
-#: backend/api/agent.py:146
+#: backend/api/agent.py:144
 #, python-format
 msgid "Agent WebSocket connection attempted without token from %s"
 msgstr ""
 
-#: backend/api/agent.py:154
+#: backend/api/agent.py:152
 msgid "Authentication token required"
 msgstr ""
 
-#: backend/api/agent.py:176
+#: backend/api/agent.py:174
 #, python-format
 msgid "Agent WebSocket authentication failed from %s"
 msgstr ""
 
-#: backend/api/agent.py:183
+#: backend/api/agent.py:181
 #, python-format
 msgid "Authentication failed: %s"
 msgstr ""

@@ -21,7 +21,7 @@ const i18n = vi.hoisted(() => {
 vi.mock('react-i18next', () => ({ useTranslation: () => i18n }));
 
 const service = vi.hoisted(() => ({
-    get: vi.fn(), requireChannel: vi.fn(), allowWithoutChannel: vi.fn(),
+    get: vi.fn(), requireChannel: vi.fn(), allowWithoutChannel: vi.fn(), updateAgent: vi.fn(),
 }));
 vi.mock('../../Services/postQuantum', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../Services/postQuantum')>()),
@@ -73,7 +73,7 @@ describe('PostQuantumChannelCard', () => {
         expect(screen.getByTestId('post-quantum-channel-require')).toBeDisabled();
     });
 
-    it('lists hosts without the channel and asks before cutting them off', async () => {
+    it('lists hosts without the channel and asks before requiring it', async () => {
         service.get.mockResolvedValue(view(status({}, {
             channel_none: 1,
             channel_not_ready: [{ id: 'h1', fqdn: 'old.lab', tls_status: 'post_quantum', pq_channel: 'none' }],
@@ -85,10 +85,40 @@ describe('PostQuantumChannelCard', () => {
         expect(await screen.findByText('old.lab')).toBeInTheDocument();
         fireEvent.click(screen.getByTestId('post-quantum-channel-require'));
         expect(await screen.findByText('1 host(s) do not connect')).toBeInTheDocument();
-        fireEvent.click(screen.getByText('Refuse them anyway'));
+        fireEvent.click(screen.getByText('Require it anyway'));
         await waitFor(() => expect(service.requireChannel).toHaveBeenLastCalledWith(true));
         expect(await screen.findByTestId('post-quantum-channel-state'))
-            .toHaveTextContent('Agents without the post-quantum channel are refused.');
+            .toHaveTextContent('An agent without it is sent only the agent update');
+    });
+
+    it('once required, lists the upgrade lane and sends its agents the update', async () => {
+        const lane = [
+            { id: 'h1', fqdn: 'old.lab', tls_status: 'post_quantum' as const, pq_channel: 'none' as const },
+            { id: 'h2', fqdn: 'older.lab', tls_status: 'classical' as const, pq_channel: 'none' as const },
+        ];
+        service.get.mockResolvedValue(view(status({ required: true }, {
+            channel_none: 2, channel_not_ready: lane,
+        })));
+        service.updateAgent.mockImplementation(async (id: string) => {
+            if (id === 'h2') throw new Error('403');
+        });
+        render(<PostQuantumChannelCard />);
+        expect(await screen.findByTestId('post-quantum-channel-lane')).toBeInTheDocument();
+        expect(screen.getAllByText('upgrade only: receives nothing but the agent update')).toHaveLength(2);
+        fireEvent.click(screen.getByTestId('post-quantum-channel-update-all'));
+        await waitFor(() => expect(service.updateAgent).toHaveBeenCalledTimes(2));
+        expect(await screen.findByText(/Update sent/)).toBeInTheDocument();
+        expect(screen.getByText(/Could not send the update/)).toBeInTheDocument();
+    });
+
+    it('shows no lane while the channel is optional', async () => {
+        service.get.mockResolvedValue(view(status({}, {
+            channel_none: 1,
+            channel_not_ready: [{ id: 'h1', fqdn: 'old.lab', tls_status: 'post_quantum', pq_channel: 'none' }],
+        })));
+        render(<PostQuantumChannelCard />);
+        expect(await screen.findByText('old.lab')).toBeInTheDocument();
+        expect(screen.queryByTestId('post-quantum-channel-lane')).not.toBeInTheDocument();
     });
 
     it('lets an administrator accept agents without it again', async () => {

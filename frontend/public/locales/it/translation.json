@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Riparazione del gestore dei pacchetti avviata su {{count}} host.",
     "lostInAgentUpgrade": "Perduto durante l'aggiornamento dell'agente",
     "lostInAgentUpgradeTip": "Questo host si è spento durante l'aggiornamento del proprio pacchetto dell'agente. Apri l'host per i comandi che lo riparano manualmente.",
-    "confirmRebootSelected": "Riavviare {{n}} host? Ognuno resta irraggiungibile per qualche minuto."
+    "confirmRebootSelected": "Riavviare {{n}} host? Ognuno resta irraggiungibile per qualche minuto.",
+    "agentChannel": {
+      "column": "Canale dell'agente",
+      "authenticated": "Post-quantistico",
+      "authenticatedTip": "L'agente di questo host si connette tramite il canale post-quantistico: un intermediario con un certificato TLS contraffatto non può né leggere i suoi comandi né inviarne di propri.",
+      "none": "Nessuno",
+      "noneTip": "L'agente di questo host si connette senza il canale post-quantistico: l'agente è troppo vecchio, oppure la sua libreria crittografica non ha ML-KEM o ML-DSA. Con il canale obbligatorio, riceve solo l'aggiornamento dell'agente.",
+      "unknown": "Sconosciuto",
+      "unknownTip": "Non connesso dall'aggiornamento di questo server."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Mostra host",
       "refusedAction": "Esamina",
       "refusedTitle": "Alcune connessioni classiche sono state rifiutate",
-      "refusedText": "Alcuni agenti hanno tentato di connettersi con uno scambio di chiavi classico e sono stati rifiutati: {{refused}} negli ultimi 7 giorni. Esaminarli: uno che non si riconosce potrebbe essere una minaccia."
+      "refusedText": "Alcuni agenti hanno tentato di connettersi con uno scambio di chiavi classico e sono stati rifiutati: {{refused}} negli ultimi 7 giorni. Esaminarli: uno che non si riconosce potrebbe essere una minaccia.",
+      "laneAction": "Aggiorna i loro agenti",
+      "laneTitle": "Host in attesa di un aggiornamento dell'agente",
+      "laneText": "Il canale post-quantistico è obbligatorio e {{count}} host si connettono senza di esso. Ricevono solo l'aggiornamento dell'agente e i loro report non vengono salvati finché i loro agenti non vengono aggiornati.",
+      "laneText_one": "Il canale post-quantistico è obbligatorio e {{count}} host si connette senza di esso. Riceve solo l'aggiornamento dell'agente e i suoi report non vengono salvati finché il suo agente non viene aggiornato.",
+      "laneText_other": "Il canale post-quantistico è obbligatorio e {{count}} host si connettono senza di esso. Ricevono solo l'aggiornamento dell'agente e i loro report non vengono salvati finché i loro agenti non vengono aggiornati."
     },
     "card": {
       "adminOnly": "Solo un amministratore può modificare questa impostazione.",
@@ -7350,11 +7364,18 @@
       "intro": "All'interno di ogni connessione dell'agente, l'agente e questo server eseguono un secondo scambio di chiavi autenticato con la chiave ML-DSA di questo server, quindi cifrano ogni messaggio con essa. Un intermediario con un certificato TLS contraffatto non può così né leggere i comandi né inviarne di propri.",
       "loadError": "Impossibile caricare le impostazioni del canale post-quantistico.",
       "notReady": "Senza il canale post-quantistico:",
-      "require": "Rifiuta gli agenti senza il canale",
       "statusAllowed": "Gli agenti senza il canale post-quantistico vengono accettati.",
-      "statusRequired": "Gli agenti senza il canale post-quantistico vengono rifiutati.",
       "title": "Canale post-quantistico degli agenti",
-      "unavailable": "Questo server non può eseguire il canale post-quantistico: la sua libreria crittografica non dispone di ML-KEM o di ML-DSA, oppure manca la sua chiave di identità ML-DSA. Gli agenti si connettono senza di esso."
+      "unavailable": "Questo server non può eseguire il canale post-quantistico: la sua libreria crittografica non dispone di ML-KEM o di ML-DSA, oppure manca la sua chiave di identità ML-DSA. Gli agenti si connettono senza di esso.",
+      "statusLane": "Il canale post-quantistico è obbligatorio. Un agente senza di esso riceve solo l'aggiornamento dell'agente e i suoi report non vengono salvati finché non viene aggiornato.",
+      "requireAnyway": "Richiedilo comunque",
+      "requireLane": "Richiedi il canale post-quantistico",
+      "updateAll": "Aggiorna tutti i loro agenti",
+      "laneIntro": "Questi host ricevono solo l'aggiornamento dell'agente finché non si connettono con il canale. Un host la cui libreria crittografica non ha ML-KEM o ML-DSA (in modalità FIPS, per esempio) resta qui dopo l'aggiornamento.",
+      "updateAgent": "Aggiorna agente",
+      "updateSent": "Aggiornamento inviato; resta qui finché l'agente non si riconnette con il canale.",
+      "updateFailed": "Impossibile inviare l'aggiornamento (serve il ruolo Update Agent).",
+      "hostLane": "solo aggiornamento: riceve soltanto l'aggiornamento dell'agente"
     },
     "browserPage": {
       "title": "Il tuo browser non può connettersi a questo server",

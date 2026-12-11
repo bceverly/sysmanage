@@ -136,6 +136,8 @@ type SysManageHost = {
     // Post-quantum (28.18): the key exchange the agent's connection negotiated.
     tls_status?: 'post_quantum' | 'classical' | 'unknown';
     tls_group?: string | null;
+    // The post-quantum agent channel as the server observed it (28.23).
+    pq_channel?: 'authenticated' | 'none' | null;
     tls_library?: string | null;
     // Phase 19 agent capability advertisement.  `limited` is THREE-valued:
     // null means the agent never advertised, which is not the same as full.

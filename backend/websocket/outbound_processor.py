@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from backend.startup.leadership import multi_process
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import pq_upgrade_lane
 from backend.websocket.queue_manager import (
     QueueDirection,
     QueueStatus,
@@ -187,6 +188,9 @@ async def _send_to_host(db, host_id, now, deadline, seen) -> int:
             _defer(gated, now, f"Automatic update held by the window for {host.fqdn}")
     held = {id(m) for m in gated}
     messages = [m for m in messages if id(m) not in held]
+    # Without the post-quantum channel while it is required, only the agent
+    # update goes out; the rest waits for the upgraded agent (pq_upgrade_lane).
+    messages = pq_upgrade_lane.hold(host, messages, now)
     # Commit the deferrals before any send awaits: an uncommitted row update
     # is a row lock, and nothing may hold one across an ``await`` (see
     # ``process_outbound_message``).

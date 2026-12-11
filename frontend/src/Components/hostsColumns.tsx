@@ -61,6 +61,22 @@ export function keyExchangeStatus(t: TFunction, status: string | undefined):
     }
 }
 
+/** pq_channel from GET /hosts (28.23) -> label, tooltip and color. */
+export function agentChannelStatus(t: TFunction, value: string | null | undefined):
+    { label: string; tip: string; color: ChipColor } {
+    switch (value) {
+        case 'authenticated':
+            return { label: t('hosts.agentChannel.authenticated', 'Post-quantum'),
+                tip: t('hosts.agentChannel.authenticatedTip', "This host's agent connects through the post-quantum channel: a middleman with a forged TLS certificate can neither read its commands nor send its own."), color: 'success' };
+        case 'none':
+            return { label: t('hosts.agentChannel.none', 'None'),
+                tip: t('hosts.agentChannel.noneTip', "This host's agent connects without the post-quantum channel: its agent is too old, or its crypto library has no ML-KEM or ML-DSA. With the channel required, it receives only the agent update."), color: 'warning' };
+        default:
+            return { label: t('hosts.agentChannel.unknown', 'Unknown'),
+                tip: t('hosts.agentChannel.unknownTip', 'Not connected since this server was upgraded.'), color: 'default' };
+    }
+}
+
 /** The up/down chip.  A host lost during its own agent upgrade (2026-11-15)
  *  says so instead of a bare "down": nothing on the server can bring it back. */
 function statusChip(t: TFunction, row: SysManageHost, displayStatus: string, diffMinutes: number) {
@@ -331,6 +347,22 @@ export function buildHostColumns({
                     <Chip label={status.label} title={detail ? `${status.tip} (${detail})` : status.tip}
                         color={status.color} size="small" variant="outlined"
                         data-testid="key-exchange-chip" />
+                );
+            }
+        },
+        {
+            field: 'pq_channel',
+            headerName: t('hosts.agentChannel.column', 'Agent channel'),
+            width: 130,
+            renderCell: (params) => {
+                if (params.row.approval_status !== 'approved') {
+                    return null;
+                }
+                const status = agentChannelStatus(t, params.value as string | null);
+                return (
+                    <Chip label={status.label} title={status.tip}
+                        color={status.color} size="small" variant="outlined"
+                        data-testid="agent-channel-chip" />
                 );
             }
         },

@@ -42,3 +42,36 @@ describe('Key exchange column', () => {
     expect(screen.queryByTestId('key-exchange-chip')).toBeNull();
   });
 });
+
+// 28.23: the agent channel beside it, so the upgrade lane is visible per host.
+const channelCell = (row: Partial<SysManageHost>) => {
+  const columns = buildHostColumns({
+    t, navigate: vi.fn(), canViewHostDetails: true, tableData: [], hasHealthData: false,
+  } as unknown as Parameters<typeof buildHostColumns>[0]);
+  const column = columns.find(c => c.field === 'pq_channel')!;
+  return render(<>{column.renderCell?.({ row, value: row.pq_channel } as unknown as GridRenderCellParams)}</>);
+};
+
+describe('Agent channel column', () => {
+  it('marks an agent on the post-quantum channel', () => {
+    channelCell({ approval_status: 'approved', pq_channel: 'authenticated' });
+    expect(screen.getByTestId('agent-channel-chip')).toHaveTextContent('Post-quantum');
+  });
+
+  it('marks an agent without it and says what that means once required', () => {
+    channelCell({ approval_status: 'approved', pq_channel: 'none' });
+    const chip = screen.getByTestId('agent-channel-chip');
+    expect(chip).toHaveTextContent('None');
+    expect(chip.getAttribute('title')).toContain('receives only the agent update');
+  });
+
+  it('says unknown before the agent has connected to this server', () => {
+    channelCell({ approval_status: 'approved', pq_channel: null });
+    expect(screen.getByTestId('agent-channel-chip')).toHaveTextContent('Unknown');
+  });
+
+  it('shows nothing for a host not yet approved', () => {
+    channelCell({ approval_status: 'pending', pq_channel: 'none' });
+    expect(screen.queryByTestId('agent-channel-chip')).toBeNull();
+  });
+});

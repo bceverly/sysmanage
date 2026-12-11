@@ -127,6 +127,12 @@ export const postQuantumService = {
     return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/allow-channel`));
   },
 
+  /** Send a host's agent the update (the one command the upgrade lane
+   *  carries to a host without the channel).  Needs the Update Agent role. */
+  async updateAgent(hostId: string): Promise<void> {
+    await axiosInstance.post(`/api/v1/host/update-agent/${hostId}`);
+  },
+
   /** Forget the recorded refused connections (administrators only). */
   async clearRefused(): Promise<PostQuantumView> {
     return view(await axiosInstance.post<PostQuantumStatus>(`${PATH}/refused/clear`));

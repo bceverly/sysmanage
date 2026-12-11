@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Package manager repair started on {{count}} host(s).",
     "lostInAgentUpgrade": "Lost during agent upgrade",
     "lostInAgentUpgradeTip": "This host went down while it was upgrading its own agent package. Open the host for the commands that repair it by hand.",
-    "confirmRebootSelected": "Reboot {{n}} host(s)? Each is unavailable for a few minutes."
+    "confirmRebootSelected": "Reboot {{n}} host(s)? Each is unavailable for a few minutes.",
+    "agentChannel": {
+      "column": "Agent channel",
+      "authenticated": "Post-quantum",
+      "authenticatedTip": "This host's agent connects through the post-quantum channel: a middleman with a forged TLS certificate can neither read its commands nor send its own.",
+      "none": "None",
+      "noneTip": "This host's agent connects without the post-quantum channel: its agent is too old, or its crypto library has no ML-KEM or ML-DSA. With the channel required, it receives only the agent update.",
+      "unknown": "Unknown",
+      "unknownTip": "Not connected since this server was upgraded."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Show hosts",
       "refusedAction": "Review",
       "refusedTitle": "Classical connections were refused",
-      "refusedText": "Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat."
+      "refusedText": "Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.",
+      "laneAction": "Update their agents",
+      "laneTitle": "Hosts waiting for an agent update",
+      "laneText": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded.",
+      "laneText_one": "The post-quantum channel is required, and {{count}} host connects without it. It is sent only the agent update, and its reports are not stored, until its agent is upgraded.",
+      "laneText_other": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded."
     },
     "card": {
       "adminOnly": "Only an administrator can change this setting.",
@@ -7350,11 +7364,18 @@
       "intro": "Inside every agent connection, the agent and this server run a second key exchange that is authenticated with this server's ML-DSA key, and then encrypt every message with it. A middleman with a forged TLS certificate can then neither read commands nor send its own.",
       "loadError": "Could not load the post-quantum channel settings.",
       "notReady": "Without the post-quantum channel:",
-      "require": "Refuse agents without the channel",
       "statusAllowed": "Agents without the post-quantum channel are accepted.",
-      "statusRequired": "Agents without the post-quantum channel are refused.",
       "title": "Post-quantum agent channel",
-      "unavailable": "This server cannot run the post-quantum channel: its crypto library has no ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents connect without it."
+      "unavailable": "This server cannot run the post-quantum channel: its crypto library has no ML-KEM or ML-DSA, or its ML-DSA identity key is missing. Agents connect without it.",
+      "statusLane": "The post-quantum channel is required. An agent without it is sent only the agent update, and its reports are not stored, until it is upgraded.",
+      "requireAnyway": "Require it anyway",
+      "requireLane": "Require the post-quantum channel",
+      "updateAll": "Update all their agents",
+      "laneIntro": "These hosts get only the agent update until they connect with the channel. A host whose crypto library has no ML-KEM or ML-DSA (FIPS mode, for example) stays here after the update.",
+      "updateAgent": "Update agent",
+      "updateSent": "Update sent; it shows here until the agent reconnects with the channel.",
+      "updateFailed": "Could not send the update (it needs the Update Agent role).",
+      "hostLane": "upgrade only: receives nothing but the agent update"
     },
     "browserPage": {
       "title": "Your browser cannot connect to this server",

@@ -310,11 +310,17 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
             assert refused.value.status_code == 426
 
 
-def test_registration_and_auth_refuse_plain_calls_once_required():
-    with patch.object(agent_poll.pq_link, "required", return_value=True):
-        with pytest.raises(agent_poll_sealed.HTTPException) as refused:
-            asyncio.run(agent_poll_sealed.agent.authenticate_agent(MagicMock()))
-        assert refused.value.status_code == 426
+def test_registration_refuses_plain_calls_once_required_but_auth_serves_the_lane():
+    """A plain /agent/auth still gets a token (the upgrade lane needs one) but
+    never enrolls a post-quantum key: a middleman could offer its own."""
+    with patch.object(agent_poll.pq_link, "required", return_value=True), patch.object(
+        agent_poll_sealed.agent.agent_pq_auth, "issue", return_value={"ok": 1}
+    ) as issue:
+        request = MagicMock()
+        assert asyncio.run(agent_poll_sealed.agent.authenticate_agent(request)) == {
+            "ok": 1
+        }
+        assert issue.call_args.kwargs == {"enroll": False}
         with pytest.raises(agent_poll_sealed.HTTPException) as refused:
             agent_poll_sealed.host.register_host(
                 agent_poll_sealed.host.HostRegistration.model_construct()

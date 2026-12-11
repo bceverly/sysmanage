@@ -26,7 +26,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
-from backend.api.agent_poll import refuse_plain_if_required
 from backend.api.handlers import handle_os_version_update  # re-export for tests
 from backend.api.message_handlers import (
     handle_command_acknowledgment,
@@ -50,7 +49,7 @@ from backend.utils.async_bridge import run_to_completion
 from backend.utils.verbosity_logger import get_logger, sanitize_log
 from backend.websocket import admission
 from backend.websocket import delivery_confirmation as delivery
-from backend.websocket import pq_link
+from backend.websocket import pq_link, pq_upgrade_lane
 from backend.websocket.connection_manager import connection_manager
 from backend.websocket.messages import ErrorMessage, MessageType, create_message
 
@@ -73,11 +72,10 @@ public_router = APIRouter()  # For public endpoints (no prefix)
 
 @public_router.post("/agent/auth")
 async def authenticate_agent(request: Request):
-    """Connection token for an agent's WebSocket or polls.  Agents that can
-    seal send this inside the post-quantum seal (agent_poll_sealed)."""
-    refuse_plain_if_required()
+    """Connection token (sealed by agents that can, agent_poll_sealed).  Plain
+    even with the channel required: the upgrade lane needs one (pq_upgrade_lane)."""
     return await run_in_threadpool(
-        agent_pq_auth.issue, issue_connection_token, request, request.headers
+        agent_pq_auth.issue_plain, issue_connection_token, request
     )
 
 
@@ -364,8 +362,10 @@ async def _process_websocket_message(
     """Process a single WebSocket message from the agent."""
     try:
         raw_message = json.loads(data)
-        if await session_binding.refuse_unbound(raw_message, connection):
-            return  # speaking as a key-enrolled host its token was not issued to
+        if await session_binding.refuse_unbound(
+            raw_message, connection
+        ) or await pq_upgrade_lane.refuse(raw_message, connection):
+            return  # another host's key, or a report from the upgrade lane
 
         # Validate message integrity and structure
         is_valid, validation_error = websocket_security.validate_message_integrity(

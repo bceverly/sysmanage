@@ -136,3 +136,17 @@ def test_forget_lets_a_host_enroll_again(make, capsys):
     new = _key()
     assert agent_pq_auth.check(_headers(new)) is None
     assert _stored(make) == _headers(new)["x-agent-pq-key"]
+
+
+def test_the_upgrade_lane_never_enrolls_a_key(make):
+    """A plain /agent/auth while the channel is required (enroll=False): a
+    middleman could offer its own key, so nothing is recorded -- but an
+    enrolled host still has to prove its key there."""
+    key = _key()
+    assert agent_pq_auth.check(_headers(key), enroll=False) is None
+    assert _stored(make) is None
+    agent_pq_auth.check(_headers(key))
+    refusal = agent_pq_auth.check(
+        {"x-host-id": HOST, "x-host-token": TOKEN}, enroll=False
+    )
+    assert refusal.status_code == 403

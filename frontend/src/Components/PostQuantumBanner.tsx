@@ -8,7 +8,9 @@
 // connect.  Once every counted host is post-quantum, an administrator is told
 // everything looks good and taken to the setting that refuses classical
 // connections.  Nothing shows once they are refused, before any host counts,
-// or when the answer is not known (signed out, an older server).
+// or when the answer is not known (signed out, an older server).  With the
+// post-quantum channel required (28.23), hosts without it are counted as
+// waiting for their agent update (the upgrade lane), never as cut off.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -19,14 +21,23 @@ import { PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
 export const POST_QUANTUM_SETTING = '/settings#configuration';
 const HEIGHT_VAR = '--post-quantum-banner-height';
 
-type BannerKind = 'refused' | 'server' | 'classical' | 'ready' | null;
+type BannerKind = 'refused' | 'lane' | 'server' | 'classical' | 'ready' | null;
+
+/** The banners no sysmanage.yaml setting hides: classical agents refused,
+ *  then hosts in the upgrade lane (the channel required, 28.23: they receive
+ *  only the agent update).  ``undefined`` when neither applies. */
+function alwaysShown(status: PostQuantumStatus): BannerKind | undefined {
+    const lane = status.channel?.required ? (status.hosts.channel_none ?? 0) : 0;
+    if (status.required && (status.refused ?? []).length > 0) return 'refused';
+    if (lane > 0) return 'lane';
+    return status.required ? null : undefined;
+}
 
 /** Which banner, if any, a status calls for. */
 export function bannerKind(status: PostQuantumStatus | null): BannerKind {
     if (!status) return null;
-    // Agents refused for classical key exchange: an error, always shown (the
-    // sysmanage.yaml setting hides only the migration banner below).
-    if (status.required) return (status.refused ?? []).length > 0 ? 'refused' : null;
+    const shown = alwaysShown(status);
+    if (shown !== undefined) return shown;
     // sysmanage.yaml's security.post_quantum_banner: false (no UI switch).
     if (status.banner === false) return null;
     const { post_quantum: pq, classical, unknown } = status.hosts;
@@ -120,6 +131,21 @@ const PostQuantumBanner: React.FC = () => {
                 >
                     <AlertTitle>{t('postQuantum.banner.refusedTitle', 'Classical connections were refused')}</AlertTitle>
                     {t('postQuantum.banner.refusedText', 'Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.', { refused: (status.refused ?? []).length })}
+                </Alert>
+            )}
+            {kind === 'lane' && (
+                <Alert
+                    severity="warning"
+                    variant="filled"
+                    sx={{ borderRadius: 0 }}
+                    action={(
+                        <Button color="inherit" variant="outlined" size="small" onClick={() => navigate(POST_QUANTUM_SETTING)}>
+                            {t('postQuantum.banner.laneAction', 'Update their agents')}
+                        </Button>
+                    )}
+                >
+                    <AlertTitle>{t('postQuantum.banner.laneTitle', 'Hosts waiting for an agent update')}</AlertTitle>
+                    {t('postQuantum.banner.laneText', 'The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded.', { count: status.hosts.channel_none ?? 0 })}
                 </Alert>
             )}
             {kind === 'server' && (

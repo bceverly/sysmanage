@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Réparation du gestionnaire de paquets lancée sur {{count}} hôte(s).",
     "lostInAgentUpgrade": "Perdu pendant la mise à niveau de l'agent",
     "lostInAgentUpgradeTip": "Cet hôte est tombé pendant la mise à niveau de son propre paquet d'agent. Ouvrez l'hôte pour voir les commandes qui le réparent manuellement.",
-    "confirmRebootSelected": "Redémarrer {{n}} hôte(s) ? Chacun est indisponible pendant quelques minutes."
+    "confirmRebootSelected": "Redémarrer {{n}} hôte(s) ? Chacun est indisponible pendant quelques minutes.",
+    "agentChannel": {
+      "column": "Canal de l'agent",
+      "authenticated": "Post-quantique",
+      "authenticatedTip": "L'agent de cet hôte se connecte par le canal post-quantique : un intermédiaire muni d'un certificat TLS falsifié ne peut ni lire ses commandes ni envoyer les siennes.",
+      "none": "Aucun",
+      "noneTip": "L'agent de cet hôte se connecte sans le canal post-quantique : son agent est trop ancien, ou sa bibliothèque cryptographique n'a ni ML-KEM ni ML-DSA. Lorsque le canal est obligatoire, il ne reçoit que la mise à jour de l'agent.",
+      "unknown": "Inconnu",
+      "unknownTip": "Pas connecté depuis la mise à niveau de ce serveur."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Afficher les hôtes",
       "refusedAction": "Examiner",
       "refusedTitle": "Des connexions classiques ont été refusées",
-      "refusedText": "Des agents ont tenté de se connecter avec un échange de clés classique et ont été refusés : {{refused}} au cours des 7 derniers jours. Examinez-les : un agent que vous ne reconnaissez pas peut être une menace."
+      "refusedText": "Des agents ont tenté de se connecter avec un échange de clés classique et ont été refusés : {{refused}} au cours des 7 derniers jours. Examinez-les : un agent que vous ne reconnaissez pas peut être une menace.",
+      "laneAction": "Mettre à jour leurs agents",
+      "laneTitle": "Hôtes en attente d'une mise à jour de l'agent",
+      "laneText": "Le canal post-quantique est obligatoire, et {{count}} hôtes se connectent sans lui. Ils ne reçoivent que la mise à jour de l'agent, et leurs rapports ne sont pas enregistrés tant que leurs agents ne sont pas mis à niveau.",
+      "laneText_one": "Le canal post-quantique est obligatoire, et {{count}} hôte se connecte sans lui. Il ne reçoit que la mise à jour de l'agent, et ses rapports ne sont pas enregistrés tant que son agent n'est pas mis à niveau.",
+      "laneText_other": "Le canal post-quantique est obligatoire, et {{count}} hôtes se connectent sans lui. Ils ne reçoivent que la mise à jour de l'agent, et leurs rapports ne sont pas enregistrés tant que leurs agents ne sont pas mis à niveau."
     },
     "card": {
       "adminOnly": "Seul un administrateur peut modifier ce paramètre.",
@@ -7350,11 +7364,18 @@
       "intro": "Dans chaque connexion d'agent, l'agent et ce serveur effectuent un second échange de clés, authentifié par la clé ML-DSA de ce serveur, puis chiffrent chaque message avec celle-ci. Un intermédiaire muni d'un certificat TLS falsifié ne peut alors ni lire les commandes ni envoyer les siennes.",
       "loadError": "Impossible de charger les paramètres du canal post-quantique.",
       "notReady": "Sans le canal post-quantique :",
-      "require": "Refuser les agents sans le canal",
       "statusAllowed": "Les agents sans le canal post-quantique sont acceptés.",
-      "statusRequired": "Les agents sans le canal post-quantique sont refusés.",
       "title": "Canal post-quantique des agents",
-      "unavailable": "Ce serveur ne peut pas exécuter le canal post-quantique : sa bibliothèque cryptographique ne dispose pas de ML-KEM ou de ML-DSA, ou sa clé d'identité ML-DSA est absente. Les agents se connectent sans lui."
+      "unavailable": "Ce serveur ne peut pas exécuter le canal post-quantique : sa bibliothèque cryptographique ne dispose pas de ML-KEM ou de ML-DSA, ou sa clé d'identité ML-DSA est absente. Les agents se connectent sans lui.",
+      "statusLane": "Le canal post-quantique est obligatoire. Un agent qui ne l'utilise pas reçoit uniquement la mise à jour de l'agent, et ses rapports ne sont pas enregistrés tant qu'il n'est pas mis à niveau.",
+      "requireAnyway": "L'exiger quand même",
+      "requireLane": "Exiger le canal post-quantique",
+      "updateAll": "Mettre à jour tous leurs agents",
+      "laneIntro": "Ces hôtes ne reçoivent que la mise à jour de l'agent jusqu'à ce qu'ils se connectent avec le canal. Un hôte dont la bibliothèque cryptographique n'a ni ML-KEM ni ML-DSA (en mode FIPS, par exemple) reste ici après la mise à jour.",
+      "updateAgent": "Mettre à jour l'agent",
+      "updateSent": "Mise à jour envoyée ; l'hôte reste affiché ici jusqu'à ce que l'agent se reconnecte avec le canal.",
+      "updateFailed": "Impossible d'envoyer la mise à jour (le rôle Update Agent est nécessaire).",
+      "hostLane": "mise à niveau uniquement : ne reçoit que la mise à jour de l'agent"
     },
     "browserPage": {
       "title": "Votre navigateur ne peut pas se connecter à ce serveur",

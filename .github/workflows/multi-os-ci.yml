@@ -136,6 +136,8 @@ jobs:
         name: sonar-backend-coverage
         path: coverage.xml
         retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
 
   # Multi-OS backend testing with SQLite
   test-backend:
@@ -418,6 +420,8 @@ jobs:
         name: sonar-frontend-coverage
         path: frontend/coverage/lcov.info
         retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
 
     - name: Build frontend
       run: npm run build

@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Reparatur der Paketverwaltung auf {{count}} Host(s) gestartet.",
     "lostInAgentUpgrade": "Verloren während Agent-Upgrade",
     "lostInAgentUpgradeTip": "Dieser Host ist während eines Upgrades seines eigenen Agenten-Pakets ausgefallen. Öffnen Sie den Host für die Befehle, um ihn manuell zu reparieren.",
-    "confirmRebootSelected": "{{n}} Host(s) neu starten? Jeder ist einige Minuten lang nicht erreichbar."
+    "confirmRebootSelected": "{{n}} Host(s) neu starten? Jeder ist einige Minuten lang nicht erreichbar.",
+    "agentChannel": {
+      "column": "Agent-Kanal",
+      "authenticated": "Post-Quanten",
+      "authenticatedTip": "Der Agent dieses Hosts verbindet sich über den Post-Quanten-Kanal: Ein Mittelsmann mit gefälschtem TLS-Zertifikat kann seine Befehle weder lesen noch eigene senden.",
+      "none": "Keiner",
+      "noneTip": "Der Agent dieses Hosts verbindet sich ohne den Post-Quanten-Kanal: Sein Agent ist zu alt, oder seiner Kryptobibliothek fehlt ML-KEM oder ML-DSA. Ist der Kanal erforderlich, erhält er nur das Agent-Update.",
+      "unknown": "Unbekannt",
+      "unknownTip": "Seit dem Upgrade dieses Servers nicht verbunden."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Hosts anzeigen",
       "refusedAction": "Prüfen",
       "refusedTitle": "Klassische Verbindungen wurden abgewiesen",
-      "refusedText": "Agenten haben versucht, sich mit klassischem Schlüsselaustausch zu verbinden, und wurden abgewiesen: {{refused}} in den letzten 7 Tagen. Prüfen Sie sie: Ein Agent, den Sie nicht wiedererkennen, kann eine Bedrohung sein."
+      "refusedText": "Agenten haben versucht, sich mit klassischem Schlüsselaustausch zu verbinden, und wurden abgewiesen: {{refused}} in den letzten 7 Tagen. Prüfen Sie sie: Ein Agent, den Sie nicht wiedererkennen, kann eine Bedrohung sein.",
+      "laneAction": "Ihre Agenten aktualisieren",
+      "laneTitle": "Hosts warten auf ein Agent-Update",
+      "laneText": "Der Post-Quanten-Kanal ist erforderlich, und {{count}} Hosts verbinden sich ohne ihn. Sie erhalten nur das Agent-Update, und ihre Berichte werden nicht gespeichert, bis ihre Agenten aktualisiert sind.",
+      "laneText_one": "Der Post-Quanten-Kanal ist erforderlich, und {{count}} Host verbindet sich ohne ihn. Er erhält nur das Agent-Update, und seine Berichte werden nicht gespeichert, bis sein Agent aktualisiert ist.",
+      "laneText_other": "Der Post-Quanten-Kanal ist erforderlich, und {{count}} Hosts verbinden sich ohne ihn. Sie erhalten nur das Agent-Update, und ihre Berichte werden nicht gespeichert, bis ihre Agenten aktualisiert sind."
     },
     "card": {
       "adminOnly": "Nur ein Administrator kann diese Einstellung ändern.",
@@ -7350,11 +7364,18 @@
       "intro": "In jeder Agentenverbindung führen der Agent und dieser Server einen zweiten Schlüsselaustausch durch, der mit dem ML-DSA-Schlüssel dieses Servers authentifiziert wird, und verschlüsseln anschließend jede Nachricht damit. Ein Mittelsmann mit einem gefälschten TLS-Zertifikat kann dann weder Befehle lesen noch eigene senden.",
       "loadError": "Die Einstellungen des Post-Quanten-Kanals konnten nicht geladen werden.",
       "notReady": "Ohne den Post-Quanten-Kanal:",
-      "require": "Agenten ohne den Kanal abweisen",
       "statusAllowed": "Agenten ohne den Post-Quanten-Kanal werden akzeptiert.",
-      "statusRequired": "Agenten ohne den Post-Quanten-Kanal werden abgewiesen.",
       "title": "Post-Quanten-Agentenkanal",
-      "unavailable": "Dieser Server kann den Post-Quanten-Kanal nicht betreiben: Seiner Kryptobibliothek fehlt ML-KEM oder ML-DSA, oder sein ML-DSA-Identitätsschlüssel ist nicht vorhanden. Agenten verbinden sich ohne ihn."
+      "unavailable": "Dieser Server kann den Post-Quanten-Kanal nicht betreiben: Seiner Kryptobibliothek fehlt ML-KEM oder ML-DSA, oder sein ML-DSA-Identitätsschlüssel ist nicht vorhanden. Agenten verbinden sich ohne ihn.",
+      "statusLane": "Der Post-Quanten-Kanal ist erforderlich. Ein Agent ohne ihn erhält nur das Agent-Update, und seine Berichte werden nicht gespeichert, bis er aktualisiert ist.",
+      "requireAnyway": "Trotzdem verlangen",
+      "requireLane": "Post-Quanten-Kanal verlangen",
+      "updateAll": "Alle ihre Agenten aktualisieren",
+      "laneIntro": "Diese Hosts erhalten nur das Agent-Update, bis sie sich über den Kanal verbinden. Ein Host, dessen Kryptobibliothek kein ML-KEM oder ML-DSA hat (zum Beispiel im FIPS-Modus), bleibt auch nach dem Update hier.",
+      "updateAgent": "Agent aktualisieren",
+      "updateSent": "Update gesendet; der Host wird hier angezeigt, bis sich der Agent über den Kanal neu verbindet.",
+      "updateFailed": "Das Update konnte nicht gesendet werden (dafür ist die Rolle Update Agent nötig).",
+      "hostLane": "nur Upgrade: erhält ausschließlich das Agent-Update"
     },
     "browserPage": {
       "title": "Ihr Browser kann keine Verbindung zu diesem Server herstellen",

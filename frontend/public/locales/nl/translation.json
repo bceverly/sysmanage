@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Herstel van de pakketbeheerder gestart op {{count}} host(s).",
     "lostInAgentUpgrade": "Verloren tijdens agent-upgrade",
     "lostInAgentUpgradeTip": "Deze host is uitgevallen tijdens het upgraden van zijn eigen agentpakket. Open de host voor de opdrachten om hem handmatig te herstellen.",
-    "confirmRebootSelected": "{{n}} host(s) herstarten? Elke host is enkele minuten onbereikbaar."
+    "confirmRebootSelected": "{{n}} host(s) herstarten? Elke host is enkele minuten onbereikbaar.",
+    "agentChannel": {
+      "column": "Agentkanaal",
+      "authenticated": "Post-kwantum",
+      "authenticatedTip": "De agent van deze host verbindt via het post-quantumkanaal: een tussenpersoon met een vervalst TLS-certificaat kan zijn opdrachten niet lezen en geen eigen opdrachten sturen.",
+      "none": "Geen",
+      "noneTip": "De agent van deze host verbindt zonder het post-quantumkanaal: de agent is te oud, of de cryptobibliotheek heeft geen ML-KEM of ML-DSA. Als het kanaal vereist is, krijgt hij alleen de agentupdate.",
+      "unknown": "Onbekend",
+      "unknownTip": "Niet verbonden sinds deze server is bijgewerkt."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Hosts tonen",
       "refusedAction": "Bekijken",
       "refusedTitle": "Klassieke verbindingen zijn geweigerd",
-      "refusedText": "Agents probeerden verbinding te maken met klassieke sleuteluitwisseling en werden geweigerd: {{refused}} in de laatste 7 dagen. Bekijk ze: een agent die u niet herkent, kan een bedreiging zijn."
+      "refusedText": "Agents probeerden verbinding te maken met klassieke sleuteluitwisseling en werden geweigerd: {{refused}} in de laatste 7 dagen. Bekijk ze: een agent die u niet herkent, kan een bedreiging zijn.",
+      "laneAction": "Hun agents bijwerken",
+      "laneTitle": "Hosts die wachten op een agentupdate",
+      "laneText": "Het post-quantumkanaal is vereist, en {{count}} hosts verbinden zonder. Ze krijgen alleen de agentupdate, en hun rapporten worden niet opgeslagen, totdat hun agents zijn bijgewerkt.",
+      "laneText_one": "Het post-quantumkanaal is vereist, en {{count}} host verbindt zonder. Die krijgt alleen de agentupdate, en zijn rapporten worden niet opgeslagen, totdat zijn agent is bijgewerkt.",
+      "laneText_other": "Het post-quantumkanaal is vereist, en {{count}} hosts verbinden zonder. Ze krijgen alleen de agentupdate, en hun rapporten worden niet opgeslagen, totdat hun agents zijn bijgewerkt."
     },
     "card": {
       "adminOnly": "Alleen een beheerder kan deze instelling wijzigen.",
@@ -7350,11 +7364,18 @@
       "intro": "Binnen elke agentverbinding voeren de agent en deze server een tweede sleuteluitwisseling uit die wordt geauthenticeerd met de ML-DSA-sleutel van deze server, en versleutelen ze daarna elk bericht daarmee. Een tussenpersoon met een vervalst TLS-certificaat kan dan geen opdrachten lezen en ook geen eigen opdrachten sturen.",
       "loadError": "Kan de instellingen van het post-kwantumkanaal niet laden.",
       "notReady": "Zonder het post-kwantumkanaal:",
-      "require": "Agents zonder het kanaal weigeren",
       "statusAllowed": "Agents zonder het post-kwantumkanaal worden geaccepteerd.",
-      "statusRequired": "Agents zonder het post-kwantumkanaal worden geweigerd.",
       "title": "Post-kwantumkanaal voor agents",
-      "unavailable": "Deze server kan het post-kwantumkanaal niet uitvoeren: de cryptobibliotheek ervan heeft geen ML-KEM of ML-DSA, of de ML-DSA-identiteitssleutel ontbreekt. Agents maken verbinding zonder dit kanaal."
+      "unavailable": "Deze server kan het post-kwantumkanaal niet uitvoeren: de cryptobibliotheek ervan heeft geen ML-KEM of ML-DSA, of de ML-DSA-identiteitssleutel ontbreekt. Agents maken verbinding zonder dit kanaal.",
+      "statusLane": "Het post-quantumkanaal is vereist. Een agent zonder dit kanaal krijgt alleen de agentupdate, en zijn rapporten worden niet opgeslagen, totdat hij is bijgewerkt.",
+      "requireAnyway": "Toch vereisen",
+      "requireLane": "Post-quantumkanaal vereisen",
+      "updateAll": "Al hun agents bijwerken",
+      "laneIntro": "Deze hosts krijgen alleen de agentupdate totdat ze met het kanaal verbinden. Een host waarvan de cryptobibliotheek geen ML-KEM of ML-DSA heeft (bijvoorbeeld in FIPS-modus), blijft hier na de update.",
+      "updateAgent": "Agent bijwerken",
+      "updateSent": "Update verzonden; de host staat hier totdat de agent opnieuw met het kanaal verbindt.",
+      "updateFailed": "Kon de update niet verzenden (hiervoor is de rol Update Agent nodig).",
+      "hostLane": "alleen upgrade: krijgt niets behalve de agentupdate"
     },
     "browserPage": {
       "title": "Uw browser kan geen verbinding maken met deze server",

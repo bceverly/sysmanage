@@ -141,3 +141,17 @@ def test_a_polled_resend_is_stored_once(session):
         session.flush()
         agent_poll._exchange(session, "h", payload)
     enqueue.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_a_report_from_the_upgrade_lane_is_rejected_not_stored(valid):
+    """28.23: without the channel while it is required, a report is refused
+    (the agent stops resending it) and never reaches the queue."""
+    connection = _Connection()
+    connection.pq_channel = False
+    with patch("backend.websocket.pq_link.required", return_value=True), patch.object(
+        agent_api, "_enqueue_inbound_message"
+    ) as enqueue:
+        await agent_api._process_websocket_message(_raw(), connection, None, "c-1")
+    enqueue.assert_not_called()
+    assert _confirmed(connection) == [{"message_id": "m-1", "status": "rejected"}]

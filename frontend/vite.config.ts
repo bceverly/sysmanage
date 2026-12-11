@@ -311,7 +311,10 @@ export default defineConfig({
     },
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'json-summary', 'html'],
+      // lcov: SonarCloud reads coverage/lcov.info (sonar-project.properties);
+      // without it CI uploaded nothing and the Sonar job could not download
+      // sonar-frontend-coverage (2026-12-11).
+      reporter: ['text', 'json', 'json-summary', 'html', 'lcov'],
       reportsDirectory: './coverage',
       // Ratchet: floors set a couple points below today's measured coverage so
       // the run only fails on a regression.  vitest fails if any metric drops

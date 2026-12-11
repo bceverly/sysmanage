@@ -125,6 +125,7 @@ ar	04b9695faa561e8b	model
 ar	04c3c879846d686d	model
 ar	04c69130f9a6592a	model
 ar	04cc6c76c46667b4	model
+ar	04d55112351feb97	model
 ar	04e2928cca9d65c2	model
 ar	04e353088c4e9b79	model
 ar	04e9597056364751	model
@@ -385,6 +386,7 @@ ar	0e6348158d023bd6	model
 ar	0e6e50bb6833fee8	model
 ar	0e7d53609f003a55	model
 ar	0e8697ccc0fc5d52	model
+ar	0e89b399a3c526ce	model
 ar	0e8a5fe46bd960a1	model
 ar	0e8a988fbb7397ad	model
 ar	0e93e140c047ecae	model
@@ -552,7 +554,6 @@ ar	1474e2805caededa	model
 ar	14776fb5cf9fd2e7	model
 ar	1477792a262a531a	model
 ar	1479719d4cd90727	model
-ar	1481d8e3a65fc848	model
 ar	148ac089c4c4b9fb	model
 ar	148b4e3cba8e7245	model
 ar	148c493093ab4f40	model
@@ -769,6 +770,7 @@ ar	1c7cb3c0c2e772eb	model
 ar	1c7dbf89658236f6	model
 ar	1c8f048106dcafa7	model
 ar	1c9085b48bbe58a9	model
+ar	1c971f3b0fd19840	model
 ar	1c9a55a4bf0a1f73	model
 ar	1c9bfe75e4101f55	model
 ar	1ca1617c4a8c03fb	model
@@ -913,6 +915,7 @@ ar	219ac75302f64b20	model
 ar	219e8157f0ddfb94	model
 ar	21a7c9278420543d	model
 ar	21c1eb6c92b62ed5	model
+ar	21c2437a5dcd9594	model
 ar	21c9a8b4dec15256	model
 ar	21d2bc888bd3764e	model
 ar	21d94831055dbb8a	model
@@ -1128,7 +1131,6 @@ ar	28896a322a8e46bd	model
 ar	28a22a8b31a06f0a	model
 ar	28ae5af0ce6b9d86	model
 ar	28ca1dabe2548dcc	model
-ar	28d6654b4a2a0b13	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ar	28e9c5fc90901728	model
 ar	28ee9c3463560427	model
 ar	28f7ab4afc86f2d8	model
@@ -1302,6 +1304,7 @@ ar	2ef2e59af30bb056	model
 ar	2ef7dcc63ad50921	model
 ar	2efc71134d9f4547	model
 ar	2efd6f9227344b2c	model
+ar	2f0b2a06b8ffc658	model
 ar	2f10388fc06dd36c	model
 ar	2f10e8daf5d28c83	model
 ar	2f121c03d3e798f2	model
@@ -1428,6 +1431,7 @@ ar	337e66ee12b70441	model
 ar	3380f85a12ebe8e8	model
 ar	3383e60bc48d8f5a	model
 ar	338d6d493840f35e	model
+ar	3393f3f423923e57	model
 ar	3397cbe3f4f77f9f	model
 ar	339b42b2244bdbf8	model
 ar	339e3854c9b5bf29	model
@@ -1938,6 +1942,7 @@ ar	46a5b5724005f358	model
 ar	46ad5c994c5f00fa	model
 ar	46df5091dadc191e	model
 ar	46e0fdb5a553b74f	model
+ar	46e31c4340d04011	model
 ar	46e5390741749ec6	model
 ar	46e5fb9d6a9a4875	model
 ar	46e6487f6184d194	model
@@ -2087,6 +2092,7 @@ ar	4c91ea9a3b388763	model
 ar	4c9fe9f005d7e4c3	model
 ar	4ce2690b1d97943e	model
 ar	4ce34c0923da3590	model
+ar	4ce97b297ced44d5	model
 ar	4cef8a7a956062e9	model
 ar	4d09a3ff25844ee3	model
 ar	4d12d5702b5a6e85	model
@@ -2586,7 +2592,6 @@ ar	5f951aef0e633168	model
 ar	5f9adb31f5d1936e	model
 ar	5faad44e8b57f67d	model
 ar	5fb0cb91bca52136	model
-ar	5fb9d6117d0e8560	model
 ar	5fbabb8d8e0a09bf	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ar	5fbad8a3c8c1d1c3	model
 ar	5fbbe2cac51221e8	model
@@ -3397,6 +3402,7 @@ ar	7ce376bd722011c6	model
 ar	7cff2e2fc48cd44f	human deliberate: a scoped bound that replaces the default; 'exception'/'custom setting'/재정의 is the natural UI term (Phase 23.3 hand translation)
 ar	7d083ca729f466ca	model
 ar	7d09f935c5603d77	model
+ar	7d0f8e9f1989ab3c	model
 ar	7d1a05dae2e8b200	model
 ar	7d1c4b3f5c9ea604	model
 ar	7d30fbb13abe0f41	model
@@ -4413,7 +4419,6 @@ ar	a2353fcccc99f99c	model
 ar	a23acbea70a3d620	model
 ar	a23fe1456409fc0c	model
 ar	a24dcb32db3f0be1	model
-ar	a24f0a012f4c76fd	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ar	a2594dc78145cb56	model
 ar	a25a070145546392	model
 ar	a25b3d778fe1c2c4	model
@@ -4689,6 +4694,7 @@ ar	acebd73c1d6823d7	model
 ar	acec9daec8f603da	model
 ar	acf5f4596fb1e3f3	model
 ar	acfcb29d21c1757e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+ar	acff9eeedfe506df	model
 ar	ad097c44eb154953	model
 ar	ad2b4473bd444c33	model
 ar	ad2d3b633745d0f3	model
@@ -4806,6 +4812,7 @@ ar	b10cae4b150b0637	model (verified in sysmanage-docs)
 ar	b1305c5ba8dff7b3	model
 ar	b1584106dd4f4121	model
 ar	b16e8b6e333b92e0	model
+ar	b18bf2430f7a039a	model
 ar	b18db46334b8e091	model
 ar	b1984331621fd969	model
 ar	b19b1aeda95b7c98	model
@@ -5395,6 +5402,7 @@ ar	c6cfa9e6b23eebc3	model
 ar	c6d4fe99f0ddb0b2	model
 ar	c6f2a29c9af3141a	model
 ar	c6fa67fb64af1d87	model
+ar	c7025fd8134fee1d	model
 ar	c70cff5a54c07795	model
 ar	c71724837bc58708	model
 ar	c71e823eeac70816	model
@@ -5578,6 +5586,7 @@ ar	cd18b4d6ee2ca296	model
 ar	cd1b99860657a33c	model
 ar	cd1ca4ae2d4160ba	model
 ar	cd241d3d9b88ca6c	model
+ar	cd2a13a415b02eaa	model
 ar	cd2cc8288e706c73	model
 ar	cd345f2f7f30191e	model
 ar	cd36cb784689d0f1	model
@@ -5588,6 +5597,7 @@ ar	cd3e12ee26784dbb	model
 ar	cd42f68a941b81cb	model
 ar	cd48ec8889e1ae77	model
 ar	cd666c47682f26fd	model
+ar	cd694548c7737979	model
 ar	cd7fd4dd255a6a6d	model
 ar	cd99c761a482dd09	model
 ar	cd9e3a6d6ada60c1	model
@@ -5615,6 +5625,7 @@ ar	ce9bb0125ac99418	model
 ar	ceae1c3ae97a989a	model
 ar	cee27e43b00c04b5	model
 ar	ceee24c1575a4404	model
+ar	cf0a46d0dc5fb1bb	model
 ar	cf0acce2ef608feb	model
 ar	cf1c20a942f71eb0	model
 ar	cf28cdcd7aa5ef3f	model
@@ -5697,7 +5708,6 @@ ar	d2083d5780ccf4b7	model
 ar	d20c1e0ca2ee3b39	model
 ar	d210e377d2477415	model
 ar	d215381d0bd074c7	model
-ar	d217977d4ec8b7f5	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ar	d22405889a6ad87a	model
 ar	d22a84ce4c9a1127	model
 ar	d239963765442a3a	model
@@ -5842,6 +5852,7 @@ ar	d7bc494fa9caedeb	model
 ar	d7c576ba176db517	model
 ar	d7c84ddf17577676	model
 ar	d7ce2d1ec9bf37a5	model
+ar	d7cf5003df8260c1	model
 ar	d7cfceab8f990d1a	model
 ar	d7cff010a20b567e	model
 ar	d7dab17602ab74ce	model
@@ -6354,7 +6365,6 @@ ar	e9917df662796ad9	model
 ar	e99543a1cddda71b	model
 ar	e998b65dda22e4d1	model
 ar	e99f497625a9efbe	model
-ar	e99f84ef497787f8	model
 ar	e9a2c6383dd6e767	model
 ar	e9a75bf840c7f5af	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ar	e9ab57643037ca6b	model
@@ -6551,6 +6561,7 @@ ar	f0d3cd27ab4a00f3	model
 ar	f0d976bd8d81184e	model
 ar	f0e74f4e66c191fd	model
 ar	f0eafe4717c68172	model
+ar	f0f666a12a4b51b2	model
 ar	f0f9644c6bca9428	model
 ar	f107405bf8e26e83	model
 ar	f10be56483c679f8	model
@@ -6594,6 +6605,7 @@ ar	f276a63212b67eb5	model
 ar	f27b6ecb63ad93ca	model
 ar	f281bd2866fcb353	model
 ar	f28440e5fe8eaeb7	model
+ar	f28741c7a75fa499	model
 ar	f296c00314c382ad	model
 ar	f2a513ba3d7f5077	model
 ar	f2b08d8f50efba3a	model
@@ -6711,7 +6723,6 @@ ar	f647ce1d463e3916	model
 ar	f64a47dbe2bc0105	model
 ar	f6532e03390280e4	model
 ar	f65471d0789c43fc	model
-ar	f661d97c1cdefbf3	model
 ar	f680c67cc58cc053	model
 ar	f68362cd3632d0ad	model
 ar	f696bbec31b59bd2	model
@@ -7320,6 +7331,7 @@ de	0c45aacd904dd7d3	model
 de	0c53444858c14557	model
 de	0c5c9ff73c0b73e5	model
 de	0c74d67ea014cd13	model
+de	0c820b0f95d6e342	model
 de	0c904af50eb7e380	model
 de	0ca4fe3d79370ad6	model
 de	0ca5137fa21cc439	model
@@ -7383,7 +7395,6 @@ de	0ed177e2d3f7c45c	model
 de	0edd3f0d4be0e8be	model
 de	0ee257951743f875	model
 de	0eecc9f33a7e3678	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
-de	0efaae4dfc4c94da	model
 de	0efc7178177985b4	model
 de	0f04487f23a234b6	model
 de	0f05528c6a8188bf	model
@@ -7584,6 +7595,7 @@ de	165dd2dd006a4b32	model
 de	166c8c13fbe5f465	model
 de	166efd38623227b6	model
 de	16703caa3e95c362	model
+de	16721a224906ea85	model
 de	1674aff3efb3977f	model
 de	1683480840198d66	model
 de	16843cf7f9f6d18e	model
@@ -8151,6 +8163,7 @@ de	2cab0a65966c9825	model
 de	2cb2503d313093ae	model
 de	2cc0e1352a5352d1	model
 de	2ccb64432bc6b255	model
+de	2ccc9dfc3b685020	model
 de	2cd03d676b96248e	model
 de	2cda964f6e10ae64	model
 de	2ce35a1c7bf5b44d	model
@@ -8313,6 +8326,7 @@ de	328eab46a30dfaec	model
 de	3298e593de286be1	model
 de	329ddccd925c3369	model
 de	32a4088f99093287	model
+de	32b448d0b32dd12a	model
 de	32d112c4236740ef	model
 de	32d43b7f06684395	model
 de	32d9b141c60af8ab	model
@@ -8627,6 +8641,7 @@ de	3e6dfcd7da5380d4	model
 de	3e7a8560bd8ba626	model
 de	3e892c5b8f3eb4bc	model
 de	3e8b6a9501a6fdd1	model
+de	3e8ffae0d3f1aa35	model
 de	3ebc4c240bf3ca48	model
 de	3ec0c163147a9dcc	model
 de	3ecdd0977b686036	model
@@ -8927,7 +8942,6 @@ de	49dca961d40115ca	model
 de	4a0f0b3f6b9c506d	model
 de	4a10756edd42dbc2	model
 de	4a10c9254ed49eb3	model
-de	4a24e384bda170e0	model
 de	4a33432d0a448a4b	model
 de	4a33d4950fcc645b	model
 de	4a4d69b24975bae8	model
@@ -9375,6 +9389,7 @@ de	5b00f589a8ac2409	model
 de	5b039ab2251e3cb2	model
 de	5b0a5e6a752c7b9d	human hand-checked 2026-10-20: column header for the time a job was queued; the rendering says exactly that
 de	5b12d3f43e680924	model
+de	5b186bf537095add	model
 de	5b3bff9bda5ab64b	model
 de	5b456946d07cdcc7	model
 de	5b4cb79d9b69ed85	model
@@ -9428,6 +9443,7 @@ de	5cda912c486871ee	model
 de	5cdaac7b65eef20d	model
 de	5ce6e0d2a0278997	model
 de	5cec94123444df7c	model
+de	5cedfe76e13178c7	model
 de	5d0655185feb9aa3	model
 de	5d13dd83fcee3d51	model
 de	5d14b26e9844c15f	model
@@ -9750,6 +9766,7 @@ de	6a6e9eeaaecb7534	model
 de	6a73a7b77ff722fa	model
 de	6a746738f86190e4	model
 de	6a77a0e66f29a722	model
+de	6a7f658c624f6665	model
 de	6a85901a522ced65	model
 de	6a90e6e212319530	model
 de	6a924f3d49792104	model
@@ -9985,6 +10002,7 @@ de	72b2720ab2d505aa	model
 de	72bd0e0fd8b0da25	model
 de	72bf46dc367c03cd	model
 de	72c4f7415079bfb8	model
+de	72c888fddd567961	model
 de	72dd4f2fcbc51f69	model
 de	72df626aca237cb9	model
 de	72e517618b42c3c7	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
@@ -10343,7 +10361,6 @@ de	80686220a0290fe7	model
 de	8068fefbb6c392e7	model
 de	8074cf4853f2f9cf	model
 de	80883ff958f6a935	model
-de	80a327a24742f7f2	model
 de	80b21c64576e2cff	model
 de	80b739e3d190ba3b	model
 de	80bc4944e465cfc9	model
@@ -10369,6 +10386,7 @@ de	8175fa3a8abd44e4	model
 de	817dc524a4a4a016	model
 de	81821430e5a928d0	model
 de	819e545057abd3c4	model
+de	81b1a479fe6ecc0d	model
 de	81d5c4036107bba3	model
 de	81df5585cb3b08ae	model
 de	81df58d95b349077	model
@@ -10699,7 +10717,6 @@ de	8d5c84e554356f93	model
 de	8d66c1ad5e9b7eec	model
 de	8d68d7a05ca48a32	model
 de	8d6ce8f4e6a1e8a2	model
-de	8d85d7d06ada0e48	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 de	8d8dce5d078e325d	model
 de	8d94a19c13db1424	model
 de	8da761ae8f8c13a8	model
@@ -10910,6 +10927,7 @@ de	940ac983354ea5b2	model
 de	94102db3d6f66c02	model
 de	9417b5199ffe30c3	model
 de	94197d231408f65b	model
+de	9428b61025bd26c6	model
 de	942b30a81751a27c	model
 de	94385d5ae2227051	model
 de	943ea64c31168a0d	model
@@ -11305,6 +11323,7 @@ de	a3f7cf9574948159	model
 de	a40399753a4aef10	model
 de	a408b322b7242520	model
 de	a40cc9cf7319c52b	model
+de	a40e50e3f170eca5	model
 de	a41606f369118ebf	model
 de	a41ba185bac0fd47	model
 de	a41cd5d3ae20a93d	model
@@ -11425,6 +11444,7 @@ de	a84cdfe0f45f2304	model
 de	a84d1ce0d44c490e	model
 de	a84fc5881a55f721	model
 de	a858a732f3ac8efa	model
+de	a8884c5d6f86e7ce	model
 de	a88bdece02a3e783	model
 de	a88fd330922ac0c1	model
 de	a8a421d0b8485ed6	model
@@ -11615,7 +11635,6 @@ de	af1578b71f8174e8	model
 de	af1aa9bd4af73ec4	model
 de	af307d3eb495fb79	model
 de	af4f545a47b79bb4	model
-de	af5fba5087ceef0f	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 de	af680405c00057a9	model
 de	af72729367760329	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	af789402612fe6c2	model
@@ -12030,6 +12049,7 @@ de	bd3a4cc3755e76cc	model
 de	bd5550f8d6801c14	model
 de	bd5f78ca209ed8c4	model
 de	bd643bc5c2aaab1e	model
+de	bd690a3548b4304f	model
 de	bd69328153f75da5	model
 de	bd6bf5d5998b6bd2	model
 de	bd6eb03dc5033094	model
@@ -12289,6 +12309,7 @@ de	c727f486a3d01289	model
 de	c72e01597f625128	model
 de	c73468b5a9d234bb	model
 de	c744743ce2dfdf51	model
+de	c7450cb54aa5b7ed	model
 de	c75e630b624cd91b	model
 de	c7683f18b379ffd6	model
 de	c7acea17fc70c583	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
@@ -12825,6 +12846,7 @@ de	dc1046c45e9ec83c	model
 de	dc111c2888d7bddf	model
 de	dc3175235af77492	model
 de	dc3443204fe9a884	model
+de	dc34ab7528b3a12e	model
 de	dc3cef21bd484dfa	model
 de	dc41fb1f784e7ccd	model
 de	dc4fe986677e3bc3	model
@@ -12945,12 +12967,12 @@ de	e02f8ac767d580ab	model
 de	e034415c071f60a5	model
 de	e0401dd40c667483	model
 de	e04589424de8f863	model
-de	e045cfe8f038a07a	model
 de	e04c8a9288544fb1	model
 de	e04f573168ebf6cb	model
 de	e056764176e9ed01	model
 de	e05a1dd1083e0d1f	model
 de	e0606b055498d36e	model
+de	e061963baf460a0e	model
 de	e0660b0f92f959bb	model
 de	e07a4e6ba24683d7	model
 de	e08232671caf2d7b	model
@@ -12958,7 +12980,6 @@ de	e09d33c9001d6b1c	model
 de	e0a0983d29a51ce6	model
 de	e0aea6ee6839e02b	model
 de	e0b2bb1b736c62db	model
-de	e0cd84d0968ecb0b	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 de	e0ddbb001d7e1b6c	model
 de	e0e1cafb0f887e85	model
 de	e0e408b83e8ee58c	model
@@ -13984,7 +14005,6 @@ es	06f392001b801485	model
 es	06f46dd7547f355d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	06f582c2e9e63bb4	model
 es	06faeb87f9af2ab2	model
-es	0700ed19e95a3667	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 es	07123b3888ab8931	model
 es	072578d5ef620da4	model
 es	072a746de66d3ea1	model
@@ -14434,6 +14454,7 @@ es	178cce79f2641c4c	model
 es	17915655b1a4e2b5	model
 es	1799855b4101698e	model
 es	179e76e8ce0e342d	model
+es	17a5aad190cf12f5	model
 es	17ba225a3c035919	model
 es	17bc69c557ac90c6	model
 es	17e1891ee0d4280e	model
@@ -15293,7 +15314,6 @@ es	3853215e1385669e	model
 es	3854a88e1c4cb664	model
 es	3859cefffe80861f	model
 es	385f0ef442bec40c	model
-es	3879493a3011fcc9	model
 es	387d3efec9ecfd2d	model
 es	3885903112f96b71	model
 es	388ce99f2997a9d0	model
@@ -15734,13 +15754,13 @@ es	49d9f2be5110f330	model
 es	49f72b535aa938a9	model
 es	49f8062dd6f2b01f	model
 es	49fad6d114d92e7d	model
-es	49fade39161a0daf	model
 es	4a0163d826e41144	model
 es	4a1d20a8b7826699	model
 es	4a1d99b4b9a703eb	model
 es	4a2a4fbcd0b7a7c6	model
 es	4a35ffb33a280b6f	model
 es	4a3739e09c021674	model
+es	4a37523278ebb7f0	model
 es	4a56c387da29eb5e	model
 es	4a59978f129c11d9	model
 es	4a6d195cdda8e311	model
@@ -16200,6 +16220,7 @@ es	5b57b6690f07c772	model
 es	5b5927d8214280e3	model
 es	5b709a56bc92efb3	model
 es	5b724336c9e2abb1	model
+es	5b86dd9e862146c0	model
 es	5b8762ac8b354821	model
 es	5b8f2f224e210cab	model
 es	5b931f2a86c9bb8d	model
@@ -16526,6 +16547,7 @@ es	668840ca1492f59d	model
 es	669cd0d71d605fc8	model
 es	66a22afb262fdbc0	model
 es	66a78634bde937f9	model
+es	66b4720d42ca747f	model
 es	66c226feb8277d0d	model
 es	6705bdf1d81eb7a2	model
 es	670df23c7be6f11f	model
@@ -16567,7 +16589,6 @@ es	682fa286a05762b3	model
 es	68320f9bbe280559	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	6839a7ba0d109cde	model
 es	684426d1afd20dea	model
-es	685b4465b152c015	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 es	6860819d88321341	model
 es	68633b990808a064	model
 es	6866a74392d8fe0d	model
@@ -16701,6 +16722,7 @@ es	6d9dd6c1e0d40fb9	model
 es	6da0c3a1e9e49680	model
 es	6da9bf92982fa151	model
 es	6db358d2da779e6a	model
+es	6db52dc93e832f39	model
 es	6dc5aa037e60415f	model
 es	6dcab8ee844d8aa7	model
 es	6dce501501030d07	model
@@ -17149,6 +17171,7 @@ es	7c94d082aca3d9e2	model
 es	7ca65f430a11ccda	model
 es	7cb7d5690cad7fea	model
 es	7cb8a66a6de62a81	model
+es	7cc503ee6fef54a1	model
 es	7ccbd93e7b71bee6	model
 es	7ce32510ca1530b7	model
 es	7ce80d79f56a9f67	model
@@ -17392,6 +17415,7 @@ es	8665f987d9df7558	model
 es	866f700498d8a365	model
 es	86929c4fce41669c	model
 es	86a36e153889fd90	model
+es	86b89dd26893a194	model
 es	86d78efa5d8bdc82	model
 es	86df7578b5a9a681	model
 es	86e4272b69fc25a6	model
@@ -17528,7 +17552,6 @@ es	8bc997a69eada13a	model
 es	8bd19f6fb1ba9217	model
 es	8bd4cdbb4fefd603	model
 es	8bd8d35da6d7d17d	model
-es	8be8a81651f0f4ae	model
 es	8bef355a3b5ebfa1	model
 es	8bf2f3ee9a1eab40	model
 es	8bfaa4e070a42ea9	model
@@ -17710,7 +17733,6 @@ es	926cf271c2f3e113	model
 es	927a214a71e5e193	model
 es	928247cc6900b518	model
 es	928b33ff71b3439f	model
-es	928b40f395a2b6da	model
 es	928ce0e3fb3e72cc	model
 es	92961c9c8f95b37c	model
 es	929cb7517fa57fbd	model
@@ -17937,6 +17959,7 @@ es	9b11bce3094d1d68	model
 es	9b123a1b399eaa6b	model
 es	9b19c84c4ebd3a62	model
 es	9b1d6325fc97018b	model
+es	9b2386dfc53fe65b	model
 es	9b313b44a47ad4f7	model
 es	9b4e7d3305930cda	model
 es	9b4fc2991b8cc247	model
@@ -18210,6 +18233,7 @@ es	a4e256c244ae61bd	model
 es	a4e6be01d5d8e0b2	model
 es	a4ffce48a78cc066	model
 es	a510ec9fcd4efe01	model
+es	a513e269bf9b06ae	model
 es	a5186c8ff437db0b	model
 es	a53469c8d1805d5a	model
 es	a53730966cf46d8d	model
@@ -18225,6 +18249,7 @@ es	a579282c50c37040	model
 es	a57cf51877c7e016	model
 es	a58240ac293b202a	model
 es	a59bcf40d911e107	model
+es	a5a4ff4e64a34eb8	model
 es	a5a52f20678f405b	model
 es	a5a5c168eff721d9	model
 es	a5b57b59f3ffa207	model
@@ -18427,6 +18452,7 @@ es	ad197f7b7ef2aa95	model
 es	ad238a096152914a	model
 es	ad2ee80cef94c329	model
 es	ad37aa11ae1c8654	model
+es	ad3acd349b54fa33	model
 es	ad3f945b12fbce00	model
 es	ad4975a2481dcbc7	model
 es	ad512ee55e16ac4c	model
@@ -18730,6 +18756,7 @@ es	b98babca7800702b	model
 es	b997867ba85db9d6	model
 es	b99857f5d34e5937	model
 es	b9a3ba159c31d5dc	model
+es	b9b707f5df1cece0	model
 es	b9baba2a2218451e	model
 es	b9c0ec3808703c3d	model
 es	b9c61c68c2a4bd2d	model
@@ -18981,7 +19008,6 @@ es	c30668929c69c847	model (verified in sysmanage-docs)
 es	c310cb6ef56fcf90	model
 es	c313ab57081c532c	model
 es	c3177aea1ebe276c	model
-es	c318034f828492f9	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 es	c31a5235d7bca524	model
 es	c31fc433da767f53	model
 es	c3246ef11670a051	model
@@ -19106,6 +19132,7 @@ es	c752da2fac72dd7b	model
 es	c76b0a0b4a01c87f	model
 es	c7707788f185aa0d	model
 es	c7783bab21511a24	model
+es	c7866b801119ed2b	model
 es	c787681bef04195e	model
 es	c78ec04000aaef84	model
 es	c79fbfaba120ac2c	model
@@ -19181,6 +19208,7 @@ es	c9f61ddd980f1e2a	model
 es	c9f82a03666d1ee0	model
 es	c9fa3ae9b6b58de5	model
 es	ca050142de966539	model
+es	ca256355d8ab3186	model
 es	ca35e99006415193	model
 es	ca37e7c43ba661ab	model
 es	ca3cef1c6ae1f060	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -19202,6 +19230,7 @@ es	cad2271a8f471543	model
 es	cade70dbb38fb8eb	model
 es	cadeed8da6ad4ba2	model
 es	cae537e8b99e0780	model
+es	cae65461acc77664	model
 es	cb0fffed9389c5ff	model
 es	cb143bf4669aed2e	model
 es	cb172b942694cd25	model
@@ -19860,6 +19889,7 @@ es	e31ea5223d7e65fc	model
 es	e33597f7fada7782	model
 es	e336b1b7fb53f8d9	model
 es	e34d332b75ffebf7	model
+es	e35a54311c997b15	model
 es	e3601ed5a6c5f67b	model
 es	e36b6af60d1f4fd2	model
 es	e36f076c1c6ba266	model
@@ -20237,6 +20267,7 @@ es	f0b1aace4152ef77	model
 es	f0c4260102533f57	model
 es	f0c5954cc361aad2	model
 es	f0d7c1285b24c9f2	model
+es	f0ddd3cb11343e68	model
 es	f0dea4d5744b71b5	model
 es	f0f1a20a0d608718	model
 es	f0f6cadd742ff216	model
@@ -20668,12 +20699,12 @@ fr	00a420f19adba530	model
 fr	00a77e46558358be	model
 fr	00a9aa9b8184e0a3	model
 fr	00ade6d0fd9b7fd2	human Hand-translated (post-quantum refused connections), reviewed for meaning
+fr	00aeb2e75c787723	model
 fr	00cc878ad431cec5	model
 fr	00d7bccc49d9513f	model
 fr	00d8cf378d58a9cf	model
 fr	00df993b0dc64113	model
 fr	00f370c6538b3661	model
-fr	01039438508139bc	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 fr	01067e1559a080b8	model
 fr	012122e6f1888662	model
 fr	01220516eb553a67	model
@@ -20829,7 +20860,6 @@ fr	068b2713041f21e6	model
 fr	068c583d207c1cf2	model
 fr	06965bd28cfda1c0	model
 fr	06b350ae0db96dfc	model
-fr	06c6d7c930e0ad79	model
 fr	06c8e3dce0bda074	model
 fr	06d3e72d90ac7310	model
 fr	06e84a73791e6d95	model
@@ -21316,6 +21346,7 @@ fr	18ef91f851a809cb	model
 fr	18f53473cc490c50	model
 fr	1906571f22193ec9	model
 fr	191831a6e9aa0593	model
+fr	191b8630103028b3	model
 fr	191ec85c44a2a246	model
 fr	1934b0f89075b9d1	model
 fr	194bffe6492446f2	model
@@ -21553,6 +21584,7 @@ fr	219b8d35503b18be	model
 fr	21b4786fbbcde01d	model
 fr	21bdae0dc65a6f26	model
 fr	21d300a56334181b	model
+fr	21d9e2ad327516fb	model
 fr	21e6bb450e6d708d	model (verified in sysmanage-docs)
 fr	21e6cceefdc46c33	model
 fr	21e7e69d5717328f	model
@@ -21710,6 +21742,7 @@ fr	26fd004ef211f5b6	model
 fr	271291c12dc2bed7	model
 fr	272c5e12d4e362c2	model (verified in sysmanage-docs)
 fr	272d8523fe065e06	model
+fr	27319cca52ec275f	model
 fr	2738232e57566bde	model
 fr	274067d80db89b3d	model
 fr	2744d846104c7b8e	model
@@ -22061,6 +22094,7 @@ fr	335750f1b9769058	model
 fr	336396a5ebe941f0	model
 fr	33696e7a4d1602a9	model
 fr	33750e7e07864698	model
+fr	337773d7a42ea42e	model
 fr	3380144aa8ce0191	model
 fr	3384486426f10d4b	model
 fr	338b35e185bf7ead	model
@@ -22217,7 +22251,6 @@ fr	39629456ba4ec0db	model
 fr	39703f4f63328163	model
 fr	3982bedeb558197c	model
 fr	398775b2ec1f45c6	model
-fr	39a856b33396e257	model
 fr	39ab3bb8b4cc6c60	model
 fr	39e2471c6c62daab	model
 fr	39e28099e0de755e	model
@@ -22405,6 +22438,7 @@ fr	4094a835b09fbd47	model
 fr	40a82bc35d4ca2e6	model
 fr	40b4b4817863ec11	model
 fr	40b505356de9397f	model
+fr	40b662751cf14925	model
 fr	40bac0afa218cf76	model
 fr	40bb675c2a5f924a	model
 fr	40d0558ef907a76a	model
@@ -22809,7 +22843,6 @@ fr	4ee95ac24f772945	model
 fr	4ee9f8c4a606b383	model
 fr	4eee52d9d9c8fe90	model
 fr	4eef96428ebc1d5b	model
-fr	4ef28e68fc2a0c7e	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 fr	4ef76e7b26dc64d1	model
 fr	4f084cd327cff974	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 fr	4f168b00d5f94467	model
@@ -23399,7 +23432,6 @@ fr	63dc33c79f44c233	model
 fr	63dcca6f25f60eb9	model
 fr	63e8d13344de2652	model
 fr	63e915102f1796e3	model
-fr	63ea41535552c77d	model
 fr	63f797b56353c652	model
 fr	64152884f03c5af3	model
 fr	6420343118891652	model
@@ -23483,6 +23515,7 @@ fr	6747fe902fad78e6	model
 fr	674c00ebed8ae3a7	model
 fr	674e9845ba8347e5	model
 fr	675bf320932bf47a	model
+fr	675c869fc0815beb	model
 fr	675e4c73dfca3a63	model
 fr	6763c8eae30b1542	model
 fr	676c09c0702ba36f	model
@@ -24017,6 +24050,7 @@ fr	7b8ac81f3484e25e	model
 fr	7b93b770b8d7860c	model
 fr	7ba334e8f86193d8	model
 fr	7bacd69b3095da29	model
+fr	7bb0cb95351e05ee	model
 fr	7bb120ab1ee7ca09	model
 fr	7bced5636684d28f	model
 fr	7bdc4dceffcef285	model
@@ -24857,6 +24891,7 @@ fr	9b79f5ca7cadccd1	model
 fr	9b879b60ab43a0b6	model
 fr	9b9f54332e1ce0c8	model
 fr	9ba78e2a613dfe98	model
+fr	9bb909e3d427d921	model
 fr	9bc7ff9294c608fb	model
 fr	9bd95338ab99ade5	model
 fr	9bffc77bf5a47606	model
@@ -25708,6 +25743,7 @@ fr	bd103ceb6e1a1622	model
 fr	bd10942e170a96ad	model
 fr	bd1a8e53193ddce5	model
 fr	bd21a652a118b7b2	model
+fr	bd2638a0ac003c5e	model
 fr	bd26b5f0ae861214	model
 fr	bd3fbe5425d475fc	model
 fr	bd420db34bd0c3a4	model
@@ -25749,6 +25785,7 @@ fr	bec4f794f8a58165	model
 fr	bec5a66793c159b3	model
 fr	bed0d3732a1034ae	model
 fr	bedba1657ed7d3ac	model
+fr	bee0e0693dd7a736	model
 fr	beeea80576eca6b0	model
 fr	bef125ce3f992931	model
 fr	bef8e784f208aea4	model
@@ -26024,6 +26061,7 @@ fr	c8dcf3091022d7b8	model
 fr	c8ddea672ea06fc9	model
 fr	c8e42151506f4e66	model
 fr	c8e4385ee6982537	model
+fr	c8fe2aabeb3d3feb	model
 fr	c8fef7dd220533ca	model
 fr	c91e91cc84719ea5	model
 fr	c91f874223bd6875	model
@@ -26200,7 +26238,6 @@ fr	cf90b823aea44b01	model
 fr	cfa27fef293274aa	model
 fr	cfa918da63781065	model
 fr	cfb5f21319056e6b	model
-fr	cfd34697d5523353	model
 fr	cfe3cdfdf7689142	model
 fr	cfe6212e45e7319a	model
 fr	cff1a566f11d1dbd	model
@@ -26369,6 +26406,7 @@ fr	d5f19f178d5b5fbe	model
 fr	d5f7e345e5702252	model
 fr	d6001edb09d58759	model
 fr	d611f4e84a67e5fa	model
+fr	d61beef0255abc6a	model
 fr	d62baae6dd968ec1	model
 fr	d64bc4b7c5b43b62	model
 fr	d66bd892f8a7cb8a	model
@@ -26472,6 +26510,7 @@ fr	da3b9145152afb5a	model
 fr	da68ce3f607db035	model
 fr	da6f42d24d5505fa	model
 fr	da7aa4bde8f87612	model
+fr	da86b4a3207c063e	model
 fr	da8fba2a59b7f338	model
 fr	da9acf1d5213397b	model
 fr	daa7f0b51e537258	model
@@ -27112,6 +27151,7 @@ fr	f09420c9dd2b31ff	model
 fr	f098e2ea7981b7d3	model
 fr	f0a3c93ee7f9b53a	model
 fr	f0c231ad700a625d	model
+fr	f0d4e5dfe37abf9d	model
 fr	f0db72c20c47ed8a	model
 fr	f0e5a40a1ccd1cb8	model
 fr	f0ee6e1c7aab9273	model
@@ -27122,6 +27162,7 @@ fr	f10d147dcf7a461a	model
 fr	f10e65e9d9a24706	model
 fr	f1137a5ca210074f	model
 fr	f11aaade19aa8837	model
+fr	f11dbc6c35d774a6	model
 fr	f11eef00c58b4998	model
 fr	f11ff8db49ca0258	model
 fr	f146c70ccf008cd4	model
@@ -27186,7 +27227,6 @@ fr	f395c5bbf6b82eb6	model
 fr	f3972a519ce8a6bc	model
 fr	f3a50e23285ab4d6	model
 fr	f3ac25492c6e1620	human Hand-translated (clone to a virtual machine), reviewed
-fr	f3ad4a46ab44b31a	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 fr	f3c6d3a9575171f9	model
 fr	f3d13705093e4799	model
 fr	f3d4f971d50dfa82	model
@@ -27440,6 +27480,7 @@ fr	fddee8bbb59b4022	model
 fr	fde245dda0678eab	model
 fr	fde449625259b753	model
 fr	fde75739a705650f	model
+fr	fde7e33e9d8ce312	model
 fr	fde8188fa8aa3efc	model
 fr	fdf21ec4dd08c546	model
 fr	fdfdff687fbde37c	model
@@ -27799,6 +27840,7 @@ hi	09d35123c93ca330	model
 hi	09d50468491b5520	model
 hi	09dd6de4c0a8b15e	model
 hi	09e0576615a58479	model
+hi	09ea85f10ceaf718	model
 hi	09eee8cabeea86d6	model
 hi	09f12a127477d867	model
 hi	09f549e0d57b23d8	model
@@ -27839,6 +27881,7 @@ hi	0b1e2d8ef8c3d7d6	model
 hi	0b266c67482598de	model
 hi	0b2b68a0867ff47b	model
 hi	0b2d9e5b203b2fb6	model
+hi	0b3d423f8608d149	model
 hi	0b4725e97bec05f2	model
 hi	0b4aa0a0c2704903	model
 hi	0b5a59688e97ccda	model
@@ -27877,6 +27920,7 @@ hi	0c85c61ea4ecf212	model
 hi	0c912ba8f6b369fb	model
 hi	0c9779984b1eaa13	model
 hi	0cb000e473bcfc4f	model
+hi	0cbee6b4c5c86f22	model
 hi	0cc1489b3b4fb9c5	model
 hi	0cc9b8262dfd6c9f	model
 hi	0ceaa24f79fbae19	model
@@ -27969,10 +28013,10 @@ hi	105b68f2405256f0	model
 hi	106d260547937d37	model
 hi	1088781b37f91e06	model
 hi	108ae7183cb1ef9c	human Hand-translated (restore onto another host), reviewed for meaning
-hi	108c8b8151b886c9	model
 hi	1093001ea7acf14d	model
 hi	1096dac065f21e08	model
 hi	1096e7040530062c	model
+hi	10a9c0dd27a05a16	model
 hi	10ab025c5dedbc63	model
 hi	10b310d36b875626	model
 hi	10d4e676b7f9d1b7	model
@@ -28290,7 +28334,6 @@ hi	1be3e4b778386a96	model
 hi	1bea07b657c682b4	model
 hi	1bf0b217c1a6b92a	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	1c09effaecdfe520	model
-hi	1c1f0a15186851fb	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 hi	1c32463ecfe4bd11	model
 hi	1c4092eee95208cf	model
 hi	1c410ee609c79aa8	human Hand-translated (kernel and package cleanup, 27.8)
@@ -28929,6 +28972,7 @@ hi	34ad20efb0699771	human Hand-translated (post-quantum browser page), reviewed 
 hi	34b0ce5abc3ace1d	model
 hi	34ffe4536237d7a3	model
 hi	3501056a9f999bd8	model
+hi	350205fdbff4886f	model
 hi	3506d73755bf26a6	model
 hi	350de0dde05ee9ab	model
 hi	3514fa77bfed5eb2	model
@@ -28969,6 +29013,7 @@ hi	368935db4a69de2d	model
 hi	36a9dacdea25ff03	model
 hi	36b09cbee3e9770b	model
 hi	36b5286ff56090f9	model
+hi	36cd5638150ce97d	model
 hi	36d1975daca4014a	model
 hi	36e7366088aa38d2	model
 hi	36ea5286b0308964	model
@@ -29004,7 +29049,6 @@ hi	37a5df28f6decc31	model
 hi	37a87f8d3811642e	model
 hi	37ad44965d1d749d	model (verified in sysmanage-professional-plus)
 hi	37bc5ef9a42bdfbe	model
-hi	37bfcc5116ecfc2a	model
 hi	37c1ebe7471085d4	model
 hi	37cb00dc91a72da5	model
 hi	37daae676eaa3932	model
@@ -29859,7 +29903,6 @@ hi	57b3cdbedbc6cf0e	human Hand-corrected machine translation of the cloud copy s
 hi	57c1a1caf5a858d6	model
 hi	57c26bbba0fcd5b8	model
 hi	57cc92b99289c98b	model
-hi	57e2d5d1fbea5e99	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 hi	57f08bcf6fe2f81b	model
 hi	57f73db892795909	model
 hi	58003558ee175f08	model
@@ -30443,6 +30486,7 @@ hi	6cbb19c9329b1339	model
 hi	6cbd1fc2e3e4eebd	model (verified in sysmanage-docs)
 hi	6cc4cbeb8eed4900	model
 hi	6ccf0dedcc80f28f	model
+hi	6cd9427a02de384c	model
 hi	6cdb417d1751fbaa	model
 hi	6cdca1611772d373	model
 hi	6cdec7024231abf8	model
@@ -30499,7 +30543,6 @@ hi	6eccd8f11607d5ea	model
 hi	6ece0724e90fa4b6	model
 hi	6ecf7ee24ef339b3	model
 hi	6ed0657c1b5e7d43	model
-hi	6ed2f905ff8fe22c	model
 hi	6edcfa5a618edc13	model
 hi	6ede26a81bc8d200	model
 hi	6ee2eb079a917bc5	model
@@ -30985,7 +31028,6 @@ hi	80a54e18532bea0a	model
 hi	80afba210d8efd2b	model
 hi	80c7797427e99537	model
 hi	80ca87c5b7909a3d	model
-hi	80e1aa2c8314185b	model
 hi	80e2892e642a1b66	model
 hi	80ecf9c19a1cd27e	model
 hi	81012e3e46f7e744	model
@@ -31106,6 +31148,7 @@ hi	850be12722b8b6db	model
 hi	850e9a7199a5d36d	model
 hi	8510b4a204f1d6cd	model
 hi	8512eb53eaec40ca	model
+hi	851a9ad63a825457	model
 hi	851bc342efb5786b	model
 hi	8529f11abebbba09	model
 hi	854e3c3990d772c2	model
@@ -31164,6 +31207,7 @@ hi	86d7692fa8ca0d02	model
 hi	86d8c624b7d629b3	model
 hi	86d8cce8fd83e257	model
 hi	86d9321d7a5a1553	model
+hi	86dad0cfe8be281f	model
 hi	86dc6225a536056f	model
 hi	86e24b0932084568	model
 hi	86fc7cd5516c64b6	model
@@ -31603,7 +31647,6 @@ hi	9756d577a3bacf19	model
 hi	975bbc9557e56acb	model
 hi	97676db76085be86	model
 hi	977b2347ac07fd7e	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
-hi	977e48a9b6a04905	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 hi	979ec87c2dbf95c8	model
 hi	97a1808796b9145f	model
 hi	97a876bdc8647af3	model
@@ -31691,6 +31734,7 @@ hi	9ad0a31f2f847512	model
 hi	9ad1d3c14e2e5b88	model
 hi	9ad83534a9d15bbc	model
 hi	9ade0cbcb5aed438	model
+hi	9aecc09fc524f5c4	model
 hi	9aff984924d1ce2b	model
 hi	9b1e076df03804ce	model
 hi	9b1f5f63a7ab3192	model
@@ -31759,6 +31803,7 @@ hi	9d64f93ffaa121f8	model
 hi	9d688c559ec2e424	model
 hi	9d7cddbd38604569	model
 hi	9d826f7cfcab0035	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+hi	9d8ed0064179dd4c	model
 hi	9d8fe6e30cf44f59	model
 hi	9d96453c29da9008	model
 hi	9d980d6f0502e223	model
@@ -33592,6 +33637,7 @@ hi	e0e529deac8bf405	model
 hi	e0e909790e86a23a	model
 hi	e0eb7305a132da15	model
 hi	e0eeeb6f936081b9	model
+hi	e0f048bb0becab9f	model
 hi	e0f5fcb017b391fd	model
 hi	e0f94dfa1e5b2126	model
 hi	e10ff5761e3da658	model
@@ -33697,6 +33743,7 @@ hi	e4ce795b26b17492	model
 hi	e4cecb5ce616b162	model
 hi	e4e41df2ea222493	model
 hi	e4e550f755bffbbc	model
+hi	e4e682ee24db0138	model
 hi	e4f05ea2616b48ec	model
 hi	e4f63b3164a9517e	model
 hi	e4f81c241ad2f364	model
@@ -34096,6 +34143,7 @@ hi	f42476f37c5d84b9	model
 hi	f437f4791b6bd33a	model
 hi	f439820b7041c962	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 hi	f43bced7e3046007	model
+hi	f4449f0a2e5e983e	model
 hi	f44c5e3dd8461f99	model
 hi	f45111b06aa6a1d3	model
 hi	f45468cbe37e72ad	model
@@ -34166,12 +34214,14 @@ hi	f6cd4bcf0606f4d7	model
 hi	f6cde941c28d6f1e	model
 hi	f70edac3cee910ac	model
 hi	f717655247afe05b	model
+hi	f72a2c29d001957e	model
 hi	f741aa005b6e4fa1	model
 hi	f7495f42380eb169	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 hi	f74f4ce400511dd4	model
 hi	f74ffce03fb605c2	model
 hi	f7582a2da23a4f9f	model
 hi	f75bd3a937f182cb	model
+hi	f76b47ccc535e58d	model
 hi	f76e2a609f1f8733	model
 hi	f76fa237d2df4e09	model
 hi	f7708043829fd6c2	model
@@ -34268,6 +34318,7 @@ hi	fa64ce61d4294bb0	model
 hi	fa751c59568a9fc0	model
 hi	fa866361c2bcb0c1	model
 hi	fa8ad311dce8ff19	model
+hi	faa558b34f6f4810	model
 hi	faa610d6df5c326a	model
 hi	faaec8fa3b73a71b	model
 hi	fab26bee58a76f0f	model
@@ -35157,6 +35208,7 @@ it	1a1f4a40c76e7e61	model
 it	1a2059c0c600dd3e	model
 it	1a2403567545a40b	model
 it	1a3cf21015894821	model
+it	1a40dfc2ee62e951	model
 it	1a5576356b9c1ca5	model
 it	1a558e6639721193	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 it	1a56c4a5a7067251	model
@@ -35423,6 +35475,7 @@ it	245373e195d3bc77	model
 it	245e50897ee603cd	model
 it	246250d2e073a625	model
 it	24698ed8ef8e8527	model
+it	246e436fcd1cbf1e	model
 it	24795b9df8eb84e0	model
 it	24799a4440939b10	model
 it	247f5fb0cb26528f	model
@@ -35505,7 +35558,6 @@ it	2739303d43a0fd22	model
 it	274087de97713cbb	model
 it	2743584411873cc0	model
 it	27547ef1f99739af	model
-it	275503e73ea27f69	model
 it	276d831083978d3a	model
 it	277e9470bb6957a7	model
 it	27885f4b33d5f3d5	model
@@ -35603,6 +35655,7 @@ it	2abbca9df5717fec	model
 it	2ad2f0bff40359d7	model
 it	2ad750f555ab5374	model
 it	2ad8797044eeb226	model
+it	2ae000e3cbb9bb63	model
 it	2ae1ced1b7d8f7c5	model
 it	2ae542af05f50ee2	model
 it	2ae5450d7584b88c	model
@@ -35755,6 +35808,7 @@ it	3043084531bd45f3	model
 it	3046af0beca3583c	model
 it	304c05210c641a93	model
 it	304fe74043315eaa	model
+it	3053845cdd684cb6	model
 it	305f86e6efcfdaa0	model
 it	307226bf614404a7	model
 it	307d2dd8bc64ac28	model
@@ -36079,6 +36133,7 @@ it	3c15b57a66994c1c	model
 it	3c17e9eb55e4dcc5	model
 it	3c2948aaf97c6811	model
 it	3c2c0d53ce18d4ca	model
+it	3c2fc1bd0cde327f	model
 it	3c3322959b8d54f7	model
 it	3c363588d9ad6030	model
 it	3c3f83fa42f9c937	model
@@ -36177,6 +36232,7 @@ it	3ff0161368459d61	model
 it	3ff574cec48a5abf	model
 it	3ffadc6ac47f542c	model
 it	3fff542bfa04cfcd	model
+it	4004eb34ddcaafed	model
 it	4004fcd057e827de	model
 it	400c926713aa2108	model
 it	400e25785348c547	model
@@ -36360,6 +36416,7 @@ it	45ee1f259f9037de	model
 it	45ee5c3a583db487	model
 it	45f39b7843e6a78a	model
 it	45f8b3787cf32f48	model
+it	46052a1d53a26d79	model
 it	460826f5a2bae391	model
 it	460fa99b5400755f	model
 it	461ae7e62680a7fd	model
@@ -36701,7 +36758,6 @@ it	533ad993dcba3790	human Hand-translated (cloud copy dataset costs), reviewed f
 it	533e63041bccf9e0	model
 it	5341b4bc926b18a4	model
 it	53638f10e48e3d9d	model
-it	53670898c8f17d55	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 it	5369b4c5a89877a3	model
 it	536a7153454f0fcb	model
 it	536f8e5bf7ba2bc5	model
@@ -37133,6 +37189,7 @@ it	63e95a622d00c6d7	model
 it	63ede3f29451f525	model
 it	640833ab65c7f40e	model
 it	64157baf007ff7b7	model
+it	64188205b801afc5	model
 it	64269d7f486233d2	model
 it	642b4f298e89ea85	model
 it	6432567b0ab9f0b1	model
@@ -37217,6 +37274,7 @@ it	67573b3cd28ea987	model
 it	67656df7c0c1d1c5	model
 it	67661516899bce7d	model
 it	6767bc6e2217237d	model
+it	67769e2400ae6d1d	model
 it	6778b7c82d4fc456	model
 it	677e12444344af25	model
 it	678a226cd169f94c	model
@@ -37475,6 +37533,7 @@ it	70a147dba321b549	model
 it	70a856c4816d1d77	model
 it	70ab854deb14c310	model
 it	70ac2de90a5657da	model
+it	70c6d182d8db6503	model
 it	70ce957f3ab6838f	model
 it	70ec7eda1ee4e245	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	70f16ec346106354	model
@@ -38650,6 +38709,7 @@ it	9dce71a0ac404757	model
 it	9dd0fba1aaafd4ed	model
 it	9dfddd7314e2b35b	model
 it	9e0426e69d7e62ad	model
+it	9e0aad4f632e8403	model
 it	9e1038f7f84e0ea1	model
 it	9e147d6b6024786a	model
 it	9e1516beb524fba2	model
@@ -38679,7 +38739,6 @@ it	9efe6643f9f1d18d	model
 it	9efee46c5bddf56d	model
 it	9f0635c39648f0d4	model
 it	9f1f3f5504688f12	model
-it	9f235589c0fe62bf	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 it	9f241d19eb030dd8	model
 it	9f35f635a839681d	model
 it	9f3749778fc9ae3d	model
@@ -38706,6 +38765,7 @@ it	9fbf2051e04fa52e	model
 it	9fc6137213df06cb	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 it	9fc6b1990e78dd59	model
 it	9fcb433866ae926c	model
+it	9fcc12cc45897bc9	model
 it	9fda71047b876fcc	model
 it	9fe2362e78b8a3f9	model
 it	9fe9ceb0ad7c2550	model
@@ -39400,6 +39460,7 @@ it	b76e2039eed53ce0	model
 it	b770cf501775183d	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 it	b773080124165b28	model
 it	b77bc043914afaac	model
+it	b78017fa612fb5dc	model
 it	b788a50e0ef53070	model
 it	b78cfefd7bf1eac6	model
 it	b78d4f86e321c891	model
@@ -39499,6 +39560,7 @@ it	bac6c217d5470e14	model
 it	badf82170345911a	model
 it	bae32ae148af0c24	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 it	baf6cc11e9346ad1	model
+it	baff799b298e8579	model
 it	bb12aaf81fea7dac	model
 it	bb143c58192384db	model
 it	bb14487fa33fc869	model
@@ -39667,7 +39729,6 @@ it	c19c129e2ce5d44e	model
 it	c1a8bc617bd6225f	model
 it	c1ac4bbc1b7a7d01	model
 it	c1ac8d7cf7ed6fab	model
-it	c1cc31a6012200d6	model
 it	c1e2f51032bf0f46	model
 it	c1e88fb240276b8d	model
 it	c1fc27908d2d99d1	model
@@ -39999,6 +40060,7 @@ it	ce86b8cf90720656	model
 it	ce88216d4cd94fd3	model
 it	ce95007a74de6704	model
 it	cea0fa0b5dfd89f6	model
+it	cea19b25ce813fa4	model
 it	cead79bb6b09ac00	model
 it	ceb023d6d439f3c6	model
 it	ceb69e8d9870ab5a	model
@@ -40093,7 +40155,6 @@ it	d285ce6f7993fd76	model
 it	d28ebd0c9705c215	model
 it	d2a141d0e5ca76db	model
 it	d2a33f1d76fba4d3	model
-it	d2a9de4a3ce786cb	model
 it	d2aaf747cbcbcbd8	model
 it	d2b0233faa91873a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 it	d2bb0353755a55df	model (verified in sysmanage-professional-plus)
@@ -40823,7 +40884,6 @@ it	ee4cea1a95e0e733	model
 it	ee51fab09dd16f7e	model
 it	ee54b54763bdc232	model
 it	ee70f09e1906a2f5	model
-it	ee76e2c877645d05	model
 it	ee7d2a48e1becce8	model
 it	ee7d4e11b233d124	model
 it	ee83c87e52e612e8	model
@@ -40976,6 +41036,7 @@ it	f32b20fd89816793	model
 it	f3443b221333c8e9	model
 it	f364188743a6a304	model
 it	f3696c058674260e	model
+it	f36a411e3dc954ee	model
 it	f38231074c240343	model
 it	f399a618c77d5b2a	model
 it	f39a502686b8bffc	model
@@ -41012,7 +41073,6 @@ it	f4c26b8a118f86ef	model
 it	f4c35a29592177dc	model
 it	f4c7b440e08d5512	model
 it	f4d7b4c3048e15cd	model
-it	f4d907776dc984fc	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 it	f4dcc55ab7d791ae	model
 it	f4ddfc4ed1538e13	model
 it	f4e0c756f1e74875	model
@@ -41213,6 +41273,7 @@ it	fcb957eedfc0173c	model
 it	fcc05592cc8c0423	model
 it	fccac7a7f6dedc5f	model
 it	fce6e171c9dee554	model
+it	fcea8b4043c0b336	model
 it	fceceb3798ee3013	model
 it	fcecfe9d91ffdfc3	model
 it	fceffb243368d3a3	model
@@ -41915,7 +41976,6 @@ ja	15e757ad5cbee1b8	model
 ja	15fd883db971f164	model
 ja	15ff69621ca5fc6c	model
 ja	1602d9be0adbd3dc	model
-ja	1606190dd711b0a7	model
 ja	1609d3e12295db93	model
 ja	160c2c94f450ea7d	model
 ja	16346bef7aa18325	model
@@ -41994,6 +42054,7 @@ ja	18f2d3760b4a424d	model
 ja	18fe2bea0b26aa2d	model
 ja	18ff23d3aa5340f8	model
 ja	1915b139800a3ab2	model
+ja	1922f1713d942c07	model
 ja	1944145faa6a7ff5	model
 ja	194ef71c679806bb	model
 ja	195711e0bba91ec4	model
@@ -42167,6 +42228,7 @@ ja	200bc768d5b6c219	model
 ja	201056571508106d	model
 ja	2010aedc0163bbdc	model
 ja	201483665731a389	model
+ja	2016b439215c9c84	model
 ja	20193e6ceb1010d1	model
 ja	201e5e5a29d6fb2b	model
 ja	2029db4f80cde386	model
@@ -42575,7 +42637,6 @@ ja	2ebc36db879f2c89	model
 ja	2ec80d47a9bb2b42	model
 ja	2ed2db65dee82e6a	model
 ja	2ed92dfbffca4e4a	model
-ja	2eeacd01b3cce935	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ja	2f089e4c602d58e0	model
 ja	2f0fa2b49255d6c3	model
 ja	2f28c1adba8fbce4	model
@@ -42850,6 +42911,7 @@ ja	38f2e9a3ab8409d9	model
 ja	38fef57adfc99a84	model
 ja	3900f4ec9cea469c	model
 ja	3904cf6745e478ba	model
+ja	390cc0af2255043a	model
 ja	3917145280ac353a	model
 ja	39183aac0dc6dd70	model
 ja	3924f2f545c0bb91	model
@@ -43216,7 +43278,6 @@ ja	469e5b746a6f03c9	model
 ja	46a66dbd805cf9bb	model
 ja	46aa4c6decdf7b48	model
 ja	46b4e1c8cd0477cf	model
-ja	46b8bcbc13f22411	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ja	46c012083ec002bd	model
 ja	46d5a304dd8f12e6	model
 ja	46da0ceea8612ba1	model
@@ -43384,6 +43445,7 @@ ja	4db230f1782e7d40	model
 ja	4db49103812055aa	model
 ja	4dc0af53d4bfbc45	model
 ja	4dc1fce20c84d8ad	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+ja	4dc978886d755d41	model
 ja	4dd03eaa522c3df5	model
 ja	4dd87dbc6bdc7791	model
 ja	4de857982e738155	model
@@ -43665,7 +43727,6 @@ ja	5905a73cf927dd7c	model
 ja	590b8696d3815b29	model
 ja	590d89a427687ef4	model
 ja	590f496691b200d7	model
-ja	590f82111f2b0995	model
 ja	59195226ba5a4f6f	model
 ja	591de2f34b9d4ec3	model
 ja	59235a723edc972e	model
@@ -43819,6 +43880,7 @@ ja	5ef1b6433dbf0849	model
 ja	5f00d2388b4239bf	model
 ja	5f036feee380a1a7	model
 ja	5f088179044987fc	model
+ja	5f0bcde5cc8d7287	model
 ja	5f13f55fce9b806c	model
 ja	5f24a23c3b33473e	model
 ja	5f31e99b72335ec7	model
@@ -44022,6 +44084,7 @@ ja	66e2943ddf430d5f	model
 ja	66f78a5988abb43b	model
 ja	67018acbd5b70b7f	model
 ja	6701aa0eb866e050	model
+ja	6701f2b4df34192a	model
 ja	670429319299c507	model
 ja	6704d0011c724c3e	model
 ja	67125651ae1246ce	model
@@ -44097,6 +44160,7 @@ ja	69c82a959916e013	model
 ja	69e190b105d519b1	model
 ja	69eebe829b21f60a	model
 ja	69efd93c30f21b45	model
+ja	69f0a5ef6c436cc5	model
 ja	6a011b0cfc52aedc	model
 ja	6a27b6d649c475f8	model
 ja	6a3ab755961cdbb5	model
@@ -44439,6 +44503,7 @@ ja	778926df4ba500cb	human Paths left out of the backup; 除外 is exact
 ja	778d8223dbfe16d5	model
 ja	779550dd4998a986	model
 ja	779f6af948f6975b	model
+ja	77a583f3375eccaf	model
 ja	77b4f3547e802fd3	model
 ja	77b685fff18207a8	model
 ja	77bc8e6a41336ead	model
@@ -44957,7 +45022,6 @@ ja	89db4113e2445333	model
 ja	89dfc4749f817b15	model
 ja	89e2db433919676b	model
 ja	89e4dfbb18597959	model
-ja	89f66a51d55b2f85	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ja	89fb47db92148af1	model
 ja	8a069a00372dbfd3	model
 ja	8a07048a4fa972de	model
@@ -45178,6 +45242,7 @@ ja	9179375f982aa684	model
 ja	917c9fc20c3ddd48	model
 ja	91a15faaeefe2fa6	model
 ja	91affc2aaf884de8	model
+ja	91c469ac8259466d	model
 ja	91c62442055e0ab6	model
 ja	91c8e414abd0c9e5	model
 ja	91ce6098c7ea754b	model
@@ -45572,6 +45637,7 @@ ja	a017a42e77b6635b	model
 ja	a02bb728a86986cd	model
 ja	a03608ad805d5b4a	model
 ja	a0468f261dab106d	model
+ja	a046f4e72c48ee85	model
 ja	a04b0eb00cc81eba	model
 ja	a053fc05e213cbea	model
 ja	a054c014f9dccc22	model
@@ -45839,6 +45905,7 @@ ja	a9f140c0d4e5faa3	model
 ja	a9f67dbac61fa27d	model
 ja	aa02edd86557a69a	model
 ja	aa06e5d6a51f843b	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+ja	aa105ec50daa5343	model
 ja	aa15cc931affcce0	model
 ja	aa19d2dc4b1879ee	model
 ja	aa20e2e1c127c4bc	model
@@ -45972,6 +46039,7 @@ ja	aed2d7f2b9c57a30	model
 ja	aed6fc61e6731a2d	model
 ja	aed954761b0ee195	model
 ja	aee556af2ff9616a	model
+ja	af0116e4c6c6471d	model
 ja	af030ca38b1924bd	model
 ja	af0bfa3d380fb946	model
 ja	af1ee4d180db8ac3	model
@@ -46047,6 +46115,7 @@ ja	b1ae6ee8c35e34a2	model
 ja	b1b1525b9d7ea04b	model
 ja	b1c06043f8fc8030	model
 ja	b1d2c99be8ad7763	model
+ja	b1d3861f023f22ed	model
 ja	b20011c207fbb732	model
 ja	b203c67e7e814052	model
 ja	b212e3172ab6106a	model
@@ -46497,6 +46566,7 @@ ja	c1be5e80ac40b528	model
 ja	c1c03f6e76992a00	model
 ja	c1d59cae2683b158	model
 ja	c1db15f09d31a765	model
+ja	c1ed30fdd64703ac	model
 ja	c1ef7f12acb3e707	model
 ja	c1fd73889559ab57	model
 ja	c2001f3f920a35d5	model
@@ -46579,6 +46649,7 @@ ja	c47bd8393498b5ea	model
 ja	c4883725085e42b9	model
 ja	c489a56b4b7e93b2	model
 ja	c49c8ac4f744498a	model
+ja	c4ac0bc756db293f	model
 ja	c4bdf22459d52e04	human hand-reviewed: 'restore drill' is a rehearsal/test restore; the translation says exactly that (the model reads 'drill' as a tool)
 ja	c4c229115a009a43	model
 ja	c4c4568c0f57c75b	model
@@ -46747,7 +46818,6 @@ ja	cb5f3a3ee44f4faf	model
 ja	cb6f5865c2ddf9e4	model
 ja	cb70ef9b896c76e5	model
 ja	cb83bd92c75e44ea	model
-ja	cb8428d121e58732	model
 ja	cb859f3e61bd82c2	model
 ja	cb8728914d7975fa	model
 ja	cb902b4e85d2dbb6	model
@@ -46971,7 +47041,6 @@ ja	d33524c970451a1f	model
 ja	d3381a3e6bd875b6	model
 ja	d33ae80fcc0eee79	model
 ja	d33fd78ee3cd7bf2	model
-ja	d3408a183e37799a	model
 ja	d34a5c544e278693	model
 ja	d360111fc1693988	model
 ja	d364c03d844ea6bd	model
@@ -47054,6 +47123,7 @@ ja	d646aabf2c768b70	model
 ja	d67199f50177b81d	model
 ja	d67365681d5d82cb	model
 ja	d6921545fcaa730c	model
+ja	d69261cbe847c95a	model
 ja	d6958db2d862916d	model
 ja	d69c9ca43658dfe2	model
 ja	d6aa2258fc761906	model
@@ -47140,6 +47210,7 @@ ja	d9c0348a504216c3	model
 ja	d9c4241aea23890a	model
 ja	d9ce1c00ab7a8b37	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	d9d25a1767400211	model
+ja	d9e1dec786b26e97	model
 ja	d9f4af3ee30be645	model
 ja	d9faaaf12ce67a11	model
 ja	da0382169ff86d07	model
@@ -48395,6 +48466,7 @@ ko	07a38b32be04a63e	model
 ko	07b9220576250df8	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 ko	07cf0f1af8809b73	model
 ko	07d6d97a3974a0ed	model
+ko	07db82bacebbd995	model
 ko	07dcecf545dda7b4	model
 ko	07dea451be0680ed	model
 ko	07e14223621b9d3b	model
@@ -48664,6 +48736,7 @@ ko	11b0a6be54ac0002	model
 ko	11d7c179f2bbaa11	model
 ko	11de174b0de5355c	model
 ko	11f1930f35c0b3f4	model
+ko	11f72e4fcfbbc269	model
 ko	11fda13e47790b5f	model
 ko	120da29918771f80	model
 ko	121112ee842f2e52	model
@@ -48709,6 +48782,7 @@ ko	137e5c74a18894f1	model
 ko	13829cf7d7425f2c	model
 ko	139bb7ad0a3c1cda	model
 ko	13a58940d5e555e0	model
+ko	13b2f6f4b0d11d8a	model
 ko	13b432ae7b5030d5	model
 ko	13b5dfe0acfb0c49	model
 ko	13b712b333a3045e	human a hardware component state: '고장' (broken down) is the right word for a failed drive; '실패' would mean a failed operation
@@ -48741,7 +48815,6 @@ ko	14c684fe51f36c6d	model
 ko	14c9f1521959681d	model
 ko	14d14439ad35b2d2	model
 ko	14dce5e66d9b9712	model
-ko	14eb6f0756d3a4c7	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ko	14ee9647d472bb89	model
 ko	14f43ca44036e50c	model
 ko	14f5841733317263	model
@@ -49139,7 +49212,6 @@ ko	22f66187f89fa4f2	model
 ko	22ffcd22d00eaf3b	human Column heading over who placed a legal hold and when; 설정자 및 시각 (set by and when) matches the column's content
 ko	2309e9c65b4641fb	model
 ko	23256f02ea588d3f	model
-ko	23325d7720a8a767	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ko	23381340cdca90ab	model
 ko	2341ad8010812487	model
 ko	2350b36e23fc9e04	model
@@ -49377,6 +49449,7 @@ ko	2b83f33b3bd91251	model
 ko	2b92c7fb288ab9ef	model
 ko	2b9eeecd4bceecc8	human Hand-translated (clone to a virtual machine), reviewed
 ko	2ba14b108d2c7106	model
+ko	2ba2fcc9926632c0	model
 ko	2bb2231767c8e339	model
 ko	2bc991a7bbe72526	model
 ko	2bca75d7db4f11c4	model
@@ -49881,6 +49954,7 @@ ko	3e9576b30b204f16	model
 ko	3e98bb8a40595e1f	model
 ko	3ea618dd93aa6730	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 ko	3eb373906d7dd57b	model
+ko	3eb78466788c42d5	model
 ko	3eb967d069249ac2	model
 ko	3ebb8b6abf05b214	model
 ko	3edd950ce9fc7c18	model
@@ -50330,6 +50404,7 @@ ko	4f719f3785004c1d	model
 ko	4f8262e7446eb1d1	model
 ko	4fa57788016bd347	model
 ko	4fa645e0e427391d	model
+ko	4fb715e3067fd07d	model
 ko	4fc5c9e3b20fc07b	model
 ko	4fcc9d7e011e53ad	model
 ko	4fd37d40304ff372	model
@@ -50453,6 +50528,7 @@ ko	5458e13fe8ed78cb	model
 ko	545c42069a424fb5	model
 ko	5477d86097643fe6	human Hand-translated (clone to a virtual machine), reviewed
 ko	547b5b2bf963b46f	model
+ko	54930054e94ebcb6	model
 ko	5493c6afc1cb73e8	model
 ko	549bd5205624db08	model
 ko	54a5ccb5a68a935c	model
@@ -50523,6 +50599,7 @@ ko	56d2b84317b580a0	model
 ko	56d345dff5b446e6	model
 ko	56dbbf4e3e761362	model
 ko	56e2f9be7a3f087a	model
+ko	56f15070435ba3f0	model
 ko	5701b54cae21c9a8	model
 ko	570912d8c955ba4a	model
 ko	5712db4e64360490	model
@@ -50716,6 +50793,7 @@ ko	5ddbe009e68ed488	model
 ko	5ddcd32cb454a10a	model
 ko	5ddd13a71d517de7	model
 ko	5ddf301ad10f81c9	model
+ko	5df823a99689e0ba	model
 ko	5e0ee0f9e34193c1	model
 ko	5e2a3fa3fd2d13a5	model
 ko	5e3e0f19dc2f1f36	model
@@ -50888,7 +50966,6 @@ ko	640b5893b06662cf	model
 ko	640b6a7183630956	model
 ko	641db41c1376c704	model
 ko	642f9ed53c2ea53c	model
-ko	6443a5f09397c80f	model
 ko	644b0b954ae12ee3	model
 ko	644bac980ab8869d	model
 ko	64558dff009c8bec	model
@@ -50962,6 +51039,7 @@ ko	664a18cb945d6e85	model
 ko	664a1c573f141f12	model
 ko	66600d8c1b16e154	model
 ko	6661e8939e1dfeaa	model
+ko	667cbfa4c100cde6	model
 ko	669b5a8e615f8836	model
 ko	66a34e4cb1641da3	model
 ko	66a3660cf920ea11	model
@@ -51000,7 +51078,6 @@ ko	67b0177fadb3b976	model
 ko	67b1232dab6e6b72	model
 ko	67b879eb19b84e16	model
 ko	67b9442e43b80486	model
-ko	67cd7e1ed14fe1a2	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ko	67db8e892f0c8966	model
 ko	67e188c290c6b0b5	model
 ko	67f9c59305c40703	model
@@ -51064,6 +51141,7 @@ ko	6a119d96f79a00e5	model
 ko	6a128f0a4022ece2	model
 ko	6a16bac50ff918ae	model
 ko	6a1898b41cd08d4e	model
+ko	6a1d9421c88c270d	model
 ko	6a2178e14548cf58	model
 ko	6a2c9227fe047100	model
 ko	6a3167b62401c6a1	model
@@ -51493,6 +51571,7 @@ ko	7a6252443e32a829	model
 ko	7a664a55840cb8ac	model
 ko	7a6f4a51d5506550	model
 ko	7a84a7c0d5f20be3	model
+ko	7a87dd95daa583d9	model
 ko	7a8ee237f9380ed6	model
 ko	7a9f5c85bf20e39a	model
 ko	7aa7a017bcf429b8	model
@@ -51546,7 +51625,6 @@ ko	7cb115764da288f8	model
 ko	7cbdb28ab734a7f0	model
 ko	7cbed4bac30b92fe	model
 ko	7cce6e30bb8e37d0	model
-ko	7cd677a0bd75bf06	model
 ko	7cd6f9ee1544f860	model
 ko	7cdf5698aa276697	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ko	7ce5e485f9e07b14	model
@@ -51956,6 +52034,7 @@ ko	8ba6c42549037300	model
 ko	8bac3519bc7dedb9	human 정보 is the standard Korean UI label for an About menu item (macOS/Windows Korean); a literal 'about' rendering reads as 'regarding'
 ko	8bb34477628409bc	model
 ko	8bc7e90ab0b751dc	model
+ko	8bcca0dea2a891fc	model
 ko	8be1dd4f939b2626	model
 ko	8be261a196bdcfe3	model
 ko	8be42dd32ab4bff8	model
@@ -52300,6 +52379,7 @@ ko	97c7ef925a85e18f	model
 ko	97c951f5254c3665	model
 ko	97d54315c7b09c68	model
 ko	97daa2177ab79190	model (verified in sysmanage-docs)
+ko	97ddaa423346f01d	model
 ko	97f144ca6ae95305	model
 ko	97f7bb651c97c93d	model
 ko	98062d39e182b49f	model
@@ -52445,6 +52525,7 @@ ko	9e3f569a4edc0d13	model
 ko	9e480a5503136ced	model
 ko	9e4cd2543351309f	model
 ko	9e55da557cf735f7	model
+ko	9e5a924b990e300b	model
 ko	9e61ad4af22dab48	model
 ko	9e622d7e6a5215e7	model
 ko	9e7603217dc43b92	model
@@ -52857,6 +52938,7 @@ ko	ae9dc456ee4cfc2a	model
 ko	aea2067bfe0988f4	model
 ko	aea37ed5c2d0c072	model
 ko	aec7b511163fe4de	model
+ko	aec8e19c2130cb84	model
 ko	aecb20134ebbf549	model
 ko	aed6bab152391a09	model
 ko	aeef1f410d7c1ab7	model
@@ -53186,6 +53268,7 @@ ko	ba61601502703bdc	model
 ko	ba6b637641449e8d	model
 ko	ba6fd81fd5ec53a3	model
 ko	ba7472a05e5f6e6e	model
+ko	ba77418cfe3d6419	model
 ko	ba8b11ceed1e943f	model
 ko	ba91005d0c0f5d90	human Hand-translated (clone to a virtual machine), reviewed
 ko	ba929af1c9081702	model
@@ -54115,7 +54198,6 @@ ko	dd4aeb1662ccdcde	model
 ko	dd5883ef11baa527	model
 ko	dd5d938baacfbd1a	model
 ko	dd6117b9ebbadb40	model
-ko	dd6600d663b01b3e	model
 ko	dd7b38622258faed	model
 ko	dd7b68457923708d	model
 ko	dd7dfa09726a6fcd	model
@@ -54764,7 +54846,6 @@ ko	f605f974a8db5f83	model
 ko	f60ce0fa470ada4e	model
 ko	f60d6dcb96825693	model
 ko	f61c6484f99c05a8	model
-ko	f62009ef8a3689c3	model
 ko	f63e4a62ba4a0a72	model
 ko	f64e3f6d706b95c9	model
 ko	f65462a7b986c90f	model
@@ -55302,6 +55383,7 @@ nl	0a15aeac9aace823	model
 nl	0a18c697d829018a	model
 nl	0a1d3bab875c6fcc	model
 nl	0a33de94ce2e98fa	model
+nl	0a47d5fe23c68f0e	model
 nl	0a4c09ee8974a75b	model
 nl	0a5639a20110946e	model
 nl	0a566bda439270fd	model
@@ -55673,7 +55755,6 @@ nl	18bcce562acd8512	model
 nl	18bcfb035c57faf9	model
 nl	18e37e19c56c9fd3	model
 nl	18e3fe081c46a4b7	model
-nl	18ec26337343f528	model
 nl	18ec8761adb2bca8	model
 nl	18f844c69e0d3bf5	model
 nl	18f939be7fe89640	model
@@ -55841,6 +55922,7 @@ nl	1ed7c08b7137f40b	model
 nl	1ed8f942b71a0c89	model
 nl	1eda759612716468	model
 nl	1ee44580fb19c3a3	model
+nl	1ee8165fdb0130c5	model
 nl	1eedba9941964143	model
 nl	1ef51d0ebdacff08	model
 nl	1ef6bdef0cbf7f41	model
@@ -56128,7 +56210,6 @@ nl	2a57a7dcc04d3804	model
 nl	2a588c5e402da3d8	model
 nl	2a5ad36cdf8bb8fc	model
 nl	2a6008b5e4f78780	model
-nl	2a65d250af242a97	model
 nl	2a684179f4622542	model
 nl	2a6ef5b5b4bd4808	model
 nl	2a6f522ada37c6fb	model
@@ -56484,7 +56565,6 @@ nl	37ddbdafd2eeab6d	model
 nl	37e5c5917ad5b301	model
 nl	37f231d7d539638f	model
 nl	37f5211b6e84fdc5	model
-nl	37f7833903930889	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 nl	37fa793de82dfe01	model
 nl	37fb6306e39d87bf	model
 nl	37fc732a1661007c	model
@@ -56712,6 +56792,7 @@ nl	407888034876720d	model
 nl	4078b89b73b18511	model
 nl	407c8ae33c9067d5	model
 nl	4084e4f4deaed691	model
+nl	4087407425bd63c5	model
 nl	40a853a5fe5166bc	model
 nl	40a9d994668b05da	model
 nl	40b2bd9c6c14f3e5	model
@@ -56927,9 +57008,7 @@ nl	4829c1467e545f74	model
 nl	48307d9c5536c892	model
 nl	48391e6ce443370d	human Hand-translated (clone to a virtual machine), reviewed
 nl	484087e5753173eb	model
-nl	484622a8118179e9	model
 nl	48472f0c20d476be	model
-nl	484e42066b9dd443	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 nl	48565e7c0b5a19db	model
 nl	486803130a9affb0	model
 nl	48682f74cbdddfff	model
@@ -57040,6 +57119,7 @@ nl	4c867c95148eb325	model
 nl	4ca52d5e2a1ae92e	model
 nl	4ca926a9209ae3a6	model
 nl	4cac31ea28299ad2	model
+nl	4cb0d391145f47c7	model
 nl	4ce4c2b1460e9bba	model
 nl	4ceb27b01fb97afe	model
 nl	4cf3d0e50c22f26f	model
@@ -57540,6 +57620,7 @@ nl	5f18b41e977b9695	model
 nl	5f2d4738ab5c5389	model
 nl	5f4329fe1f928c1c	model
 nl	5f4929d262ce0d9a	model
+nl	5f4cfc972558b92e	model
 nl	5f5ab03ae5721819	model
 nl	5f6282ab567b3582	model
 nl	5f7164426160193d	model
@@ -57787,6 +57868,7 @@ nl	68cbd400f9791a89	model
 nl	68d6918ce80c6586	model
 nl	68d9c9827df7e389	model
 nl	68e82270ea01b4d0	model
+nl	69225be5be5c9789	model
 nl	6946c2baec43dea1	model
 nl	694950f121f50952	model
 nl	694a6deff1cd4d4d	model
@@ -57846,6 +57928,7 @@ nl	6b2ec7b8abfe8484	model
 nl	6b2ec8a8b10e606f	model
 nl	6b36a25e8a19e79e	model
 nl	6b3993ee36654ef3	model
+nl	6b3d9c5932689840	model
 nl	6b4766e2e2296ebe	model
 nl	6b4ccd813c5497b9	model
 nl	6b54a6a84d885ce1	model
@@ -58323,6 +58406,7 @@ nl	7cede4932ba7a497	model
 nl	7cf83f2b75924f8b	model
 nl	7d0b579a667a08de	model
 nl	7d139942455a29d8	model
+nl	7d1fc2fd9b1111fd	model
 nl	7d29101af9988ca6	model
 nl	7d317f7285e2b2fa	model
 nl	7d3a709b7b104fb9	model
@@ -58461,6 +58545,7 @@ nl	81f13aaec1671200	model
 nl	81f4739314826c69	model
 nl	81fce68b910dfc43	model
 nl	8200429ff371b8fd	model
+nl	820721ff7bf81fe4	model
 nl	8209d6ded6322e96	model
 nl	820aca62df0247be	model
 nl	8210bfa0913cf968	model
@@ -58792,6 +58877,7 @@ nl	8e8ed6f42c6416e9	model
 nl	8e9a4e3610950be2	model
 nl	8ebbd10db0371dec	model
 nl	8ec0ba76fb2319cb	model
+nl	8ecfa1ca7935b35c	model
 nl	8edb5742b0da3cec	model
 nl	8eddefc4aeb8c750	model
 nl	8eedcb0b63e0273c	model
@@ -59006,6 +59092,7 @@ nl	96b32a384148f71f	model
 nl	96eaf528df52dfe4	model
 nl	96f4c61689dbbd08	model
 nl	97069a92b67ba0e0	model
+nl	970ef52ce025b38a	model
 nl	9719b7a6004a3375	model
 nl	971e05c9c101158f	model
 nl	9720b58132d08cad	model
@@ -59025,6 +59112,7 @@ nl	9784054c8c1dec27	model
 nl	9791a8253939f2f1	model
 nl	9799a8282b7eec89	model
 nl	97a37ede6b50524f	model
+nl	97b3ce3123a02c79	model
 nl	97b55262b83113a8	model
 nl	97bca4db628ee2a1	model
 nl	97c50e5eb543b9eb	model
@@ -59133,6 +59221,7 @@ nl	9ad71cf8fded0771	model
 nl	9ad83a441279bd0c	model
 nl	9af667db84bb6f39	model
 nl	9b010c3738913c33	model
+nl	9b0593844c625636	model
 nl	9b1bc03c6c1411d7	model
 nl	9b24579223128568	model
 nl	9b2ae61cf67e81ec	model
@@ -59242,7 +59331,6 @@ nl	9f6f1dad4574226b	model
 nl	9f709d2044c8f345	model
 nl	9f70a585a87a4733	model
 nl	9f72d48e04175f36	model
-nl	9f84b78b096b1178	model
 nl	9f9edecc074d684f	model
 nl	9fae44fb5b51b928	model
 nl	9fc40a8ab9e1cf86	model
@@ -60344,6 +60432,7 @@ nl	c7f277f4f44b9926	model
 nl	c7fd6208fff98afb	model
 nl	c80477a865b9b967	model
 nl	c8060d9d9faf2742	model
+nl	c80616557520a5c0	model
 nl	c80aaa3631cc4f11	model
 nl	c812b60df53e8e01	model
 nl	c815d02fceeb32f7	model
@@ -60989,6 +61078,7 @@ nl	deac4f9d26451d19	model
 nl	dead27735969f6ee	model
 nl	deae0f33327bd633	model
 nl	debe13e9225bd613	model
+nl	dec116509d56797a	model
 nl	dec12624e1152fa1	model
 nl	dec82630a6a45a31	model
 nl	decf74807686c7a7	model
@@ -61360,7 +61450,6 @@ nl	eb6b8882aa934b80	model
 nl	eb80634b40729bf3	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 nl	eb8ae5dfc978a6d9	model
 nl	eb9cdc875f8375e7	model
-nl	ebaedc55903c0e01	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 nl	ebb1c055085b0623	model
 nl	ebb93db6fb174539	model
 nl	ebc3c5ac63ba6d00	model
@@ -61545,6 +61634,7 @@ nl	f39ab0d9294ecc78	model
 nl	f3a0c55abf2961f8	model
 nl	f3a781817fe560f1	model
 nl	f3ae77cf714dfb18	model
+nl	f3aeff14be1d10e2	model
 nl	f3b4ac2a181ea087	model
 nl	f3b581ebc813989d	model
 nl	f3d6711e0e169eaa	model
@@ -61689,6 +61779,7 @@ nl	f9188961babaf71c	model
 nl	f92332f491fda8f1	model
 nl	f93e1746d0f3cc10	model
 nl	f943baafdb33cc45	model
+nl	f95095273db1da07	model
 nl	f96074e411a755e8	model
 nl	f989d62cc48d2970	model
 nl	f9935a303dae4c4b	model
@@ -61992,6 +62083,7 @@ pt	057ce86158da8fe0	model
 pt	058b0abe9abbc593	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	05938f40f0521b8a	model
 pt	059abe9497488ab1	model
+pt	05ad9d0f52f40a29	model
 pt	05ba3e7c04125acb	model
 pt	05de69c8efc0b897	model
 pt	05edc47806e431e3	model
@@ -63223,11 +63315,13 @@ pt	3436fa44521adcf7	model
 pt	343e277cb75868ad	model
 pt	343e436146ea431a	model
 pt	346d858dd23f46ef	model
+pt	347321f703670042	model
 pt	34781d59320cab66	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 pt	34a2335f6c0a0279	model
 pt	34ab61afb1cc8910	model
 pt	34b061e671966dda	model
 pt	34bea97dc087aee0	model
+pt	34c0c763f6123b34	model
 pt	34c38ec9fd7e254a	model
 pt	34cd0decb6a6b2b5	model
 pt	34efb7941b363980	model
@@ -63488,6 +63582,7 @@ pt	3ef54733b1a9a99b	human Hand-translated (clone to a virtual machine), reviewed
 pt	3ef74356d81740b8	model
 pt	3ef8421346b1ce4c	model
 pt	3f0a4b1c8b252d20	model
+pt	3f10c98b16b45885	model
 pt	3f137892c6ed7c7f	model (verified in sysmanage-docs)
 pt	3f21c9ec5db745e0	model
 pt	3f3e6184f0a98aa8	model
@@ -63605,6 +63700,7 @@ pt	432732b20d89e37f	model
 pt	432bbf66226921fd	model
 pt	4347255deb4afd29	model
 pt	434e5ac21b88af95	model
+pt	435a214f23e65537	model
 pt	436b6e0d4d38e972	model
 pt	436eb44ac3b6f643	model
 pt	437a9f0124cbd917	model
@@ -63656,10 +63752,12 @@ pt	44de4deca3bebf90	model
 pt	44ee17b3dbc4181c	model
 pt	44f0e233083dfaa3	model
 pt	44f79c7850caf8e2	model
+pt	450c0bb44cdc7919	model
 pt	450e14028226c95b	model
 pt	450fb1ee1dbf5e9d	model
 pt	451cbf81a91c0556	model
 pt	45210cd83eecd611	model
+pt	4526045e42b94d0b	model
 pt	4527841fab43eba2	model
 pt	453cfc97bc2449ed	model
 pt	4548b300825f5d24	model
@@ -63882,6 +63980,7 @@ pt	4cfcfe92d4f991e1	model
 pt	4d0949b7262f5249	model
 pt	4d1cc83737165e2a	model
 pt	4d1fc2d4471abbbd	model
+pt	4d24c4772bfecbc8	model
 pt	4d25195d7f6b781e	model
 pt	4d296959f8dc24db	model
 pt	4d324424131c01ab	model
@@ -64568,7 +64667,6 @@ pt	66fd50fa3f578b7c	model
 pt	67014b2f4df656a8	model
 pt	6701b065557026b2	model
 pt	67024eedce8757eb	model
-pt	6714dcecea34ad4b	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 pt	67208b32331c219c	model
 pt	6724f3ce53a5aaa6	model
 pt	672857f7978dc3d5	model
@@ -64588,7 +64686,6 @@ pt	67921c39fe8d640d	model
 pt	6794b7bd31d50882	model
 pt	679518d58b7e8806	model
 pt	6798266c53028e45	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
-pt	67a5dfd1fb243aa0	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 pt	67aecff217b8f7b8	model
 pt	67b7cb34764f539d	model
 pt	67b9119d49ed4619	model
@@ -64977,6 +65074,7 @@ pt	75e409959b90ac45	model
 pt	75e89616aef3d5c1	model
 pt	75eb14962217803c	model
 pt	75f7571b08776d5c	human hand-translated by Claude, reviewed against the English (2026-11-13)
+pt	75f9dce8c7cd3bbc	model
 pt	75fdae44d972ff8a	model
 pt	7605db6542e002e6	model
 pt	760cb8ece95b5ed6	model
@@ -65141,6 +65239,7 @@ pt	7c1805af8b6d88c8	human Hand-translated (clone to a virtual machine), reviewed
 pt	7c2696c1edf2adab	model
 pt	7c26aa5e1c67c21d	model
 pt	7c3df558bccff436	model
+pt	7c409e12e5e37239	model
 pt	7c42012148270a94	model
 pt	7c6059796a5fe755	model
 pt	7c7b7ef1948da3ec	model
@@ -65550,7 +65649,6 @@ pt	8b85f38aef546316	model
 pt	8b8f5471440eeeda	model
 pt	8b8f5597c123b132	model
 pt	8b99b14d882ee6e3	model
-pt	8bb48a9da09fd168	model
 pt	8bcfc1859bf59aa4	model
 pt	8be0360414b84b11	model
 pt	8be109d3ae1458cb	model
@@ -65597,6 +65695,7 @@ pt	8d7b7f04a57d6952	model
 pt	8d8bcbe4ed6af880	model
 pt	8d8cf0caa0301c7b	model
 pt	8d921f9f16c6da1b	model
+pt	8d94021e407d919f	model
 pt	8da36ff7652338cb	human Accepted OpenBao/Vault term
 pt	8daa7f1cab11c72d	model
 pt	8dad053d67c39a9e	model
@@ -65987,6 +66086,7 @@ pt	9c30d006fdadded0	model
 pt	9c3d51545e2717d0	model
 pt	9c4987accbbd66b9	model
 pt	9c5597f967a1dc2b	model
+pt	9c607eaffd49b635	model
 pt	9c6dacc64d44986b	model
 pt	9c78f3075f94922d	model
 pt	9c9fd28cc6fd67e8	model
@@ -66373,6 +66473,7 @@ pt	aa20ca287e2e147f	model
 pt	aa210e2519e5d1b5	model
 pt	aa2c314a78045a3a	model
 pt	aa30afd47cb8b23f	model
+pt	aa37f3c53b88dd56	model
 pt	aa4b0f82fcaeb5ee	model
 pt	aa5cd5384c239a85	model
 pt	aa6193b9f8a20900	model
@@ -66802,6 +66903,7 @@ pt	ba85e830c538071b	model
 pt	ba8a2b3747cb2532	model
 pt	ba8aba94fa9af5ee	model
 pt	ba8c120ea161ee1d	model
+pt	ba96ebb65bc60d6f	model
 pt	ba9a281cbde16aa5	model
 pt	baa04bbb9f683882	model
 pt	baa5befde56e28cb	model
@@ -66855,6 +66957,7 @@ pt	bc4cf10f6d01d7f4	model
 pt	bc62352a49a52b72	model
 pt	bc6dc03164364b55	model
 pt	bc73e55489c790b5	model
+pt	bc74f8f1cef3da4f	model
 pt	bc7a5b730dab1c29	model
 pt	bc7dfb996fbe2078	model
 pt	bc8201001f292590	model
@@ -66954,7 +67057,6 @@ pt	bf642e55e5d800ed	model
 pt	bf645d7e9f4f1b65	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 pt	bf6bfcb415773e2f	model
 pt	bf89b503267d6dfa	model
-pt	bf91c56b73915b72	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 pt	bfb409cf67dd7b59	model
 pt	bfd0f6cd1f5574ce	model
 pt	bfdd38739084ba08	model
@@ -66994,7 +67096,6 @@ pt	c0fed8e35b770be4	model
 pt	c10702787843848d	model
 pt	c1070886512b4099	model
 pt	c1088b2eb792084c	model (verified in sysmanage-docs)
-pt	c1287da4687100bb	model
 pt	c149353af42aa5f6	model
 pt	c15c022cfac5cbd9	model
 pt	c16464827057c2af	model
@@ -67236,6 +67337,7 @@ pt	c9ba9a9a610af6da	model
 pt	c9c116e537ecabd8	model
 pt	c9ca84a15cfc9e1a	model
 pt	c9cf5f2216c64a3c	model
+pt	c9ed255c96594564	model
 pt	c9f1edf17b66d23c	model
 pt	c9fcc371ca592ad8	model
 pt	ca156738a429a6a5	model
@@ -68005,7 +68107,6 @@ pt	e7646896aec2ad1b	model
 pt	e7674366f4417abe	model
 pt	e76c2d4dc29a31c1	model
 pt	e76d6825c2e54f5f	human Hand-translated (Apple Watch device type), reviewed for meaning
-pt	e7759ed3a4275b57	model
 pt	e79733302c0e5790	model
 pt	e7a9cb085c414d3d	model
 pt	e7aed0d021111ecc	model
@@ -68422,6 +68523,7 @@ pt	f61a51a626fd6090	model
 pt	f61a8d5c8c1a8fe3	model
 pt	f61e24be74f841f5	model
 pt	f62352388c8dc7fe	model
+pt	f627755b4f478808	model
 pt	f627967c92d4aa7c	model
 pt	f628c96d59dff215	model
 pt	f62b4bfbbaf0b8bb	model
@@ -68469,7 +68571,6 @@ pt	f793a45c735228ff	model
 pt	f796102b929eb474	model
 pt	f7963ba99cb841f9	model
 pt	f79b0107a0c9d2f7	model
-pt	f7a2813b6bd4cd9a	model
 pt	f7a7dfb835cbc7f5	model
 pt	f7a8c07a3393b37b	model
 pt	f7ad89001269ea1d	model
@@ -69030,7 +69131,6 @@ ru	0bb06b533d8a0ea7	model
 ru	0bb29f456713889a	model
 ru	0bb36db41d24d69e	model
 ru	0be65c17ee18ed82	model
-ru	0beae8eac84478f0	model
 ru	0bf79a3130e8df01	model
 ru	0c003914532a8ae6	model
 ru	0c0292eea48295eb	model
@@ -69289,6 +69389,7 @@ ru	155703b31ecac0cc	model
 ru	1565f0b2b1ad7839	model
 ru	156b4065da5968b4	model
 ru	15752c553f95ba66	model
+ru	157fe13b8cfb8928	model
 ru	1584614efec81d41	model
 ru	1590c0521777a003	model
 ru	159c01f3c0dbb143	model
@@ -69588,7 +69689,6 @@ ru	2167e3eb506a9589	model
 ru	218314de5063ac23	model
 ru	218d3fd62145d3aa	model
 ru	21905f465f65f9d0	model
-ru	2193c1b58d0baa64	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ru	21959b560de7077e	model
 ru	21a4148f96c4bccc	model
 ru	21b0bb153ac74f27	model
@@ -69963,7 +70063,6 @@ ru	2ebe375ad0c0b454	model
 ru	2ecb66e62e8c897b	model
 ru	2ecd0723fda408f5	model
 ru	2ecfe69b1db8e584	model
-ru	2ed434e1782986ce	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ru	2edfcef233dc6a12	model
 ru	2ee1ea8ba285dd40	model
 ru	2ee73c9e13602bcd	model
@@ -69975,7 +70074,6 @@ ru	2f0cb9209efa5245	model
 ru	2f0e53b0cb7f724f	model
 ru	2f115d4bcef5d7e8	model
 ru	2f124ae398c41c42	model
-ru	2f16fc8e96be112d	model
 ru	2f17280ba8ceec7e	model
 ru	2f1b7ace628c6fa5	model
 ru	2f2723b37821fa12	model
@@ -70212,6 +70310,7 @@ ru	37546951fd2b34bf	model
 ru	3756d0441f43df55	model
 ru	375dceff6c4f7aa1	model
 ru	375e85ca2cc96887	model (verified in sysmanage-docs)
+ru	376d1c1a0c048c53	model
 ru	379d64f3934f4f16	human Hand-reviewed: 'collector for the isolated (air-gapped) network (connected side)'; same air-gap term as the repository role
 ru	37a1c5dd7b409b22	model
 ru	37a9695f73a4fce9	model
@@ -70250,6 +70349,7 @@ ru	38ebc00c0f7d7203	model
 ru	38f6f2d69dbf43ea	model
 ru	38ff4f9829af491c	model
 ru	390446bb43990287	model
+ru	3906370096d4e4f0	model
 ru	3922bd027b018756	model
 ru	392f3983dd0b977c	model
 ru	393378ff9dfefb26	model
@@ -70257,7 +70357,6 @@ ru	393c0665e67def99	model
 ru	393d5b14a8491ae7	human Задачи is standard for jobs
 ru	3945eeb135524f7a	model
 ru	39499524706291b0	model
-ru	394d53e2e404424b	model
 ru	3951df66d0e0a07d	model
 ru	3961cd7c2e2d3a25	model
 ru	396f387675d2df93	model
@@ -70483,6 +70582,7 @@ ru	41d2cf366610a371	human hand-translated by Claude, reviewed against the Englis
 ru	41daa68bb2d831f6	model
 ru	41db5859e5b7abcb	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ru	41e07bd0de842302	model
+ru	41e2e7f8a623a2eb	model
 ru	42046640fb99d5b1	model
 ru	420cba0e72917de1	model
 ru	4218591ddce2001b	model
@@ -71444,6 +71544,7 @@ ru	65b36f8f41c06903	model
 ru	65b4d3bfbc1105c5	model
 ru	65b798609fa2d534	model
 ru	65b8f420ec47ce2b	model
+ru	65bac2ff08ef25e1	model
 ru	65e11470e8341821	model
 ru	65ea5cb540b43257	model
 ru	65f461bcd2602d13	model
@@ -71679,6 +71780,7 @@ ru	6e0951c4b19da197	model
 ru	6e18a55cb9115cc3	model
 ru	6e32cd0347999b78	model
 ru	6e3a0443b134de02	model
+ru	6e3b2e2a9557f486	model
 ru	6e4205c6eb59d454	model
 ru	6e5eab60a847b998	model
 ru	6e75a3318e7855be	model
@@ -72471,6 +72573,7 @@ ru	8c821a8ce21ae75d	model
 ru	8c869e251859922d	model
 ru	8c8cc63e1e32bf33	model
 ru	8c983a769c906f70	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
+ru	8ca4e0b303371479	model
 ru	8ca90f23a014bb4a	model
 ru	8cb98ded58034875	model
 ru	8cbc40638b464b82	model
@@ -72558,6 +72661,7 @@ ru	8fb5f8ef417e3384	model
 ru	8fbb611ab454814f	model
 ru	8fd302e320b86311	model
 ru	8fe1a7ad41c43ada	model
+ru	8fe454f6f2db0095	model
 ru	8fec9740d618f6e4	model
 ru	8ff9d7ae5047fd09	model
 ru	900d1a67603977bf	model
@@ -72639,6 +72743,7 @@ ru	92b0b8c1e63ab8c6	model
 ru	92b95acb88615b1c	model
 ru	92cf0ad17cc720fa	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ru	92d1f6691dcab454	model
+ru	92da06dd0ffa57e8	model
 ru	92dd97d947181f9d	model
 ru	92f000ff00e9c17d	model
 ru	92f159ee3cfd9fa9	model
@@ -72936,6 +73041,7 @@ ru	9d320cc6692fc190	model
 ru	9d480f17c7ddd022	model
 ru	9d61434e3bb67348	model
 ru	9d674caab168ce31	model
+ru	9d7261524581c13b	model
 ru	9d81e9ba57ef929d	model
 ru	9d822900a5bd6f35	model
 ru	9d91079068062c0e	model
@@ -73117,6 +73223,7 @@ ru	a3b1cff848d2d07d	model
 ru	a3ba8b5209cd0546	model
 ru	a3c0e23b92a3f9c4	model
 ru	a3c5b919e680ef4a	model
+ru	a3c68ea50aeb1d70	model
 ru	a3cdfc76593b9329	model
 ru	a3d0ba43f7c92e13	model
 ru	a3d7c4d932538ed7	model
@@ -73595,7 +73702,6 @@ ru	b56b9973ec3abfad	model
 ru	b576badf2d27b10c	model
 ru	b57bdea876151085	model
 ru	b57d667e02ce5fb5	model
-ru	b588ab139d50bd44	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ru	b58f722a5b5f36c3	model
 ru	b5926dc92078a3c5	model
 ru	b5a36738dd866e47	model
@@ -73653,6 +73759,7 @@ ru	b85abf542a44d15c	model
 ru	b872bfde85ac77fc	model
 ru	b888e1e85fb20f49	model
 ru	b897ef3b1c179c49	model
+ru	b8aa0c0c12af900f	model
 ru	b8ae1101445928d7	model
 ru	b8b54f60710b8d3c	human Consistent with the UI's existing term for fleet (nav category Парк / Machinepark, configFleet.title, advisor.summary.fleetTitle); the glossary sense (machines under management) is what it means
 ru	b8c427959a9829a7	model
@@ -73806,6 +73913,7 @@ ru	bde0d249138e2715	model
 ru	bde6e96c279b9955	model
 ru	bdefd61b64ac707d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ru	bdff0cc4d26e1c9f	model
+ru	be060bcf9f2be335	model
 ru	be1e85fdb078669c	model
 ru	be1fd80ad04799fc	model
 ru	be2a484da376c3e5	model
@@ -74119,6 +74227,7 @@ ru	c993ee981c0e2688	model
 ru	c9a26fea06337241	model
 ru	c9a4a65a309ef534	model
 ru	c9a7721177f352a7	model
+ru	c9ab04fb8d8b1c30	model
 ru	c9ac762cd2d05299	model
 ru	c9b534a11ad70601	model
 ru	c9cae1d50db65380	model
@@ -74134,6 +74243,7 @@ ru	ca2099a3d05c5bf4	model
 ru	ca36122eccd755d9	model
 ru	ca3a20a89d46e049	model
 ru	ca4d637a42ee5e93	model
+ru	ca4dc50d3b8b826a	model
 ru	ca540abf7e5aa9a7	model
 ru	ca5d6cc43856bc68	model
 ru	ca63a714369db212	model
@@ -74391,6 +74501,7 @@ ru	d3c49403ea137a02	model
 ru	d3d15594d5a4160f	model
 ru	d3e4e671ac29a5ee	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ru	d3ee528e71770545	model
+ru	d3eeb2a722b5c003	model
 ru	d3f91b45cbb266d7	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 ru	d3fc29d2cb620446	model
 ru	d404cb1283eeca83	model
@@ -74945,7 +75056,6 @@ ru	e7346d3ddda1b2f1	model
 ru	e735b0e20b62ac46	model
 ru	e738c9ee524a5a8b	model
 ru	e7413a3c8e90a672	model
-ru	e752f4712108973b	model
 ru	e756a51dc3ed7fc8	model
 ru	e76e92dc9a3b5757	model
 ru	e7831e6d7f2f7209	model
@@ -74961,6 +75071,7 @@ ru	e7dd63c3d9c3213d	model
 ru	e7e8f8a61e262cb3	model
 ru	e7f0ee3810178f14	model
 ru	e7f873bf9c282cd9	model
+ru	e7fa589d36e5d2e6	model
 ru	e8050115da0903c4	model
 ru	e80df03259674012	model
 ru	e821d7e8ec25ddb9	model
@@ -75475,6 +75586,7 @@ ru	faa36faec3177230	model
 ru	faaa0354538a3fcd	model
 ru	faaf469ee6092ebd	model
 ru	fac7fbefb3518486	model
+ru	facbd9f032c14ad8	model
 ru	fad51c04ab33dbfd	model
 ru	fad729d8c503e305	model
 ru	fadd63a9eb6070b0	model
@@ -75914,7 +76026,6 @@ zh_CN	09c5b855e64619f4	model
 zh_CN	09e5f25bfeabe933	model
 zh_CN	09e6ec9460b7c83a	model
 zh_CN	09ea93621c009915	model
-zh_CN	09fbc53b1b8556ac	model
 zh_CN	0a028db72b6dbca1	model
 zh_CN	0a04d53cba949d2c	model (verified in sysmanage-docs)
 zh_CN	0a0949f3da3b05f3	model
@@ -76295,6 +76406,7 @@ zh_CN	1785da0fa224c304	model
 zh_CN	1788c3c92deab20c	model
 zh_CN	17890860c9c7598a	model
 zh_CN	178d0b385bf29aa2	model
+zh_CN	178d13a79c6a8e99	model
 zh_CN	1790496be53d63bb	model
 zh_CN	17918deb38343093	model
 zh_CN	1791e76199698839	model
@@ -76410,6 +76522,7 @@ zh_CN	1c7e6a39bfbf3382	model
 zh_CN	1c8a7b01de40e128	model
 zh_CN	1c8d9d8e5fab85b2	model
 zh_CN	1ca2a30a40fb68c6	model
+zh_CN	1ca72bdcf7bf425c	model
 zh_CN	1cad879511d9e29f	model
 zh_CN	1cadfd36913fdc2f	model
 zh_CN	1cb060e7e9009883	model
@@ -76686,6 +76799,7 @@ zh_CN	26a9d01958cdff87	model
 zh_CN	26aafe439d725e4a	model
 zh_CN	26ac34aae551d2d4	model
 zh_CN	26b18fcccb560e7f	model
+zh_CN	26bfd34ec13626d6	model
 zh_CN	26d5684329b5aa36	model
 zh_CN	26df7b2b13252cd0	model
 zh_CN	26e3e761364525d8	model
@@ -77018,7 +77132,6 @@ zh_CN	3263c9ea3722bbc9	model
 zh_CN	32659bc0c53a72ae	model
 zh_CN	32737ea5ef07807e	model
 zh_CN	327b8d9c565b2639	model
-zh_CN	328272ec53aa1b9a	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 zh_CN	328772f9f0bfebc2	model
 zh_CN	3289f0a8a0eeaf30	model
 zh_CN	32937f43febb2676	model
@@ -77214,6 +77327,7 @@ zh_CN	38ab4daa4ad99fb8	model
 zh_CN	38b0436d86f9c7e3	model
 zh_CN	38c38086a6758119	model
 zh_CN	38d5c92ff990470f	model
+zh_CN	38da1f827d7f687b	model
 zh_CN	38ec10f4ddbfe949	model
 zh_CN	38f343a933a1cab9	model
 zh_CN	38f8614a0cb684c0	model
@@ -77364,6 +77478,7 @@ zh_CN	3e96bef91e31f2a5	model
 zh_CN	3e9ac96e93d6ff11	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 zh_CN	3ea61129d8b3a057	model
 zh_CN	3eb03fa0ce1c203c	model
+zh_CN	3eb176d10e4d317d	model
 zh_CN	3eb596cc7eb44f1e	model
 zh_CN	3ebe03431379928d	model
 zh_CN	3ec0cf867880e0aa	model
@@ -77675,7 +77790,9 @@ zh_CN	4a0e2bc0fef70c0f	model
 zh_CN	4a1278840b875b3e	model
 zh_CN	4a17969e204a0c71	model
 zh_CN	4a36aacb608b15f9	model
+zh_CN	4a4d3c6806d0a17c	model
 zh_CN	4a671a83ffbbf044	model
+zh_CN	4a781bb6e87b6d6a	model
 zh_CN	4a7e10dc4d42ca64	model
 zh_CN	4a9397b3e5647ac0	model
 zh_CN	4a95e21df6bd7483	model
@@ -77699,6 +77816,7 @@ zh_CN	4b22cf2f5b6d5545	model
 zh_CN	4b50f3cb7a10d2f3	model
 zh_CN	4b6079828091d18a	model
 zh_CN	4b6e9dca4db3409e	model
+zh_CN	4b773243f961e4c0	model
 zh_CN	4b82b39f37c665fe	model
 zh_CN	4b868c9e264ba19a	model
 zh_CN	4b90abdcaec1aa43	model
@@ -78024,7 +78142,6 @@ zh_CN	573d0040fe8ed019	model
 zh_CN	574cb1a5fe3f30c1	model
 zh_CN	574cb768e4f5a93e	model
 zh_CN	57672736d5537202	model
-zh_CN	57918f167223f97b	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 zh_CN	5792bdc0ab2d6392	model
 zh_CN	579beebf3216aa90	model
 zh_CN	579e7c687a8d252a	model
@@ -78188,7 +78305,6 @@ zh_CN	5da9da2272fd8e45	model
 zh_CN	5db402a7aee9720d	model
 zh_CN	5dc4cb6facfa9024	model
 zh_CN	5de19a98c32db3cc	model
-zh_CN	5de5c298355faa33	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 zh_CN	5e07b99143d65003	model
 zh_CN	5e08603a78519926	model
 zh_CN	5e09609afe1ec6d4	model
@@ -78223,6 +78339,7 @@ zh_CN	5f26e644679e5223	model
 zh_CN	5f2d338a25b1b316	model
 zh_CN	5f39291130542b35	model
 zh_CN	5f3dbdd0ff3f856a	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
+zh_CN	5f42145c0fb50731	model
 zh_CN	5f4af39dc55611cd	model
 zh_CN	5f57a749dd4b7827	model
 zh_CN	5f6398c515b277c9	model
@@ -78330,7 +78447,6 @@ zh_CN	62c0f9afb53244b0	model
 zh_CN	62c7e78d9b2d2e21	model
 zh_CN	62d156a6bbf0b2f9	model
 zh_CN	62d9773fea0d1d39	model
-zh_CN	62fd5fa6b001231a	model
 zh_CN	62fe40449ce713ea	model
 zh_CN	62ff09cc8b640d85	model
 zh_CN	63006a360bfc9883	model
@@ -78546,6 +78662,7 @@ zh_CN	6b5e44e80a22c99c	model
 zh_CN	6b6fc43c4177d3da	model
 zh_CN	6b8b7be696c71a82	model
 zh_CN	6b90cd0133c1879e	model
+zh_CN	6bb78d4b28b3b766	model
 zh_CN	6bb985d98322f9d4	model
 zh_CN	6bce8b3f9a0f5d6d	model
 zh_CN	6bf44d85bf975b66	model
@@ -78782,7 +78899,6 @@ zh_CN	755cbc5c92cfe833	model
 zh_CN	755e0d179748eed8	model
 zh_CN	756bdf05dbbfed0d	model
 zh_CN	756c72a297a709e9	model
-zh_CN	7575b519fbf10652	model
 zh_CN	757a82d86dd5cdc7	model
 zh_CN	757ea1d4dbdfad68	model
 zh_CN	7586c39f74caf0ff	model
@@ -79563,6 +79679,7 @@ zh_CN	92cdd7017041e59c	model
 zh_CN	92de41ac13ec21a9	model
 zh_CN	92e0f4f3bdeeca56	model
 zh_CN	9307a26545932685	model
+zh_CN	93106265135adace	model
 zh_CN	931440cafd147d4d	model
 zh_CN	931c3124be899ceb	model
 zh_CN	9332ce9b40b3aa9e	model
@@ -79970,6 +80087,7 @@ zh_CN	a1962dea9d173eb7	model
 zh_CN	a1a5f44d02e9ebc3	model
 zh_CN	a1b4b549833120c5	model
 zh_CN	a1ba28fbb9901beb	model
+zh_CN	a1bf23a646c2e2ab	model
 zh_CN	a1cb5bfc41fad47b	model
 zh_CN	a1fdcda91661d0ab	model
 zh_CN	a20c19033f3cadfd	model
@@ -80046,7 +80164,6 @@ zh_CN	a51c3f2d7c5e0a7c	model
 zh_CN	a5264b5ace1c508c	model
 zh_CN	a5469508a3d6e5ce	model
 zh_CN	a5496b21f11e0d0d	model
-zh_CN	a56589e0d224b36e	model
 zh_CN	a56722af4b59d099	model
 zh_CN	a5672a6e1edc0ca2	model
 zh_CN	a56f6fbbe773b4ae	model
@@ -80196,6 +80313,7 @@ zh_CN	ab2b634308e1fe91	model
 zh_CN	ab3ef7affbf72751	model
 zh_CN	ab426a722aac6d6c	model
 zh_CN	ab55606b7367733c	model
+zh_CN	ab5c78d20acfda64	model
 zh_CN	ab7437b56ffd2dcd	model
 zh_CN	ab8fbdc439230a4b	model
 zh_CN	ab989c4f244f15a9	model
@@ -80901,6 +81019,7 @@ zh_CN	c52933f519f67cc7	model
 zh_CN	c52dd01eefc4ecde	model
 zh_CN	c53153cdbecd7b60	model
 zh_CN	c53a65c339a29905	model
+zh_CN	c5484ef350cea9a4	model
 zh_CN	c561a412d80bf0d5	model
 zh_CN	c564b52ff71c5d90	model
 zh_CN	c5732a892946fa8e	model
@@ -81567,6 +81686,7 @@ zh_CN	ddd36d2829750f43	model
 zh_CN	dde538cc725f8ca9	model
 zh_CN	dde759dbb62830f8	model
 zh_CN	ddf703a74b6962ef	model
+zh_CN	ddf8c1c3411c577b	model
 zh_CN	ddfb2994544f9e46	model
 zh_CN	de007d3d250613e2	model
 zh_CN	de0ba3ffb2657aec	model
@@ -82384,6 +82504,7 @@ zh_CN	fbc1b78229993938	model
 zh_CN	fbc837a5893e058b	model (verified in sysmanage-docs)
 zh_CN	fbcaedc8e2746355	model
 zh_CN	fbd12e7c02624861	model
+zh_CN	fbdaa995574e34b9	model
 zh_CN	fbe9e58cea4659ee	model
 zh_CN	fbeb6d9358d4a22c	model
 zh_CN	fc0ad869c2769533	model
@@ -82467,6 +82588,7 @@ zh_CN	fea591b0e59ae513	model
 zh_CN	fea99546b3782ccc	model
 zh_CN	fec142450c505a46	model
 zh_CN	fec5dd82c533dac3	model
+zh_CN	fed5c79587def816	model
 zh_CN	fee27a31ec16667a	model
 zh_CN	fee7be3ebc856963	model
 zh_CN	fee8268e6dd7e8d2	model
@@ -82687,6 +82809,7 @@ zh_TW	0686c90bc941c183	model
 zh_TW	06a361c4cbfb4838	human hand-translated by Claude, reviewed against the English (2026-11-13)
 zh_TW	06a73d2f6de977c9	model
 zh_TW	06b31b6fda99c0f4	model
+zh_TW	06c62f583fc9fa6f	model
 zh_TW	06d4d5cd840ec10c	model
 zh_TW	06de3def58c0ce9d	model
 zh_TW	06df3558130b80ff	model
@@ -82696,6 +82819,7 @@ zh_TW	07015e1ec13f49a5	model
 zh_TW	070183516ccdebc7	model
 zh_TW	070197773b465913	model
 zh_TW	07036f9a28af96f3	model
+zh_TW	071d603227c9c1ff	model
 zh_TW	0723afec90a7a945	model
 zh_TW	0727940c54e70a5c	model
 zh_TW	073227f96f0cd96e	model
@@ -82714,7 +82838,6 @@ zh_TW	079cda87f9059f1a	model
 zh_TW	07a304c451aedcbe	model
 zh_TW	07ab724895a2bfe9	model
 zh_TW	07b11b8422efe4b5	model
-zh_TW	07b7702ed599ff08	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 zh_TW	07bb0a36de259f1b	model
 zh_TW	07c09493c3dcd09a	model
 zh_TW	07c5d5352a2b0648	model
@@ -82925,7 +83048,6 @@ zh_TW	0f2b8401aa833077	model
 zh_TW	0f2c65e142899b18	model
 zh_TW	0f393acc611d7de5	model
 zh_TW	0f57e7978fe56e06	model (verified in sysmanage-professional-plus)
-zh_TW	0f58262eca2184f6	model
 zh_TW	0f6f04bca1ed07f5	model
 zh_TW	0f79cc8b5f357fca	model
 zh_TW	0f7e6f1ae73b2508	model
@@ -83044,6 +83166,7 @@ zh_TW	13b7b654a8ee14d9	model
 zh_TW	13bdf91043a034e9	model
 zh_TW	13d0a54f49d9b511	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_TW	13d385aefd59c955	model
+zh_TW	13eb50be474a7d4a	model
 zh_TW	13f3ee875e7436e0	model
 zh_TW	140317adefcd12cc	model
 zh_TW	1410b79f28dcc33e	human 設定檔 is standard for profiles
@@ -83153,6 +83276,7 @@ zh_TW	189e26d43e0cb69f	model
 zh_TW	18a2e19cb471937a	model
 zh_TW	18af0ef966970524	model
 zh_TW	18b82ac8d476f755	model
+zh_TW	18c722a7fa169746	model
 zh_TW	18d4acb7ad59293d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_TW	18d7a541dd2365dd	model
 zh_TW	18d97f122660bd2d	model
@@ -83413,7 +83537,6 @@ zh_TW	22f9d630e77e7e43	model
 zh_TW	22fbfe89f00cff0d	model
 zh_TW	2311c74e7883e5bf	model
 zh_TW	231d68861d8a9dff	model
-zh_TW	233d7f3ec73fbf07	model
 zh_TW	235713e4fb59623d	model
 zh_TW	235ab5a802fcbbe8	model
 zh_TW	235b7d4469da3226	model
@@ -83851,6 +83974,7 @@ zh_TW	3324421609bbe251	model
 zh_TW	333fba5f1ce65386	model
 zh_TW	335b15763253bb4a	model
 zh_TW	33656b6fa0dad37d	model
+zh_TW	336b9d343c3c0f36	model
 zh_TW	337044c2c69406cc	model
 zh_TW	337b736ab9be92b0	model
 zh_TW	337e0c314208668e	model
@@ -84109,6 +84233,7 @@ zh_TW	3c596ea5f398162d	model
 zh_TW	3c5b3655e7554d06	model
 zh_TW	3c6477b5753cef39	model
 zh_TW	3c67dc9e5cc0b5c5	model
+zh_TW	3c6eb362d03a9d0c	model
 zh_TW	3c73e2699f978e70	model
 zh_TW	3c7c6ce3e13d8706	model
 zh_TW	3c89e4f98e514615	model
@@ -84225,6 +84350,7 @@ zh_TW	4020f17a066ca22c	model
 zh_TW	40244b4637900dd6	model
 zh_TW	40329c8d9fb3865a	model
 zh_TW	403e2c09a5f86644	model
+zh_TW	40408bf97f413a15	model
 zh_TW	4042834c3f66c2aa	model
 zh_TW	404bc5f6a93b8d53	model
 zh_TW	40510a56894e2cba	model
@@ -84663,7 +84789,6 @@ zh_TW	50d131ca58684d4b	model
 zh_TW	50e5065bbf461128	model
 zh_TW	50ec680408b0797b	model
 zh_TW	5101574ddc87966c	model
-zh_TW	510fe5615782342f	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 zh_TW	51105bf0813e1e92	model
 zh_TW	51116a79845da4d3	model
 zh_TW	5123572b3e7609ad	model
@@ -84826,7 +84951,6 @@ zh_TW	5729be37e259fb84	model
 zh_TW	572b91fdc99787b7	model (verified in sysmanage-docs)
 zh_TW	572ca1d44bb8a1bb	model
 zh_TW	572eab4f33aa33e9	model
-zh_TW	5734371c349ade82	model
 zh_TW	5753348fa6b714d3	model
 zh_TW	5764957cbf4375e7	model (verified in sysmanage-docs)
 zh_TW	57692dd2cdaf9e25	model
@@ -85354,6 +85478,7 @@ zh_TW	6a0fea5aa66e3b96	model
 zh_TW	6a125fb9c9d827bb	model
 zh_TW	6a13cbb8a8052850	model
 zh_TW	6a186dcf5d57d97f	model
+zh_TW	6a19d1d8b78cc70f	model
 zh_TW	6a2be5396308480e	model
 zh_TW	6a2c7949f0ab9e6a	model
 zh_TW	6a50dec20094f976	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -85593,6 +85718,7 @@ zh_TW	73adcfd028d0a624	model
 zh_TW	73b0e20f263c8df5	model
 zh_TW	73b361b2feaaec45	model
 zh_TW	73d38f6bb1d80045	model
+zh_TW	73d5bc0923b5de61	model
 zh_TW	73e6bc400067b6e6	model
 zh_TW	73eb9ede0588abb5	model
 zh_TW	73f298ff1ea074a5	model
@@ -85617,6 +85743,7 @@ zh_TW	747b521af0bb1cdf	model
 zh_TW	747c53941cf4b30e	model
 zh_TW	747d8f17c9b5a99a	model
 zh_TW	747dbc13b9183ede	model
+zh_TW	74851bd43200de61	model
 zh_TW	74918ebe57c2bb65	model
 zh_TW	74936a9977c79ad8	model
 zh_TW	74b3208f59efe0a1	model
@@ -86874,7 +87001,6 @@ zh_TW	a320b9b76520b973	model
 zh_TW	a327574d93bf0500	model
 zh_TW	a3312d5a984bdd4d	model
 zh_TW	a3330add0306fdb3	model
-zh_TW	a334ad863348b131	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 zh_TW	a33e281d7e7fa398	model
 zh_TW	a34d085a0ecc6161	model
 zh_TW	a35ae9b96d0a3b68	model
@@ -87190,7 +87316,6 @@ zh_TW	aebeb0aa5ea4aa44	model
 zh_TW	aec200cec6ccfa1b	model
 zh_TW	aec6f3b3ab4fd9e3	model
 zh_TW	aecc237de13f114e	model
-zh_TW	aecc47d65d5a9044	model
 zh_TW	aecd645401126fe1	model
 zh_TW	aed7b7442f275df4	model
 zh_TW	aee0f00672fc80a3	model
@@ -88083,6 +88208,7 @@ zh_TW	d02fdf45e46f67d8	model
 zh_TW	d03b136e3251f680	model
 zh_TW	d03f6b2d7fea7357	model
 zh_TW	d04044c382cbe9e8	model
+zh_TW	d04104fe7fbb5e32	model
 zh_TW	d04c8bebf49b3e34	model
 zh_TW	d050534af89b8cb5	model
 zh_TW	d0567faf3785ef17	model
@@ -88142,6 +88268,7 @@ zh_TW	d2696ffc7964e1b0	model
 zh_TW	d26a53408fb013bc	model
 zh_TW	d277cf63a4dd3be1	model
 zh_TW	d2785ccc0421f5e9	model
+zh_TW	d27ae5f81e538e21	model
 zh_TW	d29bd8f7b9557b3d	model
 zh_TW	d29d282e4eb82c58	model
 zh_TW	d29d42c0cc3cc032	model
@@ -88609,6 +88736,7 @@ zh_TW	e40175a322e9376d	model
 zh_TW	e4017f260a417f6a	model
 zh_TW	e402d808c5cee4e3	model
 zh_TW	e40f0f7e071fce35	model
+zh_TW	e42014f8fc1c7052	model
 zh_TW	e4447286213f4686	model
 zh_TW	e454b3042ea88d67	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	e46aa8df9c2259fe	model (verified in sysmanage-professional-plus)
@@ -88753,6 +88881,7 @@ zh_TW	e95abe88f88ee1af	model
 zh_TW	e95f72475fced1d1	model
 zh_TW	e96b8d5baf26cff8	model
 zh_TW	e970277db5c6c96f	model
+zh_TW	e9731ab1cb1f0a25	model
 zh_TW	e97c3e49181d68c9	model
 zh_TW	e98675828f4eff45	model
 zh_TW	e99c6ecd095b479e	model
@@ -88842,6 +88971,7 @@ zh_TW	ec5cb47e1bb0ba80	model
 zh_TW	ec64c7dcb99febd9	model
 zh_TW	ec6a03c88d512bce	model
 zh_TW	ec6c02a96d9d4c22	model
+zh_TW	ec6f778f71d8a44c	model
 zh_TW	ec8a9a6b1425e80d	model
 zh_TW	ec9d3a14cbfee875	model
 zh_TW	eca24a00d84ebe60	model
@@ -89029,6 +89159,7 @@ zh_TW	f331a198ec7fb9d6	model
 zh_TW	f34068b09c2f1161	model
 zh_TW	f340b90831d8c283	model
 zh_TW	f350df52cc6dfd8d	model
+zh_TW	f35284d34a728b71	model
 zh_TW	f3734cc2e0e9a28b	model
 zh_TW	f373588a5a7087b9	model
 zh_TW	f38c46e17b80c80f	model
@@ -89370,6 +89501,7 @@ zh_TW	feee0a7b17bc42b1	model
 zh_TW	fef1b78bf896b5ba	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	fef1b839a43daff4	model
 zh_TW	fef44e60256e424d	model (verified in sysmanage-docs)
+zh_TW	ff2a816ea5f4e87c	model
 zh_TW	ff3b74d6c84ee23f	model
 zh_TW	ff3e80a9ddbe6acb	model
 zh_TW	ff42c238770acc96	model

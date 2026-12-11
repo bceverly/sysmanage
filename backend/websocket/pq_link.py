@@ -38,6 +38,7 @@ from typing import Optional, Tuple
 from backend.security import identity_pq, pq_channel
 from backend.security.communication_security import websocket_security
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import pq_upgrade_lane
 
 logger = get_logger("backend.websocket.pq_link")
 
@@ -229,10 +230,8 @@ async def _open(connection, check_token) -> Tuple[Optional[str], Optional[float]
                 "must open the post-quantum channel"
             )
         if required():
-            raise pq_channel.ChannelError(
-                "post-quantum authentication is required and this agent did "
-                "not open the post-quantum channel (upgrade the agent)"
-            )
+            # Not cut off: it may still be sent the agent update that fixes it.
+            pq_upgrade_lane.admit(connection)
         return first, received_at
     try:
         connection.websocket = await _handshake(websocket, first)

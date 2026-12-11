@@ -12,7 +12,7 @@ import pytest
 
 from backend.security import pq_channel
 from backend.services import tls_posture
-from backend.websocket import pq_link
+from backend.websocket import pq_link, pq_upgrade_lane
 
 if not pq_channel.supported():
     pytest.skip(
@@ -90,11 +90,34 @@ def test_a_plain_first_frame_is_handed_back():
     assert not isinstance(connection.websocket, pq_link.SecureSocket)
 
 
-def test_a_plain_agent_is_refused_when_the_channel_is_required(tmp_path):
+def test_a_plain_agent_enters_the_upgrade_lane_when_the_channel_is_required(tmp_path):
+    """Not cut off: it can still be sent the agent update (pq_upgrade_lane)."""
     (tmp_path / "pq-channel-required").write_text("")
     connection = _connection(FakeSocket(['{"message_type": "system_info"}']))
-    with pytest.raises(pq_channel.ChannelError, match="required"):
-        asyncio.run(pq_link.open_channel(connection))
+    first, _at = asyncio.run(pq_link.open_channel(connection))
+    assert first == '{"message_type": "system_info"}'
+    assert connection.pq_channel is False
+    assert pq_upgrade_lane.upgrade_only(connection)
+
+
+def test_the_switch_moves_a_live_connection_in_and_out_of_the_lane(tmp_path):
+    """Per message, not once at connect: an agent already connected without
+    the channel joins the lane when it is required and leaves it when the
+    requirement is turned off, without reconnecting (2026-12-11)."""
+    connection = _connection(FakeSocket(['{"message_type": "system_info"}']))
+    asyncio.run(pq_link.open_channel(connection))
+    assert not pq_upgrade_lane.upgrade_only(connection)
+    flag = tmp_path / "pq-channel-required"
+    flag.write_text("")
+    assert pq_upgrade_lane.upgrade_only(connection)
+    flag.unlink()
+    assert not pq_upgrade_lane.upgrade_only(connection)
+
+
+def test_a_plain_agent_is_not_in_the_lane_while_the_channel_is_optional():
+    connection = _connection(FakeSocket(['{"message_type": "system_info"}']))
+    asyncio.run(pq_link.open_channel(connection))
+    assert not pq_upgrade_lane.upgrade_only(connection)
 
 
 def test_a_client_hello_opens_the_channel():

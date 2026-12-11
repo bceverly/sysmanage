@@ -2021,7 +2021,16 @@
     "repairStarted_other": "Reparo do gerenciador de pacotes iniciado em {{count}} host(s).",
     "lostInAgentUpgrade": "Perdido durante a atualização do agente",
     "lostInAgentUpgradeTip": "Este host caiu enquanto atualizava seu próprio pacote do agente. Abra o host para os comandos que consertam manualmente.",
-    "confirmRebootSelected": "Reiniciar {{n}} host(s)? Cada um estará indisponível por alguns minutos."
+    "confirmRebootSelected": "Reiniciar {{n}} host(s)? Cada um estará indisponível por alguns minutos.",
+    "agentChannel": {
+      "column": "Canal do agente",
+      "authenticated": "Pós-quântico",
+      "authenticatedTip": "O agente deste host se conecta pelo canal pós-quântico: um intermediário com um certificado TLS forjado não consegue ler seus comandos nem enviar os próprios.",
+      "none": "Nenhum",
+      "noneTip": "O agente deste host se conecta sem o canal pós-quântico: o agente é antigo demais ou sua biblioteca de criptografia não tem ML-KEM nem ML-DSA. Com o canal obrigatório, ele recebe apenas a atualização do agente.",
+      "unknown": "Desconhecido",
+      "unknownTip": "Não se conectou desde que este servidor foi atualizado."
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "Mostrar hosts",
       "refusedAction": "Revisar",
       "refusedTitle": "Conexões clássicas foram recusadas",
-      "refusedText": "Agentes tentaram se conectar com troca de chaves clássica e foram recusados: {{refused}} nos últimos 7 dias. Revise-os: um que você não reconheça pode ser uma ameaça."
+      "refusedText": "Agentes tentaram se conectar com troca de chaves clássica e foram recusados: {{refused}} nos últimos 7 dias. Revise-os: um que você não reconheça pode ser uma ameaça.",
+      "laneAction": "Atualizar os agentes deles",
+      "laneTitle": "Hosts aguardando uma atualização do agente",
+      "laneText": "O canal pós-quântico é obrigatório, e {{count}} hosts se conectam sem ele. Eles recebem apenas a atualização do agente, e seus relatórios não são armazenados até que seus agentes sejam atualizados.",
+      "laneText_one": "O canal pós-quântico é obrigatório, e {{count}} host se conecta sem ele. Ele recebe apenas a atualização do agente, e seus relatórios não são armazenados até que seu agente seja atualizado.",
+      "laneText_other": "O canal pós-quântico é obrigatório, e {{count}} hosts se conectam sem ele. Eles recebem apenas a atualização do agente, e seus relatórios não são armazenados até que seus agentes sejam atualizados."
     },
     "card": {
       "adminOnly": "Somente um administrador pode alterar esta configuração.",
@@ -7350,11 +7364,18 @@
       "intro": "Dentro de cada conexão de agente, o agente e este servidor realizam uma segunda troca de chaves, autenticada com a chave ML-DSA deste servidor, e então criptografam cada mensagem com ela. Assim, um intermediário com um certificado TLS forjado não consegue ler os comandos nem enviar os seus próprios.",
       "loadError": "Não foi possível carregar as configurações do canal pós-quântico.",
       "notReady": "Sem o canal pós-quântico:",
-      "require": "Recusar agentes sem o canal",
       "statusAllowed": "Agentes sem o canal pós-quântico são aceitos.",
-      "statusRequired": "Agentes sem o canal pós-quântico são recusados.",
       "title": "Canal pós-quântico dos agentes",
-      "unavailable": "Este servidor não pode executar o canal pós-quântico: sua biblioteca criptográfica não tem ML-KEM ou ML-DSA, ou sua chave de identidade ML-DSA está ausente. Os agentes se conectam sem ele."
+      "unavailable": "Este servidor não pode executar o canal pós-quântico: sua biblioteca criptográfica não tem ML-KEM ou ML-DSA, ou sua chave de identidade ML-DSA está ausente. Os agentes se conectam sem ele.",
+      "statusLane": "O canal pós-quântico é obrigatório. Um agente sem ele recebe apenas a atualização do agente, e seus relatórios não são armazenados até que seja atualizado.",
+      "requireAnyway": "Exigir mesmo assim",
+      "requireLane": "Exigir o canal pós-quântico",
+      "updateAll": "Atualizar todos os agentes deles",
+      "laneIntro": "Esses hosts recebem apenas a atualização do agente até se conectarem com o canal. Um host cuja biblioteca de criptografia não tem ML-KEM nem ML-DSA (no modo FIPS, por exemplo) permanece aqui após a atualização.",
+      "updateAgent": "Atualizar agente",
+      "updateSent": "Atualização enviada; aparece aqui até o agente se reconectar com o canal.",
+      "updateFailed": "Não foi possível enviar a atualização (é necessária a função Update Agent).",
+      "hostLane": "somente atualização: não recebe nada além da atualização do agente"
     },
     "browserPage": {
       "title": "Seu navegador não consegue se conectar a este servidor",

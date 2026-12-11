@@ -103,11 +103,13 @@ def _refused(code: str, message: str) -> JSONResponse:
 
 
 def check(
-    headers: Mapping[str, Any], now: Optional[int] = None
+    headers: Mapping[str, Any], now: Optional[int] = None, enroll: bool = True
 ) -> Optional[JSONResponse]:
     """None when the request may have a connection token; else the refusal.
 
-    Records the key of a host that has none yet (see the module doc)."""
+    Records the key of a host that has none yet (see the module doc) unless
+    ``enroll`` is False: a plain request while the channel is required (the
+    upgrade lane) never enrolls one -- a middleman could offer its own."""
     host_id = verified_host_id(headers.get("x-host-id"), headers.get("x-host-token"))
     if host_id is None:
         return None  # not a verified host: the existing rules apply
@@ -132,7 +134,7 @@ def check(
                     "its host token alone is not enough."
                 ),
             )
-        offered = _decode(headers.get(HEADER_KEY), _MLDSA_PK)
+        offered = _decode(headers.get(HEADER_KEY), _MLDSA_PK) if enroll else None
         if offered is not None and proof_is_valid(offered, headers, host_id, current):
             host.agent_pq_key = headers.get(HEADER_KEY)
             session.commit()
@@ -140,9 +142,9 @@ def check(
     return None
 
 
-def issue(issue_fn, request, headers: Mapping[str, Any]):
+def issue(issue_fn, request, headers: Mapping[str, Any], enroll: bool = True):
     """``issue_fn``'s connection token answer, after the proof check."""
-    refusal = check(headers)
+    refusal = check(headers, enroll=enroll)
     if refusal is not None:
         return refusal
     return issue_fn(
@@ -188,3 +190,12 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def issue_plain(issue_fn, request):
+    """``issue`` for a plain (unsealed) /agent/auth.  With the channel
+    required it serves only the upgrade lane, and enrolls no key there."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.websocket import pq_link
+
+    return issue(issue_fn, request, request.headers, enroll=not pq_link.required())

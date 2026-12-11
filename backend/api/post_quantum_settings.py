@@ -299,7 +299,7 @@ def require_channel(
             409,
             "hosts_not_ready",
             _(
-                "%d host(s) do not connect through the post-quantum channel yet. Requiring it now cuts them off until their agents are upgraded by hand."
+                "%d host(s) do not connect through the post-quantum channel yet. Once it is required, they are sent only the agent update and their reports are not stored until their agents are upgraded."
             )
             % waiting,
             count=waiting,

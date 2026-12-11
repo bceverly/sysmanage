@@ -43,6 +43,14 @@ const status = (over: Partial<PostQuantumStatus> = {}, hosts: Partial<PostQuantu
 });
 
 describe('which banner', () => {
+    it('counts the upgrade lane once the channel is required, whatever the yaml says', () => {
+        const channel = { offered: true, required: true, key_sha256: null };
+        expect(bannerKind(status({ channel }, { channel_none: 2 }))).toBe('lane');
+        expect(bannerKind(status({ channel, banner: false }, { channel_none: 1 }))).toBe('lane');
+        expect(bannerKind(status({ channel, required: true }, { channel_none: 1 }))).toBe('lane');
+        expect(bannerKind(status({ channel, required: true, refused: [{} as never] }, { channel_none: 1 }))).toBe('refused');
+        expect(bannerKind(status({ channel: { ...channel, required: false } }, { channel_none: 2 }))).toBe('ready');
+    });
     it('warns while hosts are classical or silent', () => {
         expect(bannerKind(status({}, { classical: 1 }))).toBe('classical');
         expect(bannerKind(status({}, { unknown: 2 }))).toBe('classical');

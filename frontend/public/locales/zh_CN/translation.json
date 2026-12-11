@@ -2021,7 +2021,16 @@
     "repairStarted_other": "已在 {{count}} 台主机上开始修复包管理器。",
     "lostInAgentUpgrade": "在代理升级过程中丢失",
     "lostInAgentUpgradeTip": "此主机在升级自身代理软件包时宕机。打开该主机即可查看手动修复它的命令。",
-    "confirmRebootSelected": "重启 {{n}} 台主机？每台主机会有几分钟无法使用。"
+    "confirmRebootSelected": "重启 {{n}} 台主机？每台主机会有几分钟无法使用。",
+    "agentChannel": {
+      "column": "代理通道",
+      "authenticated": "后量子",
+      "authenticatedTip": "此主机的代理通过后量子通道连接：持有伪造 TLS 证书的中间人既无法读取其命令，也无法发送自己的命令。",
+      "none": "无",
+      "noneTip": "此主机的代理未通过后量子通道连接：其代理版本过旧，或其加密库没有 ML-KEM 或 ML-DSA。要求使用该通道时，它只会收到代理更新。",
+      "unknown": "未知",
+      "unknownTip": "自此服务器升级以来未连接。"
+    }
   },
   "idp": {
     "action": {
@@ -7310,7 +7319,12 @@
       "showHosts": "显示主机",
       "refusedAction": "查看",
       "refusedTitle": "已拒绝传统连接",
-      "refusedText": "有代理尝试使用传统密钥交换进行连接并被拒绝：最近 7 天内 {{refused}} 个。请查看它们：您不认识的代理可能是威胁。"
+      "refusedText": "有代理尝试使用传统密钥交换进行连接并被拒绝：最近 7 天内 {{refused}} 个。请查看它们：您不认识的代理可能是威胁。",
+      "laneAction": "更新它们的代理",
+      "laneTitle": "等待代理更新的主机",
+      "laneText": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它们只会收到代理更新，其报告不会被保存。",
+      "laneText_one": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它只会收到代理更新，其报告不会被保存。",
+      "laneText_other": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它们只会收到代理更新，其报告不会被保存。"
     },
     "card": {
       "adminOnly": "只有管理员可以更改此设置。",
@@ -7350,11 +7364,18 @@
       "intro": "在每个代理连接内部，代理与本服务器会再执行一次密钥交换，该交换使用本服务器的 ML-DSA 密钥进行认证，随后用它加密每条消息。这样，持有伪造 TLS 证书的中间人既无法读取命令，也无法发送自己的命令。",
       "loadError": "无法加载后量子通道设置。",
       "notReady": "未使用后量子通道：",
-      "require": "拒绝不使用该通道的代理",
       "statusAllowed": "不使用后量子通道的代理会被接受。",
-      "statusRequired": "不使用后量子通道的代理会被拒绝。",
       "title": "后量子代理通道",
-      "unavailable": "本服务器无法运行后量子通道：其加密库缺少 ML-KEM 或 ML-DSA，或者其 ML-DSA 身份密钥缺失。代理将在不使用该通道的情况下连接。"
+      "unavailable": "本服务器无法运行后量子通道：其加密库缺少 ML-KEM 或 ML-DSA，或者其 ML-DSA 身份密钥缺失。代理将在不使用该通道的情况下连接。",
+      "statusLane": "已要求使用后量子通道。不使用该通道的代理只会收到代理更新，其报告在升级之前不会被保存。",
+      "requireAnyway": "仍然要求",
+      "requireLane": "要求使用后量子通道",
+      "updateAll": "更新它们的所有代理",
+      "laneIntro": "这些主机在通过该通道连接之前只会收到代理更新。加密库中没有 ML-KEM 或 ML-DSA 的主机（例如处于 FIPS 模式时）在更新后仍会留在这里。",
+      "updateAgent": "更新代理",
+      "updateSent": "已发送更新；在代理通过该通道重新连接之前，它会一直显示在这里。",
+      "updateFailed": "无法发送更新（需要 Update Agent 角色）。",
+      "hostLane": "仅限升级：除代理更新外不接收任何内容"
     },
     "browserPage": {
       "title": "您的浏览器无法连接到此服务器",
