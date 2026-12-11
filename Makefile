@@ -79,6 +79,8 @@ help:
 	@echo "                           New series: make release VERSION=3.6.0.0  (4 parts required)"
 	@echo "                           Refuses to run on a dirty tree or with untracked source."
 	@echo "                           Flags: DRY_RUN=1 YES=1 SKIP_LINT=1 MSG=... ALLOW_DIRTY=1 ALLOW_UNTRACKED=1"
+	@echo "  make force-release     - make release without `make lint` and past the pre-commit/pre-push hooks."
+	@echo "                           Optional VERSION=x.x.x.x; CI still tests the tag before publishing."
 	@echo "  make lint-version      - Check every on-disk version marker against the latest release tag"
 	@echo "  make lint-version-fix  - Surgically update drifted version markers (leaves them unstaged)"
 	@echo "  make release-local     - Full LOCAL release pipeline (build + publish), interactive"
@@ -1316,6 +1318,15 @@ lint-version-fix:
 # where make drives cmd.exe and test/grep/sed do not exist.
 release:
 	@$(PYTHON) scripts/release.py $(if $(VERSION),--version "$(VERSION)") $(if $(MSG),--message "$(MSG)") $(if $(DRY_RUN),--dry-run) $(if $(ALLOW_UNTRACKED),--allow-untracked) $(if $(ALLOW_DIRTY),--allow-dirty) $(if $(YES),--yes) $(if $(SKIP_LINT),--skip-lint)
+
+# make release without `make lint`, and past git's pre-commit and pre-push
+# hooks (as restate's force-release).  The same guards and confirmation;
+# CI still tests the tagged commit before anything is published.
+#   make force-release                      next version (last part + 1)
+#   make force-release VERSION=3.5.1.26     an explicit version
+.PHONY: release force-release
+force-release:
+	@$(PYTHON) scripts/release.py --force $(if $(VERSION),--version "$(VERSION)") $(if $(MSG),--message "$(MSG)") $(if $(DRY_RUN),--dry-run) $(if $(ALLOW_UNTRACKED),--allow-untracked) $(if $(ALLOW_DIRTY),--allow-dirty) $(if $(YES),--yes)
 
 # File-length gate: no source file may exceed 1000 lines (scripts/ exempt).
 # Uniform across all SysManage repos; complements pylint max-module-lines and the
