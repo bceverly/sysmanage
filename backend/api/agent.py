@@ -298,27 +298,27 @@ async def agent_connect(websocket: WebSocket):
 
 
 async def _handle_time_sensitive_message(message, connection, db):
-    """Route a time-sensitive message (heartbeat / command-ack) to the host's
-    TENANT database when the host is bound, else the bootstrap ``db``.  These
-    touch host-scoped data (host status, the host's queue), so a bound host's
-    must hit its tenant DB.  SYSTEM_INFO self-routes from its own host_id and the
-    id isn't known on the first connection, so it stays on ``db`` here.  Inert
-    when MT is off / host unbound.  Commits the fresh tenant session -- command-ack
-    doesn't self-commit (heartbeat does, so the extra commit no-ops)."""
-    from backend.persistence.partitions import tenant_engine_for_host  # noqa: PLC0415
+    """Heartbeat / command ack on a bound host's TENANT database, else on the
+    bootstrap ``db``; SYSTEM_INFO self-routes from its own host_id.  The
+    connection is taken off the event loop first (persistence/off_loop.py,
+    28.20).  Commits the fresh tenant session (command-ack does not)."""
+    from backend.persistence import off_loop, partitions  # noqa: PLC0415
 
     host_id = getattr(connection, "host_id", None)
     tenant_engine = (
         None
         if message.message_type == MessageType.SYSTEM_INFO or not host_id
-        else tenant_engine_for_host(host_id)
+        else partitions.tenant_engine_for_host(host_id)
     )
     if tenant_engine is None:
+        if message.message_type != MessageType.SYSTEM_INFO:  # it takes its own
+            await off_loop.take_connection(db)
         await _handle_message_by_type(message, connection, db)
         return
 
     tenant_db = sessionmaker(bind=tenant_engine)()
     try:
+        await off_loop.take_connection(tenant_db)
         await _handle_message_by_type(message, connection, tenant_db)
         tenant_db.commit()
     except Exception:

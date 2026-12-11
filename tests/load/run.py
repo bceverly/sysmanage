@@ -854,6 +854,8 @@ def main() -> int:
     )  # fmt: skip
     fleet.add_argument("--scan-delay", type=float, default=60.0,
                        help="seconds after the restart before those scans")  # fmt: skip
+    fleet.add_argument("--scan-spacing", type=float, default=2.0,
+                       help="seconds between those scans (0: all at once)")  # fmt: skip
     fleet.add_argument(
         "--pass-seconds",
         type=float,

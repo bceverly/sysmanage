@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Classiques : {{classical}}. Sans signalement : {{unknown}}. Leur trafic pourrait être enregistré aujourd'hui et déchiffré par un futur ordinateur quantique. Mettez à jour leurs agents tant qu'ils peuvent encore se connecter ; la colonne Échange de clés de la liste des hôtes indique lesquels.",
+      "classicalText": "Post-quantique : {{pq}}. Classique : {{classical}}. Sans rapport (leurs agents sont trop anciens pour l'indiquer) : {{unknown}}. Le trafic des hôtes classiques et sans rapport pourrait être enregistré aujourd'hui et déchiffré par un futur ordinateur quantique. Mettez à niveau leurs agents tant qu'ils peuvent encore se connecter ; la colonne Échange de clés de la liste des hôtes indique lesquels.",
       "classicalTitle": "Certains hôtes n'utilisent pas d'échange de clés post-quantique",
       "readyAction": "Refuser les connexions classiques",
       "readyText": "Tout est en ordre. Refusez maintenant les connexions classiques pour qu'aucun hôte ne puisse y revenir.",

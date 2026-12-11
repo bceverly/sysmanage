@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Klassiek: {{classical}}. Geen melding: {{unknown}}. Hun verkeer kan vandaag worden opgenomen en door een toekomstige kwantumcomputer worden ontsleuteld. Werk hun agents bij zolang ze nog verbinding kunnen maken; de kolom Sleuteluitwisseling in de hostlijst toont welke het zijn.",
+      "classicalText": "Post-quantum: {{pq}}. Klassiek: {{classical}}. Geen melding (hun agents zijn te oud om het te melden): {{unknown}}. Verkeer van de klassieke hosts en de hosts zonder melding kan vandaag worden opgenomen en door een toekomstige quantumcomputer worden ontsleuteld. Werk hun agents bij zolang ze nog verbinding kunnen maken; de kolom Sleuteluitwisseling in de hostlijst laat zien welke het zijn.",
       "classicalTitle": "Sommige hosts gebruiken geen post-kwantum sleuteluitwisseling",
       "readyAction": "Klassieke verbindingen weigeren",
       "readyText": "Alles ziet er goed uit. Weiger nu klassieke verbindingen, zodat geen host daarop kan terugvallen.",

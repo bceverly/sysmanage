@@ -60,7 +60,7 @@ def test_the_preset_keeps_what_is_lost_with_the_server_and_never_the_unseal_key(
     found = paths.preset(["/var/mirror"])
     assert found["quiesce"] is True
     for kept in ("/etc/sysmanage/certs", "/var/lib/openbao", "/var/lib/postgresql",
-                 "/var/lib/sysmanage", "/etc/letsencrypt", "/etc/sysmanage/tls"):  # fmt: skip
+                 "/var/lib/sysmanage", "/etc/letsencrypt", "/etc/sysmanage/tls", "/etc/sysmanage/nginx"):  # fmt: skip
         assert kept in found["keep_paths"]
     for left_out in ("/var/lib/sysmanage/modules", "/var/log/sysmanage", "/var/mirror"):
         assert left_out in found["skip_paths"]

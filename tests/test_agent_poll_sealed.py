@@ -406,3 +406,13 @@ def test_a_sealed_body_that_fails_its_model_answers_422_sealed(client):
     opened = _opened(call, client.post("/api/agent/sealed", json=call.envelope))
     assert opened["status"] == 422
     assert any("hostname" in item["loc"] for item in opened["body"]["detail"])
+
+
+def test_the_poll_key_says_what_this_server_seals(client):
+    """Signed into the document, so an agent newer than an older server can
+    tell it is older without trusting anything unsigned (2026-12-11)."""
+    published = _published(client)
+    assert published.seals("/api/host/register")
+    assert published.seals("/api/agent/auth")
+    assert published.seals("/api/agent/backup-key")
+    assert published.token_in_channel()

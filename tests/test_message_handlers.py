@@ -86,6 +86,10 @@ class MockSession:
     def refresh(self, obj):
         pass
 
+    def connection(self):
+        """A Session holds a connection (persistence/off_loop.py takes it)."""
+        return None
+
 
 class MockQuery:
     """Mock SQLAlchemy query."""

@@ -131,6 +131,11 @@ from backend.startup.tenant_middleware import ActiveTenantMiddleware  # noqa: E4
 app.add_middleware(ActiveTenantMiddleware)
 startup_logger.info("Active-tenant middleware added")
 
+# Name the request in database-pool warnings (backend/persistence/pool_watch.py).
+from backend.persistence.pool_watch import RequestLabel  # noqa: E402
+
+app.add_middleware(RequestLabel)
+
 from backend.config.bind_policy import check_api_bind, resolve_api_bind_host
 
 # Request rate limiting (Phase 13.2).  Opt-in (disabled by default); added

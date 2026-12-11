@@ -332,13 +332,19 @@ def copy_cve_data(state: dict, source_url: str) -> None:
          *[f"--table={table}" for table in CVE_TABLES], source_url],
         stdout=subprocess.PIPE,
     ) as dump:  # fmt: skip
-        load = subprocess.run(  # nosec B603 B607  # fixed argv
+        with subprocess.Popen(  # nosec B603 B607  # fixed argv
             ["psql", "-q", "-v", "ON_ERROR_STOP=1", state["db_url"]],
-            stdin=dump.stdout, stdout=subprocess.DEVNULL, check=False,
-        )  # fmt: skip
-        dump.stdout.close()
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+        ) as load:  # fmt: skip
+            for line in dump.stdout:
+                # A newer pg_dump than the stack's PostgreSQL 16 sets
+                # parameters 16 does not have.
+                if not line.startswith(b"SET transaction_timeout"):
+                    load.stdin.write(line)
+            load.stdin.close()
+            loaded = load.wait()
         dumped = dump.wait()
-    if dumped != 0 or load.returncode != 0:
+    if dumped != 0 or loaded != 0:
         raise SystemExit("copying the CVE catalog failed (see above)")
 
 

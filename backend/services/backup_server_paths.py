@@ -42,6 +42,10 @@ DEFAULT_TOKEN_FILE = "/etc/sysmanage/openbao-token"
 DEFAULT_CERT_DIR = "/etc/sysmanage/certs"
 # nginx's certificate and key on packaged installs (installer/*/sysmanage-nginx.conf).
 NGINX_TLS_DIR = "/etc/sysmanage/tls"
+# The site's nginx snippets: tls-certificate.conf (which certificate nginx
+# serves -- the admin's, never regenerated) and the agent mTLS / key-exchange
+# files the package rewrites (scripts/nginx_site_tls.py, 2026-12-11).
+NGINX_SNIPPET_DIR = "/etc/sysmanage/nginx"
 SERVER_STATE = "/var/lib/sysmanage"
 LETSENCRYPT = "/etc/letsencrypt"
 SERVER_LOGS = "/var/log/sysmanage"
@@ -114,6 +118,7 @@ def _keep() -> List[str]:
             api.get("keyFile"),
             api.get("chainFile"),
             NGINX_TLS_DIR,
+            NGINX_SNIPPET_DIR,
             LETSENCRYPT,
             SERVER_STATE,
             OPENBAO_DATA,

@@ -158,7 +158,8 @@ def current() -> pq_poll.PollKey:
         _release_lock(path)
 
 
-def publish(signing_key) -> Tuple[dict, pq_poll.PollKey]:
-    """``(signed document, key)`` for the poll-key endpoint."""
+def publish(signing_key, features=None) -> Tuple[dict, pq_poll.PollKey]:
+    """``(signed document, key)`` for the poll-key endpoint; ``features`` go
+    inside the signed body (pq_poll.publication)."""
     key = current()
-    return pq_poll.publication(key, signing_key), key
+    return pq_poll.publication(key, signing_key, features), key

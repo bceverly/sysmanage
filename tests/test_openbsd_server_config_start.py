@@ -36,3 +36,13 @@ def test_rc_pre_checks_the_database_block_the_config_really_has():
         encoding="utf-8"
     )
     assert re.search(r"^(registry|database):", example, re.M)
+
+
+def test_rc_pre_puts_the_x_libraries_in_the_linker_cache():
+    """X sets unpacked after boot are not in ld.so's cache until the next
+    boot; Pillow then fails to load libxcb and the server dies on import
+    (OpenBSD 7.9 lab, 2026-12-10).  rc_pre adds the directory first."""
+    rc = (OPENBSD / "files" / "sysmanage.rc").read_text(encoding="utf-8")
+    pre = rc.split("rc_pre() {", 1)[1].split("\n}\n", 1)[0]
+    assert "ldconfig -m /usr/X11R6/lib" in pre
+    assert pre.index("ldconfig -m") < pre.index("sysmanage_pq_write")

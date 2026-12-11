@@ -88,11 +88,13 @@ describe('PostQuantumBanner', () => {
         service.get.mockReset();
     });
 
-    it('counts the hosts that need upgrading', async () => {
-        service.get.mockResolvedValue({ status: status({}, { classical: 2, unknown: 1 }), browserGroup: null });
+    it('counts the hosts that need upgrading, and the ones already post-quantum', async () => {
+        // The post-quantum count is shown too: without it, "Classical: 0" read
+        // as "none are post-quantum" (Bryan, production, 2026-12-11).
+        service.get.mockResolvedValue({ status: status({}, { post_quantum: 3, classical: 2, unknown: 1 }), browserGroup: null });
         render(<MemoryRouter><PostQuantumBanner /></MemoryRouter>);
         const banner = await screen.findByTestId('post-quantum-banner');
-        expect(banner).toHaveTextContent('Classical: 2. Not reporting: 1.');
+        expect(banner).toHaveTextContent('Post-quantum: 3. Classical: 2. Not reporting (their agents are too old to say): 1.');
         expect(banner).toHaveTextContent('Show hosts');
     });
 

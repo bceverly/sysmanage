@@ -87,6 +87,10 @@ def _start_postgres(password, max_connections=500):
             "-e", f"POSTGRES_DB={PG_DB}",
             "-p", f"127.0.0.1:{PG_PORT}:5432",
             "--tmpfs", "/var/lib/postgresql/data", "--shm-size", "1g",
+            # LOAD_PG_CPUS: share a small server's CPUs (with LOAD_SERVER_PREFIX
+            # "taskset -c 0,1", a 2-CPU droplet running both, 28.20).
+            *(["--cpuset-cpus", os.environ["LOAD_PG_CPUS"]]
+              if os.environ.get("LOAD_PG_CPUS") else []),
             PG_IMAGE, "-c", f"max_connections={max_connections}",
             # Per-statement cost for the observer's report (observe.py).
             "-c", "shared_preload_libraries=pg_stat_statements",
@@ -227,6 +231,12 @@ def _tenant_pool():
     hold = os.environ.get("LOAD_POOL_HOLD_WARNING", "").strip()
     if hold:
         pool["hold_warning_seconds"] = float(hold)
+    # ``LOAD_POOL_TIMEOUT=SECONDS``: wait this long for a connection (30 by
+    # default).  Holds here are seconds where a slow production box's were a
+    # minute, so a short timeout keeps the same ratio (28.20).
+    timeout = os.environ.get("LOAD_POOL_TIMEOUT", "").strip()
+    if timeout:
+        pool["timeout"] = int(timeout)
     return {"database_pool": pool} if pool else {}
 
 

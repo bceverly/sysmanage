@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Classici: {{classical}}. Senza segnalazione: {{unknown}}. Il loro traffico potrebbe essere registrato oggi e decifrato da un futuro computer quantistico. Aggiornare i loro agenti finché possono ancora connettersi; la colonna Scambio di chiavi nell'elenco degli host mostra quali sono.",
+      "classicalText": "Post-quantistico: {{pq}}. Classico: {{classical}}. Senza segnalazione (i loro agenti sono troppo vecchi per indicarlo): {{unknown}}. Il traffico degli host classici e di quelli senza segnalazione potrebbe essere registrato oggi e decifrato da un futuro computer quantistico. Aggiorna i loro agenti finché possono ancora connettersi; la colonna Scambio di chiavi nell'elenco degli host mostra quali sono.",
       "classicalTitle": "Alcuni host non usano lo scambio di chiavi post-quantistico",
       "readyAction": "Rifiuta le connessioni classiche",
       "readyText": "È tutto a posto. Rifiutare ora le connessioni classiche, così nessun host potrà tornare a usarle.",

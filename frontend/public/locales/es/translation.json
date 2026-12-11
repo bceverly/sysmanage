@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Clásicos: {{classical}}. Sin informar: {{unknown}}. Su tráfico podría grabarse hoy y descifrarlo un futuro ordenador cuántico. Actualice sus agentes mientras aún puedan conectarse; la columna Intercambio de claves de la lista de hosts muestra cuáles son.",
+      "classicalText": "Poscuántico: {{pq}}. Clásico: {{classical}}. Sin informar (sus agentes son demasiado antiguos para indicarlo): {{unknown}}. El tráfico de los hosts clásicos y de los que no informan podría grabarse hoy y descifrarse con un futuro ordenador cuántico. Actualice sus agentes mientras aún puedan conectarse; la columna Intercambio de claves de la lista de hosts muestra cuáles son.",
       "classicalTitle": "Algunos hosts no usan intercambio de claves poscuántico",
       "readyAction": "Rechazar conexiones clásicas",
       "readyText": "Todo está en orden. Rechace ahora las conexiones clásicas para que ningún host pueda volver a ellas.",

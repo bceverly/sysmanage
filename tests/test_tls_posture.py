@@ -87,10 +87,8 @@ def test_the_post_install_uses_sysmanage_nginx_where_it_is_installed():
         assert f"sm_nginx='{binary} -c {conf}'" in block, platform
         assert f"sm_reload='{reload_cmd}'" in block, platform
         takeover = binary.replace("/sbin/nginx", "/libexec/takeover.sh")
-        cert = render_nginx_configs.PLATFORMS[platform]["TLS_CERT"].replace(
-            "%%PREFIX%%", "/usr/local"
-        )
-        assert f"if [ -x '{takeover}' ] && [ -f '{cert}' ]; then" in block, platform
+        # The certificate the site's own tls-certificate.conf names (2026-12-11).
+        assert f"if [ -x '{takeover}' ] && [ -f \"$sm_crt\" ]; then" in block, platform
 
 
 def _run_preflight(tmp_path, monkeypatch, nginx_test):

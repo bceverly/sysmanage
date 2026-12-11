@@ -1207,6 +1207,7 @@ ar	2b76b3ad605e3ce0	model
 ar	2b796237002d6d59	model
 ar	2b7d5673c2c812ab	model
 ar	2b870551d0a0352e	model
+ar	2b8855c121f9c136	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 ar	2b91314a545e64ce	model
 ar	2b931785102a43b4	model
 ar	2b9463ba336b0f44	model
@@ -9852,6 +9853,7 @@ de	6e027777bb52cc7c	model
 de	6e02bafbfe002d9d	model
 de	6e031a421b5f27b3	model
 de	6e04f518b7260a70	model
+de	6e1276e7656c480a	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 de	6e1e431c170c6e39	model
 de	6e2005f5125c8ad9	model
 de	6e2797d991095d95	model
@@ -18987,6 +18989,7 @@ es	c32495498747eb84	model
 es	c32aefb3e6e50e13	model
 es	c32e6a940170feb8	model
 es	c33b92df6f16f02a	model
+es	c33f1ac833b90e4b	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 es	c344129f52d4446d	model
 es	c349b8d1d55f1550	model
 es	c349c2ec6e866b43	model
@@ -24322,6 +24325,7 @@ fr	87a4592224e5f336	model
 fr	87a71c23c026d61d	model
 fr	87a97a687e56896b	model
 fr	87abe7bbc6211b8e	model
+fr	87c0beb6ca10b91c	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 fr	87c107bd7cb37330	model
 fr	87e53e353d798594	model
 fr	87f3b89abdbe1db9	model
@@ -31598,6 +31602,7 @@ hi	97541ce73698f18b	model
 hi	9756d577a3bacf19	model
 hi	975bbc9557e56acb	model
 hi	97676db76085be86	model
+hi	977b2347ac07fd7e	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 hi	977e48a9b6a04905	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 hi	979ec87c2dbf95c8	model
 hi	97a1808796b9145f	model
@@ -35731,6 +35736,7 @@ it	2f9756311273c109	model
 it	2f9d90a0ad3391e3	model
 it	2fa2e49f82e336f7	model (verified in sysmanage-professional-plus)
 it	2fb55caa20cc43bc	model
+it	2fba68b15753d3d4	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 it	2fbddbe86dd33492	model
 it	2fc92b5c77c8a281	model
 it	2fd3f490abbb9956	model
@@ -44730,6 +44736,7 @@ ja	819d59692e234246	model
 ja	819fcc3bbd85738e	model
 ja	81ae128b5fd71975	model
 ja	81af04a6236a97f4	model
+ja	81af854e4a9e0f12	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 ja	81ccefc712b461cc	model
 ja	81cfe81c05d8624e	model
 ja	81e04993e54d8b0d	model
@@ -48385,6 +48392,7 @@ ko	0789d1a255e113b5	model
 ko	079b58f509019f0d	model
 ko	079ed1693e5c743d	model
 ko	07a38b32be04a63e	model
+ko	07b9220576250df8	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 ko	07cf0f1af8809b73	model
 ko	07d6d97a3974a0ed	model
 ko	07dcecf545dda7b4	model
@@ -56574,6 +56582,7 @@ nl	3be0de65ff3b7f80	model
 nl	3be104d35b3795ba	model
 nl	3be14ddc902d2133	model
 nl	3be5cd6100c5577c	model
+nl	3be67dfe844201b2	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 nl	3c0bf240041b8296	model
 nl	3c0fdac2fda7061a	model
 nl	3c118bc43202349b	model
@@ -62213,6 +62222,7 @@ pt	0e8a18fcc8184d9b	model
 pt	0e974ed29fb15d38	model
 pt	0e9c2bf642084c96	model
 pt	0ea91101b54c19c0	model
+pt	0eb40132429836d3	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 pt	0ec0849e4f5a12b9	model
 pt	0ec31f8ad3535c67	model
 pt	0ec42246860e0ce8	model
@@ -71088,6 +71098,7 @@ ru	58e3bd21c0c47b5c	model
 ru	58f267a771b2a99f	model
 ru	58fcadd1c709a1d4	model
 ru	5901b81ded97bac3	model
+ru	5908e13c67594d77	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 ru	5911147a6f3737a1	model
 ru	5918ba2a69664a48	model
 ru	591b786213684314	model
@@ -77345,6 +77356,7 @@ zh_CN	3e5429427583f39c	model
 zh_CN	3e6cd3cefe10ff06	model
 zh_CN	3e73423c66a7827a	model
 zh_CN	3e8927b1e1f9f1b5	model
+zh_CN	3e8c247ffef7fda2	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 zh_CN	3e8e8e94e59580fa	model
 zh_CN	3e938588fcf9950b	model
 zh_CN	3e96738179741945	model
@@ -89108,6 +89120,7 @@ zh_TW	f6b83f0d57e3011e	model
 zh_TW	f6bbaef12611f9c9	model
 zh_TW	f6bd0638413119e0	model
 zh_TW	f6c1580947556698	model
+zh_TW	f6c60a4ba2bb45cd	human Hand-translated 2026-12-11 (banner now shows the post-quantum count)
 zh_TW	f6d127a78f3833d7	model
 zh_TW	f6dcd90ad8c8f5d7	model
 zh_TW	f6dfd53266f1acb4	human hand-translated by Claude, reviewed against the English (2026-11-13)

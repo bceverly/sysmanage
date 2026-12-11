@@ -275,6 +275,49 @@ if [ -x '/usr/lib/sysmanage-nginx/sbin/nginx' ]; then
 fi
 sm_have_nginx=0
 if [ -x '/usr/lib/sysmanage-nginx/sbin/nginx' ] || command -v nginx >/dev/null 2>&1; then sm_have_nginx=1; fi
+# Where nginx listens (2026-12-11): `http2 on;` only when every nginx that
+# may read this site has it (1.25.1+) -- a system nginx still serves it until
+# sysmanage-nginx takes the ports -- else the listen-line flag, which every
+# nginx since 1.9.5 reads.  No nginx yet: the form every nginx reads.
+sm_h2=listen
+for sm_bin in nginx '/usr/lib/sysmanage-nginx/sbin/nginx'; do
+    command -v "$sm_bin" >/dev/null 2>&1 || continue
+    sm_v=$("$sm_bin" -v 2>&1 | sed -n -E 's|.*nginx/([0-9]+)[.]([0-9]+)[.]([0-9]+).*|\1 \2 \3|p')
+    if [ -n "$sm_v" ] && echo "$sm_v" | awk '{ exit !($1 > 1 || ($1 == 1 && ($2 > 25 || ($2 == 25 && $3 >= 1)))) }'; then
+        [ "$sm_h2" = old ] || sm_h2=on
+    else
+        sm_h2=old
+    fi
+done
+mkdir -p "$(dirname '/etc/sysmanage/nginx/tls-listen.conf')"
+if [ "$sm_h2" = on ]; then
+    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
+        'listen 443 ssl;' 'listen [::]:443 ssl;' 'http2 on;' > '/etc/sysmanage/nginx/tls-listen.conf'
+else
+    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
+        'listen 443 ssl http2;' 'listen [::]:443 ssl http2;' > '/etc/sysmanage/nginx/tls-listen.conf'
+fi
+# The certificate (2026-12-11): written ONCE, then the admin's.  An upgrade
+# starts from the paths the site file names, so taking the packaged site file
+# later keeps the site's own certificate.
+sm_cert_re='s/^[[:space:]]*ssl_certificate[[:space:]]+([^;[:space:]]+);.*/\1/p'
+sm_key_re='s/^[[:space:]]*ssl_certificate_key[[:space:]]+([^;[:space:]]+);.*/\1/p'
+if [ ! -f '/etc/sysmanage/nginx/tls-certificate.conf' ]; then
+    sm_crt=$(sed -n -E "$sm_cert_re" '/etc/nginx/conf.d/sysmanage-nginx.conf' 2>/dev/null | head -n 1)
+    sm_key=$(sed -n -E "$sm_key_re" '/etc/nginx/conf.d/sysmanage-nginx.conf' 2>/dev/null | head -n 1)
+    if [ -z "$sm_crt" ] || [ -z "$sm_key" ]; then
+        sm_crt='/etc/sysmanage/tls/server.crt'
+        sm_key='/etc/sysmanage/tls/server.key'
+    fi
+    mkdir -p "$(dirname '/etc/sysmanage/nginx/tls-certificate.conf')"
+    printf '%s\n' '# Your TLS certificate for SysManage.  The package wrote this file once' \
+        '# and never changes it again: point these two lines at your certificate.' \
+        "ssl_certificate     $sm_crt;" "ssl_certificate_key $sm_key;" > '/etc/sysmanage/nginx/tls-certificate.conf'
+fi
+sm_crt=$(sed -n -E "$sm_cert_re" '/etc/sysmanage/nginx/tls-certificate.conf' 2>/dev/null | head -n 1)
+sm_key=$(sed -n -E "$sm_key_re" '/etc/sysmanage/nginx/tls-certificate.conf' 2>/dev/null | head -n 1)
+[ -n "$sm_crt" ] || sm_crt='/etc/sysmanage/tls/server.crt'
+[ -n "$sm_key" ] || sm_key='/etc/sysmanage/tls/server.key'
 if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mtls.conf' ] && [ "$sm_have_nginx" = 1 ]; then
     # Agent mutual TLS: ask agents for their client certificate, advertising
     # only the SysManage CA (browsers are never prompted).  Kept only if nginx
@@ -375,11 +418,12 @@ if [ "$sm_have_nginx" = 1 ]; then
             fi ;;
     esac
 fi
-if [ ! -f '/etc/sysmanage/tls/server.crt' ] || [ ! -f '/etc/sysmanage/tls/server.key' ]; then
+if [ ! -f "$sm_crt" ] || [ ! -f "$sm_key" ]; then
     echo ''
     echo '[!] TLS certificate NOT FOUND - nginx will refuse to start.'
-    echo '    expected: /etc/sysmanage/tls/server.crt'
-    echo '              /etc/sysmanage/tls/server.key'
+    echo "    expected: $sm_crt"
+    echo "              $sm_key"
+    echo '    (named in /etc/sysmanage/nginx/tls-certificate.conf)'
     echo '    Install them (see the TLS section above), then run:'
     echo "        $sm_nginx -t && $sm_reload"
     echo '    nginx was left alone, so anything already serving keeps serving.'
@@ -392,7 +436,7 @@ else
     echo '[!] nginx REJECTED the configuration:'
     $sm_nginx -t 2>&1 | sed 's/^/      /'
 fi
-if [ -x '/usr/lib/sysmanage-nginx/libexec/takeover.sh' ] && [ -f '/etc/sysmanage/tls/server.crt' ]; then
+if [ -x '/usr/lib/sysmanage-nginx/libexec/takeover.sh' ] && [ -f "$sm_crt" ]; then
     # sysmanage-nginx installed before this server, or before its
     # certificate: it takes ports 80 and 443 now (once only; a no-op after).
     '/usr/lib/sysmanage-nginx/libexec/takeover.sh' start || true
@@ -451,7 +495,7 @@ echo '  /etc/sysmanage/tls/server.crt'
 echo '  /etc/sysmanage/tls/server.key'
 echo ''
 echo 'Or point nginx somewhere else by editing these two lines in:'
-echo '  /etc/nginx/conf.d/sysmanage-nginx.conf'
+echo '  /etc/sysmanage/nginx/tls-certificate.conf'
 echo ''
 echo '  ssl_certificate     /etc/sysmanage/tls/server.crt;'
 echo '  ssl_certificate_key /etc/sysmanage/tls/server.key;'

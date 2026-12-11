@@ -12,7 +12,7 @@ Install your certificate and private key at:
   %%PREFIX%%/etc/sysmanage/tls/server.key
 
 Or point nginx somewhere else by editing these two lines in:
-  %%PREFIX%%/etc/nginx/sysmanage-nginx.conf
+  %%PREFIX%%/etc/sysmanage/nginx/tls-certificate.conf
 
   ssl_certificate     %%PREFIX%%/etc/sysmanage/tls/server.crt;
   ssl_certificate_key %%PREFIX%%/etc/sysmanage/tls/server.key;

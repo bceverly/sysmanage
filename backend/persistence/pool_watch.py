@@ -24,6 +24,8 @@ The cost is one short stack walk per checkout.
 
 from __future__ import annotations
 
+import asyncio
+import contextvars
 import os
 import sys
 import threading
@@ -39,6 +41,7 @@ logger = get_logger("backend.persistence.pool_watch")
 
 DEFAULT_HOLD_WARNING_SECONDS = 10.0
 WARN_EVERY_SECONDS = 600.0
+FULL_EVERY_SECONDS = 60.0
 _FRAMES = 4  # SysManage frames kept per call site
 _BACKEND = os.sep + "backend" + os.sep
 _SKIP = (os.sep + "persistence" + os.sep, "pool_watch")
@@ -48,6 +51,12 @@ _lock = threading.Lock()
 _held: Dict[int, Tuple[int, float, str]] = {}
 _warned: Dict[str, float] = {}
 _clock = time.monotonic  # replaceable in tests
+# The request being served ("GET /api/v1/..."), set by RequestLabel: the
+# licensed engines are compiled, so their own code leaves no frames to name.
+_request: contextvars.ContextVar = contextvars.ContextVar(
+    "pool_watch_request", default=None
+)
+_ENTRY = (os.sep + "backend" + os.sep + "main.py",)  # the process's own start
 _settings = {"hold_warning": DEFAULT_HOLD_WARNING_SECONDS, "installed": False}
 
 
@@ -57,17 +66,97 @@ def _call_site() -> str:
     frame = sys._getframe(2)  # pylint: disable=protected-access
     while frame is not None and len(sites) < _FRAMES:
         name = frame.f_code.co_filename
-        if _BACKEND in name and not any(skip in name for skip in _SKIP):
+        if (
+            _BACKEND in name
+            and not any(skip in name for skip in _SKIP)
+            and not name.endswith(_ENTRY)
+        ):
             short = name[name.rfind(_BACKEND) + 1 :]
             sites.append(f"{short}:{frame.f_lineno} {frame.f_code.co_name}")
         frame = frame.f_back
-    return " <- ".join(sites) or "(outside SysManage code)"
+    where = " <- ".join(sites) or "(outside SysManage code)"
+    context = _request.get() or _task()
+    return f"{where} [{context}]" if context else where
 
 
-def _on_checkout(_dbapi, record, proxy) -> None:
+def _task() -> Optional[str]:
+    """The asyncio task asking, when on the event loop: its coroutine names a
+    compiled engine's background loop when no frame can."""
+    try:
+        task = asyncio.current_task()
+    except RuntimeError:  # not on an event loop (a worker thread)
+        return None
+    if task is None:
+        return None
+    coro = task.get_coro()
+    name = getattr(coro, "__qualname__", None) or type(coro).__name__
+    module = getattr(getattr(coro, "cr_code", None), "co_filename", None)
+    return f"task {name}" + (f" in {os.path.basename(module)}" if module else "")
+
+
+def _database(dbapi) -> str:
+    """The database a connection is to (psycopg), so a tenant's pool is told
+    from the bootstrap one."""
+    info = getattr(dbapi, "info", None)
+    return getattr(info, "dbname", None) or "?"
+
+
+def _on_checkout(dbapi, record, proxy) -> None:
     pool = getattr(proxy, "_pool", None)
+    site = f"{_call_site()} on {_database(dbapi)}"
     with _lock:
-        _held[id(record)] = (id(pool), _clock(), _call_site())
+        _held[id(record)] = (id(pool), _clock(), site)
+    if _full(pool):
+        _log_full(pool, _database(dbapi))
+
+
+def _full(pool) -> bool:
+    """This checkout took the pool's last connection (size + overflow)."""
+    try:
+        limit = pool.size() + pool._max_overflow  # pylint: disable=protected-access
+        return (
+            pool._max_overflow >= 0 and pool.checkedout() >= limit
+        )  # pylint: disable=protected-access
+    except (AttributeError, TypeError):  # not a QueuePool
+        return False
+
+
+def _log_full(pool, database: str) -> None:
+    """The pool has no connection left: who holds them (once a minute per
+    pool), before any request has waited ``timeout`` for one."""
+    now = _clock()
+    key = f"full:{id(pool)}"
+    with _lock:
+        if now - _warned.get(key, -FULL_EVERY_SECONDS) < FULL_EVERY_SECONDS:
+            return
+        _warned[key] = now
+    rows = holders(pool)
+    lines = "\n".join(f"  {held:7.1f} s  {site}" for held, site in rows)
+    logger.warning(
+        "Every connection to %s is in use (%d); held by:\n%s",
+        database,
+        len(rows),
+        lines,
+    )
+
+
+class RequestLabel:  # pylint: disable=too-few-public-methods
+    """ASGI middleware: labels a request's connections with its method and
+    path (a route the licensed engines serve shows no SysManage frame)."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+        label = f"{scope.get('method') or 'WS'} {scope.get('path')}"
+        token = _request.set(label)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            _request.reset(token)
 
 
 def _on_checkin(_dbapi, record) -> None:

@@ -42,6 +42,19 @@ from pathlib import Path
 from typing import Dict
 
 REPO = Path(__file__).resolve().parent.parent
+
+
+def _load_sibling(name: str):
+    """A module beside this script, by path: callers load this file by path
+    too, with scripts/ not on sys.path."""
+    path = Path(__file__).resolve().parent / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+nginx_site_tls = _load_sibling("nginx_site_tls")
 TEMPLATE = REPO / "installer" / "nginx" / "sysmanage-nginx.conf.template"
 
 # The ONLY per-platform differences.  Anything else belongs in the template --
@@ -296,10 +309,27 @@ def _server_ciphers() -> str:
     return module.SERVER_CIPHERS
 
 
-def render(platform: str) -> str:
-    """Substitute one platform's paths into the template."""
+def _tls_values(platform: str) -> Dict[str, str]:
+    """The platform's table plus where its listen lines and certificate live
+    (nginx_site_tls.py): included files where the generated post-install
+    block writes them, inline elsewhere."""
+    values = dict(PLATFORMS[platform])
+    values.update(nginx_site_tls.snippet_paths(values))
+    uses_includes = platform in POST_INSTALL_SCRIPTS and "CERT_SNIPPET" in values
+    values["CERT_FILE"] = values["CERT_SNIPPET" if uses_includes else "CONF_PATH"]
+    return values
+
+
+def render(platform: str, includes: bool = True) -> str:
+    """Substitute one platform's paths into the template.  ``includes=False``
+    keeps the listen lines and certificate inline: for a copy installed with
+    no generated post-install block to write the included files (the FreeBSD
+    port)."""
     text = TEMPLATE.read_text(encoding="utf-8")
-    for key, value in PLATFORMS[platform].items():
+    blocks = nginx_site_tls.site_blocks(includes and platform in POST_INSTALL_SCRIPTS)
+    for key, value in blocks.items():
+        text = text.replace(f"@{key}@", value)
+    for key, value in _tls_values(platform).items():
         if key in METADATA_KEYS:
             continue  # describes the install, not a placeholder in the config
         text = text.replace(f"@{key}@", value)
@@ -333,7 +363,7 @@ Install your certificate and private key at:
   @TLS_KEY@
 
 Or point nginx somewhere else by editing these two lines in:
-  @CONF_PATH@
+  @CERT_FILE@
 
   ssl_certificate     @TLS_CERT@;
   ssl_certificate_key @TLS_KEY@;
@@ -378,7 +408,7 @@ def tls_message(platform: str) -> str:
     which is precisely what "documented separately" always becomes.
     """
     text = TLS_MESSAGE
-    for key, value in PLATFORMS[platform].items():
+    for key, value in _tls_values(platform).items():
         text = text.replace(f"@{key}@", value)
     return text
 
@@ -496,11 +526,12 @@ if [ "$sm_have_nginx" = 1 ]; then
             fi ;;
     esac
 fi
-if [ ! -f '@TLS_CERT@' ] || [ ! -f '@TLS_KEY@' ]; then
+if [ ! -f "$sm_crt" ] || [ ! -f "$sm_key" ]; then
     echo ''
     echo '[!] TLS certificate NOT FOUND - nginx will refuse to start.'
-    echo '    expected: @TLS_CERT@'
-    echo '              @TLS_KEY@'
+    echo "    expected: $sm_crt"
+    echo "              $sm_key"
+    echo '    (named in @CERT_FILE@)'
     echo '    Install them (see the TLS section above), then run:'
     echo "        $sm_nginx -t && $sm_reload"
     echo '    nginx was left alone, so anything already serving keeps serving.'
@@ -513,7 +544,7 @@ else
     echo '[!] nginx REJECTED the configuration:'
     $sm_nginx -t 2>&1 | sed 's/^/      /'
 fi
-if [ -x '@SM_TAKEOVER@' ] && [ -f '@TLS_CERT@' ]; then
+if [ -x '@SM_TAKEOVER@' ] && [ -f "$sm_crt" ]; then
     # sysmanage-nginx installed before this server, or before its
     # certificate: it takes ports 80 and 443 now (once only; a no-op after).
     @SM_TAKEOVER_ENV@'@SM_TAKEOVER@' start || true
@@ -602,8 +633,8 @@ def preflight_block(platform: str, indent: str = "") -> str:
     take down a site that is currently serving perfectly well on the old
     configuration, in order to apply one nginx has already refused.
     """
-    text = SELECTOR + PREFLIGHT
-    values = dict(PLATFORMS[platform])
+    text = SELECTOR + nginx_site_tls.PREFLIGHT_SNIPPETS + PREFLIGHT
+    values = _tls_values(platform)
     # A platform with no sysmanage-nginx tests a path that never exists.
     sm_bin, sm_conf, sm_reload = SM_NGINX.get(
         platform, ("/nonexistent/sysmanage-nginx", "/nonexistent", "true")
@@ -884,7 +915,7 @@ def main() -> int:
 
     # The FreeBSD port copy: same body, its own header.
     if PORT_COPY.is_file():
-        body = render("freebsd")
+        body = render("freebsd", includes=False)
         expected = PORT_HEADER + body
         if args.check:
             if PORT_COPY.read_text(encoding="utf-8") != expected:

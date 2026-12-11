@@ -67,6 +67,16 @@ def _not_offered() -> HTTPException:
     )
 
 
+def features() -> Dict[str, Any]:
+    """What this server takes sealed, signed into the poll-key document.  An
+    agent newer than its server reads the document's absence of this to know
+    the server is older, without trusting anything unsigned (2026-12-11)."""
+    return {
+        "sealed": sorted(SEALED_ROUTES),
+        "token_in_channel": pq_link.TOKEN_IN_CHANNEL_VERSION,
+    }
+
+
 @router.get("/agent/pq-poll-key")
 def pq_poll_key() -> Dict[str, Any]:
     """The signed poll-key document (pq_poll.publication)."""
@@ -74,7 +84,7 @@ def pq_poll_key() -> Dict[str, Any]:
     if key is None or not pq_channel.supported():
         raise _not_offered()
     try:
-        document = poll_keys.publish(key)[0]
+        document = poll_keys.publish(key, features())[0]
     except pq_channel.ChannelError as error:
         raise HTTPException(
             status_code=503, detail={"code": "pq_poll_busy", "message": str(error)}

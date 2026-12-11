@@ -46,7 +46,7 @@ def test_the_holder_is_named_while_the_pool_is_full(engine):
         rows = pool_watch.holders(engine.pool)
         assert len(rows) == 1
         # a test file is not SysManage code, so the site says so
-        assert rows[0][1] == "(outside SysManage code)" and rows[0][0] >= 0
+        assert rows[0][1].startswith("(outside SysManage code)") and rows[0][0] >= 0
     finally:
         held.close()
     assert pool_watch.holders(engine.pool) == []
@@ -101,3 +101,12 @@ def test_a_connection_held_on_purpose_is_neither_warned_about_nor_blamed(
         conn.close()
     assert not [r for r in caplog.records if "was held for" in r.getMessage()]
     pool_watch.long_lived(object())  # anything else: ignored
+
+
+def test_taking_the_last_connection_lists_the_holders(engine, caplog):
+    """Before anyone waits out the timeout, a full pool says who holds it."""
+    with caplog.at_level(logging.WARNING, logger="backend.persistence.pool_watch"):
+        conn = engine.connect()
+        conn.close()
+    full = [r.getMessage() for r in caplog.records if "is in use" in r.getMessage()]
+    assert len(full) == 1 and "(1); held by:" in full[0]

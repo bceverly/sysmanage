@@ -289,13 +289,21 @@ def _log_counts(log_offset: int) -> dict:
         for line in text_.splitlines()
         if "pool_watch" in line and "was held for" in line and "WARNING:" in line
     ]
-    return {"pool_timeouts": text_.count("QueuePool limit"), "slow_holds": held}
+    return {
+        "pool_timeouts": text_.count("QueuePool limit"),
+        # backend/startup/loop_watchdog.py: the event loop stopped (10 s+).
+        "loop_blocked": text_.count("loop_watchdog: Event loop blocked"),
+        "pool_full": text_.count("pool_watch: Every connection to"),
+        "slow_holds": held,
+    }
 
 
-async def restart_scans(tokens, log_offset, scans: int, console_seconds: float) -> dict:
+async def restart_scans(
+    tokens, log_offset, scans: int, console_seconds: float, spacing: float = 2.0
+) -> dict:
     """Production 2026-12-05: about a minute after a restart, four manual
     vulnerability scans waited 30 s for a tenant connection and one got a
-    500.  Fire ``scans`` of them (one per host, 2 s apart) while the console
+    500.  Fire ``scans`` of them (one per host, ``spacing`` s apart) while the console
     polls the host list; every answer and every slow hold is counted."""
     state = stack.load_state()
     base = f"http://127.0.0.1:{state['port']}"
@@ -311,9 +319,9 @@ async def restart_scans(tokens, log_offset, scans: int, console_seconds: float) 
             fired.append(
                 asyncio.create_task(_scan(session, base, token, host, results))
             )
-            await asyncio.sleep(2)
+            await asyncio.sleep(spacing)
         await asyncio.gather(*fired)
-        await asyncio.sleep(max(0.0, console_seconds - 2 * len(fired)))
+        await asyncio.sleep(max(0.0, console_seconds - spacing * len(fired)))
         stop.set()
         await poller
     statuses: Dict[str, int] = {}

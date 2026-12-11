@@ -131,7 +131,7 @@ const PostQuantumBanner: React.FC = () => {
             {kind === 'classical' && (
                 <Alert severity="warning" variant="filled" sx={{ borderRadius: 0 }} action={showHosts}>
                     <AlertTitle>{t('postQuantum.banner.classicalTitle', 'Some hosts do not use post-quantum key exchange')}</AlertTitle>
-                    {t('postQuantum.banner.classicalText', 'Classical: {{classical}}. Not reporting: {{unknown}}. Their traffic could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.', { classical: hosts.classical, unknown: hosts.unknown })}
+                    {t('postQuantum.banner.classicalText', 'Post-quantum: {{pq}}. Classical: {{classical}}. Not reporting (their agents are too old to say): {{unknown}}. Traffic from the classical and not-reporting hosts could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.', { pq: hosts.post_quantum, classical: hosts.classical, unknown: hosts.unknown })}
                 </Alert>
             )}
             {kind === 'ready' && (

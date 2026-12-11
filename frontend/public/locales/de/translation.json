@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Klassisch: {{classical}}. Ohne Meldung: {{unknown}}. Ihr Datenverkehr könnte heute aufgezeichnet und von einem künftigen Quantencomputer entschlüsselt werden. Aktualisieren Sie ihre Agenten, solange sie sich noch verbinden können; die Spalte Schlüsselaustausch in der Hostliste zeigt, welche es sind.",
+      "classicalText": "Post-Quanten: {{pq}}. Klassisch: {{classical}}. Ohne Meldung (ihre Agenten sind zu alt, um es anzugeben): {{unknown}}. Der Datenverkehr der klassischen Hosts und der Hosts ohne Meldung könnte heute aufgezeichnet und von einem künftigen Quantencomputer entschlüsselt werden. Aktualisieren Sie ihre Agenten, solange sie sich noch verbinden können; die Spalte Schlüsselaustausch in der Host-Liste zeigt, welche es sind.",
       "classicalTitle": "Einige Hosts verwenden keinen Post-Quanten-Schlüsselaustausch",
       "readyAction": "Klassische Verbindungen abweisen",
       "readyText": "Alles in Ordnung. Weisen Sie klassische Verbindungen jetzt ab, damit kein Host darauf zurückfallen kann.",

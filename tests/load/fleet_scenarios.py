@@ -267,7 +267,7 @@ async def _after_restart(args, scan_setup) -> None:
     await asyncio.sleep(args.scan_delay)
     scan_setup["result"] = await burst_scenarios.restart_scans(
         scan_setup["tokens"], scan_setup["log_offset"], args.restart_scans,
-        max(30.0, args.duration_seconds - args.scan_delay),
+        max(30.0, args.duration_seconds - args.scan_delay), args.scan_spacing,
     )  # fmt: skip
     print(f"  restart scans: {json.dumps(scan_setup['result'])}")
 

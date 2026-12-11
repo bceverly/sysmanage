@@ -37,7 +37,7 @@ class TestAgentAuth:
         # Verify security methods were called
         mock_security.record_connection_attempt.assert_called_once()
         mock_security.generate_connection_token.assert_called_once_with(
-            "test-agent.example.com", "testclient"  # Default test client host
+            "test-agent.example.com", "testclient", None  # no host id sent
         )
 
     @patch("backend.api.agent.websocket_security")
@@ -77,6 +77,7 @@ class TestAgentAuth:
         mock_security.generate_connection_token.assert_called_once_with(
             "testclient",  # Uses client IP as hostname fallback
             "testclient",  # Client host
+            None,  # no host id sent
         )
 
     @patch("backend.api.agent.websocket_security")

@@ -115,23 +115,21 @@ async def validate_host_authentication(
 async def handle_system_info(db: Session, connection, message_data: dict):  # NOSONAR
     """Handle a system-info message from an agent, routing it to the correct DB.
 
-    Phase 13.1 #2: when the agent identifies itself with a ``host_id`` that is
-    bound to a tenant, the host row and ALL its inventory writes must target
-    that tenant's database -- the row was created there by ``/host/register``
-    (see ``backend.api.host.register_host``).  We resolve the tenant from the
-    agent-supplied ``host_id`` (NOT the inbound ``db``), because that's what
-    keeps ``update_or_create_host`` (which looks the host up by FQDN) from
-    failing to find the tenant-resident row and inserting a DUPLICATE host in
-    the bootstrap DB.
+    Phase 13.1 #2: a ``host_id`` bound to a tenant sends the host row and ALL
+    its writes to that tenant's database, where ``/host/register`` made it;
+    resolved from the agent's ``host_id``, not ``db``, or
+    ``update_or_create_host`` (by FQDN) would add a DUPLICATE bootstrap host.
 
-    Fully inert when multi-tenancy is off, no ``host_id`` is supplied, or the
-    host has no tenant binding: ``tenant_engine_for_host`` returns ``None`` and
-    the passed ``db`` is used unchanged (the single-tenant behavior)."""
-    from backend.persistence.partitions import tenant_engine_for_host
+    Inert when multi-tenancy is off or the host is unbound: the passed ``db``
+    is used.  Either way its connection is taken off the event loop (28.20)."""
+    from backend.persistence import off_loop, partitions
 
     agent_host_id = message_data.get("host_id")
-    tenant_engine = tenant_engine_for_host(agent_host_id) if agent_host_id else None
+    tenant_engine = (
+        partitions.tenant_engine_for_host(agent_host_id) if agent_host_id else None
+    )
     if tenant_engine is None:
+        await off_loop.take_connection(db)
         refusal = tenant_host_refusal(db, message_data)
         if refusal is not None:
             return refusal
@@ -141,6 +139,7 @@ async def handle_system_info(db: Session, connection, message_data: dict):  # NO
     # upsert, approval, status, and software writes all land there.
     session_local = sessionmaker(autocommit=False, autoflush=False, bind=tenant_engine)
     with session_local() as tenant_db:
+        await off_loop.take_connection(tenant_db)
         return await _handle_system_info_impl(tenant_db, connection, message_data)
 
 

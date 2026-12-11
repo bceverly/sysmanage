@@ -7300,7 +7300,7 @@
   },
   "postQuantum": {
     "banner": {
-      "classicalText": "Classical: {{classical}}. Not reporting: {{unknown}}. Their traffic could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.",
+      "classicalText": "Post-quantum: {{pq}}. Classical: {{classical}}. Not reporting (their agents are too old to say): {{unknown}}. Traffic from the classical and not-reporting hosts could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.",
       "classicalTitle": "Some hosts do not use post-quantum key exchange",
       "readyAction": "Refuse classical connections",
       "readyText": "Everything looks good. Refuse classical connections now, so no host can fall back to them.",

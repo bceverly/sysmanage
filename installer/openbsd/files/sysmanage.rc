@@ -124,6 +124,13 @@ rc_pre() {
 	# the air-gap trees inside it; others still cannot list it.
 	install -d -m 0751 ${SYSMANAGE_DB_DIR}
 	install -d -m 0750 ${SYSMANAGE_LOG_DIR}
+	# X sets unpacked after boot are missing from ld.so's cache until the
+	# next boot, and Pillow (through libxcb) cannot load: the server died
+	# on import (OpenBSD 7.9 lab, 2026-12-10).  Adding the directory is
+	# harmless when it is already there.
+	if [ -d /usr/X11R6/lib ]; then
+		ldconfig -m /usr/X11R6/lib
+	fi
 	sysmanage_pq_write
 
 	# Copy example config if no config exists
