@@ -2648,7 +2648,12 @@ jobs:
               || { echo "::error::published package missing from R2: $KEY"; exit 1; }
             echo "verified in R2: $KEY"
           done
-          if ! s3 ls "s3://${R2_BUCKET}/server/rpm/opensuse/$VERSION/" 2>/dev/null | grep -q 'opensuse.*\.rpm$'; then
+          # The listing is read whole first: `s3 ls | grep -q` under pipefail
+          # failed when grep stopped at the openSUSE rpm (it sorts first) and
+          # aws, still writing the sysmanage-nginx lines, died of SIGPIPE
+          # (3.16.0.16, 2026-12-12 -- the rpm was in the bucket).
+          OPENSUSE_LIST=$(s3 ls "s3://${R2_BUCKET}/server/rpm/opensuse/$VERSION/" 2>/dev/null || true)
+          if ! printf '%s\n' "$OPENSUSE_LIST" | grep -q 'opensuse.*\.rpm$'; then
             echo "::error::no openSUSE rpm in R2 under server/rpm/opensuse/$VERSION/"
             exit 1
           fi

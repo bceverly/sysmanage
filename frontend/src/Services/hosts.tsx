@@ -357,7 +357,7 @@ export interface HostsSummary {
     disk_hosts?: SysManageHost[];
 }
 
-const doGetHostsSummary = async (): Promise<HostsSummary> =>
+const doGetHostsSummary = (): Promise<HostsSummary> =>
     api.get<HostsSummary>("/api/v1/hosts/summary")
     .then((response) => response.data)
     .catch((error) => {

@@ -17,6 +17,7 @@ anything else is kept as a claim with its address.
 
 import json
 import os
+from typing import Optional
 
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
@@ -35,7 +36,7 @@ MESSAGE = "This server requires post-quantum key exchange: upgrade this agent."
 MAX_BODY = 64 * 1024
 
 
-async def _claimed_name(request: Request, headers) -> str:
+async def _claimed_name(request: Request, headers) -> Optional[str]:
     """The host name the agent gave: its auth header, or registration's body."""
     name = headers.get("x-agent-hostname")
     if name or request.method != "POST":

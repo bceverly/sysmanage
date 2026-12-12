@@ -41,7 +41,7 @@ def _command_keys_in_a_temporary_directory(tmp_path_factory):
 
     path = tmp_path_factory.mktemp("command-keys") / command_keys.KEY_FILE
     # Fresh keys would start a sweep of the configured (real) database.
-    with patch.object(command_keys, "key_path", lambda: path), patch.object(
-        queued_before_keys, "start", lambda: None
+    with patch.object(command_keys, "key_path", return_value=path), patch.object(
+        queued_before_keys, "start", return_value=None
     ):
         yield

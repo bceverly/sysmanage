@@ -87,6 +87,17 @@ const PostQuantumChannelCard: React.FC = () => {
     // Required: the hosts that connect without it are in the upgrade lane.
     const lane = channel?.required ? notReady.filter((row) => row.pq_channel === 'none') : [];
 
+    // What a host in the upgrade lane shows under its name.
+    const laneStatus = (id: string): string => {
+        if (updates[id] === 'sent') {
+            return t('postQuantum.channel.updateSent', 'Update sent; it shows here until the agent reconnects with the channel.');
+        }
+        if (updates[id] === 'failed') {
+            return t('postQuantum.channel.updateFailed', 'Could not send the update (it needs the Update Agent role).');
+        }
+        return t('postQuantum.channel.hostLane', 'upgrade only: receives nothing but the agent update');
+    };
+
     return (
         <Card variant="outlined" sx={{ mb: 2 }} data-testid="post-quantum-channel-card">
             <CardContent>
@@ -186,11 +197,7 @@ const PostQuantumChannelCard: React.FC = () => {
                                     )}>
                                     <ListItemText
                                         primary={row.fqdn ?? row.id}
-                                        secondary={updates[row.id] === 'sent'
-                                            ? t('postQuantum.channel.updateSent', 'Update sent; it shows here until the agent reconnects with the channel.')
-                                            : updates[row.id] === 'failed'
-                                                ? t('postQuantum.channel.updateFailed', 'Could not send the update (it needs the Update Agent role).')
-                                                : t('postQuantum.channel.hostLane', 'upgrade only: receives nothing but the agent update')}
+                                        secondary={laneStatus(row.id)}
                                     />
                                 </ListItem>
                             ))}

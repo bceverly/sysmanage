@@ -110,7 +110,8 @@ def _lane_connection(host: Any) -> Optional[Any]:
 
     # Matched as outbound_processor._connected matches it: fqdn, any case.
     name = (getattr(host, "fqdn", None) or "").lower()
-    for hostname, agent_id in list(connection_manager.hostname_to_agent.items()):
+    # No await in this loop: the map cannot change under it.
+    for hostname, agent_id in connection_manager.hostname_to_agent.items():
         connection = connection_manager.active_connections.get(agent_id)
         if hostname.lower() == name and connection is not None:
             return connection if upgrade_only(connection) else None

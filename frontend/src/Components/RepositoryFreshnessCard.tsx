@@ -118,7 +118,7 @@ const RepositoryFreshnessCard: React.FC = () => {
             )}
           </Alert>
         )}
-        {data && data.engine_loaded && (
+        {data?.engine_loaded && (
           <Box>
             <Typography
               variant="h3"

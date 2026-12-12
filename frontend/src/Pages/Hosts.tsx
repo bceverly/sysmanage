@@ -260,7 +260,7 @@ const Hosts = () => {
             // Only shutdown hosts that are active and have privileged agents
             const activePrivilegedSelections = selection.filter(id => {
                 const host = filteredData.find(h => h.id.toString() === id.toString());
-                return host && host.active && host.is_agent_privileged;
+                return host?.active && host.is_agent_privileged;
             });
 
             if (activePrivilegedSelections.length === 0) {
@@ -290,7 +290,7 @@ const Hosts = () => {
             // Only update agents on hosts that are active and have privileged agents
             const activePrivilegedSelections = selection.filter(id => {
                 const host = filteredData.find(h => h.id.toString() === id.toString());
-                return host && host.active && host.is_agent_privileged;
+                return host?.active && host.is_agent_privileged;
             });
 
             if (activePrivilegedSelections.length === 0) {
@@ -341,7 +341,7 @@ const Hosts = () => {
     const hasActivePrivilegedSelection = useMemo(() =>
         selection.some(id => {
             const host = filteredData.find(h => h.id.toString() === id.toString());
-            return host && host.active && host.is_agent_privileged;
+            return host?.active && host.is_agent_privileged;
         }), [selection, filteredData]);
 
     const handleRefreshData = async () => {
@@ -431,7 +431,7 @@ const Hosts = () => {
             // Deploy to all selected hosts that are active and in privileged mode
             const eligibleHosts = selection.filter(hostId => {
                 const host = tableData.find(h => h.id === hostId);
-                return host && host.active && host.is_agent_privileged;
+                return host?.active && host.is_agent_privileged;
             });
 
             if (eligibleHosts.length === 0) {
