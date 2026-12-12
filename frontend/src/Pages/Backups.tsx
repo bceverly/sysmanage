@@ -37,7 +37,7 @@ import BackupCloudCopy from '../Components/Backups/BackupCloudCopy';
 import BackupOverviewTab, { tabLabel, worstOnTab } from '../Components/Backups/BackupOverviewTab';
 import BackupPageReports from '../Components/Backups/BackupPageReports';
 import {
-    AttentionLoading, AttentionProvider, BACKUP_TABS, isBackupTab, TabScope, useAttentionStore, useTabCounts,
+    anyPending, AttentionLoading, AttentionProvider, BACKUP_TABS, isBackupTab, TabScope, useAttentionStore, useTabCounts,
 } from '../Components/Backups/backupAttention';
 import type { BackupTab } from '../Components/Backups/backupAttention';
 
@@ -47,6 +47,9 @@ const TabPanel: React.FC<{ tab: BackupTab; shown: BackupTab; children: React.Rea
         <TabScope tab={tab}>{children}</TabScope>
     </Box>
 );
+
+/** The longest the page waits for its cards before showing anyway. */
+const SETTLE_LIMIT_MS = 20000;
 
 const Backups: React.FC = () => {
     const { t } = useTranslation();
@@ -75,6 +78,26 @@ const Backups: React.FC = () => {
     }, [setParams]);
     const [reports, report] = useAttentionStore();
     const counts = useTabCounts(reports);
+    // Show the page once, complete (Bryan, 2026-12-12: the Overview badge
+    // read 1, then 3 as the cards came in).  The cards mount and load hidden;
+    // the page appears when every card's first load has settled.  Their
+    // loading markers arrive in effects after the first render, so nothing
+    // is trusted before this page has mounted.  A card that never settles
+    // cannot hold the page back for more than SETTLE_LIMIT_MS.
+    const [mounted, setMounted] = useState(false);
+    const [gaveUp, setGaveUp] = useState(false);
+    useEffect(() => {
+        setMounted(true);
+        const timer = setTimeout(() => setGaveUp(true), SETTLE_LIMIT_MS);
+        return () => clearTimeout(timer);
+    }, []);
+    const settled = gaveUp || (mounted && rolesKnown && !anyPending(reports));
+    useEffect(() => {
+        if (gaveUp && anyPending(reports)) {
+            const waiting = Object.keys(reports).filter(id => reports[id].pending);
+            console.warn('Backups page shown before these cards finished loading:', waiting);
+        }
+    }, [gaveUp]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const load = useCallback(async () => {
         try {
@@ -116,7 +139,12 @@ const Backups: React.FC = () => {
 
     return (
         <AttentionProvider report={report}>
-        <Box>
+        {!settled && (
+            <Box display="flex" justifyContent="center" sx={{ mt: 4 }} data-testid="backups-settling">
+                <CircularProgress />
+            </Box>
+        )}
+        <Box sx={settled ? undefined : { display: 'none' }}>
             <Typography variant="h5" sx={{ mb: 2 }}>{t('backups.title', 'Backups')}</Typography>
             <AttentionLoading id="page-roles" loading={!rolesKnown} />
             <BackupEscrowBanner refreshKey={refreshKey} />

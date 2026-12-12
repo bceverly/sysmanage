@@ -30,6 +30,7 @@ import './css/Updates.css';
 import PackageManagerRepairNotice from '../Components/PackageManagerRepairNotice';
 import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import UpdateWaitingPill from '../Components/UpdateWaitingPill';
+import ServerUpgradeConfirm, { isServerPackage } from '../Components/ServerUpgradeConfirm';
 
 interface SelectedUpdate {
   hostId: string;
@@ -88,6 +89,8 @@ const Updates: React.FC = () => {
   // Every update matching the filters, on every page ("Select all N").
   const [allMatching, setAllMatching] = useState(false);
   const [updateStatuses, setUpdateStatuses] = useState<Map<string, UpdateStatus>>(new Map());
+  // Hosts whose selected updates include the SysManage server: asked first.
+  const [serverUpgradeHosts, setServerUpgradeHosts] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
@@ -464,7 +467,7 @@ const Updates: React.FC = () => {
 
   const selectionCount = allMatching ? totalCount : selectedUpdates.size;
 
-  const executeSelectedUpdates = async () => {
+  const executeSelectedUpdates = async (serverConfirmed = false) => {
     if (selectionCount === 0) return;
 
     let chosen: Map<string, SelectedUpdate>;
@@ -479,6 +482,15 @@ const Updates: React.FC = () => {
       chosen = new Map(Array.from(selectedUpdates)
         .filter(key => selectedInfo.current.has(key))
         .map(key => [key, selectedInfo.current.get(key)!]));
+    }
+
+    // Upgrading the SysManage server takes this console down for a while:
+    // say so first (Components/ServerUpgradeConfirm.tsx).
+    const serverHosts = new Set(Array.from(chosen.values())
+      .filter(u => isServerPackage(u.packageName)).map(u => u.hostId));
+    if (serverHosts.size > 0 && !serverConfirmed) {
+      setServerUpgradeHosts(serverHosts.size);
+      return;
     }
 
     const updatesByHost = new Map<string, SelectedUpdate[]>();
@@ -666,6 +678,11 @@ const Updates: React.FC = () => {
       {/* Updates sent to these hosts fail until repaired (2026-11-19). */}
       <PackageManagerRepairNotice />
       <DiskSpaceNotice />
+      <ServerUpgradeConfirm
+        hosts={serverUpgradeHosts}
+        onCancel={() => setServerUpgradeHosts(0)}
+        onConfirm={() => { setServerUpgradeHosts(0); void executeSelectedUpdates(true); }}
+      />
 
       {/* Statistics Cards */}
       {displayStats && (
@@ -844,7 +861,7 @@ const Updates: React.FC = () => {
             <button
               type="button"
               className="updates__execute"
-              onClick={executeSelectedUpdates}
+              onClick={() => { void executeSelectedUpdates(); }}
             >
               <IoPlay />
               {t('updates.executeSelected', 'Execute Selected Updates')} ({selectionCount})

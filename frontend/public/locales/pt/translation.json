@@ -3859,6 +3859,15 @@
         "queryPack": "um pacote de consultas"
       },
       "unknown": "Enviado para este host; seu agente não informou o que está fazendo."
+    },
+    "serverUpgrade": {
+      "go": "Atualizar o servidor também",
+      "ifStuck": "Se o console não retornar, faça login no servidor e execute sudo sysmanage-migrate, em seguida sudo systemctl start sysmanage.",
+      "selected": "O próprio servidor SysManage está entre as atualizações selecionadas, nos {{count}} hosts.",
+      "title": "Atualizar o servidor SysManage?",
+      "what": "Enquanto ele é atualizado, o servidor para, migra seus bancos de dados e reinicia. Este console perde a conexão por alguns minutos e se reconecta sozinho.",
+      "selected_one": "O próprio servidor SysManage está entre as atualizações selecionadas, no {{count}} host.",
+      "selected_other": "O próprio servidor SysManage está entre as atualizações selecionadas, nos {{count}} hosts."
     }
   },
   "upgradeProfiles": {

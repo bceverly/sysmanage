@@ -60,8 +60,9 @@ const ConnectionProvider: React.FC<ConnectionProviderProps> = ({ children }) => 
           connectionMonitor.markConnectionRestored();
         }
         
-        // If request fails with network/server error, mark connection as failed
-        if (!response.ok && response.status >= 500) {
+        // The server behind nginx is down or restarting (not one endpoint's
+        // 500: that is the caller's error to show).
+        if ([502, 503, 504].includes(response.status)) {
           connectionMonitor.markConnectionFailed(t('connection.serverError', 'Server error: {{status}}', { status: response.status }));
         }
         

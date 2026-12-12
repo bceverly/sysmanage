@@ -3859,6 +3859,15 @@
         "queryPack": "een querypakket"
       },
       "unknown": "Verzonden naar deze host; zijn agent heeft niet gezegd wat hij doet."
+    },
+    "serverUpgrade": {
+      "go": "Upgrade ook de server",
+      "ifStuck": "Als de console niet terugkomt, log in op de server en voer sudo sysmanage-migrate uit, gevolgd door sudo systemctl start sysmanage.",
+      "selected": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} hosts.",
+      "title": "Upgraden van de SysManage-server?",
+      "what": "Terwijl het upgradet, stopt de server, migreert zijn databases en start opnieuw. Deze console verliest even zijn verbinding en herconnecteert zelf.",
+      "selected_one": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} host.",
+      "selected_other": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} hosts."
     }
   },
   "upgradeProfiles": {

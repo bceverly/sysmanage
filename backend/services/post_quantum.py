@@ -80,12 +80,48 @@ def write_flag(on: bool, path: Optional[str] = None) -> None:
         os.remove(path)
 
 
-def _any_host() -> bool:
-    """Whether any database this server serves holds a host."""
-    for *_where, session in iter_host_databases():
-        if session.query(models.Host.id).first() is not None:
-            return True
-    return False
+def _existing_installation() -> Optional[bool]:
+    """True when this installation already has users, hosts or tenants;
+    False when it has none; None when that cannot be told yet.
+
+    Never "no hosts" just because a database could not be read (2026-12-12,
+    production): at startup the licensed multi-tenancy engine is not loaded
+    yet, so every tenant database was skipped, the empty bootstrap database
+    looked like a new installation, and both post-quantum requirements were
+    switched on for a fleet with an agent that cannot meet them.  A tenant
+    existing at all is enough to know the installation is not new."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.persistence import partitions
+
+    try:
+        session = (
+            partitions._open_bootstrap_session()
+        )  # pylint: disable=protected-access
+        try:
+            for model in (models.User, models.Host):
+                if session.query(model.id).first() is not None:
+                    return True
+        finally:
+            session.close()
+        # pylint: disable-next=import-outside-toplevel
+        from backend.config import config
+
+        if not config.is_multitenancy_enabled():
+            return False
+        # pylint: disable-next=import-outside-toplevel
+        from backend.persistence.models import RegistryTenantPlacement
+
+        with partitions.partition_session(
+            partition=partitions.PARTITION_REGISTRY
+        ) as registry:
+            return registry.query(RegistryTenantPlacement.tenant_id).first() is not None
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.warning(
+            "Post-quantum defaults: could not tell whether this installation is "
+            "new; deciding at the next start",
+            exc_info=True,
+        )
+        return None
 
 
 def _refuse_by_default() -> bool:
@@ -107,7 +143,10 @@ def apply_new_install_defaults() -> Optional[str]:
     was.  An admin can switch either off afterward; this never runs again."""
     if settings_service.get_setting(DEFAULTS_SETTING) is not None:
         return None
-    if _any_host():
+    existing = _existing_installation()
+    if existing is None:
+        return None  # cannot tell yet: nothing decided, asked again next start
+    if existing:
         # Upgraded before migration q140pqdefaults ran: an existing one.
         settings_service.set_setting(DEFAULTS_SETTING, "existing")
         return "existing"

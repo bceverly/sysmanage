@@ -3859,6 +3859,15 @@
         "queryPack": "查詢包"
       },
       "unknown": "已發送至此主機；其代理程式尚未說明正在做什麼。"
+    },
+    "serverUpgrade": {
+      "go": "也升級伺服器吧",
+      "ifStuck": "如果主控台沒有恢復，請登入伺服器並執行 sudo sysmanage-migrate，然後執行 sudo systemctl start sysmanage。",
+      "selected": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 台主機上。",
+      "title": "是否升級 SysManage 伺服器？",
+      "what": "在它升級的過程中，伺服器會停止、遷移其資料庫並重新啟動。這個控制台會暫時失去連線，但會自動重新連接。",
+      "selected_one": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 主機上。",
+      "selected_other": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 台主機上。"
     }
   },
   "upgradeProfiles": {

@@ -35,10 +35,21 @@ vi.mock("../../../Services/backups", async (importOriginal) => {
     bulkSetupBackups: vi.fn(),
     recheckBackup: vi.fn(),
     getEscrowStatus: vi.fn().mockResolvedValue({ applies: false, stale: false }),
+    getBreakGlassInfo: vi.fn().mockRejectedValue(new Error("not in this test")),
   };
 });
+// The page shows once every card has loaded (2026-12-12): these answer at once.
+vi.mock("../../../Services/backupCloudCopy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../Services/backupCloudCopy")>()),
+  getCloudCopies: vi.fn().mockRejectedValue(new Error("not in this test")),
+}));
+vi.mock("../../../Services/backupRecovery", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../Services/backupRecovery")>()),
+  listRecoveries: vi.fn().mockResolvedValue([]),
+}));
 
 import { getBackupOverview, getRuns } from "../../../Services/backups";
+import { listRecoveries } from "../../../Services/backupRecovery";
 import type { BackupHost, BackupOverview, BackupRun } from "../../../Services/backups";
 import Backups from "../../../Pages/Backups";
 import AttentionCard from "../../../Components/Backups/AttentionCard";
@@ -153,6 +164,11 @@ const run = (over: Partial<BackupRun>): BackupRun => ({
 });
 
 
+// The page shows once every card has loaded (2026-12-12); until then it is
+// in the DOM but hidden, so role queries must wait for it.
+const pageShown = () =>
+  waitFor(() => expect(screen.getByTestId("backups-tab-overview")).toBeVisible());
+
 const page = (url = "/backups") =>
   render(<MemoryRouter initialEntries={[url]}><Backups /></MemoryRouter>);
 const selected = (name: string) =>
@@ -180,6 +196,7 @@ describe("Backups page tabs (2026-12-03)", () => {
 
   test("the tab comes from the URL, and Open moves to it", async () => {
     page("/backups?tab=storage");
+    await pageShown();
     await waitFor(() => selected("storage"));
     expect(screen.getByTestId("backups-panel-storage")).toBeVisible();
     expect(screen.getByTestId("backups-panel-overview")).not.toBeVisible();
@@ -187,10 +204,22 @@ describe("Backups page tabs (2026-12-03)", () => {
 
   test("an Overview group's button opens its tab", async () => {
     page();
+    await pageShown();
     const hosts = await screen.findByTestId("backups-overview-hosts");
     fireEvent.click(within(hosts).getByRole("button"));
     await waitFor(() => selected("hosts"));
     expect(screen.getByTestId("backups-panel-hosts")).toBeVisible();
+  });
+
+  test("nothing shows, not even a badge, until every card has loaded (2026-12-12)", async () => {
+    let finish: (_rows: never[]) => void = () => undefined;
+    vi.mocked(listRecoveries).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+    page();
+    expect(await screen.findByTestId("backups-settling")).toBeVisible();
+    expect(screen.getByTestId("backups-tab-overview")).not.toBeVisible();
+    finish([]);
+    await pageShown();
+    expect(screen.queryByTestId("backups-settling")).not.toBeInTheDocument();
   });
 
   test("an unknown tab in the URL falls back to the Overview", async () => {

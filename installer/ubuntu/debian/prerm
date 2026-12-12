@@ -10,6 +10,17 @@ if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
 	fi
 fi
 
+# An upgrade: remember whether the server was running, so the new version's
+# postinst migrates the databases and starts it again (2026-12-12: a patch run
+# upgraded the server package on production and left it stopped, waiting for
+# a manual sysmanage-migrate and restart nobody knew were needed).
+if [ "$1" = "upgrade" ]; then
+	rm -f /run/sysmanage-upgrade.was-active
+	if systemctl is-active --quiet sysmanage.service 2>/dev/null; then
+		touch /run/sysmanage-upgrade.was-active
+	fi
+fi
+
 #DEBHELPER#
 
 exit 0

@@ -265,6 +265,9 @@ fi
 # complete (2026-11-24): deleting .venv first left no server at all when
 # pip could not reach PyPI (an air-gapped repository server).
 cd /opt/sysmanage
+# pip writes no cache (2026-12-12): run by the agent's patching, whose unit
+# has ProtectHome=yes, /root is read-only and source builds failed.
+export PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 rm -rf .venv.new
 %{python3_bin} -m venv .venv.new
 VENV_OK=1
@@ -588,6 +591,23 @@ echo "   and proxy API requests to the backend on port 8080"
 echo ""
 echo "Log files: /var/log/sysmanage/"
 echo ""
+
+# An upgrade of a running server: migrate before %postun restarts it onto the
+# new code (2026-12-12: a server whose databases are behind its code fails
+# every page -- "column host.agent_pq_key does not exist" on production after
+# a patch run upgraded it).  The migrations are additive and idempotent
+# (expand-contract), so the old server keeps working meanwhile.  Opt out by
+# creating /etc/sysmanage/no-auto-migrate.
+if [ "$1" -ge 2 ] && systemctl is-active --quiet sysmanage.service 2>/dev/null; then
+    if [ -f /etc/sysmanage/no-auto-migrate ]; then
+        echo "[!] /etc/sysmanage/no-auto-migrate: databases NOT migrated.  Run: sudo sysmanage-migrate"
+    elif /usr/bin/sysmanage-migrate; then
+        echo "[OK] Databases migrated for the new version."
+    else
+        echo "[!] The migration FAILED; the server shows which databases are behind."
+        echo "    Fix the cause, then run: sudo sysmanage-migrate"
+    fi
+fi
 
 %posttrans
 # ---------------------------------------------------------------

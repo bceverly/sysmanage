@@ -498,6 +498,45 @@ def test_the_signature_listing_only_adds_trusted_signatures(session, sent):
     assert "not-in-the-catalog" not in rows
 
 
+def test_an_incomplete_signature_listing_still_adds_what_it_read(session, sent, caplog):
+    """restate 5.5.0.1+ (restate-bb, 2026-12-12): unreadable signatures come
+    back as ``signature_error`` and the run exits 2 -- an incomplete list,
+    never "unsigned".  Its trusted entries still count; the unreadable ones
+    keep what the catalog says and are logged."""
+    s = _setup(session)
+    _upsert = results._upsert_snapshot  # pylint: disable=protected-access
+    for name in ("trusted", "unreadable", "was-signed"):
+        _upsert(session, s.policy, name, {"bytes": 1})
+    row = session.query(models.BackupSnapshot).filter_by(name="was-signed").one()
+    row.signed, row.signer = True, "F00D"
+    listing = jobs.queue_run(session, s.policy, s.nas.id, "signatures")
+    with caplog.at_level("WARNING"):
+        results.record_result(session, s.nas.id, _result(listing, status="failed", snapshots=[
+            {"name": "trusted", "signed": True, "trusted": True, "signer": "9F8B"},
+            {"name": "unreadable", "signature_error": "index.sig: Permission denied"},
+            {"name": "was-signed", "signature_error": "index.sig.pq: short read"},
+        ]))  # fmt: skip
+    rows = {r.name: r for r in session.query(models.BackupSnapshot).all()}
+    assert (rows["trusted"].signed, rows["trusted"].signer) == (True, "9F8B")
+    assert not rows["unreadable"].signed
+    assert (rows["was-signed"].signed, rows["was-signed"].signer) == (True, "F00D")
+    assert "list is incomplete" in caplog.text and "Permission denied" in caplog.text
+
+
+def test_a_failed_signature_listing_without_entries_changes_nothing(session, sent):
+    s = _setup(session)
+    results._upsert_snapshot(
+        session, s.policy, "trusted", {"bytes": 1}
+    )  # pylint: disable=protected-access
+    listing = jobs.queue_run(session, s.policy, s.nas.id, "signatures")
+    results.record_result(session, s.nas.id, _result(listing, status="failed", snapshots=[
+        {"name": "trusted", "signed": True, "trusted": True, "signer": "9F8B"},
+    ]))  # fmt: skip
+    assert (
+        not session.query(models.BackupSnapshot).filter_by(name="trusted").one().signed
+    )
+
+
 def test_the_storage_side_gets_the_signatures_job_only_where_it_runs(session):
     s = _setup(session)
     s.target.sign_public_key = "-----BEGIN PGP PUBLIC KEY BLOCK-----"

@@ -3859,6 +3859,15 @@
         "queryPack": "一个查询包"
       },
       "unknown": "已发送至此主机；其代理程序尚未说明正在做什么。"
+    },
+    "serverUpgrade": {
+      "go": "也升级服务器吧",
+      "ifStuck": "如果控制台没有恢复，请登录服务器并运行 sudo sysmanage-migrate，然后运行 sudo systemctl start sysmanage。",
+      "selected": "SysManage 服务器本身是选定的更新之一，在 {{count}} 台主机上。",
+      "title": "是否升级 SysManage 服务器？",
+      "what": "在升级过程中，服务器会停止、迁移其数据库并重新启动。此控制台会暂时失去连接，但会自动重新连接。",
+      "selected_one": "SysManage 服务器本身是选定的更新之一，在 {{count}} 主机上。",
+      "selected_other": "SysManage 服务器本身是选定的更新之一，在 {{count}} 台主机上。"
     }
   },
   "upgradeProfiles": {

@@ -105,8 +105,15 @@ async function handle401Refresh(originalConfig) {
   }
 }
 
+// What nginx answers when the server behind it is down or restarting.  The
+// console is still loaded but nothing works, so these show the same
+// "reconnecting" dialog as an unreachable site (2026-12-12: an upgrade left
+// the server stopped behind a running nginx and every page just failed).  A
+// plain 500 is one endpoint's error, not a down server, so it is not here.
+const GATEWAY_DOWN = new Set([502, 503, 504]);
+
 async function handleResponseError(err) {
-  if (!err.response) {
+  if (!err.response || GATEWAY_DOWN.has(err.response.status)) {
     notifyNetworkFailure(err);
     throw err;
   }
@@ -131,6 +138,6 @@ async function handleResponseError(err) {
 }
 
 // Exported for its tests.
-export { handle403 };
+export { handle403, handleResponseError, GATEWAY_DOWN };
 
 export default axiosInstance;

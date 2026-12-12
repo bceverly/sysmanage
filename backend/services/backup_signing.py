@@ -153,8 +153,31 @@ def record_listing(
     unsigned).  It only ever adds a signature: a snapshot restate does not
     vouch for keeps what the catalog says, and every restore is checked on
     the host regardless.  Only the storage host runs it -- never take a
-    backed-up host's word for its own snapshots."""
-    if run.status != "ok":
+    backed-up host's word for its own snapshots.
+
+    restate 5.5.0.1+: a snapshot whose signatures could not be read is listed
+    with ``signature_error`` (no signed/trusted fields) and the run exits 2,
+    "the list is not whole".  That is an incomplete list, never "unsigned":
+    the trusted entries it does carry still count (this only adds
+    signatures), and the unreadable ones are logged and left as they were."""
+    entries = result.get("snapshots")
+    entries = entries if isinstance(entries, list) else []
+    unreadable = [
+        e for e in entries if isinstance(e, dict) and e.get("signature_error")
+    ]
+    if unreadable:
+        logger.warning(
+            "Backup policy %s: storage host %s could not read the signatures of "
+            "%d snapshot(s), so the list is incomplete; they keep what the "
+            "catalog says: %s",
+            policy.id,
+            run.host_id,
+            len(unreadable),
+            "; ".join(
+                f"{e.get('name')}: {e.get('signature_error')}" for e in unreadable[:5]
+            ),
+        )
+    if run.status != "ok" and not unreadable:
         logger.error(
             "Backup policy %s: listing signatures on storage host %s ended %s (%s)",
             policy.id,
@@ -163,8 +186,7 @@ def record_listing(
             run.message,
         )
         return
-    entries = result.get("snapshots")
-    for entry in entries if isinstance(entries, list) else []:
+    for entry in entries:
         if not isinstance(entry, dict) or entry.get("trusted") is not True:
             continue
         name, signer = entry.get("name"), entry.get("signer")

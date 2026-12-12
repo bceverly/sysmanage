@@ -235,6 +235,49 @@ describe("selection and execution", () => {
     expect(rowFor("curl").className).not.toContain("selected");
   });
 
+  test("upgrading the SysManage server asks first (2026-12-12)", async () => {
+    m(updatesService.getAllUpdates).mockResolvedValue(listResponse([
+      anUpdate({ id: "1", package_name: "sysmanage", host_id: "h1" }),
+      anUpdate({ id: "2", package_name: "curl", host_id: "h1" }),
+    ]));
+    render(<Updates />);
+    await screen.findByText("curl");
+    await waitForPermission();
+    clickRowCheckbox("sysmanage");
+    clickRowCheckbox("curl");
+    await act(async () => {
+      fireEvent.click(screen.getByText(/Execute Selected Updates/));
+    });
+    expect(await screen.findByTestId("server-upgrade-confirm")).toBeInTheDocument();
+    expect(updatesService.executeUpdates).not.toHaveBeenCalled();
+    // Cancel keeps the selection and sends nothing.
+    fireEvent.click(screen.getByText("Cancel"));
+    await waitFor(() => expect(screen.queryByTestId("server-upgrade-confirm")).toBeNull());
+    expect(updatesService.executeUpdates).not.toHaveBeenCalled();
+    expect(rowFor("sysmanage").className).toContain("selected");
+    await act(async () => {
+      fireEvent.click(screen.getByText(/Execute Selected Updates/));
+    });
+    await act(async () => {
+      fireEvent.click(await screen.findByTestId("server-upgrade-confirm-go"));
+    });
+    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(1));
+    expect(m(updatesService.executeUpdates).mock.calls[0][1]).toEqual(["sysmanage", "curl"]);
+  });
+
+  test("other updates are sent without asking", async () => {
+    twoHosts();
+    render(<Updates />);
+    await screen.findByText("nginx");
+    await waitForPermission();
+    clickRowCheckbox("openssl");
+    await act(async () => {
+      fireEvent.click(screen.getByText(/Execute Selected Updates/));
+    });
+    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("server-upgrade-confirm")).toBeNull();
+  });
+
   test("executes per host, polls for results and clears completed selections", async () => {
     twoHosts();
     render(<Updates />);

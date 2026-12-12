@@ -58,6 +58,10 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 		exit 1
 	fi
 	cd /opt/sysmanage
+	# pip writes no cache (2026-12-12): run by the agent's patching, whose unit
+	# has ProtectHome=yes, /root is read-only and every source build failed
+	# with "Read-only file system: '/root/.cache'", leaving the server down.
+	export PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 	# The new environment is built BESIDE the current one and swapped in only
 	# when complete (2026-11-24): deleting .venv first left an air-gapped
 	# repository server with no server at all when pip could not reach PyPI.
@@ -95,6 +99,12 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 			echo "  Offline, run again with" >&2
 		fi
 		echo "  sudo PIP_NO_INDEX=1 PIP_FIND_LINKS=<folder of wheels> dpkg --configure -a" >&2
+		# Never leave a running server down: start it again on the kept
+		# environment (best effort) while the install is finished by hand.
+		if [ -f /run/sysmanage-upgrade.was-active ] && [ -x .venv/bin/python ]; then
+			systemctl start sysmanage.service >/dev/null 2>&1 || true
+			echo "  The server was started again on the previous environment." >&2
+		fi
 		exit 1
 	fi
 	cd -
@@ -192,9 +202,9 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	echo "SysManage Server upgrade complete!"
 	echo "=========================================="
 	echo ""
-	echo "Your existing /etc/sysmanage.yaml was preserved and the service was"
-	echo "stopped for the upgrade.  It is NOT restarted automatically -- two"
-	echo "manual steps remain:"
+	echo "Your existing /etc/sysmanage.yaml was preserved.  When the server was"
+	echo "running before the upgrade, its databases are migrated and it is"
+	echo "started again below.  Otherwise (or if that fails) two steps remain:"
 	echo ""
 	echo "1. Apply database migrations"
 	echo "   ------------------------"
@@ -500,6 +510,34 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	    '/usr/lib/sysmanage-nginx/libexec/takeover.sh' start || true
 	fi
 	# END GENERATED TLS PREFLIGHT
+
+	# An upgrade of a running server: migrate, then start it again
+	# (2026-12-12).  The migrations are additive and idempotent
+	# (expand-contract), so running them unattended is safe; a server whose
+	# databases are behind its code fails every page instead.  Even when the
+	# migration fails the server is started: it shows the pending-migration
+	# banner, rather than nothing at all.  Opt out by creating
+	# /etc/sysmanage/no-auto-migrate.
+	if [ -n "$2" ] && [ -f /run/sysmanage-upgrade.was-active ]; then
+		rm -f /run/sysmanage-upgrade.was-active
+		if [ -f /etc/sysmanage/no-auto-migrate ]; then
+			echo "[!] /etc/sysmanage/no-auto-migrate: databases NOT migrated, server NOT started."
+			echo "    Run: sudo sysmanage-migrate && sudo systemctl start sysmanage"
+		else
+			echo "Migrating the databases for the new version..."
+			if /usr/bin/sysmanage-migrate; then
+				echo "[OK] Databases migrated."
+			else
+				echo "[!] The migration FAILED; the server is started anyway and shows which"
+				echo "    databases are behind.  Fix the cause, then run: sudo sysmanage-migrate"
+			fi
+			if systemctl start sysmanage.service; then
+				echo "[OK] SysManage server started again."
+			else
+				echo "[!] The server did not start: sudo journalctl -u sysmanage"
+			fi
+		fi
+	fi
 fi
 
 #DEBHELPER#

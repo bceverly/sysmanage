@@ -50,10 +50,10 @@ class ConnectionMonitor {
 
   constructor(options?: Partial<ConnectionMonitorOptions>) {
     this.options = { ...this.options, ...options };
-    // Only start health checks if user is authenticated
-    if (localStorage.getItem('bearer_token')) {
-      this.startHealthCheck();
-    }
+    // Always scheduled: each check skips itself while signed out.  Starting
+    // only when a token existed at page load meant a user who signed in
+    // afterwards never had a health check at all (2026-12-12).
+    this.startHealthCheck();
   }
 
   /**

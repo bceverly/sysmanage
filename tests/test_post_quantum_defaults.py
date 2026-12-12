@@ -31,7 +31,7 @@ def store(monkeypatch):
         post_quantum.settings_service, "set_setting",
         lambda key, value: state["settings"].__setitem__(key, value) or True,
     )  # fmt: skip
-    monkeypatch.setattr(post_quantum, "_any_host", lambda: state["hosts"])
+    monkeypatch.setattr(post_quantum, "_existing_installation", lambda: state["hosts"])
     monkeypatch.setattr(post_quantum, "set_channel_required", state["channel"].append)
     monkeypatch.setattr(post_quantum, "server_nginx", lambda: state["nginx"])
     monkeypatch.setattr(post_quantum, "server_fips", lambda: state["fips"])
@@ -90,6 +90,73 @@ def test_hosts_mark_an_install_upgraded_before_the_migration(store):
     assert post_quantum.apply_new_install_defaults() == "existing"
     assert store["settings"] == {post_quantum.DEFAULTS_SETTING: "existing"}
     assert store["channel"] == []
+
+
+def test_cannot_tell_decides_nothing_until_the_next_start(store):
+    """2026-12-12, production: the tenant databases could not be read at
+    startup (the multi-tenancy engine loads later), and an empty bootstrap
+    database was taken for a new installation."""
+    store.update(hosts=None, nginx=CAPABLE)
+    assert post_quantum.apply_new_install_defaults() is None
+    assert store["settings"] == {} and store["channel"] == []
+    store["hosts"] = True  # the next start can tell
+    assert post_quantum.apply_new_install_defaults() == "existing"
+    assert store["channel"] == []
+
+
+class _Session:
+    def __init__(self, rows=(), fail=False):
+        self.rows, self.fail = list(rows), fail
+
+    def query(self, *_a):
+        if self.fail:
+            raise RuntimeError(
+                "Per-tenant database routing requires the licensed engine"
+            )
+        return self
+
+    def first(self):
+        return self.rows[0] if self.rows else None
+
+    def close(self):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        return False
+
+
+def _installation(monkeypatch, bootstrap_rows=(), mt=True, registry=None):
+    from backend.config import config  # pylint: disable=import-outside-toplevel
+    from backend.persistence import (
+        partitions,
+    )  # pylint: disable=import-outside-toplevel
+
+    monkeypatch.setattr(
+        partitions, "_open_bootstrap_session", lambda: _Session(bootstrap_rows)
+    )
+    monkeypatch.setattr(config, "is_multitenancy_enabled", lambda: mt)
+    monkeypatch.setattr(partitions, "partition_session", lambda **_k: registry)
+    return post_quantum._existing_installation()  # pylint: disable=protected-access
+
+
+def test_an_empty_bootstrap_with_tenants_is_an_existing_install(monkeypatch):
+    assert _installation(monkeypatch, registry=_Session(["tenant-1"])) is True
+
+
+def test_users_or_hosts_in_the_bootstrap_database_are_enough(monkeypatch):
+    assert _installation(monkeypatch, bootstrap_rows=["row"], registry=None) is True
+
+
+def test_a_truly_new_install(monkeypatch):
+    assert _installation(monkeypatch, mt=False) is False
+    assert _installation(monkeypatch, registry=_Session([])) is False
+
+
+def test_an_unreadable_registry_is_unknown_not_new(monkeypatch):
+    assert _installation(monkeypatch, registry=_Session(fail=True)) is None
 
 
 def test_it_runs_once_and_an_admin_choice_stands(store):

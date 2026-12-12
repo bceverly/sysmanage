@@ -278,6 +278,7 @@ const ConfigurationSettings: React.FC = () => {
           startIcon={saving ? <CircularProgress size={18} /> : <SaveIcon />}
           onClick={handleSave}
           disabled={saving}
+          sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
         >
           {t("configuration.save", "Save")}
         </Button>

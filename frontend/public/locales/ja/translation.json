@@ -3859,6 +3859,15 @@
         "queryPack": "クエリパック"
       },
       "unknown": "このホストに送信されました。そのエージェントは何をしているかを示していません。"
+    },
+    "serverUpgrade": {
+      "go": "サーバーもアップグレードします",
+      "ifStuck": "コンソールが復元しない場合は、サーバーにログインして、sudo sysmanage-migrate を実行し、次に sudo systemctl start sysmanage を実行します。",
+      "selected": "SysManage サーバー自体は、選択された更新プログラムのうちの 1 つであり、{{count}} ホスト上で実行されます。",
+      "title": "SysManage サーバーのアップグレードをしますか？",
+      "what": "アップグレード中にサーバーは停止し、データベースを移行してから再起動します。このコンソールは数分間接続が切れますが、自動的に再接続されます。",
+      "selected_one": "SysManage サーバー自体は、選択された更新プログラムの一つであり、{{count}} ホスト上で実行されます。",
+      "selected_other": "SysManage サーバー自体は、選択された更新プログラムのうちの 1 つであり、{{count}} ホスト上で実行されます。"
     }
   },
   "upgradeProfiles": {

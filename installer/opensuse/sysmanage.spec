@@ -549,6 +549,24 @@ echo ""
 echo "Log files: /var/log/sysmanage/"
 echo ""
 
+# An upgrade of a running server: migrate before %postun restarts it onto the
+# new code (2026-12-12: a server whose databases are behind its code fails
+# every page -- "column host.agent_pq_key does not exist" on production after
+# a patch run upgraded it).  The migrations are additive and idempotent
+# (expand-contract), so the old server keeps working meanwhile.  Opt out by
+# creating /etc/sysmanage/no-auto-migrate.
+if [ "$1" -ge 2 ] && systemctl is-active --quiet sysmanage.service 2>/dev/null; then
+    if [ -f /etc/sysmanage/no-auto-migrate ]; then
+        echo "[!] /etc/sysmanage/no-auto-migrate: databases NOT migrated.  Run: sudo sysmanage-migrate"
+    elif /usr/bin/sysmanage-migrate; then
+        echo "[OK] Databases migrated for the new version."
+    else
+        echo "[!] The migration FAILED; the server shows which databases are behind."
+        echo "    Fix the cause, then run: sudo sysmanage-migrate"
+    fi
+fi
+
+
 %posttrans
 # ---------------------------------------------------------------
 # OpenBAO (secrets broker) -- install + configure + initialize/unseal.

@@ -35,8 +35,18 @@ vi.mock("../../../Services/backups", async (importOriginal) => {
     bulkSetupBackups: vi.fn(),
     recheckBackup: vi.fn(),
     getEscrowStatus: vi.fn().mockResolvedValue({ applies: false, stale: false }),
+    getBreakGlassInfo: vi.fn().mockRejectedValue(new Error("not in this test")),
   };
 });
+// The page shows once every card has loaded (2026-12-12): these answer at once.
+vi.mock("../../../Services/backupCloudCopy", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../Services/backupCloudCopy")>()),
+  getCloudCopies: vi.fn().mockRejectedValue(new Error("not in this test")),
+}));
+vi.mock("../../../Services/backupRecovery", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../Services/backupRecovery")>()),
+  listRecoveries: vi.fn().mockResolvedValue([]),
+}));
 
 import {
   backupNow,
@@ -165,6 +175,11 @@ const run = (over: Partial<BackupRun>): BackupRun => ({
 const openMore = async (fqdn: string) =>
   fireEvent.click(await screen.findByRole("button", { name: `More: ${fqdn}` }));
 const menuItem = (name: string) => screen.getByRole("menuitem", { name });
+
+// The page shows once every card has loaded (2026-12-12); until then it is
+// in the DOM but hidden, so role queries must wait for it.
+const pageShown = () =>
+  waitFor(() => expect(screen.getByTestId("backups-tab-overview")).toBeVisible());
 
 describe("Backups page", () => {
   beforeEach(() => {
@@ -302,6 +317,7 @@ describe("Backups page", () => {
       ],
     }));
     render(<MemoryRouter initialEntries={["/backups?tab=hosts"]}><Backups /></MemoryRouter>);
+    await pageShown();
     expect(await screen.findByText("Equipping: installing restate...")).toBeInTheDocument();
     // One line in the status cell; the full story is its tooltip.
     expect(screen.getByText(

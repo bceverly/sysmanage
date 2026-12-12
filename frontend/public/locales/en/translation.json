@@ -3859,6 +3859,15 @@
         "queryPack": "a query pack"
       },
       "unknown": "Sent to this host; its agent has not said what it is doing."
+    },
+    "serverUpgrade": {
+      "title": "Upgrade the SysManage server?",
+      "selected": "The SysManage server itself is among the selected updates, on {{count}} hosts.",
+      "selected_one": "The SysManage server itself is among the selected updates, on {{count}} host.",
+      "selected_other": "The SysManage server itself is among the selected updates, on {{count}} hosts.",
+      "what": "While it upgrades, the server stops, migrates its databases and starts again. This console loses its connection for a few minutes and reconnects by itself.",
+      "ifStuck": "If the console does not come back, sign in to the server and run sudo sysmanage-migrate, then sudo systemctl start sysmanage.",
+      "go": "Upgrade the server too"
     }
   },
   "upgradeProfiles": {

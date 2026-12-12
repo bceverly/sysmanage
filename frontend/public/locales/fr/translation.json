@@ -3859,6 +3859,15 @@
         "queryPack": "un pack de requêtes"
       },
       "unknown": "Envoyé à cet hôte ; son agent n'a pas indiqué ce qu'il fait."
+    },
+    "serverUpgrade": {
+      "go": "Mettez à niveau le serveur aussi",
+      "ifStuck": "Si la console ne revient pas, connectez-vous au serveur et exécutez sudo sysmanage-migrate, puis sudo systemctl start sysmanage.",
+      "selected": "Le serveur SysManage lui-même est parmi les mises à jour sélectionnées, sur {{count}} hôtes.",
+      "title": "Voulez-vous mettre à niveau le serveur SysManage ?",
+      "what": "Pendant la mise à niveau, le serveur s'arrête, migre ses bases de données et redémarre. Cette console perd sa connexion pendant quelques minutes et se reconnecte toute seule.",
+      "selected_one": "Le serveur SysManage lui-même fait partie des mises à jour sélectionnées, sur {{count}} hôte.",
+      "selected_other": "Le serveur SysManage lui-même est parmi les mises à jour sélectionnées, sur {{count}} hôtes."
     }
   },
   "upgradeProfiles": {
