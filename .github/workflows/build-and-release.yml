@@ -519,7 +519,11 @@ jobs:
           # "DISTVERSION=" and a Makefile that builds the wrong thing.
           [ -n "$VERSION" ] || { echo "ERROR: RELEASE_VERSION.txt is empty"; exit 1; }
           echo "building distfile for version: $VERSION"
-          sudo pkg install -y git npm-node24 node24
+          # Only git here.  node and npm come AFTER the clone, as whatever the
+          # ports tree asks for: a hard-coded npm-node24 collided with the
+          # npm-node26 the tree's new default pulled in during makesum (both
+          # install /usr/local/bin/node-gyp), 3.16.0.19, 2026-12-13.
+          sudo pkg install -y git
 
           # A FULL shallow clone.  A sparse checkout of Mk/Templates/Keywords is
           # not enough: USES=python reads lang/python312/Makefile.version, and
@@ -533,6 +537,16 @@ jobs:
           sudo mkdir -p "$PORTDIR"
           sudo cp -R packaging/freebsd-ports/sysutils/sysmanage/. "$PORTDIR/"
           sudo sed -i '' "s|^DISTVERSION=.*|DISTVERSION=	${VERSION}|" "$PORTDIR/Makefile"
+
+          # The node/npm packages this port depends on in THIS ports tree
+          # (www/node26, www/npm-node26, ...), installed as binaries so makesum
+          # finds them and builds nothing.  Package name = port directory here.
+          NODE_PKGS=$(sudo make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 \
+            -V FETCH_DEPENDS -V EXTRACT_DEPENDS -V BUILD_DEPENDS \
+            | tr ' ' '\n' | sed -nE 's|.*:www/((npm-)?node[0-9]*)(@.*)?$|\1|p' | sort -u)
+          [ -n "$NODE_PKGS" ] || { echo "ERROR: the port lists no www/node or www/npm dependency"; exit 1; }
+          echo "node packages for this ports tree: $NODE_PKGS"
+          sudo pkg install -y $NODE_PKGS
 
           # makesum runs the USES=npm prefetch (npm ci from the lockfile in
           # files/packagejsons) and archives it into DISTDIR, then checksums
