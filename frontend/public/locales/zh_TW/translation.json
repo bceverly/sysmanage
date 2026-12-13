@@ -6264,7 +6264,8 @@
       "state": "準備就緒",
       "title": "還原就緒",
       "unproven": "未經驗證",
-      "verified": "已驗證於 {{when}}"
+      "verified": "已驗證於 {{when}}",
+      "metadataChecked": "中繼資料已檢查 {{when}}"
     },
     "approvals": {
       "approve": "批准並恢復",

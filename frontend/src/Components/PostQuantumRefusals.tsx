@@ -30,7 +30,8 @@ const PostQuantumRefusals: React.FC<Props> = ({ refused, canChange, saving, onCl
             <Alert
                 severity="error"
                 action={canChange ? (
-                    <Button color="inherit" size="small" disabled={saving} onClick={onClear}>
+                    <Button color="inherit" size="small" disabled={saving} onClick={onClear}
+                        sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
                         {t('postQuantum.refused.clear', 'Clear the list')}
                     </Button>
                 ) : undefined}

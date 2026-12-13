@@ -6264,7 +6264,8 @@
       "state": "Prontezza",
       "title": "Prontezza al ripristino",
       "unproven": "Non verificato",
-      "verified": "verificato {{when}}"
+      "verified": "verificato {{when}}",
+      "metadataChecked": "metadati controllati {{when}}"
     },
     "approvals": {
       "approve": "Approvare e ripristinare",

@@ -605,3 +605,27 @@ def test_a_bad_scan_schedule_is_still_refused():
             antivirus_package="clamav",
             options={"scan_schedule": {"frequency": "hourly"}},
         )
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        {"platform": "Linux", "platform_release": "Ubuntu 24.04"},
+        {"platform": "Linux", "platform_release": "Rocky Linux 9.4"},
+        {"platform": "Linux", "platform_release": "openSUSE Leap 15.6"},
+        {"platform": "FreeBSD"},
+        {"platform": "OpenBSD"},
+        {"platform": "NetBSD"},
+        {"platform": "Darwin"},
+    ],
+)
+def test_clamd_reloads_new_signatures_in_place(host):
+    """2026-12-13: by default clamd loads a second full copy of the
+    signature database (~900 MB) at every update, which pushed small VMs
+    hard into swap.  Every clamd.conf the planner writes says not to."""
+    plan = build_deploy_plan(host, antivirus_package="clamav")
+    confs = [
+        f["content"] for f in plan["files"] if f["content"].startswith("# clamd.conf")
+    ]
+    assert len(confs) == 1, [f["path"] for f in plan["files"]]
+    assert "\nConcurrentDatabaseReload no\n" in confs[0]

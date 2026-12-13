@@ -98,8 +98,16 @@ export const isPostQuantumGroup = (group?: string | null): boolean => {
   return value.includes('mlkem') || ['0x11eb', '0x11ec', '0x11ed'].includes(value);
 };
 
+/** Window event carrying every status the server returns, so the banner
+ *  follows a change made on the settings card at once instead of at its next
+ *  minute's check ("Clear the list" left the banner up, 2026-12-13). */
+export const POST_QUANTUM_STATUS_EVENT = 'sysmanage:post-quantum-status';
+
 const view = (response: { data: PostQuantumStatus; headers?: Record<string, unknown> }): PostQuantumView => {
   const header = response.headers?.[GROUP_HEADER];
+  if (response.data?.hosts) {
+    globalThis.dispatchEvent(new CustomEvent<PostQuantumStatus>(POST_QUANTUM_STATUS_EVENT, { detail: response.data }));
+  }
   return { status: response.data, browserGroup: typeof header === 'string' && header ? header : null };
 };
 

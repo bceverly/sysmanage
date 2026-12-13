@@ -1474,6 +1474,7 @@
   "backups.readiness.drill": "6ad144b197e5f03b",
   "backups.readiness.editRpo": "a436d1a4410875ba",
   "backups.readiness.host": "4a823118b9ba8baa",
+  "backups.readiness.metadataChecked": "2c7f91b7a7770f5f",
   "backups.readiness.never": "0948cfadde6be8ba",
   "backups.readiness.neverProven": "e9363311a712b89f",
   "backups.readiness.noBackup": "be1bf16847c75a3b",

@@ -16,7 +16,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Alert, AlertTitle, Box, Button } from '@mui/material';
-import { PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
+import { POST_QUANTUM_STATUS_EVENT, PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
 
 export const POST_QUANTUM_SETTING = '/settings#configuration';
 const HEIGHT_VAR = '--post-quantum-banner-height';
@@ -80,6 +80,13 @@ const PostQuantumBanner: React.FC = () => {
         const timer = globalThis.setInterval(() => void check(), 60000);
         return () => globalThis.clearInterval(timer);
     }, [check]);
+    // Any status fetched or changed elsewhere (the settings card) shows here
+    // at once.
+    useEffect(() => {
+        const follow = (event: Event) => setStatus((event as CustomEvent<PostQuantumStatus>).detail);
+        globalThis.addEventListener(POST_QUANTUM_STATUS_EVENT, follow);
+        return () => globalThis.removeEventListener(POST_QUANTUM_STATUS_EVENT, follow);
+    }, []);
 
     const kind = bannerKind(status);
 

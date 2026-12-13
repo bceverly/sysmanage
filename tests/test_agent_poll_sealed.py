@@ -382,8 +382,9 @@ def test_a_sealed_auth_rate_limit_keeps_its_wait(client):
 def test_a_sealed_registration_returns_the_host_token_sealed(client):
     seen = {}
 
-    def register(data):
+    def register(data, client_cert=None):
         seen["data"] = data
+        seen["cert"] = client_cert  # forwarded by nginx; none in this test
         seen["sealed"] = agent_poll.SEALED_CALL.get()
         return {"id": uuid.UUID(HOST), "host_token": "NEW-HOST-TOKEN"}
 
@@ -401,6 +402,7 @@ def test_a_sealed_registration_returns_the_host_token_sealed(client):
         "body": {"id": HOST, "host_token": "NEW-HOST-TOKEN"},
     }
     assert seen["data"].fqdn == "new.example"
+    assert seen["cert"] is None
     assert seen["sealed"] is True
 
 

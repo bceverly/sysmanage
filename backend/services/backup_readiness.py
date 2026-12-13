@@ -99,6 +99,30 @@ def _snapshot_bytes(capture: Optional[models.BackupRun]) -> Optional[int]:
     return total or None
 
 
+def _metadata_check_evidence(db: Session, policy) -> List[Dict[str, Any]]:
+    """The storage host's weekly metadata check, as proof -- only for a
+    backup no full-read verification can run on by itself: one only the
+    operator holds the key to (the server's own backup, 25.9).
+
+    Without it that backup could never be proven: the full read needs the
+    key the server does not have, so it was "unproven" forever while the
+    check passed every week (production, 2026-12-13).  The card names it a
+    metadata check, never a verification.  Fresh for its own cadence plus a
+    day, so a check that runs a little late does not flap the state."""
+    if not (jobs.escrow_keyed(policy) and jobs.needs_secret_key(jobs.CURRENT, policy)):
+        return []
+    run = jobs.latest_run(db, policy.id, "check", statuses=("ok", "different"))
+    if run is None:
+        return []
+    return [
+        {
+            "kind": "check",
+            "passed_at": _ended(run),
+            "max_age_days": (policy.check_interval_days or 7) + 1,
+        }
+    ]
+
+
 def facts(db: Session, policy: models.BackupPolicy) -> Dict[str, Any]:
     """Everything the engine needs about one policy, as plain data."""
     good = jobs.latest_run(db, policy.id, "capture", statuses=jobs.GOOD_CAPTURE)
@@ -113,6 +137,7 @@ def facts(db: Session, policy: models.BackupPolicy) -> Dict[str, Any]:
                 "max_age_days": backup_verify.interval(policy) or None,
             }
         )
+    evidence.extend(_metadata_check_evidence(db, policy))
     # A passing restore drill is proof too (27.2, Enterprise).
     from backend.services import backup_drill  # noqa: PLC0415
 

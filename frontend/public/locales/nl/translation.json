@@ -6264,7 +6264,8 @@
       "state": "Gereedheid",
       "title": "Herstelgereedheid",
       "unproven": "Onbewezen",
-      "verified": "bevestigd {{when}}"
+      "verified": "bevestigd {{when}}",
+      "metadataChecked": "metagegevens gecontroleerd {{when}}"
     },
     "approvals": {
       "approve": "Goedkeuren en herstellen",

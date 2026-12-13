@@ -6264,7 +6264,8 @@
       "state": "Bereitschaft",
       "title": "Wiederherstellungsbereitschaft",
       "unproven": "Nicht getestet",
-      "verified": "verifiziert {{when}}"
+      "verified": "verifiziert {{when}}",
+      "metadataChecked": "Metadaten überprüft {{when}}"
     },
     "approvals": {
       "approve": "Genehmigen und wiederherstellen",

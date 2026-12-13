@@ -6264,7 +6264,8 @@
       "state": "جاهزية",
       "title": "جاهزية الاستعادة",
       "unproven": "غير مثبت",
-      "verified": "تحقق من {{when}}"
+      "verified": "تحقق من {{when}}",
+      "metadataChecked": "تم فحص البيانات الوصفية {{when}}"
     },
     "approvals": {
       "approve": "الموافقة والاستعادة",

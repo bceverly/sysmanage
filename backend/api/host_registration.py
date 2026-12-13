@@ -13,6 +13,7 @@ public API (including ``host._resolve_enrollment_tenant`` /
 
 import logging
 from datetime import datetime, timezone
+from typing import Optional
 
 from fastapi import HTTPException
 
@@ -52,6 +53,91 @@ def _refresh_existing_host(session, existing_host, registration_data) -> "models
     except Exception:
         session.rollback()
         raise
+
+
+def _host_by_certificate(session, cert_header) -> Optional["models.Host"]:
+    """The host whose current client certificate this connection presented.
+
+    TLS client authentication proves the agent holds the certificate's key,
+    and the certificate names the host it was issued to; only a certificate
+    that is valid for that very host counts (agent_mtls.verdict_for)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.security import agent_mtls
+
+    if not isinstance(cert_header, str):
+        return None  # absent, or a direct call's FastAPI Header() default
+    cert = agent_mtls.presented_certificate(cert_header)
+    if cert is None:
+        return None
+    host_id = agent_mtls._host_id_of(cert)  # pylint: disable=protected-access
+    if not host_id:
+        return None
+    host = session.query(models.Host).filter(models.Host.id == host_id).first()
+    if host is None or agent_mtls.verdict_for(cert, host) != agent_mtls.VALID:
+        return None
+    return host
+
+
+def _host_by_nonce(session, nonce) -> Optional["models.Host"]:
+    """The host created with this registration nonce, until it is spent."""
+    digest = agent_identity.registration_nonce_hash(nonce)
+    if digest is None:
+        return None
+    return (
+        session.query(models.Host)
+        .filter(models.Host.registration_nonce_hash == digest)
+        .first()
+    )
+
+
+def find_existing_host(
+    session, registration_data, cert_header=None
+) -> Optional["models.Host"]:
+    """The host this registration is for: by name, or else -- a host whose
+    name changed -- by its client certificate, or by the secret nonce its
+    agent created it with while that is not yet spent.
+
+    Matching by name alone made every rename a second host: a resized
+    DigitalOcean droplet came back as "m70serialnumbers" instead of
+    "m70serialnumbers.com" (cloud-init resets the hostname at boot), and the
+    server created a new pending host beside the old one, whose client
+    certificate then belonged to the wrong host (production, 2026-12-13).
+    Both prove the same machine: TLS client authentication proves the key
+    behind the certificate, and only the agent holds its nonce (the proof a
+    registration retry gives to get its credential again).  The nonce is
+    spent at the first verified connection, so for an established host the
+    certificate is the proof.  A match is renamed, never duplicated."""
+    host = (
+        session.query(models.Host)
+        .filter(models.Host.fqdn == registration_data.fqdn)
+        .first()
+    )
+    if host is not None:
+        return host
+    host = _host_by_certificate(session, cert_header) or _host_by_nonce(
+        session, getattr(registration_data, "registration_nonce", None)
+    )
+    if host is None:
+        return None
+    old_name = host.fqdn
+    host.fqdn = registration_data.fqdn
+    logger.info(
+        "Host %s re-registered as %s with its nonce: renamed, not duplicated",
+        sanitize_log(old_name),
+        sanitize_log(registration_data.fqdn),
+    )
+    AuditService.log(
+        db=session,
+        action_type=ActionType.UPDATE,
+        entity_type=EntityType.HOST,
+        entity_id=str(host.id),
+        entity_name=registration_data.fqdn,
+        description=_("Host '%(old)s' now reports the name '%(new)s'; renamed to match")
+        % {"old": old_name, "new": registration_data.fqdn},
+        result=Result.SUCCESS,
+        details={"old_fqdn": old_name, "new_fqdn": registration_data.fqdn},
+    )
+    return host
 
 
 def existing_host_reply(

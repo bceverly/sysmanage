@@ -75,6 +75,9 @@ SYSTEM_ACTOR = "system:antivirus-auto-deploy"
 # package listed here is only deployed to hosts reporting at least this much
 # memory -- 3,500 MB lets a "4 GB" machine (which reports a little less)
 # through.  ClamWin is an on-demand scanner with no resident daemon.
+# Since 2026-12-13 clamd reloads in place (av_plan_builder
+# CLAMD_RELOAD_IN_PLACE), so the second copy is gone; the floor stays, as
+# the resident database alone is half a 2 GB machine.
 MIN_MEMORY_MB = {"clamav": 3500}
 
 _queue_ops = QueueOperations()

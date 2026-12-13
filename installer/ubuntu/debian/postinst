@@ -518,7 +518,19 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	# migration fails the server is started: it shows the pending-migration
 	# banner, rather than nothing at all.  Opt out by creating
 	# /etc/sysmanage/no-auto-migrate.
-	if [ -n "$2" ] && [ -f /run/sysmanage-upgrade.was-active ]; then
+	#
+	# "Was running" is the flag OUR prerm leaves, or, when there is no flag,
+	# the service being enabled: on an upgrade dpkg runs the OLD package's
+	# prerm, and one from before the flag existed never writes it, so the
+	# server was stopped and left down (production, 3.16.0.16 -> .18,
+	# 2026-12-13).
+	was_running=""
+	if [ -f /run/sysmanage-upgrade.was-active ]; then
+		was_running=1
+	elif systemctl is-enabled --quiet sysmanage.service 2>/dev/null; then
+		was_running=1
+	fi
+	if [ -n "$2" ] && [ -n "$was_running" ]; then
 		rm -f /run/sysmanage-upgrade.was-active
 		if [ -f /etc/sysmanage/no-auto-migrate ]; then
 			echo "[!] /etc/sysmanage/no-auto-migrate: databases NOT migrated, server NOT started."

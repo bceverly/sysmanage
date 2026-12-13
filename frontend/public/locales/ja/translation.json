@@ -6264,7 +6264,8 @@
       "state": "準備状況",
       "title": "復元の準備状況",
       "unproven": "未検証",
-      "verified": "確認された{{when}}"
+      "verified": "確認された{{when}}",
+      "metadataChecked": "メタデータが確認された{{when}}"
     },
     "approvals": {
       "approve": "承認して復元する",

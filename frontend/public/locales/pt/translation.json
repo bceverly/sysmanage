@@ -6264,7 +6264,8 @@
       "state": "Prontidão",
       "title": "Prontidão para restauração",
       "unproven": "Não testado",
-      "verified": "Verificado {{when}}"
+      "verified": "Verificado {{when}}",
+      "metadataChecked": "metadados verificados {{when}}"
     },
     "approvals": {
       "approve": "Aprovar e restaurar",

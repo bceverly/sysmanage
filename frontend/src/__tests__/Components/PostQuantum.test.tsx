@@ -5,7 +5,7 @@
 // Post-quantum key exchange (28.18): the banner during the move, and the
 // setting that refuses classical connections without locking anyone out.
 
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,6 +30,7 @@ vi.mock('../../Services/postQuantum', async (importOriginal) => ({
 
 import PostQuantumBanner, { bannerKind } from '../../Components/PostQuantumBanner';
 import PostQuantumCard from '../../Components/PostQuantumCard';
+import { POST_QUANTUM_STATUS_EVENT } from '../../Services/postQuantum';
 import type { PostQuantumStatus } from '../../Services/postQuantum';
 
 const status = (over: Partial<PostQuantumStatus> = {}, hosts: Partial<PostQuantumStatus['hosts']> = {}): PostQuantumStatus => ({
@@ -112,6 +113,19 @@ describe('PostQuantumBanner', () => {
         const banner = await screen.findByTestId('post-quantum-banner');
         expect(banner.getAttribute('data-kind')).toBe('ready');
         expect(banner).toHaveTextContent('Refuse classical connections');
+    });
+
+    it('goes at once when the list is cleared on the settings card, not at its next check (2026-12-13)', async () => {
+        const refused = [{ verified: false, address: '185.12.59.118', count: 1 }];
+        service.get.mockResolvedValue({ status: status({ required: true, refused }), browserGroup: null });
+        render(<MemoryRouter><PostQuantumBanner /></MemoryRouter>);
+        expect((await screen.findByTestId('post-quantum-banner')).getAttribute('data-kind')).toBe('refused');
+        act(() => {
+            globalThis.dispatchEvent(new CustomEvent(POST_QUANTUM_STATUS_EVENT, {
+                detail: status({ required: true, refused: [] }, { post_quantum: 0, classical: 0, unknown: 0 }),
+            }));
+        });
+        expect(screen.queryByTestId('post-quantum-banner')).toBeNull();
     });
 });
 

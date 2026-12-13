@@ -86,3 +86,19 @@ test("restore times read as estimates", () => {
   expect(formatDuration(t, 500)).toBe("about 8 min");
   expect(formatDuration(t, 9000)).toBe("about 2.5 h");
 });
+
+test("a backup only you hold the key to is proven by its metadata check, and says so (2026-12-13)", async () => {
+  vi.mocked(getReadiness).mockResolvedValue({
+    counts: { never_backed_up: 0, rpo_breached: 0, unproven: 0, ready: 1 },
+    hosts: [
+      { host_id: "h3", fqdn: "sysmanage.lan", policy_id: "p3", enabled: true, state: "ready",
+        reasons: [], rpo: { target_hours: 48, age_hours: 13, met: true },
+        rto: { seconds: 900, basis: "capture", mb_per_s: 50 },
+        proof: { kind: "check", at: "2026-12-10T19:40:56", fresh: true } },
+    ],
+  });
+  render(<BackupReadinessCard canManage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Show details" }));
+  expect(screen.getByText(/^metadata checked /)).toBeInTheDocument();
+  expect(screen.queryByText(/^verified /)).not.toBeInTheDocument();
+});

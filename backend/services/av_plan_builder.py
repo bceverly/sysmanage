@@ -41,8 +41,16 @@ from backend.services.av_scan_schedule import (
 # minute -- a fleet deployed together no longer updates in the same minute).
 # 8 = 2026-11-25 (scans are scheduled in SysManage and run through the agent:
 # the host's own cron / Task Scheduler scan, whose results reached nobody, is
-# replaced by an inert file / deleted).
-PLAN_VERSION = 8
+# replaced by an inert file / deleted).  9 = 2026-12-13 (clamd reloads new
+# signatures in place, ConcurrentDatabaseReload no: the default briefly held
+# two copies of the database and pushed small VMs into swap).
+PLAN_VERSION = 9
+
+# Reload new signatures in place: the default loads a second full copy
+# beside the first (~900 MB more, a few times a day), which pushed small
+# VMs hard into swap.  Scans wait out the reload instead; sysmanage runs
+# no on-access scanning, so nothing is lost (2026-12-13).
+CLAMD_RELOAD_IN_PLACE = "ConcurrentDatabaseReload no"
 
 # ---------------------------------------------------------------------------
 # Conf-file paths used by multiple distro layouts (deduped to satisfy
@@ -259,6 +267,7 @@ def _bsd_clamd_conf(plat: str, host_info: Optional[Dict[str, Any]]) -> str:
         "ScanArchive yes",
         "MaxFileSize 100M",
         "MaxScanSize 400M",
+        CLAMD_RELOAD_IN_PLACE,
     ]
     if user:
         lines.insert(3, f"User {user}")
@@ -285,6 +294,7 @@ def _basic_clamd_conf() -> str:
         "MaxThreads 12\n"
         "MaxFileSize 100M\n"
         "MaxScanSize 400M\n"
+        f"{CLAMD_RELOAD_IN_PLACE}\n"
     )
 
 

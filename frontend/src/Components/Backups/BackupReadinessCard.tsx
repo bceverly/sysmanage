@@ -78,9 +78,10 @@ const basisLabel = (t: TFunction, basis: string | null): string => {
 const proofLabel = (t: TFunction, row: HostReadiness): string => {
   if (!row.proof) return t('backups.readiness.neverProven', 'never proven');
   const when = formatTime(row.proof.at);
-  const how = row.proof.kind === 'drill'
-    ? t('backups.readiness.drill', 'restore drill {{when}}', { when })
-    : t('backups.readiness.verified', 'verified {{when}}', { when });
+  let how = t('backups.readiness.verified', 'verified {{when}}', { when });
+  if (row.proof.kind === 'drill') how = t('backups.readiness.drill', 'restore drill {{when}}', { when });
+  // Only you hold the key to this backup, so no full read runs on its own.
+  if (row.proof.kind === 'check') how = t('backups.readiness.metadataChecked', 'metadata checked {{when}}', { when });
   return row.proof.fresh ? how : t('backups.readiness.stale', '{{how}} (too old)', { how });
 };
 

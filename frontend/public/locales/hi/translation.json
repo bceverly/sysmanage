@@ -6264,7 +6264,8 @@
       "state": "तैयारी",
       "title": "पुनःस्थापना की तैयारी",
       "unproven": "अपरीक्षित",
-      "verified": "प्रमाणित {{when}}"
+      "verified": "प्रमाणित {{when}}",
+      "metadataChecked": "मेटाडेटा जाँचा गया {{when}}"
     },
     "approvals": {
       "approve": "मंजूरी दें और पुनर्स्थापित करें",

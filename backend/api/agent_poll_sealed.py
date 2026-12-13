@@ -165,9 +165,13 @@ def _auth(request, inner, _db):
     return agent_pq_auth.issue(agent.issue_connection_token, request, headers)
 
 
-def _register(_request, inner, _db):
-    """/api/host/register: no credentials yet; the reply holds the host token."""
-    return host.register_host(host.HostRegistration(**inner["body"]))
+def _register(request, inner, _db):
+    """/api/host/register: no credentials yet; the reply holds the host token.
+    The client certificate nginx forwarded names a renamed host (25.10)."""
+    return host.register_host(
+        host.HostRegistration(**inner["body"]),
+        client_cert=request.headers.get("x-ssl-client-cert"),
+    )
 
 
 # The agent REST calls that may travel sealed: path -> runner.  Only these;

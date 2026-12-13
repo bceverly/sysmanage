@@ -14,7 +14,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import sessionmaker
 
@@ -45,6 +45,7 @@ from backend.api.host_registration import (  # pylint: disable=unused-import
     consume_enrollment_token,
     _validate_registration_key,
     existing_host_reply,
+    find_existing_host,
     registration_reply,
 )
 from backend.auth.auth_bearer import JWTBearer, get_current_user
@@ -734,7 +735,10 @@ def add_host(new_host: Host, current_user: str = Depends(get_current_user)):
 
 
 @public_router.post("/host/register")
-def register_host(registration_data: HostRegistration):
+def register_host(
+    registration_data: HostRegistration,
+    client_cert: Optional[str] = Header(default=None, alias="X-SSL-Client-Cert"),
+):
     """Register a host (no login; agents that can seal send it sealed)."""
     agent_poll.refuse_plain_if_required()
     # Phase 13.1: the enrollment token picks the host's database (403 when
@@ -757,11 +761,7 @@ def register_host(registration_data: HostRegistration):
     )
 
     with session_local() as session:
-        existing_host = (
-            session.query(models.Host)
-            .filter(models.Host.fqdn == registration_data.fqdn)
-            .first()
-        )
+        existing_host = find_existing_host(session, registration_data, client_cert)
         if existing_host:
             _refresh_existing_host(session, existing_host, registration_data)
             return existing_host_reply(

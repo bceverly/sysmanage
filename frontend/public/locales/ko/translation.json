@@ -6264,7 +6264,8 @@
       "state": "준비 상태",
       "title": "복구 준비 상태",
       "unproven": "미증명",
-      "verified": "검증된 {{when}}"
+      "verified": "검증된 {{when}}",
+      "metadataChecked": "메타데이터 확인 시점: {{when}}"
     },
     "approvals": {
       "approve": "승인하고 복원하기",

@@ -143,3 +143,45 @@ def test_the_rpo_is_bounded():
         api.ReadinessBody(rpo_hours=0)
     with pytest.raises(ValueError):
         api.ReadinessBody(rpo_hours=api.MAX_RPO_HOURS + 1)
+
+
+def _escrowed(monkeypatch, value=True):
+    monkeypatch.setattr(readiness.jobs, "escrow_keyed", lambda _p: value)
+    monkeypatch.setattr(readiness.jobs, "needs_secret_key", lambda _w, _p: value)
+
+
+def test_only_you_hold_the_key_so_the_metadata_check_is_its_proof(
+    session, ops_engine, monkeypatch
+):
+    """2026-12-13, production: the server's own backup (only the operator
+    holds its key) can never get a full read on its own, so it stayed
+    "unproven" while the weekly metadata check passed."""
+    s = _backed_up(session)
+    s.policy.check_interval_days = 7
+    _run(session, s.policy, s.host.id, "check", NOW - timedelta(days=3), {})
+    session.commit()
+    _escrowed(monkeypatch)
+
+    assert readiness.facts(session, s.policy)["evidence"] == [
+        {"kind": "check", "passed_at": NOW - timedelta(days=3), "max_age_days": 8}
+    ]
+    row = readiness.fleet(session, ops_engine, NOW)["hosts"][0]
+    assert row["state"] == "ready"
+    assert row["proof"]["kind"] == "check" and row["proof"]["fresh"] is True
+
+
+def test_a_metadata_check_is_no_proof_where_a_full_read_can_run(session, monkeypatch):
+    s = _backed_up(session)
+    _run(session, s.policy, s.host.id, "check", NOW - timedelta(days=1), {})
+    session.commit()
+    _escrowed(monkeypatch, value=False)
+    assert readiness.facts(session, s.policy)["evidence"] == []
+
+
+def test_a_failed_metadata_check_is_no_proof(session, monkeypatch):
+    s = _backed_up(session)
+    _run(session, s.policy, s.host.id, "check", NOW - timedelta(days=1), {},
+         status="failed")  # fmt: skip
+    session.commit()
+    _escrowed(monkeypatch)
+    assert readiness.facts(session, s.policy)["evidence"] == []

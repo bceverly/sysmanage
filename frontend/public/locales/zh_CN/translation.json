@@ -6264,7 +6264,8 @@
       "state": "准备就绪",
       "title": "恢复就绪",
       "unproven": "未验证",
-      "verified": "已验证于{{when}}"
+      "verified": "已验证于{{when}}",
+      "metadataChecked": "元数据检查了 {{when}}"
     },
     "approvals": {
       "approve": "批准并恢复",

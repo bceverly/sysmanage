@@ -6264,7 +6264,8 @@
       "state": "État de préparation",
       "title": "Préparation à la restauration",
       "unproven": "Non testé",
-      "verified": "vérifié {{when}}"
+      "verified": "vérifié {{when}}",
+      "metadataChecked": "les métadonnées vérifiées {{when}}"
     },
     "approvals": {
       "approve": "Approuver et restaurer",

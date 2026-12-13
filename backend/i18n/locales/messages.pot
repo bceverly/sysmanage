@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-11 11:50-0500\n"
+"POT-Creation-Date: 2026-12-13 07:33-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1070,35 +1070,40 @@ msgid ""
 "automation_engine."
 msgstr ""
 
-#: backend/api/host_registration.py:73
+#: backend/api/host_registration.py:135
+#, python-format
+msgid "Host '%(old)s' now reports the name '%(new)s'; renamed to match"
+msgstr ""
+
+#: backend/api/host_registration.py:159
 #, python-format
 msgid ""
 "Host '%(fqdn)s' re-enrolled with a one-time code; its old credential no "
 "longer works"
 msgstr ""
 
-#: backend/api/host_registration.py:126
+#: backend/api/host_registration.py:212
 #, python-format
 msgid ""
 "Host '%(fqdn)s' enrolled via registration key '%(key_name)s' "
 "(auto_approve=%(auto_approve)s)"
 msgstr ""
 
-#: backend/api/host_registration.py:178
+#: backend/api/host_registration.py:264
 msgid "Invalid or expired registration key"
 msgstr ""
 
-#: backend/api/host_registration.py:217 backend/api/host_registration.py:235
+#: backend/api/host_registration.py:303 backend/api/host_registration.py:321
 msgid "Invalid or expired enrollment token"
 msgstr ""
 
-#: backend/api/host_registration.py:299
+#: backend/api/host_registration.py:385
 msgid ""
 "This host belongs to a tenant, but the agent did not say which host it is. "
 "Re-enroll the host in its tenant, then restart the agent."
 msgstr ""
 
-#: backend/api/host_registration.py:347
+#: backend/api/host_registration.py:433
 msgid ""
 "This host already belongs to a tenant. Re-register with its enrollment token "
 "instead of registering server-scoped."
@@ -4031,15 +4036,15 @@ msgstr ""
 msgid "Cleanup policy deleted"
 msgstr ""
 
-#: backend/api/host.py:235
+#: backend/api/host.py:236
 msgid "Permission denied: DELETE_HOST role required"
 msgstr ""
 
-#: backend/api/host.py:299
+#: backend/api/host.py:300
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr ""
 
-#: backend/api/host.py:689
+#: backend/api/host.py:690
 msgid "Host already exists"
 msgstr ""
 
@@ -6713,28 +6718,28 @@ msgstr ""
 msgid "At most 500 hosts can be scanned in one request"
 msgstr ""
 
-#: backend/services/backup_clone.py:453
+#: backend/services/backup_clone.py:456
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr ""
 
-#: backend/services/backup_clone.py:584
+#: backend/services/backup_clone.py:587
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 msgstr ""
 
-#: backend/services/backup_clone.py:647
+#: backend/services/backup_clone.py:650
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr ""
 
-#: backend/services/backup_clone.py:718
+#: backend/services/backup_clone.py:721
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr ""
 
-#: backend/services/backup_clone.py:722
+#: backend/services/backup_clone.py:725
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr ""
 

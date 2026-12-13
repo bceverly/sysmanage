@@ -6264,7 +6264,8 @@
       "state": "Readiness",
       "title": "Restore readiness",
       "unproven": "Unproven",
-      "verified": "verified {{when}}"
+      "verified": "verified {{when}}",
+      "metadataChecked": "metadata checked {{when}}"
     },
     "approvals": {
       "approve": "Approve and restore",
