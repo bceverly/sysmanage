@@ -1161,7 +1161,7 @@ jobs:
 
       - name: Restore a cached runtime
         id: cache
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
         with:
           path: bsd-runtime
           # r1: bump it when this job's packages, libs or import list change
@@ -1314,7 +1314,7 @@ jobs:
 
       - name: Restore a cached runtime
         id: cache
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
         with:
           path: bsd-runtime
           # r1: bump it with bsd-runtime's key (same packages, libs, imports).
@@ -2393,7 +2393,7 @@ jobs:
 
       - name: Restore a cached build
         id: cache
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
         with:
           path: nginx-tree
           key: sysmanage-nginx-r1-${{ matrix.name }}-${{ matrix.image }}-${{ hashFiles('installer/nginx-pq/build-nginx.sh', 'installer/nginx-pq/pins', 'installer/bsd-python/pins') }}
