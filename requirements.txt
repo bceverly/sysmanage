@@ -126,7 +126,7 @@ pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
 # DeprecationWarning.  Lift the cap when they import opentelemetry.logs.  The SDK
 # moves with the API.
 opentelemetry-api>=1.45.2,<1.46  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603
-opentelemetry-sdk>=1.45.2,<1.46
+opentelemetry-sdk>=1.46.1,<1.47
 opentelemetry-instrumentation>=0.48b0
 opentelemetry-instrumentation-fastapi>=0.48b0
 opentelemetry-instrumentation-sqlalchemy>=0.48b0
