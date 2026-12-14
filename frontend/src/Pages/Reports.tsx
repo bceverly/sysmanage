@@ -185,21 +185,21 @@ const Reports: React.FC = () => {
   // reporting is Professional, so a Professional user must not be offered it.
   const [automationLicensed, setAutomationLicensed] = useState(false);
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     refreshLicenseCache()
       .then(() => {
-        if (!cancelled) {
+        if (!canceled) {
           setFederationLicensed(isModuleLicensed('federation_controller_engine'));
           setAutomationLicensed(isModuleLicensed('automation_engine'));
         }
       })
       .catch(() => {
-        if (!cancelled) {
+        if (!canceled) {
           setFederationLicensed(false);
           setAutomationLicensed(false);
         }
       });
-    return () => { cancelled = true; };
+    return () => { canceled = true; };
   }, []);
 
   // Tab names for URL hash -- federation only present when licensed, so its
@@ -271,14 +271,13 @@ const Reports: React.FC = () => {
   }, []);
 
   const filteredReports = useMemo(() => {
-    // Get the backend base URL for screenshots
-    const getBackendBaseURL = () => {
-      const currentHost = globalThis.location.hostname;
-      const backendPort = 8080; // This should match your config file
-      return `http://${currentHost}:${backendPort}`;
-    };
-
-    const baseURL = getBackendBaseURL();
+    // Screenshots are fetched relative to the page, like every other API
+    // call (the axios client's baseURL is ''): the Vite proxy forwards /api
+    // in development and nginx does in production.  A hard-coded
+    // http://<host>:8080 bypassed both -- it failed behind nginx, where 8080
+    // is not public, and pointed a WebUI on another port at whatever server
+    // held 8080 instead of its own.
+    const baseURL = '';
 
     // Mock data for reports - in real implementation, this would come from API
     const availableReports: ReportCardData[] = [

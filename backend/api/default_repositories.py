@@ -23,6 +23,7 @@ from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import os_family
 from backend.services.audit_service import AuditService, EntityType
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
@@ -98,6 +99,15 @@ def apply_repository_to_host(
         )
 
 
+def host_matches_os_name(host, os_name: str) -> bool:
+    """Does a settings OS name ("Ubuntu", "RHEL", "Ubuntu 25.04") mean ``host``?"""
+    if os_family.matches_name(os_family.os_family(host), os_name):
+        return True
+    release = host.platform_release or ""
+    wanted = (os_name or "").strip()
+    return bool(wanted) and (release.startswith(wanted) or host.platform == wanted)
+
+
 def apply_repository_to_matching_hosts(
     db_session: Session, os_name: str, repository_url: str, action: str = "add"
 ):
@@ -111,19 +121,17 @@ def apply_repository_to_matching_hosts(
         action: "add" or "delete"
     """
     try:
-        # Find all approved hosts with matching OS
-        # Check both platform and platform_release fields
-        hosts = (
-            db_session.query(models.Host)
-            .filter(
-                models.Host.approval_status == "approved",
-                (
-                    (models.Host.platform_release.like(f"{os_name}%"))
-                    | (models.Host.platform == os_name)
-                ),
-            )
+        # Find all approved hosts with matching OS, through the shared
+        # resolver ("RHEL" matches "Red Hat Enterprise 9.4", "Rocky Linux"
+        # matches "Rocky 9.5"); a versioned name ("Ubuntu 25.04") still
+        # matches by release prefix (28.16 G10).
+        hosts = [
+            host
+            for host in db_session.query(models.Host)
+            .filter(models.Host.approval_status == "approved")
             .all()
-        )
+            if host_matches_os_name(host, os_name)
+        ]
 
         logger.info(
             "Found %d hosts matching OS '%s' for repository %s",
@@ -154,8 +162,6 @@ def apply_default_repositories_to_host(db_session: Session, host: models.Host):
         host: Host model instance
     """
     try:
-        # Determine the OS name to search for
-        # Check platform_release first (e.g., "Ubuntu 25.04"), then fall back to platform (e.g., "Ubuntu")
         os_name = host.platform_release or host.platform
 
         if not os_name:
@@ -165,22 +171,13 @@ def apply_default_repositories_to_host(db_session: Session, host: models.Host):
             )
             return
 
-        # Find default repositories matching this OS
-        # We need to check both exact matches and prefix matches
-        # For example, "Ubuntu" should match "Ubuntu 25.04"
-        default_repos = (
-            db_session.query(models.DefaultRepository)
-            .filter(
-                (models.DefaultRepository.os_name == os_name)
-                | (
-                    # If os_name is like "Ubuntu 25.04", also match "Ubuntu"
-                    models.DefaultRepository.os_name.in_(
-                        [os_name.split()[0]] if " " in os_name else []
-                    )
-                )
-            )
-            .all()
-        )
+        # Default repositories whose OS name means this host's OS (the
+        # table is small; matched in Python by the shared resolver, 28.16 G10).
+        default_repos = [
+            repo
+            for repo in db_session.query(models.DefaultRepository).all()
+            if host_matches_os_name(host, repo.os_name)
+        ]
 
         if not default_repos:
             logger.info(
@@ -245,9 +242,7 @@ class DefaultRepositoryResponse(BaseModel):
     created_by: Optional[str] = None
 
     @validator("id", "created_by", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -265,9 +260,7 @@ class DefaultRepositoryCreate(BaseModel):
     repository_url: str
 
     @validator("os_name")
-    def validate_os_name(
-        cls, os_name
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_os_name(cls, os_name):  # pylint: disable=no-self-argument
         """Validate OS name."""
         if not os_name or os_name.strip() == "":
             raise ValueError(_("OS name is required"))
@@ -278,7 +271,7 @@ class DefaultRepositoryCreate(BaseModel):
     @validator("package_manager")
     def validate_package_manager(
         cls, package_manager, values
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate package manager."""
         if not package_manager or package_manager.strip() == "":
             raise ValueError(_("Package manager is required"))
@@ -302,7 +295,7 @@ class DefaultRepositoryCreate(BaseModel):
     @validator("repository_url")
     def validate_repository_url(
         cls, repository_url
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate repository URL."""
         if not repository_url or repository_url.strip() == "":
             raise ValueError(_("Repository URL is required"))

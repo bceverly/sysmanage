@@ -13,8 +13,7 @@ Tests cover:
 - Error handling
 """
 
-from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -540,3 +539,94 @@ class TestLicenseManagementIntegration:
 
                 assert result.features == features
                 assert len(result.features) == len(features)
+
+
+# =============================================================================
+# RESTART SYSMANAGE (ENGINE-UPDATE BANNER)
+# =============================================================================
+
+
+class TestRequestServerRestartEndpoint:
+    """POST /license/restart-server writes a request; it never restarts."""
+
+    @staticmethod
+    def _session(user):
+        session = MagicMock()
+        session.query.return_value.filter.return_value.first.return_value = user
+        session.__enter__ = MagicMock(return_value=session)
+        session.__exit__ = MagicMock(return_value=False)
+        return session
+
+    @pytest.mark.asyncio
+    async def test_admin_gets_202_with_a_request_id(self, mock_admin_user):
+        from backend.api import license_management
+
+        session = self._session(mock_admin_user)
+        with patch.object(license_management, "db_module"), patch.object(
+            license_management, "sessionmaker"
+        ) as maker, patch.object(
+            license_management.server_restart, "write_request", return_value="rid-1"
+        ) as write, patch.object(
+            license_management, "AuditService"
+        ) as audit:
+            maker.return_value.return_value = session
+            result = await license_management.request_server_restart(
+                db=session, current_user="admin-user"
+            )
+        assert result.request_id == "rid-1"
+        write.assert_called_once_with("admin-user")
+        audit.log.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_regular_user_gets_403(self, mock_regular_user):
+        from backend.api import license_management
+
+        session = self._session(mock_regular_user)
+        with patch.object(license_management, "db_module"), patch.object(
+            license_management, "sessionmaker"
+        ) as maker, patch.object(
+            license_management.server_restart, "write_request"
+        ) as write:
+            maker.return_value.return_value = session
+            with pytest.raises(HTTPException) as exc_info:
+                await license_management.request_server_restart(
+                    db=session, current_user="regular-user"
+                )
+        assert exc_info.value.status_code == 403
+        write.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_missing_helper_and_pending_request_are_409(self, mock_admin_user):
+        from backend.api import license_management
+
+        restart = license_management.server_restart
+        for error in (restart.RestartHelperMissing(), restart.RestartAlreadyPending()):
+            session = self._session(mock_admin_user)
+            with patch.object(license_management, "db_module"), patch.object(
+                license_management, "sessionmaker"
+            ) as maker, patch.object(restart, "write_request", side_effect=error):
+                maker.return_value.return_value = session
+                with pytest.raises(HTTPException) as exc_info:
+                    await license_management.request_server_restart(
+                        db=session, current_user="admin-user"
+                    )
+            assert exc_info.value.status_code == 409
+
+    @pytest.mark.asyncio
+    async def test_unwritable_state_directory_is_500(self, mock_admin_user):
+        from backend.api import license_management
+
+        session = self._session(mock_admin_user)
+        with patch.object(license_management, "db_module"), patch.object(
+            license_management, "sessionmaker"
+        ) as maker, patch.object(
+            license_management.server_restart,
+            "write_request",
+            side_effect=PermissionError("read-only"),
+        ):
+            maker.return_value.return_value = session
+            with pytest.raises(HTTPException) as exc_info:
+                await license_management.request_server_restart(
+                    db=session, current_user="admin-user"
+                )
+        assert exc_info.value.status_code == 500

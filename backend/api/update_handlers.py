@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.persistence.models import Host, PackageUpdate, UpdateExecutionLog
-from backend.services import auto_update_results
+from backend.services import auto_update_results, disk_space
 
 # Use standard logger that respects /etc/sysmanage.yaml configuration
 logger = logging.getLogger(__name__)
@@ -176,6 +176,10 @@ async def handle_update_apply_result(  # NOSONAR
                     exec_result.updated_at = datetime.now(timezone.utc)
                     exec_result.error_log = error
                     logger.info("Updated execution log for %s to failed", package_name)
+
+        # Refused for want of room: the host shows why, with the agent's own
+        # floor (ROADMAP 28.16: t480 refused updates with no warning shown).
+        disk_space.record_refusal(db, connection.host_id, failed_packages)
 
         # The host needs a reboot when the agent says so for the whole run
         # (macOS, the BSDs) or for any package it applied (fwupd).  The

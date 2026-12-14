@@ -51,6 +51,7 @@ def upgrade() -> None:
     id_ph = ":id" if is_sqlite else "CAST(:id AS uuid)"
     gid_ph = ":group_id" if is_sqlite else "CAST(:group_id AS uuid)"
     op.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             "INSERT INTO security_roles (id, name, description, group_id) "
             f"VALUES ({id_ph}, :name, :description, {gid_ph})"

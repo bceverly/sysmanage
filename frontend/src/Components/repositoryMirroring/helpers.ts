@@ -7,6 +7,7 @@ import {
   MirrorRepository,
   MirrorRepositoryCreate,
 } from '../../Services/repositoryMirroring';
+import { OsFamily, familyOf, hostRunsPackageManager } from '../../utils/osFamily';
 
 // Phase 10.4.3: each tab is one PM, so the package_manager dropdown
 // drops out of the Add Mirror dialog -- the platform === the PM.
@@ -20,10 +21,18 @@ import {
 // kernel uname (``5.15.0-...el9uek...``) -- the ``.el`` substring
 // is the canonical RHEL-family marker in kernel strings, which is
 // how Linux distros tag their kernel package builds.
+//
+// A host view from a current server carries ``os_family`` (the server's one
+// OS resolver, ROADMAP 28.16), and that decides: the regexes below missed
+// "Amazon 2023" and "AlmaLinux 9.5" (G26).  They remain for older servers.
 export const hostMatchesPm = (
-  host: { platform: string | null; platform_release?: string | null },
+  host: { platform: string | null; platform_release?: string | null; os_family?: OsFamily | null },
   pm: MirrorPlatform,
 ): boolean => {
+  if (host.os_family) {
+    if (pm === 'pkg') return familyOf(host) === 'freebsd';
+    return hostRunsPackageManager(host, pm);
+  }
   const platform = (host.platform || '').toLowerCase();
   const release = (host.platform_release || '').toLowerCase();
   if (pm === 'pkg') return platform === 'freebsd';
@@ -47,6 +56,7 @@ export interface HostSummary {
   fqdn: string;
   platform: string | null;
   platform_release: string | null;
+  os_family?: OsFamily | null;
 }
 
 // Client-side mirror of the engine's ``validate_mirror_config``

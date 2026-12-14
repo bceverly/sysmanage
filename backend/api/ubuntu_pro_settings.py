@@ -43,9 +43,7 @@ class UbuntuProSettingsResponse(BaseModel):
     updated_at: datetime
 
     @validator("id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -63,9 +61,7 @@ class UbuntuProSettingsUpdate(BaseModel):
     auto_attach_enabled: Optional[bool] = None
 
     @validator("master_key")
-    def validate_master_key(
-        cls, master_key
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_master_key(cls, master_key):  # pylint: disable=no-self-argument
         """Validate the master key format if provided."""
         if master_key is not None and master_key.strip() == "":
             return None
@@ -83,7 +79,7 @@ class UbuntuProSettingsUpdate(BaseModel):
     @validator("organization_name")
     def validate_organization_name(
         cls, organization_name
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate organization name."""
         if organization_name is not None and organization_name.strip() == "":
             return None
@@ -298,9 +294,7 @@ class UbuntuProEnrollmentRequest(BaseModel):
     custom_key: Optional[str] = None
 
     @validator("host_ids")
-    def validate_host_ids(
-        cls, host_ids
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_host_ids(cls, host_ids):  # pylint: disable=no-self-argument
         """Validate host IDs list."""
         if not host_ids:
             raise ValueError(_("At least one host must be specified"))
@@ -309,7 +303,7 @@ class UbuntuProEnrollmentRequest(BaseModel):
     @validator("custom_key")
     def validate_custom_key(
         cls, custom_key, values
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate custom key if not using master key."""
         if not values.get("use_master_key", True) and not custom_key:
             raise ValueError(_("Custom key must be provided when not using master key"))

@@ -305,13 +305,13 @@ def _generate_freebsd_bootstrap_keypair():
     """Return (openssh_pubkey_str, pem_privkey_str) for one-shot bootstrap.
 
     Uses the existing ``cryptography`` dep -- no new requirements.  Keys
-    are 2048-bit RSA (FreeBSD's stock OpenSSH supports it) and live only
+    are 3072-bit RSA (FreeBSD's stock OpenSSH supports it) and live only
     long enough for the SSH-bootstrap step on the agent.
     """
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
 
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     privkey_pem = key.private_bytes(
         encoding=serialization.Encoding.PEM,
         format=serialization.PrivateFormat.OpenSSH,
@@ -423,7 +423,7 @@ def _build_kvm_create_request(
         "debian_codename": _param_or(command_params, "debian_codename", "bookworm"),
         "debian_mirror": _param_or(command_params, "debian_mirror", "deb.debian.org"),
         "ubuntu_codename": _param_or(command_params, "ubuntu_codename", "noble"),
-        "alpine_version": _param_or(command_params, "alpine_version", "3.20"),
+        "alpine_version": _param_or(command_params, "alpine_version", "3.22"),
     }
     # Forward dns_servers list if the engine schema accepts it (it does
     # by default; pulled from parent inventory if not explicitly set).
@@ -831,6 +831,35 @@ def _try_wsl_plan_based_creation(command_params, host_id):
 # ---------------------------------------------------------------------------
 
 
+_LXD_LIMIT_FIELDS = ("cpus", "memory_mb", "disk_gb")
+
+
+def _lxd_limit_kwargs(container_engine, command_params, host_id):
+    """The LXD sizing to hand the engine (ROADMAP 28.32), or None to decline.
+
+    Only the limits the operator set travel.  An engine too old to know the
+    fields would drop them without a word, so a create that asks for a limit
+    such an engine cannot apply is declined (the caller answers 502) instead
+    of building a container that silently has none.
+    """
+    wanted = {
+        name: int(command_params[name])
+        for name in _LXD_LIMIT_FIELDS
+        if command_params.get(name) is not None
+    }
+    known = getattr(container_engine.LxdCreateRequest, "model_fields", None) or {}
+    missing = [name for name in wanted if name not in known]
+    if missing:
+        logging.getLogger(__name__).warning(
+            "LXD create for host %s asks for %s but the loaded container_engine "
+            "cannot apply them; update the engine -- engine path declined",
+            sanitize_log(host_id),
+            ", ".join(missing),
+        )
+        return None
+    return wanted
+
+
 def _try_lxd_plan_based_creation(command_params, host_id):
     """Build + dispatch an LXD create plan via the container_engine.
 
@@ -855,6 +884,9 @@ def _try_lxd_plan_based_creation(command_params, host_id):
     )
     if not container_name:
         return False
+    limits = _lxd_limit_kwargs(container_engine, command_params, host_id)
+    if limits is None:
+        return False
     try:
         req = container_engine.LxdCreateRequest(
             container_name=container_name,
@@ -867,6 +899,7 @@ def _try_lxd_plan_based_creation(command_params, host_id):
             ),
             agent_config_yaml=_param_or(command_params, "agent_config_yaml", "")
             or _build_agent_config_yaml(command_params, host_id),
+            **limits,
         )
         plan = builder(req)
 

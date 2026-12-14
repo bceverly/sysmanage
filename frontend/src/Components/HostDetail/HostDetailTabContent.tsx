@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Box } from "@mui/material";
 import ProcessesPanel from "../ProcessesPanel";
 import HostCompliancePanel from "../HostCompliancePanel";
@@ -44,6 +45,9 @@ import {
 } from "./hostDetailTypes";
 import { GridColumnVisibilityModel } from "@mui/x-data-grid";
 import { PluginHostDetailTab } from "../../plugins/types";
+import { familyOf, repoDialogOsName, supportsThirdPartyRepos } from '../../utils/osFamily';
+import { useHostAbility } from '../../hooks/useHostAbility';
+import { ServerEligibility, eligibilityReasonText } from '../../utils/hostAbility';
 
 interface HostTag {
   id: string;
@@ -110,6 +114,9 @@ interface HostDetailTabContentProps {
   getWslEmptyMessage: () => string;
   graylogAttached: boolean;
   graylogEligible: boolean;
+  // 28.16 G8: why Graylog attach / OTEL deploy is refused, for tooltips.
+  graylogRefusal?: ServerEligibility | null;
+  openTelemetryRefusal?: ServerEligibility | null;
   graylogLoading: boolean;
   graylogMechanism: string | null;
   graylogPort: number | null;
@@ -292,6 +299,8 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
     getWslEmptyMessage,
     graylogAttached,
     graylogEligible,
+    graylogRefusal,
+    openTelemetryRefusal,
     graylogLoading,
     graylogMechanism,
     graylogPort,
@@ -411,6 +420,30 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
     virtualizationStatus,
     visiblePluginTabs,
   } = props;
+  // ROADMAP 28.16 (G1): what the agent can do, for panels that take no host.
+  const { t } = useTranslation();
+  const killAbility = useHostAbility(host, "kill_process");
+  // 28.16 G8: OTEL deploy and Graylog attach, disabled with the server's reason.
+  const otelGate = {
+    allowed: openTelemetryEligible,
+    reason: openTelemetryRefusal ? eligibilityReasonText(t, openTelemetryRefusal) : null,
+  };
+  const graylogGate = {
+    allowed: graylogEligible,
+    reason: graylogRefusal ? eligibilityReasonText(t, graylogRefusal) : null,
+  };
+  const repoCapability = useHostAbility(host, "add_third_party_repository");
+  // The tab is always shown (G11): where the OS has no such thing, or the
+  // agent cannot manage it yet, it says so instead of vanishing.
+  const repoAbility = !repoCapability.allowed || supportsThirdPartyRepos(host)
+    ? repoCapability
+    : {
+        allowed: false,
+        code: "unsupported_os",
+        reason: familyOf(host) === "openbsd"
+          ? t("thirdPartyRepos.noneOnOpenBsd", "OpenBSD has no third-party repositories: packages come only from the release's own set, and the mirror is set with installurl")
+          : t("thirdPartyRepos.notYetOnOs", "SysManage cannot manage third-party repositories on this operating system yet"),
+      };
   return (
     <Box sx={{ flexGrow: 1, overflow: "auto", minHeight: 0 }}>
       {currentTabId === "info" && (
@@ -445,6 +478,8 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
           graylogPort={graylogPort}
           canAttachGraylog={canAttachGraylog}
           graylogEligible={graylogEligible}
+          otelGate={otelGate}
+          graylogGate={graylogGate}
           handleAttachToGraylog={handleAttachToGraylog}
         />
       )}
@@ -491,6 +526,7 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
           hostId={hostId}
           hostActive={host?.active}
           isAgentPrivileged={host?.is_agent_privileged}
+          killAbility={killAbility}
         />
       )}
       {/* Software Tab */}
@@ -512,6 +548,8 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
           handleDeployOpenTelemetry={handleDeployOpenTelemetry}
           canAttachGraylog={canAttachGraylog}
           graylogEligible={graylogEligible}
+          otelGate={otelGate}
+          graylogGate={graylogGate}
           graylogAttached={graylogAttached}
           handleAttachToGraylog={handleAttachToGraylog}
           handleUninstallPackage={handleUninstallPackage}
@@ -522,7 +560,9 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
         <ThirdPartyRepositories
           hostId={hostId || ""}
           privilegedMode={host.is_agent_privileged || false}
-          osName={host.platform_release || host.platform || ""}
+          ability={repoAbility}
+          osName={repoDialogOsName(host)}
+          osSettingsKeys={host.os_family?.settings_keys}
         />
       )}
       {/* Access Tab */}

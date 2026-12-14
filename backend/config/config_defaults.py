@@ -85,12 +85,15 @@ DEFAULTS = {
         "collector_public_key_dir": "/var/lib/sysmanage/airgap/trusted-collectors",
         "verify_strict": True,
     },
+    # A local GeoLite2 database is used when one is present (no address leaves
+    # the server).  The ipapi.co fallback sends host addresses to a third
+    # party, so it is off until an admin turns it on (2026-12-14).
     "geo_lookup": {
         "enabled": True,
         "database_path": "/var/lib/sysmanage/geoip/GeoLite2-City.mmdb",
         "maxmind_license_key": "",
         "refresh_interval_hours": 168,
-        "ipapi_fallback_enabled": True,
+        "ipapi_fallback_enabled": False,
     },
 }
 
@@ -112,7 +115,7 @@ def _fill(section: dict, defaults: dict) -> None:
 
 
 def apply_defaults(config: dict, config_path: str) -> dict:
-    """Normalise ``config`` in place and return it.
+    """Normalize ``config`` in place and return it.
 
     The defaults themselves live in the ``DEFAULTS`` table above rather than in
     a chain of ``if key not in section`` branches -- there were roughly forty of

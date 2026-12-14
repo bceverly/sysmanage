@@ -2,6 +2,9 @@
 set -e
 
 if [ "$1" = "purge" ]; then
+	if [ -x "/usr/bin/deb-systemd-helper" ]; then
+		deb-systemd-helper purge sysmanage-restart.path >/dev/null 2>&1 || true
+	fi
 	# Remove user and directories only on purge
 	if getent passwd sysmanage >/dev/null; then
 		deluser --system sysmanage >/dev/null 2>&1 || true

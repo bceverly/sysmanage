@@ -99,6 +99,7 @@ def _column_exists(bind, table: str, column: str) -> bool:
     """Return True if `column` exists on `table` for the active dialect."""
     dialect = bind.dialect.name
     if dialect == "sqlite":
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         rows = bind.execute(text(f"PRAGMA table_info({table})")).fetchall()
         return any(row[1] == column for row in rows)
     # postgresql / others
@@ -153,6 +154,7 @@ def _update(bind, dist, has_cloud_columns: bool) -> None:
         params["iso_url"] = dist["iso_url"]
 
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(f"""
             UPDATE child_host_distribution SET
                 display_name = :display_name,
@@ -196,6 +198,7 @@ def _insert(bind, dist, has_cloud_columns: bool) -> None:
         params["iso_url"] = dist["iso_url"]
 
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(f"""
             INSERT INTO child_host_distribution (
                 id, child_type, distribution_name, distribution_version,

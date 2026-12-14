@@ -93,7 +93,7 @@ def test_staging_copies_and_checks_the_file(tmp_path):
     entry = {"name": airgap_catalog.CATALOG_FILE, "sha256": "ab" * 32}
     plan = airgap_catalog.stage_plan("run-1", "/stage/run-1", entry)
     argvs = [c["argv"] for c in plan["commands"]]
-    # install, not cp: the agent's sudoers grants install on every platform
+    # install, not cp: the agent's root helper runs a signed install step
     # and never cp (a refused copy left a disc without its catalog).
     dest = f"/stage/run-1/security-catalog/{airgap_catalog.CATALOG_FILE}"
     assert argvs[1] == ["sudo", "install", "-m", "0644", "-o", "0", "-g", "0", "--",

@@ -35,6 +35,9 @@ interface AddHostAccountModalProps {
     onClose: () => void;
     hostId: string;
     hostPlatform: string;
+    // The server's resolved OS family (host.os_family.family): tells Alpine
+    // (no bash by default) from other Linux.  Optional for older servers.
+    hostFamily?: string;
     onSuccess?: () => void;
 }
 
@@ -43,6 +46,7 @@ const AddHostAccountModal: React.FC<AddHostAccountModalProps> = ({
     onClose,
     hostId,
     hostPlatform,
+    hostFamily,
     onSuccess,
 }) => {
     const { t } = useTranslation();
@@ -74,6 +78,11 @@ const AddHostAccountModal: React.FC<AddHostAccountModalProps> = ({
     const isMacOS = hostPlatform?.toLowerCase() === 'macos' || hostPlatform?.toLowerCase() === 'darwin';
     const isBSD = ['freebsd', 'openbsd', 'netbsd'].includes(hostPlatform?.toLowerCase() || '');
     const isOpenBSD = hostPlatform?.toLowerCase() === 'openbsd';
+    const isNetBSD = hostPlatform?.toLowerCase() === 'netbsd';
+    const isAlpine = hostFamily === 'alpine';
+    // Where packaged shells live (28.16 G26): pkgsrc's /usr/pkg on NetBSD,
+    // ports' /usr/local on FreeBSD and OpenBSD.
+    const pkgBin = isNetBSD ? '/usr/pkg/bin' : '/usr/local/bin';
 
     // Platform-specific UID minimum: macOS uses 501+, Linux/BSD use 1000+
     const minUid = isMacOS ? 501 : 1000;
@@ -83,7 +92,9 @@ const AddHostAccountModal: React.FC<AddHostAccountModalProps> = ({
         if (isWindows) return '';
         if (isMacOS) return '/bin/zsh';
         if (isOpenBSD) return '/bin/ksh';
-        if (isBSD) return '/usr/local/bin/bash';
+        // bash is a package on the BSDs, not part of the base system.
+        if (isBSD) return '/bin/sh';
+        if (isAlpine) return '/bin/ash'; // busybox; bash is not installed by default
         return '/bin/bash'; // Linux default
     };
 
@@ -236,11 +247,12 @@ const AddHostAccountModal: React.FC<AddHostAccountModalProps> = ({
 
                                     {/* Bash - different paths on different platforms */}
                                     {!isBSD && <MenuItem value="/bin/bash">{t('hostAccount.shellBash', 'Bash')} (/bin/bash)</MenuItem>}
-                                    {isBSD && <MenuItem value="/usr/local/bin/bash">{t('hostAccount.shellBash', 'Bash')} (/usr/local/bin/bash)</MenuItem>}
+                                    {isBSD && <MenuItem value={`${pkgBin}/bash`}>{t('hostAccount.shellBash', 'Bash')} ({pkgBin}/bash)</MenuItem>}
+                                    {isAlpine && <MenuItem value="/bin/ash">{t('hostAccount.shellAsh', 'Ash (BusyBox)')} (/bin/ash)</MenuItem>}
 
                                     {/* Zsh - different paths */}
                                     {!isBSD && <MenuItem value="/bin/zsh">{t('hostAccount.shellZsh', 'Zsh')} (/bin/zsh)</MenuItem>}
-                                    {isBSD && <MenuItem value="/usr/local/bin/zsh">{t('hostAccount.shellZsh', 'Zsh')} (/usr/local/bin/zsh)</MenuItem>}
+                                    {isBSD && <MenuItem value={`${pkgBin}/zsh`}>{t('hostAccount.shellZsh', 'Zsh')} ({pkgBin}/zsh)</MenuItem>}
 
                                     {/* Ksh - common on OpenBSD */}
                                     {isOpenBSD && <MenuItem value="/bin/ksh">{t('hostAccount.shellKsh', 'Ksh')} (/bin/ksh)</MenuItem>}
@@ -248,7 +260,7 @@ const AddHostAccountModal: React.FC<AddHostAccountModalProps> = ({
 
                                     {/* Fish - different paths */}
                                     {!isBSD && <MenuItem value="/usr/bin/fish">{t('hostAccount.shellFish', 'Fish')} (/usr/bin/fish)</MenuItem>}
-                                    {isBSD && <MenuItem value="/usr/local/bin/fish">{t('hostAccount.shellFish', 'Fish')} (/usr/local/bin/fish)</MenuItem>}
+                                    {isBSD && <MenuItem value={`${pkgBin}/fish`}>{t('hostAccount.shellFish', 'Fish')} ({pkgBin}/fish)</MenuItem>}
 
                                     {/* Tcsh/Csh */}
                                     <MenuItem value="/bin/tcsh">{t('hostAccount.shellTcsh', 'Tcsh')} (/bin/tcsh)</MenuItem>

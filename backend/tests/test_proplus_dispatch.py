@@ -9,6 +9,7 @@ between the Pro+ Cython engines and the OSS message queue.
 
 # pylint: disable=missing-class-docstring,missing-function-docstring,redefined-outer-name
 
+import json
 import sys
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
@@ -384,3 +385,43 @@ class TestBuildHostProvider:
         with patch.dict(sys.modules, {"backend.persistence.partitions": None}):
             result = proplus_dispatch.build_host_provider(empty_maker)()
         assert result == []
+
+
+class TestFleetScriptHostFacts:
+    """28.16 G13: a scheduled fleet script is planned with each host's facts."""
+
+    def test_run_script_uses_each_hosts_interpreter_path(self):
+        from backend.services import proplus_fleet_dispatch  # noqa: PLC0415
+
+        op = SimpleNamespace(
+            operation_type="run_script",
+            id="o3",
+            target_host_ids=["fb", "nb"],
+            parameters={"content": "echo hi", "shell": "bash"},
+        )
+        infos = {
+            "fb": {"platform": "FreeBSD", "platform_release": "14.2-RELEASE"},
+            "nb": {"platform": "NetBSD", "platform_release": "10.1"},
+        }
+        with patch.object(
+            proplus_fleet_dispatch, "_fleet_host_infos", return_value=infos
+        ), patch.object(proplus_dispatch, "_enqueue_apply_plan") as enq:
+            proplus_dispatch.queue_fleet_bulk_op(op, SimpleNamespace(name="x"))
+        plans = {c.args[0]: json.dumps(c.args[1]) for c in enq.call_args_list}
+        assert "/usr/local/bin/bash" in plans["fb"]
+        assert "/usr/pkg/bin/bash" in plans["nb"]
+
+    def test_host_facts_are_read_only_for_scripts(self):
+        from backend.services import proplus_fleet_dispatch  # noqa: PLC0415
+
+        assert proplus_fleet_dispatch._fleet_host_infos("reboot", ["h1"]) == {}
+
+    def test_an_unreadable_host_is_skipped_not_fatal(self):
+        from backend.services import proplus_fleet_dispatch  # noqa: PLC0415
+
+        with patch(
+            "backend.persistence.partitions.tenant_engine_for_host",
+            side_effect=RuntimeError("down"),
+        ):
+            out = proplus_fleet_dispatch._fleet_host_infos("run_script", ["h1"])
+        assert out == {}

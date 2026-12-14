@@ -160,6 +160,12 @@ do-install:
 		${INSTALL_DATA} ${WRKSRC}/sbom/frontend-sbom.json \
 			${PREFIX}/share/doc/sysmanage/sbom/ || true
 
+	# The restart helper behind "Restart SysManage now" in the UI.  The rc
+	# script puts it in root's crontab (every minute) on each start; it
+	# restarts sysmanage only when the server wrote a request.
+	${INSTALL_SCRIPT} ${WRKSRC}/installer/restart-helper/sysmanage-restart-helper.sh \
+		${PREFIX}/sbin/sysmanage-restart-helper
+
 	# RC script
 	${INSTALL_DATA_DIR} ${DESTDIR}/etc/rc.d
 	${INSTALL_SCRIPT} ${FILESDIR}/sysmanage.rc \

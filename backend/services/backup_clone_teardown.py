@@ -71,6 +71,12 @@ def _drop_child(db: Session, child: Optional[models.HostChild]) -> None:
     db.delete(child)
     if linked is not None:
         record_recent_child_host_deletion(linked.fqdn, linked.ipv4)
+        # A clone backed up on its own leaves its backups: record them (28.24).
+        from backend.services import (
+            backup_gone,
+        )  # pylint: disable=import-outside-toplevel
+
+        backup_gone.retain_host(db, linked.id, "system:clone-teardown")
         db.delete(linked)
 
 

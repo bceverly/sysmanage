@@ -109,6 +109,23 @@ _SETTINGS: List[dict] = [
         "yaml": ["message_queue", "cleanup_interval_minutes"],
         "default": 30,
     },
+    # Geolocation (2026-12-14): a local GeoLite2 database keeps every address
+    # on the server; the ipapi.co fallback sends host addresses to a third
+    # party, so it is off unless an admin turns it on.
+    {
+        "key": "geo_lookup_enabled",
+        "type": "bool",
+        "group": "geolocation",
+        "yaml": ["geo_lookup", "enabled"],
+        "default": True,
+    },
+    {
+        "key": "geo_lookup_ipapi_fallback_enabled",
+        "type": "bool",
+        "group": "geolocation",
+        "yaml": ["geo_lookup", "ipapi_fallback_enabled"],
+        "default": False,
+    },
     {
         "key": "email_enabled",
         "type": "bool",

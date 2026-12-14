@@ -23,6 +23,7 @@ import type {
 import { equipBackup } from '../../Services/backups';
 import { auditSeverity, auditText } from './backupAuditMessages';
 import { apiDetail, formatBytes, formatTime, reasonLabel, runStatusLabel } from './backupLabels';
+import { TransportDialog } from './BackupTransport';
 
 export const warningSeverity = (warning: TargetWarning, target?: BackupTarget): AlertColor => {
     if (warning.startsWith('audit_') && target) return auditSeverity(target, warning);
@@ -33,6 +34,7 @@ export const warningSeverity = (warning: TargetWarning, target?: BackupTarget): 
         case 'btrfs_not_subvolume':
         case 'storage_drive_failed':
         case 'storage_space_critical':
+        case 'nfs_retired':
             return 'error';
         case 'fs_cannot_snapshot':
         case 'fs_unchecked':
@@ -146,6 +148,9 @@ export const warningText = (
             return t('backups.warning.quotaOver',
                 'Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.',
                 { date: (target.quota?.blocks_at ?? '').slice(0, 10) });
+        case 'nfs_retired':
+            return t('backups.warning.nfsRetired',
+                'SysManage no longer supports NFS for backups, so no host is sent backup settings or jobs for this target. Switch this target to restate-proxy.');
         case 'proxy_not_set_up':
             return t('backups.warning.proxyNotSetUp',
                 'restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage.');
@@ -171,8 +176,7 @@ const LastRun: React.FC<{ label: string; run: StorageRunBrief | null }> = ({ lab
 };
 
 // Per-host findings that "Prepare storage" fixes (the rest are host-wide).
-const PREPARE_FIXES = new Set(['audit_own_filesystem', 'audit_export_shared', 'audit_export_own',
-    'audit_export_restricted', 'audit_export_mapping']);
+const PREPARE_FIXES = new Set(['audit_own_filesystem', 'audit_repository_made']);
 
 /** restate-proxy missing on the storage host: Equip installs it (and
  *  upgrades it, when it is there), as the agent installs restate. */
@@ -204,6 +208,22 @@ const InstallProxy: React.FC<{ target: BackupTarget }> = ({ target }) => {
     );
 };
 
+/** A target still on NFS (28.10): switch it to restate-proxy, right here. */
+const SwitchToProxy: React.FC<{ target: BackupTarget; onChanged?: () => void }> = ({ target, onChanged }) => {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    return (
+        <Box sx={{ mt: 0.5 }}>
+            <Button size="small" variant="contained" color="error" onClick={() => setOpen(true)}
+                data-testid="backup-switch-to-proxy">
+                {t('backups.transport.switchToProxy', 'Switch to restate-proxy')}
+            </Button>
+            <TransportDialog open={open} target={target} onClose={() => setOpen(false)}
+                onSaved={() => onChanged?.()} />
+        </Box>
+    );
+};
+
 const proxyMissing = (target: BackupTarget, warning: TargetWarning): boolean =>
     warning === 'audit_proxy_running' && target.storage_audit?.proxy_running?.params?.problem === 'not_installed';
 
@@ -213,7 +233,9 @@ const BackupStorageStatus: React.FC<{
     canManage?: boolean;
     /** The warnings (critical: always shown), the details, or both. */
     part?: 'warnings' | 'details' | 'all';
-}> = ({ target, hosts, canManage = false, part = 'all' }) => {
+    /** Re-read the target after a change made here (the switch from NFS). */
+    onChanged?: () => void;
+}> = ({ target, hosts, canManage = false, part = 'all', onChanged }) => {
     const { t } = useTranslation();
     const status = target.storage_status;
     const fs = target.storage_fs;
@@ -251,12 +273,13 @@ const BackupStorageStatus: React.FC<{
                     <Alert key={w} severity={warningSeverity(w, target)} variant={w === 'fs_unchecked' ? 'outlined' : 'standard'}>
                         {warningText(t, target, hosts, w)}
                         {canManage && proxyMissing(target, w) && <InstallProxy target={target} />}
+                        {canManage && w === 'nfs_retired' && <SwitchToProxy target={target} onChanged={onChanged} />}
                     </Alert>
                 ))}
                 {target.warnings.some(w => PREPARE_FIXES.has(w)) && (
                     <Alert severity="info" variant="outlined" data-testid="backup-prepare-hint">
-                        {t('backups.audit.prepareHint',
-                            'Prepare storage, on each host\'s Backups tab, gives that host its own filesystem and an export limited to it. The storage host\'s NFS server settings stay yours to set.')}
+                        {t('backups.audit.prepareHintProxy',
+                            'Prepare storage, on each host\'s Backups tab, gives that host its own filesystem and makes its repository there.')}
                     </Alert>
                 )}
             </Stack>}

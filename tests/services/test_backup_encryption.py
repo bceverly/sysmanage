@@ -64,7 +64,7 @@ def _snapshot(session, s, name, repository_dir=None):
 
 def test_a_plain_policy_sends_no_key_and_no_previous_repository(session):
     s = _setup(session)
-    host = jobs.host_configuration(s.policy, s.target, s.host, s.nas)
+    host = jobs.host_configuration(s.policy, s.target, s.host)
     assert "encrypt_key" not in host and "previous" not in host["target"]
     assert host["target"]["repo_dir"] == jobs.repo_dir(s.host)
     assert views.policy_dict(s.policy)["encryption"] is None
@@ -74,15 +74,16 @@ def test_an_encrypted_policy_sends_the_public_key_and_both_repositories(session)
     s = _setup(session)
     s.nas.ipv4 = "192.168.4.212"
     base = _encrypt(session, s)
-    host = jobs.host_configuration(s.policy, s.target, s.host, s.nas)
+    host = jobs.host_configuration(s.policy, s.target, s.host)
     assert host["encrypt_key"] == PUBLIC  # never the secret key
     assert host["target"]["repo_dir"] == base + "-enc"
-    assert host["target"]["previous"] == {
-        "repo_dir": base, "nfs": {"server": "192.168.4.212", "path": "/restate/" + base}
-    }  # fmt: skip
+    # Read through the proxy; never a previous NFS repository (28.10).
+    assert host["target"]["previous"] == {"repo_dir": base}
+    assert host["target"]["proxy"]["previous_url"].endswith(".previous")
     storage = jobs.storage_configuration(s.policy, s.target, s.host)
     assert storage["target"]["repo_dir"] == base + "-enc"
-    assert "encrypt_key" not in storage  # the storage host stays keyless
+    # Its prepare makes the repository: the PUBLIC key only, never a secret.
+    assert storage["encrypt_key"] == PUBLIC
     shown = views.policy_dict(s.policy)["encryption"]
     assert shown == {"fingerprint": "A" * 40, "key_kind": "openpgp", "since": "2026-10-25T12:00:00",
                      "previous_repository": base}  # fmt: skip

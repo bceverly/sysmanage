@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import { useTranslation } from 'react-i18next';
+import { apiErrorText } from '../../utils/apiErrorText';
 import type { TFunction } from 'i18next';
 import { packageCleanupService, type CleanupRun, type CleanupState } from '../../Services/packageCleanup';
 import { formatUTCTimestamp } from '../../utils/dateUtils';
@@ -71,9 +72,37 @@ const statusText = (t: TFunction, run: CleanupRun): string => {
 
 interface Props {
   hostId: string;
+  // Whether this host's agent can clean up (its ``package_cleanup``
+  // command, ROADMAP 28.16 G25).  Refused: the card says why and asks the
+  // server for nothing.
+  ability?: { allowed: boolean; reason: string | null };
 }
 
-const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
+const HostCleanupCard: React.FC<Props> = ({ hostId, ability }) => {
+  if (ability && !ability.allowed) {
+    return <CleanupUnavailable reason={ability.reason} />;
+  }
+  return <CleanupPanel hostId={hostId} />;
+};
+
+const CleanupUnavailable: React.FC<{ reason: string | null }> = ({ reason }) => {
+  const { t } = useTranslation();
+  return (
+    <Card>
+      <CardContent>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+          <CleaningServicesIcon color="disabled" />
+          <Typography variant="h6">{t('cleanup.title', 'Old kernels and unneeded packages')}</Typography>
+        </Box>
+        <Alert severity="info">
+          {t('cleanup.unavailable', 'Cleanup is not available on this host: {{reason}}', { reason: reason ?? '' })}
+        </Alert>
+      </CardContent>
+    </Card>
+  );
+};
+
+const CleanupPanel: React.FC<{ hostId: string }> = ({ hostId }) => {
   const { t } = useTranslation();
   const [state, setState] = useState<CleanupState | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,8 +133,8 @@ const HostCleanupCard: React.FC<Props> = ({ hostId }) => {
       await call();
       setError(null);
       await load();
-    } catch {
-      setError(t('cleanup.actionError', 'That could not be done.'));
+    } catch (err) {
+      setError(apiErrorText(err, t('cleanup.actionError', 'That could not be done.')));
     } finally {
       setBusy(false);
     }

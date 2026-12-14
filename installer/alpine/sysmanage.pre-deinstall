@@ -1,0 +1,7 @@
+#!/bin/sh
+# Remove the restart watcher ("Restart SysManage now") from root's crontab
+# before its helper goes away.
+if [ -x /usr/sbin/sysmanage-restart-helper ]; then
+	/usr/sbin/sysmanage-restart-helper --remove-cron || true
+fi
+exit 0

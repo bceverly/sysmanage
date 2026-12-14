@@ -50,6 +50,10 @@ def _setup(session, seal_mode="none", storage_acked=1):
         max_concurrent=2,
         seal_mode=seal_mode,
         zfs_dataset="tank/backups" if seal_mode != "none" else None,
+        # restate-proxy is the only transport (28.10).
+        transport="proxy",
+        proxy_host="nas.lab",
+        proxy_port=8443,
         created_at=stamp,
         updated_at=stamp,
     )
@@ -71,6 +75,8 @@ def _setup(session, seal_mode="none", storage_acked=1):
         updated_at=stamp,
     )
     session.add(policy)
+    # The storage host already holds this host's grant: no re-send on a tick.
+    target.proxy_clients = json.dumps([str(host.id)])
     session.commit()
     return SimpleNamespace(host=host, nas=nas, target=target, policy=policy)
 
@@ -710,21 +716,19 @@ def _ack_storage(session, s):
     )
 
 
-def test_a_prepared_repository_is_re_prepared_when_its_host_moves(session, sent):
+def test_a_prepared_repository_is_not_re_prepared_when_its_host_moves(session, sent):
+    # 28.10: no export follows the host's address (the proxy knows it by its
+    # token), so a new address prepares nothing.
     s = _setup(session)
     s.host.ipv4 = "192.168.4.196"
     _ack_storage(session, s)
     prepare = jobs.queue_run(session, s.policy, s.nas.id, "prepare")
-    assert json.loads(prepare.parameters)["client_address"] == "192.168.4.196"
+    assert "client_address" not in json.loads(prepare.parameters)
     results.record_result(session, s.nas.id, _result(prepare, "ok", kind="zfs"))
-    sent.clear()
-    _ack_storage(session, s)  # same address: nothing more
-    assert [p.get("action") for _h, _c, p in sent] == [None]
     sent.clear()
     s.host.ipv4 = "192.168.4.200"
     _ack_storage(session, s)
-    assert [p.get("action") for _h, _c, p in sent] == [None, "prepare"]
-    assert sent[-1][0] == str(s.nas.id)
+    assert "prepare" not in [p.get("action") for _h, _c, p in sent]
 
 
 def test_a_never_prepared_repository_is_not_prepared_behind_the_admins_back(
@@ -738,32 +742,28 @@ def test_a_never_prepared_repository_is_not_prepared_behind_the_admins_back(
     assert "prepare" not in [p.get("action") for _h, _c, p in sent]
 
 
-def test_the_reported_nfs_path_reaches_the_host_with_the_storage_address(session, sent):
+def test_a_reported_nfs_path_is_ignored_and_never_reaches_the_host(session, sent):
+    # 28.10: an older storage agent may still report where it exported the
+    # repository; nothing NFS goes into a host's job files again.
     s = _setup(session)
     s.nas.ipv4 = "192.168.4.10"
-    assert (
-        "nfs"
-        not in jobs.host_configuration(s.policy, s.target, s.host, s.nas)["target"]
-    )
+    s.policy.previous_repository_dir = "web-old"
+    s.policy.previous_nfs_path = "/restate/web-old"
+    s.policy.storage_nfs_path = "/restate/web-01"
     run = jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
     version = s.policy.config_version
     results.record_command_result(session, {
         "command_id": run.command_id, "success": True,
-        "result": {"nfs_path": "/restate/web-01"},
+        "result": {"nfs_path": "/restate/web-02"},
     })  # fmt: skip
-    assert s.policy.storage_nfs_path == "/restate/web-01"
-    assert s.policy.config_version == version + 1  # the host is re-sent its jobs
+    assert s.policy.config_version == version  # nothing re-sent
+    assert s.policy.storage_nfs_path == "/restate/web-01"  # not written
     host_jobs = jobs.queue_configure(session, s.policy, s.target, s.host, "host")
-    assert json.loads(host_jobs.parameters)["target"]["nfs"] == {
-        "server": "192.168.4.10",
-        "path": "/restate/web-01",
-    }
-    run = jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
-    results.record_command_result(session, {
-        "command_id": run.command_id, "success": True,
-        "result": {"nfs_path": "/restate/web-01"},
-    })  # fmt: skip
-    assert s.policy.config_version == version + 1  # unchanged: no more re-sends
+    target = json.loads(host_jobs.parameters)["target"]
+    assert "nfs" not in target
+    assert target["previous"] == {"repo_dir": "web-old"}
+    assert target["proxy"]["capture"] is True
+    assert "nfs" not in json.dumps(target).lower()
 
 
 def test_the_configure_reply_says_whether_the_storage_host_protects(session, sent):

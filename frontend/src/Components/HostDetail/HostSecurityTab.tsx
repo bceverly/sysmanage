@@ -8,6 +8,7 @@ import AntivirusStatusCard from '../AntivirusStatusCard';
 import CommercialAntivirusStatusCard from '../CommercialAntivirusStatusCard';
 import FirewallStatusCard from '../FirewallStatusCard';
 import { SysManageHost } from '../../Services/hosts';
+import { useHostAbility } from '../../hooks/useHostAbility';
 
 interface HostSecurityTabProps {
     host: SysManageHost;
@@ -38,6 +39,8 @@ const HostSecurityTab: React.FC<HostSecurityTabProps> = ({
     handleDisableAntivirus,
     handleRemoveAntivirus,
 }) => {
+    // ROADMAP 28.16 (G1): antivirus and firewall ride apply_deployment_plan.
+    const planAbility = useHostAbility(host, 'apply_deployment_plan');
     return (
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12, md: 6 }} sx={{ display: 'flex' }}>
@@ -54,6 +57,7 @@ const HostSecurityTab: React.FC<HostSecurityTabProps> = ({
                             isHostActive={host?.active || false}
                             isAgentPrivileged={host?.is_agent_privileged || false}
                             hasOsDefault={hasAntivirusOsDefault}
+                            ability={planAbility}
                             refreshTrigger={antivirusRefreshTrigger}
                             sx={{ height: '100%', width: '100%' }}
                         />
@@ -69,6 +73,7 @@ const HostSecurityTab: React.FC<HostSecurityTabProps> = ({
                         <FirewallStatusCard
                             hostId={hostId}
                             refreshTrigger={antivirusRefreshTrigger}
+                            ability={planAbility}
                         />
                     </Grid>
                 </Grid>    );

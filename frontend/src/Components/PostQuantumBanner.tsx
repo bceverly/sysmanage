@@ -21,7 +21,7 @@ import { POST_QUANTUM_STATUS_EVENT, PostQuantumStatus, postQuantumService } from
 export const POST_QUANTUM_SETTING = '/settings#configuration';
 const HEIGHT_VAR = '--post-quantum-banner-height';
 
-type BannerKind = 'refused' | 'lane' | 'server' | 'classical' | 'ready' | null;
+type BannerKind = 'refused' | 'lane' | 'server' | 'classical' | 'ready' | 'channelReady' | null;
 
 /** The banners no sysmanage.yaml setting hides: classical agents refused,
  *  then hosts in the upgrade lane (the channel required, 28.23: they receive
@@ -33,10 +33,24 @@ function alwaysShown(status: PostQuantumStatus): BannerKind | undefined {
     return status.required ? null : undefined;
 }
 
+/** Classical connections are refused and every counted host -- its agent
+ *  connection and its restate -- is post-quantum, but the post-quantum
+ *  channel is only offered: the last step is to require it (2026-12-13:
+ *  production sat there with no banner pointing at the setting). */
+function channelReady(status: PostQuantumStatus): boolean {
+    const h = status.hosts;
+    const counted = h.post_quantum + h.classical + h.unknown;
+    return status.required && !!status.channel?.offered && !status.channel.required
+        && status.can_change && status.banner !== false && counted > 0
+        && h.classical + h.unknown === 0 && (h.channel_authenticated ?? 0) === counted
+        && (h.restate_classical ?? 0) === 0;
+}
+
 /** Which banner, if any, a status calls for. */
 export function bannerKind(status: PostQuantumStatus | null): BannerKind {
     if (!status) return null;
     const shown = alwaysShown(status);
+    if (shown === null && channelReady(status)) return 'channelReady';
     if (shown !== undefined) return shown;
     // sysmanage.yaml's security.post_quantum_banner: false (no UI switch).
     if (status.banner === false) return null;
@@ -180,6 +194,22 @@ const PostQuantumBanner: React.FC = () => {
                 >
                     <AlertTitle>{t('postQuantum.banner.readyTitle', 'Every host uses post-quantum key exchange')}</AlertTitle>
                     {t('postQuantum.banner.readyText', 'Everything looks good. Refuse classical connections now, so no host can fall back to them.')}
+                </Alert>
+            )}
+            {kind === 'channelReady' && (
+                <Alert
+                    severity="success"
+                    variant="filled"
+                    sx={{ borderRadius: 0 }}
+                    action={(
+                        <Button color="inherit" variant="outlined" size="small" sx={{ whiteSpace: 'nowrap' }}
+                            onClick={() => navigate(POST_QUANTUM_SETTING)}>
+                            {t('postQuantum.banner.channelReadyAction', 'Require the post-quantum channel')}
+                        </Button>
+                    )}
+                >
+                    <AlertTitle>{t('postQuantum.banner.channelReadyTitle', 'Every host is post-quantum')}</AlertTitle>
+                    {t('postQuantum.banner.channelReadyText', 'Classical connections are refused, and all {{count}} hosts use post-quantum key exchange and the post-quantum channel. Require the channel now, so no agent can connect without it.', { count: status.hosts.post_quantum })}
                 </Alert>
             )}
         </Box>

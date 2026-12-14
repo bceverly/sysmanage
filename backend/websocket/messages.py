@@ -176,12 +176,9 @@ class CommandType(str, Enum):
     # release package) -- it decides how; the server only asks.
     EQUIP_BACKUP = "equip_backup"
     REPAIR_PACKAGE_MANAGER = "repair_package_manager"
-    # Can the host reach its backup storage (a TCP connection to NFS port 2049
-    # of the storage host's address)?  Only that address is sent.
+    # Can the host reach its backup storage (a TLS connection to the target's
+    # restate-proxy)?  Only its address, port and trust are sent.
     CHECK_BACKUP_STORAGE = "check_backup_storage"
-    # 25.8: who the storage host sees on its NFS port (a host behind NAT is
-    # found by its held reach-check connection).  Reads, changes nothing.
-    LIST_NFS_PEERS = "list_nfs_peers"
     # 24.12 iCloud Photos to local, on the storage host only: enable it
     # (install icloudpd, prepare the cloud root), and run an account's job
     # (connect, download, reconcile, libraries), and remove an account's

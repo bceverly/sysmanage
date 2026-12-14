@@ -37,7 +37,7 @@ def _secure_chmod(path, mode) -> None:
     Callers pass 0o600 for private keys and 0o644 for the public CA/server
     certs that agents must read to validate the TLS chain.
     """
-    os.chmod(path, mode)  # NOSONAR S2612 # lgtm[py/overly-permissive-file]
+    os.chmod(path, mode)  # NOSONAR S2612
 
 
 class CertificateManager:
@@ -87,7 +87,7 @@ class CertificateManager:
 
     def generate_private_key(self) -> rsa.RSAPrivateKey:
         """Generate RSA private key."""
-        return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        return rsa.generate_private_key(public_exponent=65537, key_size=3072)
 
     def ensure_ca_certificate(self) -> None:
         """Ensure CA certificate exists, create if not."""
@@ -163,7 +163,7 @@ class CertificateManager:
             )
 
         # Set restrictive permissions.  The CA *certificate* is a
-        # public artefact -- agents need to read it to validate the
+        # public artifact -- agents need to read it to validate the
         # server's TLS chain -- so 0o644 (owner-rw, world-readable) is
         # the correct mode.  CodeQL ``py/overly-permissive-file`` flags
         # the world-readable bit but does not distinguish public certs
@@ -292,7 +292,7 @@ class CertificateManager:
             )
 
         # Set restrictive permissions.  Server cert (below) is a public
-        # artefact and must be world-readable so client tooling that
+        # artifact and must be world-readable so client tooling that
         # runs as non-root can validate the chain; key stays 0o600.
         # See the CA chmod block for the CodeQL FP rationale.
         _secure_chmod(self.server_key_path, 0o600)

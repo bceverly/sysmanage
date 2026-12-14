@@ -735,7 +735,7 @@ print_vm_summary() {
 # ssh into a VM over the HA bridge using its password (the cloud-init user).
 ha_ssh() {
   local ip="$1"; shift
-  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password -- test-VM password for the local libvirt rig, not a production secret
+  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password, ssh-disable-host-key-checking -- test-VM password for the local libvirt rig, not a production secret; its throwaway VMs get new host keys on every rebuild
   sshpass -p "$PASSWORD" ssh \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ConnectTimeout=10 -o LogLevel=ERROR \
@@ -832,6 +832,7 @@ cmd_start() {
   echo "       ssh ${USERNAME}@${PGS_IP} 'sudo -u postgres pg_ctlcluster ${PG_VER} main promote'"
   echo "  c. The server's pool pre-ping discards the dead connections and the multi-host"
   echo "     DSN reconnects to ${PGS_IP} (now read-write). Confirm recovery:"
+  # nosemgrep: curl-insecure -- printed advice for the lab rig's self-signed server certificate, not a command run here
   echo "       curl -k https://${SERVER_IP}:<web-port>/api/health   # 503 during the gap, 200 after"
   echo "     See docs/administration/postgresql-ha.html for the full behavior."
   echo
@@ -964,6 +965,7 @@ Finish cluster setup (see '$0 start'), or run '$0 failback' to repair replicatio
   log "Failover complete -- ${standby_ip} is now the primary."
   log "The server's multi-host DSN + pool pre-ping reconnect there within a few seconds;"
   log "the OpenBAO lease-acquisition retry (Phase 15.1) covers the Pro+ per-tenant path."
+  # nosemgrep: curl-insecure -- printed advice for the lab rig's self-signed server certificate, not a command run here
   log "Watch recovery:  curl -k https://${SERVER_IP}:<web-port>/api/health   # 503 -> 200"
   log "Repair replication when ready:  $0 failback"
 }

@@ -27,6 +27,7 @@ import SecurityWarningBanner from './Components/SecurityWarningBanner';
 import MigrationCompatBanner from './Components/MigrationCompatBanner';
 import ThreatModelBanner from './Components/ThreatModelBanner';
 import PostQuantumBanner from './Components/PostQuantumBanner';
+import ServerCertificateBanner from './Components/ServerCertificateBanner';
 import Login from './Pages/Login';
 import ResetPassword from './Pages/ResetPassword';
 import SsoCallback from './Pages/SsoCallback';
@@ -163,7 +164,7 @@ function PluginAppBanners() {
     modules: [],
   });
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
     // Don't fetch the license until the user is authenticated.  On /login there's
     // no bearer token, so GET /api/v1/license 401s; the axios interceptor then
     // runs its refresh→fail path and redirects to /login, remounting this banner
@@ -177,7 +178,7 @@ function PluginAppBanners() {
     // banner until the next login.
     const mirror = () => {
       const info = getCachedLicense();
-      if (!cancelled && info) {
+      if (!canceled && info) {
         setLicense({ features: info.features || [], modules: info.modules || [] });
       }
     };
@@ -185,7 +186,7 @@ function PluginAppBanners() {
     mirror();
     void refreshLicenseCache();
     return () => {
-      cancelled = true;
+      canceled = true;
       unsubscribe();
     };
   }, []);
@@ -193,7 +194,7 @@ function PluginAppBanners() {
     <>
       {appBanners
         .filter((b) => {
-          // Honour the banner's license gates (previously ignored). The banner
+          // Honor the banner's license gates (previously ignored). The banner
           // component may still self-hide on top of this.
           if (b.moduleRequired && !license.modules.includes(b.moduleRequired)) return false;
           if (b.featureFlag && !license.features.includes(b.featureFlag)) return false;
@@ -281,6 +282,7 @@ function App() {
                 <MigrationCompatBanner />
                 <ThreatModelBanner />
                 <PostQuantumBanner />
+                <ServerCertificateBanner />
                 <PluginAppBanners />
                 <SecurityWarningBanner />
                   <main className="main-content">

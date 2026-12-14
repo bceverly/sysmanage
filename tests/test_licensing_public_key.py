@@ -480,7 +480,7 @@ def _real_pem() -> str:
     from cryptography.hazmat.primitives.asymmetric import ec
 
     if not hasattr(_real_pem, "pem"):
-        key = ec.generate_private_key(ec.SECP256R1()).public_key()
+        key = ec.generate_private_key(ec.SECP384R1()).public_key()
         _real_pem.pem = key.public_bytes(
             serialization.Encoding.PEM,
             serialization.PublicFormat.SubjectPublicKeyInfo,

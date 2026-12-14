@@ -170,6 +170,7 @@ def test_one_tenants_key_never_opens_the_others_repository(tenant_dbs):
 def test_the_tenants_own_key_and_the_servers_older_keys_are_released(tenant_dbs):
     _engines, db = tenant_dbs
     a = _tenant_setup(db[ACME], "acme", ACME)
+    # nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
     armored = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n"
     vault = MagicMock()
     vault.retrieve_secret.return_value = {"content": armored}

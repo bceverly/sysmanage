@@ -25,45 +25,16 @@ export const auditText = (t: TFunction, target: BackupTarget, hosts: BackupHost[
     const params = entry?.params ?? {};
     const who = hostNames(target, hosts, code);
     switch (code) {
-        case 'audit_nfs_server':
-            return t('backups.audit.nfsServer', 'The storage host\'s NFS server is not running, or does not start at boot.');
-        case 'audit_nfs_v4':
-            // The agent could not tell (no rights to read what nfsd serves,
-            // and no rpcinfo answer): say so rather than claim it is missing.
-            if (params.checked === false) {
-                return t('backups.audit.nfsV4Unknown', 'Could not check whether the storage host serves NFSv4, which hosts use to reach their backups.');
-            }
-            return t('backups.audit.nfsV4', 'The storage host does not serve NFSv4, which hosts use to reach their backups.');
-        case 'audit_nfs_v4_only':
-            return t('backups.audit.nfsV4Only', 'The storage host still serves NFS versions older than 4. Serve NFSv4 only.');
-        case 'audit_nfs_local_locks':
-            return t('backups.audit.nfsLocalLocks',
-                'The storage host does not show hosts\' locks to its own programs (FreeBSD: set vfs.nfsd.enable_locallocks=1), so a prune could run during a backup.');
-        case 'audit_nfs_v4_root':
-            return t('backups.audit.nfsV4Root', 'The storage host\'s /etc/exports has no "V4:" root line, so hosts cannot mount over NFSv4.');
         case 'audit_service_account':
             return t('backups.audit.serviceAccount', 'The backup service account {{account}} does not exist on the storage host.',
                 { account: typeof params.account === 'string' ? params.account : (target.service_account ?? '') });
         case 'audit_own_filesystem':
-            return t('backups.audit.ownFilesystem',
-                'Not on their own filesystem: {{hosts}}. Give each host its own ZFS dataset or btrfs subvolume, so each gets its own export.',
+            return t('backups.audit.ownFilesystemOnly',
+                'Not on their own filesystem: {{hosts}}. Give each host its own ZFS dataset or btrfs subvolume.',
                 { hosts: who });
-        case 'audit_export_shared':
-            return t('backups.audit.exportShared',
-                'Reachable through a shared export: {{hosts}}. A compromised host could reach other hosts\' backups. Export each host\'s repository on its own.',
-                { hosts: who });
-        case 'audit_export_own':
-            return t('backups.audit.exportOwn', 'Without an export of their own: {{hosts}}.', { hosts: who });
         case 'audit_repository_made':
             return t('backups.audit.repositoryMade',
                 'No repository on the storage host yet: {{hosts}}. Prepare storage, on each host\'s Backups tab, makes it; until then restate-proxy refuses their backups.',
-                { hosts: who });
-        case 'audit_export_restricted':
-            return t('backups.audit.exportRestricted',
-                'Exports not limited to the host\'s own address: {{hosts}}.', { hosts: who });
-        case 'audit_export_mapping':
-            return t('backups.audit.exportMapping',
-                'Exports that do not map every client to the backup account: {{hosts}}. FreeBSD: -mapall=ACCOUNT:GROUP; Linux: all_squash with anonuid and anongid.',
                 { hosts: who });
         case 'audit_append_only_layout':
             return t('backups.audit.appendOnly',

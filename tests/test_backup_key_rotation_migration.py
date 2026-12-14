@@ -17,7 +17,10 @@ from tests.test_backup_rules_migration import _alembic
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        return {
+            row[1]
+            for row in conn.execute("SELECT * FROM pragma_table_info(?)", (table,))
+        }
     finally:
         conn.close()
 
@@ -71,6 +74,7 @@ def _insert_encrypted_policy(db_path):
                       encrypted_at="2026-10-25 12:00:00")  # fmt: skip
         names = ", ".join(values)
         marks = ", ".join("?" for _ in values)
+        # nosemgrep: sqlalchemy-execute-raw-query -- column names come from the test's own dict; the values are bound parameters
         conn.execute(f"INSERT INTO backup_policy ({names}) VALUES ({marks})",
                      list(values.values()))  # fmt: skip
         conn.commit()

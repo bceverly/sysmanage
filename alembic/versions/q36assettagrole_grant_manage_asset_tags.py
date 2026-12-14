@@ -63,6 +63,7 @@ def upgrade() -> None:
     if not {"security_roles", "user_security_roles"} <= tables:
         return  # a tenant database: roles live with the registry
     sql = _INSERT_PG if bind.dialect.name == "postgresql" else _INSERT_SQLITE
+    # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(sa.text(sql).bindparams(role=_ROLE, from_role=_FROM_ROLE))
 
 

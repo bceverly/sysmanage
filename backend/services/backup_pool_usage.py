@@ -202,6 +202,12 @@ def reconcile_listing(
         return 0
     now, went = jobs.now(), 0
     names = set(listed)
+    # Backups of hosts that are gone (28.24): one no longer there is absent.
+    from backend.services import (
+        backup_gone_runs,
+    )  # pylint: disable=import-outside-toplevel
+
+    backup_gone_runs.note_listing(db, target.id, names)
     for row in _ledger(db, [target.id]).values():
         if _gone(row, names, now):
             went += 1

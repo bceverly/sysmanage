@@ -72,7 +72,7 @@ def test_existing_settings_gain_the_bsd_feeds_and_keep_their_choices():
         finally:
             conn.close()
 
-        _alembic(["upgrade", "head"], db)
+        _alembic(["upgrade", "s23advopenbsd"], db)
         assert _sources(db) == {
             "a": [
                 "nvd",
@@ -90,7 +90,7 @@ def test_existing_settings_gain_the_bsd_feeds_and_keep_their_choices():
 
         # Idempotent: running it again adds nothing.
         _alembic(["stamp", "s15advisordefault"], db)
-        _alembic(["upgrade", "head"], db)
+        _alembic(["upgrade", "s23advopenbsd"], db)
         assert _sources(db)["a"].count("freebsd") == 1
     finally:
         with contextlib.suppress(OSError):

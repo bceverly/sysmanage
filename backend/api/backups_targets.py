@@ -69,7 +69,7 @@ class TargetBody(BaseModel):
     seal_mode: str = "none"
     zfs_dataset: Optional[str] = Field(default=None, max_length=255)
     btrfs_snapshot_dir: Optional[str] = Field(default=None, max_length=1024)
-    # The storage host's backup account every host's export maps to.
+    # The storage host's backup account the repositories belong to.
     service_account: Optional[str] = Field(default=None, max_length=32)
     # Days the storage host keeps its seals; None = the default (14).
     seal_keep_days: Optional[int] = None
@@ -185,11 +185,17 @@ def create_target(
         targets.engine_or_402()
     storage_id = _validate_target(db, body)
     targets.refuse_clash(db, body)
-    target = models.BackupTarget(created_at=jobs.now(), created_by=current_user.userid)
+    # restate-proxy is the only transport (28.10): a new target is a proxy
+    # target, its address the storage host's name once one is chosen.
+    target = models.BackupTarget(
+        created_at=jobs.now(), created_by=current_user.userid,
+        transport=proxy.PROXY, proxy_port=proxy.DEFAULT_PORT,
+    )  # fmt: skip
     _apply_target(target, body, storage_id)
     target.is_default = first
     db.add(target)
     db.flush()
+    proxy.adopt_storage_host(target, jobs.storage_host(db, target))
     _audit(
         db,
         current_user,

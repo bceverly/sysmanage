@@ -66,6 +66,17 @@ ADVISORY_SOURCES: Dict[str, Dict[str, Any]] = {
         "formats": ["VuXML"],
         "enabled_by_default": True,
     },
+    "amazon": {
+        "name": "Amazon Linux Security Center (ALAS)",
+        "base_url": "https://alas.aws.amazon.com/AL2023/",
+        "description": (
+            "Amazon Linux 2023 and Amazon Linux 2 (ALAS2) security advisories.  "
+            "Fetched by an advisory engine that carries the ALAS feed; an older "
+            "engine skips it."
+        ),
+        "formats": ["ALAS"],
+        "enabled_by_default": True,
+    },
     "openbsd": {
         "name": "OpenBSD Errata (syspatch)",
         "base_url": "https://www.openbsd.org/errata.html",
@@ -76,7 +87,26 @@ ADVISORY_SOURCES: Dict[str, Dict[str, Any]] = {
             "comparison."
         ),
         "formats": ["OpenBSD-Errata"],
-        "enabled_by_default": False,
+        # On by default since 28.16 (G20): security is on by default, and an
+        # OpenBSD host whose errata feed never runs reads as fully patched.
+        "enabled_by_default": True,
+    },
+    "arch": {
+        "name": "Arch Linux Security Advisories (ASA)",
+        "base_url": "https://security.archlinux.org/advisories/json",
+        "description": "Arch Linux security advisories with fixed package versions.",
+        "formats": ["ASA"],
+        "enabled_by_default": True,
+    },
+    "oracle": {
+        "name": "Oracle Linux Errata (ELSA)",
+        "base_url": "https://linux.oracle.com/security/oval/com.oracle.elsa-all.xml.bz2",
+        "description": (
+            "Oracle Linux security errata, including the Unbreakable Enterprise "
+            "Kernel, for Oracle Linux 7 and later."
+        ),
+        "formats": ["ELSA"],
+        "enabled_by_default": True,
     },
 }
 

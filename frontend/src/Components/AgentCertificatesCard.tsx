@@ -99,7 +99,9 @@ const AgentCertificatesCard: React.FC = () => {
                             <MenuItem value="enforced">{t('agentCertificates.modeEnforced', 'Enforced')}</MenuItem>
                         </Select>
                     </FormControl>
-                    <Button variant="contained" disabled={saving || mode === data.mode} onClick={() => void save(false)}>
+                    {/* Never wraps: the fullWidth select squeezed "Save" onto two lines (2026-12-13). */}
+                    <Button variant="contained" disabled={saving || mode === data.mode} onClick={() => void save(false)}
+                        sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
                         {t('common.save', 'Save')}
                     </Button>
                 </Box>

@@ -27,8 +27,9 @@ describe("backupSummaryLevel", () => {
 });
 
 describe("reasonLabel", () => {
-  test("a missing NFS client says what to install", () => {
+  test("a host whose target is still on NFS says to switch it (28.10)", () => {
     const t = ((_k: string, fallback: string) => fallback) as never;
-    expect(reasonLabel(t, "missing_nfs_client")).toBe("Install the NFS client");
+    expect(reasonLabel(t, "nfs_retired")).toBe(
+      "Its target still uses NFS: switch the target to restate-proxy");
   });
 });

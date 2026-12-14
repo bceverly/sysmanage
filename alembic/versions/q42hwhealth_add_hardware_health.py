@@ -135,6 +135,7 @@ def _seed_role(bind, tables) -> None:
         id_ph = ":id" if is_sqlite else "CAST(:id AS uuid)"
         gid_ph = ":group_id" if is_sqlite else "CAST(:group_id AS uuid)"
         op.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(
                 "INSERT INTO security_roles (id, name, description, group_id) "
                 f"VALUES ({id_ph}, :name, :description, {gid_ph})"
@@ -146,6 +147,7 @@ def _seed_role(bind, tables) -> None:
             )
         )
     sql = _GRANT_SQLITE if is_sqlite else _GRANT_PG
+    # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(sa.text(sql).bindparams(role=_ROLE_NAME, yes=True))
 
 

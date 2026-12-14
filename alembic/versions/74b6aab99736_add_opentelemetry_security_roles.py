@@ -31,6 +31,7 @@ def upgrade() -> None:
 
     # Add OpenTelemetry roles to the Integrations group
     # Using role IDs 38-41 to continue the sequence
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id) VALUES
         ('10000000-0000-0000-0000-000000000038'{uuid_cast}, 'Deploy OpenTelemetry', 'Deploy OpenTelemetry to hosts', '00000000-0000-0000-0000-000000000007'{uuid_cast}),
@@ -47,6 +48,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the OpenTelemetry roles
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles WHERE id IN (
             '10000000-0000-0000-0000-000000000038'{uuid_cast},

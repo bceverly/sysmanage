@@ -736,6 +736,10 @@ class HostInstallAssignment(TestBase):
     boot_token = Column(String(64), nullable=True)
     boot_token_expires_at = Column(DateTime, nullable=True)
     last_boot_at = Column(DateTime, nullable=True)
+    install_detail = Column(String(500), nullable=True)
+    install_log_tail = Column(Text, nullable=True)
+    install_reported_at = Column(DateTime, nullable=True)
+    bootstrap_pin = Column(_JSON, nullable=True)
     created_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, nullable=True)
 

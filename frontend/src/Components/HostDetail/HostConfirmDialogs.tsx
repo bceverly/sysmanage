@@ -35,6 +35,7 @@ import { ChildHost } from './hostDetailTypes';
 import { formatDate } from './hostDetailHelpers';
 import AsyncButton from '../AsyncButton';
 import BootUnlockNotice from '../BootUnlockNotice';
+import { childHostTypeLabel } from '../../utils/childHostType';
 
 interface HostConfirmDialogsProps {
     host: SysManageHost | null;
@@ -204,7 +205,7 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
                                         <TableRow key={child.id}>
                                             <TableCell>{child.child_name}</TableCell>
                                             <TableCell>
-                                                <Chip label={child.child_type.toUpperCase()} size="small" />
+                                                <Chip label={childHostTypeLabel(t, child.child_type)} size="small" />
                                             </TableCell>
                                         </TableRow>
                                     ))}

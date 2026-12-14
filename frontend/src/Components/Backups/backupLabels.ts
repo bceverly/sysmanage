@@ -59,16 +59,16 @@ export const reasonLabel = (t: TFunction, reason: string | null): string => {
             return t('backups.reason.missingTool', 'Install restate');
         case 'tool_outdated':
             return t('backups.reason.toolOutdated', 'Upgrade restate');
-        case 'missing_nfs_client':
-            return t('backups.reason.missingNfsClient', 'Install the NFS client');
         case 'agent_outdated':
             return t('backups.reason.agentOutdated', 'Upgrade the agent');
         case 'not_privileged':
             return t('backups.reason.notPrivileged', 'The agent must run as root');
         case 'wrong_platform':
             return t('backups.reason.wrongPlatform', 'Not supported on this OS');
-        case 'no_nfsv4_client':
-            return t('backups.reason.noNfsv4Client', 'This OS has no NFSv4 client');
+        case 'windows_not_built':
+            return t('backups.reason.windowsNotBuilt', 'Backups of Windows hosts are not built yet: restate, the backup tool, does not run on Windows');
+        case 'nfs_retired':
+            return t('backups.reason.nfsRetired', 'Its target still uses NFS: switch the target to restate-proxy');
         case 'no_host':
         case 'no_storage_host':
             return t('backups.reason.noStorageHost', 'No storage host is set');
@@ -268,35 +268,17 @@ export const backupSummaryLevel = (
         ? 'warning' : 'ok';
 };
 
-/** Reaches the storage, but from behind NAT: the storage host sees it as
- * another address, so its export refuses the mount (25.8). */
-export const behindNat = (reach?: BackupReach | null): boolean =>
-    reach?.reachable === true && Boolean(reach.seen_as);
-
-/** A host known not to reach the backup storage, or behind NAT (unknown
+/** A host known not to reach the backup storage's restate-proxy (unknown
  * never blocks). */
 export const unreachable = (row: { reach?: BackupReach | null }): boolean =>
-    row.reach?.reachable === false || behindNat(row.reach);
+    row.reach?.reachable === false;
 
 /** Why backups are not offered to a host that cannot reach the storage. */
-export const reachMessage = (t: TFunction, reach: BackupReach): string => {
-    if (reach.proxy) {
-        return t('backups.reach.proxyUnreachable',
-            'This host cannot reach the backup storage\'s restate-proxy ({{address}}, port {{port}}): {{error}}. Backups need a network path to it, and a certificate this host trusts.',
-            { address: reach.address, port: reach.port, error: reach.error ?? '' });
-    }
-    if (behindNat(reach)) {
-        return t('backups.reach.behindNat',
-            'This host is behind NAT: the backup storage ({{storage}}) sees it as {{seen}}, not {{address}}, so it refuses the mount. Put the host on the storage host\'s network (a bridged network for a virtual machine) instead of behind its NAT.',
-            { storage: reach.storage_fqdn ?? '', seen: reach.seen_as ?? '', address: reach.host_address ?? '' });
-    }
-    return t('backups.reach.unreachable',
-        'This host cannot reach the backup storage ({{storage}}, {{address}}, NFS port {{port}}). Backups need a network path to it.',
-        { storage: reach.storage_fqdn ?? '', address: reach.address, port: reach.port });
-};
+export const reachMessage = (t: TFunction, reach: BackupReach): string =>
+    t('backups.reach.proxyUnreachable',
+        'This host cannot reach the backup storage\'s restate-proxy ({{address}}, port {{port}}): {{error}}. Backups need a network path to it, and a certificate this host trusts.',
+        { address: reach.address, port: reach.port, error: reach.error ?? '' });
 
 /** The short line for a host that is not offered backups for its network. */
-export const reachLabel = (t: TFunction, reach: BackupReach): string =>
-    behindNat(reach)
-        ? t('backups.reach.behindNatLabel', 'Behind NAT')
-        : t('backups.reason.storageUnreachable', 'Cannot reach the backup storage');
+export const reachLabel = (t: TFunction): string =>
+    t('backups.reason.storageUnreachable', 'Cannot reach the backup storage');

@@ -210,6 +210,17 @@ def expire_stale(db, now: Optional[datetime] = None) -> int:
     return len(stale)
 
 
+def purge_runs(db, days: int, now: Optional[datetime] = None) -> int:
+    """Delete finished sweep runs requested ``days`` or more days ago (0: every
+    finished run).  A run still waiting for its agent is kept.  Never commits;
+    the caller checks ``days`` against the retention window."""
+    query = db.query(NetworkSweepRun).filter(NetworkSweepRun.status != SWEEP_QUEUED)
+    if days:
+        cutoff = (now or _utcnow()) - timedelta(days=days)
+        query = query.filter(NetworkSweepRun.requested_at < cutoff)
+    return query.delete(synchronize_session=False)
+
+
 def list_runs(db, limit: int = 50) -> List[Dict[str, Any]]:
     """Newest first, every outcome included, with the sweeping host's name."""
     rows = (

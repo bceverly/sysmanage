@@ -36,8 +36,9 @@ def test_only_the_supported_releases_are_offered_and_it_reverses():
         assert {v for v, r in rows.items() if r[0]} == {"7.9", "8.0"}
         assert {"7.4", "7.7"} <= set(rows)  # kept, inactive
         assert rows["8.0"][1].endswith("/OpenBSD/8.0/amd64/install80.iso")
+        # q141obsdpkgname rewrites the commands to the declared package name.
         cmds = json.loads(rows["7.9"][2])
-        assert any("openbsd79.tgz" in c for c in cmds)
+        assert any("/packages/$V/7.9;" in c and "${V}p0.tgz" in c for c in cmds)
         _alembic(["stamp", "q57backupnfspath"], db_path)
         _alembic(["upgrade", "head"], db_path)  # re-run: no duplicates
         assert len(_openbsd(db_path)) == len(rows)

@@ -1,34 +1,49 @@
 name: CI/CD Pipeline
 
 on:
-  # Tag-push only.  Day-to-day branch pushes and pull requests are
-  # covered by ``multi-os-ci.yml`` (PostgreSQL + macOS + Windows on
-  # Python 3.12).  This workflow runs the *exhaustive* matrix --
-  # Python 3.11 through 3.14 plus the full lint suite + coverage
-  # badge updates -- only when an installer is being cut, which is
-  # the moment a regression in any of those dimensions actually
-  # gates a release.  The same trigger satisfies
-  # ``build-and-release.yml``'s wait-on-check step, which polls for
-  # these check names against the tag's commit SHA.
+  # Every push and pull request runs the whole pipeline: the exhaustive
+  # Python matrix (3.11 through 3.14 against PostgreSQL), the lint suite
+  # (black, pylint, i18n, bandit), Lucky 13, the frontend tests, the build
+  # and the UI / performance tests.  ROADMAP 28.31: these gates used to run
+  # only on tags, so a lint failure was first seen at release time, and a
+  # PR status check can only be required when the workflow reports on PRs.
   push:
-    tags:
-      - 'v*.*.*'
-      - 'v*.*.*.*'
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # The release gate: build-and-release.yml calls this workflow and every
+  # build job needs it, so every job here blocks a release (it used to poll
+  # for a few named checks instead).  The tag push itself no longer starts
+  # this workflow -- that would run it twice per release.  The coverage-badge
+  # steps still key on the tag: a called workflow sees the caller's event
+  # (push) and ref (refs/tags/v...).
+  workflow_call:
+    secrets:
+      AUTO_MERGE_TOKEN:
+        required: false
+      CODECOV_TOKEN:
+        required: false
+      SONAR_TOKEN:
+        required: false
 
-# Supersede older runs of this workflow so the newest push/tag is the one
-# holding runners.  (This is hygiene, not the fix for the 2026-08 slow builds
-# -- those were apt stalls hitting each job's own timeout, addressed by the
-# dpkg guards on the apt steps and .github/actions/harden-apt.)
+# Supersede older runs of this workflow so the newest push is the one holding
+# runners.  The group name is spelled out rather than ${{ github.workflow }}:
+# under workflow_call that expression is the CALLER's name, and a group shared
+# with the caller could cancel the release's own call.  Tag runs (only ever
+# through build-and-release.yml) share one group so a newer release supersedes
+# the older one's CI.
 concurrency:
-  # Tag pushes share one group so a newer release supersedes the older run's
-  # CI; branch pushes stay isolated per-ref.  Keyed on github.ref alone, every
-  # tag would be its own group and back-to-back releases would never supersede
-  # each other.
-  group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/') && 'tags' || github.ref }}
+  group: ci-pipeline-${{ startsWith(github.ref, 'refs/tags/') && 'tags' || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+
+# The pip/npm caches in this workflow only speed up tests.  It builds and
+# publishes nothing (build-and-release.yml does, without these caches; when
+# it calls this workflow, these jobs only gate), so a
+# poisoned cache could fail a test but not reach a release: each cache line
+# carries "zizmor: ignore[cache-poisoning]" for that reason.
 
 jobs:
   test-backend:
@@ -66,6 +81,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -74,7 +91,7 @@ jobs:
         allow-prereleases: true  # Allow testing on pre-release Python versions
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('**/requirements.txt') }}
@@ -184,31 +201,34 @@ jobs:
         coverage = float(root.attrib['line-rate']) * 100
         print(f'{coverage:.0f}')
         ")
-        echo "percentage=$COVERAGE" >> $GITHUB_OUTPUT
+        echo "percentage=$COVERAGE" >> "$GITHUB_OUTPUT"
         echo "Coverage: $COVERAGE%"
 
         # Determine color based on coverage
-        if [ $COVERAGE -ge 90 ]; then
+        if [ "$COVERAGE" -ge 90 ]; then
           COLOR="brightgreen"
-        elif [ $COVERAGE -ge 80 ]; then
+        elif [ "$COVERAGE" -ge 80 ]; then
           COLOR="green"
-        elif [ $COVERAGE -ge 70 ]; then
+        elif [ "$COVERAGE" -ge 70 ]; then
           COLOR="yellowgreen"
-        elif [ $COVERAGE -ge 60 ]; then
+        elif [ "$COVERAGE" -ge 60 ]; then
           COLOR="yellow"
-        elif [ $COVERAGE -ge 40 ]; then
+        elif [ "$COVERAGE" -ge 40 ]; then
           COLOR="orange"
         else
           COLOR="red"
         fi
-        echo "color=$COLOR" >> $GITHUB_OUTPUT
+        echo "color=$COLOR" >> "$GITHUB_OUTPUT"
         echo "Badge color: $COLOR"
 
     - name: Save backend coverage data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
-        echo '${{ steps.coverage.outputs.percentage }}' > backend-coverage.txt
-        echo '${{ steps.coverage.outputs.color }}' > backend-color.txt
+        echo "${STEPS_COVERAGE_OUTPUTS_PERCENTAGE}" > backend-coverage.txt
+        echo "${STEPS_COVERAGE_OUTPUTS_COLOR}" > backend-color.txt
+      env:
+        STEPS_COVERAGE_OUTPUTS_PERCENTAGE: ${{ steps.coverage.outputs.percentage }}
+        STEPS_COVERAGE_OUTPUTS_COLOR: ${{ steps.coverage.outputs.color }}
 
     - name: Upload backend coverage data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -226,6 +246,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
+        persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
         # this step only runs on tag pushes (per the surrounding
         # ``if:`` guard), where the default checkout would land us
@@ -241,9 +262,12 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
       run: |
         # Update backend coverage badge
-        sed -i "s/backend%20test%20coverage-[0-9]*%25-[a-z]*/backend%20test%20coverage-${{ steps.coverage.outputs.percentage }}%25-${{ steps.coverage.outputs.color }}/g" README.md
+        sed -i "s/backend%20test%20coverage-[0-9]*%25-[a-z]*/backend%20test%20coverage-${STEPS_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_COVERAGE_OUTPUTS_COLOR}/g" README.md
         # Also fix the broken badge if it exists
-        sed -i "s/backend%20test%20coverage-%25-\.svg/backend%20test%20coverage-${{ steps.coverage.outputs.percentage }}%25-${{ steps.coverage.outputs.color }}.svg/g" README.md
+        sed -i "s/backend%20test%20coverage-%25-\.svg/backend%20test%20coverage-${STEPS_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_COVERAGE_OUTPUTS_COLOR}.svg/g" README.md
+      env:
+        STEPS_COVERAGE_OUTPUTS_PERCENTAGE: ${{ steps.coverage.outputs.percentage }}
+        STEPS_COVERAGE_OUTPUTS_COLOR: ${{ steps.coverage.outputs.color }}
 
     - name: Create PR for backend coverage badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
@@ -266,9 +290,10 @@ jobs:
     - name: Enable auto-merge for backend coverage PR
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12' && steps.backend-pr.outputs.pull-request-number
       run: |
-        gh pr merge ${{ steps.backend-pr.outputs.pull-request-number }} --auto --squash
+        gh pr merge "${STEPS_BACKEND_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+        STEPS_BACKEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.backend-pr.outputs.pull-request-number }}
 
     - name: Upload backend coverage to Codecov
       uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
@@ -277,6 +302,19 @@ jobs:
         files: ./coverage.xml
         flags: backend
         name: backend-coverage
+
+    # The SonarCloud job below scans THIS run's coverage (one matrix cell)
+    # instead of running the suite again.  It lived in multi-os-ci.yml until
+    # its Linux legs were dropped as duplicates of this job (ROADMAP 28.31).
+    - name: Keep the coverage for SonarCloud
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: sonar-backend-coverage
+        path: coverage.xml
+        retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
 
   agent-impersonation:
     # Phase 22.0: can an agent act as another host knowing only its name?
@@ -308,9 +346,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
       with:
         python-version: '3.12'
         cache: pip
@@ -357,11 +397,18 @@ jobs:
     
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
       with:
         python-version: '3.12'
+        cache: pip
+        cache-dependency-path: |
+          requirements.txt
+          requirements-dev.txt
+          constraints-test.txt
 
     - name: Install Python dependencies
       run: |
@@ -406,9 +453,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -447,21 +496,9 @@ jobs:
     - name: Install frontend dependencies
       working-directory: frontend
       run: |
-        npm cache clean --force || true
-        npm install --legacy-peer-deps || npm ci --legacy-peer-deps
+        npm ci --legacy-peer-deps
 
-    - name: Run security audit
-      working-directory: frontend
-      run: |
-        # Run audit and save results
-        npm audit --audit-level=high --json > npm-audit-ci.json || true
-        npm audit --audit-level=high || true
-    
-    - name: Upload npm audit results
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      with:
-        name: npm-audit-ci-report
-        path: frontend/npm-audit-ci.json
+    # npm audit runs once, in security.yml (one threshold: high).
 
     - name: Run frontend linting
       working-directory: frontend
@@ -503,30 +540,31 @@ jobs:
           COVERAGE=0
         fi
 
-        echo "percentage=$COVERAGE" >> $GITHUB_OUTPUT
+        echo "percentage=$COVERAGE" >> "$GITHUB_OUTPUT"
         echo "Frontend Coverage: $COVERAGE%"
 
         # Determine color based on coverage
-        if [ $COVERAGE -ge 90 ]; then
+        if [ "$COVERAGE" -ge 90 ]; then
           COLOR="brightgreen"
-        elif [ $COVERAGE -ge 80 ]; then
+        elif [ "$COVERAGE" -ge 80 ]; then
           COLOR="green"
-        elif [ $COVERAGE -ge 70 ]; then
+        elif [ "$COVERAGE" -ge 70 ]; then
           COLOR="yellowgreen"
-        elif [ $COVERAGE -ge 60 ]; then
+        elif [ "$COVERAGE" -ge 60 ]; then
           COLOR="yellow"
-        elif [ $COVERAGE -ge 40 ]; then
+        elif [ "$COVERAGE" -ge 40 ]; then
           COLOR="orange"
         else
           COLOR="red"
         fi
-        echo "color=$COLOR" >> $GITHUB_OUTPUT
+        echo "color=$COLOR" >> "$GITHUB_OUTPUT"
         echo "Frontend Badge color: $COLOR"
 
     - name: Checkout repository for frontend badge update
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
+        persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
         # this step only runs on tag pushes (per the surrounding
         # ``if:`` guard), where the default checkout would land us
@@ -542,9 +580,12 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
         # Update frontend coverage badge
-        sed -i "s/frontend%20test%20coverage-[0-9]*%25-[a-z]*/frontend%20test%20coverage-${{ steps.frontend-coverage.outputs.percentage }}%25-${{ steps.frontend-coverage.outputs.color }}/g" README.md
+        sed -i "s/frontend%20test%20coverage-[0-9]*%25-[a-z]*/frontend%20test%20coverage-${STEPS_FRONTEND_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_FRONTEND_COVERAGE_OUTPUTS_COLOR}/g" README.md
         # Also fix the broken badge if it exists
-        sed -i "s/frontend%20test%20coverage-%25-\.svg/frontend%20test%20coverage-${{ steps.frontend-coverage.outputs.percentage }}%25-${{ steps.frontend-coverage.outputs.color }}.svg/g" README.md
+        sed -i "s/frontend%20test%20coverage-%25-\.svg/frontend%20test%20coverage-${STEPS_FRONTEND_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_FRONTEND_COVERAGE_OUTPUTS_COLOR}.svg/g" README.md
+      env:
+        STEPS_FRONTEND_COVERAGE_OUTPUTS_PERCENTAGE: ${{ steps.frontend-coverage.outputs.percentage }}
+        STEPS_FRONTEND_COVERAGE_OUTPUTS_COLOR: ${{ steps.frontend-coverage.outputs.color }}
 
     - name: Create PR for frontend coverage badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -567,9 +608,10 @@ jobs:
     - name: Enable auto-merge for frontend coverage PR
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.frontend-pr.outputs.pull-request-number
       run: |
-        gh pr merge ${{ steps.frontend-pr.outputs.pull-request-number }} --auto --squash
+        gh pr merge "${STEPS_FRONTEND_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+        STEPS_FRONTEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.frontend-pr.outputs.pull-request-number }}
 
     - name: Upload frontend coverage to Codecov
       uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
@@ -578,6 +620,16 @@ jobs:
         directory: ./frontend/coverage
         flags: frontend
         name: frontend-coverage
+
+    - name: Keep the coverage for SonarCloud
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: sonar-frontend-coverage
+        path: frontend/coverage/lcov.info
+        retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
 
     - name: Check if coverage exists before upload
       working-directory: frontend
@@ -588,10 +640,10 @@ jobs:
           echo "Files in coverage directory:"
           find coverage -type f | head -10
           echo "Coverage directory size: $(du -sh coverage/ | cut -f1)"
-          echo "COVERAGE_EXISTS=true" >> $GITHUB_ENV
+          echo "COVERAGE_EXISTS=true" >> "$GITHUB_ENV"
         else
           echo "❌ No coverage directory found for artifacts"
-          echo "COVERAGE_EXISTS=false" >> $GITHUB_ENV
+          echo "COVERAGE_EXISTS=false" >> "$GITHUB_ENV"
         fi
 
     - name: Upload MSW test artifacts
@@ -606,7 +658,7 @@ jobs:
     - name: Report artifact upload status
       if: always()
       run: |
-        if [ "${{ env.COVERAGE_EXISTS }}" = "true" ]; then
+        if [ "${COVERAGE_EXISTS}" = "true" ]; then
           echo "✅ Coverage files should have been uploaded as artifacts"
         else
           echo "❌ No coverage files found - check test execution above"
@@ -622,9 +674,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -663,8 +717,7 @@ jobs:
     - name: Install frontend dependencies
       working-directory: frontend
       run: |
-        npm cache clean --force || true
-        npm install --legacy-peer-deps || npm ci --legacy-peer-deps
+        npm ci --legacy-peer-deps
 
     - name: Build frontend
       working-directory: frontend
@@ -703,6 +756,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python 3.12
       uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -710,7 +765,7 @@ jobs:
         python-version: '3.12'
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -718,7 +773,7 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
@@ -733,8 +788,7 @@ jobs:
     - name: Install frontend dependencies
       working-directory: frontend
       run: |
-        npm cache clean --force || true
-        npm install --legacy-peer-deps || npm ci --legacy-peer-deps
+        npm ci --legacy-peer-deps
 
     # playwright's --with-deps shells out to apt-get itself, so there is no
     # flag we can pass it; apt has to be configured on the machine first.
@@ -791,11 +845,14 @@ jobs:
         PYTHONPATH: .
         DATABASE_URL: postgresql://sysmanage:abc123@localhost:5432/sysmanage
 
-    - name: Build frontend
-      working-directory: frontend
-      run: npm run build
-      env:
-        VITE_BACKEND_PORT: 8080
+    # The bundle the Build Check job made (ROADMAP 28.31: it was rebuilt
+    # here).  VITE_BACKEND_PORT only steers the dev / preview proxy in
+    # vite.config.ts, never the bundle, so the same dist serves every port.
+    - name: Download the frontend build
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        name: frontend-build
+        path: frontend/dist
 
     - name: Verify database connection
       run: |
@@ -931,7 +988,7 @@ jobs:
           echo "Backend process status:"
           if [ -f /tmp/backend.pid ]; then
             PID=$(cat /tmp/backend.pid)
-            if kill -0 $PID 2>/dev/null; then
+            if kill -0 "$PID" 2>/dev/null; then
               echo "Backend process $PID is still running"
             else
               echo "Backend process $PID is not running"
@@ -951,7 +1008,7 @@ jobs:
           echo "Frontend logs (nginx access log):"
           sudo tail -50 /var/log/nginx/access.log || echo "No nginx access log"
           echo "SPA root listing:"
-          ls -la /var/www/sysmanage 2>&1 | head -20
+          find /var/www/sysmanage -maxdepth 1 2>&1 | head -20
           echo "Port 3000 status:"
           netstat -tulpn | grep :3000 || ss -tulpn | grep :3000 || echo "Nothing listening on port 3000"
           exit 1
@@ -982,7 +1039,7 @@ jobs:
           echo "Frontend process status:"
           if [ -f /tmp/frontend.pid ]; then
             PID=$(cat /tmp/frontend.pid)
-            if kill -0 $PID 2>/dev/null; then
+            if kill -0 "$PID" 2>/dev/null; then
               echo "Process $PID is running but not responding"
             else
               echo "Process $PID is NOT running"
@@ -993,7 +1050,7 @@ jobs:
         echo "✅ Frontend OK"
 
         echo "Process list:"
-        ps aux | grep -E "(serve|uvicorn)" | grep -v grep || echo "No server processes found"
+        pgrep -af "serve|uvicorn" || echo "No server processes found"
 
     - name: Run Playwright E2E tests
       id: ui-tests
@@ -1007,12 +1064,16 @@ jobs:
         fi
 
         if npx playwright test --reporter=html,list; then
-          echo "status=passing" >> $GITHUB_OUTPUT
-          echo "color=brightgreen" >> $GITHUB_OUTPUT
+          {
+            echo "status=passing"
+            echo "color=brightgreen"
+          } >> "$GITHUB_OUTPUT"
           echo "✅ All E2E tests passed"
         else
-          echo "status=failing" >> $GITHUB_OUTPUT
-          echo "color=red" >> $GITHUB_OUTPUT
+          {
+            echo "status=failing"
+            echo "color=red"
+          } >> "$GITHUB_OUTPUT"
           echo "❌ E2E tests failed"
           exit 1
         fi
@@ -1043,8 +1104,11 @@ jobs:
     - name: Save UI test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
-        echo '${{ steps.ui-tests.outputs.status }}' > ui-test-status.txt
-        echo '${{ steps.ui-tests.outputs.color }}' > ui-test-color.txt
+        echo "${STEPS_UI_TESTS_OUTPUTS_STATUS}" > ui-test-status.txt
+        echo "${STEPS_UI_TESTS_OUTPUTS_COLOR}" > ui-test-color.txt
+      env:
+        STEPS_UI_TESTS_OUTPUTS_STATUS: ${{ steps.ui-tests.outputs.status }}
+        STEPS_UI_TESTS_OUTPUTS_COLOR: ${{ steps.ui-tests.outputs.color }}
 
     - name: Upload UI test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -1059,6 +1123,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
+        persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
         # this step only runs on tag pushes (per the surrounding
         # ``if:`` guard), where the default checkout would land us
@@ -1074,9 +1139,12 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
         # Update UI tests badge
-        sed -i "s/ui%20tests-[a-z]*-[a-z]*/ui%20tests-${{ steps.ui-tests.outputs.status }}-${{ steps.ui-tests.outputs.color }}/g" README.md
+        sed -i "s/ui%20tests-[a-z]*-[a-z]*/ui%20tests-${STEPS_UI_TESTS_OUTPUTS_STATUS}-${STEPS_UI_TESTS_OUTPUTS_COLOR}/g" README.md
         # Also fix the broken badge if it exists
-        sed -i "s/ui%20tests--\.svg/ui%20tests-${{ steps.ui-tests.outputs.status }}-${{ steps.ui-tests.outputs.color }}.svg/g" README.md
+        sed -i "s/ui%20tests--\.svg/ui%20tests-${STEPS_UI_TESTS_OUTPUTS_STATUS}-${STEPS_UI_TESTS_OUTPUTS_COLOR}.svg/g" README.md
+      env:
+        STEPS_UI_TESTS_OUTPUTS_STATUS: ${{ steps.ui-tests.outputs.status }}
+        STEPS_UI_TESTS_OUTPUTS_COLOR: ${{ steps.ui-tests.outputs.color }}
 
     - name: Create PR for UI tests badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -1099,16 +1167,17 @@ jobs:
     - name: Enable auto-merge for UI tests badge PR
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.ui-tests-pr.outputs.pull-request-number
       run: |
-        gh pr merge ${{ steps.ui-tests-pr.outputs.pull-request-number }} --auto --squash
+        gh pr merge "${STEPS_UI_TESTS_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+        STEPS_UI_TESTS_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.ui-tests-pr.outputs.pull-request-number }}
 
     - name: Stop servers
       if: always()
       run: |
         echo "🛑 Stopping servers..."
         if [ -f /tmp/backend.pid ]; then
-          kill $(cat /tmp/backend.pid) || true
+          kill "$(cat /tmp/backend.pid)" || true
         fi
         if [ -f /tmp/frontend.pid ]; then
           # Sentinel "nginx-managed-by-systemd" means we used nginx, not a
@@ -1152,6 +1221,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python 3.12
       uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -1159,7 +1230,7 @@ jobs:
         python-version: '3.12'
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -1167,7 +1238,7 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
@@ -1182,10 +1253,10 @@ jobs:
     - name: Install frontend dependencies
       working-directory: frontend
       run: |
-        npm cache clean --force || true
-        npm install --legacy-peer-deps || npm ci --legacy-peer-deps
+        npm ci --legacy-peer-deps
 
     - name: Install Artillery for load testing
+      # zizmor: ignore[adhoc-packages] -- one exact version of a CLI tool
       # The load test drives HTTP and WebSockets, never a browser; and
       # Playwright has no Chromium for Ubuntu 26.04 (ubuntu-latest).
       env:
@@ -1248,11 +1319,14 @@ jobs:
         PYTHONPATH: .
         DATABASE_URL: postgresql://sysmanage:abc123@localhost:5432/sysmanage
 
-    - name: Build frontend
-      working-directory: frontend
-      run: npm run build
-      env:
-        VITE_BACKEND_PORT: 8001
+    # The bundle the Build Check job made (ROADMAP 28.31: it was rebuilt
+    # here).  VITE_BACKEND_PORT only steers the dev / preview proxy in
+    # vite.config.ts, never the bundle, so the same dist serves every port.
+    - name: Download the frontend build
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        name: frontend-build
+        path: frontend/dist
 
     - name: Start backend server for performance testing
       run: |
@@ -1381,36 +1455,48 @@ jobs:
 
             # Determine status and color
             if [ "$ERROR_RATE" = "0" ] && [ "$RESPONSE_TIME_P95" -lt 1000 ]; then
-              echo "artillery_status=excellent" >> $GITHUB_OUTPUT
-              echo "artillery_color=brightgreen" >> $GITHUB_OUTPUT
-              echo "artillery_metric=${RESPONSE_TIME_P95}ms" >> $GITHUB_OUTPUT
+              {
+                echo "artillery_status=excellent"
+                echo "artillery_color=brightgreen"
+                echo "artillery_metric=${RESPONSE_TIME_P95}ms"
+              } >> "$GITHUB_OUTPUT"
             elif [ "$ERROR_RATE" = "0" ] && [ "$RESPONSE_TIME_P95" -lt 2000 ]; then
-              echo "artillery_status=good" >> $GITHUB_OUTPUT
-              echo "artillery_color=green" >> $GITHUB_OUTPUT
-              echo "artillery_metric=${RESPONSE_TIME_P95}ms" >> $GITHUB_OUTPUT
+              {
+                echo "artillery_status=good"
+                echo "artillery_color=green"
+                echo "artillery_metric=${RESPONSE_TIME_P95}ms"
+              } >> "$GITHUB_OUTPUT"
             elif [ "$ERROR_RATE" = "0" ] && [ "$RESPONSE_TIME_P95" -lt 5000 ]; then
-              echo "artillery_status=acceptable" >> $GITHUB_OUTPUT
-              echo "artillery_color=yellow" >> $GITHUB_OUTPUT
-              echo "artillery_metric=${RESPONSE_TIME_P95}ms" >> $GITHUB_OUTPUT
+              {
+                echo "artillery_status=acceptable"
+                echo "artillery_color=yellow"
+                echo "artillery_metric=${RESPONSE_TIME_P95}ms"
+              } >> "$GITHUB_OUTPUT"
             else
-              echo "artillery_status=poor" >> $GITHUB_OUTPUT
-              echo "artillery_color=red" >> $GITHUB_OUTPUT
-              echo "artillery_metric=${ERROR_RATE}%25%20errors" >> $GITHUB_OUTPUT
+              {
+                echo "artillery_status=poor"
+                echo "artillery_color=red"
+                echo "artillery_metric=${ERROR_RATE}%25%20errors"
+              } >> "$GITHUB_OUTPUT"
             fi
 
             # Generate HTML report
             artillery report artillery-report.json --output artillery-report.html
             echo "📋 Artillery HTML report generated: artillery-report.html"
           else
-            echo "artillery_status=no--data" >> $GITHUB_OUTPUT
-            echo "artillery_color=lightgrey" >> $GITHUB_OUTPUT
-            echo "artillery_metric=unknown" >> $GITHUB_OUTPUT
+            {
+              echo "artillery_status=no--data"
+              echo "artillery_color=lightgrey"
+              echo "artillery_metric=unknown"
+            } >> "$GITHUB_OUTPUT"
           fi
         else
           echo "❌ Artillery load tests failed"
-          echo "artillery_status=failed" >> $GITHUB_OUTPUT
-          echo "artillery_color=red" >> $GITHUB_OUTPUT
-          echo "artillery_metric=failed" >> $GITHUB_OUTPUT
+          {
+            echo "artillery_status=failed"
+            echo "artillery_color=red"
+            echo "artillery_metric=failed"
+          } >> "$GITHUB_OUTPUT"
         fi
 
     - name: Note on Playwright performance tests
@@ -1418,9 +1504,11 @@ jobs:
       run: |
         echo "ℹ️ Playwright performance tests are now included in the E2E test suite (frontend/e2e/performance.spec.ts)"
         echo "✅ Performance tests were run as part of the E2E tests earlier in this pipeline"
-        echo "playwright_status=passing" >> $GITHUB_OUTPUT
-        echo "playwright_color=brightgreen" >> $GITHUB_OUTPUT
-        echo "playwright_metric=optimized" >> $GITHUB_OUTPUT
+        {
+          echo "playwright_status=passing"
+          echo "playwright_color=brightgreen"
+          echo "playwright_metric=optimized"
+        } >> "$GITHUB_OUTPUT"
 
     - name: Upload performance test artifacts
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -1435,12 +1523,19 @@ jobs:
     - name: Save performance test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
-        echo '${{ steps.artillery-tests.outputs.artillery_status }}' > artillery-status.txt
-        echo '${{ steps.artillery-tests.outputs.artillery_color }}' > artillery-color.txt
-        echo '${{ steps.artillery-tests.outputs.artillery_metric }}' > artillery-metric.txt
-        echo '${{ steps.playwright-perf-tests.outputs.playwright_status }}' > playwright-perf-status.txt
-        echo '${{ steps.playwright-perf-tests.outputs.playwright_color }}' > playwright-perf-color.txt
-        echo '${{ steps.playwright-perf-tests.outputs.playwright_metric }}' > playwright-perf-metric.txt
+        echo "${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_STATUS}" > artillery-status.txt
+        echo "${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR}" > artillery-color.txt
+        echo "${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_METRIC}" > artillery-metric.txt
+        echo "${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_STATUS}" > playwright-perf-status.txt
+        echo "${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_COLOR}" > playwright-perf-color.txt
+        echo "${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC}" > playwright-perf-metric.txt
+      env:
+        STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_STATUS: ${{ steps.artillery-tests.outputs.artillery_status }}
+        STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR: ${{ steps.artillery-tests.outputs.artillery_color }}
+        STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_METRIC: ${{ steps.artillery-tests.outputs.artillery_metric }}
+        STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_STATUS: ${{ steps.playwright-perf-tests.outputs.playwright_status }}
+        STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_COLOR: ${{ steps.playwright-perf-tests.outputs.playwright_color }}
+        STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC: ${{ steps.playwright-perf-tests.outputs.playwright_metric }}
 
     - name: Upload performance test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -1459,6 +1554,7 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
+        persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
         # this step only runs on tag pushes (per the surrounding
         # ``if:`` guard), where the default checkout would land us
@@ -1474,10 +1570,15 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       run: |
         # Update Performance Tests badge
-        sed -i "s/performance%20tests-[^-]*-[a-z]*/performance%20tests-${{ steps.playwright-perf-tests.outputs.playwright_metric }}-${{ steps.playwright-perf-tests.outputs.playwright_color }}/g" README.md
+        sed -i "s/performance%20tests-[^-]*-[a-z]*/performance%20tests-${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC}-${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_COLOR}/g" README.md
 
         # Update Artillery Load Tests badge
-        sed -i "s/artillery-[^-]*-[a-z]*/artillery-${{ steps.artillery-tests.outputs.artillery_metric }}-${{ steps.artillery-tests.outputs.artillery_color }}/g" README.md
+        sed -i "s/artillery-[^-]*-[a-z]*/artillery-${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_METRIC}-${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR}/g" README.md
+      env:
+        STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC: ${{ steps.playwright-perf-tests.outputs.playwright_metric }}
+        STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_COLOR: ${{ steps.playwright-perf-tests.outputs.playwright_color }}
+        STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_METRIC: ${{ steps.artillery-tests.outputs.artillery_metric }}
+        STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR: ${{ steps.artillery-tests.outputs.artillery_color }}
 
     - name: Create PR for performance badges
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
@@ -1507,19 +1608,72 @@ jobs:
     - name: Enable auto-merge for performance badges PR
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.performance-pr.outputs.pull-request-number
       run: |
-        gh pr merge ${{ steps.performance-pr.outputs.pull-request-number }} --auto --squash
+        gh pr merge "${STEPS_PERFORMANCE_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+        STEPS_PERFORMANCE_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.performance-pr.outputs.pull-request-number }}
 
     - name: Stop performance test servers
       if: always()
       run: |
         echo "🛑 Stopping performance test servers..."
         if [ -f /tmp/backend-perf.pid ]; then
-          kill $(cat /tmp/backend-perf.pid) || true
+          kill "$(cat /tmp/backend-perf.pid)" || true
         fi
         if [ -f /tmp/frontend-perf.pid ]; then
-          kill $(cat /tmp/frontend-perf.pid) || true
+          kill "$(cat /tmp/frontend-perf.pid)" || true
         fi
         pkill -f "uvicorn.*8001" || true
         pkill -f "serve.*3001" || true
+
+  # SonarCloud analysis of main (sonarcloud.yml until 2026-12-10, then
+  # multi-os-ci.yml until ROADMAP 28.31 fix wave 2 moved it next to the
+  # coverage it reads).  It scans the coverage test-backend (Python 3.12,
+  # both test trees on PostgreSQL) and test-frontend already measured.  Only
+  # on a push to main, with sonar.branch.name=main forced: an analysis from a
+  # tag checkout used to be filed under a throwaway refs/tags/... branch.  A
+  # release calls this workflow from a tag, so it is skipped there.
+  sonarcloud:
+    name: SonarCloud Code Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [test-backend, test-frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
+        fetch-depth: 0  # full history for accurate SCM blame / new-code detection
+
+    - name: Fetch the backend coverage
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        name: sonar-backend-coverage
+        path: .
+
+    - name: Fetch the frontend coverage
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        name: sonar-frontend-coverage
+        path: frontend/coverage
+
+    - name: Cache SonarCloud packages
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
+      with:
+        path: ~/.sonar/cache
+        key: ${{ runner.os }}-sonar
+        restore-keys: ${{ runner.os }}-sonar
+
+    - name: SonarCloud Scan
+      # SHA-pinned to a verified release; semgrep misreads the 40-char SHA as a
+      # SonarQube API key.  Real auth is SONAR_TOKEN from GitHub Secrets.
+      # nosemgrep: generic.secrets.security.detected-sonarqube-docs-api-key.detected-sonarqube-docs-api-key
+      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+      with:
+        args: >
+          -Dsonar.branch.name=main
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

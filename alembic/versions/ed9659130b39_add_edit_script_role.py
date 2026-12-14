@@ -30,6 +30,7 @@ def upgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Add the Edit Script role to the Scripts group
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id) VALUES
         ('10000000-0000-0000-0000-000000000037'{uuid_cast}, 'Edit Script', 'Edit existing scripts', '00000000-0000-0000-0000-000000000005'{uuid_cast})
@@ -43,6 +44,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the Edit Script role
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles WHERE id = '10000000-0000-0000-0000-000000000037'{uuid_cast}
     """)

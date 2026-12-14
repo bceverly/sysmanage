@@ -68,6 +68,7 @@ def _repo(tmp_path, monkeypatch):
         "canary/sysmanage-canary.yaml.example",
         "canary/sysmanage_canary/__init__.py",
         "canary/bin/sysmanage-canary",
+        "installer/restart-helper/sysmanage-restart-helper.sh",
         "backend/__pycache__/main.cpython-312.pyc",
     ):
         (fake / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -115,6 +116,7 @@ def test_the_payload(tmp_path, repo):
         "lib/sysmanage/scripts/sysmanage_migrate.py",
         "bin/sysmanage-migrate",
         "bin/sysmanage-canary",
+        "sbin/sysmanage-restart-helper",
         "lib/sysmanage-canary/sysmanage_canary/__init__.py",
         "share/examples/rc.d/sysmanage",
         "share/examples/rc.d/openbao",
@@ -190,3 +192,32 @@ def test_nginx_serves_the_console_from_where_the_package_puts_it():
     assert root == "/usr/pkg/lib/sysmanage/frontend/dist"
     site = (REPO / "installer" / "netbsd" / "sysmanage-nginx.conf").read_text()
     assert f"root {root};" in site
+
+
+def test_another_processor_records_its_machine_arch(tmp_path, repo):
+    """28.25: +BUILD_INFO names the processor and release the runtime was
+    built on, or pkg_add warns the package is for another platform."""
+    assert repo
+    target = mp.build(
+        "9.9.9.9",
+        tmp_path / "out",
+        _runtime(tmp_path),
+        machine_arch="aarch64",
+        os_version="11.0",
+    )
+    with tarfile.open(target) as tar:
+        info = tar.extractfile("+BUILD_INFO").read().decode()
+    values = dict(line.split("=", 1) for line in info.splitlines() if "=" in line)
+    assert values["MACHINE_ARCH"] == "aarch64"
+    assert values["OS_VERSION"] == "11.0"
+    assert values["OPSYS"] == "NetBSD"
+
+
+def test_the_default_build_info_is_the_checked_in_one():
+    info = mp.build_info().decode()
+    assert "MACHINE_ARCH=x86_64" in info.splitlines()
+
+
+def test_an_unknown_machine_arch_is_refused():
+    with pytest.raises(ValueError):
+        mp.build_info(machine_arch="evbarm")

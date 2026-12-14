@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from backend.api.host_utils import validate_host_approval_status
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.i18n import _
+from backend.i18n import N_, _
 from backend.persistence import models
 from backend.persistence.db import get_db
 from backend.persistence.partitions import request_sessionmaker
@@ -23,6 +23,10 @@ from backend.services.observability_shim import (
     try_engine_otel_deploy,
     try_engine_otel_remove,
 )
+from backend.services.observability_support import (
+    engine_loaded,
+    raise_if_otel_unsupported,
+)
 from backend.utils.verbosity_logger import sanitize_log
 
 from .eligibility import check_opentelemetry_eligibility
@@ -30,6 +34,11 @@ from .models import OpenTelemetryDeployResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+_ENGINE_REQUIRED = N_(
+    "OpenTelemetry deployment requires the Pro+ "
+    "observability_engine to be loaded on the server."
+)
 
 
 @router.post(
@@ -99,6 +108,12 @@ def deploy_opentelemetry(
 
             # Validate host approval status
             validate_host_approval_status(host)
+
+            # A platform with no OTEL plan gets its reason as a 409 (28.16 G8),
+            # before the eligibility summary turns it into a generic 400.
+            raise_if_otel_unsupported(host, tenant_session)
+            if not engine_loaded():
+                raise HTTPException(status_code=503, detail=_(_ENGINE_REQUIRED))
 
             # Check eligibility
             eligibility = check_opentelemetry_eligibility(host_id, current_user, db)
@@ -254,6 +269,8 @@ def remove_opentelemetry(
             host_fqdn = host.fqdn
 
             # Engine path only -- see deploy_opentelemetry above for rationale.
+            # A platform with no plan gets its reason (409), not the 503 (28.16 G8).
+            raise_if_otel_unsupported(host, tenant_session)
             engine_msg_id = try_engine_otel_remove(host, tenant_session)
             if engine_msg_id is None:
                 raise HTTPException(

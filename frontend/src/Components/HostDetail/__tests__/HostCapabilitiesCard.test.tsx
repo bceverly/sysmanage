@@ -123,18 +123,17 @@ describe('HostCapabilitiesCard', () => {
         expect(screen.getByText('Full')).toBeTruthy();
     });
 
-    it('lists a missing NFS client as an optional tool Equip installs', () => {
+    it('tells an agent that still wants an NFS client for backups to upgrade', () => {
+        // 28.10: backups go through restate-proxy; Equip installs no NFS client.
         render(
             <HostCapabilitiesCard
                 report={{ unavailable: { backup: 'missing_nfs_client' } }}
-                limited={false}
+                limited={true}
                 platform="Linux"
             />
         );
-        expect(screen.queryByText('Unavailable')).toBeNull();
-        expect(screen.getByText(
-            'backup -- The NFS client is not installed on this host (Equip for backup installs it)'
-        )).toBeTruthy();
+        expect(screen.getByText('Unavailable')).toBeTruthy();
+        expect(screen.getByText('backup -- Upgrade the agent')).toBeTruthy();
     });
 
     it('lists partially-supported groups with a count', () => {

@@ -96,7 +96,9 @@ esac
 have_bao() { command -v bao >/dev/null 2>&1; }
 
 # Release asset architecture: OpenBAO names both its .deb and .rpm assets
-# with the Go architecture (amd64/arm64).
+# with the Go architecture.  ppc64le, s390x and riscv64 servers got "no
+# OpenBAO package" until 2026-12-13 although upstream publishes all three
+# (their sha256 are in bao-sha256.txt).
 release_arch() {
 	if [ "$FORMAT" = "deb" ] && command -v dpkg >/dev/null 2>&1; then
 		arch="$(dpkg --print-architecture 2>/dev/null)"
@@ -106,6 +108,9 @@ release_arch() {
 	case "$arch" in
 		amd64|x86_64) echo "amd64" ;;
 		arm64|aarch64) echo "arm64" ;;
+		ppc64el|ppc64le) echo "ppc64le" ;;
+		s390x) echo "s390x" ;;
+		riscv64) echo "riscv64" ;;
 		*) echo "" ;;
 	esac
 }

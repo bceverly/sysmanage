@@ -18,7 +18,10 @@ from tests.test_cve_shared_partition_migration import _alembic
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        return {
+            row[1]
+            for row in conn.execute("SELECT * FROM pragma_table_info(?)", (table,))
+        }
     finally:
         conn.close()
 

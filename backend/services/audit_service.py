@@ -238,9 +238,7 @@ class AuditService:
             str(description),
             str(result.value),
         ]
-        integrity_hash = hashlib.sha256(
-            "|".join(hash_parts).encode()  # lgtm[py/weak-sensitive-data-hashing]
-        ).hexdigest()
+        integrity_hash = hashlib.sha256("|".join(hash_parts).encode()).hexdigest()
 
         audit_entry = AuditLog(
             id=entry_id,

@@ -102,6 +102,7 @@ def _dedupe_distribution_rows(bind) -> int:
     on both.  Tiebreaker per group: oldest ``created_at``, then lowest
     ``str(id)``."""
     rows = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(
             f"SELECT id, child_type, distribution_name, distribution_version, "
             f"created_at FROM {_TABLE}"
@@ -118,6 +119,7 @@ def _dedupe_distribution_rows(bind) -> int:
     for row in rows:
         if row.id not in keep:
             bind.execute(
+                # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
                 text(f"DELETE FROM {_TABLE} WHERE id = :id"),
                 {"id": row.id},
             )
@@ -146,6 +148,7 @@ def _fix_rhel_kvm_install_commands(bind) -> int:
     updated = 0
     for distro in _RHEL_FAMILY_NAMES:
         result = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             text(
                 f"UPDATE {_TABLE} "
                 "SET agent_install_commands = :payload, updated_at = :now "

@@ -32,6 +32,7 @@ def upgrade() -> None:
 
     # Add Enable and Disable Antivirus roles to the Package group
     # Using role IDs 49-50 to continue the sequence (46-48 are already used)
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id) VALUES
         ('10000000-0000-0000-0000-000000000049'{uuid_cast}, 'Enable Antivirus', 'Enable antivirus software on hosts', '00000000-0000-0000-0000-000000000002'{uuid_cast}),
@@ -47,6 +48,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the Enable and Disable Antivirus roles
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles WHERE id IN (
             '10000000-0000-0000-0000-000000000049'{uuid_cast},

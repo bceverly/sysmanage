@@ -321,3 +321,52 @@ class TestAssignAndUnassignHostFirewallRole:
             headers=auth_headers,
         )
         assert resp.status_code == 400
+
+
+class TestAssignRefusedPlatform:
+    """ROADMAP 28.16 G6: firewall roles on macOS are refused BEFORE the
+    assignment is stored, with a reason code the UI can show."""
+
+    def test_macos_assignment_is_409_and_not_stored(
+        self, client, auth_headers, session
+    ):
+        host = _create_host(session, fqdn="mac.example")
+        host.platform = "macOS"
+        session.commit()
+        role = _create_role(session, name="web-mac")
+        with patch("backend.api.firewall_roles.AuditService.log_create"):
+            resp = client.post(
+                f"{URL}/host/{host.id}/roles",
+                json={"firewall_role_id": str(role.id)},
+                headers=auth_headers,
+            )
+        assert resp.status_code == 409
+        body = resp.json()
+        assert body["reason"] == "per_application_firewall"
+        assert "mac.example" in body["detail"]
+        session.expire_all()
+        assert (
+            session.query(models.HostFirewallRole)
+            .filter(models.HostFirewallRole.host_id == host.id)
+            .count()
+            == 0
+        )
+
+    def test_freebsd_assignment_queues_a_pf_plan(self, client, auth_headers, session):
+        host = _create_host(session, fqdn="bsd.example")
+        host.platform = "FreeBSD"
+        session.commit()
+        role = _create_role(session, name="web-bsd")
+        with patch("backend.api.firewall_roles.AuditService.log_create"), patch(
+            "backend.api.firewall_roles_helpers.queue_ops"
+        ) as qops:
+            resp = client.post(
+                f"{URL}/host/{host.id}/roles",
+                json={"firewall_role_id": str(role.id)},
+                headers=auth_headers,
+            )
+        assert resp.status_code == 201, resp.text
+        plan = qops.enqueue_message.call_args.kwargs["message_data"]["data"][
+            "parameters"
+        ]["plan"]
+        assert plan["flavor"] == "pf" and plan["files"]

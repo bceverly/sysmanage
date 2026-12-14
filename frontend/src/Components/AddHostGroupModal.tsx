@@ -43,6 +43,10 @@ const AddHostGroupModal: React.FC<AddHostGroupModalProps> = ({
     const [description, setDescription] = useState('');
 
     const isWindows = hostPlatform?.toLowerCase().includes('windows');
+    // Regular groups start at 501 on macOS, 1000 elsewhere (28.16 G26).
+    const isMacOS = ['macos', 'darwin'].includes(hostPlatform?.toLowerCase() || '');
+    const minGid = isMacOS ? 501 : 1000;
+    const gidInvalid = gid !== '' && (Number.isNaN(Number(gid)) || Number(gid) < minGid);
 
     // Reset form when modal opens
     useEffect(() => {
@@ -73,8 +77,8 @@ const AddHostGroupModal: React.FC<AddHostGroupModalProps> = ({
         }
 
         // GID validation if provided (Unix only)
-        if (!isWindows && gid && (Number.isNaN(Number(gid)) || Number(gid) < 1000)) {
-            setError(t('hostGroup.invalidGid', 'GID must be a number >= 1000'));
+        if (!isWindows && gidInvalid) {
+            setError(t('hostGroup.invalidGidMin', 'GID must be a number >= {{min}}', { min: minGid }));
             return false;
         }
 
@@ -180,10 +184,10 @@ const AddHostGroupModal: React.FC<AddHostGroupModalProps> = ({
                             onChange={(e) => setGid(e.target.value)}
                             fullWidth
                             disabled={submitting}
-                            error={gid !== '' && (Number.isNaN(Number(gid)) || Number(gid) < 1000)}
-                            helperText={gid !== '' && (Number.isNaN(Number(gid)) || Number(gid) < 1000)
-                                ? t('hostGroup.invalidGid', 'GID must be a number >= 1000')
-                                : t('hostGroup.gidHelp', 'Leave empty to auto-assign. Must be >= 1000 if specified.')}
+                            error={gidInvalid}
+                            helperText={gidInvalid
+                                ? t('hostGroup.invalidGidMin', 'GID must be a number >= {{min}}', { min: minGid })
+                                : t('hostGroup.gidHelpMin', 'Leave empty to auto-assign. Must be >= {{min}} if specified.', { min: minGid })}
                         />
                     )}
                 </Box>
@@ -196,7 +200,7 @@ const AddHostGroupModal: React.FC<AddHostGroupModalProps> = ({
                     onClick={handleSubmit}
                     variant="contained"
                     color="primary"
-                    disabled={submitting || !groupName.trim() || (!isWindows && gid !== '' && (Number.isNaN(Number(gid)) || Number(gid) < 1000))}
+                    disabled={submitting || !groupName.trim() || (!isWindows && gidInvalid)}
                 >
                     {submitting ? (
                         <CircularProgress size={20} color="inherit" />

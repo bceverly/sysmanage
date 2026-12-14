@@ -21,6 +21,10 @@ function Write-Log {
 
 Write-Log "=== Removing SysManage Server Service ==="
 
+# The restart watcher ("Restart SysManage now"): its helper goes away with
+# the package.
+schtasks.exe /Delete /F /TN "SysManageRestartHelper" 2>&1 | Out-File -FilePath $LogFile -Append
+
 try {
     $service = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
     

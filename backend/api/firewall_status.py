@@ -39,6 +39,7 @@ def _host_info_for_planner(host: models.Host) -> dict:
     return {
         "platform": host.platform,
         "platform_release": host.platform_release,
+        "os_details": getattr(host, "os_details", None),  # os_family resolver
         "platform_version": host.platform_version,
     }
 
@@ -84,18 +85,14 @@ class FirewallStatusResponse(BaseModel):
     last_updated: datetime
 
     @validator("id", "host_id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
         return value
 
     @validator("last_updated", pre=True)
-    def add_utc_timezone(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def add_utc_timezone(cls, value):  # pylint: disable=no-self-argument
         """Add UTC timezone to naive datetime."""
         if isinstance(value, datetime) and value.tzinfo is None:
             return value.replace(tzinfo=timezone.utc)

@@ -1,0 +1,654 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# build-targets.yaml -- the ONE declared list of every operating-system release
+# the server (sysmanage) and the agent (sysmanage-agent) are packaged for.
+#
+# scripts/check_os_freshness.py (make os-freshness, and the weekly
+# .github/workflows/os-freshness.yml) reads this file and compares it with:
+#
+#   * endoflife.date (https://endoflife.date/api/<eol_product>.json): a declared
+#     release past its end of life is an ERROR, a supported release the rule
+#     below says we must build for but nobody declares is an ERROR, and a
+#     declared release within warning_days of its end of life is a WARNING;
+#   * the CI workflow matrices in both repos and the docs' release lists
+#     (`sources:` and `docs:` below): any disagreement is an ERROR;
+#   * the live build services (Fedora Copr, Launchpad, openSUSE Build Service):
+#     a chroot / processor / repository that differs from `targets:` is an ERROR.
+#
+# When the audit fails, it prints numbered fix steps.  Change this file in the
+# same commit as the workflow, docs or build-service change it describes.
+#
+# ---------------------------------------------------------------------------
+# Rules (operating_systems.<id>.rule):
+#   all_supported            every non-EOL release must be built
+#   lts                      every non-EOL LTS release must be built; interim
+#                            releases are optional (checked for EOL if declared)
+#   newest (count: N)        the N newest releases must be built, and a release
+#                            that falls out of the N newest is out of support
+#   newest_point_per_major   the newest point release of every supported major
+#                            branch must be built (FreeBSD: 14.x and 15.x)
+#   pinned                   a base we build on (snap core, Flatpak runtime,
+#                            builder image): only its own end of life is checked
+#   rolling                  no release numbers (Arch, Tumbleweed, Windows)
+#
+# An operating system endoflife.date does not track (openEuler, Azure Linux)
+# has no eol_product; its releases are declared by hand under `cycles:` in
+# endoflife.date's own shape (cycle, releaseDate, eol: a date, or false when
+# none is announced), with `source:` naming where a person checks them.
+#
+# The "must be built" check runs per product (server / agent) and per
+# operating system, over every channel of that product that already targets the
+# operating system.  Channels marked `pinned: true` take part only in the end of
+# life checks.
+#
+# Targets: a list of native names, or a map of native name -> processor list,
+# or native name -> {archs: [...], covers: ["<os> <release>", ...]}.  A native
+# name is what the channel calls the release: a Launchpad series (jammy), a
+# Copr chroot (fedora-44), an OBS repository (16.0), a matrix value (3.22).
+# `names` maps each operating system to its native-name template ({cycle} is
+# the endoflife.date release, {codename} the first word of its codename);
+# a single-OS channel can say `os:` instead.
+#
+# Processors: per target (Copr / OBS / mirror maps), or `processors:` /
+# `archs:` for the whole channel (Launchpad, APT, the workflow channels).  The
+# names are each channel's own (amd64, arm64, ppc64el / x86_64, aarch64,
+# ppc64le); the parity check reads them as one set.
+#
+# Parity (ROADMAP 28.25): the server and the agent must be built for the same
+# (operating system, release, processor) set, over the union of each
+# product's channels.  A difference is allowed only when `differences:` (at
+# the end of this file) lists it with its reason; an entry nothing matches any
+# more is a warning.
+#
+# Sources: {repo: server|agent, file: <path, default the build-and-release
+# workflow>, job: <job>, key: <matrix key>, where: {<include key>: <value>},
+# compare: major} reads a workflow matrix; {repo, file, key} with no job reads a
+# top-level key of a YAML file (snapcraft.yaml base, Flatpak runtime-version).
+# ---------------------------------------------------------------------------
+
+warning_days: 60
+
+operating_systems:
+  ubuntu:
+    name: Ubuntu
+    eol_product: ubuntu
+    rule: lts
+  debian:
+    name: Debian
+    eol_product: debian
+    rule: all_supported
+  fedora:
+    name: Fedora
+    eol_product: fedora
+    rule: all_supported
+  rhel:
+    name: RHEL family (EPEL)
+    eol_product: rhel
+    rule: all_supported
+  centos-stream:
+    name: CentOS Stream
+    eol_product: centos-stream
+    rule: all_supported
+  amazon-linux:
+    name: Amazon Linux
+    eol_product: amazon-linux
+    rule: all_supported
+  opensuse:
+    name: openSUSE Leap
+    eol_product: opensuse
+    rule: all_supported
+  sles:
+    name: SUSE Linux Enterprise Server
+    eol_product: sles
+    rule: all_supported
+  alpine:
+    name: Alpine Linux
+    eol_product: alpine-linux
+    rule: all_supported
+  freebsd:
+    name: FreeBSD
+    eol_product: freebsd
+    rule: newest_point_per_major
+    # endoflife.date lists both branches (15) and point releases (15.1);
+    # packages are built on point-release VMs.
+    cycle_pattern: '^\d+\.\d+$'
+  openbsd:
+    name: OpenBSD
+    eol_product: openbsd
+    rule: newest
+    count: 2
+  netbsd:
+    name: NetBSD
+    eol_product: netbsd
+    rule: all_supported
+  macos:
+    name: macOS
+    eol_product: macos
+    rule: all_supported
+  freedesktop:
+    name: Freedesktop runtime (Flatpak)
+    eol_product: freedesktop-sdk
+    rule: pinned
+  opensuse-tumbleweed:
+    name: openSUSE Tumbleweed
+    rule: rolling
+  arch:
+    name: Arch Linux
+    rule: rolling
+  windows:
+    name: Windows
+    rule: rolling
+  # Not on endoflife.date (checked 2026-12-14): releases declared by hand.
+  # The LTS lifecycle is published only as a JavaScript page; openEuler 24.03
+  # LTS is maintained through its service packs (SP4, 2026-07) and the next
+  # LTS is not expected before 2028.  Set eol when openEuler announces it.
+  openeuler:
+    name: openEuler
+    rule: all_supported
+    source: https://www.openeuler.org/en/other/lifecycle/
+    cycles:
+      - {cycle: "24.03", lts: true, releaseDate: "2024-06-06", eol: false}
+  # Azure Linux 3.0 (GA 2024-08); Microsoft has announced no end date yet.
+  azure-linux:
+    name: Azure Linux
+    rule: all_supported
+    source: https://learn.microsoft.com/azure/azure-linux/support-cycle
+    cycles:
+      - {cycle: "3.0", releaseDate: "2024-08-28", eol: false}
+
+channels:
+  # ---------------------------------------------------------------- Launchpad
+  - id: server-launchpad
+    product: server
+    kind: launchpad
+    title: Launchpad PPA ppa:bceverly/sysmanage
+    owner: bceverly
+    ppa: sysmanage
+    os: ubuntu
+    names: {ubuntu: "{codename}"}
+    processors: [amd64, arm64, riscv64, ppc64el, s390x]
+    targets: [jammy, noble, resolute]
+    sources:
+      - {repo: server, job: deploy-launchpad, key: release}
+
+  - id: agent-launchpad
+    product: agent
+    kind: launchpad
+    title: Launchpad PPA ppa:bceverly/sysmanage-agent
+    owner: bceverly
+    ppa: sysmanage-agent
+    os: ubuntu
+    names: {ubuntu: "{codename}"}
+    processors: [amd64, arm64, riscv64, ppc64el, s390x]
+    targets: [jammy, noble, resolute]
+    sources:
+      - {repo: agent, job: deploy-launchpad, key: release}
+
+  # ------------------------------------------- SysManage APT repository (Debian)
+  # One "stable" suite on repo.sysmanage.org serves every Debian release; the
+  # .debs are built once (on Ubuntu 22.04).  Declaring a release here means we
+  # install-test and promise it.
+  - id: server-apt
+    product: server
+    kind: apt
+    title: SysManage APT repository (server/deb, suite stable)
+    os: debian
+    # The server .deb is "all"; these are the processors sysmanage-nginx is
+    # built for and the index serves on Debian.  riscv64 is an official
+    # Debian port from 13 on (none for 12); the index has served riscv64
+    # since sysmanage-nginx was built for it (Ubuntu 22.04 base, glibc 2.35).
+    targets:
+      "12": [amd64, arm64, ppc64el, s390x]
+      "13": [amd64, arm64, ppc64el, s390x, riscv64]
+    add_steps:
+      - "Install-test the server .deb from https://repo.sysmanage.org/server/deb (suite stable) on Debian {cycle}; the one suite serves every Debian release, so no build change is needed unless the install fails."
+    remove_steps:
+      - "Nothing to unbuild: the stable suite keeps working on Debian {cycle}; we only stop promising it."
+
+  - id: agent-apt
+    product: agent
+    kind: apt
+    title: SysManage APT repository (agent/deb, suite stable)
+    os: debian
+    # riscv64: the emulated .deb (build-ubuntu-emulated), Debian 13 only.
+    targets:
+      "12": [amd64, arm64, ppc64el, s390x]
+      "13": [amd64, arm64, ppc64el, s390x, riscv64]
+    add_steps:
+      - "Install-test the agent .deb from https://repo.sysmanage.org/agent/deb (suite stable) on Debian {cycle}; the one suite serves every Debian release, so no build change is needed unless the install fails."
+    remove_steps:
+      - "Nothing to unbuild: the stable suite keeps working on Debian {cycle}; we only stop promising it."
+
+  # -------------------------------------------------------------- Fedora Copr
+  # Bryan's chroot list, 2026-12-14.  Copr's chroots are set in its web UI, not
+  # in any workflow, so the live Copr API is the only other copy.
+  - id: server-copr
+    product: server
+    kind: copr
+    title: Fedora Copr bceverly/sysmanage
+    owner: bceverly
+    project: sysmanage
+    names:
+      fedora: "fedora-{cycle}"
+      rhel: "epel-{cycle}"
+      centos-stream: "centos-stream-{cycle}"
+      amazon-linux: "amazonlinux-{cycle}"
+    targets:
+      centos-stream-9: [x86_64, aarch64, ppc64le, s390x]
+      centos-stream-10: [x86_64, aarch64, ppc64le, s390x]
+      epel-8: [x86_64, aarch64, ppc64le, s390x]
+      epel-9: [x86_64, aarch64, ppc64le, s390x]
+      epel-10: [x86_64, aarch64, ppc64le, s390x]
+      amazonlinux-2023: [x86_64, aarch64]
+      fedora-44: [x86_64, aarch64, ppc64le, s390x, riscv64]
+      fedora-45: [x86_64, aarch64, ppc64le, s390x, riscv64]
+
+  - id: agent-copr
+    product: agent
+    kind: copr
+    title: Fedora Copr bceverly/sysmanage-agent
+    owner: bceverly
+    project: sysmanage-agent
+    names:
+      fedora: "fedora-{cycle}"
+      rhel: "epel-{cycle}"
+      centos-stream: "centos-stream-{cycle}"
+      amazon-linux: "amazonlinux-{cycle}"
+    targets:
+      centos-stream-9: [x86_64, aarch64, ppc64le, s390x]
+      centos-stream-10: [x86_64, aarch64, ppc64le, s390x]
+      epel-8: [x86_64, aarch64, ppc64le, s390x]
+      epel-9: [x86_64, aarch64, ppc64le, s390x]
+      epel-10: [x86_64, aarch64, ppc64le, s390x]
+      amazonlinux-2023: [x86_64, aarch64]
+      fedora-44: [x86_64, aarch64, ppc64le, s390x, riscv64]
+      fedora-45: [x86_64, aarch64, ppc64le, s390x, riscv64]
+
+  # ------------------------------------------------- openSUSE Build Service
+  # One OBS project, home:bryaneverly, holds both packages; its repositories are
+  # set at project level.  TO BE CONFIRMED: no OBS credentials were available
+  # when this was written, so the list is what the public download mirror
+  # (download.opensuse.org/repositories/home:/bryaneverly/) publishes.  The
+  # "OBS will now build for" lines in both build-and-release workflows name
+  # this list.  Repository "15.7" is taken to be SLE 15 SP7, "16.0"/"16.1" to
+  # be Leap and SLES 16.x.  On 2026-12-14 the mirror held neither package in
+  # 15.7 / 16.0 / 16.1 (only restate) and only x86_64 in Tumbleweed: the
+  # builds fail or are disabled there (OBS login needed to see which).
+  - id: server-obs
+    product: server
+    kind: obs
+    title: openSUSE Build Service home:bryaneverly/sysmanage
+    project: home:bryaneverly
+    package: sysmanage
+    confirmed: false
+    names: {opensuse: "{cycle}", sles: "{cycle}"}
+    targets:
+      "15.7": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["sles 15.7"]}
+      "16.0": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["opensuse 16.0", "sles 16.0"]}
+      "16.1": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["opensuse 16.1", "sles 16.1"]}
+      openSUSE_Tumbleweed: {archs: [x86_64], covers: ["opensuse-tumbleweed rolling"]}
+      # openEuler 24.03 LTS (28.25): Bryan adds the repository in OBS's web
+      # UI under this name; the spec's non-SUSE branch builds it.
+      openEuler_24.03: {archs: [x86_64, aarch64], covers: ["openeuler 24.03"]}
+
+  - id: agent-obs
+    product: agent
+    kind: obs
+    title: openSUSE Build Service home:bryaneverly/sysmanage-agent
+    project: home:bryaneverly
+    package: sysmanage-agent
+    confirmed: false
+    names: {opensuse: "{cycle}", sles: "{cycle}"}
+    targets:
+      "15.7": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["sles 15.7"]}
+      "16.0": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["opensuse 16.0", "sles 16.0"]}
+      "16.1": {archs: [x86_64, aarch64, ppc64le, s390x], covers: ["opensuse 16.1", "sles 16.1"]}
+      openSUSE_Tumbleweed: {archs: [x86_64], covers: ["opensuse-tumbleweed rolling"]}
+      # openEuler 24.03 LTS (28.25): Bryan adds the repository in OBS's web
+      # UI under this name; the spec's non-SUSE branch builds it.
+      openEuler_24.03: {archs: [x86_64, aarch64], covers: ["openeuler 24.03"]}
+
+  # ------------------------------------- agent RPM repositories on the mirror
+  # Built by the agent workflow (jobs build-centos / build-opensuse) and copied
+  # into repo/agent/rpm/<dir> by its release job.  el8: approved 2026-12-14
+  # (AppStream python3.11 runs the helper; the package carries the pinned
+  # Python).  One openSUSE RPM serves Leap 16.0 and 16.1 (opensuse-leap/16).
+  - id: agent-mirror-rpm
+    product: agent
+    kind: mirror
+    title: repo.sysmanage.org agent RPM repositories (agent/rpm)
+    names: {rhel: "el{cycle}", opensuse: "opensuse-leap/{cycle}", sles: "sles/{cycle}"}
+    targets:
+      el8: {archs: [x86_64, aarch64], covers: ["rhel 8"]}
+      el9: {archs: [x86_64, aarch64], covers: ["rhel 9"]}
+      opensuse-leap/16: {archs: [x86_64], covers: ["opensuse 16.0", "opensuse 16.1"]}
+      sles/15: {archs: [x86_64], covers: ["sles 15.7"]}
+      opensuse-tumbleweed: {archs: [x86_64], covers: ["opensuse-tumbleweed rolling"]}
+      # Azure Linux 3.0 (28.25): build-centos's azl3 legs, repo/agent/rpm/azl3.
+      azl3: {archs: [x86_64, aarch64], covers: ["azure-linux 3.0"]}
+    add_steps:
+      - "Edit sysmanage-agent/.github/workflows/build-and-release.yml, job release: add a repo/agent/rpm/{native} tree (the mkdir, the 'RPM packages' copy step, the createrepo loop and the repomd.xml checks), or rely on the Copr / OBS channel instead and say so in this file."
+    remove_steps:
+      - "Edit sysmanage-agent/.github/workflows/build-and-release.yml, job release: remove the repo/agent/rpm/{native} tree (the mkdir, the 'RPM packages' copy step, the createrepo loop and the repomd.xml checks), and repoint anything that still installs from it."
+
+  # ------------------------------------ server RPM files on the mirror
+  # Built by the server workflow (job build-el9-rpm, both processors since
+  # 2026-12-14) and copied into repo/server/rpm/centos/<version> by its
+  # release job.
+  - id: server-mirror-rpm
+    product: server
+    kind: mirror
+    title: repo.sysmanage.org server RPM files (server/rpm/centos)
+    names: {rhel: "el{cycle}"}
+    targets:
+      el9: {archs: [x86_64, aarch64], covers: ["rhel 9"]}
+      # Azure Linux 3.0 (28.25): build-el9-rpm's azl3 legs, copied into
+      # repo/server/rpm/azurelinux/<version>.
+      azl3: {archs: [x86_64, aarch64], covers: ["azure-linux 3.0"]}
+    add_steps:
+      - "Edit sysmanage/.github/workflows/build-and-release.yml: add a build job for {native} (as build-el9-rpm), or rely on the Copr channel instead and say so in this file."
+    remove_steps:
+      - "Edit sysmanage/.github/workflows/build-and-release.yml: remove the {native} build job and its artifact from the release job."
+
+  # ------------------------------------------------------------ Alpine Linux
+  - id: server-alpine
+    product: server
+    kind: workflow
+    title: Alpine .apk downloads (server)
+    os: alpine
+    # ppc64le, s390x, riscv64 (28.25): built under QEMU, continue-on-error.
+    archs: [x86_64, aarch64, ppc64le, s390x, riscv64]
+    targets: ["3.22", "3.23", "3.24", "3.25"]
+    sources:
+      - {repo: server, job: build-alpine, key: alpine-version}
+
+  - id: agent-alpine
+    product: agent
+    kind: workflow
+    title: Alpine .apk downloads (agent)
+    os: alpine
+    # ppc64le, s390x, riscv64 (28.25): built under QEMU, continue-on-error.
+    archs: [x86_64, aarch64, ppc64le, s390x, riscv64]
+    targets: ["3.22", "3.23", "3.24", "3.25"]
+    sources:
+      - {repo: agent, job: build-alpine, key: alpine-version}
+
+  # ----------------------------------------------------------------- FreeBSD
+  - id: server-freebsd
+    product: server
+    kind: workflow
+    title: FreeBSD .pkg downloads (server)
+    os: freebsd
+    # aarch64 (Tier 1), riscv64 and powerpc64le (Tier 2), 28.25: the
+    # bsd-runtime legs with vm: vmactions, built under QEMU in CI and
+    # allowed to fail (a missing processor never holds back a release; the
+    # release job's "BSD processors" step names it).
+    archs: [amd64, aarch64, riscv64, powerpc64le]
+    targets: ["14.5", "15.1"]
+    sources:
+      - {repo: server, job: bsd-runtime, key: release, where: {os: freebsd}}
+      - {repo: server, job: build-freebsd-pkg, key: major, compare: major}
+
+  - id: agent-freebsd
+    product: agent
+    kind: workflow
+    title: FreeBSD .pkg downloads (agent)
+    os: freebsd
+    # aarch64 (Tier 1), riscv64 and powerpc64le (Tier 2), 28.25: the
+    # bsd-runtime legs with vm: vmactions, built under QEMU in CI and
+    # allowed to fail (a missing processor never holds back a release; the
+    # release job's "BSD processors" step names it).
+    archs: [amd64, aarch64, riscv64, powerpc64le]
+    targets: ["14.5", "15.1"]
+    sources:
+      - {repo: agent, job: bsd-runtime, key: release, where: {os: freebsd}}
+      - {repo: agent, job: build-freebsd, key: major, compare: major}
+
+  # ----------------------------------------------------------------- OpenBSD
+  - id: server-openbsd
+    product: server
+    kind: workflow
+    title: OpenBSD package downloads (server)
+    os: openbsd
+    # arm64 and riscv64 in CI (vmactions, QEMU); powerpc64 (big-endian
+    # POWER9) has no emulated CI image: built on lab hardware with
+    # installer/bsd-lab/openbsd-package.sh and uploaded by hand.
+    archs: [amd64, arm64, riscv64, powerpc64]
+    targets: ["7.9", "8.0"]
+    sources:
+      - {repo: server, job: build-openbsd-packages, key: openbsd-version}
+      - {repo: server, file: .github/workflows/build-openbsd-packages.yml, job: build-openbsd, key: openbsd-version}
+
+  - id: agent-openbsd
+    product: agent
+    kind: workflow
+    title: OpenBSD package downloads (agent)
+    os: openbsd
+    # arm64 and riscv64 in CI (vmactions, QEMU); powerpc64 (big-endian
+    # POWER9) has no emulated CI image: built on lab hardware with
+    # installer/bsd-lab/openbsd-package.sh and uploaded by hand.
+    archs: [amd64, arm64, riscv64, powerpc64]
+    targets: ["7.9", "8.0"]
+    sources:
+      - {repo: agent, job: build-openbsd-packages, key: openbsd-version}
+
+  # ------------------------------------------------------------------ NetBSD
+  # Targets are majors (the docs and pkgsrc speak of NetBSD 10); the build VM's
+  # point release (10.1, 11.0) is compared by major.
+  - id: server-netbsd
+    product: server
+    kind: workflow
+    title: NetBSD package downloads (server)
+    os: netbsd
+    # aarch64 (evbarm) on both; riscv64 from NetBSD 11.0, the first release
+    # with a supported 64-bit RISC-V port.  NetBSD ships no 64-bit PowerPC
+    # port (checked 2026-12-14: no powerpc64 / evbppc64 in NetBSD-11.0/).
+    targets:
+      "10": [amd64, aarch64]
+      "11": [amd64, aarch64, riscv64]
+    sources:
+      - {repo: server, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
+      - {repo: server, job: build-netbsd-pkg, key: major}
+
+  - id: agent-netbsd
+    product: agent
+    kind: workflow
+    title: NetBSD package downloads (agent)
+    os: netbsd
+    # aarch64 (evbarm) on both; riscv64 from NetBSD 11.0, the first release
+    # with a supported 64-bit RISC-V port.  NetBSD ships no 64-bit PowerPC
+    # port (checked 2026-12-14: no powerpc64 / evbppc64 in NetBSD-11.0/).
+    targets:
+      "10": [amd64, aarch64]
+      "11": [amd64, aarch64, riscv64]
+    sources:
+      - {repo: agent, job: bsd-runtime, key: release, where: {os: netbsd}, compare: major}
+
+  # ---------------------------------------------- sysmanage-nginx (server only)
+  # nginx with OpenSSL 3.5, built once per platform on a fixed base.  Pinned:
+  # only the base's own end of life is checked.
+  - id: server-nginx-freebsd
+    product: server
+    kind: workflow
+    title: sysmanage-nginx FreeBSD build
+    pinned: true
+    os: freebsd
+    targets: ["14.5"]
+    sources:
+      - {repo: server, job: build-sysmanage-nginx-bsd, key: release, where: {os: freebsd}}
+
+  - id: server-nginx-netbsd
+    product: server
+    kind: workflow
+    title: sysmanage-nginx NetBSD build
+    pinned: true
+    os: netbsd
+    targets: ["10"]
+    sources:
+      - {repo: server, job: build-sysmanage-nginx-bsd, key: release, where: {os: netbsd}, compare: major}
+
+  - id: server-nginx-openbsd
+    product: server
+    kind: workflow
+    title: sysmanage-nginx OpenBSD builds
+    pinned: true
+    os: openbsd
+    targets: ["7.9", "8.0"]
+    sources:
+      - {repo: server, job: build-sysmanage-nginx-openbsd, key: openbsd-version}
+
+  - id: server-nginx-linux-images
+    product: server
+    kind: workflow
+    title: sysmanage-nginx Linux builder images
+    pinned: true
+    names: {rhel: "almalinux:{cycle}", ubuntu: "ubuntu:{cycle}", alpine: "alpine:{cycle}"}
+    targets: ["almalinux:8", "ubuntu:22.04", "alpine:3.22"]
+    sources:
+      - {repo: server, job: build-sysmanage-nginx, key: image}
+
+  # ------------------------------------------------------------ snap / Flatpak
+  - id: server-snap
+    product: server
+    kind: pinned
+    title: Snap Store sysmanage (snap base)
+    pinned: true
+    targets:
+      core22: {archs: [amd64], covers: ["ubuntu 22.04"]}
+    sources:
+      - {repo: server, file: snapcraft.yaml, key: base}
+    remove_steps:
+      - "Edit sysmanage/snapcraft.yaml: move base: {native} to a newer core (core24 = Ubuntu 24.04) and rebuild with make snap."
+
+  - id: agent-snap
+    product: agent
+    kind: pinned
+    title: Snap Store sysmanage-agent (snap base)
+    pinned: true
+    targets:
+      core22: {archs: [amd64], covers: ["ubuntu 22.04"]}
+    sources:
+      - {repo: agent, file: installer/ubuntu-snap-strict/snapcraft.yaml, key: base}
+      - {repo: agent, file: installer/ubuntu-snap/snapcraft.yaml, key: base}
+    remove_steps:
+      - "Edit sysmanage-agent/installer/ubuntu-snap-strict/snapcraft.yaml and installer/ubuntu-snap/snapcraft.yaml: move base: {native} to a newer core (core24 = Ubuntu 24.04)."
+
+  - id: agent-flatpak
+    product: agent
+    kind: pinned
+    title: Flatpak org.sysmanage.Agent (runtime)
+    pinned: true
+    os: freedesktop
+    targets: ["25.08"]
+    sources:
+      - {repo: agent, file: installer/flatpak/org.sysmanage.Agent.yaml, key: runtime-version}
+    remove_steps:
+      - "Edit sysmanage-agent/installer/flatpak/org.sysmanage.Agent.yaml: move runtime-version '{native}' to a supported Freedesktop runtime and check its OpenSSL still does post-quantum key exchange."
+
+  # ------------------------------------------- macOS (one universal .pkg each)
+  - id: server-macos
+    product: server
+    kind: manual
+    title: macOS .pkg and Homebrew cask (server)
+    os: macos
+    archs: [x86_64, aarch64]
+    targets: ["15", "26", "27"]
+    add_steps:
+      - "Install-test the server .pkg (and brew install --cask bceverly/tap/sysmanage) on macOS {cycle}; the GitHub runner label is macos-{cycle} once GitHub offers it."
+    remove_steps:
+      - "Nothing to unbuild (one universal .pkg); we only stop promising macOS {cycle}."
+
+  - id: agent-macos
+    product: agent
+    kind: manual
+    title: macOS .pkg and Homebrew formula (agent)
+    os: macos
+    archs: [x86_64, aarch64]
+    targets: ["15", "26", "27"]
+    add_steps:
+      - "Install-test the agent .pkg (and brew install bceverly/tap/sysmanage-agent) on macOS {cycle}; the GitHub runner label is macos-{cycle} once GitHub offers it."
+    remove_steps:
+      - "Nothing to unbuild (one universal .pkg); we only stop promising macOS {cycle}."
+
+  # ---------------------------------------------- rolling: no release numbers
+  - id: server-windows
+    product: server
+    kind: manual
+    title: Windows MSI x64 / ARM64 and winget (server)
+    names: {windows: "{cycle}"}
+    targets:
+      current: {archs: [x64, arm64], covers: ["windows rolling"]}
+
+  - id: agent-windows
+    product: agent
+    kind: manual
+    title: Windows installers x64 / ARM64 and winget (agent)
+    names: {windows: "{cycle}"}
+    targets:
+      current: {archs: [x64, arm64], covers: ["windows rolling"]}
+
+  - id: server-aur
+    product: server
+    kind: manual
+    title: AUR sysmanage
+    names: {arch: "{cycle}"}
+    targets:
+      rolling: {archs: [x86_64], covers: ["arch rolling"]}
+
+  - id: agent-aur
+    product: agent
+    kind: manual
+    title: AUR sysmanage-agent
+    names: {arch: "{cycle}"}
+    targets:
+      rolling: {archs: [x86_64], covers: ["arch rolling"]}
+
+# The docs' release lists, compared with the union of each product's targets.
+# downloads.yaml: products -> <product> -> families -> <family> -> rows[].release
+# capabilities.yaml: releases -> <family id> -> releases (one text for both
+# products).  Rows with no digits ("Tumbleweed", "Current releases") are
+# skipped.  compare: major compares major numbers ("14" vs 14.4 / 15.0).
+docs:
+  downloads: data/downloads.yaml
+  capabilities: data/capabilities.yaml
+  families:
+    ubuntu: {os: ubuntu}
+    debian: {os: debian}
+    rhel: {os: rhel}
+    fedora: {prefixes: {"Fedora ": fedora, "Amazon Linux ": amazon-linux}}
+    opensuse: {prefixes: {"Leap ": opensuse}}
+    sles: {os: sles, compare: major}
+    alpine: {os: alpine}
+    freebsd: {os: freebsd, compare: major}
+    openbsd: {os: openbsd}
+    netbsd: {os: netbsd, compare: major}
+    openeuler: {os: openeuler}
+    azurelinux: {os: azure-linux}
+
+# ---------------------------------------------------------------------------
+# Server / agent differences kept on purpose (ROADMAP 28.25).  The parity check
+# (scripts/os_freshness_parity.py) refuses any other.  An entry is either
+#   {channels: [<id>...], reason: ...}   leave whole channels out of the
+#                                        comparison (no counterpart by design)
+# or
+#   {product: server|agent, os: <id>, releases: [...], processors: [...],
+#    reason: ...}                        allow that product's extra releases /
+#                                        processors (omit a list: all of them)
+# Every entry needs a reason; one that no longer matches anything is a warning.
+differences:
+  - channels: [agent-flatpak]
+    reason: >-
+      The Flatpak is an agent reporting-only build (the sandbox cannot manage
+      the host); there is no server equivalent.  The agent snap: only the
+      strict (reporting-only) snap is published, to the edge channel, amd64
+      on core22; the classic agent snap is built from installer/ubuntu-snap
+      but never uploaded (ROADMAP 28.25).  The server snap shares the base
+      and processor, so the platform matches; the gap is in scope.
+  - channels: [server-nginx-freebsd, server-nginx-netbsd, server-nginx-openbsd, server-nginx-linux-images]
+    reason: >-
+      sysmanage-nginx (nginx with OpenSSL 3.5 for post-quantum TLS) is a server
+      package built on fixed bases; the agent has no web server and needs no
+      counterpart.  The releases its packages serve are the server's own
+      channels above.

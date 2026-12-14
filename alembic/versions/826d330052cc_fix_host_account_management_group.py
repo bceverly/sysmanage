@@ -53,6 +53,7 @@ def upgrade() -> None:
 
     # Check if the correct group already exists (idempotency)
     result = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             f"SELECT COUNT(*) FROM security_role_groups "
             f"WHERE id = '{HOST_ACCOUNT_GROUP_ID}'{uuid_cast}"
@@ -62,6 +63,7 @@ def upgrade() -> None:
 
     if not group_exists:
         # Create the Host Account Management security role group
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_role_groups (id, name, description)
             VALUES (
@@ -73,6 +75,7 @@ def upgrade() -> None:
 
     # Update the roles to point to the correct group
     role_ids_str = ", ".join([f"'{rid}'{uuid_cast}" for rid in HOST_ACCOUNT_ROLE_IDS])
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         UPDATE security_roles
         SET group_id = '{HOST_ACCOUNT_GROUP_ID}'{uuid_cast}
@@ -88,6 +91,7 @@ def downgrade() -> None:
 
     # Move roles back to the Settings group
     role_ids_str = ", ".join([f"'{rid}'{uuid_cast}" for rid in HOST_ACCOUNT_ROLE_IDS])
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         UPDATE security_roles
         SET group_id = '{OLD_GROUP_ID}'{uuid_cast}
@@ -95,6 +99,7 @@ def downgrade() -> None:
         """)
 
     # Remove the Host Account Management security role group
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_role_groups
         WHERE id = '{HOST_ACCOUNT_GROUP_ID}'{uuid_cast}

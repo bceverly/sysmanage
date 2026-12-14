@@ -13,7 +13,7 @@ from cryptography.x509.oid import NameOID
 
 
 def ca_pem() -> str:
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = ec.generate_private_key(ec.SECP384R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Site CA")])
     now = datetime.now(timezone.utc)
     cert = (

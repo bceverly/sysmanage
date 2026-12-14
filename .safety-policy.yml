@@ -26,6 +26,10 @@ scanning-settings:
     # already pin the requirements; venv-resolved versions are downstream.
     - ".venv"
     - "venv"
+    # The scanner tool venvs (.venv-safety, .venv-semgrep) hold the tools'
+    # own dependencies, not ours; the dependency gate audits .venv.
+    - ".venv-safety"
+    - ".venv-semgrep"
     # Build artifacts + caches.  ``build-temp`` is a packaging staging dir that
     # holds a STALE COPY of requirements.txt (e.g. build-temp/sysmanage-3.0.0.7/)
     # -- scanning it double-reports against pre-fix pins, so exclude it.

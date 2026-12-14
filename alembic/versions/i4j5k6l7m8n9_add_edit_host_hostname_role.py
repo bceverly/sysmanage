@@ -30,6 +30,7 @@ def upgrade() -> None:
     # Add the Edit Host Hostname role to the Host Management group
     # Host Management group ID: 00000000-0000-0000-0000-000000000002
     # Next available role ID: 10000000-0000-0000-0000-000000000093
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id)
         SELECT
@@ -51,6 +52,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the Edit Host Hostname role
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles
         WHERE id = '10000000-0000-0000-0000-000000000093'{uuid_cast}

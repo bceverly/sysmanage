@@ -70,7 +70,7 @@ case "$OS" in
 		CC_OPT="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE"
 		LD_OPT="-pie -Wl,-z,relro -Wl,-z,now"
 		# Only the C library (glibc's split-out parts, or musl).
-		ALLOWED="libc.so.6 libpthread.so.0 libdl.so.2 libm.so.6 librt.so.1 ld-linux-x86-64.so.2 ld-linux-aarch64.so.1 ld-linux-riscv64-lp64d.so.1 libc.musl-x86_64.so.1 libc.musl-aarch64.so.1 libc.musl-riscv64.so.1" ;;
+		ALLOWED="libc.so.6 libpthread.so.0 libdl.so.2 libm.so.6 librt.so.1 ld-linux-x86-64.so.2 ld-linux-aarch64.so.1 ld-linux-riscv64-lp64d.so.1 ld64.so.2 ld64.so.1 libc.musl-x86_64.so.1 libc.musl-aarch64.so.1 libc.musl-riscv64.so.1 libc.musl-ppc64le.so.1 libc.musl-s390x.so.1" ;;
 	FreeBSD)
 		PREFIX=${NGINX_PREFIX:-/usr/local/lib/sysmanage-nginx}
 		STATE=${NGINX_STATE:-/var/db/sysmanage-nginx}

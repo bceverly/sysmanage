@@ -23,6 +23,8 @@ from backend.licensing.license_service import license_service
 from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.db import get_db
+from backend.services import server_restart
+from backend.services.audit_service import ActionType, AuditService, EntityType
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.api.license_management")
@@ -92,7 +94,7 @@ def get_license_info(current_user: str = Depends(get_current_user)):
     )
 
 
-def _require_admin(current_user: str) -> None:
+def _require_admin(current_user: str, denied: Optional[str] = None) -> None:
     """401 / 403 unless ``current_user`` is an administrator."""
     session_local = sessionmaker(
         autocommit=False, autoflush=False, bind=db_module.get_engine()
@@ -109,7 +111,8 @@ def _require_admin(current_user: str) -> None:
         if not user.is_admin:
             raise HTTPException(
                 status_code=403,
-                detail=_("Administrator privileges required to install license"),
+                detail=denied
+                or _("Administrator privileges required to install license"),
             )
 
 
@@ -205,6 +208,13 @@ class ModuleCompatibilityResponse(BaseModel):
     # Administrators only (empty for everyone else): engines downloaded after
     # startup, which only a restart of SysManage loads (ROADMAP 28.15).
     restart_pending: List[EngineRestartEntry] = Field(default_factory=list)
+    # Administrators only (False / "" for everyone else): whether this host
+    # has the restart helper a package installs (the "Restart SysManage now"
+    # button works), whether a restart request is already waiting for it, and
+    # the command to run by hand when there is no helper.
+    restart_helper_available: bool = False
+    restart_requested: bool = False
+    restart_command: str = ""
 
 
 def _is_admin(session, current_user: str) -> bool:
@@ -240,7 +250,8 @@ def get_module_compatibility(
 
     with sessionmaker(bind=db_module.get_engine())() as session:
         incompatibilities = refresh_incompatibilities(session)
-        restart = pending_restart() if _is_admin(session, current_user) else []
+        admin = _is_admin(session, current_user)
+    restart = pending_restart() if admin else []
 
     entries = [
         ModuleCompatibilityEntry(
@@ -272,4 +283,87 @@ def get_module_compatibility(
             )
             for item in restart
         ],
+        restart_helper_available=admin and server_restart.helper_installed(),
+        restart_requested=admin and server_restart.request_pending(),
+        restart_command=server_restart.restart_command() if admin else "",
+    )
+
+
+# =============================================================================
+# RESTART SYSMANAGE (ENGINE-UPDATE BANNER)
+# =============================================================================
+
+
+class ServerRestartResponse(BaseModel):
+    """A restart request handed to the host's restart helper."""
+
+    request_id: str
+    message: str
+
+
+def _request_restart(current_user: str, db: Session) -> str:
+    """Admin check, the request file, then the audit entry (thread pool)."""
+    _require_admin(
+        current_user, _("Administrator privileges required to restart SysManage")
+    )
+    try:
+        request_id = server_restart.write_request(current_user)
+    except server_restart.RestartHelperMissing as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=_(
+                "This server has no restart helper installed. Restart SysManage "
+                "on the server with: %(command)s"
+            )
+            % {"command": server_restart.restart_command()},
+        ) from exc
+    except server_restart.RestartAlreadyPending as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=_("A restart of SysManage has already been requested."),
+        ) from exc
+    except OSError as exc:
+        logger.error("Could not write the restart request: %s", exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=_("Could not request the restart: %(error)s") % {"error": str(exc)},
+        ) from exc
+    logger.warning(
+        "Restart of SysManage requested by %s (request %s)", current_user, request_id
+    )
+    user = db.query(models.User).filter(models.User.userid == current_user).first()
+    AuditService.log(
+        db=db,
+        user_id=getattr(user, "id", None),
+        username=current_user,
+        action_type=ActionType.EXECUTE,
+        entity_type=EntityType.SETTING,
+        entity_name="SysManage server",
+        description="Requested a restart of SysManage to load downloaded engine updates",
+        details={"request_id": request_id},
+    )
+    return request_id
+
+
+@router.post(
+    "/license/restart-server",
+    response_model=ServerRestartResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def request_server_restart(
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    """
+    Ask the host to restart SysManage (administrators only).
+
+    The server does not restart itself: it writes a request file that the
+    root-side restart helper installed by the package picks up
+    (backend/services/server_restart.py).  409 when no helper is installed
+    or a request is already waiting.
+    """
+    request_id = await run_in_threadpool(_request_restart, current_user, db)
+    return ServerRestartResponse(
+        request_id=request_id,
+        message=_("SysManage will restart within about a minute."),
     )

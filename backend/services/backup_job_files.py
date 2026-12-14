@@ -11,7 +11,7 @@ accepted some job files" for "it has these":
 * the first capture after a pool host's key was made started before the
   encrypted repository's job files reached the host and before the storage
   host had prepared that repository: it failed (404, a critical alert), and
-  over NFS the same race could write the first backup in the clear;
+  a plain repository could have taken the first backup in the clear;
 * "Back up now" right after encryption was turned on ran the OLD job files:
   138 MB unencrypted into the old repository, which the catalog recorded as
   the new, encrypted one.
@@ -64,7 +64,7 @@ def _storage_can_be_told(storage: Optional[models.Host]) -> bool:
 
 def _storage_behind(db: Session, policy, target) -> bool:
     """The storage host, which can be told, has not accepted the current job
-    files: its grants and export for the repository are in them.  One that
+    files: its grants for the repository are in them.  One that
     cannot be told now (offline) holds nothing back, as before."""
     if target is None or jobs.is_self(policy, target):
         return False
@@ -86,10 +86,7 @@ def capture_hold(db: Session, policy, target=None) -> Optional[str]:
 
 def run_record(policy, action: str, record: Optional[Dict[str, Any]]):
     """What a run keeps (never sent) about the job files it was queued
-    under: a prepare's address, a capture's repository and encryption, a
-    prune's keep rules."""
-    if action == jobs.PREPARE:
-        return dict(record or {}, client_address=policy.storage_client_address)
+    under: a capture's repository and encryption, a prune's keep rules."""
     if action == CAPTURE:
         return dict(
             record or {},

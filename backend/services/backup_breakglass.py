@@ -103,7 +103,7 @@ Restoring with the SysManage server down
        tar -xf keys.tar
 
 2. On the storage host (or any machine that can read the host's repository,
-   for example over its NFS export), with restate 2.2 or later installed.
+   for example a copy of it), with restate 2.2 or later installed.
    The repository path for each host is in manifest.json
    ("storage_repository").  List its snapshots (the keys let restate read
    each snapshot's summary; without them it lists the names only):

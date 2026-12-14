@@ -16,8 +16,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.i18n import _
 from backend.persistence import pool_watch
-
 from backend.services.agent_capability_service import UnsupportedCapabilityError
+from backend.services.platform_refusal import PlatformRefusal
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.startup.exceptions")
@@ -92,6 +92,25 @@ def register_exception_handlers(app: FastAPI, origins: list):
         # Same manual CORS treatment as the other error handlers -- a browser
         # cannot read the explanation without it, which would turn a clear
         # "not supported on this agent" into an opaque network error.
+        _allow_origin(response, request.headers.get("origin"), origins)
+        return response
+
+    @app.exception_handler(PlatformRefusal)
+    async def platform_refusal_handler(request: Request, exc: PlatformRefusal):
+        """ROADMAP 28.16: the host's platform cannot carry out this change.
+
+        409 like the capability refusal above: the request is well-formed,
+        it conflicts with what this particular host is.  ``reason`` is a
+        stable code the UI keys its label on; ``detail`` is translated.
+        """
+        logger.info(
+            "Refused %s %s: %s (%s)",
+            request.method,
+            request.url.path,
+            exc.reason,
+            exc.platform or "unknown platform",
+        )
+        response = JSONResponse(status_code=409, content=exc.to_dict())
         _allow_origin(response, request.headers.get("origin"), origins)
         return response
 

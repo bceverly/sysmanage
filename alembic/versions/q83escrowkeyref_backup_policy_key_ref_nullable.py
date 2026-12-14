@@ -57,6 +57,7 @@ def downgrade() -> None:
         return
     # Fixed module constants, no input: not an injection.
     query = f"SELECT COUNT(*) FROM {_TABLE} WHERE {_COLUMN} IS NULL"  # nosec B608
+    # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     unreferenced = op.get_bind().execute(sa.text(query)).scalar()
     if unreferenced:
         return  # escrow-keyed rows would break the constraint: leave it nullable

@@ -10,10 +10,13 @@ name: Build OpenBSD Packages
 #      built in an OpenBSD VM (so it excludes the C/Rust deps that come from
 #      ports).  This distfile is what the release publishes to R2 and what the
 #      port fetches.
-#   2. build-openbsd (matrix 7.9/8.0) -- stage the port with that distfile +
-#      distinfo and build the pre-built .tgz FULLY OFFLINE (no pip/npm/compiler
-#      at port-build time).  Per-version because the .tgz records
-#      version-specific dependency-package pins.
+#   2. build-openbsd (matrix 7.9/8.0 x amd64/arm64/riscv64) -- stage the port
+#      with that distfile + distinfo and build the pre-built .tgz offline (the
+#      one compile is psycopg-c, from source in the distfile), with
+#      installer/bsd-lab/openbsd-package.sh.  Per-version because the .tgz
+#      records version-specific dependency-package pins; per processor
+#      (ROADMAP 28.25) because psycopg-c is compiled.  powerpc64 has no
+#      vmactions image: run that script on lab hardware.
 #
 # workflow_dispatch only, so a slow/flaky emulated VM build never blocks a
 # release.  The matching release tag's source is used for the backend/frontend.
@@ -44,6 +47,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
@@ -145,9 +150,10 @@ jobs:
           if-no-files-found: error
 
   build-openbsd:
-    name: Build OpenBSD ${{ matrix.openbsd-version }} Package
+    name: Build OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} Package
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # arm64 / riscv64 run under QEMU emulation: far slower than amd64.
+    timeout-minutes: ${{ matrix.arch == 'amd64' && 120 || 355 }}
     needs: build-libs
 
     strategy:
@@ -155,10 +161,18 @@ jobs:
       matrix:
         # OpenBSD supports only the latest two releases; 7.8 is EOL since 8.0 (2026-10).
         openbsd-version: ['7.9', '8.0']
+        # arch: OpenBSD's name (the package file's suffix); vmarch: vmactions'.
+        arch: [amd64, arm64, riscv64]
+        include:
+          - {arch: amd64, vmarch: ''}
+          - {arch: arm64, vmarch: aarch64}
+          - {arch: riscv64, vmarch: riscv64}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Download libs distfile + distinfo
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
@@ -166,92 +180,39 @@ jobs:
           name: sysmanage-openbsd-libs
           path: libs/
 
-      - name: Build on OpenBSD ${{ matrix.openbsd-version }}
+      - name: Build on OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }}
         uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3 # v1.4.9
         env:
           RELEASE_VERSION: ${{ github.event.inputs.version }}
+          OPENBSD_VERSION: ${{ matrix.openbsd-version }}
         with:
           release: ${{ matrix.openbsd-version }}
+          arch: ${{ matrix.vmarch }}
           usesh: true
           sync: rsync
-          envs: 'RELEASE_VERSION'
+          envs: 'RELEASE_VERSION OPENBSD_VERSION'
           run: |
             set -ex
-            OPENBSD_VERSION="${{ matrix.openbsd-version }}"
-            OPENBSD_VERSION_NODOT=$(echo "$OPENBSD_VERSION" | tr -d '.')
-            VERSION="${RELEASE_VERSION#v}"
-            # Dep ports come as binaries (recorded as @depend in the .tgz).
-            export FETCH_PACKAGES=
-
-            # 7.x release ports tree.
-            # Mirrors in order: cdn.openbsd.org (the project's Fastly mirror)
-            # first, ftp.openbsd.org as the fallback.  ftp.openbsd.org refused
-            # every connection on 2026-12-03 and failed both OpenBSD release jobs
-            # ("ftp: connect: Connection refused"); cdn.openbsd.org served both.
-            rm -f /tmp/ports.tar.gz
-            for PORTS_HOST in cdn.openbsd.org ftp.openbsd.org; do
-              PORTS_URL="https://$PORTS_HOST/pub/OpenBSD/${OPENBSD_VERSION}/ports.tar.gz"
-              echo "Downloading ports from: $PORTS_URL"
-              ftp -4 -o /tmp/ports.tar.gz "$PORTS_URL" && break
-              rm -f /tmp/ports.tar.gz
-            done
-            if [ ! -s /tmp/ports.tar.gz ]; then
-              echo "ERROR: Failed to download ports.tar.gz from every mirror"
-              exit 1
-            fi
-            tar xzf /tmp/ports.tar.gz -C /usr && rm /tmp/ports.tar.gz
-
-            # Stage the port + the pre-built distinfo (do NOT regenerate it --
-            # end users get exactly this distinfo).
-            PORT_DIR=/usr/ports/mystuff/www/sysmanage
-            mkdir -p "$PORT_DIR"
-            cp "$GITHUB_WORKSPACE/installer/openbsd/Makefile" "$PORT_DIR/"
-            cp -r "$GITHUB_WORKSPACE/installer/openbsd/files" "$PORT_DIR/" 2>/dev/null || true
-            cp -r "$GITHUB_WORKSPACE/installer/openbsd/pkg" "$PORT_DIR/" 2>/dev/null || true
-            cp "$GITHUB_WORKSPACE/libs/distinfo" "$PORT_DIR/distinfo"
-            cd "$PORT_DIR"
-            sed -i "s/^V =.*/V = ${VERSION}/" Makefile
-            sed -i "s/^REVISION.*=.*/REVISION = 0/" Makefile
-
-            # Place the pre-built distfile in DISTDIR (the offline "fetch").
-            DISTDIR=$(make show=DISTDIR)
-            mkdir -p "$DISTDIR"
-            cp "$GITHUB_WORKSPACE/libs/sysmanage-${VERSION}-openbsd.tar.gz" "$DISTDIR/"
-
-            # Offline build: extract → fake → regenerate PLIST → package.
-            make checksum
-            make extract
-            make fake
-            make update-plist 2>&1 || echo "update-plist had warnings"
-            make package
-
-            # Guard: nothing should have compiled.  (No pip/npm here at all.)
-            PKG_FILE=$(find /usr/ports/packages /usr/packages -name "sysmanage-*.tgz" -type f 2>/dev/null | grep -v 'sysmanage-agent' | head -1)
-            if [ -z "$PKG_FILE" ]; then
-              echo "ERROR: package not found"; find /usr/ports/packages /usr/packages -type f 2>/dev/null || true; exit 1
-            fi
-            tar ztf "$PKG_FILE" > /tmp/pc.txt
-            grep -q 'share/sysmanage/frontend/index.html' /tmp/pc.txt || { echo "ERROR: no frontend"; exit 1; }
-            grep -q 'libexec/sysmanage/pip-packages/fastapi' /tmp/pc.txt || { echo "ERROR: no pip bundle"; exit 1; }
-            grep -q 'libexec/sysmanage/pip-packages/psycopg_c/pq' /tmp/pc.txt || { echo "ERROR: no compiled psycopg-c (the slow pure-Python driver would be used)"; exit 1; }
-            grep -q 'libexec/sysmanage/backend/main.py' /tmp/pc.txt || { echo "ERROR: no backend"; exit 1; }
-            cp "$PKG_FILE" "$GITHUB_WORKSPACE/sysmanage-${VERSION}-openbsd${OPENBSD_VERSION_NODOT}.tgz"
-            ls -la "$GITHUB_WORKSPACE"/*.tgz
+            cd "$GITHUB_WORKSPACE"
+            sh installer/bsd-lab/openbsd-package.sh "$RELEASE_VERSION" "$OPENBSD_VERSION" libs .
 
       - name: Generate SHA256 checksum
         env:
           RELEASE_VERSION: ${{ github.event.inputs.version }}
+          ARCH: ${{ matrix.arch }}
         run: |
           V="${RELEASE_VERSION#v}"
           NODOT=$(echo '${{ matrix.openbsd-version }}' | tr -d '.')
-          PKG="sysmanage-${V}-openbsd${NODOT}.tgz"
+          SUFFIX=""
+          [ "$ARCH" = amd64 ] || SUFFIX="-$ARCH"
+          PKG="sysmanage-${V}-openbsd${NODOT}${SUFFIX}.tgz"
           sha256sum "$PKG" > "${PKG}.sha256"
           cat "${PKG}.sha256"
 
-      - name: Upload OpenBSD ${{ matrix.openbsd-version }} package
+      - name: Upload OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} package
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: sysmanage-openbsd-${{ matrix.openbsd-version }}-pkg
+          name: sysmanage-openbsd-${{ matrix.openbsd-version }}-${{ matrix.arch }}-pkg
           path: "*.tgz*"
           if-no-files-found: error
 

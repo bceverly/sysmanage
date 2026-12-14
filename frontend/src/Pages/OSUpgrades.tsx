@@ -24,6 +24,9 @@ import {
 } from '../Services/updates';
 import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
 import './css/Updates.css'; // Reuse the Updates.css styling
+import Alert from '@mui/material/Alert';
+import { apiErrorText } from '../utils/apiErrorText';
+import ReleaseUpgradeHosts from '../Components/ReleaseUpgradeHosts';
 
 
 interface UpdateStatus {
@@ -40,6 +43,8 @@ const OSUpgrades: React.FC = () => {
   const [selectedUpgrades, setSelectedUpgrades] = useState<Set<string>>(new Set());
   const [updateStatuses, setUpdateStatuses] = useState<Map<string, UpdateStatus>>(new Map());
   const [isLoading, setIsLoading] = useState(true);
+  // The server's refusal (28.16 G1): shown, not only logged.
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filters, setFilters] = useState({
     package_manager: ''
@@ -169,6 +174,7 @@ const OSUpgrades: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to execute OS upgrades:', error);
+      setSubmitError(apiErrorText(error, t('osUpgrades.submitFailed', 'The upgrades could not be sent')));
 
       // Set failed status for upgrades that failed to submit
       const failedStatuses = new Map(newStatuses);
@@ -237,6 +243,10 @@ const OSUpgrades: React.FC = () => {
         return t('osUpgrades.types.openbsd', 'OpenBSD System Upgrade');
       case 'freebsd-upgrade':
         return t('osUpgrades.types.freebsd', 'FreeBSD Version Upgrade');
+      case 'alpine-release':
+        return t('osUpgrades.types.alpine', 'Alpine Release Upgrade');
+      case 'netbsd-upgrade':
+        return t('osUpgrades.types.netbsd', 'NetBSD System Upgrade');
       default:
         return t('osUpgrades.types.generic', 'OS Upgrade');
     }
@@ -244,6 +254,9 @@ const OSUpgrades: React.FC = () => {
 
   return (
     <div className="updates">
+      {submitError && (
+        <Alert severity="error" onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>{submitError}</Alert>
+      )}
       <div className="updates__header">
         <h1 className="updates__title">{t('osUpgrades.title', 'Operating System Upgrades')}</h1>
         <div className="updates__refresh-section">
@@ -303,13 +316,16 @@ const OSUpgrades: React.FC = () => {
             onChange={(e) => handleFilterChange('package_manager', e.target.value)}
           >
             <option value="">{t('osUpgrades.filters.allTypes', 'All OS Types')}</option>
-            <option value="ubuntu-release">{t('osUpgrades.filters.ubuntu', 'Ubuntu/Debian')}</option>
+            {/* The keys a shipped agent reports (backend/api/updates/constants.py,
+                28.16 G24): ubuntu-release is Ubuntu only. */}
+            <option value="ubuntu-release">{t('osUpgrades.filters.ubuntuOnly', 'Ubuntu')}</option>
             <option value="fedora-release">{t('osUpgrades.filters.fedora', 'Fedora')}</option>
             <option value="opensuse-release">{t('osUpgrades.filters.opensuse', 'openSUSE')}</option>
             <option value="macos-upgrade">{t('osUpgrades.filters.macos', 'macOS')}</option>
             <option value="windows-upgrade">{t('osUpgrades.filters.windows', 'Windows')}</option>
             <option value="openbsd-upgrade">{t('osUpgrades.filters.openbsd', 'OpenBSD')}</option>
             <option value="freebsd-upgrade">{t('osUpgrades.filters.freebsd', 'FreeBSD')}</option>
+            <option value="alpine-release">{t('osUpgrades.filters.alpine', 'Alpine')}</option>
             <option value="netbsd-upgrade">{t('osUpgrades.filters.netbsd', 'NetBSD')}</option>
           </select>
         </div>
@@ -400,6 +416,9 @@ const OSUpgrades: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Every host, with the method its agent reports (28.16 G24). */}
+      <ReleaseUpgradeHosts />
     </div>
   );
 };

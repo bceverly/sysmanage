@@ -107,9 +107,7 @@ class CveRefreshSettingsResponse(BaseModel):
     updated_at: datetime
 
     @validator("id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID to string."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -131,9 +129,7 @@ class CveRefreshSettingsUpdate(BaseModel):
     nvd_api_key: Optional[str] = None
 
     @validator("refresh_interval_hours")
-    def validate_interval(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_interval(cls, value):  # pylint: disable=no-self-argument
         """Validate refresh interval."""
         if value is not None:
             if value < 1:
@@ -143,9 +139,7 @@ class CveRefreshSettingsUpdate(BaseModel):
         return value
 
     @validator("enabled_sources")
-    def validate_sources(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_sources(cls, value):  # pylint: disable=no-self-argument
         """Validate enabled sources."""
         if value is not None:
             for source in value:
@@ -178,9 +172,7 @@ class IngestionLogResponse(BaseModel):
     error_message: Optional[str] = None
 
     @validator("id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID to string."""
         if isinstance(value, uuid.UUID):
             return str(value)

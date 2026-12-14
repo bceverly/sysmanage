@@ -11,6 +11,7 @@
  */
 import type { TFunction } from 'i18next';
 
+import { sizingRequestFields } from './childHostSizing';
 import { isWindowsDistribution } from './hostDetailHelpers';
 import type { ChildHostFormData } from './hostDetailTypes';
 
@@ -41,7 +42,7 @@ const validateWindowsChildHost = (
 // Windows-only request fields, split out of buildCreateChildRequest for the
 // same reason.
 const addWindowsRequestFields = (
-    requestData: Record<string, string | boolean>,
+    requestData: Record<string, string | boolean | number>,
     formData: ChildHostFormData,
 ): void => {
     // Windows has no cloud image; the distribution is a dispatch token, and
@@ -121,8 +122,8 @@ export const validateChildHostForm = (
 export const buildCreateChildRequest = (
     formData: ChildHostFormData,
     computedFqdn: string,
-): Record<string, string | boolean> => {
-    const requestData: Record<string, string | boolean> = {
+): Record<string, string | boolean | number> => {
+    const requestData: Record<string, string | boolean | number> = {
         child_type: formData.childType,
         distribution: formData.distribution,
         hostname: computedFqdn, // Always send the computed FQDN
@@ -157,6 +158,9 @@ export const buildCreateChildRequest = (
     if (isWindowsDistribution(formData.distribution)) {
         addWindowsRequestFields(requestData, formData);
     }
+
+    // Sizing (ROADMAP 28.32): only what is filled in; the server validates it.
+    Object.assign(requestData, sizingRequestFields(formData));
 
     return requestData;
 };

@@ -43,6 +43,7 @@ def upgrade() -> None:
 
     for role_name, role_desc in audit_log_roles:
         role_id = str(uuid.uuid4())
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_roles (id, name, description, group_id)
             VALUES ('{role_id}', '{role_name}', '{role_desc}', '{security_group_id}')
@@ -60,6 +61,7 @@ def downgrade() -> None:
     ]
 
     for role_name in roles_to_delete:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             DELETE FROM security_roles
             WHERE name = '{role_name}'

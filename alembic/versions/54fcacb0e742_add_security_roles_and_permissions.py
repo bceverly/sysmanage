@@ -118,6 +118,7 @@ def upgrade() -> None:
     count = result.scalar()
 
     if count == 0:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_role_groups (id, name, description) VALUES
             ('00000000-0000-0000-0000-000000000001'{uuid_cast}, 'Host', 'Permissions related to host management'),
@@ -136,6 +137,7 @@ def upgrade() -> None:
     roles_count = result.scalar()
 
     if roles_count == 0:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_roles (id, name, description, group_id) VALUES
             -- Host group

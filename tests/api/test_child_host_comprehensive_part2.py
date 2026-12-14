@@ -676,9 +676,11 @@ class TestPydanticModels:
             password="wslpass",
         )
         assert request.child_type == "wsl"
-        assert request.memory == "2G"
-        assert request.cpus == 2
-        assert request.disk_size == "20G"
+        # ROADMAP 28.32: no sizing in the model; child_host_sizing fills in
+        # the per-distribution defaults where the hypervisor needs a value.
+        assert request.memory is None
+        assert request.cpus is None
+        assert request.disk_size is None
 
     def test_create_wsl_child_host_request_kvm(self):
         """Test CreateWslChildHostRequest for KVM."""

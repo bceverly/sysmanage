@@ -15,6 +15,9 @@ import time
 import pytest
 from selenium.common.exceptions import NoSuchElementException, TimeoutException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import Select
+
+from tests.ui.ui_stack import SEED_HOST_FQDN, SEED_PACKAGE
 
 
 def login_helper(selenium_page, test_user):
@@ -174,7 +177,7 @@ def test_updates_page_loads(selenium_page, test_user, ui_config, start_server):
             try:
                 selenium_page.driver.find_element(by, selector)
                 header_found = True
-                print(f"  [OK] Found Updates page header")
+                print("  [OK] Found Updates page header")
                 break
             except NoSuchElementException:
                 continue
@@ -314,250 +317,92 @@ def test_updates_grid_renders(selenium_page, test_user, ui_config, start_server)
         raise
 
 
-def test_updates_data_displays(selenium_page, test_user, ui_config, start_server):
-    """Test that package update data actually displays in the grid"""
-    browser_name = selenium_page.browser_name
-    print(
-        f"\n=== Testing Package Updates data display with Selenium ({browser_name}) ==="
+def _screenshot(selenium_page, name):
+    path = (
+        f"tests/ui/test-results/selenium_updates_{name}_failure_{int(time.time())}.png"
+    )
+    selenium_page.screenshot(path)
+    print(f"  [ERROR] Screenshot saved: {path}")
+
+
+def _open_updates(selenium_page, test_user):
+    login_helper(selenium_page, test_user)
+    selenium_page.goto("/updates")
+    selenium_page.wait_for_element_visible(By.CSS_SELECTOR, ".updates__content", 20)
+
+
+def _seed_item(selenium_page):
+    """The list item of the update the UI stack seeded."""
+    return selenium_page.wait_for_element_visible(
+        By.XPATH,
+        '//div[contains(concat(" ", @class, " "), " updates__item ")]'
+        f'[.//span[@class="updates__item-package" and text()="{SEED_PACKAGE}"]]',
+        timeout=20,
     )
 
+
+def test_updates_data_displays(selenium_page, test_user, ui_config, start_server):
+    """The seeded update shows in the list with its host and versions."""
+    browser_name = selenium_page.browser_name
+    print(f"\n=== Testing Package Updates data display ({browser_name}) ===")
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
-
-        # Navigate to Updates page
-        selenium_page.goto("/updates")
-        time.sleep(3)
-
-        # Look for update items in the list (uses custom card layout)
-        row_selectors = [
-            (By.CSS_SELECTOR, ".updates__item"),  # Primary: Custom update item cards
-            (By.CSS_SELECTOR, '[class*="updates__item"]'),
-            (By.CSS_SELECTOR, '[class*="ag-row"]'),
-            (By.CSS_SELECTOR, "tbody tr"),
-            (By.CSS_SELECTOR, '[role="row"]'),
-        ]
-
-        rows_found = False
-        row_elements = []
-        for by, selector in row_selectors:
-            try:
-                row_elements = selenium_page.driver.find_elements(by, selector)
-                # Filter out header rows if using role="row"
-                if by == (By.CSS_SELECTOR, '[role="row"]'):
-                    row_elements = [
-                        r
-                        for r in row_elements
-                        if "rowgroup" not in r.get_attribute("class")
-                    ]
-
-                if row_elements:
-                    rows_found = True
-                    print(f"  [OK] Found {len(row_elements)} row(s) in the grid")
-                    break
-            except NoSuchElementException:
-                continue
-
-        if not rows_found:
-            print(
-                "  [INFO] No package update rows found - this may be OK if no updates are available"
-            )
-            print("  [INFO] Checking for 'no data' or 'no updates' message")
-
-            # Look for "no data" or empty state message
-            no_data_selectors = [
-                (By.XPATH, '//*[contains(text(), "No updates")]'),
-                (By.XPATH, '//*[contains(text(), "no updates")]'),
-                (By.XPATH, '//*[contains(text(), "No packages")]'),
-                (By.XPATH, '//*[contains(text(), "no data")]'),
-                (By.XPATH, '//*[contains(text(), "No data")]'),
-                (By.CSS_SELECTOR, '[class*="empty"]'),
-            ]
-
-            no_data_found = False
-            for by, selector in no_data_selectors:
-                try:
-                    selenium_page.driver.find_element(by, selector)
-                    no_data_found = True
-                    print(
-                        "  [OK] Found 'no updates' message - grid is working but empty"
-                    )
-                    break
-                except NoSuchElementException:
-                    continue
-
-            if not no_data_found:
-                print("  [WARNING] No rows and no 'empty state' message found")
-        else:
-            # Verify at least one row has visible text content
-            has_content = False
-            for row in row_elements[:5]:  # Check first 5 rows
-                if row.text.strip():
-                    has_content = True
-                    print(f"  [OK] Row contains data: {row.text[:50]}...")
-                    break
-
-            assert has_content, "Grid rows exist but contain no visible text"
-
-        print(f"  [OK] Package Updates data display test passed ({browser_name})")
-
+        _open_updates(selenium_page, test_user)
+        item = _seed_item(selenium_page)
+        for expected in (SEED_HOST_FQDN, "apt", "1.0-1", "1.0-2"):
+            assert expected in item.text, f"{expected!r} not in {item.text!r}"
+        print(f"  [OK] Seeded update shown: {item.text[:60]!r} ({browser_name})")
     except Exception:
-        screenshot_path = f"tests/ui/test-results/selenium_updates_data_failure_{int(time.time())}.png"
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Package Updates data display test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "data")
         raise
 
 
 def test_updates_host_selector(selenium_page, test_user, ui_config, start_server):
-    """Test that the host selector/dropdown works on the Updates page"""
+    """The host filter lists the seeded host and filters the list by it."""
     browser_name = selenium_page.browser_name
-    print(
-        f"\n=== Testing Package Updates host selector with Selenium ({browser_name}) ==="
-    )
-
+    print(f"\n=== Testing Package Updates host selector ({browser_name}) ===")
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
-
-        # Navigate to Updates page
-        selenium_page.goto("/updates")
-        time.sleep(3)
-
-        # Look for host selector dropdown
-        selector_selectors = [
-            (By.CSS_SELECTOR, 'select[name*="host"]'),
-            (By.CSS_SELECTOR, '[class*="host-select"]'),
-            (By.CSS_SELECTOR, '[class*="host-selector"]'),
-            (By.XPATH, '//select[contains(@class, "host")]'),
-            (By.XPATH, '//*[contains(text(), "Select host")]'),
-            (By.XPATH, '//*[contains(text(), "Select Host")]'),
-        ]
-
-        selector_found = False
-        for by, selector in selector_selectors:
-            try:
-                element = selenium_page.driver.find_element(by, selector)
-                selector_found = True
-                print(f"  [OK] Found host selector")
-
-                # Try to interact with it if it's a dropdown
-                if element.tag_name == "select":
-                    options = element.find_elements(By.TAG_NAME, "option")
-                    print(f"  [OK] Host selector has {len(options)} option(s)")
-
-                break
-            except NoSuchElementException:
-                continue
-
-        if not selector_found:
-            print(
-                "  [INFO] No host selector found - may not be implemented or page shows all updates"
+        _open_updates(selenium_page, test_user)
+        _seed_item(selenium_page)
+        option_xpath = (
+            '//div[@class="updates__filter"]/select'
+            f'/option[contains(text(), "{SEED_HOST_FQDN}")]'
+        )
+        option = selenium_page.find_element(By.XPATH, option_xpath)
+        select = Select(option.find_element(By.XPATH, ".."))
+        select.select_by_value(option.get_attribute("value"))
+        # Filtered by host, an item no longer repeats its host name.
+        selenium_page.wait.until(
+            lambda _driver: not _seed_item(selenium_page).find_elements(
+                By.CSS_SELECTOR, ".updates__item-host"
             )
-
-        print(f"  [OK] Host selector test passed ({browser_name})")
-
+        )
+        print(f"  [OK] Host filter selects {SEED_HOST_FQDN} ({browser_name})")
     except Exception:
-        screenshot_path = f"tests/ui/test-results/selenium_updates_selector_failure_{int(time.time())}.png"
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Host selector test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "selector")
         raise
 
 
 def test_updates_selection_and_actions(
     selenium_page, test_user, ui_config, start_server
 ):
-    """Test that updates can be selected and action buttons appear"""
+    """Selecting an update marks it and offers Execute Selected Updates."""
     browser_name = selenium_page.browser_name
-    print(
-        f"\n=== Testing Package Updates selection and actions with Selenium ({browser_name}) ==="
-    )
-
+    print(f"\n=== Testing Package Updates selection and actions ({browser_name}) ===")
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
-
-        # Navigate to Updates page
-        selenium_page.goto("/updates")
-        time.sleep(3)
-
-        # Try to find and click a checkbox or row to select an update
-        checkbox_selectors = [
-            (By.CSS_SELECTOR, 'input[type="checkbox"]'),
-            (By.CSS_SELECTOR, '[class*="ag-selection-checkbox"]'),
-            (By.CSS_SELECTOR, '[role="checkbox"]'),
-        ]
-
-        checkbox_found = False
-        for by, selector in checkbox_selectors:
-            try:
-                checkboxes = selenium_page.driver.find_elements(by, selector)
-                if checkboxes and len(checkboxes) > 1:  # More than just header checkbox
-                    # Click the first data row checkbox
-                    checkboxes[1].click()
-                    time.sleep(1)
-                    checkbox_found = True
-                    print(f"  [OK] Selected an update via checkbox")
-                    break
-            except (NoSuchElementException, Exception):
-                continue
-
-        if not checkbox_found:
-            print(
-                "  [INFO] No selectable checkboxes found - may use different selection method"
-            )
-
-            # Try clicking a row instead
-            row_selectors = [
-                (By.CSS_SELECTOR, '[class*="ag-row"]'),
-                (By.CSS_SELECTOR, "tbody tr"),
-            ]
-
-            for by, selector in row_selectors:
-                try:
-                    rows = selenium_page.driver.find_elements(by, selector)
-                    if rows:
-                        rows[0].click()
-                        time.sleep(1)
-                        print(f"  [OK] Selected an update via row click")
-                        break
-                except (NoSuchElementException, Exception):
-                    continue
-
-        # Look for action buttons that should appear when updates are selected
-        action_button_selectors = [
-            (By.XPATH, '//button[contains(text(), "Install")]'),
-            (By.XPATH, '//button[contains(text(), "Update")]'),
-            (By.XPATH, '//button[contains(text(), "Apply")]'),
-            (By.XPATH, '//button[contains(text(), "Execute")]'),
-            (By.CSS_SELECTOR, '[class*="install-button"]'),
-            (By.CSS_SELECTOR, '[class*="update-button"]'),
-        ]
-
-        action_button_found = False
-        for by, selector in action_button_selectors:
-            try:
-                button = selenium_page.driver.find_element(by, selector)
-                if button.is_displayed():
-                    action_button_found = True
-                    print(f"  [OK] Found action button: {button.text}")
-                    break
-            except NoSuchElementException:
-                continue
-
-        if not action_button_found:
-            print(
-                "  [INFO] No action buttons found - may not be implemented or no updates selected"
-            )
-
-        print(f"  [OK] Updates selection and actions test passed ({browser_name})")
-
+        _open_updates(selenium_page, test_user)
+        item = _seed_item(selenium_page)
+        item.find_element(By.CSS_SELECTOR, ".updates__item-select svg").click()
+        selenium_page.wait.until(
+            lambda _driver: "selected"
+            in (_seed_item(selenium_page).get_attribute("class") or "").split()
+        )
+        button = selenium_page.wait_for_element_visible(
+            By.CSS_SELECTOR, "button.updates__execute", timeout=10
+        )
+        assert "(1)" in button.text, f"Execute button reads {button.text!r}"
+        print(f"  [OK] Selected; action offered: {button.text!r} ({browser_name})")
     except Exception:
-        screenshot_path = f"tests/ui/test-results/selenium_updates_actions_failure_{int(time.time())}.png"
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Updates selection/actions test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "actions")
         raise
 
 

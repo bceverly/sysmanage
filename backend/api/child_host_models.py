@@ -6,7 +6,7 @@
 Pydantic models for child host API endpoints.
 """
 
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from pydantic import BaseModel
 
@@ -36,10 +36,14 @@ class CreateWslChildHostRequest(BaseModel):
     vm_name: Optional[str] = None  # For VMM/KVM virtual machines
     iso_url: Optional[str] = None  # For VMM: URL to download install ISO
     auto_approve: bool = False  # Automatically approve the child host when it registers
-    # KVM-specific fields
-    memory: Optional[str] = "2G"  # Memory allocation (e.g., "2G", "4096M")
-    disk_size: Optional[str] = "20G"  # Disk size (e.g., "20G", "50G")
-    cpus: Optional[int] = 2  # Number of vCPUs
+    # Sizing (ROADMAP 28.32).  Empty means "the distribution's default" on a
+    # VM and "no limit" on an LXD container; a field the hypervisor cannot
+    # honor (vCPUs on vmm, anything on WSL) is refused with a 422.  Units are
+    # binary: memory "4G" / "4096M" / bare MiB, disk "20G" / "1T" / bare GiB.
+    # Validated and normalized by backend.api.child_host_sizing.
+    memory: Optional[Union[int, str]] = None
+    disk_size: Optional[Union[int, str]] = None
+    cpus: Optional[int] = None
     # Windows Server child hosts (Phase 12.5).  Only read when the selected
     # distribution is a Windows one; ignored entirely for Linux/BSD guests.
     #
@@ -95,6 +99,10 @@ class ChildHostResponse(BaseModel):
     installed_at: Optional[str] = None
     reboot_required: bool = False
     agent_version: Optional[str] = None
+    # Sizing asked for at creation (ROADMAP 28.32); None when not set.
+    configured_cpus: Optional[int] = None
+    configured_memory_mb: Optional[int] = None
+    configured_disk_gb: Optional[int] = None
 
     class Config:
         from_attributes = True

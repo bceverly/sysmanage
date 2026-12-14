@@ -6,8 +6,7 @@
 
 The agent decides everything about the install (backup/equip.py: Ubuntu's PPA,
 Fedora's COPR, Homebrew on macOS, and restate's checked release packages for
-EL, openSUSE, Alpine and the BSDs, each with the NFS client where it is a
-package); the server only asks, keeps the latest
+EL, openSUSE, Alpine and the BSDs); the server only asks, keeps the latest
 attempt per host in ``backup_equip``, and -- when it succeeds -- asks the
 agent for a fresh capability report, so the host reads "equipped" within
 seconds instead of after its agent's next restart.
@@ -42,8 +41,8 @@ AGENT_OUTDATED = "agent_outdated"
 NOT_APPLICABLE = "not_applicable"
 IN_PROGRESS = "in_progress"
 STORAGE_UNREACHABLE = reach.UNREACHABLE
-# The equipped reasons Equip can fix (it installs restate and the NFS client).
-FIXABLE = ("missing_tool", "tool_outdated", "missing_nfs_client")
+# The equipped reasons Equip can fix (it installs restate).
+FIXABLE = ("missing_tool", "tool_outdated")
 # Windows: what Equip did about Microsoft Defender's real-time scanning of
 # restate (a process exclusion), and how every other antivirus product the
 # host reported stands -- manual (its vendor's console) or not_supported.

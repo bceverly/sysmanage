@@ -81,9 +81,9 @@ def test_the_apk_index_is_signed_as_apk_checks_it(tmp_path, site_key):
         .read()
         .decode()
     )
-    q1 = (
-        "C:Q1" + __import__("base64").b64encode(hashlib.sha1(control).digest()).decode()
-    )
+    # nosemgrep: insecure-hash-algorithm-sha1 -- APK's Q1 checksum format is SHA-1 by definition
+    control_sha1 = hashlib.sha1(control).digest()
+    q1 = "C:Q1" + __import__("base64").b64encode(control_sha1).decode()
     assert (
         q1 in index
         and "P:restate\nV:3.2.1.6-r0\nA:x86_64" in index

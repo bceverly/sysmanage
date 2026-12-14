@@ -246,3 +246,26 @@ def test_the_data_directory_the_post_quantum_flag_lives_in_exists():
         f"install -d -o sysmanage -g sysmanage -m 0755 /var/db/sysmanage {flag_dir}"
         in post
     )
+
+
+@pytest.mark.parametrize("arch", ["aarch64", "riscv64", "powerpc64le"])
+def test_other_processors_name_their_abi(tmp_path, monkeypatch, arch):
+    """28.25: a package built on another processor says so in its ABI, or
+    pkg would install the amd64 runtime there (and refuse ours on amd64)."""
+    monkeypatch.setenv("FREEBSD_ABI_ARCH", arch)
+    assert _build(tmp_path, monkeypatch)["arch"] == f"FreeBSD:*:{arch}"
+
+
+def test_the_system_python_form_names_major_and_processor(tmp_path, monkeypatch):
+    monkeypatch.setenv("FREEBSD_ABI_ARCH", "aarch64")
+    staging, result = _system(tmp_path, monkeypatch)
+    assert result == 0
+    manifest = json.loads((staging / "+MANIFEST").read_text())
+    assert manifest["arch"] == "FreeBSD:15:aarch64"
+
+
+def test_an_unknown_processor_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("FREEBSD_ABI_ARCH", "sparc64")
+    staging = _stage(tmp_path / "staging")
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "1.0"])
+    assert _load().main() == 2

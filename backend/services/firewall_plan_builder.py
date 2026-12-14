@@ -29,6 +29,10 @@ and policy deployment.
 
 from typing import Any, Dict, List, Optional
 
+from backend.services import firewall_plan_bsd as bsd
+from backend.services import os_family
+from backend.services.platform_refusal import PlatformRefusal
+
 # Ports that must always remain reachable on a managed host. SSH (22) for
 # operator access, DNS (53) and DHCP (67) so containerised hosts keep
 # basic networking even after a firewall sync.
@@ -41,40 +45,73 @@ DESC_RELOAD_UFW = "reload ufw"
 DESC_RELOAD_FIREWALLD = "reload firewalld"
 
 
+# Linux family -> the firewall it ships or documents (ROADMAP 28.16 G5).
+# RHEL and its clones, Fedora, Amazon Linux and SUSE (Leap 15+, SLES 15+)
+# use firewalld; Debian / Ubuntu ufw.  Alpine and Arch ship no firewall
+# front end at all: they get ufw, which both package, installed by the
+# enable plan itself (``_INSTALLS_UFW``) instead of assumed present.
+_LINUX_FLAVOR = {
+    os_family.UBUNTU: "ufw",
+    os_family.DEBIAN: "ufw",
+    os_family.RHEL: "firewalld",
+    os_family.FEDORA: "firewalld",
+    os_family.AMAZON: "firewalld",
+    os_family.SUSE: "firewalld",
+    os_family.ALPINE: "ufw",
+    os_family.ARCH: "ufw",
+}
+_INSTALLS_UFW = (os_family.ALPINE, os_family.ARCH)
+_PLATFORM_FLAVOR = {
+    os_family.OPENBSD: "pf",
+    os_family.FREEBSD: "pf",
+    os_family.NETBSD: "npf",
+    os_family.WINDOWS: "windows",
+    os_family.MACOS: "macos",
+}
+
+
 def detect_firewall_flavor(
-    host_platform: Optional[str], host_release: Optional[str]
+    host_platform: Optional[str],
+    host_release: Optional[str],
+    os_details: Any = None,
 ) -> str:
     """
     Pick the canonical firewall name for a host.
 
     Returns: ufw | firewalld | pf | ipfw | npf | windows | macos.
-    Defaults to ufw for unknown Linux distros so the agent at least gets
-    a runnable plan; the operator can override by switching distros.
+    The OS comes from the shared resolver (os_family), so "Red Hat
+    Enterprise 9.4" and "SLES 15.6" get firewalld.  Unknown Linux distros and
+    unknown platforms still default to ufw so the agent gets a runnable plan.
     """
-    plat = (host_platform or "").lower()
-    release = (host_release or "").lower()
+    identity = os_family.resolve(
+        {
+            "platform": host_platform,
+            "platform_release": host_release,
+            "os_details": os_details,
+        }
+    )
+    if identity.family in _PLATFORM_FLAVOR:
+        return _PLATFORM_FLAVOR[identity.family]
+    return _LINUX_FLAVOR.get(identity.family, "ufw")
 
-    if plat == "linux":
-        if any(d in release for d in ("ubuntu", "debian")):
-            return "ufw"
-        if any(
-            d in release
-            for d in ("rhel", "centos", "fedora", "rocky", "alma", "oracle", "amazon")
-        ):
-            return "firewalld"
-        return "ufw"
-    if plat == "openbsd":
-        return "pf"
-    if plat == "freebsd":
-        return "pf"
-    if plat == "netbsd":
-        return "npf"
-    if plat == "windows":
-        return "windows"
-    if plat in ("darwin", "macos"):
-        return "macos"
-    # Unknown -- fall back to ufw so we still produce a runnable plan.
-    return "ufw"
+
+def _flavor_of(host_info: Dict[str, Any]) -> str:
+    return detect_firewall_flavor(
+        host_info.get("platform"),
+        host_info.get("platform_release"),
+        host_info.get("os_details"),
+    )
+
+
+def _with_ufw_install(
+    host_info: Dict[str, Any], plan: Dict[str, Any]
+) -> Dict[str, Any]:
+    """Alpine and Arch install no firewall by default: put ufw on first."""
+    if plan.get("flavor") == "ufw" and os_family.resolve(host_info).family in (
+        _INSTALLS_UFW
+    ):
+        plan = dict(plan, packages=["ufw"])
+    return plan
 
 
 def _preserved_ports(extra: Optional[List[int]] = None) -> List[int]:
@@ -659,181 +696,6 @@ def _macos_restart_plan() -> Dict[str, Any]:
     }
 
 
-def _macos_noop_role_ports() -> Dict[str, Any]:
-    # macOS Application Firewall is app-based, not port-based. Open source
-    # treats role-port apply/remove as a no-op (Pro+ engine handles app
-    # rules properly via app_path).
-    return {
-        "flavor": "macos",
-        "files": [],
-        "commands": [],
-        "service_actions": [],
-        "note": (
-            "macOS Application Firewall is application-based; port-only "
-            "rules are a no-op. Use the Pro+ engine for app-path rules."
-        ),
-    }
-
-
-# ---------------------------------------------------------------------------
-# BSD pf (OpenBSD / FreeBSD) -- basic on/off via pfctl
-# ---------------------------------------------------------------------------
-
-
-def _pf_enable_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "pf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["pfctl", "-e"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": True,
-                "description": "enable pf",
-            },
-        ],
-        "service_actions": [
-            {"service": "pf", "action": "enable"},
-            {"service": "pf", "action": "start"},
-        ],
-    }
-
-
-def _pf_disable_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "pf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["pfctl", "-d"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": True,
-                "description": "disable pf",
-            },
-        ],
-        "service_actions": [
-            {"service": "pf", "action": "stop"},
-            {"service": "pf", "action": "disable"},
-        ],
-    }
-
-
-def _pf_restart_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "pf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["pfctl", "-d"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": True,
-                "description": "stop pf",
-            },
-            {
-                "argv": ["pfctl", "-e"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": False,
-                "description": "start pf",
-            },
-        ],
-        "service_actions": [],
-    }
-
-
-def _pf_role_ports_unsupported() -> Dict[str, Any]:
-    # Open source emits no port commands for pf -- pf needs a full pf.conf
-    # rewrite which only the Pro+ engine knows how to do safely.
-    return {
-        "flavor": "pf",
-        "files": [],
-        "commands": [],
-        "service_actions": [],
-        "note": (
-            "pf role-port management requires regenerating /etc/pf.conf; "
-            "use the Pro+ firewall_orchestration_engine for this."
-        ),
-    }
-
-
-# ---------------------------------------------------------------------------
-# NPF (NetBSD) -- basic on/off
-# ---------------------------------------------------------------------------
-
-
-def _npf_enable_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "npf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["npfctl", "start"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": True,
-                "description": "start npf",
-            },
-        ],
-        "service_actions": [
-            {"service": "npf", "action": "enable"},
-            {"service": "npf", "action": "start"},
-        ],
-    }
-
-
-def _npf_disable_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "npf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["npfctl", "stop"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": True,
-                "description": "stop npf",
-            },
-        ],
-        "service_actions": [
-            {"service": "npf", "action": "stop"},
-            {"service": "npf", "action": "disable"},
-        ],
-    }
-
-
-def _npf_restart_plan() -> Dict[str, Any]:
-    return {
-        "flavor": "npf",
-        "files": [],
-        "commands": [
-            {
-                "argv": ["npfctl", "reload"],
-                "sudo": True,
-                "timeout": 10,
-                "ignore_errors": False,
-                "description": "reload npf",
-            },
-        ],
-        "service_actions": [],
-    }
-
-
-def _npf_role_ports_unsupported() -> Dict[str, Any]:
-    return {
-        "flavor": "npf",
-        "files": [],
-        "commands": [],
-        "service_actions": [],
-        "note": (
-            "npf role-port management requires regenerating /etc/npf.conf; "
-            "use the Pro+ firewall_orchestration_engine for this."
-        ),
-    }
-
-
 # ---------------------------------------------------------------------------
 # Per-flavor dispatch tables
 # ---------------------------------------------------------------------------
@@ -844,8 +706,8 @@ _ENABLE_BY_FLAVOR = {
     "firewalld": lambda host_info: _firewalld_enable_plan(host_info.get("agent_ports")),
     "windows": lambda host_info: _windows_enable_plan(host_info.get("agent_ports")),
     "macos": lambda host_info: _macos_enable_plan(),
-    "pf": lambda host_info: _pf_enable_plan(),
-    "npf": lambda host_info: _npf_enable_plan(),
+    "pf": lambda host_info: bsd.pf_enable_plan(),
+    "npf": lambda host_info: bsd.npf_enable_plan(),
 }
 
 _DISABLE_BY_FLAVOR = {
@@ -853,8 +715,8 @@ _DISABLE_BY_FLAVOR = {
     "firewalld": lambda host_info: _firewalld_disable_plan(),
     "windows": lambda host_info: _windows_disable_plan(),
     "macos": lambda host_info: _macos_disable_plan(),
-    "pf": lambda host_info: _pf_disable_plan(),
-    "npf": lambda host_info: _npf_disable_plan(),
+    "pf": lambda host_info: bsd.pf_disable_plan(),
+    "npf": lambda host_info: bsd.npf_disable_plan(),
 }
 
 _RESTART_BY_FLAVOR = {
@@ -862,17 +724,17 @@ _RESTART_BY_FLAVOR = {
     "firewalld": lambda host_info: _firewalld_restart_plan(),
     "windows": lambda host_info: _windows_restart_plan(),
     "macos": lambda host_info: _macos_restart_plan(),
-    "pf": lambda host_info: _pf_restart_plan(),
-    "npf": lambda host_info: _npf_restart_plan(),
+    "pf": lambda host_info: bsd.pf_restart_plan(),
+    "npf": lambda host_info: bsd.npf_restart_plan(),
 }
 
 _APPLY_BY_FLAVOR = {
     "ufw": lambda host_info, v4, v6: _ufw_apply_role_ports(v4, v6),
     "firewalld": lambda host_info, v4, v6: _firewalld_apply_role_ports(v4, v6),
     "windows": lambda host_info, v4, v6: _windows_apply_role_ports(v4, v6),
-    "macos": lambda host_info, v4, v6: _macos_noop_role_ports(),
-    "pf": lambda host_info, v4, v6: _pf_role_ports_unsupported(),
-    "npf": lambda host_info, v4, v6: _npf_role_ports_unsupported(),
+    "macos": lambda host_info, v4, v6: bsd.macos_role_ports(host_info),
+    "pf": lambda host_info, v4, v6: bsd.pf_apply_role_ports(v4, v6),
+    "npf": lambda host_info, v4, v6: bsd.npf_apply_role_ports(v4, v6),
 }
 
 _REMOVE_BY_FLAVOR = {
@@ -883,9 +745,13 @@ _REMOVE_BY_FLAVOR = {
         v4, v6, host_info.get("agent_ports")
     ),
     "windows": lambda host_info, v4, v6: _windows_remove_role_ports(v4, v6),
-    "macos": lambda host_info, v4, v6: _macos_noop_role_ports(),
-    "pf": lambda host_info, v4, v6: _pf_role_ports_unsupported(),
-    "npf": lambda host_info, v4, v6: _npf_role_ports_unsupported(),
+    "macos": lambda host_info, v4, v6: bsd.macos_role_ports(host_info),
+    "pf": lambda host_info, v4, v6: bsd.pf_remove_role_ports(
+        v4, v6, _preserved_ports(host_info.get("agent_ports"))
+    ),
+    "npf": lambda host_info, v4, v6: bsd.npf_remove_role_ports(
+        v4, v6, _preserved_ports(host_info.get("agent_ports"))
+    ),
 }
 
 
@@ -896,25 +762,19 @@ _REMOVE_BY_FLAVOR = {
 
 def build_enable_plan(host_info: Dict[str, Any]) -> Dict[str, Any]:
     """Build a plan that turns the host's firewall on with management ports preserved."""
-    flavor = detect_firewall_flavor(
-        host_info.get("platform"), host_info.get("platform_release")
-    )
-    return _ENABLE_BY_FLAVOR[flavor](host_info)
+    flavor = _flavor_of(host_info)
+    return _with_ufw_install(host_info, _ENABLE_BY_FLAVOR[flavor](host_info))
 
 
 def build_disable_plan(host_info: Dict[str, Any]) -> Dict[str, Any]:
     """Build a plan that turns the host's firewall off."""
-    flavor = detect_firewall_flavor(
-        host_info.get("platform"), host_info.get("platform_release")
-    )
+    flavor = _flavor_of(host_info)
     return _DISABLE_BY_FLAVOR[flavor](host_info)
 
 
 def build_restart_plan(host_info: Dict[str, Any]) -> Dict[str, Any]:
     """Build a plan that reloads/restarts the host's firewall."""
-    flavor = detect_firewall_flavor(
-        host_info.get("platform"), host_info.get("platform_release")
-    )
+    flavor = _flavor_of(host_info)
     return _RESTART_BY_FLAVOR[flavor](host_info)
 
 
@@ -928,10 +788,11 @@ def build_apply_role_ports_plan(
     ipv4_ports: List[Dict],
     ipv6_ports: List[Dict],
 ) -> Dict[str, Any]:
-    """Build a plan that adds the given role's port-permits."""
-    flavor = detect_firewall_flavor(
-        host_info.get("platform"), host_info.get("platform_release")
-    )
+    """Build a plan that adds the given role's port-permits.
+
+    Raises ``PlatformRefusal`` where no port rule can exist (macOS).
+    """
+    flavor = _flavor_of(host_info)
     return _APPLY_BY_FLAVOR[flavor](host_info, ipv4_ports, ipv6_ports)
 
 
@@ -941,7 +802,16 @@ def build_remove_role_ports_plan(
     ipv6_ports: List[Dict],
 ) -> Dict[str, Any]:
     """Build a plan that removes the given role's port-permits (preserved ports skipped)."""
-    flavor = detect_firewall_flavor(
-        host_info.get("platform"), host_info.get("platform_release")
-    )
+    flavor = _flavor_of(host_info)
     return _REMOVE_BY_FLAVOR[flavor](host_info, ipv4_ports, ipv6_ports)
+
+
+def role_ports_refusal(host_info: Dict[str, Any]) -> Optional[PlatformRefusal]:
+    """The refusal firewall roles meet on this host, or None when they apply.
+
+    Asked BEFORE a role assignment is stored, so a refused host never keeps
+    an assignment that nothing enforces (ROADMAP 28.16 G6).
+    """
+    if _flavor_of(host_info) == "macos":
+        return bsd.macos_role_ports_refusal(host_info)
+    return None

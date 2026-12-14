@@ -3,10 +3,10 @@ Section: admin
 Priority: optional
 Maintainer: Bryan Everly <bryan@theeverlys.com>
 Build-Depends: debhelper-compat (= 13), dh-python, python3-all (>= 3.10), python3-setuptools,
- libyaml-dev [riscv64], libxml2-dev [riscv64], libxslt1-dev [riscv64],
- libxmlsec1-dev [riscv64], libjpeg-dev [riscv64], libfreetype-dev [riscv64],
- libpq-dev [riscv64], libffi-dev [riscv64], libssl-dev [riscv64],
- zlib1g-dev [riscv64]
+ libyaml-dev [riscv64 ppc64el s390x], libxml2-dev [riscv64 ppc64el s390x], libxslt1-dev [riscv64 ppc64el s390x],
+ libxmlsec1-dev [riscv64 ppc64el s390x], libjpeg-dev [riscv64 ppc64el s390x], libfreetype-dev [riscv64 ppc64el s390x],
+ libpq-dev [riscv64 ppc64el s390x], libffi-dev [riscv64 ppc64el s390x], libssl-dev [riscv64 ppc64el s390x],
+ zlib1g-dev [riscv64 ppc64el s390x]
 Standards-Version: 4.6.2
 Homepage: https://sysmanage.org
 Vcs-Git: https://github.com/bceverly/sysmanage.git
@@ -16,10 +16,11 @@ Rules-Requires-Root: no
 # Architecture stays "all" here: the GitHub release, the R2 apt pool and its
 # installers all name sysmanage_<v>-1_all.deb.  Only the Launchpad upload
 # switches it to "any" (build-and-release.yml deploy-launchpad), so each PPA
-# architecture builds its own package and riscv64 can carry its wheels.
+# architecture builds its own package and riscv64, ppc64el and s390x can carry
+# their wheels.
 Package: sysmanage
 Architecture: all
-Depends: ${misc:Depends}, ${riscv64:Depends},
+Depends: ${misc:Depends}, ${wheels:Depends},
  python3 (>= 3.10),
  python3-pip,
  python3-venv,

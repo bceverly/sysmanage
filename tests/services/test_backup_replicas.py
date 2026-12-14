@@ -148,6 +148,7 @@ def test_the_copy_token_goes_into_an_append_only_offsite_grant(
     payload = sent[-1][2]
     assert payload["policy_id"] == str(row.id) and payload["role"] == "storage"
     assert payload["target"]["mount_point"] == "/srv/offsite/restate"
+    assert "client_address" not in payload["target"]  # 28.10: no NFS export
     block = payload["target"]["proxy"]
     assert block["export"] is False
     assert block["grants"] == [

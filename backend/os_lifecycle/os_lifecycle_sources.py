@@ -39,6 +39,25 @@ LIFECYCLE_SOURCES: Dict[str, Dict[str, Any]] = {
             "freebsd": "freebsd",
             "macos": "macos",
             "windows": "windows",
+            # 28.16 G20: products endoflife.date publishes that were missing.
+            # Both the plain name and the os-release ID / os_family distro
+            # key (``backend/services/os_family.py``) are listed, so a caller
+            # normalizing either way finds the slug.
+            "rocky-linux": "rocky-linux",
+            "oracle": "oracle-linux",
+            "oracle-linux": "oracle-linux",
+            "ol": "oracle-linux",
+            "amazon": "amazon-linux",
+            "amazon-linux": "amazon-linux",
+            "amzn": "amazon-linux",
+            "alpine": "alpine-linux",
+            "alpine-linux": "alpine-linux",
+            "sles": "sles",
+            "opensuse-leap": "opensuse",
+            "centos-stream": "centos-stream",
+            "windows-server": "windows-server",
+            "openbsd": "openbsd",
+            "netbsd": "netbsd",
         },
     },
 }

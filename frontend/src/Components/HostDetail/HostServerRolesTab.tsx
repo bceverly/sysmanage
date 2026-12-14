@@ -32,6 +32,7 @@ import {
     getRoleServiceStatusLabel,
     getRoleServiceStatusColor,
 } from './hostDetailHelpers';
+import { useHostAbility } from '../../hooks/useHostAbility';
 
 interface HostServerRolesTabProps {
     host: SysManageHost;
@@ -67,6 +68,8 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
     handleServiceControl,
 }) => {
     const { t } = useTranslation();
+    // ROADMAP 28.16 (G1): the reason, from the agent's report, shown beside the buttons.
+    const serviceAbility = useHostAbility(host, 'service_control');
     return (
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12 }}>
@@ -110,7 +113,7 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
                                                                     indeterminate={selectedRoles.length > 0 && selectedRoles.length < rolesWithServiceCount}
                                                                     checked={rolesWithServiceCount > 0 && selectedRoles.length === rolesWithServiceCount}
                                                                     onChange={(e) => e.target.checked ? selectAllRoles() : deselectAllRoles()}
-                                                                    disabled={!host.is_agent_privileged || rolesWithServiceCount === 0}
+                                                                    disabled={!serviceAbility.allowed || rolesWithServiceCount === 0}
                                                                 />
                                                             );
                                                         })()}
@@ -139,7 +142,7 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
                                                                 <Checkbox
                                                                     checked={selectedRoles.includes(role.id)}
                                                                     onChange={(e) => e.target.checked ? addRoleToSelection(role.id) : removeRoleFromSelection(role.id)}
-                                                                    disabled={!host.is_agent_privileged || !role.service_name || role.service_name.trim() === ''}
+                                                                    disabled={!serviceAbility.allowed || !role.service_name || role.service_name.trim() === ''}
                                                                 />
                                                             </TableCell>
                                                             <TableCell>
@@ -194,7 +197,7 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
                                                 color="success"
                                                 startIcon={<PlayArrowIcon />}
                                                 onClick={() => handleServiceControl('start')}
-                                                disabled={!host.is_agent_privileged || selectedRoles.length === 0 || serviceControlLoading}
+                                                disabled={!serviceAbility.allowed || selectedRoles.length === 0 || serviceControlLoading}
                                                 sx={{ minWidth: 100 }}
                                             >
                                                 {serviceControlLoading ? <CircularProgress size={20} /> : t('hostDetail.start', 'Start')}
@@ -206,7 +209,7 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
                                                 color="error"
                                                 startIcon={<StopIcon />}
                                                 onClick={() => handleServiceControl('stop')}
-                                                disabled={!host.is_agent_privileged || selectedRoles.length === 0 || serviceControlLoading}
+                                                disabled={!serviceAbility.allowed || selectedRoles.length === 0 || serviceControlLoading}
                                                 sx={{ minWidth: 100 }}
                                             >
                                                 {serviceControlLoading ? <CircularProgress size={20} /> : t('hostDetail.stop', 'Stop')}
@@ -218,15 +221,15 @@ const HostServerRolesTab: React.FC<HostServerRolesTabProps> = ({
                                                 color="warning"
                                                 startIcon={<RestartAltIcon />}
                                                 onClick={() => handleServiceControl('restart')}
-                                                disabled={!host.is_agent_privileged || selectedRoles.length === 0 || serviceControlLoading}
+                                                disabled={!serviceAbility.allowed || selectedRoles.length === 0 || serviceControlLoading}
                                                 sx={{ minWidth: 100 }}
                                             >
                                                 {serviceControlLoading ? <CircularProgress size={20} /> : t('hostDetail.restart', 'Restart')}
                                             </Button>
                                         )}
-                                        {!host.is_agent_privileged && (
+                                        {!serviceAbility.allowed && (
                                             <Typography variant="caption" sx={{ color: 'warning.main', ml: 2 }}>
-                                                {t('hostDetail.privilegedModeRequired', 'Privileged mode required for service control')}
+                                                {serviceAbility.reason}
                                             </Typography>
                                         )}
                                         {selectedRoles.length > 0 && (

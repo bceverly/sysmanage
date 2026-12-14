@@ -146,14 +146,65 @@ def update_shortfall(devices: Iterable[Any]) -> Optional[Dict[str, Any]]:
     return None
 
 
+def _still_refused(host: Any, free: Dict[str, int]) -> Optional[Dict[str, Any]]:
+    """The filesystem the agent last refused an update for, while it is
+    still under the floor the agent named (which may differ from this
+    module's copy of it); None once it has room."""
+    mount = getattr(host, "disk_update_short_mount", None)
+    need = _number(getattr(host, "disk_update_short_need", None))
+    if not isinstance(mount, str) or need is None or mount not in free:
+        return None
+    if free[mount] >= need:
+        return None
+    return {"mount": mount, "free": free[mount], "need": int(need)}
+
+
 def record_update_shortfall(host: Any, devices: List[Any]) -> None:
     """Keep (or clear) the filesystem that would make an update refuse."""
-    if host is None or not _free_by_mount(devices or []):
+    free = _free_by_mount(devices or [])
+    if host is None or not free:
         return  # no sizes at all (an older Linux agent): leave as it was
-    short = update_shortfall(devices)
+    short = update_shortfall(devices) or _still_refused(host, free)
     host.disk_update_short_mount = short["mount"][:255] if short else None
     host.disk_update_short_free = short["free"] if short else None
     host.disk_update_short_need = short["need"] if short else None
+
+
+# The code an agent gives an update it refused for want of room (sysmanage-
+# agent operations/update_disk_preflight.REASON_DISK_SPACE).
+REFUSED_DISK_SPACE = "disk_space"
+
+
+def _bytes(value: Any) -> Optional[int]:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        return None
+    return value
+
+
+def record_refusal(session: Session, host_id: Any, failed: Iterable[Any]) -> bool:
+    """The agent refused an update for want of room: keep the filesystem,
+    its free space and the agent's own floor for it, so the host shows
+    "Not enough room to update" with the agent's numbers until a disk list
+    with room clears it.  The agent's floor is the rule, not this module's
+    copy of it (ROADMAP 28.16)."""
+    for package in failed or []:
+        if not isinstance(package, dict):
+            continue
+        if package.get("reason") != REFUSED_DISK_SPACE:
+            continue
+        mount = package.get("disk_mount")
+        free, need = _bytes(package.get("disk_free")), _bytes(package.get("disk_need"))
+        if not isinstance(mount, str) or not mount or free is None or need is None:
+            continue
+        host = session.get(models.Host, host_id) if host_id is not None else None
+        if host is None:
+            return False
+        # The disk list names a Windows drive "C:" (see _free_by_mount).
+        host.disk_update_short_mount = (mount.rstrip("\\") or "/")[:255]
+        host.disk_update_short_free = free
+        host.disk_update_short_need = need
+        return True
+    return False
 
 
 def record_from_storage(host: Any, devices: List[Any]) -> bool:

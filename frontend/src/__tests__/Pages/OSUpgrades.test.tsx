@@ -24,6 +24,8 @@ vi.mock("../../Services/updates", () => ({
     getOSUpgrades: vi.fn(),
     getOSUpgradesSummary: vi.fn(),
     executeOSUpgrades: vi.fn(),
+    getReleaseUpgradeHosts: vi.fn(),
+    startReleaseUpgrade: vi.fn(),
   },
 }));
 
@@ -71,6 +73,7 @@ describe("OSUpgrades", () => {
     } as never);
     vi.mocked(updatesService.getOSUpgradesSummary).mockResolvedValue(SUMMARY as never);
     vi.mocked(updatesService.executeOSUpgrades).mockResolvedValue(undefined as never);
+    vi.mocked(updatesService.getReleaseUpgradeHosts).mockResolvedValue([]);
   });
 
   afterEach(() => vi.restoreAllMocks());

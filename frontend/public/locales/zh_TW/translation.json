@@ -773,7 +773,18 @@
     "secretSetHelp": "OpenBAO 中存儲了一個密碼。請輸入新的密碼來替換它。",
     "secretUnset": "未設置",
     "secretUnsetHelp": "安全地存儲在 OpenBAO 中，不在數據庫中。",
-    "title": "配置"
+    "title": "配置",
+    "group": {
+      "geolocation": "地理位置"
+    },
+    "field": {
+      "geoLookupEnabled": "在本機 GeoLite2 資料庫中查詢主機位置",
+      "geoLookupIpapi": "本機資料庫沒有結果時查詢 ipapi.co"
+    },
+    "help": {
+      "geoLookupEnabled": "資料庫在此伺服器上讀取；任何主機位址都不會離開伺服器。",
+      "geoLookupIpapi": "隱私：開啟後，本機資料庫無法定位的每台主機的公共 IP 位址都會傳送給第三方服務 ipapi.co。預設為關閉。"
+    }
   },
   "connection": {
     "networkError": "網路錯誤：無法連接到伺服器",
@@ -1067,6 +1078,44 @@
     "udp": "UDP",
     "updateSuccess": "更新成功"
   },
+  "firstBoot": {
+    "button": "在映像檔中使用",
+    "title": "在映像檔中使用",
+    "intro": "將下列任一內容貼到您用於部署的映像檔中。每台新機器會在首次開機時安裝代理程式並向此伺服器註冊，無需任何手動步驟。",
+    "secretWarning": "這些程式碼片段包含機密：任何取得它們的人都能將機器加入此伺服器。請勿將其放入公開映像檔、版本控制系統或工單中。",
+    "shortLivedHint": "用於映像檔時，建議使用即將到期或使用次數有限的令牌，並在映像檔停用時撤銷該令牌。",
+    "serverUrl": "伺服器位址",
+    "serverUrlHelp": "代理程式連線的位址（與此主控台同源）。",
+    "newToken": "產生新的註冊令牌",
+    "pasteToken": "使用我已有的註冊令牌",
+    "token": "註冊令牌",
+    "tokenLabel": "令牌標籤",
+    "tokenLabelDefault": "映像檔註冊",
+    "expires": "到期時間",
+    "expires1": "1 天",
+    "expires7": "7 天",
+    "expires30": "30 天",
+    "expires90": "90 天",
+    "expiresNever": "從不",
+    "maxUses": "最大使用次數",
+    "maxUsesHelp": "留空表示不限次數",
+    "noTokenInfo": "此伺服器為單一租戶，因此沒有註冊令牌：新主機會出現在主機頁面上並等待核准，與任何新的代理程式相同。",
+    "registrationKey": "註冊金鑰（選用）",
+    "registrationKeyHelp": "啟用自動核准的註冊金鑰會立即接納新主機。",
+    "tokenShownOnce": "新的註冊令牌，僅在此時顯示（它已包含在程式碼片段中）：",
+    "waitsForApproval": "這些程式碼片段不含憑證：使用它們的主機會在主機頁面上等待核准。",
+    "generate": "產生程式碼片段",
+    "loadError": "無法載入程式碼片段設定。",
+    "generateError": "無法產生程式碼片段。",
+    "tabsLabel": "首次開機程式碼片段",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "Shell 指令碼（BSD、macOS、kickstart）",
+    "helpLinux": "適用於任何 cloud-init 映像檔的使用者資料：它會偵測發行版，從對應的軟體儲存庫安裝代理程式並啟動它。",
+    "helpWindows": "以系統管理員身分執行一次，例如從 SetupComplete.cmd 或 unattend.xml 的 FirstLogonCommands 項目執行。安裝前會驗證安裝程式的 SHA-256。",
+    "helpShell": "以 root 身分執行一次，例如從 kickstart 或 preseed 的 %post 區段、BSD 安裝掛鉤或 macOS 部署工具執行。",
+    "copyFailed": "無法複製；請選取文字並手動複製。"
+  },
   "forgotPassword": {
     "checkEmail": "如果存在該電子郵件地址的帳戶，密碼重設連結已發送。請檢查您的電子郵件並按照說明重設您的密碼。",
     "description": "輸入您的電子郵件地址，我們將發送密碼重設連結給您。",
@@ -1219,7 +1268,8 @@
     "username": "使用者名稱",
     "usernameHelp": "允許字母、數字、底線和破折號",
     "usernameRequired": "需要使用者名稱",
-    "windowsDescription": "在此Windows主機上建立新的本機使用者帳戶。"
+    "windowsDescription": "在此Windows主機上建立新的本機使用者帳戶。",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "完整",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "在其工具安裝後可用",
     "reasonOutdatedNamedTool": "需要比此主機上更新的 {{tool}}",
     "reasonToolOutdated": "此主機上的某個必要工具版本過舊",
-    "reasonMissingNfsClient": "此主機未安裝 NFS 用戶端（「準備備份」會安裝它）"
+    "privilegeNone": "無 root 權限：特權操作無法使用",
+    "privilegeRoot": "以 root 身分執行",
+    "privilegeSudo": "以非特權身分執行，並透過 {{tool}} 提升權限",
+    "reasonNotAdvertised": "此主機上的代理程式不提供此操作",
+    "reasonNotPrivileged": "代理程式在此主機上沒有 root 權限（它以非特權身分執行，且無法使用 sudo 或 doas）",
+    "reasonEnginePlan": "僅作為 SysManage 部署計畫執行，而不是作為直接的代理程式命令",
+    "reasonSandboxed": "代理程式在無法執行特權操作的沙箱（嚴格模式 snap 或 Flatpak）中執行",
+    "reasonRollingRelease": "滾動發行版：沒有可升級到的更新版本",
+    "reasonNoInPlaceUpgrade": "此版本無法就地升級到更新的版本",
+    "reasonNeedsVolumeOwner": "需要磁碟區擁有者的密碼（Apple Silicon），而代理程式沒有該密碼",
+    "reasonWindowsServer": "Windows Server 沒有功能更新；就地升級需要安裝媒體"
   },
   "hostDefaults": {
     "addNewPackageManager": "新增已啟用的套件管理員",
@@ -1592,7 +1652,8 @@
       "stageError": "排程影像失敗",
       "stageSuccess": "排程影像請求",
       "stagedImage": "已排程的影像",
-      "title": "影像模式"
+      "title": "影像模式",
+      "noPackages": "此主機執行映像模式作業系統：如需新增或移除套件，請變更其映像"
     },
     "imageModeTab": "影像模式",
     "inactiveInterfaces": "非活動",
@@ -1842,7 +1903,36 @@
       "title": "代理程式在自身升級過程中遺失"
     },
     "noSwap": "無",
-    "swap": "交換記憶體"
+    "swap": "交換記憶體",
+    "childUpdateFromOwnPage": "請在此虛擬機器自己的主機頁面上更新其代理程式",
+    "noHypervisorSupport": "SysManage 尚不支援此作業系統上的虛擬機器管理程式，因此無法執行子主機。",
+    "virtualizationUnknownPlatform": "此主機的作業系統尚不明確，因此無法提供其虛擬機器管理程式。",
+    "childHostSizingCpusWhole": "vCPU 數必須為整數",
+    "childHostSizingCpusRange": "vCPU 數必須介於 {{min}} 和 {{max}} 之間",
+    "childHostSizingCpusOvercommit": "vCPU 數超過父主機的 CPU 數 ({{cpus}})：其處理器將被超額配置",
+    "childHostSizingMemoryRange": "記憶體必須介於 {{min}} GiB 和 {{max}} GiB 之間",
+    "childHostSizingMemoryOvercommit": "記憶體超過父主機的記憶體 ({{memory}} GiB)：其記憶體將被超額配置",
+    "childHostSizingDiskRange": "磁碟大小必須是介於 {{min}} 和 {{max}} 之間的整數 GiB",
+    "childHostSizingDiskTooBig": "超過父主機回報的可用空間 ({{path}} 上 {{free}} GiB)",
+    "childHostSizingCpusShort": "虛擬 CPU：{{cpus}}",
+    "childHostSizingMemoryShort": "記憶體：{{memory}} GiB",
+    "childHostSizingDiskShort": "磁碟：{{disk}} GiB",
+    "childHostSizingWslNote": "WSL 發行版共用同一台虛擬機器。其處理器和記憶體在 .wslconfig 中針對整個父主機 (依 Windows 使用者) 設定，且 WSL 虛擬磁碟會依需求成長，因此無法在此依發行版設定。",
+    "childHostSizingNoLimit": "留空表示不限制。",
+    "childHostSizingHostCpus": "父主機：{{cpus}} 個邏輯 CPU。",
+    "childHostSizingHostCpusUnknown": "父主機尚未回報其 CPU 數量。",
+    "childHostSizingHostMemory": "父主機：{{memory}} GiB。",
+    "childHostSizingHostMemoryUnknown": "父主機尚未回報其記憶體。",
+    "childHostSizingHostDiskUnknown": "此虛擬機器管理程式將磁碟儲存在可設定的位置，因此不會依可用空間檢查大小。",
+    "childHostSizingHostDisk": "父主機可用空間：{{path}} 上 {{free}} GiB。",
+    "childHostSizingHostDiskNotReported": "父主機尚未回報 {{path}} 的可用空間，因此不會據此檢查大小。",
+    "childHostSizingLxdPool": "需要可強制執行配額的儲存池 (zfs、btrfs、lvm 或 ceph)。",
+    "childHostSizingTitle": "資源",
+    "childHostSizingCpusLabel": "虛擬 CPU",
+    "childHostSizingVmmOneCpu": "OpenBSD vmm 為每台虛擬機器配置一個 vCPU。",
+    "childHostSizingMemoryLabel": "記憶體 (GiB)",
+    "childHostSizingDiskLabel": "磁碟 (GiB)",
+    "childHostResources": "資源"
   },
   "hostGroup": {
     "add": "新增",
@@ -1857,14 +1947,14 @@
     "description": "描述",
     "descriptionHelp": "群組的選用描述",
     "gid": "群組ID (GID)",
-    "gidHelp": "留空自動分配。如果指定，必須>=1000。",
     "groupName": "群組名稱",
     "groupNameHelp": "允許字母、數字、底線和破折號",
     "groupNameRequired": "需要群組名稱",
-    "invalidGid": "GID必須是>=1000的數字",
     "invalidGroupName": "群組名稱必須以字母開頭，只能包含字母、數字、底線和破折號",
     "unixDescription": "在此主機上建立新群組。",
-    "windowsDescription": "在此Windows主機上建立新的本機群組。"
+    "windowsDescription": "在此Windows主機上建立新的本機群組。",
+    "gidHelpMin": "留空則自動分配。如指定，必須 >= {{min}}。",
+    "invalidGidMin": "GID 必須是 >= {{min}} 的數字"
   },
   "hosts": {
     "actionGroupDeploy": "部署",
@@ -2030,7 +2120,9 @@
       "noneTip": "此主機的代理程式未透過後量子通道連線：其代理程式版本過舊，或其加密函式庫沒有 ML-KEM 或 ML-DSA。要求使用該通道時，它只會收到代理程式更新。",
       "unknown": "未知",
       "unknownTip": "自此伺服器升級以來未連線。"
-    }
+    },
+    "bulkPartialFailure": "已傳送到 {{sent}} 台主機。未傳送：\n{{hosts}}",
+    "repairFailed": "無法要求修復套件管理員。"
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "執行選定的作業系統升級",
     "filters": {
       "allTypes": "所有作業系統類型",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "沒有作業系統升級符合目前的篩選器",
@@ -2696,15 +2789,18 @@
     },
     "title": "作業系統升級",
     "types": {
+      "alpine": "Alpine版本升級",
       "fedora": "Fedora版本升級",
       "freebsd": "FreeBSD版本升級",
       "generic": "作業系統升級",
       "macos": "macOS版本升級",
+      "netbsd": "NetBSD系統升級",
       "openbsd": "OpenBSD系統升級",
       "opensuse": "openSUSE發行版升級",
       "ubuntu": "Ubuntu版本升級",
       "windows": "Windows功能更新"
-    }
+    },
+    "submitFailed": "無法傳送升級"
   },
   "packageProfiles": {
     "add": "新增合規設定檔",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "儲存庫 URL",
     "windowsUrlHelp": "例如:https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "OBS 儲存庫 URL"
+    "obsRepoUrl": "OBS 儲存庫 URL",
+    "noneOnOpenBsd": "OpenBSD 沒有第三方套件庫：套件僅來自該版本本身的套件集，鏡像透過 installurl 設定",
+    "notYetOnOs": "SysManage 目前還無法在此作業系統上管理第三方套件庫",
+    "unavailable": "此主機無法使用第三方套件庫：{{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SUSE)"
+      "zypper": "Zypper (openSUSE/SUSE)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "下一頁",
     "noMatchingUpdates": "沒有更新符合當前篩選條件",
@@ -3868,7 +3971,8 @@
       "what": "在它升級的過程中，伺服器會停止、遷移其資料庫並重新啟動。這個控制台會暫時失去連線，但會自動重新連接。",
       "selected_one": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 主機上。",
       "selected_other": "SysManage 伺服器本身是選定的更新之一，位於 {{count}} 台主機上。"
-    }
+    },
+    "submitFailed": "無法傳送更新"
   },
   "upgradeProfiles": {
     "add": "新增設定檔",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "決定者",
       "empty": "沒有任何裝置被標記為已知。",
+      "hostname": "主機名稱",
+      "ipAddress": "IP 位址",
       "revokedBy": "由 {{who}} 撤銷：{{why}}",
       "showRevoked": "顯示已撤銷的決定"
     },
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP（主機名稱）",
       "ptr": "反向 DNS",
       "unknown": "由較舊的代理回報"
+    },
+    "purge": {
+      "all": "任意時長（全部清除）",
+      "devicesTitle": "清除舊裝置",
+      "sweepsTitle": "清除舊的網路掃描",
+      "devicesIntro": "立即遺忘在此期間內未見到的未受管理裝置。受管理裝置以及已知且可接受的裝置會保留；被遺忘的裝置若再次出現，會重新列出。",
+      "sweepsIntro": "從歷史紀錄中刪除在此期間之前要求且已完成的網路掃描。仍在等待其代理程式的掃描會保留。",
+      "olderThan": "早於",
+      "error": "清除失敗，未刪除任何內容。",
+      "confirm": "清除",
+      "devicesDone": "已清除 {{count}} 台裝置。",
+      "devicesDone_one": "已清除 {{count}} 台裝置。",
+      "devicesDone_other": "已清除 {{count}} 台裝置。",
+      "sweepsDone": "已清除 {{count}} 次掃描。",
+      "sweepsDone_one": "已清除 {{count}} 次掃描。",
+      "sweepsDone_other": "已清除 {{count}} 次掃描。"
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "您沒有執行此操作所需的角色。",
       "deployRequested": "已為 {{count}} 台主機要求部署防毒軟體",
       "deployRequested_one": "已為 {{count}} 台主機要求部署防毒軟體",
-      "deployRequested_other": "已為 {{count}} 台主機要求部署防毒軟體"
+      "deployRequested_other": "已為 {{count}} 台主機要求部署防毒軟體",
+      "notFinishing": "在 {{count}} 台主機上，最近的掃描在完成之前就已逾時"
     },
     "counts": {
       "feed": "規則來源：{{title}} v{{version}}，{{count}} 條規則",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "代理程式必須以 root 身分執行",
       "toolOutdated": "請升級 restate",
       "wrongPlatform": "此作業系統不支援",
-      "noNfsv4Client": "此作業系統沒有 NFSv4 用戶端",
-      "missingNfsClient": "安裝 NFS 用戶端",
       "storageUnreachable": "無法連到備份儲存",
-      "overQuota": "超出儲存配額"
+      "overQuota": "超出儲存配額",
+      "nfsRetired": "其目標仍在使用 NFS：請將目標切換到 restate-proxy",
+      "windowsNotBuilt": "尚未支援 Windows 主機的備份：備份工具 restate 無法在 Windows 上執行"
     },
     "restore": {
       "confirm": "還原到暫存區",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "備份目標",
       "edit": "編輯目標",
       "hostMountPoint": "每台主機上的掛載點",
-      "hostMountPointHelp": "每台被備份主機掛載目標（NFS）的位置；每台主機只寫入自己的儲存庫。",
-      "intro": "讓所有主機指向同一個 NFS 共用。主機只向自己的儲存庫新增內容；儲存主機負責封存、清理和檢查。",
       "maxConcurrent": "同時進行的備份數",
       "mountedAt": "主機將其掛載到",
       "name": "名稱",
@@ -5867,7 +5988,9 @@
       "poolLocked": "由服務供應方的儲存池設定，無法變更。",
       "proxyVersion": "重申代理 {{version}} 在 {{host}}",
       "maxConcurrentVerify": "儲存主機上同時進行的驗證數",
-      "maxConcurrentVerifyHelp": "每次驗證都會完整讀回一個存放庫；同時進行的越多，每一個就越慢。"
+      "maxConcurrentVerifyHelp": "每次驗證都會完整讀回一個存放庫；同時進行的越多，每一個就越慢。",
+      "hostMountPointHelpProxy": "每台主機透過 restate-proxy 只寫入自己的儲存庫。",
+      "introProxy": "每台主機都透過 restate-proxy 存取同一台儲存主機。主機只向自己的儲存庫新增內容；儲存主機負責封存、清理和檢查。"
     },
     "title": "備份",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "超出配額且寬限期已結束：在用量低於配額之前，新備份將被封鎖。還原、瀏覽和金鑰匯出仍可正常使用。",
       "quotaNear": "此處的備份已使用您配額的 {{percent}}%。請減少「保留的快照數」、排除更多內容，或向服務供應方申請更大的配額。",
       "quotaOver": "超出配額：除非用量降到配額以下，新備份將於 {{date}} 停止。還原不受影響。",
-      "proxyNotSetUp": "restate-proxy 尚未設定，因此不會向任何主機傳送此目標的備份設定或工作。請透過「編輯目標」選擇執行 restate-proxy 的儲存主機，或透過「變更主機存取儲存的方式」填入其位址。"
+      "proxyNotSetUp": "restate-proxy 尚未設定，因此不會向任何主機傳送此目標的備份設定或工作。請透過「編輯目標」選擇執行 restate-proxy 的儲存主機，或透過「變更主機存取儲存的方式」填入其位址。",
+      "nfsRetired": "SysManage 不再支援將 NFS 用於備份，因此不會向任何主機傳送此目標的備份設定或工作。請將此目標切換到 restate-proxy。"
     },
     "storage": {
       "confirmed": "已確認的儲存作業檔案：{{confirmed}}/{{total}}",
@@ -5929,21 +6053,9 @@
       "error": "無法開始重新打包。"
     },
     "audit": {
-      "nfsServer": "儲存主機的 NFS 伺服器未執行，或不會在開機時啟動。",
-      "nfsV4": "儲存主機未提供 NFSv4，而主機要透過它存取自己的備份。",
-      "nfsV4Only": "儲存主機仍提供低於 4 的 NFS 版本。請只提供 NFSv4。",
-      "nfsLocalLocks": "儲存主機不會向自身的程式顯示主機的鎖定（FreeBSD：設定 vfs.nfsd.enable_locallocks=1），因此清理可能會在備份期間執行。",
-      "nfsV4Root": "儲存主機的 /etc/exports 中沒有 \"V4:\" 根行，因此主機無法透過 NFSv4 掛載。",
       "serviceAccount": "儲存主機上不存在備份服務帳戶 {{account}}。",
-      "ownFilesystem": "不在自己的檔案系統上：{{hosts}}。請為每台主機提供個別的 ZFS 資料集或 btrfs 子磁碟區，使每台主機都有自己的匯出。",
-      "exportShared": "可透過共用匯出存取：{{hosts}}。遭入侵的主機可能存取其他主機的備份。請分別匯出每台主機的存放庫。",
-      "exportOwn": "沒有自己的匯出：{{hosts}}。",
-      "exportRestricted": "未限制為主機自身位址的匯出：{{hosts}}。",
-      "exportMapping": "未將所有用戶端對應到備份帳戶的匯出：{{hosts}}。FreeBSD：-mapall=ACCOUNT:GROUP；Linux：all_squash 搭配 anonuid 與 anongid。",
       "appendOnly": "不是僅附加：{{hosts}} 可能刪除或覆寫自己已完成的備份。下次備份之後的保護步驟會將其鎖定（restate 2.1.0.1 或更新版本；在使用 ZFS 的 FreeBSD 上為 2.1.0.3 或更新版本）。",
       "other": "儲存檢查：{{code}}",
-      "prepareHint": "每台主機「備份」分頁中的「準備儲存」會為該主機提供獨立的檔案系統和僅限於它的匯出。儲存主機的 NFS 伺服器設定仍由您自行設定。",
-      "nfsV4Unknown": "無法檢查儲存主機是否提供 NFSv4，主機透過它存取其備份。",
       "proxyCertExpired": "restate-proxy 憑證已過期。在續約之前，主機會拒絕此代理。",
       "proxyCertExpiring": "restate-proxy 憑證將在 {{days}} 天後到期。請在此之前續約。",
       "proxyCertMissing": "儲存主機的 /etc/restate/proxy.crt 中沒有 restate-proxy 憑證。",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "儲存主機上的 restate-proxy 未在執行，因此主機無法透過它存取其備份。",
       "repositoryMade": "儲存主機上還沒有儲存庫：{{hosts}}。每台主機「備份」分頁中的「準備儲存」會建立它；在此之前，restate-proxy 會拒絕它們的備份。",
       "proxyInstall": "安裝 restate-proxy",
-      "proxyInstalling": "正在儲存主機上安裝 restate-proxy。下一次儲存檢查後，此警告會消失。"
+      "proxyInstalling": "正在儲存主機上安裝 restate-proxy。下一次儲存檢查後，此警告會消失。",
+      "prepareHintProxy": "每台主機「備份」分頁中的「準備儲存」會為該主機提供獨立的檔案系統，並在其中建立它的儲存庫。",
+      "ownFilesystemOnly": "不在自己的檔案系統上：{{hosts}}。請為每台主機提供個別的 ZFS 資料集或 btrfs 子磁碟區。"
     },
     "prepare": {
       "title": "要為此主機準備儲存嗎？",
-      "body": "儲存主機會為此主機的存放庫配置獨立的 ZFS 資料集或 btrfs 子磁碟區，透過 NFS 只匯出到此主機的位址，並將每個檔案對應到備份帳戶，同時使其僅可附加。它從不移動現有備份：若存放庫已在共用檔案系統上存有檔案，將會被拒絕，並附上移動步驟。此主機的位址變更後，請再次執行。",
       "error": "無法開始準備儲存。",
       "busy": "請等待此主機正在執行的備份工作完成。",
-      "notConfirmed": "儲存主機尚未確認工作檔案"
+      "notConfirmed": "儲存主機尚未確認工作檔案",
+      "bodyProxy": "儲存主機會為此主機的存放庫配置獨立的 ZFS 資料集或 btrfs 子磁碟區，在其中為 restate-proxy 建立存放庫，並使其僅可附加。它從不移動現有備份：若存放庫已在共用檔案系統上存有檔案，將會被拒絕，並附上移動步驟。"
     },
     "browse": {
       "error": "無法列出此資料夾。",
@@ -6052,9 +6166,6 @@
       "until": "約 {{days}} 天後達到 {{percent}}%"
     },
     "reach": {
-      "unreachable": "此主機無法連到備份儲存（{{storage}}、{{address}}、NFS 連接埠 {{port}}）。備份需要一條通往它的網路路徑。",
-      "behindNat": "此主機位於 NAT 之後：備份儲存（{{storage}}）將其視為 {{seen}}，而不是 {{address}}，因此拒絕掛載。請將主機接入儲存主機所在的網路（虛擬機器使用橋接網路），而不要放在其 NAT 之後。",
-      "behindNatLabel": "位於 NAT 之後",
       "proxyUnreachable": "此主機無法連線到備份儲存的 restate-proxy（{{address}}，連接埠 {{port}}）：{{error}}。備份需要一條通往它的網路路徑，以及此主機信任的憑證。"
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "變更",
       "host": "主機連線使用的代理位址",
       "hostHelp": "代理憑證中的名稱或位址，與主機解析時所用的相同。",
-      "label": "存取儲存空間的方式",
-      "nfs": "NFS（每台主機掛載自己的匯出）",
       "pin": "釘選的金鑰（SHA-256，選用）",
       "pinHelp": "主機將只接受具有此公開金鑰的代理憑證。",
       "port": "連接埠",
-      "proxy": "restate-proxy（以 HTTPS 連到儲存主機）",
-      "proxyIntro": "在儲存主機上執行 restate-proxy。每台主機為其建立自己的權杖，該權杖從不離開主機，由儲存主機寫入授權。一旦主機的 restate 能透過代理備份，備份、還原、瀏覽和比較都會經由代理進行，無需 NFS 掛載。",
       "saveError": "無法儲存主機存取儲存空間的方式。",
       "title": "主機存取儲存空間的方式",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy 位於",
       "viaProxyPending": "restate-proxy（尚未設定：請選擇執行 restate-proxy 的儲存主機）",
       "certIssued": "由 SysManage CA 簽發的憑證，有效期至 {{date}}",
-      "certWaiting": "正在等待儲存主機申請其憑證"
+      "certWaiting": "正在等待儲存主機申請其憑證",
+      "viaNfsRetired": "NFS（已不再支援）",
+      "switchToProxy": "切換到 restate-proxy",
+      "proxyIntroOnly": "在儲存主機上執行 restate-proxy。每台主機為其建立自己的權杖，該權杖從不離開主機，由儲存主機寫入授權。備份、還原、瀏覽和比較都經由代理進行。"
     },
     "bandwidth": {
       "title": "透過 restate-proxy 的頻寬",
@@ -6304,7 +6413,9 @@
       "summaryOn": "需要一位第二個審核人來恢復主機自己的檔案。",
       "summaryWaiting": "等待中：{{count}}",
       "summaryWaiting_one": "等待中：{{count}}",
-      "summaryWaiting_other": "等待中：{{count}}"
+      "summaryWaiting_other": "等待中：{{count}}",
+      "goneWhat": "刪除 {{host}} 備份的唯一副本（{{path}}）",
+      "approveRemove": "核准並移除"
     },
     "hold": {
       "button": "法律保留",
@@ -6716,6 +6827,83 @@
       "help": "如果取消勾選此方塊，快照中的網路設定也會被還原，包括舊主機使用的任何固定位址。",
       "installed": "保留安裝程式設定的網路設定，而非快照中的設定",
       "onto": "保留還原目標主機的網路設定，而非快照中的設定"
+    },
+    "gone": {
+      "why": {
+        "silent": "最後出現：{{date}}",
+        "never": "從未出現",
+        "policy": "備份策略已刪除：{{date}}",
+        "found": "在儲存空間上發現，不屬於任何主機",
+        "deleted": "主機已刪除：{{date}}"
+      },
+      "status": {
+        "awaiting": "正在等待第二位核准者",
+        "confirming": "正在查詢儲存庫",
+        "removing": "儲存主機正在移除",
+        "removed": "已移除：{{date}}",
+        "failed": "移除失敗：{{message}}",
+        "absent": "已不在儲存空間上",
+        "held": "處於法律保留中",
+        "kept": "在儲存空間上",
+        "busy": "未移除：備份、還原或修剪正在使用該儲存庫。請再試一次。",
+        "partly": "已部分移除：請再次移除以完成。",
+        "notListed": "未移除：儲存主機找不到該儲存庫。"
+      },
+      "needsVersions": "若要執行此操作，儲存主機需要 restate {{restate}} 和 SysManage 代理程式 {{agent}} 或更新版本。",
+      "needsNewer": "若要執行此操作，儲存主機需要較新版本的 restate 和 SysManage 代理程式。",
+      "settingsFailed": "無法儲存設定。",
+      "settingsTitle": "已不存在的主機的備份",
+      "thresholdLabel": "主機沒有任何消息的天數",
+      "ruleLabel": "安全移除要求異地副本包含",
+      "ruleAll": "每個快照",
+      "ruleNewest": "最新的快照",
+      "scanSent": "已要求儲存主機列出其儲存庫。",
+      "scanFailed": "無法掃描儲存空間。",
+      "attention": "備份仍在儲存空間上的已不存在的主機：{{n}}",
+      "remove": "移除",
+      "removeAnywayButton": "仍然移除",
+      "host": "主機",
+      "reasonColumn": "原因",
+      "size": "大小",
+      "newest": "最新快照",
+      "offsiteColumn": "異地副本",
+      "statusColumn": "狀態",
+      "scanNamed": "掃描 {{target}}",
+      "scan": "掃描儲存空間",
+      "settings": "設定",
+      "title": "已不存在的主機的備份",
+      "summary": "已刪除或超過 {{days}} 天未出現、但備份仍在儲存空間上的主機。",
+      "summaryNone": "已不存在的主機沒有在儲存空間上留下任何備份。",
+      "scanHelp": "掃描可以找到在 SysManage 開始保留記錄之前就已刪除的主機所留下的儲存庫。",
+      "offsite": {
+        "excluded": "不在雲端副本中（其資料集已被排除）",
+        "all": "所有快照（{{n}} 個）皆已複製到異地並經過驗證，保留至 {{date}}",
+        "newest": "只有部分已複製到異地：{{total}} 個快照中的 {{covered}} 個，其中包括最新的快照",
+        "some": "{{total}} 個快照中的 {{covered}} 個已複製到異地，不包括最新的快照",
+        "none": "沒有快照複製到異地",
+        "noCopy": "沒有異地雲端副本",
+        "unknown": "異地狀態尚不清楚",
+        "copy": "{{target}} 上的副本：{{total}} 個快照中的 {{covered}} 個",
+        "allCopies": "所有快照（{{n}} 個）在另一個目標上都有經過驗證的副本"
+      },
+      "sentApproval": "此移除正在等待第二位核准者。",
+      "sent": "已要求儲存主機移除這些備份。",
+      "removeFailed": "無法移除這些備份。",
+      "removeTitle": "移除 {{host}} 的備份",
+      "removeFacts": "快照：{{n}} 個；大小：{{size}}；位置：{{path}}",
+      "safeHelp": "異地副本不受影響：在 {{date}} 之前仍可從雲端副本還原。只會移除儲存主機上的副本。",
+      "onlyCopy": "此操作會刪除這些備份的唯一副本。",
+      "onlyCopyHelp": "沒有完整且經過驗證的異地副本的快照，之後將無法還原。此操作無法復原。",
+      "typeName": "輸入 {{name}} 以確認",
+      "fourEyes": "在移除任何內容之前，必須由第二位擁有管理備份角色的人員核准。",
+      "removeSafe": "從儲存空間移除",
+      "removeAnyway": "刪除唯一副本",
+      "expiryLabel": "雲端副本到期前提前警告的天數",
+      "copyOn": "{{target}} 上的異地副本",
+      "scanPartial": "上次掃描 {{target}} 時無法讀取某些目錄，因此其清單可能不完整。",
+      "protectedNote": "restate protect 保護著此儲存庫；儲存主機會在移除前解除 SysManage 設定的保護。",
+      "safeHelpCopies": "其他目標上的副本不受影響。只會移除此儲存主機上的副本。",
+      "cloudCaveat": "從雲端副本還原很慢：restate 讀取的是磁碟而不是儲存貯體，因此必須先完整取回封存副本（從封存儲存類別取回需要數小時），並接收到儲存主機上。之後只需要該副本、備份加密時的私密金鑰，以及用於驗證的簽署者公開金鑰。"
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "重新安裝已移除的內容",
     "reinstallQueued": "已將此次清理移除的套件加入安裝佇列。",
     "bootFull": "內核更新空間不足：請先刪除舊內核。",
-    "bootSpace": "/boot：已使用 {{percent}}%，剩餘 {{free}} MiB。"
+    "bootSpace": "/boot：已使用 {{percent}}%，剩餘 {{free}} MiB。",
+    "unavailable": "此主機無法使用清理功能：{{reason}}"
   },
   "bootUnlock": {
     "many": "這些主機啟動時會要求輸入密語，在有人於主控台輸入之前都無法使用：",
@@ -7337,7 +7526,10 @@
       "laneTitle": "等待代理程式更新的主機",
       "laneText": "已要求使用後量子通道，但有 {{count}} 台主機未使用該通道連線。在其代理程式升級之前，它們只會收到代理程式更新，其報告不會被儲存。",
       "laneText_one": "已要求使用後量子通道，但有 {{count}} 台主機未使用該通道連線。在其代理程式升級之前，它只會收到代理程式更新，其報告不會被儲存。",
-      "laneText_other": "已要求使用後量子通道，但有 {{count}} 台主機未使用該通道連線。在其代理程式升級之前，它們只會收到代理程式更新，其報告不會被儲存。"
+      "laneText_other": "已要求使用後量子通道，但有 {{count}} 台主機未使用該通道連線。在其代理程式升級之前，它們只會收到代理程式更新，其報告不會被儲存。",
+      "channelReadyAction": "要求使用後量子通道",
+      "channelReadyText": "傳統連線已被拒絕，全部 {{count}} 台主機都使用後量子金鑰交換和後量子通道。現在就將此通道設為必要，讓任何代理程式都無法在沒有它的情況下連線。",
+      "channelReadyTitle": "所有主機均已採用後量子"
     },
     "card": {
       "adminOnly": "只有管理員可以變更此設定。",
@@ -7410,5 +7602,140 @@
       "lastSeen": "最後嘗試 {{when}}",
       "attempts": "嘗試次數：{{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "已在此主機上安裝",
+    "reasonEngineNotLoaded": "需要此伺服器上未載入的 Pro+ 模組",
+    "reasonGrafanaDisabled": "未在設定中啟用 Grafana 整合",
+    "reasonNoHypervisor": "此作業系統尚無受支援的虛擬機器管理程式",
+    "reasonNoPlan": "SysManage 目前還無法在此作業系統上執行此操作",
+    "reasonNotEligible": "此主機上無法使用",
+    "reasonNotLicensed": "需要 Pro+ 授權",
+    "reasonPermissionDenied": "您的角色不允許此操作",
+    "reasonUnsupportedPlatform": "此作業系統尚不支援"
+  },
+  "releaseUpgrade": {
+    "title": "依主機進行版本升級",
+    "intro": "每台主機都使用其代理程式回報的方法進行升級。無法升級的主機會說明原因。",
+    "target": "升級到",
+    "targetPlaceholder": "版本，例如 14.3",
+    "latest": "提供給該主機的最新版本",
+    "noJob": "尚未透過 SysManage 升級",
+    "chooseTarget": "請選擇要升級到的版本",
+    "start": "升級",
+    "loadFailed": "無法載入版本升級資訊",
+    "startFailed": "無法啟動版本升級",
+    "column": {
+      "host": "主機",
+      "os": "作業系統",
+      "method": "升級方法",
+      "target": "升級到",
+      "result": "上次結果",
+      "action": "動作"
+    },
+    "method": {
+      "ubuntu": "Ubuntu 版本升級（do-release-upgrade）",
+      "debian": "Debian 版本升級（先修改 APT 來源，再 full-upgrade）",
+      "fedora": "Fedora 系統升級（dnf system-upgrade）",
+      "leapp": "使用 leapp 進行主要版本升級（RHEL、Rocky、Alma、Oracle）",
+      "amazon": "Amazon Linux 版本更新（dnf --releasever）",
+      "tumbleweed": "openSUSE Tumbleweed 發行版升級（zypper dup）",
+      "leap": "openSUSE Leap 版本升級（zypper dup --releasever）",
+      "sles": "SLES 遷移（zypper migration）",
+      "alpine": "Alpine 分支升級（apk）",
+      "freebsd": "FreeBSD 版本升級（freebsd-update）",
+      "openbsd": "OpenBSD 版本升級（sysupgrade）",
+      "netbsd": "NetBSD 版本升級（sysupgrade）",
+      "macos": "macOS 升級（softwareupdate 和 startosinstall）",
+      "windows": "Windows 功能更新（Windows Update）",
+      "none": "沒有版本升級方法"
+    },
+    "reason": {
+      "agentOutdated": "請升級代理程式：此版本的代理程式無法升級此作業系統",
+      "imageMode": "映像模式主機：請改為更新作業系統映像"
+    },
+    "status": {
+      "pending": "正在等待代理程式",
+      "scheduled": "已排程",
+      "running": "正在執行；主機將重新開機進入新版本",
+      "succeeded": "已升級",
+      "failed": "失敗",
+      "rolledBack": "已復原"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "立即重新啟動 SysManage",
+    "confirmTitle": "重新啟動 SysManage？",
+    "confirmBody": "SysManage 將重新啟動以載入已下載的引擎。代理程式會自動重新連線，但伺服器上進行中的工作會被中斷。最多需要大約一分鐘。",
+    "confirm": "立即重新啟動",
+    "restarting": "正在重新啟動... SysManage 將在大約一分鐘內重新啟動，恢復後此頁面會重新載入。",
+    "timeout": "SysManage 尚未帶著新引擎恢復運作。請檢查伺服器，或手動重新啟動：",
+    "requestFailed": "SysManage 無法要求重新啟動。",
+    "manual": "在伺服器上執行以下命令以重新啟動 SysManage："
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "小於 2048 位元的 RSA 金鑰",
+      "ecSmall": "小於 256 位元的橢圓曲線金鑰",
+      "dsa": "DSA 金鑰",
+      "weakHash": "SHA-1 或 MD5 簽章"
+    },
+    "banner": {
+      "details": "詳細資料",
+      "weakTitle": "此伺服器的 TLS 憑證低於目前建議標準",
+      "weakText": "用戶端看到的憑證有{{problems}}。用戶端可能拒絕它，而且它提供的保護低於目前建議標準的要求。請改用具有至少 2048 位元 RSA 金鑰或 ECDSA P-256 金鑰、並以 SHA-256 或更強演算法簽署的憑證：任何憑證授權單位都會核發此類憑證，Let's Encrypt 免費提供。",
+      "agentsFirstTitle": "已有後量子憑證，但部分代理程式尚無法使用",
+      "agentsFirstText": "{{vendors}} 核發後量子 (ML-DSA) 憑證。尚無法驗證此類憑證的已連線代理程式：{{agents}}。如果此伺服器切換，它們將被中斷，因此請先升級它們；詳細資料中列出了它們。",
+      "issuerTitle": "您的憑證授權單位提供後量子憑證",
+      "issuerText": "此伺服器由 {{issuer}} 核發的憑證是傳統憑證 ({{algorithm}})。{{issuer}} 現已核發後量子憑證 ({{products}})，而且每個已連線代理程式都能驗證。請確認您用於此主控台的瀏覽器也接受它，然後再切換：{{url}}",
+      "availableTitle": "有更強的後量子憑證可用",
+      "availableText": "此伺服器的憑證是傳統憑證 ({{algorithm}})。核發後量子憑證的有：{{vendors}}，而且每個已連線代理程式都能驗證。切換前，請確認您用於此主控台的瀏覽器也接受它。"
+    },
+    "vendor": {
+      "available": "已提供",
+      "announced": "已宣布",
+      "preview": "僅預覽",
+      "none": "尚無",
+      "unknown": "未確認",
+      "target": "{{status}}，目標 {{date}}"
+    },
+    "error": {
+      "noHttps": "此主控台未以已知名稱透過 HTTPS 提供，也找不到憑證檔案。",
+      "handshake": "與此伺服器的 TLS 交握失敗，也找不到憑證檔案。"
+    },
+    "acmeLikely": "很可能",
+    "acmePossible": "可能",
+    "acmeUnlikely": "可能不是",
+    "title": "此伺服器的 TLS 憑證",
+    "notRead": "尚未讀取。伺服器在啟動幾分鐘後讀取，之後每六小時讀取一次。",
+    "issuedTo": "核發給：{{name}}",
+    "issuedBy": "核發者：{{name}}",
+    "selfSigned": "自身（自我簽署）",
+    "algorithms": "簽章：{{signature}}。金鑰：{{key}}。",
+    "expires": "到期：{{date}}（剩餘 {{days}} 天）",
+    "isPq": "後量子：是",
+    "isClassical": "後量子：否（傳統）",
+    "acme": "透過 ACME 核發：{{guess}}",
+    "chainEntry": "憑證鏈：{{name}}，{{signature}}，{{key}}",
+    "weakList": "低於目前建議標準：{{problems}}。",
+    "agents": "能驗證 ML-DSA 憑證的已連線代理程式：{{can}}。尚不能：{{cannot}}。未回報：{{unknown}}。",
+    "agentCannot": "無法驗證 ML-DSA：請升級其代理程式 ({{library}})",
+    "agentUnknown": "未回報：其代理程式版本過舊，無法回報",
+    "vendorsTitle": "依供應商列出的後量子憑證（清單審核日期 {{date}}）：",
+    "bannerHidden": "有關此憑證的橫幅已由 sysmanage.yaml 中的 security.server_certificate_banner: false 隱藏。",
+    "bannerHowTo": "若要隱藏有關此憑證的橫幅，請在 sysmanage.yaml 中設定 security.server_certificate_banner: false 並重新啟動 SysManage。",
+    "refresh": "重新檢查"
   }
 }

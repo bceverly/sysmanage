@@ -236,6 +236,7 @@ def test_the_target_cap_holds_captures_back(session, sent):
         host_acked_version=1, storage_acked_version=1, created_at=NOW, updated_at=NOW,
     ))  # fmt: skip
     _finish(session, s.policy, s.host.id, "estimate", at=NOW)
+    s.target.proxy_clients = json.dumps(sorted([str(s.host.id), str(other.id)]))
     session.commit()
     tick.reconcile(session, NOW)
     assert [a for a in _actions(sent) if a[1] == "capture"] == [
@@ -399,22 +400,40 @@ def test_equipped_fixture_is_the_backup_group():
     assert "backup" in json.loads(EQUIPPED)["capabilities"]
 
 
-def test_a_moved_host_gets_its_storage_jobs_re_sent(session, sent):
+def test_a_moved_host_needs_no_new_storage_jobs(session, sent):
+    # 28.10: no export follows the host's address; the proxy knows it by
+    # its token.
     s = _setup(session)
     s.host.ipv4 = "192.168.4.196"
     first = jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
     first.status = "ok"  # acknowledged
-    assert s.policy.storage_client_address == "192.168.4.196"
+    assert "client_address" not in sent[-1][2]["target"]
     sent.clear()
     s.policy.storage_acked_version = s.policy.config_version
-    tick.reconcile(session, NOW)
-    assert ("backup_configure", "storage") not in _actions(sent)  # unchanged
     s.host.ipv4 = "192.168.4.200"
     version = s.policy.config_version
     tick.reconcile(session, NOW)
-    assert s.policy.config_version == version + 1
-    storage = [p for _h, c, p in sent if p.get("role") == "storage"]
-    assert storage[-1]["target"]["client_address"] == "192.168.4.200"
+    assert s.policy.config_version == version
+    assert ("backup_configure", "storage") not in _actions(sent)
+
+
+def test_a_target_still_on_nfs_is_sent_nothing_and_warned_about_once(
+    session, sent, caplog
+):
+    s = _setup(session, storage_acked=0)
+    s.policy.host_acked_version = 0
+    s.target.transport = "nfs"
+    session.commit()
+    tick._NFS_WARNED.clear()  # pylint: disable=protected-access
+    with caplog.at_level("WARNING", logger=tick.logger.name):
+        tick.reconcile(session, NOW)
+        tick.reconcile(session, NOW + timedelta(minutes=1))
+        tick.configure_now(session)
+        s.policy.capture_requested_at = NOW
+        assert tick.start_requested(session) == 0
+    assert sent == []
+    warned = [r for r in caplog.records if "still on NFS" in r.getMessage()]
+    assert len(warned) == 1 and str(s.target.id) in warned[0].getMessage()
 
 
 def test_a_verification_holds_captures_and_storage_jobs(session, sent):

@@ -37,7 +37,7 @@ class DataGridColumnPreferenceRequest(BaseModel):
     @validator("grid_identifier")
     def validate_grid_identifier(
         cls, grid_identifier
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate grid identifier."""
         if not grid_identifier or grid_identifier.strip() == "":
             raise ValueError(_("Grid identifier is required"))
@@ -57,9 +57,7 @@ class DataGridColumnPreferenceResponse(BaseModel):
     updated_at: datetime
 
     @validator("id", "user_id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)

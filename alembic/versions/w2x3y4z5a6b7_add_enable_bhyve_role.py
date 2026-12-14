@@ -49,11 +49,13 @@ def upgrade() -> None:
 
     # Check if role already exists (idempotency)
     result = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
     )
     role_exists = result.scalar() > 0
 
     if not role_exists:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_roles (id, name, description, group_id)
             VALUES (
@@ -72,4 +74,5 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     role_id = BHYVE_ROLE[0]
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"DELETE FROM security_roles WHERE id = '{role_id}'{uuid_cast}")

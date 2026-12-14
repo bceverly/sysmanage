@@ -9,6 +9,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { useTranslation } from 'react-i18next';
 import { appLocale } from '../../utils/locale';
+import { CapabilityPrivilege, capabilityReasonText, missingToolFor } from '../../utils/hostAbility';
 
 /**
  * What the agent on this host advertises it can do -- ROADMAP Phase 19.
@@ -35,6 +36,10 @@ export interface AgentCapabilityReport {
     // an agent is not degraded for lacking a facility its OS does not have.
     // Optional: agents older than Phase 19 do not send it.
     not_applicable?: Record<string, string>;
+    // How the agent reaches root (ROADMAP 28.16): ``root``, ``sudo`` through
+    // its package's allowlist, or ``none`` -- then its privileged commands
+    // are unavailable as ``not_privileged``.  Absent from older agents.
+    privilege?: CapabilityPrivilege | null;
 }
 
 interface HostCapabilitiesCardProps {
@@ -46,62 +51,28 @@ interface HostCapabilitiesCardProps {
     platform?: string | null;
 }
 
-/**
- * The tool a group needs when the agent reports it ``missing_tool``.  The
- * agent sends only the code; naming the tool here turns "a required tool is
- * not installed" into something an operator can act on.  Product and package
- * names, so not translated.  Groups absent here keep the generic message.
- */
-export const missingToolFor = (group: string, platform?: string | null): string | undefined => {
-    const windows = platform === 'Windows';
-    switch (group) {
-        case 'config_management':
-            return windows ? 'DSC (dsc.exe)' : 'ansible-core';
-        case 'malware':
-            return windows ? 'ClamWin or ClamAV' : 'ClamAV';
-        case 'ubuntu_pro':
-            return 'ubuntu-pro-client';
-        case 'virtualization':
-            return 'libvirt (virsh) or LXD';
-        case 'backup':
-            return 'restate';
-        default:
-            return undefined;
-    }
-};
+// Re-exported: callers and tests import it from here.
+export { missingToolFor };
 
 const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, limited, updatedAt, platform }) => {
     const { t } = useTranslation();
 
     // Reason CODES come from the agent, never prose -- so they can be localized
     // here rather than shipped in whatever language the agent was built with.
-    const reasonText = (code: string, group?: string): string => {
-        const tool = (code === 'missing_tool' || code === 'tool_outdated') && group
-            ? missingToolFor(group, platform)
-            : undefined;
-        if (tool && code === 'tool_outdated') {
-            return t('hostCapabilities.reasonOutdatedNamedTool', 'Requires a newer {{tool}} than this host has', { tool });
+    // One table for this card and every gated action (utils/hostAbility.ts).
+    const reasonText = (code: string, group?: string): string =>
+        capabilityReasonText(t, code, group, platform);
+
+    const privilegeText = (privilege: CapabilityPrivilege): string => {
+        if (privilege.mode === 'root') {
+            return t('hostCapabilities.privilegeRoot', 'Runs as root');
         }
-        if (tool) {
-            return t('hostCapabilities.reasonMissingNamedTool', 'Requires {{tool}}, which is not installed on this host', { tool });
+        if (privilege.mode === 'sudo') {
+            return t('hostCapabilities.privilegeSudo', 'Runs unprivileged and elevates through {{tool}}', {
+                tool: privilege.escalation || 'sudo',
+            });
         }
-        const known: Record<string, string> = {
-            no_handler: t('hostCapabilities.reasonNoHandler', 'Not built into this agent'),
-            unsupported_os: t('hostCapabilities.reasonUnsupportedOs', 'Not supported on this OS'),
-            unsupported_arch: t('hostCapabilities.reasonUnsupportedArch', 'No build for this architecture'),
-            // Emitted by the agent's runtime probes (capability_probes.py):
-            // the code shipped, but this host cannot deliver it.
-            missing_tool: t('hostCapabilities.reasonMissingTool', 'A required tool is not installed on this host'),
-            tool_outdated: t('hostCapabilities.reasonToolOutdated', 'A required tool on this host is too old'),
-            missing_nfs_client: t('hostCapabilities.reasonMissingNfsClient',
-                'The NFS client is not installed on this host (Equip for backup installs it)'),
-            wrong_platform: t('hostCapabilities.reasonWrongPlatform', 'Not applicable to this operating system'),
-            no_zfs: t('hostCapabilities.reasonNoZfs', 'Needs ZFS, which this host does not use'),
-            build_excluded: t('hostCapabilities.reasonBuildExcluded', 'Omitted from this agent build'),
-        };
-        // An unknown code from a newer agent still tells the operator something,
-        // so show it rather than swallowing it.
-        return known[code] || code;
+        return t('hostCapabilities.privilegeNone', 'No root access: privileged actions are unavailable');
     };
 
     if (!report) {
@@ -135,7 +106,7 @@ const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, lim
     // is not a limitation of the agent: shown apart, neutral, and not counted
     // by the server's "limited" rule (agent_capability_service.is_limited).
     const isOptional = (group: string) =>
-        ['missing_tool', 'tool_outdated', 'missing_nfs_client'].includes(unavailable[group]);
+        ['missing_tool', 'tool_outdated'].includes(unavailable[group]);
     const unavailableKeys = Object.keys(unavailable).filter((group) => !isOptional(group));
     const optionalKeys = Object.keys(unavailable).filter(isOptional);
     const partialKeys = Object.keys(partial);
@@ -164,6 +135,17 @@ const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, lim
                     <Typography variant="caption" color="text.secondary">
                         {t('hostCapabilities.updated', 'Reported')}: {new Date(updatedAt).toLocaleString(appLocale())}
                     </Typography>
+                )}
+
+                {report.privilege?.mode && (
+                    <Box sx={{ mt: 1 }}>
+                        <Chip
+                            size="small"
+                            variant="outlined"
+                            color={report.privilege.mode === 'none' ? 'warning' : 'default'}
+                            label={privilegeText(report.privilege)}
+                        />
+                    </Box>
                 )}
 
                 {groups.length > 0 && (

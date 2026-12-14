@@ -71,3 +71,57 @@ class TestBuildAdhocScriptPlan:
         plan = build_adhoc_script_plan("echo hi")
         assert plan["kind"] == "script"
         assert "approval_id" not in plan
+
+
+# --- 28.16 G13: the interpreter lives where the host keeps it -----------------
+
+
+def _host(platform, release=""):
+    return {"platform": platform, "platform_release": release}
+
+
+def test_bsd_bash_and_zsh_come_from_their_package_prefix():
+    from backend.services.script_plan_builder import (  # noqa: PLC0415
+        build_adhoc_script_plan,
+    )
+
+    cases = {
+        ("FreeBSD", "bash"): "/usr/local/bin/bash",
+        ("OpenBSD", "zsh"): "/usr/local/bin/zsh",
+        ("NetBSD", "bash"): "/usr/pkg/bin/bash",
+        ("OpenBSD", "ksh"): "/bin/ksh",
+        ("Linux", "bash"): "/bin/bash",
+        ("macOS", "zsh"): "/bin/zsh",
+    }
+    for (platform, shell), path in cases.items():
+        plan = build_adhoc_script_plan("echo", shell=shell, host_info=_host(platform))
+        assert plan["commands"][0]["argv"][0] == path, (platform, shell)
+
+
+def test_powershell_off_windows_is_pwsh_from_tmp():
+    from backend.services.script_plan_builder import (  # noqa: PLC0415
+        build_adhoc_script_plan,
+    )
+
+    plan = build_adhoc_script_plan(
+        "Get-Date", shell="powershell", host_info=_host("Linux", "Ubuntu 24.04")
+    )
+    argv = plan["commands"][0]["argv"]
+    assert argv[0] == "pwsh" and argv[-1].startswith("/tmp/")
+    assert plan["commands"][1]["argv"][:2] == ["rm", "-f"]
+    windows = build_adhoc_script_plan(
+        "Get-Date", shell="powershell", host_info=_host("Windows", "11")
+    )
+    assert windows["commands"][0]["argv"][0] == "powershell"
+
+
+def test_without_host_info_the_plan_is_unchanged():
+    from backend.services.script_plan_builder import (  # noqa: PLC0415
+        build_adhoc_script_plan,
+    )
+
+    assert build_adhoc_script_plan("x", shell="zsh")["commands"][0]["argv"][0] == (
+        "/bin/zsh"
+    )
+    plan = build_adhoc_script_plan("x", shell="powershell")
+    assert plan["files"][0]["path"].startswith("C:/Windows/Temp/")

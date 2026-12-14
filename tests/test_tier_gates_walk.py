@@ -99,6 +99,8 @@ PRO_PLUS_BACKUP = {
     ("GET", "/api/v1/backups/legal-holds"),
     ("POST", "/api/v1/host/{host_id}/backup-snapshots/{snapshot}/hold"),
     ("POST", "/api/v1/backups/legal-holds/{hold_id}/release"),
+    # ... and a hold that outlived its host (28.24): released like any other.
+    ("POST", "/api/v1/backups/gone/{gone_id}/holds/{hold_id}/release"),
     # ... and clone to a virtual machine (27.2, backup_ops_engine plus the
     # virtualization engine).
     ("GET", "/api/v1/host/{host_id}/backups/clone"),

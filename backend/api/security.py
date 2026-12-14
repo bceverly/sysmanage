@@ -22,6 +22,7 @@ from backend.config import config
 from backend.i18n import _
 from backend.api.first_admin import needs_first_admin
 from backend.persistence import db, models
+from backend.services.server_restart import restart_command
 
 # Known default values that should be changed in production
 DEFAULT_JWT_SECRETS = {
@@ -75,16 +76,11 @@ def _get_restart_command() -> str:
     """How to restart the service on this platform.
 
     The UI used to say "Restart the server with ./run.sh", which is the
-    developer workflow and does not exist in any package.
+    developer workflow and does not exist in any package.  The table lives
+    beside the restart request (backend/services/server_restart.py), which
+    shows the same command when no restart helper is installed.
     """
-    system = platform.system().lower()
-    if system == "windows":
-        return "Restart-Service sysmanage"
-    if system in ("freebsd", "netbsd", "openbsd"):
-        return "sudo service sysmanage restart"
-    if system == "darwin":
-        return "sudo brew services restart sysmanage"
-    return "sudo systemctl restart sysmanage"
+    return restart_command(platform.system())
 
 
 class SecurityWarning(BaseModel):

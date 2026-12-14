@@ -128,6 +128,13 @@
         <File Id="CreateServicePs1" Source="create-service.ps1" />
       </Component>
 
+      <!-- Restart helper ("Restart SysManage now" in the UI): run every
+           minute as SYSTEM by the SysManageRestartHelper scheduled task that
+           create-service.ps1 registers. -->
+      <Component Id="RestartHelperScript" Guid="8CDFAD8F-E701-491D-B6AD-8691991CB7D4">
+        <File Id="RestartHelperPs1" Source="sysmanage-restart-helper.ps1" />
+      </Component>
+
       <!-- Service removal script -->
       <Component Id="RemoveServiceScript" Guid="A7B8C9D0-E1F2-4A5B-8C9D-0E1F2A3B4C5D">
         <File Id="RemoveServicePs1" Source="remove-service.ps1" />

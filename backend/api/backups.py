@@ -58,7 +58,7 @@ from backend.services import backup_jobs as jobs
 from backend.services import backup_quota
 from backend.services import backup_moves as moves
 from backend.services import backup_package_restore as package_restore
-from backend.services import backup_pool_usage as pool_usage
+from backend.services import backup_gone
 from backend.services import backup_proxy
 from backend.services import backup_reach as reach
 from backend.services import backup_targets as targets
@@ -423,13 +423,14 @@ def delete_policy(
 ) -> Dict[str, Any]:
     """Stops scheduling; the repository and its snapshots are left alone --
     and, on the operator's pool, keep counting against the quota until the
-    storage no longer holds them (27.4)."""
+    storage no longer holds them (27.4).  Their record is kept as backups of
+    a host that is gone (28.24), to be removed safely later."""
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     host = _host_or_404(db, host_id)
     policy = _policy_of(db, host)
     if policy is None:
         raise HTTPException(status_code=404, detail=_("No backup policy"))
-    pool_usage.remember_policy(db, policy)
+    backup_gone.retain_policy(db, policy, host, backup_gone.POLICY, current_user.userid)
     _audit(
         db,
         current_user,
@@ -444,6 +445,14 @@ def delete_policy(
     return {"deleted": True}
 
 
+def nfs_retired_message() -> str:
+    """Why nothing is sent for a host whose target is still on NFS (28.10)."""
+    return _(
+        "This host's backup target still uses NFS, which SysManage no longer "
+        "supports for backups. Switch the target to restate-proxy."
+    )
+
+
 def _ready_policy(
     db: Session, host: models.Host, host_ack: bool = True
 ) -> models.BackupPolicy:
@@ -456,6 +465,8 @@ def _ready_policy(
             detail=_("This host cannot run backups yet (%s)") % reason,
         )
     policy = _policy_of(db, host)
+    if policy is not None and backup_proxy.nfs_retired(jobs.target_of(db, policy)):
+        raise HTTPException(status_code=409, detail=nfs_retired_message())
     if policy is not None and backup_proxy.proxy_pending(jobs.target_of(db, policy)):
         raise HTTPException(
             status_code=409,
@@ -573,6 +584,8 @@ def _bulk_skip_reason(db: Session, host: Optional[models.Host]) -> Optional[str]
     policy = _policy_of(db, host)
     if policy is None:
         return "no_policy"
+    if backup_proxy.nfs_retired(jobs.target_of(db, policy)):
+        return backup_proxy.NFS_RETIRED
     if policy.host_acked_version < 1:
         return "not_configured"
     if jobs.pending(db, policy.id, "capture"):

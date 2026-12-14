@@ -158,6 +158,7 @@ groups = ["wheel"]
 key = "${SSH_PUBKEY}"
 EOF
   sudo podman pull "${BOOTC_IMAGE}"
+  # nosemgrep: container-privileged -- bootc-image-builder needs a privileged container to build the lab VM disk image
   sudo podman run --rm -it --privileged --pull=newer \
     --security-opt label=type:unconfined_t \
     -v "${WORKDIR}:/output" \

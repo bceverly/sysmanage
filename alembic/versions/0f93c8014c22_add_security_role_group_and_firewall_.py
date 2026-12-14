@@ -36,6 +36,7 @@ def upgrade() -> None:
     # Check if the security group already exists
     bind = op.get_bind()
     result = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             f"SELECT COUNT(*) FROM security_role_groups WHERE id = '{security_group_id}'"
         )
@@ -43,6 +44,7 @@ def upgrade() -> None:
     group_exists = result.scalar() > 0
 
     if not group_exists:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_role_groups (id, name, description)
             VALUES ('{security_group_id}', 'Security',
@@ -60,12 +62,14 @@ def upgrade() -> None:
     for role_name, role_desc in firewall_roles:
         # Check if role already exists
         result = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
         )
         role_exists = result.scalar() > 0
 
         if not role_exists:
             role_id = str(uuid.uuid4())
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 INSERT INTO security_roles (id, name, description, group_id)
                 VALUES ('{role_id}', '{role_name}', '{role_desc}', '{security_group_id}')
@@ -81,11 +85,13 @@ def upgrade() -> None:
     for role_name in antivirus_roles:
         # Check if role exists before updating
         result = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
         )
         role_exists = result.scalar() > 0
 
         if role_exists:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 UPDATE security_roles
                 SET group_id = '{security_group_id}'
@@ -109,6 +115,7 @@ def downgrade() -> None:
     ]
 
     for role_name in antivirus_roles:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             UPDATE security_roles
             SET group_id = '{package_group_id}'
@@ -124,6 +131,7 @@ def downgrade() -> None:
     ]
 
     for role_name in firewall_roles:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             DELETE FROM security_roles
             WHERE name = '{role_name}'
@@ -131,6 +139,7 @@ def downgrade() -> None:
 
     # Delete the Security role group
     security_group_id = "00000000-0000-0000-0000-000000000009"
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_role_groups
         WHERE id = '{security_group_id}'

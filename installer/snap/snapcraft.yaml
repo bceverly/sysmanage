@@ -133,10 +133,21 @@ parts:
     plugin: nil
     build-packages:
       - curl
+      - xz-utils
     override-build: |
-      # Install Node.js 20.x
-      curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-      apt-get install -y nodejs
+      # Node.js 20 for the frontend build: nodejs.org's release tarball,
+      # pinned by version and SHA-256 (that release's SHASUMS256.txt), never
+      # a setup script piped to a root shell (ROADMAP 28.28, 2026-12-14
+      # scan).  The build fails on a mismatch.
+      NODE_VERSION=20.20.2
+      NODE_SHA256=df770b2a6f130ed8627c9782c988fda9669fa23898329a61a871e32f965e007d
+      curl -fsSLo /tmp/node.tar.xz \
+        "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+      echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c -
+      mkdir -p /tmp/node
+      tar -xJf /tmp/node.tar.xz -C /tmp/node --strip-components=1
+      rm -f /tmp/node.tar.xz
+      export PATH="/tmp/node/bin:$PATH"
 
       # Copy frontend source
       cp -r "$CRAFT_PROJECT_DIR/frontend" /tmp/frontend-build

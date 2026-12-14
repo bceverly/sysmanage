@@ -50,6 +50,9 @@ OVERDUE_GRACE = timedelta(hours=1)
 # A target on restate-proxy with no proxy address yet (27.4 pool targets):
 # shown for attention, never counted as a broken storage side.
 PROXY_NOT_SET_UP = "proxy_not_set_up"
+# A target still on NFS (28.10): a problem -- nothing is sent to its hosts
+# until it is switched to restate-proxy.
+NFS_RETIRED = "nfs_retired"
 # Before restate said which package managers a restore reinstalls (and for a
 # host whose restate has not been asked yet): Debian and Ubuntu, whose apt it
 # reinstalls.  Windows unless its agent can run backups (an older agent
@@ -147,6 +150,8 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     if backup_proxy.proxy_pending(target):
         # Not a failure: nothing is sent to its hosts until it is set up.
         warnings = [PROXY_NOT_SET_UP] + warnings
+    if backup_proxy.nfs_retired(target):
+        warnings = [NFS_RETIRED] + warnings
     return {
         "id": str(target.id),
         "name": target.name,
@@ -188,7 +193,8 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
         "forecast": backup_forecast.for_target(db, target, health, jobs.now()),
         "storage_audit": audit,
         "service_account": target.service_account or jobs.DEFAULT_SERVICE_ACCOUNT,
-        # How hosts reach the storage: NFS, or restate-proxy (25.5).
+        # How hosts reach the storage: restate-proxy (25.5); ``nfs`` with
+        # ``retired`` for a target left on NFS (28.10).
         "transport": backup_proxy.target_view(target),
         # Off-site copies (27.3): where this target copies to, and whether
         # another copies into it.
@@ -218,6 +224,7 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
         "quota": quota,
         "warnings": warnings,
         "problem": storage_status.has_problem(warnings)
+        or NFS_RETIRED in warnings
         or storage_audit.has_error(audit)
         or "quota_blocked" in warnings,
         "created_at": iso(target.created_at),
@@ -412,6 +419,9 @@ def host_status(
         server_id = backup_server.server_host_id(db)
     server_host = server_id is not None and str(host.id) == str(server_id)
     ready, reason = jobs.equipped(host)
+    if ready and jobs.nfs_held(db, host):
+        # Its target is still on NFS (28.10): it is sent nothing.
+        ready, reason = False, backup_proxy.NFS_RETIRED
     policy = (
         db.query(models.BackupPolicy)
         .filter(models.BackupPolicy.host_id == host.id)

@@ -21,6 +21,8 @@ import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
 import { SysManageHost, UserAccount, UserGroup } from '../../Services/hosts';
+import AbilityTooltip from '../AbilityTooltip';
+import { useHostAbility } from '../../hooks/useHostAbility';
 import {
     formatTimestamp,
     getUserIdDisplay,
@@ -78,6 +80,12 @@ const HostUserAccessTab: React.FC<HostUserAccessTabProps> = ({
     handleDeleteGroupClick,
 }) => {
     const { t } = useTranslation();
+    // ROADMAP 28.16 (G1): disabled with the reason when the agent cannot.
+    const addUserAbility = useHostAbility(host, 'create_host_user');
+    const deleteUserAbility = useHostAbility(host, 'delete_host_user');
+    const addGroupAbility = useHostAbility(host, 'create_host_group');
+    const deleteGroupAbility = useHostAbility(host, 'delete_host_group');
+    const sshKeyAbility = useHostAbility(host, 'apply_deployment_plan');
     return (
                 <Grid container spacing={3}>
                     {/* User Accounts */}
@@ -95,17 +103,19 @@ const HostUserAccessTab: React.FC<HostUserAccessTabProps> = ({
                                         </Typography>
                                     </Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        {canAddHostAccount && host?.is_agent_privileged && (
+                                        {canAddHostAccount && (
+                                            <AbilityTooltip ability={addUserAbility}>
                                             <Button
                                                 variant="contained"
                                                 color="primary"
                                                 size="small"
                                                 startIcon={<AddIcon />}
                                                 onClick={() => setAddUserModalOpen(true)}
-                                                disabled={!host?.active}
+                                                disabled={!host?.active || !addUserAbility.allowed}
                                             >
                                                 {t('hostAccount.add', 'Add')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
                                         <ToggleButtonGroup
                                             value={userFilter}
@@ -145,28 +155,32 @@ const HostUserAccessTab: React.FC<HostUserAccessTabProps> = ({
                                                             </Typography>
                                                             <Box sx={{ display: 'flex', gap: 0.5 }}>
                                                                 {canDeploySshKey && licenseModules.includes('secrets_engine') && (
+                                                                    <AbilityTooltip ability={sshKeyAbility}>
                                                                     <Button
                                                                         size="small"
                                                                         variant="outlined"
                                                                         color="primary"
                                                                         onClick={() => handleAddSSHKey(user)}
-                                                                        disabled={!host?.active || !host?.is_agent_privileged}
+                                                                        disabled={!host?.active || !sshKeyAbility.allowed}
                                                                         sx={{ minWidth: 'auto', fontSize: '0.7rem', py: 0.25, px: 1 }}
                                                                     >
                                                                         {t('hostDetail.addSSHKey', 'Add SSH Key')}
                                                                     </Button>
+                                                                    </AbilityTooltip>
                                                                 )}
-                                                                {canDeleteHostAccount && host?.is_agent_privileged && !user.is_system_user && (
+                                                                {canDeleteHostAccount && !user.is_system_user && (
+                                                                    <AbilityTooltip ability={deleteUserAbility} title={t('hostAccount.deleteUser', 'Delete User')}>
                                                                     <IconButton
                                                                         size="small"
                                                                         color="error"
                                                                         onClick={() => handleDeleteUserClick(user)}
-                                                                        disabled={!host?.active}
-                                                                        title={t('hostAccount.deleteUser', 'Delete User')}
+                                                                        disabled={!host?.active || !deleteUserAbility.allowed}
+                                                                        aria-label={t('hostAccount.deleteUser', 'Delete User')}
                                                                         sx={{ p: 0.25 }}
                                                                     >
                                                                         <DeleteIcon fontSize="small" />
                                                                     </IconButton>
+                                                                    </AbilityTooltip>
                                                                 )}
                                                             </Box>
                                                         </Box>
@@ -276,17 +290,19 @@ const HostUserAccessTab: React.FC<HostUserAccessTabProps> = ({
                                         </Typography>
                                     </Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                        {canAddHostGroup && host?.is_agent_privileged && (
+                                        {canAddHostGroup && (
+                                            <AbilityTooltip ability={addGroupAbility}>
                                             <Button
                                                 variant="contained"
                                                 color="primary"
                                                 size="small"
                                                 startIcon={<AddIcon />}
                                                 onClick={() => setAddGroupModalOpen(true)}
-                                                disabled={!host?.active}
+                                                disabled={!host?.active || !addGroupAbility.allowed}
                                             >
                                                 {t('hostGroup.add', 'Add')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
                                         <ToggleButtonGroup
                                             value={groupFilter}
@@ -324,17 +340,19 @@ const HostUserAccessTab: React.FC<HostUserAccessTabProps> = ({
                                                             <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
                                                                 {group.group_name}
                                                             </Typography>
-                                                            {canDeleteHostGroup && host?.is_agent_privileged && !group.is_system_group && (
+                                                            {canDeleteHostGroup && !group.is_system_group && (
+                                                                <AbilityTooltip ability={deleteGroupAbility} title={t('hostGroup.deleteGroup', 'Delete Group')}>
                                                                 <IconButton
                                                                     size="small"
                                                                     color="error"
                                                                     onClick={() => handleDeleteGroupClick(group)}
-                                                                    disabled={!host?.active}
-                                                                    title={t('hostGroup.deleteGroup', 'Delete Group')}
+                                                                    disabled={!host?.active || !deleteGroupAbility.allowed}
+                                                                    aria-label={t('hostGroup.deleteGroup', 'Delete Group')}
                                                                     sx={{ p: 0.25 }}
                                                                 >
                                                                     <DeleteIcon fontSize="small" />
                                                                 </IconButton>
+                                                                </AbilityTooltip>
                                                             )}
                                                         </Box>
                                                         <Typography variant="body2" color="textSecondary" sx={{ mb: 0.5 }}>

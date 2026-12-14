@@ -63,6 +63,7 @@ def _update_commands(bind, child_type: str, name_pattern: str, commands: str) ->
     is_sqlite = bind.dialect.name == "sqlite"
     timestamp_expr = "CURRENT_TIMESTAMP" if is_sqlite else "NOW()"
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(f"""
             UPDATE child_host_distribution SET
                 agent_install_commands = :agent_install_commands,

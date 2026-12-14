@@ -9,6 +9,7 @@ Handles checking virtualization support and status for hosts.
 
 import json
 import logging
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -24,6 +25,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services import os_family as os_family_service
 from backend.utils.verbosity_logger import sanitize_log
 
 router = APIRouter()
@@ -128,8 +130,6 @@ def get_virtualization_status(
     with session_local() as session:
         host = get_host_or_404(session, host_id)
 
-        is_windows = host.platform and "Windows" in host.platform
-
         # Check if reboot is required for WSL enablement
         reboot_required = (
             host.reboot_required
@@ -152,34 +152,83 @@ def get_virtualization_status(
                     # WSL needs to be enabled but no reboot pending yet
                     pass  # Keep needs_enable from capabilities
 
-                return {
-                    "supported_types": supported_types,
-                    "capabilities": capabilities,
-                    "reboot_required": reboot_required,
-                }
+                return _with_reason(
+                    host,
+                    {
+                        "supported_types": supported_types,
+                        "capabilities": capabilities,
+                        "reboot_required": reboot_required,
+                    },
+                )
             except json.JSONDecodeError:
                 pass  # Fall through to inference logic
 
         # Fallback: infer from platform and child hosts if no stored data
-        is_linux = host.platform and "Linux" in host.platform
+        return _with_reason(
+            host, _infer_virtualization_status(session, host, host_id, reboot_required)
+        )
 
-        if is_windows:
-            return _get_windows_virtualization_status(session, host_id, reboot_required)
 
-        if is_linux:
-            return _get_linux_virtualization_status(session, host_id)
+# 28.16 G22: why a host offers no hypervisor, as a reason code the UI
+# translates, instead of an empty tab with no word.  NetBSD has NVMM and macOS
+# Virtualization.framework, but SysManage has no child-host support for either
+# yet; an unrecognized OS is said to be unknown rather than unsupported.
+NO_HYPERVISOR_SUPPORT = "no_hypervisor_support"
+UNKNOWN_PLATFORM = "unknown_platform"
+_NO_HYPERVISOR_FAMILIES = (os_family_service.NETBSD, os_family_service.MACOS)
 
-        # Check for OpenBSD (VMM support)
-        is_openbsd = host.platform and "OpenBSD" in host.platform
-        if is_openbsd:
-            return _get_openbsd_virtualization_status(session, host_id)
 
-        # Unknown platform
-        return {
-            "supported_types": [],
-            "capabilities": {},
-            "reboot_required": False,
-        }
+def _host_family(host) -> str:
+    """The host's OS family from the shared resolver.  A Linux host whose
+    distribution is not known yet (no release reported) is still Linux, and
+    "Windows 11" is still Windows: the agent's platform word decides those."""
+    family = os_family_service.os_family(host).family
+    if family != os_family_service.UNKNOWN:
+        return family
+    platform = getattr(host, "platform", None) or ""
+    if "Windows" in platform:
+        return os_family_service.WINDOWS
+    if "Linux" in platform:
+        return os_family_service.DEBIAN  # any Linux family: lxd + kvm
+    return family
+
+
+def _no_hypervisor_reason(host) -> Optional[str]:
+    """The reason code for a host whose OS SysManage has no hypervisor for."""
+    family = _host_family(host)
+    if family in _NO_HYPERVISOR_FAMILIES:
+        return NO_HYPERVISOR_SUPPORT
+    if family == os_family_service.UNKNOWN:
+        return UNKNOWN_PLATFORM
+    return None
+
+
+def _with_reason(host, status: dict) -> dict:
+    """``status`` plus ``unsupported_reason``: None when the host has a
+    hypervisor type to offer, else the code saying why it has none."""
+    reason = None
+    if not status.get("supported_types"):
+        reason = _no_hypervisor_reason(host) or NO_HYPERVISOR_SUPPORT
+    return {**status, "unsupported_reason": reason}
+
+
+def _infer_virtualization_status(session, host, host_id: str, reboot_required) -> dict:
+    """The status of a host whose agent has not reported one, from its OS
+    family (the shared resolver) and its child hosts."""
+    family = _host_family(host)
+    if family == os_family_service.WINDOWS:
+        return _get_windows_virtualization_status(session, host_id, reboot_required)
+    if family in os_family_service.LINUX_FAMILIES:
+        return _get_linux_virtualization_status(session, host_id)
+    if family == os_family_service.OPENBSD:
+        return _get_bsd_hypervisor_status(session, host_id, "vmm")
+    if family == os_family_service.FREEBSD:
+        return _get_bsd_hypervisor_status(session, host_id, "bhyve")
+    return {
+        "supported_types": [],
+        "capabilities": {},
+        "reboot_required": False,
+    }
 
 
 def _get_windows_virtualization_status(
@@ -305,47 +354,36 @@ def _get_linux_virtualization_status(session, host_id: str) -> dict:
     }
 
 
-def _get_openbsd_virtualization_status(session, host_id: str) -> dict:
-    """Get virtualization status for OpenBSD hosts (VMM)."""
-    # For OpenBSD hosts, check VMM availability
-    vmm_child_hosts = (
+def _get_bsd_hypervisor_status(session, host_id: str, child_type: str) -> dict:
+    """Status for a BSD hypervisor with no agent report yet: ``vmm`` on
+    OpenBSD, ``bhyve`` on FreeBSD (28.16 G21: FreeBSD used to read "Unknown
+    platform").  Running when the host already has such children; otherwise
+    available and waiting to be enabled."""
+    children = (
         session.query(models.HostChild)
         .filter(
             models.HostChild.parent_host_id == host_id,
-            models.HostChild.child_type == "vmm",
+            models.HostChild.child_type == child_type,
         )
         .count()
     )
-
-    # If there are VMM VMs, VMM must be enabled and running
-    if vmm_child_hosts > 0:
-        return {
-            "supported_types": ["vmm"],
-            "capabilities": {
-                "vmm": {
-                    "available": True,
-                    "enabled": True,
-                    "running": True,
-                    "initialized": True,
-                    "kernel_supported": True,
-                    "needs_enable": False,
-                }
-            },
-            "reboot_required": False,
-        }
-
-    # No stored data and no VMs - assume VMM available but needs setup
+    active = children > 0
     return {
-        "supported_types": ["vmm"],
+        "supported_types": [child_type],
         "capabilities": {
-            "vmm": {
+            child_type: {
                 "available": True,
-                "enabled": False,
-                "running": False,
-                "initialized": False,
+                "enabled": active,
+                "running": active,
+                "initialized": active,
                 "kernel_supported": True,
-                "needs_enable": True,
+                "needs_enable": not active,
             }
         },
         "reboot_required": False,
     }
+
+
+def _get_openbsd_virtualization_status(session, host_id: str) -> dict:
+    """OpenBSD (vmm) -- kept for callers; see _get_bsd_hypervisor_status."""
+    return _get_bsd_hypervisor_status(session, host_id, "vmm")

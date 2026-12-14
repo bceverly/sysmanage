@@ -15,7 +15,10 @@ from tests.test_backup_rules_migration import _alembic
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        return {
+            row[1]
+            for row in conn.execute("SELECT * FROM pragma_table_info(?)", (table,))
+        }
     finally:
         conn.close()
 
@@ -23,6 +26,7 @@ def _columns(db_path, table):
 def _drop(db_path, table, column):
     conn = sqlite3.connect(db_path)
     try:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- table and column names come from the test itself, no outside input
         conn.execute(f"ALTER TABLE {table} DROP COLUMN {column}")
         conn.commit()
     finally:

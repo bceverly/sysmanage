@@ -195,6 +195,7 @@ def test_after_a_lapse_it_can_be_turned_off_but_not_changed(
 def test_new_credentials_replace_the_old_in_openbao(session, vault, licensed):
     copy = _copy(session, _setup(session))
     old = copy.credentials_ref
+    # nosemgrep: detected-aws-access-key-id-value -- a made-up access key id as test input, not a credential
     offsite.update(session, copy.id, {"access_key": "AKIANEWKEY0000000000", "secret_key": "n"},
                    "ops")  # fmt: skip
     assert copy.credentials_ref != old and old in vault.deleted

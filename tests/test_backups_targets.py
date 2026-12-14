@@ -55,8 +55,10 @@ def unlicensed(monkeypatch):
 
 
 def _second(session, name="offsite", fqdn="nas2.lab", **extra):
-    """A second target on its own storage host (its rows, no API)."""
+    """A second target on its own storage host (its rows, no API), reached
+    through restate-proxy there unless ``extra`` says otherwise."""
     nas = _host(session, fqdn=fqdn)
+    extra = {"transport": "proxy", "proxy_host": fqdn, "proxy_port": 8443, **extra}
     target = models.BackupTarget(
         id=uuid.uuid4(), name=name, host_mount_point="/mnt/offsite",
         storage_host_id=nas.id, storage_path="/srv/offsite",
@@ -454,7 +456,7 @@ async def test_off_site_copies_are_refused_where_they_could_be_lost(
     session, ops_engine
 ):
     s = _setup(session)
-    nfs, _nas = _second(session)
+    nfs, _nas = _second(session, transport="nfs", proxy_host=None)
     body = targets_api.ReplicaBody(replica_target_id=str(nfs.id))
     assert (
         await _status(

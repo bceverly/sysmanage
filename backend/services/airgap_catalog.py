@@ -206,9 +206,11 @@ def stage_plan(run_id: Any, staging_dir: str, entry: Dict[str, Any]) -> Dict[str
     missing catalog never fails the operating-system mirror run -- the
     repository side loads only a file whose hash the signed manifest names.
 
-    Copied with ``install``, which the agent's sudoers grants on every
-    platform; ``cp`` it does not, and a copy that sudo refused left a disc
-    whose manifest named a catalog it did not carry (2026-11-24)."""
+    Copied with ``install`` as a step of its own, which the agent's root
+    helper runs exactly as the server signed it (sudoers no longer grants
+    ``install``, 28.24); ``cp`` it does not run, and a copy that sudo
+    refused left a disc whose manifest named a catalog it did not carry
+    (2026-11-24)."""
     folder = f"{staging_dir}/{CATALOG_DIR}"
     source = posixpath.join(export_dir(run_id), CATALOG_FILE)
     dest = f"{folder}/{entry['name']}"

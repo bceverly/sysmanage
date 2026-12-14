@@ -76,6 +76,7 @@ def upgrade() -> None:
 
     # Check if group already exists (idempotency)
     result = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             f"SELECT COUNT(*) FROM security_role_groups "
             f"WHERE id = '{VIRTUALIZATION_GROUP_ID}'{uuid_cast}"
@@ -85,6 +86,7 @@ def upgrade() -> None:
 
     if not group_exists:
         # Create the Virtualization security role group
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_role_groups (id, name, description)
             VALUES (
@@ -98,11 +100,13 @@ def upgrade() -> None:
     for role_id, role_name, role_desc in VIRTUALIZATION_ROLES:
         # Check if role already exists (idempotency)
         result = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
         )
         role_exists = result.scalar() > 0
 
         if not role_exists:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 INSERT INTO security_roles (id, name, description, group_id)
                 VALUES (
@@ -124,9 +128,11 @@ def downgrade() -> None:
     all_role_ids = [role[0] for role in VIRTUALIZATION_ROLES]
     role_ids_str = ", ".join([f"'{rid}'{uuid_cast}" for rid in all_role_ids])
 
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"DELETE FROM security_roles WHERE id IN ({role_ids_str})")
 
     # Remove the security role group
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_role_groups
         WHERE id = '{VIRTUALIZATION_GROUP_ID}'{uuid_cast}

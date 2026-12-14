@@ -171,12 +171,14 @@ def test_ci_builds_and_publishes_every_processor():
         "linux-x86_64",
         "linux-aarch64",
         "linux-riscv64",
+        "linux-ppc64le",
+        "linux-s390x",
         "alpine-x86_64",
         "alpine-aarch64",
     ):
         assert f"name: {name}" in job, name
     # The oldest C libraries served.
-    assert "image: almalinux:8" in job and "image: alpine:3.20" in job
+    assert "image: almalinux:8" in job and "image: alpine:3.22" in job
     release_needs = workflow.split("\n  release:", 1)[1].split("steps:", 1)[0]
     needed = {
         name.strip()
@@ -192,11 +194,11 @@ def test_ci_builds_and_publishes_every_processor():
     bsd = workflow.split("  build-sysmanage-nginx-bsd:", 1)[1].split("\n  release:", 1)[
         0
     ]
-    assert "release: '14.4'" in bsd and "release: '10.1'" in bsd
+    assert "release: '14.5'" in bsd and "release: '10.1'" in bsd
     assert "package-bsd.sh" in bsd and "suffix: '-netbsd'" in bsd
-    assert 'cp $RF/sysmanage-*-netbsd.tgz "repo/server/netbsd/$VERSION/"' in workflow
+    assert 'cp $RF/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/"' in workflow
     assert 'cp $RF/sysmanage-*.pkg "repo/server/freebsd/$VERSION/"' in workflow
-    assert 'APT_REPO_ARCHES="amd64 arm64 riscv64"' in workflow
+    assert 'APT_REPO_ARCHES="amd64 arm64 riscv64 ppc64el s390x"' in workflow
     assert "sysmanage-nginx_*.deb" in workflow and "sysmanage-nginx-*.rpm" in workflow
 
 

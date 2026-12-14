@@ -19,7 +19,8 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 %global __os_install_post /usr/lib/rpm/brp-compress %{nil}
 
 # Disable automatic Python dependency generation
-# We manually specify python3 version in Requires (3.11 on EL8, 3.12 on EL9, 3.12+ elsewhere)
+# We manually specify python3 version in Requires (3.11 on EL8, 3.12 on EL9 and
+# Amazon Linux 2023, 3.12+ elsewhere)
 %global __requires_exclude ^python\\(abi\\)
 # Exclude the bundled venv from BOTH auto Provides and Requires scanning.
 # The vendored wheels (cryptography, Pillow, psycopg, …) ship private
@@ -39,8 +40,9 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 %global python3_pip python3.11-pip
 %global python3_setuptools python3.11-setuptools
 %else
-# EL9 ships Python 3.9 as default; use the python3.12 AppStream packages instead
-%if 0%{?el9}
+# EL9 (CentOS Stream 9 included) and Amazon Linux 2023 ship Python 3.9 as
+# python3; both carry a vendor-maintained python3.12, as the agent's spec uses.
+%if 0%{?el9} || 0%{?amzn}
 %global python3_bin python3.12
 %global python3_pkg python3.12
 %global python3_devel python3.12-devel
@@ -64,7 +66,13 @@ Requires:       %{python3_pkg}
 Requires:       %{python3_pip}
 Requires:       systemd
 Requires:       nginx
+%if 0%{?amzn}
+# Amazon Linux 2023 names its servers by major (postgresql15-server,
+# postgresql16-server, ...).
+Requires:       (postgresql-server >= 12 or postgresql15-server or postgresql16-server or postgresql17-server)
+%else
 Requires:       postgresql-server >= 12
+%endif
 Requires(pre):  shadow-utils
 Requires(post): systemd
 Requires(preun): systemd
@@ -182,6 +190,14 @@ install -m 644 installer/centos/sysmanage.yaml.example %{buildroot}/etc/sysmanag
 # Install systemd service
 install -d %{buildroot}/usr/lib/systemd/system
 install -m 644 installer/centos/sysmanage.service %{buildroot}/usr/lib/systemd/system/
+
+# The restart watcher behind "Restart SysManage now" in the UI: the path unit
+# waits for the request file the server writes, the one-shot runs the
+# root-owned helper, which restarts sysmanage from outside its process tree.
+install -m 644 installer/restart-helper/sysmanage-restart.path %{buildroot}/usr/lib/systemd/system/
+install -m 644 installer/restart-helper/sysmanage-restart.service %{buildroot}/usr/lib/systemd/system/
+install -d %{buildroot}/usr/sbin
+install -m 755 installer/restart-helper/sysmanage-restart-helper.sh %{buildroot}/usr/sbin/sysmanage-restart-helper
 
 # Install OpenBAO config + init/unseal one-shot (secrets broker -- central to
 # SysManage; see docs/planning/openbao-deployment-and-airgap.md)
@@ -488,6 +504,11 @@ fi
 
 # Enable the service (but don't start it yet - user needs to configure first)
 %systemd_post sysmanage.service
+# The restart watcher ("Restart SysManage now"): enabled and started on
+# every install; it does nothing until the server writes a request.
+if [ -d /run/systemd/system ]; then
+    systemctl enable --now sysmanage-restart.path >/dev/null 2>&1 || true
+fi
 
 echo ""
 echo "=========================================="
@@ -642,6 +663,9 @@ fi
 
 %preun
 %systemd_preun sysmanage.service
+if [ $1 -eq 0 ]; then
+    systemctl disable --now sysmanage-restart.path >/dev/null 2>&1 || true
+fi
 
 %postun
 %systemd_postun_with_restart sysmanage.service
@@ -669,6 +693,9 @@ fi
 %dir /var/log/sysmanage
 /usr/lib/systemd/system/sysmanage.service
 /usr/lib/systemd/system/sysmanage-openbao-init.service
+/usr/lib/systemd/system/sysmanage-restart.path
+/usr/lib/systemd/system/sysmanage-restart.service
+/usr/sbin/sysmanage-restart-helper
 %dir /usr/share/sysmanage
 /usr/share/sysmanage/openbao/
 %config(noreplace) /etc/nginx/conf.d/sysmanage-nginx.conf

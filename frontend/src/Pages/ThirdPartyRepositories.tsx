@@ -25,6 +25,7 @@ import ColumnVisibilityButton from '../Components/ColumnVisibilityButton';
 import axiosInstance from '../Services/api';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import { useTablePageSize } from '../hooks/useTablePageSize';
+import { apiErrorText } from '../utils/apiErrorText';
 
 interface ThirdPartyRepository {
     id: string;
@@ -46,7 +47,13 @@ interface DefaultRepository {
 interface ThirdPartyRepositoriesProps {
     hostId: string;
     privilegedMode: boolean;
+    // Whether the agent manages repositories here (ROADMAP 28.16, G1/G11):
+    // refused, the tab says why (OpenBSD has no third-party repositories).
+    ability?: { allowed: boolean; reason: string | null };
     osName: string;
+    // The server's per-OS settings names for this host, most specific first
+    // (host.os_family.settings_keys, ROADMAP 28.16).
+    osSettingsKeys?: string[];
 }
 
 interface RepoFieldValues {
@@ -105,7 +112,9 @@ const buildConstructedRepo = (osName: string, f: RepoFieldValues): string | unde
 const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
     hostId,
     privilegedMode,
+    ability,
     osName,
+    osSettingsKeys,
 }) => {
     const { t } = useTranslation();
     const [repositories, setRepositories] = useState<ThirdPartyRepository[]>([]);
@@ -215,13 +224,18 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             'Rocky Linux', 'AlmaLinux', 'openSUSE', 'SLES', 'FreeBSD', 'OpenBSD',
             'NetBSD', 'macOS', 'Windows'
         ];
+        // The server's names first: a Rocky host is "Rocky Linux", not "RHEL".
+        const fromServer = osSettingsKeys?.find((key) => osPatterns.includes(key));
+        if (fromServer) {
+            return fromServer;
+        }
         for (const pattern of osPatterns) {
             if (osName.includes(pattern)) {
                 return pattern;
             }
         }
         return '';
-    }, [osName]);
+    }, [osName, osSettingsKeys]);
 
     // Load default repositories for this OS
     const loadDefaultRepositories = useCallback(async () => {
@@ -268,8 +282,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             }));
             setRepositories(reposWithIds);
         } catch (err: unknown) {
-            const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || t('thirdPartyRepos.loadError');
-            setError(errorMessage);
+            setError(apiErrorText(err, t('thirdPartyRepos.loadError')));
         } finally {
             setLoading(false);
         }
@@ -379,8 +392,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             // Wait a moment for the agent to process and then refresh
             setTimeout(() => loadRepositories(), 2000);
         } catch (err: unknown) {
-            const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || t('thirdPartyRepos.addError');
-            setError(errorMessage);
+            setError(apiErrorText(err, t('thirdPartyRepos.addError')));
         } finally {
             setLoading(false);
         }
@@ -414,8 +426,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             // Wait a moment for the agent to process and then refresh
             setTimeout(() => loadRepositories(), 2000);
         } catch (err: unknown) {
-            const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || t('thirdPartyRepos.deleteError');
-            setError(errorMessage);
+            setError(apiErrorText(err, t('thirdPartyRepos.deleteError')));
         } finally {
             setLoading(false);
         }
@@ -447,8 +458,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             // Wait a moment for the agent to process and then refresh
             setTimeout(() => loadRepositories(), 2000);
         } catch (err: unknown) {
-            const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || t('thirdPartyRepos.enableError');
-            setError(errorMessage);
+            setError(apiErrorText(err, t('thirdPartyRepos.enableError')));
         } finally {
             setLoading(false);
         }
@@ -480,15 +490,14 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             // Wait a moment for the agent to process and then refresh
             setTimeout(() => loadRepositories(), 2000);
         } catch (err: unknown) {
-            const errorMessage = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail || t('thirdPartyRepos.disableError');
-            setError(errorMessage);
+            setError(apiErrorText(err, t('thirdPartyRepos.disableError')));
         } finally {
             setLoading(false);
         }
     };
 
     const getRepoTypeHelperText = () => {
-        if (osName === 'Ubuntu' || osName === 'Debian') {
+        if (osName.includes('Ubuntu') || osName.includes('Debian')) {
             return t('thirdPartyRepos.ppaHelp');
         } else if (osName.includes('Fedora') || osName.includes('RHEL') || osName.includes('CentOS')) {
             return t('thirdPartyRepos.coprHelp');
@@ -556,11 +565,13 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
         },
     ];
 
-    if (!privilegedMode) {
+    if ((ability && !ability.allowed) || !privilegedMode) {
         return (
             <Box sx={{ p: 3 }}>
                 <Alert severity="warning">
-                    {t('thirdPartyRepos.privilegedModeRequired')}
+                    {ability && !ability.allowed
+                        ? t('thirdPartyRepos.unavailable', 'Third-party repositories are not available on this host: {{reason}}', { reason: ability.reason ?? '' })
+                        : t('thirdPartyRepos.privilegedModeRequired')}
                 </Alert>
             </Box>
         );

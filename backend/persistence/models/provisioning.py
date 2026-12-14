@@ -521,8 +521,8 @@ class HostInstallAssignment(Base):
     __tablename__ = "host_install_assignment"
 
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
-    # Normalised lowercase colon-separated form (aa:bb:cc:dd:ee:ff).  Callers
-    # go through the engine's normaliser -- iPXE, pxelinux and operators each
+    # Normalized lowercase colon-separated form (aa:bb:cc:dd:ee:ff).  Callers
+    # go through the engine's normalizer -- iPXE, pxelinux and operators each
     # spell MACs differently.
     mac_address = Column(String(17), nullable=False, unique=True, index=True)
     install_source_id = Column(
@@ -567,6 +567,14 @@ class HostInstallAssignment(Base):
     install_detail = Column(String(500), nullable=True)
     install_log_tail = Column(Text, nullable=True)
     install_reported_at = Column(DateTime, nullable=True)
+
+    # The agent bootstrap served to this install, pinned when the answer file
+    # is rendered so the answer file can carry its SHA-256 and the installer
+    # refuses anything else (ROADMAP 28.28):
+    # ``{"token_sha256": <sha256 of boot_token>, "script": <the bootstrap>}``.
+    # Holds the minted enrollment token, so it is never serialized and is
+    # cleared when the boot token is burned or rotated.
+    bootstrap_pin = Column(JSON, nullable=True)
 
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(
@@ -617,7 +625,7 @@ class HostInstallAssignment(Base):
             ),
             "netboot_armed": self.netboot_armed(),
             # Why the install ended as it did, reported by the machine itself.
-            # Serialised because the whole point of collecting it is that an
+            # Serialized because the whole point of collecting it is that an
             # operator can READ it -- stored-but-unreachable would leave the
             # reason exactly where it was before: three layers away, on a
             # console nobody was watching.
@@ -654,7 +662,7 @@ class DiscoveredHost(Base):
     __tablename__ = "discovered_host"
 
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
-    # Normalised lowercase colon form, via the engine's normaliser.
+    # Normalized lowercase colon form, via the engine's normalizer.
     mac_address = Column(String(17), nullable=False, unique=True, index=True)
     # One of DISCOVERED_HOST_STATES.
     state = Column(String(20), nullable=False, default="discovered", index=True)

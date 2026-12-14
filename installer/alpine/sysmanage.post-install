@@ -323,6 +323,16 @@ if [ -x '/usr/lib/sysmanage-nginx/libexec/takeover.sh' ] && [ -f "$sm_crt" ]; th
     '/usr/lib/sysmanage-nginx/libexec/takeover.sh' start || true
 fi
 # END GENERATED TLS PREFLIGHT
+
+# The restart watcher behind "Restart SysManage now" in the UI: root's
+# crontab runs the helper every minute; it restarts sysmanage only when the
+# server wrote a request.  crond must run for it (Alpine's busybox crond).
+if [ -x /usr/sbin/sysmanage-restart-helper ]; then
+    /usr/sbin/sysmanage-restart-helper --install-cron || \
+        echo '[!] Could not add the restart watcher to root'"'"'s crontab.'
+    rc-update add crond default >/dev/null 2>&1 || true
+    rc-service crond start >/dev/null 2>&1 || true
+fi
 echo ''
 echo "  rc-service postgresql start"
 echo "  rc-service nginx start"

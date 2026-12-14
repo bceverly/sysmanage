@@ -21,7 +21,10 @@ _POLICY = {"proxy_token_sha256", "proxy_token_sha256_old",
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {row[1]: row for row in conn.execute(f"PRAGMA table_info({table})")}
+        return {
+            row[1]: row
+            for row in conn.execute("SELECT * FROM pragma_table_info(?)", (table,))
+        }
     finally:
         conn.close()
 

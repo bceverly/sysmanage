@@ -95,6 +95,12 @@ security:
   # error shown when classical agent connections are being refused.
   # post_quantum_banner: true
 
+  # The banner saying a stronger TLS certificate exists for this server: one
+  # meeting current classical guidance, or a post-quantum one its issuer or
+  # another vendor offers (only once every connected agent could validate it).
+  # No switch for it in the UI; set this to false only if you must hide it.
+  # server_certificate_banner: true
+
 # Web UI host/port.  Nginx serves the static frontend on this port and
 # reverse-proxies /api/* to the backend on api.port above.
 webui:
@@ -129,7 +135,7 @@ multitenancy:
 # Pro+ license (optional -- leave key empty for the Community Edition)
 license:
   key: ""
-  phone_home_url: "https://license.sysmanage.io"
+  phone_home_url: "https://license.sysmanage.org"
   phone_home_interval_hours: 24
   modules_path: "/var/lib/sysmanage/modules"
 

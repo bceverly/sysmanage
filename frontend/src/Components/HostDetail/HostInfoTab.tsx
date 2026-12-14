@@ -46,6 +46,7 @@ import {
   getOpenTelemetryServiceColor,
 } from "./hostDetailHelpers";
 import AsyncButton from '../AsyncButton';
+import AbilityTooltip from "../AbilityTooltip";
 
 interface HostTag {
   id: string;
@@ -85,7 +86,12 @@ interface HostInfoTabProps {
   canAttachGraylog: boolean;
   graylogEligible: boolean;
   handleAttachToGraylog: () => void;
+  // 28.16 G8/G26: OTEL deploy and Graylog attach, refused with a reason.
+  otelGate?: Gate;
+  graylogGate?: Gate;
 }
+
+type Gate = { allowed: boolean; reason: string | null };
 
 const HostOpenTelemetryActions: React.FC<{
   openTelemetryStatus: NonNullable<OpenTelemetryStatus>;
@@ -183,8 +189,10 @@ const HostOpenTelemetryCard: React.FC<{
   handleOpenTelemetryConnect: () => void;
   handleOpenTelemetryDisconnect: () => void;
   handleRemoveOpenTelemetry: () => void;
+  otelGate?: Gate;
 }> = ({
   host,
+  otelGate,
   openTelemetryStatus,
   openTelemetryLoading,
   openTelemetryDeploying,
@@ -237,15 +245,17 @@ const HostOpenTelemetryCard: React.FC<{
                   </Grid>
                   {!openTelemetryStatus.deployed &&
                     hasPermissionSync(SecurityRoles.DEPLOY_OPENTELEMETRY) &&
-                    host?.is_agent_privileged && (
+                    (otelGate || host?.is_agent_privileged) && (
                       <Grid size={{ xs: 12 }}>
+                        <AbilityTooltip ability={otelGate ?? { allowed: true, reason: null }}>
                         <AsyncButton
                           variant="contained"
                           color="primary"
                           size="small"
                           onClick={handleDeployOpenTelemetry}
                           disabled={
-                            openTelemetryDeploying || openTelemetryLoading
+                            openTelemetryDeploying || openTelemetryLoading ||
+                            otelGate?.allowed === false
                           }
                         >
                           {openTelemetryDeploying
@@ -255,6 +265,7 @@ const HostOpenTelemetryCard: React.FC<{
                                 "Deploy OpenTelemetry",
                               )}
                         </AsyncButton>
+                        </AbilityTooltip>
                       </Grid>
                     )}
                   {openTelemetryStatus.deployed && (
@@ -656,6 +667,7 @@ const HostGraylogCard: React.FC<{
   canAttachGraylog: boolean;
   graylogEligible: boolean;
   handleAttachToGraylog: () => void;
+  graylogGate?: Gate;
 }> = ({
   graylogLoading,
   graylogAttached,
@@ -666,6 +678,7 @@ const HostGraylogCard: React.FC<{
   canAttachGraylog,
   graylogEligible,
   handleAttachToGraylog,
+  graylogGate,
 }) => {
   const { t } = useTranslation();
   return (
@@ -763,10 +776,11 @@ const HostGraylogCard: React.FC<{
               {canAttachGraylog && !graylogEligible && (
                 <Grid size={{ xs: 12 }}>
                   <Typography variant="body2" color="textSecondary">
-                    {t(
-                      "hostDetail.graylogRequiresPrivileged",
-                      "Requires agent in privileged mode",
-                    )}
+                    {graylogGate?.reason ||
+                      t(
+                        "hostDetail.graylogRequiresPrivileged",
+                        "Requires agent in privileged mode",
+                      )}
                   </Typography>
                 </Grid>
               )}
@@ -810,6 +824,8 @@ const HostInfoTab: React.FC<HostInfoTabProps> = ({
   canAttachGraylog,
   graylogEligible,
   handleAttachToGraylog,
+  otelGate,
+  graylogGate,
 }) => {
   const { t } = useTranslation();
   return (
@@ -853,6 +869,7 @@ const HostInfoTab: React.FC<HostInfoTabProps> = ({
           handleOpenTelemetryConnect={handleOpenTelemetryConnect}
           handleOpenTelemetryDisconnect={handleOpenTelemetryDisconnect}
           handleRemoveOpenTelemetry={handleRemoveOpenTelemetry}
+          otelGate={otelGate}
         />
       )}
 
@@ -868,6 +885,7 @@ const HostInfoTab: React.FC<HostInfoTabProps> = ({
           canAttachGraylog={canAttachGraylog}
           graylogEligible={graylogEligible}
           handleAttachToGraylog={handleAttachToGraylog}
+          graylogGate={graylogGate}
         />
       )}
 

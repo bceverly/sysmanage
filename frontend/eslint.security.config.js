@@ -16,6 +16,14 @@ export default [
   {
     files: ['src/**/*.{js,jsx,ts,tsx}'],
     ignores: ['src/**/*.test.{js,jsx,ts,tsx}', 'src/__tests__/**/*'],
+    // This config runs a subset of the rules, so a directive for a rule it
+    // leaves off (i18next/no-literal-string, react-hooks/...) is "unused"
+    // here while the main eslint.config.js still needs it.  Reporting those
+    // would turn every such directive into a warning of this GATING lint
+    // (ROADMAP 28.31: it runs with --max-warnings 0).
+    linterOptions: {
+      reportUnusedDisableDirectives: 'off'
+    },
     languageOptions: {
       parser: typescriptParser,
       ecmaVersion: 2022,

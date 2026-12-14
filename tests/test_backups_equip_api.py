@@ -138,19 +138,22 @@ def _needs_restate(host, report=None):
 
 
 @pytest.mark.asyncio
-async def test_equip_is_offered_for_a_missing_nfs_client(session, sent):
-    """It installs the client with restate (nextcloud, 2026-10-29), and a
-    host without one is not a "limited" agent: the host's to fix."""
+async def test_an_agent_wanting_an_nfs_client_is_told_to_upgrade(session, sent):
+    """28.10: Equip installs no NFS client.  An agent from before then that
+    still wants one for backups is outdated: a newer one backs up through
+    restate-proxy and needs none."""
     s = _setup(session)
     _needs_restate(
         s.host, dict(NEEDS_RESTATE, unavailable={"backup": "missing_nfs_client"})
     )
-    assert jobs.equipped(s.host) == (False, "missing_nfs_client")
-    assert not capabilities.is_limited(
-        {"unavailable": {"backup": "missing_nfs_client"}}
+    assert jobs.equipped(s.host) == (False, "agent_outdated")
+    assert capabilities.is_limited({"unavailable": {"backup": "missing_nfs_client"}})
+    assert backup_equip.blocker(session, s.host) == "agent_outdated"
+    assert (
+        await _status(lambda: equip.backup_equip(str(s.host.id), session, MANAGER))
+        == 409
     )
-    answer = equip.backup_equip(str(s.host.id), session, MANAGER)
-    assert answer["equip"]["status"] == "running"
+    assert not sent
 
 
 @pytest.mark.asyncio
@@ -313,7 +316,10 @@ async def test_bulk_equip_starts_what_it_can_and_says_why_not(session, sent):
         session, MANAGER,
     )  # fmt: skip
     assert answer["started"] == 1
-    assert sorted(x["reason"] for x in answer["skipped"]) == ["equipped", "no_host"]
+    # The storage host is told to add restate-proxy, which its agent cannot.
+    assert sorted(x["reason"] for x in answer["skipped"]) == [
+        "agent_outdated", "no_host"
+    ]  # fmt: skip
 
 
 @pytest.mark.asyncio

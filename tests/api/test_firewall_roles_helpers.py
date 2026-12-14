@@ -24,6 +24,7 @@ from backend.api.firewall_roles_helpers import (
     HostFirewallRoleCreate,
     PortCreate,
     PortResponse,
+    check_firewall_roles_supported,
     get_host_firewall_ports,
     get_role_ports,
     queue_apply_firewall_roles,
@@ -31,6 +32,7 @@ from backend.api.firewall_roles_helpers import (
     role_to_response_dict,
     update_firewall_status_remove_ports,
 )
+from backend.services.platform_refusal import PlatformRefusal
 
 # ---------------------------------------------------------------------------
 # COMMON_PORTS sanity
@@ -243,7 +245,7 @@ class TestQueueApplyFirewallRoles:
 
         with patch(
             "backend.api.firewall_roles_helpers.firewall_plan_builder.build_apply_role_ports_plan",
-            return_value={"plan": "x"},
+            return_value={"flavor": "ufw", "commands": [{"argv": ["ufw", "reload"]}]},
         ) as build, patch("backend.api.firewall_roles_helpers.queue_ops") as qops:
             queue_apply_firewall_roles(db, host)
 
@@ -270,7 +272,7 @@ class TestQueueRemoveFirewallPorts:
         }
         with patch(
             "backend.api.firewall_roles_helpers.firewall_plan_builder.build_remove_role_ports_plan",
-            return_value={"plan": "y"},
+            return_value={"flavor": "ufw", "commands": [{"argv": ["ufw", "reload"]}]},
         ) as build, patch("backend.api.firewall_roles_helpers.queue_ops") as qops:
             queue_remove_firewall_ports(db, host, ports_to_remove)
         # The planner should receive the host info dict + both port lists.
@@ -278,6 +280,59 @@ class TestQueueRemoveFirewallPorts:
         assert args[1] == ports_to_remove["ipv4_ports"]
         assert args[2] == ports_to_remove["ipv6_ports"]
         qops.enqueue_message.assert_called_once()
+
+
+class TestEmptyAndRefusedPlans:
+    """ROADMAP 28.16 G6: an empty plan is never queued as success."""
+
+    @staticmethod
+    def _host(platform="FreeBSD"):
+        return MagicMock(
+            id="hid",
+            fqdn="h.example",
+            platform=platform,
+            platform_release="14.2",
+            platform_version="x",
+            os_details=None,
+        )
+
+    def test_empty_apply_plan_is_refused_not_queued(self):
+        db = MagicMock()
+        db.query.return_value.filter.return_value.all.return_value = []
+        with patch(
+            "backend.api.firewall_roles_helpers.firewall_plan_builder.build_apply_role_ports_plan",
+            return_value={"flavor": "pf", "files": [], "commands": []},
+        ), patch("backend.api.firewall_roles_helpers.queue_ops") as qops:
+            with pytest.raises(PlatformRefusal) as caught:
+                queue_apply_firewall_roles(db, self._host())
+        assert caught.value.reason == "empty_plan"
+        assert caught.value.status_code == 409
+        qops.enqueue_message.assert_not_called()
+
+    def test_real_pf_plan_is_queued(self):
+        db = MagicMock()
+        db.query.return_value.filter.return_value.all.return_value = []
+        with patch("backend.api.firewall_roles_helpers.queue_ops") as qops:
+            queue_apply_firewall_roles(db, self._host())
+        plan = qops.enqueue_message.call_args.kwargs["message_data"]["data"][
+            "parameters"
+        ]["plan"]
+        assert plan["flavor"] == "pf" and plan["commands"]
+
+    def test_macos_is_refused_before_assignment(self):
+        with pytest.raises(PlatformRefusal) as caught:
+            check_firewall_roles_supported(self._host("macOS"))
+        assert caught.value.reason == "per_application_firewall"
+        check_firewall_roles_supported(self._host("FreeBSD"))  # no raise
+
+    def test_remove_on_macos_queues_nothing(self):
+        with patch("backend.api.firewall_roles_helpers.queue_ops") as qops:
+            queue_remove_firewall_ports(
+                MagicMock(),
+                self._host("macOS"),
+                {"ipv4_ports": [{"port": 80, "tcp": True}], "ipv6_ports": []},
+            )
+        qops.enqueue_message.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

@@ -30,10 +30,9 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { CloneOptions, cloneToVm, getCloneOptions } from '../../Services/backupClone';
 import { apiDetail } from './backupLabels';
+import { isHostLabel } from './hostIdentity';
 import KeepNetworkField from './KeepNetworkField';
 import SourceActionFields, { SourceAction } from './SourceActionFields';
-
-const NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 const optionalNumber = (text: string): number | null => (text.trim() ? Number(text) : null);
 
@@ -92,7 +91,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
       setError(apiDetail(err, t('backups.clone.failed', 'The clone could not be started.')));
     }
   };
-  const nameOk = NAME.test(name.trim());
+  const nameOk = isHostLabel(name.trim());
   const ready = !!options?.available && !!snapshot && !!hypervisor && nameOk && !done
     && (after.action !== 'wipe' || !!after.wipeSourceId);
   return (

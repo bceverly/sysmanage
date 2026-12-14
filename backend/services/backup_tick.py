@@ -256,15 +256,6 @@ def running_captures(db: Session, target_id) -> int:
 
 def _configure(db, policy, target, host, storage_ready: bool) -> bool:
     """Send outdated job files.  True when the HOST's are current."""
-    if jobs.address_changed(policy, host):
-        # The export must follow the host: re-send the storage side's job
-        # files (and, on its acknowledgment, re-prepare -- backup_results).
-        logger.info(
-            "Backup policy %s: host %s moved from %s to %s; re-sending storage jobs",
-            policy.id, host.id, policy.storage_client_address, jobs.host_address(host),
-        )  # fmt: skip
-        policy.config_version += 1
-        policy.storage_client_address = jobs.host_address(host)
     if jobs.is_self(policy, target):
         # The storage host's own backup (24.13): ONE configure for both sides.
         if policy.host_acked_version < policy.config_version and not jobs.pending(
@@ -468,8 +459,8 @@ def start_requested(db: Session, actor: str = jobs.SYSTEM_ACTOR) -> int:
 
 def _start_requested_on(db: Session, target, actor: str) -> int:
     """start_requested for one target: each has its own concurrency."""
-    if backup_proxy.proxy_pending(target):
-        return 0  # the requests wait for its proxy address (not set up yet)
+    if backup_proxy.held(target):
+        return 0  # the requests wait: proxy not set up yet, or still on NFS
     free = max(1, target.max_concurrent or 1) - running_captures(db, target.id)
     started = 0
     for policy in _requested(db, target):
@@ -511,8 +502,8 @@ def configure_now(db: Session) -> None:
     configuration only -- never a capture."""
     db.flush()
     for target in jobs.targets(db):
-        if backup_proxy.proxy_pending(target):
-            continue  # restate-proxy not set up yet: nothing to send
+        if backup_proxy.held(target):
+            continue  # restate-proxy not set up yet, or still on NFS: nothing
         storage_ready = _eligible(jobs.storage_host(db, target))
         for policy in _target_policies(db, target):
             host = _policy_host(db, policy)
@@ -556,6 +547,10 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
     # Off-site copies (27.3): job files, and copies that stalled.
     backup_replicas.tick(db, now)
     backup_moves.tick(db, now)  # moves with their backups: check, switch
+    # Backups of hosts that are gone (28.24): the notice, stalled removals.
+    from backend.services import backup_gone_notice  # noqa: PLC0415
+
+    backup_gone_notice.tick(db, now)
     # The off-site cloud copy (27.3, Pro+): each copy's upload at its hour.
     # Without the engine nothing starts (the copy is frozen, never removed).
     from backend.services import backup_offsite_runs  # noqa: PLC0415
@@ -577,7 +572,11 @@ def _reconcile_target(db: Session, target, now: datetime) -> int:
     target on restate-proxy with no proxy address yet gets nothing: its
     hosts are sent no job files and no jobs (and never NFS ones instead)
     until the tenant chooses the storage host that runs restate-proxy; the
-    Backups page shows it as not set up yet."""
+    Backups page shows it as not set up yet.  A target still on NFS (28.10)
+    gets nothing either, until it is switched to restate-proxy."""
+    if backup_proxy.nfs_retired(target):
+        _warn_nfs_target(target)
+        return 0
     if backup_proxy.proxy_pending(target):
         logger.debug("Backup target %s: restate-proxy not set up yet; "
                      "nothing sent", target.id)  # fmt: skip
@@ -601,6 +600,23 @@ def _reconcile_target(db: Session, target, now: datetime) -> int:
             queued += 1
         queued += int(verify.maybe_verify(db, policy, host, now))
     return queued
+
+
+# Targets still on NFS already warned about by this process: once per
+# target per startup, not on every tick.
+_NFS_WARNED: set = set()
+
+
+def _warn_nfs_target(target) -> None:
+    key = (get_active_tenant(), str(target.id))
+    if key in _NFS_WARNED:
+        return
+    _NFS_WARNED.add(key)
+    logger.warning(
+        "Backup target %s (%s) is still on NFS, which SysManage no longer "
+        "supports: no job files or jobs are sent for its hosts until it is "
+        "switched to restate-proxy", target.id, target.name,
+    )  # fmt: skip
 
 
 def reach_checks(db: Session, now: datetime) -> int:

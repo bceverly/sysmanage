@@ -90,3 +90,21 @@ class TestExpandBulkOperation:
                 params = {"package": "x"}
             out = expand_bulk_operation(op, ["host1"], params)
             assert len(out) == 1
+
+
+def test_run_script_uses_each_hosts_interpreter_path():
+    """28.16 G13: with host facts, a NetBSD host gets /usr/pkg/bin/bash."""
+    from backend.services.bulk_op_planner import (  # noqa: PLC0415
+        expand_bulk_operation,
+    )
+
+    plans = dict(
+        expand_bulk_operation(
+            "run_script",
+            ["n", "l"],
+            {"content": "echo", "shell": "bash"},
+            host_infos={"n": {"platform": "NetBSD", "platform_release": "10.1"}},
+        )
+    )
+    assert plans["n"]["commands"][0]["argv"][0] == "/usr/pkg/bin/bash"
+    assert plans["l"]["commands"][0]["argv"][0] == "/bin/bash"

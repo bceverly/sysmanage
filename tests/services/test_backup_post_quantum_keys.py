@@ -32,6 +32,7 @@ PUBLIC = (f"restate-public-key 1\nkem ML-KEM-1024+X448\nid {KEY_ID}\n"
           "key AAAA\n")  # fmt: skip
 SECRET = (f"restate-secret-key 1\nkem ML-KEM-1024+X448\nid {KEY_ID}\n"
           "seed AAAA\n")  # fmt: skip
+# nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
 PGP_SECRET = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nx\n"
 PGP_PUBLIC = "-----BEGIN PGP PUBLIC KEY BLOCK-----\nx\n"
 

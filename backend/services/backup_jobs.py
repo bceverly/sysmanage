@@ -54,15 +54,11 @@ from backend.websocket.messages import CommandType
 logger = logging.getLogger(__name__)
 
 GROUP = "backup"
-# The agent's reason for a host with no NFSv4 client (OpenBSD, NetBSD); the
-# server gives it too when such a host's target is not on restate-proxy.
-NO_NFSV4_CLIENT = "no_nfsv4_client"
-MISSING_NFS_CLIENT = "missing_nfs_client"
 SYSTEM_ACTOR = "system:backup-scheduler"
 
 HOST_ACTIONS = ("capture", "snapshots", "estimate")
 # ``prepare`` is started by an administrator: the storage host gives the
-# repository its own dataset / subvolume and an export to that host only.
+# repository its own dataset / subvolume and makes the repository.
 STORAGE_ACTIONS = (
     "seal", "prune", "check", "du", "repack", "prepare", "protect", "signatures",
 )  # fmt: skip
@@ -149,15 +145,12 @@ def escrow_keyed(policy: models.BackupPolicy) -> bool:
     )
 
 
-def _previous(policy: models.BackupPolicy, storage) -> Dict[str, Any]:
-    """The repository before an encrypted one, for restores from it."""
+def _previous(policy: models.BackupPolicy) -> Dict[str, Any]:
+    """The repository before an encrypted one, for restores from it (read
+    through the proxy: ``previous_url``)."""
     if not policy.previous_repository_dir:
         return {}
-    previous: Dict[str, Any] = {"repo_dir": policy.previous_repository_dir}
-    server = host_address(storage) if storage is not None else None
-    if server and policy.previous_nfs_path:
-        previous["nfs"] = {"server": server, "path": policy.previous_nfs_path}
-    return {"previous": previous}
+    return {"previous": {"repo_dir": policy.previous_repository_dir}}
 
 
 CURRENT = "current"
@@ -210,7 +203,8 @@ def staging_dir(run_id: Any) -> str:
 def equipped(host: Optional[models.Host]) -> Tuple[bool, Optional[str]]:
     """Can this host's agent run backup jobs?  ``(True, None)``, or False
     with why: the agent's own reason (``missing_tool``, ``tool_outdated``),
-    ``agent_outdated`` (it predates backups), or ``no_host``."""
+    ``agent_outdated`` (it predates backups, or still wants an NFS client),
+    or ``no_host``."""
     if host is None:
         return False, "no_host"
     report = get_capability_report(host)
@@ -218,27 +212,40 @@ def equipped(host: Optional[models.Host]) -> Tuple[bool, Optional[str]]:
         return False, "agent_outdated"
     unavailable = report.get("unavailable") or {}
     if GROUP in unavailable:
-        return False, str(unavailable[GROUP])
+        return False, _agent_reason(unavailable[GROUP])
     not_applicable = report.get("not_applicable") or {}
     if GROUP in not_applicable:
-        return False, str(not_applicable[GROUP])
+        if str(getattr(host, "platform", "") or "").lower().startswith("win"):
+            # Not "does not apply": Windows has files worth backing up, but
+            # restate does not run there yet (28.16 G19).  Said plainly.
+            return False, "windows_not_built"
+        return False, _agent_reason(not_applicable[GROUP])
     if GROUP in (report.get("capabilities") or []):
-        # OpenBSD and NetBSD (25.5): able to back up only through a proxy,
-        # which this target is not on.
-        if proxy.needs_proxy(host) and not _target_on_proxy(host):
-            # Linux can install its NFS client; OpenBSD and NetBSD cannot.
-            if (host.platform or "") == "Linux":
-                return False, MISSING_NFS_CLIENT
-            return False, NO_NFSV4_CLIENT
         return True, None
     return False, "agent_outdated"
 
 
-def _target_on_proxy(host: models.Host) -> bool:
-    """Its target is on restate-proxy, set up or not: one whose proxy is not
-    set up yet holds the host back on its own, never as an NFS target."""
-    db = object_session(host)
-    return db is not None and proxy.on_proxy(host_target(db, host))
+# What an agent from before 28.10 says when it wants an NFS client for
+# backups: a newer agent backs up through restate-proxy and needs none.
+_NFS_CLIENT_REASONS = ("missing_nfs_client", "no_nfsv4_client")
+
+
+def _agent_reason(reason: Any) -> str:
+    reason = str(reason)
+    return "agent_outdated" if reason in _NFS_CLIENT_REASONS else reason
+
+
+def nfs_held(db: Session, host: Optional[models.Host]) -> bool:
+    """The host's policy is on a target still on NFS (28.10): it is sent
+    nothing, and the Backups page says why (``proxy.NFS_RETIRED``)."""
+    if host is None:
+        return False
+    policy = (
+        db.query(models.BackupPolicy)
+        .filter(models.BackupPolicy.host_id == host.id)
+        .first()
+    )
+    return policy is not None and proxy.nfs_retired(target_of(db, policy))
 
 
 def _json_strings(text: Optional[str]) -> List[str]:
@@ -286,8 +293,8 @@ DARWIN_PLATFORMS = ("macOS", "Darwin")
 
 
 def host_mount_point(target: models.BackupTarget, host: models.Host) -> str:
-    """Where ``host`` mounts its repository's export: the target's mount point,
-    or on a Mac the same name under /Volumes."""
+    """The target's mount point as the host's agent checks it (the root its
+    repository path is under), or on a Mac the same name under /Volumes."""
     if (host.platform or "") in DARWIN_PLATFORMS:
         name = posixpath.basename(target.host_mount_point.rstrip("/"))
         return posixpath.join(DARWIN_MOUNT_ROOT, name or "sysmanage-backups")
@@ -295,21 +302,19 @@ def host_mount_point(target: models.BackupTarget, host: models.Host) -> str:
 
 
 def host_configuration(
-    policy: models.BackupPolicy,
-    target: models.BackupTarget,
-    host: models.Host,
-    storage: Optional[models.Host] = None,
+    policy: models.BackupPolicy, target: models.BackupTarget, host: models.Host
 ) -> Dict[str, Any]:
+    """The host's job files.  Never an NFS source or previous NFS path
+    (28.10): the host captures and reads through restate-proxy."""
     out: Dict[str, Any] = {
         "policy_id": str(policy.id),
         "role": "host",
         "target": {
             "mount_point": host_mount_point(target, host),
             "repo_dir": policy_repo_dir(policy, host),
-            **nfs_source(policy, storage),
-            **_previous(policy, storage),
-            # restate-proxy (25.5): where the host reads its repository over
-            # HTTPS, once its restate can; it captures over NFS until 3.2.0.0.
+            **_previous(policy),
+            # restate-proxy (25.5): where the host captures and reads its
+            # repository over HTTPS.
             **proxy.host_proxy(policy, target, host),
         },
         "jobs": {
@@ -357,7 +362,7 @@ def self_configuration(
 ) -> Dict[str, Any]:
     """The storage host's own backup: its capture side and its repository's
     storage side in one configure, the repository on its own storage path,
-    written locally (no NFS mount, no export, no previous repository).  What
+    written locally (no proxy, no previous repository).  What
     it leaves out -- the backups, the data pools -- its agent decides."""
     capture_side = host_configuration(policy, target, host)
     storage_side = storage_configuration(policy, target, host)
@@ -372,24 +377,6 @@ def self_configuration(
     return out
 
 
-def nfs_source(
-    policy: models.BackupPolicy, storage: Optional[models.Host]
-) -> Dict[str, Any]:
-    """``{"nfs": {"server", "path"}}`` once the storage host has said where
-    this host's repository is exported, else ``{}`` (the operator mounts
-    it).  The host's agent mounts it only while a job runs."""
-    server = host_address(storage) if storage is not None else None
-    if not server or not policy.storage_nfs_path:
-        return {}
-    return {"nfs": {"server": server, "path": policy.storage_nfs_path}}
-
-
-def host_address(host: models.Host) -> Optional[str]:
-    """The backed-up host's address as the storage host sees it, if known."""
-    value = (host.ipv4 or "").strip()
-    return value or None
-
-
 def storage_configuration(
     policy: models.BackupPolicy, target: models.BackupTarget, host: models.Host
 ) -> Dict[str, Any]:
@@ -400,9 +387,7 @@ def storage_configuration(
         "target": {
             "mount_point": target.storage_path,
             "repo_dir": policy_repo_dir(policy, host),
-            # Whom this repository's export may serve, and the account it maps
-            # them to: what the storage host's audit checks the export against.
-            "client_address": host_address(host),
+            # The account the repository belongs to on the storage host.
             "service_account": target.service_account or DEFAULT_SERVICE_ACCOUNT,
         },
         "jobs": {
@@ -427,11 +412,10 @@ def storage_configuration(
         out["jobs"][SIGNATURES] = {}
         if getattr(target, "sign_public_key", None):
             out["trusted_key"] = target.sign_public_key
-    if encrypted(policy) and proxy.host_captures_through_proxy(policy, target, host):
+    if encrypted(policy) and proxy.uses_proxy(target):
         # restate-proxy (25.5): through a proxy the host cannot make its
         # repository, so the storage host's prepare does -- encrypted to this
-        # PUBLIC key (restate init --encrypt-to), as the host's own first
-        # capture would over NFS.  Never the secret key.
+        # PUBLIC key (restate init --encrypt-to).  Never the secret key.
         out["encrypt_key"] = policy.encrypt_public_key
     return out
 
@@ -454,6 +438,11 @@ STORAGE_ABILITIES = (
     # Its restate-proxy takes post_quantum_tls (restate 5.3.0.0, 28.18).
     "proxy_post_quantum",
     "post_quantum_keys",  # its restate AND proxy seal to ML-KEM keys (5.1+)
+    # Backups of hosts that are gone (28.24): its restate lists every
+    # repository under a path (``repos``) and removes a whole one
+    # (``destroy``); backup_gone_runs asks only then.
+    "repo_list",
+    "repo_destroy",
 )
 
 
@@ -589,7 +578,7 @@ def queue_configure(
     # pylint: disable=import-outside-toplevel
     from backend.services import backup_replicas  # noqa: PLC0415
 
-    # A proxy target with no proxy address yet: never NFS job files instead.
+    # A proxy target with no proxy address yet, or one still on NFS: nothing.
     proxy.refuse_pending(target)
     if role == SELF_ROLE:
         payload = self_configuration(policy, target, host)
@@ -605,9 +594,8 @@ def queue_configure(
         backup_replicas.ensure(db, policy, target, host)
         payload.update(backup_replicas.source_block(db, policy))
         run_host = target.storage_host_id
-        policy.storage_client_address = payload["target"]["client_address"]
     else:
-        payload = host_configuration(policy, target, host, storage_host(db, target))
+        payload = host_configuration(policy, target, host)
         run_host = host.id
         # Off-site copies (27.3): where the host can restore from them.
         payload.update(backup_replicas.host_block(db, policy))
@@ -646,21 +634,33 @@ def queue_run(  # pylint: disable=too-many-arguments,too-many-positional-argumen
         run_host_id,
         action,
         CommandType.BACKUP_RUN,
-        {"policy_id": str(policy.id), "action": action},
+        {
+            "policy_id": str(policy.id),
+            "action": action,
+            **_prepare_names(db, policy, action),
+        },
         actor,
         record=record,
     )
 
 
-def address_changed(policy: models.BackupPolicy, host: models.Host) -> bool:
-    """Has the host's address moved since the storage side was told?  Only
-    once the storage side has been told something (never on a first send)."""
-    told = policy.storage_client_address
-    return (
-        policy.storage_acked_version > 0
-        and told is not None
-        and (told != host_address(host))
-    )
+def _prepare_names(db: Session, policy, action: str) -> Dict[str, str]:
+    """A prepare names the repository and account it is for, so the
+    agent's root helper (which checks both when present) can refuse a
+    signed prepare reused for another repository.  Same path the agent
+    builds: the target's storage path joined with the repository dir."""
+    if action != PREPARE:
+        return {}
+    target = target_of(db, policy)
+    host = db.get(models.Host, policy.host_id) if policy.host_id else None
+    if target is None or host is None or not target.storage_path:
+        return {}
+    return {
+        "repository": posixpath.normpath(
+            posixpath.join(target.storage_path, policy_repo_dir(policy, host))
+        ),
+        "service_account": target.service_account or DEFAULT_SERVICE_ACCOUNT,
+    }
 
 
 _RESTORE_OPTIONS = frozenset(
@@ -858,11 +858,10 @@ def last_prepare(
 
 
 def awaiting_prepare(db: Session, policy: models.BackupPolicy) -> bool:
-    """The storage host is preparing this host's export, or owes one to the
-    new repository encryption started (it was prepared before, not since):
-    the host's job files wait for it, since the host refuses a mount point
-    with no export behind it ("mount_point is not an NFS mount on this
-    host": lab t14 and production beast, 2026-11-01/02)."""
+    """The storage host is preparing this host's repository, or owes one to
+    the new repository encryption started (it was prepared before, not
+    since): the host's job files wait for it, since through restate-proxy
+    the host cannot make its repository itself."""
     if pending(db, policy.id, PREPARE):
         return True
     if not policy.encrypted_at:

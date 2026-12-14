@@ -76,6 +76,7 @@ def upgrade() -> None:
     # Ensure the Settings role group exists (it should from the default_repository migration)
     settings_group_id = "00000000-0000-0000-0000-000000000010"
     result = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             f"SELECT COUNT(*) FROM security_role_groups WHERE id = '{settings_group_id}'"
         )
@@ -83,6 +84,7 @@ def upgrade() -> None:
     group_exists = result.scalar() > 0
 
     if not group_exists:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_role_groups (id, name, description)
             VALUES ('{settings_group_id}', 'Settings',
@@ -111,9 +113,11 @@ def upgrade() -> None:
     for role_id, role_name, role_desc in roles_to_add:
         # Check if role already exists
         result = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
         )
         if result.scalar() == 0:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 INSERT INTO security_roles (id, name, description, group_id)
                 VALUES ('{role_id}'{uuid_cast}, '{role_name}', '{role_desc}', '{settings_group_id}'{uuid_cast})
@@ -141,6 +145,7 @@ def downgrade() -> None:
     ]
 
     for role_name in roles_to_delete:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             DELETE FROM security_roles
             WHERE name = '{role_name}'

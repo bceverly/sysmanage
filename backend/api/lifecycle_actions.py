@@ -78,6 +78,17 @@ def _lifecycle_engine():
     return engine
 
 
+def _agent_method(host) -> str | None:
+    """The release-upgrade method the host's agent reports (28.16 G24/E20),
+    so the job records what the agent will run rather than the engine's
+    guess from the OS name (which sends RHEL Fedora's dnf-system-upgrade)."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services.release_upgrade_service import eligibility
+
+    answer = eligibility(host)
+    return answer["method"] if answer.get("source") == "agent" else None
+
+
 @router.post("/lifecycle/host/{host_id}/upgrade")
 def upgrade_host_release(
     host_id: str,
@@ -109,7 +120,7 @@ def upgrade_host_release(
             models,
             lc_db=shared_db,
             to_version=body.to_version,
-            method=body.method,
+            method=body.method or _agent_method(host),
             scheduled_at=body.scheduled_at,
         )
     except Exception as exc:  # engine raises LifecycleServiceError on bad input

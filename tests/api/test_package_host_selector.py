@@ -10,6 +10,7 @@ needs only a mocked db.query chain.
 """
 
 import json
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from backend.api.package_host_selector import (
@@ -107,32 +108,49 @@ def _query_returning(rows):
     return db
 
 
+def _row(platform, release, details=None):
+    return SimpleNamespace(platform=platform, platform_release=release,
+                           os_details=details)  # fmt: skip
+
+
 class TestFindHostsForOs:
     def test_ubuntu_path(self):
-        host = MagicMock()
+        host = _row("Linux", "Ubuntu 24.04")
         db = _query_returning([host])
         assert find_hosts_for_os(db, "Ubuntu", "24.04") == [host]
 
     def test_macos_path(self):
-        host = MagicMock()
+        host = _row("macOS", "Sequoia 15.6")
         db = _query_returning([host])
         assert find_hosts_for_os(db, "macOS", "15.6") == [host]
 
     def test_freebsd_path(self):
-        host = MagicMock()
+        host = _row("FreeBSD", "14.2-RELEASE-p1")
         db = _query_returning([host])
         assert find_hosts_for_os(db, "FreeBSD", "14.2") == [host]
 
     def test_windows_path(self):
-        host = MagicMock()
+        host = _row("Windows", "11")
         db = _query_returning([host])
         assert find_hosts_for_os(db, "Windows", "11") == [host]
 
     def test_unknown_os_falls_through_to_direct_match(self):
-        host = MagicMock()
+        host = _row("Plan9", "4ed")
         db = _query_returning([host])
         assert find_hosts_for_os(db, "Plan9", "4ed") == [host]
 
     def test_no_matches_returns_empty(self):
         db = _query_returning([])
+        assert find_hosts_for_os(db, "Ubuntu", "24.04") == []
+
+    def test_agent_names_find_their_hosts(self):
+        """The catalog's os_name is the unstripped NAME (28.16 G2)."""
+        rocky = _row("Linux", "Rocky 9.5")
+        rhel = _row("Linux", "Red Hat Enterprise 9.4")
+        db = _query_returning([rocky, rhel])
+        assert find_hosts_for_os(db, "Rocky Linux", "9.5") == [rocky]
+        assert find_hosts_for_os(db, "Red Hat Enterprise Linux", "9.4") == [rhel]
+
+    def test_hosts_without_an_os_are_not_offered(self):
+        db = _query_returning([_row("Linux", None)])
         assert find_hosts_for_os(db, "Ubuntu", "24.04") == []

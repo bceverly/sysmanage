@@ -4,7 +4,13 @@
 
 """Shared fixtures for the backend/tests tree (run as its own pytest process)."""
 
+import os
+
 import pytest
+
+# No /etc/sysmanage.yaml needed: the example config is read only in the
+# explicit development mode (backend/config/dev_mode.py, 28.28).
+os.environ.setdefault("SYSMANAGE_DEV_MODE", "1")
 
 
 @pytest.fixture(autouse=True)

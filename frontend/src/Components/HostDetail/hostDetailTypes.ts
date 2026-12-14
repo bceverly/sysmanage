@@ -60,11 +60,43 @@ export interface ChildHost {
     installed_at: string | null;
     reboot_required?: boolean;
     agent_version?: string | null;
+    // Sizing asked for at creation (ROADMAP 28.32); null when not set.
+    configured_cpus?: number | null;
+    configured_memory_mb?: number | null;
+    configured_disk_gb?: number | null;
+}
+
+// What GET /virtualization/sizing answers for one child type + distribution
+// (ROADMAP 28.32).  Memory is in MiB and disk in GiB, as the server keeps them.
+export interface ChildHostSizingFigures {
+    cpus: number | null;
+    memory_mb: number | null;
+    disk_gb: number | null;
+}
+
+export interface ChildHostSizing {
+    child_type: string;
+    supported: { cpus: boolean; memory: boolean; disk: boolean };
+    // True for LXD: an empty field means no limit rather than the default.
+    optional: boolean;
+    defaults: ChildHostSizingFigures;
+    minimums: ChildHostSizingFigures;
+    maximums: ChildHostSizingFigures;
+    host: {
+        cpus: number | null;
+        memory_mb: number | null;
+        disk_free_gb: number | null;
+        disk_free_reliable: boolean;
+        disk_path: string | null;
+    };
 }
 
 // Virtualization status state
 export interface VirtualizationStatus {
     supported_types: string[];
+    // Why there is nothing to offer (28.16 G22): "no_hypervisor_support"
+    // (macOS, NetBSD) or "unknown_platform"; null when types are offered.
+    unsupported_reason?: string | null;
     capabilities: {
         wsl?: {
             available: boolean;
@@ -151,6 +183,11 @@ export interface ChildHostFormData {
     windowsDomainOu: string;
     windowsDomainUser: string;
     windowsDomainPassword: string;
+    // Sizing (ROADMAP 28.32), as typed: vCPUs, memory in GiB, disk in GiB.
+    // Empty means the server's default (VMs) or no limit (LXD).
+    cpus?: string;
+    memoryGib?: string;
+    diskGib?: string;
 }
 
 // The install.wim editions virtualization_engine knows how to deploy.  The

@@ -64,6 +64,11 @@ permissions:
 #    Pro+ workflow from there independently.
 # ---------------------------------------------------------------------------
 
+# The pip/npm caches in this workflow only speed up tests.  It builds and
+# publishes nothing (build-and-release.yml does, without these caches), so a
+# poisoned cache could fail a test but not reach a release: each cache line
+# carries "zizmor: ignore[cache-poisoning]" for that reason.
+
 jobs:
   # -----------------------------------------------------------------------
   # Server-side integration: real Postgres, real FastAPI app, real server
@@ -94,9 +99,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
@@ -151,6 +158,7 @@ jobs:
           else
             echo "apt: installing:$MISSING"
             sudo apt-get update
+            # shellcheck disable=SC2086  # $MISSING is a space-separated package list
             sudo apt-get install -y --no-install-recommends $MISSING
           fi
           # Don't start clamd -- tests should treat it as installable-but-not-running.
@@ -258,9 +266,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
@@ -313,6 +323,7 @@ jobs:
           else
             echo "apt: installing:$MISSING"
             sudo apt-get update
+            # shellcheck disable=SC2086  # $MISSING is a space-separated package list
             sudo apt-get install -y --no-install-recommends $MISSING
           fi
 
@@ -338,6 +349,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Skip non-Linux on linux-only runs
         if: ${{ (inputs.platforms || 'all') == 'linux-only' && matrix.os != 'ubuntu-latest' }}
@@ -358,7 +371,7 @@ jobs:
           exit 0
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
@@ -366,6 +379,7 @@ jobs:
       - name: Checkout sysmanage-agent into a sibling directory
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
+          persist-credentials: false
           repository: bceverly/sysmanage-agent
           path: sysmanage-agent
           # The workflow runs in a public repo, no token needed for public clones.

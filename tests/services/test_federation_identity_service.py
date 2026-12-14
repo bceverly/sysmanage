@@ -170,7 +170,7 @@ class TestWireSigning:
             NameOID,
         )  # pylint: disable=import-outside-toplevel
 
-        key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
         name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "other")])
         now = datetime.datetime.now(datetime.timezone.utc)
         other = (

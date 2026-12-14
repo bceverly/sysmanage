@@ -58,7 +58,9 @@ from backend.persistence.db import get_db
 from backend.persistence.models import Host
 from backend.persistence.partitions import tenant_engine_for_host
 from backend.security import agent_mtls, session_binding
+from backend.security.client_address import request_client_address
 from backend.security.communication_security import websocket_security
+from backend.services import host_public_address
 from backend.utils.log_sanitize import scrub
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket import delivery_confirmation, poll_presence, pq_link
@@ -292,7 +294,9 @@ def serve_poll(
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
     try:
-        _verify_host(host_db, host_id, host_token, request)
+        host = _verify_host(host_db, host_id, host_token, request)
+        # The host's public IP is the address this poll came from (2026-12-14).
+        host_public_address.note_polled_address(host, request_client_address(request))
         response = _exchange(host_db, host_id, payload)
         host_db.commit()
     finally:

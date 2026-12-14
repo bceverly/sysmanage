@@ -34,6 +34,7 @@ import BackupFleetRestoresCard from '../Components/Backups/BackupFleetRestores';
 import BackupRecoveriesCard from '../Components/Backups/BackupRecoveriesCard';
 import BackupLegalHoldsCard from '../Components/Backups/BackupLegalHolds';
 import BackupCloudCopy from '../Components/Backups/BackupCloudCopy';
+import BackupGoneHosts from '../Components/Backups/BackupGoneHosts';
 import BackupOverviewTab, { tabLabel, worstOnTab } from '../Components/Backups/BackupOverviewTab';
 import BackupPageReports from '../Components/Backups/BackupPageReports';
 import {
@@ -197,6 +198,7 @@ const Backups: React.FC = () => {
                 <BackupServerCard server={data.server} hosts={data.hosts} canManage={canManage} onChanged={changed} />
                 <BackupTargets data={data} canManage={canManage} onChanged={changed} />
                 <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
+                <BackupGoneHosts canManage={canManage} refreshKey={refreshKey} />
                 {canManage && <BackupKeyExportCard refreshKey={refreshKey} />}
             </TabPanel>
             <TabPanel tab="restores" shown={tab}>

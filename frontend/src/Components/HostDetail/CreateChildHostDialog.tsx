@@ -28,8 +28,12 @@ import { useTranslation } from 'react-i18next';
 import { ChildHostFormData, AvailableDistribution } from './hostDetailTypes';
 import { isWindowsDistribution } from './hostDetailHelpers';
 import WindowsChildHostFields from './WindowsChildHostFields';
+import ChildHostSizingFields from './ChildHostSizingFields';
+import { checkSizing, hasSizingError } from './childHostSizing';
+import { useChildHostSizing } from './useChildHostSizing';
 
 interface CreateChildHostDialogProps {
+    hostId?: string;
     createChildHostOpen: boolean;
     createChildHostLoading: boolean;
     childHostFormData: ChildHostFormData;
@@ -45,6 +49,7 @@ interface CreateChildHostDialogProps {
 }
 
 const CreateChildHostDialog: React.FC<CreateChildHostDialogProps> = ({
+    hostId,
     createChildHostOpen,
     createChildHostLoading,
     childHostFormData,
@@ -63,6 +68,17 @@ const CreateChildHostDialog: React.FC<CreateChildHostDialogProps> = ({
     // answer file rather than a cloud image, so the dialog swaps in a whole
     // extra section and drops the fields that do not apply.
     const isWindows = isWindowsDistribution(childHostFormData.distribution);
+    // Sizing (ROADMAP 28.32): the server says which fields this hypervisor
+    // honors, the defaults for the distribution and the parent's figures.
+    const sizing = useChildHostSizing(
+        hostId,
+        createChildHostOpen,
+        childHostFormData.childType,
+        childHostFormData.distribution,
+        setChildHostFormData,
+    );
+    const sizingChecks = checkSizing(t, childHostFormData, sizing);
+    const sizingBlocked = hasSizingError(sizingChecks);
     return (
             <Dialog
                 open={createChildHostOpen}
@@ -313,6 +329,15 @@ const CreateChildHostDialog: React.FC<CreateChildHostDialogProps> = ({
                             sx={{ mb: 2 }}
                         />
 
+                        <ChildHostSizingFields
+                            childType={childHostFormData.childType}
+                            sizing={sizing}
+                            checks={sizingChecks}
+                            formData={childHostFormData}
+                            setFormData={setChildHostFormData}
+                            disabled={createChildHostLoading}
+                        />
+
                         {/* Auto-approve checkbox */}
                         <FormControlLabel
                             control={
@@ -356,7 +381,7 @@ const CreateChildHostDialog: React.FC<CreateChildHostDialogProps> = ({
                     <Button
                         variant="contained"
                         onClick={handleCreateChildHost}
-                        disabled={createChildHostLoading}
+                        disabled={createChildHostLoading || sizingBlocked}
                         startIcon={createChildHostLoading ? <CircularProgress size={16} /> : <AddIcon />}
                     >
                         {t('hostDetail.createChildHostButton', 'Create')}

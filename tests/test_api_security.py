@@ -118,10 +118,11 @@ class TestGetRestartCommand:
         expected = {
             "FreeBSD": "service sysmanage restart",
             "NetBSD": "service sysmanage restart",
-            "OpenBSD": "service sysmanage restart",
+            "OpenBSD": "rcctl restart sysmanage",
             "Linux": "systemctl restart sysmanage",
             "Darwin": "brew services restart sysmanage",
-            "Windows": "Restart-Service sysmanage",
+            # The service NSSM registers (installer/windows/create-service.ps1).
+            "Windows": "Restart-Service SysManageServer",
         }
         for system, fragment in expected.items():
             with patch("backend.api.security.platform.system", return_value=system):

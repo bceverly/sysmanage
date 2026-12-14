@@ -85,6 +85,8 @@ const ExclusionList: React.FC<Props> = ({ exclusions, showRevoked, canManage, on
                     <TableHead>
                         <TableRow>
                             <TableCell>{t('assetDiscovery.table.device', 'Device')}</TableCell>
+                            <TableCell>{t('assetDiscovery.exclusions.hostname', 'Hostname')}</TableCell>
+                            <TableCell>{t('assetDiscovery.exclusions.ipAddress', 'IP address')}</TableCell>
                             <TableCell>{t('assetDiscovery.exclude.category', 'What is it?')}</TableCell>
                             <TableCell>{t('assetDiscovery.exclude.reason', 'Reason')}</TableCell>
                             <TableCell>{t('assetDiscovery.exclusions.decidedBy', 'Decided by')}</TableCell>
@@ -96,6 +98,8 @@ const ExclusionList: React.FC<Props> = ({ exclusions, showRevoked, canManage, on
                         {exclusions.map(row => (
                             <TableRow key={row.id} sx={row.revoked_at ? { opacity: 0.6 } : undefined}>
                                 <TableCell sx={{ fontFamily: 'monospace' }}>{row.identity}</TableCell>
+                                <TableCell>{row.hostname ?? '-'}</TableCell>
+                                <TableCell sx={{ fontFamily: 'monospace' }}>{row.last_ip ?? '-'}</TableCell>
                                 <TableCell>{categoryLabel(t, row.category)}</TableCell>
                                 <TableCell>
                                     {row.reason}

@@ -47,6 +47,7 @@ def upgrade() -> None:
 
         if count == 0:
             # Insert the new security role
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 INSERT INTO security_roles (id, name, description, group_id) VALUES
                 ('10000000-0000-0000-0000-000000000051'{uuid_cast},

@@ -70,6 +70,17 @@ chown -R root:wheel /usr/local/lib/sysmanage
 chown -R root:wheel /var/lib/sysmanage
 chown -R root:wheel /var/log/sysmanage
 
+# The restart watcher behind "Restart SysManage now" in the UI: launchd runs
+# the root-owned helper when the server writes its request file, and the
+# helper restarts com.sysmanage.server from outside the server's process
+# tree.  It does nothing until asked.
+if [ -f /Library/LaunchDaemons/com.sysmanage.restart.plist ]; then
+	chown root:wheel /Library/LaunchDaemons/com.sysmanage.restart.plist /usr/local/sbin/sysmanage-restart-helper
+	chmod 644 /Library/LaunchDaemons/com.sysmanage.restart.plist
+	launchctl unload /Library/LaunchDaemons/com.sysmanage.restart.plist 2>/dev/null || true
+	launchctl load /Library/LaunchDaemons/com.sysmanage.restart.plist 2>/dev/null || true
+fi
+
 # OpenBAO secrets broker -- provision the static prebuilt binary (or Homebrew
 # package), then load the LaunchDaemon and initialize/unseal.
 echo "Provisioning OpenBAO..."

@@ -158,8 +158,8 @@ export const TargetDialog: React.FC<{
                     <TextField label={t('backups.target.hostMountPoint', 'Mount point on each host')}
                         value={form.host_mount_point} onChange={e => set({ host_mount_point: e.target.value })}
                         disabled={pooled}
-                        helperText={pooled ? lockedHelp : t('backups.target.hostMountPointHelp',
-                            'Where every backed-up host mounts the target (NFS); each host writes only its own repository.')}
+                        helperText={pooled ? lockedHelp : t('backups.target.hostMountPointHelpProxy',
+                            'Each host writes only its own repository, through restate-proxy.')}
                         required />
                     <FormControl fullWidth>
                         <InputLabel id="backup-storage-host">{t('backups.target.storageHost', 'Storage host')}</InputLabel>
@@ -339,8 +339,8 @@ const BackupTargetCard: React.FC<{
                 {defaultError && <Alert severity="error" sx={{ mb: 1 }}>{defaultError}</Alert>}
                 {!target && (
                     <Typography variant="body2" color="text.secondary">
-                        {t('backups.target.intro',
-                            'Point every host at one NFS share. Hosts only add to their own repository; the storage host seals, prunes and checks.')}
+                        {t('backups.target.introProxy',
+                            'Every host reaches one storage host through restate-proxy. Hosts only add to their own repository; the storage host seals, prunes and checks.')}
                     </Typography>
                 )}
                 {target && (
@@ -356,7 +356,8 @@ const BackupTargetCard: React.FC<{
                         <TargetOffsite target={target} targets={targets}
                             canChange={canManage && canMakeDefault} onChanged={onChanged} />
                         <BackupTargetQuota target={target} />
-                        <BackupStorageStatus target={target} hosts={hosts} canManage={canManage} part="warnings" />
+                        <BackupStorageStatus target={target} hosts={hosts} canManage={canManage} part="warnings"
+                            onChanged={onChanged} />
                         <Accordion disableGutters elevation={0} expanded={detailsOpen}
                             onChange={(_e, expanded) => { setDetailsOpen(expanded); writeOpen(expanded); }}
                             sx={{ mt: 1, bgcolor: 'transparent', '&::before': { display: 'none' } }}>

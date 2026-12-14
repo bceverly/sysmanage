@@ -204,7 +204,7 @@ const SelectionActionBar: React.FC<SelectionActionBarProps> = ({
         );
         ordered.forEach((action) => {
             const key = action.destructive
-                ? ' destructive'
+                ? '\u0000destructive'
                 : action.group || '';
             if (!groups.has(key)) groups.set(key, []);
             groups.get(key)!.push(action);
@@ -386,7 +386,7 @@ const SelectionActionBar: React.FC<SelectionActionBarProps> = ({
                     >
                         {groupedMenu.flatMap(([groupKey, groupActions], groupIndex) => {
                             const nodes: React.ReactNode[] = [];
-                            const isDestructive = groupKey === ' destructive';
+                            const isDestructive = groupKey === '\u0000destructive';
                             if (groupIndex > 0) {
                                 nodes.push(<Divider key={`div-${groupKey}`} />);
                             }

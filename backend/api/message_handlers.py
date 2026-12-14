@@ -211,6 +211,26 @@ async def handle_command_result(db, connection, message_data: dict):  # NOSONAR
             )
         return None
 
+    # 28.16 G24: the agent's answer to a release upgrade closes its job.
+    if (
+        command_type_of(message_data) == "os_release_upgrade"
+        or command_type_from_queue(db, message_data) == "os_release_upgrade"
+    ):
+        from backend.services import release_upgrade_service  # noqa: PLC0415
+
+        try:
+            if release_upgrade_service.record_result(
+                db, getattr(connection, "host_id", None), message_data
+            ):
+                db.commit()
+        except Exception:  # pylint: disable=broad-except
+            db.rollback()
+            logger.exception(
+                "Release upgrade result could not be recorded for %s",
+                getattr(connection, "hostname", "unknown"),
+            )
+        return None
+
     # Repair package manager (2026-11-13): the health after the repair.
     if (
         command_type_of(message_data) == "repair_package_manager"
@@ -267,26 +287,6 @@ async def handle_command_result(db, connection, message_data: dict):  # NOSONAR
             db.rollback()
             logger.exception(
                 "Backup storage reach result could not be recorded for %s",
-                getattr(connection, "hostname", "unknown"),
-            )
-        return None
-
-    # Who the storage host sees on its NFS port (25.8, hosts behind NAT).
-    if (
-        command_type_of(message_data) == "list_nfs_peers"
-        or command_type_from_queue(db, message_data) == "list_nfs_peers"
-    ):
-        from backend.services import backup_reach  # noqa: PLC0415
-
-        try:
-            if backup_reach.record_peers(
-                db, getattr(connection, "host_id", None), message_data
-            ):
-                db.commit()
-        except Exception:  # pylint: disable=broad-except
-            db.rollback()
-            logger.exception(
-                "NFS peers result could not be recorded for %s",
                 getattr(connection, "hostname", "unknown"),
             )
         return None

@@ -9,6 +9,7 @@ import type { TFunction } from 'i18next';
 import axiosInstance from '../../Services/api';
 import { SysManageHost } from '../../Services/hosts';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface UseHostAntivirusArgs {
     host: SysManageHost | null;
@@ -55,7 +56,7 @@ export const useHostAntivirus = ({
             return true;
         } catch (error) {
             console.error('Failed to deploy antivirus:', error);
-            setSnackbarMessage(t('hostDetail.antivirusDeployFailed', 'Failed to deploy antivirus'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.antivirusDeployFailed', 'Failed to deploy antivirus')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
             return false;
@@ -77,7 +78,7 @@ export const useHostAntivirus = ({
             return true;
         } catch (error) {
             console.error('Failed to enable antivirus:', error);
-            setSnackbarMessage(t('security.antivirusEnableFailed', 'Failed to enable antivirus'));
+            setSnackbarMessage(apiErrorText(error, t('security.antivirusEnableFailed', 'Failed to enable antivirus')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
             return false;
@@ -99,7 +100,7 @@ export const useHostAntivirus = ({
             return true;
         } catch (error) {
             console.error('Failed to disable antivirus:', error);
-            setSnackbarMessage(t('security.antivirusDisableFailed', 'Failed to disable antivirus'));
+            setSnackbarMessage(apiErrorText(error, t('security.antivirusDisableFailed', 'Failed to disable antivirus')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
             return false;
@@ -121,7 +122,7 @@ export const useHostAntivirus = ({
             return true;
         } catch (error) {
             console.error('Failed to remove antivirus:', error);
-            setSnackbarMessage(t('security.antivirusRemoveFailed', 'Failed to remove antivirus'));
+            setSnackbarMessage(apiErrorText(error, t('security.antivirusRemoveFailed', 'Failed to remove antivirus')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
             return false;

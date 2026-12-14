@@ -24,6 +24,7 @@ from tests.services.test_backup_results import (  # noqa: F401  # pylint: disabl
 )
 
 PUBLIC = "-----BEGIN PGP PUBLIC KEY BLOCK-----\nsigner\n"
+# nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
 SECRET = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsigner\n"
 FPR = "B" * 40
 
@@ -104,7 +105,7 @@ def test_no_signing_when_off_or_the_storage_restate_cannot(session, sent):
 def test_hosts_get_only_the_public_key(session):
     s = _setup(session)
     _signing(session, s)
-    host = jobs.host_configuration(s.policy, s.target, s.host, s.nas)
+    host = jobs.host_configuration(s.policy, s.target, s.host)
     assert host["trusted_key"] == PUBLIC
     storage = jobs.storage_configuration(s.policy, s.target, s.host)
     assert "trusted_key" not in storage and SECRET not in json.dumps(storage)

@@ -9,7 +9,6 @@ available on hosts based on their operating system. For example, enabling snap o
 on Ubuntu in addition to the default APT.
 """
 
-import json
 import logging
 import uuid
 from datetime import datetime, timezone
@@ -24,6 +23,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import os_family
 from backend.services.audit_service import AuditService, EntityType
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
@@ -46,8 +46,11 @@ OS_DEFAULT_PACKAGE_MANAGERS = {
     "Rocky Linux": "dnf",
     "AlmaLinux": "dnf",
     "Oracle Linux": "dnf",
+    "Amazon Linux": "dnf",
     "openSUSE": "zypper",
     "SLES": "zypper",
+    "Alpine Linux": "apk",
+    "Arch Linux": "pacman",
     "FreeBSD": "pkg",
     "OpenBSD": "pkg_add",
     "NetBSD": "pkgin",
@@ -86,9 +89,7 @@ class EnabledPackageManagerResponse(BaseModel):
     created_by: Optional[str] = None
 
     @validator("id", "created_by", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -105,9 +106,7 @@ class EnabledPackageManagerCreate(BaseModel):
     package_manager: str
 
     @validator("os_name")
-    def validate_os_name(
-        cls, os_name
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_os_name(cls, os_name):  # pylint: disable=no-self-argument
         """Validate OS name."""
         if not os_name or os_name.strip() == "":
             raise ValueError(_("OS name is required"))
@@ -118,7 +117,7 @@ class EnabledPackageManagerCreate(BaseModel):
     @validator("package_manager")
     def validate_package_manager(
         cls, package_manager, values
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    ):  # pylint: disable=no-self-argument
         """Validate package manager is an optional one for the selected OS."""
         if not package_manager or package_manager.strip() == "":
             raise ValueError(_("Package manager is required"))
@@ -152,7 +151,7 @@ def get_approved_privileged_hosts_by_os(db_session: Session, os_name: str) -> Li
     """
     Get all approved, privileged hosts that match the given OS distribution.
 
-    The os_name is matched against the 'distribution' field in the host's os_details JSON.
+    The os_name is matched against the host's OS as the shared resolver names it.
     """
     hosts = (
         db_session.query(models.Host)
@@ -165,17 +164,14 @@ def get_approved_privileged_hosts_by_os(db_session: Session, os_name: str) -> Li
         .all()
     )
 
-    matching_hosts = []
-    for host in hosts:
-        try:
-            os_details = json.loads(host.os_details) if host.os_details else {}
-            distribution = os_details.get("distribution", "")
-            if distribution == os_name:
-                matching_hosts.append(host)
-        except (json.JSONDecodeError, TypeError):
-            continue
-
-    return matching_hosts
+    # Through the shared OS resolver: the stored distribution is the agent's
+    # unstripped NAME ("Debian GNU/Linux", "Red Hat Enterprise Linux"), which
+    # never equaled the settings names "Debian" / "RHEL" (28.16 G10).
+    return [
+        host
+        for host in hosts
+        if os_family.matches_name(os_family.os_family(host), os_name)
+    ]
 
 
 def send_enable_package_manager_to_hosts(

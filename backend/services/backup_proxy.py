@@ -2,12 +2,14 @@
 # Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 # See the LICENSE file in the project root for the full terms.
 
-"""restate-proxy: how hosts reach a target's storage (ROADMAP 25.5).
+"""restate-proxy: how hosts reach a target's storage (ROADMAP 25.5, 28.10).
 
-A target's ``transport`` is ``nfs`` (every target until now, unchanged) or
-``proxy``: ``restate-proxy`` runs on the storage host and hosts reach their
-repositories at ``https://<proxy_host>:<proxy_port>/v1/<client>``.  The
-repositories stay where they are on disk, so a target switches either way.
+restate-proxy is the only way hosts reach a target's storage: it runs on the
+storage host and hosts reach their repositories at
+``https://<proxy_host>:<proxy_port>/v1/<client>``.  SysManage no longer
+supports NFS for backups (28.10): a target still on ``nfs`` after an upgrade
+is sent nothing -- no job files, no jobs -- until it is switched to
+restate-proxy (``nfs_retired``), and the Backups page says so.
 
 * **Clients and grants.**  A host's client name is its host id, and
   ``<host id>.previous`` reads the repository before Pro+ encryption.  The
@@ -18,18 +20,10 @@ repositories stay where they are on disk, so a target switches either way.
   names that hash.  No token is ever in a command, the queue or a database.
   A new hash keeps the one before it in the grant for one more configure,
   so a job started with the old token still finishes.
-* **Reading, then capturing.**  restate 3.1.0.0 reads through the proxy
-  (snapshots, list, diff, status, check, restore); 3.2.0.0 captures through
-  it too.  So a host is told about the proxy once its restate reports
-  ``remote_repository`` and reads through it from then on; once it reports
-  ``remote_capture`` it is told ``capture`` as well, and backs up through the
-  proxy with no NFS mount at all.  Its storage host is then told the host
-  needs no export (``export: false``), and its prepare makes the repository
-  instead -- through a proxy restate cannot make one.
-* **Hosts with no NFSv4 client** (OpenBSD, NetBSD, and a Linux host with
-  no NFS client whose restate captures through the proxy) back up only that
-  way: ``needs_proxy`` hosts are kept off an NFS target
-  (backup_jobs.equipped).
+* **Everything goes through the proxy.**  Captures, restores, browsing and
+  comparisons: the host is told ``capture``, mounts nothing, and its storage
+  host makes no export for it (``export: false``); the storage host's
+  prepare makes the repository, since through a proxy restate cannot.
 """
 
 import ipaddress
@@ -42,20 +36,18 @@ from sqlalchemy.orm import Session, object_session
 
 from backend.persistence import models
 
+# A target left on NFS from before 28.10: nothing is sent for it.
 NFS = "nfs"
 PROXY = "proxy"
-TRANSPORTS = (NFS, PROXY)
+TRANSPORTS = (PROXY,)
 DEFAULT_PORT = 8443
 # The host's restate can read a repository through the proxy (3.1.0.0),
-# and capture into one through it (3.2.0.0).
+# and capture into one through it (3.2.0.0): kept with its abilities.
 REMOTE_ABILITY = "remote_repository"
 REMOTE_CAPTURE = "remote_capture"
-# Platforms with no NFSv4 client: they back up through the proxy alone
-# (Windows: restate runs there, but the agent never mounts NFS).
-PROXY_ONLY_PLATFORMS = ("OpenBSD", "NetBSD", "Windows")
-# What the agent of a Linux host with no NFS client reports when its restate
-# captures through the proxy: it backs up that way alone, too.
-PROXY_ONLY_CAPABILITY = "backup_proxy_only"
+# Why a host on a target still on NFS is sent nothing (its reason code).
+NFS_RETIRED = "nfs_retired"
+NFS_REFUSED = "SysManage no longer supports NFS for backups. Use restate-proxy."
 PREVIOUS_SUFFIX = ".previous"
 # Grants: the current repository is appended to and read; the one before
 # Pro+ encryption only read.
@@ -126,12 +118,12 @@ def check_settings(
     pin: Optional[str],
     ca_pem: Optional[str],
 ) -> Dict[str, Any]:
-    """The target's transport columns, checked; NFS clears the rest."""
+    """The target's transport columns, checked.  restate-proxy is the only
+    transport: a switch to NFS is refused (28.10)."""
+    if transport == NFS:
+        raise ProxySettingsRefused(NFS_REFUSED)
     if transport not in TRANSPORTS:
         raise ProxySettingsRefused("Unknown transport")
-    if transport == NFS:
-        return {"transport": NFS, "proxy_host": None, "proxy_port": None,
-                "proxy_pin_sha256": None, "proxy_ca_pem": None}  # fmt: skip
     port = _check_port(port)
     pin = _check_pin(pin)
     ca_pem = _check_ca(ca_pem)
@@ -141,7 +133,7 @@ def check_settings(
 
 class ProxyNotSetUp(RuntimeError):
     """A backup job for a target on restate-proxy that has no proxy address
-    yet: nothing may be sent for it (and never NFS settings instead)."""
+    yet, or for a target still on NFS: nothing may be sent for it."""
 
 
 def on_proxy(target: Optional[models.BackupTarget]) -> bool:
@@ -157,13 +149,29 @@ def uses_proxy(target: Optional[models.BackupTarget]) -> bool:
 def proxy_pending(target: Optional[models.BackupTarget]) -> bool:
     """On restate-proxy, but with no proxy address yet: a provider pool's
     target (27.4) before the tenant has chosen the storage host that runs
-    restate-proxy.  Such a target is never treated as NFS: its hosts are
-    sent no job files and no jobs until it has one (2026-12-05)."""
+    restate-proxy.  Its hosts are sent no job files and no jobs until it
+    has one (2026-12-05)."""
     return on_proxy(target) and not getattr(target, "proxy_host", None)
 
 
+def nfs_retired(target: Optional[models.BackupTarget]) -> bool:
+    """A target still on NFS from before SysManage dropped it (28.10): its
+    hosts are sent no job files and no jobs until it is switched to
+    restate-proxy."""
+    return target is not None and not on_proxy(target)
+
+
+def held(target: Optional[models.BackupTarget]) -> bool:
+    """Nothing may be sent for this target: restate-proxy is not set up yet,
+    or it is still on NFS."""
+    return proxy_pending(target) or nfs_retired(target)
+
+
 def refuse_pending(target: Optional[models.BackupTarget]) -> None:
-    """Raise ProxyNotSetUp for a target whose proxy is not set up yet."""
+    """Raise ProxyNotSetUp for a target nothing may be sent for."""
+    if nfs_retired(target):
+        raise ProxyNotSetUp(f"backup target {getattr(target, 'id', None)}: "
+                            "still on NFS, which SysManage no longer supports")  # fmt: skip
     if proxy_pending(target):
         raise ProxyNotSetUp(f"backup target {getattr(target, 'id', None)}: "
                             "restate-proxy is not set up yet")  # fmt: skip
@@ -205,45 +213,6 @@ def abilities(policy: models.BackupPolicy) -> List[str]:
     return found if isinstance(found, list) else []
 
 
-def host_reads_through_proxy(policy: models.BackupPolicy) -> bool:
-    """The host's restate reported it can read through the proxy."""
-    return REMOTE_ABILITY in abilities(policy)
-
-
-def host_captures_through_proxy(
-    policy: models.BackupPolicy,
-    target: Optional[models.BackupTarget],
-    host: Optional[models.Host] = None,
-) -> bool:
-    """The host backs up through the target's proxy: the target is on it and
-    the host's restate reported it can capture through one -- or the host
-    has no NFSv4 client (``needs_proxy``).  Such a host offers backups only
-    when its restate captures through a proxy, so its capability report has
-    said so already; and waiting for its abilities would never end: it
-    refuses an NFS policy, so it never makes the configure reply that
-    carries them (lab, 2026-11-10)."""
-    if not uses_proxy(target):
-        return False
-    found = abilities(policy)
-    return needs_proxy(host) or (REMOTE_ABILITY in found and REMOTE_CAPTURE in found)
-
-
-def needs_proxy(host: Optional[models.Host]) -> bool:
-    """A host that cannot mount NFSv4, so backs up through a proxy alone:
-    OpenBSD and NetBSD, and a Linux host with no NFS client whose restate
-    captures through the proxy (its agent says ``backup_proxy_only``)."""
-    if host is None:
-        return False
-    if (getattr(host, "platform", None) or "") in PROXY_ONLY_PLATFORMS:
-        return True
-    try:
-        report = json.loads(getattr(host, "agent_capabilities", None) or "{}")
-    except (TypeError, ValueError):
-        return False
-    found = report.get("capabilities") if isinstance(report, dict) else None
-    return isinstance(found, list) and PROXY_ONLY_CAPABILITY in found
-
-
 def trust_ca(target: models.BackupTarget) -> Optional[str]:
     """The CA hosts trust the proxy through: the operator's site CA, or the
     SysManage CA once the server has issued the proxy's certificate."""
@@ -275,19 +244,15 @@ def _trust(target: models.BackupTarget) -> Dict[str, Any]:
 def host_proxy(
     policy: models.BackupPolicy, target: models.BackupTarget, host: models.Host
 ) -> Dict[str, Any]:
-    """``{"proxy": {...}}`` for the host's target, or ``{}``: where it reads
-    its repository through the proxy, and whether the one before Pro+
-    encryption is there too.  Nothing until the host's restate can."""
-    if not uses_proxy(target) or not (
-        host_reads_through_proxy(policy) or needs_proxy(host)
-    ):
+    """``{"proxy": {...}}`` for the host's target, or ``{}`` when it is not
+    on a set-up proxy: where it reads and captures its repository, and
+    whether the one before Pro+ encryption is there too."""
+    if not uses_proxy(target):
         return {}
     url = f"{base_url(target)}/v1/{client_name(host)}"
-    out: Dict[str, Any] = {"url": url, **_trust(target)}
+    out: Dict[str, Any] = {"url": url, **_trust(target), "capture": True}
     if policy.previous_repository_dir:
         out["previous_url"] = url + PREVIOUS_SUFFIX
-    if host_captures_through_proxy(policy, target, host):
-        out["capture"] = True
     if getattr(policy, "proxy_token_sha256_next", None):
         # Only while a rotation is under way: an agent too old to rotate
         # takes no such key (and never reports a next token).
@@ -461,20 +426,17 @@ def storage_proxy(
     host: models.Host,
 ) -> Dict[str, Any]:
     """``{"proxy": {...}}`` for the storage side of one host's repository,
-    sent whatever the transport: the grants its agent writes for this host,
-    and every client the target has, so the agent removes the grants it
-    wrote for any other (none at all when the target is back on NFS).
-    ``export: false`` only for a host that captures through the proxy (an
-    older storage agent takes no ``export`` key, and no such host needs it)."""
+    the grants its agent writes for this host, and every client the target
+    has, so the agent removes the grants it wrote for any other.  Always
+    ``export: false``: hosts capture through the proxy and mount nothing."""
     enabled = uses_proxy(target)
     out: Dict[str, Any] = {
         "target_id": str(target.id),
         "enabled": enabled,
         "grants": _limited_grants(policy, target, host) if enabled else [],
         "clients": target_clients(db, target),
+        "export": False,
     }
-    if host_captures_through_proxy(policy, target, host):
-        out["export"] = False
     # pylint: disable=import-outside-toplevel
     from backend.services import backup_proxy_cert  # noqa: PLC0415
     from backend.services import backup_jobs, proxy_post_quantum  # noqa: PLC0415
@@ -527,7 +489,8 @@ def store_tokens(policy: Optional[models.BackupPolicy], reply: Any) -> bool:
 
 def target_view(target: models.BackupTarget) -> Dict[str, Any]:
     """The transport, for the Backups page.  A proxy target with no proxy
-    address yet is shown as restate-proxy, not set up -- never as NFS."""
+    address yet is shown as restate-proxy, not set up; one still on NFS as
+    ``nfs`` with ``retired`` (switch it to restate-proxy)."""
     if proxy_pending(target):
         return {
             "transport": PROXY,
@@ -535,7 +498,7 @@ def target_view(target: models.BackupTarget) -> Dict[str, Any]:
             "proxy_port": target.proxy_port or DEFAULT_PORT,
         }
     if not uses_proxy(target):
-        return {"transport": NFS}
+        return {"transport": NFS, "retired": True}
     return {
         "transport": PROXY,
         "proxy_host": target.proxy_host,

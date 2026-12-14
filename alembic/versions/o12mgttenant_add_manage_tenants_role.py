@@ -51,6 +51,7 @@ def upgrade() -> None:
     cast = "::uuid" if is_pg else ""
 
     if _has_table(bind, "security_roles"):
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_roles (id, name, description, group_id)
             SELECT '{MANAGE_TENANTS_ROLE_ID}'{cast}, 'Manage Tenants',
@@ -66,6 +67,7 @@ def upgrade() -> None:
     if _has_table(bind, "user_security_roles"):
         new_id = "gen_random_uuid()" if is_pg else _SQLITE_UUID
         now = "now()" if is_pg else "datetime('now')"
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO user_security_roles (id, user_id, role_id, granted_at)
             SELECT {new_id}, usr.user_id, '{MANAGE_TENANTS_ROLE_ID}'{cast}, {now}

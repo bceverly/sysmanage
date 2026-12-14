@@ -260,3 +260,108 @@ class TestApi:
             )
         assert row["revoked_by"] == "op@example.com"
         assert audit.call_args.kwargs["details"]["revoked"] is True
+
+
+def test_a_known_device_lists_its_name_and_address(db):
+    """2026-12-13: the known-and-fine list showed only a MAC."""
+    from backend.persistence.models.asset_discovery import (  # pylint: disable=import-outside-toplevel
+        DiscoveredAsset,
+        DiscoveredAssetExclusion,
+    )
+    from datetime import datetime  # pylint: disable=import-outside-toplevel
+
+    db.add(
+        DiscoveredAsset(
+            identity="mac:dc:a6:32:b1:b2:e1",
+            identity_kind="mac",
+            last_ip="192.168.4.7",
+            hostnames=[{"name": "rpi4.theeverlys.lan", "source": "ptr"}],
+            first_seen_at=datetime(2026, 12, 1),
+            last_seen_at=datetime(2026, 12, 13),
+        )
+    )
+    db.add(
+        DiscoveredAssetExclusion(
+            identity="mac:dc:a6:32:b1:b2:e1",
+            category="other",
+            reason="the Pi in the closet",
+            created_by="t@x.org",
+        )
+    )
+    db.add(
+        DiscoveredAssetExclusion(
+            identity="ip:192.168.4.50",
+            category="other",
+            reason="static printer",
+            created_by="t@x.org",
+        )
+    )
+    db.flush()
+    rows = {r["identity"]: r for r in review.list_exclusions(db)}
+    pi, static = rows["mac:dc:a6:32:b1:b2:e1"], rows["ip:192.168.4.50"]
+    assert (pi["hostname"], pi["last_ip"]) == ("rpi4.theeverlys.lan", "192.168.4.7")
+    assert (static["hostname"], static["last_ip"]) == (None, "192.168.4.50")
+
+
+class TestPurge:
+    """Purge old devices / sweeps from the page (2026-12-13, Bryan): back at
+    most the retention window, 0 = everything, managed and known-and-fine
+    devices never touched."""
+
+    def _user(self, *roles):
+        return SimpleNamespace(
+            id=uuid.uuid4(), userid="op@example.com", has_role=lambda r: r in roles
+        )
+
+    def test_old_unmanaged_devices_go_and_the_rest_stay(self, db, lan):
+        review.exclude(db, [lan.phone.id], "printer", "Known device", "op@x")
+        now = datetime(2026, 12, 13, 12, 0)
+        for asset, age in (
+            (lan.printer, 20),
+            (lan.tv, 2),
+            (lan.web, 20),
+            (lan.phone, 20),
+        ):
+            asset.last_seen_at = now - timedelta(days=age)
+        db.flush()
+        assert review.purge_unmanaged(db, 7, now=now) == 1  # the printer
+        left = {a.identity for a in db.query(models.DiscoveredAsset)}
+        assert left == {lan.tv.identity, lan.web.identity, lan.phone.identity}
+        assert db.query(models.DiscoveredAssetSighting).filter_by(
+            asset_id=lan.printer.id).count() == 0  # fmt: skip
+        assert review.purge_unmanaged(db, 0, now=now) == 1  # 0: the tv too
+        assert {a.identity for a in db.query(models.DiscoveredAsset)} == {
+            lan.web.identity, lan.phone.identity}  # fmt: skip
+
+    def test_days_beyond_the_retention_window_are_refused(self, db, lan):
+        with pytest.raises(review.ReviewError):
+            review.purge_unmanaged(db, 31)  # default retention is 30
+        with pytest.raises(review.ReviewError):
+            review.purge_unmanaged(db, -1)
+
+    def test_purging_needs_the_discovery_role_and_is_audited(self, db, lan):
+        request = api.PurgeRequest(days=0)
+        viewer = self._user(api.SecurityRoles.VIEW_HOST_DETAILS)
+        with pytest.raises(HTTPException) as excinfo:
+            api.post_purge_devices(request, db, viewer)
+        assert excinfo.value.status_code == 403
+        manager = self._user(api.SecurityRoles.MANAGE_NETWORK_DISCOVERY)
+        with patch.object(api.AuditService, "log_delete") as audit:
+            result = api.post_purge_devices(request, db, manager)
+        assert result == {"purged": 3, "days": 0}
+        assert audit.call_args.kwargs["details"] == {"days": 0, "purged": 3}
+        with pytest.raises(HTTPException) as excinfo:
+            api.post_purge_devices(api.PurgeRequest(days=400), db, manager)
+        assert excinfo.value.status_code == 400
+
+    def test_old_finished_sweeps_go_and_a_waiting_one_stays(self, db, lan):
+        now = datetime(2026, 12, 13, 12, 0)
+        for status, age in (("completed", 10), ("timed_out", 1), ("queued", 10)):
+            db.add(models.NetworkSweepRun(
+                cidr="10.0.0.0/24", rate=50, addresses=254, status=status,
+                requested_by="op@x", requested_at=now - timedelta(days=age),
+                agent_host_id=lan.agent.id))  # fmt: skip
+        db.flush()
+        assert api.network_sweep.purge_runs(db, 7, now=now) == 1
+        assert api.network_sweep.purge_runs(db, 0, now=now) == 1
+        assert [r.status for r in db.query(models.NetworkSweepRun)] == ["queued"]

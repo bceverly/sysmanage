@@ -39,7 +39,7 @@ from sqlalchemy.orm import Session
 
 from backend.config import settings_service
 from backend.persistence import models
-from backend.services import config_mgmt_dispatch
+from backend.services import config_mgmt_dispatch, os_family
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.host_spread import host_offset
 from backend.websocket.messages import CommandType
@@ -172,15 +172,9 @@ def installs_by_host(db: Session, host_ids) -> Dict[str, Dict]:
     }
 
 
-_APT_FAMILY = ("ubuntu", "debian", "mint", "pop!_os", "raspbian", "kali")
-
-
 def build_plan(host: models.Host) -> Dict[str, Any]:
     """The deployment plan that installs smartmontools on ``host``."""
-    release = (host.platform_release or "").lower()
-    if (host.platform or "").lower() == "linux" and any(
-        name in release for name in _APT_FAMILY
-    ):
+    if os_family.os_family(host).package_manager == "apt":
         return {
             "commands": [
                 {

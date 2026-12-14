@@ -78,7 +78,11 @@ async def test_targets_need_the_role_and_community_has_one(session):
         == 403
     )
     made = targets_api.create_target(_target_body(), session, MANAGER)
-    assert made["warnings"] == ["no_storage_host", "not_sealed"]
+    # 28.10: a new target is on restate-proxy, set up once it has a storage
+    # host (whose name is the proxy's address).
+    assert made["transport"] == {"transport": "proxy", "pending": True,
+                                 "proxy_port": 8443}  # fmt: skip
+    assert made["warnings"] == ["proxy_not_set_up", "no_storage_host", "not_sealed"]
     assert made["problem"] is True
     # A second target is Enterprise (27.3): 402 without the engine.
     assert (
@@ -116,6 +120,20 @@ def _bad_btrfs_bodies(nas_id):
         _btrfs(nas_id, storage_path="/srv/back ups"),
         _btrfs(nas_id, snapshot_dir="/"),
     )
+
+
+def test_a_new_target_with_a_storage_host_is_a_proxy_target_there(session):
+    nas = _host(session, fqdn="NAS.Lab")
+    made = targets_api.create_target(
+        _target_body(storage_host_id=str(nas.id), storage_path="/srv/backups"),
+        session, MANAGER,
+    )  # fmt: skip
+    assert made["transport"]["transport"] == "proxy"
+    assert made["transport"]["url"] == "https://nas.lab:8443"
+    target = session.query(models.BackupTarget).one()
+    assert (target.transport, target.proxy_host) == ("proxy", "nas.lab")
+    # The model's own default is restate-proxy too (28.10).
+    assert models.BackupTarget.__table__.c.transport.default.arg == "proxy"
 
 
 @pytest.mark.asyncio
@@ -753,12 +771,9 @@ async def test_space_thresholds_are_validated_and_kept(session):
 
 
 def test_windows_backs_up_through_the_proxy_once_its_agent_can():
-    # Windows is proxy-only (no NFS), and no longer "unsupported" once its
-    # agent drives restate there (2026-11-30).
-    from backend.services import backup_proxy  # noqa: PLC0415
-
+    # Windows is no longer "unsupported" once its agent drives restate there
+    # (2026-11-30).
     windows = SimpleNamespace(platform="Windows", platform_release="11")
-    assert backup_proxy.needs_proxy(windows)
     assert views.coverage(windows) == "unsupported"  # an agent that cannot
     abilities = SimpleNamespace(host_abilities=json.dumps(["package_list"]))
     assert views.coverage(windows, abilities) == "files_and_list"

@@ -60,6 +60,7 @@ SOFTENED = (
 def _drop_user_fks(table, column):
     """Drop every FK from ``table.column`` to ``user`` -- whatever it is
     named (a database built by hand or an older migration may differ)."""
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DO $$ DECLARE c record; BEGIN
           IF to_regclass('public.{table}') IS NULL THEN RETURN; END IF;
@@ -94,6 +95,7 @@ def downgrade():
     if op.get_bind().dialect.name != "postgresql":
         return
     for table, column, name in SOFTENED:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             DO $$ BEGIN
               IF to_regclass('public.{table}') IS NOT NULL AND NOT EXISTS (

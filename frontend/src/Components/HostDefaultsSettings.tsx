@@ -31,7 +31,7 @@ import { useTranslation } from 'react-i18next';
 import axiosInstance from '../Services/api';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import DefaultPackageMirrorsCard from './DefaultPackageMirrorsCard';
-import RepositoryOSFields from './RepositoryOSFields';
+import RepositoryOSFields, { isCoprOs, isObsOs } from './RepositoryOSFields';
 
 interface DefaultRepository {
   id: string;
@@ -325,9 +325,9 @@ const HostDefaultsSettings: React.FC = () => { // NOSONAR
 
     if (osMatches(selectedOS, 'Ubuntu', 'Debian')) {
       repoString = buildPpaRepo();
-    } else if (osMatches(selectedOS, 'Fedora', 'RHEL', 'CentOS')) {
+    } else if (isCoprOs(selectedOS)) {
       repoString = buildCoprRepo();
-    } else if (osMatches(selectedOS, 'SUSE', 'openSUSE')) {
+    } else if (isObsOs(selectedOS)) {
       repoString = buildObsRepo();
     } else if (osMatches(selectedOS, 'macOS', 'Darwin')) {
       repoString = buildHomebrewTapRepo();

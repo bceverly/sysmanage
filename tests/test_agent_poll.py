@@ -329,3 +329,24 @@ def test_batch_size_is_bounded(client, valid_token):
             headers=_auth(valid_token),
         )
     assert dequeue.call_args.kwargs["limit"] == agent_poll.MAX_MESSAGES_PER_POLL
+
+
+def test_a_poll_records_the_address_it_came_from(client, bootstrap, valid_token):
+    """The host's public IP is the address the server sees (2026-12-14); the
+    agent asks no third party for it."""
+    with patch.object(
+        agent_poll, "request_client_address", return_value="8.8.4.4"
+    ), patch(
+        "backend.services.geolocation_service.lookup_ip", return_value=None
+    ) as lookup:
+        response = client.post(
+            "/api/agent/poll", json={"host_id": HOST}, headers=_auth(valid_token)
+        )
+    assert response.status_code == 200
+    lookup.assert_called_once_with("8.8.4.4")
+    session = bootstrap()
+    try:
+        host = session.query(models.Host).filter_by(id=uuid.UUID(HOST)).first()
+        assert host.public_ip == "8.8.4.4"
+    finally:
+        session.close()

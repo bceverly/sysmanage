@@ -17,7 +17,7 @@ TARGET = {"sign_public_key", "sign_fingerprint", "sign_key_ref", "signing_enable
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
+        rows = conn.execute("SELECT * FROM pragma_table_info(?)", (table,)).fetchall()
     finally:
         conn.close()
     return {row[1] for row in rows}

@@ -97,10 +97,12 @@ def upgrade() -> None:
     for version in SUPPORTED:
         row = _row(version)
         exists = bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             text(f"SELECT COUNT(*) FROM child_host_distribution WHERE {_KEY}"), row
         ).scalar()
         if exists:
             bind.execute(
+                # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
                 text(
                     "UPDATE child_host_distribution SET display_name = :display_name, "
                     "install_identifier = :install_identifier, "
@@ -112,6 +114,7 @@ def upgrade() -> None:
             )
         else:
             bind.execute(
+                # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
                 text(
                     "INSERT INTO child_host_distribution (id, child_type, "
                     "distribution_name, distribution_version, display_name, "
@@ -125,6 +128,7 @@ def upgrade() -> None:
                 dict(row, id=str(uuid.uuid4())),
             )
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(
             f"UPDATE child_host_distribution SET is_active = {false}, "
             f"updated_at = {now} WHERE child_type = 'vmm' "
@@ -142,6 +146,7 @@ def downgrade() -> None:
     true = "1" if bind.dialect.name == "sqlite" else "true"
     false = "0" if bind.dialect.name == "sqlite" else "false"
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(
             f"UPDATE child_host_distribution SET is_active = {true}, "
             f"updated_at = {now} WHERE child_type = 'vmm' "
@@ -150,6 +155,7 @@ def downgrade() -> None:
         )
     )
     bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(
             f"UPDATE child_host_distribution SET is_active = {false}, "
             f"updated_at = {now} WHERE child_type = 'vmm' "

@@ -21,6 +21,8 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.api.child_host_creation_dispatch import try_plan_based_creation
 from backend.api.child_host_models import CreateWslChildHostRequest
+from backend.api.child_host_sizing import engine_disk, engine_memory, resolve_sizing
+from backend.api.child_host_sizing import router as sizing_router
 from backend.api.child_host_utils import (
     audit_log,
     authorize_on_main,
@@ -38,6 +40,7 @@ from backend.persistence import db, models
 from backend.persistence.models import ChildHostDistribution
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services import os_family as os_family_service
 from backend.services.vault_service import VaultService
 from backend.utils.password_hash import hash_password_for_os
 
@@ -49,6 +52,9 @@ router.include_router(status_router)
 
 # Include enable/initialize endpoints router
 router.include_router(enable_router)
+
+# Sizing defaults + limits for the create dialog (ROADMAP 28.32)
+router.include_router(sizing_router)
 
 
 # The listen-all address, only ever compared against a configured host.
@@ -166,20 +172,54 @@ def _get_cloud_image_url(distribution):
     return None
 
 
+# child type -> (OS families that host it, the platform word an agent sends
+# for that OS, the refusal -- a callable, so it is translated per request).  28.16 G21: only wsl and kvm were checked, so an
+# lxd / vmm / bhyve create on the wrong OS was sent to the host to fail there.
+_CHILD_TYPE_PLATFORMS = {
+    "wsl": (
+        (os_family_service.WINDOWS,),
+        "Windows",
+        lambda: _("WSL is only supported on Windows hosts"),
+    ),
+    "kvm": (
+        os_family_service.LINUX_FAMILIES,
+        "Linux",
+        lambda: _("KVM is only supported on Linux hosts"),
+    ),
+    "lxd": (
+        os_family_service.LINUX_FAMILIES,
+        "Linux",
+        lambda: _("LXD is only supported on Linux hosts"),
+    ),
+    "vmm": (
+        (os_family_service.OPENBSD,),
+        "OpenBSD",
+        lambda: _("VMM is only supported on OpenBSD hosts"),
+    ),
+    "bhyve": (
+        (os_family_service.FREEBSD,),
+        "FreeBSD",
+        lambda: _("bhyve is only supported on FreeBSD hosts"),
+    ),
+}
+
+
 def _validate_platform_for_child_type(host, child_type):
-    """Validate that the host platform supports the requested child type."""
-    if child_type == "wsl":
-        if not host.platform or "Windows" not in host.platform:
-            raise HTTPException(
-                status_code=400,
-                detail=_("WSL is only supported on Windows hosts"),
-            )
-    elif child_type == "kvm":
-        if not host.platform or "Linux" not in host.platform:
-            raise HTTPException(
-                status_code=400,
-                detail=_("KVM is only supported on Linux hosts"),
-            )
+    """Refuse a child type the host's OS cannot host (400, with the reason).
+
+    The OS comes from the shared resolver; the platform word is accepted too,
+    so a host that reported "Linux" with no release still passes for kvm/lxd.
+    """
+    rule = _CHILD_TYPE_PLATFORMS.get(child_type)
+    if rule is None:
+        return
+    families, platform_word, message = rule
+    platform = getattr(host, "platform", None) or ""
+    if platform_word in platform:
+        return
+    if os_family_service.os_family(host).family in families:
+        return
+    raise HTTPException(status_code=400, detail=message())
 
 
 def _determine_child_name(request):
@@ -325,12 +365,9 @@ def _populate_autoinstall_params(params, request, distribution) -> None:
     params.setdefault("dns_server", _request_attr(request, "dns_server"))
 
 
-def _add_cloud_vm_params(params, request, distribution, mem, disk, cpus):
+def _add_cloud_vm_params(params, request, distribution):
     """Add cloud VM parameters for KVM/bhyve."""
     params["vm_name"] = request.vm_name
-    params["memory"] = request.memory or mem
-    params["disk_size"] = request.disk_size or disk
-    params["cpus"] = request.cpus or cpus
     cloud_image_url = _get_cloud_image_url(distribution)
     if cloud_image_url:
         params["cloud_image_url"] = cloud_image_url
@@ -443,6 +480,23 @@ def _store_windows_product_key(session, request, child_name):
     return secret.id
 
 
+def _add_sizing_params(params, sizing) -> None:
+    """Forward the validated sizing (ROADMAP 28.32).
+
+    Only the values that apply travel: an LXD container left unlimited, or a
+    WSL instance, sends none.  Both spellings go: the engines' strings
+    (``memory`` "4096M", ``disk_size`` "20G") and the plain integers.
+    """
+    if sizing.get("cpus") is not None:
+        params["cpus"] = sizing["cpus"]
+    if sizing.get("memory_mb") is not None:
+        params["memory"] = engine_memory(sizing["memory_mb"])
+        params["memory_mb"] = sizing["memory_mb"]
+    if sizing.get("disk_gb") is not None:
+        params["disk_size"] = engine_disk(sizing["disk_gb"])
+        params["disk_gb"] = sizing["disk_gb"]
+
+
 def _build_command_params(
     request,
     password_hash,
@@ -473,14 +527,14 @@ def _build_command_params(
     elif request.child_type == "vmm":
         _add_vmm_params(params, request)
     elif request.child_type == "kvm":
-        _add_cloud_vm_params(params, request, distribution, "2G", "20G", 2)
+        _add_cloud_vm_params(params, request, distribution)
         # Windows installs from its retail/eval ISO rather than a cloud image,
         # so the cloud-init fields above are inert on this path and the engine
         # branches on the distribution.  Both sets are sent; the engine picks.
         if _is_windows_distribution(request.distribution):
             _add_windows_params(params, request)
     elif request.child_type == "bhyve":
-        _add_cloud_vm_params(params, request, distribution, "1G", "20G", 1)
+        _add_cloud_vm_params(params, request, distribution)
 
     if auto_approve_token:
         params["auto_approve_token"] = auto_approve_token
@@ -563,6 +617,10 @@ def create_child_host_request(
 
         agent_install_commands = _parse_agent_install_commands(distribution)
 
+        # Sizing is checked before anything is written: a bad value is a 422
+        # with nothing left behind (ROADMAP 28.32).
+        sizing = resolve_sizing(request, distribution, session=session, host=host)
+
         # Get server URL from config for agent configuration
         config = get_config()
         api_host = config["api"].get("host", "localhost")
@@ -591,13 +649,16 @@ def create_child_host_request(
                 distribution.distribution_version if distribution else None
             ),
             auto_approve_token=auto_approve_token,
+            configured_cpus=sizing["cpus"],
+            configured_memory_mb=sizing["memory_mb"],
+            configured_disk_gb=sizing["disk_gb"],
             created_at=now,
             updated_at=now,
         )
         session.add(new_child)
         session.flush()
 
-        # Licence key -> OpenBAO.  Done after the flush so the Secret can be
+        # License key -> OpenBAO.  Done after the flush so the Secret can be
         # named for the child, and inside the same transaction so a failure
         # here rolls the child row back rather than leaving an orphan whose
         # key was never stored.
@@ -618,6 +679,7 @@ def create_child_host_request(
             auto_approve_token,
             distribution,
         )
+        _add_sizing_params(command_params, sizing)
 
         if not try_plan_based_creation(request, command_params, host_id, session):
             raise_engine_declined()
@@ -641,9 +703,9 @@ def create_child_host_request(
                 "container_name": (
                     request.container_name if request.child_type == "lxd" else None
                 ),
-                "memory": request.memory if request.child_type == "kvm" else None,
-                "disk_size": request.disk_size if request.child_type == "kvm" else None,
-                "cpus": request.cpus if request.child_type == "kvm" else None,
+                "memory_mb": sizing["memory_mb"],
+                "disk_gb": sizing["disk_gb"],
+                "cpus": sizing["cpus"],
             },
         )
 

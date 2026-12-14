@@ -247,8 +247,7 @@ class ConnectionMonitor {
         throw new Error(`Retry failed: ${response.status}`);
       }
     } catch (error) {
-      // nosemgrep: javascript.lang.security.audit.unsafe-formatstring
-      console.warn(`Retry attempt ${this.status.retryCount} failed:`, error);
+      console.warn('Retry attempt %d failed:', this.status.retryCount, error);
       this.isRetrying = false;
       
       // Schedule next retry

@@ -438,6 +438,14 @@
   color: white;
 }
 
+/* Why the agent refused or failed the update (no room on disk, ...). */
+.updates__status-reason {
+  margin-top: 0.25rem;
+  max-width: 28rem;
+  font-size: 0.8rem;
+  color: var(--text-color);
+}
+
 .updates__item-details {
   display: flex;
   gap: 1.5rem;

@@ -18,6 +18,8 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { hasPermissionSync, SecurityRoles } from '../../Services/permissions';
 import { SysManageHost } from '../../Services/hosts';
+import { useHostAbility } from '../../hooks/useHostAbility';
+import AbilityTooltip from '../AbilityTooltip';
 
 interface HostDetailHeaderProps {
     host: SysManageHost;
@@ -44,6 +46,17 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
 }) => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+    // ROADMAP 28.16 (G1): each action disabled, with the reason, when the
+    // host's agent cannot run it.
+    const hostnameAbility = useHostAbility(host, 'change_hostname');
+    const packagesAbility = useHostAbility(host, 'collect_available_packages');
+    const rebootAbility = useHostAbility(host, 'reboot_system');
+    const shutdownAbility = useHostAbility(host, 'shutdown_system');
+    const updateAgentAbility = useHostAbility(host, 'update_agent');
+    // A reboot the server refuses as unsafe (2026-11-19) reads as its reason.
+    const rebootGate = host.reboot_unsafe && rebootAbility.allowed
+        ? { allowed: false, reason: host.reboot_unsafe_reason ?? null }
+        : rebootAbility;
     return (
         <>
             <Button
@@ -59,15 +72,18 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                     <Typography variant="h4" sx={{ display: 'flex', alignItems: 'center' }}>
                         <ComputerIcon sx={{ mr: 2, fontSize: '2rem' }} />
                         {host.fqdn}
-                        {canEditHostname && host.active && host.is_agent_privileged && (
-                            <IconButton
-                                size="small"
-                                onClick={handleHostnameEditClick}
-                                sx={{ ml: 1 }}
-                                title={t('hostDetail.editHostname', 'Edit Hostname')}
-                            >
-                                <EditIcon fontSize="small" />
-                            </IconButton>
+                        {canEditHostname && host.active && (
+                            <AbilityTooltip ability={hostnameAbility} title={t('hostDetail.editHostname', 'Edit Hostname')}>
+                                <IconButton
+                                    size="small"
+                                    onClick={handleHostnameEditClick}
+                                    sx={{ ml: 1 }}
+                                    aria-label={t('hostDetail.editHostname', 'Edit Hostname')}
+                                    disabled={!hostnameAbility.allowed}
+                                >
+                                    <EditIcon fontSize="small" />
+                                </IconButton>
+                            </AbilityTooltip>
                         )}
                     </Typography>
                     {host.is_image_mode && (
@@ -106,47 +122,53 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                         </Button>
                     )}
                     {!host.is_image_mode && (
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            startIcon={<AppsIcon />}
-                            onClick={handleRequestPackages}
-                            disabled={!host.active}
-                        >
-                            {t('hosts.requestPackages', 'Request Avail. Packages')}
-                        </Button>
+                        <AbilityTooltip ability={packagesAbility}>
+                            <Button
+                                variant="outlined"
+                                color="primary"
+                                startIcon={<AppsIcon />}
+                                onClick={handleRequestPackages}
+                                disabled={!host.active || !packagesAbility.allowed}
+                            >
+                                {t('hosts.requestPackages', 'Request Avail. Packages')}
+                            </Button>
+                        </AbilityTooltip>
                     )}
                     {/* Not safe to reboot (2026-11-19): the server refuses it too. */}
-                    <span title={host.reboot_unsafe ? (host.reboot_unsafe_reason ?? '') : undefined}>
+                    <AbilityTooltip ability={rebootGate}>
                         <Button
                             variant="outlined"
                             color="warning"
                             startIcon={<RestartAltIcon />}
                             onClick={handleRebootClick}
-                            disabled={!host.active || !host.is_agent_privileged || Boolean(host.reboot_unsafe)}
+                            disabled={!host.active || !rebootGate.allowed}
                         >
                             {t('hosts.reboot', 'Reboot')}
                         </Button>
-                    </span>
-                    <Button
-                        variant="outlined"
-                        color="error"
-                        startIcon={<PowerSettingsNewIcon />}
-                        onClick={handleShutdownClick}
-                        disabled={!host.active || !host.is_agent_privileged}
-                    >
-                        {t('hosts.shutdown', 'Shutdown')}
-                    </Button>
+                    </AbilityTooltip>
+                    <AbilityTooltip ability={shutdownAbility}>
+                        <Button
+                            variant="outlined"
+                            color="error"
+                            startIcon={<PowerSettingsNewIcon />}
+                            onClick={handleShutdownClick}
+                            disabled={!host.active || !shutdownAbility.allowed}
+                        >
+                            {t('hosts.shutdown', 'Shutdown')}
+                        </Button>
+                    </AbilityTooltip>
                     {hasPermissionSync(SecurityRoles.UPDATE_AGENT) && (
-                    <Button
-                        variant="outlined"
-                        color="info"
-                        startIcon={<SystemUpdateAltIcon />}
-                        onClick={handleUpdateAgent}
-                        disabled={!host.active}
-                    >
-                        {t('hosts.updateAgent', 'Update Agent')}
-                    </Button>
+                    <AbilityTooltip ability={updateAgentAbility}>
+                        <Button
+                            variant="outlined"
+                            color="info"
+                            startIcon={<SystemUpdateAltIcon />}
+                            onClick={handleUpdateAgent}
+                            disabled={!host.active || !updateAgentAbility.allowed}
+                        >
+                            {t('hosts.updateAgent', 'Update Agent')}
+                        </Button>
+                    </AbilityTooltip>
                     )}
                     {hasPermissionSync(SecurityRoles.APPROVE_HOST_REGISTRATION) && (
                     <Button

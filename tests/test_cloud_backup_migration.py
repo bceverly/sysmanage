@@ -134,7 +134,9 @@ def test_no_deletion_setting_survives_the_upgrade():
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        return {
+            r[1] for r in conn.execute("SELECT * FROM pragma_table_info(?)", (table,))
+        }
     finally:
         conn.close()
 

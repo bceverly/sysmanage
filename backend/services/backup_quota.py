@@ -276,7 +276,6 @@ def encrypt_first(db: Session, policy, host) -> bool:
         return True
     # Nothing was written to the plain repository: there is nothing to keep.
     policy.previous_repository_dir = None
-    policy.previous_nfs_path = None
     logger.info("Backups of host %s on a pool encrypted before the first", host.id)
     return True
 

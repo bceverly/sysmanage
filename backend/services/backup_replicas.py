@@ -304,7 +304,6 @@ def configuration(
     """The off-site storage host's jobs for one copy, as a repository of its
     own (``policy_id`` is the row's id): no export, no key -- the copy
     arrives through the proxy encrypted or not, as it was made."""
-    source = jobs.storage_host(db, db.get(models.BackupTarget, policy.target_id))
     keep = jobs.prune_keep(policy)
     work: Dict[str, Any] = {"check": {"read_all": False}, "du": {}, "protect": {}}
     if not is_move(row):
@@ -359,7 +358,6 @@ def configuration(
         "target": {
             "mount_point": holder.storage_path,
             "repo_dir": row.repo_dir,
-            "client_address": jobs.host_address(source) if source else None,
             "service_account": holder.service_account or jobs.DEFAULT_SERVICE_ACCOUNT,
             "proxy": block,
         },

@@ -286,11 +286,14 @@ def _wait_healthy(port, timeout=120):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- polls the disposable test stack's own localhost URL
             with urllib.request.urlopen(
                 url, timeout=2
             ) as resp:  # nosec B310  # fixed local URL
                 if resp.status == 200:
                     return
+        except urllib.error.HTTPError as exc:
+            exc.close()  # an unclosed HTTPError leaks its response (ResourceWarning)
         except (urllib.error.URLError, OSError):
             # Not up yet: retry until the deadline.
             time.sleep(1)
@@ -338,15 +341,29 @@ def start_server(state):
             stdin=subprocess.DEVNULL,
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
         )  # fmt: skip
+    _SERVERS[proc.pid] = proc
     state["server_pid"] = proc.pid
     _save(state)
     _wait_healthy(state["port"])
     return proc.pid
 
 
+# Servers this process started, kept until reaped: a Popen collected while
+# its child still runs emits "subprocess is still running" (a ResourceWarning
+# that pytest's warnings-as-errors turns into an error in the Selenium suite,
+# tests/ui/ui_stack.py, which drives this harness in-process).
+_SERVERS = {}
+
+
 def _alive(pid):
     """True while ``pid`` runs.  Reaps it first when it is our own child (a
     restart from the harness), or a zombie would look alive forever."""
+    proc = _SERVERS.get(pid)
+    if proc is not None:
+        if proc.poll() is None:
+            return True
+        del _SERVERS[pid]
+        return False
     try:
         reaped, _status = os.waitpid(pid, os.WNOHANG)
         if reaped == pid:

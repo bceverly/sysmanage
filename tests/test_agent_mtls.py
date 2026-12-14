@@ -50,7 +50,7 @@ def _host(**fields):
 
 
 def _csr(key=None, cn="ignored.example.com"):
-    key = key or ec.generate_private_key(ec.SECP256R1())
+    key = key or ec.generate_private_key(ec.SECP384R1())
     csr = (
         x509.CertificateSigningRequestBuilder()
         .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)]))
@@ -165,7 +165,7 @@ def test_verdicts():
 
 
 def test_a_certificate_from_another_ca_is_untrusted():
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = ec.generate_private_key(ec.SECP384R1())
     host = _host()
     forged = (
         x509.CertificateBuilder()

@@ -225,28 +225,10 @@ def test_macos_enable_uses_socketfilterfw():
     assert plan["commands"][0]["argv"][-2:] == ["--setglobalstate", "on"]
 
 
-def test_macos_role_ports_are_a_noop_with_explanatory_note():
-    plan = build_apply_role_ports_plan(
-        {"platform": "Darwin"},
-        ipv4_ports=[{"port": 80, "tcp": True}],
-        ipv6_ports=[],
-    )
-    assert plan["commands"] == []
-    assert "Pro+" in plan["note"]
-
-
 def test_pf_enable_uses_pfctl_e():
     plan = build_enable_plan({"platform": "OpenBSD"})
     assert plan["flavor"] == "pf"
     assert plan["commands"][0]["argv"] == ["pfctl", "-e"]
-
-
-def test_pf_role_ports_unsupported_in_oss():
-    plan = build_apply_role_ports_plan(
-        {"platform": "FreeBSD"}, ipv4_ports=[{"port": 80, "tcp": True}], ipv6_ports=[]
-    )
-    assert plan["commands"] == []
-    assert "Pro+" in plan["note"]
 
 
 def test_npf_enable_uses_npfctl_start():
@@ -354,31 +336,6 @@ def test_firewalld_apply_role_with_only_udp_does_not_emit_tcp():
     ]
     assert len(add_cmds) == 1
     assert "514/udp" in " ".join(add_cmds[0]["argv"])
-
-
-def test_pf_role_ports_returns_unsupported_note_for_apply_and_remove():
-    apply_plan = build_apply_role_ports_plan(
-        {"platform": "OpenBSD"},
-        ipv4_ports=[{"port": 80, "tcp": True}],
-        ipv6_ports=[],
-    )
-    remove_plan = build_remove_role_ports_plan(
-        {"platform": "OpenBSD"},
-        ipv4_ports=[{"port": 80, "tcp": True}],
-        ipv6_ports=[],
-    )
-    assert apply_plan["commands"] == [] and "Pro+" in apply_plan["note"]
-    assert remove_plan["commands"] == [] and "Pro+" in remove_plan["note"]
-
-
-def test_npf_role_ports_returns_unsupported_note():
-    plan = build_apply_role_ports_plan(
-        {"platform": "NetBSD"},
-        ipv4_ports=[{"port": 80, "tcp": True}],
-        ipv6_ports=[],
-    )
-    assert plan["commands"] == []
-    assert "Pro+" in plan["note"]
 
 
 def test_unknown_platform_falls_back_to_ufw_for_enable():

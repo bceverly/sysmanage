@@ -255,10 +255,8 @@ def prune_devices(db, now: Optional[datetime] = None) -> int:
     Their exclusions are kept -- keyed by identity, they still apply if the
     device ever comes back. Returns how many devices were forgotten.
     """
-    from backend.persistence.models import (  # noqa: PLC0415
-        DiscoveredAsset,
-        DiscoveredAssetSighting,
-    )
+
+    from backend.persistence.models import DiscoveredAsset  # noqa: PLC0415
 
     days = get_policy(db)["retention_days"]
     cutoff = (now or _utcnow()) - timedelta(days=days)
@@ -268,6 +266,18 @@ def prune_devices(db, now: Optional[datetime] = None) -> int:
             DiscoveredAsset.last_seen_at < cutoff
         )
     ]
+    return forget_devices(db, ids)
+
+
+def forget_devices(db, ids) -> int:
+    """Delete these devices and their sightings; returns how many.  Their
+    exclusions stay, keyed by identity.  Never commits."""
+    from backend.persistence.models import (  # noqa: PLC0415
+        DiscoveredAsset,
+        DiscoveredAssetSighting,
+    )
+
+    ids = list(ids)
     if not ids:
         return 0
     # Sightings explicitly: the FK cascades on PostgreSQL, but SQLite enforces

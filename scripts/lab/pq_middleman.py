@@ -660,7 +660,7 @@ def make_certs(directory: pathlib.Path, sans: List[str]) -> None:
 
     directory.mkdir(parents=True, exist_ok=True)
     now = datetime.datetime.now(datetime.timezone.utc)
-    ca_key = ec.generate_private_key(ec.SECP256R1())
+    ca_key = ec.generate_private_key(ec.SECP384R1())
     ca_name = x509.Name(
         [x509.NameAttribute(NameOID.COMMON_NAME, "pq-middleman lab CA")]
     )
@@ -693,7 +693,7 @@ def make_certs(directory: pathlib.Path, sans: List[str]) -> None:
         )
         .sign(ca_key, hashes.SHA256())
     )
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = ec.generate_private_key(ec.SECP384R1())
     names = []
     for san in sans:
         try:

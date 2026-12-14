@@ -108,6 +108,11 @@ help:
 	@echo "  make i18n-backtranslate - Round-trip QA: back-translate and flag semantic drift"
 	@echo "  make i18n-sync         - Copy the shared i18n gate scripts across the four repos"
 	@echo "  make i18n-sync-check   - Verify this repo's copy of the shared gate has not drifted"
+	@echo "  Supply-chain defenses (supply-chain.mk):"
+	@echo "  make lint-supply-chain - Hidden characters, opaque content, workflows, backdoor rules"
+	@echo "  make lint-workflows    - zizmor + actionlint over .github/ (pinned, verified tools)"
+	@echo "  make analyze-supply-chain - OSV-Scanner, deptry, vulture, mypy (advisory counts)"
+	@echo "  make supply-chain-sync - Copy the shared supply-chain tooling to the other repos"
 	@echo "  Backend gettext (.po/.mo):"
 	@echo "  make i18n-extract-backend - Scan backend _() strings into messages.pot"
 	@echo "  make i18n-compile-backend - Compile .po into the runtime .mo"
@@ -151,6 +156,9 @@ help:
 
 # Virtual environment activation
 VENV := .venv
+# ``safety`` lives in its OWN venv (see the .safety-venv target): safety 3.8.x
+# requires filelock<4.0, which held .venv on a filelock with ~40 advisories.
+SAFETY_VENV := .venv-safety
 
 # Detect OS and set paths accordingly
 ifeq ($(OS),Windows_NT)
@@ -177,6 +185,7 @@ ifeq ($(OS),Windows_NT)
     PYTHON := $(VENV_BIN)\python.exe
     PIP := $(VENV_BIN)\pip.exe
     SEMGREP := semgrep
+    SAFETY_PY := $(SAFETY_VENV)\Scripts\python.exe
     VENV_ACTIVATE := $(VENV)/Scripts/activate
     # Native-ARM64 build-env prefix for pip: put Rust (cargo) on PATH and build
     # cryptography (no win_arm64 wheel exists for the CVE-patched pin) against a
@@ -191,6 +200,7 @@ else
     PIP := $(VENV)/bin/pip
     SEMGREP_VENV := .venv-semgrep
     SEMGREP := $(SEMGREP_VENV)/bin/semgrep
+    SAFETY_PY := $(SAFETY_VENV)/bin/python
     VENV_ACTIVATE := $(VENV)/bin/activate
     # Host interpreter for the few recipes that shell out to python3 directly (SBOM,
     # update-requirements): prefer python3, else the newest versioned binary (NetBSD
@@ -209,10 +219,10 @@ stale_venv = $(shell d=$(1); [ -f "$$d/pyvenv.cfg" ] || exit 0; \
 	cfg=$$(sed -n 's/^version[_a-z]* *= *\([0-9]*\.[0-9]*\).*/\1/p' "$$d/pyvenv.cfg" | head -1); \
 	run=$$("$$d/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>/dev/null); \
 	if [ -z "$$run" ] || [ "$$cfg" != "$$run" ]; then echo "$$d"; fi)
-STALE_VENVS := $(strip $(call stale_venv,$(VENV)) $(call stale_venv,$(SEMGREP_VENV)))
+STALE_VENVS := $(strip $(call stale_venv,$(VENV)) $(call stale_venv,$(SEMGREP_VENV)) $(call stale_venv,$(SAFETY_VENV)))
 ifneq ($(STALE_VENVS),)
 $(info [INFO] Rebuilding virtual environment(s) made by a Python this system no longer has: $(STALE_VENVS))
-$(shell rm -rf $(STALE_VENVS))
+$(shell rm -rf $(STALE_VENVS) $(if $(filter $(SAFETY_VENV),$(STALE_VENVS)),.safety-venv))
 endif
 endif
 
@@ -1377,8 +1387,35 @@ lint-freebsd-port:
 	@$(PYTHON) scripts/check_freebsd_port.py
 	@$(PYTHON) scripts/check_freebsd_port.py --port-dir packaging/freebsd-ports/sysutils/sysmanage-canary
 
+# OS freshness audit: are the OS releases in build-targets.yaml still current
+# (endoflife.date), do the workflow matrices of sysmanage + sysmanage-agent and
+# the sysmanage-docs release lists agree with it, and do the live Copr /
+# Launchpad / OBS settings match?  Needs the network; NOT part of `make lint`.
+# Runs weekly in .github/workflows/os-freshness.yml.  Expects the agent and
+# docs checkouts beside this one (override: OS_FRESHNESS_ARGS="--agent-repo X").
+# OBS is read exactly when OBS_USERNAME / OBS_PASSWORD are exported.
+.PHONY: os-freshness
+os-freshness: $(VENV_ACTIVATE)
+	@echo "=== OS freshness audit (build-targets.yaml) ==="
+	@$(PYTHON) scripts/check_os_freshness.py $(OS_FRESHNESS_ARGS)
 
-lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers
+# Post-quantum certificate vendor watch (28.29): fetches every source listed in
+# backend/security/data/pq_certificate_vendors.yaml and fails, with numbered
+# fix steps, when one changed since it was recorded, an announced date passed,
+# or an entry went 90 days unreviewed.  Needs the network; NOT part of
+# `make lint`.  Runs weekly in .github/workflows/pq-cert-vendors.yml.
+# pq-cert-vendors-record accepts every source as it reads now, after a person
+# has read the changes and updated the vendor file.
+.PHONY: pq-cert-vendors pq-cert-vendors-record
+pq-cert-vendors: $(VENV_ACTIVATE)
+	@echo "=== Post-quantum certificate vendor watch ==="
+	@$(PYTHON) scripts/check_pq_cert_vendors.py
+
+pq-cert-vendors-record: $(VENV_ACTIVATE)
+	@$(PYTHON) scripts/check_pq_cert_vendors.py --record
+
+
+lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content supply-chain-sync-check
 	@echo "[OK] All linting completed successfully!"
 
 # Guard: the per-platform nginx configs are GENERATED from one template.
@@ -1673,24 +1710,16 @@ security-upgrades: $(VENV_ACTIVATE)
 security-full: test-lucky13 security-python security-frontend security-secrets
 	@echo "[OK] Comprehensive security analysis completed!"
 
-# Semgrep registry packs run locally.  These mirror the CI Semgrep finding set
-# closely enough to self-verify before pushing -- crucially including
-# ``p/trailofbits`` (e.g. tarfile-extractall-traversal), which the basic packs
-# omit and which the cloud Pro scan flags.  The dynamic-urllib / tainted-* rules
-# live in p/default + p/security-audit.  Exact-rule parity with the cloud Pro
-# engine (interfile taint) still needs SEMGREP_APP_TOKEN, handled below.
-SEMGREP_CONFIGS := --config=p/default --config=p/security-audit --config=p/trailofbits \
-	--config=p/python --config=p/javascript --config=p/typescript --config=p/react \
-	--config=p/django --config=p/flask --config=p/owasp-top-ten
-
-# Run Semgrep LOCALLY from the venv (auto-installs it if missing), so the
-# pre-push self-check matches what the cloud scan reports -- no round-trip.
-# The LOCAL scan (registry packs above over backend/ + tests/) GATES: it runs
-# with ``--error`` and no ``|| true``, so a NEW finding fails the security
-# chain. It is fast and measurable, unlike ``semgrep ci`` (the Pro cloud
-# engine, ~981 files × 20k rules) which times out and so stays ADVISORY
-# (``|| true``): SEMGREP_APP_TOKEN adds it as enrichment on top of the gate.
-# Honors inline ``# nosemgrep`` either way.
+# Semgrep registry packs: GATING, here and in CI.  The pack list, the file
+# list (.semgrep/scan-paths.txt minus .gitignore / .semgrepignore) and the
+# PATH handling live in scripts/run_semgrep_packs.py, identical in every
+# repository (ROADMAP 28.31: the repos ran 10 / 7 / 7 packs over different
+# scopes, and CI ran none of them as a gate).  The script puts the venv's own
+# bin directory first on PATH: semgrep re-executes ``pysemgrep`` by name, and
+# without that a pipx semgrep in ~/.local/bin answered instead of the pinned one.
+# ``semgrep ci`` (the Pro cloud engine) times out on large scans, so it stays
+# ADVISORY (``|| true``): SEMGREP_APP_TOKEN adds it as enrichment on top of
+# the gate.  Honors inline ``# nosemgrep`` either way.
 ifeq ($(OS),Windows_NT)
 security-semgrep:
 else
@@ -1709,20 +1738,38 @@ endif
 	@echo "Running Semgrep static analysis (its own venv)..."
 	@echo "Tip: export SEMGREP_APP_TOKEN to add the Pro cloud engine as advisory enrichment."
 ifeq ($(OS),Windows_NT)
-	@echo "Running gating local Semgrep scan (backend/ + tests/)..."
-	@$(SEMGREP) scan --error --metrics=off $(SEMGREP_CONFIGS) backend/ tests/
+	@$(PYTHON) scripts/run_semgrep_packs.py --semgrep $(SEMGREP)
 	-@if defined SEMGREP_APP_TOKEN ($(SEMGREP) ci) else (echo "Set SEMGREP_APP_TOKEN for the advisory Pro cloud scan")
 else
-	@echo "Running gating local Semgrep scan (backend/ + tests/)..."
-	$(SEMGREP) scan --error --metrics=off $(SEMGREP_CONFIGS) backend/ tests/
+	@$(PYTHON) scripts/run_semgrep_packs.py --semgrep $(SEMGREP)
 	@if [ -n "$$SEMGREP_APP_TOKEN" ]; then \
 		echo "Adding Semgrep CI (Pro rules + supply chain) as advisory enrichment..."; \
-		$(SEMGREP) ci || true; \
+		PATH="$(CURDIR)/$(SEMGREP_VENV)/bin:$$PATH" $(SEMGREP) ci || true; \
 	fi
 endif
 
+# Isolated venv for ``safety`` (requirements-safety.txt), the way semgrep has
+# .venv-semgrep: safety 3.8.x requires filelock<4.0, and co-installed in .venv
+# that held the application venv on a filelock with ~40 advisories, failing the
+# pip-audit gate on the scanner's dependency rather than ours.  The marker file
+# rebuilds it only when requirements-safety.txt changes.
+.safety-venv: requirements-safety.txt
+ifeq ($(OS),Windows_NT)
+	@echo Creating the safety tool venv ($(SAFETY_VENV))...
+	@if not exist $(SAFETY_VENV) python -m venv $(SAFETY_VENV)
+	@$(SAFETY_PY) -m pip install --quiet --upgrade pip
+	@$(SAFETY_PY) -m pip install --quiet -r requirements-safety.txt
+	@type nul > .safety-venv
+else
+	@echo "Creating the safety tool venv ($(SAFETY_VENV))..."
+	@test -d $(SAFETY_VENV) || $(PYTHON3) -m venv $(SAFETY_VENV)
+	@$(SAFETY_PY) -m pip install --quiet --upgrade pip >/dev/null 2>&1 || true
+	@$(SAFETY_PY) -m pip install --quiet -r requirements-safety.txt
+	@touch .safety-venv
+endif
+
 # Python security analysis (Bandit + Safety)
-security-python: $(VENV_ACTIVATE)
+security-python: $(VENV_ACTIVATE) .safety-venv
 	@echo "=== Python Security Analysis ==="
 	@echo "Running Bandit static security analysis..."
 ifeq ($(OS),Windows_NT)
@@ -1733,14 +1780,17 @@ endif
 	@echo ""
 	@$(MAKE) security-semgrep
 	@echo ""
-	@echo "Running Safety dependency vulnerability scan..."
+	@echo "Running the backdoor Semgrep rules (.semgrep/backdoor.yml)..."
+	@$(MAKE) lint-backdoor
+	@echo ""
+	@echo "Running Safety dependency vulnerability scan (its own venv)..."
 ifeq ($(OS),Windows_NT)
-	@$(PYTHON) -m safety scan --output screen
+	@$(SAFETY_PY) -m safety scan --output screen
 	@echo ""
 	@echo "=== Current dependency versions (for upgrade reference) ==="
 	-@$(PYTHON) -m pip list | grep -E "(cryptography|aiohttp|black|bandit|websockets|PyYAML|SQLAlchemy|alembic|safety|fastapi|starlette|jinja2|python-multipart|setuptools)" || echo "Package list completed"
 else
-	@$(PYTHON) -m safety scan --output screen
+	@$(SAFETY_PY) -m safety scan --output screen
 	@echo ""
 	@echo "=== Current dependency versions (for upgrade reference) ==="
 	@$(PYTHON) -m pip list | grep -E "(cryptography|aiohttp|black|bandit|websockets|PyYAML|SQLAlchemy|alembic|safety|fastapi|starlette|jinja2|python-multipart|setuptools)" || echo "Package list completed"
@@ -1754,10 +1804,15 @@ endif
 	@echo "[OK] Python security analysis completed"
 
 # Frontend security analysis (ESLint security plugins)
-security-frontend:
+# Both GATING, as in CI's security.yml (ROADMAP 28.31 fix wave 2): the
+# security ESLint at zero errors and warnings, and npm audit at high and
+# above with the reviewed, expiring exceptions in frontend/.npm-audit-ignore.yml.
+security-frontend: $(VENV_ACTIVATE)
 	@echo "=== Frontend Security Analysis ==="
 	@echo "Running ESLint security scanning..."
-	@cd frontend && npx eslint --config eslint.security.config.js src/ || echo "Frontend security scan completed with warnings"
+	@cd frontend && npx eslint --config eslint.security.config.js --max-warnings 0 src/
+	@echo "Running npm audit (high and above)..."
+	@$(PYTHON) scripts/check_npm_audit.py
 	@echo "[OK] Frontend security analysis completed"
 
 # Secrets detection (basic pattern matching)
@@ -2191,7 +2246,10 @@ endif
 test-vite: test-typescript
 
 # Frontend E2E tests (Playwright TypeScript tests in frontend/e2e/)
-# Automatically starts backend (8080) + frontend (3000), runs tests, then stops everything
+# Linux/macOS: runs against an isolated throwaway stack (tests/ui/e2e_run.py on
+# top of tests/ui/ui_stack.py + tests/load/stack.py) on its own ports, so the
+# developer's server on 8080/3000 and its database are never touched.
+# Windows: starts its own backend (8080) + frontend (3000) on a hermetic config.
 test-e2e: $(VENV_ACTIVATE)
 	@echo "=== Running Frontend E2E Tests (Playwright) ==="
 ifeq ($(OS),Windows_NT)
@@ -2236,79 +2294,18 @@ else
 		echo "[SKIP] Playwright E2E tests not supported on $(shell uname -s)"; \
 	else \
 		mkdir -p logs; \
-		echo "[INFO] Creating E2E test user..."; \
-		. $(VENV_ACTIVATE) && SYSMANAGE_MULTITENANCY=false $(PYTHON) scripts/e2e_test_user.py create; \
-		echo "[INFO] Checking for port conflicts..."; \
-		if lsof -ti:8080 >/dev/null 2>&1; then \
-			echo "[INFO] Killing process on port 8080..."; \
-			lsof -ti:8080 | xargs kill -9 2>/dev/null || true; \
-			sleep 1; \
-		fi; \
-		if lsof -ti:3000 >/dev/null 2>&1; then \
-			echo "[INFO] Killing process on port 3000..."; \
-			lsof -ti:3000 | xargs kill -9 2>/dev/null || true; \
-			sleep 1; \
-		fi; \
-		echo "[INFO] Ensuring OpenBAO is up + primed (supplies jwt_secret to the e2e backend)..."; \
-		./scripts/start-openbao.sh > logs/openbao-e2e.log 2>&1 || true; \
-		. $(VENV_ACTIVATE) && PYTHONPATH=$$(pwd) $(PYTHON) scripts/prime_openbao_secrets.py >> logs/openbao-e2e.log 2>&1 || \
-			echo "[WARN] OpenBAO prime skipped/failed -- see logs/openbao-e2e.log. Backend then falls back to jwt_secret in /etc/sysmanage.yaml; if neither is set, e2e login fails with 'HMAC key must not be empty'."; \
-		echo "[INFO] Starting backend API server (email disabled, single-tenant for e2e)..."; \
-		. $(VENV_ACTIVATE) && SYSMANAGE_DISABLE_EMAIL=true SYSMANAGE_MULTITENANCY=false nohup $(PYTHON) -m backend.main > logs/backend-e2e.log 2>&1 & \
-		BACKEND_PID=$$!; \
-		echo "[INFO] Backend PID: $$BACKEND_PID"; \
-		echo "$$BACKEND_PID" > logs/backend-e2e.pid; \
-		echo "[INFO] Waiting for backend to be ready on port 8080 (may take up to 3 minutes)..."; \
-		BACKEND_READY=0; \
-		for i in $$(seq 1 90); do \
-			if curl -s http://127.0.0.1:8080/api/health > /dev/null 2>&1; then \
-				echo "[INFO] Backend is ready!"; \
-				BACKEND_READY=1; \
-				break; \
-			fi; \
-			echo "[INFO] Waiting for backend... ($$i/90)"; \
-			sleep 2; \
-		done; \
-		if [ $$BACKEND_READY -eq 0 ]; then \
-			echo "[ERROR] Backend failed to start within 180 seconds"; \
-			kill $$BACKEND_PID 2>/dev/null || true; \
-			exit 1; \
-		fi; \
 		echo "[INFO] Building frontend bundle for E2E (vite build)..."; \
-		(cd frontend && NODE_ENV=production npm run build > ../logs/frontend-e2e-build.log 2>&1) || { echo "[ERROR] Frontend build failed - see logs/frontend-e2e-build.log"; kill $$BACKEND_PID 2>/dev/null || true; lsof -ti:8080 | xargs kill -9 2>/dev/null || true; exit 1; }; \
-		echo "[INFO] Starting frontend preview server on port 3000..."; \
 		echo "[INFO] (E2E serves the bundled build via vite preview, not the dev server: the dev server transforms modules on the fly via esbuild, whose service deadlocks under concurrent Playwright-worker load and hangs page.goto(/login). The prebuilt bundle has no on-the-fly transforms; mirrors CI - see the preview block in frontend/vite.config.ts.)"; \
-		cd frontend && FORCE_HTTP=true VITE_HOST=127.0.0.1 VITE_PORT=3000 npm run preview > ../logs/frontend-e2e.log 2>&1 & \
-		VITE_PID=$$!; \
-		echo "[INFO] Frontend preview server PID: $$VITE_PID"; \
-		echo "$$VITE_PID" > logs/frontend-e2e.pid; \
-		echo "[INFO] Waiting for frontend to be ready on port 3000..."; \
-		for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do \
-			if curl -s http://127.0.0.1:3000 > /dev/null 2>&1; then \
-				echo "[INFO] Frontend is ready!"; \
-				break; \
-			fi; \
-			echo "[INFO] Waiting for frontend... ($$i/20)"; \
-			sleep 2; \
-		done; \
-		echo "[INFO] Running E2E tests..."; \
-		E2E_EXIT=0; \
-		(cd frontend && PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e) || E2E_EXIT=$$?; \
-		echo "[INFO] Stopping frontend preview server (PID: $$VITE_PID)..."; \
-		kill $$VITE_PID 2>/dev/null || true; \
-		if [ -f logs/frontend-e2e.pid ]; then kill $$(cat logs/frontend-e2e.pid) 2>/dev/null || true; fi; \
-		lsof -ti:3000 | xargs kill -9 2>/dev/null || true; \
-		echo "[INFO] Stopping backend server (PID: $$BACKEND_PID)..."; \
-		kill $$BACKEND_PID 2>/dev/null || true; \
-		if [ -f logs/backend-e2e.pid ]; then kill $$(cat logs/backend-e2e.pid) 2>/dev/null || true; fi; \
-		lsof -ti:8080 | xargs kill -9 2>/dev/null || true; \
-		rm -f logs/backend-e2e.pid logs/frontend-e2e.pid; \
-		echo "[INFO] Cleaning up E2E test user..."; \
-		. $(VENV_ACTIVATE) && $(PYTHON) scripts/e2e_test_user.py delete || true; \
-		if [ $$E2E_EXIT -ne 0 ]; then \
+		(cd frontend && NODE_ENV=production npm run build > ../logs/frontend-e2e-build.log 2>&1) || { echo "[ERROR] Frontend build failed - see logs/frontend-e2e-build.log"; exit 1; }; \
+		echo "[INFO] Running E2E tests against an isolated throwaway stack (tests/ui/e2e_run.py):"; \
+		echo "[INFO]   its own PostgreSQL, a config written from scratch (never /etc/sysmanage.yaml),"; \
+		echo "[INFO]   its own ports on 127.0.0.1. Nothing on 8080/3000 is touched; the database is"; \
+		echo "[INFO]   dropped afterwards. Server log: .runtime-logs/load-41/server.log"; \
+		. $(VENV_ACTIVATE) && OTEL_ENABLED=false $(PYTHON) -m tests.ui.e2e_run --cwd frontend -- npm run test:e2e || { \
+			E2E_EXIT=$$?; \
 			echo "[ERROR] E2E tests failed with exit code $$E2E_EXIT"; \
 			exit $$E2E_EXIT; \
-		fi; \
+		}; \
 	fi
 endif
 	@echo "[OK] Frontend E2E tests completed"
@@ -2666,6 +2663,29 @@ else
 	fi
 endif
 
+# Packaging with a prebuilt web UI (ROADMAP 28.31).  The release builds
+# frontend/dist and sbom/frontend-sbom.json ONCE (build-and-release.yml,
+# build-frontend) and every packaging job runs with FRONTEND_PREBUILT=1:
+# the installer targets below then check frontend/dist is there instead of
+# running npm, and `make sbom` keeps the prebuilt frontend SBOM.  Unset (the
+# local default), they build the frontend themselves, as before.
+#   make installer-deb                      builds the frontend first
+#   make installer-deb FRONTEND_PREBUILT=1  uses frontend/dist as it is
+FRONTEND_PREBUILT ?=
+# $(call frontend_build,<npm commands run inside frontend/>)
+frontend_build = if [ "$(FRONTEND_PREBUILT)" = "1" ]; then \
+		if [ ! -f frontend/dist/index.html ]; then \
+			echo "ERROR: FRONTEND_PREBUILT=1 but frontend/dist/index.html is missing."; \
+			echo "To fix it:"; \
+			echo "  1. Put the release's frontend-build artifact in place (frontend/dist), or"; \
+			echo "  2. Run the same make target without FRONTEND_PREBUILT=1 to build it here."; \
+			exit 1; \
+		fi; \
+		echo "Using the prebuilt frontend in frontend/dist (FRONTEND_PREBUILT=1)"; \
+	else \
+		(cd frontend && $(1)) || exit 1; \
+	fi
+
 installer-deb:
 	@echo "=== Building Ubuntu/Debian .deb Package ==="
 	@echo ""
@@ -2693,7 +2713,7 @@ installer-deb:
 	fi; \
 	echo ""; \
 	echo "Building frontend..."; \
-	cd frontend && npm run build && cd ..; \
+	$(call frontend_build,npm run build); \
 	echo "✓ Frontend build complete"; \
 	echo ""; \
 	echo "Generating Software Bill of Materials (SBOM)..."; \
@@ -2737,6 +2757,8 @@ installer-deb:
 		cp installer/openbao/openbao.hcl "$$BUILD_DIR/installer/openbao/"; \
 		cp installer/openbao/install-openbao-linux.sh "$$BUILD_DIR/installer/openbao/"; \
 		cp installer/openbao/sysmanage-openbao-init.service "$$BUILD_DIR/installer/openbao/"; \
+		mkdir -p "$$BUILD_DIR/installer/restart-helper"; \
+		cp installer/restart-helper/* "$$BUILD_DIR/installer/restart-helper/"; \
 		mkdir -p "$$BUILD_DIR/installer/python"; \
 		cp installer/python/install-python-linux.sh "$$BUILD_DIR/installer/python/"; \
 	echo "✓ Packaging files copied"; \
@@ -2856,7 +2878,7 @@ installer-rpm-centos:
 	fi; \
 	echo ""; \
 	echo "Building frontend..."; \
-	cd frontend && npm run build && cd ..; \
+	$(call frontend_build,npm run build); \
 	echo "✓ Frontend build complete"; \
 	echo ""; \
 	echo "Generating SBOM files..."; \
@@ -2904,6 +2926,8 @@ installer-rpm-centos:
 	cp installer/openbao/openbao.hcl "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/install-openbao-linux.sh "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/sysmanage-openbao-init.service "$$TAR_DIR/installer/openbao/"; \
+	mkdir -p "$$TAR_DIR/installer/restart-helper"; \
+	cp installer/restart-helper/* "$$TAR_DIR/installer/restart-helper/"; \
 	cd "$$BUILD_TEMP/SOURCES" && tar czf "sysmanage-$$VERSION.tar.gz" "$$TAR_NAME/"; \
 	rm -rf "$$TAR_DIR"; \
 	echo "✓ Source tarball created"; \
@@ -2992,7 +3016,7 @@ installer-rpm-opensuse:
 	echo "✓ requirements-prod.txt generated"; \
 	echo ""; \
 	echo "Building frontend..."; \
-	cd frontend && npm run build && cd ..; \
+	$(call frontend_build,npm run build); \
 	echo "✓ Frontend build complete"; \
 	echo ""; \
 	echo "Generating SBOM files..."; \
@@ -3061,6 +3085,8 @@ installer-rpm-opensuse:
 	cp installer/openbao/openbao.hcl "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/install-openbao-linux.sh "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/sysmanage-openbao-init.service "$$TAR_DIR/installer/openbao/"; \
+	mkdir -p "$$TAR_DIR/installer/restart-helper"; \
+	cp installer/restart-helper/* "$$TAR_DIR/installer/restart-helper/"; \
 	cd "$$BUILD_TEMP/SOURCES" && tar czf "sysmanage-$$VERSION.tar.gz" "$$TAR_NAME/"; \
 	rm -rf "$$TAR_DIR"; \
 	echo "✓ Source tarball created"; \
@@ -3202,6 +3228,9 @@ installer-freebsd: build
 	find "$$PACKAGE_ROOT/usr/local/lib/sysmanage-canary" -name __pycache__ -prune -exec rm -rf {} +; \
 	install -m 755 canary/bin/sysmanage-canary "$$PACKAGE_ROOT/usr/local/bin/sysmanage-canary"; \
 	install -m 755 scripts/sysmanage-migrate "$$PACKAGE_ROOT/usr/local/bin/sysmanage-migrate"; \
+	mkdir -p "$$PACKAGE_ROOT/usr/local/sbin" "$$PACKAGE_ROOT/usr/local/etc/cron.d"; \
+	install -m 755 installer/restart-helper/sysmanage-restart-helper.sh "$$PACKAGE_ROOT/usr/local/sbin/sysmanage-restart-helper"; \
+	install -m 644 installer/restart-helper/sysmanage-restart.cron "$$PACKAGE_ROOT/usr/local/etc/cron.d/sysmanage-restart"; \
 	install -m 755 canary/service/freebsd-sysmanage_canary.rc "$$PACKAGE_ROOT/usr/local/etc/rc.d/sysmanage_canary"; \
 	install -m 644 canary/sysmanage-canary.yaml.example "$$PACKAGE_ROOT/usr/local/share/sysmanage-canary/"; \
 	echo "✓ Configuration files copied"; \
@@ -3368,6 +3397,9 @@ installer-macos: build
 	echo "Copying LaunchDaemon plist..."; \
 	cp installer/macos/com.sysmanage.server.plist "$$PAYLOAD_DIR/Library/LaunchDaemons/com.sysmanage.server.plist"; \
 	cp installer/macos/com.sysmanage.openbao.plist "$$PAYLOAD_DIR/Library/LaunchDaemons/com.sysmanage.openbao.plist"; \
+	cp installer/restart-helper/com.sysmanage.restart.plist "$$PAYLOAD_DIR/Library/LaunchDaemons/com.sysmanage.restart.plist"; \
+	mkdir -p "$$PAYLOAD_DIR/usr/local/sbin"; \
+	install -m 755 installer/restart-helper/sysmanage-restart-helper.sh "$$PAYLOAD_DIR/usr/local/sbin/sysmanage-restart-helper"; \
 	echo "✓ LaunchDaemon plist copied"; \
 	echo ""; \
 	echo "Copying postinstall script..."; \
@@ -3490,7 +3522,7 @@ installer-netbsd: build
 	echo "  sudo /etc/rc.d/sysmanage start"
 
 # Build Alpine .apk packages using Docker (replicates CI/CD Alpine build)
-# Supports ALPINE_VERSIONS env var (default: "3.19 3.20 3.21")
+# Supports ALPINE_VERSIONS env var (default: "3.22 3.23 3.24 3.25")
 installer-alpine:
 	@echo "=== Building Alpine .apk Packages via Docker ==="
 	@echo ""
@@ -3514,7 +3546,7 @@ installer-alpine:
 			echo "Building version: $$VERSION"; \
 		fi; \
 	fi; \
-	ALPINE_VERSIONS="$${ALPINE_VERSIONS:-3.20 3.21 3.22}"; \
+	ALPINE_VERSIONS="$${ALPINE_VERSIONS:-3.22 3.23 3.24 3.25}"; \
 	echo "Alpine versions: $$ALPINE_VERSIONS"; \
 	echo ""; \
 	mkdir -p installer/dist; \
@@ -3703,12 +3735,23 @@ sbom:
 		-o sbom/backend-sbom.json
 	@echo "✓ Python SBOM generated: sbom/backend-sbom.json"
 	@echo ""
-	@echo "Generating Node.js SBOM from frontend/package.json..."
-	@cd frontend && npx cyclonedx-npm \
-		--output-format JSON \
-		--output-file ../sbom/frontend-sbom.json \
-		--ignore-npm-errors
-	@echo "✓ Node.js SBOM generated: sbom/frontend-sbom.json"
+	@if [ "$(FRONTEND_PREBUILT)" = "1" ]; then \
+		if [ ! -s sbom/frontend-sbom.json ]; then \
+			echo "ERROR: FRONTEND_PREBUILT=1 but sbom/frontend-sbom.json is missing."; \
+			echo "To fix it:"; \
+			echo "  1. Put the release's frontend-build artifact in place (it carries the SBOM), or"; \
+			echo "  2. Run make sbom without FRONTEND_PREBUILT=1 to generate it here."; \
+			exit 1; \
+		fi; \
+		echo "✓ Node.js SBOM: the prebuilt sbom/frontend-sbom.json (FRONTEND_PREBUILT=1)"; \
+	else \
+		echo "Generating Node.js SBOM from frontend/package.json..."; \
+		cd frontend && npx cyclonedx-npm \
+			--output-format JSON \
+			--output-file ../sbom/frontend-sbom.json \
+			--ignore-npm-errors || exit 1; \
+		echo "✓ Node.js SBOM generated: sbom/frontend-sbom.json"; \
+	fi
 	@echo ""
 	@echo "=================================================="
 	@echo "SBOM Generation Complete!"
@@ -4209,7 +4252,7 @@ deploy-launchpad:
 	$(PYTHON3) scripts/update-requirements-prod.py; \
 	\
 	echo "Building frontend..."; \
-	cd frontend && npm ci --legacy-peer-deps && npm run build && cd ..; \
+	$(call frontend_build,npm ci --legacy-peer-deps && npm run build); \
 	echo "Frontend build complete"; \
 	\
 	echo "Generating SBOM files..."; \
@@ -4320,7 +4363,7 @@ deploy-obs:
 	$(PYTHON3) scripts/update-requirements-prod.py; \
 	\
 	echo "Building frontend..."; \
-	cd frontend && npm ci --legacy-peer-deps && npm run build && cd ..; \
+	$(call frontend_build,npm ci --legacy-peer-deps && npm run build); \
 	if [ ! -d "frontend/dist" ]; then \
 		echo "ERROR: frontend/dist directory does not exist!"; \
 		exit 1; \
@@ -4373,6 +4416,8 @@ deploy-obs:
 		cp "$$WORKSPACE/installer/airgap-bundle/install.sh" "/tmp/$$TAR_NAME/installer/airgap-bundle/" || true; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/openbao"; \
 	cp "$$WORKSPACE/installer/openbao/openbao.hcl" "$$WORKSPACE/installer/openbao/install-openbao-linux.sh" "$$WORKSPACE/installer/openbao/sysmanage-openbao-init.service" "/tmp/$$TAR_NAME/installer/openbao/"; \
+	mkdir -p "/tmp/$$TAR_NAME/installer/restart-helper"; \
+	cp "$$WORKSPACE"/installer/restart-helper/* "/tmp/$$TAR_NAME/installer/restart-helper/"; \
 	cd /tmp; \
 	tar czf "sysmanage-$$VERSION.tar.gz" "$$TAR_NAME/"; \
 	echo "Created source tarball: sysmanage-$$VERSION.tar.gz"; \
@@ -4479,7 +4524,7 @@ deploy-copr:
 	$(PYTHON3) scripts/update-requirements-prod.py; \
 	\
 	echo "Building frontend..."; \
-	cd frontend && npm ci --legacy-peer-deps && npm run build && cd ..; \
+	$(call frontend_build,npm ci --legacy-peer-deps && npm run build); \
 	echo "Frontend build complete"; \
 	echo ""; \
 	\
@@ -4508,6 +4553,8 @@ deploy-copr:
 		cp "$$WORKSPACE/installer/airgap-bundle/install.sh" "/tmp/$$TAR_NAME/installer/airgap-bundle/" 2>/dev/null || true; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/openbao"; \
 	cp "$$WORKSPACE/installer/openbao/openbao.hcl" "$$WORKSPACE/installer/openbao/install-openbao-linux.sh" "$$WORKSPACE/installer/openbao/sysmanage-openbao-init.service" "/tmp/$$TAR_NAME/installer/openbao/"; \
+	mkdir -p "/tmp/$$TAR_NAME/installer/restart-helper"; \
+	cp "$$WORKSPACE"/installer/restart-helper/* "/tmp/$$TAR_NAME/installer/restart-helper/"; \
 	cp "$$WORKSPACE/README.md" "/tmp/$$TAR_NAME/" || touch "/tmp/$$TAR_NAME/README.md"; \
 	cp "$$WORKSPACE/LICENSE" "/tmp/$$TAR_NAME/" || touch "/tmp/$$TAR_NAME/LICENSE"; \
 	if [ -d "$$WORKSPACE/sbom" ]; then \
@@ -5117,3 +5164,34 @@ check-engine-codes:
 	@$(PYTHON) scripts/check_engine_codes.py
 
 .PHONY: check-engine-codes
+
+# ---------------------------------------------------------------------------
+# Supply-chain and backdoor defenses (ROADMAP 28.28).  The targets live in
+# supply-chain.mk, which is identical in all four repositories; these are the
+# per-repository settings it reads.
+# ---------------------------------------------------------------------------
+SUPPLY_PY := $(PYTHON)
+SUPPLY_SEMGREP := $(SEMGREP)
+ifeq ($(OS),Windows_NT)
+SUPPLY_SEMGREP_DEP :=
+else
+SUPPLY_SEMGREP_DEP := $(SEMGREP)
+endif
+SUPPLY_DEPTRY_ARGS := backend --known-first-party backend \
+	--requirements-files requirements-prod.txt --extend-exclude backend/tests
+SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
+	--exclude backend/tests,backend/security/pqnative/vendor
+SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --ignore-missing-imports
+SUPPLY_GATING :=
+include supply-chain.mk
+
+# The shared supply-chain scripts, rules and supply-chain.mk must match their
+# master copies here in every sibling repo (skips siblings not checked out).
+supply-chain-sync-check:
+	@$(PYTHON) scripts/sync_supply_chain_tooling.py --check
+	@$(PYTHON) scripts/ci_security_matrix.py --check
+
+supply-chain-sync:
+	@$(PYTHON) scripts/sync_supply_chain_tooling.py
+
+.PHONY: supply-chain-sync-check supply-chain-sync

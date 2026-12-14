@@ -138,6 +138,8 @@ celerybeat.pid
 .env
 .venv
 .venv-semgrep/
+.venv-safety/
+.safety-venv
 env/
 venv/
 ENV/
@@ -294,3 +296,8 @@ hardware-proof-results/
 
 # The post-quantum C fallback is built per host by its package (build.py)
 backend/security/pqnative/_pqnative*.so
+
+# Supply-chain tools (scripts/supply_chain_tools.py): their own venv and
+# the sha256-verified release binaries.  Local only.
+.venv-supplychain/
+.tools/

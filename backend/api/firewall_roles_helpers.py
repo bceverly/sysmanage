@@ -19,6 +19,11 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import firewall_plan_builder
+from backend.services.platform_refusal import (
+    REASON_EMPTY_PLAN,
+    PlatformRefusal,
+    plan_is_empty,
+)
 from backend.websocket.messages import CommandType, Message, MessageType
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -29,8 +34,34 @@ def _host_info_for_planner(host: models.Host) -> dict:
     return {
         "platform": host.platform,
         "platform_release": host.platform_release,
+        "os_details": getattr(host, "os_details", None),  # os_family resolver
         "platform_version": host.platform_version,
+        "fqdn": getattr(host, "fqdn", None),
     }
+
+
+def check_firewall_roles_supported(host: models.Host) -> None:
+    """Raise ``PlatformRefusal`` when firewall roles cannot apply to ``host``.
+
+    Called before an assignment is stored (ROADMAP 28.16 G6).
+    """
+    refusal = firewall_plan_builder.role_ports_refusal(_host_info_for_planner(host))
+    if refusal is not None:
+        raise refusal
+
+
+def _refuse_empty_plan(host: models.Host, plan) -> None:
+    """Never queue a plan that does nothing and call it success (G6)."""
+    if plan_is_empty(plan):
+        raise PlatformRefusal(
+            REASON_EMPTY_PLAN,
+            _(
+                "SysManage has no firewall rules it can apply to %s, so nothing "
+                "was sent to the host."
+            )
+            % (host.fqdn or _("this host")),
+            host.platform,
+        )
 
 
 logger = logging.getLogger(__name__)
@@ -82,9 +113,7 @@ class PortResponse(BaseModel):
     ipv6: bool
 
     @validator("id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -106,9 +135,7 @@ class FirewallRoleResponse(BaseModel):
     open_ports: List[PortResponse] = []
 
     @validator("id", "created_by", "updated_by", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -128,9 +155,7 @@ class PortCreate(BaseModel):
     ipv6: bool = True
 
     @validator("port_number")
-    def validate_port_number(
-        cls, port_number
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_port_number(cls, port_number):  # pylint: disable=no-self-argument
         """Validate port number is in valid range. Port 0 means 'any port'."""
         if port_number < 0 or port_number > 65535:
             raise ValueError(
@@ -139,9 +164,7 @@ class PortCreate(BaseModel):
         return port_number
 
     @validator("udp")
-    def validate_protocol(
-        cls, udp, values
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_protocol(cls, udp, values):  # pylint: disable=no-self-argument
         """Validate that at least one protocol is selected."""
         tcp = values.get("tcp", True)
         if not tcp and not udp:
@@ -149,9 +172,7 @@ class PortCreate(BaseModel):
         return udp
 
     @validator("ipv6")
-    def validate_ip_version(
-        cls, ipv6, values
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_ip_version(cls, ipv6, values):  # pylint: disable=no-self-argument
         """Validate that at least one IP version is selected."""
         ipv4 = values.get("ipv4", True)
         if not ipv4 and not ipv6:
@@ -168,9 +189,7 @@ class FirewallRoleCreate(BaseModel):
     open_ports: List[PortCreate] = []
 
     @validator("name")
-    def validate_name(
-        cls, name
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_name(cls, name):  # pylint: disable=no-self-argument
         """Validate role name."""
         if not name or name.strip() == "":
             raise ValueError(_("Firewall role name is required"))
@@ -186,9 +205,7 @@ class FirewallRoleUpdate(BaseModel):
     open_ports: Optional[List[PortCreate]] = None
 
     @validator("name")
-    def validate_name(
-        cls, name
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def validate_name(cls, name):  # pylint: disable=no-self-argument
         """Validate role name if provided."""
         if name is not None:
             if name.strip() == "":
@@ -214,9 +231,7 @@ class HostFirewallRoleResponse(BaseModel):
     created_at: datetime
 
     @validator("id", "firewall_role_id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
@@ -297,6 +312,7 @@ def queue_apply_firewall_roles(db_session: Session, host: models.Host) -> None:
         ports["ipv4_ports"],
         ports["ipv6_ports"],
     )
+    _refuse_empty_plan(host, plan)
     message = Message(
         message_type=MessageType.COMMAND,
         data={
@@ -362,11 +378,20 @@ def queue_remove_firewall_ports(
     """
     # Build a declarative removal plan; preserved ports are skipped
     # automatically by the planner.
-    plan = firewall_plan_builder.build_remove_role_ports_plan(
-        _host_info_for_planner(host),
-        ports_to_remove["ipv4_ports"],
-        ports_to_remove["ipv6_ports"],
-    )
+    try:
+        plan = firewall_plan_builder.build_remove_role_ports_plan(
+            _host_info_for_planner(host),
+            ports_to_remove["ipv4_ports"],
+            ports_to_remove["ipv6_ports"],
+        )
+    except PlatformRefusal as refusal:
+        # Nothing was ever applied for a refused platform, so removing the
+        # assignment needs nothing on the host either.
+        logger.info("No firewall ports to remove on %s: %s", host.fqdn, refusal.reason)
+        return
+    if plan_is_empty(plan):
+        logger.info("Firewall port removal for %s needs no change", host.fqdn)
+        return
     message = Message(
         message_type=MessageType.COMMAND,
         data={

@@ -45,6 +45,8 @@ case "$FORMAT" in
 			x86_64) ARCH=amd64 ;;
 			aarch64) ARCH=arm64 ;;
 			riscv64) ARCH=riscv64 ;;
+			ppc64le) ARCH=ppc64el ;;
+			s390x) ARCH=s390x ;;
 			*) echo "no deb architecture for $MACHINE" >&2; exit 1 ;;
 		esac ;;
 	rpm)

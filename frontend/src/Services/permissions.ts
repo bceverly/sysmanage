@@ -185,6 +185,9 @@ export const SecurityRoles = {
     RESET_USER_PASSWORD: 'Reset User Password', // NOSONAR - permission name constant, not a password
     UNLOCK_USER: 'Unlock User',
 
+    // Multi-tenancy (control plane)
+    MANAGE_TENANTS: 'Manage Tenants',
+
     // Audit Log Management
     VIEW_AUDIT_LOG: 'View Audit Log',
     EXPORT_AUDIT_LOG: 'Export Audit Log',

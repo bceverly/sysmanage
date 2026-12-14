@@ -18,6 +18,7 @@ import {
     doDisableUbuntuProService,
 } from '../../Services/hosts';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface UseHostUbuntuProArgs {
     hostId: string | undefined;
@@ -288,7 +289,7 @@ export const useHostUbuntuPro = ({
 
         } catch (error) {
             console.error('Error updating Ubuntu Pro services:', error);
-            setServicesMessage(t('hostDetail.errorUpdatingServices', 'Error updating services'));
+            setServicesMessage(apiErrorText(error, t('hostDetail.errorUpdatingServices', 'Error updating services')));
             setSnackbarMessage(t('hostDetail.servicesUpdateError', 'Error updating Ubuntu Pro services'));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);

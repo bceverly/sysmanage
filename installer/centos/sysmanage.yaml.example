@@ -115,6 +115,12 @@ security:
   # error shown when classical agent connections are being refused.
   # post_quantum_banner: true
 
+  # The banner saying a stronger TLS certificate exists for this server: one
+  # meeting current classical guidance, or a post-quantum one its issuer or
+  # another vendor offers (only once every connected agent could validate it).
+  # No switch for it in the UI; set this to false only if you must hide it.
+  # server_certificate_banner: true
+
 webui:
   host: "localhost"
   port: 3000
@@ -187,7 +193,7 @@ license:
   # Pro+ license key (leave empty for Community Edition)
   key: ""
   # License server URL for phone-home validation
-  phone_home_url: "https://license.sysmanage.io"
+  phone_home_url: "https://license.sysmanage.org"
   # How often to validate license with server (hours)
   phone_home_interval_hours: 24
   # Directory for storing downloaded Pro+ modules

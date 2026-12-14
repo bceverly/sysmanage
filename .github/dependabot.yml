@@ -2,10 +2,12 @@ version: 2
 updates:
   # Python dependencies
   - package-ecosystem: "pip"
-    directory: "/"
-    # Let freshly published versions settle before opening an update PR.
+    # Wait a week before proposing a new release (ROADMAP 28.28):
+    # a compromised release is usually caught and pulled by then.
+    # Security updates are not delayed.
     cooldown:
       default-days: 7
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -32,9 +34,12 @@ updates:
 
   # Node.js dependencies (frontend)
   - package-ecosystem: "npm"
-    directory: "/frontend"
+    # Wait a week before proposing a new release (ROADMAP 28.28):
+    # a compromised release is usually caught and pulled by then.
+    # Security updates are not delayed.
     cooldown:
       default-days: 7
+    directory: "/frontend"
     schedule:
       interval: "weekly"
       day: "monday" 
@@ -63,9 +68,12 @@ updates:
 
   # GitHub Actions dependencies
   - package-ecosystem: "github-actions"
-    directory: "/"
+    # Wait a week before proposing a new release (ROADMAP 28.28):
+    # a compromised release is usually caught and pulled by then.
+    # Security updates are not delayed.
     cooldown:
       default-days: 7
+    directory: "/"
     schedule:
       interval: "monthly"
       day: "monday"

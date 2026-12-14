@@ -773,7 +773,18 @@
     "secretSetHelp": "密码存储在OpenBAO中。请输入一个新的来替换它。",
     "secretUnset": "未设置",
     "secretUnsetHelp": "安全存储在 OpenBAO 中，不在数据库中。",
-    "title": "配置"
+    "title": "配置",
+    "group": {
+      "geolocation": "地理位置"
+    },
+    "field": {
+      "geoLookupEnabled": "在本地 GeoLite2 数据库中查找主机位置",
+      "geoLookupIpapi": "本地数据库没有结果时查询 ipapi.co"
+    },
+    "help": {
+      "geoLookupEnabled": "数据库在此服务器上读取；任何主机地址都不会离开服务器。",
+      "geoLookupIpapi": "隐私：开启后，本地数据库无法定位的每台主机的公共 IP 地址都会发送给第三方服务 ipapi.co。默认关闭。"
+    }
   },
   "connection": {
     "networkError": "网络错误：无法连接到服务器",
@@ -1067,6 +1078,44 @@
     "udp": "UDP",
     "updateSuccess": "更新成功"
   },
+  "firstBoot": {
+    "button": "在镜像中使用",
+    "title": "在镜像中使用",
+    "intro": "将以下任一内容粘贴到您用于部署的镜像中。每台新机器会在首次启动时安装代理并注册到此服务器，无需任何手动步骤。",
+    "secretWarning": "这些代码片段包含机密：任何拿到它们的人都可以将机器加入此服务器。请勿将其放入公开镜像、版本控制系统或工单中。",
+    "shortLivedHint": "用于镜像时，建议使用即将过期或使用次数有限的令牌，并在镜像停用时撤销该令牌。",
+    "serverUrl": "服务器地址",
+    "serverUrlHelp": "代理连接的地址（与此控制台同源）。",
+    "newToken": "生成新的注册令牌",
+    "pasteToken": "使用我已有的注册令牌",
+    "token": "注册令牌",
+    "tokenLabel": "令牌标签",
+    "tokenLabelDefault": "镜像注册",
+    "expires": "过期时间",
+    "expires1": "1 天",
+    "expires7": "7 天",
+    "expires30": "30 天",
+    "expires90": "90 天",
+    "expiresNever": "永不",
+    "maxUses": "最大使用次数",
+    "maxUsesHelp": "留空表示不限次数",
+    "noTokenInfo": "此服务器为单租户，因此没有注册令牌：新主机会出现在主机页面上并等待批准，与任何新代理一样。",
+    "registrationKey": "注册密钥（可选）",
+    "registrationKeyHelp": "启用自动批准的注册密钥会立即接纳新主机。",
+    "tokenShownOnce": "新的注册令牌，仅此时显示（它已包含在代码片段中）：",
+    "waitsForApproval": "这些代码片段不含凭据：使用它们的主机会在主机页面上等待批准。",
+    "generate": "生成代码片段",
+    "loadError": "无法加载代码片段设置。",
+    "generateError": "无法生成代码片段。",
+    "tabsLabel": "首次启动代码片段",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "Shell 脚本（BSD、macOS、kickstart）",
+    "helpLinux": "适用于任何 cloud-init 镜像的用户数据：它会检测发行版，从对应的软件仓库安装代理并启动它。",
+    "helpWindows": "以管理员身份运行一次，例如从 SetupComplete.cmd 或 unattend.xml 的 FirstLogonCommands 条目中运行。安装前会校验安装程序的 SHA-256。",
+    "helpShell": "以 root 身份运行一次，例如从 kickstart 或 preseed 的 %post 部分、BSD 安装钩子或 macOS 部署工具中运行。",
+    "copyFailed": "无法复制；请选中文本并手动复制。"
+  },
   "forgotPassword": {
     "checkEmail": "如果存在该邮箱地址的账户，密码重置链接已发送。请检查您的邮箱并按照说明重置您的密码。",
     "description": "输入您的邮箱地址，我们将发送密码重置链接给您。",
@@ -1219,7 +1268,8 @@
     "username": "用户名",
     "usernameHelp": "允许字母、数字、下划线和破折号",
     "usernameRequired": "需要用户名",
-    "windowsDescription": "在此Windows主机上创建新的本地用户账户。"
+    "windowsDescription": "在此Windows主机上创建新的本地用户账户。",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "完整",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "在其工具安装完成后可用",
     "reasonOutdatedNamedTool": "需要比此主机上更新的 {{tool}}",
     "reasonToolOutdated": "此主机上的某个必需工具版本过旧",
-    "reasonMissingNfsClient": "此主机未安装 NFS 客户端（“配备备份”会安装它）"
+    "privilegeNone": "无 root 权限：特权操作不可用",
+    "privilegeRoot": "以 root 身份运行",
+    "privilegeSudo": "以非特权身份运行，并通过 {{tool}} 提升权限",
+    "reasonNotAdvertised": "此主机上的代理不提供此操作",
+    "reasonNotPrivileged": "代理在此主机上没有 root 权限（它以非特权身份运行，且无法使用 sudo 或 doas）",
+    "reasonEnginePlan": "仅作为 SysManage 部署计划运行，而不是作为直接的代理命令",
+    "reasonSandboxed": "代理在无法执行特权操作的沙盒（严格模式 snap 或 Flatpak）中运行",
+    "reasonRollingRelease": "滚动发行版：没有可升级到的更新版本",
+    "reasonNoInPlaceUpgrade": "此版本无法就地升级到更新的版本",
+    "reasonNeedsVolumeOwner": "需要卷所有者的密码（Apple Silicon），而代理没有该密码",
+    "reasonWindowsServer": "Windows Server 没有功能更新；就地升级需要安装介质"
   },
   "hostDefaults": {
     "addNewPackageManager": "添加新的已启用包管理器",
@@ -1592,7 +1652,8 @@
       "stageError": "阶段化镜像失败",
       "stageSuccess": "请求阶段化镜像",
       "stagedImage": "已阶段化的镜像",
-      "title": "镜像模式"
+      "title": "镜像模式",
+      "noPackages": "此主机运行镜像模式操作系统：如需添加或删除软件包，请更改其镜像"
     },
     "imageModeTab": "镜像模式",
     "inactiveInterfaces": "非活动",
@@ -1842,7 +1903,36 @@
       "title": "代理在自身升级过程中丢失"
     },
     "noSwap": "无",
-    "swap": "交换空间"
+    "swap": "交换空间",
+    "childUpdateFromOwnPage": "请在此虚拟机自己的主机页面上更新其代理",
+    "noHypervisorSupport": "SysManage 尚不支持此操作系统上的虚拟机管理程序，因此无法运行子主机。",
+    "virtualizationUnknownPlatform": "此主机的操作系统尚不明确，因此无法提供其虚拟机管理程序。",
+    "childHostSizingCpusWhole": "vCPU 数必须为整数",
+    "childHostSizingCpusRange": "vCPU 数必须介于 {{min}} 和 {{max}} 之间",
+    "childHostSizingCpusOvercommit": "vCPU 数超过父主机的 CPU 数 ({{cpus}})：其处理器将被超额分配",
+    "childHostSizingMemoryRange": "内存必须介于 {{min}} GiB 和 {{max}} GiB 之间",
+    "childHostSizingMemoryOvercommit": "内存超过父主机的内存 ({{memory}} GiB)：其内存将被超额分配",
+    "childHostSizingDiskRange": "磁盘大小必须是介于 {{min}} 和 {{max}} 之间的整数 GiB",
+    "childHostSizingDiskTooBig": "超过父主机报告的可用空间 ({{path}} 上 {{free}} GiB)",
+    "childHostSizingCpusShort": "虚拟 CPU：{{cpus}}",
+    "childHostSizingMemoryShort": "内存：{{memory}} GiB",
+    "childHostSizingDiskShort": "磁盘：{{disk}} GiB",
+    "childHostSizingWslNote": "WSL 发行版共享同一台虚拟机。其处理器和内存在 .wslconfig 中针对整个父主机 (按 Windows 用户) 设置，且 WSL 虚拟磁盘按需增长，因此无法在此按发行版设置。",
+    "childHostSizingNoLimit": "留空表示不限制。",
+    "childHostSizingHostCpus": "父主机：{{cpus}} 个逻辑 CPU。",
+    "childHostSizingHostCpusUnknown": "父主机尚未报告其 CPU 数量。",
+    "childHostSizingHostMemory": "父主机：{{memory}} GiB。",
+    "childHostSizingHostMemoryUnknown": "父主机尚未报告其内存。",
+    "childHostSizingHostDiskUnknown": "此虚拟机管理程序将磁盘保存在可配置的位置，因此不会根据可用空间检查大小。",
+    "childHostSizingHostDisk": "父主机可用空间：{{path}} 上 {{free}} GiB。",
+    "childHostSizingHostDiskNotReported": "父主机尚未报告 {{path}} 的可用空间，因此不会据此检查大小。",
+    "childHostSizingLxdPool": "需要可强制执行配额的存储池 (zfs、btrfs、lvm 或 ceph)。",
+    "childHostSizingTitle": "资源",
+    "childHostSizingCpusLabel": "虚拟 CPU",
+    "childHostSizingVmmOneCpu": "OpenBSD vmm 为每台虚拟机分配一个 vCPU。",
+    "childHostSizingMemoryLabel": "内存 (GiB)",
+    "childHostSizingDiskLabel": "磁盘 (GiB)",
+    "childHostResources": "资源"
   },
   "hostGroup": {
     "add": "添加",
@@ -1857,14 +1947,14 @@
     "description": "描述",
     "descriptionHelp": "组的可选描述",
     "gid": "组ID (GID)",
-    "gidHelp": "留空自动分配。如果指定，必须>=1000。",
     "groupName": "组名",
     "groupNameHelp": "允许字母、数字、下划线和破折号",
     "groupNameRequired": "需要组名",
-    "invalidGid": "GID必须是>=1000的数字",
     "invalidGroupName": "组名必须以字母开头，只能包含字母、数字、下划线和破折号",
     "unixDescription": "在此主机上创建新组。",
-    "windowsDescription": "在此Windows主机上创建新的本地组。"
+    "windowsDescription": "在此Windows主机上创建新的本地组。",
+    "gidHelpMin": "留空则自动分配。如指定，必须 >= {{min}}。",
+    "invalidGidMin": "GID 必须是 >= {{min}} 的数字"
   },
   "hosts": {
     "actionGroupDeploy": "部署",
@@ -2030,7 +2120,9 @@
       "noneTip": "此主机的代理未通过后量子通道连接：其代理版本过旧，或其加密库没有 ML-KEM 或 ML-DSA。要求使用该通道时，它只会收到代理更新。",
       "unknown": "未知",
       "unknownTip": "自此服务器升级以来未连接。"
-    }
+    },
+    "bulkPartialFailure": "已发送到 {{sent}} 台主机。未发送：\n{{hosts}}",
+    "repairFailed": "无法请求修复软件包管理器。"
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "执行选定的操作系统升级",
     "filters": {
       "allTypes": "所有操作系统类型",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "没有操作系统升级匹配当前过滤器",
@@ -2696,15 +2789,18 @@
     },
     "title": "操作系统升级",
     "types": {
+      "alpine": "Alpine版本升级",
       "fedora": "Fedora版本升级",
       "freebsd": "FreeBSD版本升级",
       "generic": "操作系统升级",
       "macos": "macOS版本升级",
+      "netbsd": "NetBSD系统升级",
       "openbsd": "OpenBSD系统升级",
       "opensuse": "openSUSE发行版升级",
       "ubuntu": "Ubuntu版本升级",
       "windows": "Windows功能更新"
-    }
+    },
+    "submitFailed": "无法发送升级"
   },
   "packageProfiles": {
     "add": "添加合规配置文件",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "仓库 URL",
     "windowsUrlHelp": "例如:https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "OBS 仓库 URL"
+    "obsRepoUrl": "OBS 仓库 URL",
+    "noneOnOpenBsd": "OpenBSD 没有第三方软件源：软件包仅来自该版本自身的软件包集，镜像通过 installurl 设置",
+    "notYetOnOs": "SysManage 目前还无法在此操作系统上管理第三方软件源",
+    "unavailable": "此主机无法使用第三方软件源：{{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SLES)"
+      "zypper": "Zypper (openSUSE/SLES)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "下一页",
     "noMatchingUpdates": "没有更新匹配当前筛选器",
@@ -3868,7 +3971,8 @@
       "what": "在升级过程中，服务器会停止、迁移其数据库并重新启动。此控制台会暂时失去连接，但会自动重新连接。",
       "selected_one": "SysManage 服务器本身是选定的更新之一，在 {{count}} 主机上。",
       "selected_other": "SysManage 服务器本身是选定的更新之一，在 {{count}} 台主机上。"
-    }
+    },
+    "submitFailed": "无法发送更新"
   },
   "upgradeProfiles": {
     "add": "添加配置文件",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "决定者",
       "empty": "没有设备被标记为已知。",
+      "hostname": "主机名",
+      "ipAddress": "IP 地址",
       "revokedBy": "由 {{who}} 撤销：{{why}}",
       "showRevoked": "显示已撤销的决定"
     },
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP（主机名）",
       "ptr": "反向 DNS",
       "unknown": "由较旧的代理报告"
+    },
+    "purge": {
+      "all": "任意时长（全部清除）",
+      "devicesTitle": "清除旧设备",
+      "sweepsTitle": "清除旧的网络扫描",
+      "devicesIntro": "立即遗忘在此期间内未见到的未受管设备。受管设备以及已知且可接受的设备会保留；被遗忘的设备如果再次出现，会重新列出。",
+      "sweepsIntro": "从历史记录中删除在此期间之前请求且已完成的网络扫描。仍在等待其代理的扫描会保留。",
+      "olderThan": "早于",
+      "error": "清除失败，未删除任何内容。",
+      "confirm": "清除",
+      "devicesDone": "已清除 {{count}} 台设备。",
+      "devicesDone_one": "已清除 {{count}} 台设备。",
+      "devicesDone_other": "已清除 {{count}} 台设备。",
+      "sweepsDone": "已清除 {{count}} 次扫描。",
+      "sweepsDone_one": "已清除 {{count}} 次扫描。",
+      "sweepsDone_other": "已清除 {{count}} 次扫描。"
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "您没有执行此操作所需的角色。",
       "deployRequested": "已为 {{count}} 台主机请求部署防病毒软件",
       "deployRequested_one": "已为 {{count}} 台主机请求部署防病毒软件",
-      "deployRequested_other": "已为 {{count}} 台主机请求部署防病毒软件"
+      "deployRequested_other": "已为 {{count}} 台主机请求部署防病毒软件",
+      "notFinishing": "在 {{count}} 台主机上，最近的扫描在完成之前就已超时"
     },
     "counts": {
       "feed": "规则源：{{title}} v{{version}}，{{count}} 条规则",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "代理必须以 root 身份运行",
       "toolOutdated": "请升级 restate",
       "wrongPlatform": "此操作系统不支持",
-      "noNfsv4Client": "此操作系统没有 NFSv4 客户端",
-      "missingNfsClient": "安装 NFS 客户端",
       "storageUnreachable": "无法访问备份存储",
-      "overQuota": "超出存储配额"
+      "overQuota": "超出存储配额",
+      "nfsRetired": "其目标仍在使用 NFS：请将目标切换到 restate-proxy",
+      "windowsNotBuilt": "尚未支持 Windows 主机的备份：备份工具 restate 无法在 Windows 上运行"
     },
     "restore": {
       "confirm": "恢复到暂存目录",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "备份目标",
       "edit": "编辑目标",
       "hostMountPoint": "每台主机上的挂载点",
-      "hostMountPointHelp": "每台被备份主机挂载目标（NFS）的位置；每台主机只写入自己的仓库。",
-      "intro": "让所有主机指向同一个 NFS 共享。主机只向自己的仓库添加内容；存储主机负责封存、清理和检查。",
       "maxConcurrent": "同时进行的备份数",
       "mountedAt": "主机将其挂载到",
       "name": "名称",
@@ -5867,7 +5988,9 @@
       "poolLocked": "由服务提供方的存储池设定，无法更改。",
       "proxyVersion": "{{host}} 上的 restate-proxy {{version}}",
       "maxConcurrentVerify": "存储主机上同时进行的验证数",
-      "maxConcurrentVerifyHelp": "每次验证都会完整读回一个存储库；同时进行的越多，每一个就越慢。"
+      "maxConcurrentVerifyHelp": "每次验证都会完整读回一个存储库；同时进行的越多，每一个就越慢。",
+      "hostMountPointHelpProxy": "每台主机通过 restate-proxy 只写入自己的仓库。",
+      "introProxy": "每台主机都通过 restate-proxy 访问同一台存储主机。主机只向自己的仓库添加内容；存储主机负责封存、清理和检查。"
     },
     "title": "备份",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "超出配额且宽限期已结束：在用量低于配额之前，新备份将被阻止。恢复、浏览和密钥导出仍可正常使用。",
       "quotaNear": "此处的备份已使用您配额的 {{percent}}%。请减少“保留的快照数”、排除更多内容，或向服务提供方申请更大的配额。",
       "quotaOver": "超出配额：除非用量降到配额以下，新备份将于 {{date}} 停止。恢复不受影响。",
-      "proxyNotSetUp": "restate-proxy 尚未设置，因此不会向任何主机发送此目标的备份设置或作业。请通过“编辑目标”选择运行 restate-proxy 的存储主机，或通过“更改主机访问存储的方式”填写其地址。"
+      "proxyNotSetUp": "restate-proxy 尚未设置，因此不会向任何主机发送此目标的备份设置或作业。请通过“编辑目标”选择运行 restate-proxy 的存储主机，或通过“更改主机访问存储的方式”填写其地址。",
+      "nfsRetired": "SysManage 不再支持将 NFS 用于备份，因此不会向任何主机发送此目标的备份设置或作业。请将此目标切换到 restate-proxy。"
     },
     "storage": {
       "confirmed": "已确认的存储作业文件：{{confirmed}}/{{total}}",
@@ -5929,21 +6053,9 @@
       "error": "无法开始重新打包。"
     },
     "audit": {
-      "nfsServer": "存储主机的 NFS 服务器未运行，或不会在启动时启动。",
-      "nfsV4": "存储主机未提供 NFSv4，而主机要通过它访问自己的备份。",
-      "nfsV4Only": "存储主机仍提供低于 4 的 NFS 版本。请只提供 NFSv4。",
-      "nfsLocalLocks": "存储主机不会向自身的程序显示主机的锁（FreeBSD：设置 vfs.nfsd.enable_locallocks=1），因此清理可能会在备份期间运行。",
-      "nfsV4Root": "存储主机的 /etc/exports 中没有 \"V4:\" 根行，因此主机无法通过 NFSv4 挂载。",
       "serviceAccount": "存储主机上不存在备份服务账户 {{account}}。",
-      "ownFilesystem": "不在自己的文件系统上：{{hosts}}。请为每台主机提供单独的 ZFS 数据集或 btrfs 子卷，使每台主机都有自己的导出。",
-      "exportShared": "可通过共享导出访问：{{hosts}}。被攻破的主机可能访问其他主机的备份。请分别导出每台主机的存储库。",
-      "exportOwn": "没有自己的导出：{{hosts}}。",
-      "exportRestricted": "未限制为主机自身地址的导出：{{hosts}}。",
-      "exportMapping": "未将所有客户端映射到备份账户的导出：{{hosts}}。FreeBSD：-mapall=ACCOUNT:GROUP；Linux：all_squash 配合 anonuid 和 anongid。",
       "appendOnly": "不是仅追加：{{hosts}} 可能删除或覆盖自己已完成的备份。下次备份之后的保护步骤会将其锁定（restate 2.1.0.1 或更高版本；在使用 ZFS 的 FreeBSD 上为 2.1.0.3 或更高版本）。",
       "other": "存储检查：{{code}}",
-      "prepareHint": "每台主机“备份”选项卡中的“准备存储”会为该主机提供独立的文件系统和仅限于它的导出。存储主机的 NFS 服务器设置仍由您自行配置。",
-      "nfsV4Unknown": "无法检查存储主机是否提供 NFSv4，主机通过它访问其备份。",
       "proxyCertExpired": "restate-proxy 证书已过期。在续订之前，主机会拒绝该网络代理。",
       "proxyCertExpiring": "restate-proxy 证书将在 {{days}} 天后过期。请在此之前续订。",
       "proxyCertMissing": "存储主机在 /etc/restate/proxy.crt 处没有 restate-proxy 证书。",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "存储主机上的 restate-proxy 未在运行，因此主机无法通过它访问其备份。",
       "repositoryMade": "存储主机上还没有存储库：{{hosts}}。每台主机“备份”选项卡中的“准备存储”会创建它；在此之前，restate-proxy 会拒绝它们的备份。",
       "proxyInstall": "安装 restate-proxy",
-      "proxyInstalling": "正在存储主机上安装 restate-proxy。下一次存储检查后，此警告会消失。"
+      "proxyInstalling": "正在存储主机上安装 restate-proxy。下一次存储检查后，此警告会消失。",
+      "prepareHintProxy": "每台主机“备份”选项卡中的“准备存储”会为该主机提供独立的文件系统，并在其中创建它的仓库。",
+      "ownFilesystemOnly": "不在自己的文件系统上：{{hosts}}。请为每台主机提供单独的 ZFS 数据集或 btrfs 子卷。"
     },
     "prepare": {
       "title": "为此主机准备存储？",
-      "body": "存储主机为此主机的存储库分配独立的 ZFS 数据集或 btrfs 子卷，通过 NFS 只导出到此主机的地址，并将每个文件映射到备份账户，同时使其仅可追加。它从不移动现有备份：如果存储库已在共享文件系统上存有文件，将被拒绝，并给出移动步骤。此主机的地址更改后，请再次运行。",
       "error": "无法开始准备存储。",
       "busy": "请等待此主机正在运行的备份作业完成。",
-      "notConfirmed": "存储主机尚未确认作业文件"
+      "notConfirmed": "存储主机尚未确认作业文件",
+      "bodyProxy": "存储主机为此主机的存储库分配独立的 ZFS 数据集或 btrfs 子卷，在其中为 restate-proxy 创建存储库，并使其仅可追加。它从不移动现有备份：如果存储库已在共享文件系统上存有文件，将被拒绝，并给出移动步骤。"
     },
     "browse": {
       "error": "无法列出此文件夹。",
@@ -6052,9 +6166,6 @@
       "until": "约 {{days}} 天后达到 {{percent}}%"
     },
     "reach": {
-      "unreachable": "此主机无法访问备份存储（{{storage}}、{{address}}、NFS 端口 {{port}}）。备份需要一条通往它的网络路径。",
-      "behindNat": "此主机位于 NAT 之后：备份存储（{{storage}}）将其视为 {{seen}}，而不是 {{address}}，因此拒绝挂载。请将主机接入存储主机所在的网络（虚拟机使用桥接网络），而不要放在其 NAT 之后。",
-      "behindNatLabel": "位于 NAT 之后",
       "proxyUnreachable": "此主机无法连接备份存储的 restate-proxy（{{address}}，端口 {{port}}）：{{error}}。备份需要一条通往它的网络路径，以及此主机信任的证书。"
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "更改",
       "host": "主机访问的网络代理地址",
       "hostHelp": "网络代理证书中的名称或地址，即主机解析时所用的名称或地址。",
-      "label": "访问存储的方式",
-      "nfs": "NFS（每台主机挂载自己的导出）",
       "pin": "固定的密钥（SHA-256，可选）",
       "pinHelp": "设置后，主机只接受具有此公钥的网络代理证书。",
       "port": "端口",
-      "proxy": "restate-proxy（通过 HTTPS 连接存储主机）",
-      "proxyIntro": "在存储主机上运行 restate-proxy。每台主机为其创建自己的令牌，该令牌从不离开主机，由存储主机写入授权。一旦主机的 restate 能通过代理备份，备份、还原、浏览和比较都将经由代理进行，无需 NFS 挂载。",
       "saveError": "无法保存主机访问存储的方式。",
       "title": "主机如何访问存储",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy，地址：",
       "viaProxyPending": "restate-proxy（尚未设置：请选择运行 restate-proxy 的存储主机）",
       "certIssued": "由 SysManage CA 签发的证书，有效期至 {{date}}",
-      "certWaiting": "正在等待存储主机申请其证书"
+      "certWaiting": "正在等待存储主机申请其证书",
+      "viaNfsRetired": "NFS（已不再支持）",
+      "switchToProxy": "切换到 restate-proxy",
+      "proxyIntroOnly": "在存储主机上运行 restate-proxy。每台主机为其创建自己的令牌，该令牌从不离开主机，由存储主机写入授权。备份、还原、浏览和比较都经由代理进行。"
     },
     "bandwidth": {
       "title": "通过 restate-proxy 的带宽",
@@ -6304,7 +6413,9 @@
       "summaryOn": "需要第二个审核人来恢复主机自己的文件。",
       "summaryWaiting": "等待中：{{count}}",
       "summaryWaiting_one": "等待中：{{count}}",
-      "summaryWaiting_other": "等待中：{{count}}"
+      "summaryWaiting_other": "等待中：{{count}}",
+      "goneWhat": "删除 {{host}} 备份的唯一副本（{{path}}）",
+      "approveRemove": "批准并移除"
     },
     "hold": {
       "button": "法律保留",
@@ -6716,6 +6827,83 @@
       "help": "如果取消勾选此框，快照中的网络设置也会被恢复，包括旧主机使用的任何固定地址。",
       "installed": "保留安装程序设置的网络设置，而不是快照中的设置",
       "onto": "保留恢复目标主机的网络设置，而不是快照中的设置"
+    },
+    "gone": {
+      "why": {
+        "silent": "最后出现：{{date}}",
+        "never": "从未出现",
+        "policy": "备份策略已删除：{{date}}",
+        "found": "在存储上发现，不属于任何主机",
+        "deleted": "主机已删除：{{date}}"
+      },
+      "status": {
+        "awaiting": "正在等待第二位审批人",
+        "confirming": "正在查找仓库",
+        "removing": "存储主机正在移除",
+        "removed": "已移除：{{date}}",
+        "failed": "移除失败：{{message}}",
+        "absent": "已不在存储上",
+        "held": "处于法律保留中",
+        "kept": "在存储上",
+        "busy": "未删除：备份、恢复或修剪正在使用该存储库。请重试。",
+        "partly": "已部分删除：请再次删除以完成。",
+        "notListed": "未删除：存储主机未找到该存储库。"
+      },
+      "needsVersions": "要执行此操作，存储主机需要 restate {{restate}} 和 SysManage 代理 {{agent}} 或更高版本。",
+      "needsNewer": "要执行此操作，存储主机需要更新版本的 restate 和 SysManage 代理。",
+      "settingsFailed": "无法保存设置。",
+      "settingsTitle": "已不存在的主机的备份",
+      "thresholdLabel": "主机没有任何消息的天数",
+      "ruleLabel": "安全移除要求异地副本包含",
+      "ruleAll": "每个快照",
+      "ruleNewest": "最新的快照",
+      "scanSent": "已请求存储主机列出其仓库。",
+      "scanFailed": "无法扫描存储。",
+      "attention": "备份仍在存储上的已不存在的主机：{{n}}",
+      "remove": "移除",
+      "removeAnywayButton": "仍然移除",
+      "host": "主机",
+      "reasonColumn": "原因",
+      "size": "大小",
+      "newest": "最新快照",
+      "offsiteColumn": "异地副本",
+      "statusColumn": "状态",
+      "scanNamed": "扫描 {{target}}",
+      "scan": "扫描存储",
+      "settings": "设置",
+      "title": "已不存在的主机的备份",
+      "summary": "已删除或超过 {{days}} 天未出现、但备份仍在存储上的主机。",
+      "summaryNone": "已不存在的主机没有在存储上留下任何备份。",
+      "scanHelp": "扫描可以找到在 SysManage 开始保留记录之前就已删除的主机所留下的仓库。",
+      "offsite": {
+        "excluded": "不在云副本中（其数据集已被排除）",
+        "all": "所有快照（{{n}} 个）均已复制到异地并经过验证，保留至 {{date}}",
+        "newest": "只有部分已复制到异地：{{total}} 个快照中的 {{covered}} 个，其中包括最新的快照",
+        "some": "{{total}} 个快照中的 {{covered}} 个已复制到异地，不包括最新的快照",
+        "none": "没有快照复制到异地",
+        "noCopy": "没有异地云副本",
+        "unknown": "异地状态尚不清楚",
+        "copy": "{{target}} 上的副本：{{total}} 个快照中的 {{covered}} 个",
+        "allCopies": "所有快照（{{n}} 个）在另一个目标上都有经过验证的副本"
+      },
+      "sentApproval": "此移除正在等待第二位审批人。",
+      "sent": "已请求存储主机移除这些备份。",
+      "removeFailed": "无法移除这些备份。",
+      "removeTitle": "移除 {{host}} 的备份",
+      "removeFacts": "快照：{{n}} 个；大小：{{size}}；位置：{{path}}",
+      "safeHelp": "异地副本不受影响：在 {{date}} 之前仍可从云副本恢复。只会移除存储主机上的副本。",
+      "onlyCopy": "此操作会删除这些备份的唯一副本。",
+      "onlyCopyHelp": "没有完整且经过验证的异地副本的快照，之后将无法恢复。此操作无法撤消。",
+      "typeName": "输入 {{name}} 以确认",
+      "fourEyes": "在移除任何内容之前，必须由第二位拥有管理备份角色的人员批准。",
+      "removeSafe": "从存储中移除",
+      "removeAnyway": "删除唯一副本",
+      "expiryLabel": "云副本过期前提前警告的天数",
+      "copyOn": "{{target}} 上的异地副本",
+      "scanPartial": "上次扫描 {{target}} 时无法读取某些目录，因此其列表可能不完整。",
+      "protectedNote": "restate protect 保护着此存储库；存储主机会在删除前解除 SysManage 设置的保护。",
+      "safeHelpCopies": "其他目标上的副本不受影响。只会移除此存储主机上的副本。",
+      "cloudCaveat": "从云副本恢复很慢：restate 读取的是磁盘而不是存储桶，因此必须先完整取回归档副本（从归档存储类别取回需要数小时），并接收到存储主机上。之后只需要该副本、备份加密时的私钥，以及用于验证的签名者公钥。"
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "重新安装已删除的内容",
     "reinstallQueued": "已将此次清理删除的软件包加入安装队列。",
     "bootFull": "内核更新空间不足：请先删除一个旧内核。",
-    "bootSpace": "/boot：已用 {{percent}}%，{{free}} MiB 可用。"
+    "bootSpace": "/boot：已用 {{percent}}%，{{free}} MiB 可用。",
+    "unavailable": "此主机无法使用清理功能：{{reason}}"
   },
   "bootUnlock": {
     "many": "这些主机启动时会要求输入密码短语，在有人于控制台输入之前一直无法使用：",
@@ -7337,7 +7526,10 @@
       "laneTitle": "等待代理更新的主机",
       "laneText": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它们只会收到代理更新，其报告不会被保存。",
       "laneText_one": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它只会收到代理更新，其报告不会被保存。",
-      "laneText_other": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它们只会收到代理更新，其报告不会被保存。"
+      "laneText_other": "已要求使用后量子通道，但有 {{count}} 台主机未使用该通道连接。在其代理升级之前，它们只会收到代理更新，其报告不会被保存。",
+      "channelReadyAction": "要求使用后量子通道",
+      "channelReadyText": "传统连接已被拒绝，全部 {{count}} 台主机都使用后量子密钥交换和后量子通道。现在就将该通道设为必需，使任何代理都无法在没有它的情况下连接。",
+      "channelReadyTitle": "所有主机均已采用后量子"
     },
     "card": {
       "adminOnly": "只有管理员可以更改此设置。",
@@ -7410,5 +7602,140 @@
       "lastSeen": "最后尝试 {{when}}",
       "attempts": "尝试次数：{{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "已在此主机上安装",
+    "reasonEngineNotLoaded": "需要此服务器上未加载的 Pro+ 模块",
+    "reasonGrafanaDisabled": "未在设置中启用 Grafana 集成",
+    "reasonNoHypervisor": "此操作系统尚无受支持的虚拟机管理程序",
+    "reasonNoPlan": "SysManage 目前还无法在此操作系统上执行此操作",
+    "reasonNotEligible": "此主机上不可用",
+    "reasonNotLicensed": "需要 Pro+ 许可证",
+    "reasonPermissionDenied": "您的角色不允许此操作",
+    "reasonUnsupportedPlatform": "此操作系统尚不支持"
+  },
+  "releaseUpgrade": {
+    "title": "按主机进行版本升级",
+    "intro": "每台主机都使用其代理报告的方法进行升级。无法升级的主机会说明原因。",
+    "target": "升级到",
+    "targetPlaceholder": "版本，例如 14.3",
+    "latest": "向该主机提供的最新版本",
+    "noJob": "尚未通过 SysManage 升级",
+    "chooseTarget": "请选择要升级到的版本",
+    "start": "升级",
+    "loadFailed": "无法加载版本升级信息",
+    "startFailed": "无法启动版本升级",
+    "column": {
+      "host": "主机",
+      "os": "操作系统",
+      "method": "升级方法",
+      "target": "升级到",
+      "result": "上次结果",
+      "action": "操作"
+    },
+    "method": {
+      "ubuntu": "Ubuntu 版本升级（do-release-upgrade）",
+      "debian": "Debian 版本升级（先修改 APT 源，再 full-upgrade）",
+      "fedora": "Fedora 系统升级（dnf system-upgrade）",
+      "leapp": "使用 leapp 进行主版本升级（RHEL、Rocky、Alma、Oracle）",
+      "amazon": "Amazon Linux 版本更新（dnf --releasever）",
+      "tumbleweed": "openSUSE Tumbleweed 发行版升级（zypper dup）",
+      "leap": "openSUSE Leap 版本升级（zypper dup --releasever）",
+      "sles": "SLES 迁移（zypper migration）",
+      "alpine": "Alpine 分支升级（apk）",
+      "freebsd": "FreeBSD 版本升级（freebsd-update）",
+      "openbsd": "OpenBSD 版本升级（sysupgrade）",
+      "netbsd": "NetBSD 版本升级（sysupgrade）",
+      "macos": "macOS 升级（softwareupdate 和 startosinstall）",
+      "windows": "Windows 功能更新（Windows Update）",
+      "none": "没有版本升级方法"
+    },
+    "reason": {
+      "agentOutdated": "请升级代理：此版本的代理无法升级此操作系统",
+      "imageMode": "镜像模式主机：请改为更新操作系统镜像"
+    },
+    "status": {
+      "pending": "正在等待代理",
+      "scheduled": "已计划",
+      "running": "正在运行；主机将重新启动进入新版本",
+      "succeeded": "已升级",
+      "failed": "失败",
+      "rolledBack": "已回滚"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "立即重新启动 SysManage",
+    "confirmTitle": "重新启动 SysManage？",
+    "confirmBody": "SysManage 将重新启动以加载已下载的引擎。代理会自动重新连接，但服务器上正在进行的工作会被中断。最多需要大约一分钟。",
+    "confirm": "立即重新启动",
+    "restarting": "正在重新启动... SysManage 将在大约一分钟内重新启动，恢复后此页面会重新加载。",
+    "timeout": "SysManage 尚未带着新引擎恢复运行。请检查服务器，或手动重新启动：",
+    "requestFailed": "SysManage 无法请求重新启动。",
+    "manual": "在服务器上运行以下命令以重新启动 SysManage："
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "小于 2048 位的 RSA 密钥",
+      "ecSmall": "小于 256 位的椭圆曲线密钥",
+      "dsa": "DSA 密钥",
+      "weakHash": "SHA-1 或 MD5 签名"
+    },
+    "banner": {
+      "details": "详细信息",
+      "weakTitle": "此服务器的 TLS 证书低于当前建议标准",
+      "weakText": "客户端看到的证书存在{{problems}}。客户端可能拒绝它，而且它提供的保护低于当前建议标准的要求。请将其替换为使用至少 2048 位 RSA 密钥或 ECDSA P-256 密钥、并以 SHA-256 或更强算法签名的证书：任何证书颁发机构都签发此类证书，Let's Encrypt 免费提供。",
+      "agentsFirstTitle": "已有后量子证书，但部分代理尚无法使用",
+      "agentsFirstText": "{{vendors}} 签发后量子 (ML-DSA) 证书。尚无法验证此类证书的已连接代理：{{agents}}。如果此服务器切换，它们将被断开，因此请先升级它们；详细信息中列出了它们。",
+      "issuerTitle": "您的证书颁发机构提供后量子证书",
+      "issuerText": "此服务器由 {{issuer}} 签发的证书是经典证书 ({{algorithm}})。{{issuer}} 现已签发后量子证书 ({{products}})，并且每个已连接代理都能验证。请确认您用于此控制台的浏览器也接受它，然后再切换：{{url}}",
+      "availableTitle": "有更强的后量子证书可用",
+      "availableText": "此服务器的证书是经典证书 ({{algorithm}})。签发后量子证书的有：{{vendors}}，并且每个已连接代理都能验证。切换前，请确认您用于此控制台的浏览器也接受它。"
+    },
+    "vendor": {
+      "available": "已提供",
+      "announced": "已宣布",
+      "preview": "仅预览",
+      "none": "尚无",
+      "unknown": "未确认",
+      "target": "{{status}}，目标 {{date}}"
+    },
+    "error": {
+      "noHttps": "此控制台未以已知名称通过 HTTPS 提供，也未找到证书文件。",
+      "handshake": "与此服务器的 TLS 握手失败，也未找到证书文件。"
+    },
+    "acmeLikely": "很可能",
+    "acmePossible": "可能",
+    "acmeUnlikely": "可能不是",
+    "title": "此服务器的 TLS 证书",
+    "notRead": "尚未读取。服务器在启动几分钟后读取，之后每六小时读取一次。",
+    "issuedTo": "颁发给：{{name}}",
+    "issuedBy": "颁发者：{{name}}",
+    "selfSigned": "自身（自签名）",
+    "algorithms": "签名：{{signature}}。密钥：{{key}}。",
+    "expires": "到期：{{date}}（剩余 {{days}} 天）",
+    "isPq": "后量子：是",
+    "isClassical": "后量子：否（经典）",
+    "acme": "通过 ACME 签发：{{guess}}",
+    "chainEntry": "证书链：{{name}}，{{signature}}，{{key}}",
+    "weakList": "低于当前建议标准：{{problems}}。",
+    "agents": "能验证 ML-DSA 证书的已连接代理：{{can}}。尚不能：{{cannot}}。未报告：{{unknown}}。",
+    "agentCannot": "无法验证 ML-DSA：请升级其代理 ({{library}})",
+    "agentUnknown": "未报告：其代理版本过旧，无法报告",
+    "vendorsTitle": "按供应商列出的后量子证书（列表审核日期 {{date}}）：",
+    "bannerHidden": "有关此证书的横幅已被 sysmanage.yaml 中的 security.server_certificate_banner: false 隐藏。",
+    "bannerHowTo": "要隐藏有关此证书的横幅，请在 sysmanage.yaml 中设置 security.server_certificate_banner: false 并重新启动 SysManage。",
+    "refresh": "重新检查"
   }
 }

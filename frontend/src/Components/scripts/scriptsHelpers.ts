@@ -4,6 +4,7 @@
 
 import { Host, Script } from '../../Services/scripts';
 import { appLocale } from '../../utils/locale';
+import { OsHostFields, scriptPlatformOf } from '../../utils/osFamily';
 
 export type ChipColor = 'success' | 'error' | 'warning' | 'info' | 'default';
 
@@ -25,7 +26,10 @@ export const buildAllShells = (
   { value: 'sh', label: t('scripts.shells.sh'), platforms: ['linux', 'darwin', 'freebsd', 'openbsd', 'netbsd'] },
   { value: 'zsh', label: t('scripts.shells.zsh'), platforms: ['linux', 'darwin', 'freebsd', 'openbsd', 'netbsd'] },
   { value: 'ksh', label: t('scripts.shells.ksh'), platforms: ['linux', 'darwin', 'freebsd', 'openbsd', 'netbsd'] },
-  { value: 'powershell', label: t('scripts.shells.powershell'), platforms: ['windows', 'linux', 'darwin'] },
+  // PowerShell runs on Windows only: the agent's script runner starts
+  // Windows PowerShell from C:\Windows\Temp, so offering it for Linux or
+  // macOS queued a script that could only fail (ROADMAP 28.16 G13).
+  { value: 'powershell', label: t('scripts.shells.powershell'), platforms: ['windows'] },
   { value: 'cmd', label: t('scripts.shells.cmd'), platforms: ['windows'] },
 ];
 
@@ -47,25 +51,25 @@ export const getShellsForPlatform = (
   platform: string,
 ): ShellOption[] => allShells.filter((shell) => shell.platforms.includes(platform));
 
-// Helper function to normalize platform names to standard values
-export const normalizePlatform = (platform: string): string => {
+// Normalize a host to the scripts library's platform values.  Prefers the
+// server's resolved OS family; a bare platform string still works ("macOS"
+// and "Darwin" are both 'darwin' -- the old matcher made Macs 'linux',
+// ROADMAP 28.16 G14).
+export const normalizePlatform = (platform: string | OsHostFields): string => {
+  if (typeof platform !== 'string') {
+    return scriptPlatformOf(platform);
+  }
   const lowerPlatform = platform.toLowerCase();
-  if (lowerPlatform.startsWith('win')) {
-    return 'windows';
-  }
-  if (lowerPlatform === 'darwin') {
-    return 'darwin';
-  }
-  if (lowerPlatform.includes('bsd')) {
+  if (lowerPlatform.includes('bsd') && !lowerPlatform.startsWith('win')) {
     return lowerPlatform;
   }
-  return 'linux'; // Default to linux for other Unix-like systems
+  return scriptPlatformOf({ platform });
 };
 
 // Helper function to check if platforms match
 export const doPlatformsMatch = (
   scriptPlatform: string | undefined,
-  hostPlatform: string | undefined,
+  hostPlatform: string | OsHostFields | undefined,
 ): boolean => {
   if (!scriptPlatform || !hostPlatform) {
     return true; // If either is undefined, consider it a match
@@ -91,7 +95,7 @@ export const isHostCompatibleWithScript = (host: Host, script: Script): boolean 
   if (!host.script_execution_enabled) {
     return false;
   }
-  if (!doPlatformsMatch(script.platform, host.platform)) {
+  if (!doPlatformsMatch(script.platform, host.platform ? host : undefined)) {
     return false;
   }
   return hostHasShellEnabled(host, script.shell_type);
@@ -171,8 +175,9 @@ export const getShellHeader = (shell: string, platform: string): string => {
           return '#!/bin/bash\n\n';
         case 'freebsd':
         case 'openbsd':
-        case 'netbsd':
           return '#!/usr/local/bin/bash\n\n';
+        case 'netbsd':
+          return '#!/usr/pkg/bin/bash\n\n'; // pkgsrc prefix
         default:
           return '#!/bin/bash\n\n';
       }
@@ -188,8 +193,9 @@ export const getShellHeader = (shell: string, platform: string): string => {
           return '#!/bin/zsh\n\n';
         case 'freebsd':
         case 'openbsd':
-        case 'netbsd':
           return '#!/usr/local/bin/zsh\n\n';
+        case 'netbsd':
+          return '#!/usr/pkg/bin/zsh\n\n'; // pkgsrc prefix
         default:
           return '#!/bin/zsh\n\n';
       }
@@ -201,10 +207,10 @@ export const getShellHeader = (shell: string, platform: string): string => {
         case 'darwin':
           return '#!/bin/ksh\n\n';
         case 'freebsd':
-        case 'netbsd':
           return '#!/usr/local/bin/ksh\n\n';
+        case 'netbsd':
         case 'openbsd':
-          return '#!/bin/ksh\n\n'; // ksh is default shell on OpenBSD
+          return '#!/bin/ksh\n\n'; // ksh is in base on OpenBSD and NetBSD
         default:
           return '#!/bin/ksh\n\n';
       }

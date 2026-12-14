@@ -3,13 +3,18 @@
 # See the LICENSE file in the project root for the full terms.
 
 """
-Tests for the Phase 12.7 geo-resolution path inside ``handle_heartbeat``.
+Tests for the geo-resolution path inside ``handle_heartbeat``.
+
+The public IP is the address the server saw the connection come from
+(``connection.peer_address``), never one the agent reports (2026-12-14).
 
 Covers:
-  * geo lookup is triggered + persisted when agent reports a new public_ip
-  * geo lookup is NOT triggered when public_ip is unchanged + columns already populated
+  * geo lookup is triggered + persisted when the connection's address is new
+  * geo lookup is NOT triggered when the address is unchanged + columns already populated
   * geo lookup is SKIPPED entirely when the host has the ``no_geo_track`` tag
   * geo lookup failure leaves existing columns untouched (heartbeat ack still succeeds)
+  * an agent-reported ``public_ip`` (older agents) is ignored
+  * a private connection address means no public IP is known
 """
 
 # pylint: disable=missing-function-docstring,missing-class-docstring
@@ -65,10 +70,8 @@ class TestHeartbeatGeoResolution:
         mock_connection.hostname = host.fqdn
         mock_connection.send_message = AsyncMock()
 
-        message_data = {
-            "message_id": "msg-geo-new",
-            "public_ip": "203.0.113.7",
-        }
+        mock_connection.peer_address = "8.8.4.4"
+        message_data = {"message_id": "msg-geo-new"}
 
         with _patch_host_validation(), patch(
             "backend.services.geolocation_service.lookup_ip",
@@ -77,11 +80,11 @@ class TestHeartbeatGeoResolution:
             await handle_heartbeat(session, mock_connection, message_data)
 
         # geo path fired
-        lookup_mock.assert_called_once_with("203.0.113.7")
+        lookup_mock.assert_called_once_with("8.8.4.4")
 
         # columns persisted on the host row
         updated = session.query(Host).filter_by(id=host.id).first()
-        assert updated.public_ip == "203.0.113.7"
+        assert updated.public_ip == "8.8.4.4"
         assert updated.geo_country_code == "DE"
         assert updated.geo_subdivision_code == "DE-BY"
         assert updated.geo_city == "Munich"
@@ -101,7 +104,7 @@ class TestHeartbeatGeoResolution:
             active=True,
             status="up",
             approval_status="approved",
-            public_ip="203.0.113.7",
+            public_ip="8.8.4.4",
             geo_country_code="DE",
             geo_subdivision_code="DE-BY",
             geo_city="Munich",
@@ -115,10 +118,8 @@ class TestHeartbeatGeoResolution:
         mock_connection.hostname = host.fqdn
         mock_connection.send_message = AsyncMock()
 
-        message_data = {
-            "message_id": "msg-cached",
-            "public_ip": "203.0.113.7",  # same as cached
-        }
+        mock_connection.peer_address = "8.8.4.4"  # same as cached
+        message_data = {"message_id": "msg-cached"}
 
         with _patch_host_validation(), patch(
             "backend.services.geolocation_service.lookup_ip"
@@ -168,10 +169,8 @@ class TestHeartbeatGeoResolution:
         mock_connection.hostname = host.fqdn
         mock_connection.send_message = AsyncMock()
 
-        message_data = {
-            "message_id": "msg-optout",
-            "public_ip": "203.0.113.7",
-        }
+        mock_connection.peer_address = "8.8.4.4"
+        message_data = {"message_id": "msg-optout"}
 
         with _patch_host_validation(), patch(
             "backend.services.geolocation_service.lookup_ip"
@@ -201,7 +200,7 @@ class TestHeartbeatGeoResolution:
             active=True,
             status="up",
             approval_status="approved",
-            public_ip="203.0.113.7",
+            public_ip="8.8.4.4",
             geo_country_code="DE",
             geo_subdivision_code="DE-BY",
             geo_city="Munich",
@@ -215,10 +214,8 @@ class TestHeartbeatGeoResolution:
         mock_connection.hostname = host.fqdn
         mock_connection.send_message = AsyncMock()
 
-        message_data = {
-            "message_id": "msg-fail",
-            "public_ip": "198.51.100.42",  # changed -> triggers re-lookup
-        }
+        mock_connection.peer_address = "1.0.0.1"  # changed -> re-lookup
+        message_data = {"message_id": "msg-fail"}
 
         with _patch_host_validation(), patch(
             "backend.services.geolocation_service.lookup_ip",
@@ -229,7 +226,117 @@ class TestHeartbeatGeoResolution:
         # public_ip + resolved_at advance (we DID try); geo columns
         # stay at the prior value.
         updated = session.query(Host).filter_by(id=host.id).first()
-        assert updated.public_ip == "198.51.100.42"
+        assert updated.public_ip == "1.0.0.1"
         assert updated.geo_country_code == "DE"
         assert updated.geo_city == "Munich"
         assert updated.geo_latitude == pytest.approx(48.1374)
+
+
+def _approved_host(session, fqdn, **extra):
+    from backend.persistence.models import Host
+
+    host = Host(
+        fqdn=fqdn,
+        ipv4="192.168.1.100",
+        ipv6="::1",
+        active=True,
+        status="up",
+        approval_status="approved",
+        **extra,
+    )
+    session.add(host)
+    session.commit()
+    return host
+
+
+def _bind(connection, host):
+    connection.host_id = host.id
+    connection.hostname = host.fqdn
+    connection.send_message = AsyncMock()
+
+
+class TestSeenAddressIsThePublicIp:
+    """2026-12-14: no agent asks a third party for its public IP."""
+
+    @pytest.mark.asyncio
+    async def test_agent_reported_public_ip_is_ignored(self, session, mock_connection):
+        from backend.persistence.models import Host
+
+        host = _approved_host(session, "old-agent.example.com")
+        _bind(mock_connection, host)
+        mock_connection.peer_address = "8.8.4.4"
+        message = {"message_id": "msg-old-agent", "public_ip": "1.0.0.1"}
+
+        with _patch_host_validation(), patch(
+            "backend.services.geolocation_service.lookup_ip", return_value=None
+        ) as lookup_mock:
+            await handle_heartbeat(session, mock_connection, message)
+
+        lookup_mock.assert_called_once_with("8.8.4.4")
+        assert session.query(Host).filter_by(id=host.id).first().public_ip == (
+            "8.8.4.4"
+        )
+
+    @pytest.mark.asyncio
+    async def test_no_seen_address_leaves_the_host_alone(
+        self, session, mock_connection
+    ):
+        """A queued heartbeat's mock connection has no address."""
+        from backend.persistence.models import Host
+
+        host = _approved_host(
+            session, "queued.example.com", public_ip="8.8.4.4", geo_country_code="US"
+        )
+        _bind(mock_connection, host)
+        mock_connection.peer_address = None
+
+        with _patch_host_validation(), patch(
+            "backend.services.geolocation_service.lookup_ip"
+        ) as lookup_mock:
+            await handle_heartbeat(
+                session, mock_connection, {"message_id": "m", "public_ip": "1.0.0.1"}
+            )
+
+        lookup_mock.assert_not_called()
+        assert session.query(Host).filter_by(id=host.id).first().public_ip == (
+            "8.8.4.4"
+        )
+
+    @pytest.mark.asyncio
+    async def test_private_address_clears_the_public_ip(self, session, mock_connection):
+        from backend.persistence.models import Host
+
+        host = _approved_host(
+            session, "lan.example.com", public_ip="8.8.4.4", geo_country_code="US"
+        )
+        _bind(mock_connection, host)
+        mock_connection.peer_address = "192.168.4.20"
+
+        with _patch_host_validation(), patch(
+            "backend.services.geolocation_service.lookup_ip"
+        ) as lookup_mock:
+            await handle_heartbeat(session, mock_connection, {"message_id": "m"})
+
+        lookup_mock.assert_not_called()
+        updated = session.query(Host).filter_by(id=host.id).first()
+        assert updated.public_ip is None
+        assert updated.public_ip_resolved_at is None
+        assert updated.geo_country_code == "US"  # a location is not unlearned
+
+    @pytest.mark.asyncio
+    async def test_lookup_exception_keeps_the_address(self, session, mock_connection):
+        from backend.persistence.models import Host
+
+        host = _approved_host(session, "boom.example.com")
+        _bind(mock_connection, host)
+        mock_connection.peer_address = "8.8.4.4"
+
+        with _patch_host_validation(), patch(
+            "backend.services.geolocation_service.lookup_ip",
+            side_effect=RuntimeError("boom"),
+        ):
+            await handle_heartbeat(session, mock_connection, {"message_id": "m"})
+
+        updated = session.query(Host).filter_by(id=host.id).first()
+        assert updated.public_ip == "8.8.4.4"
+        assert updated.geo_country_code is None

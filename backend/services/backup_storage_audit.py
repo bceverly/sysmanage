@@ -8,15 +8,16 @@ The storage host's agent audits each repository it serves (read-only; see
 the agent's ``backup/storage_audit.py``) and reports findings with every
 configure and storage job.  Here they become the target's warnings:
 
-* host-wide findings -- the NFS server, NFSv4, local locks, the v4 root,
-  the service account -- once;
-* per-repository findings -- its own filesystem, its own export, the export
-  restricted to the host and mapped to the account, the append-only layout,
-  and through restate-proxy whether the repository is made yet -- with the
+* host-wide findings -- the service account, restate-proxy and its
+  certificate -- once;
+* per-repository findings -- its own filesystem, the append-only layout,
+  the proxy's grant, and whether the repository is made yet -- with the
   hosts they affect.
 
 Each becomes the warning code ``audit_<code>``; an ``error`` counts the
-target as a problem on the dashboard.
+target as a problem on the dashboard.  The NFS server and export findings an
+older storage agent still reports are dropped: SysManage no longer supports
+NFS for backups (28.10).
 """
 
 import json
@@ -27,11 +28,6 @@ from sqlalchemy.orm import Session
 from backend.persistence import models
 
 HOST_WIDE = (
-    "nfs_server",
-    "nfs_v4",
-    "nfs_v4_only",
-    "nfs_local_locks",
-    "nfs_v4_root",
     "service_account",
     # restate-proxy (25.5): the proxy and its certificate serve every host;
     # each host's grant (proxy_grants) is its own.
@@ -39,6 +35,11 @@ HOST_WIDE = (
     "proxy_certificate",
 )
 _RANK = {"error": 2, "warning": 1, "ok": 0}
+# NFS findings from an older storage agent (before 28.10): not shown.
+RETIRED = frozenset({
+    "nfs_server", "nfs_v4", "nfs_v4_only", "nfs_local_locks", "nfs_v4_root",
+    "export_own", "export_shared", "export_restricted", "export_mapping",
+})  # fmt: skip
 
 
 def _findings(policy: models.BackupPolicy) -> List[Dict[str, Any]]:
@@ -46,13 +47,18 @@ def _findings(policy: models.BackupPolicy) -> List[Dict[str, Any]]:
         found = json.loads(policy.storage_audit) if policy.storage_audit else []
     except ValueError:
         return []
-    return [f for f in found if isinstance(f, dict) and f.get("level") in _RANK]
+    return [
+        f
+        for f in found
+        if isinstance(f, dict)
+        and f.get("level") in _RANK
+        and f.get("code") not in RETIRED
+    ]
 
 
-# What Prepare storage makes: over NFS the repository's own export; through
-# restate-proxy (25.5) the repository itself, which the proxy answers 404
-# no-repository for until then.
-PREPARE_MAKES = ("export_own", "repository_made")
+# What Prepare storage makes: the repository itself, which restate-proxy
+# (25.5) answers 404 no-repository for until then.
+PREPARE_MAKES = ("repository_made",)
 
 
 def needs_prepare(policy: models.BackupPolicy) -> bool:

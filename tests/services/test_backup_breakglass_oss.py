@@ -27,6 +27,7 @@ from tests.services.test_backup_results import (  # noqa: F401  # pylint: disabl
     sent,
 )
 
+# nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
 SECRET = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsec-%s\n"
 
 
@@ -111,6 +112,7 @@ def test_the_bundle_holds_the_readme_manifest_keys_and_signer():
 
 @pytest.mark.parametrize(
     "key,why",
+    # nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
     [("-----BEGIN PGP PRIVATE KEY BLOCK-----\n", "SECRET"), ("hello", "armored"),
      (None, "armored")],
 )  # fmt: skip

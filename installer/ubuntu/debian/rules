@@ -26,38 +26,47 @@ override_dh_auto_test:
 	# Skip tests during package build
 
 DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+# Processors whose wheels CI builds under emulation and the package ships
+# (riscv64 since 2026-10-18; ppc64el and s390x since 2026-12-13, ROADMAP
+# 28.22), and the name the wheels use for the processor.
+EMULATED_ARCHES := riscv64 ppc64el s390x
+WHEEL_ARCH := $(patsubst ppc64el,ppc64le,$(DEB_HOST_ARCH))
 
 override_dh_auto_install:
 	# Files are installed via debian/install file
 	dh_auto_install
-ifeq ($(DEB_HOST_ARCH),riscv64)
-	# PyPI has no riscv64 wheels for a dozen of the server's dependencies, and
-	# the postinst would have to compile them (four in Rust) during apt
-	# install.  CI builds them (.github/workflows/riscv64-wheels.yml) into the
-	# source upload; ship them, and refuse to build a riscv64 package that
-	# could not install.
-	test -n "$$(ls riscv64-wheels/*.whl 2>/dev/null)" || \
-		{ echo "riscv64-wheels/ is empty: see riscv64-wheels.yml" >&2; exit 1; }
+	# The restart helper sysmanage-restart.service runs as root ("Restart
+	# SysManage now" in the UI): root's and executable, outside the code tree.
+	install -D -m 755 installer/restart-helper/sysmanage-restart-helper.sh \
+		debian/sysmanage/usr/sbin/sysmanage-restart-helper
+ifneq ($(filter $(DEB_HOST_ARCH),$(EMULATED_ARCHES)),)
+	# PyPI has no wheels on these processors for a dozen of the server's
+	# dependencies, and the postinst would have to compile them (four in Rust)
+	# during apt install.  CI builds them under emulation
+	# (.github/workflows/riscv64-wheels.yml) into the source upload; ship them,
+	# and refuse to build a package that could not install.
+	test -n "$$(ls $(WHEEL_ARCH)-wheels/*.whl 2>/dev/null)" || \
+		{ echo "$(WHEEL_ARCH)-wheels/ is empty: see riscv64-wheels.yml" >&2; exit 1; }
 	install -d debian/sysmanage/opt/sysmanage/wheels
-	install -m 644 riscv64-wheels/*.whl debian/sysmanage/opt/sysmanage/wheels/
-	# The wheels CI compiled (linux_riscv64, unlike PyPI's manylinux ones)
+	install -m 644 $(WHEEL_ARCH)-wheels/*.whl debian/sysmanage/opt/sysmanage/wheels/
+	# The wheels CI compiled (linux_<arch>, unlike PyPI's manylinux ones)
 	# link SYSTEM libraries -- libyaml, libxml2, libxslt, libxmlsec1, libjpeg,
 	# libpq.  dh_shlibdeps never sees them (they stay zipped until the
-	# postinst), so compute those dependencies here into riscv64:Depends.
-	rm -rf debian/riscv64-so && mkdir -p debian/riscv64-so
-	for w in riscv64-wheels/*-linux_riscv64.whl; do \
+	# postinst), so compute those dependencies here into wheels:Depends.
+	rm -rf debian/wheels-so && mkdir -p debian/wheels-so
+	for w in $(WHEEL_ARCH)-wheels/*-linux_$(WHEEL_ARCH).whl; do \
 		[ -e "$$w" ] || continue; \
-		python3 -m zipfile -e "$$w" debian/riscv64-so/ || exit 1; \
+		python3 -m zipfile -e "$$w" debian/wheels-so/ || exit 1; \
 	done
-	sos="$$(find debian/riscv64-so -name '*.so*' -type f)"; \
+	sos="$$(find debian/wheels-so -name '*.so*' -type f)"; \
 	if [ -n "$$sos" ]; then \
-		dpkg-shlibdeps -Tdebian/sysmanage.substvars -priscv64 -e $$sos; \
+		dpkg-shlibdeps -Tdebian/sysmanage.substvars -pwheels -e $$sos; \
 	else \
-		echo 'riscv64:Depends=' >> debian/sysmanage.substvars; \
+		echo 'wheels:Depends=' >> debian/sysmanage.substvars; \
 	fi
-	rm -rf debian/riscv64-so
+	rm -rf debian/wheels-so
 else
-	echo 'riscv64:Depends=' >> debian/sysmanage.substvars
+	echo 'wheels:Depends=' >> debian/sysmanage.substvars
 endif
 
 override_dh_installinit:

@@ -19,9 +19,11 @@ import {
     doDisconnectOpenTelemetryFromGrafana,
     doRemoveOpenTelemetry,
 } from '../../Services/opentelemetry';
-import { doCheckGraylogHealth, doGetGraylogAttachment } from '../../Services/graylog';
+import { doCheckGraylogHealth, doGetGraylogAttachment, doGetGraylogEligibility } from '../../Services/graylog';
+import type { ServerEligibility } from '../../utils/hostAbility';
 import { OpenTelemetryStatus } from './hostDetailTypes';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface UseHostObservabilityArgs {
     hostId: string | undefined;
@@ -62,6 +64,11 @@ export const useHostObservability = ({
     const [canAttachGraylog, setCanAttachGraylog] = useState<boolean>(false);  // Graylog integration enabled and healthy
     const [graylogEligible, setGraylogEligible] = useState<boolean>(false);  // Agent is privileged
     const [graylogAttachModalOpen, setGraylogAttachModalOpen] = useState<boolean>(false);
+    // 28.16 G8: why deploy / attach is refused (a reason code and the
+    // server's sentence), for the disabled buttons' tooltips.
+    const [openTelemetryRefusal, setOpenTelemetryRefusal] = useState<ServerEligibility | null>(null);
+    const [graylogRefusal, setGraylogRefusal] = useState<ServerEligibility | null>(null);
+    const [graylogMechanisms, setGraylogMechanisms] = useState<string[] | null>(null);
 
     const fetchOpenTelemetryStatus = useCallback(async () => {
         if (!hostId) return;
@@ -106,7 +113,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error starting OpenTelemetry:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -126,7 +133,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error stopping OpenTelemetry:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -146,7 +153,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error restarting OpenTelemetry:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -166,7 +173,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error connecting OpenTelemetry to Grafana:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -186,7 +193,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error disconnecting OpenTelemetry from Grafana:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -206,7 +213,7 @@ export const useHostObservability = ({
             setTimeout(() => fetchOpenTelemetryStatus(), 2000);
         } catch (error) {
             console.error('Error removing OpenTelemetry:', error);
-            setSnackbarMessage(t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryOperationFailed', 'OpenTelemetry operation failed')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -253,7 +260,7 @@ export const useHostObservability = ({
             }, 5000);
         } catch (error) {
             console.error('Error deploying OpenTelemetry:', error);
-            setSnackbarMessage(String(error) || t('hostDetail.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -345,6 +352,11 @@ export const useHostObservability = ({
                 const eligibility = await doCheckOpenTelemetryEligibility(hostId);
                 setCanDeployOpenTelemetry(eligibility.has_permission || false);  // Show button if user has RBAC permission
                 setOpenTelemetryEligible(eligibility.eligible || false);  // Enable button only if eligible to deploy
+                setOpenTelemetryRefusal(eligibility.eligible ? null : {
+                    eligible: false,
+                    reason: eligibility.reason ?? null,
+                    detail: eligibility.reason ? null : (eligibility.error_message ?? null),
+                });
             } catch (error) {
                 console.log('Failed to check OpenTelemetry eligibility:', error);
                 setCanDeployOpenTelemetry(false);
@@ -372,6 +384,16 @@ export const useHostObservability = ({
                 const graylogHealth = await doCheckGraylogHealth();
                 setCanAttachGraylog(graylogHealth.healthy);
 
+                // Can this OS forward to Graylog at all (28.16 G8)?  An older
+                // server has no such endpoint: then every OS is assumed able.
+                const platformCheck = await doGetGraylogEligibility(hostId).catch(() => null);
+                setGraylogMechanisms(platformCheck?.mechanisms ?? null);
+                if (platformCheck && !platformCheck.eligible) {
+                    setGraylogRefusal({ eligible: false, reason: platformCheck.reason, detail: platformCheck.detail });
+                    setGraylogEligible(false);
+                    return;
+                }
+                setGraylogRefusal(host.is_agent_privileged ? null : { eligible: false, reason: 'not_privileged' });
                 // Check if agent is running in privileged mode
                 setGraylogEligible(host.is_agent_privileged || false);
             } catch {
@@ -399,6 +421,9 @@ export const useHostObservability = ({
         canAttachGraylog,
         graylogEligible,
         graylogAttachModalOpen,
+        openTelemetryRefusal,
+        graylogRefusal,
+        graylogMechanisms,
         fetchOpenTelemetryStatus,
         fetchGraylogAttachment,
         handleOpenTelemetryStart,

@@ -30,6 +30,7 @@ from backend.api.firewall_roles_helpers import (
     FirewallRoleUpdate,
     HostFirewallRoleCreate,
     HostFirewallRoleResponse,
+    check_firewall_roles_supported,
     get_host_firewall_ports,
     get_role_ports,
     queue_apply_firewall_roles,
@@ -44,6 +45,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
+from backend.services.platform_refusal import PlatformRefusal
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -674,6 +676,11 @@ def assign_firewall_role_to_host(
                 detail=_("Firewall role already assigned to this host"),
             )
 
+        # Refuse a host whose firewall has no port rules (macOS) BEFORE the
+        # assignment is stored: an assignment nothing enforces reads as
+        # protection the host does not have (ROADMAP 28.16 G6).
+        check_firewall_roles_supported(host)
+
         # Create the assignment
         new_assignment = models.HostFirewallRole(
             host_id=host_uuid,
@@ -708,8 +715,15 @@ def assign_firewall_role_to_host(
                 ip_address=request.client.host if request.client else None,
             )
 
-        # Queue message to apply firewall roles to the agent
-        queue_apply_firewall_roles(db_session, host)
+        # Queue message to apply firewall roles to the agent.  A refusal
+        # here (a plan that would do nothing) takes the assignment back out.
+        try:
+            queue_apply_firewall_roles(db_session, host)
+        except PlatformRefusal:
+            db_session.rollback()
+            db_session.delete(new_assignment)
+            db_session.commit()
+            raise
         db_session.commit()  # Commit the queued message
 
         return {
@@ -719,7 +733,7 @@ def assign_firewall_role_to_host(
             "created_at": new_assignment.created_at,
         }
 
-    except HTTPException:
+    except HTTPException:  # PlatformRefusal is one: a 409, not a 500
         raise
     except Exception as err:
         logger.exception(

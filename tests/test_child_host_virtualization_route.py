@@ -295,8 +295,10 @@ class TestCreateChildHostRequest:
         _, harness = await _create(session, ref, _request(memory="8G", cpus=4))
         details = harness.audit_calls[0][1]["details"]
         assert details["child_name"] == "vm1"
-        assert details["memory"] == "8G"
+        # Normalized by child_host_sizing (ROADMAP 28.32): 8G -> 8192 MiB.
+        assert details["memory_mb"] == 8192
         assert details["cpus"] == 4
+        assert details["disk_gb"] == 20
         assert details["container_name"] is None
 
     @pytest.mark.asyncio
@@ -307,8 +309,9 @@ class TestCreateChildHostRequest:
             _, harness = await _create(session, ref, request)
         details = harness.audit_calls[0][1]["details"]
         assert details["container_name"] == "c1"
-        # KVM-only sizing must not be reported for a container.
-        assert details["memory"] is None
+        # A container left without limits records none.
+        assert details["memory_mb"] is None
+        assert details["cpus"] is None
         assert details["vm_name"] is None
 
     @pytest.mark.asyncio
@@ -326,3 +329,68 @@ class TestCreateChildHostRequest:
                     "host-1", _request(), current_user="admin@invalid"
                 )
         assert harness2.plan_calls[0]["use_https"] is False
+
+
+class TestCreateChildHostSizing:
+    """ROADMAP 28.32: sizing is checked before the row exists, and kept on it."""
+
+    @pytest.mark.asyncio
+    async def test_the_configured_sizing_is_stored_on_the_child_row(self):
+        session, ref = _session_with(distribution=_distribution())
+        _, harness = await _create(
+            session, ref, _request(cpus=4, memory="4096M", disk_size="40G")
+        )
+        child = session.added[0]
+        assert (
+            child.configured_cpus,
+            child.configured_memory_mb,
+            child.configured_disk_gb,
+        ) == (4, 4096, 40)
+        params = harness.plan_calls[0]
+        assert (params["cpus"], params["memory"], params["disk_size"]) == (
+            4,
+            "4096M",
+            "40G",
+        )
+
+    @pytest.mark.asyncio
+    async def test_a_bad_value_is_a_422_with_nothing_inserted(self):
+        session, ref = _session_with(distribution=_distribution())
+        with pytest.raises(HTTPException) as exc:
+            await _create(session, ref, _request(memory="lots"))
+        assert exc.value.status_code == 422
+        assert not session.added
+        assert session.commits == 0
+
+    @pytest.mark.asyncio
+    async def test_vmm_now_carries_memory_and_disk(self):
+        session, ref = _session_with()
+        request = _request(
+            child_type="vmm",
+            distribution="openbsd-8.0",
+            memory="2G",
+            disk_size="30G",
+            root_password="r00t",
+        )
+        with patch(f"{MOD}._validate_platform_for_child_type"):
+            with patch(f"{MOD}.hash_password_for_os", return_value="$2b$x"):
+                _, harness = await _create(session, ref, request)
+        params = harness.plan_calls[0]
+        assert (params["cpus"], params["memory"], params["disk_size"]) == (
+            1,
+            "2048M",
+            "30G",
+        )
+
+    @pytest.mark.asyncio
+    async def test_wsl_sizing_is_refused_not_ignored(self):
+        session, ref = _session_with()
+        request = _request(
+            child_type="wsl", distribution="Ubuntu-24.04", vm_name=None, memory="4G"
+        )
+        with patch(f"{MOD}._validate_platform_for_child_type"):
+            with pytest.raises(HTTPException) as exc:
+                await _create(session, ref, request)
+        assert exc.value.status_code == 422
+        assert ".wslconfig" in str(exc.value.detail)
+        assert not session.added

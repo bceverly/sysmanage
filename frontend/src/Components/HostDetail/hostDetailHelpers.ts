@@ -291,9 +291,12 @@ export const isUbuntuHost = (
         platformRelease?.toLowerCase().includes('ubuntu'),
     );
 
-// True when the host platform supports child hosts (Windows WSL / Linux LXD).
+// True when the host's virtualization status is worth asking for: every
+// platform, so the server can also say why there is no hypervisor (macOS,
+// NetBSD: 28.16 G22).  WSL on Windows, LXD/KVM on Linux, vmm on OpenBSD and
+// bhyve on FreeBSD are offered; this used to leave out the BSDs entirely.
 export const supportsChildHosts = (platform: string | null | undefined): boolean =>
-    Boolean(platform?.includes('Windows') || platform?.includes('Linux'));
+    Boolean(platform);
 
 // Resolve a list from normalized API data, falling back to parsing a legacy
 // JSON string field on the host when the normalized list is empty.

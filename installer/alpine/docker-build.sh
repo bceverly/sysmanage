@@ -43,6 +43,8 @@ cp /workspace/installer/alpine/APKBUILD /home/builder/aports/sysutils/sysmanage/
 cp /workspace/installer/alpine/sysmanage.initd /home/builder/aports/sysutils/sysmanage/
 cp /workspace/installer/alpine/sysmanage.confd /home/builder/aports/sysutils/sysmanage/
 cp /workspace/installer/alpine/sysmanage.post-install /home/builder/aports/sysutils/sysmanage/
+cp /workspace/installer/alpine/sysmanage.pre-deinstall /home/builder/aports/sysutils/sysmanage/
+cp /workspace/installer/restart-helper/sysmanage-restart-helper.sh /home/builder/aports/sysutils/sysmanage/
 cp /workspace/installer/alpine/sysmanage-nginx.conf /home/builder/aports/sysutils/sysmanage/
 
 # Update version in APKBUILD

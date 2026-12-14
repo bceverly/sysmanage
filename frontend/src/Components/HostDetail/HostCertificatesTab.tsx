@@ -28,6 +28,8 @@ import { SysManageHost } from '../../Services/hosts';
 import { Certificate } from './hostDetailTypes';
 import { parseUTCTimestamp } from '../../utils/dateUtils';
 import { appLocale } from '../../utils/locale';
+import AbilityTooltip from '../AbilityTooltip';
+import { useHostAbility } from '../../hooks/useHostAbility';
 
 interface HostCertificatesTabProps {
     host: SysManageHost;
@@ -73,6 +75,9 @@ const HostCertificatesTab: React.FC<HostCertificatesTabProps> = ({
     getCertificatesColumnVisibilityModel,
 }) => {
     const { t } = useTranslation();
+    // ROADMAP 28.16 (G1): gated by the agent's capability report.
+    const collectCertAbility = useHostAbility(host, 'collect_certificates');
+    const deployCertAbility = useHostAbility(host, 'deploy_files');
 
     const certificateColumns: GridColDef[] = [
         {
@@ -283,6 +288,7 @@ const HostCertificatesTab: React.FC<HostCertificatesTabProps> = ({
                                             </ToggleButton>
                                         </ToggleButtonGroup>
                                         {canDeployCertificate && licenseModules.includes('secrets_engine') && (
+                                            <AbilityTooltip ability={deployCertAbility}>
                                             <Button
                                                 variant="outlined"
                                                 startIcon={<AddIcon />}
@@ -290,17 +296,19 @@ const HostCertificatesTab: React.FC<HostCertificatesTabProps> = ({
                                                     setAddCertificateDialogOpen(true);
                                                     loadAvailableCertificates();
                                                 }}
-                                                disabled={!host.active || !host.is_agent_privileged}
+                                                disabled={!host.active || !deployCertAbility.allowed}
                                                 sx={{ minWidth: 100, height: '36.5px' }}
                                             >
                                                 {t('hostDetail.addCertificate', 'Add')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
+                                        <AbilityTooltip ability={collectCertAbility}>
                                         <Button
                                             variant="outlined"
                                             startIcon={<RefreshIcon />}
                                             onClick={requestCertificatesCollection}
-                                            disabled={certificatesLoading || !host.active}
+                                            disabled={certificatesLoading || !host.active || !collectCertAbility.allowed}
                                             sx={{ minWidth: 120, height: '36.5px' }}
                                         >
                                             {certificatesLoading ?
@@ -308,6 +316,7 @@ const HostCertificatesTab: React.FC<HostCertificatesTabProps> = ({
                                                 t('hostDetail.collectCertificates', 'Collect')
                                             }
                                         </Button>
+                                        </AbilityTooltip>
                                     </Box>
                                 </Box>
 

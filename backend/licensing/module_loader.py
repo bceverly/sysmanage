@@ -9,6 +9,7 @@ Handles downloading, verification, caching, and dynamic loading
 of Pro+ Cython extension modules.
 """
 
+import glob
 import hashlib
 import importlib.util
 import os
@@ -64,6 +65,41 @@ def _extract_bundle_safely(bundle_path: str, dest_root: str, module_code: str) -
     return True
 
 
+def platform_key() -> str:
+    """The engine platform: ``platform.system()`` lowered, except that a musl
+    Linux (Alpine) is ``linux-musl`` -- a glibc engine cannot load there, and
+    the license server keeps the two apart (28.25)."""
+    system = platform.system().lower()
+    if system == "linux" and (
+        glob.glob("/lib/ld-musl-*") or not platform.libc_ver()[0]
+    ):
+        return "linux-musl"
+    return system
+
+
+# Processor names -> the engine build's (Pro+ build-modules.yml lays engines
+# out as <platform>/<architecture>/...).  ppc64 is big-endian POWER (OpenBSD
+# powerpc64), a different build from little-endian ppc64le.
+_ENGINE_ARCHS = {
+    "amd64": "x86_64",
+    "arm64": "aarch64",
+    "riscv": "riscv64",
+    "ppc64el": "ppc64le",
+    "powerpc64le": "ppc64le",
+    "powerpc64": "ppc64",
+}
+
+
+def engine_architecture(system: str) -> str:
+    """The engine architecture of this host.  On the BSDs ``uname -m`` is the
+    board (NetBSD evbarm, FreeBSD riscv / powerpc), so the processor
+    (``uname -p``: aarch64, riscv64, powerpc64le) decides there (28.25)."""
+    machine = platform.machine().lower()
+    if system in ("freebsd", "openbsd", "netbsd"):
+        machine = (platform.processor() or machine).lower()
+    return _ENGINE_ARCHS.get(machine, machine)
+
+
 class ModuleLoader(ModuleLoaderUpdatesMixin):
     """
     Loader for Pro+ Cython modules.
@@ -111,17 +147,8 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
 
     def _get_platform_info(self) -> Dict[str, str]:
         """Get current platform information."""
-        system = platform.system().lower()
-        machine = platform.machine().lower()
-
-        # Normalize architecture names
-        arch_map = {
-            "x86_64": "x86_64",
-            "amd64": "x86_64",
-            "aarch64": "aarch64",
-            "arm64": "aarch64",
-        }
-        architecture = arch_map.get(machine, machine)
+        system = platform_key()
+        architecture = engine_architecture(system)
 
         # Get Python version
         python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
@@ -591,7 +618,7 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
             # Pro+ i18n: give the module a request-language-aware translator
             # bound to its OWN bundled gettext catalog.  The plugin bundle ships
             # locales/<lang>/LC_MESSAGES/<code>.mo alongside the .so, so its
-            # strings localise per-request just like core strings.  Opt-in: a
+            # strings localize per-request just like core strings.  Opt-in: a
             # module exposes set_translator(fn) only if it has translatable
             # strings; engines without i18n are unaffected.
             self._inject_module_translator(module_code, module, file_path)

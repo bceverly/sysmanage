@@ -69,6 +69,11 @@ interface RepositoryOSFieldsProps {
  * repository" form.  Purely presentational: all field values and
  * setters are supplied by the parent so state ownership stays put.
  */
+// The settings' OS names (backend default_repositories.OS_PACKAGE_MANAGERS)
+// whose repositories are COPR projects, and those that use OBS.
+export const isCoprOs = (os: string): boolean => /Fedora|RHEL|CentOS|Rocky|Alma|Oracle/.test(os);
+export const isObsOs = (os: string): boolean => /SUSE|SLES/.test(os);
+
 const RepositoryOSFields: React.FC<RepositoryOSFieldsProps> = (props) => {
   const { t } = useTranslation();
   const { selectedOS, selectedPackageManager, constructedRepo, repositoryUrl, setRepositoryUrl } = props;
@@ -95,8 +100,9 @@ const RepositoryOSFields: React.FC<RepositoryOSFieldsProps> = (props) => {
         </Stack>
       )}
 
-      {/* CentOS/RHEL/Fedora COPR Fields */}
-      {(selectedOS.includes('Fedora') || selectedOS.includes('RHEL') || selectedOS.includes('CentOS')) && (
+      {/* COPR fields: Fedora and the whole RHEL family (Rocky, Alma and Oracle
+          were left to the manual URL field: 28.16 G26). */}
+      {isCoprOs(selectedOS) && (
         <Stack direction="row" spacing={2}>
           <TextField
             fullWidth
@@ -116,7 +122,7 @@ const RepositoryOSFields: React.FC<RepositoryOSFieldsProps> = (props) => {
       )}
 
       {/* SUSE OBS Fields */}
-      {(selectedOS.includes('SUSE') || selectedOS.includes('openSUSE')) && (
+      {isObsOs(selectedOS) && (
         <Stack spacing={2}>
           <TextField
             fullWidth
@@ -257,7 +263,7 @@ const RepositoryOSFields: React.FC<RepositoryOSFieldsProps> = (props) => {
       )}
 
       {/* Fallback: Manual repository URL entry for unsupported OS */}
-      {selectedPackageManager && !/Ubuntu|Debian|Fedora|RHEL|CentOS|SUSE|openSUSE|macOS|Darwin|FreeBSD|NetBSD|Windows/.test(selectedOS) && (
+      {selectedPackageManager && !/Ubuntu|Debian|Fedora|RHEL|CentOS|Rocky|Alma|Oracle|SUSE|SLES|macOS|Darwin|FreeBSD|NetBSD|Windows/.test(selectedOS) && (
         <TextField
           fullWidth
           label={t('hostDefaults.repositoryUrl', 'Repository URL / PPA')}

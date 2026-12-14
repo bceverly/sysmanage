@@ -16,78 +16,82 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence.models import Host
+from backend.services import os_family
 
-# The (os_name, os_version) <-> (platform, platform_release) convention lives
-# HERE and nowhere else.  An agent reports a DISTRIBUTION ("Ubuntu", "26.04")
-# while the host record stores a PLATFORM ("Linux") plus a platform_release
-# that already contains the distro name ("Ubuntu 26.04").  Comparing those
-# field-for-field is the bug that made every Linux host re-send its entire
-# ~89k package catalog forever: handle_packages_batch_start rejected the batch
-# with os_mismatch, so the catalog never landed, so the "no rows for this OS"
-# check re-requested it on the next OS update, indefinitely.  FreeBSD hid it,
-# because there the distribution and the platform are both "FreeBSD".
+# The (os_name, os_version) <-> host convention lives HERE and nowhere else.
+# An agent reports a DISTRIBUTION ("Ubuntu" / "26.04", "Rocky Linux" / "9.5":
+# the unstripped os-release NAME and VERSION_ID) or, off Linux, its platform
+# ("FreeBSD" / "14.2-RELEASE-p1").  The host record stores a PLATFORM ("Linux")
+# plus a platform_release that spells the distro differently ("Rocky 9.5",
+# "Red Hat Enterprise 9.4").  Comparing those field-for-field is the bug that
+# made every Linux host re-send its entire ~89k package catalog forever:
+# handle_packages_batch_start rejected the batch with os_mismatch, so the
+# catalog never landed, so it was re-requested on the next OS update,
+# indefinitely.  A substring table of distro names then fixed Ubuntu only
+# (ROADMAP 28.16 G2: Debian, Fedora, RHEL, Rocky, Oracle, Amazon, Alpine and
+# Arch were still refused), so both sides now go through the one OS resolver.
+
+# Kept for callers and tests that list the distros by their display name.
 LINUX_DISTROS = [
     "Ubuntu",
+    "Debian GNU/Linux",
     "CentOS Stream",
-    "Fedora",
-    "RHEL",
-    "Rocky",
+    "Fedora Linux",
+    "Red Hat Enterprise Linux",
+    "Rocky Linux",
     "AlmaLinux",
+    "Oracle Linux Server",
+    "Amazon Linux",
     "openSUSE Leap",
     "openSUSE Tumbleweed",
     "SLES",
+    "Alpine Linux",
+    "Arch Linux",
 ]
 
 # BSD variants: platform matches os_name, platform_release contains version only
 BSD_VARIANTS = ["FreeBSD", "NetBSD", "OpenBSD"]
 
 
-def _matches_linux(platform: str, release: str, os_name: str, os_version: str) -> bool:
-    """Linux distros, which the host record spells in two different shapes.
+def claimed_identity(os_name: str, os_version: str) -> os_family.OsIdentity:
+    """The OS an agent's catalog report names, through the shared resolver."""
+    return os_family.from_name(os_name, os_version)
 
-    Canonical: platform "Linux" with the distro name inside platform_release
-    ("Ubuntu 26.04").  Tolerated: some rows carry the distro as the platform
-    itself ("Ubuntu" / "22.04").
 
-    Accepting both is deliberate.  A false REJECT is the expensive direction --
-    the catalog never lands and the server re-requests it for ever -- while this
-    still rejects a genuine cross-OS report, because a Fedora agent matches
-    neither shape of an Ubuntu host row.
-    """
-    if platform == "Linux":
-        return release.startswith(f"{os_name} {os_version}")
-    return platform == os_name and release.startswith(os_version)
+def _version_matches(
+    host_os: os_family.OsIdentity, claim: os_family.OsIdentity, release: str, raw: str
+) -> bool:
+    """Same release?  macOS and Arch (rolling) are matched on the OS alone."""
+    if host_os.family in (os_family.MACOS, os_family.ARCH) or not raw:
+        return True
+    if host_os.version and claim.version:
+        return host_os.version.startswith(claim.version)
+    return release.startswith(raw) or f" {raw}" in release
 
 
 def host_matches_os(host: Host, os_name: str, os_version: str) -> bool:
     """Does ``host`` actually run the OS an agent claims to report packages for?
 
-    The in-Python counterpart of :func:`find_hosts_for_os`, which expresses the
-    same convention as SQL filters.  Both read the module constants above so a
-    new distro cannot be added to one and forgotten in the other.
-
     Deliberately permissive when the host's OS is not yet known: a host that has
     registered but not yet reported platform details must not have its packages
-    rejected, because that failure mode is silent and self-perpetuating.
+    rejected, because that failure mode is silent and self-perpetuating.  The
+    same goes for a host whose OS the resolver does not recognize.
     """
     platform = (host.platform or "").strip()
     release = (host.platform_release or "").strip()
     if not platform or not release:
         return True  # unknown OS on the host record: nothing to contradict
 
-    if os_name in LINUX_DISTROS:
-        return _matches_linux(platform, release, os_name, os_version)
-
-    if os_name == "macOS":
-        # platform_release is a marketing name + version ("Sequoia 15.6"), which
-        # the agent does not send, so the platform alone is the check.
-        return platform == "macOS"
-
-    if os_name in BSD_VARIANTS or os_name == "Windows":
-        expected = os_name if os_name in BSD_VARIANTS else "Windows"
-        return platform == expected and release.startswith(os_version)
-
-    return platform == os_name and release.startswith(os_version)
+    host_os = os_family.os_family(host)
+    claim = claimed_identity(os_name, os_version)
+    if os_family.UNKNOWN in (claim.family, host_os.family):
+        # Neither side is recognizable: the legacy shapes, compared as strings.
+        if platform == "Linux":
+            return release.startswith(f"{os_name} {os_version}")
+        return platform == os_name and release.startswith(os_version)
+    if (host_os.family, host_os.distro) != (claim.family, claim.distro):
+        return False
+    return _version_matches(host_os, claim, release, (os_version or "").strip())
 
 
 def find_hosts_for_os(db: Session, os_name: str, os_version: str) -> List[Host]:
@@ -96,52 +100,29 @@ def find_hosts_for_os(db: Session, os_name: str, os_version: str) -> List[Host]:
 
     Args:
         db: Database session
-        os_name: Operating system name (e.g., "Ubuntu", "FreeBSD", "Windows")
+        os_name: Operating system name as the agent reports it (e.g. "Ubuntu",
+            "Rocky Linux", "FreeBSD", "Windows")
         os_version: Operating system version (e.g., "24.04", "14.3", "11")
 
     Returns:
         List of matching hosts
 
-    Note:
-        - platform_release contains "Distribution Version" (e.g., "Ubuntu 24.04")
-        - platform_version contains kernel version info
+    The platform narrows the query in SQL; the distro and version are then
+    matched by :func:`host_matches_os`, so the two can never disagree.
     """
-    base_query = db.query(Host).filter(
+    claim = claimed_identity(os_name, os_version)
+    query = db.query(Host).filter(
         Host.active.is_(True),
         Host.approval_status == "approved",
     )
-
-    linux_distros = LINUX_DISTROS
-    bsd_variants = BSD_VARIANTS
-
-    if os_name in linux_distros:
-        # Linux distributions: platform is "Linux", platform_release is "DistroName Version"
-        hosts = base_query.filter(
-            Host.platform == "Linux",
-            Host.platform_release.like(f"{os_name} {os_version}%"),
-        ).all()
-
-    elif os_name == "macOS":
-        # macOS: platform is "macOS", platform_release contains version name like "Sequoia 15.6"
-        hosts = base_query.filter(
-            Host.platform == "macOS",
-        ).all()
-
-    elif os_name in bsd_variants or os_name == "Windows":
-        # BSD and Windows: platform matches os_name, platform_release contains version
-        hosts = base_query.filter(
-            Host.platform == os_name if os_name in bsd_variants else "Windows",
-            Host.platform_release.like(f"{os_version}%"),
-        ).all()
-
-    else:
-        # Fallback: try direct matching on platform_release
-        hosts = base_query.filter(
-            Host.platform == os_name,
-            Host.platform_release.like(f"{os_version}%"),
-        ).all()
-
-    return hosts
+    query = query.filter(Host.platform == ("Linux" if claim.is_linux else os_name))
+    return [
+        host
+        for host in query.all()
+        if host.platform
+        and host.platform_release
+        and host_matches_os(host, os_name, os_version)
+    ]
 
 
 def score_host(host: Host) -> int:

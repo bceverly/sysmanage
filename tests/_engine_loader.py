@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import glob
 import platform
 import sys
 import sysconfig
@@ -70,6 +71,8 @@ def _plat_arch_py() -> tuple[str, str, str]:
     or nothing matches on Apple Silicon.
     """
     plat = platform.system().lower()  # darwin / linux / freebsd / ...
+    if plat == "linux" and (glob.glob("/lib/ld-musl-*") or not platform.libc_ver()[0]):
+        plat = "linux-musl"  # Alpine: the build's own key for musl engines
     machine = platform.machine().lower()
     arch = {"arm64": "aarch64", "amd64": "x86_64"}.get(machine, machine)
     py = f"{sys.version_info.major}.{sys.version_info.minor}"

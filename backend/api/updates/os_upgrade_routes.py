@@ -18,7 +18,9 @@ from backend.api.child_host_utils import load_user_on_main
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services import release_upgrade_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
+from backend.services.release_upgrade_methods import version_from_row
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -167,6 +169,40 @@ def get_os_upgrades_summary(dependencies=Depends(JWTBearer())):
         raise HTTPException(status_code=500, detail=error_internal_server()) from e
 
 
+def _start_with_agent_method(session, host, upgrades, user_id) -> Optional[dict]:
+    """Start the upgrade through ``os_release_upgrade`` when the host's agent
+    reports its method (release_upgrade_service); None for an older agent."""
+    if not release_upgrade_service.reports_method(host):
+        return None
+    target = next(
+        (
+            version
+            for version in (
+                version_from_row(update.available_version) for update in upgrades
+            )
+            if version
+        ),
+        None,
+    )
+    try:
+        job = release_upgrade_service.start(session, host, target, user_id=user_id)
+    except release_upgrade_service.ReleaseUpgradeError as error:
+        return {
+            "host_id": str(host.id),
+            "status": "error",
+            "message": _("This host cannot take a release upgrade (%s)") % error.code,
+        }
+    session.commit()
+    return {
+        "host_id": str(host.id),
+        "status": "success",
+        "message": _("OS upgrade command queued for host"),
+        "upgrades_count": len(upgrades),
+        "requires_reboot": True,
+        "job": job,
+    }
+
+
 @router.post("/execute-os-upgrades")
 def execute_os_upgrades(  # NOSONAR
     request: UpdateExecutionRequest,
@@ -284,6 +320,16 @@ def execute_os_upgrades(  # NOSONAR
                             "message": _("No OS upgrades available for this host"),
                         }
                     )
+                    continue
+
+                # 28.16 G24: an agent that reports its release-upgrade
+                # method runs os_release_upgrade (the per-OS methods, with a
+                # job and its result); older agents keep apply_updates.
+                started = _start_with_agent_method(
+                    session, host, available_upgrades, user.id
+                )
+                if started is not None:
+                    results.append(started)
                     continue
 
                 # Build the apply_updates command message and enqueue it on

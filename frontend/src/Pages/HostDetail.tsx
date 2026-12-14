@@ -59,6 +59,7 @@ import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import RebootRequiredNotice from '../Components/RebootRequiredNotice';
 import { useHostTabNavigation } from '../Components/HostDetail/useHostTabNavigation';
 import { useCertificateGrid } from '../Components/HostDetail/useCertificateGrid';
+import { isUbuntuFamily } from '../utils/osFamily';
 
 // Large page component that coordinates host details, hardware info, software, virtualization, and multiple interactive features
 
@@ -76,55 +77,25 @@ const HostDetail = () => { // NOSONAR
     const [licenseModules, setLicenseModules] = useState<string[]>([]);
     const [licenseFeatures, setLicenseFeatures] = useState<string[]>([]);
 
-    // Check if OS supports third-party repositories
-    const supportsThirdPartyRepos = useCallback(() => {
-        if (!host?.platform_release && !host?.platform) return false;
-        const platform = host.platform || '';
-        const platformRelease = host.platform_release || '';
-        // OpenBSD explicitly does not support third-party repositories by design
-        if (platform.includes('OpenBSD') || platformRelease.includes('OpenBSD')) return false;
-        return platform.includes('Ubuntu') ||
-               platform.includes('Debian') ||
-               platform.includes('Fedora') ||
-               platform.includes('RHEL') ||
-               platform.includes('CentOS') ||
-               platform.includes('SUSE') ||
-               platform.includes('openSUSE') ||
-               platform.includes('macOS') ||
-               platform.includes('Darwin') ||
-               platform.includes('FreeBSD') ||
-               platform.includes('NetBSD') ||
-               platform.includes('Windows') ||
-               platformRelease.includes('Ubuntu') ||
-               platformRelease.includes('Debian') ||
-               platformRelease.includes('Fedora') ||
-               platformRelease.includes('RHEL') ||
-               platformRelease.includes('CentOS') ||
-               platformRelease.includes('SUSE') ||
-               platformRelease.includes('openSUSE');
-    }, [host]);
-
     // Check if host supports child hosts (virtualization).
     // Child host management is a Professional+ feature, gated by the
     // ``container_engine`` license module -- without it the tab and its
     // panel must not render in OSS builds.
     const supportsChildHosts = useCallback(() => {
         if (!host?.platform) return false;
-        if (!licenseModules.includes('container_engine')) return false;
+        // Child hosts are Professional+: containers and WSL through
+        // ``container_engine``, KVM / vmm / bhyve through
+        // ``virtualization_engine`` (KVM no longer needs container_engine).
+        if (!licenseModules.includes('container_engine') && !licenseModules.includes('virtualization_engine')) return false;
         // Child hosts (VMs, containers, WSL instances) cannot have their own child hosts
         if (host.parent_host_id) return false;
-        const platform = host.platform || '';
-        // Windows hosts support WSL, Linux hosts support LXD/KVM, OpenBSD hosts support VMM, FreeBSD hosts support bhyve
-        return platform.includes('Windows') || platform.includes('Linux') || platform.includes('OpenBSD') || platform.includes('FreeBSD');
+        // Every platform gets the tab (28.16 G22): where there is no
+        // supported hypervisor (macOS, NetBSD) the tab says so.
+        return true;
     }, [host, licenseModules]);
 
     // Check if host is running Ubuntu (for Ubuntu Pro feature)
-    const isUbuntu = useCallback(() => {
-        if (!host?.platform && !host?.platform_release) return false;
-        const platform = (host.platform || '').toLowerCase();
-        const platformRelease = (host.platform_release || '').toLowerCase();
-        return platform.includes('ubuntu') || platformRelease.includes('ubuntu');
-    }, [host]);
+    const isUbuntu = useCallback(() => isUbuntuFamily(host), [host]);
 
 
     const [currentTab, setCurrentTab] = useState<number>(0);
@@ -289,7 +260,9 @@ const HostDetail = () => { // NOSONAR
             { id: 'backup', icon: <BackupIcon />, label: t('backups.card.title', 'Backup') },
             { id: 'software', icon: <AppsIcon />, label: t('hostDetail.softwareTab', 'Software') },
             { id: 'software-changes', icon: <HistoryIcon />, label: t('hostDetail.softwareChangesTab', 'Software Changes') },
-            ...(supportsThirdPartyRepos() ? [{ id: 'third-party-repos', icon: <SourceIcon />, label: t('hostDetail.thirdPartyReposTab', 'Third-Party Repositories') }] : []),
+            // Always shown (28.16 G11): where the OS has no repositories, or the
+            // agent cannot manage them, the tab says why.
+            ...(host ? [{ id: 'third-party-repos', icon: <SourceIcon />, label: t('hostDetail.thirdPartyReposTab', 'Third-Party Repositories') }] : []),
             { id: 'access', icon: <SecurityIcon />, label: t('hostDetail.accessTab', 'Access') },
             { id: 'security', icon: <ShieldIcon />, label: t('hostDetail.securityTab', 'Security') },
             // Compliance is an Enterprise capability: the ``compliance_engine``
@@ -308,7 +281,7 @@ const HostDetail = () => { // NOSONAR
         ];
 
         return tabs;
-    }, [visiblePluginTabs, supportsThirdPartyRepos, supportsChildHosts, isUbuntu, ubuntuProInfo, licenseModules, licenseFeatures, host, t]);
+    }, [visiblePluginTabs, supportsChildHosts, isUbuntu, ubuntuProInfo, licenseModules, licenseFeatures, host, t]);
 
     // Get tab ID for current numeric index
     const currentTabId = tabDefinitions[currentTab]?.id || 'info';
@@ -442,6 +415,8 @@ const HostDetail = () => { // NOSONAR
         canAttachGraylog,
         graylogEligible,
         graylogAttachModalOpen,
+        openTelemetryRefusal,
+        graylogRefusal,
         handleOpenTelemetryStart,
         handleOpenTelemetryStop,
         handleOpenTelemetryRestart,
@@ -702,6 +677,8 @@ const HostDetail = () => { // NOSONAR
                     getWslEmptyMessage={getWslEmptyMessage}
                     graylogAttached={graylogAttached}
                     graylogEligible={graylogEligible}
+                    graylogRefusal={graylogRefusal}
+                    openTelemetryRefusal={openTelemetryRefusal}
                     graylogLoading={graylogLoading}
                     graylogMechanism={graylogMechanism}
                     graylogPort={graylogPort}
@@ -953,6 +930,7 @@ const HostDetail = () => { // NOSONAR
             />
 
             <CreateChildHostDialog
+                hostId={hostId}
                 createChildHostOpen={createChildHostOpen}
                 createChildHostLoading={createChildHostLoading}
                 childHostFormData={childHostFormData}

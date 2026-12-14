@@ -127,7 +127,7 @@
     "completedAt": "Afgerond",
     "confirmDelete": "Bevestig: Pakket en ISO-bestand verwijderen?",
     "copied": "Commando gekopieerd naar klembord",
-    "copy": "Kopiéren naar klembord",
+    "copy": "Kopiëren naar klembord",
     "copyError": "Kon het klembord niet benaderen",
     "createdAt": "Gemaakt",
     "delete": "Verwijderen",
@@ -504,7 +504,7 @@
     "confirm": "Bevestigen",
     "confirmAction": "Actie bevestigen",
     "copied": "Gekopieerd",
-    "copy": "Kopiéren",
+    "copy": "Kopiëren",
     "create": "Maken",
     "delete": "Verwijderen",
     "disabled": "Uitgeschakeld",
@@ -773,7 +773,18 @@
     "secretSetHelp": "Een wachtwoord is opgeslagen in OpenBAO. Typ een nieuw wachtwoord om het te vervangen.",
     "secretUnset": "Niet ingesteld",
     "secretUnsetHelp": "Veilig opgeslagen in OpenBAO, niet in de database.",
-    "title": "Configuratie"
+    "title": "Configuratie",
+    "group": {
+      "geolocation": "Geolocatie"
+    },
+    "field": {
+      "geoLookupEnabled": "Locaties van hosts opzoeken in de lokale GeoLite2-database",
+      "geoLookupIpapi": "ipapi.co raadplegen als de lokale database geen antwoord heeft"
+    },
+    "help": {
+      "geoLookupEnabled": "De database wordt op deze server gelezen; geen enkel hostadres verlaat de server.",
+      "geoLookupIpapi": "Privacy: als dit aan staat, wordt het publieke IP-adres van elke host die de lokale database niet kan plaatsen naar ipapi.co gestuurd, een dienst van derden. Standaard uit."
+    }
   },
   "connection": {
     "networkError": "Netwerkfout: Kan de server niet bereiken",
@@ -1067,6 +1078,44 @@
     "udp": "UDP",
     "updateSuccess": "Succesvol bijgewerkt"
   },
+  "firstBoot": {
+    "button": "Gebruiken in uw images",
+    "title": "Gebruiken in uw images",
+    "intro": "Plak een van deze in de images waarmee u uitrolt. Elke nieuwe machine installeert de agent bij de eerste keer opstarten en schrijft zich in bij deze server, zonder handmatige stappen.",
+    "secretWarning": "De snippets bevatten een geheim: iedereen die ze heeft, kan een machine aan deze server koppelen. Houd ze buiten openbare images, versiebeheer en tickets.",
+    "shortLivedHint": "Gebruik voor images bij voorkeur een token dat snel verloopt of een beperkt aantal keren bruikbaar is, en trek het in wanneer de image buiten gebruik wordt gesteld.",
+    "serverUrl": "Serveradres",
+    "serverUrlHelp": "Het adres waarmee agents verbinding maken (dezelfde origin als deze console).",
+    "newToken": "Een nieuw inschrijvingstoken genereren",
+    "pasteToken": "Een inschrijvingstoken gebruiken dat ik al heb",
+    "token": "Inschrijvingstoken",
+    "tokenLabel": "Tokenlabel",
+    "tokenLabelDefault": "Inschrijving via image",
+    "expires": "Verloopt",
+    "expires1": "1 dag",
+    "expires7": "7 dagen",
+    "expires30": "30 dagen",
+    "expires90": "90 dagen",
+    "expiresNever": "Nooit",
+    "maxUses": "Max. aantal keer gebruiken",
+    "maxUsesHelp": "Leeg betekent onbeperkt",
+    "noTokenInfo": "Deze server is single-tenant, dus er is geen inschrijvingstoken: nieuwe hosts verschijnen op de pagina Hosts en wachten op goedkeuring, zoals elke nieuwe agent.",
+    "registrationKey": "Registratiesleutel (optioneel)",
+    "registrationKeyHelp": "Een registratiesleutel met automatische goedkeuring laat nieuwe hosts direct toe.",
+    "tokenShownOnce": "Het nieuwe inschrijvingstoken, alleen nu getoond (het staat al in de snippets):",
+    "waitsForApproval": "Deze snippets bevatten geen referentie: hosts die ze gebruiken, wachten op goedkeuring op de pagina Hosts.",
+    "generate": "Snippets genereren",
+    "loadError": "Kan de snippetinstellingen niet laden.",
+    "generateError": "Kan de snippets niet genereren.",
+    "tabsLabel": "Snippets voor de eerste opstart",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "Shellscript (BSD, macOS, kickstart)",
+    "helpLinux": "Gebruikersgegevens voor elke cloud-init-image: het detecteert de distributie, installeert de agent uit de bijbehorende repository en start hem.",
+    "helpWindows": "Eenmaal uitvoeren als beheerder, bijvoorbeeld vanuit SetupComplete.cmd of een FirstLogonCommands-item in unattend.xml. Het controleert de SHA-256 van het installatieprogramma voordat het dit installeert.",
+    "helpShell": "Eenmaal uitvoeren als root, bijvoorbeeld vanuit een %post-sectie van kickstart of preseed, een BSD-installatiehook of een macOS-uitroltool.",
+    "copyFailed": "Kopiëren mislukt; selecteer de tekst en kopieer deze handmatig."
+  },
   "forgotPassword": {
     "checkEmail": "Als er een account bestaat met dat e-mailadres, is er een wachtwoord resetlink verzonden. Controleer uw e-mail en volg de instructies om uw wachtwoord te resetten.",
     "description": "Voer uw e-mailadres in en we sturen u een link om uw wachtwoord te resetten.",
@@ -1219,7 +1268,8 @@
     "username": "Gebruikersnaam",
     "usernameHelp": "Letters, cijfers, underscores en streepjes toegestaan",
     "usernameRequired": "Gebruikersnaam is vereist",
-    "windowsDescription": "Maak een nieuw lokaal gebruikersaccount aan op deze Windows-host."
+    "windowsDescription": "Maak een nieuw lokaal gebruikersaccount aan op deze Windows-host.",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "Volledig",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "Beschikbaar zodra het hulpprogramma is geïnstalleerd",
     "reasonOutdatedNamedTool": "Vereist een nieuwere {{tool}} dan deze host heeft",
     "reasonToolOutdated": "Een vereist hulpprogramma op deze host is te oud",
-    "reasonMissingNfsClient": "De NFS-client is niet geïnstalleerd op deze host (\"Uitrusten voor back-up\" installeert hem)"
+    "privilegeNone": "Geen roottoegang: geprivilegieerde acties zijn niet beschikbaar",
+    "privilegeRoot": "Draait als root",
+    "privilegeSudo": "Draait zonder rechten en verhoogt ze via {{tool}}",
+    "reasonNotAdvertised": "De agent op deze host biedt deze actie niet aan",
+    "reasonNotPrivileged": "De agent heeft geen roottoegang op deze host (hij draait zonder rechten en kan sudo of doas niet gebruiken)",
+    "reasonEnginePlan": "Draait alleen als SysManage-uitrolplan, niet als rechtstreekse agentopdracht",
+    "reasonSandboxed": "De agent draait in een sandbox (strikte snap of Flatpak) die geen geprivilegieerd werk kan doen",
+    "reasonRollingRelease": "Een rolling release: er is geen nieuwere release om naar te upgraden",
+    "reasonNoInPlaceUpgrade": "Deze release heeft geen in-place upgrade naar een nieuwere",
+    "reasonNeedsVolumeOwner": "Vereist het wachtwoord van een volume-eigenaar (Apple Silicon), dat de agent niet heeft",
+    "reasonWindowsServer": "Windows Server krijgt geen functie-updates; een in-place upgrade vereist het installatiemedium"
   },
   "hostDefaults": {
     "addNewPackageManager": "Nieuwe Ingeschakelde Pakketbeheerder Toevoegen",
@@ -1592,7 +1652,8 @@
       "stageError": "Kan de afbeelding niet voorbereiden",
       "stageSuccess": "Staging van afbeelding aanvraag",
       "stagedImage": "Gevoorbereide Afbeelding",
-      "title": "Afbeeldingsmodus"
+      "title": "Afbeeldingsmodus",
+      "noPackages": "Deze host draait een besturingssysteem in imagemodus: wijzig het image om pakketten toe te voegen of te verwijderen"
     },
     "imageModeTab": "Afbeeldingsmodus",
     "inactiveInterfaces": "Inactief",
@@ -1842,7 +1903,36 @@
       "title": "Agent verloren tijdens zijn eigen upgrade"
     },
     "noSwap": "Geen",
-    "swap": "Uitwisselingsruimte"
+    "swap": "Uitwisselingsruimte",
+    "childUpdateFromOwnPage": "Werk de agent van deze virtuele machine bij via de eigen hostpagina",
+    "noHypervisorSupport": "SysManage ondersteunt op dit besturingssysteem nog geen hypervisor en kan dus geen onderliggende hosts draaien.",
+    "virtualizationUnknownPlatform": "Het besturingssysteem van deze host is nog niet bekend, dus de hypervisors kunnen niet worden aangeboden.",
+    "childHostSizingCpusWhole": "Het aantal vCPU's moet een geheel getal zijn",
+    "childHostSizingCpusRange": "Het aantal vCPU's moet tussen {{min}} en {{max}} liggen",
+    "childHostSizingCpusOvercommit": "Meer vCPU's dan de bovenliggende host heeft ({{cpus}}): de processors worden overboekt",
+    "childHostSizingMemoryRange": "Het geheugen moet tussen {{min}} GiB en {{max}} GiB liggen",
+    "childHostSizingMemoryOvercommit": "Meer geheugen dan de bovenliggende host heeft ({{memory}} GiB): het geheugen wordt overboekt",
+    "childHostSizingDiskRange": "De schijfgrootte moet een geheel aantal GiB tussen {{min}} en {{max}} zijn",
+    "childHostSizingDiskTooBig": "Groter dan de vrije ruimte die de bovenliggende host meldt ({{free}} GiB op {{path}})",
+    "childHostSizingCpusShort": "Virtuele CPU's: {{cpus}}",
+    "childHostSizingMemoryShort": "Geheugen: {{memory}} GiB",
+    "childHostSizingDiskShort": "Schijf: {{disk}} GiB",
+    "childHostSizingWslNote": "WSL-distributies delen één virtuele machine. De processors en het geheugen daarvan worden voor de hele bovenliggende host (per Windows-gebruiker) ingesteld in .wslconfig, en virtuele WSL-schijven groeien naar behoefte, dus ze kunnen hier niet per distributie worden ingesteld.",
+    "childHostSizingNoLimit": "Laat leeg voor geen limiet.",
+    "childHostSizingHostCpus": "Bovenliggende host: {{cpus}} logische CPU's.",
+    "childHostSizingHostCpusUnknown": "De bovenliggende host heeft het aantal CPU's niet gemeld.",
+    "childHostSizingHostMemory": "Bovenliggende host: {{memory}} GiB.",
+    "childHostSizingHostMemoryUnknown": "De bovenliggende host heeft het geheugen niet gemeld.",
+    "childHostSizingHostDiskUnknown": "Deze hypervisor bewaart zijn schijven op een configureerbare locatie, dus de grootte wordt niet aan de vrije ruimte getoetst.",
+    "childHostSizingHostDisk": "Vrij op de bovenliggende host: {{free}} GiB op {{path}}.",
+    "childHostSizingHostDiskNotReported": "De bovenliggende host heeft geen vrije ruimte voor {{path}} gemeld, dus de grootte wordt daar niet aan getoetst.",
+    "childHostSizingLxdPool": "Vereist een opslagpool die quota kan afdwingen (zfs, btrfs, lvm of ceph).",
+    "childHostSizingTitle": "Bronnen",
+    "childHostSizingCpusLabel": "Virtuele CPU's",
+    "childHostSizingVmmOneCpu": "OpenBSD vmm geeft elke virtuele machine één vCPU.",
+    "childHostSizingMemoryLabel": "Geheugen (GiB)",
+    "childHostSizingDiskLabel": "Schijf (GiB)",
+    "childHostResources": "Bronnen"
   },
   "hostGroup": {
     "add": "Toevoegen",
@@ -1857,14 +1947,14 @@
     "description": "Beschrijving",
     "descriptionHelp": "Optionele beschrijving voor de groep",
     "gid": "Groeps-ID (GID)",
-    "gidHelp": "Leeg laten voor automatische toewijzing. Moet >= 1000 zijn indien opgegeven.",
     "groupName": "Groepsnaam",
     "groupNameHelp": "Letters, cijfers, underscores en streepjes toegestaan",
     "groupNameRequired": "Groepsnaam is vereist",
-    "invalidGid": "GID moet een getal >= 1000 zijn",
     "invalidGroupName": "Groepsnaam moet beginnen met een letter en mag alleen letters, cijfers, underscores en streepjes bevatten",
     "unixDescription": "Maak een nieuwe groep aan op deze host.",
-    "windowsDescription": "Maak een nieuwe lokale groep aan op deze Windows-host."
+    "windowsDescription": "Maak een nieuwe lokale groep aan op deze Windows-host.",
+    "gidHelpMin": "Leeg laten voor automatische toewijzing. Indien opgegeven, moet deze >= {{min}} zijn.",
+    "invalidGidMin": "GID moet een getal >= {{min}} zijn"
   },
   "hosts": {
     "actionGroupDeploy": "Uitrollen",
@@ -2030,7 +2120,9 @@
       "noneTip": "De agent van deze host verbindt zonder het post-quantumkanaal: de agent is te oud, of de cryptobibliotheek heeft geen ML-KEM of ML-DSA. Als het kanaal vereist is, krijgt hij alleen de agentupdate.",
       "unknown": "Onbekend",
       "unknownTip": "Niet verbonden sinds deze server is bijgewerkt."
-    }
+    },
+    "bulkPartialFailure": "Verzonden naar {{sent}} host(s). Niet verzonden:\n{{hosts}}",
+    "repairFailed": "Het herstel van de pakketbeheerder kon niet worden aangevraagd."
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "Geselecteerde OS-upgrades uitvoeren",
     "filters": {
       "allTypes": "Alle OS-typen",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "Geen OS-upgrades komen overeen met het huidige filter",
@@ -2696,15 +2789,18 @@
     },
     "title": "Besturingssysteem-upgrades",
     "types": {
+      "alpine": "Alpine release-upgrade",
       "fedora": "Fedora versie-upgrade",
       "freebsd": "FreeBSD versie-upgrade",
       "generic": "OS-upgrade",
       "macos": "macOS versie-upgrade",
+      "netbsd": "NetBSD systeem-upgrade",
       "openbsd": "OpenBSD systeem-upgrade",
       "opensuse": "openSUSE distributie-upgrade",
       "ubuntu": "Ubuntu release-upgrade",
       "windows": "Windows functie-update"
-    }
+    },
+    "submitFailed": "De upgrades konden niet worden verzonden"
   },
   "packageProfiles": {
     "add": "Nalevingsprofiel toevoegen",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "Repository-URL",
     "windowsUrlHelp": "bijv. https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "OBS-repository-URL"
+    "obsRepoUrl": "OBS-repository-URL",
+    "noneOnOpenBsd": "OpenBSD heeft geen repository's van derden: pakketten komen alleen uit de eigen set van de release, en de mirror wordt ingesteld met installurl",
+    "notYetOnOs": "SysManage kan op dit besturingssysteem nog geen repository's van derden beheren",
+    "unavailable": "Repository's van derden zijn niet beschikbaar op deze host: {{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SUSE)"
+      "zypper": "Zypper (openSUSE/SUSE)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "Volgende",
     "noMatchingUpdates": "Geen updates komen overeen met de huidige filters",
@@ -3868,7 +3971,8 @@
       "what": "Terwijl het upgradet, stopt de server, migreert zijn databases en start opnieuw. Deze console verliest even zijn verbinding en herconnecteert zelf.",
       "selected_one": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} host.",
       "selected_other": "De SysManage-server zelf is een van de geselecteerde updates, op {{count}} hosts."
-    }
+    },
+    "submitFailed": "De updates konden niet worden verzonden"
   },
   "upgradeProfiles": {
     "add": "Profiel toevoegen",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "Besloten door",
       "empty": "Er zijn geen apparaten als bekend gemarkeerd.",
+      "hostname": "Hostnaam",
+      "ipAddress": "IP-adres",
       "revokedBy": "Ingetrokken door {{who}}: {{why}}",
       "showRevoked": "Ingetrokken beslissingen weergeven"
     },
@@ -4727,7 +4833,7 @@
       "excluded": "Bekend en in orde",
       "managed": "Beheerd",
       "unmanaged": "Onbeheerd",
-      "sweeps": "Sweep (netwerkscanningsactie)"
+      "sweeps": "Netwerkverkenningen"
     },
     "title": "Netwerkdetectie",
     "unavailable": {
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP (hostnaam)",
       "ptr": "Omgekeerde DNS",
       "unknown": "Gemeld door een oudere agent"
+    },
+    "purge": {
+      "all": "Elke ouderdom (alles verwijderen)",
+      "devicesTitle": "Oude apparaten verwijderen",
+      "sweepsTitle": "Oude netwerkverkenningen verwijderen",
+      "devicesIntro": "Onbeheerde apparaten die zo lang niet gezien zijn, worden nu vergeten. Beheerde apparaten en apparaten die bekend en in orde zijn blijven bewaard, en een vergeten apparaat dat terugkomt, wordt opnieuw vermeld.",
+      "sweepsIntro": "Voltooide netwerkverkenningen die zo lang geleden zijn aangevraagd, worden uit de geschiedenis verwijderd. Een verkenning die nog op haar agent wacht, blijft bewaard.",
+      "olderThan": "Ouder dan",
+      "error": "Het verwijderen is mislukt. Er is niets verwijderd.",
+      "confirm": "Verwijderen",
+      "devicesDone": "{{count}} apparaten verwijderd.",
+      "devicesDone_one": "{{count}} apparaat verwijderd.",
+      "devicesDone_other": "{{count}} apparaten verwijderd.",
+      "sweepsDone": "{{count}} netwerkverkenningen verwijderd.",
+      "sweepsDone_one": "{{count}} netwerkverkenning verwijderd.",
+      "sweepsDone_other": "{{count}} netwerkverkenningen verwijderd."
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "U hebt niet de rol die hiervoor nodig is.",
       "deployRequested": "Uitrol van antivirus aangevraagd voor {{count}} hosts",
       "deployRequested_one": "Uitrol van antivirus aangevraagd voor {{count}} host",
-      "deployRequested_other": "Uitrol van antivirus aangevraagd voor {{count}} hosts"
+      "deployRequested_other": "Uitrol van antivirus aangevraagd voor {{count}} hosts",
+      "notFinishing": "Op {{count}} hosts zijn de recente scans verlopen voordat ze klaar waren"
     },
     "counts": {
       "feed": "Regelfeed: {{title}} v{{version}}, {{count}} regels",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "De agent moet als root draaien",
       "toolOutdated": "restate upgraden",
       "wrongPlatform": "Niet ondersteund op dit besturingssysteem",
-      "noNfsv4Client": "Dit besturingssysteem heeft geen NFSv4-client",
-      "missingNfsClient": "NFS-client installeren",
       "storageUnreachable": "Back-upopslag niet bereikbaar",
-      "overQuota": "Opslagquotum overschreden"
+      "overQuota": "Opslagquotum overschreden",
+      "nfsRetired": "Het doel gebruikt nog NFS: zet het doel om naar restate-proxy",
+      "windowsNotBuilt": "Back-ups van Windows-hosts zijn nog niet beschikbaar: restate, de back-uptool, draait niet op Windows"
     },
     "restore": {
       "confirm": "Herstellen naar staging",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "Back-updoel",
       "edit": "Doel bewerken",
       "hostMountPoint": "Koppelpunt op elke host",
-      "hostMountPointHelp": "Waar elke geback-upte host het doel koppelt (NFS); elke host schrijft alleen naar zijn eigen repository.",
-      "intro": "Laat alle hosts naar één NFS-share wijzen. Hosts voegen alleen toe aan hun eigen repository; de opslaghost verzegelt, schoont op en controleert.",
       "maxConcurrent": "Gelijktijdige back-ups",
       "mountedAt": "Hosts koppelen het op",
       "name": "Naam",
@@ -5867,7 +5988,9 @@
       "poolLocked": "Vastgelegd door de opslagpool van uw provider; kan niet worden gewijzigd.",
       "proxyVersion": "restate-proxy {{version}} op {{host}}",
       "maxConcurrentVerify": "Gelijktijdige verificaties op de opslaghost",
-      "maxConcurrentVerifyHelp": "Elke verificatie leest een volledige repository terug; hoe meer tegelijk, hoe trager elke verificatie."
+      "maxConcurrentVerifyHelp": "Elke verificatie leest een volledige repository terug; hoe meer tegelijk, hoe trager elke verificatie.",
+      "hostMountPointHelpProxy": "Elke host schrijft via restate-proxy alleen naar zijn eigen repository.",
+      "introProxy": "Elke host bereikt één opslaghost via restate-proxy. Hosts voegen alleen toe aan hun eigen repository; de opslaghost verzegelt, schoont op en controleert."
     },
     "title": "Back-ups",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "Quotum overschreden en respijtperiode voorbij: nieuwe back-ups worden geblokkeerd tot het gebruik eronder ligt. Herstellen, bladeren en sleutelexport blijven werken.",
       "quotaNear": "De back-ups hier gebruiken {{percent}}% van uw quotum. Verlaag \"Te bewaren snapshots\", sluit meer uit of vraag uw provider om een groter quotum.",
       "quotaOver": "Quotum overschreden: nieuwe back-ups stoppen op {{date}} tenzij het gebruik eronder zakt. Herstelacties worden niet beïnvloed.",
-      "proxyNotSetUp": "restate-proxy is nog niet ingesteld, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Kies met Doel bewerken de opslaghost waarop restate-proxy draait, of geef met Wijzigen hoe hosts de opslag bereiken het adres op."
+      "proxyNotSetUp": "restate-proxy is nog niet ingesteld, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Kies met Doel bewerken de opslaghost waarop restate-proxy draait, of geef met Wijzigen hoe hosts de opslag bereiken het adres op.",
+      "nfsRetired": "SysManage ondersteunt NFS niet meer voor back-ups, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Zet dit doel om naar restate-proxy."
     },
     "storage": {
       "confirmed": "Opslagtaakbestanden bevestigd: {{confirmed}} van {{total}}",
@@ -5929,21 +6053,9 @@
       "error": "Het opnieuw inpakken kon niet worden gestart."
     },
     "audit": {
-      "nfsServer": "De NFS-server van de opslaghost draait niet of start niet bij het opstarten.",
-      "nfsV4": "De opslaghost biedt geen NFSv4, waarmee hosts hun back-ups bereiken.",
-      "nfsV4Only": "De opslaghost biedt nog NFS-versies ouder dan 4. Bied alleen NFSv4.",
-      "nfsLocalLocks": "De opslaghost toont de vergrendelingen van hosts niet aan zijn eigen programma's (FreeBSD: stel vfs.nfsd.enable_locallocks=1 in), dus een opschoning kan tijdens een back-up lopen.",
-      "nfsV4Root": "In /etc/exports van de opslaghost ontbreekt de hoofdregel \"V4:\", dus hosts kunnen niet via NFSv4 koppelen.",
       "serviceAccount": "Het back-upserviceaccount {{account}} bestaat niet op de opslaghost.",
-      "ownFilesystem": "Niet op een eigen bestandssysteem: {{hosts}}. Geef elke host een eigen ZFS-dataset of btrfs-subvolume, zodat elke host een eigen export krijgt.",
-      "exportShared": "Bereikbaar via een gedeelde export: {{hosts}}. Een gecompromitteerde host kan de back-ups van andere hosts bereiken. Exporteer de repository van elke host afzonderlijk.",
-      "exportOwn": "Zonder eigen export: {{hosts}}.",
-      "exportRestricted": "Exports die niet beperkt zijn tot het eigen adres van de host: {{hosts}}.",
-      "exportMapping": "Exports die niet elke client aan het back-upaccount koppelen: {{hosts}}. FreeBSD: -mapall=ACCOUNT:GROUP; Linux: all_squash met anonuid en anongid.",
       "appendOnly": "Niet alleen-toevoegen: {{hosts}} kunnen hun eigen voltooide back-ups verwijderen of overschrijven. De beveiligingsstap na de volgende back-up vergrendelt ze (restate 2.1.0.1 of later; 2.1.0.3 op FreeBSD met ZFS).",
       "other": "Opslagcontrole: {{code}}",
-      "prepareHint": "Opslag voorbereiden, op het tabblad Back-ups van elke host, geeft die host een eigen bestandssysteem en een export die tot die host beperkt is. De NFS-serverinstellingen van de opslaghost blijven uw verantwoordelijkheid.",
-      "nfsV4Unknown": "Kon niet controleren of de opslaghost NFSv4 aanbiedt, waarmee hosts hun back-ups bereiken.",
       "proxyCertExpired": "Het restate-proxy-certificaat is verlopen. Hosts weigeren de proxy totdat het is vernieuwd.",
       "proxyCertExpiring": "Het restate-proxy-certificaat verloopt over {{days}} dagen. Vernieuw het vóór die tijd.",
       "proxyCertMissing": "De opslaghost heeft geen restate-proxy-certificaat in /etc/restate/proxy.crt.",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "restate-proxy draait niet op de opslaghost, dus hosts kunnen hun back-ups niet via de proxy bereiken.",
       "repositoryMade": "Nog geen repository op de opslaghost: {{hosts}}. Opslag voorbereiden, op het tabblad Back-ups van elke host, maakt die aan; tot dan weigert restate-proxy hun back-ups.",
       "proxyInstall": "restate-proxy installeren",
-      "proxyInstalling": "restate-proxy wordt geïnstalleerd op de opslaghost. Deze waarschuwing verdwijnt na de volgende opslagcontrole."
+      "proxyInstalling": "restate-proxy wordt geïnstalleerd op de opslaghost. Deze waarschuwing verdwijnt na de volgende opslagcontrole.",
+      "prepareHintProxy": "Opslag voorbereiden, op het tabblad Back-ups van elke host, geeft die host een eigen bestandssysteem en maakt daar zijn repository aan.",
+      "ownFilesystemOnly": "Niet op een eigen bestandssysteem: {{hosts}}. Geef elke host een eigen ZFS-dataset of btrfs-subvolume."
     },
     "prepare": {
       "title": "De opslag voor deze host voorbereiden?",
-      "body": "De opslaghost geeft de repository van deze host een eigen ZFS-dataset of btrfs-subvolume, exporteert die via NFS alleen naar het adres van deze host waarbij elk bestand aan het back-upaccount wordt gekoppeld, en maakt die alleen-toevoegen. Bestaande back-ups worden nooit verplaatst: een repository die al bestanden op het gedeelde bestandssysteem bevat, wordt geweigerd, met de stappen om die te verplaatsen. Voer het opnieuw uit wanneer het adres van deze host verandert.",
       "error": "Het voorbereiden van de opslag kon niet worden gestart.",
       "busy": "Wacht tot de lopende back-uptaak van deze host klaar is.",
-      "notConfirmed": "Taakbestanden nog niet bevestigd door de opslaghost"
+      "notConfirmed": "Taakbestanden nog niet bevestigd door de opslaghost",
+      "bodyProxy": "De opslaghost geeft de repository van deze host een eigen ZFS-dataset of btrfs-subvolume, maakt daar de repository voor restate-proxy aan en maakt die alleen-toevoegen. Bestaande back-ups worden nooit verplaatst: een repository die al bestanden op het gedeelde bestandssysteem bevat, wordt geweigerd, met de stappen om die te verplaatsen."
     },
     "browse": {
       "error": "Deze map kon niet worden weergegeven.",
@@ -6052,9 +6166,6 @@
       "until": "{{percent}}% over ongeveer {{days}} dagen"
     },
     "reach": {
-      "unreachable": "Deze host kan de back-upopslag niet bereiken ({{storage}}, {{address}}, NFS-poort {{port}}). Back-ups hebben een netwerkpad ernaartoe nodig.",
-      "behindNat": "Deze host staat achter NAT: de back-upopslag ({{storage}}) ziet hem als {{seen}}, niet als {{address}}, en weigert daarom de koppeling. Zet de host op het netwerk van de opslaghost (een gebridged netwerk voor een virtuele machine) in plaats van achter zijn NAT.",
-      "behindNatLabel": "Achter NAT",
       "proxyUnreachable": "Deze host kan de restate-proxy van de back-upopslag niet bereiken ({{address}}, poort {{port}}): {{error}}. Back-ups hebben een netwerkpad ernaartoe nodig, en een certificaat dat deze host vertrouwt."
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "Wijzigen",
       "host": "Proxyadres dat hosts bereiken",
       "hostHelp": "De naam of het adres in het certificaat van de proxy, zoals hosts het opzoeken.",
-      "label": "Opslag bereiken via",
-      "nfs": "NFS (elke host koppelt zijn eigen export)",
       "pin": "Gepinde sleutel (SHA-256, optioneel)",
       "pinHelp": "Hosts accepteren dan alleen een proxycertificaat met deze publieke sleutel.",
       "port": "Poort",
-      "proxy": "restate-proxy (HTTPS naar de opslaghost)",
-      "proxyIntro": "Draai restate-proxy op de opslaghost. Elke host maakt er zijn eigen token voor, dat de host nooit verlaat, en de opslaghost schrijft de machtigingen. Back-ups, herstel, bladeren en vergelijkingen gaan allemaal via de proxy, zonder NFS-koppeling, zodra de restate van een host erdoorheen een back-up kan maken.",
       "saveError": "Hoe hosts de opslag bereiken kon niet worden opgeslagen.",
       "title": "Hoe hosts de opslag bereiken",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy op",
       "viaProxyPending": "restate-proxy (nog niet ingesteld: kies de opslaghost waarop restate-proxy draait)",
       "certIssued": "Certificaat van de SysManage-CA, geldig tot {{date}}",
-      "certWaiting": "Wacht tot de opslaghost zijn certificaat aanvraagt"
+      "certWaiting": "Wacht tot de opslaghost zijn certificaat aanvraagt",
+      "viaNfsRetired": "NFS (niet meer ondersteund)",
+      "switchToProxy": "Omzetten naar restate-proxy",
+      "proxyIntroOnly": "Draai restate-proxy op de opslaghost. Elke host maakt er zijn eigen token voor, dat de host nooit verlaat, en de opslaghost schrijft de machtigingen. Back-ups, herstel, bladeren en vergelijkingen gaan allemaal via de proxy."
     },
     "bandwidth": {
       "title": "Bandbreedte via restate-proxy",
@@ -6304,7 +6413,9 @@
       "summaryOn": "Een tweede goedkeurder is vereist voor hersteloperaties die bestanden van de host zelf betreffen.",
       "summaryWaiting": "{{count}} wachtend",
       "summaryWaiting_one": "{{count}} wachtend",
-      "summaryWaiting_other": "{{count}} wachtend"
+      "summaryWaiting_other": "{{count}} wachtend",
+      "goneWhat": "De enige kopie van de back-ups van {{host}} verwijderen ({{path}})",
+      "approveRemove": "Goedkeuren en verwijderen"
     },
     "hold": {
       "button": "Juridische vasthouding",
@@ -6716,6 +6827,83 @@
       "help": "Als u dit vakje uitvinkt, worden ook de netwerkinstellingen van de snapshot hersteld, inclusief een vast adres dat de oude host had.",
       "installed": "De netwerkinstellingen behouden die het installatieprogramma instelt, niet die van de snapshot",
       "onto": "De netwerkinstellingen van de host waarop wordt hersteld behouden, niet die van de snapshot"
+    },
+    "gone": {
+      "why": {
+        "silent": "Niet gezien sinds {{date}}",
+        "never": "Nooit gezien",
+        "policy": "Back-upbeleid verwijderd op {{date}}",
+        "found": "Gevonden op de opslag, van geen enkele host",
+        "deleted": "Host verwijderd op {{date}}"
+      },
+      "status": {
+        "awaiting": "Wacht op een tweede goedkeurder",
+        "confirming": "Repository wordt opgezocht",
+        "removing": "Wordt verwijderd door de opslaghost",
+        "removed": "Verwijderd op {{date}}",
+        "failed": "Verwijderen mislukt: {{message}}",
+        "absent": "Niet meer op de opslag",
+        "held": "Onder juridische vasthouding",
+        "kept": "Op de opslag",
+        "busy": "Niet verwijderd: een back-up, herstel of opschoning gebruikte de repository. Probeer het opnieuw.",
+        "partly": "Gedeeltelijk verwijderd: verwijder hem opnieuw om het af te ronden.",
+        "notListed": "Niet verwijderd: de opslaghost heeft de repository niet gevonden."
+      },
+      "needsVersions": "Hiervoor heeft de opslaghost restate {{restate}} en SysManage-agent {{agent}} of nieuwer nodig.",
+      "needsNewer": "Hiervoor heeft de opslaghost een nieuwere versie van restate en de SysManage-agent nodig.",
+      "settingsFailed": "De instellingen konden niet worden opgeslagen.",
+      "settingsTitle": "Back-ups van verdwenen hosts",
+      "thresholdLabel": "Dagen zonder teken van leven van een host",
+      "ruleLabel": "Voor veilig verwijderen moet off-site gekopieerd zijn",
+      "ruleAll": "Elke snapshot",
+      "ruleNewest": "De nieuwste snapshot",
+      "scanSent": "De opslaghost is gevraagd zijn repositories op te sommen.",
+      "scanFailed": "De opslag kon niet worden gescand.",
+      "attention": "Verdwenen hosts met back-ups nog op de opslag: {{n}}",
+      "remove": "Verwijderen",
+      "removeAnywayButton": "Toch verwijderen",
+      "host": "Host",
+      "reasonColumn": "Reden",
+      "size": "Grootte",
+      "newest": "Nieuwste snapshot",
+      "offsiteColumn": "Off-site kopie",
+      "statusColumn": "Status",
+      "scanNamed": "{{target}} scannen",
+      "scan": "Opslag scannen",
+      "settings": "Instellingen",
+      "title": "Back-ups van verdwenen hosts",
+      "summary": "Verwijderde hosts, of hosts die meer dan {{days}} dagen niet zijn gezien, waarvan de back-ups nog op de opslag staan.",
+      "summaryNone": "Er staan geen back-ups van verdwenen hosts meer op de opslag.",
+      "scanHelp": "Een scan vindt repositories die zijn achtergelaten door hosts die werden verwijderd voordat SysManage er een registratie van bijhield.",
+      "offsite": {
+        "excluded": "Niet in de cloudkopie (de dataset is uitgesloten)",
+        "all": "Alle snapshots ({{n}}) off-site gekopieerd en geverifieerd, bewaard tot {{date}}",
+        "newest": "Slechts een deel is off-site gekopieerd: {{covered}} van {{total}} snapshots, waaronder de nieuwste",
+        "some": "{{covered}} van {{total}} snapshots off-site gekopieerd, niet de nieuwste",
+        "none": "Geen enkele snapshot is off-site gekopieerd",
+        "noCopy": "Geen off-site cloudkopie",
+        "unknown": "Off-site status nog niet bekend",
+        "copy": "Kopie op {{target}}: {{covered}} van {{total}} snapshots",
+        "allCopies": "Alle snapshots ({{n}}) hebben een geverifieerde kopie op een ander doel"
+      },
+      "sentApproval": "Het verwijderen wacht op een tweede goedkeurder.",
+      "sent": "De opslaghost is gevraagd deze back-ups te verwijderen.",
+      "removeFailed": "De back-ups konden niet worden verwijderd.",
+      "removeTitle": "De back-ups van {{host}} verwijderen",
+      "removeFacts": "Snapshots: {{n}}; grootte: {{size}}; in {{path}}",
+      "safeHelp": "De off-site kopie blijft onaangeroerd: die blijft tot {{date}} herstelbaar uit de cloudkopie. Alleen de kopie op de opslaghost wordt verwijderd.",
+      "onlyCopy": "Hiermee wordt de enige kopie van deze back-ups verwijderd.",
+      "onlyCopyHelp": "Snapshots zonder volledige, geverifieerde off-site kopie kunnen daarna niet meer worden hersteld. Dit kan niet ongedaan worden gemaakt.",
+      "typeName": "Typ {{name}} om te bevestigen",
+      "fourEyes": "Een tweede persoon met de rol Back-ups beheren moet dit goedkeuren voordat er iets wordt verwijderd.",
+      "removeSafe": "Van de opslag verwijderen",
+      "removeAnyway": "De enige kopie verwijderen",
+      "expiryLabel": "Dagen waarschuwing voordat een cloudkopie verloopt",
+      "copyOn": "Off-site kopie op {{target}}",
+      "scanPartial": "De laatste scan van {{target}} kon sommige mappen niet lezen, dus de lijst is mogelijk onvolledig.",
+      "protectedNote": "restate protect beschermt deze repository; de opslaghost heft de bescherming die SysManage instelde op voordat hij hem verwijdert.",
+      "safeHelpCopies": "De kopieën op andere doelen blijven onaangeroerd. Alleen de kopie op deze opslaghost wordt verwijderd.",
+      "cloudCaveat": "Herstellen uit de cloudkopie is traag: restate leest een schijf, niet de bucket, dus de gearchiveerde kopie moet eerst volledig worden opgehaald (uit een archiefopslagklasse duurt dat uren) en op een opslaghost worden ontvangen. Daarna zijn alleen die kopie, de geheime sleutel als de back-ups versleuteld zijn, en de openbare sleutel van de ondertekenaar nodig om ze te verifiëren."
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "Verwijderde pakketten opnieuw installeren",
     "reinstallQueued": "Installatie in de wachtrij gezet voor de pakketten die deze opschoning heeft verwijderd.",
     "bootFull": "Te weinig ruimte voor een kernelupdate: verwijder eerst een oude kernel.",
-    "bootSpace": "/boot: {{percent}}% gebruikt, {{free}} MiB beschikbaar."
+    "bootSpace": "/boot: {{percent}}% gebruikt, {{free}} MiB beschikbaar.",
+    "unavailable": "Opschonen is niet beschikbaar op deze host: {{reason}}"
   },
   "bootUnlock": {
     "many": "Deze hosts vragen bij het opstarten om een wachtwoordzin en blijven onbereikbaar tot iemand die in de console typt:",
@@ -7337,7 +7526,10 @@
       "laneTitle": "Hosts die wachten op een agentupdate",
       "laneText": "Het post-quantumkanaal is vereist, en {{count}} hosts verbinden zonder. Ze krijgen alleen de agentupdate, en hun rapporten worden niet opgeslagen, totdat hun agents zijn bijgewerkt.",
       "laneText_one": "Het post-quantumkanaal is vereist, en {{count}} host verbindt zonder. Die krijgt alleen de agentupdate, en zijn rapporten worden niet opgeslagen, totdat zijn agent is bijgewerkt.",
-      "laneText_other": "Het post-quantumkanaal is vereist, en {{count}} hosts verbinden zonder. Ze krijgen alleen de agentupdate, en hun rapporten worden niet opgeslagen, totdat hun agents zijn bijgewerkt."
+      "laneText_other": "Het post-quantumkanaal is vereist, en {{count}} hosts verbinden zonder. Ze krijgen alleen de agentupdate, en hun rapporten worden niet opgeslagen, totdat hun agents zijn bijgewerkt.",
+      "channelReadyAction": "Post-kwantumkanaal vereisen",
+      "channelReadyText": "Klassieke verbindingen worden geweigerd, en alle {{count}} hosts gebruiken post-kwantum sleuteluitwisseling en het post-kwantumkanaal. Vereis het kanaal nu, zodat geen enkele agent zonder kan verbinden.",
+      "channelReadyTitle": "Elke host is post-kwantum"
     },
     "card": {
       "adminOnly": "Alleen een beheerder kan deze instelling wijzigen.",
@@ -7410,5 +7602,140 @@
       "lastSeen": "laatste poging {{when}}",
       "attempts": "pogingen: {{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "Al geïnstalleerd op deze host",
+    "reasonEngineNotLoaded": "Vereist een Pro+-module die niet op deze server is geladen",
+    "reasonGrafanaDisabled": "De Grafana-integratie is niet ingeschakeld in Instellingen",
+    "reasonNoHypervisor": "Nog geen ondersteunde hypervisor op dit besturingssysteem",
+    "reasonNoPlan": "SysManage kan dit nog niet op dit besturingssysteem",
+    "reasonNotEligible": "Niet beschikbaar op deze host",
+    "reasonNotLicensed": "Vereist een Pro+-licentie",
+    "reasonPermissionDenied": "Uw rol staat dit niet toe",
+    "reasonUnsupportedPlatform": "Nog niet beschikbaar op dit besturingssysteem"
+  },
+  "releaseUpgrade": {
+    "title": "Release-upgrade per host",
+    "intro": "Elke host wordt geüpgraded met de methode die zijn agent meldt. Een host die niet kan upgraden, geeft de reden.",
+    "target": "Upgraden naar",
+    "targetPlaceholder": "Release, bijvoorbeeld 14.3",
+    "latest": "De nieuwste release die de host aangeboden krijgt",
+    "noJob": "Nog niet vanuit SysManage geüpgraded",
+    "chooseTarget": "Kies de release om naar te upgraden",
+    "start": "Upgraden",
+    "loadFailed": "De informatie over release-upgrades kon niet worden geladen",
+    "startFailed": "De release-upgrade kon niet worden gestart",
+    "column": {
+      "host": "Host",
+      "os": "Besturingssysteem",
+      "method": "Upgrademethode",
+      "target": "Upgraden naar",
+      "result": "Laatste resultaat",
+      "action": "Actie"
+    },
+    "method": {
+      "ubuntu": "Ubuntu-release-upgrade (do-release-upgrade)",
+      "debian": "Debian-release-upgrade (APT-bronnen, daarna full-upgrade)",
+      "fedora": "Fedora-systeemupgrade (dnf system-upgrade)",
+      "leapp": "Upgrade naar een hoofdversie met leapp (RHEL, Rocky, Alma, Oracle)",
+      "amazon": "Amazon Linux-release-update (dnf --releasever)",
+      "tumbleweed": "Distributie-upgrade van openSUSE Tumbleweed (zypper dup)",
+      "leap": "openSUSE Leap-release-upgrade (zypper dup --releasever)",
+      "sles": "SLES-migratie (zypper migration)",
+      "alpine": "Upgrade van de Alpine-branch (apk)",
+      "freebsd": "FreeBSD-release-upgrade (freebsd-update)",
+      "openbsd": "OpenBSD-release-upgrade (sysupgrade)",
+      "netbsd": "NetBSD-release-upgrade (sysupgrade)",
+      "macos": "macOS-upgrade (softwareupdate en startosinstall)",
+      "windows": "Windows-functie-update (Windows Update)",
+      "none": "Geen methode voor een release-upgrade"
+    },
+    "reason": {
+      "agentOutdated": "Upgrade de agent: deze agentversie kan dit besturingssysteem niet upgraden",
+      "imageMode": "Een host in image-modus: werk in plaats daarvan het OS-image bij"
+    },
+    "status": {
+      "pending": "Wachten op de agent",
+      "scheduled": "Gepland",
+      "running": "Bezig; de host start opnieuw op in de nieuwe release",
+      "succeeded": "Geüpgraded",
+      "failed": "Mislukt",
+      "rolledBack": "Teruggedraaid"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "SysManage nu opnieuw starten",
+    "confirmTitle": "SysManage opnieuw starten?",
+    "confirmBody": "SysManage start opnieuw om de gedownloade engines te laden. Agents maken automatisch opnieuw verbinding, maar lopend werk op de server wordt onderbroken. Dit duurt maximaal ongeveer een minuut.",
+    "confirm": "Nu opnieuw starten",
+    "restarting": "Bezig met herstarten... SysManage start binnen ongeveer een minuut opnieuw, en deze pagina wordt herladen zodra het weer bereikbaar is.",
+    "timeout": "SysManage is nog niet terug met de nieuwe engines. Controleer de server, of start hem handmatig opnieuw:",
+    "requestFailed": "SysManage kon de herstart niet aanvragen.",
+    "manual": "Voer dit uit op de server om SysManage opnieuw te starten:"
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "een RSA-sleutel van minder dan 2048 bits",
+      "ecSmall": "een elliptische-curvesleutel van minder dan 256 bits",
+      "dsa": "een DSA-sleutel",
+      "weakHash": "een SHA-1- of MD5-handtekening"
+    },
+    "banner": {
+      "details": "Details",
+      "weakTitle": "Het TLS-certificaat van deze server voldoet niet aan de huidige richtlijnen",
+      "weakText": "Het certificaat dat clients zien heeft {{problems}}. Clients kunnen het weigeren, en het beschermt minder dan de huidige richtlijnen vereisen. Vervang het door een certificaat met een RSA-sleutel van minstens 2048 bits of een ECDSA P-256-sleutel, ondertekend met SHA-256 of sterker: elke certificaatautoriteit geeft die uit, Let's Encrypt kosteloos.",
+      "agentsFirstTitle": "Post-kwantumcertificaten bestaan, maar sommige agents kunnen er nog geen gebruiken",
+      "agentsFirstText": "{{vendors}} geven post-kwantumcertificaten (ML-DSA) uit. Verbonden agents die er nog geen kunnen valideren: {{agents}}. Ze zouden worden afgesloten als deze server overstapt, dus werk ze eerst bij; de details tonen ze.",
+      "issuerTitle": "Uw certificaatautoriteit biedt post-kwantumcertificaten aan",
+      "issuerText": "Het certificaat van deze server van {{issuer}} is klassiek ({{algorithm}}). {{issuer}} geeft nu post-kwantumcertificaten uit ({{products}}), en elke verbonden agent kan er een valideren. Controleer of de browsers waarmee u deze console gebruikt het ook accepteren, en stap dan over: {{url}}",
+      "availableTitle": "Er is een sterker post-kwantumcertificaat beschikbaar",
+      "availableText": "Het certificaat van deze server is klassiek ({{algorithm}}). Post-kwantumcertificaten worden uitgegeven door {{vendors}}, en elke verbonden agent kan er een valideren. Controleer voordat u overstapt of de browsers waarmee u deze console gebruikt het ook accepteren."
+    },
+    "vendor": {
+      "available": "beschikbaar",
+      "announced": "aangekondigd",
+      "preview": "alleen preview",
+      "none": "nog geen",
+      "unknown": "niet bevestigd",
+      "target": "{{status}}, doel {{date}}"
+    },
+    "error": {
+      "noHttps": "Deze console wordt niet via HTTPS onder een bekende naam aangeboden, en er is geen certificaatbestand gevonden.",
+      "handshake": "De TLS-handshake met deze server is mislukt, en er is geen certificaatbestand gevonden."
+    },
+    "acmeLikely": "waarschijnlijk",
+    "acmePossible": "mogelijk",
+    "acmeUnlikely": "waarschijnlijk niet",
+    "title": "TLS-certificaat van deze server",
+    "notRead": "Nog niet gelezen. De server leest het enkele minuten na het opstarten en daarna elke zes uur.",
+    "issuedTo": "Uitgegeven aan: {{name}}",
+    "issuedBy": "Uitgegeven door: {{name}}",
+    "selfSigned": "zichzelf (zelfondertekend)",
+    "algorithms": "Handtekening: {{signature}}. Sleutel: {{key}}.",
+    "expires": "Verloopt: {{date}} (nog {{days}} dagen)",
+    "isPq": "Post-kwantum: ja",
+    "isClassical": "Post-kwantum: nee (klassiek)",
+    "acme": "Uitgegeven via ACME: {{guess}}",
+    "chainEntry": "Keten: {{name}}, {{signature}}, {{key}}",
+    "weakList": "Onder de huidige richtlijnen: {{problems}}.",
+    "agents": "Verbonden agents die een ML-DSA-certificaat kunnen valideren: {{can}}. Nog niet: {{cannot}}. Geen melding: {{unknown}}.",
+    "agentCannot": "kan ML-DSA niet valideren: werk de agent bij ({{library}})",
+    "agentUnknown": "geen melding: de agent is te oud om dit te melden",
+    "vendorsTitle": "Post-kwantumcertificaten per leverancier (lijst gecontroleerd op {{date}}):",
+    "bannerHidden": "De banner over dit certificaat is verborgen door security.server_certificate_banner: false in sysmanage.yaml.",
+    "bannerHowTo": "Om de banner over dit certificaat te verbergen, zet u security.server_certificate_banner: false in sysmanage.yaml en herstart u SysManage.",
+    "refresh": "Opnieuw controleren"
   }
 }

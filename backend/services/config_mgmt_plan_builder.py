@@ -47,6 +47,7 @@ Homebrew prefix owner, so this plan just uses that path.
 from typing import Any, Dict, List, Optional
 
 from backend.services import config_mgmt_engines as engines
+from backend.services import os_family
 
 # A GLOB, not a package name: FreeBSD names the port for the Python it was
 # built against (py311-ansible-core), so pinning one spells "works until the
@@ -76,27 +77,31 @@ def _platform_kind(host_info: Dict[str, Any]) -> str:
     return "linux"
 
 
+_ANSIBLE_FAMILIES = ("apt", "dnf", "zypper", "apk", "pacman")
+
+
 def _linux_distro_family(host_info: Dict[str, Any]) -> str:
-    """Map a distro to its package manager family."""
-    distro = (
-        host_info.get("platform_release")
-        or host_info.get("distribution")
-        or host_info.get("os_name")
-        or ""
-    ).lower()
-    if any(d in distro for d in ("ubuntu", "debian", "mint", "pop")):
-        return "apt"
-    if any(d in distro for d in ("suse", "sles")):
-        return "zypper"
-    if any(d in distro for d in ("alpine",)):
-        return "apk"
-    if any(d in distro for d in ("fedora", "rhel", "centos", "rocky", "alma")):
-        return "dnf"
-    # Unknown Linux: dnf/apt are the two big families and we cannot tell.
-    # Returning "" makes the caller report "unsupported" rather than firing a
-    # package manager that is not there -- a failed install is worse than an
-    # honest "we do not know how to do this here".
-    return ""
+    """Map a distro to its package manager family, through the shared resolver.
+
+    Red Hat proper, Oracle, Amazon Linux and Arch used to come back "" here
+    because the substring table missed "red hat enterprise", "oracle linux
+    server", "amazon" and Arch's kernel-string release (ROADMAP 28.16 G9).
+    Unknown Linux (and EL7 / Amazon Linux 2, where ansible-core is not
+    packaged for yum) still returns "": the caller then reports
+    "unsupported" rather than firing a package manager that is not there.
+    """
+    identity = os_family.resolve(
+        {
+            "platform": "Linux",
+            "platform_release": host_info.get("platform_release")
+            or host_info.get("distribution")
+            or host_info.get("os_name")
+            or "",
+            "os_details": host_info.get("os_details"),
+        }
+    )
+    manager = identity.package_manager or ""
+    return manager if manager in _ANSIBLE_FAMILIES else ""
 
 
 def platform_kind(host_info: Dict[str, Any]) -> str:
@@ -161,8 +166,10 @@ def _salt_apt_install_plan() -> Dict[str, Any]:
     Deliberately NO shell. The agent's sudoers grants bare binaries and
     explicitly withholds ``sh`` ("sudo sh -c is arbitrary root execution"), so
     the vendor's documented ``curl … | gpg --dearmor`` pipeline cannot be used
-    as-is. Every step here is a granted binary: ``mkdir``, ``curl``,
-    ``apt-get``, plus ``install -D`` inside the agent's own file deployment.
+    as-is. Every step here is one program run as a step of its own:
+    ``mkdir`` and ``apt-get`` (granted), ``curl`` (run by the agent's root
+    helper exactly as signed, 28.24), and the sources file written by the
+    agent's file deployment.
 
     Phase ORDER matters and is fixed by the executor: files are deployed before
     commands run. That is why the sources file is a ``files`` entry while the
@@ -382,6 +389,7 @@ def install_targets() -> List[Dict[str, str]]:
         {"platform": "linux/dnf", "package": "ansible-core"},
         {"platform": "linux/zypper", "package": "ansible"},
         {"platform": "linux/apk", "package": "ansible-core"},
+        {"platform": "linux/pacman", "package": "ansible-core"},
         {"platform": "freebsd", "package": _FREEBSD_ANSIBLE_PKG},
         {"platform": "openbsd", "package": "ansible-core"},
         {"platform": "netbsd", "package": "ansible-core"},

@@ -6,6 +6,7 @@ import type { AgentCapabilityReport } from '../Components/HostDetail/HostCapabil
 import { AxiosError } from 'axios'
 
 import api from './api'
+import type { OsFamily } from '../utils/osFamily';
 
 type SuccessResponse = {
     result: boolean;
@@ -70,6 +71,8 @@ type SysManageHost = {
     machine_architecture?: string;
     processor?: string;
     os_details?: string;
+    // The server's resolved OS (backend/services/os_family.py, ROADMAP 28.16).
+    os_family?: OsFamily | null;
     os_version_updated_at?: string;
     // Certificate fields
     client_certificate?: string;
@@ -164,7 +167,7 @@ type SysManageHost = {
     virtualization_capabilities?: string;  // JSON string with detailed capabilities
     // Timezone
     timezone?: string;
-    // Phase 12.7: agent-reported public IP + GeoLite2 resolution
+    // The address the server sees the agent connect from + GeoLite2 resolution
     public_ip?: string | null;
     public_ip_resolved_at?: string | null;
     geo_country_code?: string | null;

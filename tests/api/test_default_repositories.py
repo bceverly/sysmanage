@@ -325,12 +325,14 @@ class TestApplyDefaultRepositoriesToHost:
         mock_host.platform_release = "Ubuntu 22.04"
         mock_host.platform = "Ubuntu"
 
+        mock_host.os_details = None
+
         mock_repo = MagicMock()
         mock_repo.repository_url = "ppa:test/ppa"
+        mock_repo.os_name = "Ubuntu"
 
-        mock_session.query.return_value.filter.return_value.all.return_value = [
-            mock_repo
-        ]
+        # Every default repository is read and matched by the OS resolver.
+        mock_session.query.return_value.all.return_value = [mock_repo]
 
         with patch(
             "backend.api.default_repositories.apply_repository_to_host",
@@ -388,7 +390,11 @@ class TestEveryHostAndEveryRepository:
 
     def test_a_repository_reaches_every_matching_host(self):
         session = MagicMock()
-        hosts = [MagicMock(fqdn=f"h{i}.example.com") for i in range(3)]
+        hosts = [
+            MagicMock(fqdn=f"h{i}.example.com", platform="Linux",
+                      platform_release="Ubuntu 24.04", os_details=None)
+            for i in range(3)
+        ]  # fmt: skip
         session.query.return_value.filter.return_value.all.return_value = hosts
         with patch(
             "backend.api.default_repositories.apply_repository_to_host"
@@ -401,9 +407,10 @@ class TestEveryHostAndEveryRepository:
     def test_an_approved_host_gets_every_default_repository(self):
         session = MagicMock()
         host = MagicMock(fqdn="new.example.com", platform="Ubuntu",
-                         platform_release="Ubuntu 22.04")  # fmt: skip
-        repos = [MagicMock(repository_url=f"ppa:team/r{i}") for i in range(3)]
-        session.query.return_value.filter.return_value.all.return_value = repos
+                         platform_release="Ubuntu 22.04", os_details=None)  # fmt: skip
+        repos = [MagicMock(repository_url=f"ppa:team/r{i}", os_name="Ubuntu")
+                 for i in range(3)]  # fmt: skip
+        session.query.return_value.all.return_value = repos
         with patch(
             "backend.api.default_repositories.apply_repository_to_host"
         ) as apply:

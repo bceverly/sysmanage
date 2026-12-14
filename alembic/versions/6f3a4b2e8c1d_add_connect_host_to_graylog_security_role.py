@@ -40,6 +40,7 @@ def upgrade() -> None:
 
     if is_postgresql:
         # PostgreSQL - use UUID type
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(
             """
             INSERT INTO security_roles (id, name, description, group_id)
@@ -56,6 +57,7 @@ def upgrade() -> None:
         )
     else:
         # SQLite - use string for UUID
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(
             """
             INSERT INTO security_roles (id, name, description, group_id)
@@ -81,10 +83,12 @@ def downgrade() -> None:
 
     # Remove the security role
     if is_postgresql:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute("""
             DELETE FROM security_roles WHERE id = '%s'::uuid;
             """ % CONNECT_HOST_TO_GRAYLOG_ROLE_ID)
     else:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute("""
             DELETE FROM security_roles WHERE id = '%s';
             """ % CONNECT_HOST_TO_GRAYLOG_ROLE_ID)

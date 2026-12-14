@@ -95,12 +95,12 @@ case "$PRODUCT" in
     PPA_NAME="bceverly/sysmanage-agent"
     REQ_PATH_IN_DEB="./opt/sysmanage-agent/requirements-prod.txt"
     REQ_PATH_IN_RPM="/opt/sysmanage-agent/requirements-prod.txt"
-    # Backups on an air-gapped site (ROADMAP 25.9): restate, restate-proxy
-    # (for a storage host) and the NFS client travel with the agent, from
+    # Backups on an air-gapped site (ROADMAP 25.9): restate and restate-proxy
+    # (for a storage host) travel with the agent (no NFS client since 28.10), from
     # restate's own PPA and COPR, so "Equip for backup" installs them from
     # the site's repository rather than the internet.
-    EXTRAS_DEB="restate restate-proxy nfs-common"
-    EXTRAS_RPM="restate restate-proxy nfs-utils"
+    EXTRAS_DEB="restate restate-proxy"
+    EXTRAS_RPM="restate restate-proxy"
     EXTRAS_APK=""
     EXTRA_PPA_NAME="bceverly/restate"
     EXTRA_COPR_NAME="bceverly/restate"

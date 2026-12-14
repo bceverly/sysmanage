@@ -773,7 +773,18 @@
     "secretSetHelp": "OpenBAO にパスワードが保存されています。新しいパスワードを入力して置き換えてください。",
     "secretUnset": "設定されていません",
     "secretUnsetHelp": "OpenBAOに安全に保存されます。データベースには保存されません。",
-    "title": "構成"
+    "title": "構成",
+    "group": {
+      "geolocation": "位置情報"
+    },
+    "field": {
+      "geoLookupEnabled": "ローカルの GeoLite2 データベースでホストの所在地を調べる",
+      "geoLookupIpapi": "ローカルデータベースに答えがない場合は ipapi.co に問い合わせる"
+    },
+    "help": {
+      "geoLookupEnabled": "データベースはこのサーバー上で読み取られ、ホストのアドレスがサーバーの外に出ることはありません。",
+      "geoLookupIpapi": "プライバシー: これをオンにすると、ローカルデータベースで所在地を特定できない各ホストのパブリック IP アドレスが、サードパーティのサービスである ipapi.co に送信されます。既定ではオフです。"
+    }
   },
   "connection": {
     "networkError": "ネットワークエラー: サーバに接続できません",
@@ -1067,6 +1078,44 @@
     "udp": "UDP",
     "updateSuccess": "更新に成功"
   },
+  "firstBoot": {
+    "button": "イメージで使用",
+    "title": "イメージで使用",
+    "intro": "デプロイ元のイメージに、以下のいずれかを貼り付けてください。新しいマシンはそれぞれ初回起動時にエージェントをインストールし、このサーバーに登録されます。手作業の手順は不要です。",
+    "secretWarning": "スニペットには秘密情報が含まれています。これを入手した人は誰でも、このサーバーにマシンを参加させることができます。公開イメージ、バージョン管理、チケットには含めないでください。",
+    "shortLivedHint": "イメージには、まもなく期限切れになるトークンか使用回数が制限されたトークンを使用し、イメージを廃止するときに失効させてください。",
+    "serverUrl": "サーバーアドレス",
+    "serverUrlHelp": "エージェントの接続先アドレスです (このコンソールと同じオリジン)。",
+    "newToken": "新しい登録トークンを生成",
+    "pasteToken": "既存の登録トークンを使用",
+    "token": "登録トークン",
+    "tokenLabel": "トークンラベル",
+    "tokenLabelDefault": "イメージ登録",
+    "expires": "有効期限",
+    "expires1": "1日",
+    "expires7": "7日",
+    "expires30": "30日",
+    "expires90": "90日",
+    "expiresNever": "なし",
+    "maxUses": "最大使用回数",
+    "maxUsesHelp": "空欄の場合は無制限です",
+    "noTokenInfo": "このサーバーはシングルテナントのため、登録トークンはありません。新しいホストは、他の新しいエージェントと同様に「ホスト」ページに表示され、承認を待ちます。",
+    "registrationKey": "登録キー (オプション)",
+    "registrationKeyHelp": "自動承認が設定された登録キーを使用すると、新しいホストはすぐに受け入れられます。",
+    "tokenShownOnce": "新しい登録トークンです。表示されるのは今回だけです (スニペットにはすでに含まれています):",
+    "waitsForApproval": "これらのスニペットには資格情報が含まれていません。これを使用するホストは「ホスト」ページで承認を待ちます。",
+    "generate": "スニペットを生成",
+    "loadError": "スニペットの設定を読み込めませんでした。",
+    "generateError": "スニペットを生成できませんでした。",
+    "tabsLabel": "初回起動スニペット",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "シェルスクリプト (BSD、macOS、kickstart)",
+    "helpLinux": "任意の cloud-init イメージ用のユーザーデータです。ディストリビューションを検出し、対応するリポジトリからエージェントをインストールして起動します。",
+    "helpWindows": "管理者として 1 回実行してください。たとえば SetupComplete.cmd や unattend.xml の FirstLogonCommands エントリから実行します。インストール前にインストーラーの SHA-256 を確認します。",
+    "helpShell": "root として 1 回実行してください。たとえば kickstart や preseed の %post セクション、BSD のインストールフック、macOS の展開ツールから実行します。",
+    "copyFailed": "コピーできませんでした。テキストを選択して手動でコピーしてください。"
+  },
   "forgotPassword": {
     "checkEmail": "そのメールアドレスでアカウントが存在する場合、パスワードリセットリンクが送信されました。メールを確認し、指示に従ってパスワードをリセットしてください。",
     "description": "メールアドレスを入力してください。パスワードをリセットするためのリンクをお送りします。",
@@ -1219,7 +1268,8 @@
     "username": "ユーザー名",
     "usernameHelp": "英字、数字、アンダースコア、ハイフンが使用できます",
     "usernameRequired": "ユーザー名は必須です",
-    "windowsDescription": "このWindowsホストに新しいローカルユーザーアカウントを作成します。"
+    "windowsDescription": "このWindowsホストに新しいローカルユーザーアカウントを作成します。",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "完全",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "ツールがインストールされた後利用可能",
     "reasonOutdatedNamedTool": "このホストにあるものより新しい {{tool}} が必要です",
     "reasonToolOutdated": "このホストの必要なツールが古すぎます",
-    "reasonMissingNfsClient": "このホストには NFS クライアントがインストールされていません (「バックアップ対応にする」でインストールされます)"
+    "privilegeNone": "root 権限なし: 特権が必要な操作は利用できません",
+    "privilegeRoot": "root として実行中",
+    "privilegeSudo": "特権なしで実行し、{{tool}} で権限を昇格します",
+    "reasonNotAdvertised": "このホストのエージェントはこの操作を提供していません",
+    "reasonNotPrivileged": "エージェントはこのホストで root 権限を持っていません (特権なしで実行されており、sudo も doas も使用できません)",
+    "reasonEnginePlan": "SysManage のデプロイメントプランとしてのみ実行され、エージェントへの直接コマンドとしては実行されません",
+    "reasonSandboxed": "エージェントは特権が必要な処理を実行できないサンドボックス (strict snap または Flatpak) 内で動作しています",
+    "reasonRollingRelease": "ローリングリリースです。アップグレード先となる新しいリリースはありません",
+    "reasonNoInPlaceUpgrade": "このリリースから新しいリリースへのインプレースアップグレードはありません",
+    "reasonNeedsVolumeOwner": "ボリューム所有者のパスワード (Apple Silicon) が必要ですが、エージェントはそれを持っていません",
+    "reasonWindowsServer": "Windows Server には機能更新プログラムがありません。インプレースアップグレードにはインストールメディアが必要です"
   },
   "hostDefaults": {
     "addNewPackageManager": "新しい有効なパッケージマネージャーを追加",
@@ -1592,7 +1652,8 @@
       "stageError": "イメージのステージングに失敗しました",
       "stageSuccess": "イメージステージングが要求されました",
       "stagedImage": "ステージ済みイメージ",
-      "title": "イメージモード"
+      "title": "イメージモード",
+      "noPackages": "このホストはイメージモードの OS で動作しています。パッケージを追加または削除するにはイメージを変更してください"
     },
     "imageModeTab": "イメージモード",
     "inactiveInterfaces": "非アクティブ",
@@ -1842,7 +1903,36 @@
       "title": "エージェントが自身のアップグレード中に失われました"
     },
     "noSwap": "なし",
-    "swap": "スワップ"
+    "swap": "スワップ",
+    "childUpdateFromOwnPage": "この仮想マシンのエージェントは、そのマシン自身のホストページから更新してください",
+    "noHypervisorSupport": "SysManage はこのオペレーティングシステムのハイパーバイザーにまだ対応していないため、子ホストを実行できません。",
+    "virtualizationUnknownPlatform": "このホストのオペレーティングシステムがまだ不明なため、ハイパーバイザーを提示できません。",
+    "childHostSizingCpusWhole": "vCPU 数は整数で指定してください",
+    "childHostSizingCpusRange": "vCPU 数は {{min}} から {{max}} の範囲で指定してください",
+    "childHostSizingCpusOvercommit": "親ホストの CPU 数 ({{cpus}}) を超える vCPU です。親ホストのプロセッサがオーバーコミットされます",
+    "childHostSizingMemoryRange": "メモリは {{min}} GiB から {{max}} GiB の範囲で指定してください",
+    "childHostSizingMemoryOvercommit": "親ホストのメモリ ({{memory}} GiB) を超えています。親ホストのメモリがオーバーコミットされます",
+    "childHostSizingDiskRange": "ディスクサイズは {{min}} から {{max}} の範囲の整数 (GiB 単位) で指定してください",
+    "childHostSizingDiskTooBig": "親ホストが報告している空き容量 ({{path}} で {{free}} GiB) を超えています",
+    "childHostSizingCpusShort": "仮想 CPU: {{cpus}}",
+    "childHostSizingMemoryShort": "メモリ: {{memory}} GiB",
+    "childHostSizingDiskShort": "ディスク: {{disk}} GiB",
+    "childHostSizingWslNote": "WSL ディストリビューションは 1 つの仮想マシンを共有します。そのプロセッサとメモリは親ホスト全体 (Windows ユーザーごと) に対して .wslconfig で設定され、WSL の仮想ディスクは必要に応じて拡張されるため、ここでディストリビューションごとに設定することはできません。",
+    "childHostSizingNoLimit": "制限しない場合は空欄のままにしてください。",
+    "childHostSizingHostCpus": "親ホスト: 論理 CPU {{cpus}} 個。",
+    "childHostSizingHostCpusUnknown": "親ホストは CPU 数を報告していません。",
+    "childHostSizingHostMemory": "親ホスト: {{memory}} GiB。",
+    "childHostSizingHostMemoryUnknown": "親ホストはメモリを報告していません。",
+    "childHostSizingHostDiskUnknown": "このハイパーバイザーはディスクを設定可能な場所に保存するため、サイズは空き容量と照合されません。",
+    "childHostSizingHostDisk": "親ホストの空き容量: {{path}} で {{free}} GiB。",
+    "childHostSizingHostDiskNotReported": "親ホストは {{path}} の空き容量を報告していないため、サイズは照合されません。",
+    "childHostSizingLxdPool": "クォータを適用できるストレージプール (zfs、btrfs、lvm、ceph) が必要です。",
+    "childHostSizingTitle": "リソース",
+    "childHostSizingCpusLabel": "仮想 CPU",
+    "childHostSizingVmmOneCpu": "OpenBSD vmm では、すべての仮想マシンに vCPU が 1 つ割り当てられます。",
+    "childHostSizingMemoryLabel": "メモリ (GiB)",
+    "childHostSizingDiskLabel": "ディスク (GiB)",
+    "childHostResources": "リソース"
   },
   "hostGroup": {
     "add": "追加",
@@ -1857,14 +1947,14 @@
     "description": "説明",
     "descriptionHelp": "グループのオプションの説明",
     "gid": "グループID (GID)",
-    "gidHelp": "空欄にすると自動割り当てされます。指定する場合は1000以上である必要があります。",
     "groupName": "グループ名",
     "groupNameHelp": "英字、数字、アンダースコア、ハイフンが使用できます",
     "groupNameRequired": "グループ名は必須です",
-    "invalidGid": "GIDは1000以上の数値である必要があります",
     "invalidGroupName": "グループ名は英字で始まり、英字、数字、アンダースコア、ハイフンのみ使用できます",
     "unixDescription": "このホストに新しいグループを作成します。",
-    "windowsDescription": "このWindowsホストに新しいローカルグループを作成します。"
+    "windowsDescription": "このWindowsホストに新しいローカルグループを作成します。",
+    "gidHelpMin": "自動割り当ての場合は空欄のままにしてください。指定する場合は {{min}} 以上である必要があります。",
+    "invalidGidMin": "GID は {{min}} 以上の数値である必要があります"
   },
   "hosts": {
     "actionGroupDeploy": "デプロイ",
@@ -2030,7 +2120,9 @@
       "noneTip": "このホストのエージェントは耐量子チャネルなしで接続しています。エージェントが古すぎるか、暗号ライブラリに ML-KEM または ML-DSA がありません。チャネルが必須の場合、エージェントの更新のみを受け取ります。",
       "unknown": "不明",
       "unknownTip": "このサーバーのアップグレード以降、接続していません。"
-    }
+    },
+    "bulkPartialFailure": "{{sent}} 台のホストに送信しました。送信されなかったホスト:\n{{hosts}}",
+    "repairFailed": "パッケージマネージャーの修復を要求できませんでした。"
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "選択されたOSアップグレードを実行",
     "filters": {
       "allTypes": "すべてのOSタイプ",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "現在のフィルターに一致するOSアップグレードがありません",
@@ -2696,15 +2789,18 @@
     },
     "title": "オペレーティングシステムアップグレード",
     "types": {
+      "alpine": "Alpineリリースアップグレード",
       "fedora": "Fedoraバージョンアップグレード",
       "freebsd": "FreeBSDバージョンアップグレード",
       "generic": "OSアップグレード",
       "macos": "macOSバージョンアップグレード",
+      "netbsd": "NetBSDシステムアップグレード",
       "openbsd": "OpenBSDシステムアップグレード",
       "opensuse": "openSUSEディストリビューションアップグレード",
       "ubuntu": "Ubuntuリリースアップグレード",
       "windows": "Windows機能アップデート"
-    }
+    },
+    "submitFailed": "アップグレードを送信できませんでした"
   },
   "packageProfiles": {
     "add": "コンプライアンスプロファイルを追加",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "リポジトリURL",
     "windowsUrlHelp": "例: https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "OBS リポジトリ URL"
+    "obsRepoUrl": "OBS リポジトリ URL",
+    "noneOnOpenBsd": "OpenBSD にはサードパーティのリポジトリはありません。パッケージはリリース独自のセットからのみ提供され、ミラーは installurl で設定します",
+    "notYetOnOs": "SysManage はこのオペレーティングシステムではまだサードパーティのリポジトリを管理できません",
+    "unavailable": "このホストではサードパーティのリポジトリを利用できません: {{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SLES)"
+      "zypper": "Zypper (openSUSE/SLES)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "次へ",
     "noMatchingUpdates": "現在のフィルターに一致するアップデートはありません",
@@ -3868,7 +3971,8 @@
       "what": "アップグレード中にサーバーは停止し、データベースを移行してから再起動します。このコンソールは数分間接続が切れますが、自動的に再接続されます。",
       "selected_one": "SysManage サーバー自体は、選択された更新プログラムの一つであり、{{count}} ホスト上で実行されます。",
       "selected_other": "SysManage サーバー自体は、選択された更新プログラムのうちの 1 つであり、{{count}} ホスト上で実行されます。"
-    }
+    },
+    "submitFailed": "更新を送信できませんでした"
   },
   "upgradeProfiles": {
     "add": "プロファイルを追加",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "判断者",
       "empty": "既知としてマークされたデバイスはありません。",
+      "hostname": "ホスト名",
+      "ipAddress": "IP アドレス",
       "revokedBy": "{{who}} が取り消し：{{why}}",
       "showRevoked": "取り消された判断を表示"
     },
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP (ホスト名)",
       "ptr": "逆引き DNS",
       "unknown": "古いエージェントからの報告"
+    },
+    "purge": {
+      "all": "期間を問わない（すべて削除）",
+      "devicesTitle": "古いデバイスを削除",
+      "sweepsTitle": "古いネットワークスキャンを削除",
+      "devicesIntro": "この期間検出されていない管理対象外のデバイスを今すぐ忘れます。管理対象のデバイスと既知・許容済みのデバイスは残ります。忘れたデバイスが再び検出された場合は、もう一度一覧に表示されます。",
+      "sweepsIntro": "この期間より前に要求された完了済みのネットワークスキャンを履歴から削除します。まだエージェントを待っているスキャンは残ります。",
+      "olderThan": "次より古い",
+      "error": "削除に失敗しました。何も削除されていません。",
+      "confirm": "削除",
+      "devicesDone": "{{count}} 台のデバイスを削除しました。",
+      "devicesDone_one": "{{count}} 台のデバイスを削除しました。",
+      "devicesDone_other": "{{count}} 台のデバイスを削除しました。",
+      "sweepsDone": "{{count}} 件のスキャンを削除しました。",
+      "sweepsDone_one": "{{count}} 件のスキャンを削除しました。",
+      "sweepsDone_other": "{{count}} 件のスキャンを削除しました。"
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "この操作に必要なロールがありません。",
       "deployRequested": "{{count}} 台のホストにウイルス対策の展開を要求しました",
       "deployRequested_one": "{{count}} 台のホストにウイルス対策の展開を要求しました",
-      "deployRequested_other": "{{count}} 台のホストにウイルス対策の展開を要求しました"
+      "deployRequested_other": "{{count}} 台のホストにウイルス対策の展開を要求しました",
+      "notFinishing": "{{count}} 台のホストで、最近のスキャンが完了する前にタイムアウトしました"
     },
     "counts": {
       "feed": "ルールフィード: {{title}} v{{version}}、{{count}} 件のルール",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "エージェントは root で実行する必要があります",
       "toolOutdated": "restate をアップグレードしてください",
       "wrongPlatform": "この OS ではサポートされていません",
-      "noNfsv4Client": "この OS には NFSv4 クライアントがありません",
-      "missingNfsClient": "NFS クライアントをインストール",
       "storageUnreachable": "バックアップストレージに到達できません",
-      "overQuota": "ストレージのクォータを超えています"
+      "overQuota": "ストレージのクォータを超えています",
+      "nfsRetired": "バックアップ先がまだ NFS を使用しています。バックアップ先を restate-proxy に切り替えてください",
+      "windowsNotBuilt": "Windows ホストのバックアップはまだ実装されていません。バックアップツールの restate は Windows では動作しません"
     },
     "restore": {
       "confirm": "ステージング領域に復元",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "バックアップ先",
       "edit": "ターゲットを編集",
       "hostMountPoint": "各ホストのマウントポイント",
-      "hostMountPointHelp": "バックアップ対象の各ホストがバックアップ先（NFS）をマウントする場所です。各ホストは自分のリポジトリにのみ書き込みます。",
-      "intro": "すべてのホストを1つのNFS共有に向けます。ホストは自分のリポジトリに追加するだけで、封印、古いスナップショットの整理、チェックはストレージホストが行います。",
       "maxConcurrent": "同時バックアップ数",
       "mountedAt": "ホストのマウント先",
       "name": "名前",
@@ -5867,7 +5988,9 @@
       "poolLocked": "プロバイダーのストレージプールで設定されています。変更できません。",
       "proxyVersion": "{{host}} 上の restate-proxy {{version}}",
       "maxConcurrentVerify": "ストレージホストでの同時検証数",
-      "maxConcurrentVerifyHelp": "検証のたびにリポジトリ全体を読み戻します。同時に実行する数が多いほど、それぞれが遅くなります。"
+      "maxConcurrentVerifyHelp": "検証のたびにリポジトリ全体を読み戻します。同時に実行する数が多いほど、それぞれが遅くなります。",
+      "hostMountPointHelpProxy": "各ホストは restate-proxy を通じて、自分のリポジトリにのみ書き込みます。",
+      "introProxy": "すべてのホストは restate-proxy を通じて1台のストレージホストに接続します。ホストは自分のリポジトリに追加するだけで、封印、古いスナップショットの整理、チェックはストレージホストが行います。"
     },
     "title": "バックアップ",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "クォータ超過、猶予期間も終了: 使用量がクォータを下回るまで、新しいバックアップはブロックされます。復元、参照、鍵のエクスポートは引き続き使用できます。",
       "quotaNear": "ここのバックアップはクォータの {{percent}}% を使用しています。「保持するスナップショット数」を減らすか、除外する対象を増やすか、プロバイダーにより大きなクォータを依頼してください。",
       "quotaOver": "クォータ超過: 使用量がクォータを下回らない限り、新しいバックアップは {{date}} に停止します。復元には影響しません。",
-      "proxyNotSetUp": "restate-proxy がまだ設定されていないため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。「ターゲットを編集」で restate-proxy を実行するストレージホストを選択するか、「ホストからストレージへの接続方法を変更」でそのアドレスを指定してください。"
+      "proxyNotSetUp": "restate-proxy がまだ設定されていないため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。「ターゲットを編集」で restate-proxy を実行するストレージホストを選択するか、「ホストからストレージへの接続方法を変更」でそのアドレスを指定してください。",
+      "nfsRetired": "SysManage はバックアップでの NFS をサポートしなくなったため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。このターゲットを restate-proxy に切り替えてください。"
     },
     "storage": {
       "confirmed": "確認済みのストレージジョブファイル: {{total}} 件中 {{confirmed}} 件",
@@ -5929,21 +6053,9 @@
       "error": "再パックを開始できませんでした。"
     },
     "audit": {
-      "nfsServer": "ストレージホストの NFS サーバーが動作していないか、起動時に開始されません。",
-      "nfsV4": "ストレージホストが、ホストがバックアップにアクセスするための NFSv4 を提供していません。",
-      "nfsV4Only": "ストレージホストがまだ 4 より古い NFS バージョンを提供しています。NFSv4 のみにしてください。",
-      "nfsLocalLocks": "ストレージホストがホストのロックを自身のプログラムに見せていません (FreeBSD: vfs.nfsd.enable_locallocks=1 を設定)。そのため、バックアップ中に整理が実行される可能性があります。",
-      "nfsV4Root": "ストレージホストの /etc/exports に \"V4:\" ルート行がないため、ホストは NFSv4 でマウントできません。",
       "serviceAccount": "バックアップ用サービスアカウント {{account}} がストレージホストに存在しません。",
-      "ownFilesystem": "独自のファイルシステム上にありません: {{hosts}}。各ホストに専用の ZFS データセットまたは btrfs サブボリュームを与え、それぞれが独自のエクスポートを持てるようにしてください。",
-      "exportShared": "共有エクスポート経由でアクセスできます: {{hosts}}。侵害されたホストが他のホストのバックアップに到達できます。各ホストのリポジトリを個別にエクスポートしてください。",
-      "exportOwn": "独自のエクスポートがありません: {{hosts}}。",
-      "exportRestricted": "ホスト自身のアドレスに限定されていないエクスポート: {{hosts}}。",
-      "exportMapping": "すべてのクライアントをバックアップアカウントに対応付けていないエクスポート: {{hosts}}。FreeBSD: -mapall=ACCOUNT:GROUP、Linux: all_squash と anonuid および anongid。",
       "appendOnly": "追記専用になっていません: {{hosts}} は自身の完成したバックアップを削除または上書きできます。次のバックアップの後の保護ステップでロックされます (restate 2.1.0.1 以降、ZFS を使う FreeBSD では 2.1.0.3 以降)。",
       "other": "ストレージのチェック: {{code}}",
-      "prepareHint": "各ホストの「バックアップ」タブにある「ストレージを準備」で、そのホストに専用のファイルシステムと、そのホストに限定したエクスポートが割り当てられます。ストレージホストの NFS サーバーの設定は、引き続きご自身で行ってください。",
-      "nfsV4Unknown": "ストレージホストが NFSv4 を提供しているかどうかを確認できませんでした。ホストはこれを使ってバックアップにアクセスします。",
       "proxyCertExpired": "restate-proxy の証明書の有効期限が切れています。更新されるまで、ホストはプロキシを拒否します。",
       "proxyCertExpiring": "restate-proxy の証明書は {{days}} 日後に有効期限が切れます。それまでに更新してください。",
       "proxyCertMissing": "ストレージホストの /etc/restate/proxy.crt に restate-proxy の証明書がありません。",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "ストレージホストで restate-proxy が実行されていないため、ホストはこれを経由してバックアップにアクセスできません。",
       "repositoryMade": "ストレージホストにまだリポジトリがありません: {{hosts}}。各ホストの「バックアップ」タブにある「ストレージを準備」で作成されます。それまでは restate-proxy がそのバックアップを拒否します。",
       "proxyInstall": "restate-proxy をインストール",
-      "proxyInstalling": "ストレージホストに restate-proxy をインストールしています。この警告は次回のストレージチェック後に消えます。"
+      "proxyInstalling": "ストレージホストに restate-proxy をインストールしています。この警告は次回のストレージチェック後に消えます。",
+      "prepareHintProxy": "各ホストの「バックアップ」タブにある「ストレージを準備」で、そのホストに専用のファイルシステムが割り当てられ、そこにリポジトリが作成されます。",
+      "ownFilesystemOnly": "独自のファイルシステム上にありません: {{hosts}}。各ホストに専用の ZFS データセットまたは btrfs サブボリュームを与えてください。"
     },
     "prepare": {
       "title": "このホスト用にストレージを準備しますか?",
-      "body": "ストレージホストは、このホストのリポジトリに専用の ZFS データセットまたは btrfs サブボリュームを割り当て、すべてのファイルをバックアップ用アカウントに対応付けて、このホストのアドレスだけに NFS でエクスポートし、追記専用にします。既存のバックアップは決して移動しません。共有ファイルシステム上にすでにファイルがあるリポジトリは、移動の手順を添えて拒否されます。このホストのアドレスが変わったら、もう一度実行してください。",
       "error": "ストレージの準備を開始できませんでした。",
       "busy": "このホストで実行中のバックアップジョブが終わるまでお待ちください。",
-      "notConfirmed": "ストレージホストがジョブファイルをまだ確認していません"
+      "notConfirmed": "ストレージホストがジョブファイルをまだ確認していません",
+      "bodyProxy": "ストレージホストは、このホストのリポジトリに専用の ZFS データセットまたは btrfs サブボリュームを割り当て、そこに restate-proxy 用のリポジトリを作成し、追記専用にします。既存のバックアップは決して移動しません。共有ファイルシステム上にすでにファイルがあるリポジトリは、移動の手順を添えて拒否されます。"
     },
     "browse": {
       "error": "このフォルダーの一覧を取得できませんでした。",
@@ -6052,9 +6166,6 @@
       "until": "約 {{days}} 日で {{percent}}%"
     },
     "reach": {
-      "unreachable": "このホストはバックアップストレージ ({{storage}}、{{address}}、NFS ポート {{port}}) に到達できません。バックアップにはそこへのネットワーク経路が必要です。",
-      "behindNat": "このホストは NAT の内側にあります。バックアップストレージ ({{storage}}) からは {{address}} ではなく {{seen}} として見えるため、マウントが拒否されます。ホストを NAT の内側に置くのではなく、ストレージホストのネットワーク (仮想マシンの場合はブリッジネットワーク) に接続してください。",
-      "behindNatLabel": "NAT の内側",
       "proxyUnreachable": "このホストはバックアップストレージの restate-proxy（{{address}}、ポート {{port}}）に到達できません: {{error}}。バックアップには、そこへのネットワーク経路と、このホストが信頼する証明書が必要です。"
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "変更",
       "host": "ホストが接続するプロキシのアドレス",
       "hostHelp": "プロキシの証明書に記載された名前またはアドレス (ホストが名前解決するとおりのもの)。",
-      "label": "ストレージへの接続方法",
-      "nfs": "NFS (各ホストが自身のエクスポートをマウント)",
       "pin": "ピン留めする鍵 (SHA-256、任意)",
       "pinHelp": "設定すると、ホストはこの公開鍵を持つプロキシ証明書のみを受け入れます。",
       "port": "ポート",
-      "proxy": "restate-proxy (ストレージホストへの HTTPS)",
-      "proxyIntro": "ストレージホストで restate-proxy を実行します。各ホストはそのための独自のトークンを作成し、そのトークンがホストから出ることはありません。ストレージホストが許可を書き込みます。ホストの restate がプロキシ経由でバックアップできるようになると、バックアップ、復元、参照、比較はすべて NFS マウントなしでプロキシを通ります。",
       "saveError": "ストレージへの接続方法を保存できませんでした。",
       "title": "ホストからストレージへの接続方法",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy 接続先:",
       "viaProxyPending": "restate-proxy（未設定: restate-proxy を実行するストレージホストを選択してください）",
       "certIssued": "SysManage CA が発行した証明書、{{date}} まで有効",
-      "certWaiting": "ストレージホストが証明書を要求するのを待っています"
+      "certWaiting": "ストレージホストが証明書を要求するのを待っています",
+      "viaNfsRetired": "NFS（サポート終了）",
+      "switchToProxy": "restate-proxy に切り替える",
+      "proxyIntroOnly": "ストレージホストで restate-proxy を実行します。各ホストはそのための独自のトークンを作成し、そのトークンがホストから出ることはありません。ストレージホストが許可を書き込みます。バックアップ、復元、参照、比較はすべてプロキシを通ります。"
     },
     "bandwidth": {
       "title": "restate-proxy の帯域幅",
@@ -6304,7 +6413,9 @@
       "summaryOn": "ホストのファイル上での復元には、2番目の承認者が必要です。",
       "summaryWaiting": "待機中: {{count}}",
       "summaryWaiting_one": "待機中: {{count}}",
-      "summaryWaiting_other": "待機中: {{count}}"
+      "summaryWaiting_other": "待機中: {{count}}",
+      "goneWhat": "{{host}} のバックアップの唯一のコピーを削除 ({{path}})",
+      "approveRemove": "承認して削除"
     },
     "hold": {
       "button": "法的保持",
@@ -6716,6 +6827,83 @@
       "help": "このチェックを外すと、古いホストが使っていた固定アドレスも含め、スナップショットのネットワーク設定も復元されます。",
       "installed": "スナップショットの設定ではなく、インストーラーが構成したネットワーク設定を保持する",
       "onto": "スナップショットの設定ではなく、復元先ホストのネットワーク設定を保持する"
+    },
+    "gone": {
+      "why": {
+        "silent": "最終確認: {{date}}",
+        "never": "一度も確認されていません",
+        "policy": "バックアップポリシー削除: {{date}}",
+        "found": "ストレージ上で発見、所有ホストなし",
+        "deleted": "ホスト削除: {{date}}"
+      },
+      "status": {
+        "awaiting": "2人目の承認者を待っています",
+        "confirming": "リポジトリを確認しています",
+        "removing": "ストレージホストが削除しています",
+        "removed": "削除済み: {{date}}",
+        "failed": "削除に失敗しました: {{message}}",
+        "absent": "ストレージ上にもうありません",
+        "held": "法的保持中",
+        "kept": "ストレージ上にあります",
+        "busy": "削除されていません: バックアップ、復元、または整理がリポジトリを使用していました。もう一度お試しください。",
+        "partly": "一部のみ削除されました: もう一度削除して完了してください。",
+        "notListed": "削除されていません: ストレージホストがリポジトリを見つけられませんでした。"
+      },
+      "needsVersions": "これを行うには、ストレージホストに restate {{restate}} 以降と SysManage エージェント {{agent}} 以降が必要です。",
+      "needsNewer": "これを行うには、ストレージホストに新しい restate と SysManage エージェントが必要です。",
+      "settingsFailed": "設定を保存できませんでした。",
+      "settingsTitle": "存在しなくなったホストのバックアップ",
+      "thresholdLabel": "ホストから応答がない日数",
+      "ruleLabel": "安全な削除に必要なオフサイトコピー",
+      "ruleAll": "すべてのスナップショット",
+      "ruleNewest": "最新のスナップショット",
+      "scanSent": "ストレージホストにリポジトリの一覧を要求しました。",
+      "scanFailed": "ストレージをスキャンできませんでした。",
+      "attention": "バックアップがまだストレージに残っている、存在しなくなったホスト: {{n}}",
+      "remove": "削除",
+      "removeAnywayButton": "それでも削除",
+      "host": "ホスト",
+      "reasonColumn": "理由",
+      "size": "サイズ",
+      "newest": "最新のスナップショット",
+      "offsiteColumn": "オフサイトコピー",
+      "statusColumn": "状態",
+      "scanNamed": "{{target}} をスキャン",
+      "scan": "ストレージをスキャン",
+      "settings": "設定",
+      "title": "存在しなくなったホストのバックアップ",
+      "summary": "削除されたホスト、または {{days}} 日を超えて確認されていないホストのうち、バックアップがまだストレージに残っているものです。",
+      "summaryNone": "存在しなくなったホストのバックアップはストレージに残っていません。",
+      "scanHelp": "スキャンすると、SysManage が記録を残すようになる前に削除されたホストのリポジトリが見つかります。",
+      "offsite": {
+        "excluded": "クラウドコピーに含まれていません (そのデータセットは除外されています)",
+        "all": "すべてのスナップショット ({{n}}) がオフサイトにコピーされ検証済み、{{date}} まで保持",
+        "newest": "一部のみオフサイトにコピー済み: {{total}} 件中 {{covered}} 件のスナップショット、最新のものを含む",
+        "some": "{{total}} 件中 {{covered}} 件のスナップショットがオフサイトにコピー済み、最新のものは含まれない",
+        "none": "オフサイトにコピーされたスナップショットはありません",
+        "noCopy": "オフサイトのクラウドコピーがありません",
+        "unknown": "オフサイトの状態はまだ不明です",
+        "copy": "{{target}} 上のコピー: {{total}} 個中 {{covered}} 個のスナップショット",
+        "allCopies": "すべてのスナップショット ({{n}}) に別のターゲット上の検証済みコピーがあります"
+      },
+      "sentApproval": "削除は2人目の承認者を待っています。",
+      "sent": "ストレージホストにこれらのバックアップの削除を要求しました。",
+      "removeFailed": "バックアップを削除できませんでした。",
+      "removeTitle": "{{host}} のバックアップを削除",
+      "removeFacts": "スナップショット: {{n}}、サイズ: {{size}}、場所: {{path}}",
+      "safeHelp": "オフサイトコピーには手を加えません: {{date}} まではクラウドコピーから復元できます。削除されるのはストレージホスト上のコピーだけです。",
+      "onlyCopy": "これにより、これらのバックアップの唯一のコピーが削除されます。",
+      "onlyCopyHelp": "完全で検証済みのオフサイトコピーがないスナップショットは、削除後に復元できなくなります。この操作は元に戻せません。",
+      "typeName": "確認のため {{name}} と入力してください",
+      "fourEyes": "何かが削除される前に、バックアップの管理ロールを持つ2人目の担当者がこれを承認する必要があります。",
+      "removeSafe": "ストレージから削除",
+      "removeAnyway": "唯一のコピーを削除",
+      "expiryLabel": "クラウドコピーの期限切れを何日前に警告するか",
+      "copyOn": "{{target}} 上のオフサイトコピー",
+      "scanPartial": "{{target}} の前回のスキャンでは一部のディレクトリを読み取れなかったため、一覧が不完全な可能性があります。",
+      "protectedNote": "restate protect がこのリポジトリを保護しています。ストレージホストは削除する前に SysManage が設定した保護を解除します。",
+      "safeHelpCopies": "他のターゲット上のコピーには手を加えません。削除されるのはこのストレージホスト上のコピーだけです。",
+      "cloudCaveat": "クラウドコピーからの復元には時間がかかります: restate はバケットではなくディスクから読み取るため、アーカイブされたコピーはまず丸ごと取り出し (アーカイブストレージクラスからは数時間かかります)、ストレージホストで受信する必要があります。その後に必要なのは、そのコピー、バックアップが暗号化されている場合は秘密鍵、そして検証のための署名者の公開鍵だけです。"
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "削除したものを再インストール",
     "reinstallQueued": "このクリーンアップで削除されたパッケージのインストールをキューに追加しました。",
     "bootFull": "古いカーネルを削除してから、カーネルの更新を行ってください。",
-    "bootSpace": "/boot: 使用量が{{percent}}%で、空き容量が{{free}}MiBです。"
+    "bootSpace": "/boot: 使用量が{{percent}}%で、空き容量が{{free}}MiBです。",
+    "unavailable": "このホストではクリーンアップを利用できません: {{reason}}"
   },
   "bootUnlock": {
     "many": "これらのホストは起動時にパスフレーズを求め、誰かがコンソールで入力するまで起動しません：",
@@ -7337,7 +7526,10 @@
       "laneTitle": "エージェントの更新を待っているホスト",
       "laneText": "耐量子チャネルが必須ですが、{{count}} 台のホストがチャネルなしで接続しています。エージェントがアップグレードされるまで、エージェントの更新のみが送られ、レポートは保存されません。",
       "laneText_one": "耐量子チャネルが必須ですが、{{count}} 台のホストがチャネルなしで接続しています。そのエージェントがアップグレードされるまで、エージェントの更新のみが送られ、レポートは保存されません。",
-      "laneText_other": "耐量子チャネルが必須ですが、{{count}} 台のホストがチャネルなしで接続しています。エージェントがアップグレードされるまで、エージェントの更新のみが送られ、レポートは保存されません。"
+      "laneText_other": "耐量子チャネルが必須ですが、{{count}} 台のホストがチャネルなしで接続しています。エージェントがアップグレードされるまで、エージェントの更新のみが送られ、レポートは保存されません。",
+      "channelReadyAction": "ポスト量子チャネルを必須にする",
+      "channelReadyText": "従来型の接続は拒否されており、{{count}} 台すべてのホストがポスト量子鍵交換とポスト量子チャネルを使用しています。今すぐチャネルを必須にして、チャネルなしではどのエージェントも接続できないようにしてください。",
+      "channelReadyTitle": "すべてのホストがポスト量子対応です"
     },
     "card": {
       "adminOnly": "この設定を変更できるのは管理者だけです。",
@@ -7410,5 +7602,140 @@
       "lastSeen": "最終試行 {{when}}",
       "attempts": "試行回数: {{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "このホストには既にインストールされています",
+    "reasonEngineNotLoaded": "このサーバーで読み込まれていない Pro+ モジュールが必要です",
+    "reasonGrafanaDisabled": "設定で Grafana 連携が有効になっていません",
+    "reasonNoHypervisor": "このオペレーティングシステムでサポートされているハイパーバイザーはまだありません",
+    "reasonNoPlan": "SysManage はこのオペレーティングシステムではまだこれを実行できません",
+    "reasonNotEligible": "このホストでは利用できません",
+    "reasonNotLicensed": "Pro+ ライセンスが必要です",
+    "reasonPermissionDenied": "あなたのロールではこの操作は許可されていません",
+    "reasonUnsupportedPlatform": "このオペレーティングシステムではまだ利用できません"
+  },
+  "releaseUpgrade": {
+    "title": "ホスト別のリリースアップグレード",
+    "intro": "各ホストはエージェントが報告する方法でアップグレードされます。アップグレードできないホストには理由が表示されます。",
+    "target": "アップグレード先",
+    "targetPlaceholder": "リリース (例: 14.3)",
+    "latest": "ホストに提供される最新のリリース",
+    "noJob": "まだ SysManage からアップグレードされていません",
+    "chooseTarget": "アップグレード先のリリースを選択してください",
+    "start": "アップグレード",
+    "loadFailed": "リリースアップグレードの情報を読み込めませんでした",
+    "startFailed": "リリースアップグレードを開始できませんでした",
+    "column": {
+      "host": "ホスト",
+      "os": "オペレーティングシステム",
+      "method": "アップグレード方法",
+      "target": "アップグレード先",
+      "result": "前回の結果",
+      "action": "アクション"
+    },
+    "method": {
+      "ubuntu": "Ubuntu のリリースアップグレード (do-release-upgrade)",
+      "debian": "Debian のリリースアップグレード (APT ソースの変更後に full-upgrade)",
+      "fedora": "Fedora のシステムアップグレード (dnf system-upgrade)",
+      "leapp": "leapp によるメジャーリリースアップグレード (RHEL、Rocky、Alma、Oracle)",
+      "amazon": "Amazon Linux のリリース更新 (dnf --releasever)",
+      "tumbleweed": "openSUSE Tumbleweed のディストリビューションアップグレード (zypper dup)",
+      "leap": "openSUSE Leap のリリースアップグレード (zypper dup --releasever)",
+      "sles": "SLES の移行 (zypper migration)",
+      "alpine": "Alpine のブランチアップグレード (apk)",
+      "freebsd": "FreeBSD のリリースアップグレード (freebsd-update)",
+      "openbsd": "OpenBSD のリリースアップグレード (sysupgrade)",
+      "netbsd": "NetBSD のリリースアップグレード (sysupgrade)",
+      "macos": "macOS のアップグレード (softwareupdate と startosinstall)",
+      "windows": "Windows の機能更新プログラム (Windows Update)",
+      "none": "リリースアップグレードの方法はありません"
+    },
+    "reason": {
+      "agentOutdated": "エージェントを更新してください。このバージョンのエージェントはこのオペレーティングシステムをアップグレードできません",
+      "imageMode": "イメージモードのホストです。代わりに OS イメージを更新してください"
+    },
+    "status": {
+      "pending": "エージェントを待機中",
+      "scheduled": "スケジュール済み",
+      "running": "実行中です。ホストは新しいリリースで再起動します",
+      "succeeded": "アップグレード済み",
+      "failed": "失敗",
+      "rolledBack": "ロールバック済み"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "今すぐ SysManage を再起動",
+    "confirmTitle": "SysManage を再起動しますか?",
+    "confirmBody": "ダウンロードしたエンジンを読み込むために SysManage を再起動します。エージェントは自動的に再接続しますが、サーバー上で進行中の作業は中断されます。最大で約 1 分かかります。",
+    "confirm": "今すぐ再起動",
+    "restarting": "再起動しています... SysManage は約 1 分以内に再起動し、復帰するとこのページが再読み込みされます。",
+    "timeout": "SysManage はまだ新しいエンジンで復帰していません。サーバーを確認するか、手動で再起動してください:",
+    "requestFailed": "SysManage は再起動を要求できませんでした。",
+    "manual": "SysManage を再起動するには、サーバー上で次を実行してください:"
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "2048 ビット未満の RSA 鍵",
+      "ecSmall": "256 ビット未満の楕円曲線鍵",
+      "dsa": "DSA 鍵",
+      "weakHash": "SHA-1 または MD5 の署名"
+    },
+    "banner": {
+      "details": "詳細",
+      "weakTitle": "このサーバーの TLS 証明書は現在の推奨基準を満たしていません",
+      "weakText": "クライアントに提示される証明書には {{problems}} があります。クライアントに拒否される可能性があり、現在の推奨基準が求める保護を下回ります。2048 ビット以上の RSA 鍵または ECDSA P-256 鍵を持ち、SHA-256 以上で署名された証明書に置き換えてください。どの認証局でも発行でき、Let's Encrypt なら無料です。",
+      "agentsFirstTitle": "ポスト量子証明書はありますが、まだ使えないエージェントがあります",
+      "agentsFirstText": "{{vendors}} がポスト量子 (ML-DSA) 証明書を発行しています。まだ検証できない接続中のエージェント: {{agents}}。このサーバーが切り替えると接続できなくなるため、先に更新してください。詳細に一覧があります。",
+      "issuerTitle": "ご利用の認証局がポスト量子証明書を提供しています",
+      "issuerText": "{{issuer}} が発行したこのサーバーの証明書は従来型 ({{algorithm}}) です。{{issuer}} はポスト量子証明書 ({{products}}) の発行を始めており、接続中のすべてのエージェントが検証できます。このコンソールに使うブラウザーも受け入れることを確認してから切り替えてください: {{url}}",
+      "availableTitle": "より強力なポスト量子証明書が利用できます",
+      "availableText": "このサーバーの証明書は従来型 ({{algorithm}}) です。ポスト量子証明書は {{vendors}} が発行しており、接続中のすべてのエージェントが検証できます。切り替える前に、このコンソールに使うブラウザーも受け入れることを確認してください。"
+    },
+    "vendor": {
+      "available": "提供中",
+      "announced": "発表済み",
+      "preview": "プレビューのみ",
+      "none": "まだなし",
+      "unknown": "未確認",
+      "target": "{{status}}、目標 {{date}}"
+    },
+    "error": {
+      "noHttps": "このコンソールは既知の名前で HTTPS 提供されておらず、証明書ファイルも見つかりませんでした。",
+      "handshake": "このサーバーへの TLS ハンドシェイクに失敗し、証明書ファイルも見つかりませんでした。"
+    },
+    "acmeLikely": "可能性が高い",
+    "acmePossible": "可能性あり",
+    "acmeUnlikely": "おそらく違う",
+    "title": "このサーバーの TLS 証明書",
+    "notRead": "まだ読み取っていません。サーバーは起動の数分後に読み取り、その後は 6 時間ごとに読み取ります。",
+    "issuedTo": "発行先: {{name}}",
+    "issuedBy": "発行者: {{name}}",
+    "selfSigned": "自身 (自己署名)",
+    "algorithms": "署名: {{signature}}。鍵: {{key}}。",
+    "expires": "有効期限: {{date}} (残り {{days}} 日)",
+    "isPq": "ポスト量子: はい",
+    "isClassical": "ポスト量子: いいえ (従来型)",
+    "acme": "ACME による発行: {{guess}}",
+    "chainEntry": "チェーン: {{name}}、{{signature}}、{{key}}",
+    "weakList": "現在の推奨基準を下回る点: {{problems}}。",
+    "agents": "ML-DSA 証明書を検証できる接続中のエージェント: {{can}}。まだできない: {{cannot}}。報告なし: {{unknown}}。",
+    "agentCannot": "ML-DSA を検証できません: エージェントを更新してください ({{library}})",
+    "agentUnknown": "報告なし: エージェントが古すぎて報告できません",
+    "vendorsTitle": "ベンダー別のポスト量子証明書 (リストの確認日 {{date}}):",
+    "bannerHidden": "この証明書に関するバナーは、sysmanage.yaml の security.server_certificate_banner: false により非表示になっています。",
+    "bannerHowTo": "この証明書に関するバナーを非表示にするには、sysmanage.yaml で security.server_certificate_banner: false を設定し、SysManage を再起動してください。",
+    "refresh": "再確認"
   }
 }

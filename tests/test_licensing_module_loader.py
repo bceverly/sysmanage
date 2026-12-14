@@ -583,3 +583,70 @@ class TestModuleLoaderCachedVersion:
                 result = loader._get_cached_module_hash("test_module")
 
         assert result is None
+
+
+def test_a_musl_linux_asks_for_musl_engines():
+    """28.25: an Alpine server must never be sent a glibc engine."""
+    from unittest.mock import patch
+
+    from backend.licensing import module_loader as ml
+
+    with patch.object(ml.platform, "system", return_value="Linux"), patch.object(
+        ml.glob, "glob", return_value=["/lib/ld-musl-x86_64.so.1"]
+    ):
+        assert ml.platform_key() == "linux-musl"
+    with patch.object(ml.platform, "system", return_value="Linux"), patch.object(
+        ml.glob, "glob", return_value=[]
+    ), patch.object(ml.platform, "libc_ver", return_value=("glibc", "2.39")):
+        assert ml.platform_key() == "linux"
+    with patch.object(ml.platform, "system", return_value="Linux"), patch.object(
+        ml.glob, "glob", return_value=[]
+    ), patch.object(ml.platform, "libc_ver", return_value=("", "")):
+        assert ml.platform_key() == "linux-musl"
+    with patch.object(ml.platform, "system", return_value="FreeBSD"):
+        assert ml.platform_key() == "freebsd"
+
+
+def test_bsd_engine_architecture_comes_from_the_processor():
+    """28.25: NetBSD's uname -m is the board (evbarm), FreeBSD's riscv /
+    powerpc; the engine build is named by the processor."""
+    from unittest.mock import patch
+
+    from backend.licensing import module_loader as ml
+
+    cases = [
+        ("netbsd", "evbarm", "aarch64", "aarch64"),
+        ("netbsd", "riscv", "riscv64", "riscv64"),
+        ("netbsd", "amd64", "x86_64", "x86_64"),
+        ("freebsd", "arm64", "aarch64", "aarch64"),
+        ("freebsd", "riscv", "riscv64", "riscv64"),
+        ("freebsd", "powerpc", "powerpc64le", "ppc64le"),
+        ("freebsd", "amd64", "amd64", "x86_64"),
+        ("openbsd", "powerpc64", "powerpc64", "ppc64"),
+        ("openbsd", "arm64", "aarch64", "aarch64"),
+        ("openbsd", "amd64", "", "x86_64"),
+    ]
+    for system, machine, processor, want in cases:
+        with patch.object(ml.platform, "machine", return_value=machine), patch.object(
+            ml.platform, "processor", return_value=processor
+        ):
+            assert ml.engine_architecture(system) == want, (system, machine)
+
+
+def test_linux_engine_architecture_ignores_the_processor():
+    """Linux names its processor in uname -m; platform.processor() is often
+    empty there and must not be read."""
+    from unittest.mock import patch
+
+    from backend.licensing import module_loader as ml
+
+    for machine, want in (
+        ("ppc64le", "ppc64le"),
+        ("s390x", "s390x"),
+        ("riscv64", "riscv64"),
+    ):
+        with patch.object(ml.platform, "machine", return_value=machine), patch.object(
+            ml.platform, "processor", return_value="bogus"
+        ):
+            assert ml.engine_architecture("linux") == want
+            assert ml.engine_architecture("linux-musl") == want

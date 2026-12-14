@@ -1,0 +1,43 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+# Opaque-content allowlist, read by scripts/check_opaque_content.py
+# (make lint-opaque-content).  Content a reviewer cannot read by eye is
+# refused unless a line here names it and says WHY it is safe.
+#
+# Format: <glob> <kind>[,<kind>...] <reason, including where it comes from>
+# Kinds: binary disguised minified base64 entropy (or * for all).
+# Globs match repo-relative paths; ** crosses directories, * does not.
+# Keep entries narrow: a glob for a whole directory hides the next blob too.
+# Every entry below was reviewed by opening the file on 2026-12-14.
+
+# Lockfiles: sha512 "integrity" values are base64 hashes npm verifies itself.
+frontend/package-lock.json entropy npm lockfile integrity hashes
+packaging/freebsd-ports/sysutils/sysmanage/files/packagejsons/frontend/package-lock.json entropy copy of frontend/package-lock.json for the FreeBSD port
+
+# Data
+backend/data/oui.tsv.gz binary IEEE MA-L/MA-M/MA-S registry (gzip of a plain TSV, 54079 rows, 2026-09-29) for asset discovery; decompresses to text only
+
+# Public keys (public by design: they verify, they cannot sign)
+backend/licensing/module_signature.py entropy embedded engine-signing PUBLIC keys (Ed25519/RSA and ML-DSA-87, base64)
+
+# Images, icons, the logo
+docs/diagrams/*.jpg binary architecture diagrams (JPEG)
+frontend/public/favicon.ico binary web UI favicon (ICO of PNGs)
+frontend/public/logo192.png binary web UI logo (PNG)
+frontend/public/logo512.png binary web UI logo (PNG)
+frontend/src/logo.svg minified single-line SVG logo (vector paths only, no script)
+installer/snap/gui/*.png binary Snap Store banner and icon (PNG)
+marketing/images/*.png binary marketing one-pager screenshots (PNG)
+frontend/src/Pages/Reports.tsx base64,entropy data: URI of a placeholder SVG (a gray "screenshot unavailable" box; decoded and read, no script)
+
+# Third-party binary
+installer/windows/nssm/nssm.exe binary NSSM 2.24 win64 (public domain, see its README.md); sha256 f689ee9af94b00e9e3f0bb072b34caaf207f32dcb4f5782fc9ca351df9a06c97 equals win64/nssm.exe in nssm.cc's nssm-2.24.zip (compared 2026-12-14)
+
+# Test and development fixtures (throwaway values, never credentials)
+frontend/src/__tests__/utils/testUtils.tsx entropy jwt.io's published example JWT, used as a mock token
+tests/test_agent_mtls.py entropy throwaway test certificates and CSRs generated for the mTLS tests
+.github/workflows/*.yml entropy CI-only "TEST_..." password_salt for the throwaway test database
+sysmanage-dev.yaml.example entropy development-server jwt_secret; never installed (installers generate secrets: backend/config/install_secrets.py)
+tests/fixtures/server_certificate/*.pem base64,entropy throwaway test certificates (deliberately weak ones included) for the server-certificate checks

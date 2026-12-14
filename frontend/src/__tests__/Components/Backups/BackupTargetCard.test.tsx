@@ -170,16 +170,17 @@ describe("BackupTargetCard storage side", () => {
   test("audit findings name the hosts and take their level from the audit", () => {
     show(target({
       storage_audit: {
-        export_shared: { level: "error", hosts: ["h1"], params: { exports: ["/srv/backups/restate"] } },
+        own_filesystem: { level: "error", hosts: ["h1"], params: {} },
         append_only_layout: { level: "warning", hosts: ["h1"], params: { unprotected_files: 9 } },
-        nfs_local_locks: { level: "error", hosts: [], params: {} },
+        proxy_running: { level: "error", hosts: [], params: {} },
       },
-      warnings: ["audit_export_shared", "audit_nfs_local_locks", "audit_append_only_layout"],
+      warnings: ["audit_own_filesystem", "audit_proxy_running", "audit_append_only_layout"],
       problem: true,
     }));
-    expect(alertWith(/Reachable through a shared export: web.lab/)?.className).toMatch(/Error/);
+    expect(alertWith(/Not on their own filesystem: web.lab/)?.className).toMatch(/Error/);
     expect(alertWith(/Not append-only: web.lab/)?.className).toMatch(/Warning/);
-    expect(alertWith(/enable_locallocks=1/)?.className).toMatch(/Error/);
+    expect(alertWith(/restate-proxy is not running/)?.className).toMatch(/Error/);
+    expect(screen.queryByText(/export/)).toBeNull();  // 28.10: no NFS export
   });
 
   test("a repository restate-proxy has none of yet points at Prepare storage", () => {
@@ -258,10 +259,21 @@ describe("BackupTargetCard layout (2026-11-13)", () => {
     expect(screen.getByText("restate-proxy 4.1.0.5 on nas.lab")).toBeInTheDocument();
   });
 
-  test("an NFS target says nothing of a proxy", () => {
-    show(target({ storage_hostname: "nas.lab", storage_restate_proxy_version: "4.1.0.5" }));
+  test("a target still on NFS is an error with the switch to restate-proxy (28.10)", () => {
+    show(target({
+      storage_hostname: "nas.lab", storage_restate_proxy_version: "4.1.0.5",
+      transport: { transport: "nfs", retired: true },
+      warnings: ["nfs_retired"], problem: true,
+    }), true);
+    const alert = alertWith(/SysManage no longer supports NFS for backups/);
+    expect(alert?.className).toMatch(/Error/);
+    expect(alert?.textContent).toMatch(/Switch this target to restate-proxy/);
+    expect(screen.getByText("NFS (no longer supported)")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
     expect(screen.queryByText(/restate-proxy 4.1.0.5/)).toBeNull();
+    // The switch itself: the transport dialog, proxy-only, at the storage host.
+    fireEvent.click(within(alert as HTMLElement).getByRole("button", { name: "Switch to restate-proxy" }));
+    expect(screen.getByLabelText(/Proxy address hosts reach/)).toHaveValue("nas.lab");
   });
 
   test("a viewer gets no buttons", () => {

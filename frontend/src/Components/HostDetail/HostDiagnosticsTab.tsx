@@ -19,6 +19,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
 import { SysManageHost, DiagnosticReport } from '../../Services/hosts';
+import AbilityTooltip from '../AbilityTooltip';
+import { useHostAbility } from '../../hooks/useHostAbility';
 import {
     formatDate,
     formatTimestamp,
@@ -44,6 +46,8 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
     handleDeleteDiagnostic,
 }) => {
     const { t } = useTranslation();
+    // ROADMAP 28.16 (G1): gated by the agent's capability report.
+    const diagnosticsAbility = useHostAbility(host, 'collect_diagnostics');
     return (
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12 }}>
@@ -81,11 +85,12 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
                                             </Typography>
                                         )}
                                     </Box>
+                                    <AbilityTooltip ability={diagnosticsAbility}>
                                     <Button
                                         variant="contained"
                                         startIcon={<RefreshIcon />}
                                         onClick={handleRequestDiagnostics}
-                                        disabled={diagnosticsLoading}
+                                        disabled={diagnosticsLoading || !host?.active || !diagnosticsAbility.allowed}
                                         color="primary"
                                         data-testid="request-host-data-button"
                                     >
@@ -94,6 +99,7 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
                                             : t('hostDetail.requestHostData', 'Request Host Data')
                                         }
                                     </Button>
+                                    </AbilityTooltip>
                                 </Box>
 
                                 {diagnosticsData.length === 0 ? (

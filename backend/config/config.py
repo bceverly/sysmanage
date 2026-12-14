@@ -15,6 +15,11 @@ import sys
 import yaml
 
 from backend.config.config_defaults import apply_defaults
+from backend.config.dev_mode import (
+    DEV_EXAMPLE_CONFIG,
+    missing_config_message,
+    resolve_fallback_config,
+)
 
 # Read/validate the configuration file
 # Check environment variable first (for snap/containers), then system config
@@ -32,14 +37,15 @@ if not CONFIG_PATH:
     else:  # Unix-like (Linux, macOS, BSD)
         CONFIG_PATH = "/etc/sysmanage.yaml"
 
-# Fallback to development config if system config doesn't exist
-# Check for sysmanage-dev.yaml first (user's local config), then .example
+# Fallback to development config if system config doesn't exist:
+# sysmanage-dev.yaml (a developer's own copy), and the .example (published
+# jwt_secret) only in the explicit development mode -- see dev_mode.py.
 if not os.path.exists(CONFIG_PATH):
-    if os.path.exists("sysmanage-dev.yaml"):
-        CONFIG_PATH = "sysmanage-dev.yaml"
-    elif os.path.exists("sysmanage-dev.yaml.example"):
-        CONFIG_PATH = "sysmanage-dev.yaml.example"
-    # Using development configuration as fallback
+    _SYSTEM_CONFIG_PATH = CONFIG_PATH
+    CONFIG_PATH = resolve_fallback_config(CONFIG_PATH)
+    if not os.path.exists(CONFIG_PATH) and os.path.exists(DEV_EXAMPLE_CONFIG):
+        print(missing_config_message(_SYSTEM_CONFIG_PATH), file=sys.stderr)
+        sys.exit(1)
 
 try:
     with open(CONFIG_PATH, "r", encoding="utf-8") as file:
@@ -511,6 +517,17 @@ def is_post_quantum_banner_shown() -> bool:
     return bool(security.get("post_quantum_banner", True))
 
 
+def is_server_certificate_banner_shown() -> bool:
+    """``security.server_certificate_banner`` in sysmanage.yaml (28.29).
+
+    The banner saying a stronger TLS certificate exists for this server (a
+    post-quantum one, or one meeting current classical guidance) has no switch
+    in the UI, as with the post-quantum migration banner: an operator who must
+    hide it sets this to false in the file.  Default: shown."""
+    security = config.get("security") or {}
+    return bool(security.get("server_certificate_banner", True))
+
+
 def get_vault_url():
     """
     Get the vault server URL.
@@ -590,7 +607,7 @@ def get_license_phone_home_url():
     return _server_setting(
         "license_phone_home_url",
         lambda: config["license"]["phone_home_url"],
-        default="https://license.sysmanage.io",
+        default="https://license.sysmanage.org",
         yaml_path=("license", "phone_home_url"),
     )
 
@@ -736,13 +753,14 @@ def get_geo_lookup_refresh_interval_hours() -> int:
 def is_geo_lookup_ipapi_fallback_enabled() -> bool:
     """Whether to query ipapi.co when the local GeoLite2 DB misses.
 
-    Phase 13.1.H: server setting (DB), YAML fallback.
+    Phase 13.1.H: server setting (DB), YAML fallback.  Off unless an admin
+    turns it on: it sends host addresses to a third party (2026-12-14).
     """
     return bool(
         _server_setting(
             "geo_lookup_ipapi_fallback_enabled",
-            lambda: config.get("geo_lookup", {}).get("ipapi_fallback_enabled", True),
-            default=True,
+            lambda: config.get("geo_lookup", {}).get("ipapi_fallback_enabled", False),
+            default=False,
             yaml_path=("geo_lookup", "ipapi_fallback_enabled"),
         )
     )

@@ -175,23 +175,27 @@ describe('HostDetail page', () => {
         expect(await screen.findByTestId('header')).toHaveTextContent('plain.example');
         expect(tabIds()).toEqual([
             'info', 'hardware', 'processes', 'automation', 'backup', 'software', 'software-changes',
-            'access', 'security', 'certificates', 'server-roles', 'diagnostics',
+            'third-party-repos', 'access', 'security', 'certificates', 'server-roles', 'diagnostics',
         ]);
         expect(screen.getByTestId('current-tab')).toHaveTextContent('info');
     });
 
-    it('returns no repo/child tabs when the host has no platform info', async () => {
+    it('returns no child tabs when the host has no platform info', async () => {
         renderPage({ host: { fqdn: 'bare.example' }, modules: ['container_engine'] });
         await screen.findByTestId('header');
         const ids = tabIds();
-        expect(ids).not.toContain('third-party-repos');
+        // Always shown since 28.16 G11: the tab itself says why it is unavailable.
+        expect(ids).toContain('third-party-repos');
         expect(ids).not.toContain('child-hosts');
         expect(ids).not.toContain('ubuntu-pro');
     });
 
     it('adds third-party repos, child hosts, Ubuntu Pro, advisor, compliance and image mode when eligible', async () => {
         renderPage({
-            host: { fqdn: 'u.example', platform: 'Linux', platform_release: 'Ubuntu 24.04', is_image_mode: true },
+            host: {
+                fqdn: 'u.example', platform: 'Linux', platform_release: 'Ubuntu 24.04', is_image_mode: true,
+                os_family: { family: 'ubuntu', distro: 'ubuntu', name: 'Ubuntu', version: '24.04' },
+            },
             modules: ['container_engine', 'advisor_engine', 'compliance_engine'],
             features: ['compliance'],
             ubuntuPro: { available: true },
@@ -206,7 +210,7 @@ describe('HostDetail page', () => {
 
     it('hides compliance without the compliance feature and Ubuntu Pro when unavailable', async () => {
         renderPage({
-            host: { fqdn: 'u.example', platform: 'Ubuntu' },
+            host: { fqdn: 'u.example', platform: 'Ubuntu', os_family: { family: 'ubuntu', distro: 'ubuntu' } },
             modules: ['compliance_engine'],
             features: [],
             ubuntuPro: { available: false },
@@ -219,22 +223,34 @@ describe('HostDetail page', () => {
         expect(ids).not.toContain('child-hosts');
     });
 
-    it('treats OpenBSD as unsupported for third-party repos but supports child hosts', async () => {
+    it('keeps the third-party repos tab on OpenBSD (it says why) and supports child hosts', async () => {
         renderPage({ host: { fqdn: 'o.example', platform: 'OpenBSD' }, modules: ['container_engine'] });
         await screen.findByTestId('header');
         const ids = tabIds();
-        expect(ids).not.toContain('third-party-repos');
+        expect(ids).toContain('third-party-repos');
         expect(ids).toContain('child-hosts');
     });
 
-    it('hides third-party repos when only the release string says OpenBSD', async () => {
-        renderPage({ host: { fqdn: 'o2.example', platform: 'Ubuntu', platform_release: 'OpenBSD 7.5' } });
+    it('offers child hosts with only the virtualization engine (KVM, vmm, bhyve)', async () => {
+        renderPage({ host: { fqdn: 'f.example', platform: 'FreeBSD' }, modules: ['virtualization_engine'] });
         await screen.findByTestId('header');
-        expect(tabIds()).not.toContain('third-party-repos');
+        expect(tabIds()).toContain('child-hosts');
     });
 
-    it('detects repo support from the release string alone', async () => {
-        renderPage({ host: { fqdn: 'r.example', platform: 'Linux', platform_release: 'Fedora 40' } });
+    it('detects repo support from the server-resolved OS family', async () => {
+        renderPage({
+            host: { fqdn: 'r.example', platform: 'Linux', platform_release: 'Fedora 40',
+                    os_family: { family: 'fedora', distro: 'fedora' } },
+        });
+        await screen.findByTestId('header');
+        expect(tabIds()).toContain('third-party-repos');
+    });
+
+    it('offers repos on RHEL, whose release string no table matched (28.16 G11)', async () => {
+        renderPage({
+            host: { fqdn: 'rh.example', platform: 'Linux', platform_release: 'Red Hat Enterprise 9.4',
+                    os_family: { family: 'rhel', distro: 'rhel' } },
+        });
         await screen.findByTestId('header');
         expect(tabIds()).toContain('third-party-repos');
     });
@@ -250,12 +266,12 @@ describe('HostDetail page', () => {
         expect(ids).not.toContain('child-hosts');
     });
 
-    it('does not offer child hosts on macOS even when licensed', async () => {
+    it('shows the child hosts tab on macOS too, where it says there is no hypervisor (28.16 G22)', async () => {
         renderPage({ host: { fqdn: 'm.example', platform: 'macOS' }, modules: ['container_engine'] });
         await screen.findByTestId('header');
         const ids = tabIds();
         expect(ids).toContain('third-party-repos');
-        expect(ids).not.toContain('child-hosts');
+        expect(ids).toContain('child-hosts');
     });
 
     it('filters plugin tabs by module, feature and id collision, and places them by position', async () => {
@@ -273,7 +289,7 @@ describe('HostDetail page', () => {
         await screen.findByTestId('header');
         expect(tabIds()).toEqual([
             'info', 'p-after-info', 'hardware', 'processes', 'automation', 'backup', 'software', 'software-changes',
-            'access', 'security', 'p-after-sec', 'certificates', 'server-roles',
+            'third-party-repos', 'access', 'security', 'p-after-sec', 'certificates', 'server-roles',
             'p-before-diag', 'diagnostics',
         ]);
         // The colliding "info" plugin tab is still "visible" (license OK) but

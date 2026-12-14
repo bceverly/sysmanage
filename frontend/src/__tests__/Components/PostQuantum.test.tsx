@@ -44,6 +44,21 @@ const status = (over: Partial<PostQuantumStatus> = {}, hosts: Partial<PostQuantu
 });
 
 describe('which banner', () => {
+    it('points at requiring the channel once everything is post-quantum and classical is refused (2026-12-13)', () => {
+        const offered = { offered: true, required: false, key_sha256: null };
+        const all = { channel_authenticated: 3, channel_none: 0, channel_unknown: 0, restate_classical: 0 };
+        expect(bannerKind(status({ required: true, channel: offered }, all))).toBe('channelReady');
+        // Not yet: a host without the channel, a classical restate, the channel
+        // not offered or already required, refusal off, no rights, or the yaml.
+        expect(bannerKind(status({ required: true, channel: offered }, { ...all, channel_authenticated: 2, channel_none: 1 }))).toBeNull();
+        expect(bannerKind(status({ required: true, channel: offered }, { ...all, restate_classical: 1 }))).toBeNull();
+        expect(bannerKind(status({ required: true, channel: { ...offered, offered: false } }, all))).toBeNull();
+        expect(bannerKind(status({ required: true, channel: { ...offered, required: true } }, all))).toBeNull();
+        expect(bannerKind(status({ required: true, channel: offered, can_change: false }, all))).toBeNull();
+        expect(bannerKind(status({ required: true, channel: offered, banner: false }, all))).toBeNull();
+        expect(bannerKind(status({ channel: offered }, all))).toBe('ready');
+    });
+
     it('counts the upgrade lane once the channel is required, whatever the yaml says', () => {
         const channel = { offered: true, required: true, key_sha256: null };
         expect(bannerKind(status({ channel }, { channel_none: 2 }))).toBe('lane');

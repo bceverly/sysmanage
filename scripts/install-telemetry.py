@@ -50,14 +50,14 @@ def safe_extract_zip(zip_file, path):
     ``zip_file.extract`` directly with the (potentially crafted)
     member name -- instead we read the bytes via ``zip_file.read`` and
     write them under a path we construct ourselves after explicit
-    sanitisation:
+    sanitization:
 
       * absolute-path members rejected (``os.path.isabs``)
       * any ``..`` segment rejected
       * resolved target must stay inside ``path``
 
-    This matches the pattern CodeQL's data-flow analysis recognises as
-    a sanitiser sink.
+    This matches the pattern CodeQL's data-flow analysis recognizes as
+    a sanitizer sink.
     """
     abs_path = os.path.abspath(path)
     for member in zip_file.namelist():
@@ -279,11 +279,12 @@ def install_prometheus():
             # (owner rwx, group/other rx).  CodeQL's
             # ``py/overly-permissive-file`` flags world-readable bits
             # regardless of file type -- false positive on executables
-            # that have no business being mode 0o700.  Suppression is
-            # by inline ``lgtm`` directive which CodeQL still honors.
+            # that have no business being mode 0o700.  CodeQL excludes
+            # that query in .github/codeql/codeql-config.yml (the old
+            # inline ``lgtm`` directives were never read by CodeQL).
             if platform_name != 'windows':
-                os.chmod(os.path.join(install_dir, prometheus_binary), 0o755)  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
-                os.chmod(os.path.join(install_dir, promtool_binary), 0o755)  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                os.chmod(os.path.join(install_dir, prometheus_binary), 0o755)  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                os.chmod(os.path.join(install_dir, promtool_binary), 0o755)  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
             else:
                 # Provide PATH hint for Windows users
                 print(f"💡 Add {install_dir} to your PATH to use 'prometheus' command globally")
@@ -687,6 +688,7 @@ receivers:
                         if builder_cmd:
                             # Use the builder to create the collector
                             result = subprocess.run(
+                                # nosemgrep: dangerous-subprocess-use-tainted-env-args -- builder_cmd is one of a fixed list of builder locations found on this machine
                                 [builder_cmd, '--config', builder_config, '--skip-compilation'],
                                 cwd=build_dir,
                                 env=build_env
@@ -802,7 +804,8 @@ receivers:
                     # 0o755 -- standard /usr/local/bin permissions for an
                     # installed binary; see comment near the prometheus
                     # chmod block above for the CodeQL FP rationale.
-                    os.chmod(os.path.join(install_dir, 'otelcol-contrib'), 0o755)  # lgtm[py/overly-permissive-file]
+                    # nosemgrep: insecure-file-permissions -- an executable installed for every user needs 0755
+                    os.chmod(os.path.join(install_dir, 'otelcol-contrib'), 0o755)
                     print(f"✅ OpenTelemetry Collector built and installed to {install_dir}")
                     return True
                 except PermissionError:
@@ -896,7 +899,8 @@ def install_otel_collector():
                     )
                     # 0o755 is required for an executable in /usr/local/bin;
                     # see prometheus chmod block for CodeQL FP rationale.
-                    os.chmod('/usr/local/bin/otelcol-contrib', 0o755)  # lgtm[py/overly-permissive-file]
+                    # nosemgrep: insecure-file-permissions -- an executable in /usr/local/bin needs 0755
+                    os.chmod('/usr/local/bin/otelcol-contrib', 0o755)
 
                     # Restart service if it was running
                     if otelcol_was_running:
@@ -938,7 +942,7 @@ def install_otel_collector():
                             os.path.join(install_dir, 'otelcol-contrib')
                         )
                         # 0o755 -- see prometheus chmod block for rationale.
-                        os.chmod(os.path.join(install_dir, 'otelcol-contrib'), 0o755)  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                        os.chmod(os.path.join(install_dir, 'otelcol-contrib'), 0o755)  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
                     except PermissionError:
                         print(f"⚠️  Need elevated privileges to install to {install_dir}")
                         print("   OTEL Collector binary downloaded but not installed")

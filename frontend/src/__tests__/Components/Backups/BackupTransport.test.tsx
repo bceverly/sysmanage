@@ -2,9 +2,10 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-// How hosts reach the storage (ROADMAP 25.5): NFS or restate-proxy, shown on
-// the target card and changed in its own dialog; a saved CA is kept unless
-// the operator removes it.
+// How hosts reach the storage (ROADMAP 25.5): restate-proxy, the only
+// transport since 28.10, shown on the target card and changed in its own
+// dialog; a saved CA is kept unless the operator removes it.  A target still
+// on NFS is an error, switched to restate-proxy from here.
 
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, beforeEach, describe, test, expect } from "vitest";
@@ -55,12 +56,32 @@ const proxyTarget = (ca = false) =>
 describe("BackupTransport", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  test("an NFS target says so, and only a manager can change it", () => {
-    const { rerender } = render(<BackupTransport target={target()} canManage={false} onChanged={vi.fn()} />);
-    expect(screen.getByText(/How hosts reach the storage/).textContent).toContain("NFS");
-    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
-    rerender(<BackupTransport target={target()} canManage onChanged={vi.fn()} />);
-    expect(screen.getByRole("button", { name: "Change" })).toBeTruthy();
+  test("a target still on NFS says it is no longer supported, and a manager switches it", async () => {
+    const nfs = target({ transport: { transport: "nfs", retired: true } });
+    const { rerender } = render(<BackupTransport target={nfs} canManage={false} onChanged={vi.fn()} />);
+    expect(screen.getByText("NFS (no longer supported)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Switch to restate-proxy" })).toBeNull();
+    vi.mocked(setTransport).mockResolvedValue(proxyTarget());
+    const changed = vi.fn();
+    rerender(<BackupTransport target={nfs} canManage onChanged={changed} />);
+    fireEvent.click(screen.getByRole("button", { name: "Switch to restate-proxy" }));
+    // No choice of NFS any more: the proxy's settings, at the storage host.
+    expect(screen.queryByText(/NFS \(each host mounts/)).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByLabelText(/Proxy address hosts reach/)).toHaveValue("nas.lab");
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(changed).toHaveBeenCalled());
+    expect(vi.mocked(setTransport).mock.calls[0][1]).toMatchObject({
+      transport: "proxy", proxy_host: "nas.lab", proxy_port: 8443,
+    });
+  });
+
+  test("its warning is an error that says to switch", () => {
+    const nfs = target({ transport: { transport: "nfs", retired: true }, warnings: ["nfs_retired"] });
+    expect(warningSeverity("nfs_retired", nfs)).toBe("error");
+    const text = String(warningText(((_k: string, d: string) => d) as unknown as TFunction, nfs, [], "nfs_retired"));
+    expect(text).toContain("SysManage no longer supports NFS for backups");
+    expect(text).toContain("Switch this target to restate-proxy");
   });
 
   test("a proxy target shows where hosts reach it", () => {

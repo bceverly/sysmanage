@@ -6,8 +6,8 @@
 Phase 12.7: Host geo-location service.
 
 Standalone module providing IP -> (country, subdivision, city, lat, lon)
-lookups via a bundled MaxMind GeoLite2-City database with an
-ipapi.co fallback only when the local DB misses.
+lookups via a local MaxMind GeoLite2-City database, with an ipapi.co
+fallback when the local DB misses -- only when an admin turned it on.
 
 Designed to be consumed by:
   * the heartbeat handler (per-host public-IP -> geo resolution
@@ -20,8 +20,11 @@ Privacy / safety:
     None -- no upstream lookup, no MaxMind read.  RFC 1918, RFC 6598
     (CGNAT 100.64/10), IPv6 ULA, link-local are all caught here.
   * The per-deployment ``geo_lookup.enabled`` config flag (default
-    True) disables the whole chain when False -- airgapped deployments
-    and privacy-conscious operators leave it off.
+    True) disables the whole chain when False.
+  * No host address leaves the server by default: the local GeoLite2
+    database is read in-process, and the ipapi.co fallback (which sends
+    the address to ipapi.co) is off until an admin turns on
+    ``geo_lookup_ipapi_fallback_enabled`` (2026-12-14).
   * No reverse-geocoding of internal IPs ever happens -- those would
     resolve to NAT egress IPs (already known from the site-server row
     in federation contexts) or to garbage.
@@ -30,9 +33,10 @@ License:
   * GeoLite2-City is MaxMind's free tier, distributed under
     CC BY-SA 4.0.  Operator supplies a free MaxMind license key via
     ``geo_lookup.maxmind_license_key``; weekly download via
-    ``download.maxmind.com``.  Without a license key, lookups fall
-    back entirely to ipapi.co (1000 req/day free tier) and degrade
-    silently to ``country=unknown`` when the rate-limit is exhausted.
+    ``download.maxmind.com`` (the download carries no host address).
+    Without a database there is no lookup at all, unless the ipapi.co
+    fallback was turned on (1000 req/day free tier; it degrades silently
+    to no location when the rate-limit is exhausted).
 
 This module is intentionally standalone (no federation imports,
 no Pro+ engine imports) so single-server deployments and federation

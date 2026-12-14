@@ -12,6 +12,7 @@ import axiosInstance from '../../Services/api';
 import { SysManageHost, UserAccount, UserGroup } from '../../Services/hosts';
 import { SecretResponse } from '../../Services/secrets';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface UseHostAccessManagementArgs {
     hostId: string | undefined;
@@ -82,7 +83,7 @@ export const useHostAccessManagement = ({
             setSshKeyDialogOpen(true);
         } catch (error) {
             console.error('Failed to load SSH keys:', error);
-            setSnackbarMessage(t('hostDetail.failedToLoadSSHKeys', 'Failed to load SSH keys'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.failedToLoadSSHKeys', 'Failed to load SSH keys')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         }
@@ -245,7 +246,7 @@ export const useHostAccessManagement = ({
             setFilteredCertificates(certificates);
         } catch (error: unknown) {
             console.error('Failed to load certificates:', error);
-            setSnackbarMessage(t('hostDetail.certificatesLoadError', 'Failed to load certificates from vault'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.certificatesLoadError', 'Failed to load certificates from vault')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {

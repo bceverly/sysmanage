@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 // A host that cannot reach the backup storage (Phase 24): its agent could
-// not open NFS's port on the storage host, so backups are not offered to it
+// not reach the target's restate-proxy, so backups are not offered to it
 // (production, 2026-10-30: the server's own cloud droplet and the home NAS).
 // "Check again" asks the agent once more.
 

@@ -20,6 +20,14 @@ class OpenTelemetryEligibilityResponse(BaseModel):
     opentelemetry_installed: bool
     agent_privileged: bool
     error_message: Optional[str] = None
+    # ROADMAP 28.16 G8: the first reason the host is not eligible, as a
+    # stable code the UI translates for a disabled button's tooltip --
+    # permission_denied, unsupported_platform, engine_not_loaded,
+    # already_installed, grafana_disabled or not_privileged.  None when
+    # eligible.
+    reason: Optional[str] = None
+    os_supported: bool = True
+    engine_loaded: bool = True
 
 
 class OpenTelemetryDeployResponse(BaseModel):

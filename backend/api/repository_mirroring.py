@@ -56,6 +56,8 @@ from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
+from backend.services import apk_mirror_plans, os_family
+from backend.utils.verbosity_logger import sanitize_log
 from backend.persistence.partitions import (
     get_shared_db,
     get_tenant_db,
@@ -467,6 +469,22 @@ def list_known_versions(
 # ---------------------------------------------------------------------
 
 
+def _match_text(host) -> str:
+    """What a catalog ``match_regex`` is run over: the release, the kernel
+    version, and the shared resolver's "Name version" -- so "debian\\s*12"
+    matches a host reporting "Debian GNU/Linux 12" (ROADMAP 28.16)."""
+    identity = os_family.os_family(host)
+    return " ".join(
+        part
+        for part in (
+            host.platform_release or "",
+            host.platform_version or "",
+            f"{identity.name} {identity.version}".strip(),
+        )
+        if part
+    )
+
+
 def _hosts_matching_version(db: Session, kv: "models.MirrorKnownVersion"):
     """Find every active host whose platform_release matches the
     catalog's match_regex.  Used when an admin (un)assigns a default
@@ -487,7 +505,7 @@ def _hosts_matching_version(db: Session, kv: "models.MirrorKnownVersion"):
         # can't run unbounded on a long platform_release string.
         # platform_release / platform_version are agent-reported but
         # constrained to ~200 chars in practice.
-        text = ((h.platform_release or "") + " " + (h.platform_version or ""))[:512]
+        text = _match_text(h)[:512]
         # nosemgrep: python.fastapi.regex.tainted-regex-stdlib-fastapi.tainted-regex-stdlib-fastapi
         if rx.search(text):
             out.append(h)
@@ -708,6 +726,13 @@ def set_default_mirror_assignment(
         "mirror_id": str(row.mirror_id) if row.mirror_id else None,
         "previous_mirror_id": str(previous_mirror_id) if previous_mirror_id else None,
         "dispatched": dispatched,
+        # 28.16 G15: why nothing was dispatched, when no plan exists for
+        # this package manager (a reason code the UI translates).
+        "plan_unavailable_reason": (
+            None
+            if default_mirror_plan_supported(kv.platform)
+            else "no_default_mirror_plan"
+        ),
     }
 
 
@@ -753,6 +778,9 @@ _REVERT_BUILDERS = {
         kv.default_repo_alias or ""
     ),
     "pkg": lambda eng, kv: eng.build_pkg_revert_default_mirror_plan(),
+    # 28.16 G15: Alpine.  The engine's apk builders when it has them, else
+    # the OSS plans in apk_mirror_plans.
+    "apk": lambda eng, kv: apk_mirror_plans.revert_plan(eng),
 }
 
 # PM → apply-plan-builder dispatch.  Each lambda takes
@@ -768,7 +796,16 @@ _APPLY_BUILDERS = {
         m.repo_alias or kv.default_repo_alias or "", url
     ),
     "pkg": lambda eng, kv, m, url: eng.build_pkg_apply_default_mirror_plan(url),
+    "apk": lambda eng, kv, m, url: apk_mirror_plans.apply_plan(
+        eng, url, m.upstream_url or getattr(kv, "default_upstream_url", "") or ""
+    ),
 }
+
+
+def default_mirror_plan_supported(package_manager: str) -> bool:
+    """Whether a default mirror can be applied to hosts of this package
+    manager at all (pacman, OpenBSD and NetBSD have no plan yet)."""
+    return package_manager in _APPLY_BUILDERS
 
 
 def _default_mirror_plan_for(
@@ -778,12 +815,22 @@ def _default_mirror_plan_for(
     catalog row + the chosen mirror (or None for revert).  Returns
     None when no plan applies (e.g., zypper revert without an alias
     in the catalog -- shouldn't happen for seeded rows)."""
-    if mirror is None:
-        builder = _REVERT_BUILDERS.get(kv.platform)
-        return builder(engine, kv) if builder else None
-    builder = _APPLY_BUILDERS.get(kv.platform)
+    table = _REVERT_BUILDERS if mirror is None else _APPLY_BUILDERS
+    builder = table.get(kv.platform)
     if builder is None:
+        # Not silent (28.16 G15): an assignment that re-points nothing used
+        # to look applied.  The API response carries the reason too.
+        logger.warning(
+            "No default-mirror %s plan for package manager %s (%s %s); "
+            "matching hosts are not re-pointed",
+            "revert" if mirror is None else "apply",
+            sanitize_log(kv.platform),
+            sanitize_log(kv.os_family),
+            sanitize_log(kv.version_key),
+        )
         return None
+    if mirror is None:
+        return builder(engine, kv)
     return builder(engine, kv, mirror, _resolve_mirror_url(mirror))
 
 
@@ -806,7 +853,7 @@ def apply_default_mirrors_for_new_host(host_id: str) -> List[dict]:
         engine = module_loader.get_module("repository_mirroring_engine")
         if engine is None:
             return []
-        text = (host.platform_release or "") + " " + (host.platform_version or "")
+        text = _match_text(host)
         # Phase 13.1.D: the assignments are tenant data but the catalog is shared
         # reference data in a different partition, so this can no longer be a SQL
         # join. Pull the assignments from the tenant session and the catalog from

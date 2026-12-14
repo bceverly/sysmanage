@@ -30,6 +30,7 @@ def upgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Add the Reset User Password role to the User group
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id) VALUES
         ('10000000-0000-0000-0000-000000000036'{uuid_cast}, 'Reset User Password', 'Reset user passwords', '00000000-0000-0000-0000-000000000004'{uuid_cast})
@@ -43,6 +44,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the Reset User Password role
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles WHERE id = '10000000-0000-0000-0000-000000000036'{uuid_cast}
     """)

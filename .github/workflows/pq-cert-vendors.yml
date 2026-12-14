@@ -1,0 +1,45 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Post-quantum certificate vendor watch (scripts/check_pq_cert_vendors.py,
+# make pq-cert-vendors).  Weekly, because certificate vendors announce on
+# their own calendar: backend/security/data/pq_certificate_vendors.yaml ships
+# with every release and drives the server's "a stronger certificate exists"
+# banner.  Fails with numbered fix steps when a watched source changed since
+# it was recorded, an announced target date passed, or an entry went 90 days
+# unreviewed -- so a person reads the source and updates the entry.
+#
+# Deliberately NOT on pull requests: the result depends on the calendar and
+# on vendors' websites, not on the change under review.
+
+name: PQ certificate vendors
+
+on:
+  schedule:
+    - cron: '41 7 * * 1'  # Mondays 07:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pq-cert-vendors:
+    name: Post-quantum certificate vendor list still current
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the watch's dependencies
+        run: python -m pip install "PyYAML==6.0.2" "requests>=2.33.1" "defusedxml>=0.7.1"
+
+      - name: Run the vendor watch
+        run: python scripts/check_pq_cert_vendors.py

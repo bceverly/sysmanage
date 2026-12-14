@@ -423,6 +423,11 @@ class CveRefreshSettings(Base):
             "freebsd",
             "netbsd",
             "macos",
+            "alpine",
+            "suse",
+            "fedora",
+            "amazon",
+            "arch",
         ],
     )  # List of enabled CVE sources
     last_refresh_at = Column(DateTime, nullable=True)

@@ -33,6 +33,7 @@ from typing import Dict, List, Optional
 from fastapi import WebSocket
 from websockets.exceptions import ConnectionClosed
 
+from backend.security.client_address import request_client_address
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -131,6 +132,10 @@ class AgentConnection:
         # handshake, and dropped it would be marked delivered by the queue.
         self.channel_ready = asyncio.Event()
         self.channel_ready.set()
+        # The address this connection came from, as the token binding resolves
+        # it (behind nginx, the trusted proxy's X-Forwarded-For hop).  It is
+        # the host's public IP (services/host_public_address.py, 2026-12-14).
+        self.peer_address = None
 
     async def send_message(self, message: dict):
         """Send a message to this agent."""
@@ -217,6 +222,16 @@ class AgentConnection:
         self.last_seen = datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def _seen_address(websocket) -> Optional[str]:
+    """The client address of ``websocket`` (request_client_address), or None
+    when it cannot be read."""
+    try:
+        address = request_client_address(websocket)
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+    return address if isinstance(address, str) and address != "unknown" else None
+
+
 class ConnectionManager:
     """Manages all active WebSocket connections to agents."""
 
@@ -233,6 +248,7 @@ class ConnectionManager:
         """Accept a new agent connection."""
         await websocket.accept()
         connection = AgentConnection(websocket, agent_id)
+        connection.peer_address = _seen_address(websocket)
         self.active_connections[connection.agent_id] = connection
         # Agent connected
         return connection

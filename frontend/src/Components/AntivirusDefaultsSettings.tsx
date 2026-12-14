@@ -40,13 +40,17 @@ interface AntivirusDefault {
 // Mapping of operating systems to available open-source antivirus packages
 // Grouped by major OS type and alphabetized within each group
 const ANTIVIRUS_OPTIONS: Record<string, string[]> = {
-  // Linux
+  // Linux (names match the server's OS resolver, backend/services/os_family.py)
   'AlmaLinux': ['clamav', 'chkrootkit', 'rkhunter'],
+  'Alpine Linux': ['clamav', 'rkhunter'],
+  'Amazon Linux': ['clamav'],
+  'Arch Linux': ['clamav', 'chkrootkit', 'rkhunter'],
   'CentOS': ['clamav', 'chkrootkit', 'rkhunter'],
   'CentOS Stream': ['clamav', 'chkrootkit', 'rkhunter'],
   'Debian': ['clamav', 'chkrootkit', 'rkhunter'],
   'Fedora': ['clamav', 'chkrootkit', 'rkhunter'],
   'openSUSE': ['clamav', 'chkrootkit', 'rkhunter'],
+  'Oracle Linux': ['clamav', 'chkrootkit', 'rkhunter'],
   'RHEL': ['clamav', 'chkrootkit', 'rkhunter'],
   'Rocky Linux': ['clamav', 'chkrootkit', 'rkhunter'],
   'SLES': ['clamav', 'chkrootkit', 'rkhunter'],
@@ -65,8 +69,9 @@ const ANTIVIRUS_OPTIONS: Record<string, string[]> = {
 const OS_GROUPS = {
   'BSD': ['FreeBSD', 'NetBSD', 'OpenBSD'],
   'Linux': [
-    'AlmaLinux', 'CentOS', 'CentOS Stream', 'Debian', 'Fedora',
-    'openSUSE', 'RHEL', 'Rocky Linux', 'SLES', 'Ubuntu'
+    'AlmaLinux', 'Alpine Linux', 'Amazon Linux', 'Arch Linux', 'CentOS',
+    'CentOS Stream', 'Debian', 'Fedora', 'openSUSE', 'Oracle Linux', 'RHEL',
+    'Rocky Linux', 'SLES', 'Ubuntu'
   ],
   'macOS': ['macOS'],
   'Windows': ['Windows'],

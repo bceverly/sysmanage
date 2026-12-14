@@ -18,6 +18,7 @@ from backend.services import (
     malware_tick,
     network_discovery_policy,
     os_lifecycle_tick,
+    server_certificate,
     vulnerability_scan_tick,
 )
 
@@ -34,4 +35,5 @@ def start_licensed_ticks():
         vulnerability_scan_tick.start_if_licensed(),  # CVE scans, every host, daily
         compliance_scan_tick.start_if_licensed(),  # 24.4 scheduled compliance scan
         backup_tick.start_if_licensed(),  # 24 restate backups (Community)
+        server_certificate.start_if_licensed(),  # 28.29 every edition
     ]

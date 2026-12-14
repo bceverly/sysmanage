@@ -78,8 +78,10 @@ class TestCreateWslChildHostRequest:
         )
         assert request.child_type == "wsl"
         assert request.distribution == "Ubuntu-22.04"
-        assert request.memory == "2G"  # Default
-        assert request.cpus == 2  # Default
+        assert (
+            request.memory is None
+        )  # sizing defaults are applied per distribution (28.32)
+        assert request.cpus is None
 
     def test_kvm_request_with_all_fields(self):
         """Test KVM request with all fields."""

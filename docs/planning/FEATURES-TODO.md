@@ -98,7 +98,7 @@ PHASE 1 - LICENSING (IMPLEMENT FIRST)
     - Consider Cython compilation for high-value algorithms later
 
     License Generation (Separate Infrastructure):
-    - Private license server at license.sysmanage.io (not in this repo)
+    - Private license server at license.sysmanage.org (not in this repo)
     - Customer portal for purchase and license management
     - Phone-home validation endpoint
     - Private signing key in HSM

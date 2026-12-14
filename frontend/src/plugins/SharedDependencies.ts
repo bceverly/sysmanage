@@ -110,6 +110,7 @@ import { useTablePageSize } from '../hooks/useTablePageSize';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
 import SearchBox from '../Components/SearchBox';
 import ColumnVisibilityButton from '../Components/ColumnVisibilityButton';
+import FirstBootSnippetsDialog from '../Components/FirstBootSnippetsDialog';
 import { getLicenseInfo } from '../Services/license';
 import i18n from '../i18n/i18n';
 import { pluginManager } from './PluginManager';
@@ -215,6 +216,8 @@ import { pluginManager } from './PluginManager';
     components: {
         SearchBox,
         ColumnVisibilityButton,
+        // ROADMAP 28.27: the Tenants page's enrollment tokens open it too.
+        FirstBootSnippetsDialog,
     },
     services: {
         getLicenseInfo,

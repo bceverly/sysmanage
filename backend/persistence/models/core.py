@@ -315,7 +315,7 @@ class Host(Base):
     # commands gated.
     agent_capabilities = Column(Text, nullable=True)
     # True when the advertised command set is a strict SUBSET of the baseline.
-    # Denormalised from the JSON above so the hosts list can filter/sort on it
+    # Denormalized from the JSON above so the hosts list can filter/sort on it
     # without parsing every row.
     # server_default as well as default: rows inserted with RAW SQL (some
     # tests, and any hand-written migration/backfill) bypass the ORM default
@@ -403,14 +403,11 @@ class Host(Base):
 
     # Phase 12.7: Public IP + GeoLite2 geo-location.
     #
-    # The agent fetches its public-facing IP at startup + on a 24h
-    # heartbeat cadence (configurable) from a small allowlist of
-    # public echo endpoints (api.ipify.org / ifconfig.co / icanhazip.com),
-    # silently skipping when none are reachable so air-gapped hosts
-    # stay air-gapped.  The server caches the result and only
-    # re-resolves via GeoLite2 when the IP changes.  See Phase 12.7 in
-    # ROADMAP.md for the full design (offline-first lookup, ipapi.co
-    # fallback only on cache miss, opt-out via ``no_geo_track`` tag).
+    # ``public_ip`` is the address the server sees the agent connect from
+    # (services/host_public_address.py, 2026-12-14); agents ask no third
+    # party for it.  It is re-resolved via GeoLite2 only when it changes;
+    # the ipapi.co fallback is off unless an admin turns it on; opt-out via
+    # the ``no_geo_track`` tag.
     public_ip = Column(String(45), nullable=True)
     public_ip_resolved_at = Column(DateTime, nullable=True)
     geo_country_code = Column(String(2), nullable=True)

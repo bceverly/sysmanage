@@ -43,7 +43,7 @@ def _on_proxy(session, host="backup.example.lan"):
 
 
 def _csr(name="anything-the-host-likes"):
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = ec.generate_private_key(ec.SECP384R1())
     csr = (
         x509.CertificateSigningRequestBuilder()
         .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)]))
@@ -150,11 +150,13 @@ def test_an_operators_own_ca_wins(session, sent):
     assert host["ca"] == s.target.proxy_ca_pem
 
 
-def test_an_nfs_target_gets_no_certificate(session, sent):
+def test_a_target_still_on_nfs_gets_no_certificate(session, sent):
     s = _setup(session)
-    jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
-    assert "cert" not in sent[-1][2]["target"]["proxy"]
+    s.target.transport, s.target.proxy_host = "nfs", None
+    session.commit()
+    assert proxy_cert.storage_block(s.target) is None
     assert not proxy_cert.store_csr(session, s.policy, {"proxy_csr": _csr()[1]})
+    assert not sent
 
 
 def test_equip_tells_only_a_proxy_targets_storage_host_to_add_the_proxy(session):

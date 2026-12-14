@@ -25,6 +25,9 @@ re:^systemctl (start|stop|restart|enable|disable|status)
 re:^(SysManage|OpenBAO|Grafana|Graylog|OpenTelemetry|Prometheus)$
 re:^(Ubuntu Pro|Launchpad|COPR|openSUSE Build Service|Homebrew|winget)$
 re:^(bootc|rpm-ostree|osquery|Ansible|Velociraptor|Wazuh)$
+# The first-boot snippet tabs: an OS name plus the tool, both proper nouns.
+firstBoot.tabLinux
+firstBoot.tabWindows
 
 # --- identifier lists and unit abbreviations that carry no prose -------------
 # "DNF (Fedora/RHEL/CentOS 8+)" -- package manager + distro names, all proper.
@@ -48,6 +51,9 @@ configManagement.engineEnterprise
 re:(Ba|K|Z|Tc|C|Fi)sh
 re:(Bourne|Korn|Bourne Again|Friendly Interactive) Shell
 re:(bhyve|KVM|QEMU|KVM/QEMU|LXD|LXC|WSL|VMM|vmd|VMM/vmd|libvirt|Xen|Hyper-V)
+# Child host types the agent reports from desktop hypervisors and container
+# engines (childHostTypes.*): product names, written the vendor's way.
+re:(Parallels Desktop|VirtualBox|VMware|UTM|Docker|Podman|QEMU \(NVMM\))
 re:(syslog|journald|GELF|GELF TCP|GELF UDP|Syslog TCP|Syslog UDP|rsyslog)
 re:(APT|DNF|YUM|Zypper|Pacman|Snap|Flatpak|Homebrew|Chocolatey|Scoop|winget|pkg|pkgin|pkg_add)
 re:(APT|DNF|YUM|Zypper|Snap|Flatpak) \([A-Za-z0-9/ .+-]+\)
@@ -107,7 +113,7 @@ re:(FastAPI|SQLAlchemy|Salesforce|Darwin|OpenBAO Vault|Windows Sidecar)
 re:(Grafana|Graylog) URL
 
 # --- package managers with their platform in parentheses --------------------
-re:(APT|DNF|YUM|Zypper|Snap|Flatpak|Chocolatey|Homebrew|PKG|Pacman|Winget|pkgin) \([A-Za-z0-9/ .+-]+\)
+re:(APT|APK|DNF|YUM|Zypper|Snap|Flatpak|Chocolatey|Homebrew|PKG|Pacman|Winget|pkgin|pkg_add|syspatch|freebsd-update) \([A-Za-z0-9/ .+-]+\)
 
 # --- acronyms and protocol tokens -------------------------------------------
 re:(CPU|FQDN|ID|IPv4|IPv6|OS|PID|RSS|URL|Url|Tcp|Udp|OIDC|SCIM|RBAC)
@@ -203,6 +209,8 @@ es: re:(Error|roles)
 # ("Falsch", "Faux", "Ложь") -- and the Arabic file held Chinese text -- which is
 # a mistranslation of a program name, corrected 2026-08-05.
 re:False
+# BusyBox's ash, Alpine's default login shell (28.16 G26): a program name.
+re:Ash \(BusyBox\)
 
 # "Edition" is the German word too -- Microsoft's own German Windows UI uses it
 # for exactly this control.  Scoped to de: Spanish wants "Edición", French
@@ -219,7 +227,7 @@ re:^\{\{step\}\}/\{\{total\}\} · \{\{description\}\}$
 re:^\{\{names\}\} \(\+\{\{more\}\}\)$
 
 # --- nav / settings labels that are the SAME WORD in some target languages ---
-# Exact keys, not a glob on `nav.*` or `settings.cat.*`: the neighbouring
+# Exact keys, not a glob on `nav.*` or `settings.cat.*`: the neighboring
 # labels DO translate (fr Analyses, de Einblicke, de Verwaltung, fr Général)
 # and a wildcard here would stop the gate noticing if one of those regressed.
 #

@@ -7,6 +7,7 @@ OpenTelemetry eligibility check endpoints.
 """
 
 import logging
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -17,12 +18,44 @@ from backend.persistence import models
 from backend.persistence.db import get_db
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services.observability_support import engine_loaded, otel_refusal
 from backend.utils.verbosity_logger import sanitize_log
 
 from .models import OpenTelemetryEligibilityResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+
+def _ineligible_reasons(checks: dict, os_detail: Optional[str]):
+    """(first reason code, translated reasons) for the failed checks.
+
+    Order is what an operator should fix first: a platform with no plan or
+    a missing engine cannot be fixed on the host at all.
+    """
+    reasons = []
+    codes = []
+    if not checks["os_supported"]:
+        codes.append("unsupported_platform")
+        reasons.append(os_detail or "")
+    if not checks["engine_loaded"]:
+        codes.append("engine_not_loaded")
+        reasons.append(
+            _(
+                "OpenTelemetry deployment requires the Pro+ "
+                "observability_engine to be loaded on the server."
+            )
+        )
+    if checks["opentelemetry_installed"]:
+        codes.append("already_installed")
+        reasons.append(_("OpenTelemetry is already installed"))
+    if not checks["grafana_enabled"]:
+        codes.append("grafana_disabled")
+        reasons.append(_("Grafana integration is not enabled"))
+    if not checks["agent_privileged"]:
+        codes.append("not_privileged")
+        reasons.append(_("Agent is not running in privileged mode"))
+    return (codes[0] if codes else None), reasons
 
 
 @router.get(
@@ -90,6 +123,7 @@ def check_opentelemetry_eligibility(  # NOSONAR
                     error_message=_(
                         "Permission denied: DEPLOY_OPENTELEMETRY role required"
                     ),
+                    reason="permission_denied",
                 )
 
         # Host + software inventory are tenant-scoped -- route them to the active
@@ -114,11 +148,11 @@ def check_opentelemetry_eligibility(  # NOSONAR
             # Check if agent is privileged
             agent_privileged = host.is_agent_privileged or False
 
-            # Check if OS is supported (exclude OpenBSD and NetBSD)
-            os_supported = True
-            platform = (host.platform or "").lower()
-            if "openbsd" in platform or "netbsd" in platform:
-                os_supported = False
+            # One answer with the deploy endpoint (ROADMAP 28.16 G8): the
+            # engine's own platform list, not a name filter here.
+            refusal = otel_refusal(host, tenant_session)
+            os_supported = refusal is None
+            os_detail = refusal.detail if refusal is not None else None
 
             # Check if OpenTelemetry is already installed
             # We check the software packages table for opentelemetry-related packages
@@ -139,14 +173,15 @@ def check_opentelemetry_eligibility(  # NOSONAR
         )
 
         grafana_enabled = grafana_settings is not None
-
-        # Determine overall eligibility
-        eligible = (
-            grafana_enabled
-            and not opentelemetry_installed
-            and agent_privileged
-            and os_supported
-        )
+        checks = {
+            "os_supported": os_supported,
+            "engine_loaded": engine_loaded(),
+            "opentelemetry_installed": opentelemetry_installed,
+            "grafana_enabled": grafana_enabled,
+            "agent_privileged": agent_privileged,
+        }
+        reason, reasons = _ineligible_reasons(checks, os_detail)
+        eligible = reason is None
 
         logger.info(
             "OpenTelemetry eligibility for host %s: grafana_enabled=%s, opentelemetry_installed=%s, agent_privileged=%s, eligible=%s",
@@ -157,20 +192,7 @@ def check_opentelemetry_eligibility(  # NOSONAR
             eligible,
         )
 
-        error_message = None
-        if not eligible:
-            reasons = []
-            if not grafana_enabled:
-                reasons.append(_("Grafana integration is not enabled"))
-            if opentelemetry_installed:
-                reasons.append(_("OpenTelemetry is already installed"))
-            if not agent_privileged:
-                reasons.append(_("Agent is not running in privileged mode"))
-            if not os_supported:
-                reasons.append(_("Operating system not supported (OpenBSD/NetBSD)"))
-
-            if reasons:
-                error_message = "; ".join(reasons)
+        error_message = "; ".join(reasons) if reasons else None
 
         return OpenTelemetryEligibilityResponse(
             eligible=eligible,
@@ -179,6 +201,9 @@ def check_opentelemetry_eligibility(  # NOSONAR
             opentelemetry_installed=opentelemetry_installed,
             agent_privileged=agent_privileged,
             error_message=error_message,
+            reason=reason,
+            os_supported=os_supported,
+            engine_loaded=checks["engine_loaded"],
         )
 
     except HTTPException:

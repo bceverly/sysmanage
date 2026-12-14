@@ -40,7 +40,7 @@ from typing import Dict, Optional
 from urllib.parse import urlsplit
 
 from backend.persistence import models
-from backend.services import server_config_service
+from backend.services import os_family, server_config_service
 
 logger = logging.getLogger(__name__)
 
@@ -52,14 +52,6 @@ _LAST_REPOINT: Dict[str, str] = {}
 # component set, so we default here.  TODO: thread components through the
 # manifest target when multi-component mirrors land.
 _DEFAULT_COMPONENTS = "main"
-
-# Distro families we can repoint.  Maps a substring found in the repo /
-# agent distro to the package-manager plan builder.
-_APT_DISTROS = ("ubuntu", "debian")
-_DNF_DISTROS = ("fedora", "rhel", "rocky", "alma", "centos")
-_ZYPPER_DISTROS = ("opensuse", "sles")
-_APK_DISTROS = ("alpine",)
-_PKG_DISTROS = ("freebsd",)
 
 
 def _cmd(argv, timeout, ignore_errors, description):
@@ -356,17 +348,19 @@ def _apk_key_name(public_pem: str) -> str:
 
 def repoint_plan(distro: str, repo_url: str, suite: str) -> Optional[tuple]:
     """``(kind, plan)`` for the mirror's distribution, or None where there
-    is no package manager to point."""
-    distro = (distro or "").lower()
-    if any(d in distro for d in _APT_DISTROS):
+    is no package manager to point.  The distribution is named by the shared
+    OS resolver, so "oracle" / "amzn" get dnf like the other EL names
+    (ROADMAP 28.16 G17)."""
+    manager = os_family.from_name(distro or "").package_manager
+    if manager == "apt":
         return "apt", _build_apt_repoint_plan(repo_url, suite, _DEFAULT_COMPONENTS)
-    if any(d in distro for d in _DNF_DISTROS):
+    if manager in ("dnf", "yum"):
         return "dnf", _build_dnf_repoint_plan(repo_url)
-    if any(d in distro for d in _ZYPPER_DISTROS):
+    if manager == "zypper":
         return "zypper", _build_zypper_repoint_plan(repo_url)
-    if any(d in distro for d in _APK_DISTROS):
+    if manager == "apk":
         return "apk", _build_apk_repoint_plan(repo_url)
-    if any(d in distro for d in _PKG_DISTROS):
+    if manager == "pkg":
         return "pkg", _build_pkg_repoint_plan(repo_url)
     return None
 
@@ -408,13 +402,39 @@ def _pick_repo(db, host) -> Optional["models.AirgapLocalRepository"]:
     if not rows:
         return None
     release = (getattr(host, "platform_release", "") or "").lower()
-    candidates = [r for r in rows if _names(release, r.distro or "")] or [
-        r for r in rows if _names(_agent_distro_hint(host), r.distro or "")
-    ]
+    identity = os_family.os_family(host)
+    candidates = (
+        [r for r in rows if _same_distro(identity, r.distro)]
+        or [r for r in rows if _names(release, r.distro or "")]
+        or [r for r in rows if _names(_agent_distro_hint(host), r.distro or "")]
+    )
     for row in candidates:
-        if _names(release, str(row.version or "")):
+        version = str(row.version or "")
+        if _names(release, version) or _same_version(identity, host, version):
             return row
     return None
+
+
+def _same_distro(identity, label: Optional[str]) -> bool:
+    """Does a mirror's distribution label name the host's own distribution?
+    By the shared resolver, so an "rhel" mirror matches "Red Hat Enterprise
+    9.4" and a "rocky" one "Rocky 9.5" (ROADMAP 28.16)."""
+    if identity.family == os_family.UNKNOWN or not label:
+        return False
+    return os_family.from_name(label).distro == identity.distro
+
+
+def _same_version(identity, host, version: str) -> bool:
+    """The mirror's version is the host's VERSION_ID (or its major, or its
+    codename: Debian mirrors may be labeled "bookworm")."""
+    if not version:
+        return False
+    if identity.version == version or identity.version.startswith(version + "."):
+        return True
+    codename = os_family.details_of(getattr(host, "os_details", None)).get(
+        "distribution_codename"
+    )
+    return bool(codename) and str(codename).lower() == version.lower()
 
 
 def _tools_for(repo) -> Optional[tuple]:

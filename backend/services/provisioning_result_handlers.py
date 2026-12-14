@@ -92,7 +92,9 @@ def _stamp_firewall_flavor(session, row, host_id: str) -> None:
             host_id,
         )
         return
-    row.firewall_flavor = detect_firewall_flavor(host.platform, host.platform_release)
+    row.firewall_flavor = detect_firewall_flavor(
+        host.platform, host.platform_release, getattr(host, "os_details", None)
+    )
 
 
 def _apply_provisioning_preflight(session, host_id: str, outcome: Dict[str, Any]):

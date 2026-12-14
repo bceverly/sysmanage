@@ -210,7 +210,7 @@ For additional security, the server can periodically validate with our
 license server:
 
 ```
-POST https://license.sysmanage.io/v1/validate
+POST https://license.sysmanage.org/v1/validate
 {
   "license_id": "uuid",
   "server_fingerprint": "sha256-of-server-identity",
@@ -724,7 +724,7 @@ We need a separate service (not in sysmanage repo) for:
 - Usage analytics
 - Revocation management
 
-This would be hosted at license.sysmanage.io and is outside the scope
+This would be hosted at license.sysmanage.org and is outside the scope
 of the sysmanage codebase itself.
 
 Tech Stack Suggestions:

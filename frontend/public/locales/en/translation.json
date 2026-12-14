@@ -773,7 +773,18 @@
     "secretSetHelp": "A password is stored in OpenBAO. Type a new one to replace it.",
     "secretUnset": "Not set",
     "secretUnsetHelp": "Stored securely in OpenBAO, not in the database.",
-    "title": "Configuration"
+    "title": "Configuration",
+    "group": {
+      "geolocation": "Geolocation"
+    },
+    "field": {
+      "geoLookupEnabled": "Look up host locations in the local GeoLite2 database",
+      "geoLookupIpapi": "Ask ipapi.co when the local database has no answer"
+    },
+    "help": {
+      "geoLookupEnabled": "The database is read on this server; no host address leaves it.",
+      "geoLookupIpapi": "Privacy: when this is on, the public IP address of each host the local database cannot place is sent to ipapi.co, a third-party service. Off by default."
+    }
   },
   "connection": {
     "networkError": "Network error: Unable to reach server",
@@ -1067,6 +1078,44 @@
     "udp": "Udp",
     "updateSuccess": "Update Success"
   },
+  "firstBoot": {
+    "button": "Use in your images",
+    "title": "Use in your images",
+    "intro": "Paste one of these into the images you deploy from. Each new machine installs the agent on its first boot and enrolls with this server, with no steps by hand.",
+    "secretWarning": "The snippets contain a secret: anyone who has them can join a machine to this server. Keep them out of public images, version control and tickets.",
+    "shortLivedHint": "For images, prefer a token that expires soon or allows a limited number of uses, and revoke it when the image is retired.",
+    "serverUrl": "Server address",
+    "serverUrlHelp": "The address agents connect to (the same origin as this console).",
+    "newToken": "Generate a new enrollment token",
+    "pasteToken": "Use an enrollment token I already have",
+    "token": "Enrollment token",
+    "tokenLabel": "Token label",
+    "tokenLabelDefault": "Image enrollment",
+    "expires": "Expires",
+    "expires1": "1 day",
+    "expires7": "7 days",
+    "expires30": "30 days",
+    "expires90": "90 days",
+    "expiresNever": "Never",
+    "maxUses": "Max uses",
+    "maxUsesHelp": "Empty means unlimited",
+    "noTokenInfo": "This server is single-tenant, so there is no enrollment token: new hosts appear on the Hosts page and wait for approval, like any new agent.",
+    "registrationKey": "Registration key (optional)",
+    "registrationKeyHelp": "A registration key that approves automatically admits new hosts at once.",
+    "tokenShownOnce": "The new enrollment token, shown only now (it is already in the snippets):",
+    "waitsForApproval": "These snippets carry no credential: hosts that use them wait for approval on the Hosts page.",
+    "generate": "Generate snippets",
+    "loadError": "Could not load the snippet settings.",
+    "generateError": "Could not generate the snippets.",
+    "tabsLabel": "First-boot snippets",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "Shell script (BSD, macOS, kickstart)",
+    "helpLinux": "User data for any cloud-init image: it detects the distribution, installs the agent from the matching repository and starts it.",
+    "helpWindows": "Run once as an administrator, for example from SetupComplete.cmd or an unattend.xml FirstLogonCommands entry. It checks the installer's SHA-256 before installing it.",
+    "helpShell": "Run once as root, for example from a kickstart or preseed %post section, a BSD install hook or a macOS deployment tool.",
+    "copyFailed": "Could not copy; select the text and copy it by hand."
+  },
   "forgotPassword": {
     "checkEmail": "If an account with that email exists, a password reset link has been sent. Please check your email and follow the instructions to reset your password.",
     "description": "Enter your email address and we'll send you a link to reset your password.",
@@ -1219,7 +1268,8 @@
     "username": "Username",
     "usernameHelp": "Letters, numbers, underscores, and dashes allowed",
     "usernameRequired": "Username is required",
-    "windowsDescription": "Create a new local user account on this Windows host."
+    "windowsDescription": "Create a new local user account on this Windows host.",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "Full",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "Available once its tool is installed",
     "reasonOutdatedNamedTool": "Requires a newer {{tool}} than this host has",
     "reasonToolOutdated": "A required tool on this host is too old",
-    "reasonMissingNfsClient": "The NFS client is not installed on this host (Equip for backup installs it)"
+    "privilegeNone": "No root access: privileged actions are unavailable",
+    "privilegeRoot": "Runs as root",
+    "privilegeSudo": "Runs unprivileged and elevates through {{tool}}",
+    "reasonNotAdvertised": "The agent on this host does not offer this action",
+    "reasonNotPrivileged": "The agent has no root access on this host (it runs unprivileged and cannot use sudo or doas)",
+    "reasonEnginePlan": "Runs only as a SysManage deployment plan, not as a direct agent command",
+    "reasonSandboxed": "The agent runs in a sandbox (strict snap or Flatpak) that cannot do privileged work",
+    "reasonRollingRelease": "A rolling release: there is no newer release to upgrade to",
+    "reasonNoInPlaceUpgrade": "This release has no in-place upgrade to a newer one",
+    "reasonNeedsVolumeOwner": "Needs a volume owner's password (Apple Silicon), which the agent does not have",
+    "reasonWindowsServer": "Windows Server has no feature updates; an in-place upgrade needs the installation media"
   },
   "hostDefaults": {
     "addNewPackageManager": "Add New Enabled Package Manager",
@@ -1592,7 +1652,8 @@
       "stageError": "Failed to stage image",
       "stageSuccess": "Image stage requested",
       "stagedImage": "Staged Image",
-      "title": "Image Mode"
+      "title": "Image Mode",
+      "noPackages": "This host runs an image-mode OS: change its image to add or remove packages"
     },
     "imageModeTab": "Image Mode",
     "inactiveInterfaces": "Inactive",
@@ -1842,7 +1903,36 @@
       "title": "Agent lost during its own upgrade"
     },
     "noSwap": "None",
-    "swap": "Swap"
+    "swap": "Swap",
+    "childUpdateFromOwnPage": "Update the agent of this virtual machine from its own host page",
+    "noHypervisorSupport": "SysManage does not support a hypervisor on this operating system yet, so it cannot run child hosts.",
+    "virtualizationUnknownPlatform": "The operating system of this host is not known yet, so its hypervisors cannot be offered.",
+    "childHostSizingCpusWhole": "vCPUs must be a whole number",
+    "childHostSizingCpusRange": "vCPUs must be between {{min}} and {{max}}",
+    "childHostSizingCpusOvercommit": "More vCPUs than the parent host has ({{cpus}}): its processors will be overcommitted",
+    "childHostSizingMemoryRange": "Memory must be between {{min}} GiB and {{max}} GiB",
+    "childHostSizingMemoryOvercommit": "More memory than the parent host has ({{memory}} GiB): its memory will be overcommitted",
+    "childHostSizingDiskRange": "Disk size must be a whole number of GiB between {{min}} and {{max}}",
+    "childHostSizingDiskTooBig": "Larger than the free space the parent host reports ({{free}} GiB at {{path}})",
+    "childHostSizingCpusShort": "Virtual CPUs: {{cpus}}",
+    "childHostSizingMemoryShort": "Memory: {{memory}} GiB",
+    "childHostSizingDiskShort": "Disk: {{disk}} GiB",
+    "childHostSizingWslNote": "WSL distributions share one virtual machine. Its processors and memory are set for the whole parent host (per Windows user) in .wslconfig, and WSL virtual disks grow on demand, so they cannot be set per distribution here.",
+    "childHostSizingNoLimit": "Leave empty for no limit.",
+    "childHostSizingHostCpus": "Parent host: {{cpus}} logical CPUs.",
+    "childHostSizingHostCpusUnknown": "The parent host has not reported its CPU count.",
+    "childHostSizingHostMemory": "Parent host: {{memory}} GiB.",
+    "childHostSizingHostMemoryUnknown": "The parent host has not reported its memory.",
+    "childHostSizingHostDiskUnknown": "This hypervisor keeps its disks in a configurable location, so the size is not checked against free space.",
+    "childHostSizingHostDisk": "Free on the parent host: {{free}} GiB at {{path}}.",
+    "childHostSizingHostDiskNotReported": "The parent host has not reported free space for {{path}}, so the size is not checked against it.",
+    "childHostSizingLxdPool": "Needs a storage pool that can enforce quotas (zfs, btrfs, lvm or ceph).",
+    "childHostSizingTitle": "Resources",
+    "childHostSizingCpusLabel": "Virtual CPUs",
+    "childHostSizingVmmOneCpu": "OpenBSD vmm gives every virtual machine one vCPU.",
+    "childHostSizingMemoryLabel": "Memory (GiB)",
+    "childHostSizingDiskLabel": "Disk (GiB)",
+    "childHostResources": "Resources"
   },
   "hostGroup": {
     "add": "Add",
@@ -1857,14 +1947,14 @@
     "description": "Description",
     "descriptionHelp": "Optional description for the group",
     "gid": "Group ID (GID)",
-    "gidHelp": "Leave empty to auto-assign. Must be >= 1000 if specified.",
     "groupName": "Group Name",
     "groupNameHelp": "Letters, numbers, underscores, and dashes allowed",
     "groupNameRequired": "Group name is required",
-    "invalidGid": "GID must be a number >= 1000",
     "invalidGroupName": "Group name must start with a letter and contain only letters, numbers, underscores, and dashes",
     "unixDescription": "Create a new group on this host.",
-    "windowsDescription": "Create a new local group on this Windows host."
+    "windowsDescription": "Create a new local group on this Windows host.",
+    "gidHelpMin": "Leave empty to auto-assign. Must be >= {{min}} if specified.",
+    "invalidGidMin": "GID must be a number >= {{min}}"
   },
   "hosts": {
     "actionGroupDeploy": "Deploy",
@@ -2030,7 +2120,9 @@
       "noneTip": "This host's agent connects without the post-quantum channel: its agent is too old, or its crypto library has no ML-KEM or ML-DSA. With the channel required, it receives only the agent update.",
       "unknown": "Unknown",
       "unknownTip": "Not connected since this server was upgraded."
-    }
+    },
+    "bulkPartialFailure": "Sent to {{sent}} host(s). Not sent:\n{{hosts}}",
+    "repairFailed": "The package manager repair could not be requested."
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "Execute Selected OS Upgrades",
     "filters": {
       "allTypes": "All OS Types",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "No OS upgrades match the current filter",
@@ -2696,15 +2789,18 @@
     },
     "title": "Operating System Upgrades",
     "types": {
+      "alpine": "Alpine Release Upgrade",
       "fedora": "Fedora Version Upgrade",
       "freebsd": "FreeBSD Version Upgrade",
       "generic": "OS Upgrade",
       "macos": "macOS Version Upgrade",
+      "netbsd": "NetBSD System Upgrade",
       "openbsd": "OpenBSD System Upgrade",
       "opensuse": "openSUSE Distribution Upgrade",
       "ubuntu": "Ubuntu Release Upgrade",
       "windows": "Windows Feature Update"
-    }
+    },
+    "submitFailed": "The upgrades could not be sent"
   },
   "packageProfiles": {
     "add": "Add Compliance Profile",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "Repository URL",
     "windowsUrlHelp": "e.g., https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "OBS Repository URL"
+    "obsRepoUrl": "OBS Repository URL",
+    "noneOnOpenBsd": "OpenBSD has no third-party repositories: packages come only from the release's own set, and the mirror is set with installurl",
+    "notYetOnOs": "SysManage cannot manage third-party repositories on this operating system yet",
+    "unavailable": "Third-party repositories are not available on this host: {{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SUSE)"
+      "zypper": "Zypper (openSUSE/SUSE)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "Next",
     "noMatchingUpdates": "No updates match the current filters",
@@ -3868,7 +3971,8 @@
       "what": "While it upgrades, the server stops, migrates its databases and starts again. This console loses its connection for a few minutes and reconnects by itself.",
       "ifStuck": "If the console does not come back, sign in to the server and run sudo sysmanage-migrate, then sudo systemctl start sysmanage.",
       "go": "Upgrade the server too"
-    }
+    },
+    "submitFailed": "The updates could not be sent"
   },
   "upgradeProfiles": {
     "add": "Add Profile",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "Decided by",
       "empty": "No devices have been marked as known.",
+      "hostname": "Hostname",
+      "ipAddress": "IP address",
       "revokedBy": "Revoked by {{who}}: {{why}}",
       "showRevoked": "Show revoked decisions"
     },
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP (host name)",
       "ptr": "Reverse DNS",
       "unknown": "Reported by an older agent"
+    },
+    "purge": {
+      "all": "Any age (purge them all)",
+      "devicesTitle": "Purge old devices",
+      "sweepsTitle": "Purge old sweeps",
+      "devicesIntro": "Unmanaged devices not seen for this long are forgotten now. Managed and known-and-fine devices are kept, and a forgotten device that comes back is listed again.",
+      "sweepsIntro": "Finished sweeps requested this long ago are deleted from the history. A sweep still waiting for its agent is kept.",
+      "olderThan": "Older than",
+      "error": "The purge failed. Nothing was deleted.",
+      "confirm": "Purge",
+      "devicesDone": "{{count}} devices purged.",
+      "devicesDone_one": "{{count}} device purged.",
+      "devicesDone_other": "{{count}} devices purged.",
+      "sweepsDone": "{{count}} sweeps purged.",
+      "sweepsDone_one": "{{count}} sweep purged.",
+      "sweepsDone_other": "{{count}} sweeps purged."
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "You do not have the role this needs.",
       "deployRequested": "Antivirus deployment requested for {{count}} hosts",
       "deployRequested_one": "Antivirus deployment requested for {{count}} host",
-      "deployRequested_other": "Antivirus deployment requested for {{count}} hosts"
+      "deployRequested_other": "Antivirus deployment requested for {{count}} hosts",
+      "notFinishing": "On {{count}} hosts the recent scans timed out before they finished"
     },
     "counts": {
       "feed": "Rule feed: {{title}} v{{version}}, {{count}} rules",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "The agent must run as root",
       "toolOutdated": "Upgrade restate",
       "wrongPlatform": "Not supported on this OS",
-      "noNfsv4Client": "This OS has no NFSv4 client",
-      "missingNfsClient": "Install the NFS client",
       "storageUnreachable": "Cannot reach the backup storage",
-      "overQuota": "Over the storage quota"
+      "overQuota": "Over the storage quota",
+      "nfsRetired": "Its target still uses NFS: switch the target to restate-proxy",
+      "windowsNotBuilt": "Backups of Windows hosts are not built yet: restate, the backup tool, does not run on Windows"
     },
     "restore": {
       "confirm": "Restore to staging",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "Backup target",
       "edit": "Edit target",
       "hostMountPoint": "Mount point on each host",
-      "hostMountPointHelp": "Where every backed-up host mounts the target (NFS); each host writes only its own repository.",
-      "intro": "Point every host at one NFS share. Hosts only add to their own repository; the storage host seals, prunes and checks.",
       "maxConcurrent": "Backups at the same time",
       "mountedAt": "Hosts mount it at",
       "name": "Name",
@@ -5867,7 +5988,9 @@
       "poolLocked": "Set by your provider's storage pool; it cannot be changed.",
       "proxyVersion": "restate-proxy {{version}} on {{host}}",
       "maxConcurrentVerify": "Verifications at the same time on the storage host",
-      "maxConcurrentVerifyHelp": "Each verification reads a whole repository back; more at once makes each one slower."
+      "maxConcurrentVerifyHelp": "Each verification reads a whole repository back; more at once makes each one slower.",
+      "hostMountPointHelpProxy": "Each host writes only its own repository, through restate-proxy.",
+      "introProxy": "Every host reaches one storage host through restate-proxy. Hosts only add to their own repository; the storage host seals, prunes and checks."
     },
     "title": "Backups",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.",
       "quotaNear": "Backups here use {{percent}}% of your quota. Lower Snapshots to keep, leave more out, or ask your provider for a larger quota.",
       "quotaOver": "Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.",
-      "proxyNotSetUp": "restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage."
+      "proxyNotSetUp": "restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage.",
+      "nfsRetired": "SysManage no longer supports NFS for backups, so no host is sent backup settings or jobs for this target. Switch this target to restate-proxy."
     },
     "storage": {
       "confirmed": "Storage job files confirmed: {{confirmed}} of {{total}}",
@@ -5929,21 +6053,9 @@
       "error": "The repack could not be started."
     },
     "audit": {
-      "nfsServer": "The storage host's NFS server is not running, or does not start at boot.",
-      "nfsV4": "The storage host does not serve NFSv4, which hosts use to reach their backups.",
-      "nfsV4Only": "The storage host still serves NFS versions older than 4. Serve NFSv4 only.",
-      "nfsLocalLocks": "The storage host does not show hosts' locks to its own programs (FreeBSD: set vfs.nfsd.enable_locallocks=1), so a prune could run during a backup.",
-      "nfsV4Root": "The storage host's /etc/exports has no \"V4:\" root line, so hosts cannot mount over NFSv4.",
       "serviceAccount": "The backup service account {{account}} does not exist on the storage host.",
-      "ownFilesystem": "Not on their own filesystem: {{hosts}}. Give each host its own ZFS dataset or btrfs subvolume, so each gets its own export.",
-      "exportShared": "Reachable through a shared export: {{hosts}}. A compromised host could reach other hosts' backups. Export each host's repository on its own.",
-      "exportOwn": "Without an export of their own: {{hosts}}.",
-      "exportRestricted": "Exports not limited to the host's own address: {{hosts}}.",
-      "exportMapping": "Exports that do not map every client to the backup account: {{hosts}}. FreeBSD: -mapall=ACCOUNT:GROUP; Linux: all_squash with anonuid and anongid.",
       "appendOnly": "Not append-only: {{hosts}} could delete or overwrite their own finished backups. The protect step after the next backup locks them (restate 2.1.0.1 or later; 2.1.0.3 on FreeBSD with ZFS).",
       "other": "Storage check: {{code}}",
-      "prepareHint": "Prepare storage, on each host's Backups tab, gives that host its own filesystem and an export limited to it. The storage host's NFS server settings stay yours to set.",
-      "nfsV4Unknown": "Could not check whether the storage host serves NFSv4, which hosts use to reach their backups.",
       "proxyCertExpired": "The restate-proxy certificate has expired. Hosts refuse the proxy until it is renewed.",
       "proxyCertExpiring": "The restate-proxy certificate expires in {{days}} days. Renew it before then.",
       "proxyCertMissing": "The storage host has no restate-proxy certificate at /etc/restate/proxy.crt.",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "restate-proxy is not running on the storage host, so hosts cannot reach their backups through it.",
       "repositoryMade": "No repository on the storage host yet: {{hosts}}. Prepare storage, on each host's Backups tab, makes it; until then restate-proxy refuses their backups.",
       "proxyInstall": "Install restate-proxy",
-      "proxyInstalling": "Installing restate-proxy on the storage host. This warning clears after its next storage check."
+      "proxyInstalling": "Installing restate-proxy on the storage host. This warning clears after its next storage check.",
+      "prepareHintProxy": "Prepare storage, on each host's Backups tab, gives that host its own filesystem and makes its repository there.",
+      "ownFilesystemOnly": "Not on their own filesystem: {{hosts}}. Give each host its own ZFS dataset or btrfs subvolume."
     },
     "prepare": {
       "title": "Prepare the storage for this host?",
-      "body": "The storage host gives this host's repository its own ZFS dataset or btrfs subvolume, exports it over NFS to this host's address only with every file mapped to the backup account, and makes it append-only. It never moves existing backups: a repository that already holds files on the shared filesystem is refused, with the steps to move it. Run it again after this host's address changes.",
       "error": "Preparing the storage could not be started.",
       "busy": "Wait until this host's running backup job finishes.",
-      "notConfirmed": "Job files not confirmed by the storage host yet"
+      "notConfirmed": "Job files not confirmed by the storage host yet",
+      "bodyProxy": "The storage host gives this host's repository its own ZFS dataset or btrfs subvolume, makes the repository there for restate-proxy, and makes it append-only. It never moves existing backups: a repository that already holds files on the shared filesystem is refused, with the steps to move it."
     },
     "browse": {
       "error": "This folder could not be listed.",
@@ -6052,9 +6166,6 @@
       "until": "{{percent}}% in about {{days}} days"
     },
     "reach": {
-      "unreachable": "This host cannot reach the backup storage ({{storage}}, {{address}}, NFS port {{port}}). Backups need a network path to it.",
-      "behindNat": "This host is behind NAT: the backup storage ({{storage}}) sees it as {{seen}}, not {{address}}, so it refuses the mount. Put the host on the storage host's network (a bridged network for a virtual machine) instead of behind its NAT.",
-      "behindNatLabel": "Behind NAT",
       "proxyUnreachable": "This host cannot reach the backup storage's restate-proxy ({{address}}, port {{port}}): {{error}}. Backups need a network path to it, and a certificate this host trusts."
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "Change",
       "host": "Proxy address hosts reach",
       "hostHelp": "The name or address in the proxy's certificate, as hosts resolve it.",
-      "label": "Reach the storage through",
-      "nfs": "NFS (each host mounts its own export)",
       "pin": "Pinned key (SHA-256, optional)",
       "pinHelp": "Hosts then accept only a proxy certificate with this public key.",
       "port": "Port",
-      "proxy": "restate-proxy (HTTPS to the storage host)",
-      "proxyIntro": "Run restate-proxy on the storage host. Each host makes its own token for it, which never leaves the host, and the storage host writes the grants. Backups, restores, browsing and comparisons all go through the proxy, with no NFS mount, once a host's restate can capture through it.",
       "saveError": "How hosts reach the storage could not be saved.",
       "title": "How hosts reach the storage",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy at",
       "viaProxyPending": "restate-proxy (not set up yet: choose the storage host that runs restate-proxy)",
       "certIssued": "Certificate from the SysManage CA, valid until {{date}}",
-      "certWaiting": "Waiting for the storage host to ask for its certificate"
+      "certWaiting": "Waiting for the storage host to ask for its certificate",
+      "viaNfsRetired": "NFS (no longer supported)",
+      "switchToProxy": "Switch to restate-proxy",
+      "proxyIntroOnly": "Run restate-proxy on the storage host. Each host makes its own token for it, which never leaves the host, and the storage host writes the grants. Backups, restores, browsing and comparisons all go through the proxy."
     },
     "bandwidth": {
       "title": "Bandwidth through restate-proxy",
@@ -6304,7 +6413,9 @@
       "summaryOff": "Restores do not need a second approver.",
       "summaryWaiting": "{{count}} waiting.",
       "summaryWaiting_one": "{{count}} waiting.",
-      "summaryWaiting_other": "{{count}} waiting."
+      "summaryWaiting_other": "{{count}} waiting.",
+      "goneWhat": "Delete the only copy of the backups of {{host}} ({{path}})",
+      "approveRemove": "Approve and remove"
     },
     "hold": {
       "button": "Legal hold",
@@ -6716,6 +6827,83 @@
       "help": "If you clear this box, the snapshot's network settings are restored as well, including any fixed address the old host had.",
       "installed": "Keep the network settings the installer sets up, not the snapshot's",
       "onto": "Keep the network settings of the host restored onto, not the snapshot's"
+    },
+    "gone": {
+      "why": {
+        "silent": "Not seen since {{date}}",
+        "never": "Never seen",
+        "policy": "Backup policy deleted {{date}}",
+        "found": "Found on storage, owned by no host",
+        "deleted": "Host deleted {{date}}"
+      },
+      "status": {
+        "awaiting": "Waiting for a second approver",
+        "confirming": "Looking up the repository",
+        "removing": "Being removed by the storage host",
+        "removed": "Removed {{date}}",
+        "failed": "Removal failed: {{message}}",
+        "absent": "No longer on storage",
+        "held": "On legal hold",
+        "kept": "On storage",
+        "busy": "Not removed: a backup, restore or prune was using the repository. Try again.",
+        "partly": "Partly removed: remove it again to finish.",
+        "notListed": "Not removed: the storage host did not find the repository."
+      },
+      "needsVersions": "The storage host needs restate {{restate}} and SysManage agent {{agent}} or later to do this.",
+      "needsNewer": "The storage host needs a newer restate and SysManage agent to do this.",
+      "settingsFailed": "The settings could not be saved.",
+      "settingsTitle": "Backups of hosts that are gone",
+      "thresholdLabel": "Days without a word from a host",
+      "ruleLabel": "A safe removal needs off-site",
+      "ruleAll": "Every snapshot",
+      "ruleNewest": "The newest snapshot",
+      "scanSent": "The storage host has been asked to list its repositories.",
+      "scanFailed": "The storage could not be scanned.",
+      "attention": "Hosts that are gone with backups still on storage: {{n}}",
+      "remove": "Remove",
+      "removeAnywayButton": "Remove anyway",
+      "host": "Host",
+      "reasonColumn": "Reason",
+      "size": "Size",
+      "newest": "Newest snapshot",
+      "offsiteColumn": "Off-site copy",
+      "statusColumn": "Status",
+      "scanNamed": "Scan {{target}}",
+      "scan": "Scan storage",
+      "settings": "Settings",
+      "title": "Backups of hosts that are gone",
+      "summary": "Hosts deleted, or not seen for more than {{days}} days, whose backups are still on storage.",
+      "summaryNone": "No backups are left on storage by hosts that are gone.",
+      "scanHelp": "A scan finds repositories left by hosts deleted before SysManage kept their record.",
+      "offsite": {
+        "excluded": "Not in the cloud copy (its dataset is excluded)",
+        "all": "All snapshots ({{n}}) copied and verified off-site, kept until {{date}}",
+        "newest": "Only some are copied off-site: {{covered}} of {{total}} snapshots, the newest among them",
+        "some": "{{covered}} of {{total}} snapshots copied off-site, not the newest",
+        "none": "No snapshot is copied off-site",
+        "noCopy": "No off-site cloud copy",
+        "unknown": "Off-site status not known yet",
+        "copy": "Copy on {{target}}: {{covered}} of {{total}} snapshots",
+        "allCopies": "All snapshots ({{n}}) have a verified copy on another target"
+      },
+      "sentApproval": "The removal waits for a second approver.",
+      "sent": "The storage host has been asked to remove these backups.",
+      "removeFailed": "The backups could not be removed.",
+      "removeTitle": "Remove the backups of {{host}}",
+      "removeFacts": "Snapshots: {{n}}; size: {{size}}; in {{path}}",
+      "safeHelp": "The off-site copy is not touched: it stays restorable from the cloud copy until {{date}}. Only the copy on the storage host is removed.",
+      "onlyCopy": "This deletes the only copy of these backups.",
+      "onlyCopyHelp": "Snapshots without a complete, verified off-site copy cannot be restored afterwards. This cannot be undone.",
+      "typeName": "Type {{name}} to confirm",
+      "fourEyes": "A second person with the Manage Backups role must approve this before anything is removed.",
+      "removeSafe": "Remove from storage",
+      "removeAnyway": "Delete the only copy",
+      "expiryLabel": "Days of warning before a cloud copy expires",
+      "copyOn": "Off-site copy on {{target}}",
+      "scanPartial": "The last scan of {{target}} could not read some directories, so its list may be incomplete.",
+      "protectedNote": "restate protect guards this repository; the storage host clears the protection SysManage set before removing it.",
+      "safeHelpCopies": "The copies on other targets are not touched. Only the copy on this storage host is removed.",
+      "cloudCaveat": "Restoring from the cloud copy is slow: restate reads a disk, not the bucket, so the archived copy must first be retrieved whole (from an archive storage class this takes hours) and received onto a storage host. It then needs only that copy, the secret key if the backups are encrypted, and the signer's public key to verify them."
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "Reinstall what was removed",
     "reinstallQueued": "Install queued for the packages this cleanup removed.",
     "bootFull": "Too little for a kernel update: remove an old kernel first.",
-    "bootSpace": "/boot: {{percent}}% used, {{free}} MiB free."
+    "bootSpace": "/boot: {{percent}}% used, {{free}} MiB free.",
+    "unavailable": "Cleanup is not available on this host: {{reason}}"
   },
   "bootUnlock": {
     "many": "These hosts ask for a passphrase when they start, and stay down until someone types it at the console:",
@@ -7322,22 +7511,25 @@
   },
   "postQuantum": {
     "banner": {
+      "channelReadyAction": "Require the post-quantum channel",
+      "channelReadyText": "Classical connections are refused, and all {{count}} hosts use post-quantum key exchange and the post-quantum channel. Require the channel now, so no agent can connect without it.",
+      "channelReadyTitle": "Every host is post-quantum",
       "classicalText": "Post-quantum: {{pq}}. Classical: {{classical}}. Not reporting (their agents are too old to say): {{unknown}}. Traffic from the classical and not-reporting hosts could be recorded today and decrypted by a future quantum computer. Upgrade their agents while they can still connect; the Key exchange column in the Hosts list shows which ones.",
       "classicalTitle": "Some hosts do not use post-quantum key exchange",
+      "laneAction": "Update their agents",
+      "laneText": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded.",
+      "laneText_one": "The post-quantum channel is required, and {{count}} host connects without it. It is sent only the agent update, and its reports are not stored, until its agent is upgraded.",
+      "laneText_other": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded.",
+      "laneTitle": "Hosts waiting for an agent update",
       "readyAction": "Refuse classical connections",
       "readyText": "Everything looks good. Refuse classical connections now, so no host can fall back to them.",
       "readyTitle": "Every host uses post-quantum key exchange",
+      "refusedAction": "Review",
+      "refusedText": "Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.",
+      "refusedTitle": "Classical connections were refused",
       "serverText": "Its nginx uses {{library}}, so every connection uses classical key exchange, which a future quantum computer could decrypt from recorded traffic. Upgrade the server's operating system or nginx to one with OpenSSL 3.5 or later (or LibreSSL 4.3 or later).",
       "serverTitle": "This server cannot offer post-quantum key exchange",
-      "showHosts": "Show hosts",
-      "refusedAction": "Review",
-      "refusedTitle": "Classical connections were refused",
-      "refusedText": "Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.",
-      "laneAction": "Update their agents",
-      "laneTitle": "Hosts waiting for an agent update",
-      "laneText": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded.",
-      "laneText_one": "The post-quantum channel is required, and {{count}} host connects without it. It is sent only the agent update, and its reports are not stored, until its agent is upgraded.",
-      "laneText_other": "The post-quantum channel is required, and {{count}} hosts connect without it. They are sent only the agent update, and their reports are not stored, until their agents are upgraded."
+      "showHosts": "Show hosts"
     },
     "card": {
       "adminOnly": "Only an administrator can change this setting.",
@@ -7410,5 +7602,140 @@
       "lastSeen": "last tried {{when}}",
       "attempts": "attempts: {{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "Already installed on this host",
+    "reasonEngineNotLoaded": "Needs a Pro+ module that is not loaded on this server",
+    "reasonGrafanaDisabled": "The Grafana integration is not enabled in Settings",
+    "reasonNoHypervisor": "No supported hypervisor on this operating system yet",
+    "reasonNoPlan": "SysManage has no way to do this on this operating system yet",
+    "reasonNotEligible": "Not available on this host",
+    "reasonNotLicensed": "Needs a Pro+ license",
+    "reasonPermissionDenied": "Your role does not allow this",
+    "reasonUnsupportedPlatform": "Not available on this operating system yet"
+  },
+  "releaseUpgrade": {
+    "title": "Release upgrade by host",
+    "intro": "Each host upgrades with the method its agent reports. A host that cannot upgrade says why.",
+    "target": "Upgrade to",
+    "targetPlaceholder": "Release, for example 14.3",
+    "latest": "The newest release the host is offered",
+    "noJob": "Not upgraded from SysManage yet",
+    "chooseTarget": "Choose the release to upgrade to",
+    "start": "Upgrade",
+    "loadFailed": "Release upgrade information could not be loaded",
+    "startFailed": "The release upgrade could not be started",
+    "column": {
+      "host": "Host",
+      "os": "Operating system",
+      "method": "Upgrade method",
+      "target": "Upgrade to",
+      "result": "Last result",
+      "action": "Action"
+    },
+    "method": {
+      "ubuntu": "Ubuntu release upgrade (do-release-upgrade)",
+      "debian": "Debian release upgrade (APT sources, then full-upgrade)",
+      "fedora": "Fedora system upgrade (dnf system-upgrade)",
+      "leapp": "Major release upgrade with leapp (RHEL, Rocky, Alma, Oracle)",
+      "amazon": "Amazon Linux release update (dnf --releasever)",
+      "tumbleweed": "openSUSE Tumbleweed distribution upgrade (zypper dup)",
+      "leap": "openSUSE Leap release upgrade (zypper dup --releasever)",
+      "sles": "SLES migration (zypper migration)",
+      "alpine": "Alpine branch upgrade (apk)",
+      "freebsd": "FreeBSD release upgrade (freebsd-update)",
+      "openbsd": "OpenBSD release upgrade (sysupgrade)",
+      "netbsd": "NetBSD release upgrade (sysupgrade)",
+      "macos": "macOS upgrade (softwareupdate and startosinstall)",
+      "windows": "Windows feature update (Windows Update)",
+      "none": "No release upgrade method"
+    },
+    "reason": {
+      "agentOutdated": "Upgrade the agent: this agent version cannot upgrade this operating system",
+      "imageMode": "An image-mode host: update the OS image instead"
+    },
+    "status": {
+      "pending": "Waiting for the agent",
+      "scheduled": "Scheduled",
+      "running": "Running; the host reboots into the new release",
+      "succeeded": "Upgraded",
+      "failed": "Failed",
+      "rolledBack": "Rolled back"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "Restart SysManage now",
+    "confirmTitle": "Restart SysManage?",
+    "confirmBody": "SysManage restarts to load the downloaded engines. Agents reconnect automatically, but work in progress on the server is interrupted. It takes up to about a minute.",
+    "confirm": "Restart now",
+    "restarting": "Restarting... SysManage restarts within about a minute, and this page reloads when it is back.",
+    "timeout": "SysManage has not come back with the new engines yet. Check the server, or restart it by hand:",
+    "requestFailed": "SysManage could not request the restart.",
+    "manual": "Run this on the server to restart SysManage:"
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "an RSA key under 2048 bits",
+      "ecSmall": "an elliptic-curve key under 256 bits",
+      "dsa": "a DSA key",
+      "weakHash": "a SHA-1 or MD5 signature"
+    },
+    "banner": {
+      "details": "Details",
+      "weakTitle": "This server's TLS certificate is below current guidance",
+      "weakText": "The certificate clients see has {{problems}}. Clients may refuse it, and it protects less than current guidance requires. Replace it with one that has an RSA key of at least 2048 bits or an ECDSA P-256 key, signed with SHA-256 or stronger: any certificate authority issues these, Let's Encrypt at no cost.",
+      "agentsFirstTitle": "Post-quantum certificates exist, but some agents could not use one yet",
+      "agentsFirstText": "{{vendors}} issue post-quantum (ML-DSA) certificates. Connected agents that could not validate one yet: {{agents}}. They would be cut off if this server switched, so upgrade them first; the details list them.",
+      "issuerTitle": "Your certificate authority offers post-quantum certificates",
+      "issuerText": "This server's certificate from {{issuer}} is classical ({{algorithm}}). {{issuer}} now issues post-quantum certificates ({{products}}), and every connected agent can validate one. Check that the browsers you use for this console accept it too, then switch: {{url}}",
+      "availableTitle": "A stronger, post-quantum certificate is available",
+      "availableText": "This server's certificate is classical ({{algorithm}}). Post-quantum certificates are issued by {{vendors}}, and every connected agent can validate one. Check that the browsers you use for this console accept it too before you switch."
+    },
+    "vendor": {
+      "available": "available",
+      "announced": "announced",
+      "preview": "preview only",
+      "none": "none yet",
+      "unknown": "not confirmed",
+      "target": "{{status}}, target {{date}}"
+    },
+    "error": {
+      "noHttps": "This console is not served over HTTPS under a known name, and no certificate file was found.",
+      "handshake": "The TLS handshake to this server failed, and no certificate file was found."
+    },
+    "acmeLikely": "likely",
+    "acmePossible": "possibly",
+    "acmeUnlikely": "probably not",
+    "title": "This server's TLS certificate",
+    "notRead": "Not read yet. The server reads it a few minutes after it starts, then every six hours.",
+    "issuedTo": "Issued to: {{name}}",
+    "issuedBy": "Issued by: {{name}}",
+    "selfSigned": "itself (self-signed)",
+    "algorithms": "Signature: {{signature}}. Key: {{key}}.",
+    "expires": "Expires: {{date}} ({{days}} days left)",
+    "isPq": "Post-quantum: yes",
+    "isClassical": "Post-quantum: no (classical)",
+    "acme": "Issued through ACME: {{guess}}",
+    "chainEntry": "Chain: {{name}}, {{signature}}, {{key}}",
+    "weakList": "Below current guidance: {{problems}}.",
+    "agents": "Connected agents that can validate an ML-DSA certificate: {{can}}. Cannot yet: {{cannot}}. Not reporting: {{unknown}}.",
+    "agentCannot": "cannot validate ML-DSA: upgrade its agent ({{library}})",
+    "agentUnknown": "not reporting: its agent is too old to say",
+    "vendorsTitle": "Post-quantum certificates by vendor (list reviewed {{date}}):",
+    "bannerHidden": "The banner about this certificate is hidden by security.server_certificate_banner: false in sysmanage.yaml.",
+    "bannerHowTo": "To hide the banner about this certificate, set security.server_certificate_banner: false in sysmanage.yaml and restart SysManage.",
+    "refresh": "Check again"
   }
 }

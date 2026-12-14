@@ -2,9 +2,9 @@ name: Multi-OS CI/CD Pipeline with Performance Testing
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, develop ]
+    branches: [ main ]
 
 # Supersede older runs of this workflow so the newest push/tag is the one
 # holding runners.  (This is hygiene, not the fix for the 2026-08 slow builds
@@ -22,123 +22,6 @@ permissions:
   contents: read
 
 jobs:
-  # Linux backend testing with PostgreSQL
-  test-backend-postgres:
-    name: Backend Tests (Linux + PostgreSQL)
-    runs-on: ubuntu-latest
-    # 75, not 45 (2026-11-23): the suite outgrew 45 minutes on its slowest leg
-    # (Python 3.11 under coverage), and GitHub reports a job stopped at its
-    # timeout as "cancelled" -- which failed the release gate with no test failing.
-    timeout-minutes: 75
-    permissions:
-      contents: write
-      pull-requests: write
-
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: abc123
-          POSTGRES_USER: sysmanage
-          POSTGRES_DB: sysmanage
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-    steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-
-    - name: Set up Python 3.12
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
-      with:
-        python-version: '3.12'
-
-    - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
-      with:
-        path: ~/.cache/pip
-        key: ubuntu-latest-pip-${{ hashFiles('**/requirements.txt') }}
-        restore-keys: |
-          ubuntu-latest-pip-
-
-    - name: Install Python dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -c constraints-test.txt -r requirements.txt
-        pip install -c constraints-test.txt pytest pytest-cov pytest-asyncio
-
-    - name: Create test config (Linux + PostgreSQL)
-      run: |
-        sudo mkdir -p /etc
-        sudo tee /etc/sysmanage.yaml > /dev/null <<EOF
-        api:
-          host: "localhost"
-          port: 8000
-          certFile: ""
-          chainFile: ""
-          keyFile: ""
-        database:
-          user: "sysmanage"
-          password: "abc123"
-          host: "localhost"
-          port: 5432
-          name: "sysmanage"
-        security:
-          password_salt: "TEST_fBLqXrh6evnpiDOEA+TtFy1c4ItzVIyyMUsYhCraqLs="
-          admin_userid: "admin@sysmanage.org"
-          admin_password: "TEST_AdminPass123!"
-          jwt_secret: "TEST_SuCHjkous8e0OgHRPxZ1Uayz0NS0b0SGXUXS26MUaZU="
-          jwt_algorithm: "HS256"
-          jwt_auth_timeout: 6000
-          jwt_refresh_timeout: 60000
-        webui:
-          host: "localhost"
-          port: 7443
-        EOF
-
-    - name: Run backend database migrations
-      run: |
-        python -c "from alembic.config import Config; from alembic import command; cfg = Config('alembic.ini'); command.upgrade(cfg, 'head')"
-      env:
-        PYTHONPATH: .
-        DATABASE_URL: postgresql://sysmanage:abc123@localhost:5432/sysmanage
-
-    - name: Run backend tests with PostgreSQL
-      run: |
-        # Mirror local ``make test-python``: BOTH pytest trees with a shared
-        # coverage accumulation + the same --cov-fail-under floor.  The
-        # ``backend/tests/`` tree (federation / Pro+ / management-API suites)
-        # previously ran ONLY in the tag-gated ci.yml, so a PR could break it
-        # and not find out until a release tag.
-        python -m pytest tests/ --ignore=tests/ui/ -v --tb=short -n auto --dist=loadfile --cov=backend --cov-report=
-        python -m pytest backend/tests/ -v --tb=short -n auto --dist=loadfile --cov=backend --cov-append --cov-report=term-missing --cov-report=html --cov-report=xml --cov-fail-under=83
-      env:
-        PYTHONPATH: .
-        DATABASE_URL: postgresql://sysmanage:abc123@localhost:5432/sysmanage
-
-    - name: Upload coverage reports
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
-      with:
-        files: ./coverage.xml
-        flags: backend-linux-postgres
-        name: backend-coverage-linux-postgres
-
-    # The SonarCloud job below scans THIS run's coverage instead of running
-    # the suite a third time (2026-12-10).
-    - name: Keep the coverage for SonarCloud
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      with:
-        name: sonar-backend-coverage
-        path: coverage.xml
-        retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
-        if-no-files-found: error
-
   # Multi-OS backend testing with SQLite
   test-backend:
     name: Backend Tests (${{ matrix.os }})
@@ -147,14 +30,13 @@ jobs:
     # tests/ once the tier walk (800+ routes per edition) joined the suite,
     # then again at 75 minutes during the post-job pip cache save.
     timeout-minutes: 180
-    permissions:
-      contents: write
-      pull-requests: write
 
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # No ubuntu-latest leg: ci.yml's test-backend runs Linux on every
+        # push and PR (ROADMAP 28.31 fix wave 2).
+        os: [windows-latest, macos-latest]
         python-version: ['3.12']
 
     steps:
@@ -180,6 +62,8 @@ jobs:
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -276,36 +160,6 @@ jobs:
         "@ | Out-File -FilePath "C:\ProgramData\sysmanage\sysmanage.yaml" -Encoding UTF8
       shell: powershell
 
-    - name: Create test config (Linux with SQLite)
-      if: runner.os == 'Linux'
-      run: |
-        sudo mkdir -p /etc
-        sudo tee /etc/sysmanage.yaml > /dev/null <<EOF
-        api:
-          host: "localhost"
-          port: 8000
-          certFile: ""
-          chainFile: ""
-          keyFile: ""
-        database:
-          user: "sqlite"
-          password: "unused-sqlite-has-no-auth"  # not a real credential; SQLite ignores this field -- empty string triggered js/empty-password-in-configuration-file
-          host: ""
-          port: 0
-          name: "test_linux.db"
-        security:
-          password_salt: "TEST_fBLqXrh6evnpiDOEA+TtFy1c4ItzVIyyMUsYhCraqLs="
-          admin_userid: "admin@sysmanage.org"
-          admin_password: "TEST_AdminPass123!"
-          jwt_secret: "TEST_SuCHjkous8e0OgHRPxZ1Uayz0NS0b0SGXUXS26MUaZU="
-          jwt_algorithm: "HS256"
-          jwt_auth_timeout: 6000
-          jwt_refresh_timeout: 60000
-        webui:
-          host: "localhost"
-          port: 7443
-        EOF
-
     - name: Run backend database migrations
       run: |
         python -c "import sys; import alembic; print(f'Alembic found at: {alembic.__file__}')"
@@ -317,27 +171,16 @@ jobs:
     - name: Run backend tests
       shell: bash
       run: |
-        # The multi-OS matrix exists for cross-platform CORRECTNESS. Coverage
-        # is collected once on Linux (the dedicated postgres job + the Linux leg
-        # below), so Windows/macOS skip the coverage instrumentation and the
-        # per-test '-v' console output -- both are slow, dramatically so on the
-        # Windows runner (its console + process spawn are expensive).
-        if [ "${{ runner.os }}" = "Linux" ]; then
-          python -m pytest tests/ --ignore=tests/ui/ --tb=short -n auto --dist=loadfile --cov=backend --cov-report=xml
-        else
-          python -m pytest tests/ --ignore=tests/ui/ --tb=short -n auto --dist=loadfile
-        fi
+        # The multi-OS matrix exists for cross-platform CORRECTNESS on
+        # SQLite.  Linux (PostgreSQL, Python 3.11-3.14, both test trees,
+        # coverage) is ci.yml's test-backend, which runs on the same push
+        # and PR events, so this workflow no longer repeats it (ROADMAP 28.31
+        # fix wave 2).  Coverage instrumentation and per-test '-v' output are
+        # left off: both are slow, dramatically so on the Windows runner.
+        python -m pytest tests/ --ignore=tests/ui/ --tb=short -n auto --dist=loadfile
       env:
         PYTHONPATH: .
         DATABASE_URL: sqlite:///test_${{ runner.os }}.db
-
-    - name: Upload coverage reports
-      if: runner.os == 'Linux'
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
-      with:
-        files: ./coverage.xml
-        flags: backend-${{ matrix.os }}
-        name: backend-coverage-${{ matrix.os }}
 
   # Multi-OS frontend testing
   test-frontend:
@@ -348,7 +191,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # No ubuntu-latest leg: ci.yml's test-frontend runs the Linux tests
+        # with coverage (and the lint) on every push and PR (ROADMAP 28.31
+        # fix wave 2).
+        os: [windows-latest, macos-latest]
         node-version: ['22']
 
     steps:
@@ -374,6 +220,8 @@ jobs:
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
@@ -385,12 +233,6 @@ jobs:
     - name: Install frontend dependencies
       run: npm install
       working-directory: frontend
-
-    - name: Run frontend tests (Linux with coverage)
-      if: runner.os == 'Linux'
-      run: npm run test:coverage
-      working-directory: frontend
-      shell: bash
 
     - name: Run frontend tests (macOS - without coverage)
       if: runner.os == 'macOS'
@@ -412,16 +254,6 @@ jobs:
         npm test
       working-directory: frontend
       shell: bash
-
-    - name: Keep the coverage for SonarCloud
-      if: runner.os == 'Linux' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      with:
-        name: sonar-frontend-coverage
-        path: frontend/coverage/lcov.info
-        retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
-        if-no-files-found: error
 
     - name: Build frontend
       run: npm run build
@@ -470,6 +302,8 @@ jobs:
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -484,6 +318,7 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Install Artillery globally
+      # zizmor: ignore[adhoc-packages] -- one exact version of a CLI tool
       # HTTP/WebSocket load only: no browser (and none exists for Ubuntu 26.04).
       env:
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
@@ -537,6 +372,7 @@ jobs:
         else
           echo "apt: installing:$MISSING"
           sudo apt-get update
+          # shellcheck disable=SC2086  # $MISSING is a space-separated package list
           sudo apt-get install -y --no-install-recommends $MISSING
         fi
 
@@ -648,7 +484,7 @@ jobs:
         echo "Starting backend on port 8001..."
         SYSMANAGE_CI_MODE=true python -m uvicorn backend.main:app --host 0.0.0.0 --port 8001 &
         BACKEND_PID=$!
-        echo "BACKEND_PID=$BACKEND_PID" >> $GITHUB_ENV
+        echo "BACKEND_PID=$BACKEND_PID" >> "$GITHUB_ENV"
 
         # Wait for backend to start (extended timeout for CI environments)
         echo "Waiting for backend API to start..."
@@ -669,7 +505,7 @@ jobs:
               echo "⚠️ Health check passed but login endpoint not ready yet (HTTP $LOGIN_CODE)..."
             fi
           fi
-          if [ $i -eq 120 ]; then
+          if [ "$i" -eq 120 ]; then
             echo "❌ Backend failed to start after 120 seconds"
             echo "Checking backend process status..."
             if ps -p $BACKEND_PID > /dev/null 2>&1; then
@@ -704,7 +540,7 @@ jobs:
         cd frontend
         FORCE_HTTP=true VITE_HOST=localhost VITE_PORT=7443 VITE_BACKEND_PORT=8001 npm run preview -- --host localhost --port 7443 &
         FRONTEND_PID=$!
-        echo "FRONTEND_PID=$FRONTEND_PID" >> $GITHUB_ENV
+        echo "FRONTEND_PID=$FRONTEND_PID" >> "$GITHUB_ENV"
         cd ..
 
         # Wait for frontend to start
@@ -714,7 +550,7 @@ jobs:
             echo "✅ Frontend UI is running on port 7443"
             break
           fi
-          if [ $i -eq 60 ]; then
+          if [ "$i" -eq 60 ]; then
             echo "❌ Frontend failed to start after 60 seconds"
             exit 1
           fi
@@ -756,7 +592,7 @@ jobs:
 
         # Stop backend server
         if [ -n "$BACKEND_PID" ]; then
-          kill $BACKEND_PID || true
+          kill "$BACKEND_PID" || true
           echo "Backend stopped (PID: $BACKEND_PID)"
         else
           echo "No backend PID found, attempting to kill by port..."
@@ -765,7 +601,7 @@ jobs:
 
         # Stop frontend server
         if [ -n "$FRONTEND_PID" ]; then
-          kill $FRONTEND_PID || true
+          kill "$FRONTEND_PID" || true
           echo "Frontend stopped (PID: $FRONTEND_PID)"
         else
           echo "No frontend PID found, attempting to kill by port..."
@@ -829,6 +665,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
 
     - name: Download all performance results
       uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
@@ -842,28 +680,35 @@ jobs:
 
         # Create performance summary
         echo "# Performance Test Summary" > performance-summary.md
-        echo "## Test Run: ${{ github.run_number }}" >> performance-summary.md
-        echo "## Commit: ${{ github.sha }}" >> performance-summary.md
-        echo "" >> performance-summary.md
+        {
+          echo "## Test Run: ${{ github.run_number }}"
+          echo "## Commit: ${{ github.sha }}"
+          echo ""
+        } >> performance-summary.md
 
         # Process Playwright performance results
         for file in performance-results.json*; do
           if [ -f "$file" ]; then
-            echo "### Playwright Performance Metrics" >> performance-summary.md
-            echo "\`\`\`json" >> performance-summary.md
-            cat "$file" >> performance-summary.md
-            echo "\`\`\`" >> performance-summary.md
-            echo "" >> performance-summary.md
+            {
+              echo "### Playwright Performance Metrics"
+              echo "\`\`\`json"
+              cat "$file"
+              echo "\`\`\`"
+              echo ""
+            } >> performance-summary.md
           fi
         done
 
         # Process Artillery results
         for file in artillery-report-*.json; do
           if [ -f "$file" ]; then
-            OS=$(echo "$file" | sed 's/artillery-report-\(.*\)\.json/\1/')
-            echo "### Artillery Load Test Results ($OS)" >> performance-summary.md
-            echo "Artillery report available: artillery-report-$OS.html" >> performance-summary.md
-            echo "" >> performance-summary.md
+            OS=${file#artillery-report-}
+            OS=${OS%.json}
+            {
+              echo "### Artillery Load Test Results ($OS)"
+              echo "Artillery report available: artillery-report-$OS.html"
+              echo ""
+            } >> performance-summary.md
           fi
         done
 
@@ -878,56 +723,6 @@ jobs:
         path: |
           performance-summary.md
           artillery-report-*.html
-
-  # SonarCloud analysis of main (it was sonarcloud.yml until 2026-12-10).
-  # It scans the coverage the PostgreSQL backend job and the Linux frontend
-  # leg above already measured: the old workflow re-ran both suites on every
-  # push to main just to produce the same reports.  Only on main, and with
-  # sonar.branch.name=main forced: an analysis from a tag checkout used to
-  # be filed under a throwaway refs/tags/... branch, leaving main stale.
-  sonarcloud:
-    name: SonarCloud Code Analysis
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    needs: [test-backend-postgres, test-frontend]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-      with:
-        fetch-depth: 0  # full history for accurate SCM blame / new-code detection
-
-    - name: Fetch the backend coverage
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-      with:
-        name: sonar-backend-coverage
-        path: .
-
-    - name: Fetch the frontend coverage
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-      with:
-        name: sonar-frontend-coverage
-        path: frontend/coverage
-
-    - name: Cache SonarCloud packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
-      with:
-        path: ~/.sonar/cache
-        key: ${{ runner.os }}-sonar
-        restore-keys: ${{ runner.os }}-sonar
-
-    - name: SonarCloud Scan
-      # SHA-pinned to a verified release; semgrep misreads the 40-char SHA as a
-      # SonarQube API key.  Real auth is SONAR_TOKEN from GitHub Secrets.
-      # nosemgrep: generic.secrets.security.detected-sonarqube-docs-api-key.detected-sonarqube-docs-api-key
-      uses: SonarSource/sonarqube-scan-action@dcc5211de53084482f1c6779dda263459f5274f6 # master-2026-02-22
-      with:
-        args: >
-          -Dsonar.branch.name=main
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
   # Final status aggregation
   ci-status:
@@ -951,10 +746,10 @@ jobs:
               "${{ needs.test-frontend.result }}" == "success" &&
               "${{ needs.test-ui-performance.result }}" == "success" ]]; then
           echo "✅ All critical tests passed!"
-          echo "overall_status=success" >> $GITHUB_ENV
+          echo "overall_status=success" >> "$GITHUB_ENV"
         else
           echo "❌ Some tests failed"
-          echo "overall_status=failure" >> $GITHUB_ENV
+          echo "overall_status=failure" >> "$GITHUB_ENV"
           exit 1
         fi
       shell: bash

@@ -1,0 +1,14 @@
+# Watches for a restart request from the SysManage UI ("Restart SysManage
+# now" on the engine-update banner) and starts sysmanage-restart.service,
+# which restarts the server from outside its own process tree.  The server
+# only writes the file; it never restarts itself.
+[Unit]
+Description=SysManage restart request watcher
+Documentation=https://sysmanage.org
+
+[Path]
+PathExists=/var/lib/sysmanage/restart-request
+Unit=sysmanage-restart.service
+
+[Install]
+WantedBy=multi-user.target

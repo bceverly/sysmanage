@@ -87,6 +87,43 @@ describe('MigrationCompatBanner', () => {
     expect(screen.getByText('2.0.51 -> 2.0.52')).toBeInTheDocument();
   });
 
+  it('offers "Restart SysManage now" where the restart helper is installed', async () => {
+    get.mockResolvedValue({
+      data: {
+        incompatibilities: [],
+        pending_updates: [],
+        restart_pending: [
+          { code: 'vuln_engine', loaded_version: '2.0.51', available_version: '2.0.52' },
+        ],
+        restart_helper_available: true,
+        restart_requested: false,
+        restart_command: 'sudo systemctl restart sysmanage',
+      },
+    });
+    render(<MigrationCompatBanner />);
+    expect(await screen.findByText('Restart SysManage now')).toBeInTheDocument();
+    expect(screen.queryByTestId('engine-restart-manual')).toBeNull();
+  });
+
+  it('shows the restart command where there is no helper', async () => {
+    get.mockResolvedValue({
+      data: {
+        incompatibilities: [],
+        pending_updates: [],
+        restart_pending: [
+          { code: 'vuln_engine', loaded_version: '2.0.51', available_version: '2.0.52' },
+        ],
+        restart_helper_available: false,
+        restart_command: 'doas rcctl restart sysmanage',
+      },
+    });
+    render(<MigrationCompatBanner />);
+    expect(await screen.findByTestId('engine-restart-manual')).toHaveTextContent(
+      'doas rcctl restart sysmanage',
+    );
+    expect(screen.queryByText('Restart SysManage now')).toBeNull();
+  });
+
   it('shows no banner once a restart has loaded the downloaded versions', async () => {
     get.mockResolvedValue({
       data: { incompatibilities: [], pending_updates: [], restart_pending: [] },

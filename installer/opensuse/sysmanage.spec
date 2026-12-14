@@ -19,7 +19,7 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 %global __os_install_post /usr/lib/rpm/brp-compress %{nil}
 
 # Disable automatic Python dependency generation
-# We manually specify python3 >= 3.11 in Requires
+# We manually specify the SUSE python (3.11 or 3.13, below) in Requires
 %global __requires_exclude ^python\\(abi\\)
 # Exclude the bundled venv from BOTH auto Provides and Requires scanning.
 # The vendored wheels (cryptography, Pillow, psycopg, …) ship private
@@ -31,16 +31,43 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 %global __requires_exclude_from ^/opt/sysmanage/.venv/.*$
 %global __provides_exclude_from ^/opt/sysmanage/.venv/.*$
 
-BuildRequires:  python311-devel
-BuildRequires:  python311-pip
+# SLE 15 SP7 and Tumbleweed carry python311; Leap 16 and SLES 16 ship
+# Python 3.13 only, so python311 is unresolvable there.
+%if 0%{?suse_version}
+%if 0%{?suse_version} >= 1600 && 0%{?suse_version} < 1699
+%global suse_python python313
+%global suse_python_bin python3.13
+%else
+%global suse_python python311
+%global suse_python_bin python3.11
+%endif
+%global suse_pyyaml %{suse_python}-PyYAML
+%global suse_psycopg %{suse_python}-psycopg
+%else
+# Not SUSE: openEuler 24.03 LTS, built by the same OBS project (ROADMAP
+# 28.25, repository openEuler_24.03), where python3 is 3.11.
+%global suse_python python3
+%global suse_python_bin python3
+%global suse_pyyaml python3-pyyaml
+%endif
+
+BuildRequires:  %{suse_python}-devel
+BuildRequires:  %{suse_python}-pip
+%if 0%{?suse_version}
 BuildRequires:  systemd-rpm-macros
+%else
+# openEuler carries the %%systemd_* macros in systemd itself (there is no
+# systemd-rpm-macros package; checked against the 24.03 LTS repository
+# on 2026-12-14).
+BuildRequires:  systemd
+%endif
 BuildRequires:  libffi-devel
 BuildRequires:  gcc
 BuildRequires:  rust
 BuildRequires:  cargo
 
-Requires:       python311
-Requires:       python311-pip
+Requires:       %{suse_python}
+Requires:       %{suse_python}-pip
 Requires:       systemd
 Requires:       nginx
 Requires:       postgresql-server >= 12
@@ -72,9 +99,14 @@ deployed across your infrastructure to provide centralized management.
 %package canary
 Summary:        Outside watcher for a SysManage server
 BuildArch:      noarch
-Requires:       python311
-Requires:       python311-PyYAML
-Recommends:     python311-psycopg
+Requires:       %{suse_python}
+Requires:       %{suse_pyyaml}
+# openEuler 24.03 packages only psycopg2 (python3-psycopg2), not the
+# psycopg 3 the canary imports; there the database checks report
+# "psycopg is not installed" until it is added with pip.
+%if 0%{?suse_version}
+Recommends:     %{suse_psycopg}
+%endif
 Requires(pre):  shadow
 Requires(post): systemd
 Requires(preun): systemd
@@ -134,9 +166,9 @@ cp -r frontend/dist %{buildroot}/opt/sysmanage/frontend/
 cp -r frontend/public %{buildroot}/opt/sysmanage/frontend/
 
 # Create virtualenv and install Python dependencies from vendor tarball (offline)
-# Use python3.11 for openSUSE, python3 for Fedora/RHEL
+# python3.11 or python3.13 on SUSE (suse_python above), python3 elsewhere
 %if 0%{?suse_version}
-python3.11 -m venv %{buildroot}/opt/sysmanage/.venv
+%{suse_python_bin} -m venv %{buildroot}/opt/sysmanage/.venv
 %else
 python3 -m venv %{buildroot}/opt/sysmanage/.venv
 %endif
@@ -154,6 +186,14 @@ install -m 644 installer/opensuse/sysmanage.yaml.example %{buildroot}/etc/sysman
 # Install systemd service
 install -d %{buildroot}/usr/lib/systemd/system
 install -m 644 installer/opensuse/sysmanage.service %{buildroot}/usr/lib/systemd/system/
+
+# The restart watcher behind "Restart SysManage now" in the UI: the path unit
+# waits for the request file the server writes, the one-shot runs the
+# root-owned helper, which restarts sysmanage from outside its process tree.
+install -m 644 installer/restart-helper/sysmanage-restart.path %{buildroot}/usr/lib/systemd/system/
+install -m 644 installer/restart-helper/sysmanage-restart.service %{buildroot}/usr/lib/systemd/system/
+install -d %{buildroot}/usr/sbin
+install -m 755 installer/restart-helper/sysmanage-restart-helper.sh %{buildroot}/usr/sbin/sysmanage-restart-helper
 
 # Install OpenBAO config + init/unseal one-shot (secrets broker -- see
 # docs/planning/openbao-deployment-and-airgap.md)
@@ -444,8 +484,18 @@ fi
 # END GENERATED TLS PREFLIGHT
 
 # Enable the service (but don't start it yet - user needs to configure first)
+%if 0%{?suse_version}
 %service_add_post sysmanage.service
 %service_add_post sysmanage-openbao-init.service
+%else
+%systemd_post sysmanage.service
+%systemd_post sysmanage-openbao-init.service
+%endif
+# The restart watcher ("Restart SysManage now"): enabled and started on
+# every install; it does nothing until the server writes a request.
+if [ -d /run/systemd/system ]; then
+    systemctl enable --now sysmanage-restart.path >/dev/null 2>&1 || true
+fi
 
 echo ""
 echo "=========================================="
@@ -599,12 +649,25 @@ if [ -f /usr/share/sysmanage/openbao/install-openbao-linux.sh ]; then
 fi
 
 %preun
+%if 0%{?suse_version}
 %service_del_preun sysmanage.service
 %service_del_preun sysmanage-openbao-init.service
+%else
+%systemd_preun sysmanage.service
+%systemd_preun sysmanage-openbao-init.service
+%endif
+if [ $1 -eq 0 ]; then
+    systemctl disable --now sysmanage-restart.path >/dev/null 2>&1 || true
+fi
 
 %postun
+%if 0%{?suse_version}
 %service_del_postun sysmanage.service
 %service_del_postun sysmanage-openbao-init.service
+%else
+%systemd_postun sysmanage.service
+%systemd_postun sysmanage-openbao-init.service
+%endif
 
 # On erase, KEEP the configuration and state.  RPM has no "purge": this
 # used to rm -rf /etc/sysmanage and /var/lib/sysmanage on every removal,
@@ -629,6 +692,9 @@ fi
 %dir /var/log/sysmanage
 /usr/lib/systemd/system/sysmanage.service
 /usr/lib/systemd/system/sysmanage-openbao-init.service
+/usr/lib/systemd/system/sysmanage-restart.path
+/usr/lib/systemd/system/sysmanage-restart.service
+/usr/sbin/sysmanage-restart-helper
 %dir /usr/share/sysmanage
 /usr/share/sysmanage/openbao/
 %dir /etc/nginx

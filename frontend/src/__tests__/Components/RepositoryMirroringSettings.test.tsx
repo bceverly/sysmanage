@@ -63,7 +63,7 @@ const HOST = {
 
 const READY_STATUS = {
   host_id: "h1",
-  tools: { "apt-mirror": "present", trickle: "present", rsync: "present", curl: "present" },
+  tools: { "apt-mirror": "present", rsync: "present", curl: "present" },
   platform: "linux",
   distro: "ubuntu",
   last_check_at: "2026-01-01T00:00:00Z",

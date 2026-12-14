@@ -53,8 +53,9 @@ from backend.i18n import _
 from backend.persistence import db, models
 from backend.security import agent_identity, agent_mtls
 from backend.security.roles import SecurityRoles
-from backend.services import disk_space, reboot_context, tls_posture
+from backend.services import disk_space, os_family, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
+from backend.services import backup_gone as _backup_gone
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_operations import QueueOperations
@@ -150,10 +151,10 @@ _PLATFORM_FIELDS = (
 
 
 def _hardware_fields(host) -> dict:
-    """What every host view shows of its platform and hardware, and whether
-    it needs a reboot or its package manager a repair (2026-11-13)."""
+    """Platform, hardware, OS family (28.16), reboot and repair state."""
     return {
         **{name: getattr(host, name, None) for name in _PLATFORM_FIELDS},
+        "os_family": os_family.view(host),  # the one OS resolver; the UI reads it
         "package_manager_needs_repair": bool(
             getattr(host, "package_manager_needs_repair", False)
         ),
@@ -247,9 +248,9 @@ def delete_host(host_id: str, current_user: str = Depends(get_current_user)):
         if len(hosts) != 1:
             raise HTTPException(status_code=404, detail=error_host_not_found())
 
-        # Extract values before deletion to avoid ObjectDeletedError
+        # Read before deleting (ObjectDeletedError); keep its backups' record (28.24)
         deleted_fqdn = hosts[0].fqdn
-
+        _backup_gone.retain_host(session, host_id, current_user)
         session.query(models.Host).filter(models.Host.id == host_id).delete()
         session.commit()
 
@@ -361,7 +362,7 @@ def get_host(host_id: str, current_user: str = Depends(get_current_user)):
                 {"id": str(tag.id), "name": tag.name, "description": tag.description}
                 for tag in host_tags
             ],
-            # Phase 12.7: agent-reported public IP + geo resolution
+            # The address the server sees the agent connect from + geo resolution
             "public_ip": host.public_ip,
             "public_ip_resolved_at": (
                 host.public_ip_resolved_at.replace(tzinfo=timezone.utc).isoformat()
@@ -595,7 +596,7 @@ def _get_host_geolocations_sync(tenant_id=None):
     component doesn't try to plot "unknown location" markers; those
     hosts simply don't appear until their next heartbeat resolves.
 
-    Honours the privacy opt-out tag: a host tagged ``no_geo_track``
+    Honors the privacy opt-out tag: a host tagged ``no_geo_track``
     is excluded from the result via a NOT EXISTS subquery against the
     host_tags / tags join.  Subquery form keeps the filter portable
     across SQLite (no LATERAL) and PostgreSQL.

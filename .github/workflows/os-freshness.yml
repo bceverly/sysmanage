@@ -1,0 +1,68 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# OS freshness audit (scripts/check_os_freshness.py, make os-freshness).
+# Weekly, because operating systems release on their own calendar: a new
+# OpenBSD pushes the older release out of support, a Fedora reaches end of
+# life under a Copr chroot, openSUSE ships a new Leap.  Fails with numbered
+# fix steps when build-targets.yaml, the workflow matrices of sysmanage and
+# sysmanage-agent, the sysmanage-docs release lists, endoflife.date, or the
+# live Copr / Launchpad / OBS settings disagree.
+#
+# Deliberately NOT on pull requests: the result depends on the calendar and
+# on live services, not on the change under review.
+
+name: OS freshness
+
+on:
+  schedule:
+    - cron: '23 7 * * 1'  # Mondays 07:23 UTC
+  workflow_dispatch:
+  workflow_call:  # lets build-and-release.yml use it as a release gate
+
+permissions:
+  contents: read
+
+jobs:
+  os-freshness:
+    name: OS releases still current
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+
+      - name: Checkout sysmanage-agent
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          repository: bceverly/sysmanage-agent
+          path: sysmanage-agent
+
+      - name: Checkout sysmanage-docs
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          repository: bceverly/sysmanage-docs
+          path: sysmanage-docs
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Install the audit's dependencies
+        run: python -m pip install "PyYAML==6.0.2" "requests>=2.33.1" "defusedxml>=0.7.1"
+
+      - name: Run the OS freshness audit
+        env:
+          # The same secrets deploy-obs uses; without them the OBS check falls
+          # back to the public download mirror (warnings only).
+          OBS_USERNAME: ${{ secrets.OBS_USERNAME }}
+          OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+        run: |
+          python scripts/check_os_freshness.py \
+            --agent-repo sysmanage-agent \
+            --docs-repo sysmanage-docs

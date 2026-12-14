@@ -35,6 +35,7 @@ from sqlalchemy.orm import Session
 
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
+from backend.services import os_family
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -45,13 +46,27 @@ logger = logging.getLogger(__name__)
 # distinguishes ``linux_apt`` vs ``linux_dnf`` based on which package
 # manager the host actually uses -- we look at the host's installed
 # packages to pick.
-_PLATFORM_TO_NONLINUX_ENGINE_TOKEN = {
-    "freebsd": "freebsd",
-    "openbsd": "openbsd",
-    "netbsd": "netbsd",
-    "darwin": "macos",
-    "windows": "windows",
+# Keyed by the shared resolver's family, so "macOS" (what current agents
+# report) maps as well as "Darwin" did: the old platform-keyed table had only
+# "darwin", so every Mac got the false "engine not loaded" 503 (28.16 G7).
+_FAMILY_TO_NONLINUX_ENGINE_TOKEN = {
+    os_family.FREEBSD: "freebsd",
+    os_family.OPENBSD: "openbsd",
+    os_family.NETBSD: "netbsd",
+    os_family.MACOS: "macos",
+    os_family.WINDOWS: "windows",
 }
+
+# Linux families the engine has no OTEL plan for (it builds apt and dnf).
+OTEL_UNSUPPORTED_FAMILIES = (os_family.SUSE, os_family.ALPINE, os_family.ARCH)
+
+
+def otel_unsupported_os(host: models.Host) -> Optional[str]:
+    """The OS name when OTEL cannot be deployed to ``host`` at all, else None."""
+    identity = os_family.os_family(host)
+    if identity.family in OTEL_UNSUPPORTED_FAMILIES:
+        return identity.name
+    return None
 
 
 def _detect_otel_platform(host: models.Host, db: Session) -> Optional[str]:
@@ -87,11 +102,16 @@ def _detect_otel_platform(host: models.Host, db: Session) -> Optional[str]:
     if not plat:
         return None
 
-    token = _PLATFORM_TO_NONLINUX_ENGINE_TOKEN.get(plat)
+    identity = os_family.os_family(host)
+    token = _FAMILY_TO_NONLINUX_ENGINE_TOKEN.get(identity.family)
     if token is not None:
         return token
 
     if plat != "linux":
+        return None
+    if identity.family in OTEL_UNSUPPORTED_FAMILIES:
+        # zypper / apk / pacman: the engine builds apt and dnf plans only,
+        # and an apt plan on these hosts fails (ROADMAP 28.16 G7).
         return None
 
     # Signal 1 (most reliable): sample the host's known package
@@ -113,19 +133,12 @@ def _detect_otel_platform(host: models.Host, db: Session) -> Optional[str]:
         return "linux_dnf"
 
     # Signal 2 (available before software inventory completes): the
-    # host's reported friendly distro string from the OS_INFO
-    # collection.  OS_INFO runs at first connect (~1s) versus the
-    # software inventory cycle which can take minutes -- this closes
-    # most of the fresh-host race window for item C.  ``platform_release``
-    # is a concatenated string like "Ubuntu 22.04 (Jammy Jellyfish)"
-    # or "Rocky Linux 9.3 (Blue Onyx)".
-    release_str = (host.platform_release or "").lower()
-    for needle in _APT_FAMILY_DISTRO_KEYWORDS:
-        if needle in release_str:
-            return "linux_apt"
-    for needle in _DNF_FAMILY_DISTRO_KEYWORDS:
-        if needle in release_str:
-            return "linux_dnf"
+    # shared OS resolver, from os_details and platform_release (OS_INFO
+    # runs at first connect, long before the software inventory).
+    if identity.package_manager == "apt":
+        return "linux_apt"
+    if identity.package_manager in ("dnf", "yum"):
+        return "linux_dnf"
 
     # Signal 3 (last resort): default to linux_apt.  apt/dpkg-family
     # distros (Debian, Ubuntu and derivatives) dominate so this is
@@ -141,36 +154,6 @@ def _detect_otel_platform(host: models.Host, db: Session) -> Optional[str]:
         host.id,
     )
     return "linux_apt"
-
-
-# Distro-name keyword matches used by ``_detect_otel_platform``'s
-# Signal 2 path.  Match is substring + case-insensitive on the host's
-# reported ``platform_release`` (a friendly string from OS_INFO
-# collection like "Ubuntu 22.04" or "Rocky Linux 9.3").
-_APT_FAMILY_DISTRO_KEYWORDS = (
-    "ubuntu",
-    "debian",
-    "linux mint",
-    "kali",
-    "raspbian",
-    "raspberry pi os",
-    "pop!_os",
-    "elementary",
-    "deepin",
-    "zorin",
-    "parrot",
-)
-_DNF_FAMILY_DISTRO_KEYWORDS = (
-    "rhel",
-    "red hat",
-    "centos",
-    "rocky",
-    "alma",
-    "fedora",
-    "oracle linux",
-    "amazon linux",
-    "scientific linux",
-)
 
 
 def _engine_or_none():

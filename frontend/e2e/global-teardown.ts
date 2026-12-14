@@ -8,6 +8,13 @@
  * Cleans up any test users created during E2E test runs.
  * This runs after ALL tests complete (pass or fail), ensuring
  * dynamically created e2e-test-* users don't accumulate in the database.
+ *
+ * Under `make test-e2e` the suite runs against a throwaway stack
+ * (tests/ui/e2e_run.py), which passes its database as SYSMANAGE_E2E_DB_URL
+ * and its interpreter (the venv's, which has argon2) as SYSMANAGE_E2E_PYTHON.
+ * scripts/e2e_test_user.py honors the URL, so cleanup touches that database
+ * and never the developer's own.  Run by hand without them, it cleans the
+ * database the server's own config resolves to, as before.
  */
 
 import { execFileSync } from 'child_process';
@@ -23,7 +30,8 @@ async function globalTeardown() {
   const scriptPath = join(__dirname, '..', '..', 'scripts', 'e2e_test_user.py');
 
   // Windows ships `python` (no `python3` on PATH -- it maps to a Store stub); Unix uses `python3`.
-  const pythonCmd = process.platform === 'win32' ? 'python' : 'python3';
+  const pythonCmd =
+    process.env.SYSMANAGE_E2E_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 
   try {
     const result = execFileSync(pythonCmd, [scriptPath, 'delete'], {

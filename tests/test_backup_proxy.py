@@ -4,8 +4,8 @@
 
 """restate-proxy: how hosts reach a target's storage (ROADMAP 25.5).
 
-A target on the proxy tells each host where to read its repository over
-HTTPS once the host's restate can; each host makes its own tokens and the
+A target on the proxy tells each host where to capture and read its
+repository over HTTPS; each host makes its own tokens and the
 server keeps only their hashes; the storage host is sent the grants that name
 them and every client the target has, so a grant never outlives its host.
 """
@@ -67,14 +67,18 @@ def test_settings_are_checked():
     ):
         with pytest.raises(proxy.ProxySettingsRefused):
             proxy.check_settings(*bad)
-    nfs = proxy.check_settings("nfs", "nas", 8443, HASH_A, None)
-    assert nfs == {"transport": "nfs", "proxy_host": None, "proxy_port": None,
-                   "proxy_pin_sha256": None, "proxy_ca_pem": None}  # fmt: skip
+    # 28.10: restate-proxy is the only transport; NFS is refused by name.
+    with pytest.raises(proxy.ProxySettingsRefused) as refused:
+        proxy.check_settings("nfs", "nas", 8443, HASH_A, None)
+    assert str(refused.value) == proxy.NFS_REFUSED
 
 
 @pytest.mark.asyncio
 async def test_the_transport_needs_the_role_and_resends_every_job(session, sent):
+    # A target left on NFS (28.10) is switched to restate-proxy here.
     s = _setup(session)
+    s.target.transport, s.target.proxy_host = "nfs", None
+    session.commit()
     target_id = str(s.target.id)
     assert (
         await _status(
@@ -103,14 +107,29 @@ async def test_the_transport_needs_the_role_and_resends_every_job(session, sent)
     assert json.loads(s.target.proxy_clients) == [str(s.host.id)]
 
 
-def test_a_host_reads_through_the_proxy_only_once_its_restate_can(session):
+@pytest.mark.asyncio
+async def test_a_switch_to_nfs_is_refused(session, sent):
+    s = _on_proxy(session)
+    before = (s.target.transport, s.target.proxy_host, s.policy.config_version)
+    with pytest.raises(transport_api.HTTPException) as refused:
+        transport_api.set_transport(
+            str(s.target.id), _body(transport="nfs"), session, MANAGER
+        )
+    assert refused.value.status_code == 422
+    assert "no longer supports NFS" in refused.value.detail
+    session.refresh(s.target)
+    session.refresh(s.policy)
+    assert (s.target.transport, s.target.proxy_host, s.policy.config_version) == before
+    assert not sent
+
+
+def test_a_host_captures_and_reads_through_the_proxy(session):
     s = _on_proxy(session, abilities=("list",))
-    assert "proxy" not in jobs.host_configuration(s.policy, s.target, s.host)["target"]
-    s.policy.host_abilities = json.dumps([proxy.REMOTE_ABILITY])
     target = jobs.host_configuration(s.policy, s.target, s.host)["target"]
-    assert target["proxy"] == {"url": f"https://nas.example.lan:8443/v1/{s.host.id}"}
-    # Captures stay on NFS: the mount is still there.
-    assert target["mount_point"] == "/mnt/backups"
+    assert target["proxy"] == {
+        "url": f"https://nas.example.lan:8443/v1/{s.host.id}", "capture": True,
+    }  # fmt: skip
+    assert "nfs" not in target
 
 
 def test_the_previous_repository_has_a_url_and_a_pin_travels(session):
@@ -122,10 +141,14 @@ def test_the_previous_repository_has_a_url_and_a_pin_travels(session):
     assert got["pin_sha256"] == HASH_A
 
 
-def test_an_nfs_target_sends_no_proxy_to_a_host(session):
+def test_a_target_still_on_nfs_is_sent_nothing(session, sent):
     s = _setup(session)
-    s.policy.host_abilities = json.dumps([proxy.REMOTE_ABILITY])
-    assert "proxy" not in jobs.host_configuration(s.policy, s.target, s.host)["target"]
+    s.target.transport = "nfs"
+    session.commit()
+    for role in ("host", "storage"):
+        with pytest.raises(proxy.ProxyNotSetUp):
+            jobs.queue_configure(session, s.policy, s.target, s.host, role)
+    assert not sent
 
 
 def test_the_server_keeps_only_the_hosts_token_hashes(session):
@@ -172,15 +195,6 @@ def test_the_storage_host_gets_the_grants_and_every_client(session, sent):
         {"client": client + ".previous", "token_sha256": [HASH_P],
          "operations": ["read"], "repo_dir": "web-old"},
     ]  # fmt: skip
-
-
-def test_back_on_nfs_the_storage_host_is_told_to_drop_every_grant(session, sent):
-    s = _setup(session)
-    s.policy.proxy_token_sha256 = HASH_A
-    jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
-    assert sent[-1][2]["target"]["proxy"] == {
-        "target_id": str(s.target.id), "enabled": False, "grants": [], "clients": []
-    }  # fmt: skip
 
 
 def test_no_grant_before_the_host_has_made_its_token(session, sent):

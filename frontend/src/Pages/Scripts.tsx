@@ -53,6 +53,7 @@ import {
 } from '../Components/scripts/scriptsHelpers';
 import { buildScriptColumns, buildExecutionColumns } from '../Components/scripts/scriptsColumns';
 import './css/Scripts.css';
+import { apiErrorText } from '../utils/apiErrorText';
 
 const Scripts: React.FC = () => {
   const { t } = useTranslation();
@@ -509,7 +510,7 @@ const Scripts: React.FC = () => {
       if (axiosError.response?.status === 503) {
         showNotification(t('scripts.errors.hostNotConnected'), 'warning');
       } else {
-        showNotification(t('scripts.executeError'), 'error');
+        showNotification(apiErrorText(error, t('scripts.executeError')), 'error');
       }
     } finally {
       setLoading(false);

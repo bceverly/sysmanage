@@ -31,6 +31,7 @@ def upgrade() -> None:
 
     # Add Third-Party Repository roles to the Package group
     # Using role IDs 42-43 to continue the sequence
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         INSERT INTO security_roles (id, name, description, group_id) VALUES
         ('10000000-0000-0000-0000-000000000042'{uuid_cast}, 'Add Third-Party Repository', 'Add third-party repositories to hosts', '00000000-0000-0000-0000-000000000002'{uuid_cast}),
@@ -45,6 +46,7 @@ def downgrade() -> None:
     uuid_cast = "" if is_sqlite else "::uuid"
 
     # Remove the Third-Party Repository roles
+    # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(f"""
         DELETE FROM security_roles WHERE id IN (
             '10000000-0000-0000-0000-000000000042'{uuid_cast},

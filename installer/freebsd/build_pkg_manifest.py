@@ -152,6 +152,7 @@ SYSTEM_DIRS = frozenset(
         "/usr/local",
         "/usr/local/bin",
         "/usr/local/etc",
+        "/usr/local/etc/cron.d",
         "/usr/local/etc/nginx",
         "/usr/local/etc/rc.d",
         "/usr/local/lib",
@@ -210,6 +211,24 @@ def _dependencies(staging: Path, files: dict, system_major):
     }, None
 
 
+# The processors FreeBSD packages are built for, by their pkg ABI names
+# (28.25).  The CI leg says which in FREEBSD_ABI_ARCH; amd64 by default.
+ABI_ARCHS = ("amd64", "aarch64", "riscv64", "powerpc64le")
+
+
+def abi_arch(environ=None) -> str:
+    """The package's processor (FREEBSD_ABI_ARCH); ValueError for one
+    FreeBSD packages are not built for."""
+    arch = (os.environ if environ is None else environ).get(
+        "FREEBSD_ABI_ARCH"
+    ) or "amd64"
+    if arch not in ABI_ARCHS:
+        raise ValueError(
+            f"FREEBSD_ABI_ARCH={arch!r} is not one of {', '.join(ABI_ARCHS)}"
+        )
+    return arch
+
+
 def main() -> int:
     try:
         staging, version, system_major = _arguments(sys.argv[1:])
@@ -230,10 +249,14 @@ def main() -> int:
         print(f"ERROR: expected nginx and a PostgreSQL client among {sorted(deps)}")
         return 1
     flatsize = sum((staging / path.lstrip("/")).stat().st_size for path in files)
+    try:
+        arch = abi_arch()
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 2
     compact = {**COMMON, "version": version, "flatsize": flatsize}
-    if system_major:
-        # Only that major's repository has a python312 that links OpenSSL 3.5.
-        compact["arch"] = f"FreeBSD:{system_major}:amd64"
+    # Only that major's repository has a python312 that links OpenSSL 3.5.
+    compact["arch"] = f"FreeBSD:{system_major or '*'}:{arch}"
     full = {
         **compact,
         "desc": "SysManage server: one web console and API for inventory, updates, "

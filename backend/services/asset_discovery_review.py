@@ -107,6 +107,28 @@ def status_of(asset: DiscoveredAsset, excluded: Iterable[str]) -> str:
     return "excluded" if _exclusion_for(asset, excluded) else "unmanaged"
 
 
+def check_purge_days(db, days: int) -> None:
+    """A purge reaches back at most the retention window (older devices are
+    forgotten anyway), and 0 means everything."""
+    limit = policy_svc.get_policy(db)["retention_days"]
+    if not isinstance(days, int) or days < 0 or days > limit:
+        raise ReviewError(_("Choose between 0 and %(limit)d days") % {"limit": limit})
+
+
+def purge_unmanaged(db, days: int, now: Optional[datetime] = None) -> int:
+    """Forget the unmanaged devices not seen for ``days`` days (0: all of
+    them).  Managed and known-and-fine devices are left alone.  Never
+    commits."""
+    check_purge_days(db, days)
+    query = _status_filter(
+        db.query(DiscoveredAsset.id), "unmanaged", _excluded_subquery(db)
+    )
+    if days:
+        cutoff = (now or _utcnow()) - timedelta(days=days)
+        query = query.filter(DiscoveredAsset.last_seen_at < cutoff)
+    return policy_svc.forget_devices(db, [row.id for row in query])
+
+
 # ---------------------------------------------------------------------------
 # listing
 # ---------------------------------------------------------------------------
@@ -458,7 +480,13 @@ def list_exclusions(db, include_revoked: bool = False) -> List[Dict[str, Any]]:
     for row in rows:
         entry = row.to_dict()
         device = devices.get(row.identity)
-        entry["last_ip"] = device.last_ip if device else None
-        entry["last_seen_at"] = device.to_dict()["last_seen_at"] if device else None
+        shown = device.to_dict() if device else {}
+        # The name and address it was last seen with (2026-12-13: the list
+        # showed only a MAC).  A static address is its own address.
+        static = row.identity[3:] if row.identity.startswith("ip:") else None
+        entry["last_ip"] = (device.last_ip if device else None) or static
+        names = shown.get("hostnames") or []
+        entry["hostname"] = names[0]["name"] if names else None
+        entry["last_seen_at"] = shown.get("last_seen_at")
         out.append(entry)
     return out

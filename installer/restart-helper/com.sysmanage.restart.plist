@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Restarts SysManage when an administrator asks for it from the UI.  The
+     server (com.sysmanage.server) only writes the request file; launchd runs
+     the helper as root, outside the server's process tree, which refuses a
+     symlink, a file not owned by root or one older than ten minutes, removes
+     the request, then runs launchctl kickstart -k system/com.sysmanage.server. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.sysmanage.restart</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/sbin/sysmanage-restart-helper</string>
+		<string>/var/lib/sysmanage/restart-request</string>
+		<string>root</string>
+	</array>
+	<key>WatchPaths</key>
+	<array>
+		<string>/var/lib/sysmanage/restart-request</string>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>StandardOutPath</key>
+	<string>/var/log/sysmanage/restart-helper.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/sysmanage/restart-helper.log</string>
+</dict>
+</plist>

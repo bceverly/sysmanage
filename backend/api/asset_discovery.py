@@ -77,6 +77,13 @@ class AddressExclusionRequest(BaseModel):
     reason: str
 
 
+class PurgeRequest(BaseModel):
+    """Purge what was last seen (or swept) at least this many days ago; 0 is
+    everything.  At most the tenant's retention window."""
+
+    days: int
+
+
 class SweepRequest(BaseModel):
     """One active sweep of an on-link IPv4 network."""
 
@@ -334,3 +341,46 @@ def post_sweep(
     )
     db.commit()
     return run
+
+
+def _purge(db, current_user, entity_type, name, days, purge) -> Dict[str, Any]:
+    """One audited purge: ``purge(db, days)`` returns how many rows went."""
+    _require_role(current_user, SecurityRoles.MANAGE_NETWORK_DISCOVERY)
+    try:
+        review.check_purge_days(db, days)
+    except review.ReviewError as error:
+        raise _bad_request(error) from error
+    purged = purge(db, days)
+    AuditService.log_delete(
+        db=db,
+        user_id=current_user.id,
+        username=current_user.userid,
+        entity_type=entity_type,
+        entity_name=name,
+        details={"days": days, "purged": purged},
+    )
+    db.commit()
+    logger.info("Network discovery: purged %d %s (days=%d)", purged, name, days)
+    return {"purged": purged, "days": days}
+
+
+@router.post("/asset-discovery/devices/purge")
+def post_purge_devices(
+    request: PurgeRequest,
+    db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
+) -> Dict[str, Any]:
+    """Forget unmanaged devices not seen for ``days`` days (0: all of them)."""
+    return _purge(db, current_user, EntityType.DISCOVERED_ASSET,
+                  "unmanaged devices", request.days, review.purge_unmanaged)  # fmt: skip
+
+
+@router.post("/asset-discovery/sweeps/purge")
+def post_purge_sweeps(
+    request: PurgeRequest,
+    db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
+) -> Dict[str, Any]:
+    """Delete finished sweep runs requested ``days`` or more days ago."""
+    return _purge(db, current_user, EntityType.NETWORK_SWEEP,
+                  "sweep history", request.days, network_sweep.purge_runs)  # fmt: skip

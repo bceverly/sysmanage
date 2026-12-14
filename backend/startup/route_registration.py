@@ -73,6 +73,7 @@ from backend.api import (
     file_watches,
     fips_actions,
     first_admin,
+    first_boot_snippets,
     firewall_roles,
     firewall_status,
     fleet,
@@ -136,6 +137,7 @@ from backend.api import (
     backups_drills,
     backups_recovery,
     backups_legal_hold,
+    backups_gone,
     backups_targets,
     backups_server,
     backups_setup,
@@ -198,7 +200,7 @@ def check_route_collisions(app: FastAPI, *, strict: bool = False) -> dict:
     boxes and neither test suite covers the seam.  This guard turns that silent
     heisenbug into a **loud** one.
 
-    Behaviour:
+    Behavior:
       * Always logs an ERROR (with the offending ``method path -> handlers``)
         when collisions exist -- so they're visible in every startup log / CI.
       * ``strict=True`` *additionally* raises ``RuntimeError`` -- for tests/CI
@@ -456,6 +458,7 @@ def register_routes(app: FastAPI):
     _include_versioned(app, lifecycle_actions.router, tags=["os-lifecycle"])
     _include_versioned(app, image_mode_actions.router, tags=["image-mode"])
     _include_versioned(app, provisioning_bundle.router, tags=["provisioning"])
+    _include_versioned(app, first_boot_snippets.router, tags=["enrollment"])
     logger.debug("Lifecycle-actions router added")
 
     logger.debug("Adding fips-actions router (native /api/v1)")
@@ -525,6 +528,7 @@ def register_routes(app: FastAPI):
     _include_versioned(app, backups_four_eyes.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_fleet_restore.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_legal_hold.router, tags=["backups"])  # 27.2
+    _include_versioned(app, backups_gone.router, tags=["backups"])  # 28.24
     _include_versioned(app, backups_clone.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_recovery.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_drills.router, tags=["backups"])  # 27.2

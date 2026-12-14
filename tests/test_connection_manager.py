@@ -172,6 +172,31 @@ class TestConnectionManager:
         mock_websocket.accept.assert_called_once()
 
     @pytest.mark.asyncio
+    async def test_connect_records_the_real_client_address(self, manager):
+        """Behind nginx (a trusted loopback proxy) the address is the
+        X-Forwarded-For hop it appended: the host's public IP (2026-12-14)."""
+        import ipaddress  # noqa: PLC0415
+        from types import SimpleNamespace  # noqa: PLC0415
+        from unittest.mock import patch  # noqa: PLC0415
+
+        websocket = SimpleNamespace(
+            accept=AsyncMock(),
+            client=SimpleNamespace(host="127.0.0.1"),
+            headers={"x-forwarded-for": "6.6.6.6, 8.8.4.4"},
+        )
+        with patch(
+            "backend.security.client_address.trusted_proxies",
+            return_value=[ipaddress.ip_network("127.0.0.0/8")],
+        ):
+            connection = await manager.connect(websocket, "addr-agent")
+        assert connection.peer_address == "8.8.4.4"
+
+    @pytest.mark.asyncio
+    async def test_connect_without_a_readable_address(self, manager, mock_websocket):
+        connection = await manager.connect(mock_websocket, "no-addr-agent")
+        assert connection.peer_address is None
+
+    @pytest.mark.asyncio
     async def test_connect_agent_auto_id(self, manager, mock_websocket):
         """Test connecting agent with auto-generated ID."""
         connection = await manager.connect(mock_websocket)

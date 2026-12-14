@@ -34,6 +34,7 @@ from backend.services import tenant_secret_scope as scope
 from tests.services.test_backup_results import _setup
 
 ACME, GLOBEX = str(uuid.uuid4()), str(uuid.uuid4())
+# nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
 ARMORED = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsecret\n"
 SERVER = "server-token"
 _SPEC = importlib.util.spec_from_file_location(

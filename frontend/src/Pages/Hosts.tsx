@@ -17,6 +17,8 @@ import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
 import { useColumnVisibility } from '../hooks/useColumnVisibility';
 import SearchBox from '../Components/SearchBox';
 import ColumnVisibilityButton from '../Components/ColumnVisibilityButton';
+import { apiErrorText } from '../utils/apiErrorText';
+import { BulkOutcome, failureLines, settleEach } from '../utils/bulkResults';
 import axiosInstance from '../Services/api';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import { getLicenseInfo } from '../Services/license';
@@ -27,6 +29,7 @@ import { isParentHost, sortHostsGrouped } from '../Components/hostGrouping';
 import { appLocale } from '../utils/locale';
 import { isUntagged } from '../Components/hostAssetTag';
 import BulkRebootDialog from '../Components/BulkRebootDialog';
+import FirstBootSnippetsButton from '../Components/FirstBootSnippetsButton';
 
 const Hosts = () => {
     const [tableData, setTableData] = useState<SysManageHost[]>([]);
@@ -226,7 +229,22 @@ const Hosts = () => {
     // "Reboot Selected" asks first, naming any host that will stop at a disk
     // passphrase prompt (t14's LUKS, 2026-12-01: it sent at once).
     const rebootTargets = () => filteredData.filter(h =>
-        selection.some(id => h.id.toString() === id.toString()) && h.active && h.is_agent_privileged);
+        selection.some(id => h.id.toString() === id.toString()) && h.active && h.is_agent_privileged
+        // Not safe to reboot (it may not boot): the host page and the server
+        // refuse it, so the bulk action leaves it out too (28.16, G26).
+        && !h.reboot_unsafe);
+
+    const hostName = (id: string | number) =>
+        filteredData.find(h => h.id.toString() === id.toString())?.fqdn ?? String(id);
+
+    // Each refused host with the server's reason, instead of a console line.
+    const reportBulkFailures = (outcome: BulkOutcome) => {
+        if (outcome.failures.length > 0) {
+            alert(t('hosts.bulkPartialFailure', 'Sent to {{sent}} host(s). Not sent:\n{{hosts}}', {
+                sent: outcome.succeeded, hosts: failureLines(outcome.failures),
+            }));
+        }
+    };
 
     const handleRebootSelected = async () => {
         setBulkRebootOpen(false);
@@ -239,11 +257,9 @@ const Hosts = () => {
             }
 
             // Call the API to reboot the selected active hosts with privileged agents
-            const rebootPromises = activePrivilegedSelections.map(id => {
-                return doRebootHost(String(id));
-            });
-            
-            await Promise.all(rebootPromises);
+            const outcome = await settleEach(activePrivilegedSelections, doRebootHost, hostName,
+                t('hosts.rebootFailed', 'Failed to request reboot'));
+            reportBulkFailures(outcome);
             console.log(`Reboot command sent to ${activePrivilegedSelections.length} hosts`);
             
             // Clear selection
@@ -269,11 +285,9 @@ const Hosts = () => {
             }
 
             // Call the API to shutdown the selected active hosts with privileged agents
-            const shutdownPromises = activePrivilegedSelections.map(id => {
-                return doShutdownHost(String(id));
-            });
-            
-            await Promise.all(shutdownPromises);
+            const outcome = await settleEach(activePrivilegedSelections, doShutdownHost, hostName,
+                t('hosts.shutdownFailed', 'Failed to request shutdown'));
+            reportBulkFailures(outcome);
             console.log(`Shutdown command sent to ${activePrivilegedSelections.length} hosts`);
             
             // Clear selection
@@ -299,11 +313,9 @@ const Hosts = () => {
             }
 
             // Call the API to update agents on the selected active hosts with privileged agents
-            const updatePromises = activePrivilegedSelections.map(id => {
-                return doUpdateAgent(String(id));
-            });
-
-            await Promise.all(updatePromises);
+            const outcome = await settleEach(activePrivilegedSelections, doUpdateAgent, hostName,
+                t('hosts.updateAgentFailed', 'Failed to request agent update'));
+            reportBulkFailures(outcome);
             console.log(`Agent update command sent to ${activePrivilegedSelections.length} hosts`);
 
             // Clear selection
@@ -334,6 +346,7 @@ const Hosts = () => {
             setSelection([]);
         } catch (error) {
             console.error('Error requesting package manager repair:', error);
+            alert(apiErrorText(error, t('hosts.repairFailed', 'The package manager repair could not be requested.')));
         }
     };
 
@@ -397,7 +410,7 @@ const Hosts = () => {
             setSelection([]);
         } catch (error) {
             console.error('Error requesting diagnostics:', error);
-            alert(t('hosts.diagnosticsRequestFailed', 'Failed to request diagnostics collection. Please try again.'));
+            alert(apiErrorText(error, t('hosts.diagnosticsRequestFailed', 'Failed to request diagnostics collection. Please try again.')));
             setSelection([]);
         }
     }
@@ -405,12 +418,15 @@ const Hosts = () => {
         try {
             if (selection.length === 0) return;
 
-            // Deploy to all selected hosts - backend will validate eligibility
-            const deploymentPromises = selection.map(hostId => doDeployOpenTelemetry(String(hostId)));
-            await Promise.all(deploymentPromises);
-
-            // Show success message
-            alert(t('hosts.opentelemetryDeploySuccess', `OpenTelemetry deployment queued for ${selection.length} host(s)`, { count: selection.length }));
+            // Each selected host on its own - the backend validates eligibility
+            // - so one refused host does not report the batch failed (28.16, G26).
+            const outcome = await settleEach(selection, doDeployOpenTelemetry, hostName,
+                t('hosts.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry. Please try again.'));
+            if (outcome.failures.length === 0) {
+                alert(t('hosts.opentelemetryDeploySuccess', `OpenTelemetry deployment queued for ${selection.length} host(s)`, { count: selection.length }));
+            } else {
+                reportBulkFailures(outcome);
+            }
 
             // Refresh hosts
             await refreshHosts();
@@ -419,7 +435,7 @@ const Hosts = () => {
             setSelection([]);
         } catch (error) {
             console.error('Error deploying OpenTelemetry:', error);
-            alert(t('hosts.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry. Please try again.'));
+            alert(apiErrorText(error, t('hosts.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry. Please try again.')));
             setSelection([]);
         }
     }
@@ -467,7 +483,7 @@ const Hosts = () => {
             setSelection([]);
         } catch (error) {
             console.error('Error deploying antivirus:', error);
-            alert(t('hosts.antivirusDeployFailed', 'Failed to deploy antivirus. Please try again.'));
+            alert(apiErrorText(error, t('hosts.antivirusDeployFailed', 'Failed to deploy antivirus. Please try again.')));
             setSelection([]);
         }
     }
@@ -733,6 +749,7 @@ const Hosts = () => {
 
             {/* Column Visibility Button */}
             <Box sx={{ mr: 2, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexShrink: 0 }}>
+                <FirstBootSnippetsButton />
                 <ColumnVisibilityButton
                     columns={columns
                         .filter(col => col.field !== 'actions')

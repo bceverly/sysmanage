@@ -246,7 +246,7 @@ def _parse_wsl_section(text: str) -> list:
     seen_header = False
     for line in text.splitlines():
         # WSL output may have BOM / leading whitespace; normalize.
-        s = line.strip("﻿").rstrip()
+        s = line.strip("\ufeff").rstrip()
         if not s.strip():
             continue
         if not seen_header:

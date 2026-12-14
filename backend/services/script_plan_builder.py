@@ -34,6 +34,8 @@ sysmanage-professional-plus/module-source/automation_engine which adds:
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
+from backend.services import os_family
+
 SUPPORTED_SHELLS = ("bash", "zsh", "sh", "ksh", "powershell", "cmd")
 # The deploy-plan "kind" the agent treats as a script (operations/script_approval.py).
 SCRIPT_PLAN_KIND = "script"
@@ -41,12 +43,45 @@ SCRIPT_PLAN_KIND = "script"
 # explains why /tmp is safe for a uuid4-named, atomically written file.
 _POSIX_SCRIPT_PREFIX = "/tmp/sysmanage_script_"  # nosec B108  # NOSONAR S5443
 
+# Where each POSIX shell lives, by OS family (ROADMAP 28.16 G13): bash, zsh
+# and ksh93 are packages on the BSDs, under /usr/local (FreeBSD, OpenBSD) or
+# /usr/pkg (NetBSD); OpenBSD and NetBSD ship ksh in base.  Anything not
+# listed is /bin/<shell>, which is right on Linux and macOS.
+_SHELL_PATHS = {
+    (os_family.FREEBSD, "bash"): "/usr/local/bin/bash",
+    (os_family.FREEBSD, "zsh"): "/usr/local/bin/zsh",
+    (os_family.FREEBSD, "ksh"): "/usr/local/bin/ksh",
+    (os_family.OPENBSD, "bash"): "/usr/local/bin/bash",
+    (os_family.OPENBSD, "zsh"): "/usr/local/bin/zsh",
+    (os_family.NETBSD, "bash"): "/usr/pkg/bin/bash",
+    (os_family.NETBSD, "zsh"): "/usr/pkg/bin/zsh",
+}
+
+
+def interpreter_for(shell: str, host_info: Optional[Dict[str, Any]] = None) -> str:
+    """The interpreter path for ``shell`` on the host ``host_info`` describes."""
+    family = os_family.resolve(host_info or {}).family
+    return _SHELL_PATHS.get((family, shell), f"/bin/{shell}")
+
+
+def _powershell(host_info: Optional[Dict[str, Any]]) -> tuple:
+    """``(script_path, argv, cleanup)``: Windows PowerShell on Windows, the
+    cross-platform ``pwsh`` from /tmp everywhere else."""
+    family = os_family.resolve(host_info or {}).family
+    if host_info and family not in (os_family.WINDOWS, os_family.UNKNOWN):
+        path = f"{_POSIX_SCRIPT_PREFIX}{uuid4().hex}.ps1"
+        return path, ["pwsh", "-NoProfile", "-File", path], ["rm", "-f", path]
+    path = f"C:/Windows/Temp/sysmanage_script_{uuid4().hex}.ps1"
+    argv = ["powershell", "-ExecutionPolicy", "Bypass", "-File", path]
+    return path, argv, ["powershell", "-Command", f"Remove-Item -Force '{path}'"]
+
 
 def build_adhoc_script_plan(
     content: str,
     shell: str = "bash",
     timeout_seconds: int = 300,
     parameter_values: Optional[Dict[str, Any]] = None,
+    host_info: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Build a one-shot script execution plan.
@@ -56,6 +91,10 @@ def build_adhoc_script_plan(
                  are substituted from ``parameter_values`` before dispatch.
         shell: One of bash, zsh, sh, ksh, powershell, cmd.
         timeout_seconds: How long the agent waits for the script to finish.
+        host_info: The target's ``platform`` / ``platform_release`` /
+                   ``os_details``, when known: picks the interpreter's path
+                   (bash on the BSDs) and pwsh off Windows.  Without it the
+                   plan keeps the historical /bin/<shell> and Windows paths.
         parameter_values: Optional dict of ``{name: value}`` substitutions.
                           Unknown placeholders are left untouched.
 
@@ -74,9 +113,7 @@ def build_adhoc_script_plan(
     rendered = _render(content, parameter_values or {})
 
     if shell == "powershell":
-        script_path = f"C:/Windows/Temp/sysmanage_script_{uuid4().hex}.ps1"
-        argv = ["powershell", "-ExecutionPolicy", "Bypass", "-File", script_path]
-        cleanup = ["powershell", "-Command", f"Remove-Item -Force '{script_path}'"]
+        script_path, argv, cleanup = _powershell(host_info)
     elif shell == "cmd":
         script_path = f"C:/Windows/Temp/sysmanage_script_{uuid4().hex}.bat"
         argv = ["cmd.exe", "/c", script_path]
@@ -90,7 +127,7 @@ def build_adhoc_script_plan(
         # essentially impossible AND would cause the rename to fail rather
         # than overwrite, so symlink attacks don't apply.
         script_path = f"{_POSIX_SCRIPT_PREFIX}{uuid4().hex}.sh"
-        argv = [f"/bin/{shell}", script_path]
+        argv = [interpreter_for(shell, host_info), script_path]
         cleanup = ["rm", "-f", script_path]
 
     return {

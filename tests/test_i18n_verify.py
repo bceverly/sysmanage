@@ -316,8 +316,8 @@ def test_accented_and_hyphenated_words_are_not_split(lang, source, value):
 
 
 def test_an_en_or_em_dash_is_rejected():
-    assert quality.problem("de", "A -- B", "A — B").startswith("an en or em dash")
-    assert quality.problem("de", "1-2", "1–2").startswith("an en or em dash")
+    assert quality.problem("de", "A -- B", "A \u2014 B").startswith("an en or em dash")
+    assert quality.problem("de", "1-2", "1\u20132").startswith("an en or em dash")
 
 
 def test_a_locale_the_product_does_not_ship_is_skipped(verify):

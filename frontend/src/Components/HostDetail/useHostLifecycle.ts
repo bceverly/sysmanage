@@ -9,6 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import axiosInstance from '../../Services/api';
+import { apiErrorText } from '../../utils/apiErrorText';
 import {
     SysManageHost,
     DiagnosticReport,
@@ -241,7 +242,7 @@ export const useHostLifecycle = ({
             setSnackbarOpen(true);
         } catch (error) {
             console.error('Failed to request agent update:', error);
-            setSnackbarMessage(t('hosts.updateAgentFailed', 'Failed to request agent update'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.updateAgentFailed', 'Failed to request agent update')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         }
@@ -268,7 +269,7 @@ export const useHostLifecycle = ({
             setRebootPreCheckData(null);
         } catch (error) {
             console.error('Failed to request reboot:', error);
-            setSnackbarMessage(t('hosts.rebootFailed', 'Failed to request reboot'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.rebootFailed', 'Failed to request reboot')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         }
@@ -293,7 +294,7 @@ export const useHostLifecycle = ({
             setHostnameEditOpen(false);
         } catch (error) {
             console.error('Failed to change hostname:', error);
-            setSnackbarMessage(t('hostDetail.hostnameChangeFailed', 'Failed to change hostname'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.hostnameChangeFailed', 'Failed to change hostname')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -312,7 +313,8 @@ export const useHostLifecycle = ({
             setShutdownConfirmOpen(false);
         } catch (error) {
             console.error('Failed to request shutdown:', error);
-            setSnackbarMessage(t('hosts.shutdownFailed', 'Failed to request shutdown'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.shutdownFailed', 'Failed to request shutdown')));
+            setSnackbarSeverity('error');
             setSnackbarOpen(true);
         }
     };
@@ -329,7 +331,7 @@ export const useHostLifecycle = ({
             setReenrollConfirmOpen(false);
         } catch (error) {
             console.error('Failed to re-enroll host:', error);
-            setSnackbarMessage(t('hosts.reenrollFailed', 'Failed to re-enroll the host'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.reenrollFailed', 'Failed to re-enroll the host')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         }
@@ -367,7 +369,7 @@ export const useHostLifecycle = ({
             
         } catch (error) {
             console.error('Error deleting diagnostic:', error);
-            setSnackbarMessage(t('hostDetail.diagnosticDeleteFailed', 'Failed to delete diagnostic report'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.diagnosticDeleteFailed', 'Failed to delete diagnostic report')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {

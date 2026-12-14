@@ -137,3 +137,45 @@ test("shows a load error when settings cannot be fetched", async () => {
   ).toBeInTheDocument();
   expect(screen.queryByText("Monitoring")).not.toBeInTheDocument();
 });
+
+test("geolocation settings carry the ipapi.co privacy note", async () => {
+  m(serverSettingsService.get).mockResolvedValue([
+    {
+      key: "geo_lookup_enabled",
+      group: "geolocation",
+      type: "bool",
+      value: true,
+    },
+    {
+      key: "geo_lookup_ipapi_fallback_enabled",
+      group: "geolocation",
+      type: "bool",
+      value: false,
+    },
+  ]);
+  render(<ConfigurationSettings />);
+  expect(await screen.findByText("Geolocation")).toBeInTheDocument();
+  const ipapi = screen.getByLabelText(
+    "Ask ipapi.co when the local database has no answer",
+  );
+  expect(ipapi).not.toBeChecked();
+  expect(
+    screen.getByLabelText(
+      "Look up host locations in the local GeoLite2 database",
+    ),
+  ).toBeChecked();
+  expect(screen.getByText(/^Privacy: when this is on/)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      "The database is read on this server; no host address leaves it.",
+    ),
+  ).toBeInTheDocument();
+
+  fireEvent.click(ipapi);
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() =>
+    expect(serverSettingsService.update).toHaveBeenCalledWith(
+      expect.objectContaining({ geo_lookup_ipapi_fallback_enabled: true }),
+    ),
+  );
+});

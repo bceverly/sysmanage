@@ -27,7 +27,6 @@ re-sent after ``RETRY_MAX_HOURS``.
 """
 
 import logging
-import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
@@ -35,7 +34,7 @@ from typing import Any, Dict, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
-from backend.services import av_plan_builder, av_swap
+from backend.services import av_plan_builder, av_swap, os_family
 from backend.utils.host_spread import host_offset
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import CommandType, Message, MessageType
@@ -94,6 +93,7 @@ def host_info_for_planner(host: Any) -> Dict[str, Any]:
         "host_id": str(host.id),
         "platform": host.platform,
         "platform_release": host.platform_release,
+        "os_details": getattr(host, "os_details", None),  # os_family resolver
         "platform_version": host.platform_version,
         # Homebrew's prefix differs on Apple silicon (/opt/homebrew).
         "machine_architecture": getattr(host, "machine_architecture", None),
@@ -101,18 +101,20 @@ def host_info_for_planner(host: Any) -> Dict[str, Any]:
 
 
 def os_name_for_defaults(host: Any) -> Optional[str]:
-    """The ``antivirus_default.os_name`` a host matches: the leading word of
-    its release ("Ubuntu 25.04" -> "Ubuntu"), or its platform when the release
-    is only a number (OpenBSD "7.7") or a macOS codename."""
-    if host.platform == "macOS":
-        return "macOS"
-    raw = host.platform_release or host.platform
-    if raw and not re.match(r"^[A-Za-z]", raw):
-        raw = host.platform or raw
-    if not raw:
-        return None
-    match = re.match(r"^([A-Za-z]+)", raw)
-    return match.group(1) if match else raw
+    """The ``antivirus_default.os_name`` a host is shown under: the shared OS
+    resolver's most specific settings name ("Ubuntu", "RHEL", "OpenBSD",
+    "macOS"), or None when the host has reported no OS at all."""
+    keys = os_family.os_family(host).settings_keys
+    return keys[0] if keys else None
+
+
+def default_package(host: Any, defaults: Dict[str, Any]) -> Any:
+    """The antivirus default (``defaults`` is keyed by os_name) that applies
+    to ``host``: the most specific row first ("Rocky Linux", "Rocky"), then
+    the family's ("RHEL"), then the platform's ("Linux").  The first word of
+    the release used to be the key, so RHEL ("Red"), Amazon and Alpine never
+    found one and auto-deploy skipped them (ROADMAP 28.16 G4)."""
+    return os_family.first_setting(os_family.os_family(host), defaults)
 
 
 def memory_shortfall(host: Any, package: str) -> Optional[str]:
@@ -385,7 +387,7 @@ def _classify(host, defaults, records, now, add_swap=False):
         return "not_approved", None
     if not host.active:
         return "inactive", None
-    package = defaults.get(os_name_for_defaults(host) or "")
+    package = default_package(host, defaults)
     if not package:
         return "no_default", None
     record = records.get(host.id)

@@ -43,9 +43,10 @@ def _counts(row):
 def test_a_host_restate_can_back_up_needs_an_enabled_policy(session):
     s = _setup(session)
     bare = _host(session, fqdn="bare.lab")
-    # Windows has no backups yet, so it is not a gap; macOS does since 25.8
-    # and is counted (it was skipped here as "unsupported" until 2026-11-30).
-    windows = _host(session, fqdn="win.lab")
+    # Windows whose agent cannot drive restate has no backups, so it is not a
+    # gap; macOS does since 25.8 and is counted (it was skipped here as
+    # "unsupported" until 2026-11-30).
+    windows = _host(session, fqdn="win.lab", caps=None)
     windows.platform = "Windows"
     mac = _host(session, fqdn="mac.lab")
     mac.platform = "macOS"

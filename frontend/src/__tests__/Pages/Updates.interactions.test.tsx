@@ -320,6 +320,8 @@ describe("selection and execution", () => {
     });
     expect(within(rowFor("openssl")).getByText("Successfully Updated")).toBeInTheDocument();
     expect(within(rowFor("curl")).getByText("Update Failed")).toBeInTheDocument();
+    // The agent's reason is shown with it (a refused update says why).
+    expect(within(rowFor("curl")).getByText("nope")).toBeInTheDocument();
     expect(within(rowFor("nginx")).getByText("Update Requested")).toBeInTheDocument();
     expect(triggerRefresh).toHaveBeenCalled();
 

@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { managersForSave } from '../../Components/UpgradeProfilesSettings';
 
 describe('managersForSave', () => {
-    const allButFirmware = ['apt', 'dnf', 'yum', 'zypper', 'pacman', 'apk', 'pkg', 'pkg_add',
+    const allButFirmware = ['apt', 'dnf', 'yum', 'zypper', 'pacman', 'apk', 'pkg', 'freebsd-update', 'pkg_add',
         'syspatch', 'pkgin', 'snap', 'flatpak', 'homebrew', 'brew', 'macports', 'mac_app_store',
         'mas', 'winget', 'chocolatey', 'scoop', 'microsoft_store', 'Windows Update'];
 

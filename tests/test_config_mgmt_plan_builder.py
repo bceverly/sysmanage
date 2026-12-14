@@ -188,7 +188,7 @@ class TestSaltAptRepositoryBootstrap:
     """Salt on apt is the one engine with no distro package at all.
 
     Verified against the vendor repo on 2026-08-30: the armored key is accepted
-    by apt directly (``signed-by=…​.asc``, no ``gpg --dearmor``), and
+    by apt directly (``signed-by=….asc``, no ``gpg --dearmor``), and
     ``salt-common`` resolves from it at 3008.2 providing ``/usr/bin/salt-call``.
     """
 
@@ -237,7 +237,8 @@ class TestSaltAptRepositoryBootstrap:
 
     def test_uses_only_binaries_the_agent_sudoers_grants(self):
         # The agent deliberately withholds `sh`; every step must be a bare
-        # binary that installer/ubuntu/sysmanage-agent.sudoers already allows.
+        # program run as a step of its own (the agent's sudoers or, for curl,
+        # its root helper running the signed step).
         granted = {"mkdir", "curl", "apt-get"}
         for step in self._plan()["commands"]:
             assert step["argv"][0] in granted, step["argv"]

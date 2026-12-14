@@ -24,6 +24,7 @@ from tests.services.test_backup_results import _setup
 WHEN = datetime(2026, 11, 3, 12, 0)
 PUBLIC = "-----BEGIN PGP PUBLIC KEY BLOCK-----\nk\n-----END PGP PUBLIC KEY BLOCK-----\n"
 SECRET = (
+    # nosemgrep: detected-pgp-private-key-block -- an empty armor block as test input, no key material
     "-----BEGIN PGP PRIVATE KEY BLOCK-----\nk\n-----END PGP PRIVATE KEY BLOCK-----\n"
 )
 

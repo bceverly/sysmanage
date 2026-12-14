@@ -31,7 +31,9 @@ def parse_requirements(requirements_file: Path) -> tuple[list[str], list[str]]:
         "pytest", "pytest-asyncio", "pytest-cov", "pytest-xdist",
         "coverage", "iniconfig", "pluggy",
         # Security scanning tools (used in CI/CD, not at runtime)
-        "bandit", "safety", "safety-schemas", "semgrep", "pip-audit",
+        "bandit", "safety", "safety-schemas", "nltk", "semgrep", "pip-audit",
+        # filelock: pip-audit's cache backend (cachecontrol[filecache])
+        "filelock",
         # UI testing and browser automation (used in tests, not at runtime)
         "playwright", "selenium", "webdriver-manager"
     }

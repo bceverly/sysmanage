@@ -4,13 +4,13 @@
 
 """How hosts reach a target's storage (ROADMAP 25.5).
 
-``PUT /backups/targets/{id}/transport`` -- NFS (every target until now), or
-restate-proxy on the storage host at an address and port hosts can reach,
-optionally trusted through a site CA (kept when none is sent, unless
-``remove_proxy_ca``) or a pinned key.  The repositories stay
-where they are, so a target switches either way.  Manage Backups; audited;
-every host's and the storage host's jobs are re-sent.  Community: the proxy
-is restate's own, free to run.
+``PUT /backups/targets/{id}/transport`` -- restate-proxy on the storage host
+at an address and port hosts can reach, optionally trusted through a site CA
+(kept when none is sent, unless ``remove_proxy_ca``) or a pinned key.  It is
+the only transport (28.10): a target still on NFS switches to it here (the
+repositories stay where they are), and a switch to NFS is refused (422).
+Manage Backups; audited; every host's and the storage host's jobs are
+re-sent.  Community: the proxy is restate's own, free to run.
 
 ``PUT /backups/targets/{id}/proxy-bandwidth`` -- bandwidth by the hour of the
 storage host's day for every client of the proxy (restate-proxy's own
@@ -44,6 +44,9 @@ from backend.services.audit_service import EntityType
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
 _REFUSALS = {
+    proxy.NFS_REFUSED: lambda: _(
+        "SysManage no longer supports NFS for backups. Use restate-proxy."
+    ),
     "Unknown transport": lambda: _("Unknown transport"),
     "The proxy address is not a host name or IP address": lambda: _(
         "The proxy address is not a host name or IP address"
@@ -87,11 +90,7 @@ def set_transport(
     except proxy.ProxySettingsRefused as refused:
         message = _REFUSALS.get(str(refused), lambda: str(refused))()
         raise HTTPException(status_code=422, detail=message) from refused
-    keep_ca = (
-        settings["transport"] == proxy.PROXY
-        and settings["proxy_ca_pem"] is None
-        and not body.remove_proxy_ca
-    )
+    keep_ca = settings["proxy_ca_pem"] is None and not body.remove_proxy_ca
     if keep_ca:
         settings["proxy_ca_pem"] = target.proxy_ca_pem
     for column, value in settings.items():

@@ -100,6 +100,38 @@ export interface OSUpgradeSummary {
   os_upgrades_by_type: Record<string, number>;
 }
 
+// A release-upgrade job (backend ReleaseUpgradeJob.to_dict).
+export interface ReleaseUpgradeJob {
+  id: string;
+  host_id: string;
+  method: string | null;
+  from_version: string | null;
+  to_version: string | null;
+  status: 'pending' | 'scheduled' | 'running' | 'succeeded' | 'failed' | 'rolled_back' | string;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string | null;
+}
+
+// One host's release-upgrade eligibility (GET /os-upgrades/hosts, 28.16 G24):
+// the method its agent reports, whether it can run it, and why not.
+export interface ReleaseUpgradeHost {
+  host_id: string;
+  fqdn: string;
+  platform: string | null;
+  os_name: string;
+  method: string | null;
+  eligible: boolean;
+  reason: string | null;
+  tool: string | null;
+  current: string;
+  targets: string[];
+  needs_target: boolean;
+  source: 'agent' | 'server';
+  job: ReleaseUpgradeJob | null;
+}
+
 class UpdatesService {
 
   async getUpdatesSummary(): Promise<UpdateStatsSummary> {
@@ -219,6 +251,19 @@ class UpdatesService {
       console.error('Failed to fetch OS upgrades summary:', error);
       throw error;
     }
+  }
+
+  async getReleaseUpgradeHosts(): Promise<ReleaseUpgradeHost[]> {
+    const response = await axiosInstance.get('/api/v1/updates/os-upgrades/hosts');
+    return response.data?.hosts ?? [];
+  }
+
+  async startReleaseUpgrade(hostId: string, toVersion?: string | null): Promise<ReleaseUpgradeJob> {
+    const response = await axiosInstance.post(
+      `/api/v1/updates/os-upgrades/hosts/${encodeURIComponent(hostId)}/release-upgrade`,
+      { to_version: toVersion || null },
+    );
+    return response.data?.job;
   }
 
   async executeOSUpgrades(hostIds: string[], packageManagers?: string[]): Promise<unknown> {

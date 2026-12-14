@@ -27,12 +27,10 @@ import Typography from '@mui/material/Typography';
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import { getRebuildOptions, rebuildHost, RebuildOptions } from '../../Services/backupRecovery';
 import { apiDetail } from './backupLabels';
+import { isHostLabel, isMacAddress } from './hostIdentity';
 import KeepNetworkField from './KeepNetworkField';
 import RecoverySheet, { sheetColumn } from './RecoverySheet';
 import SourceActionFields, { SourceAction } from './SourceActionFields';
-
-const MAC = /^[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}$/;
-const NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => void; onStarted?: () => void }> = ({
   hostId, fqdn, onClose, onStarted,
@@ -81,8 +79,8 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
       setError(apiDetail(err, t('backups.rebuild.failed', 'The rebuild could not be started.')));
     }
   };
-  const ready = !!options?.available && !!snapshot && !!source && MAC.test(mac) && !done
-    && (identity === 'keep' || NAME.test(name)) && (after.action !== 'wipe' || !!after.wipeSourceId);
+  const ready = !!options?.available && !!snapshot && !!source && isMacAddress(mac) && !done
+    && (identity === 'keep' || isHostLabel(name)) && (after.action !== 'wipe' || !!after.wipeSourceId);
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>{t('backups.rebuild.title', 'Rebuild {{host}} over PXE', { host: fqdn })}</DialogTitle>
@@ -117,7 +115,7 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
               ))}
             </TextField>
             <TextField label={t('backups.rebuild.mac', 'Or its MAC address')} value={mac}
-              onChange={(e) => setMac(e.target.value.trim())} error={!!mac && !MAC.test(mac)} />
+              onChange={(e) => setMac(e.target.value.trim())} error={!!mac && !isMacAddress(mac)} />
             {options.source && (
               <RecoverySheet source={sheetColumn(fqdn, options.source)}
                 onto={machine ? { title: machine.mac, cpus: machine.cpus, memory_mib: machine.memory_mib,
@@ -134,7 +132,7 @@ const RebuildDialog: React.FC<{ hostId: string; fqdn: string; onClose: () => voi
             {identity === 'new' && (
               <>
                 <TextField label={t('backups.clone.name', 'Name of the new host')} value={name}
-                  onChange={(e) => setName(e.target.value)} error={!!name && !NAME.test(name)}
+                  onChange={(e) => setName(e.target.value)} error={!!name && !isHostLabel(name)}
                   helperText={t('backups.clone.nameHelp', 'Lowercase letters, digits and hyphens.')} />
                 <SourceActionFields hostId={hostId} fqdn={fqdn} value={after} onChange={setAfter} />
               </>

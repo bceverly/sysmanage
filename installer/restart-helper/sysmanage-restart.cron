@@ -1,0 +1,4 @@
+# SysManage restart watcher (FreeBSD reads /usr/local/etc/cron.d).  Restarts
+# sysmanage within a minute of an administrator asking for it from the UI;
+# does nothing when no request is waiting.
+* * * * * root /usr/local/sbin/sysmanage-restart-helper /var/lib/sysmanage/restart-request sysmanage >/dev/null 2>&1

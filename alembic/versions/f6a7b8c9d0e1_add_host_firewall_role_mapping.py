@@ -91,6 +91,7 @@ def upgrade() -> None:
         )
     )
     if result.scalar() == 0:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"""
             INSERT INTO security_roles (id, name, description, group_id)
             VALUES (

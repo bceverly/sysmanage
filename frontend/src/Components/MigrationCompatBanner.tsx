@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Alert, AlertTitle, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import api from '../Services/api';
+import EngineRestartControl from './EngineRestartControl';
 
 interface ModuleCompatibilityEntry {
   module_code: string;
@@ -37,7 +38,20 @@ interface ModuleCompatibilityResponse {
   incompatibilities: ModuleCompatibilityEntry[];
   pending_updates?: PendingEngineUpdate[];
   restart_pending?: EngineRestartEntry[];
+  // Administrators only: the host's restart helper, a waiting request, and
+  // the command to restart by hand (backend/services/server_restart.py).
+  restart_helper_available?: boolean;
+  restart_requested?: boolean;
+  restart_command?: string;
 }
+
+interface RestartHelperState {
+  helperAvailable: boolean;
+  requested: boolean;
+  restartCommand: string;
+}
+
+const NO_HELPER: RestartHelperState = { helperAvailable: false, requested: false, restartCommand: '' };
 
 /**
  * MigrationCompatBanner -- fallback banner shown when one or more Pro+
@@ -60,12 +74,15 @@ interface ModuleCompatibilityResponse {
  * re-import from the same file returns the code the process already loaded.
  * Administrators are told to restart SysManage, with each engine's running and
  * downloaded versions; the notice goes away once a restart has loaded them.
+ * Where the package installed the restart helper they get a "Restart
+ * SysManage now" button (EngineRestartControl); elsewhere, the command.
  */
 const MigrationCompatBanner: React.FC = () => {
   const { t } = useTranslation();
   const [entries, setEntries] = useState<ModuleCompatibilityEntry[]>([]);
   const [pending, setPending] = useState<PendingEngineUpdate[]>([]);
   const [restartPending, setRestartPending] = useState<EngineRestartEntry[]>([]);
+  const [restartHelper, setRestartHelper] = useState<RestartHelperState>(NO_HELPER);
   const migrationEntries = entries.filter(
     (e) => e.kind !== 'server_too_old' && e.kind !== 'restart_needed',
   );
@@ -89,12 +106,12 @@ const MigrationCompatBanner: React.FC = () => {
   }, [entries, pending, restartPending, visible]);
 
   useEffect(() => {
-    let cancelled = false;
+    let canceled = false;
 
     const check = async () => {
       const token = localStorage.getItem('bearer_token');
       if (!token) {
-        if (!cancelled) {
+        if (!canceled) {
           setEntries([]);
           setPending([]);
           setRestartPending([]);
@@ -105,14 +122,19 @@ const MigrationCompatBanner: React.FC = () => {
         const response = await api.get<ModuleCompatibilityResponse>(
           '/api/v1/license/module-compat',
         );
-        if (!cancelled) {
+        if (!canceled) {
           setEntries(response.data?.incompatibilities ?? []);
           setPending(response.data?.pending_updates ?? []);
           setRestartPending(response.data?.restart_pending ?? []);
+          setRestartHelper({
+            helperAvailable: response.data?.restart_helper_available ?? false,
+            requested: response.data?.restart_requested ?? false,
+            restartCommand: response.data?.restart_command ?? '',
+          });
         }
       } catch {
         // Endpoint may not exist on older servers; treat as no incompatibilities.
-        if (!cancelled) {
+        if (!canceled) {
           setEntries([]);
           setPending([]);
           setRestartPending([]);
@@ -123,7 +145,7 @@ const MigrationCompatBanner: React.FC = () => {
     void check();
     const interval = globalThis.setInterval(check, 60000);
     return () => {
-      cancelled = true;
+      canceled = true;
       globalThis.clearInterval(interval);
     };
   }, []);
@@ -204,6 +226,11 @@ const MigrationCompatBanner: React.FC = () => {
               </li>
             ))}
           </Box>
+          <EngineRestartControl
+            helperAvailable={restartHelper.helperAvailable}
+            requested={restartHelper.requested}
+            restartCommand={restartHelper.restartCommand}
+          />
         </Alert>
       )}
       {restartEntries.length > 0 && (

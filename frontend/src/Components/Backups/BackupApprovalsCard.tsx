@@ -89,6 +89,11 @@ const BackupApprovalsCard: React.FC<{
     } else if (where?.source_action && where.source_action !== 'leave') {
       then = ' ' + t('backups.approvals.thenShutdown', '(then the old host is shut down)');
     }
+    if (r.kind === 'gone_remove') {
+      const gone = r.target as { fqdn?: string; path?: string } | null | undefined;
+      return t('backups.approvals.goneWhat', 'Delete the only copy of the backups of {{host}} ({{path}})',
+        { host: gone?.fqdn ?? '', path: gone?.path ?? '' });
+    }
     if (r.kind === 'clone' || (r.kind === 'migrate' && !where?.mac)) {
       return t('backups.approvals.cloneWhat', 'A clone, {{name}}, on {{hypervisor}} from {{snapshot}}',
         { name: where?.name ?? '', hypervisor: where?.fqdn ?? '', snapshot: r.snapshot }) + then;
@@ -110,6 +115,12 @@ const BackupApprovalsCard: React.FC<{
     const what = t('backups.approvals.fleetWhat', '"{{name}}" over the files of {{count}} hosts', { name: r.name ?? '', count: r.hosts ?? 0 });
     return r.include.length ? what + ': ' + r.include.join(', ') : what;
   };
+  // A removal names the gone host it removes, not the storage host it runs on.
+  const hostCell = (r: RestoreRequest): string | null => {
+    if (r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild') return t('backups.approvals.fleet', 'Fleet restore');
+    if (r.kind === 'gone_remove') return (r.target as { fqdn?: string } | null | undefined)?.fqdn ?? r.fqdn;
+    return r.fqdn;
+  };
   const decide = (request: RestoreRequest) => {
     if (request.status !== 'pending') return null;
     if (request.requested_by === me) {
@@ -120,13 +131,16 @@ const BackupApprovalsCard: React.FC<{
         </Button>
       );
     }
-    if (!canRestore) return null;
+    // A removal is approved by a backup manager; everything else by a restorer.
+    if (!(request.kind === 'gone_remove' ? canManage : canRestore)) return null;
     return (
       <Stack direction="row" spacing={1}>
         <Button size="small" variant="contained" color="warning"
           onClick={() => act(() => approveRestore(request.id),
             t('backups.approvals.approveFailed', 'The restore could not be approved.'))}>
-          {t('backups.approvals.approve', 'Approve and restore')}
+          {request.kind === 'gone_remove'
+            ? t('backups.approvals.approveRemove', 'Approve and remove')
+            : t('backups.approvals.approve', 'Approve and restore')}
         </Button>
         <Button size="small" onClick={() => act(() => rejectRestore(request.id, null),
           t('backups.approvals.rejectFailed', 'The request could not be rejected.'))}>
@@ -150,7 +164,7 @@ const BackupApprovalsCard: React.FC<{
       <TableBody>
         {rows.map((r) => (
           <TableRow key={r.id}>
-            <TableCell>{r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild' ? t('backups.approvals.fleet', 'Fleet restore') : r.fqdn}</TableCell>
+            <TableCell>{hostCell(r)}</TableCell>
             <TableCell>
               {whatText(r)}
               {r.packages && <Chip size="small" sx={{ ml: 1 }} label={t('backups.approvals.packages', 'with packages')} />}

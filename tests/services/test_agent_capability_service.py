@@ -373,3 +373,44 @@ class TestFactColumnsSurvive:
             )
             is None
         )
+
+
+# ------------------------------------------------- privilege (ROADMAP 28.16)
+
+
+@pytest.mark.parametrize(
+    "privilege, expected",
+    [
+        (
+            {"mode": "root", "root": True, "escalation": None},
+            {"mode": "root", "root": True},
+        ),
+        (
+            {"mode": "sudo", "root": False, "escalation": "doas"},
+            {"mode": "sudo", "root": False, "escalation": "doas"},
+        ),
+        ({"mode": "none", "root": False}, {"mode": "none", "root": False}),
+    ],
+)
+def test_the_agents_privilege_block_is_kept(privilege, expected):
+    """The UI names how the agent reaches root and why privileged actions
+    are disabled (``not_privileged``)."""
+    report = _report(["get_system_info"])
+    report["privilege"] = privilege
+    assert normalize_report(report)["privilege"] == expected
+
+
+@pytest.mark.parametrize("bad", [None, "root", {"mode": "admin"}, {"root": True}])
+def test_an_unreadable_privilege_block_is_left_out_not_guessed(bad):
+    report = _report(["get_system_info"])
+    if bad is not None:
+        report["privilege"] = bad
+    assert "privilege" not in normalize_report(report)
+
+
+def test_privilege_does_not_change_the_limited_rule():
+    """An unprivileged agent is limited through the groups it reports
+    unavailable (``not_privileged``), never through the block itself."""
+    report = _report(["get_system_info"])
+    report["privilege"] = {"mode": "none", "root": False}
+    assert capability_update_values(report)["agent_capabilities_limited"] is False

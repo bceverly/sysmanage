@@ -254,6 +254,7 @@ def _resolve_executor(host, request: "ConfigProfileApplyRequest") -> str:
     host_info = {
         "platform": host.platform,
         "platform_release": host.platform_release,
+        "os_details": getattr(host, "os_details", None),  # os_family resolver
         "platform_version": host.platform_version,
     }
     kind = planner.platform_kind(host_info)

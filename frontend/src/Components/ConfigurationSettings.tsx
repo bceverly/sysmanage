@@ -12,6 +12,7 @@ import {
   CircularProgress,
   Divider,
   FormControlLabel,
+  FormHelperText,
   Snackbar,
   Switch,
   TextField,
@@ -28,7 +29,13 @@ import SendTestEmailButton from "./SendTestEmailButton";
 
 // Human-friendly labels + group order. Defaults double as the English copy
 // so the panel is usable before locale files are translated.
-const GROUP_ORDER = ["security", "monitoring", "message_queue", "email"];
+const GROUP_ORDER = [
+  "security",
+  "monitoring",
+  "message_queue",
+  "geolocation",
+  "email",
+];
 
 const GROUP_LABELS: Record<string, [string, string]> = {
   security: ["configuration.group.security", "Security & Sessions"],
@@ -79,6 +86,44 @@ const FIELD_LABELS: Record<string, [string, string]> = {
   email_from_address: ["configuration.field.emailFromAddress", "From address"],
   email_from_name: ["configuration.field.emailFromName", "From name"],
   email_password: ["configuration.field.emailPassword", "SMTP password"],
+};
+
+// Labels in the { key, def } shape the i18n gates read (scripts/
+// i18n_validate.py KEY_PROP_REFERENCE), so these are translated in every
+// locale.  Checked before GROUP_LABELS / FIELD_LABELS.
+type Label = { key: string; def: string };
+
+const LABELS: Record<string, Label> = {
+  geolocation: { key: "configuration.group.geolocation", def: "Geolocation" },
+  geo_lookup_enabled: {
+    key: "configuration.field.geoLookupEnabled",
+    def: "Look up host locations in the local GeoLite2 database",
+  },
+  geo_lookup_ipapi_fallback_enabled: {
+    key: "configuration.field.geoLookupIpapi",
+    def: "Ask ipapi.co when the local database has no answer",
+  },
+};
+
+// A note shown under a field.  The ipapi.co one is a privacy note: turning it
+// on sends host addresses to a third party.
+const FIELD_HELP: Record<string, Label> = {
+  geo_lookup_enabled: {
+    key: "configuration.help.geoLookupEnabled",
+    def: "The database is read on this server; no host address leaves it.",
+  },
+  geo_lookup_ipapi_fallback_enabled: {
+    key: "configuration.help.geoLookupIpapi",
+    def: "Privacy: when this is on, the public IP address of each host the local database cannot place is sent to ipapi.co, a third-party service. Off by default.",
+  },
+};
+
+const labelPair = (
+  id: string,
+  table: Record<string, [string, string]>,
+): [string, string] => {
+  const label = LABELS[id];
+  return label ? [label.key, label.def] : table[id] || [id, id];
 };
 
 type SettingValue = number | boolean | string;
@@ -173,7 +218,7 @@ const ConfigurationSettings: React.FC = () => {
       )}
 
       {GROUP_ORDER.filter((g) => grouped[g]?.length).map((group) => {
-        const [labelKey, labelDefault] = GROUP_LABELS[group] || [group, group];
+        const [labelKey, labelDefault] = labelPair(group, GROUP_LABELS);
         return (
           <Card key={group} variant="outlined" sx={{ mb: 2 }}>
             <CardContent>
@@ -190,7 +235,7 @@ const ConfigurationSettings: React.FC = () => {
                 }}
               >
                 {grouped[group].map((s) => {
-                  const [fk, fd] = FIELD_LABELS[s.key] || [s.key, s.key];
+                  const [fk, fd] = labelPair(s.key, FIELD_LABELS);
                   const label = t(fk, fd);
                   if (s.type === "secret") {
                     // Write-only: the value is never sent from the server; a
@@ -229,17 +274,26 @@ const ConfigurationSettings: React.FC = () => {
                     );
                   }
                   if (s.type === "bool") {
+                    const help = FIELD_HELP[s.key];
                     return (
-                      <FormControlLabel
-                        key={s.key}
-                        control={
-                          <Switch
-                            checked={Boolean(values[s.key])}
-                            onChange={(e) => setValue(s.key, e.target.checked)}
-                          />
-                        }
-                        label={label}
-                      />
+                      <Box key={s.key}>
+                        <FormControlLabel
+                          control={
+                            <Switch
+                              checked={Boolean(values[s.key])}
+                              onChange={(e) =>
+                                setValue(s.key, e.target.checked)
+                              }
+                            />
+                          }
+                          label={label}
+                        />
+                        {help && (
+                          <FormHelperText sx={{ mt: 0 }}>
+                            {t(help.key, help.def)}
+                          </FormHelperText>
+                        )}
+                      </Box>
                     );
                   }
                   return (

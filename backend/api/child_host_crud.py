@@ -32,6 +32,7 @@ from backend.api.child_host_utils import (
     raise_engine_declined,
     verify_host_active,
 )
+from backend.api.child_host_sizing import configured_sizing
 from backend.api.error_constants import error_distribution_not_found
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
@@ -138,6 +139,7 @@ def list_child_hosts(
                     if child.child_host_id and child.child_host
                     else None
                 ),
+                **configured_sizing(child),
             )
             for child in child_hosts
         ]
@@ -226,6 +228,7 @@ def get_child_host(
                 if child.child_host_id and child.child_host
                 else None
             ),
+            **configured_sizing(child),
         )
 
 

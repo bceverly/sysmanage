@@ -86,6 +86,13 @@ class HostChild(Base):
     # evaluation media (which needs no key at all).
     windows_key_secret_id = Column(GUID(), nullable=True)
 
+    # Sizing asked for at creation (ROADMAP 28.32).  NULL = not set: a child
+    # created before sizing existed, a WSL instance (its processors and memory
+    # belong to the parent's .wslconfig), or an LXD container left unlimited.
+    configured_cpus = Column(Integer, nullable=True)
+    configured_memory_mb = Column(Integer, nullable=True)
+    configured_disk_gb = Column(Integer, nullable=True)
+
     # State tracking
     status = Column(
         String(50), nullable=False, default="pending"

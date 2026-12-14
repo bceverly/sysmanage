@@ -192,7 +192,8 @@ describe("HostChildHostsTab", () => {
 
   test("renders rows with status labels, details and action buttons", () => {
     const children = [
-      child({ id: "r", child_name: "run-linked" }),
+      child({ id: "r", child_name: "run-linked", configured_cpus: 2, configured_memory_mb: 4096, configured_disk_gb: 20 }),
+      child({ id: "rl", child_name: "run-linked-lxd", child_type: "lxd" }),
       child({ id: "rp", child_name: "run-pending", child_host_id: null, hostname: null, agent_version: null, reboot_required: true }),
       child({ id: "s", child_name: "stopped-one", status: "stopped", hostname: null, distribution_version: null }),
       child({ id: "e", child_name: "errored", status: "error", error_message: "disk full", child_host_id: null }),
@@ -213,17 +214,24 @@ describe("HostChildHostsTab", () => {
     expect(props.handleChildHostStop).toHaveBeenCalledWith(children[0]);
     fireEvent.click(linked.getByTitle("Restart"));
     expect(props.handleChildHostRestart).toHaveBeenCalledWith(children[0]);
-    fireEvent.click(linked.getByTitle("Update Agent"));
-    expect(props.handleChildHostUpdateAgent).toHaveBeenCalledWith(children[0]);
+    // A KVM guest updates its agent from its own host page (28.16 G23):
+    // the button is there, disabled, and says so.
+    expect(linked.getByRole("button", { name: "Update Agent" })).toBeDisabled();
+    fireEvent.click(within(rowFor("run-linked-lxd")).getByRole("button", { name: "Update Agent" }));
+    expect(props.handleChildHostUpdateAgent).toHaveBeenCalledWith(children[1]);
     fireEvent.click(linked.getByTitle("Delete"));
     expect(props.handleChildHostDeleteConfirm).toHaveBeenCalledWith(children[0]);
+
+    // The sizing asked for at creation shows on the row (28.32).
+    expect(linked.getByText(/Virtual CPUs/)).toBeInTheDocument();
 
     // Running but unlinked: pending approval, reboot chip, dash placeholders.
     const pending = within(rowFor("run-pending"));
     expect(pending.getByText("Pending Approval")).toBeInTheDocument();
     expect(pending.getByText("hosts.rebootRequired")).toBeInTheDocument();
-    expect(pending.getAllByText("-").length).toBe(2);
-    expect(pending.queryByTitle("Update Agent")).toBeNull();
+    // Hostname, agent version and Resources (no sizing recorded).
+    expect(pending.getAllByText("-").length).toBe(3);
+    expect(pending.queryByRole("button", { name: "Update Agent" })).toBeNull();
 
     // Stopped: start + restart, "Not running" hostname.
     const stopped = within(rowFor("stopped-one"));
@@ -231,7 +239,7 @@ describe("HostChildHostsTab", () => {
     expect(stopped.getByText("Not running")).toBeInTheDocument();
     expect(stopped.getByText("Ubuntu")).toBeInTheDocument();
     fireEvent.click(stopped.getByTitle("Start"));
-    expect(props.handleChildHostStart).toHaveBeenCalledWith(children[2]);
+    expect(props.handleChildHostStart).toHaveBeenCalledWith(children[3]);
     expect(stopped.queryByTitle("Stop")).toBeNull();
 
     // Error shows its message.

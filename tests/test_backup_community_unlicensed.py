@@ -150,7 +150,7 @@ def test_settings_pro_plus_wrote_keep_working_after_a_lapse(session):
     storage = jobs.storage_configuration(s.policy, s.target, s.host)
     assert storage["jobs"]["prune"]["keep_daily"] == 7
     assert storage["jobs"]["prune"]["keep_weekly"] == 4
-    host_side = jobs.host_configuration(s.policy, s.target, s.host, s.nas)
+    host_side = jobs.host_configuration(s.policy, s.target, s.host)
     assert host_side["encrypt_key"].startswith("-----BEGIN PGP PUBLIC KEY BLOCK")
 
 
@@ -204,6 +204,7 @@ async def test_a_lapse_never_locks_anyone_out_of_their_encrypted_backups(
     for out in (preview, real, listing, changes):
         needs_key, _run = _needs_key(session, out["id"])
         assert needs_key is True
+    # nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
     secret = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsec\n"
     monkeypatch.setattr(
         key_release.backup_keys_read, "secret_keys",
@@ -222,7 +223,7 @@ def test_a_lapse_keeps_backups_encrypted_and_stops_only_signing(session):
     s.target.sign_key_ref = "secret/data/secrets/backup_sign/t/1"
     s.policy.storage_abilities = json.dumps(["sign"])
     session.commit()
-    host_side = jobs.host_configuration(s.policy, s.target, s.host, s.nas)
+    host_side = jobs.host_configuration(s.policy, s.target, s.host)
     assert host_side["encrypt_key"].startswith("-----BEGIN PGP PUBLIC KEY BLOCK")
     assert host_side["target"]["repo_dir"].endswith("-enc")
     assert host_side["trusted_key"].startswith("-----BEGIN PGP PUBLIC KEY BLOCK")
@@ -245,6 +246,7 @@ async def test_the_break_glass_export_works_after_a_lapse(session, monkeypatch):
             "previous_repository": None, "storage_repository": None,
             "keys": [{"fingerprint": "A" * 40, "subkey_id": None,
                       "created_at": None, "replaced_at": None,
+                      # nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
                       "secret": "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsec\n"}],
         }],
     )  # fmt: skip

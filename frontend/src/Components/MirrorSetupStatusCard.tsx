@@ -176,20 +176,17 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
   const toolsByPm: Record<typeof packageManager, Array<{ key: string; label: string }>> = {
     apt: [
       { key: 'apt-mirror', label: 'apt-mirror' },
-      { key: 'trickle', label: 'trickle' },
       { key: 'rsync', label: 'rsync' },
       { key: 'curl', label: 'curl' },
     ],
     dnf: [
       { key: 'reposync', label: 'reposync' },
       { key: 'createrepo_c', label: 'createrepo_c' },
-      { key: 'trickle', label: 'trickle' },
       { key: 'rsync', label: 'rsync' },
       { key: 'curl', label: 'curl' },
     ],
     zypper: [
       { key: 'createrepo_c', label: 'createrepo_c' },
-      { key: 'trickle', label: 'trickle' },
       { key: 'rsync', label: 'rsync' },
       { key: 'curl', label: 'curl' },
     ],

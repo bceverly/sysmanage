@@ -123,3 +123,44 @@ def test_legacy_host_shape_with_distro_as_platform_is_accepted():
     """
     assert host_matches_os(_Host("Ubuntu", "22.04"), "Ubuntu", "22.04")
     assert not host_matches_os(_Host("Ubuntu", "22.04"), "Fedora", "42")
+
+
+# (host platform_release as the agent stores it, catalog os_name, os_version):
+# the release has " Linux" cut off, the catalog keeps the unstripped NAME.
+# Every one of these was refused with os_mismatch before 28.16 (G2).
+REAL_PAIRS = [
+    ("Debian GNU/Linux 12", "Debian GNU/Linux", "12"),
+    ("Fedora 41", "Fedora Linux", "41"),
+    ("Red Hat Enterprise 9.4", "Red Hat Enterprise Linux", "9.4"),
+    ("Rocky 9.5", "Rocky Linux", "9.5"),
+    ("AlmaLinux 9.5", "AlmaLinux", "9.5"),
+    ("Oracle Linux Server 9.4", "Oracle Linux Server", "9.4"),
+    ("CentOS Stream 9", "CentOS Stream", "9"),
+    ("Amazon 2023", "Amazon Linux", "2023"),
+    ("openSUSE Leap 15.6", "openSUSE Leap", "15.6"),
+    ("SLES 15.6", "SLES", "15.6"),
+    ("Alpine 3.21.0", "Alpine Linux", "3.21.0"),
+    # Arch has no VERSION_ID: the agent sends the kernel for both.
+    ("6.12.1-arch1-1", "Arch Linux", "6.12.1-arch1-1"),
+]
+
+
+@pytest.mark.parametrize("release,os_name,os_version", REAL_PAIRS)
+def test_real_agent_names_match_their_host(release, os_name, os_version):
+    assert host_matches_os(_Host("Linux", release), os_name, os_version)
+
+
+@pytest.mark.parametrize("release,os_name,os_version", REAL_PAIRS)
+def test_real_agent_names_do_not_match_another_distro(release, os_name, os_version):
+    assert not host_matches_os(_Host("Linux", "Ubuntu 24.04"), os_name, os_version)
+
+
+def test_a_clone_is_not_its_parent():
+    """A Rocky catalog must not land on a RHEL host: different repositories."""
+    assert not host_matches_os(
+        _Host("Linux", "Red Hat Enterprise 9.4"), "Rocky Linux", "9.4"
+    )
+
+
+def test_wrong_version_of_a_real_name_is_rejected():
+    assert not host_matches_os(_Host("Linux", "Rocky 9.5"), "Rocky Linux", "8.10")

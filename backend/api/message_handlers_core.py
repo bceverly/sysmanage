@@ -7,7 +7,6 @@ Core message handlers for SysManage agent WebSocket communication.
 Handles authentication, system info, and heartbeat messages from agents.
 """
 
-import asyncio
 import logging
 from datetime import datetime, timezone
 
@@ -24,6 +23,7 @@ from backend.services import (
     agent_version_change,
     clock_tracking,
     host_boot,
+    host_public_address,
     kernel_boots,
     restate_versions,
     tls_posture,
@@ -773,71 +773,10 @@ async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSO
                 except Exception:  # pylint: disable=broad-except
                     logger.warning("Heartbeat: restate of %s not recorded", host.fqdn)
 
-                # Phase 12.7: resolve public-IP -> geo when the agent reports it.
-                # The agent fetches its public IP at startup + on the
-                # 24h heartbeat cadence; we only re-resolve via the
-                # GeoLite2 / ipapi.co chain when the IP actually
-                # changed (or the geo columns are NULL).  Saves both
-                # MaxMind DB reads and the ipapi.co rate-limit budget
-                # on steady-state hosts whose public IP doesn't move.
-                #
-                # Runs in a worker thread because geolocation_service
-                # is synchronous (memory-mapped MaxMind read + optional
-                # httpx.get to ipapi.co).  We don't block the heartbeat
-                # ack on geo failure -- None result leaves the existing
-                # columns alone.
-                reported_public_ip = message_data.get("public_ip")
-                if reported_public_ip:
-                    # Phase 12.7 privacy opt-out: a host carrying the
-                    # ``no_geo_track`` tag is excluded from any
-                    # geo-resolution call -- we don't persist the
-                    # public IP, don't call MaxMind / ipapi.co, and
-                    # don't touch the existing geo columns.  Operator-
-                    # facing contract: tag the host, the map forgets
-                    # about it.
-                    from backend.services.geolocation_service import (  # noqa: PLC0415
-                        NO_GEO_TRACK_TAG,
-                        lookup_ip,
-                    )
-
-                    opt_out = (
-                        host.tags.filter_by(name=NO_GEO_TRACK_TAG).first() is not None
-                    )
-                    if not opt_out:
-                        ip_changed = host.public_ip != reported_public_ip
-                        never_resolved = host.geo_country_code is None
-                        if ip_changed or never_resolved:
-                            host.public_ip = reported_public_ip
-                            host.public_ip_resolved_at = datetime.now(
-                                timezone.utc
-                            ).replace(tzinfo=None)
-                            try:
-                                geo = await asyncio.to_thread(
-                                    lookup_ip, reported_public_ip
-                                )
-                                if geo is not None:
-                                    host.geo_country_code = geo.country_code
-                                    host.geo_subdivision_code = geo.subdivision_code
-                                    host.geo_city = geo.city
-                                    host.geo_latitude = geo.latitude
-                                    host.geo_longitude = geo.longitude
-                            except (
-                                Exception
-                            ) as geo_err:  # pylint: disable=broad-exception-caught
-                                # Never let a geo lookup failure derail
-                                # the heartbeat write -- the public_ip
-                                # is already persisted above, geo
-                                # columns just stay at their previous
-                                # values until the next heartbeat
-                                # resolves cleanly.
-                                # sanitize_log strips control chars / newlines
-                                # from the agent-reported IP so a crafted value
-                                # can't forge log lines (log injection).
-                                logger.debug(
-                                    "Heartbeat: geo lookup for %s failed: %s",
-                                    sanitize_log(reported_public_ip),
-                                    geo_err,
-                                )
+                # The host's public IP is the address the server saw this
+                # connection come from, never one the agent reports
+                # (services/host_public_address.py, 2026-12-14).
+                await host_public_address.note_seen_address(host, connection)
 
                 # Check for pending reboot orchestration (Pro+ safe reboot)
                 try:

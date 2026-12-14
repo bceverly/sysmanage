@@ -98,6 +98,7 @@ const PACKAGE_MANAGER_OPTIONS = [
   'pacman',
   'apk',
   'pkg',
+  'freebsd-update',
   'pkg_add',
   'syspatch',
   'pkgin',

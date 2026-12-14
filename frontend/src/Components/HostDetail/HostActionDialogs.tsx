@@ -866,6 +866,7 @@ const HostActionDialogs: React.FC<HostActionDialogsProps> = ({
                 onClose={() => setAddUserModalOpen(false)}
                 hostId={hostId || ''}
                 hostPlatform={host?.platform || ''}
+                hostFamily={host?.os_family?.family}
                 onSuccess={onAddUserSuccess}
             />
 

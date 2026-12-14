@@ -23,6 +23,7 @@ from tests.services.test_backup_results import (  # noqa: F401  # pylint: disabl
     sent,
 )
 
+# nosemgrep: detected-pgp-private-key-block -- a truncated armor header as test input, no key material
 SECRET = "-----BEGIN PGP PRIVATE KEY BLOCK-----\nsec\n"
 
 

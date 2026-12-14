@@ -211,7 +211,7 @@ def get_os_versions(db: Session = Depends(get_tenant_db)):
 
         # Also include OS versions from active hosts that may not have packages yet
         hosts = (
-            db.query(Host.platform, Host.platform_release)
+            db.query(Host.platform, Host.platform_release, Host.os_details)
             .filter(
                 Host.active.is_(True),
                 Host.approval_status == "approved",
@@ -222,7 +222,9 @@ def get_os_versions(db: Session = Depends(get_tenant_db)):
             .all()
         )
         for host in hosts:
-            os_name, os_version = _parse_host_os(host.platform, host.platform_release)
+            os_name, os_version = _parse_host_os(
+                host.platform, host.platform_release, host.os_details
+            )
             if os_name and os_version:
                 result_set.add((os_name, os_version))
 

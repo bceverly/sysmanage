@@ -59,7 +59,17 @@ ADVISORY_TYPES = (
 )
 
 # Advisory source registry keys (see backend/vulnerability/advisory_sources.py).
-ADVISORY_SOURCES = ("ubuntu", "redhat", "suse", "debian", "freebsd")
+ADVISORY_SOURCES = (
+    "ubuntu",
+    "redhat",
+    "suse",
+    "debian",
+    "fedora",
+    "alpine",
+    "freebsd",
+    "openbsd",
+    "amazon",
+)
 
 
 def _utcnow() -> datetime:
@@ -228,6 +238,15 @@ class AdvisoryIngestionLog(Base):
     details = Column(JSON, nullable=True)
 
 
+def _default_advisory_sources():
+    # pylint: disable=import-outside-toplevel
+    from backend.advisory.advisory_sources import (  # noqa: PLC0415
+        default_enabled_sources,
+    )
+
+    return default_enabled_sources()
+
+
 class AdvisoryRefreshSettings(Base):
     """Server-global advisory refresh config (mirrors CveRefreshSettings)."""
 
@@ -236,9 +255,10 @@ class AdvisoryRefreshSettings(Base):
     id = Column(GUID(), primary_key=True, default=uuid.uuid4, index=True)
     enabled = Column(Boolean, nullable=False, default=True)
     refresh_interval_hours = Column(Integer, nullable=False, default=24)
-    enabled_sources = Column(
-        JSON, nullable=False, default=lambda: ["ubuntu", "redhat", "suse", "debian"]
-    )
+    # Every feed the registry turns on by default (OpenBSD errata included,
+    # 28.16 G20); the old literal list left Fedora, Alpine, FreeBSD and
+    # OpenBSD off on a new row.
+    enabled_sources = Column(JSON, nullable=False, default=_default_advisory_sources)
     last_refresh_at = Column(DateTime, nullable=True)
     next_refresh_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=_utcnow)

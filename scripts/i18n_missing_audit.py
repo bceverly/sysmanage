@@ -36,7 +36,7 @@ MISSING = "[MISSING"
 KEYISH = re.compile(r"\[[^\[\]]{0,40}[:：]\s*[A-Za-z_][\w-]*(?:\.[\w-]+)+\s*\]")
 WHOLLY_BRACKETED = re.compile(r"^\s*\[[^\[\]]+\]\s*$")
 SKIP_DIRS = {"node_modules", ".git", ".venv", "dist", "plugin-dist", "build",
-             "__pycache__", ".venv-semgrep"}  # fmt: skip
+             "__pycache__", ".venv-semgrep", ".venv-safety"}  # fmt: skip
 SIBLINGS = ("sysmanage-agent", "sysmanage-professional-plus", "sysmanage-docs")
 
 Finding = Tuple[str, str, str, str]  # file, key, value, why

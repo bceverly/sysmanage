@@ -4,6 +4,7 @@
 
 import React from 'react';
 import {
+    Alert,
     Box,
     Card,
     CardContent,
@@ -35,6 +36,9 @@ import { hasPermissionSync, SecurityRoles } from '../../Services/permissions';
 import { SysManageHost } from '../../Services/hosts';
 import ChildHostProgress from './ChildHostProgress';
 import { ChildHost, VirtualizationStatus } from './hostDetailTypes';
+import { formatChildSizing } from './childHostSizing';
+import AbilityTooltip from '../AbilityTooltip';
+import { childHostTypeLabel } from '../../utils/childHostType';
 
 interface HostChildHostsTabProps {
     host: SysManageHost;
@@ -120,6 +124,11 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
     getBhyveEmptyMessage,
 }) => {
     const { t } = useTranslation();
+    const childUpdateAbility = (childType: string) => (
+        childType === 'lxd' || childType === 'wsl'
+            ? { allowed: true, reason: null }
+            : { allowed: false, reason: t('hostDetail.childUpdateFromOwnPage', 'Update the agent of this virtual machine from its own host page') }
+    );
     return (
                 <Grid container spacing={3}>
                     {/* Virtualization Capabilities - Card-based layout */}
@@ -131,6 +140,14 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
                                 </Typography>
                                 {virtualizationLoading && <CircularProgress size={20} />}
                             </Box>
+
+                            {virtualizationStatus?.unsupported_reason && (
+                                <Alert severity="info" sx={{ mb: 2 }}>
+                                    {virtualizationStatus.unsupported_reason === 'no_hypervisor_support'
+                                        ? t('hostDetail.noHypervisorSupport', 'SysManage does not support a hypervisor on this operating system yet, so it cannot run child hosts.')
+                                        : t('hostDetail.virtualizationUnknownPlatform', 'The operating system of this host is not known yet, so its hypervisors cannot be offered.')}
+                                </Alert>
+                            )}
 
                             {!virtualizationStatus && !virtualizationLoading && (
                                 <Typography variant="body2" color="textSecondary">
@@ -294,6 +311,7 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
                                                     <TableCell>{t('hostDetail.childHostName', 'Name')}</TableCell>
                                                     <TableCell>{t('hostDetail.childHostType', 'Type')}</TableCell>
                                                     <TableCell>{t('hostDetail.childHostDistribution', 'Distribution')}</TableCell>
+                                                    <TableCell>{t('hostDetail.childHostResources', 'Resources')}</TableCell>
                                                     <TableCell>{t('hostDetail.childHostHostname', 'Hostname')}</TableCell>
                                                     <TableCell>{t('hosts.agentVersion', 'Agent Version')}</TableCell>
                                                     <TableCell>{t('hostDetail.childHostStatus', 'Status')}</TableCell>
@@ -314,7 +332,7 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
                                                         </TableCell>
                                                         <TableCell>
                                                             <Chip
-                                                                label={child.child_type.toUpperCase()}
+                                                                label={childHostTypeLabel(t, child.child_type)}
                                                                 size="small"
                                                                 color={child.child_type === 'wsl' ? 'primary' : 'default'}
                                                             />
@@ -322,6 +340,9 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
                                                         <TableCell>
                                                             {child.distribution}
                                                             {child.distribution_version && ` ${child.distribution_version}`}
+                                                        </TableCell>
+                                                        <TableCell>
+                                                            {formatChildSizing(t, child) || '-'}
                                                         </TableCell>
                                                         <TableCell>
                                                             {child.hostname || (child.status === 'running' ? '-' : t('hostDetail.childHostNotRunning', 'Not running'))}
@@ -449,15 +470,23 @@ const HostChildHostsTab: React.FC<HostChildHostsTabProps> = ({
                                                                 )}
                                                                 {/* Update Agent button - show for children with linked agents and UPDATE_AGENT role */}
                                                                 {child.child_host_id && hasPermissionSync(SecurityRoles.UPDATE_AGENT) && (
+                                                                    // Only LXD and WSL children are updated through
+                                                                    // their parent (28.16 G23); a KVM, vmm or bhyve
+                                                                    // guest updates from its own host page.
+                                                                    <AbilityTooltip
+                                                                        ability={childUpdateAbility(child.child_type)}
+                                                                        title={t('hosts.updateAgent', 'Update Agent')}
+                                                                    >
                                                                     <IconButton
                                                                         size="small"
                                                                         color="info"
                                                                         onClick={() => handleChildHostUpdateAgent(child)}
-                                                                        disabled={isOperationLoading}
-                                                                        title={t('hosts.updateAgent', 'Update Agent')}
+                                                                        disabled={isOperationLoading || !childUpdateAbility(child.child_type).allowed}
+                                                                        aria-label={t('hosts.updateAgent', 'Update Agent')}
                                                                     >
                                                                         {currentOperation === 'update-agent' ? <CircularProgress size={16} /> : <SystemUpdateAltIcon fontSize="small" />}
                                                                     </IconButton>
+                                                                    </AbilityTooltip>
                                                                 )}
                                                                 {/* Delete/Cancel button - show for all statuses */}
                                                                 <IconButton

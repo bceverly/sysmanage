@@ -58,18 +58,14 @@ class AntivirusStatusResponse(BaseModel):
     last_updated: datetime
 
     @validator("id", "host_id", pre=True)
-    def convert_uuid_to_string(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def convert_uuid_to_string(cls, value):  # pylint: disable=no-self-argument
         """Convert UUID objects to strings."""
         if isinstance(value, uuid.UUID):
             return str(value)
         return value
 
     @validator("last_updated", pre=True)
-    def add_utc_timezone(
-        cls, value
-    ):  # pylint: disable=no-self-argument  # lgtm[py/not-named-self]
+    def add_utc_timezone(cls, value):  # pylint: disable=no-self-argument
         """Add UTC timezone to naive datetime."""
         if isinstance(value, datetime) and value.tzinfo is None:
             return value.replace(tzinfo=timezone.utc)
@@ -226,7 +222,7 @@ def deploy_antivirus(  # NOSONAR
                     )
                     continue
 
-                # "Ubuntu 25.04" -> "Ubuntu"; OpenBSD "7.7" / macOS -> platform.
+                # The shared OS resolver's name: "Ubuntu", "RHEL", "OpenBSD".
                 os_name = av_auto_deploy.os_name_for_defaults(host)
                 if not os_name:
                     failed_hosts.append(
@@ -239,8 +235,9 @@ def deploy_antivirus(  # NOSONAR
                     continue
 
                 # Lookup antivirus default in the prefetched dict (built
-                # at the top of this with-block).
-                antivirus_default = defaults_by_os.get(os_name)
+                # at the top of this with-block): most specific name first,
+                # then the family's, then the platform's (28.16 G4).
+                antivirus_default = av_auto_deploy.default_package(host, defaults_by_os)
 
                 if not antivirus_default or not antivirus_default.antivirus_package:
                     failed_hosts.append(

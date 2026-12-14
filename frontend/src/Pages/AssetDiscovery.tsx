@@ -45,6 +45,7 @@ import ExcludeDialog from '../Components/AssetDiscovery/ExcludeDialog';
 import ExclusionList from '../Components/AssetDiscovery/ExclusionList';
 import DiscoveryPolicyCard from '../Components/AssetDiscovery/DiscoveryPolicyCard';
 import SweepPanel from '../Components/AssetDiscovery/SweepPanel';
+import PurgeDialog, { type PurgeKind } from '../Components/AssetDiscovery/PurgeDialog';
 import { categoryForType, deviceTypeLabel } from '../Components/AssetDiscovery/discoveryLabels';
 
 type View = Exclude<DeviceStatus, 'all'> | 'sweeps';
@@ -128,6 +129,7 @@ const AssetDiscovery: React.FC = () => {
     const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [excluding, setExcluding] = useState(false);
+    const [purging, setPurging] = useState<PurgeKind | null>(null);
     const [canManage, setCanManage] = useState(false);
     const [error, setError] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
@@ -205,6 +207,26 @@ const AssetDiscovery: React.FC = () => {
         await load();
     };
 
+    const purge = async (days: number): Promise<number> => {
+        const kind = purging;
+        const result = kind === 'sweeps'
+            ? await assetDiscoveryService.purgeSweeps(days)
+            : await assetDiscoveryService.purgeDevices(days);
+        setNotice(kind === 'sweeps'
+            ? t('assetDiscovery.purge.sweepsDone', '{{count}} sweeps purged.', { count: result.purged })
+            : t('assetDiscovery.purge.devicesDone', '{{count}} devices purged.', { count: result.purged }));
+        await load();
+        return result.purged;
+    };
+
+    const purgeButton = (kind: PurgeKind) => canManage && (
+        <Button variant="outlined" color="error" sx={{ mb: 1, ml: 1 }} onClick={() => setPurging(kind)}>
+            {kind === 'sweeps'
+                ? t('assetDiscovery.purge.sweepsTitle', 'Purge old sweeps')
+                : t('assetDiscovery.purge.devicesTitle', 'Purge old devices')}
+        </Button>
+    );
+
     if (error && !summary) {
         return <Alert severity="error" sx={{ m: 2 }}>{t('assetDiscovery.loadError', 'Discovered devices could not be loaded.')}</Alert>;
     }
@@ -227,6 +249,7 @@ const AssetDiscovery: React.FC = () => {
                 <Tab label={t('assetDiscovery.tabs.excluded', 'Known and fine')} />
                 <Tab label={t('assetDiscovery.tabs.sweeps', 'Sweeps')} />
             </Tabs>
+            {status === 'sweeps' && purgeButton('sweeps')}
             {status === 'sweeps' && (
                 <SweepPanel runs={sweeps} networks={observedNetworks(summary)}
                     allowed={summary.policy.enabled && summary.policy.sweep_enabled}
@@ -244,6 +267,7 @@ const AssetDiscovery: React.FC = () => {
                             {t('assetDiscovery.exclude.action', 'Mark {{count}} as known and fine', { count: selected.size })}
                         </Button>
                     )}
+                    {status === 'unmanaged' && purgeButton('devices')}
                     <DeviceTable devices={devices} selectable={status === 'unmanaged' && canManage}
                         selected={selected} onToggle={toggle} onToggleAll={toggleAll} />
                     {total > devices.length && (
@@ -252,6 +276,10 @@ const AssetDiscovery: React.FC = () => {
                         </Typography>
                     )}
                 </>
+            )}
+            {purging && (
+                <PurgeDialog open kind={purging} limit={summary.policy.retention_days ?? 30}
+                    onClose={() => setPurging(null)} onPurge={purge} />
             )}
             {excluding && (
                 <ExcludeDialog open={excluding} count={selected.size} suggested={suggested}

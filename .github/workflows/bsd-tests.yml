@@ -25,7 +25,7 @@ on:
       release_freebsd:
         description: "FreeBSD release tag"
         required: false
-        default: "14.3"
+        default: "14.5"
         type: string
       release_openbsd:
         description: "OpenBSD release tag (current is 7.9)"
@@ -88,16 +88,19 @@ permissions:
 
 jobs:
   freebsd:
-    name: "FreeBSD ${{ inputs.release_freebsd || '14.3' }} (QEMU)"
+    name: "FreeBSD ${{ inputs.release_freebsd || '14.5' }} (QEMU)"
     if: ${{ (inputs.bsd || 'all') == 'all' || (inputs.bsd || 'all') == 'freebsd' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Checkout sysmanage-agent
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
+          persist-credentials: false
           repository: bceverly/sysmanage-agent
           path: sysmanage-agent
 
@@ -105,7 +108,7 @@ jobs:
         # cross-platform-actions v1.3.0 deprecated the `run:` input: the action
         # now just starts the VM (which persists across steps) and commands run
         # in it via `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
@@ -120,7 +123,7 @@ jobs:
           PYTEST_MARKER: ${{ inputs.pytest_marker || 'integration' }}
         with:
           operating_system: freebsd
-          version: ${{ inputs.release_freebsd || '14.3' }}
+          version: ${{ inputs.release_freebsd || '14.5' }}
           environment_variables: PYTEST_MARKER
 
       - name: Run agent integration tests in FreeBSD VM
@@ -168,7 +171,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: bsd-freebsd-${{ inputs.release_freebsd || '14.3' }}-junit
+          name: bsd-freebsd-${{ inputs.release_freebsd || '14.5' }}-junit
           path: sysmanage-agent/bsd-freebsd-junit.xml
 
   openbsd:
@@ -178,17 +181,20 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Checkout sysmanage-agent
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
+          persist-credentials: false
           repository: bceverly/sysmanage-agent
           path: sysmanage-agent
 
       - name: Start OpenBSD VM
         # v1.3.0 deprecated `run:`; VM starts here, commands run via
         # `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's
@@ -251,17 +257,20 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Checkout sysmanage-agent
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
+          persist-credentials: false
           repository: bceverly/sysmanage-agent
           path: sysmanage-agent
 
       - name: Start NetBSD VM
         # v1.3.0 deprecated `run:`; VM starts here, commands run via
         # `shell: cpa.sh {0}` in the next step.
-        uses: cross-platform-actions/action@24ef01df165c76df1ed2b9f9e9212e78dc2fc963 # v1.4.0
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
         # Bound the boot.  When a guest image fails to come up, the action
         # retries "Waiting for VM to be ready..." -> ssh -> "Connection reset by
         # peer" forever with no attempt cap, so a dead VM consumed the job's

@@ -18,6 +18,8 @@ commercial-AV detection.
 """
 
 from typing import Any, Dict, List, Optional, Tuple
+
+from backend.services import os_family
 from backend.services.av_scan_schedule import (
     pre_download_delay_command,
     update_task_start,
@@ -67,29 +69,47 @@ REFRESH_SIGNATURES = "refresh ClamAV signature database"
 # ---------------------------------------------------------------------------
 
 
-def _linux_clamav_layout(distro: str) -> Tuple[List[str], str, str, str, str]:
+_DEBIAN_LAYOUT = (
+    ["clamav", "clamav-daemon", "clamav-freshclam"],
+    CLAMD_CONF_DEBIAN,
+    FRESHCLAM_CONF_DEBIAN,
+    "clamav-daemon",
+    "clamav-freshclam",
+)
+_RPM_PACKAGES = ["clamav", "clamd", "clamav-update"]
+
+
+def _epel_package(identity: os_family.OsIdentity) -> Optional[str]:
+    """The package that turns EPEL on, where ClamAV needs EPEL at all.
+
+    Rocky / Alma / CentOS Stream carry ``epel-release`` in their own extras;
+    Oracle names it ``oracle-epel-release-elN``.  Fedora and Amazon Linux 2023
+    ship ClamAV themselves and have no EPEL; RHEL proper has no
+    ``epel-release`` in its repositories (EPEL must be enabled first, which
+    the plan's note says).  ROADMAP 28.16 G3.
+    """
+    if identity.distro in ("rocky", "almalinux", "centos"):
+        return "epel-release"
+    if identity.distro == "ol" and identity.major:
+        return f"oracle-epel-release-el{identity.major}"
+    return None
+
+
+def _linux_clamav_layout(
+    identity: os_family.OsIdentity,
+) -> Tuple[List[str], str, str, str, str]:
     """Returns (packages, clamd_conf, freshclam_conf, clamd_service, freshclam_service)."""
-    d = (distro or "").lower()
-    if "ubuntu" in d or "debian" in d:
+    family = identity.family
+    if family in (os_family.RHEL, os_family.FEDORA, os_family.AMAZON):
+        epel = _epel_package(identity)
         return (
-            ["clamav", "clamav-daemon", "clamav-freshclam"],
-            CLAMD_CONF_DEBIAN,
-            FRESHCLAM_CONF_DEBIAN,
-            "clamav-daemon",
-            "clamav-freshclam",
-        )
-    if any(
-        k in d
-        for k in ("rhel", "centos", "rocky", "alma", "oracle", "fedora", "amazon")
-    ):
-        return (
-            ["epel-release", "clamav", "clamd", "clamav-update"],
+            ([epel] if epel else []) + _RPM_PACKAGES,
             "/etc/clamd.d/scan.conf",
             FRESHCLAM_CONF_RPM,
             "clamd@scan",
             "clamav-freshclam",
         )
-    if "suse" in d or "sles" in d:
+    if family == os_family.SUSE:
         return (
             ["clamav", "clamav-freshclam", "clamav-daemon"],
             "/etc/clamd.conf",
@@ -97,7 +117,16 @@ def _linux_clamav_layout(distro: str) -> Tuple[List[str], str, str, str, str]:
             "clamd",
             "freshclam",
         )
-    if "arch" in d or "manjaro" in d:
+    if family == os_family.ALPINE:
+        # OpenRC services clamd / freshclam; freshclam is its own package.
+        return (
+            ["clamav", "clamav-daemon", "freshclam"],
+            CLAMD_CONF_DEBIAN,
+            FRESHCLAM_CONF_DEBIAN,
+            "clamd",
+            "freshclam",
+        )
+    if family == os_family.ARCH:
         return (
             ["clamav"],
             CLAMD_CONF_DEBIAN,
@@ -105,13 +134,17 @@ def _linux_clamav_layout(distro: str) -> Tuple[List[str], str, str, str, str]:
             "clamav-daemon",
             "clamav-freshclam",
         )
-    # Reasonable Debian-family default for unknown distros
+    # Debian / Ubuntu, and the reasonable default for an unknown distro.
+    return _DEBIAN_LAYOUT
+
+
+def _rhel_epel_note(identity: os_family.OsIdentity) -> Optional[str]:
+    """RHEL proper gets ClamAV only from EPEL, which it cannot enable by name."""
+    if identity.distro != "rhel":
+        return None
     return (
-        ["clamav", "clamav-daemon", "clamav-freshclam"],
-        CLAMD_CONF_DEBIAN,
-        FRESHCLAM_CONF_DEBIAN,
-        "clamav-daemon",
-        "clamav-freshclam",
+        "ClamAV comes from EPEL on RHEL: enable CodeReady Builder and install "
+        "the epel-release RPM from dl.fedoraproject.org before deploying."
     )
 
 
@@ -392,8 +425,9 @@ def _linux_deploy(
                        on the configured paths and frequency.
     """
     options = options or {}
+    identity = os_family.resolve(host_info)
     distro = (host_info.get("platform_release") or "").lower()
-    pkgs, clamd_conf, fresh_conf, clamd_svc, fresh_svc = _linux_clamav_layout(distro)
+    pkgs, clamd_conf, fresh_conf, clamd_svc, fresh_svc = _linux_clamav_layout(identity)
     if antivirus_package and antivirus_package not in pkgs:
         # Caller's choice of package wins -- the OS defaults table may
         # specify something distro-specific.
@@ -427,7 +461,7 @@ def _linux_deploy(
         "distro": distro,
         "packages": pkgs,
         "files": files,
-        "commands": _delayed(host_info, _linux_refresh_commands(distro)),
+        "commands": _delayed(host_info, _linux_refresh_commands(identity)),
         "service_actions": [
             {"service": fresh_svc, "action": "enable"},
             {"service": fresh_svc, "action": "start"},
@@ -435,18 +469,16 @@ def _linux_deploy(
             {"service": clamd_svc, "action": "start"},
         ],
         "scan_schedule": None,
-        "note": _schedule_note(options),
+        "note": _schedule_note(options) or _rhel_epel_note(identity),
     }
 
 
-def _debian_family(distro: str) -> bool:
+def _debian_family(identity: os_family.OsIdentity) -> bool:
     """The layouts ``_linux_clamav_layout`` maps to the Debian packages."""
-    return _linux_clamav_layout(distro)[3] == "clamav-daemon" and not any(
-        k in (distro or "").lower() for k in ("arch", "manjaro")
-    )
+    return _linux_clamav_layout(identity) is _DEBIAN_LAYOUT
 
 
-def _linux_refresh_commands(distro: str) -> List[Dict[str, Any]]:
+def _linux_refresh_commands(identity: os_family.OsIdentity) -> List[Dict[str, Any]]:
     """Fetch signatures once, before clamd first starts -- where needed.
 
     Debian / Ubuntu: none.  Installing ``clamav-freshclam`` starts the updater,
@@ -458,7 +490,7 @@ def _linux_refresh_commands(distro: str) -> List[Dict[str, Any]]:
     database in place for clamd; the agent's sudoers allows exactly
     ``freshclam`` with no arguments on those platforms.
     """
-    if _debian_family(distro):
+    if _debian_family(identity):
         return []
     return [
         {
@@ -472,8 +504,7 @@ def _linux_refresh_commands(distro: str) -> List[Dict[str, Any]]:
 
 
 def _linux_enable(host_info: Dict[str, Any]) -> Dict[str, Any]:
-    distro = (host_info.get("platform_release") or "").lower()
-    _, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(distro)
+    _, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(os_family.resolve(host_info))
     return {
         "platform": "linux",
         "av_product": "clamav",
@@ -489,11 +520,12 @@ def _linux_enable(host_info: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _linux_remove(host_info: Dict[str, Any]) -> Dict[str, Any]:
-    distro = (host_info.get("platform_release") or "").lower()
-    pkgs, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(distro)
-    # Don't remove epel-release on RHEL family; other system packages may
+    pkgs, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(
+        os_family.resolve(host_info)
+    )
+    # Don't remove EPEL on the RHEL family; other system packages may
     # depend on it.
-    pkgs_to_remove = [p for p in pkgs if p != "epel-release"]
+    pkgs_to_remove = [p for p in pkgs if "epel-release" not in p]
     return {
         "platform": "linux",
         "av_product": "clamav",
@@ -913,8 +945,9 @@ def build_disable_plan(host_info: Dict[str, Any]) -> Dict[str, Any]:
     """Build a plan that stops + disables the AV services without uninstalling."""
     kind = _platform_kind(host_info)
     if kind == "linux":
-        distro = (host_info.get("platform_release") or "").lower()
-        _, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(distro)
+        _, _, _, clamd_svc, fresh_svc = _linux_clamav_layout(
+            os_family.resolve(host_info)
+        )
         return {
             "platform": "linux",
             "av_product": "clamav",

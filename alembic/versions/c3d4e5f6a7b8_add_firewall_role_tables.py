@@ -161,9 +161,11 @@ def upgrade() -> None:
     # Add each role if it doesn't exist
     for role_id, role_name, role_desc in roles_to_add:
         result = connection.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             sa.text(f"SELECT COUNT(*) FROM security_roles WHERE name = '{role_name}'")
         )
         if result.scalar() == 0:
+            # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             op.execute(f"""
                 INSERT INTO security_roles (id, name, description, group_id)
                 VALUES ('{role_id}'{uuid_cast}, '{role_name}', '{role_desc}', '{settings_group_id}'{uuid_cast})
@@ -184,6 +186,7 @@ def downgrade() -> None:
         "View Firewall Roles",
     ]
     for role_name in role_names:
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"DELETE FROM security_roles WHERE name = '{role_name}'")
 
     # Drop tables in reverse order (children first)

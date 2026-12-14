@@ -201,12 +201,41 @@ class TestValidatePlatformForChildType:
             )
         assert exc.value.status_code == 400
 
-    @pytest.mark.parametrize("child_type", ["lxd", "vmm", "bhyve"])
-    def test_unconstrained_child_types_are_not_platform_checked(self, child_type):
-        # bhyve/vmm are validated by the engine at plan time, on the real
-        # OS string rather than a substring match.
+    @pytest.mark.parametrize(
+        "child_type,platform,release",
+        [
+            ("lxd", "Linux", "Ubuntu 24.04"),
+            ("vmm", "OpenBSD", "7.9"),
+            ("bhyve", "FreeBSD", "14.2-RELEASE"),
+        ],
+    )
+    def test_each_hypervisor_passes_on_its_own_os(self, child_type, platform, release):
         chv._validate_platform_for_child_type(
-            SimpleNamespace(platform="Anything"), child_type
+            SimpleNamespace(platform=platform, platform_release=release), child_type
+        )
+
+    @pytest.mark.parametrize(
+        "child_type,platform",
+        [
+            ("lxd", "FreeBSD"),
+            ("lxd", "macOS"),
+            ("vmm", "FreeBSD"),
+            ("vmm", "Linux"),
+            ("bhyve", "OpenBSD"),
+            ("bhyve", "NetBSD"),
+        ],
+    )
+    def test_each_hypervisor_is_refused_on_the_wrong_os(self, child_type, platform):
+        # 28.16 G21: only wsl and kvm used to be checked.
+        with pytest.raises(HTTPException) as exc:
+            chv._validate_platform_for_child_type(
+                SimpleNamespace(platform=platform, platform_release=""), child_type
+            )
+        assert exc.value.status_code == 400
+
+    def test_an_unknown_child_type_is_left_to_the_engine(self):
+        chv._validate_platform_for_child_type(
+            SimpleNamespace(platform="Anything"), "docker"
         )
 
 
@@ -405,27 +434,14 @@ class TestRequestAttr:
 
 
 class TestAddCloudVmParams:
-    def test_the_request_values_win_over_the_per_type_defaults(self):
+    def test_sizing_is_not_its_job(self):
+        # ROADMAP 28.32: sizing is validated by child_host_sizing and added by
+        # _add_sizing_params for every type, never defaulted here.
         params = {}
-        request = _request(vm_name="vm1", memory="8G", disk_size="100G", cpus=8)
         with _modules(virtualization_engine=_engine()):
-            chv._add_cloud_vm_params(params, request, _distribution(), "2G", "20G", 2)
-        assert (params["memory"], params["disk_size"], params["cpus"]) == (
-            "8G",
-            "100G",
-            8,
-        )
-
-    def test_the_per_type_defaults_apply_when_the_request_is_blank(self):
-        params = {}
-        request = _request(vm_name="vm1", memory=None, disk_size=None, cpus=None)
-        with _modules(virtualization_engine=_engine()):
-            chv._add_cloud_vm_params(params, request, _distribution(), "1G", "20G", 1)
-        assert (params["memory"], params["disk_size"], params["cpus"]) == (
-            "1G",
-            "20G",
-            1,
-        )
+            chv._add_cloud_vm_params(params, _request(vm_name="vm1"), _distribution())
+        assert params["vm_name"] == "vm1"
+        assert not {"memory", "disk_size", "cpus"} & set(params)
 
     def test_the_distribution_label_is_forwarded_for_the_cloud_init_renderer(self):
         params = {}
@@ -434,9 +450,6 @@ class TestAddCloudVmParams:
                 params,
                 _request(vm_name="v"),
                 _distribution(distribution_name="FreeBSD"),
-                "2G",
-                "20G",
-                2,
             )
         # The engine branches on this to pick shell, package names and
         # service-control commands.
@@ -445,9 +458,7 @@ class TestAddCloudVmParams:
     def test_no_distribution_means_no_image_or_label(self):
         params = {}
         with _modules():
-            chv._add_cloud_vm_params(
-                params, _request(vm_name="v"), None, "2G", "20G", 2
-            )
+            chv._add_cloud_vm_params(params, _request(vm_name="v"), None)
         assert "cloud_image_url" not in params
         assert "distribution_label" not in params
 
@@ -610,17 +621,21 @@ class TestBuildCommandParams:
                 params = self._build(_request(child_type="vmm", vm_name="v"))
         assert params["root_password_hash"] == "$6$root"
 
-    @pytest.mark.parametrize(
-        "child_type,memory,disk",
-        [("kvm", "2G", "20G"), ("bhyve", "1G", "20G")],
-    )
-    def test_each_vm_type_has_its_own_resource_defaults(self, child_type, memory, disk):
-        request = _request(
-            child_type=child_type, vm_name="v", memory=None, disk_size=None
+    def test_sizing_params_carry_only_what_applies(self):
+        params = {}
+        chv._add_sizing_params(params, {"cpus": 4, "memory_mb": 4096, "disk_gb": 40})
+        assert params == {
+            "cpus": 4,
+            "memory": "4096M",
+            "memory_mb": 4096,
+            "disk_size": "40G",
+            "disk_gb": 40,
+        }
+        unlimited = {}
+        chv._add_sizing_params(
+            unlimited, {"cpus": None, "memory_mb": None, "disk_gb": None}
         )
-        with _modules():
-            params = self._build(request, _distribution())
-        assert (params["memory"], params["disk_size"]) == (memory, disk)
+        assert not unlimited
 
     def test_a_windows_kvm_request_carries_both_parameter_sets(self):
         request = _request(

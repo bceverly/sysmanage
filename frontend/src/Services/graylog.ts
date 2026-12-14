@@ -50,3 +50,20 @@ export async function doAttachToGraylog(hostId: string, request: GraylogAttachRe
     const response = await axiosInstance.post(`/api/v1/host/${hostId}/graylog/attach`, request);
     return response.data;
 }
+
+// 28.16 G8: whether this host can forward logs to Graylog, and how.
+export interface GraylogEligibilityResponse {
+    eligible: boolean;
+    // unsupported_platform | engine_not_loaded, or null when eligible.
+    reason: string | null;
+    // The server's translated sentence for the reason.
+    detail: string | null;
+    // The mechanisms this host allows; null means all of them.
+    mechanisms: string[] | null;
+    engine_loaded: boolean;
+}
+
+export async function doGetGraylogEligibility(hostId: string): Promise<GraylogEligibilityResponse> {
+    const response = await axiosInstance.get(`/api/v1/host/${hostId}/graylog_eligibility`);
+    return response.data;
+}

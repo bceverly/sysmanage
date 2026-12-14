@@ -6,6 +6,14 @@ import { AxiosError } from 'axios'
 
 import api from './api'
 
+// The server's refusal as the Error's message, with the response kept on it
+// so utils/apiErrorText can still read the reason code (28.16 G1).
+const serverError = (axiosError: AxiosError, fallback: string): Error =>
+    Object.assign(
+        new Error((axiosError.response?.data as { detail?: string })?.detail || fallback),
+        { response: axiosError.response },
+    )
+
 type OpenTelemetryEligibilityResponse = {
     eligible: boolean;
     grafana_enabled: boolean;
@@ -13,6 +21,12 @@ type OpenTelemetryEligibilityResponse = {
     agent_privileged: boolean;
     has_permission?: boolean;
     error_message?: string;
+    // 28.16 G8: the first failing check (permission_denied,
+    // unsupported_platform, engine_not_loaded, already_installed,
+    // grafana_disabled, not_privileged), or null when eligible.
+    reason?: string | null;
+    os_supported?: boolean;
+    engine_loaded?: boolean;
 }
 
 type OpenTelemetryDeployResponse = {
@@ -43,10 +57,7 @@ export const doCheckOpenTelemetryEligibility = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to check OpenTelemetry eligibility'
-            )
+            throw serverError(axiosError, 'Failed to check OpenTelemetry eligibility')
         }
         throw new Error('Network error while checking OpenTelemetry eligibility')
     }
@@ -68,10 +79,7 @@ export const doDeployOpenTelemetry = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to deploy OpenTelemetry'
-            )
+            throw serverError(axiosError, 'Failed to deploy OpenTelemetry')
         }
         throw new Error('Network error while deploying OpenTelemetry')
     }
@@ -93,10 +101,7 @@ export const doGetOpenTelemetryStatus = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to get OpenTelemetry status'
-            )
+            throw serverError(axiosError, 'Failed to get OpenTelemetry status')
         }
         throw new Error('Network error while getting OpenTelemetry status')
     }
@@ -118,10 +123,7 @@ export const doStartOpenTelemetry = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to start OpenTelemetry'
-            )
+            throw serverError(axiosError, 'Failed to start OpenTelemetry')
         }
         throw new Error('Network error while starting OpenTelemetry')
     }
@@ -143,10 +145,7 @@ export const doStopOpenTelemetry = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to stop OpenTelemetry'
-            )
+            throw serverError(axiosError, 'Failed to stop OpenTelemetry')
         }
         throw new Error('Network error while stopping OpenTelemetry')
     }
@@ -168,10 +167,7 @@ export const doRestartOpenTelemetry = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to restart OpenTelemetry'
-            )
+            throw serverError(axiosError, 'Failed to restart OpenTelemetry')
         }
         throw new Error('Network error while restarting OpenTelemetry')
     }
@@ -193,10 +189,7 @@ export const doConnectOpenTelemetryToGrafana = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to connect OpenTelemetry to Grafana'
-            )
+            throw serverError(axiosError, 'Failed to connect OpenTelemetry to Grafana')
         }
         throw new Error('Network error while connecting OpenTelemetry to Grafana')
     }
@@ -218,10 +211,7 @@ export const doDisconnectOpenTelemetryFromGrafana = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to disconnect OpenTelemetry from Grafana'
-            )
+            throw serverError(axiosError, 'Failed to disconnect OpenTelemetry from Grafana')
         }
         throw new Error('Network error while disconnecting OpenTelemetry from Grafana')
     }
@@ -243,10 +233,7 @@ export const doRemoveOpenTelemetry = async (
     } catch (error) {
         const axiosError = error as AxiosError
         if (axiosError.response) {
-            throw new Error(
-                (axiosError.response.data as { detail?: string })?.detail ||
-                'Failed to remove OpenTelemetry'
-            )
+            throw serverError(axiosError, 'Failed to remove OpenTelemetry')
         }
         throw new Error('Network error while removing OpenTelemetry')
     }

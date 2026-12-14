@@ -386,7 +386,7 @@
     "entity": "Entidade",
     "entityType": {
       "certificate": "Certificado",
-      "host": "Hospedeiro",
+      "host": "Host",
       "package": "Pacote",
       "script": "Script",
       "secret": "Segredo",
@@ -411,7 +411,7 @@
     "username": "Nome de usuário"
   },
   "availablePackages": {
-    "anyHost": "Qualquer hospedeiro (combinado)",
+    "anyHost": "Qualquer host (combinado)",
     "description": "Descrição",
     "filterByHost": "Host",
     "filterByManager": "Gerenciador de Pacotes",
@@ -428,7 +428,7 @@
     "searchTerm": "Nome do pacote",
     "title": "Pacotes Disponíveis",
     "totalPackages": "Total de Pacotes",
-    "unionWarning": "Estes resultados combinam todos os hospedeiros em escopo. Máquinas executando a mesma versão podem ter repositórios diferentes, portanto um pacote listado aqui pode não estar instalável em um determinado hospedeiro. Escolha um hospedeiro para ver exatamente o que ele pode instalar.",
+    "unionWarning": "Estes resultados combinam todos os hosts em escopo. Máquinas executando a mesma versão podem ter repositórios diferentes, portanto um pacote listado aqui pode não estar instalável em um determinado host. Escolha um host para ver exatamente o que ele pode instalar.",
     "version": "Versão"
   },
   "baselineDiff": {
@@ -773,7 +773,18 @@
     "secretSetHelp": "Uma senha está armazenada no OpenBAO. Digite uma nova para substituí-la.",
     "secretUnset": "Não definido",
     "secretUnsetHelp": "Armazenado seguramente em OpenBAO, não no banco de dados.",
-    "title": "Configuração"
+    "title": "Configuração",
+    "group": {
+      "geolocation": "Geolocalização"
+    },
+    "field": {
+      "geoLookupEnabled": "Consultar a localização dos hosts no banco de dados GeoLite2 local",
+      "geoLookupIpapi": "Consultar o ipapi.co quando o banco de dados local não tiver resposta"
+    },
+    "help": {
+      "geoLookupEnabled": "O banco de dados é lido neste servidor; nenhum endereço de host sai dele.",
+      "geoLookupIpapi": "Privacidade: quando esta opção está ativada, o endereço IP público de cada host que o banco de dados local não consegue localizar é enviado ao ipapi.co, um serviço de terceiros. Desativada por padrão."
+    }
   },
   "connection": {
     "networkError": "Erro de rede: Não foi possível alcançar o servidor",
@@ -924,7 +935,7 @@
       "selected": "{{n}} hosts selecionados"
     },
     "columns": {
-      "fqdn": "Hospedeiro",
+      "fqdn": "Host",
       "ipv4": "IPv4",
       "lastSeen": "Última visualização",
       "os": "OS",
@@ -1066,6 +1077,44 @@
     "title": "Papéis de Firewall",
     "udp": "Udp",
     "updateSuccess": "Atualizado com sucesso"
+  },
+  "firstBoot": {
+    "button": "Usar nas suas imagens",
+    "title": "Usar nas suas imagens",
+    "intro": "Cole um destes nas imagens a partir das quais você implanta. Cada nova máquina instala o agente na primeira inicialização e se inscreve neste servidor, sem nenhuma etapa manual.",
+    "secretWarning": "Os snippets contêm um segredo: qualquer pessoa que os tenha pode associar uma máquina a este servidor. Mantenha-os fora de imagens públicas, do controle de versão e de tickets.",
+    "shortLivedHint": "Para imagens, prefira um token que expire em breve ou permita um número limitado de usos, e revogue-o quando a imagem deixar de ser usada.",
+    "serverUrl": "Endereço do servidor",
+    "serverUrlHelp": "O endereço ao qual os agentes se conectam (a mesma origem deste console).",
+    "newToken": "Gerar um novo token de inscrição",
+    "pasteToken": "Usar um token de inscrição que já tenho",
+    "token": "Token de inscrição",
+    "tokenLabel": "Rótulo do token",
+    "tokenLabelDefault": "Inscrição por imagem",
+    "expires": "Expira",
+    "expires1": "1 dia",
+    "expires7": "7 dias",
+    "expires30": "30 dias",
+    "expires90": "90 dias",
+    "expiresNever": "Nunca",
+    "maxUses": "Máximo de usos",
+    "maxUsesHelp": "Vazio significa ilimitado",
+    "noTokenInfo": "Este servidor é de locatário único, portanto não há token de inscrição: novos hosts aparecem na página Hosts e aguardam aprovação, como qualquer novo agente.",
+    "registrationKey": "Chave de registro (opcional)",
+    "registrationKeyHelp": "Uma chave de registro com aprovação automática admite novos hosts imediatamente.",
+    "tokenShownOnce": "O novo token de inscrição, exibido somente agora (ele já está nos snippets):",
+    "waitsForApproval": "Estes snippets não levam nenhuma credencial: os hosts que os usam aguardam aprovação na página Hosts.",
+    "generate": "Gerar snippets",
+    "loadError": "Não foi possível carregar as configurações dos snippets.",
+    "generateError": "Não foi possível gerar os snippets.",
+    "tabsLabel": "Snippets de primeira inicialização",
+    "tabLinux": "Linux (cloud-init)",
+    "tabWindows": "Windows (PowerShell)",
+    "tabShell": "Script de shell (BSD, macOS, kickstart)",
+    "helpLinux": "Dados de usuário para qualquer imagem com cloud-init: ele detecta a distribuição, instala o agente a partir do repositório correspondente e o inicia.",
+    "helpWindows": "Execute uma vez como administrador, por exemplo a partir de SetupComplete.cmd ou de uma entrada FirstLogonCommands do unattend.xml. Ele verifica o SHA-256 do instalador antes de instalá-lo.",
+    "helpShell": "Execute uma vez como root, por exemplo a partir de uma seção %post de kickstart ou preseed, de um hook de instalação BSD ou de uma ferramenta de implantação do macOS.",
+    "copyFailed": "Não foi possível copiar; selecione o texto e copie-o manualmente."
   },
   "forgotPassword": {
     "checkEmail": "Se existir uma conta com esse email, um link de redefinição de senha foi enviado. Verifique seu email e siga as instruções para redefinir sua senha.",
@@ -1219,7 +1268,8 @@
     "username": "Nome de utilizador",
     "usernameHelp": "São permitidos letras, números, sublinhados e hífens",
     "usernameRequired": "O nome de utilizador é obrigatório",
-    "windowsDescription": "Criar uma nova conta de utilizador local neste host Windows."
+    "windowsDescription": "Criar uma nova conta de utilizador local neste host Windows.",
+    "shellAsh": "Ash (BusyBox)"
   },
   "hostCapabilities": {
     "full": "Completo",
@@ -1242,7 +1292,17 @@
     "optionalNotInstalled": "Disponível uma vez que sua ferramenta seja instalada",
     "reasonOutdatedNamedTool": "Requer uma versão do {{tool}} mais recente do que a deste host",
     "reasonToolOutdated": "Uma ferramenta necessária neste host está desatualizada",
-    "reasonMissingNfsClient": "O cliente NFS não está instalado neste host (\"Preparar para backup\" o instala)"
+    "privilegeNone": "Sem acesso root: as ações privilegiadas não estão disponíveis",
+    "privilegeRoot": "Executa como root",
+    "privilegeSudo": "Executa sem privilégios e os eleva por meio de {{tool}}",
+    "reasonNotAdvertised": "O agente deste host não oferece esta ação",
+    "reasonNotPrivileged": "O agente não tem acesso root neste host (executa sem privilégios e não pode usar sudo nem doas)",
+    "reasonEnginePlan": "É executado apenas como plano de implantação do SysManage, não como comando direto do agente",
+    "reasonSandboxed": "O agente é executado em uma sandbox (snap estrito ou Flatpak) que não pode realizar tarefas privilegiadas",
+    "reasonRollingRelease": "Uma distribuição de lançamento contínuo: não há versão mais recente para a qual atualizar",
+    "reasonNoInPlaceUpgrade": "Esta versão não tem atualização no local para uma mais recente",
+    "reasonNeedsVolumeOwner": "Exige a senha de um proprietário do volume (Apple Silicon), que o agente não tem",
+    "reasonWindowsServer": "O Windows Server não tem atualizações de recursos; uma atualização no local exige a mídia de instalação"
   },
   "hostDefaults": {
     "addNewPackageManager": "Adicionar Novo Gerenciador de Pacotes Habilitado",
@@ -1592,7 +1652,8 @@
       "stageError": "Falha ao preparar a imagem",
       "stageSuccess": "Preparar a imagem solicitado",
       "stagedImage": "Imagem Estagiada",
-      "title": "Modo de Imagem"
+      "title": "Modo de Imagem",
+      "noPackages": "Este host executa um sistema operacional em modo imagem: altere a imagem para adicionar ou remover pacotes"
     },
     "imageModeTab": "Modo de Imagem",
     "inactiveInterfaces": "Inativas",
@@ -1842,7 +1903,36 @@
       "title": "Agente perdido durante sua própria atualização"
     },
     "noSwap": "Nenhum",
-    "swap": "Troca de Memória"
+    "swap": "Troca de Memória",
+    "childUpdateFromOwnPage": "Atualize o agente desta máquina virtual na própria página do host",
+    "noHypervisorSupport": "O SysManage ainda não oferece suporte a hipervisor neste sistema operacional, por isso não pode executar hosts filhos.",
+    "virtualizationUnknownPlatform": "O sistema operacional deste host ainda não é conhecido, por isso seus hipervisores não podem ser oferecidos.",
+    "childHostSizingCpusWhole": "O número de vCPUs deve ser um número inteiro",
+    "childHostSizingCpusRange": "O número de vCPUs deve estar entre {{min}} e {{max}}",
+    "childHostSizingCpusOvercommit": "Mais vCPUs do que o host pai possui ({{cpus}}): seus processadores ficarão sobrealocados",
+    "childHostSizingMemoryRange": "A memória deve estar entre {{min}} GiB e {{max}} GiB",
+    "childHostSizingMemoryOvercommit": "Mais memória do que o host pai possui ({{memory}} GiB): sua memória ficará sobrealocada",
+    "childHostSizingDiskRange": "O tamanho do disco deve ser um número inteiro de GiB entre {{min}} e {{max}}",
+    "childHostSizingDiskTooBig": "Maior que o espaço livre informado pelo host pai ({{free}} GiB em {{path}})",
+    "childHostSizingCpusShort": "CPUs virtuais: {{cpus}}",
+    "childHostSizingMemoryShort": "Memória: {{memory}} GiB",
+    "childHostSizingDiskShort": "Disco: {{disk}} GiB",
+    "childHostSizingWslNote": "As distribuições do WSL compartilham uma única máquina virtual. Seus processadores e sua memória são definidos para todo o host pai (por usuário do Windows) no .wslconfig, e os discos virtuais do WSL crescem sob demanda, portanto não podem ser definidos aqui por distribuição.",
+    "childHostSizingNoLimit": "Deixe em branco para não definir limite.",
+    "childHostSizingHostCpus": "Host pai: {{cpus}} CPUs lógicas.",
+    "childHostSizingHostCpusUnknown": "O host pai não informou sua quantidade de CPUs.",
+    "childHostSizingHostMemory": "Host pai: {{memory}} GiB.",
+    "childHostSizingHostMemoryUnknown": "O host pai não informou sua memória.",
+    "childHostSizingHostDiskUnknown": "Este hipervisor mantém seus discos em um local configurável, portanto o tamanho não é comparado com o espaço livre.",
+    "childHostSizingHostDisk": "Livre no host pai: {{free}} GiB em {{path}}.",
+    "childHostSizingHostDiskNotReported": "O host pai não informou o espaço livre para {{path}}, portanto o tamanho não é comparado com ele.",
+    "childHostSizingLxdPool": "Requer um pool de armazenamento capaz de impor cotas (zfs, btrfs, lvm ou ceph).",
+    "childHostSizingTitle": "Recursos",
+    "childHostSizingCpusLabel": "CPUs virtuais",
+    "childHostSizingVmmOneCpu": "O OpenBSD vmm atribui uma vCPU a cada máquina virtual.",
+    "childHostSizingMemoryLabel": "Memória (GiB)",
+    "childHostSizingDiskLabel": "Disco (GiB)",
+    "childHostResources": "Recursos"
   },
   "hostGroup": {
     "add": "Adicionar",
@@ -1857,14 +1947,14 @@
     "description": "Descrição",
     "descriptionHelp": "Descrição opcional para o grupo",
     "gid": "ID de grupo (GID)",
-    "gidHelp": "Deixar vazio para atribuição automática. Deve ser >= 1000 se especificado.",
     "groupName": "Nome do grupo",
     "groupNameHelp": "São permitidos letras, números, sublinhados e hífens",
     "groupNameRequired": "O nome do grupo é obrigatório",
-    "invalidGid": "O GID deve ser um número >= 1000",
     "invalidGroupName": "O nome do grupo deve começar com uma letra e conter apenas letras, números, sublinhados e hífens",
     "unixDescription": "Criar um novo grupo neste host.",
-    "windowsDescription": "Criar um novo grupo local neste host Windows."
+    "windowsDescription": "Criar um novo grupo local neste host Windows.",
+    "gidHelpMin": "Deixe vazio para atribuição automática. Se informado, deve ser >= {{min}}.",
+    "invalidGidMin": "O GID deve ser um número >= {{min}}"
   },
   "hosts": {
     "actionGroupDeploy": "Implantar",
@@ -2030,7 +2120,9 @@
       "noneTip": "O agente deste host se conecta sem o canal pós-quântico: o agente é antigo demais ou sua biblioteca de criptografia não tem ML-KEM nem ML-DSA. Com o canal obrigatório, ele recebe apenas a atualização do agente.",
       "unknown": "Desconhecido",
       "unknownTip": "Não se conectou desde que este servidor foi atualizado."
-    }
+    },
+    "bulkPartialFailure": "Enviado para {{sent}} host(s). Não enviado:\n{{hosts}}",
+    "repairFailed": "Não foi possível solicitar o reparo do gerenciador de pacotes."
   },
   "idp": {
     "action": {
@@ -2670,13 +2762,14 @@
     "executeSelected": "Executar atualizações do SO selecionadas",
     "filters": {
       "allTypes": "Todos os tipos de SO",
+      "alpine": "Alpine",
       "fedora": "Fedora",
       "freebsd": "FreeBSD",
       "macos": "macOS",
       "netbsd": "NetBSD",
       "openbsd": "OpenBSD",
       "opensuse": "openSUSE",
-      "ubuntu": "Ubuntu/Debian",
+      "ubuntuOnly": "Ubuntu",
       "windows": "Windows"
     },
     "noMatchingUpgrades": "Nenhuma atualização do SO corresponde ao filtro atual",
@@ -2696,15 +2789,18 @@
     },
     "title": "Atualizações do Sistema Operacional",
     "types": {
+      "alpine": "Atualização de versão Alpine",
       "fedora": "Atualização de versão Fedora",
       "freebsd": "Atualização de versão FreeBSD",
       "generic": "Atualização do SO",
       "macos": "Atualização de versão macOS",
+      "netbsd": "Atualização de sistema NetBSD",
       "openbsd": "Atualização de sistema OpenBSD",
       "opensuse": "Atualização de distribuição openSUSE",
       "ubuntu": "Atualização de versão Ubuntu",
       "windows": "Atualização de recursos Windows"
-    }
+    },
+    "submitFailed": "Não foi possível enviar as atualizações de versão"
   },
   "packageProfiles": {
     "add": "Adicionar Perfil de Conformidade",
@@ -2841,7 +2937,7 @@
     "actions": "Ações",
     "addQuery": "Adicionar Consulta",
     "answered": "Resposto",
-    "answeredOf": "Hospedeiros responderam: {{answered}} / {{total}}",
+    "answeredOf": "Hosts responderam: {{answered}} / {{total}}",
     "cancel": "Cancelar",
     "cancelFailed": "Não é possível cancelar a consulta",
     "category": "Categoria",
@@ -3025,7 +3121,7 @@
       "commercial": "comercial",
       "compliance": "conformidade",
       "firewall": "firewall",
-      "hosts": "hospedeiros",
+      "hosts": "hosts",
       "network": "rede",
       "opensource": "open source",
       "organization": "organizacao",
@@ -3726,7 +3822,10 @@
     "windowsUrl": "URL do repositório",
     "windowsUrlHelp": "ex., https://mycompany.com/chocolatey",
     "winget": "winget",
-    "obsRepoUrl": "URL do repositório OBS"
+    "obsRepoUrl": "URL do repositório OBS",
+    "noneOnOpenBsd": "O OpenBSD não tem repositórios de terceiros: os pacotes vêm apenas do conjunto da própria versão, e o espelho é definido com installurl",
+    "notYetOnOs": "O SysManage ainda não consegue gerenciar repositórios de terceiros neste sistema operacional",
+    "unavailable": "Os repositórios de terceiros não estão disponíveis neste host: {{reason}}"
   },
   "ubuntuPro": {
     "actions": {
@@ -3805,7 +3904,11 @@
       "snap": "Snap",
       "winget": "Winget (Windows)",
       "yum": "YUM (RHEL/CentOS 7)",
-      "zypper": "Zypper (openSUSE/SUSE)"
+      "zypper": "Zypper (openSUSE/SUSE)",
+      "apk": "APK (Alpine Linux)",
+      "pkgAdd": "pkg_add (OpenBSD)",
+      "syspatch": "syspatch (OpenBSD)",
+      "freebsdUpdate": "freebsd-update (FreeBSD)"
     },
     "next": "Próximo",
     "noMatchingUpdates": "Nenhuma atualização corresponde aos filtros atuais",
@@ -3868,7 +3971,8 @@
       "what": "Enquanto ele é atualizado, o servidor para, migra seus bancos de dados e reinicia. Este console perde a conexão por alguns minutos e se reconecta sozinho.",
       "selected_one": "O próprio servidor SysManage está entre as atualizações selecionadas, no {{count}} host.",
       "selected_other": "O próprio servidor SysManage está entre as atualizações selecionadas, nos {{count}} hosts."
-    }
+    },
+    "submitFailed": "Não foi possível enviar as atualizações"
   },
   "upgradeProfiles": {
     "add": "Adicionar Perfil",
@@ -4661,6 +4765,8 @@
     "exclusions": {
       "decidedBy": "Decidido por",
       "empty": "Nenhum dispositivo foi marcado como conhecido.",
+      "hostname": "Nome do host",
+      "ipAddress": "Endereço IP",
       "revokedBy": "Revogado por {{who}}: {{why}}",
       "showRevoked": "Mostrar decisões revogadas"
     },
@@ -4790,6 +4896,22 @@
       "dhcp": "DHCP (nome do host)",
       "ptr": "DNS reverso",
       "unknown": "Informado por um agente mais antigo"
+    },
+    "purge": {
+      "all": "Qualquer antiguidade (remover todos)",
+      "devicesTitle": "Remover dispositivos antigos",
+      "sweepsTitle": "Remover varreduras antigas",
+      "devicesIntro": "Os dispositivos não gerenciados que não foram vistos durante esse tempo são esquecidos agora. Os dispositivos gerenciados e os conhecidos e aceitos são mantidos, e um dispositivo esquecido que voltar a aparecer será listado novamente.",
+      "sweepsIntro": "As varreduras concluídas que foram solicitadas há esse tempo são removidas do histórico. Uma varredura que ainda aguarda seu agente é mantida.",
+      "olderThan": "Com mais de",
+      "error": "A remoção falhou. Nada foi removido.",
+      "confirm": "Remover",
+      "devicesDone": "{{count}} dispositivos removidos.",
+      "devicesDone_one": "{{count}} dispositivo removido.",
+      "devicesDone_other": "{{count}} dispositivos removidos.",
+      "sweepsDone": "{{count}} varreduras removidas.",
+      "sweepsDone_one": "{{count}} varredura removida.",
+      "sweepsDone_other": "{{count}} varreduras removidas."
     }
   },
   "malware": {
@@ -4816,7 +4938,8 @@
       "noPermission": "Você não tem a função necessária.",
       "deployRequested": "Implantação de antivírus solicitada para {{count}} hosts",
       "deployRequested_one": "Implantação de antivírus solicitada para {{count}} host",
-      "deployRequested_other": "Implantação de antivírus solicitada para {{count}} hosts"
+      "deployRequested_other": "Implantação de antivírus solicitada para {{count}} hosts",
+      "notFinishing": "Em {{count}} hosts, as verificações recentes expiraram antes de terminar"
     },
     "counts": {
       "feed": "Feed de regras: {{title}} v{{version}}, {{count}} regras",
@@ -5060,7 +5183,7 @@
       "saveError": "A política não pôde ser salva.",
       "scheduleExcludeHelp": "Também excluídas das varreduras deste agendamento, além das políticas de exclusão.",
       "scopeHost": "Um host",
-      "scopeTag": "Hospedeiros com uma tag",
+      "scopeTag": "Hosts com uma tag",
       "started": "Escaneamentos iniciados.",
       "sunday": "Domingo",
       "switchOff": "Desligar",
@@ -5728,10 +5851,10 @@
       "notPrivileged": "O agente deve ser executado como root",
       "toolOutdated": "Atualize o restate",
       "wrongPlatform": "Não compatível com este sistema operacional",
-      "noNfsv4Client": "Este sistema operacional não tem cliente NFSv4",
-      "missingNfsClient": "Instalar o cliente NFS",
       "storageUnreachable": "Não alcança o armazenamento de backup",
-      "overQuota": "Cota de armazenamento excedida"
+      "overQuota": "Cota de armazenamento excedida",
+      "nfsRetired": "O destino dele ainda usa NFS: mude o destino para restate-proxy",
+      "windowsNotBuilt": "Os backups de hosts Windows ainda não estão disponíveis: o restate, a ferramenta de backup, não é executado no Windows"
     },
     "restore": {
       "confirm": "Restaurar na área de preparação",
@@ -5829,8 +5952,6 @@
       "dialogTitle": "Destino de backup",
       "edit": "Editar destino",
       "hostMountPoint": "Ponto de montagem em cada host",
-      "hostMountPointHelp": "Onde cada host com backup monta o destino (NFS); cada host grava apenas no próprio repositório.",
-      "intro": "Aponte todos os hosts para um único compartilhamento NFS. Os hosts apenas adicionam ao próprio repositório; o host de armazenamento sela, limpa e verifica.",
       "maxConcurrent": "Backups simultâneos",
       "mountedAt": "Os hosts montam em",
       "name": "Nome",
@@ -5867,7 +5988,9 @@
       "poolLocked": "Definido pelo pool de armazenamento do seu provedor; não pode ser alterado.",
       "proxyVersion": "restate-proxy {{version}} em {{host}}",
       "maxConcurrentVerify": "Verificações simultâneas no host de armazenamento",
-      "maxConcurrentVerifyHelp": "Cada verificação lê de volta um repositório inteiro; quanto mais ao mesmo tempo, mais lenta fica cada uma."
+      "maxConcurrentVerifyHelp": "Cada verificação lê de volta um repositório inteiro; quanto mais ao mesmo tempo, mais lenta fica cada uma.",
+      "hostMountPointHelpProxy": "Cada host grava apenas no próprio repositório, pelo restate-proxy.",
+      "introProxy": "Cada host chega a um único host de armazenamento pelo restate-proxy. Os hosts apenas adicionam ao próprio repositório; o host de armazenamento sela, limpa e verifica."
     },
     "title": "Backups",
     "warning": {
@@ -5887,7 +6010,8 @@
       "quotaBlocked": "Cota excedida e período de carência encerrado: novos backups estão bloqueados até que o uso fique abaixo dela. A restauração, a navegação e a exportação de chaves continuam funcionando.",
       "quotaNear": "Os backups aqui usam {{percent}}% da sua cota. Reduza \"Snapshots a manter\", exclua mais itens ou peça ao seu provedor uma cota maior.",
       "quotaOver": "Cota excedida: novos backups param em {{date}}, a menos que o uso fique abaixo dela. Restaurações não são afetadas.",
-      "proxyNotSetUp": "O restate-proxy ainda não está configurado, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Escolha o host de armazenamento que executa o restate-proxy em Editar destino, ou informe o endereço dele em Alterar como os hosts chegam ao armazenamento."
+      "proxyNotSetUp": "O restate-proxy ainda não está configurado, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Escolha o host de armazenamento que executa o restate-proxy em Editar destino, ou informe o endereço dele em Alterar como os hosts chegam ao armazenamento.",
+      "nfsRetired": "O SysManage não oferece mais suporte a NFS para backups, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Mude este destino para restate-proxy."
     },
     "storage": {
       "confirmed": "Arquivos de tarefas de armazenamento confirmados: {{confirmed}} de {{total}}",
@@ -5929,21 +6053,9 @@
       "error": "Não foi possível iniciar o reempacotamento."
     },
     "audit": {
-      "nfsServer": "O servidor NFS do host de armazenamento não está em execução ou não inicia com o sistema.",
-      "nfsV4": "O host de armazenamento não oferece NFSv4, que os hosts usam para acessar seus backups.",
-      "nfsV4Only": "O host de armazenamento ainda oferece versões do NFS anteriores à 4. Ofereça apenas NFSv4.",
-      "nfsLocalLocks": "O host de armazenamento não mostra os bloqueios dos hosts aos seus próprios programas (FreeBSD: defina vfs.nfsd.enable_locallocks=1), então uma limpeza poderia rodar durante um backup.",
-      "nfsV4Root": "O /etc/exports do host de armazenamento não tem a linha raiz \"V4:\", então os hosts não conseguem montar via NFSv4.",
       "serviceAccount": "A conta de serviço de backup {{account}} não existe no host de armazenamento.",
-      "ownFilesystem": "Fora de um sistema de arquivos próprio: {{hosts}}. Dê a cada host seu próprio dataset ZFS ou subvolume btrfs, para que cada um tenha sua própria exportação.",
-      "exportShared": "Acessíveis por uma exportação compartilhada: {{hosts}}. Um host comprometido poderia acessar os backups de outros hosts. Exporte o repositório de cada host separadamente.",
-      "exportOwn": "Sem exportação própria: {{hosts}}.",
-      "exportRestricted": "Exportações não restritas ao endereço do próprio host: {{hosts}}.",
-      "exportMapping": "Exportações que não mapeiam todos os clientes para a conta de backup: {{hosts}}. FreeBSD: -mapall=ACCOUNT:GROUP; Linux: all_squash com anonuid e anongid.",
       "appendOnly": "Não é somente acréscimo: {{hosts}} poderiam excluir ou sobrescrever seus próprios backups concluídos. A etapa de proteção após o próximo backup os bloqueia (restate 2.1.0.1 ou posterior; 2.1.0.3 no FreeBSD com ZFS).",
       "other": "Verificação do armazenamento: {{code}}",
-      "prepareHint": "Preparar armazenamento, na aba Backups de cada host, dá a esse host um sistema de arquivos próprio e uma exportação restrita a ele. As configurações do servidor NFS do host de armazenamento continuam por sua conta.",
-      "nfsV4Unknown": "Não foi possível verificar se o host de armazenamento oferece NFSv4, que os hosts usam para acessar seus backups.",
       "proxyCertExpired": "O certificado do restate-proxy expirou. Os hosts recusam o proxy até que ele seja renovado.",
       "proxyCertExpiring": "O certificado do restate-proxy expira em {{days}} dias. Renove-o antes disso.",
       "proxyCertMissing": "O host de armazenamento não tem um certificado do restate-proxy em /etc/restate/proxy.crt.",
@@ -5953,14 +6065,16 @@
       "proxyStopped": "O restate-proxy não está em execução no host de armazenamento, portanto os hosts não conseguem acessar seus backups por meio dele.",
       "repositoryMade": "Ainda não há repositório no host de armazenamento: {{hosts}}. Preparar armazenamento, na aba Backups de cada host, o cria; até lá, o restate-proxy recusa os backups deles.",
       "proxyInstall": "Instalar restate-proxy",
-      "proxyInstalling": "Instalando restate-proxy no host de armazenamento. Este aviso desaparece após a próxima verificação de armazenamento."
+      "proxyInstalling": "Instalando restate-proxy no host de armazenamento. Este aviso desaparece após a próxima verificação de armazenamento.",
+      "prepareHintProxy": "Preparar armazenamento, na aba Backups de cada host, dá a esse host um sistema de arquivos próprio e cria nele o repositório do host.",
+      "ownFilesystemOnly": "Fora de um sistema de arquivos próprio: {{hosts}}. Dê a cada host seu próprio dataset ZFS ou subvolume btrfs."
     },
     "prepare": {
       "title": "Preparar o armazenamento para este host?",
-      "body": "O host de armazenamento dá ao repositório deste host um dataset ZFS ou subvolume btrfs próprio, exporta-o por NFS somente para o endereço deste host com cada arquivo mapeado para a conta de backup, e o torna somente acréscimo. Nunca move backups existentes: um repositório que já contém arquivos no sistema de arquivos compartilhado é recusado, com as etapas para movê-lo. Execute novamente quando o endereço deste host mudar.",
       "error": "Não foi possível iniciar a preparação do armazenamento.",
       "busy": "Aguarde até que o trabalho de backup em execução deste host termine.",
-      "notConfirmed": "Arquivos de trabalho ainda não confirmados pelo host de armazenamento"
+      "notConfirmed": "Arquivos de trabalho ainda não confirmados pelo host de armazenamento",
+      "bodyProxy": "O host de armazenamento dá ao repositório deste host um dataset ZFS ou subvolume btrfs próprio, cria nele o repositório para o restate-proxy e o torna somente acréscimo. Nunca move backups existentes: um repositório que já contém arquivos no sistema de arquivos compartilhado é recusado, com as etapas para movê-lo."
     },
     "browse": {
       "error": "Não foi possível listar esta pasta.",
@@ -6052,9 +6166,6 @@
       "until": "{{percent}}% em cerca de {{days}} dias"
     },
     "reach": {
-      "unreachable": "Este host não consegue alcançar o armazenamento de backup ({{storage}}, {{address}}, porta NFS {{port}}). Os backups precisam de um caminho de rede até ele.",
-      "behindNat": "Este host está atrás de NAT: o armazenamento de backups ({{storage}}) o vê como {{seen}}, não como {{address}}, e por isso recusa a montagem. Coloque o host na rede do host de armazenamento (uma rede em ponte para uma máquina virtual) em vez de atrás do NAT dele.",
-      "behindNatLabel": "Atrás de NAT",
       "proxyUnreachable": "Este host não consegue alcançar o restate-proxy do armazenamento de backups ({{address}}, porta {{port}}): {{error}}. Os backups precisam de um caminho de rede até ele e de um certificado em que este host confie."
     },
     "network": {
@@ -6201,20 +6312,18 @@
       "change": "Alterar",
       "host": "Endereço do proxy que os hosts acessam",
       "hostHelp": "O nome ou endereço que consta no certificado do proxy, como os hosts o resolvem.",
-      "label": "Acessar o armazenamento via",
-      "nfs": "NFS (cada host monta sua própria exportação)",
       "pin": "Chave fixada (SHA-256, opcional)",
       "pinHelp": "Os hosts passam a aceitar apenas um certificado de proxy com esta chave pública.",
       "port": "Porta",
-      "proxy": "restate-proxy (HTTPS até o host de armazenamento)",
-      "proxyIntro": "Execute o restate-proxy no host de armazenamento. Cada host cria seu próprio token para ele, que nunca sai do host, e o host de armazenamento grava as permissões. Backups, restaurações, navegação e comparações passam todos pelo proxy, sem montagem NFS, assim que o restate de um host puder fazer backup por ele.",
       "saveError": "Não foi possível salvar como os hosts acessam o armazenamento.",
       "title": "Como os hosts acessam o armazenamento",
-      "viaNfs": "NFS",
       "viaProxy": "restate-proxy em",
       "viaProxyPending": "restate-proxy (ainda não configurado: escolha o host de armazenamento que executa o restate-proxy)",
       "certIssued": "Certificado da CA do SysManage, válido até {{date}}",
-      "certWaiting": "Aguardando o host de armazenamento solicitar seu certificado"
+      "certWaiting": "Aguardando o host de armazenamento solicitar seu certificado",
+      "viaNfsRetired": "NFS (sem suporte)",
+      "switchToProxy": "Mudar para restate-proxy",
+      "proxyIntroOnly": "Execute o restate-proxy no host de armazenamento. Cada host cria seu próprio token para ele, que nunca sai do host, e o host de armazenamento grava as permissões. Backups, restaurações, navegação e comparações passam todos pelo proxy."
     },
     "bandwidth": {
       "title": "Largura de banda pelo restate-proxy",
@@ -6304,7 +6413,9 @@
       "summaryOn": "Um segundo aprovador é necessário para restaurações que afetam arquivos do próprio host.",
       "summaryWaiting": "{{count}} aguardando.",
       "summaryWaiting_one": "{{count}} aguardando.",
-      "summaryWaiting_other": "{{count}} aguardando."
+      "summaryWaiting_other": "{{count}} aguardando.",
+      "goneWhat": "Excluir a única cópia dos backups de {{host}} ({{path}})",
+      "approveRemove": "Aprovar e remover"
     },
     "hold": {
       "button": "Bloqueio legal",
@@ -6716,6 +6827,83 @@
       "help": "Se você desmarcar esta caixa, as configurações de rede do instantâneo também serão restauradas, incluindo qualquer endereço fixo que o host antigo tinha.",
       "installed": "Manter as configurações de rede definidas pelo instalador, não as do instantâneo",
       "onto": "Manter as configurações de rede do host em que a restauração é feita, não as do instantâneo"
+    },
+    "gone": {
+      "why": {
+        "silent": "Não visto desde {{date}}",
+        "never": "Nunca visto",
+        "policy": "Política de backup excluída em {{date}}",
+        "found": "Encontrado no armazenamento, sem host proprietário",
+        "deleted": "Host excluído em {{date}}"
+      },
+      "status": {
+        "awaiting": "Aguardando um segundo aprovador",
+        "confirming": "Localizando o repositório",
+        "removing": "Sendo removido pelo host de armazenamento",
+        "removed": "Removido em {{date}}",
+        "failed": "Falha na remoção: {{message}}",
+        "absent": "Não está mais no armazenamento",
+        "held": "Sob bloqueio legal",
+        "kept": "No armazenamento",
+        "busy": "Não removido: um backup, uma restauração ou uma limpeza estava usando o repositório. Tente novamente.",
+        "partly": "Removido em parte: remova-o novamente para concluir.",
+        "notListed": "Não removido: o host de armazenamento não encontrou o repositório."
+      },
+      "needsVersions": "O host de armazenamento precisa do restate {{restate}} e do agente SysManage {{agent}} ou posterior para fazer isso.",
+      "needsNewer": "O host de armazenamento precisa de versões mais recentes do restate e do agente SysManage para fazer isso.",
+      "settingsFailed": "Não foi possível salvar as configurações.",
+      "settingsTitle": "Backups de hosts que não existem mais",
+      "thresholdLabel": "Dias sem notícias de um host",
+      "ruleLabel": "Uma remoção segura exige cópia off-site de",
+      "ruleAll": "Todos os snapshots",
+      "ruleNewest": "O snapshot mais recente",
+      "scanSent": "Foi solicitado ao host de armazenamento que liste seus repositórios.",
+      "scanFailed": "Não foi possível verificar o armazenamento.",
+      "attention": "Hosts que não existem mais com backups ainda no armazenamento: {{n}}",
+      "remove": "Remover",
+      "removeAnywayButton": "Remover mesmo assim",
+      "host": "Host",
+      "reasonColumn": "Motivo",
+      "size": "Tamanho",
+      "newest": "Snapshot mais recente",
+      "offsiteColumn": "Cópia off-site",
+      "statusColumn": "Status",
+      "scanNamed": "Verificar {{target}}",
+      "scan": "Verificar armazenamento",
+      "settings": "Configurações",
+      "title": "Backups de hosts que não existem mais",
+      "summary": "Hosts excluídos, ou não vistos há mais de {{days}} dias, cujos backups ainda estão no armazenamento.",
+      "summaryNone": "Nenhum backup de hosts que não existem mais permanece no armazenamento.",
+      "scanHelp": "Uma verificação encontra repositórios deixados por hosts excluídos antes de o SysManage passar a guardar o registro deles.",
+      "offsite": {
+        "excluded": "Fora da cópia na nuvem (o conjunto de dados dele está excluído)",
+        "all": "Todos os snapshots ({{n}}) copiados e verificados off-site, mantidos até {{date}}",
+        "newest": "Apenas alguns foram copiados off-site: {{covered}} de {{total}} snapshots, incluindo o mais recente",
+        "some": "{{covered}} de {{total}} snapshots copiados off-site, mas não o mais recente",
+        "none": "Nenhum snapshot foi copiado off-site",
+        "noCopy": "Sem cópia off-site na nuvem",
+        "unknown": "Status off-site ainda desconhecido",
+        "copy": "Cópia em {{target}}: {{covered}} de {{total}} snapshots",
+        "allCopies": "Todos os snapshots ({{n}}) têm uma cópia verificada em outro destino"
+      },
+      "sentApproval": "A remoção aguarda um segundo aprovador.",
+      "sent": "Foi solicitado ao host de armazenamento que remova estes backups.",
+      "removeFailed": "Não foi possível remover os backups.",
+      "removeTitle": "Remover os backups de {{host}}",
+      "removeFacts": "Snapshots: {{n}}; tamanho: {{size}}; em {{path}}",
+      "safeHelp": "A cópia off-site não é afetada: ela continua restaurável a partir da cópia na nuvem até {{date}}. Somente a cópia no host de armazenamento é removida.",
+      "onlyCopy": "Isto exclui a única cópia destes backups.",
+      "onlyCopyHelp": "Snapshots sem uma cópia off-site completa e verificada não poderão ser restaurados depois. Isto não pode ser desfeito.",
+      "typeName": "Digite {{name}} para confirmar",
+      "fourEyes": "Uma segunda pessoa com a função Gerenciar Backups precisa aprovar isto antes que qualquer coisa seja removida.",
+      "removeSafe": "Remover do armazenamento",
+      "removeAnyway": "Excluir a única cópia",
+      "expiryLabel": "Dias de aviso antes de uma cópia na nuvem expirar",
+      "copyOn": "Cópia off-site em {{target}}",
+      "scanPartial": "A última verificação de {{target}} não conseguiu ler alguns diretórios, então a lista pode estar incompleta.",
+      "protectedNote": "O restate protect protege este repositório; o host de armazenamento remove a proteção definida pelo SysManage antes de removê-lo.",
+      "safeHelpCopies": "As cópias em outros destinos não são afetadas. Somente a cópia neste host de armazenamento é removida.",
+      "cloudCaveat": "Restaurar a partir da cópia na nuvem é lento: o restate lê um disco, não o bucket, então a cópia arquivada precisa primeiro ser recuperada por inteiro (de uma classe de armazenamento de arquivamento isso leva horas) e recebida em um host de armazenamento. Depois disso, são necessários apenas essa cópia, a chave secreta se os backups forem criptografados e a chave pública do signatário para verificá-los."
     }
   },
   "cloudBackup": {
@@ -7202,7 +7390,8 @@
     "reinstall": "Reinstalar o que foi removido",
     "reinstallQueued": "Instalação enfileirada para os pacotes removidos por esta limpeza.",
     "bootFull": "Muito pouco espaço para uma atualização do kernel: remova um kernel antigo primeiro.",
-    "bootSpace": "/boot: {{percent}}% usado, {{free}} MiB livres."
+    "bootSpace": "/boot: {{percent}}% usado, {{free}} MiB livres.",
+    "unavailable": "A limpeza não está disponível neste host: {{reason}}"
   },
   "bootUnlock": {
     "many": "Esses hosts solicitam uma frase de senha ao iniciar, e permanecem inativos até que alguém a digite no console:",
@@ -7337,7 +7526,10 @@
       "laneTitle": "Hosts aguardando uma atualização do agente",
       "laneText": "O canal pós-quântico é obrigatório, e {{count}} hosts se conectam sem ele. Eles recebem apenas a atualização do agente, e seus relatórios não são armazenados até que seus agentes sejam atualizados.",
       "laneText_one": "O canal pós-quântico é obrigatório, e {{count}} host se conecta sem ele. Ele recebe apenas a atualização do agente, e seus relatórios não são armazenados até que seu agente seja atualizado.",
-      "laneText_other": "O canal pós-quântico é obrigatório, e {{count}} hosts se conectam sem ele. Eles recebem apenas a atualização do agente, e seus relatórios não são armazenados até que seus agentes sejam atualizados."
+      "laneText_other": "O canal pós-quântico é obrigatório, e {{count}} hosts se conectam sem ele. Eles recebem apenas a atualização do agente, e seus relatórios não são armazenados até que seus agentes sejam atualizados.",
+      "channelReadyAction": "Exigir o canal pós-quântico",
+      "channelReadyText": "As conexões clássicas são recusadas, e todos os {{count}} hosts usam troca de chaves pós-quântica e o canal pós-quântico. Exija o canal agora, para que nenhum agente possa se conectar sem ele.",
+      "channelReadyTitle": "Todos os hosts são pós-quânticos"
     },
     "card": {
       "adminOnly": "Somente um administrador pode alterar esta configuração.",
@@ -7410,5 +7602,140 @@
       "lastSeen": "última tentativa {{when}}",
       "attempts": "tentativas: {{attempts}}"
     }
+  },
+  "hostAbility": {
+    "reasonAlreadyInstalled": "Já instalado neste host",
+    "reasonEngineNotLoaded": "Requer um módulo Pro+ que não está carregado neste servidor",
+    "reasonGrafanaDisabled": "A integração com o Grafana não está ativada nas Configurações",
+    "reasonNoHypervisor": "Ainda não há hipervisor compatível com este sistema operacional",
+    "reasonNoPlan": "O SysManage ainda não consegue fazer isso neste sistema operacional",
+    "reasonNotEligible": "Não disponível neste host",
+    "reasonNotLicensed": "Requer uma licença Pro+",
+    "reasonPermissionDenied": "Sua função não permite esta ação",
+    "reasonUnsupportedPlatform": "Ainda não disponível neste sistema operacional"
+  },
+  "releaseUpgrade": {
+    "title": "Atualização de versão por host",
+    "intro": "Cada host é atualizado com o método que seu agente informa. Um host que não pode ser atualizado diz o motivo.",
+    "target": "Atualizar para",
+    "targetPlaceholder": "Versão, por exemplo 14.3",
+    "latest": "A versão mais recente oferecida ao host",
+    "noJob": "Ainda não atualizado pelo SysManage",
+    "chooseTarget": "Escolha a versão para a qual atualizar",
+    "start": "Atualizar",
+    "loadFailed": "Não foi possível carregar as informações de atualização de versão",
+    "startFailed": "Não foi possível iniciar a atualização de versão",
+    "column": {
+      "host": "Host",
+      "os": "Sistema operacional",
+      "method": "Método de atualização",
+      "target": "Atualizar para",
+      "result": "Último resultado",
+      "action": "Ação"
+    },
+    "method": {
+      "ubuntu": "Atualização de versão do Ubuntu (do-release-upgrade)",
+      "debian": "Atualização de versão do Debian (fontes do APT e depois full-upgrade)",
+      "fedora": "Atualização do sistema Fedora (dnf system-upgrade)",
+      "leapp": "Atualização de versão principal com o leapp (RHEL, Rocky, Alma, Oracle)",
+      "amazon": "Atualização de versão do Amazon Linux (dnf --releasever)",
+      "tumbleweed": "Atualização da distribuição openSUSE Tumbleweed (zypper dup)",
+      "leap": "Atualização de versão do openSUSE Leap (zypper dup --releasever)",
+      "sles": "Migração do SLES (zypper migration)",
+      "alpine": "Atualização de ramo do Alpine (apk)",
+      "freebsd": "Atualização de versão do FreeBSD (freebsd-update)",
+      "openbsd": "Atualização de versão do OpenBSD (sysupgrade)",
+      "netbsd": "Atualização de versão do NetBSD (sysupgrade)",
+      "macos": "Atualização do macOS (softwareupdate e startosinstall)",
+      "windows": "Atualização de recursos do Windows (Windows Update)",
+      "none": "Nenhum método de atualização de versão"
+    },
+    "reason": {
+      "agentOutdated": "Atualize o agente: esta versão do agente não consegue atualizar este sistema operacional",
+      "imageMode": "Um host em modo de imagem: atualize a imagem do sistema operacional em vez disso"
+    },
+    "status": {
+      "pending": "Aguardando o agente",
+      "scheduled": "Agendado",
+      "running": "Em execução; o host reinicia na nova versão",
+      "succeeded": "Atualizado",
+      "failed": "Falhou",
+      "rolledBack": "Revertido"
+    }
+  },
+  "childHostTypes": {
+    "parallels": "Parallels Desktop",
+    "virtualbox": "VirtualBox",
+    "vmware": "VMware",
+    "utm": "UTM",
+    "docker": "Docker",
+    "podman": "Podman",
+    "nvmm": "QEMU (NVMM)",
+    "qemu": "QEMU",
+    "xen": "Xen",
+    "hyperv": "Hyper-V"
+  },
+  "engineRestart": {
+    "button": "Reiniciar o SysManage agora",
+    "confirmTitle": "Reiniciar o SysManage?",
+    "confirmBody": "O SysManage é reiniciado para carregar os mecanismos baixados. Os agentes se reconectam automaticamente, mas o trabalho em andamento no servidor é interrompido. Leva até cerca de um minuto.",
+    "confirm": "Reiniciar agora",
+    "restarting": "Reiniciando... O SysManage é reiniciado em cerca de um minuto, e esta página é recarregada quando ele voltar.",
+    "timeout": "O SysManage ainda não voltou com os novos mecanismos. Verifique o servidor ou reinicie-o manualmente:",
+    "requestFailed": "O SysManage não conseguiu solicitar o reinício.",
+    "manual": "Execute isto no servidor para reiniciar o SysManage:"
+  },
+  "serverCertificate": {
+    "weakness": {
+      "rsaSmall": "uma chave RSA com menos de 2048 bits",
+      "ecSmall": "uma chave de curva elíptica com menos de 256 bits",
+      "dsa": "uma chave DSA",
+      "weakHash": "uma assinatura SHA-1 ou MD5"
+    },
+    "banner": {
+      "details": "Detalhes",
+      "weakTitle": "O certificado TLS deste servidor está abaixo das recomendações atuais",
+      "weakText": "O certificado que os clientes veem tem {{problems}}. Os clientes podem recusá-lo, e ele protege menos do que as recomendações atuais exigem. Substitua-o por um com uma chave RSA de pelo menos 2048 bits ou uma chave ECDSA P-256, assinado com SHA-256 ou superior: qualquer autoridade certificadora os emite, a Let's Encrypt sem custo.",
+      "agentsFirstTitle": "Existem certificados pós-quânticos, mas alguns agentes ainda não poderiam usar um",
+      "agentsFirstText": "{{vendors}} emitem certificados pós-quânticos (ML-DSA). Agentes conectados que ainda não poderiam validar um: {{agents}}. Eles seriam desconectados se este servidor mudasse, então atualize-os primeiro; os detalhes os listam.",
+      "issuerTitle": "Sua autoridade certificadora oferece certificados pós-quânticos",
+      "issuerText": "O certificado deste servidor emitido por {{issuer}} é clássico ({{algorithm}}). {{issuer}} agora emite certificados pós-quânticos ({{products}}), e todos os agentes conectados podem validar um. Verifique se os navegadores que você usa com este console também o aceitam e então mude: {{url}}",
+      "availableTitle": "Um certificado pós-quântico mais forte está disponível",
+      "availableText": "O certificado deste servidor é clássico ({{algorithm}}). Certificados pós-quânticos são emitidos por {{vendors}}, e todos os agentes conectados podem validar um. Antes de mudar, verifique se os navegadores que você usa com este console também o aceitam."
+    },
+    "vendor": {
+      "available": "disponível",
+      "announced": "anunciado",
+      "preview": "apenas prévia",
+      "none": "nenhum ainda",
+      "unknown": "não confirmado",
+      "target": "{{status}}, meta {{date}}"
+    },
+    "error": {
+      "noHttps": "Este console não é servido por HTTPS com um nome conhecido, e nenhum arquivo de certificado foi encontrado.",
+      "handshake": "O handshake TLS com este servidor falhou, e nenhum arquivo de certificado foi encontrado."
+    },
+    "acmeLikely": "provavelmente",
+    "acmePossible": "possivelmente",
+    "acmeUnlikely": "provavelmente não",
+    "title": "Certificado TLS deste servidor",
+    "notRead": "Ainda não lido. O servidor o lê alguns minutos depois de iniciar e depois a cada seis horas.",
+    "issuedTo": "Emitido para: {{name}}",
+    "issuedBy": "Emitido por: {{name}}",
+    "selfSigned": "ele mesmo (autoassinado)",
+    "algorithms": "Assinatura: {{signature}}. Chave: {{key}}.",
+    "expires": "Expira: {{date}} ({{days}} dias restantes)",
+    "isPq": "Pós-quântico: sim",
+    "isClassical": "Pós-quântico: não (clássico)",
+    "acme": "Emitido via ACME: {{guess}}",
+    "chainEntry": "Cadeia: {{name}}, {{signature}}, {{key}}",
+    "weakList": "Abaixo das recomendações atuais: {{problems}}.",
+    "agents": "Agentes conectados que podem validar um certificado ML-DSA: {{can}}. Ainda não: {{cannot}}. Sem informar: {{unknown}}.",
+    "agentCannot": "não pode validar ML-DSA: atualize seu agente ({{library}})",
+    "agentUnknown": "sem informar: seu agente é antigo demais para dizer",
+    "vendorsTitle": "Certificados pós-quânticos por fornecedor (lista revisada em {{date}}):",
+    "bannerHidden": "O banner sobre este certificado está oculto por security.server_certificate_banner: false no sysmanage.yaml.",
+    "bannerHowTo": "Para ocultar o banner sobre este certificado, defina security.server_certificate_banner: false no sysmanage.yaml e reinicie o SysManage.",
+    "refresh": "Verificar novamente"
   }
 }

@@ -166,7 +166,7 @@ class TestFingerprints:
 
     def test_non_ed25519_public_key_raises(self):
         rsa_pub = (
-            generate_private_key(public_exponent=65537, key_size=2048)
+            generate_private_key(public_exponent=65537, key_size=3072)
             .public_key()
             .public_bytes(
                 encoding=serialization.Encoding.PEM,

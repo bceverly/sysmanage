@@ -174,7 +174,7 @@ def test_hosts_that_are_not_eligible_are_left_alone(db, queued):
     assert summary["queued"] == 0 and queued == []
     # Every skip is counted with its reason, so the log says why.
     assert summary["not_approved"] == 1 and summary["inactive"] == 1
-    assert summary["no_default"] == 1 and summary["no_default_for"] == ["Plan"]
+    assert summary["no_default"] == 1 and summary["no_default_for"] == ["Plan9"]
 
 
 def test_os_names_match_the_defaults_table():

@@ -25,12 +25,11 @@ import json
 import logging
 import re
 import threading
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from backend.licensing.module_loader import module_loader
 from backend.persistence.partitions import host_sessionmaker, lend_session
 from backend.persistence.partitions import same_database as _same_database
-from backend.persistence import models
 from backend.services import dispatch_correlations
 
 # VM/child-host stdout parsers + engine-path result-apply handlers live in
@@ -446,136 +445,10 @@ def register_airgap_ingest_correlation(
 # keeps working for lifecycle.py and existing callers.
 
 
-# ---------------------------------------------------------------------------
-# Fleet engine dispatch
-# ---------------------------------------------------------------------------
-
-
-# Operation types that translate into a deployment plan we can queue.
-# Anything not in this set is logged-and-skipped from the scheduler path
-# (real-time API callers can still use those op types via the explicit
-# /v1/fleet/bulk endpoint).
-_QUEUEABLE_OPS = {
-    "run_script",
-    "deploy_file",
-    "service_control",
-    "install_package",
-    "remove_package",
-    "reboot",
-    "shutdown",
-}
-
-
-def build_host_provider(db_maker: Callable) -> Callable[[], List[Any]]:
-    """
-    Build the synchronous host_provider callable the fleet scheduler needs.
-
-    Returns a 0-arg callable that opens a fresh DB session each time and
-    returns the live list of Hosts.  The fleet engine resolves selectors
-    against this list to pick which hosts a scheduled op fires on.
-    """
-
-    def _provider():
-        # EVERY database, not just the bootstrap one. A tenant's hosts live in
-        # that tenant's database, so a provider reading only ``db_maker()``
-        # returns an empty fleet for every tenant -- and a scheduled fleet
-        # operation then "fires" against nothing, reporting success while
-        # touching no host. Fixed 2026-08-29 alongside the other Pro+
-        # background workers.
-        #
-        # Collapses to the single application database when multi-tenancy is
-        # off, so single-tenant behavior is unchanged.
-        try:
-            from backend.persistence.partitions import (
-                iter_host_databases,
-            )  # noqa: PLC0415
-        except Exception:  # noqa: BLE001 - fall back rather than lose the fleet
-            iter_host_databases = None
-
-        if iter_host_databases is None:
-            gen = db_maker()
-            try:
-                session = next(gen)
-            except (StopIteration, TypeError):
-                return []
-            try:
-                return session.query(models.Host).all()
-            finally:
-                try:
-                    next(gen)
-                except StopIteration:
-                    pass
-
-        hosts: List[Any] = []
-        for label, _tenant, session in iter_host_databases():
-            try:
-                hosts.extend(session.query(models.Host).all())
-            except Exception:  # noqa: BLE001
-                # One unreachable tenant must not empty the whole fleet.
-                logger.exception(
-                    "fleet host provider: could not read hosts from %s",
-                    sanitize_log(label),
-                )
-            finally:
-                session.close()
-        return hosts
-
-    return _provider
-
-
-def queue_fleet_bulk_op(operation, schedule) -> None:
-    """
-    Dispatch a scheduler-triggered BulkOperation to its target hosts.
-
-    Called by ``fleet_engine.start_schedule_dispatcher`` for each scheduled
-    fleet op that fires.  Routes to the OSS ``bulk_op_planner`` to expand
-    the op into per-host plans, then queues each plan as APPLY_DEPLOYMENT_PLAN.
-    """
-    if operation.operation_type not in _QUEUEABLE_OPS:
-        logger.info(
-            "Scheduled fleet op '%s' uses op_type '%s' which the queueing "
-            "dispatcher doesn't currently handle; skipping",
-            schedule.name,
-            operation.operation_type,
-        )
-        return
-
-    from backend.services.bulk_op_planner import expand_bulk_operation
-
-    try:
-        per_host = expand_bulk_operation(
-            operation.operation_type,
-            list(operation.target_host_ids),
-            dict(operation.parameters),
-        )
-    except Exception as exc:
-        logger.warning(
-            "Failed to expand scheduled fleet op '%s': %s",
-            schedule.name,
-            exc,
-        )
-        return
-
-    queued = 0
-    for host_id, plan in per_host:
-        try:
-            msg_id = _enqueue_apply_plan(host_id, plan)
-            _register_correlation(msg_id, "fleet_engine", operation.id, host_id)
-            queued += 1
-        except Exception as exc:
-            logger.warning(
-                "Failed to queue scheduled fleet op %s for host %s: %s",
-                operation.id,
-                host_id,
-                exc,
-            )
-    logger.info(
-        "Scheduled fleet op %s (%s, schedule=%s) queued on %d host(s)",
-        operation.id,
-        operation.operation_type,
-        schedule.name,
-        queued,
-    )
+# Fleet engine dispatch (``_QUEUEABLE_OPS``, ``build_host_provider``,
+# ``queue_fleet_bulk_op``) moved to proplus_fleet_dispatch to keep this module
+# under 1000 lines; re-exported at the bottom so lifecycle.py and existing
+# callers keep importing them from here.
 
 
 # ---------------------------------------------------------------------------
@@ -986,4 +859,9 @@ def _route_correlated(command_id: str, correlation, result_data: dict) -> None:
 # the moved function reads this module's helpers at call time.
 from backend.services.proplus_automation_dispatch import (  # pylint: disable=wrong-import-position,unused-import  # noqa: E402,F401
     queue_automation_execution,
+)
+from backend.services.proplus_fleet_dispatch import (  # pylint: disable=wrong-import-position,unused-import  # noqa: E402,F401
+    _QUEUEABLE_OPS,
+    build_host_provider,
+    queue_fleet_bulk_op,
 )

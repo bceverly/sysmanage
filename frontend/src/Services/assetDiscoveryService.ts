@@ -57,6 +57,8 @@ export interface Exclusion {
   revoked_at: string | null;
   revoke_reason: string | null;
   last_ip?: string | null;
+  /** The most trustworthy name it was last seen with. */
+  hostname?: string | null;
   last_seen_at?: string | null;
 }
 
@@ -240,5 +242,15 @@ export const assetDiscoveryService = {
 
   async requestSweep(cidr: string, rate: number): Promise<SweepRun> {
     return (await axiosInstance.post(`${BASE}/sweeps`, { cidr, rate })).data;
+  },
+
+  /** Forget unmanaged devices not seen for `days` days (0: all of them). */
+  async purgeDevices(days: number): Promise<{ purged: number; days: number }> {
+    return (await axiosInstance.post(`${BASE}/devices/purge`, { days })).data;
+  },
+
+  /** Delete finished sweeps requested `days` or more days ago (0: all). */
+  async purgeSweeps(days: number): Promise<{ purged: number; days: number }> {
+    return (await axiosInstance.post(`${BASE}/sweeps/purge`, { days })).data;
   },
 };

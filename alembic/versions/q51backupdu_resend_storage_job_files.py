@@ -35,6 +35,7 @@ _TABLE = "backup_policy"
 def upgrade() -> None:
     if _TABLE not in set(inspect(op.get_bind()).get_table_names()):
         return
+    # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(sa.text(f"UPDATE {_TABLE} SET config_version = config_version + 1"))
 
 

@@ -54,6 +54,10 @@ describe('catalogs', () => {
         expect(win).toContain('cmd');
         expect(win).not.toContain('bash');
 
+        // PowerShell is offered on Windows only (28.16 G13).
+        expect(getShellsForPlatform(shells, 'linux').map(s => s.value)).not.toContain('powershell');
+        expect(getShellsForPlatform(shells, 'darwin').map(s => s.value)).not.toContain('powershell');
+
         const obsd = getShellsForPlatform(shells, 'openbsd').map(s => s.value);
         expect(obsd).toContain('ksh');
         expect(obsd).not.toContain('cmd');
@@ -84,6 +88,19 @@ describe('platform normalization', () => {
         ['', 'linux'],
     ])('normalizePlatform(%s) -> %s', (input, expected) => {
         expect(normalizePlatform(input)).toBe(expected);
+    });
+
+    test('current Macs report "macOS" and are darwin, not linux (28.16 G14)', () => {
+        expect(normalizePlatform('macOS')).toBe('darwin');
+        expect(doPlatformsMatch('darwin', 'macOS')).toBe(true);
+        expect(doPlatformsMatch('linux', 'macOS')).toBe(false);
+    });
+
+    test('the server-resolved family wins over the platform string', () => {
+        const mac = { platform: 'macOS', os_family: { family: 'macos' } } as never;
+        const rocky = { platform: 'Linux', os_family: { family: 'rhel' } } as never;
+        expect(normalizePlatform(mac)).toBe('darwin');
+        expect(normalizePlatform(rocky)).toBe('linux');
     });
 
     test('an unknown OS defaults to linux, not to a mismatch', () => {
@@ -126,6 +143,12 @@ describe('host/script compatibility', () => {
         expect(
             isHostCompatibleWithScript(host({ script_execution_enabled: false }), script()),
         ).toBe(false);
+    });
+
+    test('a Mac host gets darwin scripts, not linux ones', () => {
+        const mac = host({ platform: 'macOS' });
+        expect(isHostCompatibleWithScript(mac, script({ platform: 'darwin' }))).toBe(true);
+        expect(isHostCompatibleWithScript(mac, script({ platform: 'linux' }))).toBe(false);
     });
 
     test('a platform mismatch blocks even when the shell exists', () => {
@@ -200,9 +223,11 @@ describe('editor affordances', () => {
         // script that fails at exec time rather than at save time.
         expect(getShellHeader('bash', 'linux')).toBe('#!/bin/bash\n\n');
         expect(getShellHeader('bash', 'darwin')).toBe('#!/bin/bash\n\n');
-        for (const bsd of ['freebsd', 'openbsd', 'netbsd']) {
+        for (const bsd of ['freebsd', 'openbsd']) {
             expect(getShellHeader('bash', bsd)).toBe('#!/usr/local/bin/bash\n\n');
         }
+        // NetBSD's packages live under the pkgsrc prefix (28.16 G26).
+        expect(getShellHeader('bash', 'netbsd')).toBe('#!/usr/pkg/bin/bash\n\n');
         expect(getShellHeader('bash', 'plan9')).toBe('#!/bin/bash\n\n');
     });
 
@@ -220,6 +245,8 @@ describe('editor affordances', () => {
         expect(getShellHeader('ksh', 'freebsd')).toBe('#!/usr/local/bin/ksh\n\n');
         // ksh is the DEFAULT shell on OpenBSD, so it lives in /bin there.
         expect(getShellHeader('ksh', 'openbsd')).toBe('#!/bin/ksh\n\n');
+        expect(getShellHeader('ksh', 'netbsd')).toBe('#!/bin/ksh\n\n');
+        expect(getShellHeader('zsh', 'netbsd')).toBe('#!/usr/pkg/bin/zsh\n\n');
         expect(getShellHeader('ksh', 'plan9')).toBe('#!/bin/ksh\n\n');
     });
 

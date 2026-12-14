@@ -18,6 +18,7 @@ from backend.i18n import _
 from backend.persistence import db as db_module
 from backend.persistence.models import AvailablePackage, Host
 from backend.persistence.partitions import get_request_engine
+from backend.services import os_family
 
 # What makes two catalog rows "the same package" for an OS-level view.
 #
@@ -104,26 +105,24 @@ def get_packages_summary_sync(tenant_id=None) -> List[dict]:
             ) from e
 
 
-# Known Linux distribution names (multi-word names must come before shorter ones)
-_LINUX_DISTROS = [
-    "CentOS Stream",
-    "openSUSE Leap",
-    "openSUSE Tumbleweed",
-    "Ubuntu",
-    "Fedora",
-    "RHEL",
-    "Rocky",
-    "AlmaLinux",
-    "SLES",
-]
+def _parse_host_os(platform: str, platform_release: str, os_details=None):
+    """Parse host platform fields into the (os_name, os_version) an agent uses.
 
-
-def _parse_host_os(platform: str, platform_release: str):
-    """Parse host platform fields into (os_name, os_version) tuple."""
+    The agent keys its package catalog by the unstripped os-release NAME and
+    VERSION_ID ("Rocky Linux" / "9.5"), which the host keeps in os_details;
+    platform_release spells the same OS differently ("Rocky 9.5").  So the
+    stored distribution wins, and the release is split by the shared OS
+    resolver only for a host that never sent one (ROADMAP 28.16 G2).
+    """
     if platform == "Linux" and platform_release:
-        for distro in _LINUX_DISTROS:
-            if platform_release.startswith(distro + " "):
-                return distro, platform_release[len(distro) + 1 :]
+        stored = os_family.details_of(os_details)
+        version = os_family.resolve(
+            {"platform": platform, "platform_release": platform_release}
+        ).version
+        if stored.get("distribution") and stored.get("distribution_version"):
+            return stored["distribution"], stored["distribution_version"]
+        if version and platform_release.endswith(" " + version):
+            return platform_release[: -len(version)].strip(), version
         # Unknown distro: use full platform_release as os_name
         return platform_release, ""
     if platform and platform_release:
@@ -134,7 +133,7 @@ def _parse_host_os(platform: str, platform_release: str):
 def _add_host_os_versions(session, os_summary: dict) -> None:
     """Add OS versions from active hosts that have no packages yet."""
     hosts = (
-        session.query(Host.platform, Host.platform_release)
+        session.query(Host.platform, Host.platform_release, Host.os_details)
         .filter(
             Host.active.is_(True),
             Host.approval_status == "approved",
@@ -146,7 +145,9 @@ def _add_host_os_versions(session, os_summary: dict) -> None:
     )
 
     for host in hosts:
-        os_name, os_version = _parse_host_os(host.platform, host.platform_release)
+        os_name, os_version = _parse_host_os(
+            host.platform, host.platform_release, host.os_details
+        )
         if not os_name or not os_version:
             continue
 

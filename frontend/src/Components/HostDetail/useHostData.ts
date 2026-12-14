@@ -28,9 +28,9 @@ import {
 } from '../../Services/hosts';
 import { SysManageUser, doGetMe } from '../../Services/users';
 import { getLicenseInfo } from '../../Services/license';
+import { firstSettingKey, isUbuntuFamily } from '../../utils/osFamily';
 import {
     resolveAntivirusOsName,
-    isUbuntuHost,
     supportsChildHosts,
     resolveWithLegacyFallback,
     runOptionalFetch,
@@ -117,15 +117,24 @@ export const useHostData = ({
 
                 // Check if there's an antivirus default for this host's OS
                 try {
-                    const osName = resolveAntivirusOsName(
-                        hostData.platform ?? '',
-                        hostData.platform_release ?? '',
-                    );
-                    if (osName) {
-                        const response = await axiosInstance.get(`/api/v1/antivirus-defaults/${osName}`);
-                        setHasAntivirusOsDefault(response.data?.antivirus_package !== null);
+                    if (hostData.os_family) {
+                        // The server's settings names, most specific first
+                        // ("Rocky Linux", "Rocky", "RHEL", "Linux"): the same
+                        // rule auto-deploy uses (ROADMAP 28.16 G4).
+                        const response = await axiosInstance.get<Array<{ os_name: string; antivirus_package: string | null }>>('/api/v1/antivirus-defaults/');
+                        const rows = (response.data ?? []).filter((row) => row.antivirus_package);
+                        setHasAntivirusOsDefault(
+                            firstSettingKey(hostData, rows.map((row) => row.os_name)) !== undefined,
+                        );
                     } else {
-                        setHasAntivirusOsDefault(false);
+                        const osName = resolveAntivirusOsName(
+                            hostData.platform ?? '',
+                            hostData.platform_release ?? '',
+                        );
+                        const response = osName
+                            ? await axiosInstance.get(`/api/v1/antivirus-defaults/${osName}`)
+                            : null;
+                        setHasAntivirusOsDefault(Boolean(response) && response?.data?.antivirus_package !== null);
                     }
                 } catch {
                     // If 404 or any error, assume no default is configured
@@ -161,7 +170,7 @@ export const useHostData = ({
                     setCurrentUser(currentUserData);
 
                     // Fetch Ubuntu Pro data (only for Ubuntu hosts)
-                    if (isUbuntuHost(hostData.platform, hostData.platform_release)) {
+                    if (isUbuntuFamily(hostData)) {
                         await runOptionalFetch('Ubuntu Pro data', async () => {
                             const ubuntuProData = await doGetHostUbuntuPro(hostId);
                             setUbuntuProInfo(ubuntuProData);

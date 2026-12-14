@@ -208,6 +208,22 @@ try {
     $failureCmd = "sc.exe failure `"$ServiceName`" reset= 86400 actions= restart/60000/restart/60000/restart/60000"
     cmd.exe /c $failureCmd 2>&1 | Out-File -FilePath $LogFile -Append
 
+    # The restart watcher behind "Restart SysManage now" in the UI: a
+    # scheduled task, as SYSTEM, every minute.  It runs outside the service's
+    # process tree, so restarting the service does not end the restart; it
+    # does nothing unless the server wrote a request file.
+    $RestartHelper = Join-Path $InstallDir "sysmanage-restart-helper.ps1"
+    if (Test-Path $RestartHelper) {
+        $RestartHelperShort = Get-ShortPath $RestartHelper
+        $taskCommand = "$PowerShellExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File $RestartHelperShort"
+        schtasks.exe /Create /F /TN "SysManageRestartHelper" /SC MINUTE /MO 1 /RU SYSTEM /RL HIGHEST /TR $taskCommand 2>&1 | Out-File -FilePath $LogFile -Append
+        if ($LASTEXITCODE -eq 0) {
+            Write-Log "Restart watcher scheduled task registered"
+        } else {
+            Write-Log "WARNING: could not register the restart watcher task (exit $LASTEXITCODE)"
+        }
+    }
+
     $ServiceCreated = $true
     Write-Log "Service configured successfully"
 

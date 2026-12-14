@@ -158,6 +158,7 @@ class TestHostInfoForAvPlanner:
             "host_id": str(HOST_ID),
             "platform": "Linux",
             "platform_release": "Ubuntu 24.04",
+            "os_details": None,  # read by the shared OS resolver (28.16)
             "platform_version": "24.04",
             "machine_architecture": None,
         }

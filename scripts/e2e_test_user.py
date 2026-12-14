@@ -10,6 +10,10 @@ Creates and removes a test user for Playwright E2E tests.
 Usage:
     python scripts/e2e_test_user.py create
     python scripts/e2e_test_user.py delete
+
+SYSMANAGE_E2E_DB_URL (a SQLAlchemy URL), when set, names the database to use;
+`make test-e2e` sets it to its throwaway stack's (tests/ui/e2e_run.py).  Unset,
+the database is resolved the way the server resolves its own.
 """
 
 import os
@@ -74,7 +78,7 @@ def get_database_url():
 
     for path in config_paths:
         try:
-            with open(path, "r") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 config = yaml.safe_load(f)
                 db_config = config.get("database", {})
 
@@ -113,10 +117,14 @@ def get_database_url():
     return "sqlite:///sysmanage.db"
 
 
-def create_test_user():
-    """Create a test user for E2E tests with all security roles."""
-    db_url = get_database_url()
-    print(f"Connecting to database...")
+def create_test_user(db_url=None):
+    """Create a test user for E2E tests with all security roles.
+
+    ``db_url`` (a SQLAlchemy URL) targets a specific database -- the Selenium
+    suite passes its throwaway stack's; unset, the server's own resolution.
+    """
+    db_url = db_url or get_database_url()
+    print("Connecting to database...")
 
     engine = create_engine(db_url)
     Session = sessionmaker(bind=engine)
@@ -191,6 +199,7 @@ def create_test_user():
         return False
     finally:
         session.close()
+        engine.dispose()
 
 
 def assign_all_security_roles(session, user_id):
@@ -205,7 +214,7 @@ def assign_all_security_roles(session, user_id):
             return
 
         roles_assigned = 0
-        for role_id, role_name in roles:
+        for role_id in (row[0] for row in roles):
             # Check if user already has this role
             existing = session.execute(
                 text(
@@ -285,9 +294,12 @@ def _delete_user_by_id(session, user_id, email):
     print(f"  Deleted: {email}")
 
 
-def delete_test_user():
-    """Delete the test user and any dynamically created e2e test users."""
-    db_url = get_database_url()
+def delete_test_user(db_url=None):
+    """Delete the test user and any dynamically created e2e test users.
+
+    ``db_url`` as for create_test_user().
+    """
+    db_url = db_url or get_database_url()
     print("Connecting to database...")
 
     engine = create_engine(db_url)
@@ -328,6 +340,7 @@ def delete_test_user():
         return False
     finally:
         session.close()
+        engine.dispose()
 
 
 def main():
@@ -336,11 +349,12 @@ def main():
         sys.exit(1)
 
     action = sys.argv[1]
+    db_url = os.environ.get("SYSMANAGE_E2E_DB_URL") or None
 
     if action == "create":
-        success = create_test_user()
+        success = create_test_user(db_url)
     else:
-        success = delete_test_user()
+        success = delete_test_user(db_url)
 
     sys.exit(0 if success else 1)
 

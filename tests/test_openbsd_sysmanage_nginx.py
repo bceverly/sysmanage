@@ -267,6 +267,64 @@ def test_ci_builds_one_package_per_openbsd_release():
     assert 'cp $RF/sysmanage-*-openbsd*.tgz "repo/server/openbsd/packages/' in workflow
 
 
+def test_release_publishes_each_openbsd_package_under_its_declared_name():
+    """pkg_add refuses a file whose name is not its +CONTENTS @name, so the
+    flat -openbsd80.tgz copies never installed as downloaded.  The release
+    also publishes packages/<v>/<release>/<declared name>.tgz (+ .sha256),
+    and stops if a package declares anything else (the agent's layout)."""
+    workflow = (REPO / ".github" / "workflows" / "build-and-release.yml").read_text(
+        encoding="utf-8"
+    )
+    step = workflow.split("  release:", 1)[1]
+    loop = step.split(
+        'for PKG in "$RF"/sysmanage-"$VERSION"-openbsd*.tgz "$RF"/sysmanage-nginx-"$VERSION"-openbsd*.tgz; do',
+        1,
+    )[1].split("\n          done\n", 1)[0]
+    assert 'WANT="sysmanage-nginx-$VERSION"' in loop
+    assert 'WANT="sysmanage-${VERSION}p0"' in loop
+    assert 'line.startswith("@name ")' in loop
+    assert 'if [ "$NAME" != "$WANT" ]; then' in loop and "exit 1" in loop
+    assert 'DIR="repo/server/openbsd/packages/$VERSION/$REL$ARCH"' in loop
+    assert 'cp "$PKG" "$DIR/$NAME.tgz"' in loop
+    assert 'sha256sum "$NAME.tgz" > "$NAME.tgz.sha256"' in loop
+
+
+@pytest.mark.parametrize(
+    "name, folder",
+    [
+        ("sysmanage-9.9.9.9-openbsd80.tgz", "8.0"),
+        ("sysmanage-9.9.9.9-openbsd79.tgz", "7.9"),
+        ("sysmanage-9.9.9.9-openbsd80-arm64.tgz", "8.0/arm64"),
+        ("sysmanage-9.9.9.9-openbsd79-riscv64.tgz", "7.9/riscv64"),
+        ("sysmanage-nginx-9.9.9.9-openbsd80.tgz", "8.0"),
+    ],
+)
+def test_each_processor_goes_to_its_own_release_folder(name, folder):
+    """28.25: -openbsd80-arm64.tgz lands in packages/<v>/8.0/arm64/, as
+    OpenBSD's own mirrors lay processors out; amd64 stays in 8.0/."""
+    import shutil
+    import subprocess  # nosec B404 - runs the workflow's own shell lines
+
+    workflow = (REPO / ".github" / "workflows" / "build-and-release.yml").read_text(
+        encoding="utf-8"
+    )
+    loop = workflow.split("  release:", 1)[1].split(
+        'for PKG in "$RF"/sysmanage-"$VERSION"-openbsd*.tgz "$RF"/sysmanage-nginx-"$VERSION"-openbsd*.tgz; do',
+        1,
+    )[1]
+    lines = loop.split('            REL="', 1)[0].split("\n")[2:]
+    script = "\n".join(line.strip() for line in lines)
+    script += '\nREL="${NODOT%?}.${NODOT#"${NODOT%?}"}"\necho "$REL$ARCH"\n'
+    out = subprocess.run(  # nosec B603 - fixed argv, no shell=True
+        [shutil.which("sh") or "/bin/sh", "-c", script],
+        env={"PKG": f"/rf/{name}"},
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    assert out == folder
+
+
 @pytest.mark.parametrize(
     "script",
     [

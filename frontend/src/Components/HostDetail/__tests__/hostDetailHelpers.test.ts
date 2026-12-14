@@ -257,11 +257,13 @@ describe('platform predicates', () => {
         expect(isUbuntuHost(null, undefined)).toBe(false);
     });
 
-    test('supportsChildHosts is Windows and Linux only', () => {
+    test('supportsChildHosts is any known platform (the server says why one has no hypervisor)', () => {
         expect(supportsChildHosts('Windows Server 2025')).toBe(true);
         expect(supportsChildHosts('Linux')).toBe(true);
-        expect(supportsChildHosts('FreeBSD')).toBe(false);
+        expect(supportsChildHosts('FreeBSD')).toBe(true);
+        expect(supportsChildHosts('OpenBSD')).toBe(true);
         expect(supportsChildHosts(null)).toBe(false);
+        expect(supportsChildHosts('')).toBe(false);
     });
 
     test('isWindowsDistribution matches the install identifier, not a display name', () => {

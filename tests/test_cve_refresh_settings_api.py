@@ -220,6 +220,11 @@ class TestGetAvailableSources:
             "freebsd",
             "netbsd",
             "macos",
+            "alpine",
+            "suse",
+            "fedora",
+            "amazon",
+            "arch",
         }
         assert out["nvd"].enabled_by_default is True
         assert out["nvd"].name

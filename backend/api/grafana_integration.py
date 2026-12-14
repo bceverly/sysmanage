@@ -97,6 +97,8 @@ def configure_prometheus_datasource(  # NOSONAR
             # Trim whitespace from retrieved key
             if api_key:
                 api_key = api_key.strip()
+                # logs the length only
+                # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
                 logger.debug(
                     "API key found: True, length=%s",
                     len(api_key),
@@ -111,6 +113,8 @@ def configure_prometheus_datasource(  # NOSONAR
             return
 
     except Exception as e:  # pylint: disable=broad-except
+        # logs the vault error, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
         logger.exception("Failed to retrieve API key from vault: %s", e)
         return
 
@@ -398,6 +402,8 @@ def update_grafana_integration_settings(  # NOSONAR
                 session.add(secret_entry)
 
             except VaultError as e:
+                # logs the vault error, never the key
+                # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
                 logger.exception("Failed to store Grafana API key in vault: %s", e)
                 raise HTTPException(
                     status_code=500, detail=_("Failed to securely store API key")
@@ -418,6 +424,8 @@ def update_grafana_integration_settings(  # NOSONAR
         session.refresh(settings)
 
         # If enabled and we have an API key, configure Prometheus data source
+        # logs a bool, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
         logger.info(
             "Checking if should configure Prometheus: enabled=%s, has_api_key=%s",
             sanitize_log(settings.enabled),
@@ -520,10 +528,14 @@ def check_grafana_health():  # NOSONAR
                         if secret_data.get("data", {}).get("data", {}).get("content"):
                             api_key = secret_data["data"]["data"]["content"]
                 except VaultError as e:
+                    # logs the vault error, never the key
+                    # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
                     logger.warning(
                         "Could not retrieve Grafana API key from vault: %s", e
                     )
                 except Exception as e:  # pylint: disable=broad-except
+                    # logs the error, never the key
+                    # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
                     logger.warning("Unexpected error retrieving API key: %s", e)
 
             # Try to get Grafana health endpoint

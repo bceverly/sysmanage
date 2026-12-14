@@ -31,6 +31,8 @@ import PackageManagerRepairNotice from '../Components/PackageManagerRepairNotice
 import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import UpdateWaitingPill from '../Components/UpdateWaitingPill';
 import ServerUpgradeConfirm, { isServerPackage } from '../Components/ServerUpgradeConfirm';
+import Alert from '@mui/material/Alert';
+import { apiErrorText } from '../utils/apiErrorText';
 
 interface SelectedUpdate {
   hostId: string;
@@ -60,6 +62,8 @@ interface UpdateStatus {
   status: 'pending' | 'success' | 'failed';
   newVersion?: string;
   timestamp: number;
+  // The agent's reason (a refused update says why: no room on disk).
+  error?: string;
 }
 
 interface UpdatePackage {
@@ -92,6 +96,8 @@ const Updates: React.FC = () => {
   // Hosts whose selected updates include the SysManage server: asked first.
   const [serverUpgradeHosts, setServerUpgradeHosts] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  // The server's refusal (28.16 G1): shown, not only logged.
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -308,7 +314,8 @@ const Updates: React.FC = () => {
     if (newStatuses.has(key)) {
       newStatuses.set(key, {
         status: 'failed',
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        error: pkg.error,
       });
       return true;
     }
@@ -533,6 +540,7 @@ const Updates: React.FC = () => {
       // Checkboxes are already cleared above
     } catch (error) {
       console.error('Failed to execute updates:', error);
+      setSubmitError(apiErrorText(error, t('updates.submitFailed', 'The updates could not be sent')));
       
       // Set failed status for updates that failed to submit
       const failedStatuses = new Map(newStatuses);
@@ -573,7 +581,12 @@ const Updates: React.FC = () => {
         case 'success':
           return <span className="updates__status-pill success">{t('updates.status.success', 'Successfully Updated')}</span>;
         case 'failed':
-          return <span className="updates__status-pill failed">{t('updates.status.failed', 'Update Failed')}</span>;
+          return (
+            <>
+              <span className="updates__status-pill failed">{t('updates.status.failed', 'Update Failed')}</span>
+              {localStatus.error && <div className="updates__status-reason">{localStatus.error}</div>}
+            </>
+          );
       }
     }
     
@@ -661,6 +674,9 @@ const Updates: React.FC = () => {
 
   return (
     <div className="updates">
+      {submitError && (
+        <Alert severity="error" onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>{submitError}</Alert>
+      )}
       <div className="updates__header">
         <h1 className="updates__title">{t('updates.title', 'Package Updates')}</h1>
         <div className="updates__refresh-section">
@@ -808,7 +824,11 @@ const Updates: React.FC = () => {
             <option value="yum">{t('updates.managers.yum', 'YUM (RHEL/CentOS 7)')}</option>
             <option value="zypper">{t('updates.managers.zypper', 'Zypper (openSUSE/SUSE)')}</option>
             <option value="pacman">{t('updates.managers.pacman', 'Pacman (Arch Linux)')}</option>
+            <option value="apk">{t('updates.managers.apk', 'APK (Alpine Linux)')}</option>
             <option value="pkg">{t('updates.managers.pkg', 'PKG (FreeBSD)')}</option>
+            <option value="freebsd-update">{t('updates.managers.freebsdUpdate', 'freebsd-update (FreeBSD)')}</option>
+            <option value="pkg_add">{t('updates.managers.pkgAdd', 'pkg_add (OpenBSD)')}</option>
+            <option value="syspatch">{t('updates.managers.syspatch', 'syspatch (OpenBSD)')}</option>
             <option value="pkgin">{t('updates.managers.pkgin', 'pkgin (NetBSD)')}</option>
             <option value="snap">{t('updates.managers.snap', 'Snap')}</option>
             <option value="flatpak">{t('updates.managers.flatpak', 'Flatpak')}</option>

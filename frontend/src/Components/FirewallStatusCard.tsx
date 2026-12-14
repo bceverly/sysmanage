@@ -38,10 +38,15 @@ import { deployFirewall, enableFirewall, disableFirewall, restartFirewall } from
 import { isModuleLicensed } from '../Services/license';
 import axiosInstance from '../Services/api';
 import AsyncButton from './AsyncButton';
+import { apiErrorText } from '../utils/apiErrorText';
+import AbilityTooltip from './AbilityTooltip';
 
 interface FirewallStatusCardProps {
   hostId: string;
   refreshTrigger?: number;
+  // Whether the agent can apply a firewall plan here (ROADMAP 28.16, G1):
+  // refused, every action is disabled with this reason.
+  ability?: { allowed: boolean; reason: string | null };
 }
 
 interface FirewallRole {
@@ -64,8 +69,12 @@ interface ExpectedPorts {
 const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
   hostId,
   refreshTrigger = 0,
+  ability,
 }) => {
   const { t } = useTranslation();
+  const gate = ability ?? { allowed: true, reason: null };
+  // Offered disabled with its reason, not as a button that always errors (G26).
+  const removeGate = { allowed: false, reason: t('security.firewallRemoveNotImplemented', 'Firewall removal is not yet supported') };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [firewallStatus, setFirewallStatus] = useState<FirewallStatus | null>(null);
@@ -184,7 +193,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
         isInitialLoad.current = false;
       } catch (err) {
         console.error('Error fetching firewall status:', err);
-        setError(t('security.firewallError', 'Failed to load firewall status'));
+        setError(apiErrorText(err, t('security.firewallError', 'Failed to load firewall status')));
       } finally {
         setLoading(false);
       }
@@ -305,7 +314,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
       handleCloseRolesDialog();
     } catch (err) {
       console.error('Error saving firewall roles:', err);
-      setError(t('security.firewallRolesSaveError', 'Failed to save firewall roles'));
+      setError(apiErrorText(err, t('security.firewallRolesSaveError', 'Failed to save firewall roles')));
     } finally {
       setSavingRoles(false);
     }
@@ -409,7 +418,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
       }, 10000);
     } catch (err) {
       console.error('Error deploying firewall:', err);
-      setError(t('security.firewallDeployError', 'Failed to deploy firewall'));
+      setError(apiErrorText(err, t('security.firewallDeployError', 'Failed to deploy firewall')));
     }
   };
 
@@ -432,7 +441,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
       }, 10000);
     } catch (err) {
       console.error('Error enabling firewall:', err);
-      setError(t('security.firewallEnableError', 'Failed to enable firewall'));
+      setError(apiErrorText(err, t('security.firewallEnableError', 'Failed to enable firewall')));
     }
   };
 
@@ -451,7 +460,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
       }, 10000);
     } catch (err) {
       console.error('Error disabling firewall:', err);
-      setError(t('security.firewallDisableError', 'Failed to disable firewall'));
+      setError(apiErrorText(err, t('security.firewallDisableError', 'Failed to disable firewall')));
     }
   };
 
@@ -471,7 +480,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
       }, 10000);
     } catch (err) {
       console.error('Error restarting firewall:', err);
-      setError(t('security.firewallRestartError', 'Failed to restart firewall'));
+      setError(apiErrorText(err, t('security.firewallRestartError', 'Failed to restart firewall')));
     }
   };
 
@@ -607,7 +616,9 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                       surface, while the read-only firewall status above remains
                       OSS.  Hide the button when the engine isn't licensed. */}
                   {canAssignFirewallRoles && isFirewallInstalledAndEnabled && isModuleLicensed('firewall_orchestration_engine') && (
+                    <AbilityTooltip ability={gate}>
                     <Button
+                      disabled={!gate.allowed}
                       variant="outlined"
                       color="primary"
                       size="small"
@@ -615,12 +626,14 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                     >
                       {t('security.editRoles', 'Edit Roles')}
                     </Button>
+                    </AbilityTooltip>
                   )}
 
                   {/* Remove Button */}
                   {canRemoveFirewall && (
+                    <AbilityTooltip ability={removeGate}>
                     <AsyncButton
-                disabled={Boolean(awaitingKey)}
+                disabled={Boolean(awaitingKey) || !removeGate.allowed}
                       variant="contained"
                       color="error"
                       size="small"
@@ -628,12 +641,14 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                     >
                       {t('security.removeFirewall', 'Remove Firewall')}
                     </AsyncButton>
+                    </AbilityTooltip>
                   )}
 
                   {/* Enable Button - only show if firewall is disabled */}
                   {canEnableFirewall && !firewallStatus.enabled && (
+                    <AbilityTooltip ability={gate}>
                     <AsyncButton
-                disabled={Boolean(awaitingKey)}
+                disabled={Boolean(awaitingKey) || !gate.allowed}
                       variant="contained"
                       color="primary"
                       size="small"
@@ -641,12 +656,14 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                     >
                       {t('security.enableFirewall', 'Enable Firewall')}
                     </AsyncButton>
+                    </AbilityTooltip>
                   )}
 
                   {/* Disable Button - only show if firewall is enabled */}
                   {canDisableFirewall && firewallStatus.enabled && (
+                    <AbilityTooltip ability={gate}>
                     <AsyncButton
-                disabled={Boolean(awaitingKey)}
+                disabled={Boolean(awaitingKey) || !gate.allowed}
                       variant="contained"
                       color="warning"
                       size="small"
@@ -654,12 +671,14 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                     >
                       {t('security.disableFirewall', 'Disable Firewall')}
                     </AsyncButton>
+                    </AbilityTooltip>
                   )}
 
                   {/* Restart Button - only show if firewall is enabled */}
                   {canRestartFirewall && firewallStatus.enabled && (
+                    <AbilityTooltip ability={gate}>
                     <AsyncButton
-                disabled={Boolean(awaitingKey)}
+                disabled={Boolean(awaitingKey) || !gate.allowed}
                       variant="contained"
                       color="primary"
                       size="small"
@@ -667,6 +686,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
                     >
                       {t('security.restartFirewall', 'Restart Firewall')}
                     </AsyncButton>
+                    </AbilityTooltip>
                   )}
                 </Box>
               )}
@@ -683,8 +703,9 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
           {/* Deploy button when no firewall is detected */}
           {!firewallStatus?.firewall_name && canDeployFirewall && (
             <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
+              <AbilityTooltip ability={gate}>
               <AsyncButton
-                disabled={Boolean(awaitingKey)}
+                disabled={Boolean(awaitingKey) || !gate.allowed}
                 variant="contained"
                 color="success"
                 size="small"
@@ -692,6 +713,7 @@ const FirewallStatusCard: React.FC<FirewallStatusCardProps> = ({
               >
                 {t('security.deployFirewall', 'Deploy Firewall')}
               </AsyncButton>
+              </AbilityTooltip>
             </Box>
           )}
         </CardContent>

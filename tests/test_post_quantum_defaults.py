@@ -207,7 +207,9 @@ def _add_row(db_path, table):
     """A row in ``table`` with a value for every NOT NULL column."""
     conn = sqlite3.connect(db_path)
     try:
-        columns = conn.execute(f'PRAGMA table_info("{table}")').fetchall()
+        columns = conn.execute(
+            "SELECT * FROM pragma_table_info(?)", (table,)
+        ).fetchall()
         names, values = [], []
         for _cid, name, kind, notnull, default, primary in columns:
             if not (notnull or primary) or default is not None:
@@ -221,6 +223,7 @@ def _add_row(db_path, table):
             else:
                 values.append(f"{table}-{name}")
         marks = ",".join("?" * len(values))
+        # nosemgrep: sqlalchemy-execute-raw-query -- table and column names come from the schema the test created; the values are bound parameters
         conn.execute(
             f'INSERT INTO "{table}" ({",".join(names)}) VALUES ({marks})', values
         )

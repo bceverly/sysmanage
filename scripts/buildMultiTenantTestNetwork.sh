@@ -723,7 +723,7 @@ print_vm_summary() {
 
 ha_ssh() {
   local ip="$1"; shift
-  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password -- test-VM password for the local libvirt rig, not a production secret
+  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password, ssh-disable-host-key-checking -- test-VM password for the local libvirt rig, not a production secret; its throwaway VMs get new host keys on every rebuild
   sshpass -p "$PASSWORD" ssh \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
     -o ConnectTimeout=10 -o LogLevel=ERROR \
@@ -763,15 +763,17 @@ pg_version() {
 # REMOTE rsync under sudo.  $1=local src, $2="<ip>:/abs/dest".
 ha_rsync() {
   local src="$1" dest="$2"; shift 2
+  # nosemgrep: ssh-disable-host-key-checking -- the rig's throwaway VMs get new host keys on every rebuild
+  local ssh_cmd="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10"
   # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password -- test-VM password for the local libvirt rig, not a production secret
   sshpass -p "$PASSWORD" rsync -a --rsync-path="sudo rsync" \
-    -e "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10" \
+    -e "$ssh_cmd" \
     "$@" "$src" "${USERNAME}@${dest}"
 }
 
 # scp a file into the ubuntu user's home on the VM.  $1=local file, $2=ip.
 ha_scp() {
-  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password -- test-VM password for the local libvirt rig, not a production secret
+  # nosemgrep: generic.secrets.security.detected-ssh-password.detected-ssh-password, ssh-disable-host-key-checking -- test-VM password for the local libvirt rig, not a production secret; its throwaway VMs get new host keys on every rebuild
   sshpass -p "$PASSWORD" scp \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=10 \
     "$1" "${USERNAME}@${2}:"
@@ -823,6 +825,9 @@ apt-get install -y postgresql-client python3 python3-venv python3-pip gettext \
 if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=22)?0:1)' 2>/dev/null; then
     apt-get purge -y libnode-dev libnode72 nodejs npm >/dev/null 2>&1 || true
     apt-get autoremove -y >/dev/null 2>&1 || true
+    # lab VM build script, never shipped: NodeSource's
+    # setup script over pinned HTTPS (curl -f), as NodeSource documents it.
+    # nosemgrep: backdoor-shell-fetch-or-decode-into-interpreter
     curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
     apt-get install -y -o Dpkg::Options::="--force-overwrite" nodejs
 fi
@@ -1078,9 +1083,11 @@ ALTER SCHEMA public OWNER TO "$owner";
 GRANT ALL ON SCHEMA public TO "$owner";
 SQL
         local tsa=""; case "$2" in *,*) tsa="&target_session_attrs=read-write" ;; esac
+        # nosemgrep: postgres-insecure-sslmode -- lab rig on a private libvirt network; its PostgreSQL VMs may have no TLS
+        local db_url="postgresql://{{username}}:{{password}}@$2:5432/$3?sslmode=prefer${tsa}"
         "$BAO" write "database/config/$1" plugin_name=postgresql-database-plugin allowed_roles="$4" \
             username="$DB_ROLE" password="$DBPASS" \
-            connection_url="postgresql://{{username}}:{{password}}@$2:5432/$3?sslmode=prefer${tsa}" || echo "    WARN: bao config/$1 failed"
+            connection_url="$db_url" || echo "    WARN: bao config/$1 failed"
         "$BAO" write "database/roles/$4" db_name="$1" default_ttl=1h max_ttl=24h \
             creation_statements="CREATE ROLE \"{{name}}\" WITH LOGIN PASSWORD '{{password}}' VALID UNTIL '{{expiration}}' IN ROLE \"$owner\"; ALTER ROLE \"{{name}}\" SET role TO '$owner';" \
             || echo "    WARN: bao role/$4 failed"

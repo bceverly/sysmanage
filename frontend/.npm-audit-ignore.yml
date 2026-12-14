@@ -1,0 +1,14 @@
+# Reviewed npm audit exceptions for the web UI (scripts/check_npm_audit.py,
+# run by CI's security.yml and by `make security-frontend`).
+#
+# Every entry needs the GitHub advisory id, a reason and an expires date at
+# most 90 days ahead.  An entry past its date FAILS the gate, so each
+# exception is re-checked at least once a quarter instead of outliving the
+# reason for it (the same idea as .pip-audit-ignore.yml).
+#
+# advisories:
+#   - id: GHSA-xxxx-xxxx-xxxx
+#     reason: "why it does not apply here, or why no fixed release exists yet"
+#     expires: 2027-03-01
+
+advisories: []

@@ -58,15 +58,15 @@ async def _stop_task(task: "asyncio.Task", name: str) -> None:
     """Cancel a background task and wait until it has finished.
 
     ``gather(..., return_exceptions=True)`` absorbs the CancelledError the
-    TASK raises because we cancelled it -- re-raising that one aborted the
+    TASK raises because we canceled it -- re-raising that one aborted the
     rest of shutdown ("Application shutdown failed") and skipped every later
     step, the leader lock included -- while a cancellation of THIS coroutine
-    (shutdown itself being cancelled) still propagates, which an
+    (shutdown itself being canceled) still propagates, which an
     ``except asyncio.CancelledError`` here could not tell apart.
     """
     task.cancel()
     await asyncio.gather(task, return_exceptions=True)
-    logger.info("%s cancelled successfully", name)
+    logger.info("%s canceled successfully", name)
 
 
 @asynccontextmanager
@@ -137,6 +137,10 @@ async def lifespan(_fastapi_app: FastAPI):  # NOSONAR
         )
 
         refresh_secrets_from_openbao()
+        # 28.28: never run on a published jwt_secret (dev mode excepted).
+        from backend.startup.jwt_secret_guard import enforce_configured_jwt_secret
+
+        enforce_configured_jwt_secret()
 
         # Startup: apply DB-stored server logging (Phase 13.3).  configure_logging
         # ran at import from the yaml file; now the DB is reachable, so overlay

@@ -30,6 +30,7 @@ libjpeg: SYSMANAGE-OS-PACKAGES in the runtime) and nginx.
 
 import argparse
 import io
+import os
 import shutil
 import tarfile
 import tempfile
@@ -143,6 +144,12 @@ def stage(root: Path, runtime: Path) -> None:
     )
     _copy(REPO / "canary/bin/sysmanage-canary", root / "bin/sysmanage-canary", 0o755)
     _copy(REPO / "scripts/sysmanage-migrate", root / "bin/sysmanage-migrate", 0o755)
+    # "Restart SysManage now": root's crontab runs it every minute (+INSTALL).
+    _copy(
+        REPO / "installer/restart-helper/sysmanage-restart-helper.sh",
+        root / "sbin/sysmanage-restart-helper",
+        0o755,
+    )
     for sbom in ("backend-sbom.json", "frontend-sbom.json"):
         if (REPO / "sbom" / sbom).is_file():
             _copy(REPO / "sbom" / sbom, root / "share/doc/sysmanage/sbom" / sbom)
@@ -166,7 +173,36 @@ def contents(version: str, depends: list, files: list) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build(version: str, out_dir: Path, runtime: Path) -> Path:
+# The processors NetBSD packages are built for, by pkgsrc's MACHINE_ARCH
+# (28.25): +BUILD_INFO must name the one the runtime was built on, or
+# pkg_add warns that the package is for another platform.
+MACHINE_ARCHS = ("x86_64", "aarch64", "riscv64")
+
+
+def build_info(machine_arch: str = "", os_version: str = "") -> bytes:
+    """``+BUILD_INFO`` with MACHINE_ARCH / OS_VERSION replaced when given
+    (the checked-in file says x86_64 and NetBSD 10.1)."""
+    if machine_arch and machine_arch not in MACHINE_ARCHS:
+        raise ValueError(
+            f"MACHINE_ARCH {machine_arch!r} is not one of {', '.join(MACHINE_ARCHS)}"
+        )
+    wanted = {"MACHINE_ARCH": machine_arch, "OS_VERSION": os_version}
+    lines = []
+    for line in (HERE / "+BUILD_INFO").read_text(encoding="utf-8").splitlines():
+        key = line.split("=", 1)[0]
+        lines.append(f"{key}={wanted[key]}" if wanted.get(key) else line)
+    return ("\n".join(lines) + "\n").encode()
+
+
+def build(
+    version: str,
+    out_dir: Path,
+    runtime: Path,
+    machine_arch: str = "",
+    os_version: str = "",
+) -> Path:
+    """The package file; ``machine_arch`` / ``os_version`` describe the
+    release and processor the runtime was built on."""
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"sysmanage-{version}-netbsd.tgz"
     with tempfile.TemporaryDirectory() as tmp:
@@ -177,6 +213,7 @@ def build(version: str, out_dir: Path, runtime: Path) -> Path:
         meta = {"+CONTENTS": contents(version, depends, files).encode()}
         for name in METADATA[1:]:
             meta[name] = (HERE / name).read_bytes()
+        meta["+BUILD_INFO"] = build_info(machine_arch, os_version)
         with tarfile.open(target, "w:gz", format=tarfile.PAX_FORMAT) as tar:
             for name in METADATA:
                 info = tarfile.TarInfo(name)
@@ -198,8 +235,27 @@ def main() -> int:
         help="the private Python archive from installer/bsd-python/build-runtime.sh "
         "(CI's bsd-runtime job, artifact sysmanage-server-python-netbsd10-amd64)",
     )
+    # From the environment too: `make installer-netbsd` passes no options.
+    parser.add_argument(
+        "--machine-arch",
+        default=os.environ.get("NETBSD_MACHINE_ARCH", ""),
+        help="MACHINE_ARCH for +BUILD_INFO: x86_64 (default), aarch64, riscv64",
+    )
+    parser.add_argument(
+        "--os-version",
+        default=os.environ.get("NETBSD_OS_VERSION", ""),
+        help="OS_VERSION for +BUILD_INFO (default: the checked-in one, 10.1)",
+    )
     args = parser.parse_args()
-    print(build(args.version.lstrip("v"), Path(args.out), Path(args.runtime)))
+    print(
+        build(
+            args.version.lstrip("v"),
+            Path(args.out),
+            Path(args.runtime),
+            machine_arch=args.machine_arch,
+            os_version=args.os_version,
+        )
+    )
     return 0
 
 

@@ -171,7 +171,7 @@ license:
   # Pro+ license key (leave empty for Community Edition)
   key: ""
   # License server URL for phone-home validation
-  phone_home_url: "https://license.sysmanage.io"
+  phone_home_url: "https://license.sysmanage.org"
   # How often to validate license with server (hours)
   phone_home_interval_hours: 24
   # Directory for storing downloaded Pro+ modules

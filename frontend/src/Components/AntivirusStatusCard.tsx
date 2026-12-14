@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { AntivirusStatus, getAntivirusStatus } from '../Services/antivirusService';
 import AntivirusActionButtons, { AntivirusAction } from './AntivirusActionButtons';
 import AntivirusSwapOffer from './AntivirusSwapOffer';
+import { apiErrorText } from '../utils/apiErrorText';
 
 interface AntivirusStatusCardProps {
   hostId: string;
@@ -36,6 +37,9 @@ interface AntivirusStatusCardProps {
   isHostActive?: boolean;
   isAgentPrivileged?: boolean;
   hasOsDefault?: boolean;
+  // Whether the agent can apply an antivirus plan here (ROADMAP 28.16, G1);
+  // refused, the actions are disabled with this reason.
+  ability?: { allowed: boolean; reason: string | null };
   refreshTrigger?: number;
   sx?: object;
 }
@@ -53,6 +57,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
   isHostActive = false,
   isAgentPrivileged = false,
   hasOsDefault = false,
+  ability,
   refreshTrigger = 0,
   sx = {},
 }) => {
@@ -88,6 +93,8 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
     );
   };
 
+  const refused = Boolean(ability && !ability.allowed);
+
   // Helper to get tooltip/title for deploy button
   const getDeployButtonTitle = (status: AntivirusStatus | null): string => {
     if (status?.software_name) {
@@ -95,6 +102,9 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
     }
     if (!hasOsDefault) {
       return t('hostDetail.noAntivirusDefault', 'No antivirus default configured for this OS');
+    }
+    if (refused) {
+      return ability?.reason ?? '';
     }
     if (!isAgentPrivileged) {
       return t('hostDetail.notPrivileged', 'Agent not running in privileged mode');
@@ -110,6 +120,9 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
     if (!status?.software_name) {
       return t('security.notDeployed', 'No antivirus deployed');
     }
+    if (refused) {
+      return ability?.reason ?? '';
+    }
     if (!isAgentPrivileged) {
       return t('hostDetail.notPrivileged', 'Agent not running in privileged mode');
     }
@@ -124,6 +137,9 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
     if (status.enabled === true) {
       return t('security.alreadyEnabled', 'Antivirus already enabled');
     }
+    if (refused) {
+      return ability?.reason ?? '';
+    }
     if (!isAgentPrivileged) {
       return t('hostDetail.notPrivileged', 'Agent not running in privileged mode');
     }
@@ -137,6 +153,9 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
   const getDisableButtonTitle = (status: AntivirusStatus): string => {
     if (status.enabled === false) {
       return t('security.alreadyDisabled', 'Antivirus already disabled');
+    }
+    if (refused) {
+      return ability?.reason ?? '';
     }
     if (!isAgentPrivileged) {
       return t('hostDetail.notPrivileged', 'Agent not running in privileged mode');
@@ -164,7 +183,7 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
         isInitialLoad.current = false;
       } catch (err) {
         console.error('Error fetching antivirus status:', err);
-        setError(t('security.antivirusError', 'Failed to load antivirus status'));
+        setError(apiErrorText(err, t('security.antivirusError', 'Failed to load antivirus status')));
       } finally {
         setLoading(false);
       }
@@ -298,8 +317,8 @@ const AntivirusStatusCard: React.FC<AntivirusStatusCardProps> = ({
           canEnable={canEnableAntivirus}
           canDisable={canDisableAntivirus}
           blocked={{
-            deploy: !isHostActive || !isAgentPrivileged || !hasOsDefault,
-            other: !isHostActive || !isAgentPrivileged,
+            deploy: !isHostActive || !isAgentPrivileged || !hasOsDefault || refused,
+            other: !isHostActive || !isAgentPrivileged || refused,
           }}
           titles={{
             deploy: getDeployButtonTitle(antivirusStatus),

@@ -112,11 +112,13 @@ class BackupTarget(Base):
     escrow_uid = Column(String(255), nullable=True)
     escrow_saved_at = Column(DateTime, nullable=True)
     escrow_saved_by = Column(String(255), nullable=True)
-    # How hosts reach the storage (q84, 25.5): "nfs", or "proxy" for
-    # restate-proxy on the storage host at proxy_host:proxy_port, trusted
+    # How hosts reach the storage (q84, 25.5): "proxy", restate-proxy on the
+    # storage host at proxy_host:proxy_port, trusted
     # through the system store, a site CA (proxy_ca_pem, a certificate, not
-    # a secret) or a pinned key (proxy_pin_sha256).
-    transport = Column(String(16), nullable=False, default="nfs")
+    # a secret) or a pinned key (proxy_pin_sha256).  "nfs" is only a target
+    # left over from before 28.10, which is sent nothing until switched (the
+    # column's server default stays until the column's contract migration).
+    transport = Column(String(16), nullable=False, default="proxy")
     proxy_host = Column(String(255), nullable=True)
     proxy_port = Column(Integer, nullable=True)
     proxy_pin_sha256 = Column(String(64), nullable=True)
@@ -183,14 +185,13 @@ class BackupPolicy(Base):
     # A bulk "Back up now" waiting for a free slot under the target's cap.
     capture_requested_at = Column(DateTime, nullable=True)
     # The storage host's latest audit of this host's repository (JSON list of
-    # {code, level, params}): NFS baseline, own export, append-only layout.
+    # {code, level, params}): service account, restate-proxy, append-only.
     storage_audit = Column(Text, nullable=True)
     storage_audit_at = Column(DateTime, nullable=True)
-    # The host's address as last sent to the storage host (q56): a change
-    # re-sends the storage side's job files and re-prepares its export.
+    # The host's address as last sent to the storage host (q56).  Unread
+    # since 28.10 (no export follows it); dropped with the NFS columns.
     storage_client_address = Column(String(64), nullable=True)
-    # Where the host mounts its repository over NFSv4, as the storage host
-    # reported it (q57); sent to the host, which mounts it per job.
+    # NFS-only (q57), unread since 28.10; dropped by step 2's migration.
     storage_nfs_path = Column(String(1024), nullable=True)
     # The storage host's restate has ``protect`` (2.1.0.1+) and its job is
     # installed (q59): capture -> protect -> seal -> prune.
@@ -216,7 +217,7 @@ class BackupPolicy(Base):
     # (``encrypt_key_ref``).  Community never sets any of them.
     repository_dir = Column(String(255), nullable=True)
     previous_repository_dir = Column(String(255), nullable=True)
-    previous_nfs_path = Column(String(1024), nullable=True)
+    previous_nfs_path = Column(String(1024), nullable=True)  # unread since 28.10
     encrypt_public_key = Column(Text, nullable=True)
     encrypt_fingerprint = Column(String(64), nullable=True)
     encrypt_key_ref = Column(String(1024), nullable=True)
@@ -225,6 +226,10 @@ class BackupPolicy(Base):
     # has held is a BackupPolicyKey row.
     encrypt_rotated_at = Column(DateTime, nullable=True)
     repository_bytes = Column(BigInteger, nullable=True)
+    # When the backup managers were told this host has not been seen for
+    # longer than the gone-host threshold with backups still on storage
+    # (28.24); cleared once it is seen again.
+    silent_notified_at = Column(DateTime, nullable=True)
     # Paths the drift timeline hides as expected churn on this host, restate
     # patterns as a JSON list (q74, Pro+ 24.7); logs and caches are hidden by
     # default besides.
@@ -456,8 +461,8 @@ class BackupEquip(Base):
 
 
 class BackupReach(Base):
-    """Can this host reach the backup storage?  The agent's last TCP check of
-    the storage host's NFS port (2049) at the address it would mount from.
+    """Can this host reach the backup storage?  The agent's last check of the
+    target's restate-proxy (its address and port, and a TLS handshake).
     ``reachable`` is None while a check is out; a check of another address
     (the storage host moved) is not this one's answer."""
 
@@ -471,9 +476,8 @@ class BackupReach(Base):
     command_id = Column(String(36), nullable=True, index=True)
     requested_at = Column(DateTime, nullable=False)
     checked_at = Column(DateTime, nullable=True)
-    # 25.8, behind NAT: the held connection's source port, the storage host's
-    # list_nfs_peers answering it, and the address it saw it come from when
-    # that is not the one the export names (None: not behind NAT, or unknown).
+    # 25.8, behind NAT over NFS: unread since 28.10 (the proxy knows hosts by
+    # their token, never their address); dropped with the NFS columns.
     local_port = Column(Integer, nullable=True)
     peers_command_id = Column(String(36), nullable=True, index=True)
     seen_as = Column(String(255), nullable=True)

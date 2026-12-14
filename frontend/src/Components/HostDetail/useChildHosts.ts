@@ -15,6 +15,7 @@ import { SysManageHost } from '../../Services/hosts';
 import { ChildHost, VirtualizationStatus, ChildHostFormData, AvailableDistribution } from './hostDetailTypes';
 import { buildCreateChildRequest, validateChildHostForm } from './childHostFormLogic';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 // Validation for the create-child-host form. Returns a translated error message
 // for the first failed check, or null when the form is valid.  Extracted to
@@ -250,7 +251,7 @@ export const useChildHosts = ({
         } catch (error) {
             console.error('Error requesting child hosts refresh:', error);
             if (showSnackbar) {
-                setSnackbarMessage(t('hostDetail.childHostsRefreshError', 'Error requesting child hosts refresh'));
+                setSnackbarMessage(apiErrorText(error, t('hostDetail.childHostsRefreshError', 'Error requesting child hosts refresh')));
                 setSnackbarSeverity('error');
                 setSnackbarOpen(true);
             }
@@ -273,7 +274,7 @@ export const useChildHosts = ({
             }, 3000);
         } catch (error) {
             console.error('Error starting child host:', error);
-            setSnackbarMessage(t('hostDetail.childHostStartError', 'Error starting child host'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.childHostStartError', 'Error starting child host')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -295,7 +296,7 @@ export const useChildHosts = ({
             }, 3000);
         } catch (error) {
             console.error('Error stopping child host:', error);
-            setSnackbarMessage(t('hostDetail.childHostStopError', 'Error stopping child host'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.childHostStopError', 'Error stopping child host')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -317,7 +318,7 @@ export const useChildHosts = ({
             }, 5000);
         } catch (error) {
             console.error('Error restarting child host:', error);
-            setSnackbarMessage(t('hostDetail.childHostRestartError', 'Error restarting child host'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.childHostRestartError', 'Error restarting child host')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -339,7 +340,7 @@ export const useChildHosts = ({
             }, 5000);
         } catch (error) {
             console.error('Error requesting child host agent update:', error);
-            setSnackbarMessage(t('hosts.updateAgentFailed', 'Failed to request agent update'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.updateAgentFailed', 'Failed to request agent update')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -418,7 +419,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error enabling WSL:', error);
-            setSnackbarMessage(t('hostDetail.wslEnableFailed', 'Failed to enable WSL'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.wslEnableFailed', 'Failed to enable WSL')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -443,7 +444,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error initializing LXD:', error);
-            setSnackbarMessage(t('hostDetail.lxdInitializeFailed', 'Failed to initialize LXD'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.lxdInitializeFailed', 'Failed to initialize LXD')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -468,7 +469,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error initializing VMM:', error);
-            setSnackbarMessage(t('hostDetail.vmmInitializeFailed', 'Failed to initialize VMM'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.vmmInitializeFailed', 'Failed to initialize VMM')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -493,7 +494,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error initializing KVM:', error);
-            setSnackbarMessage(t('hostDetail.kvmInitializeFailed', 'Failed to initialize KVM'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.kvmInitializeFailed', 'Failed to initialize KVM')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -518,7 +519,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error initializing bhyve:', error);
-            setSnackbarMessage(t('hostDetail.bhyveInitializeFailed', 'Failed to initialize bhyve'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.bhyveInitializeFailed', 'Failed to initialize bhyve')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -543,7 +544,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error disabling bhyve:', error);
-            setSnackbarMessage(t('hostDetail.bhyveDisableFailed', 'Failed to disable bhyve'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.bhyveDisableFailed', 'Failed to disable bhyve')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -568,7 +569,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error enabling KVM modules:', error);
-            setSnackbarMessage(t('hostDetail.kvmModulesEnableFailed', 'Failed to enable KVM modules'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.kvmModulesEnableFailed', 'Failed to enable KVM modules')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -593,7 +594,7 @@ export const useChildHosts = ({
             }
         } catch (error) {
             console.error('Error disabling KVM modules:', error);
-            setSnackbarMessage(t('hostDetail.kvmModulesDisableFailed', 'Failed to disable KVM modules. Ensure no VMs are running.'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.kvmModulesDisableFailed', 'Failed to disable KVM modules. Ensure no VMs are running.')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {

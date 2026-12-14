@@ -66,11 +66,13 @@ def upgrade() -> None:
     # Seed the singleton row if absent.  Matched on the sentinel id so
     # re-running never duplicates it.
     existing = bind.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         text(f"SELECT 1 FROM {_TABLE} WHERE id = :id"),
         {"id": _SINGLETON_ID},
     ).fetchone()
     if not existing:
         bind.execute(
+            # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
             text(f"INSERT INTO {_TABLE} (id, server_role) " "VALUES (:id, :role)"),
             {"id": _SINGLETON_ID, "role": "standard"},
         )

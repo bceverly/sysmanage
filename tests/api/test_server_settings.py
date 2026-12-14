@@ -211,3 +211,24 @@ def test_email_uses_server_scope_when_mt_disabled(engine):
         )
     set_server.assert_any_call("email_host", "mx.server")
     set_tenant.assert_not_called()
+
+
+def test_ipapi_fallback_is_off_by_default_and_editable(engine):
+    """2026-12-14: no host address leaves the server unless an admin turns
+    the ipapi.co fallback on; the local GeoLite2 lookup stays on."""
+    client = _client()
+    got = {
+        s["key"]: s
+        for s in client.get("/api/v1/settings", headers=_auth()).json()["settings"]
+    }
+    assert got["geo_lookup_ipapi_fallback_enabled"]["value"] is False
+    assert got["geo_lookup_ipapi_fallback_enabled"]["group"] == "geolocation"
+    assert got["geo_lookup_enabled"]["value"] is True
+
+    put = client.put(
+        "/api/v1/settings",
+        json={"settings": {"geo_lookup_ipapi_fallback_enabled": True}},
+        headers=_auth(),
+    )
+    by_key = {s["key"]: s["value"] for s in put.json()["settings"]}
+    assert by_key["geo_lookup_ipapi_fallback_enabled"] is True

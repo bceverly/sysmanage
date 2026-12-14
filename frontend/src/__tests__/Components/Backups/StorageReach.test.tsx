@@ -2,8 +2,9 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-// A host that cannot reach the backup storage is not offered backups, and
-// says why; an unknown answer never blocks (Phase 24, 2026-10-30).
+// A host that cannot reach the backup storage (its target's restate-proxy) is
+// not offered backups, and says why; an unknown answer never blocks (Phase 24,
+// 2026-10-30; restate-proxy only since 28.10).
 
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, test, expect, beforeEach } from "vitest";
@@ -26,11 +27,12 @@ import { canBackUp, canEquip, canSetUp, pickBlocked } from "../../../Components/
 import { reachLabel, reasonLabel } from "../../../Components/Backups/backupLabels";
 
 const NO_PATH: BackupReach = {
-  reachable: false, address: "192.168.4.10", port: 2049, storage_fqdn: "nas",
+  reachable: false, address: "nas.example.lan", port: 8443, storage_fqdn: "nas",
   error: "timeout", checked_at: "2026-10-30T12:00:00",
 };
 const MESSAGE =
-  "This host cannot reach the backup storage (nas, 192.168.4.10, NFS port 2049). Backups need a network path to it.";
+  "This host cannot reach the backup storage's restate-proxy (nas.example.lan, port 8443): "
+  + "timeout. Backups need a network path to it, and a certificate this host trusts.";
 
 const row = (over: Partial<BackupHost>): BackupHost => ({
   host_id: "h1", fqdn: "sysmanage.example", platform: "Linux", platform_release: "Ubuntu 26.04",
@@ -52,21 +54,8 @@ describe("storage reach", () => {
     expect(pickBlocked(t as unknown as TFunction, blocked)).toBe(MESSAGE);
   });
 
-  test("a host behind NAT is not offered backups, and says what the storage sees (25.8)", () => {
-    const nat = row({ reach: { ...NO_PATH, reachable: true, error: null,
-      seen_as: "192.168.4.11", host_address: "192.168.122.133" } });
-    expect(canSetUp(nat)).toBe(false);
-    expect(pickBlocked(t as unknown as TFunction, nat)).toBe(
-      "This host is behind NAT: the backup storage (nas) sees it as 192.168.4.11, not "
-      + "192.168.122.133, so it refuses the mount. Put the host on the storage host's network "
-      + "(a bridged network for a virtual machine) instead of behind its NAT.");
-    expect(reachLabel(t as unknown as TFunction, nat.reach as BackupReach)).toBe("Behind NAT");
-    expect(canSetUp(row({ reach: { ...NO_PATH, reachable: true, seen_as: null } }))).toBe(true);
-  });
-
   test("a host that cannot reach the target's restate-proxy says so, and why (25.5)", () => {
-    const proxied = row({ reach: { ...NO_PATH, proxy: true, address: "nas.example.lan",
-      port: 8443, error: "TLS: pin_mismatch" } });
+    const proxied = row({ reach: { ...NO_PATH, error: "TLS: pin_mismatch" } });
     expect(canSetUp(proxied)).toBe(false);
     expect(pickBlocked(t as unknown as TFunction, proxied)).toBe(
       "This host cannot reach the backup storage's restate-proxy (nas.example.lan, port 8443): "
@@ -81,6 +70,7 @@ describe("storage reach", () => {
   test("the bulk skip reason reads plainly", () => {
     expect(reasonLabel(t as unknown as TFunction, "storage_unreachable"))
       .toBe("Cannot reach the backup storage");
+    expect(reachLabel(t as unknown as TFunction)).toBe("Cannot reach the backup storage");
   });
 
   test("the note says why and Check again asks the agent", async () => {

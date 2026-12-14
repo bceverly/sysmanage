@@ -1,0 +1,29 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Build products allowed in the published source tarballs (ROADMAP 28.28,
+# "Release tarball equals git"; read by verify_source_tarball.py).  Every
+# other file in a tarball must be byte-identical to the tagged commit.
+#
+# Format:  <channels> <glob> <kind> -- <reason>
+#   channels  comma-separated (obs, copr, launchpad) or * for all
+#   glob      path inside the tarball, top directory stripped; * also
+#             matches "/" (fnmatch), so dir/* covers the whole tree below
+#   kind      generated        a build product, any content
+#             from:<prefix>    must equal the tagged file at <prefix> + the
+#                              rest of the path after its first directory
+# The first matching line wins: put exceptions above the general rule.
+# Keep this list short; every line is a hole in the check.
+
+*         frontend/dist/*             generated  -- the built frontend (npm run build in the same job)
+*         requirements-prod.txt       generated  -- rewritten by scripts/update-requirements-prod.py in the same job
+*         */__pycache__/*             generated  -- bytecode from the job's own Python runs
+*         __pycache__/*               generated  -- bytecode from the job's own Python runs
+launchpad sbom/*                      generated  -- make sbom in the same job
+launchpad riscv64-wheels/*            generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules
+launchpad ppc64le-wheels/*            generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules
+launchpad s390x-wheels/*              generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules
+launchpad debian/changelog            generated  -- dch adds this release's entry
+launchpad debian/control              generated  -- sysmanage switched to Architecture: any for the per-processor builds
+launchpad debian/*                    from:installer/ubuntu/debian/  -- the packaging, copied from installer/ubuntu/debian

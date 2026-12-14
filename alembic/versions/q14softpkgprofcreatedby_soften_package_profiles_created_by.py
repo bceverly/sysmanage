@@ -46,6 +46,7 @@ def upgrade():
         # was already unsatisfiable in tenant databases.  IF EXISTS makes it
         # idempotent (a fresh DB built from the now-FK-less model has nothing to
         # drop).
+        # nosemgrep: formatted-sql-query, sqlalchemy-execute-raw-query -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         op.execute(f"ALTER TABLE package_profiles DROP CONSTRAINT IF EXISTS {_FK_NAME}")
     # SQLite: the FK is stored inline on the table and is unenforced by default
     # (PRAGMA foreign_keys is off), and in the collapsed/dev single-database mode

@@ -99,7 +99,8 @@ def _current(target: models.BackupTarget, now: Optional[datetime] = None) -> boo
 
 def storage_block(target: models.BackupTarget) -> Optional[Dict[str, Any]]:
     """``cert`` for the storage side's ``proxy``, or None when the server
-    issues no certificate for this target (NFS, or the operator's own CA)."""
+    issues no certificate for this target (not on restate-proxy, or the
+    operator's own CA)."""
     if not managed(target):
         return None
     current = _current(target)

@@ -20,6 +20,7 @@ from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.services.observability_shim import try_engine_otel_grafana_connection
+from backend.services.observability_support import raise_if_otel_unsupported
 from backend.utils.verbosity_logger import sanitize_log
 
 from .models import OpenTelemetryDeployResponse
@@ -117,6 +118,8 @@ def connect_opentelemetry_to_grafana(
             # Plan is restart-only (matches legacy semantics -- config
             # was pinned at deploy time, connect just triggers a service
             # restart so any out-of-band edits take effect).
+            # A platform with no plan gets its reason (409), not the 503 (28.16 G8).
+            raise_if_otel_unsupported(host, tenant_session)
             engine_msg_id = try_engine_otel_grafana_connection(
                 host, "connect", grafana_url, tenant_session
             )
@@ -237,6 +240,8 @@ def disconnect_opentelemetry_from_grafana(
             host_fqdn = host.fqdn
 
             # Engine path only -- see connect endpoint above for rationale.
+            # A platform with no plan gets its reason (409), not the 503 (28.16 G8).
+            raise_if_otel_unsupported(host, tenant_session)
             engine_msg_id = try_engine_otel_grafana_connection(
                 host, "disconnect", "", tenant_session
             )

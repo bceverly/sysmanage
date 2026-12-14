@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 import axiosInstance from './api.js';
+import type { OsFamily } from '../utils/osFamily';
 
 export interface Script {
   id?: string;
@@ -45,6 +46,9 @@ export interface Host {
   approval_status: string;
   last_access: string;
   platform?: string;
+  platform_release?: string;
+  // The server's resolved OS (backend/services/os_family.py, ROADMAP 28.16).
+  os_family?: OsFamily | null;
   script_execution_enabled?: boolean;
   enabled_shells?: string;
 }

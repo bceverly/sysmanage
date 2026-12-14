@@ -11,13 +11,21 @@ import uuid
 from typing import Dict
 
 from fastapi import APIRouter, Body, Depends, HTTPException
-from sqlalchemy.orm import sessionmaker
 
 from backend.api.host_utils import validate_host_approval_status
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
-from backend.persistence import db, models
+from backend.persistence import models
+from backend.persistence.partitions import request_sessionmaker
+from backend.services import os_family
 from backend.services.observability_shim import try_engine_graylog_attach
+from backend.services.observability_support import (
+    BSD_GRAYLOG_MECHANISMS,
+    REASON_ENGINE_NOT_LOADED,
+    WINDOWS_GRAYLOG_MECHANISM,
+    engine_loaded,
+    graylog_refusal,
+)
 from backend.utils.verbosity_logger import sanitize_log
 
 router = APIRouter()
@@ -45,12 +53,9 @@ def get_host_graylog_attachment(
 
         logger.info("Fetching Graylog attachment for host %s", sanitize_log(host_id))
 
-        session_local = sessionmaker(
-            bind=db.get_engine(),
-            autocommit=False,
-            autoflush=False,
-            expire_on_commit=False,
-        )
+        # The tenant's database on a multi-tenant server (28.16): the main
+        # one has no rows for a tenant's hosts, so this read 404s there.
+        session_local = request_sessionmaker()
 
         with session_local() as session:
             # Convert string UUID to UUID object if needed
@@ -100,6 +105,75 @@ def get_host_graylog_attachment(
         ) from e
 
 
+@router.get("/host/{host_id}/graylog_eligibility", dependencies=[Depends(JWTBearer())])
+def get_host_graylog_eligibility(
+    host_id: str,
+    current_user: str = Depends(get_current_user),
+):
+    """Can this host be attached to Graylog, and if not, why (28.16 G8).
+
+    The same answer the attach endpoint gives, asked ahead so the UI can
+    disable Attach with the reason instead of failing after a click::
+
+        {"eligible": bool, "reason": code | None, "detail": str | None,
+         "mechanisms": [...] | None, "engine_loaded": bool}
+
+    ``reason``: ``unsupported_platform`` or ``engine_not_loaded``.
+    ``mechanisms`` narrows the choice where the platform does (the BSDs:
+    syslog only; Windows: the Sidecar only); None means every mechanism.
+    """
+    del current_user  # authenticated by the dependency; no role is needed to read
+    try:
+        host_uuid = uuid.UUID(host_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=_("Invalid host ID format")) from e
+
+    with request_sessionmaker()() as session:
+        host = session.query(models.Host).filter(models.Host.id == host_uuid).first()
+        if not host:
+            raise HTTPException(status_code=404, detail=_("Host not found"))
+        refusal = graylog_refusal(host)
+        mechanisms = _graylog_mechanisms(host)
+
+    loaded = engine_loaded()
+    if refusal is not None:
+        return {
+            "eligible": False,
+            "reason": refusal.reason,
+            "detail": refusal.detail,
+            "mechanisms": [],
+            "engine_loaded": loaded,
+        }
+    if not loaded:
+        return {
+            "eligible": False,
+            "reason": REASON_ENGINE_NOT_LOADED,
+            "detail": _(
+                "Graylog attach requires the Pro+ observability_engine "
+                "to be loaded on the server."
+            ),
+            "mechanisms": mechanisms,
+            "engine_loaded": False,
+        }
+    return {
+        "eligible": True,
+        "reason": None,
+        "detail": None,
+        "mechanisms": mechanisms,
+        "engine_loaded": True,
+    }
+
+
+def _graylog_mechanisms(host):
+    """The mechanisms this host's platform allows, or None for all of them."""
+    identity = os_family.os_family(host)
+    if identity.is_bsd:
+        return list(BSD_GRAYLOG_MECHANISMS)
+    if identity.family == os_family.WINDOWS:
+        return [WINDOWS_GRAYLOG_MECHANISM]
+    return None
+
+
 @router.post("/host/{host_id}/attach_to_graylog", dependencies=[Depends(JWTBearer())])
 def attach_host_to_graylog(
     host_id: str,
@@ -117,12 +191,9 @@ def attach_host_to_graylog(
     Returns:
         Success message with command ID
     """
-    session_local = sessionmaker(
-        bind=db.get_engine(),
-        autocommit=False,
-        autoflush=False,
-        expire_on_commit=False,
-    )
+    # The tenant's database on a multi-tenant server (28.16), like the
+    # eligibility endpoint: the main one has no rows for a tenant's hosts.
+    session_local = request_sessionmaker()
 
     with session_local() as session:
         # Get host
@@ -152,6 +223,12 @@ def attach_host_to_graylog(
                     "and port in the request body."
                 ),
             )
+
+        # A platform (or mechanism) with no plan gets its reason as a 409,
+        # not the "engine not loaded" 503 below (ROADMAP 28.16 G8).
+        refusal = graylog_refusal(host, mechanism)
+        if refusal is not None:
+            raise refusal
 
         try:
             engine_message_id = try_engine_graylog_attach(

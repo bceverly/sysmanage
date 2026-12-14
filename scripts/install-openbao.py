@@ -215,9 +215,10 @@ def install_via_package_manager():
                         # executable that no other user can read is no
                         # use to anyone on a multi-user box, and these
                         # are user-bin installs (not setuid).
+                        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them
                         os.chmod(
                             target_path, 0o755
-                        )  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                        )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
                         print(f"OpenBAO installed to: {target_path}")
                         print("Add ~/.local/bin to your PATH if not already done")
                         return True
@@ -362,9 +363,10 @@ def install_via_package_manager():
                         # executable that no other user can read is no
                         # use to anyone on a multi-user box, and these
                         # are user-bin installs (not setuid).
+                        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them
                         os.chmod(
                             target_path, 0o755
-                        )  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                        )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
                         print(f"OpenBAO installed to: {target_path}")
                         print("Add ~/.local/bin to your PATH if not already done")
                         return True
@@ -647,6 +649,7 @@ def install_from_binary():
 
                 # Make binary executable (Unix-like systems)
                 if platform.system().lower() != "windows":
+                    # nosemgrep: insecure-file-permissions -- owner-only executable mode for the downloaded binary
                     os.chmod(
                         binary_path, 0o700
                     )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
@@ -710,9 +713,10 @@ def install_from_binary():
                 # see the ~/.local/bin chmod block earlier for the FP
                 # rationale.
                 if platform.system().lower() != "windows":
+                    # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them
                     os.chmod(
                         binary_path, 0o755
-                    )  # lgtm[py/overly-permissive-file]  nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+                    )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
 
                 # Install to appropriate location
                 install_path = get_install_path()
@@ -811,6 +815,7 @@ def extract_from_deb(deb_file):
                     binary_path = os.path.join(root, "bao")
 
                     # Make executable
+                    # nosemgrep: insecure-file-permissions -- owner-only executable mode for the downloaded binary
                     os.chmod(
                         binary_path, 0o700
                     )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions

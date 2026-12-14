@@ -171,6 +171,7 @@ def _seed_roles(bind) -> None:
         ).scalar()
         if not existing:
             op.execute(
+                # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
                 sa.text(
                     "INSERT INTO security_roles (id, name, description, group_id) "
                     f"VALUES ({id_ph}, :name, :description, {gid_ph})"

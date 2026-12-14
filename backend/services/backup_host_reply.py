@@ -6,8 +6,8 @@
 25.9): the quiesce hooks it finds present, what it can do beyond the 2.0
 contract, and its network shares -- stored on the policy, and the server's
 own capture job re-sent when they change it.  With restate-proxy (25.5): the
-hashes of the proxy tokens the host made for itself, and whether its restate
-reads through the proxy -- either changing re-sends both sides' jobs."""
+hashes of the proxy tokens the host made for itself -- a change re-sends both
+sides' jobs."""
 
 import json
 import re
@@ -68,20 +68,11 @@ def store_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:
             policy.config_version += 1
 
 
-def _proxy_abilities(policy: models.BackupPolicy) -> tuple:
-    """What the host's restate can do through a proxy: a change re-sends
-    both sides' jobs (reads, then captures, go through it)."""
-    found = set(proxy.abilities(policy))
-    return (proxy.REMOTE_ABILITY in found, proxy.REMOTE_CAPTURE in found)
-
-
 def store_refused(db: Session, run: models.BackupRun, message: Any) -> None:
-    """A REFUSED host configure's abilities (2026-11-24).  A restate-proxy
-    target's settings go to a host only once it is known to read through
-    the proxy, and that was learned only from an accepted configure -- so a
-    host whose first configure was NFS, on a site with no NFS (an air gap),
-    was refused forever.  Its agent now says what its restate can do even
-    when it refuses; a new proxy ability sends the job files again now."""
+    """A REFUSED host configure's abilities (2026-11-24): its agent says what
+    its restate can do even when it refuses, and they are kept.  (Its job
+    files no longer depend on them: every host captures through the proxy
+    since 28.10.)"""
     reply = message.get("result") if isinstance(message, dict) else None
     if run.action != jobs.CONFIGURE or not isinstance(reply, dict):
         return
@@ -101,11 +92,7 @@ def store_refused(db: Session, run: models.BackupRun, message: Any) -> None:
     )
     if policy is None:
         return
-    could = _proxy_abilities(policy)
     store_abilities(policy, reply.get("abilities"))
-    if _proxy_abilities(policy) != could:
-        policy.config_version += 1
-        backup_tick.configure_now(db)
 
 
 def store(
@@ -116,7 +103,6 @@ def store(
     takes ``hook_option`` -- its job files are re-sent now: the first
     configure could not know them (25.9)."""
     before = jobs.capture_hooks(policy) if policy is not None else None
-    could = policy is not None and _proxy_abilities(policy)
     store_hooks(policy, reply.get("hooks"))
     store_abilities(policy, reply.get("abilities"))
     network_mounts.store_configured(policy, reply.get("network_mounts"))
@@ -129,9 +115,7 @@ def store(
     if policy is None:
         return
     if (
-        (server_paths.server_policy(policy) and jobs.capture_hooks(policy) != before)
-        or tokens_changed
-        or _proxy_abilities(policy) != could
-    ):
+        server_paths.server_policy(policy) and jobs.capture_hooks(policy) != before
+    ) or tokens_changed:
         policy.config_version += 1
         backup_tick.configure_now(db)

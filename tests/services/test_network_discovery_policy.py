@@ -206,8 +206,13 @@ class TestReconcile:
                 return_value=False,
             ), patch.object(
                 background_ticks.backup_tick, "start_if_licensed", return_value=None
+            ), patch.object(
+                # 28.29: every edition; stubbed so no real task is created.
+                background_ticks.server_certificate,
+                "start_if_licensed",
+                return_value=None,
             ):
-                assert background_ticks.start_licensed_ticks() == [None] * 9
+                assert background_ticks.start_licensed_ticks() == [None] * 10
 
 
 class TestRecorrelate:

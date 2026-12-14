@@ -43,6 +43,7 @@ def upgrade() -> None:
         return
     if _COLUMN not in {c["name"] for c in insp.get_columns(_TABLE)}:
         op.add_column(_TABLE, sa.Column(_COLUMN, sa.String(64), nullable=True))
+    # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
     op.execute(sa.text(f"UPDATE {_TABLE} SET config_version = config_version + 1"))
 
 

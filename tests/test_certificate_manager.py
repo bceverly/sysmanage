@@ -54,8 +54,8 @@ class TestCertificateManager:
         cert_manager = CertificateManager()
         private_key = cert_manager.generate_private_key()
 
-        assert private_key.key_size == 2048
-        assert private_key.public_key().key_size == 2048
+        assert private_key.key_size == 3072
+        assert private_key.public_key().key_size == 3072
 
     @patch("backend.security.certificate_manager.get_config")
     def test_ensure_ca_certificate_creates_new(self, mock_get_config):
@@ -766,7 +766,7 @@ def test_issued_certificates_pass_a_strict_x509_check(mock_get_config, tmp_path)
     with patch("backend.security.certificate_manager.os.environ", {}):
         manager = CertificateManager()
         manager.ensure_ca_certificate()
-        key = ec.generate_private_key(ec.SECP256R1())
+        key = ec.generate_private_key(ec.SECP384R1())
         leaf = manager.issue_proxy_certificate(key.public_key(), "localhost")
         ca_pem = Path(manager.ca_cert_path).read_text(encoding="ascii")
     ca = x509.load_pem_x509_certificate(ca_pem.encode())

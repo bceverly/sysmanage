@@ -41,6 +41,10 @@ def _apply_child_host_delete_result(session, child, outcome: Dict[str, Any]) -> 
         if linked_host_id:
             linked = session.query(Host).filter(Host.id == linked_host_id).first()
             if linked:
+                # Its backups stay on storage: keep their record (28.24).
+                from backend.services import backup_gone
+
+                backup_gone.retain_host(session, linked.id, "system:child-host-delete")
                 session.delete(linked)
     else:
         child.status = "error"

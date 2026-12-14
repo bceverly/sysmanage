@@ -199,3 +199,79 @@ async def test_a_host_updates_would_refuse_is_warned_on_and_then_cleared(session
     session.refresh(host)
     assert not disk_space.update_blocked(host)
     assert disk_space.summary(session)["disk_nearly_full"] == 0
+
+
+# --- an update the agent refused (ROADMAP 28.16) ------------------------------------
+
+REFUSED = {
+    "package_name": "systemd",
+    "package_manager": "apt",
+    "error": "Not enough disk space: / has 280 MB free ...",
+    "reason": "disk_space",
+    "disk_mount": "/",
+    "disk_free": 280 * MIB,
+    "disk_need": 512 * MIB,
+}
+
+
+@pytest.mark.asyncio
+async def test_an_update_the_agent_refused_shows_on_the_host(session):
+    # pylint: disable-next=import-outside-toplevel
+    from backend.api.update_handlers import handle_update_apply_result
+
+    host = _host(session, fqdn="refused.example")
+    await handle_update_apply_result(
+        session,
+        _Conn(host.id),
+        {"updated_packages": [], "failed_packages": [REFUSED]},
+    )
+    session.refresh(host)
+    assert disk_space.update_blocked(host)
+    assert disk_space.view(host)["disk_update_short"] == {
+        "mount": "/", "free": 280 * MIB, "need": 512 * MIB,
+    }  # fmt: skip
+    assert disk_space.summary(session)["disk_hosts"][0]["fqdn"] == "refused.example"
+
+
+def test_the_agents_floor_holds_until_the_disk_has_room(session):
+    host = _host(session, fqdn="floor.example")
+    # An agent whose floor is higher than this server's copy of it.
+    refused = dict(REFUSED, disk_free=700 * MIB, disk_need=GIB)
+    assert disk_space.record_refusal(session, host.id, [refused])
+    disk_space.record_update_shortfall(host, [_fs("/", 8 * GIB, 800 * MIB)])
+    assert disk_space.view(host)["disk_update_short"] == {
+        "mount": "/", "free": 800 * MIB, "need": GIB,
+    }  # fmt: skip
+    disk_space.record_update_shortfall(host, [_fs("/", 8 * GIB, 2 * GIB)])
+    assert not disk_space.update_blocked(host)
+
+
+def test_a_windows_refusal_names_the_drive_as_the_disk_list_does(session):
+    host = _host(session, fqdn="win.example")
+    win = dict(REFUSED, disk_mount="C:\\")
+    assert disk_space.record_refusal(session, host.id, [win])
+    assert host.disk_update_short_mount == "C:"
+
+
+@pytest.mark.parametrize(
+    "failed",
+    [
+        [],
+        [{"package_name": "x", "error": "dpkg failed"}],
+        [dict(REFUSED, reason="other")],
+        [dict(REFUSED, disk_mount="")],
+        [dict(REFUSED, disk_free="lots")],
+        [dict(REFUSED, disk_need=True)],
+        [dict(REFUSED, disk_need=-1)],
+        ["not a dict"],
+    ],
+)
+def test_anything_else_is_not_a_disk_refusal(session, failed):
+    host = _host(session, fqdn="other.example")
+    assert not disk_space.record_refusal(session, host.id, failed)
+    assert not disk_space.update_blocked(host)
+
+
+def test_a_refusal_for_an_unknown_host_is_ignored(session):
+    assert not disk_space.record_refusal(session, uuid.uuid4(), [REFUSED])
+    assert not disk_space.record_refusal(session, None, [REFUSED])

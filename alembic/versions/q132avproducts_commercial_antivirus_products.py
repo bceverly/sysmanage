@@ -57,6 +57,7 @@ def upgrade() -> None:
         if name not in have:
             op.add_column(TABLE, column())
     op.execute(
+        # nosemgrep: avoid-sqlalchemy-text -- Alembic migration: SQL built from this migration's own constants and schema names, no outside input
         sa.text(
             f"UPDATE {TABLE} SET vendor = 'defender' "  # nosec B608  # constant table
             "WHERE vendor IS NULL AND product_name LIKE 'Microsoft Defender%'"

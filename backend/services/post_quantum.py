@@ -223,8 +223,10 @@ def fleet(now: Optional[datetime] = None) -> Dict:
     channel_not_ready: List[Dict] = []
     restate_not_ready: List[Dict] = []
     # pylint: disable-next=import-outside-toplevel
-    from backend.services import proxy_post_quantum
+    from backend.services import proxy_post_quantum, server_certificate
 
+    # Which agents could validate an ML-DSA server certificate (28.29).
+    certificate_agents = server_certificate.AgentTally()
     for label, tenant_id, session in iter_host_databases():
         try:
             hosts = (
@@ -239,6 +241,7 @@ def fleet(now: Optional[datetime] = None) -> Dict:
                 status = tls_posture.status(host)
                 counts[status] += 1
                 _count_channel(host, status, tenant_id, channel, channel_not_ready)
+                certificate_agents.add(host, tenant_id)
                 if status != tls_posture.POST_QUANTUM:
                     row = _host_row(host, status, tenant_id)
                     fips += row["fips"]
@@ -265,6 +268,7 @@ def fleet(now: Optional[datetime] = None) -> Dict:
         # Hosts whose restate a proxy requiring post-quantum would refuse.
         "restate_classical": len(restate_not_ready),
         "restate_not_ready": restate_not_ready[:LISTED],
+        "certificate_agents": certificate_agents.result(),
     }
 
 
@@ -295,6 +299,25 @@ def parse_nginx_v(text: str) -> Optional[Dict]:
     }
 
 
+# The compose stack (container/, ROADMAP 28.26) runs nginx in its own
+# container, so there is no binary here to ask: the nginx container writes
+# its ``nginx -V`` to a shared volume and the server image names the file.
+NGINX_V_FILE_ENV = "SYSMANAGE_NGINX_V_FILE"
+
+
+def _nginx_v_from_file() -> Optional[str]:
+    """``nginx -V`` as recorded by the nginx container, or None."""
+    path = os.environ.get(NGINX_V_FILE_ENV)
+    if not path:
+        return None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read(65536)
+    except OSError as error:
+        logger.debug("Post-quantum: %s unreadable: %s", path, error)
+        return None
+
+
 def server_nginx() -> Optional[Dict]:
     """``{"library", "capable"}`` for this host's nginx, or None (no nginx
     here -- a development server, or nginx on another machine).  Cached."""
@@ -323,6 +346,8 @@ def server_nginx() -> Optional[Dict]:
             value = parse_nginx_v(done.stderr + done.stdout) or {}
         except (OSError, subprocess.SubprocessError) as error:
             logger.debug("Post-quantum: nginx -V failed: %s", error)
+    else:
+        value = parse_nginx_v(_nginx_v_from_file() or "") or {}
     _NGINX_CACHE.update(value=value, at=time.monotonic())
     return value or None
 
@@ -380,6 +405,7 @@ def warn_if_fips_override(log=None) -> bool:
 def summary() -> Dict:
     """Everything the banner and the settings card show."""
     hosts = fleet()
+    agents = hosts.pop("certificate_agents", None)
     nginx = server_nginx()
     fips = server_fips()
     left_out = settings_service.get_setting(LEFT_OUT_SETTING) or []
@@ -398,7 +424,20 @@ def summary() -> Dict:
         # Classical agents refused while the requirement is on (pq_refusals).
         "refused": _refused(),
         "server_fqdn": socket.getfqdn(),
+        # The certificate nginx presents, and whether a stronger one exists.
+        "server_certificate": _server_certificate(agents),
     }
+
+
+def _server_certificate(agents) -> Optional[Dict]:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import server_certificate
+
+    try:
+        return server_certificate.view(agents)
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.exception("Server certificate: status not built")
+        return None
 
 
 def banner_shown() -> bool:

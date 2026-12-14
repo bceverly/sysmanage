@@ -30,12 +30,14 @@ from tests.services.test_backup_results import (  # noqa: F401  # pylint: disabl
 from tests.test_backups_api import MANAGER, RESTORER, _status
 
 CAN_CHECK = json.dumps({"capabilities": ["backup", "backup_reach"], "commands": []})
-NAS = "192.168.4.10"
+# What hosts reach: the target's restate-proxy (28.10: the only transport).
+NAS = "nas.lab"
+PORT = 8443
+CHECK = {"address": NAS, "proxy": {"port": PORT}}
 
 
 def _ready(session):
     s = _setup(session)
-    s.nas.ipv4 = NAS
     s.host.agent_capabilities = CAN_CHECK
     session.flush()
     return s
@@ -43,7 +45,7 @@ def _ready(session):
 
 def _answer(session, host, command_id, reachable, error=None, wrapped=False):
     result = {"success": True, "reachable": reachable, "address": NAS,
-              "port": 2049, "error": error}  # fmt: skip
+              "port": PORT, "error": error}  # fmt: skip
     if wrapped:
         result = {"success": True, "result": result}
     assert reach.record_result(session, host.id, {
@@ -53,7 +55,7 @@ def _answer(session, host, command_id, reachable, error=None, wrapped=False):
 
 def _unreachable(session, s, sent):
     command_id = reach.start(session, s.host)
-    assert sent[-1][1:] == ("check_backup_storage", {"address": NAS})
+    assert sent[-1][1:] == ("check_backup_storage", CHECK)
     _answer(session, s.host, command_id, False, "timeout")
     return command_id
 
@@ -62,7 +64,7 @@ def test_a_check_asks_only_the_storage_address_and_records_the_answer(session, s
     s = _ready(session)
     assert reach.due(session, s.host)
     command_id = reach.start(session, s.host)
-    assert sent == [(str(s.host.id), "check_backup_storage", {"address": NAS})]
+    assert sent == [(str(s.host.id), "check_backup_storage", CHECK)]
     assert reach.state(session, s.host) is None  # still checking: unknown
     assert not reach.blocked(session, s.host)
     _answer(session, s.host, command_id, True, wrapped=True)
@@ -76,14 +78,15 @@ def test_an_unreachable_storage_blocks_with_a_plain_message(session, sent):
     _unreachable(session, s, sent)
     assert reach.blocked(session, s.host)
     text = reach.message(session, s.host)
-    assert "nas.lab" in text and NAS in text and "2049" in text
+    assert NAS in text and str(PORT) in text and "timeout" in text
+    assert "NFS" not in text
 
 
 def test_unknown_never_blocks_and_a_moved_storage_host_is_asked_again(session, sent):
     s = _ready(session)
     assert not reach.blocked(session, s.host)  # never checked
     _unreachable(session, s, sent)
-    s.nas.ipv4 = "192.168.4.11"
+    s.target.proxy_host = "nas2.lab"
     session.flush()
     assert not reach.blocked(session, s.host) and reach.due(session, s.host)
 

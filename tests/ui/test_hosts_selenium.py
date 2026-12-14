@@ -13,8 +13,14 @@ When adding/modifying tests, ensure feature parity across platforms.
 import time
 
 import pytest
-from selenium.common.exceptions import NoSuchElementException, TimeoutException
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
+
+from tests.ui.ui_stack import SEED_HOST_FQDN
+
+# MUI DataGrid: data rows carry data-id; the header row is also a
+# "MuiDataGrid-row--..." element, so a bare class match counts it as data.
+DATA_ROW = ".MuiDataGrid-row[data-id]"
 
 
 def login_helper(selenium_page, test_user):
@@ -141,220 +147,91 @@ def login_helper(selenium_page, test_user):
     time.sleep(1)
 
 
+def _screenshot(selenium_page, name):
+    path = f"tests/ui/test-results/selenium_hosts_{name}_failure_{int(time.time())}.png"
+    selenium_page.screenshot(path)
+    print(f"  [ERROR] Screenshot saved: {path}")
+
+
+def _open_hosts(selenium_page, test_user):
+    login_helper(selenium_page, test_user)
+    selenium_page.goto("/hosts")
+    return selenium_page.wait_for_element_visible(
+        By.CSS_SELECTOR, '[role="grid"]', timeout=20
+    )
+
+
+def _seed_row(selenium_page):
+    """The grid row of the host the UI stack seeded."""
+    return selenium_page.wait_for_element_visible(
+        By.XPATH,
+        f'//div[contains(@class, "MuiDataGrid-row") and @data-id]'
+        f'[.//*[contains(text(), "{SEED_HOST_FQDN}")]]',
+        timeout=20,
+    )
+
+
 def test_hosts_page_loads(selenium_page, test_user, ui_config, start_server):
-    """Test that the Hosts page loads successfully"""
+    """The Hosts page loads and renders its grid."""
     browser_name = selenium_page.browser_name
     print(f"\n=== Testing Hosts page load with Selenium ({browser_name}) ===")
-
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
-
-        # Navigate to Hosts page
-        selenium_page.goto("/hosts")
-        time.sleep(3)  # Wait for page load
-
-        # Verify we're on the hosts page
+        grid = _open_hosts(selenium_page, test_user)
         current_url = selenium_page.get_current_url()
         assert "/hosts" in current_url, f"Expected /hosts in URL, got: {current_url}"
-
-        # Verify page title or header
-        page_header_selectors = [
-            (By.XPATH, '//h1[contains(text(), "Hosts")]'),
-            (By.XPATH, '//h2[contains(text(), "Hosts")]'),
-            (By.XPATH, '//*[@class="page-title"][contains(text(), "Hosts")]'),
-        ]
-
-        header_found = False
-        for by, selector in page_header_selectors:
-            try:
-                selenium_page.driver.find_element(by, selector)
-                header_found = True
-                print(f"  [OK] Found Hosts page header")
-                break
-            except NoSuchElementException:
-                continue
-
-        if not header_found:
-            print("  - Page header not found (may use different structure)")
-
-        print(f"  [OK] Hosts page loaded successfully ({browser_name})")
-
+        assert grid.is_displayed(), "Hosts grid is not visible"
+        print(f"  [OK] Hosts page loaded with its grid ({browser_name})")
     except Exception:
-        screenshot_path = (
-            f"tests/ui/test-results/selenium_hosts_load_failure_{int(time.time())}.png"
-        )
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Hosts page load test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "load")
         raise
 
 
 def test_hosts_data_displays(selenium_page, test_user, ui_config, start_server):
-    """Test that host data actually displays in the grid"""
+    """The seeded host shows as a data row in the grid."""
     browser_name = selenium_page.browser_name
     print(f"\n=== Testing Hosts data display with Selenium ({browser_name}) ===")
-
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
-
-        # Navigate to Hosts page
-        selenium_page.goto("/hosts")
-        time.sleep(3)
-
-        # Look for row data in the grid
-        row_selectors = [
-            (By.CSS_SELECTOR, '[class*="MuiDataGrid-row"]'),  # MUI DataGrid rows
-            (By.CSS_SELECTOR, '[role="row"]'),  # Generic ARIA row role
-            (By.CSS_SELECTOR, '[class*="ag-row"]'),  # AG Grid
-            (By.CSS_SELECTOR, "tbody tr"),  # Plain table rows
-        ]
-
-        rows_found = False
-        row_elements = []
-        for by, selector in row_selectors:
-            try:
-                row_elements = selenium_page.driver.find_elements(by, selector)
-                # Filter out header rows if using role="row"
-                if by == (By.CSS_SELECTOR, '[role="row"]'):
-                    row_elements = [
-                        r
-                        for r in row_elements
-                        if "rowgroup" not in r.get_attribute("class")
-                    ]
-
-                if row_elements:
-                    rows_found = True
-                    print(f"  [OK] Found {len(row_elements)} row(s) in the grid")
-                    break
-            except NoSuchElementException:
-                continue
-
-        if not rows_found:
-            print(
-                "  [INFO] No host data rows found - this may be OK if no hosts are registered"
-            )
-            print("  [INFO] Checking for 'no data' message")
-
-            # Look for "no data" or empty state message
-            no_data_selectors = [
-                (By.XPATH, '//*[contains(text(), "No hosts")]'),
-                (By.XPATH, '//*[contains(text(), "no data")]'),
-                (By.XPATH, '//*[contains(text(), "No data")]'),
-                (By.CSS_SELECTOR, '[class*="empty"]'),
-            ]
-
-            no_data_found = False
-            for by, selector in no_data_selectors:
-                try:
-                    selenium_page.driver.find_element(by, selector)
-                    no_data_found = True
-                    print("  [OK] Found 'no data' message - grid is working but empty")
-                    break
-                except NoSuchElementException:
-                    continue
-
-            if not no_data_found:
-                print("  [WARNING] No rows and no 'empty state' message found")
-        else:
-            # Verify at least one row has visible text content
-            has_content = False
-            for row in row_elements[:5]:  # Check first 5 rows
-                if row.text.strip():
-                    has_content = True
-                    print(f"  [OK] Row contains data: {row.text[:50]}...")
-                    break
-
-            assert has_content, "Grid rows exist but contain no visible text"
-
-        print(f"  [OK] Hosts data display test passed ({browser_name})")
-
+        _open_hosts(selenium_page, test_user)
+        row = _seed_row(selenium_page)
+        assert SEED_HOST_FQDN in row.text, f"Row text: {row.text!r}"
+        rows = selenium_page.find_elements(By.CSS_SELECTOR, DATA_ROW)
+        print(f"  [OK] {len(rows)} data row(s); seeded host shown ({browser_name})")
     except Exception:
-        screenshot_path = (
-            f"tests/ui/test-results/selenium_hosts_data_failure_{int(time.time())}.png"
-        )
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Hosts data display test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "data")
         raise
 
 
 def test_hosts_grid_interactive(selenium_page, test_user, ui_config, start_server):
-    """Test that the hosts grid is interactive (sorting, clicking, etc.)"""
+    """Sorting by a column header and selecting a row both work."""
     browser_name = selenium_page.browser_name
     print(f"\n=== Testing Hosts grid interactivity with Selenium ({browser_name}) ===")
-
     try:
-        # Login first
-        login_helper(selenium_page, test_user)
+        _open_hosts(selenium_page, test_user)
+        _seed_row(selenium_page)
 
-        # Navigate to Hosts page
-        selenium_page.goto("/hosts")
-        time.sleep(3)
+        header = selenium_page.wait_for_element_clickable(
+            By.XPATH,
+            '//div[@role="columnheader"][.//*[normalize-space(text())="FQDN"]]',
+        )
+        before = header.get_attribute("aria-sort")
+        header.click()
+        selenium_page.wait.until(
+            lambda _driver: header.get_attribute("aria-sort") != before
+        )
+        print(f"  [OK] FQDN sort: {before} -> {header.get_attribute('aria-sort')}")
 
-        # Try to find and click a column header to test sorting
-        header_selectors = [
-            (
-                By.CSS_SELECTOR,
-                '[class*="MuiDataGrid-columnHeader"]',
-            ),  # MUI DataGrid headers
-            (
-                By.CSS_SELECTOR,
-                '[role="columnheader"]',
-            ),  # Generic ARIA columnheader role
-            (By.CSS_SELECTOR, '[class*="ag-header-cell"]'),  # AG Grid
-            (By.CSS_SELECTOR, "th"),  # Plain table headers
-        ]
-
-        clickable_header = None
-        for by, selector in header_selectors:
-            try:
-                headers = selenium_page.driver.find_elements(by, selector)
-                if headers:
-                    clickable_header = headers[0]
-                    print(f"  [OK] Found clickable header: {clickable_header.text}")
-                    break
-            except NoSuchElementException:
-                continue
-
-        if clickable_header:
-            # Try clicking to sort
-            original_text = clickable_header.text
-            clickable_header.click()
-            time.sleep(1)
-            print(
-                f"  [OK] Clicked column header '{original_text}' - sorting should work"
-            )
-        else:
-            print("  [INFO] No clickable headers found - sorting test skipped")
-
-        # Try to select a row (if rows exist)
-        row_selectors = [
-            (By.CSS_SELECTOR, '[class*="MuiDataGrid-row"]'),  # MUI DataGrid rows
-            (By.CSS_SELECTOR, '[class*="ag-row"]'),  # AG Grid
-            (By.CSS_SELECTOR, "tbody tr"),  # Plain table rows
-        ]
-
-        for by, selector in row_selectors:
-            try:
-                rows = selenium_page.driver.find_elements(by, selector)
-                if rows:
-                    first_row = rows[0]
-                    first_row.click()
-                    time.sleep(1)
-                    print(f"  [OK] Clicked first row - selection should work")
-                    break
-            except (NoSuchElementException, Exception):
-                continue
-
-        print(f"  [OK] Hosts grid interactivity test passed ({browser_name})")
-
+        # Sorting re-renders the rows: look the row up again.
+        checkbox = _seed_row(selenium_page).find_element(
+            By.CSS_SELECTOR, 'input[type="checkbox"]'
+        )
+        selenium_page.driver.execute_script("arguments[0].click();", checkbox)
+        selenium_page.wait.until(
+            lambda _driver: _seed_row(selenium_page).get_attribute("aria-selected")
+            == "true"
+        )
+        print(f"  [OK] Row selection works ({browser_name})")
     except Exception:
-        screenshot_path = f"tests/ui/test-results/selenium_hosts_interactive_failure_{int(time.time())}.png"
-        selenium_page.screenshot(screenshot_path)
-        print(f"  [ERROR] Hosts grid interactivity test failed ({browser_name})")
-        print(f"  [ERROR] Screenshot saved: {screenshot_path}")
+        _screenshot(selenium_page, "interactive")
         raise
 
 

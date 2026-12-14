@@ -11,6 +11,7 @@ import axiosInstance from '../../Services/api';
 import { SysManageHost } from '../../Services/hosts';
 import { Certificate, HostRole } from './hostDetailTypes';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface UseHostRolesAndCertsArgs {
     hostId: string | undefined;
@@ -77,7 +78,7 @@ export const useHostRolesAndCerts = ({
             }
         } catch (error) {
             console.error('Error requesting certificate collection:', error);
-            setSnackbarMessage(t('hostDetail.certificateCollectionError', 'Error requesting certificate collection'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.certificateCollectionError', 'Error requesting certificate collection')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {
@@ -123,7 +124,7 @@ export const useHostRolesAndCerts = ({
             }
         } catch (error) {
             console.error('Error requesting role collection:', error);
-            setSnackbarMessage(t('hostDetail.roleCollectionError', 'Error requesting role collection'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.roleCollectionError', 'Error requesting role collection')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {

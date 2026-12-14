@@ -37,18 +37,11 @@ from sqlalchemy import (
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
+from backend.services.release_upgrade_methods import METHODS
 
-# Distro release-upgrade methods (validated at the API / engine layer).
-UPGRADE_METHOD_UBUNTU = "do-release-upgrade"
-UPGRADE_METHOD_DNF = "dnf-system-upgrade"
-UPGRADE_METHOD_ZYPPER = "zypper-dup"
-UPGRADE_METHOD_FREEBSD = "freebsd-update"
-UPGRADE_METHODS = (
-    UPGRADE_METHOD_UBUNTU,
-    UPGRADE_METHOD_DNF,
-    UPGRADE_METHOD_ZYPPER,
-    UPGRADE_METHOD_FREEBSD,
-)
+# Distro release-upgrade methods: one vocabulary shared with the agent and the
+# lifecycle engine (backend/services/release_upgrade_methods.py, 28.16 E20).
+UPGRADE_METHODS = METHODS
 
 # Release-upgrade job lifecycle.
 JOB_PENDING = "pending"

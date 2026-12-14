@@ -8,6 +8,9 @@ if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
 	else
 		systemctl stop sysmanage.service >/dev/null 2>&1 || true
 	fi
+	# The restart watcher ("Restart SysManage now"): its helper goes away.
+	systemctl stop sysmanage-restart.path >/dev/null 2>&1 || true
+	systemctl disable sysmanage-restart.path >/dev/null 2>&1 || true
 fi
 
 # An upgrade: remember whether the server was running, so the new version's

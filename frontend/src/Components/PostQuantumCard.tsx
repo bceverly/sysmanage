@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import { keyExchangeStatus } from './hostsColumns';
 import PostQuantumRefusals from './PostQuantumRefusals';
+import ServerCertificateSection from './ServerCertificateSection';
 import {
     PostQuantumHost, PostQuantumView, isPostQuantumGroup, postQuantumService,
 } from '../Services/postQuantum';
@@ -215,6 +216,12 @@ const PostQuantumCard: React.FC = () => {
                         {hostList(status.left_out)}
                     </Box>
                 )}
+                <ServerCertificateSection
+                    status={status.server_certificate}
+                    canChange={status.can_change}
+                    saving={saving}
+                    onRefresh={() => void change(() => postQuantumService.refreshCertificate())}
+                />
             </CardContent>
         </Card>
     );

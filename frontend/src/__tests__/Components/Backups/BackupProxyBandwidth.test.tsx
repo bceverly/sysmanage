@@ -58,7 +58,7 @@ describe("BackupProxyBandwidth", () => {
     expect(toRules([{ from: "08", to: "18", rate: " " }], "")).toEqual([]);
   });
 
-  test("nothing is shown for an NFS target", () => {
+  test("nothing is shown for a target still on NFS", () => {
     const { container } = render(
       <BackupProxyBandwidth target={target(undefined, "nfs")} canManage onChanged={vi.fn()} />);
     expect(container.textContent).toBe("");

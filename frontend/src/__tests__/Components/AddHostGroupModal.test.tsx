@@ -6,8 +6,9 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, beforeEach, test, expect } from "vitest";
 
 vi.mock("react-i18next", () => {
-  const t = (key: string, fallback?: string) =>
-    typeof fallback === "string" ? fallback : key;
+  const t = (key: string, fallback?: string, opts?: Record<string, unknown>) =>
+    (typeof fallback === "string" ? fallback : key).replace(
+      /\{\{(\w+)\}\}/g, (_m: string, name: string) => String(opts?.[name] ?? ""));
   return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
 });
 
@@ -116,6 +117,19 @@ describe("AddHostGroupModal", () => {
     });
     expect(screen.getByText("GID must be a number >= 1000")).toBeInTheDocument();
     expect(createButton()).toBeDisabled();
+  });
+
+  test("a macOS group may take a GID from 501 (28.16 G26)", () => {
+    renderModal("macOS");
+    fireEvent.change(nameField(), { target: { value: "staff2" } });
+    fireEvent.change(screen.getByRole("textbox", { name: /Group ID/ }), {
+      target: { value: "501" },
+    });
+    expect(createButton()).toBeEnabled();
+    fireEvent.change(screen.getByRole("textbox", { name: /Group ID/ }), {
+      target: { value: "500" },
+    });
+    expect(screen.getByText("GID must be a number >= 501")).toBeInTheDocument();
   });
 
   test("rejects a name that does not start with a letter", async () => {

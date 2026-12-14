@@ -57,12 +57,14 @@ export type TargetWarning =
   | "quota_over"
   | "quota_blocked"
   | "proxy_not_set_up"
+  | "nfs_retired"
   | `audit_${string}`;
 
 /** One storage-audit finding summarized over the target's repositories. */
 export interface StorageAuditEntry {
   level: "error" | "warning" | "ok";
-  /** Affected hosts; empty for host-wide findings (the NFS baseline). */
+  /** Affected hosts; empty for host-wide findings (restate-proxy, the
+   *  service account). */
   hosts: string[];
   params: Record<string, unknown>;
 }
@@ -112,9 +114,13 @@ export interface StorageStatus {
   stale: Record<"seal_stale" | "prune_stale" | "check_stale", string[]>;
 }
 
-/** How hosts reach a target's storage (ROADMAP 25.5): NFS, or restate-proxy. */
+/** How hosts reach a target's storage (ROADMAP 25.5): restate-proxy, the only
+ *  transport since 28.10.  ``nfs`` is a target left on NFS, which is sent
+ *  nothing until it is switched (``retired``). */
 export interface TargetTransport {
   transport: 'nfs' | 'proxy';
+  /** Still on NFS, which SysManage no longer supports for backups. */
+  retired?: boolean;
   /** On restate-proxy with no proxy address yet (a provider pool's target
    *  before the storage host is chosen): nothing is sent to its hosts. */
   pending?: boolean;
@@ -129,7 +135,7 @@ export interface TargetTransport {
 }
 
 export interface TransportInput {
-  transport: 'nfs' | 'proxy';
+  transport: 'proxy';
   proxy_host?: string | null;
   proxy_port?: number | null;
   proxy_pin_sha256?: string | null;
@@ -464,8 +470,8 @@ export interface BackupHost {
    *  not_applicable, in_progress, or another not-equipped reason -- or null
    *  when it is. */
   equip_blocker?: string | null;
-  /** Can this host reach the backup storage (NFS port 2049 of the storage
-   *  host)?  Null when not known yet, which never blocks. */
+  /** Can this host reach the backup storage (its target's restate-proxy)?
+   *  Null when not known yet, which never blocks. */
   reach?: BackupReach | null;
   /** Where its settings come from (Pro+ 24.6): its own policy (Configure)
    *  or a tag policy, by name and priority. */
@@ -495,19 +501,12 @@ export interface TagPolicyHandover {
 
 export interface BackupReach {
   reachable: boolean;
-  /** 25.8: the address the storage host sees this host as, when its export
-   *  names another (behind NAT); null when not, or not known. */
-  seen_as?: string | null;
-  /** The address the host's export names (its own). */
-  host_address?: string | null;
+  /** The target's restate-proxy: its address and HTTPS port. */
   address: string;
   port: number;
   storage_fqdn: string | null;
   error: string | null;
   checked_at: string | null;
-  /** 25.5: what the host must reach is the target's restate-proxy (its
-   *  address and HTTPS port, and a certificate the host trusts). */
-  proxy?: boolean;
 }
 
 export interface BackupEquipState {

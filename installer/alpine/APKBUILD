@@ -27,14 +27,20 @@ depends="
 	nginx
 "
 makedepends="nodejs npm py3-pip"
+# pydantic-core (fastapi's) may have no musllinux wheel on these processors
+# (ROADMAP 28.25); pip then builds it from source with cargo.
+case "$CARCH" in
+	ppc64le|s390x|riscv64) makedepends="$makedepends cargo" ;;
+esac
 # Note: uvicorn and fastapi are installed via pip as they're not in stable Alpine repos
-install="$pkgname.post-install"
+install="$pkgname.post-install $pkgname.pre-deinstall"
 source="
 	$pkgname-$pkgver.tar.gz::https://github.com/bceverly/sysmanage/archive/refs/tags/v$pkgver.tar.gz
 	sysmanage.initd
 	sysmanage.confd
 	sysmanage-nginx.conf
 	openbao.initd
+	sysmanage-restart-helper.sh
 "
 options="!check !tracedeps"  # No test suite; skip tracing pip-installed binary deps
 
@@ -46,8 +52,13 @@ build() {
 	# instead of "unknown"); the GitHub source tarball ships it empty.
 	printf '__version__ = "%s"\n' "$pkgver" > backend/__init__.py
 
-	# Build frontend if source exists
-	if [ -d frontend ] && [ -f frontend/package.json ]; then
+	# The web UI built elsewhere (CI's emulated ppc64le / s390x / riscv64
+	# legs: rollup has no musl binary there), or built here.
+	if [ -n "${SYSMANAGE_FRONTEND_DIST:-}" ] && [ -f "$SYSMANAGE_FRONTEND_DIST/index.html" ]; then
+		rm -rf frontend/dist
+		mkdir -p frontend/dist
+		cp -R "$SYSMANAGE_FRONTEND_DIST"/. frontend/dist/
+	elif [ -d frontend ] && [ -f frontend/package.json ]; then
 		cd frontend
 		npm ci --legacy-peer-deps 2>/dev/null || npm install --legacy-peer-deps
 		npm run build
@@ -142,6 +153,13 @@ package() {
 			"$pkgdir"/usr/libexec/sysmanage/scripts/openbao_init_unseal.py
 	fi
 	install -d -m 750 "$pkgdir"/var/lib/openbao
+
+	# The restart helper behind "Restart SysManage now" in the UI.  Root's
+	# crontab runs it every minute (post-install adds the entry,
+	# pre-deinstall removes it); it restarts sysmanage only when the server
+	# wrote a request, from outside the server's process tree.
+	install -D -m 755 "$srcdir"/sysmanage-restart-helper.sh \
+		"$pkgdir"/usr/sbin/sysmanage-restart-helper
 }
 
 sha512sums=""

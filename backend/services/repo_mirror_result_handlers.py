@@ -369,7 +369,6 @@ _PROBE_TOOL_KEYS = {
     "apt-mirror2",
     "reposync",
     "createrepo_c",
-    "trickle",
     "rsync",
     "curl",
     "sha256sum",

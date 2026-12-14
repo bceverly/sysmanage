@@ -95,6 +95,7 @@ def _bao_up(token: str) -> str:
     url = f"http://127.0.0.1:{BAO_PORT}"
     for _ in range(60):
         try:
+            # nosemgrep: dynamic-urllib-use-detected -- polls the disposable test stack's own OpenBAO on localhost
             with urllib.request.urlopen(
                 f"{url}/v1/sys/health", timeout=2
             ):  # nosec B310
@@ -159,6 +160,7 @@ def _install_engine(modules: Path, code: str = ENGINE) -> Path:
     dest = modules / f"{code}_{pyver}"
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
+    # nosemgrep: tarfile-extractall-traversal -- extracts with filter="data", which refuses traversal, links out and device files
     with tarfile.open(_engine_bundle(code), "r:gz") as tar:
         tar.extractall(dest, filter="data")
     return dest
@@ -216,6 +218,7 @@ def _api(port, method, path, token=None, body=None, timeout=300):
         headers={"Content-Type": "application/json",
                  **({"Authorization": f"Bearer {token}"} if token else {})},
     )  # fmt: skip
+    # nosemgrep: dynamic-urllib-use-detected -- calls the disposable test stack's own localhost API
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         return json.loads(resp.read() or b"{}")
 

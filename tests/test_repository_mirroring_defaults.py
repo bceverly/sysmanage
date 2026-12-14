@@ -274,10 +274,53 @@ class TestDefaultMirrorPlanFor:
         with patch(f"{API}._resolve_mirror_url", return_value="http://m"):
             assert (
                 api._default_mirror_plan_for(
-                    _engine(), _known_version(platform="apk"), target
+                    _engine(), _known_version(platform="pacman"), target
                 )
                 is None
             )
+
+
+class TestApkDefaultMirror:
+    """28.16 G15: an Alpine default mirror is applied, not silently skipped."""
+
+    def test_an_apk_apply_uses_the_oss_plan_without_an_engine_builder(self):
+        engine = SimpleNamespace()
+        mirror = _mirror(
+            package_manager="apk",
+            upstream_url="rsync://rsync.alpinelinux.org/alpine/v3.22/community",
+        )
+        with patch(f"{API}._resolve_mirror_url", return_value="http://m/mirror/c"):
+            plan = api._default_mirror_plan_for(
+                engine, _known_version(platform="apk"), mirror
+            )
+        argvs = [" ".join(c["argv"]) for c in plan["commands"]]
+        assert plan["package_manager"] == "apk"
+        assert any("/community" in a and "#sysmanage-mirror#" in a for a in argvs)
+        assert any(
+            a.endswith("$a http://m/mirror/c /etc/apk/repositories") for a in argvs
+        )
+        assert all(c["sudo"] for c in plan["commands"])
+        assert not any(c["argv"][0] == "sudo" for c in plan["commands"])
+
+    def test_an_apk_revert_restores_the_saved_file(self):
+        plan = api._default_mirror_plan_for(
+            SimpleNamespace(), _known_version(platform="apk"), None
+        )
+        assert plan["commands"][0]["argv"][:2] == ["cp", "-f"]
+
+    def test_the_engines_apk_builder_wins_when_it_has_one(self):
+        engine = SimpleNamespace(
+            build_apk_apply_default_mirror_plan=lambda url: {"engine": url}
+        )
+        with patch(f"{API}._resolve_mirror_url", return_value="http://m/x"):
+            plan = api._default_mirror_plan_for(
+                engine, _known_version(platform="apk"), _mirror()
+            )
+        assert plan == {"engine": "http://m/x"}
+
+    def test_support_is_reported_per_package_manager(self):
+        assert api.default_mirror_plan_supported("apk")
+        assert not api.default_mirror_plan_supported("pacman")
 
 
 class TestResolveMirrorUrl:

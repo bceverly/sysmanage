@@ -28,11 +28,16 @@ import {
 } from '../Services/processes';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import { appLocale } from '../utils/locale';
+import { apiErrorText } from '../utils/apiErrorText';
+import AbilityTooltip from './AbilityTooltip';
 
 interface ProcessesPanelProps {
     hostId: string;
     hostActive?: boolean;
     isAgentPrivileged?: boolean;
+    // Whether the agent can kill a process (ROADMAP 28.16, G1); refused, the
+    // Kill button is disabled with this reason.  Absent: isAgentPrivileged.
+    killAbility?: { allowed: boolean; reason: string | null };
 }
 
 const formatBytes = (bytes: number | null): string => {
@@ -50,9 +55,18 @@ const formatBytes = (bytes: number | null): string => {
 const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
     hostId,
     hostActive,
+    killAbility,
     isAgentPrivileged,
 }) => {
     const { t } = useTranslation();
+    const killGate = useMemo(
+        () => killAbility ?? {
+            allowed: Boolean(isAgentPrivileged),
+            reason: isAgentPrivileged ? null : t('hostCapabilities.reasonNotPrivileged',
+                'The agent has no root access on this host (it runs unprivileged and cannot use sudo or doas)'),
+        },
+        [killAbility, isAgentPrivileged, t],
+    );
 
     const [rows, setRows] = useState<HostProcess[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -96,7 +110,7 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
             setInfo(resp.message || t('processes.refreshRequested', 'Refresh requested. The list will update shortly.'));
         } catch (err) {
             console.error('Error refreshing processes:', err);
-            setError(t('processes.refreshError', 'Failed to request refresh'));
+            setError(apiErrorText(err, t('processes.refreshError', 'Failed to request refresh')));
         }
     };
 
@@ -112,7 +126,7 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
             setInfo(resp.message || t('processes.killRequested', 'Termination requested. The list will update shortly.'));
         } catch (err) {
             console.error('Error killing process:', err);
-            setError(t('processes.killError', 'Failed to request termination'));
+            setError(apiErrorText(err, t('processes.killError', 'Failed to request termination')));
         } finally {
             setKillTarget(null);
             setKillForce(false);
@@ -188,11 +202,12 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
                 sortable: false,
                 filterable: false,
                 renderCell: (params) => (
+                    <AbilityTooltip ability={killGate}>
                     <Button
                         size="small"
                         color="error"
                         startIcon={<StopCircleIcon />}
-                        disabled={!hostActive || !isAgentPrivileged}
+                        disabled={!hostActive || !killGate.allowed}
                         onClick={() => {
                             setKillForce(false);
                             setKillTarget(params.row as HostProcess);
@@ -200,11 +215,12 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
                     >
                         {t('processes.kill', 'Kill')}
                     </Button>
+                    </AbilityTooltip>
                 ),
             });
         }
         return cols;
-    }, [t, canKill, hostActive, isAgentPrivileged]);
+    }, [t, canKill, hostActive, killGate]);
 
     const searchColumns = [
         { field: 'process_name', label: t('processes.name', 'Name') },

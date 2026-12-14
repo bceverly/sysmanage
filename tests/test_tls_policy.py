@@ -36,7 +36,7 @@ def _is_aead(name: str) -> bool:
 
 @pytest.fixture(scope="module")
 def cert_files(tmp_path_factory):
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
     now = datetime.datetime.now(datetime.timezone.utc)
     cert = (
@@ -94,6 +94,7 @@ def _handshake(port, ciphers=None, maximum=None):
     context.verify_mode = ssl.CERT_NONE
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     if ciphers:
+        # nosemgrep: no-set-ciphers -- the test sets cipher lists on purpose to prove the server policy refuses them
         context.set_ciphers(ciphers)
     if maximum:
         context.maximum_version = maximum
@@ -106,6 +107,7 @@ def _handshake(port, ciphers=None, maximum=None):
 
 def test_the_policy_is_aead_only():
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    # nosemgrep: no-set-ciphers -- the test reads the server's own cipher policy to prove it is AEAD-only
     context.set_ciphers(SERVER_CIPHERS)
     offered = [cipher["name"] for cipher in context.get_ciphers()]
     assert offered and all(_is_aead(name) for name in offered), offered
@@ -119,6 +121,7 @@ def test_uvicorn_gets_the_policy():
 @pytest.mark.parametrize("suite", CBC_SUITES)
 def test_a_cbc_suite_is_refused(server_port, suite):
     try:
+        # nosemgrep: no-set-ciphers -- the test offers a CBC suite on purpose to prove the server refuses it
         ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT).set_ciphers(suite)
     except ssl.SSLError:
         pytest.skip(f"this OpenSSL cannot offer {suite}")

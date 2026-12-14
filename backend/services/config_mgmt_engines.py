@@ -70,6 +70,8 @@ _PACKAGES: Dict[Tuple[str, str], Optional[str]] = {
     (ANSIBLE, "dnf"): "ansible-core",
     (ANSIBLE, "apk"): "ansible-core",
     (ANSIBLE, "zypper"): "ansible",
+    # Arch: ansible-core is in extra (``pacman -S ansible-core``), 28.16 G9.
+    (ANSIBLE, "pacman"): "ansible-core",
     # puppet: apt measured 2026-08-27. The binary is /usr/bin/puppet but the
     # PACKAGE is puppet-agent -- getting this backwards installs nothing.
     (PUPPET, "apt"): "puppet-agent",

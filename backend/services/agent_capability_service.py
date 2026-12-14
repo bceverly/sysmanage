@@ -143,7 +143,7 @@ def normalize_report(report: Any) -> Optional[Dict[str, Any]]:
         logger.warning("agent capability report lists no commands; ignoring")
         return None
 
-    return {
+    normalized = {
         "schema_version": version,
         "capabilities": _str_list(report.get("capabilities")),
         "commands": commands,
@@ -159,6 +159,43 @@ def normalize_report(report: Any) -> Optional[Dict[str, Any]]:
         # have not shipped yet is not a degraded agent.
         "facts": _facts(report.get("facts")),
     }
+    # ROADMAP 28.16: how the agent reaches root.  Additive like ``facts``:
+    # kept only when sent, so an older agent stays "unknown" rather than
+    # reading as unprivileged.  NOT part of the limited rule either -- the
+    # commands an unprivileged agent cannot run are already in
+    # ``unavailable`` / ``partial`` (reason ``not_privileged``).
+    privilege = _privilege(report.get("privilege"))
+    if privilege is not None:
+        normalized["privilege"] = privilege
+    # ROADMAP 28.16 (G24): the release upgrade the host runs, in the shared
+    # vocabulary (services/release_upgrade_methods).  Additive, and outside
+    # the limited rule like ``privilege``.
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services.release_upgrade_methods import normalize_section
+
+    release_upgrade = normalize_section(report.get("release_upgrade"))
+    if release_upgrade is not None:
+        normalized["release_upgrade"] = release_upgrade
+    return normalized
+
+
+# The modes the agent's privilege layer reports (core/agent_privileges.py).
+PRIVILEGE_MODES = frozenset({"root", "sudo", "none"})
+
+
+def _privilege(value) -> Optional[Dict[str, Any]]:
+    """The agent's ``privilege`` block, reduced to what the UI shows, or
+    ``None`` when absent or unreadable (never guessed)."""
+    if not isinstance(value, dict):
+        return None
+    mode = value.get("mode")
+    if mode not in PRIVILEGE_MODES:
+        return None
+    out: Dict[str, Any] = {"mode": mode, "root": bool(value.get("root"))}
+    escalation = value.get("escalation")
+    if isinstance(escalation, str) and escalation:
+        out["escalation"] = escalation[:32]
+    return out
 
 
 # Unavailable for a reason the operator closes by installing a tool on the
@@ -169,9 +206,7 @@ def normalize_report(report: Any) -> Optional[Dict[str, Any]]:
 # this build), which an operator cannot fix on the host.
 # ``tool_outdated``: the tool is installed but older than this agent needs
 # (restate without the 2.0 job interface, Phase 24) -- also the host's to fix.
-# ``missing_nfs_client``: backups' NFS client (nfs-common) is not installed --
-# Equip for backup installs it (2026-10-29).
-OPTIONAL_REASONS = frozenset({"missing_tool", "tool_outdated", "missing_nfs_client"})
+OPTIONAL_REASONS = frozenset({"missing_tool", "tool_outdated"})
 
 
 def is_limited(report: Dict[str, Any]) -> bool:

@@ -132,6 +132,12 @@ rc_pre() {
 		ldconfig -m /usr/X11R6/lib
 	fi
 	sysmanage_pq_write
+	# The restart watcher behind "Restart SysManage now" in the UI (root's
+	# crontab, every minute).  OpenBSD packages run no post-install script,
+	# so it is (idempotently) added here on every start.
+	if [ -x /usr/local/sbin/sysmanage-restart-helper ]; then
+		/usr/local/sbin/sysmanage-restart-helper --install-cron || true
+	fi
 
 	# Copy example config if no config exists
 	if [ ! -f ${SYSMANAGE_CONFIG} ] && [ -f /usr/local/share/examples/sysmanage/sysmanage.yaml ]; then

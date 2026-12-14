@@ -22,6 +22,9 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import SearchIcon from '@mui/icons-material/Search';
 import { useTranslation } from 'react-i18next';
 import HostCleanupCard from './HostCleanupCard';
+import AbilityTooltip from '../AbilityTooltip';
+import { useHostAbility } from '../../hooks/useHostAbility';
+import type { HostAbility } from '../../utils/hostAbility';
 import { SysManageHost, SoftwarePackage, PaginationInfo } from '../../Services/hosts';
 import {
     formatTimestamp,
@@ -49,6 +52,9 @@ interface HostSoftwareTabProps {
     graylogAttached: boolean;
     handleAttachToGraylog: () => void;
     handleUninstallPackage: (pkg: SoftwarePackage) => void;
+    // 28.16 G8: why OTEL deploy / Graylog attach is refused.
+    otelGate?: { allowed: boolean; reason: string | null };
+    graylogGate?: { allowed: boolean; reason: string | null };
 }
 
 const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
@@ -71,13 +77,30 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
     graylogAttached,
     handleAttachToGraylog,
     handleUninstallPackage,
+    otelGate,
+    graylogGate,
 }) => {
     const { t, i18n } = useTranslation();
+    // ROADMAP 28.16 (G1, G25, G26): gated by the agent's capability report.
+    // Cleanup is shown wherever the agent offers it (FreeBSD, NetBSD,
+    // OpenBSD, macOS and Windows have backends too), not only on Linux; with
+    // no report (an older agent) it stays where it always was.
+    const cleanupAbility = useHostAbility(host, 'package_cleanup');
+    const showCleanup = host.agent_capabilities ? true : host.platform === 'Linux';
+    // Image-mode hosts get their OS as an immutable image: packages are not
+    // installed or removed one by one there.
+    const imageMode: HostAbility | null = host.is_image_mode
+        ? { allowed: false, code: 'image_mode', reason: t('hostDetail.imageMode.noPackages', 'This host runs an image-mode OS: change its image to add or remove packages') }
+        : null;
+    const installCapability = useHostAbility(host, 'install_packages');
+    const uninstallCapability = useHostAbility(host, 'uninstall_packages');
+    const installAbility = imageMode ?? installCapability;
+    const uninstallAbility = imageMode ?? uninstallCapability;
     return (
                 <Grid container spacing={3}>
-                    {host.platform === 'Linux' && (
+                    {showCleanup && (
                         <Grid size={{ xs: 12 }}>
-                            <HostCleanupCard hostId={String(host.id)} />
+                            <HostCleanupCard hostId={String(host.id)} ability={cleanupAbility} />
                         </Grid>
                     )}
                     <Grid size={{ xs: 12 }}>
@@ -95,8 +118,10 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
                                     </Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                                         {canAddPackage && (
+                                            <AbilityTooltip ability={installAbility}>
                                             <Button
                                                 variant="contained"
+                                                disabled={!installAbility.allowed}
                                                 startIcon={<AddIcon />}
                                                 sx={{
                                                     backgroundColor: 'primary.main',
@@ -108,8 +133,10 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
                                             >
                                                 {t('hostDetail.addPackage', 'Add Package')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
                                         {canDeployOpenTelemetry && licenseModules.includes('observability_engine') && (
+                                            <AbilityTooltip ability={otelGate ?? { allowed: openTelemetryEligible, reason: null }}>
                                             <Button
                                                 variant="contained"
                                                 startIcon={openTelemetryDeploying ? <CircularProgress size={20} color="inherit" /> : <SystemUpdateAltIcon />}
@@ -124,8 +151,10 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
                                             >
                                                 {t('hostDetail.deployOpenTelemetry', 'Deploy OpenTelemetry')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
                                         {canAttachGraylog && licenseModules.includes('observability_engine') && (
+                                            <AbilityTooltip ability={graylogGate ?? { allowed: graylogEligible, reason: null }}>
                                             <Button
                                                 variant="contained"
                                                 startIcon={<SystemUpdateAltIcon />}
@@ -140,6 +169,7 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
                                             >
                                                 {t('hostDetail.attachToGraylog', 'Attach To Graylog')}
                                             </Button>
+                                            </AbilityTooltip>
                                         )}
                                     </Box>
                                 </Box>
@@ -246,16 +276,18 @@ const HostSoftwareTab: React.FC<HostSoftwareTabProps> = ({
                                                                 </Box>
                                                             )}
                                                             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
+                                                                <AbilityTooltip ability={uninstallAbility}>
                                                                 <Button
                                                                     variant="contained"
                                                                     color="error"
                                                                     size="small"
-                                                                    disabled={!host?.active || !host?.is_agent_privileged}
+                                                                    disabled={!host?.active || !uninstallAbility.allowed}
                                                                     onClick={() => handleUninstallPackage(pkg)}
                                                                     sx={{ minWidth: 'auto' }}
                                                                 >
                                                                     {t('hostDetail.uninstall', 'Uninstall')}
                                                                 </Button>
+                                                                </AbilityTooltip>
                                                             </Box>
                                                         </CardContent>
                                                     </Card>

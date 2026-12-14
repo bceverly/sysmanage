@@ -178,9 +178,7 @@ def test_login_selenium(selenium_page, test_user, ui_config, start_server):
         nav_found = False
         for by, selector in nav_selectors:
             try:
-                nav_element = selenium_page.wait_for_element_visible(
-                    by, selector, timeout=10
-                )
+                selenium_page.wait_for_element_visible(by, selector, timeout=10)
                 nav_found = True
                 break
             except TimeoutException:
@@ -221,27 +219,14 @@ def test_login_selenium(selenium_page, test_user, ui_config, start_server):
             found_nav_items >= 2
         ), f"Expected at least 2 navigation items, found {found_nav_items}"
 
-        # Look for user indicator
-        user_indicator_selectors = [
-            (By.XPATH, f'//text()[contains(., "{test_user["username"]}")]'),
-            (By.XPATH, f'//*[@title="{test_user["username"]}"]'),
-            (By.XPATH, '//button[contains(text(), "Logout")]'),
-            (By.XPATH, '//button[contains(text(), "Sign Out")]'),
-            (By.XPATH, '//a[contains(text(), "Profile")]'),
-        ]
-
-        user_indicator_found = False
-        for by, selector in user_indicator_selectors:
-            try:
-                selenium_page.driver.find_element(by, selector)
-                user_indicator_found = True
-                print(f"  [OK] Found user indicator")
-                break
-            except NoSuchElementException:
-                continue
-
-        if not user_indicator_found:
-            print(f"  - User indicator not found (may not be implemented yet)")
+        # The signed-in user's avatar menu (UserProfileDropdown).
+        user_menu = selenium_page.wait_for_element_visible(
+            By.CSS_SELECTOR, '[role="button"][aria-label="User menu"]', timeout=10
+        )
+        assert (
+            user_menu.text.strip().upper() == test_user["username"][0].upper()
+        ), f"User menu shows {user_menu.text!r}, not the test user's initial"
+        print("  [OK] Found user menu for the signed-in user")
 
         print(f"  [OK] Login successful with Selenium ({browser_name})")
         print(f"  [OK] Found {found_nav_items} navigation items")
@@ -300,7 +285,7 @@ def test_invalid_login_selenium(selenium_page, ui_config, start_server):
 
     # Two-step login (2026-10-07): the email first; Next shows the password.
     username_input.clear()
-    username_input.send_keys("invalid_user")
+    username_input.send_keys("no-such-user@example.com")
     selenium_page.wait_for_element_clickable(
         By.CSS_SELECTOR, 'button[type="submit"]'
     ).click()
@@ -334,47 +319,17 @@ def test_invalid_login_selenium(selenium_page, ui_config, start_server):
     )
     login_button.click()
 
-    # Wait for response and handle alert if present
-    time.sleep(3)
+    # The login page shows the failure inline (Login.tsx data-testid).
+    error = selenium_page.wait_for_element_visible(
+        By.CSS_SELECTOR, '[data-testid="login-error"]', timeout=15
+    )
+    assert error.text.strip(), "Login error banner is empty"
+    print(f"  [OK] Error message displayed for invalid login: {error.text!r}")
 
-    # Handle alert dialog if present
-    try:
-        alert = selenium_page.driver.switch_to.alert
-        alert_text = alert.text
-        print(f"  [OK] Found expected alert: {alert_text}")
-        alert.accept()  # Click OK on the alert
-        time.sleep(1)  # Wait for alert to be dismissed
-    except Exception:
-        print("  - No alert found (may use different error display method)")
-
-    # Verify we're still on login page
     current_url = selenium_page.get_current_url()
     assert (
         "/login" in current_url or current_url == f"{ui_config.base_url}/"
     ), f"Expected to stay on login page, but went to: {current_url}"
-
-    # Look for error message
-    error_selectors = [
-        (By.XPATH, '//*[contains(text(), "Invalid credentials")]'),
-        (By.XPATH, '//*[contains(text(), "Login failed")]'),
-        (By.XPATH, '//*[contains(text(), "Invalid username or password")]'),
-        (By.CSS_SELECTOR, '[role="alert"]'),
-        (By.CSS_SELECTOR, ".error"),
-        (By.CSS_SELECTOR, ".alert-danger"),
-    ]
-
-    error_found = False
-    for by, selector in error_selectors:
-        try:
-            selenium_page.driver.find_element(by, selector)
-            error_found = True
-            print("  [OK] Error message displayed for invalid login")
-            break
-        except NoSuchElementException:
-            continue
-
-    if not error_found:
-        print("  - No specific error message found (may not be implemented)")
 
     print(f"  [OK] Invalid login correctly rejected (Selenium {browser_name})")
 

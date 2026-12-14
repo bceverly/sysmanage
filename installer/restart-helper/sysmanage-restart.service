@@ -1,0 +1,11 @@
+# Started by sysmanage-restart.path.  The helper refuses a symlink, a file
+# not owned by the sysmanage account or one older than ten minutes, removes
+# the request, then restarts sysmanage.service (that name only).
+[Unit]
+Description=Restart SysManage on request from its UI
+Documentation=https://sysmanage.org
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/sysmanage-restart-helper /var/lib/sysmanage/restart-request sysmanage
+TimeoutStartSec=5min

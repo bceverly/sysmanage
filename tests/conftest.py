@@ -9,6 +9,11 @@ Pytest configuration and shared fixtures for SysManage server tests.
 import logging
 import os
 
+# The suites may run with no /etc/sysmanage.yaml: let the config loader read
+# sysmanage-dev.yaml.example (and a server start accept its published
+# jwt_secret), which only the explicit development mode allows (28.28).
+os.environ.setdefault("SYSMANAGE_DEV_MODE", "1")
+
 # Silence FastAPI startup-phase logger chatter BEFORE we import backend.main.
 # That import builds the app (CORS generation, route registration,
 # exception-handler setup, websocket queue init, lifespan probe), and each
@@ -66,6 +71,13 @@ from backend.websocket.connection_manager import ConnectionManager
 # nothing pointed at it.  Refuse such ids at collection instead: give the
 # parametrize ``ids=``.
 MAX_TEST_ID_LENGTH = 500
+
+# tests/ui/ is the Selenium browser suite: it starts its own throwaway
+# PostgreSQL, server and Vite and drives real browsers, and runs only via
+# `make test-ui` (the BSDs, where Playwright has no build).  A plain
+# `pytest tests` leaves it out, as `make test-python` and CI do with
+# --ignore=tests/ui/.  Naming it (`pytest tests/ui`) still runs it.
+collect_ignore = ["ui"]
 
 
 @pytest.fixture(scope="session", autouse=True)

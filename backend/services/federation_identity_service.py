@@ -164,7 +164,7 @@ def ensure_federation_tls_cert() -> Tuple[str, str]:
         return cert_path, key_path
 
     logger.info("Generating federation TLS certificate at %s", cert_path)
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     # X.509 CommonName is capped at 64 chars; CI/cloud hostnames and long FQDNs
     # can exceed that (and would raise ValueError).  The cert is pinned by
     # fingerprint at enrollment, not by CN, so truncating is purely cosmetic.

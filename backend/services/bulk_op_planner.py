@@ -44,6 +44,7 @@ def expand_bulk_operation(
     operation_type: str,
     host_ids: List[str],
     parameters: Optional[Dict[str, Any]] = None,
+    host_infos: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> List[Tuple[str, Dict[str, Any]]]:
     """
     Expand a bulk-op request into per-host deploy plans.
@@ -53,6 +54,9 @@ def expand_bulk_operation(
         host_ids: Explicit host UUIDs to run against.
         parameters: Operation-specific parameters; passed through verbatim
                     to the per-host plan as ``params``.
+        host_infos: Optional ``{host_id: {platform, platform_release,
+                    os_details}}`` so a script plan names the interpreter
+                    where that host keeps it (28.16 G13).
 
     Returns:
         A list of ``(host_id, plan_dict)`` tuples in the same order as
@@ -69,10 +73,15 @@ def expand_bulk_operation(
         )
 
     params = parameters or {}
-    return [(hid, _build_plan(operation_type, params)) for hid in host_ids]
+    infos = host_infos or {}
+    return [
+        (hid, _build_plan(operation_type, params, infos.get(hid))) for hid in host_ids
+    ]
 
 
-def _build_plan(op_type: str, params: Dict[str, Any]) -> Dict[str, Any]:
+def _build_plan(
+    op_type: str, params: Dict[str, Any], host_info: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
     """Map an operation_type + params dict into a deploy plan."""
     if op_type == "run_script":
         # Defer to script_plan_builder for the heavy lifting
@@ -87,6 +96,7 @@ def _build_plan(op_type: str, params: Dict[str, Any]) -> Dict[str, Any]:
             shell=interpreter,  # nosec B604
             timeout_seconds=int(params.get("timeout_seconds", 300)),
             parameter_values=params.get("parameter_values"),
+            host_info=host_info,
         )
 
     if op_type == "deploy_file":

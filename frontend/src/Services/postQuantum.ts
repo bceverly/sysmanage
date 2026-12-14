@@ -50,6 +50,70 @@ export interface PostQuantumRefusal {
   count: number;
 }
 
+/** One certificate of the chain this server's nginx presents (28.29). */
+export interface CertificateInfo {
+  subject: string;
+  issuer: string;
+  subject_cn?: string | null;
+  issuer_cn?: string | null;
+  issuer_org?: string | null;
+  signature_algorithm: string;
+  signature_family: 'classical' | 'post_quantum' | 'composite' | 'mtc' | 'unknown';
+  signature_hash?: string | null;
+  key: { family: string; type: string; bits?: number; curve?: string };
+  not_after: string;
+  days_left: number;
+  self_signed: boolean;
+  weaknesses: string[];
+}
+
+export interface ServerCertificateReport {
+  source?: 'handshake' | 'handshake+file' | 'file' | null;
+  leaf?: CertificateInfo;
+  chain?: CertificateInfo[];
+  strength?: 'classical' | 'post_quantum' | 'unknown';
+  acme?: 'likely' | 'possible' | 'unlikely';
+  weaknesses?: { position: number; code: string }[];
+  checked_at?: string;
+  error?: string | null;
+}
+
+/** A certificate vendor and its post-quantum status (the shipped list). */
+export interface CertificateVendor {
+  id: string;
+  name: string;
+  status: 'available' | 'announced' | 'preview' | 'none' | 'unknown';
+  trust: 'public' | 'private';
+  products: string;
+  target_date?: string | null;
+  url?: string | null;
+  last_reviewed: string;
+}
+
+/** A connected agent that could not (or may not) validate ML-DSA. */
+export interface CertificateAgent {
+  id: string;
+  fqdn?: string | null;
+  tenant_id?: string | null;
+  capability: 'cannot' | 'unknown';
+  pq_channel?: string | null;
+  tls_library?: string | null;
+}
+
+export type CertificateBannerKind = 'weak' | 'agents_first' | 'issuer_offers' | 'pq_available';
+
+export interface ServerCertificateStatus {
+  report: ServerCertificateReport | null;
+  issuer_vendor: CertificateVendor | null;
+  vendors: CertificateVendor[];
+  available: CertificateVendor[];
+  agents: { can: number; cannot: number; unknown: number; blocking: CertificateAgent[] };
+  kind: CertificateBannerKind | null;
+  /** sysmanage.yaml's security.server_certificate_banner (no UI switch). */
+  banner: boolean;
+  vendors_reviewed?: string | null;
+}
+
 export interface PostQuantumStatus {
   required: boolean;
   hosts: {
@@ -79,6 +143,7 @@ export interface PostQuantumStatus {
   /** Classical agent connections refused in the last 7 days. */
   refused?: PostQuantumRefusal[];
   server_fqdn?: string | null;
+  server_certificate?: ServerCertificateStatus | null;
 }
 
 export interface PostQuantumView {
@@ -139,6 +204,11 @@ export const postQuantumService = {
    *  carries to a host without the channel).  Needs the Update Agent role. */
   async updateAgent(hostId: string): Promise<void> {
     await axiosInstance.post(`/api/v1/host/update-agent/${hostId}`);
+  },
+
+  /** Read this server's TLS certificate again now (administrators only). */
+  async refreshCertificate(): Promise<PostQuantumView> {
+    return view(await axiosInstance.post<PostQuantumStatus>('/api/v1/security/server-certificate/refresh'));
   },
 
   /** Forget the recorded refused connections (administrators only). */

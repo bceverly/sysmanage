@@ -79,7 +79,7 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	# need to run AND that the air-gap wheel set does not contain -- using
 	# it offline fails with "No matching distribution found for astroid".
 	# Fall back to requirements.txt only if the prod file isn't shipped.
-	# riscv64 packages carry the wheels PyPI lacks for that architecture
+	# riscv64, ppc64el and s390x packages carry the wheels PyPI lacks for them
 	# (debian/rules); elsewhere this directory does not exist.
 	WHEELS=""
 	if [ -d wheels ]; then
@@ -167,6 +167,19 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 		deb-systemd-helper enable sysmanage.service >/dev/null 2>&1 || true
 	else
 		systemctl enable sysmanage.service >/dev/null 2>&1 || true
+	fi
+
+	# The restart watcher behind "Restart SysManage now" in the UI: it waits
+	# for the request file the server writes and restarts the server from
+	# outside its process tree (the server never restarts itself).  Enabled
+	# and started on every install; it does nothing until asked.
+	if [ -x "/usr/bin/deb-systemd-helper" ]; then
+		deb-systemd-helper enable sysmanage-restart.path >/dev/null 2>&1 || true
+	else
+		systemctl enable sysmanage-restart.path >/dev/null 2>&1 || true
+	fi
+	if [ -d /run/systemd/system ]; then
+		systemctl start sysmanage-restart.path >/dev/null 2>&1 || true
 	fi
 
 	# Configure nginx if installed

@@ -23,6 +23,7 @@ from backend.persistence.partitions import get_request_engine
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.certificate_manager import certificate_manager
 from backend.security.roles import SecurityRoles
+from backend.services import os_family
 from backend.services.audit_service import ActionType, AuditService, EntityType
 from backend.websocket.messages import (
     create_command_message,
@@ -34,6 +35,16 @@ from backend.websocket.queue_operations import QueueOperations
 router = APIRouter()
 logger = logging.getLogger(__name__)
 queue_ops = QueueOperations()
+
+
+def _enabled_pms_for(session, identity):
+    """The enabled package managers whose OS name means this host's OS,
+    matched by the shared resolver ("Debian" -> "Debian GNU/Linux", 28.16)."""
+    return [
+        pm
+        for pm in session.query(models.EnabledPackageManager).all()
+        if os_family.matches_name(identity, pm.os_name)
+    ]
 
 
 @router.put("/host/{host_id}/approve", dependencies=[Depends(JWTBearer())])
@@ -236,19 +247,14 @@ def approve_host(  # NOSONAR
 
         # Apply enabled package managers for this host's operating system
         try:
-            import json
-
-            # Get the distribution from os_details
-            os_details = json.loads(host.os_details) if host.os_details else {}
-            distribution = os_details.get("distribution", "")
+            # The host's OS, named by the shared resolver ("Debian GNU/Linux"
+            # matches the settings name "Debian", 28.16 G10).
+            identity = os_family.os_family(host)
+            distribution = identity.name
 
             if distribution and host.is_agent_privileged:
                 # Get all enabled package managers for this OS
-                enabled_pms = (
-                    session.query(models.EnabledPackageManager)
-                    .filter(models.EnabledPackageManager.os_name == distribution)
-                    .all()
-                )
+                enabled_pms = _enabled_pms_for(session, identity)
 
                 if enabled_pms:
                     for pm in enabled_pms:

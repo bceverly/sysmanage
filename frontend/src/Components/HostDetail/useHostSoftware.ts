@@ -12,6 +12,7 @@ import { SysManageHost, SoftwarePackage, PaginationInfo, doGetHostSoftware, doRe
 import { SysManageUser } from '../../Services/users';
 import { InstallationHistoryItem } from './hostDetailTypes';
 import type { SnackbarSeverity } from './useHostSnackbar';
+import { apiErrorText } from '../../utils/apiErrorText';
 
 interface TabDef { id: string; }
 
@@ -149,7 +150,7 @@ export const useHostSoftware = ({
             setSnackbarOpen(true);
         } catch (error) {
             console.error('Failed to request package collection:', error);
-            setSnackbarMessage(t('hosts.packagesRequestFailed', 'Failed to request package collection'));
+            setSnackbarMessage(apiErrorText(error, t('hosts.packagesRequestFailed', 'Failed to request package collection')));
             setSnackbarOpen(true);
         }
     };
@@ -286,7 +287,7 @@ export const useHostSoftware = ({
             void fetchInstallationHistory();
         } catch (error) {
             console.error('Error deleting installation record:', error);
-            setSnackbarMessage(t('hostDetail.installationDeleteError', 'Failed to delete installation record'));
+            setSnackbarMessage(apiErrorText(error, t('hostDetail.installationDeleteError', 'Failed to delete installation record')));
             setSnackbarSeverity('error');
             setSnackbarOpen(true);
         } finally {

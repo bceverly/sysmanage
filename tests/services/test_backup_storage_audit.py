@@ -23,23 +23,28 @@ from tests.services.test_backup_results import (  # noqa: F401  # fixture
 )
 
 BAD = [
-    {"code": "nfs_local_locks", "level": "error", "params": {}},
-    {"code": "export_shared", "level": "error", "params": {"exports": ["/srv/b"]}},
+    {"code": "proxy_running", "level": "error", "params": {}},
+    {"code": "proxy_grants", "level": "error", "params": {}},
     {
         "code": "append_only_layout",
         "level": "warning",
         "params": {"unprotected_files": 9},
     },
-    {"code": "nfs_server", "level": "ok", "params": {}},
+    {"code": "service_account", "level": "ok", "params": {}},
     {"code": 7, "level": "error"},  # junk: dropped
+]
+# What an agent from before 28.10 still reports: never shown.
+NFS_FINDINGS = [
+    {"code": "nfs_local_locks", "level": "error", "params": {}},
+    {"code": "export_shared", "level": "error", "params": {"exports": ["/srv/b"]}},
 ]
 
 
-def test_the_storage_configuration_says_whom_the_export_serves(session):
+def test_the_storage_configuration_names_the_account_and_no_export(session):
     s = _setup(session)
     s.host.ipv4 = "192.168.4.196"
     config = jobs.storage_configuration(s.policy, s.target, s.host)
-    assert config["target"]["client_address"] == "192.168.4.196"
+    assert "client_address" not in config["target"]  # 28.10: no export
     assert config["target"]["service_account"] == "restate"
     s.target.service_account = "backup"
     assert (
@@ -59,7 +64,7 @@ def test_a_storage_configure_reply_stores_the_audit(session, sent):
     })  # fmt: skip
     stored = json.loads(s.policy.storage_audit)
     assert [f["code"] for f in stored] == [
-        "nfs_local_locks", "export_shared", "append_only_layout", "nfs_server"
+        "proxy_running", "proxy_grants", "append_only_layout", "service_account"
     ]  # fmt: skip
     assert s.policy.storage_audit_at is not None
 
@@ -70,19 +75,21 @@ def test_a_storage_job_result_refreshes_the_audit_but_a_host_result_does_not(
     s = _setup(session)
     prune = jobs.queue_run(session, s.policy, s.nas.id, "prune")
     payload = _result(prune)
-    payload["storage_audit"] = [{"code": "export_own", "level": "ok", "params": {}}]
+    payload["storage_audit"] = [
+        {"code": "repository_made", "level": "ok", "params": {}}
+    ]
     results.record_result(session, s.nas.id, payload)
-    assert json.loads(s.policy.storage_audit)[0]["code"] == "export_own"
+    assert json.loads(s.policy.storage_audit)[0]["code"] == "repository_made"
     capture = jobs.queue_run(session, s.policy, s.host.id, "capture")
     payload = _result(capture, snapshot="a1")
     payload["storage_audit"] = BAD  # a backed-up host cannot speak for storage
     results.record_result(session, s.host.id, payload)
-    assert json.loads(s.policy.storage_audit)[0]["code"] == "export_own"
+    assert json.loads(s.policy.storage_audit)[0]["code"] == "repository_made"
 
 
 def test_the_target_summarizes_audits_worst_first(session):
     s = _setup(session)
-    s.policy.storage_audit = json.dumps(BAD[:4])
+    s.policy.storage_audit = json.dumps(BAD[:4] + NFS_FINDINGS)
     other = _host(session, fqdn="db.lab")
     session.add(models.BackupPolicy(
         id=__import__("uuid").uuid4(), host_id=other.id, target_id=s.target.id,
@@ -90,34 +97,37 @@ def test_the_target_summarizes_audits_worst_first(session):
         quiesce=False, config_version=1, host_acked_version=1, storage_acked_version=1,
         created_at=s.policy.created_at, updated_at=s.policy.updated_at,
         storage_audit=json.dumps([
-            {"code": "nfs_local_locks", "level": "error", "params": {}},
+            {"code": "proxy_running", "level": "error", "params": {}},
             {"code": "append_only_layout", "level": "warning", "params": {}},
         ]),
     ))  # fmt: skip
     session.commit()
     summary = audit.summarize(session, s.target)
-    assert summary["nfs_local_locks"]["hosts"] == []  # host-wide: once
+    assert summary["proxy_running"]["hosts"] == []  # host-wide: once
     assert sorted(summary["append_only_layout"]["hosts"]) == sorted(
         [str(s.host.id), str(other.id)]
     )
-    assert "nfs_server" not in summary  # ok findings are not warnings
+    assert "service_account" not in summary  # ok findings are not warnings
+    # NFS findings from an older agent are dropped (28.10).
+    assert "nfs_local_locks" not in summary and "export_shared" not in summary
     target = views.target_dict(s.target, session)
     tail = [w for w in target["warnings"] if w.startswith("audit_")]
-    assert tail == ["audit_export_shared", "audit_nfs_local_locks",
+    assert tail == ["audit_proxy_grants", "audit_proxy_running",
                     "audit_append_only_layout"]  # fmt: skip
     assert target["problem"] is True
 
 
 def test_prepare_storage_leads_until_what_it_makes_is_there(session):
-    """Over NFS the repository's own export; through restate-proxy the
-    repository itself, which the proxy answers 404 no-repository without."""
+    """The repository itself, which restate-proxy answers 404 no-repository
+    without.  An older agent's missing export no longer counts (28.10)."""
     s = _setup(session)
     assert audit.needs_prepare(s.policy) is False  # nothing reported yet
-    for code in ("export_own", "repository_made"):
-        s.policy.storage_audit = json.dumps([{"code": code, "level": "error"}])
-        assert audit.needs_prepare(s.policy) is True
-        s.policy.storage_audit = json.dumps([{"code": code, "level": "ok"}])
-        assert audit.needs_prepare(s.policy) is False
+    s.policy.storage_audit = json.dumps([{"code": "repository_made", "level": "error"}])
+    assert audit.needs_prepare(s.policy) is True
+    s.policy.storage_audit = json.dumps([{"code": "repository_made", "level": "ok"}])
+    assert audit.needs_prepare(s.policy) is False
+    s.policy.storage_audit = json.dumps([{"code": "export_own", "level": "error"}])
+    assert audit.needs_prepare(s.policy) is False
     s.policy.storage_audit = json.dumps([{"code": "repository_made", "level": "error"}])
     session.commit()
     summary = audit.summarize(session, s.target)

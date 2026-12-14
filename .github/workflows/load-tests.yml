@@ -92,6 +92,11 @@ permissions:
 # message and exits 0.
 # ---------------------------------------------------------------------------
 
+# The pip/npm caches in this workflow only speed up tests.  It builds and
+# publishes nothing (build-and-release.yml does, without these caches), so a
+# poisoned cache could fail a test but not reach a release: each cache line
+# carries "zizmor: ignore[cache-poisoning]" for that reason.
+
 jobs:
   load:
     name: "Load: ${{ inputs.scenario || 'agents-cascade' }} (${{ inputs.duration_minutes || '10' }} min)"
@@ -115,9 +120,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip

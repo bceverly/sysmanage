@@ -157,6 +157,7 @@ def _host_info(host: models.Host) -> Dict[str, Any]:
     return {
         "platform": host.platform,
         "platform_release": host.platform_release,
+        "os_details": getattr(host, "os_details", None),  # os_family resolver
         "platform_version": host.platform_version,
     }
 

@@ -1,0 +1,192 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# SysManage server with Docker Compose (ROADMAP 28.26).
+#
+# First run, in the directory holding this file and .env.example:
+#     ./setup.sh --self-signed sysmanage.example.com    # or --cert/--key
+#     docker compose up -d
+# setup.sh writes .env and the two secret files (never printing them) and
+# installs the TLS certificate.  The recovery administrator is the address
+# in .env (SYSMANAGE_ADMIN_EMAIL) with the password in secrets/admin_password.
+#
+# Only nginx publishes ports.  The server shares nginx's network namespace
+# and listens on its loopback (127.0.0.1:8080), exactly as on a package
+# installation; PostgreSQL and OpenBAO sit on an internal network that has
+# no route out and no published port.
+#
+# The images are pinned by version (SYSMANAGE_VERSION in .env); the third-
+# party ones by version and digest.  Upgrade: change SYSMANAGE_VERSION, then
+#     docker compose pull && docker compose up -d
+# (the server migrates its databases at every start).
+
+name: sysmanage
+
+x-server-image: &server-image "${SYSMANAGE_IMAGE:-ghcr.io/bceverly/sysmanage}:${SYSMANAGE_VERSION:-latest}"
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  postgres:
+    image: postgres:18.7-trixie@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${SYSMANAGE_DB_USER:-sysmanage}
+      POSTGRES_DB: ${SYSMANAGE_DB_NAME:-sysmanage}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db:/var/lib/postgresql
+    networks:
+      - backend
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  openbao:
+    # The release the deb and rpm install (installer/openbao/install-openbao-linux.sh).
+    image: openbao/openbao:2.5.4@sha256:436eaf9778cad75507ff70ea26ace30dcbe15606e619ac3823495663d7f7c115
+    restart: unless-stopped
+    command: ["server"]
+    environment:
+      # The packages' openbao.hcl, with a listener the internal network can
+      # reach (nothing outside it can).
+      BAO_LOCAL_CONFIG: >-
+        {"storage": {"file": {"path": "/openbao/file"}},
+         "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}],
+         "api_addr": "http://openbao:8200", "disable_mlock": true, "ui": false}
+    volumes:
+      - openbao-data:/openbao/file
+    networks:
+      - backend
+
+  # Writes /etc/sysmanage/sysmanage.yaml once (never again), with the
+  # install-time secrets the packages generate.  Root, so the server can
+  # read its configuration but not change it.
+  config-init:
+    image: *server-image
+    <<: *hardening
+    cap_add:
+      - CHOWN            # the file is root:sysmanage
+      - DAC_READ_SEARCH  # the secret files are readable by their owner only
+    user: "0:0"
+    entrypoint: ["/usr/local/bin/sysmanage-config-init"]
+    restart: "no"
+    network_mode: none
+    environment:
+      SYSMANAGE_DB_HOST: postgres
+      SYSMANAGE_DB_NAME: ${SYSMANAGE_DB_NAME:-sysmanage}
+      SYSMANAGE_DB_USER: ${SYSMANAGE_DB_USER:-sysmanage}
+      SYSMANAGE_ADMIN_EMAIL: ${SYSMANAGE_ADMIN_EMAIL:-admin@example.com}
+      SYSMANAGE_VAULT_URL: http://openbao:8200
+    secrets:
+      - db_password
+      - admin_password
+    volumes:
+      - config:/etc/sysmanage
+
+  # Initializes OpenBAO on the first run and unseals it after every restart
+  # (the packages' sysmanage-openbao-init helper).  The unseal key lives in
+  # openbao-keys, which nothing else mounts: back that volume up.
+  openbao-unseal:
+    image: *server-image
+    <<: *hardening
+    cap_add:
+      - CHOWN
+    user: "0:0"
+    entrypoint: ["/usr/local/bin/sysmanage-openbao-unseal"]
+    restart: unless-stopped
+    depends_on:
+      openbao:
+        condition: service_started
+      config-init:
+        condition: service_completed_successfully
+    environment:
+      BAO_ADDR: http://openbao:8200
+    volumes:
+      - openbao-keys:/var/lib/openbao-keys
+      - config:/etc/sysmanage
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "/usr/local/lib/sysmanage-container/wait_for.py", "openbao-ready"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  sysmanage:
+    image: *server-image
+    <<: *hardening
+    restart: unless-stopped
+    # The restart button in the console ends the server cleanly and this
+    # policy starts it again (any exit, so unless-stopped, not on-failure).
+    init: true
+    network_mode: "service:nginx"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      openbao-unseal:
+        condition: service_healthy
+      config-init:
+        condition: service_completed_successfully
+      nginx:
+        condition: service_started
+    volumes:
+      - config:/etc/sysmanage
+      - certs:/etc/sysmanage/certs
+      - data:/var/lib/sysmanage
+      - engines:/var/lib/sysmanage/modules
+      - nginx-run:/run/sysmanage-nginx:ro
+
+  nginx:
+    image: "${SYSMANAGE_NGINX_IMAGE:-ghcr.io/bceverly/sysmanage-nginx}:${SYSMANAGE_VERSION:-latest}"
+    <<: *hardening
+    restart: unless-stopped
+    ports:
+      - "${SYSMANAGE_HTTPS_PORT:-443}:443"
+      - "${SYSMANAGE_HTTP_PORT:-80}:80"
+    sysctls:
+      # nginx runs unprivileged and binds 80 and 443 in its own namespace.
+      net.ipv4.ip_unprivileged_port_start: 0
+    volumes:
+      - tls:/etc/sysmanage/tls
+      - certs:/etc/sysmanage/certs:ro
+      - data:/var/lib/sysmanage:ro
+      - nginx-run:/run/sysmanage-nginx
+    networks:
+      - frontend
+      - backend
+
+networks:
+  # The published ports, and the server's way out (license server, engine
+  # downloads, vulnerability feeds).
+  frontend: {}
+  # PostgreSQL and OpenBAO: no route out, no published port.
+  backend:
+    internal: true
+
+secrets:
+  db_password:
+    file: ./secrets/db_password
+  admin_password:
+    file: ./secrets/admin_password
+
+volumes:
+  db: {}            # PostgreSQL
+  openbao-data: {}  # OpenBAO's storage (encrypted by OpenBAO)
+  openbao-keys: {}  # OpenBAO's unseal key and root token: back it up, keep it safe
+  config: {}        # /etc/sysmanage: sysmanage.yaml, the OpenBAO token
+  certs: {}         # /etc/sysmanage/certs: the agent CA and the server's identity keys
+  data: {}          # /var/lib/sysmanage: license, post-quantum flags, air-gap trees
+  engines: {}       # /var/lib/sysmanage/modules: the Professional+ engines
+  tls: {}           # nginx's TLS certificate and key
+  nginx-run: {}     # nginx -V, for the server's post-quantum check

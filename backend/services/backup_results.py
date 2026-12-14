@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 from backend.persistence import models
 from backend.services import backup_drift, backup_recovery_hooks
 from backend.services import backup_first_fit as first_fit
+from backend.services import backup_gone_runs
 from backend.services import backup_host_reply as host_reply
 from backend.services import backup_job_files as job_files
 from backend.services import backup_jobs as jobs
@@ -131,20 +132,6 @@ def _storage_filesystem(db: Session, run: models.BackupRun, reply: Any) -> None:
         storage_status.record_storage_fs(target, reply)
 
 
-def _store_nfs_path(policy: Optional[models.BackupPolicy], path: Any) -> bool:
-    """Where the host mounts its repository, as the storage host reports it.
-    A new or changed path re-sends the HOST's job files (bumping the version
-    re-sends the storage side's too -- harmless).  True when it changed."""
-    if policy is None or path is not None and not isinstance(path, str):
-        return False
-    path = path[:1024] if path and path.startswith("/") else None
-    if path == policy.storage_nfs_path:
-        return False
-    policy.storage_nfs_path = path
-    policy.config_version += 1
-    return True
-
-
 def _superseded(run: models.BackupRun, policy: Optional[models.BackupPolicy]) -> bool:
     """A configure for an older version than the policy now has."""
     version = _int(_parameters(run).get("config_version"))
@@ -209,7 +196,7 @@ def _reprotect(db: Session, run: models.BackupRun) -> None:
 def _prepare_new_repository(db: Session, run: models.BackupRun) -> bool:
     """Encryption started a new repository (Pro+ backup_engine): once the
     storage host has its job files, prepare the new repository's dataset and
-    export -- the administrator asked for it by turning encryption on.  Only
+    the repository -- the administrator asked for it by turning encryption on.  Only
     where storage was prepared before (a hand-made layout stays the
     administrator's), and once."""
     policy = _policy(db, run)
@@ -229,35 +216,6 @@ def _prepare_new_repository(db: Session, run: models.BackupRun) -> bool:
     )
     jobs.queue_run(db, policy, run.host_id, jobs.PREPARE)
     return True
-
-
-def _reprepare(db: Session, run: models.BackupRun) -> None:
-    """The storage side now knows a new address for this host: a repository
-    that was prepared for the old one is prepared again, so its export
-    follows the host (never one that was not prepared -- that is the
-    administrator's to start)."""
-    policy = _policy(db, run)
-    address = (_parameters(run).get("target") or {}).get("client_address")
-    if policy is None or not address or jobs.pending(db, policy.id, jobs.PREPARE):
-        return
-    last = (
-        db.query(models.BackupRun)
-        .filter(
-            models.BackupRun.policy_id == policy.id,
-            models.BackupRun.action == jobs.PREPARE,
-            models.BackupRun.status == "ok",
-        )
-        .order_by(models.BackupRun.finished_at.desc())
-        .first()
-    )
-    if last is None or _parameters(last).get("client_address") == address:
-        return
-    logger.info(
-        "Backup policy %s: re-preparing storage for the host's new address %s",
-        policy.id,
-        address,
-    )
-    jobs.queue_run(db, policy, run.host_id, jobs.PREPARE)
 
 
 def _refused(db: Session, run: models.BackupRun, code: str) -> None:
@@ -301,7 +259,8 @@ def record_command_result(db: Session, message_data: Dict[str, Any]) -> bool:
     none of ours.  The caller commits."""
     run = _run_by_command(db, message_data.get("command_id"))
     if run is None:
-        return False
+        # A repository listing or removal (28.24), or none of ours.
+        return backup_gone_runs.record_command_result(db, message_data)
     error = message_data.get("error")
     success = bool(message_data.get("success")) and not error
     if run.status not in jobs.PENDING:
@@ -344,25 +303,19 @@ def _configured(db: Session, run: models.BackupRun, reply: Any) -> None:
     if isinstance(reply, dict):
         jobs.store_storage_abilities(_policy(db, run), reply.get("abilities"))
         _store_audit(_policy(db, run), reply.get("storage_audit"))
-        if _store_nfs_path(_policy(db, run), reply.get("nfs_path")):
-            # The host needs the new version now, not on the next tick: its
-            # first configure is refused until it knows where its export is,
-            # and Back up now / Prepare wait on its acknowledgment.
-            backup_tick.configure_now(db)
         _store_protects(_policy(db, run), reply.get("installed"))
         if backup_replicas.store_tokens(db, _policy(db, run), reply):
             backup_tick.configure_now(db)  # the off-site grant takes the token
         if backup_proxy_cert.store_csr(db, _policy(db, run), reply):
             backup_tick.configure_now(db)  # the certificate goes out now
     _reprotect(db, run)
-    if not _prepare_new_repository(db, run):
-        _reprepare(db, run)
+    _prepare_new_repository(db, run)
 
 
 def _configured_self(db: Session, run: models.BackupRun, reply: Any) -> None:
     """The storage host's own backup (24.13): one reply for both sides --
     its capture side's hooks, abilities and network shares, its storage
-    side's abilities and protect job.  No export, so no audit or NFS path."""
+    side's abilities and protect job.  No proxy, so no audit."""
     policy = _policy(db, run)
     if policy is None or not isinstance(reply, dict):
         return
@@ -864,6 +817,8 @@ def record_result(
     """Store one ``backup_result`` and queue what follows it.  None when it
     answers no run of this host's (logged).  The caller commits."""
     run = _run_by_id(db, payload.get("run_id"))
+    if run is None and backup_gone_runs.record_result(db, host_id, payload):
+        return None  # a repository listing or removal (28.24)
     if run is None or str(run.host_id) != str(host_id):
         logger.warning(
             "backup_result from host %s for unknown run %s (action %s) ignored",

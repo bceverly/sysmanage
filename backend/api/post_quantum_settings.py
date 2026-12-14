@@ -26,7 +26,7 @@ administrator.  Turning the requirement on is refused
 """
 
 import os
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -36,7 +36,7 @@ from backend.api.user import _is_administrator
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import db as db_module
-from backend.services import post_quantum, pq_refusals
+from backend.services import post_quantum, pq_refusals, server_certificate
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.api.post_quantum_settings")
@@ -111,6 +111,8 @@ class PostQuantumStatus(BaseModel):
     banner: bool = True
     refused: List[Refusal] = []
     server_fqdn: Optional[str] = None
+    # The server's own TLS certificate and the banner about it (28.29).
+    server_certificate: Optional[Dict[str, Any]] = None
 
 
 class RequireRequest(BaseModel):
@@ -332,3 +334,20 @@ def _set_channel(on: bool, user: str) -> None:
             % os.path.dirname(post_quantum.flag_path()),
         ) from error
     logger.info("Post-quantum channel %s by %s", "required" if on else "optional", user)
+
+
+@router.post(
+    "/security/server-certificate/refresh", dependencies=[Depends(JWTBearer())]
+)
+def refresh_server_certificate(
+    user: str = Depends(get_current_user),
+) -> PostQuantumStatus:
+    """Read the server's TLS certificate again now (after replacing it)."""
+    if not _admin(user):
+        raise _refuse(
+            403,
+            "admin_required",
+            _("Only an administrator can check the server certificate again."),
+        )
+    server_certificate.refresh()
+    return _status(user)

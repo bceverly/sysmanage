@@ -4,10 +4,9 @@
 
 // "Prepare storage" for one host's repository (Phase 24, 2026-10-22).  The
 // storage host's agent gives the repository its own ZFS dataset or btrfs
-// subvolume and an NFS export limited to this host, mapped to the backup
-// account, and makes it append-only.  Started by an administrator, never
-// automatically: it creates filesystems and changes exports on the storage
-// host.  Run again, it re-exports to the host's current address.
+// subvolume, makes the repository there for restate-proxy, and makes it
+// append-only.  Started by an administrator, never automatically: it creates
+// filesystems on the storage host.
 
 import React, { useEffect, useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
@@ -44,8 +43,8 @@ export const BackupPrepareDialog: React.FC<{
             <DialogContent>
                 {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
                 <DialogContentText>
-                    {t('backups.prepare.body',
-                        'The storage host gives this host\'s repository its own ZFS dataset or btrfs subvolume, exports it over NFS to this host\'s address only with every file mapped to the backup account, and makes it append-only. It never moves existing backups: a repository that already holds files on the shared filesystem is refused, with the steps to move it. Run it again after this host\'s address changes.')}
+                    {t('backups.prepare.bodyProxy',
+                        'The storage host gives this host\'s repository its own ZFS dataset or btrfs subvolume, makes the repository there for restate-proxy, and makes it append-only. It never moves existing backups: a repository that already holds files on the shared filesystem is refused, with the steps to move it.')}
                 </DialogContentText>
             </DialogContent>
             <DialogActions>

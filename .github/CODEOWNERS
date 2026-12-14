@@ -1,0 +1,71 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+# CODEOWNERS (ROADMAP 28.28): the files where one bad change becomes a
+# backdoor -- CI and release workflows, packaging, root helpers and sudoers,
+# signing and licensing, authentication and post-quantum code, database
+# migrations.  With "Require review from Code Owners" turned on in the
+# branch protection rule for main, a pull request touching any of these
+# cannot merge without @bceverly's approval.  The last matching line wins,
+# so keep specific paths below general ones.
+
+# CI, release automation and the supply-chain gates themselves
+/.github/                               @bceverly
+/Makefile                               @bceverly
+/supply-chain.mk                        @bceverly
+/supply-chain-*.txt                     @bceverly
+/requirements-supplychain.txt           @bceverly
+/.semgrep/                              @bceverly
+/.semgrepignore                         @bceverly
+/scripts/hooks/                         @bceverly
+/scripts/release.py                     @bceverly
+/scripts/check_license_headers.py      @bceverly
+/scripts/supply_chain_*.py              @bceverly
+/scripts/check_hidden_chars.py          @bceverly
+/scripts/check_opaque_content.py        @bceverly
+/scripts/run_backdoor_rules.py          @bceverly
+/scripts/sync_*.py                      @bceverly
+
+# Dependencies: a new or loosened pin is a supply-chain change
+/requirements*.txt                      @bceverly
+/constraints-test.txt                   @bceverly
+
+/frontend/package.json                  @bceverly
+/frontend/package-lock.json             @bceverly
+
+# Packaging and installers (incl. the restart helper and pinned Python)
+/installer/                             @bceverly
+/packaging/                             @bceverly
+/snap/                                  @bceverly
+/snapcraft.yaml                         @bceverly
+/container/                             @bceverly
+/build-targets.yaml                     @bceverly
+/installer/restart-helper/              @bceverly
+/installer/windows/sysmanage-restart-helper.ps1  @bceverly
+/scripts/sysmanage_secure_installation*  @bceverly
+/scripts/_sysmanage_secure_installation.py  @bceverly
+/scripts/install-openbao.py             @bceverly
+/openbao.hcl                            @bceverly
+
+# Signing, licensing and engine loading
+/backend/licensing/                     @bceverly
+/backend/services/airgap_signing_service.py  @bceverly
+/backend/services/backup_signing.py     @bceverly
+
+# Authentication, agent identity, mTLS and post-quantum crypto
+/backend/auth/                          @bceverly
+/backend/security/                      @bceverly
+/backend/api/auth.py                    @bceverly
+/backend/api/auth_mfa.py                @bceverly
+/backend/api/agent_mtls_settings.py     @bceverly
+/backend/api/license_management.py      @bceverly
+/frontend/src/Services/AuthHelper.tsx   @bceverly
+
+# Database migrations (every chain) and the migration tooling
+/alembic/                               @bceverly
+/alembic.ini                            @bceverly
+/backend/persistence/alembic_partition_env.py  @bceverly
+/scripts/sysmanage_migrate.py           @bceverly
+/scripts/sysmanage-migrate              @bceverly
+/scripts/migrate-security-config.py     @bceverly
