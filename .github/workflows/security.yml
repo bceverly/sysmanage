@@ -200,7 +200,7 @@ jobs:
         persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         cache: 'npm'
