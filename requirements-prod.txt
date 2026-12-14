@@ -4,38 +4,38 @@
 #
 # For development dependencies, see requirements.txt
 
-alembic>=1.16.5
-annotated-types==0.7.0
-aiofiles>=24.1.0
+alembic>=1.20.1
+annotated-types==0.8.0
+aiofiles>=25.1.0
 aiohttp>=3.14.4  # 3.14.2-3.14.4 fix 14 more advisories open on 3.14.1 (code scanning 2026-11-10); 27 CVEs across 3.9-3.13 before that
-anyio>=4.14.2  # fixes two advisories open on older 4.x (code scanning 2026-11-10)
-certifi==2026.10.23
-cffi>=2.0.0
-click>=8.1.8
-cryptography==50.0.0  # PKCS#7 EnvelopedData Bleichenbacher oracle (GHSA, Aug 2026); 49.0.0 was still affected. Earlier: CVE-2026-34073, CVE-2026-39892 (46.0.7->49.0.0)
+anyio>=4.16.0  # fixes two advisories open on older 4.x (code scanning 2026-11-10)
+certifi==2026.11.20
+cffi>=2.1.1
+click>=8.5.1
+cryptography==51.0.1  # PKCS#7 EnvelopedData Bleichenbacher oracle (GHSA, Aug 2026); 49.0.0 was still affected. Earlier: CVE-2026-34073, CVE-2026-39892 (46.0.7->49.0.0)
 defusedxml>=0.7.1
 dnspython>=2.9.2  # CVE-2026-128089 (memory/CPU exhaustion, fixed 2.9.2); earlier CVE-2026-114605
-email_validator==2.1.1
-fastapi==0.136.3  # drops the starlette<1.0 cap so the CVE-2026-48710 fix can land
-gevent==25.9.1
-greenlet>=3.1.0
+email_validator==2.4.0
+fastapi==0.165.2  # drops the starlette<1.0 cap so the CVE-2026-48710 fix can land
+gevent==26.9.0
+greenlet>=3.5.6
 h11>=0.16.0
 httpcore>=1.0.6
-httptools==0.7.1
-httpx>=0.27.2
-idna==3.18  # CVE bypass of CVE-2024-3651 fix in idna.encode() (was 3.11)
+httptools==0.9.0
+httpx>=0.29.0
+idna==3.21  # CVE bypass of CVE-2024-3651 fix in idna.encode() (was 3.11)
 itsdangerous==2.2.0
 Jinja2>=3.1.6
 Mako==1.4.3  # CVE-2026-102991 Windows drive-letter path traversal (fixed 1.4.2; was 1.3.12)
 MarkupSafe==3.0.2
-packaging>=24.0
+packaging>=26.4
 # Semgrep ssc-bac23567 (Brotli 1.0.3-1.2.0 decoder out-of-bounds write) flags
 # 13.0.0: its wheels bundle libbrotlidec 1.2.0, and no Pillow release ships a
 # fixed Brotli yet (2026-11-15).  Pillow reaches that decoder only through
 # FreeType reading WOFF2 fonts; sysmanage never loads a font with Pillow
 # (no ImageFont anywhere in backend/).  Bump when a fixed Pillow is released.
 Pillow>=13.0.0  # the image-parser advisories reported on 12.x (2026-11-10)
-platformdirs>=4.0.0
+platformdirs>=4.14.9
 # psycopg-binary wheels exist only for Linux, macOS and Windows-x64. Everywhere
 
 # else (the BSDs, Windows-ARM64) there is no binary wheel, so use the pure-Python
@@ -47,26 +47,26 @@ platformdirs>=4.0.0
 # riscv64 takes plain psycopg too: psycopg-binary has no riscv64 wheel for
 
 # jammy's glibc and no sdist to build one from (Launchpad riscv64, 2026-10-18).
-psycopg[binary]>=3.2; (platform_system == "Linux" and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x") or platform_system == "Darwin" or (platform_system == "Windows" and platform_machine != "ARM64")
+psycopg[binary]>=3.3.9; (platform_system == "Linux" and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x") or platform_system == "Darwin" or (platform_system == "Windows" and platform_machine != "ARM64")
 psycopg>=3.2; (platform_system != "Linux" and platform_system != "Darwin" and platform_system != "Windows") or (platform_system == "Windows" and platform_machine == "ARM64") or platform_machine == "riscv64" or platform_machine == "ppc64le" or platform_machine == "s390x"
 argon2-cffi==25.1.0
-bcrypt>=4.0.0
-pyotp>=2.9.0  # Phase 10.3: TOTP-based multi-factor authentication
+bcrypt>=5.1.0
+pyotp>=2.12.4  # Phase 10.3: TOTP-based multi-factor authentication
 ldap3>=2.9.0  # Phase 10.5: LDAP/AD external IdP support
 authlib>=1.9.1  # OIDC external IdP support; 1.8.0-1.9.1 fix nine advisories open on 1.7.x, after 10 CVEs in 1.3-1.6
 python3-saml>=1.16.0  # Phase 13.1.E SAML 2.0 external IdP support (xmlsec signature verification)
-geoip2>=4.8.0  # Phase 12.7: GeoLite2 city/country lookup (pulls maxminddb transitively, both Apache-2.0)
-pycparser==2.23
-pydantic>=2.9.0,<2.13.0
+geoip2>=5.4.0  # Phase 12.7: GeoLite2 city/country lookup (pulls maxminddb transitively, both Apache-2.0)
+pycparser==3.12
+pydantic>=2.14.4,<2.15.0
 pydantic-extra-types==2.11.0
-pydantic-settings==2.14.2
+pydantic-settings==2.16.4
 PyJWT==2.15.1  # CVE-2026-102274 (malformed RSA JWK aborts a JWK Set); bumped 2.13.0->2.15.1 once semgrep moved to its own venv. Earlier: CVE-2026-32597 + JWK/HS256/JWKS advisories
 python-dotenv==1.2.2  # CVE-2026-28684 (symlink following in set_key)
 python-multipart>=0.0.31  # 0.0.20 DoS + form-parser bypass; 0.0.31 patches PYSEC-2026-3036..3040 (0.0.27 still affected)
 PyYAML==6.0.2
-setuptools>=84.1.0  # 84.1.0 fixes three advisories open on 82.x; 80.9.0 had a pkg_resources path traversal
+setuptools>=84.2.1  # 84.1.0 fixes three advisories open on 82.x; 80.9.0 had a pkg_resources path traversal
 sniffio==1.3.1
-SQLAlchemy==2.0.43
+SQLAlchemy==2.1.10
 
 # SECURITY NOTE: starlette 1.0.1 first fixed CVE-2026-48710 (missing Host-header
 
@@ -79,17 +79,17 @@ SQLAlchemy==2.0.43
 # starlette<1.0 cap (now >=0.46.0), so the fixed 1.x line is permitted; validated
 
 # against the full backend suite.
-starlette>=1.3.1
-typing_extensions>=4.12.2
-ujson==5.13.0  # 5.13.0 fixes CVE-2026-54911 (reject_bytes=False UTF-8 validation bypass); 5.12.1 covered prior memory-leak DoS / integer-overflow CVEs + Dependabot #115
-uvicorn==0.40.0
-watchfiles==1.1.0
-websockets==16.0
-zope.event==6.1
-zope.interface==8.2
-Babel==2.18.0
+starlette>=1.10.0
+typing_extensions>=4.16.0
+ujson==6.1.0  # 5.13.0 fixes CVE-2026-54911 (reject_bytes=False UTF-8 validation bypass); 5.12.1 covered prior memory-leak DoS / integer-overflow CVEs + Dependabot #115
+uvicorn==0.56.0
+watchfiles==1.3.0
+websockets==17.4
+zope.event==6.2
+zope.interface==8.7
+Babel==2.19.0
 polib>=1.2.0  # PO file parsing for backend i18n validation
-reportlab==4.4.4
+reportlab==5.1.3
 
 # semgrep is NOT installed here: it lives in its own tool venv
 
@@ -108,7 +108,7 @@ reportlab==4.4.4
 # Playwright has no OpenBSD/NetBSD browser build; those platforms use the selenium
 
 # fallback below (pure-Python, installs everywhere).  Gate to Linux/macOS/Windows.
-requests>=2.33.1  # 2.32.0-2.32.5 has urllib3 redirect-leak CVE chain; 2.33.x is latest patched
+requests>=2.34.2  # 2.32.0-2.32.5 has urllib3 redirect-leak CVE chain; 2.33.x is latest patched
 urllib3>=2.8.0  # 2.7.0 has PYSEC-2026-4175..4177; 2.5.0-2.6.3 had 3 CVEs (Set-Cookie isolation + redirect-Authorization leak); 2.8.0 is latest patched
 pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
 
@@ -122,13 +122,13 @@ pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
 # fastapi 0.165.1, past our pin -- so every test run would fail on that
 # DeprecationWarning.  Lift the cap when they import opentelemetry.logs.  The SDK
 # moves with the API.
-opentelemetry-api>=1.45.2,<1.46  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603
-opentelemetry-sdk>=1.45.2,<1.46
-opentelemetry-instrumentation>=0.48b0
-opentelemetry-instrumentation-fastapi>=0.48b0
-opentelemetry-instrumentation-sqlalchemy>=0.48b0
-opentelemetry-instrumentation-requests>=0.48b0
-opentelemetry-instrumentation-logging>=0.48b0
+opentelemetry-api>=1.46.1,<1.47  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603
+opentelemetry-sdk>=1.46.1,<1.47
+opentelemetry-instrumentation>=0.67b1
+opentelemetry-instrumentation-fastapi>=0.67b1
+opentelemetry-instrumentation-sqlalchemy>=0.67b1
+opentelemetry-instrumentation-requests>=0.67b1
+opentelemetry-instrumentation-logging>=0.67b1
 
 # grpcio (pulled transitively) ships no win_arm64 wheel, so on native ARM64 it is
 
@@ -163,11 +163,11 @@ opentelemetry-instrumentation-logging>=0.48b0
 # compiling it under the emulated riscv64 wheel build (riscv64-wheels.yml)
 
 # would take hours.  Same cost: OTLP export only.
-opentelemetry-exporter-otlp>=1.12.0; (platform_system != "Windows" or platform_machine != "ARM64") and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"  # win_arm64/riscv64/ppc64le/s390x: see note
-opentelemetry-exporter-prometheus>=0.48b0
+opentelemetry-exporter-otlp>=1.46.1; (platform_system != "Windows" or platform_machine != "ARM64") and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"  # win_arm64/riscv64/ppc64le/s390x: see note
+opentelemetry-exporter-prometheus>=0.67b1
 
 # Asset-tag schemes (Phase 23.2): admin-supplied patterns are matched with a
 
 # hard timeout, which the standard re module cannot do.
-regex>=2024.11.6
+regex>=2026.12.6
 
