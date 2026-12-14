@@ -45,6 +45,12 @@ permissions:
 # poisoned cache could fail a test but not reach a release: each cache line
 # carries "zizmor: ignore[cache-poisoning]" for that reason.
 
+env:
+  # Throwaway CI runner: let server code (alembic, test servers) use the
+  # development example config.  Without it the server refuses to start on
+  # the published example jwt_secret (backend/config/dev_mode.py).
+  SYSMANAGE_DEV_MODE: "1"
+
 jobs:
   test-backend:
     name: Backend Tests (Python ${{ matrix.python-version }})

@@ -6,6 +6,7 @@
 their install recipes come from."""
 
 import json
+import os
 import shutil
 import subprocess  # nosec B404  # sh -n / shellcheck on generated text
 from types import SimpleNamespace
@@ -181,6 +182,10 @@ def _run_dispatcher(sh, script, osr, env):
     )
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="runs the script against a fake Linux; Windows paths are not POSIX paths",
+)
 def test_shell_script_detects_and_runs_recipe(tmp_path):
     """Run the dispatcher for real, with the system commands stubbed out."""
     sh = shutil.which("sh")

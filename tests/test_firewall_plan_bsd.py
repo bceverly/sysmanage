@@ -8,6 +8,7 @@ Until 28.16 these builders returned an EMPTY plan, the endpoint queued it
 and reported success.  Now pf and npf get real rules and macOS a refusal.
 """
 
+import os
 import shutil
 import subprocess
 
@@ -25,7 +26,13 @@ from backend.services.platform_refusal import (
     plan_is_empty,
 )
 
-needs_sed = pytest.mark.skipif(shutil.which("sed") is None, reason="no sed here")
+# These run the plans' real sed edits on BSD config files.  Windows' Git sed
+# cannot rename its temp file across drives (pytest's tmp is on another one),
+# and the plans only ever run on the BSDs.
+needs_sed = pytest.mark.skipif(
+    shutil.which("sed") is None or os.name == "nt",
+    reason="needs a POSIX sed (the plans run on the BSDs)",
+)
 
 WEB = [{"port": 80, "tcp": True, "udp": False}, {"port": 53, "tcp": True, "udp": True}]
 
