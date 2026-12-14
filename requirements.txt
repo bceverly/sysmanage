@@ -64,7 +64,7 @@ pydantic-settings==2.14.2
 PyJWT==2.15.1  # CVE-2026-102274 (malformed RSA JWK aborts a JWK Set); bumped 2.13.0->2.15.1 once semgrep moved to its own venv. Earlier: CVE-2026-32597 + JWK/HS256/JWKS advisories
 pylint>=4.0.9  # fixes an advisory open on everything before it
 pytest>=9.0.3  # 9.0.3 patches the tmp-dir advisory affecting <9.0.3
-pytest-asyncio>=0.21.0
+pytest-asyncio>=1.5.0
 pytest-cov>=4.0.0
 pytest-xdist>=3.0.0
 python-dotenv==1.2.2  # CVE-2026-28684 (symlink following in set_key)
