@@ -16402,6 +16402,12 @@ Production 2026-12-05: a fully patched Ubuntu 26.04 host still reports about 2,5
 - [ ] **SUSE confirmation:** build-targets.yaml SUSE entries are still `confirmed: false` (the mirror held neither package for 15.7 / 16.0 / 16.1, Tumbleweed x86_64 only) while the docs now list four processors; confirm in OBS after the next release and fix whichever side is wrong.
 - [ ] **Docs check blind spot:** capabilities.yaml lists "8, 9, 10; CentOS Stream 9, 10" in one RHEL text, so the audit never compares the CentOS Stream releases; give CentOS Stream its own docs row / family.
 
+- [x] **openEuler dependencies + OBS reasons (2026-12-14):** both specs checked against openEuler 24.03 "everything" (what OBS's openEuler_24.03 layers):
+  - systemd-rpm-macros -> systemd; no %systemd_pre there; python3-psycopg Recommends only on SUSE; qemu-img for qemu-tools;
+  - deploy-obs wait steps print OBS's reason per failed repo/arch (scripts/obs_build_status.py);
+  - the weekly freshness audit warns on unresolvable / broken OBS repos from the public API.
+- [ ] **OBS 15.7 repository (Bryan):** fails with "nothing provides libexpat1 >= 2.8.5 needed by python311-base"; it layers only SUSE:SLE-15-SP7:GA. Add SUSE:SLE-15-SP7:Update to its path in the OBS web UI.
+
 #### 28.26 The server as a container image (all editions) (added 2026-12-14, Bryan)
 
 **Why (2026-12-14):** one `docker compose up` instead of choosing a package and setting up PostgreSQL, OpenBAO and nginx by hand is the simplest first deployment a customer can have.  The agent is not containerized: managing a host from a container needs `--privileged`, the host's namespaces and filesystem, which is a worse native package (a Kubernetes node DaemonSet is a separate, later question).

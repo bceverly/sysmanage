@@ -202,11 +202,11 @@ token.json
 
 # Vault credentials and data (sensitive)
 .vault_credentials
-data/
-# ...but NOT the shipped IEEE MAC-vendor table (Phase 21.6 S5): this rule
-# silently kept backend/data/oui.tsv.gz out of the repo, so CI had no table.
-!backend/data/
-!backend/data/oui.tsv.gz
+# Root only: the local OpenBAO / Prometheus runtime data.  A bare `data/`
+# matched every data directory in the tree and silently kept shipped files
+# out of the repo (backend/data/oui.tsv.gz in 21.6; then
+# backend/security/data/pq_certificate_vendors.yaml, 2026-12-14).
+/data/
 
 # HashiCorp Vault tokens and secrets (prevent accidental commits)
 *.vault_token

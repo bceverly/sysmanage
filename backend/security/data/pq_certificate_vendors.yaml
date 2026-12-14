@@ -1,0 +1,304 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Post-quantum TLS certificates, by vendor (ROADMAP 28.29).
+#
+# Ships with every release: the server reads it to say whether a stronger
+# certificate exists for itself (backend/security/pq_cert_vendors.py), and an
+# air-gapped server uses the copy it was installed with.  A weekly CI job
+# (scripts/check_pq_cert_vendors.py, make pq-cert-vendors) fetches every source
+# below and FAILS when one changed, an announced target_date passed with the
+# status still "announced", or last_reviewed is more than 90 days old.  Then a
+# person reads the source, corrects the entry, sets last_reviewed, and runs
+# `make pq-cert-vendors-record` to accept the sources as they now read.
+#
+# Fields:
+#   id               stable key (never reuse one)
+#   name             shown in the UI and the banner
+#   trust            public  = certificates browsers trust out of the box
+#                    private = a private CA product (you run the trust)
+#   status           available  issues post-quantum certificates in production
+#                    announced  a dated target exists (target_date)
+#                    preview    test, pilot or experimental only
+#                    none       says it offers none
+#                    unknown    not confirmed from the vendor's own pages
+#   products         what they issue, in a few words (shown in the UI)
+#   target_date      ISO date by which an "announced" status should change:
+#                    the END of the window the vendor named (target_note)
+#   issuer_patterns  case-insensitive substrings of the issuer of their TLS
+#                    certificates, to match this server's certificate.  Merkle
+#                    Tree Certificates name a trust anchor ID, not the vendor,
+#                    so an MTC will not match these.
+#   sources          url (https), kind (feed = RSS/Atom, page = HTML), match
+#                    (regex of what to watch: only matching feed entries or
+#                    page lines count), scope: title (a feed entry counts only
+#                    when its TITLE matches -- for busy blogs), watch (what a
+#                    person looks for)
+#   last_reviewed    date a person last checked every source of this entry
+#
+# Status means production issuance a customer can order today.  Where a
+# vendor's pages could not confirm it, the status is "unknown" and the source
+# to check is listed -- never a guess.
+
+vendors:
+  - id: letsencrypt
+    name: Let's Encrypt
+    trust: public
+    status: announced
+    products: Merkle Tree Certificates with ML-DSA keys, through ACME profiles
+    target_date: 2027-02-28
+    target_note: >-
+      "aiming to make MTCs generally available in early February 2027" --
+      announced 2026-12-03 as an aim, not a promise ("We do not have a
+      specific timeline to announce"); timing depends on root programs and
+      browsers.  Clients will need ACME profiles, ML-DSA keys and landmark
+      relative certificates.
+    issuer_patterns: ["Let's Encrypt", "ISRG"]
+    sources:
+      - url: https://letsencrypt.org/feed.xml
+        kind: feed
+        match: "(?i)quantum|merkle|mtc|ml-dsa|algorithm|staging|profile"
+        scope: title
+        watch: new posts about Merkle Tree Certificates, ML-DSA or a staging environment
+      - url: https://letsencrypt.org/docs/profiles/
+        kind: page
+        match: "(?i)mtc|merkle|ml-dsa|quantum"
+        watch: an MTC profile appearing in the list of ACME profiles
+      - url: https://letsencrypt.org/2026/12/03/crypto-algorithms.html
+        kind: page
+        match: "(?i)mtc|merkle|ml-dsa|february|timeline"
+        watch: the February 2027 aim being changed or confirmed
+    last_reviewed: 2026-12-14
+
+  - id: google_trust_services
+    name: Google Trust Services
+    trust: public
+    status: announced
+    products: Merkle Tree Certificates with ML-DSA (test endpoint first, production after)
+    target_date: 2027-01-31
+    target_note: >-
+      "plans to make an MTC test endpoint available in January 2027 with
+      production endpoints following soon after" (2026-12-03).  ML-DSA ACME
+      account keys went live the week of 2026-12-07; that does not change the
+      certificates it issues.
+    issuer_patterns: ["Google Trust Services"]
+    sources:
+      - url: https://developers.google.com/public-key-infrastructure/updates
+        kind: page
+        match: "(?i)mtc|merkle|ml-dsa|quantum"
+        watch: the MTC test endpoint going live, then production
+      - url: https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults
+        kind: page
+        match: "(?i)mtc|merkle|ml-dsa|january"
+        watch: the January 2027 MTC test endpoint date being changed or met
+      - url: https://blog.google/security/rss/
+        kind: feed
+        match: "(?i)quantum|merkle|mtc|certificate|https"
+        scope: title
+        watch: Chrome's quantum-resistant root store (MTC only) and CA onboarding
+    last_reviewed: 2026-12-14
+
+  - id: digicert
+    name: DigiCert (public certificates)
+    trust: public
+    status: announced
+    products: public Merkle Tree Certificates (DigiCert is in the MTC pilot)
+    target_date: 2028-12-31
+    target_note: >-
+      "Public trust follows with Merkle Tree Certificates (MTCs), expected to
+      go live at the end of 2028" (2026-12-03).  CertCentral does not issue
+      public certificates with ML-DSA today.
+    issuer_patterns: ["DigiCert", "GeoTrust", "Thawte", "RapidSSL"]
+    sources:
+      - url: https://docs.digicert.com/en/platform-overview/digicert-solutions-for-post-quantum-computing.html
+        kind: page
+        match: "(?i)certcentral|public|mtc|merkle|ml-dsa"
+        watch: the sentence that CertCentral does not issue public PQC certificates changing
+      - url: https://www.digicert.com/blog/feed
+        kind: feed
+        match: "(?i)merkle|mtc|ml-dsa|quantum-ready|post-quantum (tls|certificate)|pqc certificate"
+        scope: title
+        watch: posts about public MTC or ML-DSA availability
+    last_reviewed: 2026-12-14
+
+  - id: digicert_private_ca
+    name: DigiCert Private CA
+    trust: private
+    status: available
+    products: ML-DSA-44/65/87 and SLH-DSA certificates from DigiCert Private CA (Trust Lifecycle)
+    issuer_patterns: []
+    sources:
+      - url: https://docs.digicert.com/en/platform-overview/digicert-solutions-for-post-quantum-computing.html
+        kind: page
+        match: "(?i)private ca|ml-dsa|slh-dsa"
+        watch: which products issue ML-DSA certificates
+    last_reviewed: 2026-12-14
+
+  - id: sectigo
+    name: Sectigo
+    trust: public
+    status: preview
+    products: >-
+      experimental private ML-DSA certificates in Sectigo Certificate Manager,
+      and the Microsoft PQC pilot (DV, not in Certificate Transparency)
+    target_note: >-
+      A public PKI option to evaluate MTC readiness is planned for 2027; no
+      date for general availability of ML-DSA certificates.
+    issuer_patterns: ["Sectigo", "USERTrust", "COMODO"]
+    sources:
+      - url: https://www.sectigo.com/resource-library/sectigo-statement-pqc-news-crypto-agility
+        kind: page
+        match: "(?i)ml-dsa|mtc|merkle|quantum|available"
+        watch: private or public ML-DSA certificates leaving experimental status
+      - url: https://www.sectigo.com/enterprise-solutions/certificate-manager/private-pqc
+        kind: page
+        match: "(?i)ml-dsa|experimental|available|quantum"
+        watch: Private PQC becoming generally available
+    last_reviewed: 2026-12-14
+
+  - id: globalsign
+    name: GlobalSign
+    trust: public
+    status: preview
+    products: ML-DSA certificates on the Atlas platform, in development for private PKI testing; MTC services being built
+    issuer_patterns: ["GlobalSign"]
+    sources:
+      - url: https://www.globalsign.com/en/blog/preparing-for-the-post-quantum-shift
+        kind: page
+        match: "(?i)ml-dsa|mtc|merkle|atlas"
+        watch: ML-DSA on Atlas becoming available
+      - url: https://www.globalsign.com/en/company/news-events/news
+        kind: page
+        match: "(?i)quantum|pqc|ml-dsa|merkle|mtc"
+        watch: news of post-quantum certificate availability
+    last_reviewed: 2026-12-14
+
+  - id: entrust_pkiaas
+    name: Entrust PKIaaS
+    trust: private
+    status: available
+    products: ML-DSA-44/65/87, SLH-DSA and composite ML-DSA keys in Entrust PKI as a Service
+    # Entrust's own website is served with a Sectigo certificate, and
+    # www.entrust.com refuses automated fetches (403), so the docs feed is
+    # what CI watches.
+    issuer_patterns: []
+    sources:
+      - url: https://docs.pkiaas.entrust.com/index.xml
+        kind: feed
+        match: "(?i)quantum|ml-dsa|composite|slh-dsa|algorithm"
+        scope: title
+        watch: changes to the supported post-quantum algorithms
+    last_reviewed: 2026-12-14
+
+  - id: aws_acm
+    name: AWS Certificate Manager (public)
+    trust: public
+    status: none
+    products: RSA and ECDSA public certificates only
+    issuer_patterns: ["Amazon", "Starfield"]
+    sources:
+      - url: https://docs.aws.amazon.com/acm/latest/userguide/acm-certificate-characteristics.html
+        kind: page
+        match: "(?i)ml-dsa|ml_dsa|quantum|rsa|ecdsa"
+        watch: a new key algorithm row (ML-DSA) for public certificates
+      - url: https://aws.amazon.com/about-aws/whats-new/recent/feed/
+        kind: feed
+        match: "(?i)(certificate manager|private ca|acm).*(quantum|ml-dsa)|(quantum|ml-dsa).*(certificate manager|private ca|acm)"
+        scope: title
+        watch: announcements for ACM or AWS Private CA
+    last_reviewed: 2026-12-14
+
+  - id: aws_private_ca
+    name: AWS Private CA
+    trust: private
+    status: available
+    products: private CAs and certificates with ML-DSA-44/65/87 (generally available since 2025-11-10)
+    issuer_patterns: []
+    sources:
+      - url: https://docs.aws.amazon.com/privateca/latest/APIReference/API_CertificateAuthorityConfiguration.html
+        kind: page
+        match: "(?i)ml_dsa|keyalgorithm|signingalgorithm"
+        watch: the KeyAlgorithm values (ML_DSA_44 | ML_DSA_65 | ML_DSA_87)
+    last_reviewed: 2026-12-14
+
+  - id: microsoft_adcs
+    name: Microsoft AD CS (Windows Server 2025)
+    trust: private
+    status: available
+    products: ML-DSA-44/65/87 CAs and certificate templates (TLS included); composite ML-DSA planned
+    issuer_patterns: []
+    sources:
+      - url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/post-quantum-cryptography-overview
+        kind: page
+        match: "(?i)ml-dsa|composite|available|planned"
+        watch: composite ML-DSA moving from Planned to Available
+      - url: https://github.com/MicrosoftDocs/windowsserverdocs/commits/main/WindowsServerDocs/identity/ad-cs/ml-dsa-overview.md.atom
+        kind: feed
+        watch: edits to the AD CS ML-DSA page
+    last_reviewed: 2026-12-14
+
+  - id: smallstep
+    name: Smallstep step-ca
+    trust: private
+    status: unknown
+    products: >-
+      the smallstep crypto library supports ML-DSA (v0.90.0); step-ca release
+      notes do not yet say it issues ML-DSA certificates
+    issuer_patterns: []
+    sources:
+      - url: https://github.com/smallstep/certificates/releases.atom
+        kind: feed
+        match: "(?i)ml-dsa|mldsa|quantum"
+        watch: a step-ca release that issues ML-DSA certificates
+      - url: https://github.com/smallstep/crypto/releases.atom
+        kind: feed
+        match: "(?i)ml-dsa|mldsa|quantum"
+        watch: library changes step-ca builds on
+    last_reviewed: 2026-12-14
+
+  - id: hashicorp_vault_pki
+    name: HashiCorp Vault PKI
+    trust: private
+    status: available
+    products: ML-DSA keys in the PKI secrets engine (Vault 2.2.0 and later)
+    issuer_patterns: []
+    sources:
+      - url: https://github.com/hashicorp/vault/releases.atom
+        kind: feed
+        match: "(?i)ml-dsa|mldsa|quantum"
+        watch: PKI changes, especially ML-DSA
+    last_reviewed: 2026-12-14
+
+  - id: openbao_pki
+    name: OpenBao PKI
+    trust: private
+    status: available
+    products: ML-DSA for CA, CSR and leaf certificates (OpenBao 2.7.0 and later; no OCSP for ML-DSA issuers)
+    issuer_patterns: []
+    sources:
+      - url: https://github.com/openbao/openbao/releases.atom
+        kind: feed
+        match: "(?i)ml-dsa|mldsa|pki|quantum"
+        watch: PKI changes, especially ML-DSA
+    last_reviewed: 2026-12-14
+
+  - id: ejbca
+    name: Keyfactor EJBCA
+    trust: private
+    status: available
+    products: >-
+      ML-DSA (9.1 and later) and composite ML-DSA certificates (Enterprise
+      9.5, Community 9.6; built to composite draft 13, which may differ from
+      RFC 10073)
+    issuer_patterns: []
+    sources:
+      - url: https://github.com/Keyfactor/ejbca-ce/releases.atom
+        kind: feed
+        match: "(?i)ml-dsa|composite|quantum|slh-dsa"
+        watch: new Community releases and their post-quantum changes
+      - url: https://docs.keyfactor.com/ejbca/latest/composite-certificates
+        kind: page
+        match: "(?i)composite|ml-dsa|draft|rfc"
+        watch: composite certificates moving to the final RFC 10073 identifiers
+    last_reviewed: 2026-12-14
