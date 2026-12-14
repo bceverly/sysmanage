@@ -1,6 +1,6 @@
 alembic>=1.16.5
 annotated-types==0.7.0
-aiofiles>=24.1.0
+aiofiles>=25.1.0
 aiohttp>=3.14.4  # 3.14.2-3.14.4 fix 14 more advisories open on 3.14.1 (code scanning 2026-11-10); 27 CVEs across 3.9-3.13 before that
 anyio>=4.14.2  # fixes two advisories open on older 4.x (code scanning 2026-11-10)
 astroid>=3.3.8
