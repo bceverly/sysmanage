@@ -85,7 +85,7 @@ ujson==5.13.0  # 5.13.0 fixes CVE-2026-54911 (reject_bytes=False UTF-8 validatio
 uvicorn==0.40.0
 watchfiles==1.1.0
 websockets==16.0
-zope.event==6.1
+zope.event==6.2
 zope.interface==8.2
 Babel==2.18.0
 polib>=1.2.0  # PO file parsing for backend i18n validation
