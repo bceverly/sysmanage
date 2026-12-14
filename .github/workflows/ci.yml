@@ -80,18 +80,18 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
       with:
         python-version: ${{ matrix.python-version }}
         allow-prereleases: true  # Allow testing on pre-release Python versions
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('**/requirements.txt') }}
@@ -232,7 +232,7 @@ jobs:
 
     - name: Upload backend coverage data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: backend-coverage-data-py${{ matrix.python-version }}
         path: |
@@ -244,7 +244,7 @@ jobs:
       # five Python-version cells don't race on the same PR branch
       # ``update-backend-coverage-badge-${{ github.run_number }}``.
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -272,7 +272,7 @@ jobs:
     - name: Create PR for backend coverage badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
       id: backend-pr
-      uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update backend test coverage badge to ${{ steps.coverage.outputs.percentage }}% [skip ci]"
@@ -296,7 +296,7 @@ jobs:
         STEPS_BACKEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.backend-pr.outputs.pull-request-number }}
 
     - name: Upload backend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: ./coverage.xml
@@ -308,7 +308,7 @@ jobs:
     # its Linux legs were dropped as duplicates of this job (ROADMAP 28.31).
     - name: Keep the coverage for SonarCloud
       if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: sonar-backend-coverage
         path: coverage.xml
@@ -345,12 +345,12 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Python
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6 # zizmor: ignore[cache-poisoning]
       with:
         python-version: '3.12'
         cache: pip
@@ -380,7 +380,7 @@ jobs:
 
     - name: Upload the report and server log
       if: failure()
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: agent-impersonation
         path: |
@@ -396,12 +396,12 @@ jobs:
       contents: read
     
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6 # zizmor: ignore[cache-poisoning]
       with:
         python-version: '3.12'
         cache: pip
@@ -437,7 +437,7 @@ jobs:
         python -m bandit -r backend/ -f json -x backend/tests/ --severity-level medium -o bandit-report.json || true
     
     - name: Upload Bandit results
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: bandit-security-report
         path: bandit-report.json
@@ -452,12 +452,12 @@ jobs:
       pull-requests: write  # Allow creating pull requests
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -562,7 +562,7 @@ jobs:
 
     - name: Checkout repository for frontend badge update
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -590,7 +590,7 @@ jobs:
     - name: Create PR for frontend coverage badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       id: frontend-pr
-      uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update frontend test coverage badge to ${{ steps.frontend-coverage.outputs.percentage }}% [skip ci]"
@@ -614,7 +614,7 @@ jobs:
         STEPS_FRONTEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.frontend-pr.outputs.pull-request-number }}
 
     - name: Upload frontend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         directory: ./frontend/coverage
@@ -623,7 +623,7 @@ jobs:
 
     - name: Keep the coverage for SonarCloud
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: sonar-frontend-coverage
         path: frontend/coverage/lcov.info
@@ -647,7 +647,7 @@ jobs:
         fi
 
     - name: Upload MSW test artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: msw-test-coverage-${{ github.run_number }}
@@ -673,12 +673,12 @@ jobs:
     needs: [test-frontend]  # Only run after frontend tests pass
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -724,7 +724,7 @@ jobs:
       run: npm run build
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: frontend-build
         path: frontend/dist/
@@ -755,17 +755,17 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
       with:
         python-version: '3.12'
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -773,7 +773,7 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
@@ -849,7 +849,7 @@ jobs:
     # here).  VITE_BACKEND_PORT only steers the dev / preview proxy in
     # vite.config.ts, never the bundle, so the same dist serves every port.
     - name: Download the frontend build
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: frontend-build
         path: frontend/dist
@@ -1084,7 +1084,7 @@ jobs:
         TEST_PASSWORD: TEST_AdminPass123!
 
     - name: Upload UI test artifacts on failure
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: failure()
       with:
         name: ui-test-results-${{ github.run_number }}
@@ -1094,7 +1094,7 @@ jobs:
         retention-days: 7
 
     - name: Upload Playwright HTML report
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: playwright-e2e-report-${{ github.run_number }}
@@ -1112,7 +1112,7 @@ jobs:
 
     - name: Upload UI test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ui-test-status-data
         path: |
@@ -1121,7 +1121,7 @@ jobs:
 
     - name: Checkout repository for UI badge update
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -1149,7 +1149,7 @@ jobs:
     - name: Create PR for UI tests badge
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       id: ui-tests-pr
-      uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update UI tests badge to ${{ steps.ui-tests.outputs.status }} [skip ci]"
@@ -1220,17 +1220,17 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
     - name: Set up Python 3.12
-      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
       with:
         python-version: '3.12'
 
     - name: Set up Node.js
-      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6 # zizmor: ignore[cache-poisoning]
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6 # zizmor: ignore[cache-poisoning]
       with:
         node-version: '22'
         registry-url: 'https://registry.npmjs.org/'
@@ -1238,7 +1238,7 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Cache pip packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.cache/pip
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
@@ -1323,7 +1323,7 @@ jobs:
     # here).  VITE_BACKEND_PORT only steers the dev / preview proxy in
     # vite.config.ts, never the bundle, so the same dist serves every port.
     - name: Download the frontend build
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: frontend-build
         path: frontend/dist
@@ -1511,7 +1511,7 @@ jobs:
         } >> "$GITHUB_OUTPUT"
 
     - name: Upload performance test artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: performance-test-results-${{ github.run_number }}
@@ -1539,7 +1539,7 @@ jobs:
 
     - name: Upload performance test status data
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: performance-test-status-data
         path: |
@@ -1552,7 +1552,7 @@ jobs:
 
     - name: Checkout repository for performance badge update
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -1583,7 +1583,7 @@ jobs:
     - name: Create PR for performance badges
       if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
       id: performance-pr
-      uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+      uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update performance test badges [skip ci]"
@@ -1642,25 +1642,25 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         fetch-depth: 0  # full history for accurate SCM blame / new-code detection
 
     - name: Fetch the backend coverage
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: sonar-backend-coverage
         path: .
 
     - name: Fetch the frontend coverage
-      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: sonar-frontend-coverage
         path: frontend/coverage
 
     - name: Cache SonarCloud packages
-      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning]
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning]
       with:
         path: ~/.sonar/cache
         key: ${{ runner.os }}-sonar

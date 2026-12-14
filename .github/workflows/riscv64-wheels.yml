@@ -61,7 +61,7 @@ jobs:
         arch: [riscv64, ppc64le, s390x]
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
 
@@ -79,7 +79,7 @@ jobs:
 
       - name: Reuse ${{ matrix.arch }} wheels
         id: cache
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ matrix.arch }}-wheels-${{ matrix.release }}-${{ hashFiles('requirements-prod.txt', 'installer/python/install-python-linux.sh') }}-${{ steps.key.outputs.month }}
@@ -130,7 +130,7 @@ jobs:
           ls -l "$ARCH-wheels"
 
       - name: Upload ${{ matrix.arch }} wheels
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.arch }}-wheels-${{ matrix.release }}
           path: ${{ matrix.arch }}-wheels/*.whl

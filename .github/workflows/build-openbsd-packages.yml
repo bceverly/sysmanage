@@ -46,12 +46,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
         with:
           node-version: '22'
 
@@ -141,7 +141,7 @@ jobs:
             cp distinfo "$GITHUB_WORKSPACE/distinfo"
 
       - name: Upload libs distfile + distinfo
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-libs
           path: |
@@ -170,12 +170,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
         with:
           persist-credentials: false
 
       - name: Download libs distfile + distinfo
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sysmanage-openbsd-libs
           path: libs/
@@ -210,7 +210,7 @@ jobs:
           cat "${PKG}.sha256"
 
       - name: Upload OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} package
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sysmanage-openbsd-${{ matrix.openbsd-version }}-${{ matrix.arch }}-pkg
           path: "*.tgz*"
@@ -224,7 +224,7 @@ jobs:
     if: always()
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: packages/
         continue-on-error: true
@@ -233,7 +233,7 @@ jobs:
         run: find packages/ \( -name "*.tgz" -o -name "*-openbsd.tar.gz" \) -type f 2>/dev/null || echo "none"
 
       - name: Upload combined packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: hashFiles('packages/**/*.tgz') != ''
         with:
           name: sysmanage-openbsd-all
