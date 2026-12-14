@@ -133,7 +133,7 @@
     "@eslint/object-schema": "^2.1.7",
     "@eslint/plugin-kit": "^0.4.1",
     "@eslint/config-array": "^0.21.1",
-    "@eslint-community/regexpp": "^4.12.2",
+    "@eslint-community/regexpp": "^4.12.4",
     "@mui/styled-engine": "^7.3.6",
     "ast-v8-to-istanbul": "^0.3.8",
     "brace-expansion": "^5.0.12",
