@@ -3683,7 +3683,7 @@ jobs:
           } >> release_notes.md
 
       - name: Create consolidated GitHub Release
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: release-files/*
           body_path: release_notes.md
@@ -6025,7 +6025,7 @@ jobs:
         # The upload replaces a file of the same name, so a second attempt is
         # safe.
         continue-on-error: true
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-freebsd-port.tar.gz
         env:
@@ -6037,7 +6037,7 @@ jobs:
 
       - name: Attach FreeBSD port tree to GitHub Release (second attempt)
         if: steps.attach_freebsd.outcome == 'failure'
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-freebsd-port.tar.gz
         env:
@@ -6146,7 +6146,7 @@ jobs:
         # The upload replaces a file of the same name, so a second attempt is
         # safe.
         continue-on-error: true
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-openbsd-port.tar.gz
         env:
@@ -6158,7 +6158,7 @@ jobs:
 
       - name: Attach OpenBSD port tree to GitHub Release (second attempt)
         if: steps.attach_openbsd.outcome == 'failure'
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-openbsd-port.tar.gz
         env:
@@ -6287,7 +6287,7 @@ jobs:
         # The upload replaces a file of the same name, so a second attempt is
         # safe.
         continue-on-error: true
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-netbsd-pkgsrc.tar.gz
         env:
@@ -6299,7 +6299,7 @@ jobs:
 
       - name: Attach NetBSD pkgsrc tree to GitHub Release (second attempt)
         if: steps.attach_netbsd.outcome == 'failure'
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         with:
           files: /tmp/sysmanage-v*-netbsd-pkgsrc.tar.gz
         env:
@@ -6501,7 +6501,7 @@ jobs:
           rm -rf /tmp/sbom/bundle
 
       - name: Attach the SBOM (and the compose bundle) to the GitHub release
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.0 # zizmor: ignore[superfluous-actions] -- kept: its upload/overwrite behavior is what this release relies on
         continue-on-error: true
         with:
           tag_name: v${{ steps.version.outputs.version }}
