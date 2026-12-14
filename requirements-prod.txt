@@ -127,7 +127,7 @@ opentelemetry-sdk>=1.45.2,<1.46
 opentelemetry-instrumentation>=0.48b0
 opentelemetry-instrumentation-fastapi>=0.48b0
 opentelemetry-instrumentation-sqlalchemy>=0.48b0
-opentelemetry-instrumentation-requests>=0.48b0
+opentelemetry-instrumentation-requests>=0.67b1
 opentelemetry-instrumentation-logging>=0.48b0
 
 # grpcio (pulled transitively) ships no win_arm64 wheel, so on native ARM64 it is
