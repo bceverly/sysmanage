@@ -49,7 +49,14 @@ jobs:
   wheels:
     name: ${{ matrix.arch }} wheels (${{ matrix.release }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 180  # the agent's set took 37 min; this one is larger
+    # The agent's set takes ~40 min; this one 2.5 h on noble and resolute,
+    # and jammy, past 3 h, hit the old 180-minute limit (v3.16.1.3): PyPI's
+    # riscv64 wheels for lxml, xmlsec and greenlet are manylinux_2_38 /
+    # 2_39, which jammy's glibc 2.35 cannot load, so jammy also compiles
+    # those (lxml's is one huge C file, one core, under QEMU).  The build
+    # step stops at 300 minutes so the wheels it finished are kept for the
+    # next run (see "Keep the finished wheels").
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
@@ -79,10 +86,21 @@ jobs:
 
       - name: Reuse ${{ matrix.arch }} wheels
         id: cache
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ matrix.arch }}-wheels-${{ matrix.release }}-${{ hashFiles('requirements-prod.txt', 'installer/python/install-python-linux.sh') }}-${{ steps.key.outputs.month }}
+
+      # An earlier run with the same key that ran out of time left the
+      # wheels it had finished; pip takes those (--find-links) instead of
+      # compiling them again, so a cold set completes over a run or two.
+      - name: Resume an unfinished build
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: partial-${{ steps.cache.outputs.cache-primary-key }}-
 
       - name: Enable ${{ matrix.arch }} emulation
         if: steps.cache.outputs.cache-hit != 'true'
@@ -95,12 +113,16 @@ jobs:
 
       - name: Build ${{ matrix.arch }} wheels
         if: steps.cache.outputs.cache-hit != 'true'
+        timeout-minutes: 300
         env:
           RELEASE: ${{ matrix.release }}
           ARCH: ${{ matrix.arch }}
         run: |
           mkdir -p "$ARCH-wheels"
-          docker run --rm --platform "linux/$ARCH" -e ARCH -v "$PWD:/w" -w /w "ubuntu:$RELEASE" bash -euxc '
+          ls "$ARCH-wheels"
+          # Named, so a timed-out step's container can be stopped.
+          docker run --rm --name "wheels-$ARCH-$RELEASE" --platform "linux/$ARCH" \
+            -e ARCH -v "$PWD:/w" -w /w "ubuntu:$RELEASE" bash -euxc '
             export DEBIAN_FRONTEND=noninteractive
             apt-get update -q
             apt-get install -y -q python3-venv python3-dev build-essential \
@@ -123,11 +145,45 @@ jobs:
             "$PY" -m venv /tmp/v
             /tmp/v/bin/pip install -q --upgrade pip wheel
             # Every requirement, transitive ones included: PyPI riscv64 wheels
-            # where they exist, built from source where they do not.
-            /tmp/v/bin/pip wheel --prefer-binary -r requirements-prod.txt -w "$ARCH-wheels"
+            # where they exist, built from source where they do not -- and the
+            # ones an unfinished run already built (--find-links).  CFLAGS=-g0:
+            # the extensions otherwise inherit "-g -O3" from the interpreter, and
+            # debug info costs compile time under QEMU for nothing the package
+            # uses (the BSD runtime does the same, installer/bsd-python).
+            CFLAGS=-g0 /tmp/v/bin/pip wheel --prefer-binary \
+              --find-links "$ARCH-wheels" -r requirements-prod.txt -w "$ARCH-wheels"
             chown -R "$(stat -c %u:%g /w)" "$ARCH-wheels"
           '
           ls -l "$ARCH-wheels"
+
+      - name: Save ${{ matrix.arch }} wheels
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Keep the finished wheels
+        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true'
+        env:
+          RELEASE: ${{ matrix.release }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker kill "wheels-$ARCH-$RELEASE" 2>/dev/null || true
+          sudo chown -R "$(id -u)" "$ARCH-wheels" 2>/dev/null || true
+          # A wheel cut off mid-copy is dropped, not kept.
+          for w in "$ARCH-wheels"/*.whl; do
+            [ -e "$w" ] || continue
+            python3 -m zipfile -t "$w" >/dev/null 2>&1 || { echo "dropping $w"; rm -f "$w"; }
+          done
+          ls "$ARCH-wheels"
+
+      - name: Save the finished wheels for the next run
+        if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        with:
+          path: ${{ matrix.arch }}-wheels
+          key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload ${{ matrix.arch }} wheels
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

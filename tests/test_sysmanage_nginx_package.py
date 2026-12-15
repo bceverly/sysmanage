@@ -270,3 +270,18 @@ def test_takeover_warns_when_the_fips_override_is_used():
     text = (FILES / "takeover.sh").read_text(encoding="utf-8")
     assert "if fips_mode && fips_override; then" in text
     assert "outside the FIPS boundary" in text
+
+
+def test_apkbuild_packs_on_every_alpine_processor_ci_builds():
+    # abuild skips a processor its arch= does not name and still exits 0
+    # (v3.16.1.3: ppc64le, riscv64 and s390x built the tree, then packed
+    # nothing).
+    workflow = (REPO / ".github" / "workflows" / "build-and-release.yml").read_text(
+        encoding="utf-8"
+    )
+    job = workflow.split("  build-sysmanage-nginx:", 1)[1].split("\n  release:", 1)[0]
+    legs = set(re.findall(r"name: alpine-([a-z0-9_]+)", job))
+    assert legs, "no alpine-* legs found in build-sysmanage-nginx"
+    apkbuild = (PQ / "alpine" / "APKBUILD").read_text(encoding="utf-8")
+    arches = set(re.search(r'^arch="([^"]*)"', apkbuild, re.M).group(1).split())
+    assert legs <= arches or "all" in arches, legs - arches

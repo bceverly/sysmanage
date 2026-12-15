@@ -37,5 +37,11 @@ chown -R builder:builder /home/builder
 cd "$B"
 sudo -u builder abuild checksum >/dev/null
 sudo -u builder abuild -r
+# abuild exits 0 without packing when the APKBUILD's arch= does not name
+# this processor ("Package not available for the target architecture").
+[ -d /home/builder/packages ] || {
+	echo "package-alpine.sh: abuild made no package for $(apk --print-arch); is it in alpine/APKBUILD's arch=?" >&2
+	exit 1
+}
 find /home/builder/packages -name "sysmanage-nginx-$VERSION-r0.apk" -exec cp {} "$OUTDIR/" \;
 ls "$OUTDIR/sysmanage-nginx-$VERSION-r0.apk"

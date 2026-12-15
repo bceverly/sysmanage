@@ -213,6 +213,11 @@ token.json
 *vault_token*
 *unseal_key*
 *.vault_key
+# ...but never a test module: *unseal_key* kept
+# tests/test_unseal_keys_out_of_config.py out of the repository, and the
+# s390x job that lists it failed with "file or directory not found"
+# (v3.16.1.3).  tests/test_gitignore_keeps_tests.py checks every test.
+!test_*.py
 
 # Build directories
 .build/

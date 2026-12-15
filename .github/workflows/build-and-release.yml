@@ -653,14 +653,10 @@ jobs:
   build-openbsd-packages:
     name: Build OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} Package
     runs-on: ubuntu-latest
-    # The emulated processors (28.25) compile psycopg-c and pkg_add the
-    # port's dependencies under QEMU: far slower than amd64.
-    timeout-minutes: ${{ matrix.optional && 355 || 120 }}
+    timeout-minutes: 120
     needs: build-openbsd-libs
-    # arm64 / riscv64 never hold back the release; its "Check every BSD
-    # processor shipped" step names what is missing.  powerpc64 has no CI
-    # image: built on lab hardware with installer/bsd-lab/openbsd-package.sh.
-    continue-on-error: ${{ matrix.optional }}
+    # amd64 only: a REQUIRED job.  The emulated processors are
+    # build-openbsd-packages-emulated below (the same steps).
 
     strategy:
       fail-fast: false
@@ -671,13 +667,8 @@ jobs:
         arch: [amd64]
         vmarch: ['']
         optional: [false]
-        include:
-          - {openbsd-version: '7.9', arch: arm64, vmarch: aarch64, optional: true}
-          - {openbsd-version: '8.0', arch: arm64, vmarch: aarch64, optional: true}
-          - {openbsd-version: '7.9', arch: riscv64, vmarch: riscv64, optional: true}
-          - {openbsd-version: '8.0', arch: riscv64, vmarch: riscv64, optional: true}
 
-    steps:
+    steps: &openbsd-package-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -733,6 +724,30 @@ jobs:
           path: |
             sysmanage-${{ steps.version.outputs.version }}-openbsd*.tgz
             sysmanage-${{ steps.version.outputs.version }}-openbsd*.tgz.sha256
+
+  # OpenBSD arm64 / riscv64 (ROADMAP 28.25), under QEMU: OPTIONAL.  A
+  # separate job from the amd64 one so a failed or timed-out leg never
+  # changes build-openbsd-packages' result, which the release job requires;
+  # the release's "Not in this release" step names what is missing.
+  # powerpc64 has no CI image: built on lab hardware with
+  # installer/bsd-lab/openbsd-package.sh.
+  build-openbsd-packages-emulated:
+    name: Build OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} Package
+    runs-on: ubuntu-latest
+    # They compile psycopg-c and pkg_add the port's dependencies under
+    # QEMU: far slower than amd64.
+    timeout-minutes: 355
+    needs: build-openbsd-libs
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {openbsd-version: '7.9', arch: arm64, vmarch: aarch64, optional: true}
+          - {openbsd-version: '8.0', arch: arm64, vmarch: aarch64, optional: true}
+          - {openbsd-version: '7.9', arch: riscv64, vmarch: riscv64, optional: true}
+          - {openbsd-version: '8.0', arch: riscv64, vmarch: riscv64, optional: true}
+    steps: *openbsd-package-steps
 
   # CentOS/RHEL/Fedora RPM Build
   build-centos-rpm:
@@ -1438,32 +1453,25 @@ jobs:
     name: Build FreeBSD Package (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: [i18n-gate, ci, build-frontend, bsd-runtime, bsd-runtime-cross]
+    # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
+    # that fails must not skip the amd64 packages.
+    needs: [i18n-gate, ci, build-frontend, bsd-runtime]
     env:
       FRONTEND_PREBUILT: "1"
-    # One package per FreeBSD release and processor, carrying our Python or
-    # depending on the release's own as its runtime leg decided (ROADMAP
-    # 28.18).  The oldest amd64 one also goes out under the old name
-    # (sysmanage-V.pkg): it runs on every later major, so older install
-    # paths keep working.  The other processors (28.25) are named
-    # sysmanage-V-freebsdNN-ARCH.pkg; their runtime comes from the emulated
-    # bsd-runtime-cross job, so a leg without one fails without holding back
-    # the release (optional).
-    continue-on-error: ${{ matrix.optional }}
+    # One package per FreeBSD release, carrying our Python or depending on
+    # the release's own as its runtime leg decided (ROADMAP 28.18).  The
+    # oldest one also goes out under the old name (sysmanage-V.pkg): it runs
+    # on every later major, so older install paths keep working.  amd64
+    # only: a REQUIRED job.  The other processors (28.25) are
+    # build-freebsd-pkg-cross below, with the same steps.
     strategy:
       fail-fast: false
       matrix:
         include:
           - {name: freebsd14, major: '14', legacy: true, arch: amd64, optional: false}
           - {name: freebsd15, major: '15', legacy: false, arch: amd64, optional: false}
-          - {name: freebsd14, major: '14', legacy: false, arch: aarch64, optional: true}
-          - {name: freebsd14, major: '14', legacy: false, arch: riscv64, optional: true}
-          - {name: freebsd14, major: '14', legacy: false, arch: powerpc64le, optional: true}
-          - {name: freebsd15, major: '15', legacy: false, arch: aarch64, optional: true}
-          - {name: freebsd15, major: '15', legacy: false, arch: riscv64, optional: true}
-          - {name: freebsd15, major: '15', legacy: false, arch: powerpc64le, optional: true}
 
-    steps:
+    steps: &freebsd-package-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -1516,13 +1524,27 @@ jobs:
           # Verify installations
           python3 -c "import cyclonedx_py; print('[OK] cyclonedx-bom installed')"
 
+      # An optional leg whose runtime leg failed has no runtime to package:
+      # it is skipped with a warning (the release names it as missing).  A
+      # required leg's missing runtime still fails the job.
       - name: Download the private Python
+        id: runtime
+        continue-on-error: ${{ matrix.optional }}
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: sysmanage-server-python-${{ matrix.name }}-${{ matrix.arch }}
           path: bsd-runtime
 
+      - name: Skip a processor without a runtime
+        if: steps.runtime.outcome != 'success'
+        env:
+          NAME: ${{ matrix.name }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          echo "::warning::No private Python for $NAME $ARCH (its bsd-runtime-cross leg failed): no FreeBSD $ARCH package in this release"
+
       - name: Build FreeBSD package
+        if: steps.runtime.outcome == 'success'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           NAME: ${{ matrix.name }}
@@ -1549,12 +1571,41 @@ jobs:
           fi
 
       - name: Upload FreeBSD package as artifact
+        if: steps.runtime.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.arch != 'amd64' && format('-{0}', matrix.arch) || '' }}-pkg
           path: |
             installer/dist/sysmanage-*.pkg
             installer/dist/sysmanage-*.pkg.sha256
+
+  # FreeBSD aarch64 / riscv64 / powerpc64le (ROADMAP 28.25): OPTIONAL.
+  # Named sysmanage-V-freebsdNN-ARCH.pkg; the runtime comes from the
+  # emulated bsd-runtime-cross job.  A separate job from the amd64 one so a
+  # failed leg never changes build-freebsd-pkg's result, which the release
+  # requires; a leg whose runtime is missing is skipped with a warning.
+  build-freebsd-pkg-cross:
+    name: Build FreeBSD Package (${{ matrix.name }} ${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [i18n-gate, ci, build-frontend, bsd-runtime-cross]
+    # bsd-runtime-cross ends however its legs did: run whenever the
+    # frontend (and so CI) is there.
+    if: ${{ !cancelled() && needs.build-frontend.result == 'success' }}
+    continue-on-error: true
+    env:
+      FRONTEND_PREBUILT: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: freebsd14, major: '14', legacy: false, arch: aarch64, optional: true}
+          - {name: freebsd14, major: '14', legacy: false, arch: riscv64, optional: true}
+          - {name: freebsd14, major: '14', legacy: false, arch: powerpc64le, optional: true}
+          - {name: freebsd15, major: '15', legacy: false, arch: aarch64, optional: true}
+          - {name: freebsd15, major: '15', legacy: false, arch: riscv64, optional: true}
+          - {name: freebsd15, major: '15', legacy: false, arch: powerpc64le, optional: true}
+    steps: *freebsd-package-steps
 
   build-macos-pkg:
     name: Build macOS Package
@@ -1623,6 +1674,24 @@ jobs:
           echo "Building macOS package for version: ${VERSION}"
           make installer-macos
 
+      # make installer-macos writes no checksum files, so the upload's
+      # .sha256 line matched nothing and the release shipped the macOS
+      # packages without one.  Both digests, in the "<hash>  <file>" form
+      # sha256sum / sha512sum and shasum -c read, for the server and the
+      # canary package alike.
+      - name: Write the macOS package checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd installer/dist
+          [ -f "sysmanage-${VERSION}-macos.pkg" ] || { echo "::error::installer/dist/sysmanage-${VERSION}-macos.pkg was not built"; exit 1; }
+          for PKG in sysmanage-*-macos.pkg; do
+            shasum -a 256 "$PKG" > "$PKG.sha256"
+            shasum -a 512 "$PKG" > "$PKG.sha512"
+            cat "$PKG.sha256" "$PKG.sha512"
+          done
+
       - name: Upload macOS package as artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -1630,32 +1699,31 @@ jobs:
           path: |
             installer/dist/sysmanage-*-macos.pkg
             installer/dist/sysmanage-*-macos.pkg.sha256
+            installer/dist/sysmanage-*-macos.pkg.sha512
 
   build-netbsd-pkg:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    needs: [i18n-gate, ci, build-frontend, bsd-runtime, bsd-runtime-cross]
+    # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
+    # that fails must not skip the amd64 packages.
+    needs: [i18n-gate, ci, build-frontend, bsd-runtime]
     env:
       FRONTEND_PREBUILT: "1"
-    # One package per NetBSD major and processor, each carrying the private
-    # Python built on that release (its pkgsrc libraries differ).  NetBSD
-    # 10's amd64 one keeps the plain sysmanage-V-netbsd.tgz name older
-    # install paths use; NetBSD 11's is sysmanage-V-netbsd11.tgz; the other
-    # processors (28.25, runtime from bsd-runtime-cross, optional) are
-    # sysmanage-V-netbsdNN-ARCH.tgz.  arch is pkgsrc's MACHINE_ARCH.
-    continue-on-error: ${{ matrix.optional }}
+    # One package per NetBSD major, each carrying the private Python built
+    # on that release (its pkgsrc libraries differ).  NetBSD 10's keeps the
+    # plain sysmanage-V-netbsd.tgz name older install paths use; NetBSD
+    # 11's is sysmanage-V-netbsd11.tgz.  arch is pkgsrc's MACHINE_ARCH.
+    # amd64 only: a REQUIRED job.  The other processors (28.25) are
+    # build-netbsd-pkg-cross below, with the same steps.
     strategy:
       fail-fast: false
       matrix:
         include:
           - {name: netbsd10, major: '10', suffix: '', arch: x86_64, runtime: amd64, os_version: '', optional: false}
           - {name: netbsd11, major: '11', suffix: '11', arch: x86_64, runtime: amd64, os_version: '11.0', optional: false}
-          - {name: netbsd10, major: '10', suffix: '10-aarch64', arch: aarch64, runtime: aarch64, os_version: '', optional: true}
-          - {name: netbsd11, major: '11', suffix: '11-aarch64', arch: aarch64, runtime: aarch64, os_version: '11.0', optional: true}
-          - {name: netbsd11, major: '11', suffix: '11-riscv64', arch: riscv64, runtime: riscv64, os_version: '11.0', optional: true}
 
-    steps:
+    steps: &netbsd-package-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -1707,13 +1775,27 @@ jobs:
           # Verify installations
           python3 -c "import cyclonedx_py; print('[OK] cyclonedx-bom installed')"
 
+      # An optional leg whose runtime leg failed has no runtime to package:
+      # it is skipped with a warning (the release names it as missing).  A
+      # required leg's missing runtime still fails the job.
       - name: Download the private Python
+        id: runtime
+        continue-on-error: ${{ matrix.optional }}
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: sysmanage-server-python-${{ matrix.name }}-${{ matrix.runtime }}
           path: bsd-runtime
 
+      - name: Skip a processor without a runtime
+        if: steps.runtime.outcome != 'success'
+        env:
+          NAME: ${{ matrix.name }}
+          RUNTIME: ${{ matrix.runtime }}
+        run: |
+          echo "::warning::No private Python for $NAME $RUNTIME (its bsd-runtime-cross leg failed): no NetBSD $RUNTIME package in this release"
+
       - name: Check the release still needs our Python
+        if: steps.runtime.outcome == 'success'
         # bsd-runtime asked the release's own python3.12 (ROADMAP 28.18):
         # NetBSD 10's OpenSSL 3.0 cannot do post-quantum key exchange, so it
         # says "bundle"; NetBSD 11's leg always bundles (bsd-runtime).  A
@@ -1734,6 +1816,7 @@ jobs:
           }
 
       - name: Build NetBSD package
+        if: steps.runtime.outcome == 'success'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           NAME: ${{ matrix.name }}
@@ -1753,12 +1836,38 @@ jobs:
           fi
 
       - name: Upload NetBSD package as artifact
+        if: steps.runtime.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: sysmanage-${{ matrix.name }}${{ matrix.runtime != 'amd64' && format('-{0}', matrix.runtime) || '' }}-pkg
           path: |
             installer/dist/sysmanage-*-netbsd${{ matrix.suffix }}.tgz
             installer/dist/sysmanage-*-netbsd${{ matrix.suffix }}.tgz.sha256
+
+  # NetBSD aarch64 / riscv64 (ROADMAP 28.25): OPTIONAL, named
+  # sysmanage-V-netbsdNN-ARCH.tgz, the runtime from bsd-runtime-cross.  A
+  # separate job from the amd64 one so a failed leg never changes
+  # build-netbsd-pkg's result, which the release requires; a leg whose
+  # runtime is missing is skipped with a warning.
+  build-netbsd-pkg-cross:
+    name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [i18n-gate, ci, build-frontend, bsd-runtime-cross]
+    # bsd-runtime-cross ends however its legs did: run whenever the
+    # frontend (and so CI) is there.
+    if: ${{ !cancelled() && needs.build-frontend.result == 'success' }}
+    continue-on-error: true
+    env:
+      FRONTEND_PREBUILT: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: netbsd10, major: '10', suffix: '10-aarch64', arch: aarch64, runtime: aarch64, os_version: '', optional: true}
+          - {name: netbsd11, major: '11', suffix: '11-aarch64', arch: aarch64, runtime: aarch64, os_version: '11.0', optional: true}
+          - {name: netbsd11, major: '11', suffix: '11-riscv64', arch: riscv64, runtime: riscv64, os_version: '11.0', optional: true}
+    steps: *netbsd-package-steps
 
   build-windows-msi-x64:
     name: Build Windows MSI (x64)
@@ -2075,12 +2184,11 @@ jobs:
   build-alpine:
     name: Build Alpine ${{ matrix.alpine-version }} Package (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    # ppc64le / s390x / riscv64 run under QEMU and may compile pydantic-core.
-    timeout-minutes: ${{ matrix.optional && 300 || 45 }}
+    timeout-minutes: 45
     needs: [i18n-gate, ci, build-frontend]
-    # An emulated processor never holds back the release (as the agent's
-    # build-ubuntu-emulated legs); its package is simply missing.
-    continue-on-error: ${{ matrix.optional }}
+    # x86_64 and aarch64 (native runners) only: a REQUIRED job.  The
+    # emulated processors are build-alpine-emulated below (the same steps),
+    # so one of them failing never changes this job's result.
 
     strategy:
       fail-fast: false
@@ -2092,15 +2200,12 @@ jobs:
         # the web UI built on the runner because rollup has no musl binary
         # for them).
         alpine-version: ['3.22', '3.23', '3.24', '3.25']
-        arch: [x86_64, aarch64, ppc64le, s390x, riscv64]
+        arch: [x86_64, aarch64]
         include:
           - {arch: x86_64, runner: ubuntu-latest, suffix: "", platform: "", optional: false}
           - {arch: aarch64, runner: ubuntu-24.04-arm, suffix: "-aarch64", platform: "", optional: false}
-          - {arch: ppc64le, runner: ubuntu-latest, suffix: "-ppc64le", platform: linux/ppc64le, optional: true}
-          - {arch: s390x, runner: ubuntu-latest, suffix: "-s390x", platform: linux/s390x, optional: true}
-          - {arch: riscv64, runner: ubuntu-latest, suffix: "-riscv64", platform: linux/riscv64, optional: true}
 
-    steps:
+    steps: &alpine-package-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -2315,6 +2420,28 @@ jobs:
           # instead of emitting a workflow annotation.
           if-no-files-found: ignore
 
+  # Alpine on ppc64le / s390x / riscv64 (ROADMAP 28.25), under QEMU:
+  # OPTIONAL.  An emulated processor never holds back the release (as the
+  # agent's build-ubuntu-emulated legs); its package is simply missing, and
+  # the release's "Not in this release" step names it.
+  build-alpine-emulated:
+    name: Build Alpine ${{ matrix.alpine-version }} Package (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    # They may compile pydantic-core under emulation.
+    timeout-minutes: 300
+    needs: [i18n-gate, ci, build-frontend]
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        alpine-version: ['3.22', '3.23', '3.24', '3.25']
+        arch: [ppc64le, s390x, riscv64]
+        include:
+          - {arch: ppc64le, runner: ubuntu-latest, suffix: "-ppc64le", platform: linux/ppc64le, optional: true}
+          - {arch: s390x, runner: ubuntu-latest, suffix: "-s390x", platform: linux/s390x, optional: true}
+          - {arch: riscv64, runner: ubuntu-latest, suffix: "-riscv64", platform: linux/riscv64, optional: true}
+    steps: *alpine-package-steps
+
   # Consolidated Release - Publish packages to Cloudflare R2 and create GitHub release
   # sysmanage-nginx (ROADMAP 28.18, decided 2026-12-09): nginx with OpenSSL
   # 3.5 linked in, a separate per-processor package for the systems whose
@@ -2345,24 +2472,6 @@ jobs:
             image: almalinux:8
             platform: linux/arm64
             formats: deb rpm
-          - name: linux-riscv64
-            runner: ubuntu-latest
-            image: ubuntu:22.04
-            platform: linux/riscv64
-            formats: deb
-          # ppc64le and s390x: emulated, like riscv64.  Debian 12 and Ubuntu
-          # 22.04 on these processors need it for post-quantum TLS as much
-          # as amd64 does (ROADMAP 28.25), and EL 8/9 the rpm.
-          - name: linux-ppc64le
-            runner: ubuntu-latest
-            image: almalinux:8
-            platform: linux/ppc64le
-            formats: deb rpm
-          - name: linux-s390x
-            runner: ubuntu-latest
-            image: almalinux:8
-            platform: linux/s390x
-            formats: deb rpm
           - name: alpine-x86_64
             runner: ubuntu-latest
             image: alpine:3.22
@@ -2373,24 +2482,9 @@ jobs:
             image: alpine:3.22
             platform: linux/arm64
             formats: apk
-          # Alpine on the emulated processors (ROADMAP 28.25), like the
-          # server's own Alpine legs.
-          - name: alpine-ppc64le
-            runner: ubuntu-latest
-            image: alpine:3.22
-            platform: linux/ppc64le
-            formats: apk
-          - name: alpine-s390x
-            runner: ubuntu-latest
-            image: alpine:3.22
-            platform: linux/s390x
-            formats: apk
-          - name: alpine-riscv64
-            runner: ubuntu-latest
-            image: alpine:3.22
-            platform: linux/riscv64
-            formats: apk
-    steps:
+    # The native runners' legs only: a REQUIRED job.  The emulated
+    # processors are build-sysmanage-nginx-emulated below (the same steps).
+    steps: &sysmanage-nginx-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -2473,6 +2567,58 @@ jobs:
         with:
           name: sysmanage-nginx-${{ matrix.name }}
           path: nginx-pkgs/*
+
+  # sysmanage-nginx on riscv64, ppc64le and s390x (ROADMAP 28.25), under
+  # QEMU: OPTIONAL.  A separate job so a failed or timed-out leg never
+  # changes build-sysmanage-nginx's result, which the release requires; the
+  # release's "Not in this release" step names what is missing.
+  build-sysmanage-nginx-emulated:
+    name: sysmanage-nginx (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    needs: [i18n-gate, ci]
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Ubuntu 22.04 for riscv64, served only on Ubuntu.
+          - name: linux-riscv64
+            runner: ubuntu-latest
+            image: ubuntu:22.04
+            platform: linux/riscv64
+            formats: deb
+          # ppc64le and s390x: emulated, like riscv64.  Debian 12 and Ubuntu
+          # 22.04 on these processors need it for post-quantum TLS as much
+          # as amd64 does (ROADMAP 28.25), and EL 8/9 the rpm.
+          - name: linux-ppc64le
+            runner: ubuntu-latest
+            image: almalinux:8
+            platform: linux/ppc64le
+            formats: deb rpm
+          - name: linux-s390x
+            runner: ubuntu-latest
+            image: almalinux:8
+            platform: linux/s390x
+            formats: deb rpm
+          # Alpine on the emulated processors (ROADMAP 28.25), like the
+          # server's own Alpine legs.
+          - name: alpine-ppc64le
+            runner: ubuntu-latest
+            image: alpine:3.22
+            platform: linux/ppc64le
+            formats: apk
+          - name: alpine-s390x
+            runner: ubuntu-latest
+            image: alpine:3.22
+            platform: linux/s390x
+            formats: apk
+          - name: alpine-riscv64
+            runner: ubuntu-latest
+            image: alpine:3.22
+            platform: linux/riscv64
+            formats: apk
+    steps: *sysmanage-nginx-steps
 
   # sysmanage-nginx for FreeBSD and NetBSD (ROADMAP 28.18), built on the
   # oldest release served (FreeBSD 14.5, NetBSD 10.1; it runs on the later
@@ -2627,6 +2773,7 @@ jobs:
       contents: write      # creates the GitHub release
       id-token: write      # Sigstore signing of the provenance attestation
       attestations: write  # stores the attestation with GitHub
+      actions: read        # reads this run's job results for "Not in this release"
     name: Create Release and Publish to R2
     runs-on: ubuntu-latest
     # 360, GitHub's most for a hosted runner: the agent's R2 publish ran
@@ -2634,7 +2781,42 @@ jobs:
     # days, and this job's publish works the same way.  Each sync says how
     # long it took.
     timeout-minutes: 360
-    needs: [build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-macos-pkg, build-netbsd-pkg, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-sysmanage-nginx, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, pq-native-arch]
+    # REQUIRED jobs (the gates and every x86_64 / amd64 package, plus arm64
+    # where a native GitHub runner builds it) and OPTIONAL ones (emulated or
+    # cross-built processors: the *-emulated and *-cross jobs, all
+    # continue-on-error).  "A missing processor never holds back a release"
+    # (build-targets.yaml): the `if` names only the REQUIRED jobs, so an
+    # optional job that failed, timed out or was skipped changes nothing,
+    # while it is still waited for and its artifacts published when it
+    # made them.  !cancelled() replaces the implicit success(), which
+    # would skip this job when ANY job above it (optional ones included)
+    # did not succeed -- how v3.16.1.3 lost its whole release.
+    needs: [i18n-gate, ci, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-macos-pkg, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, pq-native-arch]
+    if: >-
+      ${{ !cancelled()
+      && needs.i18n-gate.result == 'success'
+      && needs.ci.result == 'success'
+      && needs.build-frontend.result == 'success'
+      && needs.build-ubuntu.result == 'success'
+      && needs.build-openbsd-port.result == 'success'
+      && needs.build-openbsd-libs.result == 'success'
+      && needs.build-freebsd-npm-distfile.result == 'success'
+      && needs.build-openbsd-packages.result == 'success'
+      && needs.build-centos-rpm.result == 'success'
+      && needs.build-el9-rpm.result == 'success'
+      && needs.build-opensuse-rpm.result == 'success'
+      && needs.build-freebsd-pkg.result == 'success'
+      && needs.build-macos-pkg.result == 'success'
+      && needs.build-netbsd-pkg.result == 'success'
+      && needs.build-windows-msi-x64.result == 'success'
+      && needs.build-windows-msi-arm64.result == 'success'
+      && needs.build-alpine.result == 'success'
+      && needs.build-sysmanage-nginx.result == 'success'
+      && needs.build-sysmanage-nginx-bsd.result == 'success'
+      && needs.build-sysmanage-nginx-openbsd.result == 'success'
+      && needs.pq-native-arch.result == 'success' }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
       - name: Checkout code
@@ -2654,6 +2836,116 @@ jobs:
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: artifacts/
+
+      # The REQUIRED jobs succeeded (this job's `if`), so each of their
+      # artifacts must be here: one that is not stops the release loudly
+      # rather than publishing without it.
+      - name: Check every required package is here
+        run: |
+          missing=""
+          for a in sysmanage-server-deb sysmanage-openbsd-port sysmanage-openbsd-libs \
+            sysmanage-freebsd-npm-distfile sysmanage-openbsd-7.9-pkg sysmanage-openbsd-8.0-pkg \
+            sysmanage-centos-rpm sysmanage-el9-rpm-x86_64 sysmanage-el9-rpm-aarch64 \
+            sysmanage-azl3-rpm-x86_64 sysmanage-azl3-rpm-aarch64 sysmanage-opensuse-rpm \
+            sysmanage-freebsd14-pkg sysmanage-freebsd15-pkg sysmanage-macos-pkg \
+            sysmanage-netbsd10-pkg sysmanage-netbsd11-pkg \
+            sysmanage-windows-msi-x64 sysmanage-windows-msi-arm64 \
+            sysmanage-nginx-linux-x86_64 sysmanage-nginx-linux-aarch64 \
+            sysmanage-nginx-alpine-x86_64 sysmanage-nginx-alpine-aarch64 \
+            sysmanage-nginx-freebsd sysmanage-nginx-netbsd \
+            sysmanage-nginx-openbsd-7.9 sysmanage-nginx-openbsd-8.0; do
+            [ -n "$(ls -A "artifacts/$a" 2>/dev/null)" ] || missing="$missing $a"
+          done
+          for v in 3.22 3.23 3.24 3.25; do
+            for arch in x86_64 aarch64; do
+              [ -n "$(ls -A "artifacts/sysmanage-alpine-$v-$arch" 2>/dev/null)" ] || missing="$missing sysmanage-alpine-$v-$arch"
+            done
+          done
+          if [ -n "$missing" ]; then
+            for a in $missing; do
+              echo "::error::required artifact $a is missing although the job that makes it succeeded"
+            done
+            exit 1
+          fi
+          echo "Every required package is here."
+
+      # The optional processors (emulated or cross-built) never hold back a
+      # release; this names each one this release lacks, with the job that
+      # failed, as one warning each, in the job summary and in the release
+      # notes ("Not in this release").
+      - name: List what is not in this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, urllib.request
+
+          legs = []  # (artifact, what, [jobs that make it, first to last])
+          for rel in ("14", "15"):
+              for arch in ("aarch64", "riscv64", "powerpc64le"):
+                  legs.append((f"sysmanage-freebsd{rel}-{arch}-pkg", f"FreeBSD {rel} {arch} package",
+                               [f"BSD private Python (freebsd{rel} {arch})",
+                                f"Build FreeBSD Package (freebsd{rel} {arch})"]))
+          for rel, arch in (("10", "aarch64"), ("11", "aarch64"), ("11", "riscv64")):
+              legs.append((f"sysmanage-netbsd{rel}-{arch}-pkg", f"NetBSD {rel} {arch} package",
+                           [f"BSD private Python (netbsd{rel} {arch})",
+                            f"Build NetBSD Package (netbsd{rel} {arch})"]))
+          for rel in ("7.9", "8.0"):
+              for arch in ("arm64", "riscv64"):
+                  legs.append((f"sysmanage-openbsd-{rel}-{arch}-pkg", f"OpenBSD {rel} {arch} package",
+                               [f"Build OpenBSD {rel} {arch} Package"]))
+          for rel in ("3.22", "3.23", "3.24", "3.25"):
+              for arch in ("ppc64le", "s390x", "riscv64"):
+                  legs.append((f"sysmanage-alpine-{rel}-{arch}", f"Alpine {rel} {arch} package",
+                               [f"Build Alpine {rel} Package ({arch})"]))
+          for leg in ("linux-riscv64", "linux-ppc64le", "linux-s390x",
+                      "alpine-ppc64le", "alpine-s390x", "alpine-riscv64"):
+              legs.append((f"sysmanage-nginx-{leg}", f"sysmanage-nginx {leg}",
+                           [f"sysmanage-nginx ({leg})"]))
+
+          results = {}
+          try:
+              api = os.environ["GITHUB_API_URL"]
+              url = (f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
+                     f"{os.environ['GITHUB_RUN_ID']}/jobs?filter=latest&per_page=100")
+              for page in range(1, 20):
+                  req = urllib.request.Request(f"{url}&page={page}", headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json"})
+                  with urllib.request.urlopen(req, timeout=30) as resp:  # nosec B310
+                      jobs = json.load(resp).get("jobs", [])
+                  for job in jobs:
+                      results[job["name"]] = job.get("conclusion") or job.get("status") or "unknown"
+                  if len(jobs) < 100:
+                      break
+          except Exception as exc:  # the list still names the jobs
+              print(f"::warning::Could not read this run's job results ({exc})")
+
+          lines = []
+          for artifact, what, jobs in legs:
+              if os.path.isdir(f"artifacts/{artifact}") and os.listdir(f"artifacts/{artifact}"):
+                  continue
+              bad = [f"{j}: {results.get(j, 'unknown')}" for j in jobs if results.get(j) != "success"]
+              why = "; ".join(bad) or f"{jobs[-1]}: success, but it made no {artifact} artifact"
+              print(f"::warning::Not in this release: {what} ({why})")
+              lines.append(f"- {what} -- {why}")
+
+          if lines:
+              text = "\n".join([
+                  "## Not in this release", "",
+                  "These optional processors are built under emulation or cross-compiled, and"
+                  " their build did not finish; a missing processor never holds back a release."
+                  " They can be built on lab hardware (installer/bsd-lab/) or come with the next release.", "",
+                  *lines, ""])
+          else:
+              text = "## Not in this release\n\nNothing: every optional processor shipped.\n"
+          print(text)
+          with open("not-in-release.md", "w", encoding="utf-8") as fh:
+              fh.write(text if lines else "")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write(text + "\n")
+          PY
 
       - name: Organize artifacts
         env:
@@ -2678,6 +2970,7 @@ jobs:
           find artifacts/ -name "*.tgz" -exec cp {} release-files/ \;
           find artifacts/ -name "*.msi" -exec cp {} release-files/ \;
           find artifacts/ -name "*.sha256" -exec cp {} release-files/ \;
+          find artifacts/ -name "*.sha512" -exec cp {} release-files/ \;
           find artifacts/ -name "*.json" -exec cp {} release-files/ \;
 
           # Remove any empty files (GitHub rejects files with size < 1 byte)
@@ -2865,6 +3158,7 @@ jobs:
           cp $RF/sysmanage-*.pkg.sha256 "repo/server/freebsd/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-macos.pkg "repo/server/macos/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-macos.pkg.sha256 "repo/server/macos/$VERSION/" 2>/dev/null || true
+          cp $RF/sysmanage-*-macos.pkg.sha512 "repo/server/macos/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-netbsd*.tgz "repo/server/netbsd/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-netbsd*.tgz.sha256 "repo/server/netbsd/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*el*.rpm "repo/server/rpm/centos/$VERSION/" 2>/dev/null || true
@@ -3554,6 +3848,7 @@ jobs:
           **macOS:**
           \`\`\`bash
           shasum -a 256 -c sysmanage-${VERSION}-macos.pkg.sha256
+          shasum -a 512 -c sysmanage-${VERSION}-macos.pkg.sha512
           \`\`\`
 
           **NetBSD:**
@@ -3664,6 +3959,12 @@ jobs:
       # rides in the release, so a download can be checked offline:
       #   gh attestation verify <file> --repo <owner>/<repo>
       #   (offline: add --bundle <the .sigstore.json from the release>)
+      - name: Add what is not in this release to the notes
+        run: |
+          if [ -s not-in-release.md ]; then
+            { echo ""; cat not-in-release.md; } >> release_notes.md
+          fi
+
       - name: Attest build provenance for the release files
         id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -3887,6 +4188,20 @@ jobs:
 
       - name: Generate requirements-prod.txt
         run: python3 scripts/update-requirements-prod.py
+
+      - name: Check the test list
+        run: |
+          # A renamed or uncommitted test file otherwise shows up only after
+          # ~8 minutes of emulated setup, as pytest's "file or directory not
+          # found" (v3.16.1.3: one .gitignore kept out of the repository).
+          missing=""
+          for t in $TESTS; do
+            [ -f "$t" ] || missing="$missing $t"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=s390x tests::TESTS names files this checkout does not have:$missing (renamed, removed, or never committed -- check .gitignore)"
+            exit 1
+          fi
 
       - name: Register QEMU for s390x containers
         run: docker run --rm --privileged "$BINFMT_IMAGE" --install s390x
@@ -4259,7 +4574,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100  # includes waiting for the OBS build
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/')
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
 
     steps:
       - name: Checkout code
@@ -4651,7 +4968,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/')
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
 
     steps:
       - name: Checkout code
@@ -5085,7 +5404,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/')
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
     env:
       # snapcore/action-publish@v1 is pinned on
       # Node.js 20, which GitHub removes from runners on 2026-09-16.
@@ -5229,7 +5550,9 @@ jobs:
     # inside the steps, and nothing `needs:` these jobs, so failing one
     # cancels no siblings.
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
       - name: Checkout code
@@ -5360,7 +5683,9 @@ jobs:
     # failing it cancels no siblings, and the expected non-failures (dry-run,
     # unset token, first-submission gate) already `exit 0` inside the step.
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
       - name: Checkout code
@@ -5719,7 +6044,9 @@ jobs:
     # inside the steps, and nothing `needs:` these jobs, so failing one
     # cancels no siblings.
     needs: [release]
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
       - name: Checkout code
@@ -5936,9 +6263,12 @@ jobs:
     # inside the steps, and nothing `needs:` these jobs, so failing one
     # cancels no siblings.
     needs: [release]
-    if: |
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' &&
       (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') &&
-      (github.event.inputs.bsd_ports_artifacts != 'no')
+      (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
       - name: Checkout code
@@ -6080,9 +6410,12 @@ jobs:
     # inside the steps, and nothing `needs:` these jobs, so failing one
     # cancels no siblings.
     needs: [release]
-    if: |
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' &&
       (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') &&
-      (github.event.inputs.bsd_ports_artifacts != 'no')
+      (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
       - name: Checkout code
@@ -6203,9 +6536,12 @@ jobs:
     # inside the steps, and nothing `needs:` these jobs, so failing one
     # cancels no siblings.
     needs: [release]
-    if: |
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: >-
+      ${{ !cancelled() && needs.release.result == 'success' &&
       (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') &&
-      (github.event.inputs.bsd_ports_artifacts != 'no')
+      (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
       - name: Checkout code
@@ -6345,6 +6681,9 @@ jobs:
     # part (about an hour).  The server image installs wheels only.
     timeout-minutes: 180
     needs: [release]
+    # !cancelled(): the implicit success() also looks at every job above
+    # release, optional ones included (see the release job).
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
     permissions:
       contents: write   # attach the SBOM to the release
       packages: write   # push to ghcr.io
@@ -6540,3 +6879,33 @@ jobs:
             echo "  --certificate-identity-regexp '^https://github.com/$WORKFLOW@refs/tags/v'"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Tells sysmanage-docs this release is published, so the download page
+  # and its version lines are rebuilt now instead of at the docs' next
+  # hourly run.  It waits for the release AND the channel deploy jobs
+  # (Launchpad, OBS, Copr, snap, Homebrew, winget, AUR), whatever they
+  # ended with, so the rebuild sees each channel as it is.
+  # Non-fatal: a failed call only leaves the hourly run to catch up.
+  notify-docs:
+    name: Tell sysmanage-docs a release is published
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [release, deploy-launchpad, deploy-obs, deploy-copr, deploy-snap, homebrew-tap, winget-manifest, aur]
+    if: always() && needs.release.result == 'success'
+    permissions: {}
+    steps:
+      - name: Tell sysmanage-docs a release is published
+        env:
+          DOCS_REPO_TOKEN: ${{ secrets.DOCS_REPO_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          payload=$(jq -nc --arg r "$REPOSITORY" --arg v "$VERSION" \
+            '{event_type: "release-published", client_payload: {repository: $r, version: $v}}')
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${DOCS_REPO_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/bceverly/sysmanage-docs/dispatches \
+            -d "$payload" \
+            && echo "Asked sysmanage-docs to rebuild for $REPOSITORY $VERSION" \
+            || echo "::warning::Could not notify sysmanage-docs (non-fatal; its hourly run catches up)"

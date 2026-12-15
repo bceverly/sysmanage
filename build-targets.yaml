@@ -507,7 +507,7 @@ channels:
     names: {rhel: "almalinux:{cycle}", ubuntu: "ubuntu:{cycle}", alpine: "alpine:{cycle}"}
     targets: ["almalinux:8", "ubuntu:22.04", "alpine:3.22"]
     sources:
-      - {repo: server, job: build-sysmanage-nginx, key: image}
+      - {repo: server, job: build-sysmanage-nginx-emulated, key: image}
 
   # ------------------------------------------------------------ snap / Flatpak
   - id: server-snap

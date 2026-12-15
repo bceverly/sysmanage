@@ -10,7 +10,9 @@ pkgver=0.0.0
 pkgrel=0
 pkgdesc="nginx with OpenSSL 3.5 for SysManage (post-quantum key exchange)"
 url="https://sysmanage.org"
-arch="x86_64 aarch64"
+# Every processor the server ships on Alpine (28.25); abuild skips a
+# processor not named here and still exits 0.
+arch="x86_64 aarch64 ppc64le riscv64 s390x"
 license="BSD-2-Clause AND Apache-2.0 AND BSD-3-Clause AND Zlib"
 install="$pkgname.post-install $pkgname.post-upgrade $pkgname.pre-deinstall"
 # The tree is built and checked by build-nginx.sh: take it as it is.

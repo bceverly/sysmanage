@@ -7,11 +7,9 @@ name: Penetration Testing (automated portion)
 #      release pen-test sweep, mirroring build-and-release.yml.  Tag-
 #      push runs use the dispatch defaults below since
 #      `workflow_dispatch.inputs.*` are empty on push events.
-#   3. push to main -- the Trivy job only, so code scanning has an
-#      analysis of the default branch.
 #
 # This workflow runs the automated subset of the pen-test goals:
-# dynamic scanning (ZAP), filesystem CVE scan (Trivy), secrets-in-
+# dynamic scanning (ZAP), secrets-in-
 # history (gitleaks), and the auth/authz integration suite.  The
 # "external pen test by humans" item from the ROADMAP is unrelated to
 # CI infrastructure -- that's a vendor engagement, not a workflow.
@@ -23,12 +21,8 @@ on:
         required: false
         default: "all"
         type: choice
-        options: ["all", "trivy", "gitleaks", "zap-baseline", "auth-tests"]
+        options: ["all", "gitleaks", "zap-baseline", "auth-tests"]
   push:
-    # main too, for the Trivy job alone: code scanning wants an analysis of
-    # the default branch, and a tag-only scan left main with none
-    # (2026-12-15).  The other jobs run on tags and dispatch only.
-    branches: [main]
     # Mirror build-and-release.yml's tag pattern.
     tags:
       - 'v*.*.*'
@@ -46,8 +40,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/') && 'tags' || github.ref }}
   cancel-in-progress: true
 
-# Read-only by default; only the trivy job, which uploads SARIF to code
-# scanning, also gets security-events: write.
+# Read-only.  The Trivy filesystem scan (the one job here that uploaded SARIF
+# to code scanning) moved to security.yml on 2026-12-15.
 permissions:
   contents: read
 
@@ -79,68 +73,6 @@ env:
   SYSMANAGE_DEV_MODE: "1"
 
 jobs:
-  trivy:
-    name: "Trivy filesystem CVE scan"
-    if: ${{ (inputs.scope || 'all') == 'all' || (inputs.scope || 'all') == 'trivy' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write  # upload-sarif
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          persist-credentials: false
-
-      - name: Run Trivy filesystem scan
-        id: trivy
-        # The action downloads the Trivy binary first, and a one-off network
-        # error there fails the scan before it starts (2026-11-04: curl exit 6,
-        # host not resolved).  So a failure gets one more attempt below.
-        continue-on-error: true
-        # NOTE: pin to SHA before merging.
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: sarif
-          output: trivy-fs.sarif
-          severity: CRITICAL,HIGH
-          # Don't fail the job on findings -- uploading SARIF surfaces them
-          # in the Security tab; the run itself is informational.
-          exit-code: "0"
-
-      - name: Wait before the second attempt
-        if: steps.trivy.outcome == 'failure'
-        run: sleep 60
-
-      - name: Run Trivy filesystem scan (second attempt)
-        if: steps.trivy.outcome == 'failure'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: sarif
-          output: trivy-fs.sarif
-          severity: CRITICAL,HIGH
-          exit-code: "0"
-
-      - name: Upload SARIF to Security tab
-        # Only a scan that ran has a SARIF file; without one this step would
-        # fail too and bury the real error under "Path does not exist".
-        if: always() && hashFiles('trivy-fs.sarif') != ''
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
-        with:
-          sarif_file: trivy-fs.sarif
-          category: trivy-fs
-
-      - name: Upload SARIF artifact
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: trivy-fs-sarif
-          path: trivy-fs.sarif
-
   gitleaks:
     name: "gitleaks (secrets in history)"
     if: ${{ (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && ((inputs.scope || 'all') == 'all' || (inputs.scope || 'all') == 'gitleaks') }}
