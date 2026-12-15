@@ -69,6 +69,7 @@ def test_drift_fails_the_check_and_rewrite_restores_bytes_and_mode(repos, capsys
     master, copy = repos
     script = master / "installer/cross/lib.sh"
     script.write_bytes(b"#!/bin/sh\n# AGPL header too\necho master\n")
+    # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a test script that must be executable
     os.chmod(script, 0o755)
     assert sync.main(["--check"]) == 1
     assert "sysmanage-agent/installer/cross/lib.sh" in capsys.readouterr().err
@@ -78,7 +79,8 @@ def test_drift_fails_the_check_and_rewrite_restores_bytes_and_mode(repos, capsys
     target = copy / "installer/cross/lib.sh"
     # Byte for byte, the header included: both repositories are AGPL.
     assert target.read_bytes() == script.read_bytes()
-    assert os.stat(target).st_mode & 0o777 == 0o755
+    if sys.platform != "win32":  # Windows has no executable bit to copy
+        assert os.stat(target).st_mode & 0o777 == 0o755
     assert sync.main(["--check"]) == 0
 
 

@@ -78,12 +78,12 @@ def test_the_matcher_sees_the_pattern_that_hid_a_test():
 def test_no_test_module_is_ignored():
     rules = _rules()
     hidden = sorted(
-        str(path.relative_to(ROOT))
+        path.relative_to(ROOT).as_posix()
         for top in ("tests", "backend/tests")
         if (ROOT / top).is_dir()
         for path in (ROOT / top).rglob("test_*.py")
         if "__pycache__" not in path.parts
-        and _ignored(str(path.relative_to(ROOT)), rules)
+        and _ignored(path.relative_to(ROOT).as_posix(), rules)
     )
     assert not hidden, (
         f".gitignore keeps these test modules out of the repository: {hidden}. "

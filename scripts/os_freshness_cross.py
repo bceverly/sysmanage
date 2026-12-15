@@ -87,10 +87,12 @@ def _old_release(lc, rec, leg, report):
         f"The rule for {lc.name} is: {lc.rule_text()}.",
         WHOSE_CROSS,
         [
-            f"In {CROSS_TABLE} (sysmanage; then make sync-cross-tooling), move the "
-            f"{leg['name']} target and set lines to {cycle}: the RELEASE and TRIPLE "
-            "columns, and each set line's URL and digest (the comments at the top "
-            "of the file say where the digests come from).",
+            (
+                f"In {CROSS_TABLE} (sysmanage; then make sync-cross-tooling), move the "
+                f"{leg['name']} target and set lines to {cycle}: the RELEASE and TRIPLE "
+                "columns, and each set line's URL and digest (the comments at the top "
+                "of the file say where the digests come from)."
+            ),
             "Keep it the release the amd64 bsd-runtime leg of that major builds on.",
             "Update the release in the bsd-runtime-cross matrix of both repos' "
             ".github/workflows/build-and-release.yml.",

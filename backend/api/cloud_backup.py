@@ -180,6 +180,7 @@ def _store(store, account_id, value: str, failed: str) -> str:
     except cloud.CloudBackupRefused as refused:
         raise _refused(refused) from refused
     except Exception as error:
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs the account id, never the secret
         logger.exception("OpenBAO could not store a secret for iCloud account %s",
                          account_id)  # fmt: skip
         raise HTTPException(status_code=503, detail=failed) from error

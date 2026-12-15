@@ -139,11 +139,25 @@ def supported_language(tag: Optional[str]) -> Optional[str]:
     region = match.group(2)
     candidates = [f"{base}_{region.upper()}"] if region else []
     candidates.append(base)
+    shipped = _shipped_locales()
     for candidate in candidates:
         candidate = _ALIASES.get(candidate, candidate)
-        if os.path.isdir(os.path.join(_locale_dir(), candidate, "LC_MESSAGES")):
+        if candidate in shipped:
             return candidate
     return None
+
+
+def _shipped_locales() -> frozenset:
+    """The locales with a compiled catalog: the client's tag is compared with
+    these names and never becomes part of a path itself."""
+    root = _locale_dir()
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return frozenset()
+    return frozenset(
+        name for name in names if os.path.isdir(os.path.join(root, name, "LC_MESSAGES"))
+    )
 
 
 # Chinese is shipped as two scripts: "zh-Hans" or "zh-SG" means Simplified,

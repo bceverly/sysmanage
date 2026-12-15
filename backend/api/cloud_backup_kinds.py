@@ -36,6 +36,7 @@ from backend.services import cloud_backup_kind_tick as kind_tick
 from backend.services import cloud_backup_kinds as kinds
 from backend.services import cloud_backup_secrets as secrets
 from backend.services import cloud_backup_views as views
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
@@ -169,7 +170,11 @@ def cloud_kind_connect(
         ) from refused  # pylint: disable=protected-access
     except Exception as error:  # OpenBAO could not keep Drive's new key
         db.rollback()
-        logger.exception("Could not start %s for iCloud account %s", kind, account_id)
+        logger.exception(
+            "Could not start %s for iCloud account %s",
+            sanitize_log(kind),
+            sanitize_log(account_id),
+        )
         raise HTTPException(
             status_code=503,
             detail=_("OpenBAO could not store the iCloud Drive configuration key"),
