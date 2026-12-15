@@ -2289,6 +2289,9 @@
     "loggingIn": "Entrando...",
     "mfaCancel": "Cancelar e entrar novamente",
     "mfaCode": "Código de verificação",
+    "mfaEmailCode": "Enviar um código para o meu e-mail em vez disso",
+    "mfaEmailSent": "Enviamos um código para o seu endereço de e-mail. Ele expira em 10 minutos.",
+    "mfaEmailFailed": "Não foi possível enviar o código. Tente novamente em um minuto.",
     "mfaError": "Falha na verificação. Por favor, tente novamente.",
     "mfaExpired": "Desafio expirado -- por favor, faça login novamente.",
     "mfaInvalidCode": "Código inválido. Tente novamente ou use um código de backup.",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "Verificar e registrar",
     "enrollScan": "1. Leia este código QR com o seu aplicativo autenticador.",
     "enrollManual": "Não consegue ler? Digite esta chave no aplicativo:",
-    "qrLabel": "Código QR para o seu aplicativo autenticador"
+    "qrLabel": "Código QR para o seu aplicativo autenticador",
+    "reenroll": "Configurar um novo autenticador",
+    "reenrollTitle": "Configurar um novo autenticador?",
+    "reenrollWarning": "Confirme com a senha da sua conta. Seu autenticador atual e seus códigos de backup continuam funcionando até que você confirme um código do novo.",
+    "reenrollConfirm": "Continuar",
+    "reenrollError": "Não foi possível iniciar a configuração -- verifique a senha."
   },
   "migrationCompat": {
     "currently": "atualmente em",

@@ -1276,8 +1276,7 @@ jobs:
 
   # The private Python for the other processors (ROADMAP 28.25): FreeBSD
   # aarch64 / riscv64 / powerpc64le and NetBSD aarch64 / riscv64, each in a
-  # vmactions VM emulating that processor (cross-platform-actions has no
-  # riscv64 FreeBSD 14 and no powerpc64le at all).  Emulation is slow: a
+  # vmactions VM emulating that processor.  Emulation is slow: a
   # bundled runtime (CPython, OpenSSL, the Rust modules) may not finish in
   # GitHub's six hours.  A leg that fails never holds back the release
   # (continue-on-error); the release job's "Check every BSD processor
@@ -1357,12 +1356,19 @@ jobs:
           sed -i 's/^ *//' leg-settings.sh
           cat leg-settings.sh
 
+      # rsync, as the OpenBSD steps: anyvm otherwise picks NFS for some
+      # processors, which needs root on the host (2026-12-15).  vmactions'
+      # powerpc64le images (14.5, 15.1 and later; SLOF cannot boot older
+      # releases' loaders) and its 14.x riscv64 ones offer only nfs, scp and
+      # tar, and the action refuses a method a release does not list, so
+      # those legs copy with scp.  vmactions names powerpc64le "ppc64le".
       - name: Build in a FreeBSD ${{ matrix.release }} ${{ matrix.arch }} VM
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'freebsd'
         uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
         with:
+          sync: ${{ matrix.arch == 'aarch64' && 'rsync' || 'scp' }}
           release: ${{ matrix.release }}
-          arch: ${{ matrix.arch }}
+          arch: ${{ matrix.arch == 'powerpc64le' && 'ppc64le' || matrix.arch }}
           mem: 8192
           cpu: 4
           usesh: true
@@ -1373,6 +1379,9 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'netbsd'
         uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
         with:
+          # rsync, as the OpenBSD steps: anyvm otherwise picks NFS for some
+          # processors, which needs root on the host (2026-12-15).
+          sync: rsync
           release: ${{ matrix.release }}
           arch: ${{ matrix.arch }}
           mem: 8192

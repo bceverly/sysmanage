@@ -425,7 +425,7 @@ async def _process_websocket_message(
     except Exception as exc:
         # Error processing message from agent
         logger.exception("Error processing message: %s", exc, exc_info=True)
-        error_msg = ErrorMessage("processing_error", str(exc))
+        error_msg = ErrorMessage("processing_error", _("Failed to process the message"))
         try:
             await connection.send_message(error_msg.to_dict())
         except Exception as send_exc:

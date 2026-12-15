@@ -24,15 +24,15 @@ from backend.persistence import models
 
 def _seed_host(db, **over):
     host_id = uuid.uuid4()
-    fields = dict(
-        id=host_id,
-        fqdn="fips-host.example.com",
-        ipv4="192.168.1.91",
-        active=True,
-        platform="Ubuntu",
-        platform_release="22.04",
-        approval_status="approved",
-    )
+    fields = {
+        "id": host_id,
+        "fqdn": "fips-host.example.com",
+        "ipv4": "192.168.1.91",
+        "active": True,
+        "platform": "Ubuntu",
+        "platform_release": "22.04",
+        "approval_status": "approved",
+    }
     fields.update(over)
     db.add(models.Host(**fields))
     db.commit()
@@ -105,6 +105,8 @@ async def test_missing_host_is_404(db_session):
 async def test_engine_rejection_is_400(db_session):
     host_id = _seed_host(db_session)
     engine = MagicMock()
+    # The engine's own refusal class: its message is passed through.
+    engine.ComplianceError = ValueError
     engine.plan_fips_change.side_effect = ValueError("FIPS mode is not available")
     with patch.object(
         mod.license_service, "has_feature", return_value=True

@@ -118,7 +118,7 @@ def get_ubuntu_pro_settings(
         logger.exception("Error getting Ubuntu Pro settings: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve Ubuntu Pro settings: %s") % str(e),
+            detail=_("Failed to retrieve Ubuntu Pro settings"),
         ) from e
 
 
@@ -201,13 +201,11 @@ def update_ubuntu_pro_settings(
 
         return settings
 
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Error updating Ubuntu Pro settings: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to update Ubuntu Pro settings: %s") % str(e),
+            detail=_("Failed to update Ubuntu Pro settings"),
         ) from e
 
 
@@ -255,7 +253,7 @@ def clear_master_key(
         logger.exception("Error clearing Ubuntu Pro master key: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to clear master key: %s") % str(e),
+            detail=_("Failed to clear master key"),
         ) from e
 
 
@@ -282,7 +280,7 @@ def get_master_key_status(
         logger.exception("Error getting master key status: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to get master key status: %s") % str(e),
+            detail=_("Failed to get master key status"),
         ) from e
 
 
@@ -406,13 +404,17 @@ def enroll_hosts_in_ubuntu_pro(
                     }
                 )
 
-            except (ConnectionError, ValueError, RuntimeError) as e:
+            except (ConnectionError, ValueError, RuntimeError):
+                logger.exception(
+                    "Failed to send the Ubuntu Pro enrollment command to host %s",
+                    sanitize_log(host_id),
+                )
                 results.append(
                     {
                         "host_id": host_id,
                         "hostname": host.fqdn,
                         "success": False,
-                        "error": _("Failed to send enrollment command: %s") % str(e),
+                        "error": _("Failed to send enrollment command"),
                     }
                 )
 
@@ -427,5 +429,5 @@ def enroll_hosts_in_ubuntu_pro(
         logger.exception("Error enrolling hosts in Ubuntu Pro: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to initiate Ubuntu Pro enrollment: %s") % str(e),
+            detail=_("Failed to initiate Ubuntu Pro enrollment"),
         ) from e

@@ -16,6 +16,7 @@ from backend.persistence.partitions import request_sessionmaker
 from backend.services import package_update_first_seen as first_seen
 
 from .models import UpdatesReport
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -88,6 +89,5 @@ def report_updates(
         # a failure to wrap into a 500.
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=_("Failed to store updates: %s") % str(e)
-        ) from e
+        logger.exception("Failed to store updates (host_id=%s)", sanitize_log(host_id))
+        raise HTTPException(status_code=500, detail=_("Failed to store updates")) from e

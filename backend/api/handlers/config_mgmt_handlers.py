@@ -175,7 +175,8 @@ async def handle_config_profile_result(db, connection, message_data: dict):  # N
     except Exception as exc:  # NOSONAR - see docstring: never stall the queue
         db.rollback()
         logger.exception("Failed to record config profile result: %s", exc)
-        return {"success": False, "error": str(exc)}
+        # A fixed code like the two above: the database's text is in the log.
+        return {"success": False, "error": "record_failed"}
 
     logger.info(
         "Config profile run recorded for host %s: success=%s changed=%s",

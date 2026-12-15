@@ -141,7 +141,8 @@ def issue(
             note=request.note,
         )
     except DynamicSecretError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        # The message is translated and free of OpenBAO's own error text.
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 
     AuditService.log(
         db=db,
@@ -225,7 +226,7 @@ def revoke(
     try:
         result = revoke_lease(db, lease_id=lid)
     except DynamicSecretError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
 
     AuditService.log(
         db=db,

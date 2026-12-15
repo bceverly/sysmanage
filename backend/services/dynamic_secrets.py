@@ -34,6 +34,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
+from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.models.dynamic_secrets import (
     LEASE_ACTIVE,
@@ -58,8 +59,15 @@ TTL_DEFAULT_SECONDS = 30 * 60
 
 
 class DynamicSecretError(Exception):
-    """Wrapper for failures during issue/revoke; preserves the
-    underlying VaultError for the API layer to render."""
+    """A refused or failed issue/revoke.  The message is translated and
+    safe to show the operator; an underlying VaultError is chained and
+    logged, never put in the message.  ``status`` is the HTTP status the
+    API layer answers with (400 bad request, 404 unknown lease, 503 when
+    OpenBAO itself failed)."""
+
+    def __init__(self, message: str, status: int = 400):
+        super().__init__(message)
+        self.status = status
 
 
 def _generate_secret_value(kind: str) -> str:
@@ -102,15 +110,19 @@ def issue_lease(
     must NOT log ``secret``.
     """
     if kind not in LEASE_KINDS:
-        raise DynamicSecretError(f"Unknown kind: {kind!r}")
+        raise DynamicSecretError(
+            _("Unknown kind: %(kind)s (allowed: %(allowed)s)")
+            % {"kind": kind, "allowed": ", ".join(LEASE_KINDS)}
+        )
     if not backend_role or not backend_role.strip():
-        raise DynamicSecretError("backend_role is required")
+        raise DynamicSecretError(_("A backend role is required"))
 
     # Clamp TTL to the policy range.
     ttl = ttl_seconds if ttl_seconds is not None else TTL_DEFAULT_SECONDS
     if ttl < TTL_MIN_SECONDS or ttl > TTL_MAX_SECONDS:
         raise DynamicSecretError(
-            f"ttl_seconds must be within [{TTL_MIN_SECONDS}, {TTL_MAX_SECONDS}]"
+            _("The time to live must be between %(min)d and %(max)d seconds")
+            % {"min": TTL_MIN_SECONDS, "max": TTL_MAX_SECONDS}
         )
 
     # Generate the credential and stash it in OpenBAO with a TTL.  We
@@ -154,13 +166,23 @@ def issue_lease(
             issued_at=issued_at,
             expires_at=expires_at,
             status=LEASE_FAILED,
-            secret_metadata={"error": str(exc)},
+            # A fixed code, never OpenBAO's text: GET /leases returns this
+            # metadata, and the detail is in the server log (below).
+            secret_metadata={"error": "vault_store_failed"},
             issued_by=issued_by_user_id,
             note=note,
         )
         db.add(failed)
         db.commit()
-        raise DynamicSecretError(f"vault failure: {exc}") from exc
+        # OpenBAO's own error names paths and addresses: the server log gets
+        # it, the operator gets a fixed message.  503, not 400: the request
+        # was fine, OpenBAO failed.
+        logger.error(
+            "OpenBAO could not store dynamic secret lease %s: %s", lease_id, exc
+        )
+        raise DynamicSecretError(
+            _("Failed to store secret in vault"), status=503
+        ) from exc
 
     lease = models.DynamicSecretLease(
         id=lease_id,
@@ -273,7 +295,7 @@ def revoke_lease(db, *, lease_id: uuid.UUID) -> Dict[str, Any]:
         .first()
     )
     if lease is None:
-        raise DynamicSecretError("lease not found")
+        raise DynamicSecretError(_("Lease not found"), status=404)
 
     if lease.status not in (LEASE_ACTIVE,):
         return {"lease": lease.to_dict(), "vault_revoked": False}

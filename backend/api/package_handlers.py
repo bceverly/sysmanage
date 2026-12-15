@@ -175,7 +175,7 @@ async def handle_packages_batch_start(db: Session, connection, message_data: dic
         return {
             "message_type": "error",
             "error_type": "batch_start_failed",
-            "message": _("Failed to start packages batch: %s") % str(e),
+            "message": _("Failed to start packages batch"),
             "data": {},
         }
 
@@ -300,7 +300,7 @@ async def handle_packages_batch(db: Session, connection, message_data: dict):  #
         return {
             "message_type": "error",
             "error_type": "batch_process_failed",
-            "message": _("Failed to process packages batch: %s") % str(e),
+            "message": _("Failed to process packages batch"),
             "data": {},
         }
 
@@ -393,7 +393,7 @@ async def handle_packages_batch_end(db: Session, connection, message_data: dict)
         return {
             "message_type": "error",
             "error_type": "batch_end_failed",
-            "message": _("Failed to end packages batch: %s") % str(e),
+            "message": _("Failed to end packages batch"),
             "data": {},
         }
 
@@ -609,6 +609,6 @@ async def handle_packages_delta(db: Session, connection, message_data: dict):
         return {
             "message_type": "error",
             "error_type": "delta_failed",
-            "message": _("Failed to apply package delta: %s") % str(e),
+            "message": _("Failed to apply package delta"),
             "data": {},
         }

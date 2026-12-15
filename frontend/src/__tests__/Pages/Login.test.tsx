@@ -323,6 +323,42 @@ describe('Login page (password and two-factor flow)', () => {
       expect(api.post).not.toHaveBeenCalled();
     });
 
+    test('"email me a code" sends the pending token and keeps focus in the code field', async () => {
+      await toChallenge();
+      vi.mocked(api.post).mockResolvedValueOnce({ data: { sent: true, message: 'x' } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Email me a code instead' }));
+      });
+      expect(api.post).toHaveBeenLastCalledWith(
+        '/api/auth/mfa/email/request',
+        { pending_token: 'pend-1', language: 'en' },
+        { _retry: true },
+      );
+      expect(screen.getByTestId('mfa-email-sent')).toHaveTextContent(
+        'We sent a code to your email address. It expires in 10 minutes.',
+      );
+      expect(screen.getByLabelText(/verification code/i)).toHaveFocus();
+      // The emailed code is entered and verified like any other.
+      vi.mocked(api.post).mockResolvedValueOnce({ data: { Authorization: 'h.tok-mail.s' } });
+      await submitCode('654321');
+      expect(api.post).toHaveBeenLastCalledWith('/api/auth/mfa/verify', {
+        pending_token: 'pend-1',
+        code: '654321',
+      });
+    });
+
+    test('an expired challenge while asking for an email returns to the password step', async () => {
+      await toChallenge();
+      vi.mocked(api.post).mockRejectedValueOnce({
+        response: { status: 401, data: { detail: 'MFA challenge expired' } },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Email me a code instead' }));
+      });
+      expect(screen.queryByText('Two-Factor Authentication')).not.toBeInTheDocument();
+      expect(screen.getByText('Challenge expired -- please log in again.')).toBeInTheDocument();
+    });
+
     test('cancel returns to the password step', async () => {
       await toChallenge();
       fireEvent.click(screen.getByRole('button', { name: 'Cancel and sign in again' }));

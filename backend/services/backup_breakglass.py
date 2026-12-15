@@ -26,6 +26,7 @@ Manage Backups and Restore Files.
 
 import io
 import json
+import logging
 import os
 import re
 import shutil
@@ -40,6 +41,8 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_key_kinds
 from backend.services.backup_keys_read import key_references
+
+logger = logging.getLogger(__name__)
 
 
 class BreakGlassRefused(Exception):
@@ -186,7 +189,10 @@ def _gpg(gpg, home, args, run, stdin=None):
                check=False)  # fmt: skip
     if done.returncode != 0:
         detail = (done.stderr or b"").decode("utf-8", "replace").strip()
-        raise BreakGlassError(_("gpg failed: %s") % detail[-300:])
+        # gpg's own words name paths and keys: the log gets them, the
+        # operator a fixed message.
+        logger.error("gpg failed (exit %s): %s", done.returncode, detail[-300:])
+        raise BreakGlassError(_("gpg failed; see the server log for details"))
     return (done.stdout or b"").decode("utf-8", "replace")
 
 

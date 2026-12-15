@@ -3,7 +3,7 @@
 # See the LICENSE file in the project root for the full terms.
 
 """
-This module ise used to verify the JWT token we use for authentication
+This module is used to verify the JWT token we use for authentication
 """
 
 from typing import Optional
@@ -15,7 +15,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from backend.auth.api_key import authenticate_api_key, looks_like_api_key
 from backend.auth.auth_handler import decode_jwt
 from backend.config import config
-from backend.i18n import _
+from backend.i18n import _, request_language
 
 # Marks a 403 as "your credentials are unusable -- log in again", as opposed
 # to "you may not do this".  The frontend sends the user to /login ONLY for
@@ -60,6 +60,7 @@ class JWTBearer(HTTPBearer):
             if not valid:
                 raise HTTPException(status_code=401, detail=_("Expired token."))
 
+            await _remember_language(token)
             return credentials.credentials
 
         raise HTTPException(
@@ -94,6 +95,25 @@ class JWTBearer(HTTPBearer):
         if looks_like_api_key(jwtoken):
             return authenticate_api_key(jwtoken) is not None
         return False
+
+
+async def _remember_language(token: str) -> None:
+    """Store the UI language a signed-in person's request carries, for the
+    mail the server sends them later (backend/services/user_language.py).
+    Only for a person's session token: an API key is automation, whose
+    Accept-Language says nothing about anyone's UI.  Never fails the
+    request."""
+    if not request_language() or looks_like_api_key(token):
+        return
+    try:
+        from backend.services.user_language import (  # noqa: PLC0415
+            remember_request_language,
+        )
+
+        payload = decode_jwt(token) or {}
+        await remember_request_language(payload.get("user_id"))
+    except Exception:  # pylint: disable=broad-except
+        return
 
 
 async def get_current_user(  # NOSONAR

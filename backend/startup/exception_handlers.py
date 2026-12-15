@@ -133,8 +133,15 @@ def register_exception_handlers(app: FastAPI, origins: list):
             LOG_MSG_REQUEST_METHOD_HEADERS, request.method, _safe_headers(request)
         )
 
+        # ``detail`` is for people and is in the request's language; a
+        # ``reason`` set on the exception is a stable English code for the
+        # UI and API clients to branch on (never translated).
+        content = {"detail": exc.detail}
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, str) and reason:
+            content["reason"] = reason
         response = JSONResponse(
-            status_code=exc.status_code, content={"detail": exc.detail}
+            status_code=exc.status_code, content=content, headers=exc.headers
         )
 
         # Add CORS headers manually for error responses

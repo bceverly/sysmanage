@@ -20,6 +20,7 @@ Every change and run is audited.  Hidden on an air-gapped appliance, as
 Photos is.
 """
 
+import logging
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -35,6 +36,8 @@ from backend.services import cloud_backup_kind_tick as kind_tick
 from backend.services import cloud_backup_kinds as kinds
 from backend.services import cloud_backup_secrets as secrets
 from backend.services import cloud_backup_views as views
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
@@ -166,10 +169,10 @@ def cloud_kind_connect(
         ) from refused  # pylint: disable=protected-access
     except Exception as error:  # OpenBAO could not keep Drive's new key
         db.rollback()
+        logger.exception("Could not start %s for iCloud account %s", kind, account_id)
         raise HTTPException(
             status_code=503,
-            detail=_("OpenBAO could not store the iCloud Drive configuration key: %s")
-            % error,
+            detail=_("OpenBAO could not store the iCloud Drive configuration key"),
         ) from error
     _audit(db, current_user, account, f"{_LABELS[kind]} sign-in started",
            {"kind": kind, "run_id": str(run.id)})  # fmt: skip

@@ -18,7 +18,6 @@ behind one bad payload. Every failure path returns a value instead.
 import json
 import uuid
 from types import SimpleNamespace
-from unittest.mock import patch
 
 import pytest
 
@@ -256,4 +255,5 @@ class TestResilience:
         db = FakeSession(explode=True)
         out = await handler.handle_config_profile_result(db, conn(), message(GOOD))
         assert out["success"] is False
+        assert out["error"] == "record_failed"  # never the database's own text
         assert db.rollbacks == 1

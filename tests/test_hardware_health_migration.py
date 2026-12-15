@@ -8,12 +8,11 @@ idempotent, granted to each administrator once, downgradable."""
 
 import os
 import tempfile
-import uuid
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from backend.persistence import models
+from tests.migration_rows import add_user
 from tests.test_machine_migration import _alembic, _columns, _grants
 
 _HOST_COLUMNS = {"hardware_state", "hardware_reported_at", "hardware_sources"}
@@ -29,14 +28,7 @@ def test_q42_builds_hardware_health_and_grants_the_role_once():
         _alembic(["upgrade", "q41alertgroup"], db)
         engine = create_engine(f"sqlite:///{db}")
         with sessionmaker(bind=engine)() as session:
-            session.add(
-                models.User(
-                    id=uuid.uuid4(),
-                    userid="admin@example.com",
-                    active=True,
-                    is_admin=True,
-                )
-            )
+            add_user(session, userid="admin@example.com", active=True, is_admin=True)
             session.commit()
         engine.dispose()
         _alembic(["upgrade", "head"], db)

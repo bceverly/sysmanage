@@ -21,6 +21,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.persistence import models
 from backend.services import machine_identity
+from tests.migration_rows import add_user
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _HOST_COLUMNS = {
@@ -153,14 +154,8 @@ def test_q36_grants_the_new_role_to_existing_tag_editors_once():
         _alembic(["upgrade", "q35heldtag"], db)
         engine = create_engine(f"sqlite:///{db}")
         with sessionmaker(bind=engine)() as session:
-            editor = models.User(
-                id=uuid.uuid4(), userid="editor@example.com", active=True
-            )
-            bystander = models.User(
-                id=uuid.uuid4(), userid="viewer@example.com", active=True
-            )
-            session.add_all([editor, bystander])
-            session.flush()
+            editor = add_user(session, userid="editor@example.com", active=True)
+            add_user(session, userid="viewer@example.com", active=True)
             edit_tags = (
                 session.query(models.SecurityRole)
                 .filter(models.SecurityRole.name == "Edit Tags")
@@ -236,22 +231,8 @@ def test_q38_adds_bounds_and_gives_the_role_to_every_admin_once():
         _alembic(["upgrade", "q37clocksync"], db)
         engine = create_engine(f"sqlite:///{db}")
         with sessionmaker(bind=engine)() as session:
-            session.add_all(
-                [
-                    models.User(
-                        id=uuid.uuid4(),
-                        userid="admin@example.com",
-                        active=True,
-                        is_admin=True,
-                    ),
-                    models.User(
-                        id=uuid.uuid4(),
-                        userid="viewer@example.com",
-                        active=True,
-                        is_admin=False,
-                    ),
-                ]
-            )
+            add_user(session, userid="admin@example.com", active=True, is_admin=True)
+            add_user(session, userid="viewer@example.com", active=True, is_admin=False)
             session.commit()
         engine.dispose()
 
@@ -281,14 +262,7 @@ def test_q39_adds_resyncs_and_gives_the_role_to_every_admin_once():
         _alembic(["upgrade", "q38clockbound"], db)
         engine = create_engine(f"sqlite:///{db}")
         with sessionmaker(bind=engine)() as session:
-            session.add(
-                models.User(
-                    id=uuid.uuid4(),
-                    userid="admin@example.com",
-                    active=True,
-                    is_admin=True,
-                )
-            )
+            add_user(session, userid="admin@example.com", active=True, is_admin=True)
             session.commit()
         engine.dispose()
         _alembic(["upgrade", "head"], db)

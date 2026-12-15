@@ -11,17 +11,25 @@ Routes:
       Authenticated.  Generate a fresh TOTP secret for the current
       user and return the provisioning URI + base32 secret + QR-friendly
       otpauth URL.  The secret is stored encrypted; final enrollment
-      isn't recorded until ``enroll/complete`` succeeds.
+      isn't recorded until ``enroll/complete`` succeeds.  Replacing a
+      confirmed enrollment requires the user's current password, and the
+      new secret waits beside the old one, which keeps working until the
+      new one is confirmed.
 
   POST /api/auth/mfa/enroll/complete
       Authenticated.  Verify the user's first TOTP code, then issue
       backup codes.  Returns the plaintext backup codes exactly once --
-      they are never retrievable again.
+      they are never retrievable again.  Confirming a replacement
+      requires the current password again.
 
   POST /api/auth/mfa/verify
       Anonymous (uses an MFA-pending token from the login response).
-      Exchanges the pending token + a TOTP / backup code for a real
-      session JWT.
+      Exchanges the pending token + a TOTP / backup / emailed code for a
+      real session JWT.
+
+  POST /api/auth/mfa/email/request
+      Anonymous (same MFA-pending token).  Emails a one-time code to the
+      account's address; rate limited per token and per account.
 
   POST /api/auth/mfa/disable
       Authenticated.  Requires the user's current password to remove
@@ -46,10 +54,10 @@ Routes:
 
 import logging
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import List, NoReturn, Optional
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -61,12 +69,20 @@ from backend.auth.auth_handler import (
     sign_refresh_token,
 )
 from backend.config import config
-from backend.i18n import _
+from backend.i18n import _, request_language
 from backend.persistence import models
 from backend.persistence.db import get_db
+from backend.security.login_security import login_security
+from backend.security.mfa_pending_guard import (
+    EMAIL_OK,
+    EMAIL_SPENT,
+    EMAIL_TOO_MANY,
+    mfa_pending_guard,
+)
 from backend.security.roles import load_user_roles, SecurityRoles
 from backend.services import mfa_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
+from backend.services.user_language import first_language
 
 logger = logging.getLogger(__name__)
 argon2_hasher = PasswordHasher()
@@ -89,8 +105,17 @@ class EnrollStartResponse(BaseModel):
     account_name: str
 
 
+class EnrollStartRequest(BaseModel):
+    """Body of ``enroll/start``.  ``password`` is needed only when it
+    would replace an enrollment that is already confirmed."""
+
+    password: Optional[str] = None
+
+
 class EnrollCompleteRequest(BaseModel):
     code: str = Field(..., min_length=4, max_length=10)
+    # Needed only when confirming the replacement of a confirmed enrollment.
+    password: Optional[str] = None
 
 
 class EnrollCompleteResponse(BaseModel):
@@ -110,10 +135,13 @@ class EmailRequestRequest(BaseModel):
     the user has already passed the password step but not yet the
     second factor.  No other fields: ``user_id`` and ``email`` are
     decoded from the token + looked up in the DB to avoid an open
-    "send me a code to <arbitrary email>" vector.
+    "send me a code to <arbitrary email>" vector.  ``language`` is the
+    login page's language, so the email reads like the page did; an
+    unknown value falls back to the server's language.
     """
 
     pending_token: str
+    language: Optional[str] = Field(None, max_length=16)
 
 
 class DisableRequest(BaseModel):
@@ -176,9 +204,158 @@ def _audit(
     )
 
 
+def _challenge_expired() -> HTTPException:
+    """The 401 for a pending token that is expired, spent, or out of
+    guesses: in every case the user has to log in again.  ``reason`` is
+    the stable code the login page keys on: ``detail`` is translated."""
+    refusal = HTTPException(
+        status_code=401,
+        detail=_("MFA challenge expired -- please log in again."),
+    )
+    refusal.reason = MFA_CHALLENGE_EXPIRED
+    return refusal
+
+
+# Machine-readable, never translated (see the exception handler's envelope).
+MFA_CHALLENGE_EXPIRED = "mfa_challenge_expired"
+
+
+def _client_info(fastapi_request: Request):
+    """Client address + user agent, taken the way the password login
+    takes them so both steps count against the same per-IP limits."""
+    client = getattr(fastapi_request, "client", None)
+    client_ip = client.host if client is not None else "unknown"
+    user_agent = fastapi_request.headers.get("user-agent", "unknown")
+    return client_ip, user_agent
+
+
+def _refuse_if_rate_limited(userid: str, client_ip: str, user_agent: str) -> None:
+    """Apply the password login's per-IP block + rate limit to the
+    second factor, with the same 429 and messages."""
+    is_allowed, reason = login_security.validate_login_attempt(userid, client_ip)
+    if is_allowed:
+        return
+    login_security.record_failed_login(userid, client_ip, user_agent)
+    # `reason` is one of the N_()-marked rate-limit messages returned by
+    # LoginSecurityValidator.validate_login_attempt(), as in api/auth.py.
+    # i18n: dynamic -- resolved from N_()-marked constants in login_security
+    raise HTTPException(status_code=429, detail=_(reason))
+
+
+def _refuse_if_account_locked(
+    user: models.User, client_ip: str, user_agent: str
+) -> None:
+    """Same 423 the password login returns for a locked account."""
+    if not login_security.is_user_account_locked(user):
+        return
+    login_security.record_failed_login(user.userid, client_ip, user_agent)
+    raise HTTPException(
+        status_code=423,
+        detail=_("Account is locked due to too many failed login attempts"),
+    )
+
+
+def _reject_wrong_code(
+    db: Session, user: models.User, client_ip: str, user_agent: str
+) -> None:
+    """A wrong second-factor code counts exactly like a wrong password:
+    per IP (blocks the address after repeated failures) and per account
+    (locks it after the configured number of failed logins)."""
+    login_security.record_failed_login(user.userid, client_ip, user_agent)
+    account_locked = login_security.record_failed_login_for_user(user, db)
+    _audit(
+        db,
+        user,
+        "MFA verify failed",
+        success=False,
+        details={"reason": "invalid_code", "account_locked": account_locked},
+    )
+    db.commit()
+    if account_locked:
+        raise HTTPException(
+            status_code=423,
+            detail=_("Account locked due to too many failed login attempts"),
+        )
+    raise HTTPException(status_code=401, detail=_("Invalid MFA code."))
+
+
+def _password_matches(user: models.User, password: Optional[str]) -> bool:
+    """True when ``password`` is the user's current account password.
+    An account with no usable hash (single sign-on only) never matches."""
+    if not password or not user.hashed_password:
+        return False
+    try:
+        return bool(argon2_hasher.verify(user.hashed_password, password))
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+def _require_password(
+    db: Session,
+    user: models.User,
+    password: Optional[str],
+    fastapi_request: Request,
+    action: str,
+) -> None:
+    """Refuse unless ``password`` is the user's current password.
+
+    Guards the operations that would let a stolen session remove or
+    replace the second factor.  A wrong password counts exactly like a
+    wrong password at login: per IP and toward the account lockout, and
+    a locked account or blocked address is refused before the check so
+    the lock cannot be used to keep guessing.  ``action`` names the
+    operation in the audit log ("MFA disable", "MFA re-enrollment").
+    """
+    client_ip, user_agent = _client_info(fastapi_request)
+    _refuse_if_rate_limited(user.userid, client_ip, user_agent)
+    _refuse_if_account_locked(user, client_ip, user_agent)
+    if _password_matches(user, password):
+        return
+    if not password:
+        # Nothing was guessed, so nothing is counted.
+        _audit(
+            db,
+            user,
+            f"{action} rejected (no password)",
+            success=False,
+            details={"reason": "missing_password"},
+        )
+        raise HTTPException(status_code=401, detail=_("Invalid password."))
+    login_security.record_failed_login(user.userid, client_ip, user_agent)
+    account_locked = login_security.record_failed_login_for_user(user, db)
+    _audit(
+        db,
+        user,
+        f"{action} rejected (bad password)",
+        success=False,
+        details={"reason": "invalid_password", "account_locked": account_locked},
+    )
+    db.commit()
+    if account_locked:
+        raise HTTPException(
+            status_code=423,
+            detail=_("Account locked due to too many failed login attempts"),
+        )
+    raise HTTPException(status_code=401, detail=_("Invalid password."))
+
+
+def _record_successful_login(
+    db: Session, user: models.User, client_ip: str, user_agent: str
+) -> None:
+    """The login is complete: reset the counters the password login
+    left running (see api/auth.py) and stamp the last access."""
+    login_security.record_successful_login(user.userid, client_ip, user_agent)
+    login_security.reset_failed_login_attempts(user, db)
+    user.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 # ---------------------------------------------------------------------
 # Enrollment
 # ---------------------------------------------------------------------
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 @router.post(
@@ -187,14 +364,20 @@ def _audit(
     dependencies=[Depends(JWTBearer())],
 )
 def enroll_start(
+    fastapi_request: Request,
+    request: Optional[EnrollStartRequest] = Body(None),
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     """Generate a fresh TOTP secret and return its provisioning URI.
 
-    Calling this when an enrollment already exists OVERWRITES the
-    secret in the user's row but leaves it in a "pending" state until
-    ``enroll/complete`` succeeds.  Backup codes are not generated yet.
+    First enrollment (no row, or a row never confirmed with a code):
+    the secret goes straight into the row, no password needed.
+
+    Replacing a confirmed enrollment needs the current password, so a
+    stolen session cannot swap the second factor for its own.  The new
+    secret is kept as pending: the old secret and backup codes keep
+    working until ``enroll/complete`` confirms the new one.
     """
     user = _get_user_or_404(db, current_user)
     settings = mfa_service.get_settings(db)
@@ -207,26 +390,80 @@ def enroll_start(
             user_id=user.id,
             totp_secret_encrypted=encrypted,
             backup_codes_hashed=[],
-            enrolled_at=datetime.now(timezone.utc).replace(tzinfo=None),
+            enrolled_at=_now(),
         )
         db.add(enrollment)
-    else:
-        # Re-enroll: blow away old secret + codes; user will need to
-        # re-scan and re-save backup codes.
+        description = "MFA enrollment started"
+    elif enrollment.confirmed_at is None:
+        # Never confirmed: nothing to protect yet, start over.
         enrollment.totp_secret_encrypted = encrypted
+        enrollment.pending_totp_secret_encrypted = None
         enrollment.backup_codes_hashed = []
         enrollment.last_used_at = None
         enrollment.last_used_method = None
+        enrollment.last_totp_step = None
+        description = "MFA enrollment started"
+    else:
+        _require_password(
+            db,
+            user,
+            request.password if request else None,
+            fastapi_request,
+            "MFA re-enrollment",
+        )
+        enrollment.pending_totp_secret_encrypted = encrypted
+        description = "MFA re-enrollment started"
     db.commit()
 
     uri = mfa_service.provisioning_uri(secret, user.userid, settings)
-    _audit(db, user, "MFA enrollment started", success=True)
+    _audit(db, user, description, success=True)
     return EnrollStartResponse(
         secret=secret,
         provisioning_uri=uri,
         issuer=settings.issuer_name,
         account_name=user.userid,
     )
+
+
+def _not_started() -> HTTPException:
+    return HTTPException(
+        status_code=400,
+        detail=_("Call enroll/start before enroll/complete."),
+    )
+
+
+def _reject_enroll_code(db: Session, user: models.User) -> NoReturn:
+    _audit(
+        db,
+        user,
+        "MFA enrollment verify failed",
+        success=False,
+        details={"reason": "invalid_totp_code"},
+    )
+    raise HTTPException(status_code=400, detail=_("Invalid TOTP code."))
+
+
+def _confirm_replacement(
+    db: Session,
+    user: models.User,
+    enrollment: models.UserMfaEnrollment,
+    request: EnrollCompleteRequest,
+    fastapi_request: Request,
+    settings,
+) -> None:
+    """Swap a confirmed enrollment for its pending secret, once the
+    password and a code from the new secret check out."""
+    _require_password(db, user, request.password, fastapi_request, "MFA re-enrollment")
+    secret = mfa_service.decrypt_secret(enrollment.pending_totp_secret_encrypted)
+    step = mfa_service.match_totp_step(secret, request.code, settings)
+    if step is None:
+        _reject_enroll_code(db, user)
+    enrollment.totp_secret_encrypted = enrollment.pending_totp_secret_encrypted
+    enrollment.pending_totp_secret_encrypted = None
+    # The confirming code is spent: it cannot be replayed at login.
+    enrollment.last_totp_step = step
+    enrollment.last_used_at = None
+    enrollment.last_used_method = None
 
 
 @router.post(
@@ -236,41 +473,46 @@ def enroll_start(
 )
 def enroll_complete(
     request: EnrollCompleteRequest,
+    fastapi_request: Request,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     """Verify the first TOTP code, then issue backup codes.
 
     Returns the plaintext backup codes ONCE -- store-and-forget design.
+    For a re-enrollment the code must come from the pending secret and
+    the password is checked again; only then does the new secret (and a
+    new set of backup codes) replace the old ones.
     """
     user = _get_user_or_404(db, current_user)
     enrollment = mfa_service.get_enrollment(db, user.id)
     if enrollment is None or not enrollment.totp_secret_encrypted:
-        raise HTTPException(
-            status_code=400,
-            detail=_("Call enroll/start before enroll/complete."),
-        )
+        raise _not_started()
     settings = mfa_service.get_settings(db)
-    secret = mfa_service.decrypt_secret(enrollment.totp_secret_encrypted)
-    if not mfa_service.verify_totp(secret, request.code, settings):
-        _audit(
-            db,
-            user,
-            "MFA enrollment verify failed",
-            success=False,
-            details={"reason": "invalid_totp_code"},
-        )
-        raise HTTPException(status_code=400, detail=_("Invalid TOTP code."))
+    if enrollment.confirmed_at is not None:
+        if not enrollment.pending_totp_secret_encrypted:
+            # Nothing pending: there is nothing to confirm, and this must
+            # not become a way to swap the backup codes with a live code.
+            raise _not_started()
+        _confirm_replacement(db, user, enrollment, request, fastapi_request, settings)
+        description = "MFA re-enrollment completed"
+    else:
+        if not mfa_service.verify_and_claim_totp(
+            db, enrollment, request.code, settings
+        ):
+            _reject_enroll_code(db, user)
+        description = "MFA enrollment completed"
 
     plaintext_backup = mfa_service.generate_backup_codes(settings.backup_code_count)
     enrollment.backup_codes_hashed = mfa_service.hash_backup_codes(plaintext_backup)
-    enrollment.enrolled_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    enrollment.enrolled_at = _now()
+    enrollment.confirmed_at = enrollment.enrolled_at
     db.commit()
 
     _audit(
         db,
         user,
-        "MFA enrollment completed",
+        description,
         success=True,
         details={"backup_code_count": len(plaintext_backup)},
     )
@@ -289,34 +531,40 @@ def enroll_complete(
 def mfa_verify(
     request: VerifyRequest,
     response: Response,
+    fastapi_request: Request,
     db: Session = Depends(get_db),
 ):
     """Exchange an MFA-pending token + TOTP / backup code for a real
     session JWT.  Called by the login UI after ``/api/login`` returned
     ``{mfa_required: true, pending_token: "..."}`` instead of a session.
+
+    Guessing is limited three ways: a wrong code counts like a wrong
+    password (per-IP block and per-account lockout, the hard limit since
+    it is kept in the database), and each pending token allows only
+    ``mfa_pending_guard.MAX_ATTEMPTS`` checks and mints one session.
     """
+    client_ip, user_agent = _client_info(fastapi_request)
     pending = decode_mfa_pending_token(request.pending_token)
-    if not pending:
-        raise HTTPException(
-            status_code=401,
-            detail=_("MFA challenge expired -- please log in again."),
-        )
-    userid = pending.get("user_id")
+    jti = pending.get("jti") if pending else None
+    if not jti:
+        raise _challenge_expired()
+    userid = str(pending.get("user_id"))
+    _refuse_if_rate_limited(userid, client_ip, user_agent)
+    if not mfa_pending_guard.begin_attempt(jti, float(pending.get("expires", 0))):
+        raise _challenge_expired()
     user = db.query(models.User).filter(models.User.userid == userid).first()
     if not user or not user.active:
         raise HTTPException(status_code=401, detail=_("Invalid MFA challenge."))
+    _refuse_if_account_locked(user, client_ip, user_agent)
 
     ok, method = mfa_service.verify_user_code(db, user.id, request.code)
     if not ok:
-        _audit(
-            db,
-            user,
-            "MFA verify failed",
-            success=False,
-            details={"reason": "invalid_code"},
-        )
-        db.commit()
-        raise HTTPException(status_code=401, detail=_("Invalid MFA code."))
+        _reject_wrong_code(db, user, client_ip, user_agent)
+    if not mfa_pending_guard.mark_used(jti):
+        # Another request already logged in with this token.
+        db.rollback()
+        raise _challenge_expired()
+    _record_successful_login(db, user, client_ip, user_agent)
 
     db.commit()
     _audit(
@@ -352,63 +600,116 @@ def mfa_verify(
     }
 
 
+def _reserve_email_code(jti: str, userid: str, expires_at: float) -> None:
+    """Count one emailed code against the pending token, or refuse.
+
+    At most ``MAX_EMAIL_REQUESTS`` codes per pending token and one per
+    ``EMAIL_COOLDOWN_SECONDS`` per token and per account (see
+    ``mfa_pending_guard``), so someone who has the password cannot flood
+    the user's inbox.
+    """
+    verdict = mfa_pending_guard.begin_email_request(jti, userid, expires_at)
+    if verdict == EMAIL_OK:
+        return
+    if verdict == EMAIL_SPENT:
+        raise _challenge_expired()
+    if verdict == EMAIL_TOO_MANY:
+        raise HTTPException(
+            status_code=429,
+            detail=_(
+                "No more codes can be sent for this sign-in. Use the last "
+                "code you received, or sign in again."
+            ),
+        )
+    raise HTTPException(
+        status_code=429,
+        detail=_(
+            "A code was sent less than a minute ago. Wait a minute before "
+            "asking for another."
+        ),
+    )
+
+
+def _send_email_code(
+    db: Session,
+    user: models.User,
+    fastapi_request: Request,
+    language: Optional[str] = None,
+) -> None:
+    """Email a fresh code to an enrolled user; 503 when it cannot be sent."""
+    # Source IP is best-effort and only recorded on the challenge row.
+    client = getattr(fastapi_request, "client", None)
+    source_ip = client.host if client is not None else None
+    # The login page's language, else the request's, else the language the
+    # user last used the UI in, else the server's.
+    sent = mfa_service.request_email_otp(
+        db,
+        user_id=user.id,
+        user_email=user.userid,
+        ip_address=source_ip,
+        language=first_language(
+            language, request_language(), getattr(user, "preferred_language", None)
+        ),
+    )
+    _audit(
+        db,
+        user,
+        "MFA email-OTP requested",
+        success=sent,
+        details={"sent": sent},
+    )
+    db.commit()
+    if not sent:
+        raise HTTPException(
+            status_code=503,
+            detail=_(
+                "The code could not be sent by email. Use your authenticator "
+                "app or a backup code, or ask an administrator to check the "
+                "email settings."
+            ),
+        )
+
+
 @router.post("/api/auth/mfa/email/request")
 def mfa_email_request(
     request: EmailRequestRequest,
     fastapi_request: Request,
     db: Session = Depends(get_db),
 ):
-    """Issue an email-OTP code to the user's registered email address.
+    """Email a one-time code to the user's registered email address.
 
-    Phase 10.3 fallback for users who can't reach their authenticator
-    app and have no backup codes left.  Requires the same pending
-    token the verify endpoint accepts -- the user must have already
-    passed the password step (so we know which user to send to and
-    that the request isn't a random spammer).
+    The fallback for users who cannot reach their authenticator app.
+    Requires the pending token the verify endpoint accepts, so the caller
+    has already passed the password step; the address is the account's
+    own (its user id), never one the caller supplies.  The emailed code
+    is entered in the same verify step as a TOTP or backup code, is single
+    use, and expires after 10 minutes; a new request replaces the
+    previous code.
 
-    Always returns 200 with a generic envelope, *regardless of whether
-    the user is enrolled in MFA or whether the email send succeeded*.
-    Surfacing those signals would let an attacker probe which userids
-    have MFA enabled or whether a given email is registered.  Real
-    failures land in the audit log + server logs only.
+    Limits: the per-IP block of the password login applies, a locked
+    account is refused, and the pending guard allows at most three codes
+    per pending token, one a minute per token and per account.
+
+    A pending token is only issued to an active, enrolled user who gave
+    the right password, so telling that caller that the email could not
+    be sent (503) reveals nothing they do not know.  The rare cases where
+    the account changed after the password step (removed, deactivated,
+    MFA turned off) still get the generic envelope.
     """
+    client_ip, user_agent = _client_info(fastapi_request)
     pending = decode_mfa_pending_token(request.pending_token)
-    if not pending:
-        raise HTTPException(
-            status_code=401,
-            detail=_("MFA challenge expired -- please log in again."),
-        )
-    userid = pending.get("user_id")
+    jti = pending.get("jti") if pending else None
+    if not jti:
+        raise _challenge_expired()
+    userid = str(pending.get("user_id"))
+    _refuse_if_rate_limited(userid, client_ip, user_agent)
+    _reserve_email_code(jti, userid, float(pending.get("expires", 0)))
     user = db.query(models.User).filter(models.User.userid == userid).first()
 
-    # Single exit point with the always-identical envelope.  Every
-    # branch below produces side effects (audit log + maybe OTP send)
-    # but the wire-level response NEVER differentiates -- that's the
-    # anti-enumeration property described in the docstring.  Bad
-    # pending token resolves to a missing/inactive user → same as the
-    # not-enrolled case; probing the endpoint gives an attacker no
-    # information about which userids exist or are MFA-enrolled.
     if user and user.active:
+        _refuse_if_account_locked(user, client_ip, user_agent)
         if mfa_service.is_enrolled(db, user.id):
-            # Source IP is best-effort -- behind a reverse proxy the
-            # request will carry X-Forwarded-For; we trust whatever
-            # ``fastapi_request.client`` surfaces and log only.  Not
-            # used for any auth decision.
-            client = getattr(fastapi_request, "client", None)
-            source_ip = client.host if client is not None else None
-            sent = mfa_service.request_email_otp(
-                db,
-                user_id=user.id,
-                user_email=user.userid,
-                ip_address=source_ip,
-            )
-            _audit(
-                db,
-                user,
-                "MFA email-OTP requested",
-                success=True,
-                details={"sent": sent},
-            )
+            _send_email_code(db, user, fastapi_request, request.language)
         else:
             _audit(
                 db,
@@ -417,7 +718,7 @@ def mfa_email_request(
                 success=True,
                 details={"reason": "not_enrolled"},
             )
-        db.commit()
+            db.commit()
 
     return {
         "sent": True,
@@ -436,23 +737,16 @@ def mfa_email_request(
 @router.post("/api/auth/mfa/disable", dependencies=[Depends(JWTBearer())])
 def mfa_disable(
     request: DisableRequest,
+    fastapi_request: Request,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
     """Disable MFA for the current user.  Requires the user's password
-    so a stolen session token can't silently turn the second factor off.
+    so a stolen session token can't silently turn the second factor off;
+    a wrong one counts toward the account lockout.
     """
     user = _get_user_or_404(db, current_user)
-    try:
-        argon2_hasher.verify(user.hashed_password, request.password)
-    except VerifyMismatchError as exc:
-        _audit(
-            db,
-            user,
-            "MFA disable rejected (bad password)",
-            success=False,
-        )
-        raise HTTPException(status_code=401, detail=_("Invalid password.")) from exc
+    _require_password(db, user, request.password, fastapi_request, "MFA disable")
     enrollment = mfa_service.get_enrollment(db, user.id)
     if enrollment is not None:
         db.delete(enrollment)
@@ -516,8 +810,10 @@ def regenerate_backup_codes(
             detail=_("MFA is not enrolled for this account."),
         )
     settings = mfa_service.get_settings(db)
-    secret = mfa_service.decrypt_secret(enrollment.totp_secret_encrypted)
-    if not mfa_service.verify_totp(secret, request.code, settings):
+    if not mfa_service.verify_and_claim_totp(db, enrollment, request.code, settings):
+        # Counts toward the account lockout, so a stolen session cannot
+        # guess codes here without limit to swap the backup codes.
+        login_security.record_failed_login_for_user(user, db)
         _audit(
             db,
             user,

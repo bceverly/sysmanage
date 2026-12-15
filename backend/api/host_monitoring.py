@@ -19,7 +19,7 @@ from sqlalchemy.orm import sessionmaker
 from backend.api.error_constants import error_host_not_found
 from backend.api.host_utils import validate_host_approval_status
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
 from backend.persistence.partitions import get_request_engine
 from backend.security.roles import SecurityRoles
@@ -133,8 +133,8 @@ async def get_host_certificates(host_id: str):
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
-        None, _get_host_certificates_sync, host_id, tenant_id
+    return await run_in_executor_with_language(
+        loop, None, _get_host_certificates_sync, host_id, tenant_id
     )
 
 
@@ -284,7 +284,9 @@ async def get_host_roles(host_id: str):
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_host_roles_sync, host_id, tenant_id)
+    return await run_in_executor_with_language(
+        loop, None, _get_host_roles_sync, host_id, tenant_id
+    )
 
 
 @router.post(

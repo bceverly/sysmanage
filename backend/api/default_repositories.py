@@ -354,7 +354,7 @@ def get_default_repositories_by_os(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve default repositories: %s") % str(e),
+            detail=_("Failed to retrieve default repositories"),
         ) from e
 
 
@@ -389,7 +389,7 @@ def get_default_repositories(
         logger.exception("Error getting default repositories: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve default repositories: %s") % str(e),
+            detail=_("Failed to retrieve default repositories"),
         ) from e
 
 
@@ -464,13 +464,11 @@ def create_default_repository(
 
         return new_repo
 
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Error creating default repository: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to create default repository: %s") % str(e),
+            detail=_("Failed to create default repository"),
         ) from e
 
 
@@ -570,5 +568,5 @@ def delete_default_repository(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to delete default repository: %s") % str(e),
+            detail=_("Failed to delete default repository"),
         ) from e

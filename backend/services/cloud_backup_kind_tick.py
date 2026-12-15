@@ -133,19 +133,23 @@ def _email_drive(db: Session, account: models.CloudBackupAccount, ends) -> bool:
         recipients = tick._managers(db)  # pylint: disable=protected-access
         if not email_service.is_enabled() or not recipients:
             return False
-        subject = _("iCloud Drive sign-in ends soon: sign in again")
-        body = _(
-            "The iCloud Drive sign-in for %(account)s ends around %(date)s. "
-            "After that, SysManage cannot download its iCloud Drive until "
-            "someone signs in again.\n\nOpen Backups, then Cloud backup, and "
-            "press Connect on its Drive line. You will need the Apple ID's "
-            "two-factor code."
-        ) % {"account": account.display_name, "date": ends.strftime("%Y-%m-%d")}
+        values = {"account": account.display_name, "date": ends.strftime("%Y-%m-%d")}
         tenant = get_active_tenant()
-        return bool(
-            email_service.send_email(
-                recipients, subject, body, tenant_id=str(tenant) if tenant else None
-            )
+        return tick.send_to_managers(
+            db,
+            recipients,
+            lambda: (
+                _("iCloud Drive sign-in ends soon: sign in again"),
+                _(
+                    "The iCloud Drive sign-in for %(account)s ends around "
+                    "%(date)s. After that, SysManage cannot download its "
+                    "iCloud Drive until someone signs in again.\n\nOpen "
+                    "Backups, then Cloud backup, and press Connect on its "
+                    "Drive line. You will need the Apple ID's two-factor code."
+                )
+                % values,
+            ),
+            str(tenant) if tenant else None,
         )
     except Exception:  # pylint: disable=broad-except
         logger.exception("iCloud Drive sign-in warning e-mail failed")

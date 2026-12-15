@@ -212,5 +212,5 @@ def check_opentelemetry_eligibility(  # NOSONAR
         logger.exception("Error checking OpenTelemetry eligibility: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to check OpenTelemetry eligibility: %s") % str(e),
+            detail=_("Failed to check OpenTelemetry eligibility"),
         ) from e

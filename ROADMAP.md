@@ -16406,6 +16406,19 @@ Production 2026-12-05: a fully patched Ubuntu 26.04 host still reports about 2,5
   - systemd-rpm-macros -> systemd; no %systemd_pre there; python3-psycopg Recommends only on SUSE; qemu-img for qemu-tools;
   - deploy-obs wait steps print OBS's reason per failed repo/arch (scripts/obs_build_status.py);
   - the weekly freshness audit warns on unresolvable / broken OBS repos from the public API.
+- [ ] **Cross-compiled builds for every processor (Bryan 2026-12-15):** the 28.25 emulated legs never went green (no FreeBSD ports packages for riscv64 / powerpc64le, no Rust in NetBSD riscv64 pkgsrc, a hung FreeBSD riscv64 leg held beast's only Pro+ runner for 10 hours). Build every non-native processor on x86_64 by cross-compiling (clang + lld with the target's base sets as sysroot, crossenv for the extension modules, a pinned Rust nightly with -Zbuild-std for tier-3 targets); an emulator only runs a short smoke test (60-minute cap). Spike proven 2026-12-15: the agent's FreeBSD 14.5 riscv64 runtime cross-built in about 6 minutes and passed build-runtime.sh's own self-test in a riscv64 VM (OpenSSL 3.5.10, X25519MLKEM768 handshake, pip freeze). Lessons: pin each target's processor baseline (clang 21 defaults riscv64 to RVA23 vector code; FreeBSD 14.5 has none) and gate on it; OpenSSL no-asm on riscv64 (its vector code is raw .word data; no measurable loss on rv64gc).
+  - [ ] Shared tool `installer/cross/` (same file in sysmanage and sysmanage-agent), the configure patch and linker flags folded into build-runtime.sh
+  - [ ] Agent FreeBSD 14.5 / 15.1 aarch64 / riscv64 / powerpc64le and NetBSD 10.1 aarch64, 11.0 aarch64 / riscv64 cross-built, smoke-tested, proven by a release; sudo bundled where FreeBSD has no package repository (riscv64, powerpc64le)
+  - [ ] Server, same targets; PostgreSQL, nginx and libjpeg bundled where FreeBSD has no package repository; OpenBAO cross-built (gccgo where Go has no port)
+  - [ ] Pro+ engines for every BSD and Linux processor cross-built on beast
+  - [ ] OpenBSD arm64 / riscv64 (agent and server), per-release sysroots
+  - [ ] Linux ppc64le / s390x / riscv64 (Alpine, Ubuntu / Debian, riscv64 wheels, the post-quantum C module) cross-built
+  - [ ] FreeBSD riscv64 / powerpc64le also ship our cross-built pkg(8) (pkg-<ver>_freebsd<major>_<arch>.pkg, underscores because the base bootstrapper treats a local file as pkg only when nothing but the version follows "pkg-"; the base bootstrapper installs it from a local file) and the agent's private sudo (Bryan 2026-12-15)
+  - [ ] Kept in sync and audited (Bryan 2026-12-15): scripts/sync_cross_tooling.py (master in sysmanage; installer/cross/, installer/bsd-python/, installer/bsd-lab/runtime-leg.sh; --check in make lint); a test that installer/cross/targets matches the workflow matrices and the release's "every processor shipped" list both ways; the pinned-version workflow watches sudo, pkg, libyaml, crossenv and the Rust nightly beside CPython / OpenSSL; the OS-freshness audit flags BSD releases the targets table lacks; ISA gate, native parity and the VM smoke test block a release (every leg, powerpc64le included since 2026-12-15)
+  - [ ] FreeBSD powerpc64le smoke-tested like every other target (Bryan 2026-12-15): FreeBSD itself publishes no powerpc64le VM image, but vmactions/freebsd-vm builds them from the official ISO for 14.5, 15.1 and 15.2 (sync: scp, no rsync; earlier releases hit a SLOF boot bug), so the smoke test uses those; if vmactions ever drops them, a scheduled CI job builds our own image from the official disc1 ISO. Workflow BUILT 2026-12-15 (agent bsd-runtime-cross: FreeBSD riscv64 / powerpc64le smoke legs use sync: scp and vmactions' arch name ppc64le; the 14.x riscv64 images list no rsync either; the server's emulated FreeBSD legs got the same sync / arch fix); open until the next release run proves it
+  - [ ] -Wl,--exclude-libs (bundled static libraries private to each module) used across the board: native and cross BSD runtimes now, Linux and Pro+ engine builds as they move to cross-compiling (Bryan 2026-12-15)
+  - [ ] FreeBSD 15.2 (released 2026-12-15) replaces 15.1 as the 15.x build release in every repository, as its own change right after the current release (Bryan 2026-12-15; 15.1 is supported until 2027-03-31): agent and server workflows, installer/cross/targets (base sets with both digests), the Pro+ engine legs, build-targets.yaml, the docs' platform tables and install pages (newest point per major); the OS-freshness audit reads endoflife.date, which had not listed 15.2 on release day, so it also checks FreeBSD's own release list
+  - [ ] Documented in sysmanage-docs, all 14 languages (Bryan 2026-12-15): what we build for which platform and processor, where (GitHub-hosted vs our own runner), how (native, cross-compiled, smoke-tested or not), and what we bundle (private Python and its pins, OpenSSL C-only on riscv64, sudo, pkg, PostgreSQL / nginx / libjpeg for the server), so a user can decide whether they are comfortable with it
 - [ ] **OBS 15.7 repository (Bryan):** fails with "nothing provides libexpat1 >= 2.8.5 needed by python311-base"; it layers only SUSE:SLE-15-SP7:GA. Add SUSE:SLE-15-SP7:Update to its path in the OBS web UI.
 
 #### 28.26 The server as a container image (all editions) (added 2026-12-14, Bryan)
@@ -16463,6 +16476,10 @@ Production 2026-12-05: a fully patched Ubuntu 26.04 host still reports about 2,5
   - the rclone and NodeSource curl | bash installs are gone;
   - all three release workflows have 0 zizmor / actionlint findings, and the pending lists are empty.
 - [ ] **Still open from the scan:** both riscv64-wheels.yml pipe rustup's installer to sh; most workflows pull tonistiigi/binfmt unpinned; Pro+ behavior diff needs gh on beast (Bryan).
+
+- [ ] **Hash-pinned Python dependencies (Bryan 2026-12-15):** the agent's and server's runtime Python dependencies (requirements-prod.txt and what the packages, the bundled BSD/macOS/Windows runtimes, the snaps, Flatpak and container image install) are locked to exact versions with SHA-256 and SHA-512 per file, installed with --require-hashes plus our own both-digests check (pip accepts a file matching either listed hash, the way installer/cross/pip_digests.py already handles the build tools); one lock file per repository generated from the minimum-version source list by a make target, kept current by the pinned-version workflow (one reviewed pull request per update with each package's change rated like the other pins), and a lint check that the lock and the source list agree. Covers the Pro+ engines' build-time Python too. Docs: the "How SysManage is built" page states it once it is true (today it says these are fetched by minimum version without hashes).
+
+- [ ] **SHA-512 across the board (Bryan 2026-12-15):** every checksum we publish moves to SHA-512 (a .sha512 beside every release file, package and image; the docs' verify steps use it; .sha256 kept for one transition release, then dropped where nothing downstream needs it -- the FreeBSD port's distinfo and similar formats fix their own digest and stay as they are), and every pin we verify uses SHA-512 where the upstream publishes it (NetBSD sets already do). Where an upstream publishes only SHA-256 (python.org, OpenSSL, sudo.ws, pkgsrc distinfo...), verify that published digest AND pin our own SHA-512 of the same verified bytes, so a later download must match both. Covers installer/bsd-python/pins, installer/cross/ pins and targets, the pinned-version workflow's PRs, the release upload steps, the CI VM images, the R2-published packages and Pro+ engine bundles, and the docs' download / verify pages in all 14 languages. Why: SHA-256 is not broken; SHA-512 keeps a wider margin (including against quantum search) at no real cost, in a phase about hardening.
 
 #### 28.29 The server's own TLS certificate: know it, and say when a stronger one exists (all editions) (added 2026-12-14, Bryan)
 
@@ -16589,6 +16606,23 @@ Production 2026-12-05: a fully patched Ubuntu 26.04 host still reports about 2,5
 - [ ] **Proven** on a lab parent per hypervisor: the created guest reports the requested vCPUs, memory and disk.
 - [x] **Docs** in all 14 languages (child-host-management.html sizing section). Engines to bump (Bryan): virtualization_engine, container_engine.
 
+#### 28.33 Passkeys (WebAuthn / FIDO2) as a second factor and for passwordless sign-in (all editions) (Bryan 2026-12-15)
+Authenticator-app codes and emailed codes can be phished: a convincing fake sign-in page relays them in real time. A passkey is bound to the server's own address by the browser, so a look-alike site cannot use it. It belongs in the hardening phase.
+- [ ] **Register passkeys** from the Profile page (platform authenticators: Windows Hello, Touch ID / Face ID, Android, and roaming security keys over USB / NFC / BLE), several per user with a name each, listed with created / last used, removable (removal needs the password or another factor, like replacing an authenticator app does today). Server side: a maintained WebAuthn library (py_webauthn or equivalent, checked by the supply-chain gates), relying-party ID from the configured public host name (works behind nginx, refuses a mismatched origin), user verification required, attestation not required (privacy) but recorded when present, signature counters checked to spot cloned keys, credentials stored per tenant.
+- [ ] **Passkey as the second factor:** after the password, a user with a passkey is offered it first, with the authenticator app, backup codes and emailed code still available; the same attempt limits and audit entries as the other methods.
+- [ ] **Passwordless sign-in (opt-in per user, admin can require or forbid per tenant):** discoverable credentials (passkey autofill on the email field), with the passkey counting as both factors because it needs user verification; account recovery stays through backup codes and the admin.
+- [ ] **Admin policy:** require phishing-resistant MFA (passkeys only) for administrators or for everyone, with a grace period like today's MFA requirement; the posture/compliance view reports who has which factor.
+- [ ] **Works with single sign-on:** when a user signs in through an identity provider, its own MFA applies and SysManage does not ask again (unchanged), and the docs say so.
+- [ ] **Air-gapped and self-signed servers:** WebAuthn needs a secure context; document the requirements (HTTPS with a certificate the browsers trust, or localhost) and test on the air-gap appliance.
+- [ ] **Tests and proof:** unit tests with a virtual authenticator (Playwright's WebAuthn virtual authenticator in the E2E suite), and a lab proof on Windows Hello, macOS Touch ID, an Android phone and a hardware security key.
+- [ ] **Docs** in all 14 languages: user how-to (register, sign in, recovery), admin policy, and the security page's explanation of why passkeys resist phishing.
+
+#### 28.34 Error-text hygiene and backend complexity (sysmanage, sysmanage-agent, sysmanage-professional-plus) (Bryan 2026-12-15)
+Found while removing exception text from API responses (2026-12-15: ~132 sites in 42 files fixed, guarded by tests/test_no_exception_text_in_responses.py).
+- [ ] **Stored error fields shown in the UI carry no raw exception text:** backend/services/repository_mirroring_helpers.py stores str(exc) in a mirror's last_sync_error from the background sync tick, and the UI displays it. Store a fixed, translated message naming what failed (upstream URL unreachable / refused / bad signature / disk full, as a fixed code plus translated text) and log the detail, the same rule as API responses and the CVE refresh. Then sweep every other stored status / error column the UI or API shows (backup runs, cloud copies, scans, fleet jobs, child-host provisioning, federation, engine results) and extend the regression guard to stored fields.
+- [ ] **Python cognitive complexity enforced like the frontend's:** today only the frontend is gated (eslint sonarjs, 15); Python complexity is checked only by SonarQube, and pylint's too-many-branches is disabled, so functions such as handle_command_result (110) and check_graylog_health (65) exist. Add a local gate at 15 (cognitive complexity, matching SonarQube) to `make lint` in sysmanage, sysmanage-agent and sysmanage-professional-plus (including the Cython engines' .pyx/.pxi via their Python-level source), list every current violator, and refactor them all; no per-function suppressions, the same "refactor, don't suppress" rule as the 1000-line limit.
+- [ ] **Pro+ engine validation errors translated:** the regression guard's allowlist (tests/exception-text-allow.txt) passes through Pro+ engine validation messages (cron parse, mirror, snap and OCI proxy errors) that are written by our own engine code but are untranslated English; route them through the engines' gettext catalogs and drop those allowlist entries.
+
 ### Exit Criteria
 
 - [ ] The Phase 27 carry-overs (28.20) proven, or each moved again with Bryan's reason
@@ -16634,6 +16668,8 @@ Production 2026-12-05: a fully patched Ubuntu 26.04 host still reports about 2,5
 - [ ] **First-boot snippets (28.27):** the enrollment-token screen generates cloud-init, Windows and shell first-boot snippets from the same install recipes, and a lab VM booted from a cloud image with the generated snippet enrolls into the right tenant with no hand steps
 - [ ] **Server container (28.26):** a signed multi-arch image on GHCR and Docker Hub with a compose stack (server, PostgreSQL, OpenBAO, post-quantum nginx), proven by a fresh lab deployment that enrolls an agent, upgrades with data intact and loads its engines
 - [ ] **Server and agent on the same platforms (28.25):** every OS, release and processor either product ships for has the other (and the Pro+ engines for the server), with the OS-freshness audit refusing a new difference that is not listed with its reason
+- [ ] **Error-text hygiene and backend complexity (28.34):** no raw exception text in any stored field the UI or API shows; a cognitive-complexity gate at 15 for Python in make lint in all three code repositories with every existing violator refactored; Pro+ engine validation errors translated and their allowlist entries gone
+- [ ] **Passkeys (28.33):** users register passkeys and security keys, use them as the second factor or (opt-in) to sign in without a password, admins can require phishing-resistant MFA, proven on Windows Hello, Touch ID, Android and a hardware key, documented in all 14 languages
 - [ ] **Backups of hosts that are gone (28.24):** a deleted or long-silent host's backups are listed with a notification; safe removal only behind a verified off-site copy, removal anyway behind a strong warning, legal hold and four-eyes respected; proven on the lab NAS
 - [ ] **Phase exit gate** (see [Phase Exit Gate](#phase-exit-gate-mandatory-final-item-for-every-phase)): all tests pass · lint issue-free · no performance regressions · SonarQube scans issue-free
 
@@ -16933,6 +16969,26 @@ install still needs PyPI at install time.
       venv at build time already; confirm their arch handling matches, and
       add aarch64/riscv64 where OBS/COPR can build them
 
+#### 29.6 Adopt existing VMs, containers and jails as child hosts (all platforms; auto-adopt) (Enterprise) (moved from Phase 31 and widened 2026-12-15, Bryan; first added 2026-11-19)
+
+**Why:** a parent host often runs guests that were there before SysManage, or were made by hand afterwards.  Today only a guest SysManage created is a child host with its lifecycle controls (start / stop / restart / delete, the orchestrated parent reboot, 27.2's "restore as a new child host", migrations); anything else is at best a separate host with no link to the machine it runs on.  Bryan 2026-12-15: cover containers too, make it work on EVERY supported platform, and add an opt-in auto-adopt.
+
+- [ ] **Every guest kind on every supported platform** (audit first what the agent detects and lists today, then close each gap; a kind the platform cannot have is named as such, never silently skipped):
+  - Linux: libvirt / KVM (QEMU), LXD / Incus (VMs and containers), LXC, Docker, Podman (rootful and rootless), systemd-nspawn, VirtualBox, VMware Workstation
+  - FreeBSD: bhyve (plain and vm-bhyve), jails (plain jail.conf and the common managers: Bastille, iocage, ezjail), VirtualBox
+  - OpenBSD: vmd / vmctl
+  - NetBSD: NVMM / QEMU guests, Xen domUs when the host is dom0
+  - Windows: Hyper-V, WSL distributions, VirtualBox, VMware Workstation, Docker Desktop / Windows containers
+  - macOS: Apple Virtualization framework guests (UTM, Tart, Lima / Colima, Docker Desktop's VM), Parallels Desktop, VMware Fusion, VirtualBox, Docker / Podman machines
+- [ ] **Find them:** the parent's agent lists every guest its hypervisors / runtimes report; the child-host list shows the ones SysManage did not create as "not adopted", with what the hypervisor or runtime says about each (name, kind, state, vCPUs, memory, disks or image, network)
+- [ ] **Adopt:** the operator adopts one; SysManage records it as a child host of that parent, matched to the managed host already running inside it when there is one (by the hypervisor's VM UUID / SMBIOS UUID, container or jail ID and MAC addresses -- never by name alone, per 22.0's "a host is its token"), otherwise offering to install and enroll the agent the same way a SysManage-built child gets one (containers and jails: the same, where an agent can run inside them; otherwise managed from the parent)
+- [ ] **Nothing about the guest changes:** adoption only records the relationship -- no restart, no reconfiguration, no disk or image touched; releasing an adopted guest drops the link and leaves the guest and its host record as they were
+- [ ] **Then it is a child host like any other:** lifecycle controls, the orchestrated reboot of its parent stops and restarts it, inventory shows it under the parent, and backups / restores treat it as the parent's child
+- [ ] **Bulk:** adopt every not-adopted guest on a parent (or across a tag) in one action, each with its own result
+- [ ] **Auto-adopt (opt-in, off by default):** a setting (per parent, tag, or tenant-wide) that looks for new guests on a schedule and adopts them by itself, with rules: which kinds (e.g. VMs but not short-lived containers), name / label patterns to include or skip, and a minimum age so a container that lives for seconds is not adopted.  Auto-adopt only records the link and matches existing agents; installing an agent into an auto-adopted guest is a separate opt-in.  Every automatic adoption is audit-logged and shown (and can raise a notification); a guest released by hand is never auto-adopted again unless the operator says so
+- [ ] **Docs** in all 14 languages: what can be adopted on each platform, what auto-adopt does and does not do
+- [ ] **Proof:** on a lab parent per platform (Linux KVM + LXD + Docker + Podman, FreeBSD bhyve + a jail, OpenBSD vmd, Windows Hyper-V + WSL, macOS one Virtualization-framework guest), a guest made by hand with an agent already enrolled and one without are both adopted; the first keeps its host id and history, the second gets an agent (where one can run); an orchestrated reboot of the parent stops and restarts both; releasing one leaves it running and enrolled; auto-adopt picks up a new guest within one interval and skips one excluded by a rule
+
 ### Licensing summary
 
 - **Community / OSS:** the device model, fleet visibility and manual / self-report registration (29.1); the memory-footprint and static-module work (29.3) and per-architecture server packages (29.5), which are in every edition. You can *see* the devices you, or a companion app, report; no automated management, and no curated EOL or compliance.
@@ -16947,6 +17003,7 @@ install still needs PyPI at install time.
 - [ ] Mobile OS EOL + security-patch compliance surfaces + alerts, reusing the 14.3 / advisory / alerting substrate
 - [ ] Every tier 402-clean when unlicensed; Community shows devices but gates ingestion / native-MDM / enforcement
 - [ ] Air-gap caveat documented; ingestion + companion-app paths verified reachable-only-to-customer-infra
+- [ ] Existing VMs, containers and jails adoptable as child hosts on every supported platform, auto-adopt working, proven per platform (29.6)
 - [ ] Agent memory footprint (29.3) measured on every supported OS, reduced
       where the measurements showed it pays, and held by an enforced per-OS
       budget
@@ -17721,16 +17778,9 @@ machine; this proof waits for it rather than for a cloud box.
       now has the glossary, and some of those Hindi rejects may have been
       the judge, not the translation.*
 
-### Adopt an existing VM as a child host (added 2026-11-19, Bryan) (Enterprise)
+### Adopt an existing VM as a child host -- moved to 29.6 (2026-12-15, Bryan)
 
-A hypervisor host often runs VMs that were there before SysManage, or were made by hand afterwards: today only a VM SysManage created is a child host with its lifecycle controls (start / stop / restart / delete, the orchestrated parent reboot, and later 27.2's "restore as a new child host" and migrations), while an existing VM is at best a separate host with no link to the machine it runs on.
-
-- [ ] **Find them:** the parent's agent already lists the VMs its hypervisors report (libvirt / KVM, bhyve, VMM, Hyper-V, VirtualBox, LXD, WSL); the child-host list shows the ones SysManage did not create as "not adopted", with what the hypervisor says about each (name, state, vCPUs, memory, disks)
-- [ ] **Adopt:** the operator adopts one; SysManage records it as a child host of that parent, matched to the managed host already running inside it when there is one (by the hypervisor's VM UUID / SMBIOS UUID and MAC addresses -- never by name alone, per 22.0's "a host is its token"), otherwise offering to install and enroll the agent the same way a SysManage-built child gets one
-- [ ] **Nothing about the VM changes:** adoption only records the relationship -- no restart, no reconfiguration, no disk touched; releasing an adopted VM drops the link and leaves the VM and its host record as they were
-- [ ] **Then it is a child host like any other:** lifecycle controls, the orchestrated reboot of its parent stops and restarts it, inventory shows it under the parent, and backups / restores treat it as the parent's child
-- [ ] **Bulk:** adopt every not-adopted VM on a parent (or across a tag) in one action, each with its own result
-- [ ] **Proof:** on a lab hypervisor, a VM made by hand with an agent already enrolled and one without are both adopted; the first keeps its host id and history, the second gets an agent; an orchestrated reboot of the parent stops and restarts both; releasing one leaves it running and enrolled
+Widened to containers, every supported platform's hypervisors and an auto-adopt option; see 29.6.
 
 ### Sane defaults everywhere (added 2026-10-27, Bryan)
 

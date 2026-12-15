@@ -23,7 +23,7 @@ from backend.api.profile import validate_and_process_image
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import decode_jwt
 from backend.config import config
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
 from backend.security.login_security import login_security
 from backend.security.roles import SecurityRoles
@@ -368,7 +368,7 @@ async def get_all_users():
     """
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_all_users_sync)
+    return await run_in_executor_with_language(loop, None, _get_all_users_sync)
 
 
 @router.post("/user", dependencies=[Depends(JWTBearer())])

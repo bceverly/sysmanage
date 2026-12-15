@@ -16,7 +16,7 @@ counts them.  Never raises: a notice is not worth a failed pass.
 
 import logging
 from datetime import datetime
-from typing import List, Optional
+from typing import Callable, List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,7 @@ from backend.persistence.tenant_context import get_active_tenant
 from backend.services import backup_gone as gone
 from backend.services import backup_gone_runs as runs
 from backend.services import backup_jobs as jobs
+from backend.services import user_language
 
 logger = logging.getLogger(__name__)
 
@@ -104,11 +105,17 @@ def _announce(db: Session, rows, silent, days: int) -> None:
                  "silent_hosts": [h.fqdn for _p, h in silent]},  # fmt: skip
         commit=False,
     )
-    mail(db, _("Backups of hosts that are gone"), _body(rows, silent, days))
+    mail(
+        db,
+        lambda: (_("Backups of hosts that are gone"), _body(rows, silent, days)),
+    )
 
 
-def mail(db: Session, subject: str, body: str) -> None:
-    """To the backup managers, when e-mail is set up; never raises."""
+def mail(db: Session, compose: Callable[[], Tuple[str, str]]) -> None:
+    """To the backup managers, when e-mail is set up; never raises.
+
+    ``compose()`` gives ``(subject, body)``; it is called once per language
+    the managers use, so each reads the mail in their own."""
     try:
         # pylint: disable=import-outside-toplevel
         from backend.services.backup_escrow import (  # noqa: PLC0415
@@ -118,11 +125,15 @@ def mail(db: Session, subject: str, body: str) -> None:
 
         if not email_service.is_enabled():
             return
-        recipients = _backup_managers(db)
-        if recipients:
-            email_service.send_email(
-                recipients, subject, body, tenant_id=get_active_tenant()
-            )
+        tenant_id = get_active_tenant()
+        user_language.send_in_their_languages(
+            db,
+            _backup_managers(db),
+            compose,
+            lambda to, subject, body: email_service.send_email(
+                to, subject, body, tenant_id=tenant_id
+            ),
+        )
     except Exception:  # pylint: disable=broad-except
         logger.exception("Gone-host backup e-mail not sent")
 

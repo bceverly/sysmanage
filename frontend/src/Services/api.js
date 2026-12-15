@@ -4,6 +4,7 @@
 
 import axios from "axios";
 import { storeBearerToken } from "./bearerToken";
+import { languageHeaders } from "../utils/locale";
 
 // Same-origin baseURL -- every backend route is now under /api, and both
 // nginx (production) and vite (dev) reverse-proxy /api/* to the backend.
@@ -23,6 +24,9 @@ axiosInstance.interceptors.request.use(
         if (token) {
             config.headers["Authorization"] = "Bearer " + token;
         }
+        // Answer in the language the user picked in SysManage, not the
+        // browser's (backend/startup/language_middleware.py).
+        Object.assign(config.headers, languageHeaders());
         return config;
     },
     (error) => {

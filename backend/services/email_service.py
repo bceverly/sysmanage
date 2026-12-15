@@ -7,6 +7,7 @@ Email service for sending emails via SMTP.
 Supports various SMTP configurations including Gmail app passwords.
 """
 
+import html
 import logging
 import os
 import smtplib
@@ -15,6 +16,7 @@ from email.mime.text import MIMEText
 from typing import List, Optional
 
 from backend.config import config
+from backend.i18n import _
 from backend.persistence.tenant_context import tenant_scope
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -179,24 +181,23 @@ class EmailService:
         Returns:
             True if test email was sent successfully, False otherwise
         """
-        subject = "Test Email"
-        body = """This is a test email from SysManage.
-
-If you received this email, your SMTP configuration is working correctly.
-
---
-SysManage System"""
-
-        html_body = """<html>
-<body>
-<p>This is a test email from <strong>SysManage</strong>.</p>
-
-<p>If you received this email, your SMTP configuration is working correctly.</p>
-
-<hr>
-<p><em>SysManage System</em></p>
-</body>
-</html>"""
+        # In the language of the request that asked for it (the person
+        # testing reads it); the server's language outside a request.
+        subject = _("Test Email")
+        sent_from = _("This is a test email from SysManage.")
+        working = _(
+            "If you received this email, your SMTP configuration is working "
+            "correctly."
+        )
+        signature = _("SysManage System")
+        body = f"{sent_from}\n\n{working}\n\n--\n{signature}"
+        html_body = (
+            "<html>\n<body>\n"
+            f"<p>{html.escape(sent_from)}</p>\n\n"
+            f"<p>{html.escape(working)}</p>\n\n"
+            f"<hr>\n<p><em>{html.escape(signature)}</em></p>\n"
+            "</body>\n</html>"
+        )
 
         return self.send_email(
             to_addresses=[to_address],

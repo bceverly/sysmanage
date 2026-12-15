@@ -2289,6 +2289,9 @@
     "loggingIn": "正在登入...",
     "mfaCancel": "取消並重新登入",
     "mfaCode": "驗證碼",
+    "mfaEmailCode": "改為透過電子郵件傳送代碼給我",
+    "mfaEmailSent": "我們已將代碼傳送至您的電子郵件地址。此代碼將在 10 分鐘後過期。",
+    "mfaEmailFailed": "無法傳送代碼。請在一分鐘後重試。",
     "mfaError": "驗證失敗。請重試。",
     "mfaExpired": "驗證挑戰已過期 -- 請重新登入。",
     "mfaInvalidCode": "無效代碼。請重試或使用備份代碼。",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "驗證並註冊",
     "enrollScan": "1. 使用驗證器應用程式掃描此 QR 碼。",
     "enrollManual": "無法掃描？請改為在應用程式中輸入此金鑰：",
-    "qrLabel": "驗證器應用程式的 QR 碼"
+    "qrLabel": "驗證器應用程式的 QR 碼",
+    "reenroll": "設定新的驗證器",
+    "reenrollTitle": "設定新的驗證器？",
+    "reenrollWarning": "用您的帳戶密碼確認。在您確認新驗證器的程式碼之前，目前的驗證器和備用碼將繼續有效。",
+    "reenrollConfirm": "繼續",
+    "reenrollError": "無法開始設定 -- 請檢查密碼。"
   },
   "migrationCompat": {
     "currently": "目前為",

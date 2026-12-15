@@ -17,7 +17,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_script_not_found, error_user_not_found
 from backend.auth.auth_bearer import get_current_user
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
@@ -93,7 +93,9 @@ async def get_saved_scripts(
     """
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_scripts_sync, platform, active_only)
+    return await run_in_executor_with_language(
+        loop, None, _get_scripts_sync, platform, active_only
+    )
 
 
 @router.post("/", response_model=SavedScriptResponse)

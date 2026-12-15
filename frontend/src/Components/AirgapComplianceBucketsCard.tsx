@@ -38,6 +38,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { useModuleLicensed } from '../hooks/useModuleLicensed';
+import { languageHeaders } from '../utils/locale';
 
 interface NotAppliedEntry {
   package: string;
@@ -98,7 +99,7 @@ const AirgapComplianceBucketsCard: React.FC<Props> = ({ hostId }) => {
     let cancelled = false;
     const token = localStorage.getItem('bearer_token');
     fetch(`/api/v1/airgap/repository/host/${hostId}/compliance-buckets`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: { ...languageHeaders(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     })
       .then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);

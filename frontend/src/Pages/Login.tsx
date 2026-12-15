@@ -2,7 +2,7 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +21,7 @@ import api from "../Services/api"
 import LanguageSelector from "../Components/LanguageSelector"
 import ForgotPasswordDialog from "../Components/ForgotPasswordDialog"
 import SsoButtons from "../Components/Login/SsoButtons"
+import MfaEmailCode from "../Components/Login/MfaEmailCode"
 import { LoginEmailStep, LoginIdentity } from "../Components/Login/LoginEmailStep"
 import type { LoginMethods } from "../Services/sso"
 import { saveRememberedEmail, getRememberedEmail, clearRememberedEmail } from "../utils/cookieUtils"
@@ -55,6 +56,7 @@ const Login = () => {
     const [mfaPendingToken, setMfaPendingToken] = useState<string | null>(null);
     const [mfaCode, setMfaCode] = useState("");
     const [mfaError, setMfaError] = useState<string | null>(null);
+    const mfaCodeRef = useRef<HTMLInputElement>(null);
     const navigate = useNavigate();
     const { t } = useTranslation();
 
@@ -111,6 +113,15 @@ const Login = () => {
       }
     };
 
+    // Back to the password step.  The reason goes in loginError: the
+    // challenge view (and its mfaError) is gone once the token is cleared.
+    const handleMfaExpired = () => {
+      setMfaPendingToken(null);
+      setMfaCode("");
+      setMfaError(null);
+      setLoginError(t('login.mfaExpired', 'Challenge expired -- please log in again.'));
+    };
+
     const handleMfaSubmit = (e: { preventDefault: () => void }) => {
       e.preventDefault();
       if (!mfaPendingToken || mfaCode.trim() === "") return;
@@ -131,11 +142,13 @@ const Login = () => {
             // 401 from /verify means either the pending token expired
             // (kick user back to password step) or the TOTP / backup
             // code was wrong (let them retry).
-            const detail = err?.response?.data?.detail || "";
-            if (detail.toLowerCase().includes("expired")) {
-              setMfaPendingToken(null);
-              setMfaCode("");
-              setMfaError(t('login.mfaExpired', 'Challenge expired -- please log in again.'));
+            // ``reason`` is the server's untranslated code; ``detail`` is in
+            // the user's language, so the English word is only a fallback
+            // for a server that predates the code.
+            const data = err?.response?.data || {};
+            const detail = typeof data.detail === "string" ? data.detail : "";
+            if (data.reason === "mfa_challenge_expired" || detail.toLowerCase().includes("expired")) {
+              handleMfaExpired();
             } else {
               setMfaError(t('login.mfaInvalidCode', 'Invalid code. Try again or use a backup code.'));
             }
@@ -202,8 +215,14 @@ const Login = () => {
                 value={mfaCode}
                 autoComplete="one-time-code"
                 autoFocus
+                inputRef={mfaCodeRef}
                 slotProps={{ htmlInput: { inputMode: 'text', autoCapitalize: 'characters' } }}
                 onChange={(e) => setMfaCode(e.target.value)}
+              />
+              <MfaEmailCode
+                pendingToken={mfaPendingToken}
+                onFocusCode={() => mfaCodeRef.current?.focus()}
+                onExpired={handleMfaExpired}
               />
               <Button
                 type="submit"

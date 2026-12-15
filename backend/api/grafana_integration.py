@@ -495,7 +495,7 @@ def check_grafana_health():  # NOSONAR
         except Exception as e:
             logger.exception("Error accessing grafana_url property: %s", e)
             raise HTTPException(
-                status_code=500, detail=_("Error retrieving Grafana URL: %s") % str(e)
+                status_code=500, detail=_("Error retrieving Grafana URL")
             ) from e
 
         if not grafana_url:

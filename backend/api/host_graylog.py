@@ -93,15 +93,13 @@ def get_host_graylog_attachment(
         logger.exception("Invalid host ID format for %s: %s", sanitize_log(host_id), e)
         raise HTTPException(status_code=400, detail=_("Invalid host ID format")) from e
     except Exception as e:
+        # The cause stays in the server log; the browser gets a fixed message.
         logger.exception(
-            "Error fetching Graylog attachment for host %s: %s",
-            sanitize_log(host_id),
-            e,
-            exc_info=True,
+            "Error fetching Graylog attachment for host %s", sanitize_log(host_id)
         )
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to fetch Graylog attachment status: {str(e)}",
+            detail=_("Failed to fetch Graylog attachment status"),
         ) from e
 
 

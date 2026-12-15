@@ -298,7 +298,7 @@ async def handle_package_updates_update(  # NOSONAR
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to store updates: %s") % str(e),
+            "message": _("Failed to store updates"),
             "data": {},
         }
 
@@ -413,7 +413,7 @@ def handle_package_collection(db: Session, connection, message_data: dict):
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process package collection result: %s") % str(e),
+            "message": _("Failed to process package collection result"),
             "data": {},
         }
 
@@ -507,8 +507,7 @@ async def handle_third_party_repository_update(
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process third-party repository update: %s")
-            % str(e),
+            "message": _("Failed to process third-party repository update"),
             "data": {},
         }
 
@@ -590,7 +589,7 @@ async def handle_antivirus_status_update(db: Session, connection, message_data: 
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process antivirus status update: %s") % str(e),
+            "message": _("Failed to process antivirus status update"),
             "data": {},
         }
 
@@ -691,7 +690,7 @@ async def handle_firewall_status_update(db: Session, connection, message_data: d
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process firewall status update: %s") % str(e),
+            "message": _("Failed to process firewall status update"),
             "data": {},
         }
 
@@ -777,7 +776,7 @@ async def handle_graylog_status_update(db: Session, connection, message_data: di
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process Graylog status update: %s") % str(e),
+            "message": _("Failed to process Graylog status update"),
             "data": {},
         }
 
@@ -867,6 +866,6 @@ async def handle_installation_complete(  # NOSONAR  # awaited by router
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to record installation completion: %s") % str(e),
+            "message": _("Failed to record installation completion"),
             "data": {},
         }

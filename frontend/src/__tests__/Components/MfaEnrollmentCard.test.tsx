@@ -102,7 +102,8 @@ describe("MfaEnrollmentCard", () => {
     expect(
       await screen.findByText("Set up Two-Factor Authentication"),
     ).toBeInTheDocument();
-    expect(enrollStart).toHaveBeenCalled();
+    // A first enrollment asks for no password.
+    expect(enrollStart).toHaveBeenCalledWith();
   });
 
   test("the setup step shows a QR code of the URI and the key to type instead", async () => {
@@ -239,5 +240,64 @@ describe("MfaEnrollmentCard", () => {
         "Could not regenerate codes -- check your TOTP code.",
       ),
     ).toBeInTheDocument();
+  });
+
+  describe("setting up a new authenticator", () => {
+    const openDialog = async () => {
+      vi.mocked(getMfaStatus).mockResolvedValue(ENROLLED);
+      render(<MfaEnrollmentCard />);
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Set up a new authenticator" }),
+      );
+      return screen.findByLabelText(/^Password/);
+    };
+
+    test("cannot continue without the password", async () => {
+      await openDialog();
+      expect(screen.getByText("Set up a new authenticator?")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+      expect(enrollStart).not.toHaveBeenCalled();
+    });
+
+    test("a wrong password is reported and the old setup stays", async () => {
+      vi.mocked(enrollStart).mockRejectedValue(new Error("401"));
+      fireEvent.change(await openDialog(), { target: { value: "wrong" } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await waitFor(() => expect(enrollStart).toHaveBeenCalledWith("wrong"));
+      expect(
+        await screen.findByText("Could not start setup -- check your password."),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("Set up Two-Factor Authentication"),
+      ).not.toBeInTheDocument();
+    });
+
+    test("the right password starts setup and confirms with it", async () => {
+      fireEvent.change(await openDialog(), { target: { value: "hunter2" } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await waitFor(() => expect(enrollStart).toHaveBeenCalledWith("hunter2"));
+      expect(
+        await screen.findByText("Set up Two-Factor Authentication"),
+      ).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText(/^Code from authenticator/), {
+        target: { value: " 123456 " },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Verify & Enroll" }));
+      await waitFor(() =>
+        expect(enrollComplete).toHaveBeenCalledWith("123456", "hunter2"),
+      );
+      expect(await screen.findByText("Save your backup codes")).toBeInTheDocument();
+    });
+
+    test("cancelling forgets the password", async () => {
+      fireEvent.change(await openDialog(), { target: { value: "hunter2" } });
+      fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+      await screen.findByText("Set up Two-Factor Authentication");
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Set up a new authenticator" }),
+      );
+      expect(await screen.findByLabelText(/^Password/)).toHaveValue("");
+    });
   });
 });

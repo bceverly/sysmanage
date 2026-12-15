@@ -107,7 +107,7 @@ def drift_compute(
     reach.refuse_if_blocked(db, host)  # the host reads its repository
     if jobs.escrow_keyed(policy):
         # Both indexes are sealed to a key only the operator holds (25.9).
-        raise HTTPException(status_code=409, detail=ESCROW_ONLY)
+        raise HTTPException(status_code=409, detail=_(ESCROW_ONLY))
     if "diff" not in jobs.abilities(policy):
         raise HTTPException(
             status_code=409,

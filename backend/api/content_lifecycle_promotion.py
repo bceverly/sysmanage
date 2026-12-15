@@ -33,6 +33,7 @@ from backend.api.content_lifecycle import (
     _host_fqdn,
     _resolve_cv_serving_host,
 )
+from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -445,13 +446,19 @@ def _build_repoint_plan(
         mirror_url = f"{env_url}/{mirror.name}"
         try:
             sub = builder(repo_engine, mirror, mirror_url)
-        except Exception as exc:  # pylint: disable=broad-exception-caught
-            # Missing suite/repoid etc. -- surface which mirror, not a 500.
-            # Named placeholders so translators can reorder (gettext-friendly).
+        except engine_errors(repo_engine, "MirrorConfigError") as exc:
+            # Missing suite/repoid etc. -- the engine's own words, written for
+            # the operator: surface which mirror, not a 500.
             raise HTTPException(
                 status_code=400,
                 detail=_("Cannot repoint mirror '%(name)s': %(err)s")
                 % {"name": mirror.name, "err": exc},
+            ) from exc
+        except Exception as exc:  # pylint: disable=broad-exception-caught
+            logger.exception("Cannot repoint mirror %s", mirror.name)
+            raise HTTPException(
+                status_code=500,
+                detail=_("Cannot repoint mirror '%(name)s'") % {"name": mirror.name},
             ) from exc
         files.extend(sub.get("files", []))
         commands.extend(sub.get("commands", []))

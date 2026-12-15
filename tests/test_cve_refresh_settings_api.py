@@ -552,10 +552,13 @@ class TestTriggerRefresh:
             db, service=_Service(refresh_from_source=_refresh_one)
         )
         # Without this the run looks clean and the operator never learns NVD
-        # has been failing for weeks.
+        # has been failing for weeks.  The cause itself goes to the server
+        # log, never into the response (it can be a database error).
         assert len(out.errors) == 1
         assert "nvd" in out.errors[0]
-        assert "429 rate limited" in out.errors[0]
+        assert "server log" in out.errors[0]
+        assert "429 rate limited" not in out.errors[0]
+        assert "429 rate limited" not in str(out.sources["nvd"])
 
     @pytest.mark.asyncio
     async def test_an_unknown_source_is_a_400(self):
@@ -586,7 +589,9 @@ class TestTriggerRefresh:
                 db, source="nvd", service=_Service(refresh_from_source=_boom)
             )
         assert exc.value.status_code == 500
-        assert "feed unreachable" in exc.value.detail
+        # The feed's own words (a URL, a network error) stay in the server log.
+        assert exc.value.detail == "CVE refresh failed; see the server log for details"
+        assert "feed unreachable" not in exc.value.detail
 
     @pytest.mark.asyncio
     async def test_an_unexpected_failure_is_a_500(self):

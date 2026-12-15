@@ -235,7 +235,7 @@ def list_audit_logs(
     except Exception as e:
         logger.exception("Error listing audit logs: %s", e)
         raise HTTPException(
-            status_code=500, detail=_("Failed to retrieve audit logs: %s") % str(e)
+            status_code=500, detail=_("Failed to retrieve audit logs")
         ) from e
 
 
@@ -561,7 +561,7 @@ def get_audit_log_entry(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve audit log entry: %s") % str(e),
+            detail=_("Failed to retrieve audit log entry"),
         ) from e
 
 

@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
+from backend.services import user_language
 from backend.services.backup_keys_read import key_references
 
 logger = logging.getLogger(__name__)
@@ -273,6 +274,20 @@ def _backup_managers(db: Session) -> List[str]:
     return sorted(found)
 
 
+def _rotation_reminder(rotated: int):
+    """``(subject, body)`` of the rotation reminder, in the current language."""
+    subject = _("Backup keys rotated: make a new break-glass export")
+    body = _(
+        "SysManage rotated %(count)d backup encryption key(s) on schedule. "
+        "A break-glass export made before this rotation does not hold the "
+        "new keys, and backups taken from now on need them.\n\n"
+        "Open Backups, then a host's Encryption panel, and use "
+        '"Break-glass key export" to make a new export. Keep it offline, '
+        "and destroy the old one."
+    ) % {"count": rotated}
+    return subject, body
+
+
 def remind_after_rotation(
     db: Session, rotated: int, tenant_id: Optional[str] = None
 ) -> bool:
@@ -295,16 +310,14 @@ def remind_after_rotation(
         recipients = _backup_managers(db)
         if not recipients:
             return False
-        subject = _("Backup keys rotated: make a new break-glass export")
-        body = _(
-            "SysManage rotated %(count)d backup encryption key(s) on schedule. "
-            "A break-glass export made before this rotation does not hold the "
-            "new keys, and backups taken from now on need them.\n\n"
-            "Open Backups, then a host's Encryption panel, and use "
-            '"Break-glass key export" to make a new export. Keep it offline, '
-            "and destroy the old one."
-        ) % {"count": rotated}
-        sent = email_service.send_email(recipients, subject, body, tenant_id=tenant_id)
+        sent = user_language.send_in_their_languages(
+            db,
+            recipients,
+            lambda: _rotation_reminder(rotated),
+            lambda to, subject, body: email_service.send_email(
+                to, subject, body, tenant_id=tenant_id
+            ),
+        )
         AuditService.log(
             db=db,
             action_type=ActionType.UPDATE,

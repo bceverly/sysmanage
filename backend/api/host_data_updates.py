@@ -217,7 +217,7 @@ def request_hardware_update_bulk(host_ids: list[str]):
 
             if not host:
                 results.append(
-                    {"host_id": host_id, "success": False, "error": "Host not found"}
+                    {"host_id": host_id, "success": False, "error": _("Host not found")}
                 )
                 continue
 
@@ -226,7 +226,7 @@ def request_hardware_update_bulk(host_ids: list[str]):
                     {
                         "host_id": host_id,
                         "success": False,
-                        "error": "Host is not approved",
+                        "error": _("Host is not approved"),
                     }
                 )
                 continue
@@ -249,7 +249,7 @@ def request_hardware_update_bulk(host_ids: list[str]):
                 {
                     "host_id": host_id,
                     "success": True,
-                    "message": "Hardware update requested",
+                    "message": _("Hardware update requested"),
                 }
             )
 

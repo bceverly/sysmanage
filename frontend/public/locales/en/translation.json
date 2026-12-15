@@ -2289,6 +2289,9 @@
     "loggingIn": "Logging in...",
     "mfaCancel": "Cancel and sign in again",
     "mfaCode": "Verification code",
+    "mfaEmailCode": "Email me a code instead",
+    "mfaEmailSent": "We sent a code to your email address. It expires in 10 minutes.",
+    "mfaEmailFailed": "The code could not be sent. Try again in a minute.",
     "mfaError": "Verification failed. Please try again.",
     "mfaExpired": "Challenge expired -- please log in again.",
     "mfaInvalidCode": "Invalid code. Try again or use a backup code.",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "Verify & Enroll",
     "enrollScan": "1. Scan this QR code with your authenticator app.",
     "enrollManual": "Can't scan it? Enter this key in the app instead:",
-    "qrLabel": "QR code for your authenticator app"
+    "qrLabel": "QR code for your authenticator app",
+    "reenroll": "Set up a new authenticator",
+    "reenrollTitle": "Set up a new authenticator?",
+    "reenrollWarning": "Confirm with your account password. Your current authenticator and backup codes keep working until you confirm a code from the new one.",
+    "reenrollConfirm": "Continue",
+    "reenrollError": "Could not start setup -- check your password."
   },
   "migrationCompat": {
     "currently": "currently at",

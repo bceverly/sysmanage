@@ -14,6 +14,8 @@ import asyncio
 import concurrent.futures
 from typing import Any, Coroutine
 
+from backend.i18n import with_request_language
+
 
 def run_to_completion(coroutine: Coroutine[Any, Any, Any]) -> Any:
     """Run ``coroutine`` to completion on an event loop of its own.
@@ -30,4 +32,5 @@ def run_to_completion(coroutine: Coroutine[Any, Any, Any]) -> Any:
     except RuntimeError:
         return asyncio.run(coroutine)
     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-        return pool.submit(asyncio.run, coroutine).result()
+        # The worker thread gets the caller's language, nothing else.
+        return pool.submit(with_request_language(asyncio.run), coroutine).result()

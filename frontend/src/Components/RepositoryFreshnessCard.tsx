@@ -25,7 +25,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { appLocale } from '../utils/locale';
+import { appLocale, languageHeaders } from '../utils/locale';
 
 interface FreshnessResponse {
   last_ingest_at: string | null;
@@ -69,7 +69,7 @@ const RepositoryFreshnessCard: React.FC = () => {
     let cancelled = false;
     const token = localStorage.getItem('bearer_token');
     fetch('/api/v1/airgap/repository/freshness', {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: { ...languageHeaders(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     })
       .then((r) => {
         if (!r.ok) {

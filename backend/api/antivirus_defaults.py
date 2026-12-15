@@ -104,7 +104,7 @@ def get_antivirus_defaults(
         logger.exception("Error getting antivirus defaults: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve antivirus defaults: %s") % str(e),
+            detail=_("Failed to retrieve antivirus defaults"),
         ) from e
 
 
@@ -180,7 +180,7 @@ def get_antivirus_default_for_os(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve antivirus default: %s") % str(e),
+            detail=_("Failed to retrieve antivirus default"),
         ) from e
 
 
@@ -274,13 +274,11 @@ def update_antivirus_defaults(  # NOSONAR
 
         return updated_defaults
 
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Error updating antivirus defaults: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to update antivirus defaults: %s") % str(e),
+            detail=_("Failed to update antivirus defaults"),
         ) from e
 
 
@@ -343,5 +341,5 @@ def delete_antivirus_default(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to delete antivirus default: %s") % str(e),
+            detail=_("Failed to delete antivirus default"),
         ) from e

@@ -361,10 +361,11 @@ def _authenticate_db_user(  # NOSONAR
             user_agent,
             error_msg="MFA challenge issued",
         )
-        login_security.record_successful_login(
-            str(login_data.userid), client_ip, user_agent
-        )
-        login_security.reset_failed_login_attempts(user, session)
+        # The failed-attempt counters (per IP and per account) are NOT
+        # reset here: the login is not done until the second factor
+        # clears, and resetting them would let someone who knows the
+        # password guess codes forever by logging in again between
+        # guesses.  /api/auth/mfa/verify resets them on success.
         session.commit()
         return {
             "mfa_required": True,

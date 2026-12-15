@@ -29,12 +29,14 @@ from backend.api.backups import (
     save_policy,
 )
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.i18n import _
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import backup_escrow
 from backend.services import backup_server
 from backend.services import backup_views as views
 from backend.services.audit_service import EntityType
+from backend.services.backup_server import NO_ESCROW_KEY
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
@@ -73,7 +75,7 @@ def put_server_policy(
     if engine is not None and target is not None and not target.escrow_fingerprint:
         # Pro+: never an unencrypted server backup, and never one keyed from
         # the OpenBAO it holds a copy of.
-        raise HTTPException(status_code=409, detail=backup_server.NO_ESCROW_KEY)
+        raise HTTPException(status_code=409, detail=_(NO_ESCROW_KEY))
     moved = []
 
     def mark(policy) -> None:

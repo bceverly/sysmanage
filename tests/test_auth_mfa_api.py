@@ -10,7 +10,8 @@ invisible from the outside if it breaks:
 * ``/mfa/email/request`` must answer IDENTICALLY whether the userid exists,
   is inactive, or has no MFA enrolled.  Any divergence -- status code, body,
   even a different message -- turns the endpoint into an oracle for which
-  accounts exist and which have a second factor.
+  accounts exist and which have a second factor.  (Its rate limits are in
+  tests/test_auth_mfa_limits.py.)
 * ``disable`` requires the account password and ``regenerate`` requires a live
   TOTP code, specifically so a STOLEN SESSION cannot quietly remove the second
   factor or swap the backup codes the real user wrote down.  A regression
@@ -23,16 +24,18 @@ invisible from the outside if it breaks:
 answers -- no real TOTP maths, no real crypto.
 """
 
+import time
 import uuid
 from datetime import datetime
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 from argon2.exceptions import VerifyMismatchError
 from fastapi import HTTPException, Response
 
 from backend.api import auth_mfa as mfa
+from backend.security.mfa_pending_guard import mfa_pending_guard
 from backend.security.roles import SecurityRoles
 
 MOD = "backend.api.auth_mfa"
@@ -70,6 +73,9 @@ class _FakeSession:
     def commit(self):
         self.commits += 1
 
+    def rollback(self):
+        self.rollbacks = getattr(self, "rollbacks", 0) + 1
+
     def refresh(self, _row):
         pass
 
@@ -91,6 +97,9 @@ def _enrollment(**overrides):
         enrolled_at=datetime(2026, 1, 1),
         last_used_at=datetime(2026, 2, 1),
         last_used_method="totp",
+        last_totp_step=123,
+        pending_totp_secret_encrypted=None,
+        confirmed_at=datetime(2026, 1, 1),
         remaining_backup_codes=lambda: 2,
     )
     for key, value in overrides.items():
@@ -128,6 +137,7 @@ class _Service:
             "decrypt_secret": lambda b: "SECRET123",
             "provisioning_uri": lambda s, u, st: f"otpauth://totp/{u}?secret={s}",
             "verify_totp": lambda secret, code, settings: code == "123456",
+            "verify_and_claim_totp": lambda db, enr, code, st: code == "123456",
             "generate_backup_codes": lambda n: [f"code-{i}" for i in range(n)],
             "hash_backup_codes": lambda codes: [f"h({c})" for c in codes],
             "verify_user_code": lambda db, uid, code: (code == "123456", "totp"),
@@ -142,6 +152,13 @@ class _Service:
             for name, fn in self.defaults.items()
         ]
         self._patches.append(patch(f"{MOD}.AuditService.log", side_effect=self._audit))
+        # The lockout bookkeeping is faked too; tests/test_auth_mfa_limits.py
+        # covers what the routes do with it.
+        self.security = MagicMock()
+        self.security.validate_login_attempt.return_value = (True, "")
+        self.security.is_user_account_locked.return_value = False
+        self.security.record_failed_login_for_user.return_value = False
+        self._patches.append(patch(f"{MOD}.login_security", self.security))
         self.audits = []
         for p in self._patches:
             p.start()
@@ -161,7 +178,7 @@ class TestEnrollStart:
     async def test_a_first_enrollment_creates_the_row(self):
         db = _FakeSession(User=[_user()])
         with _Service():
-            out = mfa.enroll_start(db=db, current_user="admin@invalid")
+            out = mfa.enroll_start(_http_request(), db=db, current_user="admin@invalid")
         assert out.secret == "SECRET123"
         assert out.provisioning_uri.startswith("otpauth://totp/admin@invalid")
         assert out.issuer == "SysManage"
@@ -171,11 +188,13 @@ class TestEnrollStart:
         assert db.added[0].backup_codes_hashed == []
 
     @pytest.mark.asyncio
-    async def test_re_enrolling_wipes_the_old_secret_and_codes(self):
-        enrollment = _enrollment()
+    async def test_restarting_an_unconfirmed_enrollment_wipes_it(self):
+        # Never confirmed with a code: nothing to protect, so no password
+        # (confirmed enrollments: tests/test_auth_mfa_reenroll.py).
+        enrollment = _enrollment(confirmed_at=None)
         db = _FakeSession(User=[_user()])
         with _Service(enrollment=enrollment):
-            mfa.enroll_start(db=db, current_user="admin@invalid")
+            mfa.enroll_start(_http_request(), db=db, current_user="admin@invalid")
         assert db.added == []
         assert enrollment.totp_secret_encrypted != b"enc"
         # The old backup codes belong to the old secret; leaving them live
@@ -183,12 +202,17 @@ class TestEnrollStart:
         assert enrollment.backup_codes_hashed == []
         assert enrollment.last_used_at is None
         assert enrollment.last_used_method is None
+        # A new secret starts a new code sequence: the replay marker of the
+        # old one must not block the first code of the new one.
+        assert enrollment.last_totp_step is None
 
     @pytest.mark.asyncio
     async def test_an_unknown_user_is_a_404(self):
         with _Service():
             with pytest.raises(HTTPException) as exc:
-                mfa.enroll_start(db=_FakeSession(), current_user="ghost")
+                mfa.enroll_start(
+                    _http_request(), db=_FakeSession(), current_user="ghost"
+                )
         assert exc.value.status_code == 404
 
 
@@ -198,6 +222,7 @@ class TestEnrollComplete:
         with _Service(enrollment=enrollment, **svc_kwargs):
             out = mfa.enroll_complete(
                 mfa.EnrollCompleteRequest(code=code),
+                _http_request(),
                 db=db,
                 current_user="admin@invalid",
             )
@@ -205,8 +230,8 @@ class TestEnrollComplete:
 
     @pytest.mark.asyncio
     async def test_a_correct_first_code_issues_backup_codes(self):
-        enrollment = _enrollment(backup_codes_hashed=[])
-        out, db = await self._complete("123456", enrollment)
+        enrollment = _enrollment(backup_codes_hashed=[], confirmed_at=None)
+        out, _ = await self._complete("123456", enrollment)
         assert len(out.backup_codes) == 10
         assert out.backup_codes[0] == "code-0"
         # Plaintext goes out ONCE; the row keeps only hashes.
@@ -215,7 +240,7 @@ class TestEnrollComplete:
 
     @pytest.mark.asyncio
     async def test_a_wrong_code_is_rejected_and_audited_as_a_failure(self):
-        enrollment = _enrollment(backup_codes_hashed=[])
+        enrollment = _enrollment(backup_codes_hashed=[], confirmed_at=None)
         with pytest.raises(HTTPException) as exc:
             await self._complete("000000", enrollment)
         assert exc.value.status_code == 400
@@ -235,11 +260,29 @@ class TestEnrollComplete:
 
     @pytest.mark.asyncio
     async def test_a_zero_backup_code_policy_issues_none(self):
-        enrollment = _enrollment(backup_codes_hashed=[])
+        enrollment = _enrollment(backup_codes_hashed=[], confirmed_at=None)
         out, _ = await self._complete(
             "123456", enrollment, settings=_settings(backup_code_count=0)
         )
         assert out.backup_codes == []
+
+
+def _pending(jti="jti-1"):
+    """A decoded pending token, as auth_handler signs it."""
+    return {"user_id": "admin@invalid", "jti": jti, "expires": time.time() + 300}
+
+
+def _http_request():
+    return SimpleNamespace(
+        client=SimpleNamespace(host="10.0.0.9"), headers={"user-agent": "pytest"}
+    )
+
+
+@pytest.fixture(autouse=True)
+def _fresh_pending_guard():
+    mfa_pending_guard.reset()
+    yield
+    mfa_pending_guard.reset()
 
 
 class TestMfaVerify:
@@ -249,7 +292,7 @@ class TestMfaVerify:
         response = response if response is not None else Response()
         with _Service(**svc_kwargs) as svc:
             with patch(f"{MOD}.decode_mfa_pending_token") as decode:
-                decode.return_value = {"user_id": "admin@invalid"} if token else None
+                decode.return_value = _pending() if token else None
                 with patch(f"{MOD}.sign_jwt", return_value="jwt-token"):
                     with patch(
                         "backend.api.auth._default_tenant_id_for_user",
@@ -258,6 +301,7 @@ class TestMfaVerify:
                         out = mfa.mfa_verify(
                             mfa.VerifyRequest(pending_token=token or "x", code=code),
                             response,
+                            _http_request(),
                             db=db,
                         )
         return out, svc
@@ -289,10 +333,7 @@ class TestMfaVerify:
     async def test_the_minted_token_carries_the_users_default_tenant(self):
         db = _FakeSession(User=[_user()])
         with _Service():
-            with patch(
-                f"{MOD}.decode_mfa_pending_token",
-                return_value={"user_id": "admin@invalid"},
-            ):
+            with patch(f"{MOD}.decode_mfa_pending_token", return_value=_pending()):
                 with patch(f"{MOD}.sign_jwt", return_value="jwt") as sign:
                     with patch(
                         "backend.api.auth._default_tenant_id_for_user",
@@ -301,6 +342,7 @@ class TestMfaVerify:
                         mfa.mfa_verify(
                             mfa.VerifyRequest(pending_token="p", code="123456"),
                             Response(),
+                            _http_request(),
                             db=db,
                         )
         # Skipping this drops an MFA user into the bootstrap tenant, where
@@ -342,16 +384,14 @@ class TestMfaVerify:
 
 
 class TestMfaEmailRequest:
-    async def _request(self, db, token=True, **svc_kwargs):
+    async def _request(self, db, token=True, jti="jti-1", **svc_kwargs):
         service = _Service(**svc_kwargs)
         with service:
             with patch(f"{MOD}.decode_mfa_pending_token") as decode:
-                decode.return_value = {"user_id": "admin@invalid"} if token else None
+                decode.return_value = _pending(jti) if token else None
                 out = mfa.mfa_email_request(
                     mfa.EmailRequestRequest(pending_token="p"),
-                    fastapi_request=SimpleNamespace(
-                        client=SimpleNamespace(host="10.0.0.9")
-                    ),
+                    fastapi_request=_http_request(),
                     db=db,
                 )
         return out, service
@@ -359,7 +399,7 @@ class TestMfaEmailRequest:
     @pytest.mark.asyncio
     async def test_an_enrolled_user_is_sent_a_code(self):
         db = _FakeSession(User=[_user()])
-        out, svc = await self._request(db, enrollment=_enrollment())
+        out, _ = await self._request(db, enrollment=_enrollment())
         assert out["sent"] is True
         assert db.commits == 1
 
@@ -373,7 +413,35 @@ class TestMfaEmailRequest:
             request_email_otp=lambda db_, **kw: captured.update(kw) or True,
         )
         assert captured["ip_address"] == "10.0.0.9"
+        # The account's own address, never one the caller supplies.
         assert captured["user_email"] == "admin@invalid"
+
+    @pytest.mark.asyncio
+    async def test_the_page_language_is_passed_to_the_email(self):
+        captured = {}
+        db = _FakeSession(User=[_user()])
+        with _Service(
+            enrollment=_enrollment(),
+            request_email_otp=lambda db_, **kw: captured.update(kw) or True,
+        ):
+            with patch(f"{MOD}.decode_mfa_pending_token", return_value=_pending()):
+                mfa.mfa_email_request(
+                    mfa.EmailRequestRequest(pending_token="p", language="de"),
+                    fastapi_request=_http_request(),
+                    db=db,
+                )
+        assert captured["language"] == "de"
+
+    @pytest.mark.asyncio
+    async def test_a_request_without_a_language_leaves_it_to_the_server(self):
+        captured = {}
+        db = _FakeSession(User=[_user()])
+        await self._request(
+            db,
+            enrollment=_enrollment(),
+            request_email_otp=lambda db_, **kw: captured.update(kw) or True,
+        )
+        assert captured["language"] is None
 
     @pytest.mark.asyncio
     async def test_a_clientless_request_still_works(self):
@@ -383,13 +451,10 @@ class TestMfaEmailRequest:
             enrollment=_enrollment(),
             request_email_otp=lambda db_, **kw: captured.update(kw) or True,
         ):
-            with patch(
-                f"{MOD}.decode_mfa_pending_token",
-                return_value={"user_id": "admin@invalid"},
-            ):
+            with patch(f"{MOD}.decode_mfa_pending_token", return_value=_pending()):
                 out = mfa.mfa_email_request(
                     mfa.EmailRequestRequest(pending_token="p"),
-                    fastapi_request=SimpleNamespace(client=None),
+                    fastapi_request=SimpleNamespace(client=None, headers={}),
                     db=db,
                 )
         assert out["sent"] is True
@@ -401,9 +466,9 @@ class TestMfaEmailRequest:
         ["enrolled", "not-enrolled", "inactive", "unknown-user"],
     )
     async def test_every_case_produces_a_byte_identical_response(self, case):
-        # This is the anti-enumeration property.  Any difference between
-        # these four -- body, message, even ordering -- tells an attacker
-        # which userids exist and which have a second factor.
+        # A pending token is only minted for an enrolled user, so the
+        # other three cases mean the account changed after the password
+        # step; they still get the same envelope as a sent code.
         setups = {
             "enrolled": (_FakeSession(User=[_user()]), _enrollment()),
             "not-enrolled": (_FakeSession(User=[_user()]), None),
@@ -421,15 +486,21 @@ class TestMfaEmailRequest:
         }
 
     @pytest.mark.asyncio
-    async def test_a_failed_send_is_still_reported_as_sent(self):
+    async def test_a_failed_send_is_a_503_the_login_page_can_show(self):
+        # The caller already proved the password of an enrolled account,
+        # so saying email is unavailable reveals nothing new -- and the
+        # user needs to know to use the app or a backup code instead.
         db = _FakeSession(User=[_user()])
-        out, _ = await self._request(
-            db,
-            enrollment=_enrollment(),
-            request_email_otp=lambda db_, **kw: False,
-        )
-        # A "we couldn't send that" reply would confirm the address exists.
-        assert out["sent"] is True
+        with pytest.raises(HTTPException) as exc:
+            await self._request(
+                db,
+                enrollment=_enrollment(),
+                request_email_otp=lambda db_, **kw: False,
+            )
+        assert exc.value.status_code == 503
+        assert "could not be sent by email" in exc.value.detail
+        # The attempt is still audited and committed.
+        assert db.commits == 1
 
     @pytest.mark.asyncio
     async def test_an_expired_pending_token_is_a_401(self):
@@ -459,6 +530,7 @@ class TestMfaDisable:
             with patch(f"{MOD}.argon2_hasher", SimpleNamespace(verify=verify)):
                 out = mfa.mfa_disable(
                     mfa.DisableRequest(password="pw"),
+                    _http_request(),
                     db=db,
                     current_user="admin@invalid",
                 )

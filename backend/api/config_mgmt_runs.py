@@ -157,7 +157,7 @@ def get_config_profile_run(
     try:
         run_uuid = uuid.UUID(run_id)
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail="Invalid run ID format") from exc
+        raise HTTPException(status_code=400, detail=_("Invalid run ID format")) from exc
 
     run = (
         db_session.query(models.ConfigProfileRun)
@@ -165,7 +165,7 @@ def get_config_profile_run(
         .first()
     )
     if not run:
-        raise HTTPException(status_code=404, detail="Configuration run not found")
+        raise HTTPException(status_code=404, detail=_("Configuration run not found"))
 
     tasks: List[Dict[str, Any]] = []
     if run.task_detail:

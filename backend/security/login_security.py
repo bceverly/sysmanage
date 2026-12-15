@@ -16,6 +16,9 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple
 
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import NoInspectionAvailable
+
 from backend.config.config import (
     get_account_lockout_duration,
     get_config,
@@ -174,27 +177,68 @@ class LoginSecurityValidator:
         if not self.failed_attempts[key]:
             del self.failed_attempts[key]
 
+    @staticmethod
+    def _lock_expired(user: User) -> bool:
+        """True when ``user`` was locked and the lockout duration is over.
+
+        ``locked_at`` is stored naive (UTC); it is compared as UTC so a
+        naive value from the database and an aware one both work.
+        """
+        if not user.locked_at:
+            return False
+        locked_at = user.locked_at
+        if locked_at.tzinfo is None:
+            locked_at = locked_at.replace(tzinfo=timezone.utc)
+        unlock_time = locked_at + timedelta(minutes=get_account_lockout_duration())
+        return datetime.now(timezone.utc) >= unlock_time
+
     def is_user_account_locked(self, user: User) -> bool:
         """Check if user account is currently locked."""
         if not user.is_locked:
             return False
+        return not self._lock_expired(user)
 
-        # Check if lockout has expired
-        if user.locked_at:
-            lockout_duration = get_account_lockout_duration()
-            unlock_time = user.locked_at + timedelta(minutes=lockout_duration)
-            if datetime.now(timezone.utc) >= unlock_time:
-                return False
+    @staticmethod
+    def _increment_failed_attempts(user: User, db_session) -> None:
+        """Add one to ``user.failed_login_attempts``.
 
-        return True
+        For a user loaded from the database this is one atomic
+        ``SET failed_login_attempts = failed_login_attempts + 1``, so
+        wrong passwords or codes fired in parallel (or at different
+        server workers) cannot overwrite each other's count; the attribute
+        is then reloaded with the database value.
+        """
+        try:
+            persistent = sa_inspect(user).persistent
+        except NoInspectionAvailable:
+            persistent = False
+        if not persistent:
+            user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
+            return
+        # Write pending changes to the row first (a reset from an expired
+        # lockout): the refresh below would otherwise discard them.
+        db_session.flush()
+        db_session.query(User).filter(User.id == user.id).update(
+            {User.failed_login_attempts: User.failed_login_attempts + 1},
+            synchronize_session=False,
+        )
+        db_session.refresh(user, attribute_names=["failed_login_attempts"])
 
     def record_failed_login_for_user(self, user: User, db_session) -> bool:
         """
         Record failed login attempt for user and lock account if needed.
         Returns True if account was locked.
+
+        A lockout that has run out starts a fresh count: without this the
+        counter stayed above the limit with ``is_locked`` still set, so
+        the account was never locked again, however many guesses followed.
         """
         max_attempts = get_max_failed_logins()
-        user.failed_login_attempts += 1
+        if user.is_locked and self._lock_expired(user):
+            user.is_locked = False
+            user.locked_at = None
+            user.failed_login_attempts = 0
+        self._increment_failed_attempts(user, db_session)
 
         if user.failed_login_attempts >= max_attempts and not user.is_locked:
             user.is_locked = True

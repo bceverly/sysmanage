@@ -6,6 +6,7 @@
 This module manages the JWT aut mechanism used by the backend.
 """
 
+import secrets
 import time
 from typing import Optional
 
@@ -93,11 +94,16 @@ _MFA_PENDING_TTL_SECONDS = 5 * 60
 def sign_mfa_pending_token(user_id: str) -> str:
     """Sign a short-lived token that authorises ``/api/auth/mfa/verify``
     only -- i.e. proof that the password check just succeeded but the
-    second factor still has to clear."""
+    second factor still has to clear.
+
+    The random ``jti`` identifies this one challenge, so the verify
+    endpoint can cap the guesses made with it and refuse it once it has
+    succeeded (``backend.security.mfa_pending_guard``)."""
     payload = {
         "user_id": user_id,
         "expires": time.time() + _MFA_PENDING_TTL_SECONDS,
         "mfa_pending": True,
+        "jti": secrets.token_urlsafe(16),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 

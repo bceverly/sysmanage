@@ -91,14 +91,13 @@ def import_trusted_collector(payload: ImportTrustedCollector):
             payload.name, payload.public_key_pem
         )
     except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=_("Invalid public key: %s") % str(exc),
-        ) from exc
+        # The cryptography library's words, not ours: logged, not returned.
+        logger.warning("Rejected trusted-collector key: %s", exc)
+        raise HTTPException(status_code=400, detail=_("Invalid public key")) from exc
     except OSError as exc:
+        logger.exception("Could not write the trusted-collector key to the keyring")
         raise HTTPException(
-            status_code=500,
-            detail=_("Could not write key to keyring: %s") % str(exc),
+            status_code=500, detail=_("Could not write key to keyring")
         ) from exc
     return TrustedCollector(**result)
 

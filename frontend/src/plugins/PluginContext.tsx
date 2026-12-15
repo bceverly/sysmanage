@@ -21,6 +21,7 @@ declare global {
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { pluginManager } from './PluginManager';
+import { languageHeaders } from '../utils/locale';
 import type {
     PluginNavItem,
     PluginRoute,
@@ -85,7 +86,7 @@ export const PluginProvider: React.FC<PluginProviderProps> = ({ children }) => {
             const baseURL = '';
 
             const response = await fetch(`${baseURL}/api/v1/plugins/bundles`, {
-                headers: { 'Authorization': `Bearer ${token}` },
+                headers: { ...languageHeaders(), 'Authorization': `Bearer ${token}` },
             });
 
             if (!response.ok) {
@@ -102,7 +103,7 @@ export const PluginProvider: React.FC<PluginProviderProps> = ({ children }) => {
             const scripts = await Promise.all(bundles.map(async bundleUrl => {
                 try {
                     const scriptResponse = await fetch(`${baseURL}${bundleUrl}`, {
-                        headers: { 'Authorization': `Bearer ${token}` },
+                        headers: { ...languageHeaders(), 'Authorization': `Bearer ${token}` },
                     });
                     return scriptResponse.ok ? await scriptResponse.text() : null;
                 } catch (err) {

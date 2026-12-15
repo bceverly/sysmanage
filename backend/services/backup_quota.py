@@ -32,7 +32,7 @@ both in the tenant's own database.  This module is the open-source side:
 
 import logging
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session, object_session
@@ -41,6 +41,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
 from backend.services import backup_pool_usage as pool_usage
+from backend.services import user_language
 
 logger = logging.getLogger(__name__)
 
@@ -325,7 +326,7 @@ def _announce(db: Session, row, state: Dict[str, Any], tenant_id) -> None:
         "Backup quota state %s -> %s: %s of %s bytes",
         row.notified_state or OK, current, row.used_bytes, row.quota_bytes,
     )  # fmt: skip
-    subject, body = _messages(state, _size(row.used_bytes), _size(row.quota_bytes))
+    used, quota = _size(row.used_bytes), _size(row.quota_bytes)
     # pylint: disable=import-outside-toplevel
     from backend.services.audit_service import (  # noqa: PLC0415
         ActionType,
@@ -342,10 +343,12 @@ def _announce(db: Session, row, state: Dict[str, Any], tenant_id) -> None:
                  "blocks_at": _iso(state.get("blocks_at"))},  # fmt: skip
         commit=False,
     )
-    _mail(db, subject, body, tenant_id)
+    _mail(db, lambda: _messages(state, used, quota), tenant_id)
 
 
-def _mail(db: Session, subject: str, body: str, tenant_id) -> None:
+def _mail(db: Session, compose: Callable[[], Tuple[str, str]], tenant_id) -> None:
+    """To the backup managers, each in their own language (``compose()``
+    gives ``(subject, body)`` in the language being written)."""
     try:
         # pylint: disable=import-outside-toplevel
         from backend.services.backup_escrow import (  # noqa: PLC0415
@@ -355,8 +358,13 @@ def _mail(db: Session, subject: str, body: str, tenant_id) -> None:
 
         if not email_service.is_enabled():
             return
-        recipients = _backup_managers(db)
-        if recipients:
-            email_service.send_email(recipients, subject, body, tenant_id=tenant_id)
+        user_language.send_in_their_languages(
+            db,
+            _backup_managers(db),
+            compose,
+            lambda to, subject, body: email_service.send_email(
+                to, subject, body, tenant_id=tenant_id
+            ),
+        )
     except Exception:  # pylint: disable=broad-except
         logger.exception("Backup quota e-mail not sent")

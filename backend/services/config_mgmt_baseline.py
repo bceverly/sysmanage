@@ -299,7 +299,7 @@ def compare_hosts(
     result for that would look like a clean comparison rather than a mistake.
     """
     if str(reference_host_id) == str(host_id):
-        raise BaselineError("a host cannot be compared against itself", status=400)
+        raise BaselineError(_("A host cannot be compared against itself"), status=400)
 
     wanted = resolve_categories(categories)
 

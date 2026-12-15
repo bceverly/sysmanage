@@ -14,7 +14,6 @@ fails any new migration that grants a role without the helper."""
 import os
 import re
 import tempfile
-import uuid
 from pathlib import Path
 
 import pytest
@@ -23,6 +22,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.persistence import models
 from backend.persistence.role_grants import grant_new_role_to_full_holders
+from tests.migration_rows import add_user
 from tests.test_machine_migration import _alembic, _grants
 
 _REPAIRED = ("Manage Time Sync", "Resync Host Clock", "Manage Hardware Health")
@@ -52,10 +52,7 @@ def db_path():
 
 
 def _user(session, userid, is_admin=False):
-    user = models.User(id=uuid.uuid4(), userid=userid, active=True, is_admin=is_admin)
-    session.add(user)
-    session.flush()
-    return user
+    return add_user(session, userid=userid, active=True, is_admin=is_admin)
 
 
 def _give(session, user, role_names):
@@ -87,7 +84,7 @@ def _roles_of(db_path, userid):
     engine = create_engine(f"sqlite:///{db_path}")
     try:
         with sessionmaker(bind=engine)() as session:
-            user = session.query(models.User).filter_by(userid=userid).one()
+            user = session.query(models.User.id).filter_by(userid=userid).one()
             return {
                 r.name
                 for r in session.query(models.SecurityRole)

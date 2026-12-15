@@ -170,7 +170,7 @@ def connect_opentelemetry_to_grafana(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to connect OpenTelemetry to Grafana: %s") % str(e),
+            detail=_("Failed to connect OpenTelemetry to Grafana"),
         ) from e
 
 
@@ -289,5 +289,5 @@ def disconnect_opentelemetry_from_grafana(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to disconnect OpenTelemetry from Grafana: %s") % str(e),
+            detail=_("Failed to disconnect OpenTelemetry from Grafana"),
         ) from e

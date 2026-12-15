@@ -20,10 +20,12 @@ Everything here is gated behind the Enterprise ``FIPS_MODE`` feature (defense in
 depth; the UI hides it when unlicensed).
 """
 
+import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.features import FeatureCode, ModuleCode
@@ -36,6 +38,8 @@ from backend.services.audit_service import ActionType, AuditService, EntityType,
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 queue_ops = QueueOperations()
@@ -96,8 +100,15 @@ def _change_fips(host_id: str, enable: bool, body, tenant_db, current_user):
             enable=enable,
             method=body.method,
         )
-    except Exception as exc:  # engine raises on unsupported OS / bad state
+    except engine_errors(engine, "ComplianceError") as exc:
+        # The engine's refusal (unsupported OS, already enabled...): its
+        # message is written for the operator.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Could not plan the FIPS change for host %s", host.id)
+        raise HTTPException(
+            status_code=500, detail=_("Could not plan the FIPS mode change")
+        ) from exc
 
     command_type = "fips_enable" if enable else "fips_disable"
     command_message = create_command_message(

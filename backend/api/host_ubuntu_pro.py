@@ -6,6 +6,8 @@
 Ubuntu Pro management endpoints for hosts.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import sessionmaker
@@ -22,6 +24,9 @@ from backend.websocket.queue_manager import (
     QueueDirection,
     server_queue_manager,
 )
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -108,10 +113,14 @@ def attach_ubuntu_pro(
         except HTTPException:
             raise
         except Exception as e:
+            logger.exception(
+                "Failed to request Ubuntu Pro attach (host_id=%s)",
+                sanitize_log(host_id),
+            )
             db_session.rollback()
             raise HTTPException(
                 status_code=500,
-                detail=_("Failed to request Ubuntu Pro attach: %s") % str(e),
+                detail=_("Failed to request Ubuntu Pro attach"),
             ) from e
 
 
@@ -169,10 +178,14 @@ def detach_ubuntu_pro(host_id: str, current_user=Depends(require_authenticated_u
         except HTTPException:
             raise
         except Exception as e:
+            logger.exception(
+                "Failed to request Ubuntu Pro detach (host_id=%s)",
+                sanitize_log(host_id),
+            )
             db_session.rollback()
             raise HTTPException(
                 status_code=500,
-                detail=_("Failed to request Ubuntu Pro detach: %s") % str(e),
+                detail=_("Failed to request Ubuntu Pro detach"),
             ) from e
 
 
@@ -227,10 +240,14 @@ def enable_ubuntu_pro_service(host_id: str, request: UbuntuProServiceRequest):
         except HTTPException:
             raise
         except Exception as e:
+            logger.exception(
+                "Failed to request Ubuntu Pro service enable (host_id=%s)",
+                sanitize_log(host_id),
+            )
             db_session.rollback()
             raise HTTPException(
                 status_code=500,
-                detail=_("Failed to request Ubuntu Pro service enable: %s") % str(e),
+                detail=_("Failed to request Ubuntu Pro service enable"),
             ) from e
 
 
@@ -285,8 +302,12 @@ def disable_ubuntu_pro_service(host_id: str, request: UbuntuProServiceRequest):
         except HTTPException:
             raise
         except Exception as e:
+            logger.exception(
+                "Failed to request Ubuntu Pro service disable (host_id=%s)",
+                sanitize_log(host_id),
+            )
             db_session.rollback()
             raise HTTPException(
                 status_code=500,
-                detail=_("Failed to request Ubuntu Pro service disable: %s") % str(e),
+                detail=_("Failed to request Ubuntu Pro service disable"),
             ) from e

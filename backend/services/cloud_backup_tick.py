@@ -41,7 +41,7 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import cloud_backup_jobs as cloud
-from backend.services import queue_clock
+from backend.services import queue_clock, user_language
 
 logger = logging.getLogger(__name__)
 
@@ -339,6 +339,22 @@ def _managers(db: Session) -> List[str]:
     return sorted({row[0] for row in holders + admins if row[0] and "@" in row[0]})
 
 
+def send_to_managers(db: Session, recipients, compose, tenant_id) -> bool:
+    """Mail ``recipients``, each in their own language (``compose()`` gives
+    ``(subject, body)`` in the language being written)."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services.email_service import email_service  # noqa: PLC0415
+
+    return user_language.send_in_their_languages(
+        db,
+        recipients,
+        compose,
+        lambda to, subject, body: email_service.send_email(
+            to, subject, body, tenant_id=tenant_id
+        ),
+    )
+
+
 def _email(db: Session, account: models.CloudBackupAccount) -> bool:
     """E-mail the warning when e-mail is configured; True when sent."""
     try:
@@ -353,19 +369,26 @@ def _email(db: Session, account: models.CloudBackupAccount) -> bool:
         recipients = _managers(db)
         if not recipients:
             return False
-        ends = expires_at(account)
-        subject = _("iCloud sign-in ends soon: sign in again")
-        body = _(
-            "The iCloud sign-in for %(account)s ends around %(date)s. After "
-            "that, SysManage cannot download its photos until someone signs "
-            "in again.\n\nOpen Backups, then Cloud backup, and press Connect "
-            "on this account. You will need the Apple ID's two-factor code."
-        ) % {"account": account.display_name, "date": ends.strftime("%Y-%m-%d")}
+        values = {
+            "account": account.display_name,
+            "date": expires_at(account).strftime("%Y-%m-%d"),
+        }
         tenant = get_active_tenant()
-        return bool(
-            email_service.send_email(
-                recipients, subject, body, tenant_id=str(tenant) if tenant else None
-            )
+        return send_to_managers(
+            db,
+            recipients,
+            lambda: (
+                _("iCloud sign-in ends soon: sign in again"),
+                _(
+                    "The iCloud sign-in for %(account)s ends around %(date)s. "
+                    "After that, SysManage cannot download its photos until "
+                    "someone signs in again.\n\nOpen Backups, then Cloud "
+                    "backup, and press Connect on this account. You will need "
+                    "the Apple ID's two-factor code."
+                )
+                % values,
+            ),
+            str(tenant) if tenant else None,
         )
     except Exception:  # pylint: disable=broad-except
         logger.exception("iCloud sign-in warning e-mail failed")

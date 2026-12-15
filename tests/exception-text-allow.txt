@@ -1,0 +1,72 @@
+# Exception text passed through to an API response on purpose.
+# Read by tests/test_no_exception_text_in_responses.py.
+# One site per line:  path | function | expression | reason
+# The expression is exactly what the scan prints for the site.
+
+# -- the agent's post-quantum channel: our own protocol refusals ------------
+# pq_channel / pq_poll raise ChannelError only with fixed English sentences of
+# their own ("unsupported channel version or suite", "the poll key is being
+# created; try again"); the reader is the agent, never a person.
+backend/api/agent.py | agent_connect | str(error)[:120] | ChannelError: a fixed protocol sentence of ours, sent to the agent as the close reason
+backend/api/agent.py | agent_connect | str(e)[:120] | ChannelError: a fixed protocol sentence of ours, sent to the agent as the close reason
+backend/api/agent_poll_sealed.py | pq_poll_key | {'code': 'pq_poll_busy', 'message': str(error)} | ChannelError from poll_keys.publish: "the poll key is being created; try again"
+backend/api/agent_poll_sealed.py | _rejected | {'code': 'pq_poll_key_stale', 'message': str(error)} | ChannelError (StaleKey): a fixed protocol sentence of ours for the agent
+backend/api/agent_poll_sealed.py | _rejected | {'code': 'pq_poll_rejected', 'message': str(error)} | ChannelError: a fixed protocol sentence of ours for the agent
+backend/api/agent_poll_sealed.py | _dispatch | error.detail | an HTTPException re-raised from the sealed route: its detail is already the route's answer
+backend/api/agent_poll_sealed.py | _dispatch | json.loads(error.json(include_url=False)) | the request model's validation errors, exactly what FastAPI answers (422) for the same body sent unsealed
+
+# -- backups: refusals the services raise with translated sentences ---------
+backend/api/agent_backup_key.py | agent_backup_key | str(refused) | KeyRefused: translated sentences only (backup_key_release.py); key-reader failures are logged and answered with a fixed sentence
+backend/api/agent_cloud_backup.py | agent_cloud_backup_secret | str(refused) | SecretRefused: translated sentences only (cloud_backup_secrets.py)
+backend/api/agent_cloud_backup.py | agent_cloud_backup_code | str(refused) | SecretRefused: translated sentences only (cloud_backup_secrets.py)
+backend/api/agent_offsite.py | agent_offsite_cloud_secret | str(refused) | SecretRefused: translated sentences only (backup_offsite_secrets.py)
+backend/api/backups_breakglass.py | break_glass_export | str(refused) | BreakGlassRefused: translated sentences about the key or reason the operator gave
+backend/api/backups_breakglass.py | break_glass_export | str(failed) | BreakGlassError: translated sentences; gpg's own stderr is logged, not raised
+backend/api/backups_escrow.py | save_escrow_key | str(refused) | EscrowKeyRefused wraps BreakGlassRefused/BreakGlassError: translated sentences
+backend/api/backups_offsite.py | _refused | str(error) | OffsiteRefused: translated sentences (backup_offsite*.py), UnsupportedCapabilityError's translated sentence included
+backend/api/backups_offsite.py | export_keys | str(refused) | BreakGlassRefused: translated sentences
+backend/api/backups_offsite.py | export_keys | str(failed) | BreakGlassError: translated sentences (SecretRefused's included); gpg's stderr is logged, not raised
+backend/api/cloud_backup.py | _refused | str(refused) | CloudBackupRefused: translated sentences (cloud_backup_*.py), UnsupportedCapabilityError's translated sentence included
+backend/api/backups_drift.py | drift_ignore | str(error) | backup_engine.drift_validate_patterns raises ValueError only with its own translated sentences about the patterns given
+backend/api/backups_retention.py | retention_preview | str(error) | backup_engine.check_retention raises ValueError only with its own translated sentences about the values given
+backend/api/backups_drills.py | put_drill | message | a translated sentence for the service's refusal code, or a fixed sentence (anything else is logged)
+backend/api/backups_tag_policies.py | _handover_refusal | messages.get(refused.code, str(refused)) | HandoverRefused carries only its code (no_policy / already_tag / not_covered), each mapped to a translated sentence
+backend/api/backups_transport.py | set_transport | message | ProxySettingsRefused: fixed sentences of ours (backup_proxy.py), translated through _REFUSALS
+backend/api/backups_transport.py | set_proxy_bandwidth | message | BandwidthRefused: fixed sentences of ours (backup_proxy_limits.py), translated through _BANDWIDTH_REFUSALS
+
+# -- Pro+ engines: their own refusal classes, written for the operator ------
+backend/api/airgap_collection_schedule.py | _validate_cron_or_400 | _('Invalid cron expression: %s') % str(exc) | automation_engine.CronParseError: the engine's sentence about the cron text the operator typed
+backend/api/airgap_collection_schedule.py | create_schedule | _('Invalid target_request: %s') % str(exc) | airgap_collector_engine.CollectorConfigError: the engine's sentence about the request the operator sent
+backend/api/airgap_collection_schedule.py | update_schedule | _('Invalid target_request: %s') % str(exc) | airgap_collector_engine.CollectorConfigError: the engine's sentence about the request the operator sent
+backend/api/upgrade_profiles.py | _validate_and_compute_next_run | _('Invalid cron expression: %s') % str(exc) | automation_engine.CronParseError: the engine's sentence about the cron text the operator typed
+backend/api/content_lifecycle_promotion.py | _build_repoint_plan | _("Cannot repoint mirror '%(name)s': %(err)s") % {'name': mirror.name, 'err': exc} | only repository_mirroring_engine.MirrorConfigError (a missing suite / repoid); anything else is logged and answered with a fixed sentence
+backend/api/fips_actions.py | _change_fips | str(exc) | only compliance_engine.ComplianceError (translated: unsupported OS, already enabled...); anything else is logged and answered 500
+backend/api/lifecycle_actions.py | upgrade_host_release | str(exc) | only lifecycle_engine.LifecycleServiceError (translated); anything else is logged and answered 500
+backend/api/repository_mirroring_setup.py | install_mirror_tools | str(exc) | only repository_mirroring_engine.MirrorConfigError (an unknown package manager); anything else is logged and answered 500
+backend/api/image_mode_actions.py | _build_plan | str(exc) | only image_mode_engine.ImageModeError (a bad image ref); anything else is logged and answered 500
+backend/api/repository_mirroring.py | create_mirror | str(exc) | repository_mirroring_engine.MirrorConfigError: the engine's sentence about the mirror settings given
+backend/api/repository_mirroring_images.py | capture_images | str(exc) | oci_proxy_engine.OciProxyError: the engine's sentence about the image names given
+backend/api/repository_mirroring_snaps.py | capture_snaps | str(exc) | snap_proxy_engine.SnapProxyError: the engine's sentence about the snap names given
+backend/api/package_cleanup_policies.py | _validated | {'code': str(exc)} | automation_engine.cleanup_policy_validate raises ValueError(code) only: name_required / invalid_mode / invalid_cron
+
+# -- services that refuse with translated sentences -------------------------
+backend/api/asset_discovery.py | _bad_request | str(error) | asset_discovery_review.ReviewError: translated sentences only
+backend/api/asset_discovery.py | post_sweep | {'code': error.code, 'message': str(error)} | network_sweep.SweepError: a code and its translated sentence
+backend/api/config_mgmt_drift.py | remediate_drift | exc.message | config_mgmt_dispatch.DispatchError: translated sentences only
+backend/api/config_mgmt_drift.py | compare_against_baseline | exc.message | config_mgmt_baseline.BaselineError: translated sentences only
+backend/api/config_mgmt_remediation.py | repair_finding | exc.message | config_mgmt_dispatch.DispatchError: translated sentences only
+backend/api/config_mgmt_runs.py | apply_config_profile | exc.message | config_mgmt_dispatch.DispatchError: translated sentences only
+backend/api/dynamic_secrets.py | issue | str(exc) | DynamicSecretError from issue_lease: translated sentences; OpenBAO's text is logged, never raised
+backend/api/dynamic_secrets.py | revoke | str(exc) | DynamicSecretError from revoke_lease: translated sentences only
+backend/api/invitations.py | create_invitation | str(exc) | InvitationError: translated sentences only (invitation_service.py)
+backend/api/invitations.py | accept_invitation | str(exc) | InvitationError: translated sentences only (invitation_service.py)
+backend/api/malware.py | get_findings | str(exc) | malware_review.ReviewError: translated sentences only
+backend/api/malware.py | post_decision | str(exc) | malware_review.ReviewError: translated sentences only
+backend/api/malware.py | post_scans | {'code': exc.code, 'message': str(exc)} | malware_scans.MalwareError: a code and its translated sentence
+backend/api/malware.py | _quarantine_action | {'code': exc.code, 'message': str(exc)} | malware_quarantine.QuarantineError: a code and its translated sentence
+backend/api/malware.py | post_ruleset | {'code': exc.code, 'message': str(exc)} | malware_rulesets.RulesetError: a code and its translated sentence
+backend/api/malware_policies.py | _refuse | {'code': exc.code, 'message': str(exc)} | malware_policies.PolicyError: a code and its translated sentence
+backend/api/server_info.py | set_server_role_endpoint | str(exc) | server_config_service.set_server_role raises ValueError only with its translated "Invalid server role" sentence
+backend/api/server_info.py | set_federation_role_endpoint | str(exc) | server_config_service.set_federation_role raises ValueError only with its translated "Invalid federation role" sentence
+backend/api/updates/release_upgrade_routes.py | start_release_upgrade | _refusal(error) | _refusal reads only error.code and maps it to a translated sentence
+backend/api/cve_refresh_settings.py | update_cve_refresh_settings | str(e) | vuln_engine's update_settings raises ValueError only for its own validation (refresh interval range, unknown source)

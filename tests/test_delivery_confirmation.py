@@ -71,6 +71,8 @@ async def test_nothing_is_confirmed_while_the_database_is_down(valid):
         await agent_api._process_websocket_message(_raw(), connection, None, "c-1")
     assert _confirmed(connection) == []
     assert connection.sent[-1]["error_type"] == "processing_error"
+    # The database's own words stay in the server log.
+    assert "could not connect" not in str(connection.sent[-1])
 
 
 @pytest.mark.asyncio

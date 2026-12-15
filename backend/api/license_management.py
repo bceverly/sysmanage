@@ -138,7 +138,7 @@ async def install_license(
         logger.exception("License installation error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("License installation failed: %(error)s") % {"error": str(e)},
+            detail=_("License installation failed"),
         ) from e
 
     if not result.valid:
@@ -323,10 +323,10 @@ def _request_restart(current_user: str, db: Session) -> str:
             detail=_("A restart of SysManage has already been requested."),
         ) from exc
     except OSError as exc:
-        logger.error("Could not write the restart request: %s", exc)
+        logger.exception("Could not write the restart request: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Could not request the restart: %(error)s") % {"error": str(exc)},
+            detail=_("Could not request the restart; see the server log for details"),
         ) from exc
     logger.warning(
         "Restart of SysManage requested by %s (request %s)", current_user, request_id

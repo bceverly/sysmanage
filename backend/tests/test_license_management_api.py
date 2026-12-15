@@ -435,7 +435,8 @@ class TestInstallLicenseEndpoint:
                 )
 
             assert exc_info.value.status_code == 500
-            assert "Network error" in exc_info.value.detail
+            assert exc_info.value.detail == "License installation failed"
+            assert "Network error" not in exc_info.value.detail
 
 
 # =============================================================================

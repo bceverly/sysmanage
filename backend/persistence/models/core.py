@@ -561,6 +561,14 @@ class User(Base):
     # non-multi-tenant users.  Validated against a live grant before use.
     last_tenant_id = Column(GUID(), nullable=True)
 
+    # The language the user last used the UI in (a shipped locale code such
+    # as "de" or "zh_CN"), so mail the server sends them outside a request
+    # (backup notices, an administrator's invitation resend) is in that
+    # language.  Written by backend/services/user_language.py when a
+    # signed-in request carries a different supported language; NULL until
+    # then, which means the server's language.
+    preferred_language = Column(String(16), nullable=True)
+
     # Relationships
     security_roles = relationship(
         "SecurityRole",

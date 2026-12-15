@@ -12,6 +12,7 @@ import {
   enrollStart,
   enrollComplete,
   disableMfa,
+  requestMfaEmailCode,
   regenerateBackupCodes,
   getMfaSettings,
   updateMfaSettings,
@@ -109,6 +110,61 @@ describe('MFA API Service', () => {
     });
   });
 
+  describe('re-enrollment with the password', () => {
+    it('sends the password to start, not replayed on a 401', async () => {
+      vi.mocked(axiosInstance.post).mockResolvedValueOnce(resolve({ secret: 'S' }));
+      await enrollStart('pw');
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/auth/mfa/enroll/start',
+        { password: 'pw' },
+        { _retry: true },
+      );
+    });
+
+    it('sends the password with the code to complete', async () => {
+      vi.mocked(axiosInstance.post).mockResolvedValueOnce(resolve({ backup_codes: [] }));
+      await enrollComplete('123456', 'pw');
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/auth/mfa/enroll/complete',
+        { code: '123456', password: 'pw' },
+        { _retry: true },
+      );
+    });
+  });
+
+  describe('requestMfaEmailCode', () => {
+    it('posts the pending token without the refresh-and-replay', async () => {
+      const data = { sent: true, message: 'sent' };
+      vi.mocked(axiosInstance.post).mockResolvedValueOnce(resolve(data));
+
+      const result = await requestMfaEmailCode('pend-1');
+
+      expect(result).toEqual(data);
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/auth/mfa/email/request',
+        { pending_token: 'pend-1' },
+        { _retry: true },
+      );
+    });
+
+    it('sends the page language so the email matches it', async () => {
+      vi.mocked(axiosInstance.post).mockResolvedValueOnce(resolve({ sent: true, message: 'm' }));
+
+      await requestMfaEmailCode('pend-1', 'de');
+
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/auth/mfa/email/request',
+        { pending_token: 'pend-1', language: 'de' },
+        { _retry: true },
+      );
+    });
+
+    it('rethrows on failure', async () => {
+      vi.mocked(axiosInstance.post).mockRejectedValueOnce(new Error('nope'));
+      await expect(requestMfaEmailCode('pend-1')).rejects.toThrow('nope');
+    });
+  });
+
   describe('disableMfa', () => {
     it('posts the password', async () => {
       const data = { message: 'disabled', enrolled: false };
@@ -117,9 +173,13 @@ describe('MFA API Service', () => {
       const result = await disableMfa('pw');
 
       expect(result).toEqual(data);
-      expect(axiosInstance.post).toHaveBeenCalledWith('/api/auth/mfa/disable', {
-        password: 'pw',
-      });
+      // Marked as already retried: a wrong password must not be sent twice
+      // (refresh + replay), which would count twice toward the lockout.
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        '/api/auth/mfa/disable',
+        { password: 'pw' },
+        { _retry: true },
+      );
     });
 
     it('rethrows on failure', async () => {

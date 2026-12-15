@@ -151,7 +151,7 @@ def get_firewall_status(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve firewall status: %s") % str(e),
+            detail=_("Failed to retrieve firewall status"),
         ) from e
 
 

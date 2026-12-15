@@ -236,7 +236,7 @@ async def handle_script_execution_result(  # NOSONAR
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to store script execution result: %s") % str(e),
+            "message": _("Failed to store script execution result"),
             "data": {},
         }
 
@@ -374,7 +374,7 @@ async def handle_reboot_status_update(  # NOSONAR
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to update reboot status: %s") % str(e),
+            "message": _("Failed to update reboot status"),
             "data": {},
         }
 
@@ -508,7 +508,7 @@ async def handle_host_certificates_update(  # NOSONAR
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process certificates update: %s") % str(e),
+            "message": _("Failed to process certificates update"),
             "data": {},
         }
 
@@ -622,6 +622,6 @@ async def handle_host_role_data_update(db: Session, connection, message_data: di
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process role data update: %s") % str(e),
+            "message": _("Failed to process role data update"),
             "data": {},
         }

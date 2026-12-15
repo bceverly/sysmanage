@@ -20,11 +20,13 @@ from backend.api.error_constants import error_user_not_found
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config
 from backend.config.public_url import build_public_base_url
-from backend.i18n import _
+from backend.i18n import _, request_language
 from backend.persistence import db, models
 from backend.security.roles import SecurityRoles
+from backend.services import account_emails
 from backend.services.email_service import email_service
 from backend.services.tenant_directory import resolve_tenant_for_email
+from backend.services.user_language import first_language
 
 router = APIRouter()  # Public routes (no authentication)
 admin_router = APIRouter()  # Admin routes (require authentication)
@@ -117,83 +119,42 @@ def get_dynamic_hostname():
     return "localhost"
 
 
-def send_password_reset_email(
-    user_email: str, reset_token: str, request: Request
+def _send_account_email(
+    kind: str, user_email: str, url: str, language: Optional[str]
 ) -> bool:
-    """Send password reset email to user."""
-    if not email_service.is_enabled():
-        return False
-
-    # Get server configuration for building reset URL
-    the_config = config.get_config()
-
-    # Build reset URL - use dynamic hostname detection and configuration
-    # Check if we have TLS configured to determine protocol
-    # One builder for every externally-visible link: see
-    # backend/config/public_url.py for why three hand-rolled copies were wrong.
-    base_url = build_public_base_url(the_config, get_dynamic_hostname)
-    reset_url = f"{base_url}/reset-password?token={reset_token}"
-
-    # Get email templates from configuration with fallbacks
-    email_config = the_config.get("email", {})
-    templates = email_config.get("templates", {})
-    password_reset_template = templates.get("password_reset", {})
-
-    # Email content - use configured templates or fallbacks
-    subject = password_reset_template.get("subject", "Password Reset Request")
-
-    # Plain text email body
-    body_template = password_reset_template.get(
-        "text_body",
-        """Hello,
-
-We received a request to reset your password for your SysManage account.
-
-To reset your password, please click the following link:
-{reset_url}
-
-This link will expire in 24 hours.
-
-If you did not request this password reset, please ignore this email.
-
---
-SysManage System""",
-    )
-
-    body = body_template.format(reset_url=reset_url)
-
-    # HTML email body
-    html_template = password_reset_template.get(
-        "html_body",
-        """<html>
-<body>
-<p>Hello,</p>
-
-<p>We received a request to reset your password for your SysManage account.</p>
-
-<p>To reset your password, please click the following link:</p>
-<p><a href="{reset_url}">Reset Your Password</a></p>
-
-<p>This link will expire in 24 hours.</p>
-
-<p>If you did not request this password reset, please ignore this email.</p>
-
-<hr>
-<p><em>SysManage System</em></p>
-</body>
-</html>""",
-    )
-
-    html_body = html_template.format(reset_url=reset_url)
-
+    """Send one account email (backend/services/account_emails.py) to
+    ``user_email`` in ``language`` (None: the server's)."""
+    templates = config.get_config().get("email", {}).get("templates", {})
+    subject, body, html_body = account_emails.compose(kind, url, language, templates)
     return email_service.send_email(
         to_addresses=[user_email],
         subject=subject,
         body=body,
         html_body=html_body,
         # Pre-auth send (no request tenant): scope to the recipient's tenant by
-        # email domain when multi-tenancy is on; None → server scope.
+        # email domain when multi-tenancy is on; None -> server scope.
         tenant_id=resolve_tenant_for_email(user_email),
+    )
+
+
+def send_password_reset_email(
+    user_email: str,
+    reset_token: str,
+    request: Request,  # pylint: disable=unused-argument
+    language: Optional[str] = None,
+) -> bool:
+    """Send password reset email to user, in ``language`` (None: the
+    request's language, else the server's)."""
+    if not email_service.is_enabled():
+        return False
+    # One builder for every externally-visible link: see
+    # backend/config/public_url.py for why three hand-rolled copies were wrong.
+    base_url = build_public_base_url(config.get_config(), get_dynamic_hostname)
+    return _send_account_email(
+        "password_reset",
+        user_email,
+        f"{base_url}/reset-password?token={reset_token}",
+        language or request_language(),
     )
 
 
@@ -201,83 +162,18 @@ def send_initial_setup_email(
     user_email: str,
     setup_token: str,
     _request: Request,  # NOSONAR
+    language: Optional[str] = None,
 ) -> bool:
-    """Send initial password setup email to new user."""
+    """Send initial password setup email to new user, in ``language``
+    (None: the request's language, else the server's)."""
     if not email_service.is_enabled():
         return False
-
-    # Get server configuration for building setup URL
-    the_config = config.get_config()
-
-    # Build setup URL - use dynamic hostname detection and configuration
-    # Check if we have TLS configured to determine protocol
-    base_url = build_public_base_url(the_config, get_dynamic_hostname)
-    setup_url = f"{base_url}/reset-password?token={setup_token}"
-
-    # Get email templates from configuration with fallbacks
-    email_config = the_config.get("email", {})
-    templates = email_config.get("templates", {})
-    initial_setup_template = templates.get("initial_setup", {})
-
-    # Email content - use configured templates or fallbacks
-    subject = initial_setup_template.get(
-        "subject", "Welcome to SysManage - Set Your Password"
-    )
-
-    # Plain text email body
-    body_template = initial_setup_template.get(
-        "text_body",
-        """Hello,
-
-A SysManage account has been created for you by your system administrator.
-
-To complete your account setup and set your initial password, please click the following link:
-{setup_url}
-
-This link will expire in 24 hours.
-
-If you did not expect this email or have questions, please contact your system administrator.
-
-Welcome to SysManage!
-
---
-SysManage System""",
-    )
-
-    body = body_template.format(setup_url=setup_url)
-
-    # HTML email body
-    html_template = initial_setup_template.get(
-        "html_body",
-        """<html>
-<body>
-<p>Hello,</p>
-
-<p>A SysManage account has been created for you by your system administrator.</p>
-
-<p>To complete your account setup and set your initial password, please click the following link:</p>
-<p><a href="{setup_url}">Set Up Your Account</a></p>
-
-<p>This link will expire in 24 hours.</p>
-
-<p>If you did not expect this email or have questions, please contact your system administrator.</p>
-
-<p><strong>Welcome to SysManage!</strong></p>
-
-<hr>
-<p><em>SysManage System</em></p>
-</body>
-</html>""",
-    )
-
-    html_body = html_template.format(setup_url=setup_url)
-
-    return email_service.send_email(
-        to_addresses=[user_email],
-        subject=subject,
-        body=body,
-        html_body=html_body,
-        tenant_id=resolve_tenant_for_email(user_email),
+    base_url = build_public_base_url(config.get_config(), get_dynamic_hostname)
+    return _send_account_email(
+        "initial_setup",
+        user_email,
+        f"{base_url}/reset-password?token={setup_token}",
+        language or request_language(),
     )
 
 
@@ -307,8 +203,12 @@ def forgot_password(
             reset_token = create_password_reset_token(user.id, session)
 
             # Send reset email
+            # The person asking is the reader: their page's language first.
             email_sent = send_password_reset_email(
-                str(user.userid), reset_token, request
+                str(user.userid),
+                reset_token,
+                request,
+                first_language(request_language(), user.preferred_language),
             )
 
             if not email_sent:
@@ -438,7 +338,13 @@ def admin_reset_user_password(
         reset_token = create_password_reset_token(user.id, session)
 
         # Send reset email
-        email_sent = send_password_reset_email(str(user.userid), reset_token, request)
+        # An administrator asked; the reader is the user: their language first.
+        email_sent = send_password_reset_email(
+            str(user.userid),
+            reset_token,
+            request,
+            first_language(user.preferred_language, request_language()),
+        )
 
         if not email_sent:
             raise HTTPException(

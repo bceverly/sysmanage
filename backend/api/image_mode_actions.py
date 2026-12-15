@@ -20,12 +20,14 @@ promptly; *apply* / *rollback* reboot, so their boot-time ``os_version_update``
 reports the settled state.
 """
 
+import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -36,6 +38,8 @@ from backend.services.audit_service import ActionType, AuditService, EntityType,
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 queue_ops = QueueOperations()
@@ -100,7 +104,6 @@ def _build_plan(
     bypass_update_driver: bool = True,
 ):
     """Build the stage/apply/rollback command plan for a backend, → 400 on bad input."""
-    err = getattr(engine, "ImageModeError", Exception)
     try:
         if action == "stage":
             return engine.build_image_stage_plan(
@@ -112,8 +115,14 @@ def _build_plan(
         # ("Unknown option --bypass-driver"), so passing it would break the
         # one image-mode path that already worked.
         return engine.build_image_rollback_plan(backend)
-    except err as exc:
+    except engine_errors(engine, "ImageModeError") as exc:
+        # The engine's refusal (a bad image ref...): written for the operator.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Could not build the image-mode %s plan", action)
+        raise HTTPException(
+            status_code=500, detail=_("Could not build the image-mode plan")
+        ) from exc
 
 
 def _dispatch(

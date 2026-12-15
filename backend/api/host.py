@@ -49,7 +49,7 @@ from backend.api.host_registration import (  # pylint: disable=unused-import
     registration_reply,
 )
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
 from backend.security import agent_identity, agent_mtls
 from backend.security.roles import SecurityRoles
@@ -582,8 +582,9 @@ async def get_all_hosts():
 
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
-    loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_all_hosts_sync, tenant_id)
+    return await run_in_executor_with_language(
+        asyncio.get_event_loop(), None, _get_all_hosts_sync, tenant_id
+    )
 
 
 def _get_host_geolocations_sync(tenant_id=None):
@@ -657,9 +658,8 @@ async def get_host_geolocations():
     """Return geo-located hosts for the world-map visualization (Phase 12.7)."""
     from backend.persistence.tenant_context import get_active_tenant  # noqa: PLC0415
 
-    loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
-        None, _get_host_geolocations_sync, get_active_tenant()
+    return await run_in_executor_with_language(
+        asyncio.get_event_loop(), None, _get_host_geolocations_sync, get_active_tenant()
     )
 
 

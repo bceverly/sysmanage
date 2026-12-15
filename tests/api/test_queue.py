@@ -109,7 +109,7 @@ class TestQueueAPI:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["deleted_count"] == 2
-        assert "Successfully deleted" in data["message"]
+        assert data["message"] == "Expired messages deleted: 2"
 
     def test_delete_failed_messages_empty_list(
         self, client, session, mock_current_user

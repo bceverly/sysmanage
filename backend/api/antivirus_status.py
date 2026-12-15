@@ -124,7 +124,7 @@ def get_antivirus_status(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve antivirus status: %s") % str(e),
+            detail=_("Failed to retrieve antivirus status"),
         ) from e
 
 
@@ -332,7 +332,11 @@ def deploy_antivirus(  # NOSONAR
                     e,
                 )
                 failed_hosts.append(
-                    {"host_id": host_id_str, "hostname": "Unknown", "reason": str(e)}
+                    {
+                        "host_id": host_id_str,
+                        "hostname": "Unknown",
+                        "reason": _("Failed to queue the antivirus deployment"),
+                    }
                 )
 
         # Commit the session to persist all queued messages
@@ -606,9 +610,10 @@ def remove_antivirus(
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("Unexpected error in remove_antivirus: %s", e)
+        # The cause stays in the server log; the browser gets a fixed message.
+        logger.exception("Unexpected error in remove_antivirus")
         raise HTTPException(
-            status_code=500, detail=f"Internal server error: {str(e)}"
+            status_code=500, detail=_("Failed to send the antivirus remove command")
         ) from e
 
 
@@ -671,7 +676,7 @@ def get_antivirus_coverage(db: Session = Depends(get_tenant_db)):
         logger.exception("Error getting antivirus coverage statistics: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve antivirus coverage: %s") % str(e),
+            detail=_("Failed to retrieve antivirus coverage"),
         ) from e
 
 

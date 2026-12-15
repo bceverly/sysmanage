@@ -147,7 +147,11 @@ def release(
             policy.id,
             error,
         )
-        raise KeyRefused(503, str(error)) from error
+        # The reader's text (OpenBAO paths, addresses) is in the log above;
+        # the storage host gets a fixed message.
+        raise KeyRefused(
+            503, _("The backup key could not be read; see the server log for details")
+        ) from error
     run.key_released_at = now
     logger.info(
         "Backup key %s released to host %s for run %s (%s)",
@@ -186,7 +190,15 @@ def _release_signer(
             host_id,
             error,
         )
-        raise KeyRefused(503, str(error)) from error
+        # The reader's text (OpenBAO paths, addresses) is in the log above;
+        # the storage host gets a fixed message.
+        raise KeyRefused(
+            503,
+            _(
+                "The snapshot signing key could not be read; "
+                "see the server log for details"
+            ),
+        ) from error
     run.key_released_at = now
     logger.info(
         "Snapshot signing key %s released to storage host %s for run %s",

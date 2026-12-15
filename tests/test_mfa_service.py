@@ -181,12 +181,15 @@ class TestVerifyUserCode:
             enrollment,  # enrollment lookup
             None,  # settings lookup → fallback defaults
         ]
+        # The conditional UPDATE that records the accepted time step wins.
+        session.execute.return_value.rowcount = 1
         ok, method = mfa_service.verify_user_code(
             session, "00000000-0000-0000-0000-000000000000", pyotp.TOTP(secret).now()
         )
         assert ok is True
         assert method == "totp"
         assert enrollment.last_used_method == "totp"
+        assert enrollment.last_totp_step is not None
 
     def test_falls_back_to_backup_code(self):
         secret = mfa_service.generate_totp_secret()

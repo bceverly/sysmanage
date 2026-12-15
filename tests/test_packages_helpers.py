@@ -138,7 +138,8 @@ class TestGetPackagesSummarySync:
             get_packages_summary_sync()
 
         assert exc_info.value.status_code == 500
-        assert "Database error" in exc_info.value.detail
+        assert exc_info.value.detail == "Failed to retrieve package summary"
+        assert "Database error" not in exc_info.value.detail
 
 
 class TestSearchPackagesCountSync:
@@ -247,7 +248,8 @@ class TestSearchPackagesCountSync:
             )
 
         assert exc_info.value.status_code == 500
-        assert "Count error" in exc_info.value.detail
+        assert exc_info.value.detail == "Failed to count packages"
+        assert "Count error" not in exc_info.value.detail
 
 
 class TestSearchPackagesSync:
@@ -406,7 +408,8 @@ class TestSearchPackagesSync:
             )
 
         assert exc_info.value.status_code == 500
-        assert "Search error" in exc_info.value.detail
+        assert exc_info.value.detail == "Failed to search packages"
+        assert "Search error" not in exc_info.value.detail
 
     @patch("backend.api.packages_helpers.db_module")
     @patch("backend.api.packages_helpers.sessionmaker")

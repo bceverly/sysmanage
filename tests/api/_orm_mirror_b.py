@@ -422,6 +422,9 @@ class UserMfaEnrollment(TestBase):
     enrolled_at = Column(DateTime, nullable=False)
     last_used_at = Column(DateTime, nullable=True)
     last_used_method = Column(String(20), nullable=True)
+    last_totp_step = Column(BigInteger, nullable=True)
+    pending_totp_secret_encrypted = Column(Text, nullable=True)
+    confirmed_at = Column(DateTime, nullable=True)
 
 
 class MfaSettings(TestBase):

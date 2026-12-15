@@ -7,6 +7,7 @@ Configuration management API endpoints for SysManage server.
 Allows administrators to push configuration updates to agents.
 """
 
+import logging
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -21,6 +22,8 @@ from backend.config.config_push import config_push_manager
 from backend.i18n import _
 from backend.persistence import db, models
 from backend.services.audit_service import AuditService, EntityType
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -190,8 +193,10 @@ def push_configuration(
         # a failure to wrap into a 500.
         raise
     except Exception as e:
+        # The cause stays in the server log; the browser gets a fixed message.
+        logger.exception("Configuration push failed")
         raise HTTPException(
-            status_code=500, detail=f"Configuration push failed: {str(e)}"
+            status_code=500, detail=_("Configuration push failed")
         ) from e
 
 

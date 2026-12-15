@@ -139,7 +139,8 @@ def test_near_over_and_blocked_are_announced_once_each(session, mt_engine, no_ma
         assert quota.meter(session, NOW + timedelta(days=7)) == "blocked"
         s.policy.repository_bytes = 80 * GB  # pruned under the quota
         assert quota.meter(session, NOW + timedelta(days=8)) == "ok"
-    subjects = [call.args[1] for call in no_mail.call_args_list]
+    # _mail gets a composer, called once per reader language: (subject, body).
+    subjects = [call.args[1]()[0] for call in no_mail.call_args_list]
     assert subjects == [
         "Backup storage nearly full",
         "Backup storage over quota",

@@ -151,7 +151,7 @@ def start_opentelemetry(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to start OpenTelemetry: %s") % str(e),
+            detail=_("Failed to start OpenTelemetry"),
         ) from e
 
 
@@ -259,7 +259,7 @@ def stop_opentelemetry(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to stop OpenTelemetry: %s") % str(e),
+            detail=_("Failed to stop OpenTelemetry"),
         ) from e
 
 
@@ -369,5 +369,5 @@ def restart_opentelemetry(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to restart OpenTelemetry: %s") % str(e),
+            detail=_("Failed to restart OpenTelemetry"),
         ) from e

@@ -30,6 +30,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import get_shared_db
 from backend.services.audit_service import AuditService, EntityType
+from backend.utils.verbosity_logger import sanitize_log
 from backend.vulnerability import cve_refresh_interval
 from backend.vulnerability.cve_refresh_service import (
     CVE_SOURCES,
@@ -255,7 +256,7 @@ def get_cve_refresh_settings(
         logger.exception("Error getting CVE refresh settings: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve CVE refresh settings: %s") % str(e),
+            detail=_("Failed to retrieve CVE refresh settings"),
         ) from e
 
 
@@ -311,12 +312,14 @@ def update_cve_refresh_settings(
 
         return _settings_response(settings)
     except ValueError as e:
+        # vuln_engine's own validation (interval range, unknown source):
+        # written for the operator.
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Error updating CVE refresh settings: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to update CVE refresh settings: %s") % str(e),
+            detail=_("Failed to update CVE refresh settings"),
         ) from e
 
 
@@ -333,7 +336,7 @@ def get_database_stats(
         logger.exception("Error getting CVE database stats: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve CVE database statistics: %s") % str(e),
+            detail=_("Failed to retrieve CVE database statistics"),
         ) from e
 
 
@@ -371,7 +374,7 @@ def get_ingestion_history(
         logger.exception("Error getting CVE ingestion history: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve CVE ingestion history: %s") % str(e),
+            detail=_("Failed to retrieve CVE ingestion history"),
         ) from e
 
 
@@ -403,12 +406,12 @@ def _refresh_each_source(
     except HTTPException:
         raise
     except Exception as src_e:
+        # The cause (a feed URL, an HTTP or database error) stays in the
+        # server log; the response names the source and says where to look.
         logger.exception("CVE refresh failed for source %s: %s", src, src_e)
-        sources[src] = {"status": "error", "error": str(src_e)}
-        outcome["errors"].append(
-            _("Source %(source)s failed: %(error)s")
-            % {"source": src, "error": str(src_e)}
-        )
+        failed = _("Source %s failed; see the server log for details") % src
+        sources[src] = {"status": "error", "error": failed}
+        outcome["errors"].append(failed)
         return
     if src_result is None:
         if not sources:  # the scheduled refresh is running
@@ -488,13 +491,15 @@ def trigger_cve_refresh(
     except HTTPException:
         raise
     except CveRefreshError as e:
+        logger.exception("CVE refresh failed (source=%s)", sanitize_log(source))
         raise HTTPException(
-            status_code=500, detail=_("CVE refresh failed: %s") % str(e)
+            status_code=500,
+            detail=_("CVE refresh failed; see the server log for details"),
         ) from e
     except Exception as e:
         logger.exception("Error triggering CVE refresh: %s", e)
         raise HTTPException(
-            status_code=500, detail=_("Failed to trigger CVE refresh: %s") % str(e)
+            status_code=500, detail=_("Failed to trigger CVE refresh")
         ) from e
 
 

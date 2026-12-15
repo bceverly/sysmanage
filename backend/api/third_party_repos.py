@@ -7,6 +7,7 @@ API routes for third-party repository management in SysManage.
 Provides endpoints for listing, adding, and deleting third-party repositories.
 """
 
+import logging
 import asyncio
 from typing import List, Optional
 
@@ -23,7 +24,7 @@ from backend.auth.auth_bearer import (
     get_current_user,
     require_authenticated_user,
 )
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db as db_module
 from backend.persistence.models import (
     Host,
@@ -38,6 +39,9 @@ from backend.websocket.queue_manager import (
     QueueDirection,
     server_queue_manager,
 )
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 # Authenticated router for third-party repository management
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -211,16 +215,20 @@ async def list_third_party_repositories(
     try:
         # Run the synchronous database operation in a thread pool
         loop = asyncio.get_event_loop()
-        return await loop.run_in_executor(
-            None, _list_third_party_repositories_sync, host_id, tenant_id
+        return await run_in_executor_with_language(
+            loop, None, _list_third_party_repositories_sync, host_id, tenant_id
         )
 
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to list third-party repositories (host_id=%s)",
+            sanitize_log(host_id),
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to list third-party repositories: %s") % str(e),
+            detail=_("Failed to list third-party repositories"),
         ) from e
 
 
@@ -331,9 +339,12 @@ def add_third_party_repository(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue repository addition (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue repository addition: %s") % str(e),
+            detail=_("Failed to queue repository addition"),
         ) from e
 
 
@@ -477,9 +488,12 @@ def delete_third_party_repositories(  # NOSONAR
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue repository deletion (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue repository deletion: %s") % str(e),
+            detail=_("Failed to queue repository deletion"),
         ) from e
 
 
@@ -595,9 +609,12 @@ def enable_third_party_repositories(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue repository enable (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue repository enable: %s") % str(e),
+            detail=_("Failed to queue repository enable"),
         ) from e
 
 
@@ -713,7 +730,10 @@ def disable_third_party_repositories(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue repository disable (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue repository disable: %s") % str(e),
+            detail=_("Failed to queue repository disable"),
         ) from e

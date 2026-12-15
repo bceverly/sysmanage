@@ -166,7 +166,6 @@ async def handle_commercial_antivirus_status_update(
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process commercial antivirus status update: %s")
-            % str(e),
+            "message": _("Failed to process commercial antivirus status update"),
             "data": {},
         }

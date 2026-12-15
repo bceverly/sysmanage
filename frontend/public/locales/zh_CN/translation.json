@@ -2289,6 +2289,9 @@
     "loggingIn": "正在登录...",
     "mfaCancel": "取消并重新登录",
     "mfaCode": "验证码",
+    "mfaEmailCode": "改为通过电子邮件向我发送代码",
+    "mfaEmailSent": "我们已向您的电子邮件地址发送了一个代码。该代码将在 10 分钟后过期。",
+    "mfaEmailFailed": "无法发送代码。请在一分钟后重试。",
     "mfaError": "验证失败。请重试。",
     "mfaExpired": "质询已过期 -- 请重新登录。",
     "mfaInvalidCode": "无效代码。请重试或使用备份代码。",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "验证并注册",
     "enrollScan": "1. 使用身份验证器应用扫描此二维码。",
     "enrollManual": "无法扫描？请改为在应用中输入此密钥：",
-    "qrLabel": "身份验证器应用的二维码"
+    "qrLabel": "身份验证器应用的二维码",
+    "reenroll": "设置新的身份验证器",
+    "reenrollTitle": "设置新的身份验证器？",
+    "reenrollWarning": "用您的账户密码确认。在您确认新身份验证器的代码之前，当前的身份验证器和备用代码将继续有效。",
+    "reenrollConfirm": "继续",
+    "reenrollError": "无法开始设置 -- 请检查密码。"
   },
   "migrationCompat": {
     "currently": "当前为",

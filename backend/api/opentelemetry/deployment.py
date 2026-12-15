@@ -199,7 +199,7 @@ def deploy_opentelemetry(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to deploy OpenTelemetry: %s") % str(e),
+            detail=_("Failed to deploy OpenTelemetry"),
         ) from e
 
 
@@ -313,5 +313,5 @@ def remove_opentelemetry(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to remove OpenTelemetry: %s") % str(e),
+            detail=_("Failed to remove OpenTelemetry"),
         ) from e

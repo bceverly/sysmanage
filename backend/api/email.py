@@ -124,5 +124,5 @@ def test_email_config(
         logger.exception("Failed to send test email: %s", e)
         return EmailTestResponse(
             success=False,
-            message=_("Error sending test email: {error}").format(error=str(e)),
+            message=_("Error sending test email; see the server log for details"),
         )

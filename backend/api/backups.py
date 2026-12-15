@@ -45,7 +45,7 @@ from sqlalchemy.orm import Session
 
 from backend.api import backups_retention as retention
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
-from backend.i18n import _
+from backend.i18n import N_, _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
@@ -65,6 +65,7 @@ from backend.services import backup_targets as targets
 from backend.services import backup_tick
 from backend.services import backup_views as views
 from backend.services.audit_service import ActionType, AuditService, EntityType
+from backend.services.backup_server import SERVER_HOST
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
@@ -361,7 +362,7 @@ def put_policy(
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
     host = _host_or_404(db, host_id)
     if backup_server.server_host_id(db) == str(host.id):
-        raise HTTPException(status_code=409, detail=backup_server.SERVER_HOST)
+        raise HTTPException(status_code=409, detail=_(SERVER_HOST))
     return save_policy(db, current_user, host, body)
 
 
@@ -657,7 +658,7 @@ def backup_restore(
 
 
 # The server's own backup (25.9): SysManage never holds its key.
-ESCROW_ONLY = _(
+ESCROW_ONLY = N_(
     "This backup is encrypted to your break-glass escrow key, which SysManage "
     "never holds. Restore it by hand with restate and that key, as the server "
     "recovery runbook describes."
@@ -673,7 +674,7 @@ def key_needed(where: str, policy: models.BackupPolicy) -> bool:
     if not jobs.needs_secret_key(where, policy):
         return False
     if jobs.escrow_keyed(policy):
-        raise HTTPException(status_code=409, detail=ESCROW_ONLY)
+        raise HTTPException(status_code=409, detail=_(ESCROW_ONLY))
     if "decrypt" not in jobs.abilities(policy):
         raise HTTPException(
             status_code=409,

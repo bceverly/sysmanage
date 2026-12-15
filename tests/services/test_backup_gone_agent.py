@@ -234,7 +234,7 @@ def test_a_warning_before_the_cloud_copy_expires(session, settings):
     expiry._LAST.clear()
     mails = []
     with patch("backend.services.backup_gone_notice.mail",
-               side_effect=lambda db, subject, body: mails.append(body)):  # fmt: skip
+               side_effect=lambda db, compose: mails.append(compose()[1])):  # fmt: skip
         assert expiry.tick(session, datetime(2026, 11, 1)) == 0  # too far ahead
         expiry._LAST.clear()
         assert expiry.tick(session, datetime(2026, 12, 20)) == 1

@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     Boolean,
     Column,
     DateTime,
@@ -84,6 +85,21 @@ class UserMfaEnrollment(Base):
     )
     last_used_at = Column(DateTime, nullable=True)
     last_used_method = Column(String(20), nullable=True)  # "totp" | "backup_code"
+    # The TOTP time step (unix time // period) of the last code accepted.
+    # A code is refused unless its step is newer, so a code seen once
+    # (shoulder-surfed, phished, logged) cannot be used a second time
+    # (RFC 6238 section 5.2).  Written with a conditional UPDATE so two
+    # parallel requests carrying the same code cannot both win.
+    last_totp_step = Column(BigInteger, nullable=True)
+    # A re-enrollment that has been started but not confirmed yet: the new
+    # Fernet-encrypted secret waits here while the live secret and backup
+    # codes above keep working, until enroll/complete verifies a code
+    # from it.  NULL when no re-enrollment is in progress.
+    pending_totp_secret_encrypted = Column(Text, nullable=True)
+    # When the enrollment was confirmed with its first code.  NULL while a
+    # first enrollment is still being set up; once set, replacing the
+    # second factor needs the account password.
+    confirmed_at = Column(DateTime, nullable=True)
 
     def __repr__(self):
         return f"<UserMfaEnrollment(user_id={self.user_id})>"

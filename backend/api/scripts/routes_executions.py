@@ -229,9 +229,8 @@ def execute_script(  # NOSONAR
             except Exception as e:
                 # Update execution log to failed
                 execution_log.status = "failed"
-                execution_log.error_message = _(
-                    "Failed to queue script execution: {}"
-                ).format(str(e))
+                # Shown in the UI: the fixed message, the detail is logged.
+                execution_log.error_message = _("Failed to queue script execution")
                 execution_log.updated_at = datetime.now(timezone.utc).replace(
                     tzinfo=None
                 )

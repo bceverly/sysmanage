@@ -116,7 +116,7 @@ def get_opentelemetry_status(
         logger.exception("Error getting OpenTelemetry status: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to get OpenTelemetry status: %s") % str(e),
+            detail=_("Failed to get OpenTelemetry status"),
         ) from e
 
 
@@ -184,5 +184,5 @@ def get_opentelemetry_coverage(db: Session = Depends(get_tenant_db)):
         logger.exception("Error getting OpenTelemetry coverage statistics: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve OpenTelemetry coverage: %s") % str(e),
+            detail=_("Failed to retrieve OpenTelemetry coverage"),
         ) from e

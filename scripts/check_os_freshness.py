@@ -15,7 +15,8 @@ one declared list of every package channel; this script compares it with:
 
 1. endoflife.date (per-OS support rule: see build-targets.yaml);
 2. the CI workflow matrices of sysmanage and sysmanage-agent, and the docs'
-   release lists in sysmanage-docs/data;
+   release lists in sysmanage-docs/data; the cross-build table
+   installer/cross/targets (os_freshness_cross.py);
 3. the live build services: Fedora Copr, Launchpad, openSUSE Build Service.
 
 Exit status: 1 on any ERROR, 0 otherwise (warnings and notices included).
@@ -51,6 +52,7 @@ from os_freshness_core import (  # noqa: E402
     Report,
     load_config,
 )
+from os_freshness_cross import check_cross_targets  # noqa: E402
 from os_freshness_lifecycle import check_lifecycle  # noqa: E402
 from os_freshness_live import (  # noqa: E402
     check_copr,
@@ -222,6 +224,7 @@ def run(args, fetch=None, env=None):
     lifecycles = fetch_lifecycles(config, fetch, report, today)
     resolve_codenames(config, lifecycles)
     check_lifecycle(config, lifecycles, report)
+    check_cross_targets(lifecycles, args.server_repo, report)
     try:
         check_parity(config, report)
     except ConfigError as exc:

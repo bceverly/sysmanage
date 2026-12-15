@@ -332,7 +332,7 @@ def check_graylog_health():  # NOSONAR
         except Exception as e:
             logger.exception("Error accessing graylog_url property: %s", e)
             raise HTTPException(
-                status_code=500, detail=_("Error retrieving Graylog URL: %s") % str(e)
+                status_code=500, detail=_("Error retrieving Graylog URL")
             ) from e
 
         if not graylog_url:

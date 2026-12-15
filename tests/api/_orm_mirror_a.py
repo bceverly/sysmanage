@@ -319,6 +319,8 @@ class User(TestBase):
     )
     # Sticky last-selected tenant (soft ref to registry_tenant.id; no FK)
     last_tenant_id = Column(GUID(), nullable=True)
+    # UI language for mail sent outside a request (NULL = server language)
+    preferred_language = Column(String(16), nullable=True)
 
     # Runtime role cache (not stored in database)
     _role_cache = None

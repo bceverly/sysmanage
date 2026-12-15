@@ -642,7 +642,7 @@ async def handle_diagnostic_result(db: Session, connection, message_data: dict):
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process diagnostic result: %s") % str(e),
+            "message": _("Failed to process diagnostic result"),
             "data": {},
         }
 
@@ -908,6 +908,6 @@ async def handle_installation_status(  # NOSONAR
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to update package installation status: %s") % str(e),
+            "message": _("Failed to update package installation status"),
             "data": {},
         }

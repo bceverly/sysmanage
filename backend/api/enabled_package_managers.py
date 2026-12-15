@@ -263,7 +263,7 @@ def get_enabled_package_managers(
         logger.exception("Error getting enabled package managers: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve enabled package managers: %s") % str(e),
+            detail=_("Failed to retrieve enabled package managers"),
         ) from e
 
 
@@ -369,13 +369,11 @@ def create_enabled_package_manager(
 
     except HTTPException:
         raise
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:
         logger.exception("Error creating enabled package manager: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to create enabled package manager: %s") % str(e),
+            detail=_("Failed to create enabled package manager"),
         ) from e
 
 
@@ -461,5 +459,5 @@ def delete_enabled_package_manager(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to delete enabled package manager: %s") % str(e),
+            detail=_("Failed to delete enabled package manager"),
         ) from e

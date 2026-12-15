@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import time
 
+from backend.i18n import _
 from backend.persistence import db, models
 from backend.persistence.models.server_configuration import (
     DEFAULT_FEDERATION_ROLE,
@@ -76,8 +77,8 @@ def set_server_role(role: str) -> str:
     """
     if role not in VALID_SERVER_ROLES:
         raise ValueError(
-            f"invalid server role {role!r}; must be one of: "
-            f"{', '.join(VALID_SERVER_ROLES)}"
+            _("Invalid server role %(role)s; must be one of: %(allowed)s")
+            % {"role": role, "allowed": ", ".join(VALID_SERVER_ROLES)}
         )
     session_local = db.get_session_local()
     with session_local() as session:
@@ -122,8 +123,8 @@ def set_federation_role(role: str) -> str:
     """
     if role not in VALID_FEDERATION_ROLES:
         raise ValueError(
-            f"invalid federation role {role!r}; must be one of: "
-            f"{', '.join(VALID_FEDERATION_ROLES)}"
+            _("Invalid federation role %(role)s; must be one of: %(allowed)s")
+            % {"role": role, "allowed": ", ".join(VALID_FEDERATION_ROLES)}
         )
     session_local = db.get_session_local()
     with session_local() as session:

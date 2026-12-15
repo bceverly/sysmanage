@@ -148,5 +148,5 @@ def get_commercial_antivirus_status(
         )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve commercial antivirus status: %s") % str(e),
+            detail=_("Failed to retrieve commercial antivirus status"),
         ) from e

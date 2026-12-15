@@ -7,6 +7,7 @@ Queue Management API endpoints for managing message queues.
 """
 
 import asyncio
+import logging
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -18,7 +19,10 @@ from backend.persistence import db, models
 from backend.persistence.db import get_db
 from backend.persistence.models import MessageQueue
 from backend.security.roles import SecurityRoles
+from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_manager import server_queue_manager
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -80,9 +84,12 @@ def _get_failed_messages_sync() -> List[Dict[str, Any]]:
 
             return result
         except Exception as e:
+            # The cause goes to the server log only: a database error names
+            # tables, columns and hosts the browser has no business seeing.
+            logger.exception("Failed to fetch failed messages")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Failed to fetch failed messages: {str(e)}",
+                detail=_("Failed to fetch failed messages"),
             ) from e
 
 
@@ -94,9 +101,10 @@ async def get_failed_messages(
     Get all expired/failed messages from the queue.
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
-    # Run the synchronous database operation in a thread pool
-    loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_failed_messages_sync)
+    # Run the synchronous database operation in a thread pool.  to_thread,
+    # not run_in_executor: it carries the request's context (its language)
+    # into the thread, so the error text below is in the user's language.
+    return await asyncio.to_thread(_get_failed_messages_sync)
 
 
 @router.delete("/failed")
@@ -150,7 +158,7 @@ def delete_failed_messages(
 
         return {
             "deleted_count": deleted_count,
-            "message": f"Successfully deleted {deleted_count} expired messages",
+            "message": _("Expired messages deleted: %d") % deleted_count,
         }
     except HTTPException:
         # A deliberate 4xx (bad request, host not found) is the answer, not
@@ -158,9 +166,12 @@ def delete_failed_messages(
         raise
     except Exception as e:
         db_session.rollback()
+        logger.exception(
+            "Failed to delete failed messages %s", sanitize_log(str(message_ids))
+        )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to delete failed messages: {str(e)}",
+            detail=_("Failed to delete failed messages"),
         ) from e
 
 
@@ -193,16 +204,14 @@ def _get_message_details_sync(message_id: str) -> Dict[str, Any]:
             # Deserialize and format message data for display
             try:
                 message_data = server_queue_manager.deserialize_message_data(message)
-            except Exception as e:
+            except Exception:
                 # Log the full error for debugging but don't expose details to external users
-                from backend.utils.verbosity_logger import get_logger
-
-                logger = get_logger(__name__)
                 logger.exception(
-                    f"Failed to deserialize message {message.message_id}: {str(e)}"
+                    "Failed to deserialize message %s",
+                    sanitize_log(str(message.message_id)),
                 )
                 message_data = {
-                    "error": "Failed to deserialize message data",
+                    "error": _("Failed to deserialize message data"),
                     "type": "deserialization_error",
                 }
 
@@ -242,11 +251,9 @@ def _get_message_details_sync(message_id: str) -> Dict[str, Any]:
             raise
         except Exception as e:
             # Log the full error for debugging but don't expose details to external users
-            from backend.utils.verbosity_logger import get_logger
-
-            logger = get_logger(__name__)
             logger.exception(
-                f"Failed to fetch message details for message {message_id}: {str(e)}"
+                "Failed to fetch message details for message %s",
+                sanitize_log(message_id),
             )
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -263,6 +270,6 @@ async def get_message_details(
     Get detailed information about a specific message.
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
-    # Run the synchronous database operation in a thread pool
-    loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(None, _get_message_details_sync, message_id)
+    # Run the synchronous database operation in a thread pool (to_thread
+    # carries the request's language into it; see get_failed_messages).
+    return await asyncio.to_thread(_get_message_details_sync, message_id)

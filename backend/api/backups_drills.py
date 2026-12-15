@@ -11,6 +11,7 @@ Backups and Create Child Host); ``POST .../drill/run`` starts one now.
 the engines.  See ``backend/services/backup_drill.py``.
 """
 
+import logging
 from typing import Any, Dict, List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -31,6 +32,8 @@ from backend.services import backup_recovery as recovery
 # Registers every recovery module's steps (and so its four-eyes kinds' work).
 import backend.services.backup_recovery_hooks  # noqa: F401  pylint: disable=unused-import
 from backend.services.audit_service import EntityType
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
@@ -105,10 +108,13 @@ def put_drill(
             network=body.network, probes=probes,
         )  # fmt: skip
     except ValueError as error:
-        code = str(error)
-        raise HTTPException(
-            status_code=409, detail=_messages().get(code, code)
-        ) from error
+        # The service refuses with a code; any other ValueError's text is
+        # not ours to show (logged instead).
+        message = _messages().get(str(error))
+        if message is None:
+            logger.warning("Restore drill for host %s not saved: %s", host.id, error)
+            message = _("The restore drill schedule could not be saved")
+        raise HTTPException(status_code=409, detail=message) from error
     _audit(db, current_user, EntityType.HOST, host.id, host.fqdn,
            "Restore drill schedule saved", drills.policy_view(row))  # fmt: skip
     db.commit()

@@ -6,6 +6,7 @@
 Package installation and uninstallation operations.
 """
 
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -30,6 +31,9 @@ from backend.websocket.queue_manager import (
     QueueDirection,
     server_queue_manager,
 )
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 
 def install_packages_operation(  # NOSONAR
@@ -204,10 +208,13 @@ def install_packages_operation(  # NOSONAR
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue package installation (host_id=%s)", sanitize_log(host_id)
+        )
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue package installation: %s") % str(e),
+            detail=_("Failed to queue package installation"),
         ) from e
 
 
@@ -383,8 +390,11 @@ def uninstall_packages_operation(  # NOSONAR
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to queue package uninstallation (host_id=%s)", sanitize_log(host_id)
+        )
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to queue package uninstallation: %s") % str(e),
+            detail=_("Failed to queue package uninstallation"),
         ) from e

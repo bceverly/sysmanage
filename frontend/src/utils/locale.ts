@@ -19,3 +19,17 @@ export const appLocale = (): string | undefined => {
     if (!language || language === 'cimode') return undefined;
     return language.replace('_', '-');
 };
+
+/**
+ * Headers that tell the server which language to answer in: the language the
+ * user picked in SysManage, so API messages and errors come back in it (and
+ * the server remembers it for the emails it sends this user).  Without this
+ * the browser sends its own language, which is wrong for a user who chose
+ * German on an English browser.  Empty before i18n has a language, which
+ * leaves the browser's default in place.  Every hand-written ``fetch`` to
+ * /api must spread this in; the shared axios client adds it on its own.
+ */
+export const languageHeaders = (): Record<string, string> => {
+    const locale = appLocale();
+    return locale ? { 'Accept-Language': locale } : {};
+};

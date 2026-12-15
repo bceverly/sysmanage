@@ -12,12 +12,14 @@ before -- ``repository_mirroring`` imports this module at the end of its body to
 trigger registration.
 """
 
+import logging
 from typing import Optional
 
 from fastapi import Body, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.engine_errors import engine_errors
 from backend.api.repository_mirroring import router
 from backend.api.repository_mirroring_helpers import (
     _PLATFORM_CONFIG_NOT_FOUND,
@@ -30,6 +32,8 @@ from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------
 # Setup-status card (Phase 10.4.1)
@@ -126,8 +130,15 @@ def install_mirror_tools(
     pid = _parse_uuid(host_id, "host_id")
     try:
         plan = engine.build_mirror_setup_install_plan(request.package_manager)
-    except Exception as exc:  # engine raises MirrorConfigError on unknown PM
+    except engine_errors(engine, "MirrorConfigError") as exc:
+        # The engine's refusal (an unknown package manager): written for the
+        # operator.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Could not build the mirror tools install plan for %s", pid)
+        raise HTTPException(
+            status_code=500, detail=_("Could not build the mirror tools install plan")
+        ) from exc
     msg_id = _dispatch_plan(
         plan, pid, action="setup_install", mirror_id="", timeout=900
     )

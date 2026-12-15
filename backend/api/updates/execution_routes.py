@@ -228,11 +228,15 @@ def execute_updates(  # NOSONAR
                         }
                     )
 
-                except (ConnectionError, ValueError, RuntimeError) as e:
+                except (ConnectionError, ValueError, RuntimeError):
                     # Rollback execution status on WebSocket failure
+                    logger.exception(
+                        "Failed to send the update command to host %s",
+                        sanitize_log(host_id),
+                    )
                     for log in execution_logs:
                         log.status = "failed"
-                        log.error_message = _("Failed to send command: %s") % str(e)
+                        log.error_message = _("Failed to send command")
                     session.commit()
 
                     results.append(
@@ -240,7 +244,7 @@ def execute_updates(  # NOSONAR
                             "host_id": host_id,
                             "hostname": host.fqdn,
                             "success": False,
-                            "error": _("Failed to send update command: %s") % str(e),
+                            "error": _("Failed to send update command"),
                         }
                     )
 
@@ -253,7 +257,7 @@ def execute_updates(  # NOSONAR
         logger.exception("Update execution failed: %s", str(e))
         logger.exception("Full traceback:\n%s", error_details)
         raise HTTPException(
-            status_code=500, detail=_("Failed to execute updates: %s") % str(e)
+            status_code=500, detail=_("Failed to execute updates")
         ) from e
 
 
@@ -311,6 +315,9 @@ def get_execution_log(
         # a failure to wrap into a 500.
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to get execution log (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
-            status_code=500, detail=_("Failed to get execution log: %s") % str(e)
+            status_code=500, detail=_("Failed to get execution log")
         ) from e

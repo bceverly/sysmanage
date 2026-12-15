@@ -32,6 +32,7 @@ Every change, sign-in and run is audited.  An air-gapped repository
 appliance has no internet, so the feature is hidden there (404).
 """
 
+import logging
 import uuid
 from typing import Any, Dict, Optional
 
@@ -49,6 +50,8 @@ from backend.services import cloud_backup_kinds as kinds
 from backend.services import cloud_backup_secrets as secrets
 from backend.services import cloud_backup_views as views
 from backend.services.audit_service import ActionType, AuditService, EntityType
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
@@ -169,14 +172,17 @@ def _settings(body: AccountSettings) -> Dict[str, Any]:
 
 
 def _store(store, account_id, value: str, failed: str) -> str:
-    """One secret into OpenBAO; its path, or a 503 saying why not
-    (``failed`` is the translated sentence, with one ``%s`` for why)."""
+    """One secret into OpenBAO; its path, or a 503 saying it failed
+    (``failed`` is the translated sentence).  OpenBAO's own words name
+    paths and addresses, so they go to the server log, not the response."""
     try:
         return store(account_id, value)
     except cloud.CloudBackupRefused as refused:
         raise _refused(refused) from refused
-    except Exception as error:  # the vault's own message says why
-        raise HTTPException(status_code=503, detail=failed % error) from error
+    except Exception as error:
+        logger.exception("OpenBAO could not store a secret for iCloud account %s",
+                         account_id)  # fmt: skip
+        raise HTTPException(status_code=503, detail=failed) from error
 
 
 # --- reading ------------------------------------------------------------------
@@ -278,11 +284,11 @@ def cloud_account_create(
     reference = app_reference = None
     if body.password:
         reference = _store(secrets.store_password, account_id, body.password,
-                           _("OpenBAO could not store the password: %s"))  # fmt: skip
+                           _("OpenBAO could not store the password"))  # fmt: skip
     if (body.app_password or "").strip():
         app_reference = _store(
             secrets.store_app_password, account_id, body.app_password,
-            _("OpenBAO could not store the app-specific password: %s"))  # fmt: skip
+            _("OpenBAO could not store the app-specific password"))  # fmt: skip
     now = cloud.now()
     account = models.CloudBackupAccount(
         id=account_id,
@@ -321,14 +327,14 @@ def cloud_account_update(
     old_references = []
     if body.password:
         reference = _store(secrets.store_password, account.id, body.password,
-                           _("OpenBAO could not store the password: %s"))  # fmt: skip
+                           _("OpenBAO could not store the password"))  # fmt: skip
         old_references.append(account.password_ref)
         account.password_ref, account.password_set_at = reference, cloud.now()
     app_changed = bool((body.app_password or "").strip())
     if app_changed:
         reference = _store(
             secrets.store_app_password, account.id, body.app_password,
-            _("OpenBAO could not store the app-specific password: %s"))  # fmt: skip
+            _("OpenBAO could not store the app-specific password"))  # fmt: skip
         old_references.append(account.app_password_ref)
         account.app_password_ref = reference
         account.app_password_set_at = cloud.now()

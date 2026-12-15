@@ -7,6 +7,7 @@ Helper functions for package management API.
 Synchronous database operations to be run in thread pools.
 """
 
+import logging
 from typing import List, Optional
 
 from fastapi import HTTPException
@@ -19,6 +20,9 @@ from backend.persistence import db as db_module
 from backend.persistence.models import AvailablePackage, Host
 from backend.persistence.partitions import get_request_engine
 from backend.services import os_family
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 # What makes two catalog rows "the same package" for an OS-level view.
 #
@@ -99,9 +103,13 @@ def get_packages_summary_sync(tenant_id=None) -> List[dict]:
             return summary_list
 
         except Exception as e:
+            logger.exception(
+                "Failed to retrieve package summary (tenant_id=%s)",
+                sanitize_log(tenant_id),
+            )
             raise HTTPException(
                 status_code=500,
-                detail=_("Failed to retrieve package summary: %s") % str(e),
+                detail=_("Failed to retrieve package summary"),
             ) from e
 
 
@@ -220,8 +228,15 @@ def search_packages_count_sync(  # pylint: disable=too-many-arguments,too-many-p
             return {"total_count": total_count}
 
         except Exception as e:
+            logger.exception(
+                "Failed to count packages (os_name=%s, os_version=%s, tenant_id=%s, host_id=%s)",
+                sanitize_log(os_name),
+                sanitize_log(os_version),
+                sanitize_log(tenant_id),
+                sanitize_log(host_id),
+            )
             raise HTTPException(
-                status_code=500, detail=_("Failed to count packages: %s") % str(e)
+                status_code=500, detail=_("Failed to count packages")
             ) from e
 
 
@@ -308,6 +323,13 @@ def search_packages_sync(  # pylint: disable=too-many-arguments,too-many-positio
             ]
 
         except Exception as e:
+            logger.exception(
+                "Failed to search packages (os_name=%s, os_version=%s, tenant_id=%s, host_id=%s)",
+                sanitize_log(os_name),
+                sanitize_log(os_version),
+                sanitize_log(tenant_id),
+                sanitize_log(host_id),
+            )
             raise HTTPException(
-                status_code=500, detail=_("Failed to search packages: %s") % str(e)
+                status_code=500, detail=_("Failed to search packages")
             ) from e

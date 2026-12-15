@@ -221,7 +221,7 @@ def test_deleting_a_policy_keeps_the_record(session, settings):
 
 def test_the_notice_goes_out_once(session, settings, monkeypatch):
     mails = []
-    monkeypatch.setattr(notice, "mail", lambda db, subject, body: mails.append(body))
+    monkeypatch.setattr(notice, "mail", lambda db, compose: mails.append(compose()[1]))
     _s, row = _gone(session)
     other = _backed_up(session)
     other.host.last_access = jobs.now() - timedelta(days=40)

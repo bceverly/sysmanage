@@ -112,7 +112,7 @@ def get_column_preferences(
         logger.exception("Error getting column preferences: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve column preferences: %s") % str(e),
+            detail=_("Failed to retrieve column preferences"),
         ) from e
 
 
@@ -197,7 +197,7 @@ def update_column_preferences(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to update column preferences: %s") % str(e),
+            detail=_("Failed to update column preferences"),
         ) from e
 
 
@@ -256,7 +256,7 @@ def delete_column_preferences(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to delete column preferences: %s") % str(e),
+            detail=_("Failed to delete column preferences"),
         ) from e
 
 
@@ -318,7 +318,7 @@ def get_dashboard_card_preferences(
         logger.exception("Error getting dashboard card preferences: %s", e)
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve dashboard card preferences: %s") % str(e),
+            detail=_("Failed to retrieve dashboard card preferences"),
         ) from e
 
 
@@ -412,5 +412,5 @@ def update_dashboard_card_preferences(
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to update dashboard card preferences: %s") % str(e),
+            detail=_("Failed to update dashboard card preferences"),
         ) from e

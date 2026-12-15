@@ -120,6 +120,6 @@ async def handle_process_status_update(db: Session, connection, message_data: di
         return {
             "message_type": "error",
             "error_type": "operation_failed",
-            "message": _("Failed to process process status update: %s") % str(e),
+            "message": _("Failed to process process status update"),
             "data": {},
         }

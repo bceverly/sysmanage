@@ -58,7 +58,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import AirgapImportPanel from '../Components/AirgapImportPanel';
-import { appLocale } from '../utils/locale';
+import { appLocale, languageHeaders } from '../utils/locale';
 
 // Default freshness threshold used by the dashboard when the backend
 // doesn't surface its own.  Matches the conservative default used in
@@ -139,7 +139,7 @@ const AirgapRepositories: React.FC = () => {
     }
     const token = localStorage.getItem('bearer_token');
     fetch('/api/v1/airgap/repository/repositories', {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: { ...languageHeaders(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     })
       .then((r) => {
         if (r.status === 404) {

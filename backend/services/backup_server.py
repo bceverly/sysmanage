@@ -26,7 +26,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from backend.config import config
-from backend.i18n import _
+from backend.i18n import N_
 from backend.persistence import models
 from backend.services import backup_escrow
 from backend.services import backup_jobs as jobs
@@ -86,7 +86,7 @@ def server_host_id(db: Session) -> Optional[str]:
 # Configure on the server's own host (found 2026-11-12): production's plain
 # policy stopped PostgreSQL for 5 min 42 s, backed up OpenBAO's init.json and
 # the server's token, and encrypted to a key kept in that same OpenBAO.
-SERVER_HOST = _(
+SERVER_HOST = N_(
     "This host is the SysManage server. Use Back up this SysManage server, "
     "which keeps its database running, leaves OpenBAO's unseal key out and "
     "encrypts to the escrow key"
@@ -177,7 +177,7 @@ def mark(db: Session, policy: models.BackupPolicy) -> Optional[models.BackupPoli
 # Pro+ (25.9): the server's own backup is encrypted to the operator's
 # break-glass escrow PUBLIC key -- never to a key in its own OpenBAO, which
 # restoring OpenBAO would need first.
-NO_ESCROW_KEY = _(
+NO_ESCROW_KEY = N_(
     "Save a break-glass escrow key first: the SysManage server's own backup is "
     "encrypted to it, so restoring OpenBAO never needs a key kept inside OpenBAO"
 )

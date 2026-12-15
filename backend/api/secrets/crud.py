@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.i18n import _
+from backend.i18n import N_, _
 from backend.licensing.feature_gate import refuse_unlicensed
 from backend.licensing.module_loader import module_loader
 from backend.persistence.db import get_db
@@ -33,7 +33,7 @@ from .models import SecretCreate, SecretResponse, SecretUpdate, SecretWithConten
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-_SECRET_NOT_FOUND = _("Secret not found")
+_SECRET_NOT_FOUND = N_("Secret not found")
 _VAULT_UNAVAILABLE_SUFFIX = " - vault service may not be running"
 
 
@@ -96,7 +96,7 @@ def get_secret_metadata(
     _check_secrets_module()
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
     if not secret:
-        raise HTTPException(status_code=404, detail=_SECRET_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
     return secret.to_dict()
 
 
@@ -114,7 +114,7 @@ def get_secret_content(
     _check_secrets_module()
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
     if not secret:
-        raise HTTPException(status_code=404, detail=_SECRET_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
 
     try:
         vault = VaultService()
@@ -194,7 +194,7 @@ def update_secret(
 
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
     if not secret:
-        raise HTTPException(status_code=404, detail=_SECRET_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
 
     # If new content is provided, store it in vault
     if secret_data.content:
@@ -250,7 +250,7 @@ def delete_secret(
 
     secret = db.query(Secret).filter(Secret.id == secret_id).first()
     if not secret:
-        raise HTTPException(status_code=404, detail=_SECRET_NOT_FOUND)
+        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
 
     # Delete from vault
     try:

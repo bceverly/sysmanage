@@ -28,10 +28,10 @@ from backend.api.password_reset import get_dynamic_hostname
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config
 from backend.config.public_url import build_public_base_url
-from backend.i18n import _
+from backend.i18n import _, request_language
 from backend.persistence import db, models
 from backend.security.roles import SecurityRoles
-from backend.services import invitation_service
+from backend.services import account_emails, invitation_service
 from backend.services.email_service import email_service
 from backend.services.tenant_directory import resolve_tenant_for_email
 
@@ -126,47 +126,24 @@ def _require_add_user(session, current_user: str):
     return auth_user
 
 
-def send_invitation_email(email: str, token: str, _request: Request) -> bool:
-    """Send the invitation email with a one-time accept link."""
+def send_invitation_email(
+    email: str, token: str, _request: Request, language: Optional[str] = None
+) -> bool:
+    """Send the invitation email with a one-time accept link, in
+    ``language`` (None: the request's language, else the server's): the
+    invitee has never used the UI, so the inviting administrator's
+    language is the best guess."""
     if not email_service.is_enabled():
         return False
 
     the_config = config.get_config()
     base_url = build_public_base_url(the_config, get_dynamic_hostname)
-    accept_url = f"{base_url}/accept-invitation?token={token}"
-
-    templates = the_config.get("email", {}).get("templates", {})
-    tmpl = templates.get("invitation", {})
-    subject = tmpl.get("subject", "You've been invited to SysManage")
-    body = tmpl.get(
-        "text_body",
-        """Hello,
-
-You have been invited to SysManage by an administrator.
-
-To accept the invitation and set your password, click the link below:
-{accept_url}
-
-This invitation will expire in 7 days.
-
-If you did not expect this email, you can ignore it.
-
---
-SysManage System""",
-    ).format(accept_url=accept_url)
-    html_body = tmpl.get(
-        "html_body",
-        """<html><body>
-<p>Hello,</p>
-<p>You have been invited to SysManage by an administrator.</p>
-<p>To accept the invitation and set your password, click the link below:</p>
-<p><a href="{accept_url}">Accept Invitation</a></p>
-<p>This invitation will expire in 7 days.</p>
-<p>If you did not expect this email, you can ignore it.</p>
-<hr><p><em>SysManage System</em></p>
-</body></html>""",
-    ).format(accept_url=accept_url)
-
+    subject, body, html_body = account_emails.compose(
+        "invitation",
+        f"{base_url}/accept-invitation?token={token}",
+        language or request_language(),
+        the_config.get("email", {}).get("templates", {}),
+    )
     return email_service.send_email(
         to_addresses=[email],
         subject=subject,

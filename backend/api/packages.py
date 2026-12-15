@@ -7,6 +7,7 @@ API routes for package management in SysManage.
 Provides endpoints for retrieving available packages from different package managers.
 """
 
+import logging
 import asyncio
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -39,7 +40,7 @@ from backend.api.packages_operations import (
     uninstall_packages_operation,
 )
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence.db import get_db
 from backend.persistence.models import (
     AvailablePackage,
@@ -54,6 +55,9 @@ from backend.websocket.queue_manager import (
     QueueDirection,
     server_queue_manager,
 )
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 # Authenticated router for package management
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -74,8 +78,8 @@ async def get_packages_summary():
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    summary_dicts = await loop.run_in_executor(
-        None, get_packages_summary_sync, tenant_id
+    summary_dicts = await run_in_executor_with_language(
+        loop, None, get_packages_summary_sync, tenant_id
     )
     return [OSPackageSummary(**summary) for summary in summary_dicts]
 
@@ -104,9 +108,14 @@ def get_package_managers(
         return sorted(managers)
 
     except Exception as e:
+        logger.exception(
+            "Failed to retrieve package managers (os_name=%s, os_version=%s)",
+            sanitize_log(os_name),
+            sanitize_log(os_version),
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve package managers: %s") % str(e),
+            detail=_("Failed to retrieve package managers"),
         ) from e
 
 
@@ -136,7 +145,8 @@ async def search_packages_count(
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
+    return await run_in_executor_with_language(
+        loop,
         None,
         search_packages_count_sync,
         query,
@@ -177,7 +187,8 @@ async def search_packages(
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    package_dicts = await loop.run_in_executor(
+    package_dicts = await run_in_executor_with_language(
+        loop,
         None,
         search_packages_sync,
         query,
@@ -234,8 +245,9 @@ def get_os_versions(db: Session = Depends(get_tenant_db)):
         ]
 
     except Exception as e:
+        logger.exception("Failed to retrieve OS versions")
         raise HTTPException(
-            status_code=500, detail=_("Failed to retrieve OS versions: %s") % str(e)
+            status_code=500, detail=_("Failed to retrieve OS versions")
         ) from e
 
 
@@ -283,12 +295,13 @@ def get_packages_by_manager(
         ]
 
     except Exception as e:
+        logger.exception(
+            "Failed to retrieve packages for manager %s", sanitize_log(manager_name)
+        )
         raise HTTPException(
             status_code=500,
-            detail=_(
-                "Failed to retrieve packages for manager %(manager_name)s: %(error)s"
-            )
-            % {"manager_name": manager_name, "error": str(e)},
+            detail=_("Failed to retrieve packages for manager %(manager_name)s")
+            % {"manager_name": manager_name},
         ) from e
 
 
@@ -349,8 +362,13 @@ def refresh_packages_for_os_version(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to request package refresh (os_name=%s, os_version=%s)",
+            sanitize_log(os_name),
+            sanitize_log(os_version),
+        )
         raise HTTPException(
-            status_code=500, detail=_("Failed to request package refresh: %s") % str(e)
+            status_code=500, detail=_("Failed to request package refresh")
         ) from e
 
 
@@ -455,9 +473,13 @@ def get_installation_history(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to retrieve installation history (host_id=%s)",
+            sanitize_log(host_id),
+        )
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to retrieve installation history: %s") % str(e),
+            detail=_("Failed to retrieve installation history"),
         ) from e
 
 
@@ -502,10 +524,11 @@ def handle_installation_completion(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception("Failed to record installation completion")
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to record installation completion: %s") % str(e),
+            detail=_("Failed to record installation completion"),
         ) from e
 
 
@@ -552,8 +575,12 @@ def delete_installation_record(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to delete installation record (request_id=%s)",
+            sanitize_log(request_id),
+        )
         db.rollback()
         raise HTTPException(
             status_code=500,
-            detail=_("Failed to delete installation record: %s") % str(e),
+            detail=_("Failed to delete installation record"),
         ) from e

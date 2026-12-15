@@ -164,14 +164,13 @@ def import_trusted_peer(payload: ImportTrustedPeer):
             payload.name, payload.public_key_pem
         )
     except ValueError as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=_("Invalid public key: %s") % str(exc),
-        ) from exc
+        # The cryptography library's words, not ours: logged, not returned.
+        logger.warning("Rejected trusted-peer key: %s", exc)
+        raise HTTPException(status_code=400, detail=_("Invalid public key")) from exc
     except OSError as exc:
+        logger.exception("Could not write the trusted-peer key to the keyring")
         raise HTTPException(
-            status_code=500,
-            detail=_("Could not write key to keyring: %s") % str(exc),
+            status_code=500, detail=_("Could not write key to keyring")
         ) from exc
     return TrustedPeer(**result)
 

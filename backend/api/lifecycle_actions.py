@@ -15,12 +15,14 @@ Gated behind the Professional ``OS_LIFECYCLE`` feature (defense in depth; the UI
 hides it when unlicensed).
 """
 
+import logging
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.features import FeatureCode, ModuleCode
@@ -33,6 +35,8 @@ from backend.services.audit_service import ActionType, AuditService, EntityType,
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 queue_ops = QueueOperations()
@@ -123,8 +127,16 @@ def upgrade_host_release(
             method=body.method or _agent_method(host),
             scheduled_at=body.scheduled_at,
         )
-    except Exception as exc:  # engine raises LifecycleServiceError on bad input
+    except engine_errors(engine, "LifecycleServiceError") as exc:
+        # The engine's refusal on bad input: written for the operator.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception(
+            "Could not create the release upgrade job for host %s", host.id
+        )
+        raise HTTPException(
+            status_code=500, detail=_("Could not create the release upgrade job")
+        ) from exc
 
     # Dispatch the upgrade command to the agent (tenant-scoped queue).
     command_message = create_command_message(

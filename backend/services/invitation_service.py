@@ -19,6 +19,7 @@ from typing import List, Optional
 
 from argon2 import PasswordHasher
 
+from backend.i18n import _
 from backend.persistence import models
 
 # Invitations live longer than a password reset (24h) -- a new hire may take a
@@ -33,7 +34,8 @@ def _now():
 
 
 class InvitationError(Exception):
-    """Raised for invalid invitation operations (caller maps to HTTP)."""
+    """Raised for invalid invitation operations (caller maps to HTTP).
+    The message is translated: the API returns it to the browser."""
 
 
 def create_invitation(
@@ -56,7 +58,7 @@ def create_invitation(
         session.query(models.User).filter(models.User.userid == email).first()
     )
     if existing_user is not None:
-        raise InvitationError("A user with that email already exists")
+        raise InvitationError(_("A user with that email already exists"))
 
     role_ids = role_ids or []
     if role_ids:
@@ -66,7 +68,7 @@ def create_invitation(
             .count()
         )
         if found != len(set(role_ids)):
-            raise InvitationError("One or more security roles do not exist")
+            raise InvitationError(_("One or more security roles do not exist"))
 
     # Supersede any live invitation for the same email.
     for inv in (
@@ -151,7 +153,7 @@ def accept_invitation(
     """
     inv = get_valid_invitation(session, token)
     if inv is None:
-        raise InvitationError("Invalid or expired invitation")
+        raise InvitationError(_("Invalid or expired invitation"))
 
     if (
         session.query(models.User).filter(models.User.userid == inv.email).first()
@@ -159,7 +161,7 @@ def accept_invitation(
     ):
         # Email got an account between invite and accept -- don't double-create.
         inv.revoked_at = _now()
-        raise InvitationError("A user with that email already exists")
+        raise InvitationError(_("A user with that email already exists"))
 
     user = models.User(
         userid=inv.email,

@@ -11,7 +11,11 @@
  *   2. Enrolling   -- QR code of the provisioning URI (the key typed by
  *                    hand as a fallback) + first-code field.
  *   3. Enrolled    -- status summary + buttons to disable / regenerate
- *                    backup codes.
+ *                    backup codes / set up a new authenticator.  Like
+ *                    disabling, setting up a new authenticator asks for
+ *                    the account password first, so a stolen session
+ *                    cannot replace the second factor; the old one keeps
+ *                    working until the new one is confirmed.
  *   4. Codes-shown -- backup codes panel after enroll/regenerate; user
  *                    must acknowledge before the panel hides them.
  *
@@ -61,6 +65,54 @@ import AsyncButton from './AsyncButton';
 export const groupSecret = (secret: string): string =>
   (secret.replace(/\s+/g, '').match(/.{1,4}/g) || []).join(' ');
 
+interface ReenrollDialogProps {
+  open: boolean;
+  password: string;
+  busy: boolean;
+  onPasswordChange: (value: string) => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}
+
+/** Password prompt before replacing a confirmed enrollment. */
+const ReenrollDialog: React.FC<ReenrollDialogProps> = ({
+  open,
+  password,
+  busy,
+  onPasswordChange,
+  onCancel,
+  onConfirm,
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Dialog open={open} onClose={onCancel}>
+      <DialogTitle>{t('mfa.reenrollTitle', 'Set up a new authenticator?')}</DialogTitle>
+      <DialogContent>
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          {t(
+            'mfa.reenrollWarning',
+            'Confirm with your account password. Your current authenticator and backup codes keep working until you confirm a code from the new one.',
+          )}
+        </Typography>
+        <TextField
+          autoFocus
+          fullWidth
+          type="password"
+          label={t('mfa.password', 'Password')}
+          value={password}
+          onChange={(e) => onPasswordChange(e.target.value)}
+        />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onCancel}>{t('common.cancel', 'Cancel')}</Button>
+        <AsyncButton variant="contained" disabled={busy || !password} onClick={onConfirm}>
+          {busy ? <CircularProgress size={20} /> : t('mfa.reenrollConfirm', 'Continue')}
+        </AsyncButton>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
 const MfaEnrollmentCard: React.FC = () => {
   const { t } = useTranslation();
   const [status, setStatus] = useState<MfaStatus | null>(null);
@@ -80,6 +132,12 @@ const MfaEnrollmentCard: React.FC = () => {
   const [disableOpen, setDisableOpen] = useState(false);
   const [disablePassword, setDisablePassword] = useState('');
   const [disabling, setDisabling] = useState(false);
+
+  // Set-up-a-new-authenticator dialog.  The password is kept until the new
+  // authenticator is confirmed: enroll/complete needs it again.
+  const [reenrollOpen, setReenrollOpen] = useState(false);
+  const [reenrollPassword, setReenrollPassword] = useState('');
+  const [reenrollStarting, setReenrollStarting] = useState(false);
 
   // Regenerate-codes dialog.
   const [regenOpen, setRegenOpen] = useState(false);
@@ -121,16 +179,47 @@ const MfaEnrollmentCard: React.FC = () => {
     }
   };
 
+  const handleStartReenroll = async () => {
+    if (!reenrollPassword) return;
+    setReenrollStarting(true);
+    setError(null);
+    try {
+      const resp = await enrollStart(reenrollPassword);
+      setEnrollData(resp);
+      setEnrollCode('');
+      setReenrollOpen(false);
+    } catch {
+      setError(t('mfa.reenrollError', 'Could not start setup -- check your password.'));
+    } finally {
+      setReenrollStarting(false);
+    }
+  };
+
+  const closeReenroll = () => {
+    setReenrollOpen(false);
+    setReenrollPassword('');
+  };
+
+  const cancelEnroll = () => {
+    setEnrollData(null);
+    setEnrollCode('');
+    setReenrollPassword('');
+  };
+
   const handleCompleteEnroll = async () => {
     if (!enrollCode.trim()) return;
     setEnrolling(true);
     setError(null);
     try {
-      const resp = await enrollComplete(enrollCode.trim());
+      const code = enrollCode.trim();
+      const resp = reenrollPassword
+        ? await enrollComplete(code, reenrollPassword)
+        : await enrollComplete(code);
       setShownBackupCodes(resp.backup_codes);
       setBackupAcknowledged(false);
       setEnrollData(null);
       setEnrollCode('');
+      setReenrollPassword('');
       await refreshStatus();
     } catch {
       setError(t('mfa.invalidCode', 'Invalid code -- please try again.'));
@@ -296,13 +385,7 @@ const MfaEnrollmentCard: React.FC = () => {
             >
               {enrolling ? <CircularProgress size={20} /> : t('mfa.verifyAndEnroll', 'Verify & Enroll')}
             </Button>
-            <Button
-              variant="text"
-              onClick={() => {
-                setEnrollData(null);
-                setEnrollCode('');
-              }}
-            >
+            <Button variant="text" onClick={cancelEnroll}>
               {t('common.cancel', 'Cancel')}
             </Button>
           </Stack>
@@ -343,6 +426,9 @@ const MfaEnrollmentCard: React.FC = () => {
             <Button variant="outlined" color="primary" onClick={() => setRegenOpen(true)}>
               {t('mfa.regenerate', 'Regenerate backup codes')}
             </Button>
+            <Button variant="outlined" color="primary" onClick={() => setReenrollOpen(true)}>
+              {t('mfa.reenroll', 'Set up a new authenticator')}
+            </Button>
             <Button variant="outlined" color="error" onClick={() => setDisableOpen(true)}>
               {t('mfa.disable', 'Disable MFA')}
             </Button>
@@ -379,6 +465,15 @@ const MfaEnrollmentCard: React.FC = () => {
             </AsyncButton>
           </DialogActions>
         </Dialog>
+
+        <ReenrollDialog
+          open={reenrollOpen}
+          password={reenrollPassword}
+          busy={reenrollStarting}
+          onPasswordChange={setReenrollPassword}
+          onCancel={closeReenroll}
+          onConfirm={handleStartReenroll}
+        />
 
         <Dialog open={regenOpen} onClose={() => setRegenOpen(false)}>
           <DialogTitle>{t('mfa.regenTitle', 'Regenerate backup codes')}</DialogTitle>

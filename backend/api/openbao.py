@@ -162,13 +162,15 @@ def get_openbao_status() -> Dict[str, Any]:  # NOSONAR
                             seal_status = value_clean.lower() in ["true", "yes", "1"]
             else:
                 health_info = {
-                    "error": result.stderr.strip() if result.stderr else "Unknown error"
+                    "error": (
+                        result.stderr.strip() if result.stderr else _("Unknown error")
+                    )
                 }
                 # If we can't get status due to sealed vault, try to determine seal status
                 if "sealed" in result.stderr.lower():
                     seal_status = True
     except (subprocess.SubprocessError, FileNotFoundError):
-        health_info = {"error": "Unable to connect to OpenBAO server"}
+        health_info = {"error": _("Unable to connect to OpenBAO server")}
 
     # Get recent log entries
     recent_logs = []
@@ -178,7 +180,7 @@ def get_openbao_status() -> Dict[str, Any]:  # NOSONAR
                 lines = f.readlines()
                 recent_logs = [line.strip() for line in lines[-5:] if line.strip()]
         except IOError:
-            recent_logs = ["Unable to read log file"]
+            recent_logs = [_("Unable to read log file")]
 
     return {
         "running": process_running,

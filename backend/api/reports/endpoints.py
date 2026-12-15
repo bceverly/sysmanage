@@ -20,7 +20,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import sessionmaker
 
 from backend.auth.auth_bearer import get_current_user
-from backend.i18n import N_, _
+from backend.i18n import N_, _, run_in_executor_with_language
 from backend.licensing.module_loader import module_loader
 from backend.persistence import db as db_module, models
 from backend.persistence.partitions import request_sessionmaker
@@ -164,8 +164,14 @@ async def view_report_html(
     # the event loop (large host/audit fetches + template rendering would freeze
     # every other request while the report builds).
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
-        None, _build_report_html, reporting_engine, report_type, template_id, tenant_id
+    return await run_in_executor_with_language(
+        loop,
+        None,
+        _build_report_html,
+        reporting_engine,
+        report_type,
+        template_id,
+        tenant_id,
     )
 
 
@@ -305,8 +311,14 @@ async def generate_report(
     # in the loop freezes every other request, including the one downloading
     # this PDF (the cause of the export "hang").
     loop = asyncio.get_event_loop()
-    return await loop.run_in_executor(
-        None, _build_report_pdf, reporting_engine, report_type, template_id, tenant_id
+    return await run_in_executor_with_language(
+        loop,
+        None,
+        _build_report_pdf,
+        reporting_engine,
+        report_type,
+        template_id,
+        tenant_id,
     )
 
 

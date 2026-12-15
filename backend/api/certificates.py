@@ -9,6 +9,7 @@ This module provides endpoints for certificate retrieval and management
 for mutual TLS authentication.
 """
 
+import logging
 import uuid
 
 from cryptography import x509
@@ -22,6 +23,8 @@ from backend.persistence import db, models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.certificate_manager import certificate_manager
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
+
+logger = logging.getLogger(__name__)
 
 # Split into separate routers for different authentication requirements
 public_router = APIRouter()  # Unauthenticated endpoints (no /api prefix)
@@ -41,8 +44,9 @@ def get_server_fingerprint():
         fingerprint = certificate_manager.get_server_certificate_fingerprint()
         return {"fingerprint": fingerprint}
     except Exception as e:
+        logger.exception("Failed to get server fingerprint")
         raise HTTPException(
-            status_code=500, detail=_("Failed to get server fingerprint: %s") % str(e)
+            status_code=500, detail=_("Failed to get server fingerprint")
         ) from e
 
 
@@ -60,8 +64,9 @@ def get_ca_certificate():
             headers={"Content-Disposition": "attachment; filename=ca.crt"},
         )
     except Exception as e:
+        logger.exception("Failed to get CA certificate")
         raise HTTPException(
-            status_code=500, detail=_("Failed to get CA certificate: %s") % str(e)
+            status_code=500, detail=_("Failed to get CA certificate")
         ) from e
 
 

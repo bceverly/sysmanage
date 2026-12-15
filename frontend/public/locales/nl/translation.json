@@ -2289,6 +2289,9 @@
     "loggingIn": "Aanmelden...",
     "mfaCancel": "Annuleren en opnieuw aanmelden",
     "mfaCode": "Verificatiecode",
+    "mfaEmailCode": "Stuur mij in plaats daarvan een code per e-mail",
+    "mfaEmailSent": "We hebben een code naar uw e-mailadres gestuurd. Deze verloopt over 10 minuten.",
+    "mfaEmailFailed": "De code kon niet worden verzonden. Probeer het over een minuut opnieuw.",
     "mfaError": "Verificatie mislukt. Probeer opnieuw.",
     "mfaExpired": "Challenge verlopen -- log opnieuw in.",
     "mfaInvalidCode": "Ongeldige code. Probeer opnieuw of gebruik een back-upcode.",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "Verifiëren & inschrijven",
     "enrollScan": "1. Scan deze QR-code met uw authenticator-app.",
     "enrollManual": "Lukt scannen niet? Voer dan deze sleutel in de app in:",
-    "qrLabel": "QR-code voor uw authenticator-app"
+    "qrLabel": "QR-code voor uw authenticator-app",
+    "reenroll": "Nieuwe authenticator instellen",
+    "reenrollTitle": "Nieuwe authenticator instellen?",
+    "reenrollWarning": "Bevestig met uw accountwachtwoord. Uw huidige authenticator en back-upcodes blijven werken totdat u een code van de nieuwe bevestigt.",
+    "reenrollConfirm": "Doorgaan",
+    "reenrollError": "Instellen kon niet worden gestart -- controleer uw wachtwoord."
   },
   "migrationCompat": {
     "currently": "momenteel op",

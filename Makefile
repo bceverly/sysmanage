@@ -113,6 +113,7 @@ help:
 	@echo "  make lint-workflows    - zizmor + actionlint over .github/ (pinned, verified tools)"
 	@echo "  make analyze-supply-chain - OSV-Scanner, deptry, vulture, mypy (advisory counts)"
 	@echo "  make supply-chain-sync - Copy the shared supply-chain tooling to the other repos"
+	@echo "  make sync-cross-tooling - Copy the shared BSD cross-build tooling to sysmanage-agent"
 	@echo "  Backend gettext (.po/.mo):"
 	@echo "  make i18n-extract-backend - Scan backend _() strings into messages.pot"
 	@echo "  make i18n-compile-backend - Compile .po into the runtime .mo"
@@ -1415,7 +1416,7 @@ pq-cert-vendors-record: $(VENV_ACTIVATE)
 	@$(PYTHON) scripts/check_pq_cert_vendors.py --record
 
 
-lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content supply-chain-sync-check
+lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content supply-chain-sync-check sync-cross-tooling-check
 	@echo "[OK] All linting completed successfully!"
 
 # Guard: the per-platform nginx configs are GENERATED from one template.
@@ -5195,3 +5196,14 @@ supply-chain-sync:
 	@$(PYTHON) scripts/sync_supply_chain_tooling.py
 
 .PHONY: supply-chain-sync-check supply-chain-sync
+
+# The BSD cross-build tooling (installer/cross, installer/bsd-python, the
+# lab's runtime-leg.sh) must match its master copies here in
+# sysmanage-agent (skipped when that repo is not checked out beside this one).
+sync-cross-tooling-check:
+	@$(PYTHON) scripts/sync_cross_tooling.py --check
+
+sync-cross-tooling:
+	@$(PYTHON) scripts/sync_cross_tooling.py
+
+.PHONY: sync-cross-tooling-check sync-cross-tooling

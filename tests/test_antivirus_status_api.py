@@ -372,7 +372,10 @@ class TestDeployAntivirus:
                     current_user=_user(SecurityRoles.DEPLOY_ANTIVIRUS),
                 )
         assert out.success_count == 0
-        assert "queue down" in out.failed_hosts[0]["reason"]
+        # The queue's own words stay in the server log.
+        reason = out.failed_hosts[0]["reason"]
+        assert reason == "Failed to queue the antivirus deployment"
+        assert "queue down" not in reason
 
 
 class TestSingleHostActions:

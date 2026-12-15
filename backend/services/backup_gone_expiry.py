@@ -120,8 +120,8 @@ def _announce(db: Session, found, days: int) -> None:
         commit=False,
     )  # fmt: skip
     backup_gone_notice.mail(
-        db, _("Cloud copy of backups of hosts that are gone expires soon"),
-        _body(found, days),
+        db, lambda: (_("Cloud copy of backups of hosts that are gone expires soon"),
+                     _body(found, days)),
     )  # fmt: skip
 
 

@@ -21,17 +21,22 @@ Storage rules:
   plaintext (returned exactly once at enrollment / regeneration time).
 """
 
+import hmac
 import logging
 import secrets
 import string
+import time
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple
 
 import pyotp
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+from sqlalchemy import or_, update
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
+from backend.i18n import _, supported_language
 from backend.persistence.models import (
     SINGLETON_MFA_SETTINGS_ID,
     MfaEmailChallenge,
@@ -51,9 +56,9 @@ _BACKUP_CODE_HASHER = PasswordHasher()
 _BACKUP_CODE_ALPHABET = string.ascii_uppercase + string.digits  # 36 symbols
 _BACKUP_CODE_LENGTH = 8
 
-# pyotp default drift -- accept a code within ±1 period (60s either way
-# for the standard 30s period).  Mitigates clock skew on the user's
-# device without giving an attacker too long to replay a phished code.
+# Drift window -- accept a code from one period either side of now (30s
+# either way for the standard 30s period).  Mitigates clock skew on the
+# user's device; each code is still accepted once only (last_totp_step).
 _TOTP_VALID_WINDOW = 1
 
 
@@ -111,19 +116,98 @@ def provisioning_uri(secret: str, account_name: str, settings: MfaSettings) -> s
     ).provisioning_uri(name=account_name, issuer_name=settings.issuer_name)
 
 
-def verify_totp(secret: str, code: str, settings: MfaSettings) -> bool:
-    """Constant-time-ish TOTP verify with drift tolerance.
+def match_totp_step(
+    secret: str,
+    code: str,
+    settings: MfaSettings,
+    for_time: Optional[float] = None,
+) -> Optional[int]:
+    """Return the TOTP time step ``code`` belongs to, or None.
 
-    pyotp's own ``verify`` does the constant-time compare internally;
-    we just expose the configured drift window.
+    Checks the current step and ``_TOTP_VALID_WINDOW`` steps either side.
+    Every candidate is compared (``hmac.compare_digest``, no early exit),
+    so the time taken does not say which step matched.  If a code happens
+    to match more than one step the newest wins, which is the stricter
+    choice for replay protection.
     """
     if not code or not code.strip().isdigit():
-        return False
-    return pyotp.TOTP(
+        return None
+    candidate = code.strip().encode()
+    totp = pyotp.TOTP(
         secret,
         digits=settings.totp_digits,
         interval=settings.totp_period_seconds,
-    ).verify(code.strip(), valid_window=_TOTP_VALID_WINDOW)
+    )
+    now = time.time() if for_time is None else for_time
+    current = int(now // totp.interval)
+    matched: Optional[int] = None
+    for step in range(current - _TOTP_VALID_WINDOW, current + _TOTP_VALID_WINDOW + 1):
+        if hmac.compare_digest(candidate, totp.generate_otp(step).encode()):
+            matched = step
+    return matched
+
+
+def verify_totp(secret: str, code: str, settings: MfaSettings) -> bool:
+    """Constant-time-ish TOTP check with drift tolerance.
+
+    Says only whether the code is valid right now; it does NOT stop a
+    replay.  Anything that accepts a code from a user must go through
+    ``verify_and_claim_totp`` instead.
+    """
+    return match_totp_step(secret, code, settings) is not None
+
+
+def claim_totp_step(db: Session, enrollment: UserMfaEnrollment, step: int) -> bool:
+    """Record ``step`` as the last accepted TOTP step, only if it is newer.
+
+    One conditional UPDATE (``WHERE last_totp_step IS NULL OR
+    last_totp_step < :step``): of two requests carrying the same code,
+    in parallel or one after the other, only one updates the row, even
+    when both read the old value first.  The change is part of the
+    caller's transaction, so it commits (or rolls back) with the login.
+    """
+    result = db.execute(
+        update(UserMfaEnrollment)
+        .where(UserMfaEnrollment.id == enrollment.id)
+        .where(
+            or_(
+                UserMfaEnrollment.last_totp_step.is_(None),
+                UserMfaEnrollment.last_totp_step < step,
+            )
+        )
+        .values(last_totp_step=step)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        return False
+    set_committed_value(enrollment, "last_totp_step", step)
+    return True
+
+
+def verify_and_claim_totp(
+    db: Session,
+    enrollment: UserMfaEnrollment,
+    code: str,
+    settings: MfaSettings,
+) -> bool:
+    """Accept a TOTP code at most once (RFC 6238 section 5.2).
+
+    The code must be valid now AND belong to a newer time step than the
+    last code accepted for this enrollment; a code seen once cannot be
+    used again, and neither can an older one after a newer one worked.
+    """
+    secret = decrypt_secret(enrollment.totp_secret_encrypted)
+    step = match_totp_step(secret, code, settings)
+    if step is None:
+        return False
+    last = enrollment.last_totp_step
+    if (last is not None and step <= last) or not claim_totp_step(db, enrollment, step):
+        logger.warning(
+            "Refused a reused TOTP code for MFA enrollment of user %s",
+            enrollment.user_id,
+        )
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------
@@ -217,7 +301,8 @@ def verify_user_code(db: Session, user_id, code: str) -> Tuple[bool, Optional[st
     """End-to-end verify path used by the login challenge.
 
     Tries in order:
-      1. TOTP (the primary authenticator-app factor)
+      1. TOTP (the primary authenticator-app factor); a code is accepted
+         once only, see ``verify_and_claim_totp``
       2. Backup code (one of the 10 single-use codes from enrollment)
       3. Email-OTP challenge (Phase 10.3 fallback path for users who
          can't reach their authenticator app and have no backup codes
@@ -235,9 +320,8 @@ def verify_user_code(db: Session, user_id, code: str) -> Tuple[bool, Optional[st
     if enrollment is None:
         return False, None
     settings = get_settings(db)
-    secret = decrypt_secret(enrollment.totp_secret_encrypted)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-    if verify_totp(secret, code, settings):
+    if verify_and_claim_totp(db, enrollment, code, settings):
         enrollment.last_used_at = now
         enrollment.last_used_method = "totp"
         return True, "totp"
@@ -281,6 +365,24 @@ def generate_email_otp_code() -> str:
     return str(secrets.randbelow(10**_EMAIL_OTP_DIGITS)).zfill(_EMAIL_OTP_DIGITS)
 
 
+def email_otp_message(code: str, language: Optional[str] = None) -> Tuple[str, str]:
+    """The subject and plain-text body of the emailed code, in ``language``.
+
+    The code sits alone on its own line, outside every translated sentence,
+    so no translation can split, reorder or reformat it; the expiry is the
+    same number the server enforces.  ``language`` None means the server's
+    language.
+    """
+    subject = _("Your SysManage verification code", language)
+    intro = _("Your SysManage verification code is:", language)
+    expiry = _(
+        "This code expires in %(minutes)d minutes and can only be used once.",
+        language,
+    ) % {"minutes": _EMAIL_OTP_LIFETIME_MINUTES}
+    ignore = _("If you did not request this code, you can ignore this email.", language)
+    return subject, f"{intro}\n\n    {code}\n\n{expiry}\n\n{ignore}"
+
+
 def request_email_otp(
     db: Session,
     user_id,
@@ -288,6 +390,7 @@ def request_email_otp(
     *,
     ip_address: Optional[str] = None,
     email_send_fn=None,
+    language: Optional[str] = None,
 ) -> bool:
     """Issue an email-OTP challenge for ``user_id`` and dispatch it.
 
@@ -300,7 +403,9 @@ def request_email_otp(
       3. Hand the plaintext code to ``email_send_fn(to, subject, body)``
          for delivery.  Default injection is the OSS
          ``EmailService.send_email`` bound method so tests can
-         substitute a recorder.
+         substitute a recorder.  The email is written in ``language``
+         (the login page's language tag) when the server ships it, else
+         in the server's language.
 
     Returns True iff the email send succeeded (or the email service
     is disabled -- see below).  The challenge row is *always* written
@@ -348,13 +453,7 @@ def request_email_otp(
 
         email_send_fn = EmailService().send_email
 
-    subject = "Your SysManage verification code"
-    body = (
-        f"Your SysManage verification code is: {code}\n\n"
-        f"This code expires in {_EMAIL_OTP_LIFETIME_MINUTES} minutes "
-        "and can only be used once.\n\n"
-        "If you did not request this code, you can ignore this email."
-    )
+    subject, body = email_otp_message(code, supported_language(language))
     try:
         # MFA is a pre-auth flow (no request-bound tenant): scope the send to
         # the recipient's tenant by email domain so per-tenant email config

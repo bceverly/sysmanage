@@ -1,7 +1,7 @@
 {
   "acceptInvitation": {
     "acceptError": "Beim Akzeptieren Ihrer Einladung ist ein Fehler aufgetreten",
-    "backToLogin": "Zuräck zur Anmeldung",
+    "backToLogin": "Zurück zur Anmeldung",
     "confirmPassword": "Passwort bestätigen",
     "description": "Setzen Sie ein Passwort, um das Erstellen Ihres Kontos abzuschließen.",
     "fillAllFields": "Bitte füllen Sie alle Felder aus",
@@ -2289,8 +2289,11 @@
     "loggingIn": "Anmeldung läuft...",
     "mfaCancel": "Abbrechen und erneut anmelden",
     "mfaCode": "Verifizierungscode",
+    "mfaEmailCode": "Stattdessen einen Code per E-Mail senden",
+    "mfaEmailSent": "Wir haben einen Code an Ihre E-Mail-Adresse gesendet. Er läuft in 10 Minuten ab.",
+    "mfaEmailFailed": "Der Code konnte nicht gesendet werden. Versuchen Sie es in einer Minute erneut.",
     "mfaError": "Verifizierung fehlgeschlagen. Bitte erneut versuchen.",
-    "mfaExpired": "Challenge abgelaufen -- bitte erneut anmelden.",
+    "mfaExpired": "MFA-Anfrage abgelaufen -- bitte erneut anmelden.",
     "mfaInvalidCode": "Ungültiger Code. Erneut versuchen oder Backup-Code verwenden.",
     "mfaPrompt": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App oder einen Ihrer Backup-Codes ein.",
     "mfaTitle": "Zwei-Faktor-Authentifizierung",
@@ -2443,7 +2446,7 @@
   },
   "mfa": {
     "adminRequiredNotice": "Ihr Administrator erfordert Multi-Faktor-Authentifizierung. Neue Konten haben eine Übergangsfrist von {{days}} Tagen.",
-    "backupCodesConfirm": "Ich habe diese Codes an einem sicheren Ort gespeichert.",
+    "backupCodesConfirm": "Ich habe diese Codes an einem sicheren Ort gespeichert",
     "backupCodesRemaining": "{{count}} Backup-Codes übrig",
     "backupCodesTitle": "Speichern Sie Ihre Backup-Codes",
     "backupCodesWarning": "Diese einmaligen Backup-Codes werden nicht erneut angezeigt. Speichern Sie sie in einem Passwort-Manager oder drucken Sie sie aus. Jeder Code funktioniert einmalig, falls Sie den Zugriff auf Ihren Authenticator verlieren.",
@@ -2473,7 +2476,12 @@
     "verifyAndEnroll": "Bestätigen & registrieren",
     "enrollScan": "1. Scannen Sie diesen QR-Code mit Ihrer Authenticator-App.",
     "enrollManual": "Scannen nicht möglich? Geben Sie stattdessen diesen Schlüssel in der App ein:",
-    "qrLabel": "QR-Code für Ihre Authenticator-App"
+    "qrLabel": "QR-Code für Ihre Authenticator-App",
+    "reenroll": "Neuen Authenticator einrichten",
+    "reenrollTitle": "Neuen Authenticator einrichten?",
+    "reenrollWarning": "Mit Ihrem Kontopasswort bestätigen. Ihr aktueller Authenticator und Ihre Backup-Codes funktionieren weiter, bis Sie einen Code des neuen bestätigen.",
+    "reenrollConfirm": "Weiter",
+    "reenrollError": "Einrichtung konnte nicht gestartet werden -- Passwort prüfen."
   },
   "migrationCompat": {
     "currently": "aktuell bei",

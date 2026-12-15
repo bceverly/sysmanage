@@ -145,6 +145,15 @@ from backend.startup.rate_limit_middleware import RateLimitMiddleware  # noqa: E
 app.add_middleware(RateLimitMiddleware)
 startup_logger.info("Rate-limit middleware added")
 
+# Answer each request in the language the user picked in the UI (its
+# Accept-Language), per request, so concurrent users never share one.
+# Outside the rate limiter so its refusal is in that language too.
+from backend.startup.language_middleware import (  # noqa: E402
+    RequestLanguageMiddleware,
+)
+
+app.add_middleware(RequestLanguageMiddleware)
+
 # Phase 13.2.1 bridge RETIRED: the ApiVersionMiddleware /api/v1->/api rewrite is
 # gone.  Every feature now serves natively under /api/v1 (all migration slices
 # complete), so the bridge was dead code -- /api/v1 requests match native routes

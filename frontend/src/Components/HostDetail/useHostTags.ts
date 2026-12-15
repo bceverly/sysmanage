@@ -7,6 +7,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import axiosInstance from '../../Services/api';
+import { languageHeaders } from '../../utils/locale';
 import type { SnackbarSeverity } from './useHostSnackbar';
 
 interface HostTag {
@@ -84,6 +85,7 @@ export const useHostTags = ({
             const response = await globalThis.fetch(`/api/v1/hosts/${hostId}/tags/${selectedTagToAdd}`, {
                 method: 'POST',
                 headers: {
+                    ...languageHeaders(),
                     'Authorization': `Bearer ${localStorage.getItem('bearer_token')}`,
                 },
             });
@@ -115,6 +117,7 @@ export const useHostTags = ({
             const response = await globalThis.fetch(`/api/v1/hosts/${hostId}/tags/${tagId}`, {
                 method: 'DELETE',
                 headers: {
+                    ...languageHeaders(),
                     'Authorization': `Bearer ${localStorage.getItem('bearer_token')}`,
                 },
             });

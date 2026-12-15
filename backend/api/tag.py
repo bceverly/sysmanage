@@ -6,6 +6,7 @@
 Tag management API endpoints
 """
 
+import logging
 import asyncio
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -22,12 +23,15 @@ from backend.api.error_constants import (
     error_tag_not_found,
 )
 from backend.auth.auth_bearer import get_current_user, require_authenticated_user
-from backend.i18n import _
+from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db as db_module
 from backend.persistence.models import HostTag, Tag
 from backend.persistence.partitions import get_request_engine, get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
+from backend.utils.verbosity_logger import sanitize_log
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -128,9 +132,12 @@ def _get_tags_sync(tenant_id=None):
 
             return tag_responses
         except Exception as e:
+            logger.exception(
+                "Failed to fetch tags (tenant_id=%s)", sanitize_log(tenant_id)
+            )
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("Failed to fetch tags: %(error)s") % {"error": str(e)},
+                detail=_("Failed to fetch tags"),
             ) from e
 
 
@@ -147,7 +154,9 @@ async def get_tags(current_user: str = Depends(get_current_user)):
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    tag_dicts = await loop.run_in_executor(None, _get_tags_sync, tenant_id)
+    tag_dicts = await run_in_executor_with_language(
+        loop, None, _get_tags_sync, tenant_id
+    )
     return [TagResponse(**tag_dict) for tag_dict in tag_dicts]
 
 
@@ -221,10 +230,11 @@ def create_tag(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception("Failed to create tag")
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to create tag: %(error)s") % {"error": str(e)},
+            detail=_("Failed to create tag"),
         ) from e
 
 
@@ -304,10 +314,11 @@ def update_tag(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception("Failed to update tag (tag_id=%s)", sanitize_log(tag_id))
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to update tag: %(error)s") % {"error": str(e)},
+            detail=_("Failed to update tag"),
         ) from e
 
 
@@ -367,10 +378,11 @@ def delete_tag(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception("Failed to delete tag (tag_id=%s)", sanitize_log(tag_id))
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to delete tag: %(error)s") % {"error": str(e)},
+            detail=_("Failed to delete tag"),
         ) from e
 
 
@@ -437,9 +449,14 @@ def _get_tag_hosts_sync(tag_id: str, tenant_id=None):
         except HTTPException:
             raise
         except Exception as e:
+            logger.exception(
+                "Failed to fetch tag hosts (tag_id=%s, tenant_id=%s)",
+                sanitize_log(tag_id),
+                sanitize_log(tenant_id),
+            )
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=_("Failed to fetch tag hosts: %(error)s") % {"error": str(e)},
+                detail=_("Failed to fetch tag hosts"),
             ) from e
 
 
@@ -459,8 +476,8 @@ async def get_tag_hosts(
     tenant_id = get_active_tenant()
     # Run the synchronous database operation in a thread pool
     loop = asyncio.get_event_loop()
-    tag_with_hosts = await loop.run_in_executor(
-        None, _get_tag_hosts_sync, tag_id, tenant_id
+    tag_with_hosts = await run_in_executor_with_language(
+        loop, None, _get_tag_hosts_sync, tag_id, tenant_id
     )
     return TagWithHostsResponse(**tag_with_hosts)
 
@@ -554,10 +571,15 @@ def add_tag_to_host(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to add tag to host (host_id=%s, tag_id=%s)",
+            sanitize_log(host_id),
+            sanitize_log(tag_id),
+        )
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to add tag to host: %(error)s") % {"error": str(e)},
+            detail=_("Failed to add tag to host"),
         ) from e
 
 
@@ -626,10 +648,15 @@ def remove_tag_from_host(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to remove tag from host (host_id=%s, tag_id=%s)",
+            sanitize_log(host_id),
+            sanitize_log(tag_id),
+        )
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to remove tag from host: %(error)s") % {"error": str(e)},
+            detail=_("Failed to remove tag from host"),
         ) from e
 
 
@@ -690,7 +717,10 @@ def get_host_tags(
     except HTTPException:
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to fetch host tags (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=_("Failed to fetch host tags: %(error)s") % {"error": str(e)},
+            detail=_("Failed to fetch host tags"),
         ) from e

@@ -18,6 +18,7 @@ from backend.services import agent_activity
 
 from .constants import OS_UPGRADE_PACKAGE_MANAGERS
 from .models import UpdateStatsSummary
+from backend.utils.verbosity_logger import sanitize_log
 
 # An update sent to its host and not yet answered.
 UPDATING = "updating"
@@ -135,8 +136,9 @@ def get_update_summary(dependencies=Depends(JWTBearer())):
             }
 
     except Exception as e:
+        logger.exception("Failed to get update summary")
         raise HTTPException(
-            status_code=500, detail=_("Failed to get update summary: %s") % str(e)
+            status_code=500, detail=_("Failed to get update summary")
         ) from e
 
 
@@ -237,8 +239,11 @@ def get_host_updates(
         # a failure to wrap into a 500.
         raise
     except Exception as e:
+        logger.exception(
+            "Failed to get host updates (host_id=%s)", sanitize_log(host_id)
+        )
         raise HTTPException(
-            status_code=500, detail=_("Failed to get host updates: %s") % str(e)
+            status_code=500, detail=_("Failed to get host updates")
         ) from e
 
 
@@ -341,9 +346,8 @@ def get_all_updates(  # pylint: disable=too-many-positional-arguments
             }
 
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=_("Failed to get updates: %s") % str(e)
-        ) from e
+        logger.exception("Failed to get updates")
+        raise HTTPException(status_code=500, detail=_("Failed to get updates")) from e
 
 
 @router.get("/results", response_model=UpdateStatsSummary)
@@ -362,7 +366,7 @@ def get_update_results(dependencies=Depends(JWTBearer())):
     except Exception as e:
         logger.exception("Error in get_update_results: %s", e)
         raise HTTPException(
-            status_code=500, detail=_("Failed to get update results: %s") % str(e)
+            status_code=500, detail=_("Failed to get update results")
         ) from e
 
 
@@ -379,4 +383,4 @@ def get_update_status(dependencies=Depends(JWTBearer())):
         return {"results": {}}
     except Exception as e:
         logger.exception("Error fetching update status: %s", e)
-        return {"results": {}, "error": "Failed to fetch update status"}
+        return {"results": {}, "error": _("Failed to fetch update status")}
