@@ -41,3 +41,4 @@ tests/test_agent_mtls.py entropy throwaway test certificates and CSRs generated 
 .github/workflows/*.yml entropy CI-only "TEST_..." password_salt for the throwaway test database
 sysmanage-dev.yaml.example entropy development-server jwt_secret; never installed (installers generate secrets: backend/config/install_secrets.py)
 tests/fixtures/server_certificate/*.pem base64,entropy throwaway test certificates (deliberately weak ones included) for the server-certificate checks
+.github/workflows/build-and-release.yml entropy the AUR's published Ed25519 SSH host key (aur.archlinux.org, fingerprint SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4), pinned for the AUR publish job instead of accepting whatever key answers (2026-12-16; checked against a live ssh-keyscan)

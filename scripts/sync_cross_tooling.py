@@ -53,6 +53,7 @@ SHARED = [
     "scripts/pinned_cross_refresh.py",
     "scripts/pinned_python_refresh.py",
     "tests/test_cross_runtime.py",
+    "tests/test_cross_plt_weak.py",
     "tests/test_cross_pkg_tool.py",
     "tests/test_pinned_cross_refresh.py",
     "tests/test_pinned_python_refresh.py",

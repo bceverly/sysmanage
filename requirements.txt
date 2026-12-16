@@ -146,11 +146,14 @@ opentelemetry-instrumentation-logging>=0.48b0
 # the Prometheus exporter and every FastAPI/SQLAlchemy/requests/logging
 # instrumentation keep working.  The OpenBSD port omits this package for exactly
 # the same reason (installer/openbsd/build-libs.sh).
-# Also excluded on riscv64, for the same grpcio: PyPI has no riscv64 wheel, and
-# compiling it under the emulated riscv64 wheel build (riscv64-wheels.yml)
-# would take hours.  Same cost: OTLP export only.  ppc64le and s390x likewise
-# (no grpcio wheel for either, 2026-12-13).
-opentelemetry-exporter-otlp>=1.12.0; (platform_system != "Windows" or platform_machine != "ARM64") and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"  # win_arm64/riscv64/ppc64le/s390x: see note
+# Also excluded on Linux riscv64, for the same grpcio: PyPI has no riscv64
+# wheel, and compiling it under the emulated riscv64 wheel build
+# (riscv64-wheels.yml) would take hours.  Same cost: OTLP export only.  Linux
+# ppc64le and s390x likewise (no grpcio wheel for either, 2026-12-13).  The
+# BSD private Pythons keep it on every processor: build-runtime.sh compiles
+# grpcio natively on amd64, and installer/cross cross-compiles it for
+# aarch64 / riscv64 / powerpc64le in minutes (2026-12-16).
+opentelemetry-exporter-otlp>=1.12.0; (platform_system != "Windows" or platform_machine != "ARM64") and (platform_system != "Linux" or (platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"))  # win_arm64, Linux riscv64/ppc64le/s390x: see note
 opentelemetry-exporter-prometheus>=0.48b0
 # Asset-tag schemes (Phase 23.2): admin-supplied patterns are matched with a
 # hard timeout, which the standard re module cannot do.

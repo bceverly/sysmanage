@@ -30,12 +30,17 @@ Mako==1.4.3  # CVE-2026-102991 Windows drive-letter path traversal (fixed 1.4.2;
 MarkupSafe==3.0.2
 packaging>=24.0
 # Semgrep ssc-bac23567 (Brotli 1.0.3-1.2.0 decoder out-of-bounds write) flags
+
 # 13.0.0: its wheels bundle libbrotlidec 1.2.0, and no Pillow release ships a
+
 # fixed Brotli yet (2026-11-15).  Pillow reaches that decoder only through
+
 # FreeType reading WOFF2 fonts; sysmanage never loads a font with Pillow
+
 # (no ImageFont anywhere in backend/).  Bump when a fixed Pillow is released.
 Pillow>=13.0.0  # the image-parser advisories reported on 12.x (2026-11-10)
 platformdirs>=4.0.0
+
 # psycopg-binary wheels exist only for Linux, macOS and Windows-x64. Everywhere
 
 # else (the BSDs, Windows-ARM64) there is no binary wheel, so use the pure-Python
@@ -47,6 +52,12 @@ platformdirs>=4.0.0
 # riscv64 takes plain psycopg too: psycopg-binary has no riscv64 wheel for
 
 # jammy's glibc and no sdist to build one from (Launchpad riscv64, 2026-10-18).
+
+# ppc64le and s390x likewise (2026-12-13, ROADMAP 28.22): s390x has no
+
+# psycopg-binary wheel at all, and the three emulated processors share one
+
+# rule so the package's libpq dependency is the same for each.
 psycopg[binary]>=3.2; (platform_system == "Linux" and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x") or platform_system == "Darwin" or (platform_system == "Windows" and platform_machine != "ARM64")
 psycopg>=3.2; (platform_system != "Linux" and platform_system != "Darwin" and platform_system != "Windows") or (platform_system == "Windows" and platform_machine == "ARM64") or platform_machine == "riscv64" or platform_machine == "ppc64le" or platform_machine == "s390x"
 argon2-cffi==25.1.0
@@ -91,6 +102,14 @@ Babel==2.18.0
 polib>=1.2.0  # PO file parsing for backend i18n validation
 reportlab==4.4.4
 
+# safety (and nltk, which it pulls) is NOT installed here either: it lives in
+
+# its own tool venv (requirements-safety.txt, the .safety-venv Makefile target).
+
+# safety pins filelock<4.0, which held this venv on a filelock with ~40
+
+# advisories.
+
 # semgrep is NOT installed here: it lives in its own tool venv
 
 # (requirements-semgrep.txt, `make security-semgrep`).  Every semgrep release
@@ -98,6 +117,12 @@ reportlab==4.4.4
 # pins pyjwt~=2.13.0, which held the server's own PyJWT on a CVE-affected
 
 # version (CVE-2026-102274) -- a scanner must not dictate a runtime dependency.
+
+# filelock arrives through pip-audit (cachecontrol[filecache]); 4.3.0 carries
+
+# the fixes for the ~40 advisories open on 3.x (safety, now in its own venv,
+
+# had held it below 4.0).
 
 # Note: On OpenBSD 7.7, coverage.py C tracer requires gcc and py3-cffi
 
@@ -117,10 +142,15 @@ pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
 # Note: Using minimum versions to allow pip to resolve compatible version sets
 
 # Instrumentation packages and exporters must be compatible with the resolved API/SDK version
+
 # <1.46 (2026-12-04): 1.46.0 deprecates opentelemetry._logs, which
+
 # opentelemetry-instrumentation 0.67b0 (log_utils.py) still imports -- and so does
+
 # fastapi 0.165.1, past our pin -- so every test run would fail on that
+
 # DeprecationWarning.  Lift the cap when they import opentelemetry.logs.  The SDK
+
 # moves with the API.
 opentelemetry-api>=1.45.2,<1.46  # CVE-2026-126360 quadratic traceparent parsing (fixed 1.45.2); earlier CVE-2026-114603
 opentelemetry-sdk>=1.45.2,<1.46
@@ -158,12 +188,20 @@ opentelemetry-instrumentation-logging>=0.48b0
 
 # the same reason (installer/openbsd/build-libs.sh).
 
-# Also excluded on riscv64, for the same grpcio: PyPI has no riscv64 wheel, and
+# Also excluded on Linux riscv64, for the same grpcio: PyPI has no riscv64
 
-# compiling it under the emulated riscv64 wheel build (riscv64-wheels.yml)
+# wheel, and compiling it under the emulated riscv64 wheel build
 
-# would take hours.  Same cost: OTLP export only.
-opentelemetry-exporter-otlp>=1.12.0; (platform_system != "Windows" or platform_machine != "ARM64") and platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"  # win_arm64/riscv64/ppc64le/s390x: see note
+# (riscv64-wheels.yml) would take hours.  Same cost: OTLP export only.  Linux
+
+# ppc64le and s390x likewise (no grpcio wheel for either, 2026-12-13).  The
+
+# BSD private Pythons keep it on every processor: build-runtime.sh compiles
+
+# grpcio natively on amd64, and installer/cross cross-compiles it for
+
+# aarch64 / riscv64 / powerpc64le in minutes (2026-12-16).
+opentelemetry-exporter-otlp>=1.12.0; (platform_system != "Windows" or platform_machine != "ARM64") and (platform_system != "Linux" or (platform_machine != "riscv64" and platform_machine != "ppc64le" and platform_machine != "s390x"))  # win_arm64, Linux riscv64/ppc64le/s390x: see note
 opentelemetry-exporter-prometheus>=0.48b0
 
 # Asset-tag schemes (Phase 23.2): admin-supplied patterns are matched with a

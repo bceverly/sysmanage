@@ -2678,7 +2678,7 @@ frontend_build = if [ "$(FRONTEND_PREBUILT)" = "1" ]; then \
 		if [ ! -f frontend/dist/index.html ]; then \
 			echo "ERROR: FRONTEND_PREBUILT=1 but frontend/dist/index.html is missing."; \
 			echo "To fix it:"; \
-			echo "  1. Put the release's frontend-build artifact in place (frontend/dist), or"; \
+			echo "  1. Put the release's release-frontend-build artifact in place (frontend/dist), or"; \
 			echo "  2. Run the same make target without FRONTEND_PREBUILT=1 to build it here."; \
 			exit 1; \
 		fi; \
@@ -3740,7 +3740,7 @@ sbom:
 		if [ ! -s sbom/frontend-sbom.json ]; then \
 			echo "ERROR: FRONTEND_PREBUILT=1 but sbom/frontend-sbom.json is missing."; \
 			echo "To fix it:"; \
-			echo "  1. Put the release's frontend-build artifact in place (it carries the SBOM), or"; \
+			echo "  1. Put the release's release-frontend-build artifact in place (it carries the SBOM), or"; \
 			echo "  2. Run make sbom without FRONTEND_PREBUILT=1 to generate it here."; \
 			exit 1; \
 		fi; \

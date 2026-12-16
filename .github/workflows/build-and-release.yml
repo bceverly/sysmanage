@@ -156,7 +156,7 @@ jobs:
       - name: Upload the frontend build
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: |
             frontend/dist/
             sbom/frontend-sbom.json
@@ -230,7 +230,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -397,7 +397,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Check the prebuilt frontend
@@ -826,7 +826,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -949,7 +949,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -1063,7 +1063,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -1290,20 +1290,31 @@ jobs:
             bsd-runtime/sysmanage-server-python-${{ matrix.name }}-amd64.tar.gz
 
   # The private Python for the other processors (ROADMAP 28.25): FreeBSD
-  # aarch64 / riscv64 / powerpc64le and NetBSD aarch64 / riscv64, each in a
-  # vmactions VM emulating that processor.  Emulation is slow: a
-  # bundled runtime (CPython, OpenSSL, the Rust modules) may not finish in
-  # GitHub's six hours.  A leg that fails never holds back the release
+  # aarch64 / riscv64 / powerpc64le and NetBSD aarch64 / riscv64.  Each leg
+  # is CROSS-COMPILED here on Linux by installer/cross/build.sh (clang/lld
+  # against the release's own base system, the same pins as build-runtime.sh,
+  # every requirement built from source; libpq, libjpeg and c-ares built
+  # static by installer/cross/server-deps.sh), then smoke-tested in a
+  # vmactions VM of its release and processor (installer/cross/
+  # smoke-test.sh: build-runtime.sh's own checks, which a cross build cannot
+  # run).  Building in an emulated VM instead never worked: FreeBSD has no
+  # packages for riscv64 / powerpc64le, NetBSD riscv64 has no Rust, and
+  # FreeBSD 14 aarch64 ran out of GitHub's six hours on grpcio (3.16.1.5).
+  # Whether a leg bundles is in installer/cross/targets, each with its
+  # reason.  A leg that fails never holds back the release
   # (continue-on-error); the release job's "Check every BSD processor
-  # shipped" warning names what is missing, and installer/bsd-lab/
-  # build-on-lab-host.sh builds that leg on lab hardware instead.
-  # FreeBSD 15's legs only ask decide.py: its python312 links OpenSSL 3.5.
+  # shipped" warning names what is missing.
   bsd-runtime-cross:
     name: BSD private Python (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 150
     continue-on-error: true
     needs: [i18n-gate, ci]
+    env:
+      # As the amd64 bsd-runtime legs: no SAML (python3-saml needs
+      # libxmlsec1), psycopg's C implementation, and these must import.
+      RUNTIME_SKIP: python3-saml
+      RUNTIME_IMPORTS: fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent
     strategy:
       fail-fast: false
       matrix:
@@ -1311,9 +1322,9 @@ jobs:
           - {name: freebsd14, os: freebsd, release: '14.5', arch: aarch64}
           - {name: freebsd14, os: freebsd, release: '14.5', arch: riscv64}
           - {name: freebsd14, os: freebsd, release: '14.5', arch: powerpc64le}
-          - {name: freebsd15, os: freebsd, release: '15.1', arch: aarch64}
-          - {name: freebsd15, os: freebsd, release: '15.1', arch: riscv64}
-          - {name: freebsd15, os: freebsd, release: '15.1', arch: powerpc64le}
+          - {name: freebsd15, os: freebsd, release: '15.1', newest: '15.2', arch: aarch64}
+          - {name: freebsd15, os: freebsd, release: '15.1', newest: '15.2', arch: riscv64}
+          - {name: freebsd15, os: freebsd, release: '15.1', newest: '15.2', arch: powerpc64le}
           - {name: netbsd10, os: netbsd, release: '10.1', arch: aarch64}
           # NetBSD 11.0 is the first release with a supported riscv64 port;
           # NetBSD has no 64-bit PowerPC port at all.
@@ -1326,84 +1337,49 @@ jobs:
         with:
           persist-credentials: false
 
+      # Only runtimes that passed the smoke test are saved, so a hit is not
+      # tested again.
       - name: Restore a cached runtime
         id: cache
         uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
         with:
           path: bsd-runtime
-          # r1: bump it with bsd-runtime's key (same packages, libs, imports).
-          key: bsd-runtime-server-cross-r1-${{ matrix.name }}-${{ matrix.arch }}-${{ matrix.release }}-${{ hashFiles('installer/bsd-python/**', 'installer/bsd-lab/runtime-leg.sh', 'requirements-prod.txt') }}
+          key: bsd-runtime-server-cross-r2-${{ matrix.name }}-${{ matrix.arch }}-${{ matrix.release }}-${{ matrix.newest }}-${{ hashFiles('installer/cross/**', 'installer/bsd-python/**', 'requirements-prod.txt') }}
 
-      - name: Write the leg's settings
+      - uses: ./.github/actions/harden-apt
+        if: steps.cache.outputs.cache-hit != 'true'
+
+      - name: Install the cross toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          # clang / lld / llvm build for the target; the -dev packages are for
+          # the build machine's own CPython (installer/cross/python.sh).
+          # CMake and Ninja come pinned from PyPI (installer/cross/tools.txt);
+          # rustup is on the runner already.  Skip apt when everything is
+          # present (a slow mirror once burned a whole job timeout).
+          MISSING=""
+          for p in clang lld llvm make perl file curl xz-utils bzip2 pkg-config libssl-dev zlib1g-dev libffi-dev libsqlite3-dev libbz2-dev liblzma-dev; do
+            dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || MISSING="$MISSING $p"
+          done
+          if [ -z "$MISSING" ]; then
+            echo "apt: all packages already present, skipping update/install"
+          else
+            echo "apt: installing:$MISSING"
+            sudo apt-get update
+            # shellcheck disable=SC2086  # MISSING is a list of package names
+            sudo apt-get install -y --no-install-recommends $MISSING
+          fi
+          clang --version | head -1
+          command -v rustup
+
+      - name: Cross-build the runtime
         if: steps.cache.outputs.cache-hit != 'true'
         env:
           NAME: ${{ matrix.name }}
           ARCH: ${{ matrix.arch }}
         run: |
-          # The same values as the amd64 bsd-runtime legs (and as
-          # installer/bsd-lab/build-on-lab-host.sh writes for a lab host).
-          case "$NAME" in
-            freebsd*)
-              PREFIX=/usr/local/lib/sysmanage/python
-              PKGS="postgresql18-client jpeg-turbo"
-              LIBS="/usr/local/lib/libpq.so* /usr/local/lib/libjpeg.so* /usr/local/lib/libintl.so*" ;;
-            netbsd*)
-              PREFIX=/usr/pkg/lib/sysmanage/python
-              PKGS="postgresql18-client jpeg libcares"
-              LIBS="/usr/pkg/lib/libpq.so* /usr/pkg/lib/libjpeg.so* /usr/pkg/lib/libintl.so* /usr/pkg/lib/libcares.so* /usr/X11R7/lib/libfreetype.so*" ;;
-          esac
-          FORCE=""
-          [ "$NAME" = netbsd11 ] && FORCE=true
-          cat > leg-settings.sh <<SETTINGS
-          PREFIX='$PREFIX'
-          NAME='$NAME'
-          ARCH='$ARCH'
-          ARCHIVE='sysmanage-server-python-$NAME-$ARCH.tar.gz'
-          MIN_PY='3.11'
-          PIP_EXTRA='psycopg[c]'
-          FORCE_BUNDLE='$FORCE'
-          RUNTIME_PKGS='$PKGS'
-          RUNTIME_DEPENDS='$PKGS'
-          RUNTIME_LIBS='$LIBS'
-          RUNTIME_SKIP='python3-saml'
-          RUNTIME_IMPORTS='fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent'
-          SETTINGS
-          sed -i 's/^ *//' leg-settings.sh
-          cat leg-settings.sh
-
-      # rsync, as the OpenBSD steps: anyvm otherwise picks NFS for some
-      # processors, which needs root on the host (2026-12-15).  vmactions'
-      # powerpc64le images (14.5, 15.1 and later; SLOF cannot boot older
-      # releases' loaders) and its 14.x riscv64 ones offer only nfs, scp and
-      # tar, and the action refuses a method a release does not list, so
-      # those legs copy with scp.  vmactions names powerpc64le "ppc64le".
-      - name: Build in a FreeBSD ${{ matrix.release }} ${{ matrix.arch }} VM
-        if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'freebsd'
-        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
-        with:
-          sync: ${{ matrix.arch == 'aarch64' && 'rsync' || 'scp' }}
-          release: ${{ matrix.release }}
-          arch: ${{ matrix.arch == 'powerpc64le' && 'ppc64le' || matrix.arch }}
-          mem: 8192
-          cpu: 4
-          usesh: true
-          copyback: true
-          run: sh installer/bsd-lab/runtime-leg.sh leg-settings.sh
-
-      - name: Build in a NetBSD ${{ matrix.release }} ${{ matrix.arch }} VM
-        if: steps.cache.outputs.cache-hit != 'true' && matrix.os == 'netbsd'
-        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
-        with:
-          # rsync, as the OpenBSD steps: anyvm otherwise picks NFS for some
-          # processors, which needs root on the host (2026-12-15).
-          sync: rsync
-          release: ${{ matrix.release }}
-          arch: ${{ matrix.arch }}
-          mem: 8192
-          cpu: 4
-          usesh: true
-          copyback: true
-          run: sh installer/bsd-lab/runtime-leg.sh leg-settings.sh
+          # The same requirements and extra (psycopg[c]) as the amd64 legs.
+          sh installer/cross/build.sh "$NAME" "$ARCH" bsd-runtime requirements-prod.txt -- 'psycopg[c]'
 
       - name: Check the runtime archive
         env:
@@ -1430,8 +1406,122 @@ jobs:
             tar -tzf "$ARCHIVE" | grep -qx "${PREFIX#/}/$member" || {
               echo "::error::$ARCHIVE has no ${PREFIX#/}/$member"; exit 1; }
           done
-          tar -xzOf "$ARCHIVE" "${PREFIX#/}/SYSMANAGE-RUNTIME" | head -4
+          tar -xzOf "$ARCHIVE" "${PREFIX#/}/SYSMANAGE-RUNTIME" | head -5
           ls -l "$ARCHIVE"
+
+      - name: Decide on the smoke test
+        id: smoke
+        env:
+          NAME: ${{ matrix.name }}
+          ARCH: ${{ matrix.arch }}
+          OS: ${{ matrix.os }}
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          CHOICE=$(cat "bsd-runtime/choice-$NAME-$ARCH")
+          RUN=false
+          if [ "$CHOICE" = system ]; then
+            echo "$NAME $ARCH uses the release's own Python: no runtime to test"
+          elif [ "$CACHE_HIT" = true ]; then
+            echo "$NAME $ARCH: cached runtime, smoke-tested when it was built"
+          else
+            RUN=true
+          fi
+          case "$OS" in
+            freebsd) PREFIX=/usr/local/lib/sysmanage/python ;;
+            *) PREFIX=/usr/pkg/lib/sysmanage/python ;;
+          esac
+          # vmactions passes no step env: into the VM; the workspace is
+          # synced, so the values travel in a file (exported: smoke-test.sh
+          # reads RUNTIME_IMPORTS from its environment).
+          {
+            printf "ARCHIVE='%s'\nPREFIX='%s'\n" "bsd-runtime/sysmanage-server-python-$NAME-$ARCH.tar.gz" "$PREFIX"
+            printf "RUNTIME_IMPORTS='%s'\nexport RUNTIME_IMPORTS\n" "$RUNTIME_IMPORTS"
+          } > smoke-leg.sh
+          cat smoke-leg.sh
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke-test in a FreeBSD ${{ matrix.release }} ${{ matrix.arch }} VM
+        if: steps.smoke.outputs.run == 'true' && matrix.os == 'freebsd' && matrix.arch == 'aarch64'
+        timeout-minutes: 60
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          # rsync, as the OpenBSD steps: anyvm otherwise picks NFS for some
+          # processors, which needs root on the host (2026-12-15).
+          sync: rsync
+          release: ${{ matrix.release }}
+          arch: ${{ matrix.arch }}
+          mem: 4096
+          cpu: 2
+          usesh: true
+          copyback: false
+          run: . ./smoke-leg.sh && sh installer/cross/smoke-test.sh "$ARCHIVE" "$PREFIX"
+
+      # riscv64 and powerpc64le: vmactions' powerpc64le images (14.5, 15.1
+      # and later; SLOF cannot boot older releases' loaders) and its 14.x
+      # riscv64 ones offer only nfs, scp and tar, and the action refuses a
+      # method a release does not list.  vmactions names powerpc64le
+      # "ppc64le".
+      - name: Smoke-test in a FreeBSD ${{ matrix.release }} ${{ matrix.arch }} VM (scp)
+        if: steps.smoke.outputs.run == 'true' && matrix.os == 'freebsd' && matrix.arch != 'aarch64'
+        timeout-minutes: 60
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          sync: scp
+          release: ${{ matrix.release }}
+          arch: ${{ matrix.arch == 'powerpc64le' && 'ppc64le' || matrix.arch }}
+          mem: 4096
+          cpu: 2
+          usesh: true
+          copyback: false
+          run: . ./smoke-leg.sh && sh installer/cross/smoke-test.sh "$ARCHIVE" "$PREFIX"
+
+      # The same runtime on the branch's newest minor release too (newest:,
+      # FreeBSD 15 only while 15.1 and 15.2 are both supported).  It is BUILT
+      # against the oldest supported minor (release:), as FreeBSD's own
+      # package builders do, so it runs on every 15.x; this proves it on the
+      # release new installations get (15.2 since 2026-12-15).  When 15.1
+      # reaches end of life, release: becomes 15.2 and newest: goes.
+      - name: Smoke-test in a FreeBSD ${{ matrix.newest }} ${{ matrix.arch }} VM
+        if: steps.smoke.outputs.run == 'true' && matrix.os == 'freebsd' && matrix.newest && matrix.arch == 'aarch64'
+        timeout-minutes: 60
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          sync: rsync
+          release: ${{ matrix.newest }}
+          arch: ${{ matrix.arch }}
+          mem: 4096
+          cpu: 2
+          usesh: true
+          copyback: false
+          run: . ./smoke-leg.sh && sh installer/cross/smoke-test.sh "$ARCHIVE" "$PREFIX"
+
+      - name: Smoke-test in a FreeBSD ${{ matrix.newest }} ${{ matrix.arch }} VM (scp)
+        if: steps.smoke.outputs.run == 'true' && matrix.os == 'freebsd' && matrix.newest && matrix.arch != 'aarch64'
+        timeout-minutes: 60
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          sync: scp
+          release: ${{ matrix.newest }}
+          arch: ${{ matrix.arch == 'powerpc64le' && 'ppc64le' || matrix.arch }}
+          mem: 4096
+          cpu: 2
+          usesh: true
+          copyback: false
+          run: . ./smoke-leg.sh && sh installer/cross/smoke-test.sh "$ARCHIVE" "$PREFIX"
+
+      - name: Smoke-test in a NetBSD ${{ matrix.release }} ${{ matrix.arch }} VM
+        if: steps.smoke.outputs.run == 'true' && matrix.os == 'netbsd'
+        timeout-minutes: 60
+        uses: vmactions/netbsd-vm@5957cf330aef2e6ddc63c604364c99ce2e02b91d # v1.5.3
+        with:
+          sync: rsync
+          release: ${{ matrix.release }}
+          arch: ${{ matrix.arch }}
+          mem: 4096
+          cpu: 2
+          usesh: true
+          copyback: false
+          run: . ./smoke-leg.sh && sh installer/cross/smoke-test.sh "$ARCHIVE" "$PREFIX"
 
       - name: Save the runtime to the cache
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1513,7 +1603,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -1620,7 +1710,7 @@ jobs:
     env:
       FRONTEND_PREBUILT: "1"
 
-    steps:
+    steps: &macos-package-steps
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -1656,7 +1746,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -1700,6 +1790,100 @@ jobs:
             installer/dist/sysmanage-*-macos.pkg
             installer/dist/sysmanage-*-macos.pkg.sha256
             installer/dist/sysmanage-*-macos.pkg.sha512
+
+  # GitHub's hosted macOS pool runs short: a job fails at once with "The job
+  # was not acquired by Runner of type hosted" or is canceled while it
+  # waits.  GitHub reruns a job only after the whole run has finished (the
+  # BSD legs take an hour and more), so the retries are jobs of this run:
+  # after each attempt a check on Ubuntu reads that attempt from the API
+  # and, ONLY when it never got a runner (no runner, no step ran), waits and
+  # lets the next attempt start.  An attempt that ran and failed is a real
+  # failure and is not retried.  Three attempts in all; the release takes
+  # the one that succeeded (2026-12-16, Bryan).  The attempts share their
+  # steps through the &macos-package-steps anchor, and rerun-runner-failures.yml leaves
+  # a run alone when a later "(attempt N)" of the failed job succeeded.
+  build-macos-pkg-runner-check-1:
+    name: Build macOS Package runner check 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [build-macos-pkg]
+    if: ${{ !cancelled() && (needs.build-macos-pkg.result == 'failure' || needs.build-macos-pkg.result == 'cancelled') }}
+    permissions:
+      actions: read
+    env:
+      ATTEMPT_JOB: Build macOS Package
+      WAIT_MINUTES: 3
+    outputs:
+      retry: ${{ steps.check.outputs.retry }}
+    steps: &macos-package-steps-runner-check
+      - name: Did the attempt get a runner?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -uo pipefail
+          # retry is written only as "true", once: unset means no retry.
+          jobs=""
+          for delay in 15 45 0; do
+            if jobs="$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[]')"; then
+              break
+            fi
+            jobs=""
+            [ "$delay" -gt 0 ] && sleep "$delay"
+          done
+          # "runner": it never got one (no runner name, no step ran).
+          kind="$(printf '%s\n' "$jobs" | jq -rs --arg n "$ATTEMPT_JOB" \
+            '[.[] | select(.name == $n)] | first // empty
+             | if ((.runner_name // "") == "" and (.steps | length) == 0) then "runner" else "real" end')"
+          case "$kind" in
+            runner)
+              echo "\"$ATTEMPT_JOB\" got no runner: waiting $WAIT_MINUTES minutes, then the next attempt."
+              sleep $((WAIT_MINUTES * 60))
+              echo "retry=true" >> "$GITHUB_OUTPUT" ;;
+            real)
+              echo "\"$ATTEMPT_JOB\" ran and failed: a real failure, not retried." ;;
+            *)
+              echo "::error::Could not read \"$ATTEMPT_JOB\" from this run's jobs; no retry."
+              exit 1 ;;
+          esac
+
+  build-macos-pkg-retry1:
+    name: Build macOS Package (attempt 2)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    needs: [build-macos-pkg-runner-check-1]
+    if: ${{ !cancelled() && needs.build-macos-pkg-runner-check-1.outputs.retry == 'true' }}
+    env:
+      FRONTEND_PREBUILT: "1"
+    steps: *macos-package-steps
+
+  build-macos-pkg-runner-check-2:
+    name: Build macOS Package runner check 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [build-macos-pkg-retry1]
+    if: ${{ !cancelled() && (needs.build-macos-pkg-retry1.result == 'failure' || needs.build-macos-pkg-retry1.result == 'cancelled') }}
+    permissions:
+      actions: read
+    env:
+      ATTEMPT_JOB: Build macOS Package (attempt 2)
+      WAIT_MINUTES: 6
+    outputs:
+      retry: ${{ steps.check.outputs.retry }}
+    steps: *macos-package-steps-runner-check
+
+  build-macos-pkg-retry2:
+    name: Build macOS Package (attempt 3)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    needs: [build-macos-pkg-runner-check-2]
+    if: ${{ !cancelled() && needs.build-macos-pkg-runner-check-2.outputs.retry == 'true' }}
+    env:
+      FRONTEND_PREBUILT: "1"
+    steps: *macos-package-steps
 
   build-netbsd-pkg:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
@@ -1764,7 +1948,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -1920,7 +2104,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -2045,7 +2229,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Install SBOM generation tools
@@ -2233,8 +2417,14 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
+
+      # Without it the APKBUILD falls back to running vite in the container,
+      # which under emulation dies in rollup's wasm parser (s390x, riscv64;
+      # 3.16.1.5).  A missing frontend is a wiring bug: say so here.
+      - name: Check the prebuilt frontend
+        run: test -f frontend/dist/index.html || { echo "::error title=Frontend::release-frontend-build has no frontend/dist/index.html"; exit 1; }
 
       - name: Set up Alpine container
         env:
@@ -2791,7 +2981,7 @@ jobs:
     # made them.  !cancelled() replaces the implicit success(), which
     # would skip this job when ANY job above it (optional ones included)
     # did not succeed -- how v3.16.1.3 lost its whole release.
-    needs: [i18n-gate, ci, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-macos-pkg, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, pq-native-arch]
+    needs: [i18n-gate, ci, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-macos-pkg, build-macos-pkg-retry1, build-macos-pkg-retry2, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, pq-native-arch]
     if: >-
       ${{ !cancelled()
       && needs.i18n-gate.result == 'success'
@@ -2806,7 +2996,8 @@ jobs:
       && needs.build-el9-rpm.result == 'success'
       && needs.build-opensuse-rpm.result == 'success'
       && needs.build-freebsd-pkg.result == 'success'
-      && needs.build-macos-pkg.result == 'success'
+      && (needs.build-macos-pkg.result == 'success' || needs.build-macos-pkg-retry1.result == 'success'
+          || needs.build-macos-pkg-retry2.result == 'success')
       && needs.build-netbsd-pkg.result == 'success'
       && needs.build-windows-msi-x64.result == 'success'
       && needs.build-windows-msi-arm64.result == 'success'
@@ -2955,8 +3146,12 @@ jobs:
           mkdir -p release-files
           # The shared web UI build (build-frontend) is an input to the
           # packages, not a release file: its JSON locale files would
-          # otherwise be swept up by the *.json rule below.
-          rm -rf artifacts/frontend-build
+          # otherwise be swept up by the *.json rule below.  The CI
+          # workflow this run calls uploads its own "frontend-build" (dist
+          # contents at the top), which is why ours has a different name:
+          # sharing one, the package jobs fetched CI's copy and found no
+          # frontend/dist (3.16.1.5, 2026-12-15).
+          rm -rf artifacts/release-frontend-build artifacts/frontend-build
 
           # Copy all package files to release directory
           find artifacts/ -name "*.deb" -exec cp {} release-files/ \;
@@ -4147,7 +4342,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     needs: [build-riscv64-wheels]
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
+    # Not when the wheel build never ran (an earlier required job failed):
+    # that failure is the one to read, not "wheels not found" (3.16.1.5).
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.build-riscv64-wheels.result != 'skipped' }}
     continue-on-error: true
     permissions:
       contents: read
@@ -4424,7 +4621,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Generate SBOM files
@@ -4676,7 +4873,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Verify frontend build
@@ -5072,7 +5269,7 @@ jobs:
       - name: Fetch the prebuilt frontend
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: frontend-build
+          name: release-frontend-build
           path: .
 
       - name: Check the prebuilt frontend
@@ -6170,7 +6367,14 @@ jobs:
           printf '%s\n' "$AUR_SSH_KEY" > "$KEYFILE"
           trap 'shred -u "$KEYFILE" 2>/dev/null || rm -f "$KEYFILE"' EXIT
 
-          export GIT_SSH_COMMAND="ssh -i $KEYFILE -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null"
+          # The AUR's host key is pinned (its published Ed25519 key,
+          # SHA256:RFzBCUItH9LZS0cKB5UE6ceAYhBD5C8GeOBip8Z11+4), never
+          # accepted on first sight: accept-new with no known_hosts trusted
+          # whatever answered, and this job hands it our AUR key's signature
+          # and the package (2026-12-16; restate pins the same key).
+          AUR_HOSTS=$(mktemp)
+          printf '%s\n' 'aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN' > "$AUR_HOSTS"
+          export GIT_SSH_COMMAND="ssh -i $KEYFILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$AUR_HOSTS -o HostKeyAlgorithms=ssh-ed25519"
 
           WORK=$(mktemp -d)
 
@@ -6194,7 +6398,7 @@ jobs:
           done
           if [ ! -d "$WORK/aur/.git" ]; then
             sed 's/^/  /' /tmp/aur-clone.err || true
-            if grep -qi "down due to maintenance\|AUR is down\|temporarily unavailable\|Connection timed out\|Connection refused" /tmp/aur-clone.err; then
+            if grep -qi "down due to maintenance\|AUR is down\|temporarily unavailable\|Connection timed out\|Connection refused\|Could not resolve hostname\|Temporary failure in name resolution" /tmp/aur-clone.err; then
               # A skip must not be able to hide forever.  aur.archlinux.org has
               # been refusing git writes since ~2026-07-30 while its web/API
               # stayed up, so three releases silently fell behind before anyone
@@ -6232,7 +6436,10 @@ jobs:
             fi
             echo "::error::AUR clone failed and it is NOT an upstream outage."
             echo "::error::Check that AUR_SSH_KEY is registered on aur.archlinux.org"
-            echo "::error::and that the sysmanage repo exists there."
+            echo "::error::and that the sysmanage repo exists there.  A \"REMOTE HOST"
+            echo "::error::IDENTIFICATION HAS CHANGED\" error means the AUR's host key is not"
+            echo "::error::the pinned one: check it against aur.archlinux.org's published"
+            echo "::error::fingerprints before changing the pin."
             exit 1
           fi
           cp /tmp/aur-out/PKGBUILD "$WORK/aur/PKGBUILD"
