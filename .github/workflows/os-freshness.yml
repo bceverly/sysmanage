@@ -19,7 +19,6 @@ on:
   schedule:
     - cron: '23 7 * * 1'  # Mondays 07:23 UTC
   workflow_dispatch:
-  workflow_call:  # lets build-and-release.yml use it as a release gate
 
 permissions:
   contents: read

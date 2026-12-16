@@ -14,10 +14,16 @@ on:
   # The release gate: build-and-release.yml calls this workflow and every
   # build job needs it, so every job here blocks a release (it used to poll
   # for a few named checks instead).  The tag push itself no longer starts
-  # this workflow -- that would run it twice per release.  The coverage-badge
-  # steps still key on the tag: a called workflow sees the caller's event
-  # (push) and ref (refs/tags/v...).
+  # this workflow -- that would run it twice per release.  Since
+  # 2026-12-16 a release does not run it twice either: the reuse job skips
+  # every job when the push run on main passed for the same commit, and
+  # the coverage badges update on pushes to main, not on tags.
   workflow_call:
+    inputs:
+      # Set by build-and-release.yml: see the reuse job.
+      reuse-push-run:
+        type: boolean
+        default: false
     secrets:
       AUTO_MERGE_TOKEN:
         required: false
@@ -52,8 +58,75 @@ env:
   SYSMANAGE_DEV_MODE: "1"
 
 jobs:
+  # Release tags (build-and-release.yml calls this workflow with
+  # reuse-push-run) do not run the suites a second time on a commit they
+  # already passed on (2026-12-16, Bryan: the suites are big, and a release
+  # tag sits on a commit that was pushed to main moments earlier).  This job
+  # finds this workflow's push run on main for the same commit, waits for it,
+  # and when it SUCCEEDED -- every job, so lint, bandit, the UI tests and every
+  # Python version -- the jobs below are skipped and the release goes on.
+  # Anything else runs the whole pipeline here as before: no push run for the
+  # commit (a tag off main), a run that failed, was canceled (superseded by a
+  # newer push) or was still going after WAIT_MINUTES.  The old wait-for-tests
+  # poll (ROADMAP 28.31) looked at a few named checks; this reads the run's
+  # own conclusion, which only all of its jobs passing makes "success".
+  reuse:
+    name: Reuse the push run on main
+    if: ${{ inputs.reuse-push-run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    permissions:
+      actions: read
+    outputs:
+      tested: ${{ steps.find.outputs.tested }}
+    steps:
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          WAIT_MINUTES: "120"
+        run: |
+          set -euo pipefail
+          api="repos/$REPO/actions/workflows/ci.yml/runs?event=push&branch=main&head_sha=$SHA&per_page=20"
+          start=$(date +%s)
+          while :; do
+            now=$(date +%s)
+            latest=$(gh api "$api" --jq '.workflow_runs | sort_by(.created_at) | last | select(. != null) | "\(.status) \(.conclusion // "none") \(.html_url)"' 2>/dev/null || true)
+            if [ -z "$latest" ]; then
+              # The push and the tag land together; give the push run time to appear.
+              if [ $((now - start)) -ge 300 ]; then
+                echo "::notice::No CI run on main for $SHA: running the pipeline here."
+                echo "tested=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              sleep 20
+              continue
+            fi
+            read -r status conclusion url <<<"$latest"
+            if [ "$status" = completed ]; then
+              if [ "$conclusion" = success ]; then
+                echo "::notice::CI already passed on main for $SHA ($url): not running it again."
+                echo "tested=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::warning::CI on main for $SHA ended '$conclusion' ($url): running the pipeline here."
+                echo "tested=false" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            if [ $((now - start)) -ge $((WAIT_MINUTES * 60)) ]; then
+              echo "::warning::CI on main for $SHA is still '$status' after $WAIT_MINUTES minutes ($url): running the pipeline here."
+              echo "tested=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "CI on main for $SHA is '$status' ($url); waiting."
+            sleep 60
+          done
+
   test-backend:
     name: Backend Tests (Python ${{ matrix.python-version }})
+    needs: [reuse]
+    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     # 75, not 45 (2026-11-23): the suite outgrew 45 minutes on its slowest leg
     # (Python 3.11 under coverage), and GitHub reports a job stopped at its
@@ -168,7 +241,7 @@ jobs:
         # symlink following, default passwords, integer overflow.  Its own
         # step so a regression is named here, not buried in the full suite
         # (which runs these too).  See tests/lucky13/conftest.py.
-        python -m pytest tests/lucky13 -m lucky13 -v --tb=short -p no:cacheprovider
+        python -m pytest tests/lucky13 -m lucky13 -v --tb=short -p no:cacheprovider --cov=backend --cov-report=
       env:
         PYTHONPATH: .
 
@@ -194,7 +267,7 @@ jobs:
         # The ``--cov-fail-under`` ratchet on the SECOND (final) run gates
         # the COMBINED total so coverage can hold/rise but never silently
         # decline.  Bump it whenever the real number moves up.
-        python -m pytest tests/ --ignore=tests/ui/ -v --tb=short -n auto --dist=loadfile --cov=backend --cov-report=
+        python -m pytest tests/ --ignore=tests/ui/ --ignore=tests/lucky13/ -v --tb=short -n auto --dist=loadfile --cov=backend --cov-append --cov-report=
         python -m pytest backend/tests/ -v --tb=short -n auto --dist=loadfile --cov=backend --cov-append --cov-report=term-missing --cov-report=html --cov-report=xml --cov-fail-under=83
       env:
         PYTHONPATH: .
@@ -231,7 +304,7 @@ jobs:
         echo "Badge color: $COLOR"
 
     - name: Save backend coverage data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         echo "${STEPS_COVERAGE_OUTPUTS_PERCENTAGE}" > backend-coverage.txt
         echo "${STEPS_COVERAGE_OUTPUTS_COLOR}" > backend-color.txt
@@ -240,7 +313,7 @@ jobs:
         STEPS_COVERAGE_OUTPUTS_COLOR: ${{ steps.coverage.outputs.color }}
 
     - name: Upload backend coverage data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: backend-coverage-data-py${{ matrix.python-version }}
@@ -252,14 +325,14 @@ jobs:
       # Scope badge work to a single matrix cell (Python 3.12) so the
       # five Python-version cells don't race on the same PR branch
       # ``update-backend-coverage-badge-${{ github.run_number }}``.
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
-        # this step only runs on tag pushes (per the surrounding
-        # ``if:`` guard), where the default checkout would land us
-        # on the tag's commit in detached-HEAD state.  peter-evans/
+        # badges update on pushes to main since 2026-12-16 (they did
+        # on tags, where the default checkout lands on the tag's
+        # commit in detached-HEAD state; main keeps HEAD symbolic).  peter-evans/
         # create-pull-request needs a symbolic HEAD ref to derive
         # the PR base from; with detached HEAD it errors out with
         # "When the repository is checked out on a commit instead
@@ -268,7 +341,7 @@ jobs:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
 
     - name: Update backend coverage badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12'
       run: |
         # Update backend coverage badge
         sed -i "s/backend%20test%20coverage-[0-9]*%25-[a-z]*/backend%20test%20coverage-${STEPS_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_COVERAGE_OUTPUTS_COLOR}/g" README.md
@@ -279,13 +352,13 @@ jobs:
         STEPS_COVERAGE_OUTPUTS_COLOR: ${{ steps.coverage.outputs.color }}
 
     - name: Create PR for backend coverage badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12'
       id: backend-pr
       uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update backend test coverage badge to ${{ steps.coverage.outputs.percentage }}% [skip ci]"
-        title: "Update backend coverage badge to ${{ steps.coverage.outputs.percentage }}%"
+        title: "Update backend coverage badge to ${{ steps.coverage.outputs.percentage }}% [skip ci]"
         body: |
           🔧 **Backend Test Coverage Update**
 
@@ -297,7 +370,7 @@ jobs:
         delete-branch: true
 
     - name: Enable auto-merge for backend coverage PR
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && matrix.python-version == '3.12' && steps.backend-pr.outputs.pull-request-number
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12' && steps.backend-pr.outputs.pull-request-number
       run: |
         gh pr merge "${STEPS_BACKEND_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
@@ -335,6 +408,8 @@ jobs:
     # 7 attack checks failed before 22.0.  Exit 2 = an impersonation path;
     # exit 1 = inconclusive (the control did not land).
     name: Agent Impersonation (Phase 22.0)
+    needs: [reuse]
+    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -402,6 +477,8 @@ jobs:
 
   lint-backend:
     name: Backend Linting
+    needs: [reuse]
+    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -426,6 +503,11 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -c constraints-test.txt -r requirements-dev.txt
+
+    # The server .deb brings no compiler: every requirement must install
+    # from a wheel on amd64 / arm64, Python 3.11-3.14 (2026-12-16).
+    - name: Server requirements install from wheels
+      run: python scripts/check_server_wheels.py
 
     - name: Run Black formatter check
       run: |
@@ -573,14 +655,14 @@ jobs:
         echo "Frontend Badge color: $COLOR"
 
     - name: Checkout repository for frontend badge update
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
-        # this step only runs on tag pushes (per the surrounding
-        # ``if:`` guard), where the default checkout would land us
-        # on the tag's commit in detached-HEAD state.  peter-evans/
+        # badges update on pushes to main since 2026-12-16 (they did
+        # on tags, where the default checkout lands on the tag's
+        # commit in detached-HEAD state; main keeps HEAD symbolic).  peter-evans/
         # create-pull-request needs a symbolic HEAD ref to derive
         # the PR base from; with detached HEAD it errors out with
         # "When the repository is checked out on a commit instead
@@ -589,7 +671,7 @@ jobs:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
 
     - name: Update frontend coverage badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         # Update frontend coverage badge
         sed -i "s/frontend%20test%20coverage-[0-9]*%25-[a-z]*/frontend%20test%20coverage-${STEPS_FRONTEND_COVERAGE_OUTPUTS_PERCENTAGE}%25-${STEPS_FRONTEND_COVERAGE_OUTPUTS_COLOR}/g" README.md
@@ -600,13 +682,13 @@ jobs:
         STEPS_FRONTEND_COVERAGE_OUTPUTS_COLOR: ${{ steps.frontend-coverage.outputs.color }}
 
     - name: Create PR for frontend coverage badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: frontend-pr
       uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update frontend test coverage badge to ${{ steps.frontend-coverage.outputs.percentage }}% [skip ci]"
-        title: "Update frontend coverage badge to ${{ steps.frontend-coverage.outputs.percentage }}%"
+        title: "Update frontend coverage badge to ${{ steps.frontend-coverage.outputs.percentage }}% [skip ci]"
         body: |
           🔧 **Frontend Test Coverage Update**
 
@@ -618,7 +700,7 @@ jobs:
         delete-branch: true
 
     - name: Enable auto-merge for frontend coverage PR
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.frontend-pr.outputs.pull-request-number
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.frontend-pr.outputs.pull-request-number
       run: |
         gh pr merge "${STEPS_FRONTEND_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
@@ -1117,7 +1199,7 @@ jobs:
         retention-days: 7
 
     - name: Save UI test status data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         echo "${STEPS_UI_TESTS_OUTPUTS_STATUS}" > ui-test-status.txt
         echo "${STEPS_UI_TESTS_OUTPUTS_COLOR}" > ui-test-color.txt
@@ -1126,7 +1208,7 @@ jobs:
         STEPS_UI_TESTS_OUTPUTS_COLOR: ${{ steps.ui-tests.outputs.color }}
 
     - name: Upload UI test status data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: ui-test-status-data
@@ -1135,14 +1217,14 @@ jobs:
           ui-test-color.txt
 
     - name: Checkout repository for UI badge update
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
-        # this step only runs on tag pushes (per the surrounding
-        # ``if:`` guard), where the default checkout would land us
-        # on the tag's commit in detached-HEAD state.  peter-evans/
+        # badges update on pushes to main since 2026-12-16 (they did
+        # on tags, where the default checkout lands on the tag's
+        # commit in detached-HEAD state; main keeps HEAD symbolic).  peter-evans/
         # create-pull-request needs a symbolic HEAD ref to derive
         # the PR base from; with detached HEAD it errors out with
         # "When the repository is checked out on a commit instead
@@ -1151,7 +1233,7 @@ jobs:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
 
     - name: Update UI tests badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         # Update UI tests badge
         sed -i "s/ui%20tests-[a-z]*-[a-z]*/ui%20tests-${STEPS_UI_TESTS_OUTPUTS_STATUS}-${STEPS_UI_TESTS_OUTPUTS_COLOR}/g" README.md
@@ -1162,13 +1244,13 @@ jobs:
         STEPS_UI_TESTS_OUTPUTS_COLOR: ${{ steps.ui-tests.outputs.color }}
 
     - name: Create PR for UI tests badge
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: ui-tests-pr
       uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update UI tests badge to ${{ steps.ui-tests.outputs.status }} [skip ci]"
-        title: "Update UI tests badge to ${{ steps.ui-tests.outputs.status }}"
+        title: "Update UI tests badge to ${{ steps.ui-tests.outputs.status }} [skip ci]"
         body: |
           🎭 **UI Tests Status Update**
 
@@ -1180,7 +1262,7 @@ jobs:
         delete-branch: true
 
     - name: Enable auto-merge for UI tests badge PR
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.ui-tests-pr.outputs.pull-request-number
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.ui-tests-pr.outputs.pull-request-number
       run: |
         gh pr merge "${STEPS_UI_TESTS_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
@@ -1214,10 +1296,10 @@ jobs:
     permissions:
       contents: write  # Allow writing to update README badge
       pull-requests: write  # Allow creating pull requests
-    needs: [ui-tests]  # ordering only -- runs even if ui-tests failed so the
-                       # artillery badge always reflects the latest tag build's
+    needs: [ui-tests, reuse]  # ordering only -- runs even if ui-tests failed so the
+                       # artillery badge always reflects the latest main push's
                        # actual artillery run (was being skipped on flaky ui-tests)
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' }}
 
     services:
       postgres:
@@ -1539,7 +1621,7 @@ jobs:
         retention-days: 7
 
     - name: Save performance test status data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         echo "${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_STATUS}" > artillery-status.txt
         echo "${STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR}" > artillery-color.txt
@@ -1556,7 +1638,7 @@ jobs:
         STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC: ${{ steps.playwright-perf-tests.outputs.playwright_metric }}
 
     - name: Upload performance test status data
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: performance-test-status-data
@@ -1569,14 +1651,14 @@ jobs:
           playwright-perf-metric.txt
 
     - name: Checkout repository for performance badge update
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
-        # this step only runs on tag pushes (per the surrounding
-        # ``if:`` guard), where the default checkout would land us
-        # on the tag's commit in detached-HEAD state.  peter-evans/
+        # badges update on pushes to main since 2026-12-16 (they did
+        # on tags, where the default checkout lands on the tag's
+        # commit in detached-HEAD state; main keeps HEAD symbolic).  peter-evans/
         # create-pull-request needs a symbolic HEAD ref to derive
         # the PR base from; with detached HEAD it errors out with
         # "When the repository is checked out on a commit instead
@@ -1585,7 +1667,7 @@ jobs:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
 
     - name: Update performance badges
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       run: |
         # Update Performance Tests badge
         sed -i "s/performance%20tests-[^-]*-[a-z]*/performance%20tests-${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_METRIC}-${STEPS_PLAYWRIGHT_PERF_TESTS_OUTPUTS_PLAYWRIGHT_COLOR}/g" README.md
@@ -1599,13 +1681,13 @@ jobs:
         STEPS_ARTILLERY_TESTS_OUTPUTS_ARTILLERY_COLOR: ${{ steps.artillery-tests.outputs.artillery_color }}
 
     - name: Create PR for performance badges
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       id: performance-pr
       uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
       with:
         token: ${{ secrets.AUTO_MERGE_TOKEN }}
         commit-message: "Update performance test badges [skip ci]"
-        title: "Update performance test badges"
+        title: "Update performance test badges [skip ci]"
         body: |
           🚀 **Performance Test Results Update**
 
@@ -1624,7 +1706,7 @@ jobs:
         delete-branch: true
 
     - name: Enable auto-merge for performance badges PR
-      if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' && steps.performance-pr.outputs.pull-request-number
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.performance-pr.outputs.pull-request-number
       run: |
         gh pr merge "${STEPS_PERFORMANCE_PR_OUTPUTS_PULL_REQUEST_NUMBER}" --auto --squash
       env:
@@ -1695,3 +1777,723 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # ---------------------------------------------------------------------
+  # Windows and macOS (moved here from multi-os-ci.yml 2026-12-16, Bryan):
+  # the same suites as the Linux jobs above, on the other operating systems
+  # the server runs on, Python 3.12.  They wait for the Linux jobs to pass,
+  # so a broken commit fails once on Linux instead of also holding the
+  # scarce macOS runners, and they run on pushes to main and pull requests
+  # only -- a release (tag) never waits for a macOS runner.
+  # ---------------------------------------------------------------------
+  # Multi-OS backend testing with SQLite
+  os-test-backend:
+    name: Backend Tests (${{ matrix.os }})
+    needs: [test-backend, lint-backend]
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
+    runs-on: ${{ matrix.os }}
+    # 180, not 45 (2026-11-15): the macOS leg (then macos-15) was canceled at 99% of
+    # tests/ once the tier walk (800+ routes per edition) joined the suite,
+    # then again at 75 minutes during the post-job pip cache save.
+    timeout-minutes: 180
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # No ubuntu-latest leg: ci.yml's os-test-backend runs Linux on every
+        # push and PR (ROADMAP 28.31 fix wave 2).
+        os: [windows-latest, macos-latest]
+        python-version: ['3.12']
+
+    steps:
+    - name: Disable Microsoft Defender scanning (Windows CI speedup)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        # Defender real-time scanning of every file write/exec dominates this
+        # filesystem-heavy suite on Windows.  The runner is an ephemeral,
+        # throwaway VM running already-checked-out trusted code, so there is no
+        # security downside to turning the scanner off for the job.
+        #
+        # Primary lever: disable real-time monitoring entirely (biggest win).
+        # Fallback: path/process exclusions, in case tamper protection blocks
+        # the disable.  All best-effort -- never fail the build over Defender.
+        Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableScriptScanning $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableArchiveScanning $true -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "${{ github.workspace }}" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
+        Write-Host "Defender real-time scanning disabled for this job (best-effort)."
+
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Cache pip packages
+      uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+      with:
+        path: |
+          ~/.cache/pip
+          ~/AppData/Local/pip/Cache
+          ~/Library/Caches/pip
+        key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-pip-
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+
+        # On Windows, filter out packages that don't support Windows
+        if [ "$RUNNER_OS" == "Windows" ]; then
+          echo "Filtering Windows-incompatible packages from requirements.txt..."
+          grep -v "^semgrep" requirements.txt > requirements-filtered.txt
+          pip install -c constraints-test.txt -r requirements-filtered.txt
+        else
+          pip install -c constraints-test.txt -r requirements.txt
+        fi
+
+        pip install -c constraints-test.txt pytest pytest-cov pytest-asyncio
+        pip install alembic
+        pip list | grep -i alembic || echo "Alembic not found in pip list"
+      shell: bash
+
+    - name: Create test config (macOS with SQLite)
+      if: runner.os == 'macOS'
+      run: |
+        sudo mkdir -p /etc
+        sudo tee /etc/sysmanage.yaml > /dev/null <<EOF
+        api:
+          host: "localhost"
+          port: 8000
+          certFile: ""
+          chainFile: ""
+          keyFile: ""
+        database:
+          user: "sqlite"
+          password: "unused-sqlite-has-no-auth"  # not a real credential; SQLite ignores this field -- empty string triggered js/empty-password-in-configuration-file
+          host: ""
+          port: 0
+          name: "test_macos.db"
+        security:
+          password_salt: "TEST_fBLqXrh6evnpiDOEA+TtFy1c4ItzVIyyMUsYhCraqLs="
+          admin_userid: "admin@sysmanage.org"
+          admin_password: "TEST_AdminPass123!"
+          jwt_secret: "TEST_SuCHjkous8e0OgHRPxZ1Uayz0NS0b0SGXUXS26MUaZU="
+          jwt_algorithm: "HS256"
+          jwt_auth_timeout: 6000
+          jwt_refresh_timeout: 60000
+        webui:
+          host: "localhost"
+          port: 7443
+        EOF
+
+    - name: Create test config (Windows with SQLite)
+      if: runner.os == 'Windows'
+      run: |
+        New-Item -ItemType Directory -Force -Path "C:\ProgramData\sysmanage"
+        @"
+        api:
+          host: "localhost"
+          port: 8000
+          certFile: ""
+          chainFile: ""
+          keyFile: ""
+        database:
+          user: "sqlite"
+          password: "unused-sqlite-has-no-auth"  # not a real credential; SQLite ignores this field -- empty string triggered js/empty-password-in-configuration-file
+          host: ""
+          port: 0
+          name: "test_windows.db"
+        security:
+          password_salt: "TEST_fBLqXrh6evnpiDOEA+TtFy1c4ItzVIyyMUsYhCraqLs="
+          admin_userid: "admin@sysmanage.org"
+          admin_password: "TEST_AdminPass123!"
+          jwt_secret: "TEST_SuCHjkous8e0OgHRPxZ1Uayz0NS0b0SGXUXS26MUaZU="
+          jwt_algorithm: "HS256"
+          jwt_auth_timeout: 6000
+          jwt_refresh_timeout: 60000
+        webui:
+          host: "localhost"
+          port: 7443
+        "@ | Out-File -FilePath "C:\ProgramData\sysmanage\sysmanage.yaml" -Encoding UTF8
+      shell: powershell
+
+    - name: Run backend database migrations
+      run: |
+        python -c "import sys; import alembic; print(f'Alembic found at: {alembic.__file__}')"
+        python -c "from alembic.config import Config; from alembic import command; cfg = Config('alembic.ini'); command.upgrade(cfg, 'head')"
+      env:
+        PYTHONPATH: .
+        DATABASE_URL: sqlite:///test_${{ runner.os }}.db
+
+    - name: Run backend tests
+      shell: bash
+      run: |
+        # The multi-OS matrix exists for cross-platform CORRECTNESS on
+        # SQLite.  Linux (PostgreSQL, Python 3.11-3.14, both test trees,
+        # coverage) is ci.yml's os-test-backend, which runs on the same push
+        # and PR events, so this workflow no longer repeats it (ROADMAP 28.31
+        # fix wave 2).  Coverage instrumentation and per-test '-v' output are
+        # left off: both are slow, dramatically so on the Windows runner.
+        python -m pytest tests/ --ignore=tests/ui/ --tb=short -n auto --dist=loadfile
+      env:
+        PYTHONPATH: .
+        DATABASE_URL: sqlite:///test_${{ runner.os }}.db
+
+  # Multi-OS frontend testing
+
+  os-test-frontend:
+    name: Frontend Tests (${{ matrix.os }})
+    needs: [test-frontend]
+    if: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # No ubuntu-latest leg: ci.yml's os-test-frontend runs the Linux tests
+        # with coverage (and the lint) on every push and PR (ROADMAP 28.31
+        # fix wave 2).
+        os: [windows-latest, macos-latest]
+        node-version: ['22']
+
+    steps:
+    - name: Disable Microsoft Defender scanning (Windows CI speedup)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        # Defender real-time scanning of every file write/exec dominates this
+        # filesystem-heavy suite on Windows.  The runner is an ephemeral,
+        # throwaway VM running already-checked-out trusted code, so there is no
+        # security downside to turning the scanner off for the job.
+        #
+        # Primary lever: disable real-time monitoring entirely (biggest win).
+        # Fallback: path/process exclusions, in case tamper protection blocks
+        # the disable.  All best-effort -- never fail the build over Defender.
+        Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableScriptScanning $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableArchiveScanning $true -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "${{ github.workspace }}" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
+        Write-Host "Defender real-time scanning disabled for this job (best-effort)."
+
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
+
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install frontend dependencies
+      run: npm install
+      working-directory: frontend
+
+    - name: Run frontend tests (macOS - without coverage)
+      if: runner.os == 'macOS'
+      run: |
+        # macOS: Disable coverage to avoid file descriptor exhaustion
+        # Coverage is already collected on Linux
+        echo "Running tests without coverage on macOS due to file descriptor limits..."
+        ulimit -n 10240
+        echo "File descriptor limit: $(ulimit -n)"
+        npm test
+      working-directory: frontend
+      shell: bash
+
+    - name: Run frontend tests (Windows - without coverage)
+      if: runner.os == 'Windows'
+      run: |
+        # Windows: Disable coverage collection to reduce file I/O pressure
+        # Coverage is already collected on Linux, so we just verify tests pass
+        npm test
+      working-directory: frontend
+      shell: bash
+
+    - name: Build frontend
+      run: npm run build
+      working-directory: frontend
+
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: frontend-build-${{ matrix.os }}
+        path: frontend/dist/
+
+  # Multi-OS UI and Performance testing
+
+  os-test-ui-performance:
+    name: UI & Performance Tests (${{ matrix.os }})
+    needs: [os-test-frontend, ui-tests]
+    if: success()
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python-version: ['3.12']
+        node-version: ['22']
+
+    steps:
+    - name: Disable Microsoft Defender scanning (Windows CI speedup)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        # Defender real-time scanning of every file write/exec dominates this
+        # filesystem-heavy suite on Windows.  The runner is an ephemeral,
+        # throwaway VM running already-checked-out trusted code, so there is no
+        # security downside to turning the scanner off for the job.
+        #
+        # Primary lever: disable real-time monitoring entirely (biggest win).
+        # Fallback: path/process exclusions, in case tamper protection blocks
+        # the disable.  All best-effort -- never fail the build over Defender.
+        Set-MpPreference -DisableRealtimeMonitoring $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableScriptScanning $true -ErrorAction SilentlyContinue
+        Set-MpPreference -DisableArchiveScanning $true -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "${{ github.workspace }}" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionPath "$env:RUNNER_TEMP" -ErrorAction SilentlyContinue
+        Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
+        Write-Host "Defender real-time scanning disabled for this job (best-effort)."
+
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Set up Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    - name: Install Artillery globally
+      # zizmor: ignore[adhoc-packages] -- one exact version of a CLI tool
+      # HTTP/WebSocket load only: no browser (and none exists for Ubuntu 26.04).
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      run: npm install -g artillery@2.0.29
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+
+        # On Windows, filter out packages that don't support Windows
+        if [ "$RUNNER_OS" == "Windows" ]; then
+          echo "Filtering Windows-incompatible packages from requirements.txt..."
+          grep -v "^semgrep" requirements.txt > requirements-filtered.txt
+          pip install -c constraints-test.txt -r requirements-filtered.txt
+        else
+          pip install -c constraints-test.txt -r requirements.txt
+        fi
+
+        pip install -c constraints-test.txt pytest pytest-asyncio pytest-timeout
+      shell: bash
+
+    # No `if: runner.os == 'Linux'` needed: the action no-ops elsewhere.
+    - uses: ./.github/actions/harden-apt
+
+    - name: Install frontend dependencies and Playwright browsers
+      run: |
+        cd frontend
+        npm install --legacy-peer-deps
+        # Only the chromium project is enabled in playwright.config.ts
+        # (firefox/webkit are commented out), so install chromium only -- skips
+        # a multi-hundred-MB firefox/webkit download + unzip on every run.
+        npx playwright install --with-deps chromium
+      shell: bash
+
+    - name: Install additional system dependencies (Linux)
+      if: runner.os == 'Linux'
+      run: |
+        # Skip apt entirely when every package is already present.  apt's
+        # Acquire::*::Timeout is an INACTIVITY timeout, not a total-transfer
+        # budget: a mirror that dribbles bytes slowly never trips it, which is
+        # how this step burned a whole 60-minute job timeout.  The cheapest fix
+        # is not to talk to the archive at all -- most of these ship on the
+        # runner image already.  dpkg-query (not `command -v`) because several
+        # of these packages install no binary of their own.
+        MISSING=""
+        for p in libnss3 libnspr4 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libgtk-3-0 libgdk-pixbuf2.0-0; do
+          dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || MISSING="$MISSING $p"
+        done
+        if [ -z "$MISSING" ]; then
+          echo "apt: all packages already present, skipping update/install"
+        else
+          echo "apt: installing:$MISSING"
+          sudo apt-get update
+          # shellcheck disable=SC2086  # $MISSING is a space-separated package list
+          sudo apt-get install -y --no-install-recommends $MISSING
+        fi
+
+    - name: Download frontend build
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        name: frontend-build-${{ matrix.os }}
+        path: frontend/dist/
+
+    - name: Create test config
+      run: |
+        echo "Creating test config for ${{ runner.os }}..."
+
+        # Create config content first
+        cat > temp_config.yaml <<EOF
+        api:
+          host: "localhost"
+          port: 8001
+          certFile: ""
+          chainFile: ""
+          keyFile: ""
+        database:
+          user: "sqlite"
+          password: "unused-sqlite-has-no-auth"  # not a real credential; SQLite ignores this field -- empty string triggered js/empty-password-in-configuration-file
+          host: ""
+          port: 0
+          name: "test.db"
+        security:
+          password_salt: "TEST_fBLqXrh6evnpiDOEA+TtFy1c4ItzVIyyMUsYhCraqLs="
+          admin_userid: "admin@sysmanage.org"
+          admin_password: "TEST_AdminPass123!"
+          jwt_secret: "TEST_SuCHjkous8e0OgHRPxZ1Uayz0NS0b0SGXUXS26MUaZU="
+          jwt_algorithm: "HS256"
+          jwt_auth_timeout: 6000
+          jwt_refresh_timeout: 60000
+        webui:
+          host: "localhost"
+          port: 7443
+        EOF
+
+        # Platform-specific config placement
+        if [ "${{ runner.os }}" == "Windows" ]; then
+          echo "Setting up config for Windows..."
+          mkdir -p "/c/ProgramData/sysmanage"
+          cp temp_config.yaml "/c/ProgramData/sysmanage/sysmanage.yaml"
+        else
+          echo "Setting up config for Unix-like system (${{ runner.os }})..."
+          sudo mkdir -p /etc
+          sudo cp temp_config.yaml /etc/sysmanage.yaml
+        fi
+
+        # Cleanup
+        rm temp_config.yaml
+
+        echo "Config created successfully for ${{ runner.os }}"
+      shell: bash
+
+    - name: Run database migrations for UI tests
+      run: |
+        echo "🗄️ Running database migrations..."
+        python -c "from alembic.config import Config; from alembic import command; cfg = Config('alembic.ini'); command.upgrade(cfg, 'head')"
+      env:
+        PYTHONPATH: .
+        DATABASE_URL: sqlite:///test.db
+
+    - name: Create test user for UI tests
+      run: |
+        echo "👤 Creating test user..."
+        python -c "
+        from backend.persistence import db
+        from backend.persistence.models import User
+        from sqlalchemy.orm import sessionmaker
+        from argon2 import PasswordHasher
+        import os
+
+        os.environ['DATABASE_URL'] = 'sqlite:///test.db'
+
+        engine = db.get_engine()
+        SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+        hasher = PasswordHasher()
+
+        with SessionLocal() as session:
+            # Check if admin user already exists
+            existing_user = session.query(User).filter(User.userid == 'admin@test.com').first()
+            if not existing_user:
+                # Create admin user with password 'admin'
+                # userid must be email format for Pydantic EmailStr validation
+                admin_user = User(
+                    userid='admin@test.com',
+                    hashed_password=hasher.hash('admin'),
+                    active=True,
+                    is_admin=True
+                )
+                session.add(admin_user)
+                session.commit()
+                print('Test admin user created')
+            else:
+                print('Admin user already exists')
+        "
+      env:
+        PYTHONPATH: .
+        DATABASE_URL: sqlite:///test.db
+
+    - name: Start SysManage server for UI tests
+      run: |
+        echo "🚀 Starting SysManage backend and frontend servers..."
+
+        # Start backend API server (with CI environment flag for faster startup)
+        echo "Starting backend on port 8001..."
+        SYSMANAGE_CI_MODE=true python -m uvicorn backend.main:app --host 0.0.0.0 --port 8001 &
+        BACKEND_PID=$!
+        echo "BACKEND_PID=$BACKEND_PID" >> "$GITHUB_ENV"
+
+        # Wait for backend to start (extended timeout for CI environments)
+        echo "Waiting for backend API to start..."
+        for i in {1..120}; do
+          if curl -f http://localhost:8001/api/health > /dev/null 2>&1; then
+            echo "✅ Backend API health check passed on port 8001"
+            # Also confirm the login endpoint is mounted.  Since the API
+            # version bridge was retired, login lives at /api/v1/login (the
+            # native versioned path) -- the old /api/login alias is gone and
+            # now 404s forever.  This is a readiness probe, so any non-404
+            # response (200 success, or 401/422 from a cred/shape mismatch)
+            # means the route is up and the backend is ready.
+            LOGIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST http://localhost:8001/api/v1/login -H "Content-Type: application/json" -d '{"userid":"admin@test.com","password":"admin"}' 2>/dev/null)
+            if [ "$LOGIN_CODE" != "404" ] && [ "$LOGIN_CODE" != "000" ]; then
+              echo "✅ Backend login endpoint is accessible (HTTP $LOGIN_CODE)"
+              break
+            else
+              echo "⚠️ Health check passed but login endpoint not ready yet (HTTP $LOGIN_CODE)..."
+            fi
+          fi
+          if [ "$i" -eq 120 ]; then
+            echo "❌ Backend failed to start after 120 seconds"
+            echo "Checking backend process status..."
+            if ps -p $BACKEND_PID > /dev/null 2>&1; then
+              echo "Backend process is still running (PID: $BACKEND_PID)"
+              echo "Checking what's listening on port 8001..."
+              netstat -tlnp 2>/dev/null | grep :8001 || echo "No process listening on port 8001"
+              echo "Trying to connect directly..."
+              curl -v http://localhost:8001/api/health || echo "Direct connection failed"
+              exit 1
+            else
+              echo "Backend process has died (PID: $BACKEND_PID)"
+              exit 1
+            fi
+          fi
+          if [ $((i % 15)) -eq 0 ]; then
+            echo "Still waiting for backend... (attempt $i/120)"
+          fi
+          sleep 1
+        done
+
+        # Install frontend dependencies if needed
+        if [ ! -d "frontend/node_modules" ]; then
+          echo "Installing frontend dependencies..."
+          cd frontend && npm install && cd ..
+        fi
+
+        # Start frontend web UI server.
+        # Use `vite preview` (serves the pre-built dist/) NOT `npm start` (the
+        # dev server), which streamed hundreds of unbundled modules per page
+        # load and stalled Playwright's networkidle waits -- slowest on Windows.
+        echo "Starting frontend (preview of built bundle) on port 7443..."
+        cd frontend
+        FORCE_HTTP=true VITE_HOST=localhost VITE_PORT=7443 VITE_BACKEND_PORT=8001 npm run preview -- --host localhost --port 7443 &
+        FRONTEND_PID=$!
+        echo "FRONTEND_PID=$FRONTEND_PID" >> "$GITHUB_ENV"
+        cd ..
+
+        # Wait for frontend to start
+        echo "Waiting for frontend web UI to start..."
+        for i in {1..60}; do
+          if curl -f http://localhost:7443 > /dev/null 2>&1; then
+            echo "✅ Frontend UI is running on port 7443"
+            break
+          fi
+          if [ "$i" -eq 60 ]; then
+            echo "❌ Frontend failed to start after 60 seconds"
+            exit 1
+          fi
+          echo "Waiting for frontend... (attempt $i/60)"
+          sleep 2
+        done
+
+        echo "✅ Both backend (8001) and frontend (7443) are running"
+        echo "🔍 Final connectivity check..."
+        curl -f http://localhost:8001/api/health && echo "Backend health OK"
+        curl -f http://localhost:7443 && echo "Frontend OK"
+      shell: bash
+      env:
+        PYTHONPATH: .
+        DATABASE_URL: sqlite:///test.db
+
+    - name: Run E2E tests with Playwright (TypeScript)
+      run: |
+        echo "🎭 Running Playwright E2E tests (TypeScript)..."
+        if [ "${{ runner.os }}" == "macOS" ]; then
+          echo "🍎 macOS detected - testing Chrome, Firefox, and WebKit/Safari"
+        else
+          echo "🐧 ${{ runner.os }} detected - testing Chrome and Firefox"
+        fi
+
+        cd frontend
+        npx playwright test --reporter=list
+      shell: bash
+      env:
+        CI: true
+        PLAYWRIGHT_BASE_URL: http://localhost:7443
+        TEST_USERNAME: admin@sysmanage.org
+        TEST_PASSWORD: TEST_AdminPass123!
+
+    - name: Stop SysManage servers after UI tests
+      if: always()
+      run: |
+        echo "🛑 Stopping SysManage servers..."
+
+        # Stop backend server
+        if [ -n "$BACKEND_PID" ]; then
+          kill "$BACKEND_PID" || true
+          echo "Backend stopped (PID: $BACKEND_PID)"
+        else
+          echo "No backend PID found, attempting to kill by port..."
+          pkill -f "uvicorn.*--port 8001" || true
+        fi
+
+        # Stop frontend server
+        if [ -n "$FRONTEND_PID" ]; then
+          kill "$FRONTEND_PID" || true
+          echo "Frontend stopped (PID: $FRONTEND_PID)"
+        else
+          echo "No frontend PID found, attempting to kill by port..."
+          pkill -f "npm.*start.*--port 7443" || true
+          pkill -f "vite.*--port 7443" || true
+        fi
+
+        echo "✅ Server cleanup completed"
+      shell: bash
+
+    - name: Run Artillery load tests (Linux/macOS only)
+      if: runner.os != 'Windows'
+      run: |
+        echo "⚡ Running Artillery load tests..."
+        # Start server in background
+        python -m uvicorn backend.main:app --host localhost --port 8001 &
+        SERVER_PID=$!
+        sleep 10
+
+        # Run Artillery tests
+        artillery run artillery.yml --output artillery-report-${{ runner.os }}.json || echo "Artillery tests completed with warnings"
+
+        # Generate report
+        if [ -f artillery-report-${{ runner.os }}.json ]; then
+          artillery report artillery-report-${{ runner.os }}.json --output artillery-report-${{ runner.os }}.html
+          echo "📊 Artillery report generated: artillery-report-${{ runner.os }}.html"
+        fi
+
+        # Stop server
+        kill $SERVER_PID 2>/dev/null || true
+      shell: bash
+      env:
+        PYTHONPATH: .
+
+    - name: Upload performance results
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: performance-results-${{ matrix.os }}
+        path: |
+          performance-results.json
+          artillery-report-*.json
+          artillery-report-*.html
+
+    - name: Upload UI test artifacts
+      if: always()
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: ui-test-artifacts-${{ matrix.os }}-${{ github.run_number }}
+        path: |
+          tests/ui/test-results/
+          tests/ui/playwright-report/
+        if-no-files-found: warn
+
+  # Performance regression analysis
+
+  os-analyze-performance:
+    name: Performance Regression Analysis
+    needs: [os-test-ui-performance, reuse]
+    if: ${{ !cancelled() && needs.os-test-ui-performance.result != 'skipped' && needs.reuse.outputs.tested != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      with:
+        persist-credentials: false
+
+    - name: Download all performance results
+      uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+      with:
+        pattern: performance-results-*
+        merge-multiple: true
+
+    - name: Analyze performance trends
+      run: |
+        echo "📊 Analyzing performance trends across platforms..."
+
+        # Create performance summary
+        echo "# Performance Test Summary" > performance-summary.md
+        {
+          echo "## Test Run: ${{ github.run_number }}"
+          echo "## Commit: ${{ github.sha }}"
+          echo ""
+        } >> performance-summary.md
+
+        # Process Playwright performance results
+        for file in performance-results.json*; do
+          if [ -f "$file" ]; then
+            {
+              echo "### Playwright Performance Metrics"
+              echo "\`\`\`json"
+              cat "$file"
+              echo "\`\`\`"
+              echo ""
+            } >> performance-summary.md
+          fi
+        done
+
+        # Process Artillery results
+        for file in artillery-report-*.json; do
+          if [ -f "$file" ]; then
+            OS=${file#artillery-report-}
+            OS=${OS%.json}
+            {
+              echo "### Artillery Load Test Results ($OS)"
+              echo "Artillery report available: artillery-report-$OS.html"
+              echo ""
+            } >> performance-summary.md
+          fi
+        done
+
+        echo "📄 Performance summary created"
+        cat performance-summary.md
+      shell: bash
+
+    - name: Upload performance summary
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: performance-summary
+        path: |
+          performance-summary.md
+          artillery-report-*.html
+
+  # Final status aggregation

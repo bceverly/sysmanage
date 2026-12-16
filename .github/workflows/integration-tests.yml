@@ -82,9 +82,15 @@ jobs:
   # fleet_engine route tests, container_engine LXD tests on Linux, and
   # av_management_engine + firewall_orchestration_engine tests live.
   # -----------------------------------------------------------------------
+  #
+  # Run by hand only (2026-12-16): ci.yml's test-backend already runs every
+  # @pytest.mark.integration test, against the same PostgreSQL and
+  # migrations, on Python 3.11-3.14, for the very commit a tag points at.
+  # On a tag this job ran that subset a fifth time.  Dispatch it to run the
+  # subset alone (pytest_marker widens it).
   integration-server:
     name: "Server integration (Linux + Postgres)"
-    if: ${{ (inputs.platforms || 'all') != 'linux+macos' && (inputs.platforms || 'all') != 'linux+windows' || (inputs.platforms || 'all') == 'all' || (inputs.platforms || 'all') == 'linux-only' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && ((inputs.platforms || 'all') == 'all' || (inputs.platforms || 'all') == 'linux-only') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -350,8 +356,14 @@ jobs:
   # bsd-tests.yml (QEMU) -- they don't fit in this workflow because the
   # GitHub-hosted runner pool doesn't include them.
   # -----------------------------------------------------------------------
+  #
+  # Run by hand only (2026-12-16): it runs the agent repository's own tests
+  # (its main branch, no server involved), which sysmanage-agent's ci.yml
+  # already runs on every push there -- Linux on Python 3.11-3.14, Windows
+  # and macOS.  On every sysmanage tag it ran them again on three runners.
   integration-agent:
     name: "Agent integration (${{ matrix.os }})"
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:

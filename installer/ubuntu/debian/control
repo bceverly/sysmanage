@@ -20,25 +20,27 @@ Rules-Requires-Root: no
 # their wheels.
 Package: sysmanage
 Architecture: all
+# Compilers and headers are not dependencies (2026-12-16): every requirement
+# installs from a prebuilt wheel on amd64 / arm64 (make check-server-wheels,
+# gated in CI) and the other processors ship theirs in the package.  Node.js
+# is not used at install or at run time (the frontend ships built).  gcc and
+# python3-dev are suggested for a dependency that ever lacks a wheel.
 Depends: ${misc:Depends}, ${wheels:Depends},
  python3 (>= 3.10),
- python3-pip,
  python3-venv,
- python3-dev,
- libpq-dev,
- gcc,
  adduser,
  curl | wget,
  systemd,
- nodejs (>= 18),
  nginx
 Recommends: postgresql (>= 12),
  xorriso,
- docker.io,
  gnupg,
  apt-utils,
  createrepo-c,
  zstd
+Suggests: gcc,
+ python3-dev,
+ docker.io
 Suggests: postgresql-client,
  sysmanage-canary
 Description: Centralized system management server

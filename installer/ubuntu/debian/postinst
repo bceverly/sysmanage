@@ -99,6 +99,13 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 			echo "  Offline, run again with" >&2
 		fi
 		echo "  sudo PIP_NO_INDEX=1 PIP_FIND_LINKS=<folder of wheels> dpkg --configure -a" >&2
+		# gcc and python3-dev are only Suggests now (2026-12-16): say so if
+		# a dependency had to be compiled and could not be.
+		if ! command -v gcc >/dev/null 2>&1; then
+			echo "  If the error above is about building a package (no wheel for" >&2
+			echo "  this Python), install a compiler and run again:" >&2
+			echo "  sudo apt-get install gcc python3-dev && sudo dpkg --configure -a" >&2
+		fi
 		# Never leave a running server down: start it again on the kept
 		# environment (best effort) while the install is finished by hand.
 		if [ -f /run/sysmanage-upgrade.was-active ] && [ -x .venv/bin/python ]; then

@@ -1350,6 +1350,12 @@ force-release:
 lint-test-constraints:
 	@$(PYTHON) scripts/check_test_constraints.py
 
+# Every server requirement installs from a prebuilt wheel on amd64 / arm64
+# for Python 3.11-3.14, so the .deb needs no compiler (2026-12-16).  Needs
+# network access to PyPI.
+check-server-wheels:
+	@$(PYTHON) scripts/check_server_wheels.py
+
 lint-license-headers:
 	@$(PYTHON) scripts/check_license_headers.py
 

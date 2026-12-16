@@ -238,9 +238,13 @@ jobs:
           name: zap-baseline-server-log
           path: .runtime-logs/server.log
 
+  # Run by hand only (2026-12-16): ci.yml's test-backend already runs every
+  # @pytest.mark.security test, against the same PostgreSQL and migrations,
+  # on Python 3.11-3.14, for the commit a tag points at; on a tag this job
+  # ran them again.  Dispatch it (scope auth-tests) to run them alone.
   auth-tests:
     name: "Auth/authz integration suite (@pytest.mark.security)"
-    if: ${{ (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && ((inputs.scope || 'all') == 'all' || (inputs.scope || 'all') == 'auth-tests') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && ((inputs.scope || 'all') == 'all' || (inputs.scope || 'all') == 'auth-tests') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

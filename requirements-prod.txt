@@ -27,7 +27,7 @@ idna==3.18  # CVE bypass of CVE-2024-3651 fix in idna.encode() (was 3.11)
 itsdangerous==2.2.0
 Jinja2>=3.1.6
 Mako==1.4.3  # CVE-2026-102991 Windows drive-letter path traversal (fixed 1.4.2; was 1.3.12)
-MarkupSafe==3.0.2
+MarkupSafe==3.0.4  # 3.0.2 has no Python 3.14 wheel: Ubuntu 26.04 compiled it at install (2026-12-16)
 packaging>=24.0
 # Semgrep ssc-bac23567 (Brotli 1.0.3-1.2.0 decoder out-of-bounds write) flags
 
@@ -74,7 +74,7 @@ pydantic-settings==2.14.2
 PyJWT==2.15.1  # CVE-2026-102274 (malformed RSA JWK aborts a JWK Set); bumped 2.13.0->2.15.1 once semgrep moved to its own venv. Earlier: CVE-2026-32597 + JWK/HS256/JWKS advisories
 python-dotenv==1.2.2  # CVE-2026-28684 (symlink following in set_key)
 python-multipart>=0.0.31  # 0.0.20 DoS + form-parser bypass; 0.0.31 patches PYSEC-2026-3036..3040 (0.0.27 still affected)
-PyYAML==6.0.2
+PyYAML==6.0.5  # 6.0.2 has no Python 3.14 wheel: Ubuntu 26.04 compiled it at install (2026-12-16)
 setuptools>=84.1.0  # 84.1.0 fixes three advisories open on 82.x; 80.9.0 had a pkg_resources path traversal
 sniffio==1.3.1
 SQLAlchemy==2.0.43
