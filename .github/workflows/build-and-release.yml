@@ -2395,6 +2395,8 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - uses: ./.github/actions/harden-docker
 
       - name: Set up Python 3.12
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6
@@ -2679,6 +2681,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - uses: ./.github/actions/harden-docker
 
       - name: Determine version
         id: version
@@ -4376,6 +4380,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - uses: ./.github/actions/harden-docker
 
       - name: Download this release's s390x wheels
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
@@ -6258,6 +6264,8 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - uses: ./.github/actions/harden-docker
 
       - name: Determine version
         id: version
@@ -6921,6 +6929,9 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           persist-credentials: false
+      # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
+      - id: harden-docker
+        uses: ./.github/actions/harden-docker
 
       - name: Determine version and tags
         id: version
@@ -6966,6 +6977,22 @@ jobs:
             echo "dockerhub=$HAVE_DOCKERHUB"
           } >> "$GITHUB_OUTPUT"
 
+      # Before the registry logins: in the classic image store a Docker Hub
+      # login is sent to mirror.gcr.io too, which refuses it, so these two
+      # pulls go through the mirror only while no login is in place.
+      - name: Set up QEMU and a BuildKit builder
+        env:
+          BUILDKITD_CONFIG: ${{ steps.harden-docker.outputs.buildkitd-config }}
+        run: |
+          set -eu
+          docker run --privileged --rm "$BINFMT_IMAGE" --install arm64
+          # BuildKit does not read the daemon's mirrors: give it the same one
+          # for the Dockerfile's base images.
+          docker buildx create --name sysmanage --driver docker-container \
+            ${BUILDKITD_CONFIG:+--buildkitd-config "$BUILDKITD_CONFIG"} \
+            --driver-opt "image=$BUILDKIT_IMAGE" --use --bootstrap
+          docker buildx inspect --bootstrap | grep -i platforms
+
       - name: Log in to the registries
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -6979,14 +7006,6 @@ jobs:
           if [ "$HAVE_DOCKERHUB" = "true" ]; then
             printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u "$DOCKERHUB_USERNAME" --password-stdin
           fi
-
-      - name: Set up QEMU and a BuildKit builder
-        run: |
-          set -eu
-          docker run --privileged --rm "$BINFMT_IMAGE" --install arm64
-          docker buildx create --name sysmanage --driver docker-container \
-            --driver-opt "image=$BUILDKIT_IMAGE" --use --bootstrap
-          docker buildx inspect --bootstrap | grep -i platforms
 
       - name: Build, attest and push (${{ matrix.name }})
         id: build

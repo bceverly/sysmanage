@@ -72,7 +72,10 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15
+        # AWS's copy of Docker's official image: a service container starts before
+        # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
+        # runners on 2026-12-16).
+        image: public.ecr.aws/docker/library/postgres:15
         env:
           POSTGRES_PASSWORD: abc123
           POSTGRES_USER: sysmanage
@@ -337,7 +340,10 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15
+        # AWS's copy of Docker's official image: a service container starts before
+        # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
+        # runners on 2026-12-16).
+        image: public.ecr.aws/docker/library/postgres:15
         env:
           POSTGRES_PASSWORD: abc123
           POSTGRES_USER: sysmanage
@@ -747,7 +753,10 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15
+        # AWS's copy of Docker's official image: a service container starts before
+        # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
+        # runners on 2026-12-16).
+        image: public.ecr.aws/docker/library/postgres:15
         env:
           POSTGRES_DB: sysmanage
           POSTGRES_USER: sysmanage
@@ -1212,7 +1221,10 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15
+        # AWS's copy of Docker's official image: a service container starts before
+        # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
+        # runners on 2026-12-16).
+        image: public.ecr.aws/docker/library/postgres:15
         env:
           POSTGRES_DB: sysmanage
           POSTGRES_USER: sysmanage
