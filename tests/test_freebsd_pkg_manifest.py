@@ -269,3 +269,38 @@ def test_an_unknown_processor_is_refused(tmp_path, monkeypatch):
     staging = _stage(tmp_path / "staging")
     monkeypatch.setattr(sys, "argv", ["x", str(staging), "1.0"])
     assert _load().main() == 2
+
+
+def _stage_cross_built(root: Path, description: str) -> Path:
+    """A runtime as installer/cross/assemble.sh writes it: no OS packages,
+    and its description says what it links in statically."""
+    staging = _stage(root)
+    prefix = (staging / RUNTIME).parent.parent
+    (prefix / "SYSMANAGE-OS-PACKAGES").write_text("")
+    (prefix / "SYSMANAGE-RUNTIME").write_text(description)
+    return staging
+
+
+def test_a_cross_built_runtime_with_libpq_built_in_needs_no_client(
+    tmp_path, monkeypatch
+):
+    # 2026-12-16: the FreeBSD 14 aarch64, riscv64 and powerpc64le packages
+    # were refused for want of a PostgreSQL client their runtime does not use.
+    staging = _stage_cross_built(
+        tmp_path / "staging",
+        "SysManage private Python, cross-built\n"
+        "static: libpq (PostgreSQL 18.1), libjpeg-turbo 3.1.2, c-ares 1.34.5\n",
+    )
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "3.16.1.9"])
+    assert _load().main() == 0
+    deps = json.loads((staging / "+MANIFEST").read_text())["deps"]
+    assert "nginx" in deps
+    assert not [name for name in deps if name.startswith("postgresql")]
+
+
+def test_a_runtime_without_libpq_or_a_client_is_still_refused(tmp_path, monkeypatch):
+    staging = _stage_cross_built(
+        tmp_path / "staging", "SysManage private Python, cross-built\n"
+    )
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "3.16.1.9"])
+    assert _load().main() == 1

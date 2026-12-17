@@ -67,6 +67,10 @@ RUNTIME_PYTHON = "/usr/local/lib/sysmanage/python/bin/python3.12"
 # The OS packages that runtime was built against, as build-runtime.sh
 # records them (RUNTIME_DEPENDS).
 RUNTIME_OS_PACKAGES = "/usr/local/lib/sysmanage/python/SYSMANAGE-OS-PACKAGES"
+# The runtime's own description.  A cross-built runtime (installer/cross)
+# links libpq in statically and says so on a "static: libpq ..." line; its
+# OS-PACKAGES list is then empty on purpose.
+RUNTIME_DESCRIPTION = "/usr/local/lib/sysmanage/python/SYSMANAGE-RUNTIME"
 
 # Files that need something other than 0644 / 0755.
 PERMS = {"/usr/local/etc/openbao/openbao.hcl": "0640"}
@@ -120,6 +124,19 @@ def runtime_deps(path: Path) -> dict:
             name, origin = line.split()
             deps[name] = origin
     return deps
+
+
+def libpq_is_built_in(staging: Path) -> bool:
+    """Whether the staged runtime carries libpq itself (a cross-built
+    runtime's ``static: libpq`` line), so no PostgreSQL client package is
+    needed for the server to reach its database."""
+    path = staging / RUNTIME_DESCRIPTION.lstrip("/")
+    if not path.is_file():
+        return False
+    return any(
+        line.startswith("static:") and "libpq" in line
+        for line in path.read_text(encoding="utf-8").splitlines()
+    )
 
 
 def file_entries(staging: Path) -> dict:
@@ -245,8 +262,19 @@ def main() -> int:
     if error:
         print(error)
         return 1
-    if "nginx" not in deps or not any(n.startswith("postgresql") for n in deps):
-        print(f"ERROR: expected nginx and a PostgreSQL client among {sorted(deps)}")
+    # The PostgreSQL client package is what gives the server its libpq,
+    # unless the runtime links libpq in (the cross-built FreeBSD 14
+    # aarch64 / riscv64 / powerpc64le runtimes: the check refused all three
+    # on 2026-12-16).  psql itself is only ever run where the PostgreSQL
+    # server, which carries it, is installed.
+    pg_client = any(n.startswith("postgresql") for n in deps)
+    if "nginx" not in deps or not (
+        pg_client or (not system_major and libpq_is_built_in(staging))
+    ):
+        print(
+            f"ERROR: expected nginx and a PostgreSQL client (or a runtime with "
+            f"libpq built in) among {sorted(deps)}"
+        )
         return 1
     flatsize = sum((staging / path.lstrip("/")).stat().st_size for path in files)
     try:

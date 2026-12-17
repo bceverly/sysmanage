@@ -38,11 +38,11 @@ Recommends: postgresql (>= 12),
  apt-utils,
  createrepo-c,
  zstd
-Suggests: gcc,
+Suggests: postgresql-client,
+ sysmanage-canary,
+ gcc,
  python3-dev,
  docker.io
-Suggests: postgresql-client,
- sysmanage-canary
 Description: Centralized system management server
  SysManage is a comprehensive system management platform that provides:
   * Centralized agent management
