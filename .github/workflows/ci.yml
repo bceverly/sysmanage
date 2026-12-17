@@ -321,6 +321,30 @@ jobs:
           backend-coverage.txt
           backend-color.txt
 
+    # Both uploads run BEFORE the badge checkout below: actions/checkout
+    # cleans the work tree (git clean -ffdx), which deleted coverage.xml,
+    # so SonarCloud had no file and Codecov got nothing (2026-12-17).
+    - name: Upload backend coverage to Codecov
+      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: ./coverage.xml
+        flags: backend
+        name: backend-coverage
+
+    # The SonarCloud job below scans THIS run's coverage (one matrix cell)
+    # instead of running the suite again.  It lived in multi-os-ci.yml until
+    # its Linux legs were dropped as duplicates of this job (ROADMAP 28.31).
+    - name: Keep the coverage for SonarCloud
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: sonar-backend-coverage
+        path: coverage.xml
+        retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
+
     - name: Checkout repository for backend badge update
       # Scope badge work to a single matrix cell (Python 3.12) so the
       # five Python-version cells don't race on the same PR branch
@@ -377,26 +401,6 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
         STEPS_BACKEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.backend-pr.outputs.pull-request-number }}
 
-    - name: Upload backend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./coverage.xml
-        flags: backend
-        name: backend-coverage
-
-    # The SonarCloud job below scans THIS run's coverage (one matrix cell)
-    # instead of running the suite again.  It lived in multi-os-ci.yml until
-    # its Linux legs were dropped as duplicates of this job (ROADMAP 28.31).
-    - name: Keep the coverage for SonarCloud
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      with:
-        name: sonar-backend-coverage
-        path: coverage.xml
-        retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
-        if-no-files-found: error
 
   agent-impersonation:
     # Phase 22.0: can an agent act as another host knowing only its name?
@@ -654,6 +658,60 @@ jobs:
         echo "color=$COLOR" >> "$GITHUB_OUTPUT"
         echo "Frontend Badge color: $COLOR"
 
+    # These run BEFORE the badge checkout below: actions/checkout cleans
+    # the work tree (git clean -ffdx), which deleted frontend/coverage
+    # (2026-12-17).
+    - name: Upload frontend coverage to Codecov
+      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        directory: ./frontend/coverage
+        flags: frontend
+        name: frontend-coverage
+
+    - name: Keep the coverage for SonarCloud
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      with:
+        name: sonar-frontend-coverage
+        path: frontend/coverage/lcov.info
+        retention-days: 1
+        # Fail here, not in the SonarCloud job's download, when it is missing.
+        if-no-files-found: error
+
+    - name: Check if coverage exists before upload
+      working-directory: frontend
+      run: |
+        echo "🔍 Final coverage check before artifact upload:"
+        if [ -d "coverage" ]; then
+          echo "✅ Coverage directory exists"
+          echo "Files in coverage directory:"
+          find coverage -type f | head -10
+          echo "Coverage directory size: $(du -sh coverage/ | cut -f1)"
+          echo "COVERAGE_EXISTS=true" >> "$GITHUB_ENV"
+        else
+          echo "❌ No coverage directory found for artifacts"
+          echo "COVERAGE_EXISTS=false" >> "$GITHUB_ENV"
+        fi
+
+    - name: Upload MSW test artifacts
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      if: always()
+      with:
+        name: msw-test-coverage-${{ github.run_number }}
+        path: frontend/coverage/
+        if-no-files-found: warn
+        retention-days: 7
+
+    - name: Report artifact upload status
+      if: always()
+      run: |
+        if [ "${COVERAGE_EXISTS}" = "true" ]; then
+          echo "✅ Coverage files should have been uploaded as artifacts"
+        else
+          echo "❌ No coverage files found - check test execution above"
+        fi
+
     - name: Checkout repository for frontend badge update
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -706,57 +764,6 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
         STEPS_FRONTEND_PR_OUTPUTS_PULL_REQUEST_NUMBER: ${{ steps.frontend-pr.outputs.pull-request-number }}
-
-    - name: Upload frontend coverage to Codecov
-      uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2 # v6.0.0
-      with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        directory: ./frontend/coverage
-        flags: frontend
-        name: frontend-coverage
-
-    - name: Keep the coverage for SonarCloud
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      with:
-        name: sonar-frontend-coverage
-        path: frontend/coverage/lcov.info
-        retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
-        if-no-files-found: error
-
-    - name: Check if coverage exists before upload
-      working-directory: frontend
-      run: |
-        echo "🔍 Final coverage check before artifact upload:"
-        if [ -d "coverage" ]; then
-          echo "✅ Coverage directory exists"
-          echo "Files in coverage directory:"
-          find coverage -type f | head -10
-          echo "Coverage directory size: $(du -sh coverage/ | cut -f1)"
-          echo "COVERAGE_EXISTS=true" >> "$GITHUB_ENV"
-        else
-          echo "❌ No coverage directory found for artifacts"
-          echo "COVERAGE_EXISTS=false" >> "$GITHUB_ENV"
-        fi
-
-    - name: Upload MSW test artifacts
-      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-      if: always()
-      with:
-        name: msw-test-coverage-${{ github.run_number }}
-        path: frontend/coverage/
-        if-no-files-found: warn
-        retention-days: 7
-
-    - name: Report artifact upload status
-      if: always()
-      run: |
-        if [ "${COVERAGE_EXISTS}" = "true" ]; then
-          echo "✅ Coverage files should have been uploaded as artifacts"
-        else
-          echo "❌ No coverage files found - check test execution above"
-        fi
 
   build:
     name: Build Check
@@ -1296,10 +1303,13 @@ jobs:
     permissions:
       contents: write  # Allow writing to update README badge
       pull-requests: write  # Allow creating pull requests
-    needs: [ui-tests, reuse]  # ordering only -- runs even if ui-tests failed so the
-                       # artillery badge always reflects the latest main push's
-                       # actual artillery run (was being skipped on flaky ui-tests)
-    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' }}
+    needs: [ui-tests, build, reuse]  # ui-tests: ordering only -- runs even if
+                       # ui-tests failed so the artillery badge always reflects
+                       # the latest main push's actual artillery run (was being
+                       # skipped on flaky ui-tests).  build: it downloads the
+                       # frontend-build artifact, which exists only when build
+                       # passed (2026-12-17: "Artifact not found" otherwise).
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.reuse.outputs.tested != 'true' }}
 
     services:
       postgres:

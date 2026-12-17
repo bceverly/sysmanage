@@ -73,7 +73,7 @@ Columns: Ubu, Deb, RHEL (Red Hat proper), R/A/O (Rocky/Alma/Oracle), Fed, AL23, 
 | OpenTelemetry deploy (G7, G8) | W | W | W | W | W | W | GAP | GAP | GAP | GAP | W | GAP | GAP | GAP | W |
 | Graylog attach (G8) | W | W | W | W | W | W | W | W | ?(OpenRC) | W | W | W | W | GAP | GAP(non-sidecar) |
 | Scripts (`execute_script`) (G13, G14) | W | W | W | W | W | W | W | W | GAP(bash) | W | GAP | GAP | GAP | GAP | W |
-| Remote terminal | not built (Phase 37) | | | | | | | | | | | | | | |
+| Remote terminal | not built (Phase 38) | | | | | | | | | | | | | | |
 | Child hosts / virtualization (G21, G22) | W | W | W | W | W | W | W | W | W | W | W | W | GAP | GAP | W (WSL only) |
 | Child agent update (G23) | W (LXD) | | | | | | | | | | GAP (bhyve) | GAP (vmm) | | | W (WSL) |
 | Backups (restate) | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | AGENT | GAP (G19) |

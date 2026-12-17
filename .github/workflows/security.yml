@@ -227,7 +227,7 @@ jobs:
       if: always()
       run: |
         (cd frontend && npm audit --audit-level=high --json > npm-audit-report.json) || true
-        python3 -m pip install --quiet "$(grep -i '^pyyaml==' requirements.txt)"
+        python3 -m pip install --quiet "$(grep -i '^pyyaml==' requirements.txt | sed 's/[[:space:]]*#.*//')"
         python3 scripts/check_npm_audit.py --report frontend/npm-audit-report.json
 
     - name: Upload npm audit results
