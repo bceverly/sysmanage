@@ -290,11 +290,16 @@ def _first_factor_failed(user, login_data, session) -> bool:
         # else idp_outcome is None → engine not loaded; fall through.
 
     # Verify password (skipped when external IdP already accepted).
+    return not _password_matches(user, login_data.password)
+
+
+def _password_matches(user, password) -> bool:
+    """True only when Argon2 verifies the password; any error is a mismatch."""
     try:
-        argon2_hasher.verify(user.hashed_password, login_data.password)
+        argon2_hasher.verify(user.hashed_password, password)
     except Exception:  # catches argon2 verification failures
-        return True
-    return False
+        return False
+    return True
 
 
 def _authenticate_db_user(  # NOSONAR

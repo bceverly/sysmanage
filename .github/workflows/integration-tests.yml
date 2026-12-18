@@ -418,7 +418,7 @@ jobs:
           # cleanly on every (OS, Python) combo.  Soft-fail so the rest of
           # the job still runs against whatever did install.
           pip install -c constraints-test.txt -r requirements.txt || true
-          pip install -c constraints-test.txt pytest pytest-asyncio || true
+          pip install -c constraints-test.txt pytest pytest-asyncio hypothesis || true
 
       - name: Run agent integration tests
         working-directory: sysmanage-agent

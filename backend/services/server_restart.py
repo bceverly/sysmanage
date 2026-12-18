@@ -71,10 +71,11 @@ _STATE_DIR_BY_SYSTEM = {
 }
 
 _DEFAULT_HELPER = "/usr/sbin/sysmanage-restart-helper"
+_LOCAL_SBIN_HELPER = "/usr/local/sbin/sysmanage-restart-helper"
 _HELPER_BY_SYSTEM = {
-    "darwin": "/usr/local/sbin/sysmanage-restart-helper",
-    "freebsd": "/usr/local/sbin/sysmanage-restart-helper",
-    "openbsd": "/usr/local/sbin/sysmanage-restart-helper",
+    "darwin": _LOCAL_SBIN_HELPER,
+    "freebsd": _LOCAL_SBIN_HELPER,
+    "openbsd": _LOCAL_SBIN_HELPER,
     "netbsd": "/usr/pkg/sbin/sysmanage-restart-helper",
     "windows": "C:/Program Files/SysManage Server/sysmanage-restart-helper.ps1",
 }

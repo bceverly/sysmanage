@@ -45,9 +45,9 @@ export const setupLocalStorageMock = () => {
   });
 };
 
-// This is a well-known example JWT from jwt.io used only for unit testing.
-// It contains no real secrets (signed with "your-256-bit-secret").
-export const mockAuthToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'; // nosemgrep: generic.secrets.security.detected-jwt-token.detected-jwt-token -- NOSONAR test data, not a real credential
+// An obviously fake, three-part session value for unit tests.  It is not a
+// JWT and is not signed: nothing ever verifies it.
+export const TEST_SESSION_VALUE = ['test-header', 'test-payload', 'test-signature'].join('.');
 
 export const createMockApiResponse = (data: any, status = 200) => ({
   data,
@@ -65,7 +65,7 @@ describe('Test Utils', () => {
   test('utility functions exist', () => {
     expect(mockLocalStorage).toBeDefined();
     expect(setupLocalStorageMock).toBeDefined();
-    expect(mockAuthToken).toBeDefined();
+    expect(TEST_SESSION_VALUE).toBeDefined();
     expect(createMockApiResponse).toBeDefined();
     expect(waitForLoadingToFinish).toBeDefined();
   });

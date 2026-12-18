@@ -9,7 +9,7 @@ import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { useTranslation } from 'react-i18next';
 import { appLocale } from '../../utils/locale';
-import { CapabilityPrivilege, capabilityReasonText, missingToolFor } from '../../utils/hostAbility';
+import { CapabilityPrivilege, capabilityReasonText } from '../../utils/hostAbility';
 
 /**
  * What the agent on this host advertises it can do -- ROADMAP Phase 19.
@@ -52,7 +52,7 @@ interface HostCapabilitiesCardProps {
 }
 
 // Re-exported: callers and tests import it from here.
-export { missingToolFor };
+export { missingToolFor } from '../../utils/hostAbility';
 
 const HostCapabilitiesCard: React.FC<HostCapabilitiesCardProps> = ({ report, limited, updatedAt, platform }) => {
     const { t } = useTranslation();

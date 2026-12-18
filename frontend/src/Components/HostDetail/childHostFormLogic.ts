@@ -15,6 +15,9 @@ import { sizingRequestFields } from './childHostSizing';
 import { isWindowsDistribution } from './hostDetailHelpers';
 import type { ChildHostFormData } from './hostDetailTypes';
 
+// A value in the create-child-host request body.
+type RequestFieldValue = string | boolean | number;
+
 // Windows-only validation, split out of validateChildHostForm to keep that
 // function under the cognitive-complexity cap now that the Windows path
 // roughly doubles the number of rules.
@@ -42,7 +45,7 @@ const validateWindowsChildHost = (
 // Windows-only request fields, split out of buildCreateChildRequest for the
 // same reason.
 const addWindowsRequestFields = (
-    requestData: Record<string, string | boolean | number>,
+    requestData: Record<string, RequestFieldValue>,
     formData: ChildHostFormData,
 ): void => {
     // Windows has no cloud image; the distribution is a dispatch token, and
@@ -122,8 +125,8 @@ export const validateChildHostForm = (
 export const buildCreateChildRequest = (
     formData: ChildHostFormData,
     computedFqdn: string,
-): Record<string, string | boolean | number> => {
-    const requestData: Record<string, string | boolean | number> = {
+): Record<string, RequestFieldValue> => {
+    const requestData: Record<string, RequestFieldValue> = {
         child_type: formData.childType,
         distribution: formData.distribution,
         hostname: computedFqdn, // Always send the computed FQDN

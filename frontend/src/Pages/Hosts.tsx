@@ -270,7 +270,7 @@ const Hosts = () => {
             });
             return answer;
         } catch (error) {
-            console.error(`Error requesting ${action}:`, error);
+            console.error('Error requesting action:', action, error);
             alert(apiErrorText(error, failed));
             return null;
         } finally {

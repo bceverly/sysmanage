@@ -50,6 +50,8 @@ NPF_CONF = "/etc/npf.conf"
 _PF_ANCHOR_LINE = f'anchor "{PF_ANCHOR}"'
 _PF_LOAD_LINE = f'load anchor "{PF_ANCHOR}" from "{PF_ANCHOR_FILE}"'
 _NPF_RULESET_LINE = f'ruleset "{NPF_RULESET}"'
+# sed in-place with an attached backup suffix (all BSD seds and GNU sed).
+_SED_IN_PLACE = "-i.sysmanage-bak"
 
 # (spec key, pf/npf protocol name)
 _PROTOCOLS = (("tcp", "tcp"), ("udp", "udp"))
@@ -157,7 +159,7 @@ def _pf_reference_anchor_argv() -> List[str]:
     """
     return [
         "sed",
-        "-i.sysmanage-bak",
+        _SED_IN_PLACE,
         "-e",
         f"$a\\\n{_PF_ANCHOR_LINE}\\\n{_PF_LOAD_LINE}",
         "-e",
@@ -198,7 +200,7 @@ def pf_remove_role_ports(
     ipv4_ports: List[Dict], ipv6_ports: List[Dict], preserved: List[int]
 ) -> Dict:
     """Delete the given permits from the anchor file and reload the anchor."""
-    argv = ["sed", "-i.sysmanage-bak"]
+    argv = ["sed", _SED_IN_PLACE]
     skipped = set()
     for family, proto, port in _port_rules(ipv4_ports, ipv6_ports):
         if port in preserved:
@@ -278,7 +280,7 @@ def _npf_declare_ruleset_argv() -> List[str]:
     """sed that puts ``ruleset "sysmanage"`` first in ``group default``, once."""
     return [
         "sed",
-        "-i.sysmanage-bak",
+        _SED_IN_PLACE,
         "-e",
         f"/^[[:space:]]*{_NPF_RULESET_LINE}[[:space:]]*$/d",
         "-e",

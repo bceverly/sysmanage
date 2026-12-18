@@ -75,8 +75,6 @@ def downgrade() -> None:
     bind = op.get_bind()
     if _nullable(inspect(bind)) is True:
         bind.execute(
-            sa.text(
-                f"DELETE FROM {_TABLE} WHERE {_COLUMN} IS NULL"
-            )  # nosec B608  # fixed table and column names
+            sa.text("DELETE FROM backup_restore_request WHERE host_id IS NULL")
         )
         _set_nullable(bind, False)

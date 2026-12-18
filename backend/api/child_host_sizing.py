@@ -243,12 +243,13 @@ def sizing_limits(child_type: str, distribution, requested: str = "") -> dict:
     optional = support["optional"]
     if optional:
         min_mem = _LXD_MIN_MEMORY_MB
+    cpus_default = def_cpus if support["cpus"] else 1
     return {
         "child_type": child_type,
         "supported": {k: support[k] for k in ("cpus", "memory", "disk")},
         "optional": optional,
         "defaults": {
-            "cpus": None if optional else (def_cpus if support["cpus"] else 1),
+            "cpus": None if optional else cpus_default,
             "memory_mb": None if optional or not support["memory"] else def_mem,
             "disk_gb": None if optional or not support["disk"] else def_disk,
         },

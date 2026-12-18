@@ -27,7 +27,6 @@ addFilter("env-script-interpreter")
 
 # Installing to /opt is acceptable for third-party/self-contained applications
 # This is the standard location for application-specific software
-addFilter("suse-filelist-forbidden-opt")
 addFilter("filelist-forbidden-opt")
 
 # File duplication in Python packages is common and acceptable
@@ -39,15 +38,6 @@ addFilter("files-duplicate")
 addFilter("hidden-file-or-dir /opt/sysmanage/\.venv")
 addFilter("hidden-file-or-dir .*/\.pylintrc$")
 
-# Static libraries in Python packages are needed for some extensions
-addFilter("devel-file-in-non-devel-package .*/\.venv/.*\.a$")
-
-# pkg-config files in Python packages are needed for some C extensions
-addFilter("devel-file-in-non-devel-package .*/\.venv/.*\.pc$")
-
-# Documentation files in unexpected locations are fine for Python site-packages
-addFilter("package-with-huge-docs")
-
 # RPATH in Python binary wheels is intentional and correct
 # Packages like Pillow and psycopg bundle their own libraries with RPATH
 addFilter("binary-or-shlib-defines-rpath")
@@ -58,7 +48,11 @@ addFilter("non-executable-script /opt/sysmanage/scripts/.*\.py")
 
 # Python dependency warnings - we manually specify python311 requirement
 addFilter("python-missing-require")
-addFilter("python-leftover-require python311-pip")
+# One filter for two venv messages, so it is used on every target (an unused
+# filter is an error): the pip require names the target's Python (python311
+# on Tumbleweed, python313 on Leap 16), and only Tumbleweed reports the venv's
+# python symlink as dangling.
+addFilter("(python-leftover-require python3\d+-pip|dangling-symlink /opt/sysmanage/\.venv/bin/python3\.\d+ /usr/bin/python3\.\d+)")
 
 # Unstripped binaries in Python packages are expected from binary wheels
 addFilter("unstripped-binary-or-object /opt/sysmanage/\.venv/lib/python.*/site-packages/.*")
@@ -66,8 +60,6 @@ addFilter("unstripped-binary-or-object /opt/sysmanage/\.venv/lib/python.*/site-p
 # gethostbyname calls in vendored libraries (psycopg, cryptography, etc.)
 addFilter("binary-or-shlib-calls-gethostbyname")
 
-# Dangling symlink to system Python is intentional for venv
-addFilter("dangling-symlink /opt/sysmanage/\.venv/bin/python3.11 /usr/bin/python3.11")
 
 # Non-conffile in /etc - the .example file is intentionally not marked as %config
 addFilter("non-conffile-in-etc /etc/sysmanage/sysmanage.yaml.example")
@@ -80,3 +72,7 @@ addFilter("macro-in-comment")
 
 # systemd service macros - we use service_add_post, not service_add_pre
 addFilter("systemd-service-without-service_add_pre")
+
+# Alembic's empty versions folders are kept by a .gitkeep (a new chain's
+# folder must exist before its first migration).
+addFilter("zero-length /opt/sysmanage/alembic/.*/\.gitkeep$")

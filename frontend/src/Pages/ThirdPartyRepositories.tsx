@@ -219,22 +219,17 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
     const extractedOsName = useMemo(() => {
         if (!osName) return '';
         // Try to match common OS names
-        const osPatterns = [
+        const osPatterns = new Set([
             'Ubuntu', 'Debian', 'RHEL', 'CentOS', 'CentOS Stream', 'Fedora',
             'Rocky Linux', 'AlmaLinux', 'openSUSE', 'SLES', 'FreeBSD', 'OpenBSD',
             'NetBSD', 'macOS', 'Windows'
-        ];
+        ]);
         // The server's names first: a Rocky host is "Rocky Linux", not "RHEL".
-        const fromServer = osSettingsKeys?.find((key) => osPatterns.includes(key));
+        const fromServer = osSettingsKeys?.find((key) => osPatterns.has(key));
         if (fromServer) {
             return fromServer;
         }
-        for (const pattern of osPatterns) {
-            if (osName.includes(pattern)) {
-                return pattern;
-            }
-        }
-        return '';
+        return Array.from(osPatterns).find((pattern) => osName.includes(pattern)) ?? '';
     }, [osName, osSettingsKeys]);
 
     // Load default repositories for this OS

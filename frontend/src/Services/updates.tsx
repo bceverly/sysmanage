@@ -114,7 +114,9 @@ export interface ReleaseUpgradeJob {
   method: string | null;
   from_version: string | null;
   to_version: string | null;
-  status: 'pending' | 'scheduled' | 'running' | 'succeeded' | 'failed' | 'rolled_back' | string;
+  // pending, scheduled, running, succeeded, failed or rolled_back; kept a
+  // plain string so a status a newer server adds still type-checks.
+  status: string;
   error_message: string | null;
   started_at: string | null;
   completed_at: string | null;

@@ -141,6 +141,10 @@ install -d %{buildroot}/var/log/sysmanage
 
 # Copy backend application files
 cp -r backend %{buildroot}/opt/sysmanage/
+# pqnative's C sources and build.py make the BSD packages' module only; a
+# Linux package never compiles them (rpmlint: devel-file-in-non-devel-package).
+rm -rf %{buildroot}/opt/sysmanage/backend/security/pqnative/vendor
+rm -f %{buildroot}/opt/sysmanage/backend/security/pqnative/*.c %{buildroot}/opt/sysmanage/backend/security/pqnative/build.py
 cp -r alembic %{buildroot}/opt/sysmanage/
 install -m 644 alembic.ini %{buildroot}/opt/sysmanage/
 install -m 644 requirements.txt %{buildroot}/opt/sysmanage/
@@ -172,6 +176,8 @@ cp -r frontend/public %{buildroot}/opt/sysmanage/frontend/
 %else
 python3 -m venv %{buildroot}/opt/sysmanage/.venv
 %endif
+# Python 3.13+ venvs write a .gitignore (rpmlint: version-control-internal-file).
+rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
 # Install from vendor directory (offline installation - no network required)
 %{buildroot}/opt/sysmanage/.venv/bin/pip install --no-index --find-links=%{_builddir}/vendor -r requirements-prod.txt
 
@@ -281,7 +287,7 @@ if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; then
         echo "WARNING: could not set the SELinux boolean httpd_can_network_relay; nginx cannot reach SysManage until it is set: setsebool -P httpd_can_network_relay 1"
 fi
 
-# Note: The virtualenv is already installed in %install
+# Note: The virtualenv is already installed in the install section
 # We don't need to recreate it here
 # The venv paths have been fixed during build to point to /opt/sysmanage
 
@@ -487,6 +493,7 @@ fi
 %if 0%{?suse_version}
 %service_add_post sysmanage.service
 %service_add_post sysmanage-openbao-init.service
+%service_add_post sysmanage-restart.path sysmanage-restart.service
 %else
 %systemd_post sysmanage.service
 %systemd_post sysmanage-openbao-init.service
@@ -599,7 +606,7 @@ echo ""
 echo "Log files: /var/log/sysmanage/"
 echo ""
 
-# An upgrade of a running server: migrate before %postun restarts it onto the
+# An upgrade of a running server: migrate before %%postun restarts it onto the
 # new code (2026-12-12: a server whose databases are behind its code fails
 # every page -- "column host.agent_pq_key does not exist" on production after
 # a patch run upgraded it).  The migrations are additive and idempotent
@@ -652,6 +659,7 @@ fi
 %if 0%{?suse_version}
 %service_del_preun sysmanage.service
 %service_del_preun sysmanage-openbao-init.service
+%service_del_preun sysmanage-restart.path sysmanage-restart.service
 %else
 %systemd_preun sysmanage.service
 %systemd_preun sysmanage-openbao-init.service
@@ -664,6 +672,7 @@ fi
 %if 0%{?suse_version}
 %service_del_postun sysmanage.service
 %service_del_postun sysmanage-openbao-init.service
+%service_del_postun sysmanage-restart.path sysmanage-restart.service
 %else
 %systemd_postun sysmanage.service
 %systemd_postun sysmanage-openbao-init.service

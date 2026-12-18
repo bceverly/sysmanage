@@ -18,10 +18,13 @@ from typing import Dict, Optional, Tuple
 
 from backend.i18n import N_, _, language_scope
 
+# The reset email's kind: a template name, not a credential.
+_RESET_KIND = "password_reset"
+
 # kind (its key under email.templates) -> the built-in texts.  N_() so they
 # are extracted; _() at send time resolves them in the reader's language.
 _TEXTS: Dict[str, Dict[str, str]] = {
-    "password_reset": {
+    _RESET_KIND: {
         "subject": N_("Password Reset Request"),
         "intro": N_(
             "We received a request to reset your password for your "
@@ -66,7 +69,7 @@ _TEXTS: Dict[str, Dict[str, str]] = {
 
 # The placeholder each kind's operator templates use for the link.
 _PLACEHOLDERS = {
-    "password_reset": "reset_url",
+    _RESET_KIND: "reset_url",
     "initial_setup": "setup_url",
     "invitation": "accept_url",
 }

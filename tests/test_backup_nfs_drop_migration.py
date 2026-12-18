@@ -20,7 +20,8 @@ _REACH = {"local_port", "peers_command_id", "seen_as", "nat_checked_at"}
 def _columns(db_path, table):
     conn = sqlite3.connect(db_path)
     try:
-        return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        rows = conn.execute("SELECT name FROM pragma_table_info(?)", (table,))
+        return {row[0] for row in rows}
     finally:
         conn.close()
 

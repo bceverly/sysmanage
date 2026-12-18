@@ -6,7 +6,7 @@
 Pydantic models for child host API endpoints.
 """
 
-from typing import List, Optional, Union
+from typing import List, Optional
 
 from pydantic import BaseModel
 
@@ -41,8 +41,8 @@ class CreateWslChildHostRequest(BaseModel):
     # honor (vCPUs on vmm, anything on WSL) is refused with a 422.  Units are
     # binary: memory "4G" / "4096M" / bare MiB, disk "20G" / "1T" / bare GiB.
     # Validated and normalized by backend.api.child_host_sizing.
-    memory: Optional[Union[int, str]] = None
-    disk_size: Optional[Union[int, str]] = None
+    memory: int | str | None = None
+    disk_size: int | str | None = None
     cpus: Optional[int] = None
     # Windows Server child hosts (Phase 12.5).  Only read when the selected
     # distribution is a Windows one; ignored entirely for Linux/BSD guests.

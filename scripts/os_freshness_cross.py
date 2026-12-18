@@ -94,8 +94,10 @@ def _old_release(lc, rec, leg, report):
                 "of the file say where the digests come from)."
             ),
             "Keep it the release the amd64 bsd-runtime leg of that major builds on.",
-            "Update the release in the bsd-runtime-cross matrix of both repos' "
-            ".github/workflows/build-and-release.yml.",
+            (
+                "Update the release in the bsd-runtime-cross matrix of both repos' "
+                ".github/workflows/build-and-release.yml."
+            ),
             RERUN_STEP,
         ],
     )

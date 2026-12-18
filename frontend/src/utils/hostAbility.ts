@@ -20,7 +20,9 @@
 import type { TFunction } from 'i18next';
 
 export interface CapabilityPrivilege {
-    mode?: 'root' | 'sudo' | 'none' | string;
+    // root, sudo or none; kept a plain string so a mode a newer agent adds
+    // still type-checks.
+    mode?: string;
     root?: boolean;
     escalation?: string | null;
 }
@@ -340,7 +342,7 @@ export const hostAbility = (
         }
     }
     const eligibility = options.eligibility;
-    if (eligibility && eligibility.eligible === false) {
+    if (eligibility?.eligible === false) {
         return {
             allowed: false,
             code: eligibility.reason || 'not_eligible',

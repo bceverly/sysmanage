@@ -121,7 +121,7 @@ itself or, better, on another machine.
 %prep
 %autosetup -n %{name}-%{version}
 # Extract vendor tarball for offline installation (if present in COPR/OBS builds)
-# Local Makefile builds don't provide vendor tarball - will use network install in %post
+# Local Makefile builds don't provide vendor tarball - will use network install in %%post
 if [ -f %{SOURCE1} ]; then
     tar xzf %{SOURCE1}
 fi
@@ -172,7 +172,7 @@ fi
 
 # Create virtualenv and install Python dependencies
 # If vendor directory exists (COPR/OBS builds), use offline installation
-# If not (local Makefile builds), skip pip install here - will happen in %post with network
+# If not (local Makefile builds), skip pip install here - will happen in %%post with network
 %{python3_bin} -m venv %{buildroot}/opt/sysmanage/.venv
 if [ -d %{_builddir}/%{name}-%{version}/vendor ]; then
     %{buildroot}/opt/sysmanage/.venv/bin/pip install --upgrade pip --no-index --find-links=%{_builddir}/%{name}-%{version}/vendor
@@ -613,7 +613,7 @@ echo ""
 echo "Log files: /var/log/sysmanage/"
 echo ""
 
-# An upgrade of a running server: migrate before %postun restarts it onto the
+# An upgrade of a running server: migrate before %%postun restarts it onto the
 # new code (2026-12-12: a server whose databases are behind its code fails
 # every page -- "column host.agent_pq_key does not exist" on production after
 # a patch run upgraded it).  The migrations are additive and idempotent

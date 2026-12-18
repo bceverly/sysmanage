@@ -58,7 +58,10 @@ def audit_sent(  # pylint: disable=too-many-arguments
             commit=commit,
         )
     except Exception:  # pylint: disable=broad-except
-        logger.exception("Could not write the audit entry: %s", description)
+        # Identifiers only: the description can carry user-supplied text.
+        logger.exception(
+            "Could not write the audit entry (%s %s)", action_type, entity_type
+        )
         if not commit:
             return  # the caller's transaction is not ours to roll back
         try:

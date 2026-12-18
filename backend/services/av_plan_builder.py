@@ -475,7 +475,7 @@ def _linux_deploy(
 
 def _debian_family(identity: os_family.OsIdentity) -> bool:
     """The layouts ``_linux_clamav_layout`` maps to the Debian packages."""
-    return _linux_clamav_layout(identity) is _DEBIAN_LAYOUT
+    return _linux_clamav_layout(identity) == _DEBIAN_LAYOUT
 
 
 def _linux_refresh_commands(identity: os_family.OsIdentity) -> List[Dict[str, Any]]:

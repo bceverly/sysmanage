@@ -135,7 +135,9 @@ def _default_server_url() -> str:
     app_config = config.get_config()
     if is_dev_mode(app_config):
         port = (app_config.get("api") or {}).get("port") or 8080
-        return f"http://{get_dynamic_hostname()}:{port}"
+        # A dev box's backend listens in plain HTTP (no nginx, no cert);
+        # production goes through build_public_base_url (https) below.
+        return f"http://{get_dynamic_hostname()}:{port}"  # NOSONAR - dev-only plain-HTTP backend
     return build_public_base_url(app_config, get_dynamic_hostname)
 
 

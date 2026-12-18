@@ -268,12 +268,10 @@ def _copy_prometheus_binaries(platform_name, prometheus_dir, install_dir):
     # that query in .github/codeql/codeql-config.yml (the old
     # inline ``lgtm`` directives were never read by CodeQL).
     if platform_name != "windows":
-        os.chmod(
-            os.path.join(install_dir, prometheus_binary), 0o755
-        )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
-        os.chmod(
-            os.path.join(install_dir, promtool_binary), 0o755
-        )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+        os.chmod(os.path.join(install_dir, prometheus_binary), 0o755)
+        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+        os.chmod(os.path.join(install_dir, promtool_binary), 0o755)
     else:
         # Provide PATH hint for Windows users
         print(f"💡 Add {install_dir} to your PATH to use 'prometheus' command globally")
@@ -528,9 +526,8 @@ def _download_otel_unix_binary(version, platform_name, arch):
                 os.path.join(install_dir, "otelcol-contrib"),
             )
             # 0o755 -- see prometheus chmod block for rationale.
-            os.chmod(
-                os.path.join(install_dir, "otelcol-contrib"), 0o755
-            )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+            # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+            os.chmod(os.path.join(install_dir, "otelcol-contrib"), 0o755)
         except PermissionError:
             print(f"⚠️  Need elevated privileges to install to {install_dir}")
             print("   OTEL Collector binary downloaded but not installed")

@@ -78,9 +78,7 @@ def _refuse_nfs_targets(bind, inspector) -> None:
     if "transport" not in _columns(inspector, _TARGET):
         return
     rows = bind.execute(
-        sa.text(
-            f"SELECT name FROM {_TARGET} WHERE transport = 'nfs'"
-        )  # nosec B608  # fixed table name
+        sa.text("SELECT name FROM backup_target WHERE transport = 'nfs'")
     ).fetchall()
     if rows:
         names = ", ".join(sorted(str(row[0]) for row in rows))

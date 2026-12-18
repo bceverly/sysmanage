@@ -177,10 +177,10 @@ def issue_lease(
         # OpenBAO's own error names paths and addresses: the server log gets
         # it, the operator gets a fixed message.  503, not 400: the request
         # was fine, OpenBAO failed.
+        # The traceback carries OpenBAO's error (paths, addresses), never the
+        # secret: the payload is a call argument, and tracebacks hold no locals.
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs the lease id and OpenBAO's error, never the secret
-        logger.error(
-            "OpenBAO could not store dynamic secret lease %s: %s", lease_id, exc
-        )
+        logger.exception("OpenBAO could not store dynamic secret lease %s", lease_id)
         raise DynamicSecretError(
             _("Failed to store secret in vault"), status=503
         ) from exc

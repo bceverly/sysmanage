@@ -61,6 +61,10 @@ UNKNOWN = "unknown"
 LINUX_FAMILIES = (DEBIAN, UBUNTU, RHEL, FEDORA, AMAZON, SUSE, ALPINE, ARCH)
 BSD_FAMILIES = (FREEBSD, OPENBSD, NETBSD)
 
+_AMAZON_LINUX = "Amazon Linux"
+_ALPINE_LINUX = "Alpine Linux"
+_ARCH_LINUX = "Arch Linux"
+
 # os-release ID -> (family, display name).  Keys are lowercase IDs as
 # os-release(5) defines them.
 _BY_ID: Dict[str, Tuple[str, str]] = {
@@ -80,7 +84,7 @@ _BY_ID: Dict[str, Tuple[str, str]] = {
     "ol": (RHEL, "Oracle Linux"),
     "centos": (RHEL, "CentOS Stream"),
     "fedora": (FEDORA, "Fedora"),
-    "amzn": (AMAZON, "Amazon Linux"),
+    "amzn": (AMAZON, _AMAZON_LINUX),
     "opensuse-leap": (SUSE, "openSUSE Leap"),
     "opensuse-tumbleweed": (SUSE, "openSUSE Tumbleweed"),
     "opensuse-slowroll": (SUSE, "openSUSE Slowroll"),
@@ -89,8 +93,8 @@ _BY_ID: Dict[str, Tuple[str, str]] = {
     "sled": (SUSE, "SLED"),
     "sles_sap": (SUSE, "SLES"),
     "sl-micro": (SUSE, "SL Micro"),
-    "alpine": (ALPINE, "Alpine Linux"),
-    "arch": (ARCH, "Arch Linux"),
+    "alpine": (ALPINE, _ALPINE_LINUX),
+    "arch": (ARCH, _ARCH_LINUX),
     "archarm": (ARCH, "Arch Linux ARM"),
     "manjaro": (ARCH, "Manjaro"),
     "endeavouros": (ARCH, "EndeavourOS"),
@@ -198,13 +202,13 @@ _SETTINGS_KEYS: Dict[str, Tuple[str, ...]] = {
     "almalinux": ("AlmaLinux", "Alma"),
     "ol": ("Oracle Linux", "Oracle"),
     "centos": ("CentOS Stream", "CentOS"),
-    "amzn": ("Amazon Linux", "AmazonLinux", "Amazon"),
+    "amzn": (_AMAZON_LINUX, "AmazonLinux", "Amazon"),
     "opensuse-leap": ("openSUSE Leap", "openSUSE"),
     "opensuse-tumbleweed": ("openSUSE Tumbleweed", "openSUSE"),
     "opensuse": ("openSUSE",),
     "sles": ("SLES", "SUSE"),
-    "alpine": ("Alpine Linux", "Alpine"),
-    "arch": ("Arch Linux", "Arch"),
+    "alpine": (_ALPINE_LINUX, "Alpine"),
+    "arch": (_ARCH_LINUX, "Arch"),
     "manjaro": ("Manjaro", "Arch"),
     "linuxmint": ("Linux Mint", "Mint", "Ubuntu"),
     "pop": ("Pop!_OS", "Ubuntu"),
@@ -215,10 +219,10 @@ _FAMILY_NAMES = {
     UBUNTU: "Ubuntu",
     RHEL: "RHEL",
     FEDORA: "Fedora",
-    AMAZON: "Amazon Linux",
+    AMAZON: _AMAZON_LINUX,
     SUSE: "SUSE",
-    ALPINE: "Alpine Linux",
-    ARCH: "Arch Linux",
+    ALPINE: _ALPINE_LINUX,
+    ARCH: _ARCH_LINUX,
     FREEBSD: "FreeBSD",
     OPENBSD: "OpenBSD",
     NETBSD: "NetBSD",
@@ -227,7 +231,7 @@ _FAMILY_NAMES = {
 }
 
 _KERNEL_RELEASE = re.compile(r"^\d+\.\d+(\.\d+)?[-+]")
-_TRAILING_VERSION = re.compile(r"\s+(\d[\w.\-]*)$")
+_VERSION_WORD = re.compile(r"\d[\w.\-]*")
 
 
 @dataclass(frozen=True)
@@ -282,7 +286,10 @@ def details_of(raw: Any) -> Dict[str, Any]:
 def _clean_name(name: str) -> str:
     """Lowercase, drop a trailing " linux" and "gnu/linux" noise."""
     text = (name or "").strip().lower().replace("gnu/linux", "")
-    text = re.sub(r"\s+linux$", "", text.strip())
+    text = text.strip()
+    # A trailing " linux" word; endswith, not a regex, keeps it linear.
+    if text.endswith("linux") and text[-6:-5].isspace():
+        text = text[:-5].rstrip()
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -310,17 +317,34 @@ def _from_id(distro_id: str, id_like: str) -> Optional[Tuple[str, str, str]]:
     return None
 
 
+def _split_trailing_version(release: str) -> Tuple[str, str]:
+    """``("Name", "1.2")`` from "Name 1.2"; ``(release, "")`` with no version.
+
+    The version is the last whitespace-separated word when it starts with a
+    digit.  Scanned by hand: a regex anchored at the end backtracks
+    quadratically on a long run of spaces in a host-reported string.
+    """
+    text = release or ""
+    end = len(text)
+    start = end
+    while start > 0 and not text[start - 1].isspace():
+        start -= 1
+    word = text[start:end]
+    if start == 0 or not word or not _VERSION_WORD.fullmatch(word):
+        return text, ""
+    return text[:start].rstrip(), word
+
+
 def _release_version(release: str) -> str:
     """The trailing version of a "Name 1.2" release string ("" if none)."""
-    match = _TRAILING_VERSION.search(release or "")
-    return match.group(1) if match else ""
+    return _split_trailing_version(release)[1]
 
 
 def _guessed_distro_id(details: Dict[str, Any], release: str) -> Optional[str]:
     """A distro ID from the distribution name or release string, or None."""
     distro_id = _id_from_name(str(details.get("distribution") or ""))
     if distro_id is None and release and not _KERNEL_RELEASE.match(release):
-        distro_id = _id_from_name(_TRAILING_VERSION.sub("", release))
+        distro_id = _id_from_name(_split_trailing_version(release)[0])
     if distro_id is None and _KERNEL_RELEASE.match(release or ""):
         # Arch without os_details: "6.12.1-arch1-1" is all there is.
         distro_id = "arch" if "-arch" in release.lower() else None

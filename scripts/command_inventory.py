@@ -211,8 +211,10 @@ Repositories scanned: {scanned}.
 def _command_table(inventory: Inventory, data: dict) -> str:
     rows = [
         "## Commands\n",
-        "| Command | Agent handler | Senders (reached from [roles checked]) "
-        "| Can do | Runs as | Validates input | Deliberate RCE |",
+        (
+            "| Command | Agent handler | Senders (reached from [roles checked]) "
+            "| Can do | Runs as | Validates input | Deliberate RCE |"
+        ),
         "|---|---|---|---|---|---|---|",
     ]
     for name in sorted(inventory.commands):
@@ -234,8 +236,10 @@ def _message_table(inventory: Inventory, data: dict) -> str:
     rows = [
         "## Inbound message types\n",
         "`command` is the envelope of every command above; its senders are theirs.\n",
-        "| Message type | Signed | Agent handler | Branches on | Senders "
-        "| Can do | Runs as | Validates input | Deliberate RCE |",
+        (
+            "| Message type | Signed | Agent handler | Branches on | Senders "
+            "| Can do | Runs as | Validates input | Deliberate RCE |"
+        ),
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for name in sorted(inventory.messages):
@@ -258,9 +262,11 @@ def _message_table(inventory: Inventory, data: dict) -> str:
 def _dynamic_table(inventory: Inventory) -> str:
     rows = [
         "## Senders whose command is chosen at run time\n",
-        "A command built from a value, not a name.  `any CommandType` means the "
-        "value is typed as the server's `CommandType` enum (for a route, taken "
-        "from the request), so every member can be sent this way.\n",
+        (
+            "A command built from a value, not a name.  `any CommandType` means the "
+            "value is typed as the server's `CommandType` enum (for a route, taken "
+            "from the request), so every member can be sent this way.\n"
+        ),
         "| Sender | Command | Expression | Reached from [roles checked] |",
         "|---|---|---|---|",
     ]

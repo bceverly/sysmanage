@@ -27,7 +27,7 @@ import { useFirstLoad } from './backupAttention';
 import { apiDetail, formatBytes, formatTime } from './backupLabels';
 import GoneRemoveDialog, { offsiteText } from './GoneRemoveDialog';
 
-const ON_STORAGE = ['kept', 'awaiting_approval', 'confirming', 'removing', 'failed'];
+const ON_STORAGE = new Set(['kept', 'awaiting_approval', 'confirming', 'removing', 'failed']);
 
 export const whyText = (t: TFunction, e: GoneEntry): string => {
   switch (e.reason) {
@@ -153,8 +153,8 @@ const BackupGoneHosts: React.FC<{ canManage: boolean; refreshKey?: number }> = (
 
   if (!data) return null;
   const all = [...data.silent, ...data.repositories];
-  const shown = all.filter((e) => ON_STORAGE.includes(e.status));
-  const done = all.filter((e) => !ON_STORAGE.includes(e.status));
+  const shown = all.filter((e) => ON_STORAGE.has(e.status));
+  const done = all.filter((e) => !ON_STORAGE.has(e.status));
   const cannotScan = data.targets.some((target) => !target.abilities.list);
   const partial = data.targets.filter((target) => target.scan?.status === 'ok' && target.scan.partial);
   if (shown.length === 0 && done.length === 0 && !canManage) return null;

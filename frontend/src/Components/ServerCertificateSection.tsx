@@ -132,7 +132,7 @@ const ServerCertificateSection: React.FC<Props> = ({ status, canChange, saving, 
                             primary={vendor.url
                                 ? <Link href={vendor.url} target="_blank" rel="noopener noreferrer">{vendor.name}</Link>
                                 : vendor.name}
-                            secondary={`${vendorStatus(t, vendor)}${vendor.products ? ` - ${vendor.products}` : ''}`}
+                            secondary={[vendorStatus(t, vendor), vendor.products].filter(Boolean).join(' - ')}
                         />
                     </ListItem>
                 ))}

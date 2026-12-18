@@ -56,13 +56,17 @@ def _check_entry(where: str, entry, seen: set) -> None:
         raise VendorFileError(
             f"{where} ({entry['id']}): trust must be public or private"
         )
-    for source in entry["sources"]:
-        if not isinstance(source, dict) or not str(source.get("url", "")).startswith(
-            "https://"
-        ):
-            raise VendorFileError(
-                f"{where} ({entry['id']}): every source needs an https url"
-            )
+    if not all(_is_https_source(source) for source in entry["sources"]):
+        raise VendorFileError(
+            f"{where} ({entry['id']}): every source needs an https url"
+        )
+
+
+def _is_https_source(source) -> bool:
+    """True when one ``sources`` item is a mapping with an https url."""
+    return isinstance(source, dict) and str(source.get("url", "")).startswith(
+        "https://"
+    )
 
 
 def validate(data) -> List[Dict]:
