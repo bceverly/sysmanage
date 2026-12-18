@@ -31,6 +31,8 @@ import {
   MirrorSnapContent,
   SnapCaptureStatus,
 } from '../../Services/repositoryMirroring';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 
 // ---------------------------------------------------------------------
 // Tracked-snaps expand row (Phase 17.1 -- snap store proxy)
@@ -64,6 +66,7 @@ const TrackedSnapsExpandRow: React.FC<TrackedSnapsExpandRowProps> = ({
   expanded,
 }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [snaps, setSnaps] = useState<MirrorSnapContent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -160,7 +163,7 @@ const TrackedSnapsExpandRow: React.FC<TrackedSnapsExpandRowProps> = ({
                 size="small"
                 variant="outlined"
                 startIcon={<AddIcon />}
-                disabled={busy || !name.trim()}
+                disabled={!canManage || busy || !name.trim()}
                 onClick={add}
               >
                 {t('mirror.snap.track', 'Track')}
@@ -218,7 +221,7 @@ const TrackedSnapsExpandRow: React.FC<TrackedSnapsExpandRowProps> = ({
                           )}
                           arrow
                         >
-                          <IconButton size="small" onClick={() => remove(s)}>
+                          <IconButton size="small" disabled={!canManage} onClick={() => remove(s)}>
                             <DeleteIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>

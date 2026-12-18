@@ -250,6 +250,7 @@ def resend_invitation(
 # --------------------------------------------------------------------------- #
 # Public (tokened) routes
 # --------------------------------------------------------------------------- #
+# nosemgrep: sysmanage-route-without-auth -- the invitation token is the credential
 @router.get("/validate/{token}")
 def validate_invitation(token: str) -> InvitationResponse:
     """Validate an invitation token (used by the accept page on load)."""
@@ -262,6 +263,7 @@ def validate_invitation(token: str) -> InvitationResponse:
         return _to_response(inv)
 
 
+# nosemgrep: sysmanage-route-without-auth -- the invitation token is the credential
 @router.post("/accept")
 def accept_invitation(body: AcceptInvitationRequest) -> SimpleResponse:
     """Accept an invitation: create the account, assign roles, set the password."""

@@ -46,9 +46,12 @@ import {
   ReportTemplateField,
   reportTemplatesService,
 } from '../Services/reportTemplates';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 const ReportTemplatesSettings: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPORT_TEMPLATES);
 
   const [templates, setTemplates] = useState<ReportTemplate[]>([]);
   const [baseTypes, setBaseTypes] = useState<string[]>([]);
@@ -253,7 +256,7 @@ const ReportTemplatesSettings: React.FC = () => {
       headerName: t('common.actions', 'Actions'),
       sortable: false,
       width: 120,
-      renderCell: (params: GridRenderCellParams<ReportTemplate>) => (
+      renderCell: (params: GridRenderCellParams<ReportTemplate>) => canManage && (
         <Stack direction="row" spacing={0.5}>
           <Tooltip title={t('common.edit', 'Edit')}>
             <IconButton size="small" onClick={() => openEdit(params.row)}>
@@ -309,9 +312,11 @@ const ReportTemplatesSettings: React.FC = () => {
             'Custom layouts the report renderer applies on top of the built-in report types',
           )}
           action={
-            <Button startIcon={<AddIcon />} variant="contained" onClick={openCreate}>
-              {t('reportTemplates.add', 'Add Template')}
-            </Button>
+            canManage && (
+              <Button startIcon={<AddIcon />} variant="contained" onClick={openCreate}>
+                {t('reportTemplates.add', 'Add Template')}
+              </Button>
+            )
           }
         />
         <CardContent>{renderTemplatesContent()}</CardContent>

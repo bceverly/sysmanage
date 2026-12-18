@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.auth.auth_bearer import get_current_user
-from backend.i18n import _
+from backend.i18n import _, stored_message
 from backend.licensing.license_service import license_service
 from backend.persistence import db as db_module
 from backend.persistence import models
@@ -144,7 +144,7 @@ async def install_license(
     if not result.valid:
         return LicenseInstallResponse(
             success=False,
-            message=result.error or _("License validation failed"),
+            message=stored_message(result.error) or _("License validation failed"),
         )
 
     info = license_service.get_license_info()

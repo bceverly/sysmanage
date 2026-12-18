@@ -42,6 +42,8 @@ import {
   installMirrorTools,
 } from '../Services/repositoryMirroring';
 import AsyncButton from './AsyncButton';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 interface Props {
   hostId: string;
@@ -107,6 +109,7 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
   onReadyChange,
 }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [status, setStatus] = useState<MirrorSetupStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -254,7 +257,7 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
               variant="outlined"
               size="small"
               onClick={handleRefresh}
-              disabled={busy || probeInFlight}
+              disabled={!canManage || busy || probeInFlight}
               startIcon={
                 probeInFlight ? <CircularProgress size={16} /> : undefined
               }
@@ -263,7 +266,7 @@ const MirrorSetupStatusCard: React.FC<Props> = ({
                 ? t('mirror.setupStatus.checking', 'Checking…')
                 : t('mirror.setupStatus.refresh', 'Refresh')}
             </Button>
-            {(neverProbed || ready === false) && (
+            {canManage && (neverProbed || ready === false) && (
               <AsyncButton
                 variant="contained"
                 size="small"

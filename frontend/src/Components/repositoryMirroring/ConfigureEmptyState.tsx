@@ -21,6 +21,8 @@ import {
 } from '../../Services/repositoryMirroring';
 import MirrorSetupStatusCard from '../MirrorSetupStatusCard';
 import { HostSummary, hostMatchesPm, PLATFORM_FAMILY_LABEL } from './helpers';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 
 // ---------------------------------------------------------------------
 // Empty state -- no platform config yet
@@ -40,6 +42,7 @@ const ConfigureEmptyState: React.FC<ConfigureEmptyStateProps> = ({
   const { t } = useTranslation();
   const [hostId, setHostId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [error, setError] = useState<string | null>(null);
   // Track the chosen host's mirror-toolchain readiness so the Create
   // button is gated the same way the per-platform action buttons are.
@@ -106,7 +109,7 @@ const ConfigureEmptyState: React.FC<ConfigureEmptyStateProps> = ({
           <Button
             variant="contained"
             onClick={submit}
-            disabled={!hostId || busy || setupReady !== true}
+            disabled={!canManage || !hostId || busy || setupReady !== true}
           >
             {busy
               ? t('mirror.saving', 'Saving…')

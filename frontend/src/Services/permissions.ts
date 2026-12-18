@@ -101,6 +101,9 @@ export const SecurityRoles = {
     MANAGE_CLOUD_BACKUPS: 'Manage Cloud Backups',
     RUN_MALWARE_SCANS: 'Run Malware Scans',
     QUARANTINE_MALWARE: 'Quarantine Malware',
+    // - Shared state (28.5): one message to every agent; settings pushed to agents
+    SEND_BROADCAST: 'Send Broadcast',
+    MANAGE_AGENT_CONFIGURATION: 'Manage Agent Configuration',
 
     // Integration Management
     // - Queue Operations (alphabetical)
@@ -125,10 +128,22 @@ export const SecurityRoles = {
     DELETE_THIRD_PARTY_REPOSITORY: 'Delete Third-Party Repository',
     DISABLE_THIRD_PARTY_REPOSITORY: 'Disable Third-Party Repository',
     ENABLE_THIRD_PARTY_REPOSITORY: 'Enable Third-Party Repository',
+    // - Air-gap content (28.5): read, the collector side, the repository side
+    VIEW_AIRGAP: 'View Air-Gap',
+    MANAGE_AIRGAP_COLLECTION: 'Manage Air-Gap Collection',
+    MANAGE_AIRGAP_REPOSITORY: 'Manage Air-Gap Repository',
+    // - Content lifecycle (28.5): read; manage environments and content views
+    VIEW_CONTENT_LIFECYCLE: 'View Content Lifecycle',
+    MANAGE_CONTENT_LIFECYCLE: 'Manage Content Lifecycle',
+    // - Repository mirrors and package profiles (28.5)
+    MANAGE_REPOSITORY_MIRRORS: 'Manage Repository Mirrors',
+    MANAGE_PACKAGE_PROFILES: 'Manage Package Profiles',
 
     // Report Management
     GENERATE_PDF_REPORT: 'Generate PDF Report',
     VIEW_REPORT: 'View Report',
+    // - Report templates and branding (28.5)
+    MANAGE_REPORT_TEMPLATES: 'Manage Report Templates',
 
     // Script Management
     // - Script CRUD Operations (alphabetical)
@@ -151,6 +166,8 @@ export const SecurityRoles = {
     // - Vault Operations (alphabetical)
     START_VAULT: 'Start Vault',
     STOP_VAULT: 'Stop Vault',
+    // - Dynamic secret leases (28.5)
+    MANAGE_DYNAMIC_SECRETS: 'Manage Dynamic Secrets',
 
     // Security Management
     // - Antivirus Operations (alphabetical)
@@ -184,6 +201,10 @@ export const SecurityRoles = {
     LOCK_USER: 'Lock User',
     RESET_USER_PASSWORD: 'Reset User Password', // NOSONAR - permission name constant, not a password
     UNLOCK_USER: 'Unlock User',
+
+    // Server settings (28.5): settings, server and federation role, agent
+    // certificates, trusted federation peers, test email
+    MANAGE_SERVER_SETTINGS: 'Manage Server Settings',
 
     // Multi-tenancy (control plane)
     MANAGE_TENANTS: 'Manage Tenants',

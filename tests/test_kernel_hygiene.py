@@ -10,11 +10,13 @@ may be what keeps it safe -- until the new kernel has had one clean boot."""
 import json
 import uuid
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
 from backend.persistence import models
+from backend.security.roles import SecurityRoles
 from backend.services import auto_update_cleanup, kernel_boots, package_cleanup
 
 T0 = datetime(2026, 11, 27, 12, 0, 0)
@@ -368,13 +370,40 @@ def test_the_windows_component_store_cannot_be_put_back(db_session, host):
     assert package_cleanup.reinstallable(run) == []
 
 
+def _packager(*roles):
+    """A user holding Add Package (or only ``roles`` when given)."""
+    granted = set(roles or [SecurityRoles.ADD_PACKAGE])
+    return SimpleNamespace(
+        userid="admin@example.com", has_role=lambda role: role in granted
+    )
+
+
+def test_reinstall_refuses_a_user_without_add_package_first(db_session, host):
+    """ROADMAP 28.5: the role was checked only inside the package install, so
+    a user without it was told 404 or 409 about the run first."""
+    from fastapi import HTTPException  # pylint: disable=import-outside-toplevel
+
+    from backend.api import (
+        package_cleanup as api,
+    )  # pylint: disable=import-outside-toplevel
+
+    with pytest.raises(HTTPException) as refused:
+        api.reinstall_removed(
+            str(host.id),
+            str(uuid.uuid4()),
+            db_session,
+            _packager(SecurityRoles.VIEW_HOST_DETAILS),
+        )
+    assert refused.value.status_code == 403
+
+
 def test_reinstall_goes_through_the_ordinary_package_install(db_session, host):
     from backend.api import (
         package_cleanup as api,
     )  # pylint: disable=import-outside-toplevel
 
     run = _applied(db_session, host)
-    user = type("U", (), {"userid": "admin@example.com"})()
+    user = _packager()
     with patch.object(api, "install_packages_operation") as install:
         install.return_value.model_dump.return_value = {"success": True}
         answer = api.reinstall_removed(str(host.id), str(run.id), db_session, user)
@@ -391,7 +420,7 @@ def test_reinstall_refuses_another_hosts_run_and_an_empty_one(db_session, host):
         package_cleanup as api,
     )  # pylint: disable=import-outside-toplevel
 
-    user = type("U", (), {"userid": "admin@example.com"})()
+    user = _packager()
     with pytest.raises(HTTPException) as missing:
         api.reinstall_removed(str(host.id), str(uuid.uuid4()), db_session, user)
     assert missing.value.status_code == 404

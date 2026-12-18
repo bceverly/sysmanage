@@ -234,8 +234,12 @@ async def test_push_once_records_policy_failure_on_network_error(
     with Session() as sess:
         assignment = sess.query(FederationPolicyAssignment).first()
         assert assignment.push_status == policy_svc.PUSH_STATUS_ERROR
-        assert "http error" in (assignment.last_push_error or "")
-        assert "site unreachable" in (assignment.last_push_error or "")
+        # The row stores a fixed msgid; the exception text only goes to the
+        # log, never into the row (CWE-209).
+        assert assignment.last_push_error == (
+            "The site could not be reached; the push will be retried"
+        )
+        assert "site unreachable" not in (assignment.last_push_error or "")
 
 
 @pytest.mark.asyncio

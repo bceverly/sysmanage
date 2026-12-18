@@ -146,95 +146,122 @@ def pairs():
     return out
 
 
+class _Outcome:
+    """What one run found and did, for the summary ``main`` prints."""
+
+    def __init__(self):
+        self.drifted, self.missing, self.wrote, self.skipped = [], [], [], set()
+
+
+def _bootstrap(repo, canon, target, args, outcome):
+    """Create a copy the target repo does not have yet (or report it)."""
+    # Bootstrap it, so adding a shared file to SHARED is one edit
+    # rather than an edit plus three hand-copies.  Two guards:
+    #   * the header must come from a file already in that repo, or we
+    #     would brand proprietary source with the AGPL notice; and
+    #   * a file carrying a per-repo SURFACES block is NOT created,
+    #     because that block has to be authored for the repo -- copying
+    #     sysmanage's would point the gate at surfaces that do not
+    #     exist there, and it would look like it passed.
+    donor = SIBLINGS / repo / HEADER_DONOR
+    canon_text = canon.read_text(encoding="utf-8")
+    if not donor.exists() or split_config(split_header(canon_text)[1])[1]:
+        outcome.missing.append(str(target))
+        return
+    header, _ = split_header(donor.read_text(encoding="utf-8"))
+    _, canon_body = split_header(canon_text)
+    if args.check or args.diff:
+        outcome.drifted.append(f"{repo}/{target.name} (absent)")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(header + canon_body, encoding="utf-8")
+    outcome.wrote.append(f"{repo}/{target.name} (created)")
+
+
+def _sync_existing(repo, canon, target, args, outcome):
+    """Compare one existing copy with the canonical; diff or rewrite it."""
+    want = render(canon.read_text(encoding="utf-8"), target.read_text(encoding="utf-8"))
+    have = target.read_text(encoding="utf-8")
+    if want == have:
+        return
+    outcome.drifted.append(f"{repo}/{target.parent.name}/{target.name}")
+    if args.diff:
+        sys.stdout.writelines(
+            difflib.unified_diff(
+                have.splitlines(keepends=True),
+                want.splitlines(keepends=True),
+                fromfile=f"{target} (current)",
+                tofile=f"{target} (synced)",
+            )
+        )
+    if not (args.check or args.diff):
+        target.write_text(want, encoding="utf-8")
+        outcome.wrote.append(f"{repo}/{target.name}")
+
+
+def _sync_pair(repo, canon, target, args, outcome):
+    """Handle one (repo, canonical, copy) triple."""
+    if not canon.exists():
+        outcome.missing.append(f"{canon} (canonical)")
+        return
+    # A sibling repo that is not checked out is not drift.  CI clones ONE
+    # repo, so failing here would break every pipeline; this check is only
+    # meaningful on a machine holding all four.
+    if not (SIBLINGS / repo).is_dir():
+        outcome.skipped.add(repo)
+        return
+    if not target.exists():
+        _bootstrap(repo, canon, target, args, outcome)
+        return
+    _sync_existing(repo, canon, target, args, outcome)
+
+
+def _check_status(drifted):
+    """Exit status of --check / --diff, printing the verdict."""
+    if drifted:
+        print(
+            "\nOUT OF SYNC: these copies of the shared i18n tooling"
+            " do not match the master copy in sysmanage/scripts/:\n"
+            + "".join(f"    {path}\n" for path in drifted)
+            + "\nThis is not a problem in your code: the master copy was"
+            " edited without being copied out (or a copy was edited by"
+            " hand).\nTo fix it:\n"
+            "  1. In the sysmanage repo, run:"
+            " python3 scripts/sync_i18n_tooling.py\n"
+            "  2. Commit the updated file in each repo listed above.\n"
+            "(Do not edit those copies by hand: the next sync overwrites"
+            " them.)",
+            file=sys.stderr,
+        )
+        return 1
+    print("OK: shared i18n tooling is in sync across all repos")
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="exit 1 on drift")
     parser.add_argument("--diff", action="store_true", help="show the drift")
     args = parser.parse_args()
 
-    drifted, missing, wrote, skipped = [], [], [], set()
+    outcome = _Outcome()
     for repo, canon, target in pairs():
-        if not canon.exists():
-            missing.append(f"{canon} (canonical)")
-            continue
-        # A sibling repo that is not checked out is not drift.  CI clones ONE
-        # repo, so failing here would break every pipeline; this check is only
-        # meaningful on a machine holding all four.
-        if not (SIBLINGS / repo).is_dir():
-            skipped.add(repo)
-            continue
-        if not target.exists():
-            # Bootstrap it, so adding a shared file to SHARED is one edit
-            # rather than an edit plus three hand-copies.  Two guards:
-            #   * the header must come from a file already in that repo, or we
-            #     would brand proprietary source with the AGPL notice; and
-            #   * a file carrying a per-repo SURFACES block is NOT created,
-            #     because that block has to be authored for the repo -- copying
-            #     sysmanage's would point the gate at surfaces that do not
-            #     exist there, and it would look like it passed.
-            donor = SIBLINGS / repo / HEADER_DONOR
-            canon_text = canon.read_text(encoding="utf-8")
-            if not donor.exists() or split_config(split_header(canon_text)[1])[1]:
-                missing.append(str(target))
-                continue
-            header, _ = split_header(donor.read_text(encoding="utf-8"))
-            _, canon_body = split_header(canon_text)
-            if args.check or args.diff:
-                drifted.append(f"{repo}/{target.name} (absent)")
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(header + canon_body, encoding="utf-8")
-            wrote.append(f"{repo}/{target.name} (created)")
-            continue
-        want = render(
-            canon.read_text(encoding="utf-8"), target.read_text(encoding="utf-8")
-        )
-        have = target.read_text(encoding="utf-8")
-        if want == have:
-            continue
-        drifted.append(f"{repo}/{target.parent.name}/{target.name}")
-        if args.diff:
-            sys.stdout.writelines(
-                difflib.unified_diff(
-                    have.splitlines(keepends=True),
-                    want.splitlines(keepends=True),
-                    fromfile=f"{target} (current)",
-                    tofile=f"{target} (synced)",
-                )
-            )
-        if not (args.check or args.diff):
-            target.write_text(want, encoding="utf-8")
-            wrote.append(f"{repo}/{target.name}")
+        _sync_pair(repo, canon, target, args, outcome)
 
-    for path in missing:
+    for path in outcome.missing:
         print(f"  MISSING  {path}", file=sys.stderr)
-    for name in wrote:
+    for name in outcome.wrote:
         print(f"  synced   {name}")
-    for repo in sorted(skipped):
+    for repo in sorted(outcome.skipped):
         print(f"  skipped  {repo} (not checked out beside this repo)")
 
     if args.check or args.diff:
-        if drifted:
-            print(
-                "\nOUT OF SYNC: these copies of the shared i18n tooling"
-                " do not match the master copy in sysmanage/scripts/:\n"
-                + "".join(f"    {path}\n" for path in drifted)
-                + "\nThis is not a problem in your code: the master copy was"
-                " edited without being copied out (or a copy was edited by"
-                " hand).\nTo fix it:\n"
-                "  1. In the sysmanage repo, run:"
-                " python3 scripts/sync_i18n_tooling.py\n"
-                "  2. Commit the updated file in each repo listed above.\n"
-                "(Do not edit those copies by hand: the next sync overwrites"
-                " them.)",
-                file=sys.stderr,
-            )
+        if _check_status(outcome.drifted):
             return 1
-        print("OK: shared i18n tooling is in sync across all repos")
-    elif not wrote:
+    elif not outcome.wrote:
         print("OK: already in sync")
 
-    return 1 if missing else 0
+    return 1 if outcome.missing else 0
 
 
 if __name__ == "__main__":

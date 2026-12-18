@@ -86,9 +86,9 @@ RESTATE_VERSION_NEEDED: Optional[str] = "5.6.0.0"
 AGENT_VERSION_NEEDED: Optional[str] = "3.16.1.0"
 # A job with no answer for this long is failed (the agent was gone).
 SILENT_HOURS = 24
-_NAME = re.compile(r"^[^/\x00]{1,255}$")
+_NAME = re.compile(r"^[^/\x00]{1,255}\Z")
 # SysManage's layout: <fqdn>-<first 8 hex of the host id>[-suffix].
-_LAYOUT = re.compile(r"^(?P<fqdn>.+)-(?P<short>[0-9a-f]{8})(?:-[a-z0-9]+)?$")
+_LAYOUT = re.compile(r"^(?P<fqdn>.+)-(?P<short>[0-9a-f]{8})(?:-[a-z0-9]+)?\Z")
 # What restate names a repository while removing it.
 STAGING = ".restate-destroying-"
 BUSY, PARTLY = "busy", "partly_removed"
@@ -297,6 +297,24 @@ def _leftovers(db: Session, target, items: List[Any], now) -> Set[str]:
     return there
 
 
+def _record_unowned(db: Session, target, rows: Dict, name: str, entry, now) -> None:
+    """Confirm (or add) the row for a listed repository nobody owns."""
+    if name in rows:
+        if rows[name].status != gone.REMOVED:
+            _confirm(rows[name], entry, now)
+    else:
+        rows[name] = _found(db, target, name, entry, now)
+
+
+def _mark_absent(db: Session, target, rows: Dict, seen: Set[str], now) -> None:
+    """Rows not in a complete listing are absent now."""
+    for name, row in rows.items():
+        if name not in seen and row.status in (gone.KEPT, gone.FAILED,
+                                               gone.CONFIRMING):  # fmt: skip
+            row.status, row.updated_at = gone.ABSENT, now
+            pool_usage.removed(db, target.id, name)
+
+
 def _listed(db: Session, target, result: Dict[str, Any], now) -> Dict[str, int]:
     base = posixpath.normpath(target.storage_path)
     owned = gone.owned_dirs(db, target.id)
@@ -310,19 +328,11 @@ def _listed(db: Session, target, result: Dict[str, Any], now) -> Dict[str, int]:
         if name in owned:
             continue
         unowned += 1
-        if name in rows:
-            if rows[name].status != gone.REMOVED:
-                _confirm(rows[name], entry, now)
-        else:
-            rows[name] = _found(db, target, name, entry, now)
+        _record_unowned(db, target, rows, name, entry, now)
     lefts = _leftovers(db, target, _list(result.get("leftovers")), now)
     seen |= lefts
     if not result.get("partial"):
-        for name, row in rows.items():
-            if name not in seen and row.status in (gone.KEPT, gone.FAILED,
-                                                   gone.CONFIRMING):  # fmt: skip
-                row.status, row.updated_at = gone.ABSENT, now
-                pool_usage.removed(db, target.id, name)
+        _mark_absent(db, target, rows, seen, now)
     db.flush()
     return {"found": len(seen), "unowned": unowned, "leftovers": len(lefts)}
 

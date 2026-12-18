@@ -7,8 +7,10 @@ Graylog integration API endpoints for managing Graylog server connections.
 """
 
 import logging
+import socket
 from datetime import datetime, timezone
 from typing import Optional
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -147,6 +149,102 @@ def get_graylog_integration_settings():  # NOSONAR
         return settings.to_dict()
 
 
+def _require_graylog_admin(session, current_user):
+    """Return the requesting user, raising unless they may enable Graylog."""
+    auth_user = (
+        session.query(models.User).filter(models.User.userid == current_user).first()
+    )
+    if not auth_user:
+        raise HTTPException(status_code=401, detail=_("User not found"))
+    if auth_user._role_cache is None:
+        auth_user.load_role_cache(session)
+    if not auth_user.has_role(SecurityRoles.ENABLE_GRAYLOG_INTEGRATION):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ENABLE_GRAYLOG_INTEGRATION role required"),
+        )
+    return auth_user
+
+
+def _validate_managed_graylog_host(session, request: GraylogIntegrationRequest):
+    """Validate the selected host when using a managed Graylog server."""
+    if not (request.use_managed_server and request.host_id):
+        return
+    host = session.query(models.Host).filter(models.Host.id == request.host_id).first()
+    if not host:
+        raise HTTPException(status_code=404, detail=_("Host not found"))
+    validate_host_approval_status(host)
+
+    # Verify host has Graylog role
+    graylog_role = (
+        session.query(models.HostRole)
+        .filter(
+            models.HostRole.host_id == request.host_id,
+            models.HostRole.role == LOG_AGGREGATION_SERVER,
+            models.HostRole.package_name == "graylog-server",
+        )
+        .first()
+    )
+
+    if not graylog_role:
+        raise HTTPException(
+            status_code=400,
+            detail=_("Selected host does not have Graylog server role"),
+        )
+
+
+def _store_graylog_api_token(session, api_token: str, req: Request):
+    """Store the Graylog API token in the vault and record its Secret row.
+
+    Returns the vault token for the stored secret.
+    """
+    try:
+        vault_service = VaultService()
+
+        # Store API token in vault (trimmed to remove any leading/trailing whitespace)
+        vault_result = vault_service.store_secret(
+            secret_name=GRAYLOG_API_TOKEN,  # nosec B106  # name, not a password
+            secret_data=api_token.strip(),
+            secret_type=GRAYLOG_API_TOKEN_LABEL,  # nosec B106  # type label, not a password
+            secret_subtype="graylog",
+        )
+
+        vault_token = vault_result["vault_token"]
+
+        # Create database entry for the secret (will show up in secrets screen)
+        secret_entry = models.Secret(
+            name=GRAYLOG_API_TOKEN,  # nosec B106  # name, not a password
+            secret_type=GRAYLOG_API_TOKEN_LABEL,  # nosec B106  # type label, not a password
+            secret_subtype="graylog",
+            vault_token=vault_token,
+            vault_path=vault_result["vault_path"],
+            created_by=getattr(req.state, "user", {}).get("username", "system"),
+            updated_by=getattr(req.state, "user", {}).get("username", "system"),
+        )
+
+        # Remove any existing Graylog API token secret
+        existing_secret = (
+            session.query(models.Secret)
+            .filter(
+                models.Secret.name == GRAYLOG_API_TOKEN,
+                models.Secret.secret_type
+                == GRAYLOG_API_TOKEN_LABEL,  # nosec B105  # type label, not a password
+            )
+            .first()
+        )
+
+        if existing_secret:
+            session.delete(existing_secret)
+
+        session.add(secret_entry)
+
+    except VaultError as e:
+        raise HTTPException(
+            status_code=500, detail=_("Failed to securely store API token")
+        ) from e
+    return vault_token
+
+
 @router.post("/settings", dependencies=[Depends(JWTBearer())])
 def update_graylog_integration_settings(  # NOSONAR
     request: GraylogIntegrationRequest,
@@ -162,47 +260,9 @@ def update_graylog_integration_settings(  # NOSONAR
 
     with session_local() as session:
         # Check if user has permission to enable Graylog integration
-        auth_user = (
-            session.query(models.User)
-            .filter(models.User.userid == current_user)
-            .first()
-        )
-        if not auth_user:
-            raise HTTPException(status_code=401, detail=_("User not found"))
-        if auth_user._role_cache is None:
-            auth_user.load_role_cache(session)
-        if not auth_user.has_role(SecurityRoles.ENABLE_GRAYLOG_INTEGRATION):
-            raise HTTPException(
-                status_code=403,
-                detail=_("Permission denied: ENABLE_GRAYLOG_INTEGRATION role required"),
-            )
+        auth_user = _require_graylog_admin(session, current_user)
         # Validate host if using managed server
-        if request.use_managed_server and request.host_id:
-            host = (
-                session.query(models.Host)
-                .filter(models.Host.id == request.host_id)
-                .first()
-            )
-            if not host:
-                raise HTTPException(status_code=404, detail=_("Host not found"))
-            validate_host_approval_status(host)
-
-            # Verify host has Graylog role
-            graylog_role = (
-                session.query(models.HostRole)
-                .filter(
-                    models.HostRole.host_id == request.host_id,
-                    models.HostRole.role == LOG_AGGREGATION_SERVER,
-                    models.HostRole.package_name == "graylog-server",
-                )
-                .first()
-            )
-
-            if not graylog_role:
-                raise HTTPException(
-                    status_code=400,
-                    detail=_("Selected host does not have Graylog server role"),
-                )
+        _validate_managed_graylog_host(session, request)
 
         # Get or create settings
         settings = session.query(models.GraylogIntegrationSettings).first()
@@ -219,50 +279,7 @@ def update_graylog_integration_settings(  # NOSONAR
             and request.api_token.strip()
             and request.api_token != "***"  # nosec B105  # placeholder, not a password
         ):
-            try:
-                vault_service = VaultService()
-
-                # Store API token in vault (trimmed to remove any leading/trailing whitespace)
-                vault_result = vault_service.store_secret(
-                    secret_name=GRAYLOG_API_TOKEN,  # nosec B106  # name, not a password
-                    secret_data=request.api_token.strip(),
-                    secret_type=GRAYLOG_API_TOKEN_LABEL,  # nosec B106  # type label, not a password
-                    secret_subtype="graylog",
-                )
-
-                vault_token = vault_result["vault_token"]
-
-                # Create database entry for the secret (will show up in secrets screen)
-                secret_entry = models.Secret(
-                    name=GRAYLOG_API_TOKEN,  # nosec B106  # name, not a password
-                    secret_type=GRAYLOG_API_TOKEN_LABEL,  # nosec B106  # type label, not a password
-                    secret_subtype="graylog",
-                    vault_token=vault_token,
-                    vault_path=vault_result["vault_path"],
-                    created_by=getattr(req.state, "user", {}).get("username", "system"),
-                    updated_by=getattr(req.state, "user", {}).get("username", "system"),
-                )
-
-                # Remove any existing Graylog API token secret
-                existing_secret = (
-                    session.query(models.Secret)
-                    .filter(
-                        models.Secret.name == GRAYLOG_API_TOKEN,
-                        models.Secret.secret_type
-                        == GRAYLOG_API_TOKEN_LABEL,  # nosec B105  # type label, not a password
-                    )
-                    .first()
-                )
-
-                if existing_secret:
-                    session.delete(existing_secret)
-
-                session.add(secret_entry)
-
-            except VaultError as e:
-                raise HTTPException(
-                    status_code=500, detail=_("Failed to securely store API token")
-                ) from e
+            vault_token = _store_graylog_api_token(session, request.api_token, req)
 
         # Update settings
         settings.enabled = request.enabled
@@ -299,6 +316,227 @@ def update_graylog_integration_settings(  # NOSONAR
             "result": True,
             "message": _("Graylog integration settings updated successfully"),
         }
+
+
+def _token_from_secret_data(secret_data):
+    """Pull the API token out of a vault response, trying each known path."""
+    if not secret_data:
+        return None
+    # Path 1: data.data.content
+    api_token = secret_data.get("data", {}).get("data", {}).get("content")
+    if not api_token:
+        # Path 2: data.content
+        api_token = secret_data.get("data", {}).get("content")
+    if not api_token:
+        # Path 3: content (direct)
+        api_token = secret_data.get("content")
+    # Trim whitespace from retrieved token
+    if api_token:
+        api_token = api_token.strip()
+    return api_token
+
+
+def _retrieve_graylog_api_token(session, settings):
+    """Retrieve the Graylog API token from the vault, or None if unavailable."""
+    if not settings.api_token_vault_token:
+        return None
+    try:
+        vault_service = VaultService()
+        # Find the secret in database to get vault path
+        secret = (
+            session.query(models.Secret)
+            .filter(
+                models.Secret.name == GRAYLOG_API_TOKEN,
+                models.Secret.secret_type
+                == GRAYLOG_API_TOKEN_LABEL,  # nosec B105  # type label, not a password
+                models.Secret.vault_token == settings.api_token_vault_token,
+            )
+            .first()
+        )
+
+        if not secret:
+            return None
+        secret_data = vault_service.retrieve_secret(
+            secret.vault_path, settings.api_token_vault_token
+        )
+        # Try different possible paths for the API token
+        return _token_from_secret_data(secret_data)
+    except VaultError:
+        # Silently continue if vault token retrieval fails - not critical for health check
+        return None
+    except Exception:  # pylint: disable=broad-except
+        # Silently continue on any error - not critical for health check
+        return None
+
+
+def _fetch_graylog_system_info(client, graylog_url, api_token):
+    """Return (version, cluster_id, node_id) from /api/system when we have a token."""
+    if not api_token:
+        return None, None, None
+    logger.info(
+        "Fetching detailed system info from %s/api/system",
+        graylog_url,
+    )
+    headers = {
+        "Authorization": f"Bearer {api_token}",
+        "X-Requested-By": "sysmanage",
+    }
+    system_response = client.get(f"{graylog_url}/api/system", headers=headers)
+    if system_response.status_code != 200:
+        return None, None, None
+    system_data = system_response.json()
+    return (
+        system_data.get("version"),
+        system_data.get("cluster_id"),
+        system_data.get("node_id"),
+    )
+
+
+def _tcp_port_open(graylog_host, port) -> bool:
+    """Return True if a TCP connection to graylog_host:port succeeds."""
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.settimeout(1)
+        result = sock.connect_ex((graylog_host, port))
+        sock.close()
+        return result == 0
+    except Exception:  # nosec B110  # port scan failure expected
+        return False
+
+
+def _first_open_tcp_port(graylog_host, ports):
+    """Return the first port in ``ports`` that accepts TCP, else None."""
+    for port in ports:
+        if _tcp_port_open(graylog_host, port):
+            return port
+    return None
+
+
+def _detect_syslog_udp_port(syslog_tcp_port):
+    """Return the syslog UDP port, assumed open when TCP on that port was."""
+    syslog_udp_port = None
+    for port in [1514, 514]:
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(1)
+            # For UDP, we can't really "connect", so we just check if we can send
+            # We'll assume it's available if the previous TCP check succeeded
+            if syslog_tcp_port is not None and syslog_tcp_port == port:
+                syslog_udp_port = port
+            sock.close()
+            if syslog_udp_port is not None:
+                break
+        except Exception:  # nosec B110  # port scan failure expected
+            pass
+    return syslog_udp_port
+
+
+def _detect_graylog_input_ports(graylog_host) -> dict:
+    """Detect available Graylog input ports.
+
+    Common Graylog input ports to check:
+    GELF TCP: typically 12201
+    Syslog TCP: typically 514 or 1514
+    Syslog UDP: typically 514 or 1514
+    Windows Sidecar (Beats): typically 5044
+    """
+    # Check GELF TCP (12201)
+    gelf_tcp_port = 12201 if _tcp_port_open(graylog_host, 12201) else None
+    # Check Syslog TCP (1514, then 514)
+    syslog_tcp_port = _first_open_tcp_port(graylog_host, [1514, 514])
+    # Check Syslog UDP (1514, then 514)
+    syslog_udp_port = _detect_syslog_udp_port(syslog_tcp_port)
+    # Check Windows Sidecar / Beats (5044)
+    windows_sidecar_port = 5044 if _tcp_port_open(graylog_host, 5044) else None
+    return {
+        "has_gelf_tcp": gelf_tcp_port is not None,
+        "gelf_tcp_port": gelf_tcp_port,
+        "has_syslog_tcp": syslog_tcp_port is not None,
+        "syslog_tcp_port": syslog_tcp_port,
+        "has_syslog_udp": syslog_udp_port is not None,
+        "syslog_udp_port": syslog_udp_port,
+        "has_windows_sidecar": windows_sidecar_port is not None,
+        "windows_sidecar_port": windows_sidecar_port,
+    }
+
+
+def _probe_graylog(session, settings, graylog_url, graylog_host):
+    """Query the Graylog server, record its input ports, and build the status."""
+    # Retrieve API token from vault if available
+    api_token = _retrieve_graylog_api_token(session, settings)
+
+    # Try to get Graylog health endpoint
+    with httpx.Client(timeout=10.0) as client:
+        # First try the unauthenticated load balancer status endpoint
+        logger.info(
+            "Checking Graylog health at URL: %s/api/system/lbstatus",
+            graylog_url,
+        )
+        lb_response = client.get(f"{graylog_url}/api/system/lbstatus")
+
+        if lb_response.status_code != 200:
+            return GraylogHealthStatus(
+                healthy=False,
+                error=f"HTTP {lb_response.status_code}: {lb_response.text}",
+            )
+
+        # LB status endpoint returns "ALIVE" or similar
+        lb_status = lb_response.text.strip()
+
+        # If we have an API token, also get detailed system info
+        version, cluster_id, node_id = _fetch_graylog_system_info(
+            client, graylog_url, api_token
+        )
+
+        ports = _detect_graylog_input_ports(graylog_host)
+
+        # Update the database with detected ports
+        for name, value in ports.items():
+            setattr(settings, name, value)
+        settings.inputs_last_checked = datetime.now(timezone.utc)
+        session.commit()
+
+        return GraylogHealthStatus(
+            healthy=(lb_status.upper() == "ALIVE"),
+            version=version,
+            cluster_id=cluster_id,
+            node_id=node_id,
+            **ports,
+        )
+
+
+def _probe_graylog_safely(session, settings, graylog_url):
+    """Run the Graylog probe, turning connection failures into a status."""
+    # Extract hostname from graylog_url for port detection
+    parsed_url = urlparse(graylog_url)
+    graylog_host = parsed_url.hostname or graylog_url.split("://")[-1].split(":")[0]
+
+    try:
+        return _probe_graylog(session, settings, graylog_url, graylog_host)
+    except (
+        httpx.ReadTimeout,
+        httpx.ConnectTimeout,
+        httpx.WriteTimeout,
+        httpx.PoolTimeout,
+    ) as e:
+        logger.exception("Graylog health check timeout for %s: %s", graylog_url, e)
+        return GraylogHealthStatus(
+            healthy=False,
+            error=_("Connection timeout - Graylog server may be unreachable"),
+        )
+    except httpx.ConnectError as e:
+        logger.exception(
+            "Graylog health check connection failed for %s: %s", graylog_url, e
+        )
+        return GraylogHealthStatus(
+            healthy=False,
+            error=_("Connection failed - Graylog server may be down or unreachable"),
+        )
+    except Exception as e:  # pylint: disable=broad-except
+        logger.exception("Error checking Graylog health: %s", e)
+        return GraylogHealthStatus(
+            healthy=False, error=_("Unexpected error checking Graylog health")
+        )
 
 
 @router.get("/health", dependencies=[Depends(JWTBearer())])
@@ -338,223 +576,7 @@ def check_graylog_health():  # NOSONAR
         if not graylog_url:
             return {"healthy": False, "error": _("Graylog URL is not configured")}
 
-        # Extract hostname from graylog_url for port detection
-        import socket
-        from urllib.parse import urlparse
-
-        parsed_url = urlparse(graylog_url)
-        graylog_host = parsed_url.hostname or graylog_url.split("://")[-1].split(":")[0]
-
-        try:
-            # Retrieve API token from vault if available
-            api_token = None
-            if settings.api_token_vault_token:
-                try:
-                    vault_service = VaultService()
-                    # Find the secret in database to get vault path
-                    secret = (
-                        session.query(models.Secret)
-                        .filter(
-                            models.Secret.name == GRAYLOG_API_TOKEN,
-                            models.Secret.secret_type
-                            == GRAYLOG_API_TOKEN_LABEL,  # nosec B105  # type label, not a password
-                            models.Secret.vault_token == settings.api_token_vault_token,
-                        )
-                        .first()
-                    )
-
-                    if secret:
-                        secret_data = vault_service.retrieve_secret(
-                            secret.vault_path, settings.api_token_vault_token
-                        )
-                        # Try different possible paths for the API token
-                        if secret_data:
-                            # Path 1: data.data.content
-                            api_token = (
-                                secret_data.get("data", {})
-                                .get("data", {})
-                                .get("content")
-                            )
-                            if not api_token:
-                                # Path 2: data.content
-                                api_token = secret_data.get("data", {}).get("content")
-                            if not api_token:
-                                # Path 3: content (direct)
-                                api_token = secret_data.get("content")
-                            # Trim whitespace from retrieved token
-                            if api_token:
-                                api_token = api_token.strip()
-                except VaultError:
-                    # Silently continue if vault token retrieval fails - not critical for health check
-                    api_token = None
-                except Exception:  # pylint: disable=broad-except
-                    # Silently continue on any error - not critical for health check
-                    api_token = None
-
-            # Try to get Graylog health endpoint
-            with httpx.Client(timeout=10.0) as client:
-                # First try the unauthenticated load balancer status endpoint
-                logger.info(
-                    "Checking Graylog health at URL: %s/api/system/lbstatus",
-                    graylog_url,
-                )
-                lb_response = client.get(f"{graylog_url}/api/system/lbstatus")
-
-                if lb_response.status_code == 200:
-                    # LB status endpoint returns "ALIVE" or similar
-                    lb_status = lb_response.text.strip()
-
-                    # If we have an API token, also get detailed system info
-                    version = None
-                    cluster_id = None
-                    node_id = None
-
-                    if api_token:
-                        logger.info(
-                            "Fetching detailed system info from %s/api/system",
-                            graylog_url,
-                        )
-                        headers = {
-                            "Authorization": f"Bearer {api_token}",
-                            "X-Requested-By": "sysmanage",
-                        }
-                        system_response = client.get(
-                            f"{graylog_url}/api/system", headers=headers
-                        )
-                        if system_response.status_code == 200:
-                            system_data = system_response.json()
-                            version = system_data.get("version")
-                            cluster_id = system_data.get("cluster_id")
-                            node_id = system_data.get("node_id")
-
-                    # Detect available Graylog input ports
-                    # Common Graylog input ports to check
-                    # GELF TCP: typically 12201
-                    # Syslog TCP: typically 514 or 1514
-                    # Syslog UDP: typically 514 or 1514
-                    # Windows Sidecar (Beats): typically 5044
-
-                    has_gelf_tcp = False
-                    gelf_tcp_port = None
-                    has_syslog_tcp = False
-                    syslog_tcp_port = None
-                    has_syslog_udp = False
-                    syslog_udp_port = None
-                    has_windows_sidecar = False
-                    windows_sidecar_port = None
-
-                    # Check GELF TCP (12201)
-                    try:
-                        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                        sock.settimeout(1)
-                        result = sock.connect_ex((graylog_host, 12201))
-                        sock.close()
-                        if result == 0:
-                            has_gelf_tcp = True
-                            gelf_tcp_port = 12201
-                    except Exception:  # nosec B110  # port scan failure expected
-                        pass
-
-                    # Check Syslog TCP (1514, then 514)
-                    for port in [1514, 514]:
-                        try:
-                            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                            sock.settimeout(1)
-                            result = sock.connect_ex((graylog_host, port))
-                            sock.close()
-                            if result == 0:
-                                has_syslog_tcp = True
-                                syslog_tcp_port = port
-                                break
-                        except Exception:  # nosec B110  # port scan failure expected
-                            pass
-
-                    # Check Syslog UDP (1514, then 514)
-                    for port in [1514, 514]:
-                        try:
-                            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                            sock.settimeout(1)
-                            # For UDP, we can't really "connect", so we just check if we can send
-                            # We'll assume it's available if the previous TCP check succeeded
-                            if has_syslog_tcp and syslog_tcp_port == port:
-                                has_syslog_udp = True
-                                syslog_udp_port = port
-                            sock.close()
-                            if has_syslog_udp:
-                                break
-                        except Exception:  # nosec B110  # port scan failure expected
-                            pass
-
-                    # Check Windows Sidecar / Beats (5044)
-                    try:
-                        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                        sock.settimeout(1)
-                        result = sock.connect_ex((graylog_host, 5044))
-                        sock.close()
-                        if result == 0:
-                            has_windows_sidecar = True
-                            windows_sidecar_port = 5044
-                    except Exception:  # nosec B110  # port scan failure expected
-                        pass
-
-                    # Update the database with detected ports
-                    settings.has_gelf_tcp = has_gelf_tcp
-                    settings.gelf_tcp_port = gelf_tcp_port
-                    settings.has_syslog_tcp = has_syslog_tcp
-                    settings.syslog_tcp_port = syslog_tcp_port
-                    settings.has_syslog_udp = has_syslog_udp
-                    settings.syslog_udp_port = syslog_udp_port
-                    settings.has_windows_sidecar = has_windows_sidecar
-                    settings.windows_sidecar_port = windows_sidecar_port
-                    settings.inputs_last_checked = datetime.now(timezone.utc)
-                    session.commit()
-
-                    return GraylogHealthStatus(
-                        healthy=(lb_status.upper() == "ALIVE"),
-                        version=version,
-                        cluster_id=cluster_id,
-                        node_id=node_id,
-                        has_gelf_tcp=has_gelf_tcp,
-                        gelf_tcp_port=gelf_tcp_port,
-                        has_syslog_tcp=has_syslog_tcp,
-                        syslog_tcp_port=syslog_tcp_port,
-                        has_syslog_udp=has_syslog_udp,
-                        syslog_udp_port=syslog_udp_port,
-                        has_windows_sidecar=has_windows_sidecar,
-                        windows_sidecar_port=windows_sidecar_port,
-                    )
-                else:
-                    return GraylogHealthStatus(
-                        healthy=False,
-                        error=f"HTTP {lb_response.status_code}: {lb_response.text}",
-                    )
-
-        except (
-            httpx.ReadTimeout,
-            httpx.ConnectTimeout,
-            httpx.WriteTimeout,
-            httpx.PoolTimeout,
-        ) as e:
-            logger.exception("Graylog health check timeout for %s: %s", graylog_url, e)
-            return GraylogHealthStatus(
-                healthy=False,
-                error=_("Connection timeout - Graylog server may be unreachable"),
-            )
-        except httpx.ConnectError as e:
-            logger.exception(
-                "Graylog health check connection failed for %s: %s", graylog_url, e
-            )
-            return GraylogHealthStatus(
-                healthy=False,
-                error=_(
-                    "Connection failed - Graylog server may be down or unreachable"
-                ),
-            )
-        except Exception as e:  # pylint: disable=broad-except
-            logger.exception("Error checking Graylog health: %s", e)
-            return GraylogHealthStatus(
-                healthy=False, error=_("Unexpected error checking Graylog health")
-            )
+        return _probe_graylog_safely(session, settings, graylog_url)
 
 
 class GraylogAttachmentRequest(BaseModel):

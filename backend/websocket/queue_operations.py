@@ -18,8 +18,9 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.i18n import _
 from backend.persistence.db import get_db
-from backend.persistence.models import Host, MessageQueue
+from backend.persistence.models import MessageQueue
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import queue_enqueue_guards as enqueue_guards
 from backend.websocket.queue_enums import Priority, QueueDirection, QueueStatus
 
 logger = get_logger(__name__)
@@ -71,6 +72,49 @@ def _envelope_message_id(message) -> Any:
         return None
 
 
+def _open_enqueue_session(host_id) -> Session:
+    """Open the session a self-managed enqueue writes through.
+
+    Phase 13.1 #2 (per-tenant queues): a host-targeted message is written
+    to that host's TENANT queue.  ``tenant_engine_for_host`` returns None
+    for unbound hosts / collapsed mode, so we stay on the default
+    ``get_db()`` path (and existing behavior) until a host is actually
+    bound to a tenant.  (Messages with host_id=None -- host determined
+    during processing -- stay on the main queue; they can't be routed
+    without a host.)
+    """
+    from backend.persistence.partitions import (  # noqa: PLC0415
+        tenant_engine_for_host,
+    )
+
+    tenant_engine = tenant_engine_for_host(host_id)
+    if tenant_engine is None:
+        return next(get_db())
+    return sessionmaker(bind=tenant_engine)()
+
+
+def _write_queue_item(db: Session, message_id: str, session_provided: bool) -> None:
+    """Self-managed session: commit.  A provided session: flush.
+
+    The caller commits a provided session.  (Phase 22: a read-back of the
+    row after each write was 21% of the enqueue's time in the 20-tenant
+    profile -- it re-read what this session had just written, and a failed
+    write raises here anyway.)
+    """
+    try:
+        if session_provided:
+            db.flush()
+        else:
+            db.commit()
+    except Exception as write_error:
+        logger.exception(
+            "Writing message %s to the queue failed: %s",
+            message_id,
+            write_error,
+        )
+        raise
+
+
 class QueueOperations:
     """Core operations for message queue management."""
 
@@ -112,18 +156,13 @@ class QueueOperations:
         Returns:
             str: Message ID of queued message
         """
-        import uuid
-
         if message_id is None:
             message_id = str(uuid.uuid4())
 
         # Ensure direction, priority, and message_type are strings
-        if hasattr(direction, "value"):
-            direction = direction.value
-        if hasattr(priority, "value"):
-            priority = priority.value
-        if hasattr(message_type, "value"):
-            message_type = message_type.value
+        direction = getattr(direction, "value", direction)
+        priority = getattr(priority, "value", priority)
+        message_type = getattr(message_type, "value", message_type)
 
         # ROADMAP 28.4: a message for a host is signed HERE, where it is
         # queued, so a row that bypassed this code carries no signature and
@@ -138,146 +177,20 @@ class QueueOperations:
         # Serialize message data
         serialized_data = json.dumps(message_data, default=str)
 
-        # Use provided session or get a new one.
-        # Phase 13.1 #2 (per-tenant queues): a host-targeted message is written
-        # to that host's TENANT queue.  ``tenant_engine_for_host`` returns None
-        # for unbound hosts / collapsed mode, so we stay on the default
-        # ``get_db()`` path (and existing behavior) until a host is actually
-        # bound to a tenant.  (Messages with host_id=None -- host determined
-        # during processing -- stay on the main queue; they can't be routed
-        # without a host.)
         session_provided = db is not None
         if not session_provided:
-            from backend.persistence.partitions import (
-                tenant_engine_for_host,
-            )  # noqa: PLC0415
-
-            tenant_engine = tenant_engine_for_host(host_id)
-            if tenant_engine is None:
-                db = next(get_db())
-            else:
-
-                db = sessionmaker(bind=tenant_engine)()
+            db = _open_enqueue_session(host_id)
 
         try:
-            # Validate host_id exists if provided
-            host = None
-            skip_check = host_verified and direction == QueueDirection.INBOUND
-            if host_id is not None and not skip_check:
-                host = db.query(Host).filter(Host.id == host_id).first()
-                if not host:
-                    raise ValueError(
-                        _("Host ID {host_id} not found").format(host_id=host_id)
-                    )
-
-            # Phase 19: refuse a command the agent has told us it cannot route.
-            # Gated HERE rather than at the ~53 call sites of
-            # ``create_command_message`` because this is the one place a target
-            # host and a command type are both in hand -- so a new endpoint
-            # cannot forget the check, and none of the existing ones change.
-            if (
-                message_type == "command"
-                and direction == QueueDirection.OUTBOUND
-                and host_id is not None
-            ):
-                from backend.services.agent_capability_service import (
-                    assert_host_supports,
-                    command_type_of,
-                )  # noqa: PLC0415
-
-                assert_host_supports(host, command_type_of(message_data))
-
-            # Check for duplicate script execution commands to prevent multiple queuing
-            if (
-                message_type == "command"
-                and direction == QueueDirection.OUTBOUND
-                and host_id is not None
-                and "execution_id" in message_data
-            ):
-                execution_id = message_data.get("execution_id")
-                script_content = message_data.get("parameters", {}).get(
-                    "script_content"
-                )
-
-                # First check: Same execution_id already queued
-                existing_command = (
-                    db.query(MessageQueue)
-                    .filter(
-                        MessageQueue.host_id == host_id,
-                        MessageQueue.message_type == "command",
-                        MessageQueue.direction == QueueDirection.OUTBOUND,
-                        MessageQueue.status.in_(
-                            [QueueStatus.PENDING, QueueStatus.IN_PROGRESS]
-                        ),
-                        MessageQueue.message_data.contains(
-                            f'"execution_id": "{execution_id}"'
-                        ),
-                    )
-                    .first()
-                )
-
-                if existing_command:
-                    logger.warning(
-                        "Duplicate script execution command for execution_id %s already queued (message_id: %s), skipping",
-                        execution_id,
-                        existing_command.message_id,
-                    )
-                    return existing_command.message_id
-
-                # Second check: Same script content within 10 seconds (prevent rapid duplicate requests)
-                if script_content:
-                    recent_threshold = datetime.now(timezone.utc).replace(
-                        tzinfo=None
-                    ) - timedelta(seconds=10)
-
-                    similar_command = (
-                        db.query(MessageQueue)
-                        .filter(
-                            MessageQueue.host_id == host_id,
-                            MessageQueue.message_type == "command",
-                            MessageQueue.direction == QueueDirection.OUTBOUND,
-                            MessageQueue.status.in_(
-                                [
-                                    QueueStatus.PENDING,
-                                    QueueStatus.IN_PROGRESS,
-                                    QueueStatus.SENT,
-                                ]
-                            ),
-                            MessageQueue.created_at > recent_threshold,
-                            MessageQueue.message_data.contains(
-                                f'"script_content": "{script_content[:100]}"'
-                            ),  # Check first 100 chars
-                        )
-                        .first()
-                    )
-
-                    if similar_command:
-                        logger.warning(
-                            "Duplicate script execution with similar content within 10 seconds (message_id: %s), skipping new execution_id %s",
-                            similar_command.message_id,
-                            execution_id,
-                        )
-                        return similar_command.message_id
-
-            # Check for duplicate message_id to prevent re-enqueuing the same message
-            # This can happen when agents retry/reconnect and resend messages
-            # One column, not the whole row as an object: this runs for every
-            # agent message on the thread serving every agent, and loading
-            # the whole row (payload and all) as an object was most of the
-            # enqueue's cost in the Phase 22 profile.
-            existing = (
-                db.query(MessageQueue.status)
-                .filter(MessageQueue.message_id == message_id)
-                .first()
+            duplicate_id = enqueue_guards.duplicate_of(
+                db,
+                enqueue_guards.EnqueueTarget(
+                    message_type, message_data, direction, host_id, host_verified
+                ),
+                message_id,
             )
-            existing_status = existing[0] if existing else None
-            if existing:
-                logger.debug(
-                    "Message %s already exists in queue (status=%s), skipping duplicate enqueue",
-                    message_id,
-                    existing_status,
-                )
-                return message_id
+            if duplicate_id is not None:
+                return duplicate_id
 
             queue_item = MessageQueue(
                 host_id=host_id,
@@ -304,23 +217,7 @@ class QueueOperations:
                 session_provided,
             )
 
-            # Self-managed session: commit.  A provided session: flush, and
-            # the caller commits.  (Phase 22: a read-back of the row after
-            # each write was 21% of the enqueue's time in the 20-tenant
-            # profile -- it re-read what this session had just written, and
-            # a failed write raises here anyway.)
-            try:
-                if session_provided:
-                    db.flush()
-                else:
-                    db.commit()
-            except Exception as write_error:
-                logger.exception(
-                    "Writing message %s to the queue failed: %s",
-                    message_id,
-                    write_error,
-                )
-                raise
+            _write_queue_item(db, message_id, session_provided)
 
             logger.debug(
                 _(

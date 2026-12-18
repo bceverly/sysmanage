@@ -21,6 +21,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from backend.security.roles import SecurityRoles, UserRoleCache
 from backend.services import upgrade_scheduler
 
 # ----------------------------------------------------------------------
@@ -384,3 +385,48 @@ class TestUpgradeProfileDispatch:
         )
         assert r.status_code == 200
         assert r.json()["queued"] == 0
+
+
+class TestDeleteNeedsApplyRoleForAutomaticProfiles:
+    """Deleting an automatic profile changes what hosts get unattended, so it
+    needs Apply Software Update like creating or editing one (28.5); a
+    profile that only schedules checks deletes with a login."""
+
+    @pytest.fixture(autouse=True)
+    def _gate(self, _engine_loaded):
+        yield
+
+    @staticmethod
+    def _roles(names):
+        return patch(
+            "backend.security.roles.load_user_roles",
+            lambda _db, user_id: UserRoleCache(user_id, set(names)),
+        )
+
+    def _create(self, client, auth_headers, auto_apply):
+        with self._roles(r.value for r in SecurityRoles):
+            created = client.post(
+                "/api/v1/upgrade-profiles",
+                json={"name": f"auto-{auto_apply}", "auto_apply": auto_apply},
+                headers=auth_headers,
+            )
+        assert created.status_code == 200, created.text
+        return created.json()["id"]
+
+    def test_automatic_profile_refused_without_the_role(self, client, auth_headers):
+        pid = self._create(client, auth_headers, True)
+        others = {r.value for r in SecurityRoles} - {
+            SecurityRoles.APPLY_SOFTWARE_UPDATE.value
+        }
+        with self._roles(others):
+            r = client.delete(f"/api/v1/upgrade-profiles/{pid}", headers=auth_headers)
+        assert r.status_code == 403, r.text
+        with self._roles({SecurityRoles.APPLY_SOFTWARE_UPDATE.value}):
+            r = client.delete(f"/api/v1/upgrade-profiles/{pid}", headers=auth_headers)
+        assert r.status_code == 200, r.text
+
+    def test_check_only_profile_deletes_without_the_role(self, client, auth_headers):
+        pid = self._create(client, auth_headers, False)
+        with self._roles(set()):
+            r = client.delete(f"/api/v1/upgrade-profiles/{pid}", headers=auth_headers)
+        assert r.status_code == 200, r.text

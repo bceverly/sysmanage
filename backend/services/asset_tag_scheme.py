@@ -38,8 +38,8 @@ REGEX_TIMEOUT_SECONDS = 0.05
 
 # Every tag, whatever the scheme: printable, no spaces, starts with a letter
 # or digit -- it is typed, printed on labels and searched for.
-_TAG_CHARS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
-_AFFIX_CHARS = re.compile(r"^[A-Za-z0-9]*$")
+_TAG_CHARS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*\Z")
+_AFFIX_CHARS = re.compile(r"^[A-Za-z0-9]*\Z")
 
 # Reason codes.
 OK = None
@@ -127,7 +127,7 @@ def _builder_regex(scheme: Scheme) -> "re.Pattern[str]":
     )
     return re.compile(
         f"^{re.escape(scheme.prefix)}{re.escape(scheme.separator) if scheme.prefix else ''}"
-        f"(\\d{{{scheme.digits}}}){tail}$"
+        f"(\\d{{{scheme.digits}}}){tail}\\Z"
     )
 
 

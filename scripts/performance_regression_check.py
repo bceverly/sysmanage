@@ -69,6 +69,40 @@ PER_METRIC_TOLERANCE_OVERRIDE = {
 THROUGHPUT_NOISE_FLOOR = 50  # req/s
 
 
+def _percent_deviation(current_value, baseline):
+    """Percentage deviation from the baseline (handle zero baseline)."""
+    if baseline == 0:
+        # If baseline is 0, treat any non-zero current value as establishing a
+        # new baseline; both zero is no deviation either.  First measurement,
+        # treat as establishing baseline.
+        return 0
+    return abs(current_value - baseline) / baseline * 100
+
+
+def _direction_verdict(is_increase, deviation, effective_tolerance, metric_name):
+    """(is_regression, details) for an out-of-tolerance move: direction-aware."""
+    direction_word = "increase" if is_increase else "decrease"
+
+    # Direction-aware verdict.
+    bad_direction = METRIC_BAD_DIRECTION.get(metric_name, "higher")
+    if bad_direction is None:
+        # Informational metric -- always pass.
+        return False, (f"{deviation:.1f}% {direction_word} (informational metric)")
+    is_regression = (bad_direction == "higher" and is_increase) or (
+        bad_direction == "lower" and not is_increase
+    )
+    if is_regression:
+        return (
+            True,
+            f"{deviation:.1f}% {direction_word} (threshold: {effective_tolerance:.1f}%)",
+        )
+    # Bigger-than-threshold move in the GOOD direction -- improvement, not a regression.
+    return False, (
+        f"{deviation:.1f}% {direction_word} -- improvement vs baseline "
+        f"(threshold: {effective_tolerance:.1f}%)"
+    )
+
+
 class PerformanceRegessionDetector:
     """Detects performance regressions using statistical analysis"""
 
@@ -88,7 +122,7 @@ class PerformanceRegessionDetector:
         """Load historical performance data"""
         if os.path.exists(self.performance_history_file):
             try:
-                with open(self.performance_history_file, "r") as f:
+                with open(self.performance_history_file, "r", encoding="utf-8") as f:
                     return json.load(f)
             except (json.JSONDecodeError, FileNotFoundError):
                 print("⚠️ Could not load performance history, starting fresh")
@@ -98,7 +132,7 @@ class PerformanceRegessionDetector:
     def save_performance_history(self, history):
         """Save performance history to file"""
         try:
-            with open(self.performance_history_file, "w") as f:
+            with open(self.performance_history_file, "w", encoding="utf-8") as f:
                 json.dump(history, f, indent=2)
             print(
                 f"[INFO] Performance history saved to {self.performance_history_file}"
@@ -144,16 +178,7 @@ class PerformanceRegessionDetector:
         if baseline is None:
             return False, "No baseline available"
 
-        # Calculate percentage deviation (handle zero baseline)
-        if baseline == 0:
-            # If baseline is 0, treat any non-zero current value as establishing a new baseline
-            if current_value == 0:
-                deviation = 0  # Both are zero, no deviation
-            else:
-                # First measurement, treat as establishing baseline
-                deviation = 0
-        else:
-            deviation = abs(current_value - baseline) / baseline * 100
+        deviation = _percent_deviation(current_value, baseline)
 
         # Low-throughput noise floor: when the baseline req/s is tiny the
         # whole run is cold-start + host-load jitter, so a big percentage
@@ -186,32 +211,14 @@ class PerformanceRegessionDetector:
                 f"{deviation:.1f}% deviation (within {effective_tolerance:.1f}% tolerance)",
             )
 
-        is_increase = current_value > baseline
-        direction_word = "increase" if is_increase else "decrease"
-
-        # Direction-aware verdict.
-        bad_direction = METRIC_BAD_DIRECTION.get(metric_name, "higher")
-        if bad_direction is None:
-            # Informational metric -- always pass.
-            return False, (f"{deviation:.1f}% {direction_word} (informational metric)")
-        is_regression = (bad_direction == "higher" and is_increase) or (
-            bad_direction == "lower" and not is_increase
-        )
-        if is_regression:
-            return (
-                True,
-                f"{deviation:.1f}% {direction_word} (threshold: {effective_tolerance:.1f}%)",
-            )
-        # Bigger-than-threshold move in the GOOD direction -- improvement, not a regression.
-        return False, (
-            f"{deviation:.1f}% {direction_word} -- improvement vs baseline "
-            f"(threshold: {effective_tolerance:.1f}%)"
+        return _direction_verdict(
+            current_value > baseline, deviation, effective_tolerance, metric_name
         )
 
     def analyze_playwright_results(self, results_file):
         """Analyze Playwright performance results"""
         try:
-            with open(results_file, "r") as f:
+            with open(results_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
         except (FileNotFoundError, json.JSONDecodeError) as e:
             print(f"[ERROR] Could not load Playwright results: {e}")
@@ -251,7 +258,7 @@ class PerformanceRegessionDetector:
             aggregate.counters.http.{requests,responses}
         """
         try:
-            with open(results_file, "r") as f:
+            with open(results_file, "r", encoding="utf-8") as f:
                 data = json.load(f)
         except (FileNotFoundError, json.JSONDecodeError) as e:
             print(f"[ERROR] Could not load Artillery results: {e}")
@@ -400,7 +407,7 @@ class PerformanceRegessionDetector:
                 print(f"  Status: {details}")
 
                 if is_regression:
-                    print(f"  ⚠️ REGRESSION DETECTED!")
+                    print("  ⚠️ REGRESSION DETECTED!")
                     regressions_found.append(
                         {
                             "metric": metric_name,
@@ -410,7 +417,7 @@ class PerformanceRegessionDetector:
                         }
                     )
                 else:
-                    print(f"  ✅ Within acceptable range")
+                    print("  ✅ Within acceptable range")
             else:
                 print(f"{display_name}: {current_value:.2f} (establishing baseline)")
 
@@ -493,7 +500,7 @@ def main():
         return 1
 
     # Run regression analysis
-    regressions, summary = detector.run_regression_analysis(all_metrics)
+    regressions, _summary = detector.run_regression_analysis(all_metrics)
 
     # Generate summary report
     print("\n📈 Performance Analysis Summary")

@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, validator
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import db as db_module
@@ -22,6 +23,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
+from backend.services.dispatch_audit import audit_sent
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -209,7 +211,10 @@ def update_ubuntu_pro_settings(
         ) from e
 
 
-@router.delete("/master-key")
+@router.delete(
+    "/master-key",
+    dependencies=[role_required(SecurityRoles.CHANGE_UBUNTU_PRO_MASTER_KEY)],
+)
 def clear_master_key(
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
@@ -312,13 +317,25 @@ class UbuntuProEnrollmentRequest(BaseModel):
         return custom_key
 
 
+def _require_attach_role(current_user) -> None:
+    """Enrolling attaches every listed host: refuse a caller without
+    ATTACH_UBUNTU_PRO (ROADMAP 28.1: this route checked no role)."""
+    if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+        )
+
+
 @router.post("/enroll")
 def enroll_hosts_in_ubuntu_pro(
     request: UbuntuProEnrollmentRequest,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Enroll specified hosts in Ubuntu Pro using master key or custom key."""
+    _require_attach_role(current_user)
     try:
         from backend.websocket.messages import create_command_message
 
@@ -420,6 +437,18 @@ def enroll_hosts_in_ubuntu_pro(
 
         # Commit the session to persist all queued messages
         db.commit()
+        # 28.2: enroll wrote no audit entry.  The key is never audited.
+        enrolled = [r for r in results if r.get("success")]
+        audit_sent(
+            db,
+            current_user,
+            f"Requested Ubuntu Pro enrollment of {len(enrolled)} hosts",
+            entity_name=f"{len(enrolled)} hosts",
+            details={
+                "host_ids": [str(r["host_id"]) for r in enrolled],
+                "use_master_key": bool(request.use_master_key),
+            },
+        )
 
         return {"results": results}
 

@@ -18,6 +18,8 @@ import { certificateStatus } from './hostsColumns';
 import {
     AgentCertificateMode, AgentCertificateSettings, agentCertificatesService,
 } from '../Services/agentCertificates';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 interface ApiError {
     response?: { status?: number; data?: { detail?: { code?: string; message?: string } | string } };
@@ -32,6 +34,8 @@ const AgentCertificatesCard: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    // Changing the mode needs Manage Server Settings (the server checks).
+    const canManage = usePermission(SecurityRoles.MANAGE_SERVER_SETTINGS);
 
     const load = useCallback(async () => {
         try {
@@ -92,7 +96,7 @@ const AgentCertificatesCard: React.FC = () => {
                 <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', maxWidth: 480, mb: 1 }}>
                     <FormControl size="small" fullWidth>
                         <InputLabel id="agent-cert-mode">{t('agentCertificates.mode', 'Mode')}</InputLabel>
-                        <Select labelId="agent-cert-mode" label={t('agentCertificates.mode', 'Mode')} value={mode}
+                        <Select labelId="agent-cert-mode" label={t('agentCertificates.mode', 'Mode')} value={mode} disabled={!canManage}
                             onChange={e => { setMode(e.target.value); setConfirm(null); }}>
                             <MenuItem value="off">{t('agentCertificates.modeOff', 'Off')}</MenuItem>
                             <MenuItem value="optional">{t('agentCertificates.modeOptional', 'Optional')}</MenuItem>
@@ -100,10 +104,12 @@ const AgentCertificatesCard: React.FC = () => {
                         </Select>
                     </FormControl>
                     {/* Never wraps: the fullWidth select squeezed "Save" onto two lines (2026-12-13). */}
-                    <Button variant="contained" disabled={saving || mode === data.mode} onClick={() => void save(false)}
-                        sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
-                        {t('common.save', 'Save')}
-                    </Button>
+                    {canManage && (
+                        <Button variant="contained" disabled={saving || mode === data.mode} onClick={() => void save(false)}
+                            sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                            {t('common.save', 'Save')}
+                        </Button>
+                    )}
                 </Box>
                 <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 2 }}>
                     {modeHelp[mode]}

@@ -26,6 +26,7 @@ the round trip is broken.
 
 import uuid
 from datetime import datetime, timezone
+from types import SimpleNamespace
 
 import pytest
 
@@ -62,6 +63,12 @@ def agent_reply(run_id, results=None, contract_version=1):
     }
 
 
+def reporter(run_row):
+    """The connection of the host the run was sent to (28.5: a host's results
+    attach only to its own runs)."""
+    return SimpleNamespace(host_id=run_row.host_id)
+
+
 @pytest.fixture
 def run(session):
     row = models.QueryPackRun(
@@ -80,7 +87,7 @@ def run(session):
 async def test_results_are_attached_to_the_run_the_agent_names(session, run):
     """THE regression. This is the exact shape that came back empty-handed."""
     reply = agent_reply(str(run.id))
-    out = await handlers.handle_query_pack_result(session, None, reply)
+    out = await handlers.handle_query_pack_result(session, reporter(run), reply)
     assert out["status"] == "recorded"
     session.refresh(run)
     assert run.status == models.RUN_STATUS_SUCCESS
@@ -110,7 +117,7 @@ async def test_an_uncovered_query_grades_the_run_partial(session, run):
             {"name": "deb_count", "status": "not_covered", "reason": "wrong_platform"},
         ],
     )
-    await handlers.handle_query_pack_result(session, None, reply)
+    await handlers.handle_query_pack_result(session, reporter(run), reply)
     session.refresh(run)
     assert run.status == models.RUN_STATUS_PARTIAL
     assert run.queries_not_covered == 1
@@ -125,8 +132,19 @@ async def test_a_failed_command_closes_its_run(session, run):
         "error": "The query pack has no queries.",
         "result": {"run_id": str(run.id)},
     }
-    out = await handlers.handle_query_pack_result(session, None, reply)
+    out = await handlers.handle_query_pack_result(session, reporter(run), reply)
     assert out["status"] == "failed"
     session.refresh(run)
     assert run.status == models.RUN_STATUS_FAILED
     assert "no queries" in (run.error or "")
+
+
+@pytest.mark.asyncio
+async def test_results_never_attach_to_another_hosts_run(session, run):
+    """28.5: a compromised host naming another host's run id is ignored."""
+    reply = agent_reply(str(run.id))
+    other = SimpleNamespace(host_id=uuid.uuid4())
+    out = await handlers.handle_query_pack_result(session, other, reply)
+    assert out["status"] == "ignored"
+    session.refresh(run)
+    assert run.status == models.RUN_STATUS_PENDING

@@ -40,9 +40,7 @@ def _encrypt(session, s):
     """What backup_engine.enable_encryption leaves on the policy."""
     base = jobs.repo_dir(s.host)
     s.policy.previous_repository_dir = base
-    s.policy.previous_nfs_path = "/restate/" + base
     s.policy.repository_dir = base + "-enc"
-    s.policy.storage_nfs_path = None
     s.policy.encrypt_public_key = PUBLIC
     s.policy.encrypt_fingerprint = "A" * 40
     s.policy.encrypt_key_ref = "secret/data/secrets/backup_key/server/1"

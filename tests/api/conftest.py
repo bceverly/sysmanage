@@ -138,7 +138,7 @@ def test_db():
         UbuntuProInfo,
         UpgradeProfileHost,
     )
-    from tests.api._orm_mirror_base import TestBase
+    from tests.api._orm_mirror_base import SHARED_STATE_ROLES, TestBase
 
     # Create all tables with test models
     TestBase.metadata.create_all(bind=test_engine)
@@ -298,6 +298,38 @@ def test_db():
                 "10000000-0000-0000-0000-000000000021",
                 "Apply Host OS Upgrade",
                 "Apply OS upgrades to hosts",
+                "00000000-0000-0000-0000-000000000002",
+            ),
+            # Package group -- air-gap (q152airgaproles)
+            (
+                "10000000-0000-0000-0000-0000000000ab",
+                "View Air-Gap",
+                "See air-gap bundles, schedules, runs and repositories",
+                "00000000-0000-0000-0000-000000000002",
+            ),
+            (
+                "10000000-0000-0000-0000-0000000000ac",
+                "Manage Air-Gap Collection",
+                "Run the air-gap collector",
+                "00000000-0000-0000-0000-000000000002",
+            ),
+            (
+                "10000000-0000-0000-0000-0000000000ad",
+                "Manage Air-Gap Repository",
+                "Run the air-gap repository",
+                "00000000-0000-0000-0000-000000000002",
+            ),
+            # Package group -- content lifecycle (q153clmroles)
+            (
+                "10000000-0000-0000-0000-0000000000ae",
+                "View Content Lifecycle",
+                "See environments, content views and versions",
+                "00000000-0000-0000-0000-000000000002",
+            ),
+            (
+                "10000000-0000-0000-0000-0000000000af",
+                "Manage Content Lifecycle",
+                "Manage environments and content views",
                 "00000000-0000-0000-0000-000000000002",
             ),
             # Secrets group
@@ -526,6 +558,22 @@ def test_db():
                 "Assign firewall roles to hosts",
                 "00000000-0000-0000-0000-000000000001",
             ),
+        ]
+        # Roles the 28.5 shared-state routes check (role id suffix, name, group).
+        roles_data += [
+            (
+                f"10000000-0000-0000-0000-0000000000{k}",
+                n,
+                n,
+                f"00000000-0000-0000-0000-{int(g):012d}",
+            )
+            for k, n, g in SHARED_STATE_ROLES
+            + (
+                ("b0", "Edit Host Hostname", "1"),
+                ("b1", "Create Child Host", "1"),
+                ("b2", "Connect Host to Graylog", "7"),
+                ("b3", "Edit User Security Roles", "4"),
+            )
         ]
 
         for role_id, name, description, group_id in roles_data:

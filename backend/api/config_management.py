@@ -17,15 +17,22 @@ from backend.api.error_constants import (
     CONFIG_PUSH_ALL_DESC,
     CONFIG_SPECIFIC_HOSTNAME_DESC,
 )
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config.config_push import config_push_manager
 from backend.i18n import _
 from backend.persistence import db, models
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# Pushing settings to agents (a new server address among them) needs Manage
+# Agent Configuration (ROADMAP 28.5).
+_MANAGE_ROLE = role_required(SecurityRoles.MANAGE_AGENT_CONFIGURATION)
+_MANAGE = [Depends(JWTBearer()), _MANAGE_ROLE]
 
 
 class ConfigUpdateRequest(BaseModel):
@@ -77,7 +84,7 @@ class ServerConfigRequest(BaseModel):
     push_to_all: bool = Field(False, description=CONFIG_PUSH_ALL_DESC)
 
 
-@router.post("/config/push", dependencies=[Depends(JWTBearer())])
+@router.post("/config/push", dependencies=[Depends(JWTBearer()), _MANAGE_ROLE])
 def push_configuration(
     request: ConfigUpdateRequest, current_user=Depends(get_current_user)
 ):
@@ -200,7 +207,7 @@ def push_configuration(
         ) from e
 
 
-@router.post("/config/logging", dependencies=[Depends(JWTBearer())])
+@router.post("/config/logging", dependencies=[Depends(JWTBearer()), _MANAGE_ROLE])
 def update_logging_config(
     request: LoggingConfigRequest, current_user=Depends(get_current_user)
 ):
@@ -220,7 +227,7 @@ def update_logging_config(
     return push_configuration(config_request, current_user)
 
 
-@router.post("/config/websocket", dependencies=[Depends(JWTBearer())])
+@router.post("/config/websocket", dependencies=[Depends(JWTBearer()), _MANAGE_ROLE])
 def update_websocket_config(
     request: WebSocketConfigRequest, current_user=Depends(get_current_user)
 ):
@@ -241,7 +248,7 @@ def update_websocket_config(
     return push_configuration(config_request, current_user)
 
 
-@router.post("/config/server", dependencies=[Depends(JWTBearer())])
+@router.post("/config/server", dependencies=[Depends(JWTBearer()), _MANAGE_ROLE])
 def update_server_config(
     request: ServerConfigRequest, current_user=Depends(get_current_user)
 ):
@@ -271,7 +278,7 @@ def get_pending_configs():
     return {"pending_configs": pending_configs, "total_pending": len(pending_configs)}
 
 
-@router.post("/config/acknowledge", dependencies=[Depends(JWTBearer())])
+@router.post("/config/acknowledge", dependencies=[Depends(JWTBearer()), _MANAGE_ROLE])
 def acknowledge_config(
     hostname: str, version: int, success: bool, error: Optional[str] = None
 ):

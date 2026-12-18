@@ -412,6 +412,12 @@ class TestFindingRepair:
                 )
         assert out.queued is True
         assert "queued" in out.message.lower()
+        # 28.2: a repair runs a profile as root and wrote no audit entry.
+        from backend.persistence.models import AuditLog
+
+        audits = [row for row in session.added if isinstance(row, AuditLog)]
+        assert len(audits) == 1
+        assert audits[0].action_type == "EXECUTE"
 
 
 class TestRuleEditing:
@@ -426,9 +432,43 @@ class TestRuleEditing:
                 str(uuid.uuid4()),
                 api.RuleUpdateRequest(auto_apply=True),
                 session,
-                user(SecurityRoles.EDIT_SCRIPT),
+                user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
             )
         assert out.auto_apply is True
+
+    @pytest.mark.asyncio
+    async def test_switching_to_automatic_needs_run_script(self):
+        # An auto_apply rule runs its profile unattended (the drift tick), so
+        # EDIT_SCRIPT alone must not be enough to turn one on.
+        row = rule()
+        session = _Session(
+            ConfigRemediationRule=[row], ConfigProfile=[repair_profile()]
+        )
+        with patch.object(svc.shim, "engine_module", _Engine):
+            with pytest.raises(HTTPException) as err:
+                api.update_rule(
+                    str(uuid.uuid4()),
+                    api.RuleUpdateRequest(auto_apply=True),
+                    session,
+                    user(SecurityRoles.EDIT_SCRIPT),
+                )
+        assert err.value.status_code == 403
+        assert row.auto_apply is False
+
+    @pytest.mark.asyncio
+    async def test_creating_an_automatic_rule_needs_run_script(self):
+        with pytest.raises(HTTPException) as err:
+            api.create_rule(
+                api.RuleRequest(
+                    name="r",
+                    task_pattern="ensure*",
+                    remediation_profile_id=str(REPAIR),
+                    auto_apply=True,
+                ),
+                _Session(ConfigProfile=[repair_profile()]),
+                user(SecurityRoles.ADD_SCRIPT),
+            )
+        assert err.value.status_code == 403
 
     @pytest.mark.asyncio
     async def test_an_update_is_validated_against_the_result_not_the_delta(self):

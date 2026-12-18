@@ -148,7 +148,7 @@ def _provisioner_sql(args, provisioner_password):
     role = args.provisioner_user
     # Validate the identifier so it can't break out of the SQL -- this is
     # applied by a superuser, so we never want surprises in it.
-    if not re.match(r"^[a-z_][a-z0-9_]*$", role):
+    if not re.match(r"^[a-z_][a-z0-9_]*\Z", role):
         raise SystemExit(f"[fail] invalid --provisioner-user identifier: {role!r}")
     # role is identifier-validated above; password is URL-safe (no quotes);
     # applied by the operator themselves -- not a runtime query.

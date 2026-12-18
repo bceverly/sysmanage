@@ -26,7 +26,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import clock_resync, clock_status
+from backend.services import clock_resync, clock_status, fleet_four_eyes
 from backend.services.audit_service import ActionType, AuditService, EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -128,6 +128,21 @@ def resync_fleet(
         query = query.filter(models.Host.id.in_(ids))
     _server, evaluated = clock_status.evaluate(db, query.all())
     targets = [host for host, _b, status in evaluated if status in statuses]
+    # More hosts than the four-eyes threshold wait for a second approver;
+    # approving resyncs those of these hosts still out of bounds.
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.CLOCK_RESYNC,
+        host_ids=[h.id for h in targets],
+        request={
+            "statuses": sorted(statuses),
+            "host_ids": [str(h.id) for h in targets],
+        },
+        name=None,
+    )
+    if held is not None:
+        return held
     batch_id = uuid.uuid4()
     rows, skipped = clock_resync.request(
         db, targets, current_user.userid, batch_id=batch_id
@@ -155,6 +170,15 @@ def resync_fleet(
         "already_running": len(skipped),
         "counts": counts,
     }
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.CLOCK_RESYNC,
+    role=SecurityRoles.RESYNC_HOST_CLOCK,
+    denied=lambda: _("Permission denied: %s role required")
+    % SecurityRoles.RESYNC_HOST_CLOCK.value,
+    perform=lambda db, user, request: resync_fleet(BulkBody(**request), db, user),
+)
 
 
 @router.get("/time-sync/resyncs")

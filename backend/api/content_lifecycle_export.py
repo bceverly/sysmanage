@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.api.content_lifecycle import (
     _check_clm_module,
     _get_cv_or_404,
@@ -88,7 +89,7 @@ def _published_version_or_400(shared_db, cv, version: int):
 
 @router.post(
     "/content-lifecycle/content-views/{cv_id}/versions/{version}/export",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), airgap_roles.COLLECTION],
 )
 def export_version_to_media(
     cv_id: str,
@@ -142,6 +143,8 @@ def export_version_to_media(
         plan["commands"].insert(
             0,
             {
+                # Air-gap ISO export plan step: mkdir of the constant _ISO_OUTPUT_DIR.
+                # nosemgrep: sysmanage-direct-sudo -- fixed argv, constant directory
                 "argv": ["sudo", "mkdir", "-p", _ISO_OUTPUT_DIR],
                 "description": _("ensure ISO output dir exists"),
             },
@@ -167,7 +170,7 @@ def export_version_to_media(
 
 @router.get(
     "/content-lifecycle/content-views/{cv_id}/exports",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), airgap_roles.VIEW],
 )
 def list_exports(
     cv_id: str,

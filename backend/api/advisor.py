@@ -52,6 +52,7 @@ from backend.services import advisor_catalog as catalog
 from backend.services import advisor_feed as feed
 from backend.services import advisor_proposals as proposals
 from backend.services import advisor_tick as tick
+from backend.services.dispatch_audit import audit_sent
 
 logger = logging.getLogger(__name__)
 
@@ -351,6 +352,19 @@ def approve_proposal(
             },
         ) from exc
     db.commit()
+    audit_sent(
+        db,
+        current_user,
+        f"Approved advisor proposal {row.rule_key}: queued configuration "
+        f"profile {row.profile_name or ''} for host {row.host_id}",
+        entity_id=str(row.host_id),
+        details={
+            "proposal_id": str(row.id),
+            "rule_key": row.rule_key,
+            "profile_id": str(row.profile_id) if row.profile_id else None,
+            "command_id": str(row.command_id) if row.command_id else None,
+        },
+    )
     return _proposal_out(db, row)
 
 

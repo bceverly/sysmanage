@@ -21,6 +21,8 @@ import { useTranslation } from 'react-i18next';
 import { SysManageHost, DiagnosticReport } from '../../Services/hosts';
 import AbilityTooltip from '../AbilityTooltip';
 import { useHostAbility } from '../../hooks/useHostAbility';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 import {
     formatDate,
     formatTimestamp,
@@ -46,6 +48,8 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
     handleDeleteDiagnostic,
 }) => {
     const { t } = useTranslation();
+    // Deleting a report: View Host Details, as collecting one (the server checks).
+    const canDelete = usePermission(SecurityRoles.VIEW_HOST_DETAILS);
     // ROADMAP 28.16 (G1): gated by the agent's capability report.
     const diagnosticsAbility = useHostAbility(host, 'collect_diagnostics');
     return (
@@ -135,7 +139,7 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
                                                                     {t('hostDetail.collectedAt', 'Collected')}: {formatDate(t, diagnostic.completed_at)}
                                                                 </Typography>
                                                             </Box>
-                                                            <IconButton
+                                                            {canDelete && <IconButton
                                                                 size="small"
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
@@ -150,7 +154,7 @@ const HostDiagnosticsTab: React.FC<HostDiagnosticsTabProps> = ({
                                                                 }}
                                                             >
                                                                 <DeleteIcon />
-                                                            </IconButton>
+                                                            </IconButton>}
                                                         </Box>
                                                         
                                                         {/* System Logs Section */}

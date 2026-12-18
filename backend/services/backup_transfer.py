@@ -53,7 +53,7 @@ RESTORING = "restoring"
 REBOOTING = "rebooting"
 GRANT_HOURS = 6
 REBOOT_HOURS = 2
-_NAME = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+_NAME = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 
 
 class TransferRefused(Exception):

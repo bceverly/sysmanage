@@ -316,6 +316,17 @@ def _release_version(release: str) -> str:
     return match.group(1) if match else ""
 
 
+def _guessed_distro_id(details: Dict[str, Any], release: str) -> Optional[str]:
+    """A distro ID from the distribution name or release string, or None."""
+    distro_id = _id_from_name(str(details.get("distribution") or ""))
+    if distro_id is None and release and not _KERNEL_RELEASE.match(release):
+        distro_id = _id_from_name(_TRAILING_VERSION.sub("", release))
+    if distro_id is None and _KERNEL_RELEASE.match(release or ""):
+        # Arch without os_details: "6.12.1-arch1-1" is all there is.
+        distro_id = "arch" if "-arch" in release.lower() else None
+    return distro_id
+
+
 def _linux(details: Dict[str, Any], release: str) -> Tuple[str, str, str, str]:
     """``(family, distro, version, name)`` for a Linux host."""
     version = str(details.get("distribution_version") or "")
@@ -324,13 +335,7 @@ def _linux(details: Dict[str, Any], release: str) -> Tuple[str, str, str, str]:
         str(details.get("distribution_id_like") or details.get("id_like") or ""),
     )
     if found is None:
-        distro_id = _id_from_name(str(details.get("distribution") or ""))
-        if distro_id is None and release and not _KERNEL_RELEASE.match(release):
-            distro_id = _id_from_name(_TRAILING_VERSION.sub("", release))
-        if distro_id is None and _KERNEL_RELEASE.match(release or ""):
-            # Arch without os_details: "6.12.1-arch1-1" is all there is.
-            distro_id = "arch" if "-arch" in release.lower() else None
-        found = _from_id(distro_id or "", "")
+        found = _from_id(_guessed_distro_id(details, release) or "", "")
     if found is None:
         return UNKNOWN, "linux", version, str(details.get("distribution") or "Linux")
     if not version and not _KERNEL_RELEASE.match(release or ""):

@@ -25,6 +25,10 @@ vi.mock("../../Components/SendTestEmailButton", () => ({
 import { serverSettingsService } from "../../Services/serverSettings";
 import ConfigurationSettings from "../../Components/ConfigurationSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const m = (fn: unknown) => fn as unknown as ReturnType<typeof vi.fn>;
 
 const settings = [
@@ -178,4 +182,15 @@ test("geolocation settings carry the ipapi.co privacy note", async () => {
       expect.objectContaining({ geo_lookup_ipapi_fallback_enabled: true }),
     ),
   );
+});
+
+test("without Manage Server Settings there is no Save and no test email", async () => {
+  role.held = false;
+  try {
+    render(<ConfigurationSettings />);
+    expect(await screen.findByText("Configuration")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

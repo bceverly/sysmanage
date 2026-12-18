@@ -14,6 +14,13 @@ export interface UpdateStatsSummary {
   os_upgrades: number;
 }
 
+/** One host of an update request and the packages chosen on it. */
+export interface UpdateTarget {
+  host_id: string;
+  package_names?: string[];
+  package_managers?: string[];
+}
+
 export interface PackageUpdate {
   id: string;
   host_id: string;
@@ -207,6 +214,14 @@ class UpdatesService {
     }
   }
 
+  /** A selection across hosts as ONE request, each host with its own
+   *  packages: four-eyes counts its hosts (an answer of
+   *  "awaiting_approval" means it waits for a second approver). */
+  async executeUpdateTargets(targets: UpdateTarget[]): Promise<unknown> {
+    const response = await axiosInstance.post('/api/v1/updates/execute', { targets });
+    return response.data;
+  }
+
   async getExecutionLog(hostId: string, limit = 50, offset = 0): Promise<unknown> {
     try {
       const params = new globalThis.URLSearchParams();
@@ -264,6 +279,12 @@ class UpdatesService {
       { to_version: toVersion || null },
     );
     return response.data?.job;
+  }
+
+  /** OS upgrades on many hosts as ONE request (see executeUpdateTargets). */
+  async executeOSUpgradeTargets(targets: UpdateTarget[]): Promise<unknown> {
+    const response = await axiosInstance.post('/api/v1/updates/execute-os-upgrades', { targets });
+    return response.data;
   }
 
   async executeOSUpgrades(hostIds: string[], packageManagers?: string[]): Promise<unknown> {

@@ -87,6 +87,8 @@ PRO_PLUS_BACKUP = {
     # ... and four-eyes restore approval (27.2).
     ("GET", "/api/v1/backups/four-eyes"),
     ("PUT", "/api/v1/backups/four-eyes"),
+    # ... and four-eyes for fleet-wide commands (28.5): its setting.
+    ("PUT", "/api/v1/backups/four-eyes/fleet"),
     ("POST", "/api/v1/backups/restore-requests/{request_id}/approve"),
     ("POST", "/api/v1/backups/restore-requests/{request_id}/reject"),
     ("POST", "/api/v1/backups/restore-requests/{request_id}/withdraw"),

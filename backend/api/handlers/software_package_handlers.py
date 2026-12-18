@@ -10,7 +10,7 @@ Handles software inventory, package updates, available packages, third-party rep
 import logging
 from datetime import datetime, timezone
 
-from sqlalchemy import delete, update
+from sqlalchemy import and_, delete, or_, update
 from sqlalchemy.orm import Session
 
 from backend.api.error_constants import error_host_not_registered
@@ -132,6 +132,99 @@ async def handle_software_update(db: Session, connection, message_data: dict):
         }
 
 
+def _dedupe_package_updates(available_updates):
+    """Deduplicate updates based on (package_name, package_manager).
+
+    Keeps the last occurrence of each unique package.
+    """
+    seen_packages = {}
+    for package_update in available_updates:
+        key = (
+            package_update.get("package_name"),
+            package_update.get("package_manager"),
+        )
+        seen_packages[key] = package_update
+
+    # Convert back to list for processing
+    return list(seen_packages.values())
+
+
+def _package_update_type(package_update: dict) -> str:
+    """Determine update type based on agent flags."""
+    # Map agent data to database model fields
+    is_security = package_update.get("is_security_update", False)
+    is_system = package_update.get("is_system_update", False)
+    if is_security:
+        return "security"
+    if is_system:
+        return "system"
+    return "enhancement"
+
+
+def _add_package_update(db: Session, host_id, package_update: dict, seen) -> None:
+    """Add one reported package update row, skipping one with no new version."""
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    debug_logger.info("Package update keys: %s", list(package_update.keys()))
+
+    # Handle case where new_version is None - skip if no version available
+    new_version = package_update.get("new_version") or package_update.get(
+        "available_version"
+    )
+    debug_logger.info(
+        "Package %s: new_version=%s, available_version=%s, resolved=%s",
+        package_update.get("package_name", "unknown"),
+        package_update.get("new_version"),
+        package_update.get("available_version"),
+        new_version,
+    )
+
+    if not new_version:
+        debug_logger.warning(
+            "Skipping package update %s - no new version available",
+            package_update.get("package_name", "unknown"),
+        )
+        return
+
+    update_type = _package_update_type(package_update)
+
+    # What the manager installs by: winget bundle / WU update / fwupd device
+    bundle_id = next(
+        (package_update.get(k) for k in ("bundle_id", "update_id", "device_id")
+         if package_update.get(k)), None)  # fmt: skip
+
+    package_update_record = PackageUpdate(
+        host_id=host_id,
+        package_name=package_update.get("package_name"),
+        bundle_id=bundle_id,  # Actual package ID for package managers (bundle_id for winget, update_id for Windows Update)
+        current_version=package_update.get("current_version") or "unknown",
+        available_version=new_version,  # Use validated version
+        package_manager=package_update.get("package_manager", "unknown"),
+        update_type=update_type,
+        size_bytes=package_update.get("update_size"),
+        requires_reboot=bool(package_update.get("requires_reboot")),
+        held=bool(package_update.get("held")),  # pinned (26.1)
+        # Required timestamp fields
+        discovered_at=first_seen.keep(seen, package_update, new_version, now),
+        created_at=now,
+        updated_at=now,
+    )
+    try:
+        db.add(package_update_record)
+        debug_logger.info(
+            "Added package update: %s %s -> %s (%s)",
+            package_update.get("package_name"),
+            package_update.get("current_version"),
+            new_version,
+            update_type,
+        )
+    except Exception as e:
+        debug_logger.exception(
+            "Failed to add package update %s: %s",
+            package_update.get("package_name", "unknown"),
+            str(e),
+        )
+
+
 async def handle_package_updates_update(  # NOSONAR
     db: Session, connection, message_data: dict
 ):
@@ -181,17 +274,7 @@ async def handle_package_updates_update(  # NOSONAR
             )
 
         # Deduplicate updates based on (package_name, package_manager)
-        # Keep the last occurrence of each unique package
-        seen_packages = {}
-        for package_update in available_updates:
-            key = (
-                package_update.get("package_name"),
-                package_update.get("package_manager"),
-            )
-            seen_packages[key] = package_update
-
-        # Convert back to list for processing
-        available_updates = list(seen_packages.values())
+        available_updates = _dedupe_package_updates(available_updates)
         debug_logger.info(
             "After deduplication: %d unique package updates",
             len(available_updates),
@@ -199,76 +282,7 @@ async def handle_package_updates_update(  # NOSONAR
 
         classify_syspatch_updates(db, connection.host_id, available_updates)
         for package_update in available_updates:
-            now = datetime.now(timezone.utc).replace(tzinfo=None)
-            debug_logger.info("Package update keys: %s", list(package_update.keys()))
-
-            # Handle case where new_version is None - skip if no version available
-            new_version = package_update.get("new_version") or package_update.get(
-                "available_version"
-            )
-            debug_logger.info(
-                "Package %s: new_version=%s, available_version=%s, resolved=%s",
-                package_update.get("package_name", "unknown"),
-                package_update.get("new_version"),
-                package_update.get("available_version"),
-                new_version,
-            )
-
-            if not new_version:
-                debug_logger.warning(
-                    "Skipping package update %s - no new version available",
-                    package_update.get("package_name", "unknown"),
-                )
-                continue
-
-            # Map agent data to database model fields
-            is_security = package_update.get("is_security_update", False)
-            is_system = package_update.get("is_system_update", False)
-
-            # Determine update type based on agent flags
-            if is_security:
-                update_type = "security"
-            elif is_system:
-                update_type = "system"
-            else:
-                update_type = "enhancement"
-
-            # What the manager installs by: winget bundle / WU update / fwupd device
-            bundle_id = next(
-                (package_update.get(k) for k in ("bundle_id", "update_id", "device_id")
-                 if package_update.get(k)), None)  # fmt: skip
-
-            package_update_record = PackageUpdate(
-                host_id=connection.host_id,
-                package_name=package_update.get("package_name"),
-                bundle_id=bundle_id,  # Actual package ID for package managers (bundle_id for winget, update_id for Windows Update)
-                current_version=package_update.get("current_version") or "unknown",
-                available_version=new_version,  # Use validated version
-                package_manager=package_update.get("package_manager", "unknown"),
-                update_type=update_type,
-                size_bytes=package_update.get("update_size"),
-                requires_reboot=bool(package_update.get("requires_reboot")),
-                held=bool(package_update.get("held")),  # pinned (26.1)
-                # Required timestamp fields
-                discovered_at=first_seen.keep(seen, package_update, new_version, now),
-                created_at=now,
-                updated_at=now,
-            )
-            try:
-                db.add(package_update_record)
-                debug_logger.info(
-                    "Added package update: %s %s -> %s (%s)",
-                    package_update.get("package_name"),
-                    package_update.get("current_version"),
-                    new_version,
-                    update_type,
-                )
-            except Exception as e:
-                debug_logger.exception(
-                    "Failed to add package update %s: %s",
-                    package_update.get("package_name", "unknown"),
-                    str(e),
-                )
+            _add_package_update(db, connection.host_id, package_update, seen)
 
         # updates_updated_at always (a report replayed from the queue is still
         # a report -- it is what tells "nothing pending" from "never checked");
@@ -303,6 +317,43 @@ async def handle_package_updates_update(  # NOSONAR
         }
 
 
+def _collection_scope(db: Session, connection, os_name, os_version):
+    """``(host_id, None)`` for a package collection the reporting host may
+    store, else ``(None, error_response)``."""
+    from backend.api.package_host_selector import (  # noqa: PLC0415
+        host_matches_os,
+    )
+
+    host_id = getattr(connection, "host_id", None)
+    host = db.query(Host).filter(Host.id == host_id).first() if host_id else None
+    if host is None:
+        return None, {
+            "message_type": "error",
+            "error_type": "host_not_registered",
+            "message": error_host_not_registered(),
+            "data": {},
+        }
+    if host_matches_os(host, os_name, os_version):
+        return str(host_id), None
+    error_msg = _(
+        "Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) "
+        "attempted to report packages for %(os_name)s %(os_version)s"
+    ) % {
+        "host_fqdn": host.fqdn,
+        "host_platform": host.platform,
+        "host_platform_release": host.platform_release,
+        "os_name": os_name,
+        "os_version": os_version,
+    }
+    debug_logger.error(error_msg)
+    return None, {
+        "message_type": "error",
+        "error_type": "os_mismatch",
+        "message": error_msg,
+        "data": {},
+    }
+
+
 def handle_package_collection(db: Session, connection, message_data: dict):
     """Handle package collection result from agent."""
     debug_logger.info(
@@ -335,13 +386,26 @@ def handle_package_collection(db: Session, connection, message_data: dict):
                 "status": "no_data",
             }
 
-        # Clear existing packages for this OS/version combination
+        # 28.5: the reporting host's OWN catalog rows only (as the batch path
+        # does), and only for the OS it runs -- deleting by (os_name,
+        # os_version) let one host wipe and replace every host's catalog.
+        host_id, refusal = _collection_scope(db, connection, os_name, os_version)
+        if refusal is not None:
+            return refusal
         debug_logger.info("Clearing existing packages for %s %s", os_name, os_version)
-        delete_stmt = delete(AvailablePackage).where(
-            AvailablePackage.os_name == os_name,
-            AvailablePackage.os_version == os_version,
+        db.execute(
+            delete(AvailablePackage).where(
+                AvailablePackage.package_manager.in_(list(packages.keys())),
+                or_(
+                    AvailablePackage.host_id == host_id,
+                    and_(
+                        AvailablePackage.host_id.is_(None),
+                        AvailablePackage.os_name == os_name,
+                        AvailablePackage.os_version == os_version,
+                    ),
+                ),
+            )
         )
-        db.execute(delete_stmt)
 
         # Process each package manager's packages
         total_inserted = 0
@@ -355,6 +419,7 @@ def handle_package_collection(db: Session, connection, message_data: dict):
             batch_packages = []
             for package in package_list:
                 available_package = AvailablePackage(
+                    host_id=host_id,
                     os_name=os_name,
                     os_version=os_version,
                     package_manager=package_manager,
@@ -813,14 +878,20 @@ async def handle_installation_complete(  # NOSONAR  # awaited by router
         }
 
     try:
+        # 28.5: only a request made of THIS host; another host's is "not found".
         installation_request = (
             db.query(InstallationRequest)
-            .filter(InstallationRequest.id == request_id)
+            .filter(
+                InstallationRequest.id == request_id,
+                InstallationRequest.host_id == getattr(connection, "host_id", None),
+            )
             .first()
         )
         if not installation_request:
             debug_logger.warning(
-                "installation_complete: request %s not found", request_id
+                "installation_complete: request %s not found for host %s",
+                request_id,
+                getattr(connection, "host_id", None),
             )
             return {
                 "message_type": "error",

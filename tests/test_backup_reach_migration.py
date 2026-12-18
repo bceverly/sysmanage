@@ -27,14 +27,16 @@ def test_backup_reach_is_created_idempotently_and_reversibly():
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _has_table(db_path)
         _alembic(["stamp", "q69backupverify"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # already there: no error
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # already there: no error (the columns go in q150nfsdrop)
         assert _has_table(db_path)
         _alembic(["downgrade", "q69backupverify"], db_path)
         assert not _has_table(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _has_table(db_path)
     finally:
         os.unlink(db_path)
@@ -56,13 +58,15 @@ def test_the_nat_columns_are_added_idempotently_and_reversibly():
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert NAT_COLUMNS <= _columns(db_path)
         _alembic(["stamp", "q80hostcertmtls"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # already there: no error
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # already there: no error (the columns go in q150nfsdrop)
         _alembic(["downgrade", "q80hostcertmtls"], db_path)
         assert not NAT_COLUMNS & _columns(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert NAT_COLUMNS <= _columns(db_path)
     finally:
         os.unlink(db_path)
@@ -81,13 +85,15 @@ def test_the_server_preset_column_is_added_idempotently_and_reversibly():
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert "server_preset" in _policy_columns(db_path)
         _alembic(["stamp", "q81reachnat"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # already there: no error
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # already there: no error (the columns go in q150nfsdrop)
         _alembic(["downgrade", "q81reachnat"], db_path)
         assert "server_preset" not in _policy_columns(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert "server_preset" in _policy_columns(db_path)
     finally:
         os.unlink(db_path)

@@ -26,6 +26,8 @@ import {
   restoreMirror,
 } from '../../Services/repositoryMirroring';
 import { formatBytes } from './helpers';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 import { appLocale } from '../../utils/locale';
 
 // ---------------------------------------------------------------------
@@ -48,6 +50,7 @@ const SnapshotsExpandRow: React.FC<SnapshotsExpandRowProps> = ({
   mirror, colSpan, expanded, onRestoreDispatched,
 }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [snapshots, setSnapshots] = useState<MirrorSnapshot[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [restoringId, setRestoringId] = useState<string | null>(null);
@@ -134,7 +137,7 @@ const SnapshotsExpandRow: React.FC<SnapshotsExpandRowProps> = ({
                           <span>
                             <IconButton
                               size="small"
-                              disabled={restoringId === s.id}
+                              disabled={!canManage || restoringId === s.id}
                               onClick={() => handleRestore(s)}
                             >
                               {restoringId === s.id ? (

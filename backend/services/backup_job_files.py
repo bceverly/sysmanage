@@ -50,7 +50,7 @@ CAPTURE, PRUNE = "capture", "prune"
 # A prune queued before the storage host had the current job files: what it
 # ran with is not known, so the next pass prunes again once it has them.
 STALE = "stale"
-_REPO_DIR = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,254}$")
+_REPO_DIR = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,254}\Z")
 
 
 def _storage_can_be_told(storage: Optional[models.Host]) -> bool:

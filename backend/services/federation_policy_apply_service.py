@@ -36,6 +36,7 @@ from typing import Any, Callable, Dict, List
 
 from sqlalchemy.orm import Session
 
+from backend.i18n import N_
 from backend.persistence import models
 from backend.services import federation_inbox_service as inbox_svc
 
@@ -45,6 +46,12 @@ logger = logging.getLogger(__name__)
 # materializes the policy into local tables and may raise on bad input;
 # the worker turns a raise into a recorded apply error.
 _APPLIERS: Dict[str, Callable[[Session, Dict[str, Any]], None]] = {}
+
+
+# Stored in apply_error and translated when it is read (stored_message).
+_APPLY_FAILED = N_(
+    "The policy could not be applied on this site. The server log has the details."
+)
 
 
 class PolicyApplyError(Exception):
@@ -226,9 +233,13 @@ def apply_pending_policies(session: Session, *, limit: int = 100) -> Dict[str, A
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # Roll back this policy's partial writes, then record the
             # error in its own transaction.  Already-committed policies
-            # from earlier in this tick are unaffected.
+            # from earlier in this tick are unaffected.  Our own refusal
+            # (PolicyApplyError) names what is wrong with the definition;
+            # anything else is the database or a library talking, so the
+            # admin sees a fixed message and the detail goes to the log.
             session.rollback()
-            inbox_svc.mark_policy_apply_failed(session, policy_id, error=str(exc))
+            reason = str(exc) if isinstance(exc, PolicyApplyError) else _APPLY_FAILED
+            inbox_svc.mark_policy_apply_failed(session, policy_id, error=reason)
             session.commit()
             summary["failed"] += 1
             logger.warning(

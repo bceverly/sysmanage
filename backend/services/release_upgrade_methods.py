@@ -134,8 +134,8 @@ def version_from_row(text: Optional[str]) -> Optional[str]:
     return match.group(0) if match else None
 
 
-_CODE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
-_VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}$")
+_CODE = re.compile(r"^[a-z][a-z0-9_]{0,39}\Z")
+_VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}\Z")
 _RESULT_STATUSES = ("succeeded", "failed")
 
 

@@ -527,6 +527,7 @@ def enroll_complete(
 # ---------------------------------------------------------------------
 
 
+# nosemgrep: sysmanage-route-without-auth -- MFA step: needs the MFA-pending token
 @router.post("/api/auth/mfa/verify")
 def mfa_verify(
     request: VerifyRequest,
@@ -670,6 +671,7 @@ def _send_email_code(
         )
 
 
+# nosemgrep: sysmanage-route-without-auth -- MFA step: needs the MFA-pending token
 @router.post("/api/auth/mfa/email/request")
 def mfa_email_request(
     request: EmailRequestRequest,

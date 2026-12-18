@@ -29,7 +29,7 @@ from typing import Any, Dict
 REPOSITORIES = "/etc/apk/repositories"
 SAVED_COPY = "/etc/apk/repositories.sysmanage-orig"
 _MARK = "#sysmanage-mirror# "
-_REPO_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
+_REPO_NAME = re.compile(r"^[A-Za-z0-9._-]+\Z")
 
 
 def _repo_of(upstream_url: str) -> str:

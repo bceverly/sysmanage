@@ -158,6 +158,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISPATCHER_SH="${SCRIPT_DIR}/../installer/airgap-bundle/install.sh"
 
 log()  { printf '\033[1;36m[%s]\033[0m %s\n' "$(date +%H:%M:%S)" "$*"; }
+
+# What the ISO carries, one line per item and platform, written to
+# MANIFEST.txt at the ISO's root (ROADMAP 28.35).  Every ID must be an
+# airgap.iso_items id in bundled-components.yaml, and every install-time
+# download listed there names the ID that carries it:
+# tests/test_airgap_iso_manifest.py compares the two both ways.  Usage:
+#   _manifest ID PLATFORM [DETAIL]
+_manifest() {
+  printf '%s\t%s\t%s\n' "$1" "$2" "${3:-}" >> "$STAGING_DIR/MANIFEST.txt"
+}
 warn() { printf '\033[1;33m[WARN]\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m[ERROR]\033[0m %s\n' "$*" >&2; exit 1; }
 
@@ -757,6 +767,57 @@ _openbao_missing() {
   warn "[openbao] $1"
 }
 
+# The SHA-256 installer/openbao/bao-sha256.txt pins for an OpenBAO release
+# file (empty when the pinned file has no line for it, e.g. a custom
+# OPENBAO_VERSION).  A download is refused when it does not match.
+_BAO_PINS="${SCRIPT_DIR}/../installer/openbao/bao-sha256.txt"
+_bao_pinned_sha() {
+  awk -v f="$1" '$2 == f { print $1; exit }' "$_BAO_PINS" 2>/dev/null
+}
+
+# Download an OpenBAO release file to $2 and hold it to its pinned SHA-256.
+_bao_download() {
+  local url="$1" dest="$2" name want got
+  name="$(basename "$url")"
+  curl -fsSL -o "$dest" "$url" || return 1
+  want="$(_bao_pinned_sha "$name")"
+  if [ -z "$want" ]; then
+    warn "[openbao] $name has no pinned SHA-256 (installer/openbao/bao-sha256.txt); not checked"
+    return 0
+  fi
+  got="$(sha256sum "$dest" | cut -d' ' -f1)"
+  if [ "$got" != "$want" ]; then
+    warn "[openbao] $name does not match its pinned SHA-256 -- refused"
+    rm -f "$dest"
+    return 1
+  fi
+}
+
+# One OpenBAO binary: $1 outdir, $2 asset token (Linux_x86_64), $3 ext
+# regex, $4 binary name, $5 subfolder under openbao/ ("" = openbao/ itself).
+_stage_openbao_binary() {
+  local outdir="$1" tok="$2" ext="$3" bin="$4" sub="$5"
+  local url; url=$(_openbao_asset_url "_${tok}\\\\.${ext}\$")
+  if [ -z "$url" ]; then warn "[openbao] no $tok asset found"; return; fi
+  local dir="$outdir/openbao${sub:+/$sub}"
+  mkdir -p "$dir"
+  local tmp; tmp="$(mktemp)"
+  if _bao_download "$url" "$tmp"; then
+    if [ "$ext" = "zip" ]; then
+      (cd "$dir" && unzip -o "$tmp" "$bin" >/dev/null 2>&1) || true
+    else
+      tar -xzf "$tmp" -C "$dir" "$bin" 2>/dev/null || true
+    fi
+    if [ -f "$dir/$bin" ]; then
+      log "[openbao] staged $tok into $(basename "$outdir")/openbao${sub:+/$sub}"
+      _manifest openbao "$(basename "$outdir")" "openbao${sub:+/$sub}/$bin ($tok)"
+    else
+      warn "[openbao] could not extract $bin for $tok"
+    fi
+  fi
+  rm -f "$tmp"
+}
+
 _stage_openbao() {
   local outdir="$1" kind="$2"
   case "$kind" in
@@ -770,40 +831,31 @@ _stage_openbao() {
       local dest="$outdir/${kind}-deps/openbao_amd64.$kind"
       [[ "$kind" == "deb" ]] && dest="$outdir/apt-deps/openbao_amd64.deb"
       [[ "$kind" == "rpm" ]] && dest="$outdir/rpm-deps/openbao_x86_64.rpm"
-      if curl -fsSL -o "$tmp" "$url" && _place_file "$tmp" "$dest"; then
+      if _bao_download "$url" "$tmp" && _place_file "$tmp" "$dest"; then
         log "[openbao] staged .$kind into $(basename "$outdir")/$(basename "$(dirname "$dest")")"
+        _manifest openbao "$(basename "$outdir")" "$(basename "$(dirname "$dest")")/$(basename "$dest")"
       else
         _openbao_missing ".$kind download or copy failed for $(basename "$outdir")"
       fi
       rm -f "$tmp"
       ;;
-    binary-*)
-      local osname="${kind#binary-}" tok ext bin
-      case "$osname" in
-        linux)   tok="Linux_x86_64";   ext="tar\\\\.gz"; bin="bao" ;;
-        freebsd) tok="Freebsd_x86_64"; ext="tar\\\\.gz"; bin="bao" ;;
-        netbsd)  tok="Netbsd_x86_64";  ext="tar\\\\.gz"; bin="bao" ;;
-        openbsd) tok="Openbsd_x86_64"; ext="tar\\\\.gz"; bin="bao" ;;
-        darwin)  tok="Darwin_arm64";   ext="tar\\\\.gz"; bin="bao" ;;
-        windows) tok="Windows_x86_64"; ext="zip";        bin="bao.exe" ;;
-        *) warn "[openbao] unknown binary os: $osname"; return ;;
-      esac
-      local url; url=$(_openbao_asset_url "${tok}\\\\.${ext}\$")
-      if [ -z "$url" ]; then warn "[openbao] no $osname asset found"; return; fi
-      mkdir -p "$outdir/openbao"
-      local tmp; tmp="$(mktemp)"
-      if curl -fsSL -o "$tmp" "$url"; then
-        if [ "$ext" = "zip" ]; then
-          (cd "$outdir/openbao" && unzip -o "$tmp" "$bin" >/dev/null 2>&1) || true
-        else
-          tar -xzf "$tmp" -C "$outdir/openbao" "$bin" 2>/dev/null || true
-        fi
-        [ -f "$outdir/openbao/$bin" ] \
-          && log "[openbao] staged $osname binary into $(basename "$outdir")/openbao" \
-          || warn "[openbao] could not extract $bin for $osname"
-      fi
-      rm -f "$tmp"
-      ;;
+    # Each processor the platform's packages are built for and OpenBAO
+    # publishes (no BSD riscv64 / powerpc64le builds exist upstream): the
+    # first in openbao/, the others in openbao/<processor>/.
+    binary-linux)
+      _stage_openbao_binary "$outdir" Linux_x86_64 "tar\\\\.gz" bao ""
+      _stage_openbao_binary "$outdir" Linux_arm64 "tar\\\\.gz" bao arm64 ;;
+    binary-freebsd|binary-netbsd|binary-openbsd)
+      local os="${kind#binary-}"
+      os="$(printf '%s' "${os:0:1}" | tr a-z A-Z)${os:1}"
+      _stage_openbao_binary "$outdir" "${os}_x86_64" "tar\\\\.gz" bao ""
+      _stage_openbao_binary "$outdir" "${os}_arm64" "tar\\\\.gz" bao arm64 ;;
+    binary-darwin)
+      _stage_openbao_binary "$outdir" Darwin_arm64 "tar\\\\.gz" bao ""
+      _stage_openbao_binary "$outdir" Darwin_x86_64 "tar\\\\.gz" bao x86_64 ;;
+    binary-windows)
+      _stage_openbao_binary "$outdir" Windows_x86_64 zip bao.exe ""
+      _stage_openbao_binary "$outdir" Windows_arm64 zip bao.exe arm64 ;;
     *) warn "[openbao] unknown stage kind: $kind" ;;
   esac
 }
@@ -876,7 +928,7 @@ build_ubuntu_like() {
       if ! apt-get download "$PKG" 2>/dev/null; then
         echo "[$PKG] PPA download failed for ${PPA} -- falling back to GitHub Releases ($REPO)"
         ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                    | jq -r ".assets[] | select(.name | test(\"\\\\.deb$\")) | .browser_download_url" \
+                    | jq -r --arg re "^${PKG}_[0-9][^_]*_(all|amd64)[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                     | head -1)
         [ -n "$ASSET_URL" ] || { echo "no .deb in releases for $REPO" >&2; exit 1; }
         # Save under the same _<version>_<arch>.deb glob pattern that
@@ -884,6 +936,22 @@ build_ubuntu_like() {
         # still match.  The exact version string in the filename does
         # not matter to dpkg-deb invocations below.
         curl -fsSL -o "${PKG}_releases_all.deb" "$ASSET_URL"
+      fi
+
+      # sysmanage-agent-python (ROADMAP 28.35): the generic agent .deb depends
+      # on it where this release has an OpenSSL older than 3.5.  Take it from the
+      # same release when this release needs it (it then installs with the
+      # rest of apt-deps/).
+      MAIN_DEB="$(ls "$PKG"_*.deb "$PKG".deb 2>/dev/null | head -1)"
+      if dpkg-deb -f "$MAIN_DEB" Depends | grep -q sysmanage-agent-python; then
+        SSLV=$(apt-cache show --no-all-versions libssl3t64 libssl3 2>/dev/null | awk "/^Version:/ {print \$2; exit}")
+        if [ -z "$SSLV" ] || dpkg --compare-versions "$SSLV" lt 3.5; then
+          PYURL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+                  | jq -r --arg re "^sysmanage-agent-python_[0-9][^_]*_amd64[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
+                  | head -1)
+          [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
+          curl -fsSL -o apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
+        fi
       fi
 
       # Recursive apt deps (filtered to amd64/all).  Note the
@@ -1013,10 +1081,26 @@ build_debian_like() {
       # is binary-compatible with on Debian for the architectures we
       # ship -- both Debian and Ubuntu use the same glibc family).
       ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                  | jq -r ".assets[] | select(.name | test(\"\\\\.deb$\")) | .browser_download_url" \
+                  | jq -r --arg re "^${PKG}_[0-9][^_]*_(all|amd64)[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no .deb in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.deb" "$ASSET_URL"
+
+      # sysmanage-agent-python (ROADMAP 28.35): the generic agent .deb depends
+      # on it where this release has an OpenSSL older than 3.5.  Take it from the
+      # same release when this release needs it (it then installs with the
+      # rest of apt-deps/).
+      MAIN_DEB="$(ls "$PKG"_*.deb "$PKG".deb 2>/dev/null | head -1)"
+      if dpkg-deb -f "$MAIN_DEB" Depends | grep -q sysmanage-agent-python; then
+        SSLV=$(apt-cache show --no-all-versions libssl3t64 libssl3 2>/dev/null | awk "/^Version:/ {print \$2; exit}")
+        if [ -z "$SSLV" ] || dpkg --compare-versions "$SSLV" lt 3.5; then
+          PYURL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+                  | jq -r --arg re "^sysmanage-agent-python_[0-9][^_]*_amd64[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
+                  | head -1)
+          [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
+          curl -fsSL -o apt-deps/sysmanage-agent-python_amd64.deb "$PYURL"
+        fi
+      fi
 
       # Recursive apt deps via apt-cache (Debian repos are configured
       # by default in the base image).  Same filter+loop pattern as
@@ -1128,7 +1212,7 @@ build_fedora() {
       # the name" (those come from build-opensuse and are NOT cross-
       # compatible).
       ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                  | jq -r ".assets[] | select(.name | test(\"\\\\.rpm$\")) | select(.name | test(\"opensuse|sles|el9\") | not) | .browser_download_url" \
+                  | jq -r --arg re "^${PKG}-[0-9][^/]*[.](noarch|x86_64)[.]rpm$" ".assets[] | select(.name | test(\$re)) | select(.name | test(\"opensuse|sles|el9|azl|src\") | not) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no generic .rpm in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.rpm" "$ASSET_URL"
@@ -1201,11 +1285,11 @@ build_rhel() {
       # back to the generic non-openSUSE RPM for older releases that
       # predate the el9 build.
       ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                  | jq -r ".assets[] | select(.name | test(\"\\\\.el9\\\\..*\\\\.rpm$\")) | .browser_download_url" \
+                  | jq -r --arg re "^${PKG}-[0-9][^/]*[.]el9[.](x86_64|noarch)[.]rpm$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       if [ -z "$ASSET_URL" ]; then
         ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                    | jq -r ".assets[] | select(.name | test(\"\\\\.rpm$\")) | select(.name | test(\"opensuse|sles|el9\") | not) | .browser_download_url" \
+                    | jq -r --arg re "^${PKG}-[0-9][^/]*[.](noarch|x86_64)[.]rpm$" ".assets[] | select(.name | test(\$re)) | select(.name | test(\"opensuse|sles|el9|azl|src\") | not) | .browser_download_url" \
                     | head -1)
       fi
       [ -n "$ASSET_URL" ] || { echo "no el9/generic .rpm in releases for $REPO" >&2; exit 1; }
@@ -1267,7 +1351,7 @@ build_opensuse() {
       # filename contains "opensuse-leap" (build-and-release.yml:1905).
       # tumbleweed/sles have their own variants which we skip here.
       ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
-                  | jq -r ".assets[] | select(.name | test(\"opensuse-leap.*\\\\.rpm$\")) | .browser_download_url" \
+                  | jq -r --arg re "^${PKG}-[0-9][^/]*opensuse-leap[^/]*[.](x86_64|noarch)[.]rpm$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no opensuse-leap .rpm in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.rpm" "$ASSET_URL"
@@ -1488,135 +1572,317 @@ _stage_nginx_windows() {
     return
   fi
   log "[nginx] staged verified nginx-${NGINX_WIN_VERSION}.zip into $(basename "$outdir")"
+  _manifest nginx-windows windows "nginx-${NGINX_WIN_VERSION}.zip"
 }
 
 build_windows() {
   local outdir="$STAGING_DIR/windows"
   mkdir -p "$outdir"
-  log "[windows] fetching .msi from GitHub Releases"
-  # build-windows uploads sysmanage-agent-<ver>-windows-x64.msi and
-  # sysmanage-agent-<ver>-windows-arm64.msi (build-and-release.yml:795).
-  if _fetch_latest_release_asset 'windows-x64.*\.msi' '' "$outdir/${PKG_NAME}-x64.msi"; then
-    log "[windows] got x64 .msi"
+  log "[windows] fetching the MSIs (and the agent's .exe bundles) from GitHub Releases"
+  # sysmanage[-agent]-<ver>-windows-{x64,arm64}.msi; the agent also
+  # publishes sysmanage-agent-<ver>-windows-{x64,arm64}.exe, which carries
+  # the Visual C++ runtime the MSI's Python needs on a host without it.
+  local names n
+  if names=$(_fetch_release_assets "^${PKG_NAME}-[0-9][^/]*-windows-(x64|arm64)[.](msi|exe)\$" '' "$outdir"); then
+    for n in $names; do
+      case "$n" in
+        *.exe) _manifest agent-windows-bundle windows "$n" ;;
+        *)     _manifest release-packages windows "$n" ;;
+      esac
+    done
+    log "[windows] got $(wc -w <<<"$names") installer(s)"
   else
-    warn "[windows] no windows-x64 .msi found in latest release -- skipping"
+    warn "[windows] no Windows installer found in latest release -- skipping"
+    _safe_rmdir "$outdir"
+    return
   fi
-  _fetch_latest_release_asset 'windows-arm64.*\.msi' '' "$outdir/${PKG_NAME}-arm64.msi" || true
-  _stage_openbao "$outdir" binary-windows
-  _stage_nginx_windows "$outdir"
+  if [[ "$PRODUCT" == "server" ]]; then
+    _stage_openbao "$outdir" binary-windows
+    _stage_nginx_windows "$outdir"
+  fi
   # README -- Windows install can't be scripted from POSIX sh; instruct user.
+  local list; list=$(tr '\n' ' ' <<<"$names")
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
-echo "Windows installer (.msi) is GUI-only.  Open ${PKG_NAME}-x64.msi or"
-echo "${PKG_NAME}-arm64.msi from File Explorer to run the install."
+echo "The Windows installers are run from File Explorer on the Windows host:"
+echo "  ${list}"
+echo "For the agent, prefer the .exe: it also installs the Visual C++ runtime."
+echo "For the server, copy openbao/bao.exe (openbao/arm64/bao.exe on ARM) and"
+echo "nginx-*.zip into the install folder (C:/Program Files/SysManage Server), then run"
+echo "create-service.ps1 and install-nginx.ps1 from there again: both use the"
+echo "local copy instead of downloading it."
 EOF
   chmod +x "$outdir/install.sh"
+}
+
+# The agent's pinned Python for macOS (both processors): copied by
+# install.sh to /opt/sysmanage-agent/installer/python/, where the .pkg's
+# install-python-macos.sh looks before it would download (it checks the
+# pinned SHA-256 either way).  Versions come from the agent's own script:
+# the sysmanage-agent checkout beside this one, else the release's tag.
+_stage_agent_macos_python() {
+  local outdir="$1"
+  local script="${SCRIPT_DIR}/../../sysmanage-agent/installer/macos-python/install-python-macos.sh"
+  local text
+  if [[ -f "$script" ]]; then
+    text=$(cat "$script")
+  else
+    local tag; tag=$(curl -fsSL "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" | jq -r .tag_name)
+    text=$(curl -fsSL "https://raw.githubusercontent.com/$(_gh_owner_repo)/${tag}/installer/macos-python/install-python-macos.sh") \
+      || { warn "[macos] the agent's install-python-macos.sh could not be read; no pinned Python on the media"; return; }
+  fi
+  local tag py
+  tag=$(sed -n 's/^PBS_TAG="\([0-9]*\)".*/\1/p' <<<"$text" | head -1)
+  py=$(sed -n 's/^PBS_PYTHON="\([0-9.]*\)".*/\1/p' <<<"$text" | head -1)
+  [[ -n "$tag" && -n "$py" ]] || { warn "[macos] no PBS_TAG / PBS_PYTHON in install-python-macos.sh"; return; }
+  mkdir -p "$outdir/python"
+  local triple archive want got
+  for triple in aarch64-apple-darwin x86_64-apple-darwin; do
+    archive="cpython-${py}+${tag}-${triple}-install_only_stripped.tar.gz"
+    want=$(grep -A1 "TRIPLE=\"$triple\"" <<<"$text" | sed -n 's/.*SHA256="\([0-9a-f]\{64\}\)".*/\1/p' | head -1)
+    if ! curl -fsSL -o "$outdir/python/$archive" \
+        "https://github.com/astral-sh/python-build-standalone/releases/download/${tag}/${archive}"; then
+      warn "[macos] $archive did not download"; rm -f "$outdir/python/$archive"; continue
+    fi
+    got=$(sha256sum "$outdir/python/$archive" | cut -d' ' -f1)
+    if [[ -z "$want" || "$want" != "$got" ]]; then
+      warn "[macos] $archive does not match the SHA-256 the agent pins -- left out"
+      rm -f "$outdir/python/$archive"; continue
+    fi
+    _manifest agent-macos-python macos "$archive"
+  done
 }
 
 build_macos() {
   local outdir="$STAGING_DIR/macos"
   mkdir -p "$outdir"
   log "[macos] fetching .pkg from GitHub Releases"
-  # build-macos uploads sysmanage-agent-<ver>-macos.pkg
-  # (build-and-release.yml:616).  Must specifically match "macos" since
-  # FreeBSD also produces a .pkg but without any platform name.
-  if _fetch_latest_release_asset 'macos.*\.pkg' '' "$outdir/${PKG_NAME}.pkg"; then
+  # build-macos uploads <product>-<ver>-macos.pkg.  Must specifically match
+  # "macos" since the BSDs also produce .pkg files.
+  if _fetch_latest_release_asset "^${PKG_NAME}-[0-9][^/]*macos[^/]*[.]pkg\$" '' "$outdir/${PKG_NAME}.pkg"; then
     log "[macos] got .pkg"
-    _stage_openbao "$outdir" binary-darwin
+    _manifest release-packages macos "${PKG_NAME}.pkg"
   else
     warn "[macos] no macos .pkg found in latest release -- skipping"
+    _safe_rmdir "$outdir"
+    return
+  fi
+  if [[ "$PRODUCT" == "server" ]]; then
+    _stage_openbao "$outdir" binary-darwin
+  else
+    _stage_agent_macos_python "$outdir"
   fi
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
-echo "macOS installer (.pkg) -- run interactively:"
-echo "  sudo installer -pkg ${PKG_NAME}.pkg -target /"
-echo "Or double-click the .pkg from Finder."
+# macOS installer for ${PKG_NAME}: places what the .pkg would otherwise
+# download, then runs the .pkg.
+set -eu
+cd "\$(dirname "\$0")"
+ARCH="\$(uname -m)"
+# OpenBAO (server): the .pkg's postinstall uses /usr/local/bin/bao when it
+# is there instead of downloading it.
+BAO=openbao/bao
+[ "\$ARCH" = x86_64 ] && BAO=openbao/x86_64/bao
+if [ -x "\$BAO" ]; then
+  sudo mkdir -p /usr/local/bin
+  sudo cp "\$BAO" /usr/local/bin/bao && sudo chmod 755 /usr/local/bin/bao
+fi
+# The agent's pinned Python: install-python-macos.sh takes it from here.
+if [ -d python ]; then
+  sudo mkdir -p /opt/sysmanage-agent/installer/python
+  sudo cp python/*.tar.gz /opt/sysmanage-agent/installer/python/
+fi
+exec sudo installer -pkg ${PKG_NAME}.pkg -target /
 EOF
   chmod +x "$outdir/install.sh"
 }
 
-# BSD builders fetch the platform's pre-built installer from GitHub
-# Releases.  Unlike Linux we don't bundle native-package dependencies
-# (BSD pkg(8) on the target will resolve its own deps from its own
-# repos, which IS available even on air-gapped hosts as long as the
-# operator pre-populated /var/db/pkg).  We also don't bundle Python
-# wheels: the BSD .pkg is built with its venv vendored.
+# Every asset of the product's latest release whose name matches $1 (and
+# not $2, "" for none) into directory $3.  An asset with a .sha256 sidecar
+# in the release is kept only when it matches it.  Prints the names kept;
+# returns 1 when none was.
+_fetch_release_assets() {
+  local include="$1" exclude="$2" dir="$3"
+  local repo; repo=$(_gh_owner_repo)
+  local release
+  release=$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest") || return 1
+  mkdir -p "$dir"
+  local name url sum want got kept=0
+  while IFS=$'\t' read -r name url; do
+    [[ -n "$name" ]] || continue
+    curl -fsSL -o "$dir/$name" "$url" || { warn "$name did not download"; rm -f "$dir/$name"; continue; }
+    sum=$(jq -r --arg n "$name.sha256" '.assets[] | select(.name == $n) | .browser_download_url' <<<"$release" | head -1)
+    if [[ -n "$sum" ]]; then
+      want=$(curl -fsSL "$sum" | awk '{print $1; exit}')
+      got=$(sha256sum "$dir/$name" | cut -d' ' -f1)
+      if [[ "$want" != "$got" ]]; then
+        warn "$name does not match its .sha256 in the release -- left out"
+        rm -f "$dir/$name"
+        continue
+      fi
+    fi
+    printf '%s\n' "$name"
+    kept=$((kept + 1))
+  done < <(jq -r --arg inc "$include" --arg exc "${exclude:-^$}" \
+      '.assets[] | select(.name | test($inc)) | select(.name | test($exc) | not) | [.name, .browser_download_url] | @tsv' \
+      <<<"$release")
+  (( kept > 0 ))
+}
+
+# sysmanage-nginx (the server's nginx with OpenSSL 3.5, for post-quantum key
+# exchange where the system's nginx cannot do it): every package of the
+# release for this platform goes in <platform>/sysmanage-nginx/.  It is
+# optional, so install.sh does not install it; the server's postinstall
+# message names it, and the platform's install.sh says where it is.
+# Server only.
+_nginx_pattern() {
+  case "$1" in
+    ubuntu-*|debian-*)          echo '^sysmanage-nginx_[0-9][^_]*_amd64[.]deb$' ;;
+    fedora-*|rhel-*|opensuse-*) echo '^sysmanage-nginx-[0-9][^/]*[.]x86_64[.]rpm$' ;;
+    alpine-*)                   echo '^sysmanage-nginx-[0-9][^/]*-alpine-x86_64[.]apk$' ;;
+    freebsd)                    echo '^sysmanage-nginx-[0-9][^/]*[.]pkg$' ;;
+    netbsd)                     echo '^sysmanage-nginx-[0-9][^/]*[.]tgz$' ;;
+    openbsd)                    echo '^sysmanage-nginx-[0-9][^/]*-openbsd[0-9a-z_-]*[.]tgz$' ;;
+    *)                          echo "" ;;
+  esac
+}
+
+fetch_sysmanage_nginx() {
+  local p="$1"
+  [[ "$PRODUCT" == "server" ]] || return 0
+  local pattern; pattern=$(_nginx_pattern "$p")
+  [[ -n "$pattern" ]] || return 0
+  local dir; dir="$(_platform_dir "$p")/sysmanage-nginx"
+  local names exclude=""
+  [[ "$p" == netbsd ]] && exclude='openbsd'
+  if names=$(_fetch_release_assets "$pattern" "$exclude" "$dir"); then
+    local n
+    for n in $names; do _manifest sysmanage-nginx "$p" "$n"; done
+    log "[$p] sysmanage-nginx: $(wc -w <<<"$names") package(s)"
+  else
+    warn "[$p] sysmanage-nginx: the release has no package for this platform"
+    rm -rf "$dir"
+  fi
+}
+
+# BSD builders fetch the platform's pre-built packages from GitHub Releases:
+# every release and processor the product is built for, into packages/, and
+# install.sh picks the one for the host (uname).  Unlike Linux we don't
+# bundle native-package dependencies: BSD pkg(8) on the target resolves them
+# from its own repository or a local mirror (bundled-components.yaml lists
+# this as a gap).  We also don't bundle Python wheels: the BSD packages are
+# built with their venv vendored.
 
 _write_bsd_installer() {
-  local outdir="$1"
-  local installer_cmd="$2"   # "pkg add" or "pkg_add"
-  cat > "$outdir/install.sh" <<EOF
+  local outdir="$1" os="$2"
+  cat > "$outdir/install.sh" <<BSDINSTALL
 #!/bin/sh
-# Per-platform BSD installer for ${PKG_NAME}.
+# Per-platform BSD installer for ${PKG_NAME}: picks the package built for
+# this release and processor from packages/.
 set -eu
 cd "\$(dirname "\$0")"
-ARTIFACT="\$(ls -1 *.pkg *.tgz 2>/dev/null | head -1)"
-[ -n "\$ARTIFACT" ] || { echo "ERROR: no .pkg/.tgz artifact found" >&2; exit 3; }
+PKG="${PKG_NAME}"
+OS="${os}"
+MAJOR="\$(uname -r | cut -d. -f1)"
+NODOT="\$(uname -r | tr -d .)"
+ARCH="\$(uname -p 2>/dev/null || uname -m)"
+case "\$ARCH" in x86_64) ARCH=amd64 ;; arm64) ARCH=aarch64 ;; esac
+pick() { for f in "\$@"; do [ -f "\$f" ] && { echo "\$f"; return 0; }; done; return 1; }
+ARTIFACT=""
+case "\$OS" in
+  freebsd)
+    if [ "\$ARCH" = amd64 ]; then
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-freebsd\$MAJOR-amd64.pkg packages/\$PKG-[0-9]*-freebsd\$MAJOR.pkg)" || true
+    else
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-freebsd\$MAJOR-\$ARCH.pkg)" || true
+    fi ;;
+  netbsd)
+    if [ "\$ARCH" = amd64 ]; then
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-netbsd\$MAJOR-amd64.tgz packages/\$PKG-[0-9]*-netbsd\$MAJOR.tgz packages/\$PKG-[0-9]*-netbsd.tgz)" || true
+    else
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-netbsd\$MAJOR-\$ARCH.tgz)" || true
+    fi ;;
+  openbsd)
+    if [ "\$ARCH" = amd64 ]; then
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-openbsd\$NODOT-amd64.tgz packages/\$PKG-[0-9]*-openbsd\$NODOT.tgz)" || true
+    else
+      ARTIFACT="\$(pick packages/\$PKG-[0-9]*-openbsd\$NODOT-arm64.tgz packages/\$PKG-[0-9]*-openbsd\$NODOT-\$ARCH.tgz)" || true
+    fi ;;
+esac
+if [ -z "\$ARTIFACT" ]; then
+  echo "ERROR: no \$PKG package for \$OS \$(uname -r) \$ARCH on this media; it has:" >&2
+  ls packages >&2
+  exit 3
+fi
+# FreeBSD riscv64 / powerpc64le have no package repository to bootstrap
+# pkg(8) from; the agent's own pkg build is on the media.
+if [ "\$OS" = freebsd ] && ! pkg -N >/dev/null 2>&1; then
+  TOOL="\$(pick packages/pkg-[0-9]*_freebsd\${MAJOR}_\$ARCH.pkg)" || TOOL=""
+  if [ -n "\$TOOL" ]; then
+    WORK="\$(mktemp -d)"
+    tar -xf "\$TOOL" -C "\$WORK" /usr/local/sbin/pkg-static
+    sudo "\$WORK/usr/local/sbin/pkg-static" add "\$TOOL"
+    rm -rf "\$WORK"
+  fi
+fi
 # OpenBAO ships no BSD package; place the bundled static binary so the
 # package post-install finds it (offline) instead of trying to fetch it.
-if [ -x openbao/bao ]; then
-  sudo install -m 755 openbao/bao /usr/local/bin/bao 2>/dev/null || \
-    { sudo mkdir -p /usr/local/bin && sudo cp openbao/bao /usr/local/bin/bao && sudo chmod 755 /usr/local/bin/bao; }
+BAO=openbao/bao
+[ "\$ARCH" = aarch64 ] && BAO=openbao/arm64/bao
+if [ -x "\$BAO" ]; then
+  sudo mkdir -p /usr/local/bin
+  sudo cp "\$BAO" /usr/local/bin/bao && sudo chmod 755 /usr/local/bin/bao
 fi
-exec sudo ${installer_cmd} -f "./\$ARTIFACT"
-EOF
+if [ -d sysmanage-nginx ]; then
+  echo "sysmanage-nginx (nginx with post-quantum key exchange) is in \$(pwd)/sysmanage-nginx/"
+fi
+echo "Installing \$ARTIFACT"
+if [ "\$OS" = freebsd ]; then
+  exec sudo pkg add -f "./\$ARTIFACT"
+fi
+exec sudo pkg_add -f "./\$ARTIFACT"
+BSDINSTALL
   chmod +x "$outdir/install.sh"
+}
+
+# $1 os, $2 package include regex.
+_build_bsd() {
+  local os="$1" include="$2"
+  local outdir="$STAGING_DIR/$os"
+  mkdir -p "$outdir"
+  log "[$os] fetching every $os package from GitHub Releases"
+  local names
+  if names=$(_fetch_release_assets "$include" 'macos|^sysmanage-nginx' "$outdir/packages"); then
+    local n
+    for n in $names; do
+      case "$n" in
+        pkg-[0-9]*) _manifest freebsd-pkg-tool "$os" "$n" ;;
+        *)          _manifest bsd-packages "$os" "$n" ;;
+      esac
+    done
+    log "[$os] got $(wc -w <<<"$names") package(s)"
+    _write_bsd_installer "$outdir" "$os"
+    _stage_openbao "$outdir" "binary-$os"
+  else
+    warn "[$os] no $os package found in latest release -- skipping"
+    _safe_rmdir "$outdir"
+  fi
 }
 
 build_freebsd() {
-  local outdir="$STAGING_DIR/freebsd"
-  mkdir -p "$outdir"
-  log "[freebsd] fetching .pkg from GitHub Releases"
-  # build-freebsd uploads sysmanage-agent-<ver>.pkg with NO platform
-  # discriminator in the name (build-and-release.yml:950).  macOS also
-  # publishes a .pkg, so the include pattern matches any .pkg and the
-  # exclude pattern rejects the macOS one.
-  if _fetch_latest_release_asset '\.pkg$' 'macos' "$outdir/${PKG_NAME}.pkg"; then
-    log "[freebsd] got .pkg"
-    _write_bsd_installer "$outdir" "pkg add"
-    _stage_openbao "$outdir" binary-freebsd
-  else
-    warn "[freebsd] no non-macOS .pkg found in latest release -- skipping"
-    _safe_rmdir "$outdir"
-  fi
+  # <product>-<ver>-freebsd15.pkg (amd64), ...-freebsd15-<arch>.pkg, and the
+  # agent's own pkg(8) builds pkg-<ver>_freebsd15_<arch>.pkg.
+  _build_bsd freebsd "^(${PKG_NAME}-[0-9][^/]*-freebsd[0-9]+(-[a-z0-9_]+)?|pkg-[0-9][^/]*_freebsd[0-9]+_[a-z0-9_]+)[.]pkg\$"
 }
 
 build_netbsd() {
-  local outdir="$STAGING_DIR/netbsd"
-  mkdir -p "$outdir"
-  log "[netbsd] fetching .tgz from GitHub Releases"
-  # build-netbsd uploads sysmanage-agent-<ver>.tgz with NO platform
-  # discriminator (build-and-release.yml:1148).  OpenBSD also produces
-  # .tgz files (with "openbsd" in the name), so exclude those.
-  if _fetch_latest_release_asset '\.tgz$' 'openbsd' "$outdir/${PKG_NAME}.tgz"; then
-    log "[netbsd] got .tgz"
-    _write_bsd_installer "$outdir" "pkg_add"
-    _stage_openbao "$outdir" binary-netbsd
-  else
-    warn "[netbsd] no non-openbsd .tgz found in latest release -- skipping"
-    _safe_rmdir "$outdir"
-  fi
+  _build_bsd netbsd "^${PKG_NAME}-[0-9][^/]*-netbsd[0-9]*(-[a-z0-9_]+)?[.]tgz\$"
 }
 
 build_openbsd() {
-  local outdir="$STAGING_DIR/openbsd"
-  mkdir -p "$outdir"
-  log "[openbsd] fetching .tgz from GitHub Releases"
-  # OpenBSD ships per-release builds: sysmanage-agent-<ver>-openbsd75.tgz,
-  # ...-openbsd76.tgz, ...-openbsd77.tgz (build-and-release.yml:1667).
-  # We currently grab the first match -- typically the newest by upload
-  # order -- which lands the .tgz matching the latest supported OpenBSD
-  # release.  The bundle dispatcher uses ``uname -r`` to confirm match.
-  if _fetch_latest_release_asset 'openbsd[0-9]+\.tgz$' '' "$outdir/${PKG_NAME}.tgz"; then
-    log "[openbsd] got .tgz"
-    _write_bsd_installer "$outdir" "pkg_add"
-    # Phase 13.1.I: the official prebuilt OpenBAO binary is verified to run on
-    # OpenBSD, so stage it like the other BSDs (air-gapped OpenBSD can't source-build).
-    _stage_openbao "$outdir" binary-openbsd
-  else
-    warn "[openbsd] no openbsd[NN].tgz found in latest release -- skipping"
-    _safe_rmdir "$outdir"
-  fi
+  # Per OpenBSD release (and processor): the official prebuilt OpenBAO
+  # binary runs on OpenBSD, so it is staged like the other BSDs.
+  _build_bsd openbsd "^${PKG_NAME}-[0-9][^/]*-openbsd[0-9]+(-[a-z0-9_]+)?[.]tgz\$"
 }
 
 # ---------------------------------------------------------------------------
@@ -1684,12 +1950,14 @@ fetch_restate() {
     rm -rf "$dir"
   else
     log "[$p] restate: $kept package(s) for air-gapped backups"
+    _manifest restate "$p" "$kept package(s)"
   fi
 }
 
 build_one() {
   local p="$1"
   fetch_restate "$p"
+  fetch_sysmanage_nginx "$p"
   case "$p" in
     ubuntu-*)   build_ubuntu_like "$p" ;;
     debian-*)   build_debian_like "$p" ;;
@@ -1704,7 +1972,32 @@ build_one() {
     openbsd)    build_openbsd ;;
     *) warn "unknown platform key: $p -- skipping" ;;
   esac
+  _is_linux_platform "$p" && _manifest_linux "$p"
+  return 0
 }
+
+# MANIFEST.txt lines for a Linux platform, from what its builder staged.
+_manifest_linux() {
+  local p="$1" dir; dir="$(_platform_dir "$p")"
+  [[ -f "$dir/install.sh" ]] || return 0
+  local f
+  for f in "$dir"/*.deb "$dir"/*.rpm "$dir"/*.apk; do
+    [[ -f "$f" ]] && _manifest release-packages "$p" "$(basename "$f")"
+  done
+  local deps
+  for deps in apt-deps rpm-deps apk-deps; do
+    [[ -d "$dir/$deps" ]] && _manifest os-dependencies "$p" "$deps/ ($(ls "$dir/$deps" | wc -l) files)"
+  done
+  [[ -d "$dir/wheels" ]] && _manifest python-wheels "$p" "wheels/ ($(ls "$dir/wheels" | wc -l) files)"
+  [[ -d "$dir/python" ]] && _manifest server-python "$p" "python/"
+  [[ -f "$dir/apt-deps/sysmanage-agent-python_amd64.deb" ]] \
+    && _manifest agent-python-deb "$p" "apt-deps/sysmanage-agent-python_amd64.deb"
+  return 0
+}
+
+# MANIFEST.txt starts empty for this build (STAGING_DIR may be reused).
+mkdir -p "$STAGING_DIR"
+: > "$STAGING_DIR/MANIFEST.txt"
 
 # Run all platforms (serial or parallel based on $PARALLEL).
 if [[ "$PARALLEL" -le 1 ]]; then
@@ -1796,6 +2089,8 @@ Install on the air-gapped host:
 
 That dispatcher detects the host OS and runs the right platform's
 installer from the appropriate subdirectory.
+
+MANIFEST.txt lists every item on this media (item, platform, file).
 
 Platforms included in this bundle (one subdirectory each):
 

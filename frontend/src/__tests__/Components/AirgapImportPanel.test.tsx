@@ -22,6 +22,16 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t, i18n: { language: "en" } }),
 }));
 
+// Air-gap roles (28.5): every action is shown only with its role.  Held by
+// default here; a test that takes it away puts it back below.
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../Services/usePermission", () => ({
+  usePermission: () => permission.allowed,
+}));
+beforeEach(() => {
+  permission.allowed = true;
+});
+
 vi.mock("../../Services/api", () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
@@ -208,5 +218,25 @@ describe("what an ingest found after it completed (2026-11-24)", () => {
     render(<AirgapImportPanel />);
     await screen.findByText(/Import complete/i);
     expect(screen.queryByText(/Security catalog/i)).toBeNull();
+  });
+});
+
+describe("air-gap roles (28.5)", () => {
+  test("a ready drive offers Import ISO with Manage Air-Gap Repository", async () => {
+    routeGets({ device: "/dev/sr0", ready: true });
+    render(<AirgapImportPanel />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Import ISO/ })).toBeTruthy(),
+    );
+  });
+
+  test("without Manage Air-Gap Repository a ready drive offers no import", async () => {
+    permission.allowed = false;
+    routeGets({ device: "/dev/sr0", ready: true });
+    render(<AirgapImportPanel />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Rescan/ })).toBeTruthy(),
+    );
+    expect(screen.queryByRole("button", { name: /Import ISO/ })).toBeNull();
   });
 });

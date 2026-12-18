@@ -15,3 +15,17 @@ string-based relationships resolve across both modules.
 from sqlalchemy.ext.declarative import declarative_base
 
 TestBase = declarative_base()
+
+
+# The roles migration q154sharedroles adds (role id suffix, name, group id
+# suffix), seeded by conftest.py next to the other 28.5 roles so the test
+# administrator holds them.
+SHARED_STATE_ROLES = (
+    ("b4", "Send Broadcast", "1"),
+    ("b5", "Manage Agent Configuration", "1"),
+    ("b6", "Manage Server Settings", "10"),
+    ("b7", "Manage Repository Mirrors", "2"),
+    ("b8", "Manage Package Profiles", "2"),
+    ("b9", "Manage Report Templates", "6"),
+    ("ba", "Manage Dynamic Secrets", "3"),
+)

@@ -28,6 +28,16 @@ vi.mock("@mui/x-data-grid", () => ({
   ),
 }));
 
+// Air-gap roles (28.5): every action is shown only with its role.  Held by
+// default here; a test that takes it away puts it back below.
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../Services/usePermission", () => ({
+  usePermission: () => permission.allowed,
+}));
+beforeEach(() => {
+  permission.allowed = true;
+});
+
 vi.mock("../../Services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -149,4 +159,17 @@ test("removing a mirror calls the channel's delete endpoint", async () => {
   expect(m(axiosInstance.get)).toHaveBeenCalledWith(
     "/api/v1/airgap/agent-mirrors",
   );
+});
+
+test("without Manage Air-Gap Repository nothing can be added or removed", async () => {
+  permission.allowed = false;
+  m(axiosInstance.get).mockResolvedValue({
+    data: { mirrors: [ROW], available_channels: CHANNELS },
+  });
+  const { container } = render(<AgentMirrorsSettings />);
+  await waitFor(() =>
+    expect(screen.getByText("copr:https://mirror.corp/rpm")).toBeTruthy(),
+  );
+  expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+  expect(container.querySelector('[role="combobox"]')).toBeNull();
 });

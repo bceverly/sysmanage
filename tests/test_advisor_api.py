@@ -348,6 +348,12 @@ class TestProposals:
         assert response.json()["status"] == "approved"
         assert response.json()["command_id"] == "cmd-1"
         applied.assert_called_once()
+        # 28.2: an approval queues a profile as root and wrote no audit entry.
+        with db_factory() as db:
+            audits = db.query(models.AuditLog).all()
+            assert len(audits) == 1
+            assert audits[0].action_type == "EXECUTE"
+            assert audits[0].details["proposal_id"] == str(row.id)
 
     def test_a_failed_approval_is_recorded_and_explained(self, client, db_factory):
         host = _host(db_factory)

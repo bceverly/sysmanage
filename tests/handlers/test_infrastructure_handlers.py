@@ -113,47 +113,38 @@ class TestScriptExecutionResult:
         db.add.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_missing_hostname_when_no_connection_host_id(self):
+    async def test_unidentified_connection_is_refused(self):
+        """28.5: no connection host means no host -- never the body's name."""
         db = MagicMock()
-        # No execution_uuid → skip duplicate check; no hostname → branch.
         connection = _connection(host_id=None, hostname=None)
-        # query for ScriptExecutionLog returns None (no dup) and no host found.
-        # We'll bypass duplicate-check by not setting execution_uuid.
         result = await handle_script_execution_result(
             db,
             connection,
-            {
-                "execution_id": "exec-1",
-                # no execution_uuid, no hostname → missing_hostname error
-            },
+            {"execution_id": "exec-1", "hostname": "someone-else.example"},
         )
-        assert result["error_type"] == "missing_hostname"
+        assert result["error_type"] == "host_not_registered"
+        db.add.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_host_not_found_by_hostname(self):
+    async def test_connection_host_not_on_record_is_refused(self):
         db = MagicMock()
-        connection = _connection(host_id=None)
-        # Two queries: ScriptExecutionLog (no row), Host by ilike (no row).
-        # Set up the chained mocks. db.query returns the same MagicMock so any
-        # follow-up filter().first() must resolve to None for both.
+        connection = _connection(host_id="gone")
         db.query.return_value.filter.return_value.first.return_value = None
 
         result = await handle_script_execution_result(
             db,
             connection,
-            {
-                "execution_id": "exec-1",
-                "hostname": "missing.example",
-            },
+            {"execution_id": "exec-1", "hostname": "missing.example"},
         )
-        assert result["error_type"] == "host_not_found"
+        assert result["error_type"] == "host_not_registered"
+        db.add.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_updates_existing_execution_log_on_success(self):
         db = MagicMock()
         connection = _connection(host_id="h-1")
         host = MagicMock(id="h-1", fqdn="h.example")
-        execution_log = MagicMock(started_at=None)
+        execution_log = MagicMock(started_at=None, host_id="h-1")  # its own (28.5)
 
         # query call sequence:
         #  1. ScriptExecutionLog dup check by execution_id → first() depends on
@@ -263,7 +254,7 @@ class TestScriptExecutionResult:
         db.query.side_effect = RuntimeError("db down")
         result = await handle_script_execution_result(
             db,
-            _connection(host_id=None),
+            _connection(host_id="h-1"),
             {"execution_id": "exec-1", "hostname": "h"},
         )
         assert result["error_type"] == "operation_failed"

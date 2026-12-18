@@ -52,6 +52,10 @@ import axiosInstance from "../../Services/api";
 import * as svc from "../../Services/repositoryMirroring";
 import RepositoryMirroringSettings from "../../Components/RepositoryMirroringSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const m = (fn: unknown) => fn as unknown as ReturnType<typeof vi.fn>;
 
 const HOST = {
@@ -221,4 +225,15 @@ test("expanding a mirror row loads its snapshots", async () => {
   fireEvent.click(screen.getByRole("button", { name: /Show snapshots/ }));
 
   await waitFor(() => expect(svc.listSnapshots).toHaveBeenCalledWith("mir1"));
+});
+
+test("without Manage Repository Mirrors there is no Add Mirror", async () => {
+  role.held = false;
+  try {
+    render(<RepositoryMirroringSettings />);
+    expect(await screen.findByText("ubuntu-noble")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add Mirror/ })).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

@@ -25,7 +25,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.api import content_lifecycle, content_lifecycle_diff
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.models import content_lifecycle as clm
@@ -88,6 +88,11 @@ def env():
 
     app.dependency_overrides[get_shared_db] = _shared
     app.dependency_overrides[get_tenant_db] = _tenant
+
+    # The user holds every role (the role checks: test_content_lifecycle_roles).
+    app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
+        id="test-user", has_role=lambda _role: True
+    )
 
     async def _bypass_auth(self, request: Request):
         return "test-user"

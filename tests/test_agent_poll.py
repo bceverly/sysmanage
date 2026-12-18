@@ -350,3 +350,43 @@ def test_a_poll_records_the_address_it_came_from(client, bootstrap, valid_token)
         assert host.public_ip == "8.8.4.4"
     finally:
         session.close()
+
+
+def test_a_poll_over_the_hosts_inbound_limits_is_answered_429(
+    client, valid_token, monkeypatch
+):
+    """28.5: a polling host past its limits gets 429 + Retry-After and nothing
+    it sent is enqueued (the agent keeps its messages and sends them again)."""
+    monkeypatch.setattr(
+        agent_poll.inbound_throttle, "limits", lambda: (1.0, 3.0, 1e9, 1e9)
+    )
+    agent_poll.inbound_throttle._POLLING.pop(
+        HOST, None
+    )  # pylint: disable=protected-access
+    messages = [{"message_type": "heartbeat", "data": {}}] * 2
+    try:
+        with patch.object(
+            agent_poll.server_queue_manager, "enqueue_message"
+        ) as enqueue, patch.object(
+            agent_poll.server_queue_manager,
+            "dequeue_messages_for_host",
+            return_value=[],
+        ):
+            first = client.post(
+                "/api/agent/poll",
+                json={"host_id": HOST, "messages": messages},
+                headers=_auth(valid_token),
+            )
+            second = client.post(
+                "/api/agent/poll",
+                json={"host_id": HOST, "messages": messages},
+                headers=_auth(valid_token),
+            )
+    finally:
+        agent_poll.inbound_throttle._POLLING.pop(
+            HOST, None
+        )  # pylint: disable=protected-access
+    assert first.status_code == 200
+    assert second.status_code == 429
+    assert int(second.headers["Retry-After"]) >= 1
+    assert enqueue.call_count == 2

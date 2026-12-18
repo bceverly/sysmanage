@@ -21,6 +21,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.api import content_lifecycle_roles as clm_roles
 from backend.api.content_lifecycle import (
     _check_clm_module,
     _get_cv_or_404,
@@ -31,6 +32,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.models.content_lifecycle import CVV_PUBLISHED
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +61,15 @@ def _prev_published(shared_db: Session, cv, version: int):
     )
 
 
+# The role is named here, not through clm_roles.READ, so the command inventory's
+# sender scan (scripts/check_login_only_routes.py) sees it: this route queues a
+# read-only plan on the serving host.
 @router.post(
     "/content-lifecycle/content-views/{cv_id}/versions/{version}/diff",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        clm_roles.content_lifecycle_role(SecurityRoles.VIEW_CONTENT_LIFECYCLE),
+    ],
 )
 def compute_version_diff(
     cv_id: str,
@@ -103,7 +111,7 @@ def compute_version_diff(
 
 @router.get(
     "/content-lifecycle/content-views/{cv_id}/versions/{version}/diff",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def get_version_diff(
     cv_id: str,

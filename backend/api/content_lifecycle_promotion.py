@@ -26,11 +26,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api import content_lifecycle_roles as clm_roles
 from backend.api.content_lifecycle import (
     _check_clm_module,
     _get_cv_or_404,
     _get_env_or_404,
     _host_fqdn,
+    _require_role,
     _resolve_cv_serving_host,
 )
 from backend.api.engine_errors import engine_errors
@@ -45,6 +47,7 @@ from backend.persistence.models.content_lifecycle import (
     PROMOTION_ROLLBACK,
 )
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services.content_lifecycle_result_handlers import dispatch_env_symlink
 
 logger = logging.getLogger(__name__)
@@ -219,7 +222,7 @@ def _binding_lane_entry(env, binding, versions: dict) -> dict:
 
 @router.get(
     "/content-lifecycle/content-views/{cv_id}/bindings",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def list_content_view_bindings(
     cv_id: str,
@@ -261,6 +264,12 @@ def promote_content_view(
     """Promote the version currently in ``from_environment`` into
     ``to_environment`` (forward-only along the path). Pure binding rebind -- no
     bytes move -- plus an audit row."""
+    # Releases content to every host bound to the target environment.
+    _require_role(
+        current_user,
+        SecurityRoles.APPLY_SOFTWARE_UPDATE,
+        _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+    )
     _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
     from_env = _get_env_or_404(shared_db, body.from_environment_id)
@@ -316,6 +325,12 @@ def rollback_environment(
     """Roll an environment back to the version bound before its current one. The
     prior version's bytes are retained (pinned), so this is instant; the swap is
     reversible (the version rolled off becomes the new rollback target)."""
+    # Releases content to every host bound to the environment, as promote.
+    _require_role(
+        current_user,
+        SecurityRoles.APPLY_SOFTWARE_UPDATE,
+        _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+    )
     _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
     env = _get_env_or_404(shared_db, body.environment_id)
@@ -359,7 +374,7 @@ def rollback_environment(
 
 @router.get(
     "/content-lifecycle/content-views/{cv_id}/audit",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def list_content_view_audit(
     cv_id: str,
@@ -486,6 +501,12 @@ def enable_content_serving(
     """Provision HTTP serving (nginx) on the mirror host backing this CV, so its
     content-view versions (``/content-views/``) and raw mirrors (``/mirror/``)
     are reachable over LAN HTTP -- the URLs clients repoint at."""
+    # Installs and configures nginx on the mirror host.
+    _require_role(
+        current_user,
+        SecurityRoles.ADD_PACKAGE,
+        _("Permission denied: ADD_PACKAGE role required"),
+    )
     engine = _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
     host_id, mirror_root, mirrors = _resolve_cv_serving_host(cv, shared_db, tenant_db)
@@ -536,6 +557,12 @@ def repoint_host_to_environment(
     """Point a host's package manager at a content view's environment URL, so it
     installs the promoted, filtered content served at that env instead of the raw
     upstream.  Reuses the repository-mirroring apply-default-mirror builders."""
+    # Rewrites the host's package sources.
+    _require_role(
+        current_user,
+        SecurityRoles.ADD_THIRD_PARTY_REPOSITORY,
+        _("Permission denied: ADD_THIRD_PARTY_REPOSITORY role required"),
+    )
     clm_engine = _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
     env = _get_env_or_404(shared_db, body.environment_id)
@@ -570,6 +597,12 @@ def repoint_host_snaps(
     """Install a content view's served snaps on a consuming host (Phase 17.1):
     pull the environment's ``/snaps`` bundle, ``snap ack`` the assertions, and
     install offline.  No snap-store-proxy service required (the Slice-0 model)."""
+    # Installs snaps on the host.
+    _require_role(
+        current_user,
+        SecurityRoles.ADD_PACKAGE,
+        _("Permission denied: ADD_PACKAGE role required"),
+    )
     clm_engine = _check_clm_module()
     snap_engine = module_loader.get_module("snap_proxy_engine")
     if snap_engine is None:
@@ -623,6 +656,12 @@ def repoint_host_images(
     (Phase 17.2): pull the environment's ``/images`` OCI layouts and
     ``skopeo copy`` them into local container storage offline.  No live registry
     required (the Slice-0 model)."""
+    # Loads container images onto the host.
+    _require_role(
+        current_user,
+        SecurityRoles.ADD_PACKAGE,
+        _("Permission denied: ADD_PACKAGE role required"),
+    )
     clm_engine = _check_clm_module()
     oci_engine = module_loader.get_module("oci_proxy_engine")
     if oci_engine is None:

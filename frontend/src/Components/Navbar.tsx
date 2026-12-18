@@ -113,6 +113,8 @@ const PATH_PERMISSION = new Map<string, string>([
   ['/hardware-health', 'View Host Details'],
   ['/backups', 'View Host Details'],
   ['/reports/audit-log', 'View Audit Log'],
+  ['/airgap/repositories', 'View Air-Gap'],
+  ['/airgap/collections', 'View Air-Gap'],
 ]);
 
 interface NavLeaf {

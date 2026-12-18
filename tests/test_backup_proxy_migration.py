@@ -33,18 +33,24 @@ def test_the_columns_come_and_go_idempotently():
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _TARGET <= set(_columns(db_path, "backup_target"))
         assert _POLICY <= set(_columns(db_path, "backup_policy"))
         # transport: NOT NULL, every target until now on NFS.
         transport = _columns(db_path, "backup_target")["transport"]
         assert transport[3] == 1 and "nfs" in str(transport[4])
         _alembic(["stamp", "q83escrowkeyref"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # already there: nothing to do
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets  # already there: nothing to do
         _alembic(["downgrade", "q83escrowkeyref"], db_path)
         assert not _TARGET & set(_columns(db_path, "backup_target"))
         assert not _POLICY & set(_columns(db_path, "backup_policy"))
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _TARGET <= set(_columns(db_path, "backup_target"))
     finally:
         os.unlink(db_path)

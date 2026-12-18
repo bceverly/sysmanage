@@ -41,10 +41,10 @@ OK, PARTIAL, FAILED, INTERRUPTED = "ok", "partial", "failed", "interrupted"
 PENDING = (QUEUED, RUNNING)
 CHECK, UPLOAD, RESTORE = "check", "upload", "restore"
 STORAGE_CLASSES = ("DEEP_ARCHIVE", "GLACIER", "GLACIER_IR", "STANDARD_IA", "STANDARD")
-_BUCKET = re.compile(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
-_REGION = re.compile(r"^[a-z0-9-]{1,32}$")
-_PREFIX = re.compile(r"^[A-Za-z0-9_.()!*'/-]{0,200}$")
-_ACCESS_KEY = re.compile(r"^[A-Z0-9]{16,128}$")
+_BUCKET = re.compile(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]\Z")
+_REGION = re.compile(r"^[a-z0-9-]{1,32}\Z")
+_PREFIX = re.compile(r"^[A-Za-z0-9_.()!*'/-]{0,200}\Z")
+_ACCESS_KEY = re.compile(r"^[A-Z0-9]{16,128}\Z")
 
 
 class OffsiteRefused(Exception):

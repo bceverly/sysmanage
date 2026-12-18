@@ -18,6 +18,16 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
 });
 
+// Air-gap roles (28.5): every action is shown only with its role.  Held by
+// default here; a test that takes it away puts it back below.
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../Services/usePermission", () => ({
+  usePermission: () => permission.allowed,
+}));
+beforeEach(() => {
+  permission.allowed = true;
+});
+
 vi.mock("../../Services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -158,4 +168,28 @@ test("ImportDeviceCard lists drives and persists a selection", async () => {
       "/api/v1/airgap/block-devices",
     ),
   );
+});
+
+test("without Manage Air-Gap Repository trusted keys are read-only", async () => {
+  permission.allowed = false;
+  render(<TrustedCollectorsCard />);
+  expect(await screen.findByText("collector-a")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Import Key/ })).toBeNull();
+  expect(screen.queryByLabelText(/Collector name/)).toBeNull();
+  const deleteBtn = screen
+    .queryAllByRole("button")
+    .find((b) => b.querySelector('[data-testid="DeleteIcon"]'));
+  expect(deleteBtn).toBeUndefined();
+});
+
+test("without Manage Air-Gap Repository the import drive cannot be changed", async () => {
+  permission.allowed = false;
+  const { container } = render(<ImportDeviceCard />);
+  await waitFor(() =>
+    expect(m(axiosInstance.get)).toHaveBeenCalledWith(
+      expect.stringContaining("block-devices"),
+    ),
+  );
+  const select = container.querySelector('[role="combobox"]');
+  expect(select?.getAttribute("aria-disabled")).toBe("true");
 });

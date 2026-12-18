@@ -532,7 +532,7 @@ class TestVaultServiceTestConnection:
             result = service.test_connection()
 
         assert result["status"] == "error"
-        assert "Connection failed" in result["error"]
+        assert "Connection failed" not in result["error"]
 
     @patch("backend.services.vault_service.config")
     def test_connection_unexpected_error(self, mock_config):
@@ -549,7 +549,7 @@ class TestVaultServiceTestConnection:
             result = service.test_connection()
 
         assert result["status"] == "error"
-        assert "Unexpected" in result["error"]
+        assert result["error"].startswith("Could not reach the secrets store")
 
 
 class TestVaultServiceSupportLease:

@@ -138,8 +138,9 @@ def _lab(session):
 
 
 def _body(s, **over):
+    # The lab's snapshot is not signed: acknowledged, as a restore must.
     fields = {"snapshot": s.snapshot, "hypervisor_host_id": str(s.kvm.id),
-              "name": "web01-copy"}  # fmt: skip
+              "name": "web01-copy", "acknowledge_unsigned": True}  # fmt: skip
     fields.update(over)
     return clone_api.CloneBody(**fields)
 
@@ -198,6 +199,29 @@ async def test_what_cannot_be_cloned_is_refused_before_anything_is_sent(
     nobody = _person("eve@example.com", SecurityRoles.RESTORE_FILES)
     assert await _status(lambda: clone_api.clone_host(str(s.host.id), _body(s),
                                                       session, nobody)) == 403  # fmt: skip
+
+
+@pytest.mark.asyncio
+async def test_an_unsigned_snapshot_needs_an_acknowledgment(session, sent, eng):
+    """28.2 review: a clone took a snapshot that is not signed without asking,
+    where a restore and a restore onto another host refuse it unless told."""
+    s = _lab(session)
+    assert await _status(lambda: clone_api.clone_host(
+        str(s.host.id), _body(s, acknowledge_unsigned=False), session, ALICE)) == 409  # fmt: skip
+    assert _clones(sent) == []
+    clone_api.clone_host(str(s.host.id), _body(s), session, ALICE)
+    assert len(_clones(sent)) == 1
+
+
+def test_a_signed_snapshot_needs_no_acknowledgment(session, sent, eng):
+    s = _lab(session)
+    row = session.query(models.BackupSnapshot).filter_by(name=s.snapshot).one()
+    row.signed = True
+    session.commit()
+    clone_api.clone_host(
+        str(s.host.id), _body(s, acknowledge_unsigned=False), session, ALICE
+    )
+    assert len(_clones(sent)) == 1
 
 
 @pytest.mark.asyncio

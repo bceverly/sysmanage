@@ -8,8 +8,9 @@ This module houses the API routes for antivirus status management in SysManage.
 
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, validator
@@ -27,6 +28,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import av_auto_deploy, av_plan_builder, av_swap
+from backend.services import fleet_four_eyes
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import CommandType, Message, MessageType
@@ -146,8 +148,166 @@ class AntivirusDeployResponse(BaseModel):
     message: str
 
 
-@router.post("/deploy", response_model=AntivirusDeployResponse)
-def deploy_antivirus(  # NOSONAR
+@dataclass
+class _AvDeployRun:
+    """State shared by every host in one deploy_antivirus request."""
+
+    session: Any
+    audit_session: Any
+    current_user: Any
+    deploy_request: AntivirusDeployRequest
+    hosts_by_id: dict
+    defaults_by_os: dict
+    invalid_ids: list
+
+
+def _av_failure(host_id_str: str, hostname: str, reason: str) -> dict:
+    """One failed_hosts entry."""
+    return {"host_id": host_id_str, "hostname": hostname, "reason": reason}
+
+
+def _split_host_ids(host_ids: List[str]):
+    """Split request host ids into parsed UUIDs and the ids that do not parse."""
+    valid_uuids = []
+    invalid_ids = []
+    for hid in host_ids:
+        try:
+            valid_uuids.append(uuid.UUID(hid))
+        except ValueError:
+            invalid_ids.append(hid)
+    return valid_uuids, invalid_ids
+
+
+def _deploy_after_swap(run: _AvDeployRun, host, host_id, host_id_str, package):
+    """Ask a low-memory host for swap first; failure entry or None when queued."""
+    swap = _swap_first(run.session, host, package)
+    if swap is None:
+        return _av_failure(host_id_str, host.fqdn, _low_memory_reason(host, package))
+    # Swap first; the deploy follows the moment it is made.
+    AuditService.log(
+        db=run.audit_session, user_id=run.current_user.id,
+        username=run.current_user.userid, action_type=ActionType.EXECUTE,
+        entity_type=EntityType.HOST, entity_id=str(host_id),
+        entity_name=host.fqdn,
+        description=f"Requested antivirus deployment for host {host.fqdn} "
+        f"after adding {swap} MB of swap",
+        result=Result.SUCCESS,
+        details={"antivirus_package": package, "swap_mb": swap},
+    )  # fmt: skip
+    return None
+
+
+def _queue_av_deploy(run: _AvDeployRun, host, host_id, host_id_str, package) -> None:
+    """Queue the deploy plan for one host and audit it."""
+    session = run.session
+    # Build a declarative deploy plan; agent runs it via
+    # apply_deployment_plan.
+    deploy_plan = av_plan_builder.build_deploy_plan(
+        _host_info_for_av_planner(host),
+        package,
+    )
+    command_message = Message(
+        message_type=MessageType.COMMAND,
+        data={
+            "command_type": CommandType.APPLY_DEPLOYMENT_PLAN,
+            "parameters": {"plan": deploy_plan},
+        },
+    )
+
+    # Send command to agent via WebSocket/queue
+    queue_ops.enqueue_message(
+        message_type="command",
+        message_data=command_message.to_dict(),
+        direction=QueueDirection.OUTBOUND,
+        host_id=str(host_id),
+        db=session,
+    )
+    # An operator deployed it: automatic management may resume.
+    av_auto_deploy.operator_opt_in(session, host_id)
+
+    # Audit log the antivirus deployment (main engine)
+    AuditService.log(
+        db=run.audit_session,
+        user_id=run.current_user.id,
+        username=run.current_user.userid,
+        action_type=ActionType.EXECUTE,
+        entity_type=EntityType.HOST,
+        entity_id=str(host_id),
+        entity_name=host.fqdn,
+        description=f"Requested antivirus deployment for host {host.fqdn}",
+        result=Result.SUCCESS,
+        details={"antivirus_package": package},
+    )
+
+    logger.info(
+        "Antivirus deployment initiated for host %s (%s) with package %s",
+        host.fqdn,
+        sanitize_log(host_id_str),
+        package,
+    )
+
+
+def _deploy_to_host(run: _AvDeployRun, host_id_str: str) -> Optional[dict]:
+    """Deploy antivirus to one host: a failed_hosts entry, or None on success."""
+    if host_id_str in run.invalid_ids:
+        return _av_failure(host_id_str, "Unknown", _("Invalid host ID format"))
+
+    host_id = uuid.UUID(host_id_str)
+    host = run.hosts_by_id.get(host_id)
+    if not host:
+        return _av_failure(host_id_str, "Unknown", _("Host not found"))
+
+    # The shared OS resolver's name: "Ubuntu", "RHEL", "OpenBSD".
+    os_name = av_auto_deploy.os_name_for_defaults(host)
+    if not os_name:
+        return _av_failure(
+            host_id_str, host.fqdn, _("Unable to determine host operating system")
+        )
+
+    # Lookup antivirus default in the prefetched dict (built
+    # in deploy_antivirus): most specific name first,
+    # then the family's, then the platform's (28.16 G4).
+    antivirus_default = av_auto_deploy.default_package(host, run.defaults_by_os)
+
+    if not antivirus_default or not antivirus_default.antivirus_package:
+        return _av_failure(
+            host_id_str,
+            host.fqdn,
+            _("No antivirus default configured for OS: %s") % os_name,
+        )
+
+    package = antivirus_default.antivirus_package
+    # A resident scanner on a host too small for it takes the
+    # whole machine down; the operator must ask for it explicitly.
+    shortfall = av_auto_deploy.memory_shortfall(host, package)
+    if shortfall and not run.deploy_request.allow_low_memory:
+        return _deploy_after_swap(run, host, host_id, host_id_str, package)
+
+    _queue_av_deploy(run, host, host_id, host_id_str, package)
+    return None
+
+
+def _deploy_message(success_count: int, total_count: int) -> str:
+    """The response message for a deploy request."""
+    if success_count == total_count:
+        return _("Antivirus deployment initiated for all %d hosts") % success_count
+    if success_count > 0:
+        return _(
+            "Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
+        ) % {
+            "success_count": success_count,
+            "total_count": total_count,
+        }
+    return _("Antivirus deployment failed for all hosts")
+
+
+@router.post(
+    "/deploy",
+    # More hosts than the four-eyes threshold answer that the deployment
+    # waits for a second approver (28.5).
+    response_model=Union[AntivirusDeployResponse, Dict[str, Any]],
+)
+def deploy_antivirus(
     deploy_request: AntivirusDeployRequest,
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
@@ -161,6 +321,16 @@ def deploy_antivirus(  # NOSONAR
             status_code=403,
             detail=_("Permission denied: DEPLOY_ANTIVIRUS role required"),
         )
+    held = fleet_four_eyes.hold(
+        db_session,
+        current_user,
+        kind=fleet_four_eyes.ANTIVIRUS,
+        host_ids=deploy_request.host_ids,
+        request=deploy_request.model_dump(),
+        name=None,
+    )
+    if held is not None:
+        return held
     session_local = sessionmaker(
         autocommit=False, autoflush=False, bind=persistence_db.get_engine()
     )
@@ -179,13 +349,7 @@ def deploy_antivirus(  # NOSONAR
         # audit).  AntivirusDefault is a tiny lookup table -- load all
         # rows; many hosts share an OS so per-host lookups duplicate
         # work.
-        valid_uuids = []
-        invalid_ids = []
-        for hid in deploy_request.host_ids:
-            try:
-                valid_uuids.append(uuid.UUID(hid))
-            except ValueError:
-                invalid_ids.append(hid)
+        valid_uuids, invalid_ids = _split_host_ids(deploy_request.host_ids)
         hosts_by_id = {
             h.id: h
             for h in (
@@ -197,167 +361,54 @@ def deploy_antivirus(  # NOSONAR
         defaults_by_os = {
             d.os_name: d for d in session.query(models.AntivirusDefault).all()
         }
+        run = _AvDeployRun(
+            session=session,
+            audit_session=audit_session,
+            current_user=current_user,
+            deploy_request=deploy_request,
+            hosts_by_id=hosts_by_id,
+            defaults_by_os=defaults_by_os,
+            invalid_ids=invalid_ids,
+        )
 
         for host_id_str in deploy_request.host_ids:
             try:
-                if host_id_str in invalid_ids:
-                    failed_hosts.append(
-                        {
-                            "host_id": host_id_str,
-                            "hostname": "Unknown",
-                            "reason": _("Invalid host ID format"),
-                        }
-                    )
-                    continue
-
-                host_id = uuid.UUID(host_id_str)
-                host = hosts_by_id.get(host_id)
-                if not host:
-                    failed_hosts.append(
-                        {
-                            "host_id": host_id_str,
-                            "hostname": "Unknown",
-                            "reason": _("Host not found"),
-                        }
-                    )
-                    continue
-
-                # The shared OS resolver's name: "Ubuntu", "RHEL", "OpenBSD".
-                os_name = av_auto_deploy.os_name_for_defaults(host)
-                if not os_name:
-                    failed_hosts.append(
-                        {
-                            "host_id": host_id_str,
-                            "hostname": host.fqdn,
-                            "reason": _("Unable to determine host operating system"),
-                        }
-                    )
-                    continue
-
-                # Lookup antivirus default in the prefetched dict (built
-                # at the top of this with-block): most specific name first,
-                # then the family's, then the platform's (28.16 G4).
-                antivirus_default = av_auto_deploy.default_package(host, defaults_by_os)
-
-                if not antivirus_default or not antivirus_default.antivirus_package:
-                    failed_hosts.append(
-                        {
-                            "host_id": host_id_str,
-                            "hostname": host.fqdn,
-                            "reason": _("No antivirus default configured for OS: %s")
-                            % os_name,
-                        }
-                    )
-                    continue
-
-                # A resident scanner on a host too small for it takes the
-                # whole machine down; the operator must ask for it explicitly.
-                shortfall = av_auto_deploy.memory_shortfall(
-                    host, antivirus_default.antivirus_package
-                )
-                if shortfall and not deploy_request.allow_low_memory:
-                    package = antivirus_default.antivirus_package
-                    swap = _swap_first(session, host, package)
-                    if swap is None:
-                        failed_hosts.append(
-                            {"host_id": host_id_str, "hostname": host.fqdn,
-                             "reason": _low_memory_reason(host, package)}
-                        )  # fmt: skip
-                        continue
-                    # Swap first; the deploy follows the moment it is made.
-                    AuditService.log(
-                        db=audit_session, user_id=current_user.id,
-                        username=current_user.userid, action_type=ActionType.EXECUTE,
-                        entity_type=EntityType.HOST, entity_id=str(host_id),
-                        entity_name=host.fqdn,
-                        description=f"Requested antivirus deployment for host {host.fqdn} "
-                        f"after adding {swap} MB of swap",
-                        result=Result.SUCCESS,
-                        details={"antivirus_package": package, "swap_mb": swap},
-                    )  # fmt: skip
-                    success_count += 1
-                    continue
-
-                # Build a declarative deploy plan; agent runs it via
-                # apply_deployment_plan.
-                deploy_plan = av_plan_builder.build_deploy_plan(
-                    _host_info_for_av_planner(host),
-                    antivirus_default.antivirus_package,
-                )
-                command_message = Message(
-                    message_type=MessageType.COMMAND,
-                    data={
-                        "command_type": CommandType.APPLY_DEPLOYMENT_PLAN,
-                        "parameters": {"plan": deploy_plan},
-                    },
-                )
-
-                # Send command to agent via WebSocket/queue
-                queue_ops.enqueue_message(
-                    message_type="command",
-                    message_data=command_message.to_dict(),
-                    direction=QueueDirection.OUTBOUND,
-                    host_id=str(host_id),
-                    db=session,
-                )
-                # An operator deployed it: automatic management may resume.
-                av_auto_deploy.operator_opt_in(session, host_id)
-
-                # Audit log the antivirus deployment (main engine)
-                AuditService.log(
-                    db=audit_session,
-                    user_id=current_user.id,
-                    username=current_user.userid,
-                    action_type=ActionType.EXECUTE,
-                    entity_type=EntityType.HOST,
-                    entity_id=str(host_id),
-                    entity_name=host.fqdn,
-                    description=f"Requested antivirus deployment for host {host.fqdn}",
-                    result=Result.SUCCESS,
-                    details={"antivirus_package": antivirus_default.antivirus_package},
-                )
-
-                success_count += 1
-                logger.info(
-                    "Antivirus deployment initiated for host %s (%s) with package %s",
-                    host.fqdn,
-                    sanitize_log(host_id_str),
-                    antivirus_default.antivirus_package,
-                )
-
+                failure = _deploy_to_host(run, host_id_str)
             except Exception as e:
                 logger.exception(
                     "Error deploying antivirus to host %s: %s",
                     sanitize_log(host_id_str),
                     e,
                 )
-                failed_hosts.append(
-                    {
-                        "host_id": host_id_str,
-                        "hostname": "Unknown",
-                        "reason": _("Failed to queue the antivirus deployment"),
-                    }
+                failure = _av_failure(
+                    host_id_str,
+                    "Unknown",
+                    _("Failed to queue the antivirus deployment"),
                 )
+            if failure:
+                failed_hosts.append(failure)
+            else:
+                success_count += 1
 
         # Commit the session to persist all queued messages
         session.commit()
 
     # Generate response message
-    if success_count == len(deploy_request.host_ids):
-        message = _("Antivirus deployment initiated for all %d hosts") % success_count
-    elif success_count > 0:
-        message = _(
-            "Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
-        ) % {
-            "success_count": success_count,
-            "total_count": len(deploy_request.host_ids),
-        }
-    else:
-        message = _("Antivirus deployment failed for all hosts")
+    message = _deploy_message(success_count, len(deploy_request.host_ids))
 
     return AntivirusDeployResponse(
         success_count=success_count, failed_hosts=failed_hosts, message=message
     )
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.ANTIVIRUS,
+    role=SecurityRoles.DEPLOY_ANTIVIRUS,
+    denied=lambda: _("Permission denied: DEPLOY_ANTIVIRUS role required"),
+    perform=lambda db, user, request: deploy_antivirus(
+        AntivirusDeployRequest(**request), db_session=db, current_user=user
+    ).model_dump(),
+)
 
 
 def _swap_first(session, host, package) -> Optional[int]:

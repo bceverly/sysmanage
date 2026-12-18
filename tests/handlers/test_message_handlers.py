@@ -9,8 +9,6 @@ This module tests the main message handler functions that route
 messages from agents to appropriate handlers.
 """
 
-import uuid
-from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -20,7 +18,6 @@ from backend.api.message_handlers import (
     handle_command_result,
     handle_config_acknowledgment,
     handle_diagnostic_result,
-    handle_installation_status,
 )
 
 
@@ -240,6 +237,7 @@ class TestHandleCommandResult:
 
         db = MagicMock()
         db.get.return_value = None  # no stored Pro+ correlation for this command
+        db.query.return_value.filter.return_value.first.return_value = None
         with patch(
             "backend.api.handlers.handle_package_collection",
             new_callable=MagicMock,
@@ -247,6 +245,20 @@ class TestHandleCommandResult:
             result = await handle_command_result(db, mock_connection, message_data)
 
         mock_handler.assert_not_called()
+        assert result["message_type"] == "command_result_ack"
+
+    @pytest.mark.asyncio
+    async def test_null_data_without_command_type_is_acknowledged(
+        self, mock_connection
+    ):
+        """Regression: a result carrying ``"data": null`` and no top-level
+        ``command_type`` crashed with ``'NoneType' object has no attribute
+        'get'`` when the shape routing read the command type straight from
+        ``data``.  It must fall through to the regular ack."""
+        message_data = {"data": None, "result": {"status": "success"}}
+
+        result = await handle_command_result(MagicMock(), mock_connection, message_data)
+
         assert result["message_type"] == "command_result_ack"
 
 
@@ -363,189 +375,3 @@ class TestHandleCommandAcknowledgment:
 
             # Should still return success response
             assert result["message_type"] == "command_acknowledgment_received"
-
-
-class TestHandleInstallationStatus:
-    """Test cases for handle_installation_status function."""
-
-    @pytest.mark.asyncio
-    async def test_updates_installation_log(self, mock_connection, session):
-        """Test that installation status updates the log."""
-        from backend.persistence.models import SoftwareInstallationLog
-
-        # Create an installation log entry
-        installation_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
-        log_entry = SoftwareInstallationLog(
-            installation_id=installation_id,
-            host_id=uuid.uuid4(),
-            package_name="nginx",
-            requested_version="1.24",
-            package_manager="apt",
-            status="pending",
-            requested_by="test@example.com",
-            requested_at=now,
-            created_at=now,
-            updated_at=now,
-        )
-        session.add(log_entry)
-        session.commit()
-
-        message_data = {
-            "installation_id": installation_id,
-            "status": "installing",
-            "package_name": "nginx",
-        }
-
-        with patch(
-            "backend.utils.host_validation.validate_host_id",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            result = await handle_installation_status(
-                session, mock_connection, message_data
-            )
-
-            assert result["message_type"] == "package_installation_status_ack"
-            assert result["installation_id"] == installation_id
-
-            # Verify the log was updated
-            updated_log = (
-                session.query(SoftwareInstallationLog)
-                .filter_by(installation_id=installation_id)
-                .first()
-            )
-            assert updated_log.status == "installing"
-
-    @pytest.mark.asyncio
-    async def test_handles_missing_installation_id(self, mock_connection, session):
-        """Test that missing installation_id returns error."""
-        message_data = {"status": "completed"}
-
-        with patch(
-            "backend.utils.host_validation.validate_host_id",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            result = await handle_installation_status(
-                session, mock_connection, message_data
-            )
-
-            assert result["message_type"] == "error"
-            assert result["error_type"] == "missing_installation_id"
-
-    @pytest.mark.asyncio
-    async def test_handles_installation_not_found(self, mock_connection, session):
-        """Test that non-existent installation returns error."""
-        message_data = {
-            "installation_id": "nonexistent-id",
-            "status": "completed",
-        }
-
-        with patch(
-            "backend.utils.host_validation.validate_host_id",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            result = await handle_installation_status(
-                session, mock_connection, message_data
-            )
-
-            assert result["message_type"] == "error"
-            assert result["error_type"] == "installation_not_found"
-
-    @pytest.mark.asyncio
-    async def test_updates_completed_status(self, mock_connection, session):
-        """Test that completed status updates log properly."""
-        from backend.persistence.models import SoftwareInstallationLog
-
-        installation_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
-        log_entry = SoftwareInstallationLog(
-            installation_id=installation_id,
-            host_id=uuid.uuid4(),
-            package_name="nginx",
-            requested_version="1.24",
-            package_manager="apt",
-            status="installing",
-            requested_by="test@example.com",
-            requested_at=now,
-            created_at=now,
-            updated_at=now,
-        )
-        session.add(log_entry)
-        session.commit()
-
-        message_data = {
-            "installation_id": installation_id,
-            "status": "completed",
-            "package_name": "nginx",
-            "installed_version": "1.24.0",
-        }
-
-        with patch(
-            "backend.utils.host_validation.validate_host_id",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            result = await handle_installation_status(
-                session, mock_connection, message_data
-            )
-
-            updated_log = (
-                session.query(SoftwareInstallationLog)
-                .filter_by(installation_id=installation_id)
-                .first()
-            )
-            assert updated_log.status == "completed"
-            assert updated_log.success is True
-            assert updated_log.installed_version == "1.24.0"
-            assert updated_log.completed_at is not None
-
-    @pytest.mark.asyncio
-    async def test_updates_failed_status(self, mock_connection, session):
-        """Test that failed status updates log properly."""
-        from backend.persistence.models import SoftwareInstallationLog
-
-        installation_id = str(uuid.uuid4())
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
-        log_entry = SoftwareInstallationLog(
-            installation_id=installation_id,
-            host_id=uuid.uuid4(),
-            package_name="nginx",
-            requested_version="1.24",
-            package_manager="apt",
-            status="installing",
-            requested_by="test@example.com",
-            requested_at=now,
-            created_at=now,
-            updated_at=now,
-        )
-        session.add(log_entry)
-        session.commit()
-
-        message_data = {
-            "installation_id": installation_id,
-            "status": "failed",
-            "package_name": "nginx",
-            "error_message": "Package not found",
-        }
-
-        with patch(
-            "backend.utils.host_validation.validate_host_id",
-            new_callable=AsyncMock,
-            return_value=True,
-        ):
-            result = await handle_installation_status(
-                session, mock_connection, message_data
-            )
-
-            updated_log = (
-                session.query(SoftwareInstallationLog)
-                .filter_by(installation_id=installation_id)
-                .first()
-            )
-            assert updated_log.status == "failed"
-            assert updated_log.success is False
-            assert updated_log.error_message == "Package not found"
-            assert updated_log.completed_at is not None

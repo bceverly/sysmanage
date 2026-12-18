@@ -112,6 +112,13 @@ def main(argv):
         print("[OK] Test toolchain is pinned (constraints-test.txt)")
         return 0
     print("[FAIL] The test toolchain must be pinned (constraints-test.txt).")
+    _print_findings(problems, bad, drift)
+    _print_fix_steps(problems, bad, drift)
+    return 1
+
+
+def _print_findings(problems, bad, drift):
+    """One line per problem, unconstrained install and drifted copy."""
     for problem in problems:
         print(f"  - {problem}")
     for path, number, cmd in bad:
@@ -122,6 +129,10 @@ def main(argv):
         print(f"  - {shown}:{number}: pip install without -c: {cmd[:120]}")
     for name in drift:
         print(f"  - ../{name}/{CONSTRAINTS} differs from this repo's copy")
+
+
+def _print_fix_steps(problems, bad, drift):
+    """The numbered steps that fix what was found."""
     print("How to fix:")
     step = 0
     if bad:
@@ -149,7 +160,6 @@ def main(argv):
             "     commit it in each repo.  To move to a newer pytest or plugin, change"
         )
         print("     the pin there, once the latest-deps canary is green.")
-    return 1
 
 
 if __name__ == "__main__":

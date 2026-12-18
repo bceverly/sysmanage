@@ -9,10 +9,13 @@ Exercises GET (effective values) and PUT (persist to the DB, read back),
 using a real signed token so JWTBearer + get_current_user both pass.
 """
 
+from types import SimpleNamespace
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.api import server_settings
+from backend.auth.auth_bearer import require_authenticated_user
 from backend.auth.auth_handler import sign_jwt
 
 
@@ -23,6 +26,10 @@ def _client():
     # canonical versioned surface (the deprecated /api alias was retired with the
     # API-version bridge).
     app.include_router(server_settings.router, prefix="/api/v1")
+    # PUT /settings needs Manage Server Settings (28.5); this user has it.
+    app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
+        has_role=lambda _role: True
+    )
     return TestClient(app)
 
 

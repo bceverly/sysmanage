@@ -63,6 +63,10 @@ vi.mock("../../Services/packageProfiles", () => ({
 import { packageProfilesService } from "../../Services/packageProfiles";
 import PackageProfilesSettings from "../../Components/PackageProfilesSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const m = (fn: unknown) => fn as unknown as ReturnType<typeof vi.fn>;
 
 const profile = {
@@ -147,4 +151,15 @@ test("shows a load error when the list service fails", async () => {
   expect(
     await screen.findByText("Failed to load compliance profiles"),
   ).toBeInTheDocument();
+});
+
+test("without Manage Package Profiles there is no add, edit or delete", async () => {
+  role.held = false;
+  try {
+    render(<PackageProfilesSettings />);
+    expect(await screen.findByText("Baseline")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add Compliance Profile/ })).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

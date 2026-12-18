@@ -49,6 +49,8 @@ import {
   VERSION_OPS,
   packageProfilesService,
 } from '../Services/packageProfiles';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 // Synthetic per-row id used for React keys.  The DB ``id`` is optional
 // (new rows don't have one), so the form state carries a stable client-
@@ -63,6 +65,7 @@ const _newUid = () => {
 
 const PackageProfilesSettings: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_PACKAGE_PROFILES);
 
   const [profiles, setProfiles] = useState<PackageProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -261,7 +264,7 @@ const PackageProfilesSettings: React.FC = () => {
       headerName: t('common.actions', 'Actions'),
       sortable: false,
       width: 130,
-      renderCell: (params: GridRenderCellParams<PackageProfile>) => (
+      renderCell: (params: GridRenderCellParams<PackageProfile>) => canManage && (
         <Stack direction="row" spacing={0.5}>
           <Tooltip title={t('common.edit', 'Edit')}>
             <IconButton size="small" onClick={() => openEdit(params.row)}>
@@ -319,9 +322,11 @@ const PackageProfilesSettings: React.FC = () => {
             'Required and blocked package definitions evaluated against host inventory',
           )}
           action={
-            <Button startIcon={<AddIcon />} variant="contained" onClick={openCreate}>
-              {t('packageProfiles.add', 'Add Compliance Profile')}
-            </Button>
+            canManage && (
+              <Button startIcon={<AddIcon />} variant="contained" onClick={openCreate}>
+                {t('packageProfiles.add', 'Add Compliance Profile')}
+              </Button>
+            )
           }
         />
         <CardContent>{renderProfilesContent()}</CardContent>

@@ -850,6 +850,69 @@ def check_windows_nginx_pin() -> list:
     return problems
 
 
+def _sync_config(platform, check, problems, written):
+    """Check (or write) one platform's rendered nginx config."""
+    target = target_for(platform)
+    rendered = render(platform)
+    if not check:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered, encoding="utf-8")
+        written.append(str(target.relative_to(REPO)))
+        return
+    if not target.is_file():
+        problems.append(f"{target.relative_to(REPO)}: missing")
+        return
+    current = target.read_text(encoding="utf-8")
+    if current != rendered:
+        diff = "\n".join(
+            difflib.unified_diff(
+                current.splitlines(),
+                rendered.splitlines(),
+                fromfile=f"{target.relative_to(REPO)} (on disk)",
+                tofile="rendered from template",
+                lineterm="",
+                n=1,
+            )
+        )
+        problems.append(f"{target.relative_to(REPO)} has drifted:\n{diff}")
+
+
+def _sync_message(platform, check, problems, written):
+    """Check (or write) one platform's TLS message file."""
+    message_target = message_target_for(platform)
+    message = tls_message(platform)
+    if not check:
+        message_target.write_text(message, encoding="utf-8")
+        written.append(str(message_target.relative_to(REPO)))
+    elif not message_target.is_file():
+        problems.append(f"{message_target.relative_to(REPO)}: missing")
+    elif message_target.read_text(encoding="utf-8") != message:
+        problems.append(
+            f"{message_target.relative_to(REPO)} has drifted from the template"
+        )
+
+
+def _sync_platform(platform, check, problems, written):
+    """Config, TLS message and injected blocks of one platform."""
+    _sync_config(platform, check, problems, written)
+    _sync_message(platform, check, problems, written)
+    for injector in (inject_message, inject_preflight, inject_pq):
+        problem = injector(platform, check)
+        if problem:
+            problems.append(problem)
+
+
+def _sync_port_copy(check, problems, written):
+    """Check (or write) the FreeBSD port copy: same body, its own header."""
+    body = render("freebsd", includes=False)
+    expected = PORT_HEADER + body
+    if not check:
+        PORT_COPY.write_text(expected, encoding="utf-8")
+        written.append(str(PORT_COPY.relative_to(REPO)))
+    elif PORT_COPY.read_text(encoding="utf-8") != expected:
+        problems.append(f"{PORT_COPY.relative_to(REPO)} has drifted from the template")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -871,60 +934,11 @@ def main() -> int:
     problems.extend(check_windows_nginx_pin())
 
     for platform in sorted(PLATFORMS):
-        target = target_for(platform)
-        rendered = render(platform)
-        if args.check:
-            if not target.is_file():
-                problems.append(f"{target.relative_to(REPO)}: missing")
-                continue
-            current = target.read_text(encoding="utf-8")
-            if current != rendered:
-                diff = "\n".join(
-                    difflib.unified_diff(
-                        current.splitlines(),
-                        rendered.splitlines(),
-                        fromfile=f"{target.relative_to(REPO)} (on disk)",
-                        tofile="rendered from template",
-                        lineterm="",
-                        n=1,
-                    )
-                )
-                problems.append(f"{target.relative_to(REPO)} has drifted:\n{diff}")
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(rendered, encoding="utf-8")
-            written.append(str(target.relative_to(REPO)))
-
-        message_target = message_target_for(platform)
-        message = tls_message(platform)
-        if args.check:
-            if not message_target.is_file():
-                problems.append(f"{message_target.relative_to(REPO)}: missing")
-            elif message_target.read_text(encoding="utf-8") != message:
-                problems.append(
-                    f"{message_target.relative_to(REPO)} has drifted from the template"
-                )
-        else:
-            message_target.write_text(message, encoding="utf-8")
-            written.append(str(message_target.relative_to(REPO)))
-
-        for injector in (inject_message, inject_preflight, inject_pq):
-            problem = injector(platform, args.check)
-            if problem:
-                problems.append(problem)
+        _sync_platform(platform, args.check, problems, written)
 
     # The FreeBSD port copy: same body, its own header.
     if PORT_COPY.is_file():
-        body = render("freebsd", includes=False)
-        expected = PORT_HEADER + body
-        if args.check:
-            if PORT_COPY.read_text(encoding="utf-8") != expected:
-                problems.append(
-                    f"{PORT_COPY.relative_to(REPO)} has drifted from the template"
-                )
-        else:
-            PORT_COPY.write_text(expected, encoding="utf-8")
-            written.append(str(PORT_COPY.relative_to(REPO)))
+        _sync_port_copy(args.check, problems, written)
 
     if args.check:
         if problems:

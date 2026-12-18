@@ -20,6 +20,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_user_not_found
 from backend.api.profile import validate_and_process_image
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import decode_jwt
 from backend.config import config
@@ -736,7 +737,10 @@ def lock_user(user_id: str, current_user: str = Depends(get_current_user)):
     return ret_user
 
 
-@router.post("/user/{user_id}/image", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/user/{user_id}/image",
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.EDIT_USER)],
+)
 def upload_user_profile_image(user_id: str, file: UploadFile = File(...)):
     """
     Upload a profile image for a specific user (admin function).
@@ -833,7 +837,10 @@ def get_user_profile_image(user_id: str):
         )
 
 
-@router.delete("/user/{user_id}/image", dependencies=[Depends(JWTBearer())])
+@router.delete(
+    "/user/{user_id}/image",
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.EDIT_USER)],
+)
 def delete_user_profile_image(user_id: str):
     """
     Delete a specific user's profile image (admin function).

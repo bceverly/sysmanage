@@ -44,7 +44,8 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
-from backend.services import clock_status, hardware_health, smartmontools_install
+from backend.services import clock_status, fleet_four_eyes, hardware_health
+from backend.services import smartmontools_install
 from backend.services import hardware_temperature_limit as temperature_limit
 from backend.services.audit_service import ActionType, AuditService, EntityType
 
@@ -423,6 +424,17 @@ def install_smartmontools(
     hosts = [
         h for h in smartmontools_install.recommended_hosts(db) if str(h.id) in wanted
     ]
+    # More hosts than the four-eyes threshold wait for a second approver.
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.SMART_INSTALL,
+        host_ids=[h.id for h in hosts],
+        request={"host_ids": [str(h.id) for h in hosts]},
+        name=smartmontools_install.PACKAGE,
+    )
+    if held is not None:
+        return held
     for host in hosts:
         smartmontools_install.queue_install(db, host, current_user.userid)
         AuditService.log(
@@ -438,6 +450,17 @@ def install_smartmontools(
         )
     db.commit()
     return {"queued": len(hosts), "skipped": len(wanted) - len(hosts)}
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.SMART_INSTALL,
+    role=SecurityRoles.ADD_PACKAGE,
+    denied=lambda: _("Permission denied: %s role required")
+    % SecurityRoles.ADD_PACKAGE.value,
+    perform=lambda db, user, request: install_smartmontools(
+        InstallRequest(**request), db, user
+    ),
+)
 
 
 @router.put("/hardware-health/smartmontools")

@@ -22,8 +22,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.auth.auth_bearer import JWTBearer
+from backend.api import content_lifecycle_roles as clm_roles
 from backend.api.content_lifecycle import _check_clm_module, _get_env_or_404
-from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.auth.auth_bearer import require_authenticated_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_shared_db, get_tenant_db
@@ -64,7 +66,7 @@ def _subscription_for(tenant_db: Session, env_id, site_id):
 
 @router.get(
     "/content-lifecycle/environments/{env_id}/subscriptions",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def list_subscriptions(
     env_id: str,
@@ -85,7 +87,7 @@ def list_subscriptions(
 
 @router.post(
     "/content-lifecycle/environments/{env_id}/subscriptions",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def create_subscription(
     env_id: str,
@@ -112,7 +114,7 @@ def create_subscription(
 
 @router.delete(
     "/content-lifecycle/environments/{env_id}/subscriptions/{site_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def delete_subscription(
     env_id: str,

@@ -46,6 +46,10 @@ vi.mock("../../Services/reportTemplates", () => ({
 import { reportTemplatesService } from "../../Services/reportTemplates";
 import ReportTemplatesSettings from "../../Components/ReportTemplatesSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const TEMPLATE = {
   id: "t1",
   name: "Nightly hosts",
@@ -228,4 +232,15 @@ describe("ReportTemplatesSettings", () => {
     expect(await screen.findByText("Add Report Template")).toBeInTheDocument();
     expect(screen.queryByLabelText("FQDN (fqdn)")).not.toBeInTheDocument();
   });
+});
+
+test("without Manage Report Templates there is no Add Template", async () => {
+  role.held = false;
+  try {
+    render(<ReportTemplatesSettings />);
+    expect(await screen.findByText("Nightly hosts")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Add Template/ })).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

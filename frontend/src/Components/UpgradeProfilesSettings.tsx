@@ -52,12 +52,15 @@ import {
   upgradeProfilesService,
 } from '../Services/upgradeProfiles';
 import { formatUTCTimestamp } from '../utils/dateUtils';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { autoUpdatesService } from '../Services/autoUpdates';
 import AutoUpdatesPanel from './AutoUpdates/AutoUpdatesPanel';
 import AutomaticFields from './AutoUpdates/AutomaticFields';
 import RolloutsCard from './AutoUpdates/RolloutsCard';
 import CleanupPoliciesCard from './Cleanup/CleanupPoliciesCard';
 import { newStageUid, stagesToSend } from './AutoUpdates/RolloutFields';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 
 interface TagOption {
   id: string;
@@ -134,6 +137,8 @@ export const managersForSave = (selected: readonly string[]): string[] =>
 
 const UpgradeProfilesSettings: React.FC = () => {
   const { t } = useTranslation();
+  // Deleting an automatic profile stops unattended updates: Apply Software Update.
+  const canApplyUpdates = usePermission(SecurityRoles.APPLY_SOFTWARE_UPDATE);
 
   const [profiles, setProfiles] = useState<UpgradeProfile[]>([]);
   const [tags, setTags] = useState<TagOption[]>([]);
@@ -329,6 +334,10 @@ const UpgradeProfilesSettings: React.FC = () => {
     }
     try {
       const r = await upgradeProfilesService.trigger(p.id);
+      if (isHeld(r)) {
+        showSuccess(heldText(t, r));
+        return;
+      }
       showSuccess(
         t('upgradeProfiles.ranNow', 'Updating {{queued}}, skipped {{skipped}}, nothing to do on {{nothing}}', {
           queued: r.queued,
@@ -478,11 +487,13 @@ const UpgradeProfilesSettings: React.FC = () => {
               <EditIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t('common.delete', 'Delete')}>
-            <IconButton size="small" onClick={() => handleDelete(params.row)}>
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {(canApplyUpdates || !params.row.auto_apply) && (
+            <Tooltip title={t('common.delete', 'Delete')}>
+              <IconButton size="small" onClick={() => handleDelete(params.row)}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },

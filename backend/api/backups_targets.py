@@ -49,11 +49,11 @@ from backend.services.audit_service import EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
-_DATASET = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,254}$")
+_DATASET = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,254}\Z")
 # What the agent accepts for a btrfs seal path (it checks again).
-_SEAL_PATH = re.compile(r"^/[A-Za-z0-9_./-]*$")
+_SEAL_PATH = re.compile(r"^/[A-Za-z0-9_./-]*\Z")
 # A POSIX account name, as the storage host's agent accepts it.
-_ACCOUNT_NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
+_ACCOUNT_NAME = re.compile(r"^[a-z_][a-z0-9_-]{0,31}\Z")
 
 
 class TargetBody(BaseModel):

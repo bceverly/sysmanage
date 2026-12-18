@@ -180,6 +180,45 @@ async def handle_packages_batch_start(db: Session, connection, message_data: dic
         }
 
 
+def _add_batch_packages(
+    db: Session, batch_session: dict, manager_name: str, packages: list
+) -> int:
+    """Add one manager's packages from a batch; returns how many were added."""
+    added = 0
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    for package in packages:
+        package_name = package.get("name", "").strip()
+        package_version = package.get("version", "").strip()
+        package_description = package.get("description", "").strip()
+
+        if not package_name or not package_version:
+            debug_logger.warning(
+                "Skipping invalid package: name='%s', version='%s'",
+                package_name,
+                package_version,
+            )
+            continue
+
+        # Truncate description if too long for database
+        if len(package_description) > 1000:
+            package_description = package_description[:997] + "..."
+
+        available_package = AvailablePackage(
+            host_id=str(batch_session["host_id"]),
+            package_name=package_name,
+            package_version=package_version,
+            package_description=package_description,
+            package_manager=manager_name,
+            os_name=batch_session["os_name"],
+            os_version=batch_session["os_version"],
+            created_at=now,
+            last_updated=now,
+        )
+        db.add(available_package)
+        added += 1
+    return added
+
+
 async def handle_packages_batch(db: Session, connection, message_data: dict):  # NOSONAR
     """Handle a batch of available packages data."""
     from backend.utils.host_validation import validate_host_id
@@ -240,37 +279,9 @@ async def handle_packages_batch(db: Session, connection, message_data: dict):  #
             )
 
             # Insert packages from this batch
-            now = datetime.now(timezone.utc).replace(tzinfo=None)
-            for package in packages:
-                package_name = package.get("name", "").strip()
-                package_version = package.get("version", "").strip()
-                package_description = package.get("description", "").strip()
-
-                if not package_name or not package_version:
-                    debug_logger.warning(
-                        "Skipping invalid package: name='%s', version='%s'",
-                        package_name,
-                        package_version,
-                    )
-                    continue
-
-                # Truncate description if too long for database
-                if len(package_description) > 1000:
-                    package_description = package_description[:997] + "..."
-
-                available_package = AvailablePackage(
-                    host_id=str(batch_session["host_id"]),
-                    package_name=package_name,
-                    package_version=package_version,
-                    package_description=package_description,
-                    package_manager=manager_name,
-                    os_name=batch_session["os_name"],
-                    os_version=batch_session["os_version"],
-                    created_at=now,
-                    last_updated=now,
-                )
-                db.add(available_package)
-                batch_packages += 1
+            batch_packages += _add_batch_packages(
+                db, batch_session, manager_name, packages
+            )
 
         # Commit this batch
         db.commit()

@@ -34,6 +34,7 @@ from backend.api.child_host_utils import (
 )
 from backend.api.child_host_sizing import configured_sizing
 from backend.api.error_constants import error_distribution_not_found
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -41,8 +42,37 @@ from backend.persistence import db
 from backend.persistence.models import ChildHostDistribution, Host, HostChild
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services.audit_service import ActionType, EntityType
+from backend.services.dispatch_audit import audit_sent
 
 router = APIRouter()
+
+
+def _distribution_ref(dist) -> dict:
+    """What the audit entry names, read while ``dist`` is still loaded (a
+    deleted row cannot be read after its commit)."""
+    return {
+        "id": str(dist.id),
+        "label": f"{dist.child_type} {dist.distribution_name} "
+        f"{dist.distribution_version}",
+        "name": dist.display_name or dist.distribution_name,
+    }
+
+
+def _audit_distribution(session, user, action_type, ref: dict, details) -> None:
+    """Audit a distribution change (28.2: they wrote no entry).  A
+    distribution's ``agent_install_commands`` run as root in every guest
+    created from it, so who changed them is worth a record."""
+    audit_sent(
+        session,
+        user,
+        f"{action_type.value.capitalize()} child-host distribution {ref['label']}",
+        entity_type=EntityType.SETTING,
+        entity_id=ref["id"],
+        entity_name=ref["name"],
+        details=details,
+        action_type=action_type,
+    )
 
 
 def _effective_child_status(child) -> str:
@@ -147,7 +177,7 @@ def list_child_hosts(
 
 @router.post(
     "/host/{host_id}/children",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.CREATE_CHILD_HOST)],
 )
 def create_child_host(
     host_id: str,
@@ -662,7 +692,7 @@ def create_distribution(
     )
 
     with session_local() as session:
-        get_user_with_role_check(
+        user = get_user_with_role_check(
             session, current_user, SecurityRoles.CONFIGURE_CHILD_HOST
         )
 
@@ -713,6 +743,13 @@ def create_distribution(
         session.add(dist)
         session.commit()
         session.refresh(dist)
+        _audit_distribution(
+            session,
+            user,
+            ActionType.CREATE,
+            _distribution_ref(dist),
+            {"agent_install_commands": dist.agent_install_commands},
+        )
 
         return DistributionDetailResponse(
             id=str(dist.id),
@@ -755,7 +792,7 @@ def update_distribution(
     )
 
     with session_local() as session:
-        get_user_with_role_check(
+        user = get_user_with_role_check(
             session, current_user, SecurityRoles.CONFIGURE_CHILD_HOST
         )
 
@@ -776,6 +813,16 @@ def update_distribution(
 
         session.commit()
         session.refresh(dist)
+        _audit_distribution(
+            session,
+            user,
+            ActionType.UPDATE,
+            _distribution_ref(dist),
+            {
+                "changed_fields": sorted(update_data),
+                "agent_install_commands": dist.agent_install_commands,
+            },
+        )
 
         return DistributionDetailResponse(
             id=str(dist.id),
@@ -816,7 +863,7 @@ def delete_distribution(
     )
 
     with session_local() as session:
-        get_user_with_role_check(
+        user = get_user_with_role_check(
             session, current_user, SecurityRoles.CONFIGURE_CHILD_HOST
         )
 
@@ -828,8 +875,10 @@ def delete_distribution(
         if not dist:
             raise HTTPException(status_code=404, detail=error_distribution_not_found())
 
+        ref = _distribution_ref(dist)
         session.delete(dist)
         session.commit()
+        _audit_distribution(session, user, ActionType.DELETE, ref, {})
 
         return {
             "result": True,

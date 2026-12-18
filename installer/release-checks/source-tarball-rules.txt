@@ -21,6 +21,7 @@
 *         */__pycache__/*             generated  -- bytecode from the job's own Python runs
 *         __pycache__/*               generated  -- bytecode from the job's own Python runs
 launchpad sbom/*                      generated  -- make sbom in the same job
+copr,obs  sbom/frontend-sbom.json      generated  -- the frontend SBOM from build-frontend's artifact, shipped by both specs in /usr/share/doc/sysmanage/sbom (metadata, never executed)
 launchpad riscv64-wheels/*            generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules
 launchpad ppc64le-wheels/*            generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules
 launchpad s390x-wheels/*              generated  -- wheels PyPI lacks, built by riscv64-wheels.yml for debian/rules

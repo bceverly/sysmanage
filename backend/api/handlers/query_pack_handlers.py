@@ -39,18 +39,18 @@ async def handle_query_pack_result(  # NOSONAR - uniform awaited handler API
 ) -> Optional[Dict[str, Any]]:
     """Attach one agent's pack results to its run and grade it.
 
-    ``async`` and ``connection`` are the uniform result-handler signature the
-    router awaits (see ``message_handlers``); this handler needs neither.
+    ``async`` is the uniform result-handler signature the router awaits (see
+    ``message_handlers``); ``connection`` names the reporting host.
     """
     result = message_data.get("result") or {}
     if not message_data.get("success", True):
         # A refused or failed run still has a row to close. Leaving it PENDING
         # forever would present a host as "still collecting" indefinitely.
-        return _fail_run(db, message_data, result)
+        return _fail_run(db, connection, message_data, result)
 
     payload = result.get("result") if isinstance(result.get("result"), dict) else result
     run_id = payload.get("run_id") or result.get("run_id") or message_data.get("run_id")
-    run = _find_run(db, run_id)
+    run = _find_run(db, run_id, getattr(connection, "host_id", None))
     if run is None:
         logger.warning(
             "Query pack results arrived for run %s, which does not exist on "
@@ -154,19 +154,28 @@ def _advance_live_query(db, run) -> None:
         )
 
 
-def _find_run(db, run_id):
-    if not run_id:
+def _find_run(db, run_id, host_id):
+    """The run, when it is the reporting host's own (28.5: a host's results
+    never land in -- or fail -- another host's run)."""
+    if not run_id or host_id is None:
         return None
     return (
         db.query(models.QueryPackRun)
-        .filter(models.QueryPackRun.id == run_id)
+        .filter(
+            models.QueryPackRun.id == run_id,
+            models.QueryPackRun.host_id == host_id,
+        )
         .one_or_none()
     )
 
 
-def _fail_run(db, message_data, result) -> Dict[str, Any]:
+def _fail_run(db, connection, message_data, result) -> Dict[str, Any]:
     """Close a run the agent could not complete."""
-    run = _find_run(db, (result or {}).get("run_id") or message_data.get("run_id"))
+    run = _find_run(
+        db,
+        (result or {}).get("run_id") or message_data.get("run_id"),
+        getattr(connection, "host_id", None),
+    )
     if run is None:
         logger.warning(
             "Query pack failure arrived with no run to attach it to: %s",

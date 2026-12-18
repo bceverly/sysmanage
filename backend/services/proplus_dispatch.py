@@ -93,6 +93,7 @@ from backend.services.repo_mirror_result_handlers import (  # pylint: disable=un
     _queue_followup_setup_check,
 )
 from backend.utils.verbosity_logger import sanitize_log
+from backend.websocket import inbound_identity
 from backend.websocket.messages import CommandType, Message, MessageType
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -779,8 +780,41 @@ _SIMPLE_RESULT_HANDLERS = {
 }
 
 
+def _correlated_host(command_id: str, db: Any) -> Optional[str]:
+    """The host a correlated dispatch was sent to, without claiming it: this
+    worker's memory first, else the stored one; None when not correlated."""
+    with _CORRELATIONS_LOCK:
+        found = _CORRELATIONS.get(command_id)
+    if found is not None:
+        return str(found[2])
+    if db is None:
+        return None
+    return dispatch_correlations.host_of(db, command_id)
+
+
+def _answers_another_hosts_dispatch(command_id: str, db: Any, host_id: Any) -> bool:
+    """28.5: a result routes to a Pro+ engine only from the host the dispatch
+    was sent to.  Refused (and the correlation left for its own host) when the
+    reporting connection is another host, has no host, or the correlation
+    cannot be read."""
+    owner = _correlated_host(command_id, db)
+    if owner is None:
+        return False
+    if owner != dispatch_correlations.UNREADABLE and inbound_identity.same_host(
+        owner, host_id
+    ):
+        return False
+    inbound_identity.refuse(
+        "answers a Pro+ dispatch sent to another host",
+        "command_result",
+        host_id,
+        command_id,
+    )
+    return True
+
+
 def route_proplus_command_result(
-    command_id: str, result_data: dict, db: Any = None
+    command_id: str, result_data: dict, db: Any = None, host_id: Any = None
 ) -> bool:
     """
     Route a command_result message to the right Pro+ engine, if it
@@ -793,11 +827,15 @@ def route_proplus_command_result(
                      (top-level keys: success, result, error, exit_code).
         db: The session the result is handled in (the host's database),
             where a correlation another worker stored is found.
+        host_id: The reporting connection's host.  A correlation for a
+            dispatch sent to any other host is refused (28.5).
 
     Returns:
-        True if the result was routed to a Pro+ engine; False if no
-        correlation exists (caller should continue with normal handling).
+        True if the result was routed to a Pro+ engine (or refused); False if
+        no correlation exists (caller should continue with normal handling).
     """
+    if _answers_another_hosts_dispatch(command_id, db, host_id):
+        return True  # refused: handled, never routed as a plain result
     correlation = _pop_correlation(command_id, db)
     if correlation is None:
         return False

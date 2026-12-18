@@ -68,9 +68,103 @@ from backend.api.update_handlers import handle_update_apply_result
 from backend.services import package_manager_repair, package_sources
 from backend.i18n import _
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import message_bounds
 from backend.websocket.messages import MessageType
 
 logger = get_logger(__name__)
+
+
+async def _route_package_updates_update(
+    db: Session, mock_connection: Any, message_data: Dict[str, Any]
+) -> None:
+    await handle_package_updates_update(db, mock_connection, message_data)
+    # Can the package manager install anything at all (2026-11-13)?
+    package_manager_repair.store_for_host(
+        db,
+        getattr(mock_connection, "host_id", None),
+        message_data.get("package_manager_health"),
+    )
+
+
+async def _route_third_party_repository_update(
+    db: Session, mock_connection: Any, message_data: Dict[str, Any]
+) -> None:
+    await handle_third_party_repository_update(db, mock_connection, message_data)
+    # Every enabled package source, for restore drills (27.2).
+    package_sources.record(db, getattr(mock_connection, "host_id", None), message_data)
+
+
+async def _route_package_manager_health(
+    db: Session, mock_connection: Any, message_data: Dict[str, Any]
+) -> None:
+    # Its own message (2026-11-19): riding only on the update scan, a
+    # half-configured kernel showed healthy for hours.
+    package_manager_repair.store_for_host(
+        db, getattr(mock_connection, "host_id", None), message_data
+    )
+
+
+def _handler_table() -> Dict[str, Any]:
+    """Message type -> the module-level handler that processes it.
+
+    Built per call, so a handler patched on this module is the one that
+    runs.  AVAILABLE_PACKAGES_DELTA is an incremental catalog update:
+    rejected server-side if its base fingerprint is not the catalog we hold;
+    the agent responds by sending a full catalog, so a rejection costs size,
+    never accuracy.
+    """
+    table = {
+        MessageType.OS_VERSION_UPDATE: handle_os_version_update,
+        MessageType.HARDWARE_UPDATE: handle_hardware_update,
+        MessageType.FIPS_COMPLIANCE_UPDATE: handle_fips_compliance_update,
+        MessageType.USER_ACCESS_UPDATE: handle_user_access_update,
+        MessageType.SOFTWARE_INVENTORY_UPDATE: handle_software_update,
+        MessageType.PACKAGE_UPDATES_UPDATE: _route_package_updates_update,
+        MessageType.AVAILABLE_PACKAGES_BATCH_START: handle_packages_batch_start,
+        MessageType.AVAILABLE_PACKAGES_BATCH: handle_packages_batch,
+        MessageType.AVAILABLE_PACKAGES_BATCH_END: handle_packages_batch_end,
+        MessageType.AVAILABLE_PACKAGES_DELTA: handle_packages_delta,
+        MessageType.SCRIPT_EXECUTION_RESULT: handle_script_execution_result,
+        MessageType.REBOOT_STATUS_UPDATE: handle_reboot_status_update,
+        MessageType.HOST_CERTIFICATES_UPDATE: handle_host_certificates_update,
+        MessageType.ROLE_DATA: handle_host_role_data_update,
+        MessageType.THIRD_PARTY_REPOSITORY_UPDATE: _route_third_party_repository_update,
+        MessageType.ANTIVIRUS_STATUS_UPDATE: handle_antivirus_status_update,
+        MessageType.COMMERCIAL_ANTIVIRUS_STATUS_UPDATE: handle_commercial_antivirus_status_update,
+        MessageType.FIREWALL_STATUS_UPDATE: handle_firewall_status_update,
+        MessageType.GRAYLOG_STATUS_UPDATE: handle_graylog_status_update,
+        MessageType.PROCESS_STATUS_UPDATE: handle_process_status_update,
+        MessageType.CUSTOM_METRIC_SAMPLES: handle_custom_metric_samples,
+        MessageType.HOST_METRICS: handle_host_metrics,
+        MessageType.TIME_STATUS_UPDATE: handle_time_status_update,
+        MessageType.PACKAGE_MANAGER_HEALTH: _route_package_manager_health,
+        MessageType.HARDWARE_HEALTH_UPDATE: handle_hardware_health_update,
+        MessageType.COMPLIANCE_EVIDENCE_UPDATE: handle_compliance_evidence_update,
+        MessageType.BACKUP_RESULT: handle_backup_result,
+        MessageType.BACKUP_PROGRESS: handle_backup_progress,
+        MessageType.BACKUP_STORAGE_AUDIT: handle_backup_storage_audit,
+        MessageType.CLOUD_BACKUP_RESULT: handle_cloud_backup_result,
+        MessageType.CLOUD_BACKUP_PROGRESS: handle_cloud_backup_progress,
+        MessageType.OFFSITE_CLOUD_RESULT: handle_offsite_cloud_result,
+        MessageType.OFFSITE_CLOUD_PROGRESS: handle_offsite_cloud_progress,
+        MessageType.PACKAGE_CLEANUP_RESULT: handle_package_cleanup_result,
+        MessageType.NETWORK_DISCOVERY_REPORT: handle_network_discovery_report,
+        MessageType.HOSTNAME_CHANGED: handle_hostname_changed,
+        MessageType.VIRTUALIZATION_SUPPORT_UPDATE: handle_virtualization_support_update,
+        MessageType.CHILD_HOST_LIST_UPDATE: handle_child_hosts_list_update,
+        MessageType.CHILD_HOST_CREATION_PROGRESS: handle_child_host_creation_progress,
+        MessageType.CHILD_HOST_CREATED: handle_child_host_created,
+        MessageType.COMMAND_RESULT: handle_command_result,
+        MessageType.COMMAND_ACKNOWLEDGMENT: handle_command_acknowledgment,
+        MessageType.UPDATE_APPLY_RESULT: handle_update_apply_result,
+        MessageType.INSTALLATION_COMPLETE: handle_installation_complete,
+        MessageType.VMM_INITIALIZED: handle_vmm_initialize_result,
+        MessageType.KVM_INITIALIZED: handle_kvm_initialize_result,
+        MessageType.BHYVE_INITIALIZED: handle_bhyve_initialize_result,
+        MessageType.KVM_MODULES_ENABLED: handle_kvm_modules_enable_result,
+        MessageType.KVM_MODULES_DISABLED: handle_kvm_modules_disable_result,
+    }
+    return {member.value: handler for member, handler in table.items()}
 
 
 async def route_inbound_message(  # NOSONAR
@@ -88,231 +182,19 @@ async def route_inbound_message(  # NOSONAR
     Returns:
         True if message was successfully processed, False otherwise
     """
-    success = False
-
     try:
-        if message_type == MessageType.OS_VERSION_UPDATE:
-            await handle_os_version_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.HARDWARE_UPDATE:
-            await handle_hardware_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.FIPS_COMPLIANCE_UPDATE:
-            await handle_fips_compliance_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.USER_ACCESS_UPDATE:
-            await handle_user_access_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.SOFTWARE_INVENTORY_UPDATE:
-            await handle_software_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.PACKAGE_UPDATES_UPDATE:
-            await handle_package_updates_update(db, mock_connection, message_data)
-            # Can the package manager install anything at all (2026-11-13)?
-            package_manager_repair.store_for_host(
-                db,
-                getattr(mock_connection, "host_id", None),
-                message_data.get("package_manager_health"),
-            )
-            success = True
-
-        elif message_type == MessageType.AVAILABLE_PACKAGES_BATCH_START:
-            await handle_packages_batch_start(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.AVAILABLE_PACKAGES_BATCH:
-            await handle_packages_batch(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.AVAILABLE_PACKAGES_BATCH_END:
-            await handle_packages_batch_end(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.AVAILABLE_PACKAGES_DELTA:
-            # Incremental catalog update.  Rejected server-side if its base
-            # fingerprint is not the catalog we hold; the agent responds by
-            # sending a full catalog, so a rejection costs size, never accuracy.
-            await handle_packages_delta(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.SCRIPT_EXECUTION_RESULT:
-            await handle_script_execution_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.REBOOT_STATUS_UPDATE:
-            await handle_reboot_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.HOST_CERTIFICATES_UPDATE:
-            await handle_host_certificates_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.ROLE_DATA:
-            await handle_host_role_data_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.THIRD_PARTY_REPOSITORY_UPDATE:
-            await handle_third_party_repository_update(
-                db, mock_connection, message_data
-            )
-            # Every enabled package source, for restore drills (27.2).
-            package_sources.record(
-                db, getattr(mock_connection, "host_id", None), message_data
-            )
-            success = True
-
-        elif message_type == MessageType.ANTIVIRUS_STATUS_UPDATE:
-            await handle_antivirus_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.COMMERCIAL_ANTIVIRUS_STATUS_UPDATE:
-            await handle_commercial_antivirus_status_update(
-                db, mock_connection, message_data
-            )
-            success = True
-
-        elif message_type == MessageType.FIREWALL_STATUS_UPDATE:
-            await handle_firewall_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.GRAYLOG_STATUS_UPDATE:
-            await handle_graylog_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.PROCESS_STATUS_UPDATE:
-            await handle_process_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.CUSTOM_METRIC_SAMPLES:
-            await handle_custom_metric_samples(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.HOST_METRICS:
-            await handle_host_metrics(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.TIME_STATUS_UPDATE:
-            await handle_time_status_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.PACKAGE_MANAGER_HEALTH:
-            # Its own message (2026-11-19): riding only on the update scan, a
-            # half-configured kernel showed healthy for hours.
-            package_manager_repair.store_for_host(
-                db, getattr(mock_connection, "host_id", None), message_data
-            )
-            success = True
-
-        elif message_type == MessageType.HARDWARE_HEALTH_UPDATE:
-            await handle_hardware_health_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.COMPLIANCE_EVIDENCE_UPDATE:
-            await handle_compliance_evidence_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.BACKUP_RESULT:
-            await handle_backup_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.BACKUP_PROGRESS:
-            await handle_backup_progress(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.BACKUP_STORAGE_AUDIT:
-            await handle_backup_storage_audit(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.CLOUD_BACKUP_RESULT:
-            await handle_cloud_backup_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.CLOUD_BACKUP_PROGRESS:
-            await handle_cloud_backup_progress(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.OFFSITE_CLOUD_RESULT:
-            await handle_offsite_cloud_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.OFFSITE_CLOUD_PROGRESS:
-            await handle_offsite_cloud_progress(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.PACKAGE_CLEANUP_RESULT:
-            await handle_package_cleanup_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.NETWORK_DISCOVERY_REPORT:
-            await handle_network_discovery_report(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.HOSTNAME_CHANGED:
-            await handle_hostname_changed(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.VIRTUALIZATION_SUPPORT_UPDATE:
-            await handle_virtualization_support_update(
-                db, mock_connection, message_data
-            )
-            success = True
-
-        elif message_type == MessageType.CHILD_HOST_LIST_UPDATE:
-            await handle_child_hosts_list_update(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.CHILD_HOST_CREATION_PROGRESS:
-            await handle_child_host_creation_progress(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.CHILD_HOST_CREATED:
-            await handle_child_host_created(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.COMMAND_RESULT:
-            await handle_command_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.COMMAND_ACKNOWLEDGMENT:
-            await handle_command_acknowledgment(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.UPDATE_APPLY_RESULT:
-            await handle_update_apply_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.INSTALLATION_COMPLETE:
-            await handle_installation_complete(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.VMM_INITIALIZED:
-            await handle_vmm_initialize_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.KVM_INITIALIZED:
-            await handle_kvm_initialize_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.BHYVE_INITIALIZED:
-            await handle_bhyve_initialize_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.KVM_MODULES_ENABLED:
-            await handle_kvm_modules_enable_result(db, mock_connection, message_data)
-            success = True
-
-        elif message_type == MessageType.KVM_MODULES_DISABLED:
-            await handle_kvm_modules_disable_result(db, mock_connection, message_data)
-            success = True
-
-        else:
+        handler = _handler_table().get(
+            str(getattr(message_type, "value", message_type))
+        )
+        if handler is None:
             logger.warning(_("Unknown message type in queue: %s"), message_type)
-            success = False
+            return False
+        # 28.5: the biggest inventory messages, cut to their size bounds.
+        message_data = message_bounds.bound(
+            message_type, message_data, getattr(mock_connection, "host_id", None)
+        )
+        await handler(db, mock_connection, message_data)
+        return True
 
     except Exception as e:
         logger.exception(
@@ -320,9 +202,7 @@ async def route_inbound_message(  # NOSONAR
             {"message_type": message_type, "error": str(e)},
             exc_info=True,
         )
-        success = False
-
-    return success
+        return False
 
 
 def log_message_data(message_type: str, message_data: Dict[str, Any]) -> None:

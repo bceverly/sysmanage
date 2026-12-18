@@ -42,6 +42,8 @@ import { useTranslation } from "react-i18next";
 
 import axiosInstance from "../Services/api";
 import { copyToClipboard } from "../utils/clipboard";
+import { SecurityRoles } from "../Services/permissions";
+import { usePermission } from "../Services/usePermission";
 
 type FederationRole = "none" | "coordinator" | "site";
 
@@ -80,6 +82,8 @@ const FederationRoleCard: React.FC = () => {
   const [peerName, setPeerName] = useState("");
   const [peerPem, setPeerPem] = useState("");
   const [peerBusy, setPeerBusy] = useState(false);
+  // The federation role and trusted peers need Manage Server Settings.
+  const canManage = usePermission(SecurityRoles.MANAGE_SERVER_SETTINGS);
 
   // Site-side enrollment: only shown when this server's role is "site".
   const [coordUrl, setCoordUrl] = useState("");
@@ -342,6 +346,7 @@ const FederationRoleCard: React.FC = () => {
           </RadioGroup>
         </FormControl>
 
+        {canManage && (
         <Box sx={{ mt: 1, mb: 1 }}>
           <Button
             variant="contained"
@@ -355,6 +360,7 @@ const FederationRoleCard: React.FC = () => {
               : t("federationRole.save", "Save Federation Role")}
           </Button>
         </Box>
+        )}
 
         {/* Identity-key + peer exchange -- shown once federated. */}
         {currentRole !== "none" && (
@@ -425,7 +431,7 @@ const FederationRoleCard: React.FC = () => {
                 <ListItem
                   key={p.name}
                   secondaryAction={
-                    <IconButton
+                    canManage && <IconButton
                       edge="end"
                       size="small"
                       onClick={() => removePeer(p.name)}
@@ -447,6 +453,7 @@ const FederationRoleCard: React.FC = () => {
                 </Typography>
               )}
             </List>
+            {canManage && (<>
             <TextField
               size="small"
               fullWidth
@@ -475,6 +482,7 @@ const FederationRoleCard: React.FC = () => {
             >
               {t("federationRole.peers.import", "Import Peer Key")}
             </Button>
+            </>)}
 
             {/* Site-side enrollment handshake -- only on a subordinate site. */}
             {currentRole === "site" && (

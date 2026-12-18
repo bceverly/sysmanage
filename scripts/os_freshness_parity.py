@@ -103,33 +103,41 @@ def _string_set(value, what, index):
     return set(value)
 
 
+def _parse_one_difference(index, entry, channel_ids, os_ids) -> Difference:
+    """One ``differences:`` entry, checked; ConfigError when malformed."""
+    if not isinstance(entry, dict) or not str(entry.get("reason") or "").strip():
+        raise ConfigError(f"differences[{index}]: every entry needs a reason")
+    diff = Difference(index, str(entry["reason"]).strip())
+    diff.channels = _string_set(entry.get("channels"), "channels", index) or set()
+    unknown = diff.channels - channel_ids
+    if unknown:
+        raise ConfigError(
+            f"differences[{index}]: unknown channel(s) {', '.join(sorted(unknown))}"
+        )
+    if not diff.channels:
+        _parse_release_scope(diff, index, entry, os_ids)
+    return diff
+
+
+def _parse_release_scope(diff, index, entry, os_ids):
+    """Fill a channel-less difference's product / os / releases / processors."""
+    diff.product, diff.os = entry.get("product"), entry.get("os")
+    if diff.product not in PRODUCTS or diff.os not in os_ids:
+        raise ConfigError(
+            f"differences[{index}]: needs channels, or a product "
+            f"(server / agent) and a known os"
+        )
+    diff.releases = _string_set(entry.get("releases"), "releases", index)
+    procs = _string_set(entry.get("processors"), "processors", index)
+    diff.processors = None if procs is None else {norm_arch(p) or p for p in procs}
+
+
 def parse_differences(raw, channel_ids, os_ids) -> List[Difference]:
     """The ``differences:`` list, checked; ConfigError when malformed."""
-    out = []
-    for index, entry in enumerate(raw or []):
-        if not isinstance(entry, dict) or not str(entry.get("reason") or "").strip():
-            raise ConfigError(f"differences[{index}]: every entry needs a reason")
-        diff = Difference(index, str(entry["reason"]).strip())
-        diff.channels = _string_set(entry.get("channels"), "channels", index) or set()
-        unknown = diff.channels - channel_ids
-        if unknown:
-            raise ConfigError(
-                f"differences[{index}]: unknown channel(s) {', '.join(sorted(unknown))}"
-            )
-        if not diff.channels:
-            diff.product, diff.os = entry.get("product"), entry.get("os")
-            if diff.product not in PRODUCTS or diff.os not in os_ids:
-                raise ConfigError(
-                    f"differences[{index}]: needs channels, or a product "
-                    f"(server / agent) and a known os"
-                )
-            diff.releases = _string_set(entry.get("releases"), "releases", index)
-            procs = _string_set(entry.get("processors"), "processors", index)
-            diff.processors = (
-                None if procs is None else {norm_arch(p) or p for p in procs}
-            )
-        out.append(diff)
-    return out
+    return [
+        _parse_one_difference(index, entry, channel_ids, os_ids)
+        for index, entry in enumerate(raw or [])
+    ]
 
 
 def _target_archs(chan, tgt):
@@ -215,31 +223,38 @@ def check_parity(config, report):
         # to compare against.
         return
     for product in PRODUCTS:
-        other = "agent" if product == "server" else "server"
-        for os_id, cycle, missing, archs in _gaps(plats[product], plats[other]):
-            check = sorted(missing) if missing else sorted(archs)
-            hit = next(
-                (d for d in diffs if d.matches(product, os_id, cycle, check)), None
-            )
-            if hit is not None:
-                hit.used = True
-                continue
-            _report_gap(config, report, product, os_id, cycle, missing, archs)
+        _check_product_gaps(config, report, product, plats, diffs)
     for diff in diffs:
         if not diff.used:
-            report.add(
-                WARNING,
-                f"Listed difference no longer occurs: {diff.label()}",
-                f"{TARGETS_FILE} lists a server / agent difference ({diff.reason}) that "
-                "no declared target produces any more.",
-                "Ours: the list of reasons outlived the difference.",
-                [f"Remove {diff.label()} from {TARGETS_FILE}.", RERUN_STEP],
-            )
+            _report_unused_difference(report, diff)
+
+
+def _check_product_gaps(config, report, product, plats, diffs):
+    """Report each gap of ``product`` that no listed difference explains."""
+    other = "agent" if product == "server" else "server"
+    for os_id, cycle, missing, archs in _gaps(plats[product], plats[other]):
+        check = sorted(missing) if missing else sorted(archs)
+        hit = next((d for d in diffs if d.matches(product, os_id, cycle, check)), None)
+        if hit is not None:
+            hit.used = True
+            continue
+        _report_gap(config, report, product, os_id, cycle, missing, archs)
+
+
+def _report_unused_difference(report, diff):
+    report.add(
+        WARNING,
+        f"Listed difference no longer occurs: {diff.label()}",
+        f"{TARGETS_FILE} lists a server / agent difference ({diff.reason}) that "
+        "no declared target produces any more.",
+        "Ours: the list of reasons outlived the difference.",
+        [f"Remove {diff.label()} from {TARGETS_FILE}.", RERUN_STEP],
+    )
 
 
 # --------------------------------------------------------------------- docs
 
-_LABEL_ARCH = re.compile(r"^\s*([A-Za-z0-9_]+)(?:\s*\(.*\))?\s*$")
+_LABEL_ARCH = re.compile(r"^\s*([A-Za-z0-9_]+)(?:\s*\(.*\))?\s*\Z")
 
 
 def row_processors(row) -> Set[str]:
@@ -249,17 +264,24 @@ def row_processors(row) -> Set[str]:
     processors", "Apple silicon and Intel") say nothing."""
     found = set()
     for chan in row.get("channels") or []:
-        for arch in list(chan.get("arches") or []) + [chan.get("arch")]:
-            if arch and norm_arch(arch):
-                found.add(norm_arch(arch))
-        for chroot in chan.get("chroots") or []:
-            arch = norm_arch(str(chroot).rsplit("-", 1)[-1])
-            if arch:
-                found.add(arch)
+        found |= _channel_processors(chan)
     for item in row.get("files") or []:
         match = _LABEL_ARCH.match(str(item.get("label") or ""))
         if match and norm_arch(match.group(1)):
             found.add(norm_arch(match.group(1)))
+    return found
+
+
+def _channel_processors(chan) -> Set[str]:
+    """Processors one downloads.yaml channel names (arches, arch, chroots)."""
+    found = set()
+    for arch in list(chan.get("arches") or []) + [chan.get("arch")]:
+        if arch and norm_arch(arch):
+            found.add(norm_arch(arch))
+    for chroot in chan.get("chroots") or []:
+        arch = norm_arch(str(chroot).rsplit("-", 1)[-1])
+        if arch:
+            found.add(arch)
     return found
 
 
@@ -279,10 +301,9 @@ def check_docs_processors(config, downloads, split_release, report):
 
     ``split_release`` is the release parser the docs release check uses
     (os_freshness_sources._split_release), so both read rows the same way."""
-    families = (config.docs or {}).get("families") or {}
-    rel = (
-        f"sysmanage-docs/{(config.docs or {}).get('downloads', 'data/downloads.yaml')}"
-    )
+    docs = config.docs or {}
+    families = docs.get("families") or {}
+    rel = f"sysmanage-docs/{docs.get('downloads', 'data/downloads.yaml')}"
     plats = product_platforms(config, set())
     for product in (downloads or {}).get("products") or []:
         pid = product.get("id")

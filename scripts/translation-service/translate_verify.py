@@ -207,39 +207,51 @@ async def aligned(  # pylint: disable=too-many-arguments,too-many-positional-arg
     return True
 
 
-def make_router(
-    ollama_url: str,
-    judge_model: str,
-    languages: Dict[str, str],
-    mask: Callable[[str], Tuple[str, List[str]]],
-    timeout: float,
-    keep_alive: str,
-) -> APIRouter:
-    """The verify routes, bound to the service's own Ollama configuration."""
-    router = APIRouter()
+class _Verifier:
+    """The verify pipeline, bound to the service's own Ollama configuration."""
 
-    async def embed(client: httpx.AsyncClient, texts: List[str]) -> List[List[float]]:
+    def __init__(
+        self,
+        ollama_url: str,
+        judge_model: str,
+        languages: Dict[str, str],
+        mask: Callable[[str], Tuple[str, List[str]]],
+        timeout: float,
+        keep_alive: str,
+    ) -> None:
+        self.ollama_url = ollama_url
+        self.judge_model = judge_model
+        self.languages = languages
+        self.mask = mask
+        self.timeout = timeout
+        self.keep_alive = keep_alive
+
+    async def embed(
+        self, client: httpx.AsyncClient, texts: List[str]
+    ) -> List[List[float]]:
         # The client's base_url is the operator's ollama_url (see verify_batch);
         # the path is a constant, and the request's text travels only in the
         # JSON body, so no request input can choose where this goes.
-        body = {"model": EMBED_MODEL, "input": texts, "keep_alive": keep_alive}
+        body = {"model": EMBED_MODEL, "input": texts, "keep_alive": self.keep_alive}
         # nosemgrep: python.fastapi.net.tainted-fastapi-http-request-httpx.tainted-fastapi-http-request-httpx
-        resp = await client.post(EMBED_PATH, json=body, timeout=timeout)
+        resp = await client.post(EMBED_PATH, json=body, timeout=self.timeout)
         resp.raise_for_status()
         return resp.json()["embeddings"]
 
     async def judge(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self,
         client: httpx.AsyncClient,
         lang: str,
         source: str,
         value: str,
         glossary: bool = JUDGE_GLOSSARY,
     ) -> Tuple[bool, str]:
+        languages = self.languages
         payload = {
-            "model": judge_model,
+            "model": self.judge_model,
             "format": "json",
             "stream": False,
-            "keep_alive": keep_alive,
+            "keep_alive": self.keep_alive,
             # A verdict is one short JSON line.  Uncapped, the model sometimes
             # never closes it: on beast it once generated 4,000+ tokens of
             # padding for one pair and held the whole run for minutes.
@@ -265,7 +277,7 @@ def make_router(
         # A constant path on the operator-configured base_url, as in embed();
         # the request's text is the payload the judge must read (not SSRF).
         # nosemgrep: python.fastapi.net.tainted-fastapi-http-request-httpx.tainted-fastapi-http-request-httpx
-        resp = await client.post(CHAT_PATH, json=payload, timeout=timeout)
+        resp = await client.post(CHAT_PATH, json=payload, timeout=self.timeout)
         resp.raise_for_status()
         try:
             verdict = json.loads(resp.json()["message"]["content"])
@@ -278,6 +290,7 @@ def make_router(
         return _field(verdict, "answer").lower() == "yes", _field(verdict, "reason")
 
     async def judged(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self,
         client: httpx.AsyncClient,
         req: VerifyRequest,
         i: int,
@@ -286,7 +299,7 @@ def make_router(
     ) -> dict:
         """One pair's judge verdict as a result row."""
         try:
-            ok, reason = await judge(
+            ok, reason = await self.judge(
                 client, req.lang, req.items[i].source, req.items[i].value, glossary
             )
         except httpx.HTTPError as exc:
@@ -307,9 +320,37 @@ def make_router(
             "reason": "" if ok else f"meaning: {reason or 'judge said no'}",
         }
 
-    @router.post("/verify/batch")
-    async def verify_batch(req: VerifyRequest) -> dict:
-        if req.lang not in languages:
+    async def by_similarity(
+        self,
+        client: httpx.AsyncClient,
+        req: VerifyRequest,
+        to_embed: List[int],
+        results: List[Optional[dict]],
+        glossary: bool,
+    ) -> None:
+        """Embed the pairs; pass, fail or send each to the judge by similarity."""
+        # Masked, so a tag-dense string is compared on its prose rather
+        # than on the markup both sides share.
+        sources = [self.mask(req.items[i].source)[0] for i in to_embed]
+        values = [self.mask(req.items[i].value)[0] for i in to_embed]
+        vectors = await self.embed(client, sources + values)
+        half = len(to_embed)
+        for n, i in enumerate(to_embed):
+            cos = round(_cosine(vectors[n], vectors[half + n]), 3)
+            if cos >= PASS_AT:
+                results[i] = {"ok": True, "cos": cos}
+            elif cos < FAIL_BELOW:
+                results[i] = {
+                    "ok": False,
+                    "cos": cos,
+                    "reason": f"meaning: similarity {cos} to the source",
+                }
+            else:
+                results[i] = await self.judged(client, req, i, cos, glossary)
+
+    async def verify(self, req: VerifyRequest) -> dict:
+        """The ``/verify/batch`` response for one request."""
+        if req.lang not in self.languages:
             raise HTTPException(status_code=400, detail=f"Unknown locale {req.lang!r}")
         results: List[Optional[dict]] = [None] * len(req.items)
         to_embed: List[int] = []
@@ -326,29 +367,30 @@ def make_router(
         glossary = JUDGE_GLOSSARY if req.glossary is None else req.glossary
         # Every call goes to the operator's own Ollama: the URL is fixed here,
         # from service configuration, never from the request.
-        async with httpx.AsyncClient(base_url=ollama_url) as client:
+        async with httpx.AsyncClient(base_url=self.ollama_url) as client:
             if to_embed and req.judge_only:
                 for i in to_embed:
-                    results[i] = await judged(client, req, i, None, glossary)
+                    results[i] = await self.judged(client, req, i, None, glossary)
             elif to_embed:
-                # Masked, so a tag-dense string is compared on its prose rather
-                # than on the markup both sides share.
-                sources = [mask(req.items[i].source)[0] for i in to_embed]
-                values = [mask(req.items[i].value)[0] for i in to_embed]
-                vectors = await embed(client, sources + values)
-                half = len(to_embed)
-                for n, i in enumerate(to_embed):
-                    cos = round(_cosine(vectors[n], vectors[half + n]), 3)
-                    if cos >= PASS_AT:
-                        results[i] = {"ok": True, "cos": cos}
-                    elif cos < FAIL_BELOW:
-                        results[i] = {
-                            "ok": False,
-                            "cos": cos,
-                            "reason": f"meaning: similarity {cos} to the source",
-                        }
-                    else:
-                        results[i] = await judged(client, req, i, cos, glossary)
+                await self.by_similarity(client, req, to_embed, results, glossary)
         return {"verifier": VERIFIER_VERSION, "results": results}
+
+
+def make_router(
+    ollama_url: str,
+    judge_model: str,
+    languages: Dict[str, str],
+    mask: Callable[[str], Tuple[str, List[str]]],
+    timeout: float,
+    keep_alive: str,
+) -> APIRouter:
+    """The verify routes, bound to the service's own Ollama configuration."""
+    router = APIRouter()
+    verifier = _Verifier(ollama_url, judge_model, languages, mask, timeout, keep_alive)
+
+    # nosemgrep: sysmanage-route-without-auth -- dev tool on the translation box, never shipped
+    @router.post("/verify/batch")
+    async def verify_batch(req: VerifyRequest) -> dict:
+        return await verifier.verify(req)
 
     return router

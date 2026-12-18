@@ -345,6 +345,15 @@ def client(engine, db_session, mock_config):
         SecurityRoles.VIEW_FIREWALL_ROLES: UUID("00000000-0000-0000-0000-000000000010"),
         # Secrets group - GPG Key Management (Slice 2)
         SecurityRoles.MANAGE_GPG_KEYS: UUID("00000000-0000-0000-0000-000000000003"),
+        # Checked by the 28.5 shared-state routes (role_required)
+        SecurityRoles.EDIT_HOST_HOSTNAME: UUID("00000000-0000-0000-0000-000000000001"),
+        SecurityRoles.CREATE_CHILD_HOST: UUID("00000000-0000-0000-0000-000000000001"),
+        SecurityRoles.CONNECT_HOST_TO_GRAYLOG: UUID(
+            "00000000-0000-0000-0000-000000000007"
+        ),
+        SecurityRoles.EDIT_USER_SECURITY_ROLES: UUID(
+            "00000000-0000-0000-0000-000000000004"
+        ),
     }
 
     for role_enum, group_id in role_to_group.items():
@@ -561,6 +570,15 @@ def authenticated_client(db_session, mock_config):
         SecurityRoles.VIEW_FIREWALL_ROLES: UUID("00000000-0000-0000-0000-000000000010"),
         # Secrets group - GPG Key Management (Slice 2)
         SecurityRoles.MANAGE_GPG_KEYS: UUID("00000000-0000-0000-0000-000000000003"),
+        # Checked by the 28.5 shared-state routes (role_required)
+        SecurityRoles.EDIT_HOST_HOSTNAME: UUID("00000000-0000-0000-0000-000000000001"),
+        SecurityRoles.CREATE_CHILD_HOST: UUID("00000000-0000-0000-0000-000000000001"),
+        SecurityRoles.CONNECT_HOST_TO_GRAYLOG: UUID(
+            "00000000-0000-0000-0000-000000000007"
+        ),
+        SecurityRoles.EDIT_USER_SECURITY_ROLES: UUID(
+            "00000000-0000-0000-0000-000000000004"
+        ),
     }
 
     for role_enum, group_id in role_to_group.items():

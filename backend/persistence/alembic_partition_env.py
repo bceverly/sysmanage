@@ -122,6 +122,14 @@ def run_migrations(
         "version_table": version_table,
         "include_name": include_name,
         "include_schemas": False,
+        # One transaction per migration, not one for the whole upgrade: a
+        # migration that refuses (q150nfsdrop while NFS targets remain) or
+        # fails then leaves every migration before it applied.  With a single
+        # transaction PostgreSQL rolled the whole run back, so a database ten
+        # revisions behind stayed ten behind -- and the pages needed to clear
+        # the refusal kept failing on the missing columns (2026-12-17).  Every
+        # migration is idempotent (alembic rules), so a rerun resumes cleanly.
+        "transaction_per_migration": True,
     }
 
     if context.is_offline_mode():

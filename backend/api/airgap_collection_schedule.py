@@ -28,6 +28,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import N_, _
 from backend.licensing.module_loader import module_loader
@@ -144,7 +145,7 @@ def _get_user(db: Session, current_user: str) -> models.User:
     return user
 
 
-@router.get("", response_model=List[ScheduleResponse])
+@router.get("", response_model=List[ScheduleResponse], dependencies=[airgap_roles.VIEW])
 def list_schedules(db: Session = Depends(get_db)):
     _check_collector_module()
     rows = (
@@ -155,7 +156,9 @@ def list_schedules(db: Session = Depends(get_db)):
     return [ScheduleResponse(**r.to_dict()) for r in rows]
 
 
-@router.post("", response_model=ScheduleResponse)
+@router.post(
+    "", response_model=ScheduleResponse, dependencies=[airgap_roles.COLLECTION]
+)
 def create_schedule(
     request: ScheduleCreateRequest,
     db: Session = Depends(get_db),
@@ -200,7 +203,9 @@ def create_schedule(
     return ScheduleResponse(**schedule.to_dict())
 
 
-@router.get("/{schedule_id}", response_model=ScheduleResponse)
+@router.get(
+    "/{schedule_id}", response_model=ScheduleResponse, dependencies=[airgap_roles.VIEW]
+)
 def get_schedule(schedule_id: str, db: Session = Depends(get_db)):
     _check_collector_module()
     try:
@@ -220,7 +225,11 @@ def get_schedule(schedule_id: str, db: Session = Depends(get_db)):
     return ScheduleResponse(**schedule.to_dict())
 
 
-@router.put("/{schedule_id}", response_model=ScheduleResponse)
+@router.put(
+    "/{schedule_id}",
+    response_model=ScheduleResponse,
+    dependencies=[airgap_roles.COLLECTION],
+)
 def update_schedule(
     schedule_id: str,
     request: ScheduleUpdateRequest,
@@ -276,7 +285,7 @@ def update_schedule(
     return ScheduleResponse(**schedule.to_dict())
 
 
-@router.delete("/{schedule_id}")
+@router.delete("/{schedule_id}", dependencies=[airgap_roles.COLLECTION])
 def delete_schedule(
     schedule_id: str,
     db: Session = Depends(get_db),
@@ -315,7 +324,7 @@ def delete_schedule(
     return {"message": _("Air-gap collection schedule deleted"), "id": str(sid)}
 
 
-@router.post("/tick")
+@router.post("/tick", dependencies=[airgap_roles.COLLECTION])
 def tick(db: Session = Depends(get_db)):
     """Driver hook for an external scheduler.
 

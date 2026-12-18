@@ -22,7 +22,7 @@ from backend.services import backup_proxy as proxy
 from backend.services import backup_server_paths as server_paths
 from backend.services import backup_tick
 
-_HOOK_NAME = re.compile(r"^[a-z0-9_-]{1,32}$")
+_HOOK_NAME = re.compile(r"^[a-z0-9_-]{1,32}\Z")
 
 
 def store_hooks(policy: Optional[models.BackupPolicy], hooks: Any) -> None:

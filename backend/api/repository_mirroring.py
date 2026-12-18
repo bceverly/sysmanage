@@ -52,6 +52,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import MANAGE_MIRRORS_ROLE
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -108,7 +109,9 @@ def list_mirrors(
     return [r.to_dict() for r in rows]
 
 
-@router.post("/mirror-repositories", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/mirror-repositories", dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE]
+)
 def create_mirror(
     request: MirrorCreateRequest,
     db: Session = Depends(get_tenant_db),
@@ -187,7 +190,10 @@ def get_mirror(mirror_id: str, db: Session = Depends(get_tenant_db)):
     return row.to_dict()
 
 
-@router.put("/mirror-repositories/{mirror_id}", dependencies=[Depends(JWTBearer())])
+@router.put(
+    "/mirror-repositories/{mirror_id}",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
+)
 def update_mirror(
     mirror_id: str,
     request: MirrorUpdateRequest,
@@ -212,7 +218,10 @@ def update_mirror(
     return row.to_dict()
 
 
-@router.delete("/mirror-repositories/{mirror_id}", dependencies=[Depends(JWTBearer())])
+@router.delete(
+    "/mirror-repositories/{mirror_id}",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
+)
 def delete_mirror(
     mirror_id: str,
     db: Session = Depends(get_tenant_db),
@@ -238,7 +247,8 @@ def delete_mirror(
 
 
 @router.post(
-    "/mirror-repositories/{mirror_id}/sync", dependencies=[Depends(JWTBearer())]
+    "/mirror-repositories/{mirror_id}/sync",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def sync_mirror(mirror_id: str, db: Session = Depends(get_tenant_db)):
     engine = _check_mirror_module()
@@ -282,7 +292,8 @@ def sync_mirror(mirror_id: str, db: Session = Depends(get_tenant_db)):
 
 
 @router.post(
-    "/mirror-repositories/{mirror_id}/snapshot", dependencies=[Depends(JWTBearer())]
+    "/mirror-repositories/{mirror_id}/snapshot",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def snapshot_mirror(mirror_id: str, db: Session = Depends(get_tenant_db)):
     engine = _check_mirror_module()
@@ -323,7 +334,7 @@ def snapshot_mirror(mirror_id: str, db: Session = Depends(get_tenant_db)):
 
 @router.post(
     "/mirror-repositories/{mirror_id}/restore/{snapshot_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def restore_mirror(
     mirror_id: str, snapshot_id: str, db: Session = Depends(get_tenant_db)
@@ -369,7 +380,10 @@ def list_snapshots(mirror_id: str, db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
-@router.post("/mirror-repositories/tick", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/mirror-repositories/tick",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
+)
 def tick_mirrors():
     """Driver hook for an external scheduler.  Selects every enabled
     mirror with ``next_sync_at <= now`` (or NULL) and dispatches a
@@ -425,7 +439,9 @@ def get_mirror_settings(db: Session = Depends(get_tenant_db)):
     return _get_settings(db).to_dict()
 
 
-@router.put("/settings/mirror", dependencies=[Depends(JWTBearer())])
+@router.put(
+    "/settings/mirror", dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE]
+)
 def update_mirror_settings(
     request: MirrorSettingsRequest = Body(...),
     db: Session = Depends(get_tenant_db),
@@ -681,7 +697,7 @@ def _dispatch_default_mirror_change(engine, kv, new_mirror, db: Session) -> list
 
 @router.put(
     "/host-defaults/mirrors/{platform}/{version_key}/{os_family}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def set_default_mirror_assignment(
     platform: str,

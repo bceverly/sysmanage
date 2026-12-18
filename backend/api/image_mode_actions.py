@@ -27,6 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.child_host_utils import load_user_on_main
 from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
@@ -34,6 +35,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -134,6 +136,16 @@ def _dispatch(
     bypass_update_driver: bool = True,
 ):
     """Shared stage/apply/rollback flow: gate → build plan → enqueue → audit."""
+    # Staging, applying or rolling back an image replaces the host's whole OS
+    # (and the image ref is the caller's): the same role as a release upgrade.
+    # Checked first, before any lookup (28.5; this route checked no role).
+    if not load_user_on_main(current_user).has_role(
+        SecurityRoles.APPLY_HOST_OS_UPGRADE
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: APPLY_HOST_OS_UPGRADE role required"),
+        )
     engine = _image_mode_engine()
     host = _image_mode_host_or_400(tenant_db, host_id)
     plan = _build_plan(

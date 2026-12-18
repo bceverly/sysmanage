@@ -30,6 +30,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -55,7 +56,7 @@ def _engine():
     return module_loader.get_module("provisioning_engine")
 
 
-@router.get("")
+@router.get("", dependencies=[airgap_roles.VIEW])
 def list_agent_mirrors(db: Session = Depends(get_db)):
     """Configured mirrors plus the channels that MAY be configured.
 
@@ -76,7 +77,7 @@ def list_agent_mirrors(db: Session = Depends(get_db)):
     }
 
 
-@router.put("/{channel}")
+@router.put("/{channel}", dependencies=[airgap_roles.REPOSITORY])
 def upsert_agent_mirror(
     channel: str,
     payload: AgentMirrorPayload,
@@ -124,7 +125,7 @@ def upsert_agent_mirror(
     return row.to_dict()
 
 
-@router.delete("/{channel}")
+@router.delete("/{channel}", dependencies=[airgap_roles.REPOSITORY])
 def delete_agent_mirror(channel: str, db: Session = Depends(get_db)):
     """Remove a channel's mirror; that channel reverts to installing upstream."""
     row = (

@@ -77,6 +77,7 @@ def features() -> Dict[str, Any]:
     }
 
 
+# nosemgrep: sysmanage-route-without-auth -- publishes the signed public poll key
 @router.get("/agent/pq-poll-key")
 def pq_poll_key() -> Dict[str, Any]:
     """The signed poll-key document (pq_poll.publication)."""
@@ -112,6 +113,7 @@ def _rejected(request: Request, error: pq_channel.ChannelError) -> HTTPException
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- sealed; serve_poll checks agent tokens
 @router.post("/agent/poll-sealed")
 def agent_poll_sealed(
     request: Request,
@@ -212,6 +214,7 @@ def _dispatch(request: Request, inner: Dict[str, Any], db: Session):
     return 200, jsonable_encoder(response)
 
 
+# nosemgrep: sysmanage-route-without-auth -- sealed; only SEALED_ROUTES, each checks
 @router.post("/agent/sealed")
 def agent_sealed_call(
     request: Request,

@@ -52,6 +52,17 @@ describe("FleetResyncButton", () => {
     expect(onDone).toHaveBeenCalled();
   });
 
+  test("a resync held for a second approver says so (four-eyes)", async () => {
+    vi.mocked(resyncFleet).mockResolvedValue({
+      status: "awaiting_approval", request_id: "r1", kind: "clock_resync", hosts: 3,
+    } as never);
+    render(<FleetResyncButton data={data()} onDone={vi.fn()} />);
+    fireEvent.click(await screen.findByText("Resynchronize clocks out of bounds"));
+    fireEvent.click(screen.getByText("Resynchronize"));
+    expect(await screen.findByText(/aimed at 3 hosts, so it waits/)).toBeInTheDocument();
+    expect(screen.queryByText(/resynchronizations requested/)).toBeNull();
+  });
+
   test("nothing out of bounds disables it", async () => {
     render(<FleetResyncButton data={data({ counts: { ok: 4 } })} onDone={vi.fn()} />);
     expect((await screen.findByText("Resynchronize clocks out of bounds")).closest("button")).toBeDisabled();

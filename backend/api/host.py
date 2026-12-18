@@ -31,9 +31,8 @@ from backend.api import (
     host_utils,
 )
 from backend.api.error_constants import error_host_not_found, error_user_not_found
-from backend.api import host_counts
-from backend.api.host_counts import NO_UPDATES as _NO_UPDATES
-from backend.api.host_counts import update_counts_by_host
+from backend.api import host_counts, role_required
+from backend.api.host_counts import NO_UPDATES as _NO_UPDATES, update_counts_by_host
 from backend.api.host_registration import (  # pylint: disable=unused-import
     _apply_enrollment_token_placement,
     _apply_registration_key_enrollment,
@@ -663,7 +662,7 @@ async def get_host_geolocations():
     )
 
 
-@auth_router.post("/host", dependencies=[Depends(JWTBearer())])
+@auth_router.post("/host", dependencies=role_required.ADD_HOST)
 def add_host(new_host: Host, current_user: str = Depends(get_current_user)):
     """
     This function adds a new host to the system.
@@ -735,6 +734,7 @@ def add_host(new_host: Host, current_user: str = Depends(get_current_user)):
         }
 
 
+# nosemgrep: sysmanage-route-without-auth -- agent enrollment; hosts await approval
 @public_router.post("/host/register")
 def register_host(
     registration_data: HostRegistration,
@@ -911,7 +911,7 @@ def register_host(
         return registration_reply(host, issue_credential=True)
 
 
-@auth_router.put("/host/{host_id}", dependencies=[Depends(JWTBearer())])
+@auth_router.put("/host/{host_id}", dependencies=role_required.EDIT_HOST)
 def update_host(
     host_id: str, host_data: Host, current_user: str = Depends(get_current_user)
 ):

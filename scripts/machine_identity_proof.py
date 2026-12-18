@@ -139,6 +139,24 @@ def _check(name, host, info, others, show):
     return problems, machine
 
 
+def _check_hosts(args, token, hosts):
+    """(problems, name -> machine) over every host; exit 2 when unreadable."""
+    problems, machines = [], {}
+    for name, host in hosts.items():
+        status, info = _request(
+            args.server, "GET", f"/host/{host['id']}/machine", token
+        )
+        if status != 200 or not isinstance(info, dict):
+            print(f"Could not read {name}'s machine (HTTP {status}).", file=sys.stderr)
+            sys.exit(2)
+        others = {h["id"]: h["fqdn"] for n, h in hosts.items() if n != name}
+        found, machine = _check(name, host, info, others, args.show_ids)
+        problems += found
+        if machine is not None:
+            machines[name] = machine
+    return problems, machines
+
+
 def main():
     global _CONTEXT  # pylint: disable=global-statement
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -163,19 +181,7 @@ def main():
     token = args.token or _login(args.server)
     hosts = _find_hosts(args.server, token, names)
 
-    problems, machines = [], {}
-    for name, host in hosts.items():
-        status, info = _request(
-            args.server, "GET", f"/host/{host['id']}/machine", token
-        )
-        if status != 200 or not isinstance(info, dict):
-            print(f"Could not read {name}'s machine (HTTP {status}).", file=sys.stderr)
-            sys.exit(2)
-        others = {h["id"]: h["fqdn"] for n, h in hosts.items() if n != name}
-        found, machine = _check(name, host, info, others, args.show_ids)
-        problems += found
-        if machine is not None:
-            machines[name] = machine
+    problems, machines = _check_hosts(args, token, hosts)
 
     if len({m["id"] for m in machines.values()}) > 1:
         problems.append("the hosts are linked to DIFFERENT machines")

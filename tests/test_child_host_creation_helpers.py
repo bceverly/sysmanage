@@ -189,7 +189,7 @@ class TestAgentConfigYaml:
             return_value=None,
         ):
             yaml_text = _build_agent_config_yaml({})
-        assert 'hostname: "localhost"' in yaml_text
+        assert "hostname: localhost" in yaml_text
         assert "port: 8443" in yaml_text
         assert "use_https: false" in yaml_text
         assert "auto_approve:" not in yaml_text
@@ -208,8 +208,8 @@ class TestAgentConfigYaml:
                 "enrollment_token": "ENT",
             }
         )
-        assert 'token: "AAT"' in yaml_text
-        assert 'enrollment_token: "ENT"' in yaml_text
+        assert "token: AAT" in yaml_text
+        assert "enrollment_token: ENT" in yaml_text
         assert "use_https: true" in yaml_text
 
     def test_an_explicit_enrollment_token_is_not_overridden_by_the_minter(self):
@@ -218,7 +218,7 @@ class TestAgentConfigYaml:
             return_value="MINTED",
         ) as minter:
             yaml_text = _build_agent_config_yaml({"enrollment_token": "EXPLICIT"})
-        assert 'enrollment_token: "EXPLICIT"' in yaml_text
+        assert "enrollment_token: EXPLICIT" in yaml_text
         minter.assert_not_called()
 
     def test_the_token_is_minted_from_the_parent_when_absent(self):
@@ -227,7 +227,7 @@ class TestAgentConfigYaml:
             return_value="MINTED",
         ) as minter:
             yaml_text = _build_agent_config_yaml({}, parent_host_id="parent-1")
-        assert 'enrollment_token: "MINTED"' in yaml_text
+        assert "enrollment_token: MINTED" in yaml_text
         minter.assert_called_once_with("parent-1")
 
 

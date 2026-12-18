@@ -29,6 +29,7 @@ from cryptography.hazmat.primitives.serialization import (
     PublicFormat,
 )
 
+from backend.licensing import validator
 from backend.licensing.features import (
     TIER_FEATURES,
     TIER_MODULES,
@@ -709,7 +710,7 @@ class TestFullLicenseValidation:
         result = validate_license("not-a-valid-license")
 
         assert result.valid is False
-        assert "expected 3 parts" in result.error.lower()
+        assert result.error == validator.LICENSE_UNREADABLE
 
     def test_validate_license_tampered_payload(self, valid_license, test_keypair):
         """Test validation fails with tampered payload."""

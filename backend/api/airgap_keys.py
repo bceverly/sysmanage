@@ -13,10 +13,11 @@ Two small operator surfaces that close the air-gap trust loop:
     public keys (the keyring the ingest path verifies signed media
     against).
 
-All routes require a logged-in user.  They're role-agnostic at the HTTP
-layer (the UI only shows the collector card for role=collector and the
-import card for role=repository), but a collector with no key yet just
-gets a 404 on the collector-key GET.
+Reading a key needs View Air-Gap; importing or removing a trusted key
+needs Manage Air-Gap Repository (backend/api/airgap_roles.py).  The server
+role is not checked here (the UI only shows the collector card for
+role=collector and the import card for role=repository), but a collector
+with no key yet just gets a 404 on the collector-key GET.
 """
 
 import logging
@@ -24,6 +25,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.services import airgap_signing_service
@@ -56,7 +58,11 @@ class ImportTrustedCollector(BaseModel):
     public_key_pem: str
 
 
-@router.get("/collector-key", response_model=CollectorKeyResponse)
+@router.get(
+    "/collector-key",
+    response_model=CollectorKeyResponse,
+    dependencies=[airgap_roles.VIEW],
+)
 def get_collector_key():
     """Return this server's collector public key + fingerprint.
 
@@ -76,14 +82,22 @@ def get_collector_key():
     return CollectorKeyResponse(public_key_pem=pem, fingerprint=fingerprint)
 
 
-@router.get("/trusted-collectors", response_model=TrustedCollectorList)
+@router.get(
+    "/trusted-collectors",
+    response_model=TrustedCollectorList,
+    dependencies=[airgap_roles.VIEW],
+)
 def list_trusted_collectors():
     """List the repository's trusted-collector keys."""
     rows = airgap_signing_service.list_trusted_collectors()
     return TrustedCollectorList(trusted=[TrustedCollector(**row) for row in rows])
 
 
-@router.post("/trusted-collectors", response_model=TrustedCollector)
+@router.post(
+    "/trusted-collectors",
+    response_model=TrustedCollector,
+    dependencies=[airgap_roles.REPOSITORY],
+)
 def import_trusted_collector(payload: ImportTrustedCollector):
     """Import a collector public key into the trusted keyring."""
     try:
@@ -102,7 +116,11 @@ def import_trusted_collector(payload: ImportTrustedCollector):
     return TrustedCollector(**result)
 
 
-@router.delete("/trusted-collectors/{name}", status_code=204)
+@router.delete(
+    "/trusted-collectors/{name}",
+    status_code=204,
+    dependencies=[airgap_roles.REPOSITORY],
+)
 def remove_trusted_collector(name: str):
     """Remove a trusted-collector key by name."""
     if not airgap_signing_service.remove_trusted_collector(name):

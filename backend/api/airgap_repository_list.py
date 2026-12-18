@@ -19,6 +19,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
@@ -32,7 +33,7 @@ router = APIRouter(
 )
 
 
-@router.get("/repositories")
+@router.get("/repositories", dependencies=[airgap_roles.VIEW])
 def list_repositories(db: Session = Depends(get_db)):
     """List every ``AirgapLocalRepository`` row with its per-repo
     package_count + freshness fields, plus a single aggregate header."""
@@ -47,7 +48,7 @@ def list_repositories(db: Session = Depends(get_db)):
     }
 
 
-@router.get("/freshness")
+@router.get("/freshness", dependencies=[airgap_roles.VIEW])
 def get_freshness(db: Session = Depends(get_db)):
     """Return the global air-gap mirror freshness label.  Thin wrapper
     around ``get_repository_freshness`` so the frontend can call it

@@ -27,6 +27,8 @@ interface HostsActionBarProps {
     canRepairPackageManager?: boolean;
     hasRepairSelection?: boolean;
     onRepairPackageManager?: () => void;
+    /** Broadcast Refresh reaches every agent: the Send Broadcast role. */
+    canBroadcast?: boolean;
     selectionCount: number;
     hasPendingSelection: boolean;
     hasActivePrivilegedSelection: boolean;
@@ -75,6 +77,7 @@ const HostsActionBar: React.FC<HostsActionBarProps> = ({
     onDelete,
     onClearSelection,
     canRepairPackageManager = false,
+    canBroadcast = false,
     hasRepairSelection = false,
     onRepairPackageManager,
 }) => {
@@ -158,6 +161,7 @@ const HostsActionBar: React.FC<HostsActionBarProps> = ({
                 'broadcast.refreshTooltip',
                 'Send a refresh-inventory broadcast to every connected agent',
             ),
+            hidden: !canBroadcast,
             onClick: onBroadcastRefresh,
         },
         {

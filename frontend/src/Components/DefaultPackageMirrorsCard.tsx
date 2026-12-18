@@ -47,11 +47,14 @@ import {
   setDefaultMirrorAssignment,
 } from '../Services/repositoryMirroring';
 import { useModuleLicensed } from '../hooks/useModuleLicensed';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 const CLOUD_VALUE = '__cloud__';
 
 const DefaultPackageMirrorsCard: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   // Default package mirrors are part of the repository-mirroring (Enterprise)
   // engine; /api/host-defaults/mirrors returns 402 without it, so don't fetch
   // or render the card unless that module is licensed.
@@ -172,7 +175,7 @@ const DefaultPackageMirrorsCard: React.FC = () => {
                           <Select
                             value={value}
                             onChange={(e) => handleChange(row, e.target.value)}
-                            disabled={saving === key}
+                            disabled={!canManage || saving === key}
                           >
                             <MenuItem value={CLOUD_VALUE}>
                               {t(

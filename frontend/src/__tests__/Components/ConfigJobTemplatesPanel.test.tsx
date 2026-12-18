@@ -138,6 +138,16 @@ describe("ConfigJobTemplatesPanel", () => {
     ).toBeInTheDocument();
   });
 
+  test("a launch held for a second approver says so (four-eyes)", async () => {
+    m(launchJobTemplate).mockResolvedValue({
+      status: "awaiting_approval", request_id: "r1", kind: "config_job", hosts: 412,
+    });
+    render(<ConfigJobTemplatesPanel canEdit canLaunch />);
+    fireEvent.click(await screen.findByText("Launch"));
+    fireEvent.click(screen.getAllByText("Launch")[1]);
+    expect(await screen.findByText(/aimed at 412 hosts, so it waits/i)).toBeInTheDocument();
+  });
+
   test("a clamped concurrency is reported rather than silently accepted", async () => {
     // The server caps it; saying so is the only way an operator learns the
     // ceiling exists instead of believing they got 10,000 and wondering why

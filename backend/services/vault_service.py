@@ -96,6 +96,62 @@ def run_with_vault_retry(
             time.sleep(delay)
 
 
+# Vault subpath layout per secret type: (base path, allowed subtypes,
+# default subpath used when the subtype is not one of the allowed ones).
+_SECRET_PATH_RULES = {
+    # SSH keys: ssh/public, ssh/private, ssh/ca
+    "ssh_key": ("ssh", ["public", "private", "ca"], "private"),
+    # SSL certificates: pki/root, pki/intermediate, pki/chain, pki/key_file, pki/certificate
+    "ssl_certificate": (
+        "pki",
+        ["root", "intermediate", "chain", "key_file", "certificate"],
+        "certificate",
+    ),
+    # Database credentials: db/postgresql, db/mysql, db/oracle, db/sqlserver, db/sqlite
+    "database_credentials": (
+        "db",
+        ["postgresql", "mysql", "oracle", "sqlserver", "sqlite"],
+        "postgresql",
+    ),
+    # API keys: api/github, api/salesforce
+    "api_keys": ("api", ["github", "salesforce"], "github"),
+    # API Keys: api/grafana, api/github, api/salesforce
+    "API Key": ("api", ["grafana", "github", "salesforce"], "default"),
+}
+
+
+def _secret_base_and_subpath(secret_type: str, secret_subtype: Optional[str]):
+    """Return the (base_path, subpath) a secret of this type is stored under."""
+    rule = _SECRET_PATH_RULES.get(secret_type)
+    if rule is None:
+        # Fallback for unknown types
+        return secret_type, secret_subtype or "default"
+    base_path, allowed, default_subpath = rule
+    if secret_subtype in allowed:
+        return base_path, secret_subtype
+    return base_path, default_subpath  # Default fallback
+
+
+def _raise_for_vault_status(response) -> None:
+    """Raise VaultError for a 403 or any other 4xx/5xx vault response."""
+    if response.status_code == 403:
+        raise VaultError(
+            _("Permission denied"),
+            status_code=403,
+            transient=False,
+        )
+    if response.status_code >= 400:
+        error_msg = response.text or f"HTTP {response.status_code}"
+        # 5xx = OpenBAO reached but its backend op failed (e.g. its DB
+        # secrets engine could not reach the primary mid-failover) ->
+        # transient. 4xx = a client error that won't fix on retry.
+        raise VaultError(
+            f"Vault API error: {error_msg}",
+            status_code=response.status_code,
+            transient=response.status_code >= 500,
+        )
+
+
 class VaultService:
     """Service for managing secrets in OpenBAO vault."""
 
@@ -211,6 +267,24 @@ class VaultService:
             logger.warning("Could not revoke support-grant lease: %s", exc)
             return False
 
+    def _send_request(self, method: str, url: str, data: Optional[Dict]):
+        """Send one HTTP request to the vault with the configured session."""
+        if method.upper() == "GET":
+            return self.session.get(url, timeout=self.timeout, verify=self.verify_ssl)
+        if method.upper() == "POST":
+            return self.session.post(
+                url, json=data, timeout=self.timeout, verify=self.verify_ssl
+            )
+        if method.upper() == "PUT":
+            return self.session.put(
+                url, json=data, timeout=self.timeout, verify=self.verify_ssl
+            )
+        if method.upper() == "DELETE":
+            return self.session.delete(
+                url, timeout=self.timeout, verify=self.verify_ssl
+            )
+        raise VaultError(f"Unsupported HTTP method: {method}")
+
     def _make_request(  # NOSONAR
         self, method: str, path: str, data: Optional[Dict] = None
     ) -> Dict[str, Any]:
@@ -233,44 +307,12 @@ class VaultService:
         url = f"{self.base_url}/v1/{path}"
 
         try:
-            if method.upper() == "GET":
-                response = self.session.get(
-                    url, timeout=self.timeout, verify=self.verify_ssl
-                )
-            elif method.upper() == "POST":
-                response = self.session.post(
-                    url, json=data, timeout=self.timeout, verify=self.verify_ssl
-                )
-            elif method.upper() == "PUT":
-                response = self.session.put(
-                    url, json=data, timeout=self.timeout, verify=self.verify_ssl
-                )
-            elif method.upper() == "DELETE":
-                response = self.session.delete(
-                    url, timeout=self.timeout, verify=self.verify_ssl
-                )
-            else:
-                raise VaultError(f"Unsupported HTTP method: {method}")
+            response = self._send_request(method, url, data)
 
             # Check for HTTP errors
             if response.status_code == 404:
                 return {}  # Not found is often expected in vault operations
-            elif response.status_code == 403:
-                raise VaultError(
-                    _("Permission denied"),
-                    status_code=403,
-                    transient=False,
-                )
-            elif response.status_code >= 400:
-                error_msg = response.text or f"HTTP {response.status_code}"
-                # 5xx = OpenBAO reached but its backend op failed (e.g. its DB
-                # secrets engine could not reach the primary mid-failover) →
-                # transient. 4xx = a client error that won't fix on retry.
-                raise VaultError(
-                    f"Vault API error: {error_msg}",
-                    status_code=response.status_code,
-                    transient=response.status_code >= 500,
-                )
+            _raise_for_vault_status(response)
 
             # Parse JSON response
             if response.content:
@@ -312,57 +354,7 @@ class VaultService:
         secret_id = str(uuid.uuid4())
 
         # Create subpath based on secret type and visibility
-        if secret_type == "ssh_key":  # nosec B105
-            # SSH keys: ssh/public, ssh/private, ssh/ca
-            base_path = "ssh"
-            if secret_subtype in ["public", "private", "ca"]:
-                subpath = secret_subtype
-            else:
-                subpath = "private"  # Default fallback
-        elif secret_type == "ssl_certificate":  # nosec B105
-            # SSL certificates: pki/root, pki/intermediate, pki/chain, pki/key_file, pki/certificate
-            base_path = "pki"
-            if secret_subtype in [
-                "root",
-                "intermediate",
-                "chain",
-                "key_file",
-                "certificate",
-            ]:
-                subpath = secret_subtype
-            else:
-                subpath = "certificate"  # Default fallback
-        elif secret_type == "database_credentials":  # nosec B105
-            # Database credentials: db/postgresql, db/mysql, db/oracle, db/sqlserver, db/sqlite
-            base_path = "db"
-            if secret_subtype in [
-                "postgresql",
-                "mysql",
-                "oracle",
-                "sqlserver",
-                "sqlite",
-            ]:
-                subpath = secret_subtype
-            else:
-                subpath = "postgresql"  # Default fallback
-        elif secret_type == "api_keys":  # nosec B105
-            # API keys: api/github, api/salesforce
-            base_path = "api"
-            if secret_subtype in ["github", "salesforce"]:
-                subpath = secret_subtype
-            else:
-                subpath = "github"  # Default fallback
-        elif secret_type == "API Key":  # nosec B105
-            # API Keys: api/grafana, api/github, api/salesforce
-            base_path = "api"
-            if secret_subtype in ["grafana", "github", "salesforce"]:
-                subpath = secret_subtype
-            else:
-                subpath = "default"  # Default fallback
-        else:
-            # Fallback for unknown types
-            base_path = secret_type
-            subpath = secret_subtype or "default"
+        base_path, subpath = _secret_base_and_subpath(secret_type, secret_subtype)
 
         vault_path = f"{self.mount_path}/data/secrets/{base_path}/{subpath}/{secret_id}"
 
@@ -530,7 +522,13 @@ class VaultService:
         try:
             response = self._make_request("GET", "sys/health")
             return {"status": "connected", "vault_info": response}
-        except VaultError as e:
-            return {"status": "error", "error": str(e)}
-        except Exception as e:
-            return {"status": "error", "error": f"Unexpected error: {str(e)}"}
+        except Exception:  # pylint: disable=broad-exception-caught
+            # The reason (OpenBAO's answer, a socket error) goes to the log;
+            # the caller gets a fixed, translated message.
+            logger.exception("Vault connection test failed")
+            return {
+                "status": "error",
+                "error": _(
+                    "Could not reach the secrets store. The server log has the details."
+                ),
+            }

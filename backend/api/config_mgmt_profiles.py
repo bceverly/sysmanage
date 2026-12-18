@@ -323,8 +323,15 @@ def create_assignment(
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
-    """Assign a profile to a host, a tag or a site."""
+    """Assign a profile to a host, a tag or a site.
+
+    An assignment makes the profile RUN: the assignment tick applies it on
+    its schedule with no further operator action. So creating one needs the
+    right to run scripts as well as the right to edit them; EDIT_SCRIPT alone
+    would let an author launch code they may not run by hand.
+    """
     _require_role(current_user, SecurityRoles.EDIT_SCRIPT)
+    _require_role(current_user, SecurityRoles.RUN_SCRIPT)
     profile = _load_profile(db_session, profile_id)
 
     problem = svc.validate_assignment(

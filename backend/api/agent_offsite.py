@@ -34,6 +34,9 @@ router = APIRouter()
 _NO_STORE = {"Cache-Control": "no-store"}
 
 
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/offsite-cloud-secret")
 def agent_offsite_cloud_secret(
     request: Request,

@@ -29,6 +29,7 @@ from pydantic import BaseModel
 # instead of returning 500.
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config as config_module  # noqa: E402
 from backend.i18n import _
@@ -38,6 +39,7 @@ from backend.persistence.models.server_configuration import (
     VALID_FEDERATION_ROLES,
     VALID_SERVER_ROLES,
 )
+from backend.security.roles import SecurityRoles
 from backend.services import server_config_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
@@ -76,6 +78,7 @@ _FEDERATION_ENGINE_FOR_ROLE = {
 }
 
 
+# nosemgrep: sysmanage-route-without-auth -- non-secret role/version for UI + monitors
 @router.get("/server-info")
 def get_server_info():
     """Return non-secret identity + capability info about this server.
@@ -193,7 +196,10 @@ def get_server_role_endpoint():
 @router.put(
     "/server-role",
     response_model=ServerRoleResponse,
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.MANAGE_SERVER_SETTINGS),
+    ],
 )
 def set_server_role_endpoint(
     payload: ServerRoleUpdate,
@@ -282,7 +288,10 @@ def get_federation_role_endpoint():
 @router.put(
     "/federation-role",
     response_model=FederationRoleResponse,
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.MANAGE_SERVER_SETTINGS),
+    ],
 )
 def set_federation_role_endpoint(
     payload: FederationRoleUpdate,

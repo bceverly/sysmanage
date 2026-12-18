@@ -26,6 +26,7 @@ from backend.api.repository_mirroring_helpers import (
     _parse_uuid,
 )
 from backend.api.repository_mirroring_schemas import SnapTrackRequest
+from backend.api.role_required import MANAGE_MIRRORS_ROLE
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
@@ -60,7 +61,8 @@ def list_tracked_snaps(mirror_id: str, db: Session = Depends(get_tenant_db)):
 
 
 @router.post(
-    "/mirror-repositories/{mirror_id}/snaps", dependencies=[Depends(JWTBearer())]
+    "/mirror-repositories/{mirror_id}/snaps",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def track_snap(
     mirror_id: str,
@@ -101,7 +103,7 @@ def track_snap(
 
 @router.delete(
     "/mirror-repositories/{mirror_id}/snaps/{snap_content_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def untrack_snap(
     mirror_id: str, snap_content_id: str, db: Session = Depends(get_tenant_db)
@@ -126,7 +128,7 @@ def untrack_snap(
 
 @router.post(
     "/mirror-repositories/{mirror_id}/capture-snaps",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def capture_snaps(mirror_id: str, db: Session = Depends(get_tenant_db)):
     engine = _check_snap_proxy_module()

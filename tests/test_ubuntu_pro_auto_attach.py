@@ -78,6 +78,13 @@ async def test_an_unattached_host_is_attached_once_with_the_master_key(
         "token": "C1234",
         "organization": "Example",
     }
+    # 28.2: the automatic attach is audited (by the server, no user), and the
+    # key is not in the entry.
+    session.commit()
+    audits = session.query(models.AuditLog).all()
+    assert len(audits) == 1
+    assert audits[0].user_id is None
+    assert "C1234" not in str(audits[0].details)
     assert queued[0]["host_id"] == host.id
     assert host.ubuntu_pro_auto_attach_at is not None
 

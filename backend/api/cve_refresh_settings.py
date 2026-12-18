@@ -25,7 +25,7 @@ from pydantic import BaseModel, validator
 from sqlalchemy.orm import Session
 
 from backend.auth.auth_bearer import JWTBearer, get_current_user
-from backend.i18n import N_, _
+from backend.i18n import N_, _, stored_message
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import get_shared_db
@@ -364,7 +364,7 @@ def get_ingestion_history(
                 status=log.status,
                 vulnerabilities_processed=log.vulnerabilities_processed,
                 packages_processed=log.packages_processed,
-                error_message=log.error_message,
+                error_message=stored_message(log.error_message),
             )
             for log in logs
         ]

@@ -420,3 +420,14 @@ def test_no_removal_while_a_live_copy_of_the_host_is_on_the_old_target(
     session.commit()
     moves.tick(session, jobs.now())
     assert _runs(session, moves.RETIRE) == [] and row.status == moves.SWITCHED
+
+
+@pytest.mark.parametrize(
+    "move_id", ["not-a-uuid", "6f1c2c43-0000-4000-8000-000000000001"]
+)
+def test_a_malformed_or_unknown_move_id_is_404(session, move_id):
+    """A malformed id went to db.get() as None and answered 500 (found by
+    tests/test_command_route_authorization.py, ROADMAP 28.5)."""
+    with pytest.raises(HTTPException) as missing:
+        moves.move_or_404(session, move_id)
+    assert missing.value.status_code == 404

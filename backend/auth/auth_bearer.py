@@ -229,7 +229,14 @@ async def get_current_tenant(  # NOSONAR
 
     session = get_sessionmaker(partition=PARTITION_REGISTRY)()
     try:
-        if not registry_service.has_active_grant(session, user_id, tenant_id):
+        # The claim is the login id (an email); grants name registry_user.id.
+        # Map it first, as login and account switching do -- passing the email
+        # straight through failed on PostgreSQL's UUID column (HTTP 500 on every
+        # request that depends on this, e.g. creating an API key).
+        registry_user_id = registry_service.resolve_registry_user_id(session, user_id)
+        if registry_user_id is None or not registry_service.has_active_grant(
+            session, registry_user_id, tenant_id
+        ):
             raise HTTPException(
                 status_code=403,
                 detail=_("You do not have access to the selected account."),

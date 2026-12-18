@@ -118,7 +118,7 @@ def _locale_dir() -> str:
 
 
 # A browser or i18next language tag: "de", "de-DE", "zh_CN", "zh-TW".
-_LANGUAGE_TAG = re.compile(r"^([A-Za-z]{2,3})(?:[-_]([A-Za-z]{2,4}))?$")
+_LANGUAGE_TAG = re.compile(r"^([A-Za-z]{2,3})(?:[-_]([A-Za-z]{2,4}))?\Z")
 
 
 def supported_language(tag: Optional[str]) -> Optional[str]:
@@ -243,6 +243,18 @@ def _(message: str, language: Optional[str] = None) -> str:
     """
     translation = get_translation(language)
     return translation.gettext(message)
+
+
+def stored_message(text: Optional[str]) -> Optional[str]:
+    """Translate a message the server stored as its English msgid.
+
+    A status or error column the UI shows holds a fixed message marked with
+    ``N_()`` (never an exception's text, which goes to the log), so it is
+    translated when it is READ, in the reader's language.  Text that is not
+    one of ours (a host's own output) comes back unchanged.
+    """
+    # i18n: dynamic -- stored N_() msgids, extracted where they are marked
+    return _(text) if text else text
 
 
 def N_(message: str) -> str:  # NOSONAR  # pylint: disable=invalid-name

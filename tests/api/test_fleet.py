@@ -10,14 +10,35 @@ Tests fleet status, agent management, and command sending endpoints.
 from unittest.mock import Mock, patch
 
 
+def _seed_hosts(session, *fqdns):
+    """The status routes list only the active tenant's hosts."""
+    import uuid
+
+    from backend.persistence.models import Host
+
+    for fqdn in fqdns:
+        session.add(Host(id=uuid.uuid4(), fqdn=fqdn, active=True, platform="Linux"))
+    session.commit()
+
+
+def _details(entry):
+    """An audit row's details: the test mirror stores them as JSON text."""
+    import json
+
+    return (
+        entry.details if isinstance(entry.details, dict) else json.loads(entry.details)
+    )
+
+
 class TestFleetStatus:
     """Test cases for GET /fleet/status endpoint."""
 
     @patch("backend.api.fleet.connection_manager")
     def test_get_fleet_status_success(
-        self, mock_connection_manager, client, auth_headers
+        self, mock_connection_manager, client, auth_headers, session
     ):
         """Test getting fleet status with connected agents."""
+        _seed_hosts(session, "agent1.example.com", "agent2.example.com")
         # Mock active agents
         mock_agents = [
             {
@@ -68,8 +89,11 @@ class TestListAgents:
     """Test cases for GET /fleet/agents endpoint."""
 
     @patch("backend.api.fleet.connection_manager")
-    def test_list_agents_success(self, mock_connection_manager, client, auth_headers):
+    def test_list_agents_success(
+        self, mock_connection_manager, client, auth_headers, session
+    ):
         """Test listing all connected agents."""
+        _seed_hosts(session, "agent1.example.com")
         mock_agents = [
             {
                 "id": "agent1",
@@ -108,8 +132,11 @@ class TestGetAgent:
     """Test cases for GET /fleet/agent/{hostname} endpoint."""
 
     @patch("backend.api.fleet.connection_manager")
-    def test_get_agent_success(self, mock_connection_manager, client, auth_headers):
+    def test_get_agent_success(
+        self, mock_connection_manager, client, auth_headers, session
+    ):
         """Test getting specific agent by hostname."""
+        _seed_hosts(session, "test.example.com")
         mock_agent = {
             "id": "agent1",
             "hostname": "test.example.com",
@@ -375,6 +402,15 @@ class TestPackageManagement:
         # Verify enqueue_message was called
         mock_queue_ops.enqueue_message.assert_called_once()
 
+        # 28.2: the install is audited (it wrote no entry before).
+        from backend.persistence.models import AuditLog
+
+        entries = session.query(AuditLog).all()
+        assert len(entries) == 1
+        assert entries[0].action_type == "EXECUTE"
+        assert entries[0].entity_id == str(host.id)
+        assert _details(entries[0])["package_name"] == "nginx"
+
     def test_install_package_missing_name(self, client, auth_headers):
         """Test installing package without package name."""
         response = client.post(
@@ -546,6 +582,14 @@ class TestBroadcastCommand:
         assert "broadcast to 3 agents" in data["message"]
         assert mock_queue_ops.enqueue_message.call_count == 3
 
+        # 28.2: an unheld fan-out is audited once (it wrote no entry before).
+        from backend.persistence.models import AuditLog
+
+        entries = session.query(AuditLog).all()
+        assert len(entries) == 1
+        assert _details(entries[0])["command_type"] == "get_system_info"
+        assert _details(entries[0])["sent_to"] == 3
+
     def test_broadcast_command_missing_message(self, client, auth_headers):
         """Test broadcasting without message."""
         response = client.post(
@@ -561,3 +605,83 @@ class TestBroadcastCommand:
 
         response = client.post("/api/v1/fleet/broadcast/command", json=broadcast_data)
         assert response.status_code == 401
+
+
+class TestFleetRolesAndTenancy:
+    """28.1/28.5: the command routes checked no role and the status routes
+    listed every connected agent, whichever tenant it belonged to."""
+
+    @staticmethod
+    def _no_roles():
+        from backend.auth.auth_bearer import require_authenticated_user
+        from backend.main import app
+
+        app.dependency_overrides[require_authenticated_user] = lambda: Mock(
+            has_role=lambda _role: False
+        )
+        return require_authenticated_user
+
+    @patch("backend.api.fleet.queue_ops")
+    def test_command_routes_refuse_a_user_without_the_role(
+        self, mock_queue_ops, client, auth_headers, session
+    ):
+        from backend.main import app
+
+        _seed_hosts(session, "test.example.com")
+        dep = self._no_roles()
+        try:
+            calls = [
+                (
+                    "/api/v1/fleet/agent/test.example.com/command",
+                    {"command_type": "get_system_info", "parameters": {}},
+                ),
+                ("/api/v1/fleet/agent/test.example.com/shell", {"command": "id"}),
+                (
+                    "/api/v1/fleet/agent/test.example.com/install-package",
+                    {"package_name": "vim"},
+                ),
+                (
+                    "/api/v1/fleet/agent/test.example.com/restart-service",
+                    {"service_name": "sshd"},
+                ),
+                ("/api/v1/fleet/agent/test.example.com/update-system", None),
+                ("/api/v1/fleet/agent/test.example.com/reboot", None),
+                (
+                    "/api/v1/fleet/broadcast/command",
+                    {"command_type": "get_system_info", "parameters": {}},
+                ),
+                ("/api/v1/fleet/broadcast/shell", {"command": "id"}),
+                (
+                    "/api/v1/fleet/platform/Linux/command",
+                    {"command_type": "get_system_info", "parameters": {}},
+                ),
+            ]
+            for url, body in calls:
+                response = client.post(url, json=body, headers=auth_headers)
+                assert response.status_code == 403, url
+            mock_queue_ops.enqueue_message.assert_not_called()
+        finally:
+            app.dependency_overrides.pop(dep, None)
+
+    @patch("backend.api.fleet.connection_manager")
+    def test_status_hides_agents_that_are_not_this_tenants_hosts(
+        self, mock_connection_manager, client, auth_headers, session
+    ):
+        _seed_hosts(session, "mine.example.com")
+        mock_connection_manager.get_active_agents.return_value = [
+            {"agent_id": "a", "hostname": "mine.example.com"},
+            {"agent_id": "b", "hostname": "other-tenant.example.com"},
+        ]
+        mock_connection_manager.get_agent_by_hostname.return_value = {
+            "agent_id": "b",
+            "hostname": "other-tenant.example.com",
+        }
+
+        status = client.get("/api/v1/fleet/status", headers=auth_headers).json()
+        assert [a["hostname"] for a in status["agents"]] == ["mine.example.com"]
+        listed = client.get("/api/v1/fleet/agents", headers=auth_headers).json()
+        assert [a["hostname"] for a in listed] == ["mine.example.com"]
+        response = client.get(
+            "/api/v1/fleet/agent/other-tenant.example.com", headers=auth_headers
+        )
+        assert response.status_code == 404

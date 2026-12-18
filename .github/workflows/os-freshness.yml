@@ -65,3 +65,22 @@ jobs:
           python scripts/check_os_freshness.py \
             --agent-repo sysmanage-agent \
             --docs-repo sysmanage-docs
+
+      # Every bundled component still has a reason, a pin that matches its
+      # files in both repositories, and a supported release that needs it;
+      # the docs copy of the inventory is current (bundled-components.yaml).
+      - name: Check the bundled components inventory
+        if: always()
+        run: |
+          python scripts/check_bundled_components.py \
+            --agent-repo sysmanage-agent \
+            --docs-repo sysmanage-docs
+
+      # Every command the agent accepts has an entry in
+      # security/command-inventory.yaml and docs/security/command-inventory.md
+      # is current (ROADMAP 28.1).  The Pro+ engines are private and not
+      # checked out here, so their senders are skipped (the script says so)
+      # and the page, made with them, is not compared for staleness.
+      - name: Check the command inventory
+        if: always()
+        run: python scripts/command_inventory.py --check --agent-repo sysmanage-agent

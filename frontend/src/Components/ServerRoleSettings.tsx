@@ -37,6 +37,8 @@ import {
 } from './AirgapKeyManagement';
 import FederationRoleCard from './FederationRoleCard';
 import { refreshLicenseCache, isModuleLicensed } from '../Services/license';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 type ServerRole = 'standard' | 'collector' | 'repository';
 
@@ -56,6 +58,8 @@ const ServerRoleSettings: React.FC = () => {
   const [selectedRole, setSelectedRole] = useState<ServerRole>('standard');
   const [error, setError] = useState<string | null>(null);
   const [snackOpen, setSnackOpen] = useState(false);
+  // Changing the server role needs Manage Server Settings (the server checks).
+  const canManage = usePermission(SecurityRoles.MANAGE_SERVER_SETTINGS);
 
   // Air-gap (collector/repository) and federation are ENTERPRISE features.
   // Resolve their licensing so we never offer a role -- or render the federation
@@ -251,6 +255,7 @@ const ServerRoleSettings: React.FC = () => {
         </RadioGroup>
       </FormControl>
 
+      {canManage && (
       <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
         <Button
           variant="contained"
@@ -271,6 +276,7 @@ const ServerRoleSettings: React.FC = () => {
           </Typography>
         )}
       </Box>
+      )}
 
       {/* Role-specific key management. Keyed on the *saved* role
           (currentRole), not the radio selection, so the cards reflect

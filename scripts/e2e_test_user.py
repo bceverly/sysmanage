@@ -37,6 +37,50 @@ TEST_USER_PASSWORD = "E2ETestPassword123!"
 TEST_USER_ID = "e2e-test-user-id-00000000"  # Fixed ID for easy cleanup
 
 
+def _server_resolved_db_url():
+    """The server's own (psycopg3-dialect) DB URL, or None when it has none."""
+    from backend.persistence.db import get_database_url as _app_db_url
+
+    url = _app_db_url()
+    if not url:
+        return None
+    # The app's resolver returns a bare ``postgresql://`` URL and applies
+    # the psycopg3-dialect rewrite separately (right before create_engine).
+    # Do the same here, or SQLAlchemy defaults a bare ``postgresql://`` to
+    # the psycopg2 dialect -- which this project does NOT install (it uses
+    # psycopg3) → ModuleNotFoundError: No module named 'psycopg2'.
+    try:
+        from backend.persistence.db import _psycopg_url
+
+        url = _psycopg_url(url)
+    except Exception:  # noqa: BLE001 - helper absent; do the minimal rewrite
+        if url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://") :]
+    # Mirror the app's masking-free log, but don't print the URL (it
+    # carries the password).  The fallback below prints host/db only.
+    print("Using server-resolved database URL")
+    return url
+
+
+def _url_from_db_block(db_config):
+    """The SQLAlchemy URL for a sysmanage.yaml ``database:`` block."""
+    # A SQLite-style config names a ``path`` and no ``host``; anything else
+    # (PostgreSQL-style host, port, etc., or neither) is PostgreSQL with
+    # the config values
+    if "host" not in db_config and "path" in db_config:
+        db_path = db_config.get("path", "sysmanage.db")
+        print(f"Using SQLite database: {db_path}")
+        return f"sqlite:///{db_path}"
+    host = db_config.get("host", "localhost")
+    port = db_config.get("port", 5432)
+    name = db_config.get("name", "sysmanage")
+    user = db_config.get("user", "sysmanage")
+    password = db_config.get("password", "")
+    url = f"postgresql+psycopg://{user}:{password}@{host}:{port}/{name}"
+    print(f"Using PostgreSQL database: {host}:{port}/{name}")
+    return url
+
+
 def get_database_url():
     """Resolve the database URL the same way the running server does.
 
@@ -49,25 +93,8 @@ def get_database_url():
     connects fine.
     """
     try:
-        from backend.persistence.db import get_database_url as _app_db_url
-
-        url = _app_db_url()
+        url = _server_resolved_db_url()
         if url:
-            # The app's resolver returns a bare ``postgresql://`` URL and applies
-            # the psycopg3-dialect rewrite separately (right before create_engine).
-            # Do the same here, or SQLAlchemy defaults a bare ``postgresql://`` to
-            # the psycopg2 dialect -- which this project does NOT install (it uses
-            # psycopg3) → ModuleNotFoundError: No module named 'psycopg2'.
-            try:
-                from backend.persistence.db import _psycopg_url
-
-                url = _psycopg_url(url)
-            except Exception:  # noqa: BLE001 - helper absent; do the minimal rewrite
-                if url.startswith("postgresql://"):
-                    url = "postgresql+psycopg://" + url[len("postgresql://") :]
-            # Mirror the app's masking-free log, but don't print the URL (it
-            # carries the password).  The fallback below prints host/db only.
-            print("Using server-resolved database URL")
             return url
     except Exception as exc:  # noqa: BLE001 - fall back to the YAML reader below
         print(f"Note: could not use the server DB resolver ({exc}); reading YAML.")
@@ -80,32 +107,7 @@ def get_database_url():
         try:
             with open(path, "r", encoding="utf-8") as f:
                 config = yaml.safe_load(f)
-                db_config = config.get("database", {})
-
-                # Check if it has PostgreSQL-style config (host, port, etc.)
-                if "host" in db_config:
-                    host = db_config.get("host", "localhost")
-                    port = db_config.get("port", 5432)
-                    name = db_config.get("name", "sysmanage")
-                    user = db_config.get("user", "sysmanage")
-                    password = db_config.get("password", "")
-                    url = f"postgresql+psycopg://{user}:{password}@{host}:{port}/{name}"
-                    print(f"Using PostgreSQL database: {host}:{port}/{name}")
-                    return url
-                elif "path" in db_config:
-                    db_path = db_config.get("path", "sysmanage.db")
-                    print(f"Using SQLite database: {db_path}")
-                    return f"sqlite:///{db_path}"
-                else:
-                    # Default to PostgreSQL with the config values
-                    host = db_config.get("host", "localhost")
-                    port = db_config.get("port", 5432)
-                    name = db_config.get("name", "sysmanage")
-                    user = db_config.get("user", "sysmanage")
-                    password = db_config.get("password", "")
-                    url = f"postgresql+psycopg://{user}:{password}@{host}:{port}/{name}"
-                    print(f"Using PostgreSQL database: {host}:{port}/{name}")
-                    return url
+                return _url_from_db_block(config.get("database", {}))
         except FileNotFoundError:
             continue
         except Exception as e:
@@ -262,7 +264,7 @@ def _delete_user_by_id(session, user_id, email):
     # future code change that adds an attacker-influenced table name
     # cannot inject SQL.  Belt-and-suspenders on top of the
     # hardcoded-list constraint above.
-    _TABLE_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+    _TABLE_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\Z")
     for table in related_tables:
         if not _TABLE_IDENT_RE.match(table):
             # Should never happen given the hardcoded list, but

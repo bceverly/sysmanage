@@ -69,6 +69,15 @@ SKIP_NAME_RE = re.compile(r"^(test_|conftest\.py$)")
 MSGID_RE = re.compile(r'^msgid "(.*)"$', re.M)
 
 
+def _skipped(path: Path) -> bool:
+    """True for a file that legitimately holds no shipped strings."""
+    if any(part in SKIP_PARTS for part in path.parts):
+        return True
+    if SKIP_NAME_RE.match(path.name):
+        return True
+    return any(part.startswith("test") for part in path.parts)
+
+
 def _source_files(surface) -> list[Path]:
     out: list[Path] = []
     for root in surface["roots"]:
@@ -76,14 +85,7 @@ def _source_files(surface) -> list[Path]:
         if not base.is_dir():
             continue
         for pattern in surface["globs"]:
-            for path in sorted(base.rglob(pattern)):
-                if any(part in SKIP_PARTS for part in path.parts):
-                    continue
-                if SKIP_NAME_RE.match(path.name):
-                    continue
-                if any(part.startswith("test") for part in path.parts):
-                    continue
-                out.append(path)
+            out += [p for p in sorted(base.rglob(pattern)) if not _skipped(p)]
     return out
 
 

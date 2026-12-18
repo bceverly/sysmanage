@@ -35,6 +35,8 @@ export interface CloneRequest {
   fresh_capture?: boolean;
   /** The copy keeps the network its installer gave it, not the snapshot's. */
   keep_network?: boolean;
+  /** Clone a snapshot that is not signed (refused otherwise, as a restore is). */
+  acknowledge_unsigned?: boolean;
 }
 
 /** Started (``id`` is the storage host's run), or held for a second approver. */

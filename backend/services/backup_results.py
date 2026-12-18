@@ -21,6 +21,7 @@ immutable).  The repository's size is each capture's ``repository_bytes``.
 
 import json
 import logging
+import re
 import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -354,6 +355,28 @@ def snapshot_name(value: str) -> str:
     return value.rsplit("::", 1)[-1]
 
 
+# The names a restore request accepts (api/backups.py): a reported name goes
+# on into commands to OTHER hosts (sign and copy on a storage host, restore on
+# a client), so an agent's report is held to the same rule (28.5).
+_SNAPSHOT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:+-]{0,254}\Z")
+
+
+def clean_snapshot_name(name: Any, run: Any = None, quiet=False) -> Optional[str]:
+    """``name`` when it is a valid snapshot name, else None (logged unless
+    ``quiet``: the caller counts and logs once)."""
+    if isinstance(name, str) and _SNAPSHOT_NAME.match(name):
+        return name
+    if quiet:
+        return None
+    logger.warning(
+        "Backup run %s: refused a reported snapshot name that is not a valid "
+        "snapshot name (%r)",
+        getattr(run, "id", None),
+        str(name)[:80],
+    )
+    return None
+
+
 AUDIT_LEVELS = ("error", "warning", "ok")
 MAX_AUDIT_FINDINGS = 64
 
@@ -396,7 +419,7 @@ def _store_outcome(run: models.BackupRun, payload: Dict[str, Any]) -> Dict[str, 
     version = payload.get("restate_version")
     run.restate_version = str(version)[:64] if version else None
     if isinstance(result.get("snapshot"), str):
-        run.snapshot = snapshot_name(result["snapshot"])[:255]
+        run.snapshot = clean_snapshot_name(snapshot_name(result["snapshot"]), run)
     message = _first_error(result) or result.get("error") or result.get("message")
     if message:
         run.message = str(message)[:_MESSAGE_LIMIT]
@@ -715,7 +738,11 @@ def _refresh(
     the rest of ITS snapshots -- never those of the repository before an
     encrypted one, which this listing does not cover."""
     present = set()
+    refused = 0
     for entry in entries:
+        if clean_snapshot_name(entry["name"], quiet=True) is None:
+            refused += 1
+            continue
         present.add(entry["name"])
         fields = {"created_at": _parse_time(entry.get("time") or entry.get("at"))}
         if sizes:
@@ -725,6 +752,13 @@ def _refresh(
                 new_bytes=_int(entry.get("new_bytes")),
             )
         _upsert_snapshot(db, policy, entry["name"][:255], fields)
+    if refused:
+        logger.warning(
+            "Backup policy %s: refused %d reported snapshot name(s) that are not "
+            "valid snapshot names",
+            policy.id,
+            refused,
+        )
     _retire_missing(db, policy, present)
 
 

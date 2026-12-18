@@ -28,6 +28,7 @@ from backend.api.repository_mirroring_helpers import (
     _parse_uuid,
 )
 from backend.api.repository_mirroring_schemas import MirrorSetupInstallRequest
+from backend.api.role_required import MANAGE_MIRRORS_ROLE
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
@@ -90,7 +91,7 @@ def get_mirror_setup_status(host_id: str, db: Session = Depends(get_tenant_db)):
 
 @router.post(
     "/mirror-repositories/setup-status/{host_id}/refresh",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def refresh_mirror_setup_status(host_id: str, db: Session = Depends(get_tenant_db)):
     """Queue a tool-presence probe.  The probe's command_result lands
@@ -115,7 +116,7 @@ def refresh_mirror_setup_status(host_id: str, db: Session = Depends(get_tenant_d
 
 @router.post(
     "/mirror-repositories/setup-install/{host_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def install_mirror_tools(
     host_id: str,
@@ -193,7 +194,9 @@ def list_platform_configs(db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
-@router.post("/mirror-platform-configs", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/mirror-platform-configs", dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE]
+)
 def create_platform_config(
     request: PlatformConfigRequest = Body(...),
     db: Session = Depends(get_tenant_db),
@@ -247,7 +250,10 @@ def get_platform_config(cfg_id: str, db: Session = Depends(get_tenant_db)):
     return row.to_dict()
 
 
-@router.put("/mirror-platform-configs/{cfg_id}", dependencies=[Depends(JWTBearer())])
+@router.put(
+    "/mirror-platform-configs/{cfg_id}",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
+)
 def update_platform_config(
     cfg_id: str,
     request: PlatformConfigRequest = Body(...),
@@ -287,7 +293,10 @@ def update_platform_config(
     return row.to_dict()
 
 
-@router.delete("/mirror-platform-configs/{cfg_id}", dependencies=[Depends(JWTBearer())])
+@router.delete(
+    "/mirror-platform-configs/{cfg_id}",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
+)
 def delete_platform_config(
     cfg_id: str,
     db: Session = Depends(get_tenant_db),

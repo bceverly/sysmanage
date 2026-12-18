@@ -95,7 +95,7 @@ _PROFILES: Tuple[Tuple[Tuple[str, ...], int, int, int, int, int], ...] = (
 )
 _FALLBACK_PROFILE = ((), 512, 2048, 8, 20, 2)
 
-_SIZE_RE = re.compile(r"^(\d+(?:\.\d+)?)\s*([MGT]?)(?:I?B)?$", re.IGNORECASE)
+_SIZE_RE = re.compile(r"^(\d+(?:\.\d+)?)\s*([MGT]?)(?:I?B)?\Z", re.IGNORECASE)
 _UNIT_MIB = {"M": 1, "G": _MIB_PER_GIB, "T": _MIB_PER_GIB * _MIB_PER_GIB}
 
 

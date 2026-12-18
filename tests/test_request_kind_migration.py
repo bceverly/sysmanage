@@ -210,3 +210,43 @@ def test_the_offsite_copy_tables_come_and_go():
         assert offsite <= tables()
     finally:
         os.unlink(db_path)
+
+
+def test_a_fleet_request_needs_no_host_and_the_downgrade_drops_them():
+    """q151fleet4eyes: a fleet-wide command's request has no host_id."""
+    fd, db_path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+
+    def host_id_nullable():
+        conn = sqlite3.connect(db_path)
+        try:
+            rows = conn.execute("PRAGMA table_info(backup_restore_request)")
+            return {r[1]: not r[3] for r in rows}["host_id"]
+        finally:
+            conn.close()
+
+    try:
+        _alembic(["upgrade", "q150nfsdrop"], db_path)
+        assert host_id_nullable() is False
+        _alembic(["upgrade", "head"], db_path)
+        assert host_id_nullable() is True
+        _alembic(["upgrade", "head"], db_path)  # idempotent
+        conn = sqlite3.connect(db_path)
+        conn.execute(
+            "INSERT INTO backup_restore_request (id, host_id, kind, body, status,"
+            " requested_by, requested_at) VALUES ('r1', NULL, 'fleet_shell', '{}',"
+            " 'pending', 'a@example.com', '2026-12-17 00:00:00')"
+        )
+        conn.commit()
+        conn.close()
+        _alembic(["downgrade", "q150nfsdrop"], db_path)
+        assert host_id_nullable() is False
+        conn = sqlite3.connect(db_path)
+        assert conn.execute(
+            "SELECT count(*) FROM backup_restore_request"
+        ).fetchone() == (0,)
+        conn.close()
+        _alembic(["upgrade", "head"], db_path)
+        assert host_id_nullable() is True
+    finally:
+        os.unlink(db_path)

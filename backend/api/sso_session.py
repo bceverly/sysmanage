@@ -119,6 +119,7 @@ def _module_loaded() -> bool:
     return module_loader.get_module("external_idp_engine") is not None
 
 
+# nosemgrep: sysmanage-route-without-auth -- server-wide SSO providers for login page
 @router.get("/api/auth/sso/providers")
 def list_sso_providers(db: Session = Depends(get_db)) -> List[Dict[str, Any]]:
     """The server-wide OIDC/SAML providers (anonymous).
@@ -171,6 +172,7 @@ def _tenants_for_domain(domain: str) -> List[uuid.UUID]:
         return []
 
 
+# nosemgrep: sysmanage-route-without-auth -- login discovery by email domain only
 @router.post("/api/auth/login/discover")
 def discover_login_methods(
     body: LoginDiscoveryRequest, db: Session = Depends(get_db)
@@ -217,6 +219,7 @@ def _provider_entry(row) -> Dict[str, Any]:
     }
 
 
+# nosemgrep: sysmanage-route-without-auth -- one-use SSO hand-off cookie (decode_jwt)
 @router.post("/api/auth/sso/session")
 def take_sso_session(request: Request, response: Response) -> Dict[str, Any]:
     """Hand the console the session an SSO callback just created -- once.

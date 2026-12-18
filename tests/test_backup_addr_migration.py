@@ -53,11 +53,13 @@ def test_the_address_column_is_added_and_job_files_re_sent():
         _alembic(["upgrade", "q56backupaddr"], db_path)
         assert _state(db_path) == (True, 8)
         _alembic(["stamp", "q55backupaudit"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # column already there
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # column already there (the columns go in q150nfsdrop)
         assert _state(db_path)[0]
         _alembic(["downgrade", "q55backupaudit"], db_path)
         assert not _state(db_path)[0]
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _state(db_path)[0]
     finally:
         os.unlink(db_path)

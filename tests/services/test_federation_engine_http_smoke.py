@@ -240,3 +240,25 @@ def test_backup_rollup_is_stored_and_shown(harness):
 def test_backup_rollup_rejects_a_malformed_body(harness):
     resp = _post(harness, "/rollups/backups", {"hosts_with_policy": -3})
     assert resp.status_code == 400, resp.text
+
+
+def test_assign_policy_to_unknown_site_is_404(harness):
+    """Regression guard (found 2026-12-17): assigning a policy to a site id
+    that does not exist let the service's LookupError escape as a 500."""
+    client = harness[0]
+    resp = client.post(
+        "/api/v1/federation/policies",
+        json={
+            "policy_type": "update_profile",
+            "name": "smoke-policy",
+            "definition": {"channel": "stable"},
+        },
+    )
+    assert resp.status_code == 200, resp.text
+    policy_id = resp.json()["policy"]["id"]
+    resp = client.post(
+        f"/api/v1/federation/policies/{policy_id}/assign",
+        json={"site_ids": [str(uuid.uuid4())]},
+    )
+    assert resp.status_code == 404, resp.text
+    assert resp.json()["detail"] == "Site not found"

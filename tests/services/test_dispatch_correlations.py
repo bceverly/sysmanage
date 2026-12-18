@@ -48,12 +48,12 @@ def test_a_result_handled_by_another_worker_is_routed(bind, worker_memory):
     try:
         with patch.object(proplus_dispatch, "_apply_simple_result") as applied:
             assert proplus_dispatch.route_proplus_command_result(
-                "m-1", {"success": True, "result": {}}, db
+                "m-1", {"success": True, "result": {}}, db, "h-1"
             )
         assert applied.call_args.args[1:4] == ("airgap_run", "mirroring:run-1", "h-1")
         # Claimed: routed once, never twice.
         assert not proplus_dispatch.route_proplus_command_result(
-            "m-1", {"success": True}, db
+            "m-1", {"success": True}, db, "h-1"
         )
     finally:
         db.close()
@@ -128,7 +128,7 @@ def test_a_full_pool_does_not_lose_the_result(tmp_path, worker_memory):
             db.connection()  # the handler's connection: the pool is now empty
             with patch.object(proplus_dispatch, "_apply_simple_result") as applied:
                 assert proplus_dispatch.route_proplus_command_result(
-                    "m-9", {"success": True, "result": {}}, db
+                    "m-9", {"success": True, "result": {}}, db, "h-9"
                 )
             assert applied.call_args.args[1:4] == (
                 "airgap_run",
@@ -233,6 +233,7 @@ def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_
                         "result": {},
                     },
                     db,
+                    "h-7",
                 )
             db.commit()
         finally:

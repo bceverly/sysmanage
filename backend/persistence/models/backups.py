@@ -188,11 +188,6 @@ class BackupPolicy(Base):
     # {code, level, params}): service account, restate-proxy, append-only.
     storage_audit = Column(Text, nullable=True)
     storage_audit_at = Column(DateTime, nullable=True)
-    # The host's address as last sent to the storage host (q56).  Unread
-    # since 28.10 (no export follows it); dropped with the NFS columns.
-    storage_client_address = Column(String(64), nullable=True)
-    # NFS-only (q57), unread since 28.10; dropped by step 2's migration.
-    storage_nfs_path = Column(String(1024), nullable=True)
     # The storage host's restate has ``protect`` (2.1.0.1+) and its job is
     # installed (q59): capture -> protect -> seal -> prune.
     storage_protects = Column(Boolean, nullable=False, default=False)
@@ -217,7 +212,6 @@ class BackupPolicy(Base):
     # (``encrypt_key_ref``).  Community never sets any of them.
     repository_dir = Column(String(255), nullable=True)
     previous_repository_dir = Column(String(255), nullable=True)
-    previous_nfs_path = Column(String(1024), nullable=True)  # unread since 28.10
     encrypt_public_key = Column(Text, nullable=True)
     encrypt_fingerprint = Column(String(64), nullable=True)
     encrypt_key_ref = Column(String(1024), nullable=True)
@@ -476,12 +470,6 @@ class BackupReach(Base):
     command_id = Column(String(36), nullable=True, index=True)
     requested_at = Column(DateTime, nullable=False)
     checked_at = Column(DateTime, nullable=True)
-    # 25.8, behind NAT over NFS: unread since 28.10 (the proxy knows hosts by
-    # their token, never their address); dropped with the NFS columns.
-    local_port = Column(Integer, nullable=True)
-    peers_command_id = Column(String(36), nullable=True, index=True)
-    seen_as = Column(String(255), nullable=True)
-    nat_checked_at = Column(DateTime, nullable=True)
 
 
 class BackupRestoreRequest(Base):
@@ -493,10 +481,13 @@ class BackupRestoreRequest(Base):
     __tablename__ = "backup_restore_request"
 
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    # None for a fleet-wide command (28.5, q151fleet4eyes): its hosts are in
+    # ``body``.
     host_id = Column(
-        GUID(), ForeignKey(_HOST_FK, ondelete="CASCADE"), nullable=False, index=True
+        GUID(), ForeignKey(_HOST_FK, ondelete="CASCADE"), nullable=True, index=True
     )
-    # restore / rebuild / clone / wipe / migrate (q112requestkind)
+    # restore / rebuild / clone / wipe / migrate (q112requestkind), and the
+    # fleet-wide commands (backend/services/fleet_four_eyes.py)
     kind = Column(String(16), nullable=False, default="restore")
     body = Column(Text, nullable=False)
     target = Column(Text, nullable=True)  # JSON: where a rebuild or clone goes

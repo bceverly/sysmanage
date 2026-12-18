@@ -520,6 +520,14 @@ jobs:
     - name: Run Pylint
       run: |
         python -m pylint backend/ --rcfile=.pylintrc
+        # Cognitive complexity at 15, as SonarQube (ROADMAP 28.34).
+        python scripts/check_cognitive_complexity.py backend scripts installer
+
+    # Every route that sends an agent a command checks a role, or is listed
+    # with the reason a login is enough (ROADMAP 28.5).  The Pro+ engines are
+    # private and not checked out here; their entries are skipped.
+    - name: Command-sending routes check a role
+      run: python scripts/check_login_only_routes.py
 
     - name: Run i18n gates (key coverage + placeholder integrity)
       run: |

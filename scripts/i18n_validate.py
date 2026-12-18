@@ -227,6 +227,16 @@ def _is_test_file(path: Path) -> bool:
     return "__tests__" in path.parts or ".test." in path.name or ".spec." in path.name
 
 
+def _fill_unset(found: dict[str, str], matches, value_of) -> None:
+    """Set ``found[key] = value_of(match)`` for each match whose key has no
+    non-empty value yet (an earlier, stronger form wins)."""
+    for match in matches:
+        key = match.group(1)
+        if key in found and found[key]:
+            continue
+        found[key] = value_of(match)
+
+
 def _extract_from_file(path: Path) -> dict[str, str]:
     found: dict[str, str] = {}
     try:
@@ -246,30 +256,29 @@ def _extract_from_file(path: Path) -> dict[str, str]:
     # Static template-literal form: ``t('key', `Some text`)``.  Treated
     # identically to a plain string fallback once the backticks are
     # stripped.  Skipped silently for interpolated templates.
-    for match in T_CALL_TEMPLATE_FALLBACK.finditer(text):
-        key = match.group(1)
-        if key in found and found[key]:
-            continue
-        literal = match.group(2)
-        found[key] = literal[1:-1]  # strip surrounding backticks
+    _fill_unset(
+        found,
+        T_CALL_TEMPLATE_FALLBACK.finditer(text),
+        lambda match: match.group(2)[1:-1],  # strip surrounding backticks
+    )
     # ``defaultValue:`` option form: ``t('key', { defaultValue: '...' })``
     # -- common when the call also passes interpolation params.
-    for match in T_CALL_DEFAULTVALUE.finditer(text):
-        key = match.group(1)
-        if key in found and found[key]:
-            continue
-        found[key] = _decode_string_literal(match.group(2))
+    _fill_unset(
+        found,
+        T_CALL_DEFAULTVALUE.finditer(text),
+        lambda match: _decode_string_literal(match.group(2)),
+    )
     # Interpolated template-literal fallback -- last-resort extraction so
     # ``t('key', `Hello ${name}`)`` doesn't end up with no fallback at
     # all.  ``${expr}`` is rewritten to ``{{}}`` so the resulting string
     # is human-readable (and i18next-compatible enough that calling
     # interpolation with the right options would still work).
-    for match in T_CALL_INTERP_TEMPLATE_FALLBACK.finditer(text):
-        key = match.group(1)
-        if key in found and found[key]:
-            continue
-        literal = match.group(2)[1:-1]  # strip surrounding backticks
-        found[key] = _INTERP_EXPR.sub("{{}}", literal)
+    _fill_unset(
+        found,
+        T_CALL_INTERP_TEMPLATE_FALLBACK.finditer(text),
+        # strip surrounding backticks, then rewrite each ``${expr}``
+        lambda match: _INTERP_EXPR.sub("{{}}", match.group(2)[1:-1]),
+    )
     # Permissive reference matcher for keys whose fallback expression the
     # strict regex couldn't capture (e.g., function-call fallbacks).  We
     # don't know the en value from source, so the seeder will leave an
@@ -417,76 +426,95 @@ def _is_live(key: str, code_keys) -> bool:
     )
 
 
+def _print_head(keys: list[str]) -> None:
+    """The first ten keys of a list, then a count of the rest (stderr)."""
+    for key in keys[:10]:
+        print(f"  - {key}", file=sys.stderr)
+    if len(keys) > 10:
+        print(f"  ... and {len(keys) - 10} more", file=sys.stderr)
+
+
+def _seed_missing(lang: str, missing: list[str], code_keys) -> None:
+    """Write a seed value for each missing key into ``lang``'s locale."""
+    data = load_locale(lang)
+    for key in missing:
+        en_value = code_keys[key]
+        if en_value:
+            # Source code provided the en fallback inline -- use it.
+            seeded = en_value if lang == "en" else f"[TODO] {en_value}"
+        else:
+            # Source code calls ``t('key')`` with no fallback string.
+            # Don't seed an empty string -- Playwright + screen-reader
+            # accessibility queries (getByRole heading by name)
+            # render empty strings as nameless elements that cannot
+            # be located.  Use a visible placeholder instead so the
+            # gap surfaces during testing and translation review.
+            seeded = f"[MISSING:{key}]"
+        insert_dotted(data, key, seeded)
+    write_locale(lang, data)
+    print(f"  → seeded {len(missing)} keys", file=sys.stderr)
+
+
+def _validate_locale(lang: str, code_keys, seed: bool) -> int:
+    """Check (or seed) one locale; the number of failures it adds (0-2)."""
+    failures = 0
+    flat = flatten(load_locale(lang))
+    missing = sorted(set(code_keys) - set(flat))
+    # Dynamic-prefix keys are live even without a static reference.
+    orphan = sorted(
+        k for k in (set(flat) - set(code_keys)) if not _is_live(k, set(code_keys))
+    )
+    if missing:
+        print(f"{lang}: {len(missing)} keys missing in locale", file=sys.stderr)
+        _print_head(missing)
+        if seed:
+            _seed_missing(lang, missing, code_keys)
+        else:
+            failures += 1
+    if orphan and not seed:
+        # Phase 10 close-out (May 2026): orphans are a hard failure.
+        # Run ``scripts/i18n_validate.py --strip-orphans`` to clean up.
+        print(
+            f"{lang} [FAIL]: {len(orphan)} orphan keys not referenced in code",
+            file=sys.stderr,
+        )
+        _print_head(orphan)
+        failures += 1
+    return failures
+
+
+def _print_validate_failure(failures: int) -> None:
+    """The failure summary and the self-service fix for it (stderr)."""
+    print(
+        f"\nFAIL: {failures} locale(s) have missing or orphan keys",
+        file=sys.stderr,
+    )
+    # An "orphan" is a key in translation.json with no *static* t('...')
+    # reference.  There are exactly two legitimate causes -- spell out both so
+    # this failure is self-service:
+    print(
+        "\nOrphan keys are NOT fixed by `make i18n-fix` -- deleting a\n"
+        "translation is a judgment call, so pick the cause:\n"
+        "  1. Genuinely unused (e.g. you deleted the component that used it)\n"
+        "       -> make i18n-strip-orphans\n"
+        "  2. Looked up dynamically, e.g. t(`foo.bar.${x}`), so the scanner\n"
+        "     cannot see it and stripping would DELETE a real translation\n"
+        "       -> add its prefix ('foo.bar.') to DYNAMIC_KEY_PREFIXES near\n"
+        "          the top of scripts/i18n_validate.py\n"
+        "\nMissing keys are different: those ARE fixed in one command with\n"
+        "  make i18n-fix SERVICE=http://<host>:8765",
+        file=sys.stderr,
+    )
+
+
 def cmd_validate(seed: bool) -> int:
     code_keys = extract_keys()
     locales = list_locales()
     failures = 0
     for lang in locales:
-        flat = flatten(load_locale(lang))
-        missing = sorted(set(code_keys) - set(flat))
-        # Dynamic-prefix keys are live even without a static reference.
-        orphan = sorted(
-            k for k in (set(flat) - set(code_keys)) if not _is_live(k, set(code_keys))
-        )
-        if missing:
-            print(f"{lang}: {len(missing)} keys missing in locale", file=sys.stderr)
-            for key in missing[:10]:
-                print(f"  - {key}", file=sys.stderr)
-            if len(missing) > 10:
-                print(f"  ... and {len(missing) - 10} more", file=sys.stderr)
-            if seed:
-                data = load_locale(lang)
-                for key in missing:
-                    en_value = code_keys[key]
-                    if en_value:
-                        # Source code provided the en fallback inline -- use it.
-                        seeded = en_value if lang == "en" else f"[TODO] {en_value}"
-                    else:
-                        # Source code calls ``t('key')`` with no fallback string.
-                        # Don't seed an empty string -- Playwright + screen-reader
-                        # accessibility queries (getByRole heading by name)
-                        # render empty strings as nameless elements that cannot
-                        # be located.  Use a visible placeholder instead so the
-                        # gap surfaces during testing and translation review.
-                        seeded = f"[MISSING:{key}]"
-                    insert_dotted(data, key, seeded)
-                write_locale(lang, data)
-                print(f"  → seeded {len(missing)} keys", file=sys.stderr)
-            else:
-                failures += 1
-        if orphan and not seed:
-            # Phase 10 close-out (May 2026): orphans are a hard failure.
-            # Run ``scripts/i18n_validate.py --strip-orphans`` to clean up.
-            print(
-                f"{lang} [FAIL]: {len(orphan)} orphan keys not referenced in code",
-                file=sys.stderr,
-            )
-            for key in orphan[:10]:
-                print(f"  - {key}", file=sys.stderr)
-            if len(orphan) > 10:
-                print(f"  ... and {len(orphan) - 10} more", file=sys.stderr)
-            failures += 1
+        failures += _validate_locale(lang, code_keys, seed)
     if failures and not seed:
-        print(
-            f"\nFAIL: {failures} locale(s) have missing or orphan keys",
-            file=sys.stderr,
-        )
-        # An "orphan" is a key in translation.json with no *static* t('...')
-        # reference.  There are exactly two legitimate causes -- spell out both so
-        # this failure is self-service:
-        print(
-            "\nOrphan keys are NOT fixed by `make i18n-fix` -- deleting a\n"
-            "translation is a judgment call, so pick the cause:\n"
-            "  1. Genuinely unused (e.g. you deleted the component that used it)\n"
-            "       -> make i18n-strip-orphans\n"
-            "  2. Looked up dynamically, e.g. t(`foo.bar.${x}`), so the scanner\n"
-            "     cannot see it and stripping would DELETE a real translation\n"
-            "       -> add its prefix ('foo.bar.') to DYNAMIC_KEY_PREFIXES near\n"
-            "          the top of scripts/i18n_validate.py\n"
-            "\nMissing keys are different: those ARE fixed in one command with\n"
-            "  make i18n-fix SERVICE=http://<host>:8765",
-            file=sys.stderr,
-        )
+        _print_validate_failure(failures)
         return 1
     # stdout, deliberately.  Failures go to stderr, but a SUCCESS report on
     # stderr makes "passing" and "produced no output at all" look identical

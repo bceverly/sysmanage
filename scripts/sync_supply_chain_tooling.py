@@ -57,6 +57,12 @@ SHARED = [
 # safety scans Python dependency files; sysmanage-docs has none to scan.
 SHARED_WITH = {
     "requirements-safety.txt": ("sysmanage-agent", "sysmanage-professional-plus"),
+    # ROADMAP 28.34: the cognitive-complexity gate (the docs have no Python
+    # product code to gate).
+    "scripts/check_cognitive_complexity.py": ("sysmanage-agent", "sysmanage-professional-plus"),
+    # ROADMAP 28.7: this codebase's own semgrep rules and their runner.
+    ".semgrep/codebase.yml": ("sysmanage-agent", "sysmanage-professional-plus"),
+    "scripts/run_codebase_rules.py": ("sysmanage-agent", "sysmanage-professional-plus"),
 }
 HEADER_DONOR = "scripts/check_license_headers.py"
 

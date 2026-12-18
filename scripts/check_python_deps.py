@@ -84,26 +84,27 @@ def stale_requirements(files: Iterable[Path]) -> List[str]:
     seen: Set[Path] = set()
     for path in files:
         for source, line in _requirement_lines(path, seen):
-            try:
-                req = Requirement(line)
-            except InvalidRequirement:
-                continue  # a URL or local path; nothing to compare
-            if req.marker is not None and not req.marker.evaluate():
-                continue  # applies to another platform / Python version
-            try:
-                installed = metadata.version(req.name)
-            except metadata.PackageNotFoundError:
-                problems.append(
-                    f"{req.name}: not installed (wants {req}; {source.name})"
-                )
-                continue
-            if req.specifier and not req.specifier.contains(
-                installed, prereleases=True
-            ):
-                problems.append(
-                    f"{req.name}: {installed} installed, {source.name} wants {req.specifier}"
-                )
+            problem = _requirement_problem(source, line)
+            if problem:
+                problems.append(problem)
     return problems
+
+
+def _requirement_problem(source: Path, line: str) -> Optional[str]:
+    """Why the environment does not meet one requirement line, or None."""
+    try:
+        req = Requirement(line)
+    except InvalidRequirement:
+        return None  # a URL or local path; nothing to compare
+    if req.marker is not None and not req.marker.evaluate():
+        return None  # applies to another platform / Python version
+    try:
+        installed = metadata.version(req.name)
+    except metadata.PackageNotFoundError:
+        return f"{req.name}: not installed (wants {req}; {source.name})"
+    if req.specifier and not req.specifier.contains(installed, prereleases=True):
+        return f"{req.name}: {installed} installed, {source.name} wants {req.specifier}"
+    return None
 
 
 def load_ignores(
@@ -120,32 +121,34 @@ def load_ignores(
     problems: List[str] = []
     for entry in data.get("vulnerabilities") or []:
         vid = str((entry or {}).get("id") or "").strip()
-        if not vid:
-            problems.append(f"{path.name}: an entry has no id")
+        problem = _ignore_problem(entry, vid, today)
+        if problem:
+            problems.append(f"{path.name}: {problem}")
             continue
-        if not str(entry.get("reason") or "").strip():
-            problems.append(
-                f"{path.name}: {vid} has no reason -- every ignore must say why"
-            )
-            continue
-        expires = entry.get("expires")
-        if expires is not None:
-            if isinstance(expires, str):
-                try:
-                    expires = _dt.date.fromisoformat(expires)
-                except ValueError:
-                    problems.append(
-                        f"{path.name}: {vid} has an unreadable expires date"
-                    )
-                    continue
-            if expires < today:
-                problems.append(
-                    f"{path.name}: the ignore for {vid} expired on {expires}; "
-                    "re-check it and remove it or extend it with a new reason"
-                )
-                continue
         ids.append(vid)
     return ids, problems
+
+
+def _ignore_problem(entry, vid: str, today: _dt.date) -> Optional[str]:
+    """What is wrong with one ignore entry (without the file name), or None."""
+    if not vid:
+        return "an entry has no id"
+    if not str(entry.get("reason") or "").strip():
+        return f"{vid} has no reason -- every ignore must say why"
+    expires = entry.get("expires")
+    if expires is None:
+        return None
+    if isinstance(expires, str):
+        try:
+            expires = _dt.date.fromisoformat(expires)
+        except ValueError:
+            return f"{vid} has an unreadable expires date"
+    if expires < today:
+        return (
+            f"the ignore for {vid} expired on {expires}; "
+            "re-check it and remove it or extend it with a new reason"
+        )
+    return None
 
 
 def run_pip_audit(ignores: List[str], strict: bool) -> int:

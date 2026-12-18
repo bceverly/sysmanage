@@ -240,7 +240,7 @@ def _fips(engine, db_session):
     db_session.query.return_value.filter.return_value.first.return_value = host
     with patch.object(fips_actions, "_require_fips_license"), patch.object(
         fips_actions, "_compliance_engine", return_value=engine
-    ):
+    ), patch.object(fips_actions, "_require_role"):
         return fips_actions._change_fips(
             str(host.id), True, MagicMock(method=None), db_session, "a@b.c"
         )
@@ -268,6 +268,7 @@ def test_release_upgrade_passes_the_engine_refusal_only(caplog):
             id=uuid.uuid4()
         )
         with patch.object(lifecycle_actions, "_require_lifecycle_license"), \
+                patch.object(lifecycle_actions, "_require_role"), \
                 patch.object(lifecycle_actions, "_lifecycle_engine",
                              return_value=engine):  # fmt: skip
             return lifecycle_actions.upgrade_host_release(

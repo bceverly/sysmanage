@@ -68,6 +68,11 @@ class SecurityRoles(str, Enum):
     #   from scanning.
     RUN_MALWARE_SCANS = "Run Malware Scans"
     QUARANTINE_MALWARE = "Quarantine Malware"
+    # - Shared-state roles (28.5), seeded + granted to admins and full holders
+    #   by migration q154sharedroles: one message to every agent; logging,
+    #   WebSocket and server connection settings pushed to agents.
+    SEND_BROADCAST = "Send Broadcast"
+    MANAGE_AGENT_CONFIGURATION = "Manage Agent Configuration"
 
     # Integration Management Roles
     # - Queue Operations (alphabetical)
@@ -94,10 +99,28 @@ class SecurityRoles(str, Enum):
     DELETE_THIRD_PARTY_REPOSITORY = "Delete Third-Party Repository"
     DISABLE_THIRD_PARTY_REPOSITORY = "Disable Third-Party Repository"
     ENABLE_THIRD_PARTY_REPOSITORY = "Enable Third-Party Repository"
+    # - Air-gap content (28.5): see what is collected and imported; run the
+    #   collector side (schedules, runs, media, bundles); run the repository
+    #   side (import drive, ingest, trusted collector keys, agent mirrors).
+    #   Seeded + granted to admins and full holders by migration q152airgaproles.
+    VIEW_AIRGAP = "View Air-Gap"
+    MANAGE_AIRGAP_COLLECTION = "Manage Air-Gap Collection"
+    MANAGE_AIRGAP_REPOSITORY = "Manage Air-Gap Repository"
+    # - Content lifecycle (28.5): see environments, content views, versions
+    #   and bindings; create, edit, delete and reorder them.  Publish, promote
+    #   and serving keep their own package roles.  Seeded + granted to admins
+    #   and full holders by migration q153clmroles.
+    VIEW_CONTENT_LIFECYCLE = "View Content Lifecycle"
+    MANAGE_CONTENT_LIFECYCLE = "Manage Content Lifecycle"
+    # - Repository mirrors and package profiles (28.5, q154sharedroles).
+    MANAGE_REPOSITORY_MIRRORS = "Manage Repository Mirrors"
+    MANAGE_PACKAGE_PROFILES = "Manage Package Profiles"
 
     # Report Management Roles
     GENERATE_PDF_REPORT = "Generate PDF Report"
     VIEW_REPORT = "View Report"
+    # - Report templates and branding (28.5, q154sharedroles).
+    MANAGE_REPORT_TEMPLATES = "Manage Report Templates"
 
     # Script Management Roles
     # - Script CRUD Operations (alphabetical)
@@ -122,6 +145,8 @@ class SecurityRoles(str, Enum):
     # - Vault Operations (alphabetical)
     START_VAULT = "Start Vault"
     STOP_VAULT = "Stop Vault"
+    # - Dynamic secret leases: issue, revoke, reconcile (28.5, q154sharedroles)
+    MANAGE_DYNAMIC_SECRETS = "Manage Dynamic Secrets"  # nosec B105  # RBAC role name
 
     # Security Management Roles
     # - Antivirus Operations (alphabetical)
@@ -174,6 +199,11 @@ class SecurityRoles(str, Enum):
     ADD_ENABLED_PACKAGE_MANAGER = "Add Enabled Package Manager"
     REMOVE_ENABLED_PACKAGE_MANAGER = "Remove Enabled Package Manager"
     VIEW_ENABLED_PACKAGE_MANAGERS = "View Enabled Package Managers"
+
+    # Server Settings Roles (Settings group; 28.5, q154sharedroles): server
+    # settings, server and federation role, agent certificate mode, trusted
+    # federation peers, test email.
+    MANAGE_SERVER_SETTINGS = "Manage Server Settings"
 
     # Firewall Role Management Roles
     ADD_FIREWALL_ROLE = "Add Firewall Role"

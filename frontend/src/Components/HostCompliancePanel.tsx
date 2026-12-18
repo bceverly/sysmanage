@@ -39,6 +39,8 @@ import {
   PackageProfile,
   packageProfilesService,
 } from '../Services/packageProfiles';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { formatUTCTimestamp } from '../utils/dateUtils';
 import AirgapComplianceBucketsCard from './AirgapComplianceBucketsCard';
 
@@ -90,6 +92,7 @@ const statusChip = (status: ComplianceStatus | null, t: TFunction) => {
 
 const HostCompliancePanel: React.FC<HostCompliancePanelProps> = ({ hostId }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_PACKAGE_PROFILES);
 
   const [profiles, setProfiles] = useState<PackageProfile[]>([]);
   const [statuses, setStatuses] = useState<HostComplianceStatus[]>([]);
@@ -255,7 +258,7 @@ const HostCompliancePanel: React.FC<HostCompliancePanelProps> = ({ hostId }) => 
                   size="small"
                   startIcon={isScanning ? <CircularProgress size={14} /> : <PlayArrowIcon />}
                   onClick={() => handleScan(params.row.id)}
-                  disabled={isScanning}
+                  disabled={!canManage || isScanning}
                 >
                   {t('compliance.scanNow', 'Scan')}
                 </Button>
@@ -267,7 +270,7 @@ const HostCompliancePanel: React.FC<HostCompliancePanelProps> = ({ hostId }) => 
                   size="small"
                   startIcon={<CloudSyncIcon />}
                   onClick={() => handleDispatch(params.row.id)}
-                  disabled={isScanning}
+                  disabled={!canManage || isScanning}
                 >
                   {t('compliance.dispatch', 'Live Scan')}
                 </Button>

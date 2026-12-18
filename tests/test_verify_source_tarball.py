@@ -139,3 +139,14 @@ def test_rules_file_lines_are_well_formed(tmp_path):
     bad.write_text("* frontend/dist/* generated\n", encoding="utf-8")
     with pytest.raises(SystemExit):
         verify.load_rules(bad, "obs")
+
+
+def test_the_frontend_sbom_is_a_listed_product_for_the_rpm_channels(tmp_path, tree):
+    """v3.16.1.10: deploy-copr copies build-frontend's sbom/ into the tarball,
+    and both specs ship it.  Only that file: any other sbom/ file still fails."""
+    sbom = {"sbom/frontend-sbom.json": b"{}"}
+    for channel in ("copr", "obs"):
+        name = f"{channel}.tar.gz"
+        assert run(tree, make_tarball(tmp_path, sbom, name), channel=channel) == 0
+    other = {"sbom/backend-sbom.json": b"{}"}
+    assert run(tree, make_tarball(tmp_path, other, "x.tar.gz"), channel="copr") == 1

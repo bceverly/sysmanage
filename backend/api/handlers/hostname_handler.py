@@ -13,8 +13,35 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import inbound_identity
 
 logger = get_logger(__name__)
+
+
+def _refused_name(db: Session, host, new_hostname) -> bool:
+    """28.5: a host may take only a plain name no other host has.  Its name
+    is how sessions find their host row and travels on into other hosts'
+    commands; a compromised agent "renaming" itself to another host's name,
+    or to a string with shell or markup in it, is refused and logged."""
+    if inbound_identity.clean_hostname(new_hostname) is None:
+        inbound_identity.refuse(
+            "new host name is not a plain name",
+            "hostname_changed",
+            host.id,
+            str(new_hostname)[:80],
+        )
+        return True
+    other = (
+        db.query(models.Host.id)
+        .filter(models.Host.fqdn == new_hostname, models.Host.id != host.id)
+        .first()
+    )
+    if other is None:
+        return False
+    inbound_identity.refuse(
+        "new host name is another host's", "hostname_changed", host.id, other[0]
+    )
+    return True
 
 
 async def handle_hostname_changed(  # NOSONAR
@@ -61,6 +88,8 @@ async def handle_hostname_changed(  # NOSONAR
         host = db.query(models.Host).filter(models.Host.id == host_id).first()
         if not host:
             logger.warning(_("Host %s not found for hostname update"), host_id)
+            return
+        if _refused_name(db, host, new_hostname):
             return
 
         old_hostname = host.fqdn

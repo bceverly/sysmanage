@@ -9,7 +9,6 @@ Provides endpoints for retrieving available packages from different package mana
 
 import logging
 import asyncio
-from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -25,7 +24,6 @@ from backend.api.packages_helpers import (
     search_packages_sync,
 )
 from backend.api.packages_models import (
-    InstallationCompletionRequest,
     InstallationHistoryItem,
     InstallationHistoryResponse,
     OSPackageSummary,
@@ -35,13 +33,13 @@ from backend.api.packages_models import (
     PackageUninstallRequest,
     PackageUninstallResponse,
 )
+from backend.api.role_required import role_required
 from backend.api.packages_operations import (
     install_packages_operation,
     uninstall_packages_operation,
 )
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _, run_in_executor_with_language
-from backend.persistence.db import get_db
 from backend.persistence.models import (
     AvailablePackage,
     Host,
@@ -49,6 +47,7 @@ from backend.persistence.models import (
     InstallationRequest,
 )
 from backend.persistence.partitions import get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_manager import (
     Priority,
@@ -483,56 +482,13 @@ def get_installation_history(
         ) from e
 
 
-@router.post("/installation-complete")
-def handle_installation_completion(
-    request: InstallationCompletionRequest,
-    # Agent-called (no logged-in user → no active-tenant context), so this stays
-    # on the main engine until the inbound queue/processor tenant-routing lands.
-    db: Session = Depends(get_db),
-):
-    """
-    Handle completion notification from agent.
-
-    This endpoint is called by the agent when a package installation request completes.
-    The agent passes back the request_id (UUID) and the result log.
-    """
-    try:
-        # Find the installation request
-        installation_request = (
-            db.query(InstallationRequest)
-            .filter(InstallationRequest.id == request.request_id)
-            .first()
-        )
-
-        if not installation_request:
-            raise HTTPException(
-                status_code=404,
-                detail=_("Installation request not found: %s") % request.request_id,
-            )
-
-        # Update the request with completion data
-        now = datetime.now(timezone.utc).replace(tzinfo=None)
-        installation_request.completed_at = now
-        installation_request.status = "completed" if request.success else "failed"
-        installation_request.result_log = request.result_log
-        installation_request.updated_at = now
-
-        db.commit()
-
-        return {"success": True, "message": _("Installation completion recorded")}
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.exception("Failed to record installation completion")
-        db.rollback()
-        raise HTTPException(
-            status_code=500,
-            detail=_("Failed to record installation completion"),
-        ) from e
-
-
-@router.delete("/installation-history/{request_id}")
+# Agents report completion over the WebSocket (installation_complete); the
+# HTTP completion route that sat here took any login and is gone (28.5).
+# Deleting a record of an installation needs the role that makes one.
+@router.delete(
+    "/installation-history/{request_id}",
+    dependencies=[role_required(SecurityRoles.ADD_PACKAGE)],
+)
 def delete_installation_record(
     request_id: str,
     db: Session = Depends(get_tenant_db),

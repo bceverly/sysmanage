@@ -1422,7 +1422,7 @@ pq-cert-vendors-record: $(VENV_ACTIVATE)
 	@$(PYTHON) scripts/check_pq_cert_vendors.py --record
 
 
-lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content supply-chain-sync-check sync-cross-tooling-check
+lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content supply-chain-sync-check sync-cross-tooling-check lint-bundled-components lint-complexity lint-login-only-routes lint-codebase-rules
 	@echo "[OK] All linting completed successfully!"
 
 # Guard: the per-platform nginx configs are GENERATED from one template.
@@ -5213,3 +5213,49 @@ sync-cross-tooling:
 	@$(PYTHON) scripts/sync_cross_tooling.py
 
 .PHONY: sync-cross-tooling-check sync-cross-tooling
+
+# Everything the packages bundle has a reason, a pin and a release that still
+# needs it (bundled-components.yaml).  This repository's pins only; the weekly
+# os-freshness workflow also passes --agent-repo and --docs-repo.
+lint-bundled-components:
+	@$(PYTHON) scripts/check_bundled_components.py
+
+.PHONY: lint-bundled-components
+
+# Every way to make an agent act (ROADMAP 28.1): what the agent accepts, who
+# sends each command (route or background job) and the roles checked there,
+# joined with the hand-kept security/command-inventory.yaml into
+# docs/security/command-inventory.md.  NOT part of `make lint`: it reads the
+# sibling sysmanage-agent checkout (and sysmanage-professional-plus when it is
+# there), which may be absent; without the agent it says so and passes.  The
+# weekly os-freshness workflow runs it with --agent-repo.
+COMMAND_INVENTORY_PROPLUS ?= ../sysmanage-professional-plus
+COMMAND_INVENTORY_ARGS ?= $(if $(wildcard $(COMMAND_INVENTORY_PROPLUS)/module-source),--proplus-repo $(COMMAND_INVENTORY_PROPLUS),)
+
+command-inventory: $(VENV_ACTIVATE)
+	@$(PYTHON) scripts/command_inventory.py $(COMMAND_INVENTORY_ARGS)
+
+lint-command-inventory: $(VENV_ACTIVATE)
+	@echo "=== Command inventory (security/command-inventory.yaml) ==="
+	@$(PYTHON) scripts/command_inventory.py --check $(COMMAND_INVENTORY_ARGS)
+
+lint-login-only-routes: $(VENV_ACTIVATE)
+	@echo "=== Command-sending routes without a role check (security/login-only-routes.yaml) ==="
+	@$(PYTHON) scripts/check_login_only_routes.py $(if $(wildcard ../sysmanage-professional-plus/module-source),--proplus-repo ../sysmanage-professional-plus)
+
+.PHONY: command-inventory lint-command-inventory lint-login-only-routes
+
+# Cognitive complexity at 15 (SonarQube's python:S3776 threshold) for every
+# Python function outside tests, Cython engines included: refactor, never
+# suppress (ROADMAP 28.34).  scripts/check_cognitive_complexity.py is shared
+# from sysmanage (sync_supply_chain_tooling.py).
+lint-complexity:
+	@$(PYTHON) scripts/check_cognitive_complexity.py backend scripts installer
+
+# This codebase's own semgrep rules (ROADMAP 28.7): a command field reaching a
+# program or path unvalidated, root around elevate(), a route without
+# authentication.  Gating in `lint` and in CI (supply-chain.yml).  A finding
+# is fixed, or suppressed on its line with the reason:
+# # nosemgrep: <rule-id> -- <why>.
+lint-codebase-rules: $(SEMGREP)
+	@$(PYTHON) scripts/run_codebase_rules.py --semgrep $(SEMGREP)

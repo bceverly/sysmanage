@@ -400,26 +400,29 @@ def check_obs_results(config, fetch, report):
     """
     for project, chans in sorted(_obs_channels(config).items()):
         for chan in chans:
-            url = OBS_PUBLIC_RESULT.format(project=project, package=chan.package)
-            text = fetch.text(url)
-            if not text:
-                _unreachable(
-                    report, f"OBS build results of {project}/{chan.package}", url, fetch
-                )
-                continue
-            try:
-                rows = parse_results(text, chan.package)
-            except ElementTree.ParseError as exc:
-                fetch.errors[url] = f"not XML: {exc}"
-                _unreachable(
-                    report, f"OBS build results of {project}/{chan.package}", url, fetch
-                )
-                continue
-            for repo, arch, state, details in rows:
-                if state in BAD_STATES:
-                    _obs_build_finding(
-                        project, chan, (repo, arch, state, details), report
-                    )
+            _check_obs_channel_results(project, chan, fetch, report)
+
+
+def _check_obs_channel_results(project, chan, fetch, report):
+    """One obs channel's last build results: a finding per bad repository."""
+    url = OBS_PUBLIC_RESULT.format(project=project, package=chan.package)
+    text = fetch.text(url)
+    if not text:
+        _unreachable(
+            report, f"OBS build results of {project}/{chan.package}", url, fetch
+        )
+        return
+    try:
+        rows = parse_results(text, chan.package)
+    except ElementTree.ParseError as exc:
+        fetch.errors[url] = f"not XML: {exc}"
+        _unreachable(
+            report, f"OBS build results of {project}/{chan.package}", url, fetch
+        )
+        return
+    for repo, arch, state, details in rows:
+        if state in BAD_STATES:
+            _obs_build_finding(project, chan, (repo, arch, state, details), report)
 
 
 def _obs_build_whose(state, details):

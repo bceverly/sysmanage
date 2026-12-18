@@ -28,9 +28,22 @@ from typing import Optional
 
 from sqlalchemy.orm import sessionmaker
 
+from backend.i18n import N_
 from backend.persistence import db, models
 
 logger = logging.getLogger(__name__)
+
+# Stored in the bundle's error_message and translated when it is read
+# (backend.i18n.stored_message); the detail goes to the server log.
+_NO_SCRIPT = N_(
+    "The air-gap build script is not installed on this server. The server log has the details."
+)
+_NOT_STARTED = N_(
+    "The air-gap build script could not be started. The server log has the details."
+)
+_NO_ISO = N_(
+    "The air-gap build finished without producing its disc image. The server log has the details."
+)
 
 # Where built ISOs live on the sysmanage server.  Owned by the
 # sysmanage system user; the postinst should chown -R sysmanage:sysmanage
@@ -96,14 +109,16 @@ def _run_build(bundle_id: uuid.UUID, product: str) -> None:
     """Subprocess runner.  Runs in a background thread."""
     script = _resolve_script()
     if script is None:
+        logger.error(
+            "air-gap bundle %s: no build script in %s",
+            bundle_id,
+            ", ".join(_SCRIPT_NAMES),
+        )
         _update_bundle(
             bundle_id,
             status=models.BUNDLE_STATUS_FAILED,
             completed_at=_now_naive_utc(),
-            error_message=(
-                f"buildAirGapBundle.sh not found.  Looked in: "
-                f"{', '.join(_SCRIPT_NAMES)}"
-            ),
+            error_message=_NO_SCRIPT,
         )
         return
 
@@ -194,13 +209,14 @@ def _execute_build(bundle_id: uuid.UUID, product: str, script: Path) -> None:
                 env=env,
                 check=False,
             )
-    except OSError as exc:
+    except OSError:
+        logger.exception("air-gap bundle %s: the build script did not start", bundle_id)
         _cleanup_staging(staging_dir)
         _update_bundle(
             bundle_id,
             status=models.BUNDLE_STATUS_FAILED,
             completed_at=_now_naive_utc(),
-            error_message=f"Failed to launch build script: {exc}",
+            error_message=_NOT_STARTED,
         )
         return
 
@@ -229,11 +245,14 @@ def _execute_build(bundle_id: uuid.UUID, product: str, script: Path) -> None:
     if default_iso.is_file():
         default_iso.replace(iso_path)
     if not iso_path.is_file():
+        logger.error(
+            "air-gap bundle %s: the build passed but %s is missing", bundle_id, iso_path
+        )
         _update_bundle(
             bundle_id,
             status=models.BUNDLE_STATUS_FAILED,
             completed_at=_now_naive_utc(),
-            error_message=f"Build claimed success but no ISO at {iso_path}",
+            error_message=_NO_ISO,
         )
         return
 

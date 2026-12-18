@@ -40,7 +40,7 @@ from backend.services.audit_service import EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
-_SNAPSHOT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:+-]{0,254}$")
+_SNAPSHOT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:+-]{0,254}\Z")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 

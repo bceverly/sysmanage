@@ -54,6 +54,8 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
   const [fresh, setFresh] = useState(false);
   // A new machine: the network its installer gives it, unless chosen.
   const [keepNetwork, setKeepNetwork] = useState(true);
+  // Like a restore, a snapshot that is not signed is cloned only when asked.
+  const [unsigned, setUnsigned] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
@@ -81,7 +83,7 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
         snapshot, hypervisor_host_id: hypervisor, name: name.trim(), network: network.trim() || null,
         memory_mib: optionalNumber(memory), vcpus: optionalNumber(vcpus),
         source_action: after.action, wipe_source_id: after.wipeSourceId || null, fresh_capture: fresh,
-        keep_network: keepNetwork,
+        keep_network: keepNetwork, acknowledge_unsigned: unsigned,
       });
       setDone(answer.status === 'awaiting_approval'
         ? t('backups.clone.held', 'The clone waits for a second person with the Restore Files role to approve it.')
@@ -141,6 +143,8 @@ export const CloneToVmButton: React.FC<{ hostId: string; fqdn: string; onStarted
                 <KeepNetworkField checked={keepNetwork} onChange={setKeepNetwork} installed />
                 <FormControlLabel control={<Checkbox checked={fresh} onChange={(e) => setFresh(e.target.checked)} />}
                   label={t('backups.clone.fresh', 'Migrate: take a fresh backup of {{host}} first and clone that', { host: fqdn })} />
+                <FormControlLabel control={<Checkbox checked={unsigned} onChange={(e) => setUnsigned(e.target.checked)} />}
+                  label={t('backups.clone.unsigned', 'Clone it even if the snapshot is not signed')} />
                 <SourceActionFields hostId={hostId} fqdn={fqdn} value={after} onChange={setAfter} />
               </Stack>
             )}

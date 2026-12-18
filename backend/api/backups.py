@@ -69,8 +69,8 @@ from backend.services.backup_server import SERVER_HOST
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 
-_HOOK_NAME = re.compile(r"^[a-z0-9_-]{1,32}$")
-_SNAPSHOT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:+-]{0,254}$")
+_HOOK_NAME = re.compile(r"^[a-z0-9_-]{1,32}\Z")
+_SNAPSHOT_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:+-]{0,254}\Z")
 _RUNNABLE = {
     "capture": "host",
     "estimate": "host",

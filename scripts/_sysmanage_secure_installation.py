@@ -88,7 +88,7 @@ def is_valid_unix_username(username: str) -> bool:
     if not username:
         return False
     # POSIX portable username: starts with letter/underscore, alphanumeric/underscore/hyphen
-    pattern = r"^[a-z_][a-z0-9_-]{0,31}$"
+    pattern = r"^[a-z_][a-z0-9_-]{0,31}\Z"
     return bool(re.match(pattern, username))
 
 
@@ -104,6 +104,33 @@ VAULT_SAFE_PATHS = [
     # User local paths (validated separately)
     ".local/bin",
 ]
+
+
+def _in_unix_safe_dir(normalized: str) -> bool:
+    """True when ``normalized`` lies in one of the VAULT_SAFE_PATHS."""
+    for safe_dir in VAULT_SAFE_PATHS:
+        if safe_dir.startswith("."):
+            # Relative path like .local/bin - check if normalized ends with this pattern
+            # after a user home directory
+            if f"/{safe_dir}/" in normalized or normalized.endswith(f"/{safe_dir}"):
+                return True
+        elif normalized.startswith(safe_dir + os.sep) or normalized.startswith(
+            safe_dir + "/"
+        ):
+            return True
+    return False
+
+
+def _in_windows_safe_dir(normalized: str) -> bool:
+    """True when ``normalized`` is a standard Windows bao/vault location."""
+    lower_path = normalized.lower()
+    # Check for bao/vault in standard Windows locations
+    if ("\\openbao\\" in lower_path or "\\vault\\" in lower_path) and (
+        "\\program files\\" in lower_path or "\\program files (x86)\\" in lower_path
+    ):
+        return True
+    # Also allow in user's AppData\Local\bin
+    return "\\appdata\\local\\bin\\" in lower_path
 
 
 def is_safe_vault_path(path: str) -> bool:
@@ -123,33 +150,11 @@ def is_safe_vault_path(path: str) -> bool:
     normalized = os.path.normpath(os.path.abspath(path))
 
     # Check Unix/Linux/macOS safe paths
-    for safe_dir in VAULT_SAFE_PATHS:
-        if safe_dir.startswith("."):
-            # Relative path like .local/bin - check if normalized ends with this pattern
-            # after a user home directory
-            if f"/{safe_dir}/" in normalized or normalized.endswith(f"/{safe_dir}"):
-                return True
-        else:
-            if normalized.startswith(safe_dir + os.sep) or normalized.startswith(
-                safe_dir + "/"
-            ):
-                return True
+    if _in_unix_safe_dir(normalized):
+        return True
 
     # Check Windows paths
-    if platform.system() == "Windows":
-        lower_path = normalized.lower()
-        # Check for bao/vault in standard Windows locations
-        if "\\openbao\\" in lower_path or "\\vault\\" in lower_path:
-            if (
-                "\\program files\\" in lower_path
-                or "\\program files (x86)\\" in lower_path
-            ):
-                return True
-        # Also allow in user's AppData\Local\bin
-        if "\\appdata\\local\\bin\\" in lower_path:
-            return True
-
-    return False
+    return platform.system() == "Windows" and _in_windows_safe_dir(normalized)
 
 
 def check_elevated_privileges():
@@ -182,7 +187,7 @@ def check_elevated_privileges():
 
 def validate_email(email):
     """Validate email format."""
-    pattern = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    pattern = r"^[\w\.-]+@[\w\.-]+\.\w+\Z"
     return re.match(pattern, email) is not None
 
 
@@ -195,7 +200,11 @@ def get_make_command():
         try:
             # Check if gmake is available
             subprocess.run(
-                ["gmake", "--version"], capture_output=True, text=True, timeout=5
+                ["gmake", "--version"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=False,
             )
             return "gmake"
         except (
@@ -232,13 +241,26 @@ def get_original_user():
     if platform.system() == "Windows":
         username = os.environ.get("USERNAME", "user")
         # Windows usernames can contain more characters, but validate basic sanity
-        if username and re.match(r"^[\w\.-]{1,64}$", username):
+        if username and re.match(r"^[\w\.-]{1,64}\Z", username):
             return username
         return "user"
     else:
         import pwd
 
         return pwd.getpwuid(os.getuid()).pw_name
+
+
+def _chown_tree(top, uid, gid):
+    """Recursively chown ``top`` and everything under it, ignoring failures."""
+    for root, dirs, files in os.walk(top):
+        with contextlib.suppress(Exception):
+            os.chown(root, uid, gid)
+        for d in dirs:
+            with contextlib.suppress(Exception):
+                os.chown(os.path.join(root, d), uid, gid)
+        for f in files:
+            with contextlib.suppress(Exception):
+                os.chown(os.path.join(root, f), uid, gid)
 
 
 def fix_file_ownership(file_path):
@@ -269,15 +291,7 @@ def fix_file_ownership(file_path):
                 print(
                     f"  Fixing ownership of {file_path} and contents to {original_user}"
                 )
-                for root, dirs, files in os.walk(file_path):
-                    with contextlib.suppress(Exception):
-                        os.chown(root, uid, gid)
-                    for d in dirs:
-                        with contextlib.suppress(Exception):
-                            os.chown(os.path.join(root, d), uid, gid)
-                    for f in files:
-                        with contextlib.suppress(Exception):
-                            os.chown(os.path.join(root, f), uid, gid)
+                _chown_tree(file_path, uid, gid)
             else:
                 os.chown(file_path, uid, gid)
                 print(f"  Fixed ownership of {file_path} to {original_user}")
@@ -302,7 +316,7 @@ def setup_netbsd_gcc14_libstdcpp():
     target = "libstdc++.so.7.33"
 
     if symlink_path.exists() or symlink_path.is_symlink():
-        print(f"  libstdc++.so.9 symlink already exists")
+        print("  libstdc++.so.9 symlink already exists")
         return
 
     try:
@@ -364,19 +378,11 @@ def fix_pip_cache_permissions():
         if os.path.exists(pip_cache_dir):
             print(f"  Fixing pip cache permissions at {pip_cache_dir}...")
             # Recursively fix ownership
-            for root, dirs, files in os.walk(pip_cache_dir):
-                with contextlib.suppress(Exception):
-                    os.chown(root, uid, gid)
-                for d in dirs:
-                    with contextlib.suppress(Exception):
-                        os.chown(os.path.join(root, d), uid, gid)
-                for f in files:
-                    with contextlib.suppress(Exception):
-                        os.chown(os.path.join(root, f), uid, gid)
+            _chown_tree(pip_cache_dir, uid, gid)
             print("  Pip cache permissions fixed")
         else:
             # Create the directory with correct ownership so pip won't complain
-            print(f"  Creating pip cache directory with correct ownership...")
+            print("  Creating pip cache directory with correct ownership...")
             os.makedirs(pip_cache_dir, exist_ok=True)
             os.chown(pip_cache_dir, uid, gid)
     except Exception as e:
@@ -398,7 +404,7 @@ def run_make_install_dev():
     print(f"This will run '{make_cmd} install-dev' to install Python dependencies,")
     print("set up the virtual environment, and install OpenBAO if needed.")
 
-    confirm = input("\nPress Enter to continue or Ctrl+C to cancel...")
+    input("\nPress Enter to continue or Ctrl+C to cancel...")
 
     try:
         print(f"Running {make_cmd} install-dev...")
@@ -429,7 +435,7 @@ def run_make_install_dev():
                 pass  # Fall back to default environment
 
         result = subprocess.run(
-            [make_cmd, "install-dev"], cwd=project_root, text=True, env=env
+            [make_cmd, "install-dev"], cwd=project_root, text=True, env=env, check=False
         )
 
         if result.returncode != 0:
@@ -464,6 +470,7 @@ def update_postgres_user_password(username, password):
             ["sudo", "-H", "-u", "postgres", "psql", "-c", sql_command],
             capture_output=True,
             text=True,
+            check=False,
         )
 
         if result.returncode == 0:
@@ -537,7 +544,7 @@ def test_database_connection(db_config):
 def update_database_config(config_path, db_config):
     """Update configuration file with database settings."""
     try:
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
         # Update database configuration
@@ -555,7 +562,7 @@ def update_database_config(config_path, db_config):
         )
 
         # Write updated config
-        with open(config_path, "w") as f:
+        with open(config_path, "w", encoding="utf-8") as f:
             yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
         print("  Database configuration updated successfully.")
@@ -563,6 +570,131 @@ def update_database_config(config_path, db_config):
     except Exception as e:
         print(f"Error updating database configuration: {e}")
         sys.exit(1)
+
+
+_PLACEHOLDER_DB_PASSWORDS = [
+    "CHANGE_ME_PLEASE!",
+    "changeme",
+    "password",
+    "GENERATE_NEW_PASSWORD",
+]
+
+
+def _required_db_fields(db_config):
+    """The fields a usable ``database:`` block must carry."""
+    # Check for the correct field names used in sysmanage.yaml
+    required_fields = ["host", "port", "password"]
+    db_name_field = "name" if "name" in db_config else "database"
+    user_field = "user" if "user" in db_config else "username"
+
+    # Add the name and user fields to required check
+    if db_name_field in db_config:
+        required_fields.append(db_name_field)
+    if user_field in db_config:
+        required_fields.append(user_field)
+    return required_fields
+
+
+def _db_password_is_placeholder(db_config):
+    """True (and say so) when the configured password is a placeholder."""
+    if "password" not in db_config:
+        return False
+    if db_config["password"] not in _PLACEHOLDER_DB_PASSWORDS:
+        return False
+    print("  Detected placeholder database password - will generate secure password")
+    return True
+
+
+def _normalized_db_config(db_config):
+    """The ``database:`` block with the field names the connection test uses."""
+    return {
+        "host": db_config["host"],
+        "port": db_config["port"],
+        "database": db_config.get("name", db_config.get("database")),
+        "username": db_config.get("user", db_config.get("username")),
+        "password": db_config["password"],
+    }
+
+
+def _rotate_db_password(config_path, normalized_config):
+    """Set a fresh password on the DB user and save it; True on success."""
+    print("  Generating secure database password...")
+    new_password = generate_secure_db_password()
+
+    print("  Updating PostgreSQL password for database user...")
+    if not update_postgres_user_password(normalized_config["username"], new_password):
+        print("  Error: Failed to update PostgreSQL password.")
+        print("  Please ensure PostgreSQL is running and you have sudo access.")
+        return False
+
+    # Update the config with new password
+    normalized_config["password"] = new_password
+
+    # Test connection with new password
+    print("  Testing database connection with new password...")
+    if test_database_connection(normalized_config):
+        print("  Database connection successful with new password!")
+        # Update the YAML file
+        update_database_config(config_path, normalized_config)
+        return True
+    print("  Error: Connection failed even after updating password.")
+    print("  You may need to manually configure the database.")
+    return False
+
+
+def _existing_db_config_works(config_path, db_config, password_is_placeholder):
+    """Test (and if need be repair) the existing config; True when it works."""
+    print("  Testing existing database configuration...")
+    # Normalize the config for the connection test
+    normalized_config = _normalized_db_config(db_config)
+
+    # If password is a placeholder or connection fails, generate new password
+    connection_failed = not test_database_connection(normalized_config)
+
+    if not (password_is_placeholder or connection_failed):
+        print("  Database connection successful!")
+        return True
+    if connection_failed:
+        print("  Database connection failed with existing configuration.")
+    return _rotate_db_password(config_path, normalized_config)
+
+
+def _configure_database_interactively(config_path):
+    """Ask for database settings until they work; exits when the user gives up."""
+    print("\nDatabase configuration is needed.")
+    while True:
+        choice = (
+            input("Do you want me to help configure the database settings? (yes/no): ")
+            .strip()
+            .lower()
+        )
+        if choice in ["yes", "y"]:
+            db_config = get_database_config()
+
+            print("  Testing database connection...")
+            if test_database_connection(db_config):
+                print("  Database connection successful!")
+                update_database_config(config_path, db_config)
+                return
+            print(
+                "  Connection failed. Please check your database settings and try again."
+            )
+            retry = (
+                input("Would you like to try different settings? (yes/no): ")
+                .strip()
+                .lower()
+            )
+            if retry not in ["yes", "y"]:
+                print("Database setup cancelled.")
+                sys.exit(1)
+        elif choice in ["no", "n"]:
+            print(
+                "Error: Database connectivity is required for SysManage installation."
+            )
+            print("Please configure your database settings in the YAML file manually.")
+            sys.exit(1)
+        else:
+            print("Please answer 'yes' or 'no'.")
 
 
 def check_database_connectivity():
@@ -575,135 +707,205 @@ def check_database_connectivity():
         sys.exit(1)
 
     try:
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
         # Check if database config exists
         db_config = config.get("database", {})
-
-        # Check for the correct field names used in sysmanage.yaml
-        required_fields = ["host", "port", "password"]
-        db_name_field = "name" if "name" in db_config else "database"
-        user_field = "user" if "user" in db_config else "username"
-
-        # Add the name and user fields to required check
-        if db_name_field in db_config:
-            required_fields.append(db_name_field)
-        if user_field in db_config:
-            required_fields.append(user_field)
+        required_fields = _required_db_fields(db_config)
 
         # Check if password is a placeholder that needs to be changed
-        password_is_placeholder = False
-        if "password" in db_config:
-            placeholder_passwords = [
-                "CHANGE_ME_PLEASE!",
-                "changeme",
-                "password",
-                "GENERATE_NEW_PASSWORD",
-            ]
-            if db_config["password"] in placeholder_passwords:
-                password_is_placeholder = True
-                print(
-                    "  Detected placeholder database password - will generate secure password"
-                )
+        password_is_placeholder = _db_password_is_placeholder(db_config)
 
         if not all(key in db_config for key in required_fields):
             print("  Database configuration is incomplete or missing.")
             print(f"  Found fields: {list(db_config.keys())}")
             print(f"  Required fields: {required_fields}")
-        else:
-            print("  Testing existing database configuration...")
-            # Normalize the config for the connection test
-            normalized_config = {
-                "host": db_config["host"],
-                "port": db_config["port"],
-                "database": db_config.get("name", db_config.get("database")),
-                "username": db_config.get("user", db_config.get("username")),
-                "password": db_config["password"],
-            }
-
-            # If password is a placeholder or connection fails, generate new password
-            connection_failed = not test_database_connection(normalized_config)
-
-            if password_is_placeholder or connection_failed:
-                if connection_failed:
-                    print("  Database connection failed with existing configuration.")
-
-                print("  Generating secure database password...")
-                new_password = generate_secure_db_password()
-
-                print("  Updating PostgreSQL password for database user...")
-                if update_postgres_user_password(
-                    normalized_config["username"], new_password
-                ):
-                    # Update the config with new password
-                    normalized_config["password"] = new_password
-
-                    # Test connection with new password
-                    print("  Testing database connection with new password...")
-                    if test_database_connection(normalized_config):
-                        print("  Database connection successful with new password!")
-                        # Update the YAML file
-                        update_database_config(config_path, normalized_config)
-                        return
-                    else:
-                        print(
-                            "  Error: Connection failed even after updating password."
-                        )
-                        print("  You may need to manually configure the database.")
-                else:
-                    print("  Error: Failed to update PostgreSQL password.")
-                    print(
-                        "  Please ensure PostgreSQL is running and you have sudo access."
-                    )
-            else:
-                print("  Database connection successful!")
-                return
+        elif _existing_db_config_works(config_path, db_config, password_is_placeholder):
+            return
 
         # Offer to configure database
-        print("\nDatabase configuration is needed.")
-        while True:
-            choice = (
-                input(
-                    "Do you want me to help configure the database settings? (yes/no): "
-                )
-                .strip()
-                .lower()
-            )
-            if choice in ["yes", "y"]:
-                db_config = get_database_config()
-
-                print("  Testing database connection...")
-                if test_database_connection(db_config):
-                    print("  Database connection successful!")
-                    update_database_config(config_path, db_config)
-                    return
-                else:
-                    print(
-                        "  Connection failed. Please check your database settings and try again."
-                    )
-                    retry = (
-                        input("Would you like to try different settings? (yes/no): ")
-                        .strip()
-                        .lower()
-                    )
-                    if retry not in ["yes", "y"]:
-                        print("Database setup cancelled.")
-                        sys.exit(1)
-            elif choice in ["no", "n"]:
-                print(
-                    "Error: Database connectivity is required for SysManage installation."
-                )
-                print(
-                    "Please configure your database settings in the YAML file manually."
-                )
-                sys.exit(1)
-            else:
-                print("Please answer 'yes' or 'no'.")
+        _configure_database_interactively(config_path)
 
     except Exception as e:
         print(f"Error checking database connectivity: {e}")
         sys.exit(1)
+
+
+def _inspect_database(engine):
+    """(existing table names, current alembic revision or None), reported."""
+    from sqlalchemy import text
+
+    with engine.begin() as connection:
+        # Get all existing tables
+        result = connection.execute(text("""
+                SELECT table_name
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                AND table_type = 'BASE TABLE'
+            """))
+        existing_tables = [row[0] for row in result]
+
+        # Check if alembic_version table exists and get current revision
+        has_alembic_version = "alembic_version" in existing_tables
+        current_revision = None
+
+        if has_alembic_version:
+            try:
+                rev_result = connection.execute(
+                    text("SELECT version_num FROM alembic_version")
+                )
+                row = rev_result.fetchone()
+                current_revision = row[0] if row else None
+            except Exception:
+                _ = None  # empty-except: failure here is non-fatal
+
+        print(f"  Found {len(existing_tables)} tables in database")
+        if has_alembic_version and current_revision:
+            print(f"  Current alembic revision: {current_revision}")
+        elif has_alembic_version:
+            print("  Alembic version table exists but is empty")
+        else:
+            print("  No alembic version tracking found")
+    return existing_tables, current_revision
+
+
+def _choose_migration_strategy(existing_tables, current_revision):
+    """Pick the strategy (stamp, upgrade or clean) from the database state."""
+    expected_tables = [
+        "user",
+        "host",
+        "secret",
+        "host_certificates",
+    ]  # Core tables we expect
+    has_core_tables = any(table in existing_tables for table in expected_tables)
+
+    if has_core_tables and not current_revision:
+        print(
+            "  Strategy: Existing database detected, synchronizing alembic tracking..."
+        )
+        # Database has tables but no proper alembic tracking - stamp it
+        return "stamp"
+    if existing_tables and current_revision:
+        print(
+            "  Strategy: Database properly tracked, running incremental migrations..."
+        )
+        # Database is properly tracked - just run normal upgrade
+        return "upgrade"
+    print("  Strategy: Empty or incomplete database, running full migration...")
+    # Empty database or problematic state - clean slate
+    return "clean"
+
+
+def _alembic_environment():
+    """os.environ plus DATABASE_URL from sysmanage.yaml, for the alembic runs."""
+    # Set DATABASE_URL environment variable to match sysmanage config
+    # This ensures alembic uses the same database as our script
+    config_path = get_config_file_path()
+    database_url = None
+    if config_path:
+        with open(config_path, "r", encoding="utf-8") as f:
+            config = yaml.safe_load(f) or {}
+
+        db_config = config.get("database", {})
+        host = db_config.get("host", "localhost")
+        port = db_config.get("port", 5432)
+        database = db_config.get("name", db_config.get("database", "sysmanage"))
+        username = db_config.get("user", db_config.get("username", "sysmanage"))
+        password = db_config.get("password", "")
+
+        database_url = f"postgresql://{username}:{password}@{host}:{port}/{database}"
+        print(
+            f"  Setting DATABASE_URL for alembic: postgresql://{username}:***@{host}:{port}/{database}"
+        )
+    else:
+        print("  Warning: Could not determine database URL from config")
+
+    # Set up environment for subprocess
+    env = os.environ.copy()
+    if database_url:
+        env["DATABASE_URL"] = database_url
+    return env
+
+
+def _run_migration_command(cmd, env):
+    """Run one migration command from the project root, output captured."""
+    return subprocess.run(
+        cmd,
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+
+
+def _migrate_stamp(_engine, _existing_tables, env):
+    print("Synchronizing alembic tracking with existing database...")
+    result = _run_migration_command(
+        [sys.executable, "-m", "alembic", "stamp", "head"], env
+    )
+    if result.returncode == 0:
+        print("  Database tracking synchronized successfully!")
+    else:
+        print(f"  Failed to stamp database: {result.stderr}")
+        sys.exit(1)
+    return result
+
+
+def _migrate_upgrade(_engine, _existing_tables, env):
+    print("Running incremental database migrations...")
+    make_cmd = get_make_command()
+    result = _run_migration_command([make_cmd, "migrate"], env)
+    if result.returncode == 0:
+        print("  Incremental migrations completed successfully!")
+    else:
+        print(f"  Migration failed: {result.stderr}")
+        sys.exit(1)
+    return result
+
+
+def _drop_existing_tables(engine, existing_tables):
+    """Drop every table found, reporting (not failing on) each one that won't go."""
+    from sqlalchemy import DDL
+
+    with engine.begin() as connection:
+        for table in existing_tables:
+            try:
+                # Use SQLAlchemy's quoted identifier to prevent SQL injection
+                drop_stmt = DDL(f'DROP TABLE IF EXISTS "{table}" CASCADE')
+                connection.execute(drop_stmt)
+                print(f"  Dropped existing table: {table}")
+            except Exception as e:
+                print(f"  Warning: Could not drop {table}: {e}")
+
+
+def _migrate_clean(engine, existing_tables, env):
+    print("Performing clean database migration...")
+
+    # Clean up any existing tables
+    _drop_existing_tables(engine, existing_tables)
+
+    # Use the comprehensive migration specifically
+    print("  Running comprehensive database migration from scratch...")
+    # Use python -m alembic to ensure we use the virtual environment's alembic
+    result = _run_migration_command(
+        [sys.executable, "-m", "alembic", "upgrade", "head"], env
+    )
+    if result.returncode == 0:
+        print("  Comprehensive migration completed successfully!")
+    else:
+        print(f"  Migration failed: {result.stderr}")
+        print(f"  STDOUT: {result.stdout}")
+        sys.exit(1)
+    return result
+
+
+_MIGRATION_STRATEGIES = {
+    "stamp": _migrate_stamp,
+    "upgrade": _migrate_upgrade,
+    "clean": _migrate_clean,
+}
 
 
 def run_database_migrations():
@@ -711,166 +913,19 @@ def run_database_migrations():
     print("\n--- Running Database Migrations ---")
 
     try:
-        from sqlalchemy import text
-
         engine = get_engine()
 
         # Check current database state
         print("Analyzing current database state...")
-        with engine.begin() as connection:
-            # Get all existing tables
-            result = connection.execute(text("""
-                SELECT table_name
-                FROM information_schema.tables
-                WHERE table_schema = 'public'
-                AND table_type = 'BASE TABLE'
-            """))
-            existing_tables = [row[0] for row in result]
-
-            # Check if alembic_version table exists and get current revision
-            has_alembic_version = "alembic_version" in existing_tables
-            current_revision = None
-
-            if has_alembic_version:
-                try:
-                    rev_result = connection.execute(
-                        text("SELECT version_num FROM alembic_version")
-                    )
-                    row = rev_result.fetchone()
-                    current_revision = row[0] if row else None
-                except Exception:
-                    _ = None  # empty-except: failure here is non-fatal
-
-            print(f"  Found {len(existing_tables)} tables in database")
-            if has_alembic_version and current_revision:
-                print(f"  Current alembic revision: {current_revision}")
-            elif has_alembic_version:
-                print("  Alembic version table exists but is empty")
-            else:
-                print("  No alembic version tracking found")
+        existing_tables, current_revision = _inspect_database(engine)
 
         # Determine strategy based on database state
-        expected_tables = [
-            "user",
-            "host",
-            "secret",
-            "host_certificates",
-        ]  # Core tables we expect
-        has_core_tables = any(table in existing_tables for table in expected_tables)
+        strategy = _choose_migration_strategy(existing_tables, current_revision)
 
-        if has_core_tables and not current_revision:
-            print(
-                "  Strategy: Existing database detected, synchronizing alembic tracking..."
-            )
-            # Database has tables but no proper alembic tracking - stamp it
-            strategy = "stamp"
-        elif existing_tables and current_revision:
-            print(
-                "  Strategy: Database properly tracked, running incremental migrations..."
-            )
-            # Database is properly tracked - just run normal upgrade
-            strategy = "upgrade"
-        else:
-            print("  Strategy: Empty or incomplete database, running full migration...")
-            # Empty database or problematic state - clean slate
-            strategy = "clean"
-
-        # Set DATABASE_URL environment variable to match sysmanage config
-        # This ensures alembic uses the same database as our script
-        import yaml
-
-        config_path = get_config_file_path()
-        if config_path:
-            with open(config_path, "r") as f:
-                config = yaml.safe_load(f) or {}
-
-            db_config = config.get("database", {})
-            host = db_config.get("host", "localhost")
-            port = db_config.get("port", 5432)
-            database = db_config.get("name", db_config.get("database", "sysmanage"))
-            username = db_config.get("user", db_config.get("username", "sysmanage"))
-            password = db_config.get("password", "")
-
-            database_url = (
-                f"postgresql://{username}:{password}@{host}:{port}/{database}"
-            )
-            print(
-                f"  Setting DATABASE_URL for alembic: postgresql://{username}:***@{host}:{port}/{database}"
-            )
-        else:
-            database_url = None
-            print("  Warning: Could not determine database URL from config")
-
-        # Set up environment for subprocess
-        env = os.environ.copy()
-        if database_url:
-            env["DATABASE_URL"] = database_url
+        env = _alembic_environment()
 
         # Execute strategy
-        if strategy == "stamp":
-            print("Synchronizing alembic tracking with existing database...")
-            result = subprocess.run(
-                [sys.executable, "-m", "alembic", "stamp", "head"],
-                cwd=project_root,
-                capture_output=True,
-                text=True,
-                env=env,
-            )
-            if result.returncode == 0:
-                print("  Database tracking synchronized successfully!")
-            else:
-                print(f"  Failed to stamp database: {result.stderr}")
-                sys.exit(1)
-
-        elif strategy == "upgrade":
-            print("Running incremental database migrations...")
-            make_cmd = get_make_command()
-            result = subprocess.run(
-                [make_cmd, "migrate"],
-                cwd=project_root,
-                capture_output=True,
-                text=True,
-                env=env,
-            )
-            if result.returncode == 0:
-                print("  Incremental migrations completed successfully!")
-            else:
-                print(f"  Migration failed: {result.stderr}")
-                sys.exit(1)
-
-        elif strategy == "clean":
-            print("Performing clean database migration...")
-
-            # Clean up any existing tables
-            with engine.begin() as connection:
-                if existing_tables:
-                    for table in existing_tables:
-                        try:
-                            # Use SQLAlchemy's quoted identifier to prevent SQL injection
-                            from sqlalchemy import DDL
-
-                            drop_stmt = DDL(f'DROP TABLE IF EXISTS "{table}" CASCADE')
-                            connection.execute(drop_stmt)
-                            print(f"  Dropped existing table: {table}")
-                        except Exception as e:
-                            print(f"  Warning: Could not drop {table}: {e}")
-
-            # Use the comprehensive migration specifically
-            print("  Running comprehensive database migration from scratch...")
-            # Use python -m alembic to ensure we use the virtual environment's alembic
-            result = subprocess.run(
-                [sys.executable, "-m", "alembic", "upgrade", "head"],
-                cwd=project_root,
-                capture_output=True,
-                text=True,
-                env=env,
-            )
-            if result.returncode == 0:
-                print("  Comprehensive migration completed successfully!")
-            else:
-                print(f"  Migration failed: {result.stderr}")
-                print(f"  STDOUT: {result.stdout}")
-                sys.exit(1)
+        result = _MIGRATION_STRATEGIES[strategy](engine, existing_tables, env)
 
         # Show final output if there is any
         if result.stdout:
@@ -908,13 +963,40 @@ def get_user_input():
     print("\n--- Initial Admin User Setup ---")
 
     # Get email
+    email = _prompt_admin_email()
+
+    # Get password (without echo)
+    password = _prompt_admin_password()
+
+    # Get first name
+    first_name = _prompt_non_empty("First name: ", "First name cannot be empty.")
+
+    # Get last name
+    last_name = _prompt_non_empty("Last name: ", "Last name cannot be empty.")
+
+    deployment_mode, self_service = _prompt_deployment_mode()
+
+    return {
+        "email": email,
+        "password": password,
+        "first_name": first_name,
+        "last_name": last_name,
+        "deployment_mode": deployment_mode,
+        "self_service_provisioning": self_service,
+    }
+
+
+def _prompt_admin_email():
+    """Ask until a valid email address is given."""
     while True:
         email = input("Admin email address: ").strip()
         if validate_email(email):
-            break
+            return email
         print("Invalid email format. Please try again.")
 
-    # Get password (without echo)
+
+def _prompt_admin_password():
+    """Ask (without echo) until a long-enough, confirmed password is given."""
     while True:
         password = getpass.getpass("Admin password: ")
         if len(password) < 8:
@@ -924,22 +1006,20 @@ def get_user_input():
         if password != password_confirm:
             print("Passwords do not match. Please try again.")
             continue
-        break
+        return password
 
-    # Get first name
+
+def _prompt_non_empty(prompt, complaint):
+    """Ask until a non-blank answer is given."""
     while True:
-        first_name = input("First name: ").strip()
-        if first_name:
-            break
-        print("First name cannot be empty.")
+        answer = input(prompt).strip()
+        if answer:
+            return answer
+        print(complaint)
 
-    # Get last name
-    while True:
-        last_name = input("Last name: ").strip()
-        if last_name:
-            break
-        print("Last name cannot be empty.")
 
+def _prompt_deployment_mode():
+    """(deployment mode, self-service provisioning) as chosen by the user."""
     # Phase 13.1.G: deployment mode. Homelab keeps the single-prompt simplicity
     # (one implicit tenant); SaaS turns on the multi-tenancy control plane
     # (database-per-tenant). Federated / air-gap roles are NOT chosen here -- they
@@ -967,15 +1047,7 @@ def get_user_input():
         self_service = ss in ("yes", "y")
     else:
         deployment_mode = "homelab"
-
-    return {
-        "email": email,
-        "password": password,
-        "first_name": first_name,
-        "last_name": last_name,
-        "deployment_mode": deployment_mode,
-        "self_service_provisioning": self_service,
-    }
+    return deployment_mode, self_service
 
 
 def drop_all_tables(config):
@@ -1100,6 +1172,92 @@ def get_config_file_path():
     return None
 
 
+def _apply_security_keys(config, salt, jwt_secret):
+    """Store the new keys in ``config`` and drop the deprecated admin fields."""
+    # Update security section
+    if "security" not in config:
+        config["security"] = {}
+
+    config["security"]["password_salt"] = salt
+    config["security"]["jwt_secret"] = jwt_secret
+
+    # Remove deprecated admin credentials (admin user is now created via the installation script)
+    if "admin_userid" in config["security"]:
+        del config["security"]["admin_userid"]
+        print("  Removed deprecated admin_userid from config")
+    if "admin_password" in config["security"]:
+        del config["security"]["admin_password"]
+        print("  Removed deprecated admin_password from config")
+
+
+def _command_works(cmd):
+    """True when ``cmd`` runs and exits 0 (used to probe doas / sudo -n)."""
+    try:
+        subprocess.run(cmd, check=True, capture_output=True)
+        return True
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+
+
+def _detect_privilege_command():
+    """The privilege command (doas or sudo) that works without a prompt, or None."""
+    # On the BSDs ``doas`` is tried first; when it is unavailable /
+    # unauthorised we fall through to the sudo probe.  Neither available --
+    # the caller handles ``None`` by exiting with a clear message.
+    if platform.system() in ["OpenBSD", "FreeBSD", "NetBSD"] and _command_works(
+        ["doas", "true"]
+    ):
+        return "doas"
+    if _command_works(["sudo", "-n", "true"]):
+        return "sudo"
+    return None
+
+
+def _copy_config_with_privileges(tmp_path, config_path):
+    """Copy the staged config into place via doas/sudo; exits on failure."""
+    # Detect privilege escalation command
+    priv_cmd = _detect_privilege_command()
+    if not priv_cmd:
+        print("Error: No privilege escalation method available (doas/sudo).")
+        print("Please run with appropriate privileges or copy the config manually.")
+        sys.exit(1)
+
+    print(f"  Using {priv_cmd} to update configuration file...")
+    result = subprocess.run(
+        [priv_cmd, "cp", tmp_path, config_path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if result.returncode == 0:
+        print("  Configuration updated successfully with elevated privileges.")
+    else:
+        print(f"Error updating configuration with {priv_cmd}: {result.stderr}")
+        sys.exit(1)
+
+
+def _write_config_with_privileges(config, config_path):
+    """Write ``config`` to a root-owned path via a temporary file and doas/sudo."""
+    print("  Requires elevated privileges to update system config file...")
+
+    # Create temporary file with updated config
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".yaml", delete=False
+    ) as tmp_file:
+        yaml.dump(config, tmp_file, default_flow_style=False, sort_keys=False)
+        tmp_path = tmp_file.name
+
+    try:
+        _copy_config_with_privileges(tmp_path, config_path)
+    finally:
+        # Clean up temporary file
+        with contextlib.suppress(Exception):
+            os.unlink(tmp_path)
+
+
 def update_config_file(salt, jwt_secret):
     """Update the configuration file with new security keys."""
     print("\n--- Updating configuration file ---")
@@ -1117,174 +1275,106 @@ def update_config_file(salt, jwt_secret):
 
     try:
         # Load existing config
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
-        # Update security section
-        if "security" not in config:
-            config["security"] = {}
-
-        config["security"]["password_salt"] = salt
-        config["security"]["jwt_secret"] = jwt_secret
-
-        # Remove deprecated admin credentials (admin user is now created via the installation script)
-        if "admin_userid" in config["security"]:
-            del config["security"]["admin_userid"]
-            print("  Removed deprecated admin_userid from config")
-        if "admin_password" in config["security"]:
-            del config["security"]["admin_password"]
-            print("  Removed deprecated admin_password from config")
+        _apply_security_keys(config, salt, jwt_secret)
 
         # Try to write directly first
         try:
-            with open(config_path, "w") as f:
+            with open(config_path, "w", encoding="utf-8") as f:
                 yaml.dump(config, f, default_flow_style=False, sort_keys=False)
             print("  Configuration updated successfully.")
         except PermissionError:
             # If permission denied, use privilege escalation
-            print("  Requires elevated privileges to update system config file...")
-
-            # Create temporary file with updated config
-            import tempfile
-
-            with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".yaml", delete=False
-            ) as tmp_file:
-                yaml.dump(config, tmp_file, default_flow_style=False, sort_keys=False)
-                tmp_path = tmp_file.name
-
-            try:
-                # Detect privilege escalation command
-                priv_cmd = None
-                if platform.system() in ["OpenBSD", "FreeBSD", "NetBSD"]:
-                    import subprocess
-
-                    try:
-                        subprocess.run(
-                            ["doas", "true"], check=True, capture_output=True
-                        )
-                        priv_cmd = "doas"
-                    except (subprocess.CalledProcessError, FileNotFoundError):
-                        # ``doas`` unavailable / unauthorised -- fall through to sudo probe.
-                        try:
-                            subprocess.run(
-                                ["sudo", "-n", "true"], check=True, capture_output=True
-                            )
-                            priv_cmd = "sudo"
-                        except (subprocess.CalledProcessError, FileNotFoundError):
-                            # Neither doas nor sudo available -- caller handles
-                            # ``priv_cmd is None`` below by exiting with a clear msg.
-                            priv_cmd = None
-                else:
-                    import subprocess
-
-                    try:
-                        subprocess.run(
-                            ["sudo", "-n", "true"], check=True, capture_output=True
-                        )
-                        priv_cmd = "sudo"
-                    except (subprocess.CalledProcessError, FileNotFoundError):
-                        # sudo unavailable -- caller handles ``priv_cmd is None``.
-                        priv_cmd = None
-
-                if priv_cmd:
-                    print(f"  Using {priv_cmd} to update configuration file...")
-                    import subprocess
-
-                    result = subprocess.run(
-                        [priv_cmd, "cp", tmp_path, config_path],
-                        capture_output=True,
-                        text=True,
-                    )
-
-                    if result.returncode == 0:
-                        print(
-                            "  Configuration updated successfully with elevated privileges."
-                        )
-                    else:
-                        print(
-                            f"Error updating configuration with {priv_cmd}: {result.stderr}"
-                        )
-                        sys.exit(1)
-                else:
-                    print(
-                        "Error: No privilege escalation method available (doas/sudo)."
-                    )
-                    print(
-                        "Please run with appropriate privileges or copy the config manually."
-                    )
-                    sys.exit(1)
-
-            finally:
-                # Clean up temporary file
-                with contextlib.suppress(Exception):
-                    os.unlink(tmp_path)
+            _write_config_with_privileges(config, config_path)
 
     except Exception as e:
         print(f"Error updating configuration: {e}")
         sys.exit(1)
 
 
+def _find_vault_binary_windows():
+    """The bao/vault binary on Windows: PATH first, then the usual folders."""
+    # Check for bao/vault in PATH first
+    for cmd in ["bao.exe", "bao", "vault.exe", "vault"]:
+        binary_path = shutil.which(cmd)
+        if (
+            binary_path
+            and os.path.exists(binary_path)
+            and is_safe_vault_path(binary_path)
+        ):
+            return binary_path
+
+    # Check common Windows locations
+    common_paths = [
+        os.path.expanduser(r"~\AppData\Local\bin\bao.exe"),
+        r"C:\Program Files\OpenBAO\bao.exe",
+        r"C:\Program Files (x86)\OpenBAO\bao.exe",
+    ]
+    for path in common_paths:
+        if os.path.exists(path) and is_safe_vault_path(path):
+            return path
+    return None
+
+
+def _bao_in_user_home():
+    """bao under the original (pre-sudo) user's ~/.local/bin, if it is there."""
+    # Get the original user's home directory (before sudo)
+    original_user = get_original_user()
+    try:
+        import pwd
+
+        user_info = pwd.getpwnam(original_user)
+        user_home = user_info.pw_dir
+        bao_path = os.path.join(user_home, ".local", "bin", "bao")
+        if os.path.exists(bao_path) and is_safe_vault_path(bao_path):
+            return bao_path
+    except Exception as e:
+        print(f"  Debug: Could not check user home for bao: {e}")
+    return None
+
+
+def _which_safe_binary(cmd):
+    """``which cmd``, expanded, when it names an existing binary in a safe place."""
+    result = subprocess.run(["which", cmd], capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        return None
+    binary_path = result.stdout.strip()
+    if not binary_path:
+        return None
+    # Expand ~ if present (which sometimes returns unexpanded paths)
+    expanded_path = os.path.expanduser(binary_path)
+    if os.path.exists(expanded_path) and is_safe_vault_path(expanded_path):
+        return expanded_path
+    return None
+
+
+def _find_vault_binary_unix():
+    """The bao/vault binary on Linux, BSD or macOS."""
+    # Check for bao in original user's home directory first
+    bao_path = _bao_in_user_home()
+    if bao_path:
+        return bao_path
+
+    # Check system PATH
+    for cmd in ["bao", "vault"]:
+        try:
+            found = _which_safe_binary(cmd)
+            if found:
+                return found
+        except Exception:  # noqa: BLE001
+            _ = None  # empty-except: failure here is non-fatal
+    return None
+
+
 def find_vault_binary():
     """Find OpenBAO or Vault binary."""
-    system = platform.system()
-
-    if system == "Windows":
+    if platform.system() == "Windows":
         # Windows-specific search
-        # Check for bao/vault in PATH first
-        for cmd in ["bao.exe", "bao", "vault.exe", "vault"]:
-            binary_path = shutil.which(cmd)
-            if (
-                binary_path
-                and os.path.exists(binary_path)
-                and is_safe_vault_path(binary_path)
-            ):
-                return binary_path
-
-        # Check common Windows locations
-        common_paths = [
-            os.path.expanduser(r"~\AppData\Local\bin\bao.exe"),
-            r"C:\Program Files\OpenBAO\bao.exe",
-            r"C:\Program Files (x86)\OpenBAO\bao.exe",
-        ]
-        for path in common_paths:
-            if os.path.exists(path) and is_safe_vault_path(path):
-                return path
-
-    else:
-        # Unix-like systems (Linux, BSD, macOS)
-        # Get the original user's home directory (before sudo)
-        original_user = get_original_user()
-
-        # Check for bao in original user's home directory first
-        try:
-            import pwd
-
-            user_info = pwd.getpwnam(original_user)
-            user_home = user_info.pw_dir
-            bao_path = os.path.join(user_home, ".local", "bin", "bao")
-            if os.path.exists(bao_path) and is_safe_vault_path(bao_path):
-                return bao_path
-        except Exception as e:
-            print(f"  Debug: Could not check user home for bao: {e}")
-
-        # Check system PATH
-        for cmd in ["bao", "vault"]:
-            try:
-                result = subprocess.run(["which", cmd], capture_output=True, text=True)
-                if result.returncode == 0:
-                    binary_path = result.stdout.strip()
-                    if binary_path:
-                        # Expand ~ if present (which sometimes returns unexpanded paths)
-                        expanded_path = os.path.expanduser(binary_path)
-                        if os.path.exists(expanded_path) and is_safe_vault_path(
-                            expanded_path
-                        ):
-                            return expanded_path
-            except Exception:  # noqa: BLE001
-                _ = None  # empty-except: failure here is non-fatal
-
-    return None
+        return _find_vault_binary_windows()
+    # Unix-like systems (Linux, BSD, macOS)
+    return _find_vault_binary_unix()
 
 
 def install_telemetry_stack():
@@ -1301,7 +1391,7 @@ def install_telemetry_stack():
     )
     install_telemetry = input("  Install telemetry stack? (y/n): ").strip().lower()
 
-    if install_telemetry != "y" and install_telemetry != "yes":
+    if install_telemetry not in ("y", "yes"):
         print("  Skipping telemetry stack installation")
         return False
 
@@ -1309,7 +1399,10 @@ def install_telemetry_stack():
         print("  Running telemetry installation script...")
         # Run the telemetry installation script with elevated privileges
         result = subprocess.run(
-            [sys.executable, str(telemetry_script)], timeout=300, capture_output=False
+            [sys.executable, str(telemetry_script)],
+            timeout=300,
+            capture_output=False,
+            check=False,
         )
 
         if result.returncode == 0:
@@ -1325,6 +1418,105 @@ def install_telemetry_stack():
     except Exception as e:
         print(f"  ❌ Error installing telemetry stack: {e}")
         return False
+
+
+def _start_vault_server(vault_cmd, vault_config_abs_path, log_file):
+    """Launch ``bao server`` detached, logging to ``log_file``; the Popen."""
+    # Start vault server with platform-specific handling.
+    # vault_cmd is validated by is_safe_vault_path() in find_vault_binary().
+    # Open the log file via ``with`` and let Popen dup the descriptor;
+    # after Popen returns we can safely close the parent-side handle --
+    # the child already has its own copy.  Without the ``with``, CodeQL
+    # flags ``py/file-not-closed`` on the leaked fp.
+    with open(log_file, "w", encoding="utf-8") as log_fp:
+        if platform.system() == "Windows":
+            # On Windows, use CREATE_NEW_PROCESS_GROUP to properly detach
+            return subprocess.Popen(
+                # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+                [vault_cmd, "server", f"-config={vault_config_abs_path}"],
+                stdout=log_fp,
+                stderr=subprocess.STDOUT,
+                cwd=str(project_root),
+                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+            )
+        return subprocess.Popen(
+            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+            [vault_cmd, "server", f"-config={vault_config_abs_path}"],
+            stdout=log_fp,
+            stderr=subprocess.STDOUT,
+            cwd=str(project_root),
+        )
+
+
+def _check_vault_status(vault_cmd, env):
+    """Report ``bao status``; never fatal."""
+    print("  Verifying vault server is running...")
+    try:
+        status_result = subprocess.run(
+            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+            [vault_cmd, "status"],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        print(f"  Vault status check: {status_result.returncode}")
+        if "storage type" in status_result.stdout.lower():
+            print("  Vault is using correct storage configuration")
+    except Exception as e:
+        print(f"  Warning: Could not verify vault status: {e}")
+
+
+def _report_vault_init_failure(result):
+    """Explain a failed ``operator init`` (already-initialized or otherwise)."""
+    # If vault is already initialized, check if credentials exist
+    if "already initialized" not in result.stderr.lower():
+        print("  Vault initialization failed for another reason")
+        return
+    print("  Vault already initialized")
+    credentials_file = project_root / ".vault_credentials"
+    if credentials_file.exists():
+        print("  Vault credentials file exists, fixing ownership...")
+        fix_file_ownership(credentials_file)
+        pid_file = project_root / ".openbao.pid"
+        if pid_file.exists():
+            fix_file_ownership(pid_file)
+        return
+    print("  ERROR: Vault is initialized but credentials file is missing!")
+    print(
+        "  This means the vault was previously initialized but the credentials were not saved."
+    )
+    print("  You need to either:")
+    print("    1. Delete the vault data directory and re-run: rm -rf data/openbao")
+    print("    2. Or manually unseal the vault if you have the credentials")
+
+
+def _save_vault_credentials(unseal_key, root_token, pid):
+    """Write .vault_credentials (0600) and .openbao.pid; the credentials path."""
+    # Save credentials
+    credentials_file = project_root / ".vault_credentials"
+    print("  Saving vault credentials...")
+    with open(credentials_file, "w", encoding="utf-8") as f:
+        f.write("# OpenBAO Vault Credentials - KEEP SECURE\n")
+        f.write("# Generated during vault initialization\n")
+        f.write(f"UNSEAL_KEY={unseal_key}\n")
+        f.write(f"ROOT_TOKEN={root_token}\n")
+
+    # Set restrictive permissions on credentials file
+    os.chmod(credentials_file, 0o600)
+
+    # Fix ownership back to original user (if running under sudo)
+    fix_file_ownership(credentials_file)
+
+    # Save PID file
+    pid_file = project_root / ".openbao.pid"
+    with open(pid_file, "w", encoding="utf-8") as f:
+        f.write(str(pid))
+
+    # Fix ownership of PID file too
+    fix_file_ownership(pid_file)
+    return credentials_file
 
 
 def initialize_vault():
@@ -1365,7 +1557,7 @@ ui = true
 """
 
     print("  Creating OpenBAO configuration file...")
-    with open(vault_config_path, "w") as f:
+    with open(vault_config_path, "w", encoding="utf-8") as f:
         f.write(vault_config)
 
     # Create data directory
@@ -1386,31 +1578,7 @@ ui = true
     # Use absolute path for config file
     vault_config_abs_path = str(vault_config_path.absolute())
 
-    # Start vault server with platform-specific handling.
-    # vault_cmd is validated by is_safe_vault_path() in find_vault_binary().
-    # Open the log file via ``with`` and let Popen dup the descriptor;
-    # after Popen returns we can safely close the parent-side handle --
-    # the child already has its own copy.  Without the ``with``, CodeQL
-    # flags ``py/file-not-closed`` on the leaked fp.
-    with open(log_file, "w") as log_fp:
-        if platform.system() == "Windows":
-            # On Windows, use CREATE_NEW_PROCESS_GROUP to properly detach
-            vault_process = subprocess.Popen(
-                # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-                [vault_cmd, "server", f"-config={vault_config_abs_path}"],
-                stdout=log_fp,
-                stderr=subprocess.STDOUT,
-                cwd=str(project_root),
-                creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
-            )
-        else:
-            vault_process = subprocess.Popen(
-                # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-                [vault_cmd, "server", f"-config={vault_config_abs_path}"],
-                stdout=log_fp,
-                stderr=subprocess.STDOUT,
-                cwd=str(project_root),
-            )
+    vault_process = _start_vault_server(vault_cmd, vault_config_abs_path, log_file)
 
     # Fix ownership of the log file after it's created
     fix_file_ownership(log_file)
@@ -1426,21 +1594,7 @@ ui = true
     env["BAO_ADDR"] = "http://127.0.0.1:8200"
 
     # Verify the vault server is actually running and responding
-    print("  Verifying vault server is running...")
-    try:
-        status_result = subprocess.run(
-            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-            [vault_cmd, "status"],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        print(f"  Vault status check: {status_result.returncode}")
-        if "storage type" in status_result.stdout.lower():
-            print(f"  Vault is using correct storage configuration")
-    except Exception as e:
-        print(f"  Warning: Could not verify vault status: {e}")
+    _check_vault_status(vault_cmd, env)
 
     try:
         # Initialize vault
@@ -1463,6 +1617,7 @@ ui = true
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
 
         print(f"  DEBUG: Init result return code: {result.returncode}")
@@ -1477,32 +1632,7 @@ ui = true
             print(f"  Error initializing vault (return code {result.returncode})")
             print(f"  STDERR: {result.stderr}")
             print(f"  STDOUT: {result.stdout}")
-            # If vault is already initialized, check if credentials exist
-            if "already initialized" in result.stderr.lower():
-                print("  Vault already initialized")
-                credentials_file = project_root / ".vault_credentials"
-                if credentials_file.exists():
-                    print("  Vault credentials file exists, fixing ownership...")
-                    fix_file_ownership(credentials_file)
-                    pid_file = project_root / ".openbao.pid"
-                    if pid_file.exists():
-                        fix_file_ownership(pid_file)
-                else:
-                    print(
-                        "  ERROR: Vault is initialized but credentials file is missing!"
-                    )
-                    print(
-                        "  This means the vault was previously initialized but the credentials were not saved."
-                    )
-                    print("  You need to either:")
-                    print(
-                        "    1. Delete the vault data directory and re-run: rm -rf data/openbao"
-                    )
-                    print(
-                        "    2. Or manually unseal the vault if you have the credentials"
-                    )
-            else:
-                print(f"  Vault initialization failed for another reason")
+            _report_vault_init_failure(result)
             vault_process.terminate()
             return None
 
@@ -1521,6 +1651,7 @@ ui = true
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
 
         if result.returncode != 0:
@@ -1540,33 +1671,15 @@ ui = true
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
 
         if result.returncode != 0:
             print(f"  Warning: Could not enable KV v2 secrets engine: {result.stderr}")
 
-        # Save credentials
-        credentials_file = project_root / ".vault_credentials"
-        print("  Saving vault credentials...")
-        with open(credentials_file, "w") as f:
-            f.write("# OpenBAO Vault Credentials - KEEP SECURE\n")
-            f.write("# Generated during vault initialization\n")
-            f.write(f"UNSEAL_KEY={unseal_key}\n")
-            f.write(f"ROOT_TOKEN={root_token}\n")
-
-        # Set restrictive permissions on credentials file
-        os.chmod(credentials_file, 0o600)
-
-        # Fix ownership back to original user (if running under sudo)
-        fix_file_ownership(credentials_file)
-
-        # Save PID file
-        pid_file = project_root / ".openbao.pid"
-        with open(pid_file, "w") as f:
-            f.write(str(vault_process.pid))
-
-        # Fix ownership of PID file too
-        fix_file_ownership(pid_file)
+        credentials_file = _save_vault_credentials(
+            unseal_key, root_token, vault_process.pid
+        )
 
         print("  OpenBAO vault initialized successfully!")
         print(f"    Root token: {root_token}")
@@ -1592,7 +1705,7 @@ def update_config_with_vault(config_path, unseal_key=None, root_token=None):
         return
 
     try:
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
         # Update vault configuration
@@ -1620,7 +1733,7 @@ def update_config_with_vault(config_path, unseal_key=None, root_token=None):
         config["vault"]["server"].pop("unseal_keys", None)
 
         # Write updated config
-        with open(config_path, "w") as f:
+        with open(config_path, "w", encoding="utf-8") as f:
             yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
         print("  Configuration updated with vault settings.")
@@ -1641,7 +1754,7 @@ def update_config_with_deployment_mode(
     here; tenant database placements live in the registry, never in this YAML.
     """
     try:
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
         if deployment_mode == "saas":
@@ -1653,7 +1766,7 @@ def update_config_with_deployment_mode(
             # Explicit false keeps the single-tenant default visible/auditable.
             config["multitenancy"] = {"enabled": False}
 
-        with open(config_path, "w") as f:
+        with open(config_path, "w", encoding="utf-8") as f:
             yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
         label = (
@@ -1724,7 +1837,7 @@ def fix_existing_vault_config(config_path):
 
         # Read credentials
         vault_env = {}
-        with open(vault_creds_file, "r") as f:
+        with open(vault_creds_file, "r", encoding="utf-8") as f:
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
@@ -1737,19 +1850,19 @@ def fix_existing_vault_config(config_path):
             return
 
         # Update config file
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f) or {}
 
         if "vault" in config:
             # Update existing vault configuration to production mode
             config["vault"]["dev_mode"] = False
             config["vault"]["token"] = root_token
-            print(f"  Updated vault configuration:")
-            print(f"    - dev_mode: false")
+            print("  Updated vault configuration:")
+            print("    - dev_mode: false")
             print(f"    - token: {root_token[:12]}...")
 
             # Write updated config
-            with open(config_path, "w") as f:
+            with open(config_path, "w", encoding="utf-8") as f:
                 yaml.dump(config, f, default_flow_style=False, sort_keys=False)
 
             print("  Vault configuration updated to production mode")
@@ -1809,7 +1922,7 @@ def create_admin_user(user_data, salt):
                     )
                     db.add(user_role)
 
-                print(f"  All security roles assigned to admin user.")
+                print("  All security roles assigned to admin user.")
             else:
                 print("  Warning: No security roles found in database.")
 
@@ -1821,6 +1934,85 @@ def create_admin_user(user_data, salt):
     except Exception as e:
         print(f"Error creating admin user: {e}")
         sys.exit(1)
+
+
+def _stop_sysmanage_server():
+    """Stop a running SysManage server so it releases its database locks."""
+    print("\n--- Stopping SysManage Server ---")
+    try:
+        make_cmd = get_make_command()
+        result = subprocess.run(
+            [make_cmd, "stop"],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        if result.returncode == 0:
+            print("  SysManage server stopped successfully")
+        else:
+            print(f"  Warning: Could not stop server: {result.stderr}")
+            print("  Continuing anyway - database operations may be slower")
+    except Exception as e:
+        print(f"  Warning: Could not stop server: {e}")
+        print("  Continuing anyway - database operations may be slower")
+
+
+def _prime_openbao_secrets(config, salt, jwt_secret):
+    """Best-effort: copy the generated secrets into OpenBAO."""
+    try:
+        from backend.config import secrets_service as _secrets_service
+
+        _secret_bag = {"jwt_secret": jwt_secret, "password_salt": salt}
+        # Phase 13.1.H: also prime the DB password and any optional secret
+        # config (license key, MaxMind key) so the reclassified getters read
+        # them from OpenBAO rather than YAML.  Only primed when actually set.
+        _db_block = config.get("registry") or config.get("database") or {}
+        for _name, _value in (
+            ("db_password", _db_block.get("password")),
+            # Recovery-account password (B-bucket): config.get_admin_password()
+            # reads it from OpenBAO, YAML fallback during migration.
+            (
+                "admin_password",
+                (config.get("security") or {}).get("admin_password"),
+            ),
+            ("license_key", (config.get("license") or {}).get("key")),
+            (
+                "maxmind_license_key",
+                (config.get("geo_lookup") or {}).get("maxmind_license_key"),
+            ),
+        ):
+            if _value:
+                _secret_bag[_name] = _value
+        if _secrets_service.store_config_secrets(_secret_bag):
+            print(
+                f"  Primed {len(_secret_bag)} secret(s) into OpenBAO "
+                "(jwt_secret, password_salt, …)"
+            )
+    except Exception as _prime_exc:  # noqa: BLE001
+        print(
+            f"  Note: could not prime OpenBAO secrets ({_prime_exc}); "
+            "YAML fallback remains in effect"
+        )
+
+
+def _fix_created_file_ownership():
+    """Give the files this run created back to the invoking user."""
+    print("\n--- Fixing file ownership ---")
+    files_to_fix = [
+        project_root / ".vault_credentials",
+        project_root / ".openbao.pid",
+        project_root / "logs",
+        project_root / "logs" / "openbao.log",
+        project_root / "openbao.hcl",
+        project_root / "data",
+        project_root / "data" / "openbao",
+    ]
+
+    for file_path in files_to_fix:
+        if file_path.exists():
+            fix_file_ownership(file_path)
 
 
 def main():
@@ -1867,24 +2059,7 @@ def main():
             sys.exit(1)
 
         # Stop SysManage server to release database locks
-        print("\n--- Stopping SysManage Server ---")
-        try:
-            make_cmd = get_make_command()
-            result = subprocess.run(
-                [make_cmd, "stop"],
-                cwd=project_root,
-                capture_output=True,
-                text=True,
-                timeout=30,
-            )
-            if result.returncode == 0:
-                print("  SysManage server stopped successfully")
-            else:
-                print(f"  Warning: Could not stop server: {result.stderr}")
-                print("  Continuing anyway - database operations may be slower")
-        except Exception as e:
-            print(f"  Warning: Could not stop server: {e}")
-            print("  Continuing anyway - database operations may be slower")
+        _stop_sysmanage_server()
 
         # Drop all existing tables first
         drop_all_tables(config)
@@ -1929,61 +2104,15 @@ def main():
         # Best-effort: if vault isn't reachable the YAML values still work via
         # the fallback.  (At this point the vault root token is in config, set
         # by update_config_with_vault above, so the write authenticates.)
-        try:
-            from backend.config import secrets_service as _secrets_service
-
-            _secret_bag = {"jwt_secret": jwt_secret, "password_salt": salt}
-            # Phase 13.1.H: also prime the DB password and any optional secret
-            # config (license key, MaxMind key) so the reclassified getters read
-            # them from OpenBAO rather than YAML.  Only primed when actually set.
-            _db_block = config.get("registry") or config.get("database") or {}
-            for _name, _value in (
-                ("db_password", _db_block.get("password")),
-                # Recovery-account password (B-bucket): config.get_admin_password()
-                # reads it from OpenBAO, YAML fallback during migration.
-                (
-                    "admin_password",
-                    (config.get("security") or {}).get("admin_password"),
-                ),
-                ("license_key", (config.get("license") or {}).get("key")),
-                (
-                    "maxmind_license_key",
-                    (config.get("geo_lookup") or {}).get("maxmind_license_key"),
-                ),
-            ):
-                if _value:
-                    _secret_bag[_name] = _value
-            if _secrets_service.store_config_secrets(_secret_bag):
-                print(
-                    f"  Primed {len(_secret_bag)} secret(s) into OpenBAO "
-                    "(jwt_secret, password_salt, …)"
-                )
-        except Exception as _prime_exc:  # noqa: BLE001
-            print(
-                f"  Note: could not prime OpenBAO secrets ({_prime_exc}); "
-                "YAML fallback remains in effect"
-            )
+        _prime_openbao_secrets(config, salt, jwt_secret)
 
         # Fix ownership of all created files (important for macOS/Linux when running under sudo)
-        print("\n--- Fixing file ownership ---")
-        files_to_fix = [
-            project_root / ".vault_credentials",
-            project_root / ".openbao.pid",
-            project_root / "logs",
-            project_root / "logs" / "openbao.log",
-            project_root / "openbao.hcl",
-            project_root / "data",
-            project_root / "data" / "openbao",
-        ]
-
-        for file_path in files_to_fix:
-            if file_path.exists():
-                fix_file_ownership(file_path)
+        _fix_created_file_ownership()
 
         print("\n" + "=" * 60)
         print("Installation completed successfully!")
         print("=" * 60)
-        print(f"\nYou can now log in with the credentials you provided")
+        print("\nYou can now log in with the credentials you provided")
         print("\nStart the SysManage server with: make start")
         print("Access the web interface at: http://localhost:3000")
 

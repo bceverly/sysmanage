@@ -49,6 +49,10 @@ ALLOWED = {
     ("4", "scripts/translation-service/i18n_backfill.py"): (
         "developer translation tool loading this repository's own i18n_strict.py"
     ),
+    ("4", "scripts/check_bundled_components.py"): (
+        "developer/CI check loading the sibling sysmanage-agent checkout's own "
+        "installer/python/pinned_python.py, at a fixed path, to replay its decide()"
+    ),
     ("4", "scripts/render_nginx_configs.py"): (
         "build-time generator loading this repository's own "
         "backend/security/tls_policy.py so nginx and uvicorn share one cipher list"

@@ -36,6 +36,7 @@ from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import backup_four_eyes as four_eyes
 from backend.services import backup_jobs as jobs
+from backend.services import fleet_four_eyes
 from backend.services import backup_reach as reach
 from backend.services.audit_service import EntityType
 
@@ -115,18 +116,73 @@ class FourEyesBody(BaseModel):
     enabled: bool
 
 
+class FleetFourEyesBody(BaseModel):
+    enabled: bool
+    hosts: int = Field(
+        default=fleet_four_eyes.DEFAULT_HOSTS, ge=1, le=fleet_four_eyes.MAX_HOSTS
+    )
+
+
 class RejectBody(BaseModel):
     reason: Optional[str] = Field(default=None, max_length=500)
 
 
+def _can_approve(current_user, view: Dict[str, Any]) -> bool:
+    """Does ``current_user`` hold the role approving this request needs?"""
+    kind = four_eyes.KINDS.get(view["kind"])
+    role = kind.role if kind is not None else SecurityRoles.RESTORE_FILES
+    return bool(current_user.has_role(role))
+
+
 @router.get("/backups/four-eyes")
-def get_four_eyes(db: Session = Depends(get_tenant_db)) -> Dict[str, Any]:
+def get_four_eyes(
+    db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
+) -> Dict[str, Any]:
     eng = _engine_or_402()
+    requests = four_eyes.recent(db, eng, jobs.now())
+    for view in requests:
+        view["fleet"] = view["kind"] in fleet_four_eyes.FLEET_KINDS
+        view["can_approve"] = _can_approve(current_user, view)
     return {
         "enabled": four_eyes.enabled(),
         "ttl_hours": eng.REQUEST_TTL_HOURS,
-        "requests": four_eyes.recent(db, eng, jobs.now()),
+        "fleet": {
+            **fleet_four_eyes.settings(),
+            "can_edit": bool(
+                current_user.has_role(SecurityRoles.EDIT_USER_SECURITY_ROLES)
+            ),
+        },
+        "requests": requests,
     }
+
+
+@router.put("/backups/four-eyes/fleet")
+def put_fleet_four_eyes(
+    body: FleetFourEyesBody,
+    db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
+) -> Dict[str, Any]:
+    """Four-eyes for fleet-wide commands (28.5): on or off, and how many
+    hosts at once go ahead without a second approver.  Turning it off
+    removes a control, so it takes the security-roles role, not a backup
+    one."""
+    _require(current_user, SecurityRoles.EDIT_USER_SECURITY_ROLES)
+    _engine_or_402()
+    before = fleet_four_eyes.settings()
+    fleet_four_eyes.set_settings(body.enabled, body.hosts)
+    after = fleet_four_eyes.settings()
+    _audit(
+        db,
+        current_user,
+        EntityType.CONFIGURATION,
+        None,
+        "four-eyes",
+        "Four-eyes for fleet-wide commands changed",
+        {"before": before, "after": after},
+    )
+    db.commit()
+    return after
 
 
 @router.put("/backups/four-eyes")
@@ -169,16 +225,32 @@ def approve_restore(
             status_code=409,
             detail=_("This server cannot carry out this kind of request"),
         )
-    host = _host_or_404(db, str(request.host_id))
+    # A fleet-wide command names no one host: its hosts are in its body.
+    host = _host_or_404(db, str(request.host_id)) if request.host_id else None
     out = kind.perform(db, current_user, request, host)
     request.status, request.decided_by, request.decided_at = (
         "approved",
         current_user.userid,
         now,
     )
-    request.run_id = uuid.UUID(out["id"])
+    request.run_id = uuid.UUID(out["id"]) if out.get("id") else None
     db.commit()
     return out
+
+
+def _decided_audit(db: Session, current_user, request, text: str, details) -> None:
+    """The audit entry of a rejection or withdrawal, in its kind's words."""
+    kind = four_eyes.KINDS.get(four_eyes.kind_of(request))
+    host = db.get(models.Host, request.host_id) if request.host_id else None
+    _audit(
+        db,
+        current_user,
+        EntityType.HOST,
+        request.host_id,
+        host.fqdn if host else None,
+        getattr(kind, text) if kind is not None else f"Request {text}",
+        {"request_id": str(request.id), "kind": four_eyes.kind_of(request), **details},
+    )
 
 
 @router.post("/backups/restore-requests/{request_id}/reject")
@@ -200,16 +272,7 @@ def reject_restore(
         now,
     )
     request.reason = body.reason
-    host = db.get(models.Host, request.host_id)
-    _audit(
-        db,
-        current_user,
-        EntityType.HOST,
-        request.host_id,
-        host.fqdn if host else None,
-        "Restore request rejected",
-        {"request_id": str(request.id), "reason": body.reason},
-    )
+    _decided_audit(db, current_user, request, "rejected", {"reason": body.reason})
     db.commit()
     return {"status": "rejected"}
 
@@ -229,15 +292,6 @@ def withdraw_restore(
         current_user.userid,
         now,
     )
-    host = db.get(models.Host, request.host_id)
-    _audit(
-        db,
-        current_user,
-        EntityType.HOST,
-        request.host_id,
-        host.fqdn if host else None,
-        "Restore request withdrawn",
-        {"request_id": str(request.id)},
-    )
+    _decided_audit(db, current_user, request, "withdrawn", {})
     db.commit()
     return {"status": "withdrawn"}

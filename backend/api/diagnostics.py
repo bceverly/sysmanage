@@ -20,11 +20,13 @@ from backend.api.error_constants import (
     error_invalid_diagnostic_id,
 )
 from backend.api.host_utils import validate_host_approval_status
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_request_engine
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import CommandType, create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -74,7 +76,14 @@ def collect_diagnostics(
     """
     Request diagnostic collection from an agent.
     This sends a command via WebSocket to the agent requesting diagnostic data.
+    The report carries the host's logs and configuration, so a login alone is
+    not enough (ROADMAP 28.1: this route checked no role).
     """
+    if not current_user.has_role(SecurityRoles.VIEW_HOST_DETAILS):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: VIEW_HOST_DETAILS role required"),
+        )
     # Validate UUID format (also accept integers for test compatibility)
     try:
         uuid.UUID(host_id)
@@ -415,7 +424,14 @@ def get_diagnostic_status(diagnostic_id: str):
         }
 
 
-@router.delete("/diagnostic/{diagnostic_id}", dependencies=[Depends(JWTBearer())])
+# Whoever may collect a diagnostic report may delete one (28.5).
+@router.delete(
+    "/diagnostic/{diagnostic_id}",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.VIEW_HOST_DETAILS),
+    ],
+)
 def delete_diagnostic_report(  # NOSONAR
     diagnostic_id: str,
 ):
@@ -476,7 +492,30 @@ def delete_diagnostic_report(  # NOSONAR
         return {"result": True, "message": _("Diagnostic report deleted")}
 
 
-async def process_diagnostic_result(db, result_data: dict):  # NOSONAR
+# (key in the agent's result, DiagnosticReport column) stored as JSON text.
+_DIAGNOSTIC_JSON_FIELDS = (
+    ("system_logs", "system_logs"),
+    ("configuration_files", "configuration_files"),
+    ("network_info", "network_information"),
+    ("process_info", "process_list"),
+    ("disk_usage", "disk_usage"),
+    ("environment_variables", "environment_variables"),
+    ("agent_logs", "agent_logs"),
+    ("system_information", "system_information"),
+)
+
+
+def _safe_json_dumps(data):
+    """JSON text for data (strings pass through); None when it cannot encode."""
+    if data is None:
+        return None
+    try:
+        return json.dumps(data) if not isinstance(data, str) else data
+    except (TypeError, ValueError):
+        return None
+
+
+async def process_diagnostic_result(db, result_data: dict):
     """
     Process diagnostic collection result from agent.
 
@@ -513,41 +552,13 @@ async def process_diagnostic_result(db, result_data: dict):  # NOSONAR
         diagnostic.error_message = result_data["error"]
 
     # Store diagnostic data as JSON
-    def safe_json_dumps(data):
-        if data is None:
-            return None
-        try:
-            return json.dumps(data) if not isinstance(data, str) else data
-        except (TypeError, ValueError):
-            return None
+    for result_key, attribute in _DIAGNOSTIC_JSON_FIELDS:
+        if result_key in result_data:
+            setattr(diagnostic, attribute, _safe_json_dumps(result_data[result_key]))
 
-    if "system_logs" in result_data:
-        diagnostic.system_logs = safe_json_dumps(result_data["system_logs"])
-    if "configuration_files" in result_data:
-        diagnostic.configuration_files = safe_json_dumps(
-            result_data["configuration_files"]
-        )
-    if "network_info" in result_data:
-        diagnostic.network_information = safe_json_dumps(result_data["network_info"])
-    if "process_info" in result_data:
-        diagnostic.process_list = safe_json_dumps(result_data["process_info"])
-    if "disk_usage" in result_data:
-        diagnostic.disk_usage = safe_json_dumps(result_data["disk_usage"])
-    if "environment_variables" in result_data:
-        diagnostic.environment_variables = safe_json_dumps(
-            result_data["environment_variables"]
-        )
-    if "agent_logs" in result_data:
-        diagnostic.agent_logs = safe_json_dumps(result_data["agent_logs"])
-    if "system_information" in result_data:
-        diagnostic.system_information = safe_json_dumps(
-            result_data["system_information"]
-        )
-
-    if "collection_size_bytes" in result_data:
-        diagnostic.collection_size_bytes = result_data["collection_size_bytes"]
-    if "files_collected" in result_data:
-        diagnostic.files_collected = result_data["files_collected"]
+    for field in ("collection_size_bytes", "files_collected"):
+        if field in result_data:
+            setattr(diagnostic, field, result_data[field])
 
     session.commit()
 

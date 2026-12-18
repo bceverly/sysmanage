@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api.child_host_utils import load_user_on_main
 from backend.api.packages_models import PackageInstallRequest
 from backend.api.packages_operations import install_packages_operation
 from backend.auth.auth_bearer import JWTBearer, get_current_user
@@ -23,6 +24,7 @@ from backend.licensing.features import FeatureCode
 from backend.licensing.license_service import license_service
 from backend.persistence.models import HostApplicableAdvisory
 from backend.persistence.partitions import get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger(__name__)
@@ -98,6 +100,18 @@ def install_by_advisory(
     so agent delivery, audit, and maintenance-window gating all apply unchanged.
     """
     _require_advisory_license()
+    user = load_user_on_main(current_user)
+    # Refuse before reading the host's advisories (ROADMAP 28.5): whichever
+    # path the advisory takes needs one of these roles, and a refusal must
+    # not depend on, or reveal, what the host has.
+    if not (
+        user.has_role(SecurityRoles.ADD_PACKAGE)
+        or user.has_role(SecurityRoles.APPLY_SOFTWARE_UPDATE)
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ADD_PACKAGE role required"),
+        )
 
     rows = (
         db.query(HostApplicableAdvisory)
@@ -114,8 +128,16 @@ def install_by_advisory(
             detail=_("No applicable packages for this advisory on this host."),
         )
 
-    # OpenBSD errata are remediated with syspatch, not a package manager.
+    # OpenBSD errata are remediated with syspatch, not a package manager: the
+    # same apply_updates the Updates page sends, so the same role (ROADMAP
+    # 28.1: this path checked none).  The package path below is checked for
+    # ADD_PACKAGE by install_packages_operation.
     if any(r.source == "openbsd" for r in rows):
+        if not user.has_role(SecurityRoles.APPLY_SOFTWARE_UPDATE):
+            raise HTTPException(
+                status_code=403,
+                detail=_("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+            )
         return _dispatch_openbsd_syspatch(host_id, rows, db, current_user)
 
     package_names = sorted({r.package_name for r in rows if r.package_name})

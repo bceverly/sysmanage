@@ -41,6 +41,8 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { useTranslation } from 'react-i18next';
 
 import axiosInstance from '../Services/api';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { copyToClipboard } from '../utils/clipboard';
 
 const COLLECTOR_KEY_URL = '/api/v1/airgap/collector-key';
@@ -204,6 +206,7 @@ export const CollectorPublicKeyCard: React.FC = () => {
 
 export const TrustedCollectorsCard: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_AIRGAP_REPOSITORY);
   const [trusted, setTrusted] = useState<TrustedCollector[]>([]);
   const [name, setName] = useState('');
   const [pem, setPem] = useState('');
@@ -304,9 +307,11 @@ export const TrustedCollectorsCard: React.FC = () => {
           <ListItem
             key={row.name}
             secondaryAction={
-              <IconButton edge="end" size="small" onClick={() => remove(row.name)}>
-                <DeleteIcon fontSize="inherit" />
-              </IconButton>
+              canManage ? (
+                <IconButton edge="end" size="small" onClick={() => remove(row.name)}>
+                  <DeleteIcon fontSize="inherit" />
+                </IconButton>
+              ) : undefined
             }
           >
             <ListItemText
@@ -321,36 +326,38 @@ export const TrustedCollectorsCard: React.FC = () => {
         ))}
       </List>
 
-      <Box sx={{ mt: 1 }}>
-        <TextField
-          label={t('airgapKeys.trusted.nameLabel', 'Collector name')}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          size="small"
-          fullWidth
-          sx={{ mb: 1 }}
-        />
-        <TextField
-          label={t('airgapKeys.trusted.pemLabel', 'Public key (PEM)')}
-          value={pem}
-          onChange={(e) => setPem(e.target.value)}
-          placeholder={'-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----'}
-          multiline
-          minRows={4}
-          fullWidth
-          slotProps={{ input: { sx: monoSx } }}
-        />
-        <Button
-          sx={{ mt: 1 }}
-          variant="contained"
-          size="small"
-          onClick={doImport}
-          disabled={busy}
-          startIcon={busy ? <CircularProgress size={16} /> : undefined}
-        >
-          {t('airgapKeys.trusted.import', 'Import Key')}
-        </Button>
-      </Box>
+      {canManage && (
+        <Box sx={{ mt: 1 }}>
+          <TextField
+            label={t('airgapKeys.trusted.nameLabel', 'Collector name')}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            size="small"
+            fullWidth
+            sx={{ mb: 1 }}
+          />
+          <TextField
+            label={t('airgapKeys.trusted.pemLabel', 'Public key (PEM)')}
+            value={pem}
+            onChange={(e) => setPem(e.target.value)}
+            placeholder={'-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----'}
+            multiline
+            minRows={4}
+            fullWidth
+            slotProps={{ input: { sx: monoSx } }}
+          />
+          <Button
+            sx={{ mt: 1 }}
+            variant="contained"
+            size="small"
+            onClick={doImport}
+            disabled={busy}
+            startIcon={busy ? <CircularProgress size={16} /> : undefined}
+          >
+            {t('airgapKeys.trusted.import', 'Import Key')}
+          </Button>
+        </Box>
+      )}
 
       {trusted.length > 0 && (
         <Chip
@@ -367,6 +374,7 @@ export const TrustedCollectorsCard: React.FC = () => {
 
 export const ImportDeviceCard: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_AIRGAP_REPOSITORY);
   const [devices, setDevices] = useState<BlockDevice[]>([]);
   const [selected, setSelected] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -441,6 +449,7 @@ export const ImportDeviceCard: React.FC = () => {
             labelId="airgap-device-label"
             label={t('airgapDevices.label', 'Block device')}
             value={selected}
+            disabled={!canManage}
             onChange={(e) => persist(e.target.value)}
           >
             <MenuItem value="">

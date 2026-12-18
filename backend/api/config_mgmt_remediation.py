@@ -41,6 +41,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import config_mgmt_dispatch as dispatch
 from backend.services import config_mgmt_fleet as fleet
 from backend.services import config_mgmt_remediation as remediation
+from backend.services.dispatch_audit import audit_sent
 
 logger = logging.getLogger(__name__)
 
@@ -229,8 +230,14 @@ def create_rule(
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
-    """Store a remediation rule."""
+    """Store a remediation rule.
+
+    An ``auto_apply`` rule RUNS its profile with no operator action (the drift
+    tick repairs matching findings), so it also needs RUN_SCRIPT.
+    """
     _require_role(current_user, SecurityRoles.ADD_SCRIPT)
+    if request.auto_apply:
+        _require_role(current_user, SecurityRoles.RUN_SCRIPT)
 
     problem = remediation.validate_rule(
         request.name, request.task_pattern, request.priority
@@ -286,10 +293,16 @@ def update_rule(
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
-    """Change a remediation rule."""
+    """Change a remediation rule.
+
+    Any change to a rule that is (or becomes) ``auto_apply`` changes what runs
+    unattended, so it also needs RUN_SCRIPT.
+    """
     _require_role(current_user, SecurityRoles.EDIT_SCRIPT)
     row = _load_rule(db_session, rule_id)
     changes = request.model_dump(exclude_unset=True)
+    if changes.get("auto_apply", row.auto_apply):
+        _require_role(current_user, SecurityRoles.RUN_SCRIPT)
 
     # Validated against the rule the change WOULD produce, not the delta.
     problem = remediation.validate_rule(
@@ -439,6 +452,21 @@ def repair_finding(
     except dispatch.DispatchError as exc:
         raise HTTPException(status_code=exc.status, detail=exc.message) from exc
     db_session.commit()
+    audit_sent(
+        db_session,
+        current_user,
+        f"Queued repair of host {host.fqdn} with configuration profile "
+        f"{profile.name} (rule {rule.name})",
+        entity_id=str(host.id),
+        entity_name=host.fqdn,
+        details={
+            "finding_id": str(finding.id),
+            "rule_name": rule.name,
+            "profile_id": str(profile.id),
+            "profile_name": profile.name,
+            "task_name": finding.task_name,
+        },
+    )
 
     logger.info(
         "Targeted remediation queued: rule '%s' applies profile '%s' to host %s "

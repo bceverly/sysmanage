@@ -42,6 +42,7 @@ vi.mock("../../Services/updates", async (orig) => {
       getAllUpdates: vi.fn(),
       getHostUpdates: vi.fn(),
       executeUpdates: vi.fn(),
+      executeUpdateTargets: vi.fn(),
     },
   };
 });
@@ -253,12 +254,12 @@ describe("applying", () => {
         fireEvent.click(apply);
       });
     }
-    expect(m(updatesService.executeUpdates)).not.toHaveBeenCalled();
+    expect(m(updatesService.executeUpdateTargets)).not.toHaveBeenCalled();
     await settle();
   });
 
   test("an execute failure does not blank the page", async () => {
-    m(updatesService.executeUpdates).mockRejectedValue(new Error("agent gone"));
+    m(updatesService.executeUpdateTargets).mockRejectedValue(new Error("agent gone"));
     await renderReady();
     expect(document.body.textContent).not.toBe("");
     await settle();

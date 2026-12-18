@@ -29,11 +29,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from backend.api import sso_session, sso_state
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.db import get_db
+from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -279,7 +281,13 @@ def _fill_endpoint_defaults(row) -> None:
             row.saml_sp_entity_id = f"{base}/api/auth/saml/{row.id}/metadata"
 
 
-@mgmt_router.post("/idp-providers", dependencies=[Depends(JWTBearer())])
+@mgmt_router.post(
+    "/idp-providers",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
+)
 def create_provider(request: ProviderCreateRequest, db: Session = Depends(get_db)):
     _check_idp_module()
     row = models.ExternalIdpProvider(**request.model_dump())
@@ -296,7 +304,13 @@ def get_provider(provider_id: str, db: Session = Depends(get_db)):
     return _get_provider_or_404(db, provider_id).to_dict()
 
 
-@mgmt_router.put("/idp-providers/{provider_id}", dependencies=[Depends(JWTBearer())])
+@mgmt_router.put(
+    "/idp-providers/{provider_id}",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
+)
 def update_provider(
     provider_id: str,
     request: ProviderUpdateRequest,
@@ -312,7 +326,13 @@ def update_provider(
     return row.to_dict()
 
 
-@mgmt_router.delete("/idp-providers/{provider_id}", dependencies=[Depends(JWTBearer())])
+@mgmt_router.delete(
+    "/idp-providers/{provider_id}",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
+)
 def delete_provider(provider_id: str, db: Session = Depends(get_db)):
     _check_idp_module()
     row = _get_provider_or_404(db, provider_id)
@@ -344,7 +364,10 @@ def list_mappings(provider_id: str, db: Session = Depends(get_db)):
 
 @router.post(
     "/api/idp-providers/{provider_id}/role-mappings",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
 )
 def create_mapping(
     provider_id: str,
@@ -383,7 +406,10 @@ def create_mapping(
 
 @router.delete(
     "/api/idp-providers/{provider_id}/role-mappings/{mapping_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
 )
 def delete_mapping(provider_id: str, mapping_id: str, db: Session = Depends(get_db)):
     _check_idp_module()
@@ -415,7 +441,13 @@ def get_idp_settings(db: Session = Depends(get_db)):
     return _get_settings(db).to_dict()
 
 
-@mgmt_router.put("/settings/idp", dependencies=[Depends(JWTBearer())])
+@mgmt_router.put(
+    "/settings/idp",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.EDIT_USER_SECURITY_ROLES),
+    ],
+)
 def update_idp_settings(
     request: IdpSettingsRequest = Body(...), db: Session = Depends(get_db)
 ):
@@ -440,6 +472,7 @@ def update_idp_settings(
 # workers the IdP's return often reaches another one (Phase 22.8).
 
 
+# nosemgrep: sysmanage-route-without-auth -- SSO sign-in start, before any session
 @router.get("/api/auth/oidc/{provider_id}/start")
 def oidc_start(provider_id: str, db: Session = Depends(get_db)):
     """Build the IdP redirect URL and return it to the client.
@@ -495,6 +528,7 @@ def _refuse(provider, protocol: str, result: dict):
     return HTTPException(status_code=401, detail=detail)
 
 
+# nosemgrep: sysmanage-route-without-auth -- OIDC callback: one-use state (sso_state)
 @router.get("/api/auth/oidc/{provider_id}/callback")
 def oidc_callback(
     provider_id: str,
@@ -681,6 +715,7 @@ def _saml_config(provider) -> dict:
     return config
 
 
+# nosemgrep: sysmanage-route-without-auth -- public SAML service-provider metadata
 @router.get("/api/auth/saml/{provider_id}/metadata")
 def saml_metadata(provider_id: str, db: Session = Depends(get_db)):
     """Return our SP metadata XML, for the IdP administrator (anonymous)."""
@@ -702,6 +737,7 @@ def saml_metadata(provider_id: str, db: Session = Depends(get_db)):
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- SSO sign-in start, before any session
 @router.get("/api/auth/saml/{provider_id}/start")
 def saml_start(provider_id: str, db: Session = Depends(get_db)):
     """Build the SP-initiated SSO redirect to the IdP (anonymous)."""
@@ -729,6 +765,7 @@ def saml_start(provider_id: str, db: Session = Depends(get_db)):
     return RedirectResponse(url=result["url"], status_code=302)
 
 
+# nosemgrep: sysmanage-route-without-auth -- signed SAML assertion verified by engine
 @router.post("/api/auth/saml/{provider_id}/acs")
 async def saml_acs(provider_id: str, request: Request, db: Session = Depends(get_db)):
     """Assertion Consumer Service -- the IdP POSTs the signed SAMLResponse here.

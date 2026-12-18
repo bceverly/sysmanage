@@ -25,14 +25,14 @@ def test_the_nfs_path_column_is_added_idempotently_and_reversibly():
     fd, db_path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     try:
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _has_column(db_path)
         _alembic(["stamp", "q56backupaddr"], db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _has_column(db_path)
         _alembic(["downgrade", "q56backupaddr"], db_path)
         assert not _has_column(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(["upgrade", "q149userlang"], db_path)  # the columns go in q150nfsdrop
         assert _has_column(db_path)
     finally:
         os.unlink(db_path)

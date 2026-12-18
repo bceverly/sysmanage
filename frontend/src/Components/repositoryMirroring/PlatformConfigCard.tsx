@@ -20,6 +20,8 @@ import {
   updatePlatformConfig,
 } from '../../Services/repositoryMirroring';
 import { HostSummary, hostMatchesPm } from './helpers';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 
 // ---------------------------------------------------------------------
 // Platform config card (host + filesystem defaults for this platform)
@@ -43,6 +45,7 @@ const PlatformConfigCard: React.FC<PlatformConfigCardProps> = ({
   const { t } = useTranslation();
   const [draft, setDraft] = useState({ ...config });
   const [busy, setBusy] = useState(false);
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => setDraft({ ...config }), [config]);
@@ -172,6 +175,7 @@ const PlatformConfigCard: React.FC<PlatformConfigCardProps> = ({
               sx={{ flex: 1 }}
             />
           </Stack>
+          {canManage && (
           <Stack direction="row" spacing={1} justifyContent="flex-end">
             <Button color="error" onClick={removeConfig} disabled={busy}>
               {t('mirror.deletePlatform', 'Remove platform')}
@@ -182,6 +186,7 @@ const PlatformConfigCard: React.FC<PlatformConfigCardProps> = ({
                 : t('mirror.save', 'Save')}
             </Button>
           </Stack>
+          )}
         </Stack>
       </CardContent>
     </Card>

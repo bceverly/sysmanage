@@ -132,6 +132,7 @@ describe('capabilityReasonText', () => {
         ['not_privileged', 'cannot use sudo or doas'],
         ['engine_plan', 'deployment plan'],
         ['sandboxed', 'strict snap or Flatpak'],
+        ['turned_off_on_host', 'agent configuration file'],
     ])('the suppression reason %s has a label, not the raw code', (code, phrase) => {
         const text = capabilityReasonText(t, code);
         expect(text).not.toBe(code);

@@ -206,7 +206,9 @@ def _privilege(value) -> Optional[Dict[str, Any]]:
 # this build), which an operator cannot fix on the host.
 # ``tool_outdated``: the tool is installed but older than this agent needs
 # (restate without the 2.0 job interface, Phase 24) -- also the host's to fix.
-OPTIONAL_REASONS = frozenset({"missing_tool", "tool_outdated"})
+# ``turned_off_on_host``: the host owner switched the feature off in the
+# agent's own configuration file (config_management.enabled, ROADMAP 28.2).
+OPTIONAL_REASONS = frozenset({"missing_tool", "tool_outdated", "turned_off_on_host"})
 
 
 def is_limited(report: Dict[str, Any]) -> bool:

@@ -34,6 +34,131 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
+def _api_key_from_secret_data(secret_data):
+    """Pull the API key out of a vault response, trying each known path."""
+    api_key = None
+    if not secret_data:
+        return api_key
+    # Path 1: data.data.content
+    api_key = secret_data.get("data", {}).get("data", {}).get("content")
+    if not api_key:
+        # Path 2: data.content
+        api_key = secret_data.get("data", {}).get("content")
+    if not api_key:
+        # Path 3: content (direct)
+        api_key = secret_data.get("content")
+    # Trim whitespace from retrieved key
+    if api_key:
+        api_key = api_key.strip()
+        # logs the length only
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+        logger.debug(
+            "API key found: True, length=%s",
+            len(api_key),
+        )
+    else:
+        logger.debug("API key found: False")
+    return api_key
+
+
+def _find_grafana_api_key_secret(session, vault_token):
+    """Return the Secret row holding the Grafana API key for ``vault_token``."""
+    return (
+        session.query(models.Secret)
+        .filter(
+            models.Secret.name == GRAFANA_API_KEY,
+            models.Secret.secret_type
+            == GRAFANA_API_KEY_LABEL,  # nosec B105  # type label, not a password
+            models.Secret.vault_token == vault_token,
+        )
+        .first()
+    )
+
+
+def _retrieve_prometheus_api_key(settings, session):
+    """Retrieve the Grafana API key for datasource setup, or None (logged)."""
+    try:
+        vault_service = VaultService()
+        secret = _find_grafana_api_key_secret(session, settings.api_key_vault_token)
+
+        if not secret:
+            logger.warning("Cannot configure Prometheus: API key secret not found")
+            return None
+
+        secret_data = vault_service.retrieve_secret(
+            secret.vault_path, settings.api_key_vault_token
+        )
+        # Don't log secret data structure to avoid potential information disclosure
+
+        # Try different possible paths for the API key
+        api_key = _api_key_from_secret_data(secret_data)
+
+        if not api_key:
+            logger.warning(
+                "Cannot configure Prometheus: Failed to retrieve API key from secret_data"
+            )
+            return None
+
+    except Exception as e:  # pylint: disable=broad-except
+        # logs the vault error, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+        logger.exception("Failed to retrieve API key from vault: %s", e)
+        return None
+    return api_key
+
+
+def _find_sysmanage_datasource(client, grafana_url, headers):
+    """Return the existing SysManage Prometheus data source, if any."""
+    # Check if data source already exists
+    datasources_response = client.get(f"{grafana_url}/api/datasources", headers=headers)
+
+    if datasources_response.status_code != 200:
+        return None
+    datasources = datasources_response.json()
+    for ds in datasources:
+        if ds.get("type") == "prometheus" and ds.get("name") == "SysManage Prometheus":
+            return ds
+    return None
+
+
+def _upsert_prometheus_datasource(
+    client, grafana_url, headers, existing_datasource, datasource_config
+):
+    """Update the existing data source or create a new one."""
+    if existing_datasource:
+        # Update existing data source
+        datasource_config["id"] = existing_datasource["id"]
+        datasource_config["uid"] = existing_datasource["uid"]
+        response = client.put(
+            f"{grafana_url}/api/datasources/{existing_datasource['id']}",
+            headers=headers,
+            json=datasource_config,
+        )
+        if response.status_code == 200:
+            logger.info("Updated Prometheus data source in Grafana")
+        else:
+            logger.warning(
+                "Failed to update Prometheus data source: %s - %s",
+                response.status_code,
+                response.text,
+            )
+        return
+    # Create new data source
+    response = client.post(
+        f"{grafana_url}/api/datasources",
+        headers=headers,
+        json=datasource_config,
+    )
+    if response.status_code in (200, 201):
+        logger.info("Created Prometheus data source in Grafana")
+    else:
+        logger.warning(
+            "Failed to create Prometheus data source: %s - %s",
+            response.status_code,
+            response.text,
+        )
+
+
 def configure_prometheus_datasource(  # NOSONAR
     settings: "models.GrafanaIntegrationSettings", session
 ) -> None:
@@ -61,61 +186,8 @@ def configure_prometheus_datasource(  # NOSONAR
         logger.warning("Cannot configure Prometheus: No API key available")
         return
 
-    try:
-        vault_service = VaultService()
-        secret = (
-            session.query(models.Secret)
-            .filter(
-                models.Secret.name == GRAFANA_API_KEY,
-                models.Secret.secret_type
-                == GRAFANA_API_KEY_LABEL,  # nosec B105  # type label, not a password
-                models.Secret.vault_token == settings.api_key_vault_token,
-            )
-            .first()
-        )
-
-        if not secret:
-            logger.warning("Cannot configure Prometheus: API key secret not found")
-            return
-
-        secret_data = vault_service.retrieve_secret(
-            secret.vault_path, settings.api_key_vault_token
-        )
-        # Don't log secret data structure to avoid potential information disclosure
-
-        # Try different possible paths for the API key
-        api_key = None
-        if secret_data:
-            # Path 1: data.data.content
-            api_key = secret_data.get("data", {}).get("data", {}).get("content")
-            if not api_key:
-                # Path 2: data.content
-                api_key = secret_data.get("data", {}).get("content")
-            if not api_key:
-                # Path 3: content (direct)
-                api_key = secret_data.get("content")
-            # Trim whitespace from retrieved key
-            if api_key:
-                api_key = api_key.strip()
-                # logs the length only
-                # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-                logger.debug(
-                    "API key found: True, length=%s",
-                    len(api_key),
-                )
-            else:
-                logger.debug("API key found: False")
-
-        if not api_key:
-            logger.warning(
-                "Cannot configure Prometheus: Failed to retrieve API key from secret_data"
-            )
-            return
-
-    except Exception as e:  # pylint: disable=broad-except
-        # logs the vault error, never the key
-        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-        logger.exception("Failed to retrieve API key from vault: %s", e)
+    api_key = _retrieve_prometheus_api_key(settings, session)
+    if not api_key:
         return
 
     # Configure Prometheus data source in Grafana
@@ -125,21 +197,7 @@ def configure_prometheus_datasource(  # NOSONAR
             "Content-Type": "application/json",
         }
 
-        # Check if data source already exists
-        datasources_response = client.get(
-            f"{grafana_url}/api/datasources", headers=headers
-        )
-
-        existing_datasource = None
-        if datasources_response.status_code == 200:
-            datasources = datasources_response.json()
-            for ds in datasources:
-                if (
-                    ds.get("type") == "prometheus"
-                    and ds.get("name") == "SysManage Prometheus"
-                ):
-                    existing_datasource = ds
-                    break
+        existing_datasource = _find_sysmanage_datasource(client, grafana_url, headers)
 
         datasource_config = {
             "name": "SysManage Prometheus",
@@ -154,38 +212,9 @@ def configure_prometheus_datasource(  # NOSONAR
             },
         }
 
-        if existing_datasource:
-            # Update existing data source
-            datasource_config["id"] = existing_datasource["id"]
-            datasource_config["uid"] = existing_datasource["uid"]
-            response = client.put(
-                f"{grafana_url}/api/datasources/{existing_datasource['id']}",
-                headers=headers,
-                json=datasource_config,
-            )
-            if response.status_code == 200:
-                logger.info("Updated Prometheus data source in Grafana")
-            else:
-                logger.warning(
-                    "Failed to update Prometheus data source: %s - %s",
-                    response.status_code,
-                    response.text,
-                )
-        else:
-            # Create new data source
-            response = client.post(
-                f"{grafana_url}/api/datasources",
-                headers=headers,
-                json=datasource_config,
-            )
-            if response.status_code in (200, 201):
-                logger.info("Created Prometheus data source in Grafana")
-            else:
-                logger.warning(
-                    "Failed to create Prometheus data source: %s - %s",
-                    response.status_code,
-                    response.text,
-                )
+        _upsert_prometheus_datasource(
+            client, grafana_url, headers, existing_datasource, datasource_config
+        )
 
 
 class GrafanaIntegrationRequest(BaseModel):
@@ -293,6 +322,125 @@ def get_grafana_integration_settings():  # NOSONAR
         return settings.to_dict()
 
 
+def _require_grafana_admin(session, current_user):
+    """Return the requesting user, raising unless they may enable Grafana."""
+    auth_user = (
+        session.query(models.User).filter(models.User.userid == current_user).first()
+    )
+    if not auth_user:
+        raise HTTPException(status_code=401, detail=_("User not found"))
+    if auth_user._role_cache is None:
+        auth_user.load_role_cache(session)
+    if not auth_user.has_role(SecurityRoles.ENABLE_GRAFANA_INTEGRATION):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ENABLE_GRAFANA_INTEGRATION role required"),
+        )
+    return auth_user
+
+
+def _validate_managed_grafana_host(session, request: GrafanaIntegrationRequest):
+    """Validate the selected host when using a managed Grafana server."""
+    if not (request.use_managed_server and request.host_id):
+        return
+    host = session.query(models.Host).filter(models.Host.id == request.host_id).first()
+    if not host:
+        raise HTTPException(status_code=404, detail=_("Host not found"))
+    validate_host_approval_status(host)
+
+    # Verify host has Grafana role
+    grafana_role = (
+        session.query(models.HostRole)
+        .filter(
+            models.HostRole.host_id == request.host_id,
+            models.HostRole.role == MONITORING_SERVER,
+            models.HostRole.package_name == "grafana",
+        )
+        .first()
+    )
+
+    if not grafana_role:
+        raise HTTPException(
+            status_code=400,
+            detail=_("Selected host does not have Grafana server role"),
+        )
+
+
+def _store_grafana_api_key(session, api_key: str, req: Request):
+    """Store the Grafana API key in the vault and record its Secret row.
+
+    Returns the vault token for the stored secret.
+    """
+    try:
+        vault_service = VaultService()
+
+        # Store API key in vault (trimmed to remove any leading/trailing whitespace)
+        vault_result = vault_service.store_secret(
+            secret_name=GRAFANA_API_KEY,  # nosec B106  # name, not a password
+            secret_data=api_key.strip(),
+            secret_type=GRAFANA_API_KEY_LABEL,  # nosec B106  # type label, not a password
+            secret_subtype="grafana",
+        )
+
+        vault_token = vault_result["vault_token"]
+
+        # Create database entry for the secret (will show up in secrets screen)
+        secret_entry = models.Secret(
+            name=GRAFANA_API_KEY,  # nosec B106  # name, not a password
+            secret_type=GRAFANA_API_KEY_LABEL,  # nosec B106  # type label, not a password
+            secret_subtype="grafana",
+            vault_token=vault_token,
+            vault_path=vault_result["vault_path"],
+            created_by=getattr(req.state, "user", {}).get("username", "system"),
+            updated_by=getattr(req.state, "user", {}).get("username", "system"),
+        )
+
+        # Remove any existing Grafana API key secret
+        existing_secret = (
+            session.query(models.Secret)
+            .filter(
+                models.Secret.name == GRAFANA_API_KEY,
+                models.Secret.secret_type
+                == GRAFANA_API_KEY_LABEL,  # nosec B105  # type label, not a password
+            )
+            .first()
+        )
+
+        if existing_secret:
+            session.delete(existing_secret)
+
+        session.add(secret_entry)
+
+    except VaultError as e:
+        # logs the vault error, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+        logger.exception("Failed to store Grafana API key in vault: %s", e)
+        raise HTTPException(
+            status_code=500, detail=_("Failed to securely store API key")
+        ) from e
+    return vault_token
+
+
+def _maybe_configure_prometheus(settings, session):
+    """Configure the Prometheus data source when enabled with an API key."""
+    # If enabled and we have an API key, configure Prometheus data source
+    # logs a bool, never the key
+    # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+    logger.info(
+        "Checking if should configure Prometheus: enabled=%s, has_api_key=%s",
+        sanitize_log(settings.enabled),
+        bool(settings.api_key_vault_token),
+    )
+    if settings.enabled and settings.api_key_vault_token:
+        logger.info("Configuring Prometheus data source in Grafana...")
+        try:
+            configure_prometheus_datasource(settings, session)
+            logger.info("Prometheus data source configuration completed")
+        except Exception as e:  # pylint: disable=broad-except
+            logger.warning("Failed to configure Prometheus data source: %s", e)
+            # Don't fail the settings update if data source config fails
+
+
 @router.post("/settings", dependencies=[Depends(JWTBearer())])
 def update_grafana_integration_settings(  # NOSONAR
     request: GrafanaIntegrationRequest,
@@ -308,47 +456,9 @@ def update_grafana_integration_settings(  # NOSONAR
 
     with session_local() as session:
         # Check if user has permission to enable Grafana integration
-        auth_user = (
-            session.query(models.User)
-            .filter(models.User.userid == current_user)
-            .first()
-        )
-        if not auth_user:
-            raise HTTPException(status_code=401, detail=_("User not found"))
-        if auth_user._role_cache is None:
-            auth_user.load_role_cache(session)
-        if not auth_user.has_role(SecurityRoles.ENABLE_GRAFANA_INTEGRATION):
-            raise HTTPException(
-                status_code=403,
-                detail=_("Permission denied: ENABLE_GRAFANA_INTEGRATION role required"),
-            )
+        auth_user = _require_grafana_admin(session, current_user)
         # Validate host if using managed server
-        if request.use_managed_server and request.host_id:
-            host = (
-                session.query(models.Host)
-                .filter(models.Host.id == request.host_id)
-                .first()
-            )
-            if not host:
-                raise HTTPException(status_code=404, detail=_("Host not found"))
-            validate_host_approval_status(host)
-
-            # Verify host has Grafana role
-            grafana_role = (
-                session.query(models.HostRole)
-                .filter(
-                    models.HostRole.host_id == request.host_id,
-                    models.HostRole.role == MONITORING_SERVER,
-                    models.HostRole.package_name == "grafana",
-                )
-                .first()
-            )
-
-            if not grafana_role:
-                raise HTTPException(
-                    status_code=400,
-                    detail=_("Selected host does not have Grafana server role"),
-                )
+        _validate_managed_grafana_host(session, request)
 
         # Get or create settings
         settings = session.query(models.GrafanaIntegrationSettings).first()
@@ -361,53 +471,7 @@ def update_grafana_integration_settings(  # NOSONAR
         vault_token = None
         # Only update API key if it's provided and not the masked placeholder
         if request.api_key and request.api_key.strip() and request.api_key != "***":
-            try:
-                vault_service = VaultService()
-
-                # Store API key in vault (trimmed to remove any leading/trailing whitespace)
-                vault_result = vault_service.store_secret(
-                    secret_name=GRAFANA_API_KEY,  # nosec B106  # name, not a password
-                    secret_data=request.api_key.strip(),
-                    secret_type=GRAFANA_API_KEY_LABEL,  # nosec B106  # type label, not a password
-                    secret_subtype="grafana",
-                )
-
-                vault_token = vault_result["vault_token"]
-
-                # Create database entry for the secret (will show up in secrets screen)
-                secret_entry = models.Secret(
-                    name=GRAFANA_API_KEY,  # nosec B106  # name, not a password
-                    secret_type=GRAFANA_API_KEY_LABEL,  # nosec B106  # type label, not a password
-                    secret_subtype="grafana",
-                    vault_token=vault_token,
-                    vault_path=vault_result["vault_path"],
-                    created_by=getattr(req.state, "user", {}).get("username", "system"),
-                    updated_by=getattr(req.state, "user", {}).get("username", "system"),
-                )
-
-                # Remove any existing Grafana API key secret
-                existing_secret = (
-                    session.query(models.Secret)
-                    .filter(
-                        models.Secret.name == GRAFANA_API_KEY,
-                        models.Secret.secret_type
-                        == GRAFANA_API_KEY_LABEL,  # nosec B105  # type label, not a password
-                    )
-                    .first()
-                )
-
-                if existing_secret:
-                    session.delete(existing_secret)
-
-                session.add(secret_entry)
-
-            except VaultError as e:
-                # logs the vault error, never the key
-                # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-                logger.exception("Failed to store Grafana API key in vault: %s", e)
-                raise HTTPException(
-                    status_code=500, detail=_("Failed to securely store API key")
-                ) from e
+            vault_token = _store_grafana_api_key(session, request.api_key, req)
 
         # Update settings
         settings.enabled = request.enabled
@@ -423,22 +487,7 @@ def update_grafana_integration_settings(  # NOSONAR
         session.commit()
         session.refresh(settings)
 
-        # If enabled and we have an API key, configure Prometheus data source
-        # logs a bool, never the key
-        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-        logger.info(
-            "Checking if should configure Prometheus: enabled=%s, has_api_key=%s",
-            sanitize_log(settings.enabled),
-            bool(settings.api_key_vault_token),
-        )
-        if settings.enabled and settings.api_key_vault_token:
-            logger.info("Configuring Prometheus data source in Grafana...")
-            try:
-                configure_prometheus_datasource(settings, session)
-                logger.info("Prometheus data source configuration completed")
-            except Exception as e:  # pylint: disable=broad-except
-                logger.warning("Failed to configure Prometheus data source: %s", e)
-                # Don't fail the settings update if data source config fails
+        _maybe_configure_prometheus(settings, session)
 
         # Log audit entry for Grafana integration settings update
         AuditService.log_update(
@@ -461,6 +510,113 @@ def update_grafana_integration_settings(  # NOSONAR
             "result": True,
             "message": _("Grafana integration settings updated successfully"),
         }
+
+
+def _retrieve_grafana_health_api_key(session, settings):
+    """Retrieve the Grafana API key for the health check, or None (logged)."""
+    api_key = None
+    if not settings.api_key_vault_token:
+        return api_key
+    try:
+        vault_service = VaultService()
+        # Find the secret in database to get vault path
+        secret = _find_grafana_api_key_secret(session, settings.api_key_vault_token)
+
+        if secret:
+            secret_data = vault_service.retrieve_secret(
+                secret.vault_path, settings.api_key_vault_token
+            )
+            if secret_data.get("data", {}).get("data", {}).get("content"):
+                api_key = secret_data["data"]["data"]["content"]
+    except VaultError as e:
+        # logs the vault error, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+        logger.warning("Could not retrieve Grafana API key from vault: %s", e)
+    except Exception as e:  # pylint: disable=broad-except
+        # logs the error, never the key
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+        logger.warning("Unexpected error retrieving API key: %s", e)
+    return api_key
+
+
+def _fetch_grafana_build_info(client, grafana_url, api_key):
+    """Return Grafana's buildInfo dict, or None when it cannot be fetched."""
+    version_info = None
+    try:
+        # If we have an API key, try to get more detailed info
+        headers = {}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+
+        # Try to get build info for version details
+        build_response = client.get(
+            f"{grafana_url}/api/frontend/settings", headers=headers
+        )
+        if build_response.status_code == 200:
+            build_data = build_response.json()
+            version_info = build_data.get("buildInfo", {})
+    except Exception as e:  # pylint: disable=broad-except
+        logger.debug("Could not fetch Grafana version info: %s", e)
+    return version_info
+
+
+def _probe_grafana(session, settings, grafana_url):
+    """Query the Grafana health endpoint and build the status."""
+    # Retrieve API key from vault if available
+    api_key = _retrieve_grafana_health_api_key(session, settings)
+
+    # Try to get Grafana health endpoint
+    logger.info("Checking Grafana health at URL: %s/api/health", grafana_url)
+    with httpx.Client(timeout=10.0) as client:
+        # Try health API first
+        health_response = client.get(f"{grafana_url}/api/health")
+
+        if health_response.status_code != 200:
+            return GrafanaHealthStatus(
+                healthy=False,
+                error=f"HTTP {health_response.status_code}: {health_response.text}",
+            )
+
+        health_response.json()  # NOSONAR
+
+        # Try to get version info
+        version_info = _fetch_grafana_build_info(client, grafana_url, api_key)
+
+        return GrafanaHealthStatus(
+            healthy=True,
+            version=version_info.get("version") if version_info else None,
+            build_info=version_info,
+        )
+
+
+def _probe_grafana_safely(session, settings, grafana_url):
+    """Run the Grafana probe, turning connection failures into a status."""
+    try:
+        return _probe_grafana(session, settings, grafana_url)
+    except (
+        httpx.ReadTimeout,
+        httpx.ConnectTimeout,
+        httpx.WriteTimeout,
+        httpx.PoolTimeout,
+    ) as e:
+        logger.exception("Grafana health check timeout for %s: %s", grafana_url, e)
+        return GrafanaHealthStatus(
+            healthy=False,
+            error=_("Connection timeout - Grafana server may be unreachable"),
+        )
+    except httpx.ConnectError as e:
+        logger.exception(
+            "Grafana health check connection failed for %s: %s", grafana_url, e
+        )
+        return GrafanaHealthStatus(
+            healthy=False,
+            error=_("Connection failed - Grafana server may be down or unreachable"),
+        )
+    except Exception as e:  # pylint: disable=broad-except
+        logger.exception("Error checking Grafana health: %s", e)
+        return GrafanaHealthStatus(
+            healthy=False, error=_("Unexpected error checking Grafana health")
+        )
 
 
 @router.get("/health", dependencies=[Depends(JWTBearer())])
@@ -503,102 +659,4 @@ def check_grafana_health():  # NOSONAR
                 status_code=400, detail=_("Grafana URL is not configured")
             )
 
-        try:
-            # Retrieve API key from vault if available
-            api_key = None
-            if settings.api_key_vault_token:
-                try:
-                    vault_service = VaultService()
-                    # Find the secret in database to get vault path
-                    secret = (
-                        session.query(models.Secret)
-                        .filter(
-                            models.Secret.name == GRAFANA_API_KEY,
-                            models.Secret.secret_type
-                            == GRAFANA_API_KEY_LABEL,  # nosec B105  # type label, not a password
-                            models.Secret.vault_token == settings.api_key_vault_token,
-                        )
-                        .first()
-                    )
-
-                    if secret:
-                        secret_data = vault_service.retrieve_secret(
-                            secret.vault_path, settings.api_key_vault_token
-                        )
-                        if secret_data.get("data", {}).get("data", {}).get("content"):
-                            api_key = secret_data["data"]["data"]["content"]
-                except VaultError as e:
-                    # logs the vault error, never the key
-                    # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-                    logger.warning(
-                        "Could not retrieve Grafana API key from vault: %s", e
-                    )
-                except Exception as e:  # pylint: disable=broad-except
-                    # logs the error, never the key
-                    # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
-                    logger.warning("Unexpected error retrieving API key: %s", e)
-
-            # Try to get Grafana health endpoint
-            logger.info("Checking Grafana health at URL: %s/api/health", grafana_url)
-            with httpx.Client(timeout=10.0) as client:
-                # Try health API first
-                health_response = client.get(f"{grafana_url}/api/health")
-
-                if health_response.status_code == 200:
-                    health_response.json()  # NOSONAR
-
-                    # Try to get version info
-                    version_info = None
-                    try:
-                        # If we have an API key, try to get more detailed info
-                        headers = {}
-                        if api_key:
-                            headers["Authorization"] = f"Bearer {api_key}"
-
-                        # Try to get build info for version details
-                        build_response = client.get(
-                            f"{grafana_url}/api/frontend/settings", headers=headers
-                        )
-                        if build_response.status_code == 200:
-                            build_data = build_response.json()
-                            version_info = build_data.get("buildInfo", {})
-                    except Exception as e:  # pylint: disable=broad-except
-                        logger.debug("Could not fetch Grafana version info: %s", e)
-
-                    return GrafanaHealthStatus(
-                        healthy=True,
-                        version=version_info.get("version") if version_info else None,
-                        build_info=version_info,
-                    )
-                else:
-                    return GrafanaHealthStatus(
-                        healthy=False,
-                        error=f"HTTP {health_response.status_code}: {health_response.text}",
-                    )
-
-        except (
-            httpx.ReadTimeout,
-            httpx.ConnectTimeout,
-            httpx.WriteTimeout,
-            httpx.PoolTimeout,
-        ) as e:
-            logger.exception("Grafana health check timeout for %s: %s", grafana_url, e)
-            return GrafanaHealthStatus(
-                healthy=False,
-                error=_("Connection timeout - Grafana server may be unreachable"),
-            )
-        except httpx.ConnectError as e:
-            logger.exception(
-                "Grafana health check connection failed for %s: %s", grafana_url, e
-            )
-            return GrafanaHealthStatus(
-                healthy=False,
-                error=_(
-                    "Connection failed - Grafana server may be down or unreachable"
-                ),
-            )
-        except Exception as e:  # pylint: disable=broad-except
-            logger.exception("Error checking Grafana health: %s", e)
-            return GrafanaHealthStatus(
-                healthy=False, error=_("Unexpected error checking Grafana health")
-            )
+        return _probe_grafana_safely(session, settings, grafana_url)

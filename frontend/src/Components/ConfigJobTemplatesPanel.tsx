@@ -31,6 +31,7 @@ import {
     launchJobTemplate,
 } from '../Services/configFleetService';
 import { ConfigProfile, getConfigProfiles } from '../Services/configManagementService';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 
 const messageFrom = (err: unknown, fallback: string): string => {
     const detail = (err as { response?: { data?: { detail?: unknown } } })?.response
@@ -162,13 +163,12 @@ const ConfigJobTemplatesPanel: React.FC<Props> = ({
         setLaunching(true);
         try {
             const job = await launchJobTemplate(confirmLaunch.id);
-            setNotice(
-                t(
-                    'configFleet.launched',
-                    'Launched against {{count}} hosts. Progress is on the Jobs tab.',
-                    { count: job.total_targets },
-                ),
-            );
+            // Four-eyes may hold a launch at many hosts for a second approver.
+            setNotice(isHeld(job) ? heldText(t, job) : t(
+                'configFleet.launched',
+                'Launched against {{count}} hosts. Progress is on the Jobs tab.',
+                { count: job.total_targets },
+            ));
             setConfirmLaunch(null);
             onLaunched?.();
         } catch (err) {

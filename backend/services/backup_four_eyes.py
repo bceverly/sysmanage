@@ -48,6 +48,9 @@ class Kind:
     role: str
     perform: Callable[..., Dict[str, Any]]
     refusals: Dict[str, Callable[[], str]]
+    # The audit entries when it is rejected or withdrawn.
+    rejected: str = "Restore request rejected"
+    withdrawn: str = "Restore request withdrawn"
 
 
 KINDS: Dict[str, Kind] = {}
@@ -108,6 +111,31 @@ def set_enabled(value: bool) -> None:
         settings_service.set_setting(SETTING, bool(value))
 
 
+def store_request(  # pylint: disable=too-many-arguments
+    db: Session,
+    current_user,
+    host_id,
+    *,
+    kind: str,
+    payload: Dict[str, Any],
+    target: Optional[Dict[str, Any]] = None,
+) -> models.BackupRestoreRequest:
+    """A new pending request (flushed, not committed).  ``host_id`` is None
+    for a fleet-wide command, whose hosts are in ``payload``."""
+    request = models.BackupRestoreRequest(
+        host_id=host_id,
+        kind=kind,
+        body=json.dumps(payload),
+        target=json.dumps(target) if target is not None else None,
+        status="pending",
+        requested_by=current_user.userid,
+        requested_at=jobs.now(),
+    )
+    db.add(request)
+    db.flush()
+    return request
+
+
 def hold_request(  # pylint: disable=too-many-arguments
     db: Session,
     current_user,
@@ -124,17 +152,9 @@ def hold_request(  # pylint: disable=too-many-arguments
     eng = engine()
     if eng is None or not needs_approval(eng, kind, facts):
         return None
-    request = models.BackupRestoreRequest(
-        host_id=host.id,
-        kind=kind,
-        body=json.dumps(payload),
-        target=json.dumps(target) if target is not None else None,
-        status="pending",
-        requested_by=current_user.userid,
-        requested_at=jobs.now(),
+    request = store_request(
+        db, current_user, host.id, kind=kind, payload=payload, target=target
     )
-    db.add(request)
-    db.flush()
     # pylint: disable-next=import-outside-toplevel
     from backend.api.backups import _audit
 
@@ -174,7 +194,7 @@ def _as_dict(eng, request, host, now) -> Dict[str, Any]:
         "id": str(request.id),
         "kind": kind_of(request),
         "target": target,
-        "host_id": str(request.host_id),
+        "host_id": str(request.host_id) if request.host_id else None,
         "fqdn": host.fqdn if host is not None else None,
         "status": eng.request_state(
             {"status": request.status, "requested_at": request.requested_at}, now

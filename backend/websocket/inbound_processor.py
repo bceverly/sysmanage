@@ -21,7 +21,7 @@ from backend.i18n import _
 from backend.persistence.partitions import lend_session
 from backend.startup.leadership import leadership, multi_process
 from backend.utils.verbosity_logger import get_logger
-from backend.websocket import report_window
+from backend.websocket import inbound_identity, report_window
 from backend.websocket.message_router import log_message_data, route_inbound_message
 from backend.websocket.mock_connection import MockConnection
 from backend.websocket.queue_manager import (
@@ -31,6 +31,10 @@ from backend.websocket.queue_manager import (
 )
 
 logger = get_logger(__name__)
+
+# Stored on a failed queue row; the exception itself is logged above it.
+_PROCESSING_FAILED = "processing failed; the server log has the details"
+_OTHER_HOST = "refused: the message names another host"
 
 
 def _resolve_host_via_index(host_id):
@@ -528,6 +532,19 @@ async def _drain_null_host_messages(db, deadline) -> bool:
     return len(null_host_messages) == NULL_HOST_BATCH
 
 
+def _null_host_identity(message_data):
+    """``(hostname, host_id)`` of a host-less queued message.
+
+    The connection's, which the server wrote when it queued the message;
+    the body's only for a row queued without one.  The body is the agent's
+    own word: a compromised agent naming another host there must not have
+    its message processed as that host (28.5)."""
+    info = message_data.get("_connection_info")
+    if isinstance(info, dict) and (info.get("host_id") or info.get("hostname")):
+        return info.get("hostname"), info.get("host_id")
+    return message_data.get("hostname"), message_data.get("host_id")
+
+
 async def _process_null_host_message(db, message) -> None:
     logger.info(_("Processing message with NULL host_id: %s"), message.message_id)
 
@@ -548,18 +565,7 @@ async def _process_null_host_message(db, message) -> None:
             await process_system_info_message(message, db)
             return
 
-        hostname = message_data.get("hostname")
-
-        # Try connection info if no hostname in message data
-        if not hostname:
-            connection_info = message_data.get("_connection_info", {})
-            hostname = connection_info.get("hostname")
-
-        # Get host_id from message data (agents send this)
-        host_id = message_data.get("host_id")
-        if not host_id:
-            connection_info = message_data.get("_connection_info", {})
-            host_id = connection_info.get("host_id")
+        hostname, host_id = _null_host_identity(message_data)
 
         if not hostname and not host_id:
             logger.warning(
@@ -680,6 +686,17 @@ async def process_validated_message(
             data_size,
         )
 
+        # 28.5: a message speaks only for the host whose queue it is in.
+        claimed = inbound_identity.claims_other_host(message_data, host.id)
+        if claimed is not None:
+            inbound_identity.refuse(
+                "names another host", message.message_type, host.id, claimed
+            )
+            server_queue_manager.mark_failed(
+                message.message_id, error_message=_OTHER_HOST, db=db
+            )
+            return
+
         # Create connection object with host info
         mock_connection = MockConnection(host.id)
         mock_connection.hostname = host.fqdn
@@ -743,9 +760,9 @@ async def process_validated_message(
         # null-host path, which the loop-level hook missed.  Best-effort
         # and self-throttling: a no-op unless the role is 'repository'
         # and the agent's mirror config actually needs to change.
-        from backend.services import (
+        from backend.services import (  # pylint: disable=import-outside-toplevel
             airgap_repoint_service,
-        )  # pylint: disable=import-outside-toplevel
+        )
 
         airgap_repoint_service.maybe_repoint(handler_db, host)
 
@@ -760,7 +777,7 @@ async def process_validated_message(
         )
         # Mark message as failed and remove from queue
         server_queue_manager.mark_failed(
-            message.message_id, error_message=str(e), db=db
+            message.message_id, error_message=_PROCESSING_FAILED, db=db
         )
 
 
@@ -818,5 +835,5 @@ async def process_system_info_message(message, db: Session) -> None:
             exc_info=True,
         )
         server_queue_manager.mark_failed(
-            message.message_id, error_message=str(e), db=db
+            message.message_id, error_message=_PROCESSING_FAILED, db=db
         )

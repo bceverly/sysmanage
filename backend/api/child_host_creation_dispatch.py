@@ -24,6 +24,8 @@ import logging
 import secrets
 from typing import List, Optional
 
+import yaml
+
 from backend.licensing.module_loader import module_loader
 from backend.persistence import db as db_module
 from backend.persistence import models
@@ -243,49 +245,45 @@ def _build_agent_config_yaml(command_params, parent_host_id=None):
         "enrollment_token"
     ) or _child_enrollment_token(parent_host_id)
 
-    lines = [
-        "# SysManage Agent Configuration (auto-generated)",
-        "server:",
-        f'  hostname: "{server_url}"',
-        f"  port: {server_port}",
-        f"  use_https: {str(use_https).lower()}",
-        "",
-        "logging:",
-        '  level: "INFO"',
-        "",
-        "websocket:",
-        "  reconnect_interval: 10",
-        "",
-        "script_execution:",
-        "  enabled: true",
-        "  timeout: 300",
-        "  max_concurrent: 3",
-        "  allowed_shells:",
-        '    - "bash"',
-        '    - "sh"',
-        '    - "dash"',
-    ]
+    config = {
+        "server": {
+            "hostname": str(server_url),
+            "port": _port_number(server_port),
+            "use_https": use_https,
+        },
+        "logging": {"level": "INFO"},
+        "websocket": {"reconnect_interval": 10},
+        # Off, as on every host (28.2): nothing in creating or enrolling a
+        # child runs a script on the guest (the creation plan's shell steps
+        # run on the parent).  The operator turns scripts on per host.
+        "script_execution": {
+            "enabled": False,
+            "allowed_shells": ["bash", "sh"],
+        },
+    }
     if auto_approve_token:
-        lines.extend(
-            [
-                "",
-                "auto_approve:",
-                f'  token: "{auto_approve_token}"',
-            ]
-        )
+        config["auto_approve"] = {"token": str(auto_approve_token)}
     if enrollment_token:
         # security.enrollment_token is the key the agent actually reads
         # (config.get_enrollment_token).  It is what binds the child to a
         # tenant database; auto_approve.token above only skips the approval
         # queue and places nothing.
-        lines.extend(
-            [
-                "",
-                "security:",
-                f'  enrollment_token: "{enrollment_token}"',
-            ]
-        )
-    return "\n".join(lines)
+        config["security"] = {"enrollment_token": str(enrollment_token)}
+    # Serialized, never formatted into text (28.2, 2026-12-17): a value
+    # holding a quote and a newline used to add its own keys to the guest's
+    # config -- quarantine.allow_system_paths among them.
+    return "# SysManage Agent Configuration (auto-generated)\n" + yaml.safe_dump(
+        config, sort_keys=False, default_flow_style=False
+    )
+
+
+def _port_number(value) -> int:
+    """The server port as a number in range, else the default."""
+    try:
+        port = int(value)
+    except (TypeError, ValueError):
+        return 8443
+    return port if 0 < port < 65536 else 8443
 
 
 # ---------------------------------------------------------------------------

@@ -63,6 +63,16 @@ vi.mock("@mui/x-data-grid", () => ({
   ),
 }));
 
+// Air-gap roles (28.5): every action is shown only with its role.  Held by
+// default here; a test that takes it away puts it back below.
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../Services/usePermission", () => ({
+  usePermission: () => permission.allowed,
+}));
+beforeEach(() => {
+  permission.allowed = true;
+});
+
 vi.mock("../../Services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
@@ -478,4 +488,14 @@ test("polls while a bundle is in flight", async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+test("without Manage Air-Gap Collection no bundle can be built", async () => {
+  permission.allowed = false;
+  render(<AirGapBundlesSettings />);
+  await screen.findByText("Air-Gap Install Bundles");
+  await waitFor(() => expect(screen.getByTestId("grid")).toBeInTheDocument());
+  expect(screen.queryByRole("button", { name: /Build Server Bundle/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Build Agent Bundle/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Build Pro\+ Bundle/ })).toBeNull();
 });

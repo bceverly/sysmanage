@@ -96,7 +96,10 @@ const GROUPS: Record<string, string[]> = {
     backup_equip: ['equip_backup'],
     package_manager_repair: ['repair_package_manager'],
     package_cleanup: ['package_cleanup'],
-    deployment: ['deploy_files', 'execute_command_sequence', 'apply_deployment_plan', 'ensure_swap', 'remove_swap'],
+    deployment: [
+        'deploy_files', 'execute_command_sequence', 'apply_deployment_plan', 'ensure_swap', 'remove_swap',
+        'refresh_ca_trust',
+    ],
     agent_update: ['update_agent'],
     virtualization: [
         'check_virtualization_support', 'enable_wsl', 'initialize_lxd', 'initialize_vmm', 'initialize_kvm',
@@ -127,7 +130,7 @@ const PRIVILEGED_LIST = [
     'ubuntu_pro_attach', 'ubuntu_pro_detach', 'ubuntu_pro_enable_service', 'ubuntu_pro_disable_service',
     'resync_clock', 'ensure_swap', 'remove_swap', 'quarantine_file', 'restore_file', 'package_cleanup',
     'repair_package_manager', 'enable_kvm_modules', 'disable_kvm_modules', 'backup_configure',
-    'backup_run', 'backup_restore', 'equip_backup',
+    'backup_run', 'backup_restore', 'equip_backup', 'refresh_ca_trust',
 ];
 export const PRIVILEGED_COMMANDS: ReadonlySet<string> = new Set(PRIVILEGED_LIST);
 
@@ -277,6 +280,12 @@ export const capabilityReasonText = (
         sandboxed: t(
             'hostCapabilities.reasonSandboxed',
             'The agent runs in a sandbox (strict snap or Flatpak) that cannot do privileged work',
+        ),
+        // The host owner switched the feature off in the agent's own
+        // configuration file (config_management.enabled: false).
+        turned_off_on_host: t(
+            'hostCapabilities.reasonTurnedOffOnHost',
+            "Turned off in this host's agent configuration file",
         ),
     };
     return known[code] || code;

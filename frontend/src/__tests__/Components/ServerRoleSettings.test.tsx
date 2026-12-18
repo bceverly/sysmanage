@@ -35,6 +35,10 @@ import axiosInstance from "../../Services/api";
 import { refreshLicenseCache, isModuleLicensed } from "../../Services/license";
 import ServerRoleSettings from "../../Components/ServerRoleSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const mockGet = axiosInstance.get as unknown as ReturnType<typeof vi.fn>;
 const mockPut = axiosInstance.put as unknown as ReturnType<typeof vi.fn>;
 const mockRefresh = vi.mocked(refreshLicenseCache);
@@ -163,4 +167,15 @@ describe("ServerRoleSettings", () => {
     expect(screen.getByTestId("trusted-collectors-card")).toBeInTheDocument();
     expect(screen.queryByTestId("collector-key-card")).toBeNull();
   });
+});
+
+test("without Manage Server Settings the role cannot be saved", async () => {
+  role.held = false;
+  try {
+    render(<ServerRoleSettings />);
+    expect(await screen.findByText("Server Role")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Save Air-Gap Role/ })).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

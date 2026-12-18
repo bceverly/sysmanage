@@ -14,6 +14,7 @@ conftest.  The 402 license gate is covered separately by
 
 # pylint: disable=missing-function-docstring,redefined-outer-name
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -24,7 +25,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.api import content_lifecycle
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.partitions import get_shared_db
@@ -55,6 +56,11 @@ def client():
             db.close()
 
     app.dependency_overrides[get_shared_db] = _shared_db
+
+    # The user holds every role (the role checks: test_content_lifecycle_roles).
+    app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
+        id="test-user", has_role=lambda _role: True
+    )
 
     async def _bypass_auth(self, request: Request):
         return "test-user"

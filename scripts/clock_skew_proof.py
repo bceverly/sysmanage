@@ -54,7 +54,7 @@ import urllib.request
 
 _CONTEXT = None
 _SSH_CONFIG = None
-_SSH_TARGET = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9.:-]+$|^[A-Za-z0-9.:-]+$")
+_SSH_TARGET = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9.:-]+\Z|^[A-Za-z0-9.:-]+\Z")
 # The agent's service name -> the units it can be, per OS.
 _UNITS = {
     "linux": {
@@ -308,35 +308,48 @@ def _prove(args, server, token, host, problems, found):
     time service's unit and whether it was running, and whether the clock is
     still skewed (set, but no resync has succeeded)."""
     host_id = host["id"]
+    steps = (_prove_stop_service, _prove_skew_measured, _prove_resync_recovered)
+    for step in steps:
+        if not step(args, server, token, host_id, problems, found):
+            return
+
+
+def _prove_stop_service(args, server, token, host_id, problems, found):
+    """Check the start state and stop the time service; False to stop."""
     before = _clock(server, token, host_id)
     if before is None:
         problems.append("could not read the host's clock")
-        return
+        return False
     print(f"  start: status {before['status']}, offset {_offset_s(before)} s")
     if before["status"] != "ok":
         problems.append(f"the host is not in bounds to start with ({before['status']})")
-        return
+        return False
     service = (before.get("time_service") or {}).get("service")
     if not service:
         problems.append("the host has not reported its time service yet")
-        return
+        return False
     unit, running = find_unit(args.ssh, found["os"], service)
     if unit is None:
         problems.append(f"no {service} unit found on the host ({found['os']})")
-        return
+        return False
     found.update(unit=unit, running=running)
     if running and not set_service(args.ssh, found["os"], unit, False):
         # A running service would pull the clock straight back.
         problems.append(f"could not stop the time service ({service})")
-        return
+        return False
     print(
         f"  {'stopped' if running else 'already stopped:'} the time service "
         f"({service}, unit {unit})"
     )
+    return True
+
+
+def _prove_skew_measured(args, server, token, host_id, problems, found):
+    """Set the clock off and wait for the server to see it; False to stop."""
     rc, out = _ssh(args.ssh, _skew_cmd(found["os"], args.skew))
     if rc != 0:
         problems.append(f"could not set the clock: {out}")
-        return
+        return False
     found["skewed"] = True
 
     def skewed():
@@ -349,7 +362,7 @@ def _prove(args, server, token, host, problems, found):
     clock = _wait(f"an offset of +{args.skew} s", skewed, args.timeout)
     if clock is None:
         problems.append(f"the server never measured an offset near +{args.skew} s")
-        return
+        return False
     print(f"  measured: {_offset_s(clock):+.3f} s, status {clock['status']}")
     if clock["status"] != "critical":
         problems.append(f"expected critical, the server says {clock['status']}")
@@ -359,11 +372,15 @@ def _prove(args, server, token, host, problems, found):
         args.timeout,
     ):
         problems.append("no open clock alert for the host")
+    return True
 
+
+def _prove_resync_recovered(args, server, token, host_id, problems, found):
+    """Resync, then wait for the clock (and alert) to recover; False to stop."""
     status, resync = _request_resync(server, token, host_id, args.timeout)
     if status != 200:
         problems.append(f"resync was refused (HTTP {status})")
-        return
+        return False
 
     def finished():
         _s, body = _request(
@@ -376,7 +393,7 @@ def _prove(args, server, token, host, problems, found):
     row = _wait("the resync result", finished, args.timeout, interval=5)
     if row is None or row["status"] != "succeeded":
         problems.append(f"resync did not succeed: {row}")
-        return
+        return False
     found["skewed"] = False
     print(f"  resync: {row['method']} succeeded")
 
@@ -387,7 +404,7 @@ def _prove(args, server, token, host, problems, found):
     clock = _wait("the clock back in bounds", recovered, args.timeout)
     if clock is None:
         problems.append("the clock was never measured in bounds again")
-        return
+        return False
     print(f"  recovered: {_offset_s(clock):+.3f} s, status ok")
     if args.expect_alert and not _wait(
         "the alert to resolve itself",
@@ -395,11 +412,10 @@ def _prove(args, server, token, host, problems, found):
         args.timeout,
     ):
         problems.append("the clock alert did not resolve itself")
-    return
+    return True
 
 
-def main():
-    global _CONTEXT, _SSH_CONFIG  # pylint: disable=global-statement
+def _parse_args():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--server", required=True)
     which = parser.add_mutually_exclusive_group(required=True)
@@ -417,7 +433,12 @@ def main():
     parser.add_argument("--expect-alert", action="store_true")
     parser.add_argument("--token", default=os.environ.get("SYSMANAGE_TOKEN"))
     parser.add_argument("--insecure", action="store_true")
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def _validate_args(args):
+    """Exit with a message on a bad argument; apply --ssh-config / --insecure."""
+    global _CONTEXT, _SSH_CONFIG  # pylint: disable=global-statement
     if not args.server.lower().startswith(("https://", "http://")):
         sys.exit("--server must be an http:// or https:// URL.")
     if not _SSH_TARGET.match(args.ssh):
@@ -434,6 +455,48 @@ def main():
         # Lab servers with a self-signed certificate only; opt-in.
         # nosemgrep
         _CONTEXT = ssl._create_unverified_context()  # nosec B323
+
+
+def _restore_host(args, found):
+    """Put the clock and the time service back as they were found."""
+    if found["skewed"]:
+        # A real machine must not be left off by --skew.
+        rc, _out = _ssh(args.ssh, _skew_cmd(found["os"], -args.skew))
+        print(
+            f"  clock stepped back {args.skew:g} s"
+            if rc == 0
+            else f"  COULD NOT step the clock back {args.skew:g} s -- do it by hand"
+        )
+    if found["unit"]:
+        ok = set_service(args.ssh, found["os"], found["unit"], found["running"])
+        state = "started" if found["running"] else "stopped"
+        print(
+            f"  {found['unit']} {state} again, as it was found"
+            if ok
+            else f"  COULD NOT put {found['unit']} back ({state}) -- do it by hand"
+        )
+
+
+def _print_verdict(args, problems):
+    """NOT PROVEN with the problems, or PROVEN; the exit status."""
+    print()
+    if problems:
+        print("NOT PROVEN:")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
+    alert = ", raised its alert, " if args.expect_alert else ", "
+    print(
+        f"PROVEN: a clock set {args.skew:+.0f} s off was measured, reported critical"
+        f"{alert}resynchronized and measured in bounds again"
+        + (" -- and the alert resolved itself." if args.expect_alert else ".")
+    )
+    return 0
+
+
+def main():
+    args = _parse_args()
+    _validate_args(args)
     token = args.token or _login(args.server)
     if args.expect_alert and not _clock_rule_ids(args.server, token, True):
         print(
@@ -453,35 +516,8 @@ def main():
     try:
         _prove(args, args.server, token, host, problems, found)
     finally:
-        if found["skewed"]:
-            # A real machine must not be left off by --skew.
-            rc, _out = _ssh(args.ssh, _skew_cmd(found["os"], -args.skew))
-            print(
-                f"  clock stepped back {args.skew:g} s"
-                if rc == 0
-                else f"  COULD NOT step the clock back {args.skew:g} s -- do it by hand"
-            )
-        if found["unit"]:
-            ok = set_service(args.ssh, found["os"], found["unit"], found["running"])
-            state = "started" if found["running"] else "stopped"
-            print(
-                f"  {found['unit']} {state} again, as it was found"
-                if ok
-                else f"  COULD NOT put {found['unit']} back ({state}) -- do it by hand"
-            )
-    print()
-    if problems:
-        print("NOT PROVEN:")
-        for problem in problems:
-            print(f"  - {problem}")
-        return 1
-    alert = ", raised its alert, " if args.expect_alert else ", "
-    print(
-        f"PROVEN: a clock set {args.skew:+.0f} s off was measured, reported critical"
-        f"{alert}resynchronized and measured in bounds again"
-        + (" -- and the alert resolved itself." if args.expect_alert else ".")
-    )
-    return 0
+        _restore_host(args, found)
+    return _print_verdict(args, problems)
 
 
 if __name__ == "__main__":

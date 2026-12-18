@@ -65,6 +65,44 @@ def _b64_encode_24bit(b1: int, b2: int, b3: int, n: int) -> str:
     return result
 
 
+def _repeat_to_length(digest: bytes, length: int) -> bytes:
+    """Repeat a 64-byte digest, truncating the last copy, to ``length`` bytes."""
+    out = b""
+    remaining = length
+    while remaining > 64:
+        out += digest
+        remaining -= 64
+    return out + digest[:remaining]
+
+
+def _sha512_rounds(
+    digest_a: bytes, p_bytes: bytes, s_bytes: bytes, rounds: int
+) -> bytes:
+    """Step 21 of SHA-512 crypt: run the rounds loop and return digest C."""
+    digest_c = digest_a
+    for i in range(rounds):
+        c_ctx = hashlib.sha512()
+
+        if i & 1:
+            c_ctx.update(p_bytes)
+        else:
+            c_ctx.update(digest_c)
+
+        if i % 3:
+            c_ctx.update(s_bytes)
+
+        if i % 7:
+            c_ctx.update(p_bytes)
+
+        if i & 1:
+            c_ctx.update(digest_c)
+        else:
+            c_ctx.update(p_bytes)
+
+        digest_c = c_ctx.digest()
+    return digest_c
+
+
 def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # NOSONAR
     """
     Implement SHA-512 crypt algorithm as specified by glibc.
@@ -99,11 +137,7 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
 
     # Step 11: Add bytes from B based on password length
     pwd_len = len(password_bytes)
-    remaining = pwd_len
-    while remaining > 64:
-        a_ctx.update(digest_b)
-        remaining -= 64
-    a_ctx.update(digest_b[:remaining])
+    a_ctx.update(_repeat_to_length(digest_b, pwd_len))
 
     # Step 12: For each bit of password length, add B or password
     i = pwd_len
@@ -123,12 +157,7 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
     digest_dp = dp_ctx.digest()
 
     # Step 16: Create P string
-    p_bytes = b""
-    remaining = pwd_len
-    while remaining > 64:
-        p_bytes += digest_dp
-        remaining -= 64
-    p_bytes += digest_dp[:remaining]
+    p_bytes = _repeat_to_length(digest_dp, pwd_len)
 
     # Step 17-19: Create digest DS (salt repeated 16 + A[0] times)
     ds_ctx = hashlib.sha512()
@@ -137,35 +166,10 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
     digest_ds = ds_ctx.digest()
 
     # Step 20: Create S string
-    s_bytes = b""
-    remaining = len(salt_bytes)
-    while remaining > 64:
-        s_bytes += digest_ds
-        remaining -= 64
-    s_bytes += digest_ds[:remaining]
+    s_bytes = _repeat_to_length(digest_ds, len(salt_bytes))
 
     # Step 21: Perform rounds
-    digest_c = digest_a
-    for i in range(rounds):
-        c_ctx = hashlib.sha512()
-
-        if i & 1:
-            c_ctx.update(p_bytes)
-        else:
-            c_ctx.update(digest_c)
-
-        if i % 3:
-            c_ctx.update(s_bytes)
-
-        if i % 7:
-            c_ctx.update(p_bytes)
-
-        if i & 1:
-            c_ctx.update(digest_c)
-        else:
-            c_ctx.update(p_bytes)
-
-        digest_c = c_ctx.digest()
+    digest_c = _sha512_rounds(digest_a, p_bytes, s_bytes, rounds)
 
     # Step 22: Encode final digest
     # The encoding order is specified by glibc

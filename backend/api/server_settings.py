@@ -26,9 +26,11 @@ from typing import Any, Dict, List
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config, secrets_service, settings_service
 from backend.persistence.tenant_context import get_active_tenant
+from backend.security.roles import SecurityRoles
 
 logger = logging.getLogger(__name__)
 
@@ -315,7 +317,10 @@ def _store_setting(desc: dict, tenant_id, key: str, value) -> None:
 
 @router.put(
     "/settings",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.MANAGE_SERVER_SETTINGS),
+    ],
 )
 def update_settings(
     payload: UpdateSettingsRequest,

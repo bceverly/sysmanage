@@ -29,7 +29,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.security.roles import SecurityRoles
 from backend.i18n import N_, _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
@@ -242,7 +244,10 @@ def list_templates(db: Session = Depends(get_tenant_db)):
     return [TemplateResponse(**r.to_dict()) for r in rows]
 
 
-@router.post("", response_model=TemplateResponse)
+_MANAGE = [role_required(SecurityRoles.MANAGE_REPORT_TEMPLATES)]  # 28.5
+
+
+@router.post("", response_model=TemplateResponse, dependencies=_MANAGE)
 def create_template(
     request: TemplateCreateRequest,
     db: Session = Depends(get_tenant_db),
@@ -311,7 +316,7 @@ def get_template(template_id: str, db: Session = Depends(get_tenant_db)):
     return TemplateResponse(**template.to_dict())
 
 
-@router.put("/{template_id}", response_model=TemplateResponse)
+@router.put("/{template_id}", response_model=TemplateResponse, dependencies=_MANAGE)
 def update_template(
     template_id: str,
     request: TemplateUpdateRequest,
@@ -368,7 +373,7 @@ def update_template(
     return TemplateResponse(**template.to_dict())
 
 
-@router.delete("/{template_id}")
+@router.delete("/{template_id}", dependencies=_MANAGE)
 def delete_template(
     template_id: str,
     db: Session = Depends(get_tenant_db),

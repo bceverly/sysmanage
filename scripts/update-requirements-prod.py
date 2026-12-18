@@ -14,6 +14,52 @@ import re
 import sys
 from pathlib import Path
 
+# Dev/test tools that should be excluded from production
+# These are only needed for development, testing, linting, and security scanning
+DEV_PACKAGES = {
+    # Code quality and linting
+    "black",
+    "isort",
+    "pylint",
+    "astroid",
+    "mccabe",
+    "dill",
+    "tomlkit",
+    # Testing frameworks and tools
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-xdist",
+    "coverage",
+    "iniconfig",
+    "pluggy",
+    # Security scanning tools (used in CI/CD, not at runtime)
+    "bandit",
+    "safety",
+    "safety-schemas",
+    "nltk",
+    "semgrep",
+    "pip-audit",
+    # filelock: pip-audit's cache backend (cachecontrol[filecache])
+    "filelock",
+    # UI testing and browser automation (used in tests, not at runtime)
+    "playwright",
+    "selenium",
+    "webdriver-manager",
+}
+
+
+def _is_dev_section_marker(line: str) -> bool:
+    """True for the line that starts the development dependencies section."""
+    return "Development dependencies" in line or "development" in line.lower()
+
+
+def _is_dev_package(line: str) -> bool:
+    """True when the requirement on ``line`` names a dev/test-only package."""
+    # Extract package name (before ==, >=, etc.)
+    pkg_name = re.split(r"[<>=!]", line)[0].strip()
+    return pkg_name in DEV_PACKAGES
+
 
 def parse_requirements(requirements_file: Path) -> tuple[list[str], list[str]]:
     """
@@ -22,27 +68,11 @@ def parse_requirements(requirements_file: Path) -> tuple[list[str], list[str]]:
     Returns:
         tuple: (production_deps, dev_deps)
     """
-    # Dev/test tools that should be excluded from production
-    # These are only needed for development, testing, linting, and security scanning
-    DEV_PACKAGES = {
-        # Code quality and linting
-        "black", "isort", "pylint", "astroid", "mccabe", "dill", "tomlkit",
-        # Testing frameworks and tools
-        "pytest", "pytest-asyncio", "pytest-cov", "pytest-xdist",
-        "coverage", "iniconfig", "pluggy",
-        # Security scanning tools (used in CI/CD, not at runtime)
-        "bandit", "safety", "safety-schemas", "nltk", "semgrep", "pip-audit",
-        # filelock: pip-audit's cache backend (cachecontrol[filecache])
-        "filelock",
-        # UI testing and browser automation (used in tests, not at runtime)
-        "playwright", "selenium", "webdriver-manager"
-    }
-
     production_deps = []
     dev_deps = []
     in_dev_section = False
 
-    with open(requirements_file, "r") as f:
+    with open(requirements_file, "r", encoding="utf-8") as f:
         for line in f:
             line = line.rstrip()
 
@@ -51,32 +81,22 @@ def parse_requirements(requirements_file: Path) -> tuple[list[str], list[str]]:
                 continue
 
             # Check if we've hit the development dependencies section
-            if "Development dependencies" in line or "development" in line.lower():
+            if _is_dev_section_marker(line):
                 in_dev_section = True
                 continue
 
-            # Skip comments that aren't section markers
-            if line.startswith("#") and not in_dev_section:
-                # Keep section comments for production
-                production_deps.append(line)
+            if line.startswith("#"):
+                # Keep section comments for production; skip pure comment
+                # lines in the dev section
+                if not in_dev_section:
+                    production_deps.append(line)
                 continue
-
-            # Skip pure comment lines in dev section
-            if line.startswith("#") and in_dev_section:
-                continue
-
-            # Check if this is a dev package by extracting package name
-            is_dev_package = False
-            if not line.startswith("#"):
-                # Extract package name (before ==, >=, etc.)
-                pkg_name = re.split(r'[<>=!]', line)[0].strip()
-                is_dev_package = pkg_name in DEV_PACKAGES
 
             # Add dependencies to appropriate list
-            if not in_dev_section and not line.startswith("#") and not is_dev_package:
-                production_deps.append(line)
-            elif (in_dev_section or is_dev_package) and not line.startswith("#"):
+            if in_dev_section or _is_dev_package(line):
                 dev_deps.append(line)
+            else:
+                production_deps.append(line)
 
     return production_deps, dev_deps
 
@@ -93,7 +113,7 @@ def generate_requirements_prod(production_deps: list[str], output_file: Path):
         "",
     ]
 
-    with open(output_file, "w") as f:
+    with open(output_file, "w", encoding="utf-8") as f:
         # Write header
         for line in header:
             f.write(line + "\n")

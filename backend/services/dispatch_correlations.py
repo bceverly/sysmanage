@@ -108,6 +108,25 @@ def take(
         return None
 
 
+# host_of: the correlation exists but could not be read.
+UNREADABLE = "unreadable"
+
+
+def host_of(session: Session, message_id: str) -> Optional[str]:
+    """The host a stored correlation's command was sent to, without claiming
+    it; None when none is stored, ``UNREADABLE`` when it cannot be read
+    (logged; the caller refuses the result)."""
+    try:
+        with session.begin_nested():
+            row = session.get(models.DispatchCorrelation, str(message_id))
+            return None if row is None else str(row.host_id)
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.exception(
+            "dispatch correlation %s not read; its result is refused", message_id
+        )
+        return UNREADABLE
+
+
 def _claim(session: Session, message_id: str) -> Optional[Tuple[str, str, str]]:
     row = session.get(models.DispatchCorrelation, str(message_id))
     if row is None:

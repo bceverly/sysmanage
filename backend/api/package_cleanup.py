@@ -133,7 +133,14 @@ def reinstall_removed(
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
     """Put back what a finished cleanup removed, through the ordinary package
-    install (its Add Package role check, its audit entry and its request)."""
+    install (its Add Package role check, its audit entry and its request).
+    The role is checked first, before the host or the run is looked up, so
+    a refusal does not depend on (or reveal) what exists (ROADMAP 28.5)."""
+    if not current_user.has_role(SecurityRoles.ADD_PACKAGE):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ADD_PACKAGE role required"),
+        )
     host = _host_or_404(db, host_id)
     try:
         run = db.get(models.PackageCleanupRun, uuid.UUID(run_id))

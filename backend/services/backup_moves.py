@@ -478,7 +478,9 @@ def view(
 
 
 def move_or_404(db: Session, move_id: Any) -> models.BackupMove:
-    row = db.get(models.BackupMove, jobs.as_uuid(move_id))
+    # A malformed id is a move that does not exist, not a 500.
+    key = jobs.as_uuid(move_id)
+    row = db.get(models.BackupMove, key) if key is not None else None
     if row is None:
         raise HTTPException(status_code=404, detail=_("Move not found"))
     return row

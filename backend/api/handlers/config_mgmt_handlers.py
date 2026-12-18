@@ -45,12 +45,20 @@ def _truncate(text: Optional[str], limit: int) -> Optional[str]:
 
 
 def _host_id_for(db, connection, message_data: Dict[str, Any]):
-    """Resolve the reporting host, or None if it cannot be identified."""
+    """Resolve the reporting host, or None if it cannot be identified.
+
+    28.5: from the connection only -- never a host name in the message body,
+    which a compromised agent could set to any host's name.
+    """
     host_id = getattr(connection, "host_id", None)
     if host_id:
         return host_id
-    hostname = getattr(connection, "hostname", None) or message_data.get("hostname")
+    hostname = getattr(connection, "hostname", None)
     if not hostname:
+        logger.error(
+            "Config profile result (command %s) from a connection with no host",
+            message_data.get("command_id"),
+        )
         return None
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     return host.id if host else None

@@ -38,36 +38,40 @@ class VendorFileError(ValueError):
     """The vendor file is malformed."""
 
 
+def _check_entry(where: str, entry, seen: set) -> None:
+    """Raise VendorFileError when one vendor entry is malformed."""
+    if not isinstance(entry, dict):
+        raise VendorFileError(f"{where} is not a mapping")
+    missing = [name for name in REQUIRED_FIELDS if not entry.get(name)]
+    if missing:
+        raise VendorFileError(f"{where} lacks {', '.join(missing)}")
+    if entry["id"] in seen:
+        raise VendorFileError(f"{where}: id {entry['id']!r} appears twice")
+    seen.add(entry["id"])
+    if entry["status"] not in STATUSES:
+        raise VendorFileError(
+            f"{where} ({entry['id']}): status must be one of {', '.join(STATUSES)}"
+        )
+    if entry["trust"] not in TRUSTS:
+        raise VendorFileError(
+            f"{where} ({entry['id']}): trust must be public or private"
+        )
+    for source in entry["sources"]:
+        if not isinstance(source, dict) or not str(source.get("url", "")).startswith(
+            "https://"
+        ):
+            raise VendorFileError(
+                f"{where} ({entry['id']}): every source needs an https url"
+            )
+
+
 def validate(data) -> List[Dict]:
     """The vendor entries; raises VendorFileError naming what is wrong."""
     if not isinstance(data, dict) or not isinstance(data.get("vendors"), list):
         raise VendorFileError("the file must hold a top-level 'vendors' list")
     seen = set()
     for index, entry in enumerate(data["vendors"]):
-        where = f"vendors[{index}]"
-        if not isinstance(entry, dict):
-            raise VendorFileError(f"{where} is not a mapping")
-        missing = [name for name in REQUIRED_FIELDS if not entry.get(name)]
-        if missing:
-            raise VendorFileError(f"{where} lacks {', '.join(missing)}")
-        if entry["id"] in seen:
-            raise VendorFileError(f"{where}: id {entry['id']!r} appears twice")
-        seen.add(entry["id"])
-        if entry["status"] not in STATUSES:
-            raise VendorFileError(
-                f"{where} ({entry['id']}): status must be one of {', '.join(STATUSES)}"
-            )
-        if entry["trust"] not in TRUSTS:
-            raise VendorFileError(
-                f"{where} ({entry['id']}): trust must be public or private"
-            )
-        for source in entry["sources"]:
-            if not isinstance(source, dict) or not str(
-                source.get("url", "")
-            ).startswith("https://"):
-                raise VendorFileError(
-                    f"{where} ({entry['id']}): every source needs an https url"
-                )
+        _check_entry(f"vendors[{index}]", entry, seen)
     return data["vendors"]
 
 

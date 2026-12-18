@@ -30,7 +30,8 @@ is press it again.
 import logging
 import uuid
 from datetime import datetime
-from typing import List, Optional
+from types import SimpleNamespace
+from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
@@ -45,6 +46,8 @@ from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import config_mgmt_fleet as fleet
 from backend.services import config_mgmt_job_runner as runner
+from backend.services import fleet_four_eyes
+from backend.services.dispatch_audit import audit_sent
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -169,6 +172,13 @@ def _require_role(user, role) -> None:
         )
 
 
+def _require_run_if_scheduled(user, schedule: Optional[str]) -> None:
+    """A scheduled template launches itself (the job tick), so storing or
+    changing one needs RUN_SCRIPT, the role a manual launch needs (28.2)."""
+    if (schedule or "").strip():
+        _require_role(user, SecurityRoles.RUN_SCRIPT)
+
+
 def _as_uuid(value: str, message: str) -> uuid.UUID:
     try:
         return uuid.UUID(str(value))
@@ -258,8 +268,13 @@ def create_template(
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
-    """Store a job template."""
+    """Store a job template.
+
+    A template with a schedule LAUNCHES itself (the job tick), so storing one
+    also needs RUN_SCRIPT, the role every manual launch needs.
+    """
     _require_role(current_user, SecurityRoles.ADD_SCRIPT)
+    _require_run_if_scheduled(current_user, request.schedule)
 
     problem = fleet.validate_job_template(
         request.name, request.profile_id, request.inventory_id, request.schedule
@@ -319,10 +334,15 @@ def update_template(
     db_session: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
-    """Change a job template."""
+    """Change a job template.
+
+    Any change to a template that is (or becomes) scheduled changes what
+    launches unattended, so it also needs RUN_SCRIPT.
+    """
     _require_role(current_user, SecurityRoles.EDIT_SCRIPT)
     row = _load_template(db_session, template_id)
     changes = request.model_dump(exclude_unset=True)
+    _require_run_if_scheduled(current_user, changes.get("schedule", row.schedule))
 
     # Validated against the template the change WOULD produce, not the delta:
     # a request that changes only the schedule still has to be valid alongside
@@ -391,7 +411,10 @@ def delete_template(
 
 
 @router.post(
-    "/config-management/job-templates/{template_id}/launch", response_model=JobResponse
+    "/config-management/job-templates/{template_id}/launch",
+    # A launch at more hosts than the tenant's four-eyes threshold answers
+    # that it waits for a second approver (28.5) instead of a job.
+    response_model=Union[JobResponse, Dict[str, Any]],
 )
 def launch_template(
     template_id: str,
@@ -424,8 +447,62 @@ def launch_template(
     if inventory is None:
         raise HTTPException(status_code=404, detail=_("Inventory not found"))
 
+    hosts = fleet.resolve_hosts(db_session, inventory)
+    request = _launch_request(template, profile, inventory, hosts, current_user)
+    held = fleet_four_eyes.hold(
+        db_session,
+        current_user,
+        kind=fleet_four_eyes.CONFIG_JOB,
+        host_ids=request["host_ids"],
+        request=request,
+        name=template.name,
+    )
+    if held is not None:
+        return held
+    out = _launch(db_session, template, profile, inventory, hosts, request)
+    # A held launch is audited when held; an unheld one was not at all (28.2).
+    audit_sent(
+        db_session,
+        current_user,
+        f"Launched configuration job template {template.name} "
+        f"against {out.total_targets} hosts",
+        entity_name=f"{out.total_targets} hosts",
+        details={
+            "job_id": out.id,
+            "template_id": str(template.id),
+            "profile_id": str(profile.id),
+            "profile_version": profile.version,
+            "check_mode": bool(template.check_mode),
+            "host_count": out.total_targets,
+        },
+    )
+    return out
+
+
+def _launch_request(template, profile, inventory, hosts, current_user) -> dict:
+    """What a launch is, as asked: the template and profile as they are now
+    and the hosts the inventory selects now."""
+    return {
+        "template_id": str(template.id),
+        "profile_id": str(profile.id),
+        "profile_version": profile.version,
+        "inventory_id": str(inventory.id),
+        "check_mode": bool(template.check_mode),
+        "concurrency": template.concurrency,
+        "timeout_seconds": template.timeout_seconds,
+        "host_ids": [str(host.id) for host in hosts],
+        "requested_by": current_user.userid,
+    }
+
+
+def _launch(db_session: Session, template, profile, inventory, hosts, request):
     job = runner.create_job(
-        db_session, template, profile, inventory, current_user.userid
+        db_session,
+        template,
+        profile,
+        inventory,
+        request["requested_by"],
+        hosts=hosts,
     )
     template.last_launched_at = job.created_at
     # The first wave goes out before the response returns: a job that sat at
@@ -440,6 +517,56 @@ def launch_template(
         job.total_targets,
     )
     return JobResponse(**fleet.job_to_dict(job))
+
+
+def _perform_approved_launch(db_session: Session, _current_user, request: dict):
+    """Four-eyes approved a held launch: exactly the stored one -- the same
+    hosts, and refused if the template or its profile changed since."""
+    template = _load_template(db_session, request["template_id"])
+    profile = (
+        db_session.query(models.ConfigProfile)
+        .filter(models.ConfigProfile.id == template.profile_id)
+        .first()
+    )
+    inventory = (
+        db_session.query(models.ConfigInventory)
+        .filter(models.ConfigInventory.id == template.inventory_id)
+        .first()
+    )
+    now_asked = (
+        None
+        if profile is None or inventory is None or not profile.is_active
+        else _launch_request(
+            template, profile, inventory, [], SimpleNamespace(userid=None)
+        )
+    )
+    keys = ("profile_id", "profile_version", "inventory_id", "check_mode")
+    keys += ("concurrency", "timeout_seconds")
+    if now_asked is None or any(now_asked[k] != request[k] for k in keys):
+        raise HTTPException(
+            status_code=409,
+            detail=_(
+                "The job template or its profile changed after this launch was "
+                "asked for; launch it again"
+            ),
+        )
+    wanted = [uuid.UUID(h) for h in request["host_ids"]]
+    found = {
+        str(h.id): h
+        for h in db_session.query(models.Host).filter(models.Host.id.in_(wanted))
+    }
+    hosts = [found[h] for h in request["host_ids"] if h in found]
+    out = _launch(db_session, template, profile, inventory, hosts, request)
+    return out.model_dump()
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.CONFIG_JOB,
+    role=SecurityRoles.RUN_SCRIPT,
+    denied=lambda: _("Permission denied: %s role required")
+    % SecurityRoles.RUN_SCRIPT.value,
+    perform=_perform_approved_launch,
+)
 
 
 # --- jobs --------------------------------------------------------------------

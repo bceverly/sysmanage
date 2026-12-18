@@ -33,7 +33,7 @@ ABILITY = "proxy_bandwidth"
 MAX_RULES = 25
 MIN_RATE = 64 << 10  # restate-proxy's least rate, 64 KiB/s
 _SCALE = {"KiB": 1 << 10, "MiB": 1 << 20, "GiB": 1 << 30}
-_RULE = re.compile(r"^(?:(\d{2})-(\d{2}) )?(unlimited|([1-9]\d{0,6})(KiB|MiB|GiB)/s)$")
+_RULE = re.compile(r"^(?:(\d{2})-(\d{2}) )?(unlimited|([1-9]\d{0,6})(KiB|MiB|GiB)/s)\Z")
 HOURS = 24
 
 

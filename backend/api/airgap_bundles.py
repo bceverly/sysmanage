@@ -9,9 +9,10 @@ Mounts under ``/api/airgap-bundles``.  Lets an admin trigger a build
 (returns immediately with a job id), poll status, list past bundles,
 download the resulting ISO, and delete bundles when no longer needed.
 
-All endpoints require an authenticated user with the
-``MANAGE_AIRGAP_BUNDLES`` role.  The config-admin recovery account is
-allowed through for bootstrap.
+Reads need the View Air-Gap role; building, downloading and deleting need
+Manage Air-Gap Collection (backend/api/airgap_roles.py, ROADMAP 28.5).  Like
+every role-checked route, that needs a user row: the config-admin recovery
+account without one is refused.
 """
 
 import asyncio
@@ -36,13 +37,14 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import sessionmaker
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import (
     decode_airgap_bundle_token,
     sign_airgap_bundle_token,
 )
 from backend.config import config
-from backend.i18n import N_, _
+from backend.i18n import N_, _, stored_message
 from backend.licensing.feature_gate import requires_feature
 from backend.licensing.features import FeatureCode
 from backend.persistence import db, models
@@ -277,7 +279,7 @@ def _row_to_response(row: models.AirGapBundle) -> BundleResponse:
         started_at=row.started_at.isoformat() + "Z" if row.started_at else None,
         completed_at=(row.completed_at.isoformat() + "Z" if row.completed_at else None),
         size_bytes=row.size_bytes,
-        error_message=row.error_message,
+        error_message=stored_message(row.error_message),
         version=row.version,
     )
 
@@ -318,7 +320,7 @@ def _resolve_caller_user_id(current_user: str) -> Optional[uuid.UUID]:
 # ---------------------------------------------------------------------------
 
 
-@router.get("/docker-status")
+@router.get("/docker-status", dependencies=[airgap_roles.VIEW])
 @requires_feature(_BUNDLE_FEATURE)
 async def docker_status(
     current_user: str = Depends(get_current_user),  # noqa: ARG001
@@ -455,7 +457,7 @@ def _user_in_docker_group() -> bool:
 # ---------------------------------------------------------------------------
 
 
-@router.get("/resource-status")
+@router.get("/resource-status", dependencies=[airgap_roles.VIEW])
 @requires_feature(_BUNDLE_FEATURE)
 def resource_status(
     current_user: str = Depends(get_current_user),  # noqa: ARG001
@@ -468,7 +470,7 @@ def resource_status(
 # ---------------------------------------------------------------------------
 
 
-@router.post("", status_code=202)
+@router.post("", status_code=202, dependencies=[airgap_roles.COLLECTION])
 @requires_feature(_BUNDLE_FEATURE)
 def create_bundle(
     req: BundleCreateRequest, current_user: str = Depends(get_current_user)
@@ -524,7 +526,7 @@ def create_bundle(
 # ---------------------------------------------------------------------------
 
 
-@router.get("")
+@router.get("", dependencies=[airgap_roles.VIEW])
 @requires_feature(_BUNDLE_FEATURE)
 def list_bundles(
     current_user: str = Depends(get_current_user),  # noqa: ARG001
@@ -546,7 +548,7 @@ def list_bundles(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/{bundle_id}")
+@router.get("/{bundle_id}", dependencies=[airgap_roles.VIEW])
 @requires_feature(_BUNDLE_FEATURE)
 def get_bundle(
     bundle_id: uuid.UUID,
@@ -606,7 +608,7 @@ def _bundle_file_response(bundle_id: uuid.UUID) -> FileResponse:
         )
 
 
-@router.get("/{bundle_id}/download")
+@router.get("/{bundle_id}/download", dependencies=[airgap_roles.COLLECTION])
 @requires_feature(_BUNDLE_FEATURE)
 def download_bundle(
     bundle_id: uuid.UUID,
@@ -616,7 +618,7 @@ def download_bundle(
     return _bundle_file_response(bundle_id)
 
 
-@router.post("/{bundle_id}/download-token")
+@router.post("/{bundle_id}/download-token", dependencies=[airgap_roles.COLLECTION])
 @requires_feature(_BUNDLE_FEATURE)
 def mint_bundle_download_token(
     bundle_id: uuid.UUID,
@@ -633,6 +635,8 @@ def mint_bundle_download_token(
     return {"token": sign_airgap_bundle_token(str(bundle_id)), "expires_in": 300}
 
 
+# The browser navigates here without a header: decode_airgap_bundle_token
+# nosemgrep: sysmanage-route-without-auth -- signed one-bundle token, 5 minutes
 @download_router.get("/{bundle_id}/download-stream")
 @requires_feature(_BUNDLE_FEATURE)
 def download_bundle_stream(bundle_id: uuid.UUID, token: str = ""):
@@ -654,7 +658,7 @@ def download_bundle_stream(bundle_id: uuid.UUID, token: str = ""):
 # ---------------------------------------------------------------------------
 
 
-@router.delete("/{bundle_id}", status_code=204)
+@router.delete("/{bundle_id}", status_code=204, dependencies=[airgap_roles.COLLECTION])
 @requires_feature(_BUNDLE_FEATURE)
 def delete_bundle(
     bundle_id: uuid.UUID,

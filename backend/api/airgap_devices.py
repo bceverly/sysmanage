@@ -13,7 +13,8 @@ Drive the device-based ISO import on an Air-Gap Repository:
   * POST /api/v1/airgap/repository/ingest-device
                                              -- queue an ingest from it
 
-All authenticated.  The Import button on the Air-Gap Repositories page
+Reads need View Air-Gap; choosing the drive and ingesting need Manage
+Air-Gap Repository (backend/api/airgap_roles.py).  The Import button on the Air-Gap Repositories page
 is gated on the ``status`` ``ready`` flag; pressing it calls
 ``ingest-device``, which inserts a QUEUED ``AirgapIngestionRun`` whose
 ``iso_path`` is the device node.  ``airgap_ingest_tick`` then mounts it
@@ -28,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.licensing.feature_gate import refuse_unlicensed
@@ -56,7 +58,11 @@ class ImportDeviceUpdate(BaseModel):
     device: str | None = None
 
 
-@router.get("/block-devices", response_model=BlockDevicesResponse)
+@router.get(
+    "/block-devices",
+    response_model=BlockDevicesResponse,
+    dependencies=[airgap_roles.VIEW],
+)
 def list_block_devices():
     """List candidate import drives (OS disk excluded) + current choice."""
     devices = airgap_device_service.list_block_devices()
@@ -67,7 +73,11 @@ def list_block_devices():
     )
 
 
-@router.put("/import-device", response_model=BlockDevicesResponse)
+@router.put(
+    "/import-device",
+    response_model=BlockDevicesResponse,
+    dependencies=[airgap_roles.REPOSITORY],
+)
 def set_import_device(payload: ImportDeviceUpdate):
     """Persist the chosen import drive (or null to clear).
 
@@ -91,7 +101,7 @@ def set_import_device(payload: ImportDeviceUpdate):
     )
 
 
-@router.get("/import-device/status")
+@router.get("/import-device/status", dependencies=[airgap_roles.VIEW])
 def import_device_status():
     """Probe the selected drive (the Rescan action).
 
@@ -114,7 +124,11 @@ class IngestDeviceResponse(BaseModel):
     device: str
 
 
-@router.post("/repository/ingest-device", response_model=IngestDeviceResponse)
+@router.post(
+    "/repository/ingest-device",
+    response_model=IngestDeviceResponse,
+    dependencies=[airgap_roles.REPOSITORY],
+)
 def ingest_from_device(db: Session = Depends(get_db)):
     """Queue an ingest from the selected import drive.
 
@@ -171,7 +185,11 @@ def _notices(run) -> list:
     return [n for n in found if isinstance(n, dict) and isinstance(n.get("code"), str)]
 
 
-@router.get("/repository/ingest-runs", response_model=IngestRunList)
+@router.get(
+    "/repository/ingest-runs",
+    response_model=IngestRunList,
+    dependencies=[airgap_roles.VIEW],
+)
 def list_ingest_runs(limit: int = 10, db: Session = Depends(get_db)):
     """Recent ingestion runs (newest first) for the Import panel to poll.
 

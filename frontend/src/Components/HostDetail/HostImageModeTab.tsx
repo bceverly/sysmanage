@@ -38,6 +38,7 @@ import { useTranslation } from 'react-i18next';
 import { SysManageHost } from '../../Services/hosts';
 import { stageImage, applyImage, rollbackImage } from '../../Services/imageMode';
 import useModuleLicensed from '../../hooks/useModuleLicensed';
+import { hasPermission, SecurityRoles } from '../../Services/permissions';
 
 interface HostImageModeTabProps {
     host: SysManageHost;
@@ -60,6 +61,11 @@ const truncateDigest = (digest: string): string => {
 const HostImageModeTab: React.FC<HostImageModeTabProps> = ({ host }) => {
     const { t } = useTranslation();
     const licensed = useModuleLicensed('image_mode_engine');
+    // The server refuses stage/apply/rollback without this role (28.5).
+    const [canUpgrade, setCanUpgrade] = useState<boolean>(false);
+    React.useEffect(() => {
+        void hasPermission(SecurityRoles.APPLY_HOST_OS_UPGRADE).then(setCanUpgrade).catch(() => setCanUpgrade(false));
+    }, []);
 
     const [staging, setStaging] = useState<boolean>(false);
     const [applying, setApplying] = useState<boolean>(false);
@@ -160,7 +166,7 @@ const HostImageModeTab: React.FC<HostImageModeTabProps> = ({ host }) => {
                                 <LayersIcon />
                                 {t('hostDetail.imageMode.title', 'Image Mode')}
                             </Typography>
-                            <Box sx={{ display: 'flex', gap: 1 }}>
+                            {canUpgrade && <Box sx={{ display: 'flex', gap: 1 }}>
                                 {actionButton(
                                     <Button
                                         variant="outlined"
@@ -197,7 +203,7 @@ const HostImageModeTab: React.FC<HostImageModeTabProps> = ({ host }) => {
                                         {t('hostDetail.imageMode.rollback', 'Rollback')}
                                     </Button>,
                                 )}
-                            </Box>
+                            </Box>}
                         </Box>
 
                         {!licensed && (

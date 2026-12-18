@@ -177,6 +177,7 @@ def send_initial_setup_email(
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- same answer for any address
 @router.post("/forgot-password")
 def forgot_password(
     request_data: ForgotPasswordRequest, request: Request
@@ -224,6 +225,7 @@ def forgot_password(
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- the reset token is the credential
 @router.post("/reset-password")
 def reset_password(request_data: ResetPasswordRequest) -> PasswordResetResponse:
     """
@@ -276,6 +278,7 @@ def reset_password(request_data: ResetPasswordRequest) -> PasswordResetResponse:
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- the reset token is the credential
 @router.get("/validate-reset-token/{token}")
 def validate_reset_token(token: str) -> PasswordResetResponse:
     """

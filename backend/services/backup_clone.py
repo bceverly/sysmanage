@@ -285,6 +285,20 @@ def check(db: Session, host: models.Host, body: Dict[str, Any]):
     return policy, target, storage, hypervisor
 
 
+def refuse_unsigned(db: Session, host: models.Host, body: Dict[str, Any]) -> None:
+    """CloneRefused("unsigned") when the snapshot asked for is not signed and
+    the operator did not acknowledge it (``acknowledge_unsigned``), as a
+    restore or a restore onto another host asks.  A migration's fresh
+    capture is not chosen yet, so it has nothing to acknowledge."""
+    if body.get("fresh_capture") or body.get("acknowledge_unsigned"):
+        return
+    policy, _target, _storage = _source(db, host)
+    name = body.get("snapshot")
+    for row in _good_snapshots(db, policy, host):
+        if row.name == name and not row.signed:
+            raise CloneRefused("unsigned")
+
+
 def _enrollment_token(hypervisor: models.Host) -> Optional[str]:
     """A one-use token placing the copy in the hypervisor's tenant (a child
     host's placement); None where there are no tenants."""

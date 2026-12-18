@@ -55,6 +55,8 @@ import {
   updateMirror,
 } from '../../Services/repositoryMirroring';
 import useModuleLicensed from '../../hooks/useModuleLicensed';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 import { EMPTY_DRAFT_FOR, isDraftValid } from './helpers';
 import ActionStatusChip from './ActionStatusChip';
 import ComponentsMultiSelect from './ComponentsMultiSelect';
@@ -80,6 +82,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
   onChange,
 }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [draft, setDraft] = useState<MirrorRepositoryCreate>(EMPTY_DRAFT_FOR(platform));
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -245,9 +248,11 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
           <Typography variant="h6">
             {t('mirror.listTitle', 'Mirror Repositories')}
           </Typography>
-          <Button startIcon={<AddIcon />} variant="contained" size="small" onClick={openCreate}>
-            {t('mirror.add', 'Add Mirror')}
-          </Button>
+          {canManage && (
+            <Button startIcon={<AddIcon />} variant="contained" size="small" onClick={openCreate}>
+              {t('mirror.add', 'Add Mirror')}
+            </Button>
+          )}
         </Stack>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
@@ -331,6 +336,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                     />
                   </TableCell>
                   <TableCell>
+                    {canManage && (<>
                     <IconButton size="small" title={t('mirror.action.sync', 'Sync now')}
                       onClick={() => handleAction(syncMirror, m.id, 'mirror.syncError')}>
                       <SyncIcon fontSize="small" />
@@ -339,6 +345,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                       onClick={() => handleAction(snapshotMirror, m.id, 'mirror.snapshotError')}>
                       <CameraAltIcon fontSize="small" />
                     </IconButton>
+                    </>)}
                     {snapLicensed && (
                       <>
                         <IconButton
@@ -351,6 +358,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                         </IconButton>
                         <IconButton
                           size="small"
+                          disabled={!canManage}
                           title={t('mirror.snap.action.capture', 'Capture tracked snaps')}
                           onClick={() => handleAction(captureSnaps, m.id, 'mirror.snap.captureError')}
                         >
@@ -370,6 +378,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                         </IconButton>
                         <IconButton
                           size="small"
+                          disabled={!canManage}
                           title={t('mirror.image.action.capture', 'Capture tracked images')}
                           onClick={() => handleAction(captureImages, m.id, 'mirror.image.captureError')}
                         >
@@ -377,6 +386,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                         </IconButton>
                       </>
                     )}
+                    {canManage && (<>
                     <IconButton size="small" title={t('mirror.action.edit', 'Edit')} onClick={() => openEdit(m)}>
                       <EditIcon fontSize="small" />
                     </IconButton>
@@ -391,6 +401,7 @@ const MirrorListCard: React.FC<MirrorListCardProps> = ({
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
+                    </>)}
                   </TableCell>
                 </TableRow>
                 <SnapshotsExpandRow

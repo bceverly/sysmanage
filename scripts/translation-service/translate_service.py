@@ -47,13 +47,12 @@ Configuration (env vars):
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import os
 import re
 import subprocess
 import sys
-import unicodedata
-from collections import Counter
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
@@ -61,6 +60,22 @@ from typing import Callable, Dict, List, Optional, Tuple
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+
+# Pure text guards, markup masking and the locale table (translate_guards.py).
+from translate_guards import (
+    LANGUAGES,
+    SERVICE_GUARDS,
+    _MASK_RE,
+    _PLACEHOLDER_RE,
+    _correction_note,
+    _language_ok,
+    _mask_markup,
+    _placeholders_ok,
+    _rejoin,
+    _segments,
+    _strip_surrogates,
+    _unmask_markup,
+)
 
 # The glossary lives at scripts/i18n_glossary.py -- ONE home, the same
 # relative path in all four repos, so `make i18n-strict` imports the very same
@@ -191,25 +206,6 @@ elif _VRAM_GIB is not None:
 else:
     MODEL_SOURCE = "auto-selected for CPU (no GPU detected)"
 
-# The 13 non-English locales SysManage ships (matches assets/locales and the
-# backend/agent gettext catalogs).  Keys are our locale codes; values are the
-# human language names the LLM is prompted with.
-LANGUAGES: Dict[str, str] = {
-    "ar": "Arabic",
-    "de": "German",
-    "es": "Spanish",
-    "fr": "French",
-    "hi": "Hindi",
-    "it": "Italian",
-    "ja": "Japanese",
-    "ko": "Korean",
-    "nl": "Dutch",
-    "pt": "Portuguese",
-    "ru": "Russian",
-    "zh_CN": "Simplified Chinese",
-    "zh_TW": "Traditional Chinese",
-}
-
 # A string with no letters at all (pure placeholders / punctuation / numbers /
 # code) is returned unchanged -- never worth an LLM round-trip, and translating
 # it risks corrupting a ``{{token}}`` or ``%s``.
@@ -322,346 +318,22 @@ def _chunks(items: List[str], size: int) -> List[List[str]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
 
 
-# Tokens that MUST appear verbatim in a translation: interpolation placeholders,
-# template vars, printf specifiers, HTML tags and entities.  Used to verify the
-# model didn't drop/alter one (a 14b model occasionally drops e.g. {{count}} in a
-# lower-resource language).  Ordered so the most specific form matches first.
-# NB: the {{...}} form uses [^{}] rather than .*? so a match can't overlap
-# braces -- .*? there backtracks polynomially on adversarial input (ReDoS).
-# Every quantifier below is UPPER-BOUNDED: this regex runs via ``findall`` over
-# uncontrolled translation text, and an unbounded terminator-seeking branch
-# (e.g. ``[^}]+\}`` or ``[a-zA-Z]+;``) with no terminator is O(n^2) across all
-# start positions (CodeQL py/polynomial-redos).  Bounding the repeats caps the
-# per-position work to a constant; the bounds are far larger than any real
-# placeholder / tag / HTML entity, so extraction is unchanged in practice.
 # How many CORRECTIVE retries a bad translation gets before the English source
 # is kept.  Each one is told what the previous attempt got wrong; two is enough
 # because the failure kind usually changes between them (fix the markup, expose
 # an untranslated reply) and a third rarely converged in testing.
 MAX_CORRECTIONS = 2
 
-_PLACEHOLDER_RE = re.compile(
-    # A WHOLE <code> span, content included: a command, path or UI label the
-    # reader must type or find verbatim.  Masking only the tags left the inside
-    # exposed and the model translated it (/sys/class/dmi/id, "To Be Filled By
-    # O.E.M.", measured 2026-10-11).  As one token it is masked as one marker,
-    # and the placeholder guard then demands it back byte-for-byte.
-    r"<code\b[^<>]{0,200}>[^<]{0,500}</code>"
-    r"|\{\{[^{}]{0,200}\}\}"  # {{ name }}  (i18next / handlebars)
-    r"|\$\{[^}]{1,200}\}"  # ${VAR}
-    r"|\{[^{}]{0,200}\}"  # { name } { 0 }  (ICU / .NET / python)
-    r"|%\d{1,9}\$[sdfgex]"  # %1$s
-    r"|%\(\w{1,100}\)[sdfgexr]"  # %(name)s
-    r"|%[sdfgexr%]"  # %s %d %%
-    r"|\$[A-Za-z_]\w{0,100}"  # $VAR
-    r"|</?[A-Za-z][^>]{0,1000}>"  # <tag ...>  </tag>  <br/>
-    r"|&[a-zA-Z]{1,40};|&#\d{1,10};"  # &mdash;  &#8212;
-)
 
-
-def _placeholders_ok(src: str, translated: str) -> bool:
-    """True iff ``translated`` carries EXACTLY the placeholders/tags/entities
-    of ``src`` -- none dropped and none invented.
-
-    The check used to be one-directional ("did every source token survive?"),
-    which let an INVENTED placeholder through: the model returned
-    ``'{{days}} الدرة إون ال{{at}}'`` for ``'{{days}} day(s) ago'``, the
-    required ``{{days}}`` was present, so the guard passed and a bogus
-    ``{{at}}`` reached the locale file -- surfacing hours later as a
-    ``make i18n-placeholders`` failure. Counted as a multiset so a token
-    duplicated in the translation is caught too (the same bug appeared in the
-    .po catalogs as a doubled ``%s``, which raises TypeError at runtime).
-    """
-    return Counter(_PLACEHOLDER_RE.findall(src)) == Counter(
-        _PLACEHOLDER_RE.findall(translated)
-    )
-
-
-# Locales whose output must be written in a specific Unicode script.  The model
-# is prompted with the target language but sometimes answers in a DIFFERENT one
-# -- and nothing here noticed, so it was returned and written to the locale file.
-# Real damage, found 2026-08-05: the Arabic locale held Chinese in 52 places in
-# the frontend, 21 more in the backend catalogs and 363 in the docs; Hindi held
-# Korean and Japanese. Every wrong language observed was one of our own 13
-# targets, i.e. the model drifting between them rather than emitting noise.
-_EXPECTED_SCRIPT = {
-    "ar": ("ARABIC",),
-    "hi": ("DEVANAGARI",),
-    "ru": ("CYRILLIC",),
-    "ja": ("CJK", "HIRAGANA", "KATAKANA"),
-    "ko": ("HANGUL", "CJK"),
-    "zh_CN": ("CJK",),
-    "zh_TW": ("CJK",),
-}
-_SCRIPT_TAGS = (
-    "ARABIC",
-    "DEVANAGARI",
-    "CYRILLIC",
-    "HANGUL",
-    "HIRAGANA",
-    "KATAKANA",
-    "CJK",
-    "LATIN",
-)
-
-
-# Advertised on /health so a deploy is verifiable.  Add a name here whenever a
-# new output guard lands, so `curl .../health` distinguishes builds.
-# "untranslated" is opt-in per request (require_change) -- advertised so a
-# deploy is verifiable, same as the other two.
-SERVICE_GUARDS = ("placeholders", "language", "untranslated", "english", "shape")
-
-
-def _scripts_used(text: str) -> set:
-    """Unicode scripts present in ``text``, ignoring Latin.
-
-    Latin is excluded because a correct translation legitimately carries
-    product names, CLI snippets and acronyms in Latin script.
-    """
-    found = set()
-    for ch in text:
-        if not ch.isalpha():
-            continue
-        try:
-            name = unicodedata.name(ch)
-        except ValueError:
-            continue
-        for tag in _SCRIPT_TAGS:
-            if name.startswith(tag) or tag in name.split()[0:2]:
-                found.add(tag)
-                break
-    return found - {"LATIN"}
-
-
-def _language_ok(lang_code: str, translated: str) -> bool:
-    """True unless the answer contains a script this locale never uses.
-
-    Rewritten 2026-08-14.  This used to ask "is ANY expected script present?"::
-
-        return not used or bool(used & set(expected))
-
-    which passes a MIXED answer -- mostly-correct Arabic with Chinese spliced
-    into the middle intersects {ARABIC} and sails through.  That is precisely
-    what this model produces when it loses the thread on a long string, and 410
-    such values had accumulated in sysmanage-docs (ar 275, hi 50, de 40, ru 16,
-    es 13, fr 9, pt 4, nl 2, it 1) before anything noticed, including one
-    carrying the model's own commentary ("your answer seems to deviate from the
-    task requirements") as if it were prose.
-
-    So the question is now the opposite one: is any script present that this
-    locale never uses?  Latin is already excluded by _scripts_used, so product
-    names and paths still pass.
-
-    A locale with no expectation (the Latin-script targets) now means EXACTLY
-    that -- no non-Latin script at all.  Those locales were previously exempt
-    from this guard entirely, which is how German picked up 40 Chinese values.
-    Telling French from Spanish still needs real language ID and is still out
-    of scope; this only catches a different alphabet, which is unambiguous.
-    """
-    expected = set(_EXPECTED_SCRIPT.get(lang_code) or ())
-    used = _scripts_used(translated)
-    return not (used - expected)
-
-
-# Lone/unpaired UTF-16 surrogate code points (U+D800-U+DFFF).  The LLM
-# occasionally emits one (e.g. a half-formed character or a broken \uDXXX JSON
-# escape); ``json.loads`` accepts it into a Python str, but it CANNOT be UTF-8
-# encoded, so FastAPI/pydantic crashes serializing the response
-# (PydanticSerializationError: surrogates not allowed).  Strip them so the
-# string is always valid UTF-8 -- any resulting degradation is caught by the
-# placeholder guard / English fallback downstream.
-_SURROGATE_RE = re.compile(r"[\ud800-\udfff]")
-
-
-def _strip_surrogates(text: str) -> str:
-    return _SURROGATE_RE.sub("", text) if text else text
-
-
-def _correction_note(reason: str, src: str, lang_code: str) -> str:
-    """A specific instruction for the retry, naming what went wrong.
-
-    Sampling runs at ``temperature: 0``, so re-sending the SAME prompt is
-    deterministic -- the retry reproduced the identical bad answer by
-    construction and every failure burned a second GPU call for nothing.
-    Changing the prompt is what makes the second attempt a real attempt.
-    """
-    language = LANGUAGES[lang_code]
-    if reason == "markers":
-        count = len(_PLACEHOLDER_RE.findall(src))
-        return (
-            "Your previous answer contained a ⟦n⟧ marker that was not in the "
-            f"input. The input has exactly {count} marker(s), numbered ⟦0⟧ to "
-            f"⟦{max(count - 1, 0)}⟧. Reproduce those and only those -- do not "
-            "renumber them and do not add new ones."
-        )
-    if reason == "placeholders":
-        want = Counter(_PLACEHOLDER_RE.findall(src))
-        tokens = ", ".join(
-            f"{tok!r}" + (f" (x{n})" if n > 1 else "")
-            for tok, n in sorted(want.items())
-        )
-        return (
-            "Your previous answer did not reproduce the non-translatable tokens "
-            "correctly. The translation MUST contain exactly these tokens, "
-            f"byte-for-byte, no more and no fewer: {tokens}. Translate only the "
-            "prose around them; copy every tag, entity and placeholder verbatim."
-        )
-    if reason == "language":
-        scripts = " or ".join(_EXPECTED_SCRIPT.get(lang_code, ("the target script",)))
-        return (
-            f"Your previous answer was NOT in {language}. Answer in {language}, "
-            f"written in the {scripts} script. Do not answer in any other language."
-        )
-    if reason == "shape":
-        return (
-            "Your previous answer was not a plain translation. Return each "
-            f"translation as ONE {language} string -- never a list or a pair "
-            "with the English, never a bracketed note -- and use ASCII hyphens, "
-            "not en or em dashes."
-        )
-    if reason == "english":
-        return (
-            "Your previous answer left ordinary English words in it. Translate "
-            f"the WHOLE sentence into {language}; keep only product names, code, "
-            "commands, paths and placeholders in English."
-        )
-    if reason == "untranslated":
-        return (
-            "Your previous answer was identical to the English input. The caller "
-            "has already filtered out the strings that are meant to stay English, "
-            f"so this one IS translatable -- give the {language} translation."
-        )
-    return ""
-
-
-# Markup masking.  The model is asked to reproduce every tag, entity and
-# placeholder byte-for-byte, and on a long, tag-dense docs paragraph it reliably
-# fails: it translates the text inside <code>, drops an </em>, or re-orders
-# attributes, and the placeholder guard then rejects an otherwise good
-# translation.  Masking replaces each token with a short opaque marker BEFORE
-# the model sees it and restores the exact original afterwards, so tag fidelity
-# stops depending on the model at all -- it only has to carry a marker through,
-# which it is far better at.
-#
-# The marker uses mathematical white square brackets: not present in any source
-# string, not a word in any target language, and visually distinct enough that a
-# model does not try to translate or "correct" it.
-_MASK_RE = re.compile(r"⟦\s*(\d{1,3})\s*⟧")
-
-
-def _mask_markup(text: str) -> Tuple[str, List[str]]:
-    """``(masked_text, originals)`` -- every placeholder/tag replaced by ⟦n⟧."""
-    originals: List[str] = []
-
-    def swap(match: re.Match) -> str:
-        originals.append(match.group(0))
-        return f"⟦{len(originals) - 1}⟧"
-
-    return _PLACEHOLDER_RE.sub(swap, text), originals
-
-
-def _unmask_markup(text: str, originals: List[str]) -> str:
-    """Restore ⟦n⟧ markers to their exact original tokens.
-
-    An out-of-range index is left as-is; it then fails the placeholder guard,
-    which is the correct outcome -- the model invented a marker.
-    """
-
-    def swap(match: re.Match) -> str:
-        idx = int(match.group(1))
-        return originals[idx] if 0 <= idx < len(originals) else match.group(0)
-
-    return _MASK_RE.sub(swap, text)
-
-
-# Sentence segmentation, the last resort before keeping English.
-#
-# Masking fixed markup fidelity for almost everything, but the longest docs
-# paragraphs (370-960 chars, 6-10 tags) still failed: over that much text the
-# model reworks clause order and a marker pair ends up dropped or misplaced, so
-# the placeholder guard rejects the whole paragraph.  Translating one sentence
-# at a time gives the model a short span with two or three markers instead of a
-# page with ten, and the results are re-joined with the ORIGINAL separators so
-# the reconstruction is exact.
-#
-# Splits only after . ! ? followed by whitespace and something that starts a new
-# sentence (capital, a tag, or a marker).  "license.phone_home_url" and
-# "3.11" have no space after the period, so they never split.
-# The whitespace run is BOUNDED, not `\s+`.  Unbounded, this is a polynomial
-# ReDoS on request-controlled text (CodeQL): for a long run of whitespace whose
-# lookahead fails, the engine retries a shrinking `\s+` from every position
-# inside the run -- O(n^2) for a payload like ". " + " " * 100000.  Eight covers
-# every real sentence separator (" ", "  ", "\n", "\n\n", CRLF); a longer run
-# simply is not treated as a sentence boundary, which is harmless because the
-# text is re-joined with the ORIGINAL separators either way.
-_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])(\s{1,8})(?=[A-Z<⟦])")
-
-
-# Abbreviations whose trailing period is NOT a sentence end.  Without this,
-# "Use e.g. Docker." is cut into "Use e.g." + "Docker." and the model is asked
-# to translate a two-word fragment with no subject -- grammatical gender and
-# verb form then come out wrong in the Romance and Slavic targets.
-_ABBREV_END = re.compile(
-    r"(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf|approx|incl|Dr|Mr|Mrs|Ms|St|Fig|No|Inc|Ltd)\.$"
-)
-
-
-def _segments(text: str) -> Tuple[List[str], List[str]]:
-    """``(sentences, separators)`` such that re-joining reproduces ``text``."""
-    parts = _SENTENCE_SPLIT.split(text)
-    segments, separators = parts[0::2], parts[1::2]
-    merged_segments: List[str] = []
-    merged_separators: List[str] = []
-    idx = 0
-    while idx < len(segments):
-        current = segments[idx]
-        # Glue the next sentence back on while this "end" is an abbreviation.
-        while idx < len(separators) and _ABBREV_END.search(current):
-            current += separators[idx] + segments[idx + 1]
-            idx += 1
-        merged_segments.append(current)
-        if idx < len(separators):
-            merged_separators.append(separators[idx])
-        idx += 1
-    return merged_segments, merged_separators
-
-
-def _rejoin(segments: List[str], separators: List[str]) -> str:
-    """Inverse of :func:`_segments` -- exact, separator-for-separator."""
-    out: List[str] = []
-    for idx, seg in enumerate(segments):
-        out.append(seg)
-        if idx < len(separators):
-            out.append(separators[idx])
-    return "".join(out)
-
-
-async def _raw_chunk(
-    client: httpx.AsyncClient,
+def _chunk_payload(
     lang_code: str,
     sources: List[str],
-    correction: Optional[str] = None,
-    mask: bool = True,
-) -> List[str]:
-    """One Ollama call for a chunk -> length-aligned translations.
-
-    Placeholders and markup are masked out before the call and restored after,
-    so the model never has to reproduce a tag.  On any failure or length
-    mismatch the items are retried one-at-a-time, and anything still failing
-    falls back to the English source, so the result is always complete and
-    aligned (never a crash mid-pass).  Placeholder integrity is enforced by
-    ``_ollama_translate_chunk`` on top of this.
-
-    ``mask=False`` sends the markup as written, for the strings whose markers
-    the model drops (see :func:`_unmasked_attempt`).
-    """
+    masked_sources: List[str],
+    masks: List[List[str]],
+    correction: Optional[str],
+) -> dict:
+    """The Ollama chat request for one chunk (see :func:`_raw_chunk`)."""
     language = LANGUAGES[lang_code]
-    masked_sources: List[str] = []
-    masks: List[List[str]] = []
-    for src in sources:
-        masked, originals = _mask_markup(src) if mask else (src, [])
-        masked_sources.append(masked)
-        masks.append(originals)
     payload = {
         "model": TRANSLATION_MODEL,
         "format": "json",
@@ -718,6 +390,16 @@ async def _raw_chunk(
         )
     if correction:
         payload["messages"].insert(1, {"role": "system", "content": correction})
+    return payload
+
+
+async def _chunk_call(
+    client: httpx.AsyncClient,
+    sources: List[str],
+    masks: List[List[str]],
+    payload: dict,
+) -> Optional[List[str]]:
+    """POST one chunk; the restored, aligned translations, or None to retry."""
     try:
         # OLLAMA_URL is operator config (env/default localhost), NOT request
         # input -- not attacker-controllable, so this is not SSRF.
@@ -743,8 +425,40 @@ async def _raw_chunk(
             # Right count, wrong order: fall through to one-at-a-time.
     except (httpx.HTTPError, KeyError, ValueError, TypeError):
         # Transport/parse error or shape mismatch: fall through to the
-        # one-at-a-time retry below rather than failing the whole chunk.
+        # caller's one-at-a-time retry rather than failing the whole chunk.
         pass
+    return None
+
+
+async def _raw_chunk(
+    client: httpx.AsyncClient,
+    lang_code: str,
+    sources: List[str],
+    correction: Optional[str] = None,
+    mask: bool = True,
+) -> List[str]:
+    """One Ollama call for a chunk -> length-aligned translations.
+
+    Placeholders and markup are masked out before the call and restored after,
+    so the model never has to reproduce a tag.  On any failure or length
+    mismatch the items are retried one-at-a-time, and anything still failing
+    falls back to the English source, so the result is always complete and
+    aligned (never a crash mid-pass).  Placeholder integrity is enforced by
+    ``_ollama_translate_chunk`` on top of this.
+
+    ``mask=False`` sends the markup as written, for the strings whose markers
+    the model drops (see :func:`_unmasked_attempt`).
+    """
+    masked_sources: List[str] = []
+    masks: List[List[str]] = []
+    for src in sources:
+        masked, originals = _mask_markup(src) if mask else (src, [])
+        masked_sources.append(masked)
+        masks.append(originals)
+    payload = _chunk_payload(lang_code, sources, masked_sources, masks, correction)
+    restored = await _chunk_call(client, sources, masks, payload)
+    if restored is not None:
+        return restored
 
     # Length mismatch or error: retry one-at-a-time so a single bad string
     # can't poison the whole chunk.  If even that fails, keep the English.
@@ -787,6 +501,139 @@ async def _unmasked_attempt(
     return cand, reason
 
 
+def _why_bad(lang_code: str, require_change: bool, src: str, txt: str) -> Optional[str]:
+    """Why ``txt`` is not an acceptable translation of ``src``, or None.
+
+    The guards of :func:`_ollama_translate_chunk`, in the order they apply.
+    """
+    if _MASK_RE.search(txt):
+        # A mask marker survived restoration, so the model invented one
+        # (an index we never issued) or mangled its digits.  Unmasking
+        # leaves those literal, and _placeholders_ok would NOT catch it --
+        # ⟦9⟧ is not a placeholder -- so a stray marker would land in the
+        # locale file and render to users verbatim.
+        return "markers"
+    if not _placeholders_ok(src, txt):
+        return "placeholders"
+    if txt.count("`") > src.count("`"):
+        # Markdown code quotes the model added around a tag (`<code>x</code>`,
+        # seen 2026-11-06 once real tags were shown): every guard passes them
+        # and the page renders the backticks.
+        return "shape"
+    if not _language_ok(lang_code, txt):
+        return "language"
+    why = i18n_quality.problem(lang_code, src, txt) if i18n_quality else None
+    if why and why.startswith("untranslated English"):
+        # English left in the answer, whole or word by word ("Cliquer
+        # 'Ajouter Dépôt' to appliquer to tous compatible hôtes").  The
+        # script guard above cannot see it: it is the right alphabet.
+        return "english"
+    if why and not why.startswith("placeholders"):
+        # Not a translation at all: an "[English, translation]" PAIR (the
+        # model did this for 95 nl/ru values on 2026-10-10 and they were
+        # saved as Python list text), a pipeline marker, or an en/em
+        # dash.  Placeholders are judged by _placeholders_ok above.
+        return "shape"
+    if require_change and txt.strip() == src.strip():
+        # The caller filters its intentionally-English strings out before
+        # sending, so anything that arrives here MUST change.  Without this
+        # the language guard passes an all-Latin reply (it cannot tell a
+        # product name from the model giving up), the client writes the
+        # English, and the string is silently never translated.
+        return "untranslated"
+    return None
+
+
+async def _corrected(
+    client: httpx.AsyncClient,
+    lang_code: str,
+    src: str,
+    reason: str,
+    why_bad: Callable[[str, str], Optional[str]],
+) -> Tuple[str, Optional[str]]:
+    """Retry ``src`` alone with corrections: ``(text, reason)``.
+
+    Retry this one string alone, HERE on the GPU box.  Doing it here
+    rather than letting the caller re-POST is the whole point: the
+    client cannot tell "the model legitimately kept this as-is" from
+    "we gave up and returned the English", so it used to re-send over
+    the network and guess -- which looped forever on strings whose
+    correct answer IS the English.
+
+    The retry carries a CORRECTION naming the specific failure.  Sampling
+    is temperature 0, so an identical prompt returns an identical answer:
+    the old blind retry could not possibly succeed where the first call
+    failed, which is why markup-heavy docs strings sat at
+    "fallback:placeholders" run after run.
+    Up to MAX_CORRECTIONS attempts, each told what the LAST one got wrong.
+    A second pass is worth it because the failures change kind: fixing the
+    markup often exposes an untranslated reply, and vice versa.
+    """
+    cand: str = src
+    for _ in range(MAX_CORRECTIONS):
+        note = _correction_note(reason, src, lang_code)
+        retry = await _raw_chunk(client, lang_code, [src], correction=note)
+        cand = retry[0] if retry else src
+        reason = why_bad(src, cand)
+        if reason is None:
+            break
+    if reason in ("placeholders", "markers") and _PLACEHOLDER_RE.search(src):
+        cand, reason = await _unmasked_attempt(client, lang_code, src, why_bad)
+    return cand, reason
+
+
+async def _segmented(
+    client: httpx.AsyncClient,
+    lang_code: str,
+    src: str,
+    why_bad: Callable[[str, str], Optional[str]],
+) -> Optional[str]:
+    """Translate ``src`` sentence by sentence; the re-joined text, or None.
+
+    Last resort: a long paragraph the model cannot carry markers across in
+    one piece is usually fine in three-sentence bites.
+    """
+    segments, separators = _segments(src)
+    if len(segments) <= 1:
+        return None
+    translated = await _raw_chunk(client, lang_code, segments)
+    stitched = _rejoin(translated, separators)
+    # _raw_chunk falls back to English PER SEGMENT, so a paragraph can
+    # come back with one untranslated sentence embedded in it.  The
+    # stitched result would then differ from the English source, so
+    # neither the require_change check here nor the strict gate
+    # downstream would notice -- a silent half-translation.  Demand that
+    # every segment carrying letters actually moved.
+    stalled = [
+        seg
+        for seg, out in zip(segments, translated)
+        if _HAS_LETTER.search(seg) and out.strip() == seg.strip()
+    ]
+    if not stalled and why_bad(src, stitched) is None:
+        return stitched
+    return None
+
+
+async def _repair(
+    client: httpx.AsyncClient,
+    lang_code: str,
+    src: str,
+    reason: str,
+    why_bad: Callable[[str, str], Optional[str]],
+) -> Tuple[str, str]:
+    """``(text, status)`` for a string whose first translation was bad."""
+    cand, why = await _corrected(client, lang_code, src, reason, why_bad)
+    if why is None:
+        return cand, "ok"
+    stitched = await _segmented(client, lang_code, src, why_bad)
+    if stitched is not None:
+        # Plain "ok", NOT "ok:segmented": every client tests
+        # ``status == "ok"`` exactly, so a decorated success value would
+        # be read as a failure and this translation thrown away.
+        return stitched, "ok"
+    return src, f"fallback:{why}"
+
+
 async def _ollama_translate_chunk(
     client: httpx.AsyncClient,
     lang_code: str,
@@ -802,45 +649,7 @@ async def _ollama_translate_chunk(
     shipping a placeholder-corrupted string breaks interpolation at runtime,
     and shipping Korean text to Arabic users is worse than shipping English.
     """
-
-    def why_bad(src: str, txt: str) -> Optional[str]:
-        if _MASK_RE.search(txt):
-            # A mask marker survived restoration, so the model invented one
-            # (an index we never issued) or mangled its digits.  Unmasking
-            # leaves those literal, and _placeholders_ok would NOT catch it --
-            # ⟦9⟧ is not a placeholder -- so a stray marker would land in the
-            # locale file and render to users verbatim.
-            return "markers"
-        if not _placeholders_ok(src, txt):
-            return "placeholders"
-        if txt.count("`") > src.count("`"):
-            # Markdown code quotes the model added around a tag (`<code>x</code>`,
-            # seen 2026-11-06 once real tags were shown): every guard passes them
-            # and the page renders the backticks.
-            return "shape"
-        if not _language_ok(lang_code, txt):
-            return "language"
-        why = i18n_quality.problem(lang_code, src, txt) if i18n_quality else None
-        if why and why.startswith("untranslated English"):
-            # English left in the answer, whole or word by word ("Cliquer
-            # 'Ajouter Dépôt' to appliquer to tous compatible hôtes").  The
-            # script guard above cannot see it: it is the right alphabet.
-            return "english"
-        if why and not why.startswith("placeholders"):
-            # Not a translation at all: an "[English, translation]" PAIR (the
-            # model did this for 95 nl/ru values on 2026-10-10 and they were
-            # saved as Python list text), a pipeline marker, or an en/em
-            # dash.  Placeholders are judged by _placeholders_ok above.
-            return "shape"
-        if require_change and txt.strip() == src.strip():
-            # The caller filters its intentionally-English strings out before
-            # sending, so anything that arrives here MUST change.  Without this
-            # the language guard passes an all-Latin reply (it cannot tell a
-            # product name from the model giving up), the client writes the
-            # English, and the string is silently never translated.
-            return "untranslated"
-        return None
-
+    why_bad = functools.partial(_why_bad, lang_code, require_change)
     out = await _raw_chunk(client, lang_code, sources)
     repaired: List[Tuple[str, str]] = []
     for src, txt in zip(sources, out):
@@ -848,61 +657,7 @@ async def _ollama_translate_chunk(
         if reason is None:
             repaired.append((txt, "ok"))
             continue
-        # Retry this one string alone, HERE on the GPU box.  Doing it here
-        # rather than letting the caller re-POST is the whole point: the
-        # client cannot tell "the model legitimately kept this as-is" from
-        # "we gave up and returned the English", so it used to re-send over
-        # the network and guess -- which looped forever on strings whose
-        # correct answer IS the English.
-        #
-        # The retry carries a CORRECTION naming the specific failure.  Sampling
-        # is temperature 0, so an identical prompt returns an identical answer:
-        # the old blind retry could not possibly succeed where the first call
-        # failed, which is why markup-heavy docs strings sat at
-        # "fallback:placeholders" run after run.
-        # Up to MAX_CORRECTIONS attempts, each told what the LAST one got wrong.
-        # A second pass is worth it because the failures change kind: fixing the
-        # markup often exposes an untranslated reply, and vice versa.
-        cand = src
-        for _ in range(MAX_CORRECTIONS):
-            note = _correction_note(reason, src, lang_code)
-            retry = await _raw_chunk(client, lang_code, [src], correction=note)
-            cand = retry[0] if retry else src
-            reason = why_bad(src, cand)
-            if reason is None:
-                break
-        if reason in ("placeholders", "markers") and _PLACEHOLDER_RE.search(src):
-            cand, reason = await _unmasked_attempt(client, lang_code, src, why_bad)
-        if reason is None:
-            repaired.append((cand, "ok"))
-            continue
-
-        # Last resort: translate sentence by sentence and re-join.  A long
-        # paragraph the model cannot carry markers across in one piece is
-        # usually fine in three-sentence bites.
-        segments, separators = _segments(src)
-        if len(segments) > 1:
-            translated = await _raw_chunk(client, lang_code, segments)
-            stitched = _rejoin(translated, separators)
-            # _raw_chunk falls back to English PER SEGMENT, so a paragraph can
-            # come back with one untranslated sentence embedded in it.  The
-            # stitched result would then differ from the English source, so
-            # neither the require_change check here nor the strict gate
-            # downstream would notice -- a silent half-translation.  Demand that
-            # every segment carrying letters actually moved.
-            stalled = [
-                seg
-                for seg, out in zip(segments, translated)
-                if _HAS_LETTER.search(seg) and out.strip() == seg.strip()
-            ]
-            if not stalled and why_bad(src, stitched) is None:
-                # Plain "ok", NOT "ok:segmented": every client tests
-                # ``status == "ok"`` exactly, so a decorated success value would
-                # be read as a failure and this translation thrown away.
-                repaired.append((stitched, "ok"))
-                continue
-
-        repaired.append((src, f"fallback:{reason}"))
+        repaired.append(await _repair(client, lang_code, src, reason, why_bad))
     return repaired
 
 
@@ -1114,11 +869,13 @@ app.include_router(
 )
 
 
+# nosemgrep: sysmanage-route-without-auth -- dev tool on the translation box, never shipped
 @app.get("/languages")
 async def languages() -> dict:
     return {"languages": LANGUAGES, "count": len(LANGUAGES)}
 
 
+# nosemgrep: sysmanage-route-without-auth -- dev tool on the translation box, never shipped
 @app.get("/health")
 async def health() -> dict:
     ollama_ok = False
@@ -1155,6 +912,7 @@ async def health() -> dict:
     }
 
 
+# nosemgrep: sysmanage-route-without-auth -- dev tool on the translation box, never shipped
 @app.post("/translate")
 async def translate(req: TranslateRequest) -> dict:
     targets = _resolve_targets(req.targets)
@@ -1162,6 +920,7 @@ async def translate(req: TranslateRequest) -> dict:
     return {"source": req.text, "translations": rows[0], "status": statuses[0]}
 
 
+# nosemgrep: sysmanage-route-without-auth -- dev tool on the translation box, never shipped
 @app.post("/translate/batch")
 async def translate_batch(req: BatchTranslateRequest) -> dict:
     if not req.texts:

@@ -45,6 +45,10 @@ vi.mock("../../Services/api", () => ({
 import api from "../../Services/api";
 import FederationRoleCard from "../../Components/FederationRoleCard";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const m = (fn: unknown) => fn as unknown as ReturnType<typeof vi.fn>;
 
 function primeGet(role: string, peers: unknown[] = []) {
@@ -188,4 +192,17 @@ test("an unlicensed enroll says so instead of rendering the gate's object", asyn
   expect(
     await screen.findByText("Federation requires an Enterprise license."),
   ).toBeTruthy();
+});
+
+test("without Manage Server Settings there is no save, import or remove", async () => {
+  role.held = false;
+  try {
+    primeGet("site");
+    render(<FederationRoleCard />);
+    expect(await screen.findByTestId("federation-copy-key")).toBeTruthy();
+    expect(screen.queryByTestId("federation-role-save")).toBeNull();
+    expect(screen.queryByTestId("federation-peer-import")).toBeNull();
+  } finally {
+    role.held = true;
+  }
 });

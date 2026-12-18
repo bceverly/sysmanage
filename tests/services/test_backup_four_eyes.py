@@ -171,7 +171,7 @@ async def test_an_old_request_expires(session, sent, ops_engine, setting):
     )
     session.commit()
     assert await _status(lambda: eyes_api.approve_restore(rid, session, BOB)) == 409
-    listed = eyes_api.get_four_eyes(session)["requests"]
+    listed = eyes_api.get_four_eyes(session, ALICE)["requests"]
     assert listed[0]["status"] == "expired"
     assert session.get(models.BackupRestoreRequest, uuid.UUID(rid)).status == "expired"
 
@@ -179,7 +179,7 @@ async def test_an_old_request_expires(session, sent, ops_engine, setting):
 @pytest.mark.asyncio
 async def test_the_setting_needs_the_role_and_the_engine(session, monkeypatch, setting):
     monkeypatch.setattr(four_eyes, "engine", lambda: None)
-    assert await _status(lambda: eyes_api.get_four_eyes(session)) == 402
+    assert await _status(lambda: eyes_api.get_four_eyes(session, ALICE)) == 402
     assert (
         await _status(
             lambda: eyes_api.put_four_eyes(

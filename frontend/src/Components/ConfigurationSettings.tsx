@@ -25,6 +25,8 @@ import {
   ServerSetting,
   serverSettingsService,
 } from "../Services/serverSettings";
+import { SecurityRoles } from "../Services/permissions";
+import { usePermission } from "../Services/usePermission";
 import SendTestEmailButton from "./SendTestEmailButton";
 
 // Human-friendly labels + group order. Defaults double as the English copy
@@ -136,6 +138,8 @@ const ConfigurationSettings: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedOpen, setSavedOpen] = useState(false);
+  // Saving and the test email need Manage Server Settings (the server checks).
+  const canManage = usePermission(SecurityRoles.MANAGE_SERVER_SETTINGS);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -316,7 +320,7 @@ const ConfigurationSettings: React.FC = () => {
                   );
                 })}
               </Box>
-              {group === "email" && (
+              {group === "email" && canManage && (
                 <Box sx={{ mt: 2 }}>
                   <SendTestEmailButton />
                 </Box>
@@ -326,17 +330,19 @@ const ConfigurationSettings: React.FC = () => {
         );
       })}
 
-      <Box sx={{ mt: 2 }}>
-        <Button
-          variant="contained"
-          startIcon={saving ? <CircularProgress size={18} /> : <SaveIcon />}
-          onClick={handleSave}
-          disabled={saving}
-          sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
-        >
-          {t("configuration.save", "Save")}
-        </Button>
-      </Box>
+      {canManage && (
+        <Box sx={{ mt: 2 }}>
+          <Button
+            variant="contained"
+            startIcon={saving ? <CircularProgress size={18} /> : <SaveIcon />}
+            onClick={handleSave}
+            disabled={saving}
+            sx={{ whiteSpace: "nowrap", flexShrink: 0 }}
+          >
+            {t("configuration.save", "Save")}
+          </Button>
+        </Box>
+      )}
 
       <Snackbar
         open={savedOpen}

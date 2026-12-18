@@ -130,6 +130,7 @@ from backend.api import (
     backups_tag_policies,
     backups_equip,
     package_manager_repair,
+    host_bulk_operations,
     backups_retention,
     backups_readiness,
     backups_four_eyes,
@@ -523,6 +524,8 @@ def register_routes(app: FastAPI):
     _include_versioned(app, backups_tag_policies.router, tags=["backups"])
     _include_versioned(app, backups_equip.router, tags=["backups"])
     _include_versioned(app, package_manager_repair.router, tags=["hosts"])
+    # One request for the hosts grid's bulk actions (28.5 four-eyes).
+    _include_versioned(app, host_bulk_operations.router, tags=["hosts"])
     _include_versioned(app, backups_retention.router, tags=["backups"])
     _include_versioned(app, backups_readiness.router, tags=["backups"])  # 27.1
     _include_versioned(app, backups_four_eyes.router, tags=["backups"])  # 27.2
@@ -905,6 +908,7 @@ def register_app_routes(app: FastAPI):
     """
     logger.debug("=== REGISTERING APPLICATION ROUTES ===")
 
+    # nosemgrep: sysmanage-route-without-auth -- static greeting, no data
     @app.get("/")
     def root():
         """
@@ -916,6 +920,7 @@ def register_app_routes(app: FastAPI):
 
     logger.debug("Root route (/) registered")
 
+    # nosemgrep: sysmanage-route-without-auth -- liveness probe, no data
     @app.get("/api/health")
     @app.head("/api/health")
     async def health_check():  # loop-safe: touches nothing; must not wait for a worker thread
@@ -935,6 +940,7 @@ def register_app_routes(app: FastAPI):
         """
         return {"status": "healthy"}
 
+    # nosemgrep: sysmanage-route-without-auth -- readiness probe, up/down only
     @app.get("/api/health/db")
     @app.head("/api/health/db")
     async def health_check_db():

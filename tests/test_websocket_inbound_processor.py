@@ -315,7 +315,10 @@ class TestProcessValidatedMessage:
 
             mock_queue.mark_failed.assert_called_once()
             call_args = mock_queue.mark_failed.call_args
-            assert "Deserialization error" in call_args[1]["error_message"]
+            assert (
+                call_args[1]["error_message"]
+                == "processing failed; the server log has the details"
+            )
 
     @pytest.mark.asyncio
     async def test_creates_mock_connection(self):
@@ -496,7 +499,10 @@ class TestProcessSystemInfoMessage:
 
             mock_queue.mark_failed.assert_called_once()
             call_args = mock_queue.mark_failed.call_args
-            assert "Handler error" in call_args[1]["error_message"]
+            assert (
+                call_args[1]["error_message"]
+                == "processing failed; the server log has the details"
+            )
 
     @pytest.mark.asyncio
     async def test_handles_empty_connection_info(self):

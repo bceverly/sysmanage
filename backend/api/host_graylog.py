@@ -13,10 +13,12 @@ from typing import Dict
 from fastapi import APIRouter, Body, Depends, HTTPException
 
 from backend.api.host_utils import validate_host_approval_status
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
+from backend.security.roles import SecurityRoles
 from backend.services import os_family
 from backend.services.observability_shim import try_engine_graylog_attach
 from backend.services.observability_support import (
@@ -172,7 +174,13 @@ def _graylog_mechanisms(host):
     return None
 
 
-@router.post("/host/{host_id}/attach_to_graylog", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/host/{host_id}/attach_to_graylog",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.CONNECT_HOST_TO_GRAYLOG),
+    ],
+)
 def attach_host_to_graylog(
     host_id: str,
     request: Dict = Body(...),

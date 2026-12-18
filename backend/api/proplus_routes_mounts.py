@@ -616,14 +616,27 @@ def _make_observability_audit_log_fn():
         Result,
     )
 
+    # Deploys are "execute" on hosts.  Custom metrics are the engine's only
+    # create/update/delete, and a custom metric is a script that runs on
+    # hosts, so those are SCRIPT entries with their real verb; all of them
+    # used to be recorded as EXECUTE/HOST (28.2).
+    _ACTION_MAP = {
+        "create": (ActionType.CREATE, EntityType.SCRIPT),
+        "update": (ActionType.UPDATE, EntityType.SCRIPT),
+        "delete": (ActionType.DELETE, EntityType.SCRIPT),
+    }
+
     def _log(action, entity_id, entity_name, description, current_user):
+        action_type, entity_type = _ACTION_MAP.get(
+            action, (ActionType.EXECUTE, EntityType.HOST)
+        )
         session_local = get_session_local()
         with session_local() as session:
             try:
                 AuditService.log(
                     db=session,
-                    action_type=ActionType.EXECUTE,
-                    entity_type=EntityType.HOST,
+                    action_type=action_type,
+                    entity_type=entity_type,
                     description=description,
                     result=Result.SUCCESS,
                     username=current_user,

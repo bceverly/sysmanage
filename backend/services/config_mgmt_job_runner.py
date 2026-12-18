@@ -102,6 +102,7 @@ def create_job(
     profile,
     inventory,
     requested_by: Optional[str],
+    hosts=None,
 ) -> models.ConfigJob:
     """Build a job and one pending target per selected host.
 
@@ -113,10 +114,13 @@ def create_job(
 
     ``host_fqdn`` is copied onto every target because the host may be
     decommissioned before anybody reads the job.
+
+    ``hosts``: the hosts already resolved (a launch counts them for four-eyes
+    first, 28.5, and must create the job it counted).
     """
     return create_job_for_hosts(
         db_session,
-        fleet.resolve_hosts(db_session, inventory),
+        fleet.resolve_hosts(db_session, inventory) if hosts is None else hosts,
         profile,
         inventory_name=inventory.name,
         template=template,

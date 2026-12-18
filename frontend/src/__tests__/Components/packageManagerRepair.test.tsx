@@ -65,4 +65,14 @@ describe('Package manager needs repair', () => {
     bar({ canRepairPackageManager: false, hasRepairSelection: true, onRepairPackageManager: vi.fn() });
     expect(screen.queryByRole('button', { name: /Repair Package Manager/ })).toBeNull();
   });
+
+  it('offers Broadcast Refresh only with the Send Broadcast role', () => {
+    const { unmount } = bar({ canBroadcast: true });
+    fireEvent.click(screen.getByRole('button', { name: /More/ }));
+    expect(screen.getByText('Broadcast Refresh')).toBeInTheDocument();
+    unmount();
+    bar({ canBroadcast: false });
+    fireEvent.click(screen.getByRole('button', { name: /More/ }));
+    expect(screen.queryByText('Broadcast Refresh')).toBeNull();
+  });
 });

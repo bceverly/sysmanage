@@ -15,11 +15,13 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from backend.api.error_constants import error_host_not_found
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
-from backend.services import reboot_safety
+from backend.security.roles import SecurityRoles
+from backend.services import fleet_four_eyes, reboot_safety
+from backend.services.dispatch_audit import audit_sent
 from backend.websocket.connection_manager import connection_manager
 from backend.websocket.messages import CommandMessage, CommandType, MessageType
 from backend.websocket.queue_enums import QueueDirection
@@ -72,23 +74,67 @@ class BroadcastRequest(BaseModel):
 # Fleet status and information endpoints
 
 
+def _require_role(current_user, role: SecurityRoles, denied: str) -> None:
+    """Refuse a caller without ``role``.  These routes queue commands that
+    act on hosts -- a generic command can be ``execute_shell`` -- so a login
+    alone is not enough (ROADMAP 28.1 / 28.5: they checked no role)."""
+    if not current_user.has_role(role):
+        raise HTTPException(status_code=403, detail=denied)
+
+
+def _audit_one(db: Session, current_user, host, description: str, details) -> None:
+    """Audit a command queued for one host (28.2: these wrote no entry)."""
+    audit_sent(
+        db,
+        current_user,
+        description,
+        entity_id=str(host.id),
+        entity_name=host.fqdn,
+        details=details,
+    )
+
+
+def _tenant_agents(db: Session) -> list:
+    """Connected agents that are the active tenant's hosts."""
+    mine = _tenant_hostnames(db)
+    return [
+        a for a in connection_manager.get_active_agents() if a.get("hostname") in mine
+    ]
+
+
+def _tenant_hostnames(db: Session) -> set:
+    """The FQDNs of the active tenant's hosts.  The connection manager holds
+    every agent this process serves, whichever tenant it belongs to."""
+    return {row[0] for row in db.query(models.Host.fqdn).all()}
+
+
 @router.get("/fleet/status")
-def get_fleet_status(_dependencies=Depends(JWTBearer())):
-    """Get status of all connected agents."""
-    agents = connection_manager.get_active_agents()
+def get_fleet_status(
+    db: Session = Depends(get_tenant_db), _dependencies=Depends(JWTBearer())
+):
+    """Get status of the active tenant's connected agents."""
+    agents = _tenant_agents(db)
     return {"total_agents": len(agents), "agents": agents}
 
 
 @router.get("/fleet/agents")
-def list_agents(_dependencies=Depends(JWTBearer())):
-    """List all connected agents with their details."""
-    return connection_manager.get_active_agents()
+def list_agents(
+    db: Session = Depends(get_tenant_db), _dependencies=Depends(JWTBearer())
+):
+    """List the active tenant's connected agents with their details."""
+    return _tenant_agents(db)
 
 
 @router.get("/fleet/agent/{hostname}")
-def get_agent(hostname: str, _dependencies=Depends(JWTBearer())):
-    """Get details of a specific agent by hostname."""
+def get_agent(
+    hostname: str,
+    db: Session = Depends(get_tenant_db),
+    _dependencies=Depends(JWTBearer()),
+):
+    """Get details of one of the active tenant's agents by hostname."""
     agent = connection_manager.get_agent_by_hostname(hostname)
+    if agent and hostname not in _tenant_hostnames(db):
+        agent = None  # another tenant's host: as if it were not connected
     if not agent:
         raise HTTPException(
             status_code=404, detail=_("Agent with hostname %s not found") % hostname
@@ -105,8 +151,14 @@ def send_command_to_agent(
     command: CommandRequest,
     db: Session = Depends(get_tenant_db),
     _dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Send a command to a specific agent by hostname."""
+    _require_role(
+        current_user,
+        SecurityRoles.RUN_SCRIPT,
+        _("Permission denied: RUN_SCRIPT role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -126,6 +178,17 @@ def send_command_to_agent(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent command {command.command_type.value} to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": command.command_type.value,
+            "parameter_names": sorted(command.parameters),
+        },
+    )
 
     return {
         "status": "sent",
@@ -142,8 +205,14 @@ def execute_shell_command(
     shell_request: ShellCommandRequest,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Execute a shell command on a specific agent."""
+    _require_role(
+        current_user,
+        SecurityRoles.RUN_SCRIPT,
+        _("Permission denied: RUN_SCRIPT role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -167,6 +236,17 @@ def execute_shell_command(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent a shell command to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.EXECUTE_SHELL.value,
+            "command": shell_request.command[:200],
+        },
+    )
 
     return {
         "status": "sent",
@@ -182,8 +262,14 @@ def install_package(
     package_request: PackageRequest,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Install a package on a specific agent."""
+    _require_role(
+        current_user,
+        SecurityRoles.ADD_PACKAGE,
+        _("Permission denied: ADD_PACKAGE role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -207,6 +293,19 @@ def install_package(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent package install of {package_request.package_name} "
+        f"to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.INSTALL_PACKAGE.value,
+            "package_name": package_request.package_name,
+            "version": package_request.version,
+        },
+    )
 
     return {
         "status": "sent",
@@ -224,8 +323,14 @@ def restart_service(
     service_request: ServiceRequest,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Restart a service on a specific agent."""
+    _require_role(
+        current_user,
+        SecurityRoles.RESTART_HOST_SERVICE,
+        _("Permission denied: RESTART_HOST_SERVICE role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -246,6 +351,18 @@ def restart_service(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent restart of service {service_request.service_name} "
+        f"to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.RESTART_SERVICE.value,
+            "service_name": service_request.service_name,
+        },
+    )
 
     return {
         "status": "sent",
@@ -262,8 +379,14 @@ def update_system(
     hostname: str,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Trigger system updates on a specific agent."""
+    _require_role(
+        current_user,
+        SecurityRoles.APPLY_SOFTWARE_UPDATE,
+        _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -282,6 +405,16 @@ def update_system(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent system update to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.UPDATE_SYSTEM.value,
+        },
+    )
 
     return {
         "status": "sent",
@@ -297,8 +430,14 @@ def reboot_system(
     hostname: str,
     db: Session = Depends(get_tenant_db),
     dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Reboot a specific agent system."""
+    _require_role(
+        current_user,
+        SecurityRoles.REBOOT_HOST,
+        _("Permission denied: REBOOT_HOST role required"),
+    )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
     if not host:
@@ -318,6 +457,16 @@ def reboot_system(
     )
     # Commit the session to persist the queued message
     db.commit()
+    _audit_one(
+        db,
+        current_user,
+        host,
+        f"Sent reboot to host {host.fqdn}",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.REBOOT_SYSTEM.value,
+        },
+    )
 
     return {
         "status": "sent",
@@ -367,26 +516,19 @@ def broadcast_command(
     command: CommandRequest,
     db: Session = Depends(get_tenant_db),
     _dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Broadcast a command to every active host (queued; offline hosts
-    receive it on reconnect)."""
-    cmd_message = CommandMessage(
-        command.command_type, command.parameters, command.timeout
+    receive it on reconnect).  Held for a second approver when four-eyes
+    asks for it (28.5)."""
+    _require_role(
+        current_user,
+        SecurityRoles.RUN_SCRIPT,
+        _("Permission denied: RUN_SCRIPT role required"),
     )
-    host_ids = [
-        row[0]
-        for row in db.query(models.Host.id).filter(models.Host.active.is_(True)).all()
-    ]
-    sent_count = _enqueue_command_for_hosts(db, host_ids, cmd_message.to_dict())
-
-    return {
-        "status": "broadcast",
-        "command_id": cmd_message.message_id,
-        "sent_to": sent_count,
-        "message": _("Command {command_type} broadcast to {sent_count} agents").format(
-            command_type=command.command_type, sent_count=sent_count
-        ),
-    }
+    return _hold_or_send_command(
+        db, current_user, _command_request(command, _active_host_ids(db), None)
+    )
 
 
 @router.post("/fleet/broadcast/shell")
@@ -394,31 +536,30 @@ def broadcast_shell_command(
     shell_request: ShellCommandRequest,
     db: Session = Depends(get_tenant_db),
     _dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
-    """Broadcast a shell command to every active host (queued)."""
-    parameters = {
+    """Broadcast a shell command to every active host (queued).  Held for
+    a second approver when four-eyes asks for it (28.5)."""
+    _require_role(
+        current_user,
+        SecurityRoles.RUN_SCRIPT,
+        _("Permission denied: RUN_SCRIPT role required"),
+    )
+    request = {
         "command": shell_request.command,
         "working_directory": shell_request.working_directory,
+        "timeout": shell_request.timeout,
+        "host_ids": _active_host_ids(db),
     }
-
-    cmd_message = CommandMessage(
-        CommandType.EXECUTE_SHELL, parameters, shell_request.timeout
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.FLEET_SHELL,
+        host_ids=request["host_ids"],
+        request=request,
+        name=shell_request.command[:200],
     )
-    host_ids = [
-        row[0]
-        for row in db.query(models.Host.id).filter(models.Host.active.is_(True)).all()
-    ]
-    sent_count = _enqueue_command_for_hosts(db, host_ids, cmd_message.to_dict())
-
-    return {
-        "status": "broadcast",
-        "command_id": cmd_message.message_id,
-        "command": shell_request.command,
-        "sent_to": sent_count,
-        "message": _("Shell command broadcast to {sent_count} agents").format(
-            sent_count=sent_count
-        ),
-    }
+    return held or _perform_shell(db, current_user, request)
 
 
 @router.post("/fleet/platform/{platform}/command")
@@ -427,24 +568,115 @@ def send_command_to_platform(
     command: CommandRequest,
     db: Session = Depends(get_tenant_db),
     _dependencies=Depends(JWTBearer()),
+    current_user=Depends(require_authenticated_user),
 ):
     """Queue a command for every active host on a specific platform
     (e.g., 'Linux', 'Darwin', 'Windows')."""
-    cmd_message = CommandMessage(
-        command.command_type, command.parameters, command.timeout
+    _require_role(
+        current_user,
+        SecurityRoles.RUN_SCRIPT,
+        _("Permission denied: RUN_SCRIPT role required"),
     )
-    host_ids = [
-        row[0]
-        for row in db.query(models.Host.id)
-        .filter(models.Host.active.is_(True), models.Host.platform == platform)
-        .all()
-    ]
+    host_ids = _active_host_ids(db, platform)
     if not host_ids:
         raise HTTPException(
             status_code=404, detail=_("No agents found for platform %s") % platform
         )
-    sent_count = _enqueue_command_for_hosts(db, host_ids, cmd_message.to_dict())
+    return _hold_or_send_command(
+        db, current_user, _command_request(command, host_ids, platform)
+    )
 
+
+# --- four-eyes for fleet-wide commands (28.5) --------------------------------
+# A fan-out is resolved to its host list when it is asked for; a held one is
+# stored as that list, and approving it sends exactly that command to exactly
+# those hosts (any since deleted are skipped).
+
+
+def _active_host_ids(db: Session, platform: Optional[str] = None) -> list:
+    query = db.query(models.Host.id).filter(models.Host.active.is_(True))
+    if platform is not None:
+        query = query.filter(models.Host.platform == platform)
+    return [str(row[0]) for row in query.all()]
+
+
+def _still_here(db: Session, host_ids: list) -> list:
+    """Those of ``host_ids`` that still exist (a host may be deleted while
+    its command waits for approval)."""
+    if not host_ids:
+        return []
+    have = {
+        str(row[0])
+        for row in db.query(models.Host.id).filter(models.Host.id.in_(host_ids)).all()
+    }
+    return [host_id for host_id in host_ids if host_id in have]
+
+
+def _command_request(command: CommandRequest, host_ids: list, platform) -> dict:
+    return {
+        "command_type": CommandType(command.command_type).value,
+        "parameters": command.parameters,
+        "timeout": command.timeout,
+        "platform": platform,
+        "host_ids": host_ids,
+    }
+
+
+def _hold_or_send_command(db: Session, current_user, request: dict) -> dict:
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.FLEET_COMMAND,
+        host_ids=request["host_ids"],
+        request=request,
+        name=request["command_type"],
+    )
+    return held or _perform_command(db, current_user, request)
+
+
+def _audit_many(db: Session, current_user, description: str, details) -> None:
+    """Audit a command queued for many hosts: unheld, or performed once
+    approved (28.2: an unheld fan-out wrote no entry)."""
+    audit_sent(
+        db,
+        current_user,
+        description,
+        entity_name=f"{details.get('sent_to')} hosts",
+        details=details,
+    )
+
+
+def _perform_command(db: Session, current_user, request: dict) -> dict:
+    """Send the command ``request`` names to the hosts it names."""
+    command_type = CommandType(request["command_type"])
+    cmd_message = CommandMessage(
+        command_type, request["parameters"], request["timeout"]
+    )
+    sent_count = _enqueue_command_for_hosts(
+        db, _still_here(db, request["host_ids"]), cmd_message.to_dict()
+    )
+    platform = request.get("platform")
+    _audit_many(
+        db,
+        current_user,
+        f"Sent command {command_type.value} to {sent_count} hosts",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": command_type.value,
+            "parameter_names": sorted(request["parameters"] or {}),
+            "platform": platform,
+            "sent_to": sent_count,
+        },
+    )
+    if platform is None:
+        return {
+            "status": "broadcast",
+            "command_id": cmd_message.message_id,
+            "sent_to": sent_count,
+            "message": _(
+                "Command {command_type} broadcast to {sent_count} agents"
+            ).format(command_type=command_type, sent_count=sent_count),
+        }
     return {
         "status": "sent",
         "command_id": cmd_message.message_id,
@@ -452,7 +684,57 @@ def send_command_to_platform(
         "sent_to": sent_count,
         "message": _(
             "Command {command_type} sent to {sent_count} {platform} agents"
-        ).format(
-            command_type=command.command_type, sent_count=sent_count, platform=platform
+        ).format(command_type=command_type, sent_count=sent_count, platform=platform),
+    }
+
+
+def _perform_shell(db: Session, current_user, request: dict) -> dict:
+    """Send the shell command ``request`` names to the hosts it names."""
+    parameters = {
+        "command": request["command"],
+        "working_directory": request["working_directory"],
+    }
+    cmd_message = CommandMessage(
+        CommandType.EXECUTE_SHELL, parameters, request["timeout"]
+    )
+    sent_count = _enqueue_command_for_hosts(
+        db, _still_here(db, request["host_ids"]), cmd_message.to_dict()
+    )
+    _audit_many(
+        db,
+        current_user,
+        f"Sent a shell command to {sent_count} hosts",
+        {
+            "command_id": cmd_message.message_id,
+            "command_type": CommandType.EXECUTE_SHELL.value,
+            "command": request["command"][:200],
+            "sent_to": sent_count,
+        },
+    )
+    return {
+        "status": "broadcast",
+        "command_id": cmd_message.message_id,
+        "command": request["command"],
+        "sent_to": sent_count,
+        "message": _("Shell command broadcast to {sent_count} agents").format(
+            sent_count=sent_count
         ),
     }
+
+
+def _run_script_denied() -> str:
+    return _("Permission denied: RUN_SCRIPT role required")
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.FLEET_COMMAND,
+    role=SecurityRoles.RUN_SCRIPT,
+    denied=_run_script_denied,
+    perform=_perform_command,
+)
+fleet_four_eyes.register(
+    fleet_four_eyes.FLEET_SHELL,
+    role=SecurityRoles.RUN_SCRIPT,
+    denied=_run_script_denied,
+    perform=_perform_shell,
+)

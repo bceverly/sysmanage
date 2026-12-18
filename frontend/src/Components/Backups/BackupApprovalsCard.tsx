@@ -3,10 +3,11 @@
 // See the LICENSE file in the project root for the full terms.
 
 /**
- * Four-eyes restore approval (ROADMAP 27.2, Enterprise backup_ops_engine):
- * the setting (off by default) and the restores waiting for a second person
- * with the restore role.  The requester can withdraw their own request but
- * never approve it.  Shown only where the engine is licensed.
+ * Four-eyes approval (ROADMAP 27.2, Enterprise backup_ops_engine): the
+ * settings (off by default) and the requests waiting for a second person --
+ * restores, with the restore role, and fleet-wide commands (28.5), with the
+ * role the command itself needs.  The requester can withdraw their own
+ * request but never approve it.  Shown only where the engine is licensed.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -28,8 +29,10 @@ import Typography from '@mui/material/Typography';
 
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
 import {
-  FourEyes, RestoreRequest, approveRestore, getFourEyes, rejectRestore, setFourEyes, withdrawRestore,
+  FourEyes, RestoreRequest, approveRestore, getFourEyes, rejectRestore, setFleetFourEyes, setFourEyes,
+  withdrawRestore,
 } from '../../Services/backupFourEyes';
+import FleetFourEyesSetting, { fleetWhat } from './FleetFourEyesSetting';
 import { apiDetail, formatTime } from './backupLabels';
 import AttentionCard from './AttentionCard';
 import { useFirstLoad } from './backupAttention';
@@ -78,10 +81,12 @@ const BackupApprovalsCard: React.FC<{
   };
 
   if (!licensed || !data) return null;
-  const shown = data.requests.filter((r) => r.status === 'pending' || data.enabled);
+  const shown = data.requests.filter((r) => r.status === 'pending' || data.enabled
+    || (r.fleet && data.fleet?.enabled));
   // What a request restores: a fleet job's name, host count and paths, or one
   // host's paths and snapshot.
   const whatText = (r: RestoreRequest): string => {
+    if (r.fleet) return fleetWhat(t, r);
     const where = r.target as { name?: string; fqdn?: string; mac?: string; source_action?: string } | null | undefined;
     let then = '';
     if (where?.source_action === 'wipe') {
@@ -117,9 +122,16 @@ const BackupApprovalsCard: React.FC<{
   };
   // A removal names the gone host it removes, not the storage host it runs on.
   const hostCell = (r: RestoreRequest): string | null => {
+    if (r.fleet) return t('backups.approvals.fleetHosts', '{{count}} hosts', { count: r.hosts ?? 0 });
     if (r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild') return t('backups.approvals.fleet', 'Fleet restore');
     if (r.kind === 'gone_remove') return (r.target as { fqdn?: string } | null | undefined)?.fqdn ?? r.fqdn;
     return r.fqdn;
+  };
+  const approveLabel = (request: RestoreRequest): string => {
+    if (request.fleet) return t('backups.approvals.approveSend', 'Approve and send');
+    return request.kind === 'gone_remove'
+      ? t('backups.approvals.approveRemove', 'Approve and remove')
+      : t('backups.approvals.approve', 'Approve and restore');
   };
   const decide = (request: RestoreRequest) => {
     if (request.status !== 'pending') return null;
@@ -131,16 +143,16 @@ const BackupApprovalsCard: React.FC<{
         </Button>
       );
     }
-    // A removal is approved by a backup manager; everything else by a restorer.
-    if (!(request.kind === 'gone_remove' ? canManage : canRestore)) return null;
+    // A removal is approved by a backup manager, a fleet-wide command by
+    // someone with its own role; everything else by a restorer.
+    if (request.fleet ? !request.can_approve
+      : !(request.kind === 'gone_remove' ? canManage : canRestore)) return null;
     return (
       <Stack direction="row" spacing={1}>
         <Button size="small" variant="contained" color="warning"
           onClick={() => act(() => approveRestore(request.id),
             t('backups.approvals.approveFailed', 'The restore could not be approved.'))}>
-          {request.kind === 'gone_remove'
-            ? t('backups.approvals.approveRemove', 'Approve and remove')
-            : t('backups.approvals.approve', 'Approve and restore')}
+          {approveLabel(request)}
         </Button>
         <Button size="small" onClick={() => act(() => rejectRestore(request.id, null),
           t('backups.approvals.rejectFailed', 'The request could not be rejected.'))}>
@@ -193,7 +205,7 @@ const BackupApprovalsCard: React.FC<{
 
   return (
     <div data-testid="backup-approvals">
-      <AttentionCard id="approvals" title={t('backups.approvals.title', 'Restores awaiting approval')}
+      <AttentionCard id="approvals" title={t('backups.approvals.titleRequests', 'Requests awaiting approval')}
         summary={summary} flag={{ count: pending.length, severity: 'warning' }}
         attention={(
           <>
@@ -209,6 +221,18 @@ const BackupApprovalsCard: React.FC<{
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
           {t('backups.approvals.help', 'A request no one approves within {{hours}} hours expires. Restores into staging and previews never wait.', { hours: data.ttl_hours })}
         </Typography>
+        {data.fleet && (
+          <FleetFourEyesSetting fleet={data.fleet}
+            onSave={(on, hosts) => act(() => setFleetFourEyes(on, hosts),
+              t('backups.approvals.settingFailed', 'The setting could not be saved.'))} />
+        )}
+        {data.fleet && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+            {data.fleet.enabled
+              ? t('backups.approvals.fleetSummaryOn', 'A command aimed at more than {{count}} hosts at once waits for a second person with the role the command needs. One host is never held.', { count: data.fleet.hosts })
+              : t('backups.approvals.fleetSummaryOff', 'Commands aimed at many hosts at once do not need a second approver.')}
+          </Typography>
+        )}
         {decided.length > 0 && table(decided)}
       </AttentionCard>
     </div>

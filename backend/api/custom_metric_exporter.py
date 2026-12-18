@@ -242,6 +242,9 @@ def _render_exposition() -> str:
     return "\n".join(out) + "\n"
 
 
+# Prometheus scrape at /metrics/custom-metrics: every installer's nginx forwards
+# only /api/ and /ws to the loopback-bound app, so only the host can reach it.
+# nosemgrep: sysmanage-route-without-auth -- scrape path; nginx never forwards it
 @router.get("/metrics/custom-metrics")
 def custom_metrics_exposition() -> Response:
     """Prometheus text-exposition of the latest ok custom-metric values.

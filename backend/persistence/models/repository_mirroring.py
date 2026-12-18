@@ -44,6 +44,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 
+from backend.i18n import stored_message
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
 
@@ -181,7 +182,7 @@ class MirrorRepository(Base):
                 self.last_sync_at.isoformat() if self.last_sync_at else None
             ),
             "last_sync_status": self.last_sync_status,
-            "last_sync_error": self.last_sync_error,
+            "last_sync_error": stored_message(self.last_sync_error),
             "last_sync_message_id": self.last_sync_message_id,
             "consecutive_sync_failures": self.consecutive_sync_failures or 0,
             "next_sync_at": (
@@ -191,23 +192,23 @@ class MirrorRepository(Base):
                 self.last_snapshot_at.isoformat() if self.last_snapshot_at else None
             ),
             "last_snapshot_status": self.last_snapshot_status,
-            "last_snapshot_error": self.last_snapshot_error,
+            "last_snapshot_error": stored_message(self.last_snapshot_error),
             "last_snapshot_message_id": self.last_snapshot_message_id,
             "last_restore_at": (
                 self.last_restore_at.isoformat() if self.last_restore_at else None
             ),
             "last_restore_status": self.last_restore_status,
-            "last_restore_error": self.last_restore_error,
+            "last_restore_error": stored_message(self.last_restore_error),
             "last_restore_message_id": self.last_restore_message_id,
             "last_integrity_at": (
                 self.last_integrity_at.isoformat() if self.last_integrity_at else None
             ),
             "last_integrity_status": self.last_integrity_status,
-            "last_integrity_error": self.last_integrity_error,
+            "last_integrity_error": stored_message(self.last_integrity_error),
             "last_integrity_message_id": self.last_integrity_message_id,
             "last_gc_at": (self.last_gc_at.isoformat() if self.last_gc_at else None),
             "last_gc_status": self.last_gc_status,
-            "last_gc_error": self.last_gc_error,
+            "last_gc_error": stored_message(self.last_gc_error),
             "last_gc_message_id": self.last_gc_message_id,
         }
 
@@ -591,13 +592,13 @@ class MirrorSetupStatus(Base):
                 self.last_check_at.isoformat() if self.last_check_at else None
             ),
             "last_check_message_id": self.last_check_message_id,
-            "last_check_error": self.last_check_error,
+            "last_check_error": stored_message(self.last_check_error),
             "install_status": self.install_status,
             "last_install_at": (
                 self.last_install_at.isoformat() if self.last_install_at else None
             ),
             "last_install_message_id": self.last_install_message_id,
-            "last_install_error": self.last_install_error,
+            "last_install_error": stored_message(self.last_install_error),
             "ready_apt": self.is_ready_for("apt"),
             "ready_dnf": self.is_ready_for("dnf"),
             "ready_zypper": self.is_ready_for("zypper"),

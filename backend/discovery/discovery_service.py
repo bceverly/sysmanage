@@ -296,26 +296,7 @@ class NetworkScanner:
                 interfaces = netifaces.interfaces()
 
                 for interface in interfaces:
-                    addrs = netifaces.ifaddresses(interface)
-
-                    # Check IPv4 addresses
-                    if netifaces.AF_INET not in addrs:
-                        continue
-
-                    for addr_info in addrs[netifaces.AF_INET]:
-                        addr_ip = addr_info.get("addr")
-                        netmask = addr_info.get("netmask")
-
-                        if not (addr_ip and netmask and not addr_ip.startswith("127.")):
-                            continue
-
-                        try:
-                            network = ipaddress.IPv4Network(
-                                f"{addr_ip}/{netmask}", strict=False
-                            )
-                            broadcast_addresses.append(str(network.broadcast_address))
-                        except ValueError:
-                            continue
+                    broadcast_addresses.extend(_interface_broadcasts(interface))
 
             except Exception as e:
                 logger.exception("Error determining subnet broadcast addresses: %s", e)
@@ -334,6 +315,30 @@ class NetworkScanner:
             ]
 
         return broadcast_addresses
+
+
+def _interface_broadcasts(interface) -> list:
+    """Broadcast addresses of one interface's non-loopback IPv4 addresses."""
+    addrs = netifaces.ifaddresses(interface)
+
+    # Check IPv4 addresses
+    if netifaces.AF_INET not in addrs:
+        return []
+
+    broadcasts = []
+    for addr_info in addrs[netifaces.AF_INET]:
+        addr_ip = addr_info.get("addr")
+        netmask = addr_info.get("netmask")
+
+        if not (addr_ip and netmask and not addr_ip.startswith("127.")):
+            continue
+
+        try:
+            network = ipaddress.IPv4Network(f"{addr_ip}/{netmask}", strict=False)
+            broadcasts.append(str(network.broadcast_address))
+        except ValueError:
+            continue
+    return broadcasts
 
 
 # Global instances

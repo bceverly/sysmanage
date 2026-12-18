@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import contextvars
 import hmac
+import math
 import uuid
 from typing import Any, Dict, List, Optional
 
@@ -63,7 +64,12 @@ from backend.security.communication_security import websocket_security
 from backend.services import host_public_address
 from backend.utils.log_sanitize import scrub
 from backend.utils.verbosity_logger import get_logger
-from backend.websocket import delivery_confirmation, poll_presence, pq_link
+from backend.websocket import (
+    delivery_confirmation,
+    inbound_throttle,
+    poll_presence,
+    pq_link,
+)
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_manager import server_queue_manager
 
@@ -260,6 +266,9 @@ def _host_session(host_id: str, db: Session) -> Session:
 # No response_model=: the `-> PollResponse` return annotation below already
 # tells FastAPI (>= 0.89) what to serialize, and stating it twice means the two
 # can drift.
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/poll")
 def agent_poll(
     request: Request,
@@ -295,6 +304,7 @@ def serve_poll(
     host_db = _host_session(host_id, db)
     try:
         host = _verify_host(host_db, host_id, host_token, request)
+        _pace(request, host_id, payload)
         # The host's public IP is the address this poll came from (2026-12-14).
         host_public_address.note_polled_address(host, request_client_address(request))
         response = _exchange(host_db, host_id, payload)
@@ -304,6 +314,33 @@ def serve_poll(
             host_db.close()
     poll_presence.touch(host_id)
     return response
+
+
+def _pace(request: Request, host_id: str, payload: PollRequest) -> None:
+    """429 when this host is polling faster than its inbound limits (28.5);
+    checked after the host is verified, so nobody can spend another host's
+    allowance."""
+    try:
+        size = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        size = 0
+    wait = inbound_throttle.for_polling_host(host_id).admit(
+        max(1, len(payload.messages)), size
+    )
+    if wait > 0:
+        retry_after = str(max(1, math.ceil(wait)))
+        raise HTTPException(
+            status_code=429,
+            detail=_("Rate limit exceeded"),
+            headers={"Retry-After": retry_after},
+        )
+
+
+def _agent_data(data: Dict[str, Any]) -> Dict[str, Any]:
+    """A polled message's data without ``_connection_info``: on the WebSocket
+    the server writes that key from the session, so whatever an agent puts
+    there itself is never taken as the server's word (28.5)."""
+    return {key: value for key, value in data.items() if key != "_connection_info"}
 
 
 def _exchange(host_db: Session, host_id: str, payload: PollRequest) -> PollResponse:
@@ -317,7 +354,7 @@ def _exchange(host_db: Session, host_id: str, payload: PollRequest) -> PollRespo
                 continue
             server_queue_manager.enqueue_message(
                 message_type=message.message_type,
-                message_data=message.data,
+                message_data=_agent_data(message.data),
                 direction=QueueDirection.INBOUND,
                 host_id=host_id,
                 db=host_db,

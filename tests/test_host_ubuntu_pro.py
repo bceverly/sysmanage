@@ -186,6 +186,37 @@ class TestAttachUbuntuPro:
         assert work_session.committed is True
 
     @pytest.mark.asyncio
+    @patch("backend.api.host_ubuntu_pro.audit_sent")
+    @patch("backend.api.host_ubuntu_pro.sessionmaker")
+    @patch("backend.api.host_ubuntu_pro.get_request_engine")
+    @patch("backend.api.host_ubuntu_pro.get_host_by_id")
+    @patch("backend.api.host_ubuntu_pro.server_queue_manager")
+    async def test_attach_is_audited_without_the_token(
+        self,
+        mock_queue_manager,
+        mock_get_host,
+        mock_get_engine,
+        mock_sessionmaker,
+        mock_audit,
+    ):
+        """28.2: attach wrote no audit entry; it must, and never the token."""
+        work_session = MockDBSession()
+        context_mgr = Mock()
+        context_mgr.__enter__ = Mock(return_value=work_session)
+        context_mgr.__exit__ = Mock(return_value=None)
+        mock_sessionmaker.return_value = lambda: context_mgr
+        mock_get_engine.return_value = Mock()
+        mock_get_host.return_value = MockHost(host_id=1)
+        mock_queue_manager.enqueue_message.return_value = "queue-123"
+
+        attach_ubuntu_pro(
+            1, UbuntuProAttachRequest(token="C123456789abcdef"), current_user=MockUser()
+        )
+
+        mock_audit.assert_called_once()
+        assert "C123456789abcdef" not in str(mock_audit.call_args)
+
+    @pytest.mark.asyncio
     @patch("backend.api.host_ubuntu_pro.sessionmaker")
     @patch("backend.api.host_ubuntu_pro.get_request_engine")
     async def test_attach_empty_token(self, mock_get_engine, mock_sessionmaker):
@@ -390,7 +421,7 @@ class TestEnableUbuntuProService:
         self, mock_queue_manager, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test successful Ubuntu Pro service enable."""
-        # Note: enable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         work_session = MockDBSession()
 
         def create_context_manager():
@@ -409,7 +440,7 @@ class TestEnableUbuntuProService:
         mock_queue_manager.enqueue_message.return_value = "queue-789"
 
         request = UbuntuProServiceRequest(service="esm-infra")
-        result = enable_ubuntu_pro_service(1, request)
+        result = enable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         # Verify result
         assert result["result"] is True
@@ -427,7 +458,7 @@ class TestEnableUbuntuProService:
         request = UbuntuProServiceRequest(service="   ")
 
         with pytest.raises(HTTPException) as exc_info:
-            enable_ubuntu_pro_service(1, request)
+            enable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 400
         assert "Service name is required" in str(exc_info.value.detail)
@@ -440,7 +471,7 @@ class TestEnableUbuntuProService:
         self, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test enable service with non-existent host."""
-        # Note: enable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         mock_db_session = MockDBSession()
         mock_session_factory = Mock()
         mock_session_factory.return_value.__enter__ = Mock(return_value=mock_db_session)
@@ -455,7 +486,7 @@ class TestEnableUbuntuProService:
         request = UbuntuProServiceRequest(service="esm-infra")
 
         with pytest.raises(HTTPException) as exc_info:
-            enable_ubuntu_pro_service(999, request)
+            enable_ubuntu_pro_service(999, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 404
 
@@ -468,7 +499,7 @@ class TestEnableUbuntuProService:
         self, mock_queue_manager, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test enable service with queue manager error."""
-        # Note: enable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         work_session = MockDBSession()
 
         def create_context_manager():
@@ -488,7 +519,7 @@ class TestEnableUbuntuProService:
         request = UbuntuProServiceRequest(service="esm-infra")
 
         with pytest.raises(HTTPException) as exc_info:
-            enable_ubuntu_pro_service(1, request)
+            enable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 500
         assert "Failed to request Ubuntu Pro service enable" in str(
@@ -509,7 +540,7 @@ class TestDisableUbuntuProService:
         self, mock_queue_manager, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test successful Ubuntu Pro service disable."""
-        # Note: disable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         work_session = MockDBSession()
 
         def create_context_manager():
@@ -528,7 +559,7 @@ class TestDisableUbuntuProService:
         mock_queue_manager.enqueue_message.return_value = "queue-012"
 
         request = UbuntuProServiceRequest(service="esm-apps")
-        result = disable_ubuntu_pro_service(1, request)
+        result = disable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         # Verify result
         assert result["result"] is True
@@ -546,7 +577,7 @@ class TestDisableUbuntuProService:
         request = UbuntuProServiceRequest(service="   ")
 
         with pytest.raises(HTTPException) as exc_info:
-            disable_ubuntu_pro_service(1, request)
+            disable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 400
         assert "Service name is required" in str(exc_info.value.detail)
@@ -559,7 +590,7 @@ class TestDisableUbuntuProService:
         self, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test disable service with non-existent host."""
-        # Note: disable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         mock_db_session = MockDBSession()
         mock_session_factory = Mock()
         mock_session_factory.return_value.__enter__ = Mock(return_value=mock_db_session)
@@ -574,7 +605,7 @@ class TestDisableUbuntuProService:
         request = UbuntuProServiceRequest(service="esm-apps")
 
         with pytest.raises(HTTPException) as exc_info:
-            disable_ubuntu_pro_service(999, request)
+            disable_ubuntu_pro_service(999, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 404
 
@@ -587,7 +618,7 @@ class TestDisableUbuntuProService:
         self, mock_queue_manager, mock_get_host, mock_get_engine, mock_sessionmaker
     ):
         """Test disable service with queue manager error."""
-        # Note: disable_ubuntu_pro_service does NOT have RBAC checks, so only ONE session
+        # current_user is the User object (role checked on it), so only ONE session
         work_session = MockDBSession()
 
         def create_context_manager():
@@ -607,13 +638,34 @@ class TestDisableUbuntuProService:
         request = UbuntuProServiceRequest(service="esm-apps")
 
         with pytest.raises(HTTPException) as exc_info:
-            disable_ubuntu_pro_service(1, request)
+            disable_ubuntu_pro_service(1, request, current_user=MockUser())
 
         assert exc_info.value.status_code == 500
         assert "Failed to request Ubuntu Pro service disable" in str(
             exc_info.value.detail
         )
         assert work_session.rolled_back is True
+
+
+class TestUbuntuProServiceRole:
+    """ROADMAP 28.1: enabling or disabling a service checked no role."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "route", [enable_ubuntu_pro_service, disable_ubuntu_pro_service]
+    )
+    @patch("backend.api.host_ubuntu_pro.sessionmaker")
+    @patch("backend.api.host_ubuntu_pro.server_queue_manager")
+    async def test_a_user_without_attach_is_refused(
+        self, mock_queue_manager, mock_sessionmaker, route
+    ):
+        request = UbuntuProServiceRequest(service="esm-infra")
+        with pytest.raises(HTTPException) as exc_info:
+            route(1, request, current_user=MockUserNoPerm())
+        assert exc_info.value.status_code == 403
+        assert "ATTACH_UBUNTU_PRO" in str(exc_info.value.detail)
+        mock_sessionmaker.assert_not_called()
+        mock_queue_manager.enqueue_message.assert_not_called()
 
 
 class TestUbuntuProIntegration:
@@ -667,13 +719,17 @@ class TestUbuntuProIntegration:
 
         # Test enable service
         enable_request = UbuntuProServiceRequest(service="esm-infra")
-        enable_result = enable_ubuntu_pro_service(1, enable_request)
+        enable_result = enable_ubuntu_pro_service(
+            1, enable_request, current_user=MockUser()
+        )
         assert enable_result["result"] is True
         assert enable_result["queue_id"] == "enable-456"
 
         # Test disable service
         disable_request = UbuntuProServiceRequest(service="esm-apps")
-        disable_result = disable_ubuntu_pro_service(1, disable_request)
+        disable_result = disable_ubuntu_pro_service(
+            1, disable_request, current_user=MockUser()
+        )
         assert disable_result["result"] is True
         assert disable_result["queue_id"] == "disable-789"
 
@@ -759,7 +815,7 @@ class TestUbuntuProIntegration:
 
         # Test service enable command structure
         enable_request = UbuntuProServiceRequest(service="esm-infra")
-        enable_ubuntu_pro_service(1, enable_request)
+        enable_ubuntu_pro_service(1, enable_request, current_user=MockUser())
 
         # Verify enable command data
         enable_call = mock_queue_manager.enqueue_message.call_args

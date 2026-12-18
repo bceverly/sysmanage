@@ -89,6 +89,43 @@ def mismatches(path: Path) -> list[tuple[str, str]]:
     return bad
 
 
+def _fix_catalog(path: Path, rel: Path, bad: list[tuple[str, str]]) -> None:
+    """Rewrite each offending msgstr in ``path`` to equal its msgid."""
+    import polib  # noqa: PLC0415
+
+    catalog = polib.pofile(str(path))
+    for entry in catalog:
+        if entry.msgid and entry.msgstr and entry.msgstr != entry.msgid:
+            entry.msgstr = entry.msgid
+    catalog.save(str(path))
+    print(f"[FIXED] {rel}: {len(bad)} entries reset to identity")
+
+
+def _report_catalog(rel: Path, bad: list[tuple[str, str]]) -> None:
+    """Print the offending entries of one catalog."""
+    print(f"\nFAIL {rel}: {len(bad)} entrie(s) where the English msgstr is")
+    print("     NOT the English msgid -- these messages say the wrong thing,")
+    print("     and every other locale was translated from them:\n")
+    for msgid, msgstr in bad[:10]:
+        print(f"       msgid  {msgid[:66]}")
+        print(f"       msgstr {msgstr[:66]}\n")
+    if len(bad) > 10:
+        print(f"       ... and {len(bad) - 10} more\n")
+
+
+def _check_catalog(path: Path, fix: bool) -> int:
+    """Check (or fix) one English catalog; the number of bad entries."""
+    bad = mismatches(path)
+    rel = path.relative_to(REPO)
+    if not bad:
+        print(f"[OK] {rel}: English is identity")
+    elif fix:
+        _fix_catalog(path, rel, bad)
+    else:
+        _report_catalog(rel, bad)
+    return len(bad)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -105,32 +142,7 @@ def main() -> int:
 
     total_bad = 0
     for path in catalogs:
-        bad = mismatches(path)
-        rel = path.relative_to(REPO)
-        if not bad:
-            print(f"[OK] {rel}: English is identity")
-            continue
-
-        total_bad += len(bad)
-        if args.fix:
-            import polib  # noqa: PLC0415
-
-            catalog = polib.pofile(str(path))
-            for entry in catalog:
-                if entry.msgid and entry.msgstr and entry.msgstr != entry.msgid:
-                    entry.msgstr = entry.msgid
-            catalog.save(str(path))
-            print(f"[FIXED] {rel}: {len(bad)} entries reset to identity")
-            continue
-
-        print(f"\nFAIL {rel}: {len(bad)} entrie(s) where the English msgstr is")
-        print("     NOT the English msgid -- these messages say the wrong thing,")
-        print("     and every other locale was translated from them:\n")
-        for msgid, msgstr in bad[:10]:
-            print(f"       msgid  {msgid[:66]}")
-            print(f"       msgstr {msgstr[:66]}\n")
-        if len(bad) > 10:
-            print(f"       ... and {len(bad) - 10} more\n")
+        total_bad += _check_catalog(path, args.fix)
 
     if total_bad and not args.fix:
         print("Fix with: python3 scripts/i18n_check_english_identity.py --fix")

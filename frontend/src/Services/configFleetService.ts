@@ -11,6 +11,7 @@
  */
 
 import axiosInstance from "./api";
+import type { FleetHeld } from './fleetFourEyes';
 
 const BASE = "/api/v1/config-management";
 
@@ -187,10 +188,11 @@ export const deleteJobTemplate = async (templateId: string): Promise<void> => {
   await axiosInstance.delete(`${BASE}/job-templates/${templateId}`);
 };
 
+/** The job, or (four-eyes, at many hosts) that it waits for a second approver. */
 export const launchJobTemplate = async (
   templateId: string,
-): Promise<ConfigJob> => {
-  const response = await axiosInstance.post<ConfigJob>(
+): Promise<ConfigJob | FleetHeld> => {
+  const response = await axiosInstance.post<ConfigJob | FleetHeld>(
     `${BASE}/job-templates/${templateId}/launch`,
     {},
   );

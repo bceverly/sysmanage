@@ -6,6 +6,7 @@
 fleet posture read (Phase 14.4)."""
 
 import uuid
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -20,6 +21,23 @@ from backend.api.fips_actions import (
     host_fips_status,
 )
 from backend.persistence import models
+from backend.security.roles import SecurityRoles
+
+
+def _user(*roles):
+    granted = set(roles)
+    return SimpleNamespace(has_role=lambda role: role in granted)
+
+
+@pytest.fixture(autouse=True)
+def _role_holder():
+    """Every test acts as a user holding the role the change needs."""
+    with patch.object(
+        mod,
+        "load_user_on_main",
+        return_value=_user(SecurityRoles.APPLY_HOST_OS_UPGRADE),
+    ) as loaded:
+        yield loaded
 
 
 def _seed_host(db, **over):
@@ -162,6 +180,30 @@ async def test_enable_dispatches_command(db_session):
     payload = cmd.get("data", cmd)
     assert payload["command_type"] == "fips_enable"
     assert payload["parameters"]["method"] == "ubuntu-pro"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("route", [enable_fips, disable_fips])
+async def test_a_user_without_the_role_is_refused(db_session, route, _role_holder):
+    """ROADMAP 28.1: any login could switch FIPS mode (and so force a reboot)."""
+    host_id = _seed_host(db_session)
+    _role_holder.return_value = _user(SecurityRoles.VIEW_HOST_DETAILS)
+    with patch.object(
+        mod.license_service, "has_feature", return_value=True
+    ), patch.object(mod.license_service, "has_module", return_value=True), patch.object(
+        mod.queue_ops, "enqueue_message"
+    ) as enqueue:
+        with pytest.raises(HTTPException) as exc:
+            route(
+                str(host_id),
+                FipsChangeRequest(),
+                tenant_db=db_session,
+                current_user="viewer@example.com",
+            )
+    assert exc.value.status_code == 403
+    assert "APPLY_HOST_OS_UPGRADE" in exc.value.detail
+    enqueue.assert_not_called()
+    _role_holder.assert_called_with("viewer@example.com")
 
 
 @pytest.mark.asyncio

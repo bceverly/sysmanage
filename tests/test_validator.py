@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 import pytest
 
+from backend.licensing import validator
 from backend.licensing.features import FeatureCode, LicenseTier, ModuleCode
 
 
@@ -318,7 +319,7 @@ class TestValidateLicense:
         result = validate_license("test.license.key")
 
         assert result.valid is False
-        assert "Unsupported algorithm" in result.error
+        assert result.error == validator.LICENSE_BAD_ALGORITHM
 
     @patch("backend.licensing.validator.verify_signature")
     @patch("backend.licensing.validator.parse_license_key")
@@ -332,7 +333,7 @@ class TestValidateLicense:
         result = validate_license("test.license.key")
 
         assert result.valid is False
-        assert "Invalid license signature" in result.error
+        assert result.error == validator.LICENSE_BAD_SIGNATURE
 
     def test_validate_license_parse_error(self):
         """Test validation with unparseable license key."""
@@ -341,7 +342,7 @@ class TestValidateLicense:
         result = validate_license("invalid")
 
         assert result.valid is False
-        assert "expected 3 parts" in result.error
+        assert result.error == validator.LICENSE_UNREADABLE
 
 
 class TestHasFeature:

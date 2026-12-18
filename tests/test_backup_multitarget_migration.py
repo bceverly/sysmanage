@@ -43,17 +43,23 @@ def test_the_oldest_target_becomes_the_default_and_the_columns_come_and_go():
     try:
         _alembic(["upgrade", "q101legalhold"], db_path)
         _add_targets(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _targets(db_path) == {"older": 1, "newer": None}
         assert "location" in _columns(db_path, "backup_target")
         assert "target_id" in _columns(db_path, "backup_tag_policy")
         _alembic(["stamp", "q101legalhold"], db_path)
-        _alembic(["upgrade", "head"], db_path)  # a rerun keeps the default
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets  # a rerun keeps the default
         assert _targets(db_path) == {"older": 1, "newer": None}
         _alembic(["downgrade", "q101legalhold"], db_path)
         assert "is_default" not in _columns(db_path, "backup_target")
         assert "target_id" not in _columns(db_path, "backup_tag_policy")
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _targets(db_path) == {"older": 1, "newer": None}
     finally:
         os.unlink(db_path)

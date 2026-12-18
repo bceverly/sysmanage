@@ -22,6 +22,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
@@ -36,7 +37,7 @@ router = APIRouter(
 )
 
 
-@router.get("/host/{host_id}/compliance-buckets")
+@router.get("/host/{host_id}/compliance-buckets", dependencies=[airgap_roles.VIEW])
 def get_host_compliance_buckets(host_id: str, db: Session = Depends(get_db)):
     """Return ``{not_applied, not_transferred, current}`` for ``host_id``.
 

@@ -6,11 +6,8 @@
 Host data update endpoints for hardware, users, and software information.
 """
 
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, HTTPException
 
-from backend.services.storage_sizes import device_sizes
 from backend.api.error_constants import error_host_not_found
 from backend.api.host_utils import (
     get_host_network_interfaces,
@@ -33,104 +30,8 @@ router = APIRouter()
 queue_ops = QueueOperations()
 
 
-@router.post("/host/{host_id}/update-hardware", dependencies=[Depends(JWTBearer())])
-def update_host_hardware(host_id: str, hardware_data: dict):  # NOSONAR
-    """
-    Update hardware information for a specific host.
-    This endpoint receives hardware data from the agent and stores it in the database.
-    """
-    # Get the SQLAlchemy session
-    session_local = request_sessionmaker()
-
-    with session_local() as session:
-        # Find the host
-        host = session.query(models.Host).filter(models.Host.id == host_id).first()
-
-        if not host:
-            raise HTTPException(status_code=404, detail=error_host_not_found())
-
-        # Update hardware fields
-        if "cpu_vendor" in hardware_data:
-            host.cpu_vendor = hardware_data["cpu_vendor"]
-        if "cpu_model" in hardware_data:
-            host.cpu_model = hardware_data["cpu_model"]
-        if "cpu_cores" in hardware_data:
-            host.cpu_cores = hardware_data["cpu_cores"]
-        if "cpu_threads" in hardware_data:
-            host.cpu_threads = hardware_data["cpu_threads"]
-        if "cpu_frequency_mhz" in hardware_data:
-            host.cpu_frequency_mhz = hardware_data["cpu_frequency_mhz"]
-        if "memory_total_mb" in hardware_data:
-            host.memory_total_mb = hardware_data["memory_total_mb"]
-        if hardware_data.get("swap_total_mb") is not None:
-            host.swap_total_mb = hardware_data["swap_total_mb"]
-        # Handle normalized storage devices
-        if "storage_devices" in hardware_data:
-            # Delete existing storage devices for this host
-            session.query(models.StorageDevice).filter(
-                models.StorageDevice.host_id == host_id
-            ).delete()
-
-            # Add new storage devices
-            for device_data in hardware_data["storage_devices"]:
-                if not device_data.get("error"):  # Skip error entries
-                    sizes = device_sizes(device_data)
-                    storage_device = models.StorageDevice(
-                        host_id=host_id,
-                        device_name=device_data.get("name"),
-                        mount_point=device_data.get("mount_point"),
-                        filesystem=sizes["filesystem"],
-                        device_type=device_data.get("device_type"),
-                        total_size_bytes=sizes["total"],
-                        used_size_bytes=sizes["used"],
-                        available_size_bytes=sizes["available"],
-                        last_updated=datetime.now(timezone.utc),
-                    )
-                    session.add(storage_device)
-
-        # Handle normalized network interfaces
-        if "network_interfaces" in hardware_data:
-            # Delete existing network interfaces for this host
-            session.query(models.NetworkInterface).filter(
-                models.NetworkInterface.host_id == host_id
-            ).delete()
-
-            # Add new network interfaces
-            for interface_data in hardware_data["network_interfaces"]:
-                if not interface_data.get("error"):  # Skip error entries
-                    network_interface = models.NetworkInterface(
-                        host_id=host_id,
-                        interface_name=interface_data.get("name"),
-                        interface_type=interface_data.get("interface_type")
-                        or interface_data.get("hardware_type"),
-                        mac_address=interface_data.get("mac_address"),
-                        ipv4_address=interface_data.get("ipv4_address"),
-                        ipv6_address=interface_data.get("ipv6_address"),
-                        netmask=interface_data.get("subnet_mask"),
-                        is_up=interface_data.get("is_active", False),
-                        speed_mbps=interface_data.get("speed_mbps"),
-                        last_updated=datetime.now(timezone.utc),
-                    )
-                    session.add(network_interface)
-
-        # Keep backward compatibility for JSON fields (for migration period)
-        if "storage_details" in hardware_data:
-            host.storage_details = hardware_data["storage_details"]
-        if "network_details" in hardware_data:
-            host.network_details = hardware_data["network_details"]
-        if "hardware_details" in hardware_data:
-            host.hardware_details = hardware_data["hardware_details"]
-
-        host.hardware_updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
-        host.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
-
-        session.commit()
-        session.refresh(host)
-
-        return {
-            "result": True,
-            "message": _("Hardware information updated successfully"),
-        }
+# Agents send hardware over the WebSocket (os_hardware_handlers); the HTTP
+# hardware write that sat here took any login and had no caller (28.5).
 
 
 @router.get("/host/{host_id}/storage", dependencies=[Depends(JWTBearer())])

@@ -27,7 +27,11 @@ from sqlalchemy.pool import StaticPool
 
 from backend.api import repository_mirroring
 from backend.api import repository_mirroring_helpers as helpers
-from backend.auth.auth_bearer import JWTBearer, get_current_user
+from backend.auth.auth_bearer import (
+    JWTBearer,
+    get_current_user,
+    require_authenticated_user,
+)
 from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.partitions import get_tenant_db
@@ -83,6 +87,10 @@ def env():
 
     app.dependency_overrides[get_tenant_db] = _tenant
     app.dependency_overrides[get_current_user] = lambda: "test-user"
+    # Every mirror write needs Manage Repository Mirrors (28.5); this user has it.
+    app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
+        has_role=lambda _role: True
+    )
 
     async def _bypass_auth(self, request: Request):
         return "test-user"

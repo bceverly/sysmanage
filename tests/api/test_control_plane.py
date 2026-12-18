@@ -249,7 +249,7 @@ def test_auto_provision_happy_path(real_engine, db_session):
     orch.assert_called_once()
 
 
-def test_auto_provision_surfaces_error_detail(real_engine, db_session):
+def test_auto_provision_keeps_error_detail_in_the_log(real_engine, db_session):
     client = _engine_client(db_session, real_engine)
     _, tenant_id = _make_user_and_tenant(client)
     with patch(
@@ -265,7 +265,11 @@ def test_auto_provision_surfaces_error_detail(real_engine, db_session):
             f"/api/v1/control-plane/tenants/{tenant_id}/auto-provision", json={}
         )
     assert resp.status_code == 502
-    assert "boom-detail" in resp.json()["detail"]
+    # The engine answers a fixed message; the exception's own text goes to
+    # the server log only, never to the caller.
+    detail = resp.json()["detail"]
+    assert "boom-detail" not in detail
+    assert "see the server log for details" in detail
 
 
 def test_delete_tenant_rejects_wrong_confirmation(real_engine, db_session):

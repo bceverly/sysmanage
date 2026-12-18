@@ -2,7 +2,7 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, beforeEach, test, expect } from 'vitest';
 
 vi.mock('react-i18next', () => {
@@ -29,6 +29,12 @@ vi.mock('../../hooks/useModuleLicensed', () => ({
     default: vi.fn(),
 }));
 
+vi.mock('../../Services/permissions', () => ({
+    SecurityRoles: { APPLY_HOST_OS_UPGRADE: 'Apply Host OS Upgrade' },
+    hasPermission: vi.fn(),
+}));
+
+import { hasPermission } from '../../Services/permissions';
 import { stageImage, applyImage, rollbackImage } from '../../Services/imageMode';
 import useModuleLicensed from '../../hooks/useModuleLicensed';
 import HostImageModeTab from './HostImageModeTab';
@@ -58,10 +64,21 @@ const HOST: SysManageHost = {
 beforeEach(() => {
     vi.clearAllMocks();
     mockLicensed.mockReturnValue(true);
+    (hasPermission as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(true);
 });
 
-test('renders the booted image ref and truncated digest', () => {
-    render(<HostImageModeTab host={HOST} />);
+// The role check answers after the first render: wait for it, so the
+// state update lands inside act() and the buttons are there.
+const renderTab = async (host: SysManageHost) => {
+    render(<HostImageModeTab host={host} />);
+    await waitFor(() => expect(hasPermission).toHaveBeenCalled());
+    await act(async () => {
+        await Promise.resolve();
+    });
+};
+
+test('renders the booted image ref and truncated digest', async () => {
+    await renderTab(HOST);
     expect(screen.getByText('quay.io/fedora/fedora-bootc:41')).toBeTruthy();
     // digest truncated to sha256: + first 12 hex chars
     expect(screen.getByText('sha256:abcdef012345')).toBeTruthy();
@@ -69,14 +86,14 @@ test('renders the booted image ref and truncated digest', () => {
 
 test('Stage calls stageImage', async () => {
     mockStage.mockResolvedValue({ result: true, action: 'stage', message_id: 'm1' });
-    render(<HostImageModeTab host={HOST} />);
+    await renderTab(HOST);
     fireEvent.click(screen.getByText('Stage'));
     await waitFor(() => expect(mockStage).toHaveBeenCalledWith('h1'));
 });
 
 test('Apply shows a reboot confirmation then calls applyImage', async () => {
     mockApply.mockResolvedValue({ result: true, action: 'apply', message_id: 'm2' });
-    render(<HostImageModeTab host={HOST} />);
+    await renderTab(HOST);
     // Clicking Apply should NOT dispatch immediately -- a confirm dialog opens.
     fireEvent.click(screen.getByText('Apply'));
     expect(mockApply).not.toHaveBeenCalled();
@@ -87,7 +104,7 @@ test('Apply shows a reboot confirmation then calls applyImage', async () => {
 
 test('Rollback shows a reboot confirmation then calls rollbackImage', async () => {
     mockRollback.mockResolvedValue({ result: true, action: 'rollback', message_id: 'm3' });
-    render(<HostImageModeTab host={HOST} />);
+    await renderTab(HOST);
     fireEvent.click(screen.getByText('Rollback'));
     expect(mockRollback).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Confirm'));
@@ -97,15 +114,23 @@ test('Rollback shows a reboot confirmation then calls rollbackImage', async () =
 const isDisabled = (label: string): boolean =>
     Boolean(screen.getByText(label).closest('button')?.hasAttribute('disabled'));
 
-test('action buttons are disabled when the module is not licensed', () => {
+test('action buttons are disabled when the module is not licensed', async () => {
     mockLicensed.mockReturnValue(false);
-    render(<HostImageModeTab host={HOST} />);
+    await renderTab(HOST);
     expect(isDisabled('Stage')).toBe(true);
     expect(isDisabled('Apply')).toBe(true);
     expect(isDisabled('Rollback')).toBe(true);
 });
 
-test('Rollback is disabled when rollback is not available', () => {
-    render(<HostImageModeTab host={{ ...HOST, rollback_available: false }} />);
+test('Rollback is disabled when rollback is not available', async () => {
+    await renderTab({ ...HOST, rollback_available: false });
     expect(isDisabled('Rollback')).toBe(true);
+});
+
+test('the image actions are hidden from a user without the OS upgrade role', async () => {
+    (hasPermission as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(false);
+    await renderTab(HOST);
+    expect(hasPermission).toHaveBeenCalledWith('Apply Host OS Upgrade');
+    expect(screen.queryByRole('button', { name: /stage/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /rollback/i })).toBeNull();
 });

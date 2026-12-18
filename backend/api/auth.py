@@ -115,6 +115,7 @@ class UserLogin(BaseModel):
     password: str
 
 
+# nosemgrep: sysmanage-route-without-auth -- the password login itself
 @router.post("/login")
 def login(login_data: UserLogin, request: Request, response: Response):  # NOSONAR
     """
@@ -259,6 +260,43 @@ def _try_admin_login(
     return {"Authorization": sign_jwt(login_data.userid, tenant_id=default_tenant)}
 
 
+def _idp_fallback_allowed(session) -> bool:
+    """Whether the IdP settings let a declined user fall back to the local password."""
+    idp_settings = (
+        session.query(models.ExternalIdpSettings)
+        .filter(models.ExternalIdpSettings.id == models.SINGLETON_IDP_SETTINGS_ID)
+        .first()
+    )
+    return bool(idp_settings and idp_settings.local_account_fallback)
+
+
+def _first_factor_failed(user, login_data, session) -> bool:
+    """True when the password (or external IdP) check rejects the login."""
+    # Phase 10.5 -- external IdP path.  Users with a non-NULL
+    # ``external_idp_provider_id`` authenticate against the directory
+    # via the Pro+ ``external_idp_engine``.  Three outcomes:
+    #   * engine accepts → skip Argon2, proceed to the post-password
+    #     branch (MFA challenge / session token / etc.)
+    #   * engine declines AND ``local_account_fallback`` disabled →
+    #     reject with the usual lockout-counter increment.
+    #   * engine declines but fallback enabled, OR engine not loaded →
+    #     fall through to local Argon2 verify (break-glass).
+    if getattr(user, "external_idp_provider_id", None):
+        idp_outcome = _try_external_idp_auth(user, login_data, session)
+        if idp_outcome is True:
+            return False
+        if idp_outcome is False and not _idp_fallback_allowed(session):
+            return True
+        # else idp_outcome is None → engine not loaded; fall through.
+
+    # Verify password (skipped when external IdP already accepted).
+    try:
+        argon2_hasher.verify(user.hashed_password, login_data.password)
+    except Exception:  # catches argon2 verification failures
+        return True
+    return False
+
+
 def _authenticate_db_user(  # NOSONAR
     user,
     login_data,
@@ -302,42 +340,8 @@ def _authenticate_db_user(  # NOSONAR
             detail=_("Account is locked due to too many failed login attempts"),
         )
 
-    # Phase 10.5 -- external IdP path.  Users with a non-NULL
-    # ``external_idp_provider_id`` authenticate against the directory
-    # via the Pro+ ``external_idp_engine``.  Three outcomes:
-    #   * engine accepts → skip Argon2, proceed to the post-password
-    #     branch (MFA challenge / session token / etc.)
-    #   * engine declines AND ``local_account_fallback`` disabled →
-    #     reject with the usual lockout-counter increment.
-    #   * engine declines but fallback enabled, OR engine not loaded →
-    #     fall through to local Argon2 verify (break-glass).
-    idp_auth_passed = False
-    if getattr(user, "external_idp_provider_id", None):
-        idp_outcome = _try_external_idp_auth(user, login_data, session)
-        if idp_outcome is True:
-            idp_auth_passed = True
-        elif idp_outcome is False:
-            idp_settings = (
-                session.query(models.ExternalIdpSettings)
-                .filter(
-                    models.ExternalIdpSettings.id == models.SINGLETON_IDP_SETTINGS_ID
-                )
-                .first()
-            )
-            if not idp_settings or not idp_settings.local_account_fallback:
-                return _handle_failed_password(
-                    user, login_data, session, client_ip, user_agent
-                )
-        # else idp_outcome is None → engine not loaded; fall through.
-
-    # Verify password (skipped when external IdP already accepted).
-    if not idp_auth_passed:
-        try:
-            argon2_hasher.verify(user.hashed_password, login_data.password)
-        except Exception:  # catches argon2 verification failures
-            return _handle_failed_password(
-                user, login_data, session, client_ip, user_agent
-            )
+    if _first_factor_failed(user, login_data, session):
+        return _handle_failed_password(user, login_data, session, client_ip, user_agent)
 
     # Password OK from here on -- but a second factor may still gate
     # the actual session token.  Three branches:
@@ -484,6 +488,7 @@ def _handle_failed_password(user, login_data, session, client_ip, user_agent):
     raise _invalid_credentials_error()
 
 
+# nosemgrep: sysmanage-route-without-auth -- refresh-token cookie checked (decode_jwt)
 @router.post("/refresh")
 def refresh(request: Request):
     """

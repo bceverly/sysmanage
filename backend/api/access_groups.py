@@ -10,9 +10,9 @@ Two routers:
   /api/access-groups        -- CRUD on AccessGroup; tree operations
   /api/registration-keys    -- CRUD + revocation on RegistrationKey
 
-Both require authentication.  RBAC scoping (which users can see which
-groups) is enforced via SecurityRoles -- for now the gate is the same
-EDIT_USER role; finer-grained access-group-aware scoping is a follow-up.
+Both require authentication.  Every change (groups and keys) needs Approve
+Host Registration (28.5); finer-grained access-group-aware scoping is a
+follow-up.
 """
 
 import logging
@@ -24,12 +24,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import N_, _
 from backend.licensing.feature_gate import require_module_loaded
 from backend.licensing.features import ModuleCode
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
 logger = logging.getLogger(__name__)
@@ -213,7 +215,13 @@ def list_access_groups(db: Session = Depends(get_tenant_db)):
     return [AccessGroupResponse(**r.to_dict()) for r in rows]
 
 
-@groups_router.post("", response_model=AccessGroupResponse)
+# Access groups are where registered hosts land, so they take the same role
+# as registration keys (28.5).
+@groups_router.post(
+    "",
+    response_model=AccessGroupResponse,
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def create_access_group(
     request: AccessGroupCreateRequest,
     db: Session = Depends(get_tenant_db),
@@ -269,7 +277,11 @@ def get_access_group(group_id: str, db: Session = Depends(get_tenant_db)):
     return AccessGroupResponse(**group.to_dict())
 
 
-@groups_router.put("/{group_id}", response_model=AccessGroupResponse)
+@groups_router.put(
+    "/{group_id}",
+    response_model=AccessGroupResponse,
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def update_access_group(
     group_id: str,
     request: AccessGroupUpdateRequest,
@@ -314,7 +326,10 @@ def update_access_group(
     return AccessGroupResponse(**group.to_dict())
 
 
-@groups_router.delete("/{group_id}")
+@groups_router.delete(
+    "/{group_id}",
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def delete_access_group(
     group_id: str,
     db: Session = Depends(get_tenant_db),
@@ -362,7 +377,11 @@ def list_registration_keys(db: Session = Depends(get_tenant_db)):
     return [RegistrationKeyResponse(**r.to_dict()) for r in rows]
 
 
-@keys_router.post("", response_model=RegistrationKeyResponse)
+@keys_router.post(
+    "",
+    response_model=RegistrationKeyResponse,
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def create_registration_key(
     request: RegistrationKeyCreateRequest,
     db: Session = Depends(get_tenant_db),
@@ -423,7 +442,10 @@ def create_registration_key(
     return RegistrationKeyResponse(**key.to_dict(include_secret=True))
 
 
-@keys_router.post("/{key_id}/revoke")
+@keys_router.post(
+    "/{key_id}/revoke",
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def revoke_registration_key(
     key_id: str,
     db: Session = Depends(get_tenant_db),
@@ -457,7 +479,9 @@ def revoke_registration_key(
     return {"message": _("Registration key revoked"), "id": str(key.id)}
 
 
-@keys_router.delete("/{key_id}")
+@keys_router.delete(
+    "/{key_id}", dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)]
+)
 def delete_registration_key(
     key_id: str,
     db: Session = Depends(get_tenant_db),

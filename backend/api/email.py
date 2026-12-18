@@ -11,9 +11,11 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import get_current_user
 from backend.config import config
 from backend.i18n import _
+from backend.security.roles import SecurityRoles
 from backend.services.email_service import email_service
 
 logger = logging.getLogger(__name__)
@@ -87,7 +89,11 @@ def get_email_config(current_user=Depends(get_current_user)):
         ) from e
 
 
-@router.post("/test", response_model=EmailTestResponse)
+@router.post(
+    "/test",
+    response_model=EmailTestResponse,
+    dependencies=[role_required(SecurityRoles.MANAGE_SERVER_SETTINGS)],
+)
 def test_email_config(
     request: EmailTestRequest, current_user=Depends(get_current_user)
 ):

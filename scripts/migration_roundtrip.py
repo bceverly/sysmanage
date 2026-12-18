@@ -99,7 +99,7 @@ def _dump_schema(db_url: str, out_path: Path) -> None:
         # the dump.  They differ between every pg_dump invocation by
         # design -- strip them so they don't false-positive as drift.
         re.compile(r"^\\(?:un)?restrict .*"),
-        re.compile(r"^\s*$"),
+        re.compile(r"^\s*\Z"),
     ]
     # pg_attver is a per-column version stamp newer pg_dump releases emit
     # (``ALTER TABLE ... ALTER COLUMN c SET (pg_attver=N)``).  A downgrade

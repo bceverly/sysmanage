@@ -24,6 +24,7 @@ import {
   UpdatesResponse,
   HostUpdatesResponse
 } from '../Services/updates';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
 import './css/Updates.css';
@@ -98,6 +99,7 @@ const Updates: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   // The server's refusal (28.16 G1): shown, not only logged.
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -527,17 +529,18 @@ const Updates: React.FC = () => {
     clearSelection();
 
     try {
-      const hosts = Array.from(updatesByHost.entries());
-      for (const [hostId, hostUpdates] of hosts) {
-        const packageNames = hostUpdates.map((u: SelectedUpdate) => u.packageName);
-        const packageManagers = Array.from(new Set<string>(hostUpdates.map((u: SelectedUpdate) => u.packageManager)));
-        
-        // One host at a time on purpose: a selection can span the fleet, and
-        // the first refusal should stop the rest rather than race them.
-        await updatesService.executeUpdates([hostId], packageNames, packageManagers); // NOSONAR - deliberate pacing (see above)
+      // The whole selection as ONE request, each host with its own packages:
+      // four-eyes counts its hosts, and may hold it for a second approver.
+      const targets = Array.from(updatesByHost.entries()).map(([hostId, hostUpdates]) => ({
+        host_id: hostId,
+        package_names: hostUpdates.map((u: SelectedUpdate) => u.packageName),
+        package_managers: Array.from(new Set<string>(hostUpdates.map((u: SelectedUpdate) => u.packageManager))),
+      }));
+      const answer = targets.length ? await updatesService.executeUpdateTargets(targets) : null;
+      if (isHeld(answer)) {
+        setUpdateStatuses(updateStatuses);
+        setSubmitNotice(heldText(t, answer));
       }
-      
-      // Checkboxes are already cleared above
     } catch (error) {
       console.error('Failed to execute updates:', error);
       setSubmitError(apiErrorText(error, t('updates.submitFailed', 'The updates could not be sent')));
@@ -677,6 +680,7 @@ const Updates: React.FC = () => {
       {submitError && (
         <Alert severity="error" onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>{submitError}</Alert>
       )}
+      {submitNotice && <Alert severity="info" onClose={() => setSubmitNotice(null)} sx={{ mb: 2 }}>{submitNotice}</Alert>}
       <div className="updates__header">
         <h1 className="updates__title">{t('updates.title', 'Package Updates')}</h1>
         <div className="updates__refresh-section">

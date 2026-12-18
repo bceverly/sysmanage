@@ -22,6 +22,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config, settings_service
 from backend.i18n import _
@@ -29,6 +30,7 @@ from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security import agent_mtls
+from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.api.agent_mtls_settings")
@@ -135,7 +137,13 @@ def get_agent_certificates(
     return _current()
 
 
-@router.put("/agent-certificates", dependencies=[Depends(JWTBearer())])
+@router.put(
+    "/agent-certificates",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.MANAGE_SERVER_SETTINGS),
+    ],
+)
 def update_agent_certificates(
     payload: MtlsUpdate,
     user: str = Depends(get_current_user),

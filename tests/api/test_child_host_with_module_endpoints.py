@@ -549,7 +549,12 @@ class TestDistributionCrudWithModule:
             assert result.distribution_name == "Ubuntu"
             assert result.distribution_version == "24.04"
             assert result.child_type == "lxd"
-            mock_db_session.add.assert_called_once()
+            # The distribution, then its audit entry (28.2).
+            added = [c.args[0] for c in mock_db_session.add.call_args_list]
+            assert [type(row).__name__ for row in added] == [
+                "ChildHostDistribution",
+                "AuditLog",
+            ]
 
     @pytest.mark.asyncio
     async def test_create_distribution_duplicate(
@@ -625,6 +630,45 @@ class TestDistributionCrudWithModule:
 
             assert result.distribution_name == "Ubuntu"
             mock_db_session.commit.assert_called()
+
+    @pytest.mark.asyncio
+    async def test_distribution_edits_are_audited(
+        self, mock_db_session, mock_user, mock_distribution
+    ):
+        """28.2: a distribution's agent install commands run as root in every
+        guest made from it, and editing them wrote no audit entry."""
+        from backend.api.child_host_models import UpdateDistributionRequest
+        from backend.services.audit_service import ActionType
+
+        request = UpdateDistributionRequest(agent_install_commands='["echo hi"]')
+
+        with patch("backend.api.child_host_crud._check_container_module"), patch(
+            "backend.api.child_host_crud.sessionmaker"
+        ) as mock_sessionmaker, patch("backend.api.child_host_crud.db"), patch(
+            "backend.api.child_host_crud.get_user_with_role_check"
+        ) as mock_role_check, patch(
+            "backend.api.child_host_crud.audit_sent"
+        ) as mock_audit:
+            mock_sessionmaker.return_value.return_value = mock_db_session
+            mock_role_check.return_value = mock_user
+            mock_db_session.query.return_value.filter.return_value.first.return_value = (
+                mock_distribution
+            )
+
+            from backend.api.child_host_crud import (
+                delete_distribution,
+                update_distribution,
+            )
+
+            update_distribution(
+                str(mock_distribution.id), request, "admin@sysmanage.org"
+            )
+            delete_distribution(str(mock_distribution.id), "admin@sysmanage.org")
+
+        actions = [c.kwargs["action_type"] for c in mock_audit.call_args_list]
+        assert actions == [ActionType.UPDATE, ActionType.DELETE]
+        first = mock_audit.call_args_list[0].kwargs["details"]
+        assert first["changed_fields"] == ["agent_install_commands"]
 
     @pytest.mark.asyncio
     async def test_update_distribution_not_found(self, mock_db_session, mock_user):

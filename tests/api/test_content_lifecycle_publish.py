@@ -26,11 +26,12 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.api import content_lifecycle
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.models import content_lifecycle as clm
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services import content_lifecycle_result_handlers as clrh
 
 _CV = "/api/v1/content-lifecycle/content-views"
@@ -152,6 +153,11 @@ def env():
 
     app.dependency_overrides[get_shared_db] = _shared
     app.dependency_overrides[get_tenant_db] = _tenant
+    # The user holds every role unless a test takes one away (ROADMAP 28.1).
+    roles = set(SecurityRoles)
+    app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
+        id="actor", has_role=lambda role: role in roles
+    )
 
     async def _bypass_auth(self, request: Request):
         return "test-user"
@@ -182,6 +188,7 @@ def env():
                     shared_s=shared_s,
                     tenant_s=tenant_s,
                     dispatched=dispatched,
+                    roles=roles,
                 )
     finally:
         shared_engine.dispose()
@@ -409,6 +416,23 @@ class TestPublish:
         env.client.post(f"{_CV}/{cv_id}/publish")
         versions = env.client.get(f"{_CV}/{cv_id}/versions").json()
         assert [v["version"] for v in versions] == [2, 1]
+
+    def test_a_user_without_the_role_is_refused(self, env):
+        """ROADMAP 28.1: any login could run a publish plan on the mirror host."""
+        mirror = _seed_mirror(env, host_id=str(uuid.uuid4()))
+        cv_id = _make_cv(env, "RHEL9", [mirror])
+        env.roles.discard(SecurityRoles.APPLY_SOFTWARE_UPDATE)
+
+        r = env.client.post(f"{_CV}/{cv_id}/publish")
+
+        assert r.status_code == 403, r.text
+        assert "APPLY_SOFTWARE_UPDATE" in r.json()["detail"]
+        assert "host_id" not in env.dispatched
+        db = env.shared_s()
+        try:
+            assert db.query(models.SharedContentViewVersion).count() == 0
+        finally:
+            db.close()
 
 
 class TestResultHandler:

@@ -37,19 +37,16 @@ from backend.config.config_push import config_push_manager
 from backend.i18n import _
 from backend.persistence.db import get_db
 from backend.persistence.models import Host, InstallationRequest
-from backend.security import agent_pq_auth
-from backend.security import session_binding
+from backend.security import agent_pq_auth, pq_channel, session_binding
 from backend.security.agent_identity import verified_host_id
 from backend.security.client_address import request_client_address
-from backend.security import pq_channel
 from backend.security.communication_security import websocket_security
 from backend.services import clock_tracking
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.async_bridge import run_to_completion
 from backend.utils.verbosity_logger import get_logger, sanitize_log
-from backend.websocket import admission
+from backend.websocket import admission, inbound_throttle, pq_link, pq_upgrade_lane
 from backend.websocket import delivery_confirmation as delivery
-from backend.websocket import pq_link, pq_upgrade_lane
 from backend.websocket.connection_manager import connection_manager
 from backend.websocket.messages import ErrorMessage, MessageType, create_message
 
@@ -61,15 +58,15 @@ logger.info("Agent WebSocket module initialized")
 __all__ = ["config_push_manager", "handle_os_version_update"]
 
 
-# Messages held for a connection that has not completed SYSTEM_INFO yet.  An
-# agent sends a dozen before the handshake lands; far more means a session that
-# will never prove its host.
+# Messages held for a connection before its SYSTEM_INFO: an agent sends a dozen
+# first; far more means a session that will never prove its host.
 MAX_PENDING_INBOUND = 200
 
 router = APIRouter()  # For authenticated endpoints (will get /api prefix)
 public_router = APIRouter()  # For public endpoints (no prefix)
 
 
+# nosemgrep: sysmanage-route-without-auth -- host token verified, else rate-limited
 @public_router.post("/agent/auth")
 async def authenticate_agent(request: Request):
     """Connection token (sealed by agents that can, agent_poll_sealed).  Plain
@@ -184,16 +181,16 @@ async def _authenticate_agent_socket(websocket, db, client_host):
 
 async def _agent_message_loop(connection, connection_id, pending, pending_at):
     """Receive and process frames until the connection ends; the first frame
-    may already have been read (``pending``) by the channel handshake."""
+    may already have been read (``pending``) by the channel handshake.  Each
+    frame is paced by the connection's inbound limits (28.5)."""
+    throttle = inbound_throttle.for_connection(str(connection_id or ""))
     while True:
         if pending is not None:
             data, received_at, pending = pending, pending_at, None
         else:
             data = await connection.websocket.receive_text()
-            # t4 of the clock measurement (Phase 23.3): taken before
-            # parsing or any queue, so neither counts against the clock.
-            received_at = time.time()
-        logger.info("Received WebSocket message: %s...", data[:100])
+            received_at = time.time()  # clock t4 (23.3): before any parsing
+        logger.debug("Received a %d-byte agent message", len(data))  # no content (28.5)
         db = next(get_db())
         try:
             await _process_websocket_message(
@@ -201,8 +198,10 @@ async def _agent_message_loop(connection, connection_id, pending, pending_at):
             )
         finally:
             db.close()
+        await throttle.pace(len(data))
 
 
+# nosemgrep: sysmanage-route-without-auth -- token checked in _authenticate_agent_socket
 @router.websocket("/agent/connect")
 async def agent_connect(websocket: WebSocket):
     """An agent's WebSocket: authenticated, then its messages processed."""
@@ -232,8 +231,8 @@ async def agent_connect(websocket: WebSocket):
     logger.info(
         "WebSocket connection established, connection ID: %s", connection.agent_id
     )
-    # Phase 22.2: close the handshake's session -- held for the connection's
-    # life, ~50 agents exhausted the pool.  Each message takes its own.
+    # 22.2: close the handshake's session (held for the connection's life,
+    # ~50 agents exhausted the pool); each message takes its own.
     db.close()
 
     try:
@@ -909,6 +908,7 @@ class InstallationCompletionRequest(BaseModel):
     result_log: str
 
 
+# nosemgrep: sysmanage-route-without-auth -- host token: validate_host_authentication
 @router.post("/agent/installation-complete")
 def handle_installation_completion(
     request: InstallationCompletionRequest,
@@ -955,16 +955,16 @@ def handle_installation_completion(
         validation_result = run_to_completion(
             validate_host_authentication(db, MockConnection(), message_data)
         )
-        is_valid = validation_result[0]
-        if not is_valid:
+        is_valid, token_host = validation_result  # an empty token names no host
+        if not is_valid or token_host is None:
             raise HTTPException(
                 status_code=403, detail=_("Invalid host authentication")
             )
-
-        # Find the installation request
+        # Find the installation request: one made of THIS host (28.5)
         installation_request = (
             db.query(InstallationRequest)
             .filter(InstallationRequest.id == request.request_id)
+            .filter(InstallationRequest.host_id == token_host.id)
             .first()
         )
 

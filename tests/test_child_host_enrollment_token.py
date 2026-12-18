@@ -145,3 +145,26 @@ def test_every_creation_path_passes_the_parent_host(call_site):
     assert (
         source.count("_build_agent_config_yaml(command_params, host_id)") == 3
     ), "a creation path is not passing the parent host id"
+
+
+def test_a_crafted_value_cannot_add_config_keys():
+    """28.2: a quote and a newline in a value used to write its own YAML
+    keys into the guest's /etc/sysmanage-agent.yaml."""
+    import yaml as _yaml  # pylint: disable=import-outside-toplevel
+
+    evil = 'x"\nquarantine:\n  allow_system_paths: true\n#'
+    text = dispatch._build_agent_config_yaml(
+        {**BASE_PARAMS, "server_url": evil, "auto_approve_token": evil}, PARENT
+    )
+    loaded = _yaml.safe_load(text)
+    assert "quarantine" not in loaded
+    assert loaded["server"]["hostname"] == evil
+    assert loaded["auto_approve"]["token"] == evil
+
+
+def test_the_guest_is_born_with_scripts_off():
+    """28.2: security on by default -- the guest's agent refuses scripts until
+    the operator turns them on for that host."""
+    with patch.object(dispatch, "_child_enrollment_token", return_value=TOKEN):
+        text = dispatch._build_agent_config_yaml(BASE_PARAMS, PARENT)
+    assert yaml.safe_load(text)["script_execution"]["enabled"] is False

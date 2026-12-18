@@ -48,7 +48,107 @@ def validate_host_approval_status(host: models.Host) -> None:
         raise HTTPException(status_code=400, detail=_("Host is not approved"))
 
 
-def get_host_storage_devices(  # NOSONAR
+# Logical volume patterns (checked before physical ones as they're more specific)
+_LOGICAL_DEVICE_PATTERNS = [
+    "tmpfs",
+    "mfs",
+    "procfs",
+    "kernfs",
+    "devfs",
+    "zroot/",
+    "tank/",
+    "rpool/",  # ZFS datasets
+]
+
+# Physical device patterns for FreeBSD/BSD systems
+# These patterns match device names like ada0, cd0, nvd0, etc.
+_PHYSICAL_DEVICE_TYPES = ["ada", "da", "cd", "nvd", "wd", "sd"]
+
+
+def _is_bsd_physical_device(device_lower: str) -> bool:
+    """Return True if the lowercased name looks like a BSD physical device."""
+    for dev_type in _PHYSICAL_DEVICE_TYPES:
+        # Check /dev/ prefixed names
+        if device_lower.startswith(f"/dev/{dev_type}"):
+            return True
+        # Check bare device names like "ada0", "cd0"
+        if device_lower.startswith(dev_type):
+            # Make sure it's followed by a number
+            remainder = device_lower[len(dev_type) :]
+            if remainder and remainder[0].isdigit():
+                return True
+    return False
+
+
+def _determine_device_type(device_name: str, stored_type: str) -> str:
+    """Determine if device is physical or logical based on its name and type."""
+    # If the stored_type is already "physical" or "logical", use it directly
+    # (this handles cases where the agent correctly determines the type)
+    if stored_type in ["physical", "logical"]:
+        return stored_type
+
+    device_lower = device_name.lower() if device_name else ""
+
+    # Windows physical drive patterns
+    if "physicaldrive" in device_lower:
+        return "physical"
+
+    # Windows logical drive patterns (drive letters)
+    if device_name and len(device_name) == 2 and device_name[1] == ":":
+        return "logical"
+
+    # Check for logical volumes first
+    if any(pattern in device_lower for pattern in _LOGICAL_DEVICE_PATTERNS):
+        return "logical"
+
+    # Check if it's a physical device
+    if _is_bsd_physical_device(device_lower):
+        return "physical"
+
+    # Network mounts are logical
+    if ":/" in device_name:  # NFS-style mounts
+        return "logical"
+
+    # Default for /dev/ devices is physical, everything else logical
+    return "physical" if device_name.startswith("/dev/") else "logical"
+
+
+def _bytes_to_gb(value) -> float:
+    """Convert a byte count to GB rounded to 2 places, 0 when missing."""
+    return round(value / (1024**3), 2) if value else 0
+
+
+def _storage_device_dict(device) -> Dict[str, Any]:
+    """Build the API response dict for one storage device."""
+    device_type = _determine_device_type(device.device_name, device.device_type)
+    return {
+        "id": str(device.id),
+        "name": device.device_name,
+        "mount_point": device.mount_point,
+        "file_system": device.filesystem,
+        "device_type": device_type,
+        "is_physical": bool(device_type == "physical"),  # Ensure boolean
+        "capacity_bytes": device.total_size_bytes,
+        "used_bytes": device.used_size_bytes,
+        "available_bytes": device.available_size_bytes,
+        "last_updated": (
+            device.last_updated.replace(tzinfo=timezone.utc).isoformat()
+            if device.last_updated
+            else None
+        ),
+        # Legacy fields for backward compatibility
+        "size_gb": _bytes_to_gb(device.total_size_bytes),
+        "used_gb": _bytes_to_gb(device.used_size_bytes),
+        "available_gb": _bytes_to_gb(device.available_size_bytes),
+        "usage_percent": (
+            round((device.used_size_bytes / device.total_size_bytes) * 100, 1)
+            if device.total_size_bytes and device.used_size_bytes
+            else 0
+        ),
+    }
+
+
+def get_host_storage_devices(
     host_id: str,
 ) -> List[Dict[str, Any]]:
     """Get storage devices for a host."""
@@ -67,108 +167,7 @@ def get_host_storage_devices(  # NOSONAR
             .all()
         )
 
-        def determine_device_type(device_name: str, stored_type: str) -> str:
-            """Determine if device is physical or logical based on its name and type."""
-            # If the stored_type is already "physical" or "logical", use it directly
-            # (this handles cases where the agent correctly determines the type)
-            if stored_type in ["physical", "logical"]:
-                return stored_type
-
-            device_lower = device_name.lower() if device_name else ""
-
-            # Windows physical drive patterns
-            if "physicaldrive" in device_lower:
-                return "physical"
-
-            # Windows logical drive patterns (drive letters)
-            if device_name and len(device_name) == 2 and device_name[1] == ":":
-                return "logical"
-
-            # Logical volume patterns (check first as they're more specific)
-            logical_patterns = [
-                "tmpfs",
-                "mfs",
-                "procfs",
-                "kernfs",
-                "devfs",
-                "zroot/",
-                "tank/",
-                "rpool/",  # ZFS datasets
-            ]
-
-            # Check for logical volumes first
-            for pattern in logical_patterns:
-                if pattern in device_lower:
-                    return "logical"
-
-            # Physical device patterns for FreeBSD/BSD systems
-            # These patterns match device names like ada0, cd0, nvd0, etc.
-            physical_device_types = ["ada", "da", "cd", "nvd", "wd", "sd"]
-
-            # Check if it's a physical device
-            for dev_type in physical_device_types:
-                # Check /dev/ prefixed names
-                if device_lower.startswith(f"/dev/{dev_type}"):
-                    return "physical"
-                # Check bare device names like "ada0", "cd0"
-                if device_lower.startswith(dev_type):
-                    # Make sure it's followed by a number
-                    remainder = device_lower[len(dev_type) :]
-                    if remainder and remainder[0].isdigit():
-                        return "physical"
-
-            # Network mounts are logical
-            if ":/" in device_name:  # NFS-style mounts
-                return "logical"
-
-            # Default for /dev/ devices is physical, everything else logical
-            return "physical" if device_name.startswith("/dev/") else "logical"
-
-        result = []
-        for device in storage_devices:
-            device_type = determine_device_type(device.device_name, device.device_type)
-            result.append(
-                {
-                    "id": str(device.id),
-                    "name": device.device_name,
-                    "mount_point": device.mount_point,
-                    "file_system": device.filesystem,
-                    "device_type": device_type,
-                    "is_physical": bool(device_type == "physical"),  # Ensure boolean
-                    "capacity_bytes": device.total_size_bytes,
-                    "used_bytes": device.used_size_bytes,
-                    "available_bytes": device.available_size_bytes,
-                    "last_updated": (
-                        device.last_updated.replace(tzinfo=timezone.utc).isoformat()
-                        if device.last_updated
-                        else None
-                    ),
-                    # Legacy fields for backward compatibility
-                    "size_gb": (
-                        round(device.total_size_bytes / (1024**3), 2)
-                        if device.total_size_bytes
-                        else 0
-                    ),
-                    "used_gb": (
-                        round(device.used_size_bytes / (1024**3), 2)
-                        if device.used_size_bytes
-                        else 0
-                    ),
-                    "available_gb": (
-                        round(device.available_size_bytes / (1024**3), 2)
-                        if device.available_size_bytes
-                        else 0
-                    ),
-                    "usage_percent": (
-                        round(
-                            (device.used_size_bytes / device.total_size_bytes) * 100, 1
-                        )
-                        if device.total_size_bytes and device.used_size_bytes
-                        else 0
-                    ),
-                }
-            )
-        return result
+        return [_storage_device_dict(device) for device in storage_devices]
 
 
 def get_host_network_interfaces(host_id: str) -> List[Dict[str, Any]]:
@@ -504,10 +503,13 @@ async def update_or_create_host(  # NOSONAR
     ipv6: str = None,
     script_execution_enabled: bool = False,
     script_approval_required: Optional[bool] = None,
+    known_host=None,
 ):
     """
     Update existing host record or create a new one.  ``script_approval_required``
     is the agent's own setting; None (an older agent) leaves it as it is.
+    ``known_host`` is the host the session proved it is (agent_identity): it is
+    updated as it is, never another row that shares its name (28.5).
     """
     import logging
 
@@ -518,7 +520,11 @@ async def update_or_create_host(  # NOSONAR
         "Script execution enabled parameter: %s", sanitize_log(script_execution_enabled)
     )
 
-    host = db_session.query(models.Host).filter(models.Host.fqdn == hostname).first()
+    host = known_host
+    if host is None:
+        host = (
+            db_session.query(models.Host).filter(models.Host.fqdn == hostname).first()
+        )
     logger.info("Found existing host: %s", host is not None)
 
     if host:

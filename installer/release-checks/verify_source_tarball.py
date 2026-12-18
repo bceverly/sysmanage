@@ -108,24 +108,47 @@ def match_rule(path, rules):
 def check_member(path, data, mode_exec, tree, rules, oid_length):
     """Returns (status, message); status is ok / allowed / warn / fail."""
     oid = object_id(data, oid_length)
-    if path in tree:
-        git_mode, git_oid = tree[path]
-        if git_oid == oid:
-            if git_mode == "100755" and not mode_exec:
-                return "warn", "same bytes, but not executable as in git"
-            return "ok", ""
+    if path in tree and tree[path][1] == oid:
+        if tree[path][0] == "100755" and not mode_exec:
+            return "warn", "same bytes, but not executable as in git"
+        return "ok", ""
     rule = match_rule(path, rules)
     if rule:
-        kind, argument, reason = rule
-        if kind == "generated":
-            return "allowed", reason
-        source = argument + path.split("/", 1)[1] if "/" in path else argument
-        if source in tree and tree[source][1] == oid:
-            return "allowed", f"copy of {source}"
-        return "fail", f"should be a copy of {source} but is not"
+        return check_rule(path, oid, tree, rule)
     if path in tree:
         return "fail", "differs from the tagged source"
     return "fail", "not in the tagged source and not a listed build product"
+
+
+def check_rule(path, oid, tree, rule):
+    """(status, message) for a path a build-product rule matches."""
+    kind, argument, reason = rule
+    if kind == "generated":
+        return "allowed", reason
+    source = argument + path.split("/", 1)[1] if "/" in path else argument
+    if source in tree and tree[source][1] == oid:
+        return "allowed", f"copy of {source}"
+    return "fail", f"should be a copy of {source} but is not"
+
+
+def member_data(archive, member):
+    """The bytes to compare for one member, or None for a special file."""
+    if member.issym():
+        return member.linkname.encode("utf-8", "surrogateescape")
+    if member.isfile() or member.islnk():
+        return archive.extractfile(member).read()
+    return None
+
+
+def tally(status, path, message, failures, warnings, counts):
+    """Record one member's result."""
+    if status == "fail":
+        failures.append((path, message))
+    elif status == "warn":
+        warnings.append((path, message))
+        counts["ok"] += 1
+    else:
+        counts[status] += 1
 
 
 def check_tarball(tarball, tree, rules, oid_length):
@@ -141,23 +164,14 @@ def check_tarball(tarball, tree, rules, oid_length):
             path = name[len(top) :] if top and name.startswith(top) else name
             if member.isdir() or not path:
                 continue
-            if member.issym():
-                data = member.linkname.encode("utf-8", "surrogateescape")
-            elif member.isfile() or member.islnk():
-                data = archive.extractfile(member).read()
-            else:
+            data = member_data(archive, member)
+            if data is None:
                 failures.append((path, "device, FIFO or other special file"))
                 continue
             status, message = check_member(
                 path, data, bool(member.mode & 0o111), tree, rules, oid_length
             )
-            if status == "fail":
-                failures.append((path, message))
-            elif status == "warn":
-                warnings.append((path, message))
-                counts["ok"] += 1
-            else:
-                counts[status] += 1
+            tally(status, path, message, failures, warnings, counts)
     return failures, warnings, counts
 
 

@@ -189,6 +189,21 @@ describe("ProcessesPanel", () => {
     expect(await screen.findByText("Kill queued")).toBeInTheDocument();
   });
 
+  test("a process without a name is never sent for termination", async () => {
+    vi.mocked(doGetHostProcesses).mockResolvedValue([
+      proc({ process_name: "" }),
+    ] as never);
+    render(<ProcessesPanel {...props()} />);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Kill" }))[0]);
+    await screen.findByText("Terminate Process");
+    const buttons = screen.getAllByRole("button", { name: "Kill" });
+    fireEvent.click(buttons[buttons.length - 1]);
+    expect(
+      await screen.findByText(/cannot be terminated safely/),
+    ).toBeInTheDocument();
+    expect(doKillHostProcess).not.toHaveBeenCalled();
+  });
+
   test("reports a failed termination", async () => {
     vi.mocked(doKillHostProcess).mockRejectedValue(new Error("denied"));
     render(<ProcessesPanel {...props()} />);

@@ -24,6 +24,7 @@ vi.mock("../../Services/updates", () => ({
     getOSUpgrades: vi.fn(),
     getOSUpgradesSummary: vi.fn(),
     executeOSUpgrades: vi.fn(),
+    executeOSUpgradeTargets: vi.fn(),
     getReleaseUpgradeHosts: vi.fn(),
     startReleaseUpgrade: vi.fn(),
   },
@@ -73,6 +74,7 @@ describe("OSUpgrades", () => {
     } as never);
     vi.mocked(updatesService.getOSUpgradesSummary).mockResolvedValue(SUMMARY as never);
     vi.mocked(updatesService.executeOSUpgrades).mockResolvedValue(undefined as never);
+    vi.mocked(updatesService.executeOSUpgradeTargets).mockResolvedValue({ results: [] } as never);
     vi.mocked(updatesService.getReleaseUpgradeHosts).mockResolvedValue([]);
   });
 
@@ -147,7 +149,7 @@ describe("OSUpgrades", () => {
     expect(triggerRefresh).toHaveBeenCalled();
   });
 
-  test("select-all then execute dispatches one call per host", async () => {
+  test("select-all then execute sends one request, each host with its own manager", async () => {
     render(<OSUpgrades />);
     await screen.findByText("alpha.invalid");
     clickSelectAll();
@@ -155,12 +157,27 @@ describe("OSUpgrades", () => {
       expect(screen.getByText(/Select All/).textContent).toContain("(2/2)"),
     );
     fireEvent.click(screen.getByRole("button", { name: /Execute Selected OS Upgrades/ }));
-    // Two distinct hosts -> two dispatches, each carrying only its own manager.
+    // ONE request (four-eyes counts its hosts), each host carrying only its
+    // own manager.
     await waitFor(() =>
-      expect(updatesService.executeOSUpgrades).toHaveBeenCalledTimes(2),
+      expect(updatesService.executeOSUpgradeTargets).toHaveBeenCalledTimes(1),
     );
-    expect(updatesService.executeOSUpgrades).toHaveBeenCalledWith(["h1"], ["ubuntu-release"]);
-    expect(updatesService.executeOSUpgrades).toHaveBeenCalledWith(["h2"], ["fedora-release"]);
+    expect(updatesService.executeOSUpgradeTargets).toHaveBeenCalledWith([
+      { host_id: "h1", package_managers: ["ubuntu-release"] },
+      { host_id: "h2", package_managers: ["fedora-release"] },
+    ]);
+    expect(updatesService.executeOSUpgrades).not.toHaveBeenCalled();
+  });
+
+  test("an upgrade held for a second approver says so", async () => {
+    vi.mocked(updatesService.executeOSUpgradeTargets).mockResolvedValue({
+      status: "awaiting_approval", request_id: "r1", kind: "os_upgrade", hosts: 2,
+    } as never);
+    render(<OSUpgrades />);
+    await screen.findByText("alpha.invalid");
+    clickSelectAll();
+    fireEvent.click(await screen.findByRole("button", { name: /Execute Selected OS Upgrades/ }));
+    expect(await screen.findByText(/waits for a second person/)).toBeInTheDocument();
   });
 
   test("the execute button is absent until something is selected", async () => {
@@ -178,7 +195,7 @@ describe("OSUpgrades", () => {
   });
 
   test("a dispatch failure marks the pending rows failed", async () => {
-    vi.mocked(updatesService.executeOSUpgrades).mockRejectedValue(
+    vi.mocked(updatesService.executeOSUpgradeTargets).mockRejectedValue(
       new Error("queue down"),
     );
     render(<OSUpgrades />);

@@ -103,6 +103,8 @@ def _build_apt_repoint_plan(repo_url: str, suite: str, components: str) -> dict:
             # and apt ignores it cleanly.  sed -i errors if the file is
             # absent; ignore_errors handles that.
             _cmd(
+                # Air-gap repoint plan: every argv is a constant (no variable argument).
+                # nosemgrep: sysmanage-direct-sudo -- constant argv
                 [
                     "sudo",
                     "sed",
@@ -117,6 +119,7 @@ def _build_apt_repoint_plan(repo_url: str, suite: str, components: str) -> dict:
             # Debian 12+'s deb822 sources, the same way (Debian 13 ships
             # only this file; ubuntu.sources is Ubuntu's).
             _cmd(
+                # nosemgrep: sysmanage-direct-sudo -- constant argv
                 [
                     "sudo",
                     "sed",
@@ -130,12 +133,14 @@ def _build_apt_repoint_plan(repo_url: str, suite: str, components: str) -> dict:
             ),
             # Comment out any active deb lines in the legacy sources.list.
             _cmd(
+                # nosemgrep: sysmanage-direct-sudo -- constant argv
                 ["sudo", "sed", "-i", "s/^deb /#deb /", "/etc/apt/sources.list"],
                 30,
                 True,
                 "disable legacy online sources.list",
             ),
             _cmd(
+                # nosemgrep: sysmanage-direct-sudo -- constant argv
                 ["sudo", "apt-get", "update"],
                 600,
                 False,
@@ -167,14 +172,20 @@ def _build_dnf_repoint_plan(repo_url: str) -> dict:
     return {
         "files": [_file("/etc/yum.repos.d/sysmanage-airgap.repo", repo)],
         "commands": [
+            # Air-gap repoint plan: every argv is a constant (no variable argument).
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "--set-disabled", "*"], 60, True,
                  "disable every upstream repository (dnf 4)"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "setopt", "*.enabled=0"], 60, True,
                  "disable every upstream repository (dnf 5)"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "--set-enabled", "sysmanage-airgap"],
                  60, True, "enable the local mirror (dnf 4)"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "setopt", "sysmanage-airgap.enabled=1"],
                  60, True, "enable the local mirror (dnf 5)"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "makecache"], 600, False,
                  "refresh dnf against the local mirror"),  # fmt: skip
         ],
@@ -195,10 +206,14 @@ def _build_zypper_repoint_plan(repo_url: str) -> dict:
     return {
         "files": [_file("/etc/zypp/repos.d/sysmanage-airgap.repo", repo)],
         "commands": [
+            # Air-gap repoint plan: every argv is a constant (no variable argument).
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "zypper", "--non-interactive", "modifyrepo", "--all",
                   "--disable"], 60, True, "disable every upstream repository"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "zypper", "--non-interactive", "modifyrepo", "--enable",
                   "sysmanage-airgap"], 60, False, "enable the local mirror"),  # fmt: skip
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "zypper", "--non-interactive", "refresh"], 600, False,
                  "refresh zypper against the local mirror"),  # fmt: skip
         ],
@@ -215,6 +230,8 @@ def _build_apk_repoint_plan(repo_url: str) -> dict:
     return {
         "files": [_file(APK_REPOSITORIES, f"{repo_url}\n")],
         "commands": [
+            # Air-gap repoint plan: every argv is a constant (no variable argument).
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "apk", "update"], 600, False,
                  "refresh apk against the local mirror"),  # fmt: skip
         ],
@@ -241,6 +258,8 @@ def _build_pkg_repoint_plan(repo_url: str) -> dict:
             _file("/usr/local/etc/pkg/repos/FreeBSD.conf", off),
         ],
         "commands": [
+            # Air-gap repoint plan: every argv is a constant (no variable argument).
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "pkg", "update"], 600, False,
                  "refresh pkg against the local mirror"),  # fmt: skip
         ],
@@ -280,18 +299,23 @@ def _tools_rpm(kind: str, files: list, commands: list, url: str, key: str) -> No
     refresh = commands.pop() if commands else None
     if kind == "dnf":
         commands.extend([
+            # Air-gap repoint plan: every argv is a constant (no variable argument).
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "--set-enabled", "sysmanage-tools"],
                  60, True, "enable the SysManage tools repository (dnf 4)"),
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "dnf", "config-manager", "setopt", "sysmanage-tools.enabled=1"],
                  60, True, "enable the SysManage tools repository (dnf 5)"),
         ])  # fmt: skip
     else:
         commands.append(
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
             _cmd(["sudo", "zypper", "--non-interactive", "modifyrepo", "--enable",
                   "sysmanage-tools"], 60, False, "enable the SysManage tools repository"),
         )  # fmt: skip
         # zypper takes the key from the repository's own gpgkey= (the
         # file deployed above): sudoers grants it no ``rpm --import``.
+        # nosemgrep: sysmanage-direct-sudo -- constant argv
         refresh = _cmd(["sudo", "zypper", "--non-interactive", "--gpg-auto-import-keys",
                         "refresh"], 600, False, "refresh zypper against the local mirror")  # fmt: skip
     if refresh:

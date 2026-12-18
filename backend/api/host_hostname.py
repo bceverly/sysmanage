@@ -94,7 +94,7 @@ def change_hostname(
         import re
 
         if not re.match(
-            r"^[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]$|^[a-zA-Z0-9]$", new_hostname
+            r"^[a-zA-Z0-9][a-zA-Z0-9.-]*[a-zA-Z0-9]\Z|^[a-zA-Z0-9]\Z", new_hostname
         ):
             raise HTTPException(
                 status_code=400,

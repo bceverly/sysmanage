@@ -3760,9 +3760,9 @@ jobs:
           # Configure the server
           sudo vim /etc/sysmanage.yaml
 
-          # Run database migrations
-          cd /opt/sysmanage
-          sudo -u sysmanage .venv/bin/python -m alembic upgrade head
+          # Run database migrations (control-plane chains + every tenant database).
+          # Upgrades of a running server do this and restart it on their own.
+          sudo sysmanage-migrate
 
           # Start the service
           sudo systemctl enable --now sysmanage
@@ -3800,9 +3800,10 @@ jobs:
           doas vi /etc/sysmanage.yaml
           # Update the database connection string
 
-          # Initialize database schema
+          # Run database migrations (control-plane chains + every tenant database)
           cd /usr/local/libexec/sysmanage
-          doas python3 -m alembic upgrade head
+          doas env PYTHONPATH=/usr/local/libexec/sysmanage:/usr/local/libexec/sysmanage/pip-packages \\
+            python3 scripts/sysmanage_migrate.py
 
           # Enable and start the service
           doas rcctl enable sysmanage
@@ -3835,9 +3836,8 @@ jobs:
           sudo vi /usr/local/etc/sysmanage/config.yaml
           # Update the database connection string
 
-          # Run database migrations
-          cd /usr/local/lib/sysmanage
-          sudo -u sysmanage .venv/bin/python -m alembic upgrade head
+          # Run database migrations (control-plane chains + every tenant database)
+          sudo sysmanage-migrate
 
           # Enable and start the services
           sudo sysrc sysmanage_enable=YES
@@ -3865,9 +3865,9 @@ jobs:
           sudo vi /etc/sysmanage.yaml
           # Update the database connection string
 
-          # Run database migrations
+          # Run database migrations (control-plane chains + every tenant database)
           cd /usr/local/lib/sysmanage
-          .venv/bin/python -m alembic upgrade head
+          sudo .venv/bin/python scripts/sysmanage_migrate.py
 
           # Install and configure nginx (if not already installed)
           brew install nginx
@@ -3904,11 +3904,8 @@ jobs:
           vi /usr/pkg/etc/sysmanage.yaml
           # Update the database connection string
 
-          # Initialize database schema
-          cd /usr/pkg/lib/sysmanage
-          python3.12 -m venv .venv
-          .venv/bin/pip install -r requirements-prod.txt
-          .venv/bin/python -m alembic upgrade head
+          # Run database migrations (control-plane chains + every tenant database)
+          sysmanage-migrate
 
           # Configure nginx (optional)
           cp /usr/pkg/share/examples/sysmanage/sysmanage-nginx.conf /usr/pkg/etc/nginx/sites-enabled/
@@ -3942,9 +3939,9 @@ jobs:
           sudo vi /etc/sysmanage.yaml
           # Update the database connection string
 
-          # Initialize database schema
-          cd /opt/sysmanage
-          sudo -u sysmanage .venv/bin/python -m alembic upgrade head
+          # Run database migrations (control-plane chains + every tenant database).
+          # Upgrades of a running server do this and restart it on their own.
+          sudo sysmanage-migrate
 
           # Start the services
           sudo systemctl enable --now sysmanage
@@ -3970,9 +3967,9 @@ jobs:
           sudo vi /etc/sysmanage.yaml
           # Update the database connection string
 
-          # Initialize database schema
-          cd /opt/sysmanage
-          sudo -u sysmanage .venv/bin/python -m alembic upgrade head
+          # Run database migrations (control-plane chains + every tenant database).
+          # Upgrades of a running server do this and restart it on their own.
+          sudo sysmanage-migrate
 
           # Start the services
           sudo systemctl enable --now sysmanage
@@ -4004,9 +4001,9 @@ jobs:
           vi /etc/sysmanage/sysmanage.yaml
           # Update the database connection string
 
-          # Initialize database schema
+          # Run database migrations (control-plane chains + every tenant database)
           cd /usr/libexec/sysmanage
-          PYTHONPATH=/usr/libexec/sysmanage/pip-packages python3 -m alembic upgrade head
+          PYTHONPATH=/usr/libexec/sysmanage/pip-packages python3 scripts/sysmanage_migrate.py
 
           # Enable and start the services
           rc-update add sysmanage default
@@ -4181,7 +4178,7 @@ jobs:
           ## Post-Installation Steps
 
           1. Configure database connection in \`/etc/sysmanage.yaml\`
-          2. Run database migrations: \`cd /opt/sysmanage && sudo -u sysmanage .venv/bin/python -m alembic upgrade head\`
+          2. Run database migrations: \`sudo sysmanage-migrate\` (control-plane chains and every tenant database; upgrades of a running deb/rpm server do this and restart it on their own, unless \`/etc/sysmanage/no-auto-migrate\` exists)
           3. Start the service: \`sudo systemctl start sysmanage\`
           4. Configure nginx to proxy requests to the backend
           5. Access the web interface at configured URL
@@ -5599,7 +5596,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: [deploy-launchpad, deploy-obs, deploy-copr]
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/') }}
+    # Only when a deploy job actually ran (succeeded or failed).  When all of
+    # them were skipped or canceled -- a superseded tag, a release whose deploy
+    # jobs did not apply -- there is nothing to compare, and failing here made
+    # the run red with no real problem (v3.16.1.9, 2026-12-17).
+    if: >-
+      ${{ always() && startsWith(github.ref, 'refs/tags/') &&
+      (contains(needs.*.result, 'success') || contains(needs.*.result, 'failure')) }}
     permissions:
       contents: read
     steps:

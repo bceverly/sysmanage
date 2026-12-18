@@ -21,12 +21,12 @@ vi.mock("react-i18next", () => {
 vi.mock("../../hooks/useModuleLicensed", () => ({ useModuleLicensed: vi.fn(() => true) }));
 vi.mock("../../Services/backupFourEyes", () => ({
   getFourEyes: vi.fn(), setFourEyes: vi.fn(), approveRestore: vi.fn(),
-  rejectRestore: vi.fn(), withdrawRestore: vi.fn(),
+  rejectRestore: vi.fn(), withdrawRestore: vi.fn(), setFleetFourEyes: vi.fn(),
 }));
 
 import { useModuleLicensed } from "../../hooks/useModuleLicensed";
 import {
-  approveRestore, getFourEyes, setFourEyes, withdrawRestore,
+  approveRestore, getFourEyes, setFleetFourEyes, setFourEyes, withdrawRestore,
 } from "../../Services/backupFourEyes";
 import BackupApprovalsCard from "../../Components/Backups/BackupApprovalsCard";
 
@@ -96,6 +96,88 @@ test("a held fleet restore shows the files it would overwrite (2026-11-25)", asy
   });
   render(<BackupApprovalsCard canManage canRestore />);
   expect(await screen.findByText(/over the files of 7 hosts: \/etc\/nginx, \/srv\/www/)).toBeTruthy();
+});
+
+// --- four-eyes for fleet-wide commands (28.5) ---------------------------------
+
+const fleetRequest = (over: Record<string, unknown> = {}) => request({
+  id: "f1", kind: "fleet_shell", fleet: true, host_id: null, fqdn: null,
+  name: "systemctl restart nginx", hosts: 40, snapshot: null, include: [],
+  can_approve: true, ...over,
+});
+const withFleet = (requests: unknown[], fleet = { enabled: true, hosts: 10, can_edit: true }) =>
+  vi.mocked(getFourEyes).mockResolvedValue({ enabled: false, ttl_hours: 24, fleet, requests } as never);
+
+test("a held fleet command says what, at how many hosts, and who asked", async () => {
+  withFleet([fleetRequest()]);
+  render(<BackupApprovalsCard canManage={false} canRestore={false} />);
+  expect(await screen.findByText('Run the shell command "systemctl restart nginx" on 40 hosts')).toBeTruthy();
+  expect(screen.getByText("40 hosts")).toBeTruthy();
+  expect(screen.getByText(/alice@example.com/)).toBeTruthy();
+  // Approved by someone with the command's own role, not the restore role.
+  fireEvent.click(screen.getByRole("button", { name: "Approve and send" }));
+  await waitFor(() => expect(approveRestore).toHaveBeenCalledWith("f1"));
+});
+
+test("without the command's role a fleet command cannot be decided", async () => {
+  withFleet([fleetRequest({ can_approve: false })]);
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText("40 hosts")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Approve and send" })).not.toBeInTheDocument();
+});
+
+test("the requester of a fleet command can only withdraw it", async () => {
+  localStorage.setItem("userid", "alice@example.com");
+  withFleet([fleetRequest()]);
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByRole("button", { name: "Withdraw" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Approve and send" })).not.toBeInTheDocument();
+});
+
+test("every fleet kind reads as a sentence", async () => {
+  withFleet([
+    fleetRequest({ id: "a", kind: "update_run", name: "openssl, curl", hosts: 12 }),
+    fleetRequest({ id: "b", kind: "config_job", name: "nightly", hosts: 30 }),
+    fleetRequest({ id: "c", kind: "clock_resync", name: null, hosts: 11 }),
+  ]);
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText("Update openssl, curl on 12 hosts")).toBeTruthy();
+  expect(screen.getByText('Run the job template "nightly" on 30 hosts')).toBeTruthy();
+  expect(screen.getByText("Step the clocks of 11 hosts")).toBeTruthy();
+});
+
+test("the hosts grid's bulk kinds read as sentences", async () => {
+  withFleet([
+    fleetRequest({ id: "a", kind: "host_reboot", name: null, hosts: 12 }),
+    fleetRequest({ id: "b", kind: "host_shutdown", name: null, hosts: 13 }),
+    fleetRequest({ id: "c", kind: "agent_update", name: null, hosts: 14 }),
+    fleetRequest({ id: "d", kind: "otel_deploy", name: null, hosts: 15 }),
+  ]);
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText("Reboot 12 hosts")).toBeTruthy();
+  expect(screen.getByText("Shut down 13 hosts")).toBeTruthy();
+  expect(screen.getByText("Update the agent on 14 hosts")).toBeTruthy();
+  expect(screen.getByText("Deploy OpenTelemetry to 15 hosts")).toBeTruthy();
+});
+
+test("the fleet setting saves on and the host count", async () => {
+  vi.mocked(setFleetFourEyes).mockResolvedValue({ enabled: true, hosts: 25 });
+  withFleet([], { enabled: false, hosts: 10, can_edit: true });
+  render(<BackupApprovalsCard canManage canRestore />);
+  const field = await screen.findByLabelText("More hosts than");
+  fireEvent.change(field, { target: { value: "25" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(false, 25));
+  fireEvent.click(screen.getByRole("switch", { name: /many hosts at once need a second approver/ }));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 25));
+}, 15000); // several round trips: slow under a loaded runner
+
+test("without the security role the fleet setting is read-only", async () => {
+  withFleet([], { enabled: true, hosts: 10, can_edit: false });
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText(/more than 10 hosts at once waits/)).toBeTruthy();
+  expect(screen.getByRole("switch", { name: /many hosts at once/ })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
 });
 
 // These tests read the cards' details, which start folded (AttentionCard).

@@ -26,6 +26,7 @@ from backend.api.repository_mirroring_helpers import (
     _parse_uuid,
 )
 from backend.api.repository_mirroring_schemas import ImageTrackRequest
+from backend.api.role_required import MANAGE_MIRRORS_ROLE
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
@@ -60,7 +61,8 @@ def list_tracked_images(mirror_id: str, db: Session = Depends(get_tenant_db)):
 
 
 @router.post(
-    "/mirror-repositories/{mirror_id}/images", dependencies=[Depends(JWTBearer())]
+    "/mirror-repositories/{mirror_id}/images",
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def track_image(
     mirror_id: str,
@@ -103,7 +105,7 @@ def track_image(
 
 @router.delete(
     "/mirror-repositories/{mirror_id}/images/{image_content_id}",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def untrack_image(
     mirror_id: str, image_content_id: str, db: Session = Depends(get_tenant_db)
@@ -128,7 +130,7 @@ def untrack_image(
 
 @router.post(
     "/mirror-repositories/{mirror_id}/capture-images",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
 )
 def capture_images(mirror_id: str, db: Session = Depends(get_tenant_db)):
     engine = _check_oci_proxy_module()

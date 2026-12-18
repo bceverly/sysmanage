@@ -77,17 +77,28 @@ describe('processes service', () => {
     });
 
     describe('doKillHostProcess', () => {
-        it('kills a process with default options', async () => {
+        it('kills a process with default options and the name it showed', async () => {
             vi.mocked(api.post).mockResolvedValueOnce({ data: mockSimpleResult });
 
-            const result = await doKillHostProcess('host-1', 42);
+            const result = await doKillHostProcess('host-1', 42, { expectedName: 'sshd' });
 
             expect(result).toEqual(mockSimpleResult);
             expect(api.post).toHaveBeenCalledWith('/api/v1/host/host-1/processes/42/kill', {
                 force: false,
-                expected_name: null,
+                expected_name: 'sshd',
             });
         });
+
+        it.each([undefined, '', '   '])(
+            'never sends a kill without the process name (%s)',
+            async (name) => {
+                vi.mocked(api.post).mockClear();
+                await expect(
+                    doKillHostProcess('host-1', 42, { expectedName: name as unknown as string }),
+                ).rejects.toThrow();
+                expect(api.post).not.toHaveBeenCalled();
+            },
+        );
 
         it('kills a process with force and expectedName options', async () => {
             vi.mocked(api.post).mockResolvedValueOnce({ data: mockSimpleResult });
@@ -106,7 +117,9 @@ describe('processes service', () => {
 
         it('rethrows on error', async () => {
             vi.mocked(api.post).mockRejectedValueOnce(new Error('Kill failed'));
-            await expect(doKillHostProcess('host-1', 42)).rejects.toThrow('Kill failed');
+            await expect(
+                doKillHostProcess('host-1', 42, { expectedName: 'sshd' }),
+            ).rejects.toThrow('Kill failed');
         });
     });
 });

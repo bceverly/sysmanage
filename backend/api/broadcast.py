@@ -40,11 +40,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.db import get_db
 from backend.persistence.partitions import iter_host_databases
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import MessageType
@@ -111,7 +113,11 @@ def _parse_tag_uuid_or_400(value: Optional[str]) -> Optional[uuid.UUID]:
         ) from exc
 
 
-@router.post("", response_model=BroadcastResponse)
+@router.post(
+    "",
+    response_model=BroadcastResponse,
+    dependencies=[role_required(SecurityRoles.SEND_BROADCAST)],
+)
 def broadcast_to_fleet(
     request: BroadcastRequest,
     db: Session = Depends(get_db),

@@ -176,6 +176,17 @@ def _parse_native(native, names):
     return hits
 
 
+def _covered_targets(raw, os_map, native, covers, archs):
+    """The targets a ``covers:`` list names for one native target."""
+    out = []
+    for cov in covers:
+        os_id, _, cycle = str(cov).partition(" ")
+        if os_id not in os_map:
+            raise ConfigError(f"channel {raw['id']}: unknown os in covers {cov!r}")
+        out.append(Target(str(native), os_id, cycle, archs))
+    return out
+
+
 def _channel_targets(raw, os_map):
     chan = Channel(raw, [])
     names = chan.names(os_map)
@@ -190,13 +201,7 @@ def _channel_targets(raw, os_map):
             )
         archs, covers = _target_spec(value)
         if covers is not None:
-            for cov in covers:
-                os_id, _, cycle = str(cov).partition(" ")
-                if os_id not in os_map:
-                    raise ConfigError(
-                        f"channel {raw['id']}: unknown os in covers {cov!r}"
-                    )
-                chan.targets.append(Target(str(native), os_id, cycle, archs))
+            chan.targets.extend(_covered_targets(raw, os_map, native, covers, archs))
             continue
         hits = _parse_native(str(native), names)
         if not hits:

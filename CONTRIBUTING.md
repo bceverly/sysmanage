@@ -57,6 +57,18 @@ emergencies with `git push --no-verify`.
   a local engine build. If a test fails with *"no loadable engine for `<plat>/<arch>`"*,
   build the Pro+ engines for your platform (`make build` in the `sysmanage-professional-plus`
   checkout). Tests skip cleanly when no Pro+ checkout is present (OSS-only run).
+- **Bundled components (review rule)**: no new bundle without a reason.  A
+  change that vendors, pins or bundles anything into a server or agent package
+  (a Python, a library, a tool, a service, a downloaded binary) must add an
+  entry to `bundled-components.yaml` in the same change: why the operating
+  system cannot provide it, the releases that need it (`needed_by`, named as in
+  `build-targets.yaml`), where its version is pinned, and what watches it for
+  updates (`none` if nothing does).  Reviewers reject a bundle without an entry.
+  `make lint` (`scripts/check_bundled_components.py`) fails on a pin in a
+  package manifest with no entry, on pins that should agree and do not, and on
+  a bundle whose releases have all left `build-targets.yaml`.  Copy the file to
+  `sysmanage-docs/data/bundled-components.yaml` (and run `make matrix` there)
+  so the published list stays current.
 
 ### 4. Formatting & Linting
 - Python: `black` + `pylint`

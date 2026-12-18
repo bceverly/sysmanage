@@ -30,6 +30,7 @@ from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.models import content_lifecycle as clm
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services import content_lifecycle_result_handlers as clrh
 
 _CV = "/api/v1/content-lifecycle/content-views"
@@ -92,8 +93,10 @@ def env():
 
     app.dependency_overrides[get_shared_db] = _shared
     app.dependency_overrides[get_tenant_db] = _tenant
+    # The user holds every role unless a test takes one away (ROADMAP 28.1).
+    roles = set(SecurityRoles)
     app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
-        id=_ACTOR
+        id=_ACTOR, has_role=lambda role: role in roles
     )
 
     async def _bypass_auth(self, request: Request):
@@ -123,6 +126,7 @@ def env():
                     shared_s=shared_s,
                     tenant_s=tenant_s,
                     dispatched=dispatched,
+                    roles=roles,
                 )
     finally:
         shared_engine.dispose()

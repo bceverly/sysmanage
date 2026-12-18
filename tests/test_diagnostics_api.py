@@ -29,6 +29,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend.api import diagnostics as diag
+from backend.security.roles import SecurityRoles
 
 MOD = "backend.api.diagnostics"
 HOST_ID = "33333333-3333-4333-8333-333333333333"
@@ -147,8 +148,12 @@ def _report(**overrides):
     return report
 
 
-def _user():
-    return SimpleNamespace(id="u1", userid="admin@invalid")
+def _user(*roles):
+    """A user holding ``roles`` (by default the one collecting needs)."""
+    granted = set(roles or (SecurityRoles.VIEW_HOST_DETAILS,))
+    return SimpleNamespace(
+        id="u1", userid="admin@invalid", has_role=lambda role: role in granted
+    )
 
 
 class _Env:
@@ -192,6 +197,21 @@ class TestCollectDiagnostics:
                 host_id, request=request, current_user=_user()
             )
         return out, env
+
+    @pytest.mark.asyncio
+    async def test_a_user_without_the_role_is_refused_before_anything_is_queued(
+        self,
+    ):
+        # ROADMAP 28.1: any login could pull a host's logs and configuration.
+        session = _FakeSession(Host=[_host()])
+        env = _Env(session)
+        with env, pytest.raises(HTTPException) as refused:
+            diag.collect_diagnostics(
+                HOST_ID, current_user=_user(SecurityRoles.ADD_USER)
+            )
+        assert refused.value.status_code == 403
+        assert "VIEW_HOST_DETAILS" in refused.value.detail
+        assert not env.queued and not env.audits
 
     @pytest.mark.asyncio
     async def test_a_request_creates_a_report_and_queues_the_command(self):

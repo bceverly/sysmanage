@@ -74,6 +74,9 @@ def _audit(db: Session, host_id: str, run_id: str, description: str) -> None:
     )
 
 
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/cloud-backup-secret")
 def agent_cloud_backup_secret(
     request: Request,
@@ -104,6 +107,9 @@ def agent_cloud_backup_secret(
     return JSONResponse({"password": password}, headers=_NO_STORE)
 
 
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/cloud-backup-code")
 def agent_cloud_backup_code(
     request: Request,

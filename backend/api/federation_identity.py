@@ -23,8 +23,10 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
+from backend.security.roles import SecurityRoles
 from backend.services import federation_identity_service
 
 logger = logging.getLogger(__name__)
@@ -74,6 +76,7 @@ class TlsCertResponse(BaseModel):
     identity_role: str | None = None
 
 
+# nosemgrep: sysmanage-route-without-auth -- public cert + identity proof
 @public_router.get("/tls-cert", response_model=TlsCertResponse)
 def get_tls_cert():
     """Return this server's federation TLS certificate (public, unauthenticated).
@@ -156,7 +159,11 @@ def list_trusted_peers():
     return TrustedPeerList(trusted=[TrustedPeer(**row) for row in rows])
 
 
-@router.post("/trusted-peers", response_model=TrustedPeer)
+@router.post(
+    "/trusted-peers",
+    response_model=TrustedPeer,
+    dependencies=[role_required(SecurityRoles.MANAGE_SERVER_SETTINGS)],
+)
 def import_trusted_peer(payload: ImportTrustedPeer):
     """Import a peer's federation public key into the trusted keyring."""
     try:
@@ -175,7 +182,11 @@ def import_trusted_peer(payload: ImportTrustedPeer):
     return TrustedPeer(**result)
 
 
-@router.delete("/trusted-peers/{name}", status_code=204)
+@router.delete(
+    "/trusted-peers/{name}",
+    status_code=204,
+    dependencies=[role_required(SecurityRoles.MANAGE_SERVER_SETTINGS)],
+)
 def remove_trusted_peer(name: str):
     """Remove a trusted peer key by name."""
     if not federation_identity_service.remove_federation_peer(name):

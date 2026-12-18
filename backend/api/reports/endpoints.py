@@ -428,6 +428,7 @@ def _build_report_pdf(reporting_engine, report_type, template_id, tenant_id):
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- static placeholder image, no data
 @router.get("/screenshots/{report_id}")
 @router.head("/screenshots/{report_id}")
 @router.options("/screenshots/{report_id}")

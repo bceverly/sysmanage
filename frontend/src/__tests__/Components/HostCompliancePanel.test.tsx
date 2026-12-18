@@ -68,6 +68,10 @@ vi.mock("../../Services/packageProfiles", async (orig) => {
 import { packageProfilesService } from "../../Services/packageProfiles";
 import HostCompliancePanel from "../../Components/HostCompliancePanel";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const PROFILE = {
   id: "p1",
   name: "Baseline",
@@ -190,4 +194,15 @@ describe("HostCompliancePanel", () => {
       await screen.findByText("Failed to dispatch live scan"),
     ).toBeInTheDocument();
   });
+});
+
+test("without Manage Package Profiles a scan cannot be started", async () => {
+  role.held = false;
+  try {
+    render(<HostCompliancePanel hostId="h1" />);
+    expect(await screen.findByText("Baseline")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Scan$/ })).toBeDisabled();
+  } finally {
+    role.held = true;
+  }
 });

@@ -30,6 +30,7 @@ from backend.persistence import models
 from backend.persistence.db import Base
 from backend.persistence.models import content_lifecycle as clm
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services import content_lifecycle_result_handlers as clrh
 
 _CV = "/api/v1/content-lifecycle/content-views"
@@ -155,8 +156,10 @@ def env():
 
     app.dependency_overrides[get_shared_db] = _shared
     app.dependency_overrides[get_tenant_db] = _tenant
+    # The user holds every role unless a test takes one away (ROADMAP 28.1).
+    roles = set(SecurityRoles)
     app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
-        id=_ACTOR
+        id=_ACTOR, has_role=lambda role: role in roles
     )
 
     async def _bypass_auth(self, request: Request):
@@ -195,6 +198,7 @@ def env():
                     shared_s=shared_s,
                     tenant_s=tenant_s,
                     dispatched=dispatched,
+                    roles=roles,
                     modules=modules,
                 )
     finally:
@@ -567,3 +571,54 @@ class TestPublishRepoints:
             or symlinks[-1]["plan"]["env_name"] == "Library"
         )
         assert symlinks[-1]["plan"]["version"] == 1
+
+
+# --- roles (ROADMAP 28.1) ---------------------------------------------------
+
+
+class TestRoles:
+    """Each route that runs a plan on a host checked no role: any login could
+    install nginx, rewrite a host's package sources, or release content."""
+
+    def _setup(self, env):
+        host = str(uuid.uuid4())
+        envs = _make_envs(env)
+        cv = _seed_cv(env)
+        _seed_serving(env, cv, host=host, pm="apt")
+        v1, v2 = _seed_version(env, cv, 1), _seed_version(env, cv, 2)
+        _bind(env, envs["Library"], cv, v1)
+        _bind(env, envs["Dev"], cv, v2, previous_id=v1)
+        return envs, cv
+
+    @pytest.mark.parametrize(
+        "suffix,role,body",
+        [
+            ("serve", SecurityRoles.ADD_PACKAGE, None),
+            ("repoint", SecurityRoles.ADD_THIRD_PARTY_REPOSITORY, "consumer"),
+            ("repoint-snaps", SecurityRoles.ADD_PACKAGE, "consumer"),
+            ("repoint-images", SecurityRoles.ADD_PACKAGE, "consumer"),
+            ("promote", SecurityRoles.APPLY_SOFTWARE_UPDATE, "promote"),
+            ("rollback", SecurityRoles.APPLY_SOFTWARE_UPDATE, "rollback"),
+        ],
+    )
+    def test_a_user_without_the_role_is_refused(self, env, suffix, role, body):
+        envs, cv = self._setup(env)
+        payload = {
+            None: None,
+            "consumer": {
+                "environment_id": envs["Library"],
+                "host_id": str(uuid.uuid4()),
+            },
+            "promote": {
+                "from_environment_id": envs["Library"],
+                "to_environment_id": envs["Test"],
+            },
+            "rollback": {"environment_id": envs["Dev"]},
+        }[body]
+        env.roles.discard(role)
+
+        r = env.client.post(f"{_CV}/{cv}/{suffix}", json=payload)
+
+        assert r.status_code == 403, r.text
+        assert role.name in r.json()["detail"]
+        assert not env.dispatched["plans"]

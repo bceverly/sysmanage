@@ -498,12 +498,22 @@ def fire_hosts(db, eng, profile, hosts, tags, settings, now, triggered_by, summa
                rollout)  # fmt: skip
 
 
-def fire_profile(db, eng, profile_row, now, triggered_by=None) -> Dict[str, int]:
+def profile_hosts(db, profile_row) -> list:
+    """The hosts a profile covers now."""
+    host_ids = profile_host_ids(db, [profile_row.id]).get(str(profile_row.id))
+    return covered_hosts(db, profile_dict(profile_row, host_ids))
+
+
+def fire_profile(  # pylint: disable=too-many-arguments
+    db, eng, profile_row, now, triggered_by=None, only=None
+) -> Dict[str, int]:
     """Run one policy now.  On the schedule (``triggered_by`` None) a host
     another policy wins for is left to that policy; a person's "run now"
     applies the profile they chose to every host it covers.  Either way a
     host with maintenance windows starts only inside one (26.2), and a
-    policy that rolls out fleet by fleet starts a rollout (26.4)."""
+    policy that rolls out fleet by fleet starts a rollout (26.4).
+    ``only``: the host ids a four-eyes approved "run now" was asked for
+    (28.5); a host the profile no longer covers is left out."""
     from backend.services import (  # pylint: disable=import-outside-toplevel
         auto_update_rollout as rollouts,
     )
@@ -513,6 +523,8 @@ def fire_profile(db, eng, profile_row, now, triggered_by=None) -> Dict[str, int]
     host_ids = profile_host_ids(db, [profile_row.id]).get(str(profile_row.id))
     profile = profile_dict(profile_row, host_ids)
     hosts = covered_hosts(db, profile)
+    if only is not None:
+        hosts = [host for host in hosts if str(host.id) in set(only)]
     tags = _tag_ids(db, [h.id for h in hosts])
     summary = {"queued": 0, "skipped": 0, "nothing": 0, "other_policy": 0,
                "waiting": 0}  # fmt: skip

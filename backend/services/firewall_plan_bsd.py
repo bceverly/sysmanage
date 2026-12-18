@@ -65,18 +65,25 @@ def _cmd(argv: List[str], description: str, ignore_errors: bool = False) -> Dict
     }
 
 
+def _spec_rules(family: str, spec: Dict):
+    """Yield (family, protocol, port) for each protocol one port spec permits."""
+    port = spec.get("port")
+    if not isinstance(port, int) or isinstance(port, bool):
+        return
+    for key, proto in _PROTOCOLS:
+        if spec.get(key):
+            yield family, proto, port
+
+
 def _port_rules(ipv4_ports: List[Dict], ipv6_ports: List[Dict]):
     """Yield (family, protocol, port) for every permit, de-duplicated, in order."""
     seen = set()
     for family, specs in (("inet", ipv4_ports or []), ("inet6", ipv6_ports or [])):
         for spec in specs:
-            port = spec.get("port")
-            if not isinstance(port, int) or isinstance(port, bool):
-                continue
-            for key, proto in _PROTOCOLS:
-                if spec.get(key) and (family, proto, port) not in seen:
-                    seen.add((family, proto, port))
-                    yield family, proto, port
+            for rule in _spec_rules(family, spec):
+                if rule not in seen:
+                    seen.add(rule)
+                    yield rule
 
 
 # ---------------------------------------------------------------------------

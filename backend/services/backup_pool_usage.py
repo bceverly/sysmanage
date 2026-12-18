@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 Key = Tuple[str, str]
 MAX_ENTRIES = 4096
-_NAME = re.compile(r"^[^/\x00]{1,255}$")
+_NAME = re.compile(r"^[^/\x00]{1,255}\Z")
 
 
 def _key(target_id: Any, repo_dir: str) -> Key:

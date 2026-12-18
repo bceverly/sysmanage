@@ -224,6 +224,10 @@ class CommandType(str, Enum):
 
     # Generic deployment commands
     DEPLOY_FILES = "deploy_files"
+    # Trust deployed CA anchors with the agent's own OS command (28.2): the
+    # secrets engine sends it, instead of shell steps, to agents that
+    # advertise it, so it works with the host's script execution off.
+    REFRESH_CA_TRUST = "refresh_ca_trust"
     EXECUTE_COMMAND_SEQUENCE = "execute_command_sequence"
     APPLY_DEPLOYMENT_PLAN = "apply_deployment_plan"
     # A swap file so ClamAV clears its memory floor (av_swap).
@@ -628,6 +632,25 @@ def create_message(raw_data: Dict[str, Any]) -> Message:
     return message
 
 
+def _extras(data: Dict[str, Any], named) -> Dict[str, Any]:
+    """Every item of ``data`` whose key is not one of ``named``."""
+    return {k: v for k, v in data.items() if k not in named}
+
+
+def _error_message(raw_data: Dict[str, Any]) -> Message:
+    """An ErrorMessage from either wire format."""
+    # Handle both old format (data.error_code) and new format (error_type at top level)
+    data = raw_data.get("data", {})
+    error_code = raw_data.get("error_type") or data.get("error_code", "")
+    error_message = raw_data.get("message") or data.get("error_message", "")
+    details = data.get("details") if data else raw_data.get("data", {})
+    return ErrorMessage(
+        error_code=error_code,
+        error_message=error_message,
+        details=details if isinstance(details, dict) else {},
+    )
+
+
 def _typed_message(  # NOSONAR
     raw_data: Dict[str, Any],
 ) -> Message:
@@ -641,11 +664,7 @@ def _typed_message(  # NOSONAR
             ipv4=data.get("ipv4"),
             ipv6=data.get("ipv6"),
             platform=data.get("platform"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k not in ["hostname", "ipv4", "ipv6", "platform"]
-            }
+            **_extras(data, ["hostname", "ipv4", "ipv6", "platform"])
         )
     if message_type == MessageType.COMMAND:
         data = raw_data.get("data", {})
@@ -671,24 +690,12 @@ def _typed_message(  # NOSONAR
             system_load=data.get("system_load"),
             memory_usage=data.get("memory_usage"),
             is_privileged=data.get("is_privileged"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in ["agent_status", "system_load", "memory_usage", "is_privileged"]
-            }
+            **_extras(
+                data, ["agent_status", "system_load", "memory_usage", "is_privileged"]
+            )
         )
     if message_type == MessageType.ERROR:
-        # Handle both old format (data.error_code) and new format (error_type at top level)
-        data = raw_data.get("data", {})
-        error_code = raw_data.get("error_type") or data.get("error_code", "")
-        error_message = raw_data.get("message") or data.get("error_message", "")
-        details = data.get("details") if data else raw_data.get("data", {})
-        return ErrorMessage(
-            error_code=error_code,
-            error_message=error_message,
-            details=details if isinstance(details, dict) else {},
-        )
+        return _error_message(raw_data)
     if message_type == MessageType.OS_VERSION_UPDATE:
         data = raw_data.get("data", {})
         return OSVersionUpdateMessage(
@@ -700,11 +707,9 @@ def _typed_message(  # NOSONAR
             machine_architecture=data.get("machine_architecture"),
             python_version=data.get("python_version"),
             os_info=data.get("os_info"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in [
+            **_extras(
+                data,
+                [
                     "platform",
                     "platform_release",
                     "platform_version",
@@ -713,8 +718,8 @@ def _typed_message(  # NOSONAR
                     "machine_architecture",
                     "python_version",
                     "os_info",
-                ]
-            }
+                ],
+            )
         )
     if message_type == MessageType.HARDWARE_UPDATE:
         data = raw_data.get("data", {})
@@ -728,11 +733,9 @@ def _typed_message(  # NOSONAR
             storage_details=data.get("storage_details"),
             network_details=data.get("network_details"),
             hardware_details=data.get("hardware_details"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in [
+            **_extras(
+                data,
+                [
                     "cpu_vendor",
                     "cpu_model",
                     "cpu_cores",
@@ -742,8 +745,8 @@ def _typed_message(  # NOSONAR
                     "storage_details",
                     "network_details",
                     "hardware_details",
-                ]
-            }
+                ],
+            )
         )
     if message_type == MessageType.USER_ACCESS_UPDATE:
         data = raw_data.get("data", {})
@@ -757,11 +760,9 @@ def _typed_message(  # NOSONAR
             regular_users=data.get("regular_users"),
             system_groups=data.get("system_groups"),
             regular_groups=data.get("regular_groups"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in [
+            **_extras(
+                data,
+                [
                     "users",
                     "groups",
                     "platform",
@@ -771,8 +772,8 @@ def _typed_message(  # NOSONAR
                     "regular_users",
                     "system_groups",
                     "regular_groups",
-                ]
-            }
+                ],
+            )
         )
     if message_type == MessageType.SOFTWARE_INVENTORY_UPDATE:
         data = raw_data.get("data", {})
@@ -781,17 +782,15 @@ def _typed_message(  # NOSONAR
             platform=data.get("platform"),
             total_packages=data.get("total_packages"),
             collection_timestamp=data.get("collection_timestamp"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in [
+            **_extras(
+                data,
+                [
                     "software_packages",
                     "platform",
                     "total_packages",
                     "collection_timestamp",
-                ]
-            }
+                ],
+            )
         )
     if message_type == MessageType.HOST_APPROVED:
         data = raw_data.get("data", {})
@@ -799,20 +798,12 @@ def _typed_message(  # NOSONAR
             host_id=data.get("host_id"),
             approval_status=data.get("approval_status", "approved"),
             certificate=data.get("certificate"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k not in ["host_id", "approval_status", "certificate"]
-            }
+            **_extras(data, ["host_id", "approval_status", "certificate"])
         )
     if message_type == MessageType.SCRIPT_EXECUTION_RESULT:
         # Script execution results come with data at the top level, not under a 'data' field
         # Extract all fields except message_type, message_id, and timestamp
-        script_data = {
-            k: v
-            for k, v in raw_data.items()
-            if k not in ["message_type", "message_id", "timestamp"]
-        }
+        script_data = _extras(raw_data, ["message_type", "message_id", "timestamp"])
         return ScriptExecutionResultMessage(
             script_id=script_data.get("script_id"),
             execution_id=script_data.get("execution_id"),
@@ -825,11 +816,9 @@ def _typed_message(  # NOSONAR
             error=script_data.get("error"),
             timeout=script_data.get("timeout", False),
             hostname=script_data.get("hostname"),
-            **{
-                k: v
-                for k, v in script_data.items()
-                if k
-                not in [
+            **_extras(
+                script_data,
+                [
                     "script_id",
                     "execution_id",
                     "success",
@@ -841,8 +830,8 @@ def _typed_message(  # NOSONAR
                     "error",
                     "timeout",
                     "hostname",
-                ]
-            }
+                ],
+            )
         )
     if message_type == MessageType.DIAGNOSTIC_COLLECTION_RESULT:
         data = raw_data.get("data", {})
@@ -862,11 +851,9 @@ def _typed_message(  # NOSONAR
             error=data.get("error"),
             collection_time=data.get("collection_time"),
             hostname=data.get("hostname"),
-            **{
-                k: v
-                for k, v in data.items()
-                if k
-                not in [
+            **_extras(
+                data,
+                [
                     "collection_id",
                     "success",
                     "system_logs",
@@ -882,8 +869,8 @@ def _typed_message(  # NOSONAR
                     "error",
                     "collection_time",
                     "hostname",
-                ]
-            }
+                ],
+            )
         )
     # Default fallback
     return Message.from_dict(raw_data)

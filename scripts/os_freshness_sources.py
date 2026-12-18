@@ -258,11 +258,7 @@ def _check_downloads(config, docs, families, downloads, report):
         pid = product.get("id")
         fams = {f.get("id"): f for f in product.get("families") or []}
         for fid, spec in families.items():
-            listed = {}
-            for row in (fams.get(fid) or {}).get("rows") or []:
-                hit = _split_release(spec, row.get("release"))
-                if hit:
-                    listed.setdefault(hit[0], set()).add(_norm(spec, hit[1]))
+            listed = _listed_releases(spec, (fams.get(fid) or {}).get("rows") or [])
             for os_id in _family_oses(spec):
                 declared = _declared_for(config, [pid], os_id, spec.get("compare"))
                 docs_set = listed.get(os_id, set())
@@ -276,6 +272,16 @@ def _check_downloads(config, docs, families, downloads, report):
                     declared,
                     report,
                 )
+
+
+def _listed_releases(spec, rows):
+    """os -> normalized releases the docs rows of one family show."""
+    listed = {}
+    for row in rows:
+        hit = _split_release(spec, row.get("release"))
+        if hit:
+            listed.setdefault(hit[0], set()).add(_norm(spec, hit[1]))
+    return listed
 
 
 def _check_capabilities(config, docs, families, caps, report):
@@ -295,17 +301,24 @@ def _check_capabilities(config, docs, families, caps, report):
                 config, ["server", "agent"], os_id, spec.get("compare")
             )
             where = f"{rel}: releases -> {fid} -> releases ({text!r})"
-            if "newer" in segment and declared:
-                low = _sorted(declared)[0]
-                floor = _sorted(tokens)[0]
-                if low != floor:
-                    _docs_compare(
-                        config, where, "server and agent", os_id, {floor}, {low}, report
-                    )
-                continue
-            _docs_compare(
-                config, where, "server and agent", os_id, tokens, declared, report
+            _compare_capability(
+                config, where, os_id, "newer" in segment, tokens, declared, report
             )
+
+
+def _compare_capability(config, where, os_id, open_ended, tokens, declared, report):
+    """One capabilities.yaml segment against the declared releases.
+
+    An open-ended segment ("X or newer") is compared on its floor only."""
+    if open_ended and declared:
+        low = _sorted(declared)[0]
+        floor = _sorted(tokens)[0]
+        if low != floor:
+            _docs_compare(
+                config, where, "server and agent", os_id, {floor}, {low}, report
+            )
+        return
+    _docs_compare(config, where, "server and agent", os_id, tokens, declared, report)
 
 
 def _capability_segment(spec, os_id, text):

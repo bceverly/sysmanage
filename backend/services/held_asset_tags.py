@@ -34,7 +34,7 @@ from backend.services.audit_service import ActionType, AuditService, EntityType
 
 logger = logging.getLogger(__name__)
 
-_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z")
 _PLACEHOLDER_UUIDS = frozenset(
     {
         "00000000-0000-0000-0000-000000000000",

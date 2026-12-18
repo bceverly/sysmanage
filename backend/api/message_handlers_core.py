@@ -15,25 +15,29 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.api.error_constants import error_host_not_registered
 from backend.api.host_registration import tenant_host_refusal
+from backend.api.message_handlers_heartbeat import handle_heartbeat
 from backend.i18n import _
 from backend.persistence.models import Host, HostChild
-from backend.security import agent_identity, agent_mtls, session_binding
-from backend.services import (
-    agent_activity,
-    agent_version_change,
-    clock_tracking,
-    host_boot,
-    host_public_address,
-    kernel_boots,
-    restate_versions,
-    tls_posture,
+from backend.security import (
+    agent_identity,
+    agent_mtls,
+    command_keys,
+    session_binding,
 )
+from backend.services import agent_version_change
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
-from backend.websocket import delivery_confirmation, heartbeat_batch, report_window
+from backend.websocket import delivery_confirmation, inbound_identity, report_window
 
 # Use standard logger that respects /etc/sysmanage.yaml configuration
 logger = logging.getLogger(__name__)
+
+# handle_heartbeat lives in message_handlers_heartbeat; callers import it here.
+__all__ = [
+    "validate_host_authentication",
+    "handle_system_info",
+    "handle_heartbeat",
+]
 
 
 async def validate_host_authentication(
@@ -180,6 +184,52 @@ def _refuse_claim(db, connection, claim, message_data):
     }
 
 
+def _proven_host(claim, hostname):
+    """The host the session proved it is, when it reports that host's own
+    name; None otherwise (a new host, or a host renamed on its own)."""
+    host = claim.host
+    if host is not None and hostname and host.fqdn == hostname:
+        return host
+    return None
+
+
+def _identity_refusal(db, connection, claim, message_data):
+    """28.5: the reply refusing a SYSTEM_INFO whose host name is not a plain
+    name, or is ANOTHER host's name, else None.
+
+    The session has proven host A (its id and token).  The host row it is
+    bound to, sent commands for and handed the token of is looked up by the
+    NAME it reports -- so a compromised A reporting B's name took over B:
+    B's token and id came back, and B's commands went to A."""
+    hostname = message_data.get("hostname")
+    if hostname and inbound_identity.clean_hostname(hostname) is None:
+        inbound_identity.refuse(
+            "host name is not a plain name",
+            "system_info",
+            getattr(claim.host, "id", None),
+            str(hostname)[:80],
+        )
+        return {
+            "message_type": "error",
+            "error_type": "invalid_hostname",
+            "message": _("Invalid hostname format"),
+            "data": {},
+        }
+    host = claim.host
+    if host is None or not hostname or host.fqdn == hostname:
+        return None
+    other = db.query(Host).filter(Host.fqdn == hostname, Host.id != host.id).first()
+    if other is None:
+        return None
+    inbound_identity.refuse(
+        "reports the name of another host", "system_info", host.id, other.id
+    )
+    refused = agent_identity.Claim(
+        agent_identity.REFUSED, other, agent_identity.CREDENTIAL_REQUIRED
+    )
+    return _refuse_claim(db, connection, refused, message_data)
+
+
 def _certificate_refusal(db, connection, claim):
     """Agent mutual TLS (25.10): the reply refusing this session, or None.
 
@@ -246,8 +296,12 @@ async def _handle_system_info_impl(db: Session, connection, message_data: dict):
         return refusal
     if await session_binding.system_info_refused(connection, claim.host):
         return None  # closed: its connection token names another host (28.4)
-    ipv4 = message_data.get("ipv4")
-    ipv6 = message_data.get("ipv6")
+    refusal = _identity_refusal(db, connection, claim, message_data)
+    if refusal is not None:
+        return refusal
+    # Stored, shown and passed on to other systems: plain addresses only.
+    ipv4 = inbound_identity.clean_ip(message_data.get("ipv4"))
+    ipv6 = inbound_identity.clean_ip(message_data.get("ipv6"))
     platform = message_data.get("platform")
 
     # System info received from agent
@@ -276,6 +330,7 @@ async def _handle_system_info_impl(db: Session, connection, message_data: dict):
             ipv6,
             script_execution_enabled,
             script_approval_required=message_data.get("script_approval_required"),
+            known_host=_proven_host(claim, hostname),
         )
 
         # Check for auto-approve token and perform auto-approval if valid
@@ -619,7 +674,7 @@ def _process_approved_system_info(
             "Could not push logging config to %s: %s", sanitize_log(hostname), exc
         )
 
-    return {
+    reply = {
         "message_type": "registration_success",
         "approved": True,
         "hostname": hostname,
@@ -629,310 +684,10 @@ def _process_approved_system_info(
         "initial_report_window_seconds": report_window.suggest(db),
         # The agent may wait for message_stored before forgetting a message.
         "delivery_confirmation": delivery_confirmation.SUPPORTED,
+        # The identity again, under "data": the part of a message the
+        # signature covers.  An agent that holds command keys accepts a
+        # CHANGED identity only from a signed registration_success whose
+        # signed data names it (ROADMAP 28.2).
+        "data": {"host_id": str(host.id), "host_token": host.host_token},
     }
-
-
-async def handle_heartbeat(db: Session, connection, message_data: dict):  # NOSONAR
-    """Handle heartbeat message from agent."""
-    from backend.utils.host_validation import validate_host_id
-
-    # Check if connection has no hostname - handle this case specially for tests
-    if (
-        hasattr(connection, "hostname")
-        and connection.hostname is None
-        and hasattr(connection, "host_id")
-        and str(connection.host_id).startswith("<Mock")
-    ):
-        # This is a test case with no hostname - send ack without database query
-        ack_message = {
-            "message_type": "ack",
-            "message_id": message_data.get("message_id", "unknown"),
-            "data": {"status": "received"},
-        }
-        await connection.send_message(ack_message)
-        return {"message_type": "success"}
-
-    # Check for host_id in message data (agent-provided).  A session already
-    # bound to that host proved it at the handshake (Phase 22.0) -- no need to
-    # look it up again on every heartbeat (Phase 22.2: one query per agent per
-    # 30 s on the thread serving every agent).
-    agent_host_id = message_data.get("host_id")
-    bound_host = getattr(connection, "host_id", None)
-    already_verified = bound_host is not None and str(bound_host) == str(agent_host_id)
-    if (
-        agent_host_id
-        and not already_verified
-        and not await validate_host_id(db, connection, agent_host_id)
-    ):
-        return {
-            "message_type": "error",
-            "error_type": "host_not_registered",
-            "message": error_host_not_registered(),
-            "data": {},
-        }
-
-    # Phase 23.3: the clock figure measured from this heartbeat (api/agent.py)
-    # is written to the host row when due -- rate-limited and batched, so
-    # nothing extra on the usual heartbeat.
-    try:
-        clock_tracking.persist_if_due(connection, db.get_bind())
-    except Exception:  # pylint: disable=broad-exception-caught
-        # Bookkeeping must never fail the heartbeat itself.  (This function
-        # binds a local ``logger`` further down, so name the module's here.)
-        logging.getLogger(__name__).exception(
-            "Clock tracking: could not queue the clock figure for host %s",
-            getattr(connection, "host_id", None),
-        )
-
-    # Phase 22.2: a heartbeat that changes nothing but "seen now" is batched
-    # (heartbeat_batch) -- no row load, no commit on the WebSocket path.
-    if already_verified and heartbeat_batch.can_batch(connection, message_data):
-        heartbeat_batch.note(connection.host_id, db.get_bind())
-        await connection.send_message(
-            {
-                "message_type": "ack",
-                "message_id": message_data.get("message_id", "unknown"),
-                "data": {"status": "received"},
-            }
-        )
-        return {
-            "message_type": "heartbeat_ack",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
-    if hasattr(connection, "host_id") and connection.host_id:
-        try:
-            # Get the host object for tests compatibility and also update it
-            logger = logging.getLogger("backend.message_handlers.heartbeat")
-            logger.info("Heartbeat: Looking up host with ID: %s", connection.host_id)
-            host = db.query(Host).filter(Host.id == connection.host_id).first()
-            logger.info("Heartbeat: Found host: %s", host.fqdn if host else "NOT FOUND")
-            if host:
-                # Update host object attributes for test compatibility
-                host.status = "up"
-                host.active = True
-                # Only update last_access for actual heartbeat/checkin messages, not queued data
-                if (
-                    not hasattr(connection, "is_mock_connection")
-                    or not connection.is_mock_connection
-                ):
-                    # Store as naive UTC datetime (timezone stripped but value is UTC)
-                    host.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
-
-                host_boot.note_boot_time(host, message_data.get("boot_time"))
-                agent_activity.note(host, message_data.get("activity"))
-                tls_posture.note(host, message_data.get("tls"))  # 28.18
-                tls_posture.note_channel(host, connection)  # 28.23
-                # Which kernel this boot runs; proves kernels for the cleanup
-                # (27.8).  In a savepoint: a heartbeat never fails over it.
-                try:
-                    with db.begin_nested():
-                        kernel_boots.note(db, host, message_data.get("kernel_release"))
-                    connection.kernel_prove_due = kernel_boots.prove_due(db, host)
-                except Exception:  # pylint: disable=broad-except
-                    logger.warning(
-                        "Heartbeat: kernel boot of %s not recorded", host.fqdn
-                    )
-
-                # Update privileged status if provided in heartbeat
-                is_privileged = message_data.get("is_privileged")
-                if is_privileged is not None:
-                    host.is_agent_privileged = is_privileged
-
-                # Unlike script_execution_enabled, the approval requirement is
-                # the agent's own restriction on itself: it follows the agent.
-                approval_required = message_data.get("script_approval_required")
-                if approval_required is not None:
-                    host.script_approval_required = bool(approval_required)
-
-                # NOTE: Script execution status should not be updated from heartbeats
-                # This prevents agent heartbeats from overwriting the server-configured setting
-                # Script execution capability should only be set during initial registration
-                # or through explicit admin configuration changes
-
-                # Update enabled shells if provided in heartbeat
-                enabled_shells = message_data.get("enabled_shells")
-                if enabled_shells is not None:
-                    import json
-
-                    host.enabled_shells = (
-                        json.dumps(enabled_shells) if enabled_shells else None
-                    )
-
-                # A new agent version also refreshes the host's updates.
-                agent_version_change.note_agent_version(
-                    db, host, message_data.get("agent_version")
-                )
-                # restate and restate-proxy: the Backups pages follow an
-                # upgrade without reconfiguring the host (2026-12-04).
-                try:
-                    with db.begin_nested():
-                        restate_versions.note_reported(
-                            db, host, message_data.get("backup_tools")
-                        )
-                except Exception:  # pylint: disable=broad-except
-                    logger.warning("Heartbeat: restate of %s not recorded", host.fqdn)
-
-                # The host's public IP is the address the server saw this
-                # connection come from, never one the agent reports
-                # (services/host_public_address.py, 2026-12-14).
-                await host_public_address.note_seen_address(host, connection)
-
-                # Check for pending reboot orchestration (Pro+ safe reboot)
-                try:
-                    from backend.licensing.module_loader import module_loader
-
-                    if module_loader.get_module("container_engine") is not None:
-                        from backend.services.reboot_orchestration_service import (
-                            handle_agent_reconnect,
-                        )
-
-                        handle_agent_reconnect(db, host.id)
-                except Exception as orch_err:
-                    logger.warning(
-                        "Heartbeat: Error checking reboot orchestration for %s: %s",
-                        host.fqdn,
-                        orch_err,
-                    )
-
-                # Commit changes
-                db.commit()
-                if already_verified:
-                    heartbeat_batch.remember(connection, message_data)
-                logger.info(
-                    "Heartbeat: Updated last_access for %s to %s",
-                    host.fqdn,
-                    host.last_access,
-                )
-                result_rowcount = 1
-            else:
-                # Host not found - create a new host entry if we have the connection info
-                has_hostname = hasattr(connection, "hostname") and connection.hostname
-                has_ipv4 = hasattr(connection, "ipv4") and connection.ipv4
-                has_ipv6 = hasattr(connection, "ipv6") and connection.ipv6
-
-                # Phase 13.3: a tenant-bound host's row lives in its tenant DB,
-                # not this bootstrap ``db``.  ``handle_heartbeat`` isn't tenant-
-                # routed, so the lookup above misses and we'd otherwise create a
-                # DUPLICATE pending bootstrap orphan (a fresh id, same fqdn) that
-                # shadows the real, approved tenant host across inbound routing,
-                # config push, etc.  Never create the orphan for a host_id we
-                # know is tenant-bound -- the heartbeat is also processed on the
-                # tenant DB via the inbound queue.
-                from backend.persistence.partitions import (  # noqa: PLC0415
-                    tenant_engine_for_host,
-                )
-
-                agent_host_id = message_data.get("host_id") or connection.host_id
-                if (
-                    agent_host_id is not None
-                    and tenant_engine_for_host(agent_host_id) is not None
-                ):
-                    logger.info(
-                        "Heartbeat: host %s is tenant-bound; not creating a "
-                        "bootstrap duplicate",
-                        sanitize_log(agent_host_id),
-                    )
-                    result_rowcount = 0
-                elif has_hostname and has_ipv4 and has_ipv6:
-                    # Create new host
-                    is_privileged = message_data.get("is_privileged", False)
-                    # Get script execution status from agent message, default to False for security
-                    script_execution_enabled = message_data.get(
-                        "script_execution_enabled", False
-                    )
-                    enabled_shells = message_data.get("enabled_shells")
-                    import json
-
-                    enabled_shells_json = (
-                        json.dumps(enabled_shells) if enabled_shells else None
-                    )
-                    # Only set last_access for actual heartbeat/checkin messages, not queued data
-                    last_access_value = None
-                    if (
-                        not hasattr(connection, "is_mock_connection")
-                        or not connection.is_mock_connection
-                    ):
-                        last_access_value = datetime.now(timezone.utc).replace(
-                            tzinfo=None
-                        )
-
-                    host = Host(
-                        fqdn=connection.hostname,
-                        ipv4=connection.ipv4,
-                        ipv6=connection.ipv6,
-                        active=True,
-                        status="up",
-                        approval_status="pending",
-                        last_access=last_access_value,
-                        is_agent_privileged=is_privileged,
-                        script_execution_enabled=script_execution_enabled,
-                        script_approval_required=bool(
-                            message_data.get("script_approval_required", False)
-                        ),
-                        enabled_shells=enabled_shells_json,
-                    )
-                    # Phase 19: a host auto-created here would otherwise carry no
-                    # capability advertisement until its NEXT SYSTEM_INFO, so a
-                    # freshly enrolled limited agent would look full-capability
-                    # for one cycle.  Same rule, applied at birth.
-                    from backend.services.agent_capability_service import (  # noqa: PLC0415
-                        apply_capability_report,
-                    )
-
-                    apply_capability_report(
-                        host, message_data.get("agent_capabilities")
-                    )
-                    db.add(host)
-                    db.commit()
-                    db.refresh(host)
-                    connection.host_id = host.id
-                    result_rowcount = 1
-                    logger.info(
-                        "Created new host %s (ID: %s) from heartbeat",
-                        sanitize_log(connection.hostname),
-                        host.id,
-                    )
-                else:
-                    # Host not found and no connection info - clear the connection state
-                    logger.warning(
-                        "Host ID %s not found in database, clearing connection state",
-                        connection.host_id,
-                    )
-                    connection.host_id = None
-                    connection.hostname = None
-                    result_rowcount = 0
-
-            if result_rowcount == 0:
-                logger.warning(
-                    "No host found for heartbeat - connection state cleared, agent should re-register"
-                )
-
-            # Send acknowledgment to agent
-            ack_message = {
-                "message_type": "ack",
-                "message_id": message_data.get("message_id", "unknown"),
-                "data": {"status": "received"},
-            }
-            await connection.send_message(ack_message)
-
-            return {
-                "message_type": "heartbeat_ack",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
-
-        except Exception as e:
-            logger.exception("Error processing heartbeat: %s", e)
-            return {
-                "message_type": "error",
-                "error_type": "operation_failed",
-                "message": _("Failed to process heartbeat"),
-                "data": {},
-            }
-
-    return {
-        "message_type": "error",
-        "error_type": "host_not_registered",
-        "message": error_host_not_registered(),
-        "data": {},
-    }
+    return command_keys.sign_envelope(reply, host.id)

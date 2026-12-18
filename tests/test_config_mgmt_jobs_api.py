@@ -156,6 +156,7 @@ def profile(active=True):
         engine="ansible-core",
         content="- hosts: all\n",
         is_active=active,
+        version=1,
     )
 
 
@@ -357,7 +358,7 @@ class TestJobTemplates:
                         schedule="whenever",
                     ),
                     session,
-                    user(SecurityRoles.ADD_SCRIPT),
+                    user(SecurityRoles.ADD_SCRIPT, SecurityRoles.RUN_SCRIPT),
                 )
         assert err.value.status_code == 400
 
@@ -384,6 +385,35 @@ class TestJobTemplates:
                 ),
                 _Session(),
                 user(),
+            )
+        assert err.value.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_a_scheduled_template_needs_run_script(self):
+        # A schedule launches the template unattended (the job tick), so
+        # storing one needs the same role as a manual launch.
+        with pytest.raises(HTTPException) as err:
+            api.create_template(
+                api.TemplateRequest(
+                    name="t",
+                    profile_id=str(PROFILE),
+                    inventory_id=str(INV),
+                    schedule="0 3 * * *",
+                ),
+                _Session(),
+                user(SecurityRoles.ADD_SCRIPT),
+            )
+        assert err.value.status_code == 403
+
+    @pytest.mark.asyncio
+    async def test_editing_a_scheduled_template_needs_run_script(self):
+        row = template()
+        with pytest.raises(HTTPException) as err:
+            api.update_template(
+                str(TEMPLATE),
+                api.TemplateUpdateRequest(concurrency=3),
+                _Session(ConfigJobTemplate=[row]),
+                user(SecurityRoles.EDIT_SCRIPT),
             )
         assert err.value.status_code == 403
 
@@ -421,7 +451,7 @@ class TestLaunch:
         )
         created = job_row(total_targets=3, status="pending")
         advanced = []
-        with patch.object(api.runner, "create_job", lambda *_a: created):
+        with patch.object(api.runner, "create_job", lambda *_a, **_k: created):
             with patch.object(
                 api.runner, "advance_job", lambda _s, j: advanced.append(j)
             ):
@@ -430,6 +460,29 @@ class TestLaunch:
                 )
         assert advanced == [created]
         assert out.total_targets == 3
+
+    @pytest.mark.asyncio
+    async def test_an_unheld_launch_is_audited(self):
+        # 28.2: only HELD launches wrote an audit entry; a launch below the
+        # four-eyes threshold ran code on every host with no record.
+        from backend.persistence.models import AuditLog
+
+        session = _Session(
+            ConfigJobTemplate=[template()],
+            ConfigProfile=[profile()],
+            ConfigInventory=[inventory()],
+        )
+        created = job_row(total_targets=3, status="pending")
+        with patch.object(api.runner, "create_job", lambda *_a, **_k: created):
+            with patch.object(api.runner, "advance_job", lambda _s, _j: None):
+                api.launch_template(
+                    str(TEMPLATE), session, user(SecurityRoles.RUN_SCRIPT)
+                )
+        audits = [row for row in session.added if isinstance(row, AuditLog)]
+        assert len(audits) == 1
+        assert audits[0].action_type == "EXECUTE"
+        assert audits[0].username == "op@invalid"
+        assert audits[0].details["host_count"] == 3
 
     @pytest.mark.asyncio
     async def test_launching_stamps_the_schedule_anchor(self):
@@ -443,7 +496,7 @@ class TestLaunch:
         )
         stamp = datetime(2026, 8, 30, 3, 0, 0)
         created = job_row(created_at=stamp)
-        with patch.object(api.runner, "create_job", lambda *_a: created):
+        with patch.object(api.runner, "create_job", lambda *_a, **_k: created):
             with patch.object(api.runner, "advance_job", lambda *_a: None):
                 api.launch_template(
                     str(TEMPLATE), session, user(SecurityRoles.RUN_SCRIPT)
@@ -663,7 +716,7 @@ class TestTemplateEditing:
                 str(TEMPLATE),
                 api.TemplateUpdateRequest(concurrency=99999),
                 session,
-                user(SecurityRoles.EDIT_SCRIPT),
+                user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
             )
         assert out.concurrency == 500
 
@@ -676,7 +729,7 @@ class TestTemplateEditing:
                     str(TEMPLATE),
                     api.TemplateUpdateRequest(schedule="nightly please"),
                     session,
-                    user(SecurityRoles.EDIT_SCRIPT),
+                    user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
                 )
         assert err.value.status_code == 400
 

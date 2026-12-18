@@ -82,7 +82,7 @@ def hostname_entries(raw):
 # Apple devices answer mDNS under a fresh random name (a UUID) per service:
 # never chosen by anyone and never the same twice, so never shown.
 _RANDOM_NAME = re.compile(
-    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.IGNORECASE
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z", re.IGNORECASE
 )
 # Names an OS gives every device of its kind (iOS sends "iPhone" in DHCP to
 # hide the owner's name) and 12-hex MAC-style labels: shown only when the

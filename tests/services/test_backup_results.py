@@ -748,8 +748,6 @@ def test_a_reported_nfs_path_is_ignored_and_never_reaches_the_host(session, sent
     s = _setup(session)
     s.nas.ipv4 = "192.168.4.10"
     s.policy.previous_repository_dir = "web-old"
-    s.policy.previous_nfs_path = "/restate/web-old"
-    s.policy.storage_nfs_path = "/restate/web-01"
     run = jobs.queue_configure(session, s.policy, s.target, s.host, "storage")
     version = s.policy.config_version
     results.record_command_result(session, {
@@ -757,7 +755,7 @@ def test_a_reported_nfs_path_is_ignored_and_never_reaches_the_host(session, sent
         "result": {"nfs_path": "/restate/web-02"},
     })  # fmt: skip
     assert s.policy.config_version == version  # nothing re-sent
-    assert s.policy.storage_nfs_path == "/restate/web-01"  # not written
+    assert not hasattr(s.policy, "storage_nfs_path")  # dropped (q150nfsdrop)
     host_jobs = jobs.queue_configure(session, s.policy, s.target, s.host, "host")
     target = json.loads(host_jobs.parameters)["target"]
     assert "nfs" not in target

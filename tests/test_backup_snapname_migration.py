@@ -61,10 +61,14 @@ def test_snapshot_names_become_bare_and_duplicates_go():
     try:
         _alembic(["upgrade", "q53backuprundismiss"], db_path)
         _seed(db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _state(db_path) == (["A", "B"], "A")
         _alembic(["stamp", "q53backuprundismiss"], db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert _state(db_path) == (["A", "B"], "A")
     finally:
         os.unlink(db_path)

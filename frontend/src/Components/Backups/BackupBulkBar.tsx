@@ -22,6 +22,7 @@ import AsyncButton from '../AsyncButton';
 import { bulkBackupNow, bulkEquipBackup, bulkSetupBackups } from '../../Services/backups';
 import type { BackupHost, BulkBackupResult, BulkEquipResult, BulkSetupResult } from '../../Services/backups';
 import { apiDetail, reasonLabel } from './backupLabels';
+import { heldText, isHeld } from '../../Services/fleetFourEyes';
 
 /** Why a picked host was not backed up, as something to act on. */
 export const skipLabel = (t: TFunction, reason: string): string => {
@@ -60,6 +61,7 @@ const BackupBulkBar: React.FC<{
     const [equipResult, setEquipResult] = useState<BulkEquipResult | null>(null);
     const [setupResult, setSetupResult] = useState<BulkSetupResult | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [held, setHeld] = useState<string | null>(null);
     const picked = new Set(selected);
     const toEquip = rows.filter(r => picked.has(r.host_id) && !r.equipped).map(r => r.host_id);
     const toUpgrade = rows.filter(r => picked.has(r.host_id) && r.equipped).map(r => r.host_id);
@@ -81,7 +83,10 @@ const BackupBulkBar: React.FC<{
     const equip = async (upgrade = false) => {
         setError(null);
         try {
-            setEquipResult(await bulkEquipBackup(upgrade ? toUpgrade : toEquip, upgrade));
+            const answer = await bulkEquipBackup(upgrade ? toUpgrade : toEquip, upgrade);
+            // Four-eyes: at many hosts it waits for a second approver.
+            setHeld(isHeld(answer) ? heldText(t, answer) : null);
+            setEquipResult(isHeld(answer) ? null : answer);
             onClear();
             onDone();
         } catch (err) {
@@ -151,6 +156,7 @@ const BackupBulkBar: React.FC<{
                     ))}
                 </Alert>
             )}
+            {held && <Alert severity="info" onClose={() => setHeld(null)}>{held}</Alert>}
             {equipResult && (
                 <Alert severity={equipResult.skipped.length ? 'warning' : 'success'} onClose={() => setEquipResult(null)}>
                     {t('backups.bulk.equipResult', 'Equipping: {{started}}. Skipped: {{skipped}}.', {

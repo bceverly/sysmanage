@@ -87,23 +87,25 @@ def _langs():
 # the English source rather than trusting an en catalog: gettext's source of
 # truth IS the msgid.
 
-_PO_DIRECTIVE = re.compile(r'^(msgid|msgstr)\s+"(.*)"\s*$')
-_PO_CONTINUATION = re.compile(r'^"(.*)"\s*$')
+_PO_DIRECTIVE = re.compile(r'^(msgid|msgstr)\s+"(.*)"\s*\Z')
+_PO_CONTINUATION = re.compile(r'^"(.*)"\s*\Z')
 
 
 def _po_unescape(text: str) -> str:
     return text.replace(r"\"", '"').replace(r"\n", "\n").replace(r"\\", "\\")
 
 
+def _po_flush(entries: dict, field, key, buf: list) -> None:
+    """Record the entry just read, if it is a msgstr with a translation."""
+    if field == "msgstr" and key:
+        value = _po_unescape("".join(buf))
+        if value:
+            entries[key] = value
+
+
 def _load_po(path: Path):
     """{msgid: msgstr} for every entry with a non-empty translation."""
     entries, key, buf, field = {}, None, [], None
-
-    def flush():
-        if field == "msgstr" and key:
-            value = _po_unescape("".join(buf))
-            if value:
-                entries[key] = value
 
     for raw in path.read_text(encoding="utf-8").split("\n"):
         line = raw.strip()
@@ -111,20 +113,19 @@ def _load_po(path: Path):
         if directive:
             name, first = directive.groups()
             if name == "msgid":
-                flush()
-                field, buf = "msgid", [first]
+                _po_flush(entries, field, key, buf)
             else:
                 key = _po_unescape("".join(buf))
-                field, buf = "msgstr", [first]
+            field, buf = name, [first]
             continue
         continuation = _PO_CONTINUATION.match(line)
         if continuation and field:
             buf.append(continuation.group(1))
             continue
         # A blank line or comment ends the entry.
-        flush()
+        _po_flush(entries, field, key, buf)
         field, buf = None, []
-    flush()
+    _po_flush(entries, field, key, buf)
     entries.pop("", None)  # the catalog header
     return entries
 

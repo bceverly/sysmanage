@@ -1,0 +1,63 @@
+# Routes that queue a command to an agent with NO role check: a login is
+# enough.  Every such route must be listed here with the reason it is safe
+# (ROADMAP 28.5).  scripts/check_login_only_routes.py (make lint) fails when
+# a command-sending route has no role check and is not listed, or when a
+# listed route has since gained a check or no longer exists.
+#
+# Before adding an entry, prefer adding the role check.  A route belongs here
+# only when what it makes the agent do cannot change the host: it asks for a
+# report the agent sends anyway, with fixed parameters.
+#
+# route: "<METHOD> <path>" as the inventory shows it
+# where: "<repo>/<file>:<function>"
+# reason: why a login is enough
+
+routes:
+  - route: POST /host/{host_id}/request-certificates-collection
+    where: sysmanage/backend/api/host_monitoring.py:request_certificates_collection
+    reason: Asks the agent to resend its certificate inventory; fixed parameters, no change on the host.
+  - route: POST /host/{host_id}/request-hardware-update
+    where: sysmanage/backend/api/host_data_updates.py:request_hardware_update
+    reason: Asks the agent to resend its hardware inventory; fixed parameters, no change on the host.
+  - route: POST /hosts/request-hardware-update
+    where: sysmanage/backend/api/host_data_updates.py:request_hardware_update_bulk
+    reason: The same hardware resend for several hosts; fixed parameters, no change on any host.
+  - route: POST /host/{host_id}/request-os-update
+    where: sysmanage/backend/api/host_approval.py:request_os_version_update
+    reason: Asks the agent to resend its OS version report (it does not upgrade anything).
+  - route: POST /host/{host_id}/request-packages
+    where: sysmanage/backend/api/host_operations.py:request_packages
+    reason: Asks the agent to resend the packages available to it; no change on the host.
+  - route: POST /host/{host_id}/request-roles-collection
+    where: sysmanage/backend/api/host_monitoring.py:request_roles_collection
+    reason: Asks the agent to resend its detected server roles; no change on the host.
+  - route: POST /host/{host_id}/request-system-info
+    where: sysmanage/backend/api/host_data_updates.py:request_system_info
+    reason: Asks the agent to resend its system information and virtualization support; no change on the host.
+  - route: POST /host/{host_id}/request-updates-check
+    where: sysmanage/backend/api/host_approval.py:request_updates_check
+    reason: Asks the agent to list available updates; nothing is installed.
+  - route: POST /host/{host_id}/request-user-access-update
+    where: sysmanage/backend/api/host_data_updates.py:request_user_access_update
+    reason: Asks the agent to resend its users and groups; no change on the host.
+  - route: POST /host/refresh/software/{host_id}
+    where: sysmanage/backend/api/host_operations.py:refresh_host_software
+    reason: Asks the agent to resend its software inventory; no change on the host.
+  - route: POST /refresh/{os_name}/{os_version:path}
+    where: sysmanage/backend/api/packages.py:refresh_packages_for_os_version
+    reason: Asks hosts of one OS version to resend their available packages; no change on any host.
+  - route: GET /hosts/{host_id}/third-party-repos
+    where: sysmanage/backend/api/third_party_repos.py:list_third_party_repositories
+    reason: Asks the agent to list its package sources; read-only.
+  - route: POST /host/{host_id}/compliance-evidence/refresh
+    where: sysmanage/backend/api/compliance_evidence_refresh.py:refresh_evidence
+    reason: Asks the agent to collect compliance evidence (read-only checks, no parameters).
+  - route: POST /host/{host_id}/cleanup/plan
+    where: sysmanage/backend/api/package_cleanup.py:plan_cleanup
+    reason: The server forces plan mode, so the agent only reports what it would remove; removing goes through /cleanup/apply, which needs Remove Package.
+  - route: DELETE /custom-metrics/{metric_id}
+    where: sysmanage-professional-plus/module-source/observability_engine/custom_metrics.pxi:_register_custom_metrics_routes.delete_custom_metric_endpoint
+    reason: Not login-only; the scanner cannot see the check. The handler calls require_manage (Manage Custom Metrics) before deleting.
+  - route: GET /query-packs/live/{live_id}
+    where: sysmanage/backend/api/query_packs.py:get_live_query
+    reason: Reading a live query sweeps timed-out hosts and releases the next wave of the query already created (creating one checks the role); it cannot choose what runs or on which hosts.

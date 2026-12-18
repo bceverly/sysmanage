@@ -1,0 +1,960 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# bundled-components.yaml -- the ONE list of everything the server (sysmanage)
+# and the agent (sysmanage-agent) packages carry that the operating system
+# could in principle provide: interpreters, libraries, tools, service binaries
+# and vendored Python wheels.  Beside build-targets.yaml (the operating-system
+# releases we build for), and read with it.
+#
+# Why (ROADMAP 28.35, Bryan 2026-12-16): everything we bundle is ours to keep
+# patched, so a bundled component is a security burden, not a convenience.
+# Bundle only where the operating system falls short, name the releases whose
+# retirement ends the need, and remove the bundle when the last of them leaves
+# build-targets.yaml.
+#
+# scripts/check_bundled_components.py (in `make lint`; with --agent-repo and
+# --docs-repo in .github/workflows/os-freshness.yml) fails when:
+#   1. an entry breaks the schema below;
+#   2. a pin an entry names is missing from its file, or two pins an entry
+#      says must agree (same: <group>) hold different values;
+#   3. every release in an entry's needed_by has left build-targets.yaml (the
+#      bundle is no longer needed by anything we build: remove it);
+#   4. an agent Python entry lists a release whose own Python, by
+#      sysmanage-agent/installer/python/pinned_python.py's rule, qualifies;
+#   5. a pin in a package manifest (installer/**/pins, PBS_* constants,
+#      installer/openbao/bao-sha256.txt, installer/cross/build-sudo.sh and
+#      build-pkg.sh, the *_VERSION / *_SHA256 / *_URL literals of the
+#      installer scripts and the Windows $...Version / $...Sha256 literals)
+#      has no entry here (components or build_tools);
+#   6. sysmanage-docs/data/bundled-components.yaml is not a copy of this file.
+#
+# REVIEW RULE (no new bundle without a reason): a change that vendors,
+# downloads or builds a component into a package lands only with its entry
+# here, in the same commit, saying why the operating system cannot provide it
+# (reason), which releases need it (needed_by), where its version is pinned
+# (pins) and what keeps it current (watch: say "none" when nothing does).  A
+# reviewer refuses a new pin, vendored archive or install-time download
+# without one.  Then copy this file to sysmanage-docs/data/ and run
+# `make matrix` there.  CONTRIBUTING.md repeats this rule.
+#
+# ---------------------------------------------------------------------------
+# Schema (components[] and build_tools[]):
+#   id          unique, lower-case words joined by "-"
+#   name        what it is, in words (shown in the docs)
+#   product     server | agent (one entry per product)
+#   kind        runtime | library | tool | service | wheels
+#   platforms   where the packages carry it: [{os, releases, processors}]
+#               (os ids and release names as build-targets.yaml has them;
+#               releases or processors "all" = every one we build)
+#   reason      why the operating system cannot provide it
+#   pins        where its version is pinned: [{repo: server|agent, file,
+#               var | pattern, same}]; var is the variable or constant
+#               (sh NAME=, Python NAME =, PowerShell $Name =), pattern a
+#               regular expression with one group for any other shape, and
+#               neither = the whole file is the pin (requirements-prod.txt).
+#               Pins sharing a `same` group must hold the same value.
+#               pin_unknown: <text> instead, when nothing pins it.
+#   watch       what proposes its updates, or "none"
+#   needed_by   the build-targets.yaml releases that need it:
+#               "<os> <release> [<codename>]" or "... on <proc>,<proc>";
+#               a release that is a major ("freebsd 14") covers its points.
+#               "always" (with always_reason) when no operating system we
+#               build for provides it.
+#   system_python (agent Python only) per needed_by release: {python,
+#               tls, source}: what the release's own python3 is, for
+#               pinned_python.py's rule (check 4)
+#   unknowns    facts nobody has confirmed yet (listed, never guessed)
+# build_tools[] has id, name, product, used_for, pins, watch: build-time
+# only, never in a package.
+# ---------------------------------------------------------------------------
+
+schema: 1
+
+# Files that are the same in both repositories (sync_cross_tooling.py and the
+# shared pinned-Python helper keep them equal): a pin in either copy is
+# covered by an entry naming the file in either repository.
+shared_files:
+  - installer/cross/pins
+  - installer/cross/build-sudo.sh
+  - installer/cross/build-pkg.sh
+  - installer/cross/tools.txt
+  - installer/bsd-python/pins
+
+components:
+  # ===================================================================== agent
+  - id: agent-python-deb
+    name: Python (python-build-standalone, OpenSSL 3.5), the sysmanage-agent-python package
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: ubuntu, releases: ["22.04", "24.04"], processors: [amd64, arm64]}
+      - {os: debian, releases: ["12"], processors: [amd64, arm64]}
+    reason: >-
+      The agent's TLS to the server uses the library its Python links, and
+      only OpenSSL 3.5 or later can negotiate post-quantum key exchange.  The
+      generic repo.sysmanage.org agent .deb no longer carries a Python: it
+      depends on "libssl3t64 (>= 3.5) | libssl3 (>= 3.5) | sysmanage-agent-python",
+      so apt installs this package, built by installer/python/build-python-deb.sh
+      into /opt/sysmanage-agent/python, only where the release's OpenSSL is
+      older than 3.5.
+    pins:
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: agent-pbs-tag}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_OPENSSL}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
+    needed_by:
+      - ubuntu 22.04 jammy
+      - ubuntu 24.04 noble
+      - debian 12
+    system_python:
+      ubuntu 22.04 jammy: {python: "3.10", tls: "OpenSSL 3.0", source: "ROADMAP 28.35 (Bryan 2026-12-16): its python3 links OpenSSL older than 3.5"}
+      ubuntu 24.04 noble: {python: "3.12", tls: "OpenSSL 3.0", source: "ROADMAP 28.35 (Bryan 2026-12-16): its python3 links OpenSSL older than 3.5"}
+      debian 12: {python: "3.11", tls: "OpenSSL 3.0", source: "ROADMAP 28.35 (Bryan 2026-12-16): its python3 links OpenSSL older than 3.5"}
+    unknowns:
+      - "The processors the sysmanage-agent-python package is built for beyond amd64 and arm64 (ppc64el, s390x, riscv64 are served by the agent APT channel)."
+
+  - id: agent-python-linux
+    name: Python (python-build-standalone, OpenSSL 3.5) inside the per-build Linux packages
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: ubuntu, releases: [jammy, noble], processors: all}
+      - {os: rhel, releases: ["8", "9"], processors: all}
+      - {os: amazon-linux, releases: ["2023"], processors: all}
+      - {os: sles, releases: ["15.7"], processors: all}
+    reason: >-
+      Each Launchpad series, RPM channel, Alpine package and the strict snap
+      asks the build environment's python3 (installer/python/pinned_python.py
+      decide) and carries the pinned build only where that Python is older
+      than 3.11 or links OpenSSL older than 3.5 (LibreSSL older than 4.3).
+    pins:
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_TAG, same: agent-pbs-tag}
+      - {repo: agent, file: installer/python/venv-python.sh}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
+    needed_by:
+      - ubuntu 22.04 jammy
+      - ubuntu 24.04 noble
+      - rhel 8
+      - rhel 9
+      - amazon-linux 2023
+      - sles 15.7
+    unknowns:
+      - "Which of rhel 10, centos-stream 10, opensuse 16.x, azure-linux 3.0, openeuler 24.03 and the Alpine releases decide \"bundle\" today: decided per build, and no build log was read for this list."
+      - "The snap's core22 base (Ubuntu 22.04) always bundles; the snap is not a build-targets.yaml release of its own."
+
+  - id: agent-python-macos
+    name: Python (python-build-standalone, OpenSSL 3.5) on macOS
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: macos, releases: all, processors: [x86_64, aarch64]}
+    reason: >-
+      A stock Mac's python3 is Apple's Python 3.9 with LibreSSL; the .pkg's
+      postinstall (installer/macos-python/install-python-macos.sh) uses
+      python3 on PATH only when it is 3.11+ with OpenSSL 3.5+ or LibreSSL
+      4.3+, and otherwise installs the pinned build, downloaded at install
+      time unless SYSMANAGE_PYTHON_BUNDLE points at it.
+    pins:
+      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_PYTHON, same: agent-pbs-python}
+      - {repo: agent, file: installer/macos-python/install-python-macos.sh, var: PBS_TAG, same: agent-pbs-tag}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
+    needed_by: [macos 15, macos 26, macos 27]
+    system_python:
+      macos 15: {python: "3.9", tls: "LibreSSL 2.8", source: "Apple's Command Line Tools python3 (installer/macos-python/install-python-macos.sh)"}
+      macos 26: {python: "3.9", tls: "LibreSSL 2.8", source: "Apple's Command Line Tools python3 (installer/macos-python/install-python-macos.sh)"}
+      macos 27: {python: "3.9", tls: "LibreSSL 2.8", source: "Apple's Command Line Tools python3 (installer/macos-python/install-python-macos.sh)"}
+    unknowns:
+      - "The exact LibreSSL version of Apple's python3 on macOS 26 and 27 (2.8 was measured on macOS 15; any LibreSSL older than 4.3 decides the same)."
+
+  - id: agent-python-windows
+    name: Python (python-build-standalone, OpenSSL 3.5) in the Windows installers
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Windows ships no Python; the MSI carries the pinned build so the install needs none.
+    pins:
+      - {repo: agent, file: installer/python/pinned_python.py, var: PBS_PYTHON, same: agent-pbs-python}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "agent")
+    needed_by: [windows rolling]
+
+  - id: agent-python-windows-fallback
+    name: Python from python.org (Windows fallback installer)
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: >-
+      installer/windows/check-python.ps1 downloads it at install time only
+      when no Python is found; the MSI carries its own, so a normal install
+      never reaches it.
+    pins:
+      - {repo: agent, file: installer/windows/check-python.ps1, var: $PythonVersion}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "Whether the fallback can still be reached at all now that the MSI carries Python; if not, it can be removed."
+
+  - id: agent-python-bsd
+    name: CPython and OpenSSL, built from source (the BSD private Python)
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: >-
+      FreeBSD 14 and NetBSD 10 link OpenSSL 3.0, which cannot negotiate
+      post-quantum key exchange, and python-build-standalone publishes no BSD
+      builds.  FreeBSD 15 riscv64 and powerpc64le have no package repository
+      (no python312 to depend on).  NetBSD 11 links OpenSSL 3.5 but is forced
+      to bundle: no system-Python form of the NetBSD package exists yet.
+    pins:
+      - {repo: agent, file: installer/bsd-python/pins, var: PY_VERSION, same: bsd-cpython}
+      - {repo: agent, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
+      - {repo: agent, file: installer/flatpak/org.sysmanage.Agent.yaml, pattern: 'python\.org/ftp/python/([0-9.]+)/Python-', same: bsd-cpython}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "bsd-source")
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+    unknowns:
+      - "NetBSD 11 needs it only because the package has no system-Python form yet, not because the operating system falls short."
+
+  - id: agent-sqlite-bsd
+    name: SQLite (in the BSD private Python)
+    product: agent
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: Linked into the private Python's sqlite3 module (the agent's local database); built with that Python.
+    pins:
+      - {repo: agent, file: installer/bsd-python/pins, var: SQLITE_VERSION}
+    watch: none (moved by hand, both digests together)
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+
+  - id: agent-libffi-bsd
+    name: libffi (in the BSD private Python)
+    product: agent
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: The private Python's ctypes and cffi need it; built with that Python.
+    pins:
+      - {repo: agent, file: installer/bsd-python/pins, var: LIBFFI_VERSION}
+    watch: none (moved by hand, both digests together)
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+
+  - id: agent-libyaml-bsd
+    name: libyaml (PyYAML's C loader in the cross-built BSD runtimes)
+    product: agent
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: Linked statically into PyYAML's extension in the runtimes cross-compiled on Linux (installer/cross), which cannot link the target's packages.
+    pins:
+      - {repo: agent, file: installer/cross/pins, var: LIBYAML_VERSION}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, LibyamlWatcher)
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+
+  - id: agent-sudo-freebsd
+    name: sudo (the agent's private copy)
+    product: agent
+    kind: tool
+    platforms:
+      - {os: freebsd, releases: ["14.5", "15.1"], processors: [riscv64, powerpc64le]}
+    reason: >-
+      The agent reaches privileged commands through sudo; FreeBSD publishes no
+      package repository for riscv64 and powerpc64le, so security/sudo cannot
+      be a dependency there.
+    pins:
+      - {repo: agent, file: installer/cross/build-sudo.sh, var: SUDO_VERSION}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, SudoWatcher)
+    needed_by:
+      - freebsd 14 on riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+
+  - id: agent-pkg-freebsd
+    name: pkg(8), published beside the agent's packages
+    product: agent
+    kind: tool
+    platforms:
+      - {os: freebsd, releases: ["14.5", "15.1"], processors: [riscv64, powerpc64le]}
+    reason: >-
+      A fresh FreeBSD has only the pkg bootstrapper, which downloads pkg from a
+      repository riscv64 and powerpc64le do not have, so no package (ours
+      included) could be installed there.
+    pins:
+      - {repo: agent, file: installer/cross/build-pkg.sh, var: PKG_VERSION}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, PkgWatcher)
+    needed_by:
+      - freebsd 14 on riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+
+  - id: agent-flatpak-python
+    name: CPython built from source in the Flatpak
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: freedesktop, releases: ["25.08"], processors: [x86_64]}
+    reason: >-
+      unknown: the manifest builds CPython from the pinned source against the
+      Freedesktop runtime instead of using the runtime's own Python, and
+      nothing in the repository records why.
+    pins:
+      - {repo: agent, file: installer/flatpak/org.sysmanage.Agent.yaml, pattern: 'python\.org/ftp/python/([0-9.]+)/Python-', same: bsd-cpython}
+    watch: .github/workflows/pinned-python.yml (a follower of the "bsd-source" group)
+    needed_by: [freedesktop 25.08]
+    unknowns:
+      - "Why the Flatpak cannot use the Freedesktop 25.08 runtime's Python."
+
+  - id: agent-dsc-windows
+    name: PowerShell DSC v3
+    product: agent
+    kind: tool
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Windows does not ship DSC v3; the agent's configuration-management commands run it, so the MSI carries it.
+    pins:
+      - {repo: agent, file: installer/windows/build-msi.ps1, var: $DscVersion}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "No checksum is pinned for the DSC archive build-msi.ps1 downloads."
+
+  - id: agent-nssm-windows
+    name: NSSM (service manager)
+    product: agent
+    kind: tool
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Runs the agent as a Windows service; Windows has no equivalent that runs a Python program as a service.
+    pins:
+      - {repo: agent, file: installer/windows/build-msi.ps1, var: $nssmVersion}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "No checksum is pinned for the NSSM zip build-msi.ps1 downloads (three mirrors are tried)."
+
+  - id: agent-vcredist-windows
+    name: Microsoft Visual C++ Redistributable (in the agent's .exe bundle)
+    product: agent
+    kind: runtime
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Compiled Python extensions need the VC++ runtime, which Windows does not always have; the bundle chains it before the MSI.
+    pin_unknown: "installer/windows/build-bundle.ps1 downloads the current aka.ms/vs/17 release (no version or checksum pinned; Authenticode signature checked)."
+    watch: none
+    needed_by: [windows rolling]
+
+  - id: agent-wheels
+    name: Python dependency wheels (the agent's virtual environment)
+    product: agent
+    kind: wheels
+    platforms:
+      - {os: all, releases: all, processors: all}
+    reason: >-
+      The operating systems do not package the agent's Python dependencies at
+      the versions it pins (security fixes), and an air-gapped install cannot
+      reach PyPI, so packages carry the wheels (deb/rpm vendor/, Alpine, the
+      BSD runtimes, the snap, the Flatpak).
+    pins:
+      - {repo: agent, file: requirements-prod.txt}
+    watch: .github/dependabot.yml (pip, weekly; security updates at once)
+    needed_by: always
+    always_reason: No supported operating system packages every pinned dependency at its pinned version.
+
+  # ==================================================================== server
+  - id: server-python-linux
+    name: Python (python-build-standalone) for the server .deb
+    product: server
+    kind: runtime
+    platforms:
+      - {os: ubuntu, releases: [jammy], processors: all}
+    reason: >-
+      The server needs Python 3.11+ (its dependencies' security fixes ship
+      only for 3.11+); Ubuntu 22.04 ships 3.10 and its python3.11 is an
+      unpatched release candidate.  installer/python/install-python-linux.sh
+      installs the pinned build at install time where the system's is older.
+    pins:
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_PYTHON}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_TAG}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_OPENSSL}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-linux")
+    needed_by: [ubuntu 22.04 jammy]
+
+  - id: server-python-windows
+    name: Python (python-build-standalone, OpenSSL 3.5) in the server MSI
+    product: server
+    kind: runtime
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Windows ships no Python; the MSI carries it so the install needs none.
+    pins:
+      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonVersion}
+      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonRelease}
+      - {repo: server, file: installer/windows/build-msi.ps1, var: $PythonOpenSSL}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-windows")
+    needed_by: [windows rolling]
+
+  - id: server-python-windows-fallback
+    name: Python from python.org (Windows fallback installer)
+    product: server
+    kind: runtime
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: >-
+      installer/windows/check-python.ps1 downloads it at install time only
+      when no Python 3.9+ is found; the MSI carries its own, so a normal
+      install never reaches it.
+    pins:
+      - {repo: server, file: installer/windows/check-python.ps1, var: $PythonVersion}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "Whether the fallback can still be reached at all now that the MSI carries Python; if not, it can be removed."
+
+  - id: server-python-snap
+    name: CPython built from source in the server snap
+    product: server
+    kind: runtime
+    platforms:
+      - {os: ubuntu, releases: ["22.04"], processors: [amd64]}
+    reason: The snap's base, core22 (Ubuntu 22.04), has Python 3.10; the server needs 3.11+.
+    pins:
+      - {repo: server, file: installer/snap/snapcraft.yaml, pattern: 'python\.org/ftp/python/([0-9.]+)/Python-'}
+    watch: none
+    needed_by: [ubuntu 22.04 jammy]
+    unknowns:
+      - "Built against core22's libssl-dev, so it links OpenSSL 3.0 (no post-quantum key exchange on its own connections)."
+      - "The repository root's snapcraft.yaml is an older copy (Python 3.10.15) that the release overwrites with installer/snap/snapcraft.yaml."
+
+  - id: server-nginx-snap
+    name: nginx-light staged into the server snap
+    product: server
+    kind: service
+    platforms:
+      - {os: ubuntu, releases: ["22.04"], processors: [amd64]}
+    reason: A snap must carry its own web server; it is Ubuntu 22.04's package, staged as is.
+    pin_unknown: "stage-packages: nginx-light from the core22 archive, unpinned (moves with the archive)."
+    watch: none
+    needed_by: [ubuntu 22.04 jammy]
+
+  - id: server-python-bsd
+    name: CPython and OpenSSL, built from source (the server's BSD private Python)
+    product: server
+    kind: runtime
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: >-
+      The same reason and the same pins as the agent's: OpenSSL 3.0 on
+      FreeBSD 14 and NetBSD 10, no package repository on FreeBSD riscv64 and
+      powerpc64le, and no system-Python form of the NetBSD package yet.
+    pins:
+      - {repo: server, file: installer/bsd-python/pins, var: PY_VERSION, same: bsd-cpython}
+      - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "bsd-source")
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+
+  - id: server-sqlite-bsd
+    name: SQLite (in the server's BSD private Python)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: Linked into the private Python's sqlite3 module; built with that Python.
+    pins:
+      - {repo: server, file: installer/bsd-python/pins, var: SQLITE_VERSION}
+    watch: none (moved by hand, both digests together)
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+
+  - id: server-libffi-bsd
+    name: libffi (in the server's BSD private Python)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: all}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10", "11"], processors: all}
+    reason: The private Python's ctypes and cffi need it; built with that Python.
+    pins:
+      - {repo: server, file: installer/bsd-python/pins, var: LIBFFI_VERSION}
+    watch: none (moved by hand, both digests together)
+    needed_by:
+      - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10
+      - netbsd 11
+
+  - id: server-libyaml-bsd
+    name: libyaml (PyYAML's C loader in the cross-built BSD runtimes)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: Linked statically into PyYAML's extension in the runtimes cross-compiled on Linux, which cannot link the target's packages.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: LIBYAML_VERSION}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, LibyamlWatcher)
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+
+  - id: server-libpq-bsd
+    name: libpq (PostgreSQL client library, in psycopg's C extension)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: >-
+      Built static by installer/cross/server-deps.sh for the cross-compiled
+      runtimes: the runtime may not carry a run path, and FreeBSD riscv64 /
+      powerpc64le have no packages to depend on.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: PG_VERSION}
+    watch: none
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+    unknowns:
+      - "Whether the cross-built legs other than FreeBSD riscv64 / powerpc64le could link the release's own libpq package instead (the native amd64 legs do)."
+
+  - id: server-libjpeg-bsd
+    name: libjpeg-turbo (in Pillow)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: Built static for the cross-compiled runtimes (no run path; no packages on FreeBSD riscv64 / powerpc64le).
+    pins:
+      - {repo: server, file: installer/cross/pins, var: JPEG_VERSION}
+    watch: none
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+
+  - id: server-cares-bsd
+    name: c-ares (in grpcio)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: grpcio's own bundled c-ares has no NetBSD configuration; built static for the cross-compiled runtimes.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: CARES_VERSION}
+    watch: none
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+
+  - id: server-rust-crates-bsd
+    name: Rust crates libc and mio (compiled into watchfiles)
+    product: server
+    kind: library
+    platforms:
+      - {os: freebsd, releases: ["14.5"], processors: [aarch64, riscv64, powerpc64le]}
+      - {os: freebsd, releases: ["15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["10"], processors: [aarch64]}
+      - {os: netbsd, releases: ["11"], processors: [aarch64, riscv64]}
+    reason: >-
+      watchfiles 1.1.0's Cargo.lock pins libc and mio versions with no NetBSD
+      riscv64 support (and a wrong kevent type on NetBSD); the cross build
+      moves them in the lock, so their code ships inside watchfiles.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: LIBC_CRATE_VERSION}
+      - {repo: server, file: installer/cross/pins, var: MIO_CRATE_VERSION}
+    watch: none (libc moves with RUST_TOOLCHAIN, by hand)
+    needed_by:
+      - freebsd 14 on aarch64,riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 10 on aarch64
+      - netbsd 11 on aarch64,riscv64
+    unknowns:
+      - "Whether the relock is needed on legs other than NetBSD (the pins file applies it to every cross leg)."
+
+  - id: server-sysmanage-nginx
+    name: sysmanage-nginx (nginx with OpenSSL 3.5, PCRE2 and zlib linked in)
+    product: server
+    kind: service
+    platforms:
+      - {os: ubuntu, releases: all, processors: all}
+      - {os: debian, releases: all, processors: all}
+      - {os: rhel, releases: all, processors: all}
+      - {os: alpine, releases: all, processors: [x86_64, aarch64]}
+      - {os: freebsd, releases: all, processors: [amd64]}
+      - {os: netbsd, releases: all, processors: [amd64]}
+      - {os: openbsd, releases: ["7.9", "8.0"], processors: [amd64]}
+    reason: >-
+      An optional package for the releases whose own nginx links an OpenSSL
+      older than 3.5 and so cannot offer post-quantum key exchange; the
+      server's postinstall points at it.
+    pins:
+      - {repo: server, file: installer/nginx-pq/pins, var: NGINX_VERSION}
+      - {repo: server, file: installer/nginx-pq/pins, var: PCRE2_VERSION}
+      - {repo: server, file: installer/nginx-pq/pins, var: ZLIB_VERSION}
+      - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
+    watch: "OpenSSL: .github/workflows/pinned-python.yml (bsd-source); nginx, PCRE2 and zlib: none (moved by hand)"
+    needed_by:
+      - ubuntu 22.04 jammy
+      - ubuntu 24.04 noble
+      - debian 12
+      - rhel 8
+      - rhel 9
+      - amazon-linux 2023
+      - sles 15.7
+      - freebsd 14
+      - netbsd 10
+    unknowns:
+      - "Whether the system nginx of rhel 10, centos-stream 10, opensuse 16.x, azure-linux 3.0, openeuler 24.03, the Alpine releases and OpenBSD 7.9 / 8.0 (LibreSSL) can do post-quantum key exchange; the package is built for them anyway."
+      - "No sysmanage-nginx package exists for FreeBSD riscv64 / powerpc64le, where the server package cannot get nginx from a repository either."
+
+  - id: server-nginx-windows
+    name: nginx for Windows (nginx.org's build)
+    product: server
+    kind: service
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Windows ships no web server, and the backend serves no static files, so a Windows install has no console without it.
+    pins:
+      - {repo: server, file: installer/windows/install-nginx.ps1, var: $NginxVersion, same: nginx-windows-version}
+      - {repo: server, file: installer/windows/install-nginx.ps1, var: $NginxSha256, same: nginx-windows-sha256}
+      - {repo: server, file: scripts/buildAirGapBundle.sh, var: NGINX_WIN_VERSION, same: nginx-windows-version}
+      - {repo: server, file: scripts/buildAirGapBundle.sh, var: NGINX_WIN_SHA256, same: nginx-windows-sha256}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "Which OpenSSL nginx.org's Windows build links (whether it can offer post-quantum key exchange)."
+
+  - id: server-openbao
+    name: OpenBAO (secrets broker)
+    product: server
+    kind: service
+    platforms:
+      - {os: all, releases: all, processors: all}
+    reason: >-
+      The server's secrets broker.  No supported operating system packages it
+      except FreeBSD's ports (installer/freebsd/post-install.sh tries
+      `pkg install openbao` first); everywhere else the installers fetch the
+      pinned upstream release, checked against installer/openbao/bao-sha256.txt.
+    pins:
+      - {repo: server, file: installer/openbao/bao-sha256.txt, pattern: 'bao_([0-9.]+)_Linux_x86_64\.tar\.gz', same: openbao}
+      - {repo: server, file: installer/openbao/install-openbao-linux.sh, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/alpine/sysmanage.post-install, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/freebsd/post-install.sh, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/netbsd/+INSTALL, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/openbsd/files/openbao.rc, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/macos/postinstall.sh, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/snap/snapcraft.yaml, var: OPENBAO_VERSION, same: openbao}
+      - {repo: server, file: installer/windows/create-service.ps1, var: $OpenBaoVersion, same: openbao}
+      - {repo: server, file: scripts/buildAirGapBundle.sh, pattern: 'OPENBAO_VERSION:-([0-9.]+)\}', same: openbao}
+      - {repo: server, file: installer/alpine/sysmanage.post-install, var: BAO_SHA256}
+      - {repo: server, file: installer/freebsd/post-install.sh, var: BAO_SHA256}
+      - {repo: server, file: installer/netbsd/+INSTALL, var: BAO_SHA256}
+      - {repo: server, file: installer/macos/postinstall.sh, var: BAO_SHA256}
+      - {repo: server, file: installer/snap/snapcraft.yaml, var: BAO_SHA256}
+    watch: none (tests/test_openbao_pins.py keeps the copies equal; the version is moved by hand)
+    needed_by: always
+    always_reason: No supported operating system other than FreeBSD packages OpenBAO.
+
+  - id: server-nssm-windows
+    name: NSSM (service manager), vendored nssm.exe
+    product: server
+    kind: tool
+    platforms:
+      - {os: windows, releases: all, processors: [x64, arm64]}
+    reason: Runs the server as a Windows service; nssm.cc is often unreachable, so the binary is kept in the repository.
+    pins:
+      - {repo: server, file: installer/windows/nssm/README.md, pattern: '\*\*Version:\*\* ([0-9.]+)'}
+    watch: none
+    needed_by: [windows rolling]
+    unknowns:
+      - "No checksum of installer/windows/nssm/nssm.exe is recorded anywhere."
+
+  - id: server-libpq-windows-arm64
+    name: libpq and its OpenSSL / zlib / lz4 DLLs (Windows ARM64)
+    product: server
+    kind: library
+    platforms:
+      - {os: windows, releases: all, processors: [arm64]}
+    reason: psycopg has no binary wheel for Windows ARM64, so the pure-Python psycopg needs an ARM64 libpq at run time; the MSI carries vcpkg's build.
+    pin_unknown: "vcpkg install libpq:arm64-windows at the runner's vcpkg baseline (installer/windows/libpq-arm64.ps1 names the DLLs, not a version)."
+    watch: none
+    needed_by: [windows rolling]
+
+  - id: server-wheels
+    name: Python dependency wheels (the server's virtual environment)
+    product: server
+    kind: wheels
+    platforms:
+      - {os: all, releases: all, processors: all}
+    reason: >-
+      The operating systems do not package the server's dependencies at the
+      versions it pins; packages carry wheels where PyPI has none for the
+      processor (deb riscv64 / ppc64el / s390x), where the install must be
+      offline (rpm vendor/, Windows wheels.zip, Alpine, the OpenBSD distfile,
+      the BSD runtimes) or both.
+    pins:
+      - {repo: server, file: requirements-prod.txt}
+    watch: .github/dependabot.yml (pip, weekly; security updates at once)
+    needed_by: always
+    always_reason: No supported operating system packages every pinned dependency at its pinned version.
+
+# Build-time only: never in a package, listed so their pins have an owner.
+build_tools:
+  - id: rust-nightly
+    name: Rust nightly with rust-src (-Zbuild-std for tier-3 BSD targets)
+    product: both
+    used_for: Cross-compiling the Rust extensions (cryptography, pydantic-core, watchfiles) of the BSD runtimes.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: RUST_TOOLCHAIN}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, RustWatcher)
+  - id: crossenv-tools
+    name: crossenv, wheel, packaging, CMake and Ninja
+    product: both
+    used_for: The cross build's Python environment and libjpeg-turbo's CMake build.
+    pins:
+      - {repo: server, file: installer/cross/tools.txt}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, ToolsWatcher)
+  - id: cross-build-backends
+    name: Build backends for the cross-compiled wheels
+    product: both
+    used_for: Building the BSD runtimes' sdists (installer/cross/build-backends.txt, cross-backends.txt).
+    pins:
+      - {repo: server, file: installer/cross/build-backends.txt}
+      - {repo: server, file: installer/cross/cross-backends.txt}
+    watch: none
+  - id: bsd-sysroots
+    name: FreeBSD and NetBSD base-system archives (sysroots)
+    product: both
+    used_for: The sysroot each cross build compiles against (installer/cross/targets "set" lines).
+    pins:
+      - {repo: server, file: installer/cross/targets}
+    watch: none (os-freshness flags new BSD releases)
+  - id: nodejs-snap
+    name: Node.js (server snap frontend build)
+    product: server
+    used_for: Building the web UI inside the snap build; not staged into the snap.
+    pins:
+      - {repo: server, file: installer/snap/snapcraft.yaml, var: NODE_VERSION}
+    watch: none
+  - id: ci-container-images
+    name: Container images pinned by digest in the workflows
+    product: both
+    used_for: malcontent, binfmt, buildkit, cosign, semgrep and test images in CI.
+    pins:
+      - {repo: server, file: .github/workflows/build-and-release.yml}
+    watch: none
+
+# ---------------------------------------------------------------------------
+# Air gap (ROADMAP 28.35): everything a release installs from the network,
+# and what scripts/buildAirGapBundle.sh puts on the ISO.  Read by
+# tests/test_airgap_iso_manifest.py, which compares both ways:
+#   * every iso_items id is recorded by the builder (`_manifest ID`), and
+#     every id the builder records is listed here;
+#   * every install-time download names the ISO item that carries it, or a
+#     gap (what an operator must bring) or not_needed (why it is never
+#     reached offline);
+#   * every iso_items id is the iso of some download, unless it is marked
+#     base (the install itself: the packages and their dependency closure);
+#   * every install-time script that fetches from the network (the scan in
+#     the test) is listed under some download's fetched_by.
+#   * sysmanage-agent-python is staged only where the release's OpenSSL is
+#     older than 3.5, and only on platforms (Debian / Ubuntu) that cover
+#     every release agent-python-deb's needed_by names.
+# ---------------------------------------------------------------------------
+airgap:
+  builder: scripts/buildAirGapBundle.sh
+  iso_items:
+    - {id: release-packages, base: true, what: "The product's own package for each platform (deb, rpm, apk, pkg, tgz, MSI, macOS pkg)."}
+    - {id: os-dependencies, base: true, what: "The Linux package dependency closure (apt-deps, rpm-deps, apk-deps), PostgreSQL for the server."}
+    - {id: python-wheels, what: "The Linux wheel set (wheels/), installed with PIP_NO_INDEX=1 PIP_FIND_LINKS."}
+    - {id: server-python, what: "The server's pinned Python archive (python/, via install-python-linux.sh --keep-archive)."}
+    - {id: openbao, what: "OpenBAO: the .deb / .rpm in the dependency folder, else the static bao binary for each processor."}
+    - {id: nginx-windows, what: "nginx-<version>.zip beside the Windows server MSI."}
+    - {id: sysmanage-nginx, what: "The sysmanage-nginx package of the release for each platform."}
+    - {id: bsd-packages, base: true, what: "Every FreeBSD / NetBSD / OpenBSD package of the release (each release and processor)."}
+    - {id: freebsd-pkg-tool, what: "Our pkg(8) builds for FreeBSD riscv64 / powerpc64le (agent)."}
+    - {id: agent-python-deb, what: "sysmanage-agent-python for Debian / Ubuntu releases whose OpenSSL is older than 3.5."}
+    - {id: agent-windows-bundle, what: "The agent's Windows .exe bundle (carries the VC++ runtime)."}
+    - {id: agent-macos-python, what: "The agent's pinned Python archives for macOS (both processors)."}
+    - {id: restate, what: "restate and restate-proxy for air-gapped backups (agent)."}
+  install_downloads:
+    - id: server-python-linux
+      product: server
+      what: Pinned Python when the system's is older than 3.11 (Ubuntu 22.04)
+      fetched_by: [installer/python/install-python-linux.sh, installer/ubuntu/debian/postinst]
+      iso: server-python
+    - id: server-pip-linux
+      product: server
+      what: The server's Python dependencies (pip, from PyPI unless offline variables are set)
+      fetched_by: [installer/ubuntu/debian/postinst, installer/centos/sysmanage.spec, installer/opensuse/sysmanage.spec]
+      iso: python-wheels
+    - id: server-openbao-linux
+      product: server
+      what: OpenBAO (deb / rpm / tarball)
+      fetched_by: [installer/openbao/install-openbao-linux.sh, installer/alpine/sysmanage.post-install]
+      iso: openbao
+    - id: server-openbao-bsd
+      product: server
+      what: OpenBAO tarball (pkg install openbao first on FreeBSD)
+      fetched_by: [installer/freebsd/post-install.sh, installer/netbsd/+INSTALL, installer/openbsd/files/openbao.rc]
+      iso: openbao
+    - id: server-openbao-macos
+      product: server
+      what: OpenBAO tarball (brew install openbao first)
+      fetched_by: [installer/macos/postinstall.sh]
+      iso: openbao
+    - id: server-openbao-windows
+      product: server
+      what: OpenBAO zip
+      fetched_by: [installer/windows/create-service.ps1]
+      iso: openbao
+      note: >-
+        create-service.ps1 looks only in the install folder for bao.exe, so
+        the operator copies openbao/bao.exe (openbao/arm64/bao.exe on ARM)
+        from the ISO there before the MSI, or re-runs create-service.ps1
+        after; the ISO's windows/install.sh says so.
+    - id: server-pip-macos
+      product: server
+      what: The server's Python dependencies on macOS (pip from PyPI)
+      fetched_by: [installer/macos/postinstall.sh]
+      gap: The ISO carries no macOS wheel set; the macOS server needs PyPI (or a wheel folder brought by hand) at install time.
+    - id: server-pip-windows
+      product: server
+      what: The server's Python dependencies on Windows
+      fetched_by: [installer/windows/install.ps1]
+      iso: release-packages
+    - id: server-nginx-windows
+      product: server
+      what: nginx for Windows
+      fetched_by: [installer/windows/install-nginx.ps1]
+      iso: nginx-windows
+      note: >-
+        install-nginx.ps1 looks for nginx-<version>.zip beside itself (in the
+        install folder), so the operator copies it there from the ISO before
+        running it; the ISO's windows/install.sh says so.
+    - id: server-vcredist-windows
+      product: server
+      what: Visual C++ Redistributable, when not installed
+      fetched_by: [installer/windows/check-python.ps1]
+      gap: The ISO carries no VC++ Redistributable for the server; a Windows host without it needs it brought by hand.
+    - id: server-python-windows-fallback
+      product: server
+      what: python.org installer, when no Python 3.9+ is found
+      fetched_by: [installer/windows/check-python.ps1]
+      not_needed: The MSI carries its own Python, so the fallback is not reached.
+    - id: server-sysmanage-nginx
+      product: server
+      what: sysmanage-nginx, which every server postinstall tells the operator to install for post-quantum key exchange
+      fetched_by: [installer/ubuntu/debian/postinst, installer/openbsd/pkg/MESSAGE]
+      iso: sysmanage-nginx
+    - id: server-bsd-os-packages
+      product: server
+      what: The BSD packages' dependencies (nginx, PostgreSQL, Python modules) from the operating system's repository
+      fetched_by: [installer/openbsd/pkg/MESSAGE]
+      gap: The ISO does not mirror FreeBSD / NetBSD / OpenBSD package repositories; an air-gapped BSD host needs its own OS package mirror.
+    - id: server-canary-macos
+      product: server
+      what: PyYAML and psycopg for the canary's own venv (macOS)
+      fetched_by: [installer/macos/canary-postinstall.sh]
+      not_needed: The canary watches a server from outside and is not part of an air-gapped install.
+    - id: agent-python-deb
+      product: agent
+      what: sysmanage-agent-python, pulled in by the agent .deb where OpenSSL is older than 3.5
+      fetched_by: []
+      iso: agent-python-deb
+    - id: agent-python-macos
+      product: agent
+      what: Pinned Python when the Mac's own does not qualify
+      fetched_by: [installer/macos-python/install-python-macos.sh]
+      iso: agent-macos-python
+    - id: agent-pip-macos
+      product: agent
+      what: The agent's Python dependencies on macOS (pip from PyPI, in the postinstall the Makefile writes)
+      fetched_by: []
+      gap: The ISO carries no macOS wheel set for the agent.
+    - id: agent-pip-windows
+      product: agent
+      what: The agent's Python dependencies on Windows (PyPI unless a wheels folder or PIP_FIND_LINKS is there)
+      fetched_by: [installer/windows/install.ps1]
+      gap: The agent MSI carries no wheels and the ISO no Windows wheel set; set PIP_NO_INDEX / PIP_FIND_LINKS to a wheel folder brought by hand.
+    - id: agent-vcredist-windows
+      product: agent
+      what: Visual C++ Redistributable, when not installed
+      fetched_by: [installer/windows/check-python.ps1]
+      iso: agent-windows-bundle
+    - id: agent-python-windows-fallback
+      product: agent
+      what: python.org installer, when no Python is found
+      fetched_by: [installer/windows/check-python.ps1]
+      not_needed: The MSI carries its own Python, so the fallback is not reached.
+    - id: agent-pkg-freebsd
+      product: agent
+      what: pkg(8) on FreeBSD riscv64 / powerpc64le (the bootstrapper has no repository to fetch it from)
+      fetched_by: []
+      iso: freebsd-pkg-tool
+    - id: agent-restate
+      product: agent
+      what: restate and restate-proxy ("Equip for backup")
+      fetched_by: []
+      iso: restate
+    - id: agent-bsd-os-packages
+      product: agent
+      what: The BSD packages' dependencies (sudo, Python modules) from the operating system's repository
+      fetched_by: []
+      gap: The ISO does not mirror FreeBSD / NetBSD / OpenBSD package repositories; an air-gapped BSD host needs its own OS package mirror.

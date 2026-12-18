@@ -31,6 +31,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import axiosInstance from '../Services/api';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 const API = '/api/v1/airgap/agent-mirrors';
 
@@ -54,6 +56,7 @@ interface AgentMirror {
  */
 const AgentMirrorsSettings: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_AIRGAP_REPOSITORY);
   const [mirrors, setMirrors] = useState<AgentMirror[]>([]);
   const [channels, setChannels] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -140,8 +143,8 @@ const AgentMirrorsSettings: React.FC = () => {
     [load, t],
   );
 
-  const columns: GridColDef[] = useMemo(
-    () => [
+  const columns: GridColDef[] = useMemo(() => {
+    const shown: GridColDef[] = [
       {
         field: 'channel',
         headerName: t('agentMirrors.colChannel', 'Channel'),
@@ -154,7 +157,11 @@ const AgentMirrorsSettings: React.FC = () => {
         flex: 3,
         minWidth: 260,
       },
-      {
+    ];
+    // Removing a mirror needs Manage Air-Gap Repository: without it there
+    // is no action to show.
+    if (canManage) {
+      shown.push({
         field: 'actions',
         headerName: t('agentMirrors.colActions', 'Actions'),
         sortable: false,
@@ -170,10 +177,10 @@ const AgentMirrorsSettings: React.FC = () => {
             </IconButton>
           </Tooltip>
         ),
-      },
-    ],
-    [t, remove],
-  );
+      });
+    }
+    return shown;
+  }, [t, remove, canManage]);
 
   return (
     <Card>
@@ -206,38 +213,40 @@ const AgentMirrorsSettings: React.FC = () => {
           </Alert>
         )}
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
-          <TextField
-            select
-            size="small"
-            label={t('agentMirrors.colChannel', 'Channel')}
-            value={channel}
-            onChange={e => setChannel(e.target.value)}
-            sx={{ minWidth: 180 }}
-            disabled={unconfigured.length === 0}
-          >
-            {unconfigured.map(c => (
-              <MenuItem key={c} value={c}>
-                {c}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            size="small"
-            fullWidth
-            label={t('agentMirrors.colUrl', 'Mirror URL')}
-            placeholder="https://mirror.internal/sysmanage/apt"
-            value={url}
-            onChange={e => setUrl(e.target.value)}
-          />
-          <Button
-            variant="contained"
-            onClick={() => void save()}
-            disabled={saving || !channel || !url}
-          >
-            {t('agentMirrors.add', 'Add')}
-          </Button>
-        </Stack>
+        {canManage && (
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+            <TextField
+              select
+              size="small"
+              label={t('agentMirrors.colChannel', 'Channel')}
+              value={channel}
+              onChange={e => setChannel(e.target.value)}
+              sx={{ minWidth: 180 }}
+              disabled={unconfigured.length === 0}
+            >
+              {unconfigured.map(c => (
+                <MenuItem key={c} value={c}>
+                  {c}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              size="small"
+              fullWidth
+              label={t('agentMirrors.colUrl', 'Mirror URL')}
+              placeholder="https://mirror.internal/sysmanage/apt"
+              value={url}
+              onChange={e => setUrl(e.target.value)}
+            />
+            <Button
+              variant="contained"
+              onClick={() => void save()}
+              disabled={saving || !channel || !url}
+            >
+              {t('agentMirrors.add', 'Add')}
+            </Button>
+          </Stack>
+        )}
 
         {channels.length === 0 && !loading && (
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>

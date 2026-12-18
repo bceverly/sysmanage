@@ -30,6 +30,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api import airgap_roles
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import (
     decode_airgap_download_token,
@@ -457,7 +458,9 @@ def _resolve_target_mirrors(
     return mirrors
 
 
-@router.post("/runs", response_model=RunResponse)
+@router.post(
+    "/runs", response_model=RunResponse, dependencies=[airgap_roles.COLLECTION]
+)
 def create_run(
     request: RunCreateRequest,
     db: Session = Depends(get_db),
@@ -556,7 +559,7 @@ def create_run(
     return _run_to_response(run)
 
 
-@router.get("/runs", response_model=List[RunResponse])
+@router.get("/runs", response_model=List[RunResponse], dependencies=[airgap_roles.VIEW])
 def list_runs(db: Session = Depends(get_db)):
     _check_collector_module()
     rows = (
@@ -567,7 +570,9 @@ def list_runs(db: Session = Depends(get_db)):
     return [_run_to_response(r) for r in rows]
 
 
-@router.get("/runs/{run_id}", response_model=RunResponse)
+@router.get(
+    "/runs/{run_id}", response_model=RunResponse, dependencies=[airgap_roles.VIEW]
+)
 def get_run(run_id: str, db: Session = Depends(get_db)):
     _check_collector_module()
     rid = _parse_run_uuid(run_id)
@@ -609,7 +614,7 @@ def _list_run_discs(run_id: uuid.UUID) -> List[str]:
     return out
 
 
-@router.get("/runs/{run_id}/discs")
+@router.get("/runs/{run_id}/discs", dependencies=[airgap_roles.VIEW])
 def list_run_discs(run_id: str, db: Session = Depends(get_db)):
     """List the disc ISOs available for a run (multi-disc runs only).
 
@@ -743,7 +748,7 @@ def _iso_file_response(
     )
 
 
-@router.get("/runs/{run_id}/iso")
+@router.get("/runs/{run_id}/iso", dependencies=[airgap_roles.COLLECTION])
 def download_run_iso(
     run_id: str,
     disc: Optional[int] = None,
@@ -760,7 +765,7 @@ def download_run_iso(
     return _iso_file_response(run, disc)
 
 
-@router.post("/runs/{run_id}/iso-token")
+@router.post("/runs/{run_id}/iso-token", dependencies=[airgap_roles.COLLECTION])
 def create_iso_download_token(
     run_id: str,
     current_user: str = Depends(get_current_user),  # noqa: ARG001
@@ -780,6 +785,8 @@ def create_iso_download_token(
     return {"token": sign_airgap_download_token(str(rid)), "expires_in": 300}
 
 
+# The browser navigates here without a header: decode_airgap_download_token
+# nosemgrep: sysmanage-route-without-auth -- signed one-run token, 5 minutes
 @download_router.get("/runs/{run_id}/iso-download")
 def download_run_iso_streamed(
     run_id: str,
@@ -805,7 +812,11 @@ def download_run_iso_streamed(
     return _iso_file_response(run, disc)
 
 
-@router.post("/runs/{run_id}/next-disc", response_model=RunResponse)
+@router.post(
+    "/runs/{run_id}/next-disc",
+    response_model=RunResponse,
+    dependencies=[airgap_roles.COLLECTION],
+)
 def confirm_next_disc(
     run_id: str,
     db: Session = Depends(get_db),
@@ -855,7 +866,9 @@ def confirm_next_disc(
     return _run_to_response(run)
 
 
-@router.delete("/runs/{run_id}", status_code=204)
+@router.delete(
+    "/runs/{run_id}", status_code=204, dependencies=[airgap_roles.COLLECTION]
+)
 def delete_run(
     run_id: str,
     db: Session = Depends(get_db),
@@ -889,7 +902,11 @@ def delete_run(
     )
 
 
-@router.get("/runs/{run_id}/manifests", response_model=List[ManifestResponse])
+@router.get(
+    "/runs/{run_id}/manifests",
+    response_model=List[ManifestResponse],
+    dependencies=[airgap_roles.VIEW],
+)
 def list_manifests(run_id: str, db: Session = Depends(get_db)):
     _check_collector_module()
     rid = _parse_run_uuid(run_id)
@@ -923,7 +940,7 @@ def list_manifests(run_id: str, db: Session = Depends(get_db)):
     ]
 
 
-@router.get("/manifests/{manifest_id}/download")
+@router.get("/manifests/{manifest_id}/download", dependencies=[airgap_roles.COLLECTION])
 def download_manifest_iso(
     manifest_id: str,
     db: Session = Depends(get_db),

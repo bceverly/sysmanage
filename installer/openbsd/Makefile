@@ -184,6 +184,11 @@ do-install:
 	test -f ${WRKSRC}/scripts/openbao_init_unseal.py && \
 		${INSTALL_SCRIPT} ${WRKSRC}/scripts/openbao_init_unseal.py \
 			${PREFIX}/libexec/sysmanage/scripts/openbao_init_unseal.py || true
+	# The migration tool: control-plane chains AND every tenant database.
+	# Plain `alembic upgrade head` migrates only the bootstrap database, so a
+	# multi-tenant server's tenants stayed behind on OpenBSD (2026-12-17).
+	${INSTALL_SCRIPT} ${WRKSRC}/scripts/sysmanage_migrate.py \
+		${PREFIX}/libexec/sysmanage/scripts/sysmanage_migrate.py
 
 	# sysmanage-canary (Phase 22.9): an outside watcher for the server -- its
 	# own library, launcher, rc.d service and example configuration.  Enable

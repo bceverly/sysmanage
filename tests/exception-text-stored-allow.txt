@@ -1,0 +1,20 @@
+# Exception text stored where the UI or API shows it, on purpose: our own
+# refusals, written for the person reading them.
+# Read by tests/test_no_exception_text_in_stored_fields.py.
+# One site per line:  path | function | expression | reason
+
+# -- backup refusals ---------------------------------------------------------
+backend/services/backup_offsite_runs.py | tick | str(refused) | OffsiteRefused carries our own _() message (backup_offsite.py); stored from the scheduler tick, so it is in the server's language
+backend/services/backup_server.py | raise_refusal | str(error) | the backup engine's EncryptionRefused / BackupKeyError: refusals written by our engine for the admin, sent as the HTTP answer
+
+# -- federation --------------------------------------------------------------
+backend/services/federation_actuation_service.py | _dispatch_federated_command | str(exc) | UnsupportedFederatedCommandError: our own sentence naming the command type the site does not map
+backend/services/federation_policy_apply_service.py | apply_pending_policies | reason | str(exc) only for our own PolicyApplyError (what is wrong with the definition); anything else is the fixed _APPLY_FAILED
+
+# -- codes, not text ---------------------------------------------------------
+backend/services/posture_remedies.py | apply | _failure_code(exc) | a fixed failure code chosen from the exception's type, never its text
+
+# -- the global exception handlers -------------------------------------------
+backend/startup/exception_handlers.py | unsupported_capability_handler | str(exc) | UnsupportedCapability: our own sentence naming the capability the host lacks
+backend/startup/exception_handlers.py | unsupported_capability_handler | exc.command_type | a command type name, not exception text
+backend/startup/exception_handlers.py | http_exception_handler | exc.detail | an HTTPException's detail is the message the route chose; the response guard checks every route builds it from a fixed message

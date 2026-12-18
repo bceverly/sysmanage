@@ -161,3 +161,25 @@ def test_inbound_messages_are_not_signed(queue_db):
         host_verified=True,
     )
     assert "signature" not in _queued(session)
+
+
+def test_registration_success_is_signed_over_the_identity_it_names():
+    """28.2: an agent holding command keys accepts a CHANGED identity only
+    from a registration_success whose signed data names it."""
+    from types import SimpleNamespace  # noqa: PLC0415
+    from unittest.mock import MagicMock  # noqa: PLC0415
+
+    from backend.api import message_handlers_core  # noqa: PLC0415
+
+    host = SimpleNamespace(id=uuid.uuid4(), host_token="t" * 40, fqdn="web")
+    with patch.object(message_handlers_core.AuditService, "log"), patch.object(
+        message_handlers_core.report_window, "suggest", return_value=0
+    ), patch("backend.services.logging_config_service.push_logging_to_host"):
+        reply = message_handlers_core._process_approved_system_info(
+            MagicMock(), host, "web", {}, "Linux", None, None, False
+        )
+    assert reply["message_type"] == "registration_success"
+    assert reply["host_id"] == str(host.id)
+    assert reply["data"] == {"host_id": str(host.id), "host_token": "t" * 40}
+    meta = signed_command.verify(reply, _agent_keys(), str(host.id), int(time.time()))
+    assert meta["host_id"] == str(host.id)

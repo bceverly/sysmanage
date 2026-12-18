@@ -31,6 +31,7 @@ libexec/sysmanage/alembic/
 libexec/sysmanage/backend/
 libexec/sysmanage/scripts/
 libexec/sysmanage/scripts/openbao_init_unseal.py
+libexec/sysmanage/scripts/sysmanage_migrate.py
 @comment Backend Python files + the pip-packages/ bundle of pure-Python deps
 @comment (fastapi, uvicorn, starlette, psycopg, ...) are listed here after
 @comment make update-plist.

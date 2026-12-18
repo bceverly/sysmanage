@@ -8,7 +8,7 @@ Tests the /api/v1/ubuntu-pro/ endpoints with various scenarios.
 """
 
 from datetime import datetime, timezone
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from backend.persistence import models
 
@@ -450,6 +450,11 @@ class TestUbuntuProEnrollment:
             # Verify enqueue_message was called for both hosts
             assert mock_enqueue.call_count == 2
 
+        # 28.2: enroll is audited once, without the key.
+        audits = session.query(models.AuditLog).all()
+        assert len(audits) == 1
+        assert "C1234567890123456789012345" not in str(audits[0].details)
+
     def test_enroll_with_custom_key_success(self, client, session, auth_headers):
         """Test successful enrollment using custom key."""
         # Create test host
@@ -505,6 +510,33 @@ class TestUbuntuProEnrollment:
 
         assert response.status_code == 400
         assert "No master key configured" in response.json()["detail"]
+
+    def test_enroll_refuses_a_user_without_attach(self, client, session, auth_headers):
+        """ROADMAP 28.1: any login could attach every listed host."""
+        from backend.auth.auth_bearer import require_authenticated_user
+        from backend.main import app
+
+        app.dependency_overrides[require_authenticated_user] = lambda: Mock(
+            has_role=lambda _role: False
+        )
+        try:
+            with patch(
+                "backend.api.ubuntu_pro_settings.QueueOperations.enqueue_message"
+            ) as enqueue:
+                response = client.post(
+                    "/api/v1/ubuntu-pro/enroll",
+                    headers=auth_headers,
+                    json={
+                        "host_ids": ["550e8400-e29b-41d4-a716-446655440009"],
+                        "use_master_key": False,
+                        "custom_key": "C1234567890123456789012345",
+                    },
+                )
+        finally:
+            app.dependency_overrides.pop(require_authenticated_user, None)
+        assert response.status_code == 403
+        assert "ATTACH_UBUNTU_PRO" in response.json()["detail"]
+        enqueue.assert_not_called()
 
     def test_enroll_invalid_custom_key(self, client, session, auth_headers):
         """Test enrollment with invalid custom key."""

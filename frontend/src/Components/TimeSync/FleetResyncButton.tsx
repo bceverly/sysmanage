@@ -19,6 +19,7 @@ import SyncIcon from '@mui/icons-material/Sync';
 import { useTranslation } from 'react-i18next';
 import { hasPermission, SecurityRoles } from '../../Services/permissions';
 import { resyncFleet } from '../../Services/timeSync';
+import { heldText, isHeld } from '../../Services/fleetFourEyes';
 import type { FleetClocks, FleetResync } from '../../Services/timeSync';
 
 interface Props {
@@ -32,6 +33,7 @@ const FleetResyncButton: React.FC<Props> = ({ data, onDone }) => {
     const [open, setOpen] = useState(false);
     const [result, setResult] = useState<FleetResync | null>(null);
     const [failed, setFailed] = useState(false);
+    const [held, setHeld] = useState<string | null>(null);
     const outOfBounds = (data.counts.warning ?? 0) + (data.counts.critical ?? 0);
 
     useEffect(() => {
@@ -46,7 +48,10 @@ const FleetResyncButton: React.FC<Props> = ({ data, onDone }) => {
         setOpen(false);
         setFailed(false);
         try {
-            setResult(await resyncFleet(['warning', 'critical']));
+            const answer = await resyncFleet(['warning', 'critical']);
+            // Four-eyes: at many hosts it waits for a second approver.
+            setHeld(isHeld(answer) ? heldText(t, answer) : null);
+            setResult(isHeld(answer) ? null : answer);
             onDone();
         } catch {
             setFailed(true);
@@ -87,6 +92,7 @@ const FleetResyncButton: React.FC<Props> = ({ data, onDone }) => {
                     })}
                 </Alert>
             )}
+            {held && <Alert severity="info" sx={{ mt: 2 }} onClose={() => setHeld(null)}>{held}</Alert>}
             {failed && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                     {t('timeSync.resync.requestFailed', 'The resynchronization could not be requested.')}

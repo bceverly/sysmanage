@@ -13,8 +13,10 @@ from sqlalchemy.orm import Session
 
 from backend.api.backups import _audit, _host_or_none, _require
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.i18n import _
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import fleet_four_eyes
 from backend.services import package_manager_repair as repair
 from backend.services.audit_service import EntityType
 
@@ -35,6 +37,17 @@ def repair_package_managers(
     make is asked to make it; the rest come back with why not
     (``not_needed``, ``not_repairable``, ``agent_outdated``, ``no_host``)."""
     _require(current_user, SecurityRoles.APPLY_SOFTWARE_UPDATE)
+    # More hosts than the four-eyes threshold wait for a second approver.
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.PM_REPAIR,
+        host_ids=body.host_ids,
+        request=body.model_dump(),
+        name=None,
+    )
+    if held is not None:
+        return held
     started, skipped = 0, []
     for host_id in dict.fromkeys(body.host_ids):
         host = _host_or_none(db, host_id)
@@ -58,3 +71,14 @@ def repair_package_managers(
         )
     db.commit()
     return {"requested": len(body.host_ids), "started": started, "skipped": skipped}
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.PM_REPAIR,
+    role=SecurityRoles.APPLY_SOFTWARE_UPDATE,
+    denied=lambda: _("Permission denied: %s role required")
+    % SecurityRoles.APPLY_SOFTWARE_UPDATE.value,
+    perform=lambda db, user, request: repair_package_managers(
+        RepairBody(**request), db, user
+    ),
+)

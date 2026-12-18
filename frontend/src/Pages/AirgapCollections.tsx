@@ -44,6 +44,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import axiosInstance from '../Services/api';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { formatUTCTimestamp } from '../utils/dateUtils';
 import {
   CollectionRun,
@@ -65,6 +67,8 @@ import {
 
 const AirgapCollections: React.FC = () => {
   const { t } = useTranslation();
+  // Runs, discs, downloads and deletes need Manage Air-Gap Collection.
+  const canManage = usePermission(SecurityRoles.MANAGE_AIRGAP_COLLECTION);
 
   const [serverRole, setServerRole] = useState<string>('standard');
   const [roleLoaded, setRoleLoaded] = useState(false);
@@ -538,7 +542,7 @@ const AirgapCollections: React.FC = () => {
             {/* Show the download icon as soon as the ISO file exists
                 on disk (ISO_BUILT) -- operators shouldn't have to wait
                 through an optional BURNING stage to get the ISO. */}
-            {p.row.status === 'AWAITING_MEDIA' && (
+            {canManage && p.row.status === 'AWAITING_MEDIA' && (
               <Tooltip
                 title={t('airgapCollections.actions.nextDisc', 'Next disc loaded')}
               >
@@ -551,7 +555,7 @@ const AirgapCollections: React.FC = () => {
                 </IconButton>
               </Tooltip>
             )}
-            {(p.row.status === 'ISO_BUILT' ||
+            {canManage && (p.row.status === 'ISO_BUILT' ||
               p.row.status === 'BURNING' ||
               p.row.status === 'AWAITING_MEDIA' ||
               p.row.status === 'COMPLETE') && (
@@ -563,18 +567,20 @@ const AirgapCollections: React.FC = () => {
                 </IconButton>
               </Tooltip>
             )}
-            <Tooltip title={t('airgapCollections.actions.delete', 'Delete')}>
-              <IconButton size="small" onClick={() => handleDelete(p.row)}>
-                <DeleteIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            {canManage && (
+              <Tooltip title={t('airgapCollections.actions.delete', 'Delete')}>
+                <IconButton size="small" onClick={() => handleDelete(p.row)}>
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
           </Stack>
         ),
       },
     ],
     // Re-create columns when language changes so headerNames update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t],
+    [t, canManage],
   );
 
   if (!roleLoaded) {
@@ -626,13 +632,15 @@ const AirgapCollections: React.FC = () => {
               <RefreshIcon />
             </IconButton>
           </Tooltip>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={handleOpenDialog}
-          >
-            {t('airgapCollections.newRun', 'New Collection Run')}
-          </Button>
+          {canManage && (
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={handleOpenDialog}
+            >
+              {t('airgapCollections.newRun', 'New Collection Run')}
+            </Button>
+          )}
         </Stack>
       </Stack>
 

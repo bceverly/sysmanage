@@ -22,7 +22,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.security.roles import SecurityRoles
 from backend.i18n import _
 from backend.licensing.feature_gate import require_module_loaded
 from backend.licensing.features import ModuleCode
@@ -109,7 +111,10 @@ def _parse_uuid_or_400(value: str, field: str) -> uuid.UUID:
         ) from exc
 
 
-@router.post("/issue", response_model=IssueResponse)
+_MANAGE = [role_required(SecurityRoles.MANAGE_DYNAMIC_SECRETS)]  # 28.5
+
+
+@router.post("/issue", response_model=IssueResponse, dependencies=_MANAGE)
 def issue(
     request: IssueRequest,
     db: Session = Depends(get_tenant_db),
@@ -216,7 +221,7 @@ def get_lease(lease_id: str, db: Session = Depends(get_tenant_db)):
     return LeaseResponse(**lease.to_dict())
 
 
-@router.post("/leases/{lease_id}/revoke")
+@router.post("/leases/{lease_id}/revoke", dependencies=_MANAGE)
 def revoke(
     lease_id: str,
     db: Session = Depends(get_tenant_db),
@@ -246,7 +251,7 @@ def revoke(
     return result
 
 
-@router.post("/reconcile")
+@router.post("/reconcile", dependencies=_MANAGE)
 def reconcile(db: Session = Depends(get_tenant_db)):
     """Mark any ACTIVE leases whose expiry has passed as EXPIRED.
     Safe to call repeatedly.  Intended for cron / scheduler hook."""

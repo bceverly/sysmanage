@@ -8,6 +8,7 @@ This module contains Pydantic models, validation logic, and utility functions
 used by the firewall_roles API endpoints.
 """
 
+import json
 import logging
 import uuid
 from datetime import datetime
@@ -252,7 +253,14 @@ class HostFirewallRoleCreate(BaseModel):
 # ============================================================================
 
 
-def get_host_firewall_ports(db_session: Session, host_id) -> dict:  # NOSONAR
+def _add_unique_port(ports: list, port_entry: dict) -> None:
+    """Append port_entry to ports unless it is already present."""
+    # Avoid duplicates
+    if port_entry not in ports:
+        ports.append(port_entry)
+
+
+def get_host_firewall_ports(db_session: Session, host_id) -> dict:
     """
     Get all open ports for a host from all assigned firewall roles.
 
@@ -273,21 +281,18 @@ def get_host_firewall_ports(db_session: Session, host_id) -> dict:  # NOSONAR
     for assignment in assignments:
         # Get the firewall role with its open ports
         role = assignment.firewall_role
-        if role:
-            for port in role.open_ports:
-                port_entry = {
-                    "port": port.port_number,
-                    "tcp": port.tcp,
-                    "udp": port.udp,
-                }
-                if port.ipv4:
-                    # Avoid duplicates
-                    if port_entry not in ipv4_ports:
-                        ipv4_ports.append(port_entry)
-                if port.ipv6:
-                    # Avoid duplicates
-                    if port_entry not in ipv6_ports:
-                        ipv6_ports.append(port_entry)
+        if not role:
+            continue
+        for port in role.open_ports:
+            port_entry = {
+                "port": port.port_number,
+                "tcp": port.tcp,
+                "udp": port.udp,
+            }
+            if port.ipv4:
+                _add_unique_port(ipv4_ports, port_entry)
+            if port.ipv6:
+                _add_unique_port(ipv6_ports, port_entry)
 
     return {
         "ipv4_ports": ipv4_ports,
@@ -419,7 +424,42 @@ def queue_remove_firewall_ports(
     )
 
 
-def update_firewall_status_remove_ports(  # NOSONAR
+def _port_protocol_set(port_entries: list) -> set:
+    """Build a set of (port, protocol) tuples from {port, tcp, udp} entries."""
+    result = set()
+    for port_entry in port_entries:
+        port_num = port_entry["port"]
+        if port_entry.get("tcp"):
+            result.add((str(port_num), "tcp"))
+        if port_entry.get("udp"):
+            result.add((str(port_num), "udp"))
+    return result
+
+
+def _filter_status_ports(ports_json: str, to_remove: set) -> Optional[str]:
+    """
+    Drop the (port, protocol) pairs in to_remove from a stored port list.
+
+    The stored format is a JSON string such as
+    [{"port": "22", "protocols": ["tcp"]}, {"port": "80", "protocols": ["tcp", "udp"]}].
+    Returns the new JSON string, or None when no ports remain.
+    """
+    current_ports = json.loads(ports_json)
+    new_ports = []
+    for port_entry in current_ports:
+        port = port_entry.get("port")
+        protocols = port_entry.get("protocols", [])
+        # Filter out protocols that should be removed
+        remaining_protocols = [
+            proto for proto in protocols if (str(port), proto) not in to_remove
+        ]
+        # Only keep the port if it still has at least one protocol
+        if remaining_protocols:
+            new_ports.append({"port": port, "protocols": remaining_protocols})
+    return json.dumps(new_ports) if new_ports else None
+
+
+def update_firewall_status_remove_ports(
     db_session: Session, host_id, ports_to_remove: dict
 ) -> None:
     """
@@ -428,8 +468,6 @@ def update_firewall_status_remove_ports(  # NOSONAR
     This is called when a firewall role is removed, so the UI immediately
     reflects the change without waiting for the agent round-trip.
     """
-    import json
-
     # Get the current firewall status
     firewall_status = (
         db_session.query(models.FirewallStatus)
@@ -446,60 +484,24 @@ def update_firewall_status_remove_ports(  # NOSONAR
 
     # Build set of ports to remove for quick lookup
     # ports_to_remove format: {"ipv4_ports": [{"port": 25, "tcp": True, "udp": False}], ...}
-    ipv4_ports_to_remove = set()
-    for port_entry in ports_to_remove.get("ipv4_ports", []):
-        port_num = port_entry["port"]
-        if port_entry.get("tcp"):
-            ipv4_ports_to_remove.add((str(port_num), "tcp"))
-        if port_entry.get("udp"):
-            ipv4_ports_to_remove.add((str(port_num), "udp"))
-
-    ipv6_ports_to_remove = set()
-    for port_entry in ports_to_remove.get("ipv6_ports", []):
-        port_num = port_entry["port"]
-        if port_entry.get("tcp"):
-            ipv6_ports_to_remove.add((str(port_num), "tcp"))
-        if port_entry.get("udp"):
-            ipv6_ports_to_remove.add((str(port_num), "udp"))
+    ipv4_ports_to_remove = _port_protocol_set(ports_to_remove.get("ipv4_ports", []))
+    ipv6_ports_to_remove = _port_protocol_set(ports_to_remove.get("ipv6_ports", []))
 
     # Filter IPv4 ports (stored as JSON string)
-    # Format: [{"port": "22", "protocols": ["tcp"]}, {"port": "80", "protocols": ["tcp", "udp"]}]
     if firewall_status.ipv4_ports:
         try:
-            current_ports = json.loads(firewall_status.ipv4_ports)
-            new_ports = []
-            for port_entry in current_ports:
-                port = port_entry.get("port")
-                protocols = port_entry.get("protocols", [])
-                # Filter out protocols that should be removed
-                remaining_protocols = []
-                for proto in protocols:
-                    if (str(port), proto) not in ipv4_ports_to_remove:
-                        remaining_protocols.append(proto)
-                # Only keep the port if it still has at least one protocol
-                if remaining_protocols:
-                    new_ports.append({"port": port, "protocols": remaining_protocols})
-            firewall_status.ipv4_ports = json.dumps(new_ports) if new_ports else None
+            firewall_status.ipv4_ports = _filter_status_ports(
+                firewall_status.ipv4_ports, ipv4_ports_to_remove
+            )
         except (json.JSONDecodeError, TypeError) as exc:
             logger.warning("Failed to parse ipv4_ports JSON: %s", exc)
 
     # Filter IPv6 ports (stored as JSON string)
     if firewall_status.ipv6_ports:
         try:
-            current_ports = json.loads(firewall_status.ipv6_ports)
-            new_ports = []
-            for port_entry in current_ports:
-                port = port_entry.get("port")
-                protocols = port_entry.get("protocols", [])
-                # Filter out protocols that should be removed
-                remaining_protocols = []
-                for proto in protocols:
-                    if (str(port), proto) not in ipv6_ports_to_remove:
-                        remaining_protocols.append(proto)
-                # Only keep the port if it still has at least one protocol
-                if remaining_protocols:
-                    new_ports.append({"port": port, "protocols": remaining_protocols})
-            firewall_status.ipv6_ports = json.dumps(new_ports) if new_ports else None
+            firewall_status.ipv6_ports = _filter_status_ports(
+                firewall_status.ipv6_ports, ipv6_ports_to_remove
+            )
         except (json.JSONDecodeError, TypeError) as exc:
             logger.warning("Failed to parse ipv6_ports JSON: %s", exc)
 

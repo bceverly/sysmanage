@@ -41,6 +41,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import config_mgmt_dispatch as dispatch
 from backend.services import config_mgmt_baseline as baseline
 from backend.services import config_mgmt_drift as drift
+from backend.services.dispatch_audit import audit_sent
 
 logger = logging.getLogger(__name__)
 
@@ -228,6 +229,15 @@ def remediate_drift(
     # queue row both, which is what makes the result correlatable.
     dispatch.queue_apply(db_session, host.id, parameters)
     db_session.commit()
+    audit_sent(
+        db_session,
+        current_user,
+        f"Queued drift remediation of host {host.fqdn} "
+        f"with configuration profile {profile.name}",
+        entity_id=str(host.id),
+        entity_name=host.fqdn,
+        details={"profile_id": str(profile.id), "profile_name": profile.name},
+    )
 
     logger.info(
         "Drift remediation queued for host %s against profile %s",

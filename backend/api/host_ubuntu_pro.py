@@ -18,6 +18,7 @@ from backend.i18n import _
 from backend.persistence.partitions import get_request_engine
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
+from backend.services.dispatch_audit import audit_sent
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_manager import (
     Priority,
@@ -103,6 +104,15 @@ def attach_ubuntu_pro(
 
             # Commit the database session to persist the enqueued message
             db_session.commit()
+            # 28.2: attach wrote no audit entry.  The token is never audited.
+            audit_sent(
+                db_session,
+                current_user,
+                f"Requested Ubuntu Pro attach on host {host.fqdn}",
+                entity_id=str(host.id),
+                entity_name=host.fqdn,
+                details={"queue_id": queue_message_id},
+            )
 
             return {
                 "result": True,
@@ -192,10 +202,22 @@ def detach_ubuntu_pro(host_id: str, current_user=Depends(require_authenticated_u
 @router.post(
     "/host/{host_id}/ubuntu-pro/service/enable", dependencies=[Depends(JWTBearer())]
 )
-def enable_ubuntu_pro_service(host_id: str, request: UbuntuProServiceRequest):
+def enable_ubuntu_pro_service(
+    host_id: str,
+    request: UbuntuProServiceRequest,
+    current_user=Depends(require_authenticated_user),
+):
     """
     Enable Ubuntu Pro service on a host.
     """
+    # Managing the services of an attached subscription is part of attaching
+    # it; one role for both directions so a multi-service change never
+    # half-applies (ROADMAP 28.1: these routes checked no role).
+    if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+        )
     service = request.service.strip()
     if not service:
         raise HTTPException(status_code=400, detail=_("Service name is required"))
@@ -254,10 +276,22 @@ def enable_ubuntu_pro_service(host_id: str, request: UbuntuProServiceRequest):
 @router.post(
     "/host/{host_id}/ubuntu-pro/service/disable", dependencies=[Depends(JWTBearer())]
 )
-def disable_ubuntu_pro_service(host_id: str, request: UbuntuProServiceRequest):
+def disable_ubuntu_pro_service(
+    host_id: str,
+    request: UbuntuProServiceRequest,
+    current_user=Depends(require_authenticated_user),
+):
     """
     Disable Ubuntu Pro service on a host.
     """
+    # Managing the services of an attached subscription is part of attaching
+    # it; one role for both directions so a multi-service change never
+    # half-applies (ROADMAP 28.1: these routes checked no role).
+    if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+        )
     service = request.service.strip()
     if not service:
         raise HTTPException(status_code=400, detail=_("Service name is required"))

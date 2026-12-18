@@ -44,8 +44,8 @@ UNIX_CONFIG_PATH = "/etc/sysmanage-agent.yaml"
 # and readable by root only.  The script deletes itself after it runs.
 CLOUD_INIT_SCRIPT_PATH = "/var/lib/cloud/sysmanage-agent-firstboot.sh"
 
-_CREDENTIAL_RE = re.compile(r"^[A-Za-z0-9_.\-]{8,512}$")
-_FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}$")
+_CREDENTIAL_RE = re.compile(r"^[A-Za-z0-9_.\-]{8,512}\Z")
+_FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}\Z")
 _HOST_CHARS = frozenset(
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-[]:"
 )

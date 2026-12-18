@@ -15,6 +15,7 @@ from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_host_not_found
 from backend.api.host_utils import validate_host_approval_status
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import db, models
@@ -47,8 +48,232 @@ def _enabled_pms_for(session, identity):
     ]
 
 
+def _apply_default_mirrors(host) -> None:
+    """Auto-apply default mirror assignments; failures are logged only."""
+    try:
+        from backend.api.repository_mirroring import (
+            apply_default_mirrors_for_new_host,
+        )
+
+        apply_default_mirrors_for_new_host(str(host.id))
+    except (
+        Exception
+    ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
+        logger.warning(
+            "Default-mirror auto-apply failed for approved host %s: %s",
+            host.fqdn,
+            exc,
+        )
+
+
+def _child_by_hostname(session, hostname):
+    """First unlinked HostChild whose hostname equals hostname."""
+    return (
+        session.query(HostChild)
+        .filter(
+            HostChild.hostname == hostname,
+            HostChild.child_host_id.is_(None),
+            HostChild.status.in_(["running", "creating"]),
+        )
+        .first()
+    )
+
+
+def _child_by_fqdn_prefix(session, host):
+    """Unlinked HostChild whose hostname is a prefix of host.fqdn."""
+    # Get all unlinked child hosts (running or creating) and check prefix match
+    unlinked_children = (
+        session.query(HostChild)
+        .filter(
+            HostChild.child_host_id.is_(None),
+            HostChild.status.in_(["running", "creating"]),
+            HostChild.hostname.isnot(None),
+        )
+        .all()
+    )
+    for child in unlinked_children:
+        if host.fqdn.startswith(child.hostname + "."):
+            return child
+    return None
+
+
+def _child_by_child_name(session, host, host_short_name):
+    """Fallback match on child_name when the HostChild hostname is NULL.
+
+    This handles cases where VMs were reported by agent before
+    metadata was available (e.g., bhyve VMs discovered by listing).
+    """
+    matching_child = (
+        session.query(HostChild)
+        .filter(
+            HostChild.child_name == host_short_name,
+            HostChild.child_host_id.is_(None),
+            HostChild.status.in_(["running", "creating"]),
+            HostChild.hostname.is_(None),  # Only match if hostname is NULL
+        )
+        .first()
+    )
+    if matching_child:
+        # Update the hostname field while we're at it
+        matching_child.hostname = host.fqdn
+        logger.info(
+            "Matched by child_name '%s', updated hostname to '%s'",
+            host_short_name,
+            host.fqdn,
+        )
+    return matching_child
+
+
+def _find_matching_child(session, host):
+    """Find the HostChild record this newly-approved host corresponds to.
+
+    The hostname in HostChild might be short (e.g., "afedora") or FQDN
+    while host.fqdn is always FQDN (e.g., "afedora.theeverlys.com"),
+    so we also check if FQDN starts with the stored hostname.
+    """
+    host_short_name = host.fqdn.split(".")[0] if host.fqdn else None
+    if not host_short_name:
+        return None
+    # First try exact FQDN match, then the short hostname, then a prefix
+    # match, then the child_name fallback.
+    return (
+        _child_by_hostname(session, host.fqdn)
+        or _child_by_hostname(session, host_short_name)
+        or _child_by_fqdn_prefix(session, host)
+        or _child_by_child_name(session, host, host_short_name)
+    )
+
+
+def _link_child_host(session, host) -> None:
+    """Link the approved host to a matching HostChild record, if any."""
+    try:
+        # Look for HostChild records that match this host's hostname
+        # and haven't been linked yet (child_host_id is null)
+        matching_child = _find_matching_child(session, host)
+        if not matching_child:
+            return
+        # Link the child host to the approved host
+        matching_child.child_host_id = host.id
+        matching_child.installed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        # Update status from "creating" to "running" if needed
+        if matching_child.status == "creating":
+            matching_child.status = "running"
+        # Also set parent_host_id on the host record for easier filtering
+        host.parent_host_id = matching_child.parent_host_id
+        session.commit()
+        logger.info(
+            "Linked child host %s to approved host %s (%s), parent=%s",
+            matching_child.id,
+            host.id,
+            host.fqdn,
+            matching_child.parent_host_id,
+        )
+    except Exception as e:
+        # Don't fail the approval process if we can't link child host
+        logger.exception(
+            "Error linking child host for %s (%s): %s",
+            host.id,
+            host.fqdn,
+            e,
+        )
+
+
+def _apply_default_repositories(session, host) -> None:
+    """Apply default repositories for the host's OS; failures are logged."""
+    try:
+        from backend.api.default_repositories import (
+            apply_default_repositories_to_host,
+        )
+
+        apply_default_repositories_to_host(session, host)
+    except Exception as e:  # pylint: disable=broad-exception-caught
+        # Don't fail the approval process if we can't apply default repos
+        logger.warning(
+            "Could not apply default repositories to host %s (%s): %s",
+            host.id,
+            host.fqdn,
+            e,
+        )
+
+
+def _queue_enabled_package_managers(session, host) -> None:
+    """Queue enable_package_manager commands for the host's OS."""
+    try:
+        # The host's OS, named by the shared resolver ("Debian GNU/Linux"
+        # matches the settings name "Debian", 28.16 G10).
+        identity = os_family.os_family(host)
+        distribution = identity.name
+
+        if not (distribution and host.is_agent_privileged):
+            return
+        # Get all enabled package managers for this OS
+        enabled_pms = _enabled_pms_for(session, identity)
+        if not enabled_pms:
+            return
+        for pm in enabled_pms:
+            command_message = create_command_message(
+                command_type="enable_package_manager",
+                parameters={
+                    "package_manager": pm.package_manager,
+                    "os_name": pm.os_name,
+                },
+            )
+            queue_ops.enqueue_message(
+                message_type="command",
+                message_data=command_message,
+                direction=QueueDirection.OUTBOUND,
+                host_id=str(host.id),
+                db=session,
+            )
+        session.commit()
+        logger.info(
+            "Queued %d enabled package manager commands for newly approved host %s (%s)",
+            len(enabled_pms),
+            host.fqdn,
+            distribution,
+        )
+    except Exception as e:
+        # Don't fail the approval process if we can't apply enabled PMs
+        logger.exception(
+            "Error applying enabled package managers to %s (%s): %s",
+            host.id,
+            host.fqdn,
+            e,
+        )
+
+
+def _queue_approval_notice(session, host) -> None:
+    """Queue the host_approved message for the agent; failures are logged."""
+    try:
+        approval_message = create_host_approved_message(
+            host_id=str(host.id),
+            host_token=host.host_token,
+            approval_status="approved",
+            certificate=host.client_certificate,
+        )
+
+        # Enqueue the message to be sent to the agent
+        queue_ops.enqueue_message(
+            message_type="host_approved",
+            message_data=approval_message,
+            direction=QueueDirection.OUTBOUND,
+            host_id=str(host.id),
+            db=session,
+        )
+        # Commit the session to persist the queued message
+        session.commit()
+    except Exception as e:  # pylint: disable=broad-exception-caught
+        # Don't fail the approval process if we can't enqueue the notification
+        logger.warning(
+            "Could not queue the approval notice for host %s (%s): %s",
+            host.id,
+            host.fqdn,
+            e,
+        )
+
+
 @router.put("/host/{host_id}/approve", dependencies=[Depends(JWTBearer())])
-def approve_host(  # NOSONAR
+def approve_host(
     host_id: str, current_user=Depends(require_authenticated_user)
 ):  # pylint: disable=duplicate-code
     """
@@ -108,185 +333,16 @@ def approve_host(  # NOSONAR
         # newly-approved host.  Best-effort; any failure is logged and
         # swallowed so approval itself never breaks because of a
         # mirror engine quirk.
-        try:
-            from backend.api.repository_mirroring import (
-                apply_default_mirrors_for_new_host,
-            )
-
-            apply_default_mirrors_for_new_host(str(host.id))
-        except (
-            Exception
-        ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
-            logger.warning(
-                "Default-mirror auto-apply failed for approved host %s: %s",
-                host.fqdn,
-                exc,
-            )
+        _apply_default_mirrors(host)
 
         # Check if this host was created as a child host and link them
-        try:
-            # Look for HostChild records that match this host's hostname
-            # and haven't been linked yet (child_host_id is null)
-            # The hostname in HostChild might be short (e.g., "afedora") or FQDN
-            # while host.fqdn is always FQDN (e.g., "afedora.theeverlys.com")
-            # So we check if FQDN starts with the stored hostname
-            host_short_name = host.fqdn.split(".")[0] if host.fqdn else None
-
-            matching_child = None
-            if host_short_name:
-                # First try exact FQDN match
-                # Match both "running" and "creating" status - child may register
-                # before parent agent reports it as running
-                matching_child = (
-                    session.query(HostChild)
-                    .filter(
-                        HostChild.hostname == host.fqdn,
-                        HostChild.child_host_id.is_(None),
-                        HostChild.status.in_(["running", "creating"]),
-                    )
-                    .first()
-                )
-
-                # If no exact match, try matching short hostname
-                if not matching_child:
-                    matching_child = (
-                        session.query(HostChild)
-                        .filter(
-                            HostChild.hostname == host_short_name,
-                            HostChild.child_host_id.is_(None),
-                            HostChild.status.in_(["running", "creating"]),
-                        )
-                        .first()
-                    )
-
-                # If still no match, check if host.fqdn starts with HostChild.hostname
-                if not matching_child:
-                    # Get all unlinked child hosts (running or creating) and check prefix match
-                    unlinked_children = (
-                        session.query(HostChild)
-                        .filter(
-                            HostChild.child_host_id.is_(None),
-                            HostChild.status.in_(["running", "creating"]),
-                            HostChild.hostname.isnot(None),
-                        )
-                        .all()
-                    )
-                    for child in unlinked_children:
-                        if host.fqdn.startswith(child.hostname + "."):
-                            matching_child = child
-                            break
-
-                # Fallback: If hostname is NULL, try matching child_name to short hostname
-                # This handles cases where VMs were reported by agent before
-                # metadata was available (e.g., bhyve VMs discovered by listing)
-                if not matching_child:
-                    matching_child = (
-                        session.query(HostChild)
-                        .filter(
-                            HostChild.child_name == host_short_name,
-                            HostChild.child_host_id.is_(None),
-                            HostChild.status.in_(["running", "creating"]),
-                            HostChild.hostname.is_(
-                                None
-                            ),  # Only match if hostname is NULL
-                        )
-                        .first()
-                    )
-                    if matching_child:
-                        # Update the hostname field while we're at it
-                        matching_child.hostname = host.fqdn
-                        logger.info(
-                            "Matched by child_name '%s', updated hostname to '%s'",
-                            host_short_name,
-                            host.fqdn,
-                        )
-
-            if matching_child:
-                # Link the child host to the approved host
-                matching_child.child_host_id = host.id
-                matching_child.installed_at = datetime.now(timezone.utc).replace(
-                    tzinfo=None
-                )
-                # Update status from "creating" to "running" if needed
-                if matching_child.status == "creating":
-                    matching_child.status = "running"
-                # Also set parent_host_id on the host record for easier filtering
-                host.parent_host_id = matching_child.parent_host_id
-                session.commit()
-                logger.info(
-                    "Linked child host %s to approved host %s (%s), parent=%s",
-                    matching_child.id,
-                    host.id,
-                    host.fqdn,
-                    matching_child.parent_host_id,
-                )
-        except Exception as e:
-            # Don't fail the approval process if we can't link child host
-            logger.exception(
-                "Error linking child host for %s (%s): %s",
-                host.id,
-                host.fqdn,
-                e,
-            )
+        _link_child_host(session, host)
 
         # Apply default repositories for this host's operating system
-        try:
-            from backend.api.default_repositories import (
-                apply_default_repositories_to_host,
-            )
-
-            apply_default_repositories_to_host(session, host)
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            # Don't fail the approval process if we can't apply default repos
-            logger.warning(
-                "Could not apply default repositories to host %s (%s): %s",
-                host.id,
-                host.fqdn,
-                e,
-            )
+        _apply_default_repositories(session, host)
 
         # Apply enabled package managers for this host's operating system
-        try:
-            # The host's OS, named by the shared resolver ("Debian GNU/Linux"
-            # matches the settings name "Debian", 28.16 G10).
-            identity = os_family.os_family(host)
-            distribution = identity.name
-
-            if distribution and host.is_agent_privileged:
-                # Get all enabled package managers for this OS
-                enabled_pms = _enabled_pms_for(session, identity)
-
-                if enabled_pms:
-                    for pm in enabled_pms:
-                        command_message = create_command_message(
-                            command_type="enable_package_manager",
-                            parameters={
-                                "package_manager": pm.package_manager,
-                                "os_name": pm.os_name,
-                            },
-                        )
-                        queue_ops.enqueue_message(
-                            message_type="command",
-                            message_data=command_message,
-                            direction=QueueDirection.OUTBOUND,
-                            host_id=str(host.id),
-                            db=session,
-                        )
-                    session.commit()
-                    logger.info(
-                        "Queued %d enabled package manager commands for newly approved host %s (%s)",
-                        len(enabled_pms),
-                        host.fqdn,
-                        distribution,
-                    )
-        except Exception as e:
-            # Don't fail the approval process if we can't apply enabled PMs
-            logger.exception(
-                "Error applying enabled package managers to %s (%s): %s",
-                host.id,
-                host.fqdn,
-                e,
-            )
+        _queue_enabled_package_managers(session, host)
 
         # Audit log host approval
         # Says WHAT happened: as a generic "Updated host" an approval could not
@@ -304,32 +360,7 @@ def approve_host(  # NOSONAR
         )
 
         # Send host approval notification to the agent via WebSocket
-        try:
-            approval_message = create_host_approved_message(
-                host_id=str(host.id),
-                host_token=host.host_token,
-                approval_status="approved",
-                certificate=host.client_certificate,
-            )
-
-            # Enqueue the message to be sent to the agent
-            queue_ops.enqueue_message(
-                message_type="host_approved",
-                message_data=approval_message,
-                direction=QueueDirection.OUTBOUND,
-                host_id=str(host.id),
-                db=session,
-            )
-            # Commit the session to persist the queued message
-            session.commit()
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            # Don't fail the approval process if we can't enqueue the notification
-            logger.warning(
-                "Could not queue the approval notice for host %s (%s): %s",
-                host.id,
-                host.fqdn,
-                e,
-            )
+        _queue_approval_notice(session, host)
 
         ret_host = models.Host(
             id=host.id,
@@ -345,7 +376,13 @@ def approve_host(  # NOSONAR
         return ret_host
 
 
-@router.put("/host/{host_id}/reject", dependencies=[Depends(JWTBearer())])
+@router.put(
+    "/host/{host_id}/reject",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.APPROVE_HOST_REGISTRATION),
+    ],
+)
 def reject_host(
     host_id: str, current_user=Depends(require_authenticated_user)
 ):  # pylint: disable=duplicate-code

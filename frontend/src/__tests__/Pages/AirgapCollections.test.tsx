@@ -120,6 +120,16 @@ vi.mock("../../Components/AirgapCollectionsDialogs", () => ({
     ) : null,
 }));
 
+// Air-gap roles (28.5): every action is shown only with its role.  Held by
+// default here; a test that takes it away puts it back below.
+const permission = vi.hoisted(() => ({ allowed: true }));
+vi.mock("../../Services/usePermission", () => ({
+  usePermission: () => permission.allowed,
+}));
+beforeEach(() => {
+  permission.allowed = true;
+});
+
 vi.mock("../../Services/api", () => ({
   default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
@@ -849,5 +859,38 @@ describe("AirgapCollections downloads and validation", () => {
     expect(
       screen.queryByRole("button", { name: "Next disc loaded" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("AirgapCollections air-gap roles (28.5)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRole("collector");
+    vi.mocked(axiosInstance.get).mockResolvedValue({ data: [RUN] });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test("with Manage Air-Gap Collection a run can be started and deleted", async () => {
+    const { container } = render(<AirgapCollections />);
+    expect(await screen.findByText("weekly-set")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "New Collection Run" }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="DeleteIcon"]')).not.toBeNull();
+  });
+
+  test("without Manage Air-Gap Collection the runs are read-only", async () => {
+    permission.allowed = false;
+    const { container } = render(<AirgapCollections />);
+    expect(await screen.findByText("weekly-set")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "New Collection Run" }),
+    ).toBeNull();
+    expect(container.querySelector('[data-testid="DeleteIcon"]')).toBeNull();
+    expect(container.querySelector('[data-testid="DownloadIcon"]')).toBeNull();
   });
 });

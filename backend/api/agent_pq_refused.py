@@ -70,6 +70,7 @@ def _record(request: Request, name, path_tried) -> None:
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- nginx refusal target, answers 426 only
 @router.api_route(
     "/agent/pq-refused",
     methods=["GET", "POST", "PUT", "DELETE"],

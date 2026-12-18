@@ -34,7 +34,9 @@ def test_max_concurrent_verify_is_added_idempotently_and_reversibly():
         )
         conn.commit()
         conn.close()
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         conn = sqlite3.connect(db_path)
         value = conn.execute(
             "SELECT max_concurrent_verify FROM backup_target WHERE id = 't1'"
@@ -42,7 +44,9 @@ def test_max_concurrent_verify_is_added_idempotently_and_reversibly():
         conn.close()
         assert value == 1  # an existing target runs one at a time
         _alembic(["stamp", "q138agentpqkey"], db_path)
-        _alembic(["upgrade", "head"], db_path)
+        _alembic(
+            ["upgrade", "q149userlang"], db_path
+        )  # q150nfsdrop refuses NFS targets
         assert "max_concurrent_verify" in _columns(db_path)
         _alembic(["downgrade", "q138agentpqkey"], db_path)
         assert "max_concurrent_verify" not in _columns(db_path)

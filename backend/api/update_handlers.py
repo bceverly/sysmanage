@@ -24,6 +24,133 @@ logger = logging.getLogger(__name__)
 update_results_cache = {}
 
 
+def _latest_pending_logs(db: Session, host_id, all_pkgs) -> dict:
+    """The most recent pending UpdateExecutionLog per package.
+
+    Keyed (name, manager) -> log row, with the most recent first per key.
+    """
+    pkg_keys = [
+        (p.get("package_name"), p.get("package_manager"))
+        for p in all_pkgs
+        if p.get("package_name") and p.get("package_manager")
+    ]
+    latest_pending_log_by_pkg: dict = {}
+    if not pkg_keys:
+        return latest_pending_log_by_pkg
+    from sqlalchemy import tuple_  # local import -- keep callers tidy
+
+    for log in (
+        db.query(UpdateExecutionLog)
+        .filter(
+            UpdateExecutionLog.host_id == host_id,
+            tuple_(
+                UpdateExecutionLog.package_name,
+                UpdateExecutionLog.package_manager,
+            ).in_(pkg_keys),
+            UpdateExecutionLog.execution_status == "pending",
+        )
+        .order_by(UpdateExecutionLog.created_at.desc())
+        .all()
+    ):
+        key = (log.package_name, log.package_manager)
+        # Keep only the first (most recent) per key.
+        latest_pending_log_by_pkg.setdefault(key, log)
+    return latest_pending_log_by_pkg
+
+
+def _record_updated_package(
+    db: Session, host_id, package: dict, latest_pending_log_by_pkg: dict
+) -> None:
+    """A package the agent updated: drop its pending update, log success."""
+    package_name = package.get("package_name")
+    package_manager = package.get("package_manager")
+    if not (package_name and package_manager):
+        return
+
+    # Delete the package_update entry since it was successfully applied
+    result = (
+        db.query(PackageUpdate)
+        .filter(
+            and_(
+                PackageUpdate.host_id == host_id,
+                PackageUpdate.package_name == package_name,
+                PackageUpdate.package_manager == package_manager,
+            )
+        )
+        .delete()
+    )
+
+    logger.info(
+        "Removed successfully updated package %s from pending updates (rows affected: %d)",
+        package_name,
+        result,
+    )
+
+    # Update execution log to success
+    exec_result = latest_pending_log_by_pkg.get((package_name, package_manager))
+
+    if exec_result:
+        exec_result.execution_status = "success"
+        exec_result.completed_at = datetime.now(timezone.utc)
+        exec_result.updated_at = datetime.now(timezone.utc)
+        logger.info("Updated execution log for %s to success", package_name)
+
+
+def _record_failed_package(
+    db: Session, host_id, package: dict, latest_pending_log_by_pkg: dict
+) -> None:
+    """A package the agent could not update: mark it and its log failed."""
+    package_name = package.get("package_name")
+    package_manager = package.get("package_manager")
+    error = package.get("error", "Unknown error")
+    if not (package_name and package_manager):
+        return
+
+    # Update the package status to failed
+    stmt = (
+        update(PackageUpdate)
+        .where(
+            and_(
+                PackageUpdate.host_id == host_id,
+                PackageUpdate.package_name == package_name,
+                PackageUpdate.package_manager == package_manager,
+            )
+        )
+        .values(
+            status="failed",
+            updated_at=datetime.now(timezone.utc).replace(tzinfo=None),
+        )
+    )
+    result = db.execute(stmt)
+    logger.info(
+        "Updated package %s status to failed (rows affected: %d)",
+        package_name,
+        result.rowcount,
+    )
+
+    # Update execution log to failed
+    exec_result = latest_pending_log_by_pkg.get((package_name, package_manager))
+
+    if exec_result:
+        exec_result.execution_status = "failed"
+        exec_result.completed_at = datetime.now(timezone.utc)
+        exec_result.updated_at = datetime.now(timezone.utc)
+        exec_result.error_log = error
+        logger.info("Updated execution log for %s to failed", package_name)
+
+
+def _mark_reboot_required(db: Session, host_id) -> None:
+    """Flag the host as needing a reboot."""
+    db.execute(
+        update(Host)
+        .where(Host.id == host_id)
+        .values(
+            reboot_required=True,
+            reboot_required_updated_at=datetime.now(timezone.utc).replace(tzinfo=None),
+        )
+    )
+
+
 async def handle_update_apply_result(  # NOSONAR
     db: Session, connection, message_data: dict
 ):
@@ -72,110 +199,21 @@ async def handle_update_apply_result(  # NOSONAR
         # Bulk-fetch the most-recent pending UpdateExecutionLog for
         # every (package_name, package_manager) we touch, instead of
         # one ``.first()`` per package (flagged in the Phase 6 N+1
-        # audit).  Result is keyed (name, manager) → log row, with the
-        # most recent first per key.
-        all_pkgs = updated_packages + failed_packages
-        pkg_keys = [
-            (p.get("package_name"), p.get("package_manager"))
-            for p in all_pkgs
-            if p.get("package_name") and p.get("package_manager")
-        ]
-        latest_pending_log_by_pkg: dict = {}
-        if pkg_keys:
-            from sqlalchemy import tuple_  # local import -- keep callers tidy
-
-            for log in (
-                db.query(UpdateExecutionLog)
-                .filter(
-                    UpdateExecutionLog.host_id == connection.host_id,
-                    tuple_(
-                        UpdateExecutionLog.package_name,
-                        UpdateExecutionLog.package_manager,
-                    ).in_(pkg_keys),
-                    UpdateExecutionLog.execution_status == "pending",
-                )
-                .order_by(UpdateExecutionLog.created_at.desc())
-                .all()
-            ):
-                key = (log.package_name, log.package_manager)
-                # Keep only the first (most recent) per key.
-                latest_pending_log_by_pkg.setdefault(key, log)
+        # audit).
+        latest_pending_log_by_pkg = _latest_pending_logs(
+            db, connection.host_id, updated_packages + failed_packages
+        )
 
         # Update package statuses in database
         for package in updated_packages:
-            package_name = package.get("package_name")
-            package_manager = package.get("package_manager")
-
-            if package_name and package_manager:
-                # Delete the package_update entry since it was successfully applied
-                result = (
-                    db.query(PackageUpdate)
-                    .filter(
-                        and_(
-                            PackageUpdate.host_id == connection.host_id,
-                            PackageUpdate.package_name == package_name,
-                            PackageUpdate.package_manager == package_manager,
-                        )
-                    )
-                    .delete()
-                )
-
-                logger.info(
-                    "Removed successfully updated package %s from pending updates (rows affected: %d)",
-                    package_name,
-                    result,
-                )
-
-                # Update execution log to success
-                exec_result = latest_pending_log_by_pkg.get(
-                    (package_name, package_manager)
-                )
-
-                if exec_result:
-                    exec_result.execution_status = "success"
-                    exec_result.completed_at = datetime.now(timezone.utc)
-                    exec_result.updated_at = datetime.now(timezone.utc)
-                    logger.info("Updated execution log for %s to success", package_name)
+            _record_updated_package(
+                db, connection.host_id, package, latest_pending_log_by_pkg
+            )
 
         for package in failed_packages:
-            package_name = package.get("package_name")
-            package_manager = package.get("package_manager")
-            error = package.get("error", "Unknown error")
-
-            if package_name and package_manager:
-                # Update the package status to failed
-                stmt = (
-                    update(PackageUpdate)
-                    .where(
-                        and_(
-                            PackageUpdate.host_id == connection.host_id,
-                            PackageUpdate.package_name == package_name,
-                            PackageUpdate.package_manager == package_manager,
-                        )
-                    )
-                    .values(
-                        status="failed",
-                        updated_at=datetime.now(timezone.utc).replace(tzinfo=None),
-                    )
-                )
-                result = db.execute(stmt)
-                logger.info(
-                    "Updated package %s status to failed (rows affected: %d)",
-                    package_name,
-                    result.rowcount,
-                )
-
-                # Update execution log to failed
-                exec_result = latest_pending_log_by_pkg.get(
-                    (package_name, package_manager)
-                )
-
-                if exec_result:
-                    exec_result.execution_status = "failed"
-                    exec_result.completed_at = datetime.now(timezone.utc)
-                    exec_result.updated_at = datetime.now(timezone.utc)
-                    exec_result.error_log = error
-                    logger.info("Updated execution log for %s to failed", package_name)
+            _record_failed_package(
+                db, connection.host_id, package, latest_pending_log_by_pkg
+            )
 
         # Refused for want of room: the host shows why, with the agent's own
         # floor (ROADMAP 28.16: t480 refused updates with no warning shown).
@@ -191,16 +229,7 @@ async def handle_update_apply_result(  # NOSONAR
             p.get("requires_reboot") for p in updated_packages
         )
         if requires_reboot:
-            db.execute(
-                update(Host)
-                .where(Host.id == connection.host_id)
-                .values(
-                    reboot_required=True,
-                    reboot_required_updated_at=datetime.now(timezone.utc).replace(
-                        tzinfo=None
-                    ),
-                )
-            )
+            _mark_reboot_required(db, connection.host_id)
 
         # 26.1: close the automatic runs these results finished.
         auto_update_results.note_results(

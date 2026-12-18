@@ -46,6 +46,7 @@ vi.mock("../../Services/updates", async (orig) => {
       getAllUpdates: vi.fn(),
       getHostUpdates: vi.fn(),
       executeUpdates: vi.fn(),
+      executeUpdateTargets: vi.fn(),
       getUpdateResults: vi.fn(),
     },
   };
@@ -57,6 +58,7 @@ vi.mock("../../Services/permissions", async (orig) => {
 });
 
 import { updatesService } from "../../Services/updates";
+import type { UpdateTarget } from "../../Services/updates";
 import { hasPermission } from "../../Services/permissions";
 import Updates from "../../Pages/Updates";
 
@@ -127,9 +129,14 @@ beforeEach(() => {
     application_updates: 2,
   });
   m(updatesService.executeUpdates).mockResolvedValue({});
+  m(updatesService.executeUpdateTargets).mockResolvedValue({ results: [] });
   m(updatesService.getUpdateResults).mockResolvedValue({ results: {} });
   m(hasPermission).mockResolvedValue(true);
 });
+
+/** The targets of the (one) update request the page sent. */
+const sentTargets = (): UpdateTarget[] =>
+  m(updatesService.executeUpdateTargets).mock.calls.flatMap((c) => c[0] as UpdateTarget[]);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -249,11 +256,11 @@ describe("selection and execution", () => {
       fireEvent.click(screen.getByText(/Execute Selected Updates/));
     });
     expect(await screen.findByTestId("server-upgrade-confirm")).toBeInTheDocument();
-    expect(updatesService.executeUpdates).not.toHaveBeenCalled();
+    expect(updatesService.executeUpdateTargets).not.toHaveBeenCalled();
     // Cancel keeps the selection and sends nothing.
     fireEvent.click(screen.getByText("Cancel"));
     await waitFor(() => expect(screen.queryByTestId("server-upgrade-confirm")).toBeNull());
-    expect(updatesService.executeUpdates).not.toHaveBeenCalled();
+    expect(updatesService.executeUpdateTargets).not.toHaveBeenCalled();
     expect(rowFor("sysmanage").className).toContain("selected");
     await act(async () => {
       fireEvent.click(screen.getByText(/Execute Selected Updates/));
@@ -261,8 +268,8 @@ describe("selection and execution", () => {
     await act(async () => {
       fireEvent.click(await screen.findByTestId("server-upgrade-confirm-go"));
     });
-    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(1));
-    expect(m(updatesService.executeUpdates).mock.calls[0][1]).toEqual(["sysmanage", "curl"]);
+    await waitFor(() => expect(updatesService.executeUpdateTargets).toHaveBeenCalledTimes(1));
+    expect(sentTargets()[0].package_names).toEqual(["sysmanage", "curl"]);
   });
 
   test("other updates are sent without asking", async () => {
@@ -274,8 +281,25 @@ describe("selection and execution", () => {
     await act(async () => {
       fireEvent.click(screen.getByText(/Execute Selected Updates/));
     });
-    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(updatesService.executeUpdateTargets).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("server-upgrade-confirm")).toBeNull();
+  });
+
+  test("a selection held for a second approver says so and is not pending", async () => {
+    m(updatesService.executeUpdateTargets).mockResolvedValue({
+      status: "awaiting_approval", request_id: "r1", kind: "update_run", hosts: 12,
+    });
+    twoHosts();
+    render(<Updates />);
+    await screen.findByText("nginx");
+    await waitForPermission();
+    clickRowCheckbox("openssl");
+    clickRowCheckbox("nginx");
+    await act(async () => {
+      fireEvent.click(screen.getByText(/Execute Selected Updates/));
+    });
+    expect(await screen.findByText(/waits for a second person/)).toBeInTheDocument();
+    expect(screen.queryByText("Update Requested")).toBeNull();
   });
 
   test("executes per host, polls for results and clears completed selections", async () => {
@@ -289,9 +313,13 @@ describe("selection and execution", () => {
     await act(async () => {
       fireEvent.click(screen.getByText(/Execute Selected Updates/));
     });
-    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(2));
-    expect(updatesService.executeUpdates).toHaveBeenCalledWith(["h1"], ["openssl", "curl"], ["apt", "snap"]);
-    expect(updatesService.executeUpdates).toHaveBeenCalledWith(["h2"], ["nginx"], ["apt"]);
+    // The whole selection is ONE request, each host with its own packages
+    // (four-eyes counts its hosts).
+    await waitFor(() => expect(updatesService.executeUpdateTargets).toHaveBeenCalledTimes(1));
+    expect(sentTargets()).toEqual([
+      { host_id: "h1", package_names: ["openssl", "curl"], package_managers: ["apt", "snap"] },
+      { host_id: "h2", package_names: ["nginx"], package_managers: ["apt"] },
+    ]);
     expect(screen.getAllByText("Update Requested")).toHaveLength(3);
 
     // First poll returns nothing that matches: statuses stay pending.
@@ -354,7 +382,7 @@ describe("selection and execution", () => {
 
   test("a failed submission marks the pending rows as failed", async () => {
     const errSpy = vi.spyOn(globalThis.console, "error").mockImplementation(() => {});
-    m(updatesService.executeUpdates).mockRejectedValue(new Error("agent gone"));
+    m(updatesService.executeUpdateTargets).mockRejectedValue(new Error("agent gone"));
     render(<Updates />);
     await screen.findByText("openssl");
     await waitForPermission();
@@ -383,7 +411,7 @@ describe("selection and execution", () => {
     await act(async () => {
       fireEvent.click(screen.getByText(/Execute Selected Updates/));
     });
-    expect(updatesService.executeUpdates).not.toHaveBeenCalled();
+    expect(updatesService.executeUpdateTargets).not.toHaveBeenCalled();
     expect(errSpy).toHaveBeenCalledWith("ERROR: Found null/undefined host_id in update:", expect.anything());
   });
 
@@ -418,9 +446,9 @@ describe("selecting every matching update, on every page", () => {
     expect(screen.getByText(/All 120 updates on every page are selected/)).toBeInTheDocument();
     expect(screen.getByText(/Execute Selected Updates/).textContent).toContain("(120)");
     fireEvent.click(screen.getByText(/Execute Selected Updates/));
-    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(updatesService.executeUpdateTargets).toHaveBeenCalledTimes(1));
     expect(updatesService.getAllUpdates).toHaveBeenCalledWith(undefined, undefined, undefined, undefined, 1000, 0);
-    const sent = m(updatesService.executeUpdates).mock.calls.flatMap((c) => c[1] as string[]);
+    const sent = sentTargets().flatMap((target) => target.package_names ?? []);
     expect(new Set(sent).size).toBe(120);
   });
 
@@ -456,9 +484,9 @@ describe("selecting every matching update, on every page", () => {
     fireEvent.click(document.querySelector(".updates__select-all svg") as Element);
     expect(screen.getByText(/Execute Selected Updates/).textContent).toContain("(100)");
     fireEvent.click(screen.getByText(/Execute Selected Updates/));
-    await waitFor(() => expect(updatesService.executeUpdates).toHaveBeenCalled());
+    await waitFor(() => expect(updatesService.executeUpdateTargets).toHaveBeenCalled());
     await waitFor(() => {
-      const sent = m(updatesService.executeUpdates).mock.calls.flatMap((c) => c[1] as string[]);
+      const sent = sentTargets().flatMap((target) => target.package_names ?? []);
       expect(new Set(sent).size).toBe(100);
     });
   });

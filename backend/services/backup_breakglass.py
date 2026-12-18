@@ -59,7 +59,7 @@ MAX_REASON_CHARS = 500
 SIGNING_FILE = "keys/signing.pub.asc"
 PRIVATE_KEY_MARKER = backup_key_kinds.OPENPGP_SECRET_MARKER
 _GPG_SECONDS = 120
-_FINGERPRINT = re.compile(r"^[0-9A-F]{40}$")
+_FINGERPRINT = re.compile(r"^[0-9A-F]{40}\Z")
 # gpg-agent listens on Unix sockets inside the GnuPG home, and a socket path
 # may be at most 107 bytes.
 _SOCKET_PATH_MAX = 107

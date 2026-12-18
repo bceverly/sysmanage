@@ -240,7 +240,7 @@ const HostUbuntuProTab: React.FC<HostUbuntuProTabProps> = ({
                                                                 </Button>
                                                             </>
                                                         ) : (
-                                                            host?.is_agent_privileged && ubuntuProInfo.attached && (
+                                                            canAttachUbuntuPro && host?.is_agent_privileged && ubuntuProInfo.attached && (
                                                                 <IconButton
                                                                     size="small"
                                                                     onClick={handleServicesEditToggle}

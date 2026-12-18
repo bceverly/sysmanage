@@ -47,7 +47,7 @@ REASON_IMAGE_MODE = "image_mode"
 REASON_NOT_ADVERTISED = "not_advertised"
 REASON_NOT_PRIVILEGED = "not_privileged"
 REASON_NEEDS_TARGET = "needs_target"
-_VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}$")
+_VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}\Z")
 _TERMINAL = ("succeeded", "failed", "rolled_back")
 
 
@@ -238,7 +238,10 @@ def _job_for(db, host_id, job_id):
     # pylint: disable-next=import-outside-toplevel
     from backend.persistence import models
 
-    query = db.query(models.ReleaseUpgradeJob)
+    # 28.5: only this host's own jobs, whatever job id the result names.
+    query = db.query(models.ReleaseUpgradeJob).filter(
+        models.ReleaseUpgradeJob.host_id == host_id
+    )
     if job_id:
         try:
             return query.filter(models.ReleaseUpgradeJob.id == job_id).first()
@@ -246,10 +249,7 @@ def _job_for(db, host_id, job_id):
             db.rollback()
             return None
     return (
-        query.filter(
-            models.ReleaseUpgradeJob.host_id == host_id,
-            models.ReleaseUpgradeJob.status == "pending",
-        )
+        query.filter(models.ReleaseUpgradeJob.status == "pending")
         .order_by(models.ReleaseUpgradeJob.created_at.desc())
         .first()
     )

@@ -82,6 +82,44 @@ def test_el_takes_github_release_assets_by_their_digests(monkeypatch):
                      "sysmanage-agent-3.13-1.x86_64.rpm"}  # fmt: skip
 
 
+def test_an_unsafe_index_entry_never_reaches_the_root_curl(monkeypatch):
+    """ROADMAP 28.7: an asset's name, URL and digest go into a ``sudo curl``
+    argv and a ``sha256sum -c`` list on the collector host.  A name that is
+    a path or an option, a URL that is not https (file:// would copy a
+    root-only file onto the disc) or a digest that is not hex is dropped."""
+    good = "sysmanage-agent-3.13-1.x86_64.rpm"
+    assets = [
+        (good, f"https://github.com/x/{good}", SHA),
+        ("../../../etc/cron.d/x-1.x86_64.rpm", "https://github.com/x/a", SHA),
+        ("sysmanage-agent--K-1.x86_64.rpm", "file:///etc/shadow", SHA),
+        ("sysmanage-agent-evil-1.x86_64.rpm", "-K/etc/shadow", SHA),
+        (
+            "sysmanage-agent-sum-1.x86_64.rpm",
+            "https://github.com/x/s",
+            SHA + "\n/etc/x",
+        ),
+    ]
+
+    def get(url, limit=tools.INDEX_LIMIT):
+        if "/restate/" in url:
+            return json.dumps({"assets": []}).encode()
+        return json.dumps({"assets": [
+            {"name": n, "browser_download_url": u, "digest": f"sha256:{d}"}
+            for n, u, d in assets]}).encode()  # fmt: skip
+
+    monkeypatch.setattr(tools, "_get", get)
+    monkeypatch.setattr(tools, "_cache", {})
+    items = tools.resolve("rocky", "9.5")
+    assert {i["name"] for i in items} == {good}
+    # fetch_plan checks again, whoever built its targets.
+    target = {"distro": "rocky", "version": "9.5", "items": [
+        {"name": n, "url": u, "sha256": d} for n, u, d in assets]}  # fmt: skip
+    plan = tools.fetch_plan("/var/lib/sysmanage/airgap-staging/r1", [target])
+    curls = [c["argv"] for c in plan["commands"] if c["argv"][1] == "curl"]
+    assert [argv[-1] for argv in curls] == [f"https://github.com/x/{good}"]
+    assert "/etc/" not in "".join(f["content"] for f in plan["files"])
+
+
 def test_an_unreachable_source_or_an_unserved_distro_gives_nothing(monkeypatch):
     def broken(url, limit=tools.INDEX_LIMIT):
         raise OSError("no route")

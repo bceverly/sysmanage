@@ -31,6 +31,8 @@ import {
   MirrorImageContent,
   ImageCaptureStatus,
 } from '../../Services/repositoryMirroring';
+import { SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 
 // ---------------------------------------------------------------------
 // Tracked-images expand row (Phase 17.2 -- OCI image content lifecycle)
@@ -73,6 +75,7 @@ const TrackedImagesExpandRow: React.FC<TrackedImagesExpandRowProps> = ({
   expanded,
 }) => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPOSITORY_MIRRORS);
   const [images, setImages] = useState<MirrorImageContent[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [registry, setRegistry] = useState('docker.io');
@@ -178,7 +181,7 @@ const TrackedImagesExpandRow: React.FC<TrackedImagesExpandRowProps> = ({
                 size="small"
                 variant="outlined"
                 startIcon={<AddIcon />}
-                disabled={busy || !repository.trim()}
+                disabled={!canManage || busy || !repository.trim()}
                 onClick={add}
               >
                 {t('mirror.image.track', 'Track')}
@@ -250,7 +253,7 @@ const TrackedImagesExpandRow: React.FC<TrackedImagesExpandRowProps> = ({
                           )}
                           arrow
                         >
-                          <IconButton size="small" onClick={() => remove(img)}>
+                          <IconButton size="small" disabled={!canManage} onClick={() => remove(img)}>
                             <DeleteIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>

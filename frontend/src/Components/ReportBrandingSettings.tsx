@@ -26,9 +26,12 @@ import {
   ReportBranding,
   reportBrandingService,
 } from '../Services/reportBranding';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 
 const ReportBrandingSettings: React.FC = () => {
   const { t } = useTranslation();
+  const canManage = usePermission(SecurityRoles.MANAGE_REPORT_TEMPLATES);
 
   const [branding, setBranding] = useState<ReportBranding | null>(null);
   const [companyName, setCompanyName] = useState('');
@@ -224,12 +227,13 @@ const ReportBrandingSettings: React.FC = () => {
                   variant="outlined"
                   startIcon={<CloudUploadIcon />}
                   onClick={handlePickFile}
+                  disabled={!canManage}
                 >
                   {branding?.has_logo
                     ? t('reportBranding.replaceLogo', 'Replace Logo')
                     : t('reportBranding.uploadLogo', 'Upload Logo')}
                 </Button>
-                {branding?.has_logo && (
+                {canManage && branding?.has_logo && (
                   <Button
                     variant="outlined"
                     color="error"
@@ -259,7 +263,7 @@ const ReportBrandingSettings: React.FC = () => {
                 variant="contained"
                 startIcon={saving ? <CircularProgress size={16} /> : <SaveIcon />}
                 onClick={handleSave}
-                disabled={saving}
+                disabled={!canManage || saving}
               >
                 {t('common.save', 'Save')}
               </Button>

@@ -27,7 +27,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.security.roles import SecurityRoles
 from backend.i18n import N_, _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
@@ -172,7 +174,10 @@ def list_profiles(db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
-@router.post("")
+_MANAGE = [role_required(SecurityRoles.MANAGE_PACKAGE_PROFILES)]  # 28.5
+
+
+@router.post("", dependencies=_MANAGE)
 def create_profile(
     request: PackageProfileCreateRequest,
     db: Session = Depends(get_tenant_db),
@@ -217,7 +222,7 @@ def get_profile(profile_id: str, db: Session = Depends(get_tenant_db)):
     return profile.to_dict(include_constraints=True)
 
 
-@router.put("/{profile_id}")
+@router.put("/{profile_id}", dependencies=_MANAGE)
 def update_profile(
     profile_id: str,
     request: PackageProfileUpdateRequest,
@@ -257,7 +262,7 @@ def update_profile(
     return profile.to_dict(include_constraints=True)
 
 
-@router.delete("/{profile_id}")
+@router.delete("/{profile_id}", dependencies=_MANAGE)
 def delete_profile(
     profile_id: str,
     db: Session = Depends(get_tenant_db),
@@ -287,7 +292,7 @@ def delete_profile(
     return {"message": _("Package profile deleted"), "id": str(pid)}
 
 
-@router.post("/{profile_id}/scan/{host_id}")
+@router.post("/{profile_id}/scan/{host_id}", dependencies=_MANAGE)
 def scan_host_against_profile(
     profile_id: str,
     host_id: str,
@@ -406,7 +411,7 @@ def list_host_statuses(host_id: str, db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
-@router.post("/{profile_id}/dispatch/{host_id}")
+@router.post("/{profile_id}/dispatch/{host_id}", dependencies=_MANAGE)
 def dispatch_compliance_check_to_agent(
     profile_id: str,
     host_id: str,

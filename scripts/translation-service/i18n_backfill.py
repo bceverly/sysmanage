@@ -359,6 +359,143 @@ def _translate_uniq(
     return resolved, unchanged
 
 
+def _write_json(path: Path, doc: dict) -> None:
+    """Write a locale document the way every pass writes it."""
+    path.write_text(
+        json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def _print_lang_result(lang: str, wrote: int, skipped: int, stuck: int) -> None:
+    """One locale's outcome line.
+
+    Only call it "for retry" when retrying can actually help.  A string the
+    service refused to change is stuck until a human acts on it.
+    """
+    if stuck:
+        print(
+            f"  {lang}: wrote {wrote}, {stuck} string(s) the service "
+            f"cannot translate (retrying will not help)",
+            flush=True,
+        )
+    elif skipped:
+        print(f"  {lang}: wrote {wrote}, left {skipped} gap(s) for retry", flush=True)
+    else:
+        print(f"  {lang}: wrote {wrote}, 0 gap(s)", flush=True)
+
+
+def _is_po_gap(entry, lang: str) -> bool:
+    """Empty msgstr OR one left identical to the msgid (header and obsolete
+    entries are never gaps).  The latter was invisible to every previous run,
+    so it stayed English forever -- unless i18n-allow.txt blesses it."""
+    if not entry.msgid or entry.obsolete:
+        return False
+    if not entry.msgstr:
+        return True
+    return bool(
+        entry.msgstr == entry.msgid
+        and _HAS_LETTER.search(entry.msgid)
+        and not (_ALLOW is not None and _ALLOW.allows(entry.msgid, entry.msgid, lang))
+    )
+
+
+class _JsonRun:
+    """State of one ``run_json`` pass, shared across its locales."""
+
+    def __init__(self, en_flat: Dict[str, str], service: Optional[str]) -> None:
+        self.en_flat = en_flat
+        self.service = service
+        # Staleness-sidecar bookkeeping.  Collected across ALL locales because
+        # the sidecar is per KEY, not per key-per-language: recording a key
+        # after translating only some locales would hide the untranslated ones
+        # from the stale check.  See i18n_hashes for the full rule.
+        self.translated_keys: Dict[str, set] = {}
+        self.locale_flats: Dict[str, Dict[str, str]] = {}
+        # Keys the service reported it could NOT change, per locale.  Collected
+        # so the run can end with an actionable summary instead of a retry
+        # count that will never go down.
+        self.stuck_report: Dict[str, List[str]] = {}
+
+    def _mark(self, key: str, lang: str) -> None:
+        self.translated_keys.setdefault(key, set()).add(lang)
+
+    def heal(self, path: Path, doc: dict, lang_flat: Dict[str, str], lang: str):
+        """Self-heal allow-listed gaps; the (possibly refreshed) flat view.
+
+        A value flagged intentionally-English in i18n-allow.txt is deliberately
+        never sent to the service, so if it is sitting as a [TODO] (or was
+        requeued into one) that placeholder can never be cleared and the gate
+        can never close.  Resolve it to its intended final value -- plain
+        English -- up front.
+        """
+        if self.service is None or _ALLOW is None:
+            return lang_flat
+        healed = 0
+        for key, en_src in self.en_flat.items():
+            if _ALLOW.allows(key, en_src, lang) and _is_json_gap(lang_flat.get(key)):
+                _set_dotted(doc, key, en_src)
+                self._mark(key, lang)
+                healed += 1
+        if not healed:
+            return lang_flat
+        _write_json(path, doc)
+        print(
+            f"  {lang}: resolved {healed} intentionally-English leaf/leaves",
+            flush=True,
+        )
+        return _flatten(doc)
+
+    def fill(self, doc: dict, gaps: List[Tuple[str, str]], lang: str, batch: int):
+        """Translate ``gaps`` into ``doc``; (wrote, skipped, stuck keys)."""
+        # Dedup identical English strings; translate once each (with retry).
+        uniq = sorted({src for _, src in gaps})
+        translations, unchanged = _translate_uniq(self.service, uniq, lang, batch)
+        unchanged_set = set(unchanged)
+
+        wrote = skipped = 0
+        stuck: List[str] = []
+        for key, en_src in gaps:
+            cand = translations.get(en_src)
+            if cand is not None:
+                _set_dotted(doc, key, cand)
+                self._mark(key, lang)
+                wrote += 1
+            else:
+                skipped += 1
+                if en_src in unchanged_set:
+                    stuck.append(key)
+        return wrote, skipped, stuck
+
+    def locale(
+        self, path: Path, lang: str, client_batch: int, limit: Optional[int]
+    ) -> None:
+        """Translate the gaps of one locale file."""
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        lang_flat = self.heal(path, doc, _flatten(doc), lang)
+
+        # Gather (key, english) for every gap in this language.
+        gaps: List[Tuple[str, str]] = [
+            (key, en_src)
+            for key, en_src in self.en_flat.items()
+            if _needs_translation(key, en_src, lang_flat.get(key), lang)
+        ]
+        if limit:
+            gaps = gaps[:limit]
+        print(f"  {lang}: {len(gaps)} gap(s)", flush=True)
+        # EVERY locale, not just ones with gaps: a real value this run does not
+        # rewrite is exactly what can block a stale hash (i18n_hashes).
+        self.locale_flats[lang] = lang_flat
+        if not gaps or self.service is None:
+            return
+
+        wrote, skipped, stuck = self.fill(doc, gaps, lang, client_batch)
+        _write_json(path, doc)
+        self.locale_flats[lang] = _flatten(doc)
+        if stuck:
+            self.stuck_report.setdefault(lang, []).extend(sorted(stuck))
+        _print_lang_result(lang, wrote, skipped, len(stuck))
+
+
 def run_json(
     base: Path,
     template: str,
@@ -370,113 +507,25 @@ def run_json(
     en_path = base / template.format(lang="en")
     if not en_path.exists():
         sys.exit(f"ERROR: source file not found: {en_path}")
-    en_flat = _flatten(json.loads(en_path.read_text(encoding="utf-8")))
-
-    # Staleness-sidecar bookkeeping.  Collected across ALL locales because the
-    # sidecar is per KEY, not per key-per-language: recording a key after
-    # translating only some locales would hide the untranslated ones from the
-    # stale check.  See i18n_hashes for the full rule.
-    translated_keys: Dict[str, set] = {}
-    locale_flats: Dict[str, Dict[str, str]] = {}
-    # Keys the service reported it could NOT change, per locale.  Collected so
-    # the run can end with an actionable summary instead of a retry count that
-    # will never go down.
-    stuck_report: Dict[str, List[str]] = {}
+    run = _JsonRun(_flatten(json.loads(en_path.read_text(encoding="utf-8"))), service)
 
     for lang in langs:
         path = base / template.format(lang=lang)
         if not path.exists():
             print(f"  {lang}: file missing ({path}) -- skipped", flush=True)
             continue
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        lang_flat = _flatten(doc)
+        run.locale(path, lang, client_batch, limit)
 
-        # Self-heal allow-listed gaps.  A value flagged intentionally-English in
-        # i18n-allow.txt is deliberately never sent to the service, so if it is
-        # sitting as a [TODO] (or was requeued into one) that placeholder can
-        # never be cleared and the gate can never close.  Resolve it to its
-        # intended final value -- plain English -- up front.
-        if service is not None and _ALLOW is not None:
-            healed = 0
-            for key, en_src in en_flat.items():
-                if _ALLOW.allows(key, en_src, lang) and _is_json_gap(
-                    lang_flat.get(key)
-                ):
-                    _set_dotted(doc, key, en_src)
-                    translated_keys.setdefault(key, set()).add(lang)
-                    healed += 1
-            if healed:
-                lang_flat = _flatten(doc)
-                path.write_text(
-                    json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8",
-                )
-                print(
-                    f"  {lang}: resolved {healed} intentionally-English leaf/leaves",
-                    flush=True,
-                )
-
-        # Gather (key, english) for every gap in this language.
-        gaps: List[Tuple[str, str]] = [
-            (key, en_src)
-            for key, en_src in en_flat.items()
-            if _needs_translation(key, en_src, lang_flat.get(key), lang)
-        ]
-        if limit:
-            gaps = gaps[:limit]
-        print(f"  {lang}: {len(gaps)} gap(s)", flush=True)
-        # EVERY locale, not just ones with gaps: a real value this run does not
-        # rewrite is exactly what can block a stale hash (i18n_hashes).
-        locale_flats[lang] = lang_flat
-        if not gaps or service is None:
-            continue
-
-        # Dedup identical English strings; translate once each (with retry).
-        uniq = sorted({src for _, src in gaps})
-        translations, unchanged = _translate_uniq(service, uniq, lang, client_batch)
-        unchanged_set = set(unchanged)
-
-        wrote = skipped = 0
-        stuck: List[str] = []
-        for key, en_src in gaps:
-            cand = translations.get(en_src)
-            if cand is not None:
-                _set_dotted(doc, key, cand)
-                translated_keys.setdefault(key, set()).add(lang)
-                wrote += 1
-            else:
-                skipped += 1
-                if en_src in unchanged_set:
-                    stuck.append(key)
-        path.write_text(
-            json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        locale_flats[lang] = _flatten(doc)
-        if stuck:
-            stuck_report.setdefault(lang, []).extend(sorted(stuck))
-        # Only call it "for retry" when retrying can actually help.  A string
-        # the service refused to change is stuck until a human acts on it.
-        if skipped and not stuck:
-            print(
-                f"  {lang}: wrote {wrote}, left {skipped} gap(s) for retry", flush=True
-            )
-        elif stuck:
-            print(
-                f"  {lang}: wrote {wrote}, {len(stuck)} string(s) the service "
-                f"cannot translate (retrying will not help)",
-                flush=True,
-            )
-        else:
-            print(f"  {lang}: wrote {wrote}, 0 gap(s)", flush=True)
-
-    _report_stuck(stuck_report)
+    _report_stuck(run.stuck_report)
 
     # Record the English these translations were made FROM, so i18n_strict can
     # tell a later English edit from a current translation.  Doing it here --
     # as a byproduct of translating -- is what stops the requeue/translate/
     # still-stale loop and stops new keys shipping unprotected.  Only keys
     # written above, and only where no locale still has a gap.
-    recorded = record_translated(base, en_flat, locale_flats, translated_keys)
+    recorded = record_translated(
+        base, run.en_flat, run.locale_flats, run.translated_keys
+    )
     if recorded:
         print(f"  recorded {recorded} source hash(es) for staleness", flush=True)
 
@@ -484,6 +533,74 @@ def run_json(
 # ---------------------------------------------------------------------------
 # gettext .po driver  (empty msgstr = gap)
 # ---------------------------------------------------------------------------
+
+
+def _heal_po(po, path: Path, lang: str) -> None:
+    """Self-heal allow-listed gaps in a gettext catalog.
+
+    Same self-heal as for JSON: an allow-listed msgid with an empty msgstr can
+    never be filled by the service (we never send it), so it would stay a
+    permanent gap.  Its intended value IS the msgid.
+    """
+    healed = 0
+    for entry in po:
+        if (
+            entry.msgid
+            and not entry.obsolete
+            and not entry.msgstr
+            and _ALLOW.allows(entry.msgid, entry.msgid, lang)
+        ):
+            entry.msgstr = entry.msgid
+            healed += 1
+    if healed:
+        po.save(str(path))
+        print(
+            f"  {lang}: resolved {healed} intentionally-English msgid(s)",
+            flush=True,
+        )
+
+
+def _fill_po(service: str, gap_entries: list, lang: str, client_batch: int):
+    """Translate the gap entries in place; (wrote, skipped, stuck msgids)."""
+    uniq = sorted({e.msgid for e in gap_entries})
+    translations, unchanged = _translate_uniq(service, uniq, lang, client_batch)
+    unchanged_set = set(unchanged)
+
+    wrote = skipped = 0
+    stuck = []
+    for e in gap_entries:
+        cand = translations.get(e.msgid)
+        if cand is not None:
+            e.msgstr = cand
+            wrote += 1
+        else:
+            skipped += 1
+            if e.msgid in unchanged_set:
+                stuck.append(e.msgid)
+    return wrote, skipped, stuck
+
+
+def _run_po_locale(
+    polib, path: Path, lang: str, opts: Tuple[Optional[str], int, Optional[int]]
+) -> List[str]:
+    """Translate the gaps of one catalog; the msgids the service cannot change."""
+    service, client_batch, limit = opts
+    po = polib.pofile(str(path))
+    # Gap = a real message with an empty translation (skip header + obsolete).
+    if service is not None and _ALLOW is not None:
+        _heal_po(po, path, lang)
+
+    gap_entries = [e for e in po if _is_po_gap(e, lang)]
+    if limit:
+        gap_entries = gap_entries[:limit]
+    print(f"  {lang}: {len(gap_entries)} gap(s)", flush=True)
+    if not gap_entries or service is None:
+        return []
+
+    wrote, skipped, stuck = _fill_po(service, gap_entries, lang, client_batch)
+    po.save(str(path))
+    _print_lang_result(lang, wrote, skipped, len(stuck))
+    return stuck
 
 
 def run_po(
@@ -505,82 +622,9 @@ def run_po(
         if not path.exists():
             print(f"  {lang}: file missing ({path}) -- skipped", flush=True)
             continue
-        po = polib.pofile(str(path))
-        # Gap = a real message with an empty translation (skip header + obsolete).
-        # Same self-heal for gettext: an allow-listed msgid with an empty
-        # msgstr can never be filled by the service (we never send it), so it
-        # would stay a permanent gap.  Its intended value IS the msgid.
-        if service is not None and _ALLOW is not None:
-            healed = 0
-            for entry in po:
-                if (
-                    entry.msgid
-                    and not entry.obsolete
-                    and not entry.msgstr
-                    and _ALLOW.allows(entry.msgid, entry.msgid, lang)
-                ):
-                    entry.msgstr = entry.msgid
-                    healed += 1
-            if healed:
-                po.save(str(path))
-                print(
-                    f"  {lang}: resolved {healed} intentionally-English msgid(s)",
-                    flush=True,
-                )
-
-        # Empty msgstr OR one left identical to the msgid -- the latter was
-        # invisible to every previous run, so it stayed English forever.
-        gap_entries = [
-            e
-            for e in po
-            if e.msgid
-            and not e.obsolete
-            and (
-                not e.msgstr
-                or (
-                    e.msgstr == e.msgid
-                    and _HAS_LETTER.search(e.msgid)
-                    and not (
-                        _ALLOW is not None and _ALLOW.allows(e.msgid, e.msgid, lang)
-                    )
-                )
-            )
-        ]
-        if limit:
-            gap_entries = gap_entries[:limit]
-        print(f"  {lang}: {len(gap_entries)} gap(s)", flush=True)
-        if not gap_entries or service is None:
-            continue
-
-        uniq = sorted({e.msgid for e in gap_entries})
-        translations, unchanged = _translate_uniq(service, uniq, lang, client_batch)
-        unchanged_set = set(unchanged)
-
-        wrote = skipped = 0
-        stuck = []
-        for e in gap_entries:
-            cand = translations.get(e.msgid)
-            if cand is not None:
-                e.msgstr = cand
-                wrote += 1
-            else:
-                skipped += 1
-                if e.msgid in unchanged_set:
-                    stuck.append(e.msgid)
-        po.save(str(path))
+        stuck = _run_po_locale(polib, path, lang, (service, client_batch, limit))
         if stuck:
             stuck_report.setdefault(lang, []).extend(sorted(set(stuck)))
-            print(
-                f"  {lang}: wrote {wrote}, {len(stuck)} string(s) the service "
-                f"cannot translate (retrying will not help)",
-                flush=True,
-            )
-        elif skipped:
-            print(
-                f"  {lang}: wrote {wrote}, left {skipped} gap(s) for retry", flush=True
-            )
-        else:
-            print(f"  {lang}: wrote {wrote}, 0 gap(s)", flush=True)
 
     _report_stuck(stuck_report)
 
@@ -590,6 +634,44 @@ def run_po(
 # ---------------------------------------------------------------------------
 
 
+def _json_gap_keys(base: Path, template: str, langs: List[str]):
+    """{lang: [untranslated keys]} for a JSON surface."""
+    result: Dict[str, List[str]] = {}
+    en_flat = _flatten(
+        json.loads((base / template.format(lang="en")).read_text(encoding="utf-8"))
+    )
+    for lang in langs:
+        path = base / template.format(lang=lang)
+        if not path.exists():
+            result[lang] = ["<file missing>"]
+            continue
+        lf = _flatten(json.loads(path.read_text(encoding="utf-8")))
+        # SAME definition the pass uses.  Counting only [TODO]/missing
+        # here is how the run could print 'left 71 gap(s)' and then
+        # '0 untranslated gaps' in the same breath.
+        result[lang] = [
+            k
+            for k, en_src in en_flat.items()
+            if _needs_translation(k, en_src, lf.get(k), lang)
+        ]
+    return result
+
+
+def _po_gap_msgids(base: Path, template: str, langs: List[str]):
+    """{lang: [untranslated msgids]} for a gettext surface."""
+    import polib  # noqa: PLC0415
+
+    result: Dict[str, List[str]] = {}
+    for lang in langs:
+        path = base / template.format(lang=lang)
+        if not path.exists():
+            result[lang] = ["<file missing>"]
+            continue
+        po = polib.pofile(str(path))
+        result[lang] = [e.msgid for e in po if _is_po_gap(e, lang)]
+    return result
+
+
 def scan_gaps(
     base: Path, template: str, langs: List[str], fmt: str
 ) -> Dict[str, List[str]]:
@@ -597,51 +679,9 @@ def scan_gaps(
 
     Authoritative -- reads what was actually written, so it reflects strings the
     service held back (placeholder fallbacks) as well as any never filled."""
-    result: Dict[str, List[str]] = {}
     if fmt == "json":
-        en_flat = _flatten(
-            json.loads((base / template.format(lang="en")).read_text(encoding="utf-8"))
-        )
-        for lang in langs:
-            path = base / template.format(lang=lang)
-            if not path.exists():
-                result[lang] = ["<file missing>"]
-                continue
-            lf = _flatten(json.loads(path.read_text(encoding="utf-8")))
-            # SAME definition the pass uses.  Counting only [TODO]/missing
-            # here is how the run could print 'left 71 gap(s)' and then
-            # '0 untranslated gaps' in the same breath.
-            result[lang] = [
-                k
-                for k, en_src in en_flat.items()
-                if _needs_translation(k, en_src, lf.get(k), lang)
-            ]
-    else:
-        import polib  # noqa: PLC0415
-
-        for lang in langs:
-            path = base / template.format(lang=lang)
-            if not path.exists():
-                result[lang] = ["<file missing>"]
-                continue
-            po = polib.pofile(str(path))
-            result[lang] = [
-                e.msgid
-                for e in po
-                if e.msgid
-                and not e.obsolete
-                and (
-                    not e.msgstr
-                    or (
-                        e.msgstr == e.msgid
-                        and _HAS_LETTER.search(e.msgid)
-                        and not (
-                            _ALLOW is not None and _ALLOW.allows(e.msgid, e.msgid, lang)
-                        )
-                    )
-                )
-            ]
-    return result
+        return _json_gap_keys(base, template, langs)
+    return _po_gap_msgids(base, template, langs)
 
 
 def enforce_no_gaps(

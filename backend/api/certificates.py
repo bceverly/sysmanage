@@ -17,11 +17,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from sqlalchemy.orm import sessionmaker
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import db, models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.certificate_manager import certificate_manager
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
 logger = logging.getLogger(__name__)
@@ -34,6 +36,7 @@ auth_router = APIRouter()  # Authenticated endpoints (with /api prefix)
 router = public_router  # Default to public router for backward compatibility
 
 
+# nosemgrep: sysmanage-route-without-auth -- public fingerprint for agent pinning
 @public_router.get("/certificates/server-fingerprint")
 def get_server_fingerprint():
     """
@@ -50,6 +53,7 @@ def get_server_fingerprint():
         ) from e
 
 
+# nosemgrep: sysmanage-route-without-auth -- public CA certificate for agent pinning
 @public_router.get("/certificates/ca-certificate")
 def get_ca_certificate():
     """
@@ -124,7 +128,13 @@ def get_client_certificate(host_id: str):  # pylint: disable=duplicate-code
         }
 
 
-@auth_router.post("/certificates/revoke/{host_id}", dependencies=[Depends(JWTBearer())])
+@auth_router.post(
+    "/certificates/revoke/{host_id}",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.APPROVE_HOST_REGISTRATION),
+    ],
+)
 def revoke_client_certificate(
     host_id: str, current_user: str = Depends(get_current_user)
 ):  # pylint: disable=duplicate-code

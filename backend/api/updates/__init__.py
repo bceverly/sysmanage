@@ -15,8 +15,10 @@ from . import (
     os_upgrade_routes,
     query_routes,
     release_upgrade_routes,
-    report_routes,
 )
+
+# Agents report available updates over the WebSocket; the HTTP report route
+# (POST /updates/report/{host_id}) took any login and had no caller (28.5).
 
 # Create main router that combines all sub-routers
 router = APIRouter()
@@ -25,7 +27,6 @@ router = APIRouter()
 # IMPORTANT: Order matters! More specific routes must come before generic catch-all routes
 # os_upgrade_routes has specific routes like /os-upgrades that must be registered
 # before query_routes which has a catch-all /{host_id} route
-router.include_router(report_routes.router, tags=["updates"])
 router.include_router(os_upgrade_routes.router, tags=["updates"])
 router.include_router(release_upgrade_routes.router, tags=["updates"])
 router.include_router(execution_routes.router, tags=["updates"])

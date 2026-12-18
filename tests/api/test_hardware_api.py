@@ -6,7 +6,6 @@
 Tests for hardware inventory API endpoints.
 """
 
-import json
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -16,75 +15,6 @@ from fastapi.testclient import TestClient
 
 class TestHardwareEndpoints:
     """Test class for hardware inventory endpoints."""
-
-    def test_update_host_hardware_success(self, client: TestClient, auth_headers):
-        """Test successful hardware update."""
-
-        # Add a host
-        host_data = {
-            "active": True,
-            "fqdn": "test-hardware.example.com",
-            "ipv4": "192.168.1.100",
-            "ipv6": "::1",
-        }
-
-        response = client.post("/api/v1/host", json=host_data, headers=auth_headers)
-        assert response.status_code == 200
-        host = response.json()
-        host_id = host["id"]
-
-        # Test hardware update
-        hardware_data = {
-            "cpu_vendor": "Intel",
-            "cpu_model": "Intel Core i7-9700K",
-            "cpu_cores": 8,
-            "cpu_threads": 8,
-            "cpu_frequency_mhz": 3600,
-            "memory_total_mb": 16384,
-            "storage_details": json.dumps(
-                [{"name": "/dev/sda1", "size": "500GB", "type": "SSD"}]
-            ),
-            "network_details": json.dumps(
-                [
-                    {
-                        "name": "eth0",
-                        "type": "ethernet",
-                        "mac_address": "00:11:22:33:44:55",
-                    }
-                ]
-            ),
-            "hardware_details": json.dumps(
-                {"platform": "Linux", "collection_timestamp": "2025-08-29T12:00:00Z"}
-            ),
-        }
-
-        response = client.post(
-            f"/api/v1/host/{host_id}/update-hardware",
-            json=hardware_data,
-            headers=auth_headers,
-        )
-
-        assert response.status_code == 200
-        assert response.json()["result"] is True
-        assert "successfully" in response.json()["message"]
-
-        # Hardware update was successful - the endpoint returned success
-        # Note: Hardware fields may not be included in the host GET response
-        # unless the Host model is updated to include them in the JSON serialization
-
-    def test_update_host_hardware_not_found(self, client: TestClient, auth_headers):
-        """Test hardware update for non-existent host."""
-
-        hardware_data = {"cpu_vendor": "Intel", "cpu_model": "Intel Core i7-9700K"}
-
-        response = client.post(
-            "/api/v1/host/99999/update-hardware",
-            json=hardware_data,
-            headers=auth_headers,
-        )
-
-        assert response.status_code == 404
-        assert "Host not found" in response.json()["detail"]
 
     @patch("backend.api.host_data_updates.queue_ops.enqueue_message")
     def test_request_hardware_update_success(

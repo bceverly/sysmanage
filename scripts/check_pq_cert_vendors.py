@@ -255,6 +255,22 @@ def _read(source, fetch):
         return None
 
 
+def _watch_source(vendor, source, run_context, state, new_state, report):
+    """Read one source, record it in ``new_state`` and compare it."""
+    args, fetch, today = run_context
+    key = state_key(vendor, source)
+    current = _read(source, fetch)
+    if current is None:
+        reason = fetch.errors.get(source["url"], "no answer")
+        _unreachable(vendor, source["url"], reason, report)
+        if key in state:
+            new_state[key] = state[key]  # keep it: down once is not gone
+        return
+    new_state[key] = dict(current, recorded=str(today))
+    if not args.record:
+        check_source(vendor, source, current, state, report)
+
+
 def run(args, fetch=None):
     """Run the watch; returns (exit status, Report, new state or None)."""
     report = Report()
@@ -281,17 +297,9 @@ def run(args, fetch=None):
     for vendor in vendors:
         check_dates(vendor, today, report)
         for source in vendor["sources"]:
-            key = state_key(vendor, source)
-            current = _read(source, fetch)
-            if current is None:
-                reason = fetch.errors.get(source["url"], "no answer")
-                _unreachable(vendor, source["url"], reason, report)
-                if key in state:
-                    new_state[key] = state[key]  # keep it: down once is not gone
-                continue
-            new_state[key] = dict(current, recorded=str(today))
-            if not args.record:
-                check_source(vendor, source, current, state, report)
+            _watch_source(
+                vendor, source, (args, fetch, today), state, new_state, report
+            )
     listed = {state_key(v, s) for v in vendors for s in v["sources"]}
     for key in sorted(set(state) - listed):
         report.add(

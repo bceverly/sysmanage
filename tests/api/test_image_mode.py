@@ -152,8 +152,10 @@ def env():
 
     engine = _FakeImageEngine()
     modules = {"image_mode_engine": engine}
+    roles = {"held": {ima.SecurityRoles.APPLY_HOST_OS_UPGRADE}}
+    user = SimpleNamespace(has_role=lambda role: role in roles["held"])
 
-    with patch.object(
+    with patch.object(ima, "load_user_on_main", return_value=user), patch.object(
         ima.module_loader, "get_module", side_effect=modules.get
     ), patch.object(JWTBearer, "__call__", _bypass_auth), patch.object(
         ima.queue_ops, "enqueue_message", side_effect=_fake_enqueue
@@ -169,6 +171,7 @@ def env():
                 enqueued=enqueued,
                 engine=engine,
                 modules=modules,
+                roles=roles,
             )
     tenant_engine.dispose()
 
@@ -288,3 +291,16 @@ def test_apply_still_works_without_a_body(env):
     r = env.client.post(f"{_BASE}/{hid}/apply")
     assert r.status_code == 200
     assert env.engine.bypass is True
+
+
+@pytest.mark.parametrize("action", ["stage", "apply", "rollback"])
+def test_a_user_without_the_os_upgrade_role_is_refused_first(env, action):
+    """28.5: these routes checked no role -- any login could replace a host's
+    OS image.  Refused before any lookup, and nothing is queued."""
+    host_id = _seed_host(env)
+    env.roles["held"] = set()
+    resp = env.client.post(f"/api/v1/image-mode/host/{host_id}/{action}", json={})
+    assert resp.status_code == 403
+    assert env.enqueued == []
+    unknown = env.client.post(f"/api/v1/image-mode/host/{uuid.uuid4()}/{action}")
+    assert unknown.status_code == 403

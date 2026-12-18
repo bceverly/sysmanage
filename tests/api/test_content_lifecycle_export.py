@@ -97,7 +97,7 @@ def env():
     app.dependency_overrides[get_shared_db] = _shared
     app.dependency_overrides[get_tenant_db] = _tenant
     app.dependency_overrides[require_authenticated_user] = lambda: SimpleNamespace(
-        id=_ACTOR
+        id=_ACTOR, has_role=lambda _role: True
     )
 
     async def _bypass_auth(self, request: Request):

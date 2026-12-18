@@ -21,6 +21,7 @@ this API selects every profile where ``next_run <= now AND enabled``,
 recomputes ``next_run``, and returns the list of triggered profiles.
 """
 
+import json
 import logging
 import uuid
 from datetime import datetime, timezone
@@ -30,13 +31,18 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import N_, _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import auto_update_rollout, auto_update_runner
+from backend.services import (
+    auto_update_rollout,
+    auto_update_runner,
+    fleet_four_eyes,
+)
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
 logger = logging.getLogger(__name__)
@@ -444,6 +450,10 @@ def delete_profile(
     )
     if not profile:
         raise HTTPException(status_code=404, detail=_(_ERR_UPGRADE_PROFILE_NOT_FOUND))
+    if profile.auto_apply:
+        # Removing an automatic policy changes what hosts get unattended,
+        # like creating or editing one (28.5).
+        _require_apply_role(current_user)
     name = profile.name
     db.delete(profile)
     db.commit()
@@ -479,7 +489,29 @@ def trigger_profile(
     )
     if not profile:
         raise HTTPException(status_code=404, detail=_(_ERR_UPGRADE_PROFILE_NOT_FOUND))
+    _refuse_open_rollout(db, engine, profile)
+    request = {
+        "profile_id": str(profile.id),
+        "policy": _policy_of(profile),
+        "host_ids": [str(h.id) for h in auto_update_runner.profile_hosts(db, profile)],
+        "requested_by": current_user.userid,
+    }
+    # Run now at more hosts than the tenant's four-eyes threshold waits for
+    # a second approver (28.5).
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.UPGRADE_PROFILE,
+        host_ids=request["host_ids"],
+        request=request,
+        name=profile.name,
+    )
+    if held is not None:
+        return held
+    return _run_profile_now(db, engine, profile, current_user, None)
 
+
+def _refuse_open_rollout(db: Session, engine, profile) -> None:
     if auto_update_rollout.enabled(engine, profile) and (
         auto_update_rollout.open_rollout(db, profile.id) is not None
     ):
@@ -487,9 +519,61 @@ def trigger_profile(
             status_code=409,
             detail=_("A rollout of this policy is still running or halted"),
         )
+
+
+def _policy_of(profile) -> dict:
+    """What a run now does on each host, to refuse an approval if the
+    profile changed after it was asked for."""
+    return {
+        "security_only": bool(profile.security_only),
+        "package_managers": profile.package_managers,
+        "excluded_packages": profile.excluded_packages,
+        "reboot_mode": profile.reboot_mode,
+        "staggered_window_min": profile.staggered_window_min,
+        "require_backup_hours": profile.require_backup_hours,
+        "auto_apply": bool(profile.auto_apply),
+        "held": bool(profile.held),
+    }
+
+
+def _perform_approved_run(db: Session, current_user, request: dict) -> dict:
+    """Four-eyes approved a held run now: the same profile, unchanged, on
+    the hosts it was asked for."""
+    engine = _check_automation_module()
+    profile = (
+        db.query(models.UpgradeProfile)
+        .filter(models.UpgradeProfile.id == uuid.UUID(request["profile_id"]))
+        .first()
+    )
+    if not profile:
+        raise HTTPException(status_code=404, detail=_(_ERR_UPGRADE_PROFILE_NOT_FOUND))
+    if json.dumps(_policy_of(profile), sort_keys=True, default=str) != json.dumps(
+        request["policy"], sort_keys=True, default=str
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail=_(
+                "The upgrade profile changed after this run was asked for; "
+                "run it again"
+            ),
+        )
+    _refuse_open_rollout(db, engine, profile)
+    return _run_profile_now(db, engine, profile, current_user, request["host_ids"])
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.UPGRADE_PROFILE,
+    role=SecurityRoles.APPLY_SOFTWARE_UPDATE,
+    denied=lambda: _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+    perform=_perform_approved_run,
+)
+
+
+def _run_profile_now(db: Session, engine, profile, current_user, only) -> dict:
     now = auto_update_runner.now_naive()
+    extra = {"only": only} if only is not None else {}
     summary = auto_update_runner.fire_profile(
-        db, engine, profile, now, triggered_by=current_user.userid
+        db, engine, profile, now, triggered_by=current_user.userid, **extra
     )
     profile.last_run = now
     profile.last_status = "SUCCESS"
@@ -515,7 +599,7 @@ def trigger_profile(
     }
 
 
-@router.post("/tick")
+@router.post("/tick", dependencies=[role_required(SecurityRoles.APPLY_SOFTWARE_UPDATE)])
 def tick():
     """One pass of the automatic update driver, now (26.1: the server runs it
     every minute on its own; this endpoint is for tests and operators)."""

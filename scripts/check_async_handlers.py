@@ -44,7 +44,9 @@ from typing import Iterator, List, Set
 REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO / "backend"
 ALLOWLIST = REPO / "scripts" / "async-handlers-allowlist.txt"
-ROUTE = re.compile(r"^(router|app|api_router|[a-z_]*router)\.(get|post|put|patch|delete|api_route)\b")
+ROUTE = re.compile(
+    r"^(router|app|api_router|[a-z_]*router)\.(get|post|put|patch|delete|api_route)\b"
+)
 _AWAITS = (ast.Await, ast.AsyncFor, ast.AsyncWith)
 
 
@@ -93,10 +95,17 @@ def offenders(root: Path | None = None) -> Iterator[str]:
             continue
         rel = path.relative_to(REPO).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.AsyncFunctionDef) and _is_route(node):
-                if not _awaits(node) and not _loop_safe(lines, node):
-                    yield f"{rel}:{node.name}"
+        for name in _never_awaiting(tree, lines):
+            yield f"{rel}:{name}"
+
+
+def _never_awaiting(tree: ast.AST, lines: List[str]) -> Iterator[str]:
+    """Names of async route handlers in ``tree`` that never await."""
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.AsyncFunctionDef) and _is_route(node)):
+            continue
+        if not _awaits(node) and not _loop_safe(lines, node):
+            yield node.name
 
 
 def read_allowlist(path: Path | None = None) -> List[str]:
@@ -117,7 +126,9 @@ _HEADER = """\
 
 def write_allowlist(entries: List[str], path: Path | None = None) -> None:
     path = path or ALLOWLIST
-    path.write_text(_HEADER + "".join(f"{e}\n" for e in sorted(entries)), encoding="utf-8")
+    path.write_text(
+        _HEADER + "".join(f"{e}\n" for e in sorted(entries)), encoding="utf-8"
+    )
 
 
 def _report_new(new: List[str]) -> None:
@@ -140,7 +151,9 @@ def _report_new(new: List[str]) -> None:
 
 
 def _report_stale(stale: List[str]) -> None:
-    print(f"FAIL: {len(stale)} allowlist entr(y/ies) no longer break the rule (fixed or gone):")
+    print(
+        f"FAIL: {len(stale)} allowlist entr(y/ies) no longer break the rule (fixed or gone):"
+    )
     for entry in stale:
         print(f"  {entry}")
     print(
@@ -162,7 +175,9 @@ def main(argv: List[str] | None = None) -> int:
     if args.prune:
         kept = [e for e in allowed if e in found]
         write_allowlist(kept)
-        print(f"Pruned {len(allowed) - len(kept)} fixed entr(y/ies); {len(kept)} remain.")
+        print(
+            f"Pruned {len(allowed) - len(kept)} fixed entr(y/ies); {len(kept)} remain."
+        )
         return 0
 
     new = sorted(found - set(allowed))
@@ -175,7 +190,9 @@ def main(argv: List[str] | None = None) -> int:
         _report_stale(stale)
     if new or stale:
         return 1
-    print(f"OK: no new async-without-await route handlers ({len(allowed)} left to convert)")
+    print(
+        f"OK: no new async-without-await route handlers ({len(allowed)} left to convert)"
+    )
     return 0
 
 

@@ -72,7 +72,8 @@ async def test_host_not_found_is_skipped():
 async def test_happy_path_updates_fqdn_and_commits():
     db = MagicMock()
     host = MagicMock(fqdn="old.example")
-    db.query.return_value.filter.return_value.first.return_value = host
+    # The host, then "no other host holds the new name" (28.5).
+    db.query.return_value.filter.return_value.first.side_effect = [host, None]
     await handle_hostname_changed(
         db,
         _connection(),
@@ -87,7 +88,8 @@ async def test_message_data_at_top_level_when_no_data_envelope():
     """Some agents send the fields at the top level instead of under .data."""
     db = MagicMock()
     host = MagicMock(fqdn="old.example")
-    db.query.return_value.filter.return_value.first.return_value = host
+    # The host, then "no other host holds the new name" (28.5).
+    db.query.return_value.filter.return_value.first.side_effect = [host, None]
     await handle_hostname_changed(
         db,
         _connection(),

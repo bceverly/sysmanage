@@ -22,6 +22,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 
 import { doGetHostsSummary, doRepairPackageManagers, SysManageHost } from '../Services/hosts';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 import { hasPermissionSync, SecurityRoles } from '../Services/permissions';
 
 const SHOWN = 5;
@@ -72,7 +73,7 @@ const PackageManagerRepairNotice: React.FC<Props> = ({ host, onRepairStarted }) 
         setBusy(true);
         try {
             const result = await doRepairPackageManagers(repairable.map((h) => String(h.id)));
-            setMessage(t('hosts.repairStarted', 'Package manager repair started on {{count}} host(s).', {
+            setMessage(isHeld(result) ? heldText(t, result) : t('hosts.repairStarted', 'Package manager repair started on {{count}} host(s).', {
                 count: result.started,
             }));
             onRepairStarted?.();

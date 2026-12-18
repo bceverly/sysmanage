@@ -52,6 +52,9 @@ def _audit(db: Session, host_id: str, run_id: str) -> None:
     )
 
 
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/backup-key")
 def agent_backup_key(
     request: Request,

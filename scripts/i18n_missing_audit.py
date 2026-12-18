@@ -34,7 +34,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 MISSING = "[MISSING"
 # [label: some.dotted.key] / [label：some.dotted.key] in any script.
 KEYISH = re.compile(r"\[[^\[\]]{0,40}[:：]\s*[A-Za-z_][\w-]*(?:\.[\w-]+)+\s*\]")
-WHOLLY_BRACKETED = re.compile(r"^\s*\[[^\[\]]+\]\s*$")
+WHOLLY_BRACKETED = re.compile(r"^\s*\[[^\[\]]+\]\s*\Z")
 SKIP_DIRS = {"node_modules", ".git", ".venv", "dist", "plugin-dist", "build",
              "__pycache__", ".venv-semgrep", ".venv-safety"}  # fmt: skip
 SIBLINGS = ("sysmanage-agent", "sysmanage-professional-plus", "sysmanage-docs")
@@ -93,6 +93,21 @@ def _load(path: str):
         return json.load(handle)
 
 
+def _locale_langs(top: str, dirs: List[str], files: List[str]) -> Dict[str, str]:
+    """{lang: path} of one ``locales`` directory: ``<lang>.json`` files plus
+    ``<lang>/translation.json``."""
+    langs = {}
+    for name in files:
+        if name.endswith(".json") and not name.startswith("."):
+            langs[name[:-5]] = os.path.join(top, name)
+    for sub in dirs:
+        for name in ("translation.json",):
+            path = os.path.join(top, sub, name)
+            if os.path.isfile(path):
+                langs[sub] = path
+    return langs
+
+
 def _json_sets(root: str) -> Iterator[Tuple[str, Dict[str, str]]]:
     """(directory, {lang: path}) for each JSON locale set under ``root``:
     ``locales/<lang>/*.json`` and ``locales/<lang>.json``."""
@@ -100,15 +115,7 @@ def _json_sets(root: str) -> Iterator[Tuple[str, Dict[str, str]]]:
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         if os.path.basename(top) != "locales":
             continue
-        langs = {}
-        for name in files:
-            if name.endswith(".json") and not name.startswith("."):
-                langs[name[:-5]] = os.path.join(top, name)
-        for sub in dirs:
-            for name in ("translation.json",):
-                path = os.path.join(top, sub, name)
-                if os.path.isfile(path):
-                    langs[sub] = path
+        langs = _locale_langs(top, dirs, files)
         if "en" in langs:
             yield top, langs
 
@@ -121,28 +128,42 @@ def _po_sets(root: str) -> Iterator[str]:
                 yield os.path.join(top, name)
 
 
+def _audit_json_set(langs: Dict[str, str]) -> List[Finding]:
+    """Findings in one JSON locale set."""
+    found: List[Finding] = []
+    try:
+        english = dict(_flat(_load(langs["en"])))
+    except (OSError, ValueError):
+        return found
+    for lang, path in sorted(langs.items()):
+        try:
+            values = dict(_flat(_load(path)))
+        except (OSError, ValueError):
+            continue
+        for key, value in values.items():
+            reason = why(value, None if lang == "en" else english.get(key))
+            if reason:
+                found.append((path, key, value, reason))
+    return found
+
+
+def _audit_po(path: str) -> List[Finding]:
+    """Findings in one gettext catalog."""
+    found: List[Finding] = []
+    for msgid, msgstr in _po(path).items():
+        reason = why(msgstr, msgid) if msgid else None
+        if reason:
+            found.append((path, msgid[:60], msgstr, reason))
+    return found
+
+
 def audit(roots: List[str]) -> List[Finding]:
     found: List[Finding] = []
     for root in roots:
         for _top, langs in _json_sets(root):
-            try:
-                english = dict(_flat(_load(langs["en"])))
-            except (OSError, ValueError):
-                continue
-            for lang, path in sorted(langs.items()):
-                try:
-                    values = dict(_flat(_load(path)))
-                except (OSError, ValueError):
-                    continue
-                for key, value in values.items():
-                    reason = why(value, None if lang == "en" else english.get(key))
-                    if reason:
-                        found.append((path, key, value, reason))
+            found += _audit_json_set(langs)
         for path in _po_sets(root):
-            for msgid, msgstr in _po(path).items():
-                reason = why(msgstr, msgid) if msgid else None
-                if reason:
-                    found.append((path, msgid[:60], msgstr, reason))
+            found += _audit_po(path)
     return found
 
 

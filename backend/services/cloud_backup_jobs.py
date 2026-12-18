@@ -61,11 +61,11 @@ DEFAULT_UNTIL_FOUND = 50
 CLOUD_ROOT = "cloud-photos"
 PROVIDER = "icloud"
 
-_EMAIL = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$")
+_EMAIL = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}\Z")
 # A library name as icloudpd lists them ("PrimarySync", "SharedSync-<id>").
-_LIBRARY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,127}$")
-_DIR = re.compile(r"^icloud-[0-9a-f]{8}$")
-_CODE = re.compile(r"^\d{6}$")
+_LIBRARY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_. -]{0,127}\Z")
+_DIR = re.compile(r"^icloud-[0-9a-f]{8}\Z")
+_CODE = re.compile(r"^\d{6}\Z")
 
 
 class CloudBackupRefused(Exception):

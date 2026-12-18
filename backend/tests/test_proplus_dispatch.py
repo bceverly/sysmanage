@@ -223,7 +223,9 @@ class TestRouteProplusCommandResult:
         ):
             # Engine not loaded -- still routes (returns True), correlation consumed
             assert (
-                proplus_dispatch.route_proplus_command_result("m1", {"success": True})
+                proplus_dispatch.route_proplus_command_result(
+                    "m1", {"success": True}, host_id="h1"
+                )
                 is True
             )
         assert proplus_dispatch.correlation_count() == 0
@@ -254,6 +256,7 @@ class TestRouteProplusCommandResult:
                         "errors": [],
                     },
                 },
+                host_id="h2",
             )
         engine.update_execution_host_result.assert_called_once()
         kwargs = engine.update_execution_host_result.call_args
@@ -279,6 +282,7 @@ class TestRouteProplusCommandResult:
                         "errors": [],
                     },
                 },
+                host_id="h3",
             )
         engine.update_execution_host_result.assert_called_once()
         # Status should be 'failed'
@@ -300,6 +304,7 @@ class TestRouteProplusCommandResult:
                         "results": {"commands": [{"returncode": 0}]},
                     },
                 },
+                host_id="h4",
             )
         engine.update_bulk_host_result.assert_called_once()
         assert engine.update_bulk_host_result.call_args.args[0] == "op4"

@@ -22,6 +22,7 @@ import {
   OSUpgradeResponse,
   OSUpgradeSummary
 } from '../Services/updates';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
 import './css/Updates.css'; // Reuse the Updates.css styling
 import Alert from '@mui/material/Alert';
@@ -45,6 +46,7 @@ const OSUpgrades: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   // The server's refusal (28.16 G1): shown, not only logged.
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filters, setFilters] = useState({
     package_manager: ''
@@ -166,11 +168,15 @@ const OSUpgrades: React.FC = () => {
     setSelectedUpgrades(new Set());
 
     try {
-      const hosts = Array.from(upgradesByHost.entries());
-      // One host at a time on purpose: a selection can span the fleet, and
-      // the first refusal should stop the rest rather than race them.
-      for (const [hostId, packageManagers] of hosts) {
-        await updatesService.executeOSUpgrades([hostId], packageManagers); // NOSONAR - deliberate pacing (see above)
+      // The whole selection as ONE request, each host with its own package
+      // managers: four-eyes counts its hosts, and may hold it for a second
+      // approver.  (Per host, it also sent no package_names, which the
+      // server refused with a 422.)
+      const answer = await updatesService.executeOSUpgradeTargets(Array.from(upgradesByHost.entries()).map(
+        ([hostId, packageManagers]) => ({ host_id: hostId, package_managers: packageManagers })));
+      if (isHeld(answer)) {
+        setUpdateStatuses(updateStatuses);
+        setSubmitNotice(heldText(t, answer));
       }
     } catch (error) {
       console.error('Failed to execute OS upgrades:', error);
@@ -257,6 +263,7 @@ const OSUpgrades: React.FC = () => {
       {submitError && (
         <Alert severity="error" onClose={() => setSubmitError(null)} sx={{ mb: 2 }}>{submitError}</Alert>
       )}
+      {submitNotice && <Alert severity="info" onClose={() => setSubmitNotice(null)} sx={{ mb: 2 }}>{submitNotice}</Alert>}
       <div className="updates__header">
         <h1 className="updates__title">{t('osUpgrades.title', 'Operating System Upgrades')}</h1>
         <div className="updates__refresh-section">

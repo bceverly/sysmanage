@@ -17,7 +17,7 @@ export interface RestoreRequest {
   kind?: string;
   /** where a rebuild or clone goes; null for a restore */
   target?: Record<string, unknown> | null;
-  host_id: string;
+  host_id: string | null;
   fqdn: string | null;
   /** a fleet restore's request: its job's name and how many hosts */
   name?: string | null;
@@ -33,11 +33,24 @@ export interface RestoreRequest {
   decided_at: string | null;
   reason: string | null;
   run_id: string | null;
+  /** a fleet-wide command (no one host: host_id and fqdn are null) */
+  fleet?: boolean;
+  /** does the person looking hold the role approving it needs */
+  can_approve?: boolean;
+}
+
+/** Four-eyes for fleet-wide commands: on or off, and how many hosts at once
+ *  go ahead without a second approver. */
+export interface FleetFourEyes {
+  enabled: boolean;
+  hosts: number;
+  can_edit: boolean;
 }
 
 export interface FourEyes {
   enabled: boolean;
   ttl_hours: number;
+  fleet?: FleetFourEyes;
   requests: RestoreRequest[];
 }
 
@@ -46,6 +59,9 @@ export const getFourEyes = async (): Promise<FourEyes> =>
 
 export const setFourEyes = async (enabled: boolean) =>
   (await axiosInstance.put(`${base}/backups/four-eyes`, { enabled })).data;
+
+export const setFleetFourEyes = async (enabled: boolean, hosts: number) =>
+  (await axiosInstance.put(`${base}/backups/four-eyes/fleet`, { enabled, hosts })).data;
 
 export const approveRestore = async (id: string) =>
   (await axiosInstance.post(`${base}/backups/restore-requests/${id}/approve`)).data;

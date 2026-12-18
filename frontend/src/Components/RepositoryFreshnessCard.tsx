@@ -25,6 +25,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { appLocale, languageHeaders } from '../utils/locale';
 
 interface FreshnessResponse {
@@ -47,6 +49,8 @@ const RepositoryFreshnessCard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [serverRole, setServerRole] = useState<string>('standard');
+  // The freshness read needs View Air-Gap; without it there is nothing to show.
+  const canView = usePermission(SecurityRoles.VIEW_AIRGAP);
 
   useEffect(() => {
     // First check the server's role so we don't hit the freshness
@@ -62,7 +66,7 @@ const RepositoryFreshnessCard: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (serverRole !== 'repository') {
+    if (serverRole !== 'repository' || !canView) {
       setLoading(false);
       return;
     }
@@ -90,11 +94,11 @@ const RepositoryFreshnessCard: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [serverRole]);
+  }, [serverRole, canView]);
 
   // Hide entirely on non-repository roles -- this card is meaningless
   // on a standard or collector deployment.
-  if (serverRole !== 'repository') {
+  if (serverRole !== 'repository' || !canView) {
     return null;
   }
 

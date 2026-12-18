@@ -101,6 +101,246 @@ async def is_new_os_version_combination(  # NOSONAR
     return query.first() is None
 
 
+def _host_not_registered_error() -> dict:
+    """Error response for a message from a host that is not registered."""
+    return {
+        "message_type": "error",
+        "error_type": "host_not_registered",
+        "message": error_host_not_registered(),
+        "data": {},
+    }
+
+
+def _resolve_connection_host(
+    db: Session, connection, has_hostname, has_websocket_client
+):
+    """Bind connection.host_id from the hostname or client IP.
+
+    Returns an error response when the host cannot be found, else None.
+    """
+    if hasattr(connection, "host_id") and connection.host_id:
+        return None
+    # Try to find host by hostname first
+    if has_hostname:
+        host = db.query(Host).filter(Host.fqdn == connection.hostname).first()
+        if not host:
+            return _host_not_registered_error()
+        connection.host_id = host.id
+        return None
+    # If no hostname, try IP lookup via websocket client
+    if has_websocket_client:
+        client_ip = connection.websocket.client.host
+        host = db.query(Host).filter(Host.ipv4 == client_ip).first()
+        if not host:
+            return _host_not_registered_error()
+        connection.host_id = host.id
+        connection.hostname = host.fqdn
+        return None
+    return _host_not_registered_error()
+
+
+def _extract_os_info(message_data: dict) -> dict:
+    """Map OS fields from the agent message to database columns."""
+    os_info = {
+        "platform": message_data.get("platform"),
+        "platform_release": message_data.get("platform_release"),
+        "platform_version": message_data.get("platform_version"),
+        "machine_architecture": message_data.get("machine_architecture"),
+        "processor": message_data.get("processor"),
+        "timezone": message_data.get("timezone"),
+    }
+
+    # Remove None values
+    os_info = {k: v for k, v in os_info.items() if v is not None}
+
+    # Handle os_info nested data as JSON in os_details field
+    os_details = message_data.get("os_info")
+    if os_details:
+        os_info["os_details"] = json.dumps(os_details)
+    return os_info
+
+
+def _retry_default_mirror_apply(host) -> None:
+    """Retry default-mirror auto-apply after the host's OS is first learned."""
+    try:
+        from backend.api.repository_mirroring import (  # pylint: disable=import-outside-toplevel
+            apply_default_mirrors_for_new_host,
+        )
+
+        dispatched = apply_default_mirrors_for_new_host(str(host.id))
+        if dispatched:
+            debug_logger.info(
+                "Default-mirror auto-apply retried for host %s after first OS learn -- dispatched %d plan(s)",
+                host.fqdn,
+                len(dispatched),
+            )
+    except (
+        Exception
+    ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
+        debug_logger.warning(
+            "Default-mirror auto-apply retry failed for host %s: %s",
+            host.fqdn,
+            exc,
+        )
+
+
+def _os_name_and_version(message_data: dict, host):
+    """Determine the OS name and version the same way the package handlers do."""
+    os_name = None
+
+    # Try to extract OS name from os_details JSON first (agent sends this)
+    os_details = message_data.get("os_info")
+    if os_details:
+        # Look for distribution name in os_info
+        os_name = os_details.get("distribution") or os_details.get("name")
+
+    # Fall back to platform fields if not found in os_info
+    if not os_name:
+        os_name = message_data.get("platform") or host.platform
+    os_version = message_data.get("platform_release") or host.platform_release
+    return os_name, os_version
+
+
+async def _maybe_request_package_collection(db: Session, message_data: dict, host):
+    """Queue an automatic package collection for a new OS/version combination."""
+    # Check if this is a new OS/version combination and trigger automatic package collection
+    os_name, os_version = _os_name_and_version(message_data, host)
+    if not (os_name and os_version):
+        return
+    is_new_combination = await is_new_os_version_combination(
+        db, os_name, os_version, host_id=host.id
+    )
+    if not is_new_combination:
+        return
+    debug_logger.info(
+        "New OS/version combination detected: %s %s - triggering automatic package collection",
+        os_name,
+        os_version,
+    )
+
+    # Import necessary module for creating command message
+    from backend.websocket.messages import create_command_message
+
+    # Hand back the fingerprint of the catalog this host
+    # last delivered.  If its freshly-scanned catalog still
+    # hashes to this, it skips transmitting ~89k packages
+    # (~11 MB) we already hold.  NULL/absent => send
+    # unconditionally, which is the safe direction.
+    command_message = create_command_message(
+        command_type="collect_available_packages",
+        parameters={"known_fingerprint": host.available_packages_fingerprint},
+    )
+
+    # Enqueue command to this host
+    try:
+        queue_ops.enqueue_message(
+            message_type="command",
+            message_data=command_message,
+            direction=QueueDirection.OUTBOUND,
+            host_id=host.id,
+            db=db,
+        )
+        debug_logger.info(
+            "Automatic package collection command queued for host %s (%s %s)",
+            host.fqdn,
+            os_name,
+            os_version,
+        )
+    except Exception as e:
+        debug_logger.exception(
+            "Error queueing automatic package collection command for host %s: %s",
+            host.fqdn,
+            str(e),
+        )
+
+
+async def _apply_os_info_to_host(
+    db: Session, connection, message_data: dict, os_info: dict, host
+) -> None:
+    """Write the reported OS info onto the host and run the follow-up actions."""
+    # Capture whether platform_release was unknown BEFORE this
+    # message updates it.  Phase 10.4.4 default-mirror auto-
+    # apply at register/approve time needs platform_release
+    # to compare against MirrorKnownVersion.match_regex; if
+    # the host was registered before the agent reported its
+    # OS (the common cloud-init path), the apply call ran
+    # against an empty regex target and dispatched nothing.
+    # The NULL→non-NULL transition here is the right moment
+    # to retry exactly once.
+    platform_release_was_unknown = not host.platform_release
+
+    # Update host object attributes for test compatibility
+    for key, value in os_info.items():
+        if key != "os_details":  # Skip JSON field for direct assignment
+            setattr(host, key, value)
+    if "os_details" in os_info:
+        host.os_details = os_info["os_details"]
+
+    # Set timestamp
+    host.os_version_updated_at = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    # Phase 17.3: persist image-mode (bootc / rpm-ostree) state that
+    # the agent reports inside the nested os_info payload onto
+    # dedicated host columns, so the UI and the package-update gate
+    # can read it without parsing JSON.
+    _apply_image_mode_fields(host, message_data.get("os_info"))
+
+    # Process Ubuntu Pro information if present
+    await handle_ubuntu_pro_update(db, connection, message_data, host)
+
+    # Commit changes
+    db.commit()
+    db.refresh(host)
+
+    # Phase 10.4.4 close-out -- retry default-mirror auto-
+    # apply now that we finally know the host's OS.  Only
+    # on the first-learn transition; subsequent
+    # os_version_update messages do not re-trigger (the
+    # operator may have intentionally moved mirrors after
+    # the initial apply and we don't want to clobber that).
+    if (
+        platform_release_was_unknown
+        and host.platform_release
+        and host.approval_status == "approved"
+    ):
+        _retry_default_mirror_apply(host)
+
+    await _maybe_request_package_collection(db, message_data, host)
+
+
+async def _store_os_info(db: Session, connection, message_data: dict) -> dict:
+    """Persist the OS info from an update message and acknowledge it."""
+    # Extract OS information mapping message fields to database columns
+    os_info = _extract_os_info(message_data)
+    if not os_info:
+        return {
+            "message_type": "error",
+            "error_type": "no_os_info",
+            "message": _("No OS information provided"),
+            "data": {},
+        }
+
+    # Get the host object for tests compatibility
+    host = db.query(Host).filter(Host.id == connection.host_id).first()
+    if host:
+        await _apply_os_info_to_host(db, connection, message_data, os_info, host)
+
+    debug_logger.info("OS version updated for host %s: %s", connection.host_id, os_info)
+
+    # Send acknowledgment to agent
+    ack_message = {
+        "message_type": "ack",
+        "message_id": message_data.get("message_id", "unknown"),
+        "data": {"status": "os_version_updated"},
+    }
+    await connection.send_message(ack_message)
+
+    return {
+        "message_type": "success",
+        "result": _("os_version_updated"),
+    }
+
+
 async def handle_os_version_update(  # NOSONAR
     db: Session, connection, message_data: dict
 ):
@@ -110,12 +350,7 @@ async def handle_os_version_update(  # NOSONAR
     # Check for host_id in message data (agent-provided)
     agent_host_id = message_data.get("host_id")
     if agent_host_id and not await validate_host_id(db, connection, agent_host_id):
-        return {
-            "message_type": "error",
-            "error_type": "host_not_registered",
-            "message": error_host_not_registered(),
-            "data": {},
-        }
+        return _host_not_registered_error()
 
     # Check if we have any way to identify the host
     has_hostname = hasattr(connection, "hostname") and connection.hostname
@@ -137,222 +372,12 @@ async def handle_os_version_update(  # NOSONAR
         }
 
     # For test compatibility - check for hostname instead of host_id if needed
-    if not hasattr(connection, "host_id") or not connection.host_id:
-        # Try to find host by hostname first
-        if has_hostname:
-            host = db.query(Host).filter(Host.fqdn == connection.hostname).first()
-            if host:
-                connection.host_id = host.id
-            else:
-                return {
-                    "message_type": "error",
-                    "error_type": "host_not_registered",
-                    "message": error_host_not_registered(),
-                    "data": {},
-                }
-        # If no hostname, try IP lookup via websocket client
-        elif has_websocket_client:
-            client_ip = connection.websocket.client.host
-            host = db.query(Host).filter(Host.ipv4 == client_ip).first()
-            if host:
-                connection.host_id = host.id
-                connection.hostname = host.fqdn
-            else:
-                return {
-                    "message_type": "error",
-                    "error_type": "host_not_registered",
-                    "message": error_host_not_registered(),
-                    "data": {},
-                }
-        else:
-            return {
-                "message_type": "error",
-                "error_type": "host_not_registered",
-                "message": error_host_not_registered(),
-                "data": {},
-            }
+    error = _resolve_connection_host(db, connection, has_hostname, has_websocket_client)
+    if error is not None:
+        return error
 
     try:
-        # Extract OS information mapping message fields to database columns
-        os_info = {
-            "platform": message_data.get("platform"),
-            "platform_release": message_data.get("platform_release"),
-            "platform_version": message_data.get("platform_version"),
-            "machine_architecture": message_data.get("machine_architecture"),
-            "processor": message_data.get("processor"),
-            "timezone": message_data.get("timezone"),
-        }
-
-        # Remove None values
-        os_info = {k: v for k, v in os_info.items() if v is not None}
-
-        # Handle os_info nested data as JSON in os_details field
-        os_details = message_data.get("os_info")
-        if os_details:
-            os_info["os_details"] = json.dumps(os_details)
-
-        if os_info:
-            # Get the host object for tests compatibility
-            host = db.query(Host).filter(Host.id == connection.host_id).first()
-            if host:
-                # Capture whether platform_release was unknown BEFORE this
-                # message updates it.  Phase 10.4.4 default-mirror auto-
-                # apply at register/approve time needs platform_release
-                # to compare against MirrorKnownVersion.match_regex; if
-                # the host was registered before the agent reported its
-                # OS (the common cloud-init path), the apply call ran
-                # against an empty regex target and dispatched nothing.
-                # The NULL→non-NULL transition here is the right moment
-                # to retry exactly once.
-                platform_release_was_unknown = not host.platform_release
-
-                # Update host object attributes for test compatibility
-                for key, value in os_info.items():
-                    if key != "os_details":  # Skip JSON field for direct assignment
-                        setattr(host, key, value)
-                if "os_details" in os_info:
-                    host.os_details = os_info["os_details"]
-
-                # Set timestamp
-                host.os_version_updated_at = datetime.now(timezone.utc).replace(
-                    tzinfo=None
-                )
-
-                # Phase 17.3: persist image-mode (bootc / rpm-ostree) state that
-                # the agent reports inside the nested os_info payload onto
-                # dedicated host columns, so the UI and the package-update gate
-                # can read it without parsing JSON.
-                _apply_image_mode_fields(host, os_details)
-
-                # Process Ubuntu Pro information if present
-                await handle_ubuntu_pro_update(db, connection, message_data, host)
-
-                # Commit changes
-                db.commit()
-                db.refresh(host)
-
-                # Phase 10.4.4 close-out -- retry default-mirror auto-
-                # apply now that we finally know the host's OS.  Only
-                # on the first-learn transition; subsequent
-                # os_version_update messages do not re-trigger (the
-                # operator may have intentionally moved mirrors after
-                # the initial apply and we don't want to clobber that).
-                if (
-                    platform_release_was_unknown
-                    and host.platform_release
-                    and host.approval_status == "approved"
-                ):
-                    try:
-                        from backend.api.repository_mirroring import (  # pylint: disable=import-outside-toplevel
-                            apply_default_mirrors_for_new_host,
-                        )
-
-                        dispatched = apply_default_mirrors_for_new_host(str(host.id))
-                        if dispatched:
-                            debug_logger.info(
-                                "Default-mirror auto-apply retried for host %s after first OS learn -- dispatched %d plan(s)",
-                                host.fqdn,
-                                len(dispatched),
-                            )
-                    except (
-                        Exception
-                    ) as exc:  # pylint: disable=broad-except  # mirror auto-apply is best-effort
-                        debug_logger.warning(
-                            "Default-mirror auto-apply retry failed for host %s: %s",
-                            host.fqdn,
-                            exc,
-                        )
-
-                # Check if this is a new OS/version combination and trigger automatic package collection
-                # Use the same logic as package handlers to determine OS name from os_details JSON
-                os_name = None
-                os_version = None
-
-                # Try to extract OS name from os_details JSON first (agent sends this)
-                os_details = message_data.get("os_info")
-                if os_details:
-                    # Look for distribution name in os_info
-                    os_name = os_details.get("distribution") or os_details.get("name")
-
-                # Fall back to platform fields if not found in os_info
-                if not os_name:
-                    os_name = message_data.get("platform") or host.platform
-                if not os_version:
-                    os_version = (
-                        message_data.get("platform_release") or host.platform_release
-                    )
-
-                if os_name and os_version:
-                    is_new_combination = await is_new_os_version_combination(
-                        db, os_name, os_version, host_id=host.id
-                    )
-                    if is_new_combination:
-                        debug_logger.info(
-                            "New OS/version combination detected: %s %s - triggering automatic package collection",
-                            os_name,
-                            os_version,
-                        )
-
-                        # Import necessary module for creating command message
-                        from backend.websocket.messages import create_command_message
-
-                        # Hand back the fingerprint of the catalog this host
-                        # last delivered.  If its freshly-scanned catalog still
-                        # hashes to this, it skips transmitting ~89k packages
-                        # (~11 MB) we already hold.  NULL/absent => send
-                        # unconditionally, which is the safe direction.
-                        command_message = create_command_message(
-                            command_type="collect_available_packages",
-                            parameters={
-                                "known_fingerprint": host.available_packages_fingerprint
-                            },
-                        )
-
-                        # Enqueue command to this host
-                        try:
-                            queue_ops.enqueue_message(
-                                message_type="command",
-                                message_data=command_message,
-                                direction=QueueDirection.OUTBOUND,
-                                host_id=host.id,
-                                db=db,
-                            )
-                            debug_logger.info(
-                                "Automatic package collection command queued for host %s (%s %s)",
-                                host.fqdn,
-                                os_name,
-                                os_version,
-                            )
-                        except Exception as e:
-                            debug_logger.exception(
-                                "Error queueing automatic package collection command for host %s: %s",
-                                host.fqdn,
-                                str(e),
-                            )
-
-            debug_logger.info(
-                "OS version updated for host %s: %s", connection.host_id, os_info
-            )
-
-            # Send acknowledgment to agent
-            ack_message = {
-                "message_type": "ack",
-                "message_id": message_data.get("message_id", "unknown"),
-                "data": {"status": "os_version_updated"},
-            }
-            await connection.send_message(ack_message)
-
-            return {
-                "message_type": "success",
-                "result": _("os_version_updated"),
-            }
-
-        return {
-            "message_type": "error",
-            "error_type": "no_os_info",
-            "message": _("No OS information provided"),
-            "data": {},
-        }
+        return await _store_os_info(db, connection, message_data)
 
     except Exception as e:
         debug_logger.exception("Error updating OS version: %s", e)
@@ -381,6 +406,162 @@ def _record_machine_identity(db: Session, host_id, raw) -> None:
         )
 
 
+# Scalar hardware fields copied straight from the agent message.
+_HARDWARE_SCALAR_FIELDS = (
+    # CPU information
+    "cpu_vendor",
+    "cpu_model",
+    "cpu_cores",
+    "cpu_threads",
+    "cpu_frequency_mhz",
+    # Memory information
+    "memory_total_mb",
+    "swap_total_mb",
+)
+
+# JSON detail fields, serialized when the agent sends a dict.
+_HARDWARE_JSON_FIELDS = ("hardware_details", "storage_details", "network_details")
+
+
+def _hardware_updates_from_message(message_data: dict) -> dict:
+    """Map hardware data from the agent message to database fields."""
+    hardware_updates = {}
+    for field in _HARDWARE_SCALAR_FIELDS:
+        value = message_data.get(field)
+        if value is not None:
+            hardware_updates[field] = value
+
+    # Map JSON detail fields
+    for field in _HARDWARE_JSON_FIELDS:
+        value = message_data.get(field)
+        if value is not None:
+            hardware_updates[field] = (
+                json.dumps(value) if isinstance(value, dict) else value
+            )
+    return hardware_updates
+
+
+def _store_hardware_fields(db: Session, host_id, hardware_updates: dict) -> None:
+    """Write the hardware columns onto the host row."""
+    hardware_updates["hardware_updated_at"] = datetime.now(timezone.utc).replace(
+        tzinfo=None
+    )
+
+    stmt = update(Host).where(Host.id == host_id).values(**hardware_updates)
+    db.execute(stmt)
+    db.commit()  # Commit hardware updates immediately
+
+    debug_logger.info(
+        "Hardware fields updated for host %s: %s",
+        host_id,
+        list(hardware_updates.keys()),
+    )
+
+
+def _first_addresses(ip_addresses):
+    """Return the first IPv4 and first IPv6 address from an address list."""
+    ipv4_address = None
+    ipv6_address = None
+    for ip in ip_addresses:
+        if ":" in ip:  # IPv6
+            ipv6_address = ipv6_address or ip  # Take first IPv6
+        elif "." in ip:  # IPv4
+            ipv4_address = ipv4_address or ip  # Take first IPv4
+    return ipv4_address, ipv6_address
+
+
+def _replace_network_interfaces(db: Session, host_id, network_interfaces) -> None:
+    """Replace the host's network interfaces with the reported ones."""
+    # Delete existing interfaces for this host
+    db.execute(delete(NetworkInterface).where(NetworkInterface.host_id == host_id))
+
+    # Add new interfaces
+    for interface in network_interfaces:
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        # Extract IPv4 and IPv6 addresses from agent's ip_addresses list
+        ipv4_address, ipv6_address = _first_addresses(interface.get("ip_addresses", []))
+
+        network_interface = NetworkInterface(
+            host_id=host_id,
+            interface_name=interface.get("name"),
+            ipv4_address=ipv4_address or interface.get("ipv4_address"),
+            ipv6_address=ipv6_address or interface.get("ipv6_address"),
+            mac_address=interface.get("mac_address"),
+            netmask=interface.get("subnet_mask"),
+            mtu=interface.get("mtu"),
+            speed_mbps=interface.get("speed_mbps"),
+            # Map agent's is_active field to database's is_up field
+            is_up=interface.get("is_active", False),
+            last_updated=now,
+        )
+        db.add(network_interface)
+    _recorrelate_discovered_assets(db, host_id)
+
+
+def _replace_storage_devices(db: Session, host_id, storage_devices) -> None:
+    """Replace the host's storage devices with the reported ones."""
+    # Delete existing storage devices for this host
+    db.execute(delete(StorageDevice).where(StorageDevice.host_id == host_id))
+
+    # Add new storage devices
+    for device in storage_devices:
+        # An agent's error entry has no name; storing it broke the
+        # whole update (x13s without wmic, 2026-12-01).
+        if not isinstance(device, dict) or not device.get("name"):
+            continue
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+        # Determine if device is physical based on device type
+        device_type = device.get("device_type", "unknown")
+
+        # Note: Physical vs logical detection is now handled in host_utils.py
+        # This legacy logic is kept for backwards compatibility
+
+        # Every agent's shape (storage_sizes): until 2026-11-20 no
+        # Linux or Windows host's sizes, and no filesystem, landed.
+        sizes = device_sizes(device)
+        storage_device = StorageDevice(
+            host_id=host_id,
+            device_name=device.get("name"),
+            device_type=device_type,
+            total_size_bytes=sizes["total"],
+            used_size_bytes=sizes["used"],
+            available_size_bytes=sizes["available"],
+            filesystem=sizes["filesystem"],
+            mount_point=device.get("mount_point"),
+            last_updated=now,
+        )
+        db.add(storage_device)
+    # Its fullest filesystem, for the nearly-full warning (2026-11-20).
+    disk_space.record_from_storage(db.get(Host, host_id), storage_devices)
+
+
+def _store_hardware(db: Session, host_id, message_data: dict) -> None:
+    """Persist every part of a hardware update message."""
+    hardware_updates = _hardware_updates_from_message(message_data)
+
+    # Update hardware information if we have any data
+    if hardware_updates:
+        _store_hardware_fields(db, host_id, hardware_updates)
+
+    # Phase 23.2: which machine this host runs on.  Its own guard -- a bad
+    # identity must not cost the rest of the hardware update.
+    if "hardware_identity" in message_data:
+        _record_machine_identity(db, host_id, message_data.get("hardware_identity"))
+
+    # Handle network interfaces
+    network_interfaces = message_data.get("network_interfaces", [])
+    if network_interfaces:
+        _replace_network_interfaces(db, host_id, network_interfaces)
+
+    # Handle storage devices
+    storage_devices = message_data.get("storage_devices", [])
+    if storage_devices:
+        _replace_storage_devices(db, host_id, storage_devices)
+
+    db.commit()
+
+
 async def handle_hardware_update(  # NOSONAR
     db: Session, connection, message_data: dict
 ):
@@ -390,191 +571,13 @@ async def handle_hardware_update(  # NOSONAR
     # Check for host_id in message data (agent-provided)
     agent_host_id = message_data.get("host_id")
     if agent_host_id and not await validate_host_id(db, connection, agent_host_id):
-        return {
-            "message_type": "error",
-            "error_type": "host_not_registered",
-            "message": error_host_not_registered(),
-            "data": {},
-        }
+        return _host_not_registered_error()
 
     if not hasattr(connection, "host_id") or not connection.host_id:
-        return {
-            "message_type": "error",
-            "error_type": "host_not_registered",
-            "message": error_host_not_registered(),
-            "data": {},
-        }
+        return _host_not_registered_error()
 
     try:
-        # Map hardware data from agent message to database fields
-        hardware_updates = {}
-
-        # Map CPU information
-        cpu_vendor = message_data.get("cpu_vendor")
-        if cpu_vendor is not None:
-            hardware_updates["cpu_vendor"] = cpu_vendor
-
-        cpu_model = message_data.get("cpu_model")
-        if cpu_model is not None:
-            hardware_updates["cpu_model"] = cpu_model
-
-        cpu_cores = message_data.get("cpu_cores")
-        if cpu_cores is not None:
-            hardware_updates["cpu_cores"] = cpu_cores
-
-        cpu_threads = message_data.get("cpu_threads")
-        if cpu_threads is not None:
-            hardware_updates["cpu_threads"] = cpu_threads
-
-        cpu_frequency_mhz = message_data.get("cpu_frequency_mhz")
-        if cpu_frequency_mhz is not None:
-            hardware_updates["cpu_frequency_mhz"] = cpu_frequency_mhz
-
-        # Map memory information
-        memory_total_mb = message_data.get("memory_total_mb")
-        if memory_total_mb is not None:
-            hardware_updates["memory_total_mb"] = memory_total_mb
-        swap_total_mb = message_data.get("swap_total_mb")
-        if swap_total_mb is not None:
-            hardware_updates["swap_total_mb"] = swap_total_mb
-
-        # Map JSON detail fields
-        hardware_details = message_data.get("hardware_details")
-        if hardware_details is not None:
-            hardware_updates["hardware_details"] = (
-                json.dumps(hardware_details)
-                if isinstance(hardware_details, dict)
-                else hardware_details
-            )
-
-        storage_details = message_data.get("storage_details")
-        if storage_details is not None:
-            hardware_updates["storage_details"] = (
-                json.dumps(storage_details)
-                if isinstance(storage_details, dict)
-                else storage_details
-            )
-
-        network_details = message_data.get("network_details")
-        if network_details is not None:
-            hardware_updates["network_details"] = (
-                json.dumps(network_details)
-                if isinstance(network_details, dict)
-                else network_details
-            )
-
-        # Update hardware information if we have any data
-        if hardware_updates:
-            hardware_updates["hardware_updated_at"] = datetime.now(
-                timezone.utc
-            ).replace(tzinfo=None)
-
-            stmt = (
-                update(Host)
-                .where(Host.id == connection.host_id)
-                .values(**hardware_updates)
-            )
-            db.execute(stmt)
-            db.commit()  # Commit hardware updates immediately
-
-            debug_logger.info(
-                "Hardware fields updated for host %s: %s",
-                connection.host_id,
-                list(hardware_updates.keys()),
-            )
-
-        # Phase 23.2: which machine this host runs on.  Its own guard -- a bad
-        # identity must not cost the rest of the hardware update.
-        if "hardware_identity" in message_data:
-            _record_machine_identity(
-                db, connection.host_id, message_data.get("hardware_identity")
-            )
-
-        # Handle network interfaces
-        network_interfaces = message_data.get("network_interfaces", [])
-        if network_interfaces:
-            # Delete existing interfaces for this host
-            db.execute(
-                delete(NetworkInterface).where(
-                    NetworkInterface.host_id == connection.host_id
-                )
-            )
-
-            # Add new interfaces
-            for interface in network_interfaces:
-                now = datetime.now(timezone.utc).replace(tzinfo=None)
-                # Extract IPv4 and IPv6 addresses from agent's ip_addresses list
-                ip_addresses = interface.get("ip_addresses", [])
-                ipv4_address = None
-                ipv6_address = None
-
-                for ip in ip_addresses:
-                    if ":" in ip:  # IPv6
-                        if not ipv6_address:  # Take first IPv6
-                            ipv6_address = ip
-                    elif "." in ip:  # IPv4
-                        if not ipv4_address:  # Take first IPv4
-                            ipv4_address = ip
-
-                network_interface = NetworkInterface(
-                    host_id=connection.host_id,
-                    interface_name=interface.get("name"),
-                    ipv4_address=ipv4_address or interface.get("ipv4_address"),
-                    ipv6_address=ipv6_address or interface.get("ipv6_address"),
-                    mac_address=interface.get("mac_address"),
-                    netmask=interface.get("subnet_mask"),
-                    mtu=interface.get("mtu"),
-                    speed_mbps=interface.get("speed_mbps"),
-                    # Map agent's is_active field to database's is_up field
-                    is_up=interface.get("is_active", False),
-                    last_updated=now,
-                )
-                db.add(network_interface)
-            _recorrelate_discovered_assets(db, connection.host_id)
-
-        # Handle storage devices
-        storage_devices = message_data.get("storage_devices", [])
-        if storage_devices:
-            # Delete existing storage devices for this host
-            db.execute(
-                delete(StorageDevice).where(StorageDevice.host_id == connection.host_id)
-            )
-
-            # Add new storage devices
-            for device in storage_devices:
-                # An agent's error entry has no name; storing it broke the
-                # whole update (x13s without wmic, 2026-12-01).
-                if not isinstance(device, dict) or not device.get("name"):
-                    continue
-                now = datetime.now(timezone.utc).replace(tzinfo=None)
-
-                # Determine if device is physical based on device type
-                device_type = device.get("device_type", "unknown")
-
-                # Note: Physical vs logical detection is now handled in host_utils.py
-                # This legacy logic is kept for backwards compatibility
-
-                # Every agent's shape (storage_sizes): until 2026-11-20 no
-                # Linux or Windows host's sizes, and no filesystem, landed.
-                sizes = device_sizes(device)
-                storage_device = StorageDevice(
-                    host_id=connection.host_id,
-                    device_name=device.get("name"),
-                    device_type=device_type,
-                    total_size_bytes=sizes["total"],
-                    used_size_bytes=sizes["used"],
-                    available_size_bytes=sizes["available"],
-                    filesystem=sizes["filesystem"],
-                    mount_point=device.get("mount_point"),
-                    last_updated=now,
-                )
-                db.add(storage_device)
-            # Its fullest filesystem, for the nearly-full warning (2026-11-20).
-            disk_space.record_from_storage(
-                db.get(Host, connection.host_id), storage_devices
-            )
-
-        db.commit()
+        _store_hardware(db, connection.host_id, message_data)
 
         debug_logger.info("Hardware updated for host %s", connection.host_id)
 
@@ -592,6 +595,66 @@ async def handle_hardware_update(  # NOSONAR
             "message": _("Failed to update hardware information"),
             "data": {},
         }
+
+
+def _parse_ubuntu_pro_expires(ubuntu_pro_data: dict):
+    """Parse the Ubuntu Pro ``expires`` field, or None."""
+    expires_at = None
+    if ubuntu_pro_data.get("expires"):
+        try:
+            # Handle potential date parsing if needed
+            expires_str = ubuntu_pro_data.get("expires")
+            if expires_str and expires_str != "n/a":
+                # Ubuntu Pro dates are typically in ISO format
+                expires_at = datetime.fromisoformat(expires_str.replace("Z", "+00:00"))
+        except (ValueError, AttributeError) as e:
+            debug_logger.warning("Failed to parse Ubuntu Pro expires date: %s", e)
+    return expires_at
+
+
+def _parse_livepatch_last_check(livepatch: dict):
+    """Parse the livepatch ``last_check`` timestamp, or None."""
+    if not livepatch.get("last_check"):
+        return None
+    try:
+        return datetime.fromisoformat(
+            str(livepatch["last_check"]).replace("Z", "+00:00")
+        ).replace(tzinfo=None)
+    except (ValueError, AttributeError):
+        return None
+
+
+def _add_ubuntu_pro_services(db: Session, ubuntu_pro_info, services, now) -> None:
+    """Add a row for each reported Ubuntu Pro service."""
+    debug_logger.debug(
+        "Processing %d Ubuntu Pro services for storage in database", len(services)
+    )
+
+    for i, service_data in enumerate(services):
+        service_name = service_data.get("name", "")
+        debug_logger.debug(
+            "Storing service %d/%d: %s (status=%s, available=%s)",
+            i + 1,
+            len(services),
+            service_name,
+            service_data.get("status", "disabled"),
+            service_data.get("available", False),
+        )
+
+        ubuntu_pro_service = UbuntuProService(
+            ubuntu_pro_info_id=ubuntu_pro_info.id,
+            service_name=service_name,
+            status=service_data.get("status", "disabled"),
+            entitled=str(service_data.get("entitled", False)).lower(),
+            created_at=now,
+            updated_at=now,
+        )
+        db.add(ubuntu_pro_service)
+
+    debug_logger.debug(
+        "Completed adding all %d Ubuntu Pro services to database session",
+        len(services),
+    )
 
 
 async def handle_ubuntu_pro_update(  # NOSONAR
@@ -615,30 +678,12 @@ async def handle_ubuntu_pro_update(  # NOSONAR
         now = datetime.now(timezone.utc).replace(tzinfo=None)
 
         # Parse expires field if present
-        expires_at = None
-        if ubuntu_pro_data.get("expires"):
-            try:
-                # Handle potential date parsing if needed
-                expires_str = ubuntu_pro_data.get("expires")
-                if expires_str and expires_str != "n/a":
-                    # Ubuntu Pro dates are typically in ISO format
-                    expires_at = datetime.fromisoformat(
-                        expires_str.replace("Z", "+00:00")
-                    )
-            except (ValueError, AttributeError) as e:
-                debug_logger.warning("Failed to parse Ubuntu Pro expires date: %s", e)
+        expires_at = _parse_ubuntu_pro_expires(ubuntu_pro_data)
 
         # Parse optional livepatch detail (present only when the livepatch
         # service is enabled on the host).
         livepatch = ubuntu_pro_data.get("livepatch") or {}
-        livepatch_last_check = None
-        if livepatch.get("last_check"):
-            try:
-                livepatch_last_check = datetime.fromisoformat(
-                    str(livepatch["last_check"]).replace("Z", "+00:00")
-                ).replace(tzinfo=None)
-            except (ValueError, AttributeError):
-                livepatch_last_check = None
+        livepatch_last_check = _parse_livepatch_last_check(livepatch)
         livepatch_fixes = livepatch.get("fixes")
         livepatch_fixes_json = json.dumps(livepatch_fixes) if livepatch_fixes else None
 
@@ -669,35 +714,7 @@ async def handle_ubuntu_pro_update(  # NOSONAR
 
         # Process Ubuntu Pro services
         services = ubuntu_pro_data.get("services", [])
-        debug_logger.debug(
-            "Processing %d Ubuntu Pro services for storage in database", len(services)
-        )
-
-        for i, service_data in enumerate(services):
-            service_name = service_data.get("name", "")
-            debug_logger.debug(
-                "Storing service %d/%d: %s (status=%s, available=%s)",
-                i + 1,
-                len(services),
-                service_name,
-                service_data.get("status", "disabled"),
-                service_data.get("available", False),
-            )
-
-            ubuntu_pro_service = UbuntuProService(
-                ubuntu_pro_info_id=ubuntu_pro_info.id,
-                service_name=service_name,
-                status=service_data.get("status", "disabled"),
-                entitled=str(service_data.get("entitled", False)).lower(),
-                created_at=now,
-                updated_at=now,
-            )
-            db.add(ubuntu_pro_service)
-
-        debug_logger.debug(
-            "Completed adding all %d Ubuntu Pro services to database session",
-            len(services),
-        )
+        _add_ubuntu_pro_services(db, ubuntu_pro_info, services, now)
 
         ubuntu_pro_auto_attach.consider(
             db, host, bool(ubuntu_pro_data.get("attached", False))

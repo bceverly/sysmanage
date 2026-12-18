@@ -53,7 +53,7 @@ from backend.api.opentelemetry import eligibility as otel_eligibility
 from backend.api.opentelemetry import grafana_connection as otel_grafana
 from backend.api.opentelemetry import service_control as otel_service
 from backend.api.opentelemetry import status as otel_status
-from backend.api.updates import execution_routes, query_routes, report_routes
+from backend.api.updates import execution_routes, query_routes
 from backend.i18n import language_scope
 
 SOURCE_LOCALES = Path(i18n.__file__).parent / "locales"
@@ -221,9 +221,6 @@ CASES = [
      500, "Failed to get execution log"),
     ("updates.query_routes", [(query_routes, "request_sessionmaker", _boom)],
      query_routes.get_update_summary, 500, "Failed to get update summary"),
-    ("updates.report_routes", [(report_routes, "request_sessionmaker", _boom)],
-     lambda: report_routes.report_updates(HOST, MagicMock()),
-     500, "Failed to store updates"),
     ("user_preferences", [],
      lambda: user_preferences.get_column_preferences("hosts", _broken_db(),
                                                      current_user="a@b.c"),

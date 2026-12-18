@@ -42,16 +42,26 @@ export const doRefreshHostProcesses = async (
     return response.data;
 };
 
+/**
+ * Ask the agent to terminate ``pid``.  ``expectedName`` is the process name
+ * the operator saw, and it is required: the agent refuses a kill without it,
+ * and refuses one whose PID now belongs to a different process (PID reuse).
+ */
 export const doKillHostProcess = async (
     hostId: string,
     pid: number,
-    options: { force?: boolean; expectedName?: string } = {},
+    options: { force?: boolean; expectedName: string },
 ): Promise<SimpleResult> => {
+    const expectedName = (options?.expectedName ?? '').trim();
+    if (!expectedName) {
+        // Never sent: the server and the agent would refuse it anyway.
+        throw new Error('A kill request needs the process name the operator saw');
+    }
     const response = await api.post<SimpleResult>(
         `/api/v1/host/${hostId}/processes/${pid}/kill`,
         {
             force: options.force ?? false,
-            expected_name: options.expectedName ?? null,
+            expected_name: expectedName,
         },
     );
     return response.data;

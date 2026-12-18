@@ -185,3 +185,14 @@ def test_inbound_rejects_missing_bearer(harness):
         json={"policy_id": str(uuid.uuid4()), "policy_type": "x", "name": "y"},
     )
     assert resp.status_code == 401
+
+
+def test_enrollment_status_reports_enrolled(harness):
+    """Regression guard (found 2026-12-17): the route read ``coord.status``,
+    which the site-side singleton does not have (its column is
+    ``enrollment_status``), so an enrolled site answered 500."""
+    resp = harness.get("/api/v1/federation/site/enrollment-status")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["status"] == "enrolled"
+    assert body["coordinator"]["status"] == "enrolled"

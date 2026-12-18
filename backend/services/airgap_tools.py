@@ -44,6 +44,7 @@ import json
 import logging
 import os
 import posixpath
+import re
 import shutil
 import subprocess  # nosec B404
 import time
@@ -75,6 +76,11 @@ UBUNTU_CODENAMES = {
 }
 DEB_ARCHES = ("amd64", "arm64")
 DEBIAN_CODENAMES = {"bookworm": "12", "trixie": "13"}
+# Debian releases whose OpenSSL is older than 3.5: the agent .deb pulls in
+# sysmanage-agent-python there (its private Python with OpenSSL 3.5, for
+# post-quantum key exchange), so their tools set must carry it.  The same
+# releases as the agent Python entry in bundled-components.yaml.
+DEBIAN_NEEDS_AGENT_PYTHON = ("12",)
 RPM_ARCHES = ("x86_64", "aarch64")
 _EL = ("rhel", "rocky", "alma", "almalinux", "centos")
 
@@ -265,6 +271,8 @@ def _debian(version: str) -> List[Dict[str, str]]:
     agent = _github_assets(AGENT_REPO)
     for arch in DEB_ARCHES:
         items += _pick(agent, starts="sysmanage-agent_", ends=f"_{arch}.deb")
+        if major in DEBIAN_NEEDS_AGENT_PYTHON:
+            items += _pick(agent, starts="sysmanage-agent-python_", ends=f"_{arch}.deb")
     return items
 
 
@@ -345,21 +353,36 @@ def _freebsd(version: str) -> List[Dict[str, str]]:
     return items
 
 
+# What a fetched tool may look like before its name and URL go into a root
+# ``curl`` argv and its hash into a ``sha256sum -c`` list: a bare file name
+# (no "/", no leading "-" or "."), an https URL, a SHA-256 in hex.  The
+# indexes are read over TLS from GitHub, Launchpad and COPR, but what they
+# say is still data: anything else is dropped, never fetched (ROADMAP 28.7).
+_SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+~-]*")
+_SAFE_URL = re.compile(r"https://[^\s]+")
+_SAFE_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+def safe_items(items: List[Dict[str, str]]) -> List[Dict[str, str]]:
+    """The items whose name, URL and hash are safe to put in a plan."""
+    kept = []
+    for item in items:
+        if (
+            _SAFE_NAME.fullmatch(str(item.get("name", "")))
+            and _SAFE_URL.fullmatch(str(item.get("url", "")))
+            and _SAFE_SHA256.fullmatch(str(item.get("sha256", "")))
+        ):
+            kept.append(item)
+        else:
+            logger.warning("SysManage tool skipped, unsafe index entry: %r", item)
+    return kept
+
+
 def resolve(distro: str, version: str) -> List[Dict[str, str]]:
     """``[{name, url, sha256}]`` for this target's tools; empty where none
     are served or the sources cannot be read (logged, never raised)."""
-    kind = family(distro)
     try:
-        if kind == "apt" and distro.lower().startswith("debian"):
-            return _debian(str(version))
-        if kind == "apt":
-            return _ubuntu(str(version))
-        if kind == "rpm":
-            return _rpm_family(distro, str(version))
-        if kind == "apk":
-            return _alpine(str(version))
-        if kind == "pkg":
-            return _freebsd(str(version))
+        return safe_items(_resolve(distro, str(version)))
     except Exception as error:  # pylint: disable=broad-exception-caught
         logger.warning(
             "SysManage tools for %s %s could not be resolved: %s",
@@ -367,6 +390,21 @@ def resolve(distro: str, version: str) -> List[Dict[str, str]]:
             version,
             error,
         )
+    return []
+
+
+def _resolve(distro: str, version: str) -> List[Dict[str, str]]:
+    kind = family(distro)
+    if kind == "apt" and distro.lower().startswith("debian"):
+        return _debian(version)
+    if kind == "apt":
+        return _ubuntu(version)
+    if kind == "rpm":
+        return _rpm_family(distro, version)
+    if kind == "apk":
+        return _alpine(version)
+    if kind == "pkg":
+        return _freebsd(version)
     return []
 
 
@@ -383,14 +421,18 @@ def fetch_plan(staging_dir: str, tools: List[Dict[str, Any]]) -> Dict[str, List]
     files, commands = [], []
     for target in tools:
         folder = f"{staging_dir}/{target_dir(target['distro'], target['version'])}"
-        items = target.get("items") or []
+        items = safe_items(target.get("items") or [])
         if not items:
             continue
         commands.append(
+            # Air-gap tools fetch: the folder is the run's staging dir and a target from
+            # the server's own catalog; names/URLs/hashes passed safe_items().
+            # nosemgrep: sysmanage-direct-sudo -- folder: staging dir + catalog target
             _cmd(["sudo", "mkdir", "-p", folder], 60, f"tools folder {folder}")
         )
         for item in items:
             commands.append(_cmd(
+                # nosemgrep: sysmanage-direct-sudo -- name/url/hash checked by safe_items
                 ["sudo", "curl", "-fsSL", "--max-time", "1800", "-o", f"{folder}/{item['name']}", item["url"]],
                 1900, f"fetch {item['name']}",
             ))  # fmt: skip
@@ -403,6 +445,7 @@ def fetch_plan(staging_dir: str, tools: List[Dict[str, Any]]) -> Dict[str, List]
         check = f"{staging_dir.rstrip('/')}.checks/tools-{target['distro']}-{target['version']}.sha256"
         files.append({"path": check, "permissions": "0644", "owner_uid": 0, "owner_gid": 0,
                       "content": "".join(f"{i['sha256']}  {folder}/{i['name']}\n" for i in items)})  # fmt: skip
+        # nosemgrep: sysmanage-direct-sudo -- check list path from staging dir
         commands.append(_cmd(["sudo", "sha256sum", "-c", "--quiet", check], 600,
                              f"check the tools for {target['distro']} {target['version']}"))  # fmt: skip
     return {"files": files, "commands": commands}

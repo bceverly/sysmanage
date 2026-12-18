@@ -288,8 +288,12 @@ async def test_drain_once_marks_failed_on_network_error(engine, fed_db, db_maker
     Session = sessionmaker(bind=fed_db, expire_on_commit=False)
     with Session() as sess:
         entry = sess.query(FederationSyncQueue).first()
-        assert "http error" in (entry.last_error or "")
-        assert "coordinator unreachable" in (entry.last_error or "")
+        # The row stores a fixed msgid; the exception text only goes to the
+        # log, never into the row (CWE-209).
+        assert entry.last_error == (
+            "The coordinator could not be reached; the sync will be retried"
+        )
+        assert "coordinator unreachable" not in (entry.last_error or "")
 
 
 @pytest.mark.asyncio

@@ -137,6 +137,27 @@ def coverage(host: models.Host, policy: Optional[models.BackupPolicy] = None) ->
     return "files_and_list"
 
 
+def _lead_warnings(db: Session, target: models.BackupTarget) -> List[str]:
+    """The warnings shown ahead of a target's storage warnings, in order."""
+    warnings = backup_quota.warnings(db, target)
+    if backup_proxy.proxy_pending(target):
+        # Not a failure: nothing is sent to its hosts until it is set up.
+        warnings = [PROXY_NOT_SET_UP] + warnings
+    if backup_proxy.nfs_retired(target):
+        warnings = [NFS_RETIRED] + warnings
+    return warnings
+
+
+def _signing(target: models.BackupTarget) -> Optional[Dict[str, Any]]:
+    """The snapshot signer's fingerprint and since when, or None."""
+    if target.sign_fingerprint and target.sign_public_key:
+        return {
+            "fingerprint": target.sign_fingerprint,
+            "since": iso(target.signing_enabled_at),
+        }
+    return None
+
+
 def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     storage = jobs.storage_host(db, target)
     ready, reason = jobs.equipped(storage) if storage else (False, "no_storage_host")
@@ -146,12 +167,7 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     audit = storage_audit.summarize(db, target)
     warnings += storage_audit.warnings(audit)
     quota = backup_quota.view(db, target)  # the operator's pool (27.4)
-    warnings = backup_quota.warnings(db, target) + warnings
-    if backup_proxy.proxy_pending(target):
-        # Not a failure: nothing is sent to its hosts until it is set up.
-        warnings = [PROXY_NOT_SET_UP] + warnings
-    if backup_proxy.nfs_retired(target):
-        warnings = [NFS_RETIRED] + warnings
+    warnings = _lead_warnings(db, target) + warnings
     return {
         "id": str(target.id),
         "name": target.name,
@@ -210,14 +226,7 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
             target, jobs.target_storage_abilities(db, target.id)
         ),
         # Snapshot signing (Pro+ 24.6): the signer's fingerprint, or None.
-        "signing": (
-            {
-                "fingerprint": target.sign_fingerprint,
-                "since": iso(target.signing_enabled_at),
-            }
-            if target.sign_fingerprint and target.sign_public_key
-            else None
-        ),
+        "signing": _signing(target),
         # Multi-tenancy (27.4): the operator's pool this target is on, and
         # the tenant's quota there; None for the tenant's own storage.
         "pool_id": str(target.pool_id) if getattr(target, "pool_id", None) else None,

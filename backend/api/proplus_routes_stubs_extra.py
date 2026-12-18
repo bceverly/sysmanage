@@ -417,6 +417,7 @@ def _mount_stub_group_b(app, results: dict) -> int:
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; enrollment token is the auth
         @router.post("/sites/enrollment/{token}/complete")
         def fed_complete_enrollment_stub(  # pylint: disable=unused-argument
             token: str,
@@ -664,18 +665,27 @@ def _mount_stub_group_b(app, results: dict) -> int:
         # ``Depends(get_current_user)`` -- the stub layer just refuses
         # unlicensed access uniformly.
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/rollups/hosts")
         def fed_ingest_host_rollup_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/rollups/compliance")
         def fed_ingest_compliance_rollup_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/rollups/vulnerabilities")
         def fed_ingest_vuln_rollup_stub(  # pylint: disable=unused-argument
             site_id: str,
@@ -683,30 +693,45 @@ def _mount_stub_group_b(app, results: dict) -> int:
             raise refuse_unlicensed("federation_controller_engine")
 
         # Phase 27.1 -- a site's backup status.
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/rollups/backups")
         def fed_ingest_backup_rollup_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/host-directory")
         def fed_ingest_host_directory_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/command-results")
         def fed_ingest_command_results_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/metadata")
         def fed_ingest_site_metadata_stub(  # pylint: disable=unused-argument
             site_id: str,
         ):
             raise refuse_unlicensed("federation_controller_engine")
 
+        # Unlicensed stub that only answers 402; the engine's route that replaces it
+        # authenticates the site by its federation sync token.
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; real route checks the site token
         @router.post("/sites/{site_id}/secret-lease-requests")
         def fed_ingest_secret_lease_request_stub(  # pylint: disable=unused-argument
             site_id: str,

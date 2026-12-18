@@ -118,10 +118,22 @@ const ProcessesPanel: React.FC<ProcessesPanelProps> = ({
         if (!killTarget) return;
         setError(null);
         setInfo(null);
+        // The agent kills only the process the operator saw: it checks the
+        // name against the live PID and refuses a kill without one.
+        const expectedName = (killTarget.process_name || '').trim();
+        if (!expectedName) {
+            setError(t(
+                'processes.killNoName',
+                'This process has no name in the list, so it cannot be terminated safely. Refresh the list and try again.',
+            ));
+            setKillTarget(null);
+            setKillForce(false);
+            return;
+        }
         try {
             const resp = await doKillHostProcess(hostId, killTarget.pid, {
                 force: killForce,
-                expectedName: killTarget.process_name,
+                expectedName,
             });
             setInfo(resp.message || t('processes.killRequested', 'Termination requested. The list will update shortly.'));
         } catch (err) {

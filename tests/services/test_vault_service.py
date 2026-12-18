@@ -426,7 +426,9 @@ class TestConnection:
         svc.vault_config = _vault_config(enabled=False)
         out = svc.test_connection()
         assert out["status"] == "error"
-        assert "enabled" in out["error"].lower() or "not_enabled" in out["error"]
+        # The reason goes to the log; the caller gets a fixed message.
+        assert "enabled" not in out["error"].lower()
+        assert "secrets store" in out["error"]
 
     def test_connection_unexpected_exception_returns_error_status(self):
         svc = _make_service()
@@ -435,4 +437,6 @@ class TestConnection:
         svc.session.get.side_effect = RuntimeError("oops")
         out = svc.test_connection()
         assert out["status"] == "error"
-        assert "oops" in out["error"] or "Unexpected" in out["error"]
+        # The exception text must not leak to the caller.
+        assert "oops" not in out["error"]
+        assert "secrets store" in out["error"]

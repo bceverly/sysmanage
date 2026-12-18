@@ -182,6 +182,8 @@ def test_debian_resolves_restate_and_the_agent_from_the_releases(monkeypatch):
                               "restate-proxy-3.2-debian12-amd64.deb", "restate-3.2-debian13-amd64.deb",
                               "restate-3.2-1.el9.x86_64.rpm"],
                   "sysmanage-agent": ["sysmanage-agent_3.13_amd64.deb", "sysmanage-agent_3.13_arm64.deb",
+                                      "sysmanage-agent-python_3.13_amd64.deb",
+                                      "sysmanage-agent-python_3.13_arm64.deb",
                                       "sysmanage-agent-3.13-1.x86_64.rpm"]})[repo.split("/")[1]]  # fmt: skip
         return {n: {"url": f"https://x/{n}", "sha256": "a" * 64} for n in names}
 
@@ -189,9 +191,16 @@ def test_debian_resolves_restate_and_the_agent_from_the_releases(monkeypatch):
     assert tools.family("debian") == "apt"
     expected = {"restate-3.2-debian12-amd64.deb", "restate-3.2-debian12-arm64.deb",
                 "restate-proxy-3.2-debian12-amd64.deb",
-                "sysmanage-agent_3.13_amd64.deb", "sysmanage-agent_3.13_arm64.deb"}  # fmt: skip
+                "sysmanage-agent_3.13_amd64.deb", "sysmanage-agent_3.13_arm64.deb",
+                # Debian 12's OpenSSL is 3.0: the agent needs its own Python.
+                "sysmanage-agent-python_3.13_amd64.deb",
+                "sysmanage-agent-python_3.13_arm64.deb"}  # fmt: skip
     assert {i["name"] for i in tools.resolve("debian", "12")} == expected
     assert {i["name"] for i in tools.resolve("debian", "bookworm")} == expected
+    # Debian 13 has OpenSSL 3.5: the system Python does, no private one.
+    assert {i["name"] for i in tools.resolve("debian", "13")} == {
+        "restate-3.2-debian13-amd64.deb",
+        "sysmanage-agent_3.13_amd64.deb", "sysmanage-agent_3.13_arm64.deb"}  # fmt: skip
 
 
 def test_a_debian_host_has_its_own_internet_sources_switched_off():

@@ -120,6 +120,7 @@ def _grant_into_tenant(provider, email: str) -> None:
         reg.commit()
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.post("/api/scim/v2/{provider_id}/Users")
 def scim_create_user(provider_id: str, request: Request, payload: dict = Body(...)):
     engine = _engine()
@@ -176,6 +177,7 @@ def scim_create_user(provider_id: str, request: Request, payload: dict = Body(..
         db.close()
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.get("/api/scim/v2/{provider_id}/Users")
 def scim_list_users(provider_id: str, request: Request):
     engine = _engine()
@@ -227,6 +229,7 @@ def _get_user_or_404(db, provider, user_id):
     return user
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.get("/api/scim/v2/{provider_id}/Users/{user_id}", name="scim_get_user")
 def scim_get_user(provider_id: str, user_id: str, request: Request):
     engine = _engine()
@@ -244,6 +247,7 @@ def scim_get_user(provider_id: str, user_id: str, request: Request):
         db.close()
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.put("/api/scim/v2/{provider_id}/Users/{user_id}")
 def scim_replace_user(
     provider_id: str, user_id: str, request: Request, payload: dict = Body(...)
@@ -271,6 +275,7 @@ def scim_replace_user(
         db.close()
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.patch("/api/scim/v2/{provider_id}/Users/{user_id}")
 def scim_patch_user(
     provider_id: str, user_id: str, request: Request, payload: dict = Body(...)
@@ -300,6 +305,7 @@ def scim_patch_user(
         db.close()
 
 
+# nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.delete("/api/scim/v2/{provider_id}/Users/{user_id}")
 def scim_delete_user(provider_id: str, user_id: str, request: Request):
     """Deprovision -- soft-deactivate (preserve the audit trail), 204."""

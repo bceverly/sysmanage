@@ -14,6 +14,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from backend.licensing import validator
+
 
 class TestDecodeBase64Url:
     """Tests for decode_base64url function."""
@@ -632,7 +634,7 @@ class TestValidateLicense:
         result = validate_license("invalid-key")
 
         assert result.valid is False
-        assert "3 parts" in result.error
+        assert result.error == validator.LICENSE_UNREADABLE
 
     def test_validate_license_unsupported_algorithm(self):
         """Test validate_license with unsupported algorithm."""
@@ -653,7 +655,7 @@ class TestValidateLicense:
         result = validate_license(key)
 
         assert result.valid is False
-        assert "Unsupported algorithm" in result.error
+        assert result.error == validator.LICENSE_BAD_ALGORITHM
 
     def test_validate_license_invalid_signature(self):
         """Test validate_license with invalid signature."""
@@ -681,7 +683,7 @@ class TestValidateLicense:
             result = validate_license(key)
 
         assert result.valid is False
-        assert "Invalid license signature" in result.error
+        assert result.error == validator.LICENSE_BAD_SIGNATURE
 
     def test_validate_license_invalid_payload(self):
         """Test validate_license with invalid payload."""
@@ -704,7 +706,7 @@ class TestValidateLicense:
             result = validate_license(key)
 
         assert result.valid is False
-        assert "tier" in result.error
+        assert result.error == validator.LICENSE_BAD_CONTENT
 
     def test_validate_license_expired(self):
         """Test validate_license with expired license."""

@@ -115,27 +115,50 @@ def row_view(db: Session, row: models.BackupGoneRepository, rule: str) -> Dict:
     }
 
 
+def _silent_path(target, policy, host):
+    """Where a silent host's repository lives on its target, if known."""
+    if target is None or not target.storage_path:
+        return None
+    return target.storage_path.rstrip("/") + "/" + jobs.policy_repo_dir(policy, host)
+
+
+def _silent_blocked(db: Session, policy, holds, pending):
+    """Why a silent host's repositories cannot be removed now, or None."""
+    if holds:
+        return "held"
+    if pending:
+        return "busy"
+    if not runs.can_destroy(db, policy.target_id):
+        return "needs_agent"
+    return None
+
+
+def _snapshot_fields(repos, snaps) -> Dict[str, Any]:
+    """The snapshot count, oldest/newest and size of a silent host's repositories."""
+    sizes = [r["bytes"] for r in repos if r["bytes"] is not None]
+    return {
+        "snapshot_count": len(snaps),
+        "oldest_at": snaps[0]["created_at"] if snaps else None,
+        "newest_at": snaps[-1]["created_at"] if snaps else None,
+        "newest_snapshot": snaps[-1]["name"] if snaps else None,
+        "bytes": sum(sizes) if sizes else None,
+    }
+
+
 def silent_view(db: Session, policy, host, rule: str) -> Dict[str, Any]:
     """One silent host: its repositories as one entry."""
     target = jobs.target_of(db, policy)
     repos = gone.repositories(db, policy, host)
     snaps = [s for r in repos for s in r["snapshots"]]
     snaps.sort(key=lambda s: s.get("created_at") or "")
-    path = (
-        target.storage_path.rstrip("/") + "/" + jobs.policy_repo_dir(policy, host)
-        if target is not None and target.storage_path
-        else None
-    )
+    path = _silent_path(target, policy, host)
     offsite = copies.combine(
         cover.coverage(db, policy.target_id, path, snaps), snaps,
         copies.live_peers(db, policy),
     )  # fmt: skip
     holds = gone.active_holds(gone.policy_holds(db, policy))
     pending = _pending_for(db, host.id)
-    blocked = "held" if holds else ("busy" if pending else None)
-    if blocked is None and not runs.can_destroy(db, policy.target_id):
-        blocked = "needs_agent"
-    sizes = [r["bytes"] for r in repos if r["bytes"] is not None]
+    blocked = _silent_blocked(db, policy, holds, pending)
     return {
         "id": str(host.id),
         "kind": "silent",
@@ -153,11 +176,7 @@ def silent_view(db: Session, policy, host, rule: str) -> Dict[str, Any]:
         "protected": None,
         "host_short_id": None,
         "grants": [],
-        "snapshot_count": len(snaps),
-        "oldest_at": snaps[0]["created_at"] if snaps else None,
-        "newest_at": snaps[-1]["created_at"] if snaps else None,
-        "newest_snapshot": snaps[-1]["name"] if snaps else None,
-        "bytes": sum(sizes) if sizes else None,
+        **_snapshot_fields(repos, snaps),
         "last_seen": _iso(host.last_access),
         "since": _iso(host.last_access or policy.created_at),
         "holds": holds,

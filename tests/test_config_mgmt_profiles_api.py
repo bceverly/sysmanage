@@ -393,9 +393,25 @@ class TestAssignments:
                         host_id=str(HOST_ID), tag_id=str(uuid.uuid4())
                     ),
                     session,
-                    user(SecurityRoles.EDIT_SCRIPT),
+                    user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
                 )
         assert err.value.status_code == 400
+        assert session.commits == 0
+
+    @pytest.mark.asyncio
+    async def test_assignment_needs_run_script_not_just_edit_script(self):
+        # An assignment makes the profile run unattended (the assignment
+        # tick), so an editor who may not run scripts cannot create one.
+        session = _Session(ConfigProfile=[profile()])
+        with _with_engine(_Engine()):
+            with pytest.raises(HTTPException) as err:
+                api.create_assignment(
+                    str(PROFILE_ID),
+                    api.AssignmentCreateRequest(host_id=str(HOST_ID)),
+                    session,
+                    user(SecurityRoles.EDIT_SCRIPT),
+                )
+        assert err.value.status_code == 403
         assert session.commits == 0
 
     @pytest.mark.asyncio
@@ -408,7 +424,7 @@ class TestAssignments:
                 str(PROFILE_ID),
                 api.AssignmentCreateRequest(host_id=str(HOST_ID), schedule="   "),
                 session,
-                user(SecurityRoles.EDIT_SCRIPT),
+                user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
             )
         assert out.schedule is None
 
@@ -420,7 +436,7 @@ class TestAssignments:
                 str(PROFILE_ID),
                 api.AssignmentCreateRequest(host_id=str(HOST_ID), schedule="0 3 * * *"),
                 session,
-                user(SecurityRoles.EDIT_SCRIPT),
+                user(SecurityRoles.EDIT_SCRIPT, SecurityRoles.RUN_SCRIPT),
             )
         assert out.host_id == str(HOST_ID)
         assert out.tag_id is None

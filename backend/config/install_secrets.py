@@ -66,7 +66,7 @@ GENERATORS: Dict[str, Callable[[], str]] = {
 # ``  key: "value"   # comment`` -- quoted or bare value, optional comment.
 _LINE = re.compile(
     r"^(?P<indent>\s+)(?P<key>jwt_secret|password_salt|admin_password):\s*"
-    r"(?P<value>\"[^\"]*\"|'[^']*'|[^\s#]+)\s*(?P<comment>#.*)?$"
+    r"(?P<value>\"[^\"]*\"|'[^']*'|[^\s#]+)\s*(?P<comment>#.*)?\Z"
 )
 
 

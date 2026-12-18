@@ -31,6 +31,10 @@ import {
 } from '../../Services/repositoryMirroring';
 import TrackedSnapsExpandRow from './TrackedSnapsExpandRow';
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const mockList = listTrackedSnaps as unknown as ReturnType<typeof vi.fn>;
 const mockTrack = trackSnap as unknown as ReturnType<typeof vi.fn>;
 const mockUntrack = untrackSnap as unknown as ReturnType<typeof vi.fn>;

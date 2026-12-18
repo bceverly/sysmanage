@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 import axiosInstance from './api.js';
+import type { FleetHeld } from './fleetFourEyes';
 
 export interface UpgradeProfile {
   id: string;
@@ -117,7 +118,8 @@ export const upgradeProfilesService = {
     await axiosInstance.delete(`/api/v1/upgrade-profiles/${id}`);
   },
 
-  async trigger(id: string): Promise<TriggerResult> {
+  /** The run, or (four-eyes, at many hosts) that it waits for a second approver. */
+  async trigger(id: string): Promise<TriggerResult | FleetHeld> {
     const r = await axiosInstance.post(`/api/v1/upgrade-profiles/${id}/trigger`);
     return r.data;
   },

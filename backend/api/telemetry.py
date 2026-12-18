@@ -69,6 +69,41 @@ def get_opentelemetry_status():
     return status
 
 
+async def _fetch_prometheus_version(client, prometheus_url):
+    """Return the Prometheus version from its build info, or None."""
+    version = None
+    try:
+        buildinfo_response = await client.get(
+            f"{prometheus_url}/api/v1/status/buildinfo"
+        )
+        if buildinfo_response.status_code == 200:
+            build_data = buildinfo_response.json()
+            if build_data.get("status") == "success":
+                version = build_data.get("data", {}).get("version")
+    except Exception as e:  # pylint: disable=broad-except
+        logger.debug("Could not fetch Prometheus build info: %s", e)
+    return version
+
+
+async def _fetch_prometheus_targets(client, prometheus_url):
+    """Return (targets_count, healthy_targets) from Prometheus, or Nones."""
+    targets_count = None
+    healthy_targets = None
+    try:
+        targets_response = await client.get(f"{prometheus_url}/api/v1/targets")
+        if targets_response.status_code == 200:
+            targets_data = targets_response.json()
+            if targets_data.get("status") == "success":
+                active_targets = targets_data.get("data", {}).get("activeTargets", [])
+                targets_count = len(active_targets)
+                healthy_targets = sum(
+                    1 for target in active_targets if target.get("health") == "up"
+                )
+    except Exception as e:  # pylint: disable=broad-except
+        logger.debug("Could not fetch Prometheus targets: %s", e)
+    return targets_count, healthy_targets
+
+
 @router.get("/prometheus/status", dependencies=[Depends(JWTBearer())])
 async def get_prometheus_status():  # NOSONAR
     """
@@ -83,45 +118,16 @@ async def get_prometheus_status():  # NOSONAR
 
             if status_response.status_code == 200:
                 # Prometheus is running, try to get more info
-                running = True
-                version = None
-                targets_count = None
-                healthy_targets = None
-
                 # Try to get build info
-                try:
-                    buildinfo_response = await client.get(
-                        f"{prometheus_url}/api/v1/status/buildinfo"
-                    )
-                    if buildinfo_response.status_code == 200:
-                        build_data = buildinfo_response.json()
-                        if build_data.get("status") == "success":
-                            version = build_data.get("data", {}).get("version")
-                except Exception as e:  # pylint: disable=broad-except
-                    logger.debug("Could not fetch Prometheus build info: %s", e)
+                version = await _fetch_prometheus_version(client, prometheus_url)
 
                 # Try to get targets info
-                try:
-                    targets_response = await client.get(
-                        f"{prometheus_url}/api/v1/targets"
-                    )
-                    if targets_response.status_code == 200:
-                        targets_data = targets_response.json()
-                        if targets_data.get("status") == "success":
-                            active_targets = targets_data.get("data", {}).get(
-                                "activeTargets", []
-                            )
-                            targets_count = len(active_targets)
-                            healthy_targets = sum(
-                                1
-                                for target in active_targets
-                                if target.get("health") == "up"
-                            )
-                except Exception as e:  # pylint: disable=broad-except
-                    logger.debug("Could not fetch Prometheus targets: %s", e)
+                targets_count, healthy_targets = await _fetch_prometheus_targets(
+                    client, prometheus_url
+                )
 
                 return PrometheusStatus(
-                    running=running,
+                    running=True,
                     version=version,
                     url=prometheus_url,
                     scrape_interval="15s",  # Default from config

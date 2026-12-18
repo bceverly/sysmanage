@@ -24,6 +24,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
 
+from backend.i18n import N_
 from backend.licensing.features import FeatureCode, LicenseTier, ModuleCode
 from backend.licensing.public_key import get_public_key_pem_sync
 from backend.utils.verbosity_logger import get_logger
@@ -62,6 +63,21 @@ class ValidationResult:
     payload: Optional[LicensePayload] = None
     error: Optional[str] = None
     warning: Optional[str] = None
+
+
+# What a failed validation reports in ValidationResult.error: fixed messages
+# (translated where they are shown, backend.i18n.stored_message), never a
+# library's exception text; the detail goes to the log.
+LICENSE_UNREADABLE = N_("This is not a valid license key: it could not be read.")
+LICENSE_BAD_ALGORITHM = N_(
+    "This license key is signed with an algorithm this server does not accept."
+)
+LICENSE_BAD_SIGNATURE = N_("This license key's signature is not valid.")
+LICENSE_BAD_CONTENT = N_("This license key's contents are not valid.")
+LICENSE_EXPIRED = N_("This license has expired beyond its grace period.")
+LICENSE_NOT_CHECKED = N_(
+    "The license key could not be checked. The server log has the details."
+)
 
 
 def decode_base64url(data: str) -> bytes:
@@ -306,19 +322,19 @@ def validate_license(license_key: str, public_key_pem: str = None) -> Validation
 
         # Verify algorithm in header
         if header.get("alg") != "ES512":
-            return ValidationResult(
-                valid=False, error=f"Unsupported algorithm: {header.get('alg')}"
-            )
+            logger.warning("License key uses algorithm %r", header.get("alg"))
+            return ValidationResult(valid=False, error=LICENSE_BAD_ALGORITHM)
 
         # Verify signature
         if not verify_signature(license_key, header, signature, public_key_pem):
-            return ValidationResult(valid=False, error="Invalid license signature")
+            return ValidationResult(valid=False, error=LICENSE_BAD_SIGNATURE)
 
         # Validate payload
         try:
             payload = validate_payload(payload_dict)
         except ValueError as e:
-            return ValidationResult(valid=False, error=str(e))
+            logger.warning("License payload refused: %s", e)
+            return ValidationResult(valid=False, error=LICENSE_BAD_CONTENT)
 
         # Check expiration
         is_valid, warning = check_expiration(payload.expires_at)
@@ -326,7 +342,7 @@ def validate_license(license_key: str, public_key_pem: str = None) -> Validation
             return ValidationResult(
                 valid=False,
                 payload=payload,
-                error="License has expired beyond the grace period",
+                error=LICENSE_EXPIRED,
             )
 
         logger.info(
@@ -340,10 +356,10 @@ def validate_license(license_key: str, public_key_pem: str = None) -> Validation
 
     except ValueError as e:
         logger.warning("License validation failed: %s", e)
-        return ValidationResult(valid=False, error=str(e))
+        return ValidationResult(valid=False, error=LICENSE_UNREADABLE)
     except Exception as e:
         logger.exception("Unexpected error during license validation: %s", e)
-        return ValidationResult(valid=False, error=f"Validation error: {e}")
+        return ValidationResult(valid=False, error=LICENSE_NOT_CHECKED)
 
 
 def has_feature(payload: LicensePayload, feature: FeatureCode) -> bool:

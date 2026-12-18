@@ -758,6 +758,8 @@ def _advance_staging_complete_to_building_iso(db, run, engine) -> None:
         plan["commands"].insert(
             0,
             {
+                # Air-gap ISO build plan step: mkdir of a constant directory.
+                # nosemgrep: sysmanage-direct-sudo -- fixed argv, constant directory
                 "argv": ["sudo", "mkdir", "-p", "/var/lib/sysmanage/airgap-iso"],
                 "description": "ensure ISO output dir exists",
             },

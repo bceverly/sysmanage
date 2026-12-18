@@ -31,6 +31,16 @@ logger = logging.getLogger(__name__)
 _MIRROR_NOT_FOUND = N_("Mirror not found")
 _PLATFORM_CONFIG_NOT_FOUND = N_("Platform config not found")
 
+# What the sync tick stores in last_sync_error: fixed messages, translated
+# when the mirror is read (stored_message); the detail goes to the log.
+_SYNC_AUTO_DISABLED = N_(
+    "Disabled after repeated sync failures. Fix the cause, then enable the mirror again."
+)
+_SYNC_UNSUPPORTED = N_("This mirror's package manager is not supported.")
+_SYNC_NOT_SENT = N_(
+    "The sync could not be sent to the mirror host. The server log has the details."
+)
+
 # A mirror that fails this many syncs in a row is auto-disabled by the
 # tick so it stops re-dispatching every cron cycle -- a mirror too large
 # to sync without OOMing its host would otherwise fail forever.  The
@@ -190,11 +200,12 @@ def _tick_mirrors_one_db(session, engine, automation, now):
             # the root cause and re-enable it to resume syncing.
             row.enabled = False
             row.last_sync_status = "DISABLED"
-            row.last_sync_error = (
-                f"Auto-disabled after {row.consecutive_sync_failures} consecutive "
-                "sync failures; re-enable once the cause is addressed (check host "
-                "resources / prior last_sync_error)."
+            logger.warning(
+                "Mirror %s disabled after %s consecutive sync failures",
+                row.name,
+                row.consecutive_sync_failures,
             )
+            row.last_sync_error = _SYNC_AUTO_DISABLED
             row.last_sync_message_id = None
             row.next_sync_at = None
             disabled.append({"mirror_id": str(row.id), "name": row.name})
@@ -210,9 +221,12 @@ def _tick_mirrors_one_db(session, engine, automation, now):
             }.get(row.package_manager)
             if builder is None:
                 row.last_sync_status = "FAILURE"
-                row.last_sync_error = (
-                    f"unsupported package_manager: {row.package_manager}"
+                logger.warning(
+                    "Mirror %s: unsupported package_manager %r",
+                    row.name,
+                    row.package_manager,
                 )
+                row.last_sync_error = _SYNC_UNSUPPORTED
                 continue
             plan = builder(config, settings.mirror_root_path)
             msg_id = _dispatch_plan(
@@ -235,6 +249,6 @@ def _tick_mirrors_one_db(session, engine, automation, now):
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Mirror tick failed for %s: %s", row.name, exc)
             row.last_sync_status = "FAILURE"
-            row.last_sync_error = str(exc)
+            row.last_sync_error = _SYNC_NOT_SENT
     session.commit()
     return fired, disabled

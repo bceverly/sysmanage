@@ -97,6 +97,8 @@ WINDOW_GATED_COMMANDS = frozenset(
         "update_agent",
         "update_child_agent",
         "deploy_files",
+        # trusts the CA certificates a deploy_files just wrote (secrets engine)
+        "refresh_ca_trust",
         "apply_deployment_plan",
         # The swap file ClamAV's memory floor needs (av_swap), and its removal.
         "ensure_swap",

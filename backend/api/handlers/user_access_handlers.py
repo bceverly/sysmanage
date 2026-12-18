@@ -83,111 +83,54 @@ SYSTEM_USERNAMES = {
 }
 
 
+def _is_system_sid(security_id_value: str) -> bool:
+    """Windows system account classification by SID pattern."""
+    if not security_id_value.startswith("S-1-5-"):
+        return False
+    try:
+        # Check RID (last part of SID) - system accounts typically have RIDs < 1000
+        rid = int(security_id_value.split("-")[-1])
+        return rid < 1000
+    except (ValueError, IndexError):
+        # Malformed SID -- fall back to username-based heuristic below.
+        return False
+
+
+def _classify_account_uid(username, uid):
+    """Split a reported uid into ``(uid_value, security_id_value, is_system_user)``.
+
+    Handles both integer UIDs (Unix) and string SIDs (Windows).
+    """
+    if uid is None or uid == "":
+        return None, None, False
+    try:
+        # Try to convert to integer (Unix UID)
+        uid_int = int(uid)
+        debug_logger.info("DEBUG: User %s - Unix UID: %s", username, uid_int)
+
+        # macOS: UIDs < 500 are typically system users
+        # Linux: UIDs < 1000 are typically system users
+        return uid_int, None, uid_int < 500
+
+    except (ValueError, TypeError):
+        # This is a Windows SID (string)
+        security_id_value = str(uid)
+        debug_logger.info(
+            "DEBUG: User %s - Windows SID: %s", username, security_id_value
+        )
+        return None, security_id_value, _is_system_sid(security_id_value)
+
+
 def _create_user_account_with_security_id(connection, account, now):  # NOSONAR
     """Create a UserAccount with proper Windows SID handling."""
     uid = account.get("uid", 0)
     username = account.get("username", "")
-
-    # Initialize values
-    is_system_user = False
-    uid_value = None
-    security_id_value = None
     shell_value = account.get("shell")
 
-    if uid is not None and uid != "":
-        # Handle both integer UIDs (Unix) and string SIDs (Windows)
-        try:
-            # Try to convert to integer (Unix UID)
-            uid_int = int(uid)
-            uid_value = uid_int
-            debug_logger.info("DEBUG: User %s - Unix UID: %s", username, uid_int)
-
-            # macOS: UIDs < 500 are typically system users
-            # Linux: UIDs < 1000 are typically system users
-            if uid_int < 500:
-                is_system_user = True
-
-        except (ValueError, TypeError):
-            # This is a Windows SID (string)
-            security_id_value = str(uid)
-            debug_logger.info(
-                "DEBUG: User %s - Windows SID: %s", username, security_id_value
-            )
-
-            # Windows system account classification by SID pattern
-            if security_id_value.startswith("S-1-5-"):
-                try:
-                    # Check RID (last part of SID) - system accounts typically have RIDs < 1000
-                    rid = int(security_id_value.split("-")[-1])
-                    if rid < 1000:
-                        is_system_user = True
-                except (ValueError, IndexError):
-                    # Malformed SID -- fall back to username-based heuristic below.
-                    is_system_user = is_system_user or False
+    uid_value, security_id_value, is_system_user = _classify_account_uid(username, uid)
 
     # Also check for common system usernames
-    system_usernames = {
-        "root",
-        "daemon",
-        "bin",
-        "sys",
-        "sync",
-        "games",
-        "man",
-        "lp",
-        "mail",
-        "news",
-        "uucp",
-        "proxy",
-        "www-data",
-        "backup",
-        "list",
-        "irc",
-        "gnats",
-        "nobody",
-        "systemd-network",
-        "systemd-resolve",
-        "syslog",
-        "messagebus",
-        "uuidd",
-        "dnsmasq",
-        "landscape",
-        "pollinate",
-        "sshd",
-        "chrony",
-        # Windows system accounts
-        "system",
-        "local service",
-        "network service",
-        "administrator",
-        # macOS system accounts (starting with _)
-        "_www",
-        "_taskgated",
-        "_networkd",
-        "_installassistant",
-        "_lp",
-        "_postfix",
-        "_scsd",
-        "_ces",
-        "_mcxalr",
-        "_appleevents",
-        "_geod",
-        "_devdocs",
-        "_sandbox",
-        "_mdnsresponder",
-        "_ard",
-        "_eppc",
-        "_cvs",
-        "_svn",
-        "_mysql",
-        "_pgsql",
-        "_krb_krbtgt",
-        "_krb_kadmin",
-        "_krb_changepw",
-        "_devicemgr",
-        "_spotlight",
-    }
-    if username.lower() in system_usernames:
+    if username.lower() in SYSTEM_USERNAMES:
         is_system_user = True
 
     return UserAccount(

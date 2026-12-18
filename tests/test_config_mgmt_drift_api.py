@@ -83,9 +83,13 @@ class _Session:
     def __init__(self, **by_name):
         self._by_name = by_name
         self.commits = 0
+        self.added = []
 
     def query(self, entity):
         return _Query(self._by_name.get(entity.__name__, []))
+
+    def add(self, row):
+        self.added.append(row)
 
     def commit(self):
         self.commits += 1
@@ -266,6 +270,23 @@ class TestRemediation:
         assert params["check_mode"] is False
         assert params["profile_id"] == str(PROFILE)
         assert out.queued is True
+
+    @pytest.mark.asyncio
+    async def test_remediation_is_audited(self):
+        # 28.2: remediation runs a profile as root and wrote no audit entry.
+        from backend.persistence.models import AuditLog
+
+        session = _Session(Host=[host()], ConfigProfile=[profile()])
+        with _queue_patch({}):
+            api.remediate_drift(
+                api.RemediateRequest(host_id=str(HOST), profile_id=str(PROFILE)),
+                session,
+                user(SecurityRoles.RUN_SCRIPT),
+            )
+        audits = [row for row in session.added if isinstance(row, AuditLog)]
+        assert len(audits) == 1
+        assert audits[0].action_type == "EXECUTE"
+        assert audits[0].entity_id == str(HOST)
 
     @pytest.mark.asyncio
     async def test_the_queue_row_carries_the_envelope_id_so_results_correlate(self):

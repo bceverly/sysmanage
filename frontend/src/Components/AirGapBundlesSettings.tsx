@@ -33,6 +33,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import axiosInstance from '../Services/api';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { copyToClipboard } from '../utils/clipboard';
 import { formatUTCTimestamp } from '../utils/dateUtils';
 
@@ -122,6 +124,8 @@ const formatBytes = (n: number | null): string => {
 
 const AirGapBundlesSettings: React.FC = () => {
   const { t } = useTranslation();
+  // Building, downloading and deleting need Manage Air-Gap Collection.
+  const canManage = usePermission(SecurityRoles.MANAGE_AIRGAP_COLLECTION);
 
   const [bundles, setBundles] = useState<Bundle[]>([]);
   const [loading, setLoading] = useState(true);
@@ -337,18 +341,20 @@ const AirGapBundlesSettings: React.FC = () => {
       sortable: false,
       renderCell: (p: GridRenderCellParams<Bundle>) => (
         <Stack direction="row" spacing={0.5}>
-          {p.row.status === 'ready' && (
+          {canManage && p.row.status === 'ready' && (
             <Tooltip title={t('airgapBundles.download', 'Download ISO')}>
               <IconButton size="small" onClick={() => handleDownload(p.row)}>
                 <DownloadIcon fontSize="small" />
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip title={t('airgapBundles.delete', 'Delete')}>
-            <IconButton size="small" onClick={() => handleDelete(p.row)}>
-              <DeleteIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {canManage && (
+            <Tooltip title={t('airgapBundles.delete', 'Delete')}>
+              <IconButton size="small" onClick={() => handleDelete(p.row)}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
         </Stack>
       ),
     },
@@ -600,57 +606,59 @@ const AirGapBundlesSettings: React.FC = () => {
           <Stack spacing={2}>
             {renderDockerBanner()}
             {renderResourceBanner()}
-            <Stack direction="row" spacing={2}>
-              <Button
-                variant="contained"
-                startIcon={
-                  building === 'server' ? (
-                    <CircularProgress size={16} />
-                  ) : (
-                    <BuildIcon />
-                  )
-                }
-                disabled={building !== null || !dockerReady || !resourcesReady}
-                onClick={() => handleBuild('server')}
-              >
-                {t('airgapBundles.buildServer', 'Build Server Bundle')}
-              </Button>
-              <Button
-                variant="contained"
-                color="secondary"
-                startIcon={
-                  building === 'agent' ? (
-                    <CircularProgress size={16} />
-                  ) : (
-                    <BuildIcon />
-                  )
-                }
-                disabled={building !== null || !dockerReady || !resourcesReady}
-                onClick={() => handleBuild('agent')}
-              >
-                {t('airgapBundles.buildAgent', 'Build Agent Bundle')}
-              </Button>
-              {/* Pro+ overlay bundle.  Doesn't need Docker -- just
-                  copies the build host's modules + license artifacts.
-                  The whole tab is already Pro+-gated, so reaching
-                  this button at all means the build host has the
-                  artifacts to package up. */}
-              <Button
-                variant="contained"
-                color="success"
-                startIcon={
-                  building === 'proplus' ? (
-                    <CircularProgress size={16} />
-                  ) : (
-                    <BuildIcon />
-                  )
-                }
-                disabled={building !== null}
-                onClick={() => handleBuild('proplus')}
-              >
-                {t('airgapBundles.buildProplus', 'Build Pro+ Bundle')}
-              </Button>
-            </Stack>
+            {canManage && (
+              <Stack direction="row" spacing={2}>
+                <Button
+                  variant="contained"
+                  startIcon={
+                    building === 'server' ? (
+                      <CircularProgress size={16} />
+                    ) : (
+                      <BuildIcon />
+                    )
+                  }
+                  disabled={building !== null || !dockerReady || !resourcesReady}
+                  onClick={() => handleBuild('server')}
+                >
+                  {t('airgapBundles.buildServer', 'Build Server Bundle')}
+                </Button>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  startIcon={
+                    building === 'agent' ? (
+                      <CircularProgress size={16} />
+                    ) : (
+                      <BuildIcon />
+                    )
+                  }
+                  disabled={building !== null || !dockerReady || !resourcesReady}
+                  onClick={() => handleBuild('agent')}
+                >
+                  {t('airgapBundles.buildAgent', 'Build Agent Bundle')}
+                </Button>
+                {/* Pro+ overlay bundle.  Doesn't need Docker -- just
+                    copies the build host's modules + license artifacts.
+                    The whole tab is already Pro+-gated, so reaching
+                    this button at all means the build host has the
+                    artifacts to package up. */}
+                <Button
+                  variant="contained"
+                  color="success"
+                  startIcon={
+                    building === 'proplus' ? (
+                      <CircularProgress size={16} />
+                    ) : (
+                      <BuildIcon />
+                    )
+                  }
+                  disabled={building !== null}
+                  onClick={() => handleBuild('proplus')}
+                >
+                  {t('airgapBundles.buildProplus', 'Build Pro+ Bundle')}
+                </Button>
+              </Stack>
+            )}
 
             {errorRows.length > 0 && (
               <Alert severity="error">

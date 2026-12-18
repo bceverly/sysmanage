@@ -185,20 +185,21 @@ class PasswordPolicy:
 
         # Username validation
         if username and not self.policy.get("allow_username_in_password", True):
-            username_parts = [username.lower()]
-            if "@" in username:
-                username_parts.append(username.split("@")[0].lower())
-
-            password_lower = password.lower()
-            for part in username_parts:
-                if len(part) >= 3 and part in password_lower:
-                    errors.append(
-                        "Password cannot contain your username or email address"
-                    )
-                    break
+            if _contains_username(password, username):
+                errors.append("Password cannot contain your username or email address")
 
         return len(errors) == 0, errors
 
 
 # Global instance
 password_policy = PasswordPolicy()
+
+
+def _contains_username(password: str, username: str) -> bool:
+    """Whether the password contains the username or its email local part."""
+    username_parts = [username.lower()]
+    if "@" in username:
+        username_parts.append(username.split("@")[0].lower())
+
+    password_lower = password.lower()
+    return any(len(part) >= 3 and part in password_lower for part in username_parts)

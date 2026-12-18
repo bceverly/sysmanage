@@ -23,6 +23,7 @@ from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
+from backend.websocket.messages import CommandType, create_command_message
 from backend.websocket.queue_manager import (
     Priority,
     QueueDirection,
@@ -41,8 +42,97 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def _require_run_script_user(current_user):
+    """Load the user and require the RUN_SCRIPT role."""
+    # Check if user has permission to run scripts
+    # Users are server-global: never look one up on a tenant session.
+    auth_user = load_user_on_main(current_user)
+
+    if not auth_user.has_role(SecurityRoles.RUN_SCRIPT):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: RUN_SCRIPT role required"),
+        )
+    return auth_user
+
+
+def _load_runnable_host(db_session, execution_request: ScriptExecutionRequest):
+    """Verify host exists, is active, and accepts a one-off script."""
+    host = (
+        db_session.query(models.Host)
+        .filter(models.Host.id == execution_request.host_id)
+        .first()
+    )
+
+    if not host:
+        raise HTTPException(status_code=404, detail=_("Host not found"))
+
+    if not host.active:
+        raise HTTPException(status_code=400, detail=_("Host is not active"))
+
+    # The host's agent runs only approved scripts, and a one-off run
+    # has no approval: its agent would refuse it anyway.
+    if getattr(host, "script_approval_required", False):
+        raise HTTPException(
+            status_code=400,
+            detail=_(
+                "This host requires approval for scripts; run it from a "
+                "saved script with approval."
+            ),
+        )
+    return host
+
+
+def _validate_script_source(execution_request: ScriptExecutionRequest) -> None:
+    """Require a saved script, or ad-hoc content with a shell type."""
+    # The model's validators skip fields left out entirely, so a body
+    # naming neither a saved script nor content reached the database
+    # and failed there as a 500 (edition route walk, 2026-11-14).
+    if execution_request.saved_script_id:
+        return
+    if not (execution_request.script_content or "").strip():
+        raise HTTPException(
+            status_code=422,
+            detail=_("Either saved_script_id or script_content must be provided"),
+        )
+    if not execution_request.shell_type:
+        raise HTTPException(
+            status_code=422,
+            detail=_("shell_type is required for ad-hoc scripts"),
+        )
+
+
+def _resolve_script(db_session, execution_request: ScriptExecutionRequest):
+    """Return (content, shell_type, name), from the saved script if one is named."""
+    script_content = execution_request.script_content
+    shell_type = execution_request.shell_type
+    script_name = execution_request.script_name
+
+    # If using saved script, fetch its details
+    if not execution_request.saved_script_id:
+        return script_content, shell_type, script_name
+
+    saved_script = (
+        db_session.query(models.SavedScript)
+        .filter(models.SavedScript.id == execution_request.saved_script_id)
+        .first()
+    )
+
+    if not saved_script:
+        raise HTTPException(status_code=404, detail=_("Saved script not found"))
+
+    if not saved_script.is_active:
+        raise HTTPException(status_code=400, detail=_("Script is not active"))
+
+    # Use saved script's run_as_user if not overridden
+    if not execution_request.run_as_user:
+        execution_request.run_as_user = saved_script.run_as_user
+
+    return saved_script.content, saved_script.shell_type, saved_script.name
+
+
 @router.post("/execute", response_model=ScriptExecutionResponse)
-def execute_script(  # NOSONAR
+def execute_script(
     execution_request: ScriptExecutionRequest,
     current_user=Depends(get_current_user),
 ):
@@ -50,94 +140,16 @@ def execute_script(  # NOSONAR
     session_factory = request_sessionmaker()
     try:
         with session_factory() as db_session:
-            # Check if user has permission to run scripts
-            # Users are server-global: never look one up on a tenant session.
-            auth_user = load_user_on_main(current_user)
-
-            if not auth_user.has_role(SecurityRoles.RUN_SCRIPT):
-                raise HTTPException(
-                    status_code=403,
-                    detail=_("Permission denied: RUN_SCRIPT role required"),
-                )
-
-            # Verify host exists and is active
-            host = (
-                db_session.query(models.Host)
-                .filter(models.Host.id == execution_request.host_id)
-                .first()
-            )
-
-            if not host:
-                raise HTTPException(status_code=404, detail=_("Host not found"))
-
-            if not host.active:
-                raise HTTPException(status_code=400, detail=_("Host is not active"))
-
-            # The host's agent runs only approved scripts, and a one-off run
-            # has no approval: its agent would refuse it anyway.
-            if getattr(host, "script_approval_required", False):
-                raise HTTPException(
-                    status_code=400,
-                    detail=_(
-                        "This host requires approval for scripts; run it from a "
-                        "saved script with approval."
-                    ),
-                )
-
-            # The model's validators skip fields left out entirely, so a body
-            # naming neither a saved script nor content reached the database
-            # and failed there as a 500 (edition route walk, 2026-11-14).
-            if (
-                not execution_request.saved_script_id
-                and not (execution_request.script_content or "").strip()
-            ):
-                raise HTTPException(
-                    status_code=422,
-                    detail=_(
-                        "Either saved_script_id or script_content must be provided"
-                    ),
-                )
-            if (
-                not execution_request.saved_script_id
-                and not execution_request.shell_type
-            ):
-                raise HTTPException(
-                    status_code=422,
-                    detail=_("shell_type is required for ad-hoc scripts"),
-                )
+            auth_user = _require_run_script_user(current_user)
+            host = _load_runnable_host(db_session, execution_request)
+            _validate_script_source(execution_request)
 
             # Prepare script execution data
             execution_id = str(uuid.uuid4())
             execution_uuid = str(uuid.uuid4())  # Separate UUID for agent tracking
-            script_content = execution_request.script_content
-            shell_type = execution_request.shell_type
-            script_name = execution_request.script_name
-
-            # If using saved script, fetch its details
-            if execution_request.saved_script_id:
-                saved_script = (
-                    db_session.query(models.SavedScript)
-                    .filter(models.SavedScript.id == execution_request.saved_script_id)
-                    .first()
-                )
-
-                if not saved_script:
-                    raise HTTPException(
-                        status_code=404, detail=_("Saved script not found")
-                    )
-
-                if not saved_script.is_active:
-                    raise HTTPException(
-                        status_code=400, detail=_("Script is not active")
-                    )
-
-                script_content = saved_script.content
-                shell_type = saved_script.shell_type
-                script_name = saved_script.name
-
-                # Use saved script's run_as_user if not overridden
-                if not execution_request.run_as_user:
-                    execution_request.run_as_user = saved_script.run_as_user
+            script_content, shell_type, script_name = _resolve_script(
+                db_session, execution_request
+            )
 
             # Create execution log entry
             now = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -159,15 +171,22 @@ def execute_script(  # NOSONAR
             db_session.add(execution_log)
             # Don't commit yet - queue the message in the same transaction
 
-            # Queue script execution command for outbound delivery to agent
-            command_data = {
-                "execution_id": execution_id,
-                "execution_uuid": execution_uuid,  # Send the tracking UUID to agent
-                "script_content": script_content,
-                "shell_type": shell_type,
-                "run_as_user": execution_request.run_as_user,
-                "script_name": script_name or AD_HOC_SCRIPT,
-            }
+            # Queue script execution command for outbound delivery to agent:
+            # a full command envelope (message_type "command", command_type
+            # "execute_script", the fields under "parameters").  The bare dict
+            # this used to queue had no message_type, so the agent dropped
+            # it as unknown (ROADMAP 28.2).
+            command_data = create_command_message(
+                CommandType.EXECUTE_SCRIPT,
+                {
+                    "execution_id": execution_id,
+                    "execution_uuid": execution_uuid,  # tracking UUID
+                    "script_content": script_content,
+                    "shell_type": shell_type,
+                    "run_as_user": execution_request.run_as_user,
+                    "script_name": script_name or AD_HOC_SCRIPT,
+                },
+            )
 
             # Queue the message for delivery to the agent
             logger.info(

@@ -23,12 +23,14 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config
 from backend.i18n import _
 from backend.licensing.features import FeatureCode, ModuleCode
 from backend.licensing.license_service import license_service
 from backend.licensing.module_loader import module_loader
+from backend.security.roles import SecurityRoles
 from backend.services import enrollment_service
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -107,7 +109,12 @@ def _expires_at(expires_in_days: Optional[int]) -> Optional[datetime]:
     )
 
 
-@router.post("/provisioning/bundle", response_model=ProvisioningBundleResponse)
+@router.post(
+    "/provisioning/bundle",
+    response_model=ProvisioningBundleResponse,
+    # It mints an enrollment token, like a registration key (28.5).
+    dependencies=[role_required(SecurityRoles.APPROVE_HOST_REGISTRATION)],
+)
 def create_provisioning_bundle(
     body: ProvisioningBundleRequest,
     current_user=Depends(get_current_user),

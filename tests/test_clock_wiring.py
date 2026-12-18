@@ -93,6 +93,8 @@ def test_a_resync_result_is_routed_to_its_row():
 
     db = MagicMock()
     db.get.return_value = None  # no stored Pro+ correlation for this command
+    # No outbound row names another host for this command (28.5).
+    db.query.return_value.filter.return_value.first.return_value = None
     with patch("backend.services.clock_resync.record_result") as record:
         out = asyncio.run(
             message_handlers.handle_command_result(

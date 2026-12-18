@@ -27,6 +27,7 @@ import { useParams } from 'react-router';
 import DriftTimelineLink from '../Backups/DriftTimelineLink';
 import HostAutoUpdatesCard from '../AutoUpdates/HostAutoUpdatesCard';
 import { hasPermission, SecurityRoles } from '../../Services/permissions';
+import { usePermission } from '../../Services/usePermission';
 import { InstallationHistoryItem } from './hostDetailTypes';
 import {
     formatDateTime,
@@ -54,6 +55,8 @@ const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
     React.useEffect(() => {
         void hasPermission(SecurityRoles.APPLY_SOFTWARE_UPDATE).then(setCanManage).catch(() => setCanManage(false));
     }, []);
+    // Deleting an installation record: Add Package (the server checks).
+    const canDeleteRecord = usePermission(SecurityRoles.ADD_PACKAGE);
     return (
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12 }}>
@@ -131,6 +134,7 @@ const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
                                                                 >
                                                                     <VisibilityIcon />
                                                                 </IconButton>
+                                                                {canDeleteRecord && (
                                                                 <IconButton
                                                                     size="small"
                                                                     onClick={() => handleDeleteInstallation(installation)}
@@ -139,6 +143,7 @@ const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
                                                                 >
                                                                     <DeleteIcon />
                                                                 </IconButton>
+                                                                )}
                                                             </TableCell>
                                                         </TableRow>
                                                     ))}

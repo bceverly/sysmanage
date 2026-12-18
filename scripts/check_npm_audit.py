@@ -118,18 +118,22 @@ def advisories(report: dict) -> Dict[str, Tuple[str, str, str]]:
     found: Dict[str, Tuple[str, str, str]] = {}
     for name, vuln in (report.get("vulnerabilities") or {}).items():
         for via in vuln.get("via") or []:
-            if not isinstance(via, dict):
-                continue  # a package name: its own entry carries the advisory
-            severity = str(via.get("severity") or "").lower()
-            if severity not in GATING:
-                continue
-            match = GHSA_RE.search(str(via.get("url") or ""))
-            vid = _norm(match.group(0)) if match else f"npm-{via.get('source')}"
-            found.setdefault(
-                vid,
-                (severity, str(via.get("name") or name), str(via.get("title") or "")),
-            )
+            advisory = _gating_advisory(name, via)
+            if advisory:
+                found.setdefault(advisory[0], advisory[1])
     return found
+
+
+def _gating_advisory(name: str, via) -> Optional[Tuple[str, Tuple[str, str, str]]]:
+    """``(id, (severity, package, title))`` for one ``via`` entry, or None."""
+    if not isinstance(via, dict):
+        return None  # a package name: its own entry carries the advisory
+    severity = str(via.get("severity") or "").lower()
+    if severity not in GATING:
+        return None
+    match = GHSA_RE.search(str(via.get("url") or ""))
+    vid = _norm(match.group(0)) if match else f"npm-{via.get('source')}"
+    return vid, (severity, str(via.get("name") or name), str(via.get("title") or ""))
 
 
 def run_npm_audit(directory: Path) -> Optional[dict]:

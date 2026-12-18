@@ -43,6 +43,7 @@ from sqlalchemy.orm import Session
 from backend.persistence.models.custom_metric import (
     SAMPLE_STATUS_ERROR,
     SAMPLE_STATUS_OK,
+    SAMPLE_STATUSES,
     CustomMetric,
     CustomMetricSample,
 )
@@ -70,6 +71,88 @@ def _parse_collected_at(raw: Any) -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _samples_from_message(message_data: Dict[str, Any]) -> list:
+    """Return the samples list from the message (top level or ``data``)."""
+    samples = message_data.get("samples")
+    if not isinstance(samples, list):
+        samples = message_data.get("data", {}).get("samples")
+    if not isinstance(samples, list):
+        samples = []
+    return samples
+
+
+def _known_metric_ids(db: Session, samples: list) -> set:
+    """Return the sample metric_ids that are CustomMetrics in this tenant DB."""
+    raw_ids = {
+        s.get("metric_id")
+        for s in samples
+        if isinstance(s, dict) and s.get("metric_id")
+    }
+    # ``metric_id`` arrives as a string; ``CustomMetric.id`` is a GUID
+    # (UUID on the Python side).  Compare via string form so set membership
+    # is not defeated by str-vs-UUID identity.
+    known_ids = set()
+    if raw_ids:
+        known_ids = {
+            str(row.id)
+            for row in db.query(CustomMetric.id)
+            .filter(CustomMetric.id.in_(raw_ids))
+            .all()
+        }
+    return known_ids
+
+
+def _numeric_or_none(value) -> bool:
+    """A sample's value: a number (never a bool), or None."""
+    return value is None or (
+        isinstance(value, (int, float)) and not isinstance(value, bool)
+    )
+
+
+def _sample_rows(samples: list, known_ids: set, host_id):
+    """Build sample rows for known metrics; returns ``(rows, skipped_unknown)``."""
+    rows = []
+    skipped_unknown = 0
+    for sample in samples:
+        if not isinstance(sample, dict):
+            skipped_unknown += 1
+            continue
+        metric_id = sample.get("metric_id")
+        if metric_id is None or str(metric_id) not in known_ids:
+            # Unknown metric_id (deleted metric, wrong tenant, etc.) -- skip.
+            logger.debug(
+                "custom_metric_samples: skipping unknown metric_id for host %s",
+                host_id,
+            )
+            skipped_unknown += 1
+            continue
+
+        status = sample.get("status") or SAMPLE_STATUS_OK
+        value = sample.get("value")
+        # 28.5: a known status and a number, or the sample is not stored.
+        if status not in SAMPLE_STATUSES or (
+            status != SAMPLE_STATUS_ERROR and not _numeric_or_none(value)
+        ):
+            skipped_unknown += 1
+            continue
+        # An errored sample never stores a value, regardless of what was sent.
+        if status == SAMPLE_STATUS_ERROR:
+            value = None
+        error_detail = sample.get("error_detail")
+
+        rows.append(
+            CustomMetricSample(
+                custom_metric_id=metric_id,
+                host_id=host_id,
+                value=value,
+                status=status,
+                error_detail=str(error_detail)[:2000] if error_detail else None,
+                collected_at=_parse_collected_at(sample.get("collected_at")),
+            )
+        )
+    return rows, skipped_unknown
+
+
 async def handle_custom_metric_samples(  # NOSONAR
     db: Session, connection: Any, message_data: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -94,11 +177,7 @@ async def handle_custom_metric_samples(  # NOSONAR
             "data": {},
         }
 
-    samples = message_data.get("samples")
-    if not isinstance(samples, list):
-        samples = message_data.get("data", {}).get("samples")
-    if not isinstance(samples, list):
-        samples = []
+    samples = _samples_from_message(message_data)
 
     received = len(samples)
     if received == 0:
@@ -110,56 +189,8 @@ async def handle_custom_metric_samples(  # NOSONAR
 
     try:
         # Resolve which metric_ids are valid CustomMetrics in this tenant DB.
-        raw_ids = {
-            s.get("metric_id")
-            for s in samples
-            if isinstance(s, dict) and s.get("metric_id")
-        }
-        # ``metric_id`` arrives as a string; ``CustomMetric.id`` is a GUID
-        # (UUID on the Python side).  Compare via string form so set membership
-        # is not defeated by str-vs-UUID identity.
-        known_ids = set()
-        if raw_ids:
-            known_ids = {
-                str(row.id)
-                for row in db.query(CustomMetric.id)
-                .filter(CustomMetric.id.in_(raw_ids))
-                .all()
-            }
-
-        rows = []
-        skipped_unknown = 0
-        for sample in samples:
-            if not isinstance(sample, dict):
-                skipped_unknown += 1
-                continue
-            metric_id = sample.get("metric_id")
-            if metric_id is None or str(metric_id) not in known_ids:
-                # Unknown metric_id (deleted metric, wrong tenant, etc.) -- skip.
-                logger.debug(
-                    "custom_metric_samples: skipping unknown metric_id for host %s",
-                    host_id,
-                )
-                skipped_unknown += 1
-                continue
-
-            status = sample.get("status") or SAMPLE_STATUS_OK
-            # An errored sample never stores a value, regardless of what was sent.
-            if status == SAMPLE_STATUS_ERROR:
-                value = None
-            else:
-                value = sample.get("value")
-
-            rows.append(
-                CustomMetricSample(
-                    custom_metric_id=metric_id,
-                    host_id=host_id,
-                    value=value,
-                    status=status,
-                    error_detail=sample.get("error_detail"),
-                    collected_at=_parse_collected_at(sample.get("collected_at")),
-                )
-            )
+        known_ids = _known_metric_ids(db, samples)
+        rows, skipped_unknown = _sample_rows(samples, known_ids, host_id)
 
         stored = len(rows)
         if stored == 0:

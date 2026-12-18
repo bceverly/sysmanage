@@ -54,33 +54,45 @@ def _allowlisted(source_lines, lineno) -> bool:
     return False
 
 
+def _destructive_sql(arg) -> bool:
+    """True for a string literal holding destructive raw SQL."""
+    return (
+        isinstance(arg, ast.Constant)
+        and isinstance(arg.value, str)
+        and bool(_DESTRUCTIVE_SQL.search(arg.value))
+    )
+
+
+def _call_findings(node: ast.Call):
+    """What is destructive about one call, before the allowlist is consulted."""
+    func_node = node.func
+    # op.<destructive>(...) or op.alter_column(..., new_column_name=...)
+    if not isinstance(func_node, ast.Attribute):
+        return []
+    attr = func_node.attr
+    if attr in _DESTRUCTIVE_OPS:
+        return [f"op.{attr}(...)"]
+    if attr == "alter_column":
+        return [
+            "op.alter_column(rename)"
+            for kw in node.keywords
+            if kw.arg == "new_column_name"
+        ]
+    if attr == "execute":
+        return [
+            "op.execute(destructive SQL)" for arg in node.args if _destructive_sql(arg)
+        ]
+    return []
+
+
 def _scan_upgrade(func: ast.FunctionDef, source_lines, path):
     findings = []
     for node in ast.walk(func):
         if not isinstance(node, ast.Call):
             continue
-        func_node = node.func
-        # op.<destructive>(...) or op.alter_column(..., new_column_name=...)
-        if isinstance(func_node, ast.Attribute):
-            attr = func_node.attr
-            if attr in _DESTRUCTIVE_OPS:
-                if not _allowlisted(source_lines, node.lineno):
-                    findings.append((node.lineno, f"op.{attr}(...)"))
-            elif attr == "alter_column":
-                for kw in node.keywords:
-                    if kw.arg == "new_column_name" and not _allowlisted(
-                        source_lines, node.lineno
-                    ):
-                        findings.append((node.lineno, "op.alter_column(rename)"))
-            elif attr == "execute":
-                for arg in node.args:
-                    if (
-                        isinstance(arg, ast.Constant)
-                        and isinstance(arg.value, str)
-                        and _DESTRUCTIVE_SQL.search(arg.value)
-                        and not _allowlisted(source_lines, node.lineno)
-                    ):
-                        findings.append((node.lineno, "op.execute(destructive SQL)"))
+        found = _call_findings(node)
+        if found and not _allowlisted(source_lines, node.lineno):
+            findings.extend((node.lineno, what) for what in found)
     return findings
 
 

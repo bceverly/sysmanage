@@ -38,6 +38,8 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { useModuleLicensed } from '../hooks/useModuleLicensed';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { languageHeaders } from '../utils/locale';
 
 interface NotAppliedEntry {
@@ -79,6 +81,8 @@ const AirgapComplianceBucketsCard: React.FC<Props> = ({ hostId }) => {
   // the endpoint 402s without it.  Gated on server role too (below), but the
   // module check keeps a repository-role server without the license from probing.
   const airgapLicensed = useModuleLicensed('airgap_repository_engine');
+  // The buckets read needs View Air-Gap; without it there is nothing to show.
+  const canView = usePermission(SecurityRoles.VIEW_AIRGAP);
   const [data, setData] = useState<BucketsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -92,7 +96,7 @@ const AirgapComplianceBucketsCard: React.FC<Props> = ({ hostId }) => {
   }, []);
 
   useEffect(() => {
-    if (serverRole !== 'repository' || !hostId || !airgapLicensed) {
+    if (serverRole !== 'repository' || !hostId || !airgapLicensed || !canView) {
       setLoading(false);
       return;
     }
@@ -118,9 +122,9 @@ const AirgapComplianceBucketsCard: React.FC<Props> = ({ hostId }) => {
     return () => {
       cancelled = true;
     };
-  }, [serverRole, hostId, airgapLicensed]);
+  }, [serverRole, hostId, airgapLicensed, canView]);
 
-  if (serverRole !== 'repository' || !airgapLicensed) {
+  if (serverRole !== 'repository' || !airgapLicensed || !canView) {
     return null;
   }
 

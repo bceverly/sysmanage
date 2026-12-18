@@ -14,6 +14,47 @@ from fastapi import HTTPException
 from backend.api import lifecycle_actions as mod
 from backend.api.lifecycle_actions import ReleaseUpgradeRequest, upgrade_host_release
 from backend.persistence import models
+from backend.security.roles import SecurityRoles
+
+
+def _user(*roles):
+    granted = set(roles)
+    return types.SimpleNamespace(has_role=lambda role: role in granted)
+
+
+@pytest.fixture(autouse=True)
+def _role_holder():
+    """Every test acts as a user holding the role an upgrade needs."""
+    with patch.object(
+        mod,
+        "load_user_on_main",
+        return_value=_user(SecurityRoles.APPLY_HOST_OS_UPGRADE),
+    ) as loaded:
+        yield loaded
+
+
+@pytest.mark.asyncio
+async def test_a_user_without_the_role_is_refused(db_session, _role_holder):
+    """ROADMAP 28.1: any login could start a release upgrade (and a reboot)."""
+    host_id = _seed_host(db_session)
+    _role_holder.return_value = _user(SecurityRoles.APPLY_SOFTWARE_UPDATE)
+    with patch.object(
+        mod.license_service, "has_feature", return_value=True
+    ), patch.object(mod.license_service, "has_module", return_value=True), patch.object(
+        mod.queue_ops, "enqueue_message"
+    ) as enqueue:
+        with pytest.raises(HTTPException) as exc:
+            upgrade_host_release(
+                str(host_id),
+                ReleaseUpgradeRequest(to_version="24.04"),
+                tenant_db=db_session,
+                shared_db=db_session,
+                current_user="operator@example.com",
+            )
+    assert exc.value.status_code == 403
+    assert "APPLY_HOST_OS_UPGRADE" in exc.value.detail
+    enqueue.assert_not_called()
+    _role_holder.assert_called_with("operator@example.com")
 
 
 def _seed_host(db):

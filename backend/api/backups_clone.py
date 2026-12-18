@@ -49,6 +49,9 @@ class CloneBody(BaseModel):
     fresh_capture: bool = False
     # The copy keeps the network its installer gave it, not the snapshot's.
     keep_network: bool = True
+    # A snapshot that is not signed is cloned only when the operator says so,
+    # as a restore asks (28.2 review).
+    acknowledge_unsigned: bool = False
 
 
 def _messages() -> Dict[str, str]:
@@ -74,6 +77,7 @@ def _messages() -> Dict[str, str]:
                           "taken before the host's key became a post-quantum one"),
         "no_hypervisor": _("That host cannot take a KVM virtual machine now"),
         "name_taken": _("A host or virtual machine of that name already exists"),
+        "unsigned": _("This snapshot is not signed; confirm to clone it anyway"),
     }  # fmt: skip
 
 
@@ -159,6 +163,7 @@ def clone_host(
     )
     try:
         _policy, _target, _storage, hypervisor = clones.check(db, host, payload)
+        clones.refuse_unsigned(db, host, payload)
     except clones.CloneRefused as refused:
         raise _refuse(refused) from refused
     held = four_eyes.hold_request(

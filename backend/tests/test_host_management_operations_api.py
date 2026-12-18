@@ -242,55 +242,6 @@ class TestHostDataUpdates:
     """Test cases for host data update operations."""
 
     @pytest.mark.asyncio
-    async def test_update_host_hardware_success(self, mock_config, mock_host):
-        """Test updating host hardware information successfully."""
-        from backend.api.host_data_updates import update_host_hardware
-
-        hardware_data = {
-            "cpu_vendor": "AMD",
-            "cpu_model": "Ryzen 9",
-            "cpu_cores": 16,
-            "cpu_threads": 32,
-            "cpu_frequency_mhz": 4000,
-            "memory_total_mb": 65536,
-        }
-
-        mock_session = MagicMock()
-        mock_session.query.return_value.filter.return_value.first.return_value = (
-            mock_host
-        )
-
-        with patch(
-            "backend.api.host_data_updates.request_sessionmaker"
-        ) as mock_sessionmaker:
-            mock_sessionmaker.return_value = create_mock_session_context(mock_session)
-
-            result = update_host_hardware(str(mock_host.id), hardware_data)
-
-            assert result["result"] is True
-            mock_session.commit.assert_called()
-
-    @pytest.mark.asyncio
-    async def test_update_host_hardware_not_found(self, mock_config):
-        """Test updating hardware for non-existent host."""
-        from backend.api.host_data_updates import update_host_hardware
-
-        hardware_data = {"cpu_vendor": "Intel"}
-
-        mock_session = MagicMock()
-        mock_session.query.return_value.filter.return_value.first.return_value = None
-
-        with patch(
-            "backend.api.host_data_updates.request_sessionmaker"
-        ) as mock_sessionmaker:
-            mock_sessionmaker.return_value = create_mock_session_context(mock_session)
-
-            with pytest.raises(HTTPException) as exc_info:
-                update_host_hardware(str(uuid.uuid4()), hardware_data)
-
-            assert exc_info.value.status_code == 404
-
-    @pytest.mark.asyncio
     async def test_request_hardware_update_success(self, mock_config, mock_host):
         """Test requesting hardware update successfully."""
         from backend.api.host_data_updates import request_hardware_update

@@ -34,7 +34,7 @@ def _host(db_session, required):
 
 
 def _execute(engine, host_id):
-    user = SimpleNamespace(has_role=lambda _role: True)
+    user = SimpleNamespace(has_role=lambda _role: True, id=1)
     request = ScriptExecutionRequest(
         host_id=host_id, script_content="id", shell_type="bash"
     )
@@ -84,3 +84,25 @@ def test_system_info_carries_the_setting_into_the_host_update():
         {}, SimpleNamespace(), SimpleNamespace(approval_status="pending"), "Linux"
     )
     assert "script_approval_required" not in values
+
+
+def test_a_one_off_run_is_queued_as_a_command_envelope(engine, db_session):
+    """The agent dispatches on message_type "command" and command_type: the
+    bare parameter dict once queued here had neither and was dropped as an
+    unknown message (ROADMAP 28.2)."""
+    host_id = _host(db_session, False)
+    queued = {}
+
+    def enqueue(**kwargs):
+        queued.update(kwargs)
+        return "q-1"
+
+    with patch.object(
+        routes_executions.server_queue_manager, "enqueue_message", side_effect=enqueue
+    ), patch.object(routes_executions.AuditService, "log"):
+        _execute(engine, host_id)
+    data = queued["message_data"]
+    assert data["message_type"] == "command"
+    assert data["data"]["command_type"] == "execute_script"
+    assert data["data"]["parameters"]["script_content"] == "id"
+    assert data["data"]["parameters"]["execution_uuid"]

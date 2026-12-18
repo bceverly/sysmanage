@@ -50,7 +50,10 @@ class ProcessResponse(BaseModel):
 
 
 class KillProcessRequest(BaseModel):
-    """Optional kill parameters."""
+    """Kill parameters.  ``expected_name`` is the process name the operator
+    saw and is required (ROADMAP 28.2): the agent refuses a kill whose PID
+    now belongs to another process, and one without a name.  Optional in
+    the model only so a missing name gets the translated 400 below."""
 
     force: bool = False  # SIGKILL instead of SIGTERM
     expected_name: Optional[str] = None  # guard against PID reuse
@@ -167,17 +170,24 @@ def kill_host_process(
             status_code=403,
             detail=_("Permission denied: Kill Host Process role required"),
         )
-
+    # The host first: another tenant's host is a 404 before any body check.
     host = _get_active_host(db, host_id)
+    expected_name = (request.expected_name or "").strip()
+    if not expected_name:
+        raise HTTPException(
+            status_code=400,
+            detail=_(
+                "The process name is required to terminate a process. "
+                "Refresh the process list and try again."
+            ),
+        )
     if not host.is_agent_privileged:
         raise HTTPException(
             status_code=400,
             detail=_("Agent must be running in privileged mode to terminate processes"),
         )
 
-    parameters = {"pid": pid, "force": request.force}
-    if request.expected_name:
-        parameters["expected_name"] = request.expected_name
+    parameters = {"pid": pid, "force": request.force, "expected_name": expected_name}
 
     command_message = create_command_message(
         command_type="kill_process", parameters=parameters

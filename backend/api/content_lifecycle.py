@@ -11,10 +11,6 @@ mirror-hosting agents; the Enterprise ``content_lifecycle_engine`` supplies the
 plan-builders (materialize / serve / repoint).  When that engine isn't loaded
 EVERY endpoint returns a clean HTTP 402 (never a 500) so the frontend can render
 a license-upgrade prompt.
-
-Slice 0 exposes read-only stubs (list environments / content views) -- enough to
-prove the gate and drive the plugin shell.  CRUD, publish, and promotion arrive
-in later slices.
 """
 
 import logging
@@ -26,9 +22,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from backend.api import content_lifecycle_roles as clm_roles
 from backend.api.content_lifecycle_images import append_image_materialize
 from backend.api.content_lifecycle_snaps import append_snap_materialize
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
@@ -46,12 +43,20 @@ from backend.persistence.models.content_lifecycle import (
     MAX_KEEP_VERSIONS,
 )
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 
 # Filter types whose resolution needs the advisory catalog (advisory_engine).
 _ADVISORY_FILTER_TYPES = (FILTER_ADVISORY_CUTOFF, FILTER_SECURITY_ONLY)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def _require_role(current_user, role: SecurityRoles, denied: str) -> None:
+    """403 unless ``current_user`` holds ``role``: the routes that run a plan
+    on a host checked no role (ROADMAP 28.1)."""
+    if not current_user.has_role(role):
+        raise HTTPException(status_code=403, detail=denied)
 
 
 def _check_clm_module():
@@ -68,7 +73,10 @@ def _check_clm_module():
     return engine
 
 
-@router.get("/content-lifecycle/environments", dependencies=[Depends(JWTBearer())])
+@router.get(
+    "/content-lifecycle/environments",
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
+)
 def list_environments(db: Session = Depends(get_shared_db)):
     """List the lifecycle environments along the ordered path."""
     _check_clm_module()
@@ -80,7 +88,10 @@ def list_environments(db: Session = Depends(get_shared_db)):
     return [r.to_dict() for r in rows]
 
 
-@router.get("/content-lifecycle/content-views", dependencies=[Depends(JWTBearer())])
+@router.get(
+    "/content-lifecycle/content-views",
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
+)
 def list_content_views(db: Session = Depends(get_shared_db)):
     """List the content views (with a lightweight version summary each)."""
     _check_clm_module()
@@ -135,7 +146,10 @@ def _get_env_or_404(db: Session, env_id: str):
     return env
 
 
-@router.post("/content-lifecycle/environments", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/content-lifecycle/environments",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
+)
 def create_environment(body: EnvironmentCreate, db: Session = Depends(get_shared_db)):
     """Create an environment (appended to the path; the very first one becomes
     the Library -- the publish target / path root)."""
@@ -160,7 +174,8 @@ def create_environment(body: EnvironmentCreate, db: Session = Depends(get_shared
 
 
 @router.put(
-    "/content-lifecycle/environments/{env_id}", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/environments/{env_id}",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def update_environment(
     env_id: str, body: EnvironmentUpdate, db: Session = Depends(get_shared_db)
@@ -190,7 +205,8 @@ def update_environment(
 
 
 @router.delete(
-    "/content-lifecycle/environments/{env_id}", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/environments/{env_id}",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def delete_environment(env_id: str, db: Session = Depends(get_shared_db)):
     """Delete an environment. The Library (path root) cannot be deleted."""
@@ -207,7 +223,8 @@ def delete_environment(env_id: str, db: Session = Depends(get_shared_db)):
 
 
 @router.post(
-    "/content-lifecycle/environments/reorder", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/environments/reorder",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def reorder_environments(
     body: EnvironmentReorder, db: Session = Depends(get_shared_db)
@@ -434,7 +451,10 @@ def _cv_detail_dict(cv) -> dict:
     return data
 
 
-@router.post("/content-lifecycle/content-views", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/content-lifecycle/content-views",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
+)
 def create_content_view(body: ContentViewCreate, db: Session = Depends(get_shared_db)):
     """Create a content view (a named selection of repository mirrors)."""
     _check_clm_module()
@@ -466,7 +486,8 @@ def create_content_view(body: ContentViewCreate, db: Session = Depends(get_share
 
 
 @router.get(
-    "/content-lifecycle/content-views/{cv_id}", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/content-views/{cv_id}",
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def get_content_view(cv_id: str, db: Session = Depends(get_shared_db)):
     """Content-view detail: membership + published-version history."""
@@ -475,7 +496,8 @@ def get_content_view(cv_id: str, db: Session = Depends(get_shared_db)):
 
 
 @router.put(
-    "/content-lifecycle/content-views/{cv_id}", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/content-views/{cv_id}",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def update_content_view(
     cv_id: str, body: ContentViewUpdate, db: Session = Depends(get_shared_db)
@@ -519,7 +541,8 @@ def update_content_view(
 
 
 @router.delete(
-    "/content-lifecycle/content-views/{cv_id}", dependencies=[Depends(JWTBearer())]
+    "/content-lifecycle/content-views/{cv_id}",
+    dependencies=[Depends(JWTBearer()), clm_roles.MANAGE],
 )
 def delete_content_view(cv_id: str, db: Session = Depends(get_shared_db)):
     """Delete a content view (cascades to its members, filters, and versions)."""
@@ -917,6 +940,7 @@ def publish_content_view(
     cv_id: str,
     shared_db: Session = Depends(get_shared_db),
     tenant_db: Session = Depends(get_tenant_db),
+    current_user=Depends(require_authenticated_user),
 ):
     """Publish an immutable version of a content view (async materialize job).
 
@@ -924,6 +948,11 @@ def publish_content_view(
     it to ``published`` / ``failed`` when the mirror host finishes the plan.
     Composite CVs compose their components' newest published versions (Slice 6).
     """
+    _require_role(
+        current_user,
+        SecurityRoles.APPLY_SOFTWARE_UPDATE,
+        _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
+    )
     engine = _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
     next_version = 1 + max((v.version for v in cv.versions), default=0)
@@ -957,7 +986,7 @@ def publish_content_view(
 
 @router.get(
     "/content-lifecycle/content-views/{cv_id}/versions",
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), clm_roles.VIEW],
 )
 def list_content_view_versions(cv_id: str, db: Session = Depends(get_shared_db)):
     """List a content view's versions, newest first (drives the version history

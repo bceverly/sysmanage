@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.api.child_host_utils import load_user_on_main
 from backend.api.engine_errors import engine_errors
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
@@ -31,6 +32,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -93,6 +95,13 @@ def _agent_method(host) -> str | None:
     return answer["method"] if answer.get("source") == "agent" else None
 
 
+def _require_role(current_user: str, role: SecurityRoles, denied: str) -> None:
+    """Refuse a caller without ``role`` (users and roles live on the main
+    engine, never in a tenant database)."""
+    if not load_user_on_main(current_user).has_role(role):
+        raise HTTPException(status_code=403, detail=denied)
+
+
 @router.post("/lifecycle/host/{host_id}/upgrade")
 def upgrade_host_release(
     host_id: str,
@@ -109,6 +118,13 @@ def upgrade_host_release(
     maintenance-window gating (14.2), and ``scheduled_at`` deferral all apply
     unchanged.
     """
+    # A release upgrade rewrites the whole OS and reboots: a login alone is
+    # not enough (ROADMAP 28.1: this route checked no role).
+    _require_role(
+        current_user,
+        SecurityRoles.APPLY_HOST_OS_UPGRADE,
+        _("Permission denied: APPLY_HOST_OS_UPGRADE role required"),
+    )
     _require_lifecycle_license()
     engine = _lifecycle_engine()
 

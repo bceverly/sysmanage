@@ -61,6 +61,33 @@ async def test_get_current_tenant_verifies_grant(db_session, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_get_current_tenant_verifies_grant_for_email_principal(
+    db_session, monkeypatch
+):
+    """A real login token carries the login id (an email), not the registry
+    UUID.  It used to go straight into the UUID grant query, which PostgreSQL
+    rejected (HTTP 500 creating an API key, 2026-12-17)."""
+    monkeypatch.setattr(
+        "backend.auth.auth_bearer.config.is_multitenancy_enabled", lambda: True
+    )
+    user, tenant = _seed_user_with_grant(db_session)
+    token = sign_jwt(user.email, tenant_id=str(tenant.id))
+    assert await get_current_tenant(token) == str(tenant.id)
+
+
+@pytest.mark.asyncio
+async def test_get_current_tenant_rejects_unknown_email(db_session, monkeypatch):
+    monkeypatch.setattr(
+        "backend.auth.auth_bearer.config.is_multitenancy_enabled", lambda: True
+    )
+    _, tenant = _seed_user_with_grant(db_session)
+    token = sign_jwt("nobody@example.com", tenant_id=str(tenant.id))
+    with pytest.raises(HTTPException) as exc:
+        await get_current_tenant(token)
+    assert exc.value.status_code == 403
+
+
+@pytest.mark.asyncio
 async def test_get_current_tenant_rejects_without_grant(db_session, monkeypatch):
     monkeypatch.setattr(
         "backend.auth.auth_bearer.config.is_multitenancy_enabled", lambda: True

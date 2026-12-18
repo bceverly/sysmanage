@@ -65,6 +65,9 @@ def _current_not_presented(host, request: Request) -> bool:
     return agent_mtls.verdict_for(presented, host) != agent_mtls.VALID
 
 
+# Agent route: the connection token (_authenticated_host_id) and the host's
+# own token (_verify_host) authenticate it; no user login exists here.
+# nosemgrep: sysmanage-route-without-auth -- agent tokens checked in the handler
 @router.post("/agent/certificate")
 def agent_certificate(
     request: Request,
@@ -126,6 +129,7 @@ def agent_certificate(
     )
 
 
+# nosemgrep: sysmanage-route-without-auth -- public signed TLS identity statement
 @router.get("/agent/server-identity")
 def agent_server_identity() -> JSONResponse:
     """This server's signed statement of the TLS keys it serves."""

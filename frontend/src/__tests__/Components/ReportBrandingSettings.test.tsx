@@ -25,6 +25,10 @@ vi.mock("../../Services/reportBranding", () => ({
 import { reportBrandingService } from "../../Services/reportBranding";
 import ReportBrandingSettings from "../../Components/ReportBrandingSettings";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const BRANDING = {
   company_name: "Acme",
   header_text: "Confidential",
@@ -191,4 +195,17 @@ describe("ReportBrandingSettings", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Remove Logo" }));
     expect(await screen.findByText("Failed to remove logo")).toBeInTheDocument();
   });
+});
+
+test("without Manage Report Templates the branding cannot be saved", async () => {
+  role.held = false;
+  try {
+    render(<ReportBrandingSettings />);
+    await waitFor(() =>
+      expect(screen.getByLabelText(/^Company Name/)).toHaveValue("Acme"),
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  } finally {
+    role.held = true;
+  }
 });

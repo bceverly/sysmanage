@@ -24,6 +24,10 @@ import { agentCertificatesService } from "../../Services/agentCertificates";
 import type { AgentCertificateSettings } from "../../Services/agentCertificates";
 import AgentCertificatesCard from "../../Components/AgentCertificatesCard";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const SETTINGS: AgentCertificateSettings = {
   mode: "optional",
   modes: ["off", "optional", "enforced"],

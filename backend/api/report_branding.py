@@ -24,7 +24,9 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
+from backend.security.roles import SecurityRoles
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.models.report_branding import SINGLETON_BRANDING_ID
@@ -85,7 +87,10 @@ def get_branding(db: Session = Depends(get_tenant_db)):
     return BrandingResponse(**row.to_dict())
 
 
-@router.put("", response_model=BrandingResponse)
+_MANAGE = [role_required(SecurityRoles.MANAGE_REPORT_TEMPLATES)]  # 28.5
+
+
+@router.put("", response_model=BrandingResponse, dependencies=_MANAGE)
 def update_branding(
     request: BrandingUpdateRequest,
     db: Session = Depends(get_tenant_db),
@@ -121,7 +126,7 @@ def update_branding(
     return BrandingResponse(**row.to_dict())
 
 
-@router.post("/logo", response_model=BrandingResponse)
+@router.post("/logo", response_model=BrandingResponse, dependencies=_MANAGE)
 def upload_logo(
     file: UploadFile = File(...),
     db: Session = Depends(get_tenant_db),
@@ -189,7 +194,7 @@ def get_logo(db: Session = Depends(get_tenant_db)):
     )
 
 
-@router.delete("/logo", response_model=BrandingResponse)
+@router.delete("/logo", response_model=BrandingResponse, dependencies=_MANAGE)
 def delete_logo(
     db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),

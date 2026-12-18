@@ -28,6 +28,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import agent_capability_service as capabilities
 from backend.services import backup_equip as equip
 from backend.services import backup_reach as reach
+from backend.services import fleet_four_eyes
 from backend.services.audit_service import EntityType
 
 router = APIRouter(dependencies=[Depends(JWTBearer())])
@@ -132,6 +133,17 @@ def bulk_backup_equip(
     """Equip for backup on many hosts: each one that can is started; the rest
     come back with why (the same codes as one host's refusal)."""
     _require(current_user, SecurityRoles.MANAGE_BACKUPS)
+    # More hosts than the four-eyes threshold wait for a second approver.
+    held = fleet_four_eyes.hold(
+        db,
+        current_user,
+        kind=fleet_four_eyes.BACKUP_EQUIP,
+        host_ids=body.host_ids,
+        request=body.model_dump(),
+        name=None,
+    )
+    if held is not None:
+        return held
     started, skipped = 0, []
     for host_id in dict.fromkeys(body.host_ids):
         try:
@@ -157,6 +169,17 @@ def bulk_backup_equip(
         )
     db.commit()
     return {"requested": len(body.host_ids), "started": started, "skipped": skipped}
+
+
+fleet_four_eyes.register(
+    fleet_four_eyes.BACKUP_EQUIP,
+    role=SecurityRoles.MANAGE_BACKUPS,
+    denied=lambda: _("Permission denied: %s role required")
+    % SecurityRoles.MANAGE_BACKUPS.value,
+    perform=lambda db, user, request: bulk_backup_equip(
+        BulkEquipBody(**request), db, user
+    ),
+)
 
 
 @router.post("/host/{host_id}/backup-reach")

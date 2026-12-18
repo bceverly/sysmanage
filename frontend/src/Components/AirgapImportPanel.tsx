@@ -34,6 +34,8 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { useTranslation } from 'react-i18next';
 
 import axiosInstance from '../Services/api';
+import { SecurityRoles } from '../Services/permissions';
+import { usePermission } from '../Services/usePermission';
 import { formatUTCTimestamp } from '../utils/dateUtils';
 import { appLocale } from '../utils/locale';
 
@@ -80,6 +82,7 @@ const fmtBytes = (n: number | null | undefined): string => {
 
 const AirgapImportPanel: React.FC<Props> = ({ onComplete }) => {
   const { t } = useTranslation();
+  const canImport = usePermission(SecurityRoles.MANAGE_AIRGAP_REPOSITORY);
   const [status, setStatus] = useState<DeviceStatus | null>(null);
   const [scanning, setScanning] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -203,8 +206,7 @@ const AirgapImportPanel: React.FC<Props> = ({ onComplete }) => {
       case 'catalog_failed':
         return t(
           'airgapImport.notice.catalogFailed',
-          'The security catalog could not be loaded: {{error}}',
-          { error: p.error ?? '' },
+          'The security catalog could not be loaded. The server log has the details.',
         );
       default:
         return notice.code;
@@ -268,15 +270,17 @@ const AirgapImportPanel: React.FC<Props> = ({ onComplete }) => {
             >
               {t('airgapImport.rescan', 'Rescan')}
             </Button>
-            <Button
-              size="small"
-              variant="contained"
-              startIcon={importing ? <CircularProgress size={16} /> : <FileDownloadIcon />}
-              onClick={doImport}
-              disabled={!status?.ready || importing || inFlight}
-            >
-              {t('airgapImport.import', 'Import ISO')}
-            </Button>
+            {canImport && (
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={importing ? <CircularProgress size={16} /> : <FileDownloadIcon />}
+                onClick={doImport}
+                disabled={!status?.ready || importing || inFlight}
+              >
+                {t('airgapImport.import', 'Import ISO')}
+              </Button>
+            )}
           </Box>
         )}
 

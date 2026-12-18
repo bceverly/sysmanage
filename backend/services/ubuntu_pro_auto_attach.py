@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
+from backend.services.dispatch_audit import audit_sent
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -63,5 +64,17 @@ def consider(db: Session, host, attached: bool) -> bool:
         db=db,
     )
     host.ubuntu_pro_auto_attach_at = _now()
+    # 28.2: no operator acts here, so this entry (user None, the server) is
+    # the only record that the server attached the host.  The key is never
+    # audited.  Committed with the caller's report handling.
+    audit_sent(
+        db,
+        None,
+        f"Queued automatic Ubuntu Pro attach on host {host.fqdn}",
+        entity_id=str(host.id),
+        entity_name=host.fqdn,
+        details={"automatic": True},
+        commit=False,
+    )
     logger.info("Ubuntu Pro auto-attach queued for host %s", host.id)
     return True

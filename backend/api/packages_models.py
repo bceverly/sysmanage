@@ -92,11 +92,3 @@ class InstallationHistoryResponse(BaseModel):
 
     installations: List[InstallationHistoryItem]
     total_count: int
-
-
-class InstallationCompletionRequest(BaseModel):
-    """Request from agent when installation completes."""
-
-    request_id: str
-    success: bool
-    result_log: str

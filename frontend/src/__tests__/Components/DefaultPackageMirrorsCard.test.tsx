@@ -35,6 +35,10 @@ import {
 import { useModuleLicensed } from "../../hooks/useModuleLicensed";
 import DefaultPackageMirrorsCard from "../../Components/DefaultPackageMirrorsCard";
 
+// The role this page needs (28.5): held unless a test says otherwise.
+const role = vi.hoisted(() => ({ held: true }));
+vi.mock('../../Services/usePermission', () => ({ usePermission: () => role.held }));
+
 const mockList = vi.mocked(listDefaultMirrorAssignments);
 const mockSet = vi.mocked(setDefaultMirrorAssignment);
 const mockLicensed = vi.mocked(useModuleLicensed);

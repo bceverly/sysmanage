@@ -20,12 +20,14 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import N_, _
 from backend.licensing.feature_gate import refuse_unlicensed
 from backend.licensing.module_loader import module_loader
 from backend.persistence.db import get_db
 from backend.persistence.models.secret import Secret
+from backend.security.roles import SecurityRoles
 from backend.services.vault_service import VaultError, VaultService
 
 from .models import SecretCreate, SecretResponse, SecretUpdate, SecretWithContent
@@ -135,7 +137,11 @@ def get_secret_content(
     return result
 
 
-@router.post("", response_model=SecretResponse, dependencies=[Depends(JWTBearer())])
+@router.post(
+    "",
+    response_model=SecretResponse,
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.ADD_SECRET)],
+)
 def create_secret(
     secret_data: SecretCreate,
     db: Session = Depends(get_db),
@@ -181,7 +187,7 @@ def create_secret(
 @router.put(
     "/{secret_id}",
     response_model=SecretResponse,
-    dependencies=[Depends(JWTBearer())],
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.EDIT_SECRET)],
 )
 def update_secret(
     secret_id: str,
@@ -239,7 +245,10 @@ def update_secret(
     return secret.to_dict()
 
 
-@router.delete("/{secret_id}", dependencies=[Depends(JWTBearer())])
+@router.delete(
+    "/{secret_id}",
+    dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.DELETE_SECRET)],
+)
 def delete_secret(
     secret_id: str,
     db: Session = Depends(get_db),
@@ -267,7 +276,9 @@ def delete_secret(
     return {"message": _("Secret deleted successfully")}
 
 
-@router.delete("", dependencies=[Depends(JWTBearer())])
+@router.delete(
+    "", dependencies=[Depends(JWTBearer()), role_required(SecurityRoles.DELETE_SECRET)]
+)
 def delete_multiple_secrets(
     secret_ids: List[str],
     db: Session = Depends(get_db),
