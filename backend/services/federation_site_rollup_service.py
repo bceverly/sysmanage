@@ -128,7 +128,11 @@ def collect_compliance_rollups(session: Session) -> List[Dict[str, Any]]:
         in_scope = bucket["compliant"] + bucket["noncompliant"]
         rollups.append(
             {
-                "baseline": names.get(profile_id) or str(profile_id) or "default",
+                # The coordinator's baseline column holds 64 characters; a
+                # longer profile name was refused there on every tick.
+                "baseline": (names.get(profile_id) or str(profile_id) or "default")[
+                    :64
+                ],
                 "score_percent": (
                     round(sum(scores) / len(scores), 1) if scores else None
                 ),

@@ -264,6 +264,15 @@ def two_tenants(engine, monkeypatch):
             eng.dispose()
 
 
+@pytest.fixture(autouse=True)
+def _sessions_are_live(monkeypatch):
+    """Not a session test (28.5 liveness is tests/test_sessions_28_5.py):
+    the tokens here name users and tenants this test does not register."""
+    monkeypatch.setattr(
+        "backend.auth.session_state.session_is_live", lambda payload: True
+    )
+
+
 def _client():
     return TestClient(app, raise_server_exceptions=False)
 

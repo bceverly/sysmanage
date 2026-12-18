@@ -36,6 +36,8 @@
     "modeOptional": "任意",
     "modeOptionalHelp": "エージェントが提示する証明書は、そのホストに対して有効である必要があります。証明書のないエージェントも、引き続きホストトークンで接続できます。",
     "noneYet": "証明書を提示しているホストはまだありません。エージェントは更新時に証明書を取得します。サーバーパッケージがエージェント証明書の設定を追加すると、nginx が証明書を要求するようになります (SysManage CA が存在する場合、アップグレード時にこれが行われます)。",
+    "notCheckedYet": "証明書は必須ですが、nginx はまだエージェント証明書を 1 つも転送していないため、ホストは引き続きホストトークンで受け入れられています。次回のサーバーパッケージのアップグレードで、エージェントに証明書を要求する nginx の設定が追加されます。",
+    "recommendEnforce": "推奨: 必須。新しいインストールではエージェント証明書が必須になります。このインストールは、変更するまで現在のモードを維持します。すべてのホストが有効な証明書を提示するようになったら必須にしてください。",
     "saveError": "エージェント証明書の設定を保存できませんでした。",
     "title": "エージェント証明書 (相互 TLS)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "API キーを無効にできませんでした。",
     "revoked": "無効にしました",
     "status": "ステータス",
-    "title": "API キー"
+    "title": "API キー",
+    "lifetimeHelp": "キーの有効期間は最長 1 年です。ちょうど 1 年にするには空欄のままにしてください。",
+    "tooLong": "API キーの有効期間は最長 1 年です。これより前の有効期限を選択してください。",
+    "expiryBackfilled": "アップグレードで設定",
+    "expiryBackfilledHint": "このキーには有効期限がありませんでした。API キーの有効期間は最長 1 年になったため、アップグレードによりアップグレード日から 1 年後の有効期限が設定されました。それまでに新しいキーを作成してください。"
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana連携",
     "useManagedServer": {
       "label": "管理サーバーを使用"
+    },
+    "otlpTls": {
+      "label": "メトリクスを TLS で送信",
+      "help": "SysManage が展開するコレクターは、メトリクス (OTLP、ポート 4317) を TLS で送信し、受信側の証明書を確認します。受信側が TLS を受け付ける場合にのみオンにしてください。適用するには、各ホストに OpenTelemetry を再度展開してください。"
+    },
+    "otlpCa": {
+      "label": "受信側の CA 証明書 (PEM、任意)",
+      "help": "プライベート CA が署名した証明書を持つ受信側の場合に指定します。空の場合: 各ホストの信頼済み CA。"
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm では、すべての仮想マシンに vCPU が 1 つ割り当てられます。",
     "childHostSizingMemoryLabel": "メモリ (GiB)",
     "childHostSizingDiskLabel": "ディスク (GiB)",
-    "childHostResources": "リソース"
+    "childHostResources": "リソース",
+    "refusedCommands": {
+      "title": "このホストのコマンドポリシーにより拒否されました",
+      "help": "このホストのエージェント構成ファイル (command_policy.allow) が、ホストが受け付けるコマンドの種類を決めます。SysManage からは変更できません。変更できるのはホストの管理者だけです。",
+      "accepts": "このホストで受け付けるもの: {{classes}}",
+      "item": "{{time}}: {{command}} ({{commandClass}} は受け付けられません)"
+    }
   },
   "hostGroup": {
     "add": "追加",
@@ -2095,10 +2115,7 @@
     "updates": "更新",
     "viewParent": "親ホストを表示",
     "reenroll": "エージェントを再登録",
-    "reenrollHint": "資格情報を失った再インストール済みエージェント用: 資格情報を消去し、ホストを承認待ちに戻します",
     "confirmReenroll": "このホストのエージェントを再登録しますか?",
-    "confirmReenrollMessage": "{{hostname}} のエージェントの資格情報を消去し、ホストを承認待ちに戻します。エージェントを再インストールして資格情報を失った場合に使用します。このホストとして次に接続したエージェントに新しい資格情報が発行され、ホストを再承認するまで、そのエージェントが送信するものは何も受け付けられません。",
-    "reenrollDone": "資格情報を消去しました。エージェントが再接続したら、ホストを再承認してください。",
     "reenrollFailed": "ホストの再登録に失敗しました",
     "heldCount": "保留中: {{count}}",
     "heldTitle": "コマンドがメンテナンスウィンドウを待っています",
@@ -2123,7 +2140,15 @@
       "unknownTip": "このサーバーのアップグレード以降、接続していません。"
     },
     "bulkPartialFailure": "{{sent}} 台のホストに送信しました。送信されなかったホスト:\n{{hosts}}",
-    "repairFailed": "パッケージマネージャーの修復を要求できませんでした。"
+    "repairFailed": "パッケージマネージャーの修復を要求できませんでした。",
+    "approveFailed": "ホストを承認できませんでした。",
+    "deleteFailed": "ホストを削除できませんでした。",
+    "refreshFailed": "ホストにデータの更新を要求できませんでした。",
+    "reenrollCodeTitle": "ワンタイム再登録コード",
+    "reenrollCodeMessage": "このコードを {{hostname}} のエージェント設定に security.reenroll_code として記入し、エージェントを再起動してください。使用できるのは 1 回だけで、{{expires}} に期限が切れ、再表示されません。このコードを提示したエージェントは新しい認証情報を受け取り、古い認証情報は使えなくなります。",
+    "confirmReenrollCodeMessage": "{{hostname}} 用のワンタイムコードを発行します。エージェントが再インストールされて認証情報を失った場合に使用してください。このホストを引き継げるのはコードを提示したエージェントだけで、コードのない登録はこのホストについて何も受け取りません。コードが使用されるまで、現在の認証情報は引き続き有効です。",
+    "reenrollCodeHint": "再インストールされて認証情報を失ったエージェント向け: このホストを引き継げるワンタイムコードを発行します",
+    "noRebootRole": "ホストを再起動するロールがありません。"
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "登録プロセスの詳細については、ホスト詳細またはエージェントログを確認してください。",
       "selectedHosts": "選択されたホスト",
       "title": "Ubuntu Pro登録",
-      "useMasterKey": "設定済みマスターキーを使用"
+      "useMasterKey": "設定済みマスターキーを使用",
+      "heldLabel": "承認待ち"
     },
     "errors": {
       "clearFailed": "マスターキーのクリアに失敗しました",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "自動アタッチ有効",
       "autoAttachEnabledHelp": "マスターキーを使用して新しいUbuntuホストを自動的にProにアタッチします",
       "masterKey": "Ubuntu Proマスターキー",
-      "masterKeyHelp": "契約に基づくUbuntu Proキー（\"C\"で始まる）。削除する場合は空欄にします。",
+      "masterKeyHelpKeep": "契約ベースの Ubuntu Pro キー（\"C\" で始まる）。保存済みのキーを維持する場合は空欄のままにします。",
       "organizationName": "組織名",
       "organizationNameHelp": "Ubuntu Pro登録用のオプションの組織名"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "{{count}} ホスト群のエージェントを更新する",
       "otelDeployWhat": "OpenTelemetry を {{count}} 台のホストにデプロイする",
       "otelDeployWhat_one": "OpenTelemetry をホスト（{{count}}）にデプロイする",
-      "otelDeployWhat_other": "OpenTelemetry を {{count}} 台のホストにデプロイする"
+      "otelDeployWhat_other": "OpenTelemetry を {{count}} 台のホストにデプロイする",
+      "hostApproveWhat": "保留中の {{count}} 台のホストを承認",
+      "hostApproveWhat_one": "保留中の {{count}} 台のホストを承認",
+      "hostApproveWhat_other": "保留中の {{count}} 台のホストを承認",
+      "hostDeleteWhat": "{{count}} 台のホストを削除",
+      "hostDeleteWhat_one": "{{count}} 台のホストを削除",
+      "hostDeleteWhat_other": "{{count}} 台のホストを削除",
+      "mwQuarantineWhat": "{{count}} 台のホストで検出されたマルウェアを隔離",
+      "mwQuarantineWhat_one": "{{count}} 台のホストで検出されたマルウェアを隔離",
+      "mwQuarantineWhat_other": "{{count}} 台のホストで検出されたマルウェアを隔離",
+      "mwRestoreWhat": "{{count}} 台のホストで隔離されたファイルを復元",
+      "mwRestoreWhat_one": "{{count}} 台のホストで隔離されたファイルを復元",
+      "mwRestoreWhat_other": "{{count}} 台のホストで隔離されたファイルを復元",
+      "ubuntuProWhat": "{{count}} 台のホストを Ubuntu Pro に接続",
+      "ubuntuProWhat_one": "{{count}} 台のホストを Ubuntu Pro に接続",
+      "ubuntuProWhat_other": "{{count}} 台のホストを Ubuntu Pro に接続",
+      "hostCommandWhat": "{{name}}（{{count}} 台のホストへ1台ずつコマンドを送信した後）",
+      "hostCommandWhat_one": "{{name}}（{{count}} 台のホストへ1台ずつコマンドを送信した後）",
+      "hostCommandWhat_other": "{{name}}（{{count}} 台のホストへ1台ずつコマンドを送信した後）",
+      "fleetWindowLabel": "期間（分）",
+      "fleetSummaryWindow": "個別のホストへのコマンドも数えられます。1人のユーザーまたは API キーが {{minutes}} 分以内に {{count}} 台を超えるホストへコマンドを送信すると、以降のコマンドも待機します。",
+      "fleetSummaryWindow_one": "個別のホストへのコマンドも数えられます。1人のユーザーまたは API キーが {{minutes}} 分以内に {{count}} 台を超えるホストへコマンドを送信すると、以降のコマンドも待機します。",
+      "fleetSummaryWindow_other": "個別のホストへのコマンドも数えられます。1人のユーザーまたは API キーが {{minutes}} 分以内に {{count}} 台を超えるホストへコマンドを送信すると、以降のコマンドも待機します。",
+      "schedCfgJobWhat": "ジョブテンプレート {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "schedCfgJobWhat_one": "ジョブテンプレート {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "schedCfgJobWhat_other": "ジョブテンプレート {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "schedUpdProfWhat": "アップグレードプロファイル {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "schedUpdProfWhat_one": "アップグレードプロファイル {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "schedUpdProfWhat_other": "アップグレードプロファイル {{name}} のスケジュールを承認（{{count}} 台のホスト）",
+      "fleetHostsUnknown": "サイトのすべてのホスト (台数は未報告)",
+      "unknownCountWhat": "{{name}} (台数を報告していないサイトのすべてのホスト)"
     },
     "hold": {
       "button": "法的保持",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "リポジトリミラーを管理",
       "manage_package_profiles": "パッケージプロファイルを管理",
       "manage_report_templates": "レポートテンプレートを管理",
-      "manage_dynamic_secrets": "動的シークレットを管理"
+      "manage_dynamic_secrets": "動的シークレットを管理",
+      "manage_alerting": "アラートの管理",
+      "manage_provisioning": "プロビジョニングの管理"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "既知のホスト",
       "unverified": "検証済みのホストではありません",
       "lastSeen": "最終試行 {{when}}",
-      "attempts": "試行回数: {{attempts}}"
+      "attempts": "試行回数: {{attempts}}",
+      "clearBoth": "両方の一覧を消去",
+      "unidentifiedTitle": "拒否された未確認のクライアント",
+      "unidentifiedText": "これらのクライアントは過去 7 日間に従来型の鍵交換を提示しましたが、お使いのエージェントであることを一度も証明しませんでした。通常はインターネット上のスキャナーであり、どのホストにもどのデータにも到達していません。把握しているアドレスから来ている場合に限り、調査してください。"
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "この操作は {{count}} ホスト群を対象としているため、同じロールを持つ別の承認者がバックアップページで承認するまで待機します。",
     "held_one": "この操作は {{count}} ホストを対象としているため、同じロールを持つ別の承認者がバックアップページで承認するまで待機します。",
-    "held_other": "この操作は {{count}} ホスト群を対象としているため、同じロールを持つ別の承認者がバックアップページで承認するまで待機します。"
+    "held_other": "この操作は {{count}} ホスト群を対象としているため、同じロールを持つ別の承認者がバックアップページで承認するまで待機します。",
+    "rateHeld": "数分のうちに {{count}} 台のホストへ1台ずつコマンドを送信したため、このコマンドは同じロールを持つ2人目が「バックアップ」ページで承認するのを待っています。",
+    "rateHeld_one": "数分のうちに {{count}} 台のホストへ1台ずつコマンドを送信したため、このコマンドは同じロールを持つ2人目が「バックアップ」ページで承認するのを待っています。",
+    "rateHeld_other": "数分のうちに {{count}} 台のホストへ1台ずつコマンドを送信したため、このコマンドは同じロールを持つ2人目が「バックアップ」ページで承認するのを待っています。",
+    "scheduleHeld": "保存しました。このスケジュールは {{count}} 台のホストで実行されるため、同じロールを持つ2人目が「バックアップ」ページで承認するまで実行は待機します。",
+    "scheduleHeld_one": "保存しました。このスケジュールは {{count}} 台のホストで実行されるため、同じロールを持つ2人目が「バックアップ」ページで承認するまで実行は待機します。",
+    "scheduleHeld_other": "保存しました。このスケジュールは {{count}} 台のホストで実行されるため、同じロールを持つ2人目が「バックアップ」ページで承認するまで実行は待機します。",
+    "heldUnknown": "これは、ホスト数をまだ報告していないサイトのすべてのホストが対象のため、同じロールを持つ 2 人目の担当者がバックアップページで承認するまで待機します。"
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "インベントリ",
+      "updates": "ソフトウェア更新",
+      "system": "システムの変更",
+      "security": "セキュリティスキャン",
+      "scripts": "スクリプトとコード",
+      "backups": "バックアップ",
+      "unclassified": "未分類のコマンド"
+    }
   }
 }

@@ -365,18 +365,26 @@ describe('useHostLifecycle', () => {
             expect(result.current.reenrollConfirmOpen).toBe(true);
         });
 
-        test('handleReenrollConfirm clears the credential and marks the host pending', async () => {
-            const { result, setHost, setSnackbarSeverity } = setup();
+        test('handleReenrollConfirm keeps the dialog open with the one-time code', async () => {
+            m(hosts.doReenrollHost).mockResolvedValueOnce({
+                result: true, approval_status: 'approved',
+                reenroll_code: 'code-123', expires_at: '2026-12-19T00:00:00+00:00',
+            });
+            const { result, setHost } = setup();
             act(() => result.current.handleReenrollClick());
             await act(async () => {
                 await result.current.handleReenrollConfirm();
             });
             expect(hosts.doReenrollHost).toHaveBeenCalledWith('h1');
-            expect(setSnackbarSeverity).toHaveBeenCalledWith('success');
-            expect(result.current.reenrollConfirmOpen).toBe(false);
+            expect(result.current.reenrollConfirmOpen).toBe(true);
+            expect(result.current.reenrollCode).toEqual({
+                reenroll_code: 'code-123', expires_at: '2026-12-19T00:00:00+00:00',
+            });
             const update = setHost.mock.calls[0][0] as (_h: SysManageHost | null) => SysManageHost | null;
-            expect(update(makeHost({ approval_status: 'approved' }))?.approval_status).toBe('pending');
+            expect(update(makeHost({ approval_status: 'approved' }))?.approval_status).toBe('approved');
             expect(update(null)).toBeNull();
+            act(() => result.current.setReenrollCode(null));
+            expect(result.current.reenrollCode).toBeNull();
         });
 
         test('handleReenrollConfirm error keeps the dialog open', async () => {

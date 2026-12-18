@@ -66,7 +66,9 @@ def _same_execution_command(db: Session, host_id, execution_id):
             MessageQueue.message_type == "command",
             MessageQueue.direction == QueueDirection.OUTBOUND,
             MessageQueue.status.in_([QueueStatus.PENDING, QueueStatus.IN_PROGRESS]),
-            MessageQueue.message_data.contains(f'"execution_id": "{execution_id}"'),
+            MessageQueue.message_data.contains(
+                f'"execution_id": "{execution_id}"', autoescape=True
+            ),
         )
         .first()
     )
@@ -94,9 +96,11 @@ def _similar_recent_command(db: Session, host_id, script_content):
                 ]
             ),
             MessageQueue.created_at > recent_threshold,
+            # First 100 chars; a % or _ in a script is a character, not a
+            # wildcard that matches another queued script (28.5).
             MessageQueue.message_data.contains(
-                f'"script_content": "{script_content[:100]}"'
-            ),  # Check first 100 chars
+                f'"script_content": "{script_content[:100]}"', autoescape=True
+            ),
         )
         .first()
     )

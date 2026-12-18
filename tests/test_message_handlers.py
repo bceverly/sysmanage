@@ -103,6 +103,10 @@ class MockQuery:
     def first(self):
         return self.hosts[0] if self.hosts else None
 
+    def count(self):
+        """Pending hosts, for the pending-registration cap (28.4)."""
+        return 0
+
 
 class TestHandleSystemInfo:
     """Test handle_system_info function."""

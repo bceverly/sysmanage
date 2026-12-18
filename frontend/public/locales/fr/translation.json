@@ -36,6 +36,8 @@
     "modeOptional": "Facultatif",
     "modeOptionalHelp": "Un certificat présenté par un agent doit être valide pour son hôte ; un agent qui n'en a pas se connecte toujours avec son jeton d'hôte.",
     "noneYet": "Aucun hôte ne présente encore de certificat. Les agents en reçoivent un lors de leur mise à jour ; nginx le demande dès que le paquet serveur a ajouté ses paramètres de certificats d'agent (une mise à niveau le fait lorsque l'AC SysManage existe).",
+    "notCheckedYet": "Les certificats sont obligatoires, mais nginx n'a encore transmis aucun certificat d'agent : les hôtes sont donc toujours acceptés avec leur jeton d'hôte. La prochaine mise à niveau du paquet serveur ajoute les paramètres nginx qui demandent aux agents leurs certificats.",
+    "recommendEnforce": "Recommandé : Obligatoire. Les nouvelles installations exigent les certificats d'agent ; cette installation conserve son mode actuel jusqu'à ce que vous le changiez. Rendez-les obligatoires dès que chaque hôte présente un certificat valide.",
     "saveError": "Impossible d'enregistrer le paramètre des certificats d'agent.",
     "title": "Certificats d'agent (TLS mutuel)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "Impossible de révoquer la clé API.",
     "revoked": "Révoqué",
     "status": "Statut",
-    "title": "Clés API"
+    "title": "Clés API",
+    "lifetimeHelp": "Une clé est valable un an au maximum. Laissez ce champ vide pour une validité d'exactement un an.",
+    "tooLong": "Une clé d'API est valable un an au maximum. Choisissez une date d'expiration plus proche.",
+    "expiryBackfilled": "Fixée par la mise à niveau",
+    "expiryBackfilledHint": "Cette clé n'avait pas de date d'expiration. Les clés d'API sont désormais valables un an au maximum : la mise à niveau lui a donc attribué une expiration un an après sa date. Créez une nouvelle clé avant cette échéance."
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Intégration Grafana",
     "useManagedServer": {
       "label": "Utiliser le serveur géré"
+    },
+    "otlpTls": {
+      "label": "Envoyer les métriques via TLS",
+      "help": "Les collecteurs que SysManage déploie envoient les métriques (OTLP, port 4317) via TLS et vérifient le certificat du récepteur. N'activez cette option que si le récepteur accepte TLS ; redéployez OpenTelemetry sur chaque hôte pour l'appliquer."
+    },
+    "otlpCa": {
+      "label": "Certificat CA du récepteur (PEM, facultatif)",
+      "help": "Pour un récepteur dont le certificat a été signé par une CA privée. Vide : les CA de confiance des hôtes."
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm attribue un vCPU à chaque machine virtuelle.",
     "childHostSizingMemoryLabel": "Mémoire (GiB)",
     "childHostSizingDiskLabel": "Disque (GiB)",
-    "childHostResources": "Ressources"
+    "childHostResources": "Ressources",
+    "refusedCommands": {
+      "title": "Refusé par la politique de commandes de cet hôte",
+      "help": "Le fichier de configuration de l'agent de cet hôte (command_policy.allow) détermine les types de commandes que l'hôte accepte. SysManage ne peut pas le modifier : seul l'administrateur de l'hôte le peut.",
+      "accepts": "Acceptés ici : {{classes}}",
+      "item": "{{time}} : {{command}} (non acceptés : {{commandClass}})"
+    }
   },
   "hostGroup": {
     "add": "Ajouter",
@@ -2095,10 +2115,7 @@
     "updates": "Mises à jour",
     "viewParent": "Voir l'hôte parent",
     "reenroll": "Réinscrire l'agent",
-    "reenrollHint": "Pour un agent réinstallé qui a perdu ses identifiants : les efface et remet l'hôte en attente d'approbation",
     "confirmReenroll": "Réinscrire l'agent de cet hôte ?",
-    "confirmReenrollMessage": "Cette action efface les identifiants de l'agent de {{hostname}} et remet l'hôte en attente d'approbation. Utilisez-la lorsque l'agent a été réinstallé et a perdu ses identifiants : le prochain agent qui se connecte en tant que cet hôte en reçoit de nouveaux, et rien de ce qu'il envoie n'est accepté tant que vous n'avez pas de nouveau approuvé l'hôte.",
-    "reenrollDone": "Identifiants effacés. Approuvez de nouveau l'hôte dès que son agent se reconnecte.",
     "reenrollFailed": "Échec de la réinscription de l'hôte",
     "heldCount": "Retenues : {{count}}",
     "heldTitle": "Des commandes attendent une fenêtre de maintenance",
@@ -2123,7 +2140,15 @@
       "unknownTip": "Pas connecté depuis la mise à niveau de ce serveur."
     },
     "bulkPartialFailure": "Envoyé à {{sent}} hôte(s). Non envoyé :\n{{hosts}}",
-    "repairFailed": "La réparation du gestionnaire de paquets n'a pas pu être demandée."
+    "repairFailed": "La réparation du gestionnaire de paquets n'a pas pu être demandée.",
+    "approveFailed": "Les hôtes n'ont pas pu être approuvés.",
+    "deleteFailed": "Les hôtes n'ont pas pu être supprimés.",
+    "refreshFailed": "Impossible de demander aux hôtes d'actualiser leurs données.",
+    "reenrollCodeTitle": "Code de réinscription à usage unique",
+    "reenrollCodeMessage": "Placez ce code dans la configuration de l'agent de {{hostname}} sous security.reenroll_code, puis redémarrez l'agent. Il ne fonctionne qu'une fois, expire le {{expires}} et ne sera plus affiché. L'agent qui le présente reçoit de nouveaux identifiants et les anciens cessent de fonctionner.",
+    "confirmReenrollCodeMessage": "Cette action émet un code à usage unique pour {{hostname}}. Utilisez-le lorsque l'agent a été réinstallé et a perdu ses identifiants : seul l'agent qui présente le code reprend cet hôte, et un enregistrement sans ce code n'obtient rien de cet hôte. Les identifiants actuels restent valides jusqu'à l'utilisation du code.",
+    "reenrollCodeHint": "Pour un agent réinstallé qui a perdu ses identifiants : émet un code à usage unique qui lui permet de reprendre cet hôte",
+    "noRebootRole": "Vous n'avez pas le rôle Redémarrer l'hôte."
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "Veuillez vérifier les détails de l'hôte ou les journaux de l'agent pour plus d'informations sur le processus d'inscription.",
       "selectedHosts": "Hôtes sélectionnés",
       "title": "Inscription Ubuntu Pro",
-      "useMasterKey": "Utiliser la clé maîtresse configurée"
+      "useMasterKey": "Utiliser la clé maîtresse configurée",
+      "heldLabel": "En attente d'approbation"
     },
     "errors": {
       "clearFailed": "Échec de l'effacement de la clé maîtresse",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "Attachement automatique activé",
       "autoAttachEnabledHelp": "Attacher automatiquement les nouveaux hôtes Ubuntu à Pro en utilisant la clé maîtresse",
       "masterKey": "Clé maîtresse Ubuntu Pro",
-      "masterKeyHelp": "Clé Ubuntu Pro basée sur un contrat commençant par \"C\". Laissez vide pour supprimer.",
+      "masterKeyHelpKeep": "Clé Ubuntu Pro basée sur un contrat commençant par \"C\". Laissez vide pour conserver la clé enregistrée.",
       "organizationName": "Nom de l'organisation",
       "organizationNameHelp": "Nom d'organisation optionnel pour l'inscription Ubuntu Pro"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "Mettez à jour l'agent sur les hôtes de {{count}}",
       "otelDeployWhat": "Déployer OpenTelemetry sur {{count}} hôtes",
       "otelDeployWhat_one": "Déployer OpenTelemetry sur {{count}} hôte",
-      "otelDeployWhat_other": "Déployer OpenTelemetry sur {{count}} hôtes"
+      "otelDeployWhat_other": "Déployer OpenTelemetry sur {{count}} hôtes",
+      "hostApproveWhat": "Approuver {{count}} hôtes en attente",
+      "hostApproveWhat_one": "Approuver {{count}} hôte en attente",
+      "hostApproveWhat_other": "Approuver {{count}} hôtes en attente",
+      "hostDeleteWhat": "Supprimer {{count}} hôtes",
+      "hostDeleteWhat_one": "Supprimer {{count}} hôte",
+      "hostDeleteWhat_other": "Supprimer {{count}} hôtes",
+      "mwQuarantineWhat": "Mettre en quarantaine les logiciels malveillants détectés sur {{count}} hôtes",
+      "mwQuarantineWhat_one": "Mettre en quarantaine les logiciels malveillants détectés sur {{count}} hôte",
+      "mwQuarantineWhat_other": "Mettre en quarantaine les logiciels malveillants détectés sur {{count}} hôtes",
+      "mwRestoreWhat": "Restaurer les fichiers en quarantaine sur {{count}} hôtes",
+      "mwRestoreWhat_one": "Restaurer les fichiers en quarantaine sur {{count}} hôte",
+      "mwRestoreWhat_other": "Restaurer les fichiers en quarantaine sur {{count}} hôtes",
+      "ubuntuProWhat": "Rattacher {{count}} hôtes à Ubuntu Pro",
+      "ubuntuProWhat_one": "Rattacher {{count}} hôte à Ubuntu Pro",
+      "ubuntuProWhat_other": "Rattacher {{count}} hôtes à Ubuntu Pro",
+      "hostCommandWhat": "{{name}} (après des commandes à {{count}} hôtes un par un)",
+      "hostCommandWhat_one": "{{name}} (après des commandes à {{count}} hôte un par un)",
+      "hostCommandWhat_other": "{{name}} (après des commandes à {{count}} hôtes un par un)",
+      "fleetWindowLabel": "En minutes",
+      "fleetSummaryWindow": "Les commandes envoyées à des hôtes isolés comptent aussi : dès qu'une personne ou une clé d'API a envoyé des commandes à plus de {{count}} hôtes en {{minutes}} minutes, les suivantes attendent également.",
+      "fleetSummaryWindow_one": "Les commandes envoyées à des hôtes isolés comptent aussi : dès qu'une personne ou une clé d'API a envoyé des commandes à plus de {{count}} hôte en {{minutes}} minutes, les suivantes attendent également.",
+      "fleetSummaryWindow_other": "Les commandes envoyées à des hôtes isolés comptent aussi : dès qu'une personne ou une clé d'API a envoyé des commandes à plus de {{count}} hôtes en {{minutes}} minutes, les suivantes attendent également.",
+      "schedCfgJobWhat": "Approuver la planification du modèle de tâche {{name}} ({{count}} hôtes)",
+      "schedCfgJobWhat_one": "Approuver la planification du modèle de tâche {{name}} ({{count}} hôte)",
+      "schedCfgJobWhat_other": "Approuver la planification du modèle de tâche {{name}} ({{count}} hôtes)",
+      "schedUpdProfWhat": "Approuver la planification du profil de mise à niveau {{name}} ({{count}} hôtes)",
+      "schedUpdProfWhat_one": "Approuver la planification du profil de mise à niveau {{name}} ({{count}} hôte)",
+      "schedUpdProfWhat_other": "Approuver la planification du profil de mise à niveau {{name}} ({{count}} hôtes)",
+      "fleetHostsUnknown": "Tous les hôtes d'un site (nombre pas encore indiqué)",
+      "unknownCountWhat": "{{name}} (tous les hôtes d'un site qui n'a pas indiqué combien il en compte)"
     },
     "hold": {
       "button": "Conservation légale",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "Gérer les miroirs de dépôt",
       "manage_package_profiles": "Gérer les profils de packages",
       "manage_report_templates": "Gérer les modèles de rapports",
-      "manage_dynamic_secrets": "Gérer les secrets dynamiques"
+      "manage_dynamic_secrets": "Gérer les secrets dynamiques",
+      "manage_alerting": "Gérer les alertes",
+      "manage_provisioning": "Gérer le provisionnement"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "hôte connu",
       "unverified": "pas un hôte vérifié",
       "lastSeen": "dernière tentative {{when}}",
-      "attempts": "tentatives : {{attempts}}"
+      "attempts": "tentatives : {{attempts}}",
+      "clearBoth": "Vider les deux listes",
+      "unidentifiedTitle": "Clients non identifiés refusés",
+      "unidentifiedText": "Ces clients ont proposé un échange de clés classique au cours des 7 derniers jours, mais n'ont jamais prouvé qu'ils font partie de vos agents. Il s'agit généralement de scanners d'Internet, et ils n'ont atteint aucun hôte ni aucune donnée. N'enquêtez sur l'un d'eux que s'il provient d'une adresse que vous connaissez."
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "Cela vise {{count}} hôtes, donc il attend qu'une deuxième personne avec le même rôle l'approuve sur la page Sauvegardes.",
     "held_one": "Cela est destiné à l'hôte {{count}}, donc il attend qu'une deuxième personne avec le même rôle l'approuve sur la page Sauvegardes.",
-    "held_other": "Cela vise {{count}} hôtes, donc il attend qu'une deuxième personne avec le même rôle l'approuve sur la page Sauvegardes."
+    "held_other": "Cela vise {{count}} hôtes, donc il attend qu'une deuxième personne avec le même rôle l'approuve sur la page Sauvegardes.",
+    "rateHeld": "Vous avez envoyé des commandes à {{count}} hôtes un par un en quelques minutes ; celle-ci attend donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "rateHeld_one": "Vous avez envoyé des commandes à {{count}} hôte un par un en quelques minutes ; celle-ci attend donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "rateHeld_other": "Vous avez envoyé des commandes à {{count}} hôtes un par un en quelques minutes ; celle-ci attend donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "scheduleHeld": "Enregistré. Cette planification s'exécute sur {{count}} hôtes ; ses exécutions attendent donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "scheduleHeld_one": "Enregistré. Cette planification s'exécute sur {{count}} hôte ; ses exécutions attendent donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "scheduleHeld_other": "Enregistré. Cette planification s'exécute sur {{count}} hôtes ; ses exécutions attendent donc qu'une seconde personne ayant le même rôle l'approuve sur la page Sauvegardes.",
+    "heldUnknown": "Ceci vise tous les hôtes d'un site qui n'a pas encore indiqué combien d'hôtes il compte ; une deuxième personne ayant le même rôle doit donc l'approuver sur la page Sauvegardes."
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "Inventaire",
+      "updates": "Mises à jour logicielles",
+      "system": "Modifications du système",
+      "security": "Analyses de sécurité",
+      "scripts": "Scripts et code",
+      "backups": "Sauvegardes",
+      "unclassified": "Commandes non classées"
+    }
   }
 }

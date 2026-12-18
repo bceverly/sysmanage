@@ -281,6 +281,31 @@ def _fill_endpoint_defaults(row) -> None:
             row.saml_sp_entity_id = f"{base}/api/auth/saml/{row.id}/metadata"
 
 
+def _require_https_oidc(row) -> None:
+    """400 unless an OIDC provider's issuer (and discovery URL, when set) is
+    https (ROADMAP 28.5).  Sign-in checks the provider's ID tokens against
+    the signing keys it publishes; fetched over plain http, an attacker on
+    the path could swap those keys and mint a sign-in."""
+    if row.type != "oidc":
+        return
+    issuer = (row.oidc_issuer_url or "").strip()
+    if issuer and not issuer.lower().startswith("https://"):
+        raise HTTPException(
+            status_code=400,
+            detail=_(
+                "The OIDC issuer URL must start with https://. SysManage checks "
+                "the identity provider's signed tokens against keys it publishes "
+                "over HTTPS, so a plain http:// issuer is refused."
+            ),
+        )
+    discovery = (row.oidc_discovery_url or "").strip()
+    if discovery and not discovery.lower().startswith("https://"):
+        raise HTTPException(
+            status_code=400,
+            detail=_("The OIDC discovery URL must start with https://."),
+        )
+
+
 @mgmt_router.post(
     "/idp-providers",
     dependencies=[
@@ -291,6 +316,7 @@ def _fill_endpoint_defaults(row) -> None:
 def create_provider(request: ProviderCreateRequest, db: Session = Depends(get_db)):
     _check_idp_module()
     row = models.ExternalIdpProvider(**request.model_dump())
+    _require_https_oidc(row)
     _fill_endpoint_defaults(row)
     db.add(row)
     db.commit()
@@ -320,6 +346,7 @@ def update_provider(
     row = _get_provider_or_404(db, provider_id)
     for field, value in request.model_dump(exclude_unset=True).items():
         setattr(row, field, value)
+    _require_https_oidc(row)
     _fill_endpoint_defaults(row)
     db.commit()
     db.refresh(row)
@@ -487,6 +514,8 @@ def oidc_start(provider_id: str, db: Session = Depends(get_db)):
         )
     if not provider.enabled:
         raise HTTPException(status_code=403, detail=_("OIDC provider is disabled."))
+    # A provider saved before https was required says why it cannot be used.
+    _require_https_oidc(provider)
     state = _secrets.token_urlsafe(32)
     sso_state.save(db, state, provider.id)
     config = provider.to_dict()
@@ -628,6 +657,33 @@ def _oidc_sign_in(provider_id: str, request: Request, db: Session):
     return user.userid, _default_tenant_id_for_user(user.userid)
 
 
+def _jit_may_link(user, provider) -> bool:
+    """Whether just-in-time sign-in may link an EXISTING local account with
+    the same address to this (tenant-scoped) provider (ROADMAP 28.5).
+
+    Never an account an administrator disabled (JIT used to set it active
+    again), an administrator (a tenant's directory asserting an address must
+    not become the server's administrator), or an account already linked to
+    another provider."""
+    reason = None
+    if not user.active:
+        reason = "the account is disabled"
+    elif user.is_admin:
+        reason = "the account is an administrator"
+    elif user.external_idp_provider_id and str(user.external_idp_provider_id) != str(
+        provider.id
+    ):
+        reason = "the account is linked to another provider"
+    if reason is None:
+        return True
+    logger.warning(
+        "JIT declined for provider %s: %s",
+        provider.id,
+        reason,
+    )
+    return False
+
+
 def _jit_provision_user(db: Session, provider, email: Optional[str], subject: str):
     """Phase 13.1.E -- just-in-time provision an SSO user on first login.
 
@@ -655,6 +711,12 @@ def _jit_provision_user(db: Session, provider, email: Optional[str], subject: st
         logger.warning("JIT declined: provider %s returned no email claim", provider.id)
         return None
 
+    # Checked before the registry grant is made, so a refusal leaves nothing.
+    normalized = email.strip().lower()
+    user = db.query(models.User).filter(models.User.userid == normalized).first()
+    if user is not None and not _jit_may_link(user, provider):
+        return None
+
     from backend.persistence.partitions import (  # noqa: PLC0415
         PARTITION_REGISTRY,
         partition_session,
@@ -678,14 +740,11 @@ def _jit_provision_user(db: Session, provider, email: Optional[str], subject: st
 
     # Local account (server-global), linked to this IdP identity.  Re-link an
     # existing local account with the same email rather than colliding on userid.
-    normalized = email.strip().lower()
-    user = db.query(models.User).filter(models.User.userid == normalized).first()
     if user is None:
         user = models.User(userid=normalized, active=True, is_admin=False)
         db.add(user)
     user.external_idp_provider_id = provider.id
     user.external_subject = subject
-    user.active = True
     db.commit()
     db.refresh(user)
     logger.info(

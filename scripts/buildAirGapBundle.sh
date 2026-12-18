@@ -566,8 +566,9 @@ systemctl restart sysmanage
 echo
 echo "Pro+ overlay installed.  Verify with:"
 echo "  systemctl status sysmanage"
-echo "  curl -ks https://localhost:8443/api/v1/server-info | python3 -m json.tool"
+echo "  curl -ks -H 'Authorization: Bearer <an API key>' https://localhost:8443/api/v1/server-info | python3 -m json.tool"
 echo "The 'license_tier' field should now be 'professional' or 'enterprise'."
+echo "(Without a token the server answers with the product name only.)"
 EOF
   chmod +x "$STAGING_DIR/install.sh"
 

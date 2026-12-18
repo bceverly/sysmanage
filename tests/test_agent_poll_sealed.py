@@ -293,6 +293,10 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
         ),
         (agent_cloud_backup.agent_cloud_backup_code, agent_cloud_backup.RunRequest),
         (agent_offsite.agent_offsite_cloud_secret, agent_cloud_backup.RunRequest),
+        (
+            agent_poll_sealed.agent_package_vouch.agent_package_hashes,
+            agent_poll_sealed.agent_package_vouch.HashRequest,
+        ),
     ]
     assert set(agent_poll_sealed.SEALED_ROUTES) == {
         "/api/agent/auth",
@@ -301,6 +305,7 @@ def test_the_secret_endpoints_refuse_plain_calls_once_required():
         "/api/agent/cloud-backup-secret",
         "/api/agent/cloud-backup-code",
         "/api/agent/offsite-cloud-secret",
+        "/api/agent/package-hashes",
     }
     with patch.object(agent_poll.pq_link, "required", return_value=True):
         for handler, _model in calls:
@@ -382,9 +387,10 @@ def test_a_sealed_auth_rate_limit_keeps_its_wait(client):
 def test_a_sealed_registration_returns_the_host_token_sealed(client):
     seen = {}
 
-    def register(data, client_cert=None):
+    def register(data, client_cert=None, request=None):
         seen["data"] = data
         seen["cert"] = client_cert  # forwarded by nginx; none in this test
+        seen["request"] = request  # the failed-credential limit keys on it (28.4)
         seen["sealed"] = agent_poll.SEALED_CALL.get()
         return {"id": uuid.UUID(HOST), "host_token": "NEW-HOST-TOKEN"}
 
@@ -403,6 +409,7 @@ def test_a_sealed_registration_returns_the_host_token_sealed(client):
     }
     assert seen["data"].fqdn == "new.example"
     assert seen["cert"] is None
+    assert seen["request"] is not None
     assert seen["sealed"] is True
 
 

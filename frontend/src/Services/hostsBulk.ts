@@ -25,7 +25,10 @@ export interface BulkHostsResult {
 
 export type BulkHostsAnswer = BulkHostsResult | FleetHeld;
 
-export type BulkHostsAction = 'reboot' | 'shutdown' | 'update-agent' | 'deploy-opentelemetry';
+export type BulkHostsAction =
+  | 'reboot' | 'shutdown' | 'update-agent' | 'deploy-opentelemetry'
+  // 2026-12-18: approve and delete are held like the others; refresh never is.
+  | 'approve' | 'delete' | 'refresh';
 
 export const doBulkHostAction = async (
   action: BulkHostsAction,

@@ -44,7 +44,9 @@ class TestVerifyJWT:
         mock_decode.return_value = {"user_id": "test@example.com"}
         bearer = JWTBearer()
 
-        result = bearer.verify_jwt("valid_token")
+        # A decodable token is accepted only for a live session (28.5)
+        with patch("backend.auth.session_state.session_is_live", return_value=True):
+            result = bearer.verify_jwt("valid_token")
 
         assert result is True
         mock_decode.assert_called_once_with("valid_token")
@@ -122,7 +124,7 @@ class TestJWTBearerCall:
             "__call__",
             new_callable=AsyncMock,
             return_value=mock_creds,
-        ):
+        ), patch("backend.auth.session_state.session_is_live", return_value=True):
             result = await bearer(mock_request)
 
         assert result == "valid_token"

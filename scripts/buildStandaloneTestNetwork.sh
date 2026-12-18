@@ -654,7 +654,7 @@ Confirm it's reachable from the host:
           hostname: "${SERVER_IP}"
           port: ${API_PORT}
           use_https: false
-          verify_ssl: false
+          verify_ssl: true
 
    c) (Re)start the agent so it registers:
 

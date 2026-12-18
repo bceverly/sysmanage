@@ -62,11 +62,11 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from backend.auth import session_state
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import (
     decode_mfa_pending_token,
-    sign_jwt,
-    sign_refresh_token,
+    sign_session,
 )
 from backend.config import config
 from backend.i18n import _, request_language
@@ -121,6 +121,10 @@ class EnrollCompleteRequest(BaseModel):
 class EnrollCompleteResponse(BaseModel):
     backup_codes: List[str]
     enrolled_at: str
+    # Enrolling or replacing the second factor ends every other session of
+    # the account; this one continues on this token (and the new refresh
+    # cookie set with it).
+    Authorization: Optional[str] = None
 
 
 class VerifyRequest(BaseModel):
@@ -474,6 +478,7 @@ def _confirm_replacement(
 def enroll_complete(
     request: EnrollCompleteRequest,
     fastapi_request: Request,
+    response: Response,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
@@ -507,6 +512,10 @@ def enroll_complete(
     enrollment.backup_codes_hashed = mfa_service.hash_backup_codes(plaintext_backup)
     enrollment.enrolled_at = _now()
     enrollment.confirmed_at = enrollment.enrolled_at
+    # A session signed in before the second factor existed (or with the
+    # authenticator being replaced, perhaps a lost phone) must not outlive
+    # it: every other session ends (ROADMAP 28.5).
+    session_state.revoke_user_sessions(user)
     db.commit()
 
     _audit(
@@ -516,9 +525,12 @@ def enroll_complete(
         success=True,
         details={"backup_code_count": len(plaintext_backup)},
     )
+    from backend.api.auth import reissue_session  # noqa: PLC0415
+
     return EnrollCompleteResponse(
         backup_codes=plaintext_backup,
         enrolled_at=enrollment.enrolled_at.isoformat(),
+        Authorization=reissue_session(fastapi_request, response, user.userid),
     )
 
 
@@ -589,14 +601,15 @@ def mfa_verify(
         _set_refresh_cookie,
     )
 
+    access_token, refresh_token = sign_session(user.userid, tenant_id=tenant_id)
     _set_refresh_cookie(
         response,
-        sign_refresh_token(user.userid, tenant_id=tenant_id),
+        refresh_token,
         config.get_jwt_refresh_timeout(),
         _is_secure_cookie_enabled(config.get_config()),
     )
     return {
-        "Authorization": sign_jwt(user.userid, tenant_id=tenant_id),
+        "Authorization": access_token,
         "method": method,
     }
 
@@ -740,6 +753,7 @@ def mfa_email_request(
 def mfa_disable(
     request: DisableRequest,
     fastapi_request: Request,
+    response: Response,
     db: Session = Depends(get_db),
     current_user: str = Depends(get_current_user),
 ):
@@ -752,9 +766,17 @@ def mfa_disable(
     enrollment = mfa_service.get_enrollment(db, user.id)
     if enrollment is not None:
         db.delete(enrollment)
+        # Every other session ends with the second factor (ROADMAP 28.5).
+        session_state.revoke_user_sessions(user)
         db.commit()
     _audit(db, user, "MFA disabled", success=True)
-    return {"message": _("MFA disabled."), "enrolled": False}
+    from backend.api.auth import reissue_session  # noqa: PLC0415
+
+    return {
+        "message": _("MFA disabled."),
+        "enrolled": False,
+        "Authorization": reissue_session(fastapi_request, response, user.userid),
+    }
 
 
 @router.get(

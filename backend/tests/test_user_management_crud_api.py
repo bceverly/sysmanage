@@ -20,6 +20,7 @@ from fastapi import HTTPException
 from backend.api.password_reset import (
     ForgotPasswordRequest,
     ResetPasswordRequest,
+    TokenCheckRequest,
     forgot_password,
     reset_password,
     validate_reset_token,
@@ -669,6 +670,14 @@ class TestUserPermissions:
 # =============================================================================
 
 
+def _client_request():
+    """A request from one client address (the reset routes are throttled
+    per address, ROADMAP 28.5)."""
+    from types import SimpleNamespace
+
+    return SimpleNamespace(client=SimpleNamespace(host="127.0.0.1"), headers={})
+
+
 class TestPasswordReset:
     """Test cases for password reset functionality."""
 
@@ -769,7 +778,7 @@ class TestPasswordReset:
                 )
                 mock_sessionmaker.return_value = mock_session_factory
 
-                result = reset_password(request_data)
+                result = reset_password(request_data, _client_request())
 
                 assert result.success is True
 
@@ -801,7 +810,7 @@ class TestPasswordReset:
                 mock_sessionmaker.return_value = mock_session_factory
 
                 with pytest.raises(HTTPException) as exc_info:
-                    reset_password(request_data)
+                    reset_password(request_data, _client_request())
 
                 assert exc_info.value.status_code == 400
 
@@ -815,7 +824,7 @@ class TestPasswordReset:
         )
 
         with pytest.raises(HTTPException) as exc_info:
-            reset_password(request_data)
+            reset_password(request_data, _client_request())
 
         assert exc_info.value.status_code == 400
 
@@ -829,7 +838,7 @@ class TestPasswordReset:
         )
 
         with pytest.raises(HTTPException) as exc_info:
-            reset_password(request_data)
+            reset_password(request_data, _client_request())
 
         assert exc_info.value.status_code == 400
 
@@ -858,7 +867,9 @@ class TestPasswordReset:
                 )
                 mock_sessionmaker.return_value = mock_session_factory
 
-                result = validate_reset_token("valid-token")
+                result = validate_reset_token(
+                    TokenCheckRequest(token="valid-token"), _client_request()
+                )
 
                 assert result.success is True
 
@@ -884,6 +895,8 @@ class TestPasswordReset:
                 mock_sessionmaker.return_value = mock_session_factory
 
                 with pytest.raises(HTTPException) as exc_info:
-                    validate_reset_token("invalid-token")
+                    validate_reset_token(
+                        TokenCheckRequest(token="invalid-token"), _client_request()
+                    )
 
                 assert exc_info.value.status_code == 400

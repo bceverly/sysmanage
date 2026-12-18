@@ -6,9 +6,39 @@
 Pydantic models for child host API endpoints.
 """
 
+import re
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+
+# ROADMAP 28.5: the host name and user name reach shell text and installer
+# answer files on the parent (wsl.conf here-doc, chpasswd, rc.conf,
+# install.conf, cloud-init), so only plain names are accepted.  fullmatch,
+# never ``$`` (it accepts a trailing newline).
+_HOSTNAME_RE = re.compile(
+    r"(?=.{1,253}\Z)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
+)
+_USERNAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9._-]{0,31}")
+
+
+def check_child_hostname(value: str) -> str:
+    """``value`` when it is a plain DNS host name; else ValueError."""
+    if not _HOSTNAME_RE.fullmatch(value or ""):
+        raise ValueError(
+            "hostname must be letters, digits, hyphens and dots (a DNS name)"
+        )
+    return value
+
+
+def check_child_username(value: str) -> str:
+    """``value`` when it is a plain user name; else ValueError."""
+    if not _USERNAME_RE.fullmatch(value or ""):
+        raise ValueError(
+            "username must start with a letter or _ and hold only letters, "
+            "digits, . _ and - (at most 32 characters)"
+        )
+    return value
 
 
 class CreateChildHostRequest(BaseModel):
@@ -21,6 +51,16 @@ class CreateChildHostRequest(BaseModel):
     password: str  # Password for the user
     install_path: Optional[str] = None  # Optional custom install location
     auto_approve: bool = False  # Automatically approve the child host when it registers
+
+    @field_validator("hostname")
+    @classmethod
+    def _plain_hostname(cls, value: str) -> str:
+        return check_child_hostname(value)
+
+    @field_validator("username")
+    @classmethod
+    def _plain_username(cls, value: str) -> str:
+        return check_child_username(value)
 
 
 class CreateWslChildHostRequest(BaseModel):
@@ -68,6 +108,16 @@ class CreateWslChildHostRequest(BaseModel):
     windows_domain_ou: Optional[str] = None
     windows_domain_user: Optional[str] = None
     windows_domain_password: Optional[str] = None
+
+    @field_validator("hostname")
+    @classmethod
+    def _plain_hostname(cls, value: str) -> str:
+        return check_child_hostname(value)
+
+    @field_validator("username")
+    @classmethod
+    def _plain_username(cls, value: str) -> str:
+        return check_child_username(value)
 
 
 class EnableWslRequest(BaseModel):

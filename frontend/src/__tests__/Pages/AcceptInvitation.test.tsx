@@ -16,7 +16,7 @@ const mockNavigate = vi.fn();
 let mockSearch = "?token=inv-token";
 vi.mock("react-router", () => ({
   useNavigate: () => mockNavigate,
-  useLocation: () => ({ search: mockSearch }),
+  useLocation: () => ({ search: mockSearch, hash: "" }),
 }));
 
 vi.mock("../../Components/LanguageSelector", () => ({

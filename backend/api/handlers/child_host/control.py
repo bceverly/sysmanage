@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
+from backend.websocket import command_records, inbound_identity, message_bounds
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,45 @@ def _engine_handler(name: str):
     if engine is None:
         return None
     return getattr(engine, name, None)
+
+
+def bounded(connection: Any, message_data: Any) -> Any:
+    """A child-host message cut to its size bounds (28.5), whatever path it
+    came by: its own message type, a command_result shape, plan output."""
+    return message_bounds.bound(
+        message_bounds.CHILD_HOST,
+        message_data,
+        getattr(connection, "host_id", None),
+    )
+
+
+def unrequested_delete(db: Session, connection: Any, message_data: Any) -> bool:
+    """Whether a delete_child_host result answers no delete sent to this host
+    (28.5).  The server sends child-host deletes as engine plans; a bare
+    delete result must answer a command on record for its own host, or a
+    parent could have the server delete child rows (and their hosts) at
+    will.  Refused and logged; an unreadable record refuses too."""
+    host_id = getattr(connection, "host_id", None)
+    command_id = (
+        message_data.get("command_id") if isinstance(message_data, dict) else None
+    )
+    try:
+        owner = inbound_identity.command_owner(db, command_id)
+    except command_records.LookupFailed:
+        owner = None
+    if (
+        owner is not None
+        and host_id is not None
+        and inbound_identity.same_host(owner, host_id)
+    ):
+        return False
+    inbound_identity.refuse(
+        "child host delete result answers no delete sent to this host",
+        "delete_child_host",
+        host_id,
+        command_id,
+    )
+    return True
 
 
 def _proplus_required_response() -> Dict[str, Any]:
@@ -51,7 +91,7 @@ async def handle_child_host_start_result(
     engine_fn = _engine_handler("handle_child_host_start_result")
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception(_ENGINE_RAISED_MSG, exc)
     return _proplus_required_response()
@@ -64,7 +104,7 @@ async def handle_child_host_stop_result(
     engine_fn = _engine_handler("handle_child_host_stop_result")
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception(_ENGINE_RAISED_MSG, exc)
     return _proplus_required_response()
@@ -77,7 +117,7 @@ async def handle_child_host_restart_result(
     engine_fn = _engine_handler("handle_child_host_restart_result")
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception(_ENGINE_RAISED_MSG, exc)
     return _proplus_required_response()
@@ -86,11 +126,19 @@ async def handle_child_host_restart_result(
 async def handle_child_host_delete_result(
     db: Session, connection: Any, message_data: Dict[str, Any]
 ) -> Dict[str, Any]:
-    """Dispatch to Pro+ engine when loaded; otherwise return Pro+ required."""
+    """Dispatch to Pro+ engine when loaded; otherwise return Pro+ required.
+
+    Only a result for a delete sent to this very host reaches the engine."""
     engine_fn = _engine_handler("handle_child_host_delete_result")
     if engine_fn is not None:
+        if unrequested_delete(db, connection, message_data):
+            return {
+                "message_type": "error",
+                "error_type": "command_not_found",
+                "data": {},
+            }
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception(_ENGINE_RAISED_MSG, exc)
     return _proplus_required_response()

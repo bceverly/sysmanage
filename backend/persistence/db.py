@@ -13,6 +13,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from backend.config import config
+from backend.persistence import db_tls
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,14 @@ def _apply_db_options(url: str, options) -> str:
 # partitions in collapsed mode -- see backend.persistence.partitions), and the
 # per-tenant engines built in the licensed multitenancy engine (which already
 # sets the same, keyed to its OpenBAO lease duration).  Harmless on SQLite.
-HA_ENGINE_KWARGS = {"pool_pre_ping": True, "pool_recycle": 1800}
+# hide_parameters: a database error's message and SQLAlchemy's own logging
+# leave out the statement's bound values, which carry password hashes,
+# tokens and secrets (ROADMAP 28.5).
+HA_ENGINE_KWARGS = {
+    "pool_pre_ping": True,
+    "pool_recycle": 1800,
+    "hide_parameters": True,
+}
 
 
 # Database context - determines whether we're in production or test mode
@@ -113,6 +121,10 @@ def _init_production_database():
         # query parameters (``_psycopg_url`` then adds client_encoding with the
         # right separator).
         PROD_DATABASE_URL = _apply_db_options(PROD_DATABASE_URL, db_options)
+        # 28.4: a database on another machine needs verified TLS (db_tls).
+        PROD_DATABASE_URL = db_tls.with_tls(
+            PROD_DATABASE_URL, db_host, the_config["database"]
+        )
 
     # create the database connection
     PROD_ENGINE = _sized_engine(_psycopg_url(PROD_DATABASE_URL), the_config)

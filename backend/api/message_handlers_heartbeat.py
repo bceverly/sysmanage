@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from backend.api.error_constants import error_host_not_registered
 from backend.i18n import _
 from backend.persistence.models import Host
+from backend.security import pending_cap
 from backend.services import (
     agent_activity,
     agent_version_change,
@@ -301,6 +302,8 @@ def _handle_unknown_host(db, connection, message_data) -> int:
         )
         return 0
     if has_hostname and has_ipv4 and has_ipv6:
+        if pending_cap.over_cap(db):  # 28.4: the approval queue is full
+            return 0
         _create_host_from_heartbeat(db, connection, message_data)
         return 1
 

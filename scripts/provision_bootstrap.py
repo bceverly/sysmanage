@@ -313,8 +313,8 @@ def _write_scoped_policy(addr, token, vault_mount, db_mount):
     policy = f"""
 # SysManage self-service provisioning -- least privilege.
 path "sys/mounts/{db_mount}" {{ capabilities = ["create", "update", "read"] }}
-path "{db_mount}/config/*"   {{ capabilities = ["create", "update", "read"] }}
-path "{db_mount}/roles/*"    {{ capabilities = ["create", "update", "read"] }}
+path "{db_mount}/config/*"   {{ capabilities = ["create", "update", "read", "delete"] }}
+path "{db_mount}/roles/*"    {{ capabilities = ["create", "update", "read", "delete"] }}
 path "{db_mount}/creds/*"    {{ capabilities = ["read"] }}
 path "{vault_mount}/data/sysmanage/provisioner" {{ capabilities = ["read"] }}
 # Backup multi-tenancy: each tenant's own backup key mount and policy, and its
@@ -323,6 +323,8 @@ path "sys/mounts/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", 
 path "sys/policies/acl/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
 path "auth/token/create/{TENANT_VAULT_ROLE}" {{ capabilities = ["create", "update"] }}
 path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
+# Support-grant leases, through their own role (no sudo on auth/token/create).
+path "auth/token/create/{SUPPORT_LEASE_ROLE}" {{ capabilities = ["create", "update"] }}
 """.strip()
     status, _ = _bao(
         addr,
@@ -343,6 +345,7 @@ path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
 
 TENANT_VAULT_PREFIX = "sysmanage-backup-"
 TENANT_VAULT_ROLE = "sysmanage-tenant-backup"
+SUPPORT_LEASE_ROLE = "sysmanage-support-lease"
 
 
 def _write_tenant_vault_role(addr, token):
@@ -367,6 +370,20 @@ def _write_tenant_vault_role(addr, token):
         raise SystemExit(
             f"[fail] could not write the tenant token role (HTTP {status})"
         )
+    # A support grant's lease: orphan, non-renewable, default policy only.
+    status, _ = _bao(
+        addr,
+        token,
+        "POST",
+        f"auth/token/roles/{SUPPORT_LEASE_ROLE}",
+        {"allowed_policies": ["default"], "orphan": True, "renewable": False},
+    )
+    if status in (200, 204):
+        print(f"[ok] wrote OpenBAO token role '{SUPPORT_LEASE_ROLE}'")
+    else:
+        raise SystemExit(
+            f"[fail] could not write the support lease token role (HTTP {status})"
+        )
 
 
 def _write_server_policy(addr, token, vault_mount, db_mount):
@@ -386,7 +403,9 @@ path "{vault_mount}/metadata/*" {{ capabilities = ["read", "list", "delete"] }}
 path "{db_mount}/creds/*"           {{ capabilities = ["read"] }}
 path "sys/leases/renew"             {{ capabilities = ["update"] }}
 path "sys/leases/revoke"            {{ capabilities = ["update"] }}
-path "sys/leases/revoke-prefix/*"   {{ capabilities = ["update"] }}
+# revoke-prefix needs sudo; only under the database mount's credentials
+# (tenant deletion ends the tenant's leases).
+path "sys/leases/revoke-prefix/{db_mount}/creds/*" {{ capabilities = ["update", "sudo"] }}
 """.strip()
     status, _ = _bao(
         addr, token, "PUT", "sys/policies/acl/sysmanage-server", {"policy": policy}

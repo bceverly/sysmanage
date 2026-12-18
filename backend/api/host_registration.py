@@ -19,7 +19,7 @@ from fastapi import HTTPException
 
 from backend.i18n import _
 from backend.persistence import db, models
-from backend.security import agent_identity, agent_reenroll
+from backend.security import agent_identity, agent_reenroll, enrollment_guard
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -140,14 +140,57 @@ def find_existing_host(
     return host
 
 
+def registration_proves_host(host, registration_data, cert_header=None) -> bool:
+    """Whether this registration proves it comes from ``host``'s agent: the
+    nonce the host was created with (until it is spent), or the host's own
+    client certificate.  A NAME proves nothing (22.0): hostnames are public.
+    """
+    nonce = getattr(registration_data, "registration_nonce", None)
+    if agent_identity.registration_nonce_matches(host, nonce):
+        return True
+    if not isinstance(cert_header, str):
+        return False
+    # pylint: disable-next=import-outside-toplevel
+    from backend.security import agent_mtls
+
+    cert = agent_mtls.presented_certificate(cert_header)
+    return cert is not None and agent_mtls.verdict_for(cert, host) == agent_mtls.VALID
+
+
+def reply_to_existing_host(session, host, registration_data, cert_header) -> dict:
+    """A registration naming a host that already exists (28.4).
+
+    ``/host/register`` needs no login, so anyone who knows a host's name can
+    send one.  Such a registration used to overwrite the host's addresses,
+    its active flag and its advertised capabilities.  Now the row changes
+    only when the registration proves it is that host's agent; otherwise it
+    is left alone (the agent's authenticated heartbeat and system info keep
+    those fields current).  Either way no credential is returned unless
+    ``existing_host_reply`` finds a proof of its own."""
+    if registration_proves_host(host, registration_data, cert_header):
+        _refresh_existing_host(session, host, registration_data)
+    else:
+        logger.info(
+            "Registration naming existing host %s without proof: nothing changed",
+            sanitize_log(host.fqdn),
+        )
+    return existing_host_reply(
+        host,
+        registration_data.registration_nonce,
+        getattr(registration_data, "reenroll_code", None),
+        session,
+    )
+
+
 def existing_host_reply(
     existing_host, registration_nonce, reenroll_code=None, session=None
 ) -> dict:
     """The answer to a registration naming a host that already exists: no id
     or token (Phase 22.0) -- unless it is the registrant retrying with the
     nonce it created the host with (Phase 22; agent_identity), or a machine
-    presenting the one-time code an administrator issued with "Allow
-    re-enroll" (a rebuilt host; agent_reenroll), which gets a NEW token."""
+    presenting the one-time code an administrator issued with "Re-enroll
+    Agent" (a reinstalled or rebuilt host; agent_reenroll), which gets a NEW
+    token.  Without the code a re-enrolled host gives nothing away."""
     if session is not None and agent_reenroll.redeem(existing_host, reenroll_code):
         AuditService.log(
             db=session,
@@ -172,29 +215,10 @@ def existing_host_reply(
             "Registration retry for %s with its nonce: re-sending its credential",
             sanitize_log(existing_host.fqdn),
         )
-    if not retry and awaiting_reenroll(existing_host):
-        # An administrator re-enrolled this host (no credential, pending): the
-        # agent that lost its id gets it back, so it can claim the host and be
-        # given a new token on first use.  Nothing it sends is accepted until
-        # the host is approved again.
-        logger.info(
-            "Registration for re-enrolled host %s: sending its id",
-            sanitize_log(existing_host.fqdn),
-        )
-        reply = registration_reply(existing_host, issue_credential=False)
-        reply["id"] = str(existing_host.id)
-        return reply
+    # 28.4 (Bryan, 2026-12-18): a host waiting to be re-enrolled no longer
+    # hands its id to whichever agent registers its name first; only the
+    # one-time code above takes it over.
     return registration_reply(existing_host, issue_credential=retry)
-
-
-def awaiting_reenroll(host) -> bool:
-    """A host an administrator re-enrolled: its credential cleared and back to
-    pending approval, waiting for its agent to claim it."""
-    return (
-        host.approval_status == "pending"
-        and not host.host_token
-        and not getattr(host, "requires_host_token", False)
-    )
 
 
 def _audit_registration_key_enrollment(session, host, validated_key) -> None:
@@ -246,19 +270,41 @@ def registration_reply(host, issue_credential: bool) -> dict:
     return reply
 
 
-def _validate_registration_key(session, raw_key):
+def _validate_registration_key(session, raw_key, request=None):
     """Resolve a registration key string to a usable ``RegistrationKey``
     row.  Returns the row when valid, ``None`` when no key was supplied,
     raises 403 otherwise.  We deliberately don't leak which condition
     (revoked/expired/max-uses) failed."""
     if not raw_key:
         return None
+    # pylint: disable-next=import-outside-toplevel
+    from sqlalchemy import or_, update
+
+    # One conditional UPDATE takes the use (28.4): reading use_count and
+    # writing +1 later let concurrent registrations all see the last use and
+    # all take it, so a key limited to N uses could enroll more than N hosts
+    # (the same lost update enrollment tokens had, fixed 2026-11-19).  It
+    # commits with the host it enrolls; a refusal rolls nothing in.
+    key_table = models.RegistrationKey
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    taken = session.execute(
+        update(key_table)
+        .where(
+            key_table.key == raw_key,
+            key_table.revoked.is_(False),
+            or_(key_table.expires_at.is_(None), key_table.expires_at > now),
+            or_(key_table.max_uses.is_(None), key_table.use_count < key_table.max_uses),
+        )
+        .values(use_count=key_table.use_count + 1, last_used_at=now)
+        .execution_options(synchronize_session=False)
+    )
     validated_key = (
         session.query(models.RegistrationKey)
         .filter(models.RegistrationKey.key == raw_key)
         .first()
     )
-    if validated_key is None or not validated_key.is_usable():
+    if validated_key is None or not taken.rowcount:
+        enrollment_guard.record_failure(request)
         raise HTTPException(
             status_code=403,
             detail=_("Invalid or expired registration key"),
@@ -305,7 +351,22 @@ def _resolve_enrollment_tenant(raw_token):
     return resolution
 
 
-def consume_enrollment_token(raw_token) -> None:
+def checked_enrollment(registration_data, request=None):
+    """``_resolve_enrollment_tenant`` behind the failed-credential limit
+    (enrollment_guard): 429 for an address that has had too many refusals,
+    and a refusal here counts toward it."""
+    has_credential = bool(
+        registration_data.enrollment_token or registration_data.registration_key
+    )
+    enrollment_guard.check(request, has_credential)
+    try:
+        return _resolve_enrollment_tenant(registration_data.enrollment_token)
+    except HTTPException:
+        enrollment_guard.record_failure(request)
+        raise
+
+
+def consume_enrollment_token(raw_token, request=None) -> None:
     """A registration that creates a host takes one use of its token; 403
     when it is expired or used up.  (Resolving it took none: an enrolled
     agent sends it on every start -- 2026-12-01.)"""
@@ -317,6 +378,7 @@ def consume_enrollment_token(raw_token) -> None:
 
     with partition_session(partition=PARTITION_REGISTRY) as session:
         if not enrollment_service.consume(session, raw_token):
+            enrollment_guard.record_failure(request)
             raise HTTPException(
                 status_code=403, detail=_("Invalid or expired enrollment token")
             )
@@ -452,10 +514,10 @@ def _host_write_engine(enrollment_tenant_id):
 
 
 def _apply_registration_key_enrollment(session, host, validated_key):
-    """Phase 8.1: enroll the host into the matched key's access group and bump the
-    key's ``use_count`` / ``last_used_at``.  No-op when no key matched.  Extracted
-    from ``register_host`` to keep its cognitive complexity under the cap; the
-    caller commits so "use_count reflects successful enrollments" stays atomic."""
+    """Phase 8.1: enroll the host into the matched key's access group.  No-op
+    when no key matched.  The use was taken by ``_validate_registration_key``
+    (one conditional UPDATE, 28.4); the caller commits both with the host, so
+    "use_count reflects successful enrollments" stays atomic."""
     if validated_key is None:
         return
     if validated_key.access_group_id is not None:
@@ -465,5 +527,3 @@ def _apply_registration_key_enrollment(session, host, validated_key):
                 access_group_id=validated_key.access_group_id,
             )
         )
-    validated_key.use_count = (validated_key.use_count or 0) + 1
-    validated_key.last_used_at = datetime.now(timezone.utc).replace(tzinfo=None)

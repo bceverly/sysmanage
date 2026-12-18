@@ -257,7 +257,9 @@ class TestStoreSecretPathShaping:
         out = svc.store_secret("k", "d", "ssh_key", "public")
         assert out["version"] is None
         assert out["vault_path"].startswith("secret/data/secrets/ssh/")
-        assert out["vault_token"] == svc.token
+        # A per-row reference, never the server's own token (ROADMAP 28.5)
+        assert out["vault_token"] != svc.token
+        assert out["vault_token"].startswith("ref-")
 
 
 # ---------------------------------------------------------------------------
@@ -286,12 +288,19 @@ class TestRetrieveSecret:
         with pytest.raises(VaultError, match="invalid|format"):
             svc.retrieve_secret("secret/data/foo")
 
-    def test_swaps_token_and_restores(self):
+    def test_a_stored_token_is_never_used(self):
+        """A row's stored value is a reference; an old row's copy of a former
+        server token must not be sent (ROADMAP 28.5)."""
         svc = _make_service(token="default-tok")
-        svc.session.get.return_value = _response(json_body={"data": {"data": {"x": 1}}})
-        # Passing a different token should swap the header for the call and
-        # restore it afterwards.
-        svc.retrieve_secret("secret/data/foo", vault_token="other-tok")
+        seen = []
+
+        def _get(*_a, **_k):
+            seen.append(svc.session.headers["X-Vault-Token"])
+            return _response(json_body={"data": {"data": {"x": 1}}})
+
+        svc.session.get.side_effect = _get
+        svc.retrieve_secret("secret/data/foo", vault_token="old-root-tok")
+        assert seen == ["default-tok"]
         assert svc.session.headers["X-Vault-Token"] == "default-tok"
 
     def test_unexpected_exception_wrapped(self):

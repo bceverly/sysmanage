@@ -34,6 +34,7 @@ import { usePlugins } from '../plugins';
 
 import HostDetailHeader from '../Components/HostDetail/HostDetailHeader';
 import HeldCommandsBanner from '../Components/HostDetail/HeldCommandsBanner';
+import RefusedCommandsBanner from '../Components/HostDetail/RefusedCommandsBanner';
 import AgentLostInSelfUpdateAlert from '../Components/HostDetail/AgentLostInSelfUpdateAlert';
 import { useHeldAwareNotices, useHeldCommands } from '../Components/HostDetail/useHeldCommands';
 import HostDetailNavRail from '../Components/HostDetail/HostDetailNavRail';
@@ -59,6 +60,7 @@ import DiskSpaceNotice from '../Components/DiskSpaceNotice';
 import RebootRequiredNotice from '../Components/RebootRequiredNotice';
 import { useHostTabNavigation } from '../Components/HostDetail/useHostTabNavigation';
 import { useCertificateGrid } from '../Components/HostDetail/useCertificateGrid';
+import { useRebootFromQuery } from '../Components/HostDetail/useRebootGate';
 import { isUbuntuFamily } from '../utils/osFamily';
 
 // Large page component that coordinates host details, hardware info, software, virtualization, and multiple interactive features
@@ -492,6 +494,8 @@ const HostDetail = () => { // NOSONAR
         setShutdownConfirmOpen,
         reenrollConfirmOpen,
         setReenrollConfirmOpen,
+        reenrollCode,
+        setReenrollCode,
         rebootPreCheckData,
         setRebootPreCheckData,
         rebootPreCheckLoading,
@@ -521,6 +525,8 @@ const HostDetail = () => { // NOSONAR
         handleCancelDelete,
         handleRequestDiagnostics,
     } = useHostLifecycle({ hostId, host, setHost, supportsChildHosts, fetchVirtualizationStatus, t, ...held });
+    // ?reboot=1 (the vulnerability page's "Fixed on reboot") opens the reboot confirmation.
+    useRebootFromQuery(host, handleRebootClick);
 
     const {
         filteredStorageDevices,
@@ -605,6 +611,7 @@ const HostDetail = () => { // NOSONAR
             <DiskSpaceNotice host={host} />
             <RebootRequiredNotice host={host} />
             <HeldCommandsBanner hostId={hostId || ''} status={heldStatus} onReleased={() => { void refreshHeld(); }} />
+            <RefusedCommandsBanner hostId={hostId || ''} />
 
             {/* Two-pane layout: grouped category rail on the left, content on the
                 right -- replaces the old overflowing horizontal tab strip. */}
@@ -797,6 +804,7 @@ const HostDetail = () => { // NOSONAR
                     virtualizationLoading={virtualizationLoading}
                     virtualizationStatus={virtualizationStatus}
                     visiblePluginTabs={visiblePluginTabs}
+                    handleRebootClick={handleRebootClick}
                 />
             </Box>
 
@@ -817,6 +825,8 @@ const HostDetail = () => { // NOSONAR
                 handleShutdownConfirm={handleShutdownConfirm}
                 reenrollConfirmOpen={reenrollConfirmOpen}
                 setReenrollConfirmOpen={setReenrollConfirmOpen}
+                reenrollCode={reenrollCode}
+                setReenrollCode={setReenrollCode}
                 handleReenrollConfirm={handleReenrollConfirm}
                 hostnameEditOpen={hostnameEditOpen}
                 setHostnameEditOpen={setHostnameEditOpen}

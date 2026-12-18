@@ -545,7 +545,7 @@ class TestUpdateUser:
         user_data = User(
             userid="updated@example.com",
             active=False,
-            password="newpassword",
+            password="NewPassword-123!",  # the policy applies to edits (28.5)
             first_name="Updated",
             last_name="User",
         )

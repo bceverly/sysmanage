@@ -133,6 +133,19 @@ def _apply_child_host_op_result(
             # Child may have been deleted by another path (e.g. listing
             # reconciliation) before this result landed.  Nothing to do.
             return
+        # pylint: disable-next=import-outside-toplevel
+        from backend.websocket import inbound_identity
+
+        if not inbound_identity.same_host(child.parent_host_id, host_id):
+            # 28.5: the correlation names this host, but the child row is
+            # another parent's -- never act on it.
+            inbound_identity.refuse(
+                "child host result for another host's child",
+                "child_host_op",
+                host_id,
+                f"child={child_id} action={action}",
+            )
+            return
 
         if action == "delete":
             _apply_child_host_delete_result(session, child, outcome)

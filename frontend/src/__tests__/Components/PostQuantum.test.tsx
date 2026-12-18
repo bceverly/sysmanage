@@ -64,7 +64,7 @@ describe('which banner', () => {
         expect(bannerKind(status({ channel }, { channel_none: 2 }))).toBe('lane');
         expect(bannerKind(status({ channel, banner: false }, { channel_none: 1 }))).toBe('lane');
         expect(bannerKind(status({ channel, required: true }, { channel_none: 1 }))).toBe('lane');
-        expect(bannerKind(status({ channel, required: true, refused: [{} as never] }, { channel_none: 1 }))).toBe('refused');
+        expect(bannerKind(status({ channel, required: true, refused: [{ verified: true, host_id: 'h1', count: 1 } as never] }, { channel_none: 1 }))).toBe('refused');
         expect(bannerKind(status({ channel: { ...channel, required: false } }, { channel_none: 2 }))).toBe('ready');
     });
     it('warns while hosts are classical or silent', () => {
@@ -99,6 +99,11 @@ describe('which banner', () => {
         expect(bannerKind(status({ required: true, refused, banner: false }))).toBe('refused');
         expect(bannerKind(status({ required: true, refused: [] }))).toBeNull();
     });
+
+    it('raises no alarm for clients that never proved an agent identity (a scanner, 2026-12-18)', () => {
+        const refused = [{ verified: false, address: '185.12.59.118', count: 2 }];
+        expect(bannerKind(status({ required: true, refused }))).toBeNull();
+    });
     it('says nothing once required, or with no hosts', () => {
         expect(bannerKind(status({ required: true }, { classical: 1 }))).toBeNull();
         expect(bannerKind(status({}, { post_quantum: 0 }))).toBeNull();
@@ -131,7 +136,7 @@ describe('PostQuantumBanner', () => {
     });
 
     it('goes at once when the list is cleared on the settings card, not at its next check (2026-12-13)', async () => {
-        const refused = [{ verified: false, address: '185.12.59.118', count: 1 }];
+        const refused = [{ verified: true, host_id: 'h1', name: 'laptop', count: 1 }];
         service.get.mockResolvedValue({ status: status({ required: true, refused }), browserGroup: null });
         render(<MemoryRouter><PostQuantumBanner /></MemoryRouter>);
         expect((await screen.findByTestId('post-quantum-banner')).getAttribute('data-kind')).toBe('refused');
@@ -257,13 +262,16 @@ describe('PostQuantumCard', () => {
         service.get.mockResolvedValue({ status: status({ required: true, refused }), browserGroup: 'X25519MLKEM768' });
         service.clearRefused.mockResolvedValue({ status: status({ required: true, refused: [] }), browserGroup: 'X25519MLKEM768' });
         render(<PostQuantumCard />);
-        const panel = await screen.findByTestId('post-quantum-refused');
-        expect(panel).toHaveTextContent('laptop.lab');
-        expect(panel).toHaveTextContent('known host');
-        expect(panel).toHaveTextContent('who.example');
-        expect(panel).toHaveTextContent('not a verified host');
-        expect(panel).toHaveTextContent('attempts: 3');
-        fireEvent.click(screen.getByText('Clear the list'));
+        const agents = await screen.findByTestId('post-quantum-refused-agents');
+        expect(agents).toHaveTextContent('laptop.lab');
+        expect(agents).toHaveTextContent('known host');
+        expect(agents).toHaveTextContent('attempts: 3');
+        expect(agents).not.toHaveTextContent('who.example');
+        const others = screen.getByTestId('post-quantum-refused-unidentified');
+        expect(others).toHaveTextContent('Unidentified clients refused');
+        expect(others).toHaveTextContent('who.example');
+        expect(others).toHaveTextContent('not a verified host');
+        fireEvent.click(screen.getByText('Clear both lists'));
         await waitFor(() => expect(screen.queryByTestId('post-quantum-refused')).toBeNull());
         expect(service.clearRefused).toHaveBeenCalled();
     });
@@ -274,5 +282,15 @@ describe('PostQuantumCard', () => {
         render(<PostQuantumCard />);
         await screen.findByTestId('post-quantum-refused');
         expect(screen.queryByText('Clear the list')).toBeNull();
+    });
+
+    it('shows only scanners calmly, with no red panel (2026-12-18)', async () => {
+        const refused = [{ verified: false, address: '185.12.59.118', count: 2 }];
+        service.get.mockResolvedValue({ status: status({ required: true, refused }), browserGroup: null });
+        render(<PostQuantumCard />);
+        const others = await screen.findByTestId('post-quantum-refused-unidentified');
+        expect(others).toHaveTextContent('185.12.59.118');
+        expect(screen.queryByTestId('post-quantum-refused-agents')).toBeNull();
+        expect(screen.getByText('Clear the list')).toBeTruthy();
     });
 });

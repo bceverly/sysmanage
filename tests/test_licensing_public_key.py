@@ -136,18 +136,17 @@ class TestLoadCachedKey:
 class TestSaveCachedKey:
     """Tests for _save_cached_key function."""
 
-    def test_saves_key_to_memory(self):
-        """Test saves key to memory cache."""
+    def test_saves_key_to_memory(self, tmp_path):
+        """Test saves key to memory cache (and to the patched file, never
+        the real /var/lib/sysmanage/license, which a dev box can write)."""
         from backend.licensing import public_key
 
-        mock_dir = MagicMock()
-        mock_file = MagicMock()
-
-        with patch.object(public_key, "CACHE_DIR", mock_dir):
-            with patch.object(public_key, "CACHE_FILE", mock_file):
-                public_key._save_cached_key("new-key-data")
+        cache_file = tmp_path / "license" / "public_key.pem"
+        with patch.object(public_key, "_cache_file", return_value=cache_file):
+            public_key._save_cached_key("new-key-data")
 
         assert public_key._cache["public_key"] == "new-key-data"
+        assert cache_file.read_text() == "new-key-data"
         # Clean up
         public_key._cache["public_key"] = None
 
@@ -155,10 +154,10 @@ class TestSaveCachedKey:
         """Test handles write errors gracefully."""
         from backend.licensing import public_key
 
-        mock_dir = MagicMock()
-        mock_dir.mkdir.side_effect = Exception("Permission denied")
+        cache_file = MagicMock()
+        cache_file.parent.mkdir.side_effect = Exception("Permission denied")
 
-        with patch.object(public_key, "CACHE_DIR", mock_dir):
+        with patch.object(public_key, "_cache_file", return_value=cache_file):
             # Should not raise
             public_key._save_cached_key("error-key-data")
 

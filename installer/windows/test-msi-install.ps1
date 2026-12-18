@@ -441,6 +441,8 @@ if ($TestServing) {
 
         Restart-Service -Name "SysManageNginx" -Force -EA Stop
         Start-Sleep -Seconds 3
+        # -k on purpose: the self-signed certificate made just above, on this
+        # machine's loopback; only the status code is read (28.4).
         $code = (& curl.exe -k -s -o NUL -w "%{http_code}" https://localhost/ 2>&1)
         switch ($code) {
             "200" { return "HTTPS 200 - the console is being served" }

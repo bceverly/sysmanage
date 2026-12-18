@@ -342,6 +342,9 @@ def helper(tmp_path):
         + f'restart_sysmanage() {{\n\ttouch "{marker}"\n}}\n'
         + script[end:]
     )
+    # The agent-mtls step works on this machine's real paths: covered with
+    # its own stand-ins in tests/test_restart_helper_mtls.py.
+    script = script.replace("\nensure_agent_mtls\n", "\n:\n", 1)
     path = tmp_path / "helper.sh"
     path.write_text(script, encoding="utf-8")
     request = tmp_path / "restart-request"

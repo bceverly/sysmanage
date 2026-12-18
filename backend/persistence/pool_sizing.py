@@ -216,6 +216,8 @@ def tenant_engine_kwargs(app_config: Optional[Dict[str, Any]] = None) -> Dict[st
         "pool_size": size,
         "max_overflow": overflow,
         "pool_timeout": pool["timeout"],
+        # No bound values in database errors or logs (ROADMAP 28.5)
+        "hide_parameters": True,
     }
 
 

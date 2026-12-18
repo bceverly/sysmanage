@@ -58,6 +58,8 @@ exporters:
   # OTLP exporter (for sending to other collectors or backends)
   otlp:
     endpoint: localhost:4317
+    # Plaintext only because it stays on this host's loopback; a collector
+    # elsewhere gets TLS with its certificate verified, never insecure (28.4).
     tls:
       insecure: true
 

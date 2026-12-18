@@ -70,6 +70,12 @@ registry:
   host: "localhost"
   port: 5432
   name: "sysmanage"
+  # A database on another machine is reached only over verified TLS (a local
+  # one is unchanged).  sslmode: verify-full (default) or verify-ca;
+  # sslrootcert: the CA file that signed its certificate ("system" = the
+  # system's trusted CAs, the default).  A weaker mode stops startup.
+  # sslmode: "verify-full"
+  # sslrootcert: "/etc/sysmanage/certs/postgresql-ca.pem"
 
 # OpenBAO secrets broker.  The installer installs, initializes and unseals a
 # local one (the SysManageOpenBAO service; the SysManage service unseals it

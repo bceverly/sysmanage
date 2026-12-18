@@ -40,6 +40,7 @@ from backend.persistence.models.federation import (
     FederationSiteSyncEvent,
 )
 from backend.services import federation_identity_service as identity_svc
+from backend.utils.output_safety import check_http_url
 
 # Per-site cap and age cap for the sync-event timeline series (Phase 12.2).
 # Mirrors the rollup-retention defaults: keep recent points for the graph,
@@ -316,6 +317,8 @@ def create_site(
         raise ValueError("Site name is required")
     if not url or not url.strip():
         raise ValueError("Site url is required")
+    # 28.5: the coordinator fetches this URL and the console links to it.
+    url = check_http_url(url)
     if token_ttl_hours <= 0:
         raise ValueError("token_ttl_hours must be > 0")
     if site_identity_public_key_pem:
@@ -655,6 +658,11 @@ def update_site(
     unknown = set(fields) - _UPDATABLE_FIELDS
     if unknown:
         raise ValueError(f"Unknown / non-updatable site fields: {sorted(unknown)}")
+    if "url" in fields:
+        # 28.5: http(s) only, as at registration.
+        fields["url"] = check_http_url(fields["url"])
+        if not fields["url"]:
+            raise ValueError("Site url is required")
 
     # Special: name uniqueness when changing it.
     if "name" in fields and fields["name"] != site.name:
@@ -848,6 +856,9 @@ def record_sync(
     return site
 
 
+MAX_CAPABILITIES_JSON_LENGTH = 65_536
+
+
 def apply_site_metadata(
     session: Session,
     site_id: Any,
@@ -875,7 +886,12 @@ def apply_site_metadata(
         site.connection_state = str(conn_state)[:16]
     capabilities = metadata.get("capabilities")
     if capabilities is not None:
-        site.capabilities_json = json.dumps(capabilities, sort_keys=True)
+        encoded = json.dumps(capabilities, sort_keys=True, default=str)
+        # A site reports a short module list; this bound only stops one site
+        # from filling the coordinator's registry row (ROADMAP 28.4).
+        if len(encoded) > MAX_CAPABILITIES_JSON_LENGTH:
+            raise ValueError("site capabilities are too large")
+        site.capabilities_json = encoded
     host_count = metadata.get("host_count")
     if isinstance(host_count, int) and host_count >= 0:
         site.host_count = host_count

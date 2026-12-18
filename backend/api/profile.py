@@ -12,13 +12,14 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from argon2 import PasswordHasher
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from PIL import Image
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_user_not_found
+from backend.auth import session_state
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import db, models
@@ -146,7 +147,10 @@ def update_profile(
 
 @router.put("/profile/password", dependencies=[Depends(JWTBearer())])
 def change_password(
-    password_data: PasswordChange, current_user: str = Depends(get_current_user)
+    password_data: PasswordChange,
+    request: Request,
+    response: Response,
+    current_user: str = Depends(get_current_user),
 ):
     """
     Change the current user's password.
@@ -180,10 +184,22 @@ def change_password(
         if not user:
             raise HTTPException(status_code=404, detail=error_user_not_found())
 
-        # Verify current password using argon2-cffi
+        # Verify current password using argon2-cffi.  A wrong one counts
+        # toward the account lockout, as at login: a stolen session must not
+        # be a way to guess the password without limit (ROADMAP 28.5).
+        from backend.security.login_security import (  # noqa: PLC0415
+            login_security,
+        )
+
+        if login_security.is_user_account_locked(user):
+            raise HTTPException(
+                status_code=423,
+                detail=_("Account is locked due to too many failed login attempts"),
+            )
         try:
             argon2_hasher.verify(user.hashed_password, password_data.current_password)
         except Exception as exc:
+            login_security.record_failed_login_for_user(user, session)
             raise HTTPException(
                 status_code=400, detail=_("Current password is incorrect")
             ) from exc
@@ -194,10 +210,18 @@ def change_password(
         # Update password and last access time
         user.hashed_password = new_password_hash
         user.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
+        # Every other session of this account ends (one signed in with the
+        # old password, wherever it is); this one continues on new tokens.
+        session_state.revoke_user_sessions(user)
 
         session.commit()
 
-        return {"message": _("Password changed successfully")}
+    from backend.api.auth import reissue_session  # noqa: PLC0415
+
+    return {
+        "message": _("Password changed successfully"),
+        "Authorization": reissue_session(request, response, current_user),
+    }
 
 
 # Security configuration for image uploads

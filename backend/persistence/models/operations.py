@@ -23,6 +23,7 @@ from sqlalchemy.orm import relationship
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
+from backend.security.at_rest import EncryptedString
 
 # Constants for commonly used values
 HOST_ID_FK = "host.id"
@@ -567,7 +568,8 @@ class UbuntuProSettings(Base):
     __tablename__ = "ubuntu_pro_settings"
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
     organization_name = Column(String(255), nullable=True)
-    master_key = Column(String(255), nullable=True)  # Encrypted Ubuntu Pro key
+    # The Ubuntu Pro contract key, encrypted at rest (ROADMAP 28.5)
+    master_key = Column(EncryptedString(255), nullable=True)
     auto_attach_enabled = Column(Boolean, nullable=False, default=False)
     created_at = Column(DateTime, nullable=False)
     updated_at = Column(DateTime, nullable=False)

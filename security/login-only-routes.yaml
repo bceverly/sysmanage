@@ -40,6 +40,9 @@ routes:
   - route: POST /host/{host_id}/request-user-access-update
     where: sysmanage/backend/api/host_data_updates.py:request_user_access_update
     reason: Asks the agent to resend its users and groups; no change on the host.
+  - route: POST /hosts/refresh
+    where: sysmanage/backend/api/host_bulk_admin.py:refresh_hosts
+    reason: The Hosts page's "refresh data" for the checked hosts in one request; sends only the fixed report requests (OS version, hardware, updates check, system info, virtualization support), no parameters, no change on any host.
   - route: POST /host/refresh/software/{host_id}
     where: sysmanage/backend/api/host_operations.py:refresh_host_software
     reason: Asks the agent to resend its software inventory; no change on the host.
@@ -61,3 +64,6 @@ routes:
   - route: GET /query-packs/live/{live_id}
     where: sysmanage/backend/api/query_packs.py:get_live_query
     reason: Reading a live query sweeps timed-out hosts and releases the next wave of the query already created (creating one checks the role); it cannot choose what runs or on which hosts.
+  - route: POST /agent/package-hashes
+    where: sysmanage/backend/api/agent_package_vouch.py:agent_package_hashes
+    reason: Not a user route; an agent asks it with its own connection and host tokens (no user login reaches it, 401). It queues nothing; it answers the asking host with the publisher's SHA-256 of the newest release's package files, signed for that host, so its root helper installs only the genuine file the agent already chose to install.

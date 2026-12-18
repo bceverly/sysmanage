@@ -355,6 +355,8 @@ describe('ReportViewer Page', () => {
       const iframe = screen.getByTitle('Report Content');
       expect(iframe).toHaveAttribute('title', 'Report Content');
       expect(iframe).toHaveStyle('width: 100%');
+      // 28.5: the report (agent-reported text) never runs script here.
+      expect(iframe).toHaveAttribute('sandbox', '');
     });
   });
 

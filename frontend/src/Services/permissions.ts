@@ -104,6 +104,8 @@ export const SecurityRoles = {
     // - Shared state (28.5): one message to every agent; settings pushed to agents
     SEND_BROADCAST: 'Send Broadcast',
     MANAGE_AGENT_CONFIGURATION: 'Manage Agent Configuration',
+    // - Provisioning (Pro+ provisioning engine, 28.5): every change and action
+    MANAGE_PROVISIONING: 'Manage Provisioning',
 
     // Integration Management
     // - Queue Operations (alphabetical)
@@ -112,6 +114,8 @@ export const SecurityRoles = {
     ENABLE_GRAFANA_INTEGRATION: 'Enable Grafana Integration',
     // - Graylog Operations (alphabetical)
     ENABLE_GRAYLOG_INTEGRATION: 'Enable Graylog Integration',
+    // - Alert notification channels (Pro+ alerting engine, 28.5)
+    MANAGE_ALERTING: 'Manage Alerting',
     // - OpenTelemetry Operations (alphabetical)
     DEPLOY_OPENTELEMETRY: 'Deploy OpenTelemetry',
     RESTART_OPENTELEMETRY_SERVICE: 'Restart OpenTelemetry Service',

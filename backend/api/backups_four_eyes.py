@@ -37,6 +37,12 @@ from backend.security.roles import SecurityRoles
 from backend.services import backup_four_eyes as four_eyes
 from backend.services import backup_jobs as jobs
 from backend.services import fleet_four_eyes
+
+# Imported for their four-eyes kinds (registered on import, 28.5).
+from backend.services import fleet_rate_hold  # noqa: F401  pylint: disable=W0611
+from backend.services import (  # noqa: F401  pylint: disable=W0611
+    fleet_schedule_approval,
+)
 from backend.services import backup_reach as reach
 from backend.services.audit_service import EntityType
 
@@ -121,6 +127,9 @@ class FleetFourEyesBody(BaseModel):
     hosts: int = Field(
         default=fleet_four_eyes.DEFAULT_HOSTS, ge=1, le=fleet_four_eyes.MAX_HOSTS
     )
+    # The rate-based hold's window in minutes (28.5); left as it is when
+    # absent (an older page sends only the two above).
+    window: Optional[int] = Field(default=None, ge=1, le=fleet_four_eyes.MAX_WINDOW)
 
 
 class RejectBody(BaseModel):
@@ -128,10 +137,8 @@ class RejectBody(BaseModel):
 
 
 def _can_approve(current_user, view: Dict[str, Any]) -> bool:
-    """Does ``current_user`` hold the role approving this request needs?"""
-    kind = four_eyes.KINDS.get(view["kind"])
-    role = kind.role if kind is not None else SecurityRoles.RESTORE_FILES
-    return bool(current_user.has_role(role))
+    """Does ``current_user`` hold what approving this request needs?"""
+    return four_eyes.holds_roles(current_user, view["kind"], view.get("roles"))
 
 
 @router.get("/backups/four-eyes")
@@ -170,7 +177,7 @@ def put_fleet_four_eyes(
     _require(current_user, SecurityRoles.EDIT_USER_SECURITY_ROLES)
     _engine_or_402()
     before = fleet_four_eyes.settings()
-    fleet_four_eyes.set_settings(body.enabled, body.hosts)
+    fleet_four_eyes.set_settings(body.enabled, body.hosts, body.window)
     after = fleet_four_eyes.settings()
     _audit(
         db,
@@ -235,6 +242,7 @@ def approve_restore(
     )
     request.run_id = uuid.UUID(out["id"]) if out.get("id") else None
     db.commit()
+    four_eyes.close(request)  # carried out: what it kept elsewhere goes
     return out
 
 
@@ -274,6 +282,7 @@ def reject_restore(
     request.reason = body.reason
     _decided_audit(db, current_user, request, "rejected", {"reason": body.reason})
     db.commit()
+    four_eyes.close(request)
     return {"status": "rejected"}
 
 
@@ -294,4 +303,5 @@ def withdraw_restore(
     )
     _decided_audit(db, current_user, request, "withdrawn", {})
     db.commit()
+    four_eyes.close(request)
     return {"status": "withdrawn"}

@@ -22,6 +22,7 @@ from backend.security import (
     agent_identity,
     agent_mtls,
     command_keys,
+    pending_cap,
     session_binding,
 )
 from backend.services import agent_version_change
@@ -193,6 +194,28 @@ def _proven_host(claim, hostname):
     return None
 
 
+def _pending_cap_refusal(db, claim, hostname, auto_approve_token):
+    """28.4 (Bryan, 2026-12-18): the reply refusing a SYSTEM_INFO that would
+    create a new pending host while the database is at the pending-host cap
+    (pending_cap), else None.  A known host, a child with an auto-approve
+    token and a host already on record by name are never refused here."""
+    if claim.host is not None or auto_approve_token or not hostname:
+        return None
+    if db.query(Host.id).filter(Host.fqdn == hostname).first() is not None:
+        return None
+    if not pending_cap.over_cap(db):
+        return None
+    return {
+        "message_type": "error",
+        "error_type": "too_many_pending_hosts",
+        "message": _(
+            "Too many hosts are waiting for approval. Try again later, or ask "
+            "an administrator to approve or remove pending hosts."
+        ),
+        "data": {},
+    }
+
+
 def _identity_refusal(db, connection, claim, message_data):
     """28.5: the reply refusing a SYSTEM_INFO whose host name is not a plain
     name, or is ANOTHER host's name, else None.
@@ -296,7 +319,9 @@ async def _handle_system_info_impl(db: Session, connection, message_data: dict):
         return refusal
     if await session_binding.system_info_refused(connection, claim.host):
         return None  # closed: its connection token names another host (28.4)
-    refusal = _identity_refusal(db, connection, claim, message_data)
+    refusal = _identity_refusal(
+        db, connection, claim, message_data
+    ) or _pending_cap_refusal(db, claim, hostname, auto_approve_token)
     if refusal is not None:
         return refusal
     # Stored, shown and passed on to other systems: plain addresses only.

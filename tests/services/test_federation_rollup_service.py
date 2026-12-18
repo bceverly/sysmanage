@@ -123,12 +123,12 @@ class TestUpsertHostDirectory:
         assert entry.os_version == "24.04"
         assert entry.status == "down"
 
-    def test_site_move_updates_site_id(self, session, enrolled_site):
-        """If an agent re-registers under a different coordinator-site
-        binding, the directory row's site_id flips to the new owner."""
+    def test_other_site_cannot_take_over_a_host(self, session, enrolled_site):
+        """ROADMAP 28.4: a site writes only its own directory rows.  Naming
+        another site's host id used to move the row to the reporting site
+        and overwrite it."""
         import uuid
 
-        # Second site.
         other = quick_enroll(session, name="Pittsburgh", url="https://b.x")
         session.commit()
 
@@ -137,20 +137,22 @@ class TestUpsertHostDirectory:
             session,
             site_id=enrolled_site.id,
             host_id=host_id,
-            fqdn="moves.example.com",
+            fqdn="owned.example.com",
         )
         session.commit()
 
-        rsvc.upsert_host_directory_entry(
-            session,
-            site_id=other.id,
-            host_id=host_id,
-            fqdn="moves.example.com",
-        )
+        with pytest.raises(rsvc.HostOwnedByOtherSiteError):
+            rsvc.upsert_host_directory_entry(
+                session,
+                site_id=other.id,
+                host_id=host_id,
+                fqdn="defaced.example.com",
+            )
         session.commit()
 
         entry = rsvc.get_host_directory_entry(session, host_id)
-        assert entry.site_id == other.id
+        assert entry.site_id == enrolled_site.id
+        assert entry.fqdn == "owned.example.com"
 
     def test_unknown_field_raises(self, session, enrolled_site):
         import uuid

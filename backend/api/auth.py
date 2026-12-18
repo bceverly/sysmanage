@@ -16,12 +16,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import sessionmaker
 
+from backend.api.api_keys import forbid_api_key_auth
+from backend.auth import session_state
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import (
+    TOKEN_REFRESH,
     decode_jwt,
     sign_jwt,
     sign_mfa_pending_token,
     sign_refresh_token,
+    sign_session,
 )
 from backend.config import config
 from backend.config.install_secrets import is_placeholder
@@ -255,9 +259,11 @@ def _try_admin_login(
 
     # Land the user in their default tenant (multi-tenancy); None = server scope.
     default_tenant = _default_tenant_id_for_user(login_data.userid)
-    refresh_token = sign_refresh_token(login_data.userid, tenant_id=default_tenant)
+    auth_token, refresh_token = sign_session(
+        login_data.userid, tenant_id=default_tenant
+    )
     _set_refresh_cookie(response, refresh_token, jwt_refresh_timeout, is_secure)
-    return {"Authorization": sign_jwt(login_data.userid, tenant_id=default_tenant)}
+    return {"Authorization": auth_token}
 
 
 def _idp_fallback_allowed(session) -> bool:
@@ -418,8 +424,9 @@ def _authenticate_db_user(  # NOSONAR
 
     # Land the user in their default tenant (multi-tenancy); None = server scope.
     default_tenant = _default_tenant_id_for_user(login_data.userid)
-    auth_token = sign_jwt(login_data.userid, tenant_id=default_tenant)
-    refresh_token = sign_refresh_token(login_data.userid, tenant_id=default_tenant)
+    auth_token, refresh_token = sign_session(
+        login_data.userid, tenant_id=default_tenant
+    )
     _set_refresh_cookie(response, refresh_token, jwt_refresh_timeout, is_secure)
     return {"Authorization": auth_token}
 
@@ -503,18 +510,48 @@ def refresh(request: Request):
     then a 403 - Forbidden error will be returned, forcing the client to
     re-authenticate via a user-managed login.
     """
-    if request.cookies and "refresh_token" in request.cookies:
-        refresh_token = request.cookies["refresh_token"]
-        token_dict = decode_jwt(refresh_token)
-        if token_dict:
-            the_userid = token_dict["user_id"]
-            # Preserve the active tenant across a refresh (13.1.B); None in
-            # single-tenant mode, so the token shape is unchanged there.
-            the_tenant = token_dict.get("tenant_id")
-            new_token = sign_jwt(the_userid, tenant_id=the_tenant)
-            return {"Authorization": new_token}
+    refresh_token = (request.cookies or {}).get("refresh_token")
+    token_dict = (
+        decode_jwt(refresh_token, kind=TOKEN_REFRESH) if refresh_token else None
+    )
+    # Only a refresh token of a live session (not signed out, the account
+    # still active, its password not changed since) mints an access token.
+    if token_dict and session_state.session_is_live(token_dict):
+        # The new access token keeps the sign-in's id (so signing out ends
+        # both) and its active tenant (13.1.B; None in single-tenant mode).
+        new_token = sign_jwt(
+            token_dict["user_id"],
+            tenant_id=token_dict.get("tenant_id"),
+            sid=token_dict.get("sid"),
+        )
+        return {"Authorization": new_token}
 
     raise HTTPException(status_code=403, detail=_("Invalid or missing refresh token"))
+
+
+def reissue_session(request: Request, response: Response, userid: str) -> str:
+    """A new sign-in for the caller, after its other sessions were revoked
+    (its own password change): the refresh cookie is replaced and the new
+    access token returned, keeping the active tenant.  The console's next
+    401 refreshes with the new cookie, so the user stays signed in."""
+    tenant_id = _bearer_claims(request).get("tenant_id")
+    access_token, refresh_token = sign_session(userid, tenant_id=tenant_id)
+    _set_refresh_cookie(
+        response,
+        refresh_token,
+        config.get_jwt_refresh_timeout(),
+        _is_secure_cookie_enabled(config.get_config()),
+    )
+    return access_token
+
+
+def _bearer_claims(request: Request) -> dict:
+    """The claims of the session token the request carries ({} for none or
+    an API key)."""
+    auth = request.headers.get("Authorization", "")
+    if not isinstance(auth, str) or not auth.startswith("Bearer "):
+        return {}
+    return decode_jwt(auth[len("Bearer ") :]) or {}
 
 
 class SwitchAccountRequest(BaseModel):
@@ -659,9 +696,13 @@ def list_accounts(current_user: str = Depends(get_current_user)):
         session.close()
 
 
-@router.post("/auth/switch-account", dependencies=[Depends(JWTBearer())])
+@router.post(
+    "/auth/switch-account",
+    dependencies=[Depends(JWTBearer()), Depends(forbid_api_key_auth)],
+)
 def switch_account(
     payload: SwitchAccountRequest,
+    request: Request,
     response: Response,
     current_user: str = Depends(get_current_user),
 ):
@@ -701,20 +742,34 @@ def switch_account(
     jwt_refresh_timeout = config.get_jwt_refresh_timeout()
     is_secure = _is_secure_cookie_enabled(the_config)
 
-    refresh_token = sign_refresh_token(current_user, tenant_id=target_tenant)
+    # The same sign-in, now in another tenant: it keeps its id, so signing
+    # out still ends it.  (An API key cannot switch: it would mint a session.)
+    sid = _bearer_claims(request).get("sid")
+    refresh_token = sign_refresh_token(current_user, tenant_id=target_tenant, sid=sid)
     _set_refresh_cookie(response, refresh_token, jwt_refresh_timeout, is_secure)
-    return {"Authorization": sign_jwt(current_user, tenant_id=target_tenant)}
+    return {"Authorization": sign_jwt(current_user, tenant_id=target_tenant, sid=sid)}
 
 
 @router.post("/logout", dependencies=[Depends(JWTBearer())])
-def logout(request: Request, current_user: str = Depends(get_current_user)):
-    """
-    Log user logout for audit purposes.
-    The actual logout is handled client-side by discarding the JWT token.
-    """
+def logout(
+    request: Request,
+    response: Response,
+    current_user: str = Depends(get_current_user),
+):
+    """Sign out: the session's access and refresh tokens stop working at
+    once (ROADMAP 28.5; before, logout only wrote the audit entry and the
+    tokens kept working until they expired), and the refresh cookie is
+    removed."""
     # Get client information for audit logging
     client_ip = request.client.host if request.client else "unknown"
     user_agent = request.headers.get("user-agent", "unknown")
+
+    claims = _bearer_claims(request)
+    if claims.get("sid"):
+        session_state.revoke_session(
+            claims["sid"], session_state.refresh_lifetime_end(claims.get("iat"))
+        )
+    response.delete_cookie("refresh_token", path="/", domain=config.get_cookie_domain())
 
     # Get the SQLAlchemy session
     session_local = sessionmaker(
@@ -729,20 +784,19 @@ def logout(request: Request, current_user: str = Depends(get_current_user)):
             .first()
         )
 
-        if user:
-            # Log the logout
-            AuditService.log(
-                db=session,
-                user_id=user.id,
-                username=current_user,
-                action_type=ActionType.LOGOUT,
-                entity_type=EntityType.AUTHENTICATION,
-                entity_id=str(user.id),
-                entity_name=current_user,
-                description=f"User {current_user} logged out",
-                result=Result.SUCCESS,
-                ip_address=client_ip,
-                user_agent=user_agent,
-            )
+        # The recovery account has no row: its sign-out is audited too.
+        AuditService.log(
+            db=session,
+            user_id=user.id if user else None,
+            username=current_user,
+            action_type=ActionType.LOGOUT,
+            entity_type=EntityType.AUTHENTICATION,
+            entity_id=str(user.id) if user else None,
+            entity_name=current_user,
+            description=f"User {current_user} logged out",
+            result=Result.SUCCESS,
+            ip_address=client_ip,
+            user_agent=user_agent,
+        )
 
     return {"message": _("Logout successful")}

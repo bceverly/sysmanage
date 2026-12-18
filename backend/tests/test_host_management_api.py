@@ -543,7 +543,11 @@ class TestHostCRUD:
 
             with patch("backend.api.host.sessionmaker") as mock_sessionmaker, patch(
                 "backend.persistence.partitions.request_sessionmaker"
-            ) as mock_rsm, patch("backend.api.host.AuditService"):
+            ) as mock_rsm, patch("backend.api.host.AuditService"), patch(
+                # host_removal writes its own audit entry on db.get_engine():
+                # unpatched, that was the developer's real database.
+                "backend.services.host_removal.AuditService"
+            ):
                 ctx = create_mock_session_context(mock_session)
                 mock_sessionmaker.return_value = ctx
                 mock_rsm.return_value = ctx
@@ -633,6 +637,8 @@ class TestHostRegistration:
             mock_session.query.return_value.filter.return_value.first.return_value = (
                 None  # No existing host
             )
+            # Pending hosts so far, for the pending-registration cap (28.4).
+            mock_session.query.return_value.filter.return_value.count.return_value = 0
 
             new_host = MagicMock()
             new_host.id = uuid.uuid4()
@@ -649,7 +655,7 @@ class TestHostRegistration:
                     mock_session
                 )
 
-                result = register_host(registration_data)
+                register_host(registration_data)
 
                 mock_session.add.assert_called_once()
                 mock_session.commit.assert_called()
@@ -692,8 +698,11 @@ class TestHostRegistration:
                 mock_session.add.assert_not_called()
 
     @pytest.mark.asyncio
-    async def test_register_existing_host_updates(self, mock_config, mock_host):
-        """Test registering an existing host updates the record."""
+    async def test_register_existing_host_without_proof_changes_nothing(
+        self, mock_config, mock_host
+    ):
+        """A registration naming an existing host proves nothing by the name
+        alone (28.4): no new host, and the existing row is not changed."""
         from backend.api.host import HostRegistration, register_host
 
         registration_data = HostRegistration(
@@ -719,9 +728,10 @@ class TestHostRegistration:
 
                 result = register_host(registration_data)
 
-                # Should update existing host, not add new one
+                # Neither a new host nor a change to the existing one
                 mock_session.add.assert_not_called()
-                mock_session.commit.assert_called()
+                mock_session.commit.assert_not_called()
+                assert "host_token" not in result and "id" not in result
 
 
 # =============================================================================
@@ -741,9 +751,7 @@ class TestHostApproval:
 
         with patch("backend.api.host_approval.db") as mock_db, patch(
             "backend.api.host_approval.certificate_manager"
-        ) as mock_cert_mgr, patch(
-            "backend.api.host_approval.queue_ops"
-        ) as mock_queue, patch(
+        ) as mock_cert_mgr, patch("backend.api.host_approval.queue_ops"), patch(
             "backend.api.host_approval.AuditService"
         ):
             mock_db.get_engine.return_value = MagicMock()
@@ -778,7 +786,7 @@ class TestHostApproval:
                 mock_cert_obj.serial_number = 12345
                 mock_x509.load_pem_x509_certificate.return_value = mock_cert_obj
 
-                result = approve_host(str(mock_pending_host.id), mock_admin_user)
+                approve_host(str(mock_pending_host.id), mock_admin_user)
 
                 assert mock_pending_host.approval_status == "approved"
                 mock_session.commit.assert_called()
@@ -859,7 +867,7 @@ class TestHostApproval:
                     mock_session
                 )
 
-                result = reject_host(str(mock_pending_host.id), mock_admin_user)
+                reject_host(str(mock_pending_host.id), mock_admin_user)
 
                 assert mock_pending_host.approval_status == "rejected"
                 mock_session.commit.assert_called()

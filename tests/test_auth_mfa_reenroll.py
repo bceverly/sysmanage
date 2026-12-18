@@ -31,7 +31,7 @@ from unittest.mock import patch
 import pyotp
 import pytest
 from argon2 import PasswordHasher
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -130,6 +130,7 @@ def _complete(db, code, password=None):
     return mfa.enroll_complete(
         mfa.EnrollCompleteRequest(code=code, password=password),
         _request(),
+        Response(),
         db=db,
         current_user=_user(db).userid,
     )
@@ -285,6 +286,7 @@ class TestDisableCountsTowardLockout:
             return mfa.mfa_disable(
                 mfa.DisableRequest(password=password),
                 _request(),
+                Response(),
                 db=db,
                 current_user=_user(db).userid,
             )

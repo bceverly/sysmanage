@@ -36,6 +36,8 @@
     "modeOptional": "可选",
     "modeOptionalHelp": "代理提供的证书必须对其主机有效；没有证书的代理仍可凭主机令牌连接。",
     "noneYet": "目前还没有主机提供证书。代理在更新后会获得证书；服务器软件包添加其代理证书设置后，nginx 就会要求提供证书（当 SysManage CA 存在时，升级会完成此操作）。",
+    "notCheckedYet": "证书已设为强制，但 nginx 尚未转发任何代理证书，因此主机仍凭其主机令牌被接受。服务器软件包的下一次升级会添加要求代理提供证书的 nginx 设置。",
+    "recommendEnforce": "推荐：强制。新安装会强制要求代理证书；此安装会保留当前模式，直到您更改为止。当每台主机都提供有效证书后，请设为强制。",
     "saveError": "无法保存代理证书设置。",
     "title": "代理证书（双向 TLS）"
   },
@@ -340,7 +342,11 @@
     "revokeError": "无法撤销 API 密钥。",
     "revoked": "已撤销",
     "status": "状态",
-    "title": "API密钥"
+    "title": "API密钥",
+    "lifetimeHelp": "密钥最长有效一年。留空则有效期正好为一年。",
+    "tooLong": "API 密钥最长有效一年。请选择更早的过期时间。",
+    "expiryBackfilled": "由升级设置",
+    "expiryBackfilledHint": "此密钥原先没有过期时间。API 密钥现在最长有效一年，因此升级为其设置了自升级之日起一年后的过期时间。请在此之前创建新密钥。"
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana 集成",
     "useManagedServer": {
       "label": "使用托管服务器"
+    },
+    "otlpTls": {
+      "label": "通过 TLS 发送指标",
+      "help": "SysManage 部署的采集器通过 TLS 发送指标（OTLP，端口 4317），并检查接收方的证书。仅在接收方接受 TLS 时开启；要生效，请在每台主机上重新部署 OpenTelemetry。"
+    },
+    "otlpCa": {
+      "label": "接收方 CA 证书（PEM，可选）",
+      "help": "适用于证书由私有 CA 签发的接收方。留空：使用各主机信任的 CA。"
     }
   },
   "graylog": {
@@ -1299,7 +1313,7 @@
     "reasonNotPrivileged": "代理在此主机上没有 root 权限（它以非特权身份运行，且无法使用 sudo 或 doas）",
     "reasonEnginePlan": "仅作为 SysManage 部署计划运行，而不是作为直接的代理命令",
     "reasonSandboxed": "代理在无法执行特权操作的沙盒（严格模式 snap 或 Flatpak）中运行",
-    "reasonTurnedOffOnHost": "在 ⟨0⟩ 主机的代理配置文件中已关闭",
+    "reasonTurnedOffOnHost": "已在此主机的代理配置文件中关闭",
     "reasonRollingRelease": "滚动发行版：没有可升级到的更新版本",
     "reasonNoInPlaceUpgrade": "此版本无法就地升级到更新的版本",
     "reasonNeedsVolumeOwner": "需要卷所有者的密码（Apple Silicon），而代理没有该密码",
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm 为每台虚拟机分配一个 vCPU。",
     "childHostSizingMemoryLabel": "内存 (GiB)",
     "childHostSizingDiskLabel": "磁盘 (GiB)",
-    "childHostResources": "资源"
+    "childHostResources": "资源",
+    "refusedCommands": {
+      "title": "已被此主机的命令策略拒绝",
+      "help": "此主机的代理配置文件 (command_policy.allow) 决定主机接受哪些类型的命令。SysManage 无法更改它：只有主机的管理员可以更改。",
+      "accepts": "此处接受：{{classes}}",
+      "item": "{{time}}：{{command}}（不接受{{commandClass}}）"
+    }
   },
   "hostGroup": {
     "add": "添加",
@@ -2095,10 +2115,7 @@
     "updates": "更新",
     "viewParent": "查看父主机",
     "reenroll": "重新注册代理",
-    "reenrollHint": "用于丢失凭据的重新安装代理：清除凭据并将主机恢复为待批准状态",
     "confirmReenroll": "重新注册此主机的代理？",
-    "confirmReenrollMessage": "这会清除 {{hostname}} 的代理凭据，并将主机恢复为待批准状态。在代理被重新安装并丢失凭据时使用：下一个以此主机身份连接的代理会获得新凭据，在您再次批准该主机之前，不接受它发送的任何内容。",
-    "reenrollDone": "凭据已清除。代理重新连接后，请再次批准该主机。",
     "reenrollFailed": "重新注册主机失败",
     "heldCount": "暂缓：{{count}}",
     "heldTitle": "有命令正在等待维护时段",
@@ -2123,7 +2140,15 @@
       "unknownTip": "自此服务器升级以来未连接。"
     },
     "bulkPartialFailure": "已发送到 {{sent}} 台主机。未发送：\n{{hosts}}",
-    "repairFailed": "无法请求修复软件包管理器。"
+    "repairFailed": "无法请求修复软件包管理器。",
+    "approveFailed": "无法批准这些主机。",
+    "deleteFailed": "无法删除这些主机。",
+    "refreshFailed": "无法请求这些主机刷新其数据。",
+    "reenrollCodeTitle": "一次性重新注册代码",
+    "reenrollCodeMessage": "请将此代码作为 security.reenroll_code 写入 {{hostname}} 的代理配置，然后重启代理。此代码只能使用一次，于 {{expires}} 过期，且不会再次显示。出示此代码的代理将获得新的凭据，旧凭据随即失效。",
+    "confirmReenrollCodeMessage": "这会为 {{hostname}} 签发一个一次性代码。当代理被重新安装并丢失凭据时使用：只有出示该代码的代理才能接管此主机，没有代码的注册得不到此主机的任何内容。在代码被使用之前，当前凭据仍然有效。",
+    "reenrollCodeHint": "适用于重新安装后丢失凭据的代理：签发一个一次性代码，使其可以接管此主机",
+    "noRebootRole": "您没有“重启主机”角色。"
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "请检查主机详细信息或代理日志以获取有关注册过程的更多信息。",
       "selectedHosts": "选定的主机",
       "title": "Ubuntu Pro注册",
-      "useMasterKey": "使用配置的主密钥"
+      "useMasterKey": "使用配置的主密钥",
+      "heldLabel": "等待批准"
     },
     "errors": {
       "clearFailed": "清除主密钥失败",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "自动附加已启用",
       "autoAttachEnabledHelp": "使用主密钥自动将新的Ubuntu主机附加到Pro",
       "masterKey": "Ubuntu Pro主密钥",
-      "masterKeyHelp": "基于合同的Ubuntu Pro密钥，以\"C\"开头。留空以删除。",
+      "masterKeyHelpKeep": "基于合同的 Ubuntu Pro 密钥，以 \"C\" 开头。留空则保留已存储的密钥。",
       "organizationName": "组织名称",
       "organizationNameHelp": "Ubuntu Pro注册的可选组织名称"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "更新所有{{count}}主机的代理",
       "otelDeployWhat": "将OpenTelemetry部署到多个主机（{{count}}）上",
       "otelDeployWhat_one": "将OpenTelemetry部署到单个主机（{{count}}）上",
-      "otelDeployWhat_other": "将OpenTelemetry部署到多个主机（{{count}}）上"
+      "otelDeployWhat_other": "将OpenTelemetry部署到多个主机（{{count}}）上",
+      "hostApproveWhat": "批准 {{count}} 台待处理主机",
+      "hostApproveWhat_one": "批准 {{count}} 台待处理主机",
+      "hostApproveWhat_other": "批准 {{count}} 台待处理主机",
+      "hostDeleteWhat": "删除 {{count}} 台主机",
+      "hostDeleteWhat_one": "删除 {{count}} 台主机",
+      "hostDeleteWhat_other": "删除 {{count}} 台主机",
+      "mwQuarantineWhat": "隔离 {{count}} 台主机上发现的恶意软件",
+      "mwQuarantineWhat_one": "隔离 {{count}} 台主机上发现的恶意软件",
+      "mwQuarantineWhat_other": "隔离 {{count}} 台主机上发现的恶意软件",
+      "mwRestoreWhat": "恢复 {{count}} 台主机上被隔离的文件",
+      "mwRestoreWhat_one": "恢复 {{count}} 台主机上被隔离的文件",
+      "mwRestoreWhat_other": "恢复 {{count}} 台主机上被隔离的文件",
+      "ubuntuProWhat": "将 {{count}} 台主机关联到 Ubuntu Pro",
+      "ubuntuProWhat_one": "将 {{count}} 台主机关联到 Ubuntu Pro",
+      "ubuntuProWhat_other": "将 {{count}} 台主机关联到 Ubuntu Pro",
+      "hostCommandWhat": "{{name}}（逐台向 {{count}} 台主机发送命令之后）",
+      "hostCommandWhat_one": "{{name}}（逐台向 {{count}} 台主机发送命令之后）",
+      "hostCommandWhat_other": "{{name}}（逐台向 {{count}} 台主机发送命令之后）",
+      "fleetWindowLabel": "时间范围（分钟）",
+      "fleetSummaryWindow": "发送到单台主机的命令也会计入：一旦某个人或 API 密钥在 {{minutes}} 分钟内向超过 {{count}} 台主机发送了命令，后续命令也需等待。",
+      "fleetSummaryWindow_one": "发送到单台主机的命令也会计入：一旦某个人或 API 密钥在 {{minutes}} 分钟内向超过 {{count}} 台主机发送了命令，后续命令也需等待。",
+      "fleetSummaryWindow_other": "发送到单台主机的命令也会计入：一旦某个人或 API 密钥在 {{minutes}} 分钟内向超过 {{count}} 台主机发送了命令，后续命令也需等待。",
+      "schedCfgJobWhat": "批准作业模板 {{name}} 的计划（{{count}} 台主机）",
+      "schedCfgJobWhat_one": "批准作业模板 {{name}} 的计划（{{count}} 台主机）",
+      "schedCfgJobWhat_other": "批准作业模板 {{name}} 的计划（{{count}} 台主机）",
+      "schedUpdProfWhat": "批准升级配置文件 {{name}} 的计划（{{count}} 台主机）",
+      "schedUpdProfWhat_one": "批准升级配置文件 {{name}} 的计划（{{count}} 台主机）",
+      "schedUpdProfWhat_other": "批准升级配置文件 {{name}} 的计划（{{count}} 台主机）",
+      "fleetHostsUnknown": "站点上的所有主机（尚未报告数量）",
+      "unknownCountWhat": "{{name}}（未报告主机数量的站点上的所有主机）"
     },
     "hold": {
       "button": "法律保留",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "管理仓库镜像",
       "manage_package_profiles": "管理软件包配置方案",
       "manage_report_templates": "管理报告模板",
-      "manage_dynamic_secrets": "管理动态密钥"
+      "manage_dynamic_secrets": "管理动态密钥",
+      "manage_alerting": "管理告警",
+      "manage_provisioning": "管理置备"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "已知主机",
       "unverified": "不是已验证的主机",
       "lastSeen": "最后尝试 {{when}}",
-      "attempts": "尝试次数：{{attempts}}"
+      "attempts": "尝试次数：{{attempts}}",
+      "clearBoth": "清空两个列表",
+      "unidentifiedTitle": "被拒绝的未识别客户端",
+      "unidentifiedText": "这些客户端在最近 7 天内提出了传统密钥交换，但从未证明自己是您的代理之一。它们通常是互联网扫描程序，没有接触到任何主机或任何数据。仅当某个客户端来自您知道的地址时才需要调查。"
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "这针对的是{{count}}的主机，因此它在备份页面等待另一个具有相同角色的用户进行批准。",
     "held_one": "这针对的是{{count}}主机，因此它在备份页面等待另一位具有相同角色的用户进行批准。",
-    "held_other": "这针对的是{{count}}的主机，因此它在备份页面等待另一个具有相同角色的用户进行批准。"
+    "held_other": "这针对的是{{count}}的主机，因此它在备份页面等待另一个具有相同角色的用户进行批准。",
+    "rateHeld": "您在几分钟内逐台向 {{count}} 台主机发送了命令，因此此命令需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "rateHeld_one": "您在几分钟内逐台向 {{count}} 台主机发送了命令，因此此命令需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "rateHeld_other": "您在几分钟内逐台向 {{count}} 台主机发送了命令，因此此命令需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "scheduleHeld": "已保存。此计划在 {{count}} 台主机上运行，因此其运行需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "scheduleHeld_one": "已保存。此计划在 {{count}} 台主机上运行，因此其运行需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "scheduleHeld_other": "已保存。此计划在 {{count}} 台主机上运行，因此其运行需等待具有相同角色的第二个人在“备份”页面上批准。",
+    "heldUnknown": "此操作针对一个尚未报告其主机数量的站点上的所有主机，因此需要等待具有相同角色的第二个人在备份页面上批准。"
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "清单",
+      "updates": "软件更新",
+      "system": "系统更改",
+      "security": "安全扫描",
+      "scripts": "脚本和代码",
+      "backups": "备份",
+      "unclassified": "未分类的命令"
+    }
   }
 }

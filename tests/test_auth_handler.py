@@ -254,11 +254,17 @@ class TestRoundTrip:
 
     def test_sign_and_decode_refresh_roundtrip(self):
         """Test sign_refresh_token and decode_jwt work together."""
-        from backend.auth.auth_handler import decode_jwt, sign_refresh_token
+        from backend.auth.auth_handler import (
+            TOKEN_REFRESH,
+            decode_jwt,
+            sign_refresh_token,
+        )
 
         user_id = "refresh@example.com"
         token = sign_refresh_token(user_id)
-        decoded = decode_jwt(token)
+        # A refresh token decodes only as one (28.5): never as an access token
+        assert decode_jwt(token) is None
+        decoded = decode_jwt(token, kind=TOKEN_REFRESH)
 
         assert decoded is not None
         assert decoded["user_id"] == user_id

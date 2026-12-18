@@ -36,6 +36,8 @@
     "modeOptional": "Opcional",
     "modeOptionalHelp": "Um certificado apresentado por um agente deve ser válido para o seu host; um agente sem certificado continua se conectando com o token do host.",
     "noneYet": "Nenhum host apresenta um certificado ainda. Os agentes recebem um quando são atualizados; o nginx o solicita assim que o pacote do servidor tiver adicionado as configurações de certificados de agente (uma atualização faz isso quando a CA do SysManage existe).",
+    "notCheckedYet": "Os certificados são obrigatórios, mas o nginx ainda não repassou nenhum certificado de agente, então os hosts ainda são aceitos com o token de host. A próxima atualização do pacote do servidor adiciona as configurações do nginx que pedem aos agentes os seus certificados.",
+    "recommendEnforce": "Recomendado: Obrigatório. Novas instalações exigem certificados de agente; esta instalação mantém o modo atual até que você o altere. Torne-os obrigatórios quando todos os hosts apresentarem um certificado válido.",
     "saveError": "Não foi possível salvar a configuração de certificados de agente.",
     "title": "Certificados de agente (TLS mútuo)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "Falha ao revogar chave da API.",
     "revoked": "Revogado",
     "status": "Estado",
-    "title": "Chaves da API"
+    "title": "Chaves da API",
+    "lifetimeHelp": "Uma chave vale por no máximo um ano. Deixe este campo vazio para que valha exatamente um ano.",
+    "tooLong": "Uma chave de API pode valer por no máximo um ano. Escolha uma data de expiração anterior.",
+    "expiryBackfilled": "Definida pela atualização",
+    "expiryBackfilledHint": "Esta chave não tinha data de expiração. As chaves de API agora valem por no máximo um ano, então a atualização definiu uma expiração um ano após a data da atualização. Crie uma nova chave antes disso."
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Integração Grafana",
     "useManagedServer": {
       "label": "Usar servidor gerenciado"
+    },
+    "otlpTls": {
+      "label": "Enviar métricas por TLS",
+      "help": "Os coletores que o SysManage implanta enviam métricas (OTLP, porta 4317) por TLS e verificam o certificado do receptor. Ative somente quando o receptor aceitar TLS; implante o OpenTelemetry novamente em cada host para aplicar."
+    },
+    "otlpCa": {
+      "label": "Certificado de CA do receptor (PEM, opcional)",
+      "help": "Para um receptor cujo certificado foi assinado por uma CA privada. Vazio: as CAs confiáveis dos hosts."
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "O OpenBSD vmm atribui uma vCPU a cada máquina virtual.",
     "childHostSizingMemoryLabel": "Memória (GiB)",
     "childHostSizingDiskLabel": "Disco (GiB)",
-    "childHostResources": "Recursos"
+    "childHostResources": "Recursos",
+    "refusedCommands": {
+      "title": "Recusado pela política de comandos deste host",
+      "help": "O arquivo de configuração do agente deste host (command_policy.allow) define quais tipos de comando o host aceita. O SysManage não pode alterá-lo: somente o administrador do host pode.",
+      "accepts": "Aceitos aqui: {{classes}}",
+      "item": "{{time}}: {{command}} (não aceitos: {{commandClass}})"
+    }
   },
   "hostGroup": {
     "add": "Adicionar",
@@ -2095,10 +2115,7 @@
     "updates": "Atualizações",
     "viewParent": "Ver host pai",
     "reenroll": "Registrar agente novamente",
-    "reenrollHint": "Para um agente reinstalado que perdeu sua credencial: apaga-a e retorna o host para aprovação pendente",
     "confirmReenroll": "Registrar novamente o agente deste host?",
-    "confirmReenrollMessage": "Isto apaga a credencial do agente de {{hostname}} e retorna o host para aprovação pendente. Use quando o agente foi reinstalado e perdeu sua credencial: o próximo agente que se conectar como este host receberá uma nova, e nada do que ele enviar será aceito até que você aprove o host novamente.",
-    "reenrollDone": "Credencial apagada. Aprove o host novamente quando o agente se reconectar.",
     "reenrollFailed": "Falha ao registrar o host novamente",
     "heldCount": "Retidos: {{count}}",
     "heldTitle": "Há comandos aguardando uma janela de manutenção",
@@ -2123,7 +2140,15 @@
       "unknownTip": "Não se conectou desde que este servidor foi atualizado."
     },
     "bulkPartialFailure": "Enviado para {{sent}} host(s). Não enviado:\n{{hosts}}",
-    "repairFailed": "Não foi possível solicitar o reparo do gerenciador de pacotes."
+    "repairFailed": "Não foi possível solicitar o reparo do gerenciador de pacotes.",
+    "approveFailed": "Não foi possível aprovar os hosts.",
+    "deleteFailed": "Não foi possível excluir os hosts.",
+    "refreshFailed": "Não foi possível pedir aos hosts que atualizassem seus dados.",
+    "reenrollCodeTitle": "Código de reinscrição de uso único",
+    "reenrollCodeMessage": "Coloque este código na configuração do agente de {{hostname}} como security.reenroll_code e reinicie o agente. Ele funciona uma única vez, expira em {{expires}} e não será mostrado novamente. O agente que o apresentar recebe uma nova credencial e a antiga deixa de funcionar.",
+    "confirmReenrollCodeMessage": "Isto emite um código de uso único para {{hostname}}. Use-o quando o agente foi reinstalado e perdeu sua credencial: somente o agente que apresentar o código assume este host, e um registro sem ele não recebe nada deste host. A credencial atual continua funcionando até que o código seja usado.",
+    "reenrollCodeHint": "Para um agente reinstalado que perdeu sua credencial: emite um código de uso único que permite que ele assuma este host",
+    "noRebootRole": "Você não tem a função Reiniciar host."
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "Por favor, verifique os detalhes do host ou logs do agente para mais informações sobre o processo de inscrição.",
       "selectedHosts": "Hosts selecionados",
       "title": "Inscrição Ubuntu Pro",
-      "useMasterKey": "Usar chave mestra configurada"
+      "useMasterKey": "Usar chave mestra configurada",
+      "heldLabel": "Aguardando aprovação"
     },
     "errors": {
       "clearFailed": "Falha ao limpar chave mestra",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "Anexação automática habilitada",
       "autoAttachEnabledHelp": "Anexar automaticamente novos hosts Ubuntu ao Pro usando a chave mestra",
       "masterKey": "Chave mestra Ubuntu Pro",
-      "masterKeyHelp": "Chave Ubuntu Pro baseada em contrato que começa com \"C\". Deixe vazio para remover.",
+      "masterKeyHelpKeep": "Chave Ubuntu Pro baseada em contrato que começa com \"C\". Deixe vazio para manter a chave armazenada.",
       "organizationName": "Nome da organização",
       "organizationNameHelp": "Nome da organização opcional para inscrição no Ubuntu Pro"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "Atualizar o agente em {{count}} hosts",
       "otelDeployWhat": "Implementar OpenTelemetry para {{count}} anfitriões",
       "otelDeployWhat_one": "Implementar OpenTelemetry para {{count}} anfitrião",
-      "otelDeployWhat_other": "Implementar OpenTelemetry para {{count}} anfitriões"
+      "otelDeployWhat_other": "Implementar OpenTelemetry para {{count}} anfitriões",
+      "hostApproveWhat": "Aprovar {{count}} hosts pendentes",
+      "hostApproveWhat_one": "Aprovar {{count}} host pendente",
+      "hostApproveWhat_other": "Aprovar {{count}} hosts pendentes",
+      "hostDeleteWhat": "Excluir {{count}} hosts",
+      "hostDeleteWhat_one": "Excluir {{count}} host",
+      "hostDeleteWhat_other": "Excluir {{count}} hosts",
+      "mwQuarantineWhat": "Colocar em quarentena o malware detectado em {{count}} hosts",
+      "mwQuarantineWhat_one": "Colocar em quarentena o malware detectado em {{count}} host",
+      "mwQuarantineWhat_other": "Colocar em quarentena o malware detectado em {{count}} hosts",
+      "mwRestoreWhat": "Restaurar arquivos em quarentena em {{count}} hosts",
+      "mwRestoreWhat_one": "Restaurar arquivos em quarentena em {{count}} host",
+      "mwRestoreWhat_other": "Restaurar arquivos em quarentena em {{count}} hosts",
+      "ubuntuProWhat": "Vincular {{count}} hosts ao Ubuntu Pro",
+      "ubuntuProWhat_one": "Vincular {{count}} host ao Ubuntu Pro",
+      "ubuntuProWhat_other": "Vincular {{count}} hosts ao Ubuntu Pro",
+      "hostCommandWhat": "{{name}} (após comandos para {{count}} hosts um de cada vez)",
+      "hostCommandWhat_one": "{{name}} (após comandos para {{count}} host um de cada vez)",
+      "hostCommandWhat_other": "{{name}} (após comandos para {{count}} hosts um de cada vez)",
+      "fleetWindowLabel": "Em minutos",
+      "fleetSummaryWindow": "Comandos enviados a hosts individuais também contam: quando uma pessoa ou chave de API enviou comandos para mais de {{count}} hosts em {{minutes}} minutos, os seguintes também aguardam.",
+      "fleetSummaryWindow_one": "Comandos enviados a hosts individuais também contam: quando uma pessoa ou chave de API enviou comandos para mais de {{count}} host em {{minutes}} minutos, os seguintes também aguardam.",
+      "fleetSummaryWindow_other": "Comandos enviados a hosts individuais também contam: quando uma pessoa ou chave de API enviou comandos para mais de {{count}} hosts em {{minutes}} minutos, os seguintes também aguardam.",
+      "schedCfgJobWhat": "Aprovar o agendamento do modelo de tarefa {{name}} ({{count}} hosts)",
+      "schedCfgJobWhat_one": "Aprovar o agendamento do modelo de tarefa {{name}} ({{count}} host)",
+      "schedCfgJobWhat_other": "Aprovar o agendamento do modelo de tarefa {{name}} ({{count}} hosts)",
+      "schedUpdProfWhat": "Aprovar o agendamento do perfil de atualização {{name}} ({{count}} hosts)",
+      "schedUpdProfWhat_one": "Aprovar o agendamento do perfil de atualização {{name}} ({{count}} host)",
+      "schedUpdProfWhat_other": "Aprovar o agendamento do perfil de atualização {{name}} ({{count}} hosts)",
+      "fleetHostsUnknown": "Todos os hosts de um site (quantidade ainda não informada)",
+      "unknownCountWhat": "{{name}} (todos os hosts de um site que não informou quantos tem)"
     },
     "hold": {
       "button": "Bloqueio legal",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "Gerenciar Espelhos de Repositório",
       "manage_package_profiles": "Gerenciar Perfis de Pacotes",
       "manage_report_templates": "Gerenciar Modelos de Relatórios",
-      "manage_dynamic_secrets": "Gerenciar Segredos Dinâmicos"
+      "manage_dynamic_secrets": "Gerenciar Segredos Dinâmicos",
+      "manage_alerting": "Gerenciar Alertas",
+      "manage_provisioning": "Gerenciar Provisionamento"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "host conhecido",
       "unverified": "não é um host verificado",
       "lastSeen": "última tentativa {{when}}",
-      "attempts": "tentativas: {{attempts}}"
+      "attempts": "tentativas: {{attempts}}",
+      "clearBoth": "Limpar as duas listas",
+      "unidentifiedTitle": "Clientes não identificados recusados",
+      "unidentifiedText": "Estes clientes ofereceram troca de chaves clássica nos últimos 7 dias, mas nunca provaram ser um dos seus agentes. Geralmente são scanners da internet e não alcançaram nenhum host nem nenhum dado. Investigue um deles apenas se vier de um endereço que você conhece."
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "Isso é direcionado para {{count}} hosts, então espera por uma segunda pessoa com a mesma função aprovar na página de Backup.",
     "held_one": "Isso é direcionado para {{count}} host, então espera por uma segunda pessoa com a mesma função aprovar na página de Backup.",
-    "held_other": "Isso é direcionado para {{count}} hosts, então espera por uma segunda pessoa com a mesma função aprovar na página de Backup."
+    "held_other": "Isso é direcionado para {{count}} hosts, então espera por uma segunda pessoa com a mesma função aprovar na página de Backup.",
+    "rateHeld": "Você enviou comandos para {{count}} hosts um de cada vez em poucos minutos, por isso este aguarda que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "rateHeld_one": "Você enviou comandos para {{count}} host um de cada vez em poucos minutos, por isso este aguarda que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "rateHeld_other": "Você enviou comandos para {{count}} hosts um de cada vez em poucos minutos, por isso este aguarda que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "scheduleHeld": "Salvo. Este agendamento é executado em {{count}} hosts, por isso suas execuções aguardam até que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "scheduleHeld_one": "Salvo. Este agendamento é executado em {{count}} host, por isso suas execuções aguardam até que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "scheduleHeld_other": "Salvo. Este agendamento é executado em {{count}} hosts, por isso suas execuções aguardam até que uma segunda pessoa com a mesma função o aprove na página Backups.",
+    "heldUnknown": "Isto se destina a todos os hosts de um site que ainda não informou quantos hosts tem, então aguarda que uma segunda pessoa com a mesma função o aprove na página de backups."
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "Inventário",
+      "updates": "Atualizações de software",
+      "system": "Alterações do sistema",
+      "security": "Verificações de segurança",
+      "scripts": "Scripts e código",
+      "backups": "Cópias de segurança",
+      "unclassified": "Comandos não classificados"
+    }
   }
 }

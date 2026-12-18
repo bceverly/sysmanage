@@ -227,6 +227,31 @@ def _start_custom_metric_retention() -> None:
         logger.warning("Failed to start custom-metric retention loop: %s", cmr_e)
 
 
+def _start_audit_chain_sealer() -> None:
+    """Start the audit chain sealer (OSS, ROADMAP 28.5): seals new audit
+    rows into each database's hash chain every few seconds; leader only."""
+    try:
+        from backend.services.audit_chain import (  # noqa: PLC0415
+            audit_chain_tick_service,
+        )
+
+        _track_background_task(singleton_task(audit_chain_tick_service()))
+    except Exception as chain_exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Failed to start the audit chain sealer: %s", chain_exc)
+
+
+def _start_openbao_token_renewal() -> None:
+    """Renew the server's periodic OpenBAO token (ROADMAP 28.5); leader only."""
+    try:
+        from backend.services.vault_service import (  # noqa: PLC0415
+            token_renewal_service,
+        )
+
+        _track_background_task(singleton_task(token_renewal_service()))
+    except Exception as renew_exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Failed to start the OpenBAO renewal tick: %s", renew_exc)
+
+
 def _start_package_catalog_refresh() -> None:
     """Refresh every host's available-package catalog daily.
 
@@ -264,6 +289,8 @@ def _start_core_services(tasks: dict) -> None:
     _start_clock_resync()
     _start_custom_metric_retention()
     _start_package_catalog_refresh()
+    _start_audit_chain_sealer()
+    _start_openbao_token_renewal()
 
     # Startup: Start the Graylog health monitor service
     logger.info("=== GRAYLOG HEALTH MONITOR STARTUP ===")
@@ -292,6 +319,17 @@ async def _start_discovery_beacon() -> None:
         _track_background_task(singleton_task(discovery_beacon.start_beacon_service()))
 
 
+def _request_nginx_mtls() -> None:
+    """28.4: once the CA exists (made above on a first start), have the root
+    helper write nginx's agent-mtls snippet if the package could not yet."""
+    from backend.services import server_restart  # noqa: PLC0415
+
+    try:
+        server_restart.request_nginx_mtls(str(certificate_manager.ca_cert_path))
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Agent certificate request for nginx skipped: %s", exc)
+
+
 async def _startup(fastapi_app: FastAPI, tasks: dict) -> None:
     """Run every startup step in order; ``tasks`` receives the task handles."""
     _ensure_certificates_and_invariants()
@@ -309,6 +347,13 @@ async def _startup(fastapi_app: FastAPI, tasks: dict) -> None:
 
     post_quantum.reconcile()
     post_quantum.warn_if_fips_override()
+
+    # Agent certificates (28.4): enforced on a new installation; an existing
+    # one keeps its mode until the admin switches.
+    from backend.security import agent_mtls_defaults  # noqa: PLC0415
+
+    agent_mtls_defaults.reconcile()
+    _request_nginx_mtls()
 
     # Startup: Initialize Pro+ license service (and, when active, its engines)
     await initialize_license(fastapi_app, tasks)

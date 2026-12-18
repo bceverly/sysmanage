@@ -16,6 +16,7 @@ import {
     DiagnosticDetailResponse,
     RebootPreCheckResponse,
     RebootOrchestrationStatus,
+    ReenrollCode,
     doGetHostByID,
     doGetHostDiagnostics,
     doRequestHostDiagnostics,
@@ -66,6 +67,7 @@ export const useHostLifecycle = ({
     const [rebootConfirmOpen, setRebootConfirmOpen] = useState<boolean>(false);
     const [shutdownConfirmOpen, setShutdownConfirmOpen] = useState<boolean>(false);
     const [reenrollConfirmOpen, setReenrollConfirmOpen] = useState<boolean>(false);
+    const [reenrollCode, setReenrollCode] = useState<ReenrollCode | null>(null);
     const [rebootPreCheckData, setRebootPreCheckData] = useState<RebootPreCheckResponse | null>(null);
     const [rebootPreCheckLoading, setRebootPreCheckLoading] = useState<boolean>(false);
     const [rebootOrchestrationId, setRebootOrchestrationId] = useState<string | null>(null);
@@ -325,10 +327,8 @@ export const useHostLifecycle = ({
         try {
             const result = await doReenrollHost(host.id);
             setHost((prev) => (prev ? { ...prev, approval_status: result.approval_status } : prev));
-            setSnackbarMessage(t('hosts.reenrollDone', 'Credential cleared. Approve the host again once its agent reconnects.'));
-            setSnackbarSeverity('success');
-            setSnackbarOpen(true);
-            setReenrollConfirmOpen(false);
+            // The dialog stays open and shows the one-time code (shown once).
+            setReenrollCode({ reenroll_code: result.reenroll_code, expires_at: result.expires_at });
         } catch (error) {
             console.error('Failed to re-enroll host:', error);
             setSnackbarMessage(apiErrorText(error, t('hosts.reenrollFailed', 'Failed to re-enroll the host')));
@@ -393,6 +393,8 @@ export const useHostLifecycle = ({
         setShutdownConfirmOpen,
         reenrollConfirmOpen,
         setReenrollConfirmOpen,
+        reenrollCode,
+        setReenrollCode,
         rebootPreCheckData,
         setRebootPreCheckData,
         rebootPreCheckLoading,

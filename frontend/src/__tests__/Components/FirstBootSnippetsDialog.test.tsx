@@ -116,7 +116,7 @@ describe("FirstBootSnippetsDialog", () => {
     fireEvent.click(await screen.findByText("Generate snippets"));
     await waitFor(() => expect(firstBootSnippetsService.generate).toHaveBeenCalledWith({
       server_url: "https://sm.example.com",
-      generate: { tenant_id: "T1", label: "Image enrollment", expires_in_days: 7, max_uses: null },
+      generate: { tenant_id: "T1", label: "Image enrollment", expires_in_days: 7, never_expires: false, max_uses: null },
     }));
     expect(await screen.findByDisplayValue("sme_NEW")).toBeInTheDocument();
   });
@@ -169,7 +169,7 @@ describe("buildRequest", () => {
   test("multi-tenant generate trims and converts", () => {
     expect(buildRequest(form, MULTI, null)).toEqual({
       server_url: "https://x",
-      generate: { tenant_id: null, label: "img", expires_in_days: null, max_uses: 5 },
+      generate: { tenant_id: null, label: "img", expires_in_days: null, never_expires: true, max_uses: 5 },
     });
   });
   test("empty server URL means the default", () => {

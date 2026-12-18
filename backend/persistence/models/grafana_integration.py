@@ -9,7 +9,7 @@ Grafana integration settings model for managing Grafana server connections.
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
 from backend.persistence.db import Base
@@ -29,6 +29,10 @@ class GrafanaIntegrationSettings(Base):
     manual_url = Column(String(255), nullable=True)
     use_managed_server = Column(Boolean, default=True, nullable=False)
     api_key_vault_token = Column(String(255), nullable=True)
+    # 28.4: deployed collectors send OTLP over verified TLS; the receiver's CA
+    # (PEM), or None for the host's trusted CAs.  Off by default (q159otlptls).
+    otlp_tls = Column(Boolean, default=False, nullable=False, server_default="0")
+    otlp_ca_pem = Column(Text, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False
@@ -48,6 +52,8 @@ class GrafanaIntegrationSettings(Base):
             "host_id": self.host_id,
             "manual_url": self.manual_url,
             "use_managed_server": self.use_managed_server,
+            "otlp_tls": bool(self.otlp_tls),
+            "otlp_ca_pem": self.otlp_ca_pem,
             "api_key": (
                 "***" if self.api_key_vault_token else None
             ),  # Hide API key for security

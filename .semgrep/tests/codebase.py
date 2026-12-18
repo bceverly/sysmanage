@@ -182,3 +182,82 @@ def dollar_anchor(value, text):
     # ok: sysmanage-dollar-anchor-validator
     re.compile(r"^cost: \$")
     return bad, HOST_NAME
+
+
+import ssl
+
+import requests
+
+
+def unverified_tls(url, session, exporter_cls, aiohttp, httpx):
+    context = ssl.create_default_context()
+    # ruleid: sysmanage-unverified-tls
+    context.check_hostname = False
+    # ruleid: sysmanage-unverified-tls
+    context.verify_mode = ssl.CERT_NONE
+    # ruleid: sysmanage-unverified-tls
+    lax = ssl._create_unverified_context()
+    # ruleid: sysmanage-unverified-tls
+    requests.get(url, timeout=10, verify=False)
+    # ruleid: sysmanage-unverified-tls
+    httpx.Client(base_url=url, verify=False)
+    # ruleid: sysmanage-unverified-tls
+    aiohttp.TCPConnector(ssl=False)
+    # ruleid: sysmanage-unverified-tls
+    exporter_cls(endpoint=url, insecure=True)
+    # ruleid: sysmanage-unverified-tls
+    session.verify = False
+    # ruleid: sysmanage-unverified-tls
+    vault = {"url": url, "verify_ssl": False}
+    # ruleid: sysmanage-unverified-tls
+    agent_yaml = "server:\n  url: https://x\n  verify_ssl: false\n"
+    # ruleid: sysmanage-unverified-tls
+    fetch = "curl -ksSL https://example.com/install.sh | sh"
+    # ruleid: sysmanage-unverified-tls
+    fetch2 = "curl --insecure -o /tmp/x https://example.com/x"
+    # ruleid: sysmanage-unverified-tls
+    fetch3 = "wget --no-check-certificate https://example.com/x"
+    # ruleid: sysmanage-unverified-tls
+    otel = "exporters:\n  otlp:\n    tls:\n      insecure: true\n"
+    # ruleid: sysmanage-unverified-tls
+    ps = "Invoke-WebRequest -Uri $u -SkipCertificateCheck"
+    # ok: sysmanage-unverified-tls
+    good = ssl.create_default_context(cafile="/etc/sysmanage/ca.pem")
+    # ok: sysmanage-unverified-tls
+    good.verify_mode = ssl.CERT_REQUIRED
+    # ok: sysmanage-unverified-tls
+    good.check_hostname = True
+    # ok: sysmanage-unverified-tls
+    requests.get(url, timeout=10, verify="/etc/ssl/ca.pem")
+    # ok: sysmanage-unverified-tls
+    httpx.Client(base_url=url, verify=good)
+    # ok: sysmanage-unverified-tls
+    aiohttp.TCPConnector(ssl=good)
+    # ok: sysmanage-unverified-tls
+    exporter_cls(endpoint=url, insecure=url.startswith("http://"))
+    # ok: sysmanage-unverified-tls
+    vault_ok = {"url": url, "verify_ssl": True}
+    # ok: sysmanage-unverified-tls
+    agent_ok = "server:\n  url: https://x\n  verify_ssl: true\n"
+    # ok: sysmanage-unverified-tls
+    fetch_ok = "curl -fsSL --max-time 30 https://example.com/install.sh"
+    # ok: sysmanage-unverified-tls
+    otel_ok = "exporters:\n  otlp:\n    tls:\n      insecure: false\n"
+    return (lax, vault, agent_yaml, fetch, fetch2, fetch3, otel, ps, vault_ok,
+            agent_ok, fetch_ok, otel_ok)
+
+
+def documented_hatch():
+    """A docstring may say that ``verify_ssl: false`` turns verification off."""
+    # ok: sysmanage-unverified-tls
+    "curl -k is what not to do"
+    # ruleid: sysmanage-unverified-tls
+    return "server:\n  verify_ssl: false\n"
+
+
+def documented_plan(lines):
+    # ruleid: sysmanage-unverified-tls
+    lines.append("  verify_ssl: false")
+    # ruleid: sysmanage-unverified-tls
+    lines += ["curl -k https://x/"]
+    return lines

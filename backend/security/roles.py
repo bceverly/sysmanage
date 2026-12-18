@@ -73,6 +73,11 @@ class SecurityRoles(str, Enum):
     #   WebSocket and server connection settings pushed to agents.
     SEND_BROADCAST = "Send Broadcast"
     MANAGE_AGENT_CONFIGURATION = "Manage Agent Configuration"
+    # - Provisioning (Pro+ provisioning_engine; 28.5, q158rolekeychain):
+    #   install sources, install assignments, discovered hosts, boot media,
+    #   readiness installs and compute provisioning.  Viewing them needs it
+    #   too (2026-12-18); the machines being installed use their own tokens.
+    MANAGE_PROVISIONING = "Manage Provisioning"
 
     # Integration Management Roles
     # - Queue Operations (alphabetical)
@@ -82,6 +87,9 @@ class SecurityRoles(str, Enum):
     # - Graylog Operations (alphabetical)
     CONNECT_HOST_TO_GRAYLOG = "Connect Host to Graylog"
     ENABLE_GRAYLOG_INTEGRATION = "Enable Graylog Integration"
+    # - Alert notification channels (Pro+ alerting_engine; 28.5,
+    #   q158rolekeychain): each channel makes the server call a URL.
+    MANAGE_ALERTING = "Manage Alerting"
     # - OpenTelemetry Operations (alphabetical)
     DEPLOY_OPENTELEMETRY = "Deploy OpenTelemetry"
     RESTART_OPENTELEMETRY_SERVICE = "Restart OpenTelemetry Service"

@@ -29,7 +29,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.persistence.tenant_context import get_active_tenant
-from backend.security import agent_mtls
+from backend.security import agent_mtls, agent_mtls_defaults
 from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import get_logger
 
@@ -60,6 +60,13 @@ class MtlsSettings(BaseModel):
     mode: str
     modes: List[str]
     fleet: FleetStatus
+    # 28.4: new installations enforce; an existing one keeps its mode and is
+    # shown the recommendation.  installation_default: applied / existing /
+    # None (not decided yet).  certificates_received: nginx has passed at
+    # least one valid agent certificate on, so enforcement is in effect.
+    recommended_mode: str = agent_mtls_defaults.RECOMMENDED_MODE
+    installation_default: Optional[str] = None
+    certificates_received: bool = False
 
 
 class MtlsUpdate(BaseModel):
@@ -126,7 +133,13 @@ def _fleet() -> FleetStatus:
 
 
 def _current() -> MtlsSettings:
-    return MtlsSettings(mode=_mode(), modes=list(agent_mtls.MODES), fleet=_fleet())
+    return MtlsSettings(
+        mode=_mode(),
+        modes=list(agent_mtls.MODES),
+        fleet=_fleet(),
+        installation_default=agent_mtls_defaults.installation_default(),
+        certificates_received=agent_mtls_defaults.certificate_seen(),
+    )
 
 
 @router.get("/agent-certificates", dependencies=[Depends(JWTBearer())])

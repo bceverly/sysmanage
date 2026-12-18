@@ -14,6 +14,7 @@ import {
     Link,
     Typography,
 } from '@mui/material';
+import { fetchServerInfo } from '../Services/serverInfo';
 
 /** The fields of GET /api/v1/server-info the dialog shows. */
 export interface AboutServerInfo {
@@ -55,7 +56,7 @@ const AboutDialog: React.FC<AboutDialogProps> = ({ open, onClose, serverInfo }) 
     useEffect(() => {
         if (!open || serverInfo?.version || fetched) return;
         let cancelled = false;
-        fetch('/api/v1/server-info')
+        fetchServerInfo()
             .then(r => (r.ok ? r.json() : null))
             .then(info => { if (!cancelled && info) setFetched(info); })
             .catch(() => { /* the dialog shows "unknown" */ });

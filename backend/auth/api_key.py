@@ -20,8 +20,11 @@ does a single indexed lookup.
 import hashlib
 import logging
 import secrets
+import threading
+import time
+from collections import deque
 from datetime import datetime, timezone
-from typing import Optional, Tuple
+from typing import Deque, Dict, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +33,97 @@ logger = logging.getLogger(__name__)
 API_KEY_PREFIX = "smk_"
 # Length (chars) of the non-secret display slice kept in ``key_prefix``.
 _PREFIX_DISPLAY_LEN = 12
+
+# Scopes an API key may carry (ROADMAP 28.5).  None / "full": everything its
+# owner may do.  "read": only reading requests (GET, HEAD, OPTIONS), so a key
+# given to a dashboard or an inventory export can never change anything or
+# command a host.  Before 28.5 any string was stored and none was enforced.
+SCOPE_FULL = "full"
+SCOPE_READ = "read"
+KNOWN_SCOPES = (SCOPE_FULL, SCOPE_READ)
+_READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+# The longest an API key may live (ROADMAP 28.5, 2026-12-18).  A new key
+# without an expiry gets exactly this; one asking for longer is refused.  Keys
+# that had none were given a year from the upgrade (q158rolekeychain).
+MAX_LIFETIME_DAYS = 365
+
+# Wrong API keys allowed per client address per window before it is answered
+# 429 for the rest of the window.  A key has 256 random bits, so this is not
+# what keeps guessing hopeless; it keeps a flood of made-up keys from costing a
+# database lookup each.
+FAILED_KEY_LIMIT = 30
+FAILED_KEY_WINDOW_SECONDS = 60.0
+_failed: Dict[str, Deque[float]] = {}
+_failed_lock = threading.Lock()
+
+
+def normalize_scopes(scopes: Optional[str]) -> Optional[str]:
+    """The stored form of a requested scope list, or ValueError for an
+    unknown scope.  Empty means full access (stored as None)."""
+    if scopes is None:
+        return None
+    parts = [part.strip().lower() for part in str(scopes).split(",") if part.strip()]
+    if not parts:
+        return None
+    unknown = [part for part in parts if part not in KNOWN_SCOPES]
+    if unknown:
+        raise ValueError(", ".join(unknown))
+    if SCOPE_READ in parts and SCOPE_FULL not in parts:
+        return SCOPE_READ
+    return None
+
+
+def scope_allows(scopes: Optional[str], method: str) -> bool:
+    """Whether a key with ``scopes`` may make a request with ``method``.
+    A stored value this server does not know is treated as read-only."""
+    parts = {part.strip().lower() for part in str(scopes or "").split(",")}
+    parts.discard("")
+    if not parts or parts == {SCOPE_FULL} or SCOPE_FULL in parts:
+        return True
+    return (method or "").upper() in _READ_METHODS
+
+
+def too_many_failures(address: str) -> bool:
+    """Whether ``address`` has sent too many wrong API keys lately."""
+    cutoff = time.monotonic() - FAILED_KEY_WINDOW_SECONDS
+    with _failed_lock:
+        recent = _failed.get(address)
+        if not recent:
+            return False
+        while recent and recent[0] < cutoff:
+            recent.popleft()
+        if not recent:
+            del _failed[address]
+            return False
+        return len(recent) >= FAILED_KEY_LIMIT
+
+
+def record_failure(address: str) -> None:
+    """Count one wrong API key from ``address``."""
+    with _failed_lock:
+        if len(_failed) > 10000:
+            _failed.clear()
+        _failed.setdefault(address, deque()).append(time.monotonic())
+
+
+def reset_failures() -> None:
+    """Forget every counted failure (tests)."""
+    with _failed_lock:
+        _failed.clear()
+
+
+def owner_may_use_keys(user) -> bool:
+    """Whether ``user``'s API keys may authenticate.
+
+    A disabled account's keys never do, nor do those of an account an
+    administrator locked.  A lockout from failed sign-ins does NOT stop them
+    (ROADMAP 28.5): anyone who knows a user id can cause one, so it must not
+    stop that user's automation; keys have their own failure throttle
+    (``too_many_failures``)."""
+    if user.active is False:
+        return False
+    return not (user.is_locked and getattr(user, "locked_by_admin", False))
 
 
 def generate_api_key() -> Tuple[str, str, str]:
@@ -73,7 +167,8 @@ def authenticate_api_key(credential: str) -> Optional[dict]:
     its ``user_id`` claim), so downstream resolution (``get_current_user`` →
     ``require_authenticated_user``) is identical for both auth types.  Also
     stamps ``last_used_at`` best-effort.  Returns ``None`` for any unusable key:
-    unknown, revoked, expired, or owned by a missing/locked/inactive user.
+    unknown, revoked, expired, or owned by a missing or inactive user or one
+    an administrator locked (``owner_may_use_keys``).
     """
     if not looks_like_api_key(credential):
         return None
@@ -95,11 +190,12 @@ def authenticate_api_key(credential: str) -> Optional[dict]:
         if key is None or not key.is_usable():
             return None
         user = session.query(User).filter(User.id == key.user_id).first()
-        if user is None or user.active is False or user.is_locked:
+        if user is None or not owner_may_use_keys(user):
             return None
         principal = {
             "user_id": user.userid,
             "tenant_id": str(key.tenant_id) if key.tenant_id else None,
+            "scopes": key.scopes,
         }
         # Best-effort usage stamp; never let a write failure block auth.
         try:

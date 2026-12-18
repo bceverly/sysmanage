@@ -39,6 +39,9 @@ _JSON_BLOB_FIELDS = frozenset(
     {"hardware_details", "storage_details", "network_details"}
 )
 
+# The bound of every child-host message, whatever path it came by.
+CHILD_HOST = "child_host"
+
 # Message type -> the most entries any one list or object in it may hold.
 _ITEM_LIMITS = {
     "software_inventory_update": 200_000,
@@ -48,6 +51,13 @@ _ITEM_LIMITS = {
     "process_status_update": 50_000,
     "user_access_update": 100_000,
     "hardware_update": 10_000,
+    # Discovery: the engine keeps 4,096 sightings and says it truncated; the
+    # bound sits above that so the engine still sees (and reports) the cut.
+    "network_discovery_report": 8_192,
+    # Every child-host message, on every path to the Pro+ handlers (its own
+    # message types, command_result shapes, plan output): see
+    # backend/api/handlers/child_host/control.py.
+    CHILD_HOST: 10_000,
 }
 
 

@@ -48,9 +48,12 @@ const ResetPassword: React.FC = () => {
     const location = useLocation();
     const { t } = useTranslation();
 
-    // Extract token from URL parameters
+    // The token is in the link's fragment (#token=...), which the browser
+    // never sends to a server, so it stays out of access logs; links mailed
+    // before that carried it as ?token=, still read here.
+    const hashParams = new globalThis.URLSearchParams(location.hash.replace(/^#/, ''));
     const searchParams = new globalThis.URLSearchParams(location.search);
-    const token = searchParams.get('token');
+    const token = hashParams.get('token') || searchParams.get('token');
 
     useEffect(() => {
         if (!token) {
@@ -62,10 +65,8 @@ const ResetPassword: React.FC = () => {
         // Validate the token when component mounts
         const validateToken = async () => {
             try {
-                // URL-encode the token so any path-traversal chars in
-                // the user-provided URL parameter can't redirect the
-                // request to a different endpoint (js/client-side-request-forgery).
-                await axiosInstance.get(`/api/v1/validate-reset-token/${encodeURIComponent(token)}`);
+                // In the body, never the URL (a URL lands in access logs).
+                await axiosInstance.post('/api/v1/validate-reset-token', { token });
                 setTokenValid(true);
                 setError(null);
             } catch (err: unknown) {

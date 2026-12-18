@@ -63,6 +63,7 @@ from sqlalchemy import (
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
+from backend.security.at_rest import EncryptedText
 
 # ---------------------------------------------------------------------
 # Singleton row id for the site-side ``federation_coordinator`` table.
@@ -147,12 +148,12 @@ class FederationSite(Base):
     sync_bearer_token_hash = Column(String(128), nullable=True)
     # Phase 12.10 Slice 3: plaintext bearer the COORDINATOR presents on
     # every outbound push to this subordinate site (policy push, command
-    # dispatch).  Stored as plaintext on this row because the coordinator
-    # is the SENDER for this direction -- it needs the literal value to
-    # set the ``Authorization`` header.  The site stores the SHA-256
+    # dispatch).  The coordinator is the SENDER for this direction and
+    # needs the literal value for the ``Authorization`` header, so it is
+    # encrypted at rest rather than hashed (ROADMAP 28.5).  The site stores the SHA-256
     # equivalent in ``federation_coordinator.coordinator_inbound_bearer_token_hash``
     # so a leak on the verifier side never exposes a usable secret.
-    coordinator_outbound_bearer_token = Column(Text, nullable=True)
+    coordinator_outbound_bearer_token = Column(EncryptedText, nullable=True)
     status = Column(String(32), nullable=False, default="enrolled")
     # Cached from the latest host rollup so the Sites page doesn't
     # have to JOIN through ``federation_host_rollup`` to render.
@@ -706,14 +707,14 @@ class FederationCoordinator(Base):
     site_id = Column(GUID(), nullable=True)
     # Our own TLS leaf cert that the coordinator pinned at enrollment.
     site_tls_cert_pem = Column(Text, nullable=True)
-    # Phase 12.10 Slice 2: plaintext bearer this site presents on every
-    # outbound sync POST.  Distinct from the coordinator's per-site
+    # Phase 12.10 Slice 2: the bearer this site presents on every
+    # outbound sync POST, encrypted at rest (ROADMAP 28.5).  Distinct from the coordinator's per-site
     # ``federation_sites.sync_bearer_token_hash`` (which only keeps the
     # SHA-256) -- the site MUST hold the literal value because every
     # outbound HTTP request needs the original ``Authorization: Bearer
     # <token>`` header.  Rotation replaces this value via the
     # enrollment refresh flow.
-    sync_bearer_token = Column(Text, nullable=True)
+    sync_bearer_token = Column(EncryptedText, nullable=True)
     # Phase 12.10 Slice 3: SHA-256 of the bearer the COORDINATOR
     # presents when it pushes policy versions / dispatched commands
     # INTO this site (the reverse direction of ``sync_bearer_token``).

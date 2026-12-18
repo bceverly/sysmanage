@@ -70,7 +70,9 @@ const UbuntuProSettings: React.FC = () => {
     try {
       const response = await axiosInstance.get('/api/v1/ubuntu-pro/');
       const data = response.data;
-      setMasterKey(data.master_key || '');
+      // The server never returns the key itself (it says whether one is
+      // set); the field stays empty and an empty field keeps the stored key.
+      setMasterKey('');
       setOrganizationName(data.organization_name || '');
       setAutoAttachEnabled(data.auto_attach_enabled || false);
     } catch (error) {
@@ -114,11 +116,15 @@ const UbuntuProSettings: React.FC = () => {
   const saveSettings = async () => {
     setSaving(true);
     try {
-      const payload = {
-        master_key: masterKey.trim() || null,
+      const payload: Record<string, string | boolean | null> = {
         organization_name: organizationName.trim() || null,
         auto_attach_enabled: autoAttachEnabled,
       };
+      // Sent only when typed: an empty field keeps the stored key (it is
+      // removed with the Clear button).
+      if (masterKey.trim()) {
+        payload.master_key = masterKey.trim();
+      }
 
       await axiosInstance.put('/api/v1/ubuntu-pro/', payload);
       void loadKeyStatus(); // Refresh status
@@ -222,8 +228,8 @@ const UbuntuProSettings: React.FC = () => {
               onChange={(e) => setMasterKey(e.target.value)}
               fullWidth
               variant="outlined"
-              helperText={t('ubuntuPro.fields.masterKeyHelp',
-                'Contract-based Ubuntu Pro key starting with "C". Leave empty to remove.')}
+              helperText={t('ubuntuPro.fields.masterKeyHelpKeep',
+                'Contract-based Ubuntu Pro key starting with "C". Leave empty to keep the stored key.')}
               error={!validateMasterKey(masterKey)}
               slotProps={{
                 input: {

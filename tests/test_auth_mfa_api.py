@@ -223,6 +223,7 @@ class TestEnrollComplete:
             out = mfa.enroll_complete(
                 mfa.EnrollCompleteRequest(code=code),
                 _http_request(),
+                Response(),
                 db=db,
                 current_user="admin@invalid",
             )
@@ -293,7 +294,9 @@ class TestMfaVerify:
         with _Service(**svc_kwargs) as svc:
             with patch(f"{MOD}.decode_mfa_pending_token") as decode:
                 decode.return_value = _pending() if token else None
-                with patch(f"{MOD}.sign_jwt", return_value="jwt-token"):
+                with patch(
+                    f"{MOD}.sign_session", return_value=("jwt-token", "refresh")
+                ):
                     with patch(
                         "backend.api.auth._default_tenant_id_for_user",
                         return_value="tenant-1",
@@ -334,7 +337,9 @@ class TestMfaVerify:
         db = _FakeSession(User=[_user()])
         with _Service():
             with patch(f"{MOD}.decode_mfa_pending_token", return_value=_pending()):
-                with patch(f"{MOD}.sign_jwt", return_value="jwt") as sign:
+                with patch(
+                    f"{MOD}.sign_session", return_value=("jwt", "refresh")
+                ) as sign:
                     with patch(
                         "backend.api.auth._default_tenant_id_for_user",
                         return_value="tenant-9",
@@ -531,6 +536,7 @@ class TestMfaDisable:
                 out = mfa.mfa_disable(
                     mfa.DisableRequest(password="pw"),
                     _http_request(),
+                    Response(),
                     db=db,
                     current_user="admin@invalid",
                 )

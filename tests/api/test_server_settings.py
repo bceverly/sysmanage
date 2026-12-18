@@ -34,7 +34,7 @@ def _client():
 
 
 def _auth():
-    return {"Authorization": f"Bearer {sign_jwt('admin')}"}
+    return {"Authorization": f"Bearer {sign_jwt('admin@sysmanage.org')}"}
 
 
 def test_get_returns_known_settings(engine):

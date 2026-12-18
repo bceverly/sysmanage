@@ -9,12 +9,21 @@ These endpoints handle basic Create, Read, Update, Delete operations
 for secrets, using the database for metadata and OpenBAO vault for
 secret content storage.
 
+The rows live in the ACTIVE TENANT's database (``get_tenant_db``; the one
+database in single-tenant mode).  They were read and written through the
+server-global session, so with multi-tenancy every tenant listed and read
+every other tenant's stored secrets, and the secrets engine's own routes
+(versions, deployment), which use the tenant database, could not find them
+(lab proof 2026-12-18, ROADMAP 28.5).  Rows written that way stay in the
+server-global database, reachable with no tenant selected.
+
 NOTE: Secrets management is a Pro+ feature. When the secrets_engine module
 is not available, list operations return unlicensed responses and all
 other operations return 402 errors.
 """
 
 import logging
+import uuid
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -25,8 +34,8 @@ from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import N_, _
 from backend.licensing.feature_gate import refuse_unlicensed
 from backend.licensing.module_loader import module_loader
-from backend.persistence.db import get_db
 from backend.persistence.models.secret import Secret
+from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services.vault_service import VaultError, VaultService
 
@@ -37,6 +46,19 @@ logger = logging.getLogger(__name__)
 
 _SECRET_NOT_FOUND = N_("Secret not found")
 _VAULT_UNAVAILABLE_SUFFIX = " - vault service may not be running"
+
+
+def _secret_or_404(db: Session, secret_id: str) -> Secret:
+    """The row, or 404 -- for an id that is not a UUID too (it reached the
+    database as a query error)."""
+    try:
+        key = uuid.UUID(str(secret_id))
+    except ValueError:
+        key = None
+    secret = db.get(Secret, key) if key else None
+    if not secret:
+        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
+    return secret
 
 
 def _check_secrets_module():
@@ -55,7 +77,7 @@ def _check_secrets_module():
 
 @router.get("", dependencies=[Depends(JWTBearer())])
 def list_secrets(
-    db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)
+    db: Session = Depends(get_tenant_db), current_user: dict = Depends(get_current_user)
 ):
     """List all secrets (metadata only, no content)."""
     secrets_engine = module_loader.get_module("secrets_engine")
@@ -71,7 +93,7 @@ def list_secrets(
     dependencies=[Depends(JWTBearer())],
 )
 def list_ssh_keys(
-    db: Session = Depends(get_db), current_user: dict = Depends(get_current_user)
+    db: Session = Depends(get_tenant_db), current_user: dict = Depends(get_current_user)
 ):
     """List SSH key secrets."""
     _check_secrets_module()
@@ -91,14 +113,12 @@ def list_ssh_keys(
 )
 def get_secret_metadata(
     secret_id: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Get secret metadata (without content)."""
     _check_secrets_module()
-    secret = db.query(Secret).filter(Secret.id == secret_id).first()
-    if not secret:
-        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
+    secret = _secret_or_404(db, secret_id)
     return secret.to_dict()
 
 
@@ -109,14 +129,12 @@ def get_secret_metadata(
 )
 def get_secret_content(
     secret_id: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Get secret with content from vault."""
     _check_secrets_module()
-    secret = db.query(Secret).filter(Secret.id == secret_id).first()
-    if not secret:
-        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
+    secret = _secret_or_404(db, secret_id)
 
     try:
         vault = VaultService()
@@ -144,7 +162,7 @@ def get_secret_content(
 )
 def create_secret(
     secret_data: SecretCreate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Create a new secret."""
@@ -192,15 +210,13 @@ def create_secret(
 def update_secret(
     secret_id: str,
     secret_data: SecretUpdate,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Update an existing secret."""
     _check_secrets_module()
 
-    secret = db.query(Secret).filter(Secret.id == secret_id).first()
-    if not secret:
-        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
+    secret = _secret_or_404(db, secret_id)
 
     # If new content is provided, store it in vault
     if secret_data.content:
@@ -251,15 +267,13 @@ def update_secret(
 )
 def delete_secret(
     secret_id: str,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Delete a secret."""
     _check_secrets_module()
 
-    secret = db.query(Secret).filter(Secret.id == secret_id).first()
-    if not secret:
-        raise HTTPException(status_code=404, detail=_(_SECRET_NOT_FOUND))
+    secret = _secret_or_404(db, secret_id)
 
     # Delete from vault
     try:
@@ -281,7 +295,7 @@ def delete_secret(
 )
 def delete_multiple_secrets(
     secret_ids: List[str],
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """Delete multiple secrets."""
@@ -290,7 +304,13 @@ def delete_multiple_secrets(
     vault = VaultService()
     # Bulk-fetch all matching secrets in one query rather than one
     # ``.first()`` per id (flagged in the Phase 6 N+1 audit).
-    secrets = db.query(Secret).filter(Secret.id.in_(secret_ids)).all()
+    keys = []
+    for value in secret_ids:
+        try:
+            keys.append(uuid.UUID(str(value)))
+        except ValueError:
+            continue
+    secrets = db.query(Secret).filter(Secret.id.in_(keys)).all()
     deleted_count = 0
     for secret in secrets:
         try:

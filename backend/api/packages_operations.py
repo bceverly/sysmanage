@@ -135,8 +135,10 @@ def install_packages_operation(  # NOSONAR
             )
             db.add(package_record)
 
-        # Commit the installation records first
-        db.commit()
+        # Flushed, not committed: they are committed with the queued
+        # command below, so a request the four-eyes rate hold stops at the
+        # enqueue has written nothing (Bryan's decision 24, 2026-12-18).
+        db.flush()
 
         # Create a single message for the entire package installation request
         command_message = create_command_message(
@@ -317,8 +319,10 @@ def uninstall_packages_operation(  # NOSONAR
             )
             db.add(package_record)
 
-        # Commit the uninstallation records first
-        db.commit()
+        # Flushed, not committed: they are committed with the queued
+        # command below, so a request the four-eyes rate hold stops at the
+        # enqueue has written nothing (Bryan's decision 24, 2026-12-18).
+        db.flush()
 
         # Create a single message for the entire package uninstallation request
         command_message = create_command_message(

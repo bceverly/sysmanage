@@ -140,19 +140,19 @@ describe('Invitations API Service', () => {
   });
 
   describe('doValidateInvitation', () => {
-    it('validates a token, url-encoding it', async () => {
-      vi.mocked(api.get).mockResolvedValueOnce(resolve(sampleInvitation));
+    it('validates a token, in the body and never the URL', async () => {
+      vi.mocked(api.post).mockResolvedValueOnce(resolve(sampleInvitation));
 
       const result = await doValidateInvitation('tok en/1');
 
       expect(result).toEqual(sampleInvitation);
-      expect(api.get).toHaveBeenCalledWith(
-        '/api/v1/invitations/validate/tok%20en%2F1',
-      );
+      expect(api.post).toHaveBeenCalledWith('/api/v1/invitations/validate', {
+        token: 'tok en/1',
+      });
     });
 
     it('rethrows on failure', async () => {
-      vi.mocked(api.get).mockRejectedValueOnce(new Error('val'));
+      vi.mocked(api.post).mockRejectedValueOnce(new Error('val'));
       await expect(doValidateInvitation('t')).rejects.toThrow('val');
     });
   });

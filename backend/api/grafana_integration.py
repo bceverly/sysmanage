@@ -8,11 +8,12 @@ Grafana integration API endpoints for managing Grafana server connections.
 
 import logging
 import os
+import ssl
 from typing import Optional
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import joinedload, sessionmaker
 
 from backend.api.error_constants import (
@@ -28,6 +29,7 @@ from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
+from backend.utils.output_safety import check_http_url, excerpt
 from backend.utils.verbosity_logger import sanitize_log
 
 router = APIRouter()
@@ -217,6 +219,25 @@ def configure_prometheus_datasource(  # NOSONAR
         )
 
 
+_MAX_CA_PEM = 65536
+
+
+def check_ca_pem(value: Optional[str]) -> Optional[str]:
+    """A CA certificate given as PEM, checked (28.4); "" clears it."""
+    if value is None:
+        return None
+    text = value.strip()
+    if not text:
+        return ""
+    if len(text) > _MAX_CA_PEM:
+        raise ValueError(_("The CA certificate must be PEM."))
+    try:
+        ssl.create_default_context().load_verify_locations(cadata=text)
+    except (ssl.SSLError, ValueError) as exc:
+        raise ValueError(_("The CA certificate must be PEM.")) from exc
+    return text + "\n"
+
+
 class GrafanaIntegrationRequest(BaseModel):
     """Request model for Grafana integration settings."""
 
@@ -225,6 +246,21 @@ class GrafanaIntegrationRequest(BaseModel):
     host_id: Optional[str] = None
     manual_url: Optional[str] = None
     api_key: Optional[str] = None
+    # 28.4: OTLP from deployed collectors over verified TLS.  None leaves the
+    # stored value as it is (an older client that does not send them).
+    otlp_tls: Optional[bool] = None
+    otlp_ca_pem: Optional[str] = None
+
+    @field_validator("manual_url")
+    @classmethod
+    def _http_url(cls, value):
+        # 28.5: the server fetches this URL; http(s) with a host only.
+        return check_http_url(value)
+
+    @field_validator("otlp_ca_pem")
+    @classmethod
+    def _ca_pem(cls, value):
+        return check_ca_pem(value)
 
 
 class GrafanaServerInfo(BaseModel):
@@ -317,6 +353,8 @@ def get_grafana_integration_settings():  # NOSONAR
                 "host_id": None,
                 "manual_url": None,
                 "api_key": None,
+                "otlp_tls": False,
+                "otlp_ca_pem": None,
             }
 
         return settings.to_dict()
@@ -480,6 +518,10 @@ def update_grafana_integration_settings(  # NOSONAR
         settings.manual_url = (
             request.manual_url if not request.use_managed_server else None
         )
+        if request.otlp_tls is not None:
+            settings.otlp_tls = request.otlp_tls
+        if request.otlp_ca_pem is not None:
+            settings.otlp_ca_pem = request.otlp_ca_pem or None
         # Only update vault token if a new API key was provided
         if vault_token:
             settings.api_key_vault_token = vault_token
@@ -503,6 +545,8 @@ def update_grafana_integration_settings(  # NOSONAR
                 "host_id": str(settings.host_id) if settings.host_id else None,
                 "manual_url": settings.manual_url,
                 "has_api_key": bool(settings.api_key_vault_token),
+                "otlp_tls": bool(settings.otlp_tls),
+                "has_otlp_ca": bool(settings.otlp_ca_pem),
             },
         )
 
@@ -574,7 +618,7 @@ def _probe_grafana(session, settings, grafana_url):
         if health_response.status_code != 200:
             return GrafanaHealthStatus(
                 healthy=False,
-                error=f"HTTP {health_response.status_code}: {health_response.text}",
+                error=f"HTTP {health_response.status_code}: {excerpt(health_response.text)}",
             )
 
         health_response.json()  # NOSONAR

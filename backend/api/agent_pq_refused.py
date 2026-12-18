@@ -36,13 +36,30 @@ MESSAGE = "This server requires post-quantum key exchange: upgrade this agent."
 MAX_BODY = 64 * 1024
 
 
+async def _bounded_body(request: Request) -> Optional[bytes]:
+    """The body when it is at most MAX_BODY bytes, else None -- read no further
+    than that (28.5: this route answers unauthenticated callers, and reading
+    the whole body first let one hold the worker's memory)."""
+    declared = request.headers.get("content-length")
+    if declared and (not declared.isdigit() or int(declared) > MAX_BODY):
+        return None
+    chunks = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_BODY:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 async def _claimed_name(request: Request, headers) -> Optional[str]:
     """The host name the agent gave: its auth header, or registration's body."""
     name = headers.get("x-agent-hostname")
     if name or request.method != "POST":
         return name
-    body = await request.body()
-    if len(body) > MAX_BODY:
+    body = await _bounded_body(request)
+    if body is None:
         return None
     try:
         data = json.loads(body)

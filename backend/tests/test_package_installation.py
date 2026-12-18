@@ -126,7 +126,12 @@ def client(test_session):
     app.dependency_overrides[db.get_db] = override_get_db
     app.dependency_overrides[get_current_user] = override_get_current_user
 
-    fake_payload = {"user_id": "test-user", "expires": time.time() + 3600}
+    fake_payload = {
+        "user_id": "test-user",
+        "expires": time.time() + 3600,
+        "typ": "access",
+        "iat": time.time(),
+    }
     # The install/uninstall endpoints build their OWN ``sessionmaker``
     # via ``db_module.get_engine()`` for the RBAC + audit-log queries
     # (rather than using the ``Depends(get_db)`` session).  Steer that

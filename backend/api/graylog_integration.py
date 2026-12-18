@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import joinedload, sessionmaker
 
 from backend.api.error_constants import (
@@ -30,6 +30,7 @@ from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
+from backend.utils.output_safety import check_http_url, excerpt
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -43,6 +44,12 @@ class GraylogIntegrationRequest(BaseModel):
     host_id: Optional[str] = None
     manual_url: Optional[str] = None
     api_token: Optional[str] = None
+
+    @field_validator("manual_url")
+    @classmethod
+    def _http_url(cls, value):
+        # 28.5: the server fetches this URL; http(s) with a host only.
+        return check_http_url(value)
 
 
 class GraylogServerInfo(BaseModel):
@@ -477,7 +484,7 @@ def _probe_graylog(session, settings, graylog_url, graylog_host):
         if lb_response.status_code != 200:
             return GraylogHealthStatus(
                 healthy=False,
-                error=f"HTTP {lb_response.status_code}: {lb_response.text}",
+                error=f"HTTP {lb_response.status_code}: {excerpt(lb_response.text)}",
             )
 
         # LB status endpoint returns "ALIVE" or similar

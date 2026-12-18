@@ -13,7 +13,6 @@ accept (it does not exist beforehand).
 Pure data-layer helpers -- the caller owns the session and commits.
 """
 
-import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
@@ -21,6 +20,7 @@ from argon2 import PasswordHasher
 
 from backend.i18n import _
 from backend.persistence import models
+from backend.security import link_tokens
 
 # Invitations live longer than a password reset (24h) -- a new hire may take a
 # few days to accept.
@@ -79,9 +79,12 @@ def create_invitation(
         if inv.is_pending():
             inv.revoked_at = _now()
 
+    plaintext, token_digest = link_tokens.new_token()
     invitation = models.UserInvitation(
         email=email,
-        token=str(uuid.uuid4()),
+        # Only the digest is stored (ROADMAP 28.5); the plaintext rides on the
+        # object for the caller to email, and is never written anywhere.
+        token=token_digest,
         invited_by=invited_by,
         is_admin=bool(is_admin),
         role_ids=list(role_ids),
@@ -92,7 +95,17 @@ def create_invitation(
     )
     session.add(invitation)
     session.flush()
+    invitation.plain_token = plaintext
     return invitation
+
+
+def remint_token(invitation) -> str:
+    """A new link for a pending invitation (a resend): the stored digest is
+    replaced, so the earlier link stops working, and the plaintext returned
+    for the email.  The caller commits."""
+    plaintext, token_digest = link_tokens.new_token()
+    invitation.token = token_digest
+    return plaintext
 
 
 def list_invitations(
@@ -130,7 +143,7 @@ def get_valid_invitation(session, token: str) -> Optional[models.UserInvitation]
     """Return the invitation for ``token`` iff it is still pending, else None."""
     inv = (
         session.query(models.UserInvitation)
-        .filter(models.UserInvitation.token == token)
+        .filter(models.UserInvitation.token == link_tokens.digest(token))
         .first()
     )
     if inv is not None and inv.is_pending():

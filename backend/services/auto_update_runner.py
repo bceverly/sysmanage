@@ -32,6 +32,7 @@ from typing import Any, Dict, List, Optional
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import iter_host_databases
+from backend.persistence.tenant_context import tenant_scope
 from backend.services.agent_capability_service import host_supports
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import create_command_message
@@ -691,11 +692,22 @@ def tick_database(db, eng, now, summary) -> None:
     )
 
     auto_update_rollout.advance_rollouts(db, eng, now)
+    from backend.services import (  # pylint: disable=import-outside-toplevel
+        fleet_schedule_approval as schedule_approval,
+    )
+
     for profile in _due(db, now):
         try:
-            fired = fire_profile(db, eng, profile, now)
-            profile.last_run, profile.last_status = now, "SUCCESS"
-            summary["queued"] += fired["queued"]
+            if not schedule_approval.may_run(
+                db, schedule_approval.UPGRADE_PROFILE, profile
+            ):
+                # Four-eyes (28.5): a profile on more hosts than the threshold
+                # runs once its schedule is approved; this run is skipped.
+                profile.last_run, profile.last_status = now, "SKIPPED"
+            else:
+                fired = fire_profile(db, eng, profile, now)
+                profile.last_run, profile.last_status = now, "SUCCESS"
+                summary["queued"] += fired["queued"]
         except Exception:  # pylint: disable=broad-exception-caught
             db.rollback()
             logger.exception("Automatic updates: policy %s failed to fire", profile.id)
@@ -716,13 +728,15 @@ def run_one_tick() -> Dict[str, Any]:
     eng = engine()
     automatic = eng is not None and hasattr(eng, "plan_host_run")
     now = now_naive()
-    for label, _tenant, db in iter_host_databases():
+    for label, tenant, db in iter_host_databases():
         try:
             # Manual updates time out in every edition (Community too).
             summary["timed_out"] += expire_stale_manual(db, now)
             db.commit()
             if automatic:
-                tick_database(db, eng, now, summary)
+                # In the tenant's scope: its four-eyes settings decide (28.5).
+                with tenant_scope(tenant):
+                    tick_database(db, eng, now, summary)
         except Exception:  # pylint: disable=broad-exception-caught
             db.rollback()
             logger.exception("Automatic updates tick failed for database %s", label)

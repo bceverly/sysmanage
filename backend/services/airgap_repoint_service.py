@@ -313,11 +313,22 @@ def _tools_rpm(kind: str, files: list, commands: list, url: str, key: str) -> No
             _cmd(["sudo", "zypper", "--non-interactive", "modifyrepo", "--enable",
                   "sysmanage-tools"], 60, False, "enable the SysManage tools repository"),
         )  # fmt: skip
-        # zypper takes the key from the repository's own gpgkey= (the
-        # file deployed above): sudoers grants it no ``rpm --import``.
+        # The key is pinned: the one the server signed the tools repository
+        # with (deployed above) is imported by its own path, then zypper
+        # refreshes WITHOUT --gpg-auto-import-keys.  Auto-import trusts any
+        # key a repository presents (its repomd.xml.key included), so
+        # whoever answered for the mirror's URL could have had their key
+        # trusted (28.5).  The mirror itself is signed by the distribution,
+        # whose key the host already holds.  The agent's openSUSE sudoers
+        # grants exactly this rpm --import, path and all.
+        commands.append(
+            # nosemgrep: sysmanage-direct-sudo -- constant argv
+            _cmd(["sudo", "rpm", "--import", TOOLS_RPM_KEY], 60, False,
+                 "import the SysManage tools repository key"),
+        )  # fmt: skip
         # nosemgrep: sysmanage-direct-sudo -- constant argv
-        refresh = _cmd(["sudo", "zypper", "--non-interactive", "--gpg-auto-import-keys",
-                        "refresh"], 600, False, "refresh zypper against the local mirror")  # fmt: skip
+        refresh = _cmd(["sudo", "zypper", "--non-interactive", "refresh"], 600, False,
+                       "refresh zypper against the local mirror")  # fmt: skip
     if refresh:
         commands.append(refresh)
 

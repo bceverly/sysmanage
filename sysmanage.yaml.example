@@ -56,6 +56,15 @@ registry:
   host: "localhost"
   port: 5432
   name: "sysmanage"
+  # A database on another machine is reached only over verified TLS (a local
+  # one, localhost or a Unix socket, is unchanged).  sslmode: verify-full (the
+  # default: the certificate must chain to a trusted CA and name the host) or
+  # verify-ca (chain only).  A weaker mode for another machine stops startup.
+  # sslrootcert: the CA certificate file that signed the database server's
+  # certificate; "system" (the default) means the system's trusted CAs.
+  # The same applies to tenant databases on other machines.
+  # sslmode: "verify-full"
+  # sslrootcert: "/etc/sysmanage/certs/postgresql-ca.pem"
 
 # OpenBAO secrets broker.  The package installs, initializes and unseals a
 # local one, and writes this server's token to /etc/sysmanage/openbao-token
@@ -84,6 +93,13 @@ security:
   jwt_algorithm: "HS256"
   jwt_auth_timeout: 600
   jwt_refresh_timeout: 60000
+
+  # Hosts that may wait for approval at once, per tenant (the bootstrap
+  # database on a single-tenant server).  Past it, a registration that carries
+  # no enrollment token or registration key is refused (HTTP 429) and logged;
+  # registrations with a valid credential are never refused by it.  0 turns
+  # the cap off.
+  # max_pending_registrations: 500
 
   # FIPS mode (Linux /proc/sys/crypto/fips_enabled = 1, or Windows' FIPS
   # policy): SysManage keeps the system nginx and its validated TLS library,

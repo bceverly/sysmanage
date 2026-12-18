@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
-from backend.persistence.db import get_db
+from backend.persistence.partitions import get_tenant_db
 
 from .models import CertificateDeployRequest, SSHKeyDeployRequest
 
@@ -42,7 +42,7 @@ def _check_secrets_module():
 @router.post("/deploy-ssh-keys", dependencies=[Depends(JWTBearer())])
 def deploy_ssh_keys(
     deploy_request: SSHKeyDeployRequest,
-    db=Depends(get_db),
+    db=Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """
@@ -61,7 +61,7 @@ def deploy_ssh_keys(
 @router.post("/deploy-certificates", dependencies=[Depends(JWTBearer())])
 def deploy_certificates(
     deploy_request: CertificateDeployRequest,
-    db=Depends(get_db),
+    db=Depends(get_tenant_db),
     current_user: dict = Depends(get_current_user),
 ):
     """

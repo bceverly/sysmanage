@@ -28,9 +28,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock('../../Services/hosts', () => ({
   doGetHosts: vi.fn(() => Promise.resolve(h.hosts)),
-  doDeleteHost: vi.fn(),
-  doApproveHost: vi.fn(),
-  doRefreshAllHostData: vi.fn(),
+  doDeleteHost: h.perHost,
+  doApproveHost: h.perHost,
+  doRefreshAllHostData: h.perHost,
   doRebootHost: h.perHost,
   doShutdownHost: h.perHost,
   doUpdateAgent: h.perHost,
@@ -69,6 +69,9 @@ vi.mock('../../Components/HostsActionBar', () => ({
       <button onClick={p.onShutdownSelected}>shutdown</button>
       <button onClick={p.onUpdateAgentSelected}>update agent</button>
       <button onClick={p.onDeployOpenTelemetry}>otel</button>
+      <button onClick={p.onApprove}>approve</button>
+      <button onClick={p.onDelete}>delete</button>
+      <button onClick={p.onRefreshData}>refresh</button>
     </div>
   ),
 }));
@@ -163,5 +166,35 @@ describe('Hosts bulk actions', () => {
     await renderAndSelectAll();
     await click('shutdown');
     expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('SHUTDOWN_HOST'));
+  });
+
+  // 2026-12-18: approve, delete and refresh are one request each too.
+  it('approves the checked pending hosts in one request', async () => {
+    h.hosts = [host('h1', { approval_status: 'pending' }), host('h2'), host('h3', { approval_status: 'pending' })];
+    h.bulk.mockResolvedValue({ requested: 2, sent: 2, skipped: [] });
+    await renderAndSelectAll();
+    await click('approve');
+    expect(h.bulk).toHaveBeenCalledTimes(1);
+    expect(h.bulk).toHaveBeenCalledWith('approve', ['h1', 'h3']);
+    expect(h.perHost).not.toHaveBeenCalled();
+  });
+
+  it('deletes the checked hosts in one request, and says when it is held', async () => {
+    h.bulk.mockResolvedValue({
+      status: 'awaiting_approval', request_id: 'r2', kind: 'host_delete', hosts: 4,
+    });
+    await renderAndSelectAll();
+    await click('delete');
+    expect(h.bulk).toHaveBeenCalledWith('delete', ['h1', 'h2', 'h3', 'h4']);
+    expect(h.perHost).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith(expect.stringContaining('second person'));
+  });
+
+  it('asks the checked hosts to refresh in one request', async () => {
+    h.bulk.mockResolvedValue({ requested: 4, sent: 4, skipped: [] });
+    await renderAndSelectAll();
+    await click('refresh');
+    expect(h.bulk).toHaveBeenCalledWith('refresh', ['h1', 'h2', 'h3', 'h4']);
+    expect(h.perHost).not.toHaveBeenCalled();
   });
 });

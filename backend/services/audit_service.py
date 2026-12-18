@@ -32,6 +32,7 @@ Single-tenant / collapsed deployments are untouched: every engine is the
 bootstrap engine there.
 """
 
+from contextvars import ContextVar
 import hashlib
 import uuid
 from datetime import datetime, timezone
@@ -106,6 +107,11 @@ class EntityType(str, Enum):
     # where registration looks them up (2026-11-27).
     ACCESS_GROUP = "access_group"
     REGISTRATION_KEY = "registration_key"
+    # One state-changing request by a signed-in user or API key, recorded by
+    # backend/startup/audit_trail_middleware.py whatever the route wrote
+    # itself (ROADMAP 28.5).  Audited where the request worked: the active
+    # tenant's log, or the server's.
+    API_REQUEST = "api_request"
 
 
 class Result(str, Enum):
@@ -170,6 +176,13 @@ def _target_engine(db, action_type: str, entity_type: str) -> Optional[Engine]:
     return None if target is bootstrap else target
 
 
+# Set by the audit trail middleware for each state-changing request: a dict
+# that ``AuditService.log`` marks when the route writes its own entry.  A
+# mutable holder, because sync routes run on a worker thread with a COPY of
+# the context, where setting the variable would not be seen (ROADMAP 28.5).
+REQUEST_AUDIT: ContextVar[Optional[dict]] = ContextVar("request_audit", default=None)
+
+
 class AuditService:
     """
     Service for managing audit logs.
@@ -180,6 +193,42 @@ class AuditService:
 
     @staticmethod
     def log(
+        db: Session,
+        action_type: ActionType,
+        entity_type: EntityType,
+        description: str,
+        result: Result = Result.SUCCESS,
+        user_id: Optional[uuid.UUID] = None,
+        username: Optional[str] = None,
+        entity_id: Optional[str] = None,
+        entity_name: Optional[str] = None,
+        details: Optional[Dict[str, Any]] = None,
+        commit: bool = True,
+        **kwargs,
+    ) -> AuditLog:
+        """Create an audit log entry (see ``write_entry``), and note that the
+        request being served wrote its own entry, so the audit trail
+        middleware does not add a generic one beside it (ROADMAP 28.5)."""
+        holder = REQUEST_AUDIT.get()
+        if holder is not None:
+            holder["audited"] = True
+        return AuditService.write_entry(
+            db,
+            action_type,
+            entity_type,
+            description,
+            result,
+            user_id,
+            username,
+            entity_id,
+            entity_name,
+            details,
+            commit,
+            **kwargs,
+        )
+
+    @staticmethod
+    def write_entry(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         db: Session,
         action_type: ActionType,
         entity_type: EntityType,

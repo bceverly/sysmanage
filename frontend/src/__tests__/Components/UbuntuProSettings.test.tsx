@@ -99,19 +99,16 @@ describe("UbuntuProSettings", () => {
     );
   });
 
-  test("an empty master key is sent as null, not an empty string", async () => {
+  test("an empty master key field keeps the stored key (not sent)", async () => {
     render(<UbuntuProSettings />);
     await waitFor(() =>
       expect(screen.getByLabelText(/^Organization Name/)).toHaveValue("Acme"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    // Null means "leave the stored key alone"; "" would look like a change.
-    await waitFor(() =>
-      expect(axiosInstance.put).toHaveBeenCalledWith(
-        "/api/v1/ubuntu-pro/",
-        expect.objectContaining({ master_key: null }),
-      ),
-    );
+    // The key is never shown, so an untouched field must not clear it.
+    await waitFor(() => expect(axiosInstance.put).toHaveBeenCalled());
+    const payload = vi.mocked(axiosInstance.put).mock.calls[0][1] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty("master_key");
   });
 
   test("surfaces the server's detail when a save is refused", async () => {

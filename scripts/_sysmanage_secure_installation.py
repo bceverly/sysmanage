@@ -1202,7 +1202,7 @@ def _command_works(cmd):
 def _detect_privilege_command():
     """The privilege command (doas or sudo) that works without a prompt, or None."""
     # On the BSDs ``doas`` is tried first; when it is unavailable /
-    # unauthorised we fall through to the sudo probe.  Neither available --
+    # unauthorized we fall through to the sudo probe.  Neither available --
     # the caller handles ``None`` by exiting with a clear message.
     if platform.system() in ["OpenBSD", "FreeBSD", "NetBSD"] and _command_works(
         ["doas", "true"]
@@ -1682,8 +1682,9 @@ ui = true
         )
 
         print("  OpenBAO vault initialized successfully!")
-        print(f"    Root token: {root_token}")
-        print(f"    Credentials saved to: {credentials_file}")
+        # Never printed: install output ends up in terminals' scrollback and
+        # CI logs (ROADMAP 28.5).  The root token is in the 0600 file.
+        print(f"    Root token and unseal key saved to: {credentials_file}")
 
         return unseal_key, root_token
 
@@ -1691,6 +1692,23 @@ ui = true
         print(f"  Error during vault initialization: {e}")
         vault_process.terminate()
         return None
+
+
+def server_token(root_token):
+    """The server's least-privilege OpenBAO token (ROADMAP 28.5), made with the
+    root token and remembered as APP_TOKEN in .vault_credentials; the root
+    token itself only when OpenBAO refused, said plainly."""
+    from scripts.openbao_init_unseal import ensure_app_token  # noqa: PLC0415
+
+    token = ensure_app_token("http://127.0.0.1:8200", root_token)
+    if not token:
+        print("  WARNING: the server gets the OpenBAO ROOT token (see above).")
+        return root_token
+    credentials_file = project_root / ".vault_credentials"
+    with contextlib.suppress(OSError):
+        with open(credentials_file, "a", encoding="utf-8") as handle:
+            handle.write(f"APP_TOKEN={token}\n")
+    return token
 
 
 def update_config_with_vault(config_path, unseal_key=None, root_token=None):
@@ -1716,10 +1734,13 @@ def update_config_with_vault(config_path, unseal_key=None, root_token=None):
             {
                 "enabled": True,
                 "url": "http://localhost:8200",
-                "token": root_token,
+                "token": server_token(root_token),
                 "mount_path": "secret",
                 "timeout": 30,
-                "verify_ssl": False,
+                # Verified whenever the URL is https (28.4): writing False here
+                # left the OpenBAO token unprotected the day someone moved
+                # OpenBAO behind TLS.  Over http it has no effect.
+                "verify_ssl": True,
                 "dev_mode": False,  # Always use production mode
                 "server": {
                     "enabled": True,
@@ -1848,6 +1869,7 @@ def fix_existing_vault_config(config_path):
         if not root_token:
             print("  No ROOT_TOKEN found in credentials, skipping vault config update")
             return
+        app_token = vault_env.get("APP_TOKEN") or server_token(root_token)
 
         # Update config file
         with open(config_path, "r", encoding="utf-8") as f:
@@ -1856,10 +1878,13 @@ def fix_existing_vault_config(config_path):
         if "vault" in config:
             # Update existing vault configuration to production mode
             config["vault"]["dev_mode"] = False
-            config["vault"]["token"] = root_token
+            config["vault"]["token"] = app_token
             print("  Updated vault configuration:")
             print("    - dev_mode: false")
-            print(f"    - token: {root_token[:12]}...")
+            print(
+                "    - token: "
+                + ("least-privilege" if app_token != root_token else "ROOT")
+            )
 
             # Write updated config
             with open(config_path, "w", encoding="utf-8") as f:

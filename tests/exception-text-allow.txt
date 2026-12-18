@@ -70,3 +70,6 @@ backend/api/server_info.py | set_server_role_endpoint | str(exc) | server_config
 backend/api/server_info.py | set_federation_role_endpoint | str(exc) | server_config_service.set_federation_role raises ValueError only with its translated "Invalid federation role" sentence
 backend/api/updates/release_upgrade_routes.py | start_release_upgrade | _refusal(error) | _refusal reads only error.code and maps it to a translated sentence
 backend/api/cve_refresh_settings.py | update_cve_refresh_settings | str(e) | vuln_engine's update_settings raises ValueError only for its own validation (refresh interval range, unknown source)
+
+# -- API keys (28.5) ---------------------------------------------------------
+backend/api/api_keys.py | create_api_key | _('Unknown API key scope: %s. Use read or full.') % str(error) | ValueError from api_key.normalize_scopes: its text is only the scope name the caller sent

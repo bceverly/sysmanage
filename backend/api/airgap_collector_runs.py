@@ -40,6 +40,7 @@ from backend.i18n import N_, _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.db import get_db
+from backend.services import fleet_rate_hold
 from backend.services.airgap_run_tick import (
     STATUS_AWAITING_MEDIA,
     STATUS_ISO_BUILT,
@@ -508,6 +509,9 @@ def create_run(
     # and can retry.  Previously-dispatched snapshots in this loop
     # will still complete server-side; they just won't be tied to a
     # run, which is fine (operator can restore from them if desired).
+    # Each is committed as it is queued, so the four-eyes rate hold is
+    # checked for them all first (Bryan's decision 24, 2026-12-18).
+    fleet_rate_hold.hold_before_commit(db, [mirror.host_id for mirror in mirrors])
     snapshot_placeholders = _snapshot_mirrors_for_run(db, mirrors)
 
     run = models.AirgapCollectionRun(

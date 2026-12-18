@@ -157,6 +157,25 @@ describe("GrafanaIntegrationCard", () => {
     );
   });
 
+  test("OTLP over TLS is off until asked, then sends the receiver CA", async () => {
+    await renderLoaded();
+    expect(screen.queryByTestId("otlp-ca-pem")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Send metrics over TLS"));
+    fireEvent.change(await screen.findByTestId("otlp-ca-pem"), {
+      target: { value: "-----BEGIN CERTIFICATE-----" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(axiosInstance.post).toHaveBeenCalledWith(
+        "/api/v1/grafana/settings",
+        expect.objectContaining({
+          otlp_tls: true,
+          otlp_ca_pem: "-----BEGIN CERTIFICATE-----",
+        }),
+      ),
+    );
+  });
+
   test("surfaces the server's detail when a save is refused", async () => {
     vi.mocked(axiosInstance.post).mockRejectedValue({
       isAxiosError: true,

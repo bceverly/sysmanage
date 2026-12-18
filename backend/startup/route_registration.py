@@ -22,6 +22,7 @@ from backend.api import (
     post_quantum_settings,
     agent_cloud_backup,
     agent_offsite,
+    agent_package_vouch,
     agent_poll,
     agent_poll_sealed,
     agent_pq_refused,
@@ -39,6 +40,7 @@ from backend.api import (
     asset_discovery,
     asset_tag_csv,
     asset_tags,
+    audit_chain,
     audit_log,
     auth,
     auth_mfa,
@@ -80,6 +82,7 @@ from backend.api import (
     grafana_integration,
     graylog_integration,
     host,
+    host_command_policy,
     host_hostname,
     image_mode_actions,
     invitations,
@@ -130,6 +133,7 @@ from backend.api import (
     backups_tag_policies,
     backups_equip,
     package_manager_repair,
+    host_bulk_admin,
     host_bulk_operations,
     backups_retention,
     backups_readiness,
@@ -274,8 +278,9 @@ def register_routes(app: FastAPI):
     app.include_router(auth_mfa.router)  # /api/auth/mfa/* + /api/settings/mfa
     logger.debug("MFA router added")
 
-    # Phase 11 server-info -- public, unauthenticated.  Lets the frontend
-    # render the role chip + monitoring identify the box without login.
+    # Phase 11 server-info -- reachable without a token, but before sign-in
+    # it answers with the product name only (28.5); the role chip and the
+    # About dialog send the user's token.
     app.include_router(server_info.router)
     logger.debug("Server-info router added")
 
@@ -411,6 +416,8 @@ def register_routes(app: FastAPI):
     # password and two-factor code here, never through the queue.
     app.include_router(agent_cloud_backup.router, prefix="/api", tags=["agent"])
     app.include_router(agent_offsite.router, prefix="/api", tags=["agent"])  # 27.3
+    # 28.3: the signed SHA-256 of a package a host installs as root.
+    app.include_router(agent_package_vouch.router, prefix="/api", tags=["agent"])
     # Agent mutual TLS (25.10): a host's certificate from its own request,
     # and the server's signed statement of the TLS keys it serves.
     app.include_router(
@@ -449,6 +456,7 @@ def register_routes(app: FastAPI):
 
     logger.debug("Adding maintenance-windows router (native /api/v1)")
     _include_versioned(app, maintenance_windows.router, tags=["maintenance-windows"])
+    _include_versioned(app, host_command_policy.router, tags=["hosts"])
     logger.debug("Maintenance-windows router added")
 
     logger.debug("Adding advisory-actions router (native /api/v1)")
@@ -526,6 +534,7 @@ def register_routes(app: FastAPI):
     _include_versioned(app, package_manager_repair.router, tags=["hosts"])
     # One request for the hosts grid's bulk actions (28.5 four-eyes).
     _include_versioned(app, host_bulk_operations.router, tags=["hosts"])
+    _include_versioned(app, host_bulk_admin.router, tags=["hosts"])
     _include_versioned(app, backups_retention.router, tags=["backups"])
     _include_versioned(app, backups_readiness.router, tags=["backups"])  # 27.1
     _include_versioned(app, backups_four_eyes.router, tags=["backups"])  # 27.2
@@ -802,6 +811,7 @@ def register_routes(app: FastAPI):
 
     logger.debug("Adding Audit Log router (native /api/v1 + alias)")
     _include_versioned(app, audit_log.router)  # /api/v1/audit-log/* (+ /api alias)
+    _include_versioned(app, audit_chain.router)  # /api/v1/audit-log/chain/verify
     logger.debug("Audit Log router added")
 
     logger.debug(

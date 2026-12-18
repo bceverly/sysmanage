@@ -148,6 +148,33 @@ class TestQueueAutomationExecution:
         engine.plan_dispatch.assert_called_once_with("e1", approval_hosts=["h2"])
         assert engine.build_script_command_plan.call_args.args[3] == "a1"
 
+    def test_a_run_approved_on_a_worker_without_the_script_still_goes_out(
+        self, stub_module_loader
+    ):
+        """The execution carries its own shell and timeout (28.5): approved
+        on a worker that does not hold the script in memory, it is sent."""
+        engine = MagicMock()
+        engine.get_script.return_value = None
+        engine.build_script_command_plan.return_value = {"files": []}
+        engine.plan_dispatch.return_value = {
+            "send": ["h1"],
+            "held": [],
+            "approval_id": "a1",
+        }
+        stub_module_loader.get_module.return_value = engine
+        execution = SimpleNamespace(
+            id="e1",
+            script_id="elsewhere",
+            rendered_content="echo",
+            shell="zsh",
+            timeout_seconds=42,
+            host_results=[SimpleNamespace(host_id="h1")],
+        )
+        with patch.object(proplus_dispatch, "_enqueue_apply_plan") as enq:
+            proplus_dispatch.queue_automation_execution(execution, None)
+        assert engine.build_script_command_plan.call_args.args[1:] == ("zsh", 42, "a1")
+        assert enq.call_args.args[0] == "h1" and enq.call_args.args[2] == 42
+
     def test_an_engine_without_plan_dispatch_sends_every_host(self, stub_module_loader):
         engine = SimpleNamespace(
             get_script=lambda _sid: SimpleNamespace(shell="bash", timeout_seconds=60),

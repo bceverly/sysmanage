@@ -25,7 +25,6 @@ import uuid
 from unittest.mock import Mock, patch
 
 import pytest
-from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -34,6 +33,13 @@ from sqlalchemy.pool import StaticPool
 from backend.main import app
 from backend.persistence import models
 from backend.persistence.db import get_engine
+
+# The user fixtures live in a helper module (file length); importing them
+# here registers them for every test in tests/api.
+from tests.api._user_fixtures import (  # noqa: F401  pylint: disable=unused-import
+    create_admin_user_with_roles,
+    mock_current_user,
+)
 
 
 # Test database setup
@@ -802,6 +808,11 @@ def admin_token(mock_config):
     payload = {
         "user_id": "admin@sysmanage.org",
         "expires": time.time() + int(config_data["security"]["jwt_auth_timeout"]),
+        # A session access token (ROADMAP 28.5): its kind, sign-in id and
+        # issue time are checked on every request.
+        "typ": "access",
+        "sid": "test-session",
+        "iat": time.time(),
     }
 
     # Encode the token using mocked config
@@ -815,7 +826,7 @@ def admin_token(mock_config):
 
 
 @pytest.fixture
-def auth_headers(admin_token, create_admin_user_with_roles):
+def auth_headers(create_admin_user_with_roles, admin_token):
     """
     Create authorization headers with admin token.
 
@@ -888,111 +899,14 @@ def mock_login_security():
             yield mock_security
 
 
-@pytest.fixture
-def mock_current_user(session):
-    """Mock the current user dependency for authenticated tests."""
-    from backend.auth.auth_bearer import get_current_user
+@pytest.fixture(autouse=True)
+def _reset_auth_throttles_and_session_cache():
+    """In-process auth state must not leak between tests (ROADMAP 28.5):
+    link-token and API-key throttles, and the session liveness cache."""
+    from backend.auth import api_key, session_state
+    from backend.security import link_tokens
 
-    # Return a string userid instead of a Mock object to avoid database binding issues
-    test_userid = "test@example.com"
-
-    # Create test user with all roles if it doesn't exist
-    existing_user = (
-        session.query(models.User).filter(models.User.userid == test_userid).first()
-    )
-
-    if not existing_user:
-        # Create test user
-        password_hasher = PasswordHasher()
-        test_user = models.User(
-            userid=test_userid,
-            hashed_password=password_hasher.hash("testpassword"),
-            first_name="Test",
-            last_name="User",
-            active=True,
-            is_admin=False,
-        )
-        session.add(test_user)
-        session.commit()
-        session.refresh(test_user)
-
-        # Assign all roles to test user
-        all_roles = session.query(models.SecurityRole).all()
-        for role in all_roles:
-            user_role = models.UserSecurityRole(
-                user_id=test_user.id,
-                role_id=role.id,
-                granted_by=test_user.id,
-            )
-            session.add(user_role)
-        session.commit()
-
-        # Load role cache for quick permission checking
-        test_user.load_role_cache(session)
-    else:
-        # Load role cache if user already exists
-        existing_user.load_role_cache(session)
-
-    def override_get_current_user():
-        return test_userid
-
-    app.dependency_overrides[get_current_user] = override_get_current_user
-    yield test_userid
-    # Clean up the override
-    if get_current_user in app.dependency_overrides:
-        del app.dependency_overrides[get_current_user]
-
-
-@pytest.fixture
-def create_admin_user_with_roles(session):
-    """
-    Create an admin user with all security roles.
-
-    This fixture should be used by tests that require a fully-privileged admin user
-    for testing RBAC-protected endpoints. The user created has the email
-    'admin@sysmanage.org' and all 35 security roles assigned.
-
-    Returns:
-        User: The created admin user object with role cache loaded
-    """
-    # Check if admin user already exists (some tests create it themselves)
-    existing_admin = (
-        session.query(models.User)
-        .filter(models.User.userid == "admin@sysmanage.org")
-        .first()
-    )
-
-    if existing_admin:
-        # Load role cache and return existing user
-        existing_admin.load_role_cache(session)
-        return existing_admin
-
-    # Create admin user
-    password_hasher = PasswordHasher()
-    admin_user = models.User(
-        userid="admin@sysmanage.org",
-        hashed_password=password_hasher.hash("admin_pass"),
-        first_name="Admin",
-        last_name="User",
-        active=True,
-        is_admin=True,
-    )
-    session.add(admin_user)
-    session.commit()
-    session.refresh(admin_user)
-
-    # Get all security roles and assign them to admin
-    all_roles = session.query(models.SecurityRole).all()
-    for role in all_roles:
-        user_role = models.UserSecurityRole(
-            user_id=admin_user.id,
-            role_id=role.id,
-            granted_by=admin_user.id,
-        )
-        session.add(user_role)
-    session.commit()
-
-    # Load role cache for quick permission checking
-    admin_user.load_role_cache(session)
-
-    return admin_user
+    link_tokens.reset_all()
+    api_key.reset_failures()
+    session_state.clear_cache()
+    yield

@@ -174,9 +174,9 @@ def test_the_setting_is_off_with_ten_hosts_until_changed(monkeypatch):
         "set_setting",
         lambda k, v: stored.update({k: v}),
     )
-    assert fleet_four_eyes.settings() == {"enabled": False, "hosts": 10}
+    assert fleet_four_eyes.settings() == {"enabled": False, "hosts": 10, "window": 10}
     fleet_four_eyes.set_settings(True, 0)  # clamped: one host is never held
-    assert fleet_four_eyes.settings() == {"enabled": True, "hosts": 1}
+    assert fleet_four_eyes.settings() == {"enabled": True, "hosts": 1, "window": 10}
 
 
 # --- approving ----------------------------------------------------------------
@@ -323,8 +323,13 @@ async def test_the_fleet_setting_needs_the_security_role(session, ops_engine, se
         assert eyes_api.put_fleet_four_eyes(body, session, ADMIN) == {
             "enabled": True,
             "hosts": 25,
+            "window": 10,
         }
-    assert audit.call_args.args[6]["after"] == {"enabled": True, "hosts": 25}
+    assert audit.call_args.args[6]["after"] == {
+        "enabled": True,
+        "hosts": 25,
+        "window": 10,
+    }
 
 
 # --- updates and OS upgrades ---------------------------------------------------

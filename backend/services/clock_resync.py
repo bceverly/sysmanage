@@ -63,12 +63,14 @@ def _uuid(value) -> Any:
 
 
 def request(
-    db, hosts: Iterable, user: Optional[str], batch_id=None
+    db, hosts: Iterable, user: Optional[str], batch_id=None, commit: bool = True
 ) -> Tuple[List[Any], List[Any]]:
     """Queue a resync for each host.  Returns ``(queued_rows, skipped_hosts)``:
     a host with a resync already queued or in flight is skipped, not doubled.
     A host whose agent is not privileged is recorded as unsupported at once --
-    stepping a clock needs root -- so the operator sees why, in the list."""
+    stepping a clock needs root -- so the operator sees why, in the list.
+    ``commit=False`` only flushes the rows, for a caller that sends them in
+    the same request (``release``) and so commits them with the command."""
     hosts = list(hosts)
     busy = {
         str(host_id)
@@ -96,7 +98,10 @@ def request(
             _finish(row, UNSUPPORTED, "not_privileged", now)
         db.add(row)
         rows.append(row)
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return rows, skipped
 
 

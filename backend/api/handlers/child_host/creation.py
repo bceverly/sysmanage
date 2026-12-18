@@ -17,6 +17,7 @@ from typing import Any, Dict
 from sqlalchemy.orm import Session
 
 from backend.i18n import _
+from backend.api.handlers.child_host.control import bounded
 from backend.licensing.module_loader import module_loader
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,7 @@ async def handle_child_host_creation_progress(
     engine_fn = _engine_handler("handle_child_host_creation_progress")
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Pro+ engine handler raised: %s", exc)
     return _proplus_required_response()
@@ -63,7 +64,7 @@ async def handle_child_host_created(
     engine_fn = _engine_handler("handle_child_host_created")
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Pro+ engine handler raised: %s", exc)
     return _proplus_required_response()

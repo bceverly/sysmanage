@@ -106,3 +106,58 @@ def quick_enroll(session, *, name: str, url: str, **create_kwargs):
         session, name=name, url=url, **create_kwargs
     )
     return site
+
+
+# ---------------------------------------------------------------------------
+# Signed federation requests (ROADMAP 28.4)
+# ---------------------------------------------------------------------------
+
+
+def make_rsa_identity(common_name: str = "federation-peer"):
+    """``(private_key, cert_pem)``: an RSA federation TLS identity, the kind
+    whose key signs federation requests (3072 bits, the size the product
+    uses)."""
+    from cryptography.hazmat.primitives.asymmetric import rsa  # noqa: PLC0415
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(days=30))
+        .sign(key, hashes.SHA256())
+    )
+    return key, cert.public_bytes(serialization.Encoding.PEM).decode("ascii")
+
+
+def rsa_sign(key, message: bytes) -> str:
+    """Base64 PKCS#1 v1.5 / SHA-256 signature, as the federation peers make."""
+    from cryptography.hazmat.primitives.asymmetric import padding  # noqa: PLC0415
+
+    # nosemgrep: python.cryptography.cryptography-rsa-pkcs1-signature.cryptography-rsa-pkcs1-signature
+    raw = key.sign(message, padding.PKCS1v15(), hashes.SHA256())
+    return base64.b64encode(raw).decode("ascii")
+
+
+def federation_signed_headers(key, *, method: str, path: str, body: bytes, ts=None):
+    """Both federation signatures (body-only and version 2) made with ``key``."""
+    import secrets  # noqa: PLC0415
+    import time  # noqa: PLC0415
+
+    from backend.services import federation_wire_auth as wire  # noqa: PLC0415
+
+    stamp = str(int(time.time()) if ts is None else ts)
+    nonce = secrets.token_hex(16)
+    return {
+        wire.LEGACY_SIGNATURE_HEADER: rsa_sign(key, body),
+        wire.SIGNATURE_HEADER: rsa_sign(
+            key, wire.signature_message(method, path, stamp, nonce, body)
+        ),
+        wire.TIMESTAMP_HEADER: stamp,
+        wire.NONCE_HEADER: nonce,
+    }

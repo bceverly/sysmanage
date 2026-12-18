@@ -243,7 +243,7 @@ def take_sso_session(request: Request, response: Response) -> Dict[str, Any]:
 
     _set_refresh_cookie(
         response,
-        sign_refresh_token(userid, tenant_id=tenant_id),
+        sign_refresh_token(userid, tenant_id=tenant_id, sid=claims.get("sid")),
         config.get_jwt_refresh_timeout(),
         _is_secure_cookie_enabled(config.get_config()),
     )

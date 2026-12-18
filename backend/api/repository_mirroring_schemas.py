@@ -9,9 +9,66 @@ Extracted from ``backend.api.repository_mirroring`` to keep that module under
 the line-count cap.  Re-imported back there so the public API is unchanged.
 """
 
+import re
 from typing import Optional
+from urllib.parse import urlsplit
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+# ROADMAP 28.5: these fields are written into apt-mirror's config, dnf .repo
+# files and repo file NAMES that root reads on the mirror host, and the key URLs
+# are fetched by ``curl`` there.  A newline added config directives, a ``/`` in
+# a repo id walked out of the repo directory and ``file://`` copied local files
+# into the served tree.  fullmatch, never ``$`` (it accepts a trailing newline).
+_UPSTREAM_SCHEMES = ("http", "https", "ftp", "rsync")
+_KEY_SCHEMES = ("http", "https")
+_TOKEN_PATTERNS = {
+    "suite": re.compile(r"[A-Za-z0-9._/-]{1,100}"),
+    "release": re.compile(r"[A-Za-z0-9._/-]{1,100}"),
+    "components": re.compile(r"[A-Za-z0-9._/-]+(?: [A-Za-z0-9._/-]+)*"),
+    "architectures": re.compile(r"[A-Za-z0-9_-]+(?:[, ]+[A-Za-z0-9_-]+)*"),
+    "repoid": re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"),
+    "repo_alias": re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"),
+}
+
+
+def _url_with_scheme(value: Optional[str], schemes) -> Optional[str]:
+    """``value`` when empty or a URL of one of ``schemes`` with a host and no
+    whitespace or control character; else ValueError."""
+    if not value:
+        return value
+    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in value):
+        raise ValueError("URL may not contain spaces or control characters")
+    parts = urlsplit(value)
+    if parts.scheme.lower() not in schemes or not parts.hostname:
+        raise ValueError("URL must start with " + ", ".join(s + "://" for s in schemes))
+    return value
+
+
+def _plain_token(field: str, value: Optional[str]) -> Optional[str]:
+    """``value`` when empty or plain text for ``field``; else ValueError."""
+    if value and not _TOKEN_PATTERNS[field].fullmatch(value):
+        raise ValueError(field + " holds characters a mirror config cannot carry")
+    return value
+
+
+class _MirrorFieldChecks(BaseModel):
+    """The 28.5 checks shared by create and update."""
+
+    @field_validator("upstream_url", check_fields=False)
+    @classmethod
+    def _upstream(cls, value):
+        return _url_with_scheme(value, _UPSTREAM_SCHEMES)
+
+    @field_validator("gpgkey_url", "signing_key_url", check_fields=False)
+    @classmethod
+    def _key_url(cls, value):
+        return _url_with_scheme(value, _KEY_SCHEMES)
+
+    @field_validator(*_TOKEN_PATTERNS, check_fields=False)
+    @classmethod
+    def _token(cls, value, info):
+        return _plain_token(info.field_name, value)
 
 
 class SnapTrackRequest(BaseModel):
@@ -55,7 +112,7 @@ class ImageTrackRequest(BaseModel):
     )
 
 
-class MirrorCreateRequest(BaseModel):
+class MirrorCreateRequest(_MirrorFieldChecks):
     name: str = Field(..., min_length=1, max_length=120)
     package_manager: str = Field(..., min_length=1, max_length=20)
     upstream_url: str = Field(..., min_length=1, max_length=500)
@@ -75,7 +132,7 @@ class MirrorCreateRequest(BaseModel):
     known_version_id: Optional[str] = None  # Phase 10.4.4 -- set by the dropdown
 
 
-class MirrorUpdateRequest(BaseModel):
+class MirrorUpdateRequest(_MirrorFieldChecks):
     name: Optional[str] = Field(None, min_length=1, max_length=120)
     upstream_url: Optional[str] = Field(None, min_length=1, max_length=500)
     suite: Optional[str] = None

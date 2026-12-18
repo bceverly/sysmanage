@@ -99,6 +99,7 @@ class TestAuthHandler:
         # Mock a valid token payload
         mock_payload = {
             "user_id": "test_user",
+            "typ": "access",
             "expires": 1000003600,  # Expires in future
         }
 
@@ -209,13 +210,16 @@ class TestJWTBearer:
         ) as mock_parent_call:
             mock_parent_call.return_value = mock_credentials
 
-            with patch.object(bearer, "verify_jwt") as mock_verify:
-                mock_verify.return_value = True
-
+            with patch(
+                "backend.auth.auth_bearer.decode_jwt",
+                return_value={"user_id": "test_user", "sid": "s1", "iat": 1},
+            ) as mock_decode, patch(
+                "backend.auth.session_state.session_is_live", return_value=True
+            ):
                 result = await bearer(mock_request)
 
                 assert result == "valid.jwt.token"
-                mock_verify.assert_called_once_with("valid.jwt.token")
+                mock_decode.assert_called_once_with("valid.jwt.token")
 
     @pytest.mark.asyncio
     async def test_call_invalid_scheme(self):
@@ -283,7 +287,8 @@ class TestJWTBearer:
         with patch("backend.auth.auth_bearer.decode_jwt") as mock_decode:
             mock_decode.return_value = {"user_id": "test_user", "expires": 123456789}
 
-            result = bearer.verify_jwt("valid.jwt.token")
+            with patch("backend.auth.session_state.session_is_live", return_value=True):
+                result = bearer.verify_jwt("valid.jwt.token")
 
             assert result is True
             mock_decode.assert_called_once_with("valid.jwt.token")

@@ -37,13 +37,24 @@ def _short(exc: BaseException) -> str:
     return text.splitlines()[0][:200]
 
 
+def tls_context(section: Dict[str, Any]) -> ssl.SSLContext:
+    """The TLS context for a check: verified unless the admin set
+    ``verify_tls: false`` for a self-signed test server.  The canary only
+    GETs a health page and sends no credential, so the opt-out risks a wrong
+    answer, never a secret (28.4)."""
+    context = ssl.create_default_context()
+    if not section.get("verify_tls", True):
+        # nosemgrep: sysmanage-unverified-tls -- admin opt-out for a self-signed test server
+        context.check_hostname = False
+        # nosemgrep: sysmanage-unverified-tls -- admin opt-out for a self-signed test server
+        context.verify_mode = ssl.CERT_NONE
+    return context
+
+
 def http_check(section: Dict[str, Any]) -> Result:
     """The URL answers 2xx/3xx, over a TLS handshake that verifies, within
     ``max_response_ms``.  Used for the web console and for /api/health."""
-    context = ssl.create_default_context()
-    if not section.get("verify_tls", True):
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_NONE
+    context = tls_context(section)
     request = urllib.request.Request(
         section["url"], headers={"User-Agent": "sysmanage-canary"}
     )

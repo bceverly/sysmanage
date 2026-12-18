@@ -101,7 +101,12 @@ def test_apply_respects_an_existing_block(tmp_path):
 def test_tenant_engine_kwargs_use_the_tenant_keys():
     with patch.object(ps, "machine_capacity", return_value=(8, 32.0)):
         kwargs = ps.tenant_engine_kwargs({"database_pool": {"tenant_size": 4}})
-    assert kwargs == {"pool_size": 4, "max_overflow": 6, "pool_timeout": 30}
+    assert kwargs == {
+        "pool_size": 4,
+        "max_overflow": 6,
+        "pool_timeout": 30,
+        "hide_parameters": True,
+    }
 
 
 def test_the_cli_prints_valid_yaml(capsys):
@@ -198,4 +203,5 @@ def test_a_server_started_before_its_tenants_leaves_them_room():
             "pool_size": 2,
             "max_overflow": 6,
             "pool_timeout": 30,
+            "hide_parameters": True,
         }

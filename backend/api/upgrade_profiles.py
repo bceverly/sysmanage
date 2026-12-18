@@ -43,6 +43,7 @@ from backend.services import (
     auto_update_runner,
     fleet_four_eyes,
 )
+from backend.services import fleet_schedule_approval as schedule_approval
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
 logger = logging.getLogger(__name__)
@@ -172,6 +173,9 @@ class UpgradeProfileResponse(BaseModel):
     rollout_enabled: bool = False
     rollout_max_failure_pct: int = 0
     rollout_stages: List[dict] = []
+    # Four-eyes (28.5): set when the profile's scheduled runs wait for a
+    # second approver (services/fleet_schedule_approval).
+    approval: Optional[dict] = None
 
 
 def _parse_uuid_or_400(value: Optional[str], field: str) -> Optional[uuid.UUID]:
@@ -213,6 +217,16 @@ def _response(profile, db: Session) -> UpgradeProfileResponse:
         **profile.to_dict(), host_ids=hosts.get(str(profile.id), []),
         rollout_stages=stages,
     )  # fmt: skip
+
+
+def _saved(profile, db: Session, current_user) -> UpgradeProfileResponse:
+    """A stored profile; one that applies updates on its own to more hosts
+    than the four-eyes threshold waits for its approval (28.5)."""
+    answer = _response(profile, db)
+    answer.approval = schedule_approval.on_saved(
+        db, schedule_approval.UPGRADE_PROFILE, profile, current_user
+    )
+    return answer
 
 
 def _require_apply_role(user) -> None:
@@ -363,7 +377,7 @@ def create_profile(
         result=Result.SUCCESS,
         details=_audit_details(request),
     )
-    return _response(profile, db)
+    return _saved(profile, db, current_user)
 
 
 @router.get("/{profile_id}", response_model=UpgradeProfileResponse)
@@ -432,7 +446,7 @@ def update_profile(
         result=Result.SUCCESS,
         details=_audit_details(request),
     )
-    return _response(profile, db)
+    return _saved(profile, db, current_user)
 
 
 @router.delete("/{profile_id}")

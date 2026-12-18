@@ -167,4 +167,6 @@ def test_every_kind_is_registered_with_a_role():
     }  # fmt: skip
     for kind in fleet_four_eyes.FLEET_KINDS:
         assert len(kind) <= 16  # the column's width
-        assert isinstance(four_eyes.KINDS[kind].role, str)
+        # The rate-based hold's per-host requests carry their roles instead.
+        role = four_eyes.KINDS[kind].role
+        assert isinstance(role, str) or (kind == "host_command" and role is None)

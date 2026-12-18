@@ -127,6 +127,19 @@ def test_registration_gives_its_name_in_the_body(client, flag_dir):
     assert entry["name"] == "new.example" and entry["verified"] is False
 
 
+def test_an_oversized_body_is_not_read_and_gives_no_name(client, flag_dir):
+    # 28.5: unauthenticated callers reach this route; the body is read no
+    # further than MAX_BODY.
+    flag_dir.write_text("on\n")
+    huge = json.dumps({"fqdn": "big.example", "pad": "x" * (64 * 1024)})
+    response = client.post(
+        "/api/agent/pq-refused?path=/api/host/register", content=huge
+    )
+    assert response.status_code == 426
+    (entry,) = pq_refusals.recent()
+    assert entry["name"] is None
+
+
 def test_a_wrong_token_is_only_a_claim(client, flag_dir):
     flag_dir.write_text("on\n")
     client.get(

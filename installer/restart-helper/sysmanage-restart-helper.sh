@@ -102,6 +102,106 @@ restart_sysmanage() {
 	fi
 }
 
+# --- Agent mutual TLS on a fresh install (28.4, Bryan 2026-12-18) ----------
+#
+# nginx can ask agents for their client certificates only once the SysManage
+# CA exists, and the server creates the CA at its first start -- after the
+# package's post-install has run.  So the server writes "nginx-mtls-request"
+# beside the restart request once its CA exists and the snippet does not; the
+# path watcher (systemd, launchd) runs this helper for it, and the cron
+# watchers run it every minute anyway.  Every run then writes the snippet
+# when the CA exists and the snippet does not, keeps it only if nginx accepts
+# it (otherwise nginx is left as it was: without the snippet), and reloads
+# nginx.  An existing snippet is never touched.  Nothing
+# in the request is read; it is only removed.
+
+# Sets mtls_snippet, mtls_ca, nginx_test and nginx_reload for this platform;
+# returns 1 where this helper has no nginx to manage.
+mtls_platform() {
+	mtls_ca=/etc/sysmanage/certs/ca.crt
+	mtls_snippet=/etc/sysmanage/nginx/agent-mtls.conf
+	sm_bin=/usr/lib/sysmanage-nginx/sbin/nginx
+	sm_conf=/etc/sysmanage-nginx/nginx.conf
+	nginx_reload="systemctl reload nginx"
+	sm_reload="systemctl reload sysmanage-nginx"
+	case "$os" in
+	FreeBSD)
+		mtls_snippet=/usr/local/etc/sysmanage/nginx/agent-mtls.conf
+		sm_bin=/usr/local/lib/sysmanage-nginx/sbin/nginx
+		sm_conf=/usr/local/etc/sysmanage-nginx/nginx.conf
+		nginx_reload="service nginx reload"
+		sm_reload="service sysmanage_nginx reload"
+		;;
+	NetBSD)
+		mtls_snippet=/usr/pkg/etc/sysmanage/nginx/agent-mtls.conf
+		sm_bin=/usr/pkg/lib/sysmanage-nginx/sbin/nginx
+		sm_conf=/usr/pkg/etc/sysmanage-nginx/nginx.conf
+		nginx_reload="/etc/rc.d/nginx reload"
+		sm_reload="/etc/rc.d/sysmanage_nginx reload"
+		;;
+	OpenBSD)
+		sm_bin=/usr/local/lib/sysmanage-nginx/sbin/nginx
+		nginx_reload="rcctl reload nginx"
+		sm_reload="rcctl reload sysmanage_nginx"
+		;;
+	Darwin)
+		mtls_snippet=/usr/local/etc/sysmanage/nginx/agent-mtls.conf
+		sm_bin=/nonexistent
+		nginx_reload="nginx -s reload"
+		;;
+	Linux)
+		if [ -f /etc/alpine-release ]; then
+			nginx_reload="rc-service nginx reload"
+			sm_reload="rc-service sysmanage-nginx reload"
+		fi
+		;;
+	esac
+	if [ -x "$sm_bin" ]; then
+		nginx_test="$sm_bin -c $sm_conf -t"
+		nginx_reload=$sm_reload
+	elif command -v nginx >/dev/null 2>&1; then
+		nginx_test="nginx -t"
+	else
+		return 1
+	fi
+	return 0
+}
+
+ensure_agent_mtls() {
+	mtls_request="$(dirname "$request")/nginx-mtls-request"
+	if [ -e "$mtls_request" ] || [ -L "$mtls_request" ]; then
+		rm -f "$mtls_request" || log "could not remove $mtls_request"
+	fi
+	mtls_platform || return 0
+	[ -f "$mtls_ca" ] && [ ! -L "$mtls_ca" ] || return 0
+	[ -e "$mtls_snippet" ] && return 0
+	mkdir -p "$(dirname "$mtls_snippet")" || return 0
+	printf '%s\n' '# Written by SysManage once its CA existed: agent mutual TLS.' \
+	    'ssl_verify_client optional_no_ca;' \
+	    "ssl_client_certificate $mtls_ca;" > "$mtls_snippet.new" || return 0
+	chmod 0644 "$mtls_snippet.new"
+	mv -f "$mtls_snippet.new" "$mtls_snippet"
+	if $nginx_test >/dev/null 2>&1; then
+		if $nginx_reload >/dev/null 2>&1; then
+			log "nginx now asks agents for their client certificates"
+		else
+			log "wrote $mtls_snippet; reloading nginx failed, it applies at the next nginx start"
+		fi
+		return 0
+	fi
+	# Taken out only when IT is what nginx rejects (a server with no TLS
+	# certificate yet fails the test either way).
+	mv -f "$mtls_snippet" "$mtls_snippet.try"
+	if $nginx_test >/dev/null 2>&1; then
+		rm -f "$mtls_snippet.try"
+		log "nginx refused the agent certificate settings; left them out ($mtls_ca)"
+	else
+		mv -f "$mtls_snippet.try" "$mtls_snippet"
+		log "wrote $mtls_snippet; nginx fails its test for another reason, not reloaded"
+	fi
+	return 0
+}
+
 refuse() {
 	log "refused the restart request $request: $1"
 	rm -f "$request" || log "could not remove $request"
@@ -115,6 +215,8 @@ esac
 
 request=${1:-$(default_request)}
 owner=${2:-$(default_owner)}
+
+ensure_agent_mtls
 
 # Nothing asked for: the common case for the cron watchers.
 if [ ! -e "$request" ] && [ ! -L "$request" ]; then

@@ -14,7 +14,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import sessionmaker
 
@@ -43,18 +43,20 @@ from backend.api.host_registration import (  # pylint: disable=unused-import
     _resolve_enrollment_tenant,
     consume_enrollment_token,
     _validate_registration_key,
+    checked_enrollment,
     existing_host_reply,
     find_existing_host,
     registration_reply,
+    reply_to_existing_host,
 )
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
-from backend.security import agent_identity, agent_mtls
+from backend.security import agent_identity, agent_mtls, pending_cap
 from backend.security.roles import SecurityRoles
 from backend.services import disk_space, os_family, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
-from backend.services import backup_gone as _backup_gone
+from backend.services import host_removal
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_operations import QueueOperations
@@ -246,31 +248,7 @@ def delete_host(host_id: str, current_user: str = Depends(get_current_user)):
         hosts = session.query(models.Host).filter(models.Host.id == host_id).all()
         if len(hosts) != 1:
             raise HTTPException(status_code=404, detail=error_host_not_found())
-
-        # Read before deleting (ObjectDeletedError); keep its backups' record (28.24)
-        deleted_fqdn = hosts[0].fqdn
-        _backup_gone.retain_host(session, host_id, current_user)
-        session.query(models.Host).filter(models.Host.id == host_id).delete()
-        session.commit()
-
-    # Phase 13.1: drop the host→tenant index binding so no stale row lingers
-    # (background dispatch would otherwise keep routing a now-deleted host).
-    # Inert (no-op) in single-tenant mode / when the licensed engine isn't loaded.
-    from backend.services import host_tenant_index  # noqa: PLC0415
-
-    host_tenant_index.unbind_host(host_id)
-
-    # Audit on the MAIN engine -- the audit trail is server-global.
-    audit_local = sessionmaker(autocommit=False, autoflush=False, bind=db.get_engine())
-    with audit_local() as audit_session:
-        AuditService.log_delete(
-            db=audit_session,
-            user_id=user_id,
-            username=current_user,
-            entity_type=EntityType.HOST,
-            entity_id=host_id,
-            entity_name=deleted_fqdn,
-        )
+        host_removal.remove_host(session, hosts[0], current_user, user_id)
 
     return {"result": True}
 
@@ -739,14 +717,14 @@ def add_host(new_host: Host, current_user: str = Depends(get_current_user)):
 def register_host(
     registration_data: HostRegistration,
     client_cert: Optional[str] = Header(default=None, alias="X-SSL-Client-Cert"),
+    request: Request = None,
 ):
     """Register a host (no login; agents that can seal send it sealed)."""
     agent_poll.refuse_plain_if_required()
     # Phase 13.1: the enrollment token picks the host's database (403 when
-    # unknown); a use is taken only below, when this creates a host.
-    enrollment_resolution = _resolve_enrollment_tenant(
-        registration_data.enrollment_token
-    )
+    # unknown; 28.4: 429 after too many refused credentials from one address);
+    # a use is taken only below, when this creates a host.
+    enrollment_resolution = checked_enrollment(registration_data, request)
     enrollment_tenant_id = (
         enrollment_resolution["tenant_id"] if enrollment_resolution else None
     )
@@ -763,12 +741,10 @@ def register_host(
 
     with session_local() as session:
         existing_host = find_existing_host(session, registration_data, client_cert)
-        if existing_host:
-            _refresh_existing_host(session, existing_host, registration_data)
-            return existing_host_reply(
-                existing_host, registration_data.registration_nonce,
-                registration_data.reenroll_code, session,
-            )  # fmt: skip
+        if existing_host:  # 28.4: changed only by a registration that proves it
+            return reply_to_existing_host(
+                session, existing_host, registration_data, client_cert
+            )
 
         # Phantom-duplicate loophole close: no token routed us to the no-tenant DB
         # and no server-scoped row exists for this fqdn -- but if it already lives
@@ -806,13 +782,21 @@ def register_host(
             session, enrollment_tenant_id, registration_data.fqdn
         )
         if enrollment_tenant_id:
-            consume_enrollment_token(registration_data.enrollment_token)
+            consume_enrollment_token(registration_data.enrollment_token, request)
 
         # Phase 8.1: validate optional registration_key BEFORE creating
         # the host row, so a bad key never even creates a pending host.
         validated_key = _validate_registration_key(
-            session, registration_data.registration_key
+            session, registration_data.registration_key, request
         )
+        # 28.4 (Bryan, 2026-12-18): a credential-less registration may not
+        # grow the approval queue past security.max_pending_registrations.
+        if (
+            enrollment_tenant_id is None
+            and validated_key is None
+            and pending_cap.over_cap(session)
+        ):
+            raise pending_cap.http_refusal()
 
         # Create new host with pending approval status and minimal data
         host = models.Host(

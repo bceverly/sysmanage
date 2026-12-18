@@ -24,6 +24,7 @@ from sqlalchemy.orm import backref, relationship
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
+from backend.security.at_rest import EncryptedString
 
 # Constants
 HOST_ID_FK = "host.id"
@@ -359,6 +360,12 @@ class HostVulnerabilityFinding(Base):
     severity = Column(String(20), nullable=False)
     cvss_score = Column(String(10), nullable=True)
     remediation = Column(Text, nullable=True)
+    # A fix installed but not active yet (2026-12-18): "on_reboot" for a
+    # package of the running kernel when a newer installed kernel carries the
+    # fixed version; NULL for an ordinary finding.  ``fix_installed`` names
+    # what holds the fix (the newer kernel's release, e.g. "7.0.0-48").
+    fix_state = Column(String(20), nullable=True)
+    fix_installed = Column(String(100), nullable=True)
 
     # Relationship to the (tenant-local) scan only.  No ``vulnerability``
     # relationship: that target lives in the shared partition and cannot be
@@ -432,9 +439,8 @@ class CveRefreshSettings(Base):
     )  # List of enabled CVE sources
     last_refresh_at = Column(DateTime, nullable=True)
     next_refresh_at = Column(DateTime, nullable=True)
-    nvd_api_key = Column(
-        String(255), nullable=True
-    )  # Optional NVD API key for higher rate limits
+    # Optional NVD API key for higher rate limits; encrypted at rest (28.5)
+    nvd_api_key = Column(EncryptedString(255), nullable=True)
     created_at = Column(
         DateTime,
         nullable=False,

@@ -30,6 +30,8 @@ from backend.config import config
 from backend.config.public_url import build_public_base_url
 from backend.i18n import _, request_language
 from backend.persistence import db, models
+from backend.security import link_tokens
+from backend.security.client_address import request_client_address
 from backend.security.roles import SecurityRoles
 from backend.services import account_emails, invitation_service
 from backend.services.email_service import email_service
@@ -140,7 +142,7 @@ def send_invitation_email(
     base_url = build_public_base_url(the_config, get_dynamic_hostname)
     subject, body, html_body = account_emails.compose(
         "invitation",
-        f"{base_url}/accept-invitation?token={token}",
+        f"{base_url}/accept-invitation#token={token}",
         language or request_language(),
         the_config.get("email", {}).get("templates", {}),
     )
@@ -181,7 +183,7 @@ def create_invitation(
             )
         except invitation_service.InvitationError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        token = inv.token
+        token = inv.plain_token
         session.commit()
         session.refresh(inv)
         resp = _to_response(inv)
@@ -232,7 +234,10 @@ def resend_invitation(
             raise HTTPException(
                 status_code=404, detail=_("No pending invitation found")
             )
-        email, token = inv.email, inv.token
+        # Only the digest is stored: a resend mints a new link, and the one
+        # mailed before stops working.
+        email, token = inv.email, invitation_service.remint_token(inv)
+        session.commit()
 
     sent = send_invitation_email(email, token, request)
     if not sent:
@@ -250,12 +255,30 @@ def resend_invitation(
 # --------------------------------------------------------------------------- #
 # Public (tokened) routes
 # --------------------------------------------------------------------------- #
+class InvitationTokenCheck(BaseModel):
+    """Body of POST /validate: the token stays out of the URL."""
+
+    token: str
+
+
+def _refuse_if_throttled(request: Request) -> None:
+    if not link_tokens.TOKEN_CHECKS_PER_CLIENT.allow(request_client_address(request)):
+        raise HTTPException(
+            status_code=429,
+            detail=_("Too many requests. Please try again later."),
+        )
+
+
 # nosemgrep: sysmanage-route-without-auth -- the invitation token is the credential
-@router.get("/validate/{token}")
-def validate_invitation(token: str) -> InvitationResponse:
-    """Validate an invitation token (used by the accept page on load)."""
+@router.post("/validate")
+def validate_invitation(
+    body: InvitationTokenCheck, request: Request
+) -> InvitationResponse:
+    """Validate an invitation token (used by the accept page on load).  The
+    token is in the body, never the URL (ROADMAP 28.5)."""
+    _refuse_if_throttled(request)
     with _sessionmaker()() as session:
-        inv = invitation_service.get_valid_invitation(session, token)
+        inv = invitation_service.get_valid_invitation(session, body.token)
         if inv is None:
             raise HTTPException(
                 status_code=400, detail=_("Invalid or expired invitation")
@@ -265,8 +288,11 @@ def validate_invitation(token: str) -> InvitationResponse:
 
 # nosemgrep: sysmanage-route-without-auth -- the invitation token is the credential
 @router.post("/accept")
-def accept_invitation(body: AcceptInvitationRequest) -> SimpleResponse:
+def accept_invitation(
+    body: AcceptInvitationRequest, request: Request
+) -> SimpleResponse:
     """Accept an invitation: create the account, assign roles, set the password."""
+    _refuse_if_throttled(request)
     if body.password != body.confirm_password:
         raise HTTPException(status_code=400, detail=_("Passwords do not match"))
     if len(body.password) < _MIN_PASSWORD_LEN:

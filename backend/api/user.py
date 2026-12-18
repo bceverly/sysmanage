@@ -21,6 +21,7 @@ from sqlalchemy.orm import sessionmaker
 from backend.api.error_constants import error_user_not_found
 from backend.api.profile import validate_and_process_image
 from backend.api.role_required import role_required
+from backend.auth import session_state
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.auth.auth_handler import decode_jwt
 from backend.config import config
@@ -88,6 +89,22 @@ def _refuse_losing_last_admin(session, target) -> None:
         )
 
 
+def _refuse_unless_administrator_for(session, target, current_user: str) -> None:
+    """403 unless the caller is an administrator when ``target`` is one.
+
+    EDIT_USER / DELETE_USER / LOCK_USER holders manage ordinary accounts; an
+    administrator's password, address, activation or existence is for another
+    administrator (ROADMAP 28.5: setting an administrator's password was a
+    way for an EDIT_USER holder to become one)."""
+    if getattr(target, "is_admin", False) and not _is_administrator(
+        session, current_user
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Only an administrator can change an administrator's account."),
+        )
+
+
 def _user_by_id(session, user_id: str):
     """The user row for ``user_id``, or 404 (also for a malformed id)."""
     try:
@@ -138,6 +155,7 @@ def delete_user(user_id: str, current_user: str = Depends(get_current_user)):
             raise HTTPException(status_code=404, detail=error_user_not_found())
 
         deleted_user = users[0]
+        _refuse_unless_administrator_for(session, deleted_user, current_user)
         _refuse_losing_last_admin(session, deleted_user)
         # Extract values before deletion to avoid ObjectDeletedError
         deleted_userid = deleted_user.userid
@@ -527,24 +545,46 @@ def update_user(
         if len(users) != 1:
             raise HTTPException(status_code=404, detail=error_user_not_found())
 
+        target = users[0]
+        _refuse_unless_administrator_for(session, target, current_user)
         if not user_data.active:
-            _refuse_losing_last_admin(session, users[0])
+            _refuse_losing_last_admin(session, target)
 
         # No need to check for userid duplicates explicitly - the database unique constraint will handle this
 
-        # Update the values
-        hashed_value = argon2_hasher.hash(user_data.password)
-        try:
-            session.query(models.User).filter(models.User.id == user_id).update(
-                {
-                    models.User.active: user_data.active,
-                    models.User.userid: user_data.userid,
-                    models.User.first_name: user_data.first_name,
-                    models.User.last_name: user_data.last_name,
-                    models.User.hashed_password: hashed_value,
-                    models.User.last_access: datetime.now(timezone.utc),
-                }
+        values = {
+            models.User.active: user_data.active,
+            models.User.userid: user_data.userid,
+            models.User.first_name: user_data.first_name,
+            models.User.last_name: user_data.last_name,
+            models.User.last_access: datetime.now(timezone.utc),
+        }
+        # An empty password keeps the current one (it used to be hashed and
+        # stored as the password, and a missing one was a 500).  A new one
+        # must meet the password policy, as everywhere else.
+        password_changed = bool(user_data.password)
+        if password_changed:
+            from backend.utils.password_policy import (  # noqa: PLC0415
+                password_policy,
             )
+
+            is_valid, problems = password_policy.validate_password(
+                user_data.password, str(user_data.userid)
+            )
+            if not is_valid:
+                raise HTTPException(status_code=400, detail="; ".join(problems))
+            values[models.User.hashed_password] = argon2_hasher.hash(user_data.password)
+        # A new password, a new address or deactivation ends every session
+        # the account holds (ROADMAP 28.5).
+        if (
+            password_changed
+            or not user_data.active
+            or str(user_data.userid) != target.userid
+        ):
+            session_state.revoke_user_sessions(target)
+            values[models.User.sessions_valid_after] = target.sessions_valid_after
+        try:
+            session.query(models.User).filter(models.User.id == user_id).update(values)
             session.commit()
 
             # Audit log user update
@@ -722,6 +762,11 @@ def lock_user(user_id: str, current_user: str = Depends(get_current_user)):
         if not user:
             raise HTTPException(status_code=404, detail=error_user_not_found())
 
+        _refuse_unless_administrator_for(session, user, current_user)
+        # An administrator's lock ends the account's sessions at once (a
+        # failed-login lockout does not: anyone could cause one).
+        session_state.revoke_user_sessions(user)
+        session.commit()
         # Lock the account
         login_security.lock_user_account(user, session)
 

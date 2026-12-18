@@ -7,6 +7,7 @@
  */
 
 import axiosInstance from './api';
+import { isBearerToken, storeBearerToken } from './bearerToken';
 
 export interface ProfileData {
     userid: string;
@@ -31,6 +32,9 @@ export interface PasswordChangeData {
 
 export interface PasswordChangeResponse {
     message: string;
+    // A password change ends every other session of the account; this one
+    // continues on the new token the server returns.
+    Authorization?: string;
 }
 
 export const getProfile = async (): Promise<ProfileData> => {
@@ -45,5 +49,8 @@ export const updateProfile = async (profileData: ProfileUpdateData): Promise<Pro
 
 export const changePassword = async (passwordData: PasswordChangeData): Promise<PasswordChangeResponse> => {
     const response = await axiosInstance.put('/api/v1/profile/password', passwordData);
+    if (isBearerToken(response.data?.Authorization)) {
+        storeBearerToken(response.data.Authorization);
+    }
     return response.data;
 };

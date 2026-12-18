@@ -223,3 +223,20 @@ def test_run_never_raises():
     }
     result = checks.run("network", config)
     assert not result.ok and result.key == "check.crashed"
+
+
+class TestTlsContext:
+    """28.4: the canary verifies TLS unless the admin opts out."""
+
+    def test_verified_by_default(self):
+        import ssl
+
+        context = checks.tls_context({})
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname is True
+
+    def test_opt_out_only_when_asked(self):
+        import ssl
+
+        context = checks.tls_context({"verify_tls": False})
+        assert context.verify_mode == ssl.CERT_NONE

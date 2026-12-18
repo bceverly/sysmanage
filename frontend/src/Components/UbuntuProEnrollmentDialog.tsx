@@ -32,6 +32,7 @@ import {
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import axiosInstance from '../Services/api';
+import { heldText, isHeld } from '../Services/fleetFourEyes';
 
 interface Host {
   id: string;
@@ -131,6 +132,18 @@ const UbuntuProEnrollmentDialog: React.FC<UbuntuProEnrollmentDialogProps> = ({
       };
 
       const response = await axiosInstance.post('/api/v1/ubuntu-pro/enroll', payload);
+      if (isHeld(response.data)) {
+        // Four-eyes (28.5): aimed at many hosts, it waits for a second
+        // approver; nothing was sent yet.
+        setEnrollmentResults([{
+          host_id: '',
+          hostname: t('ubuntuPro.enrollment.heldLabel', 'Waiting for approval'),
+          success: true,
+          message: heldText(t, response.data),
+        }]);
+        setShowResults(true);
+        return;
+      }
       setEnrollmentResults(response.data.results || []);
       setShowResults(true);
 

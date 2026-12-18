@@ -114,6 +114,16 @@ const AgentCertificatesCard: React.FC = () => {
                 <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 2 }}>
                     {modeHelp[mode]}
                 </Typography>
+                {data.recommended_mode && data.mode !== data.recommended_mode && (
+                    <Alert severity="info" sx={{ mb: 2 }}>
+                        {t('agentCertificates.recommendEnforce', 'Recommended: Enforced. New installations enforce agent certificates; this installation keeps its current mode until you change it. Enforce once every host presents a valid certificate.')}
+                    </Alert>
+                )}
+                {data.mode === 'enforced' && data.installation_default === 'applied' && !data.certificates_received && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                        {t('agentCertificates.notCheckedYet', 'Certificates are enforced, but nginx has not passed any agent certificate on yet, so hosts are still accepted on their host token. The next server package upgrade adds the nginx settings that ask agents for their certificates.')}
+                    </Alert>
+                )}
                 {confirm !== null && (
                     <Alert severity="warning" sx={{ mb: 2 }} action={
                         <Button color="inherit" size="small" disabled={saving} onClick={() => void save(true)}>

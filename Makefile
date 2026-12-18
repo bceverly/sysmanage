@@ -1,7 +1,7 @@
 # SysManage Server Makefile
 # Provides testing and linting for Python backend and TypeScript frontend
 
-.PHONY: install-psycopg-c lint-license-headers lint-license-headers-fix lint-test-constraints test-lucky13 check-black check-msi-guids provision-bootstrap migrate-tenants check-migrations test test-python test-vite test-ui test-playwright test-e2e test-performance lint lint-python lint-typescript lint-css lint-css-fix security security-full security-python security-frontend security-secrets security-semgrep security-upgrades sonarqube-scan install-sonar-scanner sonarqube-update-install clean build setup install-dev migrate help start stop start-openbao stop-openbao status-openbao start-telemetry stop-telemetry status-telemetry installer installer-deb installer-alpine installer-freebsd installer-macos installer-macos-canary installer-msi installer-msi-x64 installer-msi-arm64 installer-msi-all sbom snap snap-clean snap-install snap-uninstall deploy-check-deps checksums release-notes deploy-launchpad deploy-obs deploy-copr deploy-snap deploy-docs-repo release-local translate translate-dry translate-check
+.PHONY: install-psycopg-c lint-license-headers lint-license-headers-fix lint-test-constraints test-lucky13 check-black check-msi-guids provision-bootstrap migrate-tenants check-migrations test test-python test-vite test-ui test-playwright test-e2e test-performance lint lint-python lint-typescript lint-css lint-css-fix security security-full security-python security-frontend security-secrets security-semgrep security-upgrades sonarqube-scan install-sonar-scanner sonarqube-update-install clean build setup install-dev migrate help start stop start-openbao stop-openbao status-openbao start-telemetry stop-telemetry status-telemetry installer installer-deb installer-alpine installer-freebsd installer-macos installer-macos-canary installer-msi installer-msi-x64 installer-msi-arm64 installer-msi-all sbom snap snap-clean snap-install snap-uninstall deploy-check-deps checksums release-notes deploy-launchpad deploy-obs deploy-copr deploy-snap deploy-docs-repo release-local translate translate-dry translate-check scan-test-logs scan-logs
 
 # Default target
 help:
@@ -10,6 +10,7 @@ help:
 	@echo "  make stop          - Stop SysManage server + OpenBAO (auto-detects shell/platform)"
 	@echo "  make test          - Run all tests (Python + TypeScript + UI integration + Performance)"
 	@echo "  make test-python   - Run Python backend tests only"
+	@echo "  make scan-test-logs - Run the Python tests with logs captured, then scan the logs for secrets"
 	@echo "  make test-vite     - Run Vite/TypeScript frontend tests only"
 	@echo "  make test-ui       - Run Selenium UI tests (BSD fallback only)"
 	@echo "  make test-e2e      - Run frontend E2E tests (Playwright TypeScript)"
@@ -2054,6 +2055,25 @@ ifeq ($(OS),Windows_NT)
 else
 	@OTEL_ENABLED=false $(PYTHON) -m pytest tests/lucky13 -m lucky13 -q --tb=short -p no:cacheprovider
 endif
+
+# Secrets in logs (ROADMAP 28.5).  scan-test-logs runs both test trees with
+# every log record (DEBUG, the backend included) captured under
+# build/test-logs -- on disk, never /tmp -- then scans them for seeded test
+# secrets and secret-shaped strings (scripts/scan_logs_for_secrets.py).
+# Test failures do not stop the scan; the scan's own result is the gate.
+# scan-logs scans logs captured some other way: make scan-logs LOGS=<dir>.
+# Neither calls git.
+LOG_SCAN_DIR ?= build/test-logs
+scan-test-logs: $(VENV_ACTIVATE)
+	@echo "=== Test run with every log record captured ($(LOG_SCAN_DIR)) ==="
+	@rm -rf $(LOG_SCAN_DIR) && mkdir -p $(LOG_SCAN_DIR)
+	-@SYSMANAGE_LOG_SCAN=1 $(PYTHON) -m pytest tests/ --ignore=tests/ui -n 2 -q -o addopts="" -p no:cacheprovider --log-file=$(LOG_SCAN_DIR)/tests.log --log-file-level=DEBUG
+	-@SYSMANAGE_LOG_SCAN=1 $(PYTHON) -m pytest backend/tests/ -n 2 -q -o addopts="" -p no:cacheprovider --log-file=$(LOG_SCAN_DIR)/backend-tests.log --log-file-level=DEBUG
+	@$(MAKE) --no-print-directory scan-logs LOGS=$(LOG_SCAN_DIR)
+
+scan-logs: $(VENV_ACTIVATE)
+	@echo "=== Secrets in logs ($(or $(LOGS),$(LOG_SCAN_DIR))) ==="
+	@$(PYTHON) scripts/scan_logs_for_secrets.py $(or $(LOGS),$(LOG_SCAN_DIR))
 
 # Python tests
 test-python: $(VENV_ACTIVATE) clean-whitespace

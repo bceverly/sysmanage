@@ -684,7 +684,19 @@ def assign_firewall_role_to_host(
             created_by=current_user.id,
         )
         db_session.add(new_assignment)
-        db_session.commit()
+        # Flushed, not committed, until the command is queued: a request the
+        # four-eyes rate hold stops at the enqueue has written nothing, and
+        # neither has a refused one (Bryan's decision 24, 2026-12-18).
+        db_session.flush()
+
+        # Queue message to apply firewall roles to the agent.  A refusal
+        # here (a plan that would do nothing) takes the assignment back out.
+        try:
+            queue_apply_firewall_roles(db_session, host)
+        except PlatformRefusal:
+            db_session.rollback()
+            raise
+        db_session.commit()  # the assignment and its queued message together
         db_session.refresh(new_assignment)
 
         logger.info(
@@ -710,17 +722,6 @@ def assign_firewall_role_to_host(
                 },
                 ip_address=request.client.host if request.client else None,
             )
-
-        # Queue message to apply firewall roles to the agent.  A refusal
-        # here (a plan that would do nothing) takes the assignment back out.
-        try:
-            queue_apply_firewall_roles(db_session, host)
-        except PlatformRefusal:
-            db_session.rollback()
-            db_session.delete(new_assignment)
-            db_session.commit()
-            raise
-        db_session.commit()  # Commit the queued message
 
         return {
             "id": str(new_assignment.id),
@@ -802,7 +803,21 @@ def remove_firewall_role_from_host(
         if firewall_role:
             ports_to_remove = get_role_ports(firewall_role)
 
+        # Flushed, not committed, until the removal is queued: a request the
+        # four-eyes rate hold stops at the enqueue has written nothing
+        # (Bryan's decision 24, 2026-12-18).
         db_session.delete(assignment)
+        db_session.flush()
+
+        # If there are ports to remove, send them to the agent and update status
+        if host and (ports_to_remove["ipv4_ports"] or ports_to_remove["ipv6_ports"]):
+            # Queue message to remove ONLY the specific ports from this role
+            queue_remove_firewall_ports(db_session, host, ports_to_remove)
+
+            # Immediately update the firewall_status in the DB (don't wait for agent)
+            update_firewall_status_remove_ports(db_session, host.id, ports_to_remove)
+
+        # The removal, its queued message and the status update together.
         db_session.commit()
 
         logger.info(
@@ -827,16 +842,6 @@ def remove_firewall_role_from_host(
                 },
                 ip_address=request.client.host if request.client else None,
             )
-
-        # If there are ports to remove, send them to the agent and update status
-        if host and (ports_to_remove["ipv4_ports"] or ports_to_remove["ipv6_ports"]):
-            # Queue message to remove ONLY the specific ports from this role
-            queue_remove_firewall_ports(db_session, host, ports_to_remove)
-
-            # Immediately update the firewall_status in the DB (don't wait for agent)
-            update_firewall_status_remove_ports(db_session, host.id, ports_to_remove)
-
-            db_session.commit()  # Commit the queued message and status update
 
         return {"message": _("Firewall role removed from host successfully")}
 

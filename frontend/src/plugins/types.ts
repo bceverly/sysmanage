@@ -37,11 +37,25 @@ export interface PluginRoute {
 export type TabInsertPosition = 'after-info' | 'after-security' | 'before-diagnostics';
 
 /** Tab added by a plugin to the host detail page. */
+/**
+ * The host page's own actions, handed to a plugin tab (2026-12-18: the
+ * vulnerability tab's "Fixed on reboot" offers the page's Reboot).  An
+ * action the user may not take arrives with ``allowed`` false and the reason.
+ */
+export interface PluginHostActions {
+    reboot?: { onClick: () => void; allowed: boolean; reason?: string | null };
+}
+
+export interface PluginHostDetailTabProps {
+    hostId: string;
+    hostActions?: PluginHostActions;
+}
+
 export interface PluginHostDetailTab {
     id: string;
     icon: ReactElement;
     labelKey: string;
-    component: ComponentType<{ hostId: string }>;
+    component: ComponentType<PluginHostDetailTabProps>;
     /**
      * Optional license-feature gate (a FeatureCode). When set, the tab is only
      * shown if the active license grants the feature. This is finer-grained

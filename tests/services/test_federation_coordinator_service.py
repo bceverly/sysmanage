@@ -141,9 +141,10 @@ class TestStartEnrollment:
                 sync_interval_seconds=0,
             )
 
-    def test_re_start_with_same_url_refreshes_cert(self, session):
-        """An operator re-running enrollment with the same coordinator
-        URL just freshens the cert -- no FSM bounce."""
+    def test_re_start_while_enrolled_keeps_the_pinned_cert(self, session):
+        """ROADMAP 28.4: an enrolled site refuses a second enrollment even
+        for the same URL; it used to overwrite the pinned coordinator cert
+        before the identity proof was checked (and then fail anyway)."""
         csvc.start_enrollment(
             session,
             coordinator_url="https://coord.x",
@@ -151,15 +152,15 @@ class TestStartEnrollment:
         )
         csvc.mark_enrolled(session, site_id=uuid.uuid4(), site_tls_cert_pem="site-cert")
         session.commit()
-        csvc.start_enrollment(
-            session,
-            coordinator_url="https://coord.x",
-            coordinator_tls_cert_pem="cert-v2",
-        )
-        session.commit()
+        with pytest.raises(csvc.InvalidCoordinatorStateError):
+            csvc.start_enrollment(
+                session,
+                coordinator_url="https://coord.x",
+                coordinator_tls_cert_pem="cert-v2",
+            )
+        session.rollback()
         row = csvc.get_coordinator(session)
-        assert row.coordinator_tls_cert_pem == "cert-v2"
-        # FSM didn't bounce back to pending.
+        assert row.coordinator_tls_cert_pem == "cert-v1"
         assert row.enrollment_status == csvc.STATUS_ENROLLED
 
     def test_switch_coordinator_while_enrolled_raises(self, session):

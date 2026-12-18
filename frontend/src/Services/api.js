@@ -43,6 +43,21 @@ axiosInstance.interceptors.response.use(
     import('./connectionMonitor')
       .then((m) => m.connectionMonitor?.markConnectionRestored?.())
       .catch(() => { /* never block a real response on monitor wiring */ });
+    // Four-eyes rate-based hold (28.5): a per-host command past the tenant's
+    // threshold waits for a second approver; the page that sent it only
+    // sees a 202, so say so here, once, for every per-host action.
+    if (res.status === 202 && res.data?.kind === 'host_command' && res.data?.status === 'awaiting_approval') {
+      import('./fleetFourEyes')
+        .then((m) => m.announceRateHeld(res.data))
+        .catch(() => { /* the answer itself still reaches the caller */ });
+    }
+    // A saved schedule on more hosts than the threshold: its runs wait until
+    // it is approved (job templates, upgrade profiles).
+    if (res.data?.approval?.status === 'awaiting_approval') {
+      import('./fleetFourEyes')
+        .then((m) => m.announceScheduleHeld(res.data.approval))
+        .catch(() => { /* the saved schedule still reaches the caller */ });
+    }
     return res;
   },
   async (err) => handleResponseError(err)

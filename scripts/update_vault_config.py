@@ -52,7 +52,8 @@ def main():
         'token': vault_token,  # Token from environment
         'mount_path': 'secret',
         'timeout': 30,
-        'verify_ssl': False,
+        # Verified whenever the URL is https (28.4); over http it has no effect.
+        'verify_ssl': True,
         'dev_mode': False,  # Production mode
         'server': {
             'enabled': True,

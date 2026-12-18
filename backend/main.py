@@ -128,6 +128,19 @@ if len(origins) > 10:
 # the outermost layer and tag every response -- including error responses).
 from backend.startup.tenant_middleware import ActiveTenantMiddleware  # noqa: E402
 
+# Every authenticated state change gets an audit entry (ROADMAP 28.5).  Added
+# before the tenant middleware, so inside it: the entry goes to the log of the
+# tenant the request worked in.
+from backend.startup.audit_trail_middleware import (  # noqa: E402
+    AuditTrailMiddleware,
+)
+
+# Four-eyes rate-based hold (28.5): innermost, so a route's RateHeld reaches it
+# directly and the active tenant is already bound around it.
+from backend.startup.fleet_rate_middleware import FleetRateMiddleware  # noqa: E402
+
+app.add_middleware(FleetRateMiddleware)
+app.add_middleware(AuditTrailMiddleware)
 app.add_middleware(ActiveTenantMiddleware)
 startup_logger.info("Active-tenant middleware added")
 

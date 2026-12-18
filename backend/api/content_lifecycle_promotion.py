@@ -48,6 +48,7 @@ from backend.persistence.models.content_lifecycle import (
 )
 from backend.persistence.partitions import get_shared_db, get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import fleet_rate_hold
 from backend.services.content_lifecycle_result_handlers import dispatch_env_symlink
 
 logger = logging.getLogger(__name__)
@@ -78,6 +79,53 @@ def _repoint_env_symlink(
             cv.id,
             exc_info=True,
         )
+
+
+def _announced_site_hosts(to_env, tenant_db: Session) -> list:
+    """The host count of each enrolled site a promotion of ``to_env`` is
+    announced to (``announce_promotion_to_sites``): its federation command
+    is held as a whole request aimed at that many hosts."""
+    # pylint: disable=import-outside-toplevel
+    from sqlalchemy.orm import sessionmaker  # noqa: PLC0415
+
+    from backend.persistence import db as db_module  # noqa: PLC0415
+    from backend.services.server_config_service import (  # noqa: PLC0415
+        get_federation_role,
+    )
+
+    if get_federation_role() != "coordinator":
+        return []
+    site_ids = [
+        sub.site_id
+        for sub in tenant_db.query(models.EnvironmentSiteSubscription).filter(
+            models.EnvironmentSiteSubscription.environment_id == to_env.id
+        )
+    ]
+    if not site_ids:
+        return []
+    with sessionmaker(bind=db_module.get_engine())() as main:
+        sites = main.query(models.FederationSite).filter(
+            models.FederationSite.id.in_(site_ids),
+            models.FederationSite.status == "enrolled",
+        )
+        return [site.host_count or 0 for site in sites]
+
+
+def _hold_before_commit(cv, shared_db: Session, tenant_db: Session, to_env=None):
+    """Promote and rollback commit, then repoint the serving host's symlink
+    (a command) and, for a promotion, announce it to subscribed sites (a
+    federation command).  The four-eyes rate hold is checked for both before
+    the commit, so a held request has written nothing and approving it does
+    not promote twice (Bryan's decision 24, 2026-12-18)."""
+    try:
+        host_id = _resolve_cv_serving_host(cv, shared_db, tenant_db)[0]
+    # No serving host: nothing is repointed or announced after the commit.
+    except Exception:  # pylint: disable=broad-exception-caught
+        return
+    fleet_rate_hold.hold_before_commit(tenant_db, [host_id])
+    if to_env is not None and _host_fqdn(tenant_db, host_id):
+        for hosts in _announced_site_hosts(to_env, tenant_db):
+            fleet_rate_hold.hold_whole_request(hosts, judge=False)
 
 
 def _announce_to_subscribed_sites(cv, to_env, version, shared_db, tenant_db) -> None:
@@ -309,6 +357,7 @@ def promote_content_view(
         current_user.id,
         body.note,
     )
+    _hold_before_commit(cv, shared_db, tenant_db, to_env)
     tenant_db.commit()
     tenant_db.refresh(binding)
     _repoint_env_symlink(cv, shared_db, tenant_db, to_env.name, cvv.version)
@@ -371,6 +420,7 @@ def rollback_environment(
         current_user.id,
         body.note,
     )
+    _hold_before_commit(cv, shared_db, tenant_db)
     tenant_db.commit()
     tenant_db.refresh(binding)
     _repoint_env_symlink(cv, shared_db, tenant_db, env.name, prev.version)

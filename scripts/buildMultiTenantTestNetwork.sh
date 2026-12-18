@@ -1025,9 +1025,6 @@ for i in $(seq 1 60); do
     curl -fsS http://127.0.0.1:8080/api/health >/dev/null 2>&1 && break
     sleep 3
 done
-curl -fsS http://127.0.0.1:8080/api/v1/server-info 2>/dev/null \
-    | "$SVPY" -c "import sys,json; d=json.load(sys.stdin); print('  tier:', d.get('license_tier'), '| engines:', d.get('loaded_engines'))" 2>/dev/null \
-    || echo "  (server-info unavailable -- see /var/log/sysmanage-start.log)"
 
 echo "=== [10/10] create + place + wire + migrate the two demo tenants ==="
 # Defensively clear any lockout on the admin from prior runs: failed logins
@@ -1047,6 +1044,10 @@ if [ -z "$JWT" ]; then
     echo "  -> skipping tenant creation.  Create tenants from the UI, or fix + re-run."
 else
     AUTH="Authorization: Bearer $JWT"; CP="http://127.0.0.1:8080/api/v1/control-plane"
+    # server-info tells the tier and engines to a signed-in caller only.
+    curl -fsS http://127.0.0.1:8080/api/v1/server-info -H "$AUTH" 2>/dev/null \
+        | "$SVPY" -c "import sys,json; d=json.load(sys.stdin); print('  tier:', d.get('license_tier'), '| engines:', d.get('loaded_engines'))" 2>/dev/null \
+        || echo "  (server-info unavailable -- see /var/log/sysmanage-start.log)"
     # Create the tenant; if it already exists (409 on a re-run), look it up by
     # slug so placement + migrate still proceed idempotently.
     mk_tenant() {  # $1=name $2=slug -> echoes the tenant id
@@ -1207,7 +1208,7 @@ server:
   hostname: ${SERVER_IP}
   port: 8080
   use_https: false
-  verify_ssl: false
+  verify_ssl: true
 
 security:
   enrollment_token: "${ENROLL_TOKEN}"

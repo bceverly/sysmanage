@@ -113,8 +113,14 @@ def _hosts_named(db, names: List[str]) -> List[Dict[str, Any]]:
     for chunk in _chunks(names):
         rows += (
             db.query(Host.id, Host.fqdn)
-            .filter(or_(fqdn.in_(chunk), *[fqdn.like(name + ".%") for name in chunk]))
-            .all()
+            # Names come from the agent: matched literally, never as LIKE
+            # wildcards (a name "%" would match every host, 28.5).
+            .filter(
+                or_(
+                    fqdn.in_(chunk),
+                    *[fqdn.startswith(name + ".", autoescape=True) for name in chunk],
+                )
+            ).all()
         )
     return [{"host_id": str(r.id), "fqdn": r.fqdn} for r in rows]
 

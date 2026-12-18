@@ -159,7 +159,8 @@ class TestRefresh:
 
         client = TestClient(app)
         client.cookies.set("refresh_token", "valid_refresh_token")
-        response = client.post("/api/v1/refresh")
+        with patch("backend.auth.session_state.session_is_live", return_value=True):
+            response = client.post("/api/v1/refresh")
 
         assert response.status_code == 200
         assert response.json()["Authorization"] == "new_jwt_token"
@@ -266,14 +267,12 @@ class TestTryAdminLogin:
     @patch("backend.api.auth.config.get_admin_password", return_value="secret123")
     @patch("backend.api.auth.login_security")
     @patch("backend.api.auth._log_login_attempt")
-    @patch("backend.api.auth.sign_refresh_token")
-    @patch("backend.api.auth.sign_jwt")
+    @patch("backend.api.auth.sign_session")
     @patch("backend.api.auth._set_refresh_cookie")
     def test_admin_login_success(
         self,
         mock_set_cookie,
         mock_sign,
-        mock_sign_refresh,
         mock_log,
         mock_login_security,
         _mock_admin_pw,
@@ -288,8 +287,7 @@ class TestTryAdminLogin:
                 "admin_password": "secret123",
             }
         }
-        mock_sign.return_value = "jwt_token"
-        mock_sign_refresh.return_value = "refresh_token"
+        mock_sign.return_value = ("jwt_token", "refresh_token")
 
         mock_session = MagicMock()
         mock_session.__enter__ = MagicMock(return_value=mock_session)

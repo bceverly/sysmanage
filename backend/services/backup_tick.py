@@ -524,6 +524,14 @@ def reconcile(db: Session, now: Optional[datetime] = None) -> int:
     # Multi-tenancy (27.4): this tenant's backup keys into its own OpenBAO
     # mount, a few a pass (commits before deleting an old copy).
     tenant_key_vault.migrate(db)
+    # Four-eyes requests no one decided: expired, and what they kept in
+    # OpenBAO removed (28.5), even when no one opens the approvals card.
+    from backend.services import backup_four_eyes  # noqa: PLC0415
+
+    backup_four_eyes.expire_due(db, now)
+    from backend.services import fleet_rate_hold  # noqa: PLC0415
+
+    fleet_rate_hold.prune(db, now)  # the rate-based hold's old ledger rows
     fail_stuck(db, now)
     fail_undeliverable(db, now)
     removed = jobs.prune_run_history(db, now)

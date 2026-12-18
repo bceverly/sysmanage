@@ -143,7 +143,7 @@ server:
   hostname: "{server_host}"
   port: {server_port}
   use_https: {use_https}
-  verify_ssl: false
+  verify_ssl: {verify_ssl}
 client:
   registration_retry_interval: 15
   max_registration_retries: -1
@@ -273,6 +273,8 @@ def write_vm(workdir: Path, args, hostname: str) -> None:
             server_host=host,
             server_port=port,
             use_https="true" if https else "false",
+            # Verified unless --insecure names a self-signed lab server (28.4).
+            verify_ssl="false" if args.insecure else "true",
             security=security,
         )
     )

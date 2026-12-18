@@ -237,3 +237,59 @@ def restart_command(system: Optional[str] = None) -> str:
     if os.path.exists("/etc/alpine-release"):
         return "sudo rc-service sysmanage restart"
     return "sudo systemctl restart sysmanage"
+
+
+# --- Agent mutual TLS on a fresh install (28.4, Bryan 2026-12-18) -----------
+#
+# nginx can ask agents for client certificates only once the SysManage CA
+# exists, and the server makes the CA at its first start, after the package's
+# post-install ran: the snippet used to wait for the next upgrade.  Now the
+# server asks the same root-side watcher: it writes MTLS_REQUEST_NAME beside
+# the restart request, and the helper writes the snippet (kept only if
+# ``nginx -t`` passes) and reloads nginx.  Nothing in the file is read.
+
+MTLS_REQUEST_NAME = "nginx-mtls-request"
+# The CA the package's snippet names on every platform with the helper.
+PACKAGED_CA = "/etc/sysmanage/certs/ca.crt"
+_DEFAULT_MTLS_SNIPPET = "/etc/sysmanage/nginx/agent-mtls.conf"
+_MTLS_SNIPPET_BY_SYSTEM = {
+    "darwin": "/usr/local/etc/sysmanage/nginx/agent-mtls.conf",
+    "freebsd": "/usr/local/etc/sysmanage/nginx/agent-mtls.conf",
+    "netbsd": "/usr/pkg/etc/sysmanage/nginx/agent-mtls.conf",
+}
+
+
+def mtls_snippet_path(system: Optional[str] = None) -> str:
+    """Where the package's nginx reads the agent-mtls snippet here."""
+    return _MTLS_SNIPPET_BY_SYSTEM.get(_system(system), _DEFAULT_MTLS_SNIPPET)
+
+
+def request_nginx_mtls(ca_path: str, system: Optional[str] = None) -> bool:
+    """Ask the root helper to turn on agent certificates in nginx; True when
+    a request was written.
+
+    Only where it can help: a packaged server (the helper is installed; not
+    Windows, the snap or the container), the CA in the place the package's
+    snippet names, and no snippet yet."""
+    name = _system(system)
+    if name == "windows" or in_container() or not helper_installed(system):
+        return False
+    if os.path.realpath(ca_path) != os.path.realpath(PACKAGED_CA):
+        return False
+    if not os.path.isfile(ca_path) or os.path.lexists(mtls_snippet_path(system)):
+        return False
+    state_dir = os.path.dirname(request_path(system))
+    target = state_dir + "/" + MTLS_REQUEST_NAME
+    try:
+        handle, temp = tempfile.mkstemp(prefix=".mtls-", dir=state_dir)
+        with os.fdopen(handle, "w", encoding="utf-8") as out:
+            out.write(datetime.now(timezone.utc).isoformat() + "\n")
+        os.replace(temp, target)
+    except OSError as exc:
+        logger.warning("Could not ask for agent certificates in nginx: %s", exc)
+        return False
+    logger.info(
+        "Asked the restart helper to have nginx request agent certificates (%s)",
+        target,
+    )
+    return True

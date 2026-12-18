@@ -38,6 +38,9 @@ def _delete(host_id, retain):
         "backend.persistence.partitions.request_sessionmaker", return_value=ctx
     ), patch(
         "backend.api.host.AuditService"
+    ), patch(
+        # host_removal's own audit entry: never the real database
+        "backend.services.host_removal.AuditService"
     ), patch.object(
         backup_gone, "retain_host", side_effect=retain
     ) as kept:

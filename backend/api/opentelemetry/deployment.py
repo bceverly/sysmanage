@@ -157,7 +157,13 @@ def deploy_opentelemetry(
             # which is more honest than queuing a WS command the agent
             # has no handler for.  The platform probe samples SoftwarePackage,
             # so it runs on the tenant session.
-            engine_msg_id = try_engine_otel_deploy(host, grafana_url, tenant_session)
+            engine_msg_id = try_engine_otel_deploy(
+                host,
+                grafana_url,
+                tenant_session,
+                otlp_tls=bool(getattr(grafana_settings, "otlp_tls", False)),
+                otlp_ca_pem=getattr(grafana_settings, "otlp_ca_pem", None),
+            )
             if engine_msg_id is None:
                 raise HTTPException(
                     status_code=503,

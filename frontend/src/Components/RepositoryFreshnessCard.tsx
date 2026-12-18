@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { SecurityRoles } from '../Services/permissions';
 import { usePermission } from '../Services/usePermission';
 import { appLocale, languageHeaders } from '../utils/locale';
+import { fetchServerInfo } from '../Services/serverInfo';
 
 interface FreshnessResponse {
   last_ingest_at: string | null;
@@ -56,7 +57,7 @@ const RepositoryFreshnessCard: React.FC = () => {
     // First check the server's role so we don't hit the freshness
     // endpoint on standard / collector deployments where it's not
     // meaningful.
-    fetch('/api/v1/server-info')
+    fetchServerInfo()
       .then((r) => (r.ok ? r.json() : null))
       .then((info) => {
         if (!info) return;

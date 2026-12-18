@@ -18,6 +18,8 @@ Covers:
 
 import io
 
+from PIL import Image
+
 
 class TestReportBrandingAuth:
     def test_get_branding_requires_auth(self, client):
@@ -76,13 +78,16 @@ class TestReportBrandingCrud:
         assert r.json()["header_text"] is None
 
 
+def _one_pixel_png() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
 class TestReportBrandingLogo:
-    # Smallest valid PNG (1×1 transparent pixel) -- encodes cleanly.
-    _PNG_MIN = bytes.fromhex(
-        "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4"
-        "8900000a49444154789c63000100000500010d0a2db40000000049454e44ae42"
-        "6082"
-    )
+    # A real 1x1 PNG: since 28.5 the upload is opened with Pillow, and the
+    # hand-written bytes that stood here had a truncated IDAT chunk.
+    _PNG_MIN = _one_pixel_png()
 
     def test_get_logo_when_missing_returns_404(self, client, auth_headers):
         # Reset state first.

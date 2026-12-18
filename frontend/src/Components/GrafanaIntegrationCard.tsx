@@ -53,6 +53,9 @@ interface GrafanaSettings {
   host_id?: string;
   manual_url?: string;
   api_key?: string;
+  // 28.4: collectors send OTLP over verified TLS; the receiver's CA (PEM).
+  otlp_tls?: boolean;
+  otlp_ca_pem?: string | null;
 }
 
 interface GrafanaBuildInfo {
@@ -211,6 +214,14 @@ const GrafanaIntegrationCard: React.FC = () => {
 
   const handleApiKeyChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSettings(prev => ({ ...prev, api_key: event.target.value }));
+  };
+
+  const handleOtlpTlsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSettings(prev => ({ ...prev, otlp_tls: event.target.checked }));
+  };
+
+  const handleOtlpCaChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSettings(prev => ({ ...prev, otlp_ca_pem: event.target.value }));
   };
 
   const getStatusColor = () => {
@@ -402,6 +413,37 @@ const GrafanaIntegrationCard: React.FC = () => {
                   helperText={t('grafana.apiKey.help', 'Optional API key with Editor role permissions for enhanced features and version detection')}
                 />
               </Grid>
+
+              {/* OTLP over TLS (28.4) */}
+              <Grid size={12}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={!!settings.otlp_tls}
+                      onChange={handleOtlpTlsChange}
+                      slotProps={{ input: { 'aria-label': t('grafana.otlpTls.label', 'Send metrics over TLS') } }}
+                    />
+                  }
+                  label={t('grafana.otlpTls.label', 'Send metrics over TLS')}
+                />
+                <Typography variant="body2" color="text.secondary">
+                  {t('grafana.otlpTls.help', 'Collectors that SysManage deploys send metrics (OTLP, port 4317) over TLS and check the receiver\'s certificate. Turn on only when the receiver accepts TLS; deploy OpenTelemetry again on each host to apply.')}
+                </Typography>
+              </Grid>
+              {settings.otlp_tls && (
+                <Grid size={12}>
+                  <TextField
+                    fullWidth
+                    multiline
+                    minRows={3}
+                    label={t('grafana.otlpCa.label', 'Receiver CA certificate (PEM, optional)')}
+                    value={settings.otlp_ca_pem || ''}
+                    onChange={handleOtlpCaChange}
+                    helperText={t('grafana.otlpCa.help', 'For a receiver whose certificate a private CA signed. Empty: the hosts\' trusted CAs.')}
+                    slotProps={{ htmlInput: { 'data-testid': 'otlp-ca-pem' } }}
+                  />
+                </Grid>
+              )}
 
               {/* Health Status Details */}
               {healthStatus && !healthStatus.healthy && healthStatus.error && (

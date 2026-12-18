@@ -571,7 +571,8 @@ class TestVaultServiceSupportLease:
         assert accessor == "acc-123"
         method, path = mock_request.call_args.args[:2]
         payload = mock_request.call_args.args[2]
-        assert (method, path) == ("POST", "auth/token/create")
+        # through its token role: the app token has no sudo (28.5)
+        assert (method, path) == ("POST", "auth/token/create/sysmanage-support-lease")
         # TTL mirrors the grant window and the token is orphaned + non-renewable
         # so it can never outlive it.
         assert payload["ttl"] == "3600s"
@@ -644,3 +645,35 @@ class TestVaultConstants:
         from backend.services.vault_service import VAULT_DATA_PATH
 
         assert VAULT_DATA_PATH == "/data/"
+
+
+class TestVaultTlsVerification:
+    """28.4: OpenBAO's certificate is verified unless the operator says not to,
+    and then it is called out."""
+
+    @patch("backend.services.vault_service.config")
+    def test_unverified_https_is_called_out(self, mock_config, caplog):
+        from backend.services.vault_service import VaultService
+
+        mock_config.get_vault_config.return_value = {
+            "url": "https://bao.example:8200",
+            "verify_ssl": False,
+        }
+        with caplog.at_level("WARNING"):
+            VaultService()
+        assert any("verify_ssl is false" in r.getMessage() for r in caplog.records)
+
+    @patch("backend.services.vault_service.config")
+    def test_a_ca_bundle_path_is_passed_through(self, mock_config):
+        from backend.services.vault_service import VaultService
+
+        mock_config.get_vault_config.return_value = {
+            "url": "https://bao.example:8200",
+            "verify_ssl": "/etc/sysmanage/openbao-ca.pem",
+        }
+        service = VaultService()
+        service.session = MagicMock()
+        service._send_request("GET", "https://bao.example:8200/v1/x", None)
+        assert service.session.get.call_args.kwargs["verify"] == (
+            "/etc/sysmanage/openbao-ca.pem"
+        )

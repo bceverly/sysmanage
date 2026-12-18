@@ -215,9 +215,11 @@ class TestReenrollHost:
         )
         assert response.status_code in [403, 404]
 
-    def test_clears_the_credential_and_requires_approval_again(
+    def test_issues_a_one_time_code_and_leaves_the_credential(
         self, client, auth_headers, session
     ):
+        """28.4 (Bryan, 2026-12-18): re-enroll needs the one-time code; the
+        host's credential and approval stay until the code is redeemed."""
         host = _create_host(
             session,
             fqdn="reinstalled.x",
@@ -231,11 +233,15 @@ class TestReenrollHost:
                 f"/api/v1/host/{host.id}/reenroll", headers=auth_headers
             )
         assert response.status_code == 200
-        assert response.json() == {"result": True, "approval_status": "pending"}
+        body = response.json()
+        assert body["result"] is True and body["approval_status"] == "approved"
+        assert len(body["reenroll_code"]) >= 40 and body["expires_at"]
         session.refresh(host)
-        assert host.host_token is None
-        assert host.requires_host_token is False
-        assert host.registration_nonce_hash is None
-        assert host.approval_status == "pending"
+        assert host.host_token == "t" * 40
+        assert host.approval_status == "approved"
+        assert host.reenroll_code_hash and body["reenroll_code"] not in str(
+            host.reenroll_code_hash
+        )
         audit.assert_called_once()
         assert "Re-enrollment requested" in audit.call_args.kwargs["description"]
+        assert body["reenroll_code"] not in str(audit.call_args.kwargs)

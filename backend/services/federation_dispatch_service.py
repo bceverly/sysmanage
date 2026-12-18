@@ -151,6 +151,25 @@ def _log_audit(
 # ---------------------------------------------------------------------
 
 
+def site_host_count(session: Session, site) -> Optional[int]:
+    """How many hosts the site last reported; ``None`` when it never reported
+    a count (no metadata report and no host rollup yet: its ``host_count`` is
+    then only the column default, not a count -- a failed sync attempt sets
+    ``last_sync_at`` without one)."""
+    if getattr(site, "last_metadata_at", None) is None:
+        # pylint: disable-next=import-outside-toplevel
+        from backend.persistence.models import FederationHostRollup  # noqa: PLC0415
+
+        reported = (
+            session.query(FederationHostRollup.id)
+            .filter(FederationHostRollup.site_id == site.id)
+            .first()
+        )
+        if reported is None:
+            return None
+    return int(site.host_count or 0)
+
+
 def dispatch_command(
     session: Session,
     *,
@@ -181,6 +200,19 @@ def dispatch_command(
     target_uuids: List[str] = []
     if target_host_ids:
         target_uuids = [str(_coerce_uuid(h)) for h in target_host_ids]
+
+    # Four-eyes for fleet-wide power (28.5): a command for more hosts than the
+    # tenant's threshold (every host at the site when none are named) is held
+    # as a whole request before anything is recorded.  A site that never
+    # synced has no known host count: held, never counted as 0 (Bryan,
+    # 2026-12-18).
+    from backend.services import (  # pylint: disable=import-outside-toplevel
+        fleet_rate_hold,
+    )
+
+    fleet_rate_hold.hold_whole_request(
+        len(set(target_uuids)) if target_uuids else site_host_count(session, site)
+    )
 
     cmd = FederationDispatchedCommand(
         command_type=command_type.strip(),

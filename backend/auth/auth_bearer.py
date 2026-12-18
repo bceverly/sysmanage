@@ -12,10 +12,13 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from backend.auth import api_key as api_key_auth
+from backend.auth import session_state
 from backend.auth.api_key import authenticate_api_key, looks_like_api_key
 from backend.auth.auth_handler import decode_jwt
 from backend.config import config
 from backend.i18n import _, request_language
+from backend.startup.audit_trail_middleware import remember_principal
 
 # Marks a 403 as "your credentials are unusable -- log in again", as opposed
 # to "you may not do this".  The frontend sends the user to /login ONLY for
@@ -51,14 +54,21 @@ class JWTBearer(HTTPBearer):
                     headers=AUTH_FAILURE_HEADERS,
                 )
             token = credentials.credentials
-            # A JWT is checked right here (CPU only); an API key is looked up in
-            # the database, so in the thread pool -- never on the event loop.
             if looks_like_api_key(token):
-                valid = await run_in_threadpool(self.verify_jwt, token)
+                principal = await _check_api_key(request, token)
+                remember_principal(request, principal.get("user_id"), "api_key")
             else:
-                valid = self.verify_jwt(token)
-            if not valid:
-                raise HTTPException(status_code=401, detail=_("Expired token."))
+                payload = decode_jwt(token)
+                live = bool(payload) and session_state.cached_answer(payload)
+                if payload and live is None:
+                    # A cache miss reads the database: in the thread pool,
+                    # never on the event loop.
+                    live = await run_in_threadpool(
+                        session_state.session_is_live, payload
+                    )
+                if not live:
+                    raise HTTPException(status_code=401, detail=_("Expired token."))
+                remember_principal(request, payload.get("user_id"), "session")
 
             await _remember_language(token)
             return credentials.credentials
@@ -73,28 +83,50 @@ class JWTBearer(HTTPBearer):
         """
         This function decodes and verifies the JWT token.
 
-        MFA-pending tokens (carrying ``mfa_pending: True``) are
-        deliberately rejected here so they can't be used to access
-        regular endpoints -- their only valid recipient is
-        ``/api/auth/mfa/verify``, which decodes them via
-        ``decode_mfa_pending_token`` directly.
+        Only an access token of a session still live is accepted
+        (``backend.auth.session_state``): a refresh, MFA-pending or download
+        token never is, nor a token whose sign-in was signed out or revoked.
 
         Phase 13.2: when the credential is not a valid JWT, it may be an API
         key (``smk_`` prefix) presented in the same Bearer header -- those are
         validated against the ``api_key`` table so automation can reach every
-        JWT-protected endpoint unchanged.
+        JWT-protected endpoint unchanged.  Reads the database: call it off the
+        event loop.
         """
+        if looks_like_api_key(jwtoken):
+            return authenticate_api_key(jwtoken) is not None
         try:
             payload = decode_jwt(jwtoken)
         except (ValueError, TypeError, KeyError):
             payload = None
-        if payload:
-            if payload.get("mfa_pending"):
-                return False
-            return True
-        if looks_like_api_key(jwtoken):
-            return authenticate_api_key(jwtoken) is not None
-        return False
+        return bool(payload) and session_state.session_is_live(payload)
+
+
+async def _check_api_key(request: Request, token: str) -> dict:
+    """Authenticate an API key: 429 after too many wrong keys from one
+    address, 401 for an unusable key, 403 when the key's scope does not cover
+    the request's method (a read-only key on a write)."""
+    from backend.security.client_address import (  # noqa: PLC0415
+        request_client_address,
+    )
+
+    address = request_client_address(request)
+    if api_key_auth.too_many_failures(address):
+        raise HTTPException(
+            status_code=429,
+            detail=_("Too many invalid API keys. Try again later."),
+            headers={"Retry-After": str(int(api_key_auth.FAILED_KEY_WINDOW_SECONDS))},
+        )
+    principal = await run_in_threadpool(authenticate_api_key, token)
+    if principal is None:
+        api_key_auth.record_failure(address)
+        raise HTTPException(status_code=401, detail=_("Expired token."))
+    if not api_key_auth.scope_allows(principal.get("scopes"), request.method):
+        raise HTTPException(
+            status_code=403,
+            detail=_("This API key is read-only."),
+        )
+    return principal
 
 
 async def _remember_language(token: str) -> None:

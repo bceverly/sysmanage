@@ -29,7 +29,7 @@ the key to one tenant in multi-tenant deployments; NULL means server-scoped
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text, false
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
@@ -70,6 +70,9 @@ class ApiKey(Base):
     last_used_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True)
     revoked_at = Column(DateTime, nullable=True)
+    # True when ``expires_at`` was given by the upgrade that capped API keys
+    # at a year (q158rolekeychain), not chosen by the key's owner.
+    expiry_backfilled = Column(Boolean, nullable=False, server_default=false())
 
     def is_usable(self, now: datetime = None) -> bool:
         """True when the key may authenticate: active, not revoked, not expired."""
@@ -88,7 +91,7 @@ class ApiKey(Base):
         return True
 
     def to_dict(self) -> dict:
-        """Serialise for API responses -- NEVER includes the hash or plaintext."""
+        """Serialize for API responses -- NEVER includes the hash or plaintext."""
         return {
             "id": str(self.id),
             "user_id": str(self.user_id),
@@ -103,4 +106,26 @@ class ApiKey(Base):
             ),
             "expires_at": (self.expires_at.isoformat() if self.expires_at else None),
             "revoked_at": (self.revoked_at.isoformat() if self.revoked_at else None),
+            "expiry_backfilled": bool(self.expiry_backfilled),
         }
+
+
+class RevokedSession(Base):
+    """One signed-out session (ROADMAP 28.5).
+
+    A sign-in mints an access token and a refresh token that share a random
+    session id (``sid``).  Signing out records the id here, and every token
+    carrying it is refused from then on (backend/auth/session_state.py).  A
+    row is only needed until the session's refresh token would have expired
+    anyway (``expires_at``); older rows are pruned on the next sign-out.
+    """
+
+    __tablename__ = "revoked_session"
+
+    sid = Column(String(64), primary_key=True)
+    revoked_at = Column(
+        DateTime,
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+    )
+    expires_at = Column(DateTime, nullable=False, index=True)

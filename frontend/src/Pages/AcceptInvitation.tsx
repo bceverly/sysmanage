@@ -54,8 +54,11 @@ const AcceptInvitation: React.FC = () => {
     const location = useLocation();
     const { t } = useTranslation();
 
+    // The token is in the link's fragment (#token=...), which the browser
+    // never sends to a server; links mailed before that used ?token=.
+    const hashParams = new globalThis.URLSearchParams(location.hash.replace(/^#/, ''));
     const searchParams = new globalThis.URLSearchParams(location.search);
-    const token = searchParams.get('token');
+    const token = hashParams.get('token') || searchParams.get('token');
 
     useEffect(() => {
         if (!token) {

@@ -4,7 +4,10 @@
      server (com.sysmanage.server) only writes the request file; launchd runs
      the helper as root, outside the server's process tree, which refuses a
      symlink, a file not owned by root or one older than ten minutes, removes
-     the request, then runs launchctl kickstart -k system/com.sysmanage.server. -->
+     the request, then runs launchctl kickstart -k system/com.sysmanage.server.
+     nginx-mtls-request: the server asks, once its CA exists, for nginx to
+     request agent certificates; the helper writes that snippet, tests nginx
+     and reloads it. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -18,6 +21,7 @@
 	<key>WatchPaths</key>
 	<array>
 		<string>/var/lib/sysmanage/restart-request</string>
+		<string>/var/lib/sysmanage/nginx-mtls-request</string>
 	</array>
 	<key>RunAtLoad</key>
 	<false/>

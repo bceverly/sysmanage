@@ -59,6 +59,7 @@ import { useTranslation } from 'react-i18next';
 
 import AirgapImportPanel from '../Components/AirgapImportPanel';
 import { appLocale, languageHeaders } from '../utils/locale';
+import { fetchServerInfo } from '../Services/serverInfo';
 
 // Default freshness threshold used by the dashboard when the backend
 // doesn't surface its own.  Matches the conservative default used in
@@ -114,7 +115,7 @@ const AirgapRepositories: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/v1/server-info')
+    fetchServerInfo()
       .then((r) => (r.ok ? r.json() : null))
       .then((info: ServerInfo | null) => {
         if (cancelled) return;

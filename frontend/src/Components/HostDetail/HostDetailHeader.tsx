@@ -20,6 +20,7 @@ import { hasPermissionSync, SecurityRoles } from '../../Services/permissions';
 import { SysManageHost } from '../../Services/hosts';
 import { useHostAbility } from '../../hooks/useHostAbility';
 import AbilityTooltip from '../AbilityTooltip';
+import { useRebootGate } from './useRebootGate';
 
 interface HostDetailHeaderProps {
     host: SysManageHost;
@@ -50,13 +51,10 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
     // host's agent cannot run it.
     const hostnameAbility = useHostAbility(host, 'change_hostname');
     const packagesAbility = useHostAbility(host, 'collect_available_packages');
-    const rebootAbility = useHostAbility(host, 'reboot_system');
     const shutdownAbility = useHostAbility(host, 'shutdown_system');
     const updateAgentAbility = useHostAbility(host, 'update_agent');
     // A reboot the server refuses as unsafe (2026-11-19) reads as its reason.
-    const rebootGate = host.reboot_unsafe && rebootAbility.allowed
-        ? { allowed: false, reason: host.reboot_unsafe_reason ?? null }
-        : rebootAbility;
+    const rebootGate = useRebootGate(host);
     return (
         <>
             <Button
@@ -176,7 +174,7 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                         color="warning"
                         startIcon={<VpnKeyIcon />}
                         onClick={handleReenrollClick}
-                        title={t('hosts.reenrollHint', 'For a reinstalled agent that lost its credential: clears it and returns the host to pending approval')}
+                        title={t('hosts.reenrollCodeHint', 'For a reinstalled agent that lost its credential: issues a one-time code that lets it take over this host')}
                     >
                         {t('hosts.reenroll', 'Re-enroll Agent')}
                     </Button>

@@ -21,7 +21,7 @@ os.environ.setdefault("SYSMANAGE_DEV_MODE", "1")
 # the relevant package roots keeps test output focused on actual test
 # results.  The pytest.ini ``log_level = WARNING`` covers test-time capture;
 # this block covers import-time logging.
-for _noisy_logger in (
+_QUIETED_LOGGERS = (
     "backend.startup",
     "backend.websocket",
     "backend.api",
@@ -30,7 +30,8 @@ for _noisy_logger in (
     "uvicorn",
     "uvicorn.access",
     "uvicorn.error",
-):
+)
+for _noisy_logger in _QUIETED_LOGGERS:
     logging.getLogger(_noisy_logger).setLevel(logging.WARNING)
 
 # Silence FlexibleLogger.debug/info during the import of backend.main below.
@@ -694,6 +695,9 @@ def auth_headers(client, mock_config):
     payload = {
         "user_id": "test_user@example.com",
         "expires": time.time() + int(mock_config["security"]["jwt_auth_timeout"]),
+        "typ": "access",
+        "sid": "test-session",
+        "iat": time.time(),
     }
 
     token = jwt.encode(
@@ -735,6 +739,30 @@ def connection_manager():
 
 
 # Async test helper
+def log_scan_configure(config):
+    """Under SYSMANAGE_LOG_SCAN=1: the backend logs at DEBUG and each xdist
+    worker writes its own --log-file (scripts/scan_logs_for_secrets.py)."""
+    if not os.environ.get("SYSMANAGE_LOG_SCAN"):
+        return
+    import gc  # noqa: PLC0415
+
+    logging.getLogger("backend").setLevel(logging.DEBUG)
+    for name in _QUIETED_LOGGERS:
+        logging.getLogger(name).setLevel(logging.DEBUG)
+    # FlexibleLogger gates each call on the configured levels: open every
+    # level on the loggers made so far and on the ones made later.
+    every_level = "DEBUG|INFO|WARNING|ERROR|CRITICAL"
+    _verbosity_logger.get_log_levels = lambda: every_level
+    for obj in gc.get_objects():
+        if isinstance(obj, _verbosity_logger.FlexibleLogger):
+            obj.enabled_levels = (
+                obj._parse_enabled_levels()
+            )  # pylint: disable=protected-access
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker and config.option.log_file:
+        config.option.log_file = f"{config.option.log_file}.{worker}"
+
+
 def pytest_configure(config):
     """Configure pytest for async testing."""
     import sys
@@ -748,6 +776,9 @@ def pytest_configure(config):
     logging.getLogger("backend").setLevel(logging.WARNING)
     # httpx logs every test request at INFO; same treatment.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    # `make scan-test-logs` (ROADMAP 28.5) wants every record, in one file
+    # per xdist worker (workers sharing one --log-file overwrite each other).
+    log_scan_configure(config)
 
     # Ensure auth_handler has a usable JWT secret BEFORE any test module is
     # collected.  Under the v3.0 minimal-config layout jwt_secret lives in
@@ -834,6 +865,11 @@ def _restore_dependency_overrides():
     yield
     app.dependency_overrides.clear()
     app.dependency_overrides.update(saved)
+
+
+from tests._license_cache_guard import (  # noqa: E402,F401  pylint: disable=W0611
+    _no_real_license_key_cache,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -946,3 +982,16 @@ def _no_security_catalog_export(request, monkeypatch):
         "_resolve_catalog",
         lambda run, staging: {"files": [], "commands": []},
     )
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_throttles_and_session_cache():
+    """In-process auth state must not leak between tests (ROADMAP 28.5):
+    link-token and API-key throttles, and the session liveness cache."""
+    from backend.auth import api_key, session_state
+    from backend.security import link_tokens
+
+    link_tokens.reset_all()
+    api_key.reset_failures()
+    session_state.clear_cache()
+    yield

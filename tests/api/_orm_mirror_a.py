@@ -302,6 +302,7 @@ class User(TestBase):
     is_locked = Column(Boolean, nullable=False, default=False)
     failed_login_attempts = Column(Integer, nullable=False, default=0)
     locked_at = Column(DateTime, nullable=True)
+    locked_by_admin = Column(Boolean, nullable=False, default=False)
     first_name = Column(String(100), nullable=True)
     last_name = Column(String(100), nullable=True)
     profile_image = Column(
@@ -321,6 +322,8 @@ class User(TestBase):
     last_tenant_id = Column(GUID(), nullable=True)
     # UI language for mail sent outside a request (NULL = server language)
     preferred_language = Column(String(16), nullable=True)
+    # Tokens issued before this are refused (ROADMAP 28.5 session revocation)
+    sessions_valid_after = Column(DateTime, nullable=True)
 
     # Runtime role cache (not stored in database)
     _role_cache = None
@@ -726,6 +729,33 @@ class AuditLog(TestBase):
     integrity_hash = Column(
         String(64), nullable=True
     )  # SHA-256 hash for tamper-evident logging
+    # The hash chain (ROADMAP 28.5)
+    chain_seq = Column(Integer, nullable=True, unique=True, index=True)
+    chain_prev = Column(String(64), nullable=True)
+    chain_hash = Column(String(64), nullable=True)
+    chain_key = Column(String(16), nullable=True)
+
+
+# Signed audit prune markers (ROADMAP 28.5, backend/services/audit_chain.py)
+class AuditChainMarker(TestBase):
+    __tablename__ = "audit_chain_marker"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    created_at = Column(DateTime, nullable=False)
+    reason = Column(String(200), nullable=True)
+    through_seq = Column(Integer, nullable=False)
+    through_hash = Column(String(64), nullable=False)
+    pruned_count = Column(Integer, nullable=False)
+    ranges = Column(Text, nullable=False)
+    chain_key = Column(String(16), nullable=False)
+    signature = Column(String(64), nullable=False)
+
+
+# Signed-out sessions (ROADMAP 28.5, backend/auth/session_state.py)
+class RevokedSession(TestBase):
+    __tablename__ = "revoked_session"
+    sid = Column(String(64), primary_key=True)
+    revoked_at = Column(DateTime, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
 
 
 # Create test version of EnabledPackageManager model for SQLite compatibility

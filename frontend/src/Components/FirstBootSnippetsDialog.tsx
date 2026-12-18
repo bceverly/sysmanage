@@ -80,6 +80,7 @@ export const buildRequest = (form: FormState, ctx: FirstBootContext, tenantId?: 
         tenant_id: tenantId ?? null,
         label: form.label.trim(),
         expires_in_days: optionalNumber(form.expiresInDays),
+        never_expires: !form.expiresInDays,
         max_uses: optionalNumber(form.maxUses),
     };
     return body;

@@ -440,6 +440,9 @@ def reporter_user_token(session, mock_config):
     payload = {
         "user_id": "reporter-only@example.com",
         "expires": _t.time() + int(mock_config["security"]["jwt_auth_timeout"]),
+        "typ": "access",
+        "sid": "reporter-session",
+        "iat": _t.time(),
     }
     return pyjwt.encode(
         payload,

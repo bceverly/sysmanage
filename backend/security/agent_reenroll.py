@@ -101,6 +101,11 @@ def redeem(host: models.Host, code) -> bool:
         "certificate_expires_at",
         "certificate_last_presented_at",
         "previous_certificate_serial",
+        # The old agent's post-quantum identity key (agent_pq_auth): a rebuilt
+        # agent has a new one, and with the old one pinned every connection
+        # token would be refused.  The new agent records its key with its
+        # first proof that comes with the new host token.
+        "agent_pq_key",
     ):
         setattr(host, column, None)
     logger.info("Host %s re-enrolled with a new credential", sanitize_log(host.fqdn))

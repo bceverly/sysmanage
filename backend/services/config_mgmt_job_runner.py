@@ -61,6 +61,7 @@ from backend.persistence.models.config_fleet import (
     TARGET_SUCCEEDED,
 )
 from backend.persistence.partitions import iter_host_databases
+from backend.persistence.tenant_context import tenant_scope
 from backend.services import config_mgmt_dispatch as dispatch
 from backend.services import config_mgmt_fleet as fleet
 from backend.services import config_mgmt_spec_shim as shim
@@ -509,6 +510,10 @@ def _is_due(automation, template, now) -> bool:
 
 def _launch_due_templates(db_session: Session, automation, now, summary) -> None:
     """Launch every scheduled template whose occurrence has arrived."""
+    from backend.services import (  # pylint: disable=import-outside-toplevel
+        fleet_schedule_approval as schedule_approval,
+    )
+
     templates = (
         db_session.query(models.ConfigJobTemplate)
         .filter(
@@ -545,6 +550,15 @@ def _launch_due_templates(db_session: Session, automation, now, summary) -> None
                 template.profile_id,
                 template.inventory_id,
             )
+            template.last_launched_at = now
+            continue
+
+        if not schedule_approval.may_run(
+            db_session, schedule_approval.JOB_TEMPLATE, template
+        ):
+            # Four-eyes (28.5): a schedule on more hosts than the threshold
+            # runs once it is approved; this occurrence is skipped.
+            summary["launched"] -= 1
             template.last_launched_at = now
             continue
 
@@ -626,9 +640,11 @@ def run_one_tick() -> Dict[str, Any]:
         summary["no_cron_engine"] = True
 
     now = fleet.now_naive()
-    for _label, _tenant, db_session in iter_host_databases():
+    for _label, tenant, db_session in iter_host_databases():
         try:
-            _tick_one_database(db_session, automation, now, summary)
+            # In the tenant's scope: its four-eyes settings decide (28.5).
+            with tenant_scope(tenant):
+                _tick_one_database(db_session, automation, now, summary)
         finally:
             db_session.close()
     return summary

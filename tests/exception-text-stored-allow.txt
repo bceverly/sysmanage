@@ -18,3 +18,6 @@ backend/services/posture_remedies.py | apply | _failure_code(exc) | a fixed fail
 backend/startup/exception_handlers.py | unsupported_capability_handler | str(exc) | UnsupportedCapability: our own sentence naming the capability the host lacks
 backend/startup/exception_handlers.py | unsupported_capability_handler | exc.command_type | a command type name, not exception text
 backend/startup/exception_handlers.py | http_exception_handler | exc.detail | an HTTPException's detail is the message the route chose; the response guard checks every route builds it from a fixed message
+
+# -- request validation (28.5) -----------------------------------------------
+backend/startup/exception_handlers.py | validation_error_handler | jsonable_encoder(without_inputs(exc.errors())) | FastAPI's own 422 body (field, message, type) with the submitted values left out; not stored, answered

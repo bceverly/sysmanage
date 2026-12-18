@@ -10,6 +10,8 @@ are properly set on error responses.
 """
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -33,6 +35,14 @@ POOL_BUSY_RETRY_AFTER_SECONDS = 5
 _SECRET_HEADERS = frozenset(
     {"authorization", "cookie", "set-cookie", "x-api-key", "proxy-authorization"}
 )
+
+
+def without_inputs(errors) -> list:
+    """Validation errors with the submitted values left out."""
+    return [
+        {key: value for key, value in error.items() if key != "input"}
+        for error in errors
+    ]
 
 
 def _safe_headers(request: Request) -> dict:
@@ -156,6 +166,17 @@ def register_exception_handlers(app: FastAPI, origins: list):
         return response
 
     logger.info("HTTP exception handler registered")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(request: Request, exc: RequestValidationError):
+        """422 without the submitted values (ROADMAP 28.5).  FastAPI's own
+        answer echoed each invalid field's ``input``: a password refused by
+        the policy, an API key or a token came back in the response body,
+        where browser consoles, proxies and error reports keep it."""
+        return JSONResponse(
+            status_code=422,
+            content={"detail": jsonable_encoder(without_inputs(exc.errors()))},
+        )
 
     @app.exception_handler(PoolTimeoutError)
     async def pool_timeout_handler(request: Request, exc: PoolTimeoutError):

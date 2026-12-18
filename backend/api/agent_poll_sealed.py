@@ -42,6 +42,7 @@ from backend.api import (
     agent_backup_key,
     agent_cloud_backup,
     agent_offsite,
+    agent_package_vouch,
     host,
 )
 from backend.api.agent_poll import SEALED_CALL, PollRequest, serve_poll
@@ -173,6 +174,8 @@ def _register(request, inner, _db):
     return host.register_host(
         host.HostRegistration(**inner["body"]),
         client_cert=request.headers.get("x-ssl-client-cert"),
+        # The failed-credential limit counts per client address (28.4).
+        request=request,
     )
 
 
@@ -192,6 +195,9 @@ SEALED_ROUTES = {
     ),
     "/api/agent/offsite-cloud-secret": _credentialed(
         agent_offsite.agent_offsite_cloud_secret, agent_cloud_backup.RunRequest
+    ),
+    "/api/agent/package-hashes": _credentialed(
+        agent_package_vouch.agent_package_hashes, agent_package_vouch.HashRequest
     ),
 }
 

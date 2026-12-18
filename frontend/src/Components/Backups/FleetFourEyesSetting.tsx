@@ -24,6 +24,10 @@ import type { FleetFourEyes, RestoreRequest } from '../../Services/backupFourEye
 /** What a held fleet-wide command does, for the approvals list. */
 export const fleetWhat = (t: TFunction, r: RestoreRequest): string => {
   const values = { name: r.name ?? '', count: r.hosts ?? 0 };
+  if (r.hosts === null) {
+    // Every host at a federation site that never reported its count (28.5).
+    return t('backups.approvals.unknownCountWhat', '{{name}} (every host at a site that has not reported how many it has)', values);
+  }
   switch (r.kind) {
     case 'fleet_command':
       return t('backups.approvals.fleetCommandWhat', 'Send the command {{name}} to {{count}} hosts', values);
@@ -55,6 +59,22 @@ export const fleetWhat = (t: TFunction, r: RestoreRequest): string => {
       return t('backups.approvals.agentUpdateWhat', 'Update the agent on {{count}} hosts', values);
     case 'otel_deploy':
       return t('backups.approvals.otelDeployWhat', 'Deploy OpenTelemetry to {{count}} hosts', values);
+    case 'host_approve':
+      return t('backups.approvals.hostApproveWhat', 'Approve {{count}} pending hosts', values);
+    case 'host_delete':
+      return t('backups.approvals.hostDeleteWhat', 'Delete {{count}} hosts', values);
+    case 'mw_quarantine':
+      return t('backups.approvals.mwQuarantineWhat', 'Quarantine malware findings on {{count}} hosts', values);
+    case 'mw_restore':
+      return t('backups.approvals.mwRestoreWhat', 'Restore quarantined files on {{count}} hosts', values);
+    case 'sched_cfg_job':
+      return t('backups.approvals.schedCfgJobWhat', 'Approve the schedule of job template {{name}} ({{count}} hosts)', values);
+    case 'sched_upd_prof':
+      return t('backups.approvals.schedUpdProfWhat', 'Approve the schedule of upgrade profile {{name}} ({{count}} hosts)', values);
+    case 'host_command':
+      return t('backups.approvals.hostCommandWhat', '{{name}} (after commands to {{count}} hosts one at a time)', values);
+    case 'ubuntu_pro':
+      return t('backups.approvals.ubuntuProWhat', 'Attach {{count}} hosts to Ubuntu Pro', values);
     default:
       return t('backups.approvals.fleetOtherWhat', 'A command to {{count}} hosts', values);
   }
@@ -62,28 +82,40 @@ export const fleetWhat = (t: TFunction, r: RestoreRequest): string => {
 
 const FleetFourEyesSetting: React.FC<{
   fleet: FleetFourEyes;
-  onSave: (enabled: boolean, hosts: number) => void;
+  onSave: (enabled: boolean, hosts: number, window: number) => void;
 }> = ({ fleet, onSave }) => {
   const { t } = useTranslation();
+  const savedWindow = fleet.window ?? 10;
   const [hosts, setHosts] = useState(String(fleet.hosts));
+  const [window, setWindow] = useState(String(savedWindow));
   useEffect(() => { setHosts(String(fleet.hosts)); }, [fleet.hosts]);
+  useEffect(() => { setWindow(String(savedWindow)); }, [savedWindow]);
   const count = Number.parseInt(hosts, 10);
   const valid = Number.isInteger(count) && count >= 1 && count <= 100000;
+  // The rate-based hold's window in minutes (28.5, 2026-12-18).
+  const minutes = Number.parseInt(window, 10);
+  const windowValid = Number.isInteger(minutes) && minutes >= 1 && minutes <= 1440;
+  const changed = count !== fleet.hosts || minutes !== savedWindow;
 
   return (
     <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap' }}>
       <FormControlLabel
         control={<Switch checked={fleet.enabled} disabled={!fleet.can_edit}
           slotProps={{ input: { role: 'switch', 'aria-label': t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver') } }}
-          onChange={(e) => onSave(e.target.checked, valid ? count : fleet.hosts)} />}
+          onChange={(e) => onSave(e.target.checked, valid ? count : fleet.hosts, windowValid ? minutes : savedWindow)} />}
         label={t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver')} />
       <TextField size="small" type="number" sx={{ width: 200 }}
         label={t('backups.approvals.fleetHostsLabel', 'More hosts than')}
         value={hosts} disabled={!fleet.can_edit} error={!valid}
         onChange={(e) => setHosts(e.target.value)}
         slotProps={{ htmlInput: { min: 1, max: 100000 } }} />
-      <Button size="small" disabled={!fleet.can_edit || !valid || count === fleet.hosts}
-        onClick={() => onSave(fleet.enabled, count)}>
+      <TextField size="small" type="number" sx={{ width: 160 }}
+        label={t('backups.approvals.fleetWindowLabel', 'Within minutes')}
+        value={window} disabled={!fleet.can_edit} error={!windowValid}
+        onChange={(e) => setWindow(e.target.value)}
+        slotProps={{ htmlInput: { min: 1, max: 1440 } }} />
+      <Button size="small" disabled={!fleet.can_edit || !valid || !windowValid || !changed}
+        onClick={() => onSave(fleet.enabled, count, minutes)}>
         {t('backups.approvals.fleetSave', 'Save')}
       </Button>
     </Stack>

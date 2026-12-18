@@ -45,12 +45,18 @@ class Kind:
     does, returning the run it started (``{"id": ...}``); ``refusals``: the
     API's messages by refusal code, for this kind."""
 
-    role: str
+    # None: no one role -- the roles stored with the request (``roles`` in
+    # its body) decide (the rate-based hold's per-host requests, 28.5).
+    role: Optional[str]
     perform: Callable[..., Dict[str, Any]]
     refusals: Dict[str, Callable[[], str]]
     # The audit entries when it is rejected or withdrawn.
     rejected: str = "Restore request rejected"
     withdrawn: str = "Restore request withdrawn"
+    # Called once the request is closed -- carried out, rejected, withdrawn
+    # or expired -- to remove what it kept outside the database (an Ubuntu
+    # Pro key in OpenBAO, 28.5).  Must never raise.
+    closed: Optional[Callable[[Any], None]] = None
 
 
 KINDS: Dict[str, Kind] = {}
@@ -62,6 +68,13 @@ def register(name: str, kind: Kind) -> None:
 
 def kind_of(request) -> str:
     return getattr(request, "kind", None) or RESTORE
+
+
+def close(request) -> None:
+    """The request is decided or expired: its kind's ``closed`` hook."""
+    kind = KINDS.get(kind_of(request))
+    if kind is not None and kind.closed is not None:
+        kind.closed(request)
 
 
 def _iso(when) -> Optional[str]:
@@ -205,6 +218,7 @@ def _as_dict(eng, request, host, now) -> Dict[str, Any]:
         # A fleet restore's request names its job and how many hosts.
         "name": body.get("name"),
         "hosts": body.get("hosts"),
+        "roles": body.get("roles") or [],
         "requested_by": request.requested_by,
         "requested_at": _iso(request.requested_at),
         "decided_by": request.decided_by,
@@ -229,6 +243,7 @@ def recent(db: Session, eng, now, limit: int = 50) -> List[Dict[str, Any]]:
         view = _as_dict(eng, request, host, now)
         if view["status"] == "expired" and request.status == "pending":
             request.status, request.decided_at = "expired", now
+            close(request)
         out.append(view)
     db.commit()
     out.sort(key=lambda r: (r["status"] != "pending", r["requested_at"] or ""))
@@ -243,15 +258,59 @@ def _facts(request) -> Dict[str, Any]:
     }
 
 
-def approval_refusal(eng, request, user, now) -> Optional[str]:
+def holds_roles(user, kind_name: str, roles=None) -> bool:
+    """Does ``user`` hold what approving a request of ``kind_name`` needs:
+    the kind's role, and every role stored with the request (``roles``)."""
     from backend.security.roles import (  # pylint: disable=import-outside-toplevel
         SecurityRoles,
     )
 
-    kind = KINDS.get(kind_of(request))
+    kind = KINDS.get(kind_name)
     role = kind.role if kind is not None else SecurityRoles.RESTORE_FILES
-    return eng.approval_refusal(_facts(request), user.userid, user.has_role(role), now)
+    if role is not None and not user.has_role(role):
+        return False
+    for value in roles or []:
+        try:
+            wanted = SecurityRoles(value)
+        except ValueError:
+            return False  # a role this server does not know: no one may
+        if not user.has_role(wanted):
+            return False
+    return True
+
+
+def approval_refusal(eng, request, user, now) -> Optional[str]:
+    try:
+        roles = json.loads(request.body).get("roles")
+    except (TypeError, ValueError, AttributeError):
+        roles = None
+    allowed = holds_roles(user, kind_of(request), roles)
+    return eng.approval_refusal(_facts(request), user.userid, allowed, now)
 
 
 def withdraw_refusal(eng, request, user, now) -> Optional[str]:
     return eng.withdraw_refusal(_facts(request), user.userid, now)
+
+
+def expire_due(db: Session, now) -> int:
+    """Mark every pending request past its time expired and close it, so
+    what it kept elsewhere goes even when no one opens the approvals card
+    (run by the backup tick, per tenant).  How many expired."""
+    eng = engine()
+    if eng is None:
+        return 0
+    expired = 0
+    pending = db.query(models.BackupRestoreRequest).filter(
+        models.BackupRestoreRequest.status == "pending"
+    )
+    for request in pending.all():
+        state = eng.request_state(
+            {"status": request.status, "requested_at": request.requested_at}, now
+        )
+        if state == "expired":
+            request.status, request.decided_at = "expired", now
+            close(request)
+            expired += 1
+    if expired:
+        db.commit()
+    return expired

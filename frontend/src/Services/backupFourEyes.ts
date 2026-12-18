@@ -44,6 +44,8 @@ export interface RestoreRequest {
 export interface FleetFourEyes {
   enabled: boolean;
   hosts: number;
+  /** The rate-based hold's window in minutes (28.5, 2026-12-18). */
+  window?: number;
   can_edit: boolean;
 }
 
@@ -60,8 +62,8 @@ export const getFourEyes = async (): Promise<FourEyes> =>
 export const setFourEyes = async (enabled: boolean) =>
   (await axiosInstance.put(`${base}/backups/four-eyes`, { enabled })).data;
 
-export const setFleetFourEyes = async (enabled: boolean, hosts: number) =>
-  (await axiosInstance.put(`${base}/backups/four-eyes/fleet`, { enabled, hosts })).data;
+export const setFleetFourEyes = async (enabled: boolean, hosts: number, window?: number) =>
+  (await axiosInstance.put(`${base}/backups/four-eyes/fleet`, { enabled, hosts, window })).data;
 
 export const approveRestore = async (id: string) =>
   (await axiosInstance.post(`${base}/backups/restore-requests/${id}/approve`)).data;

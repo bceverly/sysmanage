@@ -78,3 +78,24 @@ test("a failed save says so", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText("Could not save the agent certificate setting.")).toBeInTheDocument();
 });
+
+// 28.4: new installations enforce; an existing one keeps its mode and is
+// shown the recommendation.
+test("an existing installation below the recommendation is told", async () => {
+  vi.mocked(agentCertificatesService.get).mockResolvedValue({
+    ...SETTINGS, recommended_mode: "enforced", installation_default: "existing",
+    certificates_received: true,
+  });
+  render(<AgentCertificatesCard />);
+  expect(await screen.findByText(/Recommended: Enforced/)).toBeInTheDocument();
+});
+
+test("no recommendation once enforced; default enforcement before nginx is proven says so", async () => {
+  vi.mocked(agentCertificatesService.get).mockResolvedValue({
+    ...SETTINGS, mode: "enforced", recommended_mode: "enforced",
+    installation_default: "applied", certificates_received: false,
+  });
+  render(<AgentCertificatesCard />);
+  expect(await screen.findByText(/nginx has not passed any agent certificate on yet/)).toBeInTheDocument();
+  expect(screen.queryByText(/Recommended: Enforced/)).not.toBeInTheDocument();
+});

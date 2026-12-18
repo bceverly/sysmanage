@@ -36,52 +36,75 @@ def token_response(token: str):
     return {"Authorization": token}
 
 
-def sign_jwt(user_id: str, tenant_id: Optional[str] = None):
-    """
-    This function signs/encodes a JWT token.
+# The kinds of session token.  An access token authorizes API requests; a
+# refresh token (the HttpOnly cookie) only mints new access tokens.  Both are
+# signed with the same key, so the kind is a claim, checked on every decode:
+# before 28.5 a refresh token (24 hours) was accepted as an access token, and
+# an access token as a refresh token.
+TOKEN_ACCESS = "access"
+TOKEN_REFRESH = "refresh"
 
-    Phase 13.1.B: when ``tenant_id`` is provided the token carries the
-    user's **active tenant** (the basis for tenant routing + account
-    switching).  When it is ``None`` -- the single-tenant default and every
-    pre-13.1 caller -- no ``tenant_id`` claim is added and the token shape
-    is byte-for-byte identical to before, so existing behavior is
-    unchanged.
-    """
-    # Create the payload
+
+def new_session_id() -> str:
+    """A random id naming one sign-in; its access and refresh tokens share it,
+    so signing out revokes both (backend/auth/session_state.py)."""
+    return secrets.token_urlsafe(18)
+
+
+def _session_claims(
+    user_id: str,
+    tenant_id: Optional[str],
+    kind: str,
+    lifetime: float,
+    sid: Optional[str],
+) -> dict:
+    now = time.time()
     payload = {
         "user_id": user_id,
-        # Phase 13.1.H: resolve the timeout at call time (DB setting → YAML),
-        # so a Settings-UI change takes effect without a server restart.
-        "expires": time.time() + config.get_jwt_auth_timeout(),
+        "typ": kind,
+        "sid": sid or new_session_id(),
+        "iat": now,
+        # Phase 13.1.H: the timeout is resolved at call time (DB setting ->
+        # YAML), so a Settings-UI change takes effect without a restart.
+        "expires": now + lifetime,
     }
+    # Phase 13.1.B: the active tenant, when there is one; single-tenant
+    # tokens carry no tenant claim.
     if tenant_id is not None:
         payload["tenant_id"] = str(tenant_id)
-
-    # Encode the token
-    the_token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
-
-    return the_token
+    return payload
 
 
-def sign_refresh_token(user_id: str, tenant_id: Optional[str] = None):
-    """
-    This function signs/encodes a JWT refresh token.
+def sign_jwt(user_id: str, tenant_id: Optional[str] = None, sid: Optional[str] = None):
+    """Sign an access token for ``user_id``.
 
-    Carries the active ``tenant_id`` (when supplied) so a refresh preserves
-    the user's selected tenant; omitted entirely in single-tenant mode.
-    """
-    # Create the payload
-    payload = {
-        "user_id": user_id,
-        "expires": time.time() + config.get_jwt_refresh_timeout(),
-    }
-    if tenant_id is not None:
-        payload["tenant_id"] = str(tenant_id)
+    ``sid`` names the sign-in it belongs to (a refresh keeps its sign-in's
+    id); a new id is made when it is not given."""
+    payload = _session_claims(
+        user_id, tenant_id, TOKEN_ACCESS, config.get_jwt_auth_timeout(), sid
+    )
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
-    # Encode the token
-    the_token = jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
-    return the_token
+def sign_refresh_token(
+    user_id: str, tenant_id: Optional[str] = None, sid: Optional[str] = None
+):
+    """Sign a refresh token for ``user_id``: it carries the active tenant
+    (when supplied) so a refresh preserves the user's selected tenant, and the
+    sign-in's ``sid``."""
+    payload = _session_claims(
+        user_id, tenant_id, TOKEN_REFRESH, config.get_jwt_refresh_timeout(), sid
+    )
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def sign_session(user_id: str, tenant_id: Optional[str] = None):
+    """A new sign-in: ``(access_token, refresh_token)`` sharing one ``sid``."""
+    sid = new_session_id()
+    return (
+        sign_jwt(user_id, tenant_id=tenant_id, sid=sid),
+        sign_refresh_token(user_id, tenant_id=tenant_id, sid=sid),
+    )
 
 
 # MFA-pending tokens are short-lived (5 min default) so a stolen pending
@@ -92,7 +115,7 @@ _MFA_PENDING_TTL_SECONDS = 5 * 60
 
 
 def sign_mfa_pending_token(user_id: str) -> str:
-    """Sign a short-lived token that authorises ``/api/auth/mfa/verify``
+    """Sign a short-lived token that authorizes ``/api/auth/mfa/verify``
     only -- i.e. proof that the password check just succeeded but the
     second factor still has to clear.
 
@@ -187,22 +210,28 @@ def decode_airgap_bundle_token(token: str, bundle_id: str) -> bool:
     )
 
 
-def decode_jwt(token: str) -> Optional[dict]:
-    """
-    This function decodes a JWT token
+def decode_jwt(token: str, kind: str = TOKEN_ACCESS) -> Optional[dict]:
+    """Decode a session token of the given kind (an access token unless
+    ``kind`` says otherwise).
+
+    Returns the claims; ``None`` when it has expired or is of another kind
+    (a refresh, MFA-pending or download token is never an access token); an
+    empty dict when it is not a valid token at all.  Revocation is checked
+    separately (backend/auth/session_state.py), since it needs the database.
     """
     try:
         decoded_token = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-
-        # Test to see if the token has expired
-        if decoded_token["expires"] >= time.time():
-            return decoded_token
-
-        # Token has expired
-        return None
     except (jwt.exceptions.InvalidTokenError, jwt.exceptions.DecodeError):
         # JWT decoding exception
         return {}
     except (ValueError, TypeError, KeyError):
-        # Uncaught exception in JWT decoding
         return None
+    if not isinstance(decoded_token, dict) or decoded_token.get("typ") != kind:
+        return None
+    try:
+        if float(decoded_token["expires"]) >= time.time():
+            return decoded_token
+    except (ValueError, TypeError, KeyError):
+        return None
+    # Token has expired
+    return None

@@ -141,17 +141,9 @@ echo "Server URL: http://127.0.0.1:8200"
 
 # Display appropriate token message based on mode
 if [ -f "$VAULT_CONFIG" ] && [ -f "$VAULT_CREDS" ]; then
-    # Production mode - read actual token from credentials
-    if [ -f "$VAULT_CREDS" ]; then
-        PROD_TOKEN=$(grep "ROOT_TOKEN=" "$VAULT_CREDS" | cut -d'=' -f2)
-        if [ -n "$PROD_TOKEN" ]; then
-            echo "Root token: $PROD_TOKEN (production mode)"
-        else
-            echo "Root token: [check .vault_credentials file] (production mode)"
-        fi
-    else
-        echo "Root token: [check .vault_credentials file] (production mode)"
-    fi
+    # Production mode: the root token stays in the 0600 credentials file and
+    # is never echoed (terminal scrollback and logs keep it).
+    echo "Root token: in $VAULT_CREDS (production mode)"
 else
     # Development mode
     echo "Root token: dev-only-token-change-me (development mode)"

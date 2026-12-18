@@ -33,7 +33,10 @@ PUBLIC_ROUTES = {
     ("POST", "/api/auth/mfa/verify"): _SIGN_IN + " (second factor of a pending login)",
     ("POST", "/api/auth/mfa/email/request"): _SIGN_IN
     + " (second factor of a pending login)",
-    ("GET", "/api/v1/server-info"): "login page needs role/version/tier before sign-in",
+    (
+        "GET",
+        "/api/v1/server-info",
+    ): "product name only before sign-in; the rest needs a token",
     (
         "GET",
         "/metrics/custom-metrics",
@@ -99,6 +102,9 @@ PUBLIC_ROUTES = {
     # Same credentials as the poll (connection token + X-Host-Token), and
     # releases only the asking host's own pending run's keys, once.
     ("POST", "/api/agent/backup-key"): _AGENT,
+    # 28.3: the same poll credentials; answers the publisher's SHA-256 of the
+    # newest release's package files, signed for the asking host.
+    ("POST", "/api/agent/package-hashes"): _AGENT,
     # iCloud backup (24.12): the same poll credentials, and each releases only
     # the asking storage host's own running job's password or two-factor code.
     ("POST", "/api/agent/cloud-backup-secret"): _AGENT,
@@ -126,11 +132,12 @@ PUBLIC_ROUTES = {
     ("POST", "/api/v1/forgot-password"): _SIGN_IN
     + " (always answers the same; rate limited)",
     ("POST", "/api/v1/reset-password"): "authenticated by the single-use reset token",
-    ("GET", "/api/v1/validate-reset-token/{token}"): "checks a single-use reset token",
+    ("POST", "/api/v1/validate-reset-token"): "checks a single-use reset token "
+    + "(in the body since 28.5, never the URL; rate limited)",
     (
-        "GET",
-        "/api/v1/invitations/validate/{token}",
-    ): "checks a single-use invitation token",
+        "POST",
+        "/api/v1/invitations/validate",
+    ): "checks a single-use invitation token (in the body since 28.5; rate limited)",
     (
         "POST",
         "/api/v1/invitations/accept",

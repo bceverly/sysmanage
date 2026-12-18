@@ -83,16 +83,17 @@ export const useHostUbuntuPro = ({
     }, [hostId, isUbuntu, ubuntuProInfo?.available, servicesMessage, setUbuntuProInfo]);
 
     const handleUbuntuProAttach = async () => {
-        // Try to load master Ubuntu Pro token
+        // With a master key stored, the server attaches with it: the key
+        // itself never comes to the browser.
         try {
-            const response = await axiosInstance.get('/api/v1/ubuntu-pro/');
-            const masterKey = response.data.master_key;
-            if (masterKey?.trim()) {
-                // Master key exists - attach directly without showing the token
-
+            const response = await axiosInstance.get('/api/v1/ubuntu-pro/master-key/status');
+            if (response.data.has_master_key) {
                 setUbuntuProAttaching(true);
                 try {
-                    await doAttachUbuntuPro(hostId!, masterKey.trim());
+                    await axiosInstance.post('/api/v1/ubuntu-pro/enroll', {
+                        host_ids: [hostId],
+                        use_master_key: true,
+                    });
                     setSnackbarMessage(t('hostDetail.ubuntuProAttachSuccess', 'Ubuntu Pro attach requested'));
                     setSnackbarSeverity('success');
                     setSnackbarOpen(true);

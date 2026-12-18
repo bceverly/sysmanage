@@ -23,7 +23,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import os_family
+from backend.services import fleet_rate_hold, os_family
 from backend.services.audit_service import AuditService, EntityType
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
@@ -317,6 +317,18 @@ def create_enabled_package_manager(
             created_by=auth_user_id,
         )
         db_session.add(new_pm)
+        # The four-eyes rate hold, checked before anything is committed: the
+        # hosts this is pushed to below could hold the request, and a held
+        # request must have written nothing (Bryan's decision 24, 2026-12-18).
+        fleet_rate_hold.hold_before_commit(
+            db_session,
+            [
+                host.id
+                for host in get_approved_privileged_hosts_by_os(
+                    db_session, pm_data.os_name
+                )
+            ],
+        )
         db_session.commit()
         db_session.refresh(new_pm)
 

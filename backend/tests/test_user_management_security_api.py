@@ -267,11 +267,13 @@ class TestLoginSecurity:
             assert is_locked is True
 
     def test_user_account_lockout_expired(self):
-        """Test that account lockout expires."""
+        """Test that a failed-sign-in lockout expires (an administrator's
+        lock does not: ROADMAP 28.5, tests/test_key_lifetime_and_locks_28_5)."""
         validator = LoginSecurityValidator()
 
         mock_user = MagicMock()
         mock_user.is_locked = True
+        mock_user.locked_by_admin = False
         mock_user.locked_at = datetime.now(timezone.utc) - timedelta(minutes=30)
 
         with patch(

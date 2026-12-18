@@ -8,9 +8,11 @@ OpenTelemetry configuration and setup for SysManage.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import os
 from typing import Optional
+from urllib.parse import urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -194,6 +196,34 @@ def setup_telemetry(
         _telemetry_enabled = False
 
 
+def otlp_plaintext(endpoint: str) -> bool:
+    """Whether the OTLP exporter sends to ``endpoint`` without TLS.
+
+    An ``https://`` endpoint always gets TLS with the certificate verified
+    (the exporters' own default trust store, or OTEL_EXPORTER_OTLP_CERTIFICATE);
+    there is no unverified TLS here (28.4).  ``http://`` is plaintext because
+    the operator wrote http.  A bare ``host:port`` stays plaintext only on
+    loopback (the shipped examples' local collector, the old behavior);
+    anywhere else it gets verified TLS, so metrics and traces never cross the
+    network unprotected by accident."""
+    text = (endpoint or "").strip()
+    lowered = text.lower()
+    if lowered.startswith("https://"):
+        return False
+    if lowered.startswith("http://"):
+        return True
+    try:
+        host = urlsplit("//" + text).hostname or ""
+    except ValueError:
+        return False
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def setup_tracing(resource: Resource, otlp_endpoint: Optional[str] = None) -> None:
     """
     Set up OpenTelemetry tracing.
@@ -214,7 +244,9 @@ def setup_tracing(resource: Resource, otlp_endpoint: Optional[str] = None) -> No
         )
     elif otlp_endpoint:
         try:
-            otlp_exporter = OTLPSpanExporter(endpoint=otlp_endpoint, insecure=True)
+            otlp_exporter = OTLPSpanExporter(
+                endpoint=otlp_endpoint, insecure=otlp_plaintext(otlp_endpoint)
+            )
             span_processor = BatchSpanProcessor(otlp_exporter)
             tracer_provider.add_span_processor(span_processor)
             logger.info("OTLP trace exporter configured for %s", otlp_endpoint)
@@ -273,7 +305,7 @@ def setup_metrics(
     elif otlp_endpoint:
         try:
             otlp_metric_exporter = OTLPMetricExporter(
-                endpoint=otlp_endpoint, insecure=True
+                endpoint=otlp_endpoint, insecure=otlp_plaintext(otlp_endpoint)
             )
             otlp_reader = PeriodicExportingMetricReader(
                 otlp_metric_exporter,

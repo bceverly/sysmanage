@@ -26,7 +26,12 @@ def _body(**kw):
 
 
 def _run(body):
-    return pb.create_provisioning_bundle(body, current_user="admin@x")
+    # A tenant admin (no Manage Tenants) minting for their own tenant: the
+    # tenant check (28.4) passes only because the active tenant is t1.
+    user = MagicMock()
+    user.has_role.return_value = False
+    with patch.object(pb, "get_active_tenant", return_value=body.tenant_id):
+        return pb.create_provisioning_bundle(body, current_user="admin@x", user=user)
 
 
 def test_bundle_mints_placement_token_and_renders():

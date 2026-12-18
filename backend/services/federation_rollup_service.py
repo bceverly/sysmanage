@@ -36,6 +36,7 @@ Architectural notes (see ROADMAP §12 "Data Architecture"):
 from __future__ import annotations
 
 import json
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
@@ -53,6 +54,8 @@ from backend.persistence.models.federation import (
 )
 from backend.services.federation_site_service import record_sync
 
+logger = logging.getLogger(__name__)
+
 # ---------------------------------------------------------------------
 # Errors
 # ---------------------------------------------------------------------
@@ -67,6 +70,17 @@ class UnknownSiteError(FederationRollupError, LookupError):
     exist (or is in ``status='removed'``).  Distinct from
     :class:`SiteNotFoundError` only because we want to surface it
     differently in audit logs."""
+
+
+class HostOwnedByOtherSiteError(FederationRollupError, ValueError):
+    """Raised when a site reports a host that another site owns.
+
+    Host ids are minted by the site that registered the host, so the same
+    id under a second site is either a restored copy of a site database or
+    a compromised site trying to take over (or deface) another site's
+    directory rows.  Either way the coordinator keeps the owner it has
+    (ROADMAP 28.4); the engine skips the row and the operator sees the log.
+    """
 
 
 # ---------------------------------------------------------------------
@@ -143,6 +157,54 @@ _HOST_DIR_FIELDS = frozenset(
 )
 
 
+# Longest value each text column of a directory row takes (the column sizes);
+# a longer one is refused rather than left for the database to reject the
+# whole batch with.
+_HOST_DIR_TEXT_LIMITS = {
+    "fqdn": 255,
+    "ipv4": 45,
+    "ipv6": 45,
+    "public_ip": 45,
+    "os_family": 64,
+    "os_version": 64,
+    "platform": 64,
+    "status": 32,
+    "tags_json": 65536,
+    "geo_country_code": 2,
+    "geo_subdivision_code": 10,
+    "geo_city": 200,
+}
+_HOST_DIR_COORDINATES = {"geo_latitude": 90.0, "geo_longitude": 180.0}
+
+
+def _check_host_directory_value(key: str, value: Any) -> None:
+    """Refuse one directory value that does not fit its column."""
+    limit = _HOST_DIR_TEXT_LIMITS.get(key)
+    if limit is not None and (not isinstance(value, str) or len(value) > limit):
+        raise ValueError(f"{key} must be text of at most {limit} characters")
+    bound = _HOST_DIR_COORDINATES.get(key)
+    if bound is not None and (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not -bound <= value <= bound
+    ):
+        raise ValueError(f"{key} must be a number between -{bound} and {bound}")
+    if key == "last_seen" and not isinstance(value, datetime):
+        raise ValueError("last_seen must be a datetime")
+
+
+def _check_host_directory_fields(fqdn: Any, fields: Dict[str, Any]) -> None:
+    """Refuse a directory row whose values do not fit its columns."""
+    if not isinstance(fqdn, str) or not fqdn.strip():
+        raise ValueError("fqdn is required for a host directory entry")
+    unknown = set(fields) - _HOST_DIR_FIELDS
+    if unknown:
+        raise ValueError(f"Unknown host-directory fields: {sorted(unknown)}")
+    for key, value in {"fqdn": fqdn, **fields}.items():
+        if value is not None:
+            _check_host_directory_value(key, value)
+
+
 def upsert_host_directory_entry(
     session: Session,
     *,
@@ -168,11 +230,7 @@ def upsert_host_directory_entry(
     Unknown kwargs raise ``ValueError`` (whitelist approach mirrors
     ``update_site``).
     """
-    if not fqdn or not fqdn.strip():
-        raise ValueError("fqdn is required for a host directory entry")
-    unknown = set(fields) - _HOST_DIR_FIELDS
-    if unknown:
-        raise ValueError(f"Unknown host-directory fields: {sorted(unknown)}")
+    _check_host_directory_fields(fqdn, fields)
     site = _require_site(session, site_id)
     host_uid = _coerce_uuid(host_id)
     now = mtime or _utcnow_naive()
@@ -187,12 +245,22 @@ def upsert_host_directory_entry(
         )
         session.add(entry)
     else:
-        # If the host moved between sites (rare but plausible -- agent
-        # re-enrolled under a different coordinator-site mapping),
-        # update site_id too.  This is what makes ``host_id`` a
-        # globally-unique key.
+        # A site writes only its own rows (ROADMAP 28.4).  This used to
+        # move the row to whichever site reported it last, so any site
+        # could take over -- and rewrite -- every other site's hosts by
+        # naming their ids.  A host that really moves re-registers at its
+        # new site under a new id.
         if entry.site_id != site.id:
-            entry.site_id = site.id
+            logger.warning(
+                "Federation host directory: site %s reported host %s, which "
+                "belongs to site %s; refused",
+                site.id,
+                host_uid,
+                entry.site_id,
+            )
+            raise HostOwnedByOtherSiteError(
+                f"Host {host_uid} belongs to another federation site"
+            )
         entry.fqdn = fqdn.strip()
         entry.mtime = now
 
@@ -223,6 +291,39 @@ def delete_host_directory_entry(session: Session, host_id: Any) -> bool:
 # ---------------------------------------------------------------------
 
 
+# What one rollup snapshot may carry: a site reports counts, not lists, so
+# these are generous and exist only so one site cannot fill the coordinator.
+MAX_BREAKDOWN_KEYS = 500
+MAX_TOP_CVE_IDS = 100
+_MAX_LABEL_LENGTH = 64
+
+
+def _check_breakdown(label: str, value: Any) -> None:
+    """A breakdown is at most ``MAX_BREAKDOWN_KEYS`` short labels -> counts."""
+    if value is None:
+        return
+    if not isinstance(value, dict) or len(value) > MAX_BREAKDOWN_KEYS:
+        raise ValueError(
+            f"{label} must be a map of at most {MAX_BREAKDOWN_KEYS} entries"
+        )
+    for key, count in value.items():
+        if not isinstance(key, str) or len(key) > _MAX_LABEL_LENGTH:
+            raise ValueError(f"{label} keys must be short text")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"{label} values must be non-negative whole numbers")
+
+
+def _check_cve_ids(value: Any) -> None:
+    """At most ``MAX_TOP_CVE_IDS`` short identifiers."""
+    if value is None:
+        return
+    if not isinstance(value, list) or len(value) > MAX_TOP_CVE_IDS:
+        raise ValueError(f"top_cve_ids must be a list of at most {MAX_TOP_CVE_IDS}")
+    for item in value:
+        if not isinstance(item, str) or len(item) > _MAX_LABEL_LENGTH:
+            raise ValueError("top_cve_ids entries must be short text")
+
+
 def record_host_rollup_snapshot(
     session: Session,
     *,
@@ -244,6 +345,8 @@ def record_host_rollup_snapshot(
     """
     if host_count < 0 or active_count < 0:
         raise ValueError("host_count and active_count must be non-negative")
+    _check_breakdown("os_breakdown", os_breakdown)
+    _check_breakdown("status_breakdown", status_breakdown)
     if active_count > host_count:
         raise ValueError(
             f"active_count ({active_count}) cannot exceed host_count ({host_count})"
@@ -280,8 +383,10 @@ def record_compliance_rollup_snapshot(
     snapshot_at: Optional[datetime] = None,
 ) -> FederationComplianceRollup:
     """Append one compliance-snapshot row for a (site, baseline) pair."""
-    if not baseline or not baseline.strip():
+    if not isinstance(baseline, str) or not baseline.strip():
         raise ValueError("baseline is required (e.g. 'cis', 'stig')")
+    if len(baseline.strip()) > _MAX_LABEL_LENGTH:
+        raise ValueError("baseline must be at most 64 characters")
     if hosts_in_scope < 0 or hosts_compliant < 0 or hosts_noncompliant < 0:
         raise ValueError("host counts must be non-negative")
     if hosts_compliant + hosts_noncompliant > hosts_in_scope:
@@ -332,6 +437,7 @@ def record_vulnerability_rollup_snapshot(
     ):
         if value < 0:
             raise ValueError(f"{label} must be non-negative; got {value}")
+    _check_cve_ids(top_cve_ids)
     site = _require_site(session, site_id)
     row = FederationVulnerabilityRollup(
         site_id=site.id,

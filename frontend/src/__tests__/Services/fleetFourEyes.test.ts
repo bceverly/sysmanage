@@ -9,8 +9,8 @@ import type { TFunction } from "i18next";
 
 import { heldText, isHeld } from "../../Services/fleetFourEyes";
 
-const t = ((_k: string, text: string, opts: { count: number }) =>
-  text.replace("{{count}}", String(opts.count))) as unknown as TFunction;
+const t = ((_k: string, text: string, opts?: { count: number }) =>
+  text.replace("{{count}}", String(opts?.count))) as unknown as TFunction;
 
 test("only an awaiting_approval answer is held", () => {
   expect(isHeld({ status: "awaiting_approval", request_id: "r", kind: "update_run", hosts: 12 })).toBe(true);
@@ -24,4 +24,10 @@ test("only an awaiting_approval answer is held", () => {
 test("the notice names how many hosts", () => {
   expect(heldText(t, { status: "awaiting_approval", request_id: "r", kind: "update_run", hosts: 12 }))
     .toContain("aimed at 12 hosts");
+});
+
+test("a site that never reported its count is not called 0 hosts", () => {
+  const text = heldText(t, { status: "awaiting_approval", request_id: "r", kind: "host_command", hosts: null });
+  expect(text).toContain("has not yet reported how many hosts");
+  expect(text).not.toContain("0 hosts");
 });

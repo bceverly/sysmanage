@@ -169,7 +169,7 @@ echo "Work directory: ${WORK_DIR}"
 preflight() {
     local url="$1"
     local code
-    code="$(curl -ksSI -o /dev/null -w '%{http_code}' --max-time 30 "$url" 2>/dev/null || echo 000)"
+    code="$(curl -sSI -o /dev/null -w '%{http_code}' --max-time 30 "$url" 2>/dev/null || echo 000)"
     # GitHub releases return 302 to a signed S3 URL; treat 2xx and 3xx as OK.
     case "$code" in
         2*|3*) return 0 ;;

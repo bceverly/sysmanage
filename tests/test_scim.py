@@ -242,3 +242,50 @@ async def test_delete_deactivates_user(env):
     assert resp.status_code == 204
     with SessionLocal() as s:
         assert s.query(models.User).filter_by(id=uid).first().active is False
+
+
+# ---- linking an existing local account (ROADMAP 28.5, decision 2026-12-18) --
+
+
+def _local(SessionLocal, userid, **values):
+    with SessionLocal() as s:
+        u = models.User(userid=userid, active=values.pop("active", True), **values)
+        s.add(u)
+        s.commit()
+
+
+@pytest.mark.asyncio
+async def test_create_links_an_existing_local_account_by_address(env):
+    SessionLocal, _ = env
+    _local(SessionLocal, "kim@acme.com", is_admin=False)
+    resp = scim.scim_create_user(
+        str(PROVIDER_ID), _request(), {"userName": "kim@acme.com", "externalId": "e"}
+    )
+    assert resp.status_code == 201
+    with SessionLocal() as s:
+        users = s.query(models.User).filter_by(userid="kim@acme.com").all()
+        assert len(users) == 1 and users[0].external_idp_provider_id == PROVIDER_ID
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"is_admin": True},
+        {"is_admin": False, "active": False},
+        {"is_admin": False, "external_idp_provider_id": uuid.uuid4()},
+    ],
+)
+async def test_create_never_links_an_admin_a_disabled_or_another_providers_account(
+    env, values
+):
+    SessionLocal, _ = env
+    _local(SessionLocal, "boss@acme.com", **values)
+    resp = scim.scim_create_user(
+        str(PROVIDER_ID), _request(), {"userName": "boss@acme.com", "active": True}
+    )
+    assert resp.status_code == 409
+    with SessionLocal() as s:
+        user = s.query(models.User).filter_by(userid="boss@acme.com").one()
+        assert user.external_idp_provider_id != PROVIDER_ID
+        assert bool(user.active) == values.get("active", True)

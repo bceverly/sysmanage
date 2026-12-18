@@ -127,12 +127,16 @@ def test_a_clean_config_is_left_untouched(tmp_path, installer):
     assert not (tmp_path / ".vault_credentials").exists()
 
 
-def test_a_fresh_install_writes_no_key_to_the_config(tmp_path, installer):
+def test_a_fresh_install_writes_no_key_to_the_config(tmp_path, installer, monkeypatch):
+    monkeypatch.setattr(installer, "server_token", lambda root: "app-token")
     path = tmp_path / "sysmanage-dev.yaml"
     path.write_text("{}\n")
     installer.update_config_with_vault(str(path), "the-key", "root-token")
     assert "the-key" not in path.read_text()
     assert "unseal_keys" not in path.read_text()
+    # 28.5: the server's least-privilege token, never the root token
+    assert "root-token" not in path.read_text()
+    assert yaml.safe_load(path.read_text())["vault"]["token"] == "app-token"
 
 
 # --- auto-unseal in the init/unseal one-shot --------------------------------
@@ -210,3 +214,36 @@ def test_shamir_still_initializes_and_unseals_from_the_key_file(
     assert unseal._ensure_unsealed("http://bao", str(keyfile)) == 0
     assert ("PUT", "/v1/sys/unseal", {"key": "unseal-key"}) in bao.calls
     assert json.loads(keyfile.read_text())["unseal_keys"] == ["unseal-key"]
+
+
+def test_a_fresh_install_verifies_openbao_tls(tmp_path, installer, monkeypatch):
+    """28.4: the installer never writes verify_ssl: false, which would leave
+    the OpenBAO token unprotected once OpenBAO moves behind https."""
+    monkeypatch.setattr(installer, "server_token", lambda root: "app-token")
+    path = tmp_path / "sysmanage-dev.yaml"
+    path.write_text("{}\n")
+    installer.update_config_with_vault(str(path), "the-key", "root-token")
+    assert yaml.safe_load(path.read_text())["vault"]["verify_ssl"] is True
+
+
+def test_update_vault_config_verifies_openbao_tls(tmp_path, monkeypatch):
+    module = _load("update_vault_config", ROOT / "scripts" / "update_vault_config.py")
+    path = tmp_path / "sysmanage.yaml"
+    path.write_text("{}\n")
+    real_exists = os.path.exists
+    monkeypatch.setattr(
+        module.os.path,
+        "exists",
+        lambda p: True if p == "/etc/sysmanage.yaml" else real_exists(p),
+    )
+    real_open = open
+
+    def _open(name, *args, **kwargs):
+        if name == "/etc/sysmanage.yaml":
+            name = str(path)
+        return real_open(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.open", _open)
+    monkeypatch.setenv("VAULT_TOKEN", "t")
+    module.main()
+    assert yaml.safe_load(path.read_text())["vault"]["verify_ssl"] is True

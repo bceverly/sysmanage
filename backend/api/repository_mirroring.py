@@ -57,7 +57,7 @@ from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
-from backend.services import apk_mirror_plans, os_family
+from backend.services import apk_mirror_plans, fleet_rate_hold, os_family
 from backend.utils.verbosity_logger import sanitize_log
 from backend.persistence.partitions import (
     get_shared_db,
@@ -380,6 +380,31 @@ def list_snapshots(mirror_id: str, db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
+def _hold_before_tick(now) -> None:
+    """Each due mirror's sync plan is queued and committed on its own, one
+    database after another: the four-eyes rate hold is checked for every
+    mirror host first, so a held tick has queued nothing (Bryan's decision
+    24, 2026-12-18).  Outside a request that counts it reads nothing."""
+    if not fleet_rate_hold.counts_now():
+        return
+    for _label, _tenant, session in iter_host_databases():
+        try:
+            fleet_rate_hold.hold_before_commit(session, _due_mirror_hosts(session, now))
+        finally:
+            session.close()
+
+
+def _due_mirror_hosts(session, now):
+    """The hosts of the enabled mirrors a tick at ``now`` would sync."""
+    for row in session.query(models.MirrorRepository).filter(
+        models.MirrorRepository.enabled.is_(True)
+    ):
+        if (row.next_sync_at is None or row.next_sync_at <= now) and (
+            row.consecutive_sync_failures or 0
+        ) < _MIRROR_MAX_SYNC_FAILURES:
+            yield row.host_id
+
+
 @router.post(
     "/mirror-repositories/tick",
     dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
@@ -406,6 +431,7 @@ def tick_mirrors():
             detail=_("Mirror tick requires automation_engine for cron evaluation."),
         )
     now = datetime.now(timezone.utc).replace(tzinfo=None)
+    _hold_before_tick(now)
     fired = []
     disabled = []
     for label, _tenant, session in iter_host_databases():
@@ -731,6 +757,13 @@ def set_default_mirror_assignment(
             status_code=404, detail=_("Unknown (platform, version, os_family) tuple")
         )
     new_mirror = _resolve_assignment_mirror(db, request, platform)
+    # The assignment commits before its plans are queued: the four-eyes rate
+    # hold is checked first, so a held request has written nothing (Bryan's
+    # decision 24, 2026-12-18).
+    if _default_mirror_plan_for(engine, kv, new_mirror) is not None:
+        fleet_rate_hold.hold_before_commit(
+            db, [host.id for host in _hosts_matching_version(db, kv)]
+        )
     row, previous_mirror_id = _upsert_assignment_row(
         db, platform, version_key, os_family, new_mirror
     )

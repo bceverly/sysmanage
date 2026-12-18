@@ -105,7 +105,7 @@ const fleetRequest = (over: Record<string, unknown> = {}) => request({
   name: "systemctl restart nginx", hosts: 40, snapshot: null, include: [],
   can_approve: true, ...over,
 });
-const withFleet = (requests: unknown[], fleet = { enabled: true, hosts: 10, can_edit: true }) =>
+const withFleet = (requests: unknown[], fleet: { enabled: boolean; hosts: number; window?: number; can_edit: boolean } = { enabled: true, hosts: 10, can_edit: true }) =>
   vi.mocked(getFourEyes).mockResolvedValue({ enabled: false, ttl_hours: 24, fleet, requests } as never);
 
 test("a held fleet command says what, at how many hosts, and who asked", async () => {
@@ -117,6 +117,13 @@ test("a held fleet command says what, at how many hosts, and who asked", async (
   // Approved by someone with the command's own role, not the restore role.
   fireEvent.click(screen.getByRole("button", { name: "Approve and send" }));
   await waitFor(() => expect(approveRestore).toHaveBeenCalledWith("f1"));
+});
+
+test("a command to a site that never reported its count says so", async () => {
+  withFleet([fleetRequest({ kind: "host_command", name: "POST /api/v1/federation/commands", hosts: null })]);
+  render(<BackupApprovalsCard canManage={false} canRestore={false} />);
+  expect(await screen.findByText("Every host at a site (count not reported yet)")).toBeTruthy();
+  expect(screen.getByText(/every host at a site that has not reported how many it has/)).toBeTruthy();
 });
 
 test("without the command's role a fleet command cannot be decided", async () => {
@@ -167,10 +174,38 @@ test("the fleet setting saves on and the host count", async () => {
   const field = await screen.findByLabelText("More hosts than");
   fireEvent.change(field, { target: { value: "25" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(false, 25));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(false, 25, 10));
   fireEvent.click(screen.getByRole("switch", { name: /many hosts at once need a second approver/ }));
-  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 25));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 25, 10));
 }, 15000); // several round trips: slow under a loaded runner
+
+test("the fleet setting saves the rate-based hold's window", async () => {
+  vi.mocked(setFleetFourEyes).mockResolvedValue({ enabled: true, hosts: 10, window: 30 });
+  withFleet([], { enabled: true, hosts: 10, window: 10, can_edit: true });
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText(/within 10 minutes/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Within minutes"), { target: { value: "30" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(setFleetFourEyes).toHaveBeenCalledWith(true, 10, 30));
+}, 15000);
+
+test("the newer fleet kinds read as what they do", async () => {
+  withFleet([
+    fleetRequest({ id: "a", kind: "host_approve", name: null, hosts: 12 }),
+    fleetRequest({ id: "b", kind: "host_delete", name: null, hosts: 13 }),
+    fleetRequest({ id: "c", kind: "mw_quarantine", name: null, hosts: 14 }),
+    fleetRequest({ id: "d", kind: "mw_restore", name: null, hosts: 15 }),
+    fleetRequest({ id: "e", kind: "ubuntu_pro", name: null, hosts: 16 }),
+    fleetRequest({ id: "f", kind: "host_command", name: "POST /api/v1/host/x/reboot", hosts: 17 }),
+  ]);
+  render(<BackupApprovalsCard canManage canRestore />);
+  expect(await screen.findByText("Approve 12 pending hosts")).toBeTruthy();
+  expect(screen.getByText("Delete 13 hosts")).toBeTruthy();
+  expect(screen.getByText("Quarantine malware findings on 14 hosts")).toBeTruthy();
+  expect(screen.getByText("Restore quarantined files on 15 hosts")).toBeTruthy();
+  expect(screen.getByText("Attach 16 hosts to Ubuntu Pro")).toBeTruthy();
+  expect(screen.getByText("POST /api/v1/host/x/reboot (after commands to 17 hosts one at a time)")).toBeTruthy();
+});
 
 test("without the security role the fleet setting is read-only", async () => {
   withFleet([], { enabled: true, hosts: 10, can_edit: false });

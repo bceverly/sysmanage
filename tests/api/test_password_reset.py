@@ -9,14 +9,13 @@ Tests forgot password, reset password, token validation, and email sending.
 
 # pylint: disable=invalid-name,too-many-positional-arguments
 
-import uuid
 from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock, patch
 
-import pytest
 from argon2 import PasswordHasher
 
 from backend.persistence import models
+from backend.security.link_tokens import digest
 
 argon2_hasher = PasswordHasher()
 
@@ -134,7 +133,7 @@ class TestResetPassword:
         # Create password reset token
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="valid-token-123",
+            token=digest("valid-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=None,
@@ -146,8 +145,8 @@ class TestResetPassword:
             "/api/v1/reset-password",
             json={
                 "token": "valid-token-123",
-                "password": "newpassword123",
-                "confirm_password": "newpassword123",
+                "password": "NewPassword123!",
+                "confirm_password": "NewPassword123!",
             },
         )
 
@@ -158,7 +157,7 @@ class TestResetPassword:
 
         # Verify password was updated
         session.refresh(user)
-        assert argon2_hasher.verify(user.hashed_password, "newpassword123")
+        assert argon2_hasher.verify(user.hashed_password, "NewPassword123!")
 
         # Verify token was marked as used
         session.refresh(reset_token)
@@ -193,7 +192,7 @@ class TestResetPassword:
         # Create expired token
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="expired-token-123",
+            token=digest("expired-token-123"),
             created_at=datetime.now(timezone.utc) - timedelta(hours=25),
             expires_at=datetime.now(timezone.utc) - timedelta(hours=1),
             used_at=None,
@@ -228,7 +227,7 @@ class TestResetPassword:
         # Create used token
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="used-token-123",
+            token=digest("used-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=datetime.now(timezone.utc),
@@ -262,7 +261,7 @@ class TestResetPassword:
 
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="valid-token-123",
+            token=digest("valid-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=None,
@@ -296,7 +295,7 @@ class TestResetPassword:
 
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="valid-token-123",
+            token=digest("valid-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=None,
@@ -322,7 +321,7 @@ class TestResetPassword:
         # Create a reset token without an associated user
         reset_token = models.PasswordResetToken(
             user_id="550e8400-e29b-41d4-a716-446655440999",  # User ID that doesn't exist
-            token=str(uuid.uuid4()),
+            token=digest("orphaned-token"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=1),
             used_at=None,
@@ -334,7 +333,7 @@ class TestResetPassword:
         response = client.post(
             "/api/v1/reset-password",
             json={
-                "token": reset_token.token,
+                "token": "orphaned-token",
                 "password": "newpassword123",
                 "confirm_password": "newpassword123",
             },
@@ -361,7 +360,7 @@ class TestValidateResetToken:
 
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="valid-token-123",
+            token=digest("valid-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=None,
@@ -369,7 +368,9 @@ class TestValidateResetToken:
         session.add(reset_token)
         session.commit()
 
-        response = client.get("/api/v1/validate-reset-token/valid-token-123")
+        response = client.post(
+            "/api/v1/validate-reset-token", json={"token": "valid-token-123"}
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -378,7 +379,9 @@ class TestValidateResetToken:
 
     def test_validate_reset_token_invalid(self, client):
         """Test validating an invalid token."""
-        response = client.get("/api/v1/validate-reset-token/invalid-token")
+        response = client.post(
+            "/api/v1/validate-reset-token", json={"token": "invalid-token"}
+        )
 
         assert response.status_code == 400
         data = response.json()
@@ -397,7 +400,7 @@ class TestValidateResetToken:
 
         reset_token = models.PasswordResetToken(
             user_id=user.id,
-            token="expired-token-123",
+            token=digest("expired-token-123"),
             created_at=datetime.now(timezone.utc) - timedelta(hours=25),
             expires_at=datetime.now(timezone.utc) - timedelta(hours=1),
             used_at=None,
@@ -405,7 +408,9 @@ class TestValidateResetToken:
         session.add(reset_token)
         session.commit()
 
-        response = client.get("/api/v1/validate-reset-token/expired-token-123")
+        response = client.post(
+            "/api/v1/validate-reset-token", json={"token": "expired-token-123"}
+        )
 
         assert response.status_code == 400
         data = response.json()
@@ -511,17 +516,10 @@ class TestPasswordResetUtilityFunctions:
         token1 = generate_reset_token()
         token2 = generate_reset_token()
 
-        # Should generate valid UUIDs
-        assert len(token1) == 36  # UUID4 length
-        assert len(token2) == 36
+        # 256 random bits, URL-safe (ROADMAP 28.5; was a UUID)
+        assert len(token1) == 43
+        assert len(token2) == 43
         assert token1 != token2  # Should be unique
-
-        # Should be valid UUID format
-        try:
-            uuid.UUID(token1)
-            uuid.UUID(token2)
-        except ValueError:
-            pytest.fail("Generated tokens are not valid UUIDs")
 
     def test_create_password_reset_token(self, session):
         """Test password reset token creation."""
@@ -540,12 +538,18 @@ class TestPasswordResetUtilityFunctions:
 
         # Verify token was created
         assert token is not None
-        assert len(token) == 36  # UUID4 length
+        assert len(token) == 43
 
-        # Verify token record was created in database
-        db_token = (
+        # The database holds the digest, never the token itself
+        assert (
             session.query(models.PasswordResetToken)
             .filter(models.PasswordResetToken.token == token)
+            .first()
+            is None
+        )
+        db_token = (
+            session.query(models.PasswordResetToken)
+            .filter(models.PasswordResetToken.token == digest(token))
             .first()
         )
         assert db_token is not None
@@ -576,7 +580,7 @@ class TestPasswordResetUtilityFunctions:
         # Create valid token
         valid_token = models.PasswordResetToken(
             user_id=user.id,
-            token="valid-token-123",
+            token=digest("valid-token-123"),
             created_at=datetime.now(timezone.utc),
             expires_at=datetime.now(timezone.utc) + timedelta(hours=24),
             used_at=None,
@@ -587,7 +591,8 @@ class TestPasswordResetUtilityFunctions:
         # Test getting valid token
         retrieved_token = get_valid_reset_token("valid-token-123", session)
         assert retrieved_token is not None
-        assert retrieved_token.token == "valid-token-123"
+        # Only the digest is stored (ROADMAP 28.5)
+        assert retrieved_token.token == digest("valid-token-123")
 
         # Test getting non-existent token
         retrieved_token = get_valid_reset_token("nonexistent-token", session)

@@ -69,9 +69,10 @@ export const doResendInvitation = async (id: string): Promise<SimpleResponse> =>
 export const doValidateInvitation = async (
     token: string,
 ): Promise<Invitation> => {
-    const response = await api.get<Invitation>(
-        `/api/v1/invitations/validate/${encodeURIComponent(token)}`,
-    );
+    // In the body, never the URL (a URL lands in access logs).
+    const response = await api.post<Invitation>('/api/v1/invitations/validate', {
+        token,
+    });
     return response.data;
 };
 

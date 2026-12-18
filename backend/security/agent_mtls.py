@@ -20,9 +20,11 @@ variable on every proxied request, so a client cannot supply one itself.
 ROLLOUT, PER TENANT (``agent_mtls_mode``)
 -----------------------------------------
   off       certificates are ignored.
-  optional  (default) a presented certificate must be valid for this host;
-            none, or an expired one, still passes on the host token.
-  enforced  a valid certificate for this host is required.
+  optional  a presented certificate must be valid for this host; none, or
+            an expired one, still passes on the host token.  The default
+            for installations made before 28.4.
+  enforced  a valid certificate for this host is required.  New
+            installations start here (agent_mtls_defaults.py).
 
 SERVER PINNING
 --------------
@@ -49,7 +51,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 
 from backend.i18n import _
-from backend.security import identity_pq
+from backend.security import agent_mtls_defaults, identity_pq
 from backend.security.certificate_manager import certificate_manager
 from backend.utils.verbosity_logger import get_logger, sanitize_log
 
@@ -239,9 +241,15 @@ def check_host(host, header_value: Optional[str], now=None) -> Decision:
     now = now or _naive_utc(datetime.now(timezone.utc))
     cert = presented_certificate(header_value)
     verdict = verdict_for(cert, host, now)
-    decision = decide(mode_for_host(getattr(host, "id", None)), verdict)
+    mode = mode_for_host(getattr(host, "id", None))
+    decision = decide(mode, verdict)
     if verdict == VALID and host is not None:
+        agent_mtls_defaults.note_certificate_seen()
         decision.noted = _note_presented(host, now)
+    elif not decision.allowed and agent_mtls_defaults.lift_unproven_enforcement(
+        mode, verdict
+    ):
+        decision = Decision(True, verdict)
     if not decision.allowed:
         logger.warning(
             "Agent connection for host %s refused: client certificate %s",
@@ -390,7 +398,9 @@ def _probe_tls_spki() -> List[str]:
     # CA chain + hostname, so no verification here is possible or needed.
     context = ssl.create_default_context()  # NOSONAR - unverified by design, see above
     context.minimum_version = ssl.TLSVersion.TLSv1_2
+    # nosemgrep: sysmanage-unverified-tls -- loopback self-probe (_probe_target), reads a public key
     context.check_hostname = False  # NOSONAR - see above
+    # nosemgrep: sysmanage-unverified-tls -- loopback self-probe (_probe_target), reads a public key
     context.verify_mode = ssl.CERT_NONE  # NOSONAR - see above
     try:
         with socket.create_connection(

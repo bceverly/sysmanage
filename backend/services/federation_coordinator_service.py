@@ -211,11 +211,11 @@ def start_enrollment(
     cert -- closing the enrollment-time MITM.  Required for strict enrollment;
     optional here only so a row can be staged before the key is supplied.
 
-    Idempotent on the input -- re-calling with the same coordinator
-    URL is fine and just refreshes the cert.  But re-calling with a
-    DIFFERENT URL when already enrolled to a different coordinator
-    raises :class:`InvalidCoordinatorStateError` (you can't be
-    federated under two coordinators at once).
+    Re-callable while ``pending`` (and while ``suspended``, with the same
+    coordinator identity key).  An ``enrolled`` site raises
+    :class:`InvalidCoordinatorStateError` whatever the URL: it is already
+    federated, and changing its coordinator (or that coordinator's pinned
+    certificate or identity key) goes through :func:`clear_enrollment`.
     """
     if not coordinator_url or not coordinator_url.strip():
         raise ValueError("coordinator_url is required")
@@ -236,15 +236,18 @@ def start_enrollment(
     coordinator_url = coordinator_url.strip()
     row = _get_or_create(session)
 
-    if (
-        row.enrollment_status == STATUS_ENROLLED
-        and row.coordinator_url
-        and row.coordinator_url != coordinator_url
-    ):
+    # An enrolled site keeps the coordinator it has (ROADMAP 28.4).  The
+    # enrollment wizard persists before it verifies the coordinator's
+    # identity proof, and ``mark_enrolled`` refuses an enrolled row anyway,
+    # so a second run could only ever overwrite the pinned certificate and
+    # identity key and then fail -- leaving this site trusting whatever the
+    # network handed it.  Clear the enrollment first to change coordinators.
+    if row.enrollment_status == STATUS_ENROLLED:
         raise InvalidCoordinatorStateError(
             f"Already enrolled with coordinator '{row.coordinator_url}'; "
-            f"call clear_enrollment first before switching coordinators."
+            f"call clear_enrollment first before enrolling again."
         )
+    _refuse_identity_key_change(row, coordinator_identity_public_key_pem)
 
     row.coordinator_url = coordinator_url
     row.coordinator_tls_cert_pem = coordinator_tls_cert_pem
@@ -257,6 +260,31 @@ def start_enrollment(
     if row.enrollment_status not in {STATUS_ENROLLED, STATUS_SUSPENDED}:
         row.enrollment_status = STATUS_PENDING
     return row
+
+
+def _refuse_identity_key_change(
+    row: FederationCoordinator, new_key_pem: Optional[str]
+) -> None:
+    """A suspended site never takes a different coordinator identity key.
+
+    Resuming a suspended enrollment re-runs the wizard against the SAME
+    coordinator; a different identity key there means a different
+    coordinator (or an attacker), so it needs ``clear_enrollment`` first --
+    never a silent swap of the trust anchor.
+    """
+    if row.enrollment_status != STATUS_SUSPENDED:
+        return
+    pinned = row.coordinator_identity_public_key_pem
+    if not pinned or not new_key_pem:
+        return
+    if identity_svc.fingerprint_of_public_pem(
+        pinned
+    ) == identity_svc.fingerprint_of_public_pem(new_key_pem):
+        return
+    raise InvalidCoordinatorStateError(
+        "This site is pinned to a different coordinator identity key; "
+        "call clear_enrollment first before trusting a new coordinator."
+    )
 
 
 def verify_coordinator_identity_proof(

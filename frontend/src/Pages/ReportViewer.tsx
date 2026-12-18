@@ -172,7 +172,11 @@ const ReportViewer: React.FC = () => {
           minHeight: '600px'
         }}
       >
+        {/* 28.5: an empty sandbox -- the report holds host names, package
+            names and other text agents report; nothing in it may run script
+            on the console's origin. */}
         <iframe
+          sandbox=""
           srcDoc={htmlContent}
           style={{
             width: '100%',

@@ -64,6 +64,7 @@ import {
   NewRunDialog,
   NextDiscDialog,
 } from '../Components/AirgapCollectionsDialogs';
+import { fetchServerInfo } from '../Services/serverInfo';
 
 const AirgapCollections: React.FC = () => {
   const { t } = useTranslation();
@@ -130,7 +131,7 @@ const AirgapCollections: React.FC = () => {
   // role isn't ``collector``.
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/v1/server-info')
+    fetchServerInfo()
       .then((r) => (r.ok ? r.json() : null))
       .then((info: ServerInfo | null) => {
         if (cancelled) return;

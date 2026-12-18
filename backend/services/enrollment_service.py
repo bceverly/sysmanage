@@ -17,9 +17,34 @@ enabled).  The registration read path (:func:`validate_and_consume`) degrades to
 ``None`` -- a single-tenant / unlicensed server has no enrollment tokens.
 """
 
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple
 
 from backend.multitenancy import seam
+
+# 28.4 (Bryan, 2026-12-18): an admin-made token that names no lifetime
+# expires after this many days.  "Never" stays possible, but only when asked
+# for explicitly (``never_expires``); it is no longer what a blank field means.
+DEFAULT_TOKEN_DAYS = 30
+MAX_TOKEN_DAYS = 3650
+
+
+def token_expiry(
+    expires_in_days: Optional[int], never_expires: bool = False
+) -> Optional[datetime]:
+    """When a new admin-made token expires (naive UTC), or None for never.
+
+    ``expires_in_days`` None (or 0) means the default, DEFAULT_TOKEN_DAYS;
+    only ``never_expires`` makes a token that never expires.  Raises
+    ValueError for a negative count or one above MAX_TOKEN_DAYS (the caller
+    answers 400)."""
+    if never_expires:
+        return None
+    days = expires_in_days or DEFAULT_TOKEN_DAYS
+    if days < 0 or days > MAX_TOKEN_DAYS:
+        raise ValueError(days)
+    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=days)
+
 
 # ROADMAP 28.23, first contact without classical trust: a token carries the
 # SHA-256 of this server's ML-DSA identity key after this marker, so a new

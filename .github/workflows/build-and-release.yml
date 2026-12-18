@@ -4470,16 +4470,30 @@ jobs:
           docker run --rm --platform linux/s390x -e TESTS -v "$PWD:/w" -w /w "$TEST_IMAGE" bash -euc '
             echo "machine: $(uname -m)"
             export DEBIAN_FRONTEND=noninteractive
+            # ports.ubuntu.com under emulation drops connections now and then:
+            # retry each download instead of failing the job on the first one.
+            echo "Acquire::Retries \"5\";" > /etc/apt/apt.conf.d/80-retries
+            echo "== apt-get update"
             apt-get update -qq
             # Runtime libraries the source-built wheels link against, the
             # same list the wheel build installs, and gcc for pqnative.
-            apt-get install -y -qq --no-install-recommends python3-venv gcc libc6-dev \
+            # Its output goes to a file, shown when it fails (2026-12-18: two
+            # runs died here with nothing in the log to say why).
+            echo "== apt-get install"
+            if ! apt-get install -y -q --no-install-recommends python3-venv gcc libc6-dev \
               libffi-dev libssl-dev libyaml-dev libpq-dev libjpeg-dev zlib1g-dev \
-              libxml2-dev libxslt1-dev libxmlsec1-dev libfreetype-dev >/dev/null
+              libxml2-dev libxslt1-dev libxmlsec1-dev libfreetype-dev > /tmp/apt.log 2>&1; then
+              echo "apt-get install failed; its last lines:"
+              tail -n 40 /tmp/apt.log
+              exit 1
+            fi
+            echo "== byte order"
             python3 -c "import sys; assert sys.byteorder == \"big\", sys.byteorder; print(\"byte order:\", sys.byteorder)"
+            echo "== venv and wheels"
             python3 -m venv /tmp/v
             /tmp/v/bin/pip install -q --no-index --find-links s390x-wheels -r requirements-prod.txt
             /tmp/v/bin/pip install -q -r s390x-test-tools.txt
+            echo "== pytest"
             /tmp/v/bin/python -m pytest $TESTS -q -p no:cacheprovider -n 4
           ' 2>&1 | tee "$RUNNER_TEMP/s390x.log"
 
@@ -4907,7 +4921,14 @@ jobs:
           n=0; ok=0
           until [ "$n" -ge 5 ]; do
             rm -rf "home:${OBS_USERNAME}"
-            if osc checkout home:"${OBS_USERNAME}"/sysmanage; then ok=1; break; fi
+            osc checkout home:"${OBS_USERNAME}"/sysmanage 2>&1 | tee "$RUNNER_TEMP/osc.out"
+            if [ "${PIPESTATUS[0]}" -eq 0 ]; then ok=1; break; fi
+            # A refused login is not a network blip: every retry is another
+            # failed login, and OBS locks the account after a few (2026-12-18).
+            if grep -qiE "HTTP Error 401|Unauthorized|has been locked" "$RUNNER_TEMP/osc.out"; then
+              echo "::error::OBS refused the login (a wrong OBS_PASSWORD secret, or a locked account). Not retrying: each retry is another failed login."
+              exit 1
+            fi
             n=$((n+1)); echo "::warning::osc checkout attempt $n/5 failed; retrying in $((n*20))s"; sleep $((n*20))
           done
           [ "$ok" = 1 ] || { echo "::error::osc checkout failed after 5 attempts"; exit 1; }
@@ -5133,7 +5154,14 @@ jobs:
           # retry the commit with backoff before failing the workflow.
           n=0; ok=0
           until [ "$n" -ge 5 ]; do
-            if osc commit -m "Release version $VERSION"; then ok=1; break; fi
+            osc commit -m "Release version $VERSION" 2>&1 | tee "$RUNNER_TEMP/osc.out"
+            if [ "${PIPESTATUS[0]}" -eq 0 ]; then ok=1; break; fi
+            # A refused login is not a network blip: every retry is another
+            # failed login, and OBS locks the account after a few (2026-12-18).
+            if grep -qiE "HTTP Error 401|Unauthorized|has been locked" "$RUNNER_TEMP/osc.out"; then
+              echo "::error::OBS refused the login (a wrong OBS_PASSWORD secret, or a locked account). Not retrying: each retry is another failed login."
+              exit 1
+            fi
             n=$((n+1)); echo "::warning::osc commit attempt $n/5 failed; retrying in $((n*20))s"; sleep $((n*20))
           done
           [ "$ok" = 1 ] || { echo "::error::osc commit failed after 5 attempts"; exit 1; }

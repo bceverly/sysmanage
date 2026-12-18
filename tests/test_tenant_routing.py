@@ -115,6 +115,15 @@ async def test_get_current_tenant_none_when_claim_absent(db_session, monkeypatch
 # ----- /api/auth/switch-account + /api/auth/accounts ----------------------
 
 
+@pytest.fixture(autouse=True)
+def _sessions_are_live(monkeypatch):
+    """These tests are about grants, not session liveness (28.5): their
+    tokens name users by id, which the liveness check does not resolve."""
+    monkeypatch.setattr(
+        "backend.auth.session_state.session_is_live", lambda payload: True
+    )
+
+
 def _auth_client():
     app = FastAPI()
     app.include_router(auth.router, prefix="/api")

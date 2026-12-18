@@ -75,7 +75,7 @@ vault:
   token: INSERT_YOUR_VAULT_TOKEN_HERE
   mount_path: secret
   timeout: 30
-  verify_ssl: false
+  verify_ssl: true
   dev_mode: false
   server:
     enabled: true

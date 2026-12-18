@@ -90,7 +90,10 @@ def resync_host(
     """Step one host's clock now."""
     _require_role(current_user)
     host = _host_or_404(db, host_id)
-    rows, skipped = clock_resync.request(db, [host], current_user.userid)
+    # Flushed, not committed: ``release`` commits the row with its command,
+    # so a request the four-eyes rate hold stops at the enqueue has written
+    # nothing (Bryan's decision 24, 2026-12-18).
+    rows, skipped = clock_resync.request(db, [host], current_user.userid, commit=False)
     if skipped:
         raise HTTPException(status_code=409, detail={"code": "already_running"})
     clock_resync.release(db)

@@ -22,6 +22,8 @@ export interface GenerateTokenSpec {
   tenant_id?: string | null;
   label: string;
   expires_in_days?: number | null;
+  /** 28.4: no lifetime means 30 days; "never" must be asked for. */
+  never_expires?: boolean;
   max_uses?: number | null;
 }
 

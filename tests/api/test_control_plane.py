@@ -43,7 +43,9 @@ def _engine_client(db_session, engine_mod):
 
     app.dependency_overrides[get_registry_db] = _override_registry_db
     client = TestClient(app)
-    client.headers.update({"Authorization": f"Bearer {sign_jwt('admin')}"})
+    client.headers.update(
+        {"Authorization": f"Bearer {sign_jwt('admin@sysmanage.org')}"}
+    )
     return client
 
 
@@ -56,7 +58,9 @@ def _stub_client():
     app = FastAPI()
     app.include_router(control_plane.router, prefix="/api/v1")
     client = TestClient(app)
-    client.headers.update({"Authorization": f"Bearer {sign_jwt('admin')}"})
+    client.headers.update(
+        {"Authorization": f"Bearer {sign_jwt('admin@sysmanage.org')}"}
+    )
     return client
 
 

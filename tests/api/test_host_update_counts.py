@@ -456,8 +456,10 @@ class TestHostRegisterTenantRouting:
 
         # A valid token resolves to a tenant (the licensed engine's job).
         # S4 (Phase 18.1): resolution is a placement dict, not a bare tenant id.
+        # Registration resolves through host_registration.checked_enrollment
+        # (behind the failed-credential limit, 28.4), so patch it there.
         monkeypatch.setattr(
-            "backend.api.host._resolve_enrollment_tenant",
+            "backend.api.host_registration._resolve_enrollment_tenant",
             lambda token: (
                 {"tenant_id": "tenant-abc", "site_id": None, "access_group_id": None}
                 if token

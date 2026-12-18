@@ -35,6 +35,7 @@ from backend.api.message_handlers_results import (
 )
 from backend.i18n import _
 from backend.persistence.models import Host, MessageQueue
+from backend.services import command_policy_refusals
 
 # Re-export core handlers for backwards compatibility
 from backend.utils.verbosity_logger import sanitize_log
@@ -124,6 +125,9 @@ async def handle_command_result(db, connection, message_data: dict):  # NOSONAR
     if _answers_another_hosts_command(db, connection, command_id):
         return {"message_type": "error", "error_type": "command_not_found", "data": {}}
     _close_out_command(db, connection, command_id)
+    # Refused by the host's own command policy (28.3): recorded as such; the
+    # command's own handling below still sees the agent's refusal.
+    command_policy_refusals.record_if_refused(db, connection, message_data)
     if command_id and route_to_proplus(
         command_id, message_data, db, getattr(connection, "host_id", None)
     ):

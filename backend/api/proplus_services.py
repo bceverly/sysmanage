@@ -44,8 +44,11 @@ signature accepts it, and logs the ones that do not.
 
 from dataclasses import dataclass
 from types import ModuleType
+from typing import Optional
 
+from backend.services import fleet_rate_hold as _fleet_hold
 from backend.services import host_facts as _host_facts
+from backend.services import script_run_approvals as _script_approvals
 
 # Bump on a REMOVAL or a shape change, never on an addition.
 SERVICES_VERSION = 1
@@ -73,7 +76,30 @@ class ProPlusServices:
     # off for every host that has not upgraded yet.
     host_facts: ModuleType
 
+    # ROADMAP 28.5, four-eyes for fleet-wide power.  An engine route about to
+    # send something to many hosts calls ``fleet_hold.hold_whole_request(
+    # hosts)`` BEFORE it commits anything: when the tenant's four-eyes setting
+    # would hold a request aimed at that many hosts, it raises (a
+    # BaseException, so a broad ``except Exception`` does not swallow it), the
+    # request is stored for a second approver, and approving it replays the
+    # same request as the approver.  An engine built before this member
+    # existed simply does not hold (optional: getattr with a default).
+    fleet_hold: Optional[ModuleType] = None
+
+    # ROADMAP 28.5 (Bryan, 2026-12-18).  The automation engine's script-run
+    # approvals, kept in the database (``script_run_approval``) rather than
+    # in each worker's memory: every worker sees the same approvals, they
+    # survive a restart, and ``decide`` locks the row so two approvers
+    # cannot both decide one.  An engine built before this member existed
+    # keeps them in memory (optional: getattr with a default).
+    script_approvals: Optional[ModuleType] = None
+
 
 def build_services() -> ProPlusServices:
     """The bundle handed to every engine that accepts one."""
-    return ProPlusServices(version=SERVICES_VERSION, host_facts=_host_facts)
+    return ProPlusServices(
+        version=SERVICES_VERSION,
+        host_facts=_host_facts,
+        fleet_hold=_fleet_hold,
+        script_approvals=_script_approvals,
+    )

@@ -29,6 +29,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db, request_sessionmaker
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
+from backend.utils.output_safety import csv_cell, pdf_text
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -372,7 +373,9 @@ def _stream_audit_csv(entries):
         buf.seek(0)
         buf.truncate()
         for entry in entries:
-            writer.writerow(_audit_log_row(entry))
+            # 28.5: user names from failed logins and host names from agents
+            # land here; a cell starting with = + - @ must not run as a formula.
+            writer.writerow([csv_cell(cell) for cell in _audit_log_row(entry)])
             yield buf.getvalue()
             buf.seek(0)
             buf.truncate()
@@ -461,7 +464,9 @@ def _stream_audit_pdf(entries):
         # Wrap each cell in a Paragraph so long descriptions wrap to
         # multiple lines instead of overflowing the column.
         row = [
-            Paragraph(str(getter(entry)), cell_style) for _, getter, _ in _PDF_COLUMNS
+            # 28.5: Paragraph parses markup; audit text is never markup.
+            Paragraph(pdf_text(getter(entry)), cell_style)
+            for _, getter, _ in _PDF_COLUMNS
         ]
         table_data.append(row)
 

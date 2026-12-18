@@ -37,6 +37,10 @@ SETTING = "fleet_four_eyes"
 HOSTS_SETTING = "fleet_four_eyes_hosts"
 DEFAULT_HOSTS = 10
 MAX_HOSTS = 100000
+# The rate-based hold's sliding window, in minutes (28.5, 2026-12-18).
+WINDOW_SETTING = "fleet_four_eyes_window"
+DEFAULT_WINDOW = 10
+MAX_WINDOW = 1440
 
 # Request kinds (at most 16 characters: the column's width).
 FLEET_COMMAND = "fleet_command"
@@ -95,13 +99,31 @@ def threshold() -> int:
     return DEFAULT_HOSTS if value is None else clamp_hosts(value)
 
 
+def clamp_window(value) -> int:
+    """A window within 1..MAX_WINDOW minutes, else the default."""
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return DEFAULT_WINDOW
+    return max(1, min(MAX_WINDOW, number))
+
+
+def window_minutes() -> int:
+    """The rate-based hold's window: commands a person or API key sends to
+    single hosts count toward the threshold for this many minutes."""
+    value = _get(WINDOW_SETTING)
+    return DEFAULT_WINDOW if value is None else clamp_window(value)
+
+
 def settings() -> Dict[str, Any]:
-    return {"enabled": enabled(), "hosts": threshold()}
+    return {"enabled": enabled(), "hosts": threshold(), "window": window_minutes()}
 
 
-def set_settings(on: bool, hosts: int) -> None:
+def set_settings(on: bool, hosts: int, window: Optional[int] = None) -> None:
     _set(SETTING, bool(on))
     _set(HOSTS_SETTING, clamp_hosts(hosts))
+    if window is not None:
+        _set(WINDOW_SETTING, clamp_window(window))
 
 
 def host_count(host_ids: Iterable) -> int:
@@ -118,6 +140,23 @@ def needs_approval(eng, hosts: int) -> bool:
     if hasattr(eng, "fleet_needs_approval"):
         return eng.fleet_needs_approval(on, hosts, limit) is True
     return on and hosts > limit
+
+
+def would_hold(host_ids: Iterable) -> bool:
+    """Would a request aimed at these hosts be held now?  For a route that
+    must settle something with the requester first (a confirmation the
+    approver could not give) before the request is stored."""
+    if _APPROVING.get():
+        return False
+    # A request four-eyes judged as a whole is not also counted host by
+    # host by the rate-based hold (services/fleet_rate_hold).
+    from backend.services import (  # pylint: disable=import-outside-toplevel
+        fleet_rate_hold,
+    )
+
+    fleet_rate_hold.mark_judged()
+    eng = four_eyes.engine()
+    return eng is not None and needs_approval(eng, host_count(host_ids))
 
 
 def _audit(db: Session, user, description: str, details: Dict[str, Any]) -> None:
@@ -146,14 +185,10 @@ def hold(  # pylint: disable=too-many-arguments
     """Hold this fleet-wide request for a second approver, or None to go
     ahead now.  ``request`` is what approving it will perform, exactly (it
     must name its hosts); ``name`` is a short description for the card."""
-    if _APPROVING.get():
-        return None
-    eng = four_eyes.engine()
-    if eng is None:
+    host_ids = list(host_ids)
+    if not would_hold(host_ids):
         return None
     hosts = host_count(host_ids)
-    if not needs_approval(eng, hosts):
-        return None
     payload = {"name": name, "hosts": hosts, "request": request}
     row = four_eyes.store_request(db, current_user, None, kind=kind, payload=payload)
     _audit(
@@ -202,17 +237,31 @@ def _performer(kind: str, perform: Callable[..., Dict[str, Any]]):
     return run
 
 
+def _closer(closed: Callable[[Dict[str, Any]], None]):
+    def run(request) -> None:
+        try:
+            closed(json.loads(request.body)["request"])
+        except Exception:  # pylint: disable=broad-exception-caught
+            # Never fails the decision; the hook logs what it could not do.
+            pass
+
+    return run
+
+
 def register(
     kind: str,
     *,
     role: str,
     denied: Callable[[], str],
     perform: Callable[..., Dict[str, Any]],
+    closed: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> None:
     """A fleet-wide action as a four-eyes kind: ``role`` is the role the
     action itself needs (the approver must hold it too), ``denied`` its
     refusal text, ``perform(db, user, request)`` the action, run with the
-    stored request when approved."""
+    stored request when approved, and ``closed(request)`` -- with the
+    stored request -- once it is carried out, rejected, withdrawn or
+    expired (to remove what it kept outside the database)."""
     FLEET_KINDS.add(kind)
     four_eyes.register(
         kind,
@@ -235,5 +284,6 @@ def register(
             },
             rejected="Fleet-wide command request rejected",
             withdrawn="Fleet-wide command request withdrawn",
+            closed=_closer(closed) if closed is not None else None,
         ),
     )

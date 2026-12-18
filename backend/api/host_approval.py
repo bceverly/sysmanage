@@ -22,10 +22,12 @@ from backend.persistence import db, models
 from backend.persistence.models import HostChild
 from backend.persistence.partitions import get_request_engine
 from backend.persistence.tenant_context import get_active_tenant
+from backend.security import agent_reenroll
 from backend.security.certificate_manager import certificate_manager
 from backend.security.roles import SecurityRoles
-from backend.services import os_family
+from backend.services import fleet_rate_hold, os_family
 from backend.services.audit_service import ActionType, AuditService, EntityType
+from backend.websocket import inbound_identity
 from backend.websocket.messages import (
     create_command_message,
     create_host_approved_message,
@@ -114,13 +116,7 @@ def _child_by_child_name(session, host, host_short_name):
         .first()
     )
     if matching_child:
-        # Update the hostname field while we're at it
-        matching_child.hostname = host.fqdn
-        logger.info(
-            "Matched by child_name '%s', updated hostname to '%s'",
-            host_short_name,
-            host.fqdn,
-        )
+        logger.info("Matched by child_name '%s'", host_short_name)
     return matching_child
 
 
@@ -144,6 +140,38 @@ def _find_matching_child(session, host):
     )
 
 
+def _link_refusal(session, host, child):
+    """Why ``host`` may not be linked as ``child`` (28.5), or None.
+
+    The child row's name is the parent's report, so a parent could name any
+    host waiting for approval: it is linked only when it is free (not the
+    parent itself, nobody else's child) and no other parent names it too."""
+    if inbound_identity.same_host(child.parent_host_id, host.id):
+        return "a parent cannot be linked as its own child"
+    if host.parent_host_id is not None and not inbound_identity.same_host(
+        host.parent_host_id, child.parent_host_id
+    ):
+        return "the host is already another host's child"
+    named = HostChild.hostname == child.hostname
+    if child.hostname is None:
+        named = (HostChild.hostname.is_(None)) & (
+            HostChild.child_name == child.child_name
+        )
+    rival = (
+        session.query(HostChild.id)
+        .filter(
+            named,
+            HostChild.child_host_id.is_(None),
+            HostChild.status.in_(["running", "creating"]),
+            HostChild.parent_host_id != child.parent_host_id,
+        )
+        .first()
+    )
+    if rival is not None:
+        return "more than one parent names this host"
+    return None
+
+
 def _link_child_host(session, host) -> None:
     """Link the approved host to a matching HostChild record, if any."""
     try:
@@ -152,6 +180,18 @@ def _link_child_host(session, host) -> None:
         matching_child = _find_matching_child(session, host)
         if not matching_child:
             return
+        why = _link_refusal(session, host, matching_child)
+        if why is not None:
+            inbound_identity.refuse(
+                why + "; not linked",
+                "host_approval",
+                matching_child.parent_host_id,
+                f"child={matching_child.id} host={host.id}",
+            )
+            return
+        if matching_child.hostname is None:
+            # Matched by child_name: the child takes the host's name.
+            matching_child.hostname = host.fqdn
         # Link the child host to the approved host
         matching_child.child_host_id = host.id
         matching_child.installed_at = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -272,6 +312,65 @@ def _queue_approval_notice(session, host) -> None:
         )
 
 
+def approve_pending(session, host, current_user) -> None:
+    """Approve one pending host (committed here): its client certificate,
+    default mirrors, child-host link, default repositories and package
+    managers, the audit entry and the agent's notice.  The per-host route
+    and the hosts grid's bulk approve (28.5) both come here."""
+    host_id = str(host.id)
+    # Generate client certificate for the approved host
+    cert_pem, _unused = certificate_manager.generate_client_certificate(
+        host.fqdn, host.id
+    )
+
+    # Store certificate information in host record
+    host.client_certificate = cert_pem.decode("utf-8")
+    host.certificate_issued_at = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    # Extract serial number for tracking
+
+    cert = x509.load_pem_x509_certificate(cert_pem)
+    host.certificate_serial = str(cert.serial_number)
+
+    # Update approval status
+    host.approval_status = "approved"
+    host.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
+    session.commit()
+
+    # Phase 10.4.4 -- auto-apply default mirror assignments for the
+    # newly-approved host.  Best-effort; any failure is logged and
+    # swallowed so approval itself never breaks because of a
+    # mirror engine quirk.
+    _apply_default_mirrors(host)
+
+    # Check if this host was created as a child host and link them
+    _link_child_host(session, host)
+
+    # Apply default repositories for this host's operating system
+    _apply_default_repositories(session, host)
+
+    # Apply enabled package managers for this host's operating system
+    _queue_enabled_package_managers(session, host)
+
+    # Audit log host approval
+    # Says WHAT happened: as a generic "Updated host" an approval could not
+    # be told from any other edit when reading the audit log (2026-11-05).
+    AuditService.log(
+        db=session,
+        action_type=ActionType.UPDATE,
+        entity_type=EntityType.HOST,
+        description=_("Approved host '{name}'").format(name=host.fqdn),
+        user_id=current_user.id,
+        username=current_user.userid,
+        entity_id=host_id,
+        entity_name=host.fqdn,
+        details={"approval_status": "approved"},
+    )
+
+    # Send host approval notification to the agent via WebSocket
+    _queue_approval_notice(session, host)
+
+
 @router.put("/host/{host_id}/approve", dependencies=[Depends(JWTBearer())])
 def approve_host(
     host_id: str, current_user=Depends(require_authenticated_user)
@@ -310,57 +409,12 @@ def approve_host(
                 status_code=400, detail=_("Host is not in pending status")
             )
 
-        # Generate client certificate for the approved host
-        cert_pem, _unused = certificate_manager.generate_client_certificate(
-            host.fqdn, host.id
-        )
-
-        # Store certificate information in host record
-        host.client_certificate = cert_pem.decode("utf-8")
-        host.certificate_issued_at = datetime.now(timezone.utc).replace(tzinfo=None)
-
-        # Extract serial number for tracking
-
-        cert = x509.load_pem_x509_certificate(cert_pem)
-        host.certificate_serial = str(cert.serial_number)
-
-        # Update approval status
-        host.approval_status = "approved"
-        host.last_access = datetime.now(timezone.utc).replace(tzinfo=None)
-        session.commit()
-
-        # Phase 10.4.4 -- auto-apply default mirror assignments for the
-        # newly-approved host.  Best-effort; any failure is logged and
-        # swallowed so approval itself never breaks because of a
-        # mirror engine quirk.
-        _apply_default_mirrors(host)
-
-        # Check if this host was created as a child host and link them
-        _link_child_host(session, host)
-
-        # Apply default repositories for this host's operating system
-        _apply_default_repositories(session, host)
-
-        # Apply enabled package managers for this host's operating system
-        _queue_enabled_package_managers(session, host)
-
-        # Audit log host approval
-        # Says WHAT happened: as a generic "Updated host" an approval could not
-        # be told from any other edit when reading the audit log (2026-11-05).
-        AuditService.log(
-            db=session,
-            action_type=ActionType.UPDATE,
-            entity_type=EntityType.HOST,
-            description=_("Approved host '{name}'").format(name=host.fqdn),
-            user_id=current_user.id,
-            username=current_user.userid,
-            entity_id=host_id,
-            entity_name=host.fqdn,
-            details={"approval_status": "approved"},
-        )
-
-        # Send host approval notification to the agent via WebSocket
-        _queue_approval_notice(session, host)
+        # Approving commits first and then sends the host its default
+        # repositories, package managers and mirrors: the four-eyes rate
+        # hold is checked before anything is committed, so a held approval
+        # has written nothing (Bryan's decision 24, 2026-12-18).
+        fleet_rate_hold.hold_before_commit(session, [host.id])
+        approve_pending(session, host, current_user)
 
         ret_host = models.Host(
             id=host.id,
@@ -445,15 +499,18 @@ def reject_host(
 
 @router.post("/host/{host_id}/reenroll", dependencies=[Depends(JWTBearer())])
 def reenroll_host(host_id: str, current_user=Depends(require_authenticated_user)):
-    """Re-enroll a host whose agent lost its credential (Phase 22.0).
+    """Re-enroll a host whose agent lost its credential (Phase 22.0, 28.4).
 
     A reinstalled agent has no token, and a host that has one refuses every
-    session that cannot present it -- there was no way back.  This clears
-    the host's credential and puts it back to pending: the next agent to
-    claim the host gets a new token on first use (agent_identity), and an
-    administrator approves it again before anything it sends is accepted --
-    clearing the credential alone would let whoever claimed the host first
-    take over an approved one.
+    session that cannot present it.  This issues a one-time code
+    (agent_reenroll, valid 24 hours, shown once): the agent that registers
+    under the host's name with that code (``security.reenroll_code`` in its
+    configuration) gets a new token and the old one stops working.
+
+    Bryan's decision (2026-12-18): the code is required.  This used to clear
+    the credential and hand the host's id to whichever agent registered its
+    name first; now a registration without the code gets nothing of this
+    host (no id, no token) and nothing about it changes.
     """
     if not current_user.has_role(SecurityRoles.APPROVE_HOST_REGISTRATION):
         raise HTTPException(
@@ -469,10 +526,7 @@ def reenroll_host(host_id: str, current_user=Depends(require_authenticated_user)
         host = session.query(models.Host).filter(models.Host.id == host_id).first()
         if not host:
             raise HTTPException(status_code=404, detail=error_host_not_found())
-        host.host_token = None
-        host.requires_host_token = False
-        host.registration_nonce_hash = None
-        host.approval_status = "pending"
+        code, expires = agent_reenroll.issue(host, current_user.userid)
         session.commit()
         AuditService.log(
             db=session,
@@ -485,9 +539,14 @@ def reenroll_host(host_id: str, current_user=Depends(require_authenticated_user)
             username=current_user.userid,
             entity_id=host_id,
             entity_name=host.fqdn,
-            details={"approval_status": "pending"},
+            details={"reenroll_code_expires_at": expires.isoformat()},
         )
-        return {"result": True, "approval_status": host.approval_status}
+        return {
+            "result": True,
+            "approval_status": host.approval_status,
+            "reenroll_code": code,
+            "expires_at": expires.replace(tzinfo=timezone.utc).isoformat(),
+        }
 
 
 @router.post("/host/{host_id}/request-os-update", dependencies=[Depends(JWTBearer())])

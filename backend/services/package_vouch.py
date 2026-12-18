@@ -1,0 +1,249 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+"""The SHA-256 of a package an agent is about to install as root, read from
+the package's publisher by the server itself (ROADMAP 28.3, Bryan's decision
+2026-12-18).
+
+An agent that reaches root through sudo / doas no longer installs a package
+FILE with the package tool: code running as its account could have put a
+package of its own making where the file was.  The root helper installs it
+(op ``package_install``) only with a ``package_hashes`` command this server
+signed for the host, holding the file's SHA-256.  This module finds that
+hash -- never from the agent, always from the publisher, for the NEWEST
+release only (so an old, vulnerable package is never vouched for):
+
+* ``restate`` (Equip): the latest restate GitHub release's ``SHA256SUMS``;
+* ``agent`` (self-upgrade): the agent repository's ``latest.txt`` for the
+  channel, then ``packages/<version>/<asset>.sha256``;
+* an air-gapped server (the ``repository`` role) reaches neither: it vouches
+  for what its own tools repository kept after checking an imported bundle
+  against the bundle's signed manifest.
+
+Answers are cached for a few minutes: one Equip of a fleet asks once.
+"""
+
+from __future__ import annotations
+
+import posixpath
+import re
+import threading
+import time
+import uuid
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+
+import httpx
+
+RESTATE_RELEASES = "https://github.com/bceverly/restate/releases"
+AGENT_REPOSITORY = "https://repo.sysmanage.org/agent"
+KIND_RESTATE = "restate"
+KIND_AGENT = "agent"
+MAX_NAMES = 4
+COMMAND_TYPE = "package_hashes"
+CACHE_SECONDS = 300
+SUMS_LIMIT = 1 << 20
+SMALL_LIMIT = 4096
+
+_HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+_VERSION = re.compile(r"[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
+_TAG = re.compile(r"v?[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
+_CHANNEL = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
+# A restate release file: what the helper accepts as a name (no path).
+_RESTATE_NAME = re.compile(r"restate[A-Za-z0-9._+~-]{1,200}\Z")
+# An agent asset under its channel: an optional release and processor folder
+# (OpenBSD's ``8.0/arm64/``), then the file.
+_AGENT_ASSET = re.compile(
+    r"(?:[0-9]{1,2}\.[0-9]{1,2}/)?(?:[a-z0-9_]{1,16}/)?sysmanage-agent-[A-Za-z0-9._+~-]{1,150}\Z"
+)
+
+_cache: Dict[str, Tuple[float, Any]] = {}
+_cache_lock = threading.Lock()
+
+
+class VouchRefused(Exception):
+    """No hash for this request; ``status`` is the HTTP answer, ``code`` a
+    short machine-readable reason the agent shows its operator."""
+
+    def __init__(self, status: int, code: str):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+
+
+def _get(url: str, limit: int) -> Tuple[str, bytes]:
+    """``(final URL, body)`` of an https GET, at most ``limit`` bytes."""
+    if not url.startswith("https://"):
+        raise ValueError(f"not https: {url}")
+    data = bytearray()
+    with httpx.stream(
+        "GET", url, headers={"User-Agent": "sysmanage-server"}, timeout=30,
+        follow_redirects=True,
+    ) as response:  # fmt: skip
+        response.raise_for_status()
+        for chunk in response.iter_bytes():
+            data += chunk
+            if len(data) > limit:
+                raise ValueError(f"{url}: larger than {limit} bytes")
+        return str(response.url), bytes(data)
+
+
+def _cached(key: str, load: Callable[[], Any]) -> Any:
+    now = time.monotonic()
+    with _cache_lock:
+        hit = _cache.get(key)
+        if hit and now - hit[0] < CACHE_SECONDS:
+            return hit[1]
+    value = load()
+    with _cache_lock:
+        _cache[key] = (now, value)
+    return value
+
+
+def parse_sums(text: str) -> Dict[str, str]:
+    """``{file name: sha256}`` of a ``sha256sum`` listing (``./`` and the
+    binary marker ``*`` dropped); lines that are not one are skipped."""
+    found = {}
+    for line in text.splitlines():
+        words = line.split()
+        if len(words) != 2 or not _HEX64.fullmatch(words[0].lower()):
+            continue
+        name = words[1].lstrip("*")
+        name = name[2:] if name.startswith("./") else name
+        if "/" not in name:
+            found[name] = words[0].lower()
+    return found
+
+
+def restate_latest(get=_get) -> Tuple[str, Dict[str, str]]:
+    """``(version, {file name: sha256})`` of restate's latest release."""
+
+    def load():
+        final, _body = get(f"{RESTATE_RELEASES}/latest", SMALL_LIMIT * 256)
+        tag = final.rstrip("/").rsplit("/", 1)[-1]
+        if "/releases/tag/" not in final or not _TAG.fullmatch(tag):
+            raise ValueError(f"no release tag in {final}")
+        _url, sums = get(f"{RESTATE_RELEASES}/download/{tag}/SHA256SUMS", SUMS_LIMIT)
+        return tag.lstrip("v"), parse_sums(sums.decode("utf-8", "replace"))
+
+    return _cached("restate", load)
+
+
+def agent_latest(
+    channel: str, assets: Sequence[str], get=_get
+) -> Tuple[str, Dict[str, str]]:
+    """``(version, {file name: sha256})`` of the agent channel's latest
+    release, for ``assets`` (keyed by the file's own name)."""
+
+    def version():
+        _url, text = get(f"{AGENT_REPOSITORY}/{channel}/latest.txt", 64)
+        value = text.decode("ascii", "replace").strip()
+        if not _VERSION.fullmatch(value):
+            raise ValueError("unreadable latest.txt")
+        return value
+
+    current = _cached(f"agent:{channel}", version)
+    sums = {}
+    for asset in assets:
+
+        def digest(asset=asset):
+            url = f"{AGENT_REPOSITORY}/{channel}/packages/{current}/{asset}.sha256"
+            words = get(url, SMALL_LIMIT)[1].decode("ascii", "replace").split()
+            if not words or not _HEX64.fullmatch(words[0].lower()):
+                raise ValueError(f"no checksum for {asset}")
+            return words[0].lower()
+
+        sums[posixpath.basename(asset)] = _cached(
+            f"agent:{channel}:{current}:{asset}", digest
+        )
+    return current, sums
+
+
+def _checked(kind: str, names: Sequence[str], channel: Optional[str]) -> List[str]:
+    if not names or len(names) > MAX_NAMES or len(set(names)) != len(names):
+        raise VouchRefused(422, "bad_names")
+    if kind == KIND_RESTATE:
+        if channel is not None or not all(_RESTATE_NAME.fullmatch(n) for n in names):
+            raise VouchRefused(422, "bad_names")
+    elif kind == KIND_AGENT:
+        if not channel or not _CHANNEL.fullmatch(channel):
+            raise VouchRefused(422, "bad_channel")
+        if not all(_AGENT_ASSET.fullmatch(n) and ".." not in n for n in names):
+            raise VouchRefused(422, "bad_names")
+    else:
+        raise VouchRefused(422, "bad_kind")
+    return list(names)
+
+
+def hashes(kind: str, names: Sequence[str], channel: Optional[str] = None,
+           get=None) -> Tuple[str, Dict[str, str]]:  # fmt: skip
+    """``(version, {file name: sha256})`` for these published files of the
+    newest release; ``VouchRefused`` when the publisher does not list one."""
+    names = _checked(kind, names, channel)
+    if _air_gapped():
+        return airgap_hashes(names)
+    get = get or _get
+    try:
+        if kind == KIND_RESTATE:
+            version, listed = restate_latest(get)
+            sums = {name: listed[name] for name in names if name in listed}
+        else:
+            version, sums = agent_latest(str(channel), names, get)
+    except (httpx.HTTPError, ValueError, OSError) as error:
+        status = getattr(getattr(error, "response", None), "status_code", None)
+        if status == 404:
+            raise VouchRefused(404, "not_published") from error
+        raise VouchRefused(502, "publisher_unreachable") from error
+    if len(sums) != len(names):
+        raise VouchRefused(404, "not_in_latest_release")
+    return version, sums
+
+
+def _air_gapped() -> bool:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.config import config  # noqa: PLC0415
+
+    return config.is_repository()
+
+
+def airgap_hashes(
+    names: Sequence[str], repo_root: Optional[str] = None
+) -> Tuple[str, Dict[str, str]]:
+    """An air-gapped server reaches no publisher: the SHA-256 comes from its
+    own tools repository, which kept only files matching an imported bundle's
+    signed manifest (airgap_tools.verified_sums; Bryan, 2026-12-18).  The
+    repository holds the last import's files only, so no older one."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import airgap_paths, airgap_tools  # noqa: PLC0415
+
+    listed = airgap_tools.verified_sums(repo_root or airgap_paths.repo_root())
+    sums = {}
+    for name in names:
+        base = posixpath.basename(name)
+        if _HEX64.fullmatch(listed.get(base, "")):
+            sums[base] = listed[base]
+    if len(sums) != len(names):
+        raise VouchRefused(404, "not_in_airgap_repository")
+    return "airgap", sums
+
+
+def envelope(kind: str, version: str, sums: Dict[str, str]) -> Dict[str, Any]:
+    """The command the helper checks (signed by the caller)."""
+    return {
+        "message_type": "command",
+        "message_id": str(uuid.uuid4()),
+        "data": {
+            "command_type": COMMAND_TYPE,
+            "parameters": {
+                "kind": kind,
+                "version": version,
+                "package_sha256": dict(sums),
+            },
+        },
+    }
+
+
+def clear_cache() -> None:
+    """Forget every answer (tests)."""
+    with _cache_lock:
+        _cache.clear()

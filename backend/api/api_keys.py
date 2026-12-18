@@ -19,14 +19,20 @@ into self-replication or lock out its owner.  Reads are allowed under either
 auth type.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import sessionmaker
 
-from backend.auth.api_key import API_KEY_PREFIX, generate_api_key, looks_like_api_key
+from backend.auth.api_key import (
+    API_KEY_PREFIX,
+    MAX_LIFETIME_DAYS,
+    generate_api_key,
+    looks_like_api_key,
+    normalize_scopes,
+)
 from backend.auth.auth_bearer import JWTBearer, get_current_tenant, get_current_user
 from backend.i18n import _
 from backend.persistence import db, models
@@ -38,8 +44,11 @@ class ApiKeyCreate(BaseModel):
     """Request body for minting a new API key."""
 
     name: str = Field(..., min_length=1, max_length=120)
+    # At most a year away; none means exactly a year (``key_expiry``).
     expires_at: Optional[datetime] = None
-    scopes: Optional[str] = None
+    # "read": GET/HEAD/OPTIONS only.  Empty / "full": everything the owner
+    # may do.  Anything else is refused (it used to be stored and ignored).
+    scopes: Optional[str] = Field(default=None, max_length=200)
 
 
 class ApiKeyOut(BaseModel):
@@ -56,6 +65,9 @@ class ApiKeyOut(BaseModel):
     last_used_at: Optional[str] = None
     expires_at: Optional[str] = None
     revoked_at: Optional[str] = None
+    # True when the expiry was given by the upgrade that capped keys at a
+    # year, not chosen by the owner (the API keys page says so).
+    expiry_backfilled: bool = False
 
 
 class ApiKeyCreated(ApiKeyOut):
@@ -82,6 +94,39 @@ def forbid_api_key_auth(request: Request) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail=_("API keys cannot be managed with API-key authentication."),
         )
+
+
+def _naive_utc(moment: datetime) -> datetime:
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(timezone.utc)
+    return moment.replace(tzinfo=None)
+
+
+# Slack for the browser's clock and the time the request takes, so a key
+# asked for "a year from now" is not refused for a few seconds' difference.
+_LIFETIME_SLACK = timedelta(days=1)
+
+
+def key_expiry(requested: Optional[datetime], now: Optional[datetime] = None):
+    """The expiry to store for a new key (naive UTC): ``requested``, or a
+    year from now when none was given.  422 for one in the past or more than
+    a year away (ROADMAP 28.5)."""
+    current = _naive_utc(now or datetime.now(timezone.utc))
+    longest = current + timedelta(days=MAX_LIFETIME_DAYS)
+    if requested is None:
+        return longest
+    expires = _naive_utc(requested)
+    if expires <= current:
+        raise HTTPException(
+            status_code=422,
+            detail=_("An API key's expiry must be in the future."),
+        )
+    if expires > longest + _LIFETIME_SLACK:
+        raise HTTPException(
+            status_code=422,
+            detail=_("An API key can live at most one year. Choose an earlier expiry."),
+        )
+    return min(expires, longest)
 
 
 def _session():
@@ -126,6 +171,14 @@ def create_api_key(
     is stored, so it can never be retrieved again.  In multi-tenant mode the key
     is pinned to the caller's active tenant.
     """
+    try:
+        scopes = normalize_scopes(payload.scopes)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=_("Unknown API key scope: %s. Use read or full.") % str(error),
+        ) from error
+    expires_at = key_expiry(payload.expires_at)
     full_key, key_hash, key_prefix = generate_api_key()
     with _session() as session:
         user = _resolve_user(session, current_user)
@@ -134,9 +187,9 @@ def create_api_key(
             name=payload.name.strip(),
             key_prefix=key_prefix,
             key_hash=key_hash,
-            scopes=payload.scopes,
+            scopes=scopes,
             tenant_id=tenant_id,
-            expires_at=payload.expires_at,
+            expires_at=expires_at,
         )
         session.add(api_key)
         session.commit()

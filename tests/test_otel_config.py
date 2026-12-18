@@ -239,3 +239,33 @@ class TestOtlpExporterIsIndependentlyOptional:
         from backend.telemetry import otel_config
 
         assert otel_config.OTLP_AVAILABLE is True
+
+
+class TestOtlpTransport:
+    """28.4: the OTLP exporters never use unverified TLS.  https verifies;
+    http is the operator's own plaintext choice; a bare host:port is
+    plaintext only on loopback (the old ``insecure=True`` sent it in the
+    clear to any host)."""
+
+    def test_scheme_and_loopback_decide(self):
+        from backend.telemetry.otel_config import otlp_plaintext
+
+        assert otlp_plaintext("https://collector.example.com:4317") is False
+        assert otlp_plaintext("http://collector.example.com:4317") is True
+        assert otlp_plaintext("localhost:4317") is True
+        assert otlp_plaintext("127.0.0.1:4317") is True
+        assert otlp_plaintext("[::1]:4317") is True
+        assert otlp_plaintext("collector.example.com:4317") is False
+        assert otlp_plaintext("10.1.2.3:4317") is False
+
+    @patch("backend.telemetry.otel_config.OTLP_AVAILABLE", True)
+    @patch("backend.telemetry.otel_config.trace", MagicMock())
+    @patch("backend.telemetry.otel_config.BatchSpanProcessor", MagicMock())
+    @patch("backend.telemetry.otel_config.TracerProvider", MagicMock())
+    def test_https_collector_gets_verified_tls(self):
+        from backend.telemetry import otel_config
+
+        exporter = MagicMock()
+        with patch.object(otel_config, "OTLPSpanExporter", exporter, create=True):
+            otel_config.setup_tracing(MagicMock(), "https://collector.example.com:4317")
+        assert exporter.call_args.kwargs["insecure"] is False

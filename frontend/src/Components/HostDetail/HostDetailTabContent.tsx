@@ -47,6 +47,7 @@ import { GridColumnVisibilityModel } from "@mui/x-data-grid";
 import { PluginHostDetailTab } from "../../plugins/types";
 import { familyOf, repoDialogOsName, supportsThirdPartyRepos } from '../../utils/osFamily';
 import { useHostAbility } from '../../hooks/useHostAbility';
+import { usePluginHostActions } from './useRebootGate';
 import { ServerEligibility, eligibilityReasonText } from '../../utils/hostAbility';
 
 interface HostTag {
@@ -237,6 +238,8 @@ interface HostDetailTabContentProps {
   virtualizationLoading: boolean;
   virtualizationStatus: VirtualizationStatus | null;
   visiblePluginTabs: PluginHostDetailTab[];
+  // The header's Reboot, offered again by plugin tabs (2026-12-18).
+  handleRebootClick?: () => void;
 }
 
 const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
@@ -419,7 +422,9 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
     virtualizationLoading,
     virtualizationStatus,
     visiblePluginTabs,
+    handleRebootClick,
   } = props;
+  const hostActions = usePluginHostActions(host, handleRebootClick);
   // ROADMAP 28.16 (G1): what the agent can do, for panels that take no host.
   const { t } = useTranslation();
   const killAbility = useHostAbility(host, "kill_process");
@@ -640,7 +645,7 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
             currentTabId === pt.id &&
             hostId && (
               <Box key={pt.id} sx={{ p: 2 }}>
-                <pt.component hostId={hostId} />
+                <pt.component hostId={hostId} hostActions={hostActions} />
               </Box>
             ),
         )}

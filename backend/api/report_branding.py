@@ -31,6 +31,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.models.report_branding import SINGLETON_BRANDING_ID
 from backend.persistence.partitions import get_tenant_db
+from backend.services import logo_upload_check as logo_check
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
 logger = logging.getLogger(__name__)
@@ -46,7 +47,13 @@ router = APIRouter(
 # Hard cap so a malicious user can't fill the row with a 50 MB logo
 # and DoS the renderer.  1 MB is plenty for a PDF header.
 _MAX_LOGO_BYTES = 1 * 1024 * 1024
-_ALLOWED_MIME_PREFIXES = ("image/png", "image/jpeg", "image/svg+xml", "image/webp")
+# Served back with these headers (28.5): never sniffed into another type, and
+# a browser that opens the logo itself runs nothing in it (CSP sandbox).
+_LOGO_HEADERS = {
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+}
 
 
 class BrandingUpdateRequest(BaseModel):
@@ -137,20 +144,30 @@ def upload_logo(
     if not file:
         raise HTTPException(status_code=400, detail=_("No file provided"))
 
-    mime = (file.content_type or "").lower()
-    if not any(mime.startswith(p) for p in _ALLOWED_MIME_PREFIXES):
+    # 28.5: exactly one of four types (a prefix match let a type carrying a
+    # quote into the report HTML), and bytes that really are that type.
+    mime = logo_check.normalized_type(file.content_type)
+    if mime is None:
         raise HTTPException(
             status_code=400,
             detail=_("Unsupported logo format (allowed: PNG, JPEG, SVG, WEBP)"),
         )
 
-    contents = file.file.read()  # a plain handler reads the spooled upload directly
+    # a plain handler reads the spooled upload directly; one byte past the cap
+    # is enough to refuse it
+    contents = file.file.read(_MAX_LOGO_BYTES + 1)
     if not contents:
         raise HTTPException(status_code=400, detail=_("Empty file"))
     if len(contents) > _MAX_LOGO_BYTES:
         raise HTTPException(
             status_code=413,
             detail=_("Logo too large; max 1 MB"),
+        )
+    if logo_check.logo_problem(mime, contents):
+        raise HTTPException(
+            status_code=400,
+            # also an SVG with scripts, event handlers or external links
+            detail=_("Unsupported logo format (allowed: PNG, JPEG, SVG, WEBP)"),
         )
 
     row = _get_or_create_branding(db)
@@ -187,10 +204,12 @@ def get_logo(db: Session = Depends(get_tenant_db)):
     )
     if not row or not row.logo_data:
         raise HTTPException(status_code=404, detail=_("No logo configured"))
+    # A type stored before 28.5 could be anything the client declared.
+    media_type = logo_check.normalized_type(row.logo_mime_type)
     return Response(
         content=bytes(row.logo_data),
-        media_type=row.logo_mime_type or "application/octet-stream",
-        headers={"Cache-Control": "no-cache"},
+        media_type=media_type or "application/octet-stream",
+        headers=dict(_LOGO_HEADERS),
     )
 
 

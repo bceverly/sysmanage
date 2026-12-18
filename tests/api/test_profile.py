@@ -121,6 +121,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -153,6 +155,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": "nonexistent@example.com",
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -161,8 +165,9 @@ class TestProfileAPI:
         headers = {"Authorization": f"Bearer {mock_jwt_token}"}
         response = client_nonexistent_user.get("/api/v1/profile", headers=headers)
 
-        assert response.status_code == 404
-        assert "User not found" in response.json()["detail"]
+        # A token for an account that does not exist (any more) is refused
+        # before the route runs (ROADMAP 28.5 session revocation).
+        assert response.status_code == 401
 
     def test_get_profile_no_auth(self, client):
         """Test profile retrieval without authentication"""
@@ -199,6 +204,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -235,6 +242,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -271,6 +280,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -307,6 +318,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -341,6 +354,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": "nonexistent@example.com",
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine
@@ -351,8 +366,8 @@ class TestProfileAPI:
         headers = {"Authorization": f"Bearer {mock_jwt_token}"}
         response = client.put("/api/v1/profile", json=update_data, headers=headers)
 
-        assert response.status_code == 404
-        assert "User not found" in response.json()["detail"]
+        # Refused before the route runs (ROADMAP 28.5 session revocation).
+        assert response.status_code == 401
 
     def test_update_profile_no_auth(self, client):
         """Test profile update without authentication"""
@@ -393,6 +408,8 @@ class TestProfileAPI:
         mock_decode_jwt.return_value = {
             "user_id": test_user.userid,
             "expires": time.time() + 3600,  # Valid for 1 hour
+            "typ": "access",
+            "iat": time.time(),
         }
 
         # Mock database engine

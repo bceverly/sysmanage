@@ -41,6 +41,10 @@ class MockUser:
         hashed_password="$argon2id$v=19$m=65536,t=3,p=4$test",
     ):
         self.userid = userid
+        self.is_locked = False
+        self.locked_at = None
+        self.failed_login_attempts = 0
+        self.sessions_valid_after = None
         self.first_name = "Test"
         self.last_name = "User"
         self.active = True
@@ -107,7 +111,7 @@ class TestPasswordChange:
 
         password_data = MockPasswordChange()
 
-        result = change_password(password_data, "test@example.com")
+        result = change_password(password_data, Mock(), Mock(), "test@example.com")
 
         assert result["message"] is not None
         mock_hasher.verify.assert_called_once()
@@ -120,7 +124,7 @@ class TestPasswordChange:
         password_data = MockPasswordChange(confirm_password="different123")
 
         with pytest.raises(HTTPException) as exc_info:
-            change_password(password_data, "test@example.com")
+            change_password(password_data, Mock(), Mock(), "test@example.com")
 
         assert exc_info.value.status_code == 400
         assert "do not match" in str(exc_info.value.detail)
@@ -137,7 +141,7 @@ class TestPasswordChange:
         password_data = MockPasswordChange()
 
         with pytest.raises(HTTPException) as exc_info:
-            change_password(password_data, "test@example.com")
+            change_password(password_data, Mock(), Mock(), "test@example.com")
 
         assert exc_info.value.status_code == 400
         assert "Password too short" in str(exc_info.value.detail)
@@ -161,7 +165,7 @@ class TestPasswordChange:
         password_data = MockPasswordChange()
 
         with pytest.raises(HTTPException) as exc_info:
-            change_password(password_data, "nonexistent@example.com")
+            change_password(password_data, Mock(), Mock(), "nonexistent@example.com")
 
         assert exc_info.value.status_code == 404
         assert "User not found" in str(exc_info.value.detail)
@@ -191,7 +195,7 @@ class TestPasswordChange:
         password_data = MockPasswordChange()
 
         with pytest.raises(HTTPException) as exc_info:
-            change_password(password_data, "test@example.com")
+            change_password(password_data, Mock(), Mock(), "test@example.com")
 
         assert exc_info.value.status_code == 400
         assert "incorrect" in str(exc_info.value.detail)

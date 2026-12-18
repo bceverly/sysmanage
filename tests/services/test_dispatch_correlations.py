@@ -192,6 +192,10 @@ def test_a_session_on_another_database_is_not_used(bind, worker_memory):
         other.dispose()
 
 
+# The hypervisor the plan went to: the child's parent (28.5 checks they match).
+_PARENT_7 = "00000000-0000-0000-0000-000000000001"
+
+
 def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_memory):
     """The router holds its pool's only connection when a clone's plan fails:
     the child host is marked failed on that connection, not lost to a second
@@ -208,7 +212,7 @@ def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_
         models.HostChild.__table__.create(full)
         with Session(bind=full) as setup:
             child = models.HostChild(
-                parent_host_id="00000000-0000-0000-0000-000000000001",
+                parent_host_id=_PARENT_7,
                 child_name="drill-x",
                 child_type="kvm",
                 status="creating",
@@ -218,7 +222,7 @@ def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_
             child_id = str(child.id)
         with patch.object(proplus_dispatch, "_outbound_engine", return_value=full):
             proplus_dispatch.register_child_host_correlation(
-                "m-7", child_id, "create", "h-7"
+                "m-7", child_id, "create", _PARENT_7
             )
         worker_memory.clear()
         db = Session(bind=full)
@@ -233,7 +237,7 @@ def test_a_failed_install_is_recorded_on_the_callers_full_pool(tmp_path, worker_
                         "result": {},
                     },
                     db,
-                    "h-7",
+                    _PARENT_7,
                 )
             db.commit()
         finally:

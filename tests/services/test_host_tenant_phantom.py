@@ -92,13 +92,15 @@ def test_an_existing_bootstrap_host_and_a_new_name_still_pass(db_session):
         )
 
 
-def test_a_reenrolled_host_gives_its_id_back_but_no_token():
+def test_a_reenrolled_host_gives_nothing_away_without_its_code():
+    """28.4 (Bryan, 2026-12-18): a host an administrator cleared for
+    re-enrollment used to hand its id to whoever registered its name first."""
     host = MagicMock(id="2c756673-77a6-4223-b1eb-13dfef838f80", fqdn="freebsd.example.com",
                      approval_status="pending", host_token=None, requires_host_token=False,
-                     registration_nonce_hash=None, active=True)  # fmt: skip
+                     registration_nonce_hash=None, active=True,
+                     reenroll_code_hash=None)  # fmt: skip
     reply = host_registration.existing_host_reply(host, None)
-    assert reply["id"] == "2c756673-77a6-4223-b1eb-13dfef838f80"
-    assert "host_token" not in reply and reply["approval_status"] == "pending"
+    assert "id" not in reply and "host_token" not in reply
 
 
 def test_any_other_existing_host_gets_neither():

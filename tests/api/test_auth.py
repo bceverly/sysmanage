@@ -210,6 +210,8 @@ class TestAuthRefresh:
 
     def test_refresh_success(self, client, session, test_user_data, mock_config):
         """Test successful token refresh with valid refresh token."""
+        import time
+
         # Create a test user
         hashed_password = argon2_hasher.hash(test_user_data["password"])
         user = models.User(
@@ -224,6 +226,8 @@ class TestAuthRefresh:
         with patch("backend.api.auth.decode_jwt") as mock_decode:
             mock_decode.return_value = {
                 "user_id": test_user_data["userid"],
+                "typ": "refresh",
+                "iat": time.time(),
             }
 
             # Set refresh token in cookies
@@ -247,19 +251,27 @@ class TestAuthRefresh:
             assert "Invalid or missing refresh token" in data["detail"]
 
     def test_refresh_user_not_found(self, client):
-        """Test refresh when user no longer exists."""
+        """A refresh token of an account that no longer exists mints nothing
+        (ROADMAP 28.5; it used to mint a new access token)."""
+        import time
+
         with patch("backend.api.auth.decode_jwt") as mock_decode:
-            mock_decode.return_value = {"user_id": "nonexistent@example.com"}
+            mock_decode.return_value = {
+                "user_id": "nonexistent@example.com",
+                "typ": "refresh",
+                "iat": time.time(),
+            }
 
             client.cookies.set("refresh_token", "valid_token_but_user_gone")
             response = client.post("/api/v1/refresh")
 
-            assert response.status_code == 200
-            data = response.json()
-            assert "Authorization" in data
+            assert response.status_code == 403
 
     def test_refresh_inactive_user(self, client, session, test_user_data, mock_config):
-        """Test refresh when user account is inactive."""
+        """A disabled account's refresh token mints nothing (ROADMAP 28.5;
+        it used to mint a new access token)."""
+        import time
+
         # Create an inactive test user
         hashed_password = argon2_hasher.hash(test_user_data["password"])
         user = models.User(
@@ -273,14 +285,14 @@ class TestAuthRefresh:
         with patch("backend.api.auth.decode_jwt") as mock_decode:
             mock_decode.return_value = {
                 "user_id": test_user_data["userid"],
+                "typ": "refresh",
+                "iat": time.time(),
             }
 
             client.cookies.set("refresh_token", "valid_token")
             response = client.post("/api/v1/refresh")
 
-            assert response.status_code == 200
-            data = response.json()
-            assert "Authorization" in data
+            assert response.status_code == 403
 
     def test_refresh_missing_token(self, client):
         """Test refresh with missing refresh token."""
@@ -288,7 +300,10 @@ class TestAuthRefresh:
         assert response.status_code == 403
 
     def test_refresh_locked_user(self, client, session, test_user_data, mock_config):
-        """Test refresh when user account is locked."""
+        """A failed-login lockout does not end sessions (anyone can cause
+        one by guessing); the refresh still works."""
+        import time
+
         # Create a locked test user
         hashed_password = argon2_hasher.hash(test_user_data["password"])
         user = models.User(
@@ -303,6 +318,8 @@ class TestAuthRefresh:
         with patch("backend.api.auth.decode_jwt") as mock_decode:
             mock_decode.return_value = {
                 "user_id": test_user_data["userid"],
+                "typ": "refresh",
+                "iat": time.time(),
             }
 
             client.cookies.set("refresh_token", "valid_token")

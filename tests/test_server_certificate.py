@@ -204,3 +204,12 @@ def test_a_handshake_to_nothing_raises_oserror():
     listener.close()
     with pytest.raises(OSError):
         reader.handshake("127.0.0.1", port, "nothing.test", timeout=2)
+
+
+def test_the_unverified_handshake_only_ever_goes_to_loopback():
+    """The handshake reads our own chain without verifying it (28.4): it must
+    never become a way to talk to another machine unverified."""
+    with pytest.raises(ValueError, match="loopback"):
+        reader.handshake("192.0.2.10", 443, "console.example.test", timeout=1)
+    with pytest.raises(ValueError):
+        reader.handshake("console.example.test", 443, "console.example.test")

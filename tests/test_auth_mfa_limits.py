@@ -112,7 +112,7 @@ def _isolated():
             "totp" if code == GOOD else None,
         ),
     ), patch(f"{MOD}.AuditService.log"), patch(
-        f"{MOD}.sign_jwt", return_value="jwt"
+        f"{MOD}.sign_session", return_value=("jwt", "refresh")
     ), patch(
         "backend.api.auth._default_tenant_id_for_user", return_value=None
     ):

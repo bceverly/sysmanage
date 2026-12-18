@@ -28,6 +28,12 @@ export interface AgentCertificateSettings {
   mode: AgentCertificateMode;
   modes: AgentCertificateMode[];
   fleet: AgentCertificateFleet;
+  /** 28.4: new installations enforce; an existing one is shown this. */
+  recommended_mode?: AgentCertificateMode;
+  /** "applied" (new installation, enforced), "existing", or null. */
+  installation_default?: string | null;
+  /** nginx has passed at least one valid agent certificate on. */
+  certificates_received?: boolean;
 }
 
 const PATH = '/api/v1/agent-certificates';

@@ -51,3 +51,40 @@ def _command_keys_in_a_temporary_directory(tmp_path_factory):
         queued_before_keys, "start", return_value=None
     ):
         yield
+
+
+@pytest.fixture(autouse=True)
+def _reset_auth_throttles_and_session_cache():
+    """In-process auth state must not leak between tests (ROADMAP 28.5):
+    link-token and API-key throttles, and the session liveness cache."""
+    from backend.auth import api_key, session_state
+    from backend.security import link_tokens
+
+    link_tokens.reset_all()
+    api_key.reset_failures()
+    session_state.clear_cache()
+    yield
+
+
+def pytest_configure(config):
+    """Under SYSMANAGE_LOG_SCAN=1 (`make scan-test-logs`, ROADMAP 28.5): the
+    backend logs at DEBUG and each xdist worker writes its own --log-file,
+    as tests/conftest.py does for the other tree."""
+    if not os.environ.get("SYSMANAGE_LOG_SCAN"):
+        return
+    import gc  # noqa: PLC0415
+    import logging  # noqa: PLC0415
+
+    from backend.utils import verbosity_logger  # noqa: PLC0415
+
+    logging.getLogger("backend").setLevel(logging.DEBUG)
+    every_level = "DEBUG|INFO|WARNING|ERROR|CRITICAL"
+    verbosity_logger.get_log_levels = lambda: every_level
+    for obj in gc.get_objects():
+        if isinstance(obj, verbosity_logger.FlexibleLogger):
+            obj.enabled_levels = (
+                obj._parse_enabled_levels()
+            )  # pylint: disable=protected-access
+    worker = os.environ.get("PYTEST_XDIST_WORKER")
+    if worker and config.option.log_file:
+        config.option.log_file = f"{config.option.log_file}.{worker}"

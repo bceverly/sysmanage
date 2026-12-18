@@ -655,11 +655,17 @@ const doRebootHost = async (hostId: string) => {
     return result;
 };
 
-// Phase 22.0: clear a host's agent credential and return it to pending, so a
-// reinstalled agent (which lost its credential) can enroll again.
+// Phase 22.0 / 28.4: issue a one-time re-enroll code for a host whose agent
+// lost its credential.  The code is shown once; the agent presents it as
+// security.reenroll_code and gets a new credential.
+export interface ReenrollCode {
+    reenroll_code: string;
+    expires_at: string;
+}
+
 const doReenrollHost = async (hostId: string) => {
     const response = await api.post("/api/v1/host/" + hostId + "/reenroll");
-    return response.data as { result: boolean; approval_status: string };
+    return response.data as { result: boolean; approval_status: string } & ReenrollCode;
 };
 
 const doShutdownHost = async (hostId: string) => {

@@ -98,10 +98,10 @@ def test_list_and_pending_only(db_session):
 def test_revoke_then_token_invalid(db_session):
     inv = svc.create_invitation(db_session, email="r@example.com", invited_by="x")
     db_session.commit()
-    assert svc.get_valid_invitation(db_session, inv.token) is not None
+    assert svc.get_valid_invitation(db_session, inv.plain_token) is not None
     assert svc.revoke_invitation(db_session, inv.id) is True
     db_session.commit()
-    assert svc.get_valid_invitation(db_session, inv.token) is None
+    assert svc.get_valid_invitation(db_session, inv.plain_token) is None
     # revoking again is a no-op
     assert svc.revoke_invitation(db_session, inv.id) is False
 
@@ -110,7 +110,7 @@ def test_expired_token_invalid(db_session):
     inv = svc.create_invitation(db_session, email="e@example.com", invited_by="x")
     inv.expires_at = svc._now() - timedelta(hours=1)
     db_session.commit()
-    assert svc.get_valid_invitation(db_session, inv.token) is None
+    assert svc.get_valid_invitation(db_session, inv.plain_token) is None
 
 
 # --------------------------------------------------------------------------- #
@@ -128,7 +128,9 @@ def test_accept_creates_user_with_roles(db_session):
     )
     db_session.commit()
 
-    user = svc.accept_invitation(db_session, token=inv.token, password="hunter2pass")
+    user = svc.accept_invitation(
+        db_session, token=inv.plain_token, password="hunter2pass"
+    )
     db_session.commit()
 
     assert user.userid == "join@example.com"
@@ -143,7 +145,7 @@ def test_accept_creates_user_with_roles(db_session):
     )
     assert {str(link.role_id) for link in links} == {str(role.id)}
     # token is single-use now
-    assert svc.get_valid_invitation(db_session, inv.token) is None
+    assert svc.get_valid_invitation(db_session, inv.plain_token) is None
 
 
 def test_accept_invalid_token(db_session):
@@ -157,4 +159,4 @@ def test_accept_when_user_already_exists(db_session):
     db_session.add(models.User(userid="race@example.com", active=True))
     db_session.commit()
     with pytest.raises(svc.InvitationError):
-        svc.accept_invitation(db_session, token=inv.token, password="hunter2pass")
+        svc.accept_invitation(db_session, token=inv.plain_token, password="hunter2pass")

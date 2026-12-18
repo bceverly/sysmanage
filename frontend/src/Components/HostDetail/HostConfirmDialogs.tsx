@@ -30,7 +30,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import WarningIcon from '@mui/icons-material/Warning';
 import { useTranslation } from 'react-i18next';
-import { SysManageHost, RebootPreCheckResponse, DiagnosticDetailResponse } from '../../Services/hosts';
+import { SysManageHost, RebootPreCheckResponse, DiagnosticDetailResponse, ReenrollCode } from '../../Services/hosts';
 import { ChildHost } from './hostDetailTypes';
 import { formatDate } from './hostDetailHelpers';
 import AsyncButton from '../AsyncButton';
@@ -55,6 +55,8 @@ interface HostConfirmDialogsProps {
     reenrollConfirmOpen: boolean;
     setReenrollConfirmOpen: (value: boolean) => void;
     handleReenrollConfirm: () => void;
+    reenrollCode: ReenrollCode | null;
+    setReenrollCode: (value: ReenrollCode | null) => void;
     hostnameEditOpen: boolean;
     setHostnameEditOpen: (value: boolean) => void;
     newHostname: string;
@@ -100,6 +102,8 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
     reenrollConfirmOpen,
     setReenrollConfirmOpen,
     handleReenrollConfirm,
+    reenrollCode,
+    setReenrollCode,
     hostnameEditOpen,
     setHostnameEditOpen,
     newHostname,
@@ -127,6 +131,10 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
     handleUbuntuProTokenSubmit,
 }) => {
     const { t } = useTranslation();
+    const closeReenroll = () => {
+        setReenrollConfirmOpen(false);
+        setReenrollCode(null);
+    };
     return (
         <>
             {/* Dialog for Additional Details */}
@@ -270,28 +278,52 @@ const HostConfirmDialogs: React.FC<HostConfirmDialogsProps> = ({
                 </DialogActions>
             </Dialog>
 
-            {/* Re-enroll Confirmation Dialog (Phase 22.0) */}
+            {/* Re-enroll Dialog (Phase 22.0; 28.4: one-time code, shown once) */}
             <Dialog
                 open={reenrollConfirmOpen}
-                onClose={() => setReenrollConfirmOpen(false)}
+                onClose={closeReenroll}
                 aria-labelledby="reenroll-dialog-title"
                 aria-describedby="reenroll-dialog-description"
             >
                 <DialogTitle id="reenroll-dialog-title">
-                    {t('hosts.confirmReenroll', 'Re-enroll the Agent of This Host?')}
+                    {reenrollCode
+                        ? t('hosts.reenrollCodeTitle', 'One-Time Re-enroll Code')
+                        : t('hosts.confirmReenroll', 'Re-enroll the Agent of This Host?')}
                 </DialogTitle>
                 <DialogContent>
-                    <Typography id="reenroll-dialog-description">
-                        {t('hosts.confirmReenrollMessage', 'This clears the agent credential of {{hostname}} and returns the host to pending approval. Use it when the agent was reinstalled and lost its credential: the next agent to connect as this host gets a new one, and nothing it sends is accepted until you approve the host again.', { hostname: host?.fqdn })}
-                    </Typography>
+                    {reenrollCode ? (
+                        <>
+                            <Typography id="reenroll-dialog-description" sx={{ mb: 2 }}>
+                                {t('hosts.reenrollCodeMessage', 'Put this code in the agent configuration of {{hostname}} as security.reenroll_code and restart the agent. It works once, expires at {{expires}}, and is not shown again. The agent that presents it gets a new credential and the old one stops working.', { hostname: host?.fqdn, expires: new Date(reenrollCode.expires_at).toLocaleString() })}
+                            </Typography>
+                            <Typography
+                                data-testid="reenroll-code"
+                                sx={{ fontFamily: 'monospace', wordBreak: 'break-all', p: 1, bgcolor: 'action.hover', borderRadius: 1 }}
+                            >
+                                {reenrollCode.reenroll_code}
+                            </Typography>
+                        </>
+                    ) : (
+                        <Typography id="reenroll-dialog-description">
+                            {t('hosts.confirmReenrollCodeMessage', 'This issues a one-time code for {{hostname}}. Use it when the agent was reinstalled and lost its credential: only the agent that presents the code takes over this host, and a registration without it gets nothing of this host. The current credential keeps working until the code is used.', { hostname: host?.fqdn })}
+                        </Typography>
+                    )}
                 </DialogContent>
                 <DialogActions>
-                    <Button onClick={() => setReenrollConfirmOpen(false)}>
-                        {t('common.cancel', 'Cancel')}
-                    </Button>
-                    <AsyncButton onClick={handleReenrollConfirm} color="warning" variant="contained">
-                        {t('hosts.reenroll', 'Re-enroll Agent')}
-                    </AsyncButton>
+                    {reenrollCode ? (
+                        <Button onClick={closeReenroll} variant="contained">
+                            {t('common.close', 'Close')}
+                        </Button>
+                    ) : (
+                        <>
+                            <Button onClick={closeReenroll}>
+                                {t('common.cancel', 'Cancel')}
+                            </Button>
+                            <AsyncButton onClick={handleReenrollConfirm} color="warning" variant="contained">
+                                {t('hosts.reenroll', 'Re-enroll Agent')}
+                            </AsyncButton>
+                        </>
+                    )}
                 </DialogActions>
             </Dialog>
 

@@ -58,6 +58,7 @@ import {
 } from "../Services/federation";
 import FederationCommandDispatchDialog from "../Components/FederationCommandDispatchDialog";
 import { appLocale } from '../utils/locale';
+import { safeHttpUrl } from '../utils/safeUrl';
 
 interface HostsState {
   loading: boolean;
@@ -562,10 +563,10 @@ const FederationHosts: React.FC = () => {
                 label={t("federationHosts.detail.site", "Owning site")}
                 value={detailSite?.name || detailHost.site_id}
               />
-              {detail?.site_detail_url ? (
+              {safeHttpUrl(detail?.site_detail_url) ? (
                 <Typography variant="body2" sx={{ mt: 1 }}>
                   <Link
-                    href={detail.site_detail_url}
+                    href={safeHttpUrl(detail?.site_detail_url)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

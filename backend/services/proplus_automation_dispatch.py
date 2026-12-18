@@ -52,6 +52,21 @@ def _decide(engine, execution) -> Dict[str, Any]:
     return plan_dispatch(execution.id, approval_hosts=_approval_hosts(host_ids))
 
 
+def _shell_and_timeout(engine, execution):
+    """The shell and timeout the execution was rendered for: its own (an
+    engine that records them, so a run approved on a worker that does not
+    hold the script in memory still goes out -- 28.5), else the saved
+    script's.  ``(None, None)`` when neither is known."""
+    shell = getattr(execution, "shell", None)
+    timeout = getattr(execution, "timeout_seconds", None)
+    if shell and timeout:
+        return shell, timeout
+    script = engine.get_script(execution.script_id)
+    if script is None:
+        return None, None
+    return shell or script.shell, timeout or script.timeout_seconds
+
+
 def queue_automation_execution(execution, schedule) -> None:
     """
     Dispatch a ScriptExecution to its target hosts.
@@ -74,8 +89,8 @@ def queue_automation_execution(execution, schedule) -> None:
     # Pull the script's shell + timeout off the saved-script registry to
     # build the deploy plan (the execution carries the rendered content
     # but not the metadata).
-    script = automation_engine.get_script(execution.script_id)
-    if script is None:
+    shell, timeout = _shell_and_timeout(automation_engine, execution)
+    if shell is None:
         logger.warning(
             "Scheduled execution %s references unknown script %s",
             execution.id,
@@ -86,8 +101,8 @@ def queue_automation_execution(execution, schedule) -> None:
     decision = _decide(automation_engine, execution)
     plan = automation_engine.build_script_command_plan(
         execution.rendered_content,
-        script.shell,
-        script.timeout_seconds,
+        shell,
+        timeout,
         decision["approval_id"],
     )
 
@@ -95,7 +110,7 @@ def queue_automation_execution(execution, schedule) -> None:
     for host_id in decision["send"]:
         try:
             msg_id = pd._enqueue_apply_plan(  # pylint: disable=protected-access
-                host_id, plan, script.timeout_seconds
+                host_id, plan, timeout
             )
             pd._register_correlation(  # pylint: disable=protected-access
                 msg_id, "automation_engine", execution.id, host_id

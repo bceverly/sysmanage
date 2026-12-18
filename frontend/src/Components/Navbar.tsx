@@ -28,6 +28,7 @@ import {
 } from "../Services/license";
 import { fetchUserPermissions, hasPermissionSync } from "../Services/permissions";
 import { usePlugins } from "../plugins";
+import { fetchServerInfo } from '../Services/serverInfo';
 
 // --- Grouped "File-menu"-style navigation ---------------------------------
 // The flat nav grew to ~20 destinations and got unwieldy, so the left nav is
@@ -349,7 +350,7 @@ const Navbar = () => {
   useEffect(() => {
     if (!localStorage.getItem('bearer_token')) return;
     let cancelled = false;
-    fetch('/api/v1/server-info')
+    fetchServerInfo()
       .then(r => (r.ok ? r.json() : null))
       .then(info => {
         if (cancelled || !info) return;

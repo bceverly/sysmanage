@@ -194,5 +194,5 @@ def test_mail_uses_the_readers_stored_language(session):
         )
     kwargs = mailer.send_email.call_args.kwargs
     assert kwargs["subject"] == "Sie wurden zu SysManage eingeladen"
-    assert "accept-invitation?token=tok" in kwargs["body"]
+    assert "accept-invitation#token=tok" in kwargs["body"]
     assert "Einladung annehmen" in kwargs["html_body"]

@@ -7,7 +7,6 @@ This module provides password reset functionality for the SysManage server.
 """
 
 import socket
-import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -17,16 +16,20 @@ from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import sessionmaker
 
 from backend.api.error_constants import error_user_not_found
+from backend.auth import session_state
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config
 from backend.config.public_url import build_public_base_url
 from backend.i18n import _, request_language
 from backend.persistence import db, models
+from backend.security import link_tokens
+from backend.security.client_address import request_client_address
 from backend.security.roles import SecurityRoles
 from backend.services import account_emails
 from backend.services.email_service import email_service
 from backend.services.tenant_directory import resolve_tenant_for_email
 from backend.services.user_language import first_language
+from backend.utils.password_policy import password_policy
 
 router = APIRouter()  # Public routes (no authentication)
 admin_router = APIRouter()  # Admin routes (require authentication)
@@ -47,6 +50,12 @@ class ResetPasswordRequest(BaseModel):
     confirm_password: str
 
 
+class TokenCheckRequest(BaseModel):
+    """Body of POST /validate-reset-token: the token stays out of the URL."""
+
+    token: str
+
+
 class PasswordResetResponse(BaseModel):
     """Response model for password reset operations."""
 
@@ -55,24 +64,29 @@ class PasswordResetResponse(BaseModel):
 
 
 def generate_reset_token() -> str:
-    """Generate a secure password reset token."""
-    return str(uuid.uuid4())
+    """Generate a secure password reset token (256 random bits)."""
+    return link_tokens.new_token()[0]
 
 
 def create_password_reset_token(user_id: str, session) -> str:
-    """Create a password reset token for a user."""
-    # Generate token
+    """Create a password reset token for a user and return its plaintext.
+
+    Only the token's SHA-256 is stored (ROADMAP 28.5): the plaintext goes in
+    the email and nowhere else.  A user has one live reset link at a time:
+    asking again ends the earlier ones."""
     token = generate_reset_token()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    session.query(models.PasswordResetToken).filter(
+        models.PasswordResetToken.user_id == user_id,
+        models.PasswordResetToken.used_at.is_(None),
+    ).update({models.PasswordResetToken.used_at: now}, synchronize_session=False)
 
-    # Set expiration (24 hours from now)
-    expires_at = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=24)
-
-    # Create token record
     reset_token = models.PasswordResetToken(
         user_id=user_id,
-        token=token,
-        created_at=datetime.now(timezone.utc),
-        expires_at=expires_at,
+        token=link_tokens.digest(token),
+        created_at=now,
+        # Set expiration (24 hours from now)
+        expires_at=now + timedelta(hours=24),
         used_at=None,
     )
 
@@ -83,18 +97,27 @@ def create_password_reset_token(user_id: str, session) -> str:
 
 
 def get_valid_reset_token(token: str, session) -> Optional[models.PasswordResetToken]:
-    """Get a valid password reset token."""
+    """Get a valid password reset token (looked up by its digest)."""
     reset_token = (
         session.query(models.PasswordResetToken)
         .filter(
-            models.PasswordResetToken.token == token,
+            models.PasswordResetToken.token == link_tokens.digest(token),
             models.PasswordResetToken.used_at.is_(None),
-            models.PasswordResetToken.expires_at > datetime.now(timezone.utc),
+            models.PasswordResetToken.expires_at
+            > datetime.now(timezone.utc).replace(tzinfo=None),
         )
         .first()
     )
 
     return reset_token
+
+
+def _refuse_if_throttled(window, key: str) -> None:
+    if not window.allow(key):
+        raise HTTPException(
+            status_code=429,
+            detail=_("Too many requests. Please try again later."),
+        )
 
 
 def get_dynamic_hostname():
@@ -153,7 +176,7 @@ def send_password_reset_email(
     return _send_account_email(
         "password_reset",
         user_email,
-        f"{base_url}/reset-password?token={reset_token}",
+        f"{base_url}/reset-password#token={reset_token}",
         language or request_language(),
     )
 
@@ -172,7 +195,7 @@ def send_initial_setup_email(
     return _send_account_email(
         "initial_setup",
         user_email,
-        f"{base_url}/reset-password?token={setup_token}",
+        f"{base_url}/reset-password#token={setup_token}",
         language or request_language(),
     )
 
@@ -186,7 +209,12 @@ def forgot_password(
     Handle forgot password requests by sending a password reset email.
 
     Note: For security reasons, we don't reveal whether the email exists or not.
+    Throttled per client address and per address asked about (429).
     """
+    _refuse_if_throttled(link_tokens.FORGOT_PER_CLIENT, request_client_address(request))
+    _refuse_if_throttled(
+        link_tokens.FORGOT_PER_ACCOUNT, str(request_data.email).strip().lower()
+    )
     session_local = sessionmaker(
         autocommit=False, autoflush=False, bind=db.get_engine()
     )
@@ -227,10 +255,19 @@ def forgot_password(
 
 # nosemgrep: sysmanage-route-without-auth -- the reset token is the credential
 @router.post("/reset-password")
-def reset_password(request_data: ResetPasswordRequest) -> PasswordResetResponse:
+def reset_password(
+    request_data: ResetPasswordRequest, request: Request
+) -> PasswordResetResponse:
     """
     Handle password reset using a valid token.
+
+    The new password must meet the password policy, as any other password
+    does.  Every session the account held ends, and the failed-login count
+    and lockout are cleared: the link proves the address.
     """
+    _refuse_if_throttled(
+        link_tokens.TOKEN_CHECKS_PER_CLIENT, request_client_address(request)
+    )
     # Validate password confirmation
     if request_data.password != request_data.confirm_password:
         raise HTTPException(status_code=400, detail=_("Passwords do not match"))
@@ -259,11 +296,25 @@ def reset_password(request_data: ResetPasswordRequest) -> PasswordResetResponse:
         if not user:
             raise HTTPException(status_code=400, detail=error_user_not_found())
 
+        is_valid, problems = password_policy.validate_password(
+            request_data.password, user.userid
+        )
+        if not is_valid:
+            raise HTTPException(status_code=400, detail="; ".join(problems))
+
         # Hash the new password
         hashed_password = argon2_hasher.hash(request_data.password)
 
         # Update user password
         user.hashed_password = hashed_password
+        user.failed_login_attempts = 0
+        # A reset ends a lockout from failed sign-ins, never an
+        # administrator's lock (Lock User): that one only an administrator
+        # lifts (ROADMAP 28.5).
+        if not user.locked_by_admin:
+            user.is_locked = False
+            user.locked_at = None
+        session_state.revoke_user_sessions(user)
 
         # Mark token as used
         reset_token.used_at = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -279,17 +330,23 @@ def reset_password(request_data: ResetPasswordRequest) -> PasswordResetResponse:
 
 
 # nosemgrep: sysmanage-route-without-auth -- the reset token is the credential
-@router.get("/validate-reset-token/{token}")
-def validate_reset_token(token: str) -> PasswordResetResponse:
+@router.post("/validate-reset-token")
+def validate_reset_token(
+    body: TokenCheckRequest, request: Request
+) -> PasswordResetResponse:
     """
-    Validate a password reset token without using it.
+    Validate a password reset token without using it.  The token is in the
+    body, never the URL (ROADMAP 28.5: a URL lands in access logs).
     """
+    _refuse_if_throttled(
+        link_tokens.TOKEN_CHECKS_PER_CLIENT, request_client_address(request)
+    )
     session_local = sessionmaker(
         autocommit=False, autoflush=False, bind=db.get_engine()
     )
 
     with session_local() as session:
-        reset_token = get_valid_reset_token(token, session)
+        reset_token = get_valid_reset_token(body.token, session)
 
         if not reset_token:
             raise HTTPException(

@@ -26,6 +26,7 @@ The Pro+ ``federation_site_engine`` wraps these helpers in inbound
 from __future__ import annotations
 
 import json
+import logging
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
 from uuid import UUID
@@ -37,6 +38,8 @@ from backend.persistence.models.federation import (
     FederationReceivedCommand,
     FederationReceivedPolicy,
 )
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------
 # Errors
@@ -105,8 +108,8 @@ def receive_policy(
         raise ValueError("policy name is required")
     if not isinstance(definition, dict):
         raise ValueError("definition must be a dict")
-    if version <= 0:
-        raise ValueError("version must be > 0")
+    if isinstance(version, bool) or not isinstance(version, int) or version <= 0:
+        raise ValueError("version must be a whole number > 0")
 
     pid = _coerce_uuid(policy_id)
     existing = session.get(FederationReceivedPolicy, pid)
@@ -125,7 +128,15 @@ def receive_policy(
         return row
 
     if version <= existing.version:
-        # Older / same-version replay -- ignore.
+        # Older / same-version replay -- ignore.  A downgrade never replaces
+        # what this site already holds (ROADMAP 28.4).
+        if version < existing.version:
+            logger.warning(
+                "Federation policy %s: version %d refused, version %d is held",
+                pid,
+                version,
+                existing.version,
+            )
         return existing
     # Newer version arrived: refresh fields, reset apply state.
     existing.policy_type = policy_type.strip()

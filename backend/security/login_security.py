@@ -182,9 +182,11 @@ class LoginSecurityValidator:
         """True when ``user`` was locked and the lockout duration is over.
 
         ``locked_at`` is stored naive (UTC); it is compared as UTC so a
-        naive value from the database and an aware one both work.
+        naive value from the database and an aware one both work.  An
+        administrator's lock (Lock User) never runs out: it lasted only the
+        failed-sign-in lockout duration before ROADMAP 28.5.
         """
-        if not user.locked_at:
+        if not user.locked_at or getattr(user, "locked_by_admin", False):
             return False
         locked_at = user.locked_at
         if locked_at.tzinfo is None:
@@ -237,6 +239,7 @@ class LoginSecurityValidator:
         if user.is_locked and self._lock_expired(user):
             user.is_locked = False
             user.locked_at = None
+            user.locked_by_admin = False
             user.failed_login_attempts = 0
         self._increment_failed_attempts(user, db_session)
 
@@ -261,6 +264,7 @@ class LoginSecurityValidator:
             user.failed_login_attempts = 0
             user.is_locked = False
             user.locked_at = None
+            user.locked_by_admin = False
             db_session.commit()
             if was_locked:
                 logger.info(
@@ -273,13 +277,17 @@ class LoginSecurityValidator:
             user.is_locked = False
             user.failed_login_attempts = 0
             user.locked_at = None
+            user.locked_by_admin = False
             db_session.commit()
             logger.info("User account '%s' manually unlocked", user.userid)
 
     def lock_user_account(self, user: User, db_session) -> None:
-        """Manually lock a user account."""
-        if not user.is_locked:
+        """Manually lock a user account.  Unlike a lockout from failed
+        sign-ins, an administrator's lock also stops the account's API keys
+        (``locked_by_admin``; backend/auth/api_key.py)."""
+        if not user.is_locked or not user.locked_by_admin:
             user.is_locked = True
+            user.locked_by_admin = True
             user.failed_login_attempts = 0
             user.locked_at = datetime.now(timezone.utc).replace(tzinfo=None)
             db_session.commit()

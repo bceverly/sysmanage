@@ -407,7 +407,7 @@ server:
   hostname: $SERVER_IP
   port: 8080
   use_https: false
-  verify_ssl: false
+  verify_ssl: true
 
 client:
   registration_retry_interval: 30

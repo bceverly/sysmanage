@@ -8,15 +8,21 @@ Server-info endpoint (Phase 11).
 Single read-only endpoint that exposes which role this server runs as
 (``standard`` / ``collector`` / ``repository``), what license tier is
 active, and which Pro+ engines are loaded.  The frontend uses this to
-render the role chip in the header bar; monitoring and chat-ops use it
-to identify a box without having to log in.
+render the role chip in the header bar.
 
-Public -- no auth required.  All fields are non-secret.
+Trimmed before sign-in (ROADMAP 28.5, Bryan's decision 2026-12-18): a
+caller without a valid session token or API key gets only the product name
+-- the version, the edition and the list of loaded engines told anyone who
+could reach the port what to attack.  The login page needs none of it (it
+discovers its sign-in methods per address through POST
+/api/auth/login/discover), and the web UI sends its bearer token with this
+request.  Monitoring that
+identified a box without signing in now uses an API key.
 """
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -54,6 +60,7 @@ router = APIRouter(prefix="/api/v1", tags=["server-info"])
 # Playwright ``should not have critical failed requests`` check on
 # Windows CI, where startup is slowest.
 _FALLBACK_ENVELOPE = {
+    "product": "SysManage",
     "role": "standard",
     "version": "unknown",
     "license_tier": "community",
@@ -78,10 +85,34 @@ _FEDERATION_ENGINE_FOR_ROLE = {
 }
 
 
-# nosemgrep: sysmanage-route-without-auth -- non-secret role/version for UI + monitors
+# What a caller that has not signed in is told: the product, nothing more.
+ANONYMOUS_ENVELOPE = {"product": "SysManage"}
+
+
+async def _signed_in(request: Request) -> bool:
+    """A valid session token or API key came with the request.  Never
+    raises: a missing, expired or wrong credential is simply "no"."""
+    if not request.headers.get("authorization"):
+        return False
+    try:
+        await JWTBearer()(request)
+    except HTTPException:
+        return False
+    return True
+
+
+# nosemgrep: sysmanage-route-without-auth -- anonymous callers get the product name only
 @router.get("/server-info")
-def get_server_info():
-    """Return non-secret identity + capability info about this server.
+async def get_server_info(request: Request):
+    """The product name to anyone; the server's identity to a caller that
+    has signed in (see the module docstring)."""
+    if not await _signed_in(request):
+        return dict(ANONYMOUS_ENVELOPE)
+    return _server_info()
+
+
+def _server_info():
+    """Return the server's identity + capability info.
 
     Shape::
 
@@ -132,6 +163,7 @@ def get_server_info():
         license_tier = _resolve_license_tier()
 
         return {
+            **ANONYMOUS_ENVELOPE,
             "role": role,
             "version": _resolve_version(),
             "license_tier": license_tier,

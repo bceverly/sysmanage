@@ -426,7 +426,11 @@ class Relay:
         context = None
         if parts.scheme == "https":
             context = ssl.create_default_context()
+            # The lab middleman (a deliberate attacker stand-in for the PQ
+            # migration proofs) relays to a lab server it does not need to trust.
+            # nosemgrep: sysmanage-unverified-tls -- lab attacker stand-in, never shipped
             context.check_hostname = False
+            # nosemgrep: sysmanage-unverified-tls -- lab attacker stand-in, never shipped
             context.verify_mode = ssl.CERT_NONE  # nosec B501  # lab upstream
         port = parts.port or (443 if context else 80)
         return await asyncio.open_connection(parts.hostname, port, ssl=context)

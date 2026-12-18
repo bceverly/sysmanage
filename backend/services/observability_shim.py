@@ -172,6 +172,8 @@ def try_engine_otel_deploy(
     host: models.Host,
     grafana_url: str,
     db: Session,
+    otlp_tls: bool = False,
+    otlp_ca_pem: Optional[str] = None,
 ) -> Optional[str]:
     """Attempt the engine-driven OTEL deploy path.
 
@@ -193,9 +195,14 @@ def try_engine_otel_deploy(
         # stub the dispatcher out.
         from backend.services.proplus_dispatch import enqueue_apply_plan
 
+        # 28.4: OTLP over verified TLS when the Grafana settings ask for it.
+        # An engine older than these fields ignores them (pydantic drops
+        # unknown fields) and keeps sending plaintext.
         req = engine.OtelMultiPlatformDeployRequest(
             platform=platform_token,
             grafana_url=grafana_url,
+            otlp_tls=otlp_tls,
+            otlp_ca_pem=otlp_ca_pem,
         )
         plan = engine.build_otel_multiplatform_deploy_plan(req)
         return enqueue_apply_plan(host_id=str(host.id), plan=plan, timeout=900)

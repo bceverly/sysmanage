@@ -36,6 +36,8 @@
     "modeOptional": "Wahlweise",
     "modeOptionalHelp": "Ein von einem Agenten vorgelegtes Zertifikat muss für seinen Host gültig sein; ein Agent ohne Zertifikat verbindet sich weiterhin über sein Host-Token.",
     "noneYet": "Noch kein Host legt ein Zertifikat vor. Agenten erhalten eines, sobald sie aktualisiert werden; nginx fordert es an, sobald das Serverpaket seine Einstellungen für Agentenzertifikate hinzugefügt hat (ein Upgrade erledigt das, wenn die SysManage-CA vorhanden ist).",
+    "notCheckedYet": "Zertifikate werden erzwungen, aber nginx hat noch kein Agentenzertifikat weitergegeben, daher werden Hosts weiterhin mit ihrem Host-Token akzeptiert. Das nächste Upgrade des Serverpakets fügt die nginx-Einstellungen hinzu, die Agenten nach ihren Zertifikaten fragen.",
+    "recommendEnforce": "Empfohlen: Erzwungen. Neue Installationen erzwingen Agentenzertifikate; diese Installation behält ihren aktuellen Modus, bis Sie ihn ändern. Erzwingen Sie sie, sobald jeder Host ein gültiges Zertifikat vorlegt.",
     "saveError": "Die Einstellung für Agentenzertifikate konnte nicht gespeichert werden.",
     "title": "Agentenzertifikate (gegenseitiges TLS)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "Widerruf des API-Schlüssels ist fehlgeschlagen.",
     "revoked": "Widerrufen",
     "status": "Status",
-    "title": "API-Schlüssel"
+    "title": "API-Schlüssel",
+    "lifetimeHelp": "Ein Schlüssel gilt höchstens ein Jahr. Lassen Sie das Feld leer, damit er genau ein Jahr gilt.",
+    "tooLong": "Ein API-Schlüssel kann höchstens ein Jahr gelten. Wählen Sie ein früheres Ablaufdatum.",
+    "expiryBackfilled": "Durch Upgrade gesetzt",
+    "expiryBackfilledHint": "Dieser Schlüssel hatte kein Ablaufdatum. API-Schlüssel gelten jetzt höchstens ein Jahr, daher hat das Upgrade ihm ein Ablaufdatum ein Jahr nach dem Upgrade gegeben. Erstellen Sie vorher einen neuen Schlüssel."
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana-Integration",
     "useManagedServer": {
       "label": "Verwalteten Server verwenden"
+    },
+    "otlpTls": {
+      "label": "Metriken über TLS senden",
+      "help": "Von SysManage bereitgestellte Collectors senden Metriken (OTLP, Port 4317) über TLS und prüfen das Zertifikat des Empfängers. Nur einschalten, wenn der Empfänger TLS akzeptiert; zum Übernehmen OpenTelemetry auf jedem Host erneut bereitstellen."
+    },
+    "otlpCa": {
+      "label": "CA-Zertifikat des Empfängers (PEM, optional)",
+      "help": "Für einen Empfänger, dessen Zertifikat eine private CA signiert hat. Leer: die vertrauenswürdigen CAs der Hosts."
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm weist jeder virtuellen Maschine eine vCPU zu.",
     "childHostSizingMemoryLabel": "Arbeitsspeicher (GiB)",
     "childHostSizingDiskLabel": "Datenträger (GiB)",
-    "childHostResources": "Ressourcen"
+    "childHostResources": "Ressourcen",
+    "refusedCommands": {
+      "title": "Von der Befehlsrichtlinie dieses Hosts abgelehnt",
+      "help": "Die Konfigurationsdatei des Agents dieses Hosts (command_policy.allow) legt fest, welche Arten von Befehlen der Host annimmt. SysManage kann sie nicht ändern: Das kann nur der Administrator des Hosts.",
+      "accepts": "Hier angenommen: {{classes}}",
+      "item": "{{time}}: {{command}} ({{commandClass}} werden nicht angenommen)"
+    }
   },
   "hostGroup": {
     "add": "Hinzufügen",
@@ -2095,10 +2115,7 @@
     "updates": "Aktualisierungen",
     "viewParent": "Übergeordneten Host anzeigen",
     "reenroll": "Agent neu registrieren",
-    "reenrollHint": "Für einen neu installierten Agenten, der seine Anmeldedaten verloren hat: löscht sie und setzt den Host auf ausstehende Genehmigung zurück",
     "confirmReenroll": "Agent dieses Hosts neu registrieren?",
-    "confirmReenrollMessage": "Dies löscht die Agent-Anmeldedaten von {{hostname}} und setzt den Host auf ausstehende Genehmigung zurück. Verwenden Sie es, wenn der Agent neu installiert wurde und seine Anmeldedaten verloren hat: Der nächste Agent, der sich als dieser Host verbindet, erhält neue, und nichts, was er sendet, wird angenommen, bis Sie den Host erneut genehmigen.",
-    "reenrollDone": "Anmeldedaten gelöscht. Genehmigen Sie den Host erneut, sobald sich sein Agent wieder verbindet.",
     "reenrollFailed": "Fehler beim Neuregistrieren des Hosts",
     "heldCount": "Zurückgehalten: {{count}}",
     "heldTitle": "Befehle warten auf ein Wartungsfenster",
@@ -2123,7 +2140,15 @@
       "unknownTip": "Seit dem Upgrade dieses Servers nicht verbunden."
     },
     "bulkPartialFailure": "An {{sent}} Host(s) gesendet. Nicht gesendet:\n{{hosts}}",
-    "repairFailed": "Die Reparatur des Paketmanagers konnte nicht angefordert werden."
+    "repairFailed": "Die Reparatur des Paketmanagers konnte nicht angefordert werden.",
+    "approveFailed": "Die Hosts konnten nicht genehmigt werden.",
+    "deleteFailed": "Die Hosts konnten nicht gelöscht werden.",
+    "refreshFailed": "Die Hosts konnten nicht aufgefordert werden, ihre Daten zu aktualisieren.",
+    "reenrollCodeTitle": "Einmaliger Code zum Neuregistrieren",
+    "reenrollCodeMessage": "Tragen Sie diesen Code in der Agent-Konfiguration von {{hostname}} als security.reenroll_code ein und starten Sie den Agent neu. Er funktioniert einmal, läuft am {{expires}} ab und wird nicht erneut angezeigt. Der Agent, der ihn vorlegt, erhält neue Anmeldedaten, und die alten funktionieren nicht mehr.",
+    "confirmReenrollCodeMessage": "Damit wird ein einmaliger Code für {{hostname}} ausgestellt. Verwenden Sie ihn, wenn der Agent neu installiert wurde und seine Anmeldedaten verloren hat: Nur der Agent, der den Code vorlegt, übernimmt diesen Host, und eine Registrierung ohne ihn erhält nichts von diesem Host. Die aktuellen Anmeldedaten funktionieren weiter, bis der Code verwendet wird.",
+    "reenrollCodeHint": "Für einen neu installierten Agent, der seine Anmeldedaten verloren hat: stellt einen einmaligen Code aus, mit dem er diesen Host übernehmen kann",
+    "noRebootRole": "Ihnen fehlt die Rolle „Host neu starten“."
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "Bitte überprüfen Sie die Host-Details oder Agent-Logs für weitere Informationen über den Registrierungsprozess.",
       "selectedHosts": "Ausgewählte Hosts",
       "title": "Ubuntu Pro-Registrierung",
-      "useMasterKey": "Konfigurierten Hauptschlüssel verwenden"
+      "useMasterKey": "Konfigurierten Hauptschlüssel verwenden",
+      "heldLabel": "Wartet auf Genehmigung"
     },
     "errors": {
       "clearFailed": "Fehler beim Löschen des Hauptschlüssels",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "Auto-Attach aktiviert",
       "autoAttachEnabledHelp": "Neue Ubuntu-Hosts automatisch mit Pro unter Verwendung des Hauptschlüssels verbinden",
       "masterKey": "Ubuntu Pro-Hauptschlüssel",
-      "masterKeyHelp": "Vertragsbasierter Ubuntu Pro-Schlüssel, der mit „C“ beginnt. Lassen Sie leer, um zu entfernen.",
+      "masterKeyHelpKeep": "Vertragsbasierter Ubuntu Pro-Schlüssel, der mit „C“ beginnt. Leer lassen, um den gespeicherten Schlüssel zu behalten.",
       "organizationName": "Organisationsname",
       "organizationNameHelp": "Optionaler Organisationsname für Ubuntu Pro-Registrierung"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "Aktualisieren Sie den Agenten auf {{count}} Hosts",
       "otelDeployWhat": "OpenTelemetry auf {{count}} Hosts bereitstellen",
       "otelDeployWhat_one": "OpenTelemetry auf {{count}} Host bereitstellen",
-      "otelDeployWhat_other": "OpenTelemetry auf {{count}} Hosts bereitstellen"
+      "otelDeployWhat_other": "OpenTelemetry auf {{count}} Hosts bereitstellen",
+      "hostApproveWhat": "{{count}} ausstehende Hosts genehmigen",
+      "hostApproveWhat_one": "{{count}} ausstehenden Host genehmigen",
+      "hostApproveWhat_other": "{{count}} ausstehende Hosts genehmigen",
+      "hostDeleteWhat": "{{count}} Hosts löschen",
+      "hostDeleteWhat_one": "{{count}} Host löschen",
+      "hostDeleteWhat_other": "{{count}} Hosts löschen",
+      "mwQuarantineWhat": "Malware-Funde auf {{count}} Hosts in Quarantäne verschieben",
+      "mwQuarantineWhat_one": "Malware-Funde auf {{count}} Host in Quarantäne verschieben",
+      "mwQuarantineWhat_other": "Malware-Funde auf {{count}} Hosts in Quarantäne verschieben",
+      "mwRestoreWhat": "Dateien aus der Quarantäne auf {{count}} Hosts wiederherstellen",
+      "mwRestoreWhat_one": "Dateien aus der Quarantäne auf {{count}} Host wiederherstellen",
+      "mwRestoreWhat_other": "Dateien aus der Quarantäne auf {{count}} Hosts wiederherstellen",
+      "ubuntuProWhat": "{{count}} Hosts an Ubuntu Pro anbinden",
+      "ubuntuProWhat_one": "{{count}} Host an Ubuntu Pro anbinden",
+      "ubuntuProWhat_other": "{{count}} Hosts an Ubuntu Pro anbinden",
+      "hostCommandWhat": "{{name}} (nach einzelnen Befehlen an {{count}} Hosts)",
+      "hostCommandWhat_one": "{{name}} (nach einzelnen Befehlen an {{count}} Host)",
+      "hostCommandWhat_other": "{{name}} (nach einzelnen Befehlen an {{count}} Hosts)",
+      "fleetWindowLabel": "Innerhalb von Minuten",
+      "fleetSummaryWindow": "Auch Befehle an einzelne Hosts zählen: Sobald eine Person oder ein API-Schlüssel innerhalb von {{minutes}} Minuten Befehle an mehr als {{count}} Hosts gesendet hat, warten auch die nächsten.",
+      "fleetSummaryWindow_one": "Auch Befehle an einzelne Hosts zählen: Sobald eine Person oder ein API-Schlüssel innerhalb von {{minutes}} Minuten Befehle an mehr als {{count}} Host gesendet hat, warten auch die nächsten.",
+      "fleetSummaryWindow_other": "Auch Befehle an einzelne Hosts zählen: Sobald eine Person oder ein API-Schlüssel innerhalb von {{minutes}} Minuten Befehle an mehr als {{count}} Hosts gesendet hat, warten auch die nächsten.",
+      "schedCfgJobWhat": "Zeitplan der Auftragsvorlage {{name}} genehmigen ({{count}} Hosts)",
+      "schedCfgJobWhat_one": "Zeitplan der Auftragsvorlage {{name}} genehmigen ({{count}} Host)",
+      "schedCfgJobWhat_other": "Zeitplan der Auftragsvorlage {{name}} genehmigen ({{count}} Hosts)",
+      "schedUpdProfWhat": "Zeitplan des Upgrade-Profils {{name}} genehmigen ({{count}} Hosts)",
+      "schedUpdProfWhat_one": "Zeitplan des Upgrade-Profils {{name}} genehmigen ({{count}} Host)",
+      "schedUpdProfWhat_other": "Zeitplan des Upgrade-Profils {{name}} genehmigen ({{count}} Hosts)",
+      "fleetHostsUnknown": "Jeder Host an einem Standort (Anzahl noch nicht gemeldet)",
+      "unknownCountWhat": "{{name}} (jeder Host an einem Standort, der seine Anzahl nicht gemeldet hat)"
     },
     "hold": {
       "button": "Rechtliche Sperre",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "Verwalten von Repository-Spiegeln",
       "manage_package_profiles": "Verwalten von Paketprofilen",
       "manage_report_templates": "Verwalten von Berichtsvorlagen",
-      "manage_dynamic_secrets": "Verwalten dynamischer Geheimnisse"
+      "manage_dynamic_secrets": "Verwalten dynamischer Geheimnisse",
+      "manage_alerting": "Alarmierung verwalten",
+      "manage_provisioning": "Bereitstellung verwalten"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "bekannter Host",
       "unverified": "kein verifizierter Host",
       "lastSeen": "letzter Versuch {{when}}",
-      "attempts": "Versuche: {{attempts}}"
+      "attempts": "Versuche: {{attempts}}",
+      "clearBoth": "Beide Listen leeren",
+      "unidentifiedTitle": "Abgewiesene nicht identifizierte Clients",
+      "unidentifiedText": "Diese Clients haben in den letzten 7 Tagen klassischen Schlüsselaustausch angeboten, aber nie nachgewiesen, dass sie zu Ihren Agenten gehören. Meist handelt es sich um Scanner aus dem Internet, und sie haben weder einen Host noch Daten erreicht. Gehen Sie einem nur nach, wenn er von einer Adresse kommt, die Sie kennen."
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "Dies ist für {{count}} Hosts bestimmt, daher wartet es auf eine zweite Person mit der gleichen Rolle zur Genehmigung auf der Backups-Seite.",
     "held_one": "Dies ist für {{count}} Host bestimmt, daher wartet es auf eine zweite Person mit der gleichen Rolle zur Genehmigung auf der Backups-Seite.",
-    "held_other": "Dies ist für {{count}} Hosts bestimmt, daher wartet es auf eine zweite Person mit der gleichen Rolle zur Genehmigung auf der Backups-Seite."
+    "held_other": "Dies ist für {{count}} Hosts bestimmt, daher wartet es auf eine zweite Person mit der gleichen Rolle zur Genehmigung auf der Backups-Seite.",
+    "rateHeld": "Sie haben innerhalb weniger Minuten einzeln Befehle an {{count}} Hosts gesendet, daher wartet dieser darauf, dass eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "rateHeld_one": "Sie haben innerhalb weniger Minuten einzeln Befehle an {{count}} Host gesendet, daher wartet dieser darauf, dass eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "rateHeld_other": "Sie haben innerhalb weniger Minuten einzeln Befehle an {{count}} Hosts gesendet, daher wartet dieser darauf, dass eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "scheduleHeld": "Gespeichert. Dieser Zeitplan läuft auf {{count}} Hosts, daher warten seine Ausführungen, bis eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "scheduleHeld_one": "Gespeichert. Dieser Zeitplan läuft auf {{count}} Host, daher warten seine Ausführungen, bis eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "scheduleHeld_other": "Gespeichert. Dieser Zeitplan läuft auf {{count}} Hosts, daher warten seine Ausführungen, bis eine zweite Person mit derselben Rolle ihn auf der Backups-Seite genehmigt.",
+    "heldUnknown": "Dies ist für jeden Host an einem Standort bestimmt, der noch nicht gemeldet hat, wie viele Hosts er hat, daher wartet es auf eine zweite Person mit der gleichen Rolle zur Genehmigung auf der Backups-Seite."
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "Inventar",
+      "updates": "Software-Updates",
+      "system": "Systemänderungen",
+      "security": "Sicherheitsscans",
+      "scripts": "Skripte und Code",
+      "backups": "Datensicherungen",
+      "unclassified": "Nicht zugeordnete Befehle"
+    }
   }
 }

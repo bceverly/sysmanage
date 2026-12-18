@@ -21,6 +21,7 @@ from .malware import *
 from .airgap import *
 from .airgap_bundle import *
 from .api_key import *
+from .audit_chain_marker import *
 from .child_host import *
 from .config_fleet import *
 from .config_management import *
@@ -58,8 +59,10 @@ from .proplus import *
 from .provisioning import *
 from .query_pack import *
 from .file_watch import *
+from .fleet_four_eyes import *
 from .report_branding import *
 from .repository_mirroring import *
+from .script_run_approval import *
 from .secret import *
 from .server_configuration import *
 from .software import *
@@ -67,6 +70,11 @@ from .tenancy import *
 from .upgrade_profiles import *
 
 __all__ = [
+    # Four-eyes for fleet-wide power (28.5)
+    "FleetCommandLedger",
+    "FleetScheduleApproval",
+    # Script-run approvals of the automation engine (28.5)
+    "ScriptRunApproval",
     # Core models
     "BearerToken",
     "Host",
@@ -167,6 +175,7 @@ __all__ = [
     "UserDashboardCardPreference",
     # Audit models
     "AuditLog",
+    "AuditChainMarker",
     # Default repository models
     "DefaultRepository",
     # Firewall role models

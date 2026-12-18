@@ -66,7 +66,9 @@ class GenerateTokenSpec(BaseModel):
 
     tenant_id: Optional[str] = None  # default: the active tenant
     label: str = Field(..., min_length=1, max_length=120)
+    # None: the default lifetime (30 days); never only with never_expires (28.4).
     expires_in_days: Optional[int] = Field(None, ge=1)
+    never_expires: bool = False
     max_uses: Optional[int] = Field(None, ge=1)
 
 
@@ -170,7 +172,7 @@ def _generate_token(spec: GenerateTokenSpec, username: str) -> tuple:
                 session,
                 tenant_id,
                 label=spec.label,
-                expires_at=_expires_at(spec.expires_in_days),
+                expires_at=_expires_at(spec.expires_in_days, spec.never_expires),
                 max_uses=spec.max_uses,
                 created_by=username,
             )

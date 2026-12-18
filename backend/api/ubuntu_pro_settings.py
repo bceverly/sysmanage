@@ -22,6 +22,7 @@ from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
+from backend.services import fleet_four_eyes, ubuntu_pro_key_hold
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.dispatch_audit import audit_sent
 from backend.utils.verbosity_logger import sanitize_log
@@ -34,11 +35,31 @@ router = APIRouter()
 queue_ops = QueueOperations()
 
 
+MAX_KEY_LENGTH = 128
+
+
+def _public(settings) -> "UbuntuProSettingsResponse":
+    """The settings as the client sees them: whether a key is set, never the
+    key."""
+    return UbuntuProSettingsResponse(
+        id=str(settings.id),
+        has_master_key=bool(settings.master_key),
+        organization_name=settings.organization_name,
+        auto_attach_enabled=bool(settings.auto_attach_enabled),
+        created_at=settings.created_at,
+        updated_at=settings.updated_at,
+    )
+
+
 class UbuntuProSettingsResponse(BaseModel):
     """Response model for Ubuntu Pro settings."""
 
     id: str
+    # The key itself never leaves the server (ROADMAP 28.5): it used to be
+    # returned to every signed-in user.  Always None; kept so older clients
+    # that read the field see "not shown".
     master_key: Optional[str] = None
+    has_master_key: bool = False
     organization_name: Optional[str] = None
     auto_attach_enabled: bool = False
     created_at: datetime
@@ -76,6 +97,9 @@ class UbuntuProSettingsUpdate(BaseModel):
             # Key should be at least 24 characters long
             if len(master_key) < 24:
                 raise ValueError(_("Ubuntu Pro key appears to be too short"))
+            # Stored encrypted in 255 characters
+            if len(master_key) > MAX_KEY_LENGTH:
+                raise ValueError(_("Ubuntu Pro key appears to be too long"))
         return master_key
 
     @validator("organization_name")
@@ -114,7 +138,7 @@ def get_ubuntu_pro_settings(
             db.add(settings)
             db.commit()
 
-        return settings
+        return _public(settings)
 
     except Exception as e:
         logger.exception("Error getting Ubuntu Pro settings: %s", e)
@@ -201,7 +225,7 @@ def update_ubuntu_pro_settings(
                 },
             )
 
-        return settings
+        return _public(settings)
 
     except Exception as e:
         logger.exception("Error updating Ubuntu Pro settings: %s", e)
@@ -327,6 +351,134 @@ def _require_attach_role(current_user) -> None:
         )
 
 
+# Four-eyes for fleet-wide power (28.5, Bryan 2026-12-18): an enrollment
+# aimed at more hosts than the tenant's threshold waits for a second person
+# holding Attach Ubuntu Pro.  A custom key waits in OpenBAO, never in the
+# database (services/ubuntu_pro_key_hold).
+UBUNTU_PRO_ENROLL = "ubuntu_pro"
+
+
+def _master_key(db: Session):
+    settings = db.query(models.UbuntuProSettings).first()
+    if not settings or not settings.master_key:
+        raise HTTPException(
+            status_code=400,
+            detail=_("No master key configured. Please configure a master key first."),
+        )
+    return settings
+
+
+def _active_hosts(db: Session, host_ids) -> dict:
+    """The tenant's active hosts among ``host_ids``, keyed by str(id).
+    One query rather than per-id ``.first()`` (Phase 6 N+1 audit)."""
+    return {
+        str(h.id): h
+        for h in db.query(models.Host)
+        .filter(models.Host.id.in_(host_ids), models.Host.active.is_(True))
+        .all()
+    }
+
+
+def _send_attach(db: Session, host, key: str, organization) -> dict:
+    """Queue one host's attach; its result row."""
+    from backend.websocket.messages import (  # pylint: disable=import-outside-toplevel
+        create_command_message,
+    )
+
+    try:
+        command_message = create_command_message(
+            "ubuntu_pro_attach", {"token": key, "organization": organization}
+        )
+        queue_ops.enqueue_message(
+            message_type="command",
+            message_data=command_message,
+            direction=QueueDirection.OUTBOUND,
+            host_id=host.id,
+            db=db,
+        )
+    except (ConnectionError, ValueError, RuntimeError):
+        logger.exception(
+            "Failed to send the Ubuntu Pro enrollment command to host %s",
+            sanitize_log(str(host.id)),
+        )
+        return {
+            "host_id": str(host.id),
+            "hostname": host.fqdn,
+            "success": False,
+            "error": _("Failed to send enrollment command"),
+        }
+    return {
+        "host_id": str(host.id),
+        "hostname": host.fqdn,
+        "success": True,
+        "message": _("Ubuntu Pro enrollment initiated"),
+    }
+
+
+def _enroll(  # pylint: disable=too-many-arguments
+    db: Session, current_user, host_ids, *, use_master_key: bool, key: Optional[str]
+) -> dict:
+    """Queue the attach for each active host; the key is never audited."""
+    settings = _master_key(db) if use_master_key else None
+    enrollment_key = settings.master_key if settings else key
+    organization = bool(settings) and settings.organization_name
+    active = _active_hosts(db, host_ids)
+    results = []
+    for host_id in host_ids:
+        host = active.get(str(host_id))
+        if not host:
+            results.append(
+                {
+                    "host_id": host_id,
+                    "success": False,
+                    "error": _("Host not found or inactive"),
+                }
+            )
+            continue
+        row = _send_attach(db, host, enrollment_key, organization)
+        row["host_id"] = host_id
+        results.append(row)
+    db.commit()
+    # 28.2: enroll wrote no audit entry.  The key is never audited.
+    enrolled = [r for r in results if r.get("success")]
+    audit_sent(
+        db,
+        current_user,
+        f"Requested Ubuntu Pro enrollment of {len(enrolled)} hosts",
+        entity_name=f"{len(enrolled)} hosts",
+        details={
+            "host_ids": [str(r["host_id"]) for r in enrolled],
+            "use_master_key": bool(use_master_key),
+        },
+    )
+    return {"results": results}
+
+
+def _hold(db: Session, current_user, request: "UbuntuProEnrollmentRequest"):
+    """Hold the enrollment above the threshold (its custom key into
+    OpenBAO first), or None to enroll now."""
+    hosts = list(_active_hosts(db, request.host_ids))
+    if not fleet_four_eyes.would_hold(hosts):
+        return None
+    if request.use_master_key:
+        _master_key(db)  # refused now, not after a second person approved
+    stored = {"host_ids": hosts, "use_master_key": bool(request.use_master_key)}
+    if not request.use_master_key:
+        stored["key_ref"] = ubuntu_pro_key_hold.store(request.custom_key)
+    try:
+        return fleet_four_eyes.hold(
+            db,
+            current_user,
+            kind=UBUNTU_PRO_ENROLL,
+            host_ids=hosts,
+            request=stored,
+            name=None,
+        )
+    except Exception:
+        ubuntu_pro_key_hold.delete(stored.get("key_ref"))
+        raise
+
+
 @router.post("/enroll")
 def enroll_hosts_in_ubuntu_pro(
     request: UbuntuProEnrollmentRequest,
@@ -336,122 +488,23 @@ def enroll_hosts_in_ubuntu_pro(
 ):
     """Enroll specified hosts in Ubuntu Pro using master key or custom key."""
     _require_attach_role(current_user)
+    # Validate request: if not using master key, custom key must be provided
+    if not request.use_master_key and not request.custom_key:
+        raise HTTPException(
+            status_code=422,
+            detail=_("Custom key must be provided when not using master key"),
+        )
     try:
-        from backend.websocket.messages import create_command_message
-
-        # Validate request: if not using master key, custom key must be provided
-        if not request.use_master_key and not request.custom_key:
-            raise HTTPException(
-                status_code=422,
-                detail=_("Custom key must be provided when not using master key"),
-            )
-
-        # Get the key to use for enrollment
-        enrollment_key = None
-
-        if request.use_master_key:
-            settings = db.query(models.UbuntuProSettings).first()
-
-            if not settings or not settings.master_key:
-                raise HTTPException(
-                    status_code=400,
-                    detail=_(
-                        "No master key configured. Please configure a master key first."
-                    ),
-                )
-            enrollment_key = settings.master_key
-        else:
-            enrollment_key = request.custom_key
-
-        results = []
-
-        # Bulk-fetch active hosts in one query rather than per-id
-        # ``.first()`` (flagged in the Phase 6 N+1 audit).  Key by
-        # str(id) so string host_ids from the request payload match
-        # the GUID column.
-        active_hosts_by_id = {
-            str(h.id): h
-            for h in db.query(models.Host)
-            .filter(
-                models.Host.id.in_(request.host_ids),
-                models.Host.active.is_(True),
-            )
-            .all()
-        }
-
-        for host_id in request.host_ids:
-            host = active_hosts_by_id.get(str(host_id))
-
-            if not host:
-                results.append(
-                    {
-                        "host_id": host_id,
-                        "success": False,
-                        "error": _("Host not found or inactive"),
-                    }
-                )
-                continue
-
-            try:
-                # Send Ubuntu Pro enrollment command to agent
-                command_message = create_command_message(
-                    "ubuntu_pro_attach",
-                    {
-                        "token": enrollment_key,
-                        "organization": request.use_master_key
-                        and settings
-                        and settings.organization_name,
-                    },
-                )
-
-                queue_ops.enqueue_message(
-                    message_type="command",
-                    message_data=command_message,
-                    direction=QueueDirection.OUTBOUND,
-                    host_id=host.id,
-                    db=db,
-                )
-
-                results.append(
-                    {
-                        "host_id": host_id,
-                        "hostname": host.fqdn,
-                        "success": True,
-                        "message": _("Ubuntu Pro enrollment initiated"),
-                    }
-                )
-
-            except (ConnectionError, ValueError, RuntimeError):
-                logger.exception(
-                    "Failed to send the Ubuntu Pro enrollment command to host %s",
-                    sanitize_log(host_id),
-                )
-                results.append(
-                    {
-                        "host_id": host_id,
-                        "hostname": host.fqdn,
-                        "success": False,
-                        "error": _("Failed to send enrollment command"),
-                    }
-                )
-
-        # Commit the session to persist all queued messages
-        db.commit()
-        # 28.2: enroll wrote no audit entry.  The key is never audited.
-        enrolled = [r for r in results if r.get("success")]
-        audit_sent(
+        held = _hold(db, current_user, request)
+        if held is not None:
+            return held
+        return _enroll(
             db,
             current_user,
-            f"Requested Ubuntu Pro enrollment of {len(enrolled)} hosts",
-            entity_name=f"{len(enrolled)} hosts",
-            details={
-                "host_ids": [str(r["host_id"]) for r in enrolled],
-                "use_master_key": bool(request.use_master_key),
-            },
+            request.host_ids,
+            use_master_key=request.use_master_key,
+            key=request.custom_key,
         )
-
-        return {"results": results}
-
     except HTTPException:
         raise
     except Exception as e:
@@ -460,3 +513,27 @@ def enroll_hosts_in_ubuntu_pro(
             status_code=500,
             detail=_("Failed to initiate Ubuntu Pro enrollment"),
         ) from e
+
+
+def _perform_held(db: Session, current_user, stored: dict) -> dict:
+    """Approving a held enrollment: the stored hosts, as the approver, with
+    the master key as it is now or the key kept in OpenBAO."""
+    key = None
+    if not stored.get("use_master_key"):
+        key = ubuntu_pro_key_hold.read(stored["key_ref"])
+    return _enroll(
+        db,
+        current_user,
+        stored["host_ids"],
+        use_master_key=bool(stored.get("use_master_key")),
+        key=key,
+    )
+
+
+fleet_four_eyes.register(
+    UBUNTU_PRO_ENROLL,
+    role=SecurityRoles.ATTACH_UBUNTU_PRO,
+    denied=lambda: _("Permission denied: ATTACH_UBUNTU_PRO role required"),
+    perform=_perform_held,
+    closed=lambda stored: ubuntu_pro_key_hold.delete(stored.get("key_ref")),
+)

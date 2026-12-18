@@ -36,6 +36,8 @@
     "modeOptional": "選用",
     "modeOptionalHelp": "代理提供的憑證必須對其主機有效；沒有憑證的代理仍可憑主機權杖連線。",
     "noneYet": "目前還沒有主機提供憑證。代理在更新後會取得憑證；伺服器套件新增其代理憑證設定後，nginx 就會要求提供憑證（當 SysManage CA 存在時，升級會完成此操作）。",
+    "notCheckedYet": "憑證已設為強制，但 nginx 尚未轉送任何代理憑證，因此主機仍憑其主機權杖被接受。伺服器套件的下一次升級會新增要求代理提供憑證的 nginx 設定。",
+    "recommendEnforce": "建議：強制。新安裝會強制要求代理憑證；此安裝會保留目前模式，直到您變更為止。當每台主機都提供有效憑證後，請設為強制。",
     "saveError": "無法儲存代理憑證設定。",
     "title": "代理憑證（雙向 TLS）"
   },
@@ -340,7 +342,11 @@
     "revokeError": "撤銷 API 金鑰失敗。",
     "revoked": "已撤銷",
     "status": "狀態",
-    "title": "API 金鑰"
+    "title": "API 金鑰",
+    "lifetimeHelp": "金鑰最長有效一年。留空則有效期正好為一年。",
+    "tooLong": "API 金鑰最長有效一年。請選擇較早的到期時間。",
+    "expiryBackfilled": "由升級設定",
+    "expiryBackfilledHint": "此金鑰原先沒有到期時間。API 金鑰現在最長有效一年，因此升級為其設定了自升級之日起一年後的到期時間。請在此之前建立新金鑰。"
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana 整合",
     "useManagedServer": {
       "label": "使用託管伺服器"
+    },
+    "otlpTls": {
+      "label": "透過 TLS 傳送指標",
+      "help": "SysManage 部署的收集器透過 TLS 傳送指標（OTLP，連接埠 4317），並檢查接收端的憑證。僅在接收端接受 TLS 時開啟；要生效，請在每台主機上重新部署 OpenTelemetry。"
+    },
+    "otlpCa": {
+      "label": "接收端 CA 憑證（PEM，選填）",
+      "help": "適用於憑證由私有 CA 簽發的接收端。留空：使用各主機信任的 CA。"
     }
   },
   "graylog": {
@@ -1299,7 +1313,7 @@
     "reasonNotPrivileged": "代理程式在此主機上沒有 root 權限（它以非特權身分執行，且無法使用 sudo 或 doas）",
     "reasonEnginePlan": "僅作為 SysManage 部署計畫執行，而不是作為直接的代理程式命令",
     "reasonSandboxed": "代理程式在無法執行特權操作的沙箱（嚴格模式 snap 或 Flatpak）中執行",
-    "reasonTurnedOffOnHost": "在 ⟨0⟩ 主機的代理配置檔案中關閉了它。",
+    "reasonTurnedOffOnHost": "已在此主機的代理程式設定檔中關閉",
     "reasonRollingRelease": "滾動發行版：沒有可升級到的更新版本",
     "reasonNoInPlaceUpgrade": "此版本無法就地升級到更新的版本",
     "reasonNeedsVolumeOwner": "需要磁碟區擁有者的密碼（Apple Silicon），而代理程式沒有該密碼",
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm 為每台虛擬機器配置一個 vCPU。",
     "childHostSizingMemoryLabel": "記憶體 (GiB)",
     "childHostSizingDiskLabel": "磁碟 (GiB)",
-    "childHostResources": "資源"
+    "childHostResources": "資源",
+    "refusedCommands": {
+      "title": "已被此主機的命令策略拒絕",
+      "help": "此主機的代理程式設定檔 (command_policy.allow) 決定主機接受哪些類型的命令。SysManage 無法變更它：只有主機的管理員可以變更。",
+      "accepts": "此處接受：{{classes}}",
+      "item": "{{time}}：{{command}}（不接受{{commandClass}}）"
+    }
   },
   "hostGroup": {
     "add": "新增",
@@ -2095,10 +2115,7 @@
     "updates": "更新",
     "viewParent": "查看父主機",
     "reenroll": "重新註冊代理",
-    "reenrollHint": "用於遺失憑證的重新安裝代理：清除憑證並將主機恢復為待核准狀態",
     "confirmReenroll": "重新註冊此主機的代理？",
-    "confirmReenrollMessage": "這會清除 {{hostname}} 的代理憑證，並將主機恢復為待核准狀態。在代理被重新安裝並遺失憑證時使用：下一個以此主機身分連線的代理會取得新憑證，在您再次核准該主機之前，不接受它傳送的任何內容。",
-    "reenrollDone": "憑證已清除。代理重新連線後，請再次核准該主機。",
     "reenrollFailed": "重新註冊主機失敗",
     "heldCount": "暫緩：{{count}}",
     "heldTitle": "有命令正在等待維護時段",
@@ -2123,7 +2140,15 @@
       "unknownTip": "自此伺服器升級以來未連線。"
     },
     "bulkPartialFailure": "已傳送到 {{sent}} 台主機。未傳送：\n{{hosts}}",
-    "repairFailed": "無法要求修復套件管理員。"
+    "repairFailed": "無法要求修復套件管理員。",
+    "approveFailed": "無法核准這些主機。",
+    "deleteFailed": "無法刪除這些主機。",
+    "refreshFailed": "無法要求這些主機重新整理其資料。",
+    "reenrollCodeTitle": "一次性重新註冊代碼",
+    "reenrollCodeMessage": "請將此代碼作為 security.reenroll_code 寫入 {{hostname}} 的代理程式設定，然後重新啟動代理程式。此代碼只能使用一次，於 {{expires}} 到期，且不會再次顯示。出示此代碼的代理程式將取得新的憑證，舊憑證隨即失效。",
+    "confirmReenrollCodeMessage": "這會為 {{hostname}} 簽發一個一次性代碼。當代理程式被重新安裝並遺失憑證時使用：只有出示該代碼的代理程式才能接管此主機，沒有代碼的註冊得不到此主機的任何內容。在代碼被使用之前，目前的憑證仍然有效。",
+    "reenrollCodeHint": "適用於重新安裝後遺失憑證的代理程式：簽發一個一次性代碼，使其可以接管此主機",
+    "noRebootRole": "您沒有「重新開機主機」角色。"
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "請檢查主機詳細資訊或代理程式記錄以獲取有關註冊程序的更多資訊。",
       "selectedHosts": "選定的主機",
       "title": "Ubuntu Pro註冊",
-      "useMasterKey": "使用設定的主密鑰"
+      "useMasterKey": "使用設定的主密鑰",
+      "heldLabel": "等待核准"
     },
     "errors": {
       "clearFailed": "清除主密鑰失敗",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "自動附加已啟用",
       "autoAttachEnabledHelp": "使用主密鑰自動將新的Ubuntu主機附加到Pro",
       "masterKey": "Ubuntu Pro主密鑰",
-      "masterKeyHelp": "基於合同的Ubuntu Pro密鑰，以\"C\"開頭。留空以刪除。",
+      "masterKeyHelpKeep": "基於合約的 Ubuntu Pro 金鑰，以 \"C\" 開頭。留空則保留已儲存的金鑰。",
       "organizationName": "組織名稱",
       "organizationNameHelp": "Ubuntu Pro註冊的可選組織名稱"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "更新 {{count}} 主機上的代理",
       "otelDeployWhat": "在 {{count}} 主機上部署 OpenTelemetry",
       "otelDeployWhat_one": "在{{count}}主機上部署OpenTelemetry",
-      "otelDeployWhat_other": "在 {{count}} 主機上部署 OpenTelemetry"
+      "otelDeployWhat_other": "在 {{count}} 主機上部署 OpenTelemetry",
+      "hostApproveWhat": "核准 {{count}} 台待處理主機",
+      "hostApproveWhat_one": "核准 {{count}} 台待處理主機",
+      "hostApproveWhat_other": "核准 {{count}} 台待處理主機",
+      "hostDeleteWhat": "刪除 {{count}} 台主機",
+      "hostDeleteWhat_one": "刪除 {{count}} 台主機",
+      "hostDeleteWhat_other": "刪除 {{count}} 台主機",
+      "mwQuarantineWhat": "隔離 {{count}} 台主機上發現的惡意軟體",
+      "mwQuarantineWhat_one": "隔離 {{count}} 台主機上發現的惡意軟體",
+      "mwQuarantineWhat_other": "隔離 {{count}} 台主機上發現的惡意軟體",
+      "mwRestoreWhat": "還原 {{count}} 台主機上被隔離的檔案",
+      "mwRestoreWhat_one": "還原 {{count}} 台主機上被隔離的檔案",
+      "mwRestoreWhat_other": "還原 {{count}} 台主機上被隔離的檔案",
+      "ubuntuProWhat": "將 {{count}} 台主機連結到 Ubuntu Pro",
+      "ubuntuProWhat_one": "將 {{count}} 台主機連結到 Ubuntu Pro",
+      "ubuntuProWhat_other": "將 {{count}} 台主機連結到 Ubuntu Pro",
+      "hostCommandWhat": "{{name}}（逐台向 {{count}} 台主機傳送命令之後）",
+      "hostCommandWhat_one": "{{name}}（逐台向 {{count}} 台主機傳送命令之後）",
+      "hostCommandWhat_other": "{{name}}（逐台向 {{count}} 台主機傳送命令之後）",
+      "fleetWindowLabel": "時間範圍（分鐘）",
+      "fleetSummaryWindow": "傳送到單台主機的命令也會計入：一旦某個人或 API 金鑰在 {{minutes}} 分鐘內向超過 {{count}} 台主機傳送了命令，後續命令也需等待。",
+      "fleetSummaryWindow_one": "傳送到單台主機的命令也會計入：一旦某個人或 API 金鑰在 {{minutes}} 分鐘內向超過 {{count}} 台主機傳送了命令，後續命令也需等待。",
+      "fleetSummaryWindow_other": "傳送到單台主機的命令也會計入：一旦某個人或 API 金鑰在 {{minutes}} 分鐘內向超過 {{count}} 台主機傳送了命令，後續命令也需等待。",
+      "schedCfgJobWhat": "核准作業範本 {{name}} 的排程（{{count}} 台主機）",
+      "schedCfgJobWhat_one": "核准作業範本 {{name}} 的排程（{{count}} 台主機）",
+      "schedCfgJobWhat_other": "核准作業範本 {{name}} 的排程（{{count}} 台主機）",
+      "schedUpdProfWhat": "核准升級設定檔 {{name}} 的排程（{{count}} 台主機）",
+      "schedUpdProfWhat_one": "核准升級設定檔 {{name}} 的排程（{{count}} 台主機）",
+      "schedUpdProfWhat_other": "核准升級設定檔 {{name}} 的排程（{{count}} 台主機）",
+      "fleetHostsUnknown": "站點上的所有主機（尚未回報數量）",
+      "unknownCountWhat": "{{name}}（未回報主機數量的站點上的所有主機）"
     },
     "hold": {
       "button": "法律保留",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "管理軟體庫鏡像",
       "manage_package_profiles": "管理設定檔",
       "manage_report_templates": "管理報告模板",
-      "manage_dynamic_secrets": "管理動態密鑰"
+      "manage_dynamic_secrets": "管理動態密鑰",
+      "manage_alerting": "管理警示",
+      "manage_provisioning": "管理佈建"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "已知主機",
       "unverified": "不是已驗證的主機",
       "lastSeen": "最後嘗試 {{when}}",
-      "attempts": "嘗試次數：{{attempts}}"
+      "attempts": "嘗試次數：{{attempts}}",
+      "clearBoth": "清除兩份清單",
+      "unidentifiedTitle": "被拒絕的未識別用戶端",
+      "unidentifiedText": "這些用戶端在最近 7 天內提出了傳統金鑰交換，但從未證明自己是您的代理程式之一。它們通常是網際網路掃描程式，沒有接觸到任何主機或任何資料。僅當某個用戶端來自您知道的位址時才需要調查。"
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "這針對 {{count}} 個主機，因此會在備份頁面等待另一位具有相同權限的人來批准。",
     "held_one": "這是針對主機 {{count}} 設計的，因此會在備份頁面等待另一位具有相同權限的人來審核。",
-    "held_other": "這針對 {{count}} 個主機，因此會在備份頁面等待另一位具有相同權限的人來批准。"
+    "held_other": "這針對 {{count}} 個主機，因此會在備份頁面等待另一位具有相同權限的人來批准。",
+    "rateHeld": "您在幾分鐘內逐台向 {{count}} 台主機傳送了命令，因此此命令需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "rateHeld_one": "您在幾分鐘內逐台向 {{count}} 台主機傳送了命令，因此此命令需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "rateHeld_other": "您在幾分鐘內逐台向 {{count}} 台主機傳送了命令，因此此命令需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "scheduleHeld": "已儲存。此排程在 {{count}} 台主機上執行，因此其執行需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "scheduleHeld_one": "已儲存。此排程在 {{count}} 台主機上執行，因此其執行需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "scheduleHeld_other": "已儲存。此排程在 {{count}} 台主機上執行，因此其執行需等待具有相同角色的第二個人在「備份」頁面上核准。",
+    "heldUnknown": "此操作針對一個尚未回報其主機數量的站點上的所有主機，因此需要等待具有相同角色的第二個人在備份頁面上核准。"
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "清單",
+      "updates": "軟體更新",
+      "system": "系統變更",
+      "security": "安全掃描",
+      "scripts": "指令碼和程式碼",
+      "backups": "備份",
+      "unclassified": "未分類的命令"
+    }
   }
 }

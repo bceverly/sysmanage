@@ -528,6 +528,11 @@ class User(Base):
     is_locked = Column(Boolean, nullable=False, default=False)
     failed_login_attempts = Column(Integer, nullable=False, default=0)
     locked_at = Column(DateTime, nullable=True)
+    # Set by an administrator's Lock User (q158rolekeychain): such a lock also
+    # stops the account's API keys; a lockout from failed sign-ins does not.
+    # A server default only, so code inserting users at an older revision
+    # (migration tests) does not name a column that is not there yet.
+    locked_by_admin = Column(Boolean, nullable=False, server_default=false())
     first_name = Column(String(100), nullable=True)
     last_name = Column(String(100), nullable=True)
     profile_image = Column(LargeBinary, nullable=True)
@@ -568,6 +573,12 @@ class User(Base):
     # signed-in request carries a different supported language; NULL until
     # then, which means the server's language.
     preferred_language = Column(String(16), nullable=True)
+
+    # Every session token issued before this moment (its ``iat``) is refused
+    # (backend/auth/session_state.py): set on a password change or reset, an
+    # administrator disabling, locking or renaming the account, and an MFA
+    # reset.  NULL means no revocation has happened yet.
+    sessions_valid_after = Column(DateTime, nullable=True)
 
     # Relationships
     security_roles = relationship(
@@ -615,7 +626,16 @@ class User(Base):
         if self._role_cache is None:
             return False
 
-        return self._role_cache.has_role(role)
+        granted = self._role_cache.has_role(role)
+        if granted:
+            # Four-eyes (28.5): a per-host request held by the rate-based
+            # hold is approved only by someone holding the roles it used.
+            from backend.services.fleet_rate_hold import (  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+                note_role,
+            )
+
+            note_role(role)
+        return granted
 
     def has_any_role(self, roles):
         """
@@ -916,6 +936,12 @@ class AuditLog(Base):
     integrity_hash = Column(
         String(64), nullable=True
     )  # SHA-256 hash for tamper-evident logging
+    # The hash chain (ROADMAP 28.5, backend/services/audit_chain.py): set when
+    # the row is sealed, a few seconds after it is written.
+    chain_seq = Column(BigInteger, nullable=True, unique=True, index=True)
+    chain_prev = Column(String(64), nullable=True)
+    chain_hash = Column(String(64), nullable=True)
+    chain_key = Column(String(16), nullable=True)
 
     def __repr__(self):
         return f"<AuditLog(id={self.id}, user='{self.username}', action='{self.action_type}', entity='{self.entity_type}')>"

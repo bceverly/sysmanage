@@ -23,7 +23,7 @@ from backend.persistence import db as db_module
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import os_family
+from backend.services import fleet_rate_hold, os_family
 from backend.services.audit_service import AuditService, EntityType
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
@@ -108,6 +108,29 @@ def host_matches_os_name(host, os_name: str) -> bool:
     return bool(wanted) and (release.startswith(wanted) or host.platform == wanted)
 
 
+def hosts_matching_os(db_session: Session, os_name: str) -> list:
+    """Every approved host with a matching OS, through the shared resolver
+    ("RHEL" matches "Red Hat Enterprise 9.4", "Rocky Linux" matches "Rocky
+    9.5"); a versioned name ("Ubuntu 25.04") still matches by release prefix
+    (28.16 G10)."""
+    return [
+        host
+        for host in db_session.query(models.Host)
+        .filter(models.Host.approval_status == "approved")
+        .all()
+        if host_matches_os_name(host, os_name)
+    ]
+
+
+def _hold_before_commit(db_session: Session, os_name: str) -> None:
+    """The four-eyes rate hold, checked before the setting is committed: the
+    hosts it is pushed to next could hold the request, and a held request
+    must have written nothing (Bryan's decision 24, 2026-12-18)."""
+    fleet_rate_hold.hold_before_commit(
+        db_session, [host.id for host in hosts_matching_os(db_session, os_name)]
+    )
+
+
 def apply_repository_to_matching_hosts(
     db_session: Session, os_name: str, repository_url: str, action: str = "add"
 ):
@@ -121,17 +144,7 @@ def apply_repository_to_matching_hosts(
         action: "add" or "delete"
     """
     try:
-        # Find all approved hosts with matching OS, through the shared
-        # resolver ("RHEL" matches "Red Hat Enterprise 9.4", "Rocky Linux"
-        # matches "Rocky 9.5"); a versioned name ("Ubuntu 25.04") still
-        # matches by release prefix (28.16 G10).
-        hosts = [
-            host
-            for host in db_session.query(models.Host)
-            .filter(models.Host.approval_status == "approved")
-            .all()
-            if host_matches_os_name(host, os_name)
-        ]
+        hosts = hosts_matching_os(db_session, os_name)
 
         logger.info(
             "Found %d hosts matching OS '%s' for repository %s",
@@ -427,6 +440,7 @@ def create_default_repository(
             created_by=auth_user_id,
         )
         db_session.add(new_repo)
+        _hold_before_commit(db_session, repo_data.os_name)
         db_session.commit()
         db_session.refresh(new_repo)
 
@@ -523,6 +537,7 @@ def delete_default_repository(
         repo_package_manager = repo.package_manager
         repo_url = repo.repository_url
 
+        _hold_before_commit(db_session, repo_os_name)
         db_session.delete(repo)
         db_session.commit()
 

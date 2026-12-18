@@ -7,7 +7,7 @@ import { renderHook, act } from '@testing-library/react';
 import type { TFunction } from 'i18next';
 
 vi.mock('../../../Services/api', () => ({
-    default: { get: vi.fn() },
+    default: { get: vi.fn(), post: vi.fn() },
 }));
 
 vi.mock('../../../Services/hosts', () => ({
@@ -24,6 +24,7 @@ import { useHostUbuntuPro } from '../useHostUbuntuPro';
 import type { SysManageHost, UbuntuProInfo } from '../../../Services/hosts';
 
 const mockGet = axiosInstance.get as unknown as ReturnType<typeof vi.fn>;
+const mockPost = axiosInstance.post as unknown as ReturnType<typeof vi.fn>;
 const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 const t = ((key: string, fallback?: string) => fallback ?? key) as unknown as TFunction;
 
@@ -95,14 +96,21 @@ describe('useHostUbuntuPro', () => {
     });
 
     describe('attach', () => {
-        test('master key present → attach directly + poll', async () => {
-            mockGet.mockResolvedValueOnce({ data: { master_key: 'MASTER' } });
+        test('master key present → the server attaches with it + poll', async () => {
+            // The key itself never reaches the browser: only whether one is set.
+            mockGet.mockResolvedValueOnce({ data: { has_master_key: true } });
+            mockPost.mockResolvedValueOnce({ data: {} });
             m(hosts.doGetHostUbuntuPro).mockResolvedValue(proInfo({ attached: true }));
             const { result, setSnackbarSeverity } = setup();
             await act(async () => {
                 await result.current.handleUbuntuProAttach();
             });
-            expect(hosts.doAttachUbuntuPro).toHaveBeenCalledWith('h1', 'MASTER');
+            expect(mockGet).toHaveBeenCalledWith('/api/v1/ubuntu-pro/master-key/status');
+            expect(mockPost).toHaveBeenCalledWith('/api/v1/ubuntu-pro/enroll', {
+                host_ids: ['h1'],
+                use_master_key: true,
+            });
+            expect(hosts.doAttachUbuntuPro).not.toHaveBeenCalled();
             expect(setSnackbarSeverity).toHaveBeenCalledWith('success');
             await act(async () => {
                 await vi.advanceTimersByTimeAsync(2500);
@@ -110,8 +118,8 @@ describe('useHostUbuntuPro', () => {
         });
 
         test('master key attach failure → error snackbar', async () => {
-            mockGet.mockResolvedValueOnce({ data: { master_key: 'MASTER' } });
-            m(hosts.doAttachUbuntuPro).mockRejectedValueOnce(new Error('boom'));
+            mockGet.mockResolvedValueOnce({ data: { has_master_key: true } });
+            mockPost.mockRejectedValueOnce(new Error('boom'));
             const { result, setSnackbarSeverity } = setup();
             await act(async () => {
                 await result.current.handleUbuntuProAttach();
@@ -120,7 +128,7 @@ describe('useHostUbuntuPro', () => {
         });
 
         test('no master key → opens token dialog', async () => {
-            mockGet.mockResolvedValueOnce({ data: { master_key: '' } });
+            mockGet.mockResolvedValueOnce({ data: { has_master_key: false } });
             const { result } = setup();
             await act(async () => {
                 await result.current.handleUbuntuProAttach();

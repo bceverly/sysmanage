@@ -356,6 +356,8 @@ Step "Service starts and listens on 443" {
 } | Out-Null
 
 Step "HTTPS responds over TLS" {
+    # -k on purpose: a fresh install serves its own self-signed certificate on
+    # this machine's loopback, and the test only reads the status code (28.4).
     $code = (& curl.exe -k -s -o NUL -w "%{http_code}" https://localhost/ 2>&1)
     if (-not $code) { throw "no HTTP response at all - TLS handshake or listener problem" }
     if ($code -eq "000") { throw "curl could not connect (code 000) - check the nginx error log below" }

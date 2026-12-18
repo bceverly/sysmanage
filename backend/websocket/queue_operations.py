@@ -182,6 +182,19 @@ class QueueOperations:
             db = _open_enqueue_session(host_id)
 
         try:
+            if direction == "outbound" and host_id is not None:
+                # Four-eyes (28.5): a person or API key sending commands to
+                # more hosts one at a time than the tenant's threshold is held
+                # (raises fleet_rate_hold.RateHeld before anything is queued).
+                # Counted in the session that queues it, so the ledger row and
+                # the sender's lock end with the queue row's transaction --
+                # also when this opened its own session (that was not counted).
+                from backend.services import (  # noqa: PLC0415  pylint: disable=import-outside-toplevel
+                    fleet_rate_hold,
+                )
+
+                fleet_rate_hold.on_command(db, host_id, message_type, message_data)
+
             duplicate_id = enqueue_guards.duplicate_of(
                 db,
                 enqueue_guards.EnqueueTarget(

@@ -75,12 +75,20 @@ LAYOUT = {
         "python": "~\\dev\\sysmanage-agent\\.venv\\Scripts\\python.exe",
     },
 }
+
+
+def _verify_ssl_text(args) -> str:
+    """The lab agent verifies the server unless --insecure says it is a
+    self-signed lab server (28.4)."""
+    return "false" if args.insecure else "true"
+
+
 CONFIG = """# Written by clock_skew_host_test.py -- the original is put back after.
 server:
   hostname: '{host}'
   port: {port}
   use_https: {https}
-  verify_ssl: false
+  verify_ssl: {verify}
 client:
   registration_retry_interval: 15
   max_registration_retries: -1
@@ -419,6 +427,7 @@ def bring_up(args, token, remote, results, state):
     text = CONFIG.format(
         host=host, port=port, https="true" if https else "false", log=remote.log,
         db=remote.db, security=security,
+        verify=_verify_ssl_text(args),
     )  # fmt: skip
     if not remote.write_config(text):
         log(results, f"could not write {remote.config}")

@@ -164,8 +164,9 @@ def _write_app_token(app_token_file: str, owner, token: str) -> None:
 
     The data-plane app (running as the service user,
     not root) reads this to authenticate to the local OpenBAO, so no token
-    lives in sysmanage.yaml.  Single-node appliance: the app token is the root
-    token; scoping it to a least-privilege policy is a hardening follow-up.
+    lives in sysmanage.yaml.  The token is the least-privilege app token
+    (``ensure_app_token``), never the root token unless that could not be
+    made (ROADMAP 28.5).
     """
     gid = None
     if owner:
@@ -184,6 +185,177 @@ def _write_app_token(app_token_file: str, owner, token: str) -> None:
     # root token it could replace (2026-12-08).
     _write_private(app_token_file, token, 0o640, gid)
     print(f"App OpenBAO token written to {app_token_file} (0640).")
+
+
+# ---------------------------------------------------------------------------
+# The server's own token: least privilege (ROADMAP 28.5).  It used to be the
+# root token, which reads and rewrites everything in OpenBAO, every tenant's
+# backup keys included.  The app token holds one policy, APP_POLICY: exactly
+# the paths the server and its engines call (KV on its own mount, dynamic
+# database credentials and their leases, tenant provisioning, the tenants'
+# backup-key mounts through their token role, and support-grant leases
+# through their own token role).  It is periodic: renewed here on every
+# OpenBAO start and by the server itself (auth/token/renew-self).
+# ---------------------------------------------------------------------------
+
+APP_POLICY = "sysmanage-app"
+APP_TOKEN_PERIOD = "768h"
+SUPPORT_LEASE_ROLE = "sysmanage-support-lease"
+TENANT_BACKUP_PREFIX = "sysmanage-backup-"
+TENANT_BACKUP_ROLE = "sysmanage-tenant-backup"
+
+
+def app_policy(kv_mount: str = "secret", db_mount: str = "database") -> str:
+    """The HCL of the server's own policy."""
+    return f"""
+# SysManage server -- least privilege (written by openbao_init_unseal.py).
+path "{kv_mount}/data/*"     {{ capabilities = ["create", "read", "update", "delete", "list"] }}
+path "{kv_mount}/metadata/*" {{ capabilities = ["read", "list", "delete"] }}
+path "{db_mount}/creds/*"    {{ capabilities = ["read"] }}
+path "{db_mount}/config/*"   {{ capabilities = ["create", "update", "read", "delete"] }}
+path "{db_mount}/roles/*"    {{ capabilities = ["create", "update", "read", "delete"] }}
+path "sys/mounts/{db_mount}" {{ capabilities = ["create", "update", "read"] }}
+path "sys/leases/renew"      {{ capabilities = ["update"] }}
+path "sys/leases/revoke"     {{ capabilities = ["update"] }}
+path "sys/leases/revoke-prefix/{db_mount}/creds/*" {{ capabilities = ["update", "sudo"] }}
+path "sys/mounts/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "sys/policies/acl/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "auth/token/create/{TENANT_BACKUP_ROLE}" {{ capabilities = ["create", "update"] }}
+path "auth/token/create/{SUPPORT_LEASE_ROLE}" {{ capabilities = ["create", "update"] }}
+path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
+""".strip()
+
+
+def _ok(status) -> bool:
+    return status in (200, 204)
+
+
+def _write_roles(addr: str, root: str) -> bool:
+    """The token roles the app token mints through (it holds no sudo on
+    auth/token/create, which would let it mint any non-root policy)."""
+    roles = {
+        TENANT_BACKUP_ROLE: {
+            "allowed_policies_glob": [f"{TENANT_BACKUP_PREFIX}*"],
+            "orphan": True,
+            "renewable": True,
+            "token_period": APP_TOKEN_PERIOD,
+            "token_no_default_policy": True,
+        },
+        # A support grant's lease: an orphan, non-renewable token with the
+        # default policy only.  It authenticates nothing; it is the grant's
+        # revocable, expiring handle in OpenBAO.
+        SUPPORT_LEASE_ROLE: {
+            "allowed_policies": ["default"],
+            "orphan": True,
+            "renewable": False,
+        },
+    }
+    for name, body in roles.items():
+        status, _ = _api(addr, f"/v1/auth/token/roles/{name}", "POST", body, token=root)
+        if not _ok(status):
+            print(
+                f"WARNING: writing token role {name} failed: {status}", file=sys.stderr
+            )
+            return False
+    return True
+
+
+def _stored_app_token(addr: str, root: str, keyfile: str):
+    """The app token an earlier run made, renewed, if it still holds the app
+    policy and nothing more; else None."""
+    try:
+        with open(keyfile, encoding="utf-8") as handle:
+            token = json.load(handle).get("app_token")
+    except (OSError, ValueError):
+        return None
+    if not token:
+        return None
+    status, body = _api(
+        addr, "/v1/auth/token/lookup", "POST", {"token": token}, token=root
+    )
+    policies = set(((body or {}).get("data") or {}).get("policies") or [])
+    if status != 200 or policies - {"default"} != {APP_POLICY}:
+        return None
+    _api(addr, "/v1/auth/token/renew", "POST", {"token": token}, token=root)
+    return token
+
+
+def _remember_app_token(keyfile: str, token: str) -> None:
+    try:
+        with open(keyfile, encoding="utf-8") as handle:
+            material = json.load(handle)
+    except (OSError, ValueError):
+        material = {}
+    material["app_token"] = token
+    _write_keyfile(keyfile, material)
+
+
+def ensure_app_token(
+    addr: str,
+    root: str,
+    keyfile=None,
+    kv_mount: str = "secret",
+    db_mount: str = "database",
+):
+    """Write the app policy and token roles, and return the server's
+    least-privilege token (the stored one, renewed, or a new one, kept in
+    ``keyfile``).  None when OpenBAO refused any step: the caller decides
+    what to fall back to and says so."""
+    status, _ = _api(
+        addr,
+        f"/v1/sys/policies/acl/{APP_POLICY}",
+        "PUT",
+        {"policy": app_policy(kv_mount, db_mount)},
+        token=root,
+    )
+    if not _ok(status) or not _write_roles(addr, root):
+        print(
+            f"WARNING: writing the {APP_POLICY} policy failed: {status}",
+            file=sys.stderr,
+        )
+        return None
+    token = _stored_app_token(addr, root, keyfile) if keyfile else None
+    if token:
+        return token
+    status, body = _api(
+        addr,
+        "/v1/auth/token/create",
+        "POST",
+        {
+            "policies": [APP_POLICY],
+            "period": APP_TOKEN_PERIOD,
+            "renewable": True,
+            "no_parent": True,
+            "display_name": "sysmanage-server",
+        },
+        token=root,
+    )
+    token = ((body or {}).get("auth") or {}).get("client_token")
+    if not _ok(status) or not token:
+        print(f"WARNING: issuing the app token failed: {status}", file=sys.stderr)
+        return None
+    if keyfile:
+        _remember_app_token(keyfile, token)
+    print(f"Issued the least-privilege OpenBAO app token ({APP_POLICY}).")
+    return token
+
+
+def _deliver_app_token(args, root) -> None:
+    """Write the app token file: the least-privilege token, or (only when
+    asked with --root-app-token, or when it could not be made) the root."""
+    token = None
+    if not args.root_app_token:
+        token = ensure_app_token(
+            args.addr, root, args.keyfile, args.kv_mount, args.db_mount
+        )
+        if not token:
+            print(
+                "WARNING: the least-privilege app token could not be made; the "
+                "server gets the ROOT token until the next OpenBAO start.  "
+                "Check the messages above.",
+                file=sys.stderr,
+            )
+    _write_app_token(args.app_token_file, args.app_token_owner, token or root)
 
 
 def _ensure_kv_mount(addr: str, token: str, mount: str) -> bool:
@@ -332,6 +504,17 @@ def main() -> int:
         default="secret",
         help="Ensure a kv-v2 secrets engine at this path (vault.mount_path).",
     )
+    parser.add_argument(
+        "--db-mount",
+        default="database",
+        help="The database secrets engine's path (vault.database_mount_path).",
+    )
+    parser.add_argument(
+        "--root-app-token",
+        action="store_true",
+        help="Give the server the ROOT token instead of its least-privilege "
+        "token (escape hatch; not recommended).",
+    )
     args = parser.parse_args()
 
     if not _wait_for_listener(args.addr):
@@ -353,7 +536,7 @@ def main() -> int:
     # Deliver the app token (idempotent) once OpenBAO is unsealed.
     if args.app_token_file:
         if token:
-            _write_app_token(args.app_token_file, args.app_token_owner, token)
+            _deliver_app_token(args, token)
         else:
             print(
                 f"WARNING: no root token in {args.keyfile}; app token not written",

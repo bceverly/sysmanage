@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 from uuid import UUID
 
-from sqlalchemy import and_, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.persistence.models.federation import (
@@ -68,6 +68,63 @@ def _require(session: Session, lease_id: Any) -> FederationSecretLease:
     return row
 
 
+# A site's lease request carries values for these columns; longer text is
+# refused before the database would reject it.
+_REQUEST_TEXT_LIMITS = (
+    ("host_id", 255),
+    ("secret_name", 255),
+    ("backend_role", 255),
+    ("kind", 40),
+    ("correlation_key", 64),
+)
+# Requested + active leases one site may hold at a time, so a compromised
+# site cannot make the coordinator mint credentials into the master Vault
+# without end (ROADMAP 28.4).
+MAX_OPEN_LEASES_PER_SITE = 10_000
+
+
+class TooManyOpenLeasesError(FederationSecretLeaseError, ValueError):
+    """A site already holds ``MAX_OPEN_LEASES_PER_SITE`` open leases."""
+
+
+def _check_request_fields(
+    host_id: Any,
+    secret_name: Any,
+    backend_role: Any,
+    kind: Any,
+    correlation_key: Any,
+) -> None:
+    """Refuse a lease request with a missing or oversized value."""
+    if not host_id or not secret_name or not backend_role or not kind:
+        raise ValueError("host_id, secret_name, backend_role, kind are required")
+    values = (host_id, secret_name, backend_role, kind, correlation_key)
+    for (label, limit), value in zip(_REQUEST_TEXT_LIMITS, values):
+        if value is None:
+            continue
+        if not isinstance(value, str) or len(value) > limit:
+            raise ValueError(f"{label} must be text of at most {limit} characters")
+
+
+def _check_open_lease_count(session: Session, site_uid: UUID) -> None:
+    """Refuse a new request once the site holds the most open leases allowed."""
+    open_count = session.execute(
+        select(func.count())  # pylint: disable=not-callable
+        .select_from(FederationSecretLease)
+        .where(
+            and_(
+                FederationSecretLease.site_id == site_uid,
+                FederationSecretLease.status.in_(
+                    (FED_LEASE_REQUESTED, FED_LEASE_ACTIVE)
+                ),
+            )
+        )
+    ).scalar_one()
+    if open_count >= MAX_OPEN_LEASES_PER_SITE:
+        raise TooManyOpenLeasesError(
+            f"Site {site_uid} already holds {open_count} open secret leases"
+        )
+
+
 # ---------------------------------------------------------------------
 # Lifecycle transitions
 # ---------------------------------------------------------------------
@@ -92,13 +149,23 @@ def record_requested_lease(
     same key returns the existing row rather than duplicating a request.
     Caller commits.
     """
-    if not host_id or not secret_name or not backend_role or not kind:
-        raise ValueError("host_id, secret_name, backend_role, kind are required")
+    _check_request_fields(host_id, secret_name, backend_role, kind, correlation_key)
+    if ttl_seconds is not None and (
+        isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, int)
+    ):
+        raise ValueError("ttl_seconds must be a whole number of seconds")
+    site_uid = _coerce_uuid(site_id)
     if correlation_key:
+        # Scoped to the requesting site (ROADMAP 28.4): the key used to be
+        # looked up fleet-wide, so a site could claim another site's key
+        # first and have that site's request answered with its own row.
         existing = (
             session.execute(
                 select(FederationSecretLease).where(
-                    FederationSecretLease.correlation_key == correlation_key
+                    and_(
+                        FederationSecretLease.correlation_key == correlation_key,
+                        FederationSecretLease.site_id == site_uid,
+                    )
                 )
             )
             .scalars()
@@ -106,8 +173,9 @@ def record_requested_lease(
         )
         if existing is not None:
             return existing
+    _check_open_lease_count(session, site_uid)
     row = FederationSecretLease(
-        site_id=_coerce_uuid(site_id),
+        site_id=site_uid,
         host_id=host_id,
         secret_name=secret_name,
         backend_role=backend_role,

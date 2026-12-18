@@ -78,7 +78,10 @@ class TestGrantAndRevoke:
             json={"is_admin": False},
         )
         assert response.status_code == 200
-        assert session.query(models.AuditLog).count() == 0
+        # No administrator-rights entry; the request itself is still in the
+        # trail (the audit trail middleware, 28.5)
+        rows = session.query(models.AuditLog).all()
+        assert [row.entity_type for row in rows] in ([], ["api_request"])
 
     def test_unknown_and_malformed_ids_are_404(self, client, auth_headers):
         for user_id in ("not-a-uuid", "00000000-0000-0000-0000-00000000abcd"):

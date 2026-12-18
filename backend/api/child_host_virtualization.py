@@ -40,6 +40,7 @@ from backend.persistence import db, models
 from backend.persistence.models import ChildHostDistribution
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services import fleet_rate_hold
 from backend.services import os_family as os_family_service
 from backend.services.vault_service import VaultService
 from backend.utils.password_hash import hash_password_for_os
@@ -663,6 +664,10 @@ def create_child_host_request(
         # here rolls the child row back rather than leaving an orphan whose
         # key was never stored.
         if _is_windows_distribution(request.distribution):
+            # OpenBAO is written before the plan is queued: the four-eyes
+            # rate hold is checked first, so a held request has stored no
+            # key (Bryan's decision 24, 2026-12-18).
+            fleet_rate_hold.hold_before_commit(session, [host.id])
             new_child.windows_key_secret_id = _store_windows_product_key(
                 session, request, child_name
             )

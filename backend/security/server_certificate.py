@@ -30,6 +30,7 @@ Nothing here trusts what it reads: the handshake is unverified by design
 (the point is to describe the chain, valid or not).
 """
 
+import ipaddress
 import os
 import socket
 import ssl
@@ -295,11 +296,19 @@ def load_file(path: str) -> List[x509.Certificate]:
 
 def handshake(address: str, port: int, server_name: str, timeout=5) -> List[bytes]:
     """DER certificates the server sends, leaf first (only the leaf before
-    Python 3.13).  Raises OSError when it cannot connect."""
-    # Describing our OWN front door's chain, valid or not: nothing is trusted.
+    Python 3.13).  Raises OSError when it cannot connect, ValueError for an
+    address that is not loopback."""
+    # Describing our OWN front door's chain, valid or not: nothing is trusted
+    # and nothing is sent, so the handshake is unverified on purpose.  Only
+    # ever to loopback (nginx on this host), so it cannot become a way to
+    # talk to another machine without checking who it is (28.4).
+    if not ipaddress.ip_address(address).is_loopback:
+        raise ValueError(f"not a loopback address: {address!r}")
     context = ssl.create_default_context()  # NOSONAR - unverified by design
     context.minimum_version = ssl.TLSVersion.TLSv1_2
+    # nosemgrep: sysmanage-unverified-tls -- loopback self-probe, reads our own chain
     context.check_hostname = False  # NOSONAR - see above
+    # nosemgrep: sysmanage-unverified-tls -- loopback self-probe, reads our own chain
     context.verify_mode = ssl.CERT_NONE  # NOSONAR - see above
     with socket.create_connection(
         (address, port), timeout=timeout

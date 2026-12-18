@@ -16,19 +16,25 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Alert, AlertTitle, Box, Button } from '@mui/material';
-import { POST_QUANTUM_STATUS_EVENT, PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
+import { POST_QUANTUM_STATUS_EVENT, PostQuantumRefusal, PostQuantumStatus, postQuantumService } from '../Services/postQuantum';
 
 export const POST_QUANTUM_SETTING = '/settings#configuration';
 const HEIGHT_VAR = '--post-quantum-banner-height';
 
 type BannerKind = 'refused' | 'lane' | 'server' | 'classical' | 'ready' | 'channelReady' | null;
 
+/** Refusals from agents that proved their host identity.  A client that
+ *  never did (an internet scanner, 2026-12-18) is listed on the settings card
+ *  but raises no alarm. */
+export const verifiedRefusals = (status: PostQuantumStatus): PostQuantumRefusal[] =>
+    (status.refused ?? []).filter((row) => row.verified);
+
 /** The banners no sysmanage.yaml setting hides: classical agents refused,
  *  then hosts in the upgrade lane (the channel required, 28.23: they receive
  *  only the agent update).  ``undefined`` when neither applies. */
 function alwaysShown(status: PostQuantumStatus): BannerKind | undefined {
     const lane = status.channel?.required ? (status.hosts.channel_none ?? 0) : 0;
-    if (status.required && (status.refused ?? []).length > 0) return 'refused';
+    if (status.required && verifiedRefusals(status).length > 0) return 'refused';
     if (lane > 0) return 'lane';
     return status.required ? null : undefined;
 }
@@ -151,7 +157,7 @@ const PostQuantumBanner: React.FC = () => {
                     )}
                 >
                     <AlertTitle>{t('postQuantum.banner.refusedTitle', 'Classical connections were refused')}</AlertTitle>
-                    {t('postQuantum.banner.refusedText', 'Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.', { refused: (status.refused ?? []).length })}
+                    {t('postQuantum.banner.refusedText', 'Agents tried to connect with classical key exchange and were refused: {{refused}} in the last 7 days. Review them: one you do not recognize may be a threat.', { refused: verifiedRefusals(status).length })}
                 </Alert>
             )}
             {kind === 'lane' && (

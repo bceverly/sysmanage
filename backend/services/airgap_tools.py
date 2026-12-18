@@ -38,6 +38,7 @@ the agent bundle.
 
 from __future__ import annotations
 
+import glob
 import gzip
 import hashlib
 import json
@@ -57,6 +58,8 @@ logger = logging.getLogger(__name__)
 
 TOOLS_DIR = "sysmanage-tools"
 KEY_FILE = "sysmanage-tools.asc"
+# Each built target's verified checksums (from the signed manifest), read by package_vouch.
+VERIFIED_SUMS = "sysmanage-tools-sha256.json"
 KEY_UID = "SysManage tools repository <tools@sysmanage.invalid>"
 FETCH_LIMIT = 64 << 20
 INDEX_LIMIT = 32 << 20
@@ -663,12 +666,47 @@ def build(repo_root: str, manifest: Dict[str, Any]) -> List[Dict[str, Any]]:
                 error,
             )
         else:
+            write_verified_sums(dest, entry.get("files") or [], kept)
             logger.info("SysManage tools repository for %s %s: %d package(s), signed",
                         distro, version, len(kept))  # fmt: skip
         results.append(
             {"distro": distro, "version": version, "kept": kept, "error": error}
         )
     return results
+
+
+def write_verified_sums(
+    dest: str, files: List[Dict[str, str]], kept: List[str]
+) -> None:
+    """``VERIFIED_SUMS`` beside the packages: each kept file's SHA-256 from the
+    signed manifest it matched, which the server vouches for to a host's root
+    helper when it is air-gapped (services/package_vouch, 28.3)."""
+    sums = {
+        os.path.basename(str(e.get("name") or "")): str(e.get("sha256") or "").lower()
+        for e in files
+        if isinstance(e, dict)
+    }
+    with open(os.path.join(dest, VERIFIED_SUMS), "w", encoding="utf-8") as out:
+        json.dump(
+            {name: sums[name] for name in kept if name in sums}, out, sort_keys=True
+        )
+
+
+def verified_sums(repo_root: str) -> Dict[str, str]:
+    """``{file name: sha256}`` of every package the air-gapped repository
+    kept after checking it against a signed manifest (all targets)."""
+    found: Dict[str, str] = {}
+    root = tools_root(repo_root)
+    for path in sorted(glob.glob(os.path.join(root, "*", "*", VERIFIED_SUMS))):
+        try:
+            with open(path, encoding="utf-8") as handle:
+                listed = json.load(handle)
+        except (OSError, ValueError):
+            logger.warning("SysManage tools: %s is unreadable; ignored", path)
+            continue
+        if isinstance(listed, dict):
+            found.update({str(k): str(v) for k, v in listed.items()})
+    return found
 
 
 def served(repo_root: str, distro: str, version: str) -> bool:

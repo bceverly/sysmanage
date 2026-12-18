@@ -36,6 +36,8 @@
     "modeOptional": "Optioneel",
     "modeOptionalHelp": "Een certificaat dat een agent aanbiedt moet geldig zijn voor zijn host; een agent zonder certificaat maakt nog steeds verbinding met zijn hosttoken.",
     "noneYet": "Nog geen enkele host biedt een certificaat aan. Agents krijgen er een wanneer ze worden bijgewerkt; nginx vraagt erom zodra het serverpakket zijn instellingen voor agentcertificaten heeft toegevoegd (een upgrade doet dit wanneer de SysManage-CA bestaat).",
+    "notCheckedYet": "Certificaten worden afgedwongen, maar nginx heeft nog geen enkel agentcertificaat doorgegeven, dus hosts worden nog steeds geaccepteerd op hun hosttoken. De volgende upgrade van het serverpakket voegt de nginx-instellingen toe die agents om hun certificaten vragen.",
+    "recommendEnforce": "Aanbevolen: Afgedwongen. Nieuwe installaties dwingen agentcertificaten af; deze installatie behoudt haar huidige modus totdat u die wijzigt. Dwing ze af zodra elke host een geldig certificaat aanbiedt.",
     "saveError": "De instelling voor agentcertificaten kon niet worden opgeslagen.",
     "title": "Agentcertificaten (wederzijdse TLS)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "Kon API-sleutel niet intrekken.",
     "revoked": "Ingetrokken",
     "status": "Status",
-    "title": "API-sleutels"
+    "title": "API-sleutels",
+    "lifetimeHelp": "Een sleutel is maximaal een jaar geldig. Laat dit leeg voor precies een jaar.",
+    "tooLong": "Een API-sleutel kan maximaal een jaar geldig zijn. Kies een eerdere vervaldatum.",
+    "expiryBackfilled": "Ingesteld door upgrade",
+    "expiryBackfilledHint": "Deze sleutel had geen vervaldatum. API-sleutels zijn nu maximaal een jaar geldig, dus de upgrade heeft er een gegeven van een jaar na de upgradedatum. Maak voor die tijd een nieuwe sleutel aan."
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana Integratie",
     "useManagedServer": {
       "label": "Beheerde server gebruiken"
+    },
+    "otlpTls": {
+      "label": "Metrische gegevens via TLS verzenden",
+      "help": "Collectors die SysManage uitrolt, verzenden metrische gegevens (OTLP, poort 4317) via TLS en controleren het certificaat van de ontvanger. Schakel dit alleen in als de ontvanger TLS accepteert; rol OpenTelemetry op elke host opnieuw uit om het toe te passen."
+    },
+    "otlpCa": {
+      "label": "CA-certificaat van de ontvanger (PEM, optioneel)",
+      "help": "Voor een ontvanger waarvan een privé-CA het certificaat heeft ondertekend. Leeg: de vertrouwde CA's van de hosts."
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm geeft elke virtuele machine één vCPU.",
     "childHostSizingMemoryLabel": "Geheugen (GiB)",
     "childHostSizingDiskLabel": "Schijf (GiB)",
-    "childHostResources": "Bronnen"
+    "childHostResources": "Bronnen",
+    "refusedCommands": {
+      "title": "Geweigerd door het opdrachtbeleid van deze host",
+      "help": "Het configuratiebestand van de agent van deze host (command_policy.allow) bepaalt welke soorten opdrachten de host accepteert. SysManage kan dit niet wijzigen: alleen de beheerder van de host kan dat.",
+      "accepts": "Hier geaccepteerd: {{classes}}",
+      "item": "{{time}}: {{command}} ({{commandClass}} worden niet geaccepteerd)"
+    }
   },
   "hostGroup": {
     "add": "Toevoegen",
@@ -2095,10 +2115,7 @@
     "updates": "Updates",
     "viewParent": "Bovenliggende host weergeven",
     "reenroll": "Agent opnieuw registreren",
-    "reenrollHint": "Voor een opnieuw geïnstalleerde agent die zijn referenties kwijt is: wist ze en zet de host terug naar wachten op goedkeuring",
     "confirmReenroll": "De agent van deze host opnieuw registreren?",
-    "confirmReenrollMessage": "Dit wist de agentreferenties van {{hostname}} en zet de host terug naar wachten op goedkeuring. Gebruik dit wanneer de agent opnieuw is geïnstalleerd en zijn referenties kwijt is: de volgende agent die als deze host verbinding maakt krijgt nieuwe, en niets wat hij verstuurt wordt geaccepteerd totdat u de host opnieuw goedkeurt.",
-    "reenrollDone": "Referenties gewist. Keur de host opnieuw goed zodra de agent weer verbinding maakt.",
     "reenrollFailed": "Opnieuw registreren van de host mislukt",
     "heldCount": "Vastgehouden: {{count}}",
     "heldTitle": "Er wachten opdrachten op een onderhoudsvenster",
@@ -2123,7 +2140,15 @@
       "unknownTip": "Niet verbonden sinds deze server is bijgewerkt."
     },
     "bulkPartialFailure": "Verzonden naar {{sent}} host(s). Niet verzonden:\n{{hosts}}",
-    "repairFailed": "Het herstel van de pakketbeheerder kon niet worden aangevraagd."
+    "repairFailed": "Het herstel van de pakketbeheerder kon niet worden aangevraagd.",
+    "approveFailed": "De hosts konden niet worden goedgekeurd.",
+    "deleteFailed": "De hosts konden niet worden verwijderd.",
+    "refreshFailed": "De hosts konden niet worden gevraagd hun gegevens te vernieuwen.",
+    "reenrollCodeTitle": "Eenmalige code voor opnieuw registreren",
+    "reenrollCodeMessage": "Zet deze code in de agentconfiguratie van {{hostname}} als security.reenroll_code en start de agent opnieuw. Hij werkt één keer, verloopt op {{expires}} en wordt niet opnieuw getoond. De agent die hem aanbiedt, krijgt nieuwe aanmeldgegevens en de oude werken niet meer.",
+    "confirmReenrollCodeMessage": "Hiermee wordt een eenmalige code voor {{hostname}} uitgegeven. Gebruik deze wanneer de agent opnieuw is geïnstalleerd en zijn aanmeldgegevens kwijt is: alleen de agent die de code aanbiedt, neemt deze host over, en een registratie zonder de code krijgt niets van deze host. De huidige aanmeldgegevens blijven werken totdat de code wordt gebruikt.",
+    "reenrollCodeHint": "Voor een opnieuw geïnstalleerde agent die zijn aanmeldgegevens kwijt is: geeft een eenmalige code uit waarmee hij deze host kan overnemen",
+    "noRebootRole": "U hebt de rol Host opnieuw opstarten niet."
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "Controleer de host details of agent logs voor meer informatie over het inschrijvingsproces.",
       "selectedHosts": "Geselecteerde hosts",
       "title": "Ubuntu Pro Inschrijving",
-      "useMasterKey": "Geconfigureerde hoofdsleutel gebruiken"
+      "useMasterKey": "Geconfigureerde hoofdsleutel gebruiken",
+      "heldLabel": "Wacht op goedkeuring"
     },
     "errors": {
       "clearFailed": "Wissen van hoofdsleutel mislukt",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "Automatisch koppelen ingeschakeld",
       "autoAttachEnabledHelp": "Nieuwe Ubuntu hosts automatisch koppelen aan Pro met de hoofdsleutel",
       "masterKey": "Ubuntu Pro Hoofdsleutel",
-      "masterKeyHelp": "Contract gebaseerde Ubuntu Pro sleutel die begint met \"C\". Laat leeg om te verwijderen.",
+      "masterKeyHelpKeep": "Contractgebaseerde Ubuntu Pro-sleutel die begint met \"C\". Laat leeg om de opgeslagen sleutel te behouden.",
       "organizationName": "Organisatienaam",
       "organizationNameHelp": "Optionele organisatienaam voor Ubuntu Pro inschrijving"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "Update de agent op {{count}} hosts",
       "otelDeployWhat": "Implementeer OpenTelemetry naar {{count}} hosts",
       "otelDeployWhat_one": "Implementeer OpenTelemetry naar {{count}} host",
-      "otelDeployWhat_other": "Implementeer OpenTelemetry naar {{count}} hosts"
+      "otelDeployWhat_other": "Implementeer OpenTelemetry naar {{count}} hosts",
+      "hostApproveWhat": "{{count}} wachtende hosts goedkeuren",
+      "hostApproveWhat_one": "{{count}} wachtende host goedkeuren",
+      "hostApproveWhat_other": "{{count}} wachtende hosts goedkeuren",
+      "hostDeleteWhat": "{{count}} hosts verwijderen",
+      "hostDeleteWhat_one": "{{count}} host verwijderen",
+      "hostDeleteWhat_other": "{{count}} hosts verwijderen",
+      "mwQuarantineWhat": "Malwarevondsten op {{count}} hosts in quarantaine plaatsen",
+      "mwQuarantineWhat_one": "Malwarevondsten op {{count}} host in quarantaine plaatsen",
+      "mwQuarantineWhat_other": "Malwarevondsten op {{count}} hosts in quarantaine plaatsen",
+      "mwRestoreWhat": "Bestanden in quarantaine op {{count}} hosts herstellen",
+      "mwRestoreWhat_one": "Bestanden in quarantaine op {{count}} host herstellen",
+      "mwRestoreWhat_other": "Bestanden in quarantaine op {{count}} hosts herstellen",
+      "ubuntuProWhat": "{{count}} hosts aan Ubuntu Pro koppelen",
+      "ubuntuProWhat_one": "{{count}} host aan Ubuntu Pro koppelen",
+      "ubuntuProWhat_other": "{{count}} hosts aan Ubuntu Pro koppelen",
+      "hostCommandWhat": "{{name}} (na één voor één opdrachten naar {{count}} hosts)",
+      "hostCommandWhat_one": "{{name}} (na één voor één opdrachten naar {{count}} host)",
+      "hostCommandWhat_other": "{{name}} (na één voor één opdrachten naar {{count}} hosts)",
+      "fleetWindowLabel": "Binnen minuten",
+      "fleetSummaryWindow": "Opdrachten naar afzonderlijke hosts tellen ook mee: zodra één persoon of API-sleutel binnen {{minutes}} minuten opdrachten naar meer dan {{count}} hosts heeft gestuurd, wachten de volgende ook.",
+      "fleetSummaryWindow_one": "Opdrachten naar afzonderlijke hosts tellen ook mee: zodra één persoon of API-sleutel binnen {{minutes}} minuten opdrachten naar meer dan {{count}} host heeft gestuurd, wachten de volgende ook.",
+      "fleetSummaryWindow_other": "Opdrachten naar afzonderlijke hosts tellen ook mee: zodra één persoon of API-sleutel binnen {{minutes}} minuten opdrachten naar meer dan {{count}} hosts heeft gestuurd, wachten de volgende ook.",
+      "schedCfgJobWhat": "Schema van taaksjabloon {{name}} goedkeuren ({{count}} hosts)",
+      "schedCfgJobWhat_one": "Schema van taaksjabloon {{name}} goedkeuren ({{count}} host)",
+      "schedCfgJobWhat_other": "Schema van taaksjabloon {{name}} goedkeuren ({{count}} hosts)",
+      "schedUpdProfWhat": "Schema van upgradeprofiel {{name}} goedkeuren ({{count}} hosts)",
+      "schedUpdProfWhat_one": "Schema van upgradeprofiel {{name}} goedkeuren ({{count}} host)",
+      "schedUpdProfWhat_other": "Schema van upgradeprofiel {{name}} goedkeuren ({{count}} hosts)",
+      "fleetHostsUnknown": "Elke host op een site (aantal nog niet gemeld)",
+      "unknownCountWhat": "{{name}} (elke host op een site die niet heeft gemeld hoeveel hij er heeft)"
     },
     "hold": {
       "button": "Juridische vasthouding",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "Beheer Repositoryspiegels",
       "manage_package_profiles": "Beheer Pakketprofielen",
       "manage_report_templates": "Beheer Rapportjesklassen",
-      "manage_dynamic_secrets": "Beheer Dynamische Geheimen"
+      "manage_dynamic_secrets": "Beheer Dynamische Geheimen",
+      "manage_alerting": "Waarschuwingen beheren",
+      "manage_provisioning": "Provisioning beheren"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "bekende host",
       "unverified": "geen geverifieerde host",
       "lastSeen": "laatste poging {{when}}",
-      "attempts": "pogingen: {{attempts}}"
+      "attempts": "pogingen: {{attempts}}",
+      "clearBoth": "Beide lijsten wissen",
+      "unidentifiedTitle": "Geweigerde niet-geïdentificeerde clients",
+      "unidentifiedText": "Deze clients boden in de laatste 7 dagen klassieke sleuteluitwisseling aan, maar hebben nooit bewezen dat ze een van uw agents zijn. Meestal zijn het scanners van internet, en ze hebben geen host en geen gegevens bereikt. Onderzoek er een alleen als die van een adres komt dat u kent."
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "Dit is gericht op {{count}} hosts, dus het wacht op een tweede persoon met dezelfde rol om het goed te keuren op de Backups-pagina.",
     "held_one": "Dit is gericht op {{count}} host, dus het wacht op een tweede persoon met dezelfde rol om het goed te keuren op de Backups-pagina.",
-    "held_other": "Dit is gericht op {{count}} hosts, dus het wacht op een tweede persoon met dezelfde rol om het goed te keuren op de Backups-pagina."
+    "held_other": "Dit is gericht op {{count}} hosts, dus het wacht op een tweede persoon met dezelfde rol om het goed te keuren op de Backups-pagina.",
+    "rateHeld": "U hebt binnen enkele minuten één voor één opdrachten naar {{count}} hosts gestuurd, dus deze wacht tot een tweede persoon met dezelfde rol hem goedkeurt op de pagina Back-ups.",
+    "rateHeld_one": "U hebt binnen enkele minuten één voor één opdrachten naar {{count}} host gestuurd, dus deze wacht tot een tweede persoon met dezelfde rol hem goedkeurt op de pagina Back-ups.",
+    "rateHeld_other": "U hebt binnen enkele minuten één voor één opdrachten naar {{count}} hosts gestuurd, dus deze wacht tot een tweede persoon met dezelfde rol hem goedkeurt op de pagina Back-ups.",
+    "scheduleHeld": "Opgeslagen. Dit schema draait op {{count}} hosts, dus de uitvoeringen wachten tot een tweede persoon met dezelfde rol het goedkeurt op de pagina Back-ups.",
+    "scheduleHeld_one": "Opgeslagen. Dit schema draait op {{count}} host, dus de uitvoeringen wachten tot een tweede persoon met dezelfde rol het goedkeurt op de pagina Back-ups.",
+    "scheduleHeld_other": "Opgeslagen. Dit schema draait op {{count}} hosts, dus de uitvoeringen wachten tot een tweede persoon met dezelfde rol het goedkeurt op de pagina Back-ups.",
+    "heldUnknown": "Dit is gericht op elke host op een site die nog niet heeft gemeld hoeveel hosts hij heeft, dus het wacht tot een tweede persoon met dezelfde rol het goedkeurt op de pagina Back-ups."
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "Inventaris",
+      "updates": "Software-updates",
+      "system": "Systeemwijzigingen",
+      "security": "Beveiligingsscans",
+      "scripts": "Scripts en code",
+      "backups": "Back-ups",
+      "unclassified": "Niet-ingedeelde opdrachten"
+    }
   }
 }

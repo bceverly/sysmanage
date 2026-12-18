@@ -209,7 +209,11 @@ def mount_container_routes(app: FastAPI) -> bool:
             # only for the caller's User lookup (users live there) and sends
             # every container query through its own get_tenant_db.  The tenant
             # session 401'd every caller under multi-tenancy (2026-10-16).
-            router = container_engine.get_container_router(
+            # Through call_engine_router: the services bundle carries the
+            # four-eyes hold a create asks before it commits (28.5).
+            router = call_engine_router(
+                "container_engine",
+                container_engine.get_container_router,
                 db_dependency=Depends(get_db),
                 auth_dependency=Depends(get_current_user),
                 feature_gate=_feature_dependency,
@@ -350,7 +354,11 @@ def mount_automation_routes(app: FastAPI) -> bool:
 
     try:
         with _cython_compat():
-            router = automation_engine.get_automation_router(
+            # Through call_engine_router: the services bundle carries the
+            # four-eyes hold an approval asks before it sends a run (28.5).
+            router = call_engine_router(
+                "automation_engine",
+                automation_engine.get_automation_router,
                 db_dependency=Depends(get_tenant_db),
                 auth_dependency=Depends(get_current_user),
                 feature_gate=_feature_dependency,
@@ -362,6 +370,7 @@ def mount_automation_routes(app: FastAPI) -> bool:
                 audit_log_fn=_make_automation_audit_log_fn(),
             )
             app.include_router(router, prefix="/api")
+        _register_automation_dispatch(automation_engine)
         logger.info(
             "Mounted automation routes from automation_engine v%s",
             module_info.get("version", "unknown"),
@@ -371,6 +380,21 @@ def mount_automation_routes(app: FastAPI) -> bool:
     except Exception as e:
         logger.exception("Failed to mount automation routes: %s", e)
         return False
+
+
+def _register_automation_dispatch(automation_engine) -> None:
+    """Give THIS worker the automation engine's send function.  Only the
+    leader runs the schedule loop (which also registers it), so without this
+    an approval decided on any other worker never sent its run.  An engine
+    built before ``register_dispatch`` is left as it was."""
+    register = getattr(automation_engine, "register_dispatch", None)
+    if register is None:
+        return
+    from backend.services.proplus_dispatch import (  # noqa: PLC0415
+        queue_automation_execution,
+    )
+
+    register(queue_automation_execution)
 
 
 def _make_automation_audit_log_fn():
@@ -674,7 +698,11 @@ def mount_observability_routes(app: FastAPI) -> bool:
             # host data through its own get_tenant_db.  Passing the tenant
             # session answered "User not found" for every user once
             # multi-tenancy was on -- host metrics 401'd (2026-10-16).
-            router = observability_engine.get_observability_router(
+            # Through call_engine_router: the services bundle carries the
+            # four-eyes hold (28.5) for custom-metric pushes to many hosts.
+            router = call_engine_router(
+                "observability_engine",
+                observability_engine.get_observability_router,
                 db_dependency=Depends(get_db),
                 auth_dependency=Depends(get_current_user),
                 feature_gate=_feature_dependency,

@@ -28,4 +28,7 @@ SHARED_STATE_ROLES = (
     ("b8", "Manage Package Profiles", "2"),
     ("b9", "Manage Report Templates", "6"),
     ("ba", "Manage Dynamic Secrets", "3"),
+    # q158rolekeychain
+    ("bb", "Manage Alerting", "7"),
+    ("bc", "Manage Provisioning", "1"),
 )

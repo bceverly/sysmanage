@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useVisiblePolling } from '../hooks/useVisiblePolling';
 import { heldText, isHeld } from '../Services/fleetFourEyes';
-import { SysManageHost, doDeleteHost, doGetHosts, doApproveHost, doRefreshAllHostData, doRepairPackageManagers, doRequestHostDiagnostics } from '../Services/hosts'
+import { SysManageHost, doGetHosts, doRepairPackageManagers, doRequestHostDiagnostics } from '../Services/hosts'
 import { BulkHostsAction, BulkHostsResult, doBulkHostAction } from '../Services/hostsBulk'
 import { useTablePageSize } from '../hooks/useTablePageSize';
 import { useNotificationRefresh } from '../hooks/useNotificationRefresh';
@@ -174,59 +174,28 @@ const Hosts = () => {
         { field: 'asset_tag', label: t('assetTags.grid.column', 'Asset Tag') }
     ];
 
+    // One request each for all the checked hosts (28.5, 2026-12-18): above
+    // the tenant's threshold approving and deleting wait for a second
+    // approver, like the other bulk actions.
+    const afterHostChange = async () => {
+        setTableData(await doGetHosts());
+        await triggerRefresh();
+    };
+
     const handleApprove = async () => {
-        try {
-            // Get selected hosts that need approval
-            const selectedHosts = filteredData.filter(host =>
-                selection.includes(host.id.toString()) && host.approval_status === 'pending'
-            );
-            
-            // Approve each selected pending host
-            const approvePromises = selectedHosts.map(host => 
-                doApproveHost(host.id.toString())
-            );
-            
-            await Promise.all(approvePromises);
-            
-            // Refresh the data from the server
-            const updatedHosts = await doGetHosts();
-            setTableData(updatedHosts);
-            
-            // Trigger notification bell refresh
-            await triggerRefresh();
-            
-            // Clear selection
-            setSelection([]);
-        } catch (error) {
-            console.error('Error approving hosts:', error);
-            // Still clear selection even if there was an error
-            setSelection([]);
+        const ids = filteredData.filter(host =>
+            selection.includes(host.id.toString()) && host.approval_status === 'pending'
+        ).map(host => host.id);
+        if (ids.length === 0) {
+            return;
         }
+        await runBulk('approve', ids, t('hosts.approveFailed', 'The hosts could not be approved.'));
+        await afterHostChange();
     };
 
     const handleDelete = async () => {
-        try {
-            // Call the API to remove the selected rows
-            const deletePromises = selection.map(id => {
-                return doDeleteHost(id.toString());
-            });
-            
-            await Promise.all(deletePromises);
-            
-            // Refresh the data from the server
-            const updatedHosts = await doGetHosts();
-            setTableData(updatedHosts);
-            
-            // Trigger notification bell refresh
-            await triggerRefresh();
-            
-            // Clear selection
-            setSelection([]);
-        } catch (error) {
-            console.error('Error deleting hosts:', error);
-            // Still clear selection even if there was an error
-            setSelection([]);
-        }
+        await runBulk('delete', selection, t('hosts.deleteFailed', 'The hosts could not be deleted.'));
+        await afterHostChange();
     }
 
     // "Reboot Selected" asks first, naming any host that will stop at a disk
@@ -345,20 +314,7 @@ const Hosts = () => {
         }), [selection, filteredData]);
 
     const handleRefreshData = async () => {
-        try {
-            // Request comprehensive data refresh for selected hosts
-            const refreshPromises = selection.map(id => {
-                return doRefreshAllHostData(id.toString());
-            });
-
-            await Promise.all(refreshPromises);
-
-            // Clear selection after successful requests
-            setSelection([]);
-        } catch {
-            // Still clear selection even if there was an error
-            setSelection([]);
-        }
+        await runBulk('refresh', selection, t('hosts.refreshFailed', 'The hosts could not be asked to refresh their data.'));
     }
 
     const handleBroadcastRefresh = async () => {

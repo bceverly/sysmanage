@@ -36,6 +36,8 @@
     "modeOptional": "Optional",
     "modeOptionalHelp": "A certificate an agent presents must be valid for its host; an agent with none still connects on its host token.",
     "noneYet": "No host presents a certificate yet. Agents get one when they are updated; nginx asks for it once the server package has added its agent certificate settings (an upgrade does this when the SysManage CA exists).",
+    "notCheckedYet": "Certificates are enforced, but nginx has not passed any agent certificate on yet, so hosts are still accepted on their host token. The next server package upgrade adds the nginx settings that ask agents for their certificates.",
+    "recommendEnforce": "Recommended: Enforced. New installations enforce agent certificates; this installation keeps its current mode until you change it. Enforce once every host presents a valid certificate.",
     "saveError": "Could not save the agent certificate setting.",
     "title": "Agent certificates (mutual TLS)"
   },
@@ -340,7 +342,11 @@
     "revokeError": "Failed to revoke API key.",
     "revoked": "Revoked",
     "status": "Status",
-    "title": "API Keys"
+    "title": "API Keys",
+    "lifetimeHelp": "A key lives at most one year. Leave this empty for exactly one year.",
+    "tooLong": "An API key can live at most one year. Choose an earlier expiry.",
+    "expiryBackfilled": "Set by upgrade",
+    "expiryBackfilledHint": "This key had no expiry. API keys now live at most one year, so the upgrade gave it one a year from the upgrade date. Create a new key before then."
   },
   "audit": {
     "columns": {
@@ -1166,6 +1172,14 @@
     "title": "Grafana Integration",
     "useManagedServer": {
       "label": "Use Managed Server"
+    },
+    "otlpTls": {
+      "label": "Send metrics over TLS",
+      "help": "Collectors that SysManage deploys send metrics (OTLP, port 4317) over TLS and check the receiver's certificate. Turn on only when the receiver accepts TLS; deploy OpenTelemetry again on each host to apply."
+    },
+    "otlpCa": {
+      "label": "Receiver CA certificate (PEM, optional)",
+      "help": "For a receiver whose certificate a private CA signed. Empty: the hosts' trusted CAs."
     }
   },
   "graylog": {
@@ -1933,7 +1947,13 @@
     "childHostSizingVmmOneCpu": "OpenBSD vmm gives every virtual machine one vCPU.",
     "childHostSizingMemoryLabel": "Memory (GiB)",
     "childHostSizingDiskLabel": "Disk (GiB)",
-    "childHostResources": "Resources"
+    "childHostResources": "Resources",
+    "refusedCommands": {
+      "title": "Refused by this host's command policy",
+      "help": "This host's agent configuration file (command_policy.allow) decides which kinds of command the host accepts. SysManage cannot change it: only the host's administrator can.",
+      "accepts": "Accepted here: {{classes}}",
+      "item": "{{time}}: {{command}} ({{commandClass}} are not accepted)"
+    }
   },
   "hostGroup": {
     "add": "Add",
@@ -2095,10 +2115,7 @@
     "updates": "Updates",
     "viewParent": "View Parent Host",
     "reenroll": "Re-enroll Agent",
-    "reenrollHint": "For a reinstalled agent that lost its credential: clears it and returns the host to pending approval",
     "confirmReenroll": "Re-enroll the Agent of This Host?",
-    "confirmReenrollMessage": "This clears the agent credential of {{hostname}} and returns the host to pending approval. Use it when the agent was reinstalled and lost its credential: the next agent to connect as this host gets a new one, and nothing it sends is accepted until you approve the host again.",
-    "reenrollDone": "Credential cleared. Approve the host again once its agent reconnects.",
     "reenrollFailed": "Failed to re-enroll the host",
     "heldCount": "Held: {{count}}",
     "heldTitle": "Commands are waiting for a maintenance window",
@@ -2123,7 +2140,15 @@
       "unknownTip": "Not connected since this server was upgraded."
     },
     "bulkPartialFailure": "Sent to {{sent}} host(s). Not sent:\n{{hosts}}",
-    "repairFailed": "The package manager repair could not be requested."
+    "repairFailed": "The package manager repair could not be requested.",
+    "approveFailed": "The hosts could not be approved.",
+    "deleteFailed": "The hosts could not be deleted.",
+    "refreshFailed": "The hosts could not be asked to refresh their data.",
+    "reenrollCodeTitle": "One-Time Re-enroll Code",
+    "reenrollCodeMessage": "Put this code in the agent configuration of {{hostname}} as security.reenroll_code and restart the agent. It works once, expires at {{expires}}, and is not shown again. The agent that presents it gets a new credential and the old one stops working.",
+    "confirmReenrollCodeMessage": "This issues a one-time code for {{hostname}}. Use it when the agent was reinstalled and lost its credential: only the agent that presents the code takes over this host, and a registration without it gets nothing of this host. The current credential keeps working until the code is used.",
+    "reenrollCodeHint": "For a reinstalled agent that lost its credential: issues a one-time code that lets it take over this host",
+    "noRebootRole": "You do not have the Reboot Host role."
   },
   "idp": {
     "action": {
@@ -3857,7 +3882,8 @@
       "resultsNote": "Please check the host details or agent logs for more information about the enrollment process.",
       "selectedHosts": "Selected Hosts",
       "title": "Ubuntu Pro Enrollment",
-      "useMasterKey": "Use configured master key"
+      "useMasterKey": "Use configured master key",
+      "heldLabel": "Waiting for approval"
     },
     "errors": {
       "clearFailed": "Failed to clear master key",
@@ -3869,7 +3895,7 @@
       "autoAttachEnabled": "Auto-attach Enabled",
       "autoAttachEnabledHelp": "Automatically attach new Ubuntu hosts to Pro using the master key",
       "masterKey": "Ubuntu Pro Master Key",
-      "masterKeyHelp": "Contract-based Ubuntu Pro key starting with \"C\". Leave empty to remove.",
+      "masterKeyHelpKeep": "Contract-based Ubuntu Pro key starting with \"C\". Leave empty to keep the stored key.",
       "organizationName": "Organization Name",
       "organizationNameHelp": "Optional organization name for Ubuntu Pro enrollment"
     },
@@ -6489,7 +6515,37 @@
       "agentUpdateWhat_other": "Update the agent on {{count}} hosts",
       "otelDeployWhat": "Deploy OpenTelemetry to {{count}} hosts",
       "otelDeployWhat_one": "Deploy OpenTelemetry to {{count}} host",
-      "otelDeployWhat_other": "Deploy OpenTelemetry to {{count}} hosts"
+      "otelDeployWhat_other": "Deploy OpenTelemetry to {{count}} hosts",
+      "hostApproveWhat": "Approve {{count}} pending hosts",
+      "hostApproveWhat_one": "Approve {{count}} pending host",
+      "hostApproveWhat_other": "Approve {{count}} pending hosts",
+      "hostDeleteWhat": "Delete {{count}} hosts",
+      "hostDeleteWhat_one": "Delete {{count}} host",
+      "hostDeleteWhat_other": "Delete {{count}} hosts",
+      "mwQuarantineWhat": "Quarantine malware findings on {{count}} hosts",
+      "mwQuarantineWhat_one": "Quarantine malware findings on {{count}} host",
+      "mwQuarantineWhat_other": "Quarantine malware findings on {{count}} hosts",
+      "mwRestoreWhat": "Restore quarantined files on {{count}} hosts",
+      "mwRestoreWhat_one": "Restore quarantined files on {{count}} host",
+      "mwRestoreWhat_other": "Restore quarantined files on {{count}} hosts",
+      "ubuntuProWhat": "Attach {{count}} hosts to Ubuntu Pro",
+      "ubuntuProWhat_one": "Attach {{count}} host to Ubuntu Pro",
+      "ubuntuProWhat_other": "Attach {{count}} hosts to Ubuntu Pro",
+      "hostCommandWhat": "{{name}} (after commands to {{count}} hosts one at a time)",
+      "hostCommandWhat_one": "{{name}} (after commands to {{count}} host one at a time)",
+      "hostCommandWhat_other": "{{name}} (after commands to {{count}} hosts one at a time)",
+      "fleetWindowLabel": "Within minutes",
+      "fleetSummaryWindow": "Commands sent to single hosts count too: once one person or API key has sent commands to more than {{count}} hosts within {{minutes}} minutes, the next ones wait as well.",
+      "fleetSummaryWindow_one": "Commands sent to single hosts count too: once one person or API key has sent commands to more than {{count}} host within {{minutes}} minutes, the next ones wait as well.",
+      "fleetSummaryWindow_other": "Commands sent to single hosts count too: once one person or API key has sent commands to more than {{count}} hosts within {{minutes}} minutes, the next ones wait as well.",
+      "schedCfgJobWhat": "Approve the schedule of job template {{name}} ({{count}} hosts)",
+      "schedCfgJobWhat_one": "Approve the schedule of job template {{name}} ({{count}} host)",
+      "schedCfgJobWhat_other": "Approve the schedule of job template {{name}} ({{count}} hosts)",
+      "schedUpdProfWhat": "Approve the schedule of upgrade profile {{name}} ({{count}} hosts)",
+      "schedUpdProfWhat_one": "Approve the schedule of upgrade profile {{name}} ({{count}} host)",
+      "schedUpdProfWhat_other": "Approve the schedule of upgrade profile {{name}} ({{count}} hosts)",
+      "fleetHostsUnknown": "Every host at a site (count not reported yet)",
+      "unknownCountWhat": "{{name}} (every host at a site that has not reported how many it has)"
     },
     "hold": {
       "button": "Legal hold",
@@ -7291,7 +7347,9 @@
       "manage_repository_mirrors": "Manage Repository Mirrors",
       "manage_package_profiles": "Manage Package Profiles",
       "manage_report_templates": "Manage Report Templates",
-      "manage_dynamic_secrets": "Manage Dynamic Secrets"
+      "manage_dynamic_secrets": "Manage Dynamic Secrets",
+      "manage_alerting": "Manage Alerting",
+      "manage_provisioning": "Manage Provisioning"
     }
   },
   "autoUpdates": {
@@ -7687,7 +7745,10 @@
       "known": "known host",
       "unverified": "not a verified host",
       "lastSeen": "last tried {{when}}",
-      "attempts": "attempts: {{attempts}}"
+      "attempts": "attempts: {{attempts}}",
+      "clearBoth": "Clear both lists",
+      "unidentifiedTitle": "Unidentified clients refused",
+      "unidentifiedText": "These clients offered classical key exchange in the last 7 days but never proved they are one of your agents. They are usually internet scanners, and they reached no host and no data. Look into one only if it comes from an address you know."
     }
   },
   "hostAbility": {
@@ -7828,6 +7889,24 @@
   "fleetFourEyes": {
     "held": "This is aimed at {{count}} hosts, so it waits for a second person with the same role to approve it on the Backups page.",
     "held_one": "This is aimed at {{count}} host, so it waits for a second person with the same role to approve it on the Backups page.",
-    "held_other": "This is aimed at {{count}} hosts, so it waits for a second person with the same role to approve it on the Backups page."
+    "held_other": "This is aimed at {{count}} hosts, so it waits for a second person with the same role to approve it on the Backups page.",
+    "rateHeld": "You have sent commands to {{count}} hosts one at a time within a few minutes, so this one waits for a second person with the same role to approve it on the Backups page.",
+    "rateHeld_one": "You have sent commands to {{count}} host one at a time within a few minutes, so this one waits for a second person with the same role to approve it on the Backups page.",
+    "rateHeld_other": "You have sent commands to {{count}} hosts one at a time within a few minutes, so this one waits for a second person with the same role to approve it on the Backups page.",
+    "scheduleHeld": "Saved. This schedule runs on {{count}} hosts, so its runs wait until a second person with the same role approves it on the Backups page.",
+    "scheduleHeld_one": "Saved. This schedule runs on {{count}} host, so its runs wait until a second person with the same role approves it on the Backups page.",
+    "scheduleHeld_other": "Saved. This schedule runs on {{count}} hosts, so its runs wait until a second person with the same role approves it on the Backups page.",
+    "heldUnknown": "This is aimed at every host at a site that has not yet reported how many hosts it has, so it waits for a second person with the same role to approve it on the Backups page."
+  },
+  "commandPolicy": {
+    "class": {
+      "inventory": "Inventory",
+      "updates": "Software updates",
+      "system": "System changes",
+      "security": "Security scans",
+      "scripts": "Scripts and code",
+      "backups": "Backups",
+      "unclassified": "Unclassified commands"
+    }
   }
 }

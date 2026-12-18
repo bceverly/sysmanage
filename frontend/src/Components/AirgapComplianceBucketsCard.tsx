@@ -41,6 +41,7 @@ import { useModuleLicensed } from '../hooks/useModuleLicensed';
 import { SecurityRoles } from '../Services/permissions';
 import { usePermission } from '../Services/usePermission';
 import { languageHeaders } from '../utils/locale';
+import { fetchServerInfo } from '../Services/serverInfo';
 
 interface NotAppliedEntry {
   package: string;
@@ -89,7 +90,7 @@ const AirgapComplianceBucketsCard: React.FC<Props> = ({ hostId }) => {
   const [serverRole, setServerRole] = useState<string>('standard');
 
   useEffect(() => {
-    fetch('/api/v1/server-info')
+    fetchServerInfo()
       .then((r) => (r.ok ? r.json() : null))
       .then((info) => info && setServerRole(info.role || 'standard'))
       .catch(() => {});

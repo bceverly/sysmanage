@@ -510,7 +510,7 @@ class TestUserLogout:
                 )
                 mock_sessionmaker.return_value = mock_session_factory
 
-                result = logout(mock_request, "test@example.com")
+                result = logout(mock_request, MagicMock(), "test@example.com")
 
                 assert "message" in result
                 mock_audit.log.assert_called_once()
@@ -531,7 +531,10 @@ class TestTokenRefresh:
         refresh_token = sign_refresh_token("test@example.com")
         mock_request.cookies = {"refresh_token": refresh_token}
 
-        result = refresh(mock_request)
+        # A refresh token mints an access token only for a live session
+        # (ROADMAP 28.5, backend/auth/session_state.py).
+        with patch("backend.api.auth.session_state.session_is_live", return_value=True):
+            result = refresh(mock_request)
 
         assert "Authorization" in result
 

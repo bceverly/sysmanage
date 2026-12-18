@@ -331,7 +331,16 @@ def http_routes(app):
         for method in sorted(route.methods - {"HEAD", "OPTIONS"}):
             if (method, route.path) not in SKIP:
                 found.append((method, route.path))
-    return sorted(found, key=lambda pair: _ORDER.get(pair[0], 1))
+    return sorted(found, key=_rank)
+
+
+def _rank(pair):
+    """A bulk delete is a POST (POST /api/v1/hosts/delete, 2026-12-18): it
+    deletes the seeded host too, so it goes last with the DELETEs."""
+    method, path = pair
+    if method == "POST" and path.rstrip("/").endswith("/delete"):
+        return _ORDER["DELETE"]
+    return _ORDER.get(method, 1)
 
 
 def seed(session):

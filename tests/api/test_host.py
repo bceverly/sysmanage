@@ -494,6 +494,37 @@ class TestHostRegister:
         ).json()
         assert "host_token" not in expired
 
+    def test_admin_reenroll_needs_the_code(self, client, session, auth_headers):
+        """28.4 (Bryan, 2026-12-18): "Re-enroll Agent" issues a one-time code.
+        A registration naming the host without it gets no id and no token
+        (it used to get the id), and the host is unchanged; with the code it
+        gets a new token and the old one stops working."""
+        reg = {"active": True, "fqdn": "lost.example.com", "hostname": "lost",
+               "ipv4": "192.168.1.171", "registration_nonce": "l" * 48}  # fmt: skip
+        first = client.post("/api/host/register", json=reg).json()
+        host = session.query(models.Host).filter(models.Host.id == first["id"]).first()
+        host.registration_nonce_hash = None
+        host.approval_status = "approved"
+        session.commit()
+        issued = client.post(
+            f"/api/v1/host/{first['id']}/reenroll", headers=auth_headers
+        ).json()
+        code = issued["reenroll_code"]
+
+        claimant = {k: v for k, v in reg.items() if k != "registration_nonce"}
+        refused = client.post("/api/host/register", json=claimant).json()
+        assert "id" not in refused and "host_token" not in refused
+        session.expire_all()
+        host = session.query(models.Host).filter(models.Host.id == first["id"]).first()
+        assert host.host_token == first["host_token"]
+        assert host.approval_status == "approved"
+
+        taken = client.post(
+            "/api/host/register", json={**claimant, "reenroll_code": code}
+        ).json()
+        assert taken["id"] == first["id"]
+        assert taken["host_token"] != first["host_token"]
+
     def test_a_short_nonce_is_not_stored(self, client, session):
         client.post(
             "/api/host/register",
@@ -508,7 +539,7 @@ class TestHostRegister:
         assert host.registration_nonce_hash is None
 
     def test_register_host_success_existing(self, client, session):
-        """Test successful registration of existing host (update)."""
+        """A registration naming an existing host, without proof (28.4)."""
         # Create existing host
         existing_host = models.Host(
             fqdn="existing.example.com",
@@ -539,12 +570,11 @@ class TestHostRegister:
         assert "id" not in data
         assert "host_token" not in data
 
-        # Verify host was updated in database
+        # 28.4: a name proves nothing, so the host is left as it was (its
+        # agent's authenticated heartbeat keeps the addresses current).
         session.refresh(existing_host)
-        assert existing_host.ipv4 == "192.168.1.101"
-        assert existing_host.ipv6 == "2001:db8::101"
-        # Check that last_access was updated
-        assert existing_host.last_access is not None
+        assert existing_host.ipv4 == "192.168.1.100"
+        assert existing_host.ipv6 == "2001:db8::100"
 
     def test_register_host_minimal_data(self, client, session):
         """Test host registration with minimal required data."""

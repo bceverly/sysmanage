@@ -122,6 +122,7 @@ const BackupApprovalsCard: React.FC<{
   };
   // A removal names the gone host it removes, not the storage host it runs on.
   const hostCell = (r: RestoreRequest): string | null => {
+    if (r.fleet && r.hosts === null) return t('backups.approvals.fleetHostsUnknown', 'Every host at a site (count not reported yet)');
     if (r.fleet) return t('backups.approvals.fleetHosts', '{{count}} hosts', { count: r.hosts ?? 0 });
     if (r.kind === 'fleet_restore' || r.kind === 'fleet_rebuild') return t('backups.approvals.fleet', 'Fleet restore');
     if (r.kind === 'gone_remove') return (r.target as { fqdn?: string } | null | undefined)?.fqdn ?? r.fqdn;
@@ -224,7 +225,7 @@ const BackupApprovalsCard: React.FC<{
         </Typography>
         {data.fleet && (
           <FleetFourEyesSetting fleet={data.fleet}
-            onSave={(on, hosts) => act(() => setFleetFourEyes(on, hosts),
+            onSave={(on, hosts, window) => act(() => setFleetFourEyes(on, hosts, window),
               t('backups.approvals.settingFailed', 'The setting could not be saved.'))} />
         )}
         {data.fleet && (
@@ -232,6 +233,7 @@ const BackupApprovalsCard: React.FC<{
             {data.fleet.enabled
               ? t('backups.approvals.fleetSummaryOn', 'A command aimed at more than {{count}} hosts at once waits for a second person with the role the command needs. One host is never held.', { count: data.fleet.hosts })
               : t('backups.approvals.fleetSummaryOff', 'Commands aimed at many hosts at once do not need a second approver.')}
+            {data.fleet.enabled && ' ' + t('backups.approvals.fleetSummaryWindow', 'Commands sent to single hosts count too: once one person or API key has sent commands to more than {{count}} hosts within {{minutes}} minutes, the next ones wait as well.', { count: data.fleet.hosts, minutes: data.fleet.window ?? 10 })}
           </Typography>
         )}
         {decided.length > 0 && table(decided)}

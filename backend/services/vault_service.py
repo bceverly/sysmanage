@@ -44,6 +44,19 @@ class VaultError(Exception):
         self.transient = transient
 
 
+SECRET_REFERENCE_PREFIX = "ref-"
+
+
+def new_secret_reference() -> str:
+    """A unique, non-secret handle for a stored secret's row (ROADMAP 28.5)."""
+    return f"{SECRET_REFERENCE_PREFIX}{uuid.uuid4().hex}"
+
+
+# The token role support-grant leases are minted through; written by
+# scripts/openbao_init_unseal.py and scripts/provision_bootstrap.py.
+SUPPORT_LEASE_ROLE = "sysmanage-support-lease"
+
+
 def run_with_vault_retry(
     func, *args, max_attempts=None, base_delay=None, max_delay=None, **kwargs
 ):
@@ -161,7 +174,17 @@ class VaultService:
         self.token = self.vault_config.get("token", "") or self._load_token_file()
         self.mount_path = self.vault_config.get("mount_path", "secret")
         self.timeout = self.vault_config.get("timeout", 30)
+        # True by default; a CA bundle path also works (requests takes one),
+        # which is the right answer for OpenBAO behind a private CA.  False is
+        # an explicit operator choice and is called out, never a default (28.4).
         self.verify_ssl = self.vault_config.get("verify_ssl", True)
+        if self.verify_ssl is False and str(self.base_url).startswith("https://"):
+            logger.warning(
+                "vault.verify_ssl is false: the OpenBAO certificate at %s is not "
+                "checked, so the vault token is unprotected in transit. Set "
+                "vault.verify_ssl to the CA bundle path instead.",
+                self.base_url,
+            )
 
         # Configure session with retries
         self.session = requests.Session()
@@ -243,11 +266,49 @@ class VaultService:
             }
             if metadata:
                 payload["meta"] = {k: str(v) for k, v in metadata.items()}
-            resp = self._make_request("POST", "auth/token/create", payload)
+            try:
+                # The least-privilege app token mints through its own token
+                # role (orphan, non-renewable, default policy only): it holds
+                # no sudo on auth/token/create (ROADMAP 28.5).
+                resp = self._make_request(
+                    "POST", f"auth/token/create/{SUPPORT_LEASE_ROLE}", payload
+                )
+            except VaultError:
+                # An OpenBAO not yet set up by this release has no such
+                # role; a root token can still create the lease directly.
+                resp = self._make_request("POST", "auth/token/create", payload)
             return (resp or {}).get("auth", {}).get("accessor") or None
         except VaultError as exc:
             logger.warning("Could not mint support-grant lease: %s", exc)
             return None
+
+    def renew_own_token(self) -> bool:
+        """Renew the server's own (periodic) token; best-effort.  A token
+        that never expires (a root token) is left alone."""
+        if not self.vault_config.get("enabled", False) or not self.token:
+            return False
+        try:
+            own = (self._make_request("GET", "auth/token/lookup-self") or {}).get(
+                "data"
+            ) or {}
+            if "root" in (own.get("policies") or []):
+                # Says so twice a day: a token in sysmanage.yaml (vault.token)
+                # wins over the token file, so an upgrade cannot replace it
+                # (28.5 lab proof, 2026-12-18).
+                logger.warning(
+                    "The server is using OpenBAO's ROOT token, which can read "
+                    "and change everything in OpenBAO.  Remove vault.token from "
+                    "sysmanage.yaml so the server reads the least-privilege "
+                    "token file, and do not run the OpenBAO init unit with "
+                    "--root-app-token."
+                )
+            if not own.get("ttl"):
+                return True  # never expires (a root token): nothing to renew
+            self._make_request("POST", "auth/token/renew-self", {})
+            return True
+        except VaultError as exc:
+            logger.warning("Renewing the server's own OpenBAO login failed: %s", exc)
+            return False
 
     def revoke_support_lease(self, accessor: str) -> bool:
         """Revoke a support-grant lease by its token accessor (Phase 13.1.E).
@@ -380,7 +441,11 @@ class VaultService:
 
             return {
                 "vault_path": vault_path,
-                "vault_token": self.token,  # In production, you'd use a unique token per secret
+                # A per-secret reference, never a credential: this used to be
+                # the server's own OpenBAO token (the ROOT token on most
+                # installs), copied into every secrets row (ROADMAP 28.5).
+                # The key keeps its old name for the callers that store it.
+                "vault_token": new_secret_reference(),
                 "version": version,
             }
 
@@ -402,11 +467,11 @@ class VaultService:
         Returns:
             Dictionary containing the secret data
         """
-        # Temporarily use the provided token if different
-        original_token = None
-        if vault_token and vault_token != self.token:
-            original_token = self.session.headers.get("X-Vault-Token")
-            self.session.headers["X-Vault-Token"] = vault_token
+        # ``vault_token`` is the row's stored reference, never used as a
+        # credential: every secret is read with the server's own token
+        # (ROADMAP 28.5).  Old rows held a copy of the server's token, which
+        # must not keep working after that token is replaced.
+        del vault_token
 
         try:
             response = self._make_request("GET", vault_path)
@@ -425,10 +490,6 @@ class VaultService:
             raise
         except Exception as e:
             raise VaultError(f"Failed to retrieve secret: {str(e)}") from e
-        finally:
-            # Restore original token if it was changed
-            if original_token:
-                self.session.headers["X-Vault-Token"] = original_token
 
     def delete_secret(self, vault_path: str, vault_token: Optional[str] = None) -> bool:
         """
@@ -441,11 +502,11 @@ class VaultService:
         Returns:
             True if deletion was successful
         """
-        # Temporarily use the provided token if different
-        original_token = None
-        if vault_token and vault_token != self.token:
-            original_token = self.session.headers.get("X-Vault-Token")
-            self.session.headers["X-Vault-Token"] = vault_token
+        # ``vault_token`` is the row's stored reference, never used as a
+        # credential: every secret is read with the server's own token
+        # (ROADMAP 28.5).  Old rows held a copy of the server's token, which
+        # must not keep working after that token is replaced.
+        del vault_token
 
         try:
             logger.info("Starting vault deletion for path: %s", vault_path)
@@ -512,10 +573,6 @@ class VaultService:
             raise
         except Exception as e:
             raise VaultError(f"Failed to delete secret: {str(e)}") from e
-        finally:
-            # Restore original token if it was changed
-            if original_token:
-                self.session.headers["X-Vault-Token"] = original_token
 
     def test_connection(self) -> Dict[str, Any]:
         """Test the connection to vault and return status information."""
@@ -532,3 +589,26 @@ class VaultService:
                     "Could not reach the secrets store. The server log has the details."
                 ),
             }
+
+
+TOKEN_RENEWAL_SECONDS = 12 * 3600
+
+
+def renew_server_token() -> bool:
+    """One renewal pass (the server's own token is periodic, ROADMAP 28.5)."""
+    return VaultService().renew_own_token()
+
+
+async def token_renewal_service(interval_seconds: int = TOKEN_RENEWAL_SECONDS) -> None:
+    """Background service: renew the server's OpenBAO token twice a day, so a
+    server that runs for longer than the token's period keeps its access.
+    Leader only (start it with ``singleton_task``)."""
+    from backend.startup.tick_runner import run_periodic  # noqa: PLC0415
+
+    await run_periodic(
+        "OpenBAO token renewal",
+        renew_server_token,
+        interval_seconds,
+        600,
+        logger=logger,
+    )

@@ -46,6 +46,15 @@ class ReportType(str, Enum):
     AUTO_UPDATES = "automatic-updates"
 
 
+# 28.5: an HTML report opened on its own runs no script and loads nothing
+# from elsewhere (its logo is an inline data: URL, its styles inline).
+REPORT_HTML_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+    ),
+    "X-Content-Type-Options": "nosniff",
+}
+
 # Report types whose data is HOST-SCOPED (tenant database) vs server-global.
 # Host-scoped types query ``models.Host`` and must run against the active
 # tenant's database; the rest (users / RBAC / audit) are server-global and stay
@@ -282,8 +291,9 @@ def _build_report_html(reporting_engine, report_type, template_id, tenant_id):
         if html_content.lstrip().startswith("<")
         else html.escape(html_content)
     )
+    # 28.5: opened on its own, the report runs nothing and loads nothing.
     # nosemgrep: python.fastapi.web.tainted-direct-response-fastapi.tainted-direct-response-fastapi
-    return HTMLResponse(content=safe_content)
+    return HTMLResponse(content=safe_content, headers=dict(REPORT_HTML_HEADERS))
 
 
 @router.get("/generate/{report_type}")

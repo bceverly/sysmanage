@@ -13,6 +13,18 @@
 import type { AxiosRequestConfig } from 'axios';
 
 import axiosInstance from './api';
+import { isBearerToken, storeBearerToken } from './bearerToken';
+
+/**
+ * Enrolling, replacing or disabling the second factor ends every other
+ * session of the account; this one continues on the token the server
+ * returns with the answer.
+ */
+const keepSession = (data: { Authorization?: string } | undefined): void => {
+  if (isBearerToken(data?.Authorization)) {
+    storeBearerToken(data.Authorization);
+  }
+};
 
 /**
  * Config for a request that carries the account password.  A wrong password
@@ -43,6 +55,7 @@ export interface EnrollStartResponse {
 export interface EnrollCompleteResponse {
   backup_codes: string[];
   enrolled_at: string;
+  Authorization?: string;
 }
 
 export interface MfaSettings {
@@ -82,6 +95,7 @@ export const enrollComplete = async (
   const response = password
     ? await axiosInstance.post<EnrollCompleteResponse>(url, { code, password }, PASSWORD_REQUEST)
     : await axiosInstance.post<EnrollCompleteResponse>(url, { code });
+  keepSession(response.data);
   return response.data;
 };
 
@@ -116,7 +130,9 @@ export const disableMfa = async (
   const response = await axiosInstance.post<{
     message: string;
     enrolled: boolean;
+    Authorization?: string;
   }>('/api/auth/mfa/disable', { password }, PASSWORD_REQUEST);
+  keepSession(response.data);
   return response.data;
 };
 

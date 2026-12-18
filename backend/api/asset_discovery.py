@@ -134,6 +134,10 @@ def put_policy(
         raise HTTPException(
             status_code=400, detail=_("Unsupported retention period")
         ) from error
+    # Pushed to the hosts BEFORE the audit entry, which commits: a request
+    # the four-eyes rate hold stops at the enqueue has written nothing
+    # (Bryan's decision 24, 2026-12-18).
+    summary = policy_svc.reconcile(db)
     AuditService.log_update(
         db=db,
         user_id=current_user.id,
@@ -142,7 +146,6 @@ def put_policy(
         entity_name="network_discovery_policy",
         details=change,
     )
-    summary = policy_svc.reconcile(db)
     db.commit()
     logger.info(
         "network discovery policy set to %s by %s in %s; %s",

@@ -36,7 +36,8 @@ class TestUbuntuProSettingsGet:
         assert response.status_code == 200
         data = response.json()
         assert "id" in data and len(data["id"]) > 0
-        assert data["master_key"] == "C1234567890123456789012345"
+        assert data["master_key"] is None  # never sent back (28.5)
+        assert data["has_master_key"] is True
         assert data["organization_name"] == "Test Organization"
         assert data["auto_attach_enabled"] is True
         assert "created_at" in data
@@ -123,7 +124,8 @@ class TestUbuntuProSettingsUpdate:
         assert response.status_code == 200
         data = response.json()
         assert "id" in data and len(data["id"]) > 0
-        assert data["master_key"] == "C2222222222222222222222222"
+        assert data["master_key"] is None  # never sent back (28.5)
+        assert data["has_master_key"] is True
         assert data["organization_name"] == "New Organization"
         assert data["auto_attach_enabled"] is True
 
@@ -154,7 +156,8 @@ class TestUbuntuProSettingsUpdate:
         assert response.status_code == 200
         data = response.json()
         assert "id" in data and len(data["id"]) > 0
-        assert data["master_key"] == "C3333333333333333333333333"
+        assert data["master_key"] is None  # never sent back (28.5)
+        assert data["has_master_key"] is True
         assert data["organization_name"] == "New Organization"
         assert data["auto_attach_enabled"] is True
 
@@ -184,7 +187,8 @@ class TestUbuntuProSettingsUpdate:
 
         assert response.status_code == 200
         data = response.json()
-        assert data["master_key"] == "C4444444444444444444444444"
+        assert data["master_key"] is None  # never sent back (28.5)
+        assert data["has_master_key"] is True
         assert data["organization_name"] == "Test Organization"  # Unchanged
         assert data["auto_attach_enabled"] is False  # Unchanged
 
@@ -451,7 +455,12 @@ class TestUbuntuProEnrollment:
             assert mock_enqueue.call_count == 2
 
         # 28.2: enroll is audited once, without the key.
-        audits = session.query(models.AuditLog).all()
+        # (the request itself is also recorded by the audit trail middleware)
+        audits = (
+            session.query(models.AuditLog)
+            .filter(models.AuditLog.entity_type != "api_request")
+            .all()
+        )
         assert len(audits) == 1
         assert "C1234567890123456789012345" not in str(audits[0].details)
 

@@ -37,6 +37,17 @@ const formatDate = (value?: string | null): string => {
     return Number.isNaN(d.getTime()) ? '--' : d.toLocaleString(appLocale());
 };
 
+// The longest an API key may live (the server refuses longer, and a key
+// created without an expiry gets exactly this).
+const MAX_LIFETIME_DAYS = 365;
+
+/** The latest expiry the server accepts, as a datetime-local value. */
+const latestExpiry = (): string => {
+    const d = new Date(Date.now() + MAX_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60 * 1000);
+    return local.toISOString().slice(0, 16);
+};
+
 const ApiKeys: React.FC = () => {
     const { t } = useTranslation();
 
@@ -75,6 +86,15 @@ const ApiKeys: React.FC = () => {
 
     const handleCreate = async () => {
         if (!newName.trim()) return;
+        if (newExpires && newExpires > latestExpiry()) {
+            setError(
+                t(
+                    'apiKeys.tooLong',
+                    'An API key can live at most one year. Choose an earlier expiry.',
+                ),
+            );
+            return;
+        }
         setCreating(true);
         setError(null);
         try {
@@ -161,8 +181,23 @@ const ApiKeys: React.FC = () => {
         {
             field: 'expires_at',
             headerName: t('apiKeys.expires', 'Expires'),
-            width: 190,
-            valueFormatter: (value) => formatDate(value),
+            width: 260,
+            renderCell: (params) => (
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ height: '100%' }}>
+                    <span>{formatDate(params.value)}</span>
+                    {params.row.expiry_backfilled && (
+                        <Chip
+                            size="small"
+                            variant="outlined"
+                            label={t('apiKeys.expiryBackfilled', 'Set by upgrade')}
+                            title={t(
+                                'apiKeys.expiryBackfilledHint',
+                                'This key had no expiry. API keys now live at most one year, so the upgrade gave it one a year from the upgrade date. Create a new key before then.',
+                            )}
+                        />
+                    )}
+                </Stack>
+            ),
         },
         {
             field: 'actions',
@@ -254,7 +289,14 @@ const ApiKeys: React.FC = () => {
                         fullWidth
                         value={newExpires}
                         onChange={(e) => setNewExpires(e.target.value)}
-                        slotProps={{ inputLabel: { shrink: true } }}
+                        helperText={t(
+                            'apiKeys.lifetimeHelp',
+                            'A key lives at most one year. Leave this empty for exactly one year.',
+                        )}
+                        slotProps={{
+                            inputLabel: { shrink: true },
+                            htmlInput: { max: latestExpiry() },
+                        }}
                     />
                 </DialogContent>
                 <DialogActions>

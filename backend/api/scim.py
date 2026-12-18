@@ -29,6 +29,7 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 
 from backend.api.external_idp import _resolve_secret
+from backend.auth import session_state
 from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
@@ -39,6 +40,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 _SCIM_MEDIA = "application/scim+json"
+
+
+def _set_active(user, active) -> None:
+    """Set ``user.active``; deprovisioning ends every session the account
+    holds, so reactivating it later does not bring them back (ROADMAP 28.5)."""
+    if user.active and not active:
+        session_state.revoke_user_sessions(user)
+    user.active = active
 
 
 def _engine():
@@ -120,6 +129,22 @@ def _grant_into_tenant(provider, email: str) -> None:
         reg.commit()
 
 
+def _link_refusal(user, provider):
+    """Why an existing local account must not be linked to ``provider`` by
+    a SCIM create, or None when it may (or there is none)."""
+    if user is None:
+        return None
+    if user.is_admin:
+        return "the account is an administrator"
+    if user.external_idp_provider_id and str(user.external_idp_provider_id) != str(
+        provider.id
+    ):
+        return "the account is linked to another provider"
+    if not user.active:
+        return "the account is disabled"
+    return None
+
+
 # nosemgrep: sysmanage-route-without-auth -- SCIM bearer token checked in _authenticate
 @router.post("/api/scim/v2/{provider_id}/Users")
 def scim_create_user(provider_id: str, request: Request, payload: dict = Body(...)):
@@ -148,9 +173,29 @@ def scim_create_user(provider_id: str, request: Request, payload: dict = Body(..
                 409,
             )
 
-        # Re-link an existing local account with the same userid rather than
-        # colliding on the unique userid constraint.
+        # Re-link an existing local account with the same userid (its email
+        # address) rather than colliding on the unique userid constraint --
+        # deliberate (ROADMAP 28.5, decision 2026-12-18; documented), so the
+        # IdP must be one trusted to assert addresses.  Never an
+        # administrator, an account another provider owns, or one a local
+        # administrator disabled (the same rule as just-in-time sign-in).
         user = db.query(models.User).filter(models.User.userid == userid).first()
+        refusal = _link_refusal(user, provider)
+        if refusal is not None:
+            logger.warning(
+                "SCIM create for provider %s not linked to existing account %s: %s",
+                sanitize_log(str(provider.id)),
+                sanitize_log(userid),
+                refusal,
+            )
+            return _scim_response(
+                engine.scim_error(
+                    409,
+                    "An existing account with this userName cannot be linked",
+                    scim_type="uniqueness",
+                ),
+                409,
+            )
         if user is None:
             user = models.User(userid=userid, active=attrs["active"], is_admin=False)
             db.add(user)
@@ -262,7 +307,7 @@ def scim_replace_user(
         if not parsed["ok"]:
             return _scim_response(engine.scim_error(400, parsed["error"]), 400)
         attrs = parsed["attrs"]
-        user.active = attrs["active"]
+        _set_active(user, attrs["active"])
         user.external_subject = attrs["external_id"]
         db.commit()
         db.refresh(user)
@@ -291,7 +336,7 @@ def scim_patch_user(
             return _scim_response(engine.scim_error(400, result["error"]), 400)
         attrs = result["attrs"]
         # The deprovision signal -- Okta/Entra PATCH ``active=false``.
-        user.active = bool(attrs.get("active", user.active))
+        _set_active(user, bool(attrs.get("active", user.active)))
         if attrs.get("external_id") is not None:
             user.external_subject = attrs["external_id"]
         db.commit()
@@ -315,7 +360,7 @@ def scim_delete_user(provider_id: str, user_id: str, request: Request):
         provider = _scim_provider(db, provider_id)
         _authenticate(provider, request)
         user = _get_user_or_404(db, provider, user_id)
-        user.active = False
+        _set_active(user, False)
         db.commit()
         logger.info(
             "SCIM-deprovisioned user %s for provider %s",

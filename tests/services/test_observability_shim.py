@@ -259,6 +259,8 @@ class TestTryEngineOtelDeploy:
         engine.OtelMultiPlatformDeployRequest.assert_called_once_with(
             platform="linux_apt",
             grafana_url="http://g:3000",
+            otlp_tls=False,
+            otlp_ca_pem=None,
         )
         engine.build_otel_multiplatform_deploy_plan.assert_called_once_with("REQ")
         # Dispatcher got the plan + a generous install-timeout budget

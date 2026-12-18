@@ -17,6 +17,7 @@ from typing import Any, Dict
 from sqlalchemy.orm import Session
 
 from backend.i18n import _
+from backend.api.handlers.child_host.control import bounded
 from backend.licensing.module_loader import module_loader
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ async def _delegate_or_proplus_required(name: str, db, connection, message_data)
     engine_fn = _engine_handler(name)
     if engine_fn is not None:
         try:
-            return await engine_fn(db, connection, message_data)
+            return await engine_fn(db, connection, bounded(connection, message_data))
         except Exception as exc:  # pylint: disable=broad-exception-caught
             logger.exception("Pro+ engine handler %s raised: %s", name, exc)
     return _proplus_required_response()

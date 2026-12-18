@@ -851,13 +851,50 @@ def is_dev_mode() -> bool:
 
 
 def federation_enforce_cert_pinning() -> bool:
-    """Whether to ENFORCE federation cert/identity pinning on the wire.
+    """Whether to ENFORCE federation request signatures on the wire.
 
-    Auto-derived from the deployment posture: warn-only in dev (plain HTTP),
-    enforced once the server runs HTTPS.  No dedicated config flag -- HTTPS
-    *is* the signal that this is a real deployment.
+    Every federation request between a coordinator and a site carries a
+    signature made with the sender's pinned federation key; this decides
+    whether the receiver refuses one that is missing or does not verify.
+
+    Enforced on every real deployment.  This used to follow
+    :func:`is_https_enabled`, but the shipped topology terminates TLS in
+    nginx and leaves ``api.certFile`` unset, so a production coordinator and
+    its sites never checked a signature at all and a bearer token alone
+    could push policies and commands (ROADMAP 28.4).  Now only an explicit
+    development box relaxes it: ``SYSMANAGE_DEV_MODE=1`` or a top-level
+    ``dev_mode: true`` in sysmanage.yaml, and then only while the backend
+    itself has no TLS.  ``federation.enforce_signatures`` (true / false)
+    overrides the derived answer when an operator sets it.
     """
-    return is_https_enabled()
+    explicit = (config.get("federation") or {}).get("enforce_signatures")
+    if isinstance(explicit, bool):
+        return explicit
+    if is_https_enabled():
+        return True
+    from backend.config.dev_mode import (  # pylint: disable=import-outside-toplevel
+        dev_mode_enabled,
+    )
+    from backend.config.runtime_mode import (  # pylint: disable=import-outside-toplevel
+        is_dev_mode as _runtime_dev_mode,
+    )
+
+    return not (dev_mode_enabled() or _runtime_dev_mode(config))
+
+
+def federation_accept_legacy_signatures() -> bool:
+    """Whether a federation request signed only the old way is accepted.
+
+    The old signature covers the request body alone: it binds no path, no
+    time and no nonce, so a captured request verifies forever.  The current
+    one (``X-Federation-Signature-V2``) binds the method, the path, a
+    timestamp and a nonce as well.  Peers send both.  Refused by default
+    since 28.4 (Bryan, 2026-12-18); ``federation.accept_legacy_signatures:
+    true`` accepts it again (logged every time) while a peer that predates
+    version-2 signatures is upgraded.
+    """
+    value = (config.get("federation") or {}).get("accept_legacy_signatures")
+    return value if isinstance(value, bool) else False
 
 
 def is_airgap_verify_strict() -> bool:

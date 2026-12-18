@@ -17,19 +17,24 @@ Reuses the Pro+ ``provisioning_engine`` render helpers (the moat) + the
 Gated behind the Enterprise ``PROVISIONING_MANAGE`` feature.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from backend.api.role_required import role_required
-from backend.auth.auth_bearer import JWTBearer, get_current_user
+from backend.auth.auth_bearer import (
+    JWTBearer,
+    get_current_user,
+    require_authenticated_user,
+)
 from backend.config import config
 from backend.i18n import _
 from backend.licensing.features import FeatureCode, ModuleCode
 from backend.licensing.license_service import license_service
 from backend.licensing.module_loader import module_loader
+from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
 from backend.services import enrollment_service
 
@@ -61,7 +66,10 @@ class ProvisioningBundleRequest(BaseModel):
     os_family: Optional[str] = None
     # Token bounds (mirrors the control-plane token create).
     label: Optional[str] = None
+    # None: the default lifetime (30 days); a token that never expires needs
+    # never_expires (28.4).
     expires_in_days: Optional[int] = None
+    never_expires: bool = False
     max_uses: Optional[int] = None
 
 
@@ -96,17 +104,34 @@ def _provisioning_engine():
     return engine
 
 
-def _expires_at(expires_in_days: Optional[int]) -> Optional[datetime]:
-    if expires_in_days is None:
-        return None
-    if expires_in_days > 3650:
+def _check_tenant(tenant_id: str, user) -> None:
+    """A token may only be minted for the caller's own tenant (28.4).
+
+    The route's role, Approve Host Registration, is held per tenant: without
+    this check a tenant's admin could mint a token for ANY tenant id and add
+    hosts to another tenant's approval queue.  Minting for another tenant
+    needs Manage Tenants, the operator role the control plane's own token
+    routes require.  404 rather than 403, so the answer does not say whether
+    the tenant exists."""
+    if user.has_role(SecurityRoles.MANAGE_TENANTS):
+        return
+    active = get_active_tenant()
+    if not active or str(active) != str(tenant_id):
+        raise HTTPException(status_code=404, detail=_("Tenant not found"))
+
+
+def _expires_at(
+    expires_in_days: Optional[int], never_expires: bool = False
+) -> Optional[datetime]:
+    """A new token's expiry: the given days, 30 by default, never only when
+    asked for explicitly (28.4, Bryan 2026-12-18)."""
+    try:
+        return enrollment_service.token_expiry(expires_in_days, never_expires)
+    except ValueError as exc:
         raise HTTPException(
             status_code=400,
             detail=_("expires_in_days must be 3650 (10 years) or fewer."),
-        )
-    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(
-        days=expires_in_days
-    )
+        ) from exc
 
 
 @router.post(
@@ -118,6 +143,7 @@ def _expires_at(expires_in_days: Optional[int]) -> Optional[datetime]:
 def create_provisioning_bundle(
     body: ProvisioningBundleRequest,
     current_user=Depends(get_current_user),
+    user=Depends(require_authenticated_user),
 ):
     """Mint a placement-bearing enrollment token + render first-boot user-data.
 
@@ -130,6 +156,7 @@ def create_provisioning_bundle(
             status_code=400,
             detail=_("Enrollment tokens require multi-tenancy to be enabled."),
         )
+    _check_tenant(body.tenant_id, user)
     engine = _provisioning_engine()
 
     from backend.persistence.partitions import (  # noqa: PLC0415
@@ -137,7 +164,7 @@ def create_provisioning_bundle(
         partition_session,
     )
 
-    expires_at = _expires_at(body.expires_in_days)
+    expires_at = _expires_at(body.expires_in_days, body.never_expires)
     try:
         with partition_session(partition=PARTITION_REGISTRY) as session:
             plaintext, _row = enrollment_service.generate_token(

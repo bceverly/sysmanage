@@ -47,6 +47,7 @@ from backend.security.roles import SecurityRoles
 from backend.services import config_mgmt_fleet as fleet
 from backend.services import config_mgmt_job_runner as runner
 from backend.services import fleet_four_eyes
+from backend.services import fleet_schedule_approval as schedule_approval
 from backend.services.dispatch_audit import audit_sent
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -114,6 +115,9 @@ class TemplateResponse(BaseModel):
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
     last_launched_at: Optional[datetime] = None
+    # Four-eyes (28.5): set when the schedule's runs wait for a second
+    # approver (services/fleet_schedule_approval).
+    approval: Optional[dict] = None
 
 
 class JobResponse(BaseModel):
@@ -312,7 +316,7 @@ def create_template(
     db_session.add(row)
     db_session.commit()
     logger.info("Config job template created: %s", row.name)
-    return TemplateResponse(**fleet.template_to_dict(row))
+    return _saved(db_session, row, current_user)
 
 
 @router.get(
@@ -386,7 +390,16 @@ def update_template(
     row.updated_by = current_user.userid
     row.updated_at = fleet.now_naive()
     db_session.commit()
-    return TemplateResponse(**fleet.template_to_dict(row))
+    return _saved(db_session, row, current_user)
+
+
+def _saved(db_session: Session, row, current_user) -> TemplateResponse:
+    """A stored template; a schedule aimed at more hosts than the four-eyes
+    threshold waits for its approval (28.5)."""
+    approval = schedule_approval.on_saved(
+        db_session, schedule_approval.JOB_TEMPLATE, row, current_user
+    )
+    return TemplateResponse(**fleet.template_to_dict(row), approval=approval)
 
 
 @router.delete("/config-management/job-templates/{template_id}")

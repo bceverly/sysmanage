@@ -185,6 +185,8 @@ def test_an_ingest_builds_a_signed_apt_repository_of_what_matches(tmp_path):
     served = tmp_path / "airgap-tools" / "ubuntu" / "noble"
     assert (served / "Packages").read_text().count("Package: ") == 1
     assert tools.served(str(repo_root), "ubuntu", "noble")
+    # What the server vouches for to a root helper (28.3): only what matched.
+    assert tools.verified_sums(str(repo_root)) == {os.path.basename(good): good_sha}
     # The index verifies against the published key, and only against it.
     key = tools.public_key(str(repo_root))
     assert key.startswith("-----BEGIN PGP PUBLIC KEY BLOCK-----")
@@ -263,22 +265,20 @@ def test_dnf_hosts_enable_it_after_switching_the_rest_off():
     assert off < on and argvs[-1] == ["sudo", "dnf", "makecache"]
 
 
-def test_zypper_imports_only_through_the_repository_key():
+def test_zypper_imports_only_the_pinned_tools_key():
+    # The key the server signed the tools repository with is imported by its
+    # own path; zypper never auto-imports whatever key a repository presents.
     _kind, plan = repoint.repoint_plan("opensuse-leap", MIRROR, "")
     plan = repoint._with_tools(
         "zypper", plan, "http://repo/airgap-tools/opensuse-leap/16.0", KEY
     )
     argvs = [c["argv"] for c in plan["commands"]]
-    assert argvs[-1] == [
-        "sudo",
-        "zypper",
-        "--non-interactive",
-        "--gpg-auto-import-keys",
-        "refresh",
-    ]
-    assert not any(
-        a[:2] == ["sudo", "rpm"] for a in argvs
-    )  # sudoers grants no rpm --import
+    assert not any("--gpg-auto-import-keys" in a for a in argvs)
+    pinned = ["sudo", "rpm", "--import", repoint.TOOLS_RPM_KEY]
+    assert argvs[-1] == ["sudo", "zypper", "--non-interactive", "refresh"]
+    assert argvs.index(pinned) == len(argvs) - 2
+    key = next(f for f in plan["files"] if f["path"] == repoint.TOOLS_RPM_KEY)
+    assert key["content"] == KEY
 
 
 def test_no_tools_repository_until_an_ingest_built_one(tmp_path, monkeypatch):

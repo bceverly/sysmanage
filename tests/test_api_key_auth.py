@@ -50,13 +50,14 @@ class TestApiKeyHelpers:
         assert looks_like_api_key(None) is False
 
 
-def _make_user(db_session, active=True, locked=False):
+def _make_user(db_session, active=True, locked=False, by_admin=False):
     user = User(
         userid=f"key-user-{uuid.uuid4()}@example.com",
         hashed_password="x",
         active=active,
         is_admin=False,
         is_locked=locked,
+        locked_by_admin=by_admin,
     )
     db_session.add(user)
     db_session.commit()
@@ -126,10 +127,17 @@ class TestAuthenticateApiKey:
         full = _make_key(db_session, user)
         assert authenticate_api_key(full) is None
 
-    def test_locked_user_returns_none(self, db_session):
-        user = _make_user(db_session, locked=True)
+    def test_a_user_an_administrator_locked_returns_none(self, db_session):
+        user = _make_user(db_session, locked=True, by_admin=True)
         full = _make_key(db_session, user)
         assert authenticate_api_key(full) is None
+
+    def test_a_failed_sign_in_lockout_does_not_stop_keys(self, db_session):
+        """ROADMAP 28.5 (decision 2026-12-18): anyone who knows a user id
+        can lock the account by guessing; that must not stop its automation."""
+        user = _make_user(db_session, locked=True)
+        full = _make_key(db_session, user)
+        assert authenticate_api_key(full) is not None
 
     def test_last_used_at_is_stamped(self, db_session):
         user = _make_user(db_session)
