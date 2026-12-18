@@ -225,12 +225,16 @@ def fleet_events(
     }
 
 
+def _role_denied(role: SecurityRoles) -> str:
+    """The 403 detail for a caller without ``role``."""
+    return _("Permission denied: %s role required") % role.value
+
+
 def _require_role(current_user) -> None:
     if not current_user.has_role(SecurityRoles.MANAGE_HARDWARE_HEALTH):
         raise HTTPException(
             status_code=403,
-            detail=_("Permission denied: %s role required")
-            % SecurityRoles.MANAGE_HARDWARE_HEALTH.value,
+            detail=_role_denied(SecurityRoles.MANAGE_HARDWARE_HEALTH),
         )
 
 
@@ -407,8 +411,7 @@ def _require_install_roles(current_user) -> None:
     if not current_user.has_role(SecurityRoles.ADD_PACKAGE):
         raise HTTPException(
             status_code=403,
-            detail=_("Permission denied: %s role required")
-            % SecurityRoles.ADD_PACKAGE.value,
+            detail=_role_denied(SecurityRoles.ADD_PACKAGE),
         )
 
 
@@ -455,8 +458,7 @@ def install_smartmontools(
 fleet_four_eyes.register(
     fleet_four_eyes.SMART_INSTALL,
     role=SecurityRoles.ADD_PACKAGE,
-    denied=lambda: _("Permission denied: %s role required")
-    % SecurityRoles.ADD_PACKAGE.value,
+    denied=lambda: _role_denied(SecurityRoles.ADD_PACKAGE),
     perform=lambda db, user, request: install_smartmontools(
         InstallRequest(**request), db, user
     ),

@@ -210,7 +210,7 @@ def _audit_script_result(db: Session, host, execution_log, execution_id, message
     )
 
 
-async def _store_script_execution_result(db: Session, connection, message_data):
+def _store_script_execution_result(db: Session, connection, message_data):
     """Validate and persist one script execution result."""
     execution_id = message_data.get("execution_id")
     execution_uuid = message_data.get("execution_uuid")
@@ -275,7 +275,7 @@ async def handle_script_execution_result(  # NOSONAR
     )
 
     try:
-        return await _store_script_execution_result(db, connection, message_data)
+        return _store_script_execution_result(db, connection, message_data)
 
     except Exception as e:
         debug_logger.exception("Error storing script execution result: %s", e)

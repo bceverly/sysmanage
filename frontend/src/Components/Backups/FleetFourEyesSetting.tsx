@@ -74,7 +74,7 @@ const FleetFourEyesSetting: React.FC<{
     <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 1, flexWrap: 'wrap' }}>
       <FormControlLabel
         control={<Switch checked={fleet.enabled} disabled={!fleet.can_edit}
-          inputProps={{ 'aria-label': t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver') }}
+          slotProps={{ input: { role: 'switch', 'aria-label': t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver') } }}
           onChange={(e) => onSave(e.target.checked, valid ? count : fleet.hosts)} />}
         label={t('backups.approvals.fleetSetting', 'Commands aimed at many hosts at once need a second approver')} />
       <TextField size="small" type="number" sx={{ width: 200 }}

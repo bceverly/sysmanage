@@ -62,7 +62,7 @@ const TargetField: React.FC<TargetFieldProps> = ({ row, value, onChange }) => {
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 placeholder={t('releaseUpgrade.targetPlaceholder', 'Release, for example 14.3')}
-                inputProps={{ 'aria-label': t('releaseUpgrade.target', 'Upgrade to') }}
+                slotProps={{ htmlInput: { 'aria-label': t('releaseUpgrade.target', 'Upgrade to') } }}
             />
         );
     }

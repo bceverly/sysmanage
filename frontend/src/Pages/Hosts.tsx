@@ -407,7 +407,7 @@ const Hosts = () => {
         // a refused host does not fail the rest (28.16, G26).
         const result = await runBulk('deploy-opentelemetry', selection,
             t('hosts.opentelemetryDeployFailed', 'Failed to deploy OpenTelemetry. Please try again.'));
-        if (result && result.skipped.length === 0) {
+        if (result?.skipped.length === 0) {
             alert(t('hosts.opentelemetryDeploySuccess', `OpenTelemetry deployment queued for ${result.sent} host(s)`, { count: result.sent }));
         }
         await refreshHosts();

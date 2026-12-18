@@ -76,11 +76,10 @@ def recorded_owner(db, command_id: Any) -> Optional[str]:
                 if owner is not None:
                     return owner
     except Exception as exc:  # pylint: disable=broad-except
-        logger.error(
+        logger.exception(
             "Could not read which host command %s was sent to; the result "
             "is refused",
             command_id,
-            exc_info=True,
         )
         raise LookupFailed(command_id) from exc
     return None

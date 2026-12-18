@@ -82,6 +82,11 @@ def _require_role(current_user, role: SecurityRoles, denied: str) -> None:
         raise HTTPException(status_code=403, detail=denied)
 
 
+def _run_script_denied() -> str:
+    """The 403 detail for a caller without RUN_SCRIPT."""
+    return _("Permission denied: RUN_SCRIPT role required")
+
+
 def _audit_one(db: Session, current_user, host, description: str, details) -> None:
     """Audit a command queued for one host (28.2: these wrote no entry)."""
     audit_sent(
@@ -157,7 +162,7 @@ def send_command_to_agent(
     _require_role(
         current_user,
         SecurityRoles.RUN_SCRIPT,
-        _("Permission denied: RUN_SCRIPT role required"),
+        _run_script_denied(),
     )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
@@ -211,7 +216,7 @@ def execute_shell_command(
     _require_role(
         current_user,
         SecurityRoles.RUN_SCRIPT,
-        _("Permission denied: RUN_SCRIPT role required"),
+        _run_script_denied(),
     )
     # Look up host by hostname
     host = db.query(models.Host).filter(models.Host.fqdn == hostname).first()
@@ -524,7 +529,7 @@ def broadcast_command(
     _require_role(
         current_user,
         SecurityRoles.RUN_SCRIPT,
-        _("Permission denied: RUN_SCRIPT role required"),
+        _run_script_denied(),
     )
     return _hold_or_send_command(
         db, current_user, _command_request(command, _active_host_ids(db), None)
@@ -543,7 +548,7 @@ def broadcast_shell_command(
     _require_role(
         current_user,
         SecurityRoles.RUN_SCRIPT,
-        _("Permission denied: RUN_SCRIPT role required"),
+        _run_script_denied(),
     )
     request = {
         "command": shell_request.command,
@@ -575,7 +580,7 @@ def send_command_to_platform(
     _require_role(
         current_user,
         SecurityRoles.RUN_SCRIPT,
-        _("Permission denied: RUN_SCRIPT role required"),
+        _run_script_denied(),
     )
     host_ids = _active_host_ids(db, platform)
     if not host_ids:
@@ -720,10 +725,6 @@ def _perform_shell(db: Session, current_user, request: dict) -> dict:
             sent_count=sent_count
         ),
     }
-
-
-def _run_script_denied() -> str:
-    return _("Permission denied: RUN_SCRIPT role required")
 
 
 fleet_four_eyes.register(

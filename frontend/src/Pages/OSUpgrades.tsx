@@ -175,7 +175,15 @@ const OSUpgrades: React.FC = () => {
       const answer = await updatesService.executeOSUpgradeTargets(Array.from(upgradesByHost.entries()).map(
         ([hostId, packageManagers]) => ({ host_id: hostId, package_managers: packageManagers })));
       if (isHeld(answer)) {
-        setUpdateStatuses(updateStatuses);
+        // Held for a second approver: put back what the selected rows showed.
+        setUpdateStatuses(current => {
+          const restored = new Map(current);
+          selectedUpgrades.forEach(key => {
+            const before = updateStatuses.get(key);
+            if (before) restored.set(key, before); else restored.delete(key);
+          });
+          return restored;
+        });
         setSubmitNotice(heldText(t, answer));
       }
     } catch (error) {

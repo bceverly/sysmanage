@@ -94,7 +94,7 @@ async def _route_third_party_repository_update(
     package_sources.record(db, getattr(mock_connection, "host_id", None), message_data)
 
 
-async def _route_package_manager_health(
+async def _route_package_manager_health(  # NOSONAR - the router awaits it
     db: Session, mock_connection: Any, message_data: Dict[str, Any]
 ) -> None:
     # Its own message (2026-11-19): riding only on the update scan, a

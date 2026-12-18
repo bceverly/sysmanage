@@ -538,7 +538,15 @@ const Updates: React.FC = () => {
       }));
       const answer = targets.length ? await updatesService.executeUpdateTargets(targets) : null;
       if (isHeld(answer)) {
-        setUpdateStatuses(updateStatuses);
+        // Held for a second approver: put back what the selected rows showed.
+        setUpdateStatuses(current => {
+          const restored = new Map(current);
+          chosen.forEach((_selected, key) => {
+            const before = updateStatuses.get(key);
+            if (before) restored.set(key, before); else restored.delete(key);
+          });
+          return restored;
+        });
         setSubmitNotice(heldText(t, answer));
       }
     } catch (error) {

@@ -32,6 +32,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def _attach_denied() -> str:
+    """The 403 detail for a caller without ATTACH_UBUNTU_PRO."""
+    return _("Permission denied: ATTACH_UBUNTU_PRO role required")
+
+
 class UbuntuProAttachRequest(BaseModel):
     """Request model for Ubuntu Pro attach."""
 
@@ -67,7 +72,7 @@ def attach_ubuntu_pro(
     if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
         raise HTTPException(
             status_code=403,
-            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+            detail=_attach_denied(),
         )
 
     token = request.token.strip()
@@ -216,7 +221,7 @@ def enable_ubuntu_pro_service(
     if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
         raise HTTPException(
             status_code=403,
-            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+            detail=_attach_denied(),
         )
     service = request.service.strip()
     if not service:
@@ -290,7 +295,7 @@ def disable_ubuntu_pro_service(
     if not current_user.has_role(SecurityRoles.ATTACH_UBUNTU_PRO):
         raise HTTPException(
             status_code=403,
-            detail=_("Permission denied: ATTACH_UBUNTU_PRO role required"),
+            detail=_attach_denied(),
         )
     service = request.service.strip()
     if not service:

@@ -145,8 +145,9 @@ const BackupApprovalsCard: React.FC<{
     }
     // A removal is approved by a backup manager, a fleet-wide command by
     // someone with its own role; everything else by a restorer.
-    if (request.fleet ? !request.can_approve
-      : !(request.kind === 'gone_remove' ? canManage : canRestore)) return null;
+    let mayApprove = request.can_approve;
+    if (!request.fleet) mayApprove = request.kind === 'gone_remove' ? canManage : canRestore;
+    if (!mayApprove) return null;
     return (
       <Stack direction="row" spacing={1}>
         <Button size="small" variant="contained" color="warning"

@@ -98,6 +98,11 @@ def _announce_to_subscribed_sites(cv, to_env, version, shared_db, tenant_db) -> 
         )
 
 
+def _add_package_denied() -> str:
+    """The 403 detail for a caller without ADD_PACKAGE."""
+    return _("Permission denied: ADD_PACKAGE role required")
+
+
 def _now_naive() -> datetime:
     """Naive-UTC now, matching the shared/tenant timestamp convention."""
     return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -505,7 +510,7 @@ def enable_content_serving(
     _require_role(
         current_user,
         SecurityRoles.ADD_PACKAGE,
-        _("Permission denied: ADD_PACKAGE role required"),
+        _add_package_denied(),
     )
     engine = _check_clm_module()
     cv = _get_cv_or_404(shared_db, cv_id)
@@ -601,7 +606,7 @@ def repoint_host_snaps(
     _require_role(
         current_user,
         SecurityRoles.ADD_PACKAGE,
-        _("Permission denied: ADD_PACKAGE role required"),
+        _add_package_denied(),
     )
     clm_engine = _check_clm_module()
     snap_engine = module_loader.get_module("snap_proxy_engine")
@@ -660,7 +665,7 @@ def repoint_host_images(
     _require_role(
         current_user,
         SecurityRoles.ADD_PACKAGE,
-        _("Permission denied: ADD_PACKAGE role required"),
+        _add_package_denied(),
     )
     clm_engine = _check_clm_module()
     oci_engine = module_loader.get_module("oci_proxy_engine")

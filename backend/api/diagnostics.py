@@ -515,7 +515,9 @@ def _safe_json_dumps(data):
         return None
 
 
-async def process_diagnostic_result(db, result_data: dict):
+async def process_diagnostic_result(  # NOSONAR - awaited by the message handler
+    db, result_data: dict
+):
     """
     Process diagnostic collection result from agent.
 

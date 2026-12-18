@@ -80,7 +80,7 @@ class UpdateExecutionRequest(BaseModel):
                 (self.host_ids, self.package_names, self.package_managers or [])
             )
         by_choice: dict = {}
-        seen = set(str(i) for i in self.host_ids)
+        seen = {str(i) for i in self.host_ids}
         for target in self.targets or []:
             if str(target.host_id) in seen:
                 continue  # a host is sent its updates once

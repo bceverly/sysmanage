@@ -68,9 +68,8 @@ def _download(requirements, python, processor, dest):
         *requirements,
     ]
     # argv list, no shell; RUNNER_TEMP only picks the download folder.
-    return subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
-        cmd, capture_output=True, text=True, check=False
-    )
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
 
 def _requirement_lines(path):
