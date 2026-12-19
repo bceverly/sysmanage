@@ -336,13 +336,16 @@ jobs:
     # instead of running the suite again.  It lived in multi-os-ci.yml until
     # its Linux legs were dropped as duplicates of this job (ROADMAP 28.31).
     - name: Keep the coverage for SonarCloud
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12'
+      # !cancelled(): keep it when a test failed too, so SonarCloud still
+      # analyzes main (it was skipped for days while a flaky test failed).
+      if: ${{ !cancelled() && hashFiles('coverage.xml') != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.python-version == '3.12' }}
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: sonar-backend-coverage
         path: coverage.xml
         retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
+        # Skipped above when a failed test left no file; the SonarCloud job
+        # then analyzes without coverage instead of failing.
         if-no-files-found: error
 
     - name: Checkout repository for backend badge update
@@ -678,13 +681,16 @@ jobs:
         name: frontend-coverage
 
     - name: Keep the coverage for SonarCloud
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # !cancelled(): keep it when a test failed too, so SonarCloud still
+      # analyzes main (it was skipped for days while a flaky test failed).
+      if: ${{ !cancelled() && hashFiles('frontend/coverage/lcov.info') != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
       uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
       with:
         name: sonar-frontend-coverage
         path: frontend/coverage/lcov.info
         retention-days: 1
-        # Fail here, not in the SonarCloud job's download, when it is missing.
+        # Skipped above when a failed test left no file; the SonarCloud job
+        # then analyzes without coverage instead of failing.
         if-no-files-found: error
 
     - name: Check if coverage exists before upload
@@ -1755,8 +1761,12 @@ jobs:
     name: SonarCloud Code Analysis
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [test-backend, test-frontend]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [reuse, test-backend, test-frontend]
+    # !cancelled(): analyze main even when a test job failed.  Skipping on
+    # any failure left SonarCloud showing issues fixed days earlier.  It
+    # needs reuse itself, so a status function never runs it when a release
+    # reuses the push run.
+    if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
     steps:
     - name: Checkout code
@@ -1766,12 +1776,16 @@ jobs:
         fetch-depth: 0  # full history for accurate SCM blame / new-code detection
 
     - name: Fetch the backend coverage
+      # A run whose tests failed early has none: analyze the code anyway.
+      continue-on-error: true
       uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
       with:
         name: sonar-backend-coverage
         path: .
 
     - name: Fetch the frontend coverage
+      # A run whose tests failed early has none: analyze the code anyway.
+      continue-on-error: true
       uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
       with:
         name: sonar-frontend-coverage

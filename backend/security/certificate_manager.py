@@ -9,10 +9,12 @@ This module provides utilities for generating, storing, and managing
 certificates for both server and client (agent) authentication.
 """
 
+import contextlib
 import hashlib
 import ipaddress
 import os
 import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional, Tuple
@@ -24,6 +26,15 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
 from backend.config.config import get_config
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+try:
+    import msvcrt
+except ImportError:  # everything but Windows
+    msvcrt = None
 
 # Constants for certificate attributes
 LOCATION_SAN_FRANCISCO = "San Francisco"
@@ -38,6 +49,62 @@ def _secure_chmod(path, mode) -> None:
     certs that agents must read to validate the TLS chain.
     """
     os.chmod(path, mode)  # NOSONAR S2612
+
+
+def _write_atomically(path: Path, data: bytes, mode: int) -> None:
+    """Replace ``path`` with ``data`` in one step, as ``mode``.
+
+    Written to a private (0o600) file beside it and renamed over it, so no
+    reader sees a half-written key or certificate, and a private key is never
+    readable by others, even for a moment."""
+    handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(data)
+        _secure_chmod(temporary, mode)
+        os.replace(temporary, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(temporary)
+        raise
+
+
+@contextlib.contextmanager
+def _exclusive(lock_path: Path):
+    """Hold an exclusive lock on ``lock_path`` across processes.
+
+    Several server workers start at once and each makes sure the CA and the
+    server certificate exist: unlocked, two of them could each make a CA and
+    leave one's certificate beside the other's key, so nothing the server
+    issued would verify (seen as "host_certificate_invalid" for a freshly
+    issued agent certificate, with pytest-xdist workers sharing a directory
+    under emulation, 2026-12-19)."""
+    with open(lock_path, "a+b") as handle:
+        if fcntl is not None:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        elif msvcrt is not None:
+            _lock_windows(handle)
+        try:
+            yield
+        finally:
+            if fcntl is not None:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            elif msvcrt is not None:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def _lock_windows(handle) -> None:
+    """msvcrt's blocking lock gives up after 10 seconds; keep asking."""
+    for _attempt in range(30):
+        handle.seek(0)
+        try:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            return
+        except OSError:
+            time.sleep(1)
+    handle.seek(0)
+    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
 
 
 class CertificateManager:
@@ -59,8 +126,12 @@ class CertificateManager:
                 "path", default_cert_path
             )
 
-        # Use a safe default path for testing
-        if "PYTEST_CURRENT_TEST" in os.environ:
+        # A directory of its own under pytest.  PYTEST_VERSION too: it is set
+        # for the whole run, and PYTEST_CURRENT_TEST only while a test runs,
+        # so a manager made during collection (pytest probing the module-level
+        # proxy below) used the real path -- one directory shared by every
+        # xdist worker, and /etc/sysmanage/certs itself when run as root.
+        if "PYTEST_CURRENT_TEST" in os.environ or "PYTEST_VERSION" in os.environ:
             cert_path = tempfile.mkdtemp(prefix="sysmanage_test_certs_")
 
         self.cert_dir = Path(cert_path)
@@ -84,16 +155,25 @@ class CertificateManager:
         self.server_key_path = self.cert_dir / "server.key"
         self.ca_cert_path = self.cert_dir / "ca.crt"
         self.ca_key_path = self.cert_dir / "ca.key"
+        self.lock_path = self.cert_dir / ".certificates.lock"
 
     def generate_private_key(self) -> rsa.RSAPrivateKey:
         """Generate RSA private key."""
         return rsa.generate_private_key(public_exponent=65537, key_size=3072)
 
+    def _ca_present(self) -> bool:
+        return self.ca_cert_path.exists() and self.ca_key_path.exists()
+
     def ensure_ca_certificate(self) -> None:
         """Ensure CA certificate exists, create if not."""
-        if self.ca_cert_path.exists() and self.ca_key_path.exists():
+        if self._ca_present():
             return
+        with _exclusive(self.lock_path):
+            # Another process may have made it while this one waited.
+            if not self._ca_present():
+                self._create_ca_certificate()
 
+    def _create_ca_certificate(self) -> None:
         # Generate CA private key
         ca_key = self.generate_private_key()
 
@@ -149,27 +229,25 @@ class CertificateManager:
             .sign(ca_key, hashes.SHA256())
         )
 
-        # Save CA certificate and key
-        with open(self.ca_cert_path, "wb") as cert_file:
-            cert_file.write(ca_cert.public_bytes(serialization.Encoding.PEM))
-
-        with open(self.ca_key_path, "wb") as key_file:
-            key_file.write(
-                ca_key.private_bytes(
-                    encoding=serialization.Encoding.PEM,
-                    format=serialization.PrivateFormat.PKCS8,
-                    encryption_algorithm=serialization.NoEncryption(),
-                )
-            )
-
-        # Set restrictive permissions.  The CA *certificate* is a
-        # public artifact -- agents need to read it to validate the
-        # server's TLS chain -- so 0o644 (owner-rw, world-readable) is
-        # the correct mode.  CodeQL ``py/overly-permissive-file`` flags
-        # the world-readable bit but does not distinguish public certs
-        # from private keys; for the key (above) we set 0o600.
-        _secure_chmod(self.ca_key_path, 0o600)
-        _secure_chmod(self.ca_cert_path, 0o644)
+        # Save the key, then the certificate: the certificate's arrival is
+        # what tells other processes the pair is there (_ca_present).  The
+        # CA *certificate* is a public artifact -- agents need to read it to
+        # validate the server's TLS chain -- so 0o644 (owner-rw,
+        # world-readable) is the correct mode.  CodeQL
+        # ``py/overly-permissive-file`` flags the world-readable bit but does
+        # not distinguish public certs from private keys; the key is 0o600.
+        _write_atomically(
+            self.ca_key_path,
+            ca_key.private_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PrivateFormat.PKCS8,
+                encryption_algorithm=serialization.NoEncryption(),
+            ),
+            0o600,
+        )
+        _write_atomically(
+            self.ca_cert_path, ca_cert.public_bytes(serialization.Encoding.PEM), 0o644
+        )
 
     # Renew the server's identity certificate this long before it expires:
     # agents verify the server's signed TLS statement against it (25.10).
@@ -195,9 +273,14 @@ class CertificateManager:
         """
         if self._server_certificate_current():
             return
-
+        # Outside the lock: it takes the same one.
         self.ensure_ca_certificate()
+        with _exclusive(self.lock_path):
+            # Another worker may have renewed it while this one waited.
+            if not self._server_certificate_current():
+                self._create_server_certificate()
 
+    def _create_server_certificate(self) -> None:
         # Load CA certificate and key
         with open(self.ca_cert_path, "rb") as cert_file:
             ca_cert = x509.load_pem_x509_certificate(cert_file.read())
@@ -278,25 +361,24 @@ class CertificateManager:
             .sign(ca_key, hashes.SHA256())
         )
 
-        # Save server certificate and key
-        with open(self.server_cert_path, "wb") as cert_file:
-            cert_file.write(server_cert.public_bytes(serialization.Encoding.PEM))
-
-        with open(self.server_key_path, "wb") as key_file:
-            key_file.write(
-                server_key.private_bytes(
-                    encoding=serialization.Encoding.PEM,
-                    format=serialization.PrivateFormat.PKCS8,
-                    encryption_algorithm=serialization.NoEncryption(),
-                )
-            )
-
-        # Set restrictive permissions.  Server cert (below) is a public
-        # artifact and must be world-readable so client tooling that
-        # runs as non-root can validate the chain; key stays 0o600.
-        # See the CA chmod block for the CodeQL FP rationale.
-        _secure_chmod(self.server_key_path, 0o600)
-        _secure_chmod(self.server_cert_path, 0o644)
+        # Save the key, then the certificate.  The server cert is a public
+        # artifact and must be world-readable so client tooling that runs as
+        # non-root can validate the chain; the key stays 0o600.  See the CA
+        # block for the CodeQL FP rationale.
+        _write_atomically(
+            self.server_key_path,
+            server_key.private_bytes(
+                encoding=serialization.Encoding.PEM,
+                format=serialization.PrivateFormat.PKCS8,
+                encryption_algorithm=serialization.NoEncryption(),
+            ),
+            0o600,
+        )
+        _write_atomically(
+            self.server_cert_path,
+            server_cert.public_bytes(serialization.Encoding.PEM),
+            0o644,
+        )
 
     # Agent certificates last a year; agents renew 30 days before expiry
     # (ROADMAP 25.10).

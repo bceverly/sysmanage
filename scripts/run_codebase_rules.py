@@ -57,7 +57,9 @@ def python_targets(root):
     files = [rel for rel in backdoor.targets(root) if rel.endswith(".py")]
     if roots is None:
         return files
-    return [rel for rel in files if any(rel == r or rel.startswith(r + "/") for r in roots)]
+    return [
+        rel for rel in files if any(rel == r or rel.startswith(r + "/") for r in roots)
+    ]
 
 
 def run(semgrep, files, json_out):
@@ -78,7 +80,9 @@ def run(semgrep, files, json_out):
     env = dict(os.environ, SEMGREP_SEND_METRICS="off")
     resolved = shutil.which(semgrep) or semgrep
     if os.sep in resolved:
-        env["PATH"] = str(Path(resolved).resolve().parent) + os.pathsep + env.get("PATH", "")
+        env["PATH"] = (
+            str(Path(resolved).resolve().parent) + os.pathsep + env.get("PATH", "")
+        )
     return subprocess.run(argv + files, check=False, env=env).returncode  # nosec B603
 
 

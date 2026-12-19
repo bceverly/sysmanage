@@ -63,7 +63,6 @@ def _reset_auth_throttles_and_session_cache():
     link_tokens.reset_all()
     api_key.reset_failures()
     session_state.clear_cache()
-    yield
 
 
 def pytest_configure(config):

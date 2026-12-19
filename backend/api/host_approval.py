@@ -99,7 +99,7 @@ def _child_by_fqdn_prefix(session, host):
     return None
 
 
-def _child_by_child_name(session, host, host_short_name):
+def _child_by_child_name(session, host_short_name):
     """Fallback match on child_name when the HostChild hostname is NULL.
 
     This handles cases where VMs were reported by agent before
@@ -136,7 +136,7 @@ def _find_matching_child(session, host):
         _child_by_hostname(session, host.fqdn)
         or _child_by_hostname(session, host_short_name)
         or _child_by_fqdn_prefix(session, host)
-        or _child_by_child_name(session, host, host_short_name)
+        or _child_by_child_name(session, host_short_name)
     )
 
 

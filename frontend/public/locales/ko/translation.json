@@ -4975,7 +4975,10 @@
       "deployRequested": "호스트 {{count}}대에 바이러스 백신 배포를 요청했습니다",
       "deployRequested_one": "호스트 {{count}}대에 바이러스 백신 배포를 요청했습니다",
       "deployRequested_other": "호스트 {{count}}대에 바이러스 백신 배포를 요청했습니다",
-      "notFinishing": "호스트 {{count}}대에서 최근 스캔이 완료되기 전에 시간 초과되었습니다"
+      "notFinishing": "호스트 {{count}}대에서 최근 스캔이 완료되기 전에 시간 초과되었습니다",
+      "signaturesStale": "호스트 {{count}}대에서 마지막 스캔 당시 ClamAV 시그니처 데이터베이스가 {{days}}일보다 오래되었습니다",
+      "signaturesStale_one": "호스트 {{count}}대에서 마지막 스캔 당시 ClamAV 시그니처 데이터베이스가 {{days}}일보다 오래되었습니다",
+      "signaturesStale_other": "호스트 {{count}}대에서 마지막 스캔 당시 ClamAV 시그니처 데이터베이스가 {{days}}일보다 오래되었습니다"
     },
     "counts": {
       "feed": "규칙 피드: {{title}} v{{version}}, 규칙 {{count}}개",
@@ -5256,6 +5259,19 @@
       "what": "무엇",
       "windowsNote": "스캔은 각 호스트의 유지보수 창을 기다립니다. 다른 명령과 마찬가지로요.",
       "withTag": "태그: {{name}}"
+    },
+    "sigdb": {
+      "dated": "{{date}} 기준 시그니처 데이터베이스",
+      "updated": "이 스캔 전에 시그니처를 업데이트했습니다",
+      "current": "시그니처가 이미 최신 상태였습니다",
+      "daemon": "업데이트 서비스가 시그니처를 최신 상태로 유지합니다",
+      "recent": "지난 1시간 이내에 시그니처 업데이트를 확인했습니다",
+      "cooldown": "업데이트 서버가 대기를 요청하여 업데이트를 시도하지 않았습니다",
+      "failed": "이 스캔 전의 시그니처 업데이트에 실패했습니다: {{reason}}",
+      "rateLimited": "업데이트 서버가 요청 횟수를 제한했습니다",
+      "noNetwork": "업데이트 서버에 연결할 수 없었습니다",
+      "notPrivileged": "에이전트에 업데이트 프로그램을 실행할 권한이 없습니다",
+      "error": "업데이트 프로그램이 실패했습니다"
     }
   },
   "assetTags": {

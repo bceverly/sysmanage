@@ -21,8 +21,7 @@ import io
 from typing import Optional
 
 from defusedxml import ElementTree as SafeET
-from defusedxml.common import DefusedXmlException
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 
 RASTER_FORMATS = {
     "image/png": "PNG",
@@ -91,7 +90,8 @@ def _svg_problem(data: bytes) -> Optional[str]:
         return "doctype"
     try:
         root = SafeET.fromstring(data)
-    except (SafeET.ParseError, DefusedXmlException, ValueError):
+    # defusedxml's DefusedXmlException is a ValueError.
+    except (SafeET.ParseError, ValueError):
         return "not-xml"
     if _local(root.tag) != "svg":
         return "not-svg"
@@ -108,7 +108,8 @@ def _raster_problem(data: bytes, expected: str) -> Optional[str]:
         with Image.open(io.BytesIO(data)) as image:
             actual = image.format
             image.verify()
-    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+    # PIL's UnidentifiedImageError is an OSError.
+    except (OSError, ValueError, SyntaxError):
         return "not-an-image"
     return None if actual == expected else "wrong-format"
 

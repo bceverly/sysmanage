@@ -120,7 +120,7 @@ def valid_kind(kind: Any) -> str:
     return kind
 
 
-def allowed_secrets(
+def allowed_secrets(  # NOSONAR - returns a variable-length Tuple[str, ...] of names
     kind: Optional[str], action: str, in_cloud: bool = False
 ) -> Tuple[str, ...]:
     """The secrets a run of ``kind`` / ``action`` may be given, each once.

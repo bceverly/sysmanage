@@ -4975,7 +4975,10 @@
       "deployRequested": "Antivirus-Bereitstellung für {{count}} Hosts angefordert",
       "deployRequested_one": "Antivirus-Bereitstellung für {{count}} Host angefordert",
       "deployRequested_other": "Antivirus-Bereitstellung für {{count}} Hosts angefordert",
-      "notFinishing": "Auf {{count}} Hosts sind die letzten Scans vor ihrem Abschluss in eine Zeitüberschreitung gelaufen"
+      "notFinishing": "Auf {{count}} Hosts sind die letzten Scans vor ihrem Abschluss in eine Zeitüberschreitung gelaufen",
+      "signaturesStale": "Auf {{count}} Hosts war die ClamAV-Signaturdatenbank beim letzten Scan älter als {{days}} Tage",
+      "signaturesStale_one": "Auf {{count}} Host war die ClamAV-Signaturdatenbank beim letzten Scan älter als {{days}} Tage",
+      "signaturesStale_other": "Auf {{count}} Hosts war die ClamAV-Signaturdatenbank beim letzten Scan älter als {{days}} Tage"
     },
     "counts": {
       "feed": "Regel-Feed: {{title}} v{{version}}, {{count}} Regeln",
@@ -5256,6 +5259,19 @@
       "what": "Was",
       "windowsNote": "Scans warten auf die Wartungsfenster jedes Hosts, genau wie jeder andere Befehl.",
       "withTag": "Mit Tag: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Signaturdatenbank vom {{date}}",
+      "updated": "Die Signaturen wurden vor diesem Scan aktualisiert",
+      "current": "Die Signaturen waren bereits auf dem neuesten Stand",
+      "daemon": "Der Aktualisierungsdienst hält die Signaturen auf dem neuesten Stand",
+      "recent": "Die Signaturen wurden innerhalb der letzten Stunde auf Aktualisierungen geprüft",
+      "cooldown": "Der Aktualisierungsserver hat um Wartezeit gebeten, daher wurde keine Aktualisierung versucht",
+      "failed": "Die Signaturaktualisierung vor diesem Scan ist fehlgeschlagen: {{reason}}",
+      "rateLimited": "der Aktualisierungsserver hat die Anfragen begrenzt",
+      "noNetwork": "der Aktualisierungsserver war nicht erreichbar",
+      "notPrivileged": "der Agent darf das Aktualisierungsprogramm nicht ausführen",
+      "error": "das Aktualisierungsprogramm ist fehlgeschlagen"
     }
   },
   "assetTags": {

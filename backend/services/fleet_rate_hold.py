@@ -33,7 +33,6 @@ the approver's own credential: the same route, checks and audit.
 
 import contextvars
 import hashlib
-import json
 import logging
 import secrets
 import threading
@@ -69,7 +68,9 @@ _READ_COMMANDS = frozenset(
 _READ_PREFIXES = ("get_", "collect_", "check_", "list_")
 
 
-class RateHeld(BaseException):
+# A BaseException on purpose: a route's broad ``except Exception`` must not
+# swallow a hold on its way to the middleware.
+class RateHeld(BaseException):  # NOSONAR - must escape except Exception
     """This request would take its sender past the threshold: hold it.
     ``whole``: the request itself is aimed at that many hosts at once
     (``hold_whole_request``), rather than the last of many one at a time."""
@@ -480,7 +481,7 @@ def _replay(stored: Dict[str, Any], authorization: str) -> Dict[str, Any]:
         response = portal.call(send)
     try:
         body = response.json()
-    except (ValueError, json.JSONDecodeError):
+    except ValueError:  # json.JSONDecodeError is a ValueError
         body = response.text[:2000]
     return {"status_code": response.status_code, "body": body}
 

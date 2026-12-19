@@ -4975,7 +4975,10 @@
       "deployRequested": "{{count}} 台のホストにウイルス対策の展開を要求しました",
       "deployRequested_one": "{{count}} 台のホストにウイルス対策の展開を要求しました",
       "deployRequested_other": "{{count}} 台のホストにウイルス対策の展開を要求しました",
-      "notFinishing": "{{count}} 台のホストで、最近のスキャンが完了する前にタイムアウトしました"
+      "notFinishing": "{{count}} 台のホストで、最近のスキャンが完了する前にタイムアウトしました",
+      "signaturesStale": "{{count}} 台のホストで、前回のスキャン時に ClamAV シグネチャデータベースが {{days}} 日より古くなっていました",
+      "signaturesStale_one": "{{count}} 台のホストで、前回のスキャン時に ClamAV シグネチャデータベースが {{days}} 日より古くなっていました",
+      "signaturesStale_other": "{{count}} 台のホストで、前回のスキャン時に ClamAV シグネチャデータベースが {{days}} 日より古くなっていました"
     },
     "counts": {
       "feed": "ルールフィード: {{title}} v{{version}}、{{count}} 件のルール",
@@ -5256,6 +5259,19 @@
       "what": "内容",
       "windowsNote": "スキャンは各ホストのメンテナンスウィンドウを待機し、他のコマンドと同じように動作します。",
       "withTag": "タグ: {{name}}"
+    },
+    "sigdb": {
+      "dated": "{{date}} のシグネチャデータベース",
+      "updated": "このスキャンの前にシグネチャを更新しました",
+      "current": "シグネチャはすでに最新でした",
+      "daemon": "シグネチャは更新サービスによって最新の状態に保たれています",
+      "recent": "シグネチャの更新確認は過去 1 時間以内に済んでいます",
+      "cooldown": "更新サーバーから待機を求められたため、更新は試行しませんでした",
+      "failed": "このスキャンの前のシグネチャ更新に失敗しました: {{reason}}",
+      "rateLimited": "更新サーバーがリクエストを制限しました",
+      "noNetwork": "更新サーバーに接続できませんでした",
+      "notPrivileged": "エージェントには更新プログラムを実行する権限がありません",
+      "error": "更新プログラムが失敗しました"
     }
   },
   "assetTags": {

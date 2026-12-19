@@ -146,7 +146,9 @@ def move(rec: models.BackupRecovery, state: str, message: Optional[str] = None) 
     if state in FINAL:
         rec.finished_at = rec.finished_at or rec.updated_at
     detail = f" ({sanitize_log(message)})" if message else ""
-    logger.info(
+    # Every caller-supplied string here goes through sanitize_log (CR/LF/TAB
+    # stripped), which Sonar's taint analysis does not know as a sanitizer.
+    logger.info(  # NOSONAR - values sanitized with sanitize_log above
         "Recovery %s (%s) of host %s: %s%s",
         rec.id,
         sanitize_log(rec.kind),

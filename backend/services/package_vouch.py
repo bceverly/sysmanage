@@ -59,15 +59,22 @@ PUBLISHER_HOSTS = frozenset(
     }
 )
 
+# These check untrusted names: [0-9], never \d, which in a str pattern also
+# matches other scripts' digits (Arabic-Indic, fullwidth, ...).
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
-_VERSION = re.compile(r"[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
-_TAG = re.compile(r"v?[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
+_VERSION = re.compile(
+    r"[0-9][0-9A-Za-z.+~_-]{0,63}\Z"  # NOSONAR - ASCII digits on purpose (\d is Unicode)
+)
+_TAG = re.compile(
+    r"v?[0-9][0-9A-Za-z.+~_-]{0,63}\Z"  # NOSONAR - ASCII digits on purpose (\d is Unicode)
+)
 # A restate release file: what the helper accepts as a name (no path).
 _RESTATE_NAME = re.compile(r"restate[A-Za-z0-9._+~-]{1,200}\Z")
 # An agent asset under its channel: an optional release and processor folder
 # (OpenBSD's ``8.0/arm64/``), then the file.
 _AGENT_ASSET = re.compile(
-    r"(?:[0-9]{1,2}\.[0-9]{1,2}/)?(?:[a-z0-9_]{1,16}/)?sysmanage-agent-[A-Za-z0-9._+~-]{1,150}\Z"
+    r"(?:[0-9]{1,2}\.[0-9]{1,2}/)?"  # NOSONAR - ASCII digits on purpose (\d is Unicode)
+    r"(?:[a-z0-9_]{1,16}/)?sysmanage-agent-[A-Za-z0-9._+~-]{1,150}\Z"
 )
 
 # Every part of an agent repository URL is one of the server's own values:

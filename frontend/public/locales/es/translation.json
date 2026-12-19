@@ -4975,7 +4975,10 @@
       "deployRequested": "Implementación de antivirus solicitada para {{count}} hosts",
       "deployRequested_one": "Implementación de antivirus solicitada para {{count}} host",
       "deployRequested_other": "Implementación de antivirus solicitada para {{count}} hosts",
-      "notFinishing": "En {{count}} hosts, los escaneos recientes agotaron el tiempo de espera antes de terminar"
+      "notFinishing": "En {{count}} hosts, los escaneos recientes agotaron el tiempo de espera antes de terminar",
+      "signaturesStale": "En {{count}} hosts, la base de datos de firmas de ClamAV tenía más de {{days}} días en el último escaneo",
+      "signaturesStale_one": "En {{count}} host, la base de datos de firmas de ClamAV tenía más de {{days}} días en el último escaneo",
+      "signaturesStale_other": "En {{count}} hosts, la base de datos de firmas de ClamAV tenía más de {{days}} días en el último escaneo"
     },
     "counts": {
       "feed": "Fuente de reglas: {{title}} v{{version}}, {{count}} reglas",
@@ -5256,6 +5259,19 @@
       "what": "¿Qué?",
       "windowsNote": "Los escaneos esperan por el mantenimiento de cada host, al igual que cualquier otro comando.",
       "withTag": "Etiqueta: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Base de datos de firmas del {{date}}",
+      "updated": "Las firmas se actualizaron antes de este escaneo",
+      "current": "Las firmas ya estaban al día",
+      "daemon": "El servicio de actualización mantiene las firmas al día",
+      "recent": "Se buscaron actualizaciones de firmas durante la última hora",
+      "cooldown": "El servidor de actualizaciones pidió esperar, así que no se intentó ninguna actualización",
+      "failed": "Falló la actualización de firmas previa a este escaneo: {{reason}}",
+      "rateLimited": "el servidor de actualizaciones limitó las solicitudes",
+      "noNetwork": "no se pudo contactar con el servidor de actualizaciones",
+      "notPrivileged": "el agente no tiene permiso para ejecutar el actualizador",
+      "error": "el actualizador falló"
     }
   },
   "assetTags": {

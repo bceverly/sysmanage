@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '../Services/api';
 import { errorCode } from '../Services/machines';
-import { doListFederationSites } from '../Services/federation';
+import { doListFederationSites, probeFederationLicensed } from '../Services/federation';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
 import {
     clearOverride,
@@ -38,6 +38,7 @@ export interface TimeSyncBounds {
 
 const loadSites = async (): Promise<Named[]> => {
     try {
+        if (!(await probeFederationLicensed())) return []; // no sites here
         const response = await doListFederationSites();
         return response.licensed ? (response.sites ?? []).map(s => ({ id: s.id, name: s.name })) : [];
     } catch {

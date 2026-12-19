@@ -41,7 +41,10 @@ SUPPORTED_SHELLS = ("bash", "zsh", "sh", "ksh", "powershell", "cmd")
 SCRIPT_PLAN_KIND = "script"
 # Where a POSIX ad-hoc script lands on the agent; build_adhoc_script_plan
 # explains why /tmp is safe for a uuid4-named, atomically written file.
-_POSIX_SCRIPT_PREFIX = "/tmp/sysmanage_script_"  # nosec B108  # NOSONAR S5443
+_POSIX_SCRIPT_PREFIX = "/tmp/sysmanage_script_"  # NOSONAR - uuid4 name  # nosec B108
+# The same for a Windows script: C:/Windows/Temp lets users create files but
+# not read or replace other users' files, and the name is a uuid4 too.
+_WINDOWS_SCRIPT_PREFIX = "C:/Windows/Temp/sysmanage_script_"  # NOSONAR - uuid4 name
 
 # Where each POSIX shell lives, by OS family (ROADMAP 28.16 G13): bash, zsh
 # and ksh93 are packages on the BSDs, under /usr/local (FreeBSD, OpenBSD) or
@@ -71,7 +74,7 @@ def _powershell(host_info: Optional[Dict[str, Any]]) -> tuple:
     if host_info and family not in (os_family.WINDOWS, os_family.UNKNOWN):
         path = f"{_POSIX_SCRIPT_PREFIX}{uuid4().hex}.ps1"
         return path, ["pwsh", "-NoProfile", "-File", path], ["rm", "-f", path]
-    path = f"C:/Windows/Temp/sysmanage_script_{uuid4().hex}.ps1"
+    path = f"{_WINDOWS_SCRIPT_PREFIX}{uuid4().hex}.ps1"
     argv = ["powershell", "-ExecutionPolicy", "Bypass", "-File", path]
     return path, argv, ["powershell", "-Command", f"Remove-Item -Force '{path}'"]
 
@@ -115,7 +118,7 @@ def build_adhoc_script_plan(
     if shell == "powershell":
         script_path, argv, cleanup = _powershell(host_info)
     elif shell == "cmd":
-        script_path = f"C:/Windows/Temp/sysmanage_script_{uuid4().hex}.bat"
+        script_path = f"{_WINDOWS_SCRIPT_PREFIX}{uuid4().hex}.bat"
         argv = ["cmd.exe", "/c", script_path]
         cleanup = ["cmd.exe", "/c", "del", script_path]
     else:

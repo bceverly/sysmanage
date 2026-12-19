@@ -4975,7 +4975,10 @@
       "deployRequested": "Uitrol van antivirus aangevraagd voor {{count}} hosts",
       "deployRequested_one": "Uitrol van antivirus aangevraagd voor {{count}} host",
       "deployRequested_other": "Uitrol van antivirus aangevraagd voor {{count}} hosts",
-      "notFinishing": "Op {{count}} hosts zijn de recente scans verlopen voordat ze klaar waren"
+      "notFinishing": "Op {{count}} hosts zijn de recente scans verlopen voordat ze klaar waren",
+      "signaturesStale": "Op {{count}} hosts was de ClamAV-signaturedatabase bij de laatste scan meer dan {{days}} dagen oud",
+      "signaturesStale_one": "Op {{count}} host was de ClamAV-signaturedatabase bij de laatste scan meer dan {{days}} dagen oud",
+      "signaturesStale_other": "Op {{count}} hosts was de ClamAV-signaturedatabase bij de laatste scan meer dan {{days}} dagen oud"
     },
     "counts": {
       "feed": "Regelfeed: {{title}} v{{version}}, {{count}} regels",
@@ -5256,6 +5259,19 @@
       "what": "Wat",
       "windowsNote": "Scans wachten op het onderhoudsvenster van elke host, net als elk ander commando.",
       "withTag": "Label: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Signaturedatabase van {{date}}",
+      "updated": "De signatures zijn vóór deze scan bijgewerkt",
+      "current": "De signatures waren al actueel",
+      "daemon": "De updateservice houdt de signatures actueel",
+      "recent": "In het afgelopen uur is al op nieuwe signatures gecontroleerd",
+      "cooldown": "De updateserver vroeg om te wachten, dus er is geen update geprobeerd",
+      "failed": "Het bijwerken van de signatures vóór deze scan is mislukt: {{reason}}",
+      "rateLimited": "de updateserver heeft het aantal verzoeken beperkt",
+      "noNetwork": "de updateserver was niet bereikbaar",
+      "notPrivileged": "de agent mag het updateprogramma niet uitvoeren",
+      "error": "het updateprogramma is mislukt"
     }
   },
   "assetTags": {

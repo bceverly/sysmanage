@@ -153,5 +153,5 @@ class AuditTrailMiddleware:  # pylint: disable=too-few-public-methods
             await run_in_threadpool(
                 _write, principal, scope.get("method"), template, status, _client(scope)
             )
-        except Exception as error:  # pylint: disable=broad-exception-caught
-            logger.error("Could not write the request's audit entry: %s", error)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Could not write the request's audit entry")

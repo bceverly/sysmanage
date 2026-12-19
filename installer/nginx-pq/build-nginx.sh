@@ -169,11 +169,50 @@ fetch() {
 	tar -xzf "$file" -C "$WORK/src"
 }
 
+# sources_complete: every file and directory the four archives hold is still
+# under WORK/src.  Run before configure, and again when the build fails, so a
+# tree that lost files says so plainly instead of failing in OpenSSL's
+# Configure ("Something went wrong with .../engines/build.info") or PCRE2's
+# config.status ("cannot find input file: `Makefile.in'").
+sources_complete() {
+	gone=0
+	for archive in "$WORK"/src/*.tar.gz; do
+		lost=$(tar -tzf "$archive" | while IFS= read -r entry; do
+			case "$entry" in pax_global_header | "") continue ;; esac
+			[ -e "$WORK/src/$entry" ] || [ -L "$WORK/src/$entry" ] || printf '%s\n' "$entry"
+		done)
+		[ -n "$lost" ] || continue
+		gone=1
+		echo "build-nginx.sh: files from $(basename "$archive") are missing from $WORK/src:" >&2
+		printf '%s\n' "$lost" | sed -n '1,10s/^/  /p' >&2
+		echo "  ($(printf '%s\n' "$lost" | wc -l | tr -d ' ') in all)" >&2
+	done
+	[ "$gone" = 0 ] && return 0
+	cat >&2 <<EOF
+build-nginx.sh: the unpacked sources are incomplete, so nginx cannot be built.
+  The archives passed their SHA-256 check, so the files were removed after
+  unpacking, most likely by a cleaner of $(dirname "$WORK") (OpenBSD's
+  nightly /etc/daily deletes files there not read for 7 days).  To fix it:
+  1. Set TMPDIR to a directory nothing cleans.
+  2. Run build-nginx.sh again.
+EOF
+	return 1
+}
+
 say "Sources"
 fetch nginx "$NGINX_URL" "$NGINX_SHA256"
 fetch OpenSSL "$OPENSSL_URL" "$OPENSSL_SHA256"
 fetch PCRE2 "$PCRE2_URL" "$PCRE2_SHA256"
 fetch zlib "$ZLIB_URL" "$ZLIB_SHA256"
+# tar gives each file the archive's time as its access time too: weeks old
+# (OpenSSL's) or months (PCRE2's).  OpenBSD's /etc/daily deletes every file
+# in /tmp not accessed for 7 days, and it is the likely cause of the
+# OpenBSD 8.0 release build losing OpenSSL's engines/ and PCRE2's
+# Makefile.in mid-build (v3.16.1.15, 2026-12-19).  Access times of now keep
+# them; modification times stay as they are, so autotools sees nothing to
+# regenerate.
+find "$WORK/src" -exec touch -a {} +
+sources_complete || exit 1
 
 say "nginx $NGINX_VERSION with OpenSSL $OPENSSL_VERSION"
 cd "$WORK/src/nginx-$NGINX_VERSION"
@@ -218,7 +257,7 @@ cd "$WORK/src/nginx-$NGINX_VERSION"
 	--with-openssl-opt="no-shared no-module no-tests no-docs -fPIC --openssldir=$PREFIX/ssl" \
 	--with-cc-opt="$CC_OPT" \
 	--with-ld-opt="$LD_OPT"
-$MAKE -j"$JOBS"
+$MAKE -j"$JOBS" || { sources_complete; exit 1; }
 $MAKE install
 NGINX=$PREFIX/sbin/nginx
 # No debug symbols in what ships (16 MB to a few).

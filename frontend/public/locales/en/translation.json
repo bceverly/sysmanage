@@ -4975,7 +4975,10 @@
       "deployRequested": "Antivirus deployment requested for {{count}} hosts",
       "deployRequested_one": "Antivirus deployment requested for {{count}} host",
       "deployRequested_other": "Antivirus deployment requested for {{count}} hosts",
-      "notFinishing": "On {{count}} hosts the recent scans timed out before they finished"
+      "notFinishing": "On {{count}} hosts the recent scans timed out before they finished",
+      "signaturesStale": "On {{count}} hosts the ClamAV signature database was more than {{days}} days old when they were last scanned",
+      "signaturesStale_one": "On {{count}} host the ClamAV signature database was more than {{days}} days old when it was last scanned",
+      "signaturesStale_other": "On {{count}} hosts the ClamAV signature database was more than {{days}} days old when they were last scanned"
     },
     "counts": {
       "feed": "Rule feed: {{title}} v{{version}}, {{count}} rules",
@@ -5256,6 +5259,19 @@
       "what": "What",
       "windowsNote": "Scans wait for each host's maintenance window, like any other command.",
       "withTag": "Tag: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Signature database from {{date}}",
+      "updated": "Signatures were updated before this scan",
+      "current": "Signatures were already up to date",
+      "daemon": "Signatures are kept up to date by the update service",
+      "recent": "Signatures were checked for updates within the last hour",
+      "cooldown": "The update server asked to wait, so no update was tried",
+      "failed": "The signature update before this scan failed: {{reason}}",
+      "rateLimited": "the update server limited requests",
+      "noNetwork": "the update server could not be reached",
+      "notPrivileged": "the agent may not run the updater",
+      "error": "the updater failed"
     }
   },
   "assetTags": {

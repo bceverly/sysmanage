@@ -801,3 +801,65 @@ def test_issued_certificates_pass_a_strict_x509_check(mock_get_config, tmp_path)
             await server.wait_closed()
 
     asyncio.run(handshake())
+
+
+@patch("backend.security.certificate_manager.get_config")
+def test_workers_making_the_ca_at_once_leave_a_matching_pair(mock_get_config, tmp_path):
+    """Server workers start together and each makes sure the CA exists.
+    Unlocked, two could each make one and leave one's certificate beside the
+    other's key: nothing issued would verify (s390x CI, 2026-12-19)."""
+    # pylint: disable=import-outside-toplevel
+    import threading
+    import time
+
+    mock_get_config.return_value = {"certificates": {"path": str(tmp_path)}}
+    with patch("backend.security.certificate_manager.os.environ", {}):
+        managers = [CertificateManager() for _ in range(4)]
+    made = []
+    for manager in managers:
+        real = manager.generate_private_key
+
+        def slow(real=real):
+            time.sleep(0.2)  # as an emulated processor makes RSA-3072 keys
+            made.append(1)
+            return real()
+
+        manager.generate_private_key = slow
+    threads = [threading.Thread(target=m.ensure_server_certificate) for m in managers]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    # One CA key and one server key, however many workers asked.
+    assert len(made) == 2
+
+    def matches(cert_path, key_path):
+        cert = x509.load_pem_x509_certificate(Path(cert_path).read_bytes())
+        key = serialization.load_pem_private_key(
+            Path(key_path).read_bytes(), password=None
+        )
+        return cert.public_key().public_numbers() == key.public_key().public_numbers()
+
+    manager = managers[0]
+    assert matches(manager.ca_cert_path, manager.ca_key_path)
+    assert matches(manager.server_cert_path, manager.server_key_path)
+    ca = x509.load_pem_x509_certificate(manager.get_ca_certificate())
+    x509.load_pem_x509_certificate(
+        Path(manager.server_cert_path).read_bytes()
+    ).verify_directly_issued_by(ca)
+    if os.name != "nt":
+        assert Path(manager.ca_key_path).stat().st_mode & 0o777 == 0o600
+    assert not list(tmp_path.glob(".ca.*")) and not list(tmp_path.glob(".server.*"))
+
+
+def test_a_manager_made_outside_a_test_still_gets_its_own_directory():
+    """pytest probes the module-level proxy while collecting, before any test
+    runs: the manager made then must not use the real (shared) directory."""
+    env = {"PYTEST_VERSION": "9"}
+    with patch("backend.security.certificate_manager.os.environ", env):
+        manager = CertificateManager()
+    try:
+        assert manager.cert_dir.name.startswith("sysmanage_test_certs_")
+    finally:
+        shutil.rmtree(manager.cert_dir, ignore_errors=True)

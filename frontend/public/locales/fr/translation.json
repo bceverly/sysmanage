@@ -4975,7 +4975,10 @@
       "deployRequested": "Déploiement de l'antivirus demandé pour {{count}} hôtes",
       "deployRequested_one": "Déploiement de l'antivirus demandé pour {{count}} hôte",
       "deployRequested_other": "Déploiement de l'antivirus demandé pour {{count}} hôtes",
-      "notFinishing": "Sur {{count}} hôtes, les analyses récentes ont expiré avant de se terminer"
+      "notFinishing": "Sur {{count}} hôtes, les analyses récentes ont expiré avant de se terminer",
+      "signaturesStale": "Sur {{count}} hôtes, la base de signatures ClamAV avait plus de {{days}} jours lors de la dernière analyse",
+      "signaturesStale_one": "Sur {{count}} hôte, la base de signatures ClamAV avait plus de {{days}} jours lors de la dernière analyse",
+      "signaturesStale_other": "Sur {{count}} hôtes, la base de signatures ClamAV avait plus de {{days}} jours lors de la dernière analyse"
     },
     "counts": {
       "feed": "Flux de règles : {{title}} v{{version}}, {{count}} règles",
@@ -5256,6 +5259,19 @@
       "what": "Quoi",
       "windowsNote": "Les analyses attendent la fenêtre de maintenance de chaque hôte, comme n'importe quel autre commande.",
       "withTag": "Tag : {{name}}"
+    },
+    "sigdb": {
+      "dated": "Base de signatures du {{date}}",
+      "updated": "Les signatures ont été mises à jour avant cette analyse",
+      "current": "Les signatures étaient déjà à jour",
+      "daemon": "Le service de mise à jour maintient les signatures à jour",
+      "recent": "La recherche de mises à jour des signatures a eu lieu au cours de la dernière heure",
+      "cooldown": "Le serveur de mise à jour a demandé d'attendre, aucune mise à jour n'a donc été tentée",
+      "failed": "La mise à jour des signatures avant cette analyse a échoué : {{reason}}",
+      "rateLimited": "le serveur de mise à jour a limité les requêtes",
+      "noNetwork": "le serveur de mise à jour était injoignable",
+      "notPrivileged": "l'agent n'a pas le droit d'exécuter le programme de mise à jour",
+      "error": "le programme de mise à jour a échoué"
     }
   },
   "assetTags": {

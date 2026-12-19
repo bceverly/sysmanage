@@ -17,6 +17,7 @@
 import { useEffect, useState } from "react";
 
 import axiosInstance from "./api";
+import { isFederationCoordinator } from "./serverInfo";
 
 /**
  * Every federation call, read or write, answers 402 with the engine absent
@@ -337,9 +338,8 @@ let _federationLicensedCache: boolean | null = null;
 let _federationLicensedPromise: Promise<boolean> | null = null;
 
 /**
- * Resolve the cached licensed flag (or fetch it if we haven't yet).
- * Always resolves -- any network / engine error is treated as
- * "not licensed" so the menu hides rather than flashes.
+ * Resolve the cached licensed flag (or fetch it if we haven't yet; only a
+ * coordinator has sites).  Always resolves: any error reads "not licensed".
  *
  * Skipped entirely when there's no bearer token: the Navbar lives
  * outside ``<Routes>`` in ``App.tsx`` and therefore mounts on the
@@ -361,9 +361,9 @@ export function probeFederationLicensed(): Promise<boolean> {
   if (typeof localStorage !== 'undefined' && !localStorage.getItem('bearer_token')) {
     return Promise.resolve(false);
   }
-  _federationLicensedPromise = doListFederationSites()
-    .then((data) => {
-      _federationLicensedCache = Boolean(data.licensed);
+  _federationLicensedPromise = isFederationCoordinator()
+    .then(async (coordinator) => {
+      _federationLicensedCache = coordinator && Boolean((await doListFederationSites()).licensed);
       return _federationLicensedCache;
     })
     .catch(() => {

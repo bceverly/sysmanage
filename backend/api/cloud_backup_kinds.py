@@ -172,8 +172,8 @@ def cloud_kind_connect(
         db.rollback()
         logger.exception(
             "Could not start %s for iCloud account %s",
-            sanitize_log(kind),
-            sanitize_log(account_id),
+            sanitize_log(row.kind),
+            account.id,
         )
         raise HTTPException(
             status_code=503,

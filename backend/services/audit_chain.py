@@ -334,9 +334,9 @@ def run_one_pass() -> Dict[str, int]:
                     count,
                 )
             sealed[label] = count
-        except Exception as error:  # pylint: disable=broad-exception-caught
+        except Exception:  # pylint: disable=broad-exception-caught
             session.rollback()
-            logger.error("Could not seal the audit chain of %s: %s", label, error)
+            logger.exception("Could not seal the audit chain of %s", label)
         finally:
             session.close()
     return sealed

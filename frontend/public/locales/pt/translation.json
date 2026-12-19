@@ -4975,7 +4975,10 @@
       "deployRequested": "Implantação de antivírus solicitada para {{count}} hosts",
       "deployRequested_one": "Implantação de antivírus solicitada para {{count}} host",
       "deployRequested_other": "Implantação de antivírus solicitada para {{count}} hosts",
-      "notFinishing": "Em {{count}} hosts, as verificações recentes expiraram antes de terminar"
+      "notFinishing": "Em {{count}} hosts, as verificações recentes expiraram antes de terminar",
+      "signaturesStale": "Em {{count}} hosts, a base de assinaturas do ClamAV tinha mais de {{days}} dias na última verificação",
+      "signaturesStale_one": "Em {{count}} host, a base de assinaturas do ClamAV tinha mais de {{days}} dias na última verificação",
+      "signaturesStale_other": "Em {{count}} hosts, a base de assinaturas do ClamAV tinha mais de {{days}} dias na última verificação"
     },
     "counts": {
       "feed": "Feed de regras: {{title}} v{{version}}, {{count}} regras",
@@ -5256,6 +5259,19 @@
       "what": "O que",
       "windowsNote": "Os escaneios aguardam a janela de manutenção de cada host, assim como qualquer outro comando.",
       "withTag": "Marcador: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Base de assinaturas de {{date}}",
+      "updated": "As assinaturas foram atualizadas antes desta verificação",
+      "current": "As assinaturas já estavam atualizadas",
+      "daemon": "O serviço de atualização mantém as assinaturas em dia",
+      "recent": "A busca por atualizações de assinaturas ocorreu na última hora",
+      "cooldown": "O servidor de atualizações pediu para aguardar, por isso nenhuma atualização foi tentada",
+      "failed": "A atualização de assinaturas antes desta verificação falhou: {{reason}}",
+      "rateLimited": "o servidor de atualizações limitou as solicitações",
+      "noNetwork": "não foi possível contatar o servidor de atualizações",
+      "notPrivileged": "o agente não tem permissão para executar o atualizador",
+      "error": "o atualizador falhou"
     }
   },
   "assetTags": {

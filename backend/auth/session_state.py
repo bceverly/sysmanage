@@ -200,8 +200,8 @@ def session_is_live(payload: Dict[str, Any]) -> bool:
         return answer
     try:
         live = _check(payload)
-    except Exception as error:  # pylint: disable=broad-exception-caught
-        logger.error("Could not read the session's state; refusing it: %s", error)
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.exception("Could not read the session's state; refusing it")
         return False
     _remember(payload, live)
     return live

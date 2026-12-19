@@ -4975,7 +4975,10 @@
       "deployRequested": "已为 {{count}} 台主机请求部署防病毒软件",
       "deployRequested_one": "已为 {{count}} 台主机请求部署防病毒软件",
       "deployRequested_other": "已为 {{count}} 台主机请求部署防病毒软件",
-      "notFinishing": "在 {{count}} 台主机上，最近的扫描在完成之前就已超时"
+      "notFinishing": "在 {{count}} 台主机上，最近的扫描在完成之前就已超时",
+      "signaturesStale": "在 {{count}} 台主机上，上次扫描时 ClamAV 特征码数据库已超过 {{days}} 天",
+      "signaturesStale_one": "在 {{count}} 台主机上，上次扫描时 ClamAV 特征码数据库已超过 {{days}} 天",
+      "signaturesStale_other": "在 {{count}} 台主机上，上次扫描时 ClamAV 特征码数据库已超过 {{days}} 天"
     },
     "counts": {
       "feed": "规则源：{{title}} v{{version}}，{{count}} 条规则",
@@ -5256,6 +5259,19 @@
       "what": "什么",
       "windowsNote": "扫描等待每个主机的维护窗口，与任何其他命令一样。",
       "withTag": "标签: {{name}}"
+    },
+    "sigdb": {
+      "dated": "{{date}} 的特征码数据库",
+      "updated": "本次扫描前已更新特征码",
+      "current": "特征码已是最新",
+      "daemon": "特征码由更新服务保持最新",
+      "recent": "过去一小时内已检查过特征码更新",
+      "cooldown": "更新服务器要求等待，因此未尝试更新",
+      "failed": "本次扫描前的特征码更新失败：{{reason}}",
+      "rateLimited": "更新服务器限制了请求",
+      "noNetwork": "无法连接更新服务器",
+      "notPrivileged": "代理无权运行更新程序",
+      "error": "更新程序失败"
     }
   },
   "assetTags": {

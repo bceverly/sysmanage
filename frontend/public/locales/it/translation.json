@@ -4975,7 +4975,10 @@
       "deployRequested": "Distribuzione dell'antivirus richiesta per {{count}} host",
       "deployRequested_one": "Distribuzione dell'antivirus richiesta per {{count}} host",
       "deployRequested_other": "Distribuzione dell'antivirus richiesta per {{count}} host",
-      "notFinishing": "Su {{count}} host le scansioni recenti sono scadute prima di terminare"
+      "notFinishing": "Su {{count}} host le scansioni recenti sono scadute prima di terminare",
+      "signaturesStale": "Su {{count}} host il database delle firme ClamAV aveva più di {{days}} giorni all'ultima scansione",
+      "signaturesStale_one": "Su {{count}} host il database delle firme ClamAV aveva più di {{days}} giorni all'ultima scansione",
+      "signaturesStale_other": "Su {{count}} host il database delle firme ClamAV aveva più di {{days}} giorni all'ultima scansione"
     },
     "counts": {
       "feed": "Feed di regole: {{title}} v{{version}}, {{count}} regole",
@@ -5256,6 +5259,19 @@
       "what": "Cosa",
       "windowsNote": "Le scansioni attendono la finestra di manutenzione di ogni host, proprio come qualsiasi altro comando.",
       "withTag": "Etichetta: {{name}}"
+    },
+    "sigdb": {
+      "dated": "Database delle firme del {{date}}",
+      "updated": "Le firme sono state aggiornate prima di questa scansione",
+      "current": "Le firme erano già aggiornate",
+      "daemon": "Il servizio di aggiornamento mantiene aggiornate le firme",
+      "recent": "La ricerca di aggiornamenti delle firme è avvenuta nell'ultima ora",
+      "cooldown": "Il server degli aggiornamenti ha chiesto di attendere, quindi non è stato tentato alcun aggiornamento",
+      "failed": "L'aggiornamento delle firme prima di questa scansione non è riuscito: {{reason}}",
+      "rateLimited": "il server degli aggiornamenti ha limitato le richieste",
+      "noNetwork": "il server degli aggiornamenti non era raggiungibile",
+      "notPrivileged": "l'agente non ha il permesso di eseguire il programma di aggiornamento",
+      "error": "il programma di aggiornamento non è riuscito"
     }
   },
   "assetTags": {

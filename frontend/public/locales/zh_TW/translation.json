@@ -4975,7 +4975,10 @@
       "deployRequested": "已為 {{count}} 台主機要求部署防毒軟體",
       "deployRequested_one": "已為 {{count}} 台主機要求部署防毒軟體",
       "deployRequested_other": "已為 {{count}} 台主機要求部署防毒軟體",
-      "notFinishing": "在 {{count}} 台主機上，最近的掃描在完成之前就已逾時"
+      "notFinishing": "在 {{count}} 台主機上，最近的掃描在完成之前就已逾時",
+      "signaturesStale": "在 {{count}} 台主機上，上次掃描時 ClamAV 病毒碼資料庫已超過 {{days}} 天",
+      "signaturesStale_one": "在 {{count}} 台主機上，上次掃描時 ClamAV 病毒碼資料庫已超過 {{days}} 天",
+      "signaturesStale_other": "在 {{count}} 台主機上，上次掃描時 ClamAV 病毒碼資料庫已超過 {{days}} 天"
     },
     "counts": {
       "feed": "規則來源：{{title}} v{{version}}，{{count}} 條規則",
@@ -5256,6 +5259,19 @@
       "what": "什麼",
       "windowsNote": "掃描等待每個主機的維護窗口，與其他命令一樣。",
       "withTag": "標籤：{{name}}"
+    },
+    "sigdb": {
+      "dated": "{{date}} 的病毒碼資料庫",
+      "updated": "本次掃描前已更新病毒碼",
+      "current": "病毒碼已是最新",
+      "daemon": "病毒碼由更新服務保持最新",
+      "recent": "過去一小時內已檢查過病毒碼更新",
+      "cooldown": "更新伺服器要求等待，因此未嘗試更新",
+      "failed": "本次掃描前的病毒碼更新失敗：{{reason}}",
+      "rateLimited": "更新伺服器限制了請求",
+      "noNetwork": "無法連線至更新伺服器",
+      "notPrivileged": "代理程式無權執行更新程式",
+      "error": "更新程式失敗"
     }
   },
   "assetTags": {
