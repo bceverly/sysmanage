@@ -66,6 +66,7 @@ to make that safe.  On SQLite (or ``license.engine_recycle: false``) the
 plan says so and ``backend.main`` starts uvicorn as before.
 """
 
+import contextlib
 import json
 import logging
 import multiprocessing
@@ -161,13 +162,12 @@ class Worker:
         """Running, and answering its health check within ``timeout``."""
         if not self.process.is_alive():
             return False
-        try:
+        # A closed pipe is a worker that cannot answer: not alive.
+        with contextlib.suppress(EOFError, OSError):
             self.parent_conn.send(b"ping")
             if self.parent_conn.poll(timeout):
                 self.parent_conn.recv()
                 return True
-        except (EOFError, OSError):
-            pass
         return False
 
     def terminate(self) -> None:
@@ -230,10 +230,9 @@ class Supervisor:  # pylint: disable=too-many-instance-attributes
                 self._remove(name)
 
     def _remove(self, name: str) -> None:
-        try:
+        # Already gone is the goal.
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(self.worker_dir, name))
-        except OSError:
-            pass
 
     def _pending_request(self) -> Optional[int]:
         """The oldest request from a current worker; stale files dropped."""

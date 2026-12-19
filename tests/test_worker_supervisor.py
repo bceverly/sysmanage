@@ -151,7 +151,7 @@ class TestReplace:
 
     def test_only_the_requested_worker_of_several_is_replaced(self, tmp_path):
         sup = _supervisor(tmp_path, workers=3)
-        first, middle, last = sup.processes
+        first, middle, last = sup.processes[0], sup.processes[1], sup.processes[2]
         with patch.object(sup, "_is_ready", return_value=True):
             sup._replace_worker(middle.pid)  # pylint: disable=protected-access
         assert sup.processes[0] is first and sup.processes[2] is last
@@ -192,7 +192,7 @@ class TestReplace:
 class TestKeepAlive:
     def test_a_dead_worker_is_restarted_in_place(self, tmp_path):
         sup = _supervisor(tmp_path, workers=2)
-        dead, other = sup.processes
+        dead, other = sup.processes[0], sup.processes[1]
         dead.alive = False
         dead.process.exitcode = 1
         sup.keep_subprocess_alive()
@@ -209,7 +209,7 @@ class TestKeepAlive:
 
     def test_one_replacement_at_a_time(self, tmp_path):
         sup = _supervisor(tmp_path, workers=2)
-        a, b = sup.processes
+        a, b = sup.processes[0], sup.processes[1]
         _touch(tmp_path, f"{a.pid}.recycle")
         _touch(tmp_path, f"{b.pid}.recycle")
         started = []
@@ -233,7 +233,7 @@ class TestKeepAlive:
 class TestRequests:
     def test_oldest_request_from_a_current_worker(self, tmp_path):
         sup = _supervisor(tmp_path, workers=2)
-        a, b = sup.processes
+        a, b = sup.processes[0], sup.processes[1]
         _touch(tmp_path, f"{b.pid}.recycle")
         os.utime(tmp_path / f"{b.pid}.recycle", (1, 1))
         _touch(tmp_path, f"{a.pid}.recycle")
@@ -290,8 +290,9 @@ class TestWorkerPieces:
             sock = worker_supervisor.bind("::1", 0)
         except OSError:
             pytest.skip("IPv6 loopback unavailable")
-        assert sock.family == socket.AF_INET6
-        sock.close()
+        else:
+            assert sock.family == socket.AF_INET6
+            sock.close()
 
     def test_run_refuses_a_busy_port(self, tmp_path):
         with patch.object(

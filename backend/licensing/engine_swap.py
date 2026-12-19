@@ -46,6 +46,7 @@ replaces the worker, with no downtime, once that adds up.
 """
 
 import asyncio
+import contextlib
 import inspect
 import os
 import random
@@ -196,9 +197,9 @@ def _jittered(seconds: float) -> float:
 
 
 def _loader():
-    from backend.licensing.module_loader import (  # noqa: PLC0415  (import cycle)
+    from backend.licensing.module_loader import (
         module_loader,
-    )
+    )  # noqa: PLC0415  (import cycle)
 
     return module_loader
 
@@ -214,12 +215,11 @@ async def watch() -> None:
     )
     try:
         while True:
-            try:
+            # Woken early, or the interval ran out: check either way.
+            with contextlib.suppress(asyncio.TimeoutError):
                 await asyncio.wait_for(
                     _state.wake.wait(), timeout=_jittered(check_interval_seconds())
                 )
-            except asyncio.TimeoutError:
-                pass
             _state.wake.clear()
             try:
                 await check_now()

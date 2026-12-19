@@ -96,10 +96,10 @@ jobs:
 
     services:
       postgres:
-        # AWS's copy of Docker's official image: a service container starts before
+        # Google's mirror of Docker's official image (AWS's copy hit its anonymous data limit on GitHub's runners, 2026-12-19): a service container starts before
         # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
         # runners on 2026-12-16).
-        image: public.ecr.aws/docker/library/postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_PASSWORD: abc123
           POSTGRES_USER: sysmanage
@@ -266,10 +266,10 @@ jobs:
 
     services:
       postgres:
-        # AWS's copy of Docker's official image: a service container starts before
+        # Google's mirror of Docker's official image (AWS's copy hit its anonymous data limit on GitHub's runners, 2026-12-19): a service container starts before
         # any step, so harden-docker cannot mirror it (Docker Hub refused GitHub's
         # runners on 2026-12-16).
-        image: public.ecr.aws/docker/library/postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_PASSWORD: abc123
           POSTGRES_USER: sysmanage

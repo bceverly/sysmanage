@@ -6,6 +6,7 @@
 (engine_recycle), and the critical sections it never interrupts."""
 
 import asyncio
+import contextlib
 import os
 import threading
 import time
@@ -188,8 +189,7 @@ class TestCriticalSection:
 
             await tick_runner.run_periodic("test tick", tick, 0, 0)
 
-        try:
+        # The tick runner is cancelled on purpose to end the test.
+        with contextlib.suppress(asyncio.CancelledError):
             asyncio.run(run())
-        except asyncio.CancelledError:
-            pass
         assert seen == [True]

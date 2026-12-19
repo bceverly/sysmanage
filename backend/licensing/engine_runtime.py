@@ -39,6 +39,7 @@ marked.  A process never drops its own markers: a library cannot be unmapped
 use until the process exits.
 """
 
+import contextlib
 import hashlib
 import json
 import os
@@ -198,10 +199,9 @@ def _live_markers(code_root: str, name: str) -> bool:
         if _pid_alive(pid):
             alive = True
             continue
-        try:
+        # A copy another process removed first is gone either way.
+        with contextlib.suppress(OSError):
             os.remove(os.path.join(code_root, entry))
-        except OSError:
-            pass
     return alive
 
 
@@ -262,13 +262,12 @@ def mapped_rss_kb(path: str) -> Optional[int]:
 
 def current_rss_kb() -> Optional[int]:
     """This process's resident memory in KiB (Linux /proc; else getrusage)."""
-    try:
+    # No /proc (macOS, the BSDs) or an odd line: fall back to getrusage.
+    with contextlib.suppress(OSError, ValueError, IndexError):
         with open("/proc/self/status", encoding="ascii") as handle:
             for line in handle:
                 if line.startswith("VmRSS:"):
                     return int(line.split()[1])
-    except (OSError, ValueError, IndexError):
-        pass
     try:
         import resource  # pylint: disable=import-outside-toplevel
 
