@@ -70,7 +70,15 @@ def list_plugin_bundles(
         # Self-referential URL must use the canonical versioned path -- the
         # deprecated /api alias was retired with the API-version bridge, so the
         # bundle-serving route only answers under /api/v1.
-        bundles.append(f"/api/v1/plugins/bundle/{filename}")
+        # The file's size and time in the URL: a bundle replaced while the
+        # server runs (an engine update; no restart needed) is a new URL, so
+        # the browser fetches it on its next load whatever it has cached.
+        try:
+            stat = os.stat(bundle_path)
+            version = f"?v={int(stat.st_mtime)}-{stat.st_size}"
+        except OSError:
+            version = ""
+        bundles.append(f"/api/v1/plugins/bundle/{filename}{version}")
 
     return PluginBundleListResponse(bundles=bundles)
 

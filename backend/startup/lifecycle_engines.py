@@ -12,12 +12,17 @@ stored in the ``tasks`` dict it passes in; the others are retained there (or
 in ``_BACKGROUND_TASKS``) so they are never garbage-collected mid-flight.
 """
 
+import asyncio
+
 from backend.api.proplus_routes import mount_proplus_routes
+from backend.licensing import engine_swap
+from backend.licensing.engine_swap import SwapAborted
 from backend.licensing.license_service import license_service
 from backend.licensing.module_loader import module_loader
 from backend.persistence.db import get_db
 from backend.persistence.partitions import get_shared_db
 from backend.services.email_service import email_service
+from backend.startup import engine_tasks
 from backend.startup.leadership import singleton_task
 from backend.utils.verbosity_logger import get_logger
 
@@ -80,38 +85,53 @@ async def _load_licensed_modules() -> None:
         )
 
 
-def _start_backup_orchestrator(multitenancy_engine) -> None:
-    """Phase 13.1.F -- start the per-tenant backup/RPO orchestrator.
+def _backup_orchestrator_task():
+    """Phase 13.1.F -- the per-tenant backup/RPO orchestrator task, or None.
 
-    Only if the engine provides it AND backups are configured.  No-op
+    Only if the engine provides it AND backups are configured.  None
     otherwise (single-tenant, or no backup command in config), so we never
-    spin an idle loop.
+    spin an idle loop.  Built from the loaded engine each time it is called
+    (a live swap restarts it, ``engine_tasks``).
     """
+    multitenancy_engine = module_loader.get_module("multitenancy_engine")
     try:
-        if not _provides(multitenancy_engine):
-            return
+        if not multitenancy_engine or not _provides(multitenancy_engine):
+            return None
         from backend.services.tenant_backup import (  # noqa: PLC0415
             get_backup_config,
         )
 
-        if get_backup_config().enabled:
-            logger.info("=== MULTITENANCY BACKUP ORCHESTRATOR STARTUP ===")
-            _track_background_task(
-                singleton_task(
-                    multitenancy_engine.start_backup_orchestrator(
-                        db_maker=get_db,
-                        logger=logger,
-                    )
-                )
-            )
-            logger.info("Multi-tenant backup orchestrator started")
-        else:
+        if not get_backup_config().enabled:
             logger.info(
                 "Backup orchestrator idle: no backup command "
                 "configured (set backup.command in sysmanage.yaml)"
             )
+            return None
+        logger.info("=== MULTITENANCY BACKUP ORCHESTRATOR STARTUP ===")
+        task = singleton_task(
+            multitenancy_engine.start_backup_orchestrator(
+                db_maker=get_db,
+                logger=logger,
+            )
+        )
+        logger.info("Multi-tenant backup orchestrator started")
+        return task
     except Exception as backup_e:  # noqa: BLE001
         logger.warning("Failed to start backup orchestrator: %s", backup_e)
+        return None
+
+
+def _start_backup_orchestrator() -> None:
+    _track_background_task_or_none(
+        engine_tasks.start(
+            "multitenancy_engine", "mt_backup_orchestrator", _backup_orchestrator_task
+        )
+    )
+
+
+def _track_background_task_or_none(task) -> None:
+    if task is not None:
+        _track_background_task(task)
 
 
 def _bridge_multitenancy() -> None:
@@ -129,7 +149,7 @@ def _bridge_multitenancy() -> None:
     from backend.multitenancy import bridge  # noqa: PLC0415
 
     bridge.bridge_loaded_engine(multitenancy_engine)
-    _start_backup_orchestrator(multitenancy_engine)
+    _start_backup_orchestrator()
 
 
 def _mount_proplus(app) -> None:
@@ -144,21 +164,29 @@ def _mount_proplus(app) -> None:
         )
 
 
-def _start_engine_task(tasks: dict, key: str, engine, spec: tuple) -> None:
-    """Start an engine's background task when the engine provides one.
+def _engine_task(code: str, spec: tuple):
+    """An engine's background task, from the loaded build; None if it has none.
 
     ``spec`` is (banner, start, started message, failure format); ``start``
     takes the engine and returns the coroutine to run as a singleton task.
     """
     banner, start, started_msg, fail_fmt = spec
+    engine = module_loader.get_module(code)
     if not engine or not _provides(engine):
-        return
+        return None
     logger.info(banner)
     try:
-        tasks[key] = singleton_task(start(engine))
+        task = singleton_task(start(engine))
         logger.info(started_msg)
+        return task
     except Exception as exc:
         logger.warning(fail_fmt, exc)
+        return None
+
+
+def _start_engine_task(tasks: dict, key: str, code: str, spec: tuple) -> None:
+    """Start an engine's background task (restarted on a live swap)."""
+    engine_tasks.start(code, key, lambda: _engine_task(code, spec), tasks)
 
 
 def _alerting_start(engine):
@@ -289,7 +317,7 @@ def _start_automation(tasks: dict) -> None:
     if not automation_engine:
         return
     _start_engine_task(
-        tasks, "automation_sched_task", automation_engine, _AUTOMATION_SPEC
+        tasks, "automation_sched_task", "automation_engine", _AUTOMATION_SPEC
     )
     # 26.1: automatic update policies run on the same engine.
     try:
@@ -319,17 +347,11 @@ def _read_federation_role() -> str:
         return "none"
 
 
-def _start_federation_worker(engine, spec: tuple) -> None:
-    """Start a federation worker the engine provides (retained, not stopped)."""
-    banner, start, started_msg, fail_fmt = spec
-    if not _provides(engine):
-        return
-    logger.info(banner)
-    try:
-        _track_background_task(singleton_task(start(engine)))
-        logger.info(started_msg)
-    except Exception as exc:
-        logger.warning(fail_fmt, exc)
+def _start_federation_worker(code: str, spec: tuple) -> None:
+    """Start a federation worker the engine provides (restarted on a swap)."""
+    _track_background_task_or_none(
+        engine_tasks.start(code, code + "_worker", lambda: _engine_task(code, spec))
+    )
 
 
 def _start_federation_workers() -> None:
@@ -349,7 +371,7 @@ def _start_federation_workers() -> None:
     )
     if federation_controller_engine and federation_role == "coordinator":
         _start_federation_worker(
-            federation_controller_engine,
+            "federation_controller_engine",
             (
                 "=== FEDERATION CONTROLLER ENGINE PUSH WORKER STARTUP ===",
                 lambda engine: engine.start_federation_push_worker(
@@ -373,7 +395,7 @@ def _start_federation_workers() -> None:
     federation_site_engine = module_loader.get_module("federation_site_engine")
     if federation_site_engine and federation_role == "site":
         _start_federation_worker(
-            federation_site_engine,
+            "federation_site_engine",
             (
                 "=== FEDERATION SITE ENGINE SYNC WORKER STARTUP ===",
                 lambda engine: engine.start_federation_sync_worker(
@@ -574,25 +596,89 @@ def _start_airgap_ingest_tick(tasks: dict) -> None:
     )
 
 
+def _cve_refresh_starter():
+    """The CVE refresh scheduler task from the loaded vuln_engine, or None.
+
+    The first start runs the orphaned-run cleanup; a restart after a live
+    swap does not (a refresh the old build started may still be running).
+    """
+    first = {"cleanup": True}
+
+    def _start():
+        vuln_engine = module_loader.get_module("vuln_engine")
+        if not vuln_engine or not _provides(vuln_engine, "provides_cve_refresh"):
+            return None
+        logger.info("=== VULN ENGINE BACKGROUND TASK STARTUP ===")
+        try:
+            from backend.vulnerability.cve_refresh_service import (  # noqa: PLC0415
+                cve_refresh_service,
+            )
+
+            # A new build's refresh service is not configured yet.
+            cve_refresh_service.forget_engine_binding()
+            # Leader only, cleanup first, the refresh off the event loop.
+            task = cve_refresh_service.start_scheduler(
+                db_maker=get_shared_db if first["cleanup"] else None
+            )
+            first["cleanup"] = False
+            logger.info("CVE refresh scheduler started")
+            return task
+        except Exception as vuln_e:
+            logger.warning("Failed to start CVE refresh background task: %s", vuln_e)
+            return None
+
+    return _start
+
+
 def _start_cve_refresh(tasks: dict) -> None:
     """Start the vuln_engine CVE refresh scheduler and staleness check."""
-    vuln_engine = module_loader.get_module("vuln_engine")
-    if not vuln_engine or not _provides(vuln_engine, "provides_cve_refresh"):
+    engine_tasks.start("vuln_engine", "cve_refresh_task", _cve_refresh_starter(), tasks)
+
+
+def _bridge_on_swap(code: str, _old, new) -> None:
+    """Swap hook: the multi-tenancy seam follows a new multitenancy_engine.
+
+    Requests already resolving tenants on the old build finish on it; its
+    pools and leases are released after the drain (``engine_swap``)."""
+    if code != "multitenancy_engine":
         return
-    logger.info("=== VULN ENGINE BACKGROUND TASK STARTUP ===")
-    try:
+    from backend.multitenancy import bridge  # noqa: PLC0415
+    from backend.services import host_tenant_index  # noqa: PLC0415
+
+    if not bridge.bridge_loaded_engine(new):
+        raise SwapAborted(
+            engine_swap.REASON_SEAM_FAILED, "the build lacks the multi-tenancy hooks"
+        )
+    host_tenant_index.clear_cache()
+
+
+def _caches_on_swap(code: str, _old, _new) -> None:
+    """Swap hook: OSS state bound to an engine object is bound again."""
+    if code == "vuln_engine":
         from backend.vulnerability.cve_refresh_service import (  # noqa: PLC0415
             cve_refresh_service,
         )
 
-        # Leader only, cleanup first, the refresh off
-        # the event loop (cve_refresh_service).
-        tasks["cve_refresh_task"] = cve_refresh_service.start_scheduler(
-            db_maker=get_shared_db
-        )
-        logger.info("CVE refresh scheduler started")
-    except Exception as vuln_e:
-        logger.warning("Failed to start CVE refresh background task: %s", vuln_e)
+        cve_refresh_service.forget_engine_binding()
+
+
+def start_engine_swap() -> None:
+    """Swap newer engine builds in while this worker runs (``engine_swap``),
+    and replace the worker once the old builds it maps add up
+    (``engine_recycle``).  Hooks run in this order: seam, routes, cached
+    engine state, engine-owned tasks."""
+    from backend.api import proplus_route_swap  # noqa: PLC0415
+    from backend.licensing import engine_recycle  # noqa: PLC0415
+
+    for hook in (
+        _bridge_on_swap,
+        proplus_route_swap.on_swap,
+        _caches_on_swap,
+        engine_tasks.on_swap,
+    ):
+        engine_swap.register_hook(hook)
+    _track_background_task(asyncio.create_task(engine_swap.watch()))
+    _track_background_task(asyncio.create_task(engine_recycle.watch()))
 
 
 async def start_proplus_engines(app, tasks: dict) -> None:
@@ -602,11 +688,9 @@ async def start_proplus_engines(app, tasks: dict) -> None:
     _bridge_multitenancy()
     _mount_proplus(app)
     for key, module_name, spec in _ENGINE_TASKS:
-        _start_engine_task(tasks, key, module_loader.get_module(module_name), spec)
+        _start_engine_task(tasks, key, module_name, spec)
     _start_automation(tasks)
-    _start_engine_task(
-        tasks, "fleet_sched_task", module_loader.get_module("fleet_engine"), _FLEET_SPEC
-    )
+    _start_engine_task(tasks, "fleet_sched_task", "fleet_engine", _FLEET_SPEC)
     _start_federation_workers()
     _start_query_pack_tick(tasks)
     _start_file_watch_tick()
@@ -614,6 +698,7 @@ async def start_proplus_engines(app, tasks: dict) -> None:
     _start_airgap_collector_ticks(tasks)
     _start_airgap_ingest_tick(tasks)
     _start_cve_refresh(tasks)
+    start_engine_swap()
 
 
 async def initialize_license(app, tasks: dict) -> None:

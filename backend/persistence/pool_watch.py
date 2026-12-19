@@ -153,10 +153,25 @@ class RequestLabel:  # pylint: disable=too-few-public-methods
             return
         label = f"{scope.get('method') or 'WS'} {scope.get('path')}"
         token = _request.set(label)
+        http = scope["type"] == "http"
+        if http:
+            _in_flight[0] += 1  # the event loop is single-threaded
         try:
             await self.app(scope, receive, send)
         finally:
+            if http:
+                _in_flight[0] -= 1
             _request.reset(token)
+
+
+# HTTP requests this worker is answering now (engine_recycle waits for a
+# quiet moment before replacing the worker).
+_in_flight = [0]
+
+
+def http_in_flight() -> int:
+    """How many HTTP requests this worker is answering right now."""
+    return _in_flight[0]
 
 
 def _on_checkin(_dbapi, record) -> None:

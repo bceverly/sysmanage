@@ -2525,7 +2525,21 @@
     "restartTitle": "Redémarrez SysManage pour charger les moteurs Pro+",
     "restartIntro": "La base de données a été migrée, mais ces moteurs Pro+ ont été refusés au démarrage du serveur et restent désactivés jusqu'à son redémarrage. Redémarrez sysmanage pour les charger.",
     "engineUpdateTitle": "Mises à jour des moteurs téléchargées : redémarrez SysManage pour les appliquer",
-    "engineUpdateIntro": "SysManage continue d'exécuter les versions des moteurs Pro+ chargées à son démarrage. Redémarrez sysmanage pour exécuter les versions téléchargées."
+    "engineUpdateIntro": "SysManage continue d'exécuter les versions des moteurs Pro+ chargées à son démarrage. Redémarrez sysmanage pour exécuter les versions téléchargées.",
+    "swappedTitle": "Moteurs Pro+ mis à jour sans redémarrage",
+    "swappedIntro": "Ces moteurs Pro+ ont été mis à jour pendant que SysManage continuait de fonctionner. Rechargez la page pour obtenir leurs derniers écrans.",
+    "refusedTitle": "Mise à jour du moteur Pro+ non appliquée",
+    "refusedIntro": "SysManage continue d'exécuter la version installée de ces moteurs Pro+ :",
+    "swapReason": {
+      "notInstalled": "aucun moteur compilé n'est installé",
+      "copyFailed": "la nouvelle version n'a pas pu être copiée pour le chargement ; un redémarrage la charge",
+      "signature": "la nouvelle version a échoué à la vérification de signature",
+      "serverTooOld": "la nouvelle version nécessite un serveur SysManage plus récent",
+      "migrationPending": "la nouvelle version attend les migrations de la base de données et sera appliquée une fois celles-ci exécutées",
+      "importFailed": "la nouvelle version ne s'est pas chargée",
+      "routesFailed": "les routes de la nouvelle version n'ont pas été montées",
+      "seamFailed": "il manque à la nouvelle version les points d'accroche multi-locataire"
+    }
   },
   "mirror": {
     "action": {

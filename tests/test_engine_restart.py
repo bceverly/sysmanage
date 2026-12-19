@@ -2,13 +2,14 @@
 # Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 # See the LICENSE file in the project root for the full terms.
 
-"""An engine downloaded after startup is not running until SysManage restarts.
+"""Which engine build this process runs, against the one on disk.
 
 Written after 2026-12-05: the update swapped vuln_engine 2.0.50 onto disk and
 re-imported it from the same path, which returns the library the process had
-already mapped.  The server ran 2.0.49 for hours and nothing said so.  Now the
-update pass logs it once, and the module-compat API (and so the banner) lists
-each such engine for administrators until a restart loads it (ROADMAP 28.15).
+already mapped.  The server ran 2.0.49 for hours and nothing said so.  Since
+2026-12-19 every load runs from a per-build runtime copy and the live swap
+(engine_swap) takes a new build in while the server runs; a restart is
+reported only where nothing swaps (operator tooling) or a swap was refused.
 """
 
 import json
@@ -33,11 +34,13 @@ def _fresh_process():
 
 
 def _install(modules_dir, code: str, version: str) -> str:
-    """Write ``<code>_3.x/<code>.py`` + metadata.json; return the module path."""
+    """Write ``<code>_3.x/<code>.py`` + metadata + manifest; the module path."""
     bundle = os.path.join(str(modules_dir), f"{code}_3.x")
     os.makedirs(bundle, exist_ok=True)
     with open(os.path.join(bundle, "metadata.json"), "w", encoding="utf-8") as fh:
         json.dump({"code": code, "version": version}, fh)
+    with open(os.path.join(bundle, "MANIFEST.json"), "w", encoding="utf-8") as fh:
+        json.dump({"module_code": code, "version": version}, fh)
     path = os.path.join(bundle, f"{code}.py")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(f'__version__ = "{version}"\n')
@@ -58,20 +61,58 @@ class TestPendingRestart:
         assert _load(loader, "rst_alpha", _install(tmp_path, "rst_alpha", "2.0.51"))
         assert not engine_restart.pending_restart()
 
-    def test_newer_on_disk_is_pending(self, tmp_path):
+    def test_loads_run_from_a_runtime_copy(self, tmp_path):
         loader = ModuleLoader()
         path = _install(tmp_path, "rst_alpha", "2.0.51")
         assert _load(loader, "rst_alpha", path)
-        # The update swaps the bundle and re-imports from the SAME path: the
-        # process still runs 2.0.51.
-        _install(tmp_path, "rst_alpha", "2.0.52")
-        assert _load(loader, "rst_alpha", path)
+        entry = engine_restart.loaded("rst_alpha")
+        assert os.sep + ".runtime" + os.sep in entry.path
+        assert entry.live_dir == os.path.realpath(os.path.dirname(path))
+        assert entry.version == "2.0.51" and entry.fingerprint
+
+    def test_newer_on_disk_is_pending_without_live_swap(self, tmp_path):
+        loader = ModuleLoader()
+        assert _load(loader, "rst_alpha", _install(tmp_path, "rst_alpha", "2.0.51"))
+        _install(tmp_path, "rst_alpha", "2.0.52")  # operator tooling: no watcher
         [item] = engine_restart.pending_restart()
         assert (item.code, item.loaded_version, item.available_version) == (
             "rst_alpha",
             "2.0.51",
             "2.0.52",
         )
+
+    def test_live_swap_means_no_restart_is_asked_for(self, tmp_path):
+        loader = ModuleLoader()
+        assert _load(loader, "rst_alpha", _install(tmp_path, "rst_alpha", "2.0.51"))
+        engine_restart.set_live_swap(True)
+        _install(tmp_path, "rst_alpha", "2.0.52")
+        assert not engine_restart.pending_restart()
+        [(code, _entry, _digest)] = engine_restart.changed_on_disk()
+        assert code == "rst_alpha"
+
+    def test_a_refused_swap_is_pending_with_its_reason(self, tmp_path):
+        loader = ModuleLoader()
+        live = _install(tmp_path, "rst_alpha", "2.0.51")
+        assert _load(loader, "rst_alpha", live)
+        engine_restart.set_live_swap(True)
+        _install(tmp_path, "rst_alpha", "2.0.52")
+        [(_code, _entry, digest)] = engine_restart.changed_on_disk()
+        engine_restart.block("rst_alpha", digest, "no room for a copy")
+        [item] = engine_restart.pending_restart()
+        assert item.reason == "no room for a copy"
+        # A different build on disk is not covered by that refusal.
+        _install(tmp_path, "rst_alpha", "2.0.53")
+        assert not engine_restart.pending_restart()
+
+    def test_a_reload_from_the_same_live_path_runs_the_new_build(self, tmp_path):
+        loader = ModuleLoader()
+        path = _install(tmp_path, "rst_alpha", "2.0.51")
+        assert _load(loader, "rst_alpha", path)
+        _install(tmp_path, "rst_alpha", "2.0.52")
+        assert _load(loader, "rst_alpha", path)  # same live path, new copy
+        assert loader.get_module("rst_alpha").__version__ == "2.0.52"
+        assert engine_restart.loaded("rst_alpha").version == "2.0.52"
+        assert not engine_restart.pending_restart()
 
     def test_a_restart_clears_it(self, tmp_path):
         loader = ModuleLoader()
@@ -109,12 +150,10 @@ class TestUpdatePassWarnsOnce:
         assert _load(loader, "rst_alpha", path_a)
         assert _load(loader, "rst_beta", path_b)
 
-        async def _update():
+        async def _update():  # downloads onto disk; nothing swaps (tooling)
             _install(tmp_path, "rst_alpha", "2.0.52")
             _install(tmp_path, "rst_beta", "1.0.2")
-            return {"rst_alpha": _load(loader, "rst_alpha", path_a)} | {
-                "rst_beta": _load(loader, "rst_beta", path_b)
-            }
+            return {"rst_alpha": True, "rst_beta": True}
 
         with patch.object(
             loader, "update_modules", new=AsyncMock(side_effect=_update)
@@ -135,6 +174,35 @@ class TestUpdatePassWarnsOnce:
         ), patch.object(engine_restart, "logger") as log:
             await loader.check_and_update_on_startup()
         log.warning.assert_not_called()
+
+
+class TestUpdateComparesTheInstalledBuild:
+    """2026-12-19: the update pass compared the license server's version with
+    the download record only and replaced a newer hand-installed build
+    (vuln_engine 2.0.64) with an older download (2.0.63)."""
+
+    def _version(self, tmp_path, cached):
+        loader = ModuleLoader()
+        _install(tmp_path, "rst_alpha", "2.0.64")
+        with patch.object(
+            loader, "_get_modules_path", return_value=str(tmp_path)
+        ), patch.object(
+            loader, "_get_platform_info", return_value={"python_version": "3.x"}
+        ), patch.object(
+            loader, "_get_cached_module_version", return_value=cached
+        ):
+            return loader._local_module_version(  # pylint: disable=protected-access
+                "rst_alpha"
+            )
+
+    def test_newer_install_wins_over_the_record(self, tmp_path):
+        assert self._version(tmp_path, "2.0.63") == "2.0.64"
+
+    def test_no_record_uses_the_install(self, tmp_path):
+        assert self._version(tmp_path, None) == "2.0.64"
+
+    def test_newer_record_wins(self, tmp_path):
+        assert self._version(tmp_path, "2.0.70") == "2.0.70"
 
 
 class TestApiListsThemForAdministrators:
@@ -168,6 +236,7 @@ class TestApiListsThemForAdministrators:
             "code": "rst_alpha",
             "loaded_version": "2.0.51",
             "available_version": "2.0.52",
+            "reason": "",
         }
 
     def test_non_admin_gets_none(self, tmp_path):
@@ -178,6 +247,27 @@ class TestApiListsThemForAdministrators:
         self._make_pending(tmp_path)
         engine_restart.reset()
         assert self._call(is_admin=True).restart_pending == []
+
+    def test_admin_sees_swaps_others_do_not(self):
+        # pylint: disable=import-outside-toplevel
+        from backend.licensing import engine_swap
+
+        engine_swap.reset()
+        try:
+            engine_swap._record(  # pylint: disable=protected-access
+                "rst_alpha", "2.0.51", "2.0.52", engine_swap.STATE_SWAPPED
+            )
+            [swap] = self._call(is_admin=True).engine_swaps
+            assert (swap.code, swap.from_version, swap.to_version, swap.state) == (
+                "rst_alpha",
+                "2.0.51",
+                "2.0.52",
+                "swapped",
+            )
+            assert swap.pid == os.getpid()
+            assert self._call(is_admin=False).engine_swaps == []
+        finally:
+            engine_swap.reset()
 
     def test_is_admin_reads_the_user(self):
         # pylint: disable=import-outside-toplevel

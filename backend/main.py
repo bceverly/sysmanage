@@ -12,6 +12,17 @@ routers for the system and then launches the application.
 import os
 import sys
 
+# A supervised server's parent process imports none of the application: it
+# binds the socket and starts the workers, each of which imports this module
+# and serves (startup/worker_supervisor.py; 2026-12-19, Bryan: ~270 MB for a
+# process that only starts workers was too much on a 4 GB server).
+if __name__ == "__main__":
+    from backend.startup import worker_supervisor as _supervisor
+
+    _PLAN = _supervisor.load_plan()
+    if _PLAN:
+        sys.exit(_supervisor.run(_PLAN))
+
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -197,7 +208,13 @@ register_routes(app)
 register_app_routes(app)
 
 
-if __name__ == "__main__":
+def serve_worker(sockets) -> None:
+    """Serve as one worker of the supervised server, on its parent's socket."""
+    _serve(sockets)
+
+
+def _serve(sockets=None) -> None:  # pylint: disable=too-many-locals,too-many-statements
+    """Start uvicorn: alone, with uvicorn's workers, or on given sockets."""
     startup_logger.info("=== STARTING UVICORN SERVER ===")
     startup_logger.info("Main module entry point reached")
 
@@ -304,7 +321,11 @@ if __name__ == "__main__":
         **ssl_config,
     }
     try:
-        if workers > 1:
+        if sockets is not None:
+            # A worker of the supervised server (startup/worker_supervisor):
+            # it serves on the socket its parent bound.
+            uvicorn.Server(uvicorn.Config(app, **run_kwargs)).run(sockets=sockets)
+        elif workers > 1:
             startup_logger.info("Launching uvicorn with %d workers", workers)
             uvicorn.run(
                 "backend.main:app",
@@ -323,3 +344,7 @@ if __name__ == "__main__":
 
     startup_logger.info("Uvicorn.run() completed - this should not normally be reached")
     startup_logger.info("If you see this message, the server has shut down")
+
+
+if __name__ == "__main__":
+    _serve()

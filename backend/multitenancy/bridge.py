@@ -105,7 +105,18 @@ def release_tenant_engines() -> int:
     Returns how many tenant engines were released (0 when no engine is loaded
     or the engine predates the hook).  Never raises: shutdown must finish.
     """
-    module = seam.engine_module()
+    return release_module_engines(seam.engine_module())
+
+
+def release_module_engines(module) -> int:
+    """Close ``module``'s tenant connection pools and revoke its OpenBAO
+    leases -- at shutdown, and for the OLD build after a live engine swap
+    (``engine_swap``), once its in-flight requests have drained.  The new
+    build leases its own; each build's manager is private to it.
+
+    Returns how many tenant engines were released (0 when there is no module
+    or it predates the hook).  Never raises.
+    """
     get_manager = getattr(module, "get_manager", None) if module else None
     if not callable(get_manager):
         return 0
@@ -114,7 +125,7 @@ def release_tenant_engines() -> int:
         count = len(getattr(manager, "_entries", {}) or {})
         manager.shutdown()
     except Exception:  # pylint: disable=broad-except
-        logger.exception("Could not release tenant database leases at shutdown")
+        logger.exception("Could not release tenant database leases")
         return 0
-    logger.info("Released %d tenant database lease(s) at shutdown", count)
+    logger.info("Released %d tenant database lease(s)", count)
     return count

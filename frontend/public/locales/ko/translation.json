@@ -2525,7 +2525,21 @@
     "restartTitle": "Pro+ 엔진을 로드하려면 SysManage를 다시 시작하십시오",
     "restartIntro": "데이터베이스는 마이그레이션되었지만 이 Pro+ 엔진은 서버 시작 시 거부되어 다시 시작할 때까지 꺼진 상태로 남아 있습니다. 엔진을 로드하려면 sysmanage를 다시 시작하십시오.",
     "engineUpdateTitle": "엔진 업데이트를 다운로드했습니다: 적용하려면 SysManage를 다시 시작하십시오",
-    "engineUpdateIntro": "SysManage는 시작할 때 로드한 Pro+ 엔진 버전을 계속 실행합니다. 다운로드한 버전을 실행하려면 sysmanage를 다시 시작하십시오."
+    "engineUpdateIntro": "SysManage는 시작할 때 로드한 Pro+ 엔진 버전을 계속 실행합니다. 다운로드한 버전을 실행하려면 sysmanage를 다시 시작하십시오.",
+    "swappedTitle": "재시작 없이 Pro+ 엔진을 업데이트했습니다",
+    "swappedIntro": "이 Pro+ 엔진은 SysManage가 계속 실행되는 동안 업데이트되었습니다. 최신 화면을 보려면 페이지를 새로 고치십시오.",
+    "refusedTitle": "Pro+ 엔진 업데이트가 적용되지 않았습니다",
+    "refusedIntro": "SysManage는 이 Pro+ 엔진의 설치된 버전을 계속 실행합니다:",
+    "swapReason": {
+      "notInstalled": "컴파일된 엔진이 설치되어 있지 않습니다",
+      "copyFailed": "새 빌드를 로드용으로 복사할 수 없습니다. 재시작하면 로드됩니다",
+      "signature": "새 빌드가 서명 검증에 실패했습니다",
+      "serverTooOld": "새 빌드에는 더 최신 SysManage 서버가 필요합니다",
+      "migrationPending": "새 빌드는 데이터베이스 마이그레이션을 기다리며, 마이그레이션이 실행되면 적용됩니다",
+      "importFailed": "새 빌드가 로드되지 않았습니다",
+      "routesFailed": "새 빌드의 경로가 마운트되지 않았습니다",
+      "seamFailed": "새 빌드에 멀티테넌시 후크가 없습니다"
+    }
   },
   "mirror": {
     "action": {

@@ -123,8 +123,35 @@ class TestListPluginBundles:
         assert response.status_code == 200
         bundles = response.json()["bundles"]
         assert len(bundles) == 2
-        assert "/api/v1/plugins/bundle/health_engine-plugin.iife.js" in bundles
-        assert "/api/v1/plugins/bundle/vuln_engine-plugin.iife.js" in bundles
+        paths = [url.split("?", 1)[0] for url in bundles]
+        assert "/api/v1/plugins/bundle/health_engine-plugin.iife.js" in paths
+        assert "/api/v1/plugins/bundle/vuln_engine-plugin.iife.js" in paths
+
+
+class TestBundleUrlsCarryTheFileVersion:
+    """A bundle replaced while the server runs gets a new URL (live update)."""
+
+    def test_url_changes_when_the_file_changes(self, tmp_path):
+        import os
+
+        from backend.api.plugin_bundle import router
+        from backend.auth.auth_bearer import get_current_user
+
+        bundle = tmp_path / "vuln_engine-plugin.iife.js"
+        bundle.write_text("one", encoding="utf-8")
+        os.utime(bundle, (1_000_000, 1_000_000))
+        app = FastAPI()
+        app.include_router(router, prefix="/api/v1")
+        app.dependency_overrides[get_current_user] = lambda: "test@example.com"
+        client = TestClient(app)
+        with patch(
+            "backend.api.plugin_bundle._get_modules_path", return_value=str(tmp_path)
+        ):
+            [first] = client.get("/api/v1/plugins/bundles").json()["bundles"]
+            bundle.write_text("two!", encoding="utf-8")
+            [second] = client.get("/api/v1/plugins/bundles").json()["bundles"]
+        assert first == "/api/v1/plugins/bundle/vuln_engine-plugin.iife.js?v=1000000-3"
+        assert second != first and second.startswith(first.split("?")[0] + "?v=")
 
 
 class TestGetPluginBundle:

@@ -335,6 +335,7 @@ ar	0b4fcb9773922e1b	model
 ar	0b63a7afb56ab7f4	model
 ar	0b6a76217466c27f	model
 ar	0b768ef8b9e8c901	model
+ar	0b7b34fe9943265f	model
 ar	0b7ef148079ad37e	model
 ar	0b88489c8c5660fe	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ar	0b8a801af4c1e4f7	model
@@ -1652,6 +1653,7 @@ ar	376dd6fb4fb6d903	model
 ar	37716f291d5ad99a	model
 ar	3772fda83d666c56	model
 ar	3774c765fa2a9565	model
+ar	377a0f9ed3e285b2	model
 ar	377c64cd092e69c8	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ar	378838f23b5d8bdb	model
 ar	37969bc6bb146941	model
@@ -2229,6 +2231,7 @@ ar	4ba2e1264afc8046	model
 ar	4baef61862ba6715	model
 ar	4bb769a314f07870	model
 ar	4bcd1993049e2487	model
+ar	4bda0bfaebbf69df	model
 ar	4bf1816e5a467a90	model
 ar	4bf4a52feea033f5	model
 ar	4bf5059354d9091b	model
@@ -2387,6 +2390,7 @@ ar	519e1bafdb2ea470	model
 ar	51a229232ddcf2d6	model
 ar	51a8d163878a1573	model
 ar	51b53491e30323ac	model
+ar	51c1f3f14b7be0c1	model
 ar	51c2f189edbe0165	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ar	51ca6ec7513853df	human 'معاينة' is the correct term for Preview
 ar	51d569060f45754b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -3180,6 +3184,7 @@ ar	6bffc349912dc74f	model
 ar	6c0362cd6f95ea4c	model
 ar	6c14e57eb97ff1dd	model
 ar	6c14e5983ddcc3ff	human hand-translated for child host sizing (28.32)
+ar	6c22095f36316b1b	model
 ar	6c375de9b1b40040	model
 ar	6c4133b1b6ac7daa	model
 ar	6c430eacdd6e98df	model
@@ -3458,6 +3463,7 @@ ar	75354dda79c8af72	model
 ar	754958b6f627e297	model
 ar	754b9596cc11e44c	model
 ar	7567dbeac22f3c83	model
+ar	757744d450deb977	model
 ar	75789f1a26191e0b	model
 ar	757ce8c3db550a04	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ar	757f0fa0cb4b329c	model
@@ -3713,6 +3719,7 @@ ar	7e27a264d716f28e	model
 ar	7e3bc5f225ce3636	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ar	7e3c7083d02827d7	model
 ar	7e3f6cf5923598c1	model
+ar	7e43204b2777afc9	model
 ar	7e53d6d807af9e6e	model
 ar	7e560f54f8c5413c	model
 ar	7e5d67813faf62f8	model
@@ -4293,6 +4300,7 @@ ar	91deb3f28b0a47c8	model
 ar	91e90ee87cc8a8ab	model
 ar	91f7306cfb532d7f	model
 ar	91f9f1a90a3a3f2c	model
+ar	92000417ce7c0ecd	model
 ar	92064da445301667	model
 ar	9215600adf131970	model
 ar	922e36f6d0f76b13	model
@@ -5420,6 +5428,7 @@ ar	b87e62cc59c3dc32	model
 ar	b881a00dc323bbfb	model
 ar	b8914ede81b354b2	model
 ar	b896228458758222	model
+ar	b89711b16afdae3f	model
 ar	b8a0ab8e68b0bd5c	model
 ar	b8ba7315bf58b52b	model
 ar	b8c8732e5e018979	model
@@ -6346,6 +6355,7 @@ ar	d800cdd2e00f9a22	human hand-translation 2026-12-15 (fixed server error messag
 ar	d80dd11dc14c6fe1	model
 ar	d8147b6b9cbe3664	model
 ar	d817d8472092e258	model
+ar	d81822142b863d51	model
 ar	d83346547d54b752	model
 ar	d83cfe01db06880c	model
 ar	d85b7f20ec4898e3	model
@@ -6368,6 +6378,7 @@ ar	d8f70f7e4e5a239a	human hand-translated by Claude for 28.29 (server TLS certif
 ar	d8fbdd041574aed9	model
 ar	d90b8be7312401e2	model
 ar	d90bb33515198910	model
+ar	d91074ea9fe85c20	model
 ar	d918df28272fd142	model
 ar	d91b3745b229b0e9	model
 ar	d91b80d1290777a1	model
@@ -6417,6 +6428,7 @@ ar	da3d9e4061671236	model
 ar	da42ad51601fec61	model
 ar	da4f197352035cae	model
 ar	da58df2f836c9342	model
+ar	da5dc3b8d8be5242	model
 ar	da5f48a5cd20770d	model
 ar	da699c82057abc39	model
 ar	da7046e1e2279422	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -7786,6 +7798,7 @@ de	07451bb014911fec	model
 de	074b2efd95d1263f	model
 de	074d8f20c9604643	model
 de	075746963e0b6659	model
+de	075f84fdbb03f1ef	model
 de	077763ee586d8af7	model
 de	077fc6c1be277228	model
 de	0792822419110de4	model
@@ -7942,6 +7955,7 @@ de	0d57371f022c2aad	model
 de	0d5f80b3db3733f7	model
 de	0d79f423e9fd650b	model
 de	0d7e95f1c7d64e95	model
+de	0d8b371942cd0511	model
 de	0d95f6e5d34f5287	model
 de	0da5e3e011afb82a	model
 de	0daafce5492a7981	model
@@ -8478,6 +8492,7 @@ de	203808ad069aaea3	model
 de	20426a33ed97e6a4	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 de	204d542dd090e3c7	model
 de	20584437bd9dc331	model
+de	206cfec95717e14f	model
 de	20837c1149bc14c6	model
 de	208784f3550a2447	model
 de	208f87285ae2f8bf	model
@@ -8608,6 +8623,7 @@ de	249c15b2fbe91851	model
 de	24a6dbbf17935a36	model
 de	24ad16dcadeba31f	model
 de	24b1d0b410ed1eb8	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
+de	24b29aa4a2532e0d	model
 de	24bab1246472c6f1	model
 de	24bc6c171f1b7a90	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 de	24c05ce60164ef57	model
@@ -9136,6 +9152,7 @@ de	37674d8d0290f658	model
 de	376d21c0dfb48318	model
 de	377b355165b928d9	model
 de	37830fa157129283	model
+de	379e3fad4584629e	model
 de	37b8699f111482a8	model
 de	37ce25a566167589	model
 de	37e1843d6725556b	model
@@ -9505,6 +9522,7 @@ de	443cabe4fc7d637b	human hand-translation 2026-12-15 (fixed server error messag
 de	443d0929d630c1a0	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 de	444bceeb8d3e6bb6	model
 de	444c15c72257a1fa	model
+de	445df31d04f09a3f	model
 de	4460d1df3a5f53ca	model
 de	44611d2bf664720e	model
 de	44671f53ad5b1a09	model
@@ -10210,6 +10228,7 @@ de	5ce6e0d2a0278997	model
 de	5cec94123444df7c	model
 de	5cedfe76e13178c7	model
 de	5d0655185feb9aa3	model
+de	5d084e26ffb6f6ad	model
 de	5d13dd83fcee3d51	model
 de	5d14b26e9844c15f	model
 de	5d15ca8402e9dc1d	model
@@ -10396,6 +10415,7 @@ de	63c27347f8ffbabc	model
 de	63dd91933bcb8080	model
 de	63dff349ab68f716	model
 de	63e2da87e0283194	model
+de	63e8a5d5fdbee9bf	model
 de	63f65aafc17b04f5	model
 de	6409ac8148d01547	model
 de	640f016756d3cfe1	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -11136,6 +11156,7 @@ de	7d9f5726340817d0	model
 de	7db9835fbda70405	model
 de	7dc04301533c1114	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
 de	7dc66b2a2b2c8064	model
+de	7dd3c68c21ef17c9	model
 de	7de12339ae2596fe	model
 de	7de3b6f66a25b81b	model
 de	7de439f616074942	model
@@ -12215,6 +12236,7 @@ de	a284c9d6ec6176aa	human Hand-translated (MFA re-enrollment password prompt), r
 de	a2874aec2bc0e5f9	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 de	a28bec66007d4b98	model
 de	a28cbd75e8f6acb6	model
+de	a29d0d2212cd5d10	model
 de	a2a61dd0e9b56903	model
 de	a2b7c0262bc42e9e	model
 de	a2ba7365ff472e7f	model
@@ -12460,6 +12482,7 @@ de	aa745fbbd5b9e41a	model
 de	aa7aba7611a633e7	model
 de	aa7f9c051b015aeb	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 de	aa8313c33de47ead	model
+de	aa858e9c82d03760	model
 de	aa8729411f2c8e4e	model
 de	aa88780dae621df8	model
 de	aa8e68adc2a0e0c4	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -12479,6 +12502,7 @@ de	aae98c5420dcc461	model
 de	aafe894b6f7fa80f	model
 de	ab0cfb4abc6efbb5	model
 de	ab102545c0b1ef79	model
+de	ab1052288e9c1834	model
 de	ab1eb1997eba59b8	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 de	ab2c6e6de36cc3de	model
 de	ab2f3dbada72c2ad	model
@@ -14938,6 +14962,7 @@ es	00501826721de300	model
 es	0053b2fda7c191ed	model
 es	005d0cf0468e943a	model
 es	0069a800b30d356b	model
+es	0070942917eb9a96	model
 es	0078c29aec0010d8	model
 es	007908391c46e333	model
 es	007a6f7fc24f2420	model
@@ -15484,6 +15509,7 @@ es	11fa596b5a056090	model
 es	120bacd3b4488f4d	model
 es	120fcd38970c420c	model
 es	1229c0a8131478c2	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
+es	1239f6b70688079e	model
 es	1254408ebd2e2085	human hand translation (MFA emailed one-time code fallback on the login page), reviewed for meaning; terms match the existing login.mfa* strings
 es	1254715100ffc5bf	model
 es	125ac9d450357158	human hand-translated for child host sizing (28.32)
@@ -15563,6 +15589,7 @@ es	151a3dc412d6db68	model
 es	151a4e4a0337142b	model
 es	152c32a8383024e3	model
 es	152ed8eda601f251	model
+es	152fdf4655ade7d1	model
 es	15423c3e1e76f969	model
 es	154a1fd1255ab3da	model
 es	154c8d6b5320c7dc	model
@@ -15754,6 +15781,7 @@ es	1c912b74c4b6b4c2	human hand-translated by Claude, reviewed against the Englis
 es	1c9333da762d07cd	model
 es	1c9ae139380737f0	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 es	1ca644740353564b	model
+es	1cb4cd54152f2802	model
 es	1cbb00d232cc0e3c	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 es	1cbf4e1be28dbe45	model
 es	1cc2e4c72ed4617b	model
@@ -17397,6 +17425,7 @@ es	56c359012539b981	model
 es	56c85d87f6c6447c	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 es	56d0e2d4d8a5de29	model
 es	56dba46406f96b1d	model
+es	56dd18c6875f0e90	model
 es	56e0ea4101e7f78a	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 es	56e1920ddbe2fa8e	model
 es	56e1daca9d829b5c	model
@@ -17772,6 +17801,7 @@ es	62d3ba01509e44d5	model
 es	62d6626dcb248eee	model
 es	62d716ba23aceaf7	model
 es	62f1dbde85e0b42f	model
+es	6300c40317130838	model
 es	630e0b01054540be	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 es	631aadbf087785e8	model
 es	6324bab835f1ff06	model
@@ -18113,6 +18143,7 @@ es	6e58ffd0b34fe50e	model
 es	6e5a85efcdb32626	model
 es	6e5fed775ccdd12d	model
 es	6e6413f7419df224	model
+es	6e690817a984c311	model
 es	6e73f18d6be83af6	model
 es	6e776ccec321e431	model
 es	6e778798ea4ee82a	model
@@ -18285,6 +18316,7 @@ es	73b464a4d9c5c7fe	model
 es	73c1b9fe3bdeef4a	model
 es	73cb0906ecb71b75	model
 es	73d2a5b8dfed751f	model
+es	73d2b0e1a55b023e	model
 es	73e5bfe2963ca795	model
 es	73f0299574899d61	model
 es	7400fbe076f3822e	model
@@ -18752,6 +18784,7 @@ es	83b021f368ef14a8	model
 es	83b34737cbd81620	model
 es	83b7ce7a1afd0fd5	model
 es	83b836af48f25e34	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+es	83c04d8ac8f36d7f	model
 es	83c2e451eecc3fa1	model
 es	83cbbf95bb1e3efc	model
 es	83d163971ec25dd2	model
@@ -19727,6 +19760,7 @@ es	a4ffce48a78cc066	model
 es	a50cf38f0106ebaa	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 es	a50eee2a697662bc	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 es	a510ec9fcd4efe01	model
+es	a511520565c6a410	model
 es	a513e269bf9b06ae	model
 es	a5186c8ff437db0b	model
 es	a53469c8d1805d5a	model
@@ -21380,6 +21414,7 @@ es	de85d6f778e72ed6	model
 es	de8c1614ef6c47fc	model
 es	de92eb41074d2c55	model
 es	dea61d8d780033cb	model
+es	debb4aa77b4819f5	model
 es	debf6abf2fd589c7	model
 es	dec418f39cd761f0	model
 es	dec66c12972d1a1a	model
@@ -21408,6 +21443,7 @@ es	df8a568bf7b5786c	model
 es	dfa02fc3939d0a7f	model
 es	dfb50de24bfbafca	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 es	dfc2bb86f1b184d4	model
+es	dfc3669e59680913	model
 es	dfd4af8fd03b28fc	model
 es	dfe63e393c3fc0f2	model
 es	dfed3037acac0efc	model
@@ -23150,6 +23186,7 @@ fr	1ab4097523990ec8	model
 fr	1abd28f45363eec1	model
 fr	1ac0209616746337	model
 fr	1ae9c8b13f7bfd95	model
+fr	1aec7e65f1b86f32	model
 fr	1aed93b22e0d2cc3	model
 fr	1af2ffdfa966fdf6	model
 fr	1af7e50b41b56523	model
@@ -24524,6 +24561,7 @@ fr	48a944e65375f6e4	model
 fr	48af1df48eebc711	model
 fr	48ba6c323340760b	model
 fr	48c5a68871048d29	model
+fr	48c9fe6d05730117	model
 fr	48e0d82aea543b3c	model
 fr	490279eebf704004	model
 fr	4906a00d387870f8	model
@@ -24821,6 +24859,7 @@ fr	532bdb757bba264e	model
 fr	533b425421908b00	model
 fr	533d880c8ca9d426	model
 fr	534c17e385dc3e6b	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
+fr	53545d9108395165	model
 fr	535cf7897e74ac24	model
 fr	535d6ad93f8072c4	model
 fr	535ff1a699c9d079	model
@@ -25043,6 +25082,7 @@ fr	5a1bff3c0bfafc87	model
 fr	5a20a5cf4e06e41a	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 fr	5a21d67f61f2e165	model
 fr	5a23ca8808b6bbba	model
+fr	5a2c38bad44d7c3e	model
 fr	5a352898cfa0110c	model
 fr	5a354479cfe2ca1e	model
 fr	5a375a5c62cb2198	model
@@ -25355,6 +25395,7 @@ fr	644990daec7e087a	model
 fr	6458fc62091821f0	model
 fr	645fcdf4b712738b	model
 fr	647518995ea48c4a	model
+fr	64821512f0d9a551	model
 fr	64882f5e5554e069	model
 fr	648eaf8b2b13774b	human hand-translated for child host sizing (28.32)
 fr	6496c68959a73b7e	model
@@ -26176,6 +26217,7 @@ fr	819cc3754d3984df	model
 fr	81a2e7d028d78e86	human hand-translated 2026-12-14 (geolocation privacy setting), reviewed against the English
 fr	81ab1a804a3ba51e	model
 fr	81b9e6823deac625	model
+fr	81ccc3052493f2ac	model
 fr	81d11f39c10a4965	model
 fr	81dd31158285d76c	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 fr	81de4d3c733e600a	model
@@ -26844,6 +26886,7 @@ fr	98dae8ec46fcf0fd	model
 fr	98e82e312e3677d6	model
 fr	98f6d1866538260c	model
 fr	98fa8e89c295affd	model
+fr	98fd3c32233e7814	model
 fr	9901f846efe7a759	model
 fr	9915be25edebea4d	model
 fr	99189315ea1a14db	model
@@ -27924,6 +27967,7 @@ fr	bf836d98c6c8567f	model
 fr	bf89f598796d50b7	model
 fr	bf8dd79a331f4598	model
 fr	bf95c9a89c1bc36a	model
+fr	bf97953372d2c45b	model
 fr	bf9a6b9b7dd7f2aa	model
 fr	bfa1df669381a596	model
 fr	bfa34d256e039968	model
@@ -27959,6 +28003,7 @@ fr	c096c49286a16427	model
 fr	c09f6d9cfa3bca3e	model
 fr	c0a0a823cae8bfa1	model
 fr	c0a52f6b97c42f2f	model
+fr	c0a5ef8a4b2e7722	model
 fr	c0a9936325c46df3	model
 fr	c0acf66214a0fc5c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	c0b6f0b26f926fec	model
@@ -29111,6 +29156,7 @@ fr	e86ae19cce982d2f	model
 fr	e870f3c2d02f4c91	model
 fr	e87bb8ab8cfc5e4b	model
 fr	e881ff86bbf0a922	model
+fr	e88ad76925cd0998	model
 fr	e8a687b897473f5a	model
 fr	e8b9f13d2152d052	human hand-translated 2026-12-14 (geolocation privacy setting), reviewed against the English
 fr	e8bd0b6c251b410d	model
@@ -29435,6 +29481,7 @@ fr	f31ca992553532e7	model
 fr	f31fac932781c16b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 fr	f323d7c1de9f4361	model
 fr	f32e1efa99c2f5b4	model
+fr	f33724272bebf5bf	model
 fr	f33c6cbcbc8dc9e9	human Hand-translated (clone to a virtual machine), reviewed
 fr	f342de41f82e3fea	model
 fr	f358e8a54bbcaff0	model
@@ -29693,6 +29740,7 @@ fr	fc6e9aef35ca0e28	model
 fr	fc702faa054989ff	model
 fr	fc8a5a2332db6f5f	model
 fr	fc91b5267b03775b	model
+fr	fc9ce7c894092b11	model
 fr	fc9d07cfc8f44fb7	model
 fr	fcafcae306e81659	model
 fr	fcb7661bf3898666	model
@@ -30053,6 +30101,7 @@ hi	085e7aac6db6cc53	model
 hi	087897cb4ea9bb07	model
 hi	087b59dac8ac1548	model
 hi	088039bbb2b55b5f	model
+hi	088859fc45868042	model
 hi	0888b4c6bbd3b32a	model
 hi	08a18cec156ad46c	model
 hi	08a1bb36659ec4a8	model
@@ -30819,6 +30868,7 @@ hi	22a50728a4445f27	model
 hi	22a98d301d4a4b23	model
 hi	22b446dccbfe3a15	model
 hi	22bbdf9947307e34	model
+hi	22bd962b9d4c22a6	model
 hi	22be93026abe950d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	22c803fe0969c5a5	model
 hi	22ca536c6a8ab430	model
@@ -31085,6 +31135,7 @@ hi	2c982110efdc0ab5	model
 hi	2cad6ef477106d1a	model
 hi	2cb31e6d291342d4	model
 hi	2cb4a7f26fe215a6	model
+hi	2cba9c22320cebbd	model
 hi	2cbcb4f5ec4111e8	model
 hi	2cc7a333c4f16983	model
 hi	2cd453aecc693e01	model
@@ -31468,6 +31519,7 @@ hi	39c84c88c77aea7b	human Hand-translated (compliance check details, withdrawn p
 hi	39cb5f0517bac48e	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 hi	39d37c4f58d1d63f	model
 hi	39dbd8b102ccbe48	model
+hi	39f8b06c00398167	model
 hi	39fe294f5d2da551	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 hi	39ff128f788ec2ff	model
 hi	3a010aca4cda9030	model
@@ -31664,6 +31716,7 @@ hi	403c7391fc63d948	model
 hi	403e8b2c27924e22	model
 hi	4042935073deaa8e	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 hi	404aef0368b42bf2	model
+hi	405bbecef9bef848	model
 hi	405cd0bb571de911	human hand-translated for child host sizing (28.32)
 hi	405ed54e3efbf5fd	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 hi	405f1ff79c70792d	model
@@ -32053,6 +32106,7 @@ hi	4d27ec162690b3a9	model
 hi	4d377c06e3fea580	model
 hi	4d3b616fbb706b0b	model
 hi	4d4109f9e7acd7e7	model
+hi	4d425d52fdfcbb2f	model
 hi	4d4d8e9f35383fcb	model
 hi	4d536799d0f5bba8	model
 hi	4d5ae15d54f4e98b	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
@@ -32593,6 +32647,7 @@ hi	603beb8638cc5b37	model
 hi	603ecdec4be79f41	model
 hi	604107c3f6a79a4d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	60497e817133b744	model
+hi	605106a0747ee8b6	model
 hi	605fc7083700dbab	model
 hi	6062b18c979f7545	model
 hi	606f733f12dc3984	model
@@ -34127,6 +34182,7 @@ hi	93df587be3a93246	model
 hi	93eb6c5a7a27cef3	model
 hi	9414a0cb57f89b2b	model
 hi	9420038fe1376f3f	model
+hi	9426f4130d0612b1	model
 hi	9437ee917b7d3a74	model
 hi	94417579aca1a56e	model
 hi	944694e28d673c08	model
@@ -34524,6 +34580,7 @@ hi	a20f6c1674b3b854	model
 hi	a21b51df5ac54d66	model
 hi	a21c339a5ff16ed7	model
 hi	a21c7b8fcb59df45	model
+hi	a22852f7bdbb87a1	model
 hi	a22cf05782ebb362	model
 hi	a22e9f1916235b6f	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 hi	a2349de9bf51f4df	model
@@ -34997,6 +35054,7 @@ hi	b2db847266e8ea91	model
 hi	b2db9fe6f692c4f7	model
 hi	b2e195fc4560f146	model
 hi	b2ea046bc62e4682	model
+hi	b2ffcefd4f6e8625	model
 hi	b2ffe7e72a0970a1	model
 hi	b3045d496974ed9c	model
 hi	b3064556e4e56d82	model
@@ -35157,6 +35215,7 @@ hi	b839b1c2b9df2934	model
 hi	b846849e11a8e7f1	model
 hi	b8493823399b5296	model
 hi	b84d3ee6517cfad4	model
+hi	b84ea02ab6ca1419	model
 hi	b85a7c5c5ee186cc	model
 hi	b85e4c45d8d71aa2	model
 hi	b86d4e8654a5fd11	model
@@ -36687,6 +36746,7 @@ hi	eb9a39ecca0e7a42	model
 hi	eb9c67e30aca530a	model
 hi	eba2d4c4042951e1	model
 hi	eba6f41b812ee669	model
+hi	ebbc0f454f6f6a00	model
 hi	ebd67ee465ec2c60	model
 hi	ebe2542437edd5ab	model
 hi	ebe70b2d56687efa	model
@@ -38547,6 +38607,7 @@ it	2a83d32c395007a5	model
 it	2a8cfa4cd715c513	model
 it	2a8e1fd231af591a	model
 it	2a90fb97c227dec2	model
+it	2a9ba19cdc941af4	model
 it	2a9ead8b0d71d145	model
 it	2aa4ea798536fbd9	model
 it	2aac8a922f5f8fe4	human Hand-translated (compliance check details, withdrawn proposals), reviewed
@@ -38578,6 +38639,7 @@ it	2b74e47a97fae936	model
 it	2b7e01bebd32de13	model
 it	2b840013c2fddee8	model
 it	2b8a4b458c2641e6	model
+it	2b8a9d5b80f9d874	model
 it	2ba81c35877aab65	model
 it	2bb1d3f00e9f26da	model
 it	2bbe0878170c4480	model
@@ -40253,6 +40315,7 @@ it	655be863cc774a6c	model
 it	65646b761ec77151	model
 it	656cced06b57aec2	model
 it	657d9cf874b42430	model
+it	65809785e36827eb	model
 it	65816b97561beed8	model
 it	658cbe12a49277b4	model
 it	6591426d6c4cfa0e	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -40805,6 +40868,7 @@ it	78f6743e6b3e465b	model
 it	78f8dc5f6f73b7aa	model
 it	7904dd2397e39a4a	model
 it	7918e24a3ebf2353	model
+it	792684459a3426a0	model
 it	792c6beaf9f2c432	model
 it	7944308087d2ca79	model
 it	7949fa989f532b9b	model
@@ -41594,6 +41658,7 @@ it	93cb47c9045fa950	model
 it	93e130463c2a226d	model
 it	93e4b11a457678be	model
 it	93e8cc62e3a0d518	model
+it	93f79d8a00445f9c	model
 it	93fbb994a261dd24	model
 it	940c2b653b071001	model
 it	941a018d5e19eb44	model
@@ -41838,6 +41903,7 @@ it	9cdda6744ac15d70	model
 it	9ce4127206d9345a	model
 it	9ce5dcbb9c5385c0	model
 it	9cec039eb823c3a7	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
+it	9cf50ebb5310c3da	model
 it	9d130176d7cf3b5c	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 it	9d150530b3564044	model
 it	9d1bd157963d7255	model
@@ -42025,6 +42091,7 @@ it	a24535da509a8b3f	model
 it	a24db02f7cf0ca37	model
 it	a2619f402ef6ade7	model
 it	a26a18ef557e1536	model
+it	a288f93bf8d505f2	model
 it	a290a930252c4e13	model
 it	a297d32496b32caa	model
 it	a2b5a53a7c1922e8	model
@@ -42652,6 +42719,7 @@ it	b6934678da87f63a	model
 it	b6936f115a87dd20	model
 it	b6a22e31b704b960	model
 it	b6a4dc087a77a3c8	model
+it	b6a6adda521a5eb6	model
 it	b6abaf3edd761564	model
 it	b6ac59636a024e78	model (verified in sysmanage-professional-plus)
 it	b6ae37a72ab26fb0	model
@@ -43449,6 +43517,7 @@ it	d37ba715a2f0b2d3	model
 it	d380a18c48b5e462	model
 it	d380fd78608d16b5	model
 it	d383c2c48b71a7c8	model
+it	d38700412675c4cc	model
 it	d39ee1173d5ac88b	model
 it	d3a793f55878b37b	model
 it	d3b33bfefc92acce	model
@@ -43583,6 +43652,7 @@ it	d7f314e7bb25aaec	model
 it	d7f7bc533e368d68	model
 it	d801268166f08031	model
 it	d80ad244ee1f7634	model
+it	d83241b890542aae	model
 it	d83923547d660de1	model
 it	d83e8c965db9f7d9	model
 it	d848d28c052fe059	model
@@ -43795,6 +43865,7 @@ it	df9e347c31a369c9	model
 it	dfa35f953a781ede	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 it	dfac138baf6e2c52	model
 it	dfb9b15027172130	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+it	dfc691ca58f94ceb	model
 it	dfd3d2350b2cb57f	model
 it	dfd54750459d6df3	model
 it	dfd5f814101ac311	model
@@ -44561,6 +44632,7 @@ it	f9a78013ce181d81	model
 it	f9abe0361fbc5cdd	model
 it	f9b50f35271a8f84	model
 it	f9bd35173f5335be	model
+it	f9c757034fe4367c	model
 it	f9c9324ae08807ff	model
 it	f9cd42dfd367ff88	model
 it	f9e3aaad399f3f14	model
@@ -45109,6 +45181,7 @@ ja	0c77f3bffc7e8f9b	model
 ja	0c7b3b2ae0f1b623	model
 ja	0c87fc2c08ef1207	model
 ja	0c9419e889244ea0	model
+ja	0c97ca0d97335ab2	model
 ja	0c9bc6989ba69faa	model
 ja	0c9c50ba1965df0c	model
 ja	0ca1aedfc487a0b3	model
@@ -45134,6 +45207,7 @@ ja	0d60ec2c88ea8475	model
 ja	0d6616b7e3f94e4b	model
 ja	0d6f29cbcccba706	model
 ja	0d81c749b2c53c36	model
+ja	0d8b458874349e6d	model
 ja	0d923a4a6d1f0df0	model
 ja	0d931fee967b1a36	model
 ja	0d9b55d4267d7e17	model
@@ -45246,6 +45320,7 @@ ja	116c0587111c9875	model
 ja	1170a6da734421aa	model
 ja	1172737390dbbb40	human hand-translated for child host sizing (28.32)
 ja	1177741feb200e16	model
+ja	11861e72cd8d6acc	model
 ja	1189a568d77d1d0c	model
 ja	1194bcb65425f8ae	model
 ja	11981ef0892094ee	model
@@ -47574,6 +47649,7 @@ ja	63bb386e6e20924c	model
 ja	63bce75454fce414	model
 ja	63c157eef7dc313c	model
 ja	63c3eb5284d24fcb	model
+ja	63c7b56229abc268	model
 ja	63d227966e937010	model
 ja	63de4c330468a538	model
 ja	63dec422a654dcff	model
@@ -49132,6 +49208,7 @@ ja	982f1f6f2e4c46d2	model
 ja	9834495ac16e5077	model
 ja	9837a385127e9088	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	983a53a44fed0bf7	model
+ja	9844a36bdc0a4e6b	model
 ja	984def67fe1dc2f0	model
 ja	9862ea2793e28030	model
 ja	986410415fc81655	model
@@ -50030,6 +50107,7 @@ ja	b70ad087d4e8e64a	model
 ja	b71947ec21484471	model
 ja	b72271d651179048	model
 ja	b73be74020d159a0	model
+ja	b7490f1d585452df	model
 ja	b7492a6aa41f9740	model
 ja	b7635ab58a1ca454	model
 ja	b767dafa10995aab	model
@@ -50243,6 +50321,7 @@ ja	be1df4eb100fb736	model
 ja	be27ea54ee11cabe	model
 ja	be2c844eb929fd60	model
 ja	be3538f02ba5be8d	model
+ja	be39f54cdd37d7ca	model
 ja	be3e1dc7d6735742	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	be498410d3b9d4b9	model
 ja	be4bf6384eea0395	model
@@ -50901,6 +50980,7 @@ ja	d416425ede05db53	model
 ja	d4187a4b9da7ffe0	model
 ja	d41aebb0718854f6	model
 ja	d41f7556d5dcb616	model
+ja	d42faabdb9a25274	model
 ja	d432c0cd8dbc775f	model
 ja	d437fc1601fd6ec6	model
 ja	d43c26d574a5a7c8	model
@@ -51114,6 +51194,7 @@ ja	db8a8d7a6f78f54d	model
 ja	db902a2a3ee2de8a	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ja	db945d0fac6ffc04	model
 ja	db9c08cf2e5c36e9	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+ja	dbb30ed36f8dae6b	model
 ja	dbe53fed09c8ceb1	model
 ja	dbe68657dbd29e19	model
 ja	dbe8abb6e6c02586	model
@@ -51251,10 +51332,12 @@ ja	dfbe3ba4d61d07a1	model
 ja	dfbfd1a377da3f5e	model
 ja	dfc093f4541794e9	model
 ja	dfc40af0f7d1f371	model
+ja	dfc4a214eaf51ffa	model
 ja	dfc925ee5b1f4d79	model
 ja	dfcf2179f39f5e31	model
 ja	dfee73d43b713417	model
 ja	dff326e35abf80f3	model
+ja	e0133d6b5a2a4d59	model
 ja	e018c8a550964ea1	model
 ja	e01d82a832e91df1	model
 ja	e026389d8d3eb0a7	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -51334,6 +51417,7 @@ ja	e269e89879389639	model
 ja	e277b9d1e44707bd	model
 ja	e2783270881d133e	model
 ja	e281a12adbdff885	model
+ja	e284225fbc26314f	model
 ja	e28baa32e96624b0	model
 ja	e299d978f1b6946c	model
 ja	e2a3d4efaff5472c	model
@@ -53181,6 +53265,7 @@ ko	219ecd4a37a330ef	model
 ko	219f1b619b3db291	model
 ko	21a1919599452cf5	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	21a1ec63030901eb	model
+ko	21a8a68bc08b9985	model
 ko	21a8acbdace79948	model
 ko	21b2cdd9f5fd558d	model
 ko	21d6a8183e6abf81	human deliberate: a scoped bound that replaces the default; 'exception'/'custom setting'/재정의 is the natural UI term (Phase 23.3 hand translation)
@@ -53749,6 +53834,7 @@ ko	35eedadfdce87bf3	model
 ko	35fff67ed6953854	model
 ko	360fc394e54dade2	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	3616ad9cac73b85e	model
+ko	361be7ad0f2a92e3	model
 ko	362597caf61c3a66	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 ko	36444ee092118150	model
 ko	364798524908b1a5	model
@@ -54544,6 +54630,7 @@ ko	50bfb4b6146b86f4	human Hand-translated (kernel and package cleanup, 27.8), re
 ko	50c9bd7d1e7dc8bf	model
 ko	50e41df08eaff125	model
 ko	50e4e233c91e9d71	model
+ko	50ec8ca9a7ed049a	model
 ko	50f28454a5f96f31	model
 ko	50f5a0652bc72c2e	model
 ko	50f8c93bf587bd52	human Hand-translated (post-quantum refused connections), reviewed for meaning
@@ -55640,6 +55727,7 @@ ko	759d68fa96d294fa	model
 ko	75a119fbd9afa6d4	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ko	75ab9e96e6d12d2c	model
 ko	75bd85bd7f21a39a	model
+ko	75c03904812b46d4	model
 ko	75c0e4a782ac9315	model
 ko	75ccab324de1660b	model
 ko	75d6a5f0fa72da3e	model
@@ -56243,6 +56331,7 @@ ko	8b2033d0da82cf9c	model
 ko	8b3166b854068400	model
 ko	8b318b1742591e31	model
 ko	8b37b5164647b1fe	model
+ko	8b38681237b9bf75	model
 ko	8b4addc3c6033b7d	model
 ko	8b4fad1d02f27134	model
 ko	8b6a6d24bf41d885	model
@@ -56489,6 +56578,7 @@ ko	9355c9d8d7c5df71	model
 ko	9355f61be2e8a954	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	935d3c12cb98867a	model
 ko	936481c46be59f2c	model
+ko	936610c99903e1db	model
 ko	936654d111b7c6ed	model
 ko	936aff41043a39c1	model
 ko	93727f0d333235de	model
@@ -57125,6 +57215,7 @@ ko	aa5b866d3cafd68a	model
 ko	aa65021e15ab1e44	human hand-translated by Claude, reviewed against the English and the locale's Configure label (2026-11-13)
 ko	aa6cc6898dbb0aba	model
 ko	aa7cbd239768871f	model
+ko	aa7e288766a90cd4	model
 ko	aa80397fc23030a1	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ko	aa8f7207ae32b721	model
 ko	aa90b52a4b21f6b9	model
@@ -57190,6 +57281,7 @@ ko	ac8543a9d18981d7	model
 ko	ac8cfa0334109517	model
 ko	ac8efe33bdfa8243	model
 ko	ac91176bcd6b29ac	model
+ko	ac91e119ae5c6a03	model
 ko	ac927eda1dc43275	model
 ko	ac94adc423f3b7a4	model
 ko	acb0c1738cfa99cc	model
@@ -57373,6 +57465,7 @@ ko	b3590d8cf12e8654	model
 ko	b37576a6df85038e	model
 ko	b37c3a6f1315ecbd	model
 ko	b37e23e99828af9d	model
+ko	b38101900085aaf6	model
 ko	b383b4e0d703fea3	model
 ko	b385f59c683748d0	model
 ko	b38a41d01ef63b0c	model
@@ -57443,6 +57536,7 @@ ko	b5a87a1bc10fb0bd	model
 ko	b5abc1a73a795c52	model
 ko	b5aed79e82347621	model
 ko	b5cba892cd959cae	model
+ko	b5ced483d475ec22	model
 ko	b5d08c93b1335a8f	model
 ko	b5e1cbf6faac71fa	model
 ko	b5ff669fb7e54a4f	model
@@ -57622,6 +57716,7 @@ ko	bb5beb44209ef8d6	model
 ko	bb5ce77f844da491	model
 ko	bb689add5b868a69	model
 ko	bb72ac2a2548fd1a	model
+ko	bb738c78d2bbd38f	model
 ko	bb823a77bcc18984	model
 ko	bb859b5a8a206425	model
 ko	bb88366b670ea05a	model
@@ -58589,6 +58684,7 @@ ko	dd4aeb1662ccdcde	model
 ko	dd5883ef11baa527	model
 ko	dd5d938baacfbd1a	model
 ko	dd6117b9ebbadb40	model
+ko	dd68a252c49d966a	model
 ko	dd7b38622258faed	model
 ko	dd7b68457923708d	model
 ko	dd7dfa09726a6fcd	model
@@ -59770,6 +59866,7 @@ nl	05559df77ceb8106	model
 nl	055e8d2dd3d223ce	model
 nl	05613754ed68c444	model
 nl	0562d0a62811cc47	model
+nl	05806b0f82b12cf0	model
 nl	05814cd147f62ebf	model
 nl	05822b455c908f25	model
 nl	05ae7031e6be9ed5	model
@@ -60545,6 +60642,7 @@ nl	209b4c72e8861ad4	model
 nl	20a49aa59ba12c91	model
 nl	20acd3a3f57889c8	model
 nl	20ad33881be5a3af	model
+nl	20b5badeea6e3dce	model
 nl	20c0f9c3ecc52430	model
 nl	20cb4281ae1b2b61	model
 nl	20dc7b3bfe0473ae	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -61072,6 +61170,7 @@ nl	33ab6f00fc2f4434	model
 nl	33b33e78c59df3c8	model
 nl	33bbda1138db2da5	model
 nl	33cb39f75bd018f5	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
+nl	33d9c4d81a029884	model
 nl	33e5e42280f185c5	model
 nl	33e8647bbb095a6f	model
 nl	33e8dcdd951d9d2a	model
@@ -63359,6 +63458,7 @@ nl	82a9b5546e383ed9	model
 nl	82b35be67ee3e235	model
 nl	82c24452b23de992	model
 nl	82ceff851e46d2ce	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
+nl	82e32c032717e1be	model
 nl	8322b7c21e2225c1	model
 nl	83262986e7a709ea	model
 nl	832e64e112a85d26	model
@@ -63734,6 +63834,7 @@ nl	9046cf388f8e855e	human Hand-translated (clone to a virtual machine), reviewed
 nl	904f77db7f0fc0f0	model
 nl	90519b790f3361f2	model
 nl	905359a57a74a3bd	model
+nl	9064e1718c217862	model
 nl	90835f816a7f1eb5	model
 nl	9099a41489f97893	model
 nl	909f9fdbdef6114b	model
@@ -64280,6 +64381,7 @@ nl	a29ceddfece65883	model
 nl	a29fc3be154a5bbe	model
 nl	a2a1990852062e34	model
 nl	a2ad226cced6fc6b	model
+nl	a2af32ea2d2d6897	model
 nl	a2b2541c577479c7	model
 nl	a2b3c9b9ac8b18c5	model
 nl	a2babe4bdfb5c8ff	human Correct
@@ -64827,6 +64929,8 @@ nl	b5025457f978d40a	model
 nl	b5086ef10872427f	model
 nl	b50c2440ead7d5c6	model
 nl	b50c5cf18ea22da9	model
+nl	b50f77cd88f4339e	model
+nl	b5115da9755deb61	model
 nl	b51cbbbcd88e464a	model
 nl	b51e1e78a687f69e	model
 nl	b51f56603a965cfc	human hand-translated for child host sizing (28.32)
@@ -65192,6 +65296,7 @@ nl	c1ef315d91f2e4fc	model
 nl	c203da97ac8f43da	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 nl	c20cf9357df082e2	model
 nl	c2140d30c996f939	model
+nl	c2248a3c5ee44f63	model
 nl	c226fa17871747e4	model
 nl	c243e31552c9db75	model
 nl	c24bc0aeb718c628	model
@@ -65826,6 +65931,7 @@ nl	d7e470062536bd02	model
 nl	d7e744e3e665c382	model
 nl	d7fa51659f40a76a	model
 nl	d7ff1b8499ad2276	model
+nl	d80e4062e3126222	model
 nl	d814cd756839f068	model
 nl	d817dd3b8e55825c	model
 nl	d81ebe05be3a4c75	model
@@ -66662,6 +66768,7 @@ nl	f3a0c55abf2961f8	model
 nl	f3a781817fe560f1	model
 nl	f3ae77cf714dfb18	model
 nl	f3aeff14be1d10e2	model
+nl	f3af3e14289f61c5	model
 nl	f3b4ac2a181ea087	model
 nl	f3b581ebc813989d	model
 nl	f3c0983c0668af7b	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -66763,6 +66870,7 @@ nl	f7084cb136389d8a	model
 nl	f70ac73eed52e1dd	model
 nl	f712e4492d562bcc	model
 nl	f71931fb84c1486b	model
+nl	f71958c9deaa14ea	model
 nl	f71a65eb02d973c1	model
 nl	f71f3d07fe9ef3e7	model (verified in sysmanage-docs)
 nl	f72251db8cdeb3d1	model
@@ -69377,6 +69485,7 @@ pt	54cb26d7c5c921e1	model
 pt	54cead9b8e24a33b	model
 pt	54f3224e15a06bce	model
 pt	550635f75e7ff0d9	model
+pt	550e96476d5d629f	model
 pt	5523502c276e7623	model
 pt	5531709e5c3a2b0f	model
 pt	553f7856768113b7	model (verified in sysmanage-docs)
@@ -69452,6 +69561,7 @@ pt	572c1a4bc6524d24	model
 pt	5733d75c9aa8b443	model
 pt	574086ee49ccc5e4	model
 pt	574bc0c23566dc41	model
+pt	574be904f54ec9f6	model
 pt	574fbec10a50a72e	model
 pt	5755b0692db8dd01	model
 pt	5757a22c6468b30a	model
@@ -69571,6 +69681,7 @@ pt	5bf64c2d6d0ef51c	model
 pt	5c103860e1e5f5aa	model
 pt	5c23ca046305cb3d	model
 pt	5c2ebc959aeb44bb	model
+pt	5c2f4663f128df0f	model
 pt	5c3f30a33da3f76c	model
 pt	5c41e0d03253c054	model
 pt	5c58fb30ce2ffd4d	model
@@ -69629,6 +69740,7 @@ pt	5df75dbf9f541698	model
 pt	5dfc2c82f109b80a	model
 pt	5dfcf36983605cf3	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 pt	5e06573cf6f0c444	model
+pt	5e0df6de1f0d7153	model
 pt	5e1976216506dd57	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 pt	5e4a63fd7250add4	model
 pt	5e4fc15c28f7ac71	model
@@ -70046,6 +70158,7 @@ pt	6badbc92bb8e4a72	model
 pt	6bbd2436f094bf39	model
 pt	6bbe134d6ee3552d	model
 pt	6bcba27a0f92b3c9	model (verified in sysmanage-professional-plus)
+pt	6bd5979f8e769eca	model
 pt	6bd8f0eb214c000d	model
 pt	6bd9420a05737e76	model
 pt	6be547a9de6b5d88	model
@@ -70748,6 +70861,7 @@ pt	83031c192522174c	model
 pt	830b238350f7162b	human Correct
 pt	831033f3dc47f33c	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 pt	8316220cd4cba967	model
+pt	8317b7254609ab29	model
 pt	8333657386eb1b5c	model
 pt	8335cdbe795e794f	human Hand-translated (clone to a virtual machine), reviewed
 pt	8336f607f8bbb890	model
@@ -71843,6 +71957,7 @@ pt	a89a6a438dd7566e	model
 pt	a8a105b3aa3ca26b	model
 pt	a8a14f43b33517e5	model
 pt	a8a4be6edcecd890	model
+pt	a8ae9238c165645a	model
 pt	a8b8eb1eeef7cdcd	model
 pt	a8bb0fd81309fecf	model
 pt	a8c912ac863f918f	model
@@ -72173,6 +72288,7 @@ pt	b40411f015959e02	model
 pt	b4059e34d07452be	model
 pt	b40eea386a7df5d3	model
 pt	b42bc906f4375b5a	model
+pt	b42fd17c59407064	model
 pt	b4417b0d3d4cb0f9	model
 pt	b45ced4af4be4f81	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
 pt	b47e5219f519a736	model
@@ -72762,6 +72878,7 @@ pt	c7680de7fa293898	model
 pt	c77345540f865cfa	model
 pt	c779e033ba0167f3	model
 pt	c77bcc8a1aa5f2af	model
+pt	c780891182f60744	model
 pt	c78c3fb67f7f381f	model
 pt	c78da40c53d660c9	model
 pt	c7980ea6b8186422	model
@@ -73560,6 +73677,7 @@ pt	e3e545a9cc588e0f	human hand-translated 2026-12-15 (account/test emails), revi
 pt	e3e63cff6561857d	model
 pt	e3e772a5c8ef2458	model
 pt	e3ec7b340f63dfad	model
+pt	e3fb5e6c56207125	model
 pt	e3fcee50d51cb717	model
 pt	e3ff72d911894e07	model
 pt	e4089634bd1f0b5f	model
@@ -73576,6 +73694,7 @@ pt	e45e21c952170075	model
 pt	e4621b89d7f49e70	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 pt	e46946ad269cf75b	model
 pt	e469956d281721ad	model
+pt	e481a52aa841a6d9	model
 pt	e4867454e781e657	model
 pt	e487c438c09f896f	model
 pt	e48a09971010706b	model
@@ -73899,6 +74018,7 @@ pt	eeda5b2b249a8c66	model
 pt	eedaf92dfba8e0ad	model
 pt	eee2f3eb40706803	model
 pt	eee62d6952405dba	model
+pt	eef2da4c8fca99c9	model
 pt	eef52abba11d90b6	model (verified in sysmanage-docs)
 pt	eef6f32cd9f0f3c5	model
 pt	eefdba52ef4d4fba	model
@@ -74915,6 +75035,7 @@ ru	10b4f2a438c33e3a	model
 ru	10b5b2d2277b810e	model
 ru	10ba45c8c59892e5	model
 ru	10bd69a3a3167e92	model
+ru	10e1f2af9f916426	model
 ru	10e9f0dc68ca26d7	model
 ru	10ef8cd895b7ff18	model
 ru	110331abe8cfee04	model
@@ -76155,6 +76276,7 @@ ru	3b0f5c4e5596f165	model
 ru	3b1d5d71b1694931	model
 ru	3b1e0e476e6ad610	model
 ru	3b2325a0f21ddd16	model
+ru	3b2e71faa123d50d	model
 ru	3b37e3ad57af4973	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ru	3b3d0d84c2ddc2c5	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	3b3dc3895029b629	model
@@ -76361,6 +76483,7 @@ ru	429662b3a6356bdf	model
 ru	42a1201979289a86	model
 ru	42a3e633d3ed026e	model
 ru	42a9b08acab85b59	model
+ru	42b2c6fa6ddb9219	model
 ru	42b2ecf8ea7e8948	model (verified in sysmanage-professional-plus)
 ru	42c11c50c4658f31	model
 ru	42d025827368d95e	model
@@ -76541,6 +76664,7 @@ ru	48f2519aa658e4df	model
 ru	49048a679aee5df0	human Hand-translated (post-quantum card, restate-proxy hosts whose backups stop), reviewed for meaning, %d and program names
 ru	491a372ae521c3c5	model
 ru	49262d0e80581554	model
+ru	493f8180d69af475	model
 ru	495529f0e2100fb8	model
 ru	4957a308e64d9c4b	model
 ru	495bfad555fdc231	model
@@ -76937,6 +77061,7 @@ ru	56d0ec21b503e142	model
 ru	56d78634dece1736	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	56e16cf3392c7e15	model
 ru	56f0fa042bcf1d74	model
+ru	56f24fd4adf445b7	model
 ru	56f524f47e668a7b	model
 ru	570f9160dbd7e3e5	human human: hand-corrected 2026-11-27
 ru	57168e8000c834db	model
@@ -77610,6 +77735,7 @@ ru	6dcee206243a5538	model
 ru	6dd37a48fc68783d	model
 ru	6ddcca1b1bf8cf2b	model
 ru	6ddeb03890368bc1	model
+ru	6df64b8c0329210a	model
 ru	6dff7e953cc330dd	model
 ru	6e0951c4b19da197	model
 ru	6e18a55cb9115cc3	model
@@ -78064,6 +78190,7 @@ ru	7d9ed0d9b8d2552e	model
 ru	7da741ad9b925ef8	model
 ru	7db065e658ac0264	model
 ru	7dc6223a9ffe8fb2	model
+ru	7dd047d32b4c5330	model
 ru	7ddb1a4037c918c5	model
 ru	7ddeb179ab5694cb	model
 ru	7de17ae207ae2217	model
@@ -78363,7 +78490,9 @@ ru	877e2ad2f41b75d1	model
 ru	878778e1b0db4210	model
 ru	87b326349d188ab5	model
 ru	87b9d7a840fad32e	model
+ru	87bbfd8a865c82b7	model
 ru	87be1a4d11fbe69b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+ru	87d51f73c180d65d	model
 ru	87e2e916e164903b	model
 ru	87ea5e791730fcf6	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 ru	87efa0bbd1c0c389	model
@@ -78780,6 +78909,7 @@ ru	964cb9c885901357	model
 ru	964d43605b5d1c07	model
 ru	96560b51907549ed	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ru	965851f44abfef12	human Hand-translated (clone to a virtual machine), reviewed
+ru	9658553a7039d8df	model
 ru	96585e10b3545be5	model
 ru	9659566f124f6fc4	model
 ru	965b6fde47f0d32d	model
@@ -78865,6 +78995,7 @@ ru	9878e78d2fb91b8c	model
 ru	987c59fb5f92f1d3	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 ru	988a3affca8f7b18	model
 ru	988cad9996456ec9	model
+ru	988e22418531e82c	model
 ru	988e23f057c79142	model
 ru	989598b81c7c7b30	model
 ru	98a13b9651ba10db	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
@@ -81623,6 +81754,7 @@ ru	f62f15105a2da9c0	model
 ru	f62fbea949fb1c39	model
 ru	f6357894f83a75c6	model
 ru	f6466e8ae8a7b3d3	model
+ru	f64a9c7922d354a2	model
 ru	f66a7486d1accc6a	model
 ru	f68155701ee15a3f	model
 ru	f689ebf5ee87065f	model
@@ -82187,6 +82319,7 @@ zh_CN	085d49e8799eff36	human hand-translated 2026-12-15 (fixed server error mess
 zh_CN	0862741996a7892f	human hand-translated for child host sizing (28.32)
 zh_CN	087944721456fcaf	model
 zh_CN	0880b9514a8508ca	model
+zh_CN	08826f2181afe13e	model
 zh_CN	08875c561955f527	model
 zh_CN	08954651d80ba7af	model
 zh_CN	0897d61051f9812c	model
@@ -84061,6 +84194,7 @@ zh_CN	48554fa2fd2518cb	model
 zh_CN	4858df4305e1d2c2	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 zh_CN	4863b25ff3551893	model
 zh_CN	4868de7d2697de9e	model
+zh_CN	486da344f120969e	model
 zh_CN	4874e3704ca505c3	model
 zh_CN	48812d540627d929	model
 zh_CN	4882c14d7fad423d	model
@@ -84330,6 +84464,7 @@ zh_CN	5217fe57feffba70	model
 zh_CN	52197a6cf68985bd	model
 zh_CN	521ee488b55eb283	model
 zh_CN	52374c0d84ca1f11	model
+zh_CN	52436ec57601fe5d	model
 zh_CN	524822afa11d630d	model
 zh_CN	524ce4f89713ba85	model
 zh_CN	525a0b4b45eaa1ec	model
@@ -84523,6 +84658,7 @@ zh_CN	58f95f56aaea26fb	model
 zh_CN	5907aec6542c7212	model
 zh_CN	590c5f0664b0121f	model
 zh_CN	591a97750623bf78	model
+zh_CN	591ddaee3ec4a3e6	model
 zh_CN	5926713fdb1c2e2d	model
 zh_CN	592b9d9a6c09f392	model
 zh_CN	5931822d0c3e063a	model
@@ -85203,6 +85339,7 @@ zh_CN	7206787c0b86bb10	human hand-translated 2026-12-18 and reviewed against the
 zh_CN	720eb66677387061	human Hand-translated (restore onto another host), reviewed for meaning
 zh_CN	722a5417bbfce11c	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 zh_CN	722bccaffb36e940	model
+zh_CN	725de7f7f356d2c5	model
 zh_CN	728559dff443a8df	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 zh_CN	728c409340dd52f1	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	729ad8c3b062152e	model
@@ -86264,6 +86401,7 @@ zh_CN	96c3a75a95305af5	model
 zh_CN	96ca69f1708474c2	model
 zh_CN	96cb47001ad2c410	model
 zh_CN	96d4f45a28e3392a	model
+zh_CN	96da0258a6b07ab9	model
 zh_CN	96e3dfe874f9ad3e	model
 zh_CN	96f2aaf9a302c18c	model
 zh_CN	96fd173b2e51a51c	model
@@ -86757,6 +86895,7 @@ zh_CN	a8242b0182b4c68c	model
 zh_CN	a82a5b1c9b441ba4	model
 zh_CN	a82dcbec2f86f7b2	model
 zh_CN	a83503a8101c40ef	model
+zh_CN	a83619e30f834522	model
 zh_CN	a8373f2cecec1b07	model
 zh_CN	a83888adeba23738	model
 zh_CN	a83e38529e5410ba	model
@@ -86910,6 +87049,7 @@ zh_CN	adc2c4b6f17b30e2	model
 zh_CN	adcd7d388f04ca44	model
 zh_CN	adcfa11b3cae25f9	model
 zh_CN	addf08b78ff622bb	model
+zh_CN	ade8c92e5cc737e8	model
 zh_CN	aded3c1ed397e460	model
 zh_CN	adf121df78c878ed	model
 zh_CN	adf7984baff54ab3	model (verified in sysmanage-docs)
@@ -86977,6 +87117,7 @@ zh_CN	afc6acdcca2cb26c	model
 zh_CN	afc9504b5890fb15	model
 zh_CN	afcaa8af01c31414	model
 zh_CN	afd3abedd53e2d8a	model
+zh_CN	afd60d2593066f2c	model
 zh_CN	afd9ae1d0552e29f	model
 zh_CN	afde50a77db1c5a0	model
 zh_CN	afe423c800335e23	model
@@ -87116,6 +87257,7 @@ zh_CN	b4bd3409fb96284a	model
 zh_CN	b4beddca26a86909	model
 zh_CN	b4c2cc621fda8d72	model
 zh_CN	b4c3131aa274a18e	model
+zh_CN	b4c7796038e54b24	model
 zh_CN	b4d59d509e76b673	model
 zh_CN	b4d601b0ff0095ea	model
 zh_CN	b4f6d065d44db34f	model
@@ -87944,6 +88086,7 @@ zh_CN	d0bb526ca37cac05	model
 zh_CN	d0d615ff95ec405a	model
 zh_CN	d0daf8907b84b9b1	model
 zh_CN	d0e5912da71284f9	model
+zh_CN	d0e706a45a4497f6	model
 zh_CN	d0ea307f283b3310	model
 zh_CN	d0fe1836e55be19a	model
 zh_CN	d0fe910093d795c2	model
@@ -88065,6 +88208,7 @@ zh_CN	d58a2801de50295b	model
 zh_CN	d58b7743c71f25eb	model
 zh_CN	d59180b45efc3deb	model
 zh_CN	d595cc8f12e01cda	model
+zh_CN	d59b306e759ae477	model
 zh_CN	d59bd5fe1c09c696	model (verified in sysmanage-professional-plus)
 zh_CN	d59ced0dce230937	model
 zh_CN	d5a0b1830ae4b4d4	model
@@ -90207,6 +90351,7 @@ zh_TW	1dbd4b1acba44b63	model
 zh_TW	1dd041e93ef839ed	model
 zh_TW	1dd8b20c4e07ccf4	model
 zh_TW	1de9d7e515a62860	model
+zh_TW	1deb9dd33bd70dfe	model
 zh_TW	1dfce868ba672064	model
 zh_TW	1dfe96bcfc09a264	model
 zh_TW	1e116d0ef15d1138	model
@@ -90549,6 +90694,7 @@ zh_TW	296625eb850bbfa0	model
 zh_TW	296f99926acec7a1	model
 zh_TW	2978bdfc50ae54d1	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	29919020dac63a58	model
+zh_TW	299976a3fdd832fd	model
 zh_TW	299ddc3b00fc79b0	model
 zh_TW	299ede624d6b5f25	model
 zh_TW	29a8548f78a4d1a7	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -93354,6 +93500,7 @@ zh_TW	887cd1bd3591144d	model
 zh_TW	88807abeb0d6fc62	model
 zh_TW	8884ef3d587017a2	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 zh_TW	8885bff15b82283d	model
+zh_TW	8886140e51cb12c2	model
 zh_TW	888954f05b3d8706	model
 zh_TW	889264c6bda2470f	model
 zh_TW	88991e5e9362b704	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -93955,6 +94102,7 @@ zh_TW	9d20f14b291af8c0	model
 zh_TW	9d2da4e9cd15f965	model
 zh_TW	9d3178dacfdff697	model
 zh_TW	9d3a4e752fc3a25d	model
+zh_TW	9d3a6032946f20cb	model
 zh_TW	9d457218d5a281c5	model
 zh_TW	9d557e4fadd773a3	human 策略執行的操作 = 'the operations the policy performs', the label of the apply / report-only choice
 zh_TW	9d69f38cab12742c	model
@@ -94264,6 +94412,7 @@ zh_TW	a79f83d83c83322d	model
 zh_TW	a7af049d678f7d6e	model
 zh_TW	a7b5a2d65179e42e	model
 zh_TW	a7cede47192ce518	model
+zh_TW	a7d1483fc3048bd6	model
 zh_TW	a7eac05ecc65a3dd	model
 zh_TW	a7f795d673688f5f	model
 zh_TW	a7fd9becf628c2da	model
@@ -94579,6 +94728,7 @@ zh_TW	b33237b1ccb02e40	model
 zh_TW	b33d847cd9551e8c	model
 zh_TW	b356b42cd0235282	model
 zh_TW	b35aec8147e4b0d3	model
+zh_TW	b35dcc83ca37f4bf	model
 zh_TW	b367e11535aef852	model
 zh_TW	b3723b11431c7830	model
 zh_TW	b3804e778a438d84	model
@@ -95379,6 +95529,7 @@ zh_TW	cf2764bcc190a820	model
 zh_TW	cf2d634647bf0024	model
 zh_TW	cf2f75c7cdfb402d	model
 zh_TW	cf30e871402e038a	model
+zh_TW	cf33132242be2d77	model
 zh_TW	cf3c21d32c2cf713	model
 zh_TW	cf49d3f944fec4f9	model
 zh_TW	cf4f47d5da7077c5	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -95391,6 +95542,7 @@ zh_TW	cf6c0e85cf115028	model
 zh_TW	cf85ec3f95615cce	model
 zh_TW	cf8b047b6a1360d7	model
 zh_TW	cf8beecf0817a2b6	model
+zh_TW	cf8eb028a21360bc	model
 zh_TW	cf92ea183f7dd4bb	model
 zh_TW	cf9f262816b5d81c	model
 zh_TW	cfa1870199d23f14	model
@@ -95725,6 +95877,7 @@ zh_TW	da7e3348e2f050d2	model
 zh_TW	daa37169192410ff	model
 zh_TW	daa44446f546e6a4	model
 zh_TW	daaf9caa98d5c1cf	model
+zh_TW	dac3fb5ed1fdcfa8	model
 zh_TW	daca793bcf19bdbb	model
 zh_TW	dacddc08bb89801d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	dad02b3d62854785	human hand-translated 2026-12-18 (28.4 mTLS default), terminology matched to the card
@@ -96131,6 +96284,7 @@ zh_TW	e96b8d5baf26cff8	model
 zh_TW	e970277db5c6c96f	model
 zh_TW	e9731ab1cb1f0a25	model
 zh_TW	e97c3e49181d68c9	model
+zh_TW	e980d5139c316f67	model
 zh_TW	e98675828f4eff45	model
 zh_TW	e99c6ecd095b479e	model
 zh_TW	e9af7b5a5985f16c	model
@@ -96261,6 +96415,7 @@ zh_TW	eddaae4c8fcfcaf9	model
 zh_TW	ede5ee3884d95e95	model
 zh_TW	edf651efca8ca604	model
 zh_TW	edfe10d400e40c0c	model
+zh_TW	ee170c643a1f4e6a	model
 zh_TW	ee1838ed5634a097	model
 zh_TW	ee1ac329f54b35f6	model
 zh_TW	ee1cc230c4f91a7f	model
@@ -96732,6 +96887,7 @@ zh_TW	fc9d9ec1b01227ca	model
 zh_TW	fca061a48b84a999	model
 zh_TW	fca361bf84f66af3	model
 zh_TW	fcac0ca9487c1cee	human hand-translated 2026-12-15 (account/test emails), reviewed against English
+zh_TW	fcad3c891f1f0854	model
 zh_TW	fcadfdc824fd1ff2	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 zh_TW	fcb3bfbb8bab916e	model
 zh_TW	fcb9548485f99496	model

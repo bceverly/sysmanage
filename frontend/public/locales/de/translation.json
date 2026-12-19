@@ -2525,7 +2525,21 @@
     "restartTitle": "SysManage neu starten, um Pro+-Engines zu laden",
     "restartIntro": "Die Datenbank wurde migriert, aber diese Pro+-Engines wurden beim Serverstart abgelehnt und bleiben bis zu einem Neustart deaktiviert. Starten Sie sysmanage neu, um sie zu laden.",
     "engineUpdateTitle": "Engine-Updates heruntergeladen: SysManage neu starten, um sie anzuwenden",
-    "engineUpdateIntro": "SysManage führt weiterhin die Pro+-Engine-Versionen aus, die beim Start geladen wurden. Starten Sie sysmanage neu, um die heruntergeladenen Versionen auszuführen."
+    "engineUpdateIntro": "SysManage führt weiterhin die Pro+-Engine-Versionen aus, die beim Start geladen wurden. Starten Sie sysmanage neu, um die heruntergeladenen Versionen auszuführen.",
+    "swappedTitle": "Pro+-Engines ohne Neustart aktualisiert",
+    "swappedIntro": "Diese Pro+-Engines wurden aktualisiert, während SysManage weiterlief. Laden Sie die Seite neu, um ihre neuesten Ansichten zu erhalten.",
+    "refusedTitle": "Pro+-Engine-Update nicht übernommen",
+    "refusedIntro": "SysManage führt weiterhin die installierte Version dieser Pro+-Engines aus:",
+    "swapReason": {
+      "notInstalled": "es ist keine kompilierte Engine installiert",
+      "copyFailed": "der neue Build konnte nicht zum Laden kopiert werden; ein Neustart lädt ihn",
+      "signature": "der neue Build hat die Signaturprüfung nicht bestanden",
+      "serverTooOld": "der neue Build benötigt einen neueren SysManage-Server",
+      "migrationPending": "der neue Build wartet auf die Datenbankmigrationen und wird übernommen, sobald sie ausgeführt wurden",
+      "importFailed": "der neue Build wurde nicht geladen",
+      "routesFailed": "die Routen des neuen Builds wurden nicht eingebunden",
+      "seamFailed": "dem neuen Build fehlen die Mandantenfähigkeits-Schnittstellen"
+    }
   },
   "mirror": {
     "action": {

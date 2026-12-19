@@ -132,4 +132,26 @@ describe('MigrationCompatBanner', () => {
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('announces engines swapped in without a restart', async () => {
+    get.mockResolvedValue({
+      data: {
+        incompatibilities: [],
+        pending_updates: [],
+        restart_pending: [],
+        engine_swaps: [
+          {
+            code: 'vuln_engine',
+            from_version: '2.0.63',
+            to_version: '2.0.64',
+            state: 'swapped',
+            at: new Date().toISOString(),
+          },
+        ],
+      },
+    });
+    render(<MigrationCompatBanner />);
+    expect(await screen.findByTestId('engine-swapped-banner')).toBeInTheDocument();
+    expect(screen.queryByText('Restart SysManage to load Pro+ engines')).toBeNull();
+  });
 });

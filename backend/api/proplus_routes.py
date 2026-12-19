@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, status
 
+from backend.api import proplus_route_swap
 from backend.auth.auth_bearer import get_current_user
 from backend.licensing.license_service import (  # pylint: disable=unused-import
     license_service,
@@ -821,6 +822,33 @@ def mount_federation_controller_routes(app: FastAPI) -> bool:
         return False
 
 
+def _engine_mounts():
+    """``(engine code, mount function)`` for every engine that mounts routes."""
+    return (
+        ("vuln_engine", mount_vulnerability_routes),
+        ("advisory_engine", mount_advisory_routes),
+        ("lifecycle_engine", mount_lifecycle_routes),
+        ("backup_engine", mount_backup_routes),
+        ("provisioning_engine", mount_provisioning_routes),
+        ("health_engine", mount_health_routes),
+        ("compliance_engine", mount_compliance_routes),
+        ("alerting_engine", mount_alerting_routes),
+        ("reporting_engine", mount_reporting_routes),
+        ("audit_engine", mount_audit_routes),
+        ("secrets_engine", mount_secrets_routes),
+        ("container_engine", mount_container_routes),
+        ("av_management_engine", mount_av_management_routes),
+        ("firewall_orchestration_engine", mount_firewall_orchestration_routes),
+        ("automation_engine", mount_automation_routes),
+        ("fleet_engine", mount_fleet_routes),
+        ("virtualization_engine", mount_virtualization_routes),
+        ("observability_engine", mount_observability_routes),
+        ("federation_controller_engine", mount_federation_controller_routes),
+        ("federation_site_engine", mount_federation_site_routes),
+        ("multitenancy_engine", mount_multitenancy_routes),
+    )
+
+
 def mount_proplus_routes(app: FastAPI) -> dict:
     """
     Mount all Pro+ module routes if modules are available.
@@ -834,28 +862,11 @@ def mount_proplus_routes(app: FastAPI) -> dict:
     Returns:
         Dictionary with mount status for each module
     """
+    # Recorded per engine, so a live engine swap can replace exactly that
+    # engine's routes (proplus_route_swap).
     results = {
-        "vuln_engine": mount_vulnerability_routes(app),
-        "advisory_engine": mount_advisory_routes(app),
-        "lifecycle_engine": mount_lifecycle_routes(app),
-        "backup_engine": mount_backup_routes(app),
-        "provisioning_engine": mount_provisioning_routes(app),
-        "health_engine": mount_health_routes(app),
-        "compliance_engine": mount_compliance_routes(app),
-        "alerting_engine": mount_alerting_routes(app),
-        "reporting_engine": mount_reporting_routes(app),
-        "audit_engine": mount_audit_routes(app),
-        "secrets_engine": mount_secrets_routes(app),
-        "container_engine": mount_container_routes(app),
-        "av_management_engine": mount_av_management_routes(app),
-        "firewall_orchestration_engine": mount_firewall_orchestration_routes(app),
-        "automation_engine": mount_automation_routes(app),
-        "fleet_engine": mount_fleet_routes(app),
-        "virtualization_engine": mount_virtualization_routes(app),
-        "observability_engine": mount_observability_routes(app),
-        "federation_controller_engine": mount_federation_controller_routes(app),
-        "federation_site_engine": mount_federation_site_routes(app),
-        "multitenancy_engine": mount_multitenancy_routes(app),
+        code: proplus_route_swap.mount_recorded(app, code, mount)
+        for code, mount in _engine_mounts()
     }
 
     mounted_count = sum(1 for v in results.values() if v)

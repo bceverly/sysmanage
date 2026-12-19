@@ -29,6 +29,8 @@ import inspect
 import logging
 import random
 
+from backend.startup.critical_section import critical
+
 MAX_START_SPLAY_SECONDS = 120.0
 SPREAD = 0.1
 
@@ -61,12 +63,14 @@ async def run_periodic(  # pylint: disable=too-many-arguments
     await asyncio.sleep(start_splay(interval))
     while True:
         try:
-            if inspect.iscoroutinefunction(one_pass):
-                result = await one_pass()
-            else:
-                result = await asyncio.to_thread(one_pass)
-                if inspect.isawaitable(result):  # a callable that returned a coroutine
-                    result = await result
+            # A pass is never cut short by a worker recycle (critical_section).
+            with critical():
+                if inspect.iscoroutinefunction(one_pass):
+                    result = await one_pass()
+                else:
+                    result = await asyncio.to_thread(one_pass)
+                    if inspect.isawaitable(result):  # returned a coroutine
+                        result = await result
             if on_result is not None:
                 on_result(result)
             await asyncio.sleep(_jittered(interval))

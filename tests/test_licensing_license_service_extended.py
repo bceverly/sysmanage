@@ -190,6 +190,11 @@ class TestInitializeWithLicense:
             service, "_phone_home_loop", return_value=None
         ), patch.object(
             service, "_module_update_loop", return_value=None
+        ), patch(
+            # The update loop runs on the leader only (one download per
+            # server, 2026-12-19): started through singleton_task.
+            "backend.startup.leadership.singleton_task",
+            side_effect=_create_task_closing(sentinel_task),
         ):
             ml.check_and_update_on_startup = AsyncMock()
             await service.initialize()

@@ -2525,7 +2525,21 @@
     "restartTitle": "重新啟動 SysManage 以載入 Pro+ 引擎",
     "restartIntro": "資料庫已移轉，但這些 Pro+ 引擎在伺服器啟動時遭到拒絕，在伺服器重新啟動之前會保持關閉。請重新啟動 sysmanage 以載入它們。",
     "engineUpdateTitle": "引擎更新已下載：請重新啟動 SysManage 以套用更新",
-    "engineUpdateIntro": "SysManage 會繼續執行啟動時載入的 Pro+ 引擎版本。請重新啟動 sysmanage 以執行已下載的版本。"
+    "engineUpdateIntro": "SysManage 會繼續執行啟動時載入的 Pro+ 引擎版本。請重新啟動 sysmanage 以執行已下載的版本。",
+    "swappedTitle": "已在不重新啟動的情況下更新 Pro+ 引擎",
+    "swappedIntro": "這些 Pro+ 引擎已在 SysManage 持續執行期間更新。請重新載入頁面以取得它們的最新畫面。",
+    "refusedTitle": "Pro+ 引擎更新未套用",
+    "refusedIntro": "SysManage 繼續執行這些 Pro+ 引擎的已安裝版本：",
+    "swapReason": {
+      "notInstalled": "未安裝已編譯的引擎",
+      "copyFailed": "無法複製新版本以供載入；重新啟動後將載入它",
+      "signature": "新版本未通過簽章驗證",
+      "serverTooOld": "新版本需要較新的 SysManage 伺服器",
+      "migrationPending": "新版本正在等待資料庫移轉，移轉執行後即會套用",
+      "importFailed": "新版本未能載入",
+      "routesFailed": "新版本的路由未能掛載",
+      "seamFailed": "新版本缺少多租戶掛鉤"
+    }
   },
   "mirror": {
     "action": {

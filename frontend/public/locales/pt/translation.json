@@ -2525,7 +2525,21 @@
     "restartTitle": "Reinicie o SysManage para carregar os mecanismos Pro+",
     "restartIntro": "O banco de dados foi migrado, mas estes mecanismos Pro+ foram recusados quando o servidor foi iniciado e permanecem desativados até que ele seja reiniciado. Reinicie o sysmanage para carregá-los.",
     "engineUpdateTitle": "Atualizações de mecanismos baixadas: reinicie o SysManage para aplicá-las",
-    "engineUpdateIntro": "O SysManage continua executando as versões dos mecanismos Pro+ que carregou ao iniciar. Reinicie o sysmanage para executar as versões baixadas."
+    "engineUpdateIntro": "O SysManage continua executando as versões dos mecanismos Pro+ que carregou ao iniciar. Reinicie o sysmanage para executar as versões baixadas.",
+    "swappedTitle": "Motores Pro+ atualizados sem reiniciar",
+    "swappedIntro": "Estes motores Pro+ foram atualizados enquanto o SysManage continuava em execução. Recarregue a página para obter as telas mais recentes.",
+    "refusedTitle": "Atualização do motor Pro+ não aplicada",
+    "refusedIntro": "O SysManage continua executando a versão instalada destes motores Pro+:",
+    "swapReason": {
+      "notInstalled": "nenhum motor compilado está instalado",
+      "copyFailed": "não foi possível copiar a nova compilação para carregamento; uma reinicialização a carrega",
+      "signature": "a nova compilação falhou na verificação de assinatura",
+      "serverTooOld": "a nova compilação precisa de um servidor SysManage mais recente",
+      "migrationPending": "a nova compilação aguarda as migrações do banco de dados e é aplicada depois que elas forem executadas",
+      "importFailed": "a nova compilação não foi carregada",
+      "routesFailed": "as rotas da nova compilação não foram montadas",
+      "seamFailed": "faltam à nova compilação os ganchos de multilocação"
+    }
   },
   "mirror": {
     "action": {

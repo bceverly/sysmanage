@@ -370,6 +370,11 @@ async def _startup(fastapi_app: FastAPI, tasks: dict) -> None:
 
     logger.info("=== ALL STARTUP TASKS COMPLETED SUCCESSFULLY ===")
     logger.info("Server is ready to accept requests")
+    # The worker supervisor starts a replacement worker before it retires an
+    # old one; this tells it the replacement is up (engine_recycle).
+    from backend.licensing import engine_recycle  # noqa: PLC0415
+
+    engine_recycle.mark_ready()
 
 
 @asynccontextmanager

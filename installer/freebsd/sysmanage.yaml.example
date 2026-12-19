@@ -182,6 +182,22 @@ license:
   phone_home_interval_hours: 24
   # Directory for storing downloaded Pro+ modules
   modules_path: "/var/lib/sysmanage/modules"
+  # A newer Pro+ engine (downloaded or installed) is swapped in while the
+  # server runs -- no restart.  Every server process checks for one this
+  # often (minutes, jittered):
+  # engine_swap_check_minutes: 3
+  # Seconds the old engine build keeps serving requests already in flight
+  # before it releases what it holds (database pools, leases):
+  # engine_swap_drain_seconds: 600
+  # A swapped-out build stays in memory until its process is replaced.
+  # The server replaces a process (starting the new one first, so no
+  # request is dropped) once old builds hold this much memory (MiB) or the
+  # oldest is this many hours old, at a quiet moment (waiting at most
+  # engine_recycle_quiet_minutes).  PostgreSQL only; false turns it off.
+  # engine_recycle: true
+  # engine_recycle_mb: 64
+  # engine_recycle_hours: 24
+  # engine_recycle_quiet_minutes: 30
 
 # Database connection pool (per server worker).  The installer appends a
 # block sized for this machine; leave it out and the server sizes the pool

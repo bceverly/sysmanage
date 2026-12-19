@@ -281,7 +281,13 @@ def multi_process() -> bool:
     """True when other server processes share this database's queues: the
     configured worker count, or the processes actually counted (a server
     started with `uvicorn --workers N`, or a second machine)."""
-    return pool_sizing.server_workers() > 1 or leadership.members > 1
+    # Under the worker supervisor a replacement worker overlaps the one it
+    # replaces for a moment, even with one worker configured.
+    return (
+        pool_sizing.server_workers() > 1
+        or leadership.members > 1
+        or bool(os.environ.get("SYSMANAGE_WORKER_DIR"))
+    )
 
 
 leadership = Leadership()

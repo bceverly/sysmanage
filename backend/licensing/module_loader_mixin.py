@@ -15,6 +15,7 @@ runtime via ``self`` exactly as before.
 """
 
 import asyncio
+import os
 from typing import Any, Dict, List
 
 import aiohttp
@@ -163,7 +164,7 @@ class ModuleLoaderUpdatesMixin:
         for module_code, server_info in server_versions.items():
             server_version = server_info["version"]
             server_hash = server_info.get("file_hash", "")
-            local_version = self._get_cached_module_version(module_code)
+            local_version = self._local_module_version(module_code)
 
             if local_version is None:
                 # Module not downloaded yet
@@ -215,6 +216,23 @@ class ModuleLoaderUpdatesMixin:
                 )
 
         return updates_available
+
+    def _local_module_version(self, module_code: str):
+        """The newer of the recorded download and the build installed on disk.
+
+        A build installed by hand (or by a newer server's tooling) is not in
+        the download cache table; comparing the license server with the table
+        alone replaced a newer installed engine with an older download
+        (vuln_engine 2.0.64 -> 2.0.63 on the dev server, 2026-12-19)."""
+        cached = self._get_cached_module_version(module_code)
+        live_dir = os.path.join(
+            self._get_modules_path(),
+            f"{module_code}_{self._get_platform_info()['python_version']}",
+        )
+        on_disk = engine_compat.installed_version(live_dir)
+        if on_disk and (cached is None or _is_newer(on_disk, cached)):
+            return on_disk
+        return cached
 
     async def update_modules(self) -> Dict[str, bool]:
         """

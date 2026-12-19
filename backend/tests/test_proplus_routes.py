@@ -40,6 +40,10 @@ from backend.api.proplus_routes import (
 def mock_app():
     """Create a mock FastAPI application."""
     app = MagicMock(spec=FastAPI)
+    # set in FastAPI.__init__, so not on the spec; mount_proplus_routes
+    # records which routes each engine added (proplus_route_swap)
+    app.router = MagicMock()
+    app.router.routes = []
     return app
 
 

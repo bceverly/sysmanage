@@ -38,9 +38,10 @@ ALLOWED = {
         "a build-time tool: loads the module it has just compiled, at a fixed "
         "path beside itself, to self-test it before a package ships it"
     ),
-    ("4", "backend/licensing/module_loader.py"): (
-        "loads Pro+ engines only from the local modules directory, after the "
-        "bundle's signature is verified (module_signature.verify_module_dir)"
+    ("4", "backend/licensing/module_loader_load.py"): (
+        "loads Pro+ engines only from the local modules directory (or its "
+        "per-build runtime copy), after the bundle's signature is verified "
+        "(module_signature.verify_module_dir)"
     ),
     ("4", "backend/licensing/engine_compat.py"): (
         "reads a staged Pro+ engine's schema requirement in a child process, "

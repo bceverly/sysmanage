@@ -178,7 +178,8 @@ sources_complete() {
 	gone=0
 	for archive in "$WORK"/src/*.tar.gz; do
 		lost=$(tar -tzf "$archive" | while IFS= read -r entry; do
-			case "$entry" in pax_global_header | "") continue ;; esac
+			# Not "case": OpenBSD's ksh misreads a case pattern's ")" inside $( ).
+			if [ -z "$entry" ] || [ "$entry" = pax_global_header ]; then continue; fi
 			[ -e "$WORK/src/$entry" ] || [ -L "$WORK/src/$entry" ] || printf '%s\n' "$entry"
 		done)
 		[ -n "$lost" ] || continue

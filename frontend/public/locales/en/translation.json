@@ -2525,7 +2525,21 @@
     "restartTitle": "Restart SysManage to load Pro+ engines",
     "restartIntro": "The database has been migrated, but these Pro+ engines were refused when the server started and stay off until it restarts. Restart sysmanage to load them.",
     "engineUpdateTitle": "Engine updates downloaded: restart SysManage to apply them",
-    "engineUpdateIntro": "SysManage keeps running the Pro+ engine versions it loaded when it started. Restart sysmanage to run the downloaded versions."
+    "engineUpdateIntro": "SysManage keeps running the Pro+ engine versions it loaded when it started. Restart sysmanage to run the downloaded versions.",
+    "swappedTitle": "Pro+ engines updated without a restart",
+    "swappedIntro": "These Pro+ engines were updated while SysManage kept running. Reload the page to get their latest screens.",
+    "refusedTitle": "Pro+ engine update not applied",
+    "refusedIntro": "SysManage keeps running the installed version of these Pro+ engines:",
+    "swapReason": {
+      "notInstalled": "no compiled engine is installed",
+      "copyFailed": "the new build could not be copied for loading; a restart loads it",
+      "signature": "the new build failed signature verification",
+      "serverTooOld": "the new build needs a newer SysManage server",
+      "migrationPending": "the new build waits for the database migrations and is applied once they have run",
+      "importFailed": "the new build did not load",
+      "routesFailed": "the routes of the new build did not mount",
+      "seamFailed": "the new build lacks the multi-tenancy hooks"
+    }
   },
   "mirror": {
     "action": {

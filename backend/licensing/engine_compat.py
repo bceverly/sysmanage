@@ -193,6 +193,9 @@ def _compiled_module_in(directory: str) -> Optional[str]:
     return None
 
 
+compiled_module_in = _compiled_module_in  # public name (engine_swap)
+
+
 def installed_version(module_dir: str) -> Optional[str]:
     """The version recorded in an installed bundle's metadata.json, or None."""
     try:

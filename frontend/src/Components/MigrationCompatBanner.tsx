@@ -7,6 +7,7 @@ import { Alert, AlertTitle, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import api from '../Services/api';
 import EngineRestartControl from './EngineRestartControl';
+import EngineSwapNotices, { EngineSwapEntry, useSwapReason } from './EngineSwapNotices';
 
 interface ModuleCompatibilityEntry {
   module_code: string;
@@ -26,18 +27,21 @@ interface PendingEngineUpdate {
   kept_version?: string | null;
 }
 
-// An engine downloaded after the server started: the process keeps running the
-// version it loaded until SysManage restarts.  Only sent to administrators.
+// An engine update on disk that the live swap could not take and a restart
+// of SysManage would.  Only sent to administrators.
 interface EngineRestartEntry {
   code: string;
   loaded_version: string;
   available_version: string;
+  reason?: string;
 }
 
 interface ModuleCompatibilityResponse {
   incompatibilities: ModuleCompatibilityEntry[];
   pending_updates?: PendingEngineUpdate[];
   restart_pending?: EngineRestartEntry[];
+  // Administrators only: engines swapped in (or refused) while SysManage ran.
+  engine_swaps?: EngineSwapEntry[];
   // Administrators only: the host's restart helper, a waiting request, and
   // the command to restart by hand (backend/services/server_restart.py).
   restart_helper_available?: boolean;
@@ -70,10 +74,12 @@ const NO_HELPER: RestartHelperState = { helperAvailable: false, requested: false
  * restart instead of still asking for the migrations.  When such an update was refused and
  * the installed version kept, an informational notice says so instead.
  *
- * An engine update downloaded after startup is on disk but NOT running: a
- * re-import from the same file returns the code the process already loaded.
- * Administrators are told to restart SysManage, with each engine's running and
- * downloaded versions; the notice goes away once a restart has loaded them.
+ * An engine update downloaded while SysManage runs is swapped in live
+ * (backend/licensing/engine_swap.py): administrators see which engines were
+ * updated without a restart (EngineSwapNotices), and which updates were
+ * refused and why.  Only an update the live swap could not take and a restart
+ * would load asks for a restart, with each engine's running and downloaded
+ * versions; that notice goes away once a restart has loaded them.
  * Where the package installed the restart helper they get a "Restart
  * SysManage now" button (EngineRestartControl); elsewhere, the command.
  */
@@ -82,13 +88,17 @@ const MigrationCompatBanner: React.FC = () => {
   const [entries, setEntries] = useState<ModuleCompatibilityEntry[]>([]);
   const [pending, setPending] = useState<PendingEngineUpdate[]>([]);
   const [restartPending, setRestartPending] = useState<EngineRestartEntry[]>([]);
+  const [engineSwaps, setEngineSwaps] = useState<EngineSwapEntry[]>([]);
+  const [swapNoticeTick, setSwapNoticeTick] = useState(0);
+  const reasonText = useSwapReason();
   const [restartHelper, setRestartHelper] = useState<RestartHelperState>(NO_HELPER);
   const migrationEntries = entries.filter(
     (e) => e.kind !== 'server_too_old' && e.kind !== 'restart_needed',
   );
   const tooNewEntries = entries.filter((e) => e.kind === 'server_too_old');
   const restartEntries = entries.filter((e) => e.kind === 'restart_needed');
-  const visible = entries.length > 0 || pending.length > 0 || restartPending.length > 0;
+  const visible =
+    entries.length > 0 || pending.length > 0 || restartPending.length > 0 || engineSwaps.length > 0;
   const ref = useRef<HTMLDivElement>(null);
 
   // Reserve layout space so the fixed banner pushes content down instead of
@@ -103,7 +113,7 @@ const MigrationCompatBanner: React.FC = () => {
     }
     root.style.setProperty('--migration-banner-height', `${ref.current.offsetHeight}px`);
     return clear;
-  }, [entries, pending, restartPending, visible]);
+  }, [entries, pending, restartPending, engineSwaps, swapNoticeTick, visible]);
 
   useEffect(() => {
     let canceled = false;
@@ -115,6 +125,7 @@ const MigrationCompatBanner: React.FC = () => {
           setEntries([]);
           setPending([]);
           setRestartPending([]);
+          setEngineSwaps([]);
         }
         return;
       }
@@ -126,6 +137,7 @@ const MigrationCompatBanner: React.FC = () => {
           setEntries(response.data?.incompatibilities ?? []);
           setPending(response.data?.pending_updates ?? []);
           setRestartPending(response.data?.restart_pending ?? []);
+          setEngineSwaps(response.data?.engine_swaps ?? []);
           setRestartHelper({
             helperAvailable: response.data?.restart_helper_available ?? false,
             requested: response.data?.restart_requested ?? false,
@@ -138,6 +150,7 @@ const MigrationCompatBanner: React.FC = () => {
           setEntries([]);
           setPending([]);
           setRestartPending([]);
+          setEngineSwaps([]);
         }
       }
     };
@@ -223,6 +236,7 @@ const MigrationCompatBanner: React.FC = () => {
             {restartPending.map((e) => (
               <li key={e.code}>
                 <strong>{e.code}</strong> {`${e.loaded_version} -> ${e.available_version}`}
+                {e.reason ? ` -- ${reasonText(e.reason)}` : ''}
               </li>
             ))}
           </Box>
@@ -233,6 +247,10 @@ const MigrationCompatBanner: React.FC = () => {
           />
         </Alert>
       )}
+      <EngineSwapNotices
+        swaps={engineSwaps}
+        onDismiss={() => setSwapNoticeTick((n) => n + 1)}
+      />
       {restartEntries.length > 0 && (
         <Alert severity="warning" variant="filled" sx={{ borderRadius: 0 }}>
           <AlertTitle>

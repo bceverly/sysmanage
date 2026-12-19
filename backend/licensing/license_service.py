@@ -207,9 +207,16 @@ class LicenseService:
         # license's expiry checked while it runs, not only at startup.
         self._phone_home_task = asyncio.create_task(self._phone_home_loop())
 
-        # Start module update check background task
+        # Start module update check background task -- on the leader worker
+        # only (22.2): the download is one fetch per server, not one per
+        # worker.  Every worker swaps the downloaded build in by itself
+        # (engine_swap compares what it runs with what is on disk).
         if self._get_phone_home_url():
-            self._module_update_task = asyncio.create_task(
+            from backend.startup.leadership import (  # noqa: PLC0415
+                singleton_task,
+            )
+
+            self._module_update_task = singleton_task(
                 self._module_update_loop(check_soon=not update_now)
             )
 

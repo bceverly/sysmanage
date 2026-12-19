@@ -193,11 +193,27 @@ class PendingEngineUpdateEntry(BaseModel):
 
 
 class EngineRestartEntry(BaseModel):
-    """An engine update on disk that this server process is not running yet."""
+    """An engine update on disk that only a restart of SysManage will run."""
 
     code: str
     loaded_version: str
     available_version: str
+    # Why the live swap could not take it: an engine_swap.REASON_* code
+    # (empty: nothing swaps engines in this process).
+    reason: str = ""
+
+
+class EngineSwapEntry(BaseModel):
+    """The last live swap attempt of one engine in the answering worker."""
+
+    code: str
+    from_version: str
+    to_version: str
+    state: str  # "swapped" or "refused" (the old build stays in use)
+    reason: str = ""  # engine_swap.REASON_* code when refused
+    detail: str = ""  # English technical detail (as logged)
+    at: str
+    pid: int
 
 
 class ModuleCompatibilityResponse(BaseModel):
@@ -208,6 +224,9 @@ class ModuleCompatibilityResponse(BaseModel):
     # Administrators only (empty for everyone else): engines downloaded after
     # startup, which only a restart of SysManage loads (ROADMAP 28.15).
     restart_pending: List[EngineRestartEntry] = Field(default_factory=list)
+    # Administrators only: engines swapped in (or refused) while the server
+    # ran, newest build per engine (ROADMAP 28.x, live engine swap).
+    engine_swaps: List[EngineSwapEntry] = Field(default_factory=list)
     # Administrators only (False / "" for everyone else): whether this host
     # has the restart helper a package installs (the "Restart SysManage now"
     # button works), whether a restart request is already waiting for it, and
@@ -238,14 +257,16 @@ def get_module_compatibility(
     safety net -- the normal path is for migrations to be run as part of the
     upgrade procedure.  ``pending_updates`` lists engine updates that were
     not installed because they need a newer server; the installed version
-    of each stays in use.  ``restart_pending`` (administrators only) lists
-    engines updated on disk after this server process loaded them: the
-    process keeps running the old code until SysManage restarts.  Each
-    worker answers for the engines IT loaded, against the shared disk.
+    of each stays in use.  ``engine_swaps`` (administrators only) lists the
+    engines swapped in while the server ran -- or refused, with the reason;
+    ``restart_pending`` only the engine updates on disk that the live swap
+    could not take and a restart would.  Each worker answers for the engines
+    IT loaded, against the shared disk.
     """
     # pylint: disable=import-outside-toplevel
     from backend.licensing.engine_compat import get_pending_updates
     from backend.licensing.engine_restart import pending_restart
+    from backend.licensing.engine_swap import swap_records
     from backend.licensing.migration_compat import refresh_incompatibilities
 
     with sessionmaker(bind=db_module.get_engine())() as session:
@@ -280,8 +301,12 @@ def get_module_compatibility(
                 code=item.code,
                 loaded_version=item.loaded_version,
                 available_version=item.available_version,
+                reason=item.reason,
             )
             for item in restart
+        ],
+        engine_swaps=[
+            EngineSwapEntry(**vars(item)) for item in (swap_records() if admin else [])
         ],
         restart_helper_available=admin and server_restart.helper_installed(),
         restart_requested=admin and server_restart.request_pending(),

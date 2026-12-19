@@ -36,6 +36,11 @@ from backend.api.proplus_services import build_services
 _ACCEPTS_SERVICES: Dict[int, bool] = {}
 
 
+def forget_factory_answers() -> None:
+    """Drop the cached answers (a live engine swap brings new factories)."""
+    _ACCEPTS_SERVICES.clear()
+
+
 def _accepts_services(factory) -> bool:
     """Does this engine's router factory take a ``services`` bundle?
 

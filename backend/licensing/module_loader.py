@@ -11,7 +11,6 @@ of Pro+ Cython extension modules.
 
 import glob
 import hashlib
-import importlib.util
 import os
 import platform
 import shutil
@@ -26,7 +25,8 @@ import aiohttp
 from sqlalchemy.orm import sessionmaker
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat, engine_restart
+from backend.licensing import engine_compat, engine_restart, engine_swap
+from backend.licensing.module_loader_load import ModuleLoaderLoadMixin
 from backend.licensing.module_loader_mixin import ModuleLoaderUpdatesMixin
 from backend.licensing.module_signature import ModuleSignatureError, verify_module_dir
 from backend.licensing.plugin_bundle_loader import PluginBundleLoader
@@ -100,7 +100,7 @@ def engine_architecture(system: str) -> str:
     return _ENGINE_ARCHS.get(machine, machine)
 
 
-class ModuleLoader(ModuleLoaderUpdatesMixin):
+class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
     """
     Loader for Pro+ Cython modules.
 
@@ -513,8 +513,7 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
                 platform_info["python_version"],
             )
 
-            # Load the module
-            return self._load_module_from_path(module_code, so_path)
+            return self._activate_download(module_code, so_path)
 
         except aiohttp.ClientError as e:
             logger.exception("Module download network error: %s", e)
@@ -526,6 +525,15 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
             if os.path.exists(temp_path):
                 os.remove(temp_path)
             return False
+
+    def _activate_download(self, module_code: str, so_path: str) -> bool:
+        """Load a downloaded engine, or have the running one swapped for it."""
+        if self.is_module_loaded(module_code):
+            # Already running an older build: this worker's watcher swaps the
+            # new one in -- routes, tasks and all (engine_swap).
+            engine_swap.request_check()
+            return True
+        return self._load_module_from_path(module_code, so_path)
 
     def _save_module_to_cache(
         self,
@@ -582,13 +590,40 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
                 session.rollback()
 
     def _load_module_from_path(self, module_code: str, file_path: str) -> bool:
-        """Dynamically load a module from a file path."""
+        """Verify and import an engine, from its per-build runtime copy.
+
+        ``file_path`` is the installed ``.so``.  The import runs from a copy of
+        its directory (``engine_runtime``) so that a newer build installed
+        later maps new code instead of the library already loaded (the
+        2026-12-05 "restart twice" problem); ``engine_swap`` relies on it.
+        The copy is what is verified, so what is verified is what is mapped.
+        """
+        load_path = self._runtime_path(module_code, file_path)
         # Authenticity gate, BEFORE the file is executed.  This is the only
-        # chokepoint both paths pass through -- a fresh download and a cache
-        # hit -- which is why it lives here rather than in the download path.
-        # The old code verified a server-supplied hash on download only (and
-        # skipped even that when the header was absent), so a cached engine
-        # was re-executed unconditionally on every start.
+        # chokepoint every path passes through -- a fresh download, a cache
+        # hit and a live swap.
+        if not self.verify_engine_file(module_code, load_path):
+            return False
+        try:
+            module = self._exec_engine(module_code, load_path)
+            engine_restart.note_loaded(
+                module_code, load_path, module, live_dir=os.path.dirname(file_path)
+            )
+            # Pro+ i18n: bind the module's own gettext catalog (opt-in).
+            self._inject_module_translator(module_code, module, load_path)
+            # Migration compatibility gate: an engine that needs a newer schema
+            # is not exposed; the registry tells the UI why.
+            if not self._check_migration_compatibility(module_code, module):
+                return False
+            self._loaded_modules[module_code] = module
+            logger.info("Module loaded: %s from %s", module_code, load_path)
+            return True
+        except Exception as e:
+            logger.exception("Failed to load module %s: %s", module_code, e)
+            return False
+
+    def verify_engine_file(self, module_code: str, file_path: str) -> bool:
+        """The signature gate (``verify_module_dir``) for one engine file."""
         try:
             verify_module_dir(
                 os.path.dirname(file_path),
@@ -596,52 +631,9 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
                 file_path,
                 self._get_platform_info(),
             )
+            return True
         except ModuleSignatureError as exc:
             logger.error("REFUSING to load %s from %s: %s", module_code, file_path, exc)
-            return False
-
-        try:
-            # Create module spec
-            spec = importlib.util.spec_from_file_location(module_code, file_path)
-            if spec is None or spec.loader is None:
-                logger.error("Failed to create module spec for %s", file_path)
-                return False
-
-            # Load the module
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[module_code] = module
-            spec.loader.exec_module(module)
-            # What this process now RUNS: a later import from the same file
-            # does not replace it, so only a restart loads a newer bundle.
-            engine_restart.note_loaded(module_code, file_path, module)
-
-            # Pro+ i18n: give the module a request-language-aware translator
-            # bound to its OWN bundled gettext catalog.  The plugin bundle ships
-            # locales/<lang>/LC_MESSAGES/<code>.mo alongside the .so, so its
-            # strings localize per-request just like core strings.  Opt-in: a
-            # module exposes set_translator(fn) only if it has translatable
-            # strings; engines without i18n are unaffected.
-            self._inject_module_translator(module_code, module, file_path)
-
-            # Migration compatibility gate: if the module declares a minimum
-            # OSS alembic revision and the current DB is below it, refuse to
-            # expose the module so its plan builders / injected rows don't
-            # run against a stale schema.  The incompatibility is recorded
-            # in the registry for the UI banner to surface.
-            if not self._check_migration_compatibility(module_code, module):
-                # Don't expose via _loaded_modules; leave sys.modules entry
-                # in place since unloading mid-import can be racy and the
-                # registry tells the UI what happened.
-                return False
-
-            # Store in loaded modules
-            self._loaded_modules[module_code] = module
-
-            logger.info("Module loaded: %s from %s", module_code, file_path)
-            return True
-
-        except Exception as e:
-            logger.exception("Failed to load module %s: %s", module_code, e)
             return False
 
     def _extract_module_bundle(
@@ -739,74 +731,6 @@ class ModuleLoader(ModuleLoaderUpdatesMixin):
             shutil.rmtree(staging_dir, ignore_errors=True)
             if os.path.exists(bundle_path):
                 os.remove(bundle_path)
-
-    def _inject_module_translator(
-        self, module_code: str, module: Any, file_path: str
-    ) -> None:
-        """Bind a Pro+ module's ``_`` to its own bundled gettext catalog.
-
-        The plugin bundle places ``locales/`` next to the ``.so``; we point a
-        per-module, request-language-aware translator at it.  No-op (and never
-        raises) for modules without translatable strings (no ``set_translator``)
-        or without a bundled catalog (the translator falls back to English)."""
-        set_translator = getattr(module, "set_translator", None)
-        if not callable(set_translator):
-            return
-        try:
-            from backend.i18n import module_translation  # noqa: PLC0415
-
-            locales_dir = os.path.join(os.path.dirname(file_path), "locales")
-            set_translator(module_translation(module_code, locales_dir))
-            logger.debug(
-                "Bound i18n catalog for module %s (locales=%s)",
-                module_code,
-                locales_dir,
-            )
-        except Exception as exc:  # never let i18n wiring break module load
-            logger.warning(
-                "Could not bind i18n catalog for module %s: %s", module_code, exc
-            )
-
-    def _check_migration_compatibility(self, module_code: str, module: Any) -> bool:
-        """Return True if module is compatible with current OSS schema, False otherwise.
-
-        On incompatibility, records the entry in the migration_compat registry
-        so the UI can show a banner.  On any internal error we fail-open
-        (return True) to avoid breaking deployments that don't have an
-        alembic config available -- the schema mismatch will surface as a
-        runtime error instead.
-        """
-        try:
-            get_module_info = getattr(module, "get_module_info", None)
-            if not callable(get_module_info):
-                return True
-            module_info = get_module_info()
-            if not isinstance(module_info, dict):
-                return True
-            if "min_oss_alembic_revision" not in module_info:
-                return True
-
-            # pylint: disable=import-outside-toplevel
-            from backend.licensing.migration_compat import check_module_compatibility
-
-            session_local = sessionmaker(
-                autocommit=False, autoflush=False, bind=db_module.get_engine()
-            )
-            with session_local() as session:
-                incompat = check_module_compatibility(
-                    module_code=module_code,
-                    module_info=module_info,
-                    session=session,
-                    alembic_cfg_path=self._get_alembic_cfg_path(),
-                )
-                return incompat is None
-        except Exception as exc:  # pylint: disable=broad-exception-caught
-            logger.warning(
-                "Migration compatibility check failed for %s; assuming compatible: %s",
-                module_code,
-                exc,
-            )
-            return True
 
     def _get_alembic_cfg_path(self) -> str:
         """Locate alembic.ini relative to the repo root."""

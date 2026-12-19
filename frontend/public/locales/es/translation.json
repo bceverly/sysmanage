@@ -2525,7 +2525,21 @@
     "restartTitle": "Reinicie SysManage para cargar los motores Pro+",
     "restartIntro": "La base de datos se ha migrado, pero estos motores Pro+ se rechazaron al iniciarse el servidor y permanecen desactivados hasta que se reinicie. Reinicie sysmanage para cargarlos.",
     "engineUpdateTitle": "Actualizaciones de motores descargadas: reinicie SysManage para aplicarlas",
-    "engineUpdateIntro": "SysManage sigue ejecutando las versiones de los motores Pro+ que cargó al iniciarse. Reinicie sysmanage para ejecutar las versiones descargadas."
+    "engineUpdateIntro": "SysManage sigue ejecutando las versiones de los motores Pro+ que cargó al iniciarse. Reinicie sysmanage para ejecutar las versiones descargadas.",
+    "swappedTitle": "Motores Pro+ actualizados sin reiniciar",
+    "swappedIntro": "Estos motores Pro+ se actualizaron mientras SysManage seguía en ejecución. Vuelva a cargar la página para obtener sus pantallas más recientes.",
+    "refusedTitle": "Actualización del motor Pro+ no aplicada",
+    "refusedIntro": "SysManage sigue ejecutando la versión instalada de estos motores Pro+:",
+    "swapReason": {
+      "notInstalled": "no hay ningún motor compilado instalado",
+      "copyFailed": "no se pudo copiar la nueva compilación para cargarla; un reinicio la carga",
+      "signature": "la nueva compilación no superó la verificación de firma",
+      "serverTooOld": "la nueva compilación necesita un servidor SysManage más reciente",
+      "migrationPending": "la nueva compilación espera las migraciones de la base de datos y se aplica cuando se hayan ejecutado",
+      "importFailed": "la nueva compilación no se cargó",
+      "routesFailed": "las rutas de la nueva compilación no se montaron",
+      "seamFailed": "a la nueva compilación le faltan los enlaces de multiinquilino"
+    }
   },
   "mirror": {
     "action": {

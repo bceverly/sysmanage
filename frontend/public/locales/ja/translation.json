@@ -2525,7 +2525,21 @@
     "restartTitle": "Pro+ エンジンを読み込むには SysManage を再起動してください",
     "restartIntro": "データベースは移行済みですが、これらの Pro+ エンジンはサーバーの起動時に拒否されたため、再起動するまで無効のままです。読み込むには sysmanage を再起動してください。",
     "engineUpdateTitle": "エンジンの更新をダウンロードしました: 適用するには SysManage を再起動してください",
-    "engineUpdateIntro": "SysManage は起動時に読み込んだ Pro+ エンジンのバージョンを引き続き実行します。ダウンロードしたバージョンを実行するには sysmanage を再起動してください。"
+    "engineUpdateIntro": "SysManage は起動時に読み込んだ Pro+ エンジンのバージョンを引き続き実行します。ダウンロードしたバージョンを実行するには sysmanage を再起動してください。",
+    "swappedTitle": "再起動なしで Pro+ エンジンを更新しました",
+    "swappedIntro": "これらの Pro+ エンジンは SysManage の実行中に更新されました。最新の画面を表示するにはページを再読み込みしてください。",
+    "refusedTitle": "Pro+ エンジンの更新は適用されていません",
+    "refusedIntro": "SysManage はこれらの Pro+ エンジンのインストール済みバージョンを引き続き実行しています:",
+    "swapReason": {
+      "notInstalled": "コンパイル済みのエンジンがインストールされていません",
+      "copyFailed": "新しいビルドを読み込み用にコピーできませんでした。再起動すると読み込まれます",
+      "signature": "新しいビルドは署名の検証に失敗しました",
+      "serverTooOld": "新しいビルドには、より新しい SysManage サーバーが必要です",
+      "migrationPending": "新しいビルドはデータベースの移行を待っており、移行の実行後に適用されます",
+      "importFailed": "新しいビルドを読み込めませんでした",
+      "routesFailed": "新しいビルドのルートをマウントできませんでした",
+      "seamFailed": "新しいビルドにはマルチテナンシーのフックがありません"
+    }
   },
   "mirror": {
     "action": {

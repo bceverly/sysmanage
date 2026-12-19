@@ -2525,7 +2525,21 @@
     "restartTitle": "Riavviare SysManage per caricare i motori Pro+",
     "restartIntro": "Il database è stato migrato, ma questi motori Pro+ sono stati rifiutati all'avvio del server e restano disattivati fino al riavvio. Riavviare sysmanage per caricarli.",
     "engineUpdateTitle": "Aggiornamenti dei motori scaricati: riavviare SysManage per applicarli",
-    "engineUpdateIntro": "SysManage continua a eseguire le versioni dei motori Pro+ caricate all'avvio. Riavviare sysmanage per eseguire le versioni scaricate."
+    "engineUpdateIntro": "SysManage continua a eseguire le versioni dei motori Pro+ caricate all'avvio. Riavviare sysmanage per eseguire le versioni scaricate.",
+    "swappedTitle": "Motori Pro+ aggiornati senza riavvio",
+    "swappedIntro": "Questi motori Pro+ sono stati aggiornati mentre SysManage continuava a funzionare. Ricarica la pagina per ottenere le loro schermate più recenti.",
+    "refusedTitle": "Aggiornamento del motore Pro+ non applicato",
+    "refusedIntro": "SysManage continua a eseguire la versione installata di questi motori Pro+:",
+    "swapReason": {
+      "notInstalled": "nessun motore compilato è installato",
+      "copyFailed": "non è stato possibile copiare la nuova build per il caricamento; un riavvio la carica",
+      "signature": "la nuova build non ha superato la verifica della firma",
+      "serverTooOld": "la nuova build richiede un server SysManage più recente",
+      "migrationPending": "la nuova build attende le migrazioni del database e viene applicata una volta eseguite",
+      "importFailed": "la nuova build non è stata caricata",
+      "routesFailed": "le route della nuova build non sono state montate",
+      "seamFailed": "alla nuova build mancano gli hook multi-tenant"
+    }
   },
   "mirror": {
     "action": {
