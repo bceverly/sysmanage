@@ -67,14 +67,21 @@ async def _kept_body(scope, receive):
 
 
 def _held_from(error: BaseException) -> Optional[fleet_rate_hold.RateHeld]:
-    """The RateHeld raised by the route, also inside an exception group."""
+    """The RateHeld raised by the route, also inside an exception group.
+    None when the group also holds a cancellation or an interrupt (anything
+    that is not an Exception): that goes on up rather than be answered."""
     if isinstance(error, fleet_rate_hold.RateHeld):
         return error
-    for inner in getattr(error, "exceptions", ()) or ():
-        found = _held_from(inner)
-        if found is not None:
-            return found
-    return None
+    if not isinstance(error, BaseExceptionGroup):
+        return None
+    found = None
+    for inner in error.exceptions:
+        held = _held_from(inner)
+        if held is not None:
+            found = found or held
+        elif not isinstance(inner, Exception):
+            return None
+    return found
 
 
 async def _answer(send, status: int, body: dict) -> None:
@@ -131,7 +138,10 @@ class FleetRateMiddleware:
         token = fleet_rate_hold.bind(ctx)
         try:
             await self.app(scope, downstream, send_marked)
-        except BaseException as error:  # pylint: disable=broad-exception-caught
+        # RateHeld is a BaseException (a route's broad ``except Exception``
+        # must not swallow it), so it is caught by name, and inside a task
+        # group's exception group; a cancellation or an interrupt propagates.
+        except (fleet_rate_hold.RateHeld, BaseExceptionGroup) as error:
             held = _held_from(error)
             if held is None or ctx.responded:
                 raise

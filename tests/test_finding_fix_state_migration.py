@@ -7,8 +7,9 @@ is installed, active after a restart) and fix_installed; additive,
 idempotent, and the downgrade drops them (2026-12-18)."""
 
 import os
-import sqlite3
 import tempfile
+
+import sqlalchemy as sa
 
 from tests.test_cve_shared_partition_migration import _alembic
 
@@ -16,11 +17,11 @@ TABLE = "host_vulnerability_finding"
 
 
 def _columns(db_path):
-    conn = sqlite3.connect(db_path)
+    engine = sa.create_engine(f"sqlite:///{db_path}")
     try:
-        return {row[1] for row in conn.execute(f"PRAGMA table_info({TABLE})")}
+        return {column["name"] for column in sa.inspect(engine).get_columns(TABLE)}
     finally:
-        conn.close()
+        engine.dispose()
 
 
 def test_the_fix_state_columns_come_and_go():

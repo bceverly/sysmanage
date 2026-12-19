@@ -20,6 +20,11 @@ from tests.lucky13.conftest import REPO
 
 # (check, repo-relative path) -> why this occurrence is safe.
 ALLOWED = {
+    ("9", "scripts/check_malware_self_match.py"): (
+        "the malware rule feed's web-shell pattern names str_rot13 as something "
+        "malware calls; it is a detection rule matched against files, never "
+        "crypto this code performs"
+    ),
     ("4", "backend/security/pq_native.py"): (
         "loads the post-quantum C module from a fixed name beside itself in "
         "the installed package (pqnative/_pqnative*.so, compiled by the package "

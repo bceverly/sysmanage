@@ -5064,7 +5064,17 @@
       "requested": "Solicitada",
       "result": "Resultado",
       "rulesLoaded": "{{loaded}} de {{total}} regras carregadas",
-      "summary": "{{files}} arquivos, {{findings}} constatações"
+      "summary": "{{files}} arquivos, {{findings}} constatações",
+      "testDetected": "Teste do scanner detectado",
+      "testDetectedHelp": "Foi encontrado um arquivo de teste do scanner (EICAR): a prova de que este scanner funciona. Não é malware, não conta como constatação e nunca gera um alerta. A aba Decididas o mostra em Teste do scanner.",
+      "modeInitial": "Primeira verificação completa",
+      "modeIncremental": "Arquivos novos e alterados",
+      "modeRecheck": "Verificando novamente os arquivos inalterados",
+      "progressOf": "{{done}} de {{total}} arquivos ({{percent}}%)",
+      "progressSoFar": "Arquivos verificados até agora: {{files}}",
+      "resumedFrom": "Retomada (arquivos já verificados: {{files}})",
+      "alreadyRunning": "Já havia uma verificação em execução neste host",
+      "alreadyRunningSince": "Já havia uma verificação em execução neste host (iniciada em {{when}})"
     },
     "severity": {
       "critical": "Crítica",
@@ -5078,7 +5088,8 @@
       "open": "Aberta",
       "quarantined": "Em quarentena",
       "resolved": "Resolvida",
-      "restored": "Restaurada"
+      "restored": "Restaurada",
+      "testSignature": "Teste do scanner"
     },
     "subtitle": "Verificações executadas pelo próprio ClamAV de cada host, com as assinaturas do ClamAV e o feed de regras do SysManage.",
     "tabs": {

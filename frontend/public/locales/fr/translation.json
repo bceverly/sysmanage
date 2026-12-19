@@ -5064,7 +5064,17 @@
       "requested": "Demandée",
       "result": "Résultat",
       "rulesLoaded": "{{loaded}} règles chargées sur {{total}}",
-      "summary": "{{files}} fichiers, {{findings}} constats"
+      "summary": "{{files}} fichiers, {{findings}} constats",
+      "testDetected": "Test du scanner détecté",
+      "testDetectedHelp": "Un fichier de test du scanner (EICAR) a été trouvé : la preuve que ce scanner fonctionne. Ce n'est pas un logiciel malveillant, il n'est pas compté comme constat et ne déclenche jamais d'alerte. L'onglet Décidé(e) le classe sous Test du scanner.",
+      "modeInitial": "Première analyse complète",
+      "modeIncremental": "Fichiers nouveaux et modifiés",
+      "modeRecheck": "Nouvelle vérification des fichiers inchangés",
+      "progressOf": "{{done}} fichiers sur {{total}} ({{percent}} %)",
+      "progressSoFar": "Fichiers analysés jusqu'à présent : {{files}}",
+      "resumedFrom": "Reprise (fichiers déjà analysés : {{files}})",
+      "alreadyRunning": "Une analyse était déjà en cours sur cet hôte",
+      "alreadyRunningSince": "Une analyse était déjà en cours sur cet hôte (démarrée le {{when}})"
     },
     "severity": {
       "critical": "Critique",
@@ -5078,7 +5088,8 @@
       "open": "Ouvert",
       "quarantined": "En quarantaine",
       "resolved": "Résolu",
-      "restored": "Restauré"
+      "restored": "Restauré",
+      "testSignature": "Test du scanner"
     },
     "subtitle": "Analyses exécutées par le ClamAV de chaque hôte, avec les signatures ClamAV et le flux de règles SysManage.",
     "tabs": {

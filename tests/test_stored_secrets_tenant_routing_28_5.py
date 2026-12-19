@@ -67,6 +67,15 @@ def _row(factory, name):
     return row_id
 
 
+def _stored(factory, row_id):
+    """The Secret row ``row_id`` in that database, or None (session closed)."""
+    session = factory()
+    try:
+        return session.get(Secret, uuid.UUID(row_id))
+    finally:
+        session.close()
+
+
 class FakeVault:
     stored = {}
 
@@ -129,11 +138,15 @@ def test_list_shows_only_the_tenant_database(world):
 def test_another_databases_secret_is_not_found(world):
     client, _tenant, server = world
     foreign = _row(server, "another tenant's")
-    assert client.get(f"{BASE}/{foreign}").status_code == 404
-    assert client.get(f"{BASE}/{foreign}/content").status_code == 404
-    assert client.put(f"{BASE}/{foreign}", json={"name": "x"}).status_code == 404
-    assert client.delete(f"{BASE}/{foreign}").status_code == 404
-    assert server().get(Secret, uuid.UUID(foreign)) is not None
+    answers = [
+        client.get(f"{BASE}/{foreign}"),
+        client.get(f"{BASE}/{foreign}/content"),
+        client.put(f"{BASE}/{foreign}", json={"name": "x"}),
+        client.delete(f"{BASE}/{foreign}"),
+    ]
+    assert [answer.status_code for answer in answers] == [404] * 4
+    row = _stored(server, foreign)
+    assert row is not None
 
 
 def test_an_id_that_is_not_a_uuid_is_not_found(world):
@@ -147,8 +160,10 @@ def test_bulk_delete_touches_only_the_tenant_database(world):
     mine, foreign = _row(tenant, "mine"), _row(server, "another tenant's")
     gone = client.request("DELETE", BASE, json=[mine, foreign, "junk"])
     assert gone.status_code == 200, gone.text
-    assert tenant().get(Secret, uuid.UUID(mine)) is None
-    assert server().get(Secret, uuid.UUID(foreign)) is not None
+    row = _stored(tenant, mine)
+    assert row is None
+    row = _stored(server, foreign)
+    assert row is not None
 
 
 def test_create_writes_the_tenant_database(world):
@@ -164,6 +179,8 @@ def test_create_writes_the_tenant_database(world):
     )
     assert created.status_code == 200, created.text
     new_id = created.json()["id"]
-    assert tenant().get(Secret, uuid.UUID(new_id)) is not None
-    assert server().get(Secret, uuid.UUID(new_id)) is None
+    row = _stored(tenant, new_id)
+    assert row is not None
+    row = _stored(server, new_id)
+    assert row is None
     assert client.get(f"{BASE}/{new_id}/content").json()["content"] == "v"

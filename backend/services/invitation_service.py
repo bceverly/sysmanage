@@ -143,7 +143,7 @@ def get_valid_invitation(session, token: str) -> Optional[models.UserInvitation]
     """Return the invitation for ``token`` iff it is still pending, else None."""
     inv = (
         session.query(models.UserInvitation)
-        .filter(models.UserInvitation.token == link_tokens.digest(token))
+        .filter(models.UserInvitation.token.in_(link_tokens.lookup_forms(token)))
         .first()
     )
     if inv is not None and inv.is_pending():

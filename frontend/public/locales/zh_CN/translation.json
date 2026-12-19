@@ -5064,7 +5064,17 @@
       "requested": "请求的",
       "result": "结果",
       "rulesLoaded": "已加载 {{loaded}}/{{total}} 条规则",
-      "summary": "{{files}} 个文件，{{findings}} 条检测结果"
+      "summary": "{{files}} 个文件，{{findings}} 条检测结果",
+      "testDetected": "检测到扫描器测试",
+      "testDetectedHelp": "发现了扫描器测试文件 (EICAR)：这证明此扫描器工作正常。它不是恶意软件，不计为检测结果，也绝不会触发警报。“已处置”标签页将其列在“扫描器测试”下。",
+      "modeInitial": "首次完整扫描",
+      "modeIncremental": "新增和已更改的文件",
+      "modeRecheck": "正在重新检查未更改的文件",
+      "progressOf": "{{done}} / {{total}} 个文件 ({{percent}}%)",
+      "progressSoFar": "目前已扫描的文件：{{files}}",
+      "resumedFrom": "已继续（已扫描的文件：{{files}}）",
+      "alreadyRunning": "此主机上已有扫描正在运行",
+      "alreadyRunningSince": "此主机上已有扫描正在运行（开始于 {{when}}）"
     },
     "severity": {
       "critical": "严重",
@@ -5078,7 +5088,8 @@
       "open": "开放",
       "quarantined": "已隔离",
       "resolved": "已解决",
-      "restored": "已恢复"
+      "restored": "已恢复",
+      "testSignature": "扫描器测试"
     },
     "subtitle": "由各主机自身的 ClamAV 运行扫描，使用 ClamAV 特征码和 SysManage 规则源。",
     "tabs": {

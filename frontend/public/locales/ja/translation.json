@@ -5064,7 +5064,17 @@
       "requested": "要求日時",
       "result": "結果",
       "rulesLoaded": "{{total}} 件中 {{loaded}} 件のルールを読み込み済み",
-      "summary": "{{files}} ファイル、{{findings}} 件の検出事項"
+      "summary": "{{files}} ファイル、{{findings}} 件の検出事項",
+      "testDetected": "スキャナーテストを検出",
+      "testDetectedHelp": "スキャナーのテストファイル (EICAR) が見つかりました。このスキャナーが動作している証拠です。マルウェアではなく、検出事項として数えられず、アラートも発生しません。判定済みタブの「スキャナーテスト」に表示されます。",
+      "modeInitial": "初回のフルスキャン",
+      "modeIncremental": "新規および変更されたファイル",
+      "modeRecheck": "変更されていないファイルを再チェック中",
+      "progressOf": "{{total}} ファイル中 {{done}} ファイル ({{percent}}%)",
+      "progressSoFar": "これまでにスキャンしたファイル: {{files}}",
+      "resumedFrom": "再開しました (スキャン済みのファイル: {{files}})",
+      "alreadyRunning": "このホストではすでにスキャンが実行中でした",
+      "alreadyRunningSince": "このホストではすでにスキャンが実行中でした ({{when}} に開始)"
     },
     "severity": {
       "critical": "重大",
@@ -5078,7 +5088,8 @@
       "open": "開く",
       "quarantined": "隔離済み",
       "resolved": "解決済み",
-      "restored": "復元済み"
+      "restored": "復元済み",
+      "testSignature": "スキャナーテスト"
     },
     "subtitle": "各ホスト自身の ClamAV が、ClamAV のシグネチャと SysManage ルールフィードを使って実行したスキャンです。",
     "tabs": {

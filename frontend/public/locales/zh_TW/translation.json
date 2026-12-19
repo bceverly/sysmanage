@@ -5064,7 +5064,17 @@
       "requested": "要求時間",
       "result": "結果",
       "rulesLoaded": "已載入 {{loaded}}/{{total}} 條規則",
-      "summary": "{{files}} 個檔案，{{findings}} 筆偵測結果"
+      "summary": "{{files}} 個檔案，{{findings}} 筆偵測結果",
+      "testDetected": "偵測到掃描器測試",
+      "testDetectedHelp": "發現了掃描器測試檔案 (EICAR)：這證明此掃描器運作正常。它不是惡意軟體，不計為偵測結果，也絕不會觸發警示。「已處置」分頁將其列在「掃描器測試」之下。",
+      "modeInitial": "首次完整掃描",
+      "modeIncremental": "新增和已變更的檔案",
+      "modeRecheck": "正在重新檢查未變更的檔案",
+      "progressOf": "{{done}} / {{total}} 個檔案 ({{percent}}%)",
+      "progressSoFar": "目前已掃描的檔案：{{files}}",
+      "resumedFrom": "已繼續（已掃描的檔案：{{files}}）",
+      "alreadyRunning": "此主機上已有掃描正在執行",
+      "alreadyRunningSince": "此主機上已有掃描正在執行（開始於 {{when}}）"
     },
     "severity": {
       "critical": "嚴重",
@@ -5078,7 +5088,8 @@
       "open": "開放",
       "quarantined": "已隔離",
       "resolved": "已解決",
-      "restored": "已還原"
+      "restored": "已還原",
+      "testSignature": "掃描器測試"
     },
     "subtitle": "由各主機本身的 ClamAV 執行掃描，使用 ClamAV 病毒碼與 SysManage 規則來源。",
     "tabs": {

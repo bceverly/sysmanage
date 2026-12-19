@@ -5064,7 +5064,17 @@
       "requested": "Aangevraagd",
       "result": "Resultaat",
       "rulesLoaded": "{{loaded}} van {{total}} regels geladen",
-      "summary": "{{files}} bestanden, {{findings}} bevindingen"
+      "summary": "{{files}} bestanden, {{findings}} bevindingen",
+      "testDetected": "Scannertest gedetecteerd",
+      "testDetectedHelp": "Er is een testbestand voor de scanner (EICAR) gevonden: het bewijs dat deze scanner werkt. Het is geen malware, telt niet als bevinding en geeft nooit een waarschuwing. Het tabblad Beslist toont het onder Scannertest.",
+      "modeInitial": "Eerste volledige scan",
+      "modeIncremental": "Nieuwe en gewijzigde bestanden",
+      "modeRecheck": "Ongewijzigde bestanden worden opnieuw gecontroleerd",
+      "progressOf": "{{done}} van {{total}} bestanden ({{percent}}%)",
+      "progressSoFar": "Tot nu toe gescande bestanden: {{files}}",
+      "resumedFrom": "Hervat (al gescande bestanden: {{files}})",
+      "alreadyRunning": "Er liep al een scan op deze host",
+      "alreadyRunningSince": "Er liep al een scan op deze host (gestart {{when}})"
     },
     "severity": {
       "critical": "Kritiek",
@@ -5078,7 +5088,8 @@
       "open": "Openstaand",
       "quarantined": "In quarantaine",
       "resolved": "Opgelost",
-      "restored": "Hersteld"
+      "restored": "Hersteld",
+      "testSignature": "Scannertest"
     },
     "subtitle": "Scans uitgevoerd door de eigen ClamAV van elke host, met de signatures van ClamAV en de SysManage-regelfeed.",
     "tabs": {

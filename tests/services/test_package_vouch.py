@@ -6,6 +6,7 @@
 28.3, Bryan's decision 2026-12-18): read from the publisher, newest release
 only, never from the agent; refused rather than sent unsigned."""
 
+import contextlib
 import hashlib
 import json
 from types import SimpleNamespace
@@ -142,6 +143,108 @@ def test_answers_are_cached():
 def test_only_https_is_fetched():
     with pytest.raises(ValueError):
         vouch._get("http://repo.example/x", 10)  # pylint: disable=protected-access
+
+
+@pytest.mark.parametrize("asset", [
+    "sysmanage-agent-3.15.0.40-windows-x64.msi",
+    "sysmanage-agent-3.15.0.40-macos.pkg",
+    "sysmanage-agent-3.15.0.40.pkg",
+    "sysmanage-agent-3.15.0.40-freebsd14-aarch64.pkg",
+    "sysmanage-agent-3.15.0.40-netbsd11.tgz",
+    "sysmanage-agent-3.15.0.40-alpine320-x86_64.apk",
+    "8.0/sysmanage-agent-3.15.0.40p0.tgz",
+    "8.0/arm64/sysmanage-agent-3.15.0.40p0.tgz",
+])  # fmt: skip
+def test_a_published_asset_name_is_rebuilt_from_the_servers_own_values(asset):
+    assert vouch.agent_asset(asset, "3.15.0.40") == asset
+
+
+@pytest.mark.parametrize("asset,status", [
+    ("sysmanage-agent-3.15.0.40-evil.pkg", 422),
+    ("sysmanage-agent-3.15.0.40-freebsd14.zip", 422),
+    ("sysmanage-agent-3.15.0.40x1.pkg", 422),
+    ("9.9.9/sysmanage-agent-3.15.0.40p0.tgz", 422),
+    ("8.0/sparc/sysmanage-agent-3.15.0.40p0.tgz", 422),
+    ("8.0/arm64/x/sysmanage-agent-3.15.0.40p0.tgz", 422),
+    ("sysmanage-agent-3.15.0.39-freebsd14.pkg", 404),
+])  # fmt: skip
+def test_an_asset_name_outside_the_published_layout_is_refused(asset, status):
+    with pytest.raises(vouch.VouchRefused) as refused:
+        vouch.agent_asset(asset, "3.15.0.40")
+    assert refused.value.status == status
+
+
+def test_an_unknown_channel_is_refused_before_any_fetch():
+    publisher = Publisher()
+    with pytest.raises(vouch.VouchRefused) as refused:
+        vouch.hashes("agent", ["sysmanage-agent-1.pkg"], "solaris", get=publisher)
+    assert refused.value.code == "bad_channel" and not publisher.asked
+
+
+class _Stream:
+    """``httpx.stream`` over fixed answers: ``{url: (status, location, body)}``."""
+
+    def __init__(self, answers):
+        self.answers = answers
+        self.asked = []
+
+    def __call__(self, _method, url, **kwargs):
+        assert kwargs["follow_redirects"] is False
+        self.asked.append(url)
+        status, location, body = self.answers[url]
+        headers = {"location": location} if location else {}
+        request = httpx.Request("GET", url)
+        return contextlib.nullcontext(
+            httpx.Response(status, headers=headers, content=body, request=request)
+        )
+
+
+def test_a_redirect_to_a_publisher_host_is_followed():
+    start = f"{REL}/download/v{V}/SHA256SUMS"
+    asset = "https://release-assets.githubusercontent.com/x/SHA256SUMS"
+    stream = _Stream({start: (302, asset, b""), asset: (200, None, b"sums")})
+    with patch.object(vouch.httpx, "stream", stream):
+        assert vouch._get(start, 100) == (
+            asset,
+            b"sums",
+        )  # pylint: disable=protected-access
+    assert stream.asked == [start, asset]
+
+
+@pytest.mark.parametrize("location", [
+    "https://evil.example/SHA256SUMS",
+    "http://github.com/x",
+    "https://github.com.evil.example/x",
+])  # fmt: skip
+def test_a_redirect_off_the_publisher_hosts_is_refused(location):
+    start = f"{REL}/latest"
+    stream = _Stream({start: (302, location, b"")})
+    with patch.object(vouch.httpx, "stream", stream):
+        with pytest.raises(ValueError):
+            vouch._get(start, 100)  # pylint: disable=protected-access
+    assert stream.asked == [start]
+
+
+def test_endless_redirects_are_refused():
+    start = f"{REPO}/freebsd/latest.txt"
+    stream = _Stream({start: (302, start, b"")})
+    with patch.object(vouch.httpx, "stream", stream):
+        with pytest.raises(ValueError):
+            vouch._get(start, 100)  # pylint: disable=protected-access
+    assert len(stream.asked) == vouch.MAX_REDIRECTS + 1
+
+
+def test_a_body_over_the_limit_is_refused():
+    start = f"{REPO}/freebsd/latest.txt"
+    stream = _Stream({start: (200, None, b"x" * 101)})
+    with patch.object(vouch.httpx, "stream", stream):
+        with pytest.raises(ValueError):
+            vouch._get(start, 100)  # pylint: disable=protected-access
+
+
+def test_a_host_off_the_list_is_never_fetched():
+    with pytest.raises(ValueError):
+        vouch._get("https://evil.example/x", 10)  # pylint: disable=protected-access
 
 
 def test_the_parser_takes_only_plain_names():

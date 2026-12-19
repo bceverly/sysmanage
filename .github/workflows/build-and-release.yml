@@ -4463,10 +4463,9 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          # The test tools at the versions requirements.txt asks for (pure
-          # Python, from PyPI); everything else only from the wheel folder.
-          grep -E '^(pytest|pytest-asyncio|pytest-xdist)([<>=~;[:space:]]|$)' requirements.txt > "$RUNNER_TEMP/test-tools.txt"
-          cp "$RUNNER_TEMP/test-tools.txt" s390x-test-tools.txt
+          # The test tools come from PyPI by exact version and SHA-256
+          # (.github/s390x-test-tools.txt); everything else only from this
+          # release's wheel folder.
           docker run --rm --platform linux/s390x -e TESTS -v "$PWD:/w" -w /w "$TEST_IMAGE" bash -euc '
             echo "machine: $(uname -m)"
             export DEBIAN_FRONTEND=noninteractive
@@ -4491,8 +4490,11 @@ jobs:
             python3 -c "import sys; assert sys.byteorder == \"big\", sys.byteorder; print(\"byte order:\", sys.byteorder)"
             echo "== venv and wheels"
             python3 -m venv /tmp/v
-            /tmp/v/bin/pip install -q --no-index --find-links s390x-wheels -r requirements-prod.txt
-            /tmp/v/bin/pip install -q -r s390x-test-tools.txt
+            # requirements-prod.txt resolved against the wheel folder only
+            # (no index), then exactly those wheel files installed.
+            /tmp/v/bin/pip download -q --no-index --only-binary :all: --find-links s390x-wheels -r requirements-prod.txt -d /tmp/selected
+            /tmp/v/bin/pip install --no-deps /tmp/selected/*.whl
+            /tmp/v/bin/pip install --require-hashes --only-binary :all: -q -r .github/s390x-test-tools.txt
             echo "== pytest"
             /tmp/v/bin/python -m pytest $TESTS -q -p no:cacheprovider -n 4
           ' 2>&1 | tee "$RUNNER_TEMP/s390x.log"

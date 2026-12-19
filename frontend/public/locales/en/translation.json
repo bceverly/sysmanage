@@ -5064,7 +5064,17 @@
       "requested": "Requested",
       "result": "Result",
       "rulesLoaded": "{{loaded}} of {{total}} rules loaded",
-      "summary": "{{files}} files, {{findings}} findings"
+      "summary": "{{files}} files, {{findings}} findings",
+      "testDetected": "Scanner test detected",
+      "testDetectedHelp": "A scanner test file (EICAR) was found: proof that this scanner works. It is not malware, is not counted as a finding and never raises an alert. The Decided tab lists it under Scanner test.",
+      "modeInitial": "First full scan",
+      "modeIncremental": "New and changed files",
+      "modeRecheck": "Re-checking unchanged files",
+      "progressOf": "{{done}} of {{total}} files ({{percent}}%)",
+      "progressSoFar": "Files scanned so far: {{files}}",
+      "resumedFrom": "Resumed (files already scanned: {{files}})",
+      "alreadyRunning": "A scan was already running on this host",
+      "alreadyRunningSince": "A scan was already running on this host (started {{when}})"
     },
     "severity": {
       "critical": "Critical",
@@ -5078,7 +5088,8 @@
       "open": "Open",
       "quarantined": "Quarantined",
       "resolved": "Resolved",
-      "restored": "Restored"
+      "restored": "Restored",
+      "testSignature": "Scanner test"
     },
     "subtitle": "Scans run by each host's own ClamAV, with ClamAV's signatures and the SysManage rule feed.",
     "tabs": {

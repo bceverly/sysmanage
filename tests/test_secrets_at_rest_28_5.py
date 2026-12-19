@@ -7,10 +7,13 @@ sends are encrypted at rest, secrets rows hold a reference instead of the
 server's OpenBAO token, the q157 migration converts existing rows, and the
 Ubuntu Pro key never goes back to a client."""
 
+# pylint: disable=redefined-outer-name
+
 import importlib.util
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
 import sqlalchemy as sa
 
 from backend.persistence import models
@@ -104,8 +107,20 @@ def test_an_overlong_ubuntu_pro_key_is_refused():
         UbuntuProSettingsUpdate(master_key="C" + "x" * 200)
 
 
-def _migration_db():
+@pytest.fixture
+def migration_engine():
+    """The tables the migration touches, in memory; disposed after the test
+    (an undisposed engine's connection is closed by the garbage collector
+    inside some later test, which then fails on the ResourceWarning)."""
     engine = sa.create_engine("sqlite://")
+    try:
+        _fill(engine)
+        yield engine
+    finally:
+        engine.dispose()
+
+
+def _fill(engine):
     with engine.begin() as conn:
         conn.execute(
             sa.text(
@@ -141,14 +156,15 @@ def _migration_db():
             sa.text("INSERT INTO ubuntu_pro_settings VALUES ('u', :key)"),
             {"key": PRO_KEY},
         )
-    return engine
 
 
-def test_the_migration_converts_existing_rows():
+def test_the_migration_converts_existing_rows(
+    migration_engine,
+):
     migration = _load(
         "q157secretsatrest", "alembic/versions/q157secretsatrest_secrets_at_rest.py"
     )
-    engine = _migration_db()
+    engine = migration_engine
     for _ in range(2):  # idempotent
         with engine.begin() as conn, patch.object(
             migration, "_security_config", return_value=SECURITY
@@ -176,11 +192,13 @@ def test_the_migration_converts_existing_rows():
     assert at_rest.decrypt(key, SECURITY) == PRO_KEY and PRO_KEY not in key
 
 
-def test_without_a_key_the_migration_leaves_credentials_readable(capsys):
+def test_without_a_key_the_migration_leaves_credentials_readable(
+    capsys, migration_engine
+):
     migration = _load(
         "q157secretsatrest_b", "alembic/versions/q157secretsatrest_secrets_at_rest.py"
     )
-    engine = _migration_db()
+    engine = migration_engine
     with engine.begin() as conn, patch.object(
         migration, "_security_config", return_value={}
     ):

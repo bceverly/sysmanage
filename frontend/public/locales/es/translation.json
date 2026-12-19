@@ -5064,7 +5064,17 @@
       "requested": "Solicitado",
       "result": "Resultado",
       "rulesLoaded": "{{loaded}} de {{total}} reglas cargadas",
-      "summary": "{{files}} archivos, {{findings}} hallazgos"
+      "summary": "{{files}} archivos, {{findings}} hallazgos",
+      "testDetected": "Prueba del escáner detectada",
+      "testDetectedHelp": "Se encontró un archivo de prueba del escáner (EICAR): prueba de que este escáner funciona. No es malware, no cuenta como hallazgo y nunca genera una alerta. La pestaña Decididos lo muestra en Prueba del escáner.",
+      "modeInitial": "Primer escaneo completo",
+      "modeIncremental": "Archivos nuevos y modificados",
+      "modeRecheck": "Volviendo a comprobar los archivos sin cambios",
+      "progressOf": "{{done}} de {{total}} archivos ({{percent}} %)",
+      "progressSoFar": "Archivos escaneados hasta ahora: {{files}}",
+      "resumedFrom": "Reanudado (archivos ya escaneados: {{files}})",
+      "alreadyRunning": "Ya había un escaneo en curso en este host",
+      "alreadyRunningSince": "Ya había un escaneo en curso en este host (iniciado el {{when}})"
     },
     "severity": {
       "critical": "Crítico",
@@ -5078,7 +5088,8 @@
       "open": "Abierto",
       "quarantined": "En cuarentena",
       "resolved": "Resuelto",
-      "restored": "Restaurado"
+      "restored": "Restaurado",
+      "testSignature": "Prueba del escáner"
     },
     "subtitle": "Escaneos ejecutados por el propio ClamAV de cada host, con las firmas de ClamAV y la fuente de reglas de SysManage.",
     "tabs": {

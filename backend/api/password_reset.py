@@ -71,7 +71,7 @@ def generate_reset_token() -> str:
 def create_password_reset_token(user_id: str, session) -> str:
     """Create a password reset token for a user and return its plaintext.
 
-    Only the token's SHA-256 is stored (ROADMAP 28.5): the plaintext goes in
+    Only the token's keyed digest is stored (ROADMAP 28.5): the plaintext goes in
     the email and nowhere else.  A user has one live reset link at a time:
     asking again ends the earlier ones."""
     token = generate_reset_token()
@@ -101,7 +101,7 @@ def get_valid_reset_token(token: str, session) -> Optional[models.PasswordResetT
     reset_token = (
         session.query(models.PasswordResetToken)
         .filter(
-            models.PasswordResetToken.token == link_tokens.digest(token),
+            models.PasswordResetToken.token.in_(link_tokens.lookup_forms(token)),
             models.PasswordResetToken.used_at.is_(None),
             models.PasswordResetToken.expires_at
             > datetime.now(timezone.utc).replace(tzinfo=None),

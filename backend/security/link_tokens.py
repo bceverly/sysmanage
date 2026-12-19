@@ -8,9 +8,12 @@ The token in an emailed link is a credential: whoever holds it sets the
 account's password.  Before 28.5 it was a UUID stored in clear, so anyone who
 could read the database (a backup, a read-only SQL injection) could take over
 any account with a reset outstanding.  Now the link carries 256 random bits
-and the database keeps only their SHA-256 (the same reasoning as API keys: a
-random secret with full entropy needs no slow hash, and a fast one can be
-looked up by index).
+and the database keeps only a keyed digest of them: PBKDF2-HMAC-SHA256 with a
+key derived from the server's JWT secret (``v2$<hex>``), deterministic so it
+can be looked up by index.  A copy of the database alone cannot even test a
+guess.  Rows written by 3.16.1.14 hold the plain SHA-256 (64 hex); they are
+still accepted until they expire (``LEGACY_ACCEPTED_UNTIL``), and a new link
+is always written in the keyed form.
 
 Links carry the token in the URL's fragment (``#token=``), which browsers
 never send to a server, so it does not land in a web server's access log;
@@ -20,13 +23,35 @@ in-process sliding window per client address and per account.
 """
 
 import hashlib
+import hmac
 import secrets
 import threading
 import time
 from collections import deque
-from typing import Deque, Dict, Tuple
+from typing import Deque, Dict, List, Optional, Tuple
 
 _HEX = frozenset("0123456789abcdef")
+PREFIX = "v2$"
+# The token has 256 random bits, so the work factor adds nothing against a
+# guess; it is there because a link token is password-grade data.
+ITERATIONS = 100_000
+# The longest-lived link is an invitation (7 days): every plain SHA-256 row
+# (written by 3.16.1.14 only) has expired by this date.  Remove
+# legacy_digest() and lookup_forms()'s second form after it.
+LEGACY_ACCEPTED_UNTIL = "2027-01-31"
+
+
+def _secret() -> str:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.auth import auth_handler  # noqa: PLC0415
+
+    return str(auth_handler.JWT_SECRET or "")
+
+
+def _key(secret: Optional[str] = None) -> bytes:
+    """The digest key: derived from the JWT secret, never stored."""
+    material = (secret if secret is not None else _secret()).encode("utf-8")
+    return hmac.new(material, b"sysmanage link token v2", hashlib.sha256).digest()
 
 
 def new_token() -> Tuple[str, str]:
@@ -35,13 +60,29 @@ def new_token() -> Tuple[str, str]:
     return plaintext, digest(plaintext)
 
 
-def digest(token: str) -> str:
-    """The stored form of a link token (SHA-256 hex)."""
+def digest(token: str, secret: Optional[str] = None) -> str:
+    """The stored form of a link token: ``v2$`` and its keyed PBKDF2 hex."""
+    derived = hashlib.pbkdf2_hmac(
+        "sha256", str(token or "").encode("utf-8"), _key(secret), ITERATIONS
+    )
+    return PREFIX + derived.hex()
+
+
+def legacy_digest(token: str) -> str:
+    """The plain SHA-256 that 3.16.1.14 stored (see LEGACY_ACCEPTED_UNTIL)."""
     return hashlib.sha256(str(token or "").encode("utf-8")).hexdigest()
 
 
+def lookup_forms(token: str) -> List[str]:
+    """Every stored value that matches ``token``: the keyed digest, then the
+    legacy SHA-256 of a link written before it."""
+    return [digest(token), legacy_digest(token)]
+
+
 def is_digest(value: str) -> bool:
-    """Whether a stored value is already a digest (used by the migration)."""
+    """Whether a stored value is a digest (keyed, or the legacy SHA-256)."""
+    if isinstance(value, str) and value.startswith(PREFIX):
+        value = value[len(PREFIX) :]
     return isinstance(value, str) and len(value) == 64 and set(value.lower()) <= _HEX
 
 

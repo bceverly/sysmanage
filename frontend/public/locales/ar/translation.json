@@ -5064,7 +5064,17 @@
       "requested": "وقت الطلب",
       "result": "النتيجة",
       "rulesLoaded": "تم تحميل {{loaded}} من أصل {{total}} قاعدة",
-      "summary": "الملفات: {{files}}، النتائج: {{findings}}"
+      "summary": "الملفات: {{files}}، النتائج: {{findings}}",
+      "testDetected": "تم اكتشاف اختبار الماسح",
+      "testDetectedHelp": "تم العثور على ملف اختبار للماسح (EICAR): دليل على أن هذا الماسح يعمل. إنه ليس برمجية خبيثة، ولا يُحتسب ضمن النتائج، ولا يطلق أي تنبيه أبدًا. تعرضه علامة التبويب \"تم البت فيها\" تحت \"اختبار الماسح\".",
+      "modeInitial": "أول فحص كامل",
+      "modeIncremental": "الملفات الجديدة والمعدلة",
+      "modeRecheck": "إعادة فحص الملفات غير المعدلة",
+      "progressOf": "{{done}} من {{total}} ملف ({{percent}}%)",
+      "progressSoFar": "الملفات التي تم فحصها حتى الآن: {{files}}",
+      "resumedFrom": "تم الاستئناف (الملفات التي سبق فحصها: {{files}})",
+      "alreadyRunning": "كان هناك فحص قيد التشغيل بالفعل على هذا المضيف",
+      "alreadyRunningSince": "كان هناك فحص قيد التشغيل بالفعل على هذا المضيف (بدأ في {{when}})"
     },
     "severity": {
       "critical": "حرج",
@@ -5078,7 +5088,8 @@
       "open": "مفتوح",
       "quarantined": "في الحجر الصحي",
       "resolved": "تمت المعالجة",
-      "restored": "مستعاد"
+      "restored": "مستعاد",
+      "testSignature": "اختبار الماسح"
     },
     "subtitle": "عمليات فحص يجريها ClamAV الخاص بكل مضيف، باستخدام تواقيع ClamAV ومصدر قواعد SysManage.",
     "tabs": {
@@ -7900,7 +7911,7 @@
   },
   "commandPolicy": {
     "class": {
-      "inventory": "جمع معلومات المضيف",
+      "inventory": "الجرد",
       "updates": "تحديثات البرامج",
       "system": "تغييرات النظام",
       "security": "فحوصات الأمان",

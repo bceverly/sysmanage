@@ -164,9 +164,13 @@ def test_root_only_when_asked_or_refused(helper, tmp_path, capsys):
 
 
 class _FakeVault(vault_service.VaultService):
-    def __init__(self, answers):  # pylint: disable=super-init-not-called
-        self.vault_config = {"enabled": True}
-        self.token = "t"
+    def __init__(self, answers):
+        with patch.object(
+            vault_service.config,
+            "get_vault_config",
+            return_value={"enabled": True, "token": "t"},
+        ):
+            super().__init__()
         self.answers = answers
         self.calls = []
 

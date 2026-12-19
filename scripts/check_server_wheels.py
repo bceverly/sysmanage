@@ -12,13 +12,13 @@ Python on each of the two processors, without installing anything; a
 requirement with no wheel fails it, named.
 
 It needs network access to PyPI.  Downloads go to a temporary directory on
-disk (RUNNER_TEMP in CI, else ~/.cache), never /tmp, and are removed after.
+disk (under ~/.cache, in CI too), never /tmp, and are removed after.  No
+part of pip's command line comes from the environment.
 
     python3 scripts/check_server_wheels.py [--requirements FILE]
 """
 
 import argparse
-import os
 import re
 import shutil
 import subprocess
@@ -67,8 +67,7 @@ def _download(requirements, python, processor, dest):
         *_platform_args(processor),
         *requirements,
     ]
-    # argv list, no shell; RUNNER_TEMP only picks the download folder.
-    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args
+    # argv list, no shell, nothing in it from the environment.
     return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
 
@@ -98,7 +97,7 @@ def main(argv=None):
         "--requirements", type=Path, default=ROOT / "requirements-prod.txt"
     )
     args = parser.parse_args(argv)
-    base = Path(os.environ.get("RUNNER_TEMP") or Path.home() / ".cache")
+    base = Path.home() / ".cache"
     base.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="server-wheels-", dir=base))
     failed = []

@@ -33,6 +33,8 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
+from urllib.parse import urljoin, urlsplit
+
 import httpx
 
 RESTATE_RELEASES = "https://github.com/bceverly/restate/releases"
@@ -44,11 +46,22 @@ COMMAND_TYPE = "package_hashes"
 CACHE_SECONDS = 300
 SUMS_LIMIT = 1 << 20
 SMALL_LIMIT = 4096
+MAX_REDIRECTS = 5
+# The only hosts a fetch (or a redirect) may reach: restate's releases on
+# GitHub, the asset host GitHub hands release downloads to, and the agent
+# repository.
+PUBLISHER_HOSTS = frozenset(
+    {
+        "github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "repo.sysmanage.org",
+    }
+)
 
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _VERSION = re.compile(r"[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
 _TAG = re.compile(r"v?[0-9][0-9A-Za-z.+~_-]{0,63}\Z")
-_CHANNEL = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}\Z")
 # A restate release file: what the helper accepts as a name (no path).
 _RESTATE_NAME = re.compile(r"restate[A-Za-z0-9._+~-]{1,200}\Z")
 # An agent asset under its channel: an optional release and processor folder
@@ -56,6 +69,38 @@ _RESTATE_NAME = re.compile(r"restate[A-Za-z0-9._+~-]{1,200}\Z")
 _AGENT_ASSET = re.compile(
     r"(?:[0-9]{1,2}\.[0-9]{1,2}/)?(?:[a-z0-9_]{1,16}/)?sysmanage-agent-[A-Za-z0-9._+~-]{1,150}\Z"
 )
+
+# Every part of an agent repository URL is one of the server's own values:
+# the channel and each word of an asset name are looked up in these tables
+# (which hold the published layout), the version is the repository's own
+# latest.txt.  Nothing a host sends is put into a URL.
+AGENT_CHANNELS = ("alpine", "freebsd", "mac", "netbsd", "openbsd", "windows")
+_AGENT_PREFIX = "sysmanage-agent-"
+_EXTENSIONS = (".apk", ".exe", ".msi", ".pkg", ".tgz")
+_ARCHES = (
+    "aarch64", "amd64", "arm64", "armhf", "armv7", "loongarch64", "powerpc64",
+    "powerpc64le", "ppc64le", "riscv64", "s390x", "x64", "x86", "x86_64",
+)  # fmt: skip
+
+
+def _table(values) -> Dict[str, str]:
+    return {value: value for value in values}
+
+
+_CHANNEL_TABLE = _table(AGENT_CHANNELS)
+_EXTENSION_TABLE = _table(_EXTENSIONS)
+_ARCH_TABLE = _table(_ARCHES)
+# OpenBSD's release folder (8.0/).
+_RELEASE_TABLE = _table(f"{a}.{b}" for a in range(100) for b in range(100))
+# OpenBSD's package revision after the version (...3.15.0.40p0.tgz).
+_REVISION_TABLE = _table(f"p{n}" for n in range(100))
+# The words after the version: system + release (freebsd14, alpine320) or
+# processor.
+_WORD_TABLE = _table(
+    ["windows", "macos", *_ARCHES]
+    + [f"{system}{n}" for system in ("alpine", "freebsd", "netbsd", "openbsd")
+       for n in range(1000)]
+)  # fmt: skip
 
 _cache: Dict[str, Tuple[float, Any]] = {}
 _cache_lock = threading.Lock()
@@ -71,21 +116,41 @@ class VouchRefused(Exception):
         self.code = code
 
 
+def _allowed_hop(url: str) -> str:
+    """``url`` when it is https on a publisher host, else ``ValueError``."""
+    parts = urlsplit(url)
+    if parts.scheme != "https" or parts.hostname not in PUBLISHER_HOSTS:
+        raise ValueError(f"not an https publisher URL: {url}")
+    return url
+
+
 def _get(url: str, limit: int) -> Tuple[str, bytes]:
-    """``(final URL, body)`` of an https GET, at most ``limit`` bytes."""
-    if not url.startswith("https://"):
-        raise ValueError(f"not https: {url}")
+    """``(final URL, body)`` of an https GET, at most ``limit`` bytes.
+
+    Redirects are followed by hand, and only to https on a publisher host
+    (GitHub hands a release download to its asset host): never to a host
+    someone else names."""
+    url = _allowed_hop(url)
+    for _hop in range(MAX_REDIRECTS + 1):
+        with httpx.stream(
+            "GET", url, headers={"User-Agent": "sysmanage-server"}, timeout=30,
+            follow_redirects=False,
+        ) as response:  # fmt: skip
+            if response.is_redirect:
+                url = _allowed_hop(urljoin(url, response.headers["location"]))
+                continue
+            response.raise_for_status()
+            return url, _read_capped(response, url, limit)
+    raise ValueError(f"{url}: too many redirects")
+
+
+def _read_capped(response: httpx.Response, url: str, limit: int) -> bytes:
     data = bytearray()
-    with httpx.stream(
-        "GET", url, headers={"User-Agent": "sysmanage-server"}, timeout=30,
-        follow_redirects=True,
-    ) as response:  # fmt: skip
-        response.raise_for_status()
-        for chunk in response.iter_bytes():
-            data += chunk
-            if len(data) > limit:
-                raise ValueError(f"{url}: larger than {limit} bytes")
-        return str(response.url), bytes(data)
+    for chunk in response.iter_bytes():
+        data += chunk
+        if len(data) > limit:
+            raise ValueError(f"{url}: larger than {limit} bytes")
+    return bytes(data)
 
 
 def _cached(key: str, load: Callable[[], Any]) -> Any:
@@ -129,11 +194,55 @@ def restate_latest(get=_get) -> Tuple[str, Dict[str, str]]:
     return _cached("restate", load)
 
 
+def _looked_up(table: Dict[str, str], value: str) -> str:
+    """The table's own copy of ``value``; ``VouchRefused`` when absent."""
+    found = table.get(value)
+    if found is None:
+        raise VouchRefused(422, "bad_names")
+    return found
+
+
+def _asset_folder(folders: List[str]) -> str:
+    """``8.0/`` or ``8.0/arm64/`` (OpenBSD), each part from a table."""
+    if not folders:
+        return ""
+    parts = [_looked_up(_RELEASE_TABLE, folders[0])]
+    parts += [_looked_up(_ARCH_TABLE, folder) for folder in folders[1:]]
+    return "/".join(parts) + "/"
+
+
+def _asset_tail(tail: str) -> str:
+    """What follows the version (``p0.tgz``, ``-freebsd14-aarch64.pkg``),
+    rebuilt from the tables."""
+    extension = next((e for e in _EXTENSIONS if tail.endswith(e)), None)
+    if extension is None:
+        raise VouchRefused(422, "bad_names")
+    revision, *words = tail[: -len(extension)].split("-")
+    rebuilt = _looked_up(_REVISION_TABLE, revision) if revision else ""
+    for word in words:
+        rebuilt += "-" + _looked_up(_WORD_TABLE, word)
+    return rebuilt + _looked_up(_EXTENSION_TABLE, extension)
+
+
+def agent_asset(asset: str, current: str) -> str:
+    """``asset`` rebuilt from the server's own values: its folders and words
+    from the tables, its version ``current`` (the repository's latest.txt).
+    An asset of another version is not in the latest release."""
+    *folders, name = asset.split("/")
+    if len(folders) > 2:
+        raise VouchRefused(422, "bad_names")
+    prefix = _AGENT_PREFIX + current
+    if not name.startswith(prefix):
+        raise VouchRefused(404, "not_in_latest_release")
+    return _asset_folder(folders) + prefix + _asset_tail(name[len(prefix) :])
+
+
 def agent_latest(
     channel: str, assets: Sequence[str], get=_get
 ) -> Tuple[str, Dict[str, str]]:
     """``(version, {file name: sha256})`` of the agent channel's latest
     release, for ``assets`` (keyed by the file's own name)."""
+    channel = _looked_up(_CHANNEL_TABLE, channel)
 
     def version():
         _url, text = get(f"{AGENT_REPOSITORY}/{channel}/latest.txt", 64)
@@ -144,7 +253,7 @@ def agent_latest(
 
     current = _cached(f"agent:{channel}", version)
     sums = {}
-    for asset in assets:
+    for asset in [agent_asset(asset, current) for asset in assets]:
 
         def digest(asset=asset):
             url = f"{AGENT_REPOSITORY}/{channel}/packages/{current}/{asset}.sha256"
@@ -166,7 +275,7 @@ def _checked(kind: str, names: Sequence[str], channel: Optional[str]) -> List[st
         if channel is not None or not all(_RESTATE_NAME.fullmatch(n) for n in names):
             raise VouchRefused(422, "bad_names")
     elif kind == KIND_AGENT:
-        if not channel or not _CHANNEL.fullmatch(channel):
+        if channel not in _CHANNEL_TABLE:
             raise VouchRefused(422, "bad_channel")
         if not all(_AGENT_ASSET.fullmatch(n) and ".." not in n for n in names):
             raise VouchRefused(422, "bad_names")

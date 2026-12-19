@@ -1685,6 +1685,7 @@ ar	38c7c3e05d3b0f2f	model
 ar	38c9d4d68ed6bcc9	model
 ar	38d8775c459b371d	model
 ar	38dc83f931a0636b	model
+ar	38e49c14e2a7b07f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	38e633c4a6a924ec	model
 ar	38eb6da05d384cf0	model
 ar	38f575f9d9455db3	model (verified in sysmanage-agent)
@@ -1855,6 +1856,7 @@ ar	3eb8f850b4cad6f1	model
 ar	3ebb21f1f43b7f00	model
 ar	3ec01004bd71ea80	model
 ar	3ec0f43299e0e96d	model
+ar	3ed5144507f067c4	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ar	3edcde2923dcd032	model (verified in sysmanage-docs)
 ar	3ef38003ee6f8fc6	model
 ar	3ef74656de6b6b90	model
@@ -2327,6 +2329,7 @@ ar	4f9b9575b34537c1	model
 ar	4fa3f9df23bb7b6a	model
 ar	4fa798821ce83f12	model
 ar	4fb2cf7d728ae90a	model
+ar	4fb8d8ff3d3a47fe	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	4fc01226d61ac025	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	4fc432aeca1350d6	model
 ar	4fca04e00bca23ea	model
@@ -2600,6 +2603,7 @@ ar	5914cfe82721b9b2	model
 ar	591ee5887cd46426	model
 ar	592735ace881ac73	model
 ar	592eb1d4ded86c2b	model
+ar	59327f63a4dd0819	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	5935bcb4a9a2392c	model
 ar	59376f532882a9d5	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ar	59380d811efdcfb8	model
@@ -3035,6 +3039,7 @@ ar	67fb7303b875f126	model
 ar	67ff88306fadfd45	model
 ar	680656378479d23d	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ar	68067ceabb3163e8	model
+ar	6810a16365a62a2a	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ar	681453c1fd230a11	model
 ar	681ddbe5257b1f67	model
 ar	68275abbb40a10a1	model
@@ -3841,6 +3846,7 @@ ar	83a8ac780f7dc9a8	model
 ar	83b4c58dbb74e5e1	model
 ar	83b675b985b61779	model
 ar	83be6f5b8a794fa5	model
+ar	83c7c8aef15a040c	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	83d06247ad79d767	model
 ar	83d90b079b29338e	model
 ar	83dc8e87b0658bc8	model
@@ -4307,6 +4313,7 @@ ar	92ea661f26886f32	model
 ar	93017551283e2d5d	human Hand-translated (kernel and package cleanup, 27.8)
 ar	9303f2093d211de1	model
 ar	9306b9b03a5b3cc4	model
+ar	9316642611f7ab51	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	93309d98da0408e4	model
 ar	9332de1a8ba72e11	model
 ar	9334ddb6d717d3ca	model
@@ -4857,6 +4864,7 @@ ar	a5b3f3722a3202b2	model
 ar	a5b65422333559cb	model
 ar	a5bddd03198c25fa	model
 ar	a5c9793fe8f6ce62	model
+ar	a5cb931fc6129c17	human hand-translated command class label: 'Inventory' = الجرد (written by Claude, not model-verified)
 ar	a5cee9e3a3fe3b6a	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ar	a5d05db620aacab2	model
 ar	a5d29d901c7e6db0	model
@@ -4998,6 +5006,7 @@ ar	aadd0ebe57c706ab	model
 ar	aadf5c0915d8b157	model
 ar	aaf6d9d44b071862	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ar	ab0ce57d60187793	model
+ar	ab0df751b66f18d8	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	ab1698514231293d	model
 ar	ab2707f8ed3886dd	model
 ar	ab2f71bb9c9ee465	model
@@ -5753,6 +5762,7 @@ ar	c44334cdb6513724	model
 ar	c457f7d6293da1d3	model
 ar	c4587934899bc29e	model
 ar	c45acc574c1837c9	model
+ar	c471213659d23984	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	c473386c80dca8f4	model
 ar	c4a63b74d8ff344f	model
 ar	c4abe60b65200f48	model
@@ -6968,6 +6978,7 @@ ar	ed8696ed9cc32530	human hand-translation 2026-12-15 (fixed server error messag
 ar	ed87795503ce534e	model
 ar	ed99d7974b60e2fa	model
 ar	ed9f19b72077b1b8	model
+ar	edb191580c91553e	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ar	edb19723333fe9c3	model (verified in sysmanage-docs)
 ar	edb4076dd424a7a5	model
 ar	edb8c8432f484aa9	model
@@ -7297,6 +7308,7 @@ ar	f8772de9ae3ec610	model
 ar	f8828ab0ef6797d5	model
 ar	f88e5bf6538efb14	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ar	f8a3a6251c29f8b7	model
+ar	f8a71b711969a5dd	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ar	f8ae89f243b2aaa4	model
 ar	f8b07488cade7e00	model
 ar	f8b343ea91a1ded9	model
@@ -7784,6 +7796,7 @@ de	081b92d8fb68bfeb	model
 de	081de72816d519f8	model
 de	082b36a5e4ad011e	model
 de	082e49ba4fa1d027	model
+de	083374176417870c	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	0843e07a3ca730f6	model
 de	084ced0f5178ece7	model
 de	0859930b00a5b8f0	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -7857,6 +7870,7 @@ de	0b35d2835d1dc0ce	model
 de	0b4fb98f1173fa6f	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	0b5896565dcd01d3	model
 de	0b58a8692c8fcef6	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
+de	0b5b98e1d10be679	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	0b5f140452533156	model
 de	0b6b02c41eeb6f37	model
 de	0b6b237b7394b542	model
@@ -8051,6 +8065,7 @@ de	12881ccbe0e98b64	model
 de	128b5b1221ed6f13	model
 de	1291857859568294	model
 de	1299060559a5a17e	model
+de	12998692db347ac7	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	129dde2f08d9823b	model
 de	12a3a6f2e66aa747	model
 de	12a96cc9dc79c806	model
@@ -9962,6 +9977,7 @@ de	5609ccd7588b7269	human hand translation for backups of hosts that are gone, r
 de	561b88e68f3207cb	model
 de	561f5f13d42525c8	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 de	5621ebe77463fb9d	human Hand-translated (clone to a virtual machine), reviewed
+de	5636f00c7a9c47ab	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	564215f7e201598e	model
 de	5644ab9fad23ddf3	model
 de	564b0621fef7c36e	model
@@ -10341,6 +10357,7 @@ de	630517194a010b55	model
 de	6307c3a2ef17eb30	model
 de	630edd6fada5f22c	model
 de	63297f5b99fae6d5	model
+de	632c9894ea74dad2	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	6332fc8ec50bda81	model
 de	6338aebd6d97e97a	model
 de	635257fe2dbf0fc7	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -11674,6 +11691,7 @@ de	90aba7fc4517ae46	model
 de	90b412f3cde51f34	model
 de	90c55b1128ef4a12	model
 de	90d82e51b07359e1	model
+de	90db66f15e9b7dce	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	90de08d93fd2d08b	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 de	90dfebaf2334e771	model
 de	90e2a2114b6a934c	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -11972,6 +11990,7 @@ de	9b0168a4f3702ef8	model
 de	9b1dcbc50624cd7b	model
 de	9b2a8be489dcb99e	model
 de	9b2ce9bd2905c409	model
+de	9b2d498b7641b9a1	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	9b2dcbfecda8cff7	model
 de	9b3b870adf16f466	model
 de	9b4960bd6f2b4e8a	model
@@ -13073,6 +13092,7 @@ de	c069b3448ef7a510	model
 de	c06add93efd03138	model
 de	c06e922f2c634b64	model
 de	c07064a2ba966d6a	model
+de	c072daeb07dce2eb	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 de	c072f1033e578565	model
 de	c07b6ebed0bdbd7d	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 de	c08d5da96d0bf70a	model
@@ -13894,6 +13914,7 @@ de	dd59ede073aed34c	model
 de	dd5ea080dd0942a2	model
 de	dd69e59e0b8ce810	model
 de	dd7351101336b110	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+de	dd7a8fe68e92c968	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 de	dd7d367929a0d421	model
 de	dd80c272c7527fc6	model
 de	dd8283de9fb6d312	model
@@ -14421,6 +14442,7 @@ de	f00c8c8b52375450	model
 de	f0192c67160e0bb6	model
 de	f0195d34540f7d53	model
 de	f01b4c8ab69a8016	model
+de	f01c690968ecb8d2	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 de	f01f8c5c7bb8ab1a	human hand translation (MFA emailed one-time code fallback on the login page), reviewed for meaning; terms match the existing login.mfa* strings
 de	f03330357ffa1d0f	model
 de	f03c3f9336d83105	model
@@ -14604,6 +14626,7 @@ de	f632d59af10ada9c	model
 de	f635b071a566a39a	model
 de	f647b53476139868	model
 de	f64daf9cee9d21ff	model
+de	f650e87e01e5478a	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 de	f65180454d68de87	model
 de	f65c759b701e314c	model
 de	f6609999fbfb1015	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -17120,6 +17143,7 @@ es	4ece869229d4fb90	model
 es	4ed03977f3e6f6f2	model
 es	4edfaf41df9fff7c	model
 es	4ee4d9c2f95c7b9a	model
+es	4ee8df880a9686ef	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	4eec0dd242a6bd9d	model
 es	4f013eb5342235a2	model
 es	4f036c804a9cbf4c	model
@@ -17730,6 +17754,7 @@ es	6344fdbc0acb2e8b	model
 es	6346894ae1a0a220	model
 es	634ab256a780e09d	model
 es	6353240aaab29aa3	model
+es	636867fcbabd49e1	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	636c2ee9d5eac77f	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 es	636ca9a5de9e4881	model
 es	636d674f9f1ebf87	model
@@ -18370,6 +18395,7 @@ es	7859e0ffd90dcc4b	model
 es	785b830f24f2b1ef	model
 es	786b73014a20ed99	model
 es	7874390896a11531	model
+es	78773e82d69bec14	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	787a687c1aab3943	model
 es	787fcec5f36573c2	model
 es	788798d6488ea1de	model
@@ -18717,6 +18743,7 @@ es	8456ef8371723acb	model
 es	84674e3414a53005	model
 es	8477fc99edddf30d	model
 es	84834739813f82ce	model
+es	84912f30ad564326	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 es	84915386699d0230	model
 es	849bb784ff7f5df2	model
 es	84aacb552764a805	model
@@ -18895,6 +18922,7 @@ es	8ab5ecd242f84c10	model
 es	8ab7ea0be69cc9c6	model
 es	8ab946d118f59aba	model
 es	8acc662cb3425e1e	model
+es	8ae11ae7be99b46c	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	8ae428b1807aa398	model
 es	8af94923fad09db1	model
 es	8afb31988b58bede	model
@@ -19225,6 +19253,7 @@ es	95dc9c9e7681e9d5	model
 es	95dec136d902a086	model
 es	95e0de3a5cce937e	model
 es	95ea7ce813f28007	model
+es	95f9f2a657719424	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	95fb0f974646dcd9	model
 es	96075233b233aaca	model
 es	960eec95ca9b2cbe	model
@@ -19432,6 +19461,7 @@ es	9d23b686ac070fa7	model
 es	9d266a07e8b473de	model
 es	9d3230e269f794c3	human hand-translated by Claude, reviewed against the English (2026-11-13)
 es	9d35bd29cbb8f61a	model
+es	9d571c24b2031621	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	9d6067d71416b8ef	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 es	9d638ecb61506478	model
 es	9d68bcdc5cdd7637	model
@@ -20084,6 +20114,7 @@ es	b3f1bf65436262cb	model
 es	b3f8e5e8e7298b0c	model
 es	b4053a48b957ced7	model
 es	b40968857e5468a1	model
+es	b40f1ab171f0e5d4	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 es	b41122fd0fae207f	model
 es	b415b5deb104f3f7	model
 es	b418444eda4e553f	model
@@ -20601,6 +20632,7 @@ es	c6359e1948cf746a	model
 es	c636d6ab616bfc23	model
 es	c63714fe900495dc	model
 es	c637fe132793e4ce	model
+es	c64d4c9a614d9e27	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 es	c65be7df5bd5a3d0	model
 es	c663989ea43d135b	model
 es	c66dfa5de531736a	model
@@ -20990,6 +21022,7 @@ es	d432c0744f68d46e	model
 es	d4357f44301ed720	model
 es	d43cc6b4edc9f677	model
 es	d450b7f7645f94f8	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+es	d45dffab8b3c0cd9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	d46e5d0999f83002	model
 es	d47ab37c4d7d4d01	model
 es	d48093432a9d9c15	model
@@ -22119,6 +22152,7 @@ es	f9f7db08e014dbf0	model
 es	fa00924c9fbf3d1d	model
 es	fa10cd664a82bcfe	model
 es	fa11f86036a386e8	model
+es	fa27f1c53d4554a1	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 es	fa2d3b340a9f3e70	model
 es	fa3e091726000210	model
 es	fa49a34b4b275c36	model
@@ -23149,6 +23183,7 @@ fr	1d13806f88337ef8	model
 fr	1d293e840ce1f7d7	model
 fr	1d2e038c0c62c82b	model
 fr	1d54348321c47a03	model
+fr	1d5435d0b94f47bf	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	1d5d72978a7e6037	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 fr	1d661684a6521816	model
 fr	1d72b06b4d3904c8	model
@@ -23274,6 +23309,7 @@ fr	21d9e2ad327516fb	model
 fr	21e63bad5a6ed2e2	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 fr	21e6bb450e6d708d	model (verified in sysmanage-docs)
 fr	21e6cceefdc46c33	model
+fr	21e7c5c2eaa3e2fa	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 fr	21e7e69d5717328f	model
 fr	21ef33383ec35d9c	model
 fr	221584363264a73f	model
@@ -23942,6 +23978,7 @@ fr	37dba78b84f3653d	model
 fr	37dcdc454fd055b0	model
 fr	37edc988dc3e2eba	model
 fr	37f5d70c7aaf93db	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+fr	37f815db1ce78583	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	37f87cd2d5d69ff0	model
 fr	37fa8baccb8c4df8	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 fr	37ffd7205162bccb	model
@@ -24318,6 +24355,7 @@ fr	44ac6c4c6b15540e	model
 fr	44ad4201b1968869	model
 fr	44b525d52a1f9ff7	model
 fr	44b79e144b9e2160	model
+fr	44c4e55b353c1db7	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 fr	44c845d098b2e3e6	model
 fr	44d9f342acaea2c3	model
 fr	44e30475cab22752	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -24855,6 +24893,7 @@ fr	570e004e98534262	model
 fr	5717a1315f5646b3	model
 fr	57289bac03a17f11	model
 fr	5735bf6f611912d8	model
+fr	573638c98d9531f6	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 fr	5741481f88a1f471	model
 fr	5743dc41459efff2	model
 fr	5746bcd8f02ca186	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
@@ -25232,6 +25271,7 @@ fr	6348dcb1400d0e1b	model
 fr	634bec86603b19b3	model
 fr	63516ddf76e47866	model
 fr	6360bf207ce525af	model
+fr	636d6e0dbcaaff78	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	6378de34fa6b6acc	model
 fr	637a0717eb5af9df	model
 fr	637b856507769578	model
@@ -26520,6 +26560,7 @@ fr	90ea5ca00baca8bb	model
 fr	9109657d5418fa29	model
 fr	9112f0d526347783	model
 fr	913116319dd38cb2	human hand translation
+fr	913494759472e1d3	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	91363237f0e8060b	model
 fr	9138cfa0a245e900	model
 fr	914843624474037d	model
@@ -28890,6 +28931,7 @@ fr	e4708756855e8086	model
 fr	e4750e4aac90cb4c	model
 fr	e482602ec9029360	model
 fr	e4862bc75073a657	model
+fr	e48889bade0d2d5f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	e48ad8ec5b5ca329	model
 fr	e48daf11cba7678f	model
 fr	e495af1a789f1255	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -29074,6 +29116,7 @@ fr	ea87e02c4a8469e5	model
 fr	ea9079282a620a16	model
 fr	ea984ed993ad799d	model
 fr	eaa7881e9a297ba5	model
+fr	eaa7ea3d2d610224	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	eaa8c078d4a669c1	model
 fr	eaae4cb5997991a0	model
 fr	eac5405ed3d7901e	model
@@ -29274,6 +29317,7 @@ fr	f0e5a40a1ccd1cb8	model
 fr	f0ee6e1c7aab9273	model
 fr	f0fe634cc3c2b728	model
 fr	f0fea6c38415acc1	model
+fr	f101780a09293b41	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	f104fb3a83a7b5a0	model
 fr	f10d147dcf7a461a	model
 fr	f10e65e9d9a24706	model
@@ -29434,6 +29478,7 @@ fr	f6dbf64f053c1ab9	model
 fr	f6dcc3f031af9022	model
 fr	f6e00c47e10fb7f0	model
 fr	f6f7199d2639f20f	model
+fr	f710268f564c3f3f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 fr	f72434599b7ba859	model
 fr	f737bc510df7c5bc	model
 fr	f73f136672498bbd	model
@@ -31016,6 +31061,7 @@ hi	2db26d3c895e836b	model
 hi	2dccbfed10e14d2a	model
 hi	2dd77108b249af13	model
 hi	2de2f36161118544	model
+hi	2de44428a8f5215f	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 hi	2de7b696050f2c68	model
 hi	2deb0d99d8d481dc	model
 hi	2df0ad2466a6d685	model
@@ -32305,6 +32351,7 @@ hi	5a4a4ea0bd4ef980	model
 hi	5a560ed597127545	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 hi	5a5b46df31da171c	model
 hi	5a5b5d6998d4b185	human Hand-translated (clone to a virtual machine), reviewed
+hi	5a5f67a4836d132d	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	5a6259772c7bad05	model
 hi	5a62c9f9229145e0	model
 hi	5a641140f32364cb	model
@@ -32412,6 +32459,7 @@ hi	5dd604e19d861b8b	model
 hi	5dd6322c2614fb20	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	5dd7fa39cecfad39	model
 hi	5ddaf2fecb7b85df	model
+hi	5de413d57af6f301	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	5deb0c7fb416e577	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	5df1c156135de8ea	model
 hi	5df2f4e3b919480c	model
@@ -32963,6 +33011,7 @@ hi	6fd21f836fb37692	model
 hi	6fe5d73c1db0d47c	model
 hi	6ffd1ee7673fb355	model
 hi	7001a2d0ecee4bb5	model
+hi	700d44bfab6b43e5	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 hi	7015e678254fb554	model
 hi	702eabc2c00d2a2d	model
 hi	7033d469688883eb	model
@@ -33072,6 +33121,7 @@ hi	73fbe166e818b8de	model
 hi	740374edb380de01	model
 hi	740f49c54b665d39	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 hi	7410086bf0a7f0e9	model
+hi	742dfe251fff74cf	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	74332bb6dd647d97	model
 hi	7439f02aa171456e	model
 hi	74452821f0c160cd	model
@@ -33106,6 +33156,7 @@ hi	75273162b8c981b9	model
 hi	75274cbaedc8a47a	model
 hi	752ce9c9657b82c0	model
 hi	7533ad9b370889ab	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
+hi	753f5008b0bef36b	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 hi	75431c9b3cf5d455	model
 hi	7550c4e6e2bf1fe1	model
 hi	7555e805b510e476	model
@@ -34422,6 +34473,7 @@ hi	a268ae4385a57fb2	model
 hi	a269cf031197d976	model
 hi	a2721455e6c9e6b4	model
 hi	a274c7c98da594b8	model
+hi	a27aed93383af598	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	a27f56a7f549e00a	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	a28931c90fecbe25	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 hi	a2a2ace6c12bb51c	model
@@ -34680,6 +34732,7 @@ hi	aae0b79e050f398d	model
 hi	aae7114ad00ed924	model
 hi	aaf0841a6ca37e42	model
 hi	aafda6554101dbd6	human hand-reviewed: 'restore drill' is a rehearsal/test restore; the translation says exactly that (the model reads 'drill' as a tool)
+hi	ab0d18f5c95799fc	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	ab0d875853ec0778	model
 hi	ab183c5b135bc7de	model
 hi	ab18e66564c6a23a	model
@@ -35636,6 +35689,7 @@ hi	cd40fd7c3e548c64	model
 hi	cd4c3bb6e5e8ccfe	model
 hi	cd573ef4445a5b9d	model
 hi	cd5dc74b02f24753	model
+hi	cd653a38ad7539d4	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	cd7a3455a55e9e37	model
 hi	cd7d2b658ff4e351	model
 hi	cd95f0f2210bca89	model
@@ -35939,6 +35993,7 @@ hi	d6c1fd3cec0de610	model
 hi	d6caa6e79af32535	model
 hi	d6ccc277e5346fe8	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 hi	d6d06990c6c53c6c	model
+hi	d6d3a6a606c559b7	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	d6e77da8013d30f3	model
 hi	d6eb96babff5247a	model
 hi	d6f57dde0803ba5b	human Hand-translated (new vulnerability feed descriptions, 28.16), reviewed for meaning
@@ -36896,6 +36951,7 @@ hi	f74f4ce400511dd4	model
 hi	f74ffce03fb605c2	model
 hi	f7582a2da23a4f9f	model
 hi	f75bd3a937f182cb	model
+hi	f76874a70500ecbb	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 hi	f76b47ccc535e58d	model
 hi	f76e2a609f1f8733	model
 hi	f76fa237d2df4e09	model
@@ -37754,10 +37810,12 @@ it	13960b69a9a0ea86	model
 it	139ea9b2089b8324	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 it	13b84db01ee462db	model
 it	13b8f591250f71aa	model
+it	13c0156fc1f1f05f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	13d26eb72e6da152	model
 it	13d67fe943ab081d	model
 it	13e91743fc9198b3	model
 it	13f6013c8293f839	model
+it	1404bab3629b5a65	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	140c494168e5da0e	model
 it	141fe7d4c81a44d3	model
 it	1423df666e16ed6e	model
@@ -38374,6 +38432,7 @@ it	28a1617b952f71ca	model
 it	28a5d2951ab11aca	model
 it	28a7eaf4f3bb29f4	model
 it	28aac3c1c43115cf	model
+it	28c9d7a90f95b0ef	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	28d1354a1cec7c6d	model
 it	28da8e33aede1048	model
 it	28db5037dc47f285	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
@@ -39858,6 +39917,7 @@ it	5c38bde0b2e680df	model
 it	5c4e5a8c8f42da83	model
 it	5c51847c1803e6b7	model
 it	5c5b3f71141115c5	model
+it	5c72ce1bd9d83e90	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	5c73016b5290bfb2	model
 it	5c73741ea1e1fbce	model
 it	5c787a5db8c9edd6	model
@@ -39954,6 +40014,7 @@ it	5f793e9468adfdb3	model
 it	5f8b80aa1b1a32c3	model
 it	5f97e1e1bc937663	model
 it	5f9f5a9b52ff246a	model
+it	5fa13df6573f31e0	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	5fb2cc1f9b4bd6b7	model
 it	5fb34768fb99db12	model
 it	5fbf685bb4362976	model
@@ -40680,6 +40741,7 @@ it	797806388f5bf8f5	model
 it	798f024262db40b2	model
 it	79952fe20572ceec	model
 it	79995a34328adf32	model
+it	799d9f3b59162a1e	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 it	799ebe8017854dfb	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	79a0538546f4afbc	model
 it	79a343c59177c7a3	model
@@ -40806,6 +40868,7 @@ it	7d93b635d8739101	human Hand-corrected machine translation of the cloud copy s
 it	7d93bc1433aba701	model
 it	7d952e6dde5b88e5	model
 it	7d98e3b294999d6f	model
+it	7da2b984b4f86de9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	7da310ac0ffca0bf	model
 it	7db527a78a942e5f	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 it	7db5f7485937eb07	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -41497,6 +41560,7 @@ it	951e3b4a8c6199cb	model
 it	9523f49bc1540861	model
 it	9536323dd7bbc8a6	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 it	953ea4d3e2395521	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+it	953eb163129b3417	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 it	95449f78d2054193	model
 it	954cb509b57b6ab0	model
 it	954e15ff4d8ad287	model
@@ -42748,6 +42812,7 @@ it	be7482ceaad764a1	human hand-translated by Claude for the Restart SysManage no
 it	be82a10f71968e14	model
 it	be84a0fd083b54dc	model
 it	be89efd30b67ec1a	model
+it	bea83b6e0b820f02	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	beafa31a673a20b0	model
 it	beb23a654779671c	model
 it	beb719c4d7e99d2b	model
@@ -44127,6 +44192,7 @@ it	efe22d4bce22dccd	model
 it	efe3b9e515ff7a9a	model
 it	efe4730ca09fdfb3	model
 it	efef1737994a8879	model
+it	eff5292ec2cb6301	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 it	effb3ba386c41820	model
 it	f00091e9dd403bd7	model
 it	f00c30534ac9aafa	model
@@ -44424,6 +44490,7 @@ it	fa0aab6d99ca6db1	model
 it	fa1537166d1a004d	model
 it	fa1e38190f1f2477	model
 it	fa28eea50bb6babb	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
+it	fa4d472eb030a1c4	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 it	fa530142ce86ff31	model
 it	fa610265e5e0572e	model
 it	fa64447dae81bac3	model
@@ -45124,6 +45191,7 @@ ja	12196e4934b279f9	model
 ja	1224c90f0964dc89	model
 ja	12294decea4091e8	model
 ja	1241cb2225f5794c	model
+ja	1242aac6ace64f91	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ja	12465fa4c209d59b	model
 ja	1251e8d360f18e0d	model
 ja	1262f2582508b7bb	model
@@ -46784,6 +46852,7 @@ ja	4c3b33d58e5f87f5	model
 ja	4c4f4e6d521e4b84	model
 ja	4c517bfc299a91d8	model
 ja	4c53a3874df63cc1	model
+ja	4c5c3e5cec9f2ca2	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	4c5fc34a02f94a26	model
 ja	4c61ba8f7bb7a2d5	model
 ja	4c6b1b3bac61cb0b	model
@@ -47189,6 +47258,7 @@ ja	5b483746c39703ee	model
 ja	5b49fe9a4219718c	model
 ja	5b50f7663d8c97e0	model
 ja	5b6504738d091772	model
+ja	5b705df1ed9dd7b1	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ja	5b7c108f9d529413	model
 ja	5b8828eb8dc72407	model
 ja	5b9333e547d948ed	model
@@ -47320,6 +47390,7 @@ ja	6047717c007d7db8	model
 ja	604f4a1edabe6cec	model
 ja	6052f8ff23b45e54	model
 ja	605f8f44b2de824c	model
+ja	6073082a2dfb7eaf	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ja	607e4afa68d9f773	model
 ja	6083ea621dec784d	model
 ja	6088f78891e20d2d	model
@@ -48609,6 +48680,7 @@ ja	8c5285a97d0d08b0	model
 ja	8c536d43b9c44b16	model
 ja	8c6429efaf28dc60	model
 ja	8c801d67eddfd1f9	model
+ja	8c86b943b88a19b5	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	8c86f77c0a0b2951	model
 ja	8c8bd806b453fd48	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	8c94d6036fdab92c	model
@@ -48651,6 +48723,7 @@ ja	8dc15f1c4cb1c76f	model
 ja	8dd2d5246fc93806	model
 ja	8dd5ed06fa23b075	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ja	8dd69d9f4ea071b6	model
+ja	8de2360e0152b4d4	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	8df01a098d91558e	model
 ja	8df14e02a35efd06	model
 ja	8df9af08df3a3edb	model
@@ -48972,6 +49045,7 @@ ja	981d05f4ad7c6044	model
 ja	9826591bafacc644	human Hand-translated (clone to a virtual machine), reviewed
 ja	982f1f6f2e4c46d2	model
 ja	9834495ac16e5077	model
+ja	9837a385127e9088	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	983a53a44fed0bf7	model
 ja	984def67fe1dc2f0	model
 ja	9862ea2793e28030	model
@@ -49264,6 +49338,7 @@ ja	a255185e6ccee575	model
 ja	a25ce243d803625a	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	a269477b7aaa0301	model
 ja	a26afa084b3168ba	model
+ja	a26cb7634aa486ee	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	a272635f3b5e9393	model
 ja	a276bc3114917e7f	model
 ja	a2891672aa3bb975	model
@@ -49323,6 +49398,7 @@ ja	a45909fb4e2fbdef	model
 ja	a45c492e9f045ce0	model
 ja	a467ac7a1e4dea4c	model
 ja	a47b69dc0d54af89	model
+ja	a47f30b628b3bc1e	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	a492a90f9b4145fc	model
 ja	a4a21dbf421fb147	model
 ja	a4aafb664089241d	model
@@ -50064,6 +50140,7 @@ ja	bdaf752442b6b655	model
 ja	bdafb2634edc303b	model
 ja	bdb379ffac6a11bb	model
 ja	bdb604563cc29cd9	model
+ja	bdb6aaa0bda90cd2	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	bdb7a18ff27926be	model
 ja	bdbbea631155c32d	model
 ja	bdc9890931258db6	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -51313,6 +51390,7 @@ ja	e7a483423fd91d44	model
 ja	e7c01970086473e8	model
 ja	e7c8e7af665a8136	model
 ja	e7cb7956957124a0	model
+ja	e7cf5b66d1cd2084	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ja	e7db82bac5aa81c5	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	e7eccc41572c21e8	model
 ja	e7fa3d64377b07a3	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -52275,6 +52353,7 @@ ko	08ba8c90fc812003	model
 ko	08bdb4446b26b2a0	model
 ko	08d8683f909dc3f4	model
 ko	08ddc11944b653f1	model
+ko	08e437d5bbcd364c	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ko	08e755e55a3e783e	model
 ko	08ee9217bf4eb9ee	model
 ko	090a4705bdcbd8c9	model
@@ -52791,6 +52870,7 @@ ko	19ee014734b88e4e	model
 ko	19f2c422a172b37a	model
 ko	1a0c2303670b40bb	model
 ko	1a113c935e2240a0	model
+ko	1a141222881ab601	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	1a29090305122c4b	model
 ko	1a322f589f5d9d83	model
 ko	1a389655d1705b16	model
@@ -53089,6 +53169,7 @@ ko	24469def44e60023	model
 ko	244af2cd40c44a1c	model
 ko	244c5ec7cdf21bbe	model
 ko	245d461c8d736262	human (verified in sysmanage-professional-plus)
+ko	2470d3bed102f784	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	24867fb642bfae9f	model
 ko	248c3bcebe436a43	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ko	24923eed1e8d08e1	model
@@ -53791,6 +53872,7 @@ ko	3cfcc71095e0cb7d	model
 ko	3cff8a0c06470444	model
 ko	3d03ec729fc5fa74	model
 ko	3d0b76101e1b73d8	model
+ko	3d114522a9330139	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	3d1519c47ac11ec5	model
 ko	3d30416ef7de09bc	model
 ko	3d34259b45e714fe	model
@@ -53956,6 +54038,7 @@ ko	420713f2845c6003	model
 ko	420989d5c94a0842	model
 ko	420a5603a052a358	model
 ko	422fcfe82530f5c0	model
+ko	423644701b4d0159	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ko	4239d6e2e54ad50e	model
 ko	423eaec1236cb964	model
 ko	42416c2d66048d7c	model
@@ -53982,6 +54065,7 @@ ko	432f64d6c783cfb8	model
 ko	432f9f6a0ccf146b	model
 ko	43329d03fa8ebd95	model
 ko	4337f36f83723706	model
+ko	433b6f3b210a69a3	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	43581ef525a2f697	model
 ko	435b0dd6c60a7109	model
 ko	435cbd221461cdb2	model
@@ -56402,6 +56486,7 @@ ko	96d7c7a394816f1f	model
 ko	96e53303bae77acd	model
 ko	96ebc45dd76a19d9	model
 ko	96ed4f6f1959392b	model
+ko	96f4b9b4d4bc3e82	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	96f9408f7e4c78c6	model
 ko	96ff1f623a6e94ad	model
 ko	9707650252475336	model
@@ -56537,6 +56622,7 @@ ko	9bc636b59c00dad5	model
 ko	9bcd72d0c653f3a6	model
 ko	9bd215bf636eecee	model
 ko	9bd7f2b96a8d340f	model
+ko	9bd83796a4663510	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ko	9bd941c4e1aa1231	model
 ko	9bf04e4b19b23a97	model
 ko	9bf26ebb374c855d	model
@@ -56747,6 +56833,7 @@ ko	a3ad4f444a5071d4	human hand-translation 2026-12-15 (fixed server error messag
 ko	a3b8e3ee611d902e	model
 ko	a3bd49d8e2955344	model
 ko	a3c485f5c51cdc7c	model
+ko	a3cbb004a42c88ec	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	a3d73b890042199a	model
 ko	a3dc95aeb908d407	model
 ko	a3ef43a17923bddc	model
@@ -58185,6 +58272,7 @@ ko	d4f76290628b39f8	model
 ko	d4fbd8752f1389f8	model
 ko	d50034e85dea5e7d	model
 ko	d515c588d4602ba6	model
+ko	d51a7529004300e1	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	d52199ab1520f499	model
 ko	d5226527767e7cf3	model
 ko	d526a56029a31b54	model
@@ -58280,6 +58368,7 @@ ko	d88c62b2b8a4566d	human hand translation
 ko	d88cc6da03f58b42	model
 ko	d88d8f06b263aed3	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 ko	d8956d7aa8f48ad4	model
+ko	d896574181ef5f5c	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	d89ac03db807b6ae	model
 ko	d89ebd2813858361	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ko	d8a7b8c62eb1170b	model
@@ -59552,6 +59641,7 @@ nl	042b57469722772d	model
 nl	04311bece1270232	model
 nl	043f10e60fd5b13e	model
 nl	0440dcdf120fb09a	model
+nl	04461b2311e78188	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 nl	044ed16e1a80049e	model
 nl	045f9f351320045e	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 nl	047d8c82bd44d60e	model
@@ -59792,6 +59882,7 @@ nl	0d150642b9d4975e	model
 nl	0d1c17c31f8bc009	model
 nl	0d1c3abc3e49117e	model
 nl	0d1eb82360dbcdc4	model
+nl	0d23b34543d11865	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 nl	0d2b4c17f28b884a	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
 nl	0d3effa9d5010a9f	model
 nl	0d4e28543e7558ff	model
@@ -60135,6 +60226,7 @@ nl	19335f9b4cf04017	model
 nl	194985d9015f7449	model
 nl	195b58d43272a57b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 nl	1961663fe04e67ae	model
+nl	196a28e9e635afa8	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	197a3236ed819a01	model
 nl	197b868ace476bbe	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 nl	19878ee6b9d777ba	model
@@ -60315,6 +60407,7 @@ nl	1f46df0273dbbdbd	model
 nl	1f4700b0ab4d4e8f	model
 nl	1f6751051b157e6e	model
 nl	1f77f0f8a8afa756	model
+nl	1f90ee0ed9e9ddc9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	1f95635c6b5fe3aa	model
 nl	1fbae7f573bf87bf	model
 nl	1fd2664ac029715c	model
@@ -60661,6 +60754,7 @@ nl	2be2601652339384	model
 nl	2be688bce50872a1	model
 nl	2be97b102acb4c51	model
 nl	2c138b9c83a23623	model
+nl	2c2f8c5084cf5c28	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	2c37e0d43863f6d1	model
 nl	2c38fdcab0645e25	model
 nl	2c3acd890e712409	model
@@ -62233,6 +62327,7 @@ nl	62f66f4781dbf60f	model
 nl	62fd378a2b9c4844	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 nl	6306195a18ce7e8d	model
 nl	631030bc5cef2d3d	model
+nl	631f8b1ed00b4884	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	631fdeba202d02e7	model (verified in sysmanage-professional-plus)
 nl	633033dbfcbbc459	model
 nl	63369df3c4c23ce8	model
@@ -62509,6 +62604,7 @@ nl	6d0c535cef61f933	human hand-translated 2026-12-15 (fixed server error message
 nl	6d2211bd68704a97	model
 nl	6d286c7b0659b9bb	model
 nl	6d3a8e9643be22da	model
+nl	6d41eeb3466d5a85	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	6d43eae225d8cb10	model
 nl	6d4a332e0ac89d20	model
 nl	6d4e58d600c3366a	model
@@ -63115,6 +63211,7 @@ nl	8185a80ae786c87e	model
 nl	819094370f86b096	model
 nl	81919ed60abd1b25	model
 nl	81b24d8820a0ee8b	model
+nl	81b541ae64efa2a4	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 nl	81c71d3a887a5f27	model
 nl	81d5f1bbb37a4ed7	model
 nl	81d6531b9389038d	model
@@ -63719,6 +63816,7 @@ nl	971e05c9c101158f	model
 nl	9720b58132d08cad	model
 nl	97279e43fce39889	model
 nl	972d0a7727697375	model
+nl	972dcf4682b70f81	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	972dd05f333558a8	model
 nl	973be20244e42476	model
 nl	9741b90d393c1cef	model
@@ -64264,6 +64362,7 @@ nl	a92c2064bcbbb691	model
 nl	a930a4c47c4eda1f	model
 nl	a93cc9c4cbba5601	model
 nl	a93cebbd6ea691d4	model
+nl	a9444068a039e211	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	a94e22ecb32eb95d	model
 nl	a94f5dc9d9e0a012	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 nl	a950365213704eec	model
@@ -65180,6 +65279,7 @@ nl	c851686c32be3137	model
 nl	c851f20014b90c78	model
 nl	c857abea76bd0e08	human hand-translated for child host sizing (28.32)
 nl	c8582c27b582a8d8	model
+nl	c86218cfaaa55865	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 nl	c862b4e75661be65	model
 nl	c8658abcc83e8867	model
 nl	c866ebb14bbf810f	model
@@ -67187,6 +67287,7 @@ pt	0e48f9e0dc43d52c	model
 pt	0e716d38846eb735	model
 pt	0e7a0115810afa52	model
 pt	0e7f68853400a31a	model
+pt	0e8e0816b725827a	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	0e974ed29fb15d38	model
 pt	0e98800e735c493d	model
 pt	0e9c2bf642084c96	model
@@ -67363,6 +67464,7 @@ pt	14c3d9b0e1c4ea77	model
 pt	14cd508be123077b	model
 pt	14d30b1f4543c608	model
 pt	14df064e362c271f	model
+pt	14e2b0e1bc0621fe	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 pt	14f87ca12bdb4892	model
 pt	14f998b805e55d41	model
 pt	14fe586f1b0243f5	model
@@ -67802,6 +67904,7 @@ pt	241026dec156c8bb	model
 pt	241a2f6d1685d352	model
 pt	241b23a91de42f5b	model
 pt	2420a19ef2f159f7	model
+pt	242182dfbb212c4b	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 pt	2424690d73311fb4	model
 pt	2427bc3793f8754e	model
 pt	242b3bd4334d4fa3	model
@@ -68096,6 +68199,7 @@ pt	2ee9da473beeed58	model
 pt	2f09952cff729eec	model
 pt	2f09b65b06dc8001	model
 pt	2f0d0a3f2f67a714	model
+pt	2f13c1b3d753beb7	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 pt	2f21035d7a6e28d0	model
 pt	2f28869ddaf51a8b	model
 pt	2f36f102f778e2b3	model
@@ -69429,6 +69533,7 @@ pt	5ed21725f53f318d	model
 pt	5f03189a382129b3	model
 pt	5f12b607bfd6b43c	model
 pt	5f1a9c5b48019783	model
+pt	5f2469d77ed1e967	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	5f2f43d7d720d91b	model
 pt	5f38f2f81701619d	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 pt	5f4c86d6e699f4d1	model
@@ -69630,6 +69735,7 @@ pt	654285e51ebc23e5	model
 pt	6545c9f1a8d5cfa6	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 pt	654eb2d86ff53b50	model
 pt	654fc17890268972	model
+pt	65643cf4acfe734e	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	656cc58c40ad8f42	model
 pt	65726396f946b934	model
 pt	6589dfef5c5c70ee	model
@@ -71031,6 +71137,7 @@ pt	959ab65982f3e33e	model
 pt	95a97830c1860d10	model
 pt	95ab8cb40028b4e7	model
 pt	95bddba2165b7c79	model
+pt	95c06fb0c2447708	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	95da8d166514ca13	model
 pt	95e5b0fcfaf8fa18	model
 pt	95f453e3e7650c9e	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -71719,6 +71826,7 @@ pt	ac6dc7acc70423d7	model
 pt	ac6e96f970a09b31	model
 pt	ac72113cd95103db	model
 pt	ac73641f40bb170e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+pt	ac7ad7b8240edeab	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	ac81a43b511de777	model
 pt	ac8b0eb47d5f90b7	model
 pt	ac97f753259102df	model
@@ -72088,6 +72196,7 @@ pt	b900eb00fda5b2a3	human hand translation (MFA emailed one-time code fallback o
 pt	b903668f9550c3da	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	b90cc6f3eed9cbc2	model
 pt	b90cf399e33592e5	model
+pt	b922000a9d625872	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	b94afcda19f193c4	model
 pt	b94c8923a7fc1413	model (verified in sysmanage-docs)
 pt	b94cf51c35c39cc5	model
@@ -72288,6 +72397,7 @@ pt	bf642e55e5d800ed	model
 pt	bf645d7e9f4f1b65	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 pt	bf6bfcb415773e2f	model
 pt	bf89b503267d6dfa	model
+pt	bf8b3445047f929b	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	bfb3d4bf04d9c2a8	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	bfb409cf67dd7b59	model
 pt	bfd0f6cd1f5574ce	model
@@ -73190,6 +73300,7 @@ pt	df891d3351e49b6e	model
 pt	df8f240133023231	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	df9f89489b76acd9	model
 pt	dfa3e5216e59a2a4	human Hand-translated (clone to a virtual machine), reviewed
+pt	dfa56758fb32be2b	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 pt	dfb7f0ed6f9289c5	model
 pt	dfd8e84df3e24ff6	model
 pt	dfda31ded7369fc2	model
@@ -74234,6 +74345,7 @@ ru	01ce492a5a2933c0	model
 ru	01d8d18c6fc7d63a	model
 ru	01dcdc05d8ca8799	model
 ru	01de27d1714b7786	model
+ru	01decd4906fba99c	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ru	01e960bc75118c4e	model
 ru	01f543fb6829e243	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	01f7aa57022e24ca	model
@@ -75546,6 +75658,7 @@ ru	2eeb755af48fd3e2	model
 ru	2effe440b122cebf	model
 ru	2f05caa1ac67e1d8	model
 ru	2f0687f9552ea1f6	model
+ru	2f077c6ec0e60250	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	2f0cb9209efa5245	model
 ru	2f0e53b0cb7f724f	model
 ru	2f115d4bcef5d7e8	model
@@ -75905,6 +76018,7 @@ ru	3af1aad6e0a00782	human hand-translated by Claude, reviewed against the Englis
 ru	3af73c88ade582db	model
 ru	3afa35c570f3455a	model
 ru	3b01352434029e35	model
+ru	3b02c5e5a7f6d83b	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	3b0f5c4e5596f165	model
 ru	3b1d5d71b1694931	model
 ru	3b1e0e476e6ad610	model
@@ -76436,6 +76550,7 @@ ru	4da52244bc78af51	model
 ru	4dbb14dcca31d264	model
 ru	4dc62586babc890e	model
 ru	4dcea8a24fc8c052	model
+ru	4dd27de060a264a0	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ru	4ddb06cc2ee8e2cd	model
 ru	4de5d9b8856e0fff	model
 ru	4de921357cc58f0a	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -77440,8 +77555,10 @@ ru	708f51d935ca01d3	model
 ru	7098b492be70f72b	model
 ru	70a1d1c621a1e8f9	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ru	70a25644e6edbb37	model
+ru	70a31168a7961b27	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	70a8fe41fe041214	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	70ac07b7ae12f480	model
+ru	70ac4f9c67fa8b83	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	70c8ac7a9bce5307	model
 ru	70cfb58ebb422a4e	model
 ru	70d5a71eeac83c1a	human hand-translated by Claude, reviewed against the English (2026-11-13)
@@ -78310,6 +78427,7 @@ ru	8ec382a0651a456c	model
 ru	8ec4fc7743931172	model
 ru	8ecd7cd5b1179497	model
 ru	8ecf941fa30ff0ac	model
+ru	8ed7218775fe376f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	8ed89e1df0e0d72a	model
 ru	8edef85dd4e8f2e0	model
 ru	8ee018e5ebe0a3c4	model
@@ -79354,6 +79472,7 @@ ru	b1dbdbc18625575b	model
 ru	b1dd1bcce92b1d24	model
 ru	b1f225ce64af3478	model
 ru	b200c08d8e7fcc21	model
+ru	b204ff41c34c07ac	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ru	b213b24d21d1f42c	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	b230879e5052f0a9	human hand-translated 2026-12-18 (28.4 mTLS default), terminology matched to the card
 ru	b230a0063ccb9f42	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -80113,6 +80232,7 @@ ru	cc686538bea2a6b1	model
 ru	cc6c0f1abe31013c	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 ru	cc7509ae47110c00	model
 ru	cc793ec5e321f987	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
+ru	cc7a4838f701d9f9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	cc7e232a72f20d06	model
 ru	cc805718d28af1e7	model
 ru	cc86c44bbdf8c353	model
@@ -80823,6 +80943,7 @@ ru	e474087e783405be	model
 ru	e48011ca5d9376f2	model
 ru	e498c2691597575b	model
 ru	e4b5dc2099e3175f	model
+ru	e4bd24359b98cfd6	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	e4bed231f695ea72	model
 ru	e4c76347f97c4f1b	model
 ru	e4dad2fcd306a625	model
@@ -80922,6 +81043,7 @@ ru	e7413a3c8e90a672	model
 ru	e74ea997adff2488	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ru	e756a51dc3ed7fc8	model
 ru	e76e92dc9a3b5757	model
+ru	e7758dcb841ef5cb	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ru	e7766d0a6b3654b1	model
 ru	e7831e6d7f2f7209	model
 ru	e7968092b830facd	model
@@ -83799,6 +83921,7 @@ zh_CN	4882c14d7fad423d	model
 zh_CN	4897f91245e265fe	model
 zh_CN	48c51fa450c9fd9f	model
 zh_CN	48cc6cf082999261	model
+zh_CN	48d5d4cb9f9b2c78	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_CN	48d94c22012aa117	model
 zh_CN	48f7e28a19bddc9c	model
 zh_CN	4909066655396df3	model
@@ -84361,6 +84484,7 @@ zh_CN	5cf736386c5686a1	model
 zh_CN	5d08f505f773465b	model
 zh_CN	5d097601b5ba0d78	model
 zh_CN	5d0e64a7835f2f59	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
+zh_CN	5d1eb95ab7621a3f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	5d2033c22c9f3f7e	model
 zh_CN	5d2681bff05948cb	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 zh_CN	5d4929d18ce1a671	model
@@ -85229,6 +85353,7 @@ zh_CN	7c631a4dde261dcc	model
 zh_CN	7c6ca1024d4b46aa	model
 zh_CN	7c7ddb4677d23114	model
 zh_CN	7c7ea371c31dc314	model
+zh_CN	7c80c2f6bfe2f79d	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_CN	7c855d4e43a96295	model
 zh_CN	7c8e2ecab9da32fe	model
 zh_CN	7c9002f96c47e866	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
@@ -85992,6 +86117,7 @@ zh_CN	96d4f45a28e3392a	model
 zh_CN	96e3dfe874f9ad3e	model
 zh_CN	96f2aaf9a302c18c	model
 zh_CN	96fd173b2e51a51c	model
+zh_CN	970ccce0ed3ce45f	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	9713bf7354707764	model
 zh_CN	9721da0980f8d9c6	model
 zh_CN	97427b58241b7d04	model
@@ -86181,6 +86307,7 @@ zh_CN	9d5a635042aeba0c	model
 zh_CN	9d6099a8acac2344	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 zh_CN	9d63dd078a423e8e	model
 zh_CN	9d64806080c8ef77	model
+zh_CN	9d6d42a7e914afc8	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	9d7435b8b397e456	model
 zh_CN	9d75253a46d84e2e	model
 zh_CN	9d7527e02fb64896	model
@@ -86316,6 +86443,7 @@ zh_CN	a160c621aa6662a5	model
 zh_CN	a16a252fbf862728	model
 zh_CN	a175f0d09175cae7	model
 zh_CN	a178a787b5573e2a	model
+zh_CN	a18f53d06428c421	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	a192910738c33e73	model
 zh_CN	a195cfc521bf9212	model
 zh_CN	a1962dea9d173eb7	model
@@ -86677,6 +86805,7 @@ zh_CN	af167e80fca63f6e	model
 zh_CN	af261f1f40056473	model
 zh_CN	af28a41af37b1cc7	model
 zh_CN	af2ce839a8e622b3	model
+zh_CN	af2e4b47858965ef	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_CN	af34f43c3a9f111c	model
 zh_CN	af3e7c1960e79b30	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	af415704be5412fd	model
@@ -86975,6 +87104,7 @@ zh_CN	b9ef6b2ff4f2741c	model
 zh_CN	b9f7a342bee0f76d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	b9f9f6f30a681aad	model
 zh_CN	ba2d8c7569388102	model
+zh_CN	ba2fa354b1d7b180	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	ba31b19c30f7a342	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 zh_CN	ba3de6aacb68fa8e	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 zh_CN	ba419839efb9fa16	model
@@ -88633,6 +88763,7 @@ zh_CN	f193ddee2e6fd3e0	model
 zh_CN	f194e22c7d2558bd	model
 zh_CN	f1a6e2ee13cbf95e	model
 zh_CN	f1c0d54b844258be	model
+zh_CN	f1c947d2e9bc0e7d	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	f1dd35df52063880	model
 zh_CN	f1dde2e2d1a03dfb	model (verified in sysmanage-professional-plus)
 zh_CN	f1dfa94ae377cea8	model
@@ -88781,6 +88912,7 @@ zh_CN	f6a792b7a40483d1	model
 zh_CN	f6b0b12ad77e683f	model
 zh_CN	f6b13028b30aea22	model
 zh_CN	f6b5b5f62af134d6	model
+zh_CN	f6b913d78410b7bf	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	f6bc5d0998758f3a	model
 zh_CN	f6cf02d54abd784d	model
 zh_CN	f6d992ae7ef55963	model
@@ -88895,6 +89027,7 @@ zh_CN	fa21bd8334d1681c	model
 zh_CN	fa279bab262f4d27	model
 zh_CN	fa27ef92e80aceea	model
 zh_CN	fa2a217583457912	model
+zh_CN	fa2c663904687ccf	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_CN	fa361bcfc6779878	model
 zh_CN	fa47a471e343d195	model
 zh_CN	fa5208352f57739c	model
@@ -90147,6 +90280,7 @@ zh_TW	25fd9abbf8dcedd7	human hand-translated (28.16 release upgrades); placehold
 zh_TW	260f71f3ec45cd81	model
 zh_TW	261361ee11ee54a8	model
 zh_TW	2614f0a372695d0e	model
+zh_TW	2617c642ebfda04c	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	26186546ce453a51	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_TW	261d9f8aa2a24712	model
 zh_TW	2635c2b1a6f28184	model
@@ -90162,6 +90296,7 @@ zh_TW	2686de582bd9cade	model
 zh_TW	268a5e9bd008a385	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 zh_TW	26a1048515f6871f	model
 zh_TW	26a272b4b214f488	model
+zh_TW	26a665a102522661	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_TW	26c22608bf680b58	model
 zh_TW	26c22a9f43533205	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_TW	26c4b76e51f6d33e	model
@@ -90223,6 +90358,7 @@ zh_TW	28663801c8483f61	model (verified in sysmanage-agent)
 zh_TW	286d2f9dd74d1be3	model
 zh_TW	287b2abdedb2df58	model
 zh_TW	287e0f8dd669b697	model
+zh_TW	2898451a5875acf6	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	28a235961e98a6eb	model
 zh_TW	28a50d98481dea41	model
 zh_TW	28a92db846c5c0a1	model
@@ -90276,6 +90412,7 @@ zh_TW	29f14510816b7f90	model
 zh_TW	29f4c82115e227df	model
 zh_TW	29fabded498d8543	model
 zh_TW	2a0616fbe08467c1	model
+zh_TW	2a0fad08b0a4d2d7	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	2a1228a7ced1be16	model
 zh_TW	2a12f62f030fca3e	model
 zh_TW	2a1b7a8e153db912	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -90727,6 +90864,7 @@ zh_TW	3956c7d57049f82c	human hand-translated 2026-12-15 (account/test emails), r
 zh_TW	3966d7f8ccee647d	model
 zh_TW	396ad2218f3dc7aa	model
 zh_TW	3975e7e2f37ebca9	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
+zh_TW	3977183fea544bdf	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	397b8cac8a9a42c4	model
 zh_TW	397c1050b1032740	model
 zh_TW	39854565f72fa1f9	model
@@ -92070,6 +92208,7 @@ zh_TW	6692a2801dd87ebb	model
 zh_TW	6693d98565465441	model
 zh_TW	6699107be262328c	model
 zh_TW	669c9c8d7e7baea4	model
+zh_TW	669d3991a55bf5d9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	669ffa8a3ab338e3	model
 zh_TW	66a91db3cf973a1a	model
 zh_TW	66af9d7f210e8d1f	model
@@ -92474,6 +92613,7 @@ zh_TW	74b3208f59efe0a1	model
 zh_TW	74b3ab5dca70ef7b	model
 zh_TW	74b6e09848a6e9f7	model
 zh_TW	74c14c3f20601d49	model
+zh_TW	74d9a09a0016a6f4	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	74dd81857aa98771	model
 zh_TW	74e2eab26e9c11f1	model
 zh_TW	74e74bbde8d77629	model
@@ -92530,6 +92670,7 @@ zh_TW	767cc53e0afc9dac	human hand-translation 2026-12-15 (fixed server error mes
 zh_TW	7683eb37d596d090	model
 zh_TW	768e7cbe9c9601fb	model
 zh_TW	769112d9a2247c53	model
+zh_TW	769ca1bcc4d4151f	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_TW	76c3df33a6006678	model
 zh_TW	76c49de006ceaf9d	model
 zh_TW	76d3c7ec9c8decdc	model
@@ -92912,6 +93053,7 @@ zh_TW	8435fb6ddddde732	model
 zh_TW	8440c1c06ae234e3	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_TW	84468ee34cd41f4c	model
 zh_TW	846ac21aa64acd11	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+zh_TW	846e005d2d575559	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 zh_TW	84846f22fd5bc131	model
 zh_TW	84908e997607cbaf	model
 zh_TW	84922bee5dd53e9e	model
@@ -94195,6 +94337,7 @@ zh_TW	b061682cdafa1fdf	model
 zh_TW	b081dc87a75246ef	model
 zh_TW	b088cb84694bdfe1	model
 zh_TW	b0a0f05999b3076a	model
+zh_TW	b0a55127e985eac9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	b0a841c823b410cc	model
 zh_TW	b0ae99d2763887c0	model
 zh_TW	b0bde8f766e9c1a0	model
@@ -94487,6 +94630,7 @@ zh_TW	baf00a6ec6878635	model
 zh_TW	bafd8798a5d564c5	model
 zh_TW	bb0f3bd9b310857d	model
 zh_TW	bb1005573e1dfe5a	model
+zh_TW	bb10d018209d9e0e	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	bb13ec83367dd27a	model
 zh_TW	bb19f329e99c3d90	model
 zh_TW	bb1b03212f9b98de	model

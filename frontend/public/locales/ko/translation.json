@@ -5064,7 +5064,17 @@
       "requested": "요청 시각",
       "result": "결과",
       "rulesLoaded": "규칙 {{total}}개 중 {{loaded}}개 로드됨",
-      "summary": "파일 {{files}}개, 발견 사항 {{findings}}건"
+      "summary": "파일 {{files}}개, 발견 사항 {{findings}}건",
+      "testDetected": "스캐너 테스트 감지됨",
+      "testDetectedHelp": "스캐너 테스트 파일(EICAR)이 발견되었습니다. 이 스캐너가 작동한다는 증거입니다. 악성 코드가 아니며 발견 사항으로 집계되지 않고 경고도 발생하지 않습니다. 결정됨 탭의 스캐너 테스트 항목에 표시됩니다.",
+      "modeInitial": "첫 번째 전체 스캔",
+      "modeIncremental": "새 파일 및 변경된 파일",
+      "modeRecheck": "변경되지 않은 파일 다시 검사 중",
+      "progressOf": "파일 {{total}}개 중 {{done}}개 ({{percent}}%)",
+      "progressSoFar": "지금까지 스캔한 파일: {{files}}",
+      "resumedFrom": "재개됨 (이미 스캔한 파일: {{files}})",
+      "alreadyRunning": "이 호스트에서 이미 스캔이 실행 중이었습니다",
+      "alreadyRunningSince": "이 호스트에서 이미 스캔이 실행 중이었습니다 ({{when}}에 시작)"
     },
     "severity": {
       "critical": "심각",
@@ -5078,7 +5088,8 @@
       "open": "열림",
       "quarantined": "격리됨",
       "resolved": "해결됨",
-      "restored": "복원됨"
+      "restored": "복원됨",
+      "testSignature": "스캐너 테스트"
     },
     "subtitle": "각 호스트의 자체 ClamAV가 ClamAV 시그니처와 SysManage 규칙 피드로 실행한 스캔입니다.",
     "tabs": {

@@ -48,6 +48,11 @@ paths-ignore:
   # in dev/test builds, not production.
   - frontend/public/mockServiceWorker.js
   - htmlcov
+  # Test fixtures for the repository's own Semgrep rules
+  # (.semgrep/codebase.yml): each file holds the bad pattern a rule must
+  # catch (a request without certificate checks, and so on), on purpose.
+  # They are never imported or run.
+  - .semgrep/tests
   - "**/__pycache__"
   - "**/*.pyc"
 
