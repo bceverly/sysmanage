@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple did not accept the sign-in for this account. Check the password, then press Connect and enter the two-factor code.",
       "sessionExpired": "Apple wants a new sign-in for this account. Press Connect and enter the two-factor code.",
+      "notesSessionExpired": "Apple wants a new sign-in for this account. Press Connect on its Photos row and enter the two-factor code: Notes uses the same sign-in.",
       "codeRejected": "Apple did not accept the two-factor code. Press Connect to try again.",
       "noCode": "No two-factor code was entered in time. Press Connect to try again.",
       "twoStep": "This Apple ID uses Apple's older two-step verification, which is not supported. Turn on two-factor authentication for it, then press Connect.",

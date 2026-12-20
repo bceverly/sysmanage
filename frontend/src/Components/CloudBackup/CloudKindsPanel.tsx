@@ -20,7 +20,7 @@ import type { CloudAccount, CloudKind, CloudKindName, CloudOverview } from '../.
 import { formatBytes, formatCount, formatTime } from '../Backups/backupLabels';
 import CloudCodeDialog from './CloudCodeDialog';
 import CloudKindDialog from './CloudKindDialog';
-import { accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, reasonText } from './cloudBackupLabels';
+import { accountStatusColor, accountStatusLabel, kindLabel, kindSupportText, serviceReasonText } from './cloudBackupLabels';
 
 interface Props {
     kind: CloudKindName;
@@ -125,7 +125,7 @@ const KindNote: React.FC<{ kind: CloudKindName; row: CloudKind; account: CloudAc
     if (problem) {
         return (
             <Typography variant="caption" color="error" sx={{ display: 'block', maxWidth: 420 }}>
-                {reasonText(t, run?.reason ?? null, row.state_message)}
+                {serviceReasonText(t, kind, run?.reason ?? null, row.state_message)}
             </Typography>
         );
     }
@@ -243,7 +243,7 @@ const KindActions: React.FC<ActionProps> = ({ kind, row, busy, blocked, onEdit, 
                     {t('cloudBackup.account.enterCode', 'Enter code')}
                 </Button>
             )}
-            <Button size="small" variant={row.status === 'new' || row.status === 'needs_sign_in' ? 'contained' : 'text'}
+            <Button size="small" variant={row.status === 'new' || (row.status === 'needs_sign_in' && kind !== 'notes') ? 'contained' : 'text'}
                 disabled={busy || blocked} onClick={onConnect} data-testid={`cloud-kind-connect-${kind}`}>
                 {signIn}
             </Button>

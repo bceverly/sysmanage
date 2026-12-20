@@ -37,7 +37,7 @@ vi.mock("../../../Services/cloudBackup", () => ({
 }));
 
 import {
-  connectCloudKind, createCloudAccount, getCloudOverview, sendCloudCode, setCloudKind,
+  connectCloudAccount, connectCloudKind, createCloudAccount, getCloudOverview, sendCloudCode, setCloudKind,
 } from "../../../Services/cloudBackup";
 import CloudBackupSection from "../../../Components/CloudBackup/CloudBackupSection";
 
@@ -123,6 +123,24 @@ describe("CloudKindsPanel", () => {
     // Named twice: in the problems at the top and on its service's row.
     expect((await screen.findAllByText(/Advanced Data Protection on, so its notes/)).length).toBe(2);
     expect(screen.getByText("into icloud-0000abcd/notes")).toBeInTheDocument();
+  });
+
+  test("Notes needing a sign-in send Connect to the account's Photos sign-in", async () => {
+    // Notes copies the Photos sign-in; its own Check never asks Apple for a
+    // code (production, 2026-12-19).
+    vi.mocked(getCloudOverview).mockResolvedValue(withKinds({
+      notes: { ...KIND, kind: "notes", notes_source: "cloud", status: "needs_sign_in", ready: false,
+        state_message: "x", last_run: { ...RUN, kind: "notes", action: "check", status: "failed",
+          reason: "session_expired", waiting_code: false } },
+    }) as never);
+    vi.mocked(connectCloudAccount).mockResolvedValue({} as never);
+    render(<CloudBackupSection onError={vi.fn()} />);
+    expect((await screen.findAllByText(/Press Connect on its Photos row/)).length).toBe(2);
+    const connects = screen.getAllByRole("button", { name: "Connect" });
+    connects.forEach(button => fireEvent.click(button));
+    await waitFor(() => expect(connectCloudAccount).toHaveBeenCalledTimes(connects.length));
+    expect(connectCloudAccount).toHaveBeenCalledWith("a1");
+    expect(connectCloudKind).not.toHaveBeenCalled();
   });
 
   test("Notes can still be turned on when the storage host cannot read iCloud", async () => {

@@ -55,6 +55,17 @@ export const actionLabel = (t: TFunction, action: CloudRun['action']): string =>
     return labels[action] ?? action;
 };
 
+/** reasonText for one service.  Notes from iCloud has no sign-in of its own:
+ *  it copies the account's Photos sign-in, so a new one is made with the
+ *  Connect on the account's Photos row (production, 2026-12-19). */
+export const serviceReasonText = (t: TFunction, kind: string, reason: string | null, fallback: string | null): string => {
+    if (kind === 'notes' && reason === 'session_expired') {
+        return t('cloudBackup.reason.notesSessionExpired',
+            'Apple wants a new sign-in for this account. Press Connect on its Photos row and enter the two-factor code: Notes uses the same sign-in.');
+    }
+    return reasonText(t, reason, fallback);
+};
+
 /** Why a job or Enable failed, as something an operator can act on.  The
  *  codes come from the storage host's agent (cloud_backup/runner.py, tool.py
  *  and operations.py); an unknown one falls back to the agent's message. */

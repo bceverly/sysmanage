@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple non ha accettato l'accesso per questo account. Controlla la password, poi premi Connetti e inserisci il codice a due fattori.",
       "sessionExpired": "Apple richiede un nuovo accesso per questo account. Premi Connetti e inserisci il codice a due fattori.",
+      "notesSessionExpired": "Apple richiede un nuovo accesso per questo account. Premi Connetti nella sua riga Foto e inserisci il codice a due fattori: Note usa lo stesso accesso.",
       "codeRejected": "Apple non ha accettato il codice a due fattori. Premi Connetti per riprovare.",
       "noCode": "Nessun codice a due fattori è stato inserito in tempo. Premi Connetti per riprovare.",
       "twoStep": "Questo ID Apple usa la vecchia verifica in due passaggi di Apple, che non è supportata. Attiva l'autenticazione a due fattori per questo ID, poi premi Connetti.",

@@ -111,8 +111,11 @@ const CloudBackupSection: React.FC<{ onError: (message: string) => void }> = ({ 
             );
         }
         if (fix === 'connect') {
+            // Notes from iCloud signs in with the account's Photos sign-in:
+            // its own Connect is only a check, which never asks for a code.
+            const signIn: CloudService = service === 'notes' ? 'photos' : service;
             return (
-                <Button size="small" color="inherit" onClick={() => connect(account, service)}>
+                <Button size="small" color="inherit" onClick={() => connect(account, signIn)}>
                     {t('cloudBackup.account.connect', 'Connect')}
                 </Button>
             );

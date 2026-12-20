@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple n'a pas accepté la connexion pour ce compte. Vérifiez le mot de passe, puis cliquez sur Connecter et saisissez le code à deux facteurs.",
       "sessionExpired": "Apple demande une nouvelle connexion pour ce compte. Cliquez sur Connecter et saisissez le code à deux facteurs.",
+      "notesSessionExpired": "Apple demande une nouvelle connexion pour ce compte. Cliquez sur Connecter sur sa ligne Photos et saisissez le code à deux facteurs : Notes utilise la même connexion.",
       "codeRejected": "Apple n'a pas accepté le code à deux facteurs. Cliquez sur Connecter pour réessayer.",
       "noCode": "Aucun code à deux facteurs n'a été saisi à temps. Cliquez sur Connecter pour réessayer.",
       "twoStep": "Cet Apple ID utilise l'ancienne vérification en deux étapes d'Apple, qui n'est pas prise en charge. Activez l'authentification à deux facteurs pour cet identifiant, puis cliquez sur Connecter.",

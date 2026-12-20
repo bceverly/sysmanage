@@ -12,7 +12,7 @@ import type { TFunction } from 'i18next';
 import { CLOUD_KINDS } from '../../Services/cloudBackup';
 import type { CloudAccount, CloudAccountStatus, CloudKindName } from '../../Services/cloudBackup';
 import { formatTime } from '../Backups/backupLabels';
-import { kindLabel, reasonText } from './cloudBackupLabels';
+import { kindLabel, serviceReasonText } from './cloudBackupLabels';
 
 export type CloudService = 'photos' | CloudKindName;
 
@@ -32,6 +32,7 @@ export const serviceLabel = (t: TFunction, service: CloudService): string =>
     service === 'photos' ? t('cloudBackup.kind.photosLine', 'Photos') : kindLabel(t, service);
 
 interface Standing {
+    service: CloudService;
     status: CloudAccountStatus;
     expiring: boolean;
     expiresAt: string | null;
@@ -45,9 +46,9 @@ const problemOf = (t: TFunction, standing: Standing): Omit<CloudProblem, 'key' |
             return { severity: 'warning', fix: 'code',
                      text: t('cloudBackup.status.waitingCode', 'Waiting for the two-factor code') };  // fmt: skip
         case 'needs_sign_in':
-            return { severity: 'warning', fix: 'connect', text: reasonText(t, standing.reason, standing.message) };
+            return { severity: 'warning', fix: 'connect', text: serviceReasonText(t, standing.service, standing.reason, standing.message) };
         case 'failed':
-            return { severity: 'error', fix: 'run', text: reasonText(t, standing.reason, standing.message) };
+            return { severity: 'error', fix: 'run', text: serviceReasonText(t, standing.service, standing.reason, standing.message) };
         default:
             break;
     }
@@ -65,7 +66,7 @@ export const cloudProblems = (t: TFunction, accounts: CloudAccount[]): CloudProb
     for (const account of accounts) {
         const photosRun = account.current_run ?? account.last_run;
         const photos = problemOf(t, {
-            status: account.status, expiring: Boolean(account.session_expiring),
+            service: 'photos', status: account.status, expiring: Boolean(account.session_expiring),
             expiresAt: account.session_expires_at, reason: photosRun?.reason ?? null, message: account.state_message,
         });
         if (photos) out.push({ ...photos, key: `${account.id}:photos`, account, service: 'photos' });
@@ -74,7 +75,7 @@ export const cloudProblems = (t: TFunction, accounts: CloudAccount[]): CloudProb
             if (!row) continue;
             const run = row.current_run ?? row.last_run;
             const found = problemOf(t, {
-                status: row.status, expiring: kind === 'drive' && Boolean(row.session_expiring),
+                service: kind, status: row.status, expiring: kind === 'drive' && Boolean(row.session_expiring),
                 expiresAt: row.session_expires_at ?? null, reason: run?.reason ?? null, message: row.state_message,
             });
             if (found) out.push({ ...found, key: `${account.id}:${kind}`, account, service: kind });

@@ -6328,6 +6328,7 @@ ar	d737e2874f42a74b	human hand-translation 2026-12-15 (fixed server error messag
 ar	d74cffabb59c1547	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ar	d755616026c010c1	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ar	d76018db1a50066b	model
+ar	d765e88a7188b6ee	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 ar	d7700f7d20ca7d6d	model
 ar	d77074a2ab9ebd24	model
 ar	d773992adc35e434	model
@@ -12141,6 +12142,7 @@ de	9f2a81969f698e92	model
 de	9f2b3275686e307e	model
 de	9f3498a2c1ada7ed	model
 de	9f39a86c68729194	model
+de	9f4afe488d6cdaee	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 de	9f4b9247959dbae7	model
 de	9f504089a6bf4787	model
 de	9f51f15a123d813e	model
@@ -18645,6 +18647,7 @@ es	7ebbe728dbc4a9ea	model
 es	7ebed8516bf69032	model
 es	7ec32ab4cdd9ebdb	model
 es	7ecebc1c8413e156	human hand-translated for child host sizing (28.32)
+es	7ed56f6a053bb3b1	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 es	7ed82fd49bd79e03	model
 es	7ee042a62fe4769a	model
 es	7ee3551ff1a83b0c	model
@@ -25951,6 +25954,7 @@ fr	77c8cc77e32fff4e	model
 fr	77cb869457ede400	model
 fr	77cdd3c4ea7b7725	model
 fr	77d462b50de01b62	model
+fr	77d66d13a1ebbb77	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 fr	77d7b7c77993b33b	model
 fr	77e5a2065bef235f	model
 fr	77e9e68d6522ddd4	model
@@ -32297,6 +32301,7 @@ hi	54da2f2494a8c2cb	model
 hi	54e7854174e3ab1e	human Hand-translated (clone to a virtual machine), reviewed
 hi	54f39a38fb695875	model
 hi	5505da406bdfa278	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+hi	550ae4473b321d6d	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 hi	55162daa503cd545	model
 hi	55172548202cea9e	model
 hi	5522bbb7e176c6b2	model
@@ -39039,6 +39044,7 @@ it	38f27a63ec1480b5	model
 it	3900f571d7d5d0fb	model
 it	390ebec7fdb63d65	model
 it	3911ce1ea8eff9a1	model
+it	391a8af24c6130d9	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 it	391f37211cfa61bf	model
 it	39306102407b993d	model
 it	39314abb48744beb	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
@@ -45239,6 +45245,7 @@ ja	0e7954b203e2e011	model
 ja	0e7bd089b9484281	model
 ja	0e7ea607e3448f02	model
 ja	0e87f750963d2b85	model
+ja	0e89e41f518b3cae	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 ja	0e9becddaa4425b9	model
 ja	0ea3318dcf05d9e7	model
 ja	0ea8250c538a2f70	model
@@ -59006,6 +59013,7 @@ ko	e845baa4d23ae053	model
 ko	e861658f215f886c	model
 ko	e862aae32af2e1ac	model
 ko	e8692afcb424962d	model
+ko	e87283c3d98e6a32	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 ko	e8775c76cf7957c4	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ko	e87918b42aa7ff53	model
 ko	e87db12e2c4d85cc	model
@@ -60412,6 +60420,7 @@ nl	18b4269bc91ded78	model
 nl	18bcce562acd8512	model
 nl	18bcfb035c57faf9	model
 nl	18cde1a867d2075f	model
+nl	18ce20528833121d	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 nl	18db64a0f5df5069	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 nl	18e37e19c56c9fd3	model
 nl	18e3fe081c46a4b7	model
@@ -71759,6 +71768,7 @@ pt	a246788d3ece80f9	model
 pt	a2475374c17f6302	model
 pt	a248d7515fc8f2da	model
 pt	a24dacb25f35058c	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
+pt	a24febea106b880a	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 pt	a25e6a399c98f366	model
 pt	a261af133851950f	model
 pt	a280a8492e71b0ae	model
@@ -76774,6 +76784,7 @@ ru	4ccc910fc71909c3	human Hand-translated (clone to a virtual machine), reviewed
 ru	4cd22da18af4e104	model
 ru	4cd6b32a842d36e1	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 ru	4cdd360667f8a229	model
+ru	4ce0bbc1c11c8f16	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 ru	4ce9b5543afac35a	model
 ru	4cfc2d928b5c5e1b	model
 ru	4cfd334e051636ad	model (verified in sysmanage-docs)
@@ -85945,6 +85956,7 @@ zh_CN	87bfded8a424c2c9	model
 zh_CN	87d744883ce53096	model
 zh_CN	87d9b5fae726e25b	model
 zh_CN	87e1c235b0a811d7	model
+zh_CN	87e6d0d5c08e80a3	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 zh_CN	87ed33f1c4ec3145	model
 zh_CN	87edb073e6497630	model
 zh_CN	87f67441aa8ab965	model
@@ -94051,6 +94063,7 @@ zh_TW	9b35fa6e0bd1400c	model
 zh_TW	9b3f97a1af5ddf03	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	9b3fa123c54c3446	model
 zh_TW	9b4c7e932e087461	model
+zh_TW	9b4de89d6d5f6d15	human hand translation 2026-12-19, reuses the locale's existing Connect/Photos/Notes terms
 zh_TW	9b50728612eef290	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 zh_TW	9b5075482704e0de	model
 zh_TW	9b59dacf95e1f46f	model

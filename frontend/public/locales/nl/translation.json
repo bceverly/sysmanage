@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple heeft de aanmelding voor dit account niet geaccepteerd. Controleer het wachtwoord, klik dan op Verbinden en voer de tweefactorcode in.",
       "sessionExpired": "Apple wil een nieuwe aanmelding voor dit account. Klik op Verbinden en voer de tweefactorcode in.",
+      "notesSessionExpired": "Apple wil een nieuwe aanmelding voor dit account. Klik op Verbinden in de rij onder Foto's en voer de tweefactorcode in: Notities gebruikt dezelfde aanmelding.",
       "codeRejected": "Apple heeft de tweefactorcode niet geaccepteerd. Klik op Verbinden om het opnieuw te proberen.",
       "noCode": "Er is niet op tijd een tweefactorcode ingevoerd. Klik op Verbinden om het opnieuw te proberen.",
       "twoStep": "Deze Apple ID gebruikt de oudere verificatie in twee stappen van Apple, die niet wordt ondersteund. Schakel er tweefactorauthenticatie voor in en klik dan op Verbinden.",

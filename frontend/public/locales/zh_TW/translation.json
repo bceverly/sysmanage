@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple 未接受此帳號的登入。請檢查密碼，然後按「連線」並輸入雙重認證碼。",
       "sessionExpired": "Apple 要求此帳號重新登入。請按「連線」並輸入雙重認證碼。",
+      "notesSessionExpired": "Apple 要求此帳號重新登入。請在其「照片」列按「連線」並輸入雙重認證碼：備忘錄使用同一登入。",
       "codeRejected": "Apple 未接受雙重認證碼。請按「連線」重試。",
       "noCode": "未及時輸入雙重認證碼。請按「連線」重試。",
       "twoStep": "此 Apple ID 使用 Apple 較舊的雙步驟驗證，不受支援。請為其開啟雙重認證，然後按「連線」。",

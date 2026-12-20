@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "Apple hat die Anmeldung für dieses Konto nicht akzeptiert. Prüfen Sie das Passwort, klicken Sie dann auf Verbinden und geben Sie den Zwei-Faktor-Code ein.",
       "sessionExpired": "Apple verlangt eine neue Anmeldung für dieses Konto. Klicken Sie auf Verbinden und geben Sie den Zwei-Faktor-Code ein.",
+      "notesSessionExpired": "Apple verlangt eine neue Anmeldung für dieses Konto. Klicken Sie in seiner Zeile unter Fotos auf Verbinden und geben Sie den Zwei-Faktor-Code ein: Notizen verwendet dieselbe Anmeldung.",
       "codeRejected": "Apple hat den Zwei-Faktor-Code nicht akzeptiert. Klicken Sie auf Verbinden, um es erneut zu versuchen.",
       "noCode": "Es wurde nicht rechtzeitig ein Zwei-Faktor-Code eingegeben. Klicken Sie auf Verbinden, um es erneut zu versuchen.",
       "twoStep": "Diese Apple ID verwendet Apples ältere zweistufige Bestätigung, die nicht unterstützt wird. Aktivieren Sie dafür die Zwei-Faktor-Authentifizierung und klicken Sie dann auf Verbinden.",

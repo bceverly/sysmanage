@@ -7133,6 +7133,7 @@
     "reason": {
       "authFailed": "A Apple não aceitou o início de sessão desta conta. Verifique a senha, depois clique em Conectar e digite o código de dois fatores.",
       "sessionExpired": "A Apple pede um novo início de sessão para esta conta. Clique em Conectar e digite o código de dois fatores.",
+      "notesSessionExpired": "A Apple pede um novo início de sessão para esta conta. Clique em Conectar na linha de Fotos dela e digite o código de dois fatores: Notas usa o mesmo início de sessão.",
       "codeRejected": "A Apple não aceitou o código de dois fatores. Clique em Conectar para tentar de novo.",
       "noCode": "Nenhum código de dois fatores foi digitado a tempo. Clique em Conectar para tentar de novo.",
       "twoStep": "Este Apple ID usa a antiga verificação em duas etapas da Apple, que não é suportada. Ative a autenticação de dois fatores para ele e clique em Conectar.",
