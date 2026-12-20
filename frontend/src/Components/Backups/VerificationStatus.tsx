@@ -27,6 +27,10 @@ export const verificationText = (t: TFunction, v: Verification): string => {
             return t('backups.verify.waiting', 'Waiting for its turn on the storage host');
         case 'failed':
             return t('backups.verify.failed', 'The last pass failed');
+        case 'interrupted':
+            // Not a failure: the host restarted under it (2026-12-20).
+            return t('backups.verify.interrupted', 'Interrupted by a restart; retrying at {{time}}',
+                { time: formatTime(v.retry_at ?? null) });
         default:
             return v.last_good_at
                 ? t('backups.verify.unverified', 'Not verified in {{days}} days (last passed {{when}})',

@@ -34,6 +34,7 @@ from backend.services import backup_first_fit as first_fit
 from backend.services import backup_forecast
 from backend.services import backup_jobs as jobs
 from backend.services import backup_moves
+from backend.services import backup_offsite_coverage as offsite_coverage
 from backend.services import backup_package_restore as package_restore
 from backend.services import backup_proxy
 from backend.services import backup_replicas
@@ -166,6 +167,9 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
     warnings = storage_status.target_warnings(target, storage, ready, status, health)
     audit = storage_audit.summarize(db, target)
     warnings += storage_audit.warnings(audit)
+    # Data on the storage host backed up nowhere else (2026-12-20).
+    coverage = offsite_coverage.target_warnings(db, target, storage)
+    warnings += coverage
     quota = backup_quota.view(db, target)  # the operator's pool (27.4)
     warnings = _lead_warnings(db, target) + warnings
     return {
@@ -231,6 +235,9 @@ def target_dict(target: models.BackupTarget, db: Session) -> Dict[str, Any]:
         # the tenant's quota there; None for the tenant's own storage.
         "pool_id": str(target.pool_id) if getattr(target, "pool_id", None) else None,
         "quota": quota,
+        "offsite_coverage": (
+            offsite_coverage.target_detail(db, target, storage) if coverage else None
+        ),
         "warnings": warnings,
         "problem": storage_status.has_problem(warnings)
         or NFS_RETIRED in warnings
@@ -388,7 +395,7 @@ def _status(db: Session, policy, last_capture, now) -> str:
         if last_capture.status == "incomplete":
             return "incomplete"
         return "ok"
-    return "overdue" if last_capture.status == "busy" else "never"
+    return "overdue" if last_capture.status in jobs.RETRY_SOON else "never"
 
 
 def _running(db: Session, policy: models.BackupPolicy):

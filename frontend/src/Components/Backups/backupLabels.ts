@@ -132,6 +132,8 @@ export const runStatusLabel = (t: TFunction, run: BackupRun): string => {
         failed: t('backups.run.failed', 'Failed'),
         untrusted: t('backups.run.untrusted', 'Untrusted'),
         busy: t('backups.run.busy', 'Busy, will retry'),
+        // Its host restarted under it: no failure, retried in 30 minutes.
+        interrupted: t('backups.run.interrupted', 'Interrupted by a restart, will retry'),
     };
     return labels[run.status] ?? run.status;
 };
@@ -140,6 +142,7 @@ export const runStatusColor = (status: string): ChipColor => {
     if (status === 'ok') return 'success';
     if (status === 'failed' || status === 'untrusted') return 'error';
     if (status === 'incomplete' || status === 'different' || status === 'busy') return 'warning';
+    if (status === 'interrupted') return 'warning';
     return 'info';
 };
 

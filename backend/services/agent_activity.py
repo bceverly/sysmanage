@@ -8,7 +8,8 @@ The agent runs the server's commands one at a time, so an update can sit
 behind a long malware scan: t14's updates waited behind a scan for most of
 an hour and looked as if they had not taken (2026-11-30).  The agent's
 heartbeat now says what it is running and what is queued; the Updates page
-shows a queued update as "Waiting", and says on what.
+shows a queued update as "Waiting", and says on what.  It also says when a
+reboot waits for a backup job to finish (``reboot_deferred``, 2026-12-20).
 
 Only a recent report counts: an agent that stopped sending heartbeats is not
 "busy", it is gone, and the host's status says so.
@@ -45,17 +46,64 @@ def _entry(raw: Any, when_key: str) -> Optional[Dict[str, Optional[str]]]:
     }
 
 
+# A reboot waiting for a backup job (the agent's backup/reboot_hold,
+# 2026-12-20): what waits, and on which job.
+DEFERRAL_KINDS = ("reboot", "release_upgrade", "os_upgrade")
+_JOB_NUMBERS = ("paths", "read_bytes", "total_bytes", "percent")
+_JOB_TEXTS = ("action", "started_at", "phase")
+
+
+def _number(value: Any) -> Optional[int]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return int(value) if value >= 0 else None
+
+
+def _text(value: Any) -> Optional[str]:
+    return value[:40] if isinstance(value, str) and value else None
+
+
+def _deferral(raw: Any) -> Optional[Dict[str, Any]]:
+    """The heartbeat's ``reboot_deferred``, kept only in its own shape."""
+    if not isinstance(raw, dict) or raw.get("kind") not in DEFERRAL_KINDS:
+        return None
+    job = raw.get("job")
+    clean_job = None
+    if isinstance(job, dict):
+        clean_job = {key: _text(job.get(key)) for key in _JOB_TEXTS}
+        clean_job.update({key: _number(job.get(key)) for key in _JOB_NUMBERS})
+        if clean_job["percent"] is not None:
+            clean_job["percent"] = min(clean_job["percent"], 100)
+    return {
+        "kind": raw["kind"],
+        "since": _text(raw.get("since")),
+        "deadline": _text(raw.get("deadline")),
+        "job": clean_job,
+        "jobs": _number(raw.get("jobs")) or 0,
+    }
+
+
 def clean(raw: Any) -> Optional[Dict[str, Any]]:
     """The heartbeat's ``activity``, kept only in its own shape."""
     if not isinstance(raw, dict):
         return None
     waiting = raw.get("waiting") if isinstance(raw.get("waiting"), list) else []
-    return {
+    out = {
         "running": _entry(raw.get("running"), "started_at"),
         "waiting": [
             e for e in (_entry(w, "queued_at") for w in waiting[:MAX_WAITING]) if e
         ],
     }
+    deferred = _deferral(raw.get("reboot_deferred"))
+    if deferred is not None:
+        out["reboot_deferred"] = deferred
+    return out
+
+
+def reboot_deferred(host, now: Optional[datetime] = None) -> Optional[Dict[str, Any]]:
+    """The reboot this host's agent is holding for a backup job, if it said
+    so recently (a stale report is not shown: the host may be rebooting)."""
+    return (current(host, now) or {}).get("reboot_deferred")
 
 
 def note(host, raw: Any, now: Optional[datetime] = None) -> None:

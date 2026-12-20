@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { BACKUP_STATUS_ORDER, getBackupOverview } from '../Services/backups';
 import type { BackupOverview, BackupStatus } from '../Services/backups';
 import { hasPermission, SecurityRoles } from '../Services/permissions';
-import BackupTargets, { storageHostIds } from '../Components/Backups/BackupTargets';
+import BackupTargets, { storageHostIds, storageJobsByHost } from '../Components/Backups/BackupTargets';
 import BackupHostsTable from '../Components/Backups/BackupHostsTable';
 import BackupRecentJobs from '../Components/Backups/BackupRecentJobs';
 import BackupTagPolicies from '../Components/Backups/BackupTagPolicies';
@@ -188,7 +188,7 @@ const Backups: React.FC = () => {
                         <Alert severity="info">{t('backups.empty', 'There are no approved hosts yet.')}</Alert>
                     ) : (
                         <BackupHostsTable rows={shown ? data.hosts.filter(h => h.status === shown) : data.hosts} hasTarget={data.target !== null}
-                            storageHostId={storageHostIds(data)} canManage={canManage}
+                            storageHostId={storageHostIds(data)} storageJobs={storageJobsByHost(data)} canManage={canManage}
                             canRestore={canRestore} onChanged={changed} onError={setMessage} onNotice={setNotice} />
                     )}
                 </Paper>

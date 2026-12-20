@@ -6,7 +6,7 @@
 // snapshots, and the same actions as the Backups page.
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
 import BackupIcon from '@mui/icons-material/Backup';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -42,6 +42,7 @@ import AntivirusExclusionNote from './AntivirusExclusionNote';
 import StorageReachNote from './StorageReachNote';
 import EncryptedChip from './EncryptedChip';
 import { VerificationLine } from './VerificationStatus';
+import { RunProgress } from './BackupStatusCell';
 import { LegalHoldButton } from './BackupLegalHolds';
 import { CloneToVmButton } from './CloneToVmDialog';
 import { RebuildButton } from './RebuildDialog';
@@ -49,6 +50,8 @@ import { RestoreDrillButton } from './RestoreDrillDialog';
 import { RestoreToHostButton } from './RestoreToHostDialog';
 import { HostOffsite } from './BackupOffsite';
 import { HostMove } from './BackupMove';
+import { coverageText } from './CloudCopySchedule';
+import { warningSeverity } from './BackupStorageStatus';
 
 // restate's plaintext write cache on this host (encrypted repositories only;
 // restate 2.1.0.4 reports its size with each capture), against the target's
@@ -128,6 +131,16 @@ const HostBackupCard: React.FC<{ hostId: string }> = ({ hostId }) => {
                     <Chip size="small" color={statusColor(data.status)} label={statusLabel(t, data.status)} />
                 </Stack>
                 {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
+                {/* A storage host: what it keeps that is backed up nowhere else (2026-12-20). */}
+                {(data.offsite_coverage ?? []).flatMap(entry => entry.codes.map(code => (
+                    <Alert key={`${entry.target_id}-${code}`} severity={warningSeverity(code)} sx={{ mb: 1 }}
+                           data-testid="host-offsite-coverage">
+                        {`${entry.target}: ${coverageText(t, code, entry.detail)}`}
+                    </Alert>
+                )))}
+                {/* Any job going on now, by name: a verification showed only
+                    "Running now" deep in the card (2026-12-19). */}
+                {data.running && <Box sx={{ mb: 1 }}><RunProgress run={data.running} /></Box>}
                 {heldNote(t, data) && (
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{heldNote(t, data)}</Typography>
                 )}

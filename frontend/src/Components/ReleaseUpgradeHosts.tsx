@@ -33,6 +33,19 @@ import {
     releaseUpgradeStatusText,
 } from '../utils/releaseUpgrade';
 
+/** The methods whose agent or update scan names every newer release it
+ *  sees: Ubuntu's release-upgrade announcement, openbsd.org (agent
+ *  3.16.1.22 and later) and macOS's software update list.  Elsewhere (leapp,
+ *  Windows feature updates) the tool finds its own target and an empty list
+ *  says nothing. */
+const REPORTS_NEWER = new Set(['do-release-upgrade', 'openbsd-sysupgrade', 'macos-startosinstall']);
+
+/** Nothing newer is offered to the host, so it is not shown as an upgrade to
+ *  start (production, 2026-12-20: every current Ubuntu host had an active
+ *  Upgrade button). */
+const nothingOffered = (row: ReleaseUpgradeHost): boolean =>
+    row.eligible && REPORTS_NEWER.has(row.method ?? '') && row.targets.length === 0;
+
 interface TargetFieldProps {
     row: ReleaseUpgradeHost;
     value: string;
@@ -66,8 +79,12 @@ const TargetField: React.FC<TargetFieldProps> = ({ row, value, onChange }) => {
             />
         );
     }
+    if (nothingOffered(row)) {
+        return <span>{t('releaseUpgrade.noneOffered', 'Up to date: no newer release is offered to this host')}</span>;
+    }
     return <span>{t('releaseUpgrade.latest', 'The newest release the host is offered')}</span>;
 };
+
 
 const JobCell: React.FC<{ row: ReleaseUpgradeHost }> = ({ row }) => {
     const { t } = useTranslation();
@@ -102,10 +119,11 @@ const HostRow: React.FC<HostRowProps> = ({ row, busy, onStart }) => {
     const chosen = target || row.targets[0] || '';
     const missingTarget = row.eligible && row.needs_target && !chosen.trim();
     const inFlight = row.job?.status === 'pending' || row.job?.status === 'running';
-    const ability = {
-        allowed: !reason && !missingTarget,
-        reason: reason ?? (missingTarget ? t('releaseUpgrade.chooseTarget', 'Choose the release to upgrade to') : null),
-    };
+    const upToDate = nothingOffered(row);
+    let blocked: string | null = reason;
+    if (!blocked && missingTarget) blocked = t('releaseUpgrade.chooseTarget', 'Choose the release to upgrade to');
+    if (!blocked && upToDate) blocked = t('releaseUpgrade.noneOffered', 'Up to date: no newer release is offered to this host');
+    const ability = { allowed: !blocked, reason: blocked };
     return (
         <TableRow>
             <TableCell>{row.fqdn}</TableCell>
@@ -118,6 +136,8 @@ const HostRow: React.FC<HostRowProps> = ({ row, busy, onStart }) => {
                     <Button
                         variant="contained"
                         size="small"
+                        // Never broken mid-word in a narrow last column.
+                        sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                         disabled={!ability.allowed || busy || inFlight}
                         onClick={() => onStart(row, chosen)}
                     >

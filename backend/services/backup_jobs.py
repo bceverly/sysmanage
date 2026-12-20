@@ -81,8 +81,9 @@ RESTORE = "restore"
 
 QUEUED, RUNNING = "queued", "running"
 PENDING = (QUEUED, RUNNING)
-# restate's own status words (its exit codes 0, 1, 3, 2, 4, 5).
-FINAL = ("ok", "different", "incomplete", "failed", "untrusted", "busy")
+# restate's words (exits 0,1,3,2,4,5) + ``interrupted``: a restart (2026-12-20)
+FINAL = ("ok", "different", "incomplete", "failed", "untrusted", "busy", "interrupted")
+INTERRUPTED, RETRY_SOON = "interrupted", ("busy", "interrupted")
 GOOD_CAPTURE = ("ok", "incomplete")
 SEAL_MODES = ("none", "zfs_snapshot", "btrfs_snapshot")
 

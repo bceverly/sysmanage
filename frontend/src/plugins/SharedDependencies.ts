@@ -111,6 +111,7 @@ import { useColumnVisibility } from '../hooks/useColumnVisibility';
 import SearchBox from '../Components/SearchBox';
 import ColumnVisibilityButton from '../Components/ColumnVisibilityButton';
 import FirstBootSnippetsDialog from '../Components/FirstBootSnippetsDialog';
+import WindowsInsiderBadge from '../Components/WindowsInsiderBadge';
 import { getLicenseInfo } from '../Services/license';
 import i18n from '../i18n/i18n';
 import { pluginManager } from './PluginManager';
@@ -218,6 +219,8 @@ import { pluginManager } from './PluginManager';
         ColumnVisibilityButton,
         // ROADMAP 28.27: the Tenants page's enrollment tokens open it too.
         FirstBootSnippetsDialog,
+        // A Windows Insider host's badge and hover help (2026-12-20).
+        WindowsInsiderBadge,
     },
     services: {
         getLicenseInfo,

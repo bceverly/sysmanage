@@ -89,8 +89,9 @@ describe("OSUpgrades", () => {
   test("shows the summary counters", async () => {
     render(<OSUpgrades />);
     expect(await screen.findByText("Total OS Upgrades")).toBeInTheDocument();
-    // 6 renders twice: the total counter and the security counter.
-    expect(screen.getAllByText("6")).toHaveLength(2);
+    // Once: the old "Security Updates" card repeated the total (2026-12-20).
+    expect(screen.getAllByText("6")).toHaveLength(1);
+    expect(screen.queryByText("Security Updates")).not.toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
   });
 

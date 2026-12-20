@@ -425,6 +425,14 @@ describe('Hosts API Service', () => {
             expect(result).toEqual(payload);
         });
 
+        it('"Reboot now anyway" asks the agent not to wait for backup jobs', async () => {
+            vi.mocked(api.post).mockResolvedValueOnce(ok({ result: true }));
+
+            await hosts.doRebootHost('9', true);
+
+            expect(api.post).toHaveBeenCalledWith('/api/v1/host/reboot/9', null, { params: { force: true } });
+        });
+
         it('rethrows on error', async () => {
             vi.mocked(api.post).mockRejectedValueOnce(new Error('e'));
             await expect(hosts.doRebootHost('9')).rejects.toThrow('e');

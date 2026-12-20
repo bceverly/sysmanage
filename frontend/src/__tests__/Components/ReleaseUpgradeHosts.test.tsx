@@ -79,6 +79,21 @@ describe('ReleaseUpgradeHosts', () => {
         expect((screen.getByRole('button', { name: 'Upgrade' }) as HTMLButtonElement).disabled).toBe(false);
     });
 
+    test('a current host is shown up to date, with no upgrade to start', async () => {
+        // Production, 2026-12-20: every current Ubuntu host had an active
+        // Upgrade button. A host with a release offered still upgrades.
+        vi.mocked(updatesService.getReleaseUpgradeHosts).mockResolvedValue([
+            host({ host_id: 'u1', fqdn: 'current.invalid', os_name: 'Ubuntu', method: 'do-release-upgrade',
+                   current: '26.04', targets: [], needs_target: false }),
+            host({ host_id: 'u2', fqdn: 'behind.invalid', os_name: 'Ubuntu', method: 'do-release-upgrade',
+                   current: '24.04', targets: ['26.04'], needs_target: false }),
+        ]);
+        render(<ReleaseUpgradeHosts />);
+        expect(await screen.findByText('Up to date: no newer release is offered to this host')).toBeTruthy();
+        const buttons = screen.getAllByRole('button', { name: 'Upgrade' }) as HTMLButtonElement[];
+        expect(buttons.map(b => b.disabled)).toEqual([true, false]);
+    });
+
     test("the agent's result and a refusal are shown", async () => {
         vi.mocked(updatesService.getReleaseUpgradeHosts).mockResolvedValue([
             host({ method: 'leapp', targets: [], needs_target: false,

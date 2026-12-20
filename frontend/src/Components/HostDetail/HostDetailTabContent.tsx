@@ -688,6 +688,7 @@ const HostDetailTabContent: React.FC<HostDetailTabContentProps> = (props) => {
           installationHistoryLoading={installationHistoryLoading}
           handleViewInstallationLog={handleViewInstallationLog}
           handleDeleteInstallation={handleDeleteInstallation}
+          windowsInsider={host.windows_insider}
         />
       )}
       {/* Server Roles Tab */}

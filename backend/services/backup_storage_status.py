@@ -45,6 +45,11 @@ PROBLEMS = (
     "seal_stale",
     "prune_stale",
     "check_stale",
+    # Data on the storage host backed up nowhere else (2026-12-20,
+    # backup_offsite_coverage): critical, safety, every edition.
+    "offsite_missing",
+    "offsite_uncovered",
+    "offsite_frozen",
 ) + health_checks.HEALTH_PROBLEMS
 _STORAGE_FS_LIMITS = {"type": 64, "mount_point": 1024}
 

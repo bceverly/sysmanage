@@ -81,7 +81,9 @@ def points(db: Session, copy: models.BackupOffsiteCopy, dataset: str) -> List[Di
     """The dataset's complete restore points: the ZFS snapshot, when it was
     taken and until when its whole chain stays in the bucket."""
     streams = [s for s in offsite.streams(db, copy.id) if s.dataset == dataset]
-    rows = {s.snapshot: s for s in streams}
+    rows = offsite.by_snapshot(
+        streams
+    )  # a rolling full wins over its night's incremental
     out = []
     for stream in streams:
         until = _chain_expiry(rows, stream)

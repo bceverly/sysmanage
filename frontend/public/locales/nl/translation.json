@@ -2827,7 +2827,6 @@
     "selectAll": "Alles selecteren",
     "stats": {
       "hosts": "Getroffen hosts",
-      "security": "Beveiligingsupdates",
       "total": "Totaal OS-upgrades"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "Detectie",
       "status": "Status",
       "seenTimes_one": "{{count}} keer gezien",
-      "seenTimes_other": "{{count}} keer gezien"
+      "seenTimes_other": "{{count}} keer gezien",
+      "allHosts": "Alle hosts"
     },
     "leg": {
       "feed": "Regelfeed",
@@ -5106,7 +5106,8 @@
       "quarantined": "In quarantaine",
       "resolved": "Opgelost",
       "restored": "Hersteld",
-      "testSignature": "Scannertest"
+      "testSignature": "Scannertest",
+      "ownFile": "Eigen bestand van SysManage"
     },
     "subtitle": "Scans uitgevoerd door de eigen ClamAV van elke host, met de signatures van ClamAV en de SysManage-regelfeed.",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "de updateserver was niet bereikbaar",
       "notPrivileged": "de agent mag het updateprogramma niet uitvoeren",
       "error": "het updateprogramma is mislukt"
+    },
+    "ownReason": {
+      "scannerTemp": "Tijdelijke kopie van een bestand dat een scanner aan het lezen was",
+      "agent": "Eigen gegevens, logboeken of quarantaine van de SysManage-agent, gevonden door de SysManage-regelfeed",
+      "server": "Een engine-bestand van de SysManage-server, gevonden door de SysManage-regelfeed",
+      "source": "Een bron-, test- of logbestand van SysManage, gevonden door de SysManage-regelfeed"
+    },
+    "alwaysSkipped": {
+      "title": "Altijd overgeslagen",
+      "agent": "De eigen bestanden van de agent: zijn status- en databasemap, zijn logboeken met hun rotaties, en zijn quarantaine.",
+      "temp": "De tijdelijke bestanden van de scanners: de uitpakbestanden van ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) en de werkmap van het scanhulpprogramma, alleen binnen een tijdelijke map zoals /tmp. Op Linux en de BSD's wordt een ClamAV-bestand alleen overgeslagen als root, de agent of de ClamAV-gebruiker de eigenaar is.",
+      "sysmanage": "Een treffer van de SysManage-regelfeed op eigen bestanden van SysManage (de mappen van de agent, de engines van de server, en de broncode, tests en logboeken van de malware-engine in een SysManage-bronboom) wordt onder Beslist vastgelegd als eigen bestand van SysManage, niet als open bevinding. Een ClamAV-handtekening of een geïmporteerde regel is daar nog steeds een bevinding."
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "De SysManage-server: maak er een back-up van als server",
       "cloudOnlySkipped": "Cloud-alleenbestanden zijn overgeslagen: {{n}}",
       "protectedSkipped": "Beschermde bestanden zijn overgeslagen: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: in wachtrij",
+      "progressOf": "{{paths}} paden, {{size}} van {{total}} gelezen",
+      "progressJob": "{{job}}: {{paths}} paden, {{size}} gelezen",
+      "progressJobOf": "{{job}}: {{paths}} paden, {{size}} van {{total}} gelezen",
+      "storageInUse": "Taken die deze opslag nu gebruiken: {{n}}"
     },
     "loadError": "De back-ups konden niet worden geladen.",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "In wachtrij",
       "running": "Wordt uitgevoerd",
       "untrusted": "Niet vertrouwd",
-      "verified": "Geverifieerd"
+      "verified": "Geverifieerd",
+      "interrupted": "Onderbroken door een herstart, wordt opnieuw geprobeerd"
     },
     "runs": {
       "action": "Taak",
@@ -6093,7 +6112,11 @@
       "quotaNear": "De back-ups hier gebruiken {{percent}}% van uw quotum. Verlaag \"Te bewaren snapshots\", sluit meer uit of vraag uw provider om een groter quotum.",
       "quotaOver": "Quotum overschreden: nieuwe back-ups stoppen op {{date}} tenzij het gebruik eronder zakt. Herstelacties worden niet beïnvloed.",
       "proxyNotSetUp": "restate-proxy is nog niet ingesteld, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Kies met Doel bewerken de opslaghost waarop restate-proxy draait, of geef met Wijzigen hoe hosts de opslag bereiken het adres op.",
-      "nfsRetired": "SysManage ondersteunt NFS niet meer voor back-ups, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Zet dit doel om naar restate-proxy."
+      "nfsRetired": "SysManage ondersteunt NFS niet meer voor back-ups, dus geen enkele host krijgt back-upinstellingen of -taken voor dit doel. Zet dit doel om naar restate-proxy.",
+      "offsiteMissing": "Nergens anders geback-upt: de back-ups op deze opslaghost en zijn datapools ({{pools}}) hebben geen externe kopie. Stel de cloudkopie in, of kopieer de back-ups naar een andere opslaghost.",
+      "offsiteFrozen": "De cloudkopie draait niet meer zonder Professional+: nieuwe gegevens op de opslaghost worden nergens anders geback-upt. Alles wat al in de bucket staat, kan nog steeds worden hersteld.",
+      "offsiteUncovered": "Nergens geback-upt: {{names}} ({{size}}) op de opslaghost zitten niet in de cloudkopie.",
+      "offsiteFirstCopy": "De cloudkopie verstuurt nog de eerste volledige kopie van {{names}} ({{size}}), nacht voor nacht; tot die klaar is, worden deze gegevens nergens anders geback-upt."
     },
     "storage": {
       "confirmed": "Opslagtaakbestanden bevestigd: {{confirmed}} van {{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "Leest de hele repository elke {{days}} dagen terug (wijzigen vereist Professional+).",
       "field": "De hele repository elke (dagen) teruglezen",
       "help": "0 = uit. Elke ronde leest de hele repository over het netwerk, dus liever weken dan dagen.",
-      "waiting": "Wacht op zijn beurt op de opslaghost"
+      "waiting": "Wacht op zijn beurt op de opslaghost",
+      "interrupted": "Onderbroken door een herstart; nieuwe poging om {{time}}"
     },
     "forecast": {
       "title": "Prognose",
@@ -6814,7 +6838,29 @@
       "overdueText": "De cloudkopie is verstreken; de laatste goede upload was {{when}}.",
       "summary": "{{count}} cloudkopieën, {{size}} opgeslagen; nieuwste goede upload {{when}}.",
       "summary_one": "{{count}} cloudkopie, {{size}} opgeslagen; laatste goede upload {{when}}.",
-      "summary_other": "{{count}} cloudkopieën, {{size}} opgeslagen; nieuwste goede upload {{when}}."
+      "summary_other": "{{count}} cloudkopieën, {{size}} opgeslagen; nieuwste goede upload {{when}}.",
+      "coverage": {
+        "excluded": "Nergens geback-upt: {{names}} ({{size}}) staan bij Datasets om over te slaan. Haal ze van die lijst, anders gaan ze verloren met deze opslaghost.",
+        "notSent": "Nergens geback-upt: {{names}} ({{size}}). De datapools van de opslaghost gaan naar de cloudkopie met de huidige Professional+-back-upengine."
+      },
+      "schedule": {
+        "assumed": "(aangenomen tot er een upload is gemeten)",
+        "auto": "Volledige kopie elke {{days}} dagen (automatisch): {{size}} met {{rate}} kost ongeveer {{hours}} uur per nacht.",
+        "manual": "Volledige kopie elke {{days}} dagen (handmatig ingesteld; automatisch zou {{auto}} dagen kiezen).",
+        "noFit": "Zelfs met 90 dagen hebben de volledige kopieën {{percent}}% van de kortste nacht nodig: verhoog de uploadlimiet of sla gegevens over.",
+        "firstCopy": "Eerste kopie nog te versturen: {{size}} (benodigde nachten bij deze snelheid: {{nights}}).",
+        "slow": "Een volledige kopie van alles kost {{nights}} nachten bij {{rate}}, meer dan de helft van het interval voor volledige kopieën ({{days}} dagen).",
+        "late": "Volledige kopie te laat, dus de nieuwste herstelpunten verlopen eerder: {{names}}",
+        "cost": "Geschatte maandelijkse kosten: ongeveer {{first}} in het eerste jaar, {{steady}} zodra elke jaarlijkse kopie wordt bewaard."
+      },
+      "interval": {
+        "label": "Volledige kopieën",
+        "suggested": "Automatisch zou {{days}} dagen kiezen.",
+        "autoNow": "Automatisch (nu {{days}} dagen)",
+        "auto": "Automatisch (30, 60 of 90 dagen)",
+        "every": "Elke {{days}} dagen",
+        "other": "Een ander aantal dagen"
+      }
     },
     "clone": {
       "loadFailed": "Wat er gekloond kan worden, kon niet worden geladen.",
@@ -7810,6 +7856,7 @@
     "target": "Upgraden naar",
     "targetPlaceholder": "Release, bijvoorbeeld 14.3",
     "latest": "De nieuwste release die de host aangeboden krijgt",
+    "noneOffered": "Up-to-date: er wordt geen nieuwere release aan deze host aangeboden",
     "noJob": "Nog niet vanuit SysManage geüpgraded",
     "chooseTarget": "Kies de release om naar te upgraden",
     "start": "Upgraden",
@@ -7950,5 +7997,29 @@
       "backups": "Back-ups",
       "unclassified": "Niet-ingedeelde opdrachten"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "Deze host zit in het Release Preview-kanaal van Windows Insider: hij krijgt komende Windows-updates en -versies eerder, maar het zijn uitgebrachte builds die Microsoft onderhoudt, dus beveiligingsoplossingen zijn van toepassing en zijn kwetsbaarheden worden zoals gewoonlijk beoordeeld.",
+    "previewIntroChannel": "Deze host krijgt van Microsoft Windows Insider-previewbuilds ({{channel}}-kanaal) in plaats van de uitgebrachte Windows-versies.",
+    "previewIntro": "Deze host krijgt van Microsoft Windows Insider-previewbuilds in plaats van de uitgebrachte Windows-versies.",
+    "previewSecurity": "Microsoft publiceert geen beveiligingsoplossingen of CVE-gegevens voor Insider-builds, dus zijn kwetsbaarheden kunnen niet worden beoordeeld.",
+    "previewUpdates": "Windows Update biedt hem nieuwe previewbuilds en updates voor die builds aan, niet de maandelijkse updates van de uitgebrachte versies; SysManage toont en installeert wat Windows Update aanbiedt.",
+    "leaving": "Hij is zo ingesteld dat hij het Insider-programma verlaat zodra de volgende versie van Windows uitkomt.",
+    "howToLeave": "Om terug te gaan naar een uitgebrachte Windows-versie stelt u hem zo in dat hij geen previewbuilds meer krijgt zodra de volgende versie uitkomt, of installeert u een uitgebrachte versie opnieuw."
+  },
+  "rebootDeferred": {
+    "title": "Herstart uitgesteld",
+    "chip": "Herstart uitgesteld",
+    "unknownJob": "onbekende taak",
+    "withPercent": "Herstart wacht tot een back-uptaak klaar is: {{job}}, {{percent}}% gelezen, gestart {{started}}.",
+    "plain": "Herstart wacht tot een back-uptaak klaar is: {{job}}, gestart {{started}}.",
+    "releaseUpgrade": "De release-upgrade herstart deze host en wacht daarom tot een back-uptaak klaar is: {{job}}, gestart {{started}}.",
+    "osUpgrade": "De update herstart deze host en wacht daarom tot een back-uptaak klaar is: {{job}}, gestart {{started}}.",
+    "deadline": "Loopt de taak om {{time}} nog, dan gaat de herstart toch door.",
+    "sent": "Herstart aangevraagd zonder te wachten.",
+    "rebootNow": "Toch nu herstarten",
+    "confirmTitle": "Nu herstarten?",
+    "confirmText": "De herstart stopt de lopende back-uptaak ({{job}}). Die draait opnieuw ongeveer 30 minuten nadat de host terug is."
   }
 }

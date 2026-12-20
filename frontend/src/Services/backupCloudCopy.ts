@@ -8,6 +8,7 @@
 // every edition, also after a lapse.
 
 import axiosInstance from './api';
+import type { OffsiteCoverage } from './backups';
 
 const base = '/api/v1/backups/offsite';
 
@@ -19,7 +20,9 @@ export interface BandwidthRule {
 }
 
 export interface CloudCopySettings {
-  full_every_days: number;
+  /** 'auto': 30, 60 or 90 days, chosen from size, rate and churn (2026-12-20). */
+  full_every_days: number | 'auto';
+  full_every_manual?: boolean;
   run_hour_utc: number;
   keep_monthly: number;
   keep_yearly: number;
@@ -47,12 +50,55 @@ export interface CloudCopyHostDataset {
   in_copy: boolean;
   // one full copy of it a month at the copy's storage class (Professional+)
   monthly_usd?: number;
+  pool?: string;
+  type?: 'filesystem' | 'volume';
+  // a dataset of a data pool (every pool but the one / is on)
+  data_pool?: boolean;
+  // about what a compressed full carries
+  compressed_bytes?: number;
+  full_in_progress?: { bytes_sent: number; started_at: string | null };
 }
 
 export interface CloudCopyHostDatasets {
   reported_at: string | null;
   storage_dataset: string | null;
+  // the copy sends the data pools (an engine with rolling fulls)
+  data_pools?: boolean;
   datasets: CloudCopyHostDataset[];
+}
+
+/** The automatic full interval (Professional+). */
+export interface CloudCopyAutoInterval {
+  days: number;
+  fits: boolean;
+  load_bytes: number;
+  night_bytes: number;
+  load_percent: number | null;
+  hours_per_night: number;
+  rate_bps: number;
+  measured: boolean;
+  night_minutes: number;
+}
+
+/** Rolling fulls: what the copy needs and costs (Professional+). */
+export interface CloudCopySchedule {
+  rate_bps: number;
+  measured: boolean;
+  window_minutes: number;
+  night_bytes: number;
+  total_bytes: number;
+  first_copy_bytes: number;
+  first_copy_datasets: string[];
+  first_copy_nights: number;
+  cycle_nights: number;
+  cycle_too_slow: boolean;
+  steady_hours_per_night: number;
+  monthly_usd_first_year: number;
+  monthly_usd_steady: number;
+  late: string[];
+  interval_days: number;
+  automatic: boolean;
+  auto?: CloudCopyAutoInterval;
 }
 
 export interface CloudCopy {
@@ -82,6 +128,8 @@ export interface CloudCopy {
   // a check or an upload has run with an agent that sends them.
   host_datasets?: CloudCopyHostDatasets | null;
   cost?: { monthly_usd: number; usd_per_tb_month: number; minimum_days: number };
+  coverage?: OffsiteCoverage;
+  schedule?: CloudCopySchedule | null;
   retention_days?: { incremental: number; monthly: number; yearly: number; minimum: number };
 }
 

@@ -405,12 +405,20 @@ def _store_audit(policy: Optional[models.BackupPolicy], audit: Any) -> None:
     policy.storage_audit_at = jobs.now()
 
 
-def _store_outcome(run: models.BackupRun, payload: Dict[str, Any]) -> Dict[str, Any]:
+def _status_of(payload: Dict[str, Any], result: Dict[str, Any]) -> str:
+    """The run's status: restate's word, or ``interrupted`` when the agent
+    says the host restarted under a run that left no result (2026-12-20)."""
     status = payload.get("status")
-    run.status = status if status in jobs.FINAL else "failed"
-    run.exit_code = _int(payload.get("exit"))
+    if result.get("interrupted") == "host_restarted" and status in (None, "failed"):
+        return jobs.INTERRUPTED
+    return status if status in jobs.FINAL and status != jobs.INTERRUPTED else "failed"
+
+
+def _store_outcome(run: models.BackupRun, payload: Dict[str, Any]) -> Dict[str, Any]:
     result = payload.get("result")
     result = result if isinstance(result, dict) else {}
+    run.status = _status_of(payload, result)
+    run.exit_code = _int(payload.get("exit"))
     if isinstance(payload.get("job"), dict):  # the job file it ran (27.4)
         result = {**result, "job": payload["job"]}
     run.result = json.dumps(result)
@@ -798,7 +806,15 @@ def _after_estimate(_db: Session, run: models.BackupRun, policy, result) -> None
 def _after_verify(_db: Session, run: models.BackupRun, policy, _result) -> None:
     """A host's full-read check (Pro+ scheduled verification)."""
     _note_version(policy, "restate_version", run.restate_version)
-    if run.status != "ok":
+    if run.status == jobs.INTERRUPTED:
+        logger.warning(
+            "Backup policy %s: full-read verification on host %s was cut short "
+            "by a restart; it runs again in %s",
+            policy.id,
+            run.host_id,
+            backup_tick.BUSY_RETRY,
+        )
+    elif run.status != "ok":
         logger.error(
             "Backup policy %s: full-read verification ended %s on host %s: %s",
             policy.id,

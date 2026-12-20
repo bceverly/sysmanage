@@ -450,3 +450,15 @@ def test_a_verification_holds_captures_and_storage_jobs(session, sent):
     verify_run.status, verify_run.finished_at = "ok", later
     tick.reconcile(session, later)
     assert [a for a in _actions(sent) if a[1] in ("capture", "prune", "seal")]
+
+
+def test_a_run_a_restart_cut_short_retries_like_a_busy_one(session):
+    """Not a failure (2026-12-20): a capture or storage job its host's
+    restart stopped runs again after BUSY_RETRY."""
+    s = _setup(session)
+    _finish(session, s.policy, s.host.id, "capture", "interrupted", at=NOW)
+    assert tick.capture_due_at(session, s.policy) == NOW + tick.BUSY_RETRY
+    _finish(session, s.policy, s.nas.id, "check", "interrupted", at=NOW)
+    assert tick._storage_retry_ok(
+        session, s.policy, "check", NOW + timedelta(minutes=30)
+    )

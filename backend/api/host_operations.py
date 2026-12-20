@@ -24,7 +24,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import reboot_safety
+from backend.services import reboot_context, reboot_safety
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -88,11 +88,14 @@ def refresh_host_software(
 @router.post("/host/reboot/{host_id}", dependencies=[Depends(JWTBearer())])
 def reboot_host(
     host_id: str,
+    force: bool = False,
     tenant_db: Session = Depends(get_tenant_db),
     current_user=Depends(require_authenticated_user),
 ):
     """
-    Request a system reboot for a specific host.
+    Request a system reboot for a specific host.  The agent waits for a
+    running backup job to finish first (2026-12-20); ``force`` ("Reboot now
+    anyway") reboots without waiting, and the job is retried after.
     """
     # Authorization is resolved on the MAIN engine by require_authenticated_user
     # (user/role data is server-global); the host, the queue AND the audit entry
@@ -114,7 +117,7 @@ def reboot_host(
 
     # Create command message for system reboot
     command_message = create_command_message(
-        command_type="reboot_system", parameters={}
+        command_type="reboot_system", parameters={"force": True} if force else {}
     )
 
     # Send command to agent via message queue (tenant-scoped)
@@ -138,11 +141,32 @@ def reboot_host(
         entity_type=EntityType.HOST,
         entity_id=host_id,
         entity_name=host.fqdn,
-        description=f"Requested system reboot for host {host.fqdn}",
+        description=(
+            f"Requested system reboot for host {host.fqdn} without waiting "
+            "for its backup jobs"
+            if force
+            else f"Requested system reboot for host {host.fqdn}"
+        ),
         result=Result.SUCCESS,
+        details={"force": True} if force else None,
     )
 
     return {"result": True, "message": _("System reboot requested")}
+
+
+@router.get("/host/{host_id}/reboot-deferral", dependencies=[Depends(JWTBearer())])
+def get_reboot_deferral(
+    host_id: str,
+    tenant_db: Session = Depends(get_tenant_db),
+    _current_user=Depends(require_authenticated_user),
+):
+    """The reboot this host's agent holds until a backup job finishes
+    (2026-12-20), polled by the host page; ``reboot_deferred`` is None when
+    nothing waits.  Read from the heartbeat, so no command is queued."""
+    host = tenant_db.query(models.Host).filter(models.Host.id == host_id).first()
+    if not host:
+        raise HTTPException(status_code=404, detail=error_host_not_found())
+    return reboot_context.deferral(host)
 
 
 @router.post("/host/shutdown/{host_id}", dependencies=[Depends(JWTBearer())])

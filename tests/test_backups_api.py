@@ -777,3 +777,13 @@ def test_windows_backs_up_through_the_proxy_once_its_agent_can():
     assert views.coverage(windows) == "unsupported"  # an agent that cannot
     abilities = SimpleNamespace(host_abilities=json.dumps(["package_list"]))
     assert views.coverage(windows, abilities) == "files_and_list"
+
+
+@pytest.fixture(autouse=True)
+def no_offsite_coverage(monkeypatch):
+    """A storage host with no cloud copy is a problem (2026-12-20); these
+    tests count other problems, and the off-site coverage codes have their
+    own tests (tests/services/test_backup_offsite_coverage.py)."""
+    monkeypatch.setattr(
+        "backend.services.backup_offsite_coverage.target_warnings", lambda *_a: []
+    )

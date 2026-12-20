@@ -71,6 +71,16 @@ describe("HostBackupCard", () => {
     expect(getHostBackup).toHaveBeenCalledTimes(1);
   });
 
+  test("a running verification is shown with its progress", async () => {
+    // Only "Running now" deep in the card named it (production, 2026-12-19).
+    const verifying = { id: "r2", action: "verify", status: "running",
+      progress: { phase: "restoring", paths: 321022, read_bytes: 50, total_bytes: 100 } };
+    vi.mocked(getHostBackup).mockResolvedValue(card(verifying));
+    render(<HostBackupCard hostId="h1" />);
+    expect(await screen.findByText(/^Full-read verification: 321,022 paths, .* of .* read$/)).toBeInTheDocument();
+    expect(screen.getByTestId("backup-run-progress")).toBeInTheDocument();
+  });
+
   test("an equipped host offers Repair or upgrade restate to a manager", async () => {
     vi.mocked(hasPermission).mockResolvedValue(true);
     vi.mocked(getHostBackup).mockResolvedValue(card(null));

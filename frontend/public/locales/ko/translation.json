@@ -2827,7 +2827,6 @@
     "selectAll": "모두 선택",
     "stats": {
       "hosts": "영향받는 호스트",
-      "security": "보안 업데이트",
       "total": "전체 OS 업그레이드"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "탐지",
       "status": "상태",
       "seenTimes_one": "{{count}}회 확인됨",
-      "seenTimes_other": "{{count}}회 확인됨"
+      "seenTimes_other": "{{count}}회 확인됨",
+      "allHosts": "모든 호스트"
     },
     "leg": {
       "feed": "규칙 피드",
@@ -5106,7 +5106,8 @@
       "quarantined": "격리됨",
       "resolved": "해결됨",
       "restored": "복원됨",
-      "testSignature": "스캐너 테스트"
+      "testSignature": "스캐너 테스트",
+      "ownFile": "SysManage 자체 파일"
     },
     "subtitle": "각 호스트의 자체 ClamAV가 ClamAV 시그니처와 SysManage 규칙 피드로 실행한 스캔입니다.",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "업데이트 서버에 연결할 수 없었습니다",
       "notPrivileged": "에이전트에 업데이트 프로그램을 실행할 권한이 없습니다",
       "error": "업데이트 프로그램이 실패했습니다"
+    },
+    "ownReason": {
+      "scannerTemp": "스캐너가 읽던 파일의 임시 복사본",
+      "agent": "SysManage 에이전트 자체의 데이터, 로그 또는 격리 영역(SysManage 규칙 피드가 탐지)",
+      "server": "SysManage 서버 엔진 파일(SysManage 규칙 피드가 탐지)",
+      "source": "SysManage 소스, 테스트 또는 로그 파일(SysManage 규칙 피드가 탐지)"
+    },
+    "alwaysSkipped": {
+      "title": "항상 건너뜀",
+      "agent": "에이전트 자체 파일: 상태 및 데이터베이스 디렉터리, 로그와 그 순환 파일, 격리 영역.",
+      "temp": "스캐너의 임시 파일: ClamAV의 압축 해제 파일(clamav-<hex>.tmp, <name>-tmp.<hex>)과 스캔 도우미의 작업 디렉터리로, /tmp 같은 임시 디렉터리 안에 있을 때만 해당합니다. Linux와 BSD에서는 소유자가 root, 에이전트 또는 ClamAV 사용자인 경우에만 ClamAV 파일을 건너뜁니다.",
+      "sysmanage": "SysManage 자체 파일(에이전트 디렉터리, 서버 엔진, SysManage 소스 트리에 있는 맬웨어 엔진의 소스, 테스트, 로그)에서 SysManage 규칙 피드가 탐지한 항목은 미해결 탐지 결과가 아니라 '결정됨' 아래에 SysManage 자체 파일로 기록됩니다. 그곳에서 ClamAV 시그니처나 가져온 규칙이 탐지한 항목은 여전히 탐지 결과입니다."
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "SysManage 서버: 서버로 백업하세요",
       "cloudOnlySkipped": "클라우드 전용 파일이 건너뛰어졌습니다: {{n}}",
       "protectedSkipped": "보호된 파일이 건너뛰어졌습니다: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: 대기 중",
+      "progressOf": "경로 {{paths}}개, {{total}} 중 {{size}} 읽음",
+      "progressJob": "{{job}}: 경로 {{paths}}개, {{size}} 읽음",
+      "progressJobOf": "{{job}}: 경로 {{paths}}개, {{total}} 중 {{size}} 읽음",
+      "storageInUse": "지금 이 스토리지를 사용 중인 작업: {{n}}"
     },
     "loadError": "백업을 불러올 수 없습니다.",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "대기 중",
       "running": "실행 중",
       "untrusted": "신뢰할 수 없음",
-      "verified": "검증됨"
+      "verified": "검증됨",
+      "interrupted": "재시작으로 중단됨, 다시 시도 예정"
     },
     "runs": {
       "action": "작업",
@@ -6093,7 +6112,11 @@
       "quotaNear": "이곳의 백업이 쿼터의 {{percent}}%를 사용하고 있습니다. \"보존할 스냅샷 수\"를 줄이거나, 더 많은 항목을 제외하거나, 공급자에게 더 큰 쿼터를 요청하십시오.",
       "quotaOver": "쿼터 초과: 사용량이 쿼터 아래로 내려가지 않으면 새 백업은 {{date}}에 중지됩니다. 복원은 영향을 받지 않습니다.",
       "proxyNotSetUp": "restate-proxy가 아직 설정되지 않아 이 대상의 백업 설정이나 작업이 어떤 호스트에도 전송되지 않습니다. 대상 편집에서 restate-proxy를 실행하는 스토리지 호스트를 선택하거나, 호스트가 스토리지에 연결하는 방식 변경에서 그 주소를 입력하세요.",
-      "nfsRetired": "SysManage는 더 이상 백업에 NFS를 지원하지 않으므로 이 대상의 백업 설정이나 작업이 어떤 호스트에도 전송되지 않습니다. 이 대상을 restate-proxy로 전환하세요."
+      "nfsRetired": "SysManage는 더 이상 백업에 NFS를 지원하지 않으므로 이 대상의 백업 설정이나 작업이 어떤 호스트에도 전송되지 않습니다. 이 대상을 restate-proxy로 전환하세요.",
+      "offsiteMissing": "다른 곳에 백업되어 있지 않음: 이 스토리지 호스트의 백업과 데이터 풀({{pools}})에 오프사이트 사본이 없습니다. 클라우드 사본을 설정하거나 백업을 다른 스토리지 호스트로 복사하세요.",
+      "offsiteFrozen": "Professional+ 없이는 클라우드 사본이 더 이상 실행되지 않습니다: 스토리지 호스트의 새 데이터는 다른 곳에 백업되지 않습니다. 버킷에 이미 있는 모든 것은 계속 복원할 수 있습니다.",
+      "offsiteUncovered": "어디에도 백업되어 있지 않음: 스토리지 호스트의 {{names}}({{size}})이(가) 클라우드 사본에 없습니다.",
+      "offsiteFirstCopy": "클라우드 사본이 아직 {{names}}({{size}})의 첫 전체 사본을 밤마다 나누어 보내는 중입니다. 완료될 때까지 이 데이터는 다른 곳에 백업되어 있지 않습니다."
     },
     "storage": {
       "confirmed": "확인된 스토리지 작업 파일: {{total}}개 중 {{confirmed}}개",
@@ -6238,7 +6261,8 @@
       "readOnly": "{{days}}일마다 전체 저장소를 다시 읽습니다(변경하려면 Professional+가 필요합니다).",
       "field": "전체 저장소를 다시 읽는 주기(일)",
       "help": "0 = 끄기. 매번 네트워크를 통해 전체 저장소를 읽으므로 일 단위보다 주 단위로 설정하세요.",
-      "waiting": "스토리지 호스트에서 차례를 기다리는 중"
+      "waiting": "스토리지 호스트에서 차례를 기다리는 중",
+      "interrupted": "재시작으로 중단됨; {{time}}에 다시 시도"
     },
     "forecast": {
       "title": "예측",
@@ -6814,7 +6838,29 @@
       "overdueText": "클라우드 복사본이 만료되었습니다; 마지막 좋은 업로드가 {{when}}였습니다.",
       "summary": "{{count}}의 클라우드 복사본, {{size}} 저장; 가장 새로운 좋은 업로드 {{when}}입니다.",
       "summary_one": "{{count}}의 클라우드 복사본, {{size}} 저장; 마지막 좋은 업로드 {{when}}였습니다.",
-      "summary_other": "{{count}}의 클라우드 복사본, {{size}} 저장; 가장 새로운 좋은 업로드 {{when}}입니다."
+      "summary_other": "{{count}}의 클라우드 복사본, {{size}} 저장; 가장 새로운 좋은 업로드 {{when}}입니다.",
+      "coverage": {
+        "excluded": "어디에도 백업되어 있지 않음: {{names}}({{size}})이(가) 제외할 데이터 세트에 있습니다. 그 목록에서 빼지 않으면 이 스토리지 호스트와 함께 잃게 됩니다.",
+        "notSent": "어디에도 백업되어 있지 않음: {{names}}({{size}}). 스토리지 호스트의 데이터 풀은 현재 Professional+ 백업 엔진에서 클라우드 사본에 포함됩니다."
+      },
+      "schedule": {
+        "assumed": "(업로드가 측정될 때까지 추정값)",
+        "auto": "{{days}}일마다 전체 사본(자동): {{size}}을(를) {{rate}}(으)로 보내려면 매일 밤 약 {{hours}}시간이 필요합니다.",
+        "manual": "{{days}}일마다 전체 사본(직접 설정함, 자동이라면 {{auto}}일을 선택).",
+        "noFit": "90일로도 전체 사본에 가장 짧은 밤의 {{percent}}%가 필요합니다: 업로드 한도를 높이거나 데이터를 제외하세요.",
+        "firstCopy": "아직 보내야 할 첫 사본: {{size}}(이 속도로 필요한 밤 수: {{nights}}).",
+        "slow": "모든 데이터의 전체 사본에 {{rate}}(으)로 {{nights}}일 밤이 걸려, 전체 사본 간격({{days}}일)의 절반을 넘습니다.",
+        "late": "전체 사본이 늦어져 최신 복원 지점이 일찍 만료됩니다: {{names}}",
+        "cost": "예상 월 비용: 첫해에는 약 {{first}}, 모든 연간 사본을 보관하게 되면 {{steady}}."
+      },
+      "interval": {
+        "label": "전체 사본",
+        "suggested": "자동이라면 {{days}}일을 선택합니다.",
+        "autoNow": "자동(현재 {{days}}일)",
+        "auto": "자동(30, 60 또는 90일)",
+        "every": "{{days}}일마다",
+        "other": "다른 일수"
+      }
     },
     "clone": {
       "loadFailed": "복제할 수 있는 항목을 불러오지 못했습니다.",
@@ -7810,6 +7856,7 @@
     "target": "업그레이드 대상",
     "targetPlaceholder": "릴리스(예: 14.3)",
     "latest": "호스트에 제공되는 최신 릴리스",
+    "noneOffered": "최신 상태: 이 호스트에 제공되는 새 릴리스가 없습니다",
     "noJob": "아직 SysManage에서 업그레이드하지 않았습니다",
     "chooseTarget": "업그레이드할 릴리스를 선택하십시오",
     "start": "업그레이드",
@@ -7950,5 +7997,29 @@
       "backups": "백업",
       "unclassified": "분류되지 않은 명령"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "이 호스트는 Windows Insider의 Release Preview 채널에 있습니다. 예정된 Windows 업데이트와 버전을 먼저 받지만, Microsoft가 서비스하는 릴리스된 빌드이므로 보안 수정이 적용되고 취약점도 평소처럼 등급이 매겨집니다.",
+    "previewIntroChannel": "이 호스트는 릴리스된 Windows 버전 대신 Microsoft로부터 Windows Insider 미리 보기 빌드({{channel}} 채널)를 받습니다.",
+    "previewIntro": "이 호스트는 릴리스된 Windows 버전 대신 Microsoft로부터 Windows Insider 미리 보기 빌드를 받습니다.",
+    "previewSecurity": "Microsoft는 Insider 빌드에 대한 보안 수정이나 CVE 데이터를 게시하지 않으므로 이 호스트의 취약점에 등급을 매길 수 없습니다.",
+    "previewUpdates": "Windows Update는 릴리스된 버전의 월간 업데이트가 아니라 새 미리 보기 빌드와 해당 빌드용 업데이트를 제공합니다. SysManage는 Windows Update가 제공하는 항목을 나열하고 설치합니다.",
+    "leaving": "다음 Windows 버전이 릴리스되면 Insider 프로그램에서 나가도록 설정되어 있습니다.",
+    "howToLeave": "릴리스된 Windows 버전으로 돌아가려면 다음 버전이 릴리스될 때 미리 보기 빌드 받기를 중지하도록 설정하거나, 릴리스된 버전을 다시 설치하십시오."
+  },
+  "rebootDeferred": {
+    "title": "재부팅 연기됨",
+    "chip": "재부팅 연기됨",
+    "unknownJob": "알 수 없는 작업",
+    "withPercent": "재부팅이 백업 작업이 끝나기를 기다리는 중: {{job}}, {{percent}}% 읽음, {{started}} 시작.",
+    "plain": "재부팅이 백업 작업이 끝나기를 기다리는 중: {{job}}, {{started}} 시작.",
+    "releaseUpgrade": "릴리스 업그레이드는 이 호스트를 재부팅하므로 백업 작업이 끝나기를 기다립니다: {{job}}, {{started}} 시작.",
+    "osUpgrade": "이 업데이트는 호스트를 재시작하므로 백업 작업이 끝나기를 기다립니다: {{job}}, {{started}} 시작.",
+    "deadline": "{{time}}에도 작업이 계속 실행 중이면 재부팅이 그대로 진행됩니다.",
+    "sent": "기다리지 않고 재부팅을 요청했습니다.",
+    "rebootNow": "그래도 지금 재부팅",
+    "confirmTitle": "지금 재부팅하시겠습니까?",
+    "confirmText": "재부팅하면 실행 중인 백업 작업({{job}})이 중지됩니다. 호스트가 돌아온 후 약 30분 뒤에 다시 실행됩니다."
   }
 }

@@ -22,6 +22,7 @@ import {
 } from '../../Services/backupCloudCopy';
 import { apiDetail, formatBytes, formatTime } from './backupLabels';
 import CloudCopyOtherDatasets from './CloudCopyOtherDatasets';
+import { IntervalField } from './CloudCopySchedule';
 
 // File names the commands above read (not prose).
 const LIFECYCLE_FILE = 'lifecycle.json';
@@ -130,7 +131,8 @@ export const CloudCopyDialog: React.FC<{
                     </TextField>
                     <FormControlLabel control={<Checkbox checked={objectLock} onChange={e => setObjectLock(e.target.checked)} />}
                                       label={t('backups.cloudCopy.objectLock', 'Object Lock: nobody can delete a copy before it expires')} />
-                    <TextField label={t('backups.cloudCopy.fullEvery', 'A full copy every (days)')} {...numberField(settings.full_every_days, set('full_every_days'))} />
+                    <IntervalField settings={settings} suggested={copy?.schedule?.auto?.days}
+                                   onChange={next => setSettings(s => ({ ...s, ...next }))} />
                     <TextField label={t('backups.cloudCopy.runHour', 'Upload each day at (hour, UTC)')} {...numberField(settings.run_hour_utc, set('run_hour_utc'))} />
                     <TextField label={t('backups.cloudCopy.keepMonthly', 'Monthly copies to keep')} {...numberField(settings.keep_monthly, set('keep_monthly'))} />
                     <TextField label={t('backups.cloudCopy.keepYearly', 'Yearly copies to keep')} {...numberField(settings.keep_yearly, set('keep_yearly'))} />

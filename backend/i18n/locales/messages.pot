@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-18 12:41-0500\n"
+"POT-Creation-Date: 2026-12-20 08:27-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -192,7 +192,7 @@ msgstr ""
 msgid "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgstr ""
 
-#: backend/api/host_bulk_admin.py:72 backend/api/host.py:238
+#: backend/api/host_bulk_admin.py:72 backend/api/host.py:240
 msgid "Permission denied: DELETE_HOST role required"
 msgstr ""
 
@@ -218,7 +218,7 @@ msgstr ""
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:126
 #: backend/api/malware_policies.py:67 backend/api/posture.py:375
-#: backend/api/package_manager_repair.py:79 backend/api/backups.py:145
+#: backend/api/package_manager_repair.py:79 backend/api/backups.py:146
 #: backend/api/config_mgmt_profiles.py:136 backend/api/backups_gone.py:289
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:98
 #: backend/api/content_lifecycle_roles.py:34 backend/api/machines.py:149
@@ -298,7 +298,7 @@ msgstr ""
 msgid "System update command sent to {hostname}"
 msgstr ""
 
-#: backend/api/fleet.py:444 backend/api/host_operations.py:104
+#: backend/api/fleet.py:444 backend/api/host_operations.py:107
 #: backend/api/host_bulk_operations.py:55
 msgid "Permission denied: REBOOT_HOST role required"
 msgstr ""
@@ -372,8 +372,8 @@ msgstr ""
 #: backend/api/updates/os_upgrade_routes.py:58
 #: backend/api/updates/query_routes.py:162
 #: backend/api/updates/execution_routes.py:365
-#: backend/api/updates/release_upgrade_routes.py:90 backend/api/backups.py:157
-#: backend/api/backups.py:160 backend/api/auto_updates.py:243
+#: backend/api/updates/release_upgrade_routes.py:91 backend/api/backups.py:158
+#: backend/api/backups.py:161 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
 #: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:258 backend/api/child_host_utils.py:110
@@ -456,18 +456,18 @@ msgstr ""
 msgid "Cloud backup account not found"
 msgstr ""
 
-#: backend/api/cloud_backup.py:145 backend/api/backups.py:181
+#: backend/api/cloud_backup.py:145 backend/api/backups.py:182
 #, python-format
 msgid "%s is out of range"
 msgstr ""
 
 #: backend/api/cloud_backup.py:150 backend/api/cloud_backup_kinds.py:107
-#: backend/api/backups.py:185
+#: backend/api/backups.py:186
 msgid "Interval (hours)"
 msgstr ""
 
 #: backend/api/cloud_backup.py:151 backend/api/cloud_backup_kinds.py:110
-#: backend/api/backups.py:186
+#: backend/api/backups.py:187
 msgid "Window start hour"
 msgstr ""
 
@@ -952,9 +952,9 @@ msgid "The compliance module is not currently available."
 msgstr ""
 
 #: backend/api/fips_actions.py:97 backend/api/image_mode_actions.py:147
-#: backend/api/updates/os_upgrade_routes.py:218
-#: backend/api/updates/os_upgrade_routes.py:477
-#: backend/api/updates/release_upgrade_routes.py:81
+#: backend/api/updates/os_upgrade_routes.py:220
+#: backend/api/updates/os_upgrade_routes.py:479
+#: backend/api/updates/release_upgrade_routes.py:82
 #: backend/api/lifecycle_actions.py:126
 msgid "Permission denied: APPLY_HOST_OS_UPGRADE role required"
 msgstr ""
@@ -1199,35 +1199,35 @@ msgid ""
 "instead of registering server-scoped."
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:56
+#: backend/api/backups_four_eyes.py:59
 msgid "Four-eyes approval needs the Enterprise backup operations engine"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:65 backend/api/backups_recovery.py:321
+#: backend/api/backups_four_eyes.py:68 backend/api/backups_recovery.py:321
 msgid "This restore request has expired; ask for the restore again"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:67
+#: backend/api/backups_four_eyes.py:70
 msgid "This restore request has already been decided"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:68
+#: backend/api/backups_four_eyes.py:71
 msgid "Permission denied: Restore Files role required"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:71 backend/api/backups_recovery.py:322
+#: backend/api/backups_four_eyes.py:74 backend/api/backups_recovery.py:322
 msgid "A restore you asked for must be approved by someone else"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:75 backend/api/backups_recovery.py:323
+#: backend/api/backups_four_eyes.py:78 backend/api/backups_recovery.py:323
 msgid "Only the person who asked for this restore can withdraw it"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:111 backend/api/backups_four_eyes.py:114
+#: backend/api/backups_four_eyes.py:114 backend/api/backups_four_eyes.py:117
 msgid "Restore request not found"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:230
+#: backend/api/backups_four_eyes.py:233
 msgid "This server cannot carry out this kind of request"
 msgstr ""
 
@@ -3504,27 +3504,27 @@ msgstr ""
 msgid "Software inventory update requested"
 msgstr ""
 
-#: backend/api/host_operations.py:145
+#: backend/api/host_operations.py:154
 msgid "System reboot requested"
 msgstr ""
 
-#: backend/api/host_operations.py:164 backend/api/host_bulk_operations.py:58
+#: backend/api/host_operations.py:173 backend/api/host_bulk_operations.py:58
 msgid "Permission denied: SHUTDOWN_HOST role required"
 msgstr ""
 
-#: backend/api/host_operations.py:202
+#: backend/api/host_operations.py:211
 msgid "System shutdown requested"
 msgstr ""
 
-#: backend/api/host_operations.py:221 backend/api/host_bulk_operations.py:61
+#: backend/api/host_operations.py:230 backend/api/host_bulk_operations.py:61
 msgid "Permission denied: UPDATE_AGENT role required"
 msgstr ""
 
-#: backend/api/host_operations.py:257
+#: backend/api/host_operations.py:266
 msgid "Agent update requested"
 msgstr ""
 
-#: backend/api/host_operations.py:313
+#: backend/api/host_operations.py:322
 msgid "Package collection requested"
 msgstr ""
 
@@ -4173,7 +4173,7 @@ msgid "Ubuntu Pro enrollment initiated"
 msgstr ""
 
 #: backend/api/ubuntu_pro_settings.py:434
-#: backend/api/updates/os_upgrade_routes.py:279
+#: backend/api/updates/os_upgrade_routes.py:281
 #: backend/api/updates/execution_routes.py:115
 msgid "Host not found or inactive"
 msgstr ""
@@ -4230,19 +4230,19 @@ msgstr ""
 msgid "Cleanup policy deleted"
 msgstr ""
 
-#: backend/api/host.py:278 backend/api/diagnostics.py:85
+#: backend/api/host.py:280 backend/api/diagnostics.py:85
 msgid "Permission denied: VIEW_HOST_DETAILS role required"
 msgstr ""
 
-#: backend/api/host.py:668
+#: backend/api/host.py:670
 msgid "Host already exists"
 msgstr ""
 
-#: backend/api/host.py:775
+#: backend/api/host.py:777
 msgid "Registration absorbed: host was recently deleted"
 msgstr ""
 
-#: backend/api/host.py:864
+#: backend/api/host.py:866
 #, python-format
 msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr ""
@@ -4504,26 +4504,26 @@ msgstr ""
 msgid "License installed successfully"
 msgstr ""
 
-#: backend/api/license_management.py:307
+#: backend/api/license_management.py:332
 msgid "Administrator privileges required to restart SysManage"
 msgstr ""
 
-#: backend/api/license_management.py:315
+#: backend/api/license_management.py:340
 #, python-format
 msgid ""
 "This server has no restart helper installed. Restart SysManage on the server "
 "with: %(command)s"
 msgstr ""
 
-#: backend/api/license_management.py:323
+#: backend/api/license_management.py:348
 msgid "A restart of SysManage has already been requested."
 msgstr ""
 
-#: backend/api/license_management.py:329
+#: backend/api/license_management.py:354
 msgid "Could not request the restart; see the server log for details"
 msgstr ""
 
-#: backend/api/license_management.py:368
+#: backend/api/license_management.py:393
 msgid "SysManage will restart within about a minute."
 msgstr ""
 
@@ -4631,41 +4631,41 @@ msgstr ""
 msgid "Invalid image file. Please upload a valid image."
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:194
-#: backend/api/updates/release_upgrade_routes.py:48
+#: backend/api/updates/os_upgrade_routes.py:196
+#: backend/api/updates/release_upgrade_routes.py:49
 #, python-format
 msgid "This host cannot take a release upgrade (%s)"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:200
-#: backend/api/updates/os_upgrade_routes.py:411
+#: backend/api/updates/os_upgrade_routes.py:202
+#: backend/api/updates/os_upgrade_routes.py:413
 msgid "OS upgrade command queued for host"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:231
+#: backend/api/updates/os_upgrade_routes.py:233
 msgid "Invalid package managers for OS upgrades: {}"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:289
+#: backend/api/updates/os_upgrade_routes.py:291
 msgid ""
 "This is an image-mode host; update the OS image instead of applying package "
 "upgrades."
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:298
+#: backend/api/updates/os_upgrade_routes.py:300
 msgid "No OS upgrades available for this host"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:381
+#: backend/api/updates/os_upgrade_routes.py:383
 #, python-format
 msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:439
+#: backend/api/updates/os_upgrade_routes.py:441
 msgid "Failed to queue OS upgrade command"
 msgstr ""
 
-#: backend/api/updates/os_upgrade_routes.py:502
+#: backend/api/updates/os_upgrade_routes.py:504
 #: backend/api/updates/execution_routes.py:318
 msgid "host_ids cannot be empty"
 msgstr ""
@@ -4732,13 +4732,17 @@ msgstr ""
 msgid "Invalid target version"
 msgstr ""
 
-#: backend/api/updates/release_upgrade_routes.py:101
+#: backend/api/updates/release_upgrade_routes.py:46
+msgid "Only a newer release can be upgraded to"
+msgstr ""
+
+#: backend/api/updates/release_upgrade_routes.py:102
 #, python-format
 msgid ""
 "Requested a release upgrade of host %(fqdn)s to %(version)s (%(method)s)"
 msgstr ""
 
-#: backend/api/updates/release_upgrade_routes.py:106
+#: backend/api/updates/release_upgrade_routes.py:107
 msgid "the latest release"
 msgstr ""
 
@@ -4911,124 +4915,124 @@ msgstr ""
 msgid "KVM network list requested. Results will be returned shortly."
 msgstr ""
 
-#: backend/api/backups.py:176
+#: backend/api/backups.py:177
 #, python-format
 msgid "%s must be an absolute path without '..'"
 msgstr ""
 
-#: backend/api/backups.py:187
+#: backend/api/backups.py:188
 msgid "Snapshots to keep"
 msgstr ""
 
-#: backend/api/backups.py:188
+#: backend/api/backups.py:189
 msgid "Check interval (days)"
 msgstr ""
 
-#: backend/api/backups.py:192
+#: backend/api/backups.py:193
 msgid "Quiesce hooks must be up to 10 short lowercase names"
 msgstr ""
 
-#: backend/api/backups.py:205
+#: backend/api/backups.py:206
 msgid "At most 50 path rules can be set"
 msgstr ""
 
-#: backend/api/backups.py:216
+#: backend/api/backups.py:217
 msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
 msgstr ""
 
-#: backend/api/backups.py:224 backend/api/backups_drift.py:103
+#: backend/api/backups.py:225 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
 msgid "The snapshot name is not valid"
 msgstr ""
 
-#: backend/api/backups.py:226
+#: backend/api/backups.py:227
 msgid "At most 50 paths can be restored at once"
 msgstr ""
 
-#: backend/api/backups.py:229
+#: backend/api/backups.py:230
 msgid "A restore path is empty or too long"
 msgstr ""
 
-#: backend/api/backups.py:231
+#: backend/api/backups.py:232
 msgid "A restore path must not contain '..'"
 msgstr ""
 
-#: backend/api/backups.py:237
+#: backend/api/backups.py:238
 msgid "A restore path must be absolute, such as /home/alice/notes.txt"
 msgstr ""
 
-#: backend/api/backups.py:251
+#: backend/api/backups.py:252
 msgid "Name the paths to put back; a whole host is not restored in place"
 msgstr ""
 
-#: backend/api/backups.py:257
+#: backend/api/backups.py:258
 msgid "Each path restored in place must be specific, such as /etc/nginx"
 msgstr ""
 
-#: backend/api/backups.py:262
+#: backend/api/backups.py:263
 msgid "Confirm that the host's files at these paths will be replaced"
 msgstr ""
 
-#: backend/api/backups.py:433
+#: backend/api/backups.py:436
 msgid "No backup policy"
 msgstr ""
 
-#: backend/api/backups.py:452
+#: backend/api/backups.py:455
 msgid ""
 "This host's backup target still uses NFS, which SysManage no longer supports "
 "for backups. Switch the target to restate-proxy."
 msgstr ""
 
-#: backend/api/backups.py:466
+#: backend/api/backups.py:469
 #, python-format
 msgid "This host cannot run backups yet (%s)"
 msgstr ""
 
-#: backend/api/backups.py:474
+#: backend/api/backups.py:477
 msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
 msgstr ""
 
-#: backend/api/backups.py:480
+#: backend/api/backups.py:483
 msgid "This host's backup is not configured yet"
 msgstr ""
 
-#: backend/api/backups.py:497
+#: backend/api/backups.py:500
 msgid "The backup storage host is not ready"
 msgstr ""
 
-#: backend/api/backups.py:538
+#: backend/api/backups.py:541
 msgid "Unknown backup action"
 msgstr ""
 
-#: backend/api/backups.py:556
+#: backend/api/backups.py:559
 msgid "An encrypted repository cannot be repacked on the storage host"
 msgstr ""
 
-#: backend/api/backups.py:560
+#: backend/api/backups.py:563
 msgid "That backup job is already queued or running"
 msgstr ""
 
-#: backend/api/backups.py:662
+#: backend/api/backups.py:665
 msgid ""
 "This backup is encrypted to your break-glass escrow key, which SysManage "
 "never holds. Restore it by hand with restate and that key, as the server "
 "recovery runbook describes."
 msgstr ""
 
-#: backend/api/backups.py:681 backend/api/backups_drift.py:114
+#: backend/api/backups.py:684 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
 msgid "This host's restate cannot do this yet; upgrade restate"
 msgstr ""
 
-#: backend/api/backups.py:693
+#: backend/api/backups.py:696
 msgid "This snapshot's repository is no longer kept"
 msgstr ""
 
-#: backend/api/backups.py:776 backend/api/backups.py:779
+#: backend/api/backups.py:779 backend/api/backups.py:782
 msgid "Backup run not found"
 msgstr ""
 
@@ -6615,93 +6619,93 @@ msgstr ""
 msgid "Failed to get failed messages: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:234
+#: backend/websocket/queue_operations.py:237
 #, python-format
 msgid ""
 "Enqueued message: id=%(message_id)s, type=%(message_type)s, "
 "direction=%(direction)s, host_id=%(host_id)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:434
+#: backend/websocket/queue_operations.py:437
 #, python-format
 msgid "Marked message as processing: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:441
+#: backend/websocket/queue_operations.py:444
 #, python-format
 msgid "Failed to mark message %(message_id)s as processing: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:484
+#: backend/websocket/queue_operations.py:487
 #, python-format
 msgid "Marked message as completed: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:491
+#: backend/websocket/queue_operations.py:494
 #, python-format
 msgid "Failed to mark message %(message_id)s as completed: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:592
+#: backend/websocket/queue_operations.py:595
 #, python-format
 msgid "Marked message as sent (awaiting ack): %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:599
+#: backend/websocket/queue_operations.py:602
 #, python-format
 msgid "Failed to mark message %(message_id)s as sent: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:628
+#: backend/websocket/queue_operations.py:631
 #, python-format
 msgid "Cannot acknowledge unknown message: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:638
+#: backend/websocket/queue_operations.py:641
 #, python-format
 msgid "Message acknowledged by agent: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:651
+#: backend/websocket/queue_operations.py:654
 #, python-format
 msgid "Failed to mark message %(message_id)s as acknowledged: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:715
+#: backend/websocket/queue_operations.py:718
 #, python-format
 msgid "No acknowledgment received within %d seconds"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:727
+#: backend/websocket/queue_operations.py:730
 #, python-format
 msgid "Scheduled %d unacknowledged messages for retry"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:735
+#: backend/websocket/queue_operations.py:738
 #, python-format
 msgid "Error retrying unacknowledged messages: %s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:799
+#: backend/websocket/queue_operations.py:802
 #, python-format
 msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:815
+#: backend/websocket/queue_operations.py:818
 #, python-format
 msgid ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
 "%(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:833
+#: backend/websocket/queue_operations.py:836
 #, python-format
 msgid "Failed to mark message %(message_id)s as failed: %(error)s"
 msgstr ""
 
-#: backend/websocket/queue_operations.py:855
+#: backend/websocket/queue_operations.py:858
 #, python-format
 msgid "Failed to deserialize message %(message_id)s: %(error)s"
 msgstr ""
@@ -6735,7 +6739,7 @@ msgstr ""
 msgid "Rate limit exceeded. Please retry later."
 msgstr ""
 
-#: backend/startup/fleet_rate_middleware.py:150
+#: backend/startup/fleet_rate_middleware.py:160
 msgid ""
 "You have sent commands to too many hosts one at a time; this request cannot "
 "wait for approval, so it was refused"
@@ -6760,7 +6764,7 @@ msgstr ""
 
 #: backend/services/asset_discovery_review.py:366
 #: backend/services/malware_quarantine.py:155
-#: backend/services/malware_review.py:281
+#: backend/services/malware_review.py:320
 msgid "A reason of at least 3 characters is required"
 msgstr ""
 
@@ -6904,7 +6908,7 @@ msgid ""
 msgstr ""
 
 #: backend/services/fleet_four_eyes.py:207
-#: backend/services/fleet_rate_hold.py:405
+#: backend/services/fleet_rate_hold.py:438
 #, python-brace-format
 msgid ""
 "This action is aimed at {count} hosts and waits for a second person to "
@@ -6938,7 +6942,7 @@ msgid "Profile '%s' must contain a JSON array of DSC resources"
 msgstr ""
 
 #: backend/services/malware_scan_jobs.py:152
-#: backend/services/malware_scans.py:194
+#: backend/services/malware_scans.py:200
 #: backend/services/malware_quarantine.py:148
 msgid "Malware detection is not available"
 msgstr ""
@@ -7075,35 +7079,35 @@ msgid ""
 "backups run as scheduled."
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:77
+#: backend/services/backup_offsite_runs.py:78
 msgid "An off-site job for this copy is already queued or running"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:103
+#: backend/services/backup_offsite_runs.py:104
 msgid "No such host"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:185
+#: backend/services/backup_offsite_runs.py:195
 msgid "This off-site copy is turned off"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:189
+#: backend/services/backup_offsite_runs.py:199
 msgid "This off-site copy has no key"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:225
+#: backend/services/backup_offsite_runs.py:235
 msgid "This restore point's chain is not complete in the bucket"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:229
+#: backend/services/backup_offsite_runs.py:239
 msgid "This chain spans two keys"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:271
+#: backend/services/backup_offsite_runs.py:284
 msgid "The thaw tier is Bulk or Standard"
 msgstr ""
 
-#: backend/services/backup_offsite_runs.py:332
+#: backend/services/backup_offsite_runs.py:345
 msgid "The storage host has said nothing about this job for a day"
 msgstr ""
 
@@ -7143,11 +7147,11 @@ msgstr ""
 msgid "SysManage System"
 msgstr ""
 
-#: backend/services/malware_scans.py:197
+#: backend/services/malware_scans.py:203
 msgid "Choose at least one host to scan"
 msgstr ""
 
-#: backend/services/malware_scans.py:200
+#: backend/services/malware_scans.py:206
 msgid "At most 500 hosts can be scanned in one request"
 msgstr ""
 
@@ -7333,28 +7337,28 @@ msgstr ""
 msgid "This off-site copy has no key yet"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:399
+#: backend/services/fleet_rate_hold.py:432
 msgid ""
 "This action is aimed at every host at a site that has not yet reported how "
 "many hosts it has, and waits for a second person to approve it"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:409
+#: backend/services/fleet_rate_hold.py:442
 #, python-brace-format
 msgid ""
 "You have sent commands to {count} hosts one at a time within a few minutes; "
 "this one waits for a second person to approve it"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:467
+#: backend/services/fleet_rate_hold.py:500
 msgid "This request can only be approved from a signed-in session"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:475
+#: backend/services/fleet_rate_hold.py:508
 msgid "You may not perform this request yourself"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:491
+#: backend/services/fleet_rate_hold.py:524
 msgid "Permission denied: approving this request takes the roles it uses"
 msgstr ""
 
@@ -7913,12 +7917,12 @@ msgstr ""
 msgid "Deleted {entity_type} '{entity_name}'"
 msgstr ""
 
-#: backend/services/malware_review.py:69
+#: backend/services/malware_review.py:70
 #, python-format
 msgid "Unknown finding status: %s"
 msgstr ""
 
-#: backend/services/malware_review.py:278
+#: backend/services/malware_review.py:317
 #, python-format
 msgid "That decision cannot be made here: %s"
 msgstr ""
@@ -8025,6 +8029,13 @@ msgstr ""
 
 #: backend/services/vault_service.py:589
 msgid "Could not reach the secrets store. The server log has the details."
+msgstr ""
+
+#: backend/services/reboot_deferrals.py:55
+#, python-format
+msgid ""
+"Reboot of %(host)s deferred: it waits for the backup job (%(job)s) running "
+"there to finish, at most until %(deadline)s"
 msgstr ""
 
 #: backend/services/backup_replicas.py:777

@@ -47,6 +47,7 @@ import {
 } from "./hostDetailHelpers";
 import AsyncButton from '../AsyncButton';
 import AbilityTooltip from "../AbilityTooltip";
+import WindowsInsiderBadge from "../WindowsInsiderBadge";
 
 interface HostTag {
   id: string;
@@ -580,8 +581,9 @@ const HostOsInfoCard: React.FC<{
               <Typography variant="body2" color="textSecondary">
                 {t("hostDetail.platform", "Platform")}
               </Typography>
-              <Typography variant="body1">
+              <Typography variant="body1" component="div">
                 {host.platform || t("common.notAvailable")}
+                <WindowsInsiderBadge insider={host.windows_insider} sx={{ ml: 1 }} />
               </Typography>
             </Grid>
             <Grid size={{ xs: 12 }}>

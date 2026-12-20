@@ -156,3 +156,13 @@ def test_a_storage_host_with_no_usable_name_leaves_it_pending(session):
     s.nas.fqdn = "nas.lab"
     assert proxy.adopt_storage_host(s.target, s.nas) is False
     assert s.target.proxy_host == "proxy.example.lan"
+
+
+@pytest.fixture(autouse=True)
+def no_offsite_coverage(monkeypatch):
+    """A storage host with no cloud copy is a problem (2026-12-20); these
+    tests count other problems, and the off-site coverage codes have their
+    own tests (tests/services/test_backup_offsite_coverage.py)."""
+    monkeypatch.setattr(
+        "backend.services.backup_offsite_coverage.target_warnings", lambda *_a: []
+    )

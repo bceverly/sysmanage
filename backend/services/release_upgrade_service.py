@@ -123,6 +123,9 @@ def eligibility(host: Any, detected: Iterable[str] = ()) -> Dict[str, Any]:
             answer["targets"].append(version)
     if not answer.get("current"):
         answer["current"] = identity.version
+    # Never a downgrade or the running release, whatever an agent or scan
+    # reported (2026-12-20).
+    answer["targets"] = [t for t in answer["targets"] if is_newer(t, answer["current"])]
     answer.update(
         host_id=str(host.id),
         fqdn=host.fqdn,
@@ -131,6 +134,25 @@ def eligibility(host: Any, detected: Iterable[str] = ()) -> Dict[str, Any]:
         eligible=bool(answer.get("supported")),
     )
     return answer
+
+
+REASON_NOT_NEWER = "not_newer"
+_NUMBERS = re.compile(r"\d+")
+
+
+def _version_key(version: Optional[str]) -> Optional[tuple]:
+    """``(26, 4)`` from ``26.04 LTS`` or ``Fedora 43``; None without numbers."""
+    found = _NUMBERS.findall(str(version or ""))
+    return tuple(int(part) for part in found[:4]) if found else None
+
+
+def is_newer(target: Optional[str], current: Optional[str]) -> bool:
+    """Only an upgrade is ever offered or started (2026-12-20).  True when
+    ``current`` cannot be read: nothing to compare against."""
+    want, have = _version_key(target), _version_key(current)
+    if have is None:
+        return True
+    return want is not None and want > have
 
 
 def check_target(answer: Dict[str, Any], to_version: Optional[str]) -> Optional[str]:
@@ -145,6 +167,10 @@ def check_target(answer: Dict[str, Any], to_version: Optional[str]) -> Optional[
                 REASON_NEEDS_TARGET, "Choose the release to upgrade to"
             )
         target = targets[0]
+    if target is not None and not is_newer(target, answer.get("current")):
+        raise ReleaseUpgradeError(
+            REASON_NOT_NEWER, "Only a newer release can be upgraded to"
+        )
     return target
 
 

@@ -43,6 +43,7 @@ def _refusal(error: service.ReleaseUpgradeError) -> str:
     known = {
         service.REASON_NEEDS_TARGET: _("Choose the release to upgrade to"),
         "invalid_target": _("Invalid target version"),
+        service.REASON_NOT_NEWER: _("Only a newer release can be upgraded to"),
     }
     return known.get(
         error.code, _("This host cannot take a release upgrade (%s)") % error.code

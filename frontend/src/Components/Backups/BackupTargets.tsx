@@ -16,7 +16,7 @@ import Button from '@mui/material/Button';
 import Stack from '@mui/material/Stack';
 
 import { useModuleLicensed } from '../../hooks/useModuleLicensed';
-import type { BackupOverview, BackupTarget } from '../../Services/backups';
+import type { BackupHost, BackupOverview, BackupTarget } from '../../Services/backups';
 import BackupTargetCard, { TargetDialog } from './BackupTargetCard';
 
 export const targetsOf = (data: BackupOverview): BackupTarget[] =>
@@ -25,6 +25,23 @@ export const targetsOf = (data: BackupOverview): BackupTarget[] =>
 /** Every target's storage host: none of them is offered host actions. */
 export const storageHostIds = (data: BackupOverview): string[] =>
     targetsOf(data).map(target => target.storage_host_id).filter((id): id is string => !!id);
+
+/** The hosts whose backup job is running now against each storage host's
+ *  targets (a capture, a verification, a restore, or the storage side's own
+ *  seal or prune), by storage host: what a restart of that machine would cut
+ *  short (production, 2026-12-19). */
+export const storageJobsByHost = (data: BackupOverview): Record<string, BackupHost[]> => {
+    const out: Record<string, BackupHost[]> = {};
+    for (const target of targetsOf(data)) {
+        const storage = target.storage_host_id;
+        if (!storage) continue;
+        const using = data.hosts.filter(
+            host => host.running?.status === 'running' && host.policy?.target_id === target.id,
+        );
+        if (using.length > 0) out[storage] = [...(out[storage] ?? []), ...using];
+    }
+    return out;
+};
 
 const BackupTargets: React.FC<{
     data: BackupOverview;

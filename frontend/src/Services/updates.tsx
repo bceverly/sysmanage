@@ -3,6 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 import axiosInstance from './api.js';
+import type { WindowsInsiderInfo } from '../Components/WindowsInsiderBadge';
 
 export interface UpdateStatsSummary {
   total_hosts: number;
@@ -84,6 +85,8 @@ export interface OSUpgradeResponse {
   host_id: string;
   host_fqdn: string;
   host_platform: string;
+  // A Windows Insider host: Windows Update offers it preview builds.
+  host_windows_insider?: WindowsInsiderInfo | null;
   package_name: string;
   current_version: string;
   available_version: string;

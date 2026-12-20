@@ -272,6 +272,48 @@ def test_target_rules():
     assert service.check_target({"needs_target": False}, None) is None
 
 
+def test_only_a_newer_release_is_offered_or_started():
+    # 2026-12-20: never a downgrade or the running release.
+    answer = {"needs_target": True, "targets": ["13"], "current": "12"}
+    with pytest.raises(service.ReleaseUpgradeError) as refused:
+        service.check_target(answer, "12")
+    assert refused.value.code == service.REASON_NOT_NEWER
+    with pytest.raises(service.ReleaseUpgradeError):
+        service.check_target({"needs_target": False, "current": "26.04"}, "24.04")
+    assert (
+        service.check_target({"needs_target": False, "current": "24.04"}, "26.04")
+        == "26.04"
+    )
+    assert service.is_newer("26.04 LTS", "24.04") and not service.is_newer(
+        "26.04", "26.04"
+    )
+    assert service.is_newer("14.3", "14.2-RELEASE-p3") and not service.is_newer(
+        "x", "12"
+    )
+    assert service.is_newer("13", None)  # nothing to compare against
+
+
+def test_eligibility_drops_targets_that_are_not_newer():
+    host = SimpleNamespace(
+        id="h",
+        fqdn="u.example",
+        platform="Linux",
+        platform_release="Ubuntu 26.04",
+        is_image_mode=False,
+    )
+    report = {
+        "release_upgrade": {
+            "method": "do-release-upgrade",
+            "supported": True,
+            "current": "26.04",
+            "targets": ["24.04", "26.04", "26.10"],
+        }
+    }
+    with patch.object(service, "get_capability_report", return_value=report):
+        answer = service.eligibility(host, detected=["25.10"])
+    assert answer["targets"] == ["26.10"]
+
+
 # ------------------------------------------------------ jobs and results
 
 

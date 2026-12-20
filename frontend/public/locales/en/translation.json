@@ -2827,7 +2827,6 @@
     "selectAll": "Select All",
     "stats": {
       "hosts": "Affected Hosts",
-      "security": "Security Updates",
       "total": "Total OS Upgrades"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "Detection",
       "status": "Status",
       "seenTimes_one": "seen {{count}} time",
-      "seenTimes_other": "seen {{count}} times"
+      "seenTimes_other": "seen {{count}} times",
+      "allHosts": "All hosts"
     },
     "leg": {
       "feed": "Rule feed",
@@ -5106,7 +5106,8 @@
       "quarantined": "Quarantined",
       "resolved": "Resolved",
       "restored": "Restored",
-      "testSignature": "Scanner test"
+      "testSignature": "Scanner test",
+      "ownFile": "SysManage's own file"
     },
     "subtitle": "Scans run by each host's own ClamAV, with ClamAV's signatures and the SysManage rule feed.",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "the update server could not be reached",
       "notPrivileged": "the agent may not run the updater",
       "error": "the updater failed"
+    },
+    "ownReason": {
+      "scannerTemp": "A scanner's temporary copy of a file it was reading",
+      "agent": "The SysManage agent's own data, logs or quarantine, matched by the SysManage rule feed",
+      "server": "A SysManage server engine file, matched by the SysManage rule feed",
+      "source": "A SysManage source, test or log file, matched by the SysManage rule feed"
+    },
+    "alwaysSkipped": {
+      "title": "Always skipped",
+      "agent": "The agent's own files: its state and database directory, its logs and their rotations, and its quarantine.",
+      "temp": "The scanners' temporary files: ClamAV's extraction files (clamav-<hex>.tmp, <name>-tmp.<hex>) and the scan helper's work directory, only inside a temporary directory such as /tmp. On Linux and the BSDs a ClamAV file is skipped only when root, the agent or the ClamAV user owns it.",
+      "sysmanage": "A SysManage rule feed hit on SysManage's own files (the agent's directories, the server's engines, and the malware engine's source, tests and logs in a SysManage source tree) is recorded as SysManage's own file under Decided, not as an open finding. A ClamAV signature or an imported rule there is still a finding."
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "The SysManage server: back it up as the server",
       "cloudOnlySkipped": "Cloud-only files skipped: {{n}}",
       "protectedSkipped": "Protected files skipped: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: queued",
+      "progressOf": "{{paths}} paths, {{size}} of {{total}} read",
+      "progressJob": "{{job}}: {{paths}} paths, {{size}} read",
+      "progressJobOf": "{{job}}: {{paths}} paths, {{size}} of {{total}} read",
+      "storageInUse": "Jobs using this storage now: {{n}}"
     },
     "loadError": "Could not load the backups.",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "Queued",
       "running": "Running",
       "untrusted": "Untrusted",
-      "verified": "Verified"
+      "verified": "Verified",
+      "interrupted": "Interrupted by a restart, will retry"
     },
     "runs": {
       "action": "Job",
@@ -6093,7 +6112,11 @@
       "quotaNear": "Backups here use {{percent}}% of your quota. Lower Snapshots to keep, leave more out, or ask your provider for a larger quota.",
       "quotaOver": "Over your quota: new backups stop on {{date}} unless usage falls under it. Restores are not affected.",
       "proxyNotSetUp": "restate-proxy is not set up yet, so no host is sent backup settings or jobs for this target. Choose the storage host that runs restate-proxy with Edit target, or give its address with Change how hosts reach storage.",
-      "nfsRetired": "SysManage no longer supports NFS for backups, so no host is sent backup settings or jobs for this target. Switch this target to restate-proxy."
+      "nfsRetired": "SysManage no longer supports NFS for backups, so no host is sent backup settings or jobs for this target. Switch this target to restate-proxy.",
+      "offsiteMissing": "Not backed up anywhere else: the backups on this storage host and its data pools ({{pools}}) have no off-site copy. Set up the cloud copy, or copy the backups to another storage host.",
+      "offsiteFrozen": "The cloud copy no longer runs without Professional+: new data on the storage host is backed up nowhere else. Everything already in the bucket can still be restored.",
+      "offsiteUncovered": "Not backed up anywhere: {{names}} ({{size}}) on the storage host are not in the cloud copy.",
+      "offsiteFirstCopy": "The cloud copy is still sending its first full of {{names}} ({{size}}), a night at a time; until it is done they are backed up nowhere else."
     },
     "storage": {
       "confirmed": "Storage job files confirmed: {{confirmed}} of {{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "Reads the whole repository back every {{days}} days (changing this needs Professional+).",
       "field": "Read the whole repository back every (days)",
       "help": "0 = off. Each pass reads the whole repository over the network, so weeks rather than days.",
-      "waiting": "Waiting for its turn on the storage host"
+      "waiting": "Waiting for its turn on the storage host",
+      "interrupted": "Interrupted by a restart; retrying at {{time}}"
     },
     "forecast": {
       "title": "Forecast",
@@ -6814,7 +6838,29 @@
       "summary_one": "{{count}} cloud copy, {{size}} stored; last good upload {{when}}.",
       "summary_other": "{{count}} cloud copies, {{size}} stored; newest good upload {{when}}.",
       "overdueText": "the cloud copy is overdue; the last good upload was {{when}}.",
-      "lockOffText": "Object Lock is off on the bucket, so the copy can be deleted or overwritten."
+      "lockOffText": "Object Lock is off on the bucket, so the copy can be deleted or overwritten.",
+      "coverage": {
+        "excluded": "Not backed up anywhere: {{names}} ({{size}}) are in Datasets to leave out. Take them off that list, or they are lost with this storage host.",
+        "notSent": "Not backed up anywhere: {{names}} ({{size}}). The storage host's data pools go to the cloud copy with the current Professional+ backup engine."
+      },
+      "schedule": {
+        "assumed": "(assumed until an upload is measured)",
+        "auto": "Full every {{days}} days (automatic): {{size}} at {{rate}} needs about {{hours}} h a night.",
+        "manual": "Full every {{days}} days (set by hand; automatic would choose {{auto}} days).",
+        "noFit": "Even with 90 days, the fulls need {{percent}}% of the shortest night: raise the upload cap or leave data out.",
+        "firstCopy": "First copy still to send: {{size}} (nights needed at this rate: {{nights}}).",
+        "slow": "A full of everything needs {{nights}} nights at {{rate}}, more than half of the full interval ({{days}} days).",
+        "late": "Full overdue, so the newest restore points expire early: {{names}}",
+        "cost": "Monthly cost estimate: about {{first}} in the first year, {{steady}} once every yearly copy is kept."
+      },
+      "interval": {
+        "label": "Full copies",
+        "suggested": "Automatic would choose {{days}} days.",
+        "autoNow": "Automatic ({{days}} days now)",
+        "auto": "Automatic (30, 60 or 90 days)",
+        "every": "Every {{days}} days",
+        "other": "Another number of days"
+      }
     },
     "clone": {
       "loadFailed": "What can be cloned could not be loaded.",
@@ -7810,6 +7856,7 @@
     "target": "Upgrade to",
     "targetPlaceholder": "Release, for example 14.3",
     "latest": "The newest release the host is offered",
+    "noneOffered": "Up to date: no newer release is offered to this host",
     "noJob": "Not upgraded from SysManage yet",
     "chooseTarget": "Choose the release to upgrade to",
     "start": "Upgrade",
@@ -7950,5 +7997,29 @@
       "backups": "Backups",
       "unclassified": "Unclassified commands"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "This host is in the Windows Insider Release Preview channel: it gets upcoming Windows updates and versions early, but they are released builds that Microsoft services, so security fixes apply and its vulnerabilities are graded as usual.",
+    "previewIntroChannel": "This host gets Windows Insider preview builds ({{channel}} channel) from Microsoft instead of the released Windows versions.",
+    "previewIntro": "This host gets Windows Insider preview builds from Microsoft instead of the released Windows versions.",
+    "previewSecurity": "Microsoft publishes no security fixes or CVE data for Insider builds, so its vulnerabilities cannot be graded.",
+    "previewUpdates": "Windows Update offers it new preview builds and updates for those builds, not the monthly updates of the released versions; SysManage lists and installs what Windows Update offers.",
+    "leaving": "It is set to leave the Insider program when the next version of Windows is released.",
+    "howToLeave": "To return to a released Windows version, set it to stop getting preview builds when the next version is released, or reinstall a released version."
+  },
+  "rebootDeferred": {
+    "title": "Reboot deferred",
+    "chip": "Reboot deferred",
+    "unknownJob": "unknown job",
+    "withPercent": "Reboot waiting for a backup job to finish: {{job}}, {{percent}}% read, started {{started}}.",
+    "plain": "Reboot waiting for a backup job to finish: {{job}}, started {{started}}.",
+    "releaseUpgrade": "The release upgrade reboots this host, so it waits for a backup job to finish: {{job}}, started {{started}}.",
+    "osUpgrade": "The update restarts this host, so it waits for a backup job to finish: {{job}}, started {{started}}.",
+    "deadline": "If the job is still running at {{time}}, the reboot goes ahead.",
+    "sent": "Reboot requested without waiting.",
+    "rebootNow": "Reboot now anyway",
+    "confirmTitle": "Reboot now?",
+    "confirmText": "The reboot stops the running backup job ({{job}}). It runs again about 30 minutes after the host is back."
   }
 }

@@ -11,7 +11,8 @@ host has never held one, and the host already receives keys for one job at
 a time (24.6 S4).  It reads every pack through the host's mount, so each pass
 costs the repository's size in NFS traffic (restate, 2026-10-28): hence a
 cadence in days, never while a capture of that host is queued or running,
-and a day's wait after a failed pass.
+and a day's wait after a failed pass -- but half an hour after a pass its
+host's restart cut short (``interrupted``, 2026-12-20), which is no failure.
 
 Passes that fall due together are kept apart (ROADMAP 28.20; production
 2026-12-05: five started at once while another host captured 498 GB to the
@@ -56,13 +57,14 @@ GOOD = ("ok",)
 # A never-verified repository's first pass is spread over at most this.
 SPREAD_MAX_HOURS = 7 * 24
 
-OFF, VERIFIED, UNVERIFIED, FAILED, RUNNING, WAITING = (
+OFF, VERIFIED, UNVERIFIED, FAILED, RUNNING, WAITING, INTERRUPTED = (
     "off",
     "verified",
     "unverified",
     "failed",
     "running",
     "waiting",  # due or queued, but not started: its turn on the storage host
+    "interrupted",  # its host restarted under it: retried at ``retry_at``
 )
 
 
@@ -164,6 +166,28 @@ def last_good(db: Session, policy: models.BackupPolicy) -> Optional[models.Backu
     return good
 
 
+def _state_word(db: Session, policy, now: datetime, latest, good) -> str:
+    """Which of the states above the repository is in."""
+    days = interval(policy)
+    status = latest.status if latest is not None else None
+    if not days:
+        return OFF
+    if status == jobs.QUEUED:
+        return WAITING  # sent, not started by the host yet
+    if status in jobs.PENDING:
+        return RUNNING
+    if due(db, policy, now) and storage_full(db, policy):
+        return WAITING  # due, behind another pass on the storage host
+    if status == jobs.INTERRUPTED:
+        # Not a failure: a restart cut it short (macbookair, 2026-12-19).
+        return INTERRUPTED
+    if latest is not None and status not in GOOD:
+        return FAILED
+    if good is not None and _ended(good) + timedelta(days=days) > now:
+        return VERIFIED
+    return UNVERIFIED
+
+
 def state(db: Session, policy: models.BackupPolicy, now: datetime) -> Dict[str, Any]:
     """The repository's verification state for the UI and alerts."""
     days = interval(policy)
@@ -176,20 +200,9 @@ def state(db: Session, policy: models.BackupPolicy, now: datetime) -> Dict[str, 
         "last_at": _iso(_ended(latest)),
         "last_message": latest.message if latest is not None else None,
     }
-    if not days:
-        out["state"] = OFF
-    elif latest is not None and latest.status == jobs.QUEUED:
-        out["state"] = WAITING  # sent, not started by the host yet
-    elif latest is not None and latest.status in jobs.PENDING:
-        out["state"] = RUNNING
-    elif due(db, policy, now) and storage_full(db, policy):
-        out["state"] = WAITING  # due, behind another pass on the storage host
-    elif latest is not None and latest.status not in GOOD:
-        out["state"] = FAILED
-    elif good is not None and _ended(good) + timedelta(days=days) > now:
-        out["state"] = VERIFIED
-    else:
-        out["state"] = UNVERIFIED
+    out["state"] = _state_word(db, policy, now, latest, good)
+    if out["state"] == INTERRUPTED:
+        out["retry_at"] = _iso(_ended(latest) + BUSY_RETRY)
     return out
 
 
@@ -213,7 +226,7 @@ def due(db: Session, policy: models.BackupPolicy, now: datetime) -> bool:
         return False
     latest = jobs.latest_run(db, policy.id, VERIFY)
     if latest is not None and latest.status not in GOOD:
-        wait = BUSY_RETRY if latest.status == "busy" else FAILED_RETRY
+        wait = BUSY_RETRY if latest.status in jobs.RETRY_SOON else FAILED_RETRY
         if _ended(latest) + wait > now:
             return False
     good = last_good(db, policy)

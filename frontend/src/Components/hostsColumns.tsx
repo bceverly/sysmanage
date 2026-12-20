@@ -14,6 +14,8 @@ import { parseUTCTimestamp } from '../utils/dateUtils';
 import { SysManageHost } from '../Services/hosts';
 import { appLocale } from '../utils/locale';
 import { buildAssetTagColumn } from './hostAssetTag';
+import WindowsInsiderBadge from './WindowsInsiderBadge';
+import { deferralText } from './HostDetail/rebootDeferral';
 
 type ChipColor = 'success' | 'warning' | 'error' | 'default';
 
@@ -152,10 +154,18 @@ export function buildHostColumns({
         {
             field: 'platform',
             headerName: t('hosts.platform'),
-            width: 120,
+            // Room for "Windows Insider (Beta)" (2026-12-20).
+            width: 240,
+            display: 'flex',
             // macOS agents report Python's platform.system(), "Darwin"; show
             // the name people know.  The stored value (and filtering) stays.
             valueFormatter: (value: string | null | undefined) => (value === 'Darwin' ? 'macOS' : value),
+            renderCell: (params) => (
+                <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+                    <span>{params.formattedValue}</span>
+                    <WindowsInsiderBadge insider={params.row.windows_insider} />
+                </Box>
+            ),
         },
         { field: 'ipv4', headerName: t('hosts.ipv4'), width: 150 },
         { field: 'ipv6', headerName: t('hosts.ipv6'), width: 200 },
@@ -204,6 +214,18 @@ export function buildHostColumns({
                                     color="error"
                                     size="small"
                                     variant="outlined"
+                                />
+                            </Tooltip>
+                        )}
+                        {row.reboot_deferred && (
+                            // A reboot waiting for a backup job (2026-12-20).
+                            <Tooltip title={deferralText(t, row.reboot_deferred)}>
+                                <Chip
+                                    label={t('rebootDeferred.chip', 'Reboot deferred')}
+                                    color="info"
+                                    size="small"
+                                    variant="outlined"
+                                    data-testid="reboot-deferred-chip"
                                 />
                             </Tooltip>
                         )}

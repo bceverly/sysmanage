@@ -2827,7 +2827,6 @@
     "selectAll": "Alle auswählen",
     "stats": {
       "hosts": "Betroffene Hosts",
-      "security": "Sicherheitsupdates",
       "total": "Gesamt OS-Upgrades"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "Erkennung",
       "status": "Status",
       "seenTimes_one": "{{count}}-mal gesehen",
-      "seenTimes_other": "{{count}}-mal gesehen"
+      "seenTimes_other": "{{count}}-mal gesehen",
+      "allHosts": "Alle Hosts"
     },
     "leg": {
       "feed": "Regel-Feed",
@@ -5106,7 +5106,8 @@
       "quarantined": "In Quarantäne",
       "resolved": "Behoben",
       "restored": "Wiederhergestellt",
-      "testSignature": "Scannertest"
+      "testSignature": "Scannertest",
+      "ownFile": "Eigene Datei von SysManage"
     },
     "subtitle": "Scans durch das eigene ClamAV jedes Hosts, mit den Signaturen von ClamAV und dem SysManage-Regel-Feed.",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "der Aktualisierungsserver war nicht erreichbar",
       "notPrivileged": "der Agent darf das Aktualisierungsprogramm nicht ausführen",
       "error": "das Aktualisierungsprogramm ist fehlgeschlagen"
+    },
+    "ownReason": {
+      "scannerTemp": "Temporäre Kopie einer Datei, die ein Scanner gerade gelesen hat",
+      "agent": "Eigene Daten, Protokolle oder Quarantäne des SysManage-Agenten, erkannt vom SysManage-Regelfeed",
+      "server": "Eine Engine-Datei des SysManage-Servers, erkannt vom SysManage-Regelfeed",
+      "source": "Eine Quell-, Test- oder Protokolldatei von SysManage, erkannt vom SysManage-Regelfeed"
+    },
+    "alwaysSkipped": {
+      "title": "Immer übersprungen",
+      "agent": "Die eigenen Dateien des Agenten: sein Zustands- und Datenbankverzeichnis, seine Protokolle samt Rotationen und seine Quarantäne.",
+      "temp": "Die temporären Dateien der Scanner: die Entpackdateien von ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) und das Arbeitsverzeichnis des Scan-Hilfsprogramms, nur innerhalb eines temporären Verzeichnisses wie /tmp. Unter Linux und den BSDs wird eine ClamAV-Datei nur übersprungen, wenn sie root, dem Agenten oder dem ClamAV-Benutzer gehört.",
+      "sysmanage": "Ein Treffer des SysManage-Regelfeeds auf eigene Dateien von SysManage (die Verzeichnisse des Agenten, die Engines des Servers sowie Quellcode, Tests und Protokolle der Malware-Engine in einem SysManage-Quellbaum) wird unter „Entschieden“ als eigene Datei von SysManage erfasst, nicht als offener Befund. Eine ClamAV-Signatur oder eine importierte Regel ist dort weiterhin ein Befund."
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "Der SysManage-Server: als Server sichern",
       "cloudOnlySkipped": "Cloud-nur-Dateien übersprungen: {{n}}",
       "protectedSkipped": "Geschützte Dateien übersprungen: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: in Warteschlange",
+      "progressOf": "{{paths}} Pfade, {{size}} von {{total}} gelesen",
+      "progressJob": "{{job}}: {{paths}} Pfade, {{size}} gelesen",
+      "progressJobOf": "{{job}}: {{paths}} Pfade, {{size}} von {{total}} gelesen",
+      "storageInUse": "Aufträge, die diesen Speicher gerade nutzen: {{n}}"
     },
     "loadError": "Die Sicherungen konnten nicht geladen werden.",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "In Warteschlange",
       "running": "Läuft",
       "untrusted": "Nicht vertrauenswürdig",
-      "verified": "Verifiziert"
+      "verified": "Verifiziert",
+      "interrupted": "Durch einen Neustart unterbrochen, wird wiederholt"
     },
     "runs": {
       "action": "Auftrag",
@@ -6093,7 +6112,11 @@
       "quotaNear": "Die Sicherungen hier belegen {{percent}} % Ihres Kontingents. Verringern Sie \"Aufzubewahrende Snapshots\", schließen Sie mehr aus oder fragen Sie Ihren Anbieter nach einem größeren Kontingent.",
       "quotaOver": "Kontingent überschritten: Neue Sicherungen werden am {{date}} gestoppt, sofern die Belegung nicht darunter fällt. Wiederherstellungen sind nicht betroffen.",
       "proxyNotSetUp": "restate-proxy ist noch nicht eingerichtet, daher erhält kein Host Backup-Einstellungen oder -Aufträge für dieses Ziel. Wählen Sie mit „Ziel bearbeiten“ den Speicher-Host, auf dem restate-proxy läuft, oder geben Sie mit „Ändern, wie Hosts den Speicher erreichen“ seine Adresse an.",
-      "nfsRetired": "SysManage unterstützt NFS für Sicherungen nicht mehr, daher erhält kein Host Backup-Einstellungen oder -Aufträge für dieses Ziel. Schalten Sie dieses Ziel auf restate-proxy um."
+      "nfsRetired": "SysManage unterstützt NFS für Sicherungen nicht mehr, daher erhält kein Host Backup-Einstellungen oder -Aufträge für dieses Ziel. Schalten Sie dieses Ziel auf restate-proxy um.",
+      "offsiteMissing": "Nirgendwo sonst gesichert: Die Sicherungen auf diesem Speicher-Host und seine Datenpools ({{pools}}) haben keine externe Kopie. Richten Sie die Cloud-Kopie ein oder kopieren Sie die Sicherungen auf einen anderen Speicher-Host.",
+      "offsiteFrozen": "Die Cloud-Kopie läuft ohne Professional+ nicht mehr: Neue Daten auf dem Speicher-Host sind nirgendwo sonst gesichert. Alles, was bereits im Bucket liegt, kann weiterhin wiederhergestellt werden.",
+      "offsiteUncovered": "Nirgendwo gesichert: {{names}} ({{size}}) auf dem Speicher-Host sind nicht in der Cloud-Kopie.",
+      "offsiteFirstCopy": "Die Cloud-Kopie sendet noch ihre erste Vollkopie von {{names}} ({{size}}), Nacht für Nacht; bis sie fertig ist, sind diese Daten nirgendwo sonst gesichert."
     },
     "storage": {
       "confirmed": "Speicher-Jobdateien bestätigt: {{confirmed}} von {{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "Liest das gesamte Repository alle {{days}} Tage zurück (eine Änderung erfordert Professional+).",
       "field": "Das gesamte Repository alle (Tage) zurücklesen",
       "help": "0 = aus. Jeder Durchlauf liest das gesamte Repository über das Netzwerk, also eher Wochen als Tage.",
-      "waiting": "Wartet, bis es auf dem Speicher-Host an der Reihe ist"
+      "waiting": "Wartet, bis es auf dem Speicher-Host an der Reihe ist",
+      "interrupted": "Durch einen Neustart unterbrochen; neuer Versuch um {{time}}"
     },
     "forecast": {
       "title": "Prognose",
@@ -6814,7 +6838,29 @@
       "overdueText": "Die Cloud-Kopie ist überfällig; der letzte gute Upload war {{when}}.",
       "summary": "{{count}} Cloud-Kopien, {{size}} gespeichert; neueste gute Übertragung {{when}}.",
       "summary_one": "{{count}} Cloud-Kopie, {{size}} gespeichert; letzte gute Übertragung {{when}}.",
-      "summary_other": "{{count}} Cloud-Kopien, {{size}} gespeichert; neueste gute Übertragung {{when}}."
+      "summary_other": "{{count}} Cloud-Kopien, {{size}} gespeichert; neueste gute Übertragung {{when}}.",
+      "coverage": {
+        "excluded": "Nirgendwo gesichert: {{names}} ({{size}}) stehen unter „Auszulassende Datasets“. Nehmen Sie sie von dieser Liste, sonst gehen sie mit diesem Speicher-Host verloren.",
+        "notSent": "Nirgendwo gesichert: {{names}} ({{size}}). Die Datenpools des Speicher-Hosts gelangen erst mit der aktuellen Professional+-Backup-Engine in die Cloud-Kopie."
+      },
+      "schedule": {
+        "assumed": "(angenommen, bis ein Upload gemessen wurde)",
+        "auto": "Vollkopie alle {{days}} Tage (automatisch): {{size}} bei {{rate}} braucht etwa {{hours}} h pro Nacht.",
+        "manual": "Vollkopie alle {{days}} Tage (von Hand festgelegt; automatisch wären es {{auto}} Tage).",
+        "noFit": "Selbst mit 90 Tagen brauchen die Vollkopien {{percent}} % der kürzesten Nacht: Erhöhen Sie die Upload-Grenze oder lassen Sie Daten aus.",
+        "firstCopy": "Erste Kopie noch zu senden: {{size}} (benötigte Nächte bei dieser Rate: {{nights}}).",
+        "slow": "Eine Vollkopie von allem braucht {{nights}} Nächte bei {{rate}}, mehr als die Hälfte des Vollkopie-Intervalls ({{days}} Tage).",
+        "late": "Vollkopie überfällig, daher laufen die neuesten Wiederherstellungspunkte früher ab: {{names}}",
+        "cost": "Geschätzte monatliche Kosten: etwa {{first}} im ersten Jahr, {{steady}}, sobald jede jährliche Kopie aufbewahrt wird."
+      },
+      "interval": {
+        "label": "Vollkopien",
+        "suggested": "Automatisch würden {{days}} Tage gewählt.",
+        "autoNow": "Automatisch (derzeit {{days}} Tage)",
+        "auto": "Automatisch (30, 60 oder 90 Tage)",
+        "every": "Alle {{days}} Tage",
+        "other": "Andere Anzahl von Tagen"
+      }
     },
     "clone": {
       "loadFailed": "Was geklont werden kann, konnte nicht geladen werden.",
@@ -7810,6 +7856,7 @@
     "target": "Aktualisieren auf",
     "targetPlaceholder": "Version, zum Beispiel 14.3",
     "latest": "Die neueste Version, die dem Host angeboten wird",
+    "noneOffered": "Aktuell: diesem Host wird keine neuere Version angeboten",
     "noJob": "Noch nicht über SysManage aktualisiert",
     "chooseTarget": "Wählen Sie die Version, auf die aktualisiert werden soll",
     "start": "Aktualisieren",
@@ -7950,5 +7997,29 @@
       "backups": "Datensicherungen",
       "unclassified": "Nicht zugeordnete Befehle"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "Dieser Host ist im Windows-Insider-Kanal Release Preview: Er erhält kommende Windows-Updates und -Versionen früher, doch es sind veröffentlichte Builds, die Microsoft wartet. Daher gelten Sicherheitskorrekturen, und seine Schwachstellen werden wie gewohnt bewertet.",
+    "previewIntroChannel": "Dieser Host erhält von Microsoft Windows-Insider-Vorschaubuilds (Kanal {{channel}}) statt der veröffentlichten Windows-Versionen.",
+    "previewIntro": "Dieser Host erhält von Microsoft Windows-Insider-Vorschaubuilds statt der veröffentlichten Windows-Versionen.",
+    "previewSecurity": "Microsoft veröffentlicht für Insider-Builds keine Sicherheitskorrekturen und keine CVE-Daten, daher können seine Schwachstellen nicht bewertet werden.",
+    "previewUpdates": "Windows Update bietet ihm neue Vorschaubuilds und Updates für diese Builds an, nicht die monatlichen Updates der veröffentlichten Versionen; SysManage listet auf und installiert, was Windows Update anbietet.",
+    "leaving": "Er ist so eingestellt, dass er das Insider-Programm verlässt, sobald die nächste Windows-Version veröffentlicht wird.",
+    "howToLeave": "Um zu einer veröffentlichten Windows-Version zurückzukehren, stellen Sie ihn so ein, dass er keine Vorschaubuilds mehr erhält, sobald die nächste Version veröffentlicht wird, oder installieren Sie eine veröffentlichte Version neu."
+  },
+  "rebootDeferred": {
+    "title": "Neustart aufgeschoben",
+    "chip": "Neustart aufgeschoben",
+    "unknownJob": "unbekannter Auftrag",
+    "withPercent": "Neustart wartet, bis ein Sicherungsauftrag fertig ist: {{job}}, {{percent}} % gelesen, gestartet {{started}}.",
+    "plain": "Neustart wartet, bis ein Sicherungsauftrag fertig ist: {{job}}, gestartet {{started}}.",
+    "releaseUpgrade": "Das Release-Upgrade startet diesen Host neu und wartet daher, bis ein Sicherungsauftrag fertig ist: {{job}}, gestartet {{started}}.",
+    "osUpgrade": "Das Update startet diesen Host neu und wartet daher, bis ein Sicherungsauftrag fertig ist: {{job}}, gestartet {{started}}.",
+    "deadline": "Läuft der Auftrag um {{time}} noch, wird trotzdem neu gestartet.",
+    "sent": "Neustart ohne Warten angefordert.",
+    "rebootNow": "Trotzdem jetzt neu starten",
+    "confirmTitle": "Jetzt neu starten?",
+    "confirmText": "Der Neustart bricht den laufenden Sicherungsauftrag ({{job}}) ab. Er läuft etwa 30 Minuten, nachdem der Host wieder da ist, erneut."
   }
 }

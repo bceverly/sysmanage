@@ -32,6 +32,19 @@ def no_cache():
     tools._cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def stop_gpg_agents(tmp_path):
+    """gpg starts a gpg-agent for every home it uses and leaves it running:
+    stop the ones under this test's directory (2026-12-20: they piled up
+    for days after test runs)."""
+    yield
+    if shutil.which("gpgconf") is None:
+        return
+    for home in {p.parent for p in tmp_path.rglob("pubring.kbx")}:
+        subprocess.run(["gpgconf", "--homedir", str(home), "--kill", "gpg-agent"],
+                       capture_output=True, check=False, timeout=30)  # fmt: skip
+
+
 def _ppa_index(*packages):
     text = "\n\n".join(
         f"Package: {name}\nVersion: 1.0\nFilename: pool/main/r/{name}/{name}_1.0_amd64.deb\nSHA256: {SHA}"
@@ -175,7 +188,7 @@ def test_an_ingest_builds_a_signed_apt_repository_of_what_matches(tmp_path):
     media = repo_root / "sysmanage-tools" / "ubuntu" / "noble"
     media.mkdir(parents=True)
     good, good_sha = _deb(str(media), "restate")
-    bad, _bad_sha = _deb(str(media), "restate-proxy")
+    bad, _ = _deb(str(media), "restate-proxy")
     manifest = {"tools": [{"distro": "ubuntu", "version": "noble", "files": [
         {"name": os.path.basename(good), "sha256": good_sha},
         {"name": os.path.basename(bad), "sha256": "0" * 64},  # swapped on the way
@@ -196,7 +209,7 @@ def test_an_ingest_builds_a_signed_apt_repository_of_what_matches(tmp_path):
     subprocess.run(["gpg", "--batch", "--import", str(tmp_path / "airgap-tools" / tools.KEY_FILE)],
                    env=env, check=True, capture_output=True)  # fmt: skip
     verify = subprocess.run(["gpg", "--batch", "--verify", str(served / "InRelease")],
-                            env=env, capture_output=True)  # fmt: skip
+                            env=env, capture_output=True, check=False)  # fmt: skip
     assert verify.returncode == 0
     # The private key stays on the server, never beside what is served.
     assert not any("PRIVATE" in p.read_text(errors="ignore")

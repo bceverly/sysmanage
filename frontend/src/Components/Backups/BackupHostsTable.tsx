@@ -151,12 +151,14 @@ const BackupHostsTable: React.FC<{
     rows: BackupHost[];
     hasTarget: boolean;
     storageHostId?: StorageHostIds;
+    /** Running jobs that use each storage host (storageJobsByHost). */
+    storageJobs?: Record<string, BackupHost[]>;
     canManage: boolean;
     canRestore: boolean;
     onChanged: () => void;
     onError: (message: string) => void;
     onNotice?: (message: string) => void;
-}> = ({ rows, hasTarget, storageHostId, canManage, canRestore, onChanged, onError, onNotice }) => {
+}> = ({ rows, hasTarget, storageHostId, storageJobs, canManage, canRestore, onChanged, onError, onNotice }) => {
     const { t } = useTranslation();
     const [editing, setEditing] = useState<BackupHost | null>(null);
     const [restoring, setRestoring] = useState<BackupHost | null>(null);
@@ -224,7 +226,7 @@ const BackupHostsTable: React.FC<{
                                     </TableCell>
                                 )}
                                 <HostCell row={row} />
-                                <TableCell><BackupStatusCell row={row} storageHost={storage} /></TableCell>
+                                <TableCell><BackupStatusCell row={row} storageHost={storage} storageJobs={storageJobs?.[row.host_id]} /></TableCell>
                                 <TableCell sx={NOWRAP}>
                                     <When iso={row.last_good_capture?.finished_at} />
                                     {row.snapshot_count > 0 && (

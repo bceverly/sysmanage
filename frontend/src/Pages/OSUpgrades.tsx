@@ -28,6 +28,7 @@ import './css/Updates.css'; // Reuse the Updates.css styling
 import Alert from '@mui/material/Alert';
 import { apiErrorText } from '../utils/apiErrorText';
 import ReleaseUpgradeHosts from '../Components/ReleaseUpgradeHosts';
+import WindowsInsiderBadge from '../Components/WindowsInsiderBadge';
 
 
 interface UpdateStatus {
@@ -300,16 +301,6 @@ const OSUpgrades: React.FC = () => {
             </div>
           </div>
 
-          <div className="updates__stat-card security">
-            <div className="updates__stat-icon">
-              <IoShieldCheckmark />
-            </div>
-            <div className="updates__stat-content">
-              <div className="updates__stat-number">{osUpgradeSummary.total_os_upgrades}</div>
-              <div className="updates__stat-label">{t('osUpgrades.stats.security', 'Security Updates')}</div>
-            </div>
-          </div>
-
           <div className="updates__stat-card">
             <div className="updates__stat-icon">
               <IoWarning />
@@ -415,6 +406,7 @@ const OSUpgrades: React.FC = () => {
 
                     <div className="updates__item-details">
                       <span className="updates__item-host">{upgrade.host_fqdn}</span>
+                      <WindowsInsiderBadge insider={upgrade.host_windows_insider} />
                       <span className="updates__item-version">
                         {upgrade.current_version} → {upgrade.available_version}
                       </span>

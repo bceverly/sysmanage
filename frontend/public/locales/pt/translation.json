@@ -2827,7 +2827,6 @@
     "selectAll": "Selecionar tudo",
     "stats": {
       "hosts": "Hosts afetados",
-      "security": "Atualizações de segurança",
       "total": "Total de atualizações do SO"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "Detecção",
       "status": "Situação",
       "seenTimes_one": "visto {{count}} vez",
-      "seenTimes_other": "visto {{count}} vezes"
+      "seenTimes_other": "visto {{count}} vezes",
+      "allHosts": "Todos os hosts"
     },
     "leg": {
       "feed": "Feed de regras",
@@ -5106,7 +5106,8 @@
       "quarantined": "Em quarentena",
       "resolved": "Resolvida",
       "restored": "Restaurada",
-      "testSignature": "Teste do scanner"
+      "testSignature": "Teste do scanner",
+      "ownFile": "Arquivo do próprio SysManage"
     },
     "subtitle": "Verificações executadas pelo próprio ClamAV de cada host, com as assinaturas do ClamAV e o feed de regras do SysManage.",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "não foi possível contatar o servidor de atualizações",
       "notPrivileged": "o agente não tem permissão para executar o atualizador",
       "error": "o atualizador falhou"
+    },
+    "ownReason": {
+      "scannerTemp": "Cópia temporária de um arquivo que um scanner estava lendo",
+      "agent": "Dados, logs ou quarentena do próprio agente do SysManage, detectados pelo feed de regras do SysManage",
+      "server": "Um arquivo de mecanismo do servidor SysManage, detectado pelo feed de regras do SysManage",
+      "source": "Um arquivo de código-fonte, de teste ou de log do SysManage, detectado pelo feed de regras do SysManage"
+    },
+    "alwaysSkipped": {
+      "title": "Sempre ignorado",
+      "agent": "Os arquivos do próprio agente: seu diretório de estado e de banco de dados, seus logs e as respectivas rotações, e sua quarentena.",
+      "temp": "Os arquivos temporários dos scanners: os arquivos de extração do ClamAV (clamav-<hex>.tmp, <name>-tmp.<hex>) e o diretório de trabalho do auxiliar de varredura, somente dentro de um diretório temporário como /tmp. No Linux e nos BSDs, um arquivo do ClamAV só é ignorado quando pertence ao root, ao agente ou ao usuário do ClamAV.",
+      "sysmanage": "Uma detecção do feed de regras do SysManage em arquivos do próprio SysManage (os diretórios do agente, os mecanismos do servidor e o código-fonte, os testes e os logs do mecanismo antimalware em uma árvore de código do SysManage) é registrada como arquivo do próprio SysManage em Decididos, e não como uma ocorrência aberta. Uma assinatura do ClamAV ou uma regra importada continua sendo uma ocorrência ali."
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "O servidor SysManage: faça o backup dele como servidor",
       "cloudOnlySkipped": "Arquivos apenas em nuvem ignorados: {{n}}",
       "protectedSkipped": "Arquivos protegidos ignorados: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: na fila",
+      "progressOf": "{{paths}} caminhos, {{size}} de {{total}} lidos",
+      "progressJob": "{{job}}: {{paths}} caminhos, {{size}} lidos",
+      "progressJobOf": "{{job}}: {{paths}} caminhos, {{size}} de {{total}} lidos",
+      "storageInUse": "Tarefas usando este armazenamento agora: {{n}}"
     },
     "loadError": "Não foi possível carregar os backups.",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "Na fila",
       "running": "Em execução",
       "untrusted": "Não confiável",
-      "verified": "Verificado"
+      "verified": "Verificado",
+      "interrupted": "Interrompido por uma reinicialização, será tentado novamente"
     },
     "runs": {
       "action": "Tarefa",
@@ -6093,7 +6112,11 @@
       "quotaNear": "Os backups aqui usam {{percent}}% da sua cota. Reduza \"Snapshots a manter\", exclua mais itens ou peça ao seu provedor uma cota maior.",
       "quotaOver": "Cota excedida: novos backups param em {{date}}, a menos que o uso fique abaixo dela. Restaurações não são afetadas.",
       "proxyNotSetUp": "O restate-proxy ainda não está configurado, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Escolha o host de armazenamento que executa o restate-proxy em Editar destino, ou informe o endereço dele em Alterar como os hosts chegam ao armazenamento.",
-      "nfsRetired": "O SysManage não oferece mais suporte a NFS para backups, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Mude este destino para restate-proxy."
+      "nfsRetired": "O SysManage não oferece mais suporte a NFS para backups, portanto nenhum host recebe configurações ou tarefas de backup para este destino. Mude este destino para restate-proxy.",
+      "offsiteMissing": "Sem cópia em nenhum outro lugar: os backups deste host de armazenamento e os seus pools de dados ({{pools}}) não têm cópia externa. Configure a cópia na nuvem ou copie os backups para outro host de armazenamento.",
+      "offsiteFrozen": "A cópia na nuvem já não é executada sem Professional+: os dados novos do host de armazenamento não têm cópia em nenhum outro lugar. Tudo o que já está no bucket ainda pode ser restaurado.",
+      "offsiteUncovered": "Sem cópia em lugar nenhum: {{names}} ({{size}}) no host de armazenamento não estão na cópia na nuvem.",
+      "offsiteFirstCopy": "A cópia na nuvem ainda está a enviar a sua primeira cópia completa de {{names}} ({{size}}), uma noite de cada vez; até terminar, estes dados não têm cópia em nenhum outro lugar."
     },
     "storage": {
       "confirmed": "Arquivos de tarefas de armazenamento confirmados: {{confirmed}} de {{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "Relê o repositório inteiro a cada {{days}} dias (alterar isso requer Professional+).",
       "field": "Reler o repositório inteiro a cada (dias)",
       "help": "0 = desligado. Cada passagem lê o repositório inteiro pela rede, então prefira semanas a dias.",
-      "waiting": "Aguardando a vez no host de armazenamento"
+      "waiting": "Aguardando a vez no host de armazenamento",
+      "interrupted": "Interrompido por uma reinicialização; nova tentativa às {{time}}"
     },
     "forecast": {
       "title": "Previsão",
@@ -6814,7 +6838,29 @@
       "overdueText": "A cópia em nuvem está atrasada; o último upload bem-sucedido foi {{when}}.",
       "summary": "{{count}} cópias em nuvem, {{size}} armazenadas; o upload mais recente bem-sucedido é {{when}}.",
       "summary_one": "{{count}} cópia em nuvem, {{size}} armazenada; o último upload bem-sucedido foi {{when}}.",
-      "summary_other": "{{count}} cópias em nuvem, {{size}} armazenadas; o upload mais recente bem-sucedido é {{when}}."
+      "summary_other": "{{count}} cópias em nuvem, {{size}} armazenadas; o upload mais recente bem-sucedido é {{when}}.",
+      "coverage": {
+        "excluded": "Sem cópia em lugar nenhum: {{names}} ({{size}}) estão em Conjuntos de dados a deixar de fora. Retire-os dessa lista, ou serão perdidos com este host de armazenamento.",
+        "notSent": "Sem cópia em lugar nenhum: {{names}} ({{size}}). Os pools de dados do host de armazenamento vão para a cópia na nuvem com o motor de backup Professional+ atual."
+      },
+      "schedule": {
+        "assumed": "(estimada até um envio ser medido)",
+        "auto": "Cópia completa a cada {{days}} dias (automático): {{size}} a {{rate}} precisa de cerca de {{hours}} h por noite.",
+        "manual": "Cópia completa a cada {{days}} dias (definido manualmente; o modo automático escolheria {{auto}} dias).",
+        "noFit": "Mesmo com 90 dias, as cópias completas precisam de {{percent}}% da noite mais curta: aumente o limite de envio ou deixe dados de fora.",
+        "firstCopy": "Primeira cópia ainda por enviar: {{size}} (noites necessárias a este ritmo: {{nights}}).",
+        "slow": "Uma cópia completa de tudo precisa de {{nights}} noites a {{rate}}, mais de metade do intervalo das cópias completas ({{days}} dias).",
+        "late": "Cópia completa em atraso, por isso os pontos de restauro mais recentes expiram mais cedo: {{names}}",
+        "cost": "Custo mensal estimado: cerca de {{first}} no primeiro ano, {{steady}} quando cada cópia anual for mantida."
+      },
+      "interval": {
+        "label": "Cópias completas",
+        "suggested": "O modo automático escolheria {{days}} dias.",
+        "autoNow": "Automático ({{days}} dias agora)",
+        "auto": "Automático (30, 60 ou 90 dias)",
+        "every": "A cada {{days}} dias",
+        "other": "Outro número de dias"
+      }
     },
     "clone": {
       "loadFailed": "Não foi possível carregar o que pode ser clonado.",
@@ -7810,6 +7856,7 @@
     "target": "Atualizar para",
     "targetPlaceholder": "Versão, por exemplo 14.3",
     "latest": "A versão mais recente oferecida ao host",
+    "noneOffered": "Atualizado: nenhuma versão mais recente é oferecida a este host",
     "noJob": "Ainda não atualizado pelo SysManage",
     "chooseTarget": "Escolha a versão para a qual atualizar",
     "start": "Atualizar",
@@ -7950,5 +7997,29 @@
       "backups": "Cópias de segurança",
       "unclassified": "Comandos não classificados"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "Este host está no canal Release Preview do Windows Insider: ele recebe antes as próximas atualizações e versões do Windows, mas são builds lançados que a Microsoft atende, então as correções de segurança se aplicam e as vulnerabilidades dele recebem nota normalmente.",
+    "previewIntroChannel": "Este host recebe da Microsoft builds de prévia do Windows Insider (canal {{channel}}) em vez das versões lançadas do Windows.",
+    "previewIntro": "Este host recebe da Microsoft builds de prévia do Windows Insider em vez das versões lançadas do Windows.",
+    "previewSecurity": "A Microsoft não publica correções de segurança nem dados de CVE para builds do Insider, então as vulnerabilidades dele não podem receber nota.",
+    "previewUpdates": "O Windows Update oferece a ele novos builds de prévia e atualizações para esses builds, não as atualizações mensais das versões lançadas; o SysManage lista e instala o que o Windows Update oferece.",
+    "leaving": "Ele está configurado para sair do programa Insider quando a próxima versão do Windows for lançada.",
+    "howToLeave": "Para voltar a uma versão lançada do Windows, configure-o para parar de receber builds de prévia quando a próxima versão for lançada, ou reinstale uma versão lançada."
+  },
+  "rebootDeferred": {
+    "title": "Reinicialização adiada",
+    "chip": "Reinicialização adiada",
+    "unknownJob": "tarefa desconhecida",
+    "withPercent": "A reinicialização aguarda o término de uma tarefa de backup: {{job}}, {{percent}}% lido, iniciada {{started}}.",
+    "plain": "A reinicialização aguarda o término de uma tarefa de backup: {{job}}, iniciada {{started}}.",
+    "releaseUpgrade": "A atualização de versão reinicia este host, por isso aguarda o término de uma tarefa de backup: {{job}}, iniciada {{started}}.",
+    "osUpgrade": "A atualização reinicia este host, por isso aguarda o término de uma tarefa de backup: {{job}}, iniciada {{started}}.",
+    "deadline": "Se a tarefa ainda estiver em execução às {{time}}, a reinicialização acontece mesmo assim.",
+    "sent": "Reinicialização solicitada sem esperar.",
+    "rebootNow": "Reiniciar agora mesmo assim",
+    "confirmTitle": "Reiniciar agora?",
+    "confirmText": "A reinicialização interrompe a tarefa de backup em execução ({{job}}). Ela é executada novamente cerca de 30 minutos após o host voltar."
   }
 }

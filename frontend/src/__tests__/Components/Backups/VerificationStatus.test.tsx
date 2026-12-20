@@ -67,6 +67,15 @@ describe("VerificationStatus", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  test("a pass a restart cut short says when it retries, and needs no attention", () => {
+    // macbookair, 2026-12-19: an update's reboot stopped the pass; not a failure.
+    const cut = v("interrupted", { retry_at: null, last_status: "interrupted" });
+    const { container, rerender } = render(<VerificationLine verification={cut} />);
+    expect(screen.getByText(/Interrupted by a restart; retrying at --/)).toBeInTheDocument();
+    rerender(<VerificationCaption verification={cut} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
   test("the table caption appears only when attention is needed", () => {
     const { container, rerender } = render(<VerificationCaption verification={v("verified",
       { last_good_at: "2026-10-27T03:00:00" })} />);

@@ -58,7 +58,32 @@ export type TargetWarning =
   | "quota_blocked"
   | "proxy_not_set_up"
   | "nfs_retired"
+  | "offsite_missing"
+  | "offsite_uncovered"
+  | "offsite_frozen"
+  | "offsite_first_copy"
   | `audit_${string}`;
+
+/** A dataset the cloud copy should hold but does not (2026-12-20). */
+export interface OffsiteGap {
+  name: string;
+  bytes: number;
+  reason?: "excluded" | "not_sent";
+  bytes_sent?: number;
+}
+
+/** Is anything on a storage host backed up nowhere else? */
+export interface OffsiteCoverage {
+  state?: "unknown" | "covered" | "gaps" | "first_copy";
+  /** ZFS pools the storage host reports (hardware health). */
+  pools: string[];
+  /** A cloud copy is set up and on. */
+  copy: boolean;
+  uncovered?: OffsiteGap[];
+  first_copy?: OffsiteGap[];
+  uncovered_bytes?: number;
+  first_copy_bytes?: number;
+}
 
 /** One storage-audit finding summarized over the target's repositories. */
 export interface StorageAuditEntry {
@@ -218,6 +243,8 @@ export interface BackupTarget {
   storage_audit?: Record<string, StorageAuditEntry>;
   service_account?: string;
   warnings: TargetWarning[];
+  /** What the off-site coverage warnings name; null when there are none. */
+  offsite_coverage?: OffsiteCoverage | null;
   /** The target counts once on the dashboard's overdue-or-failed card. */
   problem: boolean;
   /** Snapshot signing (Pro+ 24.6): the signer's key, or null when off. */
@@ -633,6 +660,8 @@ export interface BackupSnapshot {
 
 export interface HostBackup extends BackupHost {
   target: BackupTarget | null;
+  /** A storage host: per target it stores, what is backed up nowhere else. */
+  offsite_coverage?: { target_id: string; target: string; codes: TargetWarning[]; detail: OffsiteCoverage }[];
 }
 
 export interface RestoreInput {
@@ -839,7 +868,9 @@ export const restoreFiles = async (hostId: string, input: RestoreInput): Promise
 /** A repository's scheduled full-read verification (Pro+ 24.6). */
 export interface Verification {
   interval_days: number;
-  state: "off" | "verified" | "unverified" | "failed" | "running" | "waiting";
+  state: "off" | "verified" | "unverified" | "failed" | "running" | "waiting" | "interrupted";
+  /** When an interrupted pass runs again (a restart cut it short). */
+  retry_at?: string | null;
   last_good_at: string | null;
   last_status: string | null;
   last_at: string | null;

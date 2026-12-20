@@ -4,6 +4,8 @@
 
 import React from 'react';
 import {
+    Alert,
+    AlertTitle,
     Box,
     Card,
     CardContent,
@@ -26,6 +28,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import DriftTimelineLink from '../Backups/DriftTimelineLink';
 import HostAutoUpdatesCard from '../AutoUpdates/HostAutoUpdatesCard';
+import WindowsInsiderBadge, { WindowsInsiderInfo, windowsInsiderHelp } from '../WindowsInsiderBadge';
 import { hasPermission, SecurityRoles } from '../../Services/permissions';
 import { usePermission } from '../../Services/usePermission';
 import { InstallationHistoryItem } from './hostDetailTypes';
@@ -40,6 +43,8 @@ interface HostSoftwareChangesTabProps {
     installationHistoryLoading: boolean;
     handleViewInstallationLog: (installation: InstallationHistoryItem) => void;
     handleDeleteInstallation: (installation: InstallationHistoryItem) => void;
+    /** A Windows Insider host: its updates are preview builds (2026-12-20). */
+    windowsInsider?: WindowsInsiderInfo | null;
 }
 
 const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
@@ -47,6 +52,7 @@ const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
     installationHistoryLoading,
     handleViewInstallationLog,
     handleDeleteInstallation,
+    windowsInsider,
 }) => {
     const { t } = useTranslation();
     const { hostId } = useParams<{ hostId: string }>();
@@ -60,6 +66,14 @@ const HostSoftwareChangesTab: React.FC<HostSoftwareChangesTabProps> = ({
     return (
                 <Grid container spacing={3}>
                     <Grid size={{ xs: 12 }}>
+                        {windowsInsider && (
+                            <Alert severity={windowsInsider.preview_builds === false ? 'info' : 'warning'} sx={{ mb: 2 }}>
+                                <AlertTitle>
+                                    <WindowsInsiderBadge insider={windowsInsider} />
+                                </AlertTitle>
+                                {windowsInsiderHelp(t, windowsInsider)}
+                            </Alert>
+                        )}
                         {hostId && <HostAutoUpdatesCard hostId={hostId} canManage={canManage} />}
                         <Card>
                             <CardContent>

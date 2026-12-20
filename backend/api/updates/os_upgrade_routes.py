@@ -19,7 +19,7 @@ from backend.api.child_host_utils import load_user_on_main
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
-from backend.services import fleet_four_eyes, release_upgrade_service
+from backend.services import fleet_four_eyes, release_upgrade_service, windows_insider
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.services.release_upgrade_methods import version_from_row
 from backend.utils.verbosity_logger import sanitize_log
@@ -75,6 +75,8 @@ def get_os_upgrades(
                         "host_id": str(update.host_id),
                         "host_fqdn": host.fqdn,
                         "host_platform": host.platform,
+                        # Preview builds, flagged on the row (2026-12-20).
+                        "host_windows_insider": windows_insider.view(host),
                         "package_name": update.package_name,
                         "current_version": update.current_version,
                         "available_version": update.available_version,

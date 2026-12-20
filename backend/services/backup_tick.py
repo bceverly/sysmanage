@@ -215,7 +215,7 @@ def capture_due_at(db: Session, policy: models.BackupPolicy) -> Optional[datetim
     if last is None:
         return None
     ended = last.finished_at or last.queued_at
-    if last.status == "busy":
+    if last.status in jobs.RETRY_SOON:
         return ended + BUSY_RETRY
     if last.status not in jobs.GOOD_CAPTURE:
         return ended + FAILED_RETRY
@@ -335,7 +335,7 @@ def _storage_retry_ok(db, policy, action, now: datetime) -> bool:
     if last is None or last.status in ("ok", "different", "incomplete"):
         return True
     ended = last.finished_at or last.queued_at
-    wait = BUSY_RETRY if last.status == "busy" else FAILED_RETRY
+    wait = BUSY_RETRY if last.status in jobs.RETRY_SOON else FAILED_RETRY
     return ended + wait <= now
 
 

@@ -30,6 +30,7 @@ from sqlalchemy.orm import Session
 from backend.i18n import _
 from backend.persistence import models
 from backend.services import backup_offsite as offsite
+from backend.services import backup_offsite_schedule as schedule
 from backend.services import backup_offsite_secrets as secrets
 from backend.services import config_mgmt_dispatch, queue_clock
 from backend.services.agent_capability_service import (
@@ -163,8 +164,15 @@ def upload_parameters(db: Session, copy: models.BackupOffsiteCopy, run_id: Any,
     module = offsite.need_engine()
     target, _host = offsite.target_and_host(db, copy.target_id)
     settings = module.offsite_settings(offsite.settings_of(copy))
-    plan = module.offsite_plan(settings, copy.storage_class, key_id, _seen(db, copy),
-                               _yearly_done(db, copy, at), at)  # fmt: skip
+    rolling = schedule.plan(db, copy, key_id, at)
+    plan = rolling or module.offsite_plan(
+        settings,
+        copy.storage_class,
+        key_id,
+        _seen(db, copy),
+        _yearly_done(db, copy, at),
+        at,
+    )
     params = _base_parameters(copy, run_id, offsite.UPLOAD)
     params.update({
         "storage_path": target.storage_path, "storage_class": copy.storage_class,
@@ -173,6 +181,13 @@ def upload_parameters(db: Session, copy: models.BackupOffsiteCopy, run_id: Any,
         "bases": plan["bases"], "bandwidth": settings["bandwidth"],
         "part_bytes": int(settings["part_mib"]) << 20,
     })  # fmt: skip
+    if rolling is not None:
+        # Rolling fulls (2026-12-20): every data pool too, only the planned
+        # datasets, fulls in this order and none after the night's window.
+        params.update({
+            "planned": True, "data_pools": True, "fulls": rolling["fulls"],
+            "yearly": rolling["yearly"], "full_window_minutes": rolling["full_window_minutes"],
+        })  # fmt: skip
     return params
 
 
@@ -211,7 +226,9 @@ def chain(
 ) -> List[Dict[str, Any]]:
     """The streams that rebuild ``dataset`` as of ``snapshot``: walking the
     bases back to a full.  Refused when a link has expired or never landed."""
-    rows = {r.snapshot: r for r in offsite.streams(db, copy_id) if r.dataset == dataset}
+    rows = offsite.by_snapshot(
+        r for r in offsite.streams(db, copy_id) if r.dataset == dataset
+    )
     found: List[models.BackupOffsiteStream] = []
     current = rows.get(snapshot)
     while current is not None:
@@ -232,8 +249,11 @@ def chain(
 
 def restore_points(db: Session, copy_id: Any) -> List[Dict[str, Any]]:
     """Every point a dataset can be restored to, newest first, with its size."""
-    points = []
+    points, done = [], set()
     for row in offsite.streams(db, copy_id):
+        if (row.dataset, row.snapshot) in done:
+            continue  # a rolling full and its night's incremental: one point
+        done.add((row.dataset, row.snapshot))
         try:
             links = chain(db, copy_id, row.dataset, row.snapshot)
         except offsite.OffsiteRefused:

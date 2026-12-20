@@ -25,6 +25,8 @@ re:^systemctl (start|stop|restart|enable|disable|status)
 re:^(SysManage|OpenBAO|Grafana|Graylog|OpenTelemetry|Prometheus)$
 re:^(Ubuntu Pro|Launchpad|COPR|openSUSE Build Service|Homebrew|winget)$
 re:^(bootc|rpm-ostree|osquery|Ansible|Velociraptor|Wazuh)$
+# Microsoft's program name, written the same in every language.
+windowsInsider.badge
 # The first-boot snippet tabs: an OS name plus the tool, both proper nouns.
 firstBoot.tabLinux
 firstBoot.tabWindows

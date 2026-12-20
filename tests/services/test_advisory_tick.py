@@ -32,8 +32,8 @@ def db():
     engine.dispose()
 
 
-def _log(db, status, started, completed=None):
-    db.add(models.AdvisoryIngestionLog(source="debian", status=status,
+def _log(db, status, started, completed=None, source="debian"):
+    db.add(models.AdvisoryIngestionLog(source=source, status=status,
                                        started_at=started, completed_at=completed))  # fmt: skip
     db.commit()
 
@@ -66,9 +66,10 @@ def test_the_tick_refreshes_then_recomputes_every_approved_host():
     with patch.object(tick, "_engine", return_value=engine), \
             patch.object(tick, "shared_sessionmaker", return_value=MagicMock), \
             patch.object(tick, "refresh_due", return_value="stale"), \
+            patch.object(tick, "sources_due", return_value=["debian"]), \
             patch.object(tick, "iter_host_databases", return_value=[("tenant", "t1", tenant_db)]):  # fmt: skip
         assert tick.run_one_tick() == "stale"
-    assert service.refresh_advisories.called
+    assert service.refresh_advisories.call_args.kwargs["sources"] == ["debian"]
     assert [
         c.args[0] for c in service.compute_applicable_advisories.call_args_list
     ] == ["h1", "h2"]
@@ -96,3 +97,81 @@ def test_nothing_runs_or_starts_unlicensed():
     with patch.object(tick, "_engine", return_value=None):
         assert tick.run_one_tick() is None
         assert tick.start_if_licensed() is None
+
+
+# Per feed (2026-12-20): a feed that keeps failing was retried only when the
+# NEWEST success of any feed turned a day old, so it could stay stale for
+# days while the others succeeded.
+
+
+def test_a_feed_that_failed_is_retried_after_an_hour_alone(db):
+    _log(db, "success", NOW - timedelta(hours=2), NOW - timedelta(hours=2), "ubuntu")
+    _log(db, "success", NOW - timedelta(days=2), NOW - timedelta(days=2), "redhat")
+    _log(
+        db, "failed", NOW - timedelta(minutes=10), NOW - timedelta(minutes=9), "redhat"
+    )
+    sources = ["ubuntu", "redhat"]
+    assert tick.sources_due(db, NOW, sources) == []
+    assert tick.sources_due(db, NOW + timedelta(hours=1), sources) == ["redhat"]
+
+
+def test_feeds_nearly_due_go_with_the_due_one(db):
+    _log(db, "success", NOW - timedelta(hours=25), NOW - timedelta(hours=25), "ubuntu")
+    _log(db, "success", NOW - timedelta(hours=23), NOW - timedelta(hours=23), "debian")
+    _log(db, "success", NOW - timedelta(hours=2), NOW - timedelta(hours=2), "fedora")
+    sources = ["ubuntu", "debian", "fedora"]
+    assert tick.sources_due(db, NOW, sources) == ["ubuntu", "debian"]
+    # Nothing a day old: nothing runs, however close the others are.
+    assert tick.sources_due(db, NOW, ["debian", "fedora"]) == []
+
+
+def test_a_feed_never_refreshed_is_due(db):
+    _log(db, "success", NOW - timedelta(hours=2), NOW - timedelta(hours=2), "ubuntu")
+    assert tick.sources_due(db, NOW, ["ubuntu", "amazon"]) == ["amazon"]
+
+
+def _run_with(engine, reason, sources):
+    with patch.object(tick, "_engine", return_value=engine), \
+            patch.object(tick, "shared_sessionmaker", return_value=MagicMock), \
+            patch.object(tick, "refresh_due", return_value=reason), \
+            patch.object(tick, "sources_due", return_value=sources), \
+            patch.object(tick, "_recompute_all", return_value=2) as recompute:  # fmt: skip
+        return tick.run_one_tick(), recompute
+
+
+def test_an_empty_catalog_refreshes_every_feed():
+    engine = MagicMock()
+    service = engine._advisory_service  # pylint: disable=protected-access
+    service.refresh_advisories.return_value = {"processed": {"debian": 3}}
+    result, recompute = _run_with(engine, "empty", [])
+    assert result == "empty"
+    assert service.refresh_advisories.call_args.kwargs["sources"] is None
+    assert recompute.called
+
+
+def test_nothing_due_runs_nothing():
+    engine = MagicMock()
+    result, _recompute = _run_with(engine, None, [])
+    assert result is None
+    assert (
+        not engine._advisory_service.refresh_advisories.called
+    )  # pylint: disable=protected-access
+
+
+def test_a_refresh_that_brought_nothing_recomputes_nothing():
+    engine = MagicMock()
+    service = engine._advisory_service  # pylint: disable=protected-access
+    service.refresh_advisories.return_value = {"processed": {"redhat": 0}}
+    result, recompute = _run_with(engine, None, ["redhat"])
+    assert result == "stale"
+    assert not recompute.called
+
+
+def test_the_engine_names_its_feeds_else_the_registry():
+    engine = MagicMock(ADVISORY_SOURCES=("ubuntu", "arch"))
+    assert tick._feed_sources(engine) == [
+        "ubuntu",
+        "arch",
+    ]  # pylint: disable=protected-access
+    older = MagicMock(ADVISORY_SOURCES=None)
+    assert "ubuntu" in tick._feed_sources(older)  # pylint: disable=protected-access

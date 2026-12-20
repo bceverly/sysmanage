@@ -22,6 +22,7 @@ import type {
 } from '../../Services/backups';
 import { equipBackup } from '../../Services/backups';
 import { auditSeverity, auditText } from './backupAuditMessages';
+import { coverageText } from './CloudCopySchedule';
 import { apiDetail, formatBytes, formatTime, reasonLabel, runStatusLabel } from './backupLabels';
 import { TransportDialog } from './BackupTransport';
 
@@ -35,6 +36,9 @@ export const warningSeverity = (warning: TargetWarning, target?: BackupTarget): 
         case 'storage_drive_failed':
         case 'storage_space_critical':
         case 'nfs_retired':
+        case 'offsite_missing':
+        case 'offsite_uncovered':
+        case 'offsite_frozen':
             return 'error';
         case 'fs_cannot_snapshot':
         case 'fs_unchecked':
@@ -157,6 +161,11 @@ export const warningText = (
         case 'quota_blocked':
             return t('backups.warning.quotaBlocked',
                 'Over your quota and past the grace period: new backups are blocked until usage is under it. Restores, browsing and key export still work.');
+        case 'offsite_missing':
+        case 'offsite_uncovered':
+        case 'offsite_frozen':
+        case 'offsite_first_copy':
+            return coverageText(t, warning, target.offsite_coverage);
         default:
             if (warning.startsWith('audit_')) return auditText(t, target, hosts, warning);
             return warning;

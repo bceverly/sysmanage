@@ -343,3 +343,39 @@ def test_the_turn_passes_when_the_first_pass_ends(session, sent, loaded_engine):
     run.status, run.finished_at = "ok", NOW
     session.flush()
     assert verify.maybe_verify(session, second.policy, second.host, NOW)
+
+
+def test_a_pass_its_hosts_restart_cut_short_is_retried_soon(
+    session, sent, loaded_engine
+):
+    """macbookair, 2026-12-19: an update's reboot stopped an eight-hour pass.
+    Nothing was wrong with the repository, so it is "interrupted", not
+    failed, and runs again in half an hour instead of a day."""
+    s = _setup(session)
+    _ready(session, s)
+    run = jobs.queue_verify(session, s.policy, s.host.id, needs_key=False)
+    results.record_result(session, s.host.id, {
+        "run_id": str(run.id), "policy_id": str(s.policy.id), "action": "verify",
+        "status": "failed", "exit": None,
+        "result": {"message": "This host restarted", "interrupted": "host_restarted"},
+        "finished_at": NOW.isoformat() + "Z",
+    })  # fmt: skip
+    session.flush()
+    assert run.status == jobs.INTERRUPTED
+    got = verify.state(session, s.policy, NOW + timedelta(minutes=5))
+    assert got["state"] == verify.INTERRUPTED
+    assert got["retry_at"].startswith((NOW + verify.BUSY_RETRY).isoformat())
+    assert not verify.maybe_verify(
+        session, s.policy, s.host, NOW + timedelta(minutes=10)
+    )
+    assert verify.maybe_verify(session, s.policy, s.host, NOW + verify.BUSY_RETRY)
+
+
+def test_restate_cannot_claim_the_servers_own_status(session, sent, loaded_engine):
+    s = _setup(session)
+    run = jobs.queue_verify(session, s.policy, s.host.id, needs_key=False)
+    results.record_result(session, s.host.id, {
+        "run_id": str(run.id), "policy_id": str(s.policy.id), "action": "verify",
+        "status": "interrupted", "result": {},
+    })  # fmt: skip
+    assert run.status == "failed"

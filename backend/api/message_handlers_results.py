@@ -170,6 +170,12 @@ def _release_upgrade_recorder():
     return _host_recorder(release_upgrade_service.record_result)
 
 
+def _reboot_deferral_recorder():
+    from backend.services import reboot_deferrals  # noqa: PLC0415
+
+    return _host_recorder(reboot_deferrals.record_result)
+
+
 def _package_manager_repair_recorder():
     from backend.services import package_manager_repair  # noqa: PLC0415
 
@@ -292,6 +298,14 @@ _COMMAND_ROUTES = (
         _RECORDER,
         _release_upgrade_recorder,
         "Release upgrade result could not be recorded for %s",
+    ),
+    # A reboot the agent holds for a running backup job (2026-12-20): the
+    # audit log says it waits, and on what.
+    (
+        ("reboot_system",),
+        _RECORDER,
+        _reboot_deferral_recorder,
+        "Reboot deferral could not be recorded for %s",
     ),
     # Repair package manager (2026-11-13): the health after the repair.
     (

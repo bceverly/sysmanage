@@ -57,6 +57,7 @@ from backend.services import backup_job_files as job_files
 from backend.services import backup_jobs as jobs
 from backend.services import backup_quota
 from backend.services import backup_moves as moves
+from backend.services import backup_offsite_coverage as offsite_coverage
 from backend.services import backup_package_restore as package_restore
 from backend.services import backup_gone
 from backend.services import backup_proxy
@@ -326,6 +327,8 @@ def host_backup(host_id: str, db: Session = Depends(get_tenant_db)):
     view = views.host_status(db, host)
     target = jobs.host_target(db, host)  # its own, or where it would go
     view["target"] = views.target_dict(target, db) if target else None
+    # A storage host: is anything it keeps backed up nowhere? (2026-12-20)
+    view["offsite_coverage"] = offsite_coverage.for_storage_host(db, host)
     return view
 
 

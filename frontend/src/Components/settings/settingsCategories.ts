@@ -24,7 +24,7 @@ export const SETTINGS_TAB_CATEGORY = new Map<string, string>([
   ['asset-tags', 'general'], ['time-sync', 'general'],
   ['authentication', 'security'], ['antivirus', 'security'], ['firewall-roles', 'security'],
   ['compliance-profiles', 'security'], ['cve-refresh', 'security'], ['cve-database', 'security'], ['fips-compliance', 'security'],
-  ['update-profiles', 'patching'], ['distributions', 'patching'],
+  ['update-profiles', 'patching'], ['distributions', 'patching'], ['advisories', 'patching'],
   ['integrations', 'integrations'], ['logging', 'integrations'], ['ubuntu-pro', 'integrations'], ['alerting', 'integrations'],
   ['report-branding', 'reporting'], ['report-templates', 'reporting'],
   ['dynamic-secrets', 'secrets'],

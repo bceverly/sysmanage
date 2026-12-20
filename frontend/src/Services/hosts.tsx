@@ -7,6 +7,7 @@ import { AxiosError } from 'axios'
 
 import api from './api'
 import type { OsFamily } from '../utils/osFamily';
+import type { WindowsInsiderInfo } from '../Components/WindowsInsiderBadge';
 
 type SuccessResponse = {
     result: boolean;
@@ -73,6 +74,8 @@ type SysManageHost = {
     os_details?: string;
     // The server's resolved OS (backend/services/os_family.py, ROADMAP 28.16).
     os_family?: OsFamily | null;
+    // Windows Insider program (preview builds), from the agent's registry facts.
+    windows_insider?: WindowsInsiderInfo | null;
     os_version_updated_at?: string;
     // Certificate fields
     client_certificate?: string;
@@ -102,6 +105,8 @@ type SysManageHost = {
     reboot_required_reason?: string | null;
     livepatch?: { patch_state?: string | null; check_state?: string | null; kernel?: string | null } | null;
     reboot_required_updated_at?: string;
+    /** A reboot the agent holds until a backup job finishes (2026-12-20). */
+    reboot_deferred?: RebootDeferral | null;
     /** Package manager needs repair (2026-11-13): an interrupted dpkg, broken
      *  dependencies -- every update fails until it is fixed. */
     package_manager_needs_repair?: boolean;
@@ -641,10 +646,35 @@ const doDeleteDiagnostic = async (diagnosticId: string) => {
     return result;
 };
 
-const doRebootHost = async (hostId: string) => {
+// ``force``: "Reboot now anyway" -- without waiting for a running backup
+// job, which the agent otherwise lets finish first (2026-12-20).
+/** What a host's agent holds back for a running backup job, and on what. */
+export interface RebootDeferral {
+    kind: 'reboot' | 'release_upgrade' | 'os_upgrade';
+    since: string | null;
+    deadline: string | null;
+    jobs: number;
+    job: {
+        action: string | null;
+        started_at: string | null;
+        phase: string | null;
+        paths: number | null;
+        read_bytes: number | null;
+        total_bytes: number | null;
+        percent: number | null;
+    } | null;
+}
+
+const doGetRebootDeferral = async (hostId: string): Promise<RebootDeferral | null> => {
+    const response = await api.get(`/api/v1/host/${hostId}/reboot-deferral`);
+    return (response.data?.reboot_deferred as RebootDeferral | null) ?? null;
+};
+
+const doRebootHost = async (hostId: string, force = false) => {
     let result = {} as SuccessResponse;
     
-    await api.post("/api/v1/host/reboot/" + hostId)
+    const url = "/api/v1/host/reboot/" + hostId;
+    await (force ? api.post(url, null, { params: { force: true } }) : api.post(url))
     .then((response) => {
         result = response.data;
     })
@@ -942,4 +972,4 @@ type UbuntuProInfo = {
 }
 
 export type { SuccessResponse, SysManageHost, StorageDevice, NetworkInterface, UserAccount, UserGroup, SoftwarePackage, PaginatedSoftwareResponse, PaginationInfo, DiagnosticReport, DiagnosticDetailResponse, UbuntuProInfo, UbuntuProService, UbuntuProLivepatch, RebootPreCheckResponse, OrchestratedRebootResponse, RebootOrchestrationStatus };
-export { doDeleteHost, doGetHostByID, doGetHosts, doGetHostsSummary, doApproveHost, doRefreshHostData, doRefreshHardwareData, doRefreshUpdatesCheck, doRefreshAllHostData, doGetHostStorage, doGetHostNetwork, doGetHostUsers, doGetHostGroups, doRefreshUserAccessData, doRequestSystemInfo, doGetHostSoftware, doRefreshSoftwareData, doGetHostDiagnostics, doRequestHostDiagnostics, doGetDiagnosticDetail, doDeleteDiagnostic, doRebootHost, doShutdownHost, doReenrollHost, doUpdateAgent, doRepairPackageManagers, doRequestPackages, doGetHostUbuntuPro, doAttachUbuntuPro, doDetachUbuntuPro, doEnableUbuntuProService, doDisableUbuntuProService, doChangeHostname, doRebootPreCheck, doOrchestratedReboot, getRebootOrchestrationStatus };
+export { doDeleteHost, doGetHostByID, doGetHosts, doGetHostsSummary, doApproveHost, doRefreshHostData, doRefreshHardwareData, doRefreshUpdatesCheck, doRefreshAllHostData, doGetHostStorage, doGetHostNetwork, doGetHostUsers, doGetHostGroups, doRefreshUserAccessData, doRequestSystemInfo, doGetHostSoftware, doRefreshSoftwareData, doGetHostDiagnostics, doRequestHostDiagnostics, doGetDiagnosticDetail, doDeleteDiagnostic, doRebootHost, doGetRebootDeferral, doShutdownHost, doReenrollHost, doUpdateAgent, doRepairPackageManagers, doRequestPackages, doGetHostUbuntuPro, doAttachUbuntuPro, doDetachUbuntuPro, doEnableUbuntuProService, doDisableUbuntuProService, doChangeHostname, doRebootPreCheck, doOrchestratedReboot, getRebootOrchestrationStatus };

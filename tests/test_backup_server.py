@@ -320,3 +320,13 @@ async def test_the_preset_for_a_picked_host_leaves_its_mirror_out(session):
         await _status(lambda: server_api.server_backup(str(uuid.uuid4()), session))
         == 404
     )
+
+
+@pytest.fixture(autouse=True)
+def no_offsite_coverage(monkeypatch):
+    """A storage host with no cloud copy is a problem (2026-12-20); these
+    tests count other problems, and the off-site coverage codes have their
+    own tests (tests/services/test_backup_offsite_coverage.py)."""
+    monkeypatch.setattr(
+        "backend.services.backup_offsite_coverage.target_warnings", lambda *_a: []
+    )

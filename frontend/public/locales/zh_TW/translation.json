@@ -2827,7 +2827,6 @@
     "selectAll": "全選",
     "stats": {
       "hosts": "受影響的主機",
-      "security": "安全性更新",
       "total": "作業系統升級總數"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "偵測項目",
       "status": "狀態",
       "seenTimes_one": "發現 {{count}} 次",
-      "seenTimes_other": "發現 {{count}} 次"
+      "seenTimes_other": "發現 {{count}} 次",
+      "allHosts": "所有主機"
     },
     "leg": {
       "feed": "規則來源",
@@ -5106,7 +5106,8 @@
       "quarantined": "已隔離",
       "resolved": "已解決",
       "restored": "已還原",
-      "testSignature": "掃描器測試"
+      "testSignature": "掃描器測試",
+      "ownFile": "SysManage 自身的檔案"
     },
     "subtitle": "由各主機本身的 ClamAV 執行掃描，使用 ClamAV 病毒碼與 SysManage 規則來源。",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "無法連線至更新伺服器",
       "notPrivileged": "代理程式無權執行更新程式",
       "error": "更新程式失敗"
+    },
+    "ownReason": {
+      "scannerTemp": "掃描器讀取檔案時產生的暫存副本",
+      "agent": "SysManage 代理程式自身的資料、日誌或隔離區，由 SysManage 規則來源偵測到",
+      "server": "SysManage 伺服器的引擎檔案，由 SysManage 規則來源偵測到",
+      "source": "SysManage 的原始碼、測試或日誌檔案，由 SysManage 規則來源偵測到"
+    },
+    "alwaysSkipped": {
+      "title": "一律略過",
+      "agent": "代理程式自身的檔案：其狀態與資料庫目錄、日誌及其輪替檔案，以及其隔離區。",
+      "temp": "掃描器的暫存檔案：ClamAV 的解壓縮檔案（clamav-<hex>.tmp、<name>-tmp.<hex>）以及掃描輔助程式的工作目錄，僅限位於 /tmp 等暫存目錄中的檔案。在 Linux 與 BSD 上，只有當 ClamAV 檔案的擁有者是 root、代理程式或 ClamAV 使用者時才會略過。",
+      "sysmanage": "SysManage 規則來源在 SysManage 自身檔案（代理程式的目錄、伺服器的引擎，以及 SysManage 原始碼樹中惡意軟體引擎的原始碼、測試與日誌）上的命中，會在「已決定」下記錄為 SysManage 自身的檔案，而非未處理的發現。在這些位置由 ClamAV 簽章或匯入的規則產生的命中仍然是發現。"
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "SysManage 伺服器：請將其作為伺服器備份",
       "cloudOnlySkipped": "雲端僅文件被跳過：{{n}}",
       "protectedSkipped": "受保護的文件被跳過：{{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}：已排入佇列",
+      "progressOf": "{{paths}} 個路徑，已讀取 {{size}}/{{total}}",
+      "progressJob": "{{job}}：{{paths}} 個路徑，已讀取 {{size}}",
+      "progressJobOf": "{{job}}：{{paths}} 個路徑，已讀取 {{size}}/{{total}}",
+      "storageInUse": "目前使用此儲存空間的作業：{{n}}"
     },
     "loadError": "無法載入備份。",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "已排入佇列",
       "running": "執行中",
       "untrusted": "不受信任",
-      "verified": "已驗證"
+      "verified": "已驗證",
+      "interrupted": "因重新啟動而中斷，將重試"
     },
     "runs": {
       "action": "工作",
@@ -6093,7 +6112,11 @@
       "quotaNear": "此處的備份已使用您配額的 {{percent}}%。請減少「保留的快照數」、排除更多內容，或向服務供應方申請更大的配額。",
       "quotaOver": "超出配額：除非用量降到配額以下，新備份將於 {{date}} 停止。還原不受影響。",
       "proxyNotSetUp": "restate-proxy 尚未設定，因此不會向任何主機傳送此目標的備份設定或工作。請透過「編輯目標」選擇執行 restate-proxy 的儲存主機，或透過「變更主機存取儲存的方式」填入其位址。",
-      "nfsRetired": "SysManage 不再支援將 NFS 用於備份，因此不會向任何主機傳送此目標的備份設定或工作。請將此目標切換到 restate-proxy。"
+      "nfsRetired": "SysManage 不再支援將 NFS 用於備份，因此不會向任何主機傳送此目標的備份設定或工作。請將此目標切換到 restate-proxy。",
+      "offsiteMissing": "其他地方都沒有備份：此儲存主機上的備份及其資料池（{{pools}}）沒有異地副本。請設定雲端副本，或將備份複製到另一台儲存主機。",
+      "offsiteFrozen": "沒有 Professional+，雲端副本不再執行：儲存主機上的新資料在其他地方都沒有備份。儲存貯體中已有的所有內容仍可還原。",
+      "offsiteUncovered": "任何地方都沒有備份：儲存主機上的 {{names}}（{{size}}）不在雲端副本中。",
+      "offsiteFirstCopy": "雲端副本仍在逐夜傳送 {{names}}（{{size}}）的第一份完整副本；完成之前，它們在其他地方都沒有備份。"
     },
     "storage": {
       "confirmed": "已確認的儲存作業檔案：{{confirmed}}/{{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "每 {{days}} 天重新讀取整個存放庫（變更此項需要 Professional+）。",
       "field": "每隔（天）重新讀取整個存放庫",
       "help": "0 = 關閉。每次都會透過網路讀取整個存放庫，因此請按週而非按天設定。",
-      "waiting": "正在儲存主機上排隊等候"
+      "waiting": "正在儲存主機上排隊等候",
+      "interrupted": "因重新啟動而中斷；將於 {{time}} 重試"
     },
     "forecast": {
       "title": "預測",
@@ -6814,7 +6838,29 @@
       "overdueText": "雲端備份已過期；最後一次正常上傳時間為 {{when}}。",
       "summary": "{{count}}雲端備份，{{size}}儲存；最新良好上傳{{when}}。",
       "summary_one": "{{count}} 雲端備份，{{size}} 儲存；最後一次成功上傳 {{when}}。",
-      "summary_other": "{{count}}雲端備份，{{size}}儲存；最新良好上傳{{when}}。"
+      "summary_other": "{{count}}雲端備份，{{size}}儲存；最新良好上傳{{when}}。",
+      "coverage": {
+        "excluded": "任何地方都沒有備份：{{names}}（{{size}}）在要排除的資料集中。請將它們從該清單中移除，否則會隨這台儲存主機一起遺失。",
+        "notSent": "任何地方都沒有備份：{{names}}（{{size}}）。儲存主機的資料池需使用目前的 Professional+ 備份引擎才會進入雲端副本。"
+      },
+      "schedule": {
+        "assumed": "（在測得一次上傳之前為估計值）",
+        "auto": "每 {{days}} 天一次完整副本（自動）：以 {{rate}} 傳送 {{size}} 每晚約需 {{hours}} 小時。",
+        "manual": "每 {{days}} 天一次完整副本（手動設定；自動模式會選擇 {{auto}} 天）。",
+        "noFit": "即使是 90 天，完整副本也需要最短夜間的 {{percent}}%：請提高上傳上限或排除部分資料。",
+        "firstCopy": "仍需傳送的第一份副本：{{size}}（以此速率所需夜數：{{nights}}）。",
+        "slow": "所有資料的一次完整副本以 {{rate}} 需要 {{nights}} 夜，超過完整副本間隔（{{days}} 天）的一半。",
+        "late": "完整副本已逾期，因此最新的還原點會提前過期：{{names}}",
+        "cost": "每月費用估計：第一年約 {{first}}，保留所有年度副本後約 {{steady}}。"
+      },
+      "interval": {
+        "label": "完整副本",
+        "suggested": "自動模式會選擇 {{days}} 天。",
+        "autoNow": "自動（目前 {{days}} 天）",
+        "auto": "自動（30、60 或 90 天）",
+        "every": "每 {{days}} 天",
+        "other": "其他天數"
+      }
     },
     "clone": {
       "loadFailed": "無法載入可複製的內容。",
@@ -7810,6 +7856,7 @@
     "target": "升級到",
     "targetPlaceholder": "版本，例如 14.3",
     "latest": "提供給該主機的最新版本",
+    "noneOffered": "已是最新：此主機沒有可用的更新版本",
     "noJob": "尚未透過 SysManage 升級",
     "chooseTarget": "請選擇要升級到的版本",
     "start": "升級",
@@ -7950,5 +7997,29 @@
       "backups": "備份",
       "unclassified": "未分類的命令"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "此主機位於 Windows Insider 的 Release Preview 通道：它會提前取得即將推出的 Windows 更新和版本，但這些都是 Microsoft 提供服務的已發行組建，因此安全性修正適用，其弱點照常評等。",
+    "previewIntroChannel": "此主機從 Microsoft 取得 Windows Insider 預覽組建（{{channel}} 通道），而不是已發行的 Windows 版本。",
+    "previewIntro": "此主機從 Microsoft 取得 Windows Insider 預覽組建，而不是已發行的 Windows 版本。",
+    "previewSecurity": "Microsoft 不為 Insider 組建發布安全性修正或 CVE 資料，因此無法對其弱點進行評等。",
+    "previewUpdates": "Windows Update 會為它提供新的預覽組建以及這些組建的更新，而不是已發行版本的每月更新；SysManage 會列出並安裝 Windows Update 提供的內容。",
+    "leaving": "它已設定為在下一個 Windows 版本發行時退出 Insider 計畫。",
+    "howToLeave": "若要回到已發行的 Windows 版本，請將其設定為在下一個版本發行時停止取得預覽組建，或重新安裝已發行的版本。"
+  },
+  "rebootDeferred": {
+    "title": "重新啟動已延後",
+    "chip": "重新啟動已延後",
+    "unknownJob": "未知作業",
+    "withPercent": "重新啟動正在等待備份作業完成：{{job}}，已讀取 {{percent}}%，開始於 {{started}}。",
+    "plain": "重新啟動正在等待備份作業完成：{{job}}，開始於 {{started}}。",
+    "releaseUpgrade": "版本升級會重新啟動此主機，因此它會等待備份作業完成：{{job}}，開始於 {{started}}。",
+    "osUpgrade": "此更新會重新啟動此主機，因此它會等待備份作業完成：{{job}}，開始於 {{started}}。",
+    "deadline": "如果作業在 {{time}} 時仍在執行，重新啟動仍會進行。",
+    "sent": "已要求立即重新啟動，不再等待。",
+    "rebootNow": "仍然立即重新啟動",
+    "confirmTitle": "立即重新啟動？",
+    "confirmText": "重新啟動會停止執行中的備份作業（{{job}}）。主機恢復後約 30 分鐘會再次執行。"
   }
 }

@@ -9,6 +9,8 @@ host whose estimate failed, and say so on the dashboard."""
 import json
 from datetime import timedelta
 
+import pytest
+
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_results as results
 from backend.services import backup_tick as tick
@@ -108,3 +110,13 @@ def test_back_up_now_is_never_held(session, sent):
     session.commit()
     tick.start_requested(session)
     assert ("backup_run", "capture") in _actions(sent)
+
+
+@pytest.fixture(autouse=True)
+def no_offsite_coverage(monkeypatch):
+    """A storage host with no cloud copy is a problem (2026-12-20); these
+    tests count other problems, and the off-site coverage codes have their
+    own tests (tests/services/test_backup_offsite_coverage.py)."""
+    monkeypatch.setattr(
+        "backend.services.backup_offsite_coverage.target_warnings", lambda *_a: []
+    )

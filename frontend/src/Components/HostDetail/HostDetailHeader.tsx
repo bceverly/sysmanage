@@ -20,6 +20,7 @@ import { hasPermissionSync, SecurityRoles } from '../../Services/permissions';
 import { SysManageHost } from '../../Services/hosts';
 import { useHostAbility } from '../../hooks/useHostAbility';
 import AbilityTooltip from '../AbilityTooltip';
+import WindowsInsiderBadge from '../WindowsInsiderBadge';
 import { useRebootGate } from './useRebootGate';
 
 interface HostDetailHeaderProps {
@@ -93,6 +94,7 @@ const HostDetailHeader: React.FC<HostDetailHeaderProps> = ({
                             variant="outlined"
                         />
                     )}
+                    <WindowsInsiderBadge insider={host.windows_insider} />
                     {host.parent_host_id && (
                         <Button
                             variant="outlined"

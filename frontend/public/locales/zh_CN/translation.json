@@ -2827,7 +2827,6 @@
     "selectAll": "全选",
     "stats": {
       "hosts": "受影响的主机",
-      "security": "安全更新",
       "total": "操作系统升级总数"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "检测",
       "status": "状态",
       "seenTimes_one": "发现 {{count}} 次",
-      "seenTimes_other": "发现 {{count}} 次"
+      "seenTimes_other": "发现 {{count}} 次",
+      "allHosts": "所有主机"
     },
     "leg": {
       "feed": "规则源",
@@ -5106,7 +5106,8 @@
       "quarantined": "已隔离",
       "resolved": "已解决",
       "restored": "已恢复",
-      "testSignature": "扫描器测试"
+      "testSignature": "扫描器测试",
+      "ownFile": "SysManage 自身的文件"
     },
     "subtitle": "由各主机自身的 ClamAV 运行扫描，使用 ClamAV 特征码和 SysManage 规则源。",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "无法连接更新服务器",
       "notPrivileged": "代理无权运行更新程序",
       "error": "更新程序失败"
+    },
+    "ownReason": {
+      "scannerTemp": "扫描器读取文件时生成的临时副本",
+      "agent": "SysManage 代理自身的数据、日志或隔离区，由 SysManage 规则源检出",
+      "server": "SysManage 服务器的引擎文件，由 SysManage 规则源检出",
+      "source": "SysManage 的源代码、测试或日志文件，由 SysManage 规则源检出"
+    },
+    "alwaysSkipped": {
+      "title": "始终跳过",
+      "agent": "代理自身的文件：其状态和数据库目录、日志及其轮转文件，以及其隔离区。",
+      "temp": "扫描器的临时文件：ClamAV 的解压文件（clamav-<hex>.tmp、<name>-tmp.<hex>）和扫描辅助程序的工作目录，仅限位于 /tmp 等临时目录中的文件。在 Linux 和 BSD 上，只有当 ClamAV 文件的所有者是 root、代理或 ClamAV 用户时才会跳过。",
+      "sysmanage": "SysManage 规则源在 SysManage 自身文件（代理的目录、服务器的引擎，以及 SysManage 源代码树中恶意软件引擎的源代码、测试和日志）上的命中，会在“已决定”下记录为 SysManage 自身的文件，而不是未处理的发现。在这些位置由 ClamAV 签名或导入的规则产生的命中仍然是发现。"
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "SysManage 服务器：请将其作为服务器备份",
       "cloudOnlySkipped": "跳过仅云文件：{{n}}",
       "protectedSkipped": "跳过受保护文件：{{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}：已排队",
+      "progressOf": "{{paths}} 个路径，已读取 {{size}}/{{total}}",
+      "progressJob": "{{job}}：{{paths}} 个路径，已读取 {{size}}",
+      "progressJobOf": "{{job}}：{{paths}} 个路径，已读取 {{size}}/{{total}}",
+      "storageInUse": "当前使用此存储的作业：{{n}}"
     },
     "loadError": "无法加载备份。",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "已排队",
       "running": "运行中",
       "untrusted": "不受信任",
-      "verified": "已验证"
+      "verified": "已验证",
+      "interrupted": "因重启而中断，将重试"
     },
     "runs": {
       "action": "作业",
@@ -6093,7 +6112,11 @@
       "quotaNear": "此处的备份已使用您配额的 {{percent}}%。请减少“保留的快照数”、排除更多内容，或向服务提供方申请更大的配额。",
       "quotaOver": "超出配额：除非用量降到配额以下，新备份将于 {{date}} 停止。恢复不受影响。",
       "proxyNotSetUp": "restate-proxy 尚未设置，因此不会向任何主机发送此目标的备份设置或作业。请通过“编辑目标”选择运行 restate-proxy 的存储主机，或通过“更改主机访问存储的方式”填写其地址。",
-      "nfsRetired": "SysManage 不再支持将 NFS 用于备份，因此不会向任何主机发送此目标的备份设置或作业。请将此目标切换到 restate-proxy。"
+      "nfsRetired": "SysManage 不再支持将 NFS 用于备份，因此不会向任何主机发送此目标的备份设置或作业。请将此目标切换到 restate-proxy。",
+      "offsiteMissing": "其他地方都没有备份：此存储主机上的备份及其数据池（{{pools}}）没有异地副本。请设置云副本，或将备份复制到另一台存储主机。",
+      "offsiteFrozen": "没有 Professional+，云副本不再运行：存储主机上的新数据在其他地方都没有备份。存储桶中已有的所有内容仍可恢复。",
+      "offsiteUncovered": "任何地方都没有备份：存储主机上的 {{names}}（{{size}}）不在云副本中。",
+      "offsiteFirstCopy": "云副本仍在逐夜发送 {{names}}（{{size}}）的首个完整副本；完成之前，它们在其他地方都没有备份。"
     },
     "storage": {
       "confirmed": "已确认的存储作业文件：{{confirmed}}/{{total}}",
@@ -6238,7 +6261,8 @@
       "readOnly": "每 {{days}} 天重新读取整个存储库（更改此项需要 Professional+）。",
       "field": "每隔（天）重新读取整个存储库",
       "help": "0 = 关闭。每次都会通过网络读取整个存储库，因此请按周而不是按天设置。",
-      "waiting": "正在存储主机上排队等候"
+      "waiting": "正在存储主机上排队等候",
+      "interrupted": "因重启而中断；将于 {{time}} 重试"
     },
     "forecast": {
       "title": "预测",
@@ -6814,7 +6838,29 @@
       "overdueText": "云端副本已过期；上次正常上传时间为 {{when}}。",
       "summary": "{{count}}云副本，{{size}}已存储；最新良好上传{{when}}。",
       "summary_one": "{{count}} 云副本，{{size}} 存储；最后一次成功上传 {{when}}。",
-      "summary_other": "{{count}}云副本，{{size}}已存储；最新良好上传{{when}}。"
+      "summary_other": "{{count}}云副本，{{size}}已存储；最新良好上传{{when}}。",
+      "coverage": {
+        "excluded": "任何地方都没有备份：{{names}}（{{size}}）在要排除的数据集中。请将它们从该列表中移除，否则会随这台存储主机一起丢失。",
+        "notSent": "任何地方都没有备份：{{names}}（{{size}}）。存储主机的数据池需使用当前的 Professional+ 备份引擎才会进入云副本。"
+      },
+      "schedule": {
+        "assumed": "（在测得一次上传之前为估计值）",
+        "auto": "每 {{days}} 天一次完整副本（自动）：以 {{rate}} 发送 {{size}} 每晚约需 {{hours}} 小时。",
+        "manual": "每 {{days}} 天一次完整副本（手动设置；自动模式会选择 {{auto}} 天）。",
+        "noFit": "即使是 90 天，完整副本也需要最短夜间的 {{percent}}%：请提高上传上限或排除部分数据。",
+        "firstCopy": "仍需发送的首个副本：{{size}}（按此速率所需夜数：{{nights}}）。",
+        "slow": "所有数据的一次完整副本以 {{rate}} 需要 {{nights}} 夜，超过完整副本间隔（{{days}} 天）的一半。",
+        "late": "完整副本已逾期，因此最新的恢复点会提前过期：{{names}}",
+        "cost": "每月费用估计：第一年约 {{first}}，保留所有年度副本后约 {{steady}}。"
+      },
+      "interval": {
+        "label": "完整副本",
+        "suggested": "自动模式会选择 {{days}} 天。",
+        "autoNow": "自动（当前 {{days}} 天）",
+        "auto": "自动（30、60 或 90 天）",
+        "every": "每 {{days}} 天",
+        "other": "其他天数"
+      }
     },
     "clone": {
       "loadFailed": "无法加载可克隆的内容。",
@@ -7810,6 +7856,7 @@
     "target": "升级到",
     "targetPlaceholder": "版本，例如 14.3",
     "latest": "向该主机提供的最新版本",
+    "noneOffered": "已是最新：此主机没有可用的更新版本",
     "noJob": "尚未通过 SysManage 升级",
     "chooseTarget": "请选择要升级到的版本",
     "start": "升级",
@@ -7950,5 +7997,29 @@
       "backups": "备份",
       "unclassified": "未分类的命令"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "此主机位于 Windows Insider 的 Release Preview 频道：它会提前获得即将推出的 Windows 更新和版本，但这些都是 Microsoft 提供服务的已发布内部版本，因此安全修复适用，其漏洞照常评级。",
+    "previewIntroChannel": "此主机从 Microsoft 获取 Windows Insider 预览版内部版本（{{channel}} 频道），而不是已发布的 Windows 版本。",
+    "previewIntro": "此主机从 Microsoft 获取 Windows Insider 预览版内部版本，而不是已发布的 Windows 版本。",
+    "previewSecurity": "Microsoft 不为 Insider 内部版本发布安全修复或 CVE 数据，因此无法对其漏洞进行评级。",
+    "previewUpdates": "Windows 更新为它提供新的预览版内部版本以及这些版本的更新，而不是已发布版本的每月更新；SysManage 会列出并安装 Windows 更新提供的内容。",
+    "leaving": "它已设置为在下一个 Windows 版本发布时退出 Insider 计划。",
+    "howToLeave": "要恢复为已发布的 Windows 版本，请将其设置为在下一个版本发布时停止获取预览版内部版本，或重新安装已发布的版本。"
+  },
+  "rebootDeferred": {
+    "title": "重启已推迟",
+    "chip": "重启已推迟",
+    "unknownJob": "未知作业",
+    "withPercent": "重启正在等待备份作业完成：{{job}}，已读取 {{percent}}%，开始于 {{started}}。",
+    "plain": "重启正在等待备份作业完成：{{job}}，开始于 {{started}}。",
+    "releaseUpgrade": "版本升级会重启此主机，因此它会等待备份作业完成：{{job}}，开始于 {{started}}。",
+    "osUpgrade": "此更新会重启此主机，因此它会等待备份作业完成：{{job}}，开始于 {{started}}。",
+    "deadline": "如果作业在 {{time}} 时仍在运行，重启仍会进行。",
+    "sent": "已请求立即重启，不再等待。",
+    "rebootNow": "仍然立即重启",
+    "confirmTitle": "立即重启？",
+    "confirmText": "重启会停止正在运行的备份作业（{{job}}）。主机恢复后约 30 分钟会再次运行。"
   }
 }

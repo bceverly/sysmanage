@@ -13,6 +13,7 @@ import pytest
 from fastapi import HTTPException
 
 from backend.api.host_operations import (
+    get_reboot_deferral,
     reboot_host,
     refresh_host_software,
     shutdown_host,
@@ -189,6 +190,35 @@ class TestRebootHost:
 
         assert exc_info.value.status_code == 404
         assert "Host not found" in str(exc_info.value.detail)
+
+
+class TestRebootNowAnyway:
+    """A reboot waits for a running backup job unless forced (2026-12-20)."""
+
+    @patch("backend.api.host_operations.create_command_message")
+    @patch("backend.api.host_operations.queue_ops")
+    def test_force_tells_the_agent_not_to_wait(self, mock_queue_ops, mock_create_msg):
+        mock_session = MockSession([MockHost()])
+        mock_create_msg.return_value = {"command": "reboot_system"}
+        mock_queue_ops.enqueue_message = Mock(return_value="id")
+        result = reboot_host(
+            1, force=True, tenant_db=mock_session, current_user=MockUser()
+        )
+        assert result["result"] is True
+        mock_create_msg.assert_called_once_with(
+            command_type="reboot_system", parameters={"force": True}
+        )
+
+    def test_the_deferral_is_read_from_the_heartbeat(self):
+        host = MockHost()
+        host.agent_activity = None
+        host.agent_activity_at = None
+        assert get_reboot_deferral(
+            1, tenant_db=MockSession([host]), _current_user=MockUser()
+        ) == {"reboot_deferred": None}
+        with pytest.raises(HTTPException) as exc_info:
+            get_reboot_deferral(2, tenant_db=MockSession([]), _current_user=MockUser())
+        assert exc_info.value.status_code == 404
 
 
 class TestShutdownHost:

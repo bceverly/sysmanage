@@ -296,6 +296,18 @@ def streams(
                           models.BackupOffsiteStream.uploaded_at).all()  # fmt: skip
 
 
+def by_snapshot(rows) -> Dict[str, Any]:
+    """Streams by snapshot name, a full winning over an incremental of the
+    same snapshot: a rolling full is made of the snapshot that night's
+    incremental went to, and lands after it (2026-12-20)."""
+    found: Dict[str, Any] = {}
+    for row in rows:
+        held = found.get(row.snapshot)
+        if held is None or (row.kind == "full" and held.kind != "full"):
+            found[row.snapshot] = row
+    return found
+
+
 def days_in_use(db: Session, copy: models.BackupOffsiteCopy) -> List[int]:
     rows = (
         db.query(models.BackupOffsiteStream.retention_days)
@@ -379,6 +391,16 @@ def view(db: Session, copy: models.BackupOffsiteCopy) -> Dict[str, Any]:
         "overdue": overdue(copy, db=db),
         "host_datasets": host_datasets(db, copy),
     }  # fmt: skip
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import (
+        backup_offsite_coverage,
+        backup_offsite_schedule,
+    )  # noqa: PLC0415
+
+    out["coverage"] = backup_offsite_coverage.copy_coverage(
+        db, copy, out["host_datasets"]
+    )
+    out["schedule"] = backup_offsite_schedule.estimate(db, copy)
     if module is not None:
         normalized = module.offsite_settings(settings)
         out["cost"] = module.offsite_cost(normalized, copy.storage_class, stored)
@@ -461,26 +483,74 @@ def note_host_datasets(copy: models.BackupOffsiteCopy, reported: Any) -> None:
     for item in reported[:MAX_HOST_DATASETS]:
         if not isinstance(item, dict) or not isinstance(item.get("name"), str):
             continue
-        kept.append({
+        row = {
             "name": item["name"][:255],
             "used": _bytes(item.get("used")),
             "send_bytes": _bytes(item.get("send_bytes")),
             "mountpoint": str(item.get("mountpoint") or "")[:1024],
-        })  # fmt: skip
+        }
+        row.update(_reported_extras(item))
+        kept.append(row)
     copy.host_datasets = json.dumps(kept)
     copy.host_datasets_at = now()
 
 
-def _in_copy(
-    name: str, root: Optional[str], exclude: List[str], include: List[str]
-) -> bool:
+def _reported_extras(item: Dict[str, Any]) -> Dict[str, Any]:
+    """What agents from 2026-12-20 on add to each dataset: its pool, type,
+    whether it is a data pool's, a compressed full's size, and how far a
+    full in progress got."""
+    extra: Dict[str, Any] = {}
+    if isinstance(item.get("pool"), str):
+        extra["pool"] = item["pool"][:255]
+    if item.get("type") in ("filesystem", "volume"):
+        extra["type"] = item["type"]
+    if isinstance(item.get("data_pool"), bool):
+        extra["data_pool"] = item["data_pool"]
+    if "compressed_bytes" in item:
+        extra["compressed_bytes"] = _bytes(item.get("compressed_bytes"))
+    going = item.get("full_in_progress")
+    if isinstance(going, dict):
+        extra["full_in_progress"] = {
+            "bytes_sent": _bytes(going.get("bytes_sent")),
+            "started_at": str(going.get("started_at") or "")[:40] or None,
+        }
+    return extra
+
+
+def data_pool_names(listed: List[Dict[str, Any]]) -> set:
+    """Every pool but the one ``/`` is on -- the agent's rule
+    (datasets.data_pools), for rows from agents that do not say."""
+    pools = {str(d["name"]).split("/", 1)[0] for d in listed}
+    root = next((str(d["name"]).split("/", 1)[0] for d in listed
+                 if (d.get("mountpoint") or "") == "/"), None)  # fmt: skip
+    return pools - {root}
+
+
+def is_data_pool(item: Dict[str, Any], data_pools: set) -> bool:
+    if isinstance(item.get("data_pool"), bool):
+        return item["data_pool"]
+    return str(item["name"]).split("/", 1)[0] in data_pools
+
+
+def _in_copy(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    name: str, root: Optional[str], exclude: List[str], include: List[str],
+    data_pool: bool = False, data_pools_on: bool = False,
+) -> bool:  # fmt: skip
     """Whether the copy takes ``name`` -- the agent's own rule (datasets.chosen):
-    the storage dataset and all under it, plus ``include``, minus ``exclude``
-    and everything under an excluded one."""
+    the storage dataset and all under it, every data pool's dataset (when
+    the copy sends them), plus ``include``, minus ``exclude`` and everything
+    under an excluded one."""
     if any(name == d or name.startswith(d + "/") for d in exclude):
         return False
     under_root = root is not None and (name == root or name.startswith(root + "/"))
-    return under_root or name in include
+    return under_root or name in include or (data_pools_on and data_pool)
+
+
+def data_pools_on() -> bool:
+    """The copy sends the data pools when the engine plans rolling fulls
+    (without them, adding terabytes would be one burst)."""
+    module = engine()
+    return module is not None and hasattr(module, "offsite_rolling_plan")
 
 
 def host_datasets(
@@ -507,16 +577,23 @@ def host_datasets(
     include = [str(d) for d in settings.get("include") or []]
     module = engine()
     normalized = module.offsite_settings(settings) if module is not None else None
+    pools, sending = data_pool_names(listed), data_pools_on()
     rows = []
     for item in listed:
-        row = dict(item, in_copy=_in_copy(item["name"], root, exclude, include))
+        data_pool = is_data_pool(item, pools)
+        row = dict(
+            item,
+            data_pool=data_pool,
+            in_copy=_in_copy(item["name"], root, exclude, include, data_pool, sending),
+        )
         if module is not None:
+            size = item.get("compressed_bytes") or item.get("send_bytes") or 0
             row["monthly_usd"] = module.offsite_cost(
-                normalized, copy.storage_class, item.get("send_bytes") or 0
+                normalized, copy.storage_class, size
             )["monthly_usd"]
         rows.append(row)
     return {"reported_at": _iso(copy.host_datasets_at), "storage_dataset": root,
-            "datasets": rows}  # fmt: skip
+            "data_pools": sending, "datasets": rows}  # fmt: skip
 
 
 def _iso(value: Optional[datetime]) -> Optional[str]:

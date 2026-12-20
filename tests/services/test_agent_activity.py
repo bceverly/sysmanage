@@ -63,3 +63,38 @@ def test_an_update_in_flight_carries_what_its_host_is_busy_with():
     assert query_routes._state(idle, busy) == {  # pylint: disable=protected-access
         "status": "available"
     }
+
+
+DEFERRED = {
+    "kind": "reboot", "since": "2026-12-20T12:00:00Z",
+    "deadline": "2026-12-21T00:00:00Z", "jobs": 1,
+    "job": {"action": "verify", "started_at": "2026-12-20T11:04:00Z",
+            "phase": "check", "paths": 10, "read_bytes": 47,
+            "total_bytes": 100, "percent": 147, "extra": "x"},
+}  # fmt: skip
+
+
+def test_a_reboot_waiting_for_a_backup_job_is_kept_and_shown():
+    """The agent holds a reboot while a backup job runs (2026-12-20); the
+    host's page says so while the report is fresh."""
+    host, now = _host(), datetime.utcnow()
+    activity.note(host, dict(REPORT, reboot_deferred=DEFERRED), now)
+    deferred = activity.reboot_deferred(host, now)
+    assert deferred["kind"] == "reboot" and deferred["jobs"] == 1
+    assert deferred["job"]["action"] == "verify"
+    assert deferred["job"]["percent"] == 100  # clamped
+    assert "extra" not in deferred["job"]
+    assert activity.reboot_deferred(host, now + timedelta(minutes=10)) is None
+
+
+def test_a_deferral_in_another_shape_is_dropped():
+    host, now = _host(), datetime.utcnow()
+    for junk in ({"kind": "shutdown"}, "reboot", {"kind": "reboot", "job": "x",
+                                                   "jobs": True}):  # fmt: skip
+        activity.note(host, dict(REPORT, reboot_deferred=junk), now)
+        got = activity.reboot_deferred(host, now)
+        assert got is None or (got["job"] is None and got["jobs"] == 0)
+    activity.note(host, dict(REPORT, reboot_deferred={
+        "kind": "os_upgrade", "job": {"read_bytes": -1, "percent": None}}), now)  # fmt: skip
+    got = activity.reboot_deferred(host, now)
+    assert got["job"]["read_bytes"] is None and got["since"] is None

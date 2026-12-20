@@ -15,6 +15,7 @@ the host list does not, so it costs no query per row.
 from typing import Any, Dict
 
 from backend.persistence import models
+from backend.services import agent_activity
 
 
 def livepatch(session, host) -> Dict[str, Any]:
@@ -33,3 +34,10 @@ def livepatch(session, host) -> Dict[str, Any]:
             "kernel": info.livepatch_kernel,
         }
     }
+
+
+def deferral(host) -> Dict[str, Any]:
+    """``{"reboot_deferred": {...}}`` while the host's agent holds a reboot
+    for a running backup job (2026-12-20), else ``{"reboot_deferred": None}``:
+    the page says "Reboot waiting for ..." rather than nothing happening."""
+    return {"reboot_deferred": agent_activity.reboot_deferred(host)}

@@ -26,6 +26,13 @@ from tests.services.test_backup_results import (  # noqa: F401  pylint: disable=
 # pylint: disable=redefined-outer-name
 
 
+@pytest.fixture(autouse=True)
+def no_offsite_coverage(monkeypatch):
+    """These are the storage filesystem's warnings: the off-site coverage
+    codes (no cloud copy here) have their own tests."""
+    monkeypatch.setattr(views.offsite_coverage, "target_warnings", lambda *_a: [])
+
+
 def _warnings(session, s):
     session.commit()
     return views.target_dict(s.target, session)["warnings"]

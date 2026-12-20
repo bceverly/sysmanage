@@ -2827,7 +2827,6 @@
     "selectAll": "すべて選択",
     "stats": {
       "hosts": "影響を受けるホスト",
-      "security": "セキュリティアップデート",
       "total": "OSアップグレード総数"
     },
     "status": {
@@ -5024,7 +5023,8 @@
       "signature": "検出",
       "status": "ステータス",
       "seenTimes_one": "{{count}} 回検出",
-      "seenTimes_other": "{{count}} 回検出"
+      "seenTimes_other": "{{count}} 回検出",
+      "allHosts": "すべてのホスト"
     },
     "leg": {
       "feed": "ルールフィード",
@@ -5106,7 +5106,8 @@
       "quarantined": "隔離済み",
       "resolved": "解決済み",
       "restored": "復元済み",
-      "testSignature": "スキャナーテスト"
+      "testSignature": "スキャナーテスト",
+      "ownFile": "SysManage 自身のファイル"
     },
     "subtitle": "各ホスト自身の ClamAV が、ClamAV のシグネチャと SysManage ルールフィードを使って実行したスキャンです。",
     "tabs": {
@@ -5286,6 +5287,18 @@
       "noNetwork": "更新サーバーに接続できませんでした",
       "notPrivileged": "エージェントには更新プログラムを実行する権限がありません",
       "error": "更新プログラムが失敗しました"
+    },
+    "ownReason": {
+      "scannerTemp": "スキャナーが読み取り中だったファイルの一時コピー",
+      "agent": "SysManage エージェント自身のデータ、ログ、または隔離領域 (SysManage ルールフィードが検出)",
+      "server": "SysManage サーバーのエンジンファイル (SysManage ルールフィードが検出)",
+      "source": "SysManage のソース、テスト、またはログファイル (SysManage ルールフィードが検出)"
+    },
+    "alwaysSkipped": {
+      "title": "常にスキップ",
+      "agent": "エージェント自身のファイル: 状態とデータベースのディレクトリ、ログとそのローテーション、隔離領域。",
+      "temp": "スキャナーの一時ファイル: ClamAV の展開ファイル (clamav-<hex>.tmp、<name>-tmp.<hex>) とスキャンヘルパーの作業ディレクトリ。/tmp などの一時ディレクトリ内にある場合のみ対象です。Linux と BSD では、ClamAV のファイルは所有者が root、エージェント、または ClamAV ユーザーの場合にのみスキップされます。",
+      "sysmanage": "SysManage 自身のファイル (エージェントのディレクトリ、サーバーのエンジン、SysManage ソースツリー内のマルウェアエンジンのソース、テスト、ログ) に対する SysManage ルールフィードの検出は、未対応の検出結果ではなく、「判定済み」に SysManage 自身のファイルとして記録されます。そこでの ClamAV シグネチャやインポートしたルールによる検出は、引き続き検出結果として扱われます。"
     }
   },
   "assetTags": {
@@ -5893,7 +5906,12 @@
       "needsServerPolicy": "SysManage サーバー: サーバーとしてバックアップしてください",
       "cloudOnlySkipped": "クラウドのみファイルはスキップされました: {{n}}",
       "protectedSkipped": "保護されたファイルはスキップされました: {{n}}",
-      "restateProxyVersion": "restate-proxy {{version}}"
+      "restateProxyVersion": "restate-proxy {{version}}",
+      "queuedJob": "{{job}}: キュー待ち",
+      "progressOf": "{{paths}} パス、{{total}} 中 {{size}} 読み取り済み",
+      "progressJob": "{{job}}: {{paths}} パス、{{size}} 読み取り済み",
+      "progressJobOf": "{{job}}: {{paths}} パス、{{total}} 中 {{size}} 読み取り済み",
+      "storageInUse": "現在このストレージを使用中のジョブ: {{n}}"
     },
     "loadError": "バックアップを読み込めませんでした。",
     "policy": {
@@ -5994,7 +6012,8 @@
       "queued": "キュー待ち",
       "running": "実行中",
       "untrusted": "信頼できない",
-      "verified": "検証済み"
+      "verified": "検証済み",
+      "interrupted": "再起動により中断されました。再試行します"
     },
     "runs": {
       "action": "ジョブ",
@@ -6093,7 +6112,11 @@
       "quotaNear": "ここのバックアップはクォータの {{percent}}% を使用しています。「保持するスナップショット数」を減らすか、除外する対象を増やすか、プロバイダーにより大きなクォータを依頼してください。",
       "quotaOver": "クォータ超過: 使用量がクォータを下回らない限り、新しいバックアップは {{date}} に停止します。復元には影響しません。",
       "proxyNotSetUp": "restate-proxy がまだ設定されていないため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。「ターゲットを編集」で restate-proxy を実行するストレージホストを選択するか、「ホストからストレージへの接続方法を変更」でそのアドレスを指定してください。",
-      "nfsRetired": "SysManage はバックアップでの NFS をサポートしなくなったため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。このターゲットを restate-proxy に切り替えてください。"
+      "nfsRetired": "SysManage はバックアップでの NFS をサポートしなくなったため、このターゲットのバックアップ設定やジョブはどのホストにも送信されません。このターゲットを restate-proxy に切り替えてください。",
+      "offsiteMissing": "ほかのどこにもバックアップがありません: このストレージホストのバックアップとデータプール ({{pools}}) にはオフサイトのコピーがありません。クラウドコピーを設定するか、バックアップを別のストレージホストにコピーしてください。",
+      "offsiteFrozen": "Professional+ がないため、クラウドコピーは実行されなくなりました: ストレージホストの新しいデータはほかのどこにもバックアップされません。バケットにすでにあるものはすべて引き続き復元できます。",
+      "offsiteUncovered": "どこにもバックアップがありません: ストレージホストの {{names}} ({{size}}) はクラウドコピーに含まれていません。",
+      "offsiteFirstCopy": "クラウドコピーは {{names}} ({{size}}) の最初のフルコピーを毎晩少しずつ送信中です。完了するまで、これらはほかのどこにもバックアップされていません。"
     },
     "storage": {
       "confirmed": "確認済みのストレージジョブファイル: {{total}} 件中 {{confirmed}} 件",
@@ -6238,7 +6261,8 @@
       "readOnly": "{{days}} 日ごとにリポジトリ全体を読み直します（変更には Professional+ が必要です）。",
       "field": "リポジトリ全体を読み直す間隔（日）",
       "help": "0 = オフ。毎回リポジトリ全体をネットワーク越しに読むため、日単位ではなく週単位で設定してください。",
-      "waiting": "ストレージホストで順番待ち"
+      "waiting": "ストレージホストで順番待ち",
+      "interrupted": "再起動により中断されました。{{time}} に再試行します"
     },
     "forecast": {
       "title": "予測",
@@ -6814,7 +6838,29 @@
       "overdueText": "クラウドコピーは期限切れです。最後の正常なアップロードは{{when}}でした。",
       "summary": "{{count}}のクラウドコピー、{{size}}が保存されています。最新の良いアップロードは{{when}}です。",
       "summary_one": "クラウドコピー{{count}}、ストレージに保存{{size}}；最後の正常なアップロードは{{when}}です。",
-      "summary_other": "{{count}}のクラウドコピー、{{size}}が保存されています。最新の良いアップロードは{{when}}です。"
+      "summary_other": "{{count}}のクラウドコピー、{{size}}が保存されています。最新の良いアップロードは{{when}}です。",
+      "coverage": {
+        "excluded": "どこにもバックアップがありません: {{names}} ({{size}}) は除外するデータセットに含まれています。このリストから外さないと、このストレージホストと一緒に失われます。",
+        "notSent": "どこにもバックアップがありません: {{names}} ({{size}})。ストレージホストのデータプールは、現在の Professional+ バックアップエンジンでクラウドコピーに含まれます。"
+      },
+      "schedule": {
+        "assumed": "(アップロードが計測されるまでの推定値)",
+        "auto": "{{days}} 日ごとにフルコピー (自動): {{size}} を {{rate}} で送るには毎晩約 {{hours}} 時間かかります。",
+        "manual": "{{days}} 日ごとにフルコピー (手動設定。自動なら {{auto}} 日を選びます)。",
+        "noFit": "90 日でも、フルコピーには最も短い夜の {{percent}}% が必要です: アップロードの上限を上げるか、データを除外してください。",
+        "firstCopy": "まだ送信していない最初のコピー: {{size}} (この速度で必要な夜の数: {{nights}})。",
+        "slow": "すべてのフルコピーには {{rate}} で {{nights}} 夜かかり、フルコピー間隔 ({{days}} 日) の半分を超えます。",
+        "late": "フルコピーが遅れているため、最新の復元ポイントが早く期限切れになります: {{names}}",
+        "cost": "月額費用の見積もり: 最初の 1 年は約 {{first}}、毎年のコピーをすべて保持するようになると {{steady}}。"
+      },
+      "interval": {
+        "label": "フルコピー",
+        "suggested": "自動なら {{days}} 日を選びます。",
+        "autoNow": "自動 (現在 {{days}} 日)",
+        "auto": "自動 (30、60、または 90 日)",
+        "every": "{{days}} 日ごと",
+        "other": "別の日数"
+      }
     },
     "clone": {
       "loadFailed": "クローンできる対象を読み込めませんでした。",
@@ -7810,6 +7856,7 @@
     "target": "アップグレード先",
     "targetPlaceholder": "リリース (例: 14.3)",
     "latest": "ホストに提供される最新のリリース",
+    "noneOffered": "最新: このホストに提供されている新しいリリースはありません",
     "noJob": "まだ SysManage からアップグレードされていません",
     "chooseTarget": "アップグレード先のリリースを選択してください",
     "start": "アップグレード",
@@ -7950,5 +7997,29 @@
       "backups": "バックアップ",
       "unclassified": "未分類のコマンド"
     }
+  },
+  "windowsInsider": {
+    "badge": "Windows Insider",
+    "releasePreview": "このホストは Windows Insider の Release Preview チャネルに参加しています。今後の Windows 更新プログラムやバージョンを早く受け取りますが、それらは Microsoft がサービスを提供しているリリース済みのビルドであるため、セキュリティ修正が適用され、脆弱性は通常どおり評価されます。",
+    "previewIntroChannel": "このホストは、リリース済みの Windows バージョンではなく、Microsoft から Windows Insider プレビュー ビルド ({{channel}} チャネル) を受け取ります。",
+    "previewIntro": "このホストは、リリース済みの Windows バージョンではなく、Microsoft から Windows Insider プレビュー ビルドを受け取ります。",
+    "previewSecurity": "Microsoft は Insider ビルド向けのセキュリティ修正や CVE データを公開していないため、このホストの脆弱性は評価できません。",
+    "previewUpdates": "Windows Update はこのホストに、リリース済みバージョンの毎月の更新プログラムではなく、新しいプレビュー ビルドとそのビルド向けの更新プログラムを提供します。SysManage は Windows Update が提供するものを一覧表示してインストールします。",
+    "leaving": "次のバージョンの Windows がリリースされた時点で Insider プログラムから離脱するように設定されています。",
+    "howToLeave": "リリース済みの Windows バージョンに戻すには、次のバージョンのリリース時にプレビュー ビルドの受け取りを停止するように設定するか、リリース済みのバージョンを再インストールしてください。"
+  },
+  "rebootDeferred": {
+    "title": "再起動を延期しました",
+    "chip": "再起動延期中",
+    "unknownJob": "不明なジョブ",
+    "withPercent": "再起動はバックアップジョブの完了を待っています: {{job}}、{{percent}}% 読み取り済み、{{started}} 開始。",
+    "plain": "再起動はバックアップジョブの完了を待っています: {{job}}、{{started}} 開始。",
+    "releaseUpgrade": "リリースアップグレードはこのホストを再起動するため、バックアップジョブの完了を待っています: {{job}}、{{started}} 開始。",
+    "osUpgrade": "この更新はホストを再起動するため、バックアップジョブの完了を待っています: {{job}}、{{started}} 開始。",
+    "deadline": "{{time}} の時点でジョブがまだ実行中の場合でも、再起動は実行されます。",
+    "sent": "待たずに再起動を要求しました。",
+    "rebootNow": "それでも今すぐ再起動",
+    "confirmTitle": "今すぐ再起動しますか?",
+    "confirmText": "再起動すると、実行中のバックアップジョブ ({{job}}) が停止します。ホストが復帰してから約 30 分後に再実行されます。"
   }
 }

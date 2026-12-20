@@ -56,7 +56,7 @@ from backend.security import agent_identity, agent_mtls, pending_cap
 from backend.security.roles import SecurityRoles
 from backend.services import disk_space, os_family, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
-from backend.services import host_removal
+from backend.services import host_removal, windows_insider
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.queue_operations import QueueOperations
@@ -156,6 +156,8 @@ def _hardware_fields(host) -> dict:
     return {
         **{name: getattr(host, name, None) for name in _PLATFORM_FIELDS},
         "os_family": os_family.view(host),  # the one OS resolver; the UI reads it
+        **reboot_context.deferral(host),  # a reboot waiting for a backup job
+        "windows_insider": windows_insider.view(host),  # preview builds (2026-12-20)
         "package_manager_needs_repair": bool(
             getattr(host, "package_manager_needs_repair", False)
         ),

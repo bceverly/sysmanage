@@ -31,6 +31,7 @@ import type { AttentionItem } from './AttentionCard';
 import {
     CloudCopyDialog, CloudKeyExportDialog, CloudRestoreDialog, CloudSetupGuideDialog,
 } from './CloudCopyDialogs';
+import { ScheduleLines, coverageAttention } from './CloudCopySchedule';
 
 type Open = null | 'setup' | 'edit' | 'restore' | 'export' | 'guide';
 
@@ -107,6 +108,7 @@ export const copyAttention = (t: TFunction, copy: CloudCopy, targetName: string)
         items.push({ key: `${copy.id}-lock`, severity: 'warning',
             text: where + t('backups.cloudCopy.lockOffText', 'Object Lock is off on the bucket, so the copy can be deleted or overwritten.') });
     }
+    items.push(...coverageAttention(t, copy, where));
     if (!copy.licensed) {
         items.push({ key: `${copy.id}-frozen`, severity: 'info',
             text: where + t('backups.cloudCopy.frozen', 'Without Professional+ the copy is frozen: no new uploads, and everything in the bucket can still be restored.') });
@@ -184,6 +186,7 @@ const CopyPanel: React.FC<{
                 })}
                 {cost}
             </Typography>
+            <ScheduleLines copy={copy} />
             <RunLine run={runs[0]} />
             {copy.datasets.length > 0 && (
                 // Folded by default: the per-dataset table is wide, and the
