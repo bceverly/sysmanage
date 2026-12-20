@@ -50,17 +50,23 @@ def _kvm_capability(sections: Dict[str, list]):
     devkvm = section_flag(sections, "kvm", "devkvm") == "yes"
     virsh = section_flag(sections, "kvm", "virsh") == "yes"
     libvirtd = section_flag(sections, "kvm", "libvirtd") == "yes"
+    # The agent's virtualization grant (28.3): an unprivileged agent runs the
+    # KVM tools through sudo only once "Initialize KVM" has put it in place.
+    # "" (an older probe) and "root" need none.
+    granted = section_flag(sections, "kvm", "grant") != "no"
     if not (cpu in ("vmx", "svm") or virsh or libvirtd or devkvm):
         return None
+    ready = devkvm and libvirtd and granted
     return {
         "available": cpu in ("vmx", "svm"),
         "installed": virsh or libvirtd,
         "enabled": devkvm,
         "running": devkvm and libvirtd,
-        "initialized": devkvm and libvirtd,
+        "initialized": ready,
+        "granted": granted,
         "needs_install": not (virsh or libvirtd),
         "needs_enable": cpu in ("vmx", "svm") and not devkvm,
-        "needs_init": (virsh or libvirtd) and not (devkvm and libvirtd),
+        "needs_init": (virsh or libvirtd) and not ready,
         # A restore drill's network fills its allow-list from DNS (27.2).
         "dnsmasq_nftset": section_flag(sections, "kvm", "dnsmasq_nftset") == "yes",
     }

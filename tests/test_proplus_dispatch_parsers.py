@@ -262,6 +262,19 @@ class TestParseCapabilityProbeStdout:
         out = pd._parse_capability_probe_stdout(base)  # an older probe: not known
         assert out["capabilities"]["kvm"]["dnsmasq_nftset"] is False
 
+    def test_kvm_without_the_virtualization_grant_needs_init(self):
+        """28.3: an unprivileged agent runs the KVM tools through sudo only
+        once "Initialize KVM" put its virtualization grant in place."""
+        base = "===KVM===\ncpu:vmx\ndevkvm:yes\nvirsh:yes\nlibvirtd:yes\n"
+        kvm = pd._parse_capability_probe_stdout(base + "grant:no\n")["capabilities"][
+            "kvm"
+        ]
+        assert kvm["initialized"] is False and kvm["needs_init"] is True
+        assert kvm["granted"] is False and kvm["running"] is True
+        for line in ("grant:yes\n", "grant:root\n", ""):  # "" an older probe
+            kvm = pd._parse_capability_probe_stdout(base + line)["capabilities"]["kvm"]
+            assert kvm["initialized"] is True and kvm["needs_init"] is False, line
+
     def test_amd_cpu_detected(self):
         text = "===KVM===\ncpu:svm\ndevkvm:no\nvirsh:no\nlibvirtd:no\n"
         out = pd._parse_capability_probe_stdout(text)

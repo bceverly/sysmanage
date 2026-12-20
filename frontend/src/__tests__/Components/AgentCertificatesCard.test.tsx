@@ -17,7 +17,7 @@ vi.mock("react-i18next", () => {
 });
 
 vi.mock("../../Services/agentCertificates", () => ({
-  agentCertificatesService: { get: vi.fn(), setMode: vi.fn() },
+  agentCertificatesService: { get: vi.fn(), setMode: vi.fn(), requestCertificates: vi.fn() },
 }));
 
 import { agentCertificatesService } from "../../Services/agentCertificates";
@@ -98,4 +98,24 @@ test("no recommendation once enforced; default enforcement before nginx is prove
   render(<AgentCertificatesCard />);
   expect(await screen.findByText(/nginx has not passed any agent certificate on yet/)).toBeInTheDocument();
   expect(screen.queryByText(/Recommended: Enforced/)).not.toBeInTheDocument();
+});
+
+test("asks the hosts not presenting for a certificate and names agents too old", async () => {
+  vi.mocked(agentCertificatesService.requestCertificates).mockResolvedValueOnce({
+    requested: 1, failed: 0,
+    agent_too_old: [{ id: "h4", fqdn: "ancient.example.com", status: "" }],
+  });
+  render(<AgentCertificatesCard />);
+  fireEvent.click(await screen.findByText("Ask these hosts for a certificate now"));
+  await waitFor(() => expect(agentCertificatesService.requestCertificates).toHaveBeenCalledWith());
+  expect(await screen.findByText(/ancient\.example\.com/)).toBeInTheDocument();
+  expect(screen.getByText(/hosts asked for a certificate/)).toBeInTheDocument();
+});
+
+test("no request button without the role", async () => {
+  role.held = false;
+  render(<AgentCertificatesCard />);
+  expect(await screen.findByText("old-agent.example.com")).toBeInTheDocument();
+  expect(screen.queryByText("Ask these hosts for a certificate now")).toBeNull();
+  role.held = true;
 });

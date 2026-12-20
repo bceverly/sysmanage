@@ -254,6 +254,14 @@ class PackageVulnerability(Base):
     # another release's fix. NULL: a row from before this column, or a source
     # that is not per-release (Red Hat).
     release = Column(String(64), nullable=True, index=True)
+    # The vendor's own status for this CVE, source package and release
+    # (migration s26vendorstatus, 2026-12-20): Canonical's tracker status
+    # ("needs-triage", "needed", "pending", "deferred", "ignored",
+    # "not-affected", "DNE", "released") read from its VEX archive by the
+    # Pro+ vulnerability engine.  ``vendor_status_detail``: the deferred-to
+    # date, or "end-of-life" for a release past support.  NULL: not known.
+    vendor_status = Column(String(20), nullable=True)
+    vendor_status_detail = Column(String(100), nullable=True)
     created_at = Column(
         DateTime,
         nullable=False,
@@ -366,6 +374,12 @@ class HostVulnerabilityFinding(Base):
     # what holds the fix (the newer kernel's release, e.g. "7.0.0-48").
     fix_state = Column(String(20), nullable=True)
     fix_installed = Column(String(100), nullable=True)
+    # Where the vendor has got to with a finding that has no fix (q162vendorstatus,
+    # 2026-12-20): the catalog row's vendor_status / vendor_status_detail at
+    # scan time ("needs-triage", "pending", ...).  NULL when it has a fix or
+    # no status is known.
+    vendor_status = Column(String(20), nullable=True)
+    vendor_status_detail = Column(String(100), nullable=True)
 
     # Relationship to the (tenant-local) scan only.  No ``vulnerability``
     # relationship: that target lives in the shared partition and cannot be

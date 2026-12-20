@@ -38,8 +38,16 @@
     "noneYet": "Nog geen enkele host biedt een certificaat aan. Agents krijgen er een wanneer ze worden bijgewerkt; nginx vraagt erom zodra het serverpakket zijn instellingen voor agentcertificaten heeft toegevoegd (een upgrade doet dit wanneer de SysManage-CA bestaat).",
     "notCheckedYet": "Certificaten worden afgedwongen, maar nginx heeft nog geen enkel agentcertificaat doorgegeven, dus hosts worden nog steeds geaccepteerd op hun hosttoken. De volgende upgrade van het serverpakket voegt de nginx-instellingen toe die agents om hun certificaten vragen.",
     "recommendEnforce": "Aanbevolen: Afgedwongen. Nieuwe installaties dwingen agentcertificaten af; deze installatie behoudt haar huidige modus totdat u die wijzigt. Dwing ze af zodra elke host een geldig certificaat aanbiedt.",
+    "requestError": "Kon de hosts niet om een certificaat vragen.",
+    "requestHelp": "Elke agent vraagt nu zijn certificaat aan en maakt opnieuw verbinding om het te tonen, in plaats van op zijn dagelijkse controle te wachten.",
+    "requestNow": "Deze hosts nu om een certificaat laten vragen",
+    "requestSomeFailed": "Sommige hosts konden niet worden gevraagd ({{failed}}); zie het serverlogboek.",
+    "requested": "{{count}} hosts gevraagd om een certificaat.",
+    "requested_one": "{{count}} host gevraagd om een certificaat.",
+    "requested_other": "{{count}} hosts gevraagd om een certificaat.",
     "saveError": "De instelling voor agentcertificaten kon niet worden opgeslagen.",
-    "title": "Agentcertificaten (wederzijdse TLS)"
+    "title": "Agentcertificaten (wederzijdse TLS)",
+    "tooOld": "Deze agents zijn te oud om een certificaat aan te vragen; werk ze eerst bij:"
   },
   "agentMirrors": {
     "add": "Toevoegen",

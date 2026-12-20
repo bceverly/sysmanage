@@ -258,7 +258,13 @@ def _certificate_refusal(db, connection, claim):
 
     Checked once the session has proven its host, for approved hosts only --
     a host waiting for approval has no certificate to present.  The
-    certificate is the one nginx forwarded on the WebSocket upgrade."""
+    certificate is the one nginx forwarded on the WebSocket upgrade.
+
+    No bootstrap here (28.4): under enforcement a host with no current
+    certificate is refused like any other, and its agent asks for one at
+    POST /api/agent/certificate (the one route that serves it on its token)
+    and reconnects.  Letting the session through instead meant an agent too
+    old to ask kept its full session under "enforced"."""
     host = claim.host
     if host is None or host.approval_status != "approved":
         return None
@@ -267,7 +273,7 @@ def _certificate_refusal(db, connection, claim):
     )
     if decision.noted:
         db.commit()
-    if decision.allowed or agent_mtls.allow_bootstrap(decision, host):
+    if decision.allowed:
         return None
     AuditService.log(
         db=db,

@@ -93,6 +93,7 @@ const GROUPS: Record<string, string[]> = {
     network_discovery: ['configure_network_discovery', 'run_network_sweep'],
     malware: ['run_malware_scan', 'quarantine_file', 'restore_file'],
     time_sync: ['resync_clock'],
+    host_certificate: ['request_host_certificate'],
     compliance_evidence: ['collect_compliance_evidence'],
     backup: ['backup_configure', 'backup_run', 'backup_restore'],
     backup_equip: ['equip_backup'],

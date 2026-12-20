@@ -43,6 +43,7 @@ from backend.persistence.models.content_lifecycle import (
     MAX_KEEP_VERSIONS,
 )
 from backend.persistence.partitions import get_shared_db, get_tenant_db
+from backend.services.content_lifecycle_federation_sync import append_content_manifest
 from backend.security.roles import SecurityRoles
 
 # Filter types whose resolution needs the advisory catalog (advisory_engine).
@@ -977,6 +978,7 @@ def publish_content_view(
         "version": next_version,
         "commands": commands,
     }
+    append_content_manifest(engine, commands, store_path)  # 28.4
     cvv.store_path = store_path
     _dispatch_publish_plan(combined_plan, host_id, str(cvv.id))
     shared_db.commit()

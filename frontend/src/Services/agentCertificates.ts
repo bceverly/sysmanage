@@ -36,6 +36,12 @@ export interface AgentCertificateSettings {
   certificates_received?: boolean;
 }
 
+export interface CertificateRequestResult {
+  requested: number;
+  agent_too_old: HostNotReady[];
+  failed: number;
+}
+
 const PATH = '/api/v1/agent-certificates';
 
 export const agentCertificatesService = {
@@ -47,5 +53,11 @@ export const agentCertificatesService = {
    *  ``force`` once the operator has confirmed. */
   async setMode(mode: AgentCertificateMode, force = false): Promise<AgentCertificateSettings> {
     return (await axiosInstance.put<AgentCertificateSettings>(PATH, { mode, force })).data;
+  },
+
+  /** 28.4: ask agents to request their certificate now and reconnect to
+   *  present it.  No ids: every approved host not presenting one. */
+  async requestCertificates(hostIds: string[] = []): Promise<CertificateRequestResult> {
+    return (await axiosInstance.post<CertificateRequestResult>(`${PATH}/request`, { host_ids: hostIds })).data;
   },
 };

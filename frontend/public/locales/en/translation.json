@@ -38,8 +38,16 @@
     "noneYet": "No host presents a certificate yet. Agents get one when they are updated; nginx asks for it once the server package has added its agent certificate settings (an upgrade does this when the SysManage CA exists).",
     "notCheckedYet": "Certificates are enforced, but nginx has not passed any agent certificate on yet, so hosts are still accepted on their host token. The next server package upgrade adds the nginx settings that ask agents for their certificates.",
     "recommendEnforce": "Recommended: Enforced. New installations enforce agent certificates; this installation keeps its current mode until you change it. Enforce once every host presents a valid certificate.",
+    "requestError": "Could not ask the hosts for a certificate.",
+    "requestHelp": "Each agent asks for its certificate now and reconnects to present it, instead of waiting for its daily check.",
+    "requestNow": "Ask these hosts for a certificate now",
+    "requestSomeFailed": "Some hosts could not be asked ({{failed}}); see the server log.",
+    "requested": "{{count}} hosts asked for a certificate.",
+    "requested_one": "{{count}} host asked for a certificate.",
+    "requested_other": "{{count}} hosts asked for a certificate.",
     "saveError": "Could not save the agent certificate setting.",
-    "title": "Agent certificates (mutual TLS)"
+    "title": "Agent certificates (mutual TLS)",
+    "tooOld": "These agents are too old to request a certificate; update them first:"
   },
   "agentMirrors": {
     "add": "Add",

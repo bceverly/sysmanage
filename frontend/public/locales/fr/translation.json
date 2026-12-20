@@ -38,8 +38,16 @@
     "noneYet": "Aucun hôte ne présente encore de certificat. Les agents en reçoivent un lors de leur mise à jour ; nginx le demande dès que le paquet serveur a ajouté ses paramètres de certificats d'agent (une mise à niveau le fait lorsque l'AC SysManage existe).",
     "notCheckedYet": "Les certificats sont obligatoires, mais nginx n'a encore transmis aucun certificat d'agent : les hôtes sont donc toujours acceptés avec leur jeton d'hôte. La prochaine mise à niveau du paquet serveur ajoute les paramètres nginx qui demandent aux agents leurs certificats.",
     "recommendEnforce": "Recommandé : Obligatoire. Les nouvelles installations exigent les certificats d'agent ; cette installation conserve son mode actuel jusqu'à ce que vous le changiez. Rendez-les obligatoires dès que chaque hôte présente un certificat valide.",
+    "requestError": "Impossible de demander un certificat aux hôtes.",
+    "requestHelp": "Chaque agent demande son certificat maintenant et se reconnecte pour le présenter, au lieu d'attendre sa vérification quotidienne.",
+    "requestNow": "Demander maintenant un certificat à ces hôtes",
+    "requestSomeFailed": "Certains hôtes n'ont pas pu être sollicités ({{failed}}) ; consultez le journal du serveur.",
+    "requested": "{{count}} hôtes ont été invités à demander un certificat.",
+    "requested_one": "{{count}} hôte a été invité à demander un certificat.",
+    "requested_other": "{{count}} hôtes ont été invités à demander un certificat.",
     "saveError": "Impossible d'enregistrer le paramètre des certificats d'agent.",
-    "title": "Certificats d'agent (TLS mutuel)"
+    "title": "Certificats d'agent (TLS mutuel)",
+    "tooOld": "Ces agents sont trop anciens pour demander un certificat ; mettez-les d'abord à jour :"
   },
   "agentMirrors": {
     "add": "Ajouter",

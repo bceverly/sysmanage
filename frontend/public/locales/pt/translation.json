@@ -38,8 +38,16 @@
     "noneYet": "Nenhum host apresenta um certificado ainda. Os agentes recebem um quando são atualizados; o nginx o solicita assim que o pacote do servidor tiver adicionado as configurações de certificados de agente (uma atualização faz isso quando a CA do SysManage existe).",
     "notCheckedYet": "Os certificados são obrigatórios, mas o nginx ainda não repassou nenhum certificado de agente, então os hosts ainda são aceitos com o token de host. A próxima atualização do pacote do servidor adiciona as configurações do nginx que pedem aos agentes os seus certificados.",
     "recommendEnforce": "Recomendado: Obrigatório. Novas instalações exigem certificados de agente; esta instalação mantém o modo atual até que você o altere. Torne-os obrigatórios quando todos os hosts apresentarem um certificado válido.",
+    "requestError": "Não foi possível pedir um certificado aos hosts.",
+    "requestHelp": "Cada agente pede o seu certificado agora e volta a ligar-se para o apresentar, em vez de esperar pela verificação diária.",
+    "requestNow": "Pedir agora um certificado a estes hosts",
+    "requestSomeFailed": "Não foi possível pedir a alguns hosts ({{failed}}); consulte o registo do servidor.",
+    "requested": "Foi pedido um certificado a {{count}} hosts.",
+    "requested_one": "Foi pedido um certificado a {{count}} host.",
+    "requested_other": "Foi pedido um certificado a {{count}} hosts.",
     "saveError": "Não foi possível salvar a configuração de certificados de agente.",
-    "title": "Certificados de agente (TLS mútuo)"
+    "title": "Certificados de agente (TLS mútuo)",
+    "tooOld": "Estes agentes são demasiado antigos para pedir um certificado; atualize-os primeiro:"
   },
   "agentMirrors": {
     "add": "Adicionar",

@@ -371,7 +371,11 @@ def spki_sha256(cert: x509.Certificate) -> str:
     return hashlib.sha256(der).hexdigest()
 
 
-_spki_cache = {"at": 0.0, "value": []}
+# "at" starts unset, never 0.0: time.monotonic() counts from boot, so a zero
+# read as "probed just now" for the first ten minutes after the machine
+# started, and /api/agent/server-identity answered 503 to every agent then
+# (found on a fresh lab server, 2026-12-20).
+_spki_cache = {"at": None, "value": []}
 
 
 def _probe_target():
@@ -430,7 +434,8 @@ def served_tls_spki() -> List[str]:
     configured = settings_service.get_setting("agent_tls_spki")
     if isinstance(configured, list) and configured:
         return [str(item).strip().lower() for item in configured if item]
-    if time.monotonic() - _spki_cache["at"] < _SPKI_CACHE_SECONDS:
+    cached_at = _spki_cache["at"]
+    if cached_at is not None and time.monotonic() - cached_at < _SPKI_CACHE_SECONDS:
         return list(_spki_cache["value"])
     value = _probe_tls_spki()
     if value:

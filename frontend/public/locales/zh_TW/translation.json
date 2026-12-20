@@ -38,8 +38,16 @@
     "noneYet": "目前還沒有主機提供憑證。代理在更新後會取得憑證；伺服器套件新增其代理憑證設定後，nginx 就會要求提供憑證（當 SysManage CA 存在時，升級會完成此操作）。",
     "notCheckedYet": "憑證已設為強制，但 nginx 尚未轉送任何代理憑證，因此主機仍憑其主機權杖被接受。伺服器套件的下一次升級會新增要求代理提供憑證的 nginx 設定。",
     "recommendEnforce": "建議：強制。新安裝會強制要求代理憑證；此安裝會保留目前模式，直到您變更為止。當每台主機都提供有效憑證後，請設為強制。",
+    "requestError": "無法讓主機申請憑證。",
+    "requestHelp": "每個代理程式立即申請其憑證並重新連線以出示憑證，而不必等待每日檢查。",
+    "requestNow": "讓這些主機立即申請憑證",
+    "requestSomeFailed": "部分主機無法發出請求（{{failed}}）；請查看伺服器日誌。",
+    "requested": "已讓 {{count}} 台主機申請憑證。",
+    "requested_one": "已讓 {{count}} 台主機申請憑證。",
+    "requested_other": "已讓 {{count}} 台主機申請憑證。",
     "saveError": "無法儲存代理憑證設定。",
-    "title": "代理憑證（雙向 TLS）"
+    "title": "代理憑證（雙向 TLS）",
+    "tooOld": "這些代理程式版本過舊，無法申請憑證；請先更新它們："
   },
   "agentMirrors": {
     "add": "新增",

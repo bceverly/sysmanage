@@ -1666,6 +1666,15 @@ commands:
       where: src/sysmanage_agent/collection/package_manager_health.py:repair
       note: Fixed argv, no server input; apt-get install -f -y may install or remove packages
         unattended to finish an interrupted run.
+  request_host_certificate:
+    can_do: Asks this server for a new client certificate now, for a P-384 key the agent makes
+      itself (only a CSR leaves the host), stores it in the agent's own certificate directory,
+      then reconnects to present it. Changes nothing else on the host.
+    runs_as: agent user (no elevation); root on Alpine/OpenBSD/macOS; SYSTEM on Windows
+    validates:
+    - src/sysmanage_agent/registration/host_certificate.py:HostCertificateManager._store_issued
+    deliberate_rce: false
+    review_notes: []
   restart_child_host:
     can_do: 'Nothing: stub returns feature_not_licensed; parameters ignored. Real child host
       work goes through apply_deployment_plan (Pro+ engine plans).'

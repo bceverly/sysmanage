@@ -38,8 +38,16 @@
     "noneYet": "Nessun host presenta ancora un certificato. Gli agenti ne ricevono uno quando vengono aggiornati; nginx lo richiede dopo che il pacchetto del server ha aggiunto le impostazioni dei certificati degli agenti (un aggiornamento lo fa quando esiste la CA di SysManage).",
     "notCheckedYet": "I certificati sono obbligatori, ma nginx non ha ancora inoltrato alcun certificato di agente, quindi gli host vengono ancora accettati con il loro token host. Il prossimo aggiornamento del pacchetto del server aggiunge le impostazioni di nginx che chiedono agli agenti i loro certificati.",
     "recommendEnforce": "Consigliato: Obbligatorio. Le nuove installazioni rendono obbligatori i certificati degli agenti; questa installazione mantiene la modalità attuale finché non la cambi. Rendili obbligatori quando ogni host presenta un certificato valido.",
+    "requestError": "Impossibile chiedere agli host di richiedere un certificato.",
+    "requestHelp": "Ogni agente richiede ora il proprio certificato e si riconnette per presentarlo, invece di attendere il controllo giornaliero.",
+    "requestNow": "Chiedi ora a questi host di richiedere un certificato",
+    "requestSomeFailed": "Non è stato possibile contattare alcuni host ({{failed}}); vedere il log del server.",
+    "requested": "È stato chiesto a {{count}} host di richiedere un certificato.",
+    "requested_one": "È stato chiesto a {{count}} host di richiedere un certificato.",
+    "requested_other": "È stato chiesto a {{count}} host di richiedere un certificato.",
     "saveError": "Impossibile salvare l'impostazione dei certificati degli agenti.",
-    "title": "Certificati degli agenti (TLS reciproco)"
+    "title": "Certificati degli agenti (TLS reciproco)",
+    "tooOld": "Questi agenti sono troppo vecchi per richiedere un certificato; aggiornali prima:"
   },
   "agentMirrors": {
     "add": "Aggiungi",

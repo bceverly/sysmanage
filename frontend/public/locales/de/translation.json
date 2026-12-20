@@ -38,8 +38,16 @@
     "noneYet": "Noch kein Host legt ein Zertifikat vor. Agenten erhalten eines, sobald sie aktualisiert werden; nginx fordert es an, sobald das Serverpaket seine Einstellungen für Agentenzertifikate hinzugefügt hat (ein Upgrade erledigt das, wenn die SysManage-CA vorhanden ist).",
     "notCheckedYet": "Zertifikate werden erzwungen, aber nginx hat noch kein Agentenzertifikat weitergegeben, daher werden Hosts weiterhin mit ihrem Host-Token akzeptiert. Das nächste Upgrade des Serverpakets fügt die nginx-Einstellungen hinzu, die Agenten nach ihren Zertifikaten fragen.",
     "recommendEnforce": "Empfohlen: Erzwungen. Neue Installationen erzwingen Agentenzertifikate; diese Installation behält ihren aktuellen Modus, bis Sie ihn ändern. Erzwingen Sie sie, sobald jeder Host ein gültiges Zertifikat vorlegt.",
+    "requestError": "Die Hosts konnten nicht um ein Zertifikat gebeten werden.",
+    "requestHelp": "Jeder Agent fordert sein Zertifikat jetzt an und verbindet sich neu, um es vorzulegen, statt auf seine tägliche Prüfung zu warten.",
+    "requestNow": "Diese Hosts jetzt um ein Zertifikat bitten",
+    "requestSomeFailed": "Einige Hosts konnten nicht gefragt werden ({{failed}}); siehe Serverprotokoll.",
+    "requested": "{{count}} Hosts wurden um ein Zertifikat gebeten.",
+    "requested_one": "{{count}} Host wurde um ein Zertifikat gebeten.",
+    "requested_other": "{{count}} Hosts wurden um ein Zertifikat gebeten.",
     "saveError": "Die Einstellung für Agentenzertifikate konnte nicht gespeichert werden.",
-    "title": "Agentenzertifikate (gegenseitiges TLS)"
+    "title": "Agentenzertifikate (gegenseitiges TLS)",
+    "tooOld": "Diese Agents sind zu alt, um ein Zertifikat anzufordern; aktualisieren Sie sie zuerst:"
   },
   "agentMirrors": {
     "add": "Hinzufügung",

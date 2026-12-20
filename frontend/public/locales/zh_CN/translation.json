@@ -38,8 +38,16 @@
     "noneYet": "目前还没有主机提供证书。代理在更新后会获得证书；服务器软件包添加其代理证书设置后，nginx 就会要求提供证书（当 SysManage CA 存在时，升级会完成此操作）。",
     "notCheckedYet": "证书已设为强制，但 nginx 尚未转发任何代理证书，因此主机仍凭其主机令牌被接受。服务器软件包的下一次升级会添加要求代理提供证书的 nginx 设置。",
     "recommendEnforce": "推荐：强制。新安装会强制要求代理证书；此安装会保留当前模式，直到您更改为止。当每台主机都提供有效证书后，请设为强制。",
+    "requestError": "无法让主机申请证书。",
+    "requestHelp": "每个代理立即申请其证书并重新连接以出示证书，而不必等待每日检查。",
+    "requestNow": "让这些主机立即申请证书",
+    "requestSomeFailed": "部分主机无法发出请求（{{failed}}）；请查看服务器日志。",
+    "requested": "已让 {{count}} 台主机申请证书。",
+    "requested_one": "已让 {{count}} 台主机申请证书。",
+    "requested_other": "已让 {{count}} 台主机申请证书。",
     "saveError": "无法保存代理证书设置。",
-    "title": "代理证书（双向 TLS）"
+    "title": "代理证书（双向 TLS）",
+    "tooOld": "这些代理版本过旧，无法申请证书；请先更新它们："
   },
   "agentMirrors": {
     "add": "添加",

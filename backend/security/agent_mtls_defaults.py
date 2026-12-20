@@ -144,6 +144,34 @@ def lift_unproven_enforcement(mode: str, verdict: str) -> bool:
     return True
 
 
+def new_tenant_settings() -> dict:
+    """The settings a tenant created from now on starts with.
+
+    New tenants enforce agent certificates, on existing installations too
+    (Bryan, 2026-12-20): a new tenant has no hosts yet, so nothing can be cut
+    off, and every agent it enrolls gets a certificate at registration.  Only
+    once nginx has been shown to pass certificates on, though: before that an
+    enforced tenant would refuse every host it enrolls.  Until then the
+    tenant inherits the server-wide mode (logged), as tenants always did.
+    """
+    from backend.security import agent_mtls  # noqa: PLC0415
+
+    try:
+        proven = certificate_seen()
+    except Exception as error:  # pylint: disable=broad-exception-caught
+        logger.warning(
+            "Agent certificates: new tenant keeps the server mode: %s", error
+        )
+        return {}
+    if not proven:
+        logger.info(
+            "Agent certificates: new tenant keeps the server-wide mode, because "
+            "nginx has not passed an agent certificate on yet"
+        )
+        return {}
+    return {agent_mtls.MODE_SETTING: agent_mtls.MODE_ENFORCED}
+
+
 def reset_for_tests() -> None:
     """Forget the in-process latch."""
     _seen["value"] = False

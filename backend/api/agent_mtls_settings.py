@@ -8,6 +8,12 @@
 enforced) and where the fleet stands: how many approved hosts present a
 certificate, which do not yet, and how many are expiring or expired.
 
+``POST /api/agent-certificates/request`` (28.4) -- the upgrade path for an
+existing fleet: ask the agents on the named hosts (or every approved host not
+presenting a valid certificate) to request a certificate now and reconnect to
+present it, instead of waiting for their daily check.  Hosts whose agent says
+it cannot (too old to know the command) are listed: they need an agent update.
+
 ``PUT /api/agent-certificates`` -- change the mode.  Per tenant when
 multi-tenancy is on and a tenant is active, else server-wide.  Turning on
 enforcement while approved hosts are not yet presenting a certificate would
@@ -18,9 +24,10 @@ endpoint) shows who is not ready.
 
 from datetime import datetime, timezone
 from typing import List, Optional
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
@@ -31,6 +38,7 @@ from backend.persistence.partitions import request_sessionmaker
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security import agent_mtls, agent_mtls_defaults
 from backend.security.roles import SecurityRoles
+from backend.services.audit_service import ActionType, AuditService, EntityType
 from backend.utils.verbosity_logger import get_logger
 
 logger = get_logger("backend.api.agent_mtls_settings")
@@ -39,6 +47,10 @@ router = APIRouter()
 
 # How many hosts not yet presenting are named in the response.
 LISTED = 50
+# The most hosts one "Request certificates" asks at once.
+REQUEST_MAX = 1000
+# The agent command (sysmanage-agent registration/host_certificate.py).
+REQUEST_COMMAND = "request_host_certificate"
 
 
 class HostRef(BaseModel):
@@ -72,6 +84,17 @@ class MtlsSettings(BaseModel):
 class MtlsUpdate(BaseModel):
     mode: str
     force: bool = False
+
+
+class CertificateRequestOrder(BaseModel):
+    # Empty: every approved host not presenting a valid certificate.
+    host_ids: List[UUID] = Field(default_factory=list, max_length=REQUEST_MAX)
+
+
+class CertificateRequestResult(BaseModel):
+    requested: int
+    agent_too_old: List[HostRef]
+    failed: int
 
 
 def _tenant() -> Optional[str]:
@@ -195,3 +218,86 @@ def update_agent_certificates(
         settings_service.set_setting(agent_mtls.MODE_SETTING, mode)
     logger.info("Agent certificate mode set to %s by %s", mode, user)
     return _current()
+
+
+def _hosts_to_ask(session, host_ids: List[UUID]):
+    query = session.query(models.Host).filter(
+        models.Host.approval_status == "approved",
+        models.Host.active.is_(True),
+    )
+    if host_ids:
+        return query.filter(models.Host.id.in_(host_ids)).limit(REQUEST_MAX).all()
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return [
+        host
+        for host in query.all()
+        if agent_mtls.certificate_status(host, now) in _NOT_READY
+    ][:REQUEST_MAX]
+
+
+def _ask(session, host) -> str:
+    """Queue the command for one host: "requested", "too_old" or "failed"."""
+    # pylint: disable=import-outside-toplevel
+    from backend.services.agent_capability_service import (  # noqa: PLC0415
+        UnsupportedCapabilityError,
+    )
+    from backend.services.config_mgmt_dispatch import queue_command  # noqa: PLC0415
+
+    try:
+        queue_command(session, host.id, REQUEST_COMMAND, {})
+    except UnsupportedCapabilityError:
+        return "too_old"
+    except Exception:  # pylint: disable=broad-exception-caught
+        logger.exception("Could not queue a certificate request for host %s", host.id)
+        return "failed"
+    return "requested"
+
+
+@router.post(
+    "/agent-certificates/request",
+    dependencies=[
+        Depends(JWTBearer()),
+        role_required(SecurityRoles.MANAGE_SERVER_SETTINGS),
+    ],
+)
+def request_agent_certificates(
+    payload: CertificateRequestOrder,
+    user: str = Depends(get_current_user),
+) -> CertificateRequestResult:
+    """Ask agents to request their client certificate now (28.4)."""
+    requested, failed, too_old = 0, 0, []
+    with request_sessionmaker(_tenant())() as session:
+        for host in _hosts_to_ask(session, payload.host_ids):
+            outcome = _ask(session, host)
+            if outcome == "requested":
+                requested += 1
+            elif outcome == "too_old":
+                too_old.append(HostRef(id=str(host.id), fqdn=host.fqdn, status=""))
+            else:
+                failed += 1
+        AuditService.log(
+            db=session,
+            user_id=None,
+            username=user,
+            action_type=ActionType.EXECUTE,
+            entity_type=EntityType.HOST,
+            entity_name="agent-certificates",
+            description="Agents asked to request their client certificate",
+            details={
+                "requested": requested,
+                "agent_too_old": len(too_old),
+                "failed": failed,
+            },
+            commit=False,
+        )
+        session.commit()
+    logger.info(
+        "Certificate requests sent to %d host(s) by %s (%d too old, %d failed)",
+        requested,
+        user,
+        len(too_old),
+        failed,
+    )
+    return CertificateRequestResult(
+        requested=requested, agent_too_old=too_old[:LISTED], failed=failed
+    )

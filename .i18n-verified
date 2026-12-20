@@ -269,6 +269,7 @@ ar	0946c024460dbda3	human hand-translated 2026-12-15 (account/test emails), revi
 ar	0952f3a269c1054d	model
 ar	0959084630c51e0a	model
 ar	096b50d67c98aac2	model
+ar	097e30812e218823	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	098639bbce6db0ec	model
 ar	099c6d5db48b6eb5	model
 ar	09a2f99e5dcfcf68	model
@@ -924,6 +925,7 @@ ar	1ef6622b0f19e2c3	model
 ar	1ef8d4873ab0f275	model
 ar	1ef9eb39a2c7323a	model
 ar	1efb1682eb53d205	model
+ar	1effe779c3e37682	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	1f08047abcc7f36d	model
 ar	1f3a0146ed4d99aa	model
 ar	1f439be3b308e723	model
@@ -2378,6 +2380,7 @@ ar	5050eea22ed87c28	model
 ar	505206dfceccd514	model
 ar	507b1b0f183117cf	model
 ar	508098a1f9c87e22	model
+ar	508da8e8c10eeb18	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	508efb0b0049e3c1	model
 ar	508f5f74b8146e9c	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 ar	50a447fea553efe9	model
@@ -2483,6 +2486,7 @@ ar	541dce1804333cb3	model
 ar	5432c34dc1213398	human Hand-translated (clone to a virtual machine), reviewed
 ar	5444d9dd26f007df	model
 ar	544b728234a7a8a9	model
+ar	545235b4a4b800a0	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	547776171141c512	model
 ar	5481c6a12eff6b57	model
 ar	549dfbfb7935cc1f	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -3136,6 +3140,7 @@ ar	69aed85a3e0f9032	model
 ar	69bdbd9b1928e006	model
 ar	69cd1b0ff23c5aaa	model
 ar	69db736379541e1b	human hand-translated for child host sizing (28.32)
+ar	69dcf1e531837357	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	69e0052dc0a44a65	model
 ar	69e2346ee5fa7f40	model
 ar	69e639c27f9ad13e	model
@@ -4426,6 +4431,7 @@ ar	949121d297e4ea3f	model
 ar	9495407c768d874b	model
 ar	94ca321b27db4909	model
 ar	94cb2321345b9f36	human hand-translated 2026-12-14 (geolocation privacy setting), reviewed against the English
+ar	94cdd1e7db918c72	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	94d5b4101c1ce861	model
 ar	94ed92095939c700	model
 ar	94f815d7189df6a9	model
@@ -6997,6 +7003,7 @@ ar	eba6d61d1d980e19	model
 ar	ebac7c4edf4b89d9	model
 ar	ebad22971ecb7139	model
 ar	ebb2c76903475126	model
+ar	ebb5dc05753fd634	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	ebb69bae7855cbbd	model
 ar	ebd5dec10f4c820d	model
 ar	ebd7122571bc3210	model
@@ -7730,6 +7737,7 @@ de	03b96d5ca6c02bf1	model
 de	03ba565e58d1a723	model
 de	03be91a1826ca09c	model
 de	03c033d905135f42	model
+de	03c7d424c8b4d88c	human hand-translated 2026-12-20 (28.4 request certificates)
 de	03d8e6c03857b0f5	model
 de	03df762905c39819	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 de	03e634124a2f2458	model
@@ -9888,6 +9896,7 @@ de	4ebfdc5259bbfaab	model
 de	4ec6da6ac419cfee	model
 de	4ef7511012a02280	model
 de	4efb3d3760aa45d4	model
+de	4f15df22e860a6c8	human hand-translated 2026-12-20 (28.4 request certificates)
 de	4f1c93a62089849e	human hand translation (MFA emailed one-time code fallback on the login page), reviewed for meaning; terms match the existing login.mfa* strings
 de	4f25fb49b67e48ea	model
 de	4f2cc761ee42c597	model
@@ -10467,6 +10476,7 @@ de	62d1daac926def0d	model
 de	62e0707296b7ee71	model
 de	62e376f46ec718d5	model
 de	62e493f9b469df83	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
+de	62fdc6a4c360820e	human hand-translated 2026-12-20 (28.4 request certificates)
 de	6301b64e593ffd12	model
 de	630517194a010b55	model
 de	6307c3a2ef17eb30	model
@@ -12505,6 +12515,7 @@ de	a84cdfe0f45f2304	model
 de	a84d1ce0d44c490e	model
 de	a84fc5881a55f721	model
 de	a858a732f3ac8efa	model
+de	a8664259abfbbb9f	human hand-translated 2026-12-20 (28.4 request certificates)
 de	a8884c5d6f86e7ce	model
 de	a88bdece02a3e783	model
 de	a88fd330922ac0c1	model
@@ -13016,6 +13027,7 @@ de	b8e9c738b3214978	model
 de	b8fa9a24c19c4cd0	model
 de	b905c34409453841	model
 de	b906c9295e912dea	model
+de	b90c1e11cc278602	human hand-translated 2026-12-20 (28.4 request certificates)
 de	b91099b6c8a83f3f	model
 de	b916f25118763c8f	model
 de	b918d42a1d8158fe	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -13189,6 +13201,7 @@ de	bea280be87422175	model
 de	beaa1ff376097226	model
 de	beb51e38f376aa7e	model
 de	beb7f13c82432ea5	model
+de	beb971bbdf6bd280	human hand-translated 2026-12-20 (28.4 request certificates)
 de	bebb401ba015e6fd	model
 de	becceb2839092d68	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 de	bed1cce5f1daa3a0	model
@@ -14253,6 +14266,7 @@ de	e2c4499bb28b4c33	model
 de	e2cb93e685b1e1f2	model
 de	e2d19b52e04b6cf2	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 de	e2e141c935c15966	model
+de	e2e1638ab1044a42	human hand-translated 2026-12-20 (28.4 request certificates)
 de	e2e567bc84c52f40	model
 de	e2f4bbbbf7162145	model
 de	e2f6e5d8120de171	model
@@ -16192,6 +16206,7 @@ es	261e771b24e89c91	model
 es	26206cf927f4462f	model
 es	2621f04924f4436a	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 es	2626f9e6923dff2f	model
+es	262a15809d291452	human hand-translated 2026-12-20 (28.4 request certificates)
 es	262a982058799cc9	model
 es	262eccd50ac5a743	model
 es	262f000201182ed4	model
@@ -16705,6 +16720,7 @@ es	3796c447fce05b6b	model
 es	37a532fb26fb498c	model
 es	37ad7275ae4f3b03	model
 es	37b4684f5c9e7efc	model
+es	37d06c5d5e92e634	human hand-translated 2026-12-20 (28.4 request certificates)
 es	37d1a3548d4cf7b8	model
 es	37d9c1aee937ae90	model
 es	37f08b6f73849184	model
@@ -17421,6 +17437,7 @@ es	51d284c72a3a4f93	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 es	51d86862e3bf69ce	model
 es	51ea591a48212ed7	model
 es	51f1880d6ff0e446	model
+es	51f751fd131cac42	human hand-translated 2026-12-20 (28.4 request certificates)
 es	51feacf4365d587d	model
 es	520965d84f37c3cf	model
 es	521b00370cab76de	model
@@ -18911,6 +18928,7 @@ es	82d39e96803a3a0c	model
 es	82e3ac83857fcdf1	model
 es	82e4fe9c02f727ec	model
 es	82e7ef415f66fb26	model
+es	82f42db258b81045	human hand-translated 2026-12-20 (28.4 request certificates)
 es	8305ff2bfe4c77d9	model
 es	83069abe92cc74c8	model
 es	8307bd82cd477bda	model
@@ -19537,6 +19555,7 @@ es	98449316d7cca810	model
 es	984972ee52327eb2	model
 es	9856a7f801dfaa41	model
 es	98595efa4876142e	model
+es	987519186a102df9	human hand-translated 2026-12-20 (28.4 request certificates)
 es	987a74da2769976f	model
 es	987ca17d6320e2f9	model
 es	9889113ad7dcb9bd	model
@@ -20242,6 +20261,7 @@ es	b00ff3856b0382ae	model
 es	b0158da648e9d8bb	model
 es	b01f2c059ecc677b	model
 es	b02afdcb55b08e9c	model
+es	b03241888caa161c	human hand-translated 2026-12-20 (28.4 request certificates)
 es	b03ccdd584663ca5	model
 es	b03dc9823093bd21	model
 es	b047660b9bd9dcad	model
@@ -21608,6 +21628,7 @@ es	df7a6aa1fba89d95	model
 es	df7a75fb5b530ae1	model
 es	df7e6ebc4378989b	model
 es	df8a568bf7b5786c	model
+es	df99e3db8107447c	human hand-translated 2026-12-20 (28.4 request certificates)
 es	dfa02fc3939d0a7f	model
 es	dfb50de24bfbafca	human Hand-translated (Backups Overview loading state, 2026-12-05), reviewed for meaning
 es	dfc2bb86f1b184d4	model
@@ -25214,6 +25235,7 @@ fr	5864df211fd7c8c7	model
 fr	586e58b487c7a1db	model
 fr	58783141b5a66873	model
 fr	58785a2c6336a916	model
+fr	5891770daf09e71f	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	5895ceee3110621e	model
 fr	589fbad6c473397f	model
 fr	589ff4ed01a94984	model
@@ -25559,6 +25581,7 @@ fr	639047b5d3b9e607	model
 fr	639223592b1e2ae7	model
 fr	63967bd08d3fbbbc	model
 fr	639997c746bae0ae	model
+fr	639d2d6c850687c4	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	63a89e6d02219f2c	model
 fr	63be46fa24c0872d	model
 fr	63c070821ce37155	model
@@ -25593,6 +25616,7 @@ fr	649d7d9f87d4fb44	human hand-translated (28.16 release upgrades); placeholders
 fr	64a2856bcd61a0ea	model
 fr	64b1b64681d148a0	model
 fr	64b7865861f26b27	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+fr	64baffd0be4d96c6	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	64c8b5ee5c5f914f	model
 fr	64cae4d745291378	model
 fr	64ce684c4fdb34b3	model
@@ -25992,6 +26016,7 @@ fr	72564f36d8bbe979	model
 fr	7257ca1515e1c3e2	model
 fr	72614cb805d0febb	model
 fr	72668357c53d3a81	model
+fr	726f279759e870c0	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	72730b7432f934a5	model
 fr	72775c4a31f9fdfc	model
 fr	7279363278ee17e9	model
@@ -27576,6 +27601,7 @@ fr	aa5690a0e60e5d2d	model
 fr	aa5f911ea4c53e03	model
 fr	aa608e8375dc05f5	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 fr	aa683204b3811cde	model
+fr	aa71a15b0d9d14cb	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	aa81c216d974dd93	model
 fr	aa944adc25c40d10	model
 fr	aaa715004e57331a	model
@@ -28268,6 +28294,7 @@ fr	c271fae51e7d9d4f	model
 fr	c279ee464b85b4ab	model
 fr	c27cc8d6b020aa18	model
 fr	c27e4722bee9e3b1	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
+fr	c27ff0fa64b7edfb	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	c281c6b17e1e3f73	model
 fr	c282c34d4b5aa5fb	model
 fr	c28a8c59e7407dd5	model
@@ -29295,6 +29322,7 @@ fr	e6280c341622a01a	model
 fr	e628ca6340065949	model
 fr	e62bc95e5321918a	model
 fr	e6322c12dbfea223	human (verified in sysmanage-professional-plus)
+fr	e6354a87a0245cb5	human hand-translated 2026-12-20 (28.4 request certificates)
 fr	e637a64122759117	model
 fr	e63cda36f3c9124c	model
 fr	e643e6aa211e4ef7	model
@@ -30138,6 +30166,7 @@ hi	02b9ed26980d65ad	model
 hi	02bcc3205d627365	model
 hi	02bfda1bcdbbc87d	model
 hi	02c51daab7279acf	model
+hi	02cf5081ca7b933c	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	02e193e6fa6869c3	human hand-translated for child host sizing (28.32)
 hi	02f557cfd76daa9c	model
 hi	02f9262e07d170ae	model
@@ -33740,6 +33769,7 @@ hi	7c06636a4d2ffd42	model
 hi	7c0a57190420b108	model
 hi	7c146f753a6de894	model
 hi	7c1593a663d850de	model
+hi	7c1be5d12ae37e6a	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	7c28906b9d99ecf6	model
 hi	7c337b6334b6ca94	model
 hi	7c45f1ffc54af6fc	model
@@ -34517,6 +34547,7 @@ hi	96a78156151d0e15	model
 hi	96a9230f881e8f0e	model
 hi	96ab02d646490db5	model
 hi	96ad22b527a98506	model
+hi	96b1abf5acf844a1	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	96b30cd683533a9f	model
 hi	96cb518c506ec149	model
 hi	96de3d03824cdfaa	model
@@ -36552,6 +36583,7 @@ hi	dbeb1ce24227dfb9	model
 hi	dbf3185154752d6d	model
 hi	dbf992e65c7b0b13	model
 hi	dbfab08e89648cb3	model
+hi	dc007df1fa7fd638	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	dc07fbb28542ffd2	model
 hi	dc26165efb7706b4	model
 hi	dc28bf446ed1b1d1	model
@@ -36989,6 +37021,7 @@ hi	ea66a16a4bc57266	model
 hi	ea737b2056b22027	model
 hi	ea7a555d4840a12f	model
 hi	ea9c73163448a6ec	model
+hi	eaa131570ddb3259	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	eaa47fad8c2ace78	model
 hi	eab5dab6599d7b95	model
 hi	eabab09d7c41977e	model
@@ -37331,6 +37364,7 @@ hi	f61a55a84a7e91ed	model
 hi	f62b38a25e7e8fd1	model
 hi	f62b9b8d933ebd22	model
 hi	f635186dbb115fa4	model
+hi	f63569ea9f15d462	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	f63ce0df11d41fe0	model
 hi	f63d2e390c208178	model
 hi	f64b5763950f3e0a	model
@@ -37419,6 +37453,7 @@ hi	f934857c2f91ae57	model
 hi	f949a5d62bebe698	model
 hi	f94a7f4a5d6939ad	model
 hi	f94df3ba2917aa40	model
+hi	f950d00689e49a51	human hand-translated 2026-12-20 (28.4 request certificates)
 hi	f9650b23d58211dc	model
 hi	f97048bf1a0205e9	model
 hi	f974c176a8712071	model
@@ -39037,6 +39072,7 @@ it	2effe9f12f8e0ee6	model
 it	2f0179fab307a826	model
 it	2f04cb9f3e3f2723	model
 it	2f121d22fa0126c0	model
+it	2f173b44d87c3d04	human hand-translated 2026-12-20 (28.4 request certificates)
 it	2f1d850169b70440	model
 it	2f2b3df1bf7fede6	model
 it	2f3ce2473ad3fafe	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -39313,6 +39349,7 @@ it	3878259fcd582730	model
 it	387bcfb113535cc5	model
 it	3882cc051540bc1d	model
 it	38864353e8fbb1a2	model
+it	3887c91092698e1f	human hand-translated 2026-12-20 (28.4 request certificates)
 it	389823229212754b	model
 it	389aba4fbe41f9e4	model
 it	389c9ed924da61db	model
@@ -39556,6 +39593,7 @@ it	40d2cfae22de8b63	model
 it	40de87535752981c	model
 it	40ea9162d9625e86	model
 it	40f0ae8f2cee0bb8	model
+it	40ff551e7cb58c03	human hand-translated 2026-12-20 (28.4 request certificates)
 it	4105184092f9f824	model
 it	41062a73976e4664	model
 it	410911398b664e13	model
@@ -40745,6 +40783,7 @@ it	69a25795faa38a5e	model
 it	69a4032d92a661eb	model
 it	69cc62a2c73a09be	model
 it	69cf4ba7e5387045	model
+it	69d2a81412346d26	human hand-translated 2026-12-20 (28.4 request certificates)
 it	69d51a326cde23fc	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 it	69d6ec5c9408b4f5	model
 it	69d90230451eaa18	model
@@ -40831,6 +40870,7 @@ it	6c796fa7d79c24b8	model
 it	6c8170d070ddfed4	model
 it	6c8701157e370bf9	model
 it	6c9111d73519b5cf	model
+it	6c94385c54108932	human hand-translated 2026-12-20 (28.4 request certificates)
 it	6c9ef954a707b1f2	model
 it	6ca64a8ea18f8acf	model
 it	6ca986d355b255fa	human hand-translated for child host sizing (28.32)
@@ -41831,6 +41871,7 @@ it	8ed9e5c1ac11a60f	model
 it	8ee1ebb7ba73a1f5	model
 it	8ee747f97cbd3f68	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 it	8ef781e26e41bc5f	model
+it	8ef94208f9b94178	human hand-translated 2026-12-20 (28.4 request certificates)
 it	8f0ab1390bf9d630	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	8f17901e8b7c687d	model
 it	8f27ddbe91c24ff9	model
@@ -43669,6 +43710,7 @@ it	cc76efa0f7c14f00	model
 it	cc8c29dd6e5b1d19	model
 it	cc92a5c07ab7d92f	model
 it	cca4242e3bab8fc5	model
+it	cca486d513d658ea	human hand-translated 2026-12-20 (28.4 request certificates)
 it	ccaadb7afc04552a	model
 it	ccb3914fcc950735	model
 it	ccb3ab7b04fec798	model
@@ -45238,6 +45280,7 @@ ja	032dbef7f00226f7	model
 ja	032f9c596d378669	model
 ja	0335f83d9b07379f	model
 ja	0336c08d7373113f	model
+ja	033b735be94ab171	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	0344f90446599b3b	model
 ja	0347798e84447c31	model
 ja	034b4d50d16927f2	model
@@ -45478,6 +45521,7 @@ ja	0b23bdf093b19376	model
 ja	0b241f1d0bf3141a	model
 ja	0b24b74e83013873	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	0b25a533ba7bb76a	model
+ja	0b2931c9741ef29b	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	0b2ab663ebe1f1e1	model
 ja	0b2bede6ba333672	model
 ja	0b4038e9d46f42ad	model (verified in sysmanage-docs)
@@ -49281,6 +49325,7 @@ ja	8e5e4e4ea8638fdc	model
 ja	8e66407b4063c722	model
 ja	8e6d14dc0f83173e	model
 ja	8e7290eaa3023c8d	model
+ja	8e79269f2b2569f6	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	8e7d18ea2ba5be18	model
 ja	8e7e0f25791410bc	model
 ja	8e7fc62dd4804cef	human hand-translated 2026-12-15 (account/test emails), reviewed against English
@@ -49754,6 +49799,7 @@ ja	9dc0c1ea9ed65a6f	model
 ja	9ddcfc2c7c183e04	model
 ja	9ddd3d50f960193d	model
 ja	9ddfad635b173bb7	model
+ja	9df1e9e8c48440eb	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	9df48f695a98a036	model
 ja	9e01441209d8460f	model
 ja	9e0c053aa773aaaf	model
@@ -50441,6 +50487,7 @@ ja	b5946a1402a4e157	model
 ja	b5a0107194a65516	model
 ja	b5a672f9992e6565	model
 ja	b5ab08901577f3eb	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
+ja	b5ae69870626897d	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	b5b545c46866432b	model
 ja	b5c9b69f85f6dffc	model
 ja	b5d1d97dad8125dd	model
@@ -50513,6 +50560,7 @@ ja	b80bb52b7d3279bd	model
 ja	b80fd19025da07fc	model
 ja	b81033e539af50fa	model
 ja	b81e51db9d155572	model
+ja	b81eefc695d73f37	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	b823485e5d32a4da	model
 ja	b82f058e7fe06700	model
 ja	b843ef6d945e1a67	model
@@ -52499,6 +52547,7 @@ ja	f996f0ee51fa7afa	model
 ja	f9972cefa60008cb	model
 ja	f9a0fbdfba620fda	model
 ja	f9a407ae1dec4ecd	model
+ja	f9a712c19ff3bf77	human hand-translated 2026-12-20 (28.4 request certificates)
 ja	f9aa5f6d1d1b3799	model
 ja	f9ab464aa948e68c	model
 ja	f9afc0cbca221a1c	human Hand-translated (clone to a virtual machine), reviewed
@@ -54321,6 +54370,7 @@ ko	386fc6a3697f4088	model
 ko	388a47e188cdf669	model
 ko	3892d64d6dabfa94	model
 ko	389547d7d99f68e3	model
+ko	389fbcc19fe4fcc1	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	389fd6317b18edec	human hand-translated for child host sizing (28.32)
 ko	38a12bfeca0ad41e	model
 ko	38a881e3da3f4b11	model
@@ -54650,6 +54700,7 @@ ko	426ea09dd5695a33	model
 ko	42799e2a417bdbb4	model
 ko	42977ad9a61faf22	model
 ko	429b5453f560740c	model
+ko	42a00f40620d14ad	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	42af333c709dc9b5	model
 ko	42ba93daab68dd2d	model
 ko	42c2efe3e7d8c9bd	model
@@ -55162,6 +55213,7 @@ ko	5439f5849752dddb	human hand-translated 2026-12-15 (fixed server error message
 ko	5443efc3e1d42d3c	model
 ko	544f80ebca1d2adb	model
 ko	545320209a60d9c3	model
+ko	5454ab04ae187bb6	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	5458e13fe8ed78cb	model
 ko	545a5fc689d50cdc	model
 ko	545c42069a424fb5	model
@@ -55568,6 +55620,7 @@ ko	61a2098bf17688ea	model
 ko	61a33922382d5208	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ko	61a5c3bc7cf5f066	model
 ko	61abcef293570014	model
+ko	61bac7d057264e6e	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	61bfbefa07e42556	model
 ko	61c1077dc26cc11d	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ko	61d5fe91951efe8b	model
@@ -56718,6 +56771,7 @@ ko	896410d5d9cf1385	model
 ko	896fd58ca3eb7268	model
 ko	89716b8035f61cf4	model
 ko	89757067fc4f5de4	model
+ko	897a2af79bad5953	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	898be0f5bc15ad04	model
 ko	899728aa1f82453a	model
 ko	899a740d89f04e5c	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
@@ -57793,6 +57847,7 @@ ko	af42efa6498b1012	model
 ko	af4737f10b462d9e	model
 ko	af4b34e0dc2e87df	model
 ko	af571537bb186932	model
+ko	af67cfc97f6b659f	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	af6d3d761a7b7321	model
 ko	af7f2c8e2696c343	model
 ko	af8049fc4306e43c	model
@@ -59973,6 +60028,7 @@ ko	f9a24a866618faae	model
 ko	f9a8d653a6f2f246	model
 ko	f9ad3a5abcc14316	model
 ko	f9b57579b077c92f	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
+ko	f9b78faa610ee394	human hand-translated 2026-12-20 (28.4 request certificates)
 ko	f9ce8b963914d885	model
 ko	f9d91129370d5dcb	model
 ko	f9daca2f9df3b9bb	model
@@ -60969,6 +61025,7 @@ nl	1bd5ffb7959692a9	model
 nl	1bd92b7c5b7d1295	model
 nl	1bda93b856342011	model
 nl	1be1f1d01d2fa22b	model
+nl	1bef1cd9a636de07	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	1bf5a446719f3e04	model
 nl	1bf97974edb903d1	model
 nl	1bfc340ee8572d4a	model
@@ -61464,6 +61521,7 @@ nl	2cfe45ddd3639c37	model
 nl	2d072f1d7742a309	model
 nl	2d16bbf2ca136b31	model
 nl	2d25c0005d6e3c84	model
+nl	2d4568819a98e6e5	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	2d4577ccd5d682af	model (verified in sysmanage-docs)
 nl	2d517ce3b8258362	model
 nl	2d6ae7f4a861ae23	model
@@ -64327,6 +64385,7 @@ nl	904f77db7f0fc0f0	model
 nl	90519b790f3361f2	model
 nl	905359a57a74a3bd	model
 nl	9064e1718c217862	model
+nl	908113a1685edcc7	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	90835f816a7f1eb5	model
 nl	9099a41489f97893	model
 nl	909f9fdbdef6114b	model
@@ -64411,6 +64470,7 @@ nl	92f043666299b3ab	model
 nl	93055629de4733f9	model
 nl	930a89543ba82efa	model
 nl	930c35587bb5a373	model
+nl	93196d81bdb9ce84	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	932956a917ec3645	model
 nl	932e28aca86b6313	model
 nl	932f7bff76fcab30	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -64471,6 +64531,7 @@ nl	9565d4e6c9249663	model
 nl	956a42d5024da8c9	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 nl	957177cff989ca07	model
 nl	95719a7a04ec0fd3	model
+nl	95735f59c5145ce1	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	957379a5ebb0dfcb	model
 nl	9578d95cee5b3960	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	9586d94bdc788cd5	model
@@ -65292,6 +65353,7 @@ nl	afcb169f10694b22	model
 nl	afde3ad717fdc789	model
 nl	afe17fe493bb9d67	model
 nl	affb9f92cbbf5688	model
+nl	affd25bc5835cbb9	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	afffd5c0bd82cfcc	model
 nl	b0196326b8c9e293	model
 nl	b01b9fb374cdfc17	model
@@ -67570,6 +67632,7 @@ nl	fdb7d3d271825896	model
 nl	fdc6878f03a76f1b	model
 nl	fdcdfd077e09652b	model
 nl	fdd0aa61fa2bb850	model
+nl	fdefb6a9da09c81b	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	fdf5cdb838ec7348	model
 nl	fdf7a085a3666e63	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 nl	fe028c6e03a8a81e	model
@@ -69472,6 +69535,7 @@ pt	41cfed44a91e1817	model
 pt	41cff1d5578af818	model
 pt	41d00df9a14779e2	model
 pt	41d5a2a0dc9b1a2a	model
+pt	41d710618e4e38fe	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	41d72acc6370258a	model
 pt	41e111bf0b2220b7	model
 pt	41e25413c741fec8	model
@@ -70586,6 +70650,7 @@ pt	67b7cb34764f539d	model
 pt	67b9119d49ed4619	model
 pt	67bdc4fc0423407b	model
 pt	67ce99b9f0913354	model
+pt	67cebf919a9e7673	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	67d103560ce5107a	model
 pt	67d6ceacd5c6f7e7	model
 pt	67f05cfca0ac3a61	model
@@ -70600,6 +70665,7 @@ pt	68323fc3c4b359d7	model
 pt	683480c12a32f7b6	model
 pt	6837a06c149870e3	model
 pt	68381a984c1b4670	model
+pt	683e7ac05e12a4f6	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	683ff48b6b715578	model
 pt	68411b11a91d0a8e	model
 pt	68469c05393b6e99	model
@@ -72333,6 +72399,7 @@ pt	a2e5c538da2c44e3	model
 pt	a2e845a4d65adeee	model
 pt	a2ea67ecfbe1d0ad	model
 pt	a2f807d767a704eb	model
+pt	a2fd3d9cf6ecd455	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	a3035b338d454bb3	model
 pt	a3064389cdecb125	model
 pt	a30c5116ff8fe06c	model
@@ -72525,6 +72592,7 @@ pt	a8ce09772ec0ac4f	model
 pt	a8d628b8f307dfce	model
 pt	a8d90fbb43de4d39	model
 pt	a8edeca32ad677c9	model
+pt	a8f25b412adfe29a	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	a8f69ef72d89a76a	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	a8f76b22b64a1851	model
 pt	a90edcfe3f141b67	model
@@ -72940,6 +73008,7 @@ pt	b6fdc46ff29042a3	model
 pt	b701704a07090f28	model
 pt	b70a717b4e1a2c97	model
 pt	b71f799451caf3b6	model
+pt	b720d9ca17e0ff47	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	b7221203d9b6f8e8	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	b7266d7081090b8c	model
 pt	b72bca18b482aff8	model
@@ -73711,6 +73780,7 @@ pt	d0ec4fc57ff47485	model
 pt	d0f7a97775cbdc68	model
 pt	d10429418fa34dba	model
 pt	d10528e5a0195b5c	model
+pt	d1177296c6698f1b	human hand-translated 2026-12-20 (28.4 request certificates)
 pt	d11b838f2457deb9	model
 pt	d11eb485898762bb	model
 pt	d120d88639a20737	model
@@ -76986,6 +77056,7 @@ ru	3f02345e61c9cb6f	model
 ru	3f0ff5053966d030	human hand-translated for child host sizing (28.32)
 ru	3f10c2a912b8bb33	human Hand-translated (MFA re-enrollment password prompt), reviewed; terms match the existing mfa.* strings
 ru	3f4513fafe5446a0	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
+ru	3f46bcea27572412	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	3f5199ed1e1e7b85	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ru	3f5fffadf8ff2038	model
 ru	3f70f50d179b191f	model
@@ -77461,6 +77532,7 @@ ru	4f5b943d73d9e788	model
 ru	4f5ed8c31114cb36	model
 ru	4f61b73a02b1fa62	model
 ru	4f61edbf196599ad	model
+ru	4f6591d437fa6b16	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	4f6bdcb45bb7a635	model
 ru	4f7502c1b5c03350	model
 ru	4f7b32876f952d40	model
@@ -77931,6 +78003,7 @@ ru	60334a14e62deec7	model
 ru	603e6c4d329f7ac6	model
 ru	6040130b7d6934d9	model
 ru	60441a5eb4751bac	model
+ru	60528507ba4f8d36	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	605f291063e3029a	model
 ru	6060448b67002ea9	model
 ru	6060f6beb13120f3	model
@@ -79052,6 +79125,7 @@ ru	85ddbf429556739d	model
 ru	85decf6657573073	model
 ru	85f97b25cd528071	model
 ru	85fb8dd6ebc272e3	model
+ru	86059665d9e3a9f1	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	8613095a8c722d43	model
 ru	86166eef21325aa8	model
 ru	86182123810e7846	model
@@ -81151,6 +81225,7 @@ ru	cd21b17bbfbab0ee	human hand-translated 2026-12-15 (account/test emails), revi
 ru	cd2388352e8caafa	model
 ru	cd2b45968d29476a	model
 ru	cd40e1314edf109d	model
+ru	cd418b045b1d8119	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	cd4d601c1946c04d	model
 ru	cd5a84c54a5a2684	model
 ru	cd5eacc5426bc767	model
@@ -81568,6 +81643,7 @@ ru	dba72c08dc49e591	model
 ru	dba73b82f3d2f2f0	model
 ru	dbb55113fdf8343c	model
 ru	dbb9c426c4adf0a7	model
+ru	dbbdf829ab2d1fa7	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	dbceb874f1b21c16	model
 ru	dbd1ba02f92bb4d7	model
 ru	dbe1219f547a18f8	model
@@ -81785,6 +81861,7 @@ ru	e2796b4ebbd13774	model
 ru	e287b585632072a8	model
 ru	e28de598c243ca80	model
 ru	e2995cf45c1c850c	model
+ru	e2a79f76aabd594d	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	e2aa5cf3ae63c03b	model
 ru	e2b142a8d9f7153b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	e2b2d5ea537e256a	model
@@ -84333,6 +84410,7 @@ zh_CN	3749ae9b8fddbb27	model
 zh_CN	374a65a7988cae77	model
 zh_CN	374dd4afd4da2528	model
 zh_CN	374f88e003899c4c	model
+zh_CN	37502836b9aed9b2	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	3754020495ef6fb4	model
 zh_CN	375fe5d36172fa8e	model
 zh_CN	376b5e973af01b56	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
@@ -85255,6 +85333,7 @@ zh_CN	5719e60d5f19c12b	model
 zh_CN	5727405974fdb3f8	model
 zh_CN	57277f9dfdf0d63a	model
 zh_CN	572c5061578ea177	model
+zh_CN	572ec4512cd54c86	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	5733e3a82bf62805	model
 zh_CN	5737a8d1f6e0320e	model
 zh_CN	573d0040fe8ed019	model
@@ -86013,6 +86092,7 @@ zh_CN	72c9857a9e62b3af	model
 zh_CN	72eb24fc72c99bcc	model
 zh_CN	72ebcd9d562f4b39	model
 zh_CN	72efdf98d2cd58cb	model
+zh_CN	72f4f51551913dad	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	72f6de30cba2e2e0	model
 zh_CN	72fd8b7ba7375af4	model
 zh_CN	72fe8d57c5acaca3	model
@@ -86438,6 +86518,7 @@ zh_CN	818824ef58eb33f8	model
 zh_CN	8195b4becd08939c	model
 zh_CN	819db4667ba97aab	model
 zh_CN	81a63041906fa54e	model
+zh_CN	81b96c696abe3bcc	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	81c3507aabbf9a69	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 zh_CN	81cd3b44de8b75cd	model
 zh_CN	81cfa3b8f4da9e36	model
@@ -87655,6 +87736,7 @@ zh_CN	aaf08c10069e80c6	model
 zh_CN	aafb4702dd5b8c80	model
 zh_CN	ab0b5f05056284be	model
 zh_CN	ab17b1ecd563f73c	model
+zh_CN	ab198f94b67a6f6d	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	ab2747683b118e06	model
 zh_CN	ab2b634308e1fe91	model
 zh_CN	ab3ef7affbf72751	model
@@ -89134,6 +89216,7 @@ zh_CN	dcc2ab81f2cb89fb	human hand-translated for ROADMAP 28.16 platform parity (
 zh_CN	dcc59dcb1f4fa1d3	model
 zh_CN	dcd7a4d88dde53ee	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	dce02aa97eef56af	model
+zh_CN	dce71417a762f87b	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	dd14f1d23fae20b4	model
 zh_CN	dd1766ebf855917c	model
 zh_CN	dd1785f077143b94	model
@@ -89331,6 +89414,7 @@ zh_CN	e3ac504cc671aa0d	model
 zh_CN	e3b0705176fffc65	model
 zh_CN	e3d03f7ed4899c9d	model
 zh_CN	e3d1084d370f3f34	model
+zh_CN	e3d899365a9b7593	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_CN	e3dbfc516b859416	model
 zh_CN	e3dfafb8f156cb04	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 zh_CN	e3e0dc7fef3aa061	model
@@ -90550,6 +90634,7 @@ zh_TW	0b70bff6a7d72478	model
 zh_TW	0b764300127c6045	model
 zh_TW	0b7c4cc7cc697528	model
 zh_TW	0b84fc1ce8ce2c0f	model
+zh_TW	0b8b4d3eea2e226f	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	0b9ba0f3ab8d8a59	model
 zh_TW	0bba0fb9604a284e	model
 zh_TW	0bbefa4aabd85704	model
@@ -90975,6 +91060,7 @@ zh_TW	1afc966539ed74e0	model
 zh_TW	1b0edf9de5de8e1e	model
 zh_TW	1b1179a36a205861	model
 zh_TW	1b1e9866e462ddf2	model
+zh_TW	1b20a0742b2080dc	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	1b25339ede853bd0	model
 zh_TW	1b2e84009f39d3f8	model
 zh_TW	1b308b2974b4caaf	human (verified in sysmanage-professional-plus)
@@ -92241,6 +92327,7 @@ zh_TW	450a9d30d90397bd	model
 zh_TW	451280f23f671096	model
 zh_TW	4522bf85ec8648eb	model
 zh_TW	452b91ec4d3065ff	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+zh_TW	452bf7ed0dd07163	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	4533ea09aa26a53d	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_TW	453a32423d7619e0	model
 zh_TW	453cd735fffceeab	model
@@ -92437,6 +92524,7 @@ zh_TW	4c4550745dfbfbb6	model
 zh_TW	4c56256600d76ce7	model
 zh_TW	4c5d42d6fdee2707	model
 zh_TW	4c5e8261295e8f38	model
+zh_TW	4c62463c6ec67f73	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	4c7cfd18e27ccb85	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_TW	4c80c3487e18bbfd	model
 zh_TW	4c89453b34799eab	model
@@ -92509,6 +92597,7 @@ zh_TW	4e79fb0267841f37	model
 zh_TW	4e7c43ddd3d8b43a	model
 zh_TW	4e7cb052c6d2f5fb	model
 zh_TW	4e88992b53cead63	model
+zh_TW	4e9a734925da0268	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	4ea51bba4cf64721	model
 zh_TW	4eac57930b516ccc	model
 zh_TW	4ed155f953b0efb4	model
@@ -94490,6 +94579,7 @@ zh_TW	91876d69a2b8221b	model
 zh_TW	918eb594b972a53a	model
 zh_TW	919b94b0e5e601f7	model
 zh_TW	919bc6fdd0783389	model
+zh_TW	919c7fdc5a24b90f	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	91af3daa6e274604	model
 zh_TW	91bffcc4da4c8938	model
 zh_TW	91cbf0d2a5170ee4	model
@@ -97237,6 +97327,7 @@ zh_TW	f078f5d7cd775b29	model
 zh_TW	f07992744198fa9c	model
 zh_TW	f0941c729a07ea84	model
 zh_TW	f0ab45f35455fcd8	model
+zh_TW	f0cc4d67751c587a	human hand-translated 2026-12-20 (28.4 request certificates)
 zh_TW	f0d4778997693937	model
 zh_TW	f0dec33d4cffe7cb	model
 zh_TW	f0df5a1ec3a99ade	model

@@ -451,6 +451,23 @@ class TestCreateMessage:
         msg = create_message(raw_data)
 
         assert isinstance(msg, CommandResultMessage)
+        assert "command_type" not in msg.data
+
+    def test_create_command_result_keeps_the_command_type(self):
+        """28.3: a refusal by a host's policy names the command it refused."""
+        raw_data = {
+            "message_type": MessageType.COMMAND_RESULT,
+            "data": {
+                "command_id": "cmd-123",
+                "command_type": "create_host_user",
+                "success": False,
+                "result": {"refused": "command_policy", "command_class": "system"},
+            },
+        }
+        msg = create_message(raw_data)
+
+        assert msg.data["command_type"] == "create_host_user"
+        assert msg.data["result"]["refused"] == "command_policy"
 
     def test_create_heartbeat_message(self):
         """Test creating HeartbeatMessage from raw data."""

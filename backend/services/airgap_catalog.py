@@ -65,7 +65,7 @@ _VULN_FIELDS = (
 )  # fmt: skip
 _MAPPING_FIELDS = (
     "package_name", "package_manager", "vulnerable_versions", "fixed_version",
-    "advisory_ids", "source", "release",
+    "advisory_ids", "source", "release", "vendor_status", "vendor_status_detail",
 )  # fmt: skip
 _ADVISORY_SKIP = ("id", "created_at", "updated_at")
 _ADV_PACKAGE_SKIP = ("id", "advisory_row_id", "created_at", "updated_at")
@@ -271,6 +271,8 @@ def _load_cves(
     """Upsert CVEs by CVE id (``existing``: CVE id -> row id, kept current);
     replace their package mappings."""
     vuln_cols = set(_columns(models.Vulnerability))
+    # A catalog from a newer collector can carry columns this server lacks.
+    pv_cols = set(_columns(models.PackageVulnerability))
     now = _now()
     new_rows, updates, mappings = [], [], []
     for record in records:
@@ -286,8 +288,9 @@ def _load_cves(
         else:
             updates.append(dict(values, id=vid, updated_at=now))
         for mapping in record.get("packages") or []:
+            known = {k: v for k, v in mapping.items() if k in pv_cols}
             mappings.append(_fit(models.PackageVulnerability, dict(
-                mapping, id=uuid.uuid4(), vulnerability_id=vid, created_at=now, updated_at=now)))  # fmt: skip
+                known, id=uuid.uuid4(), vulnerability_id=vid, created_at=now, updated_at=now)))  # fmt: skip
     _insert(db, models.Vulnerability, new_rows)
     if updates:
         db.bulk_update_mappings(models.Vulnerability, updates)

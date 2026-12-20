@@ -351,6 +351,7 @@ class CommandResultMessage(Message):
         result: Any = None,
         error: str = None,
         exit_code: int = None,
+        command_type: str = None,
     ):
         data = {
             "command_id": command_id,
@@ -359,6 +360,11 @@ class CommandResultMessage(Message):
             "error": error,
             "exit_code": exit_code,
         }
+        # The agent names the command it answers; kept so a result's
+        # recorders can say which command it was (28.3 lab, 2026-12-20: every
+        # refusal by a host's command policy was recorded as "unknown").
+        if command_type is not None:
+            data["command_type"] = command_type
         super().__init__(MessageType.COMMAND_RESULT, data)
 
 
@@ -682,6 +688,7 @@ def _typed_message(  # NOSONAR
             result=data.get("result"),
             error=data.get("error"),
             exit_code=data.get("exit_code"),
+            command_type=data.get("command_type"),
         )
     if message_type == MessageType.HEARTBEAT:
         data = raw_data.get("data", {})

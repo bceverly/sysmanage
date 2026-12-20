@@ -94,6 +94,30 @@ def test_reconcile_is_never_fatal(store, monkeypatch):
     agent_mtls_defaults.reconcile()  # no raise
 
 
+# --- new tenants (Bryan 2026-12-20) -----------------------------------------
+
+
+def test_a_new_tenant_enforces_once_nginx_passes_certificates_on(store):
+    store["existing"] = True  # also on an installation made before 28.4
+    agent_mtls_defaults.note_certificate_seen()
+    assert agent_mtls_defaults.new_tenant_settings() == {
+        agent_mtls.MODE_SETTING: agent_mtls.MODE_ENFORCED
+    }
+
+
+def test_a_new_tenant_keeps_the_server_mode_until_nginx_is_proven(store):
+    # Enforcing before nginx passes certificates on would refuse every host.
+    assert agent_mtls_defaults.new_tenant_settings() == {}
+
+
+def test_new_tenant_settings_are_never_fatal(store, monkeypatch):
+    def broken():
+        raise RuntimeError("registry down")
+
+    monkeypatch.setattr(agent_mtls_defaults, "certificate_seen", broken)
+    assert agent_mtls_defaults.new_tenant_settings() == {}
+
+
 # --- no lockout before nginx passes certificates on -------------------------
 
 

@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 import { certificateStatus } from './hostsColumns';
 import {
-    AgentCertificateMode, AgentCertificateSettings, agentCertificatesService,
+    AgentCertificateMode, AgentCertificateSettings, CertificateRequestResult, agentCertificatesService,
 } from '../Services/agentCertificates';
 import { SecurityRoles } from '../Services/permissions';
 import { usePermission } from '../Services/usePermission';
@@ -34,6 +34,8 @@ const AgentCertificatesCard: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [confirm, setConfirm] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [asking, setAsking] = useState(false);
+    const [asked, setAsked] = useState<CertificateRequestResult | null>(null);
     // Changing the mode needs Manage Server Settings (the server checks).
     const canManage = usePermission(SecurityRoles.MANAGE_SERVER_SETTINGS);
 
@@ -68,6 +70,19 @@ const AgentCertificatesCard: React.FC = () => {
             }
         } finally {
             setSaving(false);
+        }
+    };
+
+    // 28.4: the upgrade path -- every host not presenting asks now.
+    const askAll = async () => {
+        setAsking(true);
+        setError(null);
+        try {
+            setAsked(await agentCertificatesService.requestCertificates());
+        } catch {
+            setError(t('agentCertificates.requestError', 'Could not ask the hosts for a certificate.'));
+        } finally {
+            setAsking(false);
         }
     };
 
@@ -142,6 +157,28 @@ const AgentCertificatesCard: React.FC = () => {
                 {fleet.approved > 0 && fleet.presenting === 0 && (
                     <Alert severity="info" sx={{ mt: 1 }}>
                         {t('agentCertificates.noneYet', 'No host presents a certificate yet. Agents get one when they are updated; nginx asks for it once the server package has added its agent certificate settings (an upgrade does this when the SysManage CA exists).')}
+                    </Alert>
+                )}
+                {fleet.not_ready.length > 0 && canManage && (
+                    <Box sx={{ mt: 1 }}>
+                        <Button variant="outlined" size="small" disabled={asking} onClick={() => void askAll()}>
+                            {t('agentCertificates.requestNow', 'Ask these hosts for a certificate now')}
+                        </Button>
+                        <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 0.5 }}>
+                            {t('agentCertificates.requestHelp', 'Each agent asks for its certificate now and reconnects to present it, instead of waiting for its daily check.')}
+                        </Typography>
+                    </Box>
+                )}
+                {asked && (
+                    <Alert severity={asked.agent_too_old.length || asked.failed ? 'warning' : 'success'} sx={{ mt: 1 }}>
+                        {t('agentCertificates.requested', '{{count}} hosts asked for a certificate.', { count: asked.requested })}
+                        {asked.failed > 0 && (' ' + t('agentCertificates.requestSomeFailed', 'Some hosts could not be asked ({{failed}}); see the server log.', { failed: asked.failed }))}
+                        {asked.agent_too_old.length > 0 && (
+                            <>
+                                {' ' + t('agentCertificates.tooOld', 'These agents are too old to request a certificate; update them first:')}
+                                {' ' + asked.agent_too_old.map(host => host.fqdn).join(', ')}
+                            </>
+                        )}
                     </Alert>
                 )}
                 {fleet.not_ready.length > 0 && (

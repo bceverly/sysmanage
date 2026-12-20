@@ -152,6 +152,36 @@ def test_ingest_loads_and_a_second_ingest_updates_in_place(
     assert len(logs) == 2 and logs[0].source == "airgap" and logs[0].status == "success"
 
 
+def test_canonicals_status_crosses_the_gap_and_unknown_columns_are_dropped(
+    collector, repository, tmp_path
+):
+    """An unfixed Ubuntu row's vendor status (needs-triage, deferred with its
+    date...) reaches the repository server, and a newer collector's column
+    this server lacks is left out instead of failing the load (2026-12-20)."""
+    vid = collector.query(models.Vulnerability).one().id
+    collector.add(models.PackageVulnerability(
+        id=uuid.uuid4(), vulnerability_id=vid, package_name="libsoup3",
+        package_manager="apt", fixed_version=None, source="ubuntu",
+        release="ubuntu:resolute", vendor_status="deferred",
+        vendor_status_detail="2026-09-30", created_at=NOW, updated_at=NOW))  # fmt: skip
+    collector.commit()
+    out = tmp_path / "export"
+    entry = airgap_catalog.export(collector, str(out))
+    path = out / entry["name"]
+    lines = [json.loads(l) for l in gzip.open(path, "rt")]
+    for line in lines:
+        for mapping in line.get("packages") or []:
+            mapping["a_column_from_the_future"] = "x"
+    with gzip.open(path, "wt") as handle:
+        handle.write("".join(json.dumps(l) + "\n" for l in lines))
+    airgap_catalog.ingest(repository, str(path))
+    repository.commit()
+    row = (repository.query(models.PackageVulnerability)
+           .filter_by(package_name="libsoup3").one())  # fmt: skip
+    assert (row.vendor_status, row.vendor_status_detail) == ("deferred", "2026-09-30")
+    assert row.fixed_version is None and row.release == "ubuntu:resolute"
+
+
 def test_a_repository_server_never_refreshes_online():
     engine = MagicMock()
     with patch.object(advisory_tick, "_engine", return_value=engine), \

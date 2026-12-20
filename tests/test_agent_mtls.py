@@ -330,6 +330,24 @@ def test_the_websocket_refuses_an_enforced_host_without_its_certificate(
     assert reply["error_type"] == agent_mtls.CERT_REQUIRED
 
 
+def test_the_websocket_refuses_an_enforced_host_that_never_got_one(_mode, monkeypatch):
+    """28.4: no bootstrap on the WebSocket.  A host with no certificate at all
+    (an agent too old to ask for one) used to keep its full session under
+    enforcement; it gets one at /api/agent/certificate and reconnects."""
+    _mode["mode"] = agent_mtls.MODE_ENFORCED
+    monkeypatch.setattr(message_handlers_core.AuditService, "log", lambda **_kw: None)
+    connection = types.SimpleNamespace(client_cert_header=None)
+    claim = types.SimpleNamespace(host=_host())
+    reply = message_handlers_core._certificate_refusal(_Db(), connection, claim)
+    assert reply["error_type"] == agent_mtls.CERT_REQUIRED
+
+
+def test_the_websocket_lets_an_optional_host_without_one_through(_mode):
+    connection = types.SimpleNamespace(client_cert_header=None)
+    claim = types.SimpleNamespace(host=_host())
+    assert message_handlers_core._certificate_refusal(_Db(), connection, claim) is None
+
+
 def test_the_websocket_lets_a_pending_host_through(_mode):
     _mode["mode"] = agent_mtls.MODE_ENFORCED
     claim = types.SimpleNamespace(host=_host(approval_status="pending"))
@@ -429,3 +447,19 @@ async def test_an_unknown_mode_is_refused():
             agent_mtls_settings.MtlsUpdate(mode="strict"), user="ops"
         )
     assert refused.value.status_code == 422
+
+
+def test_the_spki_probe_runs_in_the_first_minutes_after_boot(monkeypatch):
+    """time.monotonic() counts from boot: a cache stamped 0.0 read as fresh
+    for ten minutes after the machine started, so the identity endpoint
+    answered 503 to every agent then (lab server, 2026-12-20)."""
+    from backend.config import settings_service  # noqa: PLC0415
+
+    monkeypatch.setattr(settings_service, "get_setting", lambda *a, **k: None)
+    monkeypatch.setattr(agent_mtls, "_spki_cache", {"at": None, "value": []})
+    monkeypatch.setattr(agent_mtls.time, "monotonic", lambda: 120.0)
+    monkeypatch.setattr(agent_mtls, "_probe_tls_spki", lambda: ["cd" * 32])
+    assert agent_mtls.served_tls_spki() == ["cd" * 32]
+    # and a good answer is cached
+    monkeypatch.setattr(agent_mtls, "_probe_tls_spki", lambda: pytest.fail("again"))
+    assert agent_mtls.served_tls_spki() == ["cd" * 32]

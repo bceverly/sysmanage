@@ -27,6 +27,7 @@ A couple of dispatch primitives (``_now_naive``, ``_best_failure_text``) live in
 """
 
 import logging
+import re
 from typing import Any, Dict
 
 from backend.licensing.module_loader import module_loader
@@ -63,7 +64,28 @@ def _publish_manifest(
     data = dict(existing or {})
     data["command_count"] = len(commands)
     data["outcome_status"] = outcome.get("status")
+    digest = content_digest(commands)
+    if digest:
+        data[CONTENT_SHA256] = digest
     return data
+
+
+# 28.4: the SHA-256 of the version's content manifest, printed by the publish
+# plan's last step (content_lifecycle_engine.build_content_manifest_commands)
+# and sent to federated sites in the signed content_view_sync command.
+CONTENT_SHA256 = "content_sha256"
+_DIGEST_RE = re.compile(r"^content-sha256: ([0-9a-f]{64})\s*$", re.MULTILINE)
+
+
+def content_digest(commands) -> str:
+    """The content manifest's SHA-256 from a publish plan's outputs, or ""."""
+    for command in reversed(commands or []):
+        if not isinstance(command, dict):
+            continue
+        match = _DIGEST_RE.search(str(command.get("stdout") or ""))
+        if match:
+            return match.group(1)
+    return ""
 
 
 def _tenant_session_for_host(host_id: str):

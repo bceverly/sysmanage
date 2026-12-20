@@ -140,12 +140,20 @@ class TestSubscriptions:
 # --- Site side: content_view_sync command actuation (byte pull) -------------
 
 
+DIGEST = "ab" * 32
+
+
 class _PullEngine:
+    CONTENT_DIGEST_VERIFIED = True
+
     def build_pull_content_plan(
-        self, source_url, mirror_root, cv_id, env_name, version
+        self, source_url, mirror_root, cv_id, env_name, version, content_sha256=None
     ):
+        if content_sha256 != DIGEST:
+            raise ValueError("content_sha256 must be a SHA-256 hex digest")
         return {
             "action": "pull_content",
+            "content_sha256": content_sha256,
             "source_url": source_url,
             "store_path": f"{mirror_root}/.content-views/{cv_id}/rv{version}",
             "commands": [{"argv": ["echo", "pull"]}],
@@ -183,8 +191,6 @@ def _seed_received(session, params):
 
 class TestSiteSync:
     def test_handler_dispatches_pull_and_marks_in_progress(self):
-        import json  # noqa: F401  (used indirectly via _seed_received)
-
         from backend.services import content_lifecycle_federation_sync as sync
 
         engine = _site_engine()
@@ -204,6 +210,7 @@ class TestSiteSync:
                 "env_name": "prod",
                 "version": 3,
                 "source_url": "http://coord/content-views/cv1/prod",
+                "content_sha256": DIGEST,
             },
         )
         cmd_id = cmd.id
@@ -295,6 +302,7 @@ class TestSiteSync:
                 "env_name": "prod",
                 "version": 3,
                 "source_url": "http://coord/content-views/cv1/prod",
+                "content_sha256": DIGEST,
             },
         )
         cmd_id = cmd.id
@@ -322,6 +330,7 @@ class TestSiteSync:
                 "env_name": "prod",
                 "version": 3,
                 "source_url": "http://coord/content-views/cv1/prod",
+                "content_sha256": DIGEST,
             },
         )
         cmd_id = cmd.id
@@ -597,3 +606,181 @@ class TestAnnounce:
             )
         tenant_db.close()
         tenant_engine.dispose()
+
+
+# --- 28.4: the bytes a site pulls are verified against the signed digest ----
+
+
+def _site_with_mirror():
+    engine = _site_engine()
+    make = sessionmaker(bind=engine)
+    session = make()
+    session.add(models.MirrorSettings(mirror_root_path="/var/mirror"))
+    session.add(
+        models.MirrorRepository(
+            name="os",
+            package_manager="dnf",
+            upstream_url="http://u/",
+            host_id=str(uuid.uuid4()),
+        )
+    )
+    session.commit()
+    return engine, make, session
+
+
+_PARAMS = {
+    "cv_id": "cv1",
+    "env_name": "prod",
+    "version": 3,
+    "source_url": "http://coord/content-views/cv1/prod",
+}
+
+
+def _run_sync(session, cmd, engine_module):
+    from backend.services import content_lifecycle_federation_sync as sync
+
+    dispatched = {}
+    with patch.object(
+        sync.module_loader, "get_module", return_value=engine_module
+    ), patch(
+        "backend.services.proplus_dispatch.enqueue_apply_plan",
+        lambda host_id, plan, timeout=300: dispatched.update(plan=plan) or "m1",
+    ), patch(
+        "backend.services.proplus_dispatch.register_content_lifecycle_correlation",
+        lambda *a, **k: None,
+    ):
+        sync.handle_content_view_sync(session, cmd)
+    session.commit()
+    return dispatched
+
+
+class TestContentDigest:
+    def test_the_signed_digest_reaches_the_pull_plan(self):
+        engine, make, session = _site_with_mirror()
+        cmd = _seed_received(session, dict(_PARAMS, content_sha256=DIGEST))
+        dispatched = _run_sync(session, cmd, _PullEngine())
+        assert dispatched["plan"]["content_sha256"] == DIGEST
+        assert make().get(models.FederationReceivedCommand, cmd.id).status == (
+            "in_progress"
+        )
+        session.close()
+        engine.dispose()
+
+    def test_a_command_without_a_digest_is_refused(self):
+        engine, make, session = _site_with_mirror()
+        cmd = _seed_received(session, dict(_PARAMS))
+        dispatched = _run_sync(session, cmd, _PullEngine())
+        row = make().get(models.FederationReceivedCommand, cmd.id)
+        assert row.status == "failed" and not dispatched
+        assert "content digest" in row.result_json
+        session.close()
+        engine.dispose()
+
+    def test_a_malformed_digest_is_refused_by_the_engine(self):
+        engine, make, session = _site_with_mirror()
+        cmd = _seed_received(session, dict(_PARAMS, content_sha256="zz"))
+        dispatched = _run_sync(session, cmd, _PullEngine())
+        row = make().get(models.FederationReceivedCommand, cmd.id)
+        assert row.status == "failed" and not dispatched
+        session.close()
+        engine.dispose()
+
+    def test_an_engine_that_cannot_verify_is_refused(self):
+        class _OldEngine(_PullEngine):
+            CONTENT_DIGEST_VERIFIED = False
+
+        engine, make, session = _site_with_mirror()
+        cmd = _seed_received(session, dict(_PARAMS, content_sha256=DIGEST))
+        dispatched = _run_sync(session, cmd, _OldEngine())
+        assert make().get(models.FederationReceivedCommand, cmd.id).status == "failed"
+        assert not dispatched
+        session.close()
+        engine.dispose()
+
+    def test_the_publish_result_keeps_the_digest(self):
+        from backend.services import content_lifecycle_result_handlers as handlers
+
+        outcome = {
+            "status": "succeeded",
+            "commands": [
+                {"stdout": "Number of files: 3"},
+                {"stdout": f"content-sha256: {DIGEST}\n"},
+                {"stdout": ""},
+            ],
+        }
+        manifest = handlers._publish_manifest(outcome, {"components": []})
+        assert manifest["content_sha256"] == DIGEST
+        assert manifest["components"] == []
+        assert "content_sha256" not in handlers._publish_manifest(
+            {"status": "succeeded", "commands": [{"stdout": "content-sha256: x"}]}
+        )
+
+    def test_publish_appends_the_manifest_only_with_a_capable_engine(self):
+        from backend.services import content_lifecycle_federation_sync as sync
+
+        class _Engine:
+            CONTENT_DIGEST_VERIFIED = True
+
+            @staticmethod
+            def build_content_manifest_commands(store_path):
+                return [{"argv": ["manifest", store_path]}]
+
+        commands = []
+        sync.append_content_manifest(_Engine(), commands, "/m/.content-views/c/v2")
+        assert commands == [{"argv": ["manifest", "/m/.content-views/c/v2"]}]
+        commands = []
+        sync.append_content_manifest(object(), commands, "/m/.content-views/c/v2")
+        sync.append_content_manifest(_Engine(), commands, None)
+        assert commands == []
+
+    def test_the_announce_carries_the_versions_digest(self):
+        from backend.services import content_lifecycle_federation_sync as sync
+
+        db = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
+        Base.metadata.create_all(
+            db,
+            tables=[
+                models.EnvironmentSiteSubscription.__table__,
+                models.SharedContentView.__table__,
+                models.SharedContentViewVersion.__table__,
+            ],
+        )
+        session = sessionmaker(bind=db)()
+        cv = models.SharedContentView(id=uuid.uuid4(), name="RHEL9")
+        session.add(cv)
+        session.add(
+            models.SharedContentViewVersion(
+                content_view_id=cv.id,
+                version=2,
+                status="published",
+                manifest={"content_sha256": DIGEST},
+            )
+        )
+        to_env = SimpleNamespace(id=uuid.uuid4(), name="prod")
+        session.add(
+            models.EnvironmentSiteSubscription(
+                environment_id=to_env.id, site_id=uuid.uuid4()
+            )
+        )
+        session.commit()
+        calls = []
+        with patch(
+            "backend.services.server_config_service.get_federation_role",
+            lambda: "coordinator",
+        ), patch(
+            "backend.api.content_lifecycle._resolve_cv_serving_host",
+            lambda c, s, t: ("host-1", "/var/mirror", []),
+        ), patch(
+            "backend.api.content_lifecycle._host_fqdn", lambda t, h: "coord.local"
+        ), patch(
+            "backend.persistence.db.get_engine", return_value=db
+        ), patch(
+            "backend.services.federation_dispatch_service.dispatch_command",
+            lambda session, **kw: calls.append(kw["parameters"]),
+        ):
+            sync.announce_promotion_to_sites(cv, to_env, 2, session, session)
+        assert calls and calls[0]["content_sha256"] == DIGEST
+        session.close()
+        db.dispose()

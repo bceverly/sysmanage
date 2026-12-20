@@ -19,6 +19,18 @@ promotion they hang off:
   site's mirror host so it fetches the version's bytes and serves them locally.
   The pull result flips the received-command COMPLETE/FAILED (which the site's
   report-back worker then acks upstream).
+
+THE BYTES ARE VERIFIED (28.4)
+-----------------------------
+The command is signed by the controller (federation v2 signatures), but the
+bytes travel over plain LAN HTTP from a mirror host.  So every published
+version carries a content manifest (``sysmanage-content.sha256``: one SHA-256
+per file), and the manifest's own SHA-256, recorded on the version when it is
+published, rides in the signed command as ``content_sha256``.  The site's
+mirror host verifies the pulled tree against it before putting anything in
+place: a changed, added or missing file, or another manifest, fails the pull
+and the site keeps serving what it had.  A command with no digest (a version
+published before this, or by an older engine) is refused: republish it.
 """
 
 import json
@@ -30,6 +42,37 @@ from backend.persistence import db as db_module, models
 logger = logging.getLogger(__name__)
 
 CV_SYNC_COMMAND = "content_view_sync"
+# The version manifest key the publish result handler fills in.
+CONTENT_SHA256 = "content_sha256"
+
+
+def append_content_manifest(engine, commands, store_path) -> None:
+    """Publish (28.4): end the plan with the content manifest, whose SHA-256
+    the result handler keeps on the version.  Engines without it add nothing
+    (their versions cannot be sent to sites)."""
+    if store_path and getattr(engine, "CONTENT_DIGEST_VERIFIED", False):
+        commands.extend(engine.build_content_manifest_commands(store_path))
+
+
+def _content_digest(cv, version, shared_db):
+    """The published version's content manifest SHA-256, or None."""
+    if shared_db is None:
+        return None
+    try:
+        row = (
+            shared_db.query(models.SharedContentViewVersion)
+            .filter(models.SharedContentViewVersion.content_view_id == cv.id)
+            .filter(models.SharedContentViewVersion.version == version)
+            .first()
+        )
+    except Exception:  # noqa: BLE001 - announce is best-effort
+        logger.warning(
+            "content_lifecycle: cannot read cv %s v%s", cv.id, version, exc_info=True
+        )
+        return None
+    manifest = row.manifest if row is not None else None
+    digest = manifest.get(CONTENT_SHA256) if isinstance(manifest, dict) else None
+    return digest or None
 
 
 def announce_promotion_to_sites(cv, to_env, version, shared_db, tenant_db) -> None:
@@ -67,12 +110,24 @@ def announce_promotion_to_sites(cv, to_env, version, shared_db, tenant_db) -> No
     source_url = (
         f"http://{fqdn}/content-views/{cv.id}/{to_env.name}"  # NOSONAR LAN HTTP
     )
+    digest = _content_digest(cv, version, shared_db)
+    if not digest:
+        # Sent anyway, so the site records a clear refusal the coordinator sees
+        # in the command's result rather than silently getting nothing.
+        logger.warning(
+            "content_lifecycle: cv %s v%s has no content manifest digest "
+            "(published before 28.4?); sites will refuse it until it is "
+            "republished",
+            cv.id,
+            version,
+        )
     params = {
         "cv_id": str(cv.id),
         "cv_name": cv.name,
         "version": version,
         "env_name": to_env.name,
         "source_url": source_url,
+        CONTENT_SHA256: digest,
     }
 
     from sqlalchemy.orm import sessionmaker  # noqa: PLC0415
@@ -128,10 +183,24 @@ def handle_content_view_sync(session, cmd) -> None:
     if not (cv_id and env_name and version and source_url):
         _fail("incomplete content_view_sync parameters")
         return
+    digest = params.get(CONTENT_SHA256)
+    if not digest:
+        _fail(
+            "the controller sent no content digest for this version, so its "
+            "bytes cannot be verified; republish the content view on the "
+            "controller and promote it again"
+        )
+        return
 
     engine = module_loader.get_module("content_lifecycle_engine")
     if engine is None:
         _fail("content_lifecycle_engine not loaded on this site")
+        return
+    if not getattr(engine, "CONTENT_DIGEST_VERIFIED", False):
+        _fail(
+            "this site's content_lifecycle_engine cannot verify pulled "
+            "content; update it"
+        )
         return
     settings = session.query(models.MirrorSettings).first()
     mirror = (
@@ -143,9 +212,18 @@ def handle_content_view_sync(session, cmd) -> None:
         _fail("site has no mirror host to receive content")
         return
 
-    plan = engine.build_pull_content_plan(
-        source_url, settings.mirror_root_path, cv_id, env_name, version
-    )
+    try:
+        plan = engine.build_pull_content_plan(
+            source_url,
+            settings.mirror_root_path,
+            cv_id,
+            env_name,
+            version,
+            content_sha256=digest,
+        )
+    except Exception as error:  # noqa: BLE001 - the engine refuses bad input
+        _fail(f"content_view_sync refused: {error}")
+        return
     from backend.services.proplus_dispatch import (  # noqa: PLC0415
         enqueue_apply_plan,
         register_content_lifecycle_correlation,
