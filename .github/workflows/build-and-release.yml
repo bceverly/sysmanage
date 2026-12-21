@@ -2356,7 +2356,7 @@ jobs:
       # Keyed this way it is paid ONCE per pin change, which is exactly when a
       # rebuild is wanted, and skipped entirely otherwise.
       - name: Cache ARM64 wheel set
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning] -- key written only by this tag/dispatch-only workflow
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning] -- key written only by this tag/dispatch-only workflow
         with:
           path: installer/windows/wheels-arm64
           key: wheels-arm64-cp313-${{ hashFiles('requirements-prod.txt') }}
@@ -2415,7 +2415,7 @@ jobs:
           exit 0
 
       - name: Cache ARM64 libpq DLLs
-        uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning] -- key written only by this tag/dispatch-only workflow
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v5 # zizmor: ignore[cache-poisoning] -- key written only by this tag/dispatch-only workflow
         with:
           path: installer/windows/libpq-arm64
           key: libpq-arm64-v3-${{ steps.vcpkg.outputs.baseline }}-${{ hashFiles('installer/windows/vcpkg-libpq-arm64/vcpkg.json', 'installer/windows/libpq-arm64.ps1') }}
