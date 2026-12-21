@@ -121,7 +121,7 @@ filelock>=4.5.3
 # fallback below (pure-Python, installs everywhere).  Gate to Linux/macOS/Windows.
 playwright==1.66.0 ; sys_platform == "linux" or sys_platform == "darwin" or sys_platform == "win32"  # Cross-browser UI testing
 selenium>=4.55.0  # Web automation framework (fallback for OpenBSD/FreeBSD where Playwright unavailable); CVE in 4.0-4.42 around insecure WebSocket frame handling
-webdriver-manager>=4.0.0
+webdriver-manager>=4.1.2
 requests>=2.33.1  # 2.32.0-2.32.5 has urllib3 redirect-leak CVE chain; 2.33.x is latest patched
 urllib3>=2.8.0  # 2.7.0 has PYSEC-2026-4175..4177; 2.5.0-2.6.3 had 3 CVEs (Set-Cookie isolation + redirect-Authorization leak); 2.8.0 is latest patched
 pyasn1>=0.6.5  # transitive (ldap3); 0.6.5 fixes four advisories open on 0.6.4
