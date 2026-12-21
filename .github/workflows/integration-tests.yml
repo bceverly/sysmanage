@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
@@ -288,7 +288,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
@@ -395,7 +395,7 @@ jobs:
           exit 0
 
       - name: Setup Python
-        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6 # zizmor: ignore[cache-poisoning]
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6 # zizmor: ignore[cache-poisoning]
         with:
           python-version: ${{ inputs.python_version || '3.12' }}
           cache: pip
