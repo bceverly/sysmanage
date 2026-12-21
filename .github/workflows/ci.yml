@@ -162,7 +162,7 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -353,7 +353,7 @@ jobs:
       # five Python-version cells don't race on the same PR branch
       # ``update-backend-coverage-badge-${{ github.run_number }}``.
       if: github.ref == 'refs/heads/main' && github.event_name == 'push' && matrix.python-version == '3.12'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -439,7 +439,7 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -492,7 +492,7 @@ jobs:
       contents: read
     
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -568,7 +568,7 @@ jobs:
       pull-requests: write  # Allow creating pull requests
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -735,7 +735,7 @@ jobs:
 
     - name: Checkout repository for frontend badge update
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -795,7 +795,7 @@ jobs:
     needs: [test-frontend]  # Only run after frontend tests pass
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -880,7 +880,7 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -1246,7 +1246,7 @@ jobs:
 
     - name: Checkout repository for UI badge update
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -1351,7 +1351,7 @@ jobs:
           - 5432:5432
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -1683,7 +1683,7 @@ jobs:
 
     - name: Checkout repository for performance badge update
       if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         # Explicitly check out main rather than the trigger ref --
@@ -1777,7 +1777,7 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
         fetch-depth: 0  # full history for accurate SCM blame / new-code detection
@@ -1866,7 +1866,7 @@ jobs:
         Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -2027,7 +2027,7 @@ jobs:
         Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -2112,7 +2112,7 @@ jobs:
         Add-MpPreference -ExclusionProcess "python.exe" -ErrorAction SilentlyContinue
         Write-Host "Defender real-time scanning disabled for this job (best-effort)."
 
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
@@ -2476,7 +2476,7 @@ jobs:
     timeout-minutes: 30
 
     steps:
-    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
       with:
         persist-credentials: false
 
