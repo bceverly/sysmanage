@@ -1,0 +1,16 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# What the BSD private Python carries beyond requirements-lock.txt, in the
+# lock's format (each file's SHA-256 from PyPI, then our SHA-512 of the same
+# bytes): installer/bsd-python/build-runtime.sh and installer/cross/build.sh
+# take it as a second requirements file and hold it to both digests.
+# psycopg's C driver (what "psycopg[c]" installs): its version must equal
+# psycopg's in requirements-lock.txt (tests/test_requirements_lock.py).
+# To move: change the version, take the sdist's sha256 from
+# https://pypi.org/pypi/<name>/<version>/json ("urls"), download it and add
+# `sha512sum` of the file.  Pinned 2026-12-21.
+psycopg-c==3.3.10 \
+    --hash=sha256:6591572660e5e7d34bfc8eacad1886414feed3d11ba6e5fb9a6278e1ffc4ee3c \
+    --hash=sha512:163155343ae10de47b87cc84b24b1f066c70e9c8dfce104f6522967129358d71896acfd012f007aaf9d390759a86a15eb3f6888fb823a1ad64f0aafb57272817

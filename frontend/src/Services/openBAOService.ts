@@ -17,6 +17,9 @@ export interface OpenBAOStatus {
   health: OpenBAOHealth | null;
   recent_logs: string[];
   sealed: boolean | null;
+  /** Automation secret values OpenBAO could not delete yet, retried by the
+   * server (this tenant); null when unknown. */
+  pending_secret_deletes?: number | null;
 }
 
 export interface OpenBAOConfig {
@@ -27,6 +30,21 @@ export interface OpenBAOConfig {
   verify_ssl: boolean;
   dev_mode: boolean;
   has_token: boolean;
+}
+
+/** Whether OpenBAO needs attention, for the app-wide banner (GET
+ * /openbao/health; users who may manage OpenBAO only).  ``problem`` is null
+ * when nothing is wrong or OpenBAO is not configured. */
+export type OpenBAOProblem = 'unreachable' | 'sealed' | 'pending_deletes';
+
+export interface OpenBAOHealthSummary {
+  configured: boolean;
+  problem: OpenBAOProblem | null;
+  reachable?: boolean;
+  sealed?: boolean | null;
+  pending_secret_deletes?: number | null;
+  /** Codes of the features that need OpenBAO on this server. */
+  affected?: string[];
 }
 
 export interface OpenBAOOperationResult {
@@ -40,6 +58,11 @@ export interface OpenBAOOperationResult {
 class OpenBAOService {
   async getStatus(): Promise<OpenBAOStatus> {
     const response = await axiosInstance.get('/api/v1/openbao/status');
+    return response.data;
+  }
+
+  async getHealth(): Promise<OpenBAOHealthSummary> {
+    const response = await axiosInstance.get('/api/v1/openbao/health');
     return response.data;
   }
 

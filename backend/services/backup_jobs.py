@@ -46,6 +46,9 @@ from sqlalchemy.orm import Session, object_session
 
 from backend.persistence import models
 from backend.services import backup_proxy as proxy
+from backend.services.backup_run_index import (  # noqa: F401  pylint: disable=unused-import
+    latest_run,  # re-exported: callers use jobs.latest_run
+)
 from backend.services import backup_server_paths as server_paths
 from backend.services import config_mgmt_dispatch
 from backend.services.agent_capability_service import get_capability_report
@@ -883,17 +886,6 @@ def pending(db: Session, policy_id: Any, action: str, host_id: Any = None) -> bo
     if host_id is not None:
         query = query.filter(models.BackupRun.host_id == host_id)
     return query.first() is not None
-
-
-def latest_run(
-    db: Session, policy_id: Any, action: str, statuses=None
-) -> Optional[models.BackupRun]:
-    query = db.query(models.BackupRun).filter(
-        models.BackupRun.policy_id == policy_id, models.BackupRun.action == action
-    )
-    if statuses:
-        query = query.filter(models.BackupRun.status.in_(statuses))
-    return query.order_by(models.BackupRun.queued_at.desc()).first()
 
 
 # Finished runs older than this are deleted by the scheduler -- except, for

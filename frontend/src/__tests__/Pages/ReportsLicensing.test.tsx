@@ -6,7 +6,6 @@
 // (ROADMAP 26.7): reporting is Professional, so a Professional user is not
 // offered a report that could only ever be empty.
 
-import React from 'react';
 import { describe, expect, test, vi, beforeEach, type Mock } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router';

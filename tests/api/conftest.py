@@ -137,6 +137,11 @@ def test_db():
         UserMfaEnrollment,
     )
     from tests.api._orm_mirror_c import (  # noqa: F401  pylint: disable=unused-import
+        AutomationExecution,
+        AutomationSchedule,
+        AutomationScript,
+        AutomationScriptVersion,
+        AutomationSecretDelete,
         AutoUpdateRun,
         AutoUpdateSettings,
         BackupDrillPolicy,

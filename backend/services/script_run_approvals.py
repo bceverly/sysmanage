@@ -95,6 +95,9 @@ _COLUMNS = (
     "approver",
     "decided_at",
     "rejection_reason",
+    # OpenBAO path of what sends a held run with a secret parameter
+    # (automation_secrets, 2026-12-21).
+    "secret_ref",
 )
 
 
@@ -184,6 +187,15 @@ def expire_due(now: Optional[datetime] = None) -> List[Dict[str, Any]]:
             else []
         )
         return [_record(row) for row in rows]
+
+
+def forget_secret(approval_id: str) -> None:
+    """The run's secret was deleted from OpenBAO: drop its path."""
+    with _session() as session:
+        session.query(ScriptRunApproval).filter(
+            ScriptRunApproval.id == str(approval_id)
+        ).update({"secret_ref": None}, synchronize_session=False)
+        session.commit()
 
 
 def _locked(session, approval_id: str):

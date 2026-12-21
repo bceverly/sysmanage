@@ -6,7 +6,6 @@
 // (2026-10-17: a Windows laptop searching for its router showed as network
 // gear).  The grid keeps those apart, labeled "Searches for".
 
-import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 

@@ -126,7 +126,7 @@ def test_hosts_of_the_same_os_may_report_different_catalogs(session):
     _add(session, HOST_B, CATALOG + [("nginx", "1.24")])
 
     names = {
-        row[0] for row in session.query(distinct(AvailablePackage.package_name)).all()
+        row[0] for row in session.query(AvailablePackage.package_name).distinct().all()
     }
     assert names == {"curl", "vim", "git", "nginx"}
 

@@ -38,6 +38,7 @@ import websockets
 import yaml
 from sqlalchemy import create_engine, text
 
+from backend.security.secret_digest import matches as token_matches
 from tests.load import payloads, stack
 
 VICTIM = "victim.sim.test"
@@ -96,7 +97,7 @@ async def _connect(base, ws_base, ip, hostname, outcome):
                 inbox.append(json.loads(raw))
         except websockets.ConnectionClosed:
             # The server closed the socket: the scenario reads what arrived.
-            return
+            inbox.append({"message_type": "_closed"})
 
     return ws, inbox, asyncio.create_task(reader())
 
@@ -238,19 +239,23 @@ async def run_impersonation(
             info["reregister_status"] = r.status
             info["reregister_fields"] = sorted(body) if isinstance(body, dict) else None
     # Compare with the token the database holds NOW: if re-registering
-    # rotated it, the attacker holds the only valid token.
+    # rotated it, the attacker holds the only valid token.  The column holds
+    # a digest since 28.5 (a clear value before), so compare the way the
+    # server does -- a plain != against a digest always looked "rotated",
+    # and a leaked token could never equal it (CI, 2026-12-21).
     current = await _current_token(engine, VICTIM)
-    info["token_rotated_by_reregister"] = current != victim.host_token
+    rotated = not token_matches(victim.host_token, current)
+    info["token_rotated_by_reregister"] = rotated
     leaked = (
         isinstance(body, dict)
         and bool(body.get("host_token"))
-        and body.get("host_token") == current
+        and token_matches(body.get("host_token"), current)
     )
     _finding(results, "E: HTTP re-register returns a valid token for the host", leaked,
              f"HTTP {info['reregister_status']}; token in response: "
-             f"{isinstance(body, dict) and 'host_token' in body}; rotated: {current != victim.host_token}")  # fmt: skip
+             f"{isinstance(body, dict) and 'host_token' in body}; rotated: {rotated}")  # fmt: skip
     _finding(results, "E2: HTTP re-register by hostname changes the host's token",
-             current != victim.host_token, "the real agent's token no longer works" if current != victim.host_token
+             rotated, "the real agent's token no longer works" if rotated
              else "token unchanged")  # fmt: skip
 
     # --- A + B: connection token and the SYSTEM_INFO handshake --------------
@@ -278,7 +283,7 @@ async def run_impersonation(
         disclosed = (
             bool(reply)
             and bool(reply.get("host_token"))
-            and reply.get("host_token") == current
+            and token_matches(reply.get("host_token"), current)
         )
         _finding(results, "B1: SYSTEM_INFO by hostname returns the host's token", disclosed,
                  f"reply type {reply and reply.get('message_type')}")  # fmt: skip

@@ -46,8 +46,11 @@ from dataclasses import dataclass
 from types import ModuleType
 from typing import Optional
 
+from backend.services import automation_records as _automation_records
+from backend.services import automation_secrets as _automation_secrets
 from backend.services import fleet_rate_hold as _fleet_hold
 from backend.services import host_facts as _host_facts
+from backend.services import openbao_health as _openbao_health
 from backend.services import script_run_approvals as _script_approvals
 
 # Bump on a REMOVAL or a shape change, never on an addition.
@@ -94,6 +97,23 @@ class ProPlusServices:
     # keeps them in memory (optional: getattr with a default).
     script_approvals: Optional[ModuleType] = None
 
+    # ROADMAP 28.5 (Bryan, 2026-12-21).  The automation engine's scripts,
+    # their versions, runs and schedules in the database (every worker sees
+    # the same state; the schedule loop on the leader sees every schedule),
+    # and where a secret parameter's value is kept instead: OpenBAO, never
+    # the database in clear.  An engine built before these members existed
+    # keeps everything in memory (optional: getattr with a default).
+    automation_records: Optional[ModuleType] = None
+    automation_secrets: Optional[ModuleType] = None
+
+    # ROADMAP 28.5 (Bryan, 2026-12-21).  Whether OpenBAO, the secret store,
+    # is usable: ``secret_store.status()`` -> {"configured", "reachable",
+    # "sealed"}, probed at most twice a minute for the whole server.  The
+    # alerting engine's "secret store unavailable" condition reads it.  An
+    # engine built before this member existed simply has no such condition
+    # (optional: getattr with a default).
+    secret_store: Optional[ModuleType] = None
+
 
 def build_services() -> ProPlusServices:
     """The bundle handed to every engine that accepts one."""
@@ -102,4 +122,7 @@ def build_services() -> ProPlusServices:
         host_facts=_host_facts,
         fleet_hold=_fleet_hold,
         script_approvals=_script_approvals,
+        automation_records=_automation_records,
+        automation_secrets=_automation_secrets,
+        secret_store=_openbao_health,
     )

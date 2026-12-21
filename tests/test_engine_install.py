@@ -101,7 +101,14 @@ class TestCli:
     def test_missing_directory_is_a_usage_error(self, tmp_path):
         assert engine_install._main([str(tmp_path / "nope")]) == 2
 
-    def test_refusal_exits_one(self, tmp_path, capsys):
+    def test_refusal_exits_one(self, tmp_path, capsys, monkeypatch):
+        # pylint: disable-next=import-outside-toplevel
+        from backend.licensing.module_loader import module_loader
+
+        # Never the machine's real /var/lib/sysmanage (CI cannot write it;
+        # a dev box must not be changed by a test).
+        mods = str(tmp_path / "modules")
+        monkeypatch.setattr(module_loader, "_get_modules_path", lambda: mods)
         (tmp_path / "empty").mkdir()
         assert engine_install._main(["--no-register", str(tmp_path / "empty")]) == 1
         assert "REFUSED" in capsys.readouterr().err

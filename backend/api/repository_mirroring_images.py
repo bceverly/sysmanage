@@ -77,7 +77,7 @@ def track_image(
         db.query(models.MirrorImageContent)
         .filter(
             models.MirrorImageContent.repository_id == row.id,
-            models.MirrorImageContent.registry == request.registry,
+            models.MirrorImageContent.image_registry == request.registry,
             models.MirrorImageContent.repository == request.repository,
             models.MirrorImageContent.tag == request.tag,
         )
@@ -91,7 +91,7 @@ def track_image(
         return existing.to_dict()
     image = models.MirrorImageContent(
         repository_id=row.id,
-        registry=request.registry,
+        image_registry=request.registry,
         repository=request.repository,
         tag=request.tag,
         capture_status="TRACKED",
@@ -147,7 +147,7 @@ def capture_images(mirror_id: str, db: Session = Depends(get_tenant_db)):
         )
 
     images: List[dict] = [
-        {"registry": t.registry, "repository": t.repository, "tag": t.tag}
+        {"registry": t.image_registry, "repository": t.repository, "tag": t.tag}
         for t in tracked
     ]
     try:

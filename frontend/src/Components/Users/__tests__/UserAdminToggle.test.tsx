@@ -24,7 +24,7 @@ describe('UserAdminToggle', () => {
 
     test('is read-only for someone who is not an administrator', () => {
         render(<UserAdminToggle userId="u1" isAdmin={false} canManage={false} onChanged={vi.fn()} />);
-        expect(screen.getByRole('checkbox', { name: 'Administrator' })).toBeDisabled();
+        expect(screen.getByRole('switch', { name: 'Administrator' })).toBeDisabled();
         expect(screen.getByText('Only an administrator can change this.')).toBeInTheDocument();
     });
 
@@ -32,7 +32,7 @@ describe('UserAdminToggle', () => {
         setAdmin.mockResolvedValue({ id: 'u1', is_admin: true });
         const onChanged = vi.fn();
         render(<UserAdminToggle userId="u1" isAdmin={false} canManage onChanged={onChanged} />);
-        const toggle = screen.getByRole('checkbox', { name: 'Administrator' });
+        const toggle = screen.getByRole('switch', { name: 'Administrator' });
         expect(toggle).toBeEnabled();
         await act(async () => { fireEvent.click(toggle); });
         expect(setAdmin).toHaveBeenCalledWith('u1', true);
@@ -45,7 +45,7 @@ describe('UserAdminToggle', () => {
         });
         const onChanged = vi.fn();
         render(<UserAdminToggle userId="u1" isAdmin canManage onChanged={onChanged} />);
-        await act(async () => { fireEvent.click(screen.getByRole('checkbox', { name: 'Administrator' })); });
+        await act(async () => { fireEvent.click(screen.getByRole('switch', { name: 'Administrator' })); });
         expect(setAdmin).toHaveBeenCalledWith('u1', false);
         expect(onChanged).not.toHaveBeenCalled();
         expect(screen.getByText('This is the last active administrator.')).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('UserAdminToggle', () => {
     test('a failure without a reason gets a generic message', async () => {
         setAdmin.mockRejectedValue(new Error('network'));
         render(<UserAdminToggle userId="u1" isAdmin={false} canManage onChanged={vi.fn()} />);
-        await act(async () => { fireEvent.click(screen.getByRole('checkbox', { name: 'Administrator' })); });
+        await act(async () => { fireEvent.click(screen.getByRole('switch', { name: 'Administrator' })); });
         expect(screen.getByText('Administrator rights could not be changed.')).toBeInTheDocument();
     });
 });

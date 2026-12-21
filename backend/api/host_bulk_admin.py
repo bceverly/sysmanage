@@ -12,15 +12,21 @@ the per-host route's role, keeps only the active tenant's hosts (any other id
 is skipped as "Host not found") and runs each host through the per-host
 route's own code.
 
-Approve and delete are held above the tenant's threshold: approving pending
-registrations admits machines to the fleet (each gets a client certificate,
-the default repositories and package managers are queued to it), and
-deleting hosts cannot be undone.  Refresh is not held: the five commands it
-sends (OS version, hardware, update check, system info, virtualization
-support) only make the agent report what it already has -- the agent itself
-classes them as reads -- and the whole-fleet "refresh inventory" broadcast is
-not held either.  Approving a held request performs the stored host list as
-the approver; a host approved, rejected or deleted since is skipped.
+Delete is held above the tenant's threshold: deleting hosts cannot be undone.
+Approve is never held and never counted, as approving one host is not
+(Bryan, 2026-12-21): a newly approved host is sent only what it is set up to
+get (its approval notice, default repositories, package managers and
+mirrors), the system's doing, not the approver's.  It was held as kind
+``host_approve`` from 2026-12-18; a request of that kind still pending in a
+database can still be approved (it approves the hosts it names that are
+still pending), rejected or withdrawn, and expires as any other.
+
+Refresh is not held: the five commands it sends (OS version, hardware,
+update check, system info, virtualization support) only make the agent
+report what it already has -- the agent itself classes them as reads -- and
+the whole-fleet "refresh inventory" broadcast is not held either.  Approving
+a held request performs the stored host list as the approver; a host
+approved, rejected or deleted since is skipped.
 """
 
 from typing import Any, Callable, Dict, Optional
@@ -40,7 +46,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
-from backend.services import fleet_four_eyes, host_removal
+from backend.services import fleet_four_eyes, fleet_rate_hold, host_removal
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
 from backend.websocket.queue_operations import QueueOperations
@@ -48,7 +54,9 @@ from backend.websocket.queue_operations import QueueOperations
 router = APIRouter(dependencies=[Depends(JWTBearer())])
 queue_ops = QueueOperations()
 
-# Request kinds (at most 16 characters: the column's width).
+# Request kinds (at most 16 characters: the column's width).  HOST_APPROVE is
+# no longer held; the kind stays registered only so a request of it made
+# before 2026-12-21 and still pending can be decided.
 HOST_APPROVE = "host_approve"
 HOST_DELETE = "host_delete"
 
@@ -86,16 +94,29 @@ def approve_hosts(
     current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
     """Approve the checked pending registrations; a host no longer pending
-    is skipped with the per-host route's reason."""
+    is skipped with the per-host route's reason.  Never held or counted by
+    four-eyes (see the module docstring)."""
     _require(current_user, SecurityRoles.APPROVE_HOST_REGISTRATION)
+    return _approve_pending_hosts(db, current_user, body)
 
-    def send(host: models.Host) -> Optional[str]:
-        if host.approval_status != "pending":
-            return _("Host is not in pending status")
-        approve_pending(db, host, current_user)
-        return None
 
-    return _run(db, current_user, body, kind=HOST_APPROVE, send=send)
+def _approve_pending_hosts(db: Session, current_user, body: BulkHostsBody):
+    """Approve each still-pending host of ``body`` as ``current_user``, as
+    the system: what approving sends a host is neither counted against the
+    approver nor held (``fleet_rate_hold.as_system``, as ``approve_host``)."""
+    hosts, skipped = _tenant_hosts(db, body.host_ids)
+    sent = 0
+    with fleet_rate_hold.as_system():
+        for host in hosts:
+            if host.approval_status != "pending":
+                skipped.append(
+                    _skip(str(host.id), host.fqdn, _("Host is not in pending status"))
+                )
+                continue
+            approve_pending(db, host, current_user)
+            sent += 1
+        db.commit()
+    return {"requested": len(body.host_ids), "sent": sent, "skipped": skipped}
 
 
 @router.post("/hosts/delete")
@@ -144,21 +165,30 @@ def refresh_hosts(
     return {"requested": len(body.host_ids), "sent": sent, "skipped": skipped}
 
 
+def _approve_held(db: Session, current_user, request: Dict[str, Any]):
+    """A ``host_approve`` request held before 2026-12-21 and approved now:
+    the hosts it names that are still pending are approved, never held."""
+    return _approve_pending_hosts(db, current_user, BulkHostsBody(**request))
+
+
 def _register_kinds() -> None:
-    """Approve and delete as four-eyes kinds: approving the request runs
-    the same route with the stored host list, as the approver."""
-    for kind, role, route in (
-        (HOST_APPROVE, SecurityRoles.APPROVE_HOST_REGISTRATION, approve_hosts),
-        (HOST_DELETE, SecurityRoles.DELETE_HOST, delete_hosts),
-    ):
-        fleet_four_eyes.register(
-            kind,
-            role=role,
-            denied=_DENIED[role],
-            perform=lambda db, user, request, route=route: route(
-                BulkHostsBody(**request), db, user
-            ),
-        )
+    """Delete as a four-eyes kind: approving the request runs the same
+    route with the stored host list, as the approver.  ``host_approve`` is
+    registered only so a request of it still pending can be decided."""
+    fleet_four_eyes.register(
+        HOST_APPROVE,
+        role=SecurityRoles.APPROVE_HOST_REGISTRATION,
+        denied=_DENIED[SecurityRoles.APPROVE_HOST_REGISTRATION],
+        perform=_approve_held,
+    )
+    fleet_four_eyes.register(
+        HOST_DELETE,
+        role=SecurityRoles.DELETE_HOST,
+        denied=_DENIED[SecurityRoles.DELETE_HOST],
+        perform=lambda db, user, request: delete_hosts(
+            BulkHostsBody(**request), db, user
+        ),
+    )
 
 
 _register_kinds()

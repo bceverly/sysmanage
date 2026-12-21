@@ -41,6 +41,12 @@ interface PluginContextValue {
     pluginsLoaded: boolean;
 }
 
+// Retry plugin discovery while the server restarts: 2 s, 4 s, ... up to
+// 30 s apart, for about ten minutes.
+const PLUGIN_RETRY_BASE_MS = 2000;
+const PLUGIN_RETRY_MAX_MS = 30000;
+const PLUGIN_LOAD_MAX_TRIES = 25;
+
 const PluginContext = createContext<PluginContextValue>({
     navItems: [],
     routes: [],
@@ -69,13 +75,17 @@ export const PluginProvider: React.FC<PluginProviderProps> = ({ children }) => {
         return unsubscribe;
     }, []);
 
-    // Load plugin bundles from backend
-    const loadPlugins = useCallback(async () => {
+    // Load plugin bundles from backend.  A failed discovery or bundle
+    // download (the server restarting: nginx answers 502, or the network
+    // drops) is retried with backoff instead of leaving the page without
+    // its Pro+ screens until a full reload.  Bundles already run are never
+    // run twice: each registers its plugin as it executes.
+    const loadPlugins = useCallback(async (executed: Set<string>): Promise<boolean> => {
+        let retry = false;
         try {
             const token = localStorage.getItem('bearer_token');
             if (!token) {
-                setPluginsLoaded(true);
-                return;
+                return false;
             }
 
             // Same-origin: the dev server / vite-preview proxy forwards /api to
@@ -90,12 +100,12 @@ export const PluginProvider: React.FC<PluginProviderProps> = ({ children }) => {
             });
 
             if (!response.ok) {
-                setPluginsLoaded(true);
-                return;
+                // 5xx: the server is (re)starting; 4xx: nothing to retry.
+                return response.status >= 500;
             }
 
             const data = await response.json();
-            const bundles: string[] = data.bundles || [];
+            const bundles: string[] = (data.bundles || []).filter((url: string) => !executed.has(url));
 
             // Download every bundle at once, then run them in the server's
             // order: plugins register as they execute, so order matters, but
@@ -105,29 +115,51 @@ export const PluginProvider: React.FC<PluginProviderProps> = ({ children }) => {
                     const scriptResponse = await fetch(`${baseURL}${bundleUrl}`, {
                         headers: { ...languageHeaders(), 'Authorization': `Bearer ${token}` },
                     });
-                    return scriptResponse.ok ? await scriptResponse.text() : null;
+                    if (!scriptResponse.ok) {
+                        retry = retry || scriptResponse.status >= 500;
+                        return null;
+                    }
+                    return await scriptResponse.text();
                 } catch (err) {
                     console.warn('Failed to load plugin bundle:', bundleUrl, err);
+                    retry = true;
                     return null;
                 }
             }));
-            for (const scriptText of scripts) {
-                if (scriptText === null) continue;
+            scripts.forEach((scriptText, index) => {
+                if (scriptText === null) return;
                 // Execute the IIFE script which will call registerPlugin
                 const scriptEl = document.createElement('script');
                 scriptEl.textContent = scriptText;
                 document.head.appendChild(scriptEl);
                 scriptEl.remove();
-            }
+                executed.add(bundles[index]);
+            });
         } catch (err) {
             console.warn('Failed to discover plugins:', err);
+            retry = true;
         } finally {
             setPluginsLoaded(true);
         }
+        return retry;
     }, []);
 
     useEffect(() => {
-        void loadPlugins();
+        const executed = new Set<string>();
+        let cancelled = false;
+        let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
+        const attempt = async (tries: number) => {
+            const again = await loadPlugins(executed);
+            if (again && !cancelled && tries + 1 < PLUGIN_LOAD_MAX_TRIES) {
+                const delay = Math.min(PLUGIN_RETRY_BASE_MS * 2 ** tries, PLUGIN_RETRY_MAX_MS);
+                timer = globalThis.setTimeout(() => { void attempt(tries + 1); }, delay);
+            }
+        };
+        void attempt(0);
+        return () => {
+            cancelled = true;
+            if (timer) globalThis.clearTimeout(timer);
+        };
     }, [loadPlugins]);
 
     // Rebuild context value when plugins change (revision triggers re-computation)

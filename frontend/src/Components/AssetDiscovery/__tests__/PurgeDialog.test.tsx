@@ -5,7 +5,6 @@
 // Purge old devices / sweeps (2026-12-13): days from the retention window
 // down to 0, which purges them all.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 

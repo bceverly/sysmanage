@@ -165,4 +165,5 @@ def test_only_apple_silicon_macs_and_known_hosts(setup):
     assert _put(env, host=env.linux).status_code == 409
     assert _put(env, host=str(uuid.uuid4())).status_code == 404
     assert _put(env, host="not-a-uuid").status_code == 404
-    assert env.client.delete(f"{BASE}/{env.mac}/volume-owner").status_code == 404
+    removed = env.client.delete(f"{BASE}/{env.mac}/volume-owner")
+    assert removed.status_code == 404

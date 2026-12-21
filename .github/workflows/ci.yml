@@ -2039,7 +2039,8 @@ jobs:
         cache-dependency-path: frontend/package-lock.json
 
     - name: Install frontend dependencies
-      run: npm install
+      # npm ci: exactly package-lock.json, never a fresh resolve.
+      run: npm ci --legacy-peer-deps
       working-directory: frontend
 
     - name: Run frontend tests (macOS - without coverage)
@@ -2156,7 +2157,7 @@ jobs:
     - name: Install frontend dependencies and Playwright browsers
       run: |
         cd frontend
-        npm install --legacy-peer-deps
+        npm ci --legacy-peer-deps
         # Only the chromium project is enabled in playwright.config.ts
         # (firefox/webkit are commented out), so install chromium only -- skips
         # a multi-hundred-MB firefox/webkit download + unzip on every run.
@@ -2339,7 +2340,7 @@ jobs:
         # Install frontend dependencies if needed
         if [ ! -d "frontend/node_modules" ]; then
           echo "Installing frontend dependencies..."
-          cd frontend && npm install && cd ..
+          cd frontend && npm ci --legacy-peer-deps && cd ..
         fi
 
         # Start frontend web UI server.

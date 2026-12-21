@@ -60,6 +60,7 @@ from .provisioning import *
 from .query_pack import *
 from .file_watch import *
 from .fleet_four_eyes import *
+from .automation_records import *
 from .report_branding import *
 from .repository_mirroring import *
 from .script_run_approval import *
@@ -78,6 +79,12 @@ __all__ = [
     "FleetScheduleApproval",
     # Script-run approvals of the automation engine (28.5)
     "ScriptRunApproval",
+    # The automation engine's scripts, runs and schedules (28.5, 2026-12-21)
+    "AutomationScript",
+    "AutomationScriptVersion",
+    "AutomationExecution",
+    "AutomationSchedule",
+    "AutomationSecretDelete",
     # Core models
     "BearerToken",
     "Host",

@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from backend.api.error_constants import SCHTASKS_PATH, error_openbao_not_running
 from backend.api.role_required import role_required
-from backend.auth.auth_bearer import JWTBearer
+from backend.auth.auth_bearer import JWTBearer, require_authenticated_user
 from backend.config import config
 from backend.i18n import _
 from backend.security.roles import SecurityRoles
@@ -734,9 +734,47 @@ def unseal_openbao() -> Dict[str, Any]:
 @router.get("/openbao/status", dependencies=[Depends(JWTBearer())])
 def get_status():
     """
-    Get the current status of the OpenBAO server.
+    Get the current status of the OpenBAO server, and how many automation
+    secret values wait to be deleted from it in this tenant (ROADMAP 28.5:
+    deletes OpenBAO refused, retried in the background).
     """
-    return get_openbao_status()
+    # pylint: disable=import-outside-toplevel
+    from backend.services import automation_secret_deletes  # noqa: PLC0415
+
+    status = get_openbao_status()
+    status["pending_secret_deletes"] = automation_secret_deletes.pending_count()
+    return status
+
+
+def _vault_manager(current_user=Depends(require_authenticated_user)) -> None:
+    """403 unless the user may manage OpenBAO (Start Vault or Stop Vault)."""
+    if not current_user.has_any_role(
+        [SecurityRoles.START_VAULT, SecurityRoles.STOP_VAULT]
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: %s role required")
+            % SecurityRoles.START_VAULT.value,
+        )
+
+
+@router.get(
+    "/openbao/health",
+    dependencies=[Depends(JWTBearer()), Depends(_vault_manager)],
+)
+def get_health():
+    """
+    Whether OpenBAO needs attention, for the app-wide banner (ROADMAP 28.5,
+    2026-12-21): configured, reachable, sealed, the active tenant's secret
+    deletes waiting for it, which problem to show and which features need
+    it.  Cheap: the probe and the count are cached server-side
+    (``backend/services/openbao_health``).  Only users who may manage
+    OpenBAO (Start Vault or Stop Vault) get an answer.
+    """
+    # pylint: disable=import-outside-toplevel
+    from backend.services import openbao_health  # noqa: PLC0415
+
+    return openbao_health.summary()
 
 
 @router.post(

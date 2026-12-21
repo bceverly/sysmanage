@@ -27,6 +27,7 @@ from backend.persistence import models
 from backend.services import backup_equip
 from backend.services import backup_key_kinds
 from backend.services import backup_reach
+from backend.services import backup_run_index
 from backend.services import backup_server
 from backend.services import backup_server_paths as server_paths
 from backend.services import backup_tag_policies
@@ -551,9 +552,10 @@ def overview(db: Session) -> Dict[str, Any]:
         .all()
     )
     server_id = backup_server.server_host_id(db)
-    rows: List[Dict[str, Any]] = [
-        host_status(db, host, server_id=server_id) for host in hosts
-    ]
+    with backup_run_index.run_index(db):  # one query for every latest_run
+        rows: List[Dict[str, Any]] = [
+            host_status(db, host, server_id=server_id) for host in hosts
+        ]
     counts: Dict[str, int] = {}
     for row in rows:
         counts[row["status"]] = counts.get(row["status"], 0) + 1

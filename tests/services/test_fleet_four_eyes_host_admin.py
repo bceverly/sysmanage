@@ -4,8 +4,9 @@
 
 """Four-eyes for fleet-wide power (ROADMAP 28.5): the hosts grid's approve,
 delete and refresh are ONE request each (backend/api/host_bulk_admin.py).
-Approve and delete wait for a second approver above the threshold; refresh
-(the agent reports what it has) is never held."""
+Delete waits for a second approver above the threshold; approve (Bryan,
+2026-12-21, as approving one host) and refresh (the agent reports what it
+has) are never held."""
 
 # pylint: disable=redefined-outer-name,unused-argument
 
@@ -20,7 +21,7 @@ from backend.api.host_bulk_operations import BulkHostsBody
 from backend.persistence import models
 from backend.security.roles import SecurityRoles
 from backend.services import backup_four_eyes as four_eyes
-from backend.services import fleet_four_eyes
+from backend.services import fleet_four_eyes, fleet_rate_hold
 from tests.services.test_fleet_four_eyes import (  # noqa: F401  pylint: disable=unused-import
     _hosts,
     _person,
@@ -86,31 +87,90 @@ def queued():
         yield calls
 
 
-def test_approving_many_pending_hosts_waits_then_runs_as_the_approver(
+def test_approving_many_pending_hosts_is_never_held(
     session, ops_engine, setting, approved
 ):
-    ids = [str(h.id) for h in _pending(session, 4)]
-    held = admin.approve_hosts(_body(ids), session, ALICE)
-    assert held["status"] == four_eyes.AWAITING
-    assert held["kind"] == admin.HOST_APPROVE and approved == []
-    out = eyes_api.approve_restore(held["request_id"], session, BOB)
-    assert out["result"]["sent"] == 4
-    assert sorted(approved) == sorted((i, BOB.userid) for i in ids)
+    ids = [str(h.id) for h in _pending(session, 40)]
+    out = admin.approve_hosts(_body(ids), session, ALICE)
+    assert out == {"requested": 40, "sent": 40, "skipped": []}
+    assert sorted(approved) == sorted((i, ALICE.userid) for i in ids)
+    assert session.query(models.BackupRestoreRequest).count() == 0
 
 
-def test_a_host_decided_since_is_skipped_when_approved(
+def test_approving_many_runs_as_the_system_for_the_rate_hold(session, setting):
+    """What approving sends a host is neither counted against the approver
+    nor held: no request context while the per-host approval runs."""
+    contexts = []
+
+    def fake(db, host, user):
+        contexts.append(fleet_rate_hold.current())
+        host.approval_status = "approved"
+
+    ctx = fleet_rate_hold.RequestContext(
+        method="POST", path="/x", query="", body=b"{}", authorization="Bearer t"
+    )
+    token = fleet_rate_hold.bind(ctx)
+    try:
+        ids = [str(h.id) for h in _pending(session, 3)]
+        with patch.object(admin, "approve_pending", side_effect=fake):
+            admin.approve_hosts(_body(ids), session, ALICE)
+        assert fleet_rate_hold.current() is ctx
+    finally:
+        fleet_rate_hold.unbind(token)
+    assert contexts == [None, None, None]
+
+
+def _legacy_request(session, hosts, requester=ALICE):
+    """A ``host_approve`` request held before 2026-12-21, still pending."""
+    ids = [str(h.id) for h in hosts]
+    row = four_eyes.store_request(
+        session,
+        requester,
+        None,
+        kind=admin.HOST_APPROVE,
+        payload={"name": None, "hosts": len(ids), "request": {"host_ids": ids}},
+    )
+    session.commit()
+    return str(row.id)
+
+
+def test_a_pending_host_approve_request_from_before_can_still_be_approved(
     session, ops_engine, setting, approved
 ):
     hosts = _pending(session, 4)
-    held = admin.approve_hosts(_body([str(h.id) for h in hosts]), session, ALICE)
+    request_id = _legacy_request(session, hosts)
     hosts[0].approval_status = "rejected"
     session.delete(hosts[1])
     session.commit()
-    result = eyes_api.approve_restore(held["request_id"], session, BOB)["result"]
+    result = eyes_api.approve_restore(request_id, session, BOB)["result"]
     assert result["sent"] == 2
+    assert sorted(approved) == sorted((str(h.id), BOB.userid) for h in hosts[2:])
     reasons = {s["host_id"]: s["reason"] for s in result["skipped"]}
     assert reasons[str(hosts[0].id)] == "Host is not in pending status"
     assert reasons[str(hosts[1].id)] == "Host not found"
+    row = session.get(models.BackupRestoreRequest, uuid.UUID(request_id))
+    assert row.status == "approved"
+
+
+def test_a_pending_host_approve_request_lists_rejects_and_withdraws(
+    session, ops_engine, setting, approved
+):
+    hosts = _pending(session, 3)
+    first = _legacy_request(session, hosts)
+    listed = eyes_api.get_four_eyes(session, BOB)["requests"]
+    assert [(r["kind"], r["can_approve"]) for r in listed] == [
+        (admin.HOST_APPROVE, True)
+    ]
+    assert eyes_api.reject_restore(first, eyes_api.RejectBody(), session, BOB) == {
+        "status": "rejected"
+    }
+    second = _legacy_request(session, hosts)
+    eyes_api.withdraw_restore(second, session, ALICE)
+    assert approved == []
+    assert {r.status for r in session.query(models.BackupRestoreRequest).all()} == {
+        "rejected",
+        "withdrawn",
+    }
 
 
 def test_approving_a_few_goes_ahead_and_skips_hosts_not_pending(
@@ -182,6 +242,8 @@ def test_refresh_is_never_held_and_sends_the_five_reads(
 
 
 def test_the_kinds_are_registered_with_the_per_host_roles():
+    """Delete is held; host_approve is registered only so a request of it
+    still pending can be decided."""
     for kind, role in (
         (admin.HOST_APPROVE, SecurityRoles.APPROVE_HOST_REGISTRATION),
         (admin.HOST_DELETE, SecurityRoles.DELETE_HOST),

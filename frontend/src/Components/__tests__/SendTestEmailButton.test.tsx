@@ -8,7 +8,6 @@
  * sysmanage.yaml -- so email could not be tested from the UI at all.
  */
 
-import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

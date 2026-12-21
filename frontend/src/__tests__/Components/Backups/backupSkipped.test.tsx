@@ -6,7 +6,6 @@
 // protected paths -- is counted on the hosts table, quietly: the capture is
 // complete.  Files it could not read stay the warning they were.
 
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import { vi, describe, test, expect } from "vitest";
 

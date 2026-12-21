@@ -6,7 +6,8 @@
 decision 2026-12-18 -- "approve the schedule").
 
 A schedule that fires on its own -- a configuration job template with a
-schedule, an upgrade profile that applies updates by itself -- is approved
+schedule, an upgrade profile that applies updates by itself, a configuration
+profile assignment with a schedule (Bryan, 2026-12-21) -- is approved
 once, when its targets resolve to more hosts than the tenant's threshold.
 After that its runs go ahead unheld.  What was approved is a fingerprint of
 the targets, the content and the schedule; a change to any of them needs a
@@ -35,6 +36,10 @@ logger = logging.getLogger(__name__)
 
 JOB_TEMPLATE = "sched_cfg_job"
 UPGRADE_PROFILE = "sched_upd_prof"
+# A configuration profile assigned to a host, a tag or a site on a schedule
+# (Bryan, 2026-12-21: hold the schedule when it is made or changed, not each
+# run).
+ASSIGNMENT = "sched_cfg_assign"
 # Requested by the scheduler itself (the targets grew past the threshold
 # after the schedule was saved, or the threshold was lowered).
 SCHEDULER = "scheduler"
@@ -112,18 +117,59 @@ def _profile_hosts(db, profile) -> int:
     return len(auto_update_runner.profile_hosts(db, profile))
 
 
+def _assignment_parts(db, assignment) -> Optional[Dict[str, Any]]:
+    profile = db.get(models.ConfigProfile, assignment.profile_id)
+    if profile is None:
+        return None
+    return {
+        "profile_id": str(profile.id),
+        "profile_version": profile.version,
+        "profile_content": hashlib.sha256(
+            (profile.content or "").encode("utf-8")
+        ).hexdigest(),
+        "host_id": str(assignment.host_id or ""),
+        "tag_id": str(assignment.tag_id or ""),
+        "site_id": str(assignment.site_id or ""),
+        "check_mode": bool(assignment.check_mode),
+        "schedule": assignment.schedule,
+    }
+
+
+def _assignment_hosts(db, assignment) -> int:
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import config_mgmt_assignment_tick as tick  # noqa: PLC0415
+
+    return len(tick.hosts_for(db, assignment))
+
+
+def _assignment_name(db, assignment) -> str:
+    profile = db.get(models.ConfigProfile, assignment.profile_id)
+    return getattr(profile, "name", None) or str(assignment.profile_id)
+
+
 _LOADERS: Dict[str, Callable] = {
     JOB_TEMPLATE: lambda db, oid: db.get(models.ConfigJobTemplate, _uuid(oid)),
     UPGRADE_PROFILE: lambda db, oid: db.get(models.UpgradeProfile, _uuid(oid)),
+    ASSIGNMENT: lambda db, oid: db.get(models.ConfigProfileAssignment, _uuid(oid)),
 }
 _PARTS: Dict[str, Callable] = {
     JOB_TEMPLATE: _template_parts,
     UPGRADE_PROFILE: _profile_parts,
+    ASSIGNMENT: _assignment_parts,
 }
 _HOSTS: Dict[str, Callable] = {
     JOB_TEMPLATE: _template_hosts,
     UPGRADE_PROFILE: _profile_hosts,
+    ASSIGNMENT: _assignment_hosts,
 }
+
+
+def _name(db, kind: str, row) -> str:
+    """What the approvals list calls the schedule (an assignment has no name
+    of its own: its profile's)."""
+    if kind == ASSIGNMENT:
+        return _assignment_name(db, row)
+    return row.name
 
 
 def _uuid(value):
@@ -208,7 +254,7 @@ def _ask(db, kind: str, row, user, print_: str, hosts: int):
     if existing is not None:
         return existing
     payload = {
-        "name": row.name,
+        "name": _name(db, kind, row),
         "hosts": hosts,
         "request": {"object_id": str(row.id), "fingerprint": print_},
     }
@@ -242,7 +288,12 @@ def may_run(db, kind: str, row) -> bool:
     if needed is None:
         return True
     print_, hosts = needed
-    requester = getattr(row, "updated_by", None) or SCHEDULER
+    # Whoever last changed it, else whoever made it: they may not approve it.
+    requester = (
+        getattr(row, "updated_by", None)
+        or getattr(row, "created_by", None)
+        or SCHEDULER
+    )
     _ask(db, kind, row, SimpleNamespace(id=None, userid=requester), print_, hosts)
     logger.info(
         "Schedule %s %s waits for a second approver; this run is skipped",
@@ -252,8 +303,25 @@ def may_run(db, kind: str, row) -> bool:
     return False
 
 
+def on_profile_changed(db, profile, current_user) -> Optional[Dict[str, Any]]:
+    """A profile's content changed (and was committed): every schedule that
+    runs it -- assignments and job templates -- asks again now, with the
+    person who changed it as the requester, so they cannot approve their own
+    change.  The first answer to add to the response, else None."""
+    first = None
+    for kind, model in (
+        (ASSIGNMENT, models.ConfigProfileAssignment),
+        (JOB_TEMPLATE, models.ConfigJobTemplate),
+    ):
+        rows = db.query(model).filter(model.profile_id == profile.id).all()
+        for row in rows:
+            answer = on_saved(db, kind, row, current_user)
+            first = first or answer
+    return first
+
+
 def _runs_by_itself(kind: str, row) -> bool:
-    if kind == JOB_TEMPLATE:
+    if kind in (JOB_TEMPLATE, ASSIGNMENT):
         return bool(row.enabled) and bool(row.schedule)
     return bool(row.enabled) and bool(row.auto_apply)
 
@@ -287,7 +355,7 @@ def _performer(kind: str):
         stored.approved_by = current_user.userid
         stored.approved_at = four_eyes.jobs.now()
         db.commit()
-        return {"object_id": str(row.id), "name": row.name}
+        return {"object_id": str(row.id), "name": _name(db, kind, row)}
 
     return perform
 
@@ -297,6 +365,12 @@ fleet_four_eyes.register(
     role=SecurityRoles.RUN_SCRIPT,
     denied=lambda: _("Permission denied: RUN_SCRIPT role required"),
     perform=_performer(JOB_TEMPLATE),
+)
+fleet_four_eyes.register(
+    ASSIGNMENT,
+    role=SecurityRoles.RUN_SCRIPT,
+    denied=lambda: _("Permission denied: RUN_SCRIPT role required"),
+    perform=_performer(ASSIGNMENT),
 )
 fleet_four_eyes.register(
     UPGRADE_PROFILE,

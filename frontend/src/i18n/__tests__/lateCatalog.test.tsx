@@ -17,7 +17,6 @@
  * behavior anyone cares about.
  */
 
-import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createInstance } from 'i18next';

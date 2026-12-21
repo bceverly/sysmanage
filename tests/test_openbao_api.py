@@ -283,6 +283,20 @@ class TestRouterEndpoints:
         assert resp.status_code == 200
         assert resp.json()["status"] == "stopped"
 
+    def test_get_status_counts_pending_secret_deletes(self, client, auth_headers):
+        """ROADMAP 28.5: automation secret deletes OpenBAO refused, still to
+        retry, are counted on the status the OpenBAO card shows."""
+        with patch(
+            "backend.api.openbao.get_openbao_status",
+            return_value={"running": True, "status": "running"},
+        ), patch(
+            "backend.services.automation_secret_deletes.pending_count",
+            return_value=3,
+        ):
+            resp = client.get("/api/v1/openbao/status", headers=auth_headers)
+        assert resp.status_code == 200
+        assert resp.json()["pending_secret_deletes"] == 3
+
     def test_get_config_returns_safe_subset(self, client, auth_headers):
         with patch(
             "backend.api.openbao.config.get_vault_config",

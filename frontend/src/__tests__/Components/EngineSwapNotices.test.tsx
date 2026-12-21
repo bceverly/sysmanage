@@ -8,7 +8,6 @@
  * swapped, and why an update was not applied when a swap was refused.
  */
 
-import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

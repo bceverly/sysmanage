@@ -47,6 +47,7 @@ from typing import Any, Dict, List
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import iter_host_databases
+from backend.persistence.tenant_context import tenant_scope
 from backend.services import config_mgmt_dispatch as dispatch
 from backend.services import config_mgmt_job_runner as job_runner
 from backend.startup.tick_runner import run_periodic
@@ -100,7 +101,7 @@ def _is_due(automation, assignment, now: datetime) -> bool:
     return nxt is not None and _naive_utc(nxt) <= now
 
 
-def _hosts_for(db_session, assignment) -> List[Any]:
+def hosts_for(db_session, assignment) -> List[Any]:
     """The active hosts this assignment targets.
 
     Inactive hosts are excluded: queuing for one buries the work in a queue
@@ -121,6 +122,10 @@ def _hosts_for(db_session, assignment) -> List[Any]:
     # No target at all. The engine refuses to create one, so this is a row
     # that predates that rule or was written directly.
     return []
+
+
+# The old private name, kept for callers and tests that use it.
+_hosts_for = hosts_for
 
 
 def _dispatch_one(db_session, host, parameters: Dict[str, Any]) -> bool:
@@ -188,7 +193,7 @@ def _apply_assignment(db_session, assignment, summary) -> None:
         )
         return
 
-    hosts = _hosts_for(db_session, assignment)
+    hosts = hosts_for(db_session, assignment)
     if len(hosts) > WAVE_THRESHOLD:
         _dispatch_in_waves(db_session, assignment, profile, hosts, summary)
         return
@@ -205,6 +210,9 @@ def _tick_one_database(db_session, automation, now, summary) -> None:
     Isolated per database so one unreachable tenant cannot stop every other
     tenant's schedules for the rest of the tick.
     """
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import fleet_schedule_approval as approval  # noqa: PLC0415
+
     try:
         due_here = 0
         assignments = (
@@ -229,7 +237,14 @@ def _tick_one_database(db_session, automation, now, summary) -> None:
             summary["due"] += 1
             due_here += 1
 
-            _apply_assignment(db_session, assignment, summary)
+            # Four-eyes (28.5, Bryan 2026-12-21): a schedule on more hosts
+            # than the tenant's threshold runs once it is approved; until
+            # then this occurrence is skipped (the schedule moves on) and a
+            # request waits for a second person.
+            if approval.may_run(db_session, approval.ASSIGNMENT, assignment):
+                _apply_assignment(db_session, assignment, summary)
+            else:
+                summary["held"] += 1
             assignment.last_applied_at = now
 
         # Per-DATABASE, not per-tick: ``summary`` accumulates across every
@@ -253,6 +268,7 @@ def run_one_tick() -> Dict[str, Any]:
         "queued": 0,
         "skipped_hosts": 0,
         "jobs": 0,  # assignments released in waves (22.3)
+        "held": 0,  # due, but waiting for a second approver (28.5)
         "no_cron_engine": False,
     }
 
@@ -275,9 +291,11 @@ def run_one_tick() -> Dict[str, Any]:
     # errors anywhere. ``iter_host_databases`` is the established pattern for
     # server-wide background operations; the CALLER closes each session.
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-    for _label, _tenant, db_session in iter_host_databases():
+    for _label, tenant, db_session in iter_host_databases():
         try:
-            _tick_one_database(db_session, automation, now, summary)
+            # In the tenant's scope: its four-eyes settings decide (28.5).
+            with tenant_scope(tenant):
+                _tick_one_database(db_session, automation, now, summary)
         finally:
             db_session.close()
     return summary

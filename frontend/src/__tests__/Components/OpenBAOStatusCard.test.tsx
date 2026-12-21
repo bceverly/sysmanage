@@ -157,3 +157,31 @@ test("shows an error alert when loading fails", async () => {
     await screen.findByText("Failed to load OpenBAO status"),
   ).toBeInTheDocument();
 });
+
+// ROADMAP 28.5: automation secret values OpenBAO could not delete yet are
+// counted on the status; the card says so, and says nothing when none wait.
+test("shows how many automation secret deletes are waiting", async () => {
+  m(openBAOService.getStatus).mockResolvedValue({
+    ...runningStatus,
+    pending_secret_deletes: 3,
+  });
+  render(<OpenBAOStatusCard />);
+
+  const line = await screen.findByTestId("openbao-pending-secret-deletes");
+  expect(line).toHaveTextContent(
+    "3 automation secret values are waiting to be deleted from OpenBAO",
+  );
+});
+
+test("shows no pending-delete line when none are waiting", async () => {
+  m(openBAOService.getStatus).mockResolvedValue({
+    ...runningStatus,
+    pending_secret_deletes: 0,
+  });
+  render(<OpenBAOStatusCard />);
+
+  await screen.findByText("Stop");
+  expect(
+    screen.queryByTestId("openbao-pending-secret-deletes"),
+  ).not.toBeInTheDocument();
+});

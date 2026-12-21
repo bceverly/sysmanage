@@ -4,7 +4,7 @@
 
 """
 API-test ORM schema mirror, part C: automatic updates (ROADMAP 26.1-26.4) and
-recovery at scale (27.2).
+recovery at scale (27.2), and the automation engine's records (28.5).
 
 SQLite-compatible, hand-written mirrors of the production models.  See
 ``tests/api/conftest.py`` for the full rationale and the maintenance warning.
@@ -257,3 +257,81 @@ class HostVolumeOwner(TestBase):
     set_at = Column(DateTime, nullable=False)
     set_by = Column(String(255), nullable=True)
     last_sent_at = Column(DateTime, nullable=True)
+
+
+# The automation engine's scripts, runs and schedules (28.5, 2026-12-21).
+
+
+class AutomationScript(TestBase):
+    __tablename__ = "automation_script"
+    id = Column(String(36), primary_key=True)
+    name = Column(String(120), nullable=False)
+    description = Column(Text, nullable=True)
+    shell = Column(String(32), nullable=False)
+    content = Column(Text, nullable=False)
+    parameters = Column(JSON, nullable=False, default=list)
+    timeout_seconds = Column(Integer, nullable=False, default=300)
+    requires_approval = Column(Boolean, nullable=False, default=False)
+    tags = Column(JSON, nullable=False, default=list)
+    version = Column(Integer, nullable=False, default=1)
+    created_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=True)
+    secret_ref = Column(String(512), nullable=True)
+
+
+class AutomationScriptVersion(TestBase):
+    __tablename__ = "automation_script_version"
+    script_id = Column(String(36), primary_key=True)
+    version = Column(Integer, primary_key=True)
+    content = Column(Text, nullable=False)
+    parameters = Column(JSON, nullable=False, default=list)
+    shell = Column(String(32), nullable=False)
+    timeout_seconds = Column(Integer, nullable=False, default=300)
+    requires_approval = Column(Boolean, nullable=False, default=False)
+    created_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=True)
+    secret_ref = Column(String(512), nullable=True)
+
+
+class AutomationExecution(TestBase):
+    __tablename__ = "automation_execution"
+    id = Column(String(36), primary_key=True)
+    script_id = Column(String(64), nullable=False)
+    script_version = Column(Integer, nullable=False, default=1)
+    requested_by = Column(String(255), nullable=True)
+    requested_at = Column(DateTime, nullable=False)
+    status = Column(String(20), nullable=False)
+    parameter_values = Column(JSON, nullable=False, default=dict)
+    rendered_content = Column(Text, nullable=True)
+    host_results = Column(JSON, nullable=False, default=list)
+    approval_id = Column(String(36), nullable=True)
+    shell = Column(String(32), nullable=True)
+    timeout_seconds = Column(Integer, nullable=True)
+
+
+class AutomationSchedule(TestBase):
+    __tablename__ = "automation_schedule"
+    id = Column(String(36), primary_key=True)
+    name = Column(String(120), nullable=False)
+    script_id = Column(String(64), nullable=False)
+    host_ids = Column(JSON, nullable=False, default=list)
+    parameter_values = Column(JSON, nullable=False, default=dict)
+    cron = Column(String(100), nullable=False)
+    enabled = Column(Boolean, nullable=False, default=True)
+    next_run = Column(DateTime, nullable=True)
+    last_run = Column(DateTime, nullable=True)
+    last_status = Column(String(20), nullable=True)
+    created_by = Column(String(255), nullable=True)
+    created_at = Column(DateTime, nullable=True)
+    secret_ref = Column(String(512), nullable=True)
+
+
+class AutomationSecretDelete(TestBase):
+    __tablename__ = "automation_secret_delete"
+    id = Column(String(36), primary_key=True)
+    secret_ref = Column(String(512), nullable=False, unique=True)
+    created_at = Column(DateTime, nullable=False)
+    attempts = Column(Integer, nullable=False, default=0)
+    next_attempt_at = Column(DateTime, nullable=False)
+    warned = Column(Boolean, nullable=False, default=False)

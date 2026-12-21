@@ -6,7 +6,6 @@
 // feature's: the list is shown WITH its blind spots -- a list without them
 // reads as "these are all the unmanaged devices", which it never is.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

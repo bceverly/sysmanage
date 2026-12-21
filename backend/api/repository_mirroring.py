@@ -380,31 +380,6 @@ def list_snapshots(mirror_id: str, db: Session = Depends(get_tenant_db)):
     return [r.to_dict() for r in rows]
 
 
-def _hold_before_tick(now) -> None:
-    """Each due mirror's sync plan is queued and committed on its own, one
-    database after another: the four-eyes rate hold is checked for every
-    mirror host first, so a held tick has queued nothing (Bryan's decision
-    24, 2026-12-18).  Outside a request that counts it reads nothing."""
-    if not fleet_rate_hold.counts_now():
-        return
-    for _label, _tenant, session in iter_host_databases():
-        try:
-            fleet_rate_hold.hold_before_commit(session, _due_mirror_hosts(session, now))
-        finally:
-            session.close()
-
-
-def _due_mirror_hosts(session, now):
-    """The hosts of the enabled mirrors a tick at ``now`` would sync."""
-    for row in session.query(models.MirrorRepository).filter(
-        models.MirrorRepository.enabled.is_(True)
-    ):
-        if (row.next_sync_at is None or row.next_sync_at <= now) and (
-            row.consecutive_sync_failures or 0
-        ) < _MIRROR_MAX_SYNC_FAILURES:
-            yield row.host_id
-
-
 @router.post(
     "/mirror-repositories/tick",
     dependencies=[Depends(JWTBearer()), MANAGE_MIRRORS_ROLE],
@@ -431,14 +406,17 @@ def tick_mirrors():
             detail=_("Mirror tick requires automation_engine for cron evaluation."),
         )
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-    _hold_before_tick(now)
     fired = []
     disabled = []
     for label, _tenant, session in iter_host_databases():
         try:
-            db_fired, db_disabled = _tick_mirrors_one_db(
-                session, engine, automation, now
-            )
+            # The syncs that are due go out as the system's, whoever set the
+            # tick off: four-eyes neither counts them against that person nor
+            # holds them (Bryan, 2026-12-21).
+            with fleet_rate_hold.as_system():
+                db_fired, db_disabled = _tick_mirrors_one_db(
+                    session, engine, automation, now
+                )
             fired.extend(db_fired)
             disabled.extend(db_disabled)
         except Exception:  # pylint: disable=broad-exception-caught

@@ -252,6 +252,19 @@ def _start_openbao_token_renewal() -> None:
         logger.warning("Failed to start the OpenBAO renewal tick: %s", renew_exc)
 
 
+def _start_secret_delete_retries() -> None:
+    """Retry automation secret deletes OpenBAO refused (ROADMAP 28.5); leader
+    only.  OSS, so a lapsed license never leaves values behind in OpenBAO."""
+    try:
+        from backend.services import automation_secret_deletes  # noqa: PLC0415
+
+        task = automation_secret_deletes.start()
+        if task is not None:
+            _track_background_task(task)
+    except Exception as retry_exc:  # pylint: disable=broad-exception-caught
+        logger.warning("Failed to start secret delete retries: %s", retry_exc)
+
+
 def _start_package_catalog_refresh() -> None:
     """Refresh every host's available-package catalog daily.
 
@@ -291,6 +304,7 @@ def _start_core_services(tasks: dict) -> None:
     _start_package_catalog_refresh()
     _start_audit_chain_sealer()
     _start_openbao_token_renewal()
+    _start_secret_delete_retries()
 
     # Startup: Start the Graylog health monitor service
     logger.info("=== GRAYLOG HEALTH MONITOR STARTUP ===")

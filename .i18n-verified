@@ -183,6 +183,7 @@ ar	064118cebd53701c	model
 ar	0647ef41fe984a00	model
 ar	0654bb7cc7aededc	model
 ar	067a43a21568cd38	model
+ar	06814ff7d274a449	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	0691661543991207	model
 ar	0696846a3d8ebc9b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ar	069e0e2cb1388c86	model
@@ -514,6 +515,7 @@ ar	10b7eebe991b4b21	model
 ar	10b9f8bb3f6cce0f	model
 ar	10c7dc8bffce6bc8	model
 ar	10da7356fdb88faf	model
+ar	10fa9584d2e67371	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ar	10fcc1879ff7acc7	model
 ar	10fea0d085ae0c98	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ar	111875fb218de982	model
@@ -542,6 +544,7 @@ ar	11d0b540f3c4a96c	model
 ar	11de557ec1bffa0c	model
 ar	11e9dc4c043123d0	model
 ar	11ea0cd5b388cb6f	model
+ar	11eedc7a108a4e70	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	11f2bfb3f173e844	model
 ar	11f80ccd6e200c73	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ar	1209aa470940c4f7	model
@@ -650,6 +653,7 @@ ar	15455c33ecdcbce5	model
 ar	155300d67765e403	model
 ar	1559b9f33191609d	model
 ar	155f17065a412126	model
+ar	156532d3c87967a2	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	156e5e12a1fcf37c	model
 ar	15732291e1561a85	model
 ar	15747c68e4f2ce90	model
@@ -1345,6 +1349,7 @@ ar	2c3b362ec0e1a481	model
 ar	2c3deb76f4f96ee7	model
 ar	2c4c1502dfe69e45	model
 ar	2c4e129a98d2fef4	model
+ar	2c53f1147e36b60e	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	2c5666f3bff60970	model
 ar	2c589092f196259a	model
 ar	2c64d9341529fd4a	model
@@ -1748,6 +1753,7 @@ ar	398107f55a3ffbe9	model
 ar	399af3cb43bbe399	model
 ar	39a2c7aa51a20c8c	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ar	39aa2b19f42b0861	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+ar	39abf4af7132a345	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	39b25c033fdeb098	model
 ar	39bc121678994cc5	model
 ar	39bdedf624305a69	model
@@ -1765,6 +1771,7 @@ ar	3a072299746a18de	model
 ar	3a0c20dfb4be3ba6	model
 ar	3a16c7587e387b5e	model
 ar	3a18d32cd6b729af	model
+ar	3a1da639cc85196f	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	3a1fae9f9628fe67	model
 ar	3a22e90d8a6c42b7	model
 ar	3a2316c557c70c01	model
@@ -3297,6 +3304,7 @@ ar	6e69e7e0de1c0672	model
 ar	6e78864dade7b8dc	model
 ar	6e7e350f6b97a24e	model
 ar	6e7e7ade30791cb6	model
+ar	6e83c4b698d47455	model
 ar	6e8d1d3bca712f3a	model
 ar	6e8f89dd17e39595	model
 ar	6e90ab08682f8d1c	model
@@ -3562,6 +3570,7 @@ ar	76d1c7d4b0d5b276	model
 ar	76e0eec2f062a07f	model
 ar	76e3ede3ae055159	model
 ar	76e80ec4296333c0	model
+ar	76eb74848a028379	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	770a122748c8f6ab	model
 ar	7721f0c714a4168f	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 ar	7727da50016f2539	model
@@ -4373,6 +4382,7 @@ ar	9257c58e64d3b1f5	human column header for the run's time; 'time' is the intend
 ar	926eee8a5e78689e	model
 ar	927eda581512db6f	model
 ar	928db0ff52003e42	model
+ar	9291594b803e4f31	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	929ea031a1c64335	model
 ar	92a026b36fb180f2	model
 ar	92aa5915ccfa5ba6	model
@@ -4764,6 +4774,7 @@ ar	9efbd7b391ad1fcd	model
 ar	9f0da15bbc904cf6	model
 ar	9f0fc563e21053c1	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ar	9f1beac419cef18e	model
+ar	9f22eca825542707	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	9f25ed991a2e5e2d	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 ar	9f34c8a61baef906	model
 ar	9f43e25ec14ec62e	human hand-translated for child host sizing (28.32)
@@ -4878,6 +4889,7 @@ ar	a2a45ac697a9970a	model
 ar	a2ad7b73c6cde4d6	model
 ar	a2c38db16c6388f2	model
 ar	a2cdc7cc878c38fa	model
+ar	a2d2ed8b2c6f887a	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	a2e2ab1efd27d880	model
 ar	a2e864aaf9cc9e79	model
 ar	a2ebbcc86a09d81c	model
@@ -4993,6 +5005,7 @@ ar	a71509e73e199a43	human Hand-translated (clone to a virtual machine), reviewed
 ar	a7154f832b792eb4	model
 ar	a71b27a449f7b8bf	model
 ar	a71c45b0740ef3ab	model
+ar	a726f5a2f9cb333c	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	a727e8c6477ea9e3	model
 ar	a736c6160a2d23f9	model
 ar	a73dd43a0af64b06	model
@@ -5099,6 +5112,7 @@ ar	aad1e50cad84b486	model
 ar	aad6b95e404e28d8	human hand-translated 2026-12-18 (28.4 enrollment), reviewed
 ar	aadd0ebe57c706ab	model
 ar	aadf5c0915d8b157	model
+ar	aae03766e3c7e65f	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	aaf6d9d44b071862	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ar	ab0ce57d60187793	model
 ar	ab0df751b66f18d8	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
@@ -5801,6 +5815,7 @@ ar	c26b0c274c9f3f3e	model
 ar	c26e422bdc5537f5	model
 ar	c2753435a42c0b67	model
 ar	c27cc20927901ccf	model
+ar	c27e088dd3080c6e	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	c281af1294657803	model
 ar	c290df40e917d872	model
 ar	c295d9f33aec0b18	model
@@ -5940,6 +5955,7 @@ ar	c6cfa9e6b23eebc3	model
 ar	c6d4fe99f0ddb0b2	model
 ar	c6d7b2c5047e2d78	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ar	c6de515d5b1f2fd1	model
+ar	c6ef0e5bf19ea61e	human hand-translated 2026-12-21 (OpenBAO banner)
 ar	c6f2a29c9af3141a	model
 ar	c6fa67fb64af1d87	model
 ar	c7025fd8134fee1d	model
@@ -6006,6 +6022,7 @@ ar	c8d11a7a76bcab42	model
 ar	c8d4bbb602741f25	model
 ar	c8e0b94e588f4a4e	model
 ar	c8e204e117decad9	model
+ar	c8f1186ab89f69fc	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ar	c906b9192649359b	model
 ar	c90a0017d3227592	human hand translation
 ar	c91516aa965a50ac	model
@@ -7140,6 +7157,7 @@ ar	ee95ee99384be562	model
 ar	eea2df8eb049bbd3	model
 ar	eea80578d665639d	model
 ar	eeb51b54a260b975	model
+ar	eec0e609a357eaa2	model
 ar	eed11e0c4b56b38f	model
 ar	ef02d2eebac0ad00	model
 ar	ef053c06f3c3a278	model
@@ -7684,6 +7702,7 @@ ar	ffa97756c3fa8032	model
 ar	ffb3950c29c968b0	model
 ar	ffc5360e5cb93ed1	model
 de	003534364e5a18f4	model
+de	0035e659e9730d17	human hand-translated 2026-12-21 (OpenBAO banner)
 de	003b267faa196db9	model
 de	004054e226b605a4	model (verified in sysmanage-professional-plus)
 de	004d14ef46509ba1	model
@@ -8014,6 +8033,7 @@ de	0aebc2e46784df41	model
 de	0b1d45ded8e81a7e	model (verified in sysmanage-professional-plus)
 de	0b2504e3b5291aeb	model
 de	0b2e22a96a752a97	model
+de	0b3090150b06d644	human hand-translated 2026-12-21 (OpenBAO banner)
 de	0b35d2835d1dc0ce	model
 de	0b4fb98f1173fa6f	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 de	0b5896565dcd01d3	model
@@ -8379,6 +8399,7 @@ de	1794516755fb04de	model
 de	17a02e8ea8ca9eec	model
 de	17a76ee04be4e735	model
 de	17ab86ab43c24cd4	model
+de	17b6160d8b6502f6	human hand-translated 2026-12-21 (OpenBAO banner)
 de	17b6f03dcd7f6ab9	model
 de	17b9ff0e11cb768e	model
 de	17cbb4cbe93a48ce	model
@@ -8488,6 +8509,7 @@ de	1b2e0cb161a94e4a	model
 de	1b2e888c7a3f0b84	model
 de	1b4ce0df657ce9a6	model (verified in sysmanage-docs)
 de	1b539474bfa617eb	model
+de	1b64d9aae0d25359	model
 de	1b6660eb292dcb0f	model
 de	1b71d187497e644e	model
 de	1b83e0f723da578d	model
@@ -9231,6 +9253,7 @@ de	35550814db394619	model
 de	355aaed63eb5a1f6	model
 de	3566afa3016e5a0d	model
 de	356bafe04b92c1b3	model
+de	356ff83de137deb9	human hand-translated 2026-12-21 (OpenBAO banner)
 de	357c13c458865e8a	model
 de	358cb6adfe9a1b95	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 de	3596847a24fa49ef	model
@@ -9585,6 +9608,7 @@ de	41add521a76e2c2e	human hand-translated (28.16 release upgrades); placeholders
 de	41b7b68c8d0cfe5a	model
 de	41e312c7e5af742a	model
 de	41e4ac985f51d873	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
+de	41e88dfa47594831	human hand-translated 2026-12-21 (OpenBAO banner)
 de	41e99a8ee5627c30	model
 de	41f03e884d0d66bb	model
 de	41ff10fd35ef2852	model
@@ -9906,6 +9930,7 @@ de	4c90417a3df4f895	model
 de	4cc81479b6529243	model
 de	4cc9f4e88102f5db	model
 de	4cd6b980eb31c542	model
+de	4cdf4233e9dcce89	human hand-translated 2026-12-21 (OpenBAO banner)
 de	4ce7fd3fec2ba31b	model
 de	4ce894974c933c01	model
 de	4cf16873089a5cfe	model
@@ -10217,6 +10242,7 @@ de	57b3c749a8a8f083	model
 de	57c63c0e0862c268	model
 de	57da07dbf29f439b	model
 de	57e88daf3dec3b63	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+de	57ea73b91e97881f	human hand-translated 2026-12-21 (OpenBAO banner)
 de	57f5706d862183ad	model
 de	5807fc7424fc96c3	model
 de	581b9e56f107ebf0	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
@@ -12003,6 +12029,7 @@ de	93a40c3ecc9901c9	model
 de	93a7b02979e6db90	model
 de	93b0cdfa7145f7f5	model
 de	93b7ca096ef4a706	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+de	93b86b49aca8c1c8	model
 de	93b8d73effbb5b89	model
 de	93bd7d888d4dfcbd	model
 de	93cbbd6cf7033064	model
@@ -12090,6 +12117,7 @@ de	962e71de2eb03da7	model
 de	96419ede2b834873	model
 de	96545ee729e42557	model
 de	9672bc6e71141a96	model
+de	9674ee915c04a7ef	human hand-translated 2026-12-21 (OpenBAO banner)
 de	967c66236b71efcf	model
 de	969397622cbcc732	model
 de	9697223145df0ede	model
@@ -12195,6 +12223,7 @@ de	9a3e3b3e2f5df9d6	model
 de	9a4221250a816fb2	model
 de	9a431df5aa4fc552	model
 de	9a4a8e7794e83603	model
+de	9a59b1a1346bd7ba	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 de	9a5cc65423a1d84d	model
 de	9a6635f5c7649a72	model
 de	9a6d870e15cc0fb8	model
@@ -12510,6 +12539,7 @@ de	a54189cde15c33b1	model
 de	a545c122acbaef73	model
 de	a54c7ecfdcf7154b	model
 de	a54fc5a51331c3ca	model
+de	a551a8d09ffa3d6c	human hand-translated 2026-12-21 (OpenBAO banner)
 de	a5597a3f4dfd0c9a	model
 de	a561b44ceb8eb5e5	model
 de	a563189ac42965e0	model
@@ -13078,6 +13108,7 @@ de	b7d268dac74f1752	model
 de	b7db1d4fad0eb860	model
 de	b7e282dfe6150295	model
 de	b7f1ed2b48295cd5	model
+de	b7fba3ec56515909	human hand-translated 2026-12-21 (OpenBAO banner)
 de	b7fbeef59dced900	model
 de	b804dd033b8d0f9c	model (verified in sysmanage-docs)
 de	b80e9929c51ca62f	model
@@ -13235,6 +13266,7 @@ de	bcb594f0ec06f8c1	model
 de	bcc41cf4aabfd782	model
 de	bcc6f14c41964199	human Hand-translated (MFA re-enrollment password prompt), reviewed; terms match the existing mfa.* strings
 de	bcc942f3b6d5b5f9	model
+de	bccf8bea83130a1f	human hand-translated 2026-12-21 (OpenBAO banner)
 de	bcd310ed69fa5595	model
 de	bcd842ddcfa0329b	model
 de	bcff48e1fa8fe341	model
@@ -13654,6 +13686,7 @@ de	cacf714c6588de56	model
 de	cadcc92b0e47dc4e	model
 de	cae65bcae9aa9a38	model
 de	caf17d0e85215419	model
+de	cafcf37f76ef9cec	human hand-translated 2026-12-21 (OpenBAO banner)
 de	cb159c73b1d89307	model
 de	cb27f3cfe7a408ed	model
 de	cb31332d73f5e8ce	model
@@ -14563,6 +14596,7 @@ de	e9a44431da487177	model
 de	e9aa0d14bd248673	model
 de	e9b60de5466c98cf	model
 de	e9c8f324032e8c66	model
+de	e9c95819fa64cf58	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 de	e9cf0c2da9adc8a2	model
 de	e9d5acc98c51c6fe	model
 de	e9d6c43e4b01eab8	model
@@ -14572,6 +14606,7 @@ de	e9e8224a6d456583	model
 de	e9f42a55966d18c7	model
 de	e9f9e4058bf268bb	model
 de	ea020128a93981cb	model
+de	ea043ce2930045d4	human hand-translated 2026-12-21 (OpenBAO banner)
 de	ea12fa1473e820f8	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 de	ea1cb391652221c4	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 de	ea2a762141d18c40	model
@@ -15022,6 +15057,7 @@ de	fa3f97a07ceec70a	model
 de	fa40ca3221fd03bf	model
 de	fa4aa1daab7e82d3	model
 de	fa54f023cd745f65	model
+de	fa61cf204ed56540	human hand-translated 2026-12-21 (OpenBAO banner)
 de	fa67fb9fe594b47c	model
 de	fa894f3650fc45f6	model
 de	fa8db8c4f08dad75	model
@@ -15330,6 +15366,7 @@ es	048496dcf6bc6a00	model
 es	0486ab39ca808218	model
 es	0489132bb45d05bb	model
 es	049183f5883bf7bf	model
+es	0499fdf276ce9dc7	human hand-translated 2026-12-21 (OpenBAO banner)
 es	04abc22bb28bb274	model
 es	04acbd17f84f2c6e	model
 es	04ae24f2b1b159ca	model
@@ -15444,6 +15481,7 @@ es	082a2600efdb9f14	model
 es	082ab168e6260eab	model
 es	08325abd728ba4ad	model
 es	0832b2c3756949af	model
+es	083a3aedd4f3a54a	human hand-translated 2026-12-21 (OpenBAO banner)
 es	083ca0335d6679c4	model
 es	08444f2b84c057e8	model
 es	0848fe83e413e293	model
@@ -15911,6 +15949,7 @@ es	1819a321cfbbfd6c	model
 es	18367cacda8a51c2	model
 es	18505b7aca1c1e89	model
 es	1855c8d70602a62d	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+es	185b505d61edaaf4	human hand-translated 2026-12-21 (OpenBAO banner)
 es	1868d9e42b8a07dd	model
 es	187377026ab4a111	model
 es	1875831774eb2481	model
@@ -16275,6 +16314,7 @@ es	24cde588469fa35f	model
 es	24ce9ca77841004c	model
 es	24d917228a5e171b	model
 es	24e3d8abd909eb04	model
+es	24e6d258580619af	human hand-translated 2026-12-21 (OpenBAO banner)
 es	24efdee77b2f99ee	model
 es	24f9f7a0c34d352e	model
 es	24fdca7b837bd90a	model
@@ -16309,6 +16349,7 @@ es	25b74a508428c3ec	human hand-translated (28.16 release upgrades); placeholders
 es	25b795e9443730bc	model
 es	25b95b9a59a70b85	model
 es	25c115a9d052ea58	model
+es	25c702a368c4bc65	human hand-translated 2026-12-21 (OpenBAO banner)
 es	25c8fbdb5f70e22a	model
 es	25cebbee305d3a7c	model
 es	25ddefc7ae1f4ddc	model
@@ -16449,6 +16490,7 @@ es	29b4b68dbd86835a	model
 es	29b6be71e16be117	model
 es	29bf8c096a50495d	model
 es	29c0769599e92b09	model
+es	29cad4d6635c634f	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 es	29d0f069faba1ae1	model
 es	29ddbdc0604531b8	human Hand-translated (MFA QR code enrollment), reviewed for meaning
 es	29e8ce2bcca47f40	model
@@ -16495,6 +16537,7 @@ es	2b2fa8af226a8827	model
 es	2b30599be329bf4b	model
 es	2b3745611c647978	model
 es	2b3b50ffe618b756	model
+es	2b3bce6355356fb3	human hand-translated 2026-12-21 (OpenBAO banner)
 es	2b3eabea7c8b3536	model
 es	2b419d82eefde2af	model
 es	2b4d287ba96caa35	model
@@ -16824,6 +16867,7 @@ es	36d5d2830d70b8c0	model
 es	36d94f02d4739f2e	model
 es	36e51a3011818d47	model
 es	36e824e89fe6ff48	model
+es	36f421d0b0782091	model
 es	36f9138c041ebfff	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 es	36f93294bfbed07f	model
 es	370a0412f621daa0	model
@@ -16899,6 +16943,7 @@ es	39a1578646270050	model
 es	39a34997bf2c4d4d	model
 es	39ab1e6df09df8db	model
 es	39ae722089abee74	model
+es	39c07682ab3cdc04	human hand-translated 2026-12-21 (OpenBAO banner)
 es	39c6a6c0e30f9a91	model
 es	39c82b5be1fd5667	model
 es	39cb642d44a33ef9	model
@@ -17117,6 +17162,7 @@ es	420f4dd91e495cea	model
 es	42195cb10298a4ef	model
 es	422179c9e4b84118	model
 es	423a5cef8d94b710	model
+es	4249e567a642959e	human hand-translated 2026-12-21 (OpenBAO banner)
 es	425987169eafdc32	human hand-translated for child host sizing (28.32)
 es	4259d4533871a1e7	model
 es	425a560cb4660452	model
@@ -17176,6 +17222,7 @@ es	44603e35688b805d	model
 es	4470c9dd4bd23d44	model
 es	44736882a0fb1ac3	model
 es	447e0ba62343ccf3	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
+es	4480c9d33590c7de	model
 es	448162ae25a99256	model
 es	44824cea8cda1dcc	model
 es	44868c0f76b9b0e5	model
@@ -17310,6 +17357,7 @@ es	490c31031d2526ff	model
 es	4911bb970cae6099	model
 es	491a79ca49148f0f	model
 es	492769161dd6a045	model
+es	492bed6291a1acb0	human hand-translated 2026-12-21 (OpenBAO banner)
 es	4936443eb43dd1de	model
 es	493d4de9275f9c38	model
 es	493e52869a5754d6	model
@@ -18429,6 +18477,7 @@ es	6e15b1c5c8a40f15	model
 es	6e1dd10f57303898	model
 es	6e1fc47283cae70c	model
 es	6e25b38c557647cf	model
+es	6e34b8761fa93783	human hand-translated 2026-12-21 (OpenBAO banner)
 es	6e3dc94f3bb29ea8	model
 es	6e57d0c3c8463dcd	model
 es	6e58ffd0b34fe50e	model
@@ -19199,6 +19248,7 @@ es	87c0e0dd3416744d	model
 es	87d73245d1568eef	model
 es	87de858f811e429c	model (verified in sysmanage-docs)
 es	87e307d3615ecc1f	model
+es	87e487884212715e	human hand-translated 2026-12-21 (OpenBAO banner)
 es	87ef97fe06d823af	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 es	87fb94c8bebfc26c	model
 es	88036babae7db8cf	human hand-translated for child host sizing (28.32)
@@ -20078,6 +20128,7 @@ es	a513e269bf9b06ae	model
 es	a5186c8ff437db0b	model
 es	a53469c8d1805d5a	model
 es	a53730966cf46d8d	model
+es	a541e1f3b0cb6cc6	human hand-translated 2026-12-21 (OpenBAO banner)
 es	a543a63de4366486	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 es	a549d9b69358c144	model
 es	a54fc811e2ba771d	model
@@ -20784,6 +20835,7 @@ es	bdeaeace7d074b2d	model
 es	bdf3fb5d3e87cecd	model
 es	bdf4a19da8cecd12	model
 es	be025773d91da5fa	model
+es	be1cb229d012158d	human hand-translated 2026-12-21 (OpenBAO banner)
 es	be230b2b5b238a71	model
 es	be293dbafdae0c48	model
 es	be4997a529b16bbd	model
@@ -21304,6 +21356,7 @@ es	cfc52d372490489c	model
 es	cfc78a3095a35ef6	model
 es	cfd5081d883be78b	model
 es	cfe9490937fd8450	model
+es	cff3da6623f000cc	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 es	cff6df91f9aa771b	model
 es	cff885137b750e81	model
 es	d00049bda3b49b68	model
@@ -21473,6 +21526,7 @@ es	d61fa08472243ea5	model
 es	d62df2ae806ea9e1	model
 es	d62ea4ed46adac8c	model
 es	d6308627eaa41b8d	model
+es	d636162bd57e86f7	human hand-translated 2026-12-21 (OpenBAO banner)
 es	d64082a8ddbe76b6	model
 es	d6429e42d851c62e	model
 es	d6487b092eddb947	model
@@ -22878,6 +22932,7 @@ fr	03d7b246e6d50e73	model
 fr	03d86ed5531ccd3f	model
 fr	03d9ac9ea8957cf2	model
 fr	03dbfec5df080976	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+fr	04006a4c95af9a78	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	041440a964096cb2	model
 fr	041dff17b259eb8d	model
 fr	042981697c56753f	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
@@ -24123,6 +24178,7 @@ fr	2dc50d1849e1dd63	model
 fr	2dc6ca45ad8f4550	model
 fr	2dc74e5bb8826c38	model
 fr	2dce8d7f480006c9	model
+fr	2de1f28ce57305b3	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	2de9f9ade1f49bf8	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 fr	2dfaa0ad0d5b9d6c	model
 fr	2dff03071becab11	model
@@ -24240,9 +24296,11 @@ fr	316b3a6d5ae0973a	model
 fr	318e009c638fad29	model
 fr	31b14fdfca2a5119	model
 fr	31b338a2d737b213	model
+fr	31b9cc42b7e5965a	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	31cc6d2da135fdfb	model
 fr	31d612e86ab77ad8	model
 fr	31db402c8832d494	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
+fr	31df2894482e6e8e	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	31ef2d8944ddd32e	model
 fr	31f3fd2b8fa05725	model
 fr	3204759953740503	model
@@ -25517,6 +25575,7 @@ fr	5bc3cf1f5360e410	model
 fr	5bcb92f66e67e7b7	model
 fr	5bcb9ea2a4a2ef41	model
 fr	5bdd6c8176cd6cf3	model
+fr	5be640fadff1a41a	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	5be8c856b1aad43d	model
 fr	5bea3bd34a6e9546	model
 fr	5bee854005e26699	model
@@ -25771,10 +25830,12 @@ fr	63dcca6f25f60eb9	model
 fr	63e8d13344de2652	model
 fr	63e915102f1796e3	model
 fr	63f797b56353c652	model
+fr	63f8427b3f4ffc62	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	64152884f03c5af3	model
 fr	6420343118891652	model
 fr	64210a076627f3f3	model
 fr	6421407c678a329a	model
+fr	642413acef54b37b	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	64314a170f71bab8	model
 fr	64323516a0aaebf8	model
 fr	643716d4a069e74e	model
@@ -25882,6 +25943,7 @@ fr	678d7989906acb35	model
 fr	679dfb79a9f4868a	model
 fr	67a56fc1e396bd65	model
 fr	67b222257b62e704	model
+fr	67bd74cda1ffd330	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	67c944af9bb9ecd7	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 fr	67cf34b7dbd5ed41	model
 fr	67d447cf63d66116	model
@@ -26276,6 +26338,7 @@ fr	75434688bfb9f9d2	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-en
 fr	754989f00a943ed8	model
 fr	754a1a433f28eb06	model
 fr	75695ef105125759	model
+fr	7573be45c7219b59	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	757cd44b6207f5d1	model
 fr	757f30c88dcbd08a	model
 fr	75817b1e325fede1	model
@@ -27025,6 +27088,7 @@ fr	8fcd6c36ae02c1ca	human hand-translated 2026-12-18 (28.4 enrollment), reviewed
 fr	8fd4febf1d46e1e3	model
 fr	8fea0b7c08989b57	model
 fr	8feafd2006083784	model
+fr	8feba217ba8f3812	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	8ff032361f3ea6f3	model
 fr	8ff340e2373d3d8e	model
 fr	8ff67a6c06671b7f	model
@@ -27313,6 +27377,7 @@ fr	996cbf33329a3c96	human hand-translation 2026-12-15 (fixed server error messag
 fr	996cc6c1bbf4d735	model
 fr	998295ca6aa75cfd	model
 fr	998570fbea8d32d4	model
+fr	998fa10a69366498	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 fr	99a072d3c2105717	model
 fr	99b3c7b5ba19861a	model
 fr	99b52a6b753aa983	model
@@ -27503,6 +27568,7 @@ fr	a00438764099ab47	model
 fr	a014f75bbd4ad844	model
 fr	a028401940d58d81	model
 fr	a02b8ba325cc34fd	model
+fr	a02e84082b91a4f6	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	a032d6f1a00f7390	model
 fr	a0336397d872b7c3	model
 fr	a04164f55ba9e08f	model
@@ -28086,6 +28152,7 @@ fr	b4c3af1eb043a73c	human hand translation for backups of hosts that are gone, r
 fr	b4c470dec6b389b6	model
 fr	b4c477b2a9e6624f	model
 fr	b4d3fcfe0007fb51	model
+fr	b4d55d677dcd2009	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	b4dd38a987a9649a	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	b4e3254019b2e9d2	model
 fr	b4ec695f0f4c9eec	model
@@ -28567,6 +28634,7 @@ fr	c4f05addbf4fa03c	model
 fr	c4fb834ce3d4f8c9	model
 fr	c51d1d4c0ea96ff0	model (verified in sysmanage-docs)
 fr	c5204d83166dc285	model
+fr	c52e9895bee5af1c	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	c5416f559568098d	model
 fr	c54cb8e3240d2ab7	model
 fr	c55786ab968e2782	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
@@ -29054,6 +29122,7 @@ fr	d61beef0255abc6a	model
 fr	d62baae6dd968ec1	model
 fr	d632a6343b538d1b	model
 fr	d639dc2be0b228bb	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
+fr	d63ce07f77a67ddb	model
 fr	d64bc4b7c5b43b62	model
 fr	d66bd892f8a7cb8a	model
 fr	d66d3ac760a6f86d	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
@@ -29385,6 +29454,7 @@ fr	e1eccc10f5a8bd2b	model
 fr	e1fb28a88328a095	model
 fr	e1fd434035659006	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 fr	e203106d47fcab42	model
+fr	e204d1698fffbace	human hand-translated 2026-12-21 (OpenBAO banner)
 fr	e20555eeca1dc351	model
 fr	e209fd00fb825a52	model
 fr	e20b128afc37b037	model
@@ -30231,7 +30301,9 @@ fr	fdab23ac6278d483	model
 fr	fdb6952c903183f2	model
 fr	fdba555c575a2f8c	model
 fr	fdc54a3c83d39327	model
+fr	fdca1398ed22cd75	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 fr	fdd8ecdd00580ab5	model
+fr	fddbea129e4bb49b	model
 fr	fddc840745d88acd	model (verified in sysmanage-professional-plus)
 fr	fddee8bbb59b4022	model
 fr	fde245dda0678eab	model
@@ -31214,6 +31286,7 @@ hi	1d944b6dd9b6497c	model
 hi	1d993b4d60e3ad80	model
 hi	1d9ca2560b300d58	model
 hi	1db9991c4b9ab8ec	model
+hi	1dbc154a65a71274	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	1dcc214cf1397bee	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 hi	1dd942c2c59e183f	model
 hi	1de6a087c36275e0	model
@@ -31240,6 +31313,7 @@ hi	1e616ff30f7dc0af	model (verified in sysmanage-professional-plus)
 hi	1e69882e973cffc8	model
 hi	1e74413c7832c8a0	model
 hi	1e8363d71b08da1b	model
+hi	1e9c28c9e0922c3d	model
 hi	1e9c779dc36e52d4	model
 hi	1ea63535fbd12e3c	model
 hi	1ea78e0568994220	model
@@ -32272,6 +32346,7 @@ hi	41d12361043346fa	model
 hi	41d39bb59431ffd7	model
 hi	41d416e71289393e	model
 hi	41dd9e59a0a9ca37	model
+hi	41e869f4bf1e8739	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	41ecfc405f5b6ebc	model
 hi	41ed36ecf464f598	model
 hi	4200e5c944d9a5d5	model
@@ -32589,6 +32664,7 @@ hi	4c52794929eb1bf0	model
 hi	4c5300fef81e4d2f	model
 hi	4c5427586b5b515d	model
 hi	4c65a96abb657bd1	model
+hi	4c7bccc5040349a7	model
 hi	4c7e1e6a975d6e20	model
 hi	4c8d77e7bbb9b23a	model
 hi	4c957e21ade6e2e4	model
@@ -32866,6 +32942,7 @@ hi	56b206ddcd938d2c	human 'संदर्भ' correctly means 'Reference'
 hi	56b4c7fa488ddfcf	model
 hi	56bf94bcb6b1ab84	model
 hi	56cfae628ac1c0b6	model
+hi	56cfc34d42ed765a	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	56d4e1ffed324656	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 hi	56db856bbae11b38	model
 hi	56e6716e04a1601c	model
@@ -33357,6 +33434,7 @@ hi	66e539f985f2d394	model
 hi	66e9385f8c7d854d	model
 hi	66ea0bb529e28b15	model
 hi	66f452062f176051	model
+hi	66fb5194c07fefd9	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	6705b5f4a10d02ee	model
 hi	67122ed0929c8be1	model
 hi	67146381f547e8d7	model
@@ -33642,6 +33720,7 @@ hi	6fcde39bcc54b949	model
 hi	6fceb79844a212a1	model
 hi	6fd10ef4a2e4b912	model
 hi	6fd21f836fb37692	model
+hi	6fdbe4e0c8816fa0	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 hi	6fe5d73c1db0d47c	model
 hi	6ffd1ee7673fb355	model
 hi	7001a2d0ecee4bb5	model
@@ -33766,6 +33845,7 @@ hi	74512283605271ae	model
 hi	7458ea06343d74b4	model
 hi	74597c1c2bd0f0ed	model
 hi	745c741913709924	model
+hi	746448d907f49526	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	7469cc2867a1ca17	model
 hi	7469e1ec2ccda579	model
 hi	746a44e45ceda827	model
@@ -34062,6 +34142,7 @@ hi	7e2affa3b0679175	model
 hi	7e407ada86f051f6	model
 hi	7e47ef4f9f3cc73b	model
 hi	7e4a7ee952d9ac3c	model
+hi	7e4acb534af5453e	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	7e6e5612a1f4b44d	model
 hi	7e70f5858df008cf	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 hi	7e71326f60c3d4b8	model
@@ -34099,6 +34180,7 @@ hi	7f9862169d1dde35	model
 hi	7f98bbffb90c34ea	model
 hi	7f9db931aa7c2658	model
 hi	7f9eb66f3646179c	model
+hi	7fac6b7696f2c386	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	7fb4a89ecf669cb6	model
 hi	7fb80296ded451d4	model
 hi	7fbcfd7532424119	model
@@ -34372,6 +34454,7 @@ hi	88954614d281ce4b	model
 hi	8899e0a4942558a9	model (verified in sysmanage-professional-plus)
 hi	889aac0a73413053	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 hi	889e92f8940f6d08	model
+hi	88a004b45b521b47	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 hi	88a4418ddc0755bb	model
 hi	88a8946dd0cfac23	model
 hi	88b0e7c9dcf0ed7d	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
@@ -35173,6 +35256,7 @@ hi	a375f6c4e2989b04	model
 hi	a3802c9f1c72e601	model
 hi	a38ecab68ada4bc6	model
 hi	a3918655bf3f293a	model
+hi	a394ed738c1cbb9e	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	a396a4626065c4d7	model
 hi	a39d78314a28587d	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 hi	a3a74598d72fb2d5	model
@@ -35523,6 +35607,7 @@ hi	af7002b70d439699	model
 hi	af7b5790855a1c5f	model
 hi	af9294bd0664ffd0	model
 hi	af93a70b631e3b86	model
+hi	afa234696c2080d8	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	afb6e1ad79e61eef	model
 hi	afbd90a5c4128b29	model
 hi	afc33d5aa05e26e3	model
@@ -36365,6 +36450,7 @@ hi	cd1287958afd4ffc	model
 hi	cd1fd16075a7a4c0	model
 hi	cd37b0965ec01ae3	model
 hi	cd40fd7c3e548c64	model
+hi	cd4afc1c17b27973	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	cd4c3bb6e5e8ccfe	model
 hi	cd573ef4445a5b9d	model
 hi	cd5dc74b02f24753	model
@@ -36388,6 +36474,7 @@ hi	ce0473fa5d5c71e9	model
 hi	ce1c2aec235504c5	model
 hi	ce1caca728d23732	model
 hi	ce2d046d6eced108	model
+hi	ce2f90d5a253e3ec	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	ce34fb5b55a3b829	model
 hi	ce35de0ad8eb2bf5	model
 hi	ce375107cdcdb7f8	human Hand-translated; placeholder kept
@@ -36534,6 +36621,7 @@ hi	d2a7e1270e80df3a	model
 hi	d2c1cd19e3cf5028	model
 hi	d2c85e10f85beb10	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	d2d09d489feaa792	model
+hi	d2d355f24d98ff20	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	d2dec2856d1bdda5	model
 hi	d2df47256e7dbca4	model
 hi	d2e105d2283e806f	model
@@ -37420,6 +37508,7 @@ hi	eee45a5a67faa439	model
 hi	eee6d71c1e1319b5	model
 hi	eef1cf8e79c7a433	model
 hi	eef82e61cdcc0081	model
+hi	ef022a9d51f66b4c	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	ef03c04d12a00864	model
 hi	ef0b589562cd9beb	model
 hi	ef253d3061b782d4	model
@@ -37783,6 +37872,7 @@ hi	fb84ad5b0d8a5364	model
 hi	fb85b160a8e57337	model
 hi	fb9d994e2c7013e4	model
 hi	fba89041047053f9	model
+hi	fba89b628d2b3bb4	human hand-translated 2026-12-21 (OpenBAO banner)
 hi	fbab9aaf3b9cf565	model
 hi	fbb860e21752ce70	model
 hi	fbc1d530302c9a2f	model
@@ -38371,6 +38461,7 @@ it	0dd97799b5031c1a	model
 it	0df7566184c691ee	model
 it	0dfee8d22174a772	model
 it	0e0bea9dfa997123	model
+it	0e14ba02449365eb	human hand-translated 2026-12-21 (OpenBAO banner)
 it	0e189168dfd7f5aa	model
 it	0e2990dd9583858f	model
 it	0e319fd62b9956ae	model
@@ -38589,6 +38680,7 @@ it	15d3b756e70ed294	model
 it	15d7bea77b00ace1	model
 it	15e13e7331a68ddf	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	15e6318cf5639fab	model
+it	15e7c7fd15ac6331	human hand-translated 2026-12-21 (OpenBAO banner)
 it	15ea891041f7d9df	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
 it	15f22ed33a51ce4e	model
 it	15fb9d6c28165ee9	model
@@ -38775,6 +38867,7 @@ it	1b7bb68b7d4fb411	model
 it	1b85a4d88be788a7	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 it	1b8ecc90cc392910	model
 it	1b91f1ada219a56c	model
+it	1bb7c855b811b701	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 it	1bc0aa2c8e2098af	model
 it	1bc15dca15bc436d	model
 it	1bc441fedac9d0a3	human Hand-translated (live database dump wording), reviewed
@@ -39063,6 +39156,7 @@ it	25a8d07b6e51706e	model
 it	25a9d1a34e71e108	model
 it	25ae096e3a27df4f	model
 it	25b15d35d8562af9	model
+it	25bd5a7b5894c6eb	model
 it	25dbb42699143cf9	model
 it	25df0d1f227e5e11	model
 it	25e58a00bb133c18	model
@@ -39155,6 +39249,7 @@ it	286a0b61ea464e08	model
 it	28745ef766a630fe	model
 it	287983797c0742e0	model
 it	287e167369fb5dbf	model
+it	28902df7843558b0	human hand-translated 2026-12-21 (OpenBAO banner)
 it	289d60e5e9bc6fdd	model
 it	28a14e6de7083ee0	model
 it	28a1617b952f71ca	model
@@ -39956,6 +40051,7 @@ it	43538ccf8d5e7383	model
 it	4370b34d85c4a731	model
 it	43745f3a641bcd94	model
 it	438140eeb9bcd199	model
+it	4384957c63382645	human hand-translated 2026-12-21 (OpenBAO banner)
 it	4386bca7c5eefae7	model
 it	4390591258b86a30	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 it	4392dd1cad576b63	model
@@ -40091,6 +40187,7 @@ it	47a46626ddc2b913	model
 it	47c29b8109b5c2f3	model
 it	47cbae95f5ecc899	model
 it	47da3a25108210cc	model
+it	47e0de3fbce8be43	model
 it	47e136477255873d	model
 it	47e29655bf196ddd	model
 it	47ec52fa313fa74a	model
@@ -40245,6 +40342,7 @@ it	4d0de553cf438ca1	model
 it	4d35305e668191d2	model
 it	4d356e54ae3960fe	model
 it	4d3a658981487978	model
+it	4d3edb85255ee0dd	human hand-translated 2026-12-21 (OpenBAO banner)
 it	4d4212b31e8a56d9	model
 it	4d4a156d39a755fd	model
 it	4d4ada7b3601e185	model
@@ -40457,6 +40555,7 @@ it	542c0beca166cf6e	model
 it	542eec0700667f58	model
 it	5436ed213c709ac5	model
 it	543872e72fc0640b	model
+it	54414104ea75e24d	human hand-translated 2026-12-21 (OpenBAO banner)
 it	5441c8fe9aef8ecd	model
 it	5451ec89ee27a693	model
 it	54535146db709b01	model
@@ -41912,6 +42011,7 @@ it	865d7675654acfbc	model
 it	865db3e4260bc1b8	model
 it	865f617a4daf7535	model
 it	866053122e07bef8	model
+it	86610fd30665f6ed	human hand-translated 2026-12-21 (OpenBAO banner)
 it	8661b965300b1eba	model
 it	8673ddc12552b64b	model
 it	86747ae7bcecf25b	model
@@ -42320,6 +42420,7 @@ it	941e77d1277765fa	human Hand-translated (kernel and package cleanup, 27.8), re
 it	942096748c831d71	model
 it	9420c38efa8063df	model
 it	942b4cb880295569	human hand-translated 2026-12-15 (account/test emails), reviewed against English
+it	942c963853e74ad7	human hand-translated 2026-12-21 (OpenBAO banner)
 it	944eb38f02585d9e	model
 it	945c220952371aa5	model
 it	945fd95396b71b88	model
@@ -42565,6 +42666,7 @@ it	9d130176d7cf3b5c	human hand-translated (ROADMAP 28.24 gone-host backups), rev
 it	9d150530b3564044	model
 it	9d1bd157963d7255	model
 it	9d28c7fff04ff72e	model
+it	9d2cf745d56fecfd	human hand-translated 2026-12-21 (OpenBAO banner)
 it	9d38403652d04c47	model
 it	9d40235383b86210	model
 it	9d52d2cfb313a6ab	model
@@ -42740,6 +42842,7 @@ it	a1f5da59665d2305	model
 it	a1f776dc3178db19	model
 it	a1f81d5f91e784a7	model
 it	a209d48f114a3603	model
+it	a20e4fb8e8d81780	human hand-translated 2026-12-21 (OpenBAO banner)
 it	a215e9433b16e1c5	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	a21a18bbf179d855	model
 it	a21a8db2a5d42a5c	model
@@ -43683,6 +43786,7 @@ it	c0814b8ec6d76f75	model
 it	c083a921fc24e936	model
 it	c08c5d40245303e7	model
 it	c0920bc39cae2ca2	model
+it	c0921374d6f5aa96	human hand-translated 2026-12-21 (OpenBAO banner)
 it	c09591522cab51c0	model
 it	c09758d25efa19e7	model
 it	c09796b4ebe74c98	model
@@ -44320,6 +44424,7 @@ it	d76e6bde59f44eaa	model
 it	d77b42819d06b87a	model
 it	d77d8a49b9571e49	model
 it	d787f30faf48970e	model
+it	d793f74511e68249	human hand-translated 2026-12-21 (OpenBAO banner)
 it	d7a99144cc46653e	model
 it	d7ad5aacae36dd73	model
 it	d7ad920f1299b541	model
@@ -44610,6 +44715,7 @@ it	e12f45376c535e05	model
 it	e1368372f07f3048	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 it	e139d97d7aba93f9	model
 it	e13aa3b59ed1456f	model
+it	e13acb8f2df02461	human hand-translated 2026-12-21 (OpenBAO banner)
 it	e13e79a13cb834c4	model
 it	e146f0ce0f3e28e6	model
 it	e14727d0b7044819	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -44910,6 +45016,7 @@ it	ebadc51a8f5898be	model
 it	ebafe5eeaf40273b	model
 it	ebb762ed8144a52a	model
 it	ebc054186f767895	model
+it	ebcbd794f53f2c65	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 it	ebd04bb18d00e02c	model
 it	ebd18fd75a9bf173	model
 it	ebd387de3acd10d1	model
@@ -45257,6 +45364,7 @@ it	f6fbf9e9f28c0500	model
 it	f6fc4bd9275d3b98	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 it	f6ff2e85a161d9e1	model
 it	f705169a3ecf1f0b	model
+it	f70d701d047e97ff	human hand-translated 2026-12-21 (OpenBAO banner)
 it	f712f20cd9d0a3bb	model
 it	f72ebc4ec53c8aee	model
 it	f74d63e6b87dac98	model
@@ -45637,6 +45745,7 @@ ja	047db640eaad451a	model
 ja	0483c8ff5facec68	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
 ja	04848ae3827e2cf1	model
 ja	048a7a6a9b27185c	model
+ja	048ee303981468bc	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	049221a8a9a80e66	model
 ja	04a1d5b31de2b9bf	model
 ja	04a2befd06fbad99	model
@@ -47139,6 +47248,7 @@ ja	370f1712ba48900a	model
 ja	37137bdb08a3392a	model
 ja	3720900193bd3988	human hand-translated for child host sizing (28.32)
 ja	372201ffde92d31e	model
+ja	372982b6bdfada06	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	3729ff041d3b0183	model
 ja	372debe63c956e06	model
 ja	373070faa4843008	model
@@ -47245,6 +47355,7 @@ ja	3a74e37fb39da106	model
 ja	3a8dd438deadfe18	model
 ja	3a8f69eba96e1e31	model
 ja	3a9161a921e34e8d	model
+ja	3a993e9dd690934c	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	3aa288b750bbced1	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ja	3aa4de67aa96ddea	model
 ja	3aa6393f57005fd4	model
@@ -47461,6 +47572,7 @@ ja	4121110640c120da	model
 ja	412b72feddcc321e	model
 ja	412c55df46468a0b	model
 ja	412ef7315d537b7e	model
+ja	41319c212d2fb316	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	4136a31058dbd7a9	model
 ja	413b123d9c8e37de	model
 ja	413b1769a8db0206	model
@@ -47662,6 +47774,7 @@ ja	489b8ca6562fb1c6	model
 ja	48a0aa2a95911ac7	model
 ja	48ba5898e2c821af	model
 ja	48c59c8fe1f16bd2	model
+ja	48cd1d1d3c8a5ea0	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ja	48e094de88ab4512	model
 ja	48e33249abdec0d0	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	48e9e3f015ac89ec	model
@@ -47794,6 +47907,7 @@ ja	4da8570a6ae9b443	model
 ja	4db230f1782e7d40	model
 ja	4db49103812055aa	model
 ja	4dc0af53d4bfbc45	model
+ja	4dc1c8dab1b343fd	model
 ja	4dc1fce20c84d8ad	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	4dc978886d755d41	model
 ja	4dd03eaa522c3df5	model
@@ -47825,6 +47939,7 @@ ja	4ebbca06c2032da8	model
 ja	4ebbe0d530fc9751	model
 ja	4ee41d3aff0985d4	model
 ja	4eedc587f94ccc77	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+ja	4ef24396b91efd42	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	4ef2fe6dd0109f54	model
 ja	4ef905be6246053d	model
 ja	4f06ce502900c857	model
@@ -47920,6 +48035,7 @@ ja	51f4c6237d2f99d0	model
 ja	51f6c986fe37202b	model
 ja	51f83b2443d22e62	model
 ja	51f9b32bc261c10c	model
+ja	5204804d1e2eda1b	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ja	52116a66b27c1929	model
 ja	522b87710c0c8df2	model
 ja	522f630069958358	model
@@ -48022,6 +48138,7 @@ ja	55e07af6c3100525	model
 ja	55e0fc053b4781e5	model
 ja	55e28768b6554656	model
 ja	55f23321bb5fed10	model
+ja	55fae3beafa756f9	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	5601cb0a47fcf1ba	model
 ja	56037ae28d93b775	model
 ja	5652bf1d70ff7e7e	model
@@ -48133,6 +48250,7 @@ ja	5a567974b76f4983	model
 ja	5a56daea7f5782d1	model
 ja	5a633ea61274122e	model
 ja	5a6be84014d07a3c	human hand-translated 2026-12-15 (account/test emails), reviewed against English
+ja	5a72de35932bf928	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	5a79056903c4fcd7	model
 ja	5a827dc119eacb70	model
 ja	5a9eb4005c8ae1aa	model
@@ -48262,6 +48380,7 @@ ja	5eba2c25ade7d499	model
 ja	5ebc1610f492f429	model
 ja	5ece9c1e4d825ae6	model
 ja	5ed3d94dd373dddd	model
+ja	5ee275a3420e55d7	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	5ee4feb71f26038b	model
 ja	5ef1b6433dbf0849	model
 ja	5eff865339adbba9	model
@@ -49509,6 +49628,7 @@ ja	8952a5df2e6d2f8d	model
 ja	895d6874583ff686	model
 ja	895da5752efcdfdf	model
 ja	89610724979edd1f	model
+ja	896a8cb00cdea8f5	model
 ja	89756196262690b4	model
 ja	897799b7b51455fb	model
 ja	897e16e4b17bc54a	model
@@ -49559,6 +49679,7 @@ ja	8ac57859f8b5aa54	human hand-translated by Claude for 28.29 (server TLS certif
 ja	8ad00e2bf171f90e	model
 ja	8ad0466aac897484	model
 ja	8ad9258f264cc9b0	model
+ja	8ae258402306b155	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	8ae80e5bfa625d70	model
 ja	8aee99ff71737ee9	model
 ja	8b0913b3e4c12bfe	model
@@ -50156,6 +50277,7 @@ ja	9e01441209d8460f	model
 ja	9e0c053aa773aaaf	model
 ja	9e1e5e7a03c3cf90	model
 ja	9e22b6dc0ea891a2	model
+ja	9e2e43f9592fb222	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	9e3d1b84070916e5	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ja	9e48558b47826ffb	model
 ja	9e4b02a2b8431ad6	model
@@ -50710,6 +50832,7 @@ ja	b0fecc44226c4130	model
 ja	b104c76b501147ab	model
 ja	b113ebc6bbaf8666	model
 ja	b114ae8ef30d8c6c	model
+ja	b1199672f26f0c50	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	b1275f552e99d367	model
 ja	b143fa5fe52ab77a	model
 ja	b14aa5637b862206	human hand-translated for child host sizing (28.32)
@@ -50764,6 +50887,7 @@ ja	b2e7a501fa3c3433	model
 ja	b2ea523c18d08469	model
 ja	b2ef5472451c0199	model
 ja	b2f5f02121564755	model
+ja	b2fd83026b2e464d	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	b3025c2a189d7621	model
 ja	b3221bb708ef64bd	model
 ja	b338db44d3c14220	model
@@ -51957,6 +52081,7 @@ ja	da485d857840b084	human hand-translated by Claude for the Restart SysManage no
 ja	da492c9d6077082e	model
 ja	da5e5f85d3496ce6	model
 ja	da61b7dd1cf5d1f0	model
+ja	da66b4061739450f	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	da9811e9fb4402a7	human hand-translated for ROADMAP 28.16 platform parity (G6/G8/G21), reviewed
 ja	da9e31251766ae37	model
 ja	dab5162fae7ef357	model
@@ -52025,6 +52150,7 @@ ja	dc6fda1770447fe1	model
 ja	dc7371084e58fecd	model
 ja	dc77ed550499c348	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ja	dc7b596f5448f168	model
+ja	dc816ed4d7e5ab9c	human hand-translated 2026-12-21 (OpenBAO banner)
 ja	dc8a873df2fc4833	model
 ja	dc8d822c98376b5a	model
 ja	dc8f56f3c5e51599	model
@@ -53095,6 +53221,7 @@ ja	ffdad54d5f964c98	model
 ja	ffec4df167221a75	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	ffeddb7250f0f401	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ko	000720793ccf98a7	model
+ko	000bc03fc9096638	model
 ko	000ca839b27ebbf5	model
 ko	00137679ea4f902a	model
 ko	0015a488423f5342	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -53980,6 +54107,7 @@ ko	1d7ccfc50e4d7f45	model
 ko	1d8474119a7ecc2c	model
 ko	1d8d7709e394ec85	model
 ko	1d8f3b9b47d6cf59	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
+ko	1daca7f4a8d47b89	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	1dbf96c1a2460bc3	model
 ko	1dc0827f0df98d4e	model
 ko	1dcb9cd793f67393	model
@@ -54040,6 +54168,7 @@ ko	1f6349293656a0a8	model
 ko	1f6458fb687f9482	model
 ko	1f7156c9f39c2951	model
 ko	1f732831bb2a58c0	model
+ko	1f74006a79f39715	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ko	1f8966f2abd3838e	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ko	1f8a27ad6f167461	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 ko	1f92d8665a575182	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -54838,6 +54967,7 @@ ko	3ae9d62a0820fb6e	model
 ko	3ae9fa00e24601e3	model
 ko	3aed6c1fe8098778	model
 ko	3af2f861496bb4cc	model
+ko	3af9e235dbb2d726	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	3b00dba77373ba4f	model
 ko	3b0bb0813126e600	model
 ko	3b0d32a8d543f122	model
@@ -54976,6 +55106,7 @@ ko	3f26bf83e78cc049	model
 ko	3f4be764fc3ec789	model
 ko	3f5dbae5f13db74c	model
 ko	3f610aafedfb6fbd	model
+ko	3f657c1334af92d0	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	3f6ed67df7b596ba	model
 ko	3f70c80fa33fbc15	model
 ko	3f77aebf9dfdd1ad	human Hand-translated (clone to a virtual machine), reviewed
@@ -55045,6 +55176,7 @@ ko	412171160543172f	model
 ko	4124ad8a7231ae83	model
 ko	412539fea29f1e51	model
 ko	412b832737d8e9e0	model
+ko	412cffb34d2b1f1c	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	4139b314fbd35761	model
 ko	413c1187c09dcadc	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ko	4148774101e92b89	model
@@ -56232,6 +56364,7 @@ ko	687e8f61992fbb5d	model
 ko	6884179e9ac31022	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 ko	688e62880ae095ec	model
 ko	689aa89af800f8b2	model
+ko	68a36a4855f6dfcd	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	68a4fb434b377aae	model
 ko	68a9380d8ba29128	model
 ko	68b26d44593e5ec3	model
@@ -56444,6 +56577,7 @@ ko	6fe8cfb3f64b2411	model
 ko	6ff02b12d7e474c9	model
 ko	6ff3104414151217	model
 ko	6ff91143e62d60fd	model
+ko	7003c132d4912545	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	7013fd0728d741b8	model
 ko	70166a64a7ad89f7	model
 ko	7022d7b30ee3a876	model
@@ -56517,6 +56651,7 @@ ko	72d262bf4c230145	model
 ko	72d7500d9d56c80d	human hand-checked 2026-10-20: column header naming the host a job ran on (the host or the storage host)
 ko	72e2de7eeb787237	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ko	72f6797a2d60a9fc	model
+ko	72fa0cb4c04271de	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	72fa87eedfa9c5ac	model
 ko	72fd7eb4dc4efa61	model
 ko	73133c9e0bcf0624	model
@@ -56638,6 +56773,7 @@ ko	76945b6bfcf891b3	model
 ko	76a3962c256228b1	model
 ko	76a7d9292e6bd3bb	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ko	76aed93ad3340832	model
+ko	76b1ce6aa55a187b	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	76b37fa36c35d9d6	model
 ko	76b91764c3af7947	model
 ko	76bce71c5346eaac	model
@@ -56773,6 +56909,7 @@ ko	7bceb520dafd29b8	model
 ko	7bd5db62900d4132	model
 ko	7be3d46a75cfe6b3	model
 ko	7bfbb8d4a6065504	model
+ko	7c00c6481cdcf8ef	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	7c012f6e31c50637	model
 ko	7c06d5b297e388b2	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 ko	7c0c4ec83a7c99e8	model
@@ -57339,6 +57476,7 @@ ko	8f3ecc2a772b3990	model
 ko	8f3f42dc2d6866da	model
 ko	8f57c0396c2c58c6	model
 ko	8f5b5022ea3ef6ae	model
+ko	8f5da6b50d06d876	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ko	8f6037229cfb9370	model
 ko	8f6f0a3cdcb806c0	model
 ko	8f71ea045145b9a2	model
@@ -57925,6 +58063,7 @@ ko	a3c485f5c51cdc7c	model
 ko	a3cbb004a42c88ec	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 ko	a3d73b890042199a	model
 ko	a3dc95aeb908d407	model
+ko	a3e3321918614c6b	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	a3ef43a17923bddc	model
 ko	a422bb9e6f8051bf	model
 ko	a436fae5d9dc0605	model
@@ -58418,6 +58557,7 @@ ko	b4dd9d19243a6240	model
 ko	b4ebf393b4b97ade	model
 ko	b4f46dacd7403f65	model
 ko	b4f92958e9bc562f	model
+ko	b4fbc751095a6a97	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	b4ff7982d99dbc17	model
 ko	b5027b3c2b867406	model
 ko	b502b7667c7ebc6c	model
@@ -58438,6 +58578,7 @@ ko	b55e61fba45d4f24	model
 ko	b55f2d76727a3723	model
 ko	b560bac94a39b132	model
 ko	b569a3466c5b9b78	model
+ko	b56a87266dc92e84	model
 ko	b5740d754b3d3e6a	model
 ko	b57b3924c3a7f4de	model
 ko	b58dc0121a48d315	human Hand-translated (live database dump wording), reviewed
@@ -59414,6 +59555,7 @@ ko	d5f5d0018617d75a	model
 ko	d5f6137c9d065635	model
 ko	d60ae10cbd7f3f3d	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ko	d60dcf69070c4693	model (verified in sysmanage-professional-plus)
+ko	d61f0372f9c2f7d8	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	d626f2220577b742	model
 ko	d62abdb18774ca3a	model
 ko	d62f94fd98bdcee0	model
@@ -60282,6 +60424,7 @@ ko	f44c21591385d3a9	model
 ko	f44d79e57636156d	model
 ko	f45b3153f125e29c	model
 ko	f4799ba1c6070bf5	model
+ko	f47c447d76aef8f9	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	f4807f2720c01db6	model
 ko	f48375253ffac5a7	model
 ko	f48fbd971e505ed3	model
@@ -60487,6 +60630,7 @@ ko	fa8c56ce4bde909b	human hand-translated signed commands / agent identity key s
 ko	fa90f76ecf63073b	model
 ko	faa0bf03c995f469	model
 ko	fab90ce262d494dc	model
+ko	fabc4df9e2574463	human hand-translated 2026-12-21 (OpenBAO banner)
 ko	fac0dfc8e88d1d66	model
 ko	fac6c1c696334dd0	model
 ko	facff92c0dd9e47c	model
@@ -61812,6 +61956,7 @@ nl	27b68a6ddd9f3011	model
 nl	27c355ddf0da3536	model
 nl	27c86c66a96af877	model
 nl	27d4388f8acbc342	model
+nl	27e44eab0638c42f	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	27e82cdc9fdc027b	model
 nl	27eb722a39078415	model
 nl	2802d078f5a763fb	model
@@ -62235,6 +62380,7 @@ nl	3722276f22c0acd0	model
 nl	372506d003bebaee	model
 nl	3728c7626448c63f	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 nl	372af427bf2a05b9	model
+nl	372ed06800c10c1d	model
 nl	372fb551c1431d72	model
 nl	373d2f6a194ea72f	model
 nl	374d2f5758b963b0	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
@@ -62292,6 +62438,7 @@ nl	38926ad6e22ed194	model
 nl	38a52404e2c8046b	model
 nl	38a9208a8844bc53	model
 nl	38cbe6d1c5011191	model
+nl	38d9219969f1df46	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	38dcc8abeaf9670b	model
 nl	38e0fc582d05d221	model
 nl	38e739946fbe97f5	model
@@ -63537,6 +63684,7 @@ nl	638f05fb64f27eaf	human Hand-translated and reviewed for the first-boot enroll
 nl	6396dc2cc4dbec86	model
 nl	6396f3f8a8cca028	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 nl	63a04ddc72f8a105	model
+nl	63a52a8bbb3cf55e	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	63afb79003eae88b	model
 nl	63bd143b65a063a3	model
 nl	63bda0a2bc434cf7	model
@@ -63549,6 +63697,7 @@ nl	63f2c36da7b6444c	model
 nl	6403106c0e05791b	model
 nl	6414a5523c47956e	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 nl	6414d68a2de56f41	model
+nl	64157f3e7c8c3bba	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	6417d8482ab42703	model
 nl	642380ab0df751c0	model
 nl	6429727616bc8af2	model
@@ -63563,6 +63712,7 @@ nl	646a723d5478db02	human hand-translation 2026-12-15 (fixed server error messag
 nl	648b15edece626c8	model
 nl	6491779c64c20476	model
 nl	64926416a131f959	model
+nl	649a3ccc02637b08	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	649d9224180ded38	model
 nl	64ace2785b199ce5	model
 nl	64b918074b32818e	model
@@ -63752,6 +63902,7 @@ nl	6b0c8167ac62b532	model (verified in sysmanage-docs)
 nl	6b110add0ce244b9	model
 nl	6b13bccafb3e143e	model
 nl	6b14898b49216ba4	model
+nl	6b2973b1cc38295a	model
 nl	6b2ec7b8abfe8484	model
 nl	6b36a25e8a19e79e	model
 nl	6b3993ee36654ef3	model
@@ -64116,6 +64267,7 @@ nl	77b453ab106e6568	model
 nl	77c01e062524c545	model
 nl	77c09c9dd427c527	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 nl	77cd323c3b20c48b	model
+nl	77d1c971acb46350	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	77d2bd780d5a590c	model
 nl	77d483e4d85a8a54	model
 nl	77d676a0ad0db833	model
@@ -64182,6 +64334,7 @@ nl	79dea3c62f3444b9	human hand-translated by Claude, reviewed against the Englis
 nl	79eb702eed9234d9	model
 nl	79eec3308a60ebaa	model
 nl	79f429c14908fbb2	model
+nl	79f9b71feb1f0fc7	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	7a00a8444eb173ef	model
 nl	7a0920a3cf8b51fd	model
 nl	7a0e86ef8a90aa30	model
@@ -64198,6 +64351,7 @@ nl	7a64e7cc17a72647	model
 nl	7a6fa76759e6819b	model
 nl	7a888bdc80ef63fe	model
 nl	7a8f20cc95d1400f	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+nl	7a930c4384ef9e8d	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 nl	7aa432371a6ea28e	model
 nl	7aa7ea87f4d25e49	model (verified in sysmanage-docs)
 nl	7aaf24e2dbcc7d41	model
@@ -64628,6 +64782,7 @@ nl	898134884414f761	model
 nl	8991f0b4eb411833	model
 nl	8993d415e5970f4a	model
 nl	89968b7391d61721	model
+nl	8997c7e700a38497	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	89a2051a59e18ca6	model
 nl	89a49d6985d73357	model
 nl	89ae65a0e36bafac	model
@@ -65342,6 +65497,7 @@ nl	a0f57554689cca9d	model
 nl	a0ff78da7e87037d	model
 nl	a103295cbbb6c522	model
 nl	a109a7422be0ff3e	model
+nl	a10ad6bdaa0b731e	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	a10e4dfd332bbeeb	model
 nl	a10e571ea238cde9	model
 nl	a10e911fb1d46ac1	model
@@ -66381,6 +66537,7 @@ nl	c3d77efd27678e2c	model
 nl	c3d9410bd7badd69	model
 nl	c3ded16aa15f7830	model
 nl	c3e7d13330b4c9a3	model
+nl	c3eafd41ea12fafb	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 nl	c3f408c4142ace76	model
 nl	c3f411e682ff3fe7	model
 nl	c3fd3a9bceebebb6	model
@@ -66493,6 +66650,7 @@ nl	c7991118ca9ed2df	model
 nl	c79f3045fb84b843	model
 nl	c7a6e639820acf73	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 nl	c7a8ba589bc5be76	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
+nl	c7a8c35e02813c9c	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	c7b2b2713c40371d	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 nl	c7b593eba73f60fd	model
 nl	c7c3280b91e827ff	model
@@ -66670,6 +66828,7 @@ nl	cd8b981ec9e9b6a7	model
 nl	cd9d1268e3d548c5	model
 nl	cda5130954aa2717	model
 nl	cdad85f7d93b9bcf	model
+nl	cdbde2fcf02e45f0	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	cdd9d659acaee8f1	model
 nl	cddb8005da9c16cd	model
 nl	cdde5cc8b6ead475	model
@@ -67431,6 +67590,7 @@ nl	e589dc7d5b332c16	model
 nl	e5906254e2f59443	model
 nl	e594092410c9c1ec	model
 nl	e5951b7060a08440	model
+nl	e598ea3c00fc0782	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	e59e4dca95872cc0	model
 nl	e5b331a9ec3d059e	model
 nl	e5b76c24fe9239cb	model
@@ -67600,6 +67760,7 @@ nl	eb31dd7a0cf1b595	model
 nl	eb4070df93ddfd9c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 nl	eb4348fd43a07c10	model
 nl	eb49cb49428297c4	model
+nl	eb4fec0e289edd9b	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	eb54b9e49f9ef040	model
 nl	eb5a482f16b3b398	model
 nl	eb605f46af8aefec	model
@@ -68108,6 +68269,7 @@ nl	fda54f197383317e	model
 nl	fdad1be55dc469b7	model
 nl	fdb7d3d271825896	model
 nl	fdc6878f03a76f1b	model
+nl	fdcbfd3bd675e43c	human hand-translated 2026-12-21 (OpenBAO banner)
 nl	fdcdfd077e09652b	model
 nl	fdd0aa61fa2bb850	model
 nl	fdefb6a9da09c81b	human hand-translated 2026-12-20 (28.4 request certificates)
@@ -68970,6 +69132,7 @@ pt	1ba14901ed33f1c0	model
 pt	1bb3b9c7338d8895	human hand-translated for ROADMAP 28.16 platform parity (G6/G8/G21), reviewed
 pt	1bbb7953cdb95443	model
 pt	1bbbe3a547351109	human hand-translated for child host sizing (28.32)
+pt	1bc29ce35cffe07c	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	1bcbf551011c9b5a	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 pt	1bd9852b33f971e1	model
 pt	1bdd61afa38fa1a6	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
@@ -69292,6 +69455,7 @@ pt	26d41bb900461b13	model
 pt	26d75dd2c72f0b88	model
 pt	26d7b6959e7c1aa7	model
 pt	26de0450162cde58	model
+pt	26e1f1bfe6d331b5	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	26ef51c7758ef49d	model
 pt	26f307be910b31d9	model
 pt	26ffe0a6c5ebc0a1	model
@@ -69455,6 +69619,7 @@ pt	2ccc7a51b327cdbe	model
 pt	2cd099c9227b693a	model
 pt	2cd10d09d991a231	model
 pt	2ceb60671204fe4b	model
+pt	2ceea7ab1c066373	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	2cf3b4d4e67b9d0d	model
 pt	2d03b741eff733e9	model
 pt	2d10ece3180fa52d	model
@@ -69867,6 +70032,7 @@ pt	3caab7ecc30a5b71	model
 pt	3cabdedf51f54a08	model
 pt	3cad253f7ec7fc44	model
 pt	3cc0b2a2e72dddbb	model
+pt	3cc7fb7c7e3315f4	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	3cc91e71e965de05	model
 pt	3cca7f6474e7e488	model
 pt	3cd1d7575af3b3c7	model
@@ -70722,6 +70888,7 @@ pt	59c6e1d8d6f72512	model
 pt	59cab124ac3220a0	model
 pt	59d7bb308749c641	model
 pt	59e6d75717a4fe10	model
+pt	59ebd77779fb294a	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	59f1f98398f8a787	model
 pt	59f85baea2166b35	human hand translation, reviewed (backup job progress and storage-in-use lines, 2026-12-20)
 pt	5a025c1c9b44eead	model
@@ -70840,6 +71007,7 @@ pt	5e0df6de1f0d7153	model
 pt	5e1976216506dd57	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 pt	5e4a63fd7250add4	model
 pt	5e4fc15c28f7ac71	model
+pt	5e5cf284a6443ab4	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	5e5e3cf3f2637feb	model
 pt	5e6321c25b4e4a04	model
 pt	5e64c615be71e3e9	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -71135,6 +71303,7 @@ pt	6748b629018df7f2	model
 pt	6749bee75890f742	model
 pt	6749dd29def757c3	model
 pt	674b9d4c94212d7b	model
+pt	67504121484f958d	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	67559cc908dd786e	model
 pt	6766fda2c42e3c53	model
 pt	677b1c7adae4688c	model
@@ -71332,6 +71501,7 @@ pt	6e1efd309719ce48	model
 pt	6e2405416b11d88b	model
 pt	6e29afe33937cf91	model
 pt	6e2f737365b8aab6	model
+pt	6e2fdc285c74d1b2	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	6e435916d9fd3f05	model
 pt	6e455f051d8eb63d	model
 pt	6e4581c43a567bc2	model
@@ -71590,6 +71760,7 @@ pt	763f3f10a5dd9065	model
 pt	76485435f35cff4f	model
 pt	764afb8b7143a95e	model
 pt	76577fc9c064ef03	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+pt	765b67b532888425	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	765c1620aa9fa7d4	model
 pt	7672d876d1fee974	model
 pt	767e87b532dda194	model
@@ -71747,6 +71918,7 @@ pt	7b83ee0188f9a459	model
 pt	7b9af4764df30a4a	model
 pt	7ba506fd1ccc28f8	model
 pt	7ba6bbb583b90857	model
+pt	7bad15c3960d440f	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 pt	7baf263b1127b223	model
 pt	7bbd1af2c9d1aa87	model
 pt	7bc431b791348de3	model
@@ -72889,6 +73061,7 @@ pt	a21c1ccd43295014	model
 pt	a21f40848d854e03	model
 pt	a22b578ff7fbd5dd	model
 pt	a236b92e2f782687	model
+pt	a23cfbbf62999790	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	a246788d3ece80f9	model
 pt	a2475374c17f6302	model
 pt	a248d7515fc8f2da	model
@@ -73502,6 +73675,7 @@ pt	b65ef95e89996bba	model
 pt	b662b00422ebbec9	model
 pt	b66555da1afb0c0b	model
 pt	b66c7a0d2534409b	model
+pt	b6774b375fbb8991	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	b67b19126f1bf373	model
 pt	b67de43848094076	model
 pt	b67de55e1eb72609	model
@@ -73645,6 +73819,7 @@ pt	bb0c8629a7bc3b66	model
 pt	bb1b2d44ebe2e921	model
 pt	bb2841517cc9a9ea	model
 pt	bb2d6bc5f93c0dfb	model
+pt	bb2e952878f8c6cf	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	bb308254cedf3cd6	model
 pt	bb309c864ac19602	model
 pt	bb35b3d400bffa7a	model
@@ -73885,6 +74060,7 @@ pt	c284767371b0472a	human hand-translated by Claude for the Restart SysManage no
 pt	c2a4778d8f691988	model
 pt	c2ace06af10ff2b7	model
 pt	c2b177903d488722	model
+pt	c2b76903e0a116ce	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 pt	c2bd039269f87f15	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 pt	c2bf630543dbfb33	model
 pt	c2c00518ebd773c9	model
@@ -74094,6 +74270,7 @@ pt	c9ad3ec8cf5518a8	model
 pt	c9ba9a9a610af6da	model
 pt	c9c116e537ecabd8	model
 pt	c9cf5f2216c64a3c	model
+pt	c9e05a202441a451	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	c9ed255c96594564	model
 pt	c9f1edf17b66d23c	model
 pt	c9f9f0d463a4dd6f	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
@@ -74616,6 +74793,7 @@ pt	dc3f982973e0396d	model
 pt	dc5a6d5bbcdcc333	model
 pt	dc69c13eaeaba030	model
 pt	dc6fa208c84fd5ff	model
+pt	dc752de83b95c7df	human hand-translated 2026-12-21 (OpenBAO banner)
 pt	dc77b5224b85f00e	model
 pt	dc925eda669e93b0	model
 pt	dc9a68bf271909e1	model
@@ -75659,6 +75837,7 @@ pt	fdcdb89f69140b7a	human hand translation, reviewed (reboot deferral + interrup
 pt	fdcea98eba5f531d	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 pt	fde17006986c3b41	model
 pt	fe0b9055469ad7a5	model
+pt	fe11ad5e7ab97f4e	model
 pt	fe16b957e9145ee2	model
 pt	fe183eff806c8e1d	model
 pt	fe1da2820f056d15	model
@@ -75666,6 +75845,7 @@ pt	fe1e7e4f58d4862e	model
 pt	fe21d0b4893ba374	model
 pt	fe27671cefa4c0d3	model
 pt	fe328a02122cbb1c	model
+pt	fe3c001ae762cb2b	model
 pt	fe3c852545feaf97	model
 pt	fe3da39d6bc6a7cd	model
 pt	fe3f7abccccb058f	human Hand-translated (clone to a virtual machine), reviewed
@@ -75745,6 +75925,7 @@ ru	00f1ae48d65c1d09	model
 ru	00f20b7730f983fd	model
 ru	00fdbd9da571ff6a	model
 ru	010af32309064b79	model
+ru	010fd22bb1b1b74d	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	01150ea4417df06b	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 ru	0122a359fe1035fe	model
 ru	01286aa12da3ae8b	model
@@ -75842,6 +76023,7 @@ ru	03bfab1ccab6fba2	model
 ru	03c4384704421efb	model
 ru	03e048f104868fb8	model
 ru	03e14489263a8ff2	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ru	03eafce467875d26	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	03f4e94b8fbbd2ea	model
 ru	03f6e6fda6456e47	model
 ru	03f85bd3c6f4d54e	model
@@ -75928,6 +76110,7 @@ ru	06aabf01312122b3	model
 ru	06aecf3190864b86	model
 ru	06b2a4db45880f52	model
 ru	06b8bd290e4ef5e3	model
+ru	06be5e4ccd5f5ba4	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ru	06caa865d5a57452	model
 ru	06caf7b9e0f2b85b	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ru	06cd8a7c0809ee63	model
@@ -77179,6 +77362,7 @@ ru	30f3bb40bc2fb4ce	model
 ru	30fb6866ae330ad2	model
 ru	310aa0754573b840	model
 ru	310c038ceb1dc557	model
+ru	310d28309000e2f1	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	311c01abdede4f8e	model
 ru	311eda7b9a4533a1	model
 ru	31246f3d8d0c539a	model
@@ -77374,6 +77558,7 @@ ru	372c3d69929d09bb	model
 ru	37400fbd9d7e7fbe	model
 ru	3740bf84508dd9a4	model
 ru	37492e0e216d2287	model
+ru	37498cfec09c05d0	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	37546951fd2b34bf	model
 ru	3756d0441f43df55	model
 ru	375dceff6c4f7aa1	model
@@ -77615,12 +77800,14 @@ ru	3fa0f0e4df3a3af9	model
 ru	3fa0fda2ee7c1758	model
 ru	3fc6140c136a76de	model
 ru	3fca86bf9b2a27ed	model
+ru	3fca9f2bf637cb33	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	3fcfe285c9ccf315	model
 ru	3fd2fcbc500af6c2	model
 ru	3fda374c17444804	model
 ru	3fe9925cd0f2f5d6	model
 ru	3feeee670e3a7d7b	model
 ru	40046fbe5874db8d	model
+ru	4007b470faf9a15c	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	4010f8fd9d77ae50	model
 ru	401356abb6ed2db0	model
 ru	40208fbd7700f0ae	model
@@ -77969,6 +78156,7 @@ ru	4c252b1e6d87a1cd	model
 ru	4c339bfadf449f3b	model
 ru	4c339e478773d1af	model
 ru	4c369fed5b5a7b6d	model
+ru	4c3ac4ee2fdeeadc	model
 ru	4c3e886d01632a0a	model
 ru	4c40b15c27a7ff24	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	4c46dd3bd9aac876	model
@@ -79248,6 +79436,7 @@ ru	77567ad390a45868	model
 ru	775bb91c0ea22c4e	model
 ru	775ea94e2c08d506	model
 ru	7761bf810aeedee5	model
+ru	77633cb35a42f5bb	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 ru	77734efd9bc69bd5	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ru	7788fff20b62d44a	model
 ru	778c7d8f33a772ec	model
@@ -79469,6 +79658,7 @@ ru	7ed26ae732b33d79	human Hand-translated and reviewed for the first-boot enroll
 ru	7ed37243e1306eaf	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	7ed574ab59483c6a	model
 ru	7ed5e37b905372f6	model
+ru	7edfb1f1b2658946	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	7ee4e32e23e8d14b	model
 ru	7ee4e353fce9730c	model
 ru	7ef6f0f3ce4606ff	model
@@ -80423,6 +80613,7 @@ ru	9e9bf21730e458ec	model
 ru	9e9e8e66a21b1ac8	model
 ru	9ea2443ba407a976	model
 ru	9eb4352438069a6e	model
+ru	9eb829b758247fd4	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	9ee62c754878854e	model
 ru	9eed1101b4da4534	human Hand-translated (clone to a virtual machine), reviewed
 ru	9ef30aae85e95dab	model
@@ -80940,6 +81131,7 @@ ru	af6adf95d7cbbb66	model
 ru	af6f0a5c7cbe603d	model
 ru	af7c817e7f09f6c2	model
 ru	af7f4bc50b686610	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+ru	af8d3d5a208f328c	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	af8e29cb843aa611	model
 ru	af8ed956bffe06b4	model
 ru	af97ea8e13cfa2dc	model
@@ -81177,6 +81369,7 @@ ru	b897ef3b1c179c49	model
 ru	b8aa0c0c12af900f	model
 ru	b8ae1101445928d7	model
 ru	b8b54f60710b8d3c	human Consistent with the UI's existing term for fleet (nav category Парк / Machinepark, configFleet.title, advisor.summary.fleetTitle); the glossary sense (machines under management) is what it means
+ru	b8b9d9dde0554415	model
 ru	b8c427959a9829a7	model
 ru	b8c73e9027b2175e	model
 ru	b8cf8692340aa3c1	model
@@ -81210,6 +81403,7 @@ ru	b9804cf9f7ff450e	human hand-translation 2026-12-15 (fixed server error messag
 ru	b98083568a2274ae	model
 ru	b9845886170fa7af	model
 ru	b992fccd48c34232	human hand-reviewed 2026-11-17: correct domain sense (a fleet is one rollout group of hosts; canary = the first test fleet; soak = observation period); the verifier read the bird / all machines
+ru	b993b4e668f9f3b8	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	b99738d1859f5e88	model
 ru	b99bae61ac5f1d76	model
 ru	b99f6409334fb705	model
@@ -81322,6 +81516,7 @@ ru	bd2ca36df2eb4e82	human hand translation for backups of hosts that are gone, r
 ru	bd33d76bd4bc1dc1	model
 ru	bd3a792089a0d1b5	human Hand-translated (clone to a virtual machine), reviewed
 ru	bd45241ae9a5505d	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
+ru	bd5a9d1b719b4852	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	bd5bf102640fe06c	model
 ru	bd63fd74f3124fef	model
 ru	bd668e3ad4b96d83	human hand-translated for child host sizing (28.32)
@@ -83106,6 +83301,7 @@ ru	f7fc202a597fd1de	model
 ru	f800b74b917f83e9	model
 ru	f80900a8cc53b9f2	model
 ru	f81446e770831515	model
+ru	f81944545093adda	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	f83138c8b053720a	model
 ru	f839e1893d76e07e	model
 ru	f83c3f0e119a0b69	model
@@ -83114,6 +83310,7 @@ ru	f845590ec85f6ef9	model
 ru	f87960e07cd16bf2	model
 ru	f88def98d309076a	model
 ru	f896791e81be5b54	model
+ru	f89e3660b20d4a55	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	f8a0dd9300371d40	model
 ru	f8b5003758f56b57	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ru	f8c7642285710ffb	model
@@ -83153,6 +83350,7 @@ ru	f9ca5dbe8613f976	model
 ru	f9e2e0ecc65d1391	model
 ru	f9e6fb280224f862	model
 ru	f9e7927697296607	model
+ru	f9e9560700191a83	human hand-translated 2026-12-21 (OpenBAO banner)
 ru	f9e9885a44441fd2	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ru	f9f5292e4eb70877	model
 ru	fa0d2dc99ec47a98	model
@@ -83408,6 +83606,7 @@ zh_CN	01e294cc7d335d51	model
 zh_CN	01f09c0d3e1d9283	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	01fc5f166f59fbb5	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	02074141d2951a0e	model
+zh_CN	020adfe16403f889	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	0213cfc60e5e4f4d	model
 zh_CN	02163a250673b79c	model
 zh_CN	0219ea7ba52e3786	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -83607,6 +83806,7 @@ zh_CN	07fdcb9f067b8a28	human hand-translated for ROADMAP 28.16 platform parity (
 zh_CN	07ff79df6c7d663b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	081c204e3594392a	model
 zh_CN	081d3a7d4c6563f2	model
+zh_CN	0824b39c13db4901	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	08474367d58d5b70	model
 zh_CN	084e29d1d6350866	model
 zh_CN	08565e6ed3bf94a6	model
@@ -83980,6 +84180,7 @@ zh_CN	14cf2c22d2af21e2	model
 zh_CN	14cf978d0bdad0a4	model
 zh_CN	14d4ff8d6416d1af	model
 zh_CN	14d908a5cd8b918e	model
+zh_CN	14fbcd75726620aa	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	14fcf3e77622bd39	model
 zh_CN	14ff2579dcf04222	model
 zh_CN	150492e43d2c16d9	model
@@ -84090,6 +84291,7 @@ zh_CN	18ba41eaa60f0f7a	model
 zh_CN	18cbbc3d47601290	model
 zh_CN	18d00d3b57b9fab6	model
 zh_CN	18e011be985ab95c	model
+zh_CN	18e70d71e2eccd35	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 zh_CN	18ea8610693a5e16	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	18eb856b62aeda8d	model
 zh_CN	18f12ae788bc44b5	model
@@ -85540,6 +85742,7 @@ zh_CN	4927c982ac8cf0c7	model (verified in sysmanage-docs)
 zh_CN	49293820cbcafdad	model
 zh_CN	493f5ed40f2f1c3e	model
 zh_CN	494615aefe0a435e	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
+zh_CN	494af4a325b73e67	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	494b11e37492c4b9	model
 zh_CN	494ccbe996453c4b	model
 zh_CN	494f42ab00109bfb	model
@@ -85762,6 +85965,7 @@ zh_CN	5064b72c2e899bcf	model
 zh_CN	5065bdd42e218739	model
 zh_CN	50871ee3dc9f18c3	model
 zh_CN	5090afd1bc57a24b	model
+zh_CN	509b7a12e96f29a0	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	50a68d6d0a021a25	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_CN	50af5387f899ca7e	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 zh_CN	50c0c0e424ec3ab2	model
@@ -85990,6 +86194,7 @@ zh_CN	58a84e7a36385e43	model
 zh_CN	58c1dfdfd6d9d3fe	model
 zh_CN	58ce7f765fb2daf3	human Hand-translated (Apple Watch device type), reviewed for meaning
 zh_CN	58daee99db01b69e	model
+zh_CN	58eb8680d3d114ed	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	58ee77f4522f40ce	model
 zh_CN	58f7119a5eddf652	model
 zh_CN	58f95f56aaea26fb	model
@@ -86246,6 +86451,7 @@ zh_CN	61dc74ee19d04200	model
 zh_CN	61dceb4b734b96d6	model
 zh_CN	61e53d9fb4a8d19a	model
 zh_CN	61e55cadedf9b22b	model
+zh_CN	61e70dc14c4c42f8	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	61eb86f411236aa8	model
 zh_CN	61ec38724dd4538b	model
 zh_CN	61f19faf91080c3f	model
@@ -86562,6 +86768,7 @@ zh_CN	6d58bd012ad5bec7	human hand-translated by Claude for 28.29 (server TLS cer
 zh_CN	6d6474f4979f346f	model
 zh_CN	6d6760ec95943f07	model
 zh_CN	6d6d34d0d2ee5cc5	model
+zh_CN	6d6ee427e499146c	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	6d7072a14dc7f415	model
 zh_CN	6d757e1ee4a57ff4	model
 zh_CN	6d78039df72918ec	model
@@ -86834,6 +87041,7 @@ zh_CN	7724a3a0465488f0	model
 zh_CN	7730639e2641abc4	model
 zh_CN	773237eb8ba3044c	model
 zh_CN	773d61a743258d7d	model
+zh_CN	773ee0832a658446	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	77450b8766d172fa	model
 zh_CN	77519795d28413e3	model
 zh_CN	77575e5a6a4cc5c2	model
@@ -87722,6 +87930,7 @@ zh_CN	9500693300213b17	model
 zh_CN	95106713747cdff6	model
 zh_CN	95133cedd9b1c6fb	model
 zh_CN	951645e131139c80	model
+zh_CN	951da347067ab67c	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	953a088daa470b5d	model
 zh_CN	953bdf2669da5479	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 zh_CN	954807b536336078	model
@@ -87931,6 +88140,7 @@ zh_CN	9b69d761d5a254d8	model
 zh_CN	9b6ca5b39cf19d06	model
 zh_CN	9b6de110412a5437	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	9b72a1a5108ac99e	model
+zh_CN	9b776c98e8e5ccfe	model
 zh_CN	9b7f0bcf719c3f71	model
 zh_CN	9b842e52966b85a5	model
 zh_CN	9b896395a13559d9	model
@@ -88037,6 +88247,7 @@ zh_CN	9f0c09807acac292	model
 zh_CN	9f0d810f25a4d239	model
 zh_CN	9f19d7eb6211c867	model
 zh_CN	9f24c9e095da6516	model
+zh_CN	9f494f351c8deb4a	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	9f4983cfe9341f04	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	9f4ab54c6a5612c1	model
 zh_CN	9f5005d14b2b3823	model
@@ -88906,6 +89117,7 @@ zh_CN	bde3c5cd3b325f10	model
 zh_CN	bde45855cab313c8	model
 zh_CN	bde6ce992f9bcf80	model
 zh_CN	bde8010f46eef290	model
+zh_CN	bdf360588008301c	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	bdf59c46c1fd88a8	model
 zh_CN	bdfe43a4cd92bde4	model
 zh_CN	be03428e363385eb	model
@@ -89163,6 +89375,7 @@ zh_CN	c5d2b584c6fd21a5	model
 zh_CN	c5d8ca76b464b514	model
 zh_CN	c5deff24729fe064	human hand-translated for child host sizing (28.32)
 zh_CN	c5f02d8de130582b	model
+zh_CN	c5f247fdadfd9d0e	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	c5f44b5d594590ab	model
 zh_CN	c60a584622cfa83b	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	c621acc7c998621f	model
@@ -89328,6 +89541,7 @@ zh_CN	cbb5e44b4ffa39c3	model
 zh_CN	cbc185dc64fc5418	model
 zh_CN	cbc55f3e872ac4c7	model
 zh_CN	cbc62a78a986493b	model
+zh_CN	cbc6c99baafc58d4	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_CN	cbd26863401772f2	model
 zh_CN	cbdbb39cbc80e942	model
 zh_CN	cbe7296ceb39258c	model
@@ -89660,6 +89874,7 @@ zh_CN	d6cc5eb4040dcba0	model
 zh_CN	d6ebc3bc9cae0f1e	model
 zh_CN	d6f35523789b1f5a	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	d6f7a9479b03cddd	model
+zh_CN	d6fbc3c56370a547	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 zh_CN	d6ff39dd7376c2b1	model
 zh_CN	d707f59a014099ad	model
 zh_CN	d715a9015ec02649	model
@@ -89987,6 +90202,7 @@ zh_CN	e15af6a58b498e2d	model
 zh_CN	e17c892d0d2a4268	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 zh_CN	e17f4eb5248a3eca	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	e18d10907ca07e12	model
+zh_CN	e198b1d9103d9a29	model
 zh_CN	e1aa90082b08a97e	model
 zh_CN	e1af49278eb8b697	model
 zh_CN	e1b5f9b971d658e7	model
@@ -91581,6 +91797,7 @@ zh_TW	164dfe13dc4dd5a2	model
 zh_TW	1659a91120461b14	model
 zh_TW	165a9a34b93793ba	model
 zh_TW	165d862a4d3e42ba	model
+zh_TW	1660f87285398f71	model
 zh_TW	16743f9b1fd008eb	model
 zh_TW	16882214b5880137	model
 zh_TW	168b4687e5850bc5	model
@@ -91987,6 +92204,7 @@ zh_TW	2541ec7a1118cb16	model
 zh_TW	255fe9b1bbd7b07b	model
 zh_TW	256430985217ce84	human hand-translated for child host sizing (28.32)
 zh_TW	256d15aeeb4bbb60	model
+zh_TW	2574af08e7e8548f	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 zh_TW	257586cad465220c	model
 zh_TW	257a5339946ea1cc	model
 zh_TW	2581d963b73e60ac	model
@@ -92416,6 +92634,7 @@ zh_TW	330e38037ec8c9d9	model
 zh_TW	330f06a5a814e45e	model (verified in sysmanage-docs)
 zh_TW	331204963f3450e2	model
 zh_TW	3317d06f045c6834	model
+zh_TW	331be59fcdb00c71	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	331e66d821512cbe	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 zh_TW	332340964a4ccd26	model
 zh_TW	3324421609bbe251	model
@@ -92495,6 +92714,7 @@ zh_TW	3594c85bf868877e	model
 zh_TW	359a39b1f326cbf9	model
 zh_TW	359eeab395c1cd78	model
 zh_TW	35ab10ed641cabf3	model
+zh_TW	35af7b27a29a51e6	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	35ba9827a8be6b0f	model
 zh_TW	35bc29d27fc523eb	model
 zh_TW	35c24bca1cc6277c	model
@@ -92692,6 +92912,7 @@ zh_TW	3ba39213ff375122	model
 zh_TW	3bb3ed4e156c2063	model
 zh_TW	3bc00d72ee9339d4	model
 zh_TW	3bc36958c8a3f9ad	model
+zh_TW	3bce5cf53fc865fb	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	3bcef7a95de1119f	model
 zh_TW	3bd62a4f2e0d2391	model
 zh_TW	3bdafac85fdcfd80	model
@@ -92832,6 +93053,7 @@ zh_TW	3ff088ae9942eff9	model
 zh_TW	3ff849aef083c878	model
 zh_TW	3ff9ab47edaf15dc	model
 zh_TW	40140459e4075690	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+zh_TW	401f3f71a285c2a9	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	4020f17a066ca22c	model
 zh_TW	40244b4637900dd6	model
 zh_TW	40329c8d9fb3865a	model
@@ -93095,6 +93317,7 @@ zh_TW	48a2e28b4add9099	model
 zh_TW	48a60d57617d3bb4	model
 zh_TW	48bca3b8edf10c39	model
 zh_TW	48bec9cc7927edff	model
+zh_TW	48c060dc940c932c	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	48ca95fd6156297e	model
 zh_TW	48dff8d7b9224a97	model
 zh_TW	48e1ab371d3b68e9	model
@@ -93309,6 +93532,7 @@ zh_TW	50651cbfa17cf579	human Hand-translated (post-quantum card, restate-proxy h
 zh_TW	508396b70eca7ea3	model
 zh_TW	5088d0f50841de3a	model
 zh_TW	508c0ce17931a69d	model
+zh_TW	5095a3501888c8c0	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	50afa514da58d22b	model
 zh_TW	50bacaa34ab02f36	model
 zh_TW	50cb65fc9352f4d6	model
@@ -93614,6 +93838,7 @@ zh_TW	5afd73a20ae4b37d	model
 zh_TW	5b0454d4e6e41179	model
 zh_TW	5b045aebbd47b0b8	model
 zh_TW	5b06cb1a3d988448	model
+zh_TW	5b10f8be2e9786be	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	5b159105def15497	model
 zh_TW	5b2001bf78ddb355	model
 zh_TW	5b32019e480ae4a0	model
@@ -94993,6 +95218,7 @@ zh_TW	890ab7d481123805	model
 zh_TW	890e6071ba0aea90	model
 zh_TW	890ebb02bdb38f6b	model
 zh_TW	8914a55a6d03d0de	model
+zh_TW	8917f491fcfde9aa	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	891a27891bc73013	model
 zh_TW	891d0b307832db59	model
 zh_TW	8920174024313dc6	model
@@ -95540,6 +95766,7 @@ zh_TW	9b50728612eef290	human hand-translated by Claude for 28.29 (server TLS cer
 zh_TW	9b5075482704e0de	model
 zh_TW	9b59dacf95e1f46f	model
 zh_TW	9b5a0b7f90ee0a3d	model
+zh_TW	9b64fe0e8d24d22d	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	9b6a9a007aa2ff32	model
 zh_TW	9b7cba1261ab71f2	model
 zh_TW	9b7d8802953f9715	model
@@ -95816,6 +96043,7 @@ zh_TW	a4e9cd8d4d5ea031	model (verified in sysmanage-docs)
 zh_TW	a4f206a440256b8e	model
 zh_TW	a502c49745fd7490	model
 zh_TW	a517da00c35e4f15	model
+zh_TW	a51c7b72632f5532	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	a51e2ab068a766ed	model
 zh_TW	a51f5a56f1538c03	model
 zh_TW	a52c0d478b5d9fdf	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -96512,6 +96740,7 @@ zh_TW	bd353d8511c7de38	model
 zh_TW	bd3cb215c099e60f	model
 zh_TW	bd4ecef7a22ece16	model
 zh_TW	bd5182e5d37b8106	model (verified in sysmanage-docs)
+zh_TW	bd640752565e77ce	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	bd6db66872e5595c	model
 zh_TW	bd77019b895680c4	model
 zh_TW	bd7b12667d455b49	model
@@ -96716,6 +96945,7 @@ zh_TW	c45a27164f3ef72c	model
 zh_TW	c46ae2ace7b5dd87	model
 zh_TW	c47884ce2443a23a	model
 zh_TW	c4893198806d04f2	model
+zh_TW	c489fce6d9432d61	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	c48c5ad1b9557997	model
 zh_TW	c48ce2d7537df544	model
 zh_TW	c48d2859d0035318	model
@@ -96905,6 +97135,8 @@ zh_TW	cb50c78f7aa52bc8	model
 zh_TW	cb5a4e9e87bf7cec	model
 zh_TW	cb5c8c231f6b74be	model
 zh_TW	cb5cc4a4f499247e	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
+zh_TW	cb5ff0011fdef27b	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
+zh_TW	cb67d5c05e41af65	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	cb6aa25f3526592c	model
 zh_TW	cb8bf4c46cffb289	model
 zh_TW	cb8f9aea125a8e4c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -97701,6 +97933,7 @@ zh_TW	e5c4429fe964b18e	model
 zh_TW	e5d7f2ffe73e339c	model
 zh_TW	e5daf10719d1aabd	model
 zh_TW	e5dc0aa7aaca79f9	model
+zh_TW	e5dd7109705cf199	model
 zh_TW	e5e042128cfa58b2	model
 zh_TW	e5f5799b89cfd4bc	model
 zh_TW	e5f57b3b21ad0cde	model
@@ -97764,6 +97997,7 @@ zh_TW	e7ab8751926e1f62	model
 zh_TW	e7b62b36544089f4	model
 zh_TW	e7c02f11170400e8	model
 zh_TW	e7c791a4f7ab0041	model
+zh_TW	e7c9b34ed4d9b5cd	human hand-translated 2026-12-21 (OpenBAO banner)
 zh_TW	e7cbfb6ff4f3ae1f	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 zh_TW	e7ecc1ea71267a73	model
 zh_TW	e7ee6ea0e49f420d	model

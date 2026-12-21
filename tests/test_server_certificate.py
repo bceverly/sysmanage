@@ -8,6 +8,7 @@ import socket
 import ssl
 import sys
 import threading
+import warnings
 
 from pathlib import Path
 
@@ -60,6 +61,23 @@ def test_rsa_1024_with_sha1_is_below_guidance():
     info = reader.describe(_legacy(), factory.NOW)
     assert set(info["weaknesses"]) == {"rsa_small", "weak_hash"}
     assert info["signature_hash"] == "sha1"
+
+
+def test_a_dsa_key_is_a_weakness_and_reading_it_warns_nothing():
+    """cryptography 51 deprecates its dsa module: making the fixture key may
+    warn, describing the certificate must not (warnings are errors here)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        # pylint: disable-next=import-outside-toplevel
+        from cryptography.hazmat.primitives.asymmetric import dsa
+
+        dsa_key = dsa.generate_private_key(key_size=2048)
+    cert = factory.certificate(dsa_key, signer=factory.key("rsa2048"))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        info = reader.describe(cert, factory.NOW)
+    assert info["key"] == {"family": reader.CLASSICAL, "type": "DSA", "bits": 2048}
+    assert info["weaknesses"] == ["dsa"]
 
 
 @pytest.mark.skipif(not _has_mldsa(), reason="cryptography/OpenSSL here has no ML-DSA")

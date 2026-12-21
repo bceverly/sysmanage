@@ -264,7 +264,7 @@ def test_result_handler_flips_rows(env, outcome, expected):
             tdb.add(
                 models.MirrorImageContent(
                     repository_id=uuid.UUID(mid),
-                    registry="docker.io",
+                    image_registry="docker.io",
                     repository=repo,
                     tag="1.0",
                     capture_status="DISPATCHED",
@@ -300,7 +300,7 @@ def test_result_handler_records_digest_from_markers(env):
         tdb.add(
             models.MirrorImageContent(
                 repository_id=uuid.UUID(mid),
-                registry="docker.io",
+                image_registry="docker.io",
                 repository="library/nginx",
                 tag="1.27",
                 capture_status="DISPATCHED",

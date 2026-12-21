@@ -108,8 +108,7 @@ test("asks the hosts not presenting for a certificate and names agents too old",
   render(<AgentCertificatesCard />);
   fireEvent.click(await screen.findByText("Ask these hosts for a certificate now"));
   await waitFor(() => expect(agentCertificatesService.requestCertificates).toHaveBeenCalledWith());
-  // codeql[js/regex/missing-regexp-anchor] a text matcher in a test, not a URL check
-  expect(await screen.findByText(/ancient\.example\.com/)).toBeInTheDocument();
+  expect(await screen.findByText("ancient.example.com", { exact: false })).toBeInTheDocument();
   expect(screen.getByText(/hosts asked for a certificate/)).toBeInTheDocument();
 });
 

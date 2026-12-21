@@ -326,7 +326,7 @@ class TestPublish:
             db.add(
                 models.MirrorImageContent(
                     repository_id=uuid.UUID(mirror_id),
-                    registry="docker.io",
+                    image_registry="docker.io",
                     repository="library/nginx",
                     tag="1.27",
                     capture_status=status,

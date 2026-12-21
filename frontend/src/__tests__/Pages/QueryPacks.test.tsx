@@ -19,7 +19,6 @@
  * something somebody wrote and closing would discard it.
  */
 
-import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, beforeEach, test, expect } from "vitest";
 

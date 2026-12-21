@@ -488,6 +488,19 @@ const OpenBAOStatusCard: React.FC = () => {
             </Grid>
 
 
+            {/* Automation secret values OpenBAO could not delete yet (28.5) */}
+            {(status?.pending_secret_deletes ?? 0) > 0 && (
+              <Grid size={{ xs: 12 }}>
+                <Alert severity="warning" sx={{ mt: 1 }} data-testid="openbao-pending-secret-deletes">
+                  {t(
+                    'openbao.pendingSecretDeletes',
+                    '{{count}} automation secret values are waiting to be deleted from OpenBAO. The server retries them automatically.',
+                    { count: status?.pending_secret_deletes ?? 0 }
+                  )}
+                </Alert>
+              </Grid>
+            )}
+
             {/* Operation Result */}
             {operationResult && (
               <Grid size={{ xs: 12 }}>

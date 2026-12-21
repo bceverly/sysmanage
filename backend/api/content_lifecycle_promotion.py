@@ -692,7 +692,8 @@ def _cv_captured_images(cv, tenant_db: Session) -> list:
         .all()
     )
     return [
-        {"registry": r.registry, "repository": r.repository, "tag": r.tag} for r in rows
+        {"registry": r.image_registry, "repository": r.repository, "tag": r.tag}
+        for r in rows
     ]
 
 

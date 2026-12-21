@@ -328,7 +328,9 @@ class MirrorImageContent(Base):
         nullable=False,
         index=True,
     )
-    registry = Column(String(255), nullable=False)  # docker.io, quay.io, ...
+    # docker.io, quay.io, ...  The column is "registry"; the attribute cannot
+    # be: SQLAlchemy 2.1 reserves ``registry`` on a declarative class.
+    image_registry = Column("registry", String(255), nullable=False)
     repository = Column(String(255), nullable=False)  # library/nginx, org/app
     tag = Column(String(128), nullable=False)
     digest = Column(String(255), nullable=True)  # sha256:... -- the captured pin
@@ -358,7 +360,7 @@ class MirrorImageContent(Base):
         return {
             "id": str(self.id),
             "repository_id": str(self.repository_id),
-            "registry": self.registry,
+            "registry": self.image_registry,
             "repository": self.repository,
             "tag": self.tag,
             "digest": self.digest,

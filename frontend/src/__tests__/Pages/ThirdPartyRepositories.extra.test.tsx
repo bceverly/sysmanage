@@ -12,7 +12,6 @@
  * that only fails on the next package operation.
  */
 
-import React from "react";
 import {
   act,
   render,

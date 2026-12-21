@@ -6,7 +6,6 @@
 // dismiss it.  It says nothing when the answer is not known: signed out, an
 // unlicensed Advisor, or a failed check.
 
-import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { vi, beforeEach, afterEach, describe, test, expect } from "vitest";

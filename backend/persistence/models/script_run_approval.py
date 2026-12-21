@@ -11,9 +11,10 @@ one was lost on a restart.  Kept here, every worker sees the same approvals,
 they survive a restart, and deciding one locks its row
 (services/script_run_approvals.py).  The row also carries what sends the run
 from a worker that does not hold it in memory: the rendered script, its
-shell and timeout and the hosts held.  A run with a secret parameter keeps
-its rendered script in memory only (``rendered_content`` is NULL) and its
-secret values are masked in ``parameter_values``.
+shell and timeout and the hosts held.  A run with a secret parameter has no
+rendered script here (``rendered_content`` is NULL) and its secret values are
+masked in ``parameter_values``; its rendered script waits in OpenBAO
+(``secret_ref``, 2026-12-21) until the run is sent, rejected or expires.
 """
 
 from sqlalchemy import JSON, Column, DateTime, Index, Integer, String, Text
@@ -50,6 +51,8 @@ class ScriptRunApproval(Base):
     approver = Column(String(255), nullable=True)
     decided_at = Column(DateTime, nullable=True)
     rejection_reason = Column(Text, nullable=True)
+    # OpenBAO path of what sends a run with a secret parameter (2026-12-21).
+    secret_ref = Column(String(512), nullable=True)
 
     __table_args__ = (
         Index("ix_script_run_approval_status_requested", "status", "requested_at"),

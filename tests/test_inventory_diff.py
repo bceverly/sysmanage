@@ -140,3 +140,23 @@ async def test_a_large_removal_is_deleted_in_chunks(session, monkeypatch):
     writes = await _report(session, host, [_pkg("keep")])
     assert writes.deletes == 4
     assert set(_rows(session, host)) == {("keep", "1.0")}
+
+
+async def test_only_a_real_change_stamps_software_changed_at(session):
+    # Prod 2026-12-21: the scan tick rescans on software_changed_at; an
+    # unchanged hourly report refreshes software_updated_at only.
+    host = _host(session)
+    packages = [_pkg("a"), _pkg("b")]
+    await _report(session, host, packages)
+    session.refresh(host)
+    first = host.software_changed_at
+    assert first is not None and host.software_updated_at is not None
+    host.software_changed_at = None
+    session.commit()
+    await _report(session, host, packages)
+    session.refresh(host)
+    assert host.software_changed_at is None
+    assert host.software_updated_at is not None
+    await _report(session, host, [_pkg("a")])  # a removal is a change
+    session.refresh(host)
+    assert host.software_changed_at is not None

@@ -32,6 +32,7 @@ from backend.i18n import _
 from backend.persistence import models
 from backend.security import volume_owner_crypto as crypto
 from backend.services import volume_owner_credentials as credentials
+from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
@@ -91,8 +92,6 @@ def _envelope(session, row) -> Dict[str, Any]:
         return crypto.encrypt_for_host(host, username, password)
     except crypto.NoHostKey as refused:
         return {"unavailable": refused.code}
-    finally:
-        del password
 
 
 def _audit(
@@ -178,9 +177,9 @@ def attach(db, host_id: Any, message_data: Any) -> Any:
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs a host id, a command type and an outcome code, never the password
         logger.info(
             "Volume owner credential for host %s in %s: %s",
-            host_id,
-            command_type,
-            outcome,
+            sanitize_log(host_id),
+            sanitize_log(command_type),
+            sanitize_log(outcome),
         )
         _audit(host_id, fqdn, command_type, account, outcome)
     return updated

@@ -429,7 +429,7 @@ def _seed_captured_image(env, mirror_id, *, repository="library/nginx", tag="1.2
         db.add(
             models.MirrorImageContent(
                 repository_id=uuid.UUID(mirror_id),
-                registry="docker.io",
+                image_registry="docker.io",
                 repository=repository,
                 tag=tag,
                 capture_status="CAPTURED",

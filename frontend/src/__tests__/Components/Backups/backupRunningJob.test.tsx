@@ -9,7 +9,6 @@
 // jobs use its storage now, and a failed verification is not hidden behind
 // the last capture's unreadable files.
 
-import React from "react";
 import { render, screen } from "@testing-library/react";
 import { vi, describe, test, expect } from "vitest";
 

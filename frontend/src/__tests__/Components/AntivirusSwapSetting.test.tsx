@@ -25,7 +25,7 @@ beforeEach(() => {
   api.put.mockReset();
 });
 
-const toggle = () => screen.getByRole("checkbox", { name: "Add swap to hosts with too little memory for ClamAV" });
+const toggle = () => screen.getByRole("switch", { name: "Add swap to hosts with too little memory for ClamAV" });
 
 test("it starts as the server says (off by default) and saves when switched", async () => {
   api.get.mockResolvedValue({ data: { enabled: false } });

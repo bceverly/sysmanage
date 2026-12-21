@@ -18,7 +18,6 @@
  * vaguer one.
  */
 
-import React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, beforeEach, test, expect } from "vitest";
 

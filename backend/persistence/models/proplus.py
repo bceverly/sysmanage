@@ -657,10 +657,12 @@ class Alert(Base):
         nullable=True,
         index=True,
     )
+    # NULL for an alert about the server itself, not a host: the secret
+    # store unavailable (28.5, migration q170alerthostnull).
     host_id = Column(
         GUID(),
         ForeignKey(HOST_ID_FK, ondelete=CASCADE_DELETE),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     severity = Column(String(20), nullable=False)

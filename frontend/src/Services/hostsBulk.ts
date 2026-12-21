@@ -27,7 +27,8 @@ export type BulkHostsAnswer = BulkHostsResult | FleetHeld;
 
 export type BulkHostsAction =
   | 'reboot' | 'shutdown' | 'update-agent' | 'deploy-opentelemetry'
-  // 2026-12-18: approve and delete are held like the others; refresh never is.
+  // 2026-12-18: delete is held like the others; refresh never is, and
+  // approve never is either since 2026-12-21 (as approving one host).
   | 'approve' | 'delete' | 'refresh';
 
 export const doBulkHostAction = async (

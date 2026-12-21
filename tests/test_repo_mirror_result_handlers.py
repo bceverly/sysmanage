@@ -111,7 +111,7 @@ def _content_row(**overrides):
         error_message="old",
         last_capture_message_id="msg-1",
         updated_at=None,
-        registry="docker.io",
+        image_registry="docker.io",
         repository="library/nginx",
         tag="1.27",
         digest=None,

@@ -199,7 +199,9 @@ test("the newer fleet kinds read as what they do", async () => {
     fleetRequest({ id: "f", kind: "host_command", name: "POST /api/v1/host/x/reboot", hosts: 17 }),
   ]);
   render(<BackupApprovalsCard canManage canRestore />);
-  expect(await screen.findByText("Approve 12 pending hosts")).toBeTruthy();
+  // Approving hosts is never held since 2026-12-21; a request of that kind
+  // still pending from before reads as a command to that many hosts.
+  expect(await screen.findByText("A command to 12 hosts")).toBeTruthy();
   expect(screen.getByText("Delete 13 hosts")).toBeTruthy();
   expect(screen.getByText("Quarantine malware findings on 14 hosts")).toBeTruthy();
   expect(screen.getByText("Restore quarantined files on 15 hosts")).toBeTruthy();

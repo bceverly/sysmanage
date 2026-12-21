@@ -8,7 +8,6 @@
  * full create/update save path, and the subtype labels in every renderer.
  */
 
-import React from "react";
 import {
   render,
   screen,

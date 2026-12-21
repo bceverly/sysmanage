@@ -7,7 +7,6 @@
 // closed branch's answer is never saved), and the punch list never shows an
 // accepted or unmeasured risk as a pass.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';

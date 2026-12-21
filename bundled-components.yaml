@@ -792,6 +792,18 @@ build_tools:
     pins:
       - {repo: server, file: installer/snap/snapcraft.yaml, var: NODE_VERSION}
     watch: none
+  - id: komac
+    name: Komac (winget manifest submission)
+    product: both
+    used_for: Submitting the Windows MSI manifests to microsoft/winget-pkgs in the release jobs; never shipped.
+    pins:
+      - {repo: server, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_VERSION:\s*"?([0-9a-f.]+)', same: komac-version}
+      - {repo: server, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_SHA256:\s*"?([0-9a-f.]+)', same: komac-sha256}
+      - {repo: server, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_SHA512:\s*"?([0-9a-f.]+)', same: komac-sha512}
+      - {repo: agent, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_VERSION:\s*"?([0-9a-f.]+)', same: komac-version}
+      - {repo: agent, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_SHA256:\s*"?([0-9a-f.]+)', same: komac-sha256}
+      - {repo: agent, file: .github/workflows/build-and-release.yml, pattern: '^\s*KOMAC_SHA512:\s*"?([0-9a-f.]+)', same: komac-sha512}
+    watch: none
   - id: ci-container-images
     name: Container images pinned by digest in the workflows
     product: both

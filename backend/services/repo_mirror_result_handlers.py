@@ -239,7 +239,7 @@ def _apply_image_capture_result(
         row.last_capture_message_id = None
         row.updated_at = now
         if succeeded:
-            pin = digests.get((row.registry, row.repository, row.tag))
+            pin = digests.get((row.image_registry, row.repository, row.tag))
             if pin:
                 row.digest = pin
 

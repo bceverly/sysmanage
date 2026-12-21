@@ -870,6 +870,7 @@ def _restore_dependency_overrides():
 
 
 from tests._license_cache_guard import (  # noqa: E402,F401  pylint: disable=W0611
+    _no_host_dev_module_trust,
     _no_real_license_key_cache,
 )
 

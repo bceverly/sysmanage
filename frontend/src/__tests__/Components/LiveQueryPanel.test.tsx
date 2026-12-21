@@ -14,7 +14,6 @@
  * that could not answer must not be rendered as a failure.
  */
 
-import React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { vi, describe, beforeEach, afterEach, test, expect } from "vitest";
 

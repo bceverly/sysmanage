@@ -64,13 +64,32 @@ concurrency:
 permissions:
   contents: read
 
+# Shared by every job that registers QEMU handlers (run --privileged, so
+# never by a moving tag).  To move: pick a qemu-vX.Y.Z tag at
+# https://hub.docker.com/r/tonistiigi/binfmt/tags and pin the digest of its
+# multi-arch index (docker buildx imagetools inspect <tag>).
+#
+# Every other container image in this file is pinned the same way, as
+# <tag>@sha256:<index digest> (2026-12-21): the tag says what it is, the
+# digest fixes the bytes, and the index digest serves every processor
+# (some legs run emulated).  To move one: `docker buildx imagetools
+# inspect <tag>` (or the registry's manifest API) and copy the index
+# digest; tests/test_workflow_pins.py fails on a tag-only image.
+env:
+  BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
+
+# Release and publish jobs run on a named runner image (ubuntu-26.04),
+# never ubuntu-latest: GitHub moves -latest to a new release on its own
+# schedule, and a release must not change without a commit of ours.  The
+# test workflows (ci.yml and the rest) stay on -latest on purpose, as the
+# early warning for that move.  tests/test_workflow_pins.py checks it.
 jobs:
   # Hard release gate: every locale must be 100% translated.  Offline -- no
   # translation service, no network -- so it runs fine in CI where the GPU box
   # is unavailable.  Blocks the ENTIRE release on a single untranslated string.
   i18n-gate:
     name: i18n Completeness Gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Checkout code
@@ -82,7 +101,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install polib (gettext .po parsing)
-        run: python -m pip install --quiet polib
+        # Hash-pinned (requirements-release-tools.txt), like every release tool.
+        run: python -m pip install --quiet --require-hashes -r requirements-release-tools.txt
       - name: Verify all locales are 100% translated (frontend + backend, offline)
         run: |
           python scripts/translation-service/i18n_backfill.py --project frontend --check
@@ -100,7 +120,7 @@ jobs:
   # needs this too; the release's `if` names it.
   security-gate:
     name: Security scans passed (security.yml)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 150
     permissions:
       contents: read
@@ -154,7 +174,7 @@ jobs:
   # built the shipped files, and travels in the same artifact.
   build-frontend:
     name: Build frontend (once per release)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     needs: [i18n-gate, ci, security-gate]
     steps:
@@ -349,7 +369,7 @@ jobs:
   # tarball they can actually build.
   build-openbsd-port:
     name: Build OpenBSD Port Tarball
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     needs: build-openbsd-libs
 
@@ -407,7 +427,7 @@ jobs:
   # thus one-size-fits-all).  Validated end-to-end on a real OpenBSD 7.9 host.
   build-openbsd-libs:
     name: Build OpenBSD libs distfile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate, build-frontend]
     steps:
@@ -520,7 +540,7 @@ jobs:
   # the submitted port -- which fails for everyone except whoever built it.
   build-freebsd-npm-distfile:
     name: Build FreeBSD npm distfile
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # A full shallow ports clone inside a VM plus npm ci for ~900 packages;
     # 60 was tight once the sparse checkout was abandoned.
     timeout-minutes: 90
@@ -572,7 +592,12 @@ jobs:
         timeout-minutes: 15
         with:
           operating_system: freebsd
-          version: '14.3'
+          # The oldest supported 14.x that cross-platform-actions offers
+          # (14.3 reached end of life on 2026-06-30, 14.4 does on 2026-12-31),
+          # so bsd.port.mk runs without ALLOW_UNSUPPORTED_SYSTEM.  Move it
+          # before 14.5's end of life (2027-06-30):
+          # https://www.freebsd.org/security/#sup
+          version: '14.5'
 
       - name: Generate the distfile with the ports framework
         shell: cpa.sh {0}
@@ -605,7 +630,7 @@ jobs:
           # The node/npm packages this port depends on in THIS ports tree
           # (www/node26, www/npm-node26, ...), installed as binaries so makesum
           # finds them and builds nothing.  Package name = port directory here.
-          NODE_PKGS=$(sudo make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 \
+          NODE_PKGS=$(sudo make -C "$PORTDIR" \
             -V FETCH_DEPENDS -V EXTRACT_DEPENDS -V BUILD_DEPENDS \
             | tr ' ' '\n' | sed -nE 's|.*:www/((npm-)?node[0-9]*)(@.*)?$|\1|p' | sort -u)
           [ -n "$NODE_PKGS" ] || { echo "ERROR: the port lists no www/node or www/npm dependency"; exit 1; }
@@ -615,14 +640,6 @@ jobs:
           # makesum runs the USES=npm prefetch (npm ci from the lockfile in
           # files/packagejsons) and archives it into DISTDIR, then checksums
           # both distfiles.
-          # ALLOW_UNSUPPORTED_SYSTEM: the runner image is FreeBSD 14.3, which the
-          # current ports tree considers past EOL, and bsd.port.mk refuses to do
-          # anything on such a host.  That guard exists to stop people COMPILING
-          # software on an unsupported release; this job compiles nothing for
-          # FreeBSD.  It runs "npm ci" and tar, and the artifact is JavaScript
-          # plus esbuild/rollup binaries that depend on the platform (freebsd)
-          # but not on the point release.  Revisit if cross-platform-actions
-          # ever offers a supported image.
           # GENERATE the node-modules distfile explicitly, rather than
           # relying on makesum to trigger it.  This job is what PUBLISHES that
           # file to repo.sysmanage.org, so for a new version the MASTER_SITE
@@ -645,22 +662,22 @@ jobs:
           # NPM_PREFETCH=no would mean npm.mk never saw the package.json
           # snapshot, which looks identical from the outside.
           echo "--- npm.mk state ---"
-          sudo make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 \
+          sudo make -C "$PORTDIR" \
             -V NPM_PREFETCH -V _NPM_EXISTS_PKGFILE -V PKGJSONSDIR \
             -V NPM_PKGFILE -V _DISTFILE_prefetch -V DIST_SUBDIR \
             -V DISTDIR -V DISTFILES
           echo "--- generating node-modules distfile ---"
-          sudo make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 \
+          sudo make -C "$PORTDIR" \
             npm-fetch-node-modules npm-archive-node-modules
-          sudo make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 makesum
+          sudo make -C "$PORTDIR" makesum
           sudo cat "$PORTDIR/distinfo"
 
           # DIST_SUBDIR matters: npm.mk writes to ${DISTDIR}/${DIST_SUBDIR},
           # so assuming a bare DISTDIR would report "was not generated" for a
           # file that exists one directory down -- a misleading error in the
           # exact place this job already failed once.
-          DISTDIR=$(make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 -V DISTDIR)
-          DIST_SUBDIR=$(make -C "$PORTDIR" ALLOW_UNSUPPORTED_SYSTEM=1 -V DIST_SUBDIR)
+          DISTDIR=$(make -C "$PORTDIR" -V DISTDIR)
+          DIST_SUBDIR=$(make -C "$PORTDIR" -V DIST_SUBDIR)
           OUTDIR="${DISTDIR}${DIST_SUBDIR:+/${DIST_SUBDIR}}"
           FILE="sysmanage-${VERSION}-node-modules.tar.gz"
           [ -s "${OUTDIR}/${FILE}" ] || { echo "ERROR: ${FILE} was not generated in ${OUTDIR}"; exit 1; }
@@ -688,7 +705,7 @@ jobs:
   # pins.  Validated end-to-end on a real OpenBSD 7.9 host.
   build-openbsd-packages:
     name: Build OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} Package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 120
     needs: build-openbsd-libs
     # amd64 only: a REQUIRED job.  The emulated processors are
@@ -769,7 +786,7 @@ jobs:
   # installer/bsd-lab/openbsd-package.sh.
   build-openbsd-packages-emulated:
     name: Build OpenBSD ${{ matrix.openbsd-version }} ${{ matrix.arch }} Package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # They compile psycopg-c and pkg_add the port's dependencies under
     # QEMU: far slower than amd64.
     timeout-minutes: 355
@@ -788,7 +805,7 @@ jobs:
   # CentOS/RHEL/Fedora RPM Build
   build-centos-rpm:
     name: Build CentOS/RHEL RPM
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     needs: [i18n-gate, ci, security-gate, build-frontend]
     env:
@@ -913,9 +930,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {dist: el9, arch: x86_64, runner: ubuntu-latest, macros: '%el9 1'}
+          - {dist: el9, arch: x86_64, runner: ubuntu-26.04, macros: '%el9 1'}
           - {dist: el9, arch: aarch64, runner: ubuntu-24.04-arm, macros: '%el9 1'}
-          - {dist: azl3, arch: x86_64, runner: ubuntu-latest, macros: '%azl 3'}
+          - {dist: azl3, arch: x86_64, runner: ubuntu-26.04, macros: '%azl 3'}
           - {dist: azl3, arch: aarch64, runner: ubuntu-24.04-arm, macros: '%azl 3'}
 
     steps:
@@ -1029,7 +1046,7 @@ jobs:
   # OpenSUSE/SLES RPM Build
   build-opensuse-rpm:
     name: Build OpenSUSE/SLES RPM
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     needs: [i18n-gate, ci, security-gate, build-frontend]
     env:
@@ -1156,7 +1173,8 @@ jobs:
   # 3.5), "bundle" builds the runtime (FreeBSD 14 and NetBSD 10: OpenSSL
   # 3.0).  No hand-kept list: as old releases leave support, fewer bundle.  installer/bsd-python/build-runtime.sh (the same file as in
   # sysmanage-agent) builds CPython, OpenSSL 3.5 and every module
-  # requirements-prod.txt names from pinned, checksummed sources in a VM of
+  # requirements-lock.txt pins (each file held to both digests) from pinned,
+  # checksummed sources in a VM of
   # the target release -- the OLDEST supported minor, since a FreeBSD or
   # NetBSD binary runs on later minors of its major, not earlier ones.  Unlike
   # the agent's, it links two OS libraries (decided 2026-12-07): libpq for
@@ -1165,7 +1183,7 @@ jobs:
   # result is cached on everything that decides it.
   bsd-runtime:
     name: BSD private Python (${{ matrix.name }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 150
     needs: [i18n-gate, ci, security-gate]
     strategy:
@@ -1219,9 +1237,11 @@ jobs:
         uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
         with:
           path: bsd-runtime
-          # r1: bump it when this job's packages, libs or import list change
-          # (they are not in a file the hash covers).
-          key: bsd-runtime-server-r8-${{ matrix.name }}-${{ matrix.release }}-${{ hashFiles('installer/bsd-python/**', 'requirements-prod.txt') }}
+          # r9: bump it when this job's packages, libs or import list change
+          # (they are not in a file the hash covers).  r9: built from the
+          # hash-pinned lock (requirements-lock.txt, runtime-extras.txt),
+          # 2026-12-21.
+          key: bsd-runtime-server-r9-${{ matrix.name }}-${{ matrix.release }}-${{ hashFiles('installer/bsd-python/**', 'requirements-lock.txt', 'scripts/requirements_lock.py') }}
 
       - name: Write the settings the VM step reads
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1292,13 +1312,16 @@ jobs:
           fi
           # No SAML (decided 2026-12-07): python3-saml needs libxmlsec1,
           # whose crypto is the OS's OpenSSL 3.0; the BSD server package
-          # never had it.
+          # never had it.  The lock lists every dependency, so the projects
+          # only python3-saml needs (xmlsec, lxml, isodate) go too.
+          # Requirements: the hash-pinned lock and runtime-extras.txt
+          # (psycopg's C driver), every file held to both digests.
           sudo env RUNTIME_PKGS="$PACKAGES" RUNTIME_DEPENDS="$PACKAGES" \
-            RUNTIME_LIBS="$LIBS" RUNTIME_SKIP="python3-saml" \
+            RUNTIME_LIBS="$LIBS" RUNTIME_SKIP="python3-saml xmlsec lxml isodate" \
             RUNTIME_IMPORTS="fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent" \
             sh installer/bsd-python/build-runtime.sh "$PREFIX" \
             "$(pwd)/bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz" \
-            requirements-prod.txt -- "psycopg[c]"
+            requirements-lock.txt installer/bsd-python/runtime-extras.txt
           sudo chown -R "$(id -u)" bsd-runtime
 
       - name: Check the runtime archive
@@ -1358,14 +1381,14 @@ jobs:
   # shipped" warning names what is missing.
   bsd-runtime-cross:
     name: BSD private Python (${{ matrix.name }} ${{ matrix.arch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 150
     continue-on-error: true
     needs: [i18n-gate, ci, security-gate]
     env:
       # As the amd64 bsd-runtime legs: no SAML (python3-saml needs
       # libxmlsec1), psycopg's C implementation, and these must import.
-      RUNTIME_SKIP: python3-saml
+      RUNTIME_SKIP: python3-saml xmlsec lxml isodate
       RUNTIME_IMPORTS: fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent
     strategy:
       fail-fast: false
@@ -1396,7 +1419,8 @@ jobs:
         uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
         with:
           path: bsd-runtime
-          key: bsd-runtime-server-cross-r2-${{ matrix.name }}-${{ matrix.arch }}-${{ matrix.release }}-${{ matrix.newest }}-${{ hashFiles('installer/cross/**', 'installer/bsd-python/**', 'requirements-prod.txt') }}
+          # r3: built from the hash-pinned lock (2026-12-21).
+          key: bsd-runtime-server-cross-r3-${{ matrix.name }}-${{ matrix.arch }}-${{ matrix.release }}-${{ matrix.newest }}-${{ hashFiles('installer/cross/**', 'installer/bsd-python/**', 'requirements-lock.txt', 'scripts/requirements_lock.py') }}
 
       - uses: ./.github/actions/harden-apt
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1431,7 +1455,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           # The same requirements and extra (psycopg[c]) as the amd64 legs.
-          sh installer/cross/build.sh "$NAME" "$ARCH" bsd-runtime requirements-prod.txt -- 'psycopg[c]'
+          sh installer/cross/build.sh "$NAME" "$ARCH" bsd-runtime requirements-lock.txt installer/bsd-python/runtime-extras.txt
 
       - name: Check the runtime archive
         env:
@@ -1627,7 +1651,7 @@ jobs:
   # FreeBSD Package Build
   build-freebsd-pkg:
     name: Build FreeBSD Package (${{ matrix.name }} ${{ matrix.arch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
     # that fails must not skip the amd64 packages.
@@ -1762,7 +1786,7 @@ jobs:
   # requires; a leg whose runtime is missing is skipped with a warning.
   build-freebsd-pkg-cross:
     name: Build FreeBSD Package (${{ matrix.name }} ${{ matrix.arch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime-cross]
     # bsd-runtime-cross ends however its legs did: run whenever the
@@ -1890,7 +1914,7 @@ jobs:
   # a run alone when a later "(attempt N)" of the failed job succeeded.
   build-macos-pkg-runner-check-1:
     name: Build macOS Package runner check 1
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     needs: [build-macos-pkg]
     if: ${{ !cancelled() && (needs.build-macos-pkg.result == 'failure' || needs.build-macos-pkg.result == 'cancelled') }}
@@ -1948,7 +1972,7 @@ jobs:
 
   build-macos-pkg-runner-check-2:
     name: Build macOS Package runner check 2
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     needs: [build-macos-pkg-retry1]
     if: ${{ !cancelled() && (needs.build-macos-pkg-retry1.result == 'failure' || needs.build-macos-pkg-retry1.result == 'cancelled') }}
@@ -1973,7 +1997,7 @@ jobs:
 
   build-netbsd-pkg:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     # bsd-runtime only, never bsd-runtime-cross: an optional runtime leg
     # that fails must not skip the amd64 packages.
@@ -2121,7 +2145,7 @@ jobs:
   # runtime is missing is skipped with a warning.
   build-netbsd-pkg-cross:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     needs: [i18n-gate, ci, security-gate, build-frontend, bsd-runtime-cross]
     # bsd-runtime-cross ends however its legs did: run whenever the
@@ -2344,11 +2368,57 @@ jobs:
       # x64 and physically could not build arm64 binaries -- it is no longer
       # needed, and neither is the manual upload step that fed it.
       # Cached because the vcpkg build is slow and libpq changes rarely.
+      # vcpkg runs in manifest mode (installer/windows/vcpkg-libpq-arm64/
+      # vcpkg.json) at its builtin-baseline: the same port versions every
+      # build until the baseline is moved on purpose, and the baseline is in
+      # the cache key, so moving it rebuilds.
+      - name: Read the pinned vcpkg baseline
+        id: vcpkg
+        shell: pwsh
+        run: |
+          $baseline = (Get-Content installer\windows\vcpkg-libpq-arm64\vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          if ($baseline -notmatch '^[0-9a-f]{40}$') {
+            Write-Host "::error::installer/windows/vcpkg-libpq-arm64/vcpkg.json has no 40-digit builtin-baseline. 1. Open that file. 2. Set builtin-baseline to the full SHA of a microsoft/vcpkg commit."
+            exit 1
+          }
+          "baseline=$baseline" >> $env:GITHUB_OUTPUT
+
+      - name: Check out vcpkg at the pinned baseline
+        shell: pwsh
+        env:
+          BASELINE: ${{ steps.vcpkg.outputs.baseline }}
+        run: |
+          # Every vcpkg use in this job (the libpq build below and the static
+          # OpenSSL build-msi.ps1 makes for cryptography) runs this checkout,
+          # never the runner image's vcpkg, which moves with the image.
+          $ErrorActionPreference = 'Stop'
+          $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg-pinned'
+          git init --quiet $vcpkg
+          $ok = $false
+          foreach ($attempt in 1..3) {
+            git -C $vcpkg fetch --quiet --depth 1 https://github.com/microsoft/vcpkg.git $env:BASELINE
+            if ($LASTEXITCODE -eq 0) { $ok = $true; break }
+            Write-Host "::warning::git fetch of vcpkg $env:BASELINE failed (try $attempt of 3); retrying in 20s"
+            Start-Sleep -Seconds 20
+          }
+          if (-not $ok) {
+            Write-Host "::error::Could not fetch vcpkg commit $env:BASELINE. 1. Check that the commit exists at https://github.com/microsoft/vcpkg/commit/$env:BASELINE. 2. If it does, re-run the job (GitHub was unreachable)."
+            exit 1
+          }
+          git -C $vcpkg checkout --quiet FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "git checkout of vcpkg $env:BASELINE failed" }
+          # bootstrap-vcpkg.bat downloads the vcpkg tool this commit pins
+          # (scripts/vcpkg-tool-metadata.txt, SHA-512 checked).
+          & "$vcpkg\bootstrap-vcpkg.bat" -disableMetrics
+          if ($LASTEXITCODE -ne 0) { throw "bootstrap-vcpkg.bat failed" }
+          "VCPKG_INSTALLATION_ROOT=$vcpkg" >> $env:GITHUB_ENV
+          exit 0
+
       - name: Cache ARM64 libpq DLLs
         uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5 # zizmor: ignore[cache-poisoning] -- key written only by this tag/dispatch-only workflow
         with:
           path: installer/windows/libpq-arm64
-          key: libpq-arm64-v2
+          key: libpq-arm64-v3-${{ steps.vcpkg.outputs.baseline }}-${{ hashFiles('installer/windows/vcpkg-libpq-arm64/vcpkg.json', 'installer/windows/libpq-arm64.ps1') }}
 
       - name: Build ARM64 libpq via vcpkg (only on cache miss)
         shell: pwsh
@@ -2365,18 +2435,17 @@ jobs:
             Write-Host "cache incomplete (missing: $($missing -join ', ')) - rebuilding"
           }
 
+          # The pinned checkout from the step above; manifest mode, so the
+          # port versions are the manifest's builtin-baseline.
           $vcpkg = $env:VCPKG_INSTALLATION_ROOT
-          if (-not $vcpkg -or -not (Test-Path $vcpkg)) {
-            Write-Host "vcpkg not preinstalled on this image; cloning"
-            $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg'
-            git clone --depth 1 https://github.com/microsoft/vcpkg.git $vcpkg
-            & "$vcpkg\bootstrap-vcpkg.bat" -disableMetrics
-          }
-          & "$vcpkg\vcpkg.exe" install libpq:arm64-windows
-          if ($LASTEXITCODE -ne 0) { throw "vcpkg install libpq:arm64-windows failed" }
+          $installed = Join-Path $env:RUNNER_TEMP 'vcpkg-libpq-installed'
+          & "$vcpkg\vcpkg.exe" install --triplet arm64-windows `
+            --x-manifest-root=installer\windows\vcpkg-libpq-arm64 `
+            "--x-install-root=$installed"
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install (installer/windows/vcpkg-libpq-arm64, arm64-windows) failed" }
 
           # zlib is staged under the name libpq was linked against.
-          $zlib = Copy-LibpqArm64Dlls (Join-Path $vcpkg 'installed\arm64-windows') $stage
+          $zlib = Copy-LibpqArm64Dlls (Join-Path $installed 'arm64-windows') $stage
           Write-Host "[OK] built and staged the libpq DLLs (zlib: $zlib)"
           # Explicit: pwsh in Actions takes the step result from the LAST
           # native exit code.  A step that handled a non-zero result in its
@@ -2397,7 +2466,13 @@ jobs:
           }
           Write-Host "no wheel set - preparing .venv for the native arm64 build"
           python -m venv .venv
-          .\.venv\Scripts\python.exe -m pip install --upgrade pip wheel setuptools
+          # pip, wheel and setuptools hash-pinned (requirements-lock-pip.txt,
+          # requirements-release-tools.txt), never whatever PyPI has today.
+          .\.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-lock-pip.txt -r requirements-release-tools.txt
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::Could not install the pinned pip, wheel and setuptools. 1. Read the pip error above. 2. A hash mismatch means a PyPI file changed under a pinned version: do not loosen the pin; re-pin as the file's header says."
+            exit 1
+          }
           .\.venv\Scripts\python.exe --version
 
       - name: Build Windows MSI (ARM64)
@@ -2472,7 +2547,7 @@ jobs:
         alpine-version: ['3.22', '3.23', '3.24', '3.25']
         arch: [x86_64, aarch64]
         include:
-          - {arch: x86_64, runner: ubuntu-latest, suffix: "", platform: "", optional: false}
+          - {arch: x86_64, runner: ubuntu-26.04, suffix: "", platform: "", optional: false}
           - {arch: aarch64, runner: ubuntu-24.04-arm, suffix: "-aarch64", platform: "", optional: false}
 
     steps: &alpine-package-steps
@@ -2519,13 +2594,15 @@ jobs:
           ALPINE_VERSION: ${{ matrix.alpine-version }}
           PLATFORM: ${{ matrix.platform }}
         run: |
+          # By digest (.github/image-pins.txt), never the moving tag.
+          ALPINE_IMAGE=$(sh scripts/pinned_image.sh "alpine:$ALPINE_VERSION")
           if [ -n "$PLATFORM" ]; then
             # The emulator from the image Pro+ uses (see build-sysmanage-nginx).
-            docker run --rm --privileged tonistiigi/binfmt --install "${PLATFORM#linux/}"
-            docker pull --platform "$PLATFORM" "alpine:$ALPINE_VERSION"
-            docker run --rm --platform "$PLATFORM" "alpine:$ALPINE_VERSION" uname -m
+            docker run --rm --privileged "$BINFMT_IMAGE" --install "${PLATFORM#linux/}"
+            docker pull --platform "$PLATFORM" "$ALPINE_IMAGE"
+            docker run --rm --platform "$PLATFORM" "$ALPINE_IMAGE" uname -m
           else
-            docker pull "alpine:$ALPINE_VERSION"
+            docker pull "$ALPINE_IMAGE"
           fi
 
       - name: Build package in Alpine container
@@ -2605,13 +2682,14 @@ jobs:
           BUILDSCRIPT
 
           chmod +x build-apk.sh
+          ALPINE_IMAGE=$(sh scripts/pinned_image.sh "alpine:$ALPINE_VERSION")
 
           docker run --rm \
             ${PLATFORM:+--platform "$PLATFORM"} \
             -v "${{ github.workspace }}:/workspace" \
             -e VERSION="${VERSION}" \
             -e PLATFORM="${PLATFORM}" \
-            alpine:${{ matrix.alpine-version }} \
+            "$ALPINE_IMAGE" \
             /workspace/build-apk.sh
 
       - name: Rename package with Alpine version
@@ -2646,36 +2724,19 @@ jobs:
 
       - name: Generate Alpine SBOM
         env:
-          VERSION: ${{ steps.version.outputs.version }}
           ALPINE_VERSION: ${{ matrix.alpine-version }}
         run: |
-          # Install cyclonedx for Python SBOM generation
-          pip3 install cyclonedx-bom
-
-          # Generate SBOM for Python dependencies
-          mkdir -p sbom
-          cd ${{ github.workspace }}
-
-          # Generate Python backend SBOM using the cyclonedx-py CLI tool
-          if [ -f "requirements.txt" ]; then
-            echo "Generating SBOM from requirements.txt..."
-            echo "cyclonedx-bom version:"
-            cyclonedx-py --version || echo "Version check failed"
-
-            if cyclonedx-py requirements --input-file requirements.txt --output-file sbom/alpine-${{ matrix.alpine-version }}-backend-sbom.json --output-format json 2>&1; then
-              echo "SBOM generation succeeded"
-              ls -la sbom/
-            else
-              echo "SBOM generation failed, removing empty file if present"
-              rm -f sbom/alpine-${{ matrix.alpine-version }}-backend-sbom.json
-            fi
+          # As every other package job: cyclonedx-bom at the exact versions
+          # and SHA-256s of requirements-sbom.txt, in its own venv
+          # (scripts/make_sbom.py, ROADMAP 28.6), over requirements-lock.txt
+          # (the exact runtime versions).  make_sbom.py fails when the SBOM
+          # is missing or lists no component, and so does this step: a
+          # release never ships without its SBOM.
+          if ! python3 scripts/make_sbom.py requirements-lock.txt "sbom/alpine-${ALPINE_VERSION}-backend-sbom.json"; then
+            echo "::error::The Alpine ${ALPINE_VERSION} SBOM was not made. 1. Read the make_sbom.py output above. 2. Run 'make sbom' locally to reproduce it; it uses the same requirements-sbom.txt and requirements-lock.txt."
+            exit 1
           fi
-
-          # Remove any empty or nearly empty SBOM files (less than 500 bytes is invalid)
-          find sbom/ -name "*.json" -size -500c -delete 2>/dev/null || true
-
-          echo "SBOM files generated:"
-          ls -la sbom/ 2>/dev/null || echo "No SBOM files found"
+          ls -la sbom/
 
       - name: Upload Alpine ${{ matrix.alpine-version }} package
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -2691,12 +2752,8 @@ jobs:
         with:
           name: sysmanage-alpine-sbom-${{ matrix.alpine-version }}-${{ matrix.arch }}
           path: sbom/
-          # `ignore` matches the already best-effort design of the
-          # generator step above (`cyclonedx-py ... || rm -f`, then a
-          # belt-and-braces `find -size -500c -delete`).  When that step
-          # legitimately produces nothing, this upload silently no-ops
-          # instead of emitting a workflow annotation.
-          if-no-files-found: ignore
+          # The step above fails when there is no SBOM, so none here is an error.
+          if-no-files-found: error
 
   # Alpine on ppc64le / s390x / riscv64 (ROADMAP 28.25), under QEMU:
   # OPTIONAL.  An emulated processor never holds back the release (as the
@@ -2715,9 +2772,9 @@ jobs:
         alpine-version: ['3.22', '3.23', '3.24', '3.25']
         arch: [ppc64le, s390x, riscv64]
         include:
-          - {arch: ppc64le, runner: ubuntu-latest, suffix: "-ppc64le", platform: linux/ppc64le, optional: true}
-          - {arch: s390x, runner: ubuntu-latest, suffix: "-s390x", platform: linux/s390x, optional: true}
-          - {arch: riscv64, runner: ubuntu-latest, suffix: "-riscv64", platform: linux/riscv64, optional: true}
+          - {arch: ppc64le, runner: ubuntu-26.04, suffix: "-ppc64le", platform: linux/ppc64le, optional: true}
+          - {arch: s390x, runner: ubuntu-26.04, suffix: "-s390x", platform: linux/s390x, optional: true}
+          - {arch: riscv64, runner: ubuntu-26.04, suffix: "-riscv64", platform: linux/riscv64, optional: true}
     steps: *alpine-package-steps
 
   # Consolidated Release - Publish packages to Cloudflare R2 and create GitHub release
@@ -2741,23 +2798,23 @@ jobs:
       matrix:
         include:
           - name: linux-x86_64
-            runner: ubuntu-latest
-            image: almalinux:8
+            runner: ubuntu-26.04
+            image: almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
             platform: linux/amd64
             formats: deb rpm
           - name: linux-aarch64
             runner: ubuntu-24.04-arm
-            image: almalinux:8
+            image: almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
             platform: linux/arm64
             formats: deb rpm
           - name: alpine-x86_64
-            runner: ubuntu-latest
-            image: alpine:3.22
+            runner: ubuntu-26.04
+            image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
             platform: linux/amd64
             formats: apk
           - name: alpine-aarch64
             runner: ubuntu-24.04-arm
-            image: alpine:3.22
+            image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
             platform: linux/arm64
             formats: apk
     # The native runners' legs only: a REQUIRED job.  The emulated
@@ -2790,7 +2847,7 @@ jobs:
           # Ubuntu 26.04 runners made qemu-user-static a virtual package
           # ("no installation candidate", v3.16.0.0); register the
           # emulator from the image Pro+ uses instead of the runner's packages.
-          docker run --rm --privileged tonistiigi/binfmt --install "${PLATFORM#linux/}"
+          docker run --rm --privileged "$BINFMT_IMAGE" --install "${PLATFORM#linux/}"
           docker run --rm --platform "$PLATFORM" "$IMAGE" uname -m
 
       - name: Build nginx
@@ -2864,38 +2921,38 @@ jobs:
         include:
           # Ubuntu 22.04 for riscv64, served only on Ubuntu.
           - name: linux-riscv64
-            runner: ubuntu-latest
-            image: ubuntu:22.04
+            runner: ubuntu-26.04
+            image: ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
             platform: linux/riscv64
             formats: deb
           # ppc64le and s390x: emulated, like riscv64.  Debian 12 and Ubuntu
           # 22.04 on these processors need it for post-quantum TLS as much
           # as amd64 does (ROADMAP 28.25), and EL 8/9 the rpm.
           - name: linux-ppc64le
-            runner: ubuntu-latest
-            image: almalinux:8
+            runner: ubuntu-26.04
+            image: almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
             platform: linux/ppc64le
             formats: deb rpm
           - name: linux-s390x
-            runner: ubuntu-latest
-            image: almalinux:8
+            runner: ubuntu-26.04
+            image: almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
             platform: linux/s390x
             formats: deb rpm
           # Alpine on the emulated processors (ROADMAP 28.25), like the
           # server's own Alpine legs.
           - name: alpine-ppc64le
-            runner: ubuntu-latest
-            image: alpine:3.22
+            runner: ubuntu-26.04
+            image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
             platform: linux/ppc64le
             formats: apk
           - name: alpine-s390x
-            runner: ubuntu-latest
-            image: alpine:3.22
+            runner: ubuntu-26.04
+            image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
             platform: linux/s390x
             formats: apk
           - name: alpine-riscv64
-            runner: ubuntu-latest
-            image: alpine:3.22
+            runner: ubuntu-26.04
+            image: alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
             platform: linux/riscv64
             formats: apk
     steps: *sysmanage-nginx-steps
@@ -2908,7 +2965,7 @@ jobs:
   # minutes.
   build-sysmanage-nginx-bsd:
     name: sysmanage-nginx (${{ matrix.os }} ${{ matrix.release }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate]
     strategy:
@@ -2994,7 +3051,7 @@ jobs:
   # the publish step's sysmanage-*-openbsd*.tgz pattern carries it.
   build-sysmanage-nginx-openbsd:
     name: sysmanage-nginx (OpenBSD ${{ matrix.openbsd-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate]
     strategy:
@@ -3055,7 +3112,7 @@ jobs:
       attestations: write  # stores the attestation with GitHub
       actions: read        # reads this run's job results for "Not in this release"
     name: Create Release and Publish to R2
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # 360, GitHub's most for a hosted runner: the agent's R2 publish ran
     # past an hour (2026-11-12) and then past two (2026-11-13) on slow R2
     # days, and this job's publish works the same way.  Each sync says how
@@ -4444,7 +4501,6 @@ jobs:
     permissions:
       contents: read
     env:
-      BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
       # ubuntu:noble (index digest, 2026-12-14): the release whose s390x
       # wheels build-riscv64-wheels builds with its system Python 3.12.
       TEST_IMAGE: ubuntu:noble@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
@@ -4881,7 +4937,7 @@ jobs:
   # Deploy to OBS (openSUSE Build Service) - runs in parallel with Launchpad
   deploy-obs:
     name: Deploy to OBS
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 100  # includes waiting for the OBS build
     needs: [release]
     # !cancelled(): the implicit success() also looks at every job above
@@ -5093,7 +5149,8 @@ jobs:
 
           # Download pip wheel (needed to upgrade old pip in build chroot)
           echo "Downloading pip wheel..."
-          pip3 download pip -d /tmp/vendor --only-binary=:all:
+          # Hash-pinned (requirements-lock-pip.txt), never today's pip.
+          pip3 download --require-hashes -r "$WORKSPACE"/requirements-lock-pip.txt -d /tmp/vendor --only-binary=:all:
 
           # Pass 1: Download Python 3.11 wheels for manylinux (x86_64 + aarch64).
           # We list the full ladder of manylinux tags wheel publishers may
@@ -5120,15 +5177,15 @@ jobs:
             done
           done
 
-          # Pass 2: Download source distributions for pure Python packages without wheels
-          echo "Pass 2: Downloading source distributions for packages without wheels..."
-          pip3 download -r "$WORKSPACE"/requirements-lock.txt -d /tmp/vendor \
-            --python-version 311 \
-            --no-binary :all: 2>/dev/null || true
+          # No source-distribution pass: `pip download --python-version ... --no-binary
+          # :all:` is refused by pip ("--python-version ... either --no-deps must be
+          # set, or --only-binary=:all:"), so the old `2>/dev/null || true` pass
+          # never downloaded anything.  Every package here ships wheels; a missing
+          # one fails the --only-binary passes above, loudly.
           # Every downloaded file against BOTH digests in requirements-lock.txt
-          # (pip's --require-hashes takes either; ROADMAP 28.28).  pip's own
-          # bootstrap wheel is the one file the lock does not pin.
-          python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt --unlocked pip
+          # (pip's --require-hashes takes either; ROADMAP 28.28), and pip's own
+          # wheel against requirements-lock-pip.txt.
+          python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt
 
           echo ""
           # shellcheck disable=SC2012  # counts for the log only
@@ -5270,7 +5327,7 @@ jobs:
             # Helper exit: 0 nothing failed any more, 1 failures explained,
             # 2 the XML could not be read (then osc's own detail below).
             rc=2
-            if python3 -m pip install --quiet "defusedxml>=0.7.1"; then
+            if python3 -m pip install --quiet --require-hashes -r "$GITHUB_WORKSPACE/requirements-release-tools.txt"; then
               rc=0
               python3 "$GITHUB_WORKSPACE/scripts/obs_build_status.py" --package sysmanage --xml "$RUNNER_TEMP/obs-result.xml" --github || rc=$?
             fi
@@ -5293,7 +5350,7 @@ jobs:
   # Deploy to COPR (Fedora Community Build Service) - runs in parallel with OBS, Launchpad, Snap
   deploy-copr:
     name: Deploy to COPR
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     needs: [release]
     # !cancelled(): the implicit success() also looks at every job above
@@ -5343,13 +5400,14 @@ jobs:
           # `rich` is an undeclared runtime dep in copr-cli >= 1.115 -- without
           # it, `copr-cli whoami` (or any subcommand) crashes with
           # `ModuleNotFoundError: No module named 'rich'` before sending a
-          # request. Install both to keep the workflow stable across releases.
+          # request.  Both come hash-pinned with every dependency from
+          # requirements-copr.txt.
           n=0; ok=0
           until [ "$n" -ge 3 ]; do
-            if pip3 install copr-cli rich; then ok=1; break; fi
-            n=$((n+1)); echo "::warning::pip3 install copr-cli rich attempt $n/3 failed; retrying in $((n*20))s"; sleep $((n*20))
+            if pip3 install --require-hashes -r requirements-copr.txt; then ok=1; break; fi
+            n=$((n+1)); echo "::warning::pip3 install (requirements-copr.txt) attempt $n/3 failed; retrying in $((n*20))s"; sleep $((n*20))
           done
-          [ "$ok" = 1 ] || { echo "::error::pip3 install copr-cli rich failed after 3 attempts"; exit 1; }
+          [ "$ok" = 1 ] || { echo "::error::pip3 install --require-hashes -r requirements-copr.txt failed after 3 attempts. 1. Read the pip error above. 2. A hash mismatch means a PyPI file changed under a pinned version: do not loosen the pin; regenerate requirements-copr.txt as its header says."; exit 1; }
 
           # Add pip binaries to PATH
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -5488,7 +5546,8 @@ jobs:
 
           # Download pip wheel (needed to upgrade old pip in EPEL 8 build chroot)
           echo "Downloading pip wheel..."
-          pip3 download pip -d /tmp/vendor --only-binary=:all:
+          # Hash-pinned (requirements-lock-pip.txt), never today's pip.
+          pip3 download --require-hashes -r "$WORKSPACE"/requirements-lock-pip.txt -d /tmp/vendor --only-binary=:all:
 
           # IMPORTANT: x86_64 and aarch64 must be separate pip download calls because
           # pip only downloads one matching wheel per package when multiple platforms are specified
@@ -5525,9 +5584,9 @@ jobs:
           echo "Downloaded wheels for Python 3.14"
 
           # Every downloaded file against BOTH digests in requirements-lock.txt
-          # (pip's --require-hashes takes either; ROADMAP 28.28).  pip's own
-          # bootstrap wheel is the one file the lock does not pin.
-          python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt --unlocked pip
+          # (pip's --require-hashes takes either; ROADMAP 28.28), and pip's own
+          # wheel against requirements-lock-pip.txt.
+          python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt
 
           # Verify packages
           # shellcheck disable=SC2012  # plain file names, count only
@@ -5686,7 +5745,7 @@ jobs:
   # stops the upload there; this job makes the verdict independent of them.
   source-tarball-check:
     name: Published source tarballs equal the tagged source
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     needs: [deploy-launchpad, deploy-obs, deploy-copr]
     # Only when a deploy job actually ran (succeeded or failed).  When all of
@@ -5824,7 +5883,12 @@ jobs:
           retry sudo snap install lxd
           sudo lxd init --auto
           sudo iptables -P FORWARD ACCEPT
-          retry sudo snap install --channel latest/edge --classic snapcraft
+          # One major track, never latest/edge or plain stable (which jump
+          # to the next major on their own).  9.x is the newest track that
+          # builds core22 (https://ubuntu.com/docs/snapcraft/stable/reference/bases/);
+          # move it when the snap's base moves.  Same line in sysmanage and
+          # sysmanage-agent.
+          retry sudo snap install --channel 9.x/stable --classic snapcraft
 
       - name: Build snap
         env:
@@ -5887,7 +5951,7 @@ jobs:
 
   homebrew-tap:
     name: Homebrew tap (Casks/sysmanage.rb)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -6020,7 +6084,7 @@ jobs:
 
   winget-manifest:
     name: winget-pkgs manifest (komac)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- deliberately unlike the sibling publish jobs.
     # On 2026-08-07 the agent repo's winget submission failed for an entire
@@ -6130,10 +6194,14 @@ jobs:
           MODE: ${{ github.event.inputs.winget_mode || 'publish' }}
           VERSION: ${{ steps.version.outputs.version }}
           WINGET_PKGS_TOKEN: ${{ secrets.WINGET_PKGS_TOKEN }}
-          # Authenticates the api.github.com read below so it doesn't hit the
-          # 60-req/hr UNauthenticated rate limit (shared across Actions runner
-          # IPs), which returns 403 + an empty body and breaks the JSON parse.
-          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Pinned komac (2026-12-21).  To move: pick a release at
+          # https://github.com/russellbanks/Komac/releases, take the sha256 of
+          # komac-<version>-x86_64-unknown-linux-gnu.tar.gz from its asset list
+          # and run sha512sum on the downloaded file.  Same pin in sysmanage
+          # and sysmanage-agent.
+          KOMAC_VERSION: "2.17.2"
+          KOMAC_SHA256: b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966
+          KOMAC_SHA512: ea12e7e309ce2e5b8cbf11c1303f0226a0851f76fb2f0d341c7adfdbd8dc8a5b82e8541dc3357372dc63746cdf050bf1c808d776d6b620d2293f0d3f3a72274e
         run: |
           set -euo pipefail
 
@@ -6245,35 +6313,22 @@ jobs:
             echo "::warning::  https://github.com/$login/winget-pkgs -> Sync fork"
           fi
 
-          # Resolve the komac release asset for Linux x86_64.  komac
-          # v2.16+ dropped the musl build -- current Linux assets ship
-          # as ``x86_64-unknown-linux-gnu.tar.gz`` (glibc) only.  Match
-          # by individual substrings rather than a hyphenated full
-          # name so renames in either direction (gnu→musl→…) keep
-          # working without further patches.
-          #
-          # The asset is a TARBALL, not a raw binary -- extract it
-          # before invoking (an earlier version of this step
-          # ``chmod +x``'d the tarball and got "Exec format error").
-          # Fetch + parse in two steps so a 403/empty body surfaces as a
-          # clear error here rather than a downstream JSONDecodeError.  Send
-          # the GITHUB_TOKEN when present (authenticated => 1000 req/hr) and
-          # retry transient blips.
-          KOMAC_API="https://api.github.com/repos/russellbanks/Komac/releases/latest"
-          AUTH_HEADER=()
-          if [ -n "${GH_API_TOKEN:-}" ]; then
-            AUTH_HEADER=(-H "Authorization: Bearer ${GH_API_TOKEN}")
-          fi
-          if ! KOMAC_JSON=$(curl -sSfL --retry 3 --retry-delay 5 \
-              -H "Accept: application/vnd.github+json" \
-              "${AUTH_HEADER[@]}" "$KOMAC_API"); then
-            echo "::error::Could not query the komac latest-release API (HTTP error / rate limit)."
+          # komac: a pinned release, checked against its SHA-256 and SHA-512
+          # before it runs with the winget token (never releases/latest).
+          # The asset is a TARBALL (komac-<version>-x86_64-unknown-linux-gnu.tar.gz
+          # since v2.16 dropped the musl build), not a raw binary.
+          KOMAC_TARBALL="komac-${KOMAC_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          KOMAC_URL="https://github.com/russellbanks/Komac/releases/download/v${KOMAC_VERSION}/${KOMAC_TARBALL}"
+          echo "Downloading $KOMAC_URL"
+          if ! curl -sSfL --retry 3 --retry-delay 5 -o /tmp/komac.tar.gz "$KOMAC_URL"; then
+            echo "::error::Could not download komac v${KOMAC_VERSION}. 1. Open https://github.com/russellbanks/Komac/releases/tag/v${KOMAC_VERSION} and check that ${KOMAC_TARBALL} is listed. 2. If the asset was renamed, change KOMAC_TARBALL in this step to the new name and re-pin KOMAC_SHA256/KOMAC_SHA512 from that file."
             exit 1
           fi
-          KOMAC_URL=$(printf '%s' "$KOMAC_JSON" \
-            | python3 -c "import sys, json; data=json.load(sys.stdin); name_ok = lambda n: 'linux' in n.lower() and 'x86_64' in n.lower() and n.endswith('.tar.gz') and 'setup' not in n.lower(); print(next(a['browser_download_url'] for a in data['assets'] if name_ok(a['name'])))")
-          echo "Downloading $KOMAC_URL"
-          curl -sSfL -o /tmp/komac.tar.gz "$KOMAC_URL"
+          if ! { echo "${KOMAC_SHA256}  /tmp/komac.tar.gz" | sha256sum -c - \
+                 && echo "${KOMAC_SHA512}  /tmp/komac.tar.gz" | sha512sum -c -; }; then
+            echo "::error::komac v${KOMAC_VERSION} does not match its pinned digests: not running it. 1. Do not just replace the digests. 2. Compare the release's own sha256 at https://github.com/russellbanks/Komac/releases/tag/v${KOMAC_VERSION} with KOMAC_SHA256 in this step. 3. If upstream re-published the file, find out why before re-pinning."
+            exit 1
+          fi
           mkdir -p /tmp/komac-bin
           tar xzf /tmp/komac.tar.gz -C /tmp/komac-bin
           KOMAC=$(find /tmp/komac-bin -type f -name komac | head -1)
@@ -6352,11 +6407,11 @@ jobs:
               echo "::warning::One-time manual submission required (do this once):"
               echo "::warning::"
               echo "::warning::  # On any machine with a terminal:"
-              echo "::warning::  KOMAC_URL=\$(curl -sSfL https://api.github.com/repos/russellbanks/Komac/releases/latest \\"
-              echo "::warning::    | grep browser_download_url | grep linux | grep x86_64 | grep tar.gz | grep -v setup | head -1 | cut -d'\"' -f4)"
-              echo "::warning::  curl -sSfL -o /tmp/komac.tar.gz \"\$KOMAC_URL\""
+              echo "::warning::  # The same pinned komac as this job (check its digest before running it):"
+              echo "::warning::  curl -sSfL -o /tmp/komac.tar.gz ${KOMAC_URL}"
+              echo "::warning::  echo '${KOMAC_SHA256}  /tmp/komac.tar.gz' | sha256sum -c -"
               echo "::warning::  tar xzf /tmp/komac.tar.gz -C /tmp"
-              echo "::warning::  /tmp/komac-*/komac new \\"
+              echo "::warning::  /tmp/komac new \\"
               echo "::warning::    --version ${VERSION} \\"
               echo "::warning::    --urls ${MSI_X64_URL} ${MSI_ARM64_URL} \\"
               echo "::warning::    --submit \\"
@@ -6381,7 +6436,7 @@ jobs:
 
   aur:
     name: AUR (sysmanage)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -6456,7 +6511,7 @@ jobs:
           # the runner can't read /pkg back ("Permission denied" on
           # the subsequent ``cp`` step) since container ``b`` has a
           # UID that isn't a real user on the host.
-          docker run --rm -v /tmp/aur-out:/pkg archlinux:base-devel \
+          docker run --rm -v /tmp/aur-out:/pkg archlinux:base-devel@sha256:77c25013573c376b92eb96021aa0e2920d7430c0cb81c44dcfe98838d4b05b4a \
             bash -c '
               set -e
               cd /pkg
@@ -6612,7 +6667,7 @@ jobs:
     permissions:  # attaches the port tarball to the release
       contents: write
     name: FreeBSD ports tree (artifact)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -6759,7 +6814,7 @@ jobs:
     permissions:  # attaches the port tarball to the release
       contents: write
     name: OpenBSD ports tree (artifact)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -6885,7 +6940,7 @@ jobs:
     permissions:  # attaches the pkgsrc tarball to the release
       contents: write
     name: NetBSD pkgsrc tree (artifact)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -7056,7 +7111,6 @@ jobs:
           - image: nginx
             name: sysmanage-nginx
     env:
-      BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
       BUILDKIT_IMAGE: moby/buildkit:v0.32.0@sha256:1f8167fcb0eca5b7126353d35299386945cbb8949cc516c592a49f80cfce4fa2
       COSIGN_IMAGE: ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8
       PLATFORMS: linux/amd64,linux/arm64
@@ -7259,7 +7313,7 @@ jobs:
   # Non-fatal: a failed call only leaves the hourly run to catch up.
   notify-docs:
     name: Tell sysmanage-docs a release is published
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     needs: [release, deploy-launchpad, deploy-obs, deploy-copr, deploy-snap, homebrew-tap, winget-manifest, aur]
     if: always() && needs.release.result == 'success'

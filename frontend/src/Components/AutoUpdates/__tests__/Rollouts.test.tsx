@@ -7,7 +7,6 @@
 // shows the fleet in progress, why a rollout halted and which hosts caused
 // it, and resumes or cancels only with a reason.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

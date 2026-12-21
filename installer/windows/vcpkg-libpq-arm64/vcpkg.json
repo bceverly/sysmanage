@@ -1,0 +1,7 @@
+{
+  "$comment": "libpq for the Windows arm64 MSI (build-and-release.yml, 'Build ARM64 libpq via vcpkg'). builtin-baseline pins every port version (libpq 18.4, OpenSSL 3.5.10 on 2026-12-21) and is the commit the job checks vcpkg out at. To move: pick a newer microsoft/vcpkg commit (a release tag, or master after a security fix in libpq, openssl or zlib) and put its full SHA here; the cache key follows it.",
+  "name": "sysmanage-libpq-arm64",
+  "version-string": "1",
+  "dependencies": ["libpq"],
+  "builtin-baseline": "5e414067b97f3bf65f33057b407bc51e56abf413"
+}

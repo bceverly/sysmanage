@@ -5,7 +5,6 @@
 // The discovered-devices table sorts by column (Bryan, 2026-10-16).  Addresses
 // sort by number, not as text; blanks stay last in either direction.
 
-import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 

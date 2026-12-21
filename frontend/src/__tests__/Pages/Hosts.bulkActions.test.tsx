@@ -6,7 +6,6 @@
 // deployment send ONE request for all the checked hosts (ROADMAP 28.5), so
 // four-eyes can hold it; a held answer says it waits for a second approver.
 
-import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { vi, beforeEach, afterEach, describe, it, expect } from 'vitest';

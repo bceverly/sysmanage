@@ -12,7 +12,6 @@ import asyncio
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import distinct
 from sqlalchemy.orm import Session
 
 from backend.api.error_constants import FILTER_BY_OS_NAME, FILTER_BY_OS_VERSION
@@ -95,7 +94,9 @@ def get_package_managers(
     Optionally filter by OS name and version.
     """
     try:
-        query = db.query(distinct(AvailablePackage.package_manager))
+        # SELECT DISTINCT: SQLAlchemy 2.1 warns on distinct(column) outside
+        # an aggregate.
+        query = db.query(AvailablePackage.package_manager).distinct()
 
         if os_name:
             query = query.filter(AvailablePackage.os_name == os_name)

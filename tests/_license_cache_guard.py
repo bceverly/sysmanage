@@ -23,3 +23,17 @@ def _no_real_license_key_cache(monkeypatch, tmp_path):
     cache_dir = tmp_path / "license-key-cache"
     monkeypatch.setattr(public_key, "CACHE_DIR", cache_dir)
     monkeypatch.setattr(public_key, "CACHE_FILE", cache_dir / "public_key.pem")
+
+
+@pytest.fixture(autouse=True)
+def _no_host_dev_module_trust(request, monkeypatch):
+    """The machine's own sysmanage.yaml may name a development module signing
+    trust file (license.dev_module_trust_file, as gdr-t14's does); a test must
+    never trust that host's extra keys.  Tests of the setting itself
+    (test_licensing_dev_module_trust.py) read it on purpose."""
+    from backend.licensing import dev_trust  # pylint: disable=import-outside-toplevel
+
+    monkeypatch.setattr(dev_trust, "_CACHE", {})
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_licensing_dev_module_trust":
+        monkeypatch.setattr(dev_trust, "configured_path", lambda: None)
+    yield

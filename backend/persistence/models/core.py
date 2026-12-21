@@ -200,6 +200,9 @@ class Host(Base):
 
     # Software inventory fields
     software_updated_at = Column(DateTime, nullable=True)
+    # When a report last ADDED or REMOVED software rows (migration
+    # q168swchanged); software_updated_at is when the host last reported.
+    software_changed_at = Column(DateTime, nullable=True)
 
     # When update detection last REPORTED (migration q5updatesat).  Pending
     # updates are replaced wholesale on every report, so without this "checked,

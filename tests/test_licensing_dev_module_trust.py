@@ -57,8 +57,15 @@ def _configure(monkeypatch, path, owner=None):
         monkeypatch.setattr(dev_trust, "REQUIRED_OWNER_UID", owner)
 
 
-def test_dev_signed_bundle_is_refused_by_default(tmp_path, dev_pair, no_cache):
+def test_dev_signed_bundle_is_refused_by_default(
+    tmp_path, dev_pair, no_cache, monkeypatch
+):
     """The production anchors alone never vouch for a developer's build."""
+    # pylint: disable-next=import-outside-toplevel
+    from backend.config import config as config_module
+
+    # A configuration without the setting, whatever this machine's own says.
+    monkeypatch.setattr(config_module, "get_config", lambda: {"license": {}})
     bundle = _write_bundle(tmp_path / "m", *dev_pair)
     assert dev_trust.configured_path() is None
     with pytest.raises(ms.ModuleSignatureError, match="does not verify"):

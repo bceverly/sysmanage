@@ -1,4 +1,6 @@
 version: 2
+# Reviewers come from .github/CODEOWNERS: GitHub retired the `reviewers`
+# key in this file (removed here 2026-12-21).
 updates:
   # Python dependencies
   - package-ecosystem: "pip"
@@ -12,18 +14,41 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "09:00"
-    open-pull-requests-limit: 10
-    # One PR for all version bumps and one for all security fixes,
-    # instead of one PR per package, each running the full CI (2026-12-14).
+    open-pull-requests-limit: 5
+    # The runtime dependencies are hash-pinned in requirements-lock.txt,
+    # which Dependabot cannot regenerate: check out the PR branch, run
+    # `make lock-requirements`, commit requirements-lock.txt and push, or
+    # lint-requirements-lock fails the PR.
+    #
+    # Generated and shared files are left alone: requirements-lock.txt and
+    # requirements-prod.txt come from requirements.txt; requirements-sbom.txt
+    # and requirements-lock-tools.txt (and the release tools: requirements-
+    # lock-pip.txt, requirements-copr.txt, requirements-release-tools.txt)
+    # are hash-pinned tools kept identical in
+    # sysmanage and sysmanage-agent; constraints-test.txt must match in all
+    # three Python repos and moves when the latest-deps canary is green.
+    exclude-paths:
+      - "requirements-lock.txt"
+      - "requirements-prod.txt"
+      - "requirements-sbom.txt"
+      - "requirements-lock-tools.txt"
+      - "requirements-lock-pip.txt"
+      - "requirements-copr.txt"
+      - "requirements-release-tools.txt"
+      - "constraints-test.txt"
+    # Minor and patch bumps arrive together in one PR; a major bump comes as
+    # its own PR, so one breaking release cannot hold back all the others
+    # (the 2026-12-21 grouped PR mixed 53 updates and failed as a whole).
+    # The PR limit keeps the per-package major PRs to a few at a time.
+    # Security fixes stay in one PR whatever their size (2026-12-14).
     groups:
-      pip-updates:
+      pip-minor-patch:
         applies-to: version-updates
+        update-types: ["minor", "patch"]
         patterns: ["*"]
       pip-security:
         applies-to: security-updates
         patterns: ["*"]
-    reviewers:
-      - "bceverly"
     assignees:
       - "bceverly"
     commit-message:
@@ -43,6 +68,30 @@ updates:
       # Ignore patch updates for stable dependencies
       - dependency-name: "*"
         update-types: ["version-update:semver-patch"]
+      # safety 3.8.1 requires safety-schemas==0.0.16 exactly and typer<0.26:
+      # a bump makes the safety venv uninstallable (requirements-safety.txt).
+      - dependency-name: "safety-schemas"
+      - dependency-name: "typer"
+        versions: [">=0.26"]
+      # The semgrep pin must move with the digest-pinned semgrep container in
+      # the workflows (ci_security_matrix.py checks they agree): by hand.
+      - dependency-name: "semgrep"
+      # Held at 0.136.3: 0.137+ nests included routers in app.routes, which
+      # the route checks do not walk yet (see requirements.txt).  Without
+      # this, the minor-patch group PR would fail on it every week.
+      - dependency-name: "fastapi"
+        versions: [">=0.137"]
+      # black 26.12.0 crashes on backend/services/airgap_repoint_service.py
+      # (see requirements.txt); a later release is proposed as usual.
+      - dependency-name: "black"
+        versions: ["26.12.0"]
+      # Capped <1.46 in requirements.txt until the 7-day cooldown clears
+      # opentelemetry-instrumentation 0.67b2 (2026-12-24); remove this with
+      # the cap.
+      - dependency-name: "opentelemetry-api"
+        versions: [">=1.46"]
+      - dependency-name: "opentelemetry-sdk"
+        versions: [">=1.46"]
 
   # Node.js dependencies (frontend)
   - package-ecosystem: "npm"
@@ -54,20 +103,22 @@ updates:
     directory: "/frontend"
     schedule:
       interval: "weekly"
-      day: "monday" 
+      day: "monday"
       time: "09:00"
-    open-pull-requests-limit: 10
-    # One PR for all version bumps and one for all security fixes,
-    # instead of one PR per package, each running the full CI (2026-12-14).
+    open-pull-requests-limit: 5
+    # Minor and patch bumps arrive together in one PR; a major bump comes as
+    # its own PR (the limit keeps those to a few at a time), so one breaking
+    # release cannot hold back all the others: the 2026-12-21 grouped PR
+    # mixed 55 updates, many of them majors, and failed as a whole.
+    # Security fixes stay in one PR whatever their size (2026-12-14).
     groups:
-      npm-updates:
+      npm-minor-patch:
         applies-to: version-updates
+        update-types: ["minor", "patch"]
         patterns: ["*"]
       npm-security:
         applies-to: security-updates
         patterns: ["*"]
-    reviewers:
-      - "bceverly"
     assignees:
       - "bceverly"
     commit-message:
@@ -103,17 +154,16 @@ updates:
       day: "monday"
       time: "09:00"
     open-pull-requests-limit: 5
-    # One PR for all version bumps and one for all security fixes,
-    # instead of one PR per package, each running the full CI (2026-12-14).
+    # Minor and patch bumps in one PR, a major bump in its own PR, all
+    # security fixes in one PR (as for pip and npm above).
     groups:
-      github-actions-updates:
+      github-actions-minor-patch:
         applies-to: version-updates
+        update-types: ["minor", "patch"]
         patterns: ["*"]
       github-actions-security:
         applies-to: security-updates
         patterns: ["*"]
-    reviewers:
-      - "bceverly"
     assignees:
       - "bceverly"
     commit-message:

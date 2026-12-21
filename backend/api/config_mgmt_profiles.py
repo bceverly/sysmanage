@@ -44,6 +44,7 @@ from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.security.roles import SecurityRoles
 from backend.services import config_mgmt_profile_service as svc
+from backend.services import fleet_schedule_approval as schedule_approval
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +89,9 @@ class ProfileResponse(BaseModel):
     updated_by: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
+    # Four-eyes (28.5): set when a schedule running this profile now waits
+    # for a second approver of the change.
+    approval: Optional[dict] = None
 
 
 class ProfileVersionResponse(BaseModel):
@@ -127,6 +131,9 @@ class AssignmentResponse(BaseModel):
     created_by: Optional[str] = None
     created_at: Optional[datetime] = None
     last_applied_at: Optional[datetime] = None
+    # Four-eyes (28.5): set when the schedule's runs wait for a second
+    # approver (services/fleet_schedule_approval).
+    approval: Optional[dict] = None
 
 
 def _require_role(user, role) -> None:
@@ -253,7 +260,10 @@ def update_profile(
 
     svc.apply_update(db_session, profile, changes, current_user.userid)
     db_session.commit()
-    return ProfileResponse(**svc.profile_to_dict(profile))
+    # Four-eyes (28.5): the schedules that run this profile ask again, with
+    # whoever changed it as the one who may not approve it.
+    approval = schedule_approval.on_profile_changed(db_session, profile, current_user)
+    return ProfileResponse(**svc.profile_to_dict(profile), approval=approval)
 
 
 @router.delete("/config-management/profiles/{profile_id}")
@@ -366,7 +376,12 @@ def create_assignment(
     )
     db_session.add(assignment)
     db_session.commit()
-    return AssignmentResponse(**svc.assignment_to_dict(assignment))
+    # Four-eyes (28.5, Bryan 2026-12-21): a schedule on more hosts than the
+    # tenant's threshold is approved once, here, not on every run.
+    approval = schedule_approval.on_saved(
+        db_session, schedule_approval.ASSIGNMENT, assignment, current_user
+    )
+    return AssignmentResponse(**svc.assignment_to_dict(assignment), approval=approval)
 
 
 @router.delete("/config-management/assignments/{assignment_id}")

@@ -426,12 +426,12 @@ def approve_host(
                 status_code=400, detail=_("Host is not in pending status")
             )
 
-        # Approving commits first and then sends the host its default
-        # repositories, package managers and mirrors: the four-eyes rate
-        # hold is checked before anything is committed, so a held approval
-        # has written nothing (Bryan's decision 24, 2026-12-18).
-        fleet_rate_hold.hold_before_commit(session, [host.id])
-        approve_pending(session, host, current_user)
+        # Approving sends the host only what it is set up to get (its
+        # approval notice, default repositories, package managers and
+        # mirrors): the system's doing, not the approver's.  Four-eyes never
+        # counts or holds it (Bryan, 2026-12-21).
+        with fleet_rate_hold.as_system():
+            approve_pending(session, host, current_user)
 
         ret_host = models.Host(
             id=host.id,

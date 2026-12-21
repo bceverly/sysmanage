@@ -11,7 +11,6 @@
  * switching, and the add-user / add-group refresh callbacks.
  */
 
-import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { describe, it, expect, vi, beforeEach } from 'vitest';

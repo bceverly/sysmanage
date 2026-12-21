@@ -31,6 +31,7 @@ Approving replays the stored request through the app as the approver, with
 the approver's own credential: the same route, checks and audit.
 """
 
+import contextlib
 import contextvars
 import hashlib
 import logging
@@ -121,6 +122,20 @@ def unbind(token) -> None:
 
 def current() -> Optional[RequestContext]:
     return _CONTEXT.get()
+
+
+@contextlib.contextmanager
+def as_system():
+    """What is queued inside is the system's doing, not the requester's
+    (Bryan, 2026-12-21): neither counted against them nor held.  For work a
+    request only sets off that would happen anyway -- a host's approval sends
+    it its default repositories and mirrors, a mirror tick sends the syncs
+    that are due."""
+    token = _CONTEXT.set(None)
+    try:
+        yield
+    finally:
+        _CONTEXT.reset(token)
 
 
 def mark_judged() -> None:

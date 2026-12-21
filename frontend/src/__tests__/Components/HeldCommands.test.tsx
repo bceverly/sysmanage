@@ -7,7 +7,6 @@
 // the Maintenance Windows page.  Production, 2026-10-16: Ubuntu Pro "Attach"
 // said "requested" and then nothing happened, so it looked broken.
 
-import React from "react";
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { beforeEach, expect, test, vi } from "vitest";

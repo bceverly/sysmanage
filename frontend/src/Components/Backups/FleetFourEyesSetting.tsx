@@ -59,8 +59,6 @@ export const fleetWhat = (t: TFunction, r: RestoreRequest): string => {
       return t('backups.approvals.agentUpdateWhat', 'Update the agent on {{count}} hosts', values);
     case 'otel_deploy':
       return t('backups.approvals.otelDeployWhat', 'Deploy OpenTelemetry to {{count}} hosts', values);
-    case 'host_approve':
-      return t('backups.approvals.hostApproveWhat', 'Approve {{count}} pending hosts', values);
     case 'host_delete':
       return t('backups.approvals.hostDeleteWhat', 'Delete {{count}} hosts', values);
     case 'mw_quarantine':
@@ -69,6 +67,8 @@ export const fleetWhat = (t: TFunction, r: RestoreRequest): string => {
       return t('backups.approvals.mwRestoreWhat', 'Restore quarantined files on {{count}} hosts', values);
     case 'sched_cfg_job':
       return t('backups.approvals.schedCfgJobWhat', 'Approve the schedule of job template {{name}} ({{count}} hosts)', values);
+    case 'sched_cfg_assign':
+      return t('backups.approvals.schedCfgAssignWhat', 'Approve the schedule of configuration profile {{name}} ({{count}} hosts)', values);
     case 'sched_upd_prof':
       return t('backups.approvals.schedUpdProfWhat', 'Approve the schedule of upgrade profile {{name}} ({{count}} hosts)', values);
     case 'host_command':

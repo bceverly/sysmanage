@@ -34,12 +34,14 @@ import ipaddress
 import os
 import socket
 import ssl
+import warnings
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed448, ed25519, rsa
+from cryptography.hazmat.primitives.asymmetric import ec, ed448, ed25519, rsa
+from cryptography.utils import CryptographyDeprecationWarning
 from cryptography.x509.oid import NameOID
 
 # --- what an algorithm is ---------------------------------------------------
@@ -114,7 +116,11 @@ def _hash_name(cert: x509.Certificate) -> Optional[str]:
 def key_description(cert: x509.Certificate) -> Dict:
     """``{family, type, bits, curve}`` of the subject's public key."""
     try:
-        key = cert.public_key()
+        # cryptography 51 warns on loading a DSA key: a DSA key is reported
+        # as a weakness below, the warning adds nothing.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", CryptographyDeprecationWarning)
+            key = cert.public_key()
     except Exception:  # pylint: disable=broad-exception-caught
         key = None  # a key type cryptography cannot load (composite, new)
     if isinstance(key, rsa.RSAPublicKey):
@@ -130,9 +136,11 @@ def key_description(cert: x509.Certificate) -> Dict:
         return {"family": CLASSICAL, "type": "Ed25519", "bits": 256}
     if isinstance(key, ed448.Ed448PublicKey):
         return {"family": CLASSICAL, "type": "Ed448", "bits": 456}
-    if isinstance(key, dsa.DSAPublicKey):
-        return {"family": CLASSICAL, "type": "DSA", "bits": key.key_size}
     name = type(key).__name__ if key is not None else ""
+    # By name: cryptography 51 deprecates its dsa module, and touching
+    # dsa.DSAPublicKey warns.
+    if name == "DSAPublicKey":
+        return {"family": CLASSICAL, "type": "DSA", "bits": key.key_size}
     for level in ("44", "65", "87"):
         if name.startswith(f"MLDSA{level}"):
             return {"family": POST_QUANTUM, "type": f"ML-DSA-{level}"}

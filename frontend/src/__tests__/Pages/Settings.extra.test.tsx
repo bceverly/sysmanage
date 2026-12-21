@@ -10,7 +10,6 @@
  * page's own request shaping, not the children's UI.
  */
 
-import React from "react";
 import {
   act,
   fireEvent,

@@ -7,7 +7,6 @@
 // vendor beneath), every name and its source is on hover, and the Device
 // column sorts by that name.
 
-import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 

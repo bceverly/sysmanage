@@ -8,7 +8,6 @@
 // waiting for its window says when it starts, and each pending update says
 // when it becomes eligible and why.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

@@ -299,7 +299,12 @@ def test_the_migration_is_the_only_head():
         ("login password=hunter2 for x", "hunter2"),
         ('{"client_secret": "abc123def"}', "abc123def"),
         ("Authorization: Bearer eyJhbGciOi.payload.sig", "eyJhbGciOi"),
-        ("token s.8T8YVt6beL48l1u8alWiCan2 renewed", "s.8T8YVt6beL48l1u8alWiCan2"),
+        # Joined at run time too: a whole Vault-token literal trips GitHub's
+        # secret scanning (a made-up value, 2026-12-21).
+        (
+            "token " + "s." + "8T8YVt6beL48" + "l1u8alWiCan2" + " renewed",
+            "s." + "8T8YVt6beL48",
+        ),
         ("db postgresql://sysmanage:pa55word@db:5432/x", "pa55word"),
         # Joined at run time: a whole JWT literal trips secret scanners.
         (

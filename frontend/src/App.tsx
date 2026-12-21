@@ -28,6 +28,7 @@ import MigrationCompatBanner from './Components/MigrationCompatBanner';
 import ThreatModelBanner from './Components/ThreatModelBanner';
 import PostQuantumBanner from './Components/PostQuantumBanner';
 import ServerCertificateBanner from './Components/ServerCertificateBanner';
+import OpenBAOBanner from './Components/OpenBAOBanner';
 import Login from './Pages/Login';
 import ResetPassword from './Pages/ResetPassword';
 import SsoCallback from './Pages/SsoCallback';
@@ -283,6 +284,7 @@ function App() {
                 <ThreatModelBanner />
                 <PostQuantumBanner />
                 <ServerCertificateBanner />
+                <OpenBAOBanner />
                 <PluginAppBanners />
                 <SecurityWarningBanner />
                   <main className="main-content">

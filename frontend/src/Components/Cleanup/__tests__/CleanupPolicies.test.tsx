@@ -6,7 +6,6 @@
 // licensed engine, lists policies with their host group and mode, explains a
 // refused setting, shows why a run halted, and totals reclaimable space.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 

@@ -181,16 +181,21 @@ def test_a_held_discovery_policy_is_not_saved(engine, forced_hold):
     assert _count(engine, models.NetworkDiscoveryPolicy) == 0
 
 
-def test_a_held_host_approval_leaves_the_host_pending(engine, forced_hold):
+def test_a_host_approval_is_never_held_or_counted(engine, forced_hold):
+    """Approving a host sends it only what it is set up to get: the system's
+    doing, never counted against the approver or held (Bryan, 2026-12-21;
+    it was held from 2026-12-18 although it sends nothing four-eyes
+    counts)."""
     headers = signed_in(engine)
     host = seed_host(engine, approval_status="pending")
     _seed(engine, _default_repo())  # approving sends it to the host
     answer = _client().put(f"/api/v1/host/{host}/approve", headers=headers)
-    assert answer.status_code == 202, answer.text
+    assert answer.status_code == 200, answer.text
+    assert not forced_hold.paths
     with session_on(engine) as session:
         row = session.get(models.Host, uuid.UUID(host))
-        assert row.approval_status == "pending"
-        assert row.client_certificate is None
+        assert row.approval_status == "approved"
+        assert session.query(models.FleetCommandLedger).count() == 0
 
 
 # --- routes called directly (licensed engines stood in) -----------------------
@@ -342,19 +347,23 @@ def _mirror(host_id, name):
     )  # fmt: skip
 
 
-def test_a_held_mirror_tick_dispatches_nothing(engine):
+def test_a_mirror_tick_is_the_systems_never_counted_or_held(engine):
+    """The syncs a tick sends are due anyway: they go out as the system's,
+    whoever set the tick off (Bryan, 2026-12-21; they were counted against
+    the caller from 2026-12-18)."""
     from backend.api import repository_mirroring as mirroring
 
     first, second = seed_host(engine, "m1.example.com"), seed_host(
         engine, "m2.example.com"
     )
     _seed(engine, _mirror(first, "one"), _mirror(second, "two"))
-    sent = []
+    sent, seen = [], []
 
     def dispatch(_plan, host_id, **_kwargs):
-        if sent:  # the second mirror host crosses the threshold
-            _held_at_the_command()
-        sent.append(str(host_id))  # committed on its own session
+        # What the enqueue would see: no request to count against.
+        seen.append(fleet_rate_hold.current())
+        fleet_rate_hold.on_command(None, host_id, "command", {})
+        sent.append(str(host_id))
         return str(uuid.uuid4())
 
     automation = MagicMock()
@@ -367,10 +376,12 @@ def test_a_held_mirror_tick_dispatches_nothing(engine):
         patch("backend.api.repository_mirroring_helpers._dispatch_plan", dispatch),
         patch("backend.api.repository_mirroring_helpers._config_from_row"),
     ]  # fmt: skip
-    with forced_request(), _started(patches):
-        with pytest.raises(fleet_rate_hold.RateHeld):
-            mirroring.tick_mirrors()
-    assert not sent
+    with forced_request() as ctx, _started(patches):
+        mirroring.tick_mirrors()
+        assert fleet_rate_hold.current() is ctx  # the request's own, after
+    assert sorted(sent) == sorted([first, second])
+    assert seen == [None, None]
+    assert not ctx.hosts
 
 
 def test_a_held_airgap_run_dispatches_no_snapshot():

@@ -89,10 +89,11 @@ async def handle_software_update(db: Session, connection, message_data: dict):
     try:
         # Handle software packages
         software_packages = message_data.get("software_packages", [])
+        changed = False
         if software_packages:
             # Phase 22.2: write only the rows that changed (inventory_diff).
             now = datetime.now(timezone.utc).replace(tzinfo=None)
-            replace_host_rows(
+            inserted, deleted = replace_host_rows(
                 db,
                 SoftwarePackage,
                 connection.host_id,
@@ -100,14 +101,17 @@ async def handle_software_update(db: Session, connection, message_data: dict):
                 SOFTWARE_COLUMNS,
                 {"created_at": now, "updated_at": now},
             )
+            changed = bool(inserted or deleted)
 
-        # Update the software updated timestamp on the host
-        stmt = (
-            update(Host)
-            .where(Host.id == connection.host_id)
-            .values(software_updated_at=datetime.now(timezone.utc))
-        )
-        db.execute(stmt)
+        # When the host last reported; and, only when rows were added or
+        # removed, when its software last changed.  The vulnerability scan
+        # tick rescans on the second: an unchanged hourly report must not
+        # rescan the host (2026-12-21, prod CPU).
+        reported = datetime.now(timezone.utc)
+        values = {"software_updated_at": reported}
+        if changed:
+            values["software_changed_at"] = reported
+        db.execute(update(Host).where(Host.id == connection.host_id).values(**values))
 
         db.commit()
 

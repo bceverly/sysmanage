@@ -48,6 +48,7 @@ SHARED = [
     "installer/bsd-python/digests.sh",
     "installer/bsd-python/pins",
     "installer/bsd-lab/runtime-leg.sh",
+    "installer/bsd-lab/build-on-lab-host.sh",
     # The version watcher of these pins (and of the bundled Pythons'), which
     # .github/workflows/pinned-python.yml runs in each repository.
     "scripts/pinned_cross_refresh.py",
@@ -60,6 +61,15 @@ SHARED = [
     # The hash-pinned runtime dependencies and the release's security gate
     # (ROADMAP 28.6 / 28.28, 2026-12-20): one lock tool, one waiter.
     "requirements-lock-tools.txt",
+    # The hash-pinned release tools (2026-12-21): the pip wheel the packages
+    # ship, copr-cli, and polib / wheel / setuptools.
+    "requirements-lock-pip.txt",
+    "requirements-copr.txt",
+    "requirements-release-tools.txt",
+    # Digest pins of the container images the workflows pick by version.
+    ".github/image-pins.txt",
+    "scripts/pinned_image.sh",
+    "tests/test_workflow_pins.py",
     "scripts/requirements_lock.py",
     "scripts/await_security_scans.sh",
     # The release SBOM generator and its pinned tool (28.6).

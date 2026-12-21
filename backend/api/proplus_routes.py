@@ -622,7 +622,11 @@ def mount_alerting_routes(app: FastAPI) -> bool:
 
     try:
         with _cython_compat():
-            router = alerting_engine.get_alerting_router(
+            # Through the services bundle (secret_store, 28.5): an engine
+            # built before it mounts exactly as before.
+            router = call_engine_router(
+                "alerting_engine",
+                alerting_engine.get_alerting_router,
                 db_dependency=Depends(get_tenant_db),
                 auth_dependency=Depends(get_current_user),
                 feature_gate=_feature_dependency,

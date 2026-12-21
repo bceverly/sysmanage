@@ -8,7 +8,6 @@
 // honest `comparable: false` and never rendered it; these tests exist so the
 // advisor cannot repeat that.
 
-import React from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
