@@ -99,7 +99,7 @@
     "identity-obj-proxy": "^3.0.0",
     "jsdom": "^27.4.0",
     "msw": "^2.15.0",
-    "strip-literal": "^3.1.0",
+    "strip-literal": "^4.0.0",
     "stylelint": "^16.26.1",
     "stylelint-config-standard": "^39.0.1",
     "tldts": "^7.6.8",
