@@ -141,6 +141,7 @@ def test_db():
         AutoUpdateSettings,
         BackupDrillPolicy,
         BackupRecovery,
+        HostVolumeOwner,
         UbuntuProInfo,
         UpgradeProfileHost,
     )

@@ -1,0 +1,209 @@
+# Engine signing off the publishing machines
+
+Internal, for Bryan.  2026-12-20 (ROADMAP 28.14 "Signing key not on publishing
+machines").  Companion to `key-inventory.md`.
+
+## Why
+
+Until today every machine that ran `make publish-modules` signed what it published,
+so the two engine signing keys (Ed25519 and ML-DSA-87) were on gdr-t14, in the Pro+
+GitHub secrets for the beast runner, and on any other box that ever published.  Each
+copy is a place from which someone can sign an engine every Pro+ server will load.
+The R2 token those boxes use can also write and delete the production bucket.
+
+## Design
+
+```
+build boxes (beast, macbookair, x13s, CI)          signing machine (one)
+  SIGN_ON_BUILD=0                                    holds both signing keys, encrypted
+  make build-modules   -> unsigned bundles           holds the production R2 token
+  make stage-modules   -> staging bucket  ------->   make pull-staged-modules
+     (staging-only R2 token)                         make sign-modules   (lists, signs, verifies)
+                                                     make publish-modules (verify gate, then prod)
+```
+
+* **Build boxes hold no signing key.**  With `SIGN_ON_BUILD=0`, `package_bundles.py
+  --unsigned` writes payload-only bundles (the manifest without signatures) and
+  `build-plugins` skips `sign-plugins`.
+* **Staging is a different bucket with a different token** (`R2_STAGE_REMOTE`,
+  default `r2proplus-staging`; `R2_STAGE_BUCKET`, default
+  `sysmanage-proplus-staging`).  A stolen build-box token can fill staging with
+  junk, which the signer sees in `sign-modules`' list, but cannot touch what servers
+  download.
+* **Publishing signs nothing and needs no key.**  `make publish-modules` runs
+  `scripts/verify_signed_artifacts.py` first: every bundle and plugin under
+  `storage/modules` must carry both signatures from the public keys in
+  `scripts/module_signing_trust.json` (a test holds that file equal to the keys
+  compiled into the server), every file hash must match, and the signed identity
+  (code, version, platform, Python) must equal the path it sits at.  An unsigned or
+  wrongly signed artifact stops the publish.  The CI publish job runs the same gate.
+* **CI without the key** packages unsigned, stages to
+  `r2proplus:$R2_BUCKET/ci-unsigned/$GITHUB_SHA` and stops before the production
+  publish, so deleting the GitHub secrets does not break the workflow.
+* **Encrypted keys.**  `scripts/module_signing.py` loads an encrypted PEM; the
+  passphrase comes from the file named by `SYSMANAGE_MODULE_SIGNING_PASSPHRASE_FILE`,
+  or a prompt on a terminal.
+* **Downgrade floor.**  A release can carry `minimum_version` in an engine's
+  metadata; `package_bundles.py` signs it into the manifest and servers refuse
+  anything older.  Use it when an old engine has a security bug.
+* **Default unchanged.**  `SIGN_ON_BUILD` defaults to 1, so nothing changes until the
+  steps below are done.
+
+## Development key for local builds (2026-12-20, ROADMAP 28.6)
+
+A local `make build-modules` / `package-bundles` / `sign-plugins` on a dev box
+signs with a separate **development** pair, never the production keys:
+
+* `scripts/module_signing.py` `load_signing_keys` picks the pair.  Without the
+  release flag it loads `~/.sysmanage/module-signing-dev-key.pem` and
+  `~/.sysmanage/module-signing-dev-key-mldsa.pem` (or the files named by
+  `SYSMANAGE_MODULE_SIGNING_DEV_KEY` / `SYSMANAGE_MODULE_SIGNING_DEV_KEY_MLDSA`),
+  and refuses if either public half is in `scripts/module_signing_trust.json`
+  (a production key copied into the dev slot) or if
+  `SYSMANAGE_MODULE_SIGNING_KEY` / `_MLDSA` is set (a production key pointed at
+  by mistake).
+* **Release flag** `SYSMANAGE_MODULE_SIGNING_RELEASE=1`: loads the production
+  keys as before (`SYSMANAGE_MODULE_SIGNING_KEY` / `_MLDSA`, else
+  `~/.sysmanage/module-signing-key*.pem`) and refuses unless both are production
+  anchors, so a release cannot ship dev-signed bundles.  `make sign-modules`
+  sets it (target-specific export); the Pro+ release workflow
+  (`build-modules.yml`, "Bundle + publish compiled modules to R2") exports it
+  next to the key paths.  Nothing else sets it.
+* **Production servers do not trust the dev pair.**  It is not in
+  `module_signature._TRUSTED_KEYS` / `_TRUSTED_PQ_KEYS` nor in
+  `module_signing_trust.json`, so the publish gate (`verify_signed_artifacts.py`)
+  also refuses anything dev-signed: a dev build cannot be published by accident.
+* **A dev server trusts it only by explicit config:** `license.dev_module_trust_file`
+  in its sysmanage.yaml names a JSON file of public keys
+  (`backend/licensing/dev_trust.py`).  The file only adds keys (no check is
+  switched off), must be owned by root and not group- or world-writable (else it
+  is ignored and the error logged), and every server process that uses it logs a
+  warning saying development keys are trusted.
+
+### Bryan's steps (dev key)
+
+1. On gdr-t14, in the Pro+ checkout (writes three files, refuses to overwrite):
+   ```
+   cd ~/dev/sysmanage-professional-plus
+   .venv/bin/python scripts/gen_module_signing_key.py --dev
+   ```
+   It writes `~/.sysmanage/module-signing-dev-key.pem` and
+   `~/.sysmanage/module-signing-dev-key-mldsa.pem` (0600, unencrypted: it signs
+   nothing a customer runs) and `~/.sysmanage/module-signing-dev-trust.json` (the
+   public halves).  No backup is needed: if lost, generate a new pair and replace
+   the trust file.  Copy the two dev PEMs to any other box you build on locally.
+2. Trust it on the dev server only:
+   ```
+   sudo install -d -m 755 -o root /etc/sysmanage
+   sudo install -m 644 -o root ~/.sysmanage/module-signing-dev-trust.json /etc/sysmanage/module-signing-dev-trust.json
+   sudo vim /etc/sysmanage.yaml
+   ```
+   and under `license:` add
+   `dev_module_trust_file: /etc/sysmanage/module-signing-dev-trust.json`.
+   Restart the server; its log says "DEVELOPMENT module signing keys are trusted".
+3. The local lab-proof loop is otherwise unchanged:
+   `make build-modules SKIP_MODULES_VERSION_FIX=1`, `.venv/bin/python
+   scripts/package_bundles.py`, `./scripts/install-modules-local.sh <engine>`,
+   plugins via `make build-<x>-plugin` + `make sign-plugins`, restart.  These now
+   carry dev signatures, which load on this server only.
+4. Boxes that still sign on build **and** publish by hand (before the
+   signing-machine steps below are done) must say so explicitly:
+   `export SYSMANAGE_MODULE_SIGNING_RELEASE=1` in that box's build environment,
+   with the production keys where they are today.  Without it their bundles are
+   dev-signed and `make publish-modules` refuses them (loud, not silent).  Once
+   the signing machine exists, only `make sign-modules` there uses the flag.
+5. Never put `dev_module_trust_file` in a production or customer sysmanage.yaml,
+   and never add the dev public keys to `_TRUSTED_KEYS` or
+   `module_signing_trust.json`.
+
+## What a server checks (for reference)
+
+Signature (both layers when present), every file hash, identity, never older than
+the newest version it has run (`<modules>/.engine-floor.json`) or the signed
+`minimum_version`, never newer than the server supports.  On any failure the running
+engine keeps running, the refusal goes to the log and the audit log, and the admin
+banner says why.  The air-gap overlay goes through the same code
+(`python -m backend.licensing.engine_install`).  An operator who really wants an
+older build: `python -m backend.licensing.engine_floor allow <code> <version>`
+(`plugin:<code>` for a plugin), as the server's user, from its install directory.
+
+## Bryan's steps
+
+Do them in this order; each step leaves publishing working.
+
+1. **Choose the signing machine.**  One box, ideally not a daily driver and not a CI
+   runner.  gdr-t14 is acceptable if nothing else is available, but then step 6
+   applies to the others only.
+
+2. **Create the staging bucket and split the R2 tokens** (Cloudflare dashboard,
+   R2 > Manage API tokens):
+   * bucket `sysmanage-proplus-staging`;
+   * token "proplus-staging-rw": Object Read & Write on `sysmanage-proplus-staging`
+     only;
+   * token "proplus-publish-rw": Object Read & Write on the production Pro+ bucket
+     only, for the signing machine;
+   * on each build box add an rclone remote named `r2proplus-staging` with the
+     staging token (`rclone config`), and remove the read-write `r2proplus` remote
+     from build boxes (or point it at a read-only token if the box needs to pull).
+
+3. **Move the keys to the signing machine, encrypted.**  On gdr-t14:
+   ```
+   install -d -m 700 ~/.sysmanage-signing
+   openssl pkey -in ~/.sysmanage/module-signing-key.pem -aes256 -out ~/.sysmanage-signing/ed25519.pem
+   openssl pkey -in ~/.sysmanage/module-signing-key-mldsa.pem -provparam ml-dsa.output_formats=seed-only -aes256 -out ~/.sysmanage-signing/mldsa.pem
+   ```
+   The `-provparam ... seed-only` matters: without it OpenSSL writes the ML-DSA key
+   in its seed-plus-expanded form, which the signer's `cryptography` library cannot
+   read (checked 2026-12-20 with a throwaway key; with the option it loads).
+   Copy the two encrypted files to the signing machine over ssh (`scp`), into
+   `~/.sysmanage/` there, mode 600, and keep an encrypted copy offline (the backup
+   escrow).  On the signing machine either type the passphrase when prompted or keep
+   it in a mode-600 file outside the repo and
+   `export SYSMANAGE_MODULE_SIGNING_PASSPHRASE_FILE=<that file>`; point
+   `SYSMANAGE_MODULE_SIGNING_KEY` / `SYSMANAGE_MODULE_SIGNING_KEY_MLDSA` at the
+   files.  Check it: `make verify-signed-modules` (no key needed) then a
+   `make sign-modules` on a tree with one unsigned build.
+
+4. **Switch the build boxes.**  In each build box's environment (or the beast runner's
+   `.env`) set `SIGN_ON_BUILD=0`.  Their loop becomes `make build-modules
+   stage-modules`.  The signer's loop is `make pull-staged-modules sign-modules
+   publish-modules`.
+
+5. **Delete the GitHub secrets** `MODULE_SIGNING_KEY` and `MODULE_SIGNING_KEY_MLDSA`
+   from sysmanage-professional-plus (Settings > Secrets and variables > Actions).
+   CI then stages unsigned output under `ci-unsigned/<sha>` instead of publishing.
+   Replace the Pro+ `R2_*` secret values with the staging-only token from step 2.
+
+6. **Remove every other copy of the keys.**  On gdr-t14 (unless it is the signer) and
+   on beast, macbookair, x13s and any machine that ever ran `make publish-modules`:
+   `shred -u ~/.sysmanage/module-signing-key.pem ~/.sysmanage/module-signing-key-mldsa.pem`
+   (and the same under the runner user's home on beast).  `ls ~/.sysmanage` should
+   then show no `module-signing-key*`.
+
+7. **Tighten the rest of gdr-t14** (from the inventory): `chmod 600
+   ~/.config/rclone/rclone.conf`; delete the unused `[r2]` remote and revoke its
+   token in Cloudflare.
+
+8. **Release jobs** (not engines, but the same class of risk): in sysmanage and
+   sysmanage-agent create a GitHub environment `release` (Settings > Environments)
+   with yourself as required reviewer and "Selected branches and tags: main, v*", and
+   tell the next coding session to add `environment: release` to the release jobs;
+   then move `APT_SIGNING_KEY`, the R2 write keys and the store tokens into that
+   environment.
+
+9. **License server** (when convenient): move `SMPP_KEY_PASSPHRASE` out of
+   `/etc/sysmanage-pro/environment` into a systemd credential
+   (`LoadCredentialEncrypted=`), so a copy of the disk is not a copy of the key.
+
+10. **Later:** after every server in the field runs a release that checks ML-DSA,
+    set `REQUIRE_PQ_SIGNATURE = True` in `backend/licensing/module_signature.py`, so a
+    stolen Ed25519 key alone is not enough.
+
+## Rotation (if a signing key is ever exposed)
+
+Generate the new pair on the signing machine, add the new public keys to
+`module_signature._TRUSTED_KEYS` and `scripts/module_signing_trust.json` next to the
+old ones, release the server, re-sign everything with the new keys, then remove the
+old public keys in the following release.  Set `minimum_version` on each engine to
+the first version signed with the new key, so nothing signed with the old one can be
+served again.

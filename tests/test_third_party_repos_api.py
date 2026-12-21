@@ -374,7 +374,7 @@ class TestMutatingRoutes:
 class TestDeleteDiscriminators:
     async def _delete(self, repositories):
         db = _FakeSession(Host=[_host()], ThirdPartyRepository=[_repo_row()])
-        out, env = await _call(
+        _out, env = await _call(
             "delete_third_party_repositories",
             tpr.DeleteRepositoriesRequest(repositories=repositories),
             db,
@@ -414,3 +414,67 @@ class TestDeleteDiscriminators:
         assert db.deletes == []
         assert env.command == "delete_third_party_repositories"
         assert env.audits[0]["entity_name"] == "Unknown"
+
+
+class TestFreeBSDSignature:
+    """28.6 (2026-12-20): a FreeBSD repository is signed or explicitly
+    unsigned; the fields reach the agent and the audit trail."""
+
+    @staticmethod
+    def _freebsd_db():
+        return _FakeSession(Host=[_host(platform="FreeBSD")])
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "fields",
+        [
+            {},
+            {"signature_type": "pubkey"},
+            {"signature_type": "pubkey", "signature_path": "  "},
+            {"signature_type": "pubkey", "allow_unsigned": True},
+        ],
+    )
+    async def test_an_unsigned_freebsd_repository_is_a_400(self, fields):
+        env = _Env()
+        request = tpr.AddRepositoryRequest(
+            repository="mine", url="https://pkg.invalid", **fields
+        )
+        with env:
+            with pytest.raises(HTTPException) as exc:
+                tpr.add_third_party_repository(
+                    HOST_ID,
+                    request,
+                    db=self._freebsd_db(),
+                    current_user=_user(SecurityRoles.ADD_THIRD_PARTY_REPOSITORY),
+                )
+        assert exc.value.status_code == 400
+        assert env.queued == []
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "fields",
+        [
+            {"signature_type": "pubkey", "signature_path": "/etc/ssl/mine.pub"},
+            {"signature_type": "fingerprints", "signature_path": "/usr/share/keys/x"},
+            {"allow_unsigned": True},
+        ],
+    )
+    async def test_signed_or_explicitly_unsigned_reaches_the_agent(self, fields):
+        request = tpr.AddRepositoryRequest(
+            repository="mine", url="https://pkg.invalid", **fields
+        )
+        out, env = await _call(
+            "add_third_party_repository",
+            request,
+            self._freebsd_db(),
+            _user(SecurityRoles.ADD_THIRD_PARTY_REPOSITORY),
+        )
+        assert out.success is True
+        sent = env.queued[0]["message_data"]["data"]["parameters"]["parameters"]
+        for key, value in fields.items():
+            assert sent[key] == value
+            assert env.audits[0]["details"][key] == value
+
+    def test_an_unknown_signature_type_is_refused_by_the_model(self):
+        with pytest.raises(ValueError):
+            tpr.AddRepositoryRequest(repository="mine", signature_type="none")

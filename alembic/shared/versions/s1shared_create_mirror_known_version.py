@@ -305,6 +305,7 @@ def upgrade() -> None:
     ) in _KNOWN_VERSIONS:
         existing = list(
             bind.execute(
+                # _TABLE is this migration's own constant; every value is a bound parameter.
                 # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
                 text(
                     f"SELECT id FROM {_TABLE} "
@@ -316,6 +317,7 @@ def upgrade() -> None:
         if existing:
             continue
         bind.execute(
+            # _TABLE is this migration's own constant; every value is a bound parameter.
             # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
             text(
                 f"INSERT INTO {_TABLE} "

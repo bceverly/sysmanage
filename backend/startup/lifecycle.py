@@ -450,6 +450,7 @@ async def _stop_core_services(tasks: dict) -> None:
 
 
 def _log_secrets_stop_error(e: Exception) -> None:
+    # Logs only the exception class name, never a secret.
     logger.exception(  # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
         "Error stopping secrets engine rotation task (%s)", type(e).__name__
     )

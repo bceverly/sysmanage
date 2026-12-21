@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-20 08:27-0500\n"
+"POT-Creation-Date: 2026-12-20 22:53-0500\n"
 "Language: en\n"
 "Content-Type: text/plain; charset=ASCII\n"
 
@@ -42,15 +42,15 @@ msgstr "Token expired"
 msgid "Malformed token"
 msgstr "Malformed token"
 
-#: backend/security/communication_security.py:476
+#: backend/security/communication_security.py:501
 msgid "Encrypted data expired"
 msgstr "Encrypted data expired"
 
-#: backend/security/communication_security.py:487
+#: backend/security/communication_security.py:512
 msgid "Invalid signature"
 msgstr "Invalid signature"
 
-#: backend/security/communication_security.py:494
+#: backend/security/communication_security.py:519
 msgid "Decryption failed"
 msgstr "Decryption failed"
 
@@ -70,7 +70,7 @@ msgstr "Too many failed attempts for this user"
 msgid "Login attempt allowed"
 msgstr "Login attempt allowed"
 
-#: backend/security/pending_cap.py:112 backend/api/message_handlers_core.py:212
+#: backend/security/pending_cap.py:112 backend/api/message_handlers_core.py:217
 msgid ""
 "Too many hosts are waiting for approval. Try again later, or ask an "
 "administrator to approve or remove pending hosts."
@@ -154,8 +154,8 @@ msgstr "Cleared. The host enrolls its new key when it next connects."
 msgid "That host has no post-quantum identity key on record."
 msgstr "That host has no post-quantum identity key on record."
 
-#: backend/security/session_binding.py:86 backend/api/agent_poll.py:173
-#: backend/api/agent_poll.py:190
+#: backend/security/session_binding.py:86 backend/api/agent_poll.py:172
+#: backend/api/agent_poll.py:189
 msgid "Invalid or expired connection token"
 msgstr "Invalid or expired connection token"
 
@@ -191,8 +191,8 @@ msgstr "User not found."
 msgid "You do not have access to the selected account."
 msgstr "You do not have access to the selected account."
 
-#: backend/api/host_bulk_admin.py:69 backend/api/host_approval.py:389
-#: backend/api/host_approval.py:518
+#: backend/api/host_bulk_admin.py:69 backend/api/host_approval.py:406
+#: backend/api/host_approval.py:535
 msgid "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgstr "Permission denied: APPROVE_HOST_REGISTRATION role required"
 
@@ -200,8 +200,8 @@ msgstr "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgid "Permission denied: DELETE_HOST role required"
 msgstr "Permission denied: DELETE_HOST role required"
 
-#: backend/api/host_bulk_admin.py:94 backend/api/host_approval.py:409
-#: backend/api/host_approval.py:465
+#: backend/api/host_bulk_admin.py:94 backend/api/host_approval.py:426
+#: backend/api/host_approval.py:482
 msgid "Host is not in pending status"
 msgstr "Host is not in pending status"
 
@@ -220,9 +220,10 @@ msgstr "Host is not approved"
 #: backend/api/hardware_health.py:230 backend/api/role_required.py:32
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
-#: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:126
+#: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
 #: backend/api/malware_policies.py:67 backend/api/posture.py:375
-#: backend/api/package_manager_repair.py:79 backend/api/backups.py:146
+#: backend/api/package_manager_repair.py:79
+#: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:146
 #: backend/api/config_mgmt_profiles.py:136 backend/api/backups_gone.py:289
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:98
 #: backend/api/content_lifecycle_roles.py:34 backend/api/machines.py:149
@@ -267,6 +268,7 @@ msgstr "Shell command sent to {hostname}"
 
 #: backend/api/fleet.py:276 backend/api/advisory_actions.py:113
 #: backend/api/config_mgmt_prereq.py:253 backend/api/packages_operations.py:80
+#: backend/api/updates/release_upgrade_routes.py:145
 #: backend/api/content_lifecycle_promotion.py:151
 #: backend/api/package_cleanup.py:142
 msgid "Permission denied: ADD_PACKAGE role required"
@@ -287,7 +289,7 @@ msgid "Service restart command sent to {hostname}"
 msgstr "Service restart command sent to {hostname}"
 
 #: backend/api/fleet.py:393 backend/api/advisory_actions.py:139
-#: backend/api/content_lifecycle.py:954
+#: backend/api/content_lifecycle.py:955
 #: backend/api/updates/execution_routes.py:73
 #: backend/api/updates/execution_routes.py:293
 #: backend/api/upgrade_profiles.py:238 backend/api/upgrade_profiles.py:581
@@ -352,18 +354,18 @@ msgstr "Failed to get CA certificate"
 #: backend/api/antivirus_status.py:253 backend/api/maintenance_windows.py:374
 #: backend/api/maintenance_windows.py:431 backend/api/firewall_roles.py:471
 #: backend/api/firewall_roles.py:542
-#: backend/api/commercial_antivirus_status.py:74
-#: backend/api/commercial_antivirus_status.py:117
+#: backend/api/commercial_antivirus_status.py:134
+#: backend/api/commercial_antivirus_status.py:179
 msgid "Invalid host ID format"
 msgstr "Invalid host ID format"
 
 #: backend/api/certificates.py:104 backend/api/certificates.py:180
 #: backend/api/fips_actions.py:104 backend/api/fips_actions.py:201
-#: backend/api/graylog_integration.py:182 backend/api/package_handlers.py:62
+#: backend/api/graylog_integration.py:183 backend/api/package_handlers.py:62
 #: backend/api/package_handlers.py:558 backend/api/package_compliance.py:321
 #: backend/api/package_compliance.py:447 backend/api/config_mgmt_drift.py:169
 #: backend/api/config_mgmt_drift.py:204 backend/api/advisor.py:256
-#: backend/api/grafana_integration.py:386
+#: backend/api/grafana_integration.py:387
 #: backend/api/backups_fleet_restore.py:80
 #: backend/api/backups_fleet_restore.py:91
 #: backend/api/host_command_policy.py:60
@@ -374,9 +376,12 @@ msgstr "Invalid host ID format"
 #: backend/api/tag.py:679 backend/api/airgap_repository_buckets.py:65
 #: backend/api/malware_policies.py:234 backend/api/host_data_updates.py:121
 #: backend/api/updates/os_upgrade_routes.py:58
+#: backend/api/updates/volume_owner_routes.py:60
+#: backend/api/updates/volume_owner_routes.py:62
 #: backend/api/updates/query_routes.py:162
 #: backend/api/updates/execution_routes.py:365
-#: backend/api/updates/release_upgrade_routes.py:91 backend/api/backups.py:158
+#: backend/api/updates/release_upgrade_routes.py:99
+#: backend/api/updates/release_upgrade_routes.py:154 backend/api/backups.py:158
 #: backend/api/backups.py:161 backend/api/auto_updates.py:243
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
 #: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
@@ -386,17 +391,17 @@ msgstr "Invalid host ID format"
 #: backend/api/repository_mirroring_setup.py:214
 #: backend/api/repository_mirroring_setup.py:278
 #: backend/api/scripts/routes_executions.py:68
-#: backend/api/commercial_antivirus_status.py:76
-#: backend/api/commercial_antivirus_status.py:125 backend/api/machines.py:68
+#: backend/api/commercial_antivirus_status.py:136
+#: backend/api/commercial_antivirus_status.py:187 backend/api/machines.py:68
 msgid "Host not found"
 msgstr "Host not found"
 
 #: backend/api/certificates.py:171 backend/api/security_roles.py:161
 #: backend/api/security_roles.py:204 backend/api/auth_mfa.py:186
 #: backend/api/airgap_collection_schedule.py:144
-#: backend/api/graylog_integration.py:165 backend/api/broadcast.py:134
+#: backend/api/graylog_integration.py:166 backend/api/broadcast.py:134
 #: backend/api/queue.py:130 backend/api/airgap_collector_runs.py:95
-#: backend/api/access_groups.py:142 backend/api/grafana_integration.py:369
+#: backend/api/access_groups.py:143 backend/api/grafana_integration.py:370
 #: backend/api/opentelemetry/deployment.py:76
 #: backend/api/opentelemetry/deployment.py:239
 #: backend/api/opentelemetry/eligibility.py:95
@@ -785,19 +790,19 @@ msgstr "hardware_updated"
 msgid "Failed to update hardware information"
 msgstr "Failed to update hardware information"
 
-#: backend/api/handlers/software_package_handlers.py:121
+#: backend/api/handlers/software_package_handlers.py:122
 msgid "software_inventory_updated"
 msgstr "software_inventory_updated"
 
-#: backend/api/handlers/software_package_handlers.py:130
+#: backend/api/handlers/software_package_handlers.py:131
 msgid "Failed to update software inventory"
 msgstr "Failed to update software inventory"
 
-#: backend/api/handlers/software_package_handlers.py:315
+#: backend/api/handlers/software_package_handlers.py:322
 msgid "Failed to store updates"
 msgstr "Failed to store updates"
 
-#: backend/api/handlers/software_package_handlers.py:339
+#: backend/api/handlers/software_package_handlers.py:346
 #: backend/api/package_handlers.py:97
 #, python-format
 msgid ""
@@ -807,41 +812,41 @@ msgstr ""
 "Host %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) attempted "
 "to report packages for %(os_name)s %(os_version)s"
 
-#: backend/api/handlers/software_package_handlers.py:481
+#: backend/api/handlers/software_package_handlers.py:488
 msgid "Failed to process package collection result"
 msgstr "Failed to process package collection result"
 
-#: backend/api/handlers/software_package_handlers.py:575
+#: backend/api/handlers/software_package_handlers.py:582
 msgid "Failed to process third-party repository update"
 msgstr "Failed to process third-party repository update"
 
-#: backend/api/handlers/software_package_handlers.py:657
+#: backend/api/handlers/software_package_handlers.py:664
 msgid "Failed to process antivirus status update"
 msgstr "Failed to process antivirus status update"
 
-#: backend/api/handlers/software_package_handlers.py:758
+#: backend/api/handlers/software_package_handlers.py:765
 msgid "Failed to process firewall status update"
 msgstr "Failed to process firewall status update"
 
-#: backend/api/handlers/software_package_handlers.py:844
+#: backend/api/handlers/software_package_handlers.py:851
 msgid "Failed to process Graylog status update"
 msgstr "Failed to process Graylog status update"
 
-#: backend/api/handlers/software_package_handlers.py:876
+#: backend/api/handlers/software_package_handlers.py:883
 msgid "Missing request_id in installation_complete"
 msgstr "Missing request_id in installation_complete"
 
-#: backend/api/handlers/software_package_handlers.py:899
-#: backend/api/agent.py:974
+#: backend/api/handlers/software_package_handlers.py:906
+#: backend/api/agent.py:973
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "Installation request not found: %s"
 
-#: backend/api/handlers/software_package_handlers.py:940
+#: backend/api/handlers/software_package_handlers.py:947
 msgid "Failed to record installation completion"
 msgstr "Failed to record installation completion"
 
-#: backend/api/handlers/commercial_antivirus_handlers.py:169
+#: backend/api/handlers/commercial_antivirus_handlers.py:174
 msgid "Failed to process commercial antivirus status update"
 msgstr "Failed to process commercial antivirus status update"
 
@@ -973,9 +978,9 @@ msgid "The compliance module is not currently available."
 msgstr "The compliance module is not currently available."
 
 #: backend/api/fips_actions.py:97 backend/api/image_mode_actions.py:147
-#: backend/api/updates/os_upgrade_routes.py:220
-#: backend/api/updates/os_upgrade_routes.py:479
-#: backend/api/updates/release_upgrade_routes.py:82
+#: backend/api/updates/os_upgrade_routes.py:225
+#: backend/api/updates/os_upgrade_routes.py:484
+#: backend/api/updates/release_upgrade_routes.py:90
 #: backend/api/lifecycle_actions.py:126
 msgid "Permission denied: APPLY_HOST_OS_UPGRADE role required"
 msgstr "Permission denied: APPLY_HOST_OS_UPGRADE role required"
@@ -984,11 +989,11 @@ msgstr "Permission denied: APPLY_HOST_OS_UPGRADE role required"
 msgid "Could not plan the FIPS mode change"
 msgstr "Could not plan the FIPS mode change"
 
-#: backend/api/agent_mtls_settings.py:171
+#: backend/api/agent_mtls_settings.py:194
 msgid "The mode must be off, optional or enforced"
 msgstr "The mode must be off, optional or enforced"
 
-#: backend/api/agent_mtls_settings.py:183
+#: backend/api/agent_mtls_settings.py:206
 #, python-format
 msgid ""
 "%d approved host(s) have not presented a valid client certificate in the "
@@ -999,68 +1004,76 @@ msgstr ""
 "last 24 hours; enforcing now would refuse them. Update their agents, or "
 "confirm to enforce anyway."
 
-#: backend/api/third_party_repos.py:231
+#: backend/api/third_party_repos.py:239
 msgid "Failed to list third-party repositories"
 msgstr "Failed to list third-party repositories"
 
 #: backend/api/third_party_repos.py:255
+msgid ""
+"A FreeBSD repository needs a signature type (pubkey or fingerprints) and a "
+"key path, or must be explicitly marked as an unsigned internal repository"
+msgstr ""
+"A FreeBSD repository needs a signature type (pubkey or fingerprints) and a "
+"key path, or must be explicitly marked as an unsigned internal repository"
+
+#: backend/api/third_party_repos.py:282
 #: backend/api/content_lifecycle_promotion.py:619
 msgid "Permission denied: ADD_THIRD_PARTY_REPOSITORY role required"
 msgstr "Permission denied: ADD_THIRD_PARTY_REPOSITORY role required"
 
-#: backend/api/third_party_repos.py:286
+#: backend/api/third_party_repos.py:313
 msgid "Repository identifier is required"
 msgstr "Repository identifier is required"
 
-#: backend/api/third_party_repos.py:336
+#: backend/api/third_party_repos.py:371
 msgid "Repository add request queued successfully"
 msgstr "Repository add request queued successfully"
 
-#: backend/api/third_party_repos.py:347
+#: backend/api/third_party_repos.py:382
 msgid "Failed to queue repository addition"
 msgstr "Failed to queue repository addition"
 
-#: backend/api/third_party_repos.py:375
+#: backend/api/third_party_repos.py:410
 msgid "Permission denied: DELETE_THIRD_PARTY_REPOSITORY role required"
 msgstr "Permission denied: DELETE_THIRD_PARTY_REPOSITORY role required"
 
-#: backend/api/third_party_repos.py:407
+#: backend/api/third_party_repos.py:442
 msgid "No repositories specified for deletion"
 msgstr "No repositories specified for deletion"
 
-#: backend/api/third_party_repos.py:485
+#: backend/api/third_party_repos.py:520
 msgid "Repository deletion request queued successfully"
 msgstr "Repository deletion request queued successfully"
 
-#: backend/api/third_party_repos.py:496
+#: backend/api/third_party_repos.py:531
 msgid "Failed to queue repository deletion"
 msgstr "Failed to queue repository deletion"
 
-#: backend/api/third_party_repos.py:524
+#: backend/api/third_party_repos.py:559
 msgid "Permission denied: ENABLE_THIRD_PARTY_REPOSITORY role required"
 msgstr "Permission denied: ENABLE_THIRD_PARTY_REPOSITORY role required"
 
-#: backend/api/third_party_repos.py:556 backend/api/third_party_repos.py:677
+#: backend/api/third_party_repos.py:591 backend/api/third_party_repos.py:712
 msgid "No repositories specified"
 msgstr "No repositories specified"
 
-#: backend/api/third_party_repos.py:606
+#: backend/api/third_party_repos.py:641
 msgid "Repository enable request queued successfully"
 msgstr "Repository enable request queued successfully"
 
-#: backend/api/third_party_repos.py:617
+#: backend/api/third_party_repos.py:652
 msgid "Failed to queue repository enable"
 msgstr "Failed to queue repository enable"
 
-#: backend/api/third_party_repos.py:645
+#: backend/api/third_party_repos.py:680
 msgid "Permission denied: DISABLE_THIRD_PARTY_REPOSITORY role required"
 msgstr "Permission denied: DISABLE_THIRD_PARTY_REPOSITORY role required"
 
-#: backend/api/third_party_repos.py:727
+#: backend/api/third_party_repos.py:762
 msgid "Repository disable request queued successfully"
 msgstr "Repository disable request queued successfully"
 
-#: backend/api/third_party_repos.py:738
+#: backend/api/third_party_repos.py:773
 msgid "Failed to queue repository disable"
 msgstr "Failed to queue repository disable"
 
@@ -1190,12 +1203,12 @@ msgstr ""
 "will fire only on the current tick window until the Pro+ license includes "
 "automation_engine."
 
-#: backend/api/host_registration.py:135
+#: backend/api/host_registration.py:141
 #, python-format
 msgid "Host '%(old)s' now reports the name '%(new)s'; renamed to match"
 msgstr "Host '%(old)s' now reports the name '%(new)s'; renamed to match"
 
-#: backend/api/host_registration.py:202
+#: backend/api/host_registration.py:208
 #, python-format
 msgid ""
 "Host '%(fqdn)s' re-enrolled with a one-time code; its old credential no "
@@ -1204,7 +1217,7 @@ msgstr ""
 "Host '%(fqdn)s' re-enrolled with a one-time code; its old credential no "
 "longer works"
 
-#: backend/api/host_registration.py:236
+#: backend/api/host_registration.py:249
 #, python-format
 msgid ""
 "Host '%(fqdn)s' enrolled via registration key '%(key_name)s' "
@@ -1213,16 +1226,16 @@ msgstr ""
 "Host '%(fqdn)s' enrolled via registration key '%(key_name)s' "
 "(auto_approve=%(auto_approve)s)"
 
-#: backend/api/host_registration.py:310 backend/api/first_boot_snippets.py:211
+#: backend/api/host_registration.py:323 backend/api/first_boot_snippets.py:214
 msgid "Invalid or expired registration key"
 msgstr "Invalid or expired registration key"
 
-#: backend/api/host_registration.py:349 backend/api/host_registration.py:383
-#: backend/api/first_boot_snippets.py:203
+#: backend/api/host_registration.py:362 backend/api/host_registration.py:396
+#: backend/api/first_boot_snippets.py:204
 msgid "Invalid or expired enrollment token"
 msgstr "Invalid or expired enrollment token"
 
-#: backend/api/host_registration.py:447
+#: backend/api/host_registration.py:460
 msgid ""
 "This host belongs to a tenant, but the agent did not say which host it is. "
 "Re-enroll the host in its tenant, then restart the agent."
@@ -1230,7 +1243,7 @@ msgstr ""
 "This host belongs to a tenant, but the agent did not say which host it is. "
 "Re-enroll the host in its tenant, then restart the agent."
 
-#: backend/api/host_registration.py:495
+#: backend/api/host_registration.py:508
 msgid ""
 "This host already belongs to a tenant. Re-register with its enrollment token "
 "instead of registering server-scoped."
@@ -1270,47 +1283,47 @@ msgstr "Restore request not found"
 msgid "This server cannot carry out this kind of request"
 msgstr "This server cannot carry out this kind of request"
 
-#: backend/api/graylog_integration.py:171
+#: backend/api/graylog_integration.py:172
 msgid "Permission denied: ENABLE_GRAYLOG_INTEGRATION role required"
 msgstr "Permission denied: ENABLE_GRAYLOG_INTEGRATION role required"
 
-#: backend/api/graylog_integration.py:199
+#: backend/api/graylog_integration.py:200
 msgid "Selected host does not have Graylog server role"
 msgstr "Selected host does not have Graylog server role"
 
-#: backend/api/graylog_integration.py:250
+#: backend/api/graylog_integration.py:251
 msgid "Failed to securely store API token"
 msgstr "Failed to securely store API token"
 
-#: backend/api/graylog_integration.py:324
+#: backend/api/graylog_integration.py:325
 msgid "Graylog integration settings updated successfully"
 msgstr "Graylog integration settings updated successfully"
 
-#: backend/api/graylog_integration.py:532
+#: backend/api/graylog_integration.py:533
 msgid "Connection timeout - Graylog server may be unreachable"
 msgstr "Connection timeout - Graylog server may be unreachable"
 
-#: backend/api/graylog_integration.py:540
+#: backend/api/graylog_integration.py:541
 msgid "Connection failed - Graylog server may be down or unreachable"
 msgstr "Connection failed - Graylog server may be down or unreachable"
 
-#: backend/api/graylog_integration.py:545
+#: backend/api/graylog_integration.py:549
 msgid "Unexpected error checking Graylog health"
 msgstr "Unexpected error checking Graylog health"
 
-#: backend/api/graylog_integration.py:569
+#: backend/api/graylog_integration.py:573
 msgid "Graylog integration has not been configured"
 msgstr "Graylog integration has not been configured"
 
-#: backend/api/graylog_integration.py:573
+#: backend/api/graylog_integration.py:577
 msgid "Graylog integration is not enabled"
 msgstr "Graylog integration is not enabled"
 
-#: backend/api/graylog_integration.py:580
+#: backend/api/graylog_integration.py:584
 msgid "Error retrieving Graylog URL"
 msgstr "Error retrieving Graylog URL"
 
-#: backend/api/graylog_integration.py:584
+#: backend/api/graylog_integration.py:588
 msgid "Graylog URL is not configured"
 msgstr "Graylog URL is not configured"
 
@@ -1790,7 +1803,7 @@ msgstr "Host agent is not running in privileged mode"
 msgid "Hostname cannot be empty"
 msgstr "Hostname cannot be empty"
 
-#: backend/api/host_hostname.py:101 backend/api/message_handlers_core.py:238
+#: backend/api/host_hostname.py:101 backend/api/message_handlers_core.py:243
 msgid "Invalid hostname format"
 msgstr "Invalid hostname format"
 
@@ -1915,7 +1928,7 @@ msgstr "Ubuntu Pro service disable requested"
 msgid "Failed to request Ubuntu Pro service disable"
 msgstr "Failed to request Ubuntu Pro service disable"
 
-#: backend/api/host_utils.py:706
+#: backend/api/host_utils.py:707
 msgid "Host limit reached for this tenant."
 msgstr "Host limit reached for this tenant."
 
@@ -2508,83 +2521,83 @@ msgstr "This profile is not active"
 msgid "Remediation was queued for this host"
 msgstr "Remediation was queued for this host"
 
-#: backend/api/access_groups.py:47
+#: backend/api/access_groups.py:48
 msgid "Access group not found"
 msgstr "Access group not found"
 
-#: backend/api/access_groups.py:48
+#: backend/api/access_groups.py:49
 msgid "Registration key not found"
 msgstr "Registration key not found"
 
-#: backend/api/access_groups.py:159
+#: backend/api/access_groups.py:160
 msgid "A group cannot be its own parent"
 msgstr "A group cannot be its own parent"
 
-#: backend/api/access_groups.py:169
+#: backend/api/access_groups.py:170
 msgid "Cycle detected in access-group hierarchy"
 msgstr "Cycle detected in access-group hierarchy"
 
-#: backend/api/access_groups.py:174
+#: backend/api/access_groups.py:175
 msgid "Setting parent_id would create a cycle"
 msgstr "Setting parent_id would create a cycle"
 
-#: backend/api/access_groups.py:181
+#: backend/api/access_groups.py:182
 #, python-format
 msgid "Access-group hierarchy too deep (max %d levels)"
 msgstr "Access-group hierarchy too deep (max %d levels)"
 
-#: backend/api/access_groups.py:200
+#: backend/api/access_groups.py:201
 #, python-format
 msgid "Invalid UUID for %(field_name)s: %(value)s"
 msgstr "Invalid UUID for %(field_name)s: %(value)s"
 
-#: backend/api/access_groups.py:241
+#: backend/api/access_groups.py:242
 msgid "Parent group not found"
 msgstr "Parent group not found"
 
-#: backend/api/access_groups.py:261
+#: backend/api/access_groups.py:262
 #, python-format
 msgid "Created access group '%s'"
 msgstr "Created access group '%s'"
 
-#: backend/api/access_groups.py:321
+#: backend/api/access_groups.py:322
 #, python-format
 msgid "Updated access group '%s'"
 msgstr "Updated access group '%s'"
 
-#: backend/api/access_groups.py:354
+#: backend/api/access_groups.py:355
 #, python-format
 msgid "Deleted access group '%s'"
 msgstr "Deleted access group '%s'"
 
-#: backend/api/access_groups.py:359
+#: backend/api/access_groups.py:360
 msgid "Access group deleted"
 msgstr "Access group deleted"
 
-#: backend/api/access_groups.py:412
+#: backend/api/access_groups.py:413
 msgid "Federation site not found"
 msgstr "Federation site not found"
 
-#: backend/api/access_groups.py:437
+#: backend/api/access_groups.py:442
 #, python-format
 msgid "Created registration key '%s'"
 msgstr "Created registration key '%s'"
 
-#: backend/api/access_groups.py:474
+#: backend/api/access_groups.py:479
 #, python-format
 msgid "Revoked registration key '%s'"
 msgstr "Revoked registration key '%s'"
 
-#: backend/api/access_groups.py:479
+#: backend/api/access_groups.py:484
 msgid "Registration key revoked"
 msgstr "Registration key revoked"
 
-#: backend/api/access_groups.py:508
+#: backend/api/access_groups.py:513
 #, python-format
 msgid "Deleted registration key '%s'"
 msgstr "Deleted registration key '%s'"
 
-#: backend/api/access_groups.py:513
+#: backend/api/access_groups.py:518
 msgid "Registration key deleted"
 msgstr "Registration key deleted"
 
@@ -2769,53 +2782,53 @@ msgstr "Advisor rule pack not found"
 msgid "The advisor rule pack has no such rules"
 msgstr "The advisor rule pack has no such rules"
 
-#: backend/api/grafana_integration.py:233
-#: backend/api/grafana_integration.py:237
+#: backend/api/grafana_integration.py:234
+#: backend/api/grafana_integration.py:238
 msgid "The CA certificate must be PEM."
 msgstr "The CA certificate must be PEM."
 
-#: backend/api/grafana_integration.py:375
+#: backend/api/grafana_integration.py:376
 msgid "Permission denied: ENABLE_GRAFANA_INTEGRATION role required"
 msgstr "Permission denied: ENABLE_GRAFANA_INTEGRATION role required"
 
-#: backend/api/grafana_integration.py:403
+#: backend/api/grafana_integration.py:404
 msgid "Selected host does not have Grafana server role"
 msgstr "Selected host does not have Grafana server role"
 
-#: backend/api/grafana_integration.py:457
+#: backend/api/grafana_integration.py:458
 msgid "Failed to securely store API key"
 msgstr "Failed to securely store API key"
 
-#: backend/api/grafana_integration.py:555
+#: backend/api/grafana_integration.py:556
 msgid "Grafana integration settings updated successfully"
 msgstr "Grafana integration settings updated successfully"
 
-#: backend/api/grafana_integration.py:649
+#: backend/api/grafana_integration.py:650
 msgid "Connection timeout - Grafana server may be unreachable"
 msgstr "Connection timeout - Grafana server may be unreachable"
 
-#: backend/api/grafana_integration.py:657
+#: backend/api/grafana_integration.py:658
 msgid "Connection failed - Grafana server may be down or unreachable"
 msgstr "Connection failed - Grafana server may be down or unreachable"
 
-#: backend/api/grafana_integration.py:662
+#: backend/api/grafana_integration.py:666
 msgid "Unexpected error checking Grafana health"
 msgstr "Unexpected error checking Grafana health"
 
-#: backend/api/grafana_integration.py:685
+#: backend/api/grafana_integration.py:689
 msgid "Grafana integration has not been configured"
 msgstr "Grafana integration has not been configured"
 
-#: backend/api/grafana_integration.py:690
+#: backend/api/grafana_integration.py:694
 #: backend/api/opentelemetry/eligibility.py:54
 msgid "Grafana integration is not enabled"
 msgstr "Grafana integration is not enabled"
 
-#: backend/api/grafana_integration.py:698
+#: backend/api/grafana_integration.py:702
 msgid "Error retrieving Grafana URL"
 msgstr "Error retrieving Grafana URL"
 
-#: backend/api/grafana_integration.py:703
+#: backend/api/grafana_integration.py:707
 msgid "Grafana URL is not configured"
 msgstr "Grafana URL is not configured"
 
@@ -3042,7 +3055,7 @@ msgstr "OpenTelemetry Grafana disconnection queued successfully"
 msgid "Failed to disconnect OpenTelemetry from Grafana"
 msgstr "Failed to disconnect OpenTelemetry from Grafana"
 
-#: backend/api/content_lifecycle.py:69
+#: backend/api/content_lifecycle.py:70
 msgid ""
 "Content lifecycle management requires a SysManage Professional+ (Enterprise) "
 "license. Please upgrade to access this feature."
@@ -3050,118 +3063,118 @@ msgstr ""
 "Content lifecycle management requires a SysManage Professional+ (Enterprise) "
 "license. Please upgrade to access this feature."
 
-#: backend/api/content_lifecycle.py:132
+#: backend/api/content_lifecycle.py:133
 msgid "Environment name is required"
 msgstr "Environment name is required"
 
-#: backend/api/content_lifecycle.py:134
+#: backend/api/content_lifecycle.py:135
 msgid "Environment name is too long"
 msgstr "Environment name is too long"
 
-#: backend/api/content_lifecycle.py:145
+#: backend/api/content_lifecycle.py:146
 msgid "Environment not found"
 msgstr "Environment not found"
 
-#: backend/api/content_lifecycle.py:161 backend/api/content_lifecycle.py:197
+#: backend/api/content_lifecycle.py:162 backend/api/content_lifecycle.py:198
 msgid "An environment with that name already exists"
 msgstr "An environment with that name already exists"
 
-#: backend/api/content_lifecycle.py:217
+#: backend/api/content_lifecycle.py:218
 msgid "The Library environment cannot be deleted"
 msgstr "The Library environment cannot be deleted"
 
-#: backend/api/content_lifecycle.py:240
+#: backend/api/content_lifecycle.py:241
 msgid "ordered_ids must list every environment exactly once"
 msgstr "ordered_ids must list every environment exactly once"
 
-#: backend/api/content_lifecycle.py:244
+#: backend/api/content_lifecycle.py:245
 msgid "The Library environment must remain first"
 msgstr "The Library environment must remain first"
 
-#: backend/api/content_lifecycle.py:304
+#: backend/api/content_lifecycle.py:305
 msgid "Content view name is required"
 msgstr "Content view name is required"
 
-#: backend/api/content_lifecycle.py:306
+#: backend/api/content_lifecycle.py:307
 msgid "Content view name is too long"
 msgstr "Content view name is too long"
 
-#: backend/api/content_lifecycle.py:324
+#: backend/api/content_lifecycle.py:325
 msgid "Content view not found"
 msgstr "Content view not found"
 
-#: backend/api/content_lifecycle.py:335
+#: backend/api/content_lifecycle.py:336
 msgid "Each content-view member needs a mirror or component CV"
 msgstr "Each content-view member needs a mirror or component CV"
 
-#: backend/api/content_lifecycle.py:380
+#: backend/api/content_lifecycle.py:381
 #, python-format
 msgid "Unknown filter type: %s"
 msgstr "Unknown filter type: %s"
 
-#: backend/api/content_lifecycle.py:386
+#: backend/api/content_lifecycle.py:387
 #, python-format
 msgid "The '%s' filter requires the Advisory engine, which is not loaded"
 msgstr "The '%s' filter requires the Advisory engine, which is not loaded"
 
-#: backend/api/content_lifecycle.py:396
+#: backend/api/content_lifecycle.py:397
 #, python-format
 msgid "The '%s' filter needs a non-empty 'packages' list"
 msgstr "The '%s' filter needs a non-empty 'packages' list"
 
-#: backend/api/content_lifecycle.py:406
+#: backend/api/content_lifecycle.py:407
 #, python-format
 msgid "The '%s' filter needs a 'date' (YYYY-MM-DD)"
 msgstr "The '%s' filter needs a 'date' (YYYY-MM-DD)"
 
-#: backend/api/content_lifecycle.py:469 backend/api/content_lifecycle.py:519
+#: backend/api/content_lifecycle.py:470 backend/api/content_lifecycle.py:520
 msgid "A content view with that name already exists"
 msgstr "A content view with that name already exists"
 
-#: backend/api/content_lifecycle.py:657
+#: backend/api/content_lifecycle.py:658
 msgid "Mirror settings are not configured"
 msgstr "Mirror settings are not configured"
 
-#: backend/api/content_lifecycle.py:671
+#: backend/api/content_lifecycle.py:672
 msgid "Composite content views cannot be published yet"
 msgstr "Composite content views cannot be published yet"
 
-#: backend/api/content_lifecycle.py:676
+#: backend/api/content_lifecycle.py:677
 msgid "Content view has no repositories to publish"
 msgstr "Content view has no repositories to publish"
 
-#: backend/api/content_lifecycle.py:690 backend/api/content_lifecycle.py:734
+#: backend/api/content_lifecycle.py:691 backend/api/content_lifecycle.py:735
 msgid "A referenced mirror no longer exists"
 msgstr "A referenced mirror no longer exists"
 
-#: backend/api/content_lifecycle.py:695 backend/api/content_lifecycle.py:739
+#: backend/api/content_lifecycle.py:696 backend/api/content_lifecycle.py:740
 #, python-format
 msgid "Mirror '%s' has no host assigned"
 msgstr "Mirror '%s' has no host assigned"
 
-#: backend/api/content_lifecycle.py:703 backend/api/content_lifecycle.py:745
+#: backend/api/content_lifecycle.py:704 backend/api/content_lifecycle.py:746
 msgid "All mirrors in a content view must share one host in this release"
 msgstr "All mirrors in a content view must share one host in this release"
 
-#: backend/api/content_lifecycle.py:716
+#: backend/api/content_lifecycle.py:717
 #, python-format
 msgid "Mirror '%s' has no snapshot yet; snapshot it before publishing"
 msgstr "Mirror '%s' has no snapshot yet; snapshot it before publishing"
 
-#: backend/api/content_lifecycle.py:792
+#: backend/api/content_lifecycle.py:793
 msgid "Content view has no repositories"
 msgstr "Content view has no repositories"
 
-#: backend/api/content_lifecycle.py:820
+#: backend/api/content_lifecycle.py:821
 msgid "Composite content view has no component content views"
 msgstr "Composite content view has no component content views"
 
-#: backend/api/content_lifecycle.py:829
+#: backend/api/content_lifecycle.py:830
 #, python-format
 msgid "Component '%s' has no published version yet"
 msgstr "Component '%s' has no published version yet"
 
-#: backend/api/content_lifecycle.py:848
+#: backend/api/content_lifecycle.py:849
 #, python-format
 msgid "Component '%s' has no repositories"
 msgstr "Component '%s' has no repositories"
@@ -3336,7 +3349,7 @@ msgstr "Failed to delete default repository"
 
 # Pro+ feature gate messages
 #: backend/api/child_host_crud.py:101 backend/api/child_host_sizing.py:422
-#: backend/api/child_host_virtualization.py:75
+#: backend/api/child_host_virtualization.py:76
 #: backend/api/child_host_virtualization_status.py:40
 #: backend/api/child_host_virtualization_enable.py:40
 msgid ""
@@ -3370,29 +3383,29 @@ msgstr ""
 msgid "Distribution deleted"
 msgstr "Distribution deleted"
 
-#: backend/api/message_handlers_core.py:73
+#: backend/api/message_handlers_core.py:78
 msgid "Agent authentication failed: invalid host token"
 msgstr "Agent authentication failed: invalid host token"
 
-#: backend/api/message_handlers_core.py:82
+#: backend/api/message_handlers_core.py:87
 msgid "Host with token is not registered. Please re-register."
 msgstr "Host with token is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:103
+#: backend/api/message_handlers_core.py:108
 msgid "Agent authentication failed: invalid host ID"
 msgstr "Agent authentication failed: invalid host ID"
 
-#: backend/api/message_handlers_core.py:112
+#: backend/api/message_handlers_core.py:117
 #: backend/utils/host_validation.py:104
 #, python-format
 msgid "Host with ID %s is not registered. Please re-register."
 msgstr "Host with ID %s is not registered. Please re-register."
 
-#: backend/api/message_handlers_core.py:167
+#: backend/api/message_handlers_core.py:172
 msgid "Agent session refused: it did not prove it is this host"
 msgstr "Agent session refused: it did not prove it is this host"
 
-#: backend/api/message_handlers_core.py:181
+#: backend/api/message_handlers_core.py:186
 msgid ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
@@ -3400,20 +3413,20 @@ msgstr ""
 "This agent did not prove it is this host. If the host was reinstalled, "
 "remove it from SysManage and approve its new registration."
 
-#: backend/api/message_handlers_core.py:278
+#: backend/api/message_handlers_core.py:289
 #, python-format
 msgid "Agent session refused: client certificate %s"
 msgstr "Agent session refused: client certificate %s"
 
-#: backend/api/message_handlers_core.py:439 backend/api/agent.py:862
+#: backend/api/message_handlers_core.py:450 backend/api/agent.py:861
 msgid "Host registration pending approval"
 msgstr "Host registration pending approval"
 
-#: backend/api/message_handlers_core.py:553
+#: backend/api/message_handlers_core.py:568
 msgid "Host auto-approved via child host creation"
 msgstr "Host auto-approved via child host creation"
 
-#: backend/api/message_handlers_core.py:677
+#: backend/api/message_handlers_core.py:692
 msgid "Agent registered and connected successfully"
 msgstr "Agent registered and connected successfully"
 
@@ -3544,67 +3557,67 @@ msgstr ""
 "host reports for %(path)s (%(free)d GiB)"
 
 # LXD Container Management strings
-#: backend/api/child_host_virtualization.py:183
+#: backend/api/child_host_virtualization.py:184
 #: backend/api/child_host_virtualization_enable.py:150
 msgid "WSL is only supported on Windows hosts"
 msgstr "WSL is only supported on Windows hosts"
 
 # KVM/libvirt Virtual Machine Management strings
-#: backend/api/child_host_virtualization.py:188
+#: backend/api/child_host_virtualization.py:189
 #: backend/api/error_constants.py:97
 msgid "KVM is only supported on Linux hosts"
 msgstr "KVM is only supported on Linux hosts"
 
 # LXD Container Management strings
-#: backend/api/child_host_virtualization.py:193
+#: backend/api/child_host_virtualization.py:194
 #: backend/api/child_host_virtualization_enable.py:213
 msgid "LXD is only supported on Linux hosts"
 msgstr "LXD is only supported on Linux hosts"
 
-#: backend/api/child_host_virtualization.py:198
+#: backend/api/child_host_virtualization.py:199
 #: backend/api/child_host_virtualization_enable.py:276
 msgid "VMM is only supported on OpenBSD hosts"
 msgstr "VMM is only supported on OpenBSD hosts"
 
-#: backend/api/child_host_virtualization.py:203
+#: backend/api/child_host_virtualization.py:204
 #: backend/api/child_host_virtualization_enable.py:403
 #: backend/api/child_host_virtualization_enable.py:467
 msgid "bhyve is only supported on FreeBSD hosts"
 msgstr "bhyve is only supported on FreeBSD hosts"
 
-#: backend/api/child_host_virtualization.py:231
+#: backend/api/child_host_virtualization.py:232
 msgid "Container name is required for LXD containers"
 msgstr "Container name is required for LXD containers"
 
-#: backend/api/child_host_virtualization.py:235
+#: backend/api/child_host_virtualization.py:236
 msgid "VM name is required for VMM virtual machines"
 msgstr "VM name is required for VMM virtual machines"
 
-#: backend/api/child_host_virtualization.py:239
+#: backend/api/child_host_virtualization.py:240
 msgid "VM name is required for KVM virtual machines"
 msgstr "VM name is required for KVM virtual machines"
 
-#: backend/api/child_host_virtualization.py:243
+#: backend/api/child_host_virtualization.py:244
 msgid "VM name is required for bhyve virtual machines"
 msgstr "VM name is required for bhyve virtual machines"
 
-#: backend/api/child_host_virtualization.py:581
+#: backend/api/child_host_virtualization.py:582
 msgid ""
 "Agent must be running with administrator privileges to create child hosts"
 msgstr ""
 "Agent must be running with administrator privileges to create child hosts"
 
-#: backend/api/child_host_virtualization.py:603
+#: backend/api/child_host_virtualization.py:604
 #, python-format
 msgid "A child host named '%s' already exists on this host"
 msgstr "A child host named '%s' already exists on this host"
 
-#: backend/api/child_host_virtualization.py:698
+#: backend/api/child_host_virtualization.py:702
 #, python-format
 msgid "Child host creation requested: %(child_name)s (%(distribution)s)"
 msgstr "Child host creation requested: %(child_name)s (%(distribution)s)"
 
-#: backend/api/child_host_virtualization.py:721
+#: backend/api/child_host_virtualization.py:725
 msgid ""
 "Child host creation requested. This may take several minutes. The host will "
 "be automatically approved when it connects."
@@ -3612,7 +3625,7 @@ msgstr ""
 "Child host creation requested. This may take several minutes. The host will "
 "be automatically approved when it connects."
 
-#: backend/api/child_host_virtualization.py:726
+#: backend/api/child_host_virtualization.py:730
 msgid "Child host creation requested. This may take several minutes."
 msgstr "Child host creation requested. This may take several minutes."
 
@@ -3698,23 +3711,23 @@ msgstr "Software inventory update requested"
 msgid "System reboot requested"
 msgstr "System reboot requested"
 
-#: backend/api/host_operations.py:173 backend/api/host_bulk_operations.py:58
+#: backend/api/host_operations.py:188 backend/api/host_bulk_operations.py:58
 msgid "Permission denied: SHUTDOWN_HOST role required"
 msgstr "Permission denied: SHUTDOWN_HOST role required"
 
-#: backend/api/host_operations.py:211
+#: backend/api/host_operations.py:226
 msgid "System shutdown requested"
 msgstr "System shutdown requested"
 
-#: backend/api/host_operations.py:230 backend/api/host_bulk_operations.py:61
+#: backend/api/host_operations.py:245 backend/api/host_bulk_operations.py:61
 msgid "Permission denied: UPDATE_AGENT role required"
 msgstr "Permission denied: UPDATE_AGENT role required"
 
-#: backend/api/host_operations.py:266
+#: backend/api/host_operations.py:281
 msgid "Agent update requested"
 msgstr "Agent update requested"
 
-#: backend/api/host_operations.py:322
+#: backend/api/host_operations.py:337
 msgid "Package collection requested"
 msgstr "Package collection requested"
 
@@ -4402,7 +4415,7 @@ msgid "Ubuntu Pro enrollment initiated"
 msgstr "Ubuntu Pro enrollment initiated"
 
 #: backend/api/ubuntu_pro_settings.py:434
-#: backend/api/updates/os_upgrade_routes.py:281
+#: backend/api/updates/os_upgrade_routes.py:286
 #: backend/api/updates/execution_routes.py:115
 msgid "Host not found or inactive"
 msgstr "Host not found or inactive"
@@ -4477,19 +4490,19 @@ msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr ""
 "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 
-#: backend/api/agent_poll.py:150
+#: backend/api/agent_poll.py:149
 msgid "Missing agent connection token"
 msgstr "Missing agent connection token"
 
-#: backend/api/agent_poll.py:222
+#: backend/api/agent_poll.py:217
 msgid "Host authentication failed for this poll"
 msgstr "Host authentication failed for this poll"
 
-#: backend/api/agent_poll.py:261
+#: backend/api/agent_poll.py:256
 msgid "Tenant routing is temporarily unavailable"
 msgstr "Tenant routing is temporarily unavailable"
 
-#: backend/api/agent_poll.py:334 backend/api/agent.py:102
+#: backend/api/agent_poll.py:329 backend/api/agent.py:102
 msgid "Rate limit exceeded"
 msgstr "Rate limit exceeded"
 
@@ -4586,7 +4599,7 @@ msgstr "Missing message_id in command acknowledgment"
 msgid "This session cannot acknowledge another host's message"
 msgstr "This session cannot acknowledge another host's message"
 
-#: backend/api/first_boot_snippets.py:59
+#: backend/api/first_boot_snippets.py:60
 msgid ""
 "This server takes an enrollment token when multi-tenancy is on, and a "
 "registration key otherwise."
@@ -4594,28 +4607,28 @@ msgstr ""
 "This server takes an enrollment token when multi-tenancy is on, and a "
 "registration key otherwise."
 
-#: backend/api/first_boot_snippets.py:168
+#: backend/api/first_boot_snippets.py:169
 msgid "Choose the tenant the new hosts should join."
 msgstr "Choose the tenant the new hosts should join."
 
-#: backend/api/first_boot_snippets.py:183
+#: backend/api/first_boot_snippets.py:184
 #: backend/api/provisioning_bundle.py:186
 msgid "Could not mint an enrollment token for that tenant."
 msgstr "Could not mint an enrollment token for that tenant."
 
-#: backend/api/first_boot_snippets.py:223
+#: backend/api/first_boot_snippets.py:226
 msgid "The credential contains characters that are not allowed."
 msgstr "The credential contains characters that are not allowed."
 
-#: backend/api/first_boot_snippets.py:292
+#: backend/api/first_boot_snippets.py:295
 msgid "The server address must be an https:// (or http://) host and port."
 msgstr "The server address must be an https:// (or http://) host and port."
 
-#: backend/api/first_boot_snippets.py:306
+#: backend/api/first_boot_snippets.py:309
 msgid "Generated first-boot enrollment snippets"
 msgstr "Generated first-boot enrollment snippets"
 
-#: backend/api/first_boot_snippets.py:341
+#: backend/api/first_boot_snippets.py:344
 msgid "Copied a first-boot enrollment snippet"
 msgstr "Copied a first-boot enrollment snippet"
 
@@ -4876,23 +4889,23 @@ msgstr "Unsupported image format. Allowed formats: PNG, JPEG, JPG, GIF, WEBP"
 msgid "Invalid image file. Please upload a valid image."
 msgstr "Invalid image file. Please upload a valid image."
 
-#: backend/api/updates/os_upgrade_routes.py:196
-#: backend/api/updates/release_upgrade_routes.py:49
+#: backend/api/updates/os_upgrade_routes.py:201
+#: backend/api/updates/release_upgrade_routes.py:57
 #, python-format
 msgid "This host cannot take a release upgrade (%s)"
 msgstr "This host cannot take a release upgrade (%s)"
 
-#: backend/api/updates/os_upgrade_routes.py:202
-#: backend/api/updates/os_upgrade_routes.py:413
+#: backend/api/updates/os_upgrade_routes.py:207
+#: backend/api/updates/os_upgrade_routes.py:418
 msgid "OS upgrade command queued for host"
 msgstr "OS upgrade command queued for host"
 
 # OS Version Upgrade related strings
-#: backend/api/updates/os_upgrade_routes.py:233
+#: backend/api/updates/os_upgrade_routes.py:238
 msgid "Invalid package managers for OS upgrades: {}"
 msgstr "Invalid package managers for OS upgrades: {}"
 
-#: backend/api/updates/os_upgrade_routes.py:291
+#: backend/api/updates/os_upgrade_routes.py:296
 msgid ""
 "This is an image-mode host; update the OS image instead of applying package "
 "upgrades."
@@ -4900,24 +4913,51 @@ msgstr ""
 "This is an image-mode host; update the OS image instead of applying package "
 "upgrades."
 
-#: backend/api/updates/os_upgrade_routes.py:300
+#: backend/api/updates/os_upgrade_routes.py:305
 msgid "No OS upgrades available for this host"
 msgstr "No OS upgrades available for this host"
 
-#: backend/api/updates/os_upgrade_routes.py:383
+#: backend/api/updates/os_upgrade_routes.py:388
 #, python-format
 msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 msgstr ""
 "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
 
-#: backend/api/updates/os_upgrade_routes.py:441
+#: backend/api/updates/os_upgrade_routes.py:446
 msgid "Failed to queue OS upgrade command"
 msgstr "Failed to queue OS upgrade command"
 
-#: backend/api/updates/os_upgrade_routes.py:504
+#: backend/api/updates/os_upgrade_routes.py:509
 #: backend/api/updates/execution_routes.py:318
 msgid "host_ids cannot be empty"
 msgstr "host_ids cannot be empty"
+
+#: backend/api/updates/volume_owner_routes.py:109
+msgid "Only an Apple Silicon Mac needs a volume owner password"
+msgstr "Only an Apple Silicon Mac needs a volume owner password"
+
+#: backend/api/updates/volume_owner_routes.py:130
+#, python-format
+msgid ""
+"Replaced the volume owner password of host %(host)s (account %(account)s)"
+msgstr ""
+"Replaced the volume owner password of host %(host)s (account %(account)s)"
+
+#: backend/api/updates/volume_owner_routes.py:134
+#, python-format
+msgid "Set the volume owner password of host %(host)s (account %(account)s)"
+msgstr "Set the volume owner password of host %(host)s (account %(account)s)"
+
+#: backend/api/updates/volume_owner_routes.py:152
+msgid "This host has no volume owner password set"
+msgstr "This host has no volume owner password set"
+
+#: backend/api/updates/volume_owner_routes.py:164
+#, python-format
+msgid ""
+"Removed the volume owner password of host %(host)s (account %(account)s)"
+msgstr ""
+"Removed the volume owner password of host %(host)s (account %(account)s)"
 
 #: backend/api/updates/query_routes.py:141
 msgid "Failed to get update summary"
@@ -4975,28 +5015,36 @@ msgstr "Failed to execute updates"
 msgid "Failed to get execution log"
 msgstr "Failed to get execution log"
 
-#: backend/api/updates/release_upgrade_routes.py:44
+#: backend/api/updates/release_upgrade_routes.py:51
 msgid "Choose the release to upgrade to"
 msgstr "Choose the release to upgrade to"
 
-#: backend/api/updates/release_upgrade_routes.py:45
+#: backend/api/updates/release_upgrade_routes.py:52
 msgid "Invalid target version"
 msgstr "Invalid target version"
 
-#: backend/api/updates/release_upgrade_routes.py:46
+#: backend/api/updates/release_upgrade_routes.py:53
 msgid "Only a newer release can be upgraded to"
 msgstr "Only a newer release can be upgraded to"
 
-#: backend/api/updates/release_upgrade_routes.py:102
+#: backend/api/updates/release_upgrade_routes.py:54
+msgid "No newer release is offered to this host"
+msgstr "No newer release is offered to this host"
+
+#: backend/api/updates/release_upgrade_routes.py:110
 #, python-format
 msgid ""
 "Requested a release upgrade of host %(fqdn)s to %(version)s (%(method)s)"
 msgstr ""
 "Requested a release upgrade of host %(fqdn)s to %(version)s (%(method)s)"
 
-#: backend/api/updates/release_upgrade_routes.py:107
+#: backend/api/updates/release_upgrade_routes.py:115
 msgid "the latest release"
 msgstr "the latest release"
+
+#: backend/api/updates/release_upgrade_routes.py:160
+msgid "This host is not missing a tool SysManage can install"
+msgstr "This host is not missing a tool SysManage can install"
 
 #: backend/api/dynamic_secrets.py:135 backend/api/dynamic_secrets.py:198
 #: backend/services/dynamic_secrets.py:114
@@ -5371,26 +5419,26 @@ msgstr "Profile deleted"
 msgid "Assignment removed"
 msgstr "Assignment removed"
 
-#: backend/api/host_approval.py:362
+#: backend/api/host_approval.py:379
 #, python-brace-format
 msgid "Approved host '{name}'"
 msgstr "Approved host '{name}'"
 
-#: backend/api/host_approval.py:478
+#: backend/api/host_approval.py:495
 #, python-brace-format
 msgid "Rejected host '{name}'"
 msgstr "Rejected host '{name}'"
 
-#: backend/api/host_approval.py:535
+#: backend/api/host_approval.py:552
 #, python-brace-format
 msgid "Re-enrollment requested for host '{name}'"
 msgstr "Re-enrollment requested for host '{name}'"
 
-#: backend/api/host_approval.py:590
+#: backend/api/host_approval.py:607
 msgid "OS version update requested"
 msgstr "OS version update requested"
 
-#: backend/api/host_approval.py:635
+#: backend/api/host_approval.py:652
 msgid "Updates check requested"
 msgstr "Updates check requested"
 
@@ -5697,57 +5745,57 @@ msgstr "Authentication failed: %s"
 msgid "Message failed security validation"
 msgstr "Message failed security validation"
 
-#: backend/api/agent.py:421
+#: backend/api/agent.py:420
 msgid "Message must be valid JSON"
 msgstr "Message must be valid JSON"
 
-#: backend/api/agent.py:427
+#: backend/api/agent.py:426
 msgid "Failed to process the message"
 msgstr "Failed to process the message"
 
-#: backend/api/agent.py:736
+#: backend/api/agent.py:735
 msgid "Agent message validation failed: missing hostname and host_id"
 msgstr "Agent message validation failed: missing hostname and host_id"
 
-#: backend/api/agent.py:755
+#: backend/api/agent.py:754
 #, python-brace-format
 msgid "Agent message from unregistered host: {hostname}"
 msgstr "Agent message from unregistered host: {hostname}"
 
-#: backend/api/agent.py:772
+#: backend/api/agent.py:771
 #, python-brace-format
 msgid "Agent message from unapproved host: {hostname}"
 msgstr "Agent message from unapproved host: {hostname}"
 
-#: backend/api/agent.py:804
+#: backend/api/agent.py:803
 msgid "Message must include hostname or host_id for host validation"
 msgstr "Message must include hostname or host_id for host validation"
 
-#: backend/api/agent.py:822
+#: backend/api/agent.py:821
 msgid "Host ID no longer valid - please re-register"
 msgstr "Host ID no longer valid - please re-register"
 
-#: backend/api/agent.py:834
+#: backend/api/agent.py:833
 msgid "Host ID and hostname mismatch - please re-register"
 msgstr "Host ID and hostname mismatch - please re-register"
 
-#: backend/api/agent.py:851
+#: backend/api/agent.py:850
 msgid "Host must register before sending inventory data"
 msgstr "Host must register before sending inventory data"
 
-#: backend/api/agent.py:929
+#: backend/api/agent.py:928
 msgid "Missing or invalid authorization header"
 msgstr "Missing or invalid authorization header"
 
-#: backend/api/agent.py:961
+#: backend/api/agent.py:960
 msgid "Invalid host authentication"
 msgstr "Invalid host authentication"
 
-#: backend/api/agent.py:994
+#: backend/api/agent.py:993
 msgid "Installation completion recorded"
 msgstr "Installation completion recorded"
 
-#: backend/api/agent.py:1000 backend/api/error_constants.py:193
+#: backend/api/agent.py:999 backend/api/error_constants.py:193
 msgid "Internal server error"
 msgstr "Internal server error"
 
@@ -6761,7 +6809,7 @@ msgstr "Script deleted successfully"
 msgid "Failed to delete saved script"
 msgstr "Failed to delete saved script"
 
-#: backend/api/commercial_antivirus_status.py:151
+#: backend/api/commercial_antivirus_status.py:213
 msgid "Failed to retrieve commercial antivirus status"
 msgstr "Failed to retrieve commercial antivirus status"
 
@@ -6982,7 +7030,7 @@ msgstr "Error processing SYSTEM_INFO message %(message_id)s: %(error)s"
 msgid "Failed to get failed messages: %s"
 msgstr "Failed to get failed messages: %s"
 
-#: backend/websocket/queue_operations.py:237
+#: backend/websocket/queue_operations.py:241
 #, python-format
 msgid ""
 "Enqueued message: id=%(message_id)s, type=%(message_type)s, "
@@ -6992,69 +7040,69 @@ msgstr ""
 "direction=%(direction)s, host_id=%(host_id)s"
 
 # Message acknowledgment strings
-#: backend/websocket/queue_operations.py:437
+#: backend/websocket/queue_operations.py:441
 #, python-format
 msgid "Marked message as processing: %s"
 msgstr "Marked message as processing: %s"
 
-#: backend/websocket/queue_operations.py:444
+#: backend/websocket/queue_operations.py:448
 #, python-format
 msgid "Failed to mark message %(message_id)s as processing: %(error)s"
 msgstr "Failed to mark message %(message_id)s as processing: %(error)s"
 
 # Message acknowledgment strings
-#: backend/websocket/queue_operations.py:487
+#: backend/websocket/queue_operations.py:491
 #, python-format
 msgid "Marked message as completed: %s"
 msgstr "Marked message as completed: %s"
 
-#: backend/websocket/queue_operations.py:494
+#: backend/websocket/queue_operations.py:498
 #, python-format
 msgid "Failed to mark message %(message_id)s as completed: %(error)s"
 msgstr "Failed to mark message %(message_id)s as completed: %(error)s"
 
 # Message acknowledgment strings
-#: backend/websocket/queue_operations.py:595
+#: backend/websocket/queue_operations.py:599
 #, python-format
 msgid "Marked message as sent (awaiting ack): %s"
 msgstr "Marked message as sent (awaiting ack): %s"
 
-#: backend/websocket/queue_operations.py:602
+#: backend/websocket/queue_operations.py:606
 #, python-format
 msgid "Failed to mark message %(message_id)s as sent: %(error)s"
 msgstr "Failed to mark message %(message_id)s as sent: %(error)s"
 
-#: backend/websocket/queue_operations.py:631
+#: backend/websocket/queue_operations.py:635
 #, python-format
 msgid "Cannot acknowledge unknown message: %s"
 msgstr "Cannot acknowledge unknown message: %s"
 
-#: backend/websocket/queue_operations.py:641
+#: backend/websocket/queue_operations.py:645
 #, python-format
 msgid "Message acknowledged by agent: %s"
 msgstr "Message acknowledged by agent: %s"
 
-#: backend/websocket/queue_operations.py:654
+#: backend/websocket/queue_operations.py:658
 #, python-format
 msgid "Failed to mark message %(message_id)s as acknowledged: %(error)s"
 msgstr "Failed to mark message %(message_id)s as acknowledged: %(error)s"
 
-#: backend/websocket/queue_operations.py:718
+#: backend/websocket/queue_operations.py:722
 #, python-format
 msgid "No acknowledgment received within %d seconds"
 msgstr "No acknowledgment received within %d seconds"
 
-#: backend/websocket/queue_operations.py:730
+#: backend/websocket/queue_operations.py:734
 #, python-format
 msgid "Scheduled %d unacknowledged messages for retry"
 msgstr "Scheduled %d unacknowledged messages for retry"
 
-#: backend/websocket/queue_operations.py:738
+#: backend/websocket/queue_operations.py:742
 #, python-format
 msgid "Error retrying unacknowledged messages: %s"
 msgstr "Error retrying unacknowledged messages: %s"
 
-#: backend/websocket/queue_operations.py:802
+#: backend/websocket/queue_operations.py:806
 #, python-format
 msgid ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
@@ -7063,7 +7111,7 @@ msgstr ""
 "Message %(message_id)s failed (attempt %(attempt)d/%(max_retries)d), "
 "scheduled for retry in %(backoff)d seconds"
 
-#: backend/websocket/queue_operations.py:818
+#: backend/websocket/queue_operations.py:822
 #, python-format
 msgid ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
@@ -7072,12 +7120,12 @@ msgstr ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
 "%(error)s"
 
-#: backend/websocket/queue_operations.py:836
+#: backend/websocket/queue_operations.py:840
 #, python-format
 msgid "Failed to mark message %(message_id)s as failed: %(error)s"
 msgstr "Failed to mark message %(message_id)s as failed: %(error)s"
 
-#: backend/websocket/queue_operations.py:858
+#: backend/websocket/queue_operations.py:862
 #, python-format
 msgid "Failed to deserialize message %(message_id)s: %(error)s"
 msgstr "Failed to deserialize message %(message_id)s: %(error)s"
@@ -7138,31 +7186,31 @@ msgstr "Choose between 0 and %(limit)d days"
 msgid "Unknown device status: %s"
 msgstr "Unknown device status: %s"
 
-#: backend/services/asset_discovery_review.py:366
+#: backend/services/asset_discovery_review.py:369
 #: backend/services/malware_quarantine.py:155
 #: backend/services/malware_review.py:320
 msgid "A reason of at least 3 characters is required"
 msgstr "A reason of at least 3 characters is required"
 
-#: backend/services/asset_discovery_review.py:375
-#: backend/services/asset_discovery_review.py:423
+#: backend/services/asset_discovery_review.py:378
+#: backend/services/asset_discovery_review.py:426
 #, python-format
 msgid "Unknown exclusion category: %s"
 msgstr "Unknown exclusion category: %s"
 
-#: backend/services/asset_discovery_review.py:428
+#: backend/services/asset_discovery_review.py:431
 msgid "That is not a valid IP address"
 msgstr "That is not a valid IP address"
 
-#: backend/services/asset_discovery_review.py:436
+#: backend/services/asset_discovery_review.py:439
 msgid "That address is already registered as known"
 msgstr "That address is already registered as known"
 
-#: backend/services/asset_discovery_review.py:457
+#: backend/services/asset_discovery_review.py:460
 msgid "Exclusion not found"
 msgstr "Exclusion not found"
 
-#: backend/services/asset_discovery_review.py:459
+#: backend/services/asset_discovery_review.py:462
 msgid "This exclusion was already revoked"
 msgstr "This exclusion was already revoked"
 
@@ -7370,6 +7418,32 @@ msgid ""
 msgstr ""
 "The policy could not be applied on this site. The server log has the details."
 
+#: backend/services/volume_owner_credentials.py:82
+msgid ""
+"Enter the account name of a volume owner on this Mac (letters, digits, dots, "
+"hyphens and underscores)"
+msgstr ""
+"Enter the account name of a volume owner on this Mac (letters, digits, dots, "
+"hyphens and underscores)"
+
+#: backend/services/volume_owner_credentials.py:91
+msgid "Enter the volume owner's password"
+msgstr "Enter the volume owner's password"
+
+#: backend/services/volume_owner_credentials.py:96
+msgid "The password cannot be longer than 1024 characters or hold a line break"
+msgstr ""
+"The password cannot be longer than 1024 characters or hold a line break"
+
+#: backend/services/volume_owner_credentials.py:177
+msgid "OpenBAO could not store the password; check that it is running"
+msgstr "OpenBAO could not store the password; check that it is running"
+
+#: backend/services/volume_owner_credentials.py:184
+#: backend/services/cloud_backup_secrets.py:118
+msgid "OpenBAO did not say where it stored the password"
+msgstr "OpenBAO did not say where it stored the password"
+
 #: backend/services/backup_package_restore.py:48
 msgid "Restoring packages needs the Professional+ backup engine"
 msgstr "Restoring packages needs the Professional+ backup engine"
@@ -7499,27 +7573,27 @@ msgstr "An off-site job for this copy is already queued or running"
 msgid "No such host"
 msgstr "No such host"
 
-#: backend/services/backup_offsite_runs.py:195
+#: backend/services/backup_offsite_runs.py:200
 msgid "This off-site copy is turned off"
 msgstr "This off-site copy is turned off"
 
-#: backend/services/backup_offsite_runs.py:199
+#: backend/services/backup_offsite_runs.py:204
 msgid "This off-site copy has no key"
 msgstr "This off-site copy has no key"
 
-#: backend/services/backup_offsite_runs.py:235
+#: backend/services/backup_offsite_runs.py:242
 msgid "This restore point's chain is not complete in the bucket"
 msgstr "This restore point's chain is not complete in the bucket"
 
-#: backend/services/backup_offsite_runs.py:239
+#: backend/services/backup_offsite_runs.py:246
 msgid "This chain spans two keys"
 msgstr "This chain spans two keys"
 
-#: backend/services/backup_offsite_runs.py:284
+#: backend/services/backup_offsite_runs.py:291
 msgid "The thaw tier is Bulk or Standard"
 msgstr "The thaw tier is Bulk or Standard"
 
-#: backend/services/backup_offsite_runs.py:345
+#: backend/services/backup_offsite_runs.py:352
 msgid "The storage host has said nothing about this job for a day"
 msgstr "The storage host has said nothing about this job for a day"
 
@@ -7568,12 +7642,12 @@ msgstr "Choose at least one host to scan"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "At most 500 hosts can be scanned in one request"
 
-#: backend/services/backup_clone.py:470
+#: backend/services/backup_clone.py:471
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installing from the snapshot of %s"
 
-#: backend/services/backup_clone.py:601
+#: backend/services/backup_clone.py:602
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7581,17 +7655,17 @@ msgstr ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 
-#: backend/services/backup_clone.py:664
+#: backend/services/backup_clone.py:665
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed written; %(name)s is being installed on %(hypervisor)s"
 
-#: backend/services/backup_clone.py:735
+#: backend/services/backup_clone.py:736
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Enrolled as a new host: %s"
 
-#: backend/services/backup_clone.py:739
+#: backend/services/backup_clone.py:740
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "Installed and started; waiting for the new host to enroll"
 
@@ -7699,10 +7773,6 @@ msgstr "Enter the Apple ID password"
 #: backend/services/cloud_backup_secrets.py:97
 msgid "Enter the app-specific password"
 msgstr "Enter the app-specific password"
-
-#: backend/services/cloud_backup_secrets.py:118
-msgid "OpenBAO did not say where it stored the password"
-msgstr "OpenBAO did not say where it stored the password"
 
 #: backend/services/cloud_backup_secrets.py:138
 msgid "This account has no password in OpenBAO"
@@ -8347,6 +8417,24 @@ msgstr "A backend role is required"
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr "The time to live must be between %(min)d and %(max)d seconds"
 
+#: backend/services/volume_owner_dispatch.py:116
+#, python-format
+msgid ""
+"Sent the volume owner password of host %(host)s, encrypted to the host, in "
+"%(command)s"
+msgstr ""
+"Sent the volume owner password of host %(host)s, encrypted to the host, in "
+"%(command)s"
+
+#: backend/services/volume_owner_dispatch.py:120
+#, python-format
+msgid ""
+"Did not send the volume owner password of host %(host)s in %(command)s "
+"(%(reason)s)"
+msgstr ""
+"Did not send the volume owner password of host %(host)s in %(command)s "
+"(%(reason)s)"
+
 #: backend/services/federation_wire_auth.py:282
 msgid ""
 "This federation request carries only the old signature, which this server no "
@@ -8380,17 +8468,17 @@ msgstr "drive present but no readable disc inserted"
 msgid "no ISO filesystem on device (fstype=%s)"
 msgstr "no ISO filesystem on device (fstype=%s)"
 
-#: backend/services/audit_service.py:364
+#: backend/services/audit_service.py:365
 #, python-brace-format
 msgid "Created {entity_type} '{entity_name}'"
 msgstr "Created {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:412
+#: backend/services/audit_service.py:413
 #, python-brace-format
 msgid "Updated {entity_type} '{entity_name}'"
 msgstr "Updated {entity_type} '{entity_name}'"
 
-#: backend/services/audit_service.py:460
+#: backend/services/audit_service.py:461
 #, python-brace-format
 msgid "Deleted {entity_type} '{entity_name}'"
 msgstr "Deleted {entity_type} '{entity_name}'"
@@ -8684,6 +8772,11 @@ msgstr "Amazon Linux 2023 and Amazon Linux 2 CVEs and fixed packages"
 #: backend/vulnerability/cve_sources.py:109
 msgid "Arch Linux vulnerability groups with affected and fixed versions"
 msgstr "Arch Linux vulnerability groups with affected and fixed versions"
+
+#: backend/utils/bounded_http.py:36
+#, python-brace-format
+msgid "The response from {host} is larger than {limit} bytes; not read."
+msgstr "The response from {host} is larger than {limit} bytes; not read."
 
 #~ msgid "Hostname is required"
 #~ msgstr "Hostname is required"

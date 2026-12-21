@@ -174,6 +174,7 @@ def mount_secrets_routes(app: FastAPI) -> bool:
                 logger=logger,
             )
             app.include_router(router, prefix="/api")
+        # Logs only the engine version string, never a secret.
         logger.info(  # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
             "Mounted secrets routes from secrets_engine v%s",
             str(module_info.get("version", "unknown"))[:20],
@@ -181,6 +182,7 @@ def mount_secrets_routes(app: FastAPI) -> bool:
         return True
 
     except Exception as e:
+        # Logs only the exception class name, never a secret.
         logger.exception(  # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
             "Failed to mount secrets routes (%s)", type(e).__name__
         )

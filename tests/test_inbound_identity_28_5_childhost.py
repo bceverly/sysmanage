@@ -176,9 +176,21 @@ def test_discovery_reports_are_bounded_above_the_engines_own_cut():
 
 
 def test_approval_links_a_free_host_its_parent_named(db_session):
+    # A name alone links nothing since 2026-12-20: the VM's MAC is the proof
+    # (tests/test_child_link_proof_28_5.py has the refusals).
     parent = _host(db_session, "hv.example")
     child = _child(db_session, parent, "vm1", hostname="vm1.example")
+    child.mac_addresses = '["52:54:00:00:00:01"]'
     vm = _host(db_session, "vm1.example")
+    db_session.add(
+        models.NetworkInterface(
+            host_id=vm.id,
+            interface_name="eth0",
+            mac_address="52:54:00:00:00:01",
+            last_updated=_now(),
+        )
+    )
+    db_session.commit()
     host_approval._link_child_host(db_session, vm)  # pylint: disable=protected-access
     db_session.refresh(vm)
     db_session.refresh(child)

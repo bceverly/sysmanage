@@ -1,0 +1,65 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Found by the server's fuzz suite (tests/fuzz, ROADMAP 28.7), each pinned
+# there as an @example.
+
+- id: r287-inbound-frame-not-an-object
+  date: 2026-12-20
+  found_in: 28.7 fuzzing (server inbound messages)
+  finding: >-
+    An agent frame that was valid JSON but not an object (a list, a number,
+    null), or whose message_type or message_id was not text, crashed the
+    integrity check into the generic "processing_error" handler, which logged
+    a traceback per frame and confirmed nothing, so the agent sent it again.
+    It is refused by validation now.
+  tests:
+    - tests/fuzz/test_fuzz_inbound_messages.py::test_no_frame_reaches_the_crash_handler
+    - tests/fuzz/test_fuzz_inbound_messages.py::test_integrity_check_never_raises
+
+- id: r287-inbound-data-not-an-object
+  date: 2026-12-20
+  found_in: 28.7 fuzzing (server inbound messages)
+  finding: >-
+    A well-formed envelope whose data was a list, a string or a number passed
+    validation and crashed the message factory (data.get).  Such data is
+    refused by validation, and the factory reads a non-object data as empty.
+  tests:
+    - tests/fuzz/test_fuzz_inbound_messages.py::test_no_frame_reaches_the_crash_handler
+    - tests/fuzz/test_fuzz_inbound_messages.py::test_a_valid_message_builds
+
+- id: r287-deeply-nested-json
+  date: 2026-12-20
+  found_in: 28.7 fuzzing (agent-supplied JSON)
+  finding: >-
+    JSON nested deeper than the decoder goes raised RecursionError out of the
+    frame decoder and out of the readers of a host's stored os_details and
+    time servers, so one hostile report broke every page that read them.  It
+    is treated as unreadable JSON now.
+  tests:
+    - tests/fuzz/test_fuzz_inbound_messages.py::test_no_frame_reaches_the_crash_handler
+    - tests/fuzz/test_fuzz_agent_data.py::test_os_details_parse_to_a_dict
+    - tests/fuzz/test_fuzz_agent_data.py::test_configured_servers_parse
+
+- id: r287-time-claim-unhashable-service
+  date: 2026-12-20
+  found_in: 28.7 fuzzing (agent-supplied JSON)
+  finding: >-
+    A time_status_update whose service was a list or an object raised
+    TypeError (unhashable) in the handler.  A service that is not one of the
+    known names is stored as unknown now.
+  tests:
+    - tests/fuzz/test_fuzz_agent_data.py::test_time_claim_stores_clean_fields
+
+- id: r287-geolocation-scoped-ipv6-url
+  date: 2026-12-20
+  found_in: 28.7 CodeQL (py/partial-ssrf)
+  finding: >-
+    An IPv6 address with a free-text scope id (2606:4700::1%x?y=1#) parsed as
+    a public address and went into the ipapi.co URL as typed, so the reporter
+    chose the URL's query.  A scoped address is skipped now and the URL
+    carries the canonical address only.
+  tests:
+    - tests/services/test_geolocation_service.py::TestIpapiEdges::test_a_scoped_address_never_reaches_ipapi
+    - tests/services/test_geolocation_service.py::TestIpapiEdges::test_the_ipapi_url_carries_the_canonical_address

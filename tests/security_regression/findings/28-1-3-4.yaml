@@ -1,0 +1,337 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Fixed findings from ROADMAP 28.1 (threat model and command inventory),
+# 28.3 (least privilege on the host) and 28.4 (authenticity of what the
+# agent obeys: signed commands, mTLS and pinning, enrollment, federation).
+
+- id: r281-fleet-command-routes-no-role
+  date: 2026-12-17
+  found_in: 28.1 command inventory
+  finding: >-
+    The /fleet command routes needed only a login, so any user could run a
+    shell, install packages, restart services, update or reboot every host,
+    and /fleet status listed every connected agent of every tenant.  Each
+    command route now needs its role (RUN_SCRIPT, ADD_PACKAGE,
+    RESTART_HOST_SERVICE, APPLY_SOFTWARE_UPDATE, REBOOT_HOST) and the status
+    routes list only the active tenant's agents.
+  tests:
+    - tests/api/test_fleet.py::TestFleetRolesAndTenancy
+
+- id: r283-server-tree-owned-by-service
+  date: 2026-12-09
+  found_in: 28.3 the server's own files
+  finding: >-
+    The packages chowned the install tree, its .venv and /etc/sysmanage to
+    the sysmanage account while root ran code from that tree, so code running
+    as sysmanage could plant a line in the OpenBAO helper or a symlink at the
+    token's name and become root or receive the OpenBAO root token.  The tree
+    is root-owned and not group-writable on every install and upgrade,
+    /etc/sysmanage is root:sysmanage 0750 with the service keeping only certs/,
+    and the units may write only the CA directory.
+  tests:
+    - tests/test_install_tree_ownership.py
+    - tests/test_netbsd_server_package.py::test_upgrade_refreshes_an_installed_rc_script
+
+- id: r283-openbao-helper-follows-links
+  date: 2026-12-09
+  found_in: 28.3 the server's own files
+  finding: >-
+    The OpenBAO init/unseal helper, running as root, wrote the root token
+    through a path open that followed symlinks and truncated hard links, so a
+    link planted by the service account redirected root's write.  It now
+    writes through mkstemp, descriptor chmod/chown and rename, never through
+    a link, and leaves the token root:<service group> 0640.
+  tests:
+    - tests/test_openbao_helper_safe_writes.py::test_symlink_at_the_token_name_is_replaced_not_followed
+    - tests/test_openbao_helper_safe_writes.py::test_hard_link_at_the_keyfile_name_is_replaced_not_truncated
+    - tests/test_openbao_helper_safe_writes.py::test_token_owner_names_the_group_only
+
+- id: r283-package-files-unvouched-server
+  date: 2026-12-18
+  found_in: 28.3 sudoers review (package files the agent downloaded)
+  finding: >-
+    Package files the agent downloaded were installed as root with whatever
+    bytes were on disk.  The server now vouches with a signed package_hashes
+    command whose SHA-256 it reads only from the publisher's latest release
+    over https on the publisher hosts (or the air-gap tools repository's
+    verified sums), refusing other assets, off-list redirects and oversized
+    bodies, and answering 503 rather than an unsigned command.
+  tests:
+    - tests/services/test_package_vouch.py::test_a_file_not_in_the_latest_release_is_refused
+    - tests/services/test_package_vouch.py::test_an_agent_asset_of_an_older_version_is_not_published_for_the_latest
+    - tests/services/test_package_vouch.py::test_only_https_is_fetched
+    - tests/services/test_package_vouch.py::test_an_asset_name_outside_the_published_layout_is_refused
+    - tests/services/test_package_vouch.py::test_a_redirect_off_the_publisher_hosts_is_refused
+    - tests/services/test_package_vouch.py::test_a_host_off_the_list_is_never_fetched
+    - tests/services/test_package_vouch.py::test_the_route_refuses_rather_than_send_it_unsigned
+    - tests/services/test_package_vouch.py::test_the_route_checks_the_hosts_tokens_first
+    - tests/services/test_package_vouch.py::test_an_airgapped_server_asks_no_publisher
+
+- id: r284-register-overwrites-existing-host
+  date: 2026-12-18
+  found_in: 28.4 enrollment review
+  finding: >-
+    POST /host/register naming an existing host without proof overwrote its
+    addresses, active flag and advertised capabilities, so anyone who knew a
+    host name could mark it inactive or change its capability set.  The row
+    now changes only with the host's own unspent registration nonce or its
+    own valid client certificate.
+  tests:
+    - tests/test_enrollment_28_4.py::test_a_registration_naming_a_host_gets_nothing_and_changes_nothing
+    - tests/test_enrollment_28_4.py::test_another_nonce_proves_nothing
+    - tests/test_enrollment_28_4.py::test_another_hosts_certificate_proves_nothing
+
+- id: r284-registration-key-use-race
+  date: 2026-12-18
+  found_in: 28.4 enrollment review
+  finding: >-
+    A registration key's use was taken by read-then-write, so concurrent
+    registrations could all take a single-use key's last use and enroll more
+    hosts than the key allowed.  The use is now one conditional UPDATE.
+  tests:
+    - tests/security_regression/test_backfill_r28134.py::test_a_single_use_key_read_before_a_concurrent_use_is_refused
+    - tests/test_enrollment_28_4.py::test_a_single_use_key_enrolls_one_host
+
+- id: r284-enrollment-credential-guessing-unlimited
+  date: 2026-12-18
+  found_in: 28.4 enrollment review
+  finding: >-
+    Refused enrollment tokens and registration keys were not limited, so an
+    attacker could guess credentials at any rate.  After 30 refusals per
+    client address in 10 minutes a credential-carrying registration gets 429
+    with Retry-After.
+  tests:
+    - tests/test_enrollment_28_4.py::test_refused_credentials_are_rate_limited_per_address
+    - tests/test_enrollment_28_4.py::test_the_window_passes
+
+- id: r284-provisioning-bundle-any-tenant
+  date: 2026-12-18
+  found_in: 28.4 enrollment review
+  finding: >-
+    POST /provisioning/bundle minted an enrollment token for any tenant_id in
+    the body, so a tenant admin could enroll hosts into another tenant.  It
+    now mints only for the caller's active tenant unless the caller has
+    Manage Tenants (404 otherwise), checked before anything is minted.
+  tests:
+    - tests/test_enrollment_28_4.py::test_a_tenant_admin_cannot_mint_for_another_tenant
+    - tests/test_enrollment_28_4.py::test_the_bundle_route_checks_the_tenant_before_minting
+
+- id: r284-enrollment-token-no-expiry-default
+  date: 2026-12-18
+  found_in: 28.4 enrollment review (decision on what a leaked token gives)
+  finding: >-
+    Admin-made enrollment tokens defaulted to no expiry, so a leaked token
+    enrolled hosts forever.  They now default to 30 days; no expiry only with
+    an explicit never_expires.
+  tests:
+    - tests/api/test_enrollment_limits_28_4.py::test_a_token_with_no_lifetime_expires_in_30_days
+    - tests/api/test_enrollment_limits_28_4.py::test_never_is_explicit
+    - tests/api/test_enrollment_limits_28_4.py::test_the_provisioning_and_first_boot_helper_defaults_too
+
+- id: r284-unlimited-pending-registrations
+  date: 2026-12-18
+  found_in: 28.4 enrollment review (decision on credential-less registration)
+  finding: >-
+    A registration with no credential could add unlimited pending hosts
+    (HTTP register, WebSocket SYSTEM_INFO or a heartbeat).  Past
+    security.max_pending_registrations (default 500) such a registration is
+    refused 429 with Retry-After.
+  tests:
+    - tests/api/test_enrollment_limits_28_4.py::test_registrations_past_the_cap_get_429
+    - tests/api/test_enrollment_limits_28_4.py::test_system_info_for_a_new_host_is_refused_over_the_cap
+    - tests/api/test_enrollment_limits_28_4.py::test_a_heartbeat_does_not_create_a_host_over_the_cap
+
+- id: r284-reenroll-hands-host-to-first-claimant
+  date: 2026-12-18
+  found_in: 28.4 enrollment review
+  finding: >-
+    An admin "Re-enroll Agent" cleared the host's credential and handed its
+    id and a new token to whoever registered its name first.  It now issues
+    a one-time code; without the code a registration naming the host gets
+    nothing and the host's credential and approval stay unchanged.
+  tests:
+    - tests/api/test_host_approval.py::TestReenrollHost::test_issues_a_one_time_code_and_leaves_the_credential
+    - tests/api/test_host.py::TestHostRegister::test_admin_reenroll_needs_the_code
+
+- id: r284-websocket-enforced-mtls-bootstrap
+  date: 2026-12-20
+  found_in: 28.4 mTLS upgrade path
+  finding: >-
+    Under "enforced" agent mTLS the WebSocket still let a host with no
+    certificate through on its token (the bootstrap allowance), so an agent
+    without a certificate kept a full session.  The WebSocket now refuses it;
+    only POST /api/agent/certificate keeps the bootstrap.
+  tests:
+    - tests/test_agent_mtls.py::test_the_websocket_refuses_an_enforced_host_that_never_got_one
+    - tests/test_agent_mtls.py::test_the_websocket_refuses_an_enforced_host_without_its_certificate
+
+- id: r284-unverified-tls-self-probe-target
+  date: 2026-12-18
+  found_in: 28.4 TLS audit
+  finding: >-
+    The unverified handshake that reads our own nginx's public key could be
+    pointed at a non-loopback target.  server_certificate now refuses any
+    target but loopback, and the SPKI probe goes to 127.0.0.1 with the public
+    name only as SNI.
+  tests:
+    - tests/test_server_certificate.py::test_the_unverified_handshake_only_ever_goes_to_loopback
+    - tests/test_unverified_tls_audit.py::test_the_spki_self_probe_only_ever_targets_loopback
+
+- id: r284-lab-tools-write-unverified-agent-config
+  date: 2026-12-18
+  found_in: 28.4 TLS audit
+  finding: >-
+    The clock-skew lab tools wrote agent configurations with verify_ssl false
+    unconditionally, so the agents they made never verified the server.  They
+    verify now unless the operator passes --insecure.
+  tests:
+    - tests/test_unverified_tls_audit.py::test_the_clock_skew_vm_verifies_the_server_unless_insecure
+    - tests/test_unverified_tls_audit.py::test_the_clock_skew_host_config_has_no_fixed_unverified_tls
+
+- id: r284-otlp-exporter-insecure
+  date: 2026-12-18
+  found_in: 28.4 TLS audit
+  finding: >-
+    The server's OTLP exporters were hard-coded insecure=True, sending
+    telemetry in plaintext to any collector.  An https collector now gets
+    verified TLS; plaintext only for an http:// endpoint or loopback.
+  tests:
+    - tests/test_otel_config.py::TestOtlpTransport
+
+- id: r284-remote-database-sslmode-prefer
+  date: 2026-12-18
+  found_in: 28.4 TLS audit
+  finding: >-
+    A PostgreSQL database on another machine was reached with libpq's default
+    sslmode=prefer, which accepts any certificate or none.  A non-local
+    database now gets sslmode=verify-full against the system CAs by default,
+    and a weaker mode stops startup.
+  tests:
+    - tests/test_db_tls_28_4.py::test_a_remote_host_gets_verify_full_against_the_system_cas
+    - tests/test_db_tls_28_4.py::test_a_mode_that_does_not_verify_is_refused_for_a_remote_host
+    - tests/test_db_tls_28_4.py::test_the_server_refuses_a_remote_database_without_verification
+
+- id: r284-federation-signatures-not-enforced
+  date: 2026-12-18
+  found_in: 28.4 federation review
+  finding: >-
+    On the shipped topology (nginx terminates TLS) federation never checked
+    request signatures, so a bearer token alone could push policies and
+    commands.  Signatures are now enforced in production (relaxed only on an
+    explicit dev box) and checked against the peer certificate pinned at
+    enrollment.
+  tests:
+    - tests/services/test_federation_wire_auth.py::TestEnforcement::test_production_behind_nginx_enforces
+    - tests/services/test_federation_wire_auth.py::TestEnforcement::test_backend_tls_enforces_even_on_a_dev_box
+    - tests/services/test_federation_wire_auth.py::test_unsigned_request_is_refused
+    - tests/services/test_federation_wire_auth.py::test_another_coordinators_valid_signature_is_refused
+    - tests/services/test_federation_trust_http.py::test_unsigned_site_request_is_refused
+    - tests/services/test_federation_trust_http.py::test_site_a_bearer_naming_site_b_is_refused
+    - tests/services/test_federation_trust_http.py::test_bearer_with_another_sites_signature_is_refused
+    - tests/services/test_federation_trust_http.py::test_policy_signed_by_another_coordinator_is_refused
+
+- id: r284-federation-replay-and-binding
+  date: 2026-12-18
+  found_in: 28.4 federation review
+  finding: >-
+    The legacy federation signature covered only the body, with no time or
+    nonce, so a captured request could be replayed or sent to another path.
+    The v2 signature binds method, path, body, a timestamp within 300 s and a
+    nonce refused if seen again, and a bad v2 signature never falls back to
+    the old one.
+  tests:
+    - tests/services/test_federation_wire_auth.py::test_replayed_request_is_refused
+    - tests/services/test_federation_wire_auth.py::test_stale_request_is_refused
+    - tests/services/test_federation_wire_auth.py::test_future_request_is_refused
+    - tests/services/test_federation_wire_auth.py::test_signature_is_bound_to_the_path
+    - tests/services/test_federation_wire_auth.py::test_signature_is_bound_to_the_body
+    - tests/services/test_federation_wire_auth.py::test_bad_v2_never_falls_back_to_a_good_legacy_signature
+    - tests/services/test_federation_trust_http.py::test_replayed_site_request_is_refused
+    - tests/services/test_federation_trust_http.py::test_replayed_policy_push_is_refused
+
+- id: r284-federation-legacy-signatures-accepted
+  date: 2026-12-18
+  found_in: 28.4 federation review (decision 8)
+  finding: >-
+    Legacy (v1, body-only) federation signatures were still accepted, leaving
+    the replayable form open.  They are refused by default with HTTP 401 and
+    the fix named; federation.accept_legacy_signatures re-allows them during
+    an upgrade.
+  tests:
+    - tests/services/test_federation_wire_auth.py::TestEnforcement::test_legacy_signatures_refused_by_default
+    - tests/services/test_federation_wire_auth.py::test_downgrade_to_legacy_refused_when_not_allowed
+    - tests/services/test_federation_wire_auth.py::test_a_legacy_only_request_is_refused_by_default_and_told_the_fix
+
+- id: r284-federation-older-policy-replaces-newer
+  date: 2026-12-18
+  found_in: 28.4 federation review
+  finding: >-
+    A site applied any policy version it received, so an older (replayed)
+    policy could replace a newer one, and a non-integer version was accepted.
+    An older version never replaces a newer one and the version must be a
+    positive integer.
+  tests:
+    - tests/services/test_federation_site_scope.py::test_older_policy_version_never_replaces_a_newer_one
+    - tests/services/test_federation_site_scope.py::test_policy_version_must_be_a_positive_integer
+    - tests/services/test_federation_trust_http.py::test_older_policy_version_is_not_applied
+
+- id: r284-federation-site-pin-overwrite
+  date: 2026-12-18
+  found_in: 28.4 federation review
+  finding: >-
+    Site enrollment committed the coordinator certificate before its identity
+    proof verified, an enrolled site re-running the wizard overwrote its pin,
+    and a suspended site accepted a different identity key.  The pin is now
+    committed only after the proof verifies, and re-enrollment or another
+    identity is refused.
+  tests:
+    - tests/services/test_federation_site_scope.py::test_enrolled_site_refuses_a_new_coordinator_identity
+    - tests/services/test_federation_site_scope.py::test_suspended_site_refuses_a_different_identity_key
+    - tests/services/test_federation_trust_http.py::test_failed_identity_proof_pins_nothing
+
+- id: r284-federation-site-acts-for-another-site
+  date: 2026-12-18
+  found_in: 28.4 federation review (site to controller)
+  finding: >-
+    A site could complete or fail another site's commands, rewrite another
+    site's host-directory rows by naming their host ids, and squat another
+    site's secret-lease correlation keys.  Command results, directory rows
+    and lease keys are now scoped to the authenticated site.
+  tests:
+    - tests/services/test_federation_site_scope.py::test_site_cannot_complete_another_sites_command
+    - tests/services/test_federation_site_scope.py::test_directory_batch_skips_another_sites_host
+    - tests/services/test_federation_site_scope.py::test_correlation_key_is_scoped_to_the_site
+    - tests/services/test_federation_trust_http.py::test_site_cannot_complete_another_sites_command
+    - tests/services/test_federation_trust_http.py::test_site_cannot_take_over_another_sites_host
+
+- id: r284-federation-site-unbounded-ingest
+  date: 2026-12-18
+  found_in: 28.4 federation review (site to controller)
+  finding: >-
+    A compromised site could push unbounded command results, directory rows,
+    open leases, rollups and metadata to the controller.  Each is now bounded
+    (64 KB results, 10,000 results, 100,000 directory rows, 10,000 open
+    leases per site, bounded field values).
+  tests:
+    - tests/services/test_federation_site_scope.py::test_command_result_summary_is_bounded
+    - tests/services/test_federation_site_scope.py::test_too_many_command_results_refused
+    - tests/services/test_federation_site_scope.py::test_directory_batch_bounds
+    - tests/services/test_federation_site_scope.py::test_directory_row_values_must_fit
+    - tests/services/test_federation_site_scope.py::test_breakdown_and_cve_lists_are_bounded
+    - tests/services/test_federation_site_scope.py::test_site_capabilities_are_bounded
+    - tests/services/test_federation_site_scope.py::test_open_lease_count_is_capped
+    - tests/services/test_federation_site_scope.py::test_lease_request_fields_are_bounded
+
+- id: r284-federation-content-bytes-unverified-server
+  date: 2026-12-20
+  found_in: 28.4 federation review (content bytes)
+  finding: >-
+    A site pulled content-lifecycle content over plain HTTP with no content
+    hash: the command was signed but the bytes were not, so anyone on the
+    path could swap packages.  The coordinator's signed content_view_sync now
+    carries the version's manifest digest and the site refuses a command
+    without one or an engine that cannot verify it.
+  tests:
+    - tests/api/test_content_lifecycle_federation.py::TestContentDigest

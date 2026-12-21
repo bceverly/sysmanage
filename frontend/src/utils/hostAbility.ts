@@ -273,7 +273,7 @@ export const capabilityReasonText = (
         ),
         needs_volume_owner: t(
             'hostCapabilities.reasonNeedsVolumeOwner',
-            "Needs a volume owner's password (Apple Silicon), which the agent does not have",
+            "Needs a volume owner's password (Apple Silicon): set it with Set volume owner password",
         ),
         windows_server: t(
             'hostCapabilities.reasonWindowsServer',

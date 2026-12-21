@@ -119,6 +119,18 @@ class FakeClient:
         if path.startswith("auth/token/create/"):
             token = f"tok-{uuid.uuid4()}"
             self.bao.tokens[token] = list(data["policies"])
+            alias = data.get("entity_alias")
+            if alias and data["policies"] == [boot.TENANT_VAULT_POLICY]:
+                # The fixed templated policy, as OpenBAO resolves it for a
+                # token tied to this entity alias.
+                mount = f"{tkv.MOUNT_PREFIX}{alias}"
+                self.bao.policies[f"alias:{alias}"] = [
+                    f'path "{mount}/data/*" {{}}',
+                    f'path "{mount}/metadata/*" {{}}',
+                    'path "auth/token/renew-self" {}',
+                    'path "auth/token/lookup-self" {}',
+                ]
+                self.bao.tokens[token] = [f"alias:{alias}"]
             return {"auth": {"client_token": token, "accessor": f"acc-{token}"}}
         if path == "auth/token/lookup-self":
             return {"data": {"ttl": 3000000}} if self.token in self.bao.tokens else {}
@@ -260,15 +272,31 @@ def test_the_bootstrap_lets_the_server_make_tenant_mounts_and_nothing_more():
         calls.append((method, path, payload))
         return 200, {}
 
-    with patch.object(boot, "_bao", bao):
+    def bao_answering_auth(addr, token, method, path, payload=None):
+        if path == "sys/auth":
+            return 200, {"data": {"token/": {"accessor": "auth_token_x1"}}}
+        return bao(addr, token, method, path, payload)
+
+    with patch.object(boot, "_bao", bao_answering_auth):
         boot._write_scoped_policy("a", "t", "secret", "database")
         boot._write_tenant_vault_role("a", "t")
     policy = calls[0][2]["policy"]
     assert 'path "sys/mounts/sysmanage-backup-*"' in policy
     assert 'path "auth/token/create/sysmanage-tenant-backup"' in policy
-    role = calls[1][2]
-    assert calls[1][1] == "auth/token/roles/sysmanage-tenant-backup"
-    assert role["allowed_policies_glob"] == ["sysmanage-backup-*"] and role["orphan"]
+    # It may delete the per-tenant policies of old tenants, never write one
+    # (a policy it writes could grant its own token everything).
+    assert (
+        'path "sys/policies/acl/sysmanage-backup-*" { capabilities = ["delete"] }'
+        in policy
+    )
+    assert calls[1][1] == "sys/policies/acl/sysmanage-tenant-backup"
+    fixed = calls[1][2]["policy"]
+    assert "sysmanage-backup-{{identity.entity.aliases.auth_token_x1.name}}" in fixed
+    role = calls[2][2]
+    assert calls[2][1] == "auth/token/roles/sysmanage-tenant-backup"
+    assert role["allowed_policies"] == ["sysmanage-tenant-backup"]
+    assert role["allowed_policies_glob"] == [] and role["orphan"]
+    assert role["allowed_entity_aliases"] == ["*-*-*-*-*"]
 
 
 # ---------------------------------------------------------------------------

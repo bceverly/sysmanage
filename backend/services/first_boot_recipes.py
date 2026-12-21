@@ -132,7 +132,10 @@ _INIT_BY_FAMILY: Dict[str, str] = {
 ARTIFACT_REPOSITORY = "https://repo.sysmanage.org/agent"
 WINDOWS_MSI_BASE = f"{ARTIFACT_REPOSITORY}/windows"
 
-# macOS: the signed .pkg plus its published SHA-256 (``<hash>  <file>``).
+# macOS: the .pkg plus its published SHA-256 (``<hash>  <file>``).  The
+# .pkg is not signed or notarized yet (no Apple Developer ID; 28.6), so the
+# same-origin SHA-256 is the only check -- installer -pkg runs as root and
+# does not ask for a signature.
 MACOS_INSTALL: List[str] = [
     "set -eu; cd /tmp; "
     f'V=$(curl -fsSL "{ARTIFACT_REPOSITORY}/mac/latest.txt"); '

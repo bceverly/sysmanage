@@ -31,4 +31,6 @@ SHARED_STATE_ROLES = (
     # q158rolekeychain
     ("bb", "Manage Alerting", "7"),
     ("bc", "Manage Provisioning", "1"),
+    # q164volowner
+    ("bd", "Manage Volume Owner Passwords", "2"),
 )

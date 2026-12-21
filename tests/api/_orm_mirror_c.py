@@ -245,3 +245,15 @@ class PackageCleanupRollout(TestBase):
     halted_at = Column(DateTime, nullable=True)
     ended_by = Column(String(255), nullable=True)
     end_reason = Column(String(1000), nullable=True)
+
+
+class HostVolumeOwner(TestBase):
+    """A Mac's volume owner account; the password is in OpenBAO (2026-12-20)."""
+
+    __tablename__ = "host_volume_owner"
+    host_id = Column(GUID(), primary_key=True)
+    username = Column(String(255), nullable=False)
+    vault_path = Column(String(500), nullable=False)
+    set_at = Column(DateTime, nullable=False)
+    set_by = Column(String(255), nullable=True)
+    last_sent_at = Column(DateTime, nullable=True)

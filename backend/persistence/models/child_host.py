@@ -76,8 +76,19 @@ class HostChild(Base):
     wsl_guid = Column(String(36), nullable=True)
 
     # Auto-approve token: UUID sent to agent during creation, returned during registration
-    # When this token is present and matches, the child host is automatically approved
-    auto_approve_token = Column(String(36), nullable=True, index=True)
+    # When this token is present and matches, the child host is automatically approved.
+    # Kept as its digest, sha256$<hex> (ROADMAP 28.5, q166secretsdigest).
+    auto_approve_token = Column(String(128), nullable=True, index=True)
+
+    # Proof behind a link (ROADMAP 28.5, Bryan 2026-12-20).  mac_addresses:
+    # the VM's MAC addresses as the parent last reported them (JSON list,
+    # "aa:bb:cc:dd:ee:ff"), NULL when its hypervisor reports none.
+    # link_proof: why child_host_id was set -- "mac" (a reported MAC is one
+    # of the child host's own interfaces) or "token" (the child registered
+    # with the auto-approve token SysManage made it with).  NULL = linked
+    # before the proof existed: never released on the parent's word.
+    mac_addresses = Column(Text, nullable=True)
+    link_proof = Column(String(16), nullable=True)
 
     # Windows Server child hosts (Phase 12.5): the license key lives in OpenBAO,
     # never in this table.  Only the Secret row's id is kept, so a rebuild can

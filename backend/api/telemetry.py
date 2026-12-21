@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from backend.auth.auth_bearer import JWTBearer
 from backend.telemetry.otel_config import is_telemetry_enabled
+from backend.utils.bounded_http import BoundedAsyncClient
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -112,7 +113,7 @@ async def get_prometheus_status():  # NOSONAR
     prometheus_url = os.getenv("PROMETHEUS_URL", "http://localhost:9091")
 
     try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
+        async with BoundedAsyncClient(timeout=5.0) as client:
             # Try to get Prometheus status
             status_response = await client.get(f"{prometheus_url}/-/healthy")
 

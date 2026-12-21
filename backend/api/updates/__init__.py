@@ -15,6 +15,7 @@ from . import (
     os_upgrade_routes,
     query_routes,
     release_upgrade_routes,
+    volume_owner_routes,
 )
 
 # Agents report available updates over the WebSocket; the HTTP report route
@@ -29,6 +30,7 @@ router = APIRouter()
 # before query_routes which has a catch-all /{host_id} route
 router.include_router(os_upgrade_routes.router, tags=["updates"])
 router.include_router(release_upgrade_routes.router, tags=["updates"])
+router.include_router(volume_owner_routes.router, tags=["updates"])
 router.include_router(execution_routes.router, tags=["updates"])
 router.include_router(query_routes.router, tags=["updates"])
 

@@ -25,7 +25,7 @@ import aiohttp
 from sqlalchemy.orm import sessionmaker
 
 from backend.config.config import get_config
-from backend.licensing import engine_compat, engine_restart, engine_swap
+from backend.licensing import engine_compat, engine_floor, engine_restart, engine_swap
 from backend.licensing.module_loader_load import ModuleLoaderLoadMixin
 from backend.licensing.module_loader_mixin import ModuleLoaderUpdatesMixin
 from backend.licensing.module_signature import ModuleSignatureError, verify_module_dir
@@ -279,17 +279,7 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
         reasons a load fails (the migration-compatibility gate, say) -- those
         must NOT trigger a re-download.
         """
-        try:
-            verify_module_dir(
-                os.path.dirname(file_path),
-                module_code,
-                file_path,
-                self._get_platform_info(),
-            )
-            return True
-        except ModuleSignatureError as exc:
-            logger.warning("Cached %s failed verification: %s", module_code, exc)
-            return False
+        return self.engine_refusal(module_code, file_path) is None
 
     def _log_failed_download_response(
         self,
@@ -423,6 +413,36 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
                     )
         return expected_hash, version
 
+    def _record_download(
+        self,
+        module_code: str,
+        so_path: str,
+        header_version: str,
+        platform_info: Dict[str, str],
+        file_hash: str,
+    ) -> None:
+        """Cache an extracted download under its SIGNED version (the response
+        header's is only a fallback for a manifest without one)."""
+        version = (
+            engine_floor.manifest_identity(os.path.dirname(so_path))[0]
+            or header_version
+        )
+        self._save_module_to_cache(
+            module_code=module_code,
+            version=version,
+            platform_info=platform_info,
+            file_path=so_path,
+            file_hash=file_hash,
+        )
+        logger.info(
+            "Module downloaded + extracted: %s v%s for %s/%s Python %s",
+            module_code,
+            version,
+            platform_info["platform"],
+            platform_info["architecture"],
+            platform_info["python_version"],
+        )
+
     async def _download_and_cache_module(
         self, module_code: str, version: Optional[str] = None
     ) -> bool:
@@ -494,25 +514,9 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
             if so_path is None:
                 return False
             engine_compat.clear_pending_update(module_code)
-
-            # Save to cache database (points at the extracted .so)
-            self._save_module_to_cache(
-                module_code=module_code,
-                version=actual_version,
-                platform_info=platform_info,
-                file_path=so_path,
-                file_hash=actual_hash,
+            self._record_download(
+                module_code, so_path, actual_version, platform_info, actual_hash
             )
-
-            logger.info(
-                "Module downloaded + extracted: %s v%s for %s/%s Python %s",
-                module_code,
-                actual_version,
-                platform_info["platform"],
-                platform_info["architecture"],
-                platform_info["python_version"],
-            )
-
             return self._activate_download(module_code, so_path)
 
         except aiohttp.ClientError as e:
@@ -616,6 +620,7 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
             if not self._check_migration_compatibility(module_code, module):
                 return False
             self._loaded_modules[module_code] = module
+            self.note_engine_loaded(module_code, load_path)
             logger.info("Module loaded: %s from %s", module_code, load_path)
             return True
         except Exception as e:
@@ -623,18 +628,31 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
             return False
 
     def verify_engine_file(self, module_code: str, file_path: str) -> bool:
-        """The signature gate (``verify_module_dir``) for one engine file."""
+        """The signature and downgrade gate for one engine file."""
+        return self.engine_refusal(module_code, file_path) is None
+
+    def engine_refusal(self, module_code: str, file_path: str) -> Optional[str]:
+        """None if the engine may load; else ``"signature"`` or ``"downgrade"``
+        (a validly signed build older than one this server ran: engine_floor)."""
+        module_dir = os.path.dirname(file_path)
         try:
             verify_module_dir(
-                os.path.dirname(file_path),
-                module_code,
-                file_path,
-                self._get_platform_info(),
+                module_dir, module_code, file_path, self._get_platform_info()
             )
-            return True
+            engine_floor.check_engine_dir(
+                self._get_modules_path(), module_code, module_dir
+            )
+            return None
+        except engine_floor.EngineDowngradeError:
+            return engine_swap.REASON_DOWNGRADE  # logged by engine_floor
         except ModuleSignatureError as exc:
             logger.error("REFUSING to load %s from %s: %s", module_code, file_path, exc)
-            return False
+            return engine_swap.REASON_SIGNATURE
+
+    def note_engine_loaded(self, module_code: str, load_path: str) -> None:
+        """Raise the engine's downgrade floor to the build now running."""
+        version, minimum = engine_floor.manifest_identity(os.path.dirname(load_path))
+        engine_floor.record(self._get_modules_path(), module_code, version, minimum)
 
     def _extract_module_bundle(
         self, bundle_path: str, modules_path: str, module_code: str, pyver: str
@@ -683,6 +701,14 @@ class ModuleLoader(ModuleLoaderLoadMixin, ModuleLoaderUpdatesMixin):
                     module_code,
                     os.path.join(staging_dir, compiled[0]),
                     self._get_platform_info(),
+                )
+                # Signed but older than what runs or ran here (downgrade or
+                # replay of an old release): refused, logged, audited.
+                engine_floor.check_engine_dir(
+                    modules_path,
+                    module_code,
+                    staging_dir,
+                    live_dir=module_dir,
                 )
             except ModuleSignatureError as exc:
                 logger.error(

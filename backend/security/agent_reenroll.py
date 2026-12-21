@@ -35,6 +35,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional, Tuple
 
 from backend.persistence import models
+from backend.security import host_credential
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -91,7 +92,7 @@ def redeem(host: models.Host, code) -> bool:
         )
         return False
     cancel(host)
-    host.host_token = models.generate_secure_host_token()
+    host_credential.issue(host)
     # The nonce belonged to the old agent's first registration.
     host.registration_nonce_hash = None
     for column in (

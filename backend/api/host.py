@@ -52,7 +52,7 @@ from backend.api.host_registration import (  # pylint: disable=unused-import
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _, run_in_executor_with_language
 from backend.persistence import db, models
-from backend.security import agent_identity, agent_mtls, pending_cap
+from backend.security import agent_identity, agent_mtls, host_credential, pending_cap
 from backend.security.roles import SecurityRoles
 from backend.services import disk_space, os_family, reboot_context, tls_posture
 from backend.services import agent_self_update_loss, maintenance_window_service
@@ -820,7 +820,7 @@ def register_host(
         host.script_execution_enabled = False
 
         # Phase 22.0: mint the credential once, for the registration creating the host.
-        host.host_token = models.generate_secure_host_token()
+        host_credential.issue(host)
         host.registration_nonce_hash = agent_identity.registration_nonce_hash(
             registration_data.registration_nonce
         )

@@ -49,6 +49,7 @@ from sqlalchemy.orm import relationship
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
+from backend.security import secret_digest
 
 # FK targets + ondelete clauses are referenced repeatedly across these
 # tables;  pulling them into module-level constants is what SonarQube
@@ -129,8 +130,14 @@ class RegistrationKey(Base):
 
     id = Column(GUID(), primary_key=True, default=uuid.uuid4)
     name = Column(String(120), nullable=False)  # operator-facing label
+    # The key's digest (backend/security/secret_digest.py, ROADMAP 28.5): the
+    # plaintext is shown once, by the route that creates it.  A row given no
+    # key gets one nobody knows.
     key = Column(
-        String(128), nullable=False, unique=True, default=generate_registration_key
+        String(128),
+        nullable=False,
+        unique=True,
+        default=lambda: secret_digest.digest(generate_registration_key()),
     )
     access_group_id = Column(
         GUID(),
@@ -215,7 +222,8 @@ class RegistrationKey(Base):
             ),
         }
         if include_secret:
-            # Only returned at create time -- never on subsequent reads.
+            # The stored value: since 28.5 a digest (the create route returns
+            # the plaintext itself, once).
             out["key"] = self.key
         return out
 

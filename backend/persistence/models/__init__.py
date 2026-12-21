@@ -68,8 +68,11 @@ from .server_configuration import *
 from .software import *
 from .tenancy import *
 from .upgrade_profiles import *
+from .volume_owner import *
 
 __all__ = [
+    # A Mac's volume owner credential, password in OpenBAO only (2026-12-20)
+    "HostVolumeOwner",
     # Four-eyes for fleet-wide power (28.5)
     "FleetCommandLedger",
     "FleetScheduleApproval",

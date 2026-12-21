@@ -8,7 +8,8 @@ exception's own text, which goes to the server log instead.
 Each endpoint below used to put ``str(e)`` (a database error, an OpenBAO
 error) into the response, untranslated.  Every test raises an exception
 carrying a marker, then checks the response is the catalog's German text,
-the marker is not in it, and the marker IS in the log.
+the marker is not in it, and the error IS in the log -- with its password
+redacted, as every server log record is (backend/utils/log_redaction.py).
 """
 
 # pylint: disable=missing-function-docstring,redefined-outer-name,protected-access
@@ -32,9 +33,17 @@ from backend.services import dynamic_secrets, invitation_service
 from backend.services import server_config_service
 from backend.services.vault_service import VaultError
 from backend.startup.language_middleware import RequestLanguageMiddleware
+from backend.utils import log_redaction
 
 SOURCE_LOCALES = Path(i18n.__file__).parent / "locales"
 SECRET = "password=hunter2 at db.internal:5432"
+# What the log keeps of it: the server redacts every record (ROADMAP 28.5).
+LOGGED = "password=[REDACTED] at db.internal:5432"
+
+
+@pytest.fixture(autouse=True, scope="module")
+def redacted_logs():
+    log_redaction.install()  # as the server does when logging is configured
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +102,7 @@ def test_failed_messages_list_is_german_through_the_thread_pool(caplog):
     assert german.json() == {"detail": _de("Failed to fetch failed messages")}
     assert english.json() == {"detail": "Failed to fetch failed messages"}
     assert SECRET not in german.text and SECRET not in english.text
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
 
 def _queue_admin_session():
@@ -114,7 +123,7 @@ def test_failed_messages_delete_error_and_success_message(caplog):
             "Failed to delete failed messages",
         )
         broken.rollback.assert_called_once()
-        assert SECRET in caplog.text
+        assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
         working = MagicMock()
         working.query.return_value.filter.return_value.delete.return_value = 3
@@ -134,7 +143,7 @@ def test_graylog_attachment_status_error(caplog):
             500,
             "Failed to fetch Graylog attachment status",
         )
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
 
 def test_configuration_push_error(caplog):
@@ -152,7 +161,7 @@ def test_configuration_push_error(caplog):
             500,
             "Configuration push failed",
         )
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
 
 def test_antivirus_remove_error(caplog):
@@ -169,7 +178,7 @@ def test_antivirus_remove_error(caplog):
             500,
             "Failed to send the antivirus remove command",
         )
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
 
 def test_configuration_run_bad_id_and_missing_run_are_translated():
@@ -205,7 +214,7 @@ def test_dynamic_secret_vault_failure_is_503_without_openbao_text(caplog):
     assert caught.value.status == 503
     assert str(caught.value) == _de("Failed to store secret in vault")
     assert SECRET not in str(caught.value)
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text
 
 
 def test_dynamic_secret_refusals_are_translated():
@@ -259,4 +268,4 @@ def test_cve_source_failure_names_the_source_not_the_error(caplog):
     assert outcome["errors"] == [expected]
     assert outcome["sources"]["nvd"] == {"status": "error", "error": expected}
     assert SECRET not in str(outcome)
-    assert SECRET in caplog.text
+    assert LOGGED in caplog.text and "hunter2" not in caplog.text

@@ -451,11 +451,20 @@ if ($Architecture -eq "x64") {
     New-Item -ItemType Directory -Path $WheelsDir -Force | Out-Null
 
     $bundledPy = Join-Path $pyRoot "python.exe"
-    & $bundledPy -m pip download -r (Join-Path $CurrentDir "requirements-prod.txt") `
+    # Hash-pinned (ROADMAP 28.28): requirements-lock.txt's exact files with
+    # --require-hashes, then each held to BOTH its SHA-256 and its SHA-512
+    # (pip accepts a file matching either) before it goes into wheels.zip.
+    $LockFile = Join-Path $CurrentDir "requirements-lock.txt"
+    & $bundledPy -m pip download -r $LockFile --require-hashes `
         --only-binary=:all: -d $WheelsDir --disable-pip-version-check
     if ($LASTEXITCODE -ne 0) {
         Write-Host "ERROR: x64 wheel download failed." -ForegroundColor Red
         Write-Host "  Every dependency must publish a win_amd64 wheel for Python $PythonVersion." -ForegroundColor Red
+        exit 1
+    }
+    & $bundledPy -I (Join-Path $CurrentDir "scripts\requirements_lock.py") verify $WheelsDir $LockFile
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "ERROR: a downloaded wheel is not the one requirements-lock.txt pins (above)." -ForegroundColor Red
         exit 1
     }
 

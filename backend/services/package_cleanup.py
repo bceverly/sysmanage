@@ -52,7 +52,7 @@ def installed_kernels(db: Session, host) -> List[str]:
 
         try:
             details = json.loads(details)
-        except ValueError:
+        except (ValueError, RecursionError):
             details = None
     if isinstance(details, dict) and isinstance(details.get("installed_kernels"), list):
         return [str(k) for k in details["installed_kernels"]]

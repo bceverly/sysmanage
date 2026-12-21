@@ -189,7 +189,7 @@ def search_packages_count_sync(  # pylint: disable=too-many-arguments,too-many-p
     with session_local() as session:
         try:
             db_query = session.query(AvailablePackage).filter(
-                AvailablePackage.package_name.ilike(f"%{query}%")
+                AvailablePackage.package_name.icontains(query, autoescape=True)
             )
 
             if os_name:
@@ -262,7 +262,7 @@ def search_packages_sync(  # pylint: disable=too-many-arguments,too-many-positio
     with session_local() as session:
         try:
             db_query = session.query(AvailablePackage).filter(
-                AvailablePackage.package_name.ilike(f"%{query}%")
+                AvailablePackage.package_name.icontains(query, autoescape=True)
             )
 
             if os_name:
@@ -296,7 +296,7 @@ def search_packages_sync(  # pylint: disable=too-many-arguments,too-many-positio
             needle = query.lower()
             rank = case(
                 (name == needle, 0),
-                (name.like(f"{needle}%"), 1),
+                (name.startswith(needle, autoescape=True), 1),
                 else_=2,
             )
             packages = (

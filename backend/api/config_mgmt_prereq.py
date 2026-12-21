@@ -190,12 +190,12 @@ def _candidate_packages(
         return []
     # Anchor on the fixed tail of the pattern; every pattern we build ends in
     # the real package name.
-    like = "%" + pattern.split("*")[-1]
+    tail = pattern.split("*")[-1]
     rows = (
         db_session.query(models.SoftwarePackage)
         .filter(
             models.SoftwarePackage.host_id == host.id,
-            models.SoftwarePackage.package_name.like(like),
+            models.SoftwarePackage.package_name.endswith(tail, autoescape=True),
         )
         .all()
     )

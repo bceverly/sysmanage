@@ -169,7 +169,11 @@ class QueueOperations:
         # an agent holding command keys refuses it.
         if direction == QueueDirection.OUTBOUND and host_id is not None:
             from backend.security import command_keys  # noqa: PLC0415
+            from backend.services import volume_owner_dispatch  # noqa: PLC0415
 
+            # A command that installs macOS carries the Mac's volume owner
+            # password, encrypted to the host, under the signature (2026-12-20).
+            message_data = volume_owner_dispatch.attach(db, host_id, message_data)
             message_data = command_keys.sign_envelope(
                 message_data, host_id, scheduled_at
             )

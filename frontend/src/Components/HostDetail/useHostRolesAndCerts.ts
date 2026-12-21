@@ -182,8 +182,10 @@ export const useHostRolesAndCerts = ({
                 }, 3000);
             }
         } catch (error) {
+            // `action` is one of this hook's own verbs (start/stop/restart), not input.
             // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
             console.error(`Error ${action}ing services:`, error);
+            // `action` is one of this hook's own verbs (start/stop/restart), not input.
             // nosemgrep: javascript.lang.security.audit.unsafe-formatstring.unsafe-formatstring
             setSnackbarMessage(t(`hostDetail.service${action.charAt(0).toUpperCase() + action.slice(1)}Error`, `Error ${action}ing services`));
             setSnackbarSeverity('error');

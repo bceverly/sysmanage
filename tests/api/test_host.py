@@ -8,6 +8,7 @@ Tests all host CRUD operations and registration endpoints.
 """
 
 from backend.persistence import models
+from backend.security import secret_digest
 
 
 class TestHostDelete:
@@ -385,15 +386,18 @@ class TestHostRegister:
         assert created_host.ipv4 == "192.168.1.150"
         # Phase 22.0: the credential is minted here and handed out exactly
         # once -- to the registration that created the host.
-        assert data["host_token"] == created_host.host_token
-        assert created_host.host_token
+        # 28.5: the database keeps only the token's digest.
+        assert created_host.host_token == secret_digest.digest(data["host_token"])
+        assert data["host_token"] not in created_host.host_token
 
     def test_a_registration_retry_with_its_nonce_gets_its_credential(
         self, client, session
     ):
         """Phase 22: the reply to the registration that created the host was
         lost; the agent's retry presents the same nonce and gets the same id
-        and token -- anyone else naming the host still gets neither."""
+        and a NEW token (28.5: the server keeps only a digest, and the agent
+        has proven no token yet) -- anyone else naming the host still gets
+        neither."""
         nonce = "n" * 48
         registration_data = {
             "active": True,
@@ -406,7 +410,11 @@ class TestHostRegister:
         assert first["host_token"]
 
         retry = client.post("/api/host/register", json=registration_data).json()
-        assert (retry["id"], retry["host_token"]) == (first["id"], first["host_token"])
+        assert retry["id"] == first["id"]
+        assert retry["host_token"] and retry["host_token"] != first["host_token"]
+        session.expire_all()
+        host = session.query(models.Host).filter(models.Host.id == first["id"]).one()
+        assert host.host_token == secret_digest.digest(retry["host_token"])
 
         stranger = client.post(
             "/api/host/register",
@@ -476,7 +484,7 @@ class TestHostRegister:
         assert taken["host_token"] and taken["host_token"] != first["host_token"]
         session.expire_all()
         host = session.query(models.Host).filter(models.Host.id == first["id"]).first()
-        assert host.host_token == taken["host_token"]
+        assert host.host_token == secret_digest.digest(taken["host_token"])
         assert host.reenroll_code_hash is None and host.certificate_serial is None
 
         again = client.post(
@@ -516,7 +524,7 @@ class TestHostRegister:
         assert "id" not in refused and "host_token" not in refused
         session.expire_all()
         host = session.query(models.Host).filter(models.Host.id == first["id"]).first()
-        assert host.host_token == first["host_token"]
+        assert host.host_token == secret_digest.digest(first["host_token"])
         assert host.approval_status == "approved"
 
         taken = client.post(

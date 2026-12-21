@@ -30,8 +30,9 @@ import re
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
 
-from backend.services import os_family
+from backend.services import os_family, windows_insider
 from backend.services import release_upgrade_methods as methods
+from backend.services import volume_owner_credentials as volume_owner
 from backend.services.agent_capability_service import get_capability_report
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,7 @@ REASON_IMAGE_MODE = "image_mode"
 REASON_NOT_ADVERTISED = "not_advertised"
 REASON_NOT_PRIVILEGED = "not_privileged"
 REASON_NEEDS_TARGET = "needs_target"
+REASON_NOTHING_OFFERED = "nothing_offered"
 _VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}\Z")
 _TERMINAL = ("succeeded", "failed", "rolled_back")
 
@@ -124,16 +126,39 @@ def eligibility(host: Any, detected: Iterable[str] = ()) -> Dict[str, Any]:
     if not answer.get("current"):
         answer["current"] = identity.version
     # Never a downgrade or the running release, whatever an agent or scan
-    # reported (2026-12-20).
-    answer["targets"] = [t for t in answer["targets"] if is_newer(t, answer["current"])]
+    # reported (2026-12-20).  Windows names a feature version (25H2) or a
+    # build against a running build: not comparable, and Windows Update
+    # offers only what is newer.
+    if answer.get("method") != methods.WINDOWS:
+        answer["targets"] = [
+            t for t in answer["targets"] if is_newer(t, answer["current"])
+        ]
+    eligible = bool(answer.get("supported"))
     answer.update(
         host_id=str(host.id),
         fqdn=host.fqdn,
         platform=getattr(host, "platform", None),
         os_name=identity.name,
-        eligible=bool(answer.get("supported")),
+        eligible=eligible,
+        nothing_offered=eligible
+        and answer.get("method") in methods.OFFER_LISTED
+        and not answer["targets"]
+        and not answer.get("targets_unknown"),
+        install_package=_install_package(answer, report),
+        windows_insider=windows_insider.view(host),
     )
     return answer
+
+
+def _install_package(answer: Dict[str, Any], report: Dict[str, Any]) -> Optional[str]:
+    """The package that would give this host its missing release-upgrade
+    tool, when the agent can install packages; else None."""
+    if answer.get("supported") or answer.get("reason") != "missing_tool":
+        return None
+    commands = report.get("commands") or []
+    if commands and "install_packages" not in commands:
+        return None
+    return methods.TOOL_PACKAGES.get(answer.get("method"))
 
 
 REASON_NOT_NEWER = "not_newer"
@@ -155,11 +180,27 @@ def is_newer(target: Optional[str], current: Optional[str]) -> bool:
     return want is not None and want > have
 
 
+def _windows_target(answer: Dict[str, Any], target: Optional[str]) -> Optional[str]:
+    """Only a feature update the scan listed (2026-12-20)."""
+    offered = answer.get("targets") or []
+    if target is not None and target not in offered:
+        raise ReleaseUpgradeError(
+            REASON_NOTHING_OFFERED, "No newer release is offered to this host"
+        )
+    return target or (offered[0] if offered else None)
+
+
 def check_target(answer: Dict[str, Any], to_version: Optional[str]) -> Optional[str]:
     """The target to send (None when the method finds its own), or raise."""
     target = (to_version or "").strip() or None
     if target and not _VERSION.match(target):
         raise ReleaseUpgradeError("invalid_target", "Invalid target version")
+    if answer.get("nothing_offered"):
+        raise ReleaseUpgradeError(
+            REASON_NOTHING_OFFERED, "No newer release is offered to this host"
+        )
+    if answer.get("method") == methods.WINDOWS:
+        return _windows_target(answer, target)
     if target is None and answer.get("needs_target"):
         targets = answer.get("targets") or []
         if not targets:
@@ -183,6 +224,7 @@ def start(session, host, to_version: Optional[str], user_id=None, queue=None):
     from backend.websocket.queue_enums import QueueDirection
 
     answer = eligibility(host, detected_targets(session, host.id))
+    volume_owner.apply_to_eligibility(session, host, answer)
     if not answer["eligible"]:
         raise ReleaseUpgradeError(
             answer.get("reason") or REASON_NOT_ADVERTISED,
@@ -239,8 +281,11 @@ def detected_targets(session, host_id) -> List[str]:
         )
         .all()
     )
-    found = (methods.version_from_row(row.available_version) for row in rows)
-    return [version for version in found if version]
+    found = (
+        methods.target_from_row(row.package_manager, row.available_version)
+        for row in rows
+    )
+    return list(dict.fromkeys(version for version in found if version))
 
 
 def _inner(message_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -314,7 +359,8 @@ def _reached(job, current: str) -> bool:
     if not current or current == (job.from_version or ""):
         return False
     target = job.to_version or ""
-    if not target or target == "latest":
+    # A Windows target is a feature version (25H2), the host reports a build.
+    if not target or target == "latest" or job.method == methods.WINDOWS:
         return True
     return current.startswith(target) or target.startswith(current)
 
@@ -364,6 +410,7 @@ def host_rows(session, hosts: Iterable[Any]) -> List[Dict[str, Any]]:
     rows = []
     for host in hosts:
         answer = eligibility(host, detected_targets(session, host.id))
+        volume_owner.apply_to_eligibility(session, host, answer)
         job = jobs.get(str(host.id))
         if job is not None:
             changed = reconcile(job, host, answer) or changed

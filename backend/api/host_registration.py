@@ -19,7 +19,13 @@ from fastapi import HTTPException
 
 from backend.i18n import _
 from backend.persistence import db, models
-from backend.security import agent_identity, agent_reenroll, enrollment_guard
+from backend.security import (
+    agent_identity,
+    agent_reenroll,
+    enrollment_guard,
+    host_credential,
+    secret_digest,
+)
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -211,10 +217,17 @@ def existing_host_reply(
         return registration_reply(existing_host, issue_credential=True)
     retry = agent_identity.registration_nonce_matches(existing_host, registration_nonce)
     if retry:
+        # The token is kept only as a digest, so a retry (the agent never
+        # got the first reply, or restarted before its token was proven)
+        # gets a NEW one; the agent has proven none yet, so nothing it holds
+        # stops working (ROADMAP 28.5).
         logger.info(
-            "Registration retry for %s with its nonce: re-sending its credential",
+            "Registration retry for %s with its nonce: issuing a new credential",
             sanitize_log(existing_host.fqdn),
         )
+        host_credential.issue(existing_host)
+        if session is not None:
+            session.commit()
     # 28.4 (Bryan, 2026-12-18): a host waiting to be re-enrolled no longer
     # hands its id to whichever agent registers its name first; only the
     # one-time code above takes it over.
@@ -266,7 +279,7 @@ def registration_reply(host, issue_credential: bool) -> dict:
     }
     if issue_credential:
         reply["id"] = str(host.id)
-        reply["host_token"] = host.host_token
+        reply["host_token"] = host_credential.deliverable(host)
     return reply
 
 
@@ -290,7 +303,7 @@ def _validate_registration_key(session, raw_key, request=None):
     taken = session.execute(
         update(key_table)
         .where(
-            key_table.key == raw_key,
+            key_table.key.in_(secret_digest.lookup_forms(raw_key)),
             key_table.revoked.is_(False),
             or_(key_table.expires_at.is_(None), key_table.expires_at > now),
             or_(key_table.max_uses.is_(None), key_table.use_count < key_table.max_uses),
@@ -300,7 +313,7 @@ def _validate_registration_key(session, raw_key, request=None):
     )
     validated_key = (
         session.query(models.RegistrationKey)
-        .filter(models.RegistrationKey.key == raw_key)
+        .filter(models.RegistrationKey.key.in_(secret_digest.lookup_forms(raw_key)))
         .first()
     )
     if validated_key is None or not taken.rowcount:

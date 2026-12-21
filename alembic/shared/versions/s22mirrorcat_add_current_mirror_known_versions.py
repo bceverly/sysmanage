@@ -194,6 +194,7 @@ def _exists(bind, platform: str, version_key: str) -> bool:
     return bool(
         list(
             bind.execute(
+                # _TABLE is this migration's own constant; every value is a bound parameter.
                 # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
                 text(
                     f"SELECT id FROM {_TABLE} "
@@ -215,6 +216,7 @@ def upgrade() -> None:
         if _exists(bind, platform, version_key):
             continue
         bind.execute(
+            # _TABLE is this migration's own constant; every value is a bound parameter.
             # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
             text(_INSERT),
             {
@@ -240,6 +242,7 @@ def downgrade() -> None:
         return
     for row in _ROWS:
         bind.execute(
+            # _TABLE is this migration's own constant; every value is a bound parameter.
             # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
             text(
                 f"DELETE FROM {_TABLE} "

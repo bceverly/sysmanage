@@ -21,7 +21,7 @@ from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
 from backend.services import fleet_four_eyes, release_upgrade_service, windows_insider
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
-from backend.services.release_upgrade_methods import version_from_row
+from backend.services.release_upgrade_methods import target_from_row
 from backend.utils.verbosity_logger import sanitize_log
 from backend.websocket.messages import create_command_message
 from backend.websocket.queue_enums import QueueDirection
@@ -181,7 +181,12 @@ def _start_with_agent_method(session, host, upgrades, user_id) -> Optional[dict]
         (
             version
             for version in (
-                version_from_row(update.available_version) for update in upgrades
+                # A Windows row names a feature version (25H2), never
+                # an Insider flight (release_upgrade_methods.windows_target).
+                target_from_row(
+                    getattr(update, "package_manager", None), update.available_version
+                )
+                for update in upgrades
             )
             if version
         ),

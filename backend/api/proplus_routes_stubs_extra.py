@@ -418,6 +418,12 @@ def _mount_stub_group_b(app, results: dict) -> int:
             raise refuse_unlicensed("federation_controller_engine")
 
         # nosemgrep: sysmanage-route-without-auth -- 402 stub; enrollment token is the auth
+        @router.post("/sites/enrollment/complete")
+        def fed_complete_enrollment_body_stub():
+            # The token travels in the body (ROADMAP 28.5); no login, as below.
+            raise refuse_unlicensed("federation_controller_engine")
+
+        # nosemgrep: sysmanage-route-without-auth -- 402 stub; enrollment token is the auth
         @router.post("/sites/enrollment/{token}/complete")
         def fed_complete_enrollment_stub(  # pylint: disable=unused-argument
             token: str,

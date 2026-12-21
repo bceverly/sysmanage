@@ -75,8 +75,9 @@ class TestLoadCachedKey:
         assert result == "cached-key-pem"
 
     @patch("backend.licensing.public_key._cache", {"public_key": None})
+    @patch("backend.licensing.public_key.is_pinned", return_value=True)
     @patch("backend.licensing.public_key.CACHE_FILE")
-    def test_load_cached_key_from_file(self, mock_cache_file):
+    def test_load_cached_key_from_file(self, mock_cache_file, _pinned):
         """Test loads a valid key from file when not in memory."""
         from backend.licensing.public_key import _load_cached_key
 
@@ -153,12 +154,13 @@ class TestSaveCachedKey:
 class TestFetchPublicKey:
     """Tests for fetch_public_key function."""
 
+    @patch("backend.licensing.public_key.is_pinned", return_value=True)
     @patch("backend.licensing.public_key._save_cached_key")
     @patch("backend.licensing.public_key._get_license_server_url")
     @patch("backend.licensing.public_key.aiohttp.ClientSession")
     @pytest.mark.asyncio
     async def test_fetch_public_key_success(
-        self, mock_session_class, mock_get_url, mock_save
+        self, mock_session_class, mock_get_url, mock_save, _pinned
     ):
         """Test successful key fetch."""
         from backend.licensing.public_key import fetch_public_key

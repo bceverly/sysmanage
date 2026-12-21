@@ -147,11 +147,11 @@ def _apply_audit_filters(query, filters: AuditLogFilters):
     if filters.entry_type:
         query = query.filter(models.AuditLog.entry_type == filters.entry_type)
     if filters.search:
-        pattern = f"%{filters.search}%"
+        # % and _ in a search are characters, not LIKE wildcards (28.5).
         query = query.filter(
             or_(
-                models.AuditLog.description.ilike(pattern),
-                models.AuditLog.entity_name.ilike(pattern),
+                models.AuditLog.description.icontains(filters.search, autoescape=True),
+                models.AuditLog.entity_name.icontains(filters.search, autoescape=True),
             )
         )
     if filters.start_date:

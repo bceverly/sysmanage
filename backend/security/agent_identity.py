@@ -43,6 +43,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence.models import Host
+from backend.security import host_credential
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
@@ -82,9 +83,7 @@ def _host_by_id(db: Session, host_id) -> Optional[Host]:
 
 
 def _token_matches(presented, stored) -> bool:
-    return bool(presented and stored) and hmac.compare_digest(
-        str(presented).encode(), str(stored).encode()
-    )
+    return host_credential.matches(presented, stored)
 
 
 def advertises_persistent_token(message_data: dict) -> bool:

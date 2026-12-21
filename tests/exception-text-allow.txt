@@ -73,3 +73,12 @@ backend/api/cve_refresh_settings.py | update_cve_refresh_settings | str(e) | vul
 
 # -- API keys (28.5) ---------------------------------------------------------
 backend/api/api_keys.py | create_api_key | _('Unknown API key scope: %s. Use read or full.') % str(error) | ValueError from api_key.normalize_scopes: its text is only the scope name the caller sent
+
+# -- size caps on admin-set URLs: our own translated refusal ----------------
+# ResponseTooLarge carries only the translated "The response from {host} is
+# larger than {limit} bytes; not read." built in backend/utils/bounded_http.py.
+backend/api/grafana_integration.py | _probe_grafana_safely | str(e) | ResponseTooLarge: our translated size-cap sentence (host and limit only)
+backend/api/graylog_integration.py | _probe_graylog_safely | str(e) | ResponseTooLarge: our translated size-cap sentence (host and limit only)
+
+# -- the volume owner password of a Mac (2026-12-20) --------------------------
+backend/api/updates/volume_owner_routes.py | set_volume_owner | str(refused) | CredentialRefused: fixed translated sentences of ours (volume_owner_credentials.py: input checks, OpenBAO unavailable); never the password, vault errors are logged by type only

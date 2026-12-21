@@ -416,8 +416,7 @@ async def _process_websocket_message(
         # raised, so nothing is confirmed and the agent sends it again.
         await delivery.confirm(connection, message.message_id, outcome)
 
-    except json.JSONDecodeError:
-        # Invalid JSON - send error
+    except (json.JSONDecodeError, RecursionError):  # too deep: fuzz, ROADMAP 28.7
         error_msg = ErrorMessage("invalid_json", _("Message must be valid JSON"))
         await connection.send_message(error_msg.to_dict())
 

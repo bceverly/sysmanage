@@ -8,11 +8,22 @@ This module houses the API routes for commercial antivirus status management in 
 A host can run several commercial products (2026-12-02): ``.../commercial-
 antivirus-products`` lists them all in the agent's order, and the older
 ``.../commercial-antivirus-status`` still answers with the first.
+
+SIGNATURE AGE (2026-12-20)
+--------------------------
+Microsoft Defender's signature (security intelligence) updates are no
+longer listed as pending Windows updates: Windows installs them itself,
+several a day.  Each product's answer carries instead how old its
+signatures are (``signature_age_days``, from ``signature_last_updated``)
+and ``signature_stale`` when that is more than ``SIGNATURE_MAX_AGE_DAYS``
+(3) days -- the same rule, and the same constant, as the Malware page's
+"ClamAV signatures were stale when the host was scanned" blind spot
+(``malware_signature_db.MAX_AGE_DAYS``).  Always on: no setting.
 """
 
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,11 +34,17 @@ from backend.auth.auth_bearer import JWTBearer
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
+from backend.services.malware_signature_db import MAX_AGE_DAYS
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# Signatures older than this many days are flagged as stale on the host's
+# antivirus details (shared with the Malware page's ClamAV blind spot).
+SIGNATURE_MAX_AGE_DAYS = MAX_AGE_DAYS
+_SECONDS_PER_DAY = 86400
 
 
 class CommercialAntivirusStatusResponse(BaseModel):
@@ -47,6 +64,10 @@ class CommercialAntivirusStatusResponse(BaseModel):
     quick_scan_end_time: Optional[datetime] = None
     signature_last_updated: Optional[datetime] = None
     signature_version: Optional[str] = None
+    engine_version: Optional[str] = None
+    signature_age_days: Optional[float] = None
+    signature_stale: bool = False
+    signature_max_age_days: int = SIGNATURE_MAX_AGE_DAYS
     tamper_protection_enabled: Optional[bool] = None
     vendor: Optional[str] = None
     position: int = 0
@@ -64,6 +85,45 @@ class CommercialAntivirusStatusResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+def _age_seconds(
+    updated: Optional[datetime], now: Optional[datetime] = None
+) -> Optional[float]:
+    if updated is None:
+        return None
+    if updated.tzinfo is not None:
+        updated = updated.astimezone(timezone.utc).replace(tzinfo=None)
+    current = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    return max((current - updated).total_seconds(), 0.0)
+
+
+def signature_age_days(
+    updated: Optional[datetime], now: Optional[datetime] = None
+) -> Optional[float]:
+    """Days since the signatures were updated (naive UTC, as stored), to
+    one decimal; None when unknown.  A time ahead of the clock is 0."""
+    seconds = _age_seconds(updated, now)
+    return None if seconds is None else round(seconds / _SECONDS_PER_DAY, 1)
+
+
+def signature_stale(
+    updated: Optional[datetime], now: Optional[datetime] = None
+) -> bool:
+    """Are the signatures more than SIGNATURE_MAX_AGE_DAYS old?  False when
+    unknown (an older agent, or a product that does not say)."""
+    seconds = _age_seconds(updated, now)
+    return seconds is not None and seconds > SIGNATURE_MAX_AGE_DAYS * _SECONDS_PER_DAY
+
+
+def with_signature_age(
+    row, now: Optional[datetime] = None
+) -> CommercialAntivirusStatusResponse:
+    """One product's answer, with its signature age and staleness."""
+    out = CommercialAntivirusStatusResponse.model_validate(row)
+    out.signature_age_days = signature_age_days(out.signature_last_updated, now)
+    out.signature_stale = signature_stale(out.signature_last_updated, now)
+    return out
 
 
 def _host_uuid(db: Session, host_id: str) -> uuid.UUID:
@@ -89,12 +149,14 @@ def get_commercial_antivirus_products(
     """Every commercial antivirus product the host reported, first the one
     protecting it."""
     host_uuid = _host_uuid(db, host_id)
-    return (
-        db.query(models.CommercialAntivirusStatus)
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    return [
+        with_signature_age(row, now)
+        for row in db.query(models.CommercialAntivirusStatus)
         .filter(models.CommercialAntivirusStatus.host_id == host_uuid)
         .order_by(models.CommercialAntivirusStatus.position)
         .all()
-    )
+    ]
 
 
 @router.get(
@@ -136,7 +198,7 @@ def get_commercial_antivirus_status(
         if not status:
             return None
 
-        return status
+        return with_signature_age(status)
 
     except HTTPException:
         raise

@@ -1,0 +1,742 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# ROADMAP 28.5 (security review of the server) fixed findings.
+# Ids carry the r285- area tag.
+
+# --- Authorization on every endpoint that reaches a host -------------------
+
+- id: r285-command-routes-without-role
+  date: 2026-12-17
+  found_in: 28.5 authorization on every endpoint that reaches a host
+  finding: >-
+    Routes that queue agent commands (/fleet, FIPS, OS lifecycle upgrade, OpenBSD syspatch
+    install, Ubuntu Pro enable/disable/enroll, collect-diagnostics, content-lifecycle
+    publish/promote/rollback/serve/repoint) checked only for a login, so any signed-in user
+    could command hosts; every command route now checks its role and answers 403 with
+    nothing queued.
+  tests:
+    - tests/test_command_route_authorization.py::test_a_user_without_the_routes_role_is_refused
+    - tests/api/test_fleet.py::TestFleetRolesAndTenancy::test_command_routes_refuse_a_user_without_the_role
+
+- id: r285-lookup-before-role-check
+  date: 2026-12-17
+  found_in: 28.5 authorization on every endpoint that reaches a host
+  finding: >-
+    package_cleanup reinstall and advisory install looked rows up before the role check, so a
+    user without the role learned from 404 versus 403 what a host had; the role is now
+    checked first.
+  tests:
+    - tests/test_command_route_authorization.py::test_a_user_without_the_routes_role_is_refused
+
+- id: r285-command-routes-cross-tenant-host
+  date: 2026-12-17
+  found_in: 28.5 authorization on every endpoint that reaches a host
+  finding: >-
+    With multitenancy on, a tenant-A user holding every role must not be able to queue a
+    command for a tenant-B host by naming it; no command route queues anything for it, none
+    answers 5xx (a malformed backup move id answered 500), and the host-in-path routes
+    answer 404.
+  tests:
+    - tests/test_command_route_authorization.py::test_another_tenants_host_is_not_found
+
+- id: r285-fleet-status-cross-tenant
+  date: 2026-12-17
+  found_in: 28.5 authorization on every endpoint that reaches a host
+  finding: >-
+    The /fleet status and agents lists showed every connected agent on the server, other
+    tenants' hosts included; they are now filtered to the caller's tenant.
+  tests:
+    - tests/api/test_fleet.py::TestFleetRolesAndTenancy::test_status_hides_agents_that_are_not_this_tenants_hosts
+
+# --- Air-gap roles and remaining shared-state routes -----------------------
+
+- id: r285-airgap-routes-login-only
+  date: 2026-12-17
+  found_in: 28.5 air-gap roles
+  finding: >-
+    Every air-gap route (keys, bundles, collection schedule, collector runs, import device,
+    repository ingest, trusted collector keys, agent mirrors) checked only for a login; they
+    now need View Air-Gap, Manage Air-Gap Collection or Manage Air-Gap Repository.
+  tests:
+    - tests/api/test_airgap_roles.py::test_every_airgap_route_checks_an_airgap_role
+    - tests/api/test_airgap_roles.py::test_without_the_role_is_403
+    - tests/api/test_airgap_roles.py::test_view_reads_trusted_keys_but_cannot_remove_one
+    - tests/api/test_airgap_roles.py::test_collection_role_cannot_manage_the_repository
+
+- id: r285-content-lifecycle-routes-login-only
+  date: 2026-12-17
+  found_in: 28.5 role checks on remaining shared-state routes
+  finding: >-
+    Content lifecycle environments, content views, versions, bindings and site subscriptions
+    could be read and changed by any signed-in user; reads now need View Content Lifecycle
+    and changes Manage Content Lifecycle.
+  tests:
+    - tests/api/test_content_lifecycle_roles.py::test_every_route_checks_a_role
+    - tests/api/test_content_lifecycle_roles.py::test_without_the_role_is_403
+    - tests/api/test_content_lifecycle_roles.py::test_view_cannot_create_an_environment
+
+- id: r285-shared-state-routes-login-only
+  date: 2026-12-17
+  found_in: 28.5 role checks on remaining shared-state routes
+  finding: >-
+    Writes to shared state checked a login but no role: stored secrets, OpenBAO start/unseal
+    and stop/seal, identity providers and IdP group-to-role mappings (a mapping grants
+    roles), registration keys, host reject, certificate revoke, POST /host (adds an approved
+    host), broadcast, agent configuration push, server settings, repository mirrors, package
+    profiles, report templates, dynamic secrets, provisioning bundles and access groups; each
+    now names a role and answers 403 without it.
+  tests:
+    - tests/api/test_shared_state_route_roles.py::test_every_route_names_its_role
+    - tests/api/test_shared_state_route_roles.py::test_without_the_role_is_403
+    - tests/test_shared_state_roles_migration.py::test_roles_seeded_and_granted_to_admins_and_full_holders
+
+- id: r285-agent-data-http-routes-any-login
+  date: 2026-12-17
+  found_in: 28.5 role checks on remaining shared-state routes
+  finding: >-
+    POST /host/{id}/update-hardware, /updates/report/{host_id} and
+    /packages/installation-complete let any login (installation-complete even an empty
+    Bearer) write what agents report for any host; they had no caller and are removed from
+    both API surfaces.
+  tests:
+    - tests/api/test_shared_state_route_roles.py::test_agent_data_writes_any_login_could_make_are_gone
+
+- id: r285-automatic-upgrade-profile-delete
+  date: 2026-12-17
+  found_in: 28.5 role checks on remaining shared-state routes
+  finding: >-
+    Deleting an upgrade profile that applies updates automatically needed only a login,
+    though creating or editing one needs Apply Software Update; delete now needs it too.
+  tests:
+    - tests/api/test_upgrade_profiles.py::TestDeleteNeedsApplyRoleForAutomaticProfiles::test_automatic_profile_refused_without_the_role
+
+# --- Smaller server findings ----------------------------------------------
+
+- id: r285-command-results-logged-at-info
+  date: 2026-12-17
+  found_in: 28.5 smaller server findings
+  finding: >-
+    The server logged whole agent command results at INFO, script output included; it now
+    logs only the command id and success at INFO.
+  tests:
+    - tests/test_command_result_log_redaction.py::test_command_result_content_is_not_logged_at_info
+
+- id: r285-server-info-before-sign-in
+  date: 2026-12-18
+  found_in: 28.5 smaller server findings
+  finding: >-
+    /api/v1/server-info told anyone, unauthenticated, the version, tier and loaded engines;
+    before sign-in it now answers only the product name, and a bad token counts as none.
+  tests:
+    - tests/api/test_server_info.py::TestServerInfoUnauthenticated::test_without_a_token_only_the_product_is_told
+    - tests/api/test_server_info.py::TestServerInfoUnauthenticated::test_a_bad_token_is_treated_as_no_token
+
+- id: r285-zypper-auto-import-keys-server
+  date: 2026-12-18
+  found_in: 28.5 smaller server findings
+  finding: >-
+    The zypper air-gap repoint ran with --gpg-auto-import-keys, trusting whatever key the
+    mirror offered; it now imports only the pinned RPM-GPG-KEY-sysmanage-tools and refreshes
+    without auto-import.
+  tests:
+    - tests/test_airgap_tools.py::test_zypper_imports_only_the_pinned_tools_key
+
+# --- Web application review -----------------------------------------------
+
+- id: r285-audit-csv-formula-injection
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    A user name from an anonymous failed login or a host name from an agent beginning with
+    = + - @ ran as a spreadsheet formula in the audit-log CSV export; such cells now get a
+    leading quote.
+  tests:
+    - tests/test_web_review_28_5.py::test_a_formula_cell_gets_a_leading_quote
+    - tests/test_web_review_28_5.py::test_audit_csv_neutralizes_formulas
+
+- id: r285-audit-pdf-markup
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    The audit-log PDF passed audit text to ReportLab as markup, so an <img src=/path> made the
+    server open a local file and a stray tag broke the export; the text is now escaped.
+  tests:
+    - tests/test_web_review_28_5.py::test_pdf_text_escapes_markup
+    - tests/test_web_review_28_5.py::test_audit_pdf_renders_hostile_text_as_text
+
+- id: r285-report-logo-stored-xss
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    The report-branding logo type was checked by prefix, so a type like image/png"
+    onerror=... reached every report's HTML (stored XSS); now only four exact types, bytes
+    checked with Pillow, active SVG refused, the read capped, and GET /logo served with
+    nosniff and a sandbox CSP.
+  tests:
+    - tests/test_web_review_28_5.py::test_only_the_four_exact_logo_types_are_accepted
+    - tests/test_web_review_28_5.py::test_upload_refuses_a_type_that_carries_markup
+    - tests/test_web_review_28_5.py::test_upload_refuses_bytes_that_are_not_the_declared_type
+    - tests/test_web_review_28_5.py::test_an_svg_with_active_content_is_refused
+    - tests/test_web_review_28_5.py::test_upload_refuses_an_oversized_logo_without_reading_it_all
+    - tests/test_web_review_28_5.py::test_the_logo_is_served_with_nosniff_and_a_sandbox
+
+- id: r285-report-html-same-origin
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    Report HTML opened on its own ran with the console's origin; the HTML responses now carry
+    a default-src 'none'; sandbox CSP so nothing in a report runs.
+  tests:
+    - tests/test_web_review_28_5.py::test_an_html_report_opened_alone_runs_nothing
+    - frontend/src/__tests__/Pages/ReportViewer.test.tsx::iframe has correct styling and attributes
+
+- id: r285-federation-site-url-scheme
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    A federation site URL accepted any scheme and the console linked to it, so a javascript:
+    URL ran in the viewer's session; create and update now accept only http(s).
+  tests:
+    - tests/test_web_review_28_5.py::test_a_federation_site_url_must_be_http
+    - tests/test_web_review_28_5.py::test_a_federation_site_url_cannot_be_updated_to_a_script
+    - frontend/src/__tests__/utils/safeUrl.test.ts::drops script and other schemes
+
+- id: r285-integration-manual-url-scheme
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    Grafana and Graylog manual_url accepted any scheme and a failing body was echoed whole;
+    only http(s) is accepted now and an echoed body is cut to 200 characters.
+  tests:
+    - tests/test_web_review_28_5.py::test_check_http_url_refuses_other_schemes_and_control_characters
+    - tests/test_web_review_28_5.py::test_integration_url_must_be_http
+    - tests/test_web_review_28_5.py::test_excerpt_bounds_an_echoed_body
+
+- id: r285-child-host-name-shell-injection-server
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    Child host and user names reached a WSL wsl.conf here-doc, `echo 'user:hash' | chpasswd`,
+    LXD, bhyve rc.conf and vmm install.conf unchecked (shell and answer-file injection); they
+    must now be plain DNS names and user names.
+  tests:
+    - tests/test_web_review_28_5.py::test_child_host_names_are_plain
+
+- id: r285-mirror-fields-config-injection
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    Repository mirror suite/components/architectures/repoid/repo_alias took newlines (adding
+    apt-mirror directives such as postmirror_script) and slashes, and key URLs took file://
+    (curl copied /etc/shadow into the served tree); fields are now plain tokens, upstreams
+    http/https/ftp/rsync and key URLs http(s).
+  tests:
+    - tests/test_web_review_28_5.py::test_mirror_fields_cannot_add_config_or_read_files
+
+- id: r285-duplicate-script-like-wildcard
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    The duplicate-script guard matched the queued script text with LIKE, so a % in one script
+    made a different script count as a duplicate and be dropped; the match is now escaped.
+  tests:
+    - tests/test_web_review_28_5.py::test_a_wildcard_in_a_script_does_not_match_another_queued_script
+
+- id: r285-pq-refused-unbounded-body
+  date: 2026-12-18
+  found_in: 28.5 web application review
+  finding: >-
+    The unauthenticated /api/agent/pq-refused read the whole body before its 64 KB check, so
+    anyone could make the server buffer any amount; the read is now bounded.
+  tests:
+    - tests/test_pq_refusals.py::test_an_oversized_body_is_not_read_and_gives_no_name
+
+- id: r285-oidc-plain-http-server
+  date: 2026-12-18
+  found_in: 28.5 web application review (decision 12)
+  finding: >-
+    An OIDC provider could be saved and used with an http:// issuer or discovery URL, letting
+    a network attacker supply the keys and tokens; the server refuses it when saved and
+    before a sign-in starts.
+  tests:
+    - tests/test_key_lifetime_and_locks_28_5.py::TestOidcNeedsHttps::test_plain_http_is_refused
+    - tests/test_key_lifetime_and_locks_28_5.py::TestOidcNeedsHttps::test_a_provider_saved_with_http_cannot_start_a_sign_in
+
+# --- Sessions and accounts -------------------------------------------------
+
+- id: r285-refresh-token-as-access-token
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    A refresh token was accepted as an access token (and an access token at /refresh, an
+    MFA-pending token as access); tokens now carry typ and sid and each is accepted only
+    where it belongs.
+  tests:
+    - tests/test_sessions_28_5.py::TestTokenKinds::test_a_refresh_token_is_not_an_access_token
+    - tests/test_sessions_28_5.py::TestTokenKinds::test_an_access_token_is_not_a_refresh_token
+    - tests/test_sessions_28_5.py::TestTokenKinds::test_an_mfa_pending_token_is_not_an_access_token
+    - tests/test_sessions_28_5.py::TestTokenKinds::test_a_token_from_before_28_5_is_refused
+
+- id: r285-no-session-revocation
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    Sign-out, a password change or reset, disabling or deleting an account and removing a
+    role left existing tokens working until they expired; every request and refresh now
+    checks the session is live and those events end it.
+  tests:
+    - tests/test_sessions_28_5.py::TestSignOut::test_logout_ends_the_access_and_refresh_tokens
+    - tests/test_sessions_28_5.py::TestRevocation::test_revoking_a_user_ends_every_token_issued_before
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_disabled_account_is_signed_out
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_deleted_account_address_reused_does_not_inherit_tokens
+    - tests/test_sessions_28_5.py::TestRevocation::test_own_password_change_ends_other_sessions_and_keeps_this_one
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_password_reset_ends_every_session
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_removed_role_is_refused_on_the_next_request
+    - tests/test_sessions_28_5.py::TestAdministratorAccounts::test_deactivating_a_user_ends_their_sessions
+    - tests/test_sessions_28_5.py::TestRecoveryAccount::test_removing_it_from_the_configuration_ends_its_sessions
+
+- id: r285-api-key-scopes-not-enforced
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    API key scopes were not enforced (a read key could change things), unknown scopes and past
+    expiries were accepted, wrong keys were not throttled, and an API key could switch-account
+    into a session; read keys are now GET/HEAD/OPTIONS only and the rest is refused.
+  tests:
+    - tests/test_sessions_28_5.py::TestApiKeys::test_a_read_only_key_reads_but_cannot_change_anything
+    - tests/test_sessions_28_5.py::TestApiKeys::test_an_unknown_scope_is_refused_at_creation
+    - tests/test_sessions_28_5.py::TestApiKeys::test_a_past_expiry_is_refused_at_creation
+    - tests/test_sessions_28_5.py::TestApiKeys::test_too_many_wrong_keys_from_one_address_are_throttled
+    - tests/test_sessions_28_5.py::TestApiKeys::test_an_api_key_cannot_switch_tenant_into_a_session
+
+- id: r285-api-key-unbounded-lifetime
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts (decision 14)
+  finding: >-
+    An API key could live forever or for any number of years; no expiry now means exactly
+    365 days and a later one is refused.
+  tests:
+    - tests/test_key_lifetime_and_locks_28_5.py::TestKeyExpiry::test_more_than_a_year_is_refused
+    - tests/test_key_lifetime_and_locks_28_5.py::TestKeyCreation::test_a_new_key_without_expiry_gets_a_year
+    - tests/test_key_lifetime_and_locks_28_5.py::TestKeyCreation::test_a_key_for_two_years_is_refused
+
+- id: r285-admin-lock-expired
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts (decision 14)
+  finding: >-
+    An administrator's Lock User expired after the failed-login lockout period and a password
+    reset lifted it; an administrator's lock now lasts until unlocked and also stops the
+    user's API keys.
+  tests:
+    - tests/test_key_lifetime_and_locks_28_5.py::TestLocks::test_an_administrators_lock_does_not_run_out
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_password_reset_does_not_lift_an_administrators_lock
+    - tests/test_api_key_auth.py::TestAuthenticateApiKey::test_a_user_an_administrator_locked_returns_none
+
+- id: r285-link-tokens-weak-and-logged
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    Password-reset and invitation tokens were stored in clear, sent in the link's path or
+    query (logged by proxies) and not throttled; they are now 256-bit, stored as digests,
+    one live reset link per user, sent in the URL fragment, and forgot-password is throttled.
+  tests:
+    - tests/test_sessions_28_5.py::TestLinkTokenThrottles::test_a_reset_link_is_stored_as_a_digest_and_one_at_a_time
+    - tests/test_sessions_28_5.py::TestLinkTokenThrottles::test_forgot_password_is_throttled_per_address_asked_about
+    - tests/security_regression/test_backfill_r285.py::test_link_tokens_travel_in_the_url_fragment
+
+- id: r285-edit-user-sets-admin-password
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    An Edit User holder could set an administrator's password (and so become one), and an
+    empty password in an edit replaced the hash; only an administrator may now edit, lock or
+    delete an administrator and an empty password keeps the current one.
+  tests:
+    - tests/test_sessions_28_5.py::TestAdministratorAccounts::test_edit_user_alone_cannot_set_an_administrators_password
+    - tests/test_sessions_28_5.py::TestAdministratorAccounts::test_an_empty_password_keeps_the_current_one
+
+- id: r285-profile-password-guessing
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    A wrong current password on the profile page did not count toward lockout, so a stolen
+    session could guess the password without limit; it now counts.
+  tests:
+    - tests/test_sessions_28_5.py::TestRevocation::test_a_wrong_current_password_counts_toward_lockout
+
+- id: r285-sso-jit-links-privileged-accounts
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    Just-in-time SSO sign-in re-enabled a disabled account and linked an administrator's or
+    another provider's account with the same address, so a tenant's directory could sign in
+    as the server administrator; all three are now refused and nothing changes.
+  tests:
+    - tests/security_regression/test_backfill_r285.py::test_sso_jit_never_links_a_disabled_admin_or_foreign_account
+    - tests/security_regression/test_backfill_r285.py::test_sso_jit_still_links_a_plain_account_of_the_same_provider
+
+- id: r285-scim-links-privileged-accounts
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts (decision 15)
+  finding: >-
+    SCIM create linked any existing local account by email, administrators, disabled accounts
+    and accounts another provider owns included; those are now refused 409.
+  tests:
+    - tests/test_scim.py::test_create_never_links_an_admin_a_disabled_or_another_providers_account
+
+- id: r285-privileged-routes-unaudited
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    Privileged writes such as API keys, password change, user lock/unlock, invitations, SCIM,
+    IdP and settings left no audit entry; every authenticated POST/PUT/PATCH/DELETE that
+    writes none of its own is now audited, refusals included.
+  tests:
+    - tests/test_sessions_28_5.py::TestAuditTrail::test_an_authenticated_change_is_audited_even_if_the_route_is_silent
+    - tests/test_sessions_28_5.py::TestAuditTrail::test_a_refused_change_is_audited_as_a_failure
+    - tests/test_sessions_28_5.py::TestRecoveryAccount::test_its_sign_out_is_audited
+
+- id: r285-audit-log-tamperable
+  date: 2026-12-18
+  found_in: 28.5 sessions and accounts
+  finding: >-
+    Audit rows could be edited, deleted or reordered in the database without trace; they are
+    now sealed into a keyed HMAC chain whose verification reports edits, gaps, broken links,
+    reseals without the key and forged prune markers.
+  tests:
+    - tests/test_audit_chain_28_5.py::test_an_edited_row_is_found
+    - tests/test_audit_chain_28_5.py::test_an_edit_to_any_column_is_found
+    - tests/test_audit_chain_28_5.py::test_a_deleted_row_is_found
+    - tests/test_audit_chain_28_5.py::test_rows_put_in_another_order_are_found
+    - tests/test_audit_chain_28_5.py::test_a_reseal_without_the_key_is_found
+    - tests/test_audit_chain_prune_keys_28_5.py::test_a_forged_marker_is_found
+    - tests/test_audit_chain_prune_keys_28_5.py::test_an_unmarked_deletion_after_a_prune_is_still_a_gap
+    - tests/test_audit_chain_prune_keys_28_5.py::test_an_edited_row_under_a_retired_key_is_found
+
+# --- Secrets ----------------------------------------------------------------
+
+- id: r285-openbao-root-token
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    The server ran on the OpenBAO root token (written to /etc/sysmanage/openbao-token and to
+    sysmanage.yaml on source installs); it now gets a periodic orphan token holding only the
+    sysmanage-app policy, and a stored token with more power is replaced.
+  tests:
+    - tests/test_openbao_app_token_28_5.py::test_the_policy_names_no_root_power
+    - tests/test_openbao_app_token_28_5.py::test_a_new_token_holds_only_the_app_policy
+    - tests/test_openbao_app_token_28_5.py::test_a_stored_token_with_more_power_is_replaced
+    - tests/test_openbao_app_token_28_5.py::test_the_server_gets_the_least_privilege_token
+    - tests/test_unseal_keys_out_of_config.py::test_a_fresh_install_writes_no_key_to_the_config
+
+- id: r285-secrets-rows-hold-root-token
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    Every secrets row and the Graylog/Grafana settings held a copy of the server's OpenBAO
+    token (the root token on most installs) in the database; they now hold a per-row ref-
+    reference, and q157 converts existing rows.
+  tests:
+    - tests/services/test_vault_service.py::TestStoreSecretPathShaping::test_store_secret_returns_none_version_when_missing
+    - tests/test_secrets_at_rest_28_5.py::test_the_migration_converts_existing_rows
+
+- id: r285-ubuntu-pro-key-exposed
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    GET /ubuntu-pro returned the Ubuntu Pro master key to every signed-in user and stored it in
+    clear; it now answers has_master_key only and the key is encrypted at rest.
+  tests:
+    - tests/test_secrets_at_rest_28_5.py::test_the_ubuntu_pro_key_never_goes_back_to_the_client
+    - tests/test_secrets_at_rest_28_5.py::test_the_ubuntu_pro_key_is_stored_encrypted
+
+- id: r285-sent-credentials-in-clear-at-rest
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    The NVD API key and the federation bearer tokens the server sends were stored in clear;
+    their columns now encrypt at rest.
+  tests:
+    - tests/security_regression/test_backfill_r285.py::test_credentials_the_server_sends_are_encrypted_at_rest
+
+- id: r285-validation-error-echoes-input
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    A 422 echoed each invalid field's submitted value, so a refused password came back in the
+    response body; the input is no longer echoed.
+  tests:
+    - tests/test_log_secret_canary.py::test_a_refused_password_is_not_echoed
+
+- id: r285-db-errors-carry-bound-values
+  date: 2026-12-18
+  found_in: 28.5 secrets
+  finding: >-
+    Database errors and SQLAlchemy's logs carried statements' bound values (password hashes,
+    tokens, secrets); both engines now hide parameters.
+  tests:
+    - tests/security_regression/test_backfill_r285.py::test_database_errors_carry_no_bound_values
+    - tests/test_pool_sizing.py::test_tenant_engine_kwargs_use_the_tenant_keys
+
+- id: r285-stored-secrets-cross-tenant
+  date: 2026-12-18
+  found_in: 28.5 secrets (lab proof)
+  finding: >-
+    /api/v1/stored-secrets used the server-global session, so with multitenancy every tenant
+    listed and read every other tenant's stored secrets; the routes now use the tenant's
+    database and another tenant's secret is 404.
+  tests:
+    - tests/test_stored_secrets_tenant_routing_28_5.py::test_no_route_takes_the_server_global_session
+    - tests/test_stored_secrets_tenant_routing_28_5.py::test_list_shows_only_the_tenant_database
+    - tests/test_stored_secrets_tenant_routing_28_5.py::test_another_databases_secret_is_not_found
+    - tests/test_stored_secrets_tenant_routing_28_5.py::test_bulk_delete_touches_only_the_tenant_database
+
+# --- Four-eyes for fleet-wide power ----------------------------------------
+
+- id: r285-rate-hold-after-commit
+  date: 2026-12-18
+  found_in: 28.5 four-eyes for fleet-wide power (decision 24 audit)
+  finding: >-
+    Routes that committed a change before queueing kept that change when the fleet rate hold
+    stopped the request, so the held action partly took effect without approval; they now
+    hold before the first commit.
+  tests:
+    - tests/test_fleet_rate_hold_routes.py::test_a_held_command_route_has_written_nothing
+    - tests/test_fleet_rate_hold_fixes.py
+
+- id: r285-rate-hold-race
+  date: 2026-12-18
+  found_in: 28.5 four-eyes for fleet-wide power (decision 24 audit)
+  finding: >-
+    The fleet rate hold's check and ledger write were not atomic, so concurrent requests from
+    one person could all pass the threshold; they are now serialized per sender and a busy
+    lock means held, never let through.
+  tests:
+    - tests/services/test_fleet_rate_lock.py::test_only_the_allowed_number_go_ahead_at_once_on_sqlite
+    - tests/services/test_fleet_rate_lock.py::test_a_sender_whose_lock_is_busy_is_held_not_let_through
+    - tests/services/test_fleet_rate_lock.py::test_only_the_allowed_number_go_ahead_at_once_on_postgresql
+
+- id: r285-federation-unknown-count-not-held
+  date: 2026-12-18
+  found_in: 28.5 four-eyes for fleet-wide power (decision 9)
+  finding: >-
+    A federation command to every host at a site that had not reported its host count was
+    counted as 0 hosts and went out without approval; it is now held whenever four-eyes is on.
+  tests:
+    - tests/services/test_federation_unknown_count_hold.py::test_a_site_that_never_reported_has_no_count
+    - tests/services/test_federation_unknown_count_hold.py::test_every_host_at_a_never_synced_site_is_held
+
+# --- What a compromised agent can do to the server --------------------------
+
+- id: r285-agent-inbound-flood
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A host could flood the server with messages over its WebSocket or the HTTP poll
+    transport; each connection is now paced by message and byte token buckets and an
+    over-limit poll is answered 429 with nothing enqueued.
+  tests:
+    - tests/test_inbound_throttle.py::test_a_flood_of_small_messages_is_slowed_at_the_message_rate
+    - tests/test_inbound_throttle.py::test_large_frames_are_slowed_at_the_byte_rate
+    - tests/test_inbound_throttle.py::test_the_receive_loop_paces_each_frame
+    - tests/test_agent_poll.py::test_a_poll_over_the_hosts_inbound_limits_is_answered_429
+
+- id: r285-system-info-host-takeover
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A host proving its own token but reporting another host's name in SYSTEM_INFO was bound
+    to that host (got its token and id and received its commands); it is now refused and
+    audited.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_system_info_naming_another_host_does_not_take_it_over
+
+- id: r285-hostile-host-name-stored
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Host names and IP addresses reported by an agent were stored as given and later used in
+    other hosts' commands; only plain names and real addresses are kept now.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_clean_hostname_takes_plain_names_only
+    - tests/test_inbound_identity_28_5.py::test_clean_ip_takes_addresses_only
+    - tests/test_inbound_identity_28_5.py::test_system_info_with_a_hostile_host_name_is_refused
+    - tests/test_inbound_identity_28_5.py::test_system_info_stores_only_real_addresses
+
+- id: r285-hostname-changed-unchecked
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    hostname_changed was taken unchecked, so a host could rename itself to another host's name
+    or a hostile one; both are refused.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_hostname_changed_to_another_hosts_name_is_refused
+    - tests/test_inbound_identity_28_5.py::test_hostname_changed_to_a_hostile_name_is_refused
+
+- id: r285-message-names-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Queued and polled messages naming another host_id were processed for that host, and a
+    polled message could supply its own _connection_info; the connection's host is used and
+    the rest refused.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_queued_message_naming_another_host_is_refused
+    - tests/test_inbound_identity_28_5.py::test_host_less_message_takes_the_connection_not_the_body
+    - tests/test_inbound_identity_28_5.py::test_polled_message_cannot_supply_server_connection_info
+
+- id: r285-command-result-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A host could answer a command sent to another host (backup, clock, NTP, SMART, antivirus)
+    and so write that host's results, also after the outbound row was purged; results now
+    must come from the host the command was sent to, and an unreadable record fails closed.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_result_for_a_command_sent_to_another_host_is_refused
+    - tests/test_inbound_identity_28_5_followup.py::test_purged_command_answered_by_another_host_is_refused
+    - tests/test_inbound_identity_28_5_followup.py::test_a_purged_clock_resync_is_not_closed_by_another_host
+    - tests/test_inbound_identity_28_5_followup.py::test_an_unreadable_command_record_fails_closed
+
+- id: r285-proplus-result-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Pro+ correlated command results were accepted from any host (or a host-less connection);
+    they are now checked against the reporting host.
+  tests:
+    - tests/test_inbound_identity_28_5_followup.py::test_proplus_result_from_another_host_is_refused
+    - tests/test_inbound_identity_28_5_followup.py::test_proplus_result_from_a_hostless_connection_is_refused
+
+- id: r285-script-result-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Script results and config-profile results took the host from the message body, so a host
+    could write another host's execution results; the connection's host is used.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_script_result_for_another_hosts_execution_is_refused
+    - tests/test_inbound_identity_28_5_followup.py::test_script_result_never_takes_the_host_from_the_body
+    - tests/test_inbound_identity_28_5_followup.py::test_config_profile_result_never_takes_the_host_from_the_body
+
+- id: r285-reboot-status-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A reboot-required report landed on the host the body named; it now lands only on the
+    reporting host.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_reboot_status_never_lands_on_the_host_the_body_names
+
+- id: r285-installation-complete-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    installation_complete could close another host's installation request, and an unrouted
+    installation-status handler remained; the request must be the host's own and the handler
+    is gone.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_installation_complete_for_another_hosts_request_is_refused
+    - tests/test_inbound_identity_28_5_followup.py::test_unrouted_installation_status_handler_is_gone
+
+- id: r285-query-pack-result-for-another-host
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A query-pack failure could be reported for another host's run; it is ignored unless the
+    run is the reporter's.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_query_pack_failure_for_another_hosts_run_is_ignored
+
+- id: r285-package-collection-shared-catalog
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    The legacy package collection message from one host replaced the shared package catalog
+    other hosts use; it can no longer.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_package_collection_cannot_replace_other_hosts_catalog
+
+- id: r285-snapshot-name-into-storage-commands
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Snapshot names a host reported flowed into the storage host's commands; only valid
+    snapshot names are stored now.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_reported_snapshot_names_must_be_snapshot_names
+    - tests/test_inbound_identity_28_5.py::test_a_capture_reporting_a_hostile_snapshot_name_stores_none
+
+- id: r285-custom-metric-samples-unchecked
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    Custom-metric samples were stored with any status and value; only known statuses and
+    numbers are kept.
+  tests:
+    - tests/test_inbound_identity_28_5.py::test_custom_metric_samples_keep_only_known_statuses_and_numbers
+
+- id: r285-release-upgrade-result-another-job
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    A release-upgrade result could close another host's upgrade job; it now matches only the
+    host's own jobs.
+  tests:
+    - tests/test_inbound_identity_28_5_followup.py::test_release_upgrade_result_cannot_close_another_hosts_job
+
+- id: r285-inventory-messages-unbounded
+  date: 2026-12-17
+  found_in: 28.5 what a compromised agent can do to the server
+  finding: >-
+    The biggest inventory messages had no list, string or depth bounds, so a host could make
+    the server store and process any amount; they are cut to bounds before the handler.
+  tests:
+    - tests/test_inbound_identity_28_5_followup.py::test_an_oversized_inventory_is_cut_to_its_bounds
+    - tests/test_inbound_identity_28_5_followup.py::test_router_hands_the_handler_the_bounded_message
+
+- id: r285-child-delete-any-host-server
+  date: 2026-12-18
+  found_in: 28.5 what a compromised agent can do to the server (child-host review)
+  finding: >-
+    Any parent could have the server delete any host record in its tenant with an unsolicited
+    delete_child_host command_result; a bare delete result must now answer a delete command
+    on record for its own host.
+  tests:
+    - tests/test_inbound_identity_28_5_childhost.py::test_an_unrequested_delete_result_never_reaches_the_engine
+    - tests/test_inbound_identity_28_5_childhost.py::test_a_delete_result_for_another_hosts_command_is_refused
+
+- id: r285-child-link-claims-any-host-server
+  date: 2026-12-18
+  found_in: 28.5 what a compromised agent can do to the server (child-host review)
+  finding: >-
+    Approval-time linking made any host named by a parent's child its child: the parent
+    itself, another parent's child, or a host two parents named; only a free host named
+    unambiguously is linked now, and a refused match renames nothing.
+  tests:
+    - tests/test_inbound_identity_28_5_childhost.py::test_approval_never_makes_a_parent_its_own_child
+    - tests/test_inbound_identity_28_5_childhost.py::test_approval_never_moves_another_parents_child
+    - tests/test_inbound_identity_28_5_childhost.py::test_approval_links_nothing_when_two_parents_name_the_host
+    - tests/test_inbound_identity_28_5_childhost.py::test_a_refused_child_name_match_does_not_rename_the_child
+
+- id: r285-child-result-another-parent-server
+  date: 2026-12-18
+  found_in: 28.5 what a compromised agent can do to the server (child-host review)
+  finding: >-
+    Engine-path child results could act on another parent's child row; they are refused.
+  tests:
+    - tests/test_inbound_identity_28_5_childhost.py::test_an_engine_result_never_acts_on_another_parents_child
+
+- id: r285-child-and-discovery-messages-unbounded-server
+  date: 2026-12-18
+  found_in: 28.5 what a compromised agent can do to the server (child-host review)
+  finding: >-
+    Child-host and network discovery messages reached the engines unbounded, and discovery's
+    managed-host name lookup treated a reported % or _ as a LIKE wildcard; messages are cut
+    on every path and names are matched literally.
+  tests:
+    - tests/test_inbound_identity_28_5_childhost.py::test_child_host_messages_are_bounded_before_the_engine
+    - tests/test_inbound_identity_28_5_childhost.py::test_discovery_reports_are_bounded_above_the_engines_own_cut
+    - tests/test_inbound_identity_28_5_childhost.py::test_a_reported_name_is_never_a_like_wildcard

@@ -163,7 +163,9 @@ class TestExceptionLoggingHygiene:
                 },
             )
         assert "sekret" not in caplog.text
-        assert "[redacted]" in caplog.text
+        # The handler writes "[redacted]"; the server-wide log redaction
+        # (backend/utils/log_redaction.py) may already have written "[REDACTED]".
+        assert "[redacted]" in caplog.text.lower()
 
     def test_4xx_without_origin_logs_no_warning(self, caplog):
         caplog.set_level("DEBUG", logger="backend.startup.exceptions")

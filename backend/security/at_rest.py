@@ -19,13 +19,14 @@ equals the MFA key or the token-signing key.
 """
 
 import base64
+import json
 import logging
-from typing import Optional
+from typing import Any, Optional
 
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from sqlalchemy.types import String, Text, TypeDecorator
+from sqlalchemy.types import JSON, String, Text, TypeDecorator
 
 from backend.config import config
 
@@ -112,3 +113,54 @@ class EncryptedString(_Encrypted):  # pylint: disable=too-many-ancestors
 
 class EncryptedText(_Encrypted):  # pylint: disable=too-many-ancestors
     impl = Text
+
+
+# The one key of an encrypted JSON column's stored value.
+JSON_KEY = "enc1"
+
+
+def encrypt_json(value: Any, security: Optional[dict] = None) -> Any:
+    """``{"enc1": <encrypted JSON text>}`` for a JSON value (None stays None;
+    an already-encrypted value passes through)."""
+    if value is None or is_encrypted_json(value):
+        return value
+    return {JSON_KEY: encrypt(json.dumps(value, sort_keys=True), security)}
+
+
+def is_encrypted_json(value: Any) -> bool:
+    return (
+        isinstance(value, dict)
+        and set(value) == {JSON_KEY}
+        and is_encrypted(value[JSON_KEY])
+    )
+
+
+def decrypt_json(value: Any, security: Optional[dict] = None) -> Any:
+    """The clear JSON value of a stored one; an old clear value is returned
+    as it is, one that no longer decrypts reads as an empty mapping."""
+    if not is_encrypted_json(value):
+        return value
+    text = decrypt(value[JSON_KEY], security)
+    return json.loads(text) if text is not None else {}
+
+
+class EncryptedJSON(TypeDecorator):  # pylint: disable=too-many-ancestors
+    """A JSON column (a notification channel's configuration: webhook URLs
+    and headers that carry tokens) stored as one encrypted value.  Still a
+    JSON column in the database, so no schema change; never query inside it."""
+
+    impl = JSON
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return encrypt_json(value)
+
+    def process_result_value(self, value, dialect):
+        return decrypt_json(value)
+
+    def process_literal_param(self, value, dialect):
+        raise ValueError("an encrypted column takes bound values only")
+
+    @property
+    def python_type(self):
+        return dict

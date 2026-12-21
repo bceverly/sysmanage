@@ -73,10 +73,17 @@ def _fleet_rows(db, keys: Dict[str, List[str]]) -> List[Dict[str, Any]]:
     # Tap ports: the guest shares everything but the first octet. Few per
     # report (only fe:-prefixed MACs produce one), so one LIKE each is fine.
     for suffix in keys["mac_suffixes"]:
-        patterns = ["%" + s for s in (suffix, suffix.replace(":", "-"))]
+        tails = (suffix, suffix.replace(":", "-"))
         rows += (
             db.query(*columns)
-            .filter(or_(*[NetworkInterface.mac_address.ilike(p) for p in patterns]))
+            .filter(
+                or_(
+                    *[
+                        NetworkInterface.mac_address.iendswith(t, autoescape=True)
+                        for t in tails
+                    ]
+                )
+            )
             .all()
         )
     for chunk in _chunks(keys["ips"]):

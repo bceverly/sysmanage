@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "Turned off in this host's agent configuration file",
     "reasonRollingRelease": "A rolling release: there is no newer release to upgrade to",
     "reasonNoInPlaceUpgrade": "This release has no in-place upgrade to a newer one",
-    "reasonNeedsVolumeOwner": "Needs a volume owner's password (Apple Silicon), which the agent does not have",
+    "reasonNeedsVolumeOwner": "Needs a volume owner's password (Apple Silicon): set it with Set volume owner password",
     "reasonWindowsServer": "Windows Server has no feature updates; an in-place upgrade needs the installation media"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "the new build waits for the database migrations and is applied once they have run",
       "importFailed": "the new build did not load",
       "routesFailed": "the routes of the new build did not mount",
-      "seamFailed": "the new build lacks the multi-tenancy hooks"
+      "seamFailed": "the new build lacks the multi-tenancy hooks",
+      "downgrade": "the offered build is older than one this server already ran (downgrade refused)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "Security Warning",
     "selectRole": "Select Role",
     "signatureInformation": "Signature Information",
+    "engineVersion": "Engine Version",
+    "signatureAge": "Signature Age",
+    "signaturesStale": "The signatures are out of date: they were last updated more than {{days}} days ago, so this product may miss newer malware. Check that this host can download its signature updates.",
     "software": "Software",
     "status": "Status",
     "statusLastUpdated": "Status last updated",
@@ -3800,6 +3804,8 @@
     "addError": "Add Error",
     "addRepository": "Add Repository",
     "addSuccess": "Add Success",
+    "allowUnsigned": "Allow unsigned (internal repository)",
+    "allowUnsignedWarning": "pkg will install packages from this repository without checking any signature. Use this only for an internal repository you control.",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "Repository Identifier",
     "coprHelp": "Copr Help",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "Host Specific",
     "loadError": "Load Error",
     "name": "Name",
+    "noneOnOpenBsd": "OpenBSD has no third-party repositories: packages come only from the release's own set, and the mirror is set with installurl",
+    "notYetOnOs": "SysManage cannot manage third-party repositories on this operating system yet",
     "obsDistroVersion": "Distribution Version",
     "obsDistroVersionHelp": "e.g., openSUSE_Tumbleweed",
     "obsHelp": "Obs Help",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "e.g., devel:languages:python",
     "obsRepoName": "Repository Name",
     "obsRepoNameHelp": "e.g., python-devel",
+    "obsRepoUrl": "OBS Repository URL",
     "obsUrl": "Base URL",
     "obsUrlHelp": "Base URL for OBS repositories",
     "pkgRepoIdentifier": "Repository Name",
     "pkgRepoName": "Repository Name",
     "pkgRepoNameHelp": "e.g., my-custom-repo",
     "pkgRepoUrl": "Repository URL",
-    "pkgRepoUrlHelp": "e.g., http://example.com/packages",
+    "pkgRepoUrlHelp": "e.g., https://example.com/packages",
     "pkgsrcIdentifier": "Repository Name",
     "pkgsrcName": "Repository Name",
     "pkgsrcNameHelp": "e.g., wip or custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "Privileged Mode Required",
     "repoIdentifierRequired": "Repo Identifier Required",
     "requiresPrivileged": "The host must be running in privileged mode",
+    "signatureFingerprints": "Fingerprints directory (fingerprints)",
+    "signaturePathFingerprints": "Fingerprints directory on the host",
+    "signaturePathHelp": "A root-owned path under /etc, /usr/local/etc or /usr/share/keys, e.g. /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "Public key file on the host",
+    "signaturePubkey": "Public key (pubkey)",
+    "signatureRequired": "Enter the signature key path, or mark the repository as an unsigned internal repository.",
+    "signatureType": "Signature type",
     "source": "Source",
     "tapIdentifier": "Tap Identifier",
     "tapRepo": "Tap Repository",
@@ -3864,6 +3880,7 @@
     "title": "Title",
     "type": "Type",
     "typeLabel": "Type",
+    "unavailable": "Third-party repositories are not available on this host: {{reason}}",
     "unknown": "Unknown",
     "url": "Url",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "Choose Chocolatey or winget",
     "windowsUrl": "Repository URL",
     "windowsUrlHelp": "e.g., https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS Repository URL",
-    "noneOnOpenBsd": "OpenBSD has no third-party repositories: packages come only from the release's own set, and the mirror is set with installurl",
-    "notYetOnOs": "SysManage cannot manage third-party repositories on this operating system yet",
-    "unavailable": "Third-party repositories are not available on this host: {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "Manage Report Templates",
       "manage_dynamic_secrets": "Manage Dynamic Secrets",
       "manage_alerting": "Manage Alerting",
-      "manage_provisioning": "Manage Provisioning"
+      "manage_provisioning": "Manage Provisioning",
+      "manage_volume_owner_passwords": "Manage Volume Owner Passwords"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "Upgrade the agent: this agent version cannot upgrade this operating system",
-      "imageMode": "An image-mode host: update the OS image instead"
+      "imageMode": "An image-mode host: update the OS image instead",
+      "noHostCertificate": "The volume owner password is set, but this Mac has no client certificate from its agent to encrypt it to",
+      "hostCertificateExpired": "The volume owner password is set, but this Mac's client certificate has expired"
     },
     "status": {
       "pending": "Waiting for the agent",
@@ -7906,7 +7922,11 @@
       "succeeded": "Upgraded",
       "failed": "Failed",
       "rolledBack": "Rolled back"
-    }
+    },
+    "availableTargets": "Available once installed: {{targets}}",
+    "installTool": "Install {{package}}",
+    "toolInstallQueued": "Installing {{package}} on {{host}}. The upgrade is offered once the agent reports the tool; reload this page then.",
+    "installFailed": "The tool could not be installed"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "Reboot now anyway",
     "confirmTitle": "Reboot now?",
     "confirmText": "The reboot stops the running backup job ({{job}}). It runs again about 30 minutes after the host is back."
+  },
+  "volumeOwner": {
+    "title": "Volume owner password for {{host}}",
+    "why": "An Apple Silicon Mac installs macOS updates and upgrades only with the password of a volume owner: an account allowed to unlock its startup disk, usually the administrator account made when the Mac was set up.",
+    "how": "SysManage keeps the password in its vault (OpenBAO), never in its database. It is sent only inside the signed command that installs a macOS update, encrypted to this Mac's own key, and handed to the installer on its input. It is never written to the Mac's disk, logged, or shown again here.",
+    "keyExpired": "This Mac's client certificate has expired, so the password cannot be sent to it until the agent renews it.",
+    "noKey": "This Mac has no client certificate from its agent yet, so the password cannot be sent to it. Update the agent and let it request its certificate.",
+    "setBy": "Set by {{who}} on {{when}} for the account {{account}}.",
+    "unknownUser": "an unknown user",
+    "saveFailed": "The password could not be saved.",
+    "removeFailed": "The password could not be removed.",
+    "noRole": "Changing it needs the Manage Volume Owner Passwords role.",
+    "confirmRemove": "Remove the password from the vault? macOS updates and upgrades on this Mac will need it again.",
+    "username": "Account name of a volume owner",
+    "usernameHelp": "The short account name, for example the administrator account",
+    "password": "Password",
+    "remove": "Remove",
+    "removeConfirmed": "Remove the password",
+    "replace": "Replace",
+    "save": "Save",
+    "needed": "This Mac needs a volume owner's password to install macOS updates and upgrades from SysManage.",
+    "manage": "Volume owner password",
+    "setAction": "Set volume owner password"
   }
 }

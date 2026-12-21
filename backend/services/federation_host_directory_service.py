@@ -81,12 +81,16 @@ def _build_filter_clauses(
         uids = [_coerce_uuid(s) for s in site_ids]
         clauses.append(FederationHostDirectory.site_id.in_(uids))
     if fqdn_contains:
-        clauses.append(FederationHostDirectory.fqdn.ilike(f"%{fqdn_contains}%"))
+        clauses.append(
+            FederationHostDirectory.fqdn.icontains(fqdn_contains, autoescape=True)
+        )
     if ipv4_contains:
         # Substring on ipv4 is the existing Hosts-page UX (operator
         # types "10.0.0." to find the /24).  ``ilike`` is overkill on
         # an IPv4 string but stays portable across PG / SQLite.
-        clauses.append(FederationHostDirectory.ipv4.ilike(f"%{ipv4_contains}%"))
+        clauses.append(
+            FederationHostDirectory.ipv4.icontains(ipv4_contains, autoescape=True)
+        )
     if os_family:
         clauses.append(FederationHostDirectory.os_family == os_family)
     if platform:
@@ -166,12 +170,12 @@ def _append_free_text_clause(clauses: list, free_text: Optional[str]) -> None:
     UNION so paging/count still works.
     """
     if free_text:
-        pat = f"%{free_text}%"
+        # % and _ are characters here, not LIKE wildcards (28.5).
         clauses.append(
             or_(
-                FederationHostDirectory.fqdn.ilike(pat),
-                FederationHostDirectory.ipv4.ilike(pat),
-                FederationHostDirectory.public_ip.ilike(pat),
+                FederationHostDirectory.fqdn.icontains(free_text, autoescape=True),
+                FederationHostDirectory.ipv4.icontains(free_text, autoescape=True),
+                FederationHostDirectory.public_ip.icontains(free_text, autoescape=True),
             )
         )
 

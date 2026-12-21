@@ -301,6 +301,7 @@ Write-Host "Services:" -ForegroundColor White
 
 # Generate URLs
 $backendUrl = Get-ServiceUrl -ServiceType "api" -Port $backendPort
+# Plain websocket only when the backend itself is plain http (a local dev run); https gives TLS.
 # nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
 $wsUrl = ($backendUrl -replace "http://", "ws://" -replace "https://", "wss://") + "/api/agent/connect"
 Write-Host "  Backend API:      $backendUrl" -ForegroundColor Cyan

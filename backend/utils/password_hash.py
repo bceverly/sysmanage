@@ -125,13 +125,16 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
 
     # Step 1-8: Create digest B
     b_ctx = hashlib.sha512()
+    # codeql[py/weak-sensitive-data-hashing] SHA-512 crypt(3) step: the $6$ format child hosts' /etc/shadow needs (5000 rounds)
     b_ctx.update(password_bytes)
     b_ctx.update(salt_bytes)
+    # codeql[py/weak-sensitive-data-hashing] SHA-512 crypt(3) step (see above)
     b_ctx.update(password_bytes)
     digest_b = b_ctx.digest()
 
     # Step 9-12: Create digest A
     a_ctx = hashlib.sha512()
+    # codeql[py/weak-sensitive-data-hashing] SHA-512 crypt(3) step (see above)
     a_ctx.update(password_bytes)
     a_ctx.update(salt_bytes)
 
@@ -145,6 +148,7 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
         if i & 1:
             a_ctx.update(digest_b)
         else:
+            # codeql[py/weak-sensitive-data-hashing] SHA-512 crypt(3) step (see above)
             a_ctx.update(password_bytes)
         i >>= 1
 
@@ -153,6 +157,7 @@ def _sha512_crypt_impl(password: str, salt: str, rounds: int = 5000) -> str:  # 
     # Step 13-15: Create digest DP (password repeated)
     dp_ctx = hashlib.sha512()
     for _ in range(pwd_len):
+        # codeql[py/weak-sensitive-data-hashing] SHA-512 crypt(3) step (see above)
         dp_ctx.update(password_bytes)
     digest_dp = dp_ctx.digest()
 

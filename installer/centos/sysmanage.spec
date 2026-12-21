@@ -152,6 +152,7 @@ cp -r scripts %{buildroot}/opt/sysmanage/
 mkdir -p %{buildroot}/usr/bin
 ln -sf /opt/sysmanage/scripts/sysmanage-migrate %{buildroot}/usr/bin/sysmanage-migrate
 ln -sf /opt/sysmanage/scripts/sysmanage-provision-bootstrap %{buildroot}/usr/bin/sysmanage-provision-bootstrap
+ln -sf /opt/sysmanage/scripts/sysmanage-move-server-scope-secrets %{buildroot}/usr/bin/sysmanage-move-server-scope-secrets
 
 # Air-gap bundle dispatcher template -- buildAirGapBundle.sh (in scripts/)
 # resolves this relative to itself (../installer/airgap-bundle/install.sh),
@@ -688,6 +689,7 @@ fi
 /opt/sysmanage/
 /usr/bin/sysmanage-migrate
 /usr/bin/sysmanage-provision-bootstrap
+/usr/bin/sysmanage-move-server-scope-secrets
 /etc/sysmanage/
 %dir /var/lib/sysmanage
 %dir /var/log/sysmanage

@@ -57,6 +57,15 @@ SHARED = [
     "tests/test_cross_pkg_tool.py",
     "tests/test_pinned_cross_refresh.py",
     "tests/test_pinned_python_refresh.py",
+    # The hash-pinned runtime dependencies and the release's security gate
+    # (ROADMAP 28.6 / 28.28, 2026-12-20): one lock tool, one waiter.
+    "requirements-lock-tools.txt",
+    "scripts/requirements_lock.py",
+    "scripts/await_security_scans.sh",
+    # The release SBOM generator and its pinned tool (28.6).
+    "requirements-sbom.txt",
+    "scripts/make_sbom.py",
+    "tests/test_requirements_lock.py",
 ]
 IGNORED_SUFFIXES = (".pyc", ".pyo", ".swp", "~")
 

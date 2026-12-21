@@ -44,6 +44,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -203,6 +204,14 @@ APP_TOKEN_PERIOD = "768h"
 SUPPORT_LEASE_ROLE = "sysmanage-support-lease"
 TENANT_BACKUP_PREFIX = "sysmanage-backup-"
 TENANT_BACKUP_ROLE = "sysmanage-tenant-backup"
+# One fixed policy for every tenant's backup key token, written here as root.
+# It reaches ``sysmanage-backup-<name>`` where <name> is the token's entity
+# alias, which the server sets to the tenant id when it mints the token.  The
+# server used to write a policy per tenant itself: holding create/update on
+# sys/policies/acl/sysmanage-backup-* and a role that mints any of those, its
+# token could write a policy granting everything and mint a token with it
+# (root in all but name; found 2026-12-20).  Now it writes no policy at all.
+TENANT_BACKUP_POLICY = "sysmanage-tenant-backup"
 
 
 def app_policy(kv_mount: str = "secret", db_mount: str = "database") -> str:
@@ -219,7 +228,7 @@ path "sys/leases/renew"      {{ capabilities = ["update"] }}
 path "sys/leases/revoke"     {{ capabilities = ["update"] }}
 path "sys/leases/revoke-prefix/{db_mount}/creds/*" {{ capabilities = ["update", "sudo"] }}
 path "sys/mounts/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
-path "sys/policies/acl/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "sys/policies/acl/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["delete"] }}
 path "auth/token/create/{TENANT_BACKUP_ROLE}" {{ capabilities = ["create", "update"] }}
 path "auth/token/create/{SUPPORT_LEASE_ROLE}" {{ capabilities = ["create", "update"] }}
 path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
@@ -230,12 +239,135 @@ def _ok(status) -> bool:
     return status in (200, 204)
 
 
+def tenant_backup_policy(token_accessor: str) -> str:
+    """The HCL of every tenant backup key token: the mount named after the
+    token's own entity alias (the tenant id), and its own lifetime."""
+    mount = TENANT_BACKUP_PREFIX + (
+        "{{identity.entity.aliases." + token_accessor + ".name}}"
+    )
+    return "\n".join(
+        [
+            f'path "{mount}/data/*" '
+            '{ capabilities = ["create", "read", "update", "delete", "list"] }',
+            f'path "{mount}/metadata/*" {{ capabilities = ["read", "list", "delete"] }}',
+            'path "auth/token/renew-self" { capabilities = ["update"] }',
+            'path "auth/token/lookup-self" { capabilities = ["read"] }',
+        ]
+    )
+
+
+def legacy_tenant_policy(mount: str) -> str:
+    """The per-tenant policy the server wrote before 2026-12-20, exactly."""
+    return "\n".join(
+        [
+            f'path "{mount}/data/*" '
+            '{ capabilities = ["create", "read", "update", "delete", "list"] }',
+            f'path "{mount}/metadata/*" {{ capabilities = ["read", "list", "delete"] }}',
+            'path "auth/token/renew-self" { capabilities = ["update"] }',
+            'path "auth/token/lookup-self" { capabilities = ["read"] }',
+        ]
+    )
+
+
+def _is_uuid(text: str) -> bool:
+    parts = text.split("-")
+    return [len(part) for part in parts] == [8, 4, 4, 4, 12] and all(
+        char in "0123456789abcdef" for char in text.replace("-", "")
+    )
+
+
+def _token_accessor(addr: str, root: str):
+    """The accessor of OpenBAO's token auth mount (the policy names it)."""
+    status, body = _api(addr, "/v1/sys/auth", token=root)
+    mounts = (body or {}).get("data") or body or {}
+    if status != 200 or not isinstance(mounts.get("token/"), dict):
+        return None
+    return mounts["token/"].get("accessor")
+
+
+def _restore_legacy_tenant_policies(addr: str, root: str) -> None:
+    """Tokens minted before 2026-12-20 still hold their tenant's own policy.
+    While the server could write those, a stolen server token could have
+    rewritten one to grant everything; put each back to exactly what it
+    should say, and remove any that is not a tenant's."""
+    status, body = _api(addr, "/v1/sys/policies/acl?list=true", token=root)
+    names = (((body or {}).get("data") or {}).get("keys")) or []
+    for name in names if status == 200 else []:
+        if not name.startswith(TENANT_BACKUP_PREFIX):
+            continue
+        if _is_uuid(name[len(TENANT_BACKUP_PREFIX) :]):
+            method, payload = "PUT", {"policy": legacy_tenant_policy(name)}
+        else:
+            method, payload = "DELETE", None
+            print(f"WARNING: removed unexpected OpenBAO policy {name}", file=sys.stderr)
+        _api(addr, f"/v1/sys/policies/acl/{name}", method, payload, token=root)
+
+
+# The provisioner policy (scripts/provision_bootstrap.py) granted the same
+# policy writes before 2026-12-20; a server that is upgraded keeps it until
+# bootstrap runs again, so each start takes the writes away.
+PROVISIONER_POLICY = "sysmanage-provisioner"
+_POLICY_WRITE_LINE = re.compile(
+    r'^path "sys/policies/acl/' + re.escape(TENANT_BACKUP_PREFIX) + r'\*" \{[^}\n]*\}',
+    re.MULTILINE,
+)
+_DELETE_ONLY_LINE = (
+    f'path "sys/policies/acl/{TENANT_BACKUP_PREFIX}*" {{ capabilities = ["delete"] }}'
+)
+
+
+def _tighten_provisioner_policy(addr: str, root: str) -> None:
+    status, body = _api(addr, f"/v1/sys/policies/acl/{PROVISIONER_POLICY}", token=root)
+    text = (((body or {}).get("data") or {}).get("policy")) or ""
+    if status != 200 or not text:
+        return
+    tightened = _POLICY_WRITE_LINE.sub(_DELETE_ONLY_LINE, text)
+    if tightened != text:
+        _api(
+            addr,
+            f"/v1/sys/policies/acl/{PROVISIONER_POLICY}",
+            "PUT",
+            {"policy": tightened},
+            token=root,
+        )
+        print(f"Took policy writes away from the {PROVISIONER_POLICY} policy.")
+
+
+def _write_tenant_backup_policy(addr: str, root: str) -> bool:
+    accessor = _token_accessor(addr, root)
+    if not accessor:
+        print("WARNING: the token auth mount was not found", file=sys.stderr)
+        return False
+    status, _ = _api(
+        addr,
+        f"/v1/sys/policies/acl/{TENANT_BACKUP_POLICY}",
+        "PUT",
+        {"policy": tenant_backup_policy(accessor)},
+        token=root,
+    )
+    if not _ok(status):
+        print(
+            f"WARNING: writing the {TENANT_BACKUP_POLICY} policy failed: {status}",
+            file=sys.stderr,
+        )
+        return False
+    _tighten_provisioner_policy(addr, root)
+    _restore_legacy_tenant_policies(addr, root)
+    return True
+
+
 def _write_roles(addr: str, root: str) -> bool:
     """The token roles the app token mints through (it holds no sudo on
     auth/token/create, which would let it mint any non-root policy)."""
+    if not _write_tenant_backup_policy(addr, root):
+        return False
     roles = {
+        # A tenant's backup key token: the one fixed policy, tied to an
+        # entity alias named after the tenant (a UUID: four dashes).
         TENANT_BACKUP_ROLE: {
-            "allowed_policies_glob": [f"{TENANT_BACKUP_PREFIX}*"],
+            "allowed_policies": [TENANT_BACKUP_POLICY],
+            "allowed_policies_glob": [],
+            "allowed_entity_aliases": ["*-*-*-*-*"],
             "orphan": True,
             "renewable": True,
             "token_period": APP_TOKEN_PERIOD,
@@ -355,6 +487,9 @@ def _deliver_app_token(args, root) -> None:
                 "Check the messages above.",
                 file=sys.stderr,
             )
+    else:
+        # The escape hatch still gets the fixed tenant policy and roles.
+        _write_roles(args.addr, root)
     _write_app_token(args.app_token_file, args.app_token_owner, token or root)
 
 

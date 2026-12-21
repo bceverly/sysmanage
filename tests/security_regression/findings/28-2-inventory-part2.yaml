@@ -1,0 +1,19 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# 28.2 command inventory fixes (security/command-inventory.yaml), commands
+# generic_command through uninstall_packages and every message type, whose
+# tests live in the server.  The agent half is in sysmanage-agent's
+# tests/security_regression/findings/28-2-inventory-part2.yaml.
+
+- id: inv2-kill-process-name-required-server
+  date: 2026-12-17
+  found_in: "28.2 command inventory: kill_process"
+  finding: >-
+    A kill request could omit the process name, so the agent's PID-reuse guard did
+    not run and a recycled PID could be killed. The kill route now refuses a request
+    without the name (400) and queues nothing.
+  tests:
+    - tests/test_processes_kill_route.py::test_a_kill_without_the_process_name_is_refused
+    - tests/test_processes_kill_route.py::test_a_kill_with_no_body_is_refused

@@ -205,11 +205,17 @@ def test_an_unknown_token_is_refused(engine, tenant_a):
 
 
 def _key(engine, **fields):
+    # The database keeps the key's digest; the plaintext is the credential.
+    from backend.security import secret_digest  # noqa: PLC0415
+
+    raw = models.generate_registration_key()
     with _session(engine) as session:
-        key = models.RegistrationKey(name="golden image", **fields)
+        key = models.RegistrationKey(
+            name="golden image", key=secret_digest.digest(raw), **fields
+        )
         session.add(key)
         session.commit()
-        return key.key, key.id
+        return raw, key.id
 
 
 def test_a_single_use_key_enrolls_one_host(engine):

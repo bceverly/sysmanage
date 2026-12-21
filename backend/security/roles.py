@@ -101,6 +101,9 @@ class SecurityRoles(str, Enum):
     ADD_PACKAGE = "Add Package"
     APPLY_HOST_OS_UPGRADE = "Apply Host OS Upgrade"
     APPLY_SOFTWARE_UPDATE = "Apply Software Update"
+    # - A Mac's volume owner password (2026-12-20, q164volowner): Apple
+    #   Silicon installs macOS updates only with it; kept in OpenBAO.
+    MANAGE_VOLUME_OWNER_PASSWORDS = "Manage Volume Owner Passwords"
     REMOVE_PACKAGE = "Remove Package"
     # - Third-Party Repository Operations (alphabetical)
     ADD_THIRD_PARTY_REPOSITORY = "Add Third-Party Repository"

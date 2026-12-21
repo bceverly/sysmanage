@@ -61,6 +61,8 @@ export const useSwapReason = (): ((reason?: string) => string) => {
         return t('migrationCompat.swapReason.routesFailed', 'the routes of the new build did not mount');
       case 'seam_failed':
         return t('migrationCompat.swapReason.seamFailed', 'the new build lacks the multi-tenancy hooks');
+      case 'downgrade':
+        return t('migrationCompat.swapReason.downgrade', 'the offered build is older than one this server already ran (downgrade refused)');
       default:
         return reason ?? '';
     }

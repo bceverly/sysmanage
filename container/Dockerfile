@@ -43,13 +43,22 @@ RUN npm run build
 # ------------------------------------------------------ Python environment
 FROM ${PYTHON_IMAGE} AS python-build
 WORKDIR /opt/sysmanage
-COPY requirements-prod.txt ./
+COPY requirements-lock.txt ./
+COPY scripts/requirements_lock.py /usr/local/lib/sysmanage-build/requirements_lock.py
 # Wheels only: a dependency that would have to be compiled here is one that
 # has no wheel for some platform, and the build says so instead of quietly
-# building it for one architecture.
+# building it for one architecture.  Hash-pinned (ROADMAP 28.28): pip takes
+# requirements-lock.txt's exact versions with --require-hashes, then every
+# downloaded file is held to BOTH its SHA-256 and its SHA-512 (pip accepts a
+# file matching either) before the offline install.
 RUN python -m venv .venv \
+    && .venv/bin/pip download --no-cache-dir --disable-pip-version-check \
+        --only-binary=:all: --require-hashes -d /tmp/wheels -r requirements-lock.txt \
+    && python -I /usr/local/lib/sysmanage-build/requirements_lock.py verify \
+        /tmp/wheels requirements-lock.txt \
     && .venv/bin/pip install --no-cache-dir --disable-pip-version-check \
-        --only-binary=:all: -r requirements-prod.txt
+        --require-hashes --no-index --find-links /tmp/wheels -r requirements-lock.txt \
+    && rm -rf /tmp/wheels
 
 # --------------------------------------------------------------- the server
 FROM ${PYTHON_IMAGE} AS server

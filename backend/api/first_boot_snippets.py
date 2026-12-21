@@ -40,6 +40,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
 from backend.persistence.tenant_context import get_active_tenant
+from backend.security import secret_digest
 from backend.security.roles import SecurityRoles
 from backend.services import enrollment_service
 from backend.services import first_boot_recipes as recipes_mod
@@ -205,7 +206,9 @@ def _check_pasted_token(token: str) -> Optional[str]:
 
 
 def _check_registration_key(db: Session, key: str) -> None:
-    row = db.query(models.RegistrationKey).filter(models.RegistrationKey.key == key)
+    row = db.query(models.RegistrationKey).filter(
+        models.RegistrationKey.key.in_(secret_digest.lookup_forms(key))
+    )
     found = row.first()
     if found is None or not found.is_usable():
         raise _bad_request(_("Invalid or expired registration key"))

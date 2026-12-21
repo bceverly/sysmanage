@@ -30,6 +30,7 @@ from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
+from backend.utils.bounded_http import BoundedClient, ResponseTooLarge
 from backend.utils.output_safety import check_http_url, excerpt
 
 router = APIRouter()
@@ -473,7 +474,7 @@ def _probe_graylog(session, settings, graylog_url, graylog_host):
     api_token = _retrieve_graylog_api_token(session, settings)
 
     # Try to get Graylog health endpoint
-    with httpx.Client(timeout=10.0) as client:
+    with BoundedClient(timeout=10.0) as client:
         # First try the unauthenticated load balancer status endpoint
         logger.info(
             "Checking Graylog health at URL: %s/api/system/lbstatus",
@@ -539,6 +540,9 @@ def _probe_graylog_safely(session, settings, graylog_url):
             healthy=False,
             error=_("Connection failed - Graylog server may be down or unreachable"),
         )
+    except ResponseTooLarge as e:
+        logger.warning("Graylog health check: %s", e)
+        return GraylogHealthStatus(healthy=False, error=str(e))
     except Exception as e:  # pylint: disable=broad-except
         logger.exception("Error checking Graylog health: %s", e)
         return GraylogHealthStatus(

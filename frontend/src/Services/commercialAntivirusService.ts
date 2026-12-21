@@ -25,6 +25,12 @@ export interface CommercialAntivirusStatus {
   position?: number;
   on_demand_scan?: boolean | null;
   mode?: 'normal' | 'passive' | 'edr_block' | 'reduced_functionality' | null;
+  // Signature age (2026-12-20); absent from an older server.  The server
+  // decides staleness (more than signature_max_age_days old).
+  engine_version?: string | null;
+  signature_age_days?: number | null;
+  signature_stale?: boolean;
+  signature_max_age_days?: number;
   created_at: string;
   last_updated: string;
 }

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from backend.persistence import db, models
 from backend.services import backup_gone as _backup_gone
+from backend.services import volume_owner_credentials as _volume_owner
 from backend.services.audit_service import AuditService, EntityType
 
 
@@ -20,8 +21,12 @@ def remove_host(session: Session, host: models.Host, userid: str, user_id) -> No
     # Read before deleting (ObjectDeletedError).
     fqdn = host.fqdn
     _backup_gone.retain_host(session, host_id, userid)
+    # Its volume owner password goes with it (OpenBAO entry deleted once the
+    # row's removal is committed).
+    volume_owner_path = _volume_owner.clear(session, host.id)
     session.query(models.Host).filter(models.Host.id == host.id).delete()
     session.commit()
+    _volume_owner.delete_entry(volume_owner_path)
 
     # Phase 13.1: drop the host->tenant index binding so no stale row lingers
     # (background dispatch would otherwise keep routing a now-deleted host).

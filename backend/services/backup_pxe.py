@@ -395,7 +395,10 @@ def _new_host(db: Session, rec) -> Optional[models.Host]:
         return host if spent and recovery.reported_since(host, rec.updated_at) else None
     return (
         db.query(models.Host)
-        .filter((models.Host.fqdn == rec.name) | models.Host.fqdn.like(f"{rec.name}.%"))
+        .filter(
+            (models.Host.fqdn == rec.name)
+            | models.Host.fqdn.startswith(f"{rec.name}.", autoescape=True)
+        )
         .filter(models.Host.approval_status == "approved")
         .first()
     )

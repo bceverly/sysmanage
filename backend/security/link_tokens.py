@@ -70,6 +70,7 @@ def digest(token: str, secret: Optional[str] = None) -> str:
 
 def legacy_digest(token: str) -> str:
     """The plain SHA-256 that 3.16.1.14 stored (see LEGACY_ACCEPTED_UNTIL)."""
+    # codeql[py/weak-sensitive-data-hashing] the 3.16.1.14 digest of a random link token, read only until LEGACY_ACCEPTED_UNTIL; new ones use keyed PBKDF2
     return hashlib.sha256(str(token or "").encode("utf-8")).hexdigest()
 
 

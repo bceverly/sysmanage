@@ -223,6 +223,23 @@ class WebSocketSecurityManager:
             )
         return ""
 
+    @staticmethod
+    def _shape_error(message: Any) -> str:
+        """Why a decoded frame is not a message at all, or "" when its shape
+        is right.  An agent can send any JSON value: a list, a number, a
+        message_type or message_id that is not text (found by the fuzz suite,
+        ROADMAP 28.7: each crashed the check into the generic error handler,
+        which confirmed nothing, so the agent sent it again)."""
+        if not isinstance(message, dict):
+            return "A message must be a JSON object"
+        if not isinstance(message.get("message_type", ""), str):
+            return "The message_type of a message must be text"
+        if not isinstance(message.get("message_id", ""), str):
+            return "The message_id of a message must be text"
+        if not isinstance(message.get("data", {}), (dict, type(None))):
+            return "The data of a message must be a JSON object"
+        return ""
+
     def validate_message_integrity(
         self, message: Dict[str, Any], connection_id: str
     ) -> Tuple[bool, str]:
@@ -236,6 +253,14 @@ class WebSocketSecurityManager:
         Returns:
             Tuple of (is_valid, error_reason) - error_reason is empty string if valid
         """
+        shape_error = self._shape_error(message)
+        if shape_error:
+            logger.warning(
+                LOG_MSG_FROM_CONNECTION,
+                sanitize_log(shape_error),
+                sanitize_log(connection_id),
+            )
+            return False, shape_error
         # Check required fields - script_execution_result messages have different format
         message_type = message.get("message_type", "")
         if message_type == "script_execution_result":

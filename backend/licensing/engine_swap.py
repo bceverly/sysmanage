@@ -83,6 +83,9 @@ REASON_MIGRATION_PENDING = "migration_pending"
 REASON_IMPORT_FAILED = "import_failed"
 REASON_ROUTES_FAILED = "routes_failed"
 REASON_SEAM_FAILED = "seam_failed"
+# A validly signed build OLDER than one this server already ran
+# (engine_floor): refused by the live swap and by the download.
+REASON_DOWNGRADE = "downgrade"
 # Only a restart (which loads in place when no copy can be made) helps here.
 _RESTART_HELPS = (REASON_COPY_FAILED,)
 
@@ -289,6 +292,7 @@ async def swap_engine(code: str, entry, digest: str, stamp: str = "") -> bool:
             _refused(code, entry, (digest, stamp or digest), exc)
             return False
         _retire(code, old, entry, rss_kb)
+        loader.note_engine_loaded(code, path)
         _record(code, entry.version, _version_of(new, path), STATE_SWAPPED)
         logger.info(
             "Pro+ engine %s swapped live: %s -> %s (worker pid %d; the old "
@@ -319,7 +323,12 @@ def _prepare(loader, code: str, entry) -> Tuple[Any, str, int]:
         raise SwapAborted(
             REASON_COPY_FAILED, f"could not copy the new build: {exc}"
         ) from exc
-    if not loader.verify_engine_file(code, copy_so):
+    refusal = loader.engine_refusal(code, copy_so)
+    if refusal == REASON_DOWNGRADE:
+        raise SwapAborted(
+            REASON_DOWNGRADE, "the new build is older than the one running"
+        )
+    if refusal:
         raise SwapAborted(
             REASON_SIGNATURE, "the new build failed signature verification"
         )
@@ -460,6 +469,11 @@ def _record(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         at=datetime.now(timezone.utc).isoformat(),
         pid=os.getpid(),
     )
+
+
+def record_refusal(code: str, current, offered, detail: str) -> None:
+    """A downgrade refused outside a swap (the download), for the banner."""
+    _record(code, current, offered, STATE_REFUSED, REASON_DOWNGRADE, detail)
 
 
 def reset() -> None:

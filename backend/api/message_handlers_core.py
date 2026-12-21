@@ -22,6 +22,7 @@ from backend.security import (
     agent_identity,
     agent_mtls,
     command_keys,
+    host_credential,
     pending_cap,
     session_binding,
 )
@@ -59,7 +60,11 @@ async def validate_host_authentication(
 
     # Try host_token first (preferred method)
     if host_token:
-        host = db.query(Host).filter(Host.host_token == host_token).first()
+        host = (
+            db.query(Host)
+            .filter(Host.host_token.in_(host_credential.lookup_forms(host_token)))
+            .first()
+        )
         if host:
             return True, host
 
@@ -72,7 +77,7 @@ async def validate_host_authentication(
             entity_name="unknown",
             description=_("Agent authentication failed: invalid host token"),
             result=Result.FAILURE,
-            details={"host_token_prefix": host_token[:16] + "..."},
+            details={"host_token_sha256": host_credential.fingerprint(host_token)},
             error_message="Host with token is not registered",
         )
 
@@ -80,7 +85,7 @@ async def validate_host_authentication(
             "message_type": "error",
             "error_type": "host_not_registered",
             "message": _("Host with token is not registered. Please re-register."),
-            "data": {"host_token": host_token[:16] + "..."},
+            "data": {"host_token_sha256": host_credential.fingerprint(host_token)},
         }
         await connection.send_message(error_message)
         return False, None
@@ -460,20 +465,21 @@ def _auto_approve_via_child_token(db, host, hostname, auto_approve_token):
     matching_child = (
         db.query(HostChild)
         .filter(
-            HostChild.auto_approve_token == auto_approve_token,
+            HostChild.auto_approve_token.in_(
+                host_credential.lookup_forms(auto_approve_token)
+            ),
             HostChild.status.in_(["creating", "running", "pending"]),
         )
         .first()
     )
 
     if not matching_child:
-        # False positive: intentionally truncating token to first 8 chars for debugging
+        # A one-way label of the token, never any of its characters (28.5).
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
         logger.warning(
-            "Auto-approve token provided but no matching child host found: %s",
-            sanitize_log(
-                auto_approve_token[:8] + "..." if auto_approve_token else "None"
-            ),
+            "Auto-approve token provided but no matching child host found "
+            "(sha256 %s)",
+            host_credential.fingerprint(auto_approve_token),
         )
         return
 
@@ -510,6 +516,9 @@ def _auto_approve_via_child_token(db, host, hostname, auto_approve_token):
 
     # Link the child host to the approved host
     matching_child.child_host_id = host.id
+    # The token SysManage handed out when it created the child is the proof
+    # (28.5): a parent may release this host when it stops listing the VM.
+    matching_child.link_proof = "token"
     matching_child.installed_at = datetime.now(timezone.utc).replace(tzinfo=None)
     if matching_child.status == "creating":
         matching_child.status = "running"
@@ -709,7 +718,9 @@ def _process_approved_system_info(
         "message_type": "registration_success",
         "approved": True,
         "hostname": hostname,
-        "host_token": host.host_token,  # Send secure token instead of integer ID
+        # Only a token minted in this exchange (a host that had none); an
+        # agent keeps the one it holds when this carries none (28.5).
+        "host_token": host_credential.deliverable(host),
         "host_id": str(host.id),  # Send as UUID string
         # Phase 22.2: spread the first reports when the server is busy.
         "initial_report_window_seconds": report_window.suggest(db),
@@ -719,6 +730,9 @@ def _process_approved_system_info(
         # signature covers.  An agent that holds command keys accepts a
         # CHANGED identity only from a signed registration_success whose
         # signed data names it (ROADMAP 28.2).
-        "data": {"host_id": str(host.id), "host_token": host.host_token},
+        "data": {
+            "host_id": str(host.id),
+            "host_token": host_credential.deliverable(host),
+        },
     }
     return command_keys.sign_envelope(reply, host.id)

@@ -9,13 +9,18 @@ Downloads and caches the ECDSA P-521 public key from the license server.
 Falls back to a cached copy if the server is unavailable.
 """
 
+import hashlib
 import os
 from pathlib import Path
 from typing import Optional
 
 import aiohttp
 from cryptography.exceptions import UnsupportedAlgorithm
-from cryptography.hazmat.primitives.serialization import load_pem_public_key
+from cryptography.hazmat.primitives.serialization import (
+    Encoding,
+    PublicFormat,
+    load_pem_public_key,
+)
 
 from backend.config.config import get_config
 from backend.utils.verbosity_logger import get_logger
@@ -33,6 +38,47 @@ CACHE_FILE = CACHE_DIR / "public_key.pem"
 
 # In-memory cache using a dict to avoid global statement
 _cache: dict = {"public_key": None}
+
+# The license-signing public keys this build trusts: SHA-256 of each key's DER
+# SubjectPublicKeyInfo (``openssl pkey -pubin -outform DER | sha256sum``).
+#
+# WHY (ROADMAP 28.14, 2026-12-20): the key used to be trusted on first use --
+# whatever ``<phone_home_url>/v1/public-key`` answered was cached, and a
+# license that failed to verify made the server fetch (and cache) a fresh one.
+# Whoever answered that URL once (a compromised license server, a man in the
+# middle with a mis-issued certificate, a wrong phone_home_url) chose the key
+# every later license was checked against, and could issue any tier.  A
+# fetched key is now kept only when it is pinned here; a rotation ships as a
+# server release with both keys listed for the overlap, as the engine
+# signing keys do (module_signature._TRUSTED_KEYS).
+#
+# A key file an operator configured themselves (``license.public_key_path``,
+# e.g. the load-test stack's self-signed test license) is their choice and
+# is read as is; it is never fetched over.
+_PINNED_KEYS = {
+    # ES512 / P-521 license signing key, version 1 (license.sysmanage.org).
+    "c5d939ec452981afbb01c47ac4acee33c36aaa2f6bd055277e24bca1f9c93015",
+}
+
+
+def key_fingerprint(key_pem: str) -> Optional[str]:
+    """SHA-256 of the key's DER SubjectPublicKeyInfo, or None if not a key."""
+    try:
+        key = load_pem_public_key(key_pem.encode("utf-8"))
+    except (ValueError, TypeError, UnsupportedAlgorithm):
+        return None
+    der = key.public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    return hashlib.sha256(der).hexdigest()
+
+
+def is_pinned(key_pem: str) -> bool:
+    """Whether ``key_pem`` is one of the license-signing keys this build trusts."""
+    return key_fingerprint(key_pem) in _PINNED_KEYS
+
+
+def _operator_key_file() -> bool:
+    """True when ``license.public_key_path`` names the key file explicitly."""
+    return bool((get_config().get("license") or {}).get("public_key_path"))
 
 
 def _cache_file() -> Path:
@@ -75,6 +121,14 @@ def _load_cached_key() -> Optional[str]:
             logger.warning(
                 "Cached public key %s is not a valid PEM key; fetching a fresh one",
                 cache_file,
+            )
+            return None
+        if not _operator_key_file() and not is_pinned(key_pem):
+            logger.error(
+                "Cached license public key %s (fingerprint %s) is not a key this "
+                "build trusts; ignoring it and fetching the pinned one",
+                cache_file,
+                key_fingerprint(key_pem),
             )
             return None
         _cache["public_key"] = key_pem
@@ -130,6 +184,15 @@ async def fetch_public_key() -> Optional[str]:
             if response.status == 200:
                 data = await response.json()
                 public_key = data.get("public_key")
+                if public_key and not is_pinned(public_key):
+                    # Never cached: see _PINNED_KEYS.
+                    logger.error(
+                        "License server %s offered a public key this build does "
+                        "not trust (fingerprint %s); refusing it",
+                        server_url,
+                        key_fingerprint(public_key),
+                    )
+                    return None
                 if public_key:
                     _save_cached_key(public_key)
                     logger.info("Successfully fetched public key from license server")

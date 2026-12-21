@@ -128,7 +128,7 @@ def reported_running(host) -> Optional[str]:
     if isinstance(details, str):
         try:
             details = json.loads(details)
-        except ValueError:
+        except (ValueError, RecursionError):
             return None
     value = details.get("kernel_release") if isinstance(details, dict) else None
     return str(value) if value else None

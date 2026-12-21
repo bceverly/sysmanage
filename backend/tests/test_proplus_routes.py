@@ -525,6 +525,7 @@ class TestFederationControllerStubRoutes:
     STUB_ENDPOINTS = [
         ("GET", "/api/v1/federation/sites"),
         ("POST", "/api/v1/federation/sites"),
+        ("POST", "/api/v1/federation/sites/enrollment/complete"),
         ("POST", "/api/v1/federation/sites/enrollment/tok-abc/complete"),
         ("GET", "/api/v1/federation/sites/site-1"),
         ("PATCH", "/api/v1/federation/sites/site-1"),

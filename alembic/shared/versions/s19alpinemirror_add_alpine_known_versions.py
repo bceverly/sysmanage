@@ -53,6 +53,7 @@ def upgrade() -> None:
     for row in _rows():
         found = list(
             bind.execute(
+                # _TABLE is this migration's own constant; every value is a bound parameter.
                 # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
                 text(
                     f"SELECT id FROM {_TABLE} WHERE platform = :platform AND version_key = :version_key"
@@ -63,6 +64,7 @@ def upgrade() -> None:
         if found:
             continue
         bind.execute(
+            # _TABLE is this migration's own constant; every value is a bound parameter.
             # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
             text(
                 f"INSERT INTO {_TABLE} (id, platform, version_key, label, os_family, match_regex, "
@@ -79,6 +81,7 @@ def downgrade() -> None:
         return
     for release in _RELEASES:
         bind.execute(
+            # _TABLE is this migration's own constant; every value is a bound parameter.
             # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
             text(
                 f"DELETE FROM {_TABLE} WHERE platform = 'apk' AND version_key = :version_key"

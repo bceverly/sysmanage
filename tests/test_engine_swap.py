@@ -51,6 +51,14 @@ class _Loader:
     def verify_engine_file(self, _code, _path):
         return self.verified
 
+    def engine_refusal(self, _code, _path):
+        if self.verified is True:
+            return None
+        return self.verified or engine_swap.REASON_SIGNATURE
+
+    def note_engine_loaded(self, code, path):
+        self.noted = (code, path)
+
     def _exec_engine(self, _code, _path):
         return _module("2.0")
 
@@ -246,6 +254,15 @@ class TestPrepare:
         with pytest.raises(SwapAborted) as exc:
             self._prepare(loader)
         assert exc.value.reason == "signature"
+
+    def test_an_older_build_is_a_downgrade_not_a_bad_signature(self):
+        """A validly signed but older build installed on disk is refused with
+        its own reason, so the banner says what happened (engine_floor)."""
+        loader = _Loader(_module("1.0"))
+        loader.verified = engine_swap.REASON_DOWNGRADE
+        with pytest.raises(SwapAborted) as exc:
+            self._prepare(loader)
+        assert exc.value.reason == "downgrade"
 
     def test_import_failure(self):
         loader = _Loader(_module("1.0"))

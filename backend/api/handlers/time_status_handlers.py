@@ -63,7 +63,7 @@ def configured_servers(host) -> Optional[List[str]]:
     """The stored list, or None when the host has not reported one."""
     try:
         value = json.loads(host.time_configured_servers or "null")
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
     return value if isinstance(value, list) else None
 
@@ -72,7 +72,10 @@ def apply_claim(host, payload: Dict[str, Any]) -> None:
     """Store a time-service claim on ``host`` -- from a status update, or the
     status a clock resync reports afterwards (S5)."""
     service = payload.get("service")
-    host.time_service = service if service in _SERVICES else None
+    # A list or object is unhashable: ``in`` a set raised (fuzz, ROADMAP 28.7).
+    host.time_service = (
+        service if isinstance(service, str) and service in _SERVICES else None
+    )
     host.time_service_running = _bool(payload.get("running"))
     host.time_synchronized = _bool(payload.get("synchronized"))
     host.time_source = _text(payload.get("source"), 255)

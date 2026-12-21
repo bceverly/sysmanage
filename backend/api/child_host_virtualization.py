@@ -39,6 +39,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import db, models
 from backend.persistence.models import ChildHostDistribution
 from backend.persistence.partitions import request_sessionmaker
+from backend.security import secret_digest
 from backend.security.roles import SecurityRoles
 from backend.services import fleet_rate_hold
 from backend.services import os_family as os_family_service
@@ -649,7 +650,10 @@ def create_child_host_request(
             distribution_version=(
                 distribution.distribution_version if distribution else None
             ),
-            auto_approve_token=auto_approve_token,
+            # The child presents the plaintext; the row keeps its digest (28.5).
+            auto_approve_token=(
+                secret_digest.digest(auto_approve_token) if auto_approve_token else None
+            ),
             configured_cpus=sizing["cpus"],
             configured_memory_mb=sizing["memory_mb"],
             configured_disk_gb=sizing["disk_gb"],

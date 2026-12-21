@@ -516,6 +516,13 @@ jobs:
     - name: Server requirements install from wheels
       run: python scripts/check_server_wheels.py
 
+    # requirements-lock.txt (hash-pinned runtime dependencies, ROADMAP 28.28)
+    # must be generated from the current requirements-prod.txt.
+    - name: Requirements lock matches the source list
+      run: |
+        python scripts/update-requirements-prod.py > /dev/null
+        python scripts/requirements_lock.py check
+
     - name: Run Black formatter check
       run: |
         python -m black --check --diff backend/ tests/

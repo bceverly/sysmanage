@@ -25,6 +25,8 @@ import {
 } from '@mui/material';
 
 import AbilityTooltip from './AbilityTooltip';
+import VolumeOwnerRowAction from './VolumeOwnerRowAction';
+import WindowsInsiderBadge from './WindowsInsiderBadge';
 import { ReleaseUpgradeHost, updatesService } from '../Services/updates';
 import { apiErrorText } from '../utils/apiErrorText';
 import {
@@ -35,16 +37,50 @@ import {
 
 /** The methods whose agent or update scan names every newer release it
  *  sees: Ubuntu's release-upgrade announcement, openbsd.org (agent
- *  3.16.1.22 and later) and macOS's software update list.  Elsewhere (leapp,
- *  Windows feature updates) the tool finds its own target and an empty list
- *  says nothing. */
-const REPORTS_NEWER = new Set(['do-release-upgrade', 'openbsd-sysupgrade', 'macos-startosinstall']);
+ *  3.16.1.22 and later), macOS's software update list and the Windows
+ *  feature updates Windows Update lists.  Elsewhere (leapp) the tool finds
+ *  its own target and an empty list says nothing.  The server decides
+ *  (``nothing_offered``, release_upgrade_methods.OFFER_LISTED); this is the
+ *  same rule for a server that does not send it. */
+const REPORTS_NEWER = new Set([
+    'do-release-upgrade', 'openbsd-sysupgrade', 'macos-startosinstall', 'windows-feature-update',
+]);
 
 /** Nothing newer is offered to the host, so it is not shown as an upgrade to
  *  start (production, 2026-12-20: every current Ubuntu host had an active
- *  Upgrade button). */
+ *  Upgrade button, and x13s, a Windows Insider offered no feature update,
+ *  one that started an untargeted feature update). */
 const nothingOffered = (row: ReleaseUpgradeHost): boolean =>
-    row.eligible && REPORTS_NEWER.has(row.method ?? '') && row.targets.length === 0;
+    row.nothing_offered ?? (row.eligible && REPORTS_NEWER.has(row.method ?? '') && row.targets.length === 0);
+
+const UpToDate: React.FC<{ row: ReleaseUpgradeHost }> = ({ row }) => {
+    const { t } = useTranslation();
+    return (
+        <span>
+            {t('releaseUpgrade.noneOffered', 'Up to date: no newer release is offered to this host')}
+            {row.windows_insider && <WindowsInsiderBadge insider={row.windows_insider} sx={{ ml: 1 }} />}
+        </span>
+    );
+};
+
+/** Why the host cannot upgrade and, when its tool is all it lacks, the
+ *  releases it would reach once the tool is installed. */
+const BlockedCell: React.FC<{ row: ReleaseUpgradeHost; reason: string | null }> = ({ row, reason }) => {
+    const { t } = useTranslation();
+    if (!row.install_package || row.targets.length === 0) {
+        return <span>{reason}</span>;
+    }
+    return (
+        <div>
+            <div>{reason}</div>
+            <Typography variant="caption">
+                {t('releaseUpgrade.availableTargets', 'Available once installed: {{targets}}', {
+                    targets: row.targets.join(', '),
+                })}
+            </Typography>
+        </div>
+    );
+};
 
 interface TargetFieldProps {
     row: ReleaseUpgradeHost;
@@ -80,7 +116,7 @@ const TargetField: React.FC<TargetFieldProps> = ({ row, value, onChange }) => {
         );
     }
     if (nothingOffered(row)) {
-        return <span>{t('releaseUpgrade.noneOffered', 'Up to date: no newer release is offered to this host')}</span>;
+        return <UpToDate row={row} />;
     }
     return <span>{t('releaseUpgrade.latest', 'The newest release the host is offered')}</span>;
 };
@@ -110,9 +146,11 @@ interface HostRowProps {
     row: ReleaseUpgradeHost;
     busy: boolean;
     onStart: (row: ReleaseUpgradeHost, target: string) => void;
+    onInstallTool: (row: ReleaseUpgradeHost) => void;
+    onReload?: () => void;
 }
 
-const HostRow: React.FC<HostRowProps> = ({ row, busy, onStart }) => {
+const HostRow: React.FC<HostRowProps> = ({ row, busy, onStart, onInstallTool, onReload }) => {
     const { t } = useTranslation();
     const [target, setTarget] = useState('');
     const reason = releaseUpgradeReason(t, row);
@@ -129,21 +167,37 @@ const HostRow: React.FC<HostRowProps> = ({ row, busy, onStart }) => {
             <TableCell>{row.fqdn}</TableCell>
             <TableCell>{`${row.os_name} ${row.current}`.trim()}</TableCell>
             <TableCell>{releaseUpgradeMethodLabel(t, row.method)}</TableCell>
-            <TableCell>{row.eligible ? <TargetField row={row} value={target} onChange={setTarget} /> : reason}</TableCell>
+            <TableCell>
+                {row.eligible ? <TargetField row={row} value={target} onChange={setTarget} /> : <BlockedCell row={row} reason={reason} />}
+                {/* Apple Silicon: the volume owner password the upgrade needs (2026-12-20). */}
+                <VolumeOwnerRowAction row={row} onChanged={() => onReload?.()} />
+            </TableCell>
             <TableCell><JobCell row={row} /></TableCell>
             <TableCell>
-                <AbilityTooltip ability={ability}>
+                {row.install_package ? (
                     <Button
-                        variant="contained"
+                        variant="outlined"
                         size="small"
-                        // Never broken mid-word in a narrow last column.
                         sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-                        disabled={!ability.allowed || busy || inFlight}
-                        onClick={() => onStart(row, chosen)}
+                        disabled={busy}
+                        onClick={() => onInstallTool(row)}
                     >
-                        {t('releaseUpgrade.start', 'Upgrade')}
+                        {t('releaseUpgrade.installTool', 'Install {{package}}', { package: row.install_package })}
                     </Button>
-                </AbilityTooltip>
+                ) : (
+                    <AbilityTooltip ability={ability}>
+                        <Button
+                            variant="contained"
+                            size="small"
+                            // Never broken mid-word in a narrow last column.
+                            sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+                            disabled={!ability.allowed || busy || inFlight}
+                            onClick={() => onStart(row, chosen)}
+                        >
+                            {t('releaseUpgrade.start', 'Upgrade')}
+                        </Button>
+                    </AbilityTooltip>
+                )}
             </TableCell>
         </TableRow>
     );
@@ -154,6 +208,7 @@ const ReleaseUpgradeHosts: React.FC = () => {
     const [rows, setRows] = useState<ReleaseUpgradeHost[]>([]);
     const [busyHost, setBusyHost] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         try {
@@ -180,6 +235,23 @@ const ReleaseUpgradeHosts: React.FC = () => {
         }
     };
 
+    const installTool = async (row: ReleaseUpgradeHost) => {
+        setBusyHost(row.host_id);
+        setError(null);
+        try {
+            const answer = await updatesService.installReleaseUpgradeTool(row.host_id);
+            setNotice(t(
+                'releaseUpgrade.toolInstallQueued',
+                'Installing {{package}} on {{host}}. The upgrade is offered once the agent reports the tool; reload this page then.',
+                { package: answer?.package || row.install_package || '', host: row.fqdn },
+            ));
+        } catch (installError) {
+            setError(apiErrorText(installError, t('releaseUpgrade.installFailed', 'The tool could not be installed')));
+        } finally {
+            setBusyHost(null);
+        }
+    };
+
     return (
         <section className="updates__release-hosts">
             <h2>{t('releaseUpgrade.title', 'Release upgrade by host')}</h2>
@@ -190,6 +262,7 @@ const ReleaseUpgradeHosts: React.FC = () => {
                 )}
             </Typography>
             {error && <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>{error}</Alert>}
+            {notice && <Alert severity="info" onClose={() => setNotice(null)} sx={{ mb: 2 }}>{notice}</Alert>}
             <TableContainer component={Paper}>
                 <Table size="small">
                     <TableHead>
@@ -204,7 +277,14 @@ const ReleaseUpgradeHosts: React.FC = () => {
                     </TableHead>
                     <TableBody>
                         {rows.map((row) => (
-                            <HostRow key={row.host_id} row={row} busy={busyHost === row.host_id} onStart={start} />
+                            <HostRow
+                                key={row.host_id}
+                                row={row}
+                                busy={busyHost === row.host_id}
+                                onStart={start}
+                                onInstallTool={installTool}
+                                onReload={() => void load()}
+                            />
                         ))}
                     </TableBody>
                 </Table>

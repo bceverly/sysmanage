@@ -72,13 +72,13 @@ class TestConfigurePrometheusDatasourceEarlyReturns:
     @pytest.mark.asyncio
     async def test_no_grafana_url_logs_and_returns(self):
         # No httpx mock needed -- function should bail before any HTTP call.
-        with patch("backend.api.grafana_integration.httpx.Client") as cls:
+        with patch("backend.api.grafana_integration.BoundedClient") as cls:
             configure_prometheus_datasource(_settings(grafana_url=None), MagicMock())
         cls.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_no_api_key_vault_token_returns(self):
-        with patch("backend.api.grafana_integration.httpx.Client") as cls:
+        with patch("backend.api.grafana_integration.BoundedClient") as cls:
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token=None),
                 MagicMock(),
@@ -90,7 +90,7 @@ class TestConfigurePrometheusDatasourceEarlyReturns:
         session = MagicMock()
         session.query.return_value.filter.return_value.first.return_value = None
         with patch("backend.api.grafana_integration.VaultService"), patch(
-            "backend.api.grafana_integration.httpx.Client"
+            "backend.api.grafana_integration.BoundedClient"
         ) as cls:
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
@@ -105,7 +105,7 @@ class TestConfigurePrometheusDatasourceEarlyReturns:
             vault_path="vault/path"
         )
         with patch("backend.api.grafana_integration.VaultService") as cls, patch(
-            "backend.api.grafana_integration.httpx.Client"
+            "backend.api.grafana_integration.BoundedClient"
         ) as httpx_cls:
             cls.return_value.retrieve_secret.side_effect = RuntimeError("vault down")
             configure_prometheus_datasource(
@@ -177,7 +177,7 @@ class TestConfigurePrometheusDatasourceApiKeyExtraction:
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
         ), patch(
-            "backend.api.grafana_integration.httpx.Client",
+            "backend.api.grafana_integration.BoundedClient",
             return_value=client,
         ):
             configure_prometheus_datasource(
@@ -195,7 +195,7 @@ class TestConfigurePrometheusDatasourceApiKeyExtraction:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -211,7 +211,7 @@ class TestConfigurePrometheusDatasourceApiKeyExtraction:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -223,7 +223,7 @@ class TestConfigurePrometheusDatasourceApiKeyExtraction:
         vault = _settings_with_secret(session, {"data": {}})
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client") as httpx_cls:
+        ), patch("backend.api.grafana_integration.BoundedClient") as httpx_cls:
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -250,7 +250,7 @@ class TestConfigurePrometheusDatasourceHttp:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -268,7 +268,7 @@ class TestConfigurePrometheusDatasourceHttp:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             # Function returns None whether or not create succeeded -- must not raise.
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
@@ -293,7 +293,7 @@ class TestConfigurePrometheusDatasourceHttp:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -317,7 +317,7 @@ class TestConfigurePrometheusDatasourceHttp:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,
@@ -342,7 +342,7 @@ class TestConfigurePrometheusDatasourceHttp:
         )
         with patch(
             "backend.api.grafana_integration.VaultService", return_value=vault
-        ), patch("backend.api.grafana_integration.httpx.Client", return_value=client):
+        ), patch("backend.api.grafana_integration.BoundedClient", return_value=client):
             configure_prometheus_datasource(
                 _settings(grafana_url="http://g:3000", api_key_vault_token="t"),
                 session,

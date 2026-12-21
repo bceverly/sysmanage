@@ -1,0 +1,143 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Fixed security findings recorded in ROADMAP 28.7 (custom semgrep rules) and
+# 28.8-28.36: the server's tests.  Area tag r28x.
+
+- id: r28x-airgap-tools-index-into-root-curl
+  date: 2026-12-17
+  found_in: 28.7 custom semgrep rules (sysmanage-subprocess-from-message)
+  finding: >-
+    The air-gap tools fetch put asset names, URLs and digests taken from a
+    release index into a root curl argv and a sha256sum list on the collector
+    host unchecked, so a hostile index could write outside the staging tree,
+    inject a curl option or copy a root-only file with file://.
+    airgap_tools.safe_items now drops any entry whose name is not a plain
+    package file name, whose URL is not https or whose digest is not hex.
+  tests:
+    - tests/test_airgap_tools.py::test_an_unsafe_index_entry_never_reaches_the_root_curl
+
+- id: r28x-openbao-download-unverified
+  date: 2026-12-10
+  found_in: 28.18 post-quantum review of OpenBAO
+  finding: >-
+    The package installers downloaded the OpenBAO release as root with no
+    checksum check, and install-openbao.py took the latest release from the
+    GitHub API, so a tampered download or an unexpected release ran as root.
+    Every installer now carries SHA-256 pins of one pinned version and
+    refuses a mismatch.
+  tests:
+    - tests/test_openbao_pins.py::test_each_installer_refuses_a_mismatch
+    - tests/test_openbao_pins.py::test_install_openbao_py_installs_only_the_pinned_release
+    - tests/test_openbao_pins.py::test_digest_matches_accepts_only_the_pinned_bytes
+
+- id: r28x-websocket-no-token-held-open
+  date: 2026-12-10
+  found_in: 28.23 post-quantum agent channel
+  finding: >-
+    A WebSocket with no URL token was accepted and then waited forever for
+    its first frame, so an anonymous client could hold server connections
+    open by saying nothing.  pq_link now closes it after
+    HANDSHAKE_TIMEOUT_SECONDS.
+  tests:
+    - tests/test_pq_link.py::test_a_silent_agent_without_a_url_token_times_out
+    - tests/api/test_security_marker.py::test_ws_connect_without_token_is_closed
+
+- id: r28x-plain-poll-when-channel-required
+  date: 2026-12-10
+  found_in: 28.23 post-quantum agent channel (HTTP polling)
+  finding: >-
+    "Refuse agents without the channel" was enforced on the WebSocket only,
+    so an agent (or a middleman) could still talk to the server over plain
+    /api/agent/poll.  Plain polls are now refused with 426
+    pq_channel_required while the channel is required.
+  tests:
+    - tests/test_agent_poll_sealed.py::test_plain_polls_are_refused_once_the_channel_is_required
+
+- id: r28x-backup-secrets-outside-channel-server
+  date: 2026-12-10
+  found_in: 28.23 post-quantum agent channel (agent REST secrets)
+  finding: >-
+    The agent calls that return backup decryption keys and cloud
+    credentials (/agent/backup-key, cloud-backup-secret, cloud-backup-code,
+    offsite-cloud-secret) ran outside the inner channel, so a middleman with
+    a forged certificate could read them.  They now travel sealed through a
+    fixed list of handlers, and the plain paths answer 426 while the channel
+    is required.
+  tests:
+    - tests/test_agent_poll_sealed.py::test_the_secret_endpoints_refuse_plain_calls_once_required
+    - tests/test_agent_poll_sealed.py::test_only_listed_handlers_can_be_reached
+
+- id: r28x-registration-host-token-in-the-clear-server
+  date: 2026-12-10
+  found_in: 28.23 post-quantum agent channel (registration)
+  finding: >-
+    Registration carried the enrollment token and returned the host token
+    outside the inner channel, so a middleman with a forged certificate
+    could read the host token.  Registration is now a sealed route and the
+    plain route answers 426 while the channel is required.
+  tests:
+    - tests/test_agent_poll_sealed.py::test_registration_refuses_plain_calls_once_required_but_auth_serves_the_lane
+    - tests/test_agent_poll_sealed.py::test_a_sealed_registration_returns_the_host_token_sealed
+
+- id: r28x-connection-token-not-bound-to-host
+  date: 2026-12-10
+  found_in: 28.23 per-agent post-quantum keys (session binding)
+  finding: >-
+    The connection token did not name the host it was issued for, so a
+    stolen host token plus any anonymous connection token let a session
+    speak, poll or fetch backup secrets as a key-enrolled host.  The token
+    now names the proven host and the server closes or refuses a session
+    that claims another enrolled host.
+  tests:
+    - tests/test_session_binding.py::test_a_message_as_an_enrolled_host_on_someone_elses_token_closes_the_socket
+    - tests/test_session_binding.py::test_system_info_proving_an_enrolled_host_on_another_token_is_refused
+    - tests/test_session_binding.py::test_an_enrolled_host_polls_only_with_a_token_issued_to_it
+
+- id: r28x-exception-text-in-responses
+  date: 2026-12-15
+  found_in: 28.34 error-text hygiene
+  finding: >-
+    About 132 API response sites put raw exception text (paths, SQL, library
+    internals) into what the caller sees.  Responses now carry fixed
+    translated messages and the detail goes to the log; the guard fails on
+    any new site.
+  tests:
+    - tests/test_no_exception_text_in_responses.py::test_no_exception_text_reaches_a_response
+    - tests/test_no_exception_text_in_responses.py::test_the_scan_sees_each_kind_of_leak
+
+- id: r28x-exception-text-in-stored-fields
+  date: 2026-12-17
+  found_in: 28.34 error-text hygiene (stored error fields)
+  finding: >-
+    Stored status and error columns the UI shows (mirror sync, air-gap
+    ingest, federation, license validation, vault test, inbound queue) held
+    str(exc), leaking internal detail to anyone who could read the page.
+    They now store fixed message ids translated on read.
+  tests:
+    - tests/test_no_exception_text_in_stored_fields.py::test_no_exception_text_is_stored
+    - tests/test_no_exception_text_in_stored_fields.py::test_the_scan_sees_a_stored_exception
+
+- id: r28x-published-jwt-secret
+  date: 2026-12-14
+  found_in: 28.28 supply-chain and backdoor review
+  finding: >-
+    A server could run on a placeholder or published jwt_secret (the one in
+    the shipped examples), letting anyone mint valid tokens.  The server now
+    refuses to start on any known example or default secret outside dev
+    mode.
+  tests:
+    - tests/test_jwt_secret_guard.py::test_every_shipped_example_secret_is_refused
+    - tests/test_jwt_secret_guard.py::test_refuses_outside_dev_mode_with_numbered_fix
+
+- id: r28x-dev-example-config-fallback
+  date: 2026-12-14
+  found_in: 28.28 supply-chain and backdoor review
+  finding: >-
+    The dev config loader fell back to sysmanage-dev.yaml.example, with its
+    static jwt_secret, whenever no config was found.  The example is now
+    read only with SYSMANAGE_DEV_MODE=1 and refused otherwise.
+  tests:
+    - tests/test_jwt_secret_guard.py::test_loader_refuses_the_example_outside_dev_mode
+    - tests/test_jwt_secret_guard.py::test_loader_uses_the_example_only_in_dev_mode

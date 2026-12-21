@@ -78,6 +78,19 @@ export const releaseUpgradeReason = (t: TFunction, row: ReleaseUpgradeRowLike): 
             'Upgrade the agent: this agent version cannot upgrade this operating system',
         ),
         image_mode: t('releaseUpgrade.reason.imageMode', 'An image-mode host: update the OS image instead'),
+        // A volume owner password is set but cannot be sent (2026-12-20).
+        no_host_certificate: t(
+            'releaseUpgrade.reason.noHostCertificate',
+            'The volume owner password is set, but this Mac has no client certificate from its agent to encrypt it to',
+        ),
+        host_certificate_expired: t(
+            'releaseUpgrade.reason.hostCertificateExpired',
+            "The volume owner password is set, but this Mac's client certificate has expired",
+        ),
+        host_certificate_not_agent_key: t(
+            'releaseUpgrade.reason.noHostCertificate',
+            'The volume owner password is set, but this Mac has no client certificate from its agent to encrypt it to',
+        ),
     };
     return known[code] ?? capabilityReasonText(t, code, 'os_upgrade', row.platform);
 };

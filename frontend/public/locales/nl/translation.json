@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "Uitgeschakeld in de configuratiebestand van de agent van deze host",
     "reasonRollingRelease": "Een rolling release: er is geen nieuwere release om naar te upgraden",
     "reasonNoInPlaceUpgrade": "Deze release heeft geen in-place upgrade naar een nieuwere",
-    "reasonNeedsVolumeOwner": "Vereist het wachtwoord van een volume-eigenaar (Apple Silicon), dat de agent niet heeft",
+    "reasonNeedsVolumeOwner": "Heeft het wachtwoord van een volume-eigenaar nodig (Apple Silicon): stel het in met Wachtwoord van de volume-eigenaar instellen",
     "reasonWindowsServer": "Windows Server krijgt geen functie-updates; een in-place upgrade vereist het installatiemedium"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "de nieuwe build wacht op de databasemigraties en wordt toegepast zodra die zijn uitgevoerd",
       "importFailed": "de nieuwe build is niet geladen",
       "routesFailed": "de routes van de nieuwe build zijn niet gekoppeld",
-      "seamFailed": "de nieuwe build mist de multitenancy-koppelingen"
+      "seamFailed": "de nieuwe build mist de multitenancy-koppelingen",
+      "downgrade": "de aangeboden build is ouder dan een build die deze server al heeft gedraaid (downgrade geweigerd)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "Beveiligingswaarschuwing",
     "selectRole": "Rol Selecteren",
     "signatureInformation": "Handtekening Informatie",
+    "engineVersion": "Engineversie",
+    "signatureAge": "Ouderdom van de handtekeningen",
+    "signaturesStale": "De handtekeningen zijn verouderd: ze zijn meer dan {{days}} dagen geleden voor het laatst bijgewerkt, waardoor dit product nieuwere malware kan missen. Controleer of deze host zijn handtekeningupdates kan downloaden.",
     "software": "Software",
     "status": "Status",
     "statusLastUpdated": "Status laatst bijgewerkt",
@@ -3800,6 +3804,8 @@
     "addError": "Fout bij toevoegen",
     "addRepository": "Repository toevoegen",
     "addSuccess": "Succesvol toegevoegd",
+    "allowUnsigned": "Niet-ondertekend toestaan (interne repository)",
+    "allowUnsignedWarning": "pkg installeert pakketten uit deze repository zonder enige handtekening te controleren. Gebruik dit alleen voor een interne repository die u zelf beheert.",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "Repository-ID",
     "coprHelp": "Copr-help",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "Hostspecifiek",
     "loadError": "Laadfout",
     "name": "Naam",
+    "noneOnOpenBsd": "OpenBSD heeft geen repository's van derden: pakketten komen alleen uit de eigen set van de release, en de mirror wordt ingesteld met installurl",
+    "notYetOnOs": "SysManage kan op dit besturingssysteem nog geen repository's van derden beheren",
     "obsDistroVersion": "Distributieversie",
     "obsDistroVersionHelp": "bijv. openSUSE_Tumbleweed",
     "obsHelp": "OBS-help",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "bijv. devel:languages:python",
     "obsRepoName": "Repository-naam",
     "obsRepoNameHelp": "bijv. python-devel",
+    "obsRepoUrl": "OBS-repository-URL",
     "obsUrl": "Basis-URL",
     "obsUrlHelp": "Basis-URL voor OBS-repositories",
     "pkgRepoIdentifier": "Repository-naam",
     "pkgRepoName": "Repository-naam",
     "pkgRepoNameHelp": "bijv. my-custom-repo",
     "pkgRepoUrl": "Repository-URL",
-    "pkgRepoUrlHelp": "bijv. http://example.com/packages",
+    "pkgRepoUrlHelp": "bijv. https://example.com/packages",
     "pkgsrcIdentifier": "Repository-naam",
     "pkgsrcName": "Repository-naam",
     "pkgsrcNameHelp": "bijv. wip of custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "Geprivilegieerde modus vereist",
     "repoIdentifierRequired": "Repository-ID vereist",
     "requiresPrivileged": "De host moet draaien in privileged modus",
+    "signatureFingerprints": "Map met vingerafdrukken (fingerprints)",
+    "signaturePathFingerprints": "Map met vingerafdrukken op de host",
+    "signaturePathHelp": "Een pad van root onder /etc, /usr/local/etc of /usr/share/keys, bijv. /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "Bestand met openbare sleutel op de host",
+    "signaturePubkey": "Openbare sleutel (pubkey)",
+    "signatureRequired": "Voer het pad naar de ondertekeningssleutel in, of markeer de repository als niet-ondertekende interne repository.",
+    "signatureType": "Handtekeningtype",
     "source": "Bron",
     "tapIdentifier": "Tap-ID",
     "tapRepo": "Tap-repository",
@@ -3864,6 +3880,7 @@
     "title": "Titel",
     "type": "Soort",
     "typeLabel": "Soort",
+    "unavailable": "Repository's van derden zijn niet beschikbaar op deze host: {{reason}}",
     "unknown": "Onbekend",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "Kies Chocolatey of winget",
     "windowsUrl": "Repository-URL",
     "windowsUrlHelp": "bijv. https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS-repository-URL",
-    "noneOnOpenBsd": "OpenBSD heeft geen repository's van derden: pakketten komen alleen uit de eigen set van de release, en de mirror wordt ingesteld met installurl",
-    "notYetOnOs": "SysManage kan op dit besturingssysteem nog geen repository's van derden beheren",
-    "unavailable": "Repository's van derden zijn niet beschikbaar op deze host: {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "Beheer Rapportjesklassen",
       "manage_dynamic_secrets": "Beheer Dynamische Geheimen",
       "manage_alerting": "Waarschuwingen beheren",
-      "manage_provisioning": "Provisioning beheren"
+      "manage_provisioning": "Provisioning beheren",
+      "manage_volume_owner_passwords": "Wachtwoorden van volume-eigenaren beheren"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "Upgrade de agent: deze agentversie kan dit besturingssysteem niet upgraden",
-      "imageMode": "Een host in image-modus: werk in plaats daarvan het OS-image bij"
+      "imageMode": "Een host in image-modus: werk in plaats daarvan het OS-image bij",
+      "noHostCertificate": "Het wachtwoord van de volume-eigenaar is ingesteld, maar deze Mac heeft geen clientcertificaat van zijn agent om het voor te versleutelen",
+      "hostCertificateExpired": "Het wachtwoord van de volume-eigenaar is ingesteld, maar het clientcertificaat van deze Mac is verlopen"
     },
     "status": {
       "pending": "Wachten op de agent",
@@ -7906,7 +7922,11 @@
       "succeeded": "Geüpgraded",
       "failed": "Mislukt",
       "rolledBack": "Teruggedraaid"
-    }
+    },
+    "availableTargets": "Beschikbaar na installatie: {{targets}}",
+    "installTool": "{{package}} installeren",
+    "toolInstallQueued": "{{package}} wordt op {{host}} geïnstalleerd. De upgrade wordt aangeboden zodra de agent het hulpmiddel meldt; laad deze pagina dan opnieuw.",
+    "installFailed": "Het hulpmiddel kon niet worden geïnstalleerd"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "Toch nu herstarten",
     "confirmTitle": "Nu herstarten?",
     "confirmText": "De herstart stopt de lopende back-uptaak ({{job}}). Die draait opnieuw ongeveer 30 minuten nadat de host terug is."
+  },
+  "volumeOwner": {
+    "title": "Wachtwoord van de volume-eigenaar voor {{host}}",
+    "why": "Een Mac met Apple Silicon installeert macOS-updates en -upgrades alleen met het wachtwoord van een volume-eigenaar: een account dat de opstartschijf mag ontgrendelen, meestal het beheerdersaccount dat bij het instellen van de Mac is gemaakt.",
+    "how": "SysManage bewaart het wachtwoord in zijn kluis (OpenBAO), nooit in zijn database. Het wordt alleen verstuurd in het ondertekende commando dat een macOS-update installeert, versleuteld voor de eigen sleutel van deze Mac, en via de invoer aan het installatieprogramma gegeven. Het wordt nooit op de schijf van de Mac geschreven, gelogd of hier opnieuw getoond.",
+    "keyExpired": "Het clientcertificaat van deze Mac is verlopen, dus het wachtwoord kan pas naar de Mac worden gestuurd als de agent het heeft vernieuwd.",
+    "noKey": "Deze Mac heeft nog geen clientcertificaat van zijn agent, dus het wachtwoord kan er niet naartoe worden gestuurd. Werk de agent bij en laat hem zijn certificaat aanvragen.",
+    "setBy": "Ingesteld door {{who}} op {{when}} voor het account {{account}}.",
+    "unknownUser": "een onbekende gebruiker",
+    "saveFailed": "Het wachtwoord kon niet worden opgeslagen.",
+    "removeFailed": "Het wachtwoord kon niet worden verwijderd.",
+    "noRole": "Voor wijzigen is de rol Wachtwoorden van volume-eigenaren beheren nodig.",
+    "confirmRemove": "Het wachtwoord uit de kluis verwijderen? macOS-updates en -upgrades op deze Mac hebben het dan weer nodig.",
+    "username": "Accountnaam van een volume-eigenaar",
+    "usernameHelp": "De korte accountnaam, bijvoorbeeld het beheerdersaccount",
+    "password": "Wachtwoord",
+    "remove": "Verwijderen",
+    "removeConfirmed": "Wachtwoord verwijderen",
+    "replace": "Vervangen",
+    "save": "Opslaan",
+    "needed": "Deze Mac heeft het wachtwoord van een volume-eigenaar nodig om macOS-updates en -upgrades vanuit SysManage te installeren.",
+    "manage": "Wachtwoord van de volume-eigenaar",
+    "setAction": "Wachtwoord van de volume-eigenaar instellen"
   }
 }

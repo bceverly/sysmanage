@@ -22,6 +22,7 @@ import aiohttp
 from sqlalchemy.orm import sessionmaker
 
 from backend.config.config import get_config
+from backend.licensing import engine_floor
 from backend.licensing.module_signature import (
     ModuleSignatureError,
     verify_plugin_bundle,
@@ -253,13 +254,31 @@ class PluginBundleLoader:
         # came from the same response as the bytes -- and it is skipped
         # entirely when the header is absent.  Verify the signature the
         # bundle carries, against a key compiled into this build.
+        modules_path = self._get_modules_path()
         try:
             verify_plugin_bundle(temp_path, module_code)
+            # Signed but older than the bundle this server has served: a
+            # downgrade or replay (engine_floor; logged and audited there).
+            engine_floor.check_plugin_file(
+                modules_path,
+                module_code,
+                temp_path,
+                os.path.join(modules_path, f"{module_code}-plugin.iife.js"),
+            )
         except ModuleSignatureError as exc:
             logger.error("REFUSING plugin bundle for %s: %s", module_code, exc)
             return None
 
         return actual_hash
+
+    def _note_plugin(self, module_code: str, path: str) -> Optional[str]:
+        """Raise the plugin's downgrade floor to ``path``; its signed version."""
+        version, minimum = engine_floor.plugin_identity(path)
+        engine_floor.record(
+            self._get_modules_path(), engine_floor.plugin_key(module_code),
+            version, minimum,
+        )  # fmt: skip
+        return version
 
     def _download_target(self, module_code: str, version_str: str):
         """``(url, license key)`` to fetch the bundle from, or None when it
@@ -315,6 +334,9 @@ class PluginBundleLoader:
 
             # Move to final location
             os.rename(temp_path, final_path)
+            actual_version = (
+                self._note_plugin(module_code, final_path) or actual_version
+            )
 
             # Save to cache database
             self._save_plugin_to_cache(
@@ -440,6 +462,7 @@ class PluginBundleLoader:
             # this file once owned every admin browser session thereafter.
             try:
                 verify_plugin_bundle(plugin_path, module_code)
+                self._note_plugin(module_code, plugin_path)
                 return True
             except ModuleSignatureError as exc:
                 # Every install predating plugin signing has an unsigned

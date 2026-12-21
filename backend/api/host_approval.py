@@ -22,10 +22,10 @@ from backend.persistence import db, models
 from backend.persistence.models import HostChild
 from backend.persistence.partitions import get_request_engine
 from backend.persistence.tenant_context import get_active_tenant
-from backend.security import agent_reenroll
+from backend.security import agent_reenroll, host_credential
 from backend.security.certificate_manager import certificate_manager
 from backend.security.roles import SecurityRoles
-from backend.services import fleet_rate_hold, os_family
+from backend.services import child_link_proof, fleet_rate_hold, os_family
 from backend.services.audit_service import ActionType, AuditService, EntityType
 from backend.websocket import inbound_identity
 from backend.websocket.messages import (
@@ -189,11 +189,28 @@ def _link_child_host(session, host) -> None:
                 f"child={matching_child.id} host={host.id}",
             )
             return
+        if not child_link_proof.mac_proves(
+            session, host.id, child_link_proof.stored_macs(matching_child)
+        ):
+            # 28.5 (Bryan, 2026-12-20): a name is no proof.  The host is left
+            # alone; the parent's next child list links it once a MAC it
+            # reports for the VM is one of this host's own interfaces.
+            logger.warning(
+                "Not linking approved host %s (%s) to child %s of parent %s: "
+                "matched by name only, no reported MAC address of the VM is "
+                "one of the host's own interfaces (unresolvable edge case)",
+                host.id,
+                host.fqdn,
+                matching_child.id,
+                matching_child.parent_host_id,
+            )
+            return
         if matching_child.hostname is None:
             # Matched by child_name: the child takes the host's name.
             matching_child.hostname = host.fqdn
         # Link the child host to the approved host
         matching_child.child_host_id = host.id
+        matching_child.link_proof = child_link_proof.PROOF_MAC
         matching_child.installed_at = datetime.now(timezone.utc).replace(tzinfo=None)
         # Update status from "creating" to "running" if needed
         if matching_child.status == "creating":
@@ -287,7 +304,7 @@ def _queue_approval_notice(session, host) -> None:
     try:
         approval_message = create_host_approved_message(
             host_id=str(host.id),
-            host_token=host.host_token,
+            host_token=host_credential.deliverable(host),
             approval_status="approved",
             certificate=host.client_certificate,
         )

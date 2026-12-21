@@ -127,6 +127,8 @@ export const SecurityRoles = {
     ADD_PACKAGE: 'Add Package',
     APPLY_HOST_OS_UPGRADE: 'Apply Host OS Upgrade',
     APPLY_SOFTWARE_UPDATE: 'Apply Software Update',
+    // A Mac's volume owner password, kept in OpenBAO (2026-12-20)
+    MANAGE_VOLUME_OWNER_PASSWORDS: 'Manage Volume Owner Passwords',
     // - Third-Party Repository Operations (alphabetical)
     ADD_THIRD_PARTY_REPOSITORY: 'Add Third-Party Repository',
     DELETE_THIRD_PARTY_REPOSITORY: 'Delete Third-Party Repository',

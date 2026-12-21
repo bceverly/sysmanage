@@ -32,6 +32,7 @@ import socket
 from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlsplit
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
@@ -75,7 +76,12 @@ def _tenant_mirror(db: Session, source: models.Host) -> List[Tuple[str, int]]:
     if (
         not distro
         or db.query(models.HostDefaultMirror)
-        .filter(models.HostDefaultMirror.os_family.ilike(distro[0]))
+        .filter(
+            # The agent reports the release: compared literally, any case,
+            # never as a LIKE pattern (28.5).
+            func.lower(models.HostDefaultMirror.os_family)
+            == distro[0].lower()
+        )
         .first()
         is None
     ):

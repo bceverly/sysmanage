@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "已在此主機的代理程式設定檔中關閉",
     "reasonRollingRelease": "滾動發行版：沒有可升級到的更新版本",
     "reasonNoInPlaceUpgrade": "此版本無法就地升級到更新的版本",
-    "reasonNeedsVolumeOwner": "需要磁碟區擁有者的密碼（Apple Silicon），而代理程式沒有該密碼",
+    "reasonNeedsVolumeOwner": "需要卷宗擁有者的密碼 (Apple 晶片)：請透過「設定卷宗擁有者密碼」進行設定",
     "reasonWindowsServer": "Windows Server 沒有功能更新；就地升級需要安裝媒體"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "新版本正在等待資料庫移轉，移轉執行後即會套用",
       "importFailed": "新版本未能載入",
       "routesFailed": "新版本的路由未能掛載",
-      "seamFailed": "新版本缺少多租戶掛鉤"
+      "seamFailed": "新版本缺少多租戶掛鉤",
+      "downgrade": "提供的版本比此伺服器已執行過的版本更舊 (已拒絕降級)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "安全性警告",
     "selectRole": "選擇角色",
     "signatureInformation": "簽章資訊",
+    "engineVersion": "引擎版本",
+    "signatureAge": "簽章時效",
+    "signaturesStale": "簽章已過時：上次更新已超過 {{days}} 天，因此此產品可能會漏掉較新的惡意軟體。請確認此主機能否下載簽章更新。",
     "software": "軟體",
     "status": "狀態",
     "statusLastUpdated": "狀態最後更新",
@@ -3800,6 +3804,8 @@
     "addError": "新增錯誤",
     "addRepository": "新增儲存庫",
     "addSuccess": "新增成功",
+    "allowUnsigned": "允許未簽署（內部儲存庫）",
+    "allowUnsignedWarning": "pkg 將在不檢查任何簽章的情況下安裝此儲存庫中的套件。僅對您自己控制的內部儲存庫使用此選項。",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "儲存庫識別碼",
     "coprHelp": "Copr 說明",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "主機特定",
     "loadError": "載入錯誤",
     "name": "名稱",
+    "noneOnOpenBsd": "OpenBSD 沒有第三方套件庫：套件僅來自該版本本身的套件集，鏡像透過 installurl 設定",
+    "notYetOnOs": "SysManage 目前還無法在此作業系統上管理第三方套件庫",
     "obsDistroVersion": "發行版版本",
     "obsDistroVersionHelp": "例如，openSUSE_Tumbleweed",
     "obsHelp": "OBS 說明",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "例如，devel:languages:python",
     "obsRepoName": "儲存庫名稱",
     "obsRepoNameHelp": "例如，python-devel",
+    "obsRepoUrl": "OBS 儲存庫 URL",
     "obsUrl": "基礎URL",
     "obsUrlHelp": "OBS儲存庫的基礎URL",
     "pkgRepoIdentifier": "儲存庫名稱",
     "pkgRepoName": "儲存庫名稱",
     "pkgRepoNameHelp": "例如:my-custom-repo",
     "pkgRepoUrl": "儲存庫 URL",
-    "pkgRepoUrlHelp": "例如:http://example.com/packages",
+    "pkgRepoUrlHelp": "例如:https://example.com/packages",
     "pkgsrcIdentifier": "儲存庫名稱",
     "pkgsrcName": "儲存庫名稱",
     "pkgsrcNameHelp": "例如:wip 或 custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "需要特權模式",
     "repoIdentifierRequired": "需要儲存庫識別碼",
     "requiresPrivileged": "主機必須以特權模式運行",
+    "signatureFingerprints": "指紋目錄 (fingerprints)",
+    "signaturePathFingerprints": "主機上的指紋目錄",
+    "signaturePathHelp": "位於 /etc, /usr/local/etc 或 /usr/share/keys 下、由 root 擁有的路徑，例如 /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "主機上的公開金鑰檔案",
+    "signaturePubkey": "公開金鑰 (pubkey)",
+    "signatureRequired": "請輸入簽章金鑰路徑，或將該儲存庫標示為未簽署的內部儲存庫。",
+    "signatureType": "簽章類型",
     "source": "來源",
     "tapIdentifier": "Tap 識別碼",
     "tapRepo": "Tap 儲存庫",
@@ -3864,6 +3880,7 @@
     "title": "標題",
     "type": "類型",
     "typeLabel": "類型",
+    "unavailable": "此主機無法使用第三方套件庫：{{reason}}",
     "unknown": "未知",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "選擇 Chocolatey 或 winget",
     "windowsUrl": "儲存庫 URL",
     "windowsUrlHelp": "例如:https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS 儲存庫 URL",
-    "noneOnOpenBsd": "OpenBSD 沒有第三方套件庫：套件僅來自該版本本身的套件集，鏡像透過 installurl 設定",
-    "notYetOnOs": "SysManage 目前還無法在此作業系統上管理第三方套件庫",
-    "unavailable": "此主機無法使用第三方套件庫：{{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "管理報告模板",
       "manage_dynamic_secrets": "管理動態密鑰",
       "manage_alerting": "管理警示",
-      "manage_provisioning": "管理佈建"
+      "manage_provisioning": "管理佈建",
+      "manage_volume_owner_passwords": "管理卷宗擁有者密碼"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "請升級代理程式：此版本的代理程式無法升級此作業系統",
-      "imageMode": "映像模式主機：請改為更新作業系統映像"
+      "imageMode": "映像模式主機：請改為更新作業系統映像",
+      "noHostCertificate": "卷宗擁有者密碼已設定，但這台 Mac 沒有來自其代理的用戶端憑證可用來加密密碼",
+      "hostCertificateExpired": "卷宗擁有者密碼已設定，但這台 Mac 的用戶端憑證已過期"
     },
     "status": {
       "pending": "正在等待代理程式",
@@ -7906,7 +7922,11 @@
       "succeeded": "已升級",
       "failed": "失敗",
       "rolledBack": "已復原"
-    }
+    },
+    "availableTargets": "安裝後可用：{{targets}}",
+    "installTool": "安裝 {{package}}",
+    "toolInstallQueued": "正在 {{host}} 上安裝 {{package}}。代理程式回報該工具後即會提供升級；屆時請重新載入此頁面。",
+    "installFailed": "無法安裝該工具"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "仍然立即重新啟動",
     "confirmTitle": "立即重新啟動？",
     "confirmText": "重新啟動會停止執行中的備份作業（{{job}}）。主機恢復後約 30 分鐘會再次執行。"
+  },
+  "volumeOwner": {
+    "title": "{{host}} 的卷宗擁有者密碼",
+    "why": "搭載 Apple 晶片的 Mac 只有在提供卷宗擁有者的密碼時才會安裝 macOS 更新和升級。卷宗擁有者是可以解鎖其啟動磁碟的帳號，通常是設定這台 Mac 時建立的管理者帳號。",
+    "how": "SysManage 將密碼保存在其保管庫 (OpenBAO) 中，從不保存在資料庫中。密碼只會放在安裝 macOS 更新的已簽署命令中傳送，並以這台 Mac 自己的金鑰加密，再透過標準輸入交給安裝程式。它絕不會寫入 Mac 的磁碟、記錄到日誌，也不會在這裡再次顯示。",
+    "keyExpired": "這台 Mac 的用戶端憑證已過期，因此在代理更新憑證之前無法向它傳送密碼。",
+    "noKey": "這台 Mac 還沒有來自其代理的用戶端憑證，因此無法向它傳送密碼。請更新代理並讓它申請憑證。",
+    "setBy": "由 {{who}} 於 {{when}} 為帳號 {{account}} 設定。",
+    "unknownUser": "未知的使用者",
+    "saveFailed": "無法儲存密碼。",
+    "removeFailed": "無法移除密碼。",
+    "noRole": "變更它需要「管理卷宗擁有者密碼」角色。",
+    "confirmRemove": "要從保管庫中移除密碼嗎？這台 Mac 上的 macOS 更新和升級將再次需要它。",
+    "username": "卷宗擁有者的帳號名稱",
+    "usernameHelp": "帳號的簡短名稱，例如管理者帳號",
+    "password": "密碼",
+    "remove": "移除",
+    "removeConfirmed": "移除密碼",
+    "replace": "取代",
+    "save": "儲存",
+    "needed": "這台 Mac 需要卷宗擁有者的密碼才能從 SysManage 安裝 macOS 更新和升級。",
+    "manage": "卷宗擁有者密碼",
+    "setAction": "設定卷宗擁有者密碼"
   }
 }

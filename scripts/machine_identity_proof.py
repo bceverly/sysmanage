@@ -56,6 +56,7 @@ def _request(server, method, path, token=None, body=None):
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
+        # The lab server URL the operator gave on the command line, https only.
         # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
         with urllib.request.urlopen(
             req, timeout=30, context=_CONTEXT

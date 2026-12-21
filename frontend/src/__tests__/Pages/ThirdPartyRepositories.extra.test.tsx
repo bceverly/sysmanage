@@ -421,16 +421,63 @@ describe("adding a repository per platform", () => {
     );
   });
 
-  test("FreeBSD sends the name plus the pkg url", async () => {
+  test("FreeBSD sends the name, the pkg url and the signature", async () => {
     await loaded("FreeBSD 14.3");
     const dlg = await openAdd();
     fill(dlg, "Repository Name", "custom");
-    fill(dlg, "Repository URL", "http://pkg.example/packages");
-    expect(within(dlg).getByText("http://pkg.example/packages")).toBeInTheDocument();
+    fill(dlg, "Repository URL", "https://pkg.example/packages");
+    expect(within(dlg).getByText("https://pkg.example/packages")).toBeInTheDocument();
+    fireEvent.change(within(dlg).getByLabelText("Signature type"), {
+      target: { value: "fingerprints" },
+    });
+    fill(dlg, "Fingerprints directory on the host", "/usr/share/keys/custom");
     await submit(dlg);
     expect(axiosInstance.post).toHaveBeenCalledWith(
       "/api/v1/hosts/h1/third-party-repos",
-      { repository: "custom", url: "http://pkg.example/packages" },
+      {
+        repository: "custom",
+        url: "https://pkg.example/packages",
+        signature_type: "fingerprints",
+        signature_path: "/usr/share/keys/custom",
+      },
+    );
+  });
+
+  test("FreeBSD without a signature is refused before anything is sent", async () => {
+    await loaded("FreeBSD 14.3");
+    const dlg = await openAdd();
+    fill(dlg, "Repository Name", "custom");
+    fill(dlg, "Repository URL", "https://pkg.example/packages");
+    await submit(dlg);
+    expect(axiosInstance.post).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        "Enter the signature key path, or mark the repository as an unsigned internal repository.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  test("FreeBSD unsigned is an explicit, warned opt-out", async () => {
+    await loaded("FreeBSD 14.3");
+    const dlg = await openAdd();
+    fill(dlg, "Repository Name", "internal");
+    fill(dlg, "Repository URL", "https://pkg.corp.example/packages");
+    expect(within(dlg).queryByRole("alert")).toBeNull();
+    fireEvent.click(
+      within(dlg).getByLabelText("Allow unsigned (internal repository)"),
+    );
+    expect(within(dlg).getByRole("alert")).toHaveTextContent(
+      "without checking any signature",
+    );
+    expect(within(dlg).getByLabelText("Public key file on the host")).toBeDisabled();
+    await submit(dlg);
+    expect(axiosInstance.post).toHaveBeenCalledWith(
+      "/api/v1/hosts/h1/third-party-repos",
+      {
+        repository: "internal",
+        url: "https://pkg.corp.example/packages",
+        allow_unsigned: true,
+      },
     );
   });
 

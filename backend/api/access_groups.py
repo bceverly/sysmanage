@@ -31,6 +31,7 @@ from backend.licensing.feature_gate import require_module_loaded
 from backend.licensing.features import ModuleCode
 from backend.persistence import models
 from backend.persistence.partitions import get_tenant_db
+from backend.security import secret_digest
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
@@ -416,7 +417,11 @@ def create_registration_key(
         # Persistence layer stores naive UTC.
         expires = expires.astimezone(timezone.utc).replace(tzinfo=None)
 
+    # The database keeps the key's digest; the plaintext goes back in this
+    # response only (ROADMAP 28.5).
+    plaintext = models.generate_registration_key()
     key = models.RegistrationKey(
+        key=secret_digest.digest(plaintext),
         name=request.name,
         access_group_id=ag_uuid,
         site_id=site_uuid,
@@ -439,7 +444,7 @@ def create_registration_key(
         username=current_user,
         result=Result.SUCCESS,
     )
-    return RegistrationKeyResponse(**key.to_dict(include_secret=True))
+    return RegistrationKeyResponse(**dict(key.to_dict(), key=plaintext))
 
 
 @keys_router.post(

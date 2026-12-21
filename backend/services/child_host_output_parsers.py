@@ -76,9 +76,52 @@ def _parse_lxd_section(text: str) -> list:
                 "hostname": name,
                 "type": item.get("type") or "container",
                 "architecture": item.get("architecture"),
+                "mac_addresses": _lxd_macs(item),
             }
         )
     return out
+
+
+def _lxd_macs(item: Dict[str, Any]) -> list:
+    """An LXD entry's MACs: ``volatile.<nic>.hwaddr`` and the live
+    ``hwaddr`` of each NIC but ``lo`` (28.5: the server's link proof;
+    cleaned by the listing handler)."""
+    values: list = []
+    config = item.get("config")
+    if isinstance(config, dict):
+        values += [
+            value
+            for key, value in config.items()
+            if isinstance(key, str)
+            and key.startswith("volatile.")
+            and key.endswith(".hwaddr")
+        ]
+    state = item.get("state")
+    network = state.get("network") if isinstance(state, dict) else None
+    if isinstance(network, dict):
+        values += [
+            nic.get("hwaddr")
+            for name, nic in network.items()
+            if name != "lo" and isinstance(nic, dict)
+        ]
+    return [value for value in values if isinstance(value, str) and value]
+
+
+def _parse_name_macs(text: str) -> Dict[str, list]:
+    """``{vm name: [mac, ...]}`` from the ``KVM_MACS`` / ``BHYVE_MACS``
+    sections' ``name mac`` lines (cleaned by the listing handler)."""
+    found: Dict[str, list] = {}
+    for line in (text or "").splitlines():
+        parts = line.split()
+        if len(parts) == 2 and len(parts[1]) <= 32:
+            found.setdefault(parts[0], []).append(parts[1])
+    return found
+
+
+def _attach_macs(children: list, macs: Dict[str, list]) -> None:
+    for child in children:
+        if macs.get(child.get("child_name")):
+            child["mac_addresses"] = macs[child["child_name"]][:64]
 
 
 def _parse_kvm_section(text: str) -> list:
@@ -297,8 +340,11 @@ def _parse_list_child_hosts_stdout(stdout: str) -> list:
     blocks = _split_section_blocks(stdout)
     children: list = []
     children.extend(_parse_lxd_section(blocks.get("lxd", "")))
-    children.extend(_parse_kvm_section(blocks.get("kvm", "")))
+    kvm_children = _parse_kvm_section(blocks.get("kvm", ""))
+    _attach_macs(kvm_children, _parse_name_macs(blocks.get("kvm_macs", "")))
+    children.extend(kvm_children)
     bhyve_children = _parse_bhyve_section(blocks.get("bhyve", ""))
+    _attach_macs(bhyve_children, _parse_name_macs(blocks.get("bhyve_macs", "")))
     bhyve_metas = _parse_bhyve_meta_section(blocks.get("bhyve_meta", ""))
     for child in bhyve_children:
         meta = bhyve_metas.get(child["child_name"])

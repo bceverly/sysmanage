@@ -13,6 +13,7 @@ import logging
 import os
 import sys
 
+from backend.utils import log_redaction
 from backend.utils.log_rotation import GzipTimedRotatingFileHandler
 from backend.utils.logging_formatter import UTCTimestampFormatter
 from backend.utils.native_logging import build_native_handler
@@ -54,6 +55,9 @@ QUIET_HTTP_LOGGERS = ("httpx", "httpcore")
 
 def configure_logging():
     """Configure logging with UTC timestamp formatter and file/console handlers."""
+    # Every record is redacted when it is made, whichever handler writes it
+    # (ROADMAP 28.5) -- under pytest too, so the suite runs with it.
+    log_redaction.install()
     logger.debug("=== CONFIGURING LOGGING ===")
 
     # Ensure logs directory exists

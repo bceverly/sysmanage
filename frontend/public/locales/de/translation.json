@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "Ausgeschaltet in der Konfigurationsdatei des Agents dieses Hosts",
     "reasonRollingRelease": "Ein Rolling Release: Es gibt keine neuere Version, auf die aktualisiert werden kann",
     "reasonNoInPlaceUpgrade": "Für diese Version gibt es kein direktes Upgrade auf eine neuere",
-    "reasonNeedsVolumeOwner": "Erfordert das Passwort eines Volume-Eigentümers (Apple Silicon), das der Agent nicht hat",
+    "reasonNeedsVolumeOwner": "Benötigt das Passwort eines Volume-Eigentümers (Apple Silicon): legen Sie es mit Passwort des Volume-Eigentümers festlegen fest",
     "reasonWindowsServer": "Für Windows Server gibt es keine Funktionsupdates; ein direktes Upgrade erfordert das Installationsmedium"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "der neue Build wartet auf die Datenbankmigrationen und wird übernommen, sobald sie ausgeführt wurden",
       "importFailed": "der neue Build wurde nicht geladen",
       "routesFailed": "die Routen des neuen Builds wurden nicht eingebunden",
-      "seamFailed": "dem neuen Build fehlen die Mandantenfähigkeits-Schnittstellen"
+      "seamFailed": "dem neuen Build fehlen die Mandantenfähigkeits-Schnittstellen",
+      "downgrade": "der angebotene Build ist älter als einer, den dieser Server bereits ausgeführt hat (Downgrade abgelehnt)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "Sicherheitswarnung",
     "selectRole": "Rolle auswählen",
     "signatureInformation": "Signaturinformationen",
+    "engineVersion": "Version der Scan-Engine",
+    "signatureAge": "Alter der Signaturen",
+    "signaturesStale": "Die Signaturen sind veraltet: Sie wurden zuletzt vor mehr als {{days}} Tagen aktualisiert, daher kann dieses Produkt neuere Schadsoftware übersehen. Prüfen Sie, ob dieser Host seine Signaturupdates herunterladen kann.",
     "software": "Software",
     "status": "Status",
     "statusLastUpdated": "Status zuletzt aktualisiert",
@@ -3800,6 +3804,8 @@
     "addError": "Fehler beim Hinzufügen",
     "addRepository": "Repository hinzufügen",
     "addSuccess": "Erfolgreich hinzugefügt",
+    "allowUnsigned": "Unsigniert zulassen (internes Repository)",
+    "allowUnsignedWarning": "pkg installiert Pakete aus diesem Repository, ohne eine Signatur zu prüfen. Verwenden Sie dies nur für ein internes Repository, das Sie selbst kontrollieren.",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "Repository-Bezeichner",
     "coprHelp": "Copr-Hilfe",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "Hostspezifisch",
     "loadError": "Ladefehler",
     "name": "Name",
+    "noneOnOpenBsd": "OpenBSD hat keine Drittanbieter-Repositorys: Pakete stammen nur aus dem eigenen Satz des Release, und der Spiegelserver wird mit installurl festgelegt",
+    "notYetOnOs": "SysManage kann auf diesem Betriebssystem noch keine Drittanbieter-Repositorys verwalten",
     "obsDistroVersion": "Distributionsversion",
     "obsDistroVersionHelp": "z.B. openSUSE_Tumbleweed",
     "obsHelp": "OBS-Hilfe",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "z.B. devel:languages:python",
     "obsRepoName": "Repository-Name",
     "obsRepoNameHelp": "z.B. python-devel",
+    "obsRepoUrl": "OBS-Repository-URL",
     "obsUrl": "Basis-URL",
     "obsUrlHelp": "Basis-URL für OBS-Repositories",
     "pkgRepoIdentifier": "Repository-Name",
     "pkgRepoName": "Repository-Name",
     "pkgRepoNameHelp": "z. B. my-custom-repo",
     "pkgRepoUrl": "Repository-URL",
-    "pkgRepoUrlHelp": "z. B. http://example.com/packages",
+    "pkgRepoUrlHelp": "z. B. https://example.com/packages",
     "pkgsrcIdentifier": "Repository-Name",
     "pkgsrcName": "Repository-Name",
     "pkgsrcNameHelp": "z. B. wip oder custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "Privilegierter Modus erforderlich",
     "repoIdentifierRequired": "Repository-Bezeichner erforderlich",
     "requiresPrivileged": "Der Host muss im Privilegiertmodus laufen",
+    "signatureFingerprints": "Fingerprint-Verzeichnis (fingerprints)",
+    "signaturePathFingerprints": "Fingerprint-Verzeichnis auf dem Host",
+    "signaturePathHelp": "Ein root-eigener Pfad unter /etc, /usr/local/etc oder /usr/share/keys, z. B. /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "Datei mit öffentlichem Schlüssel auf dem Host",
+    "signaturePubkey": "Öffentlicher Schlüssel (pubkey)",
+    "signatureRequired": "Geben Sie den Pfad zum Signaturschlüssel ein oder kennzeichnen Sie das Repository als unsigniertes internes Repository.",
+    "signatureType": "Signaturtyp",
     "source": "Quelle",
     "tapIdentifier": "Tap-Bezeichner",
     "tapRepo": "Tap-Repository",
@@ -3864,6 +3880,7 @@
     "title": "Titel",
     "type": "Typ",
     "typeLabel": "Typ",
+    "unavailable": "Drittanbieter-Repositorys sind auf diesem Host nicht verfügbar: {{reason}}",
     "unknown": "Unbekannt",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "Chocolatey oder winget wählen",
     "windowsUrl": "Repository-URL",
     "windowsUrlHelp": "z. B. https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS-Repository-URL",
-    "noneOnOpenBsd": "OpenBSD hat keine Drittanbieter-Repositorys: Pakete stammen nur aus dem eigenen Satz des Release, und der Spiegelserver wird mit installurl festgelegt",
-    "notYetOnOs": "SysManage kann auf diesem Betriebssystem noch keine Drittanbieter-Repositorys verwalten",
-    "unavailable": "Drittanbieter-Repositorys sind auf diesem Host nicht verfügbar: {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "Verwalten von Berichtsvorlagen",
       "manage_dynamic_secrets": "Verwalten dynamischer Geheimnisse",
       "manage_alerting": "Alarmierung verwalten",
-      "manage_provisioning": "Bereitstellung verwalten"
+      "manage_provisioning": "Bereitstellung verwalten",
+      "manage_volume_owner_passwords": "Volume-Eigentümer-Passwörter verwalten"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "Aktualisieren Sie den Agenten: Diese Agentenversion kann dieses Betriebssystem nicht aktualisieren",
-      "imageMode": "Ein Host im Image-Modus: Aktualisieren Sie stattdessen das Betriebssystem-Image"
+      "imageMode": "Ein Host im Image-Modus: Aktualisieren Sie stattdessen das Betriebssystem-Image",
+      "noHostCertificate": "Das Passwort des Volume-Eigentümers ist festgelegt, aber dieser Mac hat kein Client-Zertifikat von seinem Agenten, für das es verschlüsselt werden kann",
+      "hostCertificateExpired": "Das Passwort des Volume-Eigentümers ist festgelegt, aber das Client-Zertifikat dieses Mac ist abgelaufen"
     },
     "status": {
       "pending": "Warten auf den Agenten",
@@ -7906,7 +7922,11 @@
       "succeeded": "Aktualisiert",
       "failed": "Fehlgeschlagen",
       "rolledBack": "Zurückgesetzt"
-    }
+    },
+    "availableTargets": "Verfügbar nach der Installation: {{targets}}",
+    "installTool": "{{package}} installieren",
+    "toolInstallQueued": "{{package}} wird auf {{host}} installiert. Das Upgrade wird angeboten, sobald der Agent das Werkzeug meldet; laden Sie diese Seite dann neu.",
+    "installFailed": "Das Werkzeug konnte nicht installiert werden"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "Trotzdem jetzt neu starten",
     "confirmTitle": "Jetzt neu starten?",
     "confirmText": "Der Neustart bricht den laufenden Sicherungsauftrag ({{job}}) ab. Er läuft etwa 30 Minuten, nachdem der Host wieder da ist, erneut."
+  },
+  "volumeOwner": {
+    "title": "Passwort des Volume-Eigentümers für {{host}}",
+    "why": "Ein Mac mit Apple Silicon installiert macOS-Updates und -Upgrades nur mit dem Passwort eines Volume-Eigentümers: eines Kontos, das sein Startvolume entsperren darf, meist das Administratorkonto, das bei der Einrichtung des Mac angelegt wurde.",
+    "how": "SysManage bewahrt das Passwort in seinem Vault (OpenBAO) auf, niemals in seiner Datenbank. Es wird nur im signierten Befehl gesendet, der ein macOS-Update installiert, verschlüsselt für den eigenen Schlüssel dieses Mac, und dem Installationsprogramm über dessen Eingabe übergeben. Es wird nie auf die Festplatte des Mac geschrieben, protokolliert oder hier erneut angezeigt.",
+    "keyExpired": "Das Client-Zertifikat dieses Mac ist abgelaufen, daher kann das Passwort erst an ihn gesendet werden, wenn der Agent es erneuert.",
+    "noKey": "Dieser Mac hat noch kein Client-Zertifikat von seinem Agenten, daher kann das Passwort nicht an ihn gesendet werden. Aktualisieren Sie den Agenten und lassen Sie ihn sein Zertifikat anfordern.",
+    "setBy": "Festgelegt von {{who}} am {{when}} für das Konto {{account}}.",
+    "unknownUser": "einem unbekannten Benutzer",
+    "saveFailed": "Das Passwort konnte nicht gespeichert werden.",
+    "removeFailed": "Das Passwort konnte nicht entfernt werden.",
+    "noRole": "Zum Ändern ist die Rolle Volume-Eigentümer-Passwörter verwalten erforderlich.",
+    "confirmRemove": "Das Passwort aus dem Vault entfernen? macOS-Updates und -Upgrades auf diesem Mac benötigen es dann wieder.",
+    "username": "Kontoname eines Volume-Eigentümers",
+    "usernameHelp": "Der kurze Kontoname, zum Beispiel das Administratorkonto",
+    "password": "Passwort",
+    "remove": "Entfernen",
+    "removeConfirmed": "Passwort entfernen",
+    "replace": "Ersetzen",
+    "save": "Speichern",
+    "needed": "Dieser Mac benötigt das Passwort eines Volume-Eigentümers, um macOS-Updates und -Upgrades aus SysManage zu installieren.",
+    "manage": "Passwort des Volume-Eigentümers",
+    "setAction": "Passwort des Volume-Eigentümers festlegen"
   }
 }

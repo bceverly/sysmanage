@@ -638,6 +638,14 @@ def create_message(raw_data: Dict[str, Any]) -> Message:
     return message
 
 
+def _data_of(raw_data: Dict[str, Any]) -> Dict[str, Any]:
+    """A message's ``data`` section, or {} when it is absent or not an
+    object: an agent can send any JSON there (found by the fuzz suite,
+    ROADMAP 28.7)."""
+    data = raw_data.get("data")
+    return data if isinstance(data, dict) else {}
+
+
 def _extras(data: Dict[str, Any], named) -> Dict[str, Any]:
     """Every item of ``data`` whose key is not one of ``named``."""
     return {k: v for k, v in data.items() if k not in named}
@@ -646,10 +654,10 @@ def _extras(data: Dict[str, Any], named) -> Dict[str, Any]:
 def _error_message(raw_data: Dict[str, Any]) -> Message:
     """An ErrorMessage from either wire format."""
     # Handle both old format (data.error_code) and new format (error_type at top level)
-    data = raw_data.get("data", {})
+    data = _data_of(raw_data)
     error_code = raw_data.get("error_type") or data.get("error_code", "")
     error_message = raw_data.get("message") or data.get("error_message", "")
-    details = data.get("details") if data else raw_data.get("data", {})
+    details = data.get("details") if data else _data_of(raw_data)
     return ErrorMessage(
         error_code=error_code,
         error_message=error_message,
@@ -663,7 +671,7 @@ def _typed_message(  # NOSONAR
     message_type = raw_data.get("message_type")
 
     if message_type == MessageType.SYSTEM_INFO:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         hostname = data.get("hostname", "")
         return SystemInfoMessage(
             hostname=hostname,
@@ -673,7 +681,7 @@ def _typed_message(  # NOSONAR
             **_extras(data, ["hostname", "ipv4", "ipv6", "platform"])
         )
     if message_type == MessageType.COMMAND:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         command_type = data.get("command_type", "")
         return CommandMessage(
             command_type=command_type,
@@ -681,7 +689,7 @@ def _typed_message(  # NOSONAR
             timeout=data.get("timeout", 300),
         )
     if message_type == MessageType.COMMAND_RESULT:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return CommandResultMessage(
             command_id=data.get("command_id", ""),
             success=data.get("success", False),
@@ -691,7 +699,7 @@ def _typed_message(  # NOSONAR
             command_type=data.get("command_type"),
         )
     if message_type == MessageType.HEARTBEAT:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return HeartbeatMessage(
             agent_status=data.get("agent_status", "healthy"),
             system_load=data.get("system_load"),
@@ -704,7 +712,7 @@ def _typed_message(  # NOSONAR
     if message_type == MessageType.ERROR:
         return _error_message(raw_data)
     if message_type == MessageType.OS_VERSION_UPDATE:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return OSVersionUpdateMessage(
             platform=data.get("platform"),
             platform_release=data.get("platform_release"),
@@ -729,7 +737,7 @@ def _typed_message(  # NOSONAR
             )
         )
     if message_type == MessageType.HARDWARE_UPDATE:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return HardwareUpdateMessage(
             cpu_vendor=data.get("cpu_vendor"),
             cpu_model=data.get("cpu_model"),
@@ -756,7 +764,7 @@ def _typed_message(  # NOSONAR
             )
         )
     if message_type == MessageType.USER_ACCESS_UPDATE:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return UserAccessUpdateMessage(
             users=data.get("users"),
             groups=data.get("groups"),
@@ -783,7 +791,7 @@ def _typed_message(  # NOSONAR
             )
         )
     if message_type == MessageType.SOFTWARE_INVENTORY_UPDATE:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return SoftwareInventoryUpdateMessage(
             software_packages=data.get("software_packages"),
             platform=data.get("platform"),
@@ -800,7 +808,7 @@ def _typed_message(  # NOSONAR
             )
         )
     if message_type == MessageType.HOST_APPROVED:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return HostApprovedMessage(
             host_id=data.get("host_id"),
             approval_status=data.get("approval_status", "approved"),
@@ -841,7 +849,7 @@ def _typed_message(  # NOSONAR
             )
         )
     if message_type == MessageType.DIAGNOSTIC_COLLECTION_RESULT:
-        data = raw_data.get("data", {})
+        data = _data_of(raw_data)
         return DiagnosticCollectionResultMessage(
             collection_id=data.get("collection_id"),
             success=data.get("success", True),

@@ -134,6 +134,51 @@ def version_from_row(text: Optional[str]) -> Optional[str]:
     return match.group(0) if match else None
 
 
+# Methods offered only when something names a newer release (the agent's
+# report or an update-scan row): the tool would find its own target, but with
+# none named there is nothing to upgrade to, and an untargeted start ran
+# anyway (x13s, an Insider host offered no feature update, production
+# 2026-12-20).
+OFFER_LISTED = frozenset({UBUNTU, OPENBSD, MACOS, WINDOWS})
+
+# The package that provides a method's tool when the agent reports it
+# ``missing_tool``, installed through the ordinary package install.  Only
+# where installing it is the whole fix: leapp needs the ELevate repository
+# added first, SUSEConnect a registered system, freebsd-update is base.
+TOOL_PACKAGES = {
+    NETBSD: "sysupgrade",  # pkgsrc sysutils/sysupgrade, through pkgin
+    UBUNTU: "ubuntu-release-upgrader-core",
+}
+
+_WINDOWS_FEATURE_VERSION = re.compile(r"\bversion\s+(\d{2}H\d)\b", re.IGNORECASE)
+_WINDOWS_BUILD = re.compile(r"\b(\d{5}(?:\.\d{1,6})?)\b")
+
+
+def windows_target(title: Optional[str]) -> Optional[str]:
+    """The release a Windows feature-update row offers: ``25H2`` from
+    "Windows 11, version 25H2", else its build number.  None for an Insider
+    flight -- SysManage never offers preview builds as a release upgrade --
+    and for a title naming neither (a bare "Windows 11" would match every
+    update the agent's title filter sees)."""
+    text = str(title or "")
+    if "insider" in text.lower():
+        return None
+    for pattern in (_WINDOWS_FEATURE_VERSION, _WINDOWS_BUILD):
+        match = pattern.search(text)
+        if match:
+            return match.group(1).upper()
+    return None
+
+
+def target_from_row(
+    package_manager: Optional[str], text: Optional[str]
+) -> Optional[str]:
+    """The target an update-scan row names, read the way its method needs."""
+    if ROW_METHODS.get(package_manager or "") == WINDOWS:
+        return windows_target(text)
+    return version_from_row(text)
+
+
 _CODE = re.compile(r"^[a-z][a-z0-9_]{0,39}\Z")
 _VERSION = re.compile(r"^[A-Za-z0-9._-]{1,50}\Z")
 _RESULT_STATUSES = ("succeeded", "failed")
@@ -180,6 +225,9 @@ def normalize_section(value) -> Optional[dict]:
         "current": _text(value.get("current"), 50) or "",
         "targets": targets,
         "needs_target": method in NEEDS_TARGET,
+        # The agent could not learn what is newer yet (Ubuntu: no
+        # announcement, meta-release file never read): not "up to date".
+        "targets_unknown": value.get("targets_unknown") is True,
     }
     if not section["supported"] and section["reason"] is None:
         section["reason"] = "unsupported_os"

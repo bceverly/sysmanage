@@ -25,16 +25,16 @@ from typing import Any, Dict, Optional
 
 from backend.services import os_family
 
+_RELEASE_PREVIEW = "Release Preview"
 # BranchName values -> the channel's name as Microsoft writes it.
 _CHANNELS = {
     "dev": "Dev",
     "beta": "Beta",
     "canary": "Canary",
     "canarychannel": "Canary",
-    "releasepreview": "Release Preview",
-    "release preview": "Release Preview",
+    "releasepreview": _RELEASE_PREVIEW,
+    "release preview": _RELEASE_PREVIEW,
 }
-_RELEASE_PREVIEW = "Release Preview"
 # ManagePreviewBuildsPolicyValue: 1 = stop preview builds at the next release.
 _LEAVE_AT_NEXT_RELEASE = 1
 

@@ -24,7 +24,7 @@ from sqlalchemy.orm import backref, relationship
 
 from backend.persistence.db import Base
 from backend.persistence.models.core import GUID
-from backend.security.at_rest import EncryptedString
+from backend.security.at_rest import EncryptedJSON, EncryptedString
 
 # Constants
 HOST_ID_FK = "host.id"
@@ -539,7 +539,9 @@ class NotificationChannel(Base):
     channel_type = Column(
         String(50), nullable=False
     )  # "email", "webhook", "slack", "teams"
-    config = Column(JSON, nullable=False)  # Channel-specific configuration
+    # Channel-specific configuration: webhook URLs and headers that carry
+    # tokens, so it is stored encrypted (ROADMAP 28.5, q166secretsdigest).
+    config = Column(EncryptedJSON, nullable=False)
     enabled = Column(Boolean, nullable=False, default=True)
     created_at = Column(
         DateTime,

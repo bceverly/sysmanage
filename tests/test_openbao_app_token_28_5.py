@@ -40,12 +40,20 @@ class _FakeBao:
         self.refuse = set(refuse)
         self.calls = []
         self.created = []
+        self.policies = ["default", "root", "sysmanage-app"]
+        self.bodies = {}
 
     def __call__(self, addr, path, method="GET", payload=None, token=None, **_):
         self.calls.append((method, path, payload, token))
         for prefix in self.refuse:
             if path.startswith(prefix):
                 return 403, {"errors": ["permission denied"]}
+        if path == "/v1/sys/auth":
+            return 200, {"data": {"token/": {"accessor": "auth_token_t1"}}}
+        if path == "/v1/sys/policies/acl?list=true":
+            return 200, {"data": {"keys": list(self.policies)}}
+        if method == "GET" and path in self.bodies:
+            return 200, {"data": {"policy": self.bodies[path]}}
         if path == "/v1/auth/token/lookup":
             policies = self.known.get(payload["token"])
             if policies is None:
@@ -155,7 +163,9 @@ def test_root_only_when_asked_or_refused(helper, tmp_path, capsys):
     with patch.object(helper, "_api", bao):
         helper._deliver_app_token(_args(tmp_path, root_app_token=True), ROOT)
     assert (tmp_path / "openbao-token").read_text() == ROOT
-    assert not bao.calls
+    # No app token is made; the fixed tenant policy and roles still are.
+    assert not [c for c in bao.calls if c[1] == "/v1/auth/token/create"]
+    assert not [c for c in bao.calls if c[1].endswith("/sysmanage-app")]
     with patch.object(helper, "_api", _FakeBao(refuse=("/v1/auth/token/create",))):
         helper._deliver_app_token(_args(tmp_path), ROOT)
     assert (tmp_path / "openbao-token").read_text() == ROOT
@@ -229,3 +239,159 @@ def test_a_root_token_is_reported_a_periodic_one_is_not(caplog):
     with caplog.at_level("WARNING", logger=vault_service.logger.name):
         assert app.renew_own_token() is True
     assert "ROOT token" not in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# Tenant backup key tokens: one fixed policy, written as root (2026-12-20).
+# With create/update on sys/policies/acl/sysmanage-backup-* and a role that
+# minted any sysmanage-backup-* policy, the app token could write a policy
+# granting everything and mint a token with it.
+# ---------------------------------------------------------------------------
+
+_PB = Path(__file__).resolve().parents[1] / "scripts" / "provision_bootstrap.py"
+
+
+def test_the_app_token_may_not_write_a_policy(helper):
+    policy = helper.app_policy("secret", "database")
+    (line,) = [x for x in policy.splitlines() if "sys/policies" in x]
+    assert line == (
+        'path "sys/policies/acl/sysmanage-backup-*" { capabilities = ["delete"] }'
+    )
+
+
+def test_the_tenant_policy_reaches_only_the_aliased_mount(helper):
+    policy = helper.tenant_backup_policy("auth_token_t1")
+    mount = "sysmanage-backup-{{identity.entity.aliases.auth_token_t1.name}}"
+    paths = re.findall(r'path "([^"]+)"', policy)
+    assert paths == [
+        f"{mount}/data/*",
+        f"{mount}/metadata/*",
+        "auth/token/renew-self",
+        "auth/token/lookup-self",
+    ]
+    assert '"sudo"' not in policy
+
+
+def test_the_bootstrap_writes_the_same_tenant_policy(helper):
+    spec = importlib.util.spec_from_file_location("provision_bootstrap_lp", _PB)
+    boot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(boot)
+    assert boot.tenant_vault_policy("auth_token_t1") == helper.tenant_backup_policy(
+        "auth_token_t1"
+    )
+    assert boot.TENANT_VAULT_POLICY == helper.TENANT_BACKUP_POLICY
+    assert boot.TENANT_VAULT_ROLE == helper.TENANT_BACKUP_ROLE
+
+
+def test_the_tenant_role_mints_only_the_fixed_policy(helper, tmp_path):
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    bao = _FakeBao()
+    with patch.object(helper, "_api", bao):
+        assert helper.ensure_app_token("http://bao", ROOT, str(keyfile)) == APP
+    (role,) = [
+        c[2]
+        for c in bao.calls
+        if c[1] == "/v1/auth/token/roles/sysmanage-tenant-backup"
+    ]
+    assert role["allowed_policies"] == ["sysmanage-tenant-backup"]
+    assert role["allowed_policies_glob"] == []
+    assert role["allowed_entity_aliases"] == ["*-*-*-*-*"]
+    (fixed,) = [
+        c[2]["policy"]
+        for c in bao.calls
+        if c[1] == "/v1/sys/policies/acl/sysmanage-tenant-backup"
+    ]
+    assert "aliases.auth_token_t1.name" in fixed
+
+
+def test_old_tenant_policies_are_put_back_and_strangers_removed(helper, tmp_path):
+    tenant = "0f3c2a1b-aaaa-bbbb-cccc-000000000001"
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    bao = _FakeBao()
+    bao.policies += [f"sysmanage-backup-{tenant}", "sysmanage-backup-evil"]
+    with patch.object(helper, "_api", bao):
+        helper.ensure_app_token("http://bao", ROOT, str(keyfile))
+    rewritten = [
+        c
+        for c in bao.calls
+        if c[1] == f"/v1/sys/policies/acl/sysmanage-backup-{tenant}"
+    ]
+    assert [c[0] for c in rewritten] == ["PUT"]
+    assert rewritten[0][2]["policy"] == helper.legacy_tenant_policy(
+        f"sysmanage-backup-{tenant}"
+    )
+    removed = [c for c in bao.calls if c[1].endswith("/sysmanage-backup-evil")]
+    assert [c[0] for c in removed] == ["DELETE"]
+
+
+_OLD_PROVISIONER = """path "sys/mounts/sysmanage-backup-*" { capabilities = ["create", "update", "read", "delete"] }
+path "sys/policies/acl/sysmanage-backup-*" { capabilities = ["create", "update", "read", "delete"] }
+path "auth/token/create/sysmanage-tenant-backup" { capabilities = ["create", "update"] }
+"""
+
+
+def test_an_upgraded_provisioner_policy_loses_its_policy_writes(helper, tmp_path):
+    """The policy bootstrap wrote before 2026-12-20 stays until bootstrap runs
+    again; each OpenBAO start takes the writes away (lab: 3.16.1.21)."""
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    bao = _FakeBao()
+    bao.bodies["/v1/sys/policies/acl/sysmanage-provisioner"] = _OLD_PROVISIONER
+    with patch.object(helper, "_api", bao):
+        helper.ensure_app_token("http://bao", ROOT, str(keyfile))
+    (put,) = [
+        c
+        for c in bao.calls
+        if c[0] == "PUT" and c[1] == "/v1/sys/policies/acl/sysmanage-provisioner"
+    ]
+    text = put[2]["policy"]
+    assert (
+        'path "sys/policies/acl/sysmanage-backup-*" { capabilities = ["delete"] }'
+        in text
+    )
+    assert text.count("\n") == _OLD_PROVISIONER.count("\n")
+    assert 'path "sys/mounts/sysmanage-backup-*" { capabilities = ["create"' in text
+
+
+def test_a_tightened_or_missing_provisioner_policy_is_left_alone(helper, tmp_path):
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    for bodies in ({}, {"/v1/sys/policies/acl/sysmanage-provisioner": "x"}):
+        bao = _FakeBao()
+        bao.bodies.update(bodies)
+        with patch.object(helper, "_api", bao):
+            helper.ensure_app_token("http://bao", ROOT, str(keyfile))
+        assert not [
+            c
+            for c in bao.calls
+            if c[0] == "PUT" and c[1].endswith("/sysmanage-provisioner")
+        ]
+
+
+def test_without_the_token_mount_nothing_is_half_written(helper, tmp_path):
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    bao = _FakeBao(refuse=("/v1/sys/auth",))
+    with patch.object(helper, "_api", bao):
+        assert helper.ensure_app_token("http://bao", ROOT, str(keyfile)) is None
+    assert not [c for c in bao.calls if c[1].startswith("/v1/auth/token/roles/")]
+
+
+def test_the_root_escape_hatch_still_writes_the_roles(helper, tmp_path):
+    keyfile = tmp_path / "init.json"
+    keyfile.write_text(json.dumps({"root_token": ROOT}))
+    bao = _FakeBao()
+    args = argparse.Namespace(
+        root_app_token=True,
+        addr="http://bao",
+        keyfile=str(keyfile),
+        app_token_file=str(tmp_path / "tok"),
+        app_token_owner=None,
+        kv_mount="secret",
+        db_mount="database",
+    )
+    with patch.object(helper, "_api", bao), patch.object(helper, "_write_app_token"):
+        helper._deliver_app_token(args, ROOT)  # pylint: disable=protected-access
+    assert "/v1/auth/token/roles/sysmanage-tenant-backup" in _paths(bao, "POST")

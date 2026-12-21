@@ -9,6 +9,10 @@ method its agent reports, whether it can run it (and the reason when not),
 its version, the targets it knows, and its newest job with the agent's
 result.  ``POST /os-upgrades/hosts/{host_id}/release-upgrade`` starts one
 (services/release_upgrade_service).
+``POST /os-upgrades/hosts/{host_id}/install-tool`` installs the package a
+host's missing release-upgrade tool comes in (NetBSD's pkgsrc sysupgrade)
+through the ordinary package install, then asks the agent for a fresh
+capability report, so the next look at the table offers the upgrade.
 """
 
 import logging
@@ -19,11 +23,14 @@ from pydantic import BaseModel
 
 from backend.api.child_host_utils import load_user_on_main
 from backend.api.error_constants import error_internal_server
+from backend.api.packages_models import PackageInstallRequest
+from backend.api.packages_operations import install_packages_operation
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.security.roles import SecurityRoles
+from backend.services import agent_capability_service
 from backend.services import release_upgrade_service as service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 
@@ -44,6 +51,7 @@ def _refusal(error: service.ReleaseUpgradeError) -> str:
         service.REASON_NEEDS_TARGET: _("Choose the release to upgrade to"),
         "invalid_target": _("Invalid target version"),
         service.REASON_NOT_NEWER: _("Only a newer release can be upgraded to"),
+        service.REASON_NOTHING_OFFERED: _("No newer release is offered to this host"),
     }
     return known.get(
         error.code, _("This host cannot take a release upgrade (%s)") % error.code
@@ -115,3 +123,48 @@ def start_release_upgrade(
             details={"job_id": job["id"], "method": job.get("method")},
         )
         return {"result": True, "job": job}
+
+
+@router.post("/os-upgrades/hosts/{host_id}/install-tool")
+def install_release_upgrade_tool(
+    host_id: str,
+    dependencies=Depends(JWTBearer()),
+    current_user: str = Depends(get_current_user),
+):
+    """Install the package that provides this host's missing release-upgrade
+    tool.  The server names the package, from the agent's report: the
+    request carries none.  The package install checks the Add Package role,
+    writes its own audit entry and installation request; the capability
+    refresh is queued behind it (the agent runs commands in order), so its
+    report already sees the tool.  The role is checked first, before the
+    host is looked up, so a refusal reveals nothing (ROADMAP 28.5)."""
+    user = load_user_on_main(current_user)
+    if not user.has_role(SecurityRoles.ADD_PACKAGE):
+        raise HTTPException(
+            status_code=403,
+            detail=_("Permission denied: ADD_PACKAGE role required"),
+        )
+    with request_sessionmaker()() as session:
+        host = (
+            session.query(models.Host)
+            .filter(models.Host.id == host_id, models.Host.active.is_(True))
+            .first()
+        )
+        if host is None:
+            raise HTTPException(status_code=404, detail=_("Host not found"))
+        answer = service.eligibility(host, service.detected_targets(session, host.id))
+        package = answer.get("install_package")
+        if not package:
+            raise HTTPException(
+                status_code=409,
+                detail=_("This host is not missing a tool SysManage can install"),
+            )
+        result = install_packages_operation(
+            str(host.id),
+            PackageInstallRequest(package_names=[package], requested_by=current_user),
+            session,
+            current_user,
+        )
+        agent_capability_service.request_refresh(session, host.id)
+        session.commit()
+        return dict(result.model_dump(), package=package)

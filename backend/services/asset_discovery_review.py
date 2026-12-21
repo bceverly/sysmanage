@@ -157,13 +157,16 @@ def list_devices(
             .exists()
         )
     if search:
-        pattern = "%" + search.strip().lower() + "%"
+        # % and _ are characters here, not LIKE wildcards (28.5).
+        needle = search.strip().lower()
         query = query.filter(
             or_(
-                func.lower(DiscoveredAsset.identity).like(pattern),
-                func.lower(DiscoveredAsset.last_ip).like(pattern),
+                func.lower(DiscoveredAsset.identity).contains(needle, autoescape=True),
+                func.lower(DiscoveredAsset.last_ip).contains(needle, autoescape=True),
                 # The names it announces (a JSON list; matched as its text).
-                func.lower(cast(DiscoveredAsset.hostnames, String)).like(pattern),
+                func.lower(cast(DiscoveredAsset.hostnames, String)).contains(
+                    needle, autoescape=True
+                ),
             )
         )
     total = query.count()

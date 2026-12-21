@@ -172,7 +172,7 @@ def _client(responses):
         def __exit__(self, *_exc):
             return False
 
-    return patch(f"{MOD}.httpx.Client", return_value=_Client()), calls
+    return patch(f"{MOD}.BoundedClient", return_value=_Client()), calls
 
 
 def _sockets(open_ports=()):
@@ -614,7 +614,7 @@ class TestCheckHealth:
                 return False
 
         maker, engine = _bound(self._session(_settings_row()))
-        with maker, engine, patch(f"{MOD}.httpx.Client", return_value=_Client()):
+        with maker, engine, patch(f"{MOD}.BoundedClient", return_value=_Client()):
             out = gl.check_graylog_health()
         assert out.healthy is False
         assert fragment in out.error

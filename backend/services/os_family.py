@@ -277,7 +277,9 @@ def details_of(raw: Any) -> Dict[str, Any]:
     if isinstance(raw, (str, bytes)) and raw:
         try:
             parsed = json.loads(raw)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, RecursionError):
+            # RecursionError: an agent's JSON nested deeper than the decoder
+            # goes (fuzz, ROADMAP 28.7) -- it raised out of every reader.
             return {}
         return parsed if isinstance(parsed, dict) else {}
     return {}

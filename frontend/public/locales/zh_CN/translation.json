@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "已在此主机的代理配置文件中关闭",
     "reasonRollingRelease": "滚动发行版：没有可升级到的更新版本",
     "reasonNoInPlaceUpgrade": "此版本无法就地升级到更新的版本",
-    "reasonNeedsVolumeOwner": "需要卷所有者的密码（Apple Silicon），而代理没有该密码",
+    "reasonNeedsVolumeOwner": "需要宗卷所有者的密码 (Apple 芯片)：请通过“设置宗卷所有者密码”进行设置",
     "reasonWindowsServer": "Windows Server 没有功能更新；就地升级需要安装介质"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "新版本正在等待数据库迁移，迁移运行后即会应用",
       "importFailed": "新版本未能加载",
       "routesFailed": "新版本的路由未能挂载",
-      "seamFailed": "新版本缺少多租户挂钩"
+      "seamFailed": "新版本缺少多租户挂钩",
+      "downgrade": "提供的版本比此服务器已运行过的版本更旧 (已拒绝降级)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "安全警告",
     "selectRole": "选择角色",
     "signatureInformation": "签名信息",
+    "engineVersion": "引擎版本",
+    "signatureAge": "签名时效",
+    "signaturesStale": "签名已过时：上次更新已超过 {{days}} 天，因此该产品可能会漏掉较新的恶意软件。请检查此主机能否下载签名更新。",
     "software": "软件",
     "status": "状态",
     "statusLastUpdated": "状态最后更新",
@@ -3800,6 +3804,8 @@
     "addError": "添加错误",
     "addRepository": "添加仓库",
     "addSuccess": "添加成功",
+    "allowUnsigned": "允许未签名（内部存储库）",
+    "allowUnsignedWarning": "pkg 将在不检查任何签名的情况下安装此存储库中的软件包。仅对您自己控制的内部存储库使用此选项。",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "仓库标识符",
     "coprHelp": "Copr 帮助",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "特定于主机",
     "loadError": "加载错误",
     "name": "名称",
+    "noneOnOpenBsd": "OpenBSD 没有第三方软件源：软件包仅来自该版本自身的软件包集，镜像通过 installurl 设置",
+    "notYetOnOs": "SysManage 目前还无法在此操作系统上管理第三方软件源",
     "obsDistroVersion": "发行版版本",
     "obsDistroVersionHelp": "例如，openSUSE_Tumbleweed",
     "obsHelp": "OBS 帮助",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "例如，devel:languages:python",
     "obsRepoName": "仓库名称",
     "obsRepoNameHelp": "例如，python-devel",
+    "obsRepoUrl": "OBS 仓库 URL",
     "obsUrl": "基础URL",
     "obsUrlHelp": "OBS仓库的基础URL",
     "pkgRepoIdentifier": "仓库名称",
     "pkgRepoName": "仓库名称",
     "pkgRepoNameHelp": "例如:my-custom-repo",
     "pkgRepoUrl": "仓库 URL",
-    "pkgRepoUrlHelp": "例如:http://example.com/packages",
+    "pkgRepoUrlHelp": "例如:https://example.com/packages",
     "pkgsrcIdentifier": "仓库名称",
     "pkgsrcName": "仓库名称",
     "pkgsrcNameHelp": "例如:wip 或 custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "需要特权模式",
     "repoIdentifierRequired": "需要仓库标识符",
     "requiresPrivileged": "主机必须以特权模式运行",
+    "signatureFingerprints": "指纹目录 (fingerprints)",
+    "signaturePathFingerprints": "主机上的指纹目录",
+    "signaturePathHelp": "位于 /etc, /usr/local/etc 或 /usr/share/keys 下、由 root 拥有的路径，例如 /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "主机上的公钥文件",
+    "signaturePubkey": "公钥 (pubkey)",
+    "signatureRequired": "请输入签名密钥路径，或将该存储库标记为未签名的内部存储库。",
+    "signatureType": "签名类型",
     "source": "来源",
     "tapIdentifier": "Tap 标识符",
     "tapRepo": "Tap 仓库",
@@ -3864,6 +3880,7 @@
     "title": "标题",
     "type": "类型",
     "typeLabel": "类型",
+    "unavailable": "此主机无法使用第三方软件源：{{reason}}",
     "unknown": "未知",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "选择 Chocolatey 或 winget",
     "windowsUrl": "仓库 URL",
     "windowsUrlHelp": "例如:https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS 仓库 URL",
-    "noneOnOpenBsd": "OpenBSD 没有第三方软件源：软件包仅来自该版本自身的软件包集，镜像通过 installurl 设置",
-    "notYetOnOs": "SysManage 目前还无法在此操作系统上管理第三方软件源",
-    "unavailable": "此主机无法使用第三方软件源：{{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "管理报告模板",
       "manage_dynamic_secrets": "管理动态密钥",
       "manage_alerting": "管理告警",
-      "manage_provisioning": "管理置备"
+      "manage_provisioning": "管理置备",
+      "manage_volume_owner_passwords": "管理宗卷所有者密码"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "请升级代理：此版本的代理无法升级此操作系统",
-      "imageMode": "镜像模式主机：请改为更新操作系统镜像"
+      "imageMode": "镜像模式主机：请改为更新操作系统镜像",
+      "noHostCertificate": "宗卷所有者密码已设置，但这台 Mac 没有来自其代理的客户端证书可用于加密密码",
+      "hostCertificateExpired": "宗卷所有者密码已设置，但这台 Mac 的客户端证书已过期"
     },
     "status": {
       "pending": "正在等待代理",
@@ -7906,7 +7922,11 @@
       "succeeded": "已升级",
       "failed": "失败",
       "rolledBack": "已回滚"
-    }
+    },
+    "availableTargets": "安装后可用：{{targets}}",
+    "installTool": "安装 {{package}}",
+    "toolInstallQueued": "正在 {{host}} 上安装 {{package}}。代理报告该工具后即会提供升级；届时请重新加载此页面。",
+    "installFailed": "无法安装该工具"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "仍然立即重启",
     "confirmTitle": "立即重启？",
     "confirmText": "重启会停止正在运行的备份作业（{{job}}）。主机恢复后约 30 分钟会再次运行。"
+  },
+  "volumeOwner": {
+    "title": "{{host}} 的宗卷所有者密码",
+    "why": "搭载 Apple 芯片的 Mac 只有在提供宗卷所有者的密码时才会安装 macOS 更新和升级。宗卷所有者是可以解锁其启动磁盘的账户，通常是设置这台 Mac 时创建的管理员账户。",
+    "how": "SysManage 将密码保存在其保管库 (OpenBAO) 中，从不保存在数据库中。密码只会放在安装 macOS 更新的已签名命令中发送，并用这台 Mac 自己的密钥加密，再通过标准输入交给安装程序。它绝不会写入 Mac 的磁盘、记录到日志，也不会在这里再次显示。",
+    "keyExpired": "这台 Mac 的客户端证书已过期，因此在代理续订证书之前无法向它发送密码。",
+    "noKey": "这台 Mac 还没有来自其代理的客户端证书，因此无法向它发送密码。请更新代理并让它申请证书。",
+    "setBy": "由 {{who}} 于 {{when}} 为账户 {{account}} 设置。",
+    "unknownUser": "未知用户",
+    "saveFailed": "无法保存密码。",
+    "removeFailed": "无法删除密码。",
+    "noRole": "更改它需要“管理宗卷所有者密码”角色。",
+    "confirmRemove": "要从保管库中删除密码吗？这台 Mac 上的 macOS 更新和升级将再次需要它。",
+    "username": "宗卷所有者的账户名称",
+    "usernameHelp": "账户的简短名称，例如管理员账户",
+    "password": "密码",
+    "remove": "删除",
+    "removeConfirmed": "删除密码",
+    "replace": "替换",
+    "save": "保存",
+    "needed": "这台 Mac 需要宗卷所有者的密码才能从 SysManage 安装 macOS 更新和升级。",
+    "manage": "宗卷所有者密码",
+    "setAction": "设置宗卷所有者密码"
   }
 }

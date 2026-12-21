@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "تم تعطيله في ملف تكوين وكيل المضيف",
     "reasonRollingRelease": "إصدار متجدد باستمرار: لا يوجد إصدار أحدث للترقية إليه",
     "reasonNoInPlaceUpgrade": "لا تتوفر لهذا الإصدار ترقية في مكانها إلى إصدار أحدث",
-    "reasonNeedsVolumeOwner": "يتطلب كلمة مرور مالك وحدة التخزين (Apple Silicon)، وهي غير متاحة للوكيل",
+    "reasonNeedsVolumeOwner": "يحتاج إلى كلمة مرور مالك وحدة التخزين (شريحة Apple): عيّنها عبر تعيين كلمة مرور مالك وحدة التخزين",
     "reasonWindowsServer": "لا توجد تحديثات ميزات لـ Windows Server؛ تتطلب الترقية في مكانها وسائط التثبيت"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "ينتظر الإصدار الجديد عمليات ترحيل قاعدة البيانات ويُطبَّق بعد تشغيلها",
       "importFailed": "لم يتم تحميل الإصدار الجديد",
       "routesFailed": "لم يتم تركيب مسارات الإصدار الجديد",
-      "seamFailed": "يفتقر الإصدار الجديد إلى خطافات تعدد المستأجرين"
+      "seamFailed": "يفتقر الإصدار الجديد إلى خطافات تعدد المستأجرين",
+      "downgrade": "الإصدار المعروض أقدم من إصدار شغّله هذا الخادم من قبل (تم رفض الرجوع إلى إصدار أقدم)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "تحذير أمني",
     "selectRole": "اختيار دور",
     "signatureInformation": "معلومات التوقيع",
+    "engineVersion": "إصدار المحرك",
+    "signatureAge": "عمر التوقيعات",
+    "signaturesStale": "التوقيعات قديمة: آخر تحديث لها كان قبل أكثر من {{days}} أيام، لذا قد يفوت هذا المنتج البرامج الضارة الأحدث. تحقق من أن هذا المضيف يستطيع تنزيل تحديثات التوقيعات الخاصة به.",
     "software": "البرنامج",
     "status": "الحالة",
     "statusLastUpdated": "آخر تحديث للحالة",
@@ -3800,6 +3804,8 @@
     "addError": "خطأ في الإضافة",
     "addRepository": "إضافة مستودع",
     "addSuccess": "تمت الإضافة بنجاح",
+    "allowUnsigned": "السماح بدون توقيع (مستودع داخلي)",
+    "allowUnsignedWarning": "سيثبّت pkg الحزم من هذا المستودع دون التحقق من أي توقيع. استخدم هذا الخيار فقط لمستودع داخلي تتحكم فيه.",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "معرّف المستودع",
     "coprHelp": "مساعدة Copr",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "خاص بالمضيف",
     "loadError": "خطأ في التحميل",
     "name": "الاسم",
+    "noneOnOpenBsd": "لا يحتوي OpenBSD على مستودعات خارجية: تأتي الحزم فقط من مجموعة الإصدار نفسه، ويُضبط الخادم المرآة باستخدام installurl",
+    "notYetOnOs": "لا يستطيع SysManage بعد إدارة المستودعات الخارجية على نظام التشغيل هذا",
     "obsDistroVersion": "إصدار التوزيعة",
     "obsDistroVersionHelp": "مثال: openSUSE_Tumbleweed",
     "obsHelp": "مساعدة OBS",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "مثال: devel:languages:python",
     "obsRepoName": "اسم المستودع",
     "obsRepoNameHelp": "مثال: python-devel",
+    "obsRepoUrl": "عنوان URL لمستودع OBS",
     "obsUrl": "URL الأساسي",
     "obsUrlHelp": "URL الأساسي لمستودعات OBS",
     "pkgRepoIdentifier": "اسم المستودع",
     "pkgRepoName": "اسم المستودع",
     "pkgRepoNameHelp": "مثل my-custom-repo",
     "pkgRepoUrl": "عنوان URL للمستودع",
-    "pkgRepoUrlHelp": "مثل http://example.com/packages",
+    "pkgRepoUrlHelp": "مثل https://example.com/packages",
     "pkgsrcIdentifier": "اسم المستودع",
     "pkgsrcName": "اسم المستودع",
     "pkgsrcNameHelp": "مثل wip أو custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "الوضع المميز مطلوب",
     "repoIdentifierRequired": "معرّف المستودع مطلوب",
     "requiresPrivileged": "يجب أن يعمل المضيف في وضع الامتيازات",
+    "signatureFingerprints": "مجلد البصمات (fingerprints)",
+    "signaturePathFingerprints": "مجلد البصمات على المضيف",
+    "signaturePathHelp": "مسار يملكه root ضمن /etc, /usr/local/etc أو /usr/share/keys، مثل /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "ملف المفتاح العام على المضيف",
+    "signaturePubkey": "المفتاح العام (pubkey)",
+    "signatureRequired": "أدخل مسار مفتاح التوقيع، أو ميّز المستودع كمستودع داخلي غير موقَّع.",
+    "signatureType": "نوع التوقيع",
     "source": "المصدر",
     "tapIdentifier": "معرّف Tap",
     "tapRepo": "مستودع Tap",
@@ -3864,6 +3880,7 @@
     "title": "العنوان",
     "type": "النوع",
     "typeLabel": "نوع",
+    "unavailable": "المستودعات الخارجية غير متاحة على هذا المضيف: {{reason}}",
     "unknown": "غير معروف",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "اختر Chocolatey أو winget",
     "windowsUrl": "عنوان URL للمستودع",
     "windowsUrlHelp": "مثل https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "عنوان URL لمستودع OBS",
-    "noneOnOpenBsd": "لا يحتوي OpenBSD على مستودعات خارجية: تأتي الحزم فقط من مجموعة الإصدار نفسه، ويُضبط الخادم المرآة باستخدام installurl",
-    "notYetOnOs": "لا يستطيع SysManage بعد إدارة المستودعات الخارجية على نظام التشغيل هذا",
-    "unavailable": "المستودعات الخارجية غير متاحة على هذا المضيف: {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "إدارة قوالب التقارير",
       "manage_dynamic_secrets": "إدارة الأسرار الديناميكية",
       "manage_alerting": "إدارة التنبيهات",
-      "manage_provisioning": "إدارة التجهيز"
+      "manage_provisioning": "إدارة التجهيز",
+      "manage_volume_owner_passwords": "إدارة كلمات مرور مالكي وحدات التخزين"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "قم بترقية الوكيل: لا يستطيع إصدار الوكيل هذا ترقية نظام التشغيل هذا",
-      "imageMode": "مضيف بنمط الصورة: حدّث صورة نظام التشغيل بدلاً من ذلك"
+      "imageMode": "مضيف بنمط الصورة: حدّث صورة نظام التشغيل بدلاً من ذلك",
+      "noHostCertificate": "كلمة مرور مالك وحدة التخزين معيّنة، لكن جهاز Mac هذا لا يملك شهادة عميل من وكيله لتشفيرها بها",
+      "hostCertificateExpired": "كلمة مرور مالك وحدة التخزين معيّنة، لكن صلاحية شهادة العميل لجهاز Mac هذا انتهت"
     },
     "status": {
       "pending": "في انتظار الوكيل",
@@ -7906,7 +7922,11 @@
       "succeeded": "تمت الترقية",
       "failed": "فشل",
       "rolledBack": "تم التراجع"
-    }
+    },
+    "availableTargets": "متاح بعد التثبيت: {{targets}}",
+    "installTool": "تثبيت {{package}}",
+    "toolInstallQueued": "جارٍ تثبيت {{package}} على {{host}}. ستُعرض الترقية بمجرد أن يُبلغ الوكيل عن الأداة؛ أعد تحميل هذه الصفحة حينها.",
+    "installFailed": "تعذّر تثبيت الأداة"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "إعادة التشغيل الآن على أي حال",
     "confirmTitle": "إعادة التشغيل الآن؟",
     "confirmText": "توقف إعادة التشغيل مهمة النسخ الاحتياطي الجارية ({{job}}). تعمل المهمة مجددًا بعد نحو 30 دقيقة من عودة المضيف."
+  },
+  "volumeOwner": {
+    "title": "كلمة مرور مالك وحدة التخزين للمضيف {{host}}",
+    "why": "لا يثبّت جهاز Mac المزوّد بشريحة Apple تحديثات macOS وترقياته إلا بكلمة مرور مالك وحدة التخزين: وهو حساب مسموح له بفتح قفل قرص بدء التشغيل، وعادةً ما يكون حساب المسؤول الذي أُنشئ عند إعداد جهاز Mac.",
+    "how": "يحتفظ SysManage بكلمة المرور في خزنته (OpenBAO)، ولا يحفظها أبدًا في قاعدة بياناته. ولا تُرسل إلا داخل الأمر الموقّع الذي يثبّت تحديث macOS، مشفّرةً بالمفتاح الخاص بجهاز Mac هذا، وتُسلَّم إلى برنامج التثبيت عبر مدخله القياسي. ولا تُكتب أبدًا على قرص جهاز Mac، ولا تُسجَّل، ولا تُعرض هنا مرة أخرى.",
+    "keyExpired": "انتهت صلاحية شهادة العميل لجهاز Mac هذا، لذلك لا يمكن إرسال كلمة المرور إليه حتى يجدّدها الوكيل.",
+    "noKey": "لا يملك جهاز Mac هذا بعدُ شهادة عميل من وكيله، لذلك لا يمكن إرسال كلمة المرور إليه. حدّث الوكيل ودعه يطلب شهادته.",
+    "setBy": "عيّنها {{who}} في {{when}} للحساب {{account}}.",
+    "unknownUser": "مستخدم غير معروف",
+    "saveFailed": "تعذّر حفظ كلمة المرور.",
+    "removeFailed": "تعذّرت إزالة كلمة المرور.",
+    "noRole": "يتطلب تغييرها دور إدارة كلمات مرور مالكي وحدات التخزين.",
+    "confirmRemove": "هل تريد إزالة كلمة المرور من الخزنة؟ ستحتاج إليها تحديثات macOS وترقياته على جهاز Mac هذا مرة أخرى.",
+    "username": "اسم حساب مالك وحدة التخزين",
+    "usernameHelp": "الاسم المختصر للحساب، مثل حساب المسؤول",
+    "password": "كلمة المرور",
+    "remove": "إزالة",
+    "removeConfirmed": "إزالة كلمة المرور",
+    "replace": "استبدال",
+    "save": "حفظ",
+    "needed": "يحتاج جهاز Mac هذا إلى كلمة مرور مالك وحدة التخزين لتثبيت تحديثات macOS وترقياته من SysManage.",
+    "manage": "كلمة مرور مالك وحدة التخزين",
+    "setAction": "تعيين كلمة مرور مالك وحدة التخزين"
   }
 }

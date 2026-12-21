@@ -425,10 +425,12 @@ def get_host_software_packages(
 
         # Apply search filter if provided
         if search:
-            search_pattern = f"%{search}%"
+            # % and _ are characters here, not LIKE wildcards (28.5).
             query = query.filter(
-                models.SoftwarePackage.package_name.ilike(search_pattern)
-                | models.SoftwarePackage.package_description.ilike(search_pattern)
+                models.SoftwarePackage.package_name.icontains(search, autoescape=True)
+                | models.SoftwarePackage.package_description.icontains(
+                    search, autoescape=True
+                )
             )
 
         # Get total count
@@ -552,9 +554,9 @@ async def update_or_create_host(  # NOSONAR
 
         # Generate host_token for existing hosts that don't have one (migration support)
         if not host.host_token:
-            from backend.persistence.models import generate_secure_host_token
+            from backend.security import host_credential  # noqa: PLC0415
 
-            host.host_token = generate_secure_host_token()
+            host_credential.issue(host)
             logger.info("Generated new host_token for existing host")
 
         # Don't modify approval_status for existing hosts - preserve the current status
@@ -564,16 +566,12 @@ async def update_or_create_host(  # NOSONAR
             "Creating new host with script_execution_enabled=%s",
             sanitize_log(script_execution_enabled),
         )
-        # Generate secure host token
-        from backend.persistence.models import generate_secure_host_token
-
-        host_token = generate_secure_host_token()
+        from backend.security import host_credential  # noqa: PLC0415
 
         host = models.Host(
             fqdn=hostname,
             ipv4=ipv4,
             ipv6=ipv6,
-            host_token=host_token,  # Assign secure token
             last_access=datetime.now(timezone.utc),
             active=True,
             status="up",
@@ -582,6 +580,9 @@ async def update_or_create_host(  # NOSONAR
             is_agent_privileged=script_execution_enabled,  # If agent can enable scripts, it's privileged
             script_approval_required=bool(script_approval_required),
         )
+        # The token is kept as a digest; the plaintext stays on the object
+        # for this request's reply only (host_credential).
+        host_credential.issue(host)
         db_session.add(host)
 
     db_session.commit()

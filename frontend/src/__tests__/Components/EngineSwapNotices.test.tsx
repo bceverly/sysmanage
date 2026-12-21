@@ -60,6 +60,11 @@ describe('EngineSwapNotices', () => {
     expect(screen.queryByTestId('engine-swapped-banner')).toBeNull();
   });
 
+  it('says a refused downgrade is a downgrade (engine_floor)', () => {
+    render(<EngineSwapNotices swaps={[{ ...refused, to_version: '0.9.0', reason: 'downgrade' }]} />);
+    expect(screen.getByText(/older than one this server already ran/)).toBeInTheDocument();
+  });
+
   it('stops announcing a swap once dismissed, and remembers it', () => {
     const onDismiss = vi.fn();
     const { unmount } = render(<EngineSwapNotices swaps={[swapped]} onDismiss={onDismiss} />);

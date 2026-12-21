@@ -462,6 +462,9 @@ def _detach_main_module() -> None:
 
 def run(plan: dict) -> int:
     """The supervised server's parent process; blocks until it stops."""
+    from backend.utils import log_redaction  # noqa: PLC0415
+
+    log_redaction.install()
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -480,8 +483,8 @@ def run(plan: dict) -> int:
     )
     try:
         sock = bind(str(plan["host"]), int(plan["port"]))
-    except OSError as exc:
-        logger.error("Cannot listen on %s:%s: %s", plan["host"], plan["port"], exc)
+    except OSError:
+        logger.exception("Cannot listen on %s:%s", plan["host"], plan["port"])
         return 1
     _detach_main_module()
     supervisor = Supervisor(

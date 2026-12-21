@@ -68,7 +68,11 @@ def _reset_auth_throttles_and_session_cache():
 def pytest_configure(config):
     """Under SYSMANAGE_LOG_SCAN=1 (`make scan-test-logs`, ROADMAP 28.5): the
     backend logs at DEBUG and each xdist worker writes its own --log-file,
-    as tests/conftest.py does for the other tree."""
+    as tests/conftest.py does for the other tree.  Also marks this tree's
+    security regression tests (ROADMAP 28.7)."""
+    from tests.security_regression import suite as security_regression
+
+    security_regression.register(config)
     if not os.environ.get("SYSMANAGE_LOG_SCAN"):
         return
     import gc  # noqa: PLC0415

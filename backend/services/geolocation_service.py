@@ -138,6 +138,11 @@ def is_internal_ip(ip_str: str) -> bool:
         # forward malformed strings to MaxMind or ipapi.co.
         return True
 
+    if getattr(ip, "scope_id", None):
+        # ``2606:4700::1%x?y=1#`` parses (the scope id is free text) and would
+        # put a query in the ipapi.co URL; a scope only means anything on a
+        # local link anyway (CodeQL py/partial-ssrf, ROADMAP 28.7).
+        return True
     if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
         return True
     if ip.is_multicast or ip.is_unspecified:
@@ -342,7 +347,11 @@ def _lookup_via_ipapi(ip_str: str) -> Optional[GeoResult]:
     """
     if not is_geo_lookup_ipapi_fallback_enabled() or _ipapi_paused():
         return None
-    url = _IPAPI_URL_TEMPLATE.format(ip=ip_str)
+    try:  # the canonical form: digits, dots and colons only
+        canonical = str(ipaddress.ip_address(ip_str))
+    except ValueError:
+        return None
+    url = _IPAPI_URL_TEMPLATE.format(ip=canonical)
     try:
         response = httpx.get(url, timeout=_IPAPI_TIMEOUT_SECONDS)
     except (httpx.RequestError, httpx.TimeoutException) as exc:

@@ -65,6 +65,7 @@ from backend.main import app
 from backend.persistence.db import Base, get_db
 from backend.persistence.models import *  # Import all models explicitly
 from backend.websocket.connection_manager import ConnectionManager
+from tests.security_regression import suite as security_regression
 
 # A test id is printed whole under ``-v``.  One parametrized with a 1 MB
 # string (tests/services/test_asset_tag_csv.py) stalled every CI backend job
@@ -779,6 +780,7 @@ def pytest_configure(config):
     # `make scan-test-logs` (ROADMAP 28.5) wants every record, in one file
     # per xdist worker (workers sharing one --log-file overwrite each other).
     log_scan_configure(config)
+    security_regression.register(config)  # mark its tests (ROADMAP 28.7)
 
     # Ensure auth_handler has a usable JWT secret BEFORE any test module is
     # collected.  Under the v3.0 minimal-config layout jwt_secret lives in

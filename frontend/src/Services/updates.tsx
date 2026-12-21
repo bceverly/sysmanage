@@ -4,6 +4,7 @@
 
 import axiosInstance from './api.js';
 import type { WindowsInsiderInfo } from '../Components/WindowsInsiderBadge';
+import type { VolumeOwnerStatus } from './volumeOwner';
 
 export interface UpdateStatsSummary {
   total_hosts: number;
@@ -142,6 +143,14 @@ export interface ReleaseUpgradeHost {
   needs_target: boolean;
   source: 'agent' | 'server';
   job: ReleaseUpgradeJob | null;
+  /** Eligible, but nothing names a newer release (server, 2026-12-20). */
+  nothing_offered?: boolean;
+  /** The package that provides the missing tool, when SysManage can install it. */
+  install_package?: string | null;
+  /** Apple Silicon: whether its volume owner password is set (2026-12-20). */
+  volume_owner?: VolumeOwnerStatus | null;
+  /** The host is a Windows Insider (backend/services/windows_insider.py). */
+  windows_insider?: WindowsInsiderInfo | null;
 }
 
 class UpdatesService {
@@ -284,6 +293,15 @@ class UpdatesService {
       { to_version: toVersion || null },
     );
     return response.data?.job;
+  }
+
+  /** Install the package that provides a host's missing release-upgrade
+   *  tool (the server names it); the agent then reports again. */
+  async installReleaseUpgradeTool(hostId: string): Promise<{ package: string; request_id?: string }> {
+    const response = await axiosInstance.post(
+      `/api/v1/updates/os-upgrades/hosts/${encodeURIComponent(hostId)}/install-tool`,
+    );
+    return response.data;
   }
 
   /** OS upgrades on many hosts as ONE request (see executeUpdateTargets). */

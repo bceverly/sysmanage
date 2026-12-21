@@ -373,7 +373,11 @@ build_proplus() {
 
   log "Staging Pro+ overlay (modules + license + public key)"
   mkdir -p "$STAGING_DIR/modules"
-  cp -R "$modules_src/." "$STAGING_DIR/modules/"
+  # The installed engines and plugins only: not the loader's per-build
+  # runtime copies, staging leftovers or this host's version floor.
+  tar -C "$modules_src" --exclude='./.runtime' --exclude='*.incoming.*' \
+    --exclude='*.old.*' --exclude='*.tmp' --exclude='./.engine-floor*' \
+    --exclude='./.engine-install.*' -cf - . | tar -C "$STAGING_DIR/modules" -xf -
   cp "$public_key_src" "$STAGING_DIR/public_key.pem"
   printf '%s\n' "$license_key" > "$STAGING_DIR/license.key"
   chmod 600 "$STAGING_DIR/license.key"
@@ -435,13 +439,19 @@ if [ ! -x /opt/sysmanage/.venv/bin/python ]; then
   exit 2
 fi
 
-echo "[proplus] Installing Pro+ engine modules..."
+echo "[proplus] Verifying and installing Pro+ engine modules..."
 install -d -o sysmanage -g sysmanage -m 0750 /var/lib/sysmanage/modules
-# Copy then chown -- using install(1) per-file would lose
-# subdirectories if the vendor ever adds them.
-cp -R modules/. /var/lib/sysmanage/modules/
+# Every engine and plugin goes through the server's own gate, as a download
+# would: signature and file hashes, then the downgrade floor (an OLDER
+# overlay never replaces newer engines), then an atomic swap.  It also
+# records each engine in proplus_module_cache.  A refused engine leaves the
+# installed one as it was; the rest still install.
+OVERLAY_DIR="$(pwd)"
+ENGINES_REFUSED=0
+(cd /opt/sysmanage && PYTHONPATH=/opt/sysmanage \
+  /opt/sysmanage/.venv/bin/python -m backend.licensing.engine_install \
+  "$OVERLAY_DIR/modules") || ENGINES_REFUSED=1
 chown -R sysmanage:sysmanage /var/lib/sysmanage/modules
-find /var/lib/sysmanage/modules -type f -exec chmod 0644 {} +
 
 echo "[proplus] Installing license public key..."
 install -d -o sysmanage -g sysmanage -m 0750 /var/lib/sysmanage/license
@@ -496,74 +506,16 @@ path.write_text(yaml.safe_dump(data, sort_keys=False))
 print("[proplus] /etc/sysmanage.yaml updated")
 PYEOF
 
-echo "[proplus] Registering modules in proplus_module_cache..."
-# The module loader queries the proplus_module_cache table to decide
-# whether each engine module is already on disk; if no row exists it
-# tries to download from license.sysmanage.org (which fails on an
-# air-gap host).  Walk /var/lib/sysmanage/modules/*.so and upsert a
-# row per module so the loader finds them locally on next startup.
-cd /opt/sysmanage && PYTHONPATH=/opt/sysmanage /opt/sysmanage/.venv/bin/python - <<'PYEOF'
-import hashlib
-import platform
-import re
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
-from sqlalchemy.orm import sessionmaker
-from backend.persistence import db
-from backend.persistence.models import ProPlusModuleCache
-
-MODULES_DIR = Path("/var/lib/sysmanage/modules")
-# Filenames are <module_code>_<py_major>.<py_minor>.so e.g.
-# health_engine_3.14.so or airgap_repository_engine_3.14.so.
-FILE_RE = re.compile(r"^(?P<code>[a-z0-9_]+)_(?P<py>\d+\.\d+)\.so$")
-SYSTEM = platform.system().lower()  # "linux"
-MACHINE = {"x86_64": "x86_64", "amd64": "x86_64",
-           "aarch64": "aarch64", "arm64": "aarch64"}.get(
-    platform.machine().lower(), platform.machine().lower())
-
-def sha512(path):
-    h = hashlib.sha512()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-Session = sessionmaker(bind=db.get_engine())
-now = datetime.now(timezone.utc).replace(tzinfo=None)
-inserted = updated = 0
-with Session() as s:
-    for so in sorted(MODULES_DIR.glob("*.so")):
-        m = FILE_RE.match(so.name)
-        if not m:
-            continue
-        code, pyv = m.group("code"), m.group("py")
-        digest = sha512(so)
-        row = (s.query(ProPlusModuleCache)
-                .filter_by(module_code=code, platform=SYSTEM,
-                           architecture=MACHINE, python_version=pyv)
-                .first())
-        if row is None:
-            s.add(ProPlusModuleCache(
-                module_code=code, version="airgap",
-                platform=SYSTEM, architecture=MACHINE,
-                python_version=pyv, file_path=str(so),
-                file_hash=digest, downloaded_at=now,
-            ))
-            inserted += 1
-        else:
-            row.file_path = str(so)
-            row.file_hash = digest
-            row.downloaded_at = now
-            updated += 1
-    s.commit()
-print(f"[proplus] module cache: {inserted} inserted, {updated} updated")
-PYEOF
 
 echo "[proplus] Restarting sysmanage service..."
 systemctl restart sysmanage
 
 echo
+if [ "$ENGINES_REFUSED" -ne 0 ]; then
+  echo "WARNING: some engines or plugins were REFUSED (listed above): they" >&2
+  echo "         failed signature verification or are older than the ones" >&2
+  echo "         this server already runs.  The installed ones were kept." >&2
+fi
 echo "Pro+ overlay installed.  Verify with:"
 echo "  systemctl status sysmanage"
 echo "  curl -ks -H 'Authorization: Bearer <an API key>' https://localhost:8443/api/v1/server-info | python3 -m json.tool"

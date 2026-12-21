@@ -196,4 +196,35 @@ describe("CommercialAntivirusStatusCard", () => {
     render(<CommercialAntivirusStatusCard hostId="h1" />);
     expect(await screen.findByText("Reduced functionality mode")).toBeInTheDocument();
   });
+
+  test("shows engine version and a fresh signature age without a warning", async () => {
+    mockGet.mockResolvedValue([{
+      ...FULL, vendor: "defender", engine_version: "1.1.26110.12",
+      signature_age_days: 0.4, signature_stale: false, signature_max_age_days: 3,
+    }]);
+    render(<CommercialAntivirusStatusCard hostId="h1" />);
+    expect(await screen.findByText("Engine Version: 1.1.26110.12")).toBeInTheDocument();
+    expect(screen.getByTestId("signature-age")).toHaveTextContent("Signature Age: Today");
+    expect(screen.queryByTestId("signature-stale")).toBeNull();
+  });
+
+  test("warns in plain words when the signatures are stale", async () => {
+    mockGet.mockResolvedValue([{
+      ...FULL, vendor: "symantec", signature_age_days: 5.2, signature_stale: true,
+      signature_max_age_days: 3,
+    }]);
+    render(<CommercialAntivirusStatusCard hostId="h1" />);
+    expect(await screen.findByTestId("signature-stale")).toHaveTextContent(
+      "The signatures are out of date: they were last updated more than 3 days ago, so this product may miss newer malware. Check that this host can download its signature updates.",
+    );
+    expect(screen.getByTestId("signature-age")).toHaveTextContent("Signature Age: 5 days ago");
+  });
+
+  test("an older server's answer shows no age and no warning", async () => {
+    render(<CommercialAntivirusStatusCard hostId="h1" />);
+    expect(await screen.findByText("Windows Defender")).toBeInTheDocument();
+    expect(screen.queryByTestId("signature-age")).toBeNull();
+    expect(screen.queryByTestId("signature-stale")).toBeNull();
+    expect(screen.queryByText(/^Engine Version/)).toBeNull();
+  });
 });

@@ -262,3 +262,112 @@ def test_assign_policy_to_unknown_site_is_404(harness):
     )
     assert resp.status_code == 404, resp.text
     assert resp.json()["detail"] == "Site not found"
+
+
+def _pending_site(harness_engine_session):
+    """A site created on the coordinator, not yet enrolled: its token, its
+    identity key and TLS certificate."""
+    from tests.federation_crypto import (  # noqa: PLC0415
+        make_identity_keypair,
+        make_self_signed_cert,
+        sign_enrollment_proof,
+    )
+
+    site_priv, site_pub_pem = make_identity_keypair()
+    cert = make_self_signed_cert(common_name="beta")
+    with harness_engine_session() as sess:
+        _site, token = site_svc.create_site(
+            sess,
+            name=f"beta-{uuid.uuid4().hex[:6]}",
+            url="https://beta.example.com",
+            site_identity_public_key_pem=site_pub_pem,
+        )
+        sess.commit()
+    proof = sign_enrollment_proof(site_priv, role="site", tls_cert_pem=cert)
+    return token, cert, proof
+
+
+@pytest.fixture
+def enrollment_client(engine):
+    """The real router again, keeping its session factory for new sites."""
+    from backend.api.proplus_routes import _cython_compat  # noqa: PLC0415
+
+    sa_engine = sa.create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(sa_engine)
+    session_factory = sessionmaker(bind=sa_engine, expire_on_commit=False)
+
+    def _test_get_db():
+        sess = session_factory()
+        try:
+            yield sess
+        finally:
+            sess.close()
+
+    app = FastAPI()
+    with _cython_compat():
+        router = engine.get_federation_controller_router(
+            db_dependency=Depends(get_db),
+            auth_dependency=Depends(_stub_user),
+            feature_gate=_noop_gate,
+            module_gate=_noop_gate,
+            models=models,
+            http_exception=HTTPException,
+            status_codes=status,
+            logger=logging.getLogger("federation-smoke"),
+        )
+        app.include_router(router, prefix="/api")
+    app.dependency_overrides[get_db] = _test_get_db
+    try:
+        yield TestClient(app), session_factory
+    finally:
+        sa_engine.dispose()
+
+
+def test_enrollment_completes_with_the_token_in_the_body(enrollment_client):
+    """28.5: the site sends its one-time token in the body, so it never lands
+    in an access log; the URL form stays for sites from before."""
+    client, session_factory = enrollment_client
+    token, cert, proof = _pending_site(session_factory)
+    body = {
+        "enrollment_token": token,
+        "tls_cert_pem": cert,
+        "identity_proof_b64": proof,
+    }
+    resp = client.post("/api/v1/federation/sites/enrollment/complete", json=body)
+    if resp.status_code == 404 and resp.json().get("detail") == "Not Found":
+        pytest.skip("this federation_controller_engine build predates the body route")
+    assert resp.status_code == 200, resp.text
+    again = client.post("/api/v1/federation/sites/enrollment/complete", json=body)
+    assert again.status_code == 404  # one-shot
+
+
+def test_the_body_route_refuses_a_missing_or_wrong_token(enrollment_client):
+    from tests.federation_crypto import make_self_signed_cert  # noqa: PLC0415
+
+    client, _factory = enrollment_client
+    cert = make_self_signed_cert(common_name="gamma")
+    for body in (
+        {},
+        {"enrollment_token": ""},
+        {"enrollment_token": "nope", "tls_cert_pem": cert},
+    ):
+        resp = client.post("/api/v1/federation/sites/enrollment/complete", json=body)
+        if resp.json().get("detail") == "Not Found":
+            pytest.skip(
+                "this federation_controller_engine build predates the body route"
+            )
+        assert resp.status_code == 404, resp.text
+
+
+def test_the_url_form_still_completes_for_older_sites(enrollment_client):
+    client, session_factory = enrollment_client
+    token, cert, proof = _pending_site(session_factory)
+    resp = client.post(
+        f"/api/v1/federation/sites/enrollment/{token}/complete",
+        json={"tls_cert_pem": cert, "identity_proof_b64": proof},
+    )
+    assert resp.status_code == 200, resp.text

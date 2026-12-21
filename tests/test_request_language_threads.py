@@ -44,7 +44,10 @@ from backend.persistence.tenant_context import (
 from backend.startup.language_middleware import RequestLanguageMiddleware
 
 SOURCE_LOCALES = Path(i18n.__file__).parent / "locales"
-SECRET = "password=hunter2 at db.internal:5432"
+# The exception text the answer must not carry and the log must.  Not
+# secret-shaped: the server redacts passwords in every log record
+# (backend/utils/log_redaction.py), so "password=..." never reaches the log.
+SECRET = "db.internal:5432 refused the connection (marker 7f3a)"
 
 
 @pytest.fixture(scope="module")

@@ -97,7 +97,10 @@ class TestLoadCachedKey:
         cache_file = tmp_path / "public_key.pem"
         cache_file.write_text(_real_pem())
 
-        with patch.object(public_key, "CACHE_FILE", cache_file):
+        pin = public_key.key_fingerprint(_real_pem())
+        with patch.object(public_key, "CACHE_FILE", cache_file), patch.object(
+            public_key, "_PINNED_KEYS", {pin}
+        ):
             result = public_key._load_cached_key()
 
         assert result == _real_pem()
@@ -194,7 +197,7 @@ class TestFetchPublicKey:
                 public_key,
                 "_get_license_server_url",
                 return_value="https://example.com",
-            ):
+            ), patch.object(public_key, "is_pinned", return_value=True):
                 with patch.object(public_key, "_save_cached_key"):
                     result = await public_key.fetch_public_key()
 

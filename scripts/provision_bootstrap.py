@@ -317,10 +317,12 @@ path "{db_mount}/config/*"   {{ capabilities = ["create", "update", "read", "del
 path "{db_mount}/roles/*"    {{ capabilities = ["create", "update", "read", "delete"] }}
 path "{db_mount}/creds/*"    {{ capabilities = ["read"] }}
 path "{vault_mount}/data/sysmanage/provisioner" {{ capabilities = ["read"] }}
-# Backup multi-tenancy: each tenant's own backup key mount and policy, and its
-# token through the role below.  The server's runtime policy never reads them.
+# Backup multi-tenancy: each tenant's own backup key mount, and its token
+# through the role below (one fixed policy, written here, never by the
+# server: writing policies would let its token grant itself anything).  Only
+# delete, for the per-tenant policies of tenants made before 2026-12-20.
 path "sys/mounts/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
-path "sys/policies/acl/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["create", "update", "read", "delete"] }}
+path "sys/policies/acl/{TENANT_VAULT_PREFIX}*" {{ capabilities = ["delete"] }}
 path "auth/token/create/{TENANT_VAULT_ROLE}" {{ capabilities = ["create", "update"] }}
 path "auth/token/revoke-accessor" {{ capabilities = ["update"] }}
 # Support-grant leases, through their own role (no sudo on auth/token/create).
@@ -345,19 +347,60 @@ path "auth/token/create/{SUPPORT_LEASE_ROLE}" {{ capabilities = ["create", "upda
 
 TENANT_VAULT_PREFIX = "sysmanage-backup-"
 TENANT_VAULT_ROLE = "sysmanage-tenant-backup"
+TENANT_VAULT_POLICY = "sysmanage-tenant-backup"
 SUPPORT_LEASE_ROLE = "sysmanage-support-lease"
 
 
+def tenant_vault_policy(token_accessor):
+    """Every tenant backup key token's policy: the mount named after the
+    token's entity alias (the tenant id).  Identical to
+    openbao_init_unseal.tenant_backup_policy (a test checks)."""
+    mount = TENANT_VAULT_PREFIX + (
+        "{{identity.entity.aliases." + token_accessor + ".name}}"
+    )
+    return "\n".join(
+        [
+            f'path "{mount}/data/*" '
+            '{ capabilities = ["create", "read", "update", "delete", "list"] }',
+            f'path "{mount}/metadata/*" {{ capabilities = ["read", "list", "delete"] }}',
+            'path "auth/token/renew-self" { capabilities = ["update"] }',
+            'path "auth/token/lookup-self" { capabilities = ["read"] }',
+        ]
+    )
+
+
+def _write_tenant_vault_policy(addr, token):
+    status, body = _bao(addr, token, "GET", "sys/auth")
+    mounts = (body or {}).get("data") or body or {}
+    accessor = (mounts.get("token/") or {}).get("accessor") if status == 200 else None
+    if not accessor:
+        raise SystemExit("[fail] could not find OpenBAO's token auth mount")
+    status, _ = _bao(
+        addr,
+        token,
+        "PUT",
+        f"sys/policies/acl/{TENANT_VAULT_POLICY}",
+        {"policy": tenant_vault_policy(accessor)},
+    )
+    if status not in (200, 204):
+        raise SystemExit(f"[fail] could not write the tenant policy (HTTP {status})")
+    print(f"[ok] wrote OpenBAO policy '{TENANT_VAULT_POLICY}'")
+
+
 def _write_tenant_vault_role(addr, token):
-    """The token role each tenant's backup key token is minted through: only
-    ``sysmanage-backup-*`` policies, orphan, periodic (renewed while used)."""
+    """The token role each tenant's backup key token is minted through: the
+    one fixed tenant policy, an entity alias shaped like a tenant id, orphan,
+    periodic (renewed while used)."""
+    _write_tenant_vault_policy(addr, token)
     status, _ = _bao(
         addr,
         token,
         "POST",
         f"auth/token/roles/{TENANT_VAULT_ROLE}",
         {
-            "allowed_policies_glob": [f"{TENANT_VAULT_PREFIX}*"],
+            "allowed_policies": [TENANT_VAULT_POLICY],
+            "allowed_policies_glob": [],
+            "allowed_entity_aliases": ["*-*-*-*-*"],
             "orphan": True,
             "renewable": True,
             "token_period": "768h",

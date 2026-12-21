@@ -87,11 +87,32 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	fi
 	REQS=requirements.txt
 	[ -f requirements-prod.txt ] && REQS=requirements-prod.txt
-	if [ "$VENV_OK" -eq 1 ] && .venv.new/bin/pip install --quiet $WHEELS -r "$REQS"; then
+	# Hash-pinned (ROADMAP 28.28): requirements-lock.txt's exact versions,
+	# downloaded with --require-hashes, every file held to BOTH its SHA-256
+	# and its SHA-512 (pip accepts either), then installed offline from what
+	# was checked.  Not where this package carries wheels built for its
+	# processor (wheels/: riscv64, ppc64el, s390x), which no published digest
+	# names; those keep requirements-prod.txt.
+	PINNED=""
+	if [ -f requirements-lock.txt ] && [ -f scripts/requirements_lock.py ] && [ -z "$WHEELS" ]; then
+		PINNED=$(mktemp -d /var/tmp/sysmanage-wheels.XXXXXX)
+	fi
+	install_requirements() {
+		if [ -z "$PINNED" ]; then
+			.venv.new/bin/pip install --quiet $WHEELS -r "$REQS"
+			return
+		fi
+		.venv.new/bin/pip download --quiet --require-hashes -d "$PINNED" -r requirements-lock.txt &&
+			.venv.new/bin/python -I scripts/requirements_lock.py verify "$PINNED" requirements-lock.txt &&
+			.venv.new/bin/pip install --quiet --require-hashes --no-index --find-links "$PINNED" -r requirements-lock.txt
+	}
+	if [ "$VENV_OK" -eq 1 ] && install_requirements; then
+		[ -z "$PINNED" ] || rm -rf "$PINNED"
 		rm -rf .venv
 		mv .venv.new .venv
 	else
 		rm -rf .venv.new
+		[ -z "$PINNED" ] || rm -rf "$PINNED"
 		echo "ERROR: the Python dependencies could not be installed (no network?)." >&2
 		if [ -x .venv/bin/python ]; then
 			echo "  The previous environment is kept.  Offline, run again with" >&2

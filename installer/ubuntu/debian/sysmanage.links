@@ -1,2 +1,3 @@
 opt/sysmanage/scripts/sysmanage-migrate usr/bin/sysmanage-migrate
 opt/sysmanage/scripts/sysmanage-provision-bootstrap usr/bin/sysmanage-provision-bootstrap
+opt/sysmanage/scripts/sysmanage-move-server-scope-secrets usr/bin/sysmanage-move-server-scope-secrets

@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "このホストのエージェント構成ファイルで無効になっています",
     "reasonRollingRelease": "ローリングリリースです。アップグレード先となる新しいリリースはありません",
     "reasonNoInPlaceUpgrade": "このリリースから新しいリリースへのインプレースアップグレードはありません",
-    "reasonNeedsVolumeOwner": "ボリューム所有者のパスワード (Apple Silicon) が必要ですが、エージェントはそれを持っていません",
+    "reasonNeedsVolumeOwner": "ボリュームの所有者のパスワードが必要です (Apple シリコン)。「ボリュームの所有者のパスワードを設定」で設定してください",
     "reasonWindowsServer": "Windows Server には機能更新プログラムがありません。インプレースアップグレードにはインストールメディアが必要です"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "新しいビルドはデータベースの移行を待っており、移行の実行後に適用されます",
       "importFailed": "新しいビルドを読み込めませんでした",
       "routesFailed": "新しいビルドのルートをマウントできませんでした",
-      "seamFailed": "新しいビルドにはマルチテナンシーのフックがありません"
+      "seamFailed": "新しいビルドにはマルチテナンシーのフックがありません",
+      "downgrade": "提供されたビルドは、このサーバーがすでに実行したビルドより古いものです (ダウングレードを拒否しました)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "セキュリティ警告",
     "selectRole": "ロールを選択",
     "signatureInformation": "署名情報",
+    "engineVersion": "エンジンのバージョン",
+    "signatureAge": "署名の経過日数",
+    "signaturesStale": "署名が古くなっています。最後の更新は{{days}}日以上前のため、この製品は新しいマルウェアを見逃す可能性があります。このホストが署名の更新をダウンロードできることを確認してください。",
     "software": "ソフトウェア",
     "status": "ステータス",
     "statusLastUpdated": "ステータス最終更新",
@@ -3800,6 +3804,8 @@
     "addError": "追加エラー",
     "addRepository": "リポジトリを追加",
     "addSuccess": "追加に成功しました",
+    "allowUnsigned": "署名なしを許可 (内部リポジトリ)",
+    "allowUnsignedWarning": "pkg はこのリポジトリのパッケージを、署名を一切確認せずにインストールします。自分で管理している内部リポジトリにのみ使用してください。",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "リポジトリ識別子",
     "coprHelp": "Coprヘルプ",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "ホスト固有",
     "loadError": "読み込みエラー",
     "name": "名前",
+    "noneOnOpenBsd": "OpenBSD にはサードパーティのリポジトリはありません。パッケージはリリース独自のセットからのみ提供され、ミラーは installurl で設定します",
+    "notYetOnOs": "SysManage はこのオペレーティングシステムではまだサードパーティのリポジトリを管理できません",
     "obsDistroVersion": "ディストリビューションバージョン",
     "obsDistroVersionHelp": "例: openSUSE_Tumbleweed",
     "obsHelp": "OBSヘルプ",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "例: devel:languages:python",
     "obsRepoName": "リポジトリ名",
     "obsRepoNameHelp": "例: python-devel",
+    "obsRepoUrl": "OBS リポジトリ URL",
     "obsUrl": "ベースURL",
     "obsUrlHelp": "OBSリポジトリのベースURL",
     "pkgRepoIdentifier": "リポジトリ名",
     "pkgRepoName": "リポジトリ名",
     "pkgRepoNameHelp": "例: my-custom-repo",
     "pkgRepoUrl": "リポジトリURL",
-    "pkgRepoUrlHelp": "例: http://example.com/packages",
+    "pkgRepoUrlHelp": "例: https://example.com/packages",
     "pkgsrcIdentifier": "リポジトリ名",
     "pkgsrcName": "リポジトリ名",
     "pkgsrcNameHelp": "例: wipまたはcustom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "特権モードが必要",
     "repoIdentifierRequired": "リポジトリ識別子が必要",
     "requiresPrivileged": "ホストは特権モードで実行する必要があります",
+    "signatureFingerprints": "フィンガープリントディレクトリ (fingerprints)",
+    "signaturePathFingerprints": "ホスト上のフィンガープリントディレクトリ",
+    "signaturePathHelp": "/etc, /usr/local/etc、または /usr/share/keys の下にある root 所有のパス (例: /usr/local/etc/ssl/my-repo.pub)",
+    "signaturePathPubkey": "ホスト上の公開鍵ファイル",
+    "signaturePubkey": "公開鍵 (pubkey)",
+    "signatureRequired": "署名鍵のパスを入力するか、リポジトリを署名なしの内部リポジトリとして指定してください。",
+    "signatureType": "署名タイプ",
     "source": "ソース",
     "tapIdentifier": "Tap識別子",
     "tapRepo": "Tapリポジトリ",
@@ -3864,6 +3880,7 @@
     "title": "タイトル",
     "type": "タイプ",
     "typeLabel": "タイプ",
+    "unavailable": "このホストではサードパーティのリポジトリを利用できません: {{reason}}",
     "unknown": "不明",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "Chocolateyまたはwingetを選択",
     "windowsUrl": "リポジトリURL",
     "windowsUrlHelp": "例: https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "OBS リポジトリ URL",
-    "noneOnOpenBsd": "OpenBSD にはサードパーティのリポジトリはありません。パッケージはリリース独自のセットからのみ提供され、ミラーは installurl で設定します",
-    "notYetOnOs": "SysManage はこのオペレーティングシステムではまだサードパーティのリポジトリを管理できません",
-    "unavailable": "このホストではサードパーティのリポジトリを利用できません: {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "レポートテンプレートを管理",
       "manage_dynamic_secrets": "動的シークレットを管理",
       "manage_alerting": "アラートの管理",
-      "manage_provisioning": "プロビジョニングの管理"
+      "manage_provisioning": "プロビジョニングの管理",
+      "manage_volume_owner_passwords": "ボリュームの所有者のパスワードの管理"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "エージェントを更新してください。このバージョンのエージェントはこのオペレーティングシステムをアップグレードできません",
-      "imageMode": "イメージモードのホストです。代わりに OS イメージを更新してください"
+      "imageMode": "イメージモードのホストです。代わりに OS イメージを更新してください",
+      "noHostCertificate": "ボリュームの所有者のパスワードは設定されていますが、この Mac にはパスワードを暗号化するためのエージェントのクライアント証明書がありません",
+      "hostCertificateExpired": "ボリュームの所有者のパスワードは設定されていますが、この Mac のクライアント証明書の有効期限が切れています"
     },
     "status": {
       "pending": "エージェントを待機中",
@@ -7906,7 +7922,11 @@
       "succeeded": "アップグレード済み",
       "failed": "失敗",
       "rolledBack": "ロールバック済み"
-    }
+    },
+    "availableTargets": "インストール後に利用可能: {{targets}}",
+    "installTool": "{{package}} をインストール",
+    "toolInstallQueued": "{{host}} に {{package}} をインストールしています。エージェントがツールを報告するとアップグレードが提示されます。その後、このページを再読み込みしてください。",
+    "installFailed": "ツールをインストールできませんでした"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "それでも今すぐ再起動",
     "confirmTitle": "今すぐ再起動しますか?",
     "confirmText": "再起動すると、実行中のバックアップジョブ ({{job}}) が停止します。ホストが復帰してから約 30 分後に再実行されます。"
+  },
+  "volumeOwner": {
+    "title": "{{host}} のボリュームの所有者のパスワード",
+    "why": "Apple シリコン搭載の Mac は、ボリュームの所有者のパスワードがある場合にだけ macOS のアップデートとアップグレードをインストールします。ボリュームの所有者とは起動ディスクのロックを解除できるアカウントで、通常は Mac の設定時に作成された管理者アカウントです。",
+    "how": "SysManage はパスワードをデータベースではなく、保管庫 (OpenBAO) に保存します。パスワードは macOS のアップデートをインストールする署名付きコマンドの中でだけ、この Mac 固有の鍵で暗号化されて送信され、インストーラには標準入力で渡されます。Mac のディスクに書き込まれることも、ログに記録されることも、ここで再表示されることもありません。",
+    "keyExpired": "この Mac のクライアント証明書の有効期限が切れているため、エージェントが証明書を更新するまでパスワードを送信できません。",
+    "noKey": "この Mac にはまだエージェントのクライアント証明書がないため、パスワードを送信できません。エージェントを更新し、証明書を要求させてください。",
+    "setBy": "{{who}} が {{when}} にアカウント {{account}} 用に設定しました。",
+    "unknownUser": "不明なユーザー",
+    "saveFailed": "パスワードを保存できませんでした。",
+    "removeFailed": "パスワードを削除できませんでした。",
+    "noRole": "変更するには「ボリュームの所有者のパスワードの管理」ロールが必要です。",
+    "confirmRemove": "保管庫からパスワードを削除しますか?この Mac の macOS のアップデートとアップグレードには再びパスワードが必要になります。",
+    "username": "ボリュームの所有者のアカウント名",
+    "usernameHelp": "アカウントの短い名前 (例: 管理者アカウント)",
+    "password": "パスワード",
+    "remove": "削除",
+    "removeConfirmed": "パスワードを削除",
+    "replace": "置き換え",
+    "save": "保存",
+    "needed": "この Mac が SysManage から macOS のアップデートとアップグレードをインストールするには、ボリュームの所有者のパスワードが必要です。",
+    "manage": "ボリュームの所有者のパスワード",
+    "setAction": "ボリュームの所有者のパスワードを設定"
   }
 }

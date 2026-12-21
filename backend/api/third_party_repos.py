@@ -9,10 +9,10 @@ Provides endpoints for listing, adding, and deleting third-party repositories.
 
 import logging
 import asyncio
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.api.error_constants import (
@@ -70,6 +70,14 @@ class AddRepositoryRequest(BaseModel):
 
     repository: str
     url: Optional[str] = None  # Required for Zypper/OBS repositories
+    # FreeBSD pkg (28.6, 2026-12-20): the signature pkg checks the
+    # repository with -- a public key file or a fingerprints directory, a
+    # root-owned path on the host -- unless ``allow_unsigned`` explicitly
+    # marks it an internal, unsigned repository.  The agent enforces the
+    # same rule; checking here too answers a FreeBSD request at once.
+    signature_type: Optional[Literal["pubkey", "fingerprints"]] = None
+    signature_path: Optional[str] = Field(default=None, max_length=255)
+    allow_unsigned: bool = False
 
 
 class AddRepositoryResponse(BaseModel):
@@ -232,6 +240,25 @@ async def list_third_party_repositories(
         ) from e
 
 
+def _require_freebsd_signature(host, request: AddRepositoryRequest) -> None:
+    """A FreeBSD repository is signed (type and key path) or explicitly
+    unsigned; anything else is a 400 before it is queued."""
+    if (getattr(host, "platform", None) or "").lower() != "freebsd":
+        return
+    if request.signature_type and (request.signature_path or "").strip():
+        return
+    if request.allow_unsigned and not request.signature_type:
+        return
+    raise HTTPException(
+        status_code=400,
+        detail=_(
+            "A FreeBSD repository needs a signature type (pubkey or fingerprints) "
+            "and a key path, or must be explicitly marked as an unsigned "
+            "internal repository"
+        ),
+    )
+
+
 @router.post("/hosts/{host_id}/third-party-repos", response_model=AddRepositoryResponse)
 def add_third_party_repository(
     host_id: str,
@@ -286,6 +313,8 @@ def add_third_party_repository(
                 detail=_("Repository identifier is required"),
             )
 
+        _require_freebsd_signature(host, request)
+
         # Create command message to add repository
         command_message = create_command_message(
             command_type="generic_command",
@@ -294,6 +323,9 @@ def add_third_party_repository(
                 "parameters": {
                     "repository": request.repository,
                     "url": request.url,
+                    "signature_type": request.signature_type,
+                    "signature_path": request.signature_path,
+                    "allow_unsigned": request.allow_unsigned,
                 },
             },
         )
@@ -328,6 +360,9 @@ def add_third_party_repository(
                     "host_name": host.fqdn,
                     "repository": request.repository,
                     "url": request.url,
+                    "signature_type": request.signature_type,
+                    "signature_path": request.signature_path,
+                    "allow_unsigned": request.allow_unsigned,
                 },
             )
 

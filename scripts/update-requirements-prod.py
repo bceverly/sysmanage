@@ -30,6 +30,8 @@ DEV_PACKAGES = {
     "pytest-asyncio",
     "pytest-cov",
     "pytest-xdist",
+    "hypothesis",
+    "sortedcontainers",
     "coverage",
     "iniconfig",
     "pluggy",

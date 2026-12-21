@@ -1,0 +1,16 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# 28.2 command inventory (security/command-inventory.yaml), part 1: the FIXED
+# notes whose test lives in the server.
+
+- id: inv1-execute-script-envelope-server
+  date: 2026-12-17
+  found_in: "28.2 command inventory: execute_script"
+  finding: >-
+    The server queued a one-off script run as a bare dict with no message_type, so the agent dropped
+    it and the run never reached the agent's script checks. It is now queued as a command envelope
+    (create_command_message, CommandType.EXECUTE_SCRIPT).
+  tests:
+    - tests/test_script_approval_server.py::test_a_one_off_run_is_queued_as_a_command_envelope

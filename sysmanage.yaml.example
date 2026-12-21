@@ -200,6 +200,12 @@ license:
   phone_home_interval_hours: 24
   # Directory for storing downloaded Pro+ modules
   modules_path: "/var/lib/sysmanage/modules"
+  # DEVELOPMENT SERVERS ONLY: also trust the module signing keys of a
+  # developer's local Pro+ builds (the JSON written by the Pro+ repository's
+  # scripts/gen_module_signing_key.py --dev).  The file must be owned by root
+  # and writable by no one else, or it is ignored.  Never set this on a
+  # production server: it lets engines signed on that developer's machine load.
+  # dev_module_trust_file: /etc/sysmanage/module-signing-dev-trust.json
   # A newer Pro+ engine (downloaded or installed) is swapped in while the
   # server runs -- no restart.  Every server process checks for one this
   # often (minutes, jittered):

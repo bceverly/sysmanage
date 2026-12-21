@@ -22,6 +22,7 @@ h11>=0.16.0
 httpcore>=1.0.6
 httptools==0.7.1
 httpx>=0.27.2
+hypothesis>=6.177.1  # tests/fuzz (ROADMAP 28.7); pinned in constraints-test.txt, never in production
 idna==3.18  # CVE bypass of CVE-2024-3651 fix in idna.encode() (was 3.11)
 iniconfig>=2.1.0
 isort>=5.0.0

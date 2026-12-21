@@ -51,9 +51,13 @@ def _when(value: Any) -> Optional[datetime]:
     if not value or not isinstance(value, str):
         return None
     try:
-        return datetime.fromisoformat(value).replace(tzinfo=None)
+        moment = datetime.fromisoformat(value)
     except ValueError:
         return None
+    # A current agent sends UTC with its offset (Defender, 2026-12-20).
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(timezone.utc)
+    return moment.replace(tzinfo=None)
 
 
 def _age(value: Any) -> Optional[int]:
@@ -75,6 +79,7 @@ def clean_product(raw: Any) -> Optional[Dict[str, Any]]:
         "product_name": name,
         "product_version": _text(raw.get("product_version"), 100),
         "signature_version": _text(raw.get("signature_version"), 100),
+        "engine_version": _text(raw.get("engine_version"), 100),
         "vendor": raw.get("vendor") if raw.get("vendor") in VENDORS else None,
         "mode": raw.get("mode") if raw.get("mode") in MODES else None,
     }

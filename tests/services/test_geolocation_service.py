@@ -411,6 +411,29 @@ class TestIpapiEdges:
         assert result.country_code == "JP"
         assert result.subdivision_code is None
 
+    def test_a_scoped_address_never_reaches_ipapi(self):
+        # ``%x?y=1#`` is a legal IPv6 scope id; it used to land in the URL
+        # (CodeQL py/partial-ssrf, ROADMAP 28.7).
+        assert geo.is_internal_ip("2606:4700::1%x?y=1#")
+        with patch.object(
+            geo, "is_geo_lookup_enabled", return_value=True
+        ), patch.object(geo, "_lookup_via_geolite2", return_value=None), patch.object(
+            geo, "_lookup_via_ipapi"
+        ) as ipapi:
+            assert geo.lookup_ip("2606:4700::1%x?y=1#") is None
+        ipapi.assert_not_called()
+
+    def test_the_ipapi_url_carries_the_canonical_address(self):
+        response = MagicMock()
+        response.status_code = 429
+        with patch.object(
+            geo, "is_geo_lookup_ipapi_fallback_enabled", return_value=True
+        ), patch.object(geo.httpx, "get", return_value=response) as get:
+            geo._lookup_via_ipapi("2606:4700:0000::0001")
+            assert geo._lookup_via_ipapi("not an address") is None
+        assert get.call_args_list[0].args[0] == "https://ipapi.co/2606:4700::1/json/"
+        assert get.call_count == 1
+
 
 # ---------------------------------------------------------------------
 # refresh helpers: _locate_mmdb / _safe_extract_tarball / install

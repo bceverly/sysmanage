@@ -7,6 +7,12 @@
 // Falcon, say), the one protecting it first.  Microsoft Defender reports
 // every field; the other vendors' local tools report less, so for them only
 // what they did report is shown.
+//
+// Signature age (2026-12-20): Defender's signature updates are no longer
+// listed as pending Windows updates (Windows installs them itself, several
+// a day).  Each product shows its signature version, engine version and
+// age instead, with a warning when the server says the signatures are
+// stale (older than signature_max_age_days, 3 -- the Malware page's rule).
 
 import React, { useEffect, useState, useRef } from 'react';
 import {
@@ -98,7 +104,9 @@ const ProductDetails: React.FC<ProductProps> = ({ product, formatDate, formatDay
   const scan = scanLine(t, product.on_demand_scan);
   const hasScanInfo = full || product.full_scan_age != null || product.quick_scan_age != null
     || product.full_scan_end_time != null;
-  const hasSignatureInfo = full || !!product.signature_version || !!product.signature_last_updated;
+  const hasSignatureInfo = full || !!product.signature_version || !!product.signature_last_updated
+    || !!product.engine_version;
+  const ageDays = product.signature_age_days;
   return (
     <>
       {/* Product Information */}
@@ -204,10 +212,34 @@ const ProductDetails: React.FC<ProductProps> = ({ product, formatDate, formatDay
                   {t('security.version', 'Version')}: {product.signature_version}
                 </Typography>
               )}
+              {product.engine_version && (
+                <Typography variant="body2" sx={{ mb: 1 }}>
+                  {t('security.engineVersion', 'Engine Version')}: {product.engine_version}
+                </Typography>
+              )}
+              {ageDays !== null && ageDays !== undefined && (
+                <Typography
+                  variant="body2"
+                  sx={{ mb: 1 }}
+                  color={product.signature_stale ? 'warning.main' : undefined}
+                  data-testid="signature-age"
+                >
+                  {t('security.signatureAge', 'Signature Age')}: {formatDaysAgo(Math.floor(ageDays))}
+                </Typography>
+              )}
               {product.signature_last_updated && (
-                <Typography variant="caption" color="textSecondary">
+                <Typography variant="caption" color="textSecondary" sx={{ display: 'block' }}>
                   {t('security.lastUpdated', 'Last Updated')}: {formatDate(product.signature_last_updated)}
                 </Typography>
+              )}
+              {product.signature_stale && (
+                <Alert severity="warning" sx={{ mt: 1 }} data-testid="signature-stale">
+                  {t(
+                    'security.signaturesStale',
+                    'The signatures are out of date: they were last updated more than {{days}} days ago, so this product may miss newer malware. Check that this host can download its signature updates.',
+                    { days: product.signature_max_age_days ?? 3 },
+                  )}
+                </Alert>
               )}
             </>
           )}

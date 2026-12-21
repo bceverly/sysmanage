@@ -1324,7 +1324,7 @@
     "reasonTurnedOffOnHost": "Désactivé dans le fichier de configuration de l'agent de cet hôte",
     "reasonRollingRelease": "Une distribution en publication continue : il n'existe pas de version plus récente vers laquelle migrer",
     "reasonNoInPlaceUpgrade": "Cette version n'a pas de mise à niveau sur place vers une version plus récente",
-    "reasonNeedsVolumeOwner": "Nécessite le mot de passe d'un propriétaire du volume (Apple Silicon), que l'agent ne possède pas",
+    "reasonNeedsVolumeOwner": "Nécessite le mot de passe d'un propriétaire du volume (puce Apple) : définissez-le avec Définir le mot de passe du propriétaire du volume",
     "reasonWindowsServer": "Windows Server ne reçoit pas de mises à jour de fonctionnalités ; une mise à niveau sur place nécessite le support d'installation"
   },
   "hostDefaults": {
@@ -2546,7 +2546,8 @@
       "migrationPending": "la nouvelle version attend les migrations de la base de données et sera appliquée une fois celles-ci exécutées",
       "importFailed": "la nouvelle version ne s'est pas chargée",
       "routesFailed": "les routes de la nouvelle version n'ont pas été montées",
-      "seamFailed": "il manque à la nouvelle version les points d'accroche multi-locataire"
+      "seamFailed": "il manque à la nouvelle version les points d'accroche multi-locataire",
+      "downgrade": "la version proposée est plus ancienne qu'une version déjà exécutée par ce serveur (rétrogradation refusée)"
     }
   },
   "mirror": {
@@ -3499,6 +3500,9 @@
     "securityWarning": "Avertissement de sécurité",
     "selectRole": "Sélectionner un Rôle",
     "signatureInformation": "Informations de Signature",
+    "engineVersion": "Version du moteur",
+    "signatureAge": "Âge des signatures",
+    "signaturesStale": "Les signatures ne sont pas à jour : elles ont été mises à jour pour la dernière fois il y a plus de {{days}} jours, ce produit peut donc manquer des logiciels malveillants plus récents. Vérifiez que cet hôte peut télécharger ses mises à jour de signatures.",
     "software": "Logiciel",
     "status": "Statut",
     "statusLastUpdated": "Statut mis à jour le",
@@ -3800,6 +3804,8 @@
     "addError": "Erreur d'ajout",
     "addRepository": "Ajouter un dépôt",
     "addSuccess": "Ajouté avec succès",
+    "allowUnsigned": "Autoriser sans signature (dépôt interne)",
+    "allowUnsignedWarning": "pkg installera les paquets de ce dépôt sans vérifier aucune signature. Utilisez cette option uniquement pour un dépôt interne que vous contrôlez.",
     "chocolatey": "Chocolatey",
     "constructedIdentifier": "Identifiant du dépôt",
     "coprHelp": "Aide Copr",
@@ -3825,6 +3831,8 @@
     "hostSpecific": "Spécifique à l'hôte",
     "loadError": "Erreur de chargement",
     "name": "Nom",
+    "noneOnOpenBsd": "OpenBSD n'a pas de dépôts tiers : les paquets proviennent uniquement de l'ensemble propre à la version, et le miroir se définit avec installurl",
+    "notYetOnOs": "SysManage ne peut pas encore gérer les dépôts tiers sur ce système d'exploitation",
     "obsDistroVersion": "Version de Distribution",
     "obsDistroVersionHelp": "par ex., openSUSE_Tumbleweed",
     "obsHelp": "Aide OBS",
@@ -3832,13 +3840,14 @@
     "obsProjectPathHelp": "par ex., devel:languages:python",
     "obsRepoName": "Nom du Dépôt",
     "obsRepoNameHelp": "par ex., python-devel",
+    "obsRepoUrl": "URL du dépôt OBS",
     "obsUrl": "URL de Base",
     "obsUrlHelp": "URL de base pour les dépôts OBS",
     "pkgRepoIdentifier": "Nom du dépôt",
     "pkgRepoName": "Nom du dépôt",
     "pkgRepoNameHelp": "p. ex., my-custom-repo",
     "pkgRepoUrl": "URL du dépôt",
-    "pkgRepoUrlHelp": "p. ex., http://example.com/packages",
+    "pkgRepoUrlHelp": "p. ex., https://example.com/packages",
     "pkgsrcIdentifier": "Nom du dépôt",
     "pkgsrcName": "Nom du dépôt",
     "pkgsrcNameHelp": "p. ex., wip ou custom-packages",
@@ -3855,6 +3864,13 @@
     "privilegedModeRequired": "Mode privilégié requis",
     "repoIdentifierRequired": "Identifiant du dépôt requis",
     "requiresPrivileged": "L'hôte doit être en mode privilégié",
+    "signatureFingerprints": "Répertoire d'empreintes (fingerprints)",
+    "signaturePathFingerprints": "Répertoire d'empreintes sur l'hôte",
+    "signaturePathHelp": "Un chemin appartenant à root sous /etc, /usr/local/etc ou /usr/share/keys, p. ex. /usr/local/etc/ssl/my-repo.pub",
+    "signaturePathPubkey": "Fichier de clé publique sur l'hôte",
+    "signaturePubkey": "Clé publique (pubkey)",
+    "signatureRequired": "Saisissez le chemin de la clé de signature, ou marquez le dépôt comme dépôt interne non signé.",
+    "signatureType": "Type de signature",
     "source": "Source",
     "tapIdentifier": "Identifiant de tap",
     "tapRepo": "Dépôt tap",
@@ -3864,6 +3880,7 @@
     "title": "Titre",
     "type": "Type",
     "typeLabel": "Type",
+    "unavailable": "Les dépôts tiers ne sont pas disponibles sur cet hôte : {{reason}}",
     "unknown": "Inconnu",
     "url": "URL",
     "urlLabel": "URL",
@@ -3877,11 +3894,7 @@
     "windowsTypeHelp": "Choisir Chocolatey ou winget",
     "windowsUrl": "URL du dépôt",
     "windowsUrlHelp": "p. ex., https://mycompany.com/chocolatey",
-    "winget": "winget",
-    "obsRepoUrl": "URL du dépôt OBS",
-    "noneOnOpenBsd": "OpenBSD n'a pas de dépôts tiers : les paquets proviennent uniquement de l'ensemble propre à la version, et le miroir se définit avec installurl",
-    "notYetOnOs": "SysManage ne peut pas encore gérer les dépôts tiers sur ce système d'exploitation",
-    "unavailable": "Les dépôts tiers ne sont pas disponibles sur cet hôte : {{reason}}"
+    "winget": "winget"
   },
   "ubuntuPro": {
     "actions": {
@@ -7445,7 +7458,8 @@
       "manage_report_templates": "Gérer les modèles de rapports",
       "manage_dynamic_secrets": "Gérer les secrets dynamiques",
       "manage_alerting": "Gérer les alertes",
-      "manage_provisioning": "Gérer le provisionnement"
+      "manage_provisioning": "Gérer le provisionnement",
+      "manage_volume_owner_passwords": "Gérer les mots de passe des propriétaires de volume"
     }
   },
   "autoUpdates": {
@@ -7897,7 +7911,9 @@
     },
     "reason": {
       "agentOutdated": "Mettez à jour l'agent : cette version de l'agent ne peut pas mettre à niveau ce système d'exploitation",
-      "imageMode": "Un hôte en mode image : mettez plutôt à jour l'image du système d'exploitation"
+      "imageMode": "Un hôte en mode image : mettez plutôt à jour l'image du système d'exploitation",
+      "noHostCertificate": "Le mot de passe du propriétaire du volume est défini, mais ce Mac n'a pas de certificat client de son agent pour le chiffrer",
+      "hostCertificateExpired": "Le mot de passe du propriétaire du volume est défini, mais le certificat client de ce Mac a expiré"
     },
     "status": {
       "pending": "En attente de l'agent",
@@ -7906,7 +7922,11 @@
       "succeeded": "Mis à niveau",
       "failed": "Échec",
       "rolledBack": "Annulé"
-    }
+    },
+    "availableTargets": "Disponible après l'installation : {{targets}}",
+    "installTool": "Installer {{package}}",
+    "toolInstallQueued": "Installation de {{package}} sur {{host}}. La mise à niveau sera proposée dès que l'agent signalera l'outil ; rechargez alors cette page.",
+    "installFailed": "L'outil n'a pas pu être installé"
   },
   "childHostTypes": {
     "parallels": "Parallels Desktop",
@@ -8029,5 +8049,28 @@
     "rebootNow": "Redémarrer maintenant quand même",
     "confirmTitle": "Redémarrer maintenant ?",
     "confirmText": "Le redémarrage arrête la tâche de sauvegarde en cours ({{job}}). Elle est relancée environ 30 minutes après le retour de l'hôte."
+  },
+  "volumeOwner": {
+    "title": "Mot de passe du propriétaire du volume de {{host}}",
+    "why": "Un Mac à puce Apple n'installe les mises à jour et les mises à niveau de macOS qu'avec le mot de passe d'un propriétaire du volume : un compte autorisé à déverrouiller son disque de démarrage, en général le compte administrateur créé lors de la configuration du Mac.",
+    "how": "SysManage conserve le mot de passe dans son coffre-fort (OpenBAO), jamais dans sa base de données. Il n'est envoyé que dans la commande signée qui installe une mise à jour de macOS, chiffré pour la clé propre de ce Mac, et transmis au programme d'installation sur son entrée. Il n'est jamais écrit sur le disque du Mac, ni journalisé, ni affiché de nouveau ici.",
+    "keyExpired": "Le certificat client de ce Mac a expiré : le mot de passe ne peut pas lui être envoyé tant que l'agent ne l'a pas renouvelé.",
+    "noKey": "Ce Mac n'a pas encore de certificat client de son agent : le mot de passe ne peut pas lui être envoyé. Mettez l'agent à jour et laissez-le demander son certificat.",
+    "setBy": "Défini par {{who}} le {{when}} pour le compte {{account}}.",
+    "unknownUser": "un utilisateur inconnu",
+    "saveFailed": "Le mot de passe n'a pas pu être enregistré.",
+    "removeFailed": "Le mot de passe n'a pas pu être supprimé.",
+    "noRole": "Pour le modifier, il faut le rôle Gérer les mots de passe des propriétaires de volume.",
+    "confirmRemove": "Supprimer le mot de passe du coffre-fort ? Les mises à jour et les mises à niveau de macOS sur ce Mac en auront de nouveau besoin.",
+    "username": "Nom de compte d'un propriétaire du volume",
+    "usernameHelp": "Le nom court du compte, par exemple le compte administrateur",
+    "password": "Mot de passe",
+    "remove": "Supprimer",
+    "removeConfirmed": "Supprimer le mot de passe",
+    "replace": "Remplacer",
+    "save": "Enregistrer",
+    "needed": "Ce Mac a besoin du mot de passe d'un propriétaire du volume pour installer les mises à jour et les mises à niveau de macOS depuis SysManage.",
+    "manage": "Mot de passe du propriétaire du volume",
+    "setAction": "Définir le mot de passe du propriétaire du volume"
   }
 }

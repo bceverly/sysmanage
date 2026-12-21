@@ -17,6 +17,7 @@ from backend.api.error_constants import error_host_not_registered
 from backend.api.handlers.inventory_diff import replace_host_rows
 from backend.i18n import _
 from backend.services import package_update_first_seen as first_seen
+from backend.services import windows_definition_updates
 from backend.services.syspatch_classification import classify_syspatch_updates
 from backend.persistence.models import (
     AntivirusStatus,
@@ -272,6 +273,12 @@ async def handle_package_updates_update(  # NOSONAR
             debug_logger.info(
                 "Sample package update structure: %s", available_updates[0]
             )
+
+        # Defender's signature updates are not pending updates (2026-12-20):
+        # an older agent still sends them; dropping them here clears them.
+        available_updates = windows_definition_updates.without_definition_updates(
+            available_updates if isinstance(available_updates, list) else []
+        )
 
         # Deduplicate updates based on (package_name, package_manager)
         available_updates = _dedupe_package_updates(available_updates)

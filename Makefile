@@ -16,6 +16,8 @@ help:
 	@echo "  make test-e2e      - Run frontend E2E tests (Playwright TypeScript)"
 	@echo "  make test-performance - Run Artillery load tests"
 	@echo "  make test-lucky13     - MITRE 'Lucky 13' unforgivable-vulnerability checks (also in make security)"
+	@echo "  make test-security-regression - every fixed security finding's test (tests/security_regression)"
+	@echo "  make fuzz             - deep fuzz of the agent message door, parsers and validators"
 	@echo "  make lint          - Run all linters (Python + TypeScript)"
 	@echo "  make lint-license-headers - Copyright + license header on every source file"
 	@echo "  make lint-license-headers-fix - Add missing headers / bump a stale year"
@@ -1423,7 +1425,7 @@ pq-cert-vendors-record: $(VENV_ACTIVATE)
 	@$(PYTHON) scripts/check_pq_cert_vendors.py --record
 
 
-lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content lint-malware-self-match supply-chain-sync-check sync-cross-tooling-check lint-bundled-components lint-complexity lint-login-only-routes lint-codebase-rules
+lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content lint-malware-self-match supply-chain-sync-check sync-cross-tooling-check lint-bundled-components lint-complexity lint-login-only-routes lint-codebase-rules lint-requirements-lock
 	@echo "[OK] All linting completed successfully!"
 
 # Guard: the per-platform nginx configs are GENERATED from one template.
@@ -2055,6 +2057,28 @@ ifeq ($(OS),Windows_NT)
 else
 	@OTEL_ENABLED=false $(PYTHON) -m pytest tests/lucky13 -m lucky13 -q --tb=short -p no:cacheprovider
 endif
+
+# The security regression suite (ROADMAP 28.7): one test per fixed security
+# finding, kept forever, listed in tests/security_regression/findings/*.yaml
+# (finding, date, tests).  CI runs these tests once, in the normal suite; the
+# index gate (tests/security_regression/test_security_regression_index.py)
+# fails when a listed test is deleted or renamed.  This runs the suite alone.
+# Each test tree on its own (a shared basename collides); exit 5 is "none
+# selected in this tree".
+.PHONY: test-security-regression fuzz
+test-security-regression: $(VENV_ACTIVATE)
+	@echo "=== Security regression suite ==="
+	@OTEL_ENABLED=false $(PYTHON) -m pytest tests -m security_regression -q --tb=short -p no:cacheprovider
+	@OTEL_ENABLED=false $(PYTHON) -m pytest backend/tests -m security_regression -q --tb=short -p no:cacheprovider || [ $$? -eq 5 ]
+
+# ROADMAP 28.7: the fuzz tests (tests/fuzz: the agent message door, the size
+# bounds, the parsers of agent-supplied JSON, validators of values that reach
+# a command line) run in every `make test` and CI with a small, fixed example
+# count; this runs them with the large random "fuzz" hypothesis profile.
+# FUZZ_EXAMPLES overrides the example count.
+fuzz: $(VENV_ACTIVATE)
+	@echo "=== Deep fuzz: agent message door, parsers and validators (hypothesis 'fuzz' profile) ==="
+	@HYPOTHESIS_PROFILE=fuzz OTEL_ENABLED=false $(if $(FUZZ_EXAMPLES),FUZZ_EXAMPLES=$(FUZZ_EXAMPLES)) $(PYTHON) -m pytest tests/fuzz -q --tb=short -p no:cacheprovider -n auto
 
 # Secrets in logs (ROADMAP 28.5).  scan-test-logs runs both test trees with
 # every log record (DEBUG, the backend included) captured under
@@ -3743,23 +3767,9 @@ sbom:
 	@mkdir -p sbom
 	@echo "✓ Directory created: ./sbom/"
 	@echo ""
-	@echo "Checking for CycloneDX tools..."
-	@set -e; \
-	if ! $(PYTHON3) -c "import cyclonedx_py" 2>/dev/null; then \
-		echo "Installing cyclonedx-bom for Python..."; \
-		$(PYTHON3) -m pip install cyclonedx-bom --quiet; \
-		echo "✓ cyclonedx-bom installed"; \
-	else \
-		echo "✓ cyclonedx-bom already installed"; \
-	fi
-	@echo "✓ cyclonedx-npm will be auto-installed via npx if needed"
-	@echo ""
-	@echo "Generating Python SBOM from requirements.txt..."
-	@set -e; \
-	$(PYTHON3) -m cyclonedx_py requirements \
-		requirements.txt \
-		--of JSON \
-		-o sbom/backend-sbom.json
+	@echo "Generating the Python SBOM from requirements-lock.txt (the exact"
+	@echo "runtime versions; cyclonedx-bom pinned with hashes, own venv)..."
+	@$(PYTHON3) scripts/make_sbom.py requirements-lock.txt sbom/backend-sbom.json
 	@echo "✓ Python SBOM generated: sbom/backend-sbom.json"
 	@echo ""
 	@if [ "$(FRONTEND_PREBUILT)" = "1" ]; then \
@@ -3773,7 +3783,7 @@ sbom:
 		echo "✓ Node.js SBOM: the prebuilt sbom/frontend-sbom.json (FRONTEND_PREBUILT=1)"; \
 	else \
 		echo "Generating Node.js SBOM from frontend/package.json..."; \
-		cd frontend && npx cyclonedx-npm \
+		cd frontend && npx --no-install cyclonedx-npm \
 			--output-format JSON \
 			--output-file ../sbom/frontend-sbom.json \
 			--ignore-npm-errors || exit 1; \
@@ -5211,6 +5221,24 @@ SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
 SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --ignore-missing-imports
 SUPPLY_GATING :=
 include supply-chain.mk
+
+# Hash-pinned runtime dependencies (ROADMAP 28.28, 2026-12-20).
+# requirements-prod.txt (the minimum-version source list, from requirements.txt)
+# is locked into requirements-lock.txt: one version per dependency for every
+# platform the releases build for, each file's SHA-256 and SHA-512.  Run
+# lock-requirements after changing requirements.txt and review the diff;
+# lint-requirements-lock (in `make lint` and the release's gate) fails when
+# the lock no longer matches the source list.  The tool venv and the
+# downloaded files live in ~/.cache/sysmanage-lock, never /tmp.
+lock-requirements:
+	@$(PYTHON3) scripts/update-requirements-prod.py >/dev/null
+	@$(PYTHON3) scripts/requirements_lock.py lock
+
+lint-requirements-lock:
+	@$(PYTHON3) scripts/update-requirements-prod.py >/dev/null
+	@$(PYTHON3) scripts/requirements_lock.py check
+
+.PHONY: lock-requirements lint-requirements-lock
 
 # The shared supply-chain scripts, rules and supply-chain.mk must match their
 # master copies here in every sibling repo (skips siblings not checked out).

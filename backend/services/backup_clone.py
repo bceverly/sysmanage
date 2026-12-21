@@ -187,7 +187,8 @@ def _is_x86_64(host: models.Host) -> bool:
 def _name_free(db: Session, hypervisor: Optional[models.Host], name: str) -> bool:
     # The copy enrolls as NAME, or NAME.<its domain>: neither may be taken.
     taken = db.query(models.Host).filter(
-        (models.Host.fqdn == name) | models.Host.fqdn.like(f"{name}.%")
+        (models.Host.fqdn == name)
+        | models.Host.fqdn.startswith(f"{name}.", autoescape=True)
     )
     if taken.first() is not None:
         return False

@@ -151,6 +151,7 @@ def hash_api_key(full_key: str) -> str:
     tokens.  CodeQL's ``py/weak-sensitive-data-hashing`` flags this generically
     (it can't see the input's entropy) -- it is a false positive in this context.
     """
+    # codeql[py/weak-sensitive-data-hashing] a 256-bit random API key, not a password: an indexed fast digest is right (see the docstring)
     return hashlib.sha256(full_key.encode("utf-8")).hexdigest()
 
 

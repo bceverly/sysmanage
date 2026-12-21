@@ -4,6 +4,12 @@
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import ThirdPartyReposActionBar from '../Components/ThirdPartyReposActionBar';
+import FreeBsdRepoFields, {
+    EMPTY_FREEBSD_REPO,
+    FreeBsdRepoValues,
+    freeBsdSignatureComplete,
+    freeBsdSignaturePayload,
+} from '../Components/FreeBsdRepoFields';
 import {
     Box,
     Button,
@@ -145,8 +151,9 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
     const [tapRepo, setTapRepo] = useState<string>('');
 
     // FreeBSD pkg
-    const [pkgRepoName, setPkgRepoName] = useState<string>('');
-    const [pkgRepoUrl, setPkgRepoUrl] = useState<string>('');
+    const [freeBsdRepo, setFreeBsdRepo] = useState<FreeBsdRepoValues>(EMPTY_FREEBSD_REPO);
+    const pkgRepoName = freeBsdRepo.name;
+    const pkgRepoUrl = freeBsdRepo.url;
 
     // NetBSD pkgsrc
     const [pkgsrcName, setPkgsrcName] = useState<string>('');
@@ -339,12 +346,22 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             setError(t('thirdPartyRepos.repoIdentifierRequired'));
             return;
         }
+        if (osName.includes('FreeBSD') && !freeBsdSignatureComplete(freeBsdRepo)) {
+            setError(t(
+                'thirdPartyRepos.signatureRequired',
+                'Enter the signature key path, or mark the repository as an unsigned internal repository.',
+            ));
+            return;
+        }
 
         setLoading(true);
         setError(null);
 
         try {
-            const payload: { repository: string; url?: string; type?: string } = {
+            const payload: {
+                repository: string; url?: string; type?: string;
+                signature_type?: string; signature_path?: string; allow_unsigned?: boolean;
+            } = {
                 repository: constructedRepo,
             };
 
@@ -353,6 +370,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
                 payload.url = constructedRepo;
             } else if (osName.includes('FreeBSD')) {
                 payload.url = pkgRepoUrl;
+                Object.assign(payload, freeBsdSignaturePayload(freeBsdRepo));
             } else if (osName.includes('NetBSD')) {
                 payload.url = pkgsrcUrl;
             } else if (osName.includes('Windows')) {
@@ -375,8 +393,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
             setObsRepoName('');
             setTapUser('');
             setTapRepo('');
-            setPkgRepoName('');
-            setPkgRepoUrl('');
+            setFreeBsdRepo(EMPTY_FREEBSD_REPO);
             setPkgsrcName('');
             setPkgsrcUrl('');
             setWindowsRepoType('chocolatey');
@@ -837,41 +854,7 @@ const ThirdPartyRepositories: React.FC<ThirdPartyRepositoriesProps> = ({
 
                         {/* FreeBSD pkg Repository Fields */}
                         {osName.includes('FreeBSD') && (
-                            <>
-                                <TextField
-                                    autoFocus
-                                    fullWidth
-                                    label={t('thirdPartyRepos.pkgRepoName', 'Repository Name')}
-                                    value={pkgRepoName}
-                                    onChange={(e) => setPkgRepoName(e.target.value)}
-                                    sx={{ mb: 2 }}
-                                    helperText={t('thirdPartyRepos.pkgRepoNameHelp', 'e.g., my-custom-repo')}
-                                />
-                                <TextField
-                                    fullWidth
-                                    label={t('thirdPartyRepos.pkgRepoUrl', 'Repository URL')}
-                                    value={pkgRepoUrl}
-                                    onChange={(e) => setPkgRepoUrl(e.target.value)}
-                                    sx={{ mb: 2 }}
-                                    helperText={t('thirdPartyRepos.pkgRepoUrlHelp', 'e.g., http://example.com/packages')}
-                                />
-                                {constructedRepo && (
-                                    <Box sx={{ mb: 2, p: 2, bgcolor: 'action.hover', border: 1, borderColor: 'divider', borderRadius: 1 }}>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                                            {t('thirdPartyRepos.pkgRepoIdentifier', 'Repository Name')}:
-                                        </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500 }}>
-                                            {constructedRepo}
-                                        </Typography>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, mb: 0.5 }}>
-                                            {t('thirdPartyRepos.urlLabel', 'URL')}:
-                                        </Typography>
-                                        <Typography variant="body2" color="text.primary" sx={{ fontFamily: 'monospace', fontWeight: 500, wordBreak: 'break-all' }}>
-                                            {pkgRepoUrl}
-                                        </Typography>
-                                    </Box>
-                                )}
-                            </>
+                            <FreeBsdRepoFields values={freeBsdRepo} onChange={setFreeBsdRepo} />
                         )}
 
                         {/* NetBSD pkgsrc Repository Fields */}

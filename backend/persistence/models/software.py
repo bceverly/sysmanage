@@ -470,6 +470,8 @@ class CommercialAntivirusStatus(Base):
         DateTime, nullable=True
     )  # When signatures were last updated
     signature_version = Column(String(100), nullable=True)  # Current signature version
+    # The scanning engine's own version (Defender's AMEngineVersion; q163avengine)
+    engine_version = Column(String(100), nullable=True)
 
     # Additional status
     tamper_protection_enabled = Column(

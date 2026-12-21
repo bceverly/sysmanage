@@ -52,6 +52,12 @@ from a file beside the modules would mean an attacker who can replace a
 module can replace the key that vouches for it -- the check would verify only
 that the attacker is self-consistent.  Rotation therefore ships as a server
 release; the list holds more than one key so a rotation can overlap.
+
+DEVELOPMENT KEYS (2026-12-20): engines built on a developer's machine are
+signed with a separate development pair that is NOT in these lists.  A dev
+server trusts it only when its sysmanage.yaml names a root-owned trust file
+(``license.dev_module_trust_file``, ``dev_trust.py``), never a file beside the
+modules; that adds keys and switches no check off, and it is logged.
 """
 
 import base64
@@ -63,6 +69,8 @@ from typing import List, Optional, Tuple
 
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+from backend.licensing import dev_trust
 
 logger = logging.getLogger(__name__)
 
@@ -161,7 +169,7 @@ class ModuleSignatureError(Exception):
 
 def _trusted_public_keys() -> List[Ed25519PublicKey]:
     keys = []
-    for encoded in _TRUSTED_KEYS:
+    for encoded in _TRUSTED_KEYS + dev_trust.dev_keys()[0]:
         try:
             raw = base64.b64decode(encoded, validate=True)
             if len(raw) != 32:
@@ -194,7 +202,7 @@ def _trusted_pq_keys() -> list:
     if found is None:
         return []
     keys = []
-    for encoded in _TRUSTED_PQ_KEYS:
+    for encoded in _TRUSTED_PQ_KEYS + dev_trust.dev_keys()[1]:
         try:
             keys.append(
                 found[1].MLDSA87PublicKey.from_public_bytes(
@@ -467,8 +475,9 @@ def verify_module_dir(
     module_code: str,
     so_path: str,
     platform_info: Optional[dict] = None,
-) -> None:
-    """Raise ``ModuleSignatureError`` unless ``so_path`` is authentic.
+) -> dict:
+    """Raise ``ModuleSignatureError`` unless ``so_path`` is authentic; the
+    verified manifest otherwise (its ``version`` feeds ``engine_floor``).
 
     ``platform_info`` is the loader's own ``{platform, architecture,
     python_version}``.  Checking it matters: without it a correctly signed
@@ -502,10 +511,12 @@ def verify_module_dir(
         raise ModuleSignatureError(f"{so_name} is not covered by the signed manifest")
 
     _check_no_extra_files(module_dir, files)
+    return manifest
 
 
-def verify_plugin_bundle(path: str, module_code: str) -> None:
-    """Raise ``ModuleSignatureError`` unless the plugin bundle is authentic.
+def verify_plugin_bundle(path: str, module_code: str) -> dict:
+    """Raise ``ModuleSignatureError`` unless the plugin bundle is authentic;
+    its verified manifest otherwise.
 
     The bundle is JS executed in an authenticated administrator's browser, so
     a substituted one is script execution in that session -- the same severity
@@ -561,3 +572,4 @@ def verify_plugin_bundle(path: str, module_code: str) -> None:
             f"(expected {str(expected)[:16]}..., got {actual[:16]}...)"
         )
     _check_plugin_pq(envelope, module_code, body)
+    return manifest

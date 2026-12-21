@@ -379,6 +379,48 @@ class TestRegistrationKeyEnrollmentFlow:
         )
         assert r.status_code == 403
 
+    def test_the_database_keeps_only_the_keys_digest(
+        self, client, auth_headers, session
+    ):
+        """28.5: a copy of the database must not enroll machines.  The row
+        holds sha256$<hex>; the plaintext still enrolls, the stored digest
+        presented as a key does not."""
+        from backend.persistence import models  # noqa: PLC0415
+        from backend.security import secret_digest  # noqa: PLC0415
+
+        body = client.post(
+            "/api/v1/registration-keys",
+            json={"name": "digest-key", "auto_approve": False},
+            headers=auth_headers,
+        ).json()
+        session.expire_all()
+        row = session.query(models.RegistrationKey).filter_by(id=body["id"]).one()
+        assert row.key == secret_digest.digest(body["key"])
+        assert body["key"] not in row.key
+
+        refused = client.post(
+            "/api/host/register",
+            json={
+                "active": True,
+                "fqdn": "digest-as-key.example.com",
+                "hostname": "digest-as-key",
+                "ipv4": "10.0.0.9",
+                "registration_key": row.key,
+            },
+        )
+        assert refused.status_code == 403
+        enrolled = client.post(
+            "/api/host/register",
+            json={
+                "active": True,
+                "fqdn": "plaintext-key.example.com",
+                "hostname": "plaintext-key",
+                "ipv4": "10.0.0.10",
+                "registration_key": body["key"],
+            },
+        )
+        assert enrolled.status_code == 200, enrolled.text
+
     def test_register_with_valid_auto_approve_key(self, client, auth_headers):
         """Create a registration key with auto_approve=True; verify a
         subsequent /host/register that presents that key creates an

@@ -154,6 +154,7 @@ PUBLIC_ROUTES = {
         "OPTIONS",
         "/api/v1/reporting/screenshots/{report_id}",
     ): "static placeholder image (escaped)",
+    ("POST", "/api/v1/federation/sites/enrollment/complete"): _FED_STUB,
     ("POST", "/api/v1/federation/sites/enrollment/{token}/complete"): _FED_STUB,
     ("POST", "/api/v1/federation/sites/{site_id}/rollups/hosts"): _FED_STUB,
     ("POST", "/api/v1/federation/sites/{site_id}/rollups/compliance"): _FED_STUB,

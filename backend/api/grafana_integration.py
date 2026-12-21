@@ -29,6 +29,7 @@ from backend.persistence.partitions import iter_host_databases
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import AuditService, EntityType
 from backend.services.vault_service import VaultError, VaultService
+from backend.utils.bounded_http import BoundedClient, ResponseTooLarge
 from backend.utils.output_safety import check_http_url, excerpt
 from backend.utils.verbosity_logger import sanitize_log
 
@@ -193,7 +194,7 @@ def configure_prometheus_datasource(  # NOSONAR
         return
 
     # Configure Prometheus data source in Grafana
-    with httpx.Client(timeout=30.0) as client:
+    with BoundedClient(timeout=30.0) as client:
         headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
@@ -611,7 +612,7 @@ def _probe_grafana(session, settings, grafana_url):
 
     # Try to get Grafana health endpoint
     logger.info("Checking Grafana health at URL: %s/api/health", grafana_url)
-    with httpx.Client(timeout=10.0) as client:
+    with BoundedClient(timeout=10.0) as client:
         # Try health API first
         health_response = client.get(f"{grafana_url}/api/health")
 
@@ -656,6 +657,9 @@ def _probe_grafana_safely(session, settings, grafana_url):
             healthy=False,
             error=_("Connection failed - Grafana server may be down or unreachable"),
         )
+    except ResponseTooLarge as e:
+        logger.warning("Grafana health check: %s", e)
+        return GrafanaHealthStatus(healthy=False, error=str(e))
     except Exception as e:  # pylint: disable=broad-except
         logger.exception("Error checking Grafana health: %s", e)
         return GrafanaHealthStatus(

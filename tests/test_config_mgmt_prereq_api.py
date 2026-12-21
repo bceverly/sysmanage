@@ -150,15 +150,20 @@ class TestPrefilter:
             model.__name__ = "SoftwarePackage"
             api._candidate_packages(session, _host(), "py3*-ansible-core")
         # The prefilter anchors on the fixed tail, so py311/py312/py313 all
-        # survive it and the fnmatch decides.
-        model.package_name.like.assert_called_once_with("%-ansible-core")
+        # survive it and the fnmatch decides.  The tail is matched literally
+        # (% and _ escaped, ROADMAP 28.5).
+        model.package_name.endswith.assert_called_once_with(
+            "-ansible-core", autoescape=True
+        )
 
     def test_literal_pattern_prefilters_on_the_whole_name(self):
         session = _FakeSession(SoftwarePackage=[])
         with patch(f"{MOD}.models.SoftwarePackage") as model:
             model.__name__ = "SoftwarePackage"
             api._candidate_packages(session, _host(), "ansible-core")
-        model.package_name.like.assert_called_once_with("%ansible-core")
+        model.package_name.endswith.assert_called_once_with(
+            "ansible-core", autoescape=True
+        )
 
     def test_no_pattern_issues_no_query_at_all(self):
         # Windows has nothing to look for; querying would be pure waste.

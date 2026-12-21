@@ -287,6 +287,7 @@ class AuditService:
             str(description),
             str(result.value),
         ]
+        # codeql[py/weak-sensitive-data-hashing] a tamper checksum over the audit row, not a password hash
         integrity_hash = hashlib.sha256("|".join(hash_parts).encode()).hexdigest()
 
         audit_entry = AuditLog(
