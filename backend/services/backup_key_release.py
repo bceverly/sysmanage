@@ -30,7 +30,7 @@ import json
 import logging
 import uuid
 from datetime import datetime, timedelta
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
@@ -40,6 +40,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.tenant_context import tenant_scope
 from backend.services import backup_jobs as jobs
+from backend.services import backup_key_kinds
 from backend.services import backup_keys_read
 from backend.services import host_tenant_index
 from backend.services import backup_signing
@@ -63,6 +64,11 @@ KEYED_ACTIONS = (
     # A whole-host restore of this policy's snapshot onto ANOTHER enrolled
     # host (27.2): that host's own run, asked for with Restore Files.
     "transfer",
+    # A rekey onto the post-quantum key (28.18): the old keys, and the
+    # signer's keys for the indexes it rewrites (backup_rekey), and its
+    # read-back with the post-quantum key alone.
+    "rekey",
+    "rekey_check",
 )
 
 
@@ -119,6 +125,14 @@ def release(
     db: Session, host_id: str, run_id: Any, now: Optional[datetime] = None
 ) -> List[str]:
     """The armored secret keys for this host's own pending run, once."""
+    return release_answer(db, host_id, run_id, now)["keys"]
+
+
+def release_answer(
+    db: Session, host_id: str, run_id: Any, now: Optional[datetime] = None
+) -> Dict[str, List[str]]:
+    """``{"keys": [...]}`` for this host's own pending run, once -- and for a
+    rekey also ``sign_keys``, the snapshot signer's (28.18)."""
     now = now or jobs.now()
     run = _run_for(db, host_id, run_id)
     _check_run(db, run, now)
@@ -128,7 +142,7 @@ def release(
         .first()
     )
     if run.action == backup_signing.SIGN:
-        return _release_signer(db, run, policy, host_id, now)
+        return {"keys": _release_signer(db, run, policy, host_id, now)}
     if policy is None or not jobs.encrypted(policy):
         raise KeyRefused(409, _("This host's backups are not encrypted"))
     # In every edition, licensed or not: reading your own encrypted backups
@@ -152,6 +166,10 @@ def release(
         raise KeyRefused(
             503, _("The backup key could not be read; see the server log for details")
         ) from error
+    keys = _only_post_quantum(run, keys)
+    answer = {"keys": keys}
+    if run.action == "rekey":
+        answer["sign_keys"] = _rekey_signers(db, policy)
     run.key_released_at = now
     logger.info(
         "Backup key %s released to host %s for run %s (%s)",
@@ -160,7 +178,52 @@ def release(
         run.id,
         run.action,
     )
-    return keys
+    return answer
+
+
+def _only_post_quantum(run: models.BackupRun, keys: List[str]) -> List[str]:
+    """A rekey's read-back (``rekey_check``, a full-read check) proves the
+    repository reads with the post-quantum key ALONE (28.18), so only those
+    are handed out for it; restate then fails any file still on OpenPGP."""
+    if run.action != "rekey_check":
+        return keys
+    found = [key for key in keys if backup_key_kinds.is_pq_secret(key)]
+    if not found:
+        raise KeyRefused(409, _("This host's backups have no post-quantum key"))
+    return found
+
+
+def _rekey_signers(db: Session, policy) -> List[str]:
+    """The signer's secret keys for a rekey of a repository on a target that
+    signs: restate signs again each index it rewrites, with each kind it was
+    signed with, and refuses rather than leave a signature bad (restate
+    5.5).  None when the target does not sign."""
+    target = backup_signing.target_of(db, policy)
+    if not backup_signing.signing_on(target):
+        return []
+    engine = module_loader.get_module("backup_engine")
+    if engine is None or not hasattr(engine, "signing_secret_key"):
+        raise KeyRefused(
+            402,
+            missing_engine_detail(
+                "backup_engine",
+                _("Signed backups need the Professional+ backup engine"),
+            ),
+        )
+    try:
+        if hasattr(engine, "signing_secret_keys"):
+            return list(engine.signing_secret_keys(target))
+        return [engine.signing_secret_key(target)]
+    except Exception as error:  # the engine's own message says why
+        logger.exception(
+            "Snapshot signing keys for a rekey could not be read: %s", error
+        )
+        raise KeyRefused(
+            503,
+            _(
+                "The snapshot signing key could not be read; see the server log for details"
+            ),
+        ) from error
 
 
 def _release_signer(
@@ -182,7 +245,13 @@ def _release_signer(
             ),
         )
     try:
-        key = engine.signing_secret_key(target)
+        if backup_signing.dual_wanted(db, policy) and hasattr(
+            engine, "signing_secret_keys"
+        ):
+            # Both halves (restate 5.4, 28.18): sign_with twice.
+            keys = list(engine.signing_secret_keys(target))
+        else:
+            keys = [engine.signing_secret_key(target)]
     except Exception as error:  # the engine's own message says why
         logger.exception(
             "Snapshot signing key for run %s (host %s) could not be read: %s",
@@ -206,4 +275,4 @@ def _release_signer(
         host_id,
         run.id,
     )
-    return [key]
+    return keys

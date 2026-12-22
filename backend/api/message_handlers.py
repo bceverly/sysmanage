@@ -116,6 +116,7 @@ async def handle_command_result(db, connection, message_data: dict):  # NOSONAR
         message_data.get("command_id"),
         message_data.get("success"),
     )
+    # codeql[py/clear-text-logging-sensitive-data] the result's field NAMES only, never their values
     logger.debug("Command result fields: %s", sorted(summarize_result(message_data)))
 
     # Phase 5: route Pro+ scheduler-dispatched results back to their

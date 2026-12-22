@@ -98,6 +98,7 @@ def install_plugin(modules_path: str, src: str, code: str) -> str:
         shutil.copyfile(src, temp)
         # Owner read/write, group read, as the rest of the modules directory
         # (0750, the server's user); run as root, the file goes to that user.
+        # codeql[py/overly-permissive-file] 0640: the server's user and group only, as the rest of the modules directory
         os.chmod(temp, 0o640)
         engine_floor.match_owner(temp, modules_path)
         os.replace(temp, final)

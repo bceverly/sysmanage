@@ -114,6 +114,34 @@ def get_tls_cert():
     )
 
 
+class TransportPinResponse(BaseModel):
+    statement: str
+    signature: str
+
+
+# nosemgrep: sysmanage-route-without-auth -- public TLS keys, signed by the pinned cert
+@public_router.get("/transport-pin", response_model=TransportPinResponse)
+def get_transport_pin():
+    """The TLS public keys this server serves, signed with its federation key.
+
+    A federation peer verifies the statement against the certificate it
+    pinned at enrollment and then refuses any TLS connection to this server
+    whose key the statement does not name (ROADMAP 28.4).
+    """
+    from backend.services import federation_transport_pin  # noqa: PLC0415
+
+    document = federation_transport_pin.transport_statement()
+    if document is None:
+        raise HTTPException(
+            status_code=503,
+            detail=_(
+                "This server cannot name the TLS certificate it serves: it is "
+                "not served over HTTPS, or its federation key is unreadable."
+            ),
+        )
+    return TransportPinResponse(**document)
+
+
 class IdentityKeyResponse(BaseModel):
     public_key_pem: str
     fingerprint: str

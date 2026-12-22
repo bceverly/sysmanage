@@ -2816,7 +2816,14 @@
     "unseal": "Ontzegelen",
     "unsealError": "Ontzegelen van OpenBAO mislukt",
     "unsealed": "Onverzegeld",
-    "unsealing": "Ontzegelen..."
+    "unsealing": "Ontzegelen...",
+    "escrow": {
+      "unknown": "SysManage kan op deze server niet controleren of het ontzegelmateriaal van OpenBAO is bewaard: het heeft hier geen vingerafdruk ervan. Bewaar een kopie van de ontzegelsleutel en het root-token op een veilige plek, los van deze server.",
+      "changed": "Het ontzegelmateriaal van OpenBAO (init.json: de ontzegelsleutel en het root-token) is gewijzigd sinds {{who}} op {{when}} bevestigde dat er een kopie was bewaard. De back-ups van de server laten het weg, dus bewaar de nieuwe kopie op een veilige plek, los van deze server, en bevestig daarna.",
+      "unconfirmed": "Niemand heeft bevestigd dat er een kopie van het ontzegelmateriaal van OpenBAO (init.json: de ontzegelsleutel en het root-token) is bewaard. De back-ups van de server laten het weg, dus zonder die kopie kan een herstel na het verlies van deze server OpenBAO niet openen. Bewaar het op een veilige plek, los van deze server, en bevestig daarna.",
+      "confirm": "Ik heb het huidige ontzegelmateriaal bewaard",
+      "confirmFailed": "De bevestiging is niet opgeslagen. Probeer het opnieuw."
+    }
   },
   "openbaoBanner": {
     "affected": "Zolang die niet terug is, kan SysManage het volgende niet lezen of opslaan: {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Elke host waarvan een back-up kan worden gemaakt, heeft een back-upbeleid",
       "pmBackupHealthy": "Geen back-up van een host is mislukt of achterstallig",
       "pmBackupKeyEscrow": "De back-upsleutels van elke versleutelde host zijn geëxporteerd voor noodgevallen",
+      "pmOpenbaoUnsealEscrow": "Het ontzegelmateriaal van OpenBAO is bewaard en de bewaarde kopie is actueel",
       "pmBackupVerified": "De back-ups van elke host zijn in de afgelopen 30 dagen geslaagd voor een verificatie met volledig lezen"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Controleer de tijdservice van elke host en synchroniseer de klokken buiten hun grenswaarden opnieuw.",
       "export_backup_keys": "Exporteer de back-upsleutels opnieuw via de pagina Back-ups, verzegeld met uw escrow-sleutel, en vervang de oudere export.",
+      "save_openbao_unseal_material": "Bewaar een kopie van het huidige ontzegelmateriaal van OpenBAO (init.json) op een veilige plek, los van deze server, en bevestig dit daarna op de OpenBAO-kaart onder Instellingen.",
       "review_backups": "Stel op de pagina Back-ups een back-upbeleid in voor elke host zonder beleid, en herstel mislukte of achterstallige back-ups.",
       "verify_backups": "Stel in het back-upbeleid van elke host in hoe vaak een verificatie met volledig lezen wordt uitgevoerd, en herstel elke mislukte verificatie."
     },

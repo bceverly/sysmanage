@@ -209,6 +209,9 @@ install -m 755 installer/restart-helper/sysmanage-restart-helper.sh %{buildroot}
 install -d %{buildroot}/usr/share/sysmanage/openbao
 install -m 644 installer/openbao/openbao.hcl %{buildroot}/usr/share/sysmanage/openbao/openbao.hcl
 install -m 755 installer/openbao/install-openbao-linux.sh %{buildroot}/usr/share/sysmanage/openbao/install-openbao-linux.sh
+# Picks the server's Python at install time (%%post; ROADMAP 28.18).
+install -d %{buildroot}/usr/share/sysmanage/python
+install -m 755 installer/python/install-python-linux.sh %{buildroot}/usr/share/sysmanage/python/install-python-linux.sh
 install -m 644 installer/openbao/sysmanage-openbao-init.service %{buildroot}/usr/lib/systemd/system/
 
 # Install nginx configuration
@@ -287,7 +290,18 @@ cd /opt/sysmanage
 # has ProtectHome=yes, /root is read-only and source builds failed.
 export PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 rm -rf .venv.new
-%{python3_bin} -m venv .venv.new
+# The server's Python (ROADMAP 28.18): %{python3_bin} when it links OpenSSL
+# 3.5+ (its outbound connections then negotiate post-quantum key exchange),
+# else the pinned, sha256-verified Python SysManage brings, installed under
+# /opt/sysmanage/python (Python 3.12, matching the vendored cp312 wheels).
+# Offline with no pinned archive, %{python3_bin} is used with a warning.
+SYSMANAGE_PYTHON=$(/bin/sh /usr/share/sysmanage/python/install-python-linux.sh --python %{python3_bin}) \
+  || SYSMANAGE_PYTHON=%{python3_bin}
+echo "SysManage Python: $SYSMANAGE_PYTHON"
+# The pinned Python records clang and llvm-ar as its tools; a requirement
+# that has to be built from source must use the system gcc.
+export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}"
+"$SYSMANAGE_PYTHON" -m venv .venv.new
 VENV_OK=1
 # Hash-pinned (ROADMAP 28.28, as the deb postinst): from the network, the
 # exact versions of requirements-lock.txt, downloaded with --require-hashes,
@@ -324,6 +338,18 @@ fi
 if [ "$VENV_OK" -eq 1 ]; then
   rm -rf .venv
   mv .venv.new .venv
+  # A venv records its own path in every console script's #! line and in
+  # activate: built as .venv.new and moved, pip, alembic and uvicorn under
+  # .venv/bin still named .venv.new and did not run (air-gap lab, 2026-12-22).
+  for f in .venv/bin/*; do
+    [ -f "$f" ] && [ ! -L "$f" ] && grep -qI "$PWD/.venv.new" "$f" 2>/dev/null || continue
+    sed "s|$PWD/\.venv\.new|$PWD/.venv|g" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
+  done
+  # A pinned Python no longer used (the system's became capable) goes too.
+  case "$SYSMANAGE_PYTHON" in
+    /opt/sysmanage/python/*) ;;
+    *) rm -rf /opt/sysmanage/python ;;
+  esac
 else
   rm -rf .venv.new
   echo "ERROR: the Python dependencies could not be installed; the previous environment" >&2
@@ -701,6 +727,8 @@ fi
 # identity, and every agent had to re-enroll (found 2026-11-05; Debian only
 # deletes on an explicit purge).  Say how to remove them on purpose instead.
 if [ $1 -eq 0 ]; then
+    # The pinned Python %%post may have installed is not a packaged file.
+    rm -rf /opt/sysmanage/python
     echo "SysManage removed.  Configuration and data were kept:"
     echo "  /etc/sysmanage (CA, TLS, OpenBAO token)  /var/lib/sysmanage  /var/log/sysmanage"
     echo "To delete them too:  rm -rf /etc/sysmanage /var/lib/sysmanage /var/log/sysmanage && userdel sysmanage"
@@ -723,6 +751,7 @@ fi
 /usr/sbin/sysmanage-restart-helper
 %dir /usr/share/sysmanage
 /usr/share/sysmanage/openbao/
+/usr/share/sysmanage/python/
 %config(noreplace) /etc/nginx/conf.d/sysmanage-nginx.conf
 %doc /usr/share/doc/sysmanage/sbom/
 

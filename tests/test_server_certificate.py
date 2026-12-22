@@ -71,6 +71,9 @@ def test_a_dsa_key_is_a_weakness_and_reading_it_warns_nothing():
         # pylint: disable-next=import-outside-toplevel
         from cryptography.hazmat.primitives.asymmetric import dsa
 
+        # The test needs a weak DSA key: it proves DSA is reported as a
+        # weakness, so both DSA rules (use, key size) are expected here.
+        # nosemgrep
         dsa_key = dsa.generate_private_key(key_size=2048)
     cert = factory.certificate(dsa_key, signer=factory.key("rsa2048"))
     with warnings.catch_warnings():

@@ -54,6 +54,8 @@ from backend.services import backup_proxy
 from backend.services import backup_quota as quota
 from backend.services import tenant_key_vault
 from backend.services import backup_reach as reach
+from backend.services import backup_rekey
+from backend.services import backup_signing
 from backend.services import backup_moves
 from backend.services import backup_replicas
 from backend.services import backup_tag_policies as tag_policies
@@ -589,8 +591,10 @@ def _reconcile_target(db: Session, target, now: datetime) -> int:
         logger.debug("Backup target %s: restate-proxy not set up yet; "
                      "nothing sent", target.id)  # fmt: skip
         return 0
-    # Keys first, so a rotated key's job files go out on this same pass.
+    # Keys first, so a rotated key's job files go out on this same pass --
+    # and the signer's post-quantum half once its storage host can use it.
     rotate_keys(db, target, now)
+    backup_signing.add_pq_signer(db, target)
     # restate-proxy (25.5): a host joined, left or was deleted -- re-send the
     # storage host's grants on this same pass.
     backup_proxy.sync_clients(db, target)
@@ -607,6 +611,7 @@ def _reconcile_target(db: Session, target, now: datetime) -> int:
         if storage_ready and _storage_upkeep(db, policy, target, now):
             queued += 1
         queued += int(verify.maybe_verify(db, policy, host, now))
+        queued += int(backup_rekey.tick(db, policy))  # 28.18
     return queued
 
 

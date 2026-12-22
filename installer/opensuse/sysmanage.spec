@@ -28,8 +28,10 @@ Source1:        %{name}-vendor-%{version}.tar.gz
 # Requires on those phantom sonames that nothing provides, making the RPM
 # uninstallable via zypper.  The prior %{_libdir}/sysmanage/venv pattern
 # never matched -- the real install path is /opt/sysmanage/.venv.
-%global __requires_exclude_from ^/opt/sysmanage/.venv/.*$
-%global __provides_exclude_from ^/opt/sysmanage/.venv/.*$
+# The pinned Python (ROADMAP 28.18), where the package carries one, is
+# private too: its libpython is no system requirement or provide.
+%global __requires_exclude_from ^/opt/sysmanage/(python|\\.venv)/.*$
+%global __provides_exclude_from ^/opt/sysmanage/(python|\\.venv)/.*$
 
 # SLE 15 SP7 and Tumbleweed carry python311; Leap 16 and SLES 16 ship
 # Python 3.13 only, so python311 is unresolvable there.
@@ -171,12 +173,21 @@ cp -r frontend/dist %{buildroot}/opt/sysmanage/frontend/
 cp -r frontend/public %{buildroot}/opt/sysmanage/frontend/
 
 # Create virtualenv and install Python dependencies from vendor tarball (offline)
-# python3.11 or python3.13 on SUSE (suse_python above), python3 elsewhere
-%if 0%{?suse_version}
-%{suse_python_bin} -m venv %{buildroot}/opt/sysmanage/.venv
-%else
-python3 -m venv %{buildroot}/opt/sysmanage/.venv
-%endif
+# python3.11 or python3.13 on SUSE (suse_python above), python3 elsewhere --
+# when it links OpenSSL 3.5+, so the server's outbound connections negotiate
+# post-quantum key exchange (ROADMAP 28.18).  Otherwise (SLE 15's python311,
+# openEuler's python3: OpenSSL 3.0-3.2) the package carries the pinned Python
+# (3.12, OpenSSL 3.5) in /opt/sysmanage/python, from the vendor tarball's
+# python/ (OBS builds have no network) with its cp312 wheels.  With no
+# archive there, the system Python is used and the build log says so.
+SYSMANAGE_PYTHON=$(SYSMANAGE_PYTHON_BUNDLE=%{_builddir}/vendor/python \
+    /bin/sh installer/python/install-python-linux.sh \
+    --prefix %{buildroot}/opt/sysmanage/python --python %{suse_python_bin}) \
+    || SYSMANAGE_PYTHON=%{suse_python_bin}
+# The pinned Python records clang and llvm-ar as its tools.
+export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}"
+"$SYSMANAGE_PYTHON" -m venv %{buildroot}/opt/sysmanage/.venv
+"%{buildroot}/opt/sysmanage/.venv/bin/python3" -I -c "import ssl; print('Server TLS library:', ssl.OPENSSL_VERSION)"
 # Python 3.13+ venvs write a .gitignore (rpmlint: version-control-internal-file).
 rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
 # Install from vendor directory (offline installation - no network required)
@@ -186,6 +197,12 @@ rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
 sed -i 's|%{buildroot}||g' %{buildroot}/opt/sysmanage/.venv/pyvenv.cfg
 # Also fix any hardcoded paths in activation scripts
 find %{buildroot}/opt/sysmanage/.venv/bin -type f -exec sed -i 's|%{buildroot}||g' {} \;
+# ...and the interpreter links, which point into the build root when the
+# venv was made from the pinned Python (rpmbuild refuses those).
+for link in %{buildroot}/opt/sysmanage/.venv/bin/python*; do
+    target=$(readlink "$link") || continue
+    case "$target" in %{buildroot}/*) ln -sfn "${target#%{buildroot}}" "$link";; esac
+done
 
 # Install example config
 install -m 644 installer/opensuse/sysmanage.yaml.example %{buildroot}/etc/sysmanage/

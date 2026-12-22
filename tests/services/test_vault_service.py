@@ -321,22 +321,35 @@ class TestDeleteSecret:
             json_body={"data": {"metadata": {"version": version}}}
         )
 
-    def test_happy_path_runs_three_steps(self):
+    def test_happy_path_is_one_metadata_delete(self):
+        """One DELETE on <mount>/metadata/<path> removes every version: it is
+        what the least-privilege app policy grants (no delete/ or destroy/)."""
         svc = _make_service()
         self._wire_get_for_version(svc, version=4)
         svc.session.delete.return_value = _response(content=b"")
-        svc.session.put.return_value = _response(content=b"")
 
         path = f"secret{VAULT_DATA_PATH}secrets/ssh/private/abc"
         assert svc.delete_secret(path) is True
 
-        # Two DELETE calls: soft-delete then metadata delete.
-        assert svc.session.delete.call_count == 2
-        # One PUT call: destroy with the version we discovered.
-        svc.session.put.assert_called_once()
-        destroy_args, destroy_kwargs = svc.session.put.call_args
-        # versions=[4] should have been threaded through.
-        assert destroy_kwargs["json"] == {"versions": [4]}
+        svc.session.delete.assert_called_once()
+        assert "/metadata/secrets/ssh/private/abc" in svc.session.delete.call_args[0][0]
+        svc.session.put.assert_not_called()
+
+    def test_permission_denied_on_delete_and_destroy_is_not_needed(self):
+        """The 2026-12-22 lab failure: the app token may not use delete/ or
+        destroy/.  Those routes are never tried when metadata delete works."""
+        svc = _make_service()
+        self._wire_get_for_version(svc)
+
+        def _delete(url, **_kw):
+            if "/metadata/" in url:
+                return _response(content=b"")
+            return _response(status_code=403, content=b"permission denied")
+
+        svc.session.delete.side_effect = _delete
+        svc.session.put.return_value = _response(status_code=403, content=b"denied")
+        assert svc.delete_secret("secret/data/secrets/automation/server/x") is True
+        svc.session.put.assert_not_called()
 
     def test_secret_already_gone_returns_true(self):
         """If the GET for version returns an empty body, the secret was already
@@ -346,64 +359,75 @@ class TestDeleteSecret:
             status_code=404, content=b""
         )  # _make_request returns {}
         assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
-        # Soft-delete and destroy should NOT have been invoked.
+        # Nothing is deleted or destroyed.
         svc.session.delete.assert_not_called()
         svc.session.put.assert_not_called()
+
+    def test_metadata_failure_falls_back_to_destroy_of_version(self):
+        svc = _make_service()
+        self._wire_get_for_version(svc, version=4)
+        # metadata delete refused, soft delete fine, destroy fine
+        svc.session.delete.side_effect = [
+            _response(status_code=403, content=b"denied"),
+            _response(content=b""),
+        ]
+        svc.session.put.return_value = _response(content=b"")
+        assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
+        assert svc.session.delete.call_count == 2
+        _args, destroy_kwargs = svc.session.put.call_args
+        assert destroy_kwargs["json"] == {"versions": [4]}
 
     def test_version_lookup_failure_falls_back_to_v1(self):
         svc = _make_service()
         # Make the GET raise an unexpected error mid-call. The service treats
         # any exception during version detection as "fall back to v1".
         svc.session.get.side_effect = RuntimeError("flaky")
-        svc.session.delete.return_value = _response(content=b"")
-        svc.session.put.return_value = _response(content=b"")
-        assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
-        destroy_args, destroy_kwargs = svc.session.put.call_args
-        assert destroy_kwargs["json"] == {"versions": [1]}
-
-    def test_soft_delete_failure_does_not_abort(self):
-        svc = _make_service()
-        self._wire_get_for_version(svc)
-        # First DELETE (soft) blows up; second DELETE (metadata) is fine.
         svc.session.delete.side_effect = [
-            requests.exceptions.RequestException("soft fail"),
+            requests.exceptions.RequestException("metadata fail"),
             _response(content=b""),
         ]
         svc.session.put.return_value = _response(content=b"")
-        # Should still return True -- soft-delete is best-effort.
+        assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
+        _args, destroy_kwargs = svc.session.put.call_args
+        assert destroy_kwargs["json"] == {"versions": [1]}
+
+    def test_soft_delete_failure_does_not_abort_the_fallback(self):
+        svc = _make_service()
+        self._wire_get_for_version(svc)
+        # metadata delete and soft delete both fail; destroy works.
+        svc.session.delete.side_effect = [
+            requests.exceptions.RequestException("metadata fail"),
+            requests.exceptions.RequestException("soft fail"),
+        ]
+        svc.session.put.return_value = _response(content=b"")
         assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
 
     def test_destroy_failure_with_not_found_returns_true(self):
         svc = _make_service()
         self._wire_get_for_version(svc)
-        svc.session.delete.return_value = _response(content=b"")
-        # Destroy responds 404 -- service interprets "not found" as already gone.
+        svc.session.delete.side_effect = [
+            requests.exceptions.RequestException("metadata fail"),
+            _response(content=b""),
+        ]
+        # Destroy says the version is gone -- already deleted.
         svc.session.put.return_value = _response(
             status_code=400, content=b"version not found"
         )
         assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
 
-    def test_destroy_hard_failure_raises(self):
+    def test_everything_failing_raises(self):
+        """OpenBAO refusing (or down) is an error, so the caller keeps the
+        path to retry (automation_secret_deletes)."""
         svc = _make_service()
         self._wire_get_for_version(svc)
-        svc.session.delete.return_value = _response(content=b"")
+        svc.session.delete.return_value = _response(
+            status_code=500, content=b"vault on fire"
+        )
         svc.session.put.return_value = _response(
             status_code=500, content=b"vault on fire"
         )
         with pytest.raises(VaultError):
             svc.delete_secret("secret/data/secrets/ssh/private/x")
-
-    def test_metadata_delete_failure_is_swallowed(self):
-        svc = _make_service()
-        self._wire_get_for_version(svc)
-        # Soft delete OK, destroy OK, metadata delete fails.
-        svc.session.delete.side_effect = [
-            _response(content=b""),
-            requests.exceptions.RequestException("metadata fail"),
-        ]
-        svc.session.put.return_value = _response(content=b"")
-        # The data is destroyed by step 2 so step 3 failing is non-fatal.
-        assert svc.delete_secret("secret/data/secrets/ssh/private/x") is True
 
     def test_token_swap_is_restored_on_exception(self):
         svc = _make_service(token="primary")

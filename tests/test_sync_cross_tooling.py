@@ -69,7 +69,7 @@ def test_drift_fails_the_check_and_rewrite_restores_bytes_and_mode(repos, capsys
     master, copy = repos
     script = master / "installer/cross/lib.sh"
     script.write_bytes(b"#!/bin/sh\n# AGPL header too\necho master\n")
-    # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a test script that must be executable
+    # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a test script that must be executable; codeql[py/overly-permissive-file] a test script in a pytest temp dir that must be executable
     os.chmod(script, 0o755)
     assert sync.main(["--check"]) == 1
     assert "sysmanage-agent/installer/cross/lib.sh" in capsys.readouterr().err

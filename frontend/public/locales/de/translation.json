@@ -2816,7 +2816,14 @@
     "unseal": "Entsiegeln",
     "unsealError": "Fehler beim Entsiegeln von OpenBAO",
     "unsealed": "Entsiegelt",
-    "unsealing": "Entsiegelung läuft..."
+    "unsealing": "Entsiegelung läuft...",
+    "escrow": {
+      "unknown": "SysManage kann auf diesem Server nicht prüfen, ob das Entsiegelungsmaterial von OpenBAO gesichert ist: Es liegt hier kein Fingerabdruck davon vor. Bewahren Sie eine Kopie des Entsiegelungsschlüssels und des Root-Tokens an einem sicheren Ort auf, getrennt von diesem Server.",
+      "changed": "Das Entsiegelungsmaterial von OpenBAO (init.json: der Entsiegelungsschlüssel und das Root-Token) hat sich geändert, seit {{who}} am {{when}} bestätigt hat, eine Kopie gesichert zu haben. Die Sicherungen des Servers lassen es aus. Sichern Sie daher die neue Kopie an einem sicheren Ort, getrennt von diesem Server, und bestätigen Sie dann.",
+      "unconfirmed": "Niemand hat bestätigt, eine Kopie des Entsiegelungsmaterials von OpenBAO (init.json: der Entsiegelungsschlüssel und das Root-Token) gesichert zu haben. Die Sicherungen des Servers lassen es aus. Ohne diese Kopie kann eine Wiederherstellung nach dem Verlust dieses Servers OpenBAO nicht öffnen. Sichern Sie es an einem sicheren Ort, getrennt von diesem Server, und bestätigen Sie dann.",
+      "confirm": "Ich habe das aktuelle Entsiegelungsmaterial gesichert",
+      "confirmFailed": "Die Bestätigung wurde nicht gespeichert. Versuchen Sie es erneut."
+    }
   },
   "openbaoBanner": {
     "affected": "Bis er wieder verfügbar ist, kann SysManage Folgendes weder lesen noch speichern: {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Jeder Host, der gesichert werden kann, hat eine Sicherungsrichtlinie",
       "pmBackupHealthy": "Keine Sicherung eines Hosts ist fehlgeschlagen oder überfällig",
       "pmBackupKeyEscrow": "Die Sicherungsschlüssel jedes verschlüsselten Hosts sind für den Notfall exportiert",
+      "pmOpenbaoUnsealEscrow": "Das Entsiegelungsmaterial von OpenBAO ist gesichert, und die gesicherte Kopie ist aktuell",
       "pmBackupVerified": "Die Sicherungen jedes Hosts haben in den letzten 30 Tagen eine Verifizierung mit vollständigem Lesen bestanden"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Prüfen Sie den Zeitdienst jedes Hosts und synchronisieren Sie die Uhren außerhalb ihrer Grenzwerte neu.",
       "export_backup_keys": "Exportieren Sie die Sicherungsschlüssel auf der Seite Sicherungen erneut, versiegelt mit Ihrem Treuhandschlüssel, und ersetzen Sie den älteren Export.",
+      "save_openbao_unseal_material": "Sichern Sie eine Kopie des aktuellen Entsiegelungsmaterials von OpenBAO (init.json) an einem sicheren Ort, getrennt von diesem Server, und bestätigen Sie dies dann auf der OpenBAO-Karte unter Einstellungen.",
       "review_backups": "Richten Sie auf der Seite Sicherungen für jeden Host ohne Sicherungsrichtlinie eine ein, und beheben Sie fehlgeschlagene oder überfällige Sicherungen.",
       "verify_backups": "Legen Sie in der Sicherungsrichtlinie jedes Hosts ein Intervall für die Verifizierung mit vollständigem Lesen fest, und beheben Sie jede fehlgeschlagene Verifizierung."
     },

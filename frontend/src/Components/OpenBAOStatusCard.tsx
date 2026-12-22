@@ -35,6 +35,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { openBAOService, OpenBAOStatus, OpenBAOConfig, OpenBAOOperationResult } from '../Services/openBAOService';
 import AsyncButton from './AsyncButton';
+import OpenBAOEscrowAlert from './OpenBAOEscrowAlert';
 
 const OpenBAOStatusCard: React.FC = () => {
   const { t } = useTranslation();
@@ -487,6 +488,11 @@ const OpenBAOStatusCard: React.FC = () => {
               )}
             </Grid>
 
+
+            {/* Is the unseal material escrowed? (28.5, 2026-12-22) */}
+            <Grid size={{ xs: 12 }}>
+              <OpenBAOEscrowAlert showUnknown />
+            </Grid>
 
             {/* Automation secret values OpenBAO could not delete yet (28.5) */}
             {(status?.pending_secret_deletes ?? 0) > 0 && (

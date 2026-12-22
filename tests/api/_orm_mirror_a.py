@@ -529,6 +529,7 @@ class MessageQueue(TestBase):
     expired_at = Column(DateTime, nullable=True)
     correlation_id = Column(String(36), nullable=True, index=True)
     reply_to = Column(String(36), nullable=True, index=True)
+    carries_secrets = Column(Boolean, nullable=False, default=False)
 
 
 # Create test version of SavedScript model for SQLite compatibility

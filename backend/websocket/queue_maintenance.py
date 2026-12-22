@@ -18,6 +18,7 @@ from backend.persistence.chunked_delete import delete_in_chunks
 from backend.persistence.db import get_db
 from backend.persistence.models import MessageQueue
 from backend.utils.verbosity_logger import get_logger
+from backend.websocket import queue_secrets
 from backend.websocket.queue_enums import QueueDirection, QueueStatus
 
 logger = get_logger(__name__)
@@ -251,6 +252,12 @@ class QueueMaintenance:
                     ),
                     {"count": count, "timeout": timeout_minutes},
                 )
+
+            # Settled messages that still hold a secret in clear (expired
+            # just now, canceled, failed or completed by a bulk update) lose
+            # their body here, in every database this pass runs on.
+            if queue_secrets.scrub_settled(db) and not session_provided:
+                db.commit()
 
             return count
 

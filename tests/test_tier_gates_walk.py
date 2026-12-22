@@ -50,6 +50,11 @@ ENVIRONMENT_5XX = {
         "503 tls_identity_unknown: this machine's nginx does not serve the "
         "agent TLS identity"
     ),
+    ("GET", "/api/v1/federation/transport-pin"): (
+        "503: the walk's server is not served over HTTPS, so there is no TLS "
+        "key to name; an always-mounted public route, like /tls-cert, and "
+        "never license-gated (28.4)"
+    ),
 }
 
 # Community reads that answer 200 with a ``licensed`` flag among real data:

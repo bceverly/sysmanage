@@ -342,6 +342,15 @@ def _grants(policy: models.BackupPolicy, host: models.Host) -> List[Dict[str, An
     grants: List[Dict[str, Any]] = [
         {"client": client, "token_sha256": current, "operations": CURRENT_OPERATIONS}
     ]
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_rekey  # noqa: PLC0415
+
+    rekey_to = backup_rekey.grant_rekey_to(policy)
+    if rekey_to:
+        # While a rekey onto the post-quantum key is under way (28.18): the
+        # proxy lets it replace key packets sealed to these ids, nothing else.
+        grants[0]["operations"] = CURRENT_OPERATIONS + ["rekey"]
+        grants[0]["rekey_to"] = rekey_to
     if policy.previous_repository_dir and policy.proxy_previous_token_sha256:
         grants.append({
             "client": client + PREVIOUS_SUFFIX,

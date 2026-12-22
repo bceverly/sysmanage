@@ -32,7 +32,9 @@ def _networks(entries: Iterable[str]) -> List:
             networks.append(ipaddress.ip_network(str(entry).strip(), strict=False))
         except ValueError:
             logger.warning(
-                "security.trusted_proxies: ignoring %r (not an address)", entry
+                "security.trusted_proxies: ignoring %r (not an address)",
+                # codeql[py/clear-text-logging-sensitive-data] a security.trusted_proxies entry that is not an address (a network, not a secret)
+                entry,
             )
     return networks
 

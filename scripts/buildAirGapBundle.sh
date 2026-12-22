@@ -85,6 +85,8 @@ case "$PRODUCT" in
     REQ_PATH_IN_DEB="./opt/sysmanage/requirements-prod.txt"
     REQ_PATH_IN_RPM="/opt/sysmanage/requirements-prod.txt"
     EXTRAS_DEB="postgresql postgresql-contrib"
+    # Installed from the media before the package itself (Debian/Ubuntu).
+    INSTALL_FIRST_DEB="postgresql postgresql-contrib"
     EXTRAS_RPM="postgresql-server postgresql-contrib"
     EXTRAS_APK="postgresql postgresql-contrib"
     EXTRA_PPA_NAME=""
@@ -100,6 +102,7 @@ case "$PRODUCT" in
     # restate's own PPA and COPR, so "Equip for backup" installs them from
     # the site's repository rather than the internet.
     EXTRAS_DEB="restate restate-proxy"
+    INSTALL_FIRST_DEB=""
     EXTRAS_RPM="restate restate-proxy"
     EXTRAS_APK=""
     EXTRA_PPA_NAME="bceverly/restate"
@@ -118,6 +121,7 @@ case "$PRODUCT" in
     EXTRAS_DEB=""
     EXTRAS_RPM=""
     EXTRAS_APK=""
+    INSTALL_FIRST_DEB=""
     EXTRA_PPA_NAME=""
     EXTRA_COPR_NAME=""
     ;;
@@ -134,7 +138,9 @@ DEST_DIR="${DEST_DIR:-/tmp}"
 # competes with RAM.  Honour an explicit STAGING_DIR / TMPDIR override.
 STAGING_DIR="${STAGING_DIR:-$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-bundle-XXXXXX")}"
 PARALLEL="${PARALLEL:-1}"
-PLATFORMS_ALL="ubuntu-jammy ubuntu-noble ubuntu-questing ubuntu-resolute debian-bookworm fedora-40 fedora-41 rhel-9 opensuse-leap alpine-3.22 freebsd netbsd openbsd macos windows"
+# The releases build-targets.yaml promises (Launchpad: jammy, noble, resolute;
+# the Debian apt suite: 12 and 13; Copr: Fedora 44 and 45).
+PLATFORMS_ALL="ubuntu-jammy ubuntu-noble ubuntu-resolute debian-bookworm debian-trixie fedora-44 fedora-45 rhel-9 opensuse-leap alpine-3.22 freebsd netbsd openbsd macos windows"
 PLATFORMS="${PLATFORMS:-$PLATFORMS_ALL}"
 ISO_LABEL="SYSMANAGE-$(echo "$PRODUCT" | tr a-z A-Z)"
 ISO_PATH="${DEST_DIR}/sysmanage-${PRODUCT}-bundle.iso"
@@ -158,6 +164,26 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISPATCHER_SH="${SCRIPT_DIR}/../installer/airgap-bundle/install.sh"
 
 log()  { printf '\033[1;36m[%s]\033[0m %s\n' "$(date +%H:%M:%S)" "$*"; }
+
+# GitHub's API allows 60 unauthenticated requests an hour per address, and a
+# build asked for the same release JSON dozens of times (every platform, every
+# container), so building the agent and server media back to back ran out
+# midway (HTTP 403, platforms silently left out).  Each URL is fetched once per
+# run; GITHUB_TOKEN, when set, raises the limit.  The containers read the
+# product's release from /release.json (RELEASE_JSON, below).
+GH_API_CACHE="$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-gh-api-XXXXXX")"
+trap 'rm -rf "$GH_API_CACHE"' EXIT
+_gh_api() {
+  local url="$1" f
+  local auth=()
+  f="$GH_API_CACHE/$(printf '%s' "$url" | sha256sum | cut -c1-32).json"
+  if [[ ! -s "$f" ]]; then
+    [[ -n "${GITHUB_TOKEN:-}" ]] && auth=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+    curl -fsSL "${auth[@]}" "$url" > "$f.$$" || { rm -f "$f.$$"; return 1; }
+    mv "$f.$$" "$f"
+  fi
+  cat "$f"
+}
 
 # What the ISO carries, one line per item and platform, written to
 # MANIFEST.txt at the ISO's root (ROADMAP 28.35).  Every ID must be an
@@ -321,7 +347,7 @@ if [[ -n "${BUNDLE_VERSION_FILE:-}" ]]; then
     agent)   _gh_repo="bceverly/sysmanage-agent" ;;
     proplus) _gh_repo="bceverly/sysmanage" ;;  # Pro+ rides server's tag.
   esac
-  BUNDLE_VERSION="$(curl -fsSL "https://api.github.com/repos/${_gh_repo}/releases/latest" 2>/dev/null \
+  BUNDLE_VERSION="$(_gh_api "https://api.github.com/repos/${_gh_repo}/releases/latest" 2>/dev/null \
                     | awk -F\" '/"tag_name":/ {print $4; exit}' \
                     | sed -E 's/^v//')" || true
   if [[ -n "${BUNDLE_VERSION:-}" ]]; then
@@ -591,6 +617,8 @@ _write_deb_installer() {
 set -eu
 cd "\$(dirname "\$0")"
 
+# Root already (OpenBSD and Alpine have no sudo by default), else sudo.
+SUDO=sudo; [ "\$(id -u)" = 0 ] && SUDO=
 if ! command -v dpkg >/dev/null 2>&1; then
   echo "ERROR: dpkg not found -- this subdirectory is for Ubuntu/Debian only." >&2
   exit 2
@@ -608,14 +636,45 @@ fi
 # produced nothing) -- don't let the literal "apt-deps/*.deb" reach
 # dpkg or it'll error before installing anything.
 DEP_COUNT=\$(ls -1 apt-deps/*.deb 2>/dev/null | wc -l)
+# The media is a flat apt repository (Packages, written by the builder): apt
+# installs from it and nothing else, choosing among alternatives and ordering
+# the configuration as an online install does.  A plain dpkg -i of every file
+# installed alternatives that conflict with the system (libelogind0 against
+# libsystemd0 on Debian 12) and configured nginx again after SysManage had
+# pointed it at a certificate not yet in place, leaving both half-installed
+# (2026-12-22).  Media without Packages (older builds) keep the dpkg path.
+if [ -f Packages ] && command -v apt-get >/dev/null 2>&1; then
+  LIST="\$(mktemp)"
+  echo "deb [trusted=yes] file:\$(pwd) ./" > "\$LIST"
+  chmod 644 "\$LIST"
+  APT="apt-get -o Dir::Etc::SourceList=\$LIST -o Dir::Etc::SourceParts=/dev/null -o APT::Get::List-Cleanup=0"
+  \$SUDO \$APT update
+  MAIN_PKG="\$(dpkg-deb -f "\$MAIN_DEB" Package)"
+  # What the product needs in place before its own postinst runs (the server:
+  # PostgreSQL, and OpenBAO, which the postinst would otherwise download).
+  FIRST="${INSTALL_FIRST_DEB}"
+  [ -f apt-deps/openbao_amd64.deb ] && FIRST="\$FIRST openbao"
+  run_apt() {
+    \$SUDO env DEBIAN_FRONTEND=noninteractive PIP_NO_INDEX=1 \\
+         PIP_FIND_LINKS="\$(pwd)/wheels" SYSMANAGE_PYTHON_BUNDLE="\$(pwd)/python" \\
+         \$APT install -y --no-install-recommends "\$@"
+  }
+  RC=0
+  # shellcheck disable=SC2086
+  case "\$FIRST" in *[!\ ]*) run_apt \$FIRST || RC=\$? ;; esac
+  [ "\$RC" -eq 0 ] && { run_apt "\$MAIN_PKG" || RC=\$?; }
+  rm -f "\$LIST"
+  exit "\$RC"
+fi
+
 echo "Installing \$MAIN_DEB + \$DEP_COUNT deps..."
 install_all() {
   if [ "\$DEP_COUNT" -gt 0 ]; then
-    sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+    \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
          SYSMANAGE_PYTHON_BUNDLE="\$(pwd)/python" \\
          dpkg -i apt-deps/*.deb "\$MAIN_DEB"
   else
-    sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+    \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
          SYSMANAGE_PYTHON_BUNDLE="\$(pwd)/python" \\
          dpkg -i "\$MAIN_DEB"
   fi
@@ -628,7 +687,7 @@ if ! install_all; then
   echo "Some packages waited for others; installing again..."
   install_all
 fi
-sudo dpkg --configure -a
+\$SUDO dpkg --configure -a
 EOF
   chmod +x "$outdir/install.sh"
 }
@@ -643,6 +702,8 @@ _write_rpm_installer() {
 set -eu
 cd "\$(dirname "\$0")"
 
+# Root already (OpenBSD and Alpine have no sudo by default), else sudo.
+SUDO=sudo; [ "\$(id -u)" = 0 ] && SUDO=
 if ! command -v ${tool} >/dev/null 2>&1; then
   echo "ERROR: ${tool} not found -- this subdirectory is for ${tool}-based systems." >&2
   exit 2
@@ -659,10 +720,10 @@ fi
 DEP_COUNT=\$(ls -1 rpm-deps/*.rpm 2>/dev/null | wc -l)
 echo "Installing \$MAIN_RPM + \$DEP_COUNT deps..."
 if [ "\$DEP_COUNT" -gt 0 ]; then
-  exec sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
        ${tool} install -y --allowerasing rpm-deps/*.rpm "\$MAIN_RPM"
 else
-  exec sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
        ${tool} install -y --allowerasing "\$MAIN_RPM"
 fi
 EOF
@@ -689,7 +750,7 @@ _OPENBAO_VERSION="${OPENBAO_VERSION:-2.5.4}"
 _openbao_asset_url() {
   # $1 = jq regex matched against asset .name.  Resolves against the PINNED
   # release tag (not "latest"), so the staged artifact is deterministic.
-  curl -fsSL \
+  _gh_api \
     "https://api.github.com/repos/${_OPENBAO_REPO}/releases/tags/v${_OPENBAO_VERSION}" \
     2>/dev/null \
     | jq -r ".assets[] | select(.name | test(\"$1\")) | .browser_download_url" \
@@ -746,6 +807,10 @@ _bao_download() {
   fi
 }
 
+# MANIFEST.txt's platform for an output folder (linux-debian-trixie ->
+# debian-trixie), as the other items name it.
+_platform_of() { local b; b="$(basename "$1")"; echo "${b#linux-}"; }
+
 # One OpenBAO binary: $1 outdir, $2 asset token (Linux_x86_64), $3 ext
 # regex, $4 binary name, $5 subfolder under openbao/ ("" = openbao/ itself).
 _stage_openbao_binary() {
@@ -763,7 +828,7 @@ _stage_openbao_binary() {
     fi
     if [ -f "$dir/$bin" ]; then
       log "[openbao] staged $tok into $(basename "$outdir")/openbao${sub:+/$sub}"
-      _manifest openbao "$(basename "$outdir")" "openbao${sub:+/$sub}/$bin ($tok)"
+      _manifest openbao "$(_platform_of "$outdir")" "openbao${sub:+/$sub}/$bin ($tok)"
     else
       warn "[openbao] could not extract $bin for $tok"
     fi
@@ -773,6 +838,9 @@ _stage_openbao_binary() {
 
 _stage_openbao() {
   local outdir="$1" kind="$2"
+  # The server's secrets broker; the agent never runs it, so its media leave
+  # it out (it was installed, unused, on every agent host).
+  [[ "$PRODUCT" == "server" ]] || return 0
   case "$kind" in
     deb|rpm)
       # The plain package: OpenBAO also publishes openbao-hsm_*, which the
@@ -786,7 +854,7 @@ _stage_openbao() {
       [[ "$kind" == "rpm" ]] && dest="$outdir/rpm-deps/openbao_x86_64.rpm"
       if _bao_download "$url" "$tmp" && _place_file "$tmp" "$dest"; then
         log "[openbao] staged .$kind into $(basename "$outdir")/$(basename "$(dirname "$dest")")"
-        _manifest openbao "$(basename "$outdir")" "$(basename "$(dirname "$dest")")/$(basename "$dest")"
+        _manifest openbao "$(_platform_of "$outdir")" "$(basename "$(dirname "$dest")")/$(basename "$dest")"
       else
         _openbao_missing ".$kind download or copy failed for $(basename "$outdir")"
       fi
@@ -845,10 +913,13 @@ build_ubuntu_like() {
 
   local outdir="$STAGING_DIR/linux-${platform}"
   mkdir -p "$outdir"
+  # Before the container: the repository index it writes must list OpenBAO.
+  _stage_openbao "$outdir" deb
 
   log "[$platform] docker run $image to fetch packages + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e PPA="$PPA_NAME" \
     -e EXTRA_PPA="$EXTRA_PPA_NAME" \
@@ -860,7 +931,7 @@ build_ubuntu_like() {
       export DEBIAN_FRONTEND=noninteractive
       apt-get update -qq
       apt-get install -y --no-install-recommends \
-        ca-certificates curl jq gnupg software-properties-common \
+        ca-certificates curl jq gnupg software-properties-common dpkg-dev \
         python3 python3-pip python3-venv \
         gcc libffi-dev libssl-dev libpq-dev python3-dev
       add-apt-repository -y "ppa:${PPA}"
@@ -880,7 +951,7 @@ build_ubuntu_like() {
       # as a resilient fallback.
       if ! apt-get download "$PKG" 2>/dev/null; then
         echo "[$PKG] PPA download failed for ${PPA} -- falling back to GitHub Releases ($REPO)"
-        ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+        ASSET_URL=$(cat /release.json \
                     | jq -r --arg re "^${PKG}_[0-9][^_]*_(all|amd64)[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                     | head -1)
         [ -n "$ASSET_URL" ] || { echo "no .deb in releases for $REPO" >&2; exit 1; }
@@ -899,7 +970,7 @@ build_ubuntu_like() {
       if dpkg-deb -f "$MAIN_DEB" Depends | grep -q sysmanage-agent-python; then
         SSLV=$(apt-cache show --no-all-versions libssl3t64 libssl3 2>/dev/null | awk "/^Version:/ {print \$2; exit}")
         if [ -z "$SSLV" ] || dpkg --compare-versions "$SSLV" lt 3.5; then
-          PYURL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+          PYURL=$(cat /release.json \
                   | jq -r --arg re "^sysmanage-agent-python_[0-9][^_]*_amd64[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
           [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
@@ -963,7 +1034,7 @@ build_ubuntu_like() {
       REQ=/tmp/req.txt
       dpkg-deb --fsys-tarfile "$PKG"_*.deb | tar -xO "$REQ_PATH" > "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
@@ -982,12 +1053,26 @@ build_ubuntu_like() {
       fi
       # The pinned build records clang and llvm-ar; build with gcc and ar.
       export CC=gcc CXX=g++ AR=ar
-      "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # A package with requirements-lock.txt installs exactly those files,
+      # each held to its hash (ROADMAP 28.28): carry those, not a fresh
+      # resolution of requirements-prod.txt, whose newer versions and locally
+      # built wheels the lock refuses (the offline install then failed).
+      LOCK=/tmp/requirements-lock.txt
+      dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock.txt" > "$LOCK" 2>/dev/null || true
+      if [ -s "$LOCK" ]; then
+        "$BUILD_PY" -m pip download --require-hashes -d wheels -r "$LOCK"
+        "$BUILD_PY" -m pip download -d wheels pip setuptools wheel
+      else
+        "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      fi
+      # A flat apt repository over every .deb on the media (the package,
+      # apt-deps/, restate/, sysmanage-nginx/): install.sh lets apt choose
+      # from it, as an online install would.
+      cd /out && dpkg-scanpackages --multiversion . /dev/null > Packages
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
   _write_deb_installer "$outdir"
-  _stage_openbao "$outdir" deb
   log "[$platform] done -- $(find "$outdir/apt-deps" -name '*.deb' | wc -l) deps + $(find "$outdir/wheels" -name '*.whl' | wc -l) wheels"
 }
 
@@ -1010,10 +1095,13 @@ build_debian_like() {
 
   local outdir="$STAGING_DIR/linux-${platform}"
   mkdir -p "$outdir"
+  # Before the container: the repository index it writes must list OpenBAO.
+  _stage_openbao "$outdir" deb
 
   log "[$platform] docker run $image to fetch .deb + apt deps + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH="$REQ_PATH_IN_DEB" \
@@ -1022,7 +1110,7 @@ build_debian_like() {
       export DEBIAN_FRONTEND=noninteractive
       apt-get update -qq
       apt-get install -y --no-install-recommends \
-        ca-certificates curl jq gnupg \
+        ca-certificates curl jq gnupg dpkg-dev \
         python3 python3-pip python3-venv python3-dev \
         gcc libffi-dev libssl-dev libpq-dev
 
@@ -1033,7 +1121,7 @@ build_debian_like() {
       # standard one produced by the build-ubuntu job (which the .deb
       # is binary-compatible with on Debian for the architectures we
       # ship -- both Debian and Ubuntu use the same glibc family).
-      ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+      ASSET_URL=$(cat /release.json \
                   | jq -r --arg re "^${PKG}_[0-9][^_]*_(all|amd64)[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no .deb in releases for $REPO" >&2; exit 1; }
@@ -1047,7 +1135,7 @@ build_debian_like() {
       if dpkg-deb -f "$MAIN_DEB" Depends | grep -q sysmanage-agent-python; then
         SSLV=$(apt-cache show --no-all-versions libssl3t64 libssl3 2>/dev/null | awk "/^Version:/ {print \$2; exit}")
         if [ -z "$SSLV" ] || dpkg --compare-versions "$SSLV" lt 3.5; then
-          PYURL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+          PYURL=$(cat /release.json \
                   | jq -r --arg re "^sysmanage-agent-python_[0-9][^_]*_amd64[.]deb$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
           [ -n "$PYURL" ] || { echo "OpenSSL $SSLV needs sysmanage-agent-python, and the release has none for amd64" >&2; exit 1; }
@@ -1061,6 +1149,13 @@ build_debian_like() {
       DIRECT="$(dpkg-deb -f ${PKG}.deb Depends | tr "," "\n" \
                 | awk "{print \$1}" | grep -v "^\\\${" | grep -vE "^$" | sort -u)"
       ROOTS="$DIRECT $EXTRAS"
+      # restate comes from its own release here (no Debian apt source has it),
+      # so the walk must also take ITS dependencies: restate needs gpgv, which
+      # Debian 13 no longer installs (apt moved to sqv), 2026-12-22.
+      for _r in restate/*-amd64.deb; do
+        [ -f "$_r" ] || continue
+        ROOTS="$ROOTS $(dpkg-deb -f "$_r" Depends | tr "," "\n" | awk "{print \$1}" | grep -v "^\\\${" | grep -vE "^(restate|restate-proxy)$" || true)"
+      done
       cd apt-deps
       DEP_PKGS="$(apt-cache depends --recurse --no-recommends --no-suggests \
                                     --no-conflicts --no-breaks --no-replaces --no-enhances \
@@ -1092,7 +1187,7 @@ build_debian_like() {
       REQ=/tmp/req.txt
       dpkg-deb --fsys-tarfile ${PKG}.deb | tar -xO "$REQ_PATH" > "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
@@ -1105,18 +1200,32 @@ build_debian_like() {
       # package has no helper and keeps the system python3.
       BUILD_PY=python3
       HELPER=usr/share/sysmanage/python/install-python-linux.sh
-      if dpkg-deb --fsys-tarfile "$PKG"_*.deb | tar -xO "./$HELPER" > /tmp/pyhelper.sh 2>/dev/null \
+      if dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "./$HELPER" > /tmp/pyhelper.sh 2>/dev/null \
          && [ -s /tmp/pyhelper.sh ]; then
         BUILD_PY="$(sh /tmp/pyhelper.sh --prefix /tmp/py --keep-archive /out/python)"
       fi
       # The pinned build records clang and llvm-ar; build with gcc and ar.
       export CC=gcc CXX=g++ AR=ar
-      "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # A package with requirements-lock.txt installs exactly those files,
+      # each held to its hash (ROADMAP 28.28): carry those, not a fresh
+      # resolution of requirements-prod.txt, whose newer versions and locally
+      # built wheels the lock refuses (the offline install then failed).
+      LOCK=/tmp/requirements-lock.txt
+      dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock.txt" > "$LOCK" 2>/dev/null || true
+      if [ -s "$LOCK" ]; then
+        "$BUILD_PY" -m pip download --require-hashes -d wheels -r "$LOCK"
+        "$BUILD_PY" -m pip download -d wheels pip setuptools wheel
+      else
+        "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      fi
+      # A flat apt repository over every .deb on the media (the package,
+      # apt-deps/, restate/, sysmanage-nginx/): install.sh lets apt choose
+      # from it, as an online install would.
+      cd /out && dpkg-scanpackages --multiversion . /dev/null > Packages
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
   _write_deb_installer "$outdir"
-  _stage_openbao "$outdir" deb
   log "[$platform] done -- $(find "$outdir/apt-deps" -name '*.deb' | wc -l) deps + $(find "$outdir/wheels" -name '*.whl' | wc -l) wheels"
 }
 
@@ -1139,6 +1248,7 @@ build_fedora() {
   log "[$platform] docker run fedora:$ver to fetch .rpm + dnf deps + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1164,7 +1274,7 @@ build_fedora() {
       # both.  We pick "any .rpm that does NOT have opensuse or sles in
       # the name" (those come from build-opensuse and are NOT cross-
       # compatible).
-      ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+      ASSET_URL=$(cat /release.json \
                   | jq -r --arg re "^${PKG}-[0-9][^/]*[.](noarch|x86_64)[.]rpm$" ".assets[] | select(.name | test(\$re)) | select(.name | test(\"opensuse|sles|el9|azl|src\") | not) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no generic .rpm in releases for $REPO" >&2; exit 1; }
@@ -1192,12 +1302,22 @@ build_fedora() {
       rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
       cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
       fi
-      python3 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # The lock, when the package has one (see the Debian builder).
+      LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
+      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
+      if [ -s "$LOCK" ]; then
+        python3 -m pip download --require-hashes -d wheels -r "$LOCK"
+        python3 -m pip download -d wheels pip setuptools wheel
+      else
+        python3 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      fi
+      # What cpio extracted is not media.
+      rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
@@ -1216,6 +1336,7 @@ build_rhel() {
   log "[$platform] docker run rockylinux:$ver to fetch .rpm + dnf deps + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1237,11 +1358,11 @@ build_rhel() {
       # CentOS RPM (Requires: python3 >= 3.12) is unsatisfiable.  Fall
       # back to the generic non-openSUSE RPM for older releases that
       # predate the el9 build.
-      ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+      ASSET_URL=$(cat /release.json \
                   | jq -r --arg re "^${PKG}-[0-9][^/]*[.]el9[.](x86_64|noarch)[.]rpm$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       if [ -z "$ASSET_URL" ]; then
-        ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+        ASSET_URL=$(cat /release.json \
                     | jq -r --arg re "^${PKG}-[0-9][^/]*[.](noarch|x86_64)[.]rpm$" ".assets[] | select(.name | test(\$re)) | select(.name | test(\"opensuse|sles|el9|azl|src\") | not) | .browser_download_url" \
                     | head -1)
       fi
@@ -1264,12 +1385,22 @@ build_rhel() {
       rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
       cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
       fi
-      python3.12 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # The lock, when the package has one (see the Debian builder).
+      LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
+      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
+      if [ -s "$LOCK" ]; then
+        python3.12 -m pip download --require-hashes -d wheels -r "$LOCK"
+        python3.12 -m pip download -d wheels pip setuptools wheel
+      else
+        python3.12 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      fi
+      # What cpio extracted is not media.
+      rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
@@ -1288,6 +1419,7 @@ build_opensuse() {
   log "[$platform] docker run opensuse/leap:15.5 to fetch .rpm + zypper deps + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1303,7 +1435,7 @@ build_opensuse() {
       # build-opensuse (matrix=opensuse-leap) produces a .rpm whose
       # filename contains "opensuse-leap" (build-and-release.yml:1905).
       # tumbleweed/sles have their own variants which we skip here.
-      ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+      ASSET_URL=$(cat /release.json \
                   | jq -r --arg re "^${PKG}-[0-9][^/]*opensuse-leap[^/]*[.](x86_64|noarch)[.]rpm$" ".assets[] | select(.name | test(\$re)) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no opensuse-leap .rpm in releases for $REPO" >&2; exit 1; }
@@ -1324,12 +1456,22 @@ build_opensuse() {
       rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
       cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
       fi
-      python3.11 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # The lock, when the package has one (see the Debian builder).
+      LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
+      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
+      if [ -s "$LOCK" ]; then
+        python3.11 -m pip download --require-hashes -d wheels -r "$LOCK"
+        python3.11 -m pip download -d wheels pip setuptools wheel
+      else
+        python3.11 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      fi
+      # What cpio extracted is not media.
+      rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
@@ -1349,6 +1491,7 @@ build_alpine() {
   log "[$platform] docker run alpine:$ver to fetch .apk + deps + wheels"
   docker run --rm \
     -v "$outdir:/out" \
+    -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
     -e REPO="$(_gh_owner_repo)" \
     -e REQ_PATH_RPM="${REQ_PATH_IN_RPM#/}" \
@@ -1366,7 +1509,7 @@ build_alpine() {
       # Alpine release, sysmanage-agent-<ver>-alpine<NNN>.apk (alpine322
       # for 3.22).  Take the one built for THIS release: the highest of
       # them all (until 2026-11-13) put a 3.22 package on 3.20 media.
-      ASSET_URL=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" \
+      ASSET_URL=$(cat /release.json \
                   | jq -r --arg want "alpine${ALPINE_NODOT}.apk" ".assets[] | select(.name | endswith(\$want)) | .browser_download_url" \
                   | head -1)
       [ -n "$ASSET_URL" ] || { echo "no alpine${ALPINE_NODOT}.apk in releases for $REPO" >&2; exit 1; }
@@ -1397,7 +1540,7 @@ build_alpine() {
       REQ=/tmp/req.txt
       tar -xzf "${PKG}.apk" -O "${REQ_PATH_RPM}" > "$REQ" 2>/dev/null || true
       if [ ! -s "$REQ" ]; then
-        TAG=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | jq -r .tag_name)
+        TAG=$(cat /release.json | jq -r .tag_name)
         curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "${REQ_PATH_RPM}")" -o "$REQ" \
           || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
           || { echo "could not obtain requirements for ${PKG} (apk + repo fallback both failed)" >&2; exit 1; }
@@ -1412,6 +1555,8 @@ build_alpine() {
 # Per-platform Alpine installer for ${PKG_NAME}.
 set -eu
 cd "\$(dirname "\$0")"
+# Root already (OpenBSD and Alpine have no sudo by default), else sudo.
+SUDO=sudo; [ "\$(id -u)" = 0 ] && SUDO=
 if ! command -v apk >/dev/null 2>&1; then
   echo "ERROR: apk not found -- this subdirectory is for Alpine only." >&2
   exit 2
@@ -1424,14 +1569,14 @@ DEP_COUNT=\$(ls -1 apk-deps/*.apk 2>/dev/null | wc -l)
 # OpenBAO ships no .apk; place the bundled static binary so the package
 # post-install finds it (offline) instead of trying to download it.
 if [ -x openbao/bao ]; then
-  sudo install -m 755 openbao/bao /usr/local/bin/bao
+  \$SUDO install -m 755 openbao/bao /usr/local/bin/bao
 fi
 echo "Installing \$MAIN_APK + \$DEP_COUNT deps..."
 if [ "\$DEP_COUNT" -gt 0 ]; then
-  exec sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
        apk add --no-cache --allow-untrusted apk-deps/*.apk "\$MAIN_APK"
 else
-  exec sudo env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
+  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
        apk add --no-cache --allow-untrusted "\$MAIN_APK"
 fi
 EOF
@@ -1469,12 +1614,12 @@ _fetch_latest_release_asset() {
   local repo; repo=$(_gh_owner_repo)
   local url
   if [[ -n "$exclude" ]]; then
-    url=$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest" \
+    url=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" \
           | jq -r --arg inc "$include" --arg exc "$exclude" \
               '.assets[] | select(.name | test($inc)) | select(.name | test($exc) | not) | .browser_download_url' \
           | head -1)
   else
-    url=$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest" \
+    url=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" \
           | jq -r --arg inc "$include" \
               '.assets[] | select(.name | test($inc)) | .browser_download_url' \
           | head -1)
@@ -1580,7 +1725,7 @@ _stage_agent_macos_python() {
   if [[ -f "$script" ]]; then
     text=$(cat "$script")
   else
-    local tag; tag=$(curl -fsSL "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" | jq -r .tag_name)
+    local tag; tag=$(_gh_api "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" | jq -r .tag_name)
     text=$(curl -fsSL "https://raw.githubusercontent.com/$(_gh_owner_repo)/${tag}/installer/macos-python/install-python-macos.sh") \
       || { warn "[macos] the agent's install-python-macos.sh could not be read; no pinned Python on the media"; return; }
   fi
@@ -1658,7 +1803,7 @@ _fetch_release_assets() {
   local include="$1" exclude="$2" dir="$3"
   local repo; repo=$(_gh_owner_repo)
   local release
-  release=$(curl -fsSL "https://api.github.com/repos/${repo}/releases/latest") || return 1
+  release=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest") || return 1
   mkdir -p "$dir"
   local name url sum want got kept=0
   while IFS=$'\t' read -r name url; do
@@ -1734,6 +1879,8 @@ _write_bsd_installer() {
 # this release and processor from packages/.
 set -eu
 cd "\$(dirname "\$0")"
+# Root already (OpenBSD and Alpine have no sudo by default), else sudo.
+SUDO=sudo; [ "\$(id -u)" = 0 ] && SUDO=
 PKG="${PKG_NAME}"
 OS="${os}"
 MAJOR="\$(uname -r | cut -d. -f1)"
@@ -1752,6 +1899,13 @@ case "\$OS" in
   netbsd)
     if [ "\$ARCH" = amd64 ]; then
       ARTIFACT="\$(pick packages/\$PKG-[0-9]*-netbsd\$MAJOR-amd64.tgz packages/\$PKG-[0-9]*-netbsd\$MAJOR.tgz packages/\$PKG-[0-9]*-netbsd.tgz)" || true
+      # The release names its NetBSD 10 amd64 agent build without a suffix
+      # (<pkg>-<version>.tgz).
+      if [ -z "\$ARTIFACT" ]; then
+        for f in packages/\$PKG-[0-9]*.tgz; do
+          case "\${f#packages/\$PKG-}" in *-*) ;; *) [ -f "\$f" ] && ARTIFACT="\$f" ;; esac
+        done
+      fi
     else
       ARTIFACT="\$(pick packages/\$PKG-[0-9]*-netbsd\$MAJOR-\$ARCH.tgz)" || true
     fi ;;
@@ -1774,7 +1928,7 @@ if [ "\$OS" = freebsd ] && ! pkg -N >/dev/null 2>&1; then
   if [ -n "\$TOOL" ]; then
     WORK="\$(mktemp -d)"
     tar -xf "\$TOOL" -C "\$WORK" /usr/local/sbin/pkg-static
-    sudo "\$WORK/usr/local/sbin/pkg-static" add "\$TOOL"
+    \$SUDO "\$WORK/usr/local/sbin/pkg-static" add "\$TOOL"
     rm -rf "\$WORK"
   fi
 fi
@@ -1783,17 +1937,30 @@ fi
 BAO=openbao/bao
 [ "\$ARCH" = aarch64 ] && BAO=openbao/arm64/bao
 if [ -x "\$BAO" ]; then
-  sudo mkdir -p /usr/local/bin
-  sudo cp "\$BAO" /usr/local/bin/bao && sudo chmod 755 /usr/local/bin/bao
+  \$SUDO mkdir -p /usr/local/bin
+  \$SUDO cp "\$BAO" /usr/local/bin/bao && \$SUDO chmod 755 /usr/local/bin/bao
 fi
 if [ -d sysmanage-nginx ]; then
   echo "sysmanage-nginx (nginx with post-quantum key exchange) is in \$(pwd)/sysmanage-nginx/"
 fi
 echo "Installing \$ARTIFACT"
 if [ "\$OS" = freebsd ]; then
-  exec sudo pkg add -f "./\$ARTIFACT"
+  exec \$SUDO pkg add -f "./\$ARTIFACT"
 fi
-exec sudo pkg_add -f "./\$ARTIFACT"
+if [ "\$OS" = openbsd ]; then
+  # OpenBSD's pkg_add has no -f, and refuses a file not named after the
+  # package's own name (@name in +CONTENTS: sysmanage-agent-X.Y.Z.Wp0, not the
+  # release's -openbsd80 asset name).  The packages are not signed.
+  WORK="\$(mktemp -d)"
+  ART="\$(pwd)/\$ARTIFACT"
+  NAME="\$(cd "\$WORK" && tar -xzf "\$ART" +CONTENTS && sed -n 's/^@name //p' +CONTENTS)"
+  cp "\$ART" "\$WORK/\$NAME.tgz"
+  RC=0
+  \$SUDO pkg_add -D unsigned "\$WORK/\$NAME.tgz" || RC=\$?
+  rm -rf "\$WORK"
+  exit "\$RC"
+fi
+exec \$SUDO pkg_add -f "./\$ARTIFACT"
 BSDINSTALL
   chmod +x "$outdir/install.sh"
 }
@@ -1829,7 +1996,9 @@ build_freebsd() {
 }
 
 build_netbsd() {
-  _build_bsd netbsd "^${PKG_NAME}-[0-9][^/]*-netbsd[0-9]*(-[a-z0-9_]+)?[.]tgz\$"
+  # ...-netbsd11.tgz, ...-netbsd10-aarch64.tgz, and the agent's NetBSD 10
+  # amd64 build, which the release names with no suffix: <pkg>-<version>.tgz.
+  _build_bsd netbsd "^${PKG_NAME}-[0-9]([^/]*-netbsd[0-9]*(-[a-z0-9_]+)?|[0-9.]*)[.]tgz\$"
 }
 
 build_openbsd() {
@@ -1879,7 +2048,7 @@ fetch_restate() {
   [[ -n "$pattern" ]] || return 0
   local dir; dir="$(_platform_dir "$p")/restate"
   mkdir -p "$dir"
-  local release; release=$(curl -fsSL "https://api.github.com/repos/bceverly/restate/releases/latest") \
+  local release; release=$(_gh_api "https://api.github.com/repos/bceverly/restate/releases/latest") \
     || { warn "[$p] restate: the release list could not be read; no restate on this platform's media"; return 0; }
   local sums="$dir/SHA256SUMS"
   local sums_url; sums_url=$(jq -r '.assets[] | select(.name == "SHA256SUMS") | .browser_download_url' <<<"$release")
@@ -1947,6 +2116,12 @@ _manifest_linux() {
     && _manifest agent-python-deb "$p" "apt-deps/sysmanage-agent-python_amd64.deb"
   return 0
 }
+
+# The product's latest release, read once; the containers get it as
+# /release.json.
+RELEASE_JSON="$GH_API_CACHE/release.json"
+_gh_api "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" > "$RELEASE_JSON" \
+  || die "could not read the latest $(_gh_owner_repo) release from GitHub (rate limit? set GITHUB_TOKEN)"
 
 # MANIFEST.txt starts empty for this build (STAGING_DIR may be reused).
 mkdir -p "$STAGING_DIR"

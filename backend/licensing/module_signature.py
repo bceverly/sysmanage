@@ -180,7 +180,10 @@ def _trusted_public_keys() -> List[Ed25519PublicKey]:
             # Log and skip rather than raising: one bad entry must not disable
             # a good one sitting next to it during a rotation.
             logger.exception(
-                "Ignoring unusable module signing key %r: %s", encoded[:12], exc
+                "Ignoring unusable module signing key %r: %s",
+                # codeql[py/clear-text-logging-sensitive-data] the first characters of a PUBLIC signing key compiled into the server
+                encoded[:12],
+                exc,
             )
     return keys
 
@@ -213,7 +216,10 @@ def _trusted_pq_keys() -> list:
             return []
         except Exception as exc:  # noqa: BLE001
             logger.exception(
-                "Ignoring unusable ML-DSA module signing key %r: %s", encoded[:12], exc
+                "Ignoring unusable ML-DSA module signing key %r: %s",
+                # codeql[py/clear-text-logging-sensitive-data] the first characters of a PUBLIC signing key compiled into the server
+                encoded[:12],
+                exc,
             )
     return keys
 

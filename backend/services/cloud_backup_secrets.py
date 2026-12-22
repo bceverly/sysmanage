@@ -247,6 +247,7 @@ def release_secret(  # pylint: disable=too-many-arguments,too-many-positional-ar
     run.released_secrets = ",".join(released + [which])
     logger.info(
         "Cloud backup %s released to host %s for run %s",
+        # codeql[py/clear-text-logging-sensitive-data] which secret was released (the word password or key) and to which host, never its value
         sanitize_log(which),
         sanitize_log(host_id),
         run.id,

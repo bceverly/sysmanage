@@ -82,6 +82,9 @@ GUIDED = {
     "review_backups": "backups",
     "verify_backups": "backups",
     "export_backup_keys": "backups",
+    # 28.5: saving the unseal material is the operator's job; the OpenBAO
+    # card in the settings records that it was done.
+    "save_openbao_unseal_material": "openbao_settings",
 }
 NONE = {"set_password_policy"}
 

@@ -15,6 +15,14 @@ from typing import Set
 from backend.config.config import get_log_format, get_log_levels
 from backend.utils.logging_formatter import UTCTimestampFormatter
 
+_STANDARD_LEVELS = (
+    logging.DEBUG,
+    logging.INFO,
+    logging.WARNING,
+    logging.ERROR,
+    logging.CRITICAL,
+)
+
 
 def sanitize_log(value) -> str:
     """Sanitize a value for safe logging by stripping control chars (CWE-117).
@@ -42,7 +50,12 @@ class FlexibleLogger:
     Logger that supports granular level filtering with pipe-separated configuration.
 
     Examples:
-    - "DEBUG" - Only debug messages
+    - "INFO" - INFO and everything more severe (one level is a threshold, as
+      in the standard library and the packaged sysmanage.yaml comment; a bare
+      "INFO" used to mean INFO alone, which silently dropped every warning
+      and error on installs whose config says ``level: "INFO"`` -- that hid
+      a real bug, 2026-12-22)
+    - "DEBUG" - everything
     - "INFO|ERROR" - Only info and error messages
     - "WARNING|ERROR|CRITICAL" - Only warnings, errors, and critical messages
     - "INFO|WARNING|ERROR|CRITICAL" - Standard operational logging
@@ -67,9 +80,15 @@ class FlexibleLogger:
             )  # Let our filtering logic control output
 
     def _parse_enabled_levels(self) -> Set[int]:
-        """Parse pipe-separated levels from config into a set of logging constants."""
+        """Parse the configured level into a set of logging constants: one
+        level is a threshold, a pipe-separated list an explicit set."""
         try:
             level_config = get_log_levels()
+            if "|" not in level_config:
+                # One level: that level and everything more severe.
+                threshold = getattr(logging, level_config.strip().upper(), None)
+                if isinstance(threshold, int):
+                    return {lvl for lvl in _STANDARD_LEVELS if lvl >= threshold}
             enabled_levels = set()
 
             # Split by pipe and parse each level

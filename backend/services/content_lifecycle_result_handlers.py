@@ -317,6 +317,7 @@ def _apply_publish_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) ->
         if row is None:
             logger.info(
                 "SharedContentViewVersion %s no longer exists; dropping publish result",
+                # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
                 cvv_id,
             )
             return
@@ -335,7 +336,9 @@ def _apply_publish_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) ->
             session.commit()
         logger.info(
             "content view version %s publish -> %s (host %s)",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             cvv_id,
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             row.status,
             host_id,
         )
@@ -346,13 +349,17 @@ def _log_reclaim_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) -> N
     (loudly on failure -- orphaned bytes are worth a warning)."""
     if outcome.get("status") == "succeeded":
         logger.info(
-            "content view version %s store reclaimed on host %s", cvv_id, host_id
+            "content view version %s store reclaimed on host %s",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
+            cvv_id,
+            host_id,
         )
         return
     from backend.services.proplus_dispatch import _best_failure_text  # noqa: PLC0415
 
     logger.warning(
         "content view version %s store reclaim FAILED on host %s: %s",
+        # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
         cvv_id,
         host_id,
         _best_failure_text(outcome)[:500],
@@ -378,14 +385,21 @@ def _log_op_result(
     label = _LOG_ONLY_OPS.get(action, action)
     if outcome.get("status") == "succeeded":
         logger.info(
-            "content_lifecycle: %s succeeded (%s, host %s)", label, ref, host_id
+            "content_lifecycle: %s succeeded (%s, host %s)",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
+            label,
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
+            ref,
+            host_id,
         )
         return
     from backend.services.proplus_dispatch import _best_failure_text  # noqa: PLC0415
 
     logger.warning(
         "content_lifecycle: %s FAILED (%s, host %s): %s",
+        # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
         label,
+        # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
         ref,
         host_id,
         _best_failure_text(outcome)[:500],
@@ -411,6 +425,7 @@ def _apply_cv_export_result(
         if run is None:
             logger.info(
                 "ContentViewExportRun %s no longer exists; dropping export result",
+                # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
                 export_id,
             )
             return
@@ -424,7 +439,11 @@ def _apply_cv_export_result(
             run.error_message = _best_failure_text(outcome)[:8000]
         session.commit()
         logger.info(
-            "content view export %s -> %s (host %s)", export_id, run.status, host_id
+            "content view export %s -> %s (host %s)",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
+            export_id,
+            run.status,
+            host_id,
         )
 
 
@@ -457,6 +476,7 @@ def _apply_cv_pull_result(cmd_id: str, host_id: str, outcome: Dict[str, Any]) ->
             session.commit()
             logger.info(
                 "content_lifecycle: site pull for command %s -> %s (host %s)",
+                # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
                 cmd_id,
                 outcome.get("status"),
                 host_id,
@@ -464,6 +484,7 @@ def _apply_cv_pull_result(cmd_id: str, host_id: str, outcome: Dict[str, Any]) ->
         except Exception:  # noqa: BLE001 - result routing must not crash the tick
             logger.exception(
                 "content_lifecycle: cv_pull result update failed for command %s",
+                # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
                 cmd_id,
             )
 
@@ -482,6 +503,7 @@ def _apply_cv_diff_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) ->
         logger.warning(
             "content_lifecycle diff: expected 2 command outputs, got %d (cvv %s)",
             len(commands),
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             cvv_id,
         )
         return
@@ -500,6 +522,7 @@ def _apply_cv_diff_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) ->
             .first()
         )
         if row is None:
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             logger.info("SharedContentViewVersion %s gone; dropping diff", cvv_id)
             return
         manifest = dict(row.manifest or {})
@@ -514,6 +537,7 @@ def _apply_cv_diff_result(cvv_id: str, host_id: str, outcome: Dict[str, Any]) ->
         session.commit()
         logger.info(
             "content view version %s diff: +%d -%d (host %s)",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             cvv_id,
             len(added),
             len(removed),
@@ -549,6 +573,7 @@ def _apply_content_lifecycle_op_result(
         # Never silently drop an unroutable result -- log it with context.
         logger.warning(
             "content_lifecycle result: unhandled primary_id %r (host %s)",
+            # codeql[py/clear-text-logging-sensitive-data] content view, export, command and host ids and statuses, not private data
             primary_id,
             host_id,
         )

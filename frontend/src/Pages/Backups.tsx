@@ -25,6 +25,7 @@ import BackupTagPolicies from '../Components/Backups/BackupTagPolicies';
 import BackupEscrowBanner from '../Components/Backups/BackupEscrowBanner';
 import BackupKeyExportCard from '../Components/Backups/BackupKeyExportCard';
 import BackupServerCard from '../Components/Backups/BackupServerCard';
+import OpenBAOEscrowAlert from '../Components/OpenBAOEscrowAlert';
 import CloudBackupSection from '../Components/CloudBackup/CloudBackupSection';
 import { statusColor, statusLabel } from '../Components/Backups/backupLabels';
 import { useVisiblePolling } from '../hooks/useVisiblePolling';
@@ -196,6 +197,7 @@ const Backups: React.FC = () => {
             </TabPanel>
             <TabPanel tab="storage" shown={tab}>
                 <BackupServerCard server={data.server} hosts={data.hosts} canManage={canManage} onChanged={changed} />
+                <OpenBAOEscrowAlert refreshKey={refreshKey} />
                 <BackupTargets data={data} canManage={canManage} onChanged={changed} />
                 <BackupCloudCopy canManage={canManage} canRestore={canRestore} refreshKey={refreshKey} />
                 <BackupGoneHosts canManage={canManage} refreshKey={refreshKey} />

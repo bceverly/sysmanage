@@ -23,8 +23,8 @@ not exist at all and are marked unavailable, which the engine says plainly.
 
 SERVER VERSUS TENANT
 --------------------
-Identity, session, password policy, log forwarding, secrets and the platform
-role are SERVER settings (the bootstrap database / sysmanage.yaml), shared by
+Identity, session, password policy, log forwarding, secrets, the OpenBAO
+unseal material escrow and the platform role are SERVER settings (the bootstrap database / sysmanage.yaml), shared by
 every tenant; the engine marks their checks ``managed_by: server``. The rest
 is read from the tenant's own database.
 
@@ -46,7 +46,7 @@ from backend.config import settings_service
 from backend.persistence import db as dbm
 from backend.persistence import models
 from backend.persistence.partitions import PARTITION_REGISTRY, partition_session
-from backend.services import clock_status
+from backend.services import clock_status, openbao_escrow
 from backend.services import posture_backups
 
 logger = logging.getLogger(__name__)
@@ -147,6 +147,18 @@ def _logging(main) -> Dict[str, Any]:
 
 def _secrets(_main) -> Dict[str, Any]:
     return {"openbao_enabled": _flag(config.is_vault_enabled())}
+
+
+def _openbao_unseal(main) -> Optional[Dict[str, Any]]:
+    """Whether the operator's saved copy of OpenBAO's unseal material is the
+    current one (``openbao_escrow``, the OpenBAO card's own reading).  None
+    when it cannot be known here: OpenBAO is off, or there is no fingerprint
+    (a source install, the snap, the container, or the root helper has not
+    written one yet) -- "unavailable", never a passing value."""
+    state = openbao_escrow.status(main)["state"]
+    if state in ("not_applicable", "unknown"):
+        return None
+    return {"escrow_state": state}
 
 
 def _platform_role(_main) -> Dict[str, Any]:
@@ -489,6 +501,14 @@ def gather(db, tenant_id=None, now: Optional[datetime] = None) -> Dict[str, Any]
             evidence["domains"]["backup"] = {"available": backup["values"] is not None}
             if backup["values"] is not None:
                 evidence["settings"].extend(_rows("backup", backup["values"]))
+        # Same split for the unseal material: cannot be known = unavailable.
+        unseal = _try("openbao_unseal", lambda: {"values": _openbao_unseal(main)})
+        if unseal is not None:
+            evidence["domains"]["openbao_unseal"] = {
+                "available": unseal["values"] is not None
+            }
+            if unseal["values"] is not None:
+                evidence["settings"].extend(_rows("openbao_unseal", unseal["values"]))
         from backend.services import (  # noqa: PLC0415
             asset_discovery_shim,
             malware_shim,

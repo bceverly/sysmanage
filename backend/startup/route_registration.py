@@ -143,6 +143,7 @@ from backend.api import (
     backups_recovery,
     backups_legal_hold,
     backups_gone,
+    backups_rekey,
     backups_targets,
     backups_server,
     backups_setup,
@@ -541,6 +542,7 @@ def register_routes(app: FastAPI):
     _include_versioned(app, backups_fleet_restore.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_legal_hold.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_gone.router, tags=["backups"])  # 28.24
+    _include_versioned(app, backups_rekey.router, tags=["backups"])  # 28.18
     _include_versioned(app, backups_clone.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_recovery.router, tags=["backups"])  # 27.2
     _include_versioned(app, backups_drills.router, tags=["backups"])  # 27.2

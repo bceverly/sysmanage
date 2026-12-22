@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy.orm import Session
 
 from backend.persistence import models
-from backend.services import backup_drift, backup_recovery_hooks
+from backend.services import backup_drift, backup_recovery_hooks, backup_rekey
 from backend.services import backup_first_fit as first_fit
 from backend.services import backup_gone_runs
 from backend.services import backup_host_reply as host_reply
@@ -844,6 +844,7 @@ def _after_prepare(db: Session, run: models.BackupRun, _policy_row, _result) -> 
 
 _AFTER = {
     **backup_recovery_hooks.AFTER,  # clone, restore elsewhere, drill (27.2)
+    **backup_rekey.AFTER,  # a repository moved onto its post-quantum key (28.18)
     "diff": backup_drift.after_diff,
     "prepare": _after_prepare,
     "sign": _after_sign,

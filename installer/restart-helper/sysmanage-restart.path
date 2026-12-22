@@ -5,6 +5,8 @@
 # The second path: the server asks once its CA exists, at its first start,
 # for nginx to be told to request agent certificates (the helper writes the
 # agent-mtls snippet, tests nginx and reloads it; 28.4).
+# The third: the server asks for the SHA-256 of OpenBAO's init.json (the
+# hash only) for its unseal escrow warning (28.5).
 [Unit]
 Description=SysManage restart request watcher
 Documentation=https://sysmanage.org
@@ -12,6 +14,7 @@ Documentation=https://sysmanage.org
 [Path]
 PathExists=/var/lib/sysmanage/restart-request
 PathExists=/var/lib/sysmanage/nginx-mtls-request
+PathExists=/var/lib/sysmanage/openbao-fingerprint-request
 Unit=sysmanage-restart.service
 
 [Install]

@@ -140,6 +140,7 @@ def _save(modules_path: str, table: Dict[str, dict]) -> None:
             json.dump(table, out, indent=1, sort_keys=True)
         # Owner read/write, group read: the server's user owns the modules
         # directory (0750); nobody else needs the table.
+        # codeql[py/overly-permissive-file] 0640: the server's user and group only, as the rest of the modules directory
         os.chmod(temp, 0o640)
         match_owner(temp, directory)
         os.replace(temp, target)

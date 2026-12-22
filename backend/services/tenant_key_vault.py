@@ -214,6 +214,7 @@ _REF_COLUMNS = (
     ("BackupPolicy", "encrypt_key_ref"),
     ("BackupPolicyKey", "key_ref"),
     ("BackupTarget", "sign_key_ref"),
+    ("BackupTarget", "sign_pq_key_ref"),
     ("BackupOffsiteKey", "key_ref"),
     ("BackupOffsiteCopy", "credentials_ref"),
 )

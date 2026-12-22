@@ -36,7 +36,10 @@ def _connect(host, port, timeout, use_ssl: bool, use_tls: bool):
     context = ssl.create_default_context()
     if use_ssl:
         return smtplib.SMTP_SSL(host, port, timeout=timeout, context=context)
-    server = smtplib.SMTP(host, port, timeout=timeout)
+    # STARTTLS below whenever it is configured or offered; plain only for a relay with no TLS at all.
+    server = smtplib.SMTP(
+        host, port, timeout=timeout
+    )  # NOSONAR - upgraded with STARTTLS below
     try:
         server.ehlo_or_helo_if_needed()
         if use_tls or server.has_extn("starttls"):

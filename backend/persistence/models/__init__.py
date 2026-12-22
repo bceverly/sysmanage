@@ -31,6 +31,7 @@ from .custom_metric import *
 from .dynamic_secrets import *
 from .external_idp import *
 from .federation import *
+from .federation_nonce import *
 from .gpg_key import *
 from .grafana_integration import *
 from .graylog_attachment import *
@@ -275,6 +276,7 @@ __all__ = [
     "SINGLETON_IDP_SETTINGS_ID",
     # Multi-site federation (Phase 12.6)
     "FederationSite",
+    "FederationRequestNonce",
     "FederationHostDirectory",
     "FederationHostRollup",
     "FederationComplianceRollup",

@@ -17,9 +17,11 @@ verifies forever and on any route.  Version 2 signs::
 
 and the receiver refuses it when the timestamp is more than
 ``MAX_CLOCK_SKEW_SECONDS`` away from its own clock or the nonce was already
-seen inside that window.  What is left inside the window is harmless by
-construction: policies only move to a higher version, commands and secret
-leases are keyed by id, and the ingest side upserts.
+seen inside that window.  Accepted nonces are kept in the database table
+``federation_request_nonce`` (primary key = nonce), so a replay is refused by
+every uvicorn worker and after a restart, not only by the process that saw
+the original.  Rows are pruned once their window has passed.  When the nonce
+cannot be recorded (database down, table missing) the request is refused.
 
 Senders attach both signatures, so a peer that has not been upgraded yet
 still verifies the first one.  Receivers check version 2 whenever it is
@@ -37,13 +39,16 @@ from __future__ import annotations
 import hashlib
 import logging
 import secrets
-import threading
 import time
-from typing import Dict, Mapping, Optional
+from typing import Any, Dict, Mapping, Optional
 from urllib.parse import urlsplit
+
+from sqlalchemy.engine import Connection
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from backend.config import config as config_module
 from backend.i18n import _
+from backend.persistence.models.federation_nonce import FederationRequestNonce
 from backend.services import federation_identity_service as identity_svc
 
 logger = logging.getLogger(__name__)
@@ -57,13 +62,6 @@ SIGNATURE_CONTEXT = "sysmanage-federation-request-v2"
 MAX_CLOCK_SKEW_SECONDS = 300
 _NONCE_BYTES = 16
 _MAX_NONCE_LENGTH = 64
-_MAX_REMEMBERED_NONCES = 200_000
-
-# Nonces seen inside the clock-skew window: {nonce: forget_after}.  Process
-# memory on purpose -- a replay must also beat the timestamp window, and the
-# receivers' idempotency keys make a replay inside it a no-op anyway.
-_SEEN: Dict[str, float] = {}
-_SEEN_LOCK = threading.Lock()
 
 # Verification outcomes.
 VERIFIED = "verified"
@@ -140,31 +138,44 @@ def _timestamp_fresh(timestamp: str, now: float) -> bool:
     return abs(int(timestamp) - now) <= MAX_CLOCK_SKEW_SECONDS
 
 
-def _forget_expired(now: float) -> None:
-    """Drop nonces whose window has passed (caller holds the lock)."""
-    for nonce in [n for n, until in _SEEN.items() if until < now]:
-        del _SEEN[nonce]
+def _default_nonce_bind():
+    """The engine of the database serving this request (tenant-aware)."""
+    from backend.persistence import partitions  # noqa: PLC0415
+
+    return partitions.get_request_engine()
 
 
-def _claim_nonce(nonce: str, now: float) -> bool:
-    """Record ``nonce``; False when it was already used inside the window."""
-    with _SEEN_LOCK:
-        if len(_SEEN) >= _MAX_REMEMBERED_NONCES:
-            _forget_expired(now)
-        until = _SEEN.get(nonce)
-        if until is not None and until >= now:
-            return False
-        if len(_SEEN) >= _MAX_REMEMBERED_NONCES:
-            # Still full of live nonces: refuse rather than forget one early.
-            return False
-        _SEEN[nonce] = now + 2 * MAX_CLOCK_SKEW_SECONDS
+def _nonce_engine(db: Any):
+    """The engine to record nonces in: the caller's session's, else the
+    request's.  A separate connection, so the claim is committed even when
+    the request itself later fails or never commits."""
+    bind = db.get_bind() if db is not None else _default_nonce_bind()
+    return bind.engine if isinstance(bind, Connection) else bind
+
+
+def _claim_nonce(nonce: str, now: float, db: Any = None) -> bool:
+    """Record ``nonce`` in the shared table; False when it was already
+    accepted inside the window, or when it cannot be recorded at all."""
+    table = FederationRequestNonce.__table__
+    current = int(now)
+    try:
+        with _nonce_engine(db).begin() as conn:
+            conn.execute(table.delete().where(table.c.expires_at < current))
+            conn.execute(
+                table.insert().values(
+                    nonce=nonce, expires_at=current + 2 * MAX_CLOCK_SKEW_SECONDS
+                )
+            )
         return True
-
-
-def reset_replay_cache() -> None:
-    """Forget every remembered nonce (tests)."""
-    with _SEEN_LOCK:
-        _SEEN.clear()
+    except IntegrityError:
+        return False
+    except SQLAlchemyError:
+        logger.warning(
+            "Federation request refused: its nonce could not be recorded in "
+            "federation_request_nonce (is the database reachable and migrated?)",
+            exc_info=True,
+        )
+        return False
 
 
 def _verify_v2(
@@ -174,6 +185,7 @@ def _verify_v2(
     body: bytes,
     peer_cert_pem: str,
     now: float,
+    db: Any = None,
 ) -> bool:
     """Check a version-2 signature, its freshness and its nonce."""
     signature = _header(headers, SIGNATURE_HEADER)
@@ -199,7 +211,7 @@ def _verify_v2(
             canonical_path(path),
         )
         return False
-    if not _claim_nonce(nonce, now):
+    if not _claim_nonce(nonce, now, db):
         logger.warning(
             "Federation request refused: replayed nonce (%s %s)",
             (method or "").upper(),
@@ -217,8 +229,14 @@ def verify_request(
     peer_cert_pem: Optional[str],
     *,
     now: Optional[float] = None,
+    db: Any = None,
 ) -> Optional[str]:
     """Authenticate an inbound federation request against a pinned cert.
+
+    ``db`` is the request's session: the nonce is recorded in its database
+    (on a connection of its own).  Without one, the request's engine is
+    used.  This touches the database, so async callers should run it in
+    the thread pool.
 
     Returns ``VERIFIED`` for a good version-2 signature, ``LEGACY`` for a
     request that carries only a good old signature while those are still
@@ -230,7 +248,7 @@ def verify_request(
     current = now if now is not None else time.time()
     try:
         if _header(headers, SIGNATURE_HEADER):
-            ok = _verify_v2(headers, method, path, body, peer_cert_pem, current)
+            ok = _verify_v2(headers, method, path, body, peer_cert_pem, current, db)
             return VERIFIED if ok else None
         legacy = _header(headers, LEGACY_SIGNATURE_HEADER)
         if not config_module.federation_accept_legacy_signatures():

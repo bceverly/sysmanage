@@ -77,6 +77,7 @@ def test_an_administrators_own_values_are_never_touched():
 def test_apply_writes_once_and_never_prints_the_password(tmp_path, capsys):
     config = tmp_path / "sysmanage.yaml"
     config.write_text(EXAMPLE, encoding="utf-8")
+    # codeql[py/overly-permissive-file] a test fixture in a pytest temp dir, given the 0640 the package installs
     os.chmod(config, 0o640)
     assert inst.main(["--apply", str(config)]) == 0
     out = capsys.readouterr().out

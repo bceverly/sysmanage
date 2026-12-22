@@ -75,6 +75,23 @@ mTLS CA into /var/db/sysmanage/certs on first start (separate from the web
 certificate above), and logs to /var/log/sysmanage.  That account is
 deliberately NOT the one used by sysutils/sysmanage-agent, which holds
 root-equivalent sudo grants.
+
+Post-quantum key exchange
+-------------------------
+This port builds SysManage on the ports collection's Python and serves it
+through the ports collection's nginx.  Both use the base system's OpenSSL.
+On FreeBSD 15 that is OpenSSL 3.5, so agents, browsers and the server's own
+outbound connections (license, engine downloads, federation) negotiate the
+post-quantum group X25519MLKEM768.  On FreeBSD 14 it is OpenSSL 3.0, which
+cannot: every connection stays classical.
+
+For post-quantum key exchange on FreeBSD 14, install SysManage's own
+packages from the SysManage releases instead of this port:
+sysmanage-<version>-freebsd14.pkg carries a private Python linked to
+OpenSSL 3.5 for the server's outbound connections, and sysmanage-nginx (an
+nginx linked to OpenSSL 3.5, which takes over ports 80 and 443) does the
+same for agents and browsers.  The ports collection keeps its own Python
+and OpenSSL by policy, so this port moves only when FreeBSD's does.
 EOM
 }
 ]

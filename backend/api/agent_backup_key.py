@@ -70,7 +70,7 @@ def agent_backup_key(
     try:
         _verify_host(host_db, host_id, x_host_token, request)
         try:
-            keys = key_release.release(host_db, host_id, payload.run_id)
+            answer = key_release.release_answer(host_db, host_id, payload.run_id)
         except key_release.KeyRefused as refused:
             raise HTTPException(
                 status_code=refused.status, detail=str(refused)
@@ -80,4 +80,4 @@ def agent_backup_key(
     finally:
         if host_db is not db:
             host_db.close()
-    return JSONResponse({"keys": keys}, headers={"Cache-Control": "no-store"})
+    return JSONResponse(answer, headers={"Cache-Control": "no-store"})

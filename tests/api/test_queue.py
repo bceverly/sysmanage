@@ -232,7 +232,7 @@ class TestQueueAPI:
         self, client, session, mock_current_user
     ):
         """Test handling of database errors in failed messages endpoint."""
-        with patch("backend.api.queue.HTTPException") as mock_http_exception:
+        with patch("backend.api.queue.HTTPException"):
             # Patch the database query to raise an exception
             with patch.object(session, "query") as mock_query:
                 mock_query.side_effect = Exception("Database connection failed")
@@ -281,3 +281,68 @@ class TestQueueAPI:
             except Exception:
                 # Exception propagation is also valid for error handling tests
                 pass
+
+
+class _NoRoleUser:  # pylint: disable=too-few-public-methods
+    """A signed-in user without the queue role."""
+
+    id = uuid.uuid4()
+    userid = "viewer@example.com"
+
+    def has_role(self, _role):
+        return False
+
+
+def _secret_failed_message(session):
+    session.add(
+        MessageQueue(
+            message_id="secret-msg",
+            message_type="command",
+            direction="outbound",
+            status="failed",
+            priority="normal",
+            message_data=(
+                '{"message_id": "secret-msg", "message_type": "command", '
+                '"data": {"command_type": "ubuntu_pro_attach", '
+                '"parameters": {"token": "C1-REAL-TOKEN"}}}'
+            ),
+            created_at=datetime.utcnow(),
+            expired_at=datetime.utcnow(),
+            carries_secrets=True,
+        )
+    )
+    session.commit()
+
+
+class TestQueueBodiesAreGuarded:
+    """2026-12-22: any signed-in user could read every failed body."""
+
+    def test_detail_needs_the_queue_role(self, client, session, mock_current_user):
+        from backend.auth.auth_bearer import require_authenticated_user
+        from backend.main import app
+
+        _secret_failed_message(session)
+        app.dependency_overrides[require_authenticated_user] = _NoRoleUser
+        try:
+            response = client.get("/api/v1/queue/failed/secret-msg")
+            listed = client.get("/api/v1/queue/failed")
+        finally:
+            del app.dependency_overrides[require_authenticated_user]
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+        assert listed.status_code == status.HTTP_200_OK
+        assert listed.json()[0]["id"] == "secret-msg"
+        assert listed.json()[0]["data"] is None
+        assert "C1-REAL-TOKEN" not in listed.text
+
+    def test_a_secret_bearing_body_is_redacted_for_the_queue_manager(
+        self, client, session, mock_current_user
+    ):
+        _secret_failed_message(session)
+        detail = client.get("/api/v1/queue/failed/secret-msg")
+        listed = client.get("/api/v1/queue/failed")
+        assert detail.status_code == status.HTTP_200_OK
+        assert "C1-REAL-TOKEN" not in detail.text
+        assert detail.json()["data"]["redacted"] is True
+        assert detail.json()["data"]["data"]["command_type"] == "ubuntu_pro_attach"
+        assert "C1-REAL-TOKEN" not in listed.text
+        assert '"redacted": true' in listed.json()[0]["data"]

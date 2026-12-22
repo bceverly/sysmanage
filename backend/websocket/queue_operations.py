@@ -21,6 +21,7 @@ from backend.persistence.db import get_db
 from backend.persistence.models import MessageQueue
 from backend.utils.verbosity_logger import get_logger
 from backend.websocket import queue_enqueue_guards as enqueue_guards
+from backend.websocket import queue_secrets
 from backend.websocket.queue_enums import Priority, QueueDirection, QueueStatus
 
 logger = get_logger(__name__)
@@ -54,6 +55,7 @@ def close_out_late(message, how: str) -> None:
     message.error_message = (
         f"{note}; earlier: {message.error_message}" if message.error_message else note
     )[:2000]
+    queue_secrets.scrub(message)
     logger.info(
         "LATE %s: message %s for host %s closed as completed (was %s)",
         how.upper(),
@@ -132,6 +134,7 @@ class QueueOperations:
         reply_to: str | None = None,
         db: Session | None = None,
         host_verified: bool = False,
+        carries_secrets: bool = False,
     ) -> str:
         """
         Add a message to the server queue.
@@ -152,6 +155,9 @@ class QueueOperations:
             correlation_id: Optional correlation ID for request/response tracking
             reply_to: Optional message ID this is replying to
             db: Optional database session (will create if not provided)
+            carries_secrets: The body holds a secret in clear; it is replaced
+                with a marker once the message settles (``queue_secrets``,
+                which also recognizes the usual secret-bearing commands)
 
         Returns:
             str: Message ID of queued message
@@ -163,6 +169,13 @@ class QueueOperations:
         direction = getattr(direction, "value", direction)
         priority = getattr(priority, "value", priority)
         message_type = getattr(message_type, "value", message_type)
+
+        # Classified before anything is added below (the signature and the
+        # volume owner ciphertext are not secrets in clear).
+        carries_secrets = carries_secrets or (
+            direction == QueueDirection.OUTBOUND
+            and queue_secrets.carries_secrets(message_data)
+        )
 
         # ROADMAP 28.4: a message for a host is signed HERE, where it is
         # queued, so a row that bypassed this code carries no signature and
@@ -222,6 +235,7 @@ class QueueOperations:
                 correlation_id=correlation_id,
                 reply_to=reply_to,
                 created_at=datetime.now(timezone.utc).replace(tzinfo=None),
+                carries_secrets=carries_secrets,
             )
 
             db.add(queue_item)
@@ -484,6 +498,9 @@ class QueueOperations:
             )
             if not updated:
                 return False
+            # A flagged body is scrubbed by the next expiry pass
+            # (queue_secrets.scrub_settled): a lookup here would cost every
+            # inbound message a round trip.
 
             if not session_provided:
                 db.commit()
@@ -557,6 +574,7 @@ class QueueOperations:
         if row.status == QueueStatus.SENT:
             row.status = QueueStatus.COMPLETED
             row.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            queue_secrets.scrub(row)
             return True
         close_out_late(row, "result")
         return True
@@ -640,6 +658,7 @@ class QueueOperations:
             if message.status == QueueStatus.SENT:
                 message.status = QueueStatus.COMPLETED
                 message.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                queue_secrets.scrub(message)
                 if not session_provided:
                     db.commit()
                 logger.info(_("Message acknowledged by agent: %s"), message_id)
@@ -816,6 +835,7 @@ class QueueOperations:
                 # Max retries reached or retry disabled
                 message.status = QueueStatus.FAILED
                 message.completed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+                queue_secrets.scrub(message)
 
                 logger.warning(
                     _(

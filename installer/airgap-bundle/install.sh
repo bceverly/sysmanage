@@ -75,8 +75,7 @@ case "${OS_ID}:${OS_VERSION}" in
   ubuntu:26.04*) SUBDIR=linux-ubuntu-resolute ;;
   debian:12*)    SUBDIR=linux-debian-bookworm ;;
   debian:13*)    SUBDIR=linux-debian-trixie   ;;
-  fedora:40*)    SUBDIR=linux-fedora-40       ;;
-  fedora:41*)    SUBDIR=linux-fedora-41       ;;
+  fedora:*)      SUBDIR="linux-fedora-${OS_VERSION%%.*}" ;;
   rhel:9*|rocky:9*|almalinux:9*|centos:9*)
                  SUBDIR=linux-rhel-9          ;;
   opensuse-leap:15*|sles:15*)

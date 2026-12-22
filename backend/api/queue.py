@@ -4,22 +4,30 @@
 
 """
 Queue Management API endpoints for managing message queues.
+
+A message's body is shown only to a user who may manage the queue (the
+"Delete Queue Message" role, 2026-12-22: bodies hold commands, scripts and
+host details), and a body that still holds a secret is shown as the
+``queue_secrets`` marker, to everyone.  The list gives every signed-in user
+the metadata.
 """
 
 import asyncio
+import json
 import logging
 from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, sessionmaker
 
-from backend.auth.auth_bearer import get_current_user
+from backend.auth.auth_bearer import get_current_user, require_authenticated_user
 from backend.i18n import _
 from backend.persistence import db, models
 from backend.persistence.db import get_db
 from backend.persistence.models import MessageQueue
 from backend.security.roles import SecurityRoles
 from backend.utils.verbosity_logger import sanitize_log
+from backend.websocket import queue_secrets
 from backend.websocket.queue_manager import server_queue_manager
 
 logger = logging.getLogger(__name__)
@@ -27,7 +35,12 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-def _get_failed_messages_sync() -> List[Dict[str, Any]]:
+def _may_read_bodies(user) -> bool:
+    """Whether ``user`` may see message bodies: the queue manager's role."""
+    return bool(user.has_role(SecurityRoles.DELETE_QUEUE_MESSAGE))
+
+
+def _get_failed_messages_sync(with_bodies: bool = False) -> List[Dict[str, Any]]:
     """
     Synchronous helper function to retrieve failed messages.
     This runs in a thread pool to avoid blocking the event loop.
@@ -78,7 +91,13 @@ def _get_failed_messages_sync() -> List[Dict[str, Any]]:
                         ),
                         "host_id": message.host_id,
                         "priority": message.priority,
-                        "data": message.message_data,  # Raw message data for viewing
+                        # The body (JSON text, as before), secret-bearing ones
+                        # as the marker; none for a user who may not read them.
+                        "data": (
+                            json.dumps(queue_secrets.body_for_display(message))
+                            if with_bodies
+                            else None
+                        ),
                     }
                 )
 
@@ -95,16 +114,19 @@ def _get_failed_messages_sync() -> List[Dict[str, Any]]:
 
 @router.get("/failed")
 async def get_failed_messages(
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_authenticated_user),
 ) -> List[Dict[str, Any]]:
     """
-    Get all expired/failed messages from the queue.
+    Get all expired/failed messages from the queue: their bodies only for a
+    user who may manage the queue.
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
     # Run the synchronous database operation in a thread pool.  to_thread,
     # not run_in_executor: it carries the request's context (its language)
     # into the thread, so the error text below is in the user's language.
-    return await asyncio.to_thread(_get_failed_messages_sync)
+    return await asyncio.to_thread(
+        _get_failed_messages_sync, _may_read_bodies(current_user)
+    )
 
 
 @router.delete("/failed")
@@ -201,9 +223,12 @@ def _get_message_details_sync(message_id: str) -> Dict[str, Any]:
                     detail=_("Message not found or not expired"),
                 )
 
-            # Deserialize and format message data for display
+            # Deserialize and format message data for display; a body that
+            # still holds a secret is shown as the marker.
             try:
                 message_data = server_queue_manager.deserialize_message_data(message)
+                if getattr(message, "carries_secrets", False):
+                    message_data = queue_secrets.body_for_display(message)
             except Exception:
                 # Log the full error for debugging but don't expose details to external users
                 logger.exception(
@@ -264,12 +289,19 @@ def _get_message_details_sync(message_id: str) -> Dict[str, Any]:
 @router.get("/failed/{message_id}")
 async def get_message_details(
     message_id: str,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_authenticated_user),
 ) -> Dict[str, Any]:
     """
-    Get detailed information about a specific message.
+    Get detailed information about a specific message, body included: only
+    for a user who may manage the queue (any signed-in user could read every
+    failed command's body before 2026-12-22).
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
+    if not _may_read_bodies(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=_("Permission denied: DELETE_QUEUE_MESSAGE role required"),
+        )
     # Run the synchronous database operation in a thread pool (to_thread
     # carries the request's language into it; see get_failed_messages).
     return await asyncio.to_thread(_get_message_details_sync, message_id)

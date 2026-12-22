@@ -2816,7 +2816,14 @@
     "unseal": "Débloquer",
     "unsealError": "Échec du descellement d'OpenBAO",
     "unsealed": "Descellé",
-    "unsealing": "Descellement en cours..."
+    "unsealing": "Descellement en cours...",
+    "escrow": {
+      "unknown": "SysManage ne peut pas vérifier sur ce serveur si le matériel de descellement d'OpenBAO est sauvegardé : il n'en a aucune empreinte ici. Conservez une copie de la clé de descellement et du jeton root en lieu sûr, à l'écart de ce serveur.",
+      "changed": "Le matériel de descellement d'OpenBAO (init.json : la clé de descellement et le jeton root) a changé depuis que {{who}} a confirmé en avoir sauvegardé une copie le {{when}}. Les sauvegardes du serveur ne l'incluent pas : enregistrez la nouvelle copie en lieu sûr, à l'écart de ce serveur, puis confirmez.",
+      "unconfirmed": "Personne n'a confirmé avoir sauvegardé une copie du matériel de descellement d'OpenBAO (init.json : la clé de descellement et le jeton root). Les sauvegardes du serveur ne l'incluent pas : sans cette copie, une restauration après la perte de ce serveur ne peut pas ouvrir OpenBAO. Enregistrez-le en lieu sûr, à l'écart de ce serveur, puis confirmez.",
+      "confirm": "J'ai sauvegardé le matériel de descellement actuel",
+      "confirmFailed": "La confirmation n'a pas été enregistrée. Réessayez."
+    }
   },
   "openbaoBanner": {
     "affected": "Tant qu'il n'est pas rétabli, SysManage ne peut ni lire ni enregistrer {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Chaque hôte pouvant être sauvegardé a une politique de sauvegarde",
       "pmBackupHealthy": "Aucune sauvegarde d'hôte n'a échoué ni pris de retard",
       "pmBackupKeyEscrow": "Les clés de sauvegarde de chaque hôte chiffré sont exportées pour les urgences",
+      "pmOpenbaoUnsealEscrow": "Le matériel de descellement d'OpenBAO est sauvegardé et la copie sauvegardée est à jour",
       "pmBackupVerified": "Les sauvegardes de chaque hôte ont réussi une vérification par lecture complète au cours des 30 derniers jours"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Vérifiez le service de temps de chaque hôte et resynchronisez les horloges hors de leurs limites.",
       "export_backup_keys": "Exportez de nouveau les clés de sauvegarde depuis la page Sauvegardes, scellées avec votre clé de séquestre, et remplacez l'export précédent.",
+      "save_openbao_unseal_material": "Enregistrez une copie du matériel de descellement actuel d'OpenBAO (init.json) en lieu sûr, à l'écart de ce serveur, puis confirmez-le sur la carte OpenBAO dans Paramètres.",
       "review_backups": "Configurez une politique de sauvegarde pour chaque hôte qui n'en a pas, et corrigez les sauvegardes échouées ou en retard, sur la page Sauvegardes.",
       "verify_backups": "Définissez une fréquence de vérification par lecture complète dans la politique de sauvegarde de chaque hôte, et corrigez toute vérification échouée."
     },

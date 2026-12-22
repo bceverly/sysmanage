@@ -120,6 +120,97 @@ class TestFindBaoBinary:
 # ---------------------------------------------------------------------------
 
 
+@pytest.fixture(autouse=True)
+def _no_service_openbao():
+    """No OpenBAO answers at the configured address unless a test says so
+    (this machine may run one)."""
+    with patch(
+        "backend.services.openbao_health.status",
+        return_value={"configured": False, "reachable": None, "sealed": None},
+    ):
+        yield
+
+
+class TestServiceOpenbaoStatus:
+    """A packaged install runs OpenBAO under systemd: no PID file, but it
+    answers.  /openbao/status said "not running" (lab, 2026-12-22)."""
+
+    def test_a_service_openbao_that_answers_is_running(self):
+        with patch("backend.api.openbao.os.path.exists", return_value=False), patch(
+            "backend.services.openbao_health.status",
+            return_value={"configured": True, "reachable": True, "sealed": False},
+        ), patch("backend.api.openbao.find_bao_binary", return_value=None):
+            status = ob.get_openbao_status()
+        assert status["running"] is True
+        assert status["status"] == "running"
+        assert status["pid"] is None
+        assert status["sealed"] is False
+
+    def test_a_sealed_service_openbao_is_running_and_sealed(self):
+        with patch("backend.api.openbao.os.path.exists", return_value=False), patch(
+            "backend.services.openbao_health.status",
+            return_value={"configured": True, "reachable": True, "sealed": True},
+        ), patch("backend.api.openbao.find_bao_binary", return_value=None):
+            status = ob.get_openbao_status()
+        assert status["running"] is True
+        assert status["sealed"] is True
+
+    def test_an_unreachable_openbao_is_not_running(self):
+        with patch("backend.api.openbao.os.path.exists", return_value=False), patch(
+            "backend.services.openbao_health.status",
+            return_value={"configured": True, "reachable": False, "sealed": None},
+        ):
+            status = ob.get_openbao_status()
+        assert status["running"] is False
+        assert status["status"] == "stopped"
+
+
+# What `bao status` 2.5.4 prints (lab28-esc-srv, 2026-12-22): a two-column
+# table, not "Key: value" -- and a value may hold a colon.
+_BAO_STATUS_TABLE = """Key             Value
+---             -----
+Seal Type       shamir
+Initialized     true
+Sealed          {sealed}
+Total Shares    1
+Threshold       1
+Version         2.5.4
+Build Date      2026-05-20T16:08:53Z
+Storage Type    file
+HA Enabled      false
+"""
+
+
+class TestParseBaoStatusTable:
+    """The card showed {"Build Date      2026-05-20T16": "08:53Z"} and never
+    read the seal state from `bao status` (lab, 2026-12-22)."""
+
+    def test_the_table_is_read_column_by_column(self):
+        info, sealed = ob._parse_bao_status_output(
+            _BAO_STATUS_TABLE.format(sealed="false")
+        )
+        assert sealed is False
+        assert info["Build Date"] == "2026-05-20T16:08:53Z"
+        assert info["Seal Type"] == "shamir"
+        assert "Key" not in info and "---" not in info
+        assert all(":" not in key for key in info)
+
+    def test_a_sealed_openbao_exits_2_and_is_still_read(self):
+        with patch(
+            "backend.api.openbao.find_bao_binary", return_value="/usr/bin/bao"
+        ), patch(
+            "backend.api.openbao.subprocess.run",
+            return_value=_completed(2, stdout=_BAO_STATUS_TABLE.format(sealed="true")),
+        ):
+            info, sealed = ob._query_bao_health({"token": "t"}, "http://x")
+        assert sealed is True
+        assert info["Version"] == "2.5.4"
+
+    def test_colon_lines_still_parse(self):
+        info, sealed = ob._parse_bao_status_output("Sealed: true\nVersion: 1.15.0\n")
+        assert sealed is True and info["Version"] == "1.15.0"
+
+
 class TestGetOpenbaoStatus:
     def test_no_pid_file_returns_stopped(self):
         with patch("backend.api.openbao.os.path.exists", return_value=False):

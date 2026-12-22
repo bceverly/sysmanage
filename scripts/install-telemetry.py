@@ -264,13 +264,14 @@ def _copy_prometheus_binaries(platform_name, prometheus_dir, install_dir):
     # (owner rwx, group/other rx).  CodeQL's
     # ``py/overly-permissive-file`` flags world-readable bits
     # regardless of file type -- false positive on executables
-    # that have no business being mode 0o700.  CodeQL excludes
-    # that query in .github/codeql/codeql-config.yml (the old
-    # inline ``lgtm`` directives were never read by CodeQL).
+    # that have no business being mode 0o700.  Each chmod below
+    # carries a ``codeql[...]`` comment saying so, which the
+    # alert-suppression query in .github/codeql/codeql-config.yml
+    # reads.
     if platform_name != "windows":
-        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod(os.path.join(install_dir, prometheus_binary), 0o755)
-        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+        # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod(os.path.join(install_dir, promtool_binary), 0o755)
     else:
         # Provide PATH hint for Windows users
@@ -474,7 +475,7 @@ def _otel_linux_tarball(version, platform_name, arch):
         )
         # 0o755 is required for an executable in /usr/local/bin;
         # see prometheus chmod block for CodeQL FP rationale.
-        # nosemgrep: insecure-file-permissions -- an executable in /usr/local/bin needs 0755
+        # nosemgrep: insecure-file-permissions -- an executable in /usr/local/bin needs 0755; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod("/usr/local/bin/otelcol-contrib", 0o755)
 
         # Restart service if it was running
@@ -526,7 +527,7 @@ def _download_otel_unix_binary(version, platform_name, arch):
                 os.path.join(install_dir, "otelcol-contrib"),
             )
             # 0o755 -- see prometheus chmod block for rationale.
-            # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design
+            # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions -- a program file, executable by design; codeql[py/overly-permissive-file] an installed program, executable by design
             os.chmod(os.path.join(install_dir, "otelcol-contrib"), 0o755)
         except PermissionError:
             print(f"⚠️  Need elevated privileges to install to {install_dir}")

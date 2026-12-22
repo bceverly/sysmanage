@@ -38,15 +38,54 @@ class TestFlexibleLogger:
     @patch("backend.utils.verbosity_logger.get_log_levels")
     @patch("backend.utils.verbosity_logger.get_log_format")
     def test_initialization_debug_only(self, mock_get_format, mock_get_levels):
-        """Test FlexibleLogger initialization with debug-only config."""
+        """One level is a threshold: "DEBUG" logs everything."""
         mock_get_levels.return_value = "DEBUG"
         mock_get_format.return_value = "%(message)s"
 
         logger = FlexibleLogger("debug.logger")
 
-        assert logging.DEBUG in logger.enabled_levels
-        assert logging.INFO not in logger.enabled_levels
-        assert logging.WARNING not in logger.enabled_levels
+        assert logger.enabled_levels == {
+            logging.DEBUG,
+            logging.INFO,
+            logging.WARNING,
+            logging.ERROR,
+            logging.CRITICAL,
+        }
+
+    @patch("backend.utils.verbosity_logger.get_log_levels")
+    @patch("backend.utils.verbosity_logger.get_log_format")
+    def test_a_single_info_level_keeps_warnings_and_errors(
+        self, mock_get_format, mock_get_levels
+    ):
+        """The packaged config says level: "INFO"; that used to drop every
+        WARNING, ERROR and CRITICAL from the server's own loggers."""
+        mock_get_levels.return_value = " info "
+        mock_get_format.return_value = "%(message)s"
+
+        logger = FlexibleLogger("info.threshold")
+
+        assert logger.enabled_levels == {
+            logging.INFO,
+            logging.WARNING,
+            logging.ERROR,
+            logging.CRITICAL,
+        }
+        with patch.object(logger.logger, "error") as error:
+            logger.error("boom")
+        error.assert_called_once_with("boom")
+        with patch.object(logger.logger, "debug") as debug:
+            logger.debug("quiet")
+        debug.assert_not_called()
+
+    @patch("backend.utils.verbosity_logger.get_log_levels")
+    @patch("backend.utils.verbosity_logger.get_log_format")
+    def test_a_pipe_list_stays_an_explicit_set(self, mock_get_format, mock_get_levels):
+        mock_get_levels.return_value = "ERROR|INFO"
+        mock_get_format.return_value = "%(message)s"
+
+        logger = FlexibleLogger("explicit.set")
+
+        assert logger.enabled_levels == {logging.INFO, logging.ERROR}
 
     @patch("backend.utils.verbosity_logger.get_log_levels")
     @patch("backend.utils.verbosity_logger.get_log_format")

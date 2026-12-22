@@ -45,8 +45,10 @@ from backend.services.av_scan_schedule import (
 # the host's own cron / Task Scheduler scan, whose results reached nobody, is
 # replaced by an inert file / deleted).  9 = 2026-12-13 (clamd reloads new
 # signatures in place, ConcurrentDatabaseReload no: the default briefly held
-# two copies of the database and pushed small VMs into swap).
-PLAN_VERSION = 9
+# two copies of the database and pushed small VMs into swap).  10 = 2026-12-22
+# (Linux deploy restarts freshclam and clamd: "start" left a running clamd
+# on its old configuration).
+PLAN_VERSION = 10
 
 # Reload new signatures in place: the default loads a second full copy
 # beside the first (~900 MB more, a few times a day), which pushed small
@@ -462,11 +464,14 @@ def _linux_deploy(
         "packages": pkgs,
         "files": files,
         "commands": _delayed(host_info, _linux_refresh_commands(identity)),
+        # restart, not start: the files above rewrote clamd.conf and
+        # freshclam.conf, and "start" leaves an already-running daemon on its
+        # old configuration (lab, 2026-12-22).  restart starts a stopped one.
         "service_actions": [
             {"service": fresh_svc, "action": "enable"},
-            {"service": fresh_svc, "action": "start"},
+            {"service": fresh_svc, "action": "restart"},
             {"service": clamd_svc, "action": "enable"},
-            {"service": clamd_svc, "action": "start"},
+            {"service": clamd_svc, "action": "restart"},
         ],
         "scan_schedule": None,
         "note": _schedule_note(options) or _rhel_epel_note(identity),

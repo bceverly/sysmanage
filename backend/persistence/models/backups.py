@@ -105,6 +105,13 @@ class BackupTarget(Base):
     sign_fingerprint = Column(String(64), nullable=True)
     sign_key_ref = Column(String(512), nullable=True)
     signing_enabled_at = Column(DateTime, nullable=True)
+    # Its post-quantum half (q172, 28.18): restate 5.4 signs each snapshot
+    # with both keys once the storage host and its proxy can (ML-DSA-87 +
+    # Ed448, the secret in OpenBAO at sign_pq_key_ref); hosts whose restate
+    # checks both get the public key as trusted_pq_key.
+    sign_pq_public_key = Column(Text, nullable=True)
+    sign_pq_fingerprint = Column(String(64), nullable=True)
+    sign_pq_key_ref = Column(String(512), nullable=True)
     # The operator's break-glass escrow PUBLIC key (q76): exports default to
     # it.  Only the public half -- never a secret -- so it lives here.
     escrow_public_key = Column(Text, nullable=True)
@@ -219,6 +226,13 @@ class BackupPolicy(Base):
     # When the current key was made by a rotation (q66); every key the policy
     # has held is a BackupPolicyKey row.
     encrypt_rotated_at = Column(DateTime, nullable=True)
+    # Rekey (q172, 28.18, restate 5.5): an operator asked for the repository
+    # to be moved onto its post-quantum key (the grant then allows it), the
+    # repository then read back with that key alone, and the proxy's undo
+    # journal (the old RSA-wrapped session keys) removed.
+    rekey_requested_at = Column(DateTime, nullable=True)
+    rekey_checked_at = Column(DateTime, nullable=True)
+    rekey_undo_dropped_at = Column(DateTime, nullable=True)
     repository_bytes = Column(BigInteger, nullable=True)
     # When the backup managers were told this host has not been seen for
     # longer than the gone-host threshold with backups still on storage

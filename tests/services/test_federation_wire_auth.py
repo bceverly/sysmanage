@@ -15,8 +15,12 @@ body-only signature is refused.
 import time
 
 import pytest
+import sqlalchemy as sa
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from backend.config import config as config_module
+from backend.persistence.models.federation_nonce import FederationRequestNonce
 from backend.services import federation_identity_service as identity_svc
 from backend.services import federation_wire_auth as wire
 from tests.federation_crypto import (
@@ -48,11 +52,23 @@ def other_coordinator():
     return make_rsa_identity("another-coordinator")
 
 
+def _nonce_engine(url="sqlite:///:memory:"):
+    """A database holding only the shared nonce table."""
+    kwargs = {"connect_args": {"check_same_thread": False}}
+    if url.endswith(":memory:"):
+        kwargs["poolclass"] = StaticPool
+    engine = sa.create_engine(url, **kwargs)
+    FederationRequestNonce.__table__.create(engine, checkfirst=True)
+    return engine
+
+
 @pytest.fixture(autouse=True)
-def _fresh_replay_cache():
-    wire.reset_replay_cache()
-    yield
-    wire.reset_replay_cache()
+def nonce_db(monkeypatch):
+    """Every test gets an empty shared nonce table (the request's engine)."""
+    engine = _nonce_engine()
+    monkeypatch.setattr(wire, "_default_nonce_bind", lambda: engine)
+    yield engine
+    engine.dispose()
 
 
 def _legacy_policy(monkeypatch, accept):
@@ -252,3 +268,109 @@ def test_refusal_detail_is_only_for_legacy_only_requests(coordinator, monkeypatc
     assert wire.refusal_detail({}) is None
     _legacy_policy(monkeypatch, True)
     assert wire.refusal_detail({wire.LEGACY_SIGNATURE_HEADER: _sign(key, BODY)}) is None
+
+
+class TestSharedReplayMemory:
+    """Nonces live in the database (28.4): a replay is refused by another
+    worker and after a restart, not only by the process that saw it."""
+
+    def test_replay_to_another_worker_is_refused(self, coordinator, tmp_path):
+        key, cert = coordinator
+        url = f"sqlite:///{tmp_path / 'fed.db'}"
+        worker_a, worker_b = _nonce_engine(url), _nonce_engine(url)
+        try:
+            session_a = sessionmaker(bind=worker_a)()
+            session_b = sessionmaker(bind=worker_b)()
+            headers = signed_headers(key)
+            assert (
+                wire.verify_request(headers, "POST", PATH, BODY, cert, db=session_a)
+                == wire.VERIFIED
+            )
+            assert (
+                wire.verify_request(headers, "POST", PATH, BODY, cert, db=session_b)
+                is None
+            )
+            session_a.close()
+            session_b.close()
+        finally:
+            worker_a.dispose()
+            worker_b.dispose()
+
+    def test_replay_after_a_restart_is_refused(self, coordinator, tmp_path):
+        key, cert = coordinator
+        url = f"sqlite:///{tmp_path / 'fed.db'}"
+        headers = signed_headers(key)
+        before = _nonce_engine(url)
+        session = sessionmaker(bind=before)()
+        assert (
+            wire.verify_request(headers, "POST", PATH, BODY, cert, db=session)
+            == wire.VERIFIED
+        )
+        session.close()
+        before.dispose()
+        after = _nonce_engine(url)
+        session = sessionmaker(bind=after)()
+        try:
+            assert (
+                wire.verify_request(headers, "POST", PATH, BODY, cert, db=session)
+                is None
+            )
+        finally:
+            session.close()
+            after.dispose()
+
+    def test_the_claim_survives_a_rolled_back_request(self, coordinator, nonce_db):
+        """The nonce is committed on its own connection: a request that fails
+        later (its session rolled back) cannot be replayed either."""
+        key, cert = coordinator
+        session = sessionmaker(bind=nonce_db)()
+        headers = signed_headers(key)
+        assert (
+            wire.verify_request(headers, "POST", PATH, BODY, cert, db=session)
+            == wire.VERIFIED
+        )
+        session.rollback()
+        session.close()
+        assert wire.verify_request(headers, "POST", PATH, BODY, cert) is None
+
+    def test_expired_nonces_are_pruned(self, coordinator, nonce_db):
+        key, cert = coordinator
+        table = FederationRequestNonce.__table__
+        with nonce_db.begin() as conn:
+            conn.execute(table.insert().values(nonce="old", expires_at=1))
+        headers = signed_headers(key)
+        assert wire.verify_request(headers, "POST", PATH, BODY, cert) == wire.VERIFIED
+        with nonce_db.connect() as conn:
+            rows = conn.execute(sa.select(table.c.nonce)).scalars().all()
+        assert rows == [headers[wire.NONCE_HEADER]]
+
+    def test_unrecordable_nonce_is_refused(self, coordinator, monkeypatch):
+        """No nonce table (database not migrated): refuse, never accept."""
+        bare = sa.create_engine(
+            "sqlite:///:memory:",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        monkeypatch.setattr(wire, "_default_nonce_bind", lambda: bare)
+        key, cert = coordinator
+        try:
+            assert (
+                wire.verify_request(signed_headers(key), "POST", PATH, BODY, cert)
+                is None
+            )
+        finally:
+            bare.dispose()
+
+    def test_a_connection_bound_session_records_on_its_engine(
+        self, coordinator, nonce_db
+    ):
+        key, cert = coordinator
+        with nonce_db.connect() as conn:
+            session = sessionmaker(bind=conn)()
+            headers = signed_headers(key)
+            assert (
+                wire.verify_request(headers, "POST", PATH, BODY, cert, db=session)
+                == wire.VERIFIED
+            )
+            session.close()
+        assert wire.verify_request(headers, "POST", PATH, BODY, cert) is None

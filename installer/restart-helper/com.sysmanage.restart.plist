@@ -7,7 +7,8 @@
      the request, then runs launchctl kickstart -k system/com.sysmanage.server.
      nginx-mtls-request: the server asks, once its CA exists, for nginx to
      request agent certificates; the helper writes that snippet, tests nginx
-     and reloads it. -->
+     and reloads it.  openbao-fingerprint-request: the helper writes the
+     SHA-256 of OpenBAO's init.json (never its content) beside it. -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -22,6 +23,7 @@
 	<array>
 		<string>/var/lib/sysmanage/restart-request</string>
 		<string>/var/lib/sysmanage/nginx-mtls-request</string>
+		<string>/var/lib/sysmanage/openbao-fingerprint-request</string>
 	</array>
 	<key>RunAtLoad</key>
 	<false/>

@@ -229,13 +229,16 @@ def run(
         target = engines[tenant_id]
         if _same_database(source, target):
             out(
+                # codeql[py/clear-text-logging-sensitive-data] a secret's id and display name for the operator's plan, never its value
                 f"  {sid} ({names[sid]}): tenant {tenant_id} uses the server-wide database; left"
             )
             continue
         status = move_one(source, target, sid, apply)
         failures += status == "conflict"
+        # codeql[py/clear-text-logging-sensitive-data] a secret's id and display name for the operator's plan, never its value
         out(f"  {sid} ({names[sid]}) -> tenant {tenant_id}: {status}")
     for sid in sorted(set(names) - set(moves)):
+        # codeql[py/clear-text-logging-sensitive-data] a secret's id and display name for the operator's plan, never its value
         out(f"  {sid} ({names[sid]}): left at server scope")
     if failures:
         out(

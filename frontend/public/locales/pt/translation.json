@@ -2816,7 +2816,14 @@
     "unseal": "Desselar",
     "unsealError": "Falha ao desselar o OpenBAO",
     "unsealed": "Desselado",
-    "unsealing": "Desselando..."
+    "unsealing": "Desselando...",
+    "escrow": {
+      "unknown": "O SysManage não consegue verificar neste servidor se o material de desselagem do OpenBAO está guardado: não tem aqui nenhuma impressão digital dele. Guarde uma cópia da chave de desselagem e do token root num local seguro, longe deste servidor.",
+      "changed": "O material de desselagem do OpenBAO (init.json: a chave de desselagem e o token root) mudou desde que {{who}} confirmou ter guardado uma cópia em {{when}}. As cópias de segurança do servidor não o incluem, por isso guarde a nova cópia num local seguro, longe deste servidor, e depois confirme.",
+      "unconfirmed": "Ninguém confirmou ter guardado uma cópia do material de desselagem do OpenBAO (init.json: a chave de desselagem e o token root). As cópias de segurança do servidor não o incluem, por isso, sem essa cópia, uma restauração após a perda deste servidor não consegue abrir o OpenBAO. Guarde-o num local seguro, longe deste servidor, e depois confirme.",
+      "confirm": "Guardei o material de desselagem atual",
+      "confirmFailed": "A confirmação não foi guardada. Tente novamente."
+    }
   },
   "openbaoBanner": {
     "affected": "Até que ele volte, o SysManage não consegue ler nem armazenar {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Todo host que pode ter backup tem uma política de backup",
       "pmBackupHealthy": "Nenhum backup de host falhou ou está atrasado",
       "pmBackupKeyEscrow": "As chaves de backup de cada host criptografado estão exportadas para emergências",
+      "pmOpenbaoUnsealEscrow": "O material de desselagem do OpenBAO está guardado e a cópia guardada está atualizada",
       "pmBackupVerified": "Os backups de cada host passaram em uma verificação com leitura completa nos últimos 30 dias"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Verifique o serviço de hora de cada host e ressincronize os relógios fora dos limites.",
       "export_backup_keys": "Exporte novamente as chaves de backup na página Backups, seladas com a sua chave de custódia, e substitua a exportação anterior.",
+      "save_openbao_unseal_material": "Guarde uma cópia do material de desselagem atual do OpenBAO (init.json) em um local seguro, longe deste servidor, e depois confirme-o no cartão do OpenBAO em Configurações.",
       "review_backups": "Configure uma política de backup para cada host que não tenha nenhuma e corrija os backups com falha ou atrasados, na página Backups.",
       "verify_backups": "Defina a frequência da verificação com leitura completa na política de backup de cada host e corrija qualquer verificação com falha."
     },

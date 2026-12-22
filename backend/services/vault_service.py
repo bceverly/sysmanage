@@ -509,6 +509,7 @@ class VaultService:
         del vault_token
 
         try:
+            # codeql[py/clear-text-logging-sensitive-data] an OpenBAO path (where a secret lives), never its value
             logger.info("Starting vault deletion for path: %s", vault_path)
             # For KV v2, we need to permanently delete (destroy) the secret
             # First, get the current version number
@@ -523,56 +524,63 @@ class VaultService:
             except Exception:
                 current_version = 1  # Fallback to version 1
 
-            # Soft delete first
-            delete_path = vault_path.replace(VAULT_DATA_PATH, "/delete/")
-            logger.info("Step 1: Soft delete at path: %s", delete_path)
-            try:
-                self._make_request("DELETE", delete_path)
-                logger.info("Soft delete successful")
-            except Exception as e:
-                # Continue with destroy even if soft delete fails
-                logger.warning(
-                    "Soft delete failed for path %s: %s", delete_path, str(e)
-                )
-
-            # Then permanently destroy it to completely remove from vault
-            destroy_path = vault_path.replace(VAULT_DATA_PATH, "/destroy/")
-            destroy_data = {"versions": [current_version]}
-            logger.info(
-                "Step 2: Destroy at path: %s with versions: %s",
-                destroy_path,
-                destroy_data,
-            )
-            try:
-                self._make_request("PUT", destroy_path, destroy_data)
-                logger.info("Destroy successful")
-            except Exception as e:
-                # If both operations failed because secret doesn't exist, that's ok
-                if "not found" in str(e).lower():
-                    logger.info("Secret not found during destroy - considering deleted")
-                    return True
-                logger.exception("Destroy failed: %s", str(e))
-                raise
-
-            # Finally, delete the metadata to completely remove all traces
+            # One DELETE on the metadata path removes every version and the
+            # key itself, and it is what the server's least-privilege policy
+            # grants (``<mount>/metadata/*`` delete; openbao_init_unseal.py
+            # app_policy).  The old order -- soft delete, destroy, then
+            # metadata -- needed ``<mount>/delete/*`` and ``<mount>/destroy/*``,
+            # which that policy does not hold: every delete failed with
+            # "Permission denied" and the value stayed in OpenBAO (found in
+            # the 28.5 lab proof, 2026-12-22).  The destroy route stays as the
+            # fallback for a token that may destroy but not delete metadata.
             metadata_path = vault_path.replace(VAULT_DATA_PATH, "/metadata/")
-            logger.info("Step 3: Metadata delete at path: %s", metadata_path)
+            # codeql[py/clear-text-logging-sensitive-data] an OpenBAO path, never the secret's value
+            logger.info("Deleting every version at path: %s", metadata_path)
             try:
                 self._make_request("DELETE", metadata_path)
                 logger.info("Metadata delete successful")
-            except Exception as e:
-                # If metadata delete fails, log but don't fail the whole operation
-                # since the data is already destroyed
-                logger.warning(
-                    "Metadata delete failed for path %s: %s", metadata_path, str(e)
+                return True
+            except Exception as e:  # pylint: disable=broad-exception-caught
+                logger.info(
+                    "Metadata delete failed for path %s (%s); destroying the "
+                    "version instead",
+                    # codeql[py/clear-text-logging-sensitive-data] an OpenBAO path and the request error, never the secret's value
+                    metadata_path,
+                    str(e),
                 )
-
+            self._destroy_version(vault_path, current_version)
             return True
 
         except VaultError:
             raise
         except Exception as e:
             raise VaultError(f"Failed to delete secret: {str(e)}") from e
+
+    def _destroy_version(self, vault_path: str, current_version: int) -> None:
+        """Soft delete, then destroy, ``current_version`` (the fallback of
+        delete_secret).  Raises VaultError when the destroy fails, unless
+        OpenBAO says the version is already gone."""
+        delete_path = vault_path.replace(VAULT_DATA_PATH, "/delete/")
+        try:
+            self._make_request("DELETE", delete_path)
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            # The destroy below removes the data either way.
+            logger.warning(
+                "Soft delete failed for path %s: %s",
+                # codeql[py/clear-text-logging-sensitive-data] an OpenBAO path and the request error, never the secret's value
+                delete_path,
+                str(e),
+            )
+        destroy_path = vault_path.replace(VAULT_DATA_PATH, "/destroy/")
+        try:
+            self._make_request("PUT", destroy_path, {"versions": [current_version]})
+            logger.info("Destroy successful")
+        except Exception as e:
+            if "not found" in str(e).lower():
+                logger.info("Secret not found during destroy - considering deleted")
+                return
+            logger.exception("Destroy failed: %s", str(e))
+            raise
 
     def test_connection(self) -> Dict[str, Any]:
         """Test the connection to vault and return status information."""

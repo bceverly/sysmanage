@@ -38,6 +38,10 @@ logger = logging.getLogger(__name__)
 
 SIGN = "sign"
 _FINGERPRINT_MAX = 64
+# restate 5.4: the storage host signs with an OpenPGP and a post-quantum key
+# at once, and its restate-proxy serves index.sig.pq (storage ability); a
+# host's restate checks both signatures (host ability).  Same word for both.
+DUAL = "dual_signatures"
 
 
 def target_of(
@@ -60,13 +64,107 @@ def signing_on(target: Optional[models.BackupTarget]) -> bool:
     )
 
 
-def storage_signs(policy: models.BackupPolicy) -> bool:
-    """The policy's storage host reported a restate that signs."""
+def pq_signing_on(target: Optional[models.BackupTarget]) -> bool:
+    """The target's signer has its post-quantum half too (28.18)."""
+    return bool(
+        signing_on(target)
+        and getattr(target, "sign_pq_public_key", None)
+        and getattr(target, "sign_pq_key_ref", None)
+    )
+
+
+def _listed(text: Optional[str], word: str) -> bool:
     try:
-        found = json.loads(policy.storage_abilities or "[]")
+        found = json.loads(text or "[]")
     except ValueError:
         return False
-    return isinstance(found, list) and SIGN in found
+    return isinstance(found, list) and word in found
+
+
+def storage_signs(policy: models.BackupPolicy) -> bool:
+    """The policy's storage host reported a restate that signs."""
+    return _listed(policy.storage_abilities, SIGN)
+
+
+def storage_dual(policy: models.BackupPolicy) -> bool:
+    """The storage host's restate AND restate-proxy are 5.4 or later: a
+    dual-signed snapshot is written there and served from there.  The hard
+    ordering of 28.18 -- an older proxy refuses index.sig.pq (a capture
+    through it then fails), an older ingest or prune mishandles it -- so no
+    snapshot is dual-signed before this."""
+    return _listed(policy.storage_abilities, DUAL)
+
+
+def dual_wanted(db: Session, policy: models.BackupPolicy) -> bool:
+    """Sign this policy's new snapshots with both keys."""
+    return (
+        wanted(db, policy)
+        and pq_signing_on(target_of(db, policy))
+        and storage_dual(policy)
+    )
+
+
+def host_trusted_keys(
+    policy: models.BackupPolicy, target: Optional[models.BackupTarget]
+) -> Dict[str, Any]:
+    """The signer's public keys for a backed-up host's configure: the OpenPGP
+    one always (sent whether or not backup_engine is loaded -- a lapsed
+    license must not turn signature checking off), the post-quantum one only
+    to a host whose restate checks index.sig.pq (``dual_signatures``): a
+    restate before 5.2 cannot read such a key, and a host that checks only
+    OpenPGP still verifies a dual-signed snapshot by its index.sig."""
+    out: Dict[str, Any] = {}
+    if getattr(target, "sign_public_key", None):
+        out["trusted_key"] = target.sign_public_key
+        if pq_signing_on(target) and _listed(policy.host_abilities, DUAL):
+            out["trusted_pq_key"] = target.sign_pq_public_key
+    return out
+
+
+def storage_trusted_keys(
+    policy: models.BackupPolicy, target: Optional[models.BackupTarget]
+) -> Dict[str, Any]:
+    """The same for the storage host's ``signatures`` listing."""
+    out: Dict[str, Any] = {}
+    if getattr(target, "sign_public_key", None):
+        out["trusted_key"] = target.sign_public_key
+        if pq_signing_on(target) and storage_dual(policy):
+            out["trusted_pq_key"] = target.sign_pq_public_key
+    return out
+
+
+def add_pq_signer(db: Session, target: Optional[models.BackupTarget]) -> bool:
+    """Security on by default (28.18): a target that signs, whose storage
+    host can now dual-sign, gets its post-quantum signing key -- no setting,
+    no button.  Pro+: needs the engine (it makes and escrows the key).  True
+    when one was made; failures are logged, never raised (the tick goes on)."""
+    if not signing_on(target) or pq_signing_on(target):
+        return False
+    engine = module_loader.get_module("backup_engine")
+    if engine is None or not hasattr(engine, "enable_pq_signing"):
+        return False
+    policies = (
+        db.query(models.BackupPolicy)
+        .filter(models.BackupPolicy.target_id == target.id)
+        .all()
+    )
+    if not any(storage_dual(policy) for policy in policies):
+        return False
+    try:
+        engine.enable_pq_signing(db, target, policies)
+    except Exception:  # pylint: disable=broad-except
+        logger.exception(
+            "Backup target %s: the post-quantum snapshot signing key could not "
+            "be made; snapshots stay signed with the OpenPGP key alone",
+            target.id,
+        )
+        return False
+    logger.info(
+        "Backup target %s: snapshots are now signed with a post-quantum key too (%s)",
+        target.id,
+        target.sign_pq_fingerprint,
+    )
+    return True
 
 
 def wanted(db: Session, policy: models.BackupPolicy) -> bool:
@@ -134,8 +232,8 @@ def record_signed(
     if row is None:
         return None
     row.signed = True
-    signer = result.get("signer")
-    if isinstance(signer, str) and signer:
+    signer = signer_of(result)
+    if signer:
         row.signer = signer[:_FINGERPRINT_MAX]
     logger.info(
         "Backup snapshot %s of policy %s signed by %s", name, policy.id, row.signer
@@ -189,8 +287,8 @@ def record_listing(
     for entry in entries:
         if not isinstance(entry, dict) or entry.get("trusted") is not True:
             continue
-        name, signer = entry.get("name"), entry.get("signer")
-        if not isinstance(name, str) or not isinstance(signer, str) or not signer:
+        name, signer = entry.get("name"), signer_of(entry)
+        if not isinstance(name, str) or not signer:
             continue
         row = (
             db.query(models.BackupSnapshot)
@@ -210,6 +308,19 @@ def record_listing(
                 policy.id,
                 row.signer,
             )
+
+
+def signer_of(result: Dict[str, Any]) -> Optional[str]:
+    """Who signed, as the Signing panel names the target's key: the OpenPGP
+    signer of a dual-signed snapshot (restate 5.4 reports the last key it
+    signed with, the post-quantum one, as ``signer``), else ``signer``."""
+    for each in result.get("signatures") or []:
+        if isinstance(each, dict) and each.get("kind") == "openpgp":
+            found = each.get("signer")
+            if isinstance(found, str) and found:
+                return found
+    signer = result.get("signer")
+    return signer if isinstance(signer, str) and signer else None
 
 
 def _snapshot_name(value: Any) -> Optional[str]:

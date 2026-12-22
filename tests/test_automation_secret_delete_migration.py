@@ -27,7 +27,8 @@ def _tables(db_path):
 def _indexes(db_path):
     conn = sqlite3.connect(db_path)
     try:
-        return {r[1] for r in conn.execute(f"PRAGMA index_list({TABLE})")}
+        rows = conn.execute("SELECT name FROM pragma_index_list(?)", (TABLE,))
+        return {r[0] for r in rows}
     finally:
         conn.close()
 

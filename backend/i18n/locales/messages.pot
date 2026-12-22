@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-20 22:53-0500\n"
+"POT-Creation-Date: 2026-12-22 11:00-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,11 +70,11 @@ msgstr ""
 msgid "Too many login attempts, please try again later"
 msgstr ""
 
-#: backend/security/login_security.py:66
+#: backend/security/login_security.py:68
 msgid "Too many failed attempts for this user"
 msgstr ""
 
-#: backend/security/login_security.py:68
+#: backend/security/login_security.py:70
 msgid "Login attempt allowed"
 msgstr ""
 
@@ -187,31 +187,32 @@ msgstr ""
 msgid "You do not have access to the selected account."
 msgstr ""
 
-#: backend/api/host_bulk_admin.py:69 backend/api/host_approval.py:406
+#: backend/api/host_bulk_admin.py:77 backend/api/host_approval.py:406
 #: backend/api/host_approval.py:535
 msgid "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgstr ""
 
-#: backend/api/host_bulk_admin.py:72 backend/api/host.py:240
+#: backend/api/host_bulk_admin.py:80 backend/api/host.py:240
 msgid "Permission denied: DELETE_HOST role required"
 msgstr ""
 
-#: backend/api/host_bulk_admin.py:94 backend/api/host_approval.py:426
+#: backend/api/host_bulk_admin.py:113 backend/api/host_approval.py:426
 #: backend/api/host_approval.py:482
 msgid "Host is not in pending status"
 msgstr ""
 
-#: backend/api/host_bulk_admin.py:130 backend/api/certificates.py:107
+#: backend/api/host_bulk_admin.py:151 backend/api/certificates.py:107
 #: backend/api/host_utils.py:48 backend/api/host_data_updates.py:130
 msgid "Host is not approved"
 msgstr ""
 
 #: backend/api/asset_tags.py:59 backend/api/malware.py:127
 #: backend/api/malware.py:482 backend/api/cloud_backup.py:101
-#: backend/api/time_sync_policy.py:54 backend/api/file_watches.py:110
-#: backend/api/time_sync_resync.py:55 backend/api/time_sync_resync.py:181
-#: backend/api/config_mgmt_drift.py:192 backend/api/advisor.py:93
-#: backend/api/query_packs.py:119 backend/api/config_mgmt_inventories.py:110
+#: backend/api/openbao.py:756 backend/api/time_sync_policy.py:54
+#: backend/api/file_watches.py:110 backend/api/time_sync_resync.py:55
+#: backend/api/time_sync_resync.py:181 backend/api/config_mgmt_drift.py:192
+#: backend/api/advisor.py:93 backend/api/query_packs.py:119
+#: backend/api/config_mgmt_inventories.py:110
 #: backend/api/config_mgmt_remediation.py:138 backend/api/backups_equip.py:177
 #: backend/api/hardware_health.py:230 backend/api/role_required.py:32
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
@@ -220,7 +221,7 @@ msgstr ""
 #: backend/api/malware_policies.py:67 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:146
-#: backend/api/config_mgmt_profiles.py:136 backend/api/backups_gone.py:289
+#: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:98
 #: backend/api/content_lifecycle_roles.py:34 backend/api/machines.py:149
 #: backend/api/package_cleanup.py:113
@@ -243,7 +244,8 @@ msgstr ""
 
 #: backend/api/fleet.py:87 backend/api/config_mgmt_runs.py:368
 #: backend/api/scripts/routes_executions.py:54
-#: backend/services/fleet_schedule_approval.py:298
+#: backend/services/fleet_schedule_approval.py:366
+#: backend/services/fleet_schedule_approval.py:372
 msgid "Permission denied: RUN_SCRIPT role required"
 msgstr ""
 
@@ -291,7 +293,7 @@ msgstr ""
 #: backend/api/upgrade_profiles.py:238 backend/api/upgrade_profiles.py:581
 #: backend/api/content_lifecycle_promotion.py:324
 #: backend/api/content_lifecycle_promotion.py:386
-#: backend/services/fleet_schedule_approval.py:304
+#: backend/services/fleet_schedule_approval.py:378
 msgid "Permission denied: APPLY_SOFTWARE_UPDATE role required"
 msgstr ""
 
@@ -345,7 +347,7 @@ msgstr ""
 #: backend/api/host_command_policy.py:57 backend/api/query_packs.py:347
 #: backend/api/query_packs.py:443 backend/api/config_mgmt_inventories.py:353
 #: backend/api/host_graylog.py:96 backend/api/host_graylog.py:129
-#: backend/api/config_mgmt_profiles.py:347 backend/api/diagnostics.py:96
+#: backend/api/config_mgmt_profiles.py:357 backend/api/diagnostics.py:96
 #: backend/api/diagnostics.py:231 backend/api/error_constants.py:48
 #: backend/api/antivirus_status.py:253 backend/api/maintenance_windows.py:374
 #: backend/api/maintenance_windows.py:431 backend/api/firewall_roles.py:471
@@ -382,7 +384,7 @@ msgstr ""
 #: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
 #: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
 #: backend/api/antivirus_status.py:258 backend/api/child_host_utils.py:110
-#: backend/api/packages.py:429 backend/api/backups_recovery.py:277
+#: backend/api/packages.py:430 backend/api/backups_recovery.py:277
 #: backend/api/lifecycle_actions.py:133
 #: backend/api/repository_mirroring_setup.py:214
 #: backend/api/repository_mirroring_setup.py:278
@@ -779,19 +781,19 @@ msgstr ""
 msgid "Failed to update hardware information"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:122
+#: backend/api/handlers/software_package_handlers.py:126
 msgid "software_inventory_updated"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:131
+#: backend/api/handlers/software_package_handlers.py:135
 msgid "Failed to update software inventory"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:322
+#: backend/api/handlers/software_package_handlers.py:326
 msgid "Failed to store updates"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:346
+#: backend/api/handlers/software_package_handlers.py:350
 #: backend/api/package_handlers.py:97
 #, python-format
 msgid ""
@@ -799,37 +801,37 @@ msgid ""
 "to report packages for %(os_name)s %(os_version)s"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:488
+#: backend/api/handlers/software_package_handlers.py:492
 msgid "Failed to process package collection result"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:582
+#: backend/api/handlers/software_package_handlers.py:586
 msgid "Failed to process third-party repository update"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:664
+#: backend/api/handlers/software_package_handlers.py:668
 msgid "Failed to process antivirus status update"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:765
+#: backend/api/handlers/software_package_handlers.py:769
 msgid "Failed to process firewall status update"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:851
+#: backend/api/handlers/software_package_handlers.py:855
 msgid "Failed to process Graylog status update"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:883
+#: backend/api/handlers/software_package_handlers.py:887
 msgid "Missing request_id in installation_complete"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:906
+#: backend/api/handlers/software_package_handlers.py:910
 #: backend/api/agent.py:973
 #, python-format
 msgid "Installation request not found: %s"
 msgstr ""
 
-#: backend/api/handlers/software_package_handlers.py:947
+#: backend/api/handlers/software_package_handlers.py:951
 msgid "Failed to record installation completion"
 msgstr ""
 
@@ -1420,7 +1422,7 @@ msgstr ""
 msgid "OpenBAO started successfully"
 msgstr ""
 
-#: backend/api/openbao.py:430 backend/api/openbao.py:755
+#: backend/api/openbao.py:430 backend/api/openbao.py:793
 msgid "Failed to start OpenBAO"
 msgstr ""
 
@@ -1428,7 +1430,7 @@ msgstr ""
 msgid "OpenBAO start timed out"
 msgstr ""
 
-#: backend/api/openbao.py:444 backend/api/openbao.py:763
+#: backend/api/openbao.py:444 backend/api/openbao.py:801
 msgid "An error occurred while starting OpenBAO"
 msgstr ""
 
@@ -1440,7 +1442,7 @@ msgstr ""
 msgid "OpenBAO stopped successfully"
 msgstr ""
 
-#: backend/api/openbao.py:518 backend/api/openbao.py:780
+#: backend/api/openbao.py:518 backend/api/openbao.py:818
 msgid "Failed to stop OpenBAO"
 msgstr ""
 
@@ -1448,7 +1450,7 @@ msgstr ""
 msgid "OpenBAO stop timed out"
 msgstr ""
 
-#: backend/api/openbao.py:534 backend/api/openbao.py:788
+#: backend/api/openbao.py:534 backend/api/openbao.py:826
 msgid "An error occurred while stopping OpenBAO"
 msgstr ""
 
@@ -1464,7 +1466,7 @@ msgstr ""
 msgid "OpenBAO sealed successfully"
 msgstr ""
 
-#: backend/api/openbao.py:609 backend/api/openbao.py:826
+#: backend/api/openbao.py:609 backend/api/openbao.py:864
 msgid "Failed to seal OpenBAO"
 msgstr ""
 
@@ -1488,7 +1490,7 @@ msgstr ""
 msgid "OpenBAO unsealed successfully"
 msgstr ""
 
-#: backend/api/openbao.py:714 backend/api/openbao.py:851
+#: backend/api/openbao.py:714 backend/api/openbao.py:889
 msgid "Failed to unseal OpenBAO"
 msgstr ""
 
@@ -1500,11 +1502,11 @@ msgstr ""
 msgid "Error unsealing OpenBAO"
 msgstr ""
 
-#: backend/api/openbao.py:834
+#: backend/api/openbao.py:872
 msgid "An error occurred while sealing OpenBAO"
 msgstr ""
 
-#: backend/api/openbao.py:859
+#: backend/api/openbao.py:897
 msgid "An error occurred while unsealing OpenBAO"
 msgstr ""
 
@@ -1613,15 +1615,15 @@ msgid ""
 "Collector' to generate one."
 msgstr ""
 
-#: backend/api/airgap_keys.py:110 backend/api/federation_identity.py:176
+#: backend/api/airgap_keys.py:110 backend/api/federation_identity.py:204
 msgid "Invalid public key"
 msgstr ""
 
-#: backend/api/airgap_keys.py:114 backend/api/federation_identity.py:180
+#: backend/api/airgap_keys.py:114 backend/api/federation_identity.py:208
 msgid "Could not write key to keyring"
 msgstr ""
 
-#: backend/api/airgap_keys.py:127 backend/api/federation_identity.py:193
+#: backend/api/airgap_keys.py:127 backend/api/federation_identity.py:221
 msgid "Trusted key not found"
 msgstr ""
 
@@ -2040,25 +2042,25 @@ msgstr ""
 msgid "Mirror sync dispatched"
 msgstr ""
 
-#: backend/api/repository_mirroring.py:431
+#: backend/api/repository_mirroring.py:406
 msgid "Mirror tick requires automation_engine for cron evaluation."
 msgstr ""
 
-#: backend/api/repository_mirroring.py:665
+#: backend/api/repository_mirroring.py:643
 #, python-format
 msgid ""
 "Mirror %s has not completed a successful sync yet -- wait for sync to "
 "succeed before assigning it as a default."
 msgstr ""
 
-#: backend/api/repository_mirroring.py:674
+#: backend/api/repository_mirroring.py:652
 #, python-format
 msgid ""
 "Mirror %(mirror_name)s is for %(package_manager)s, can't assign to a "
 "%(platform)s default"
 msgstr ""
 
-#: backend/api/repository_mirroring.py:757
+#: backend/api/repository_mirroring.py:735
 msgid "Unknown (platform, version, os_family) tuple"
 msgstr ""
 
@@ -2291,23 +2293,23 @@ msgstr ""
 
 #: backend/api/file_watches.py:428 backend/api/query_packs.py:358
 #: backend/api/config_mgmt_inventories.py:358
-#: backend/api/config_mgmt_profiles.py:352
+#: backend/api/config_mgmt_profiles.py:362
 msgid "Invalid tag ID format"
 msgstr ""
 
 #: backend/api/file_watches.py:433 backend/api/query_packs.py:352
 #: backend/api/config_mgmt_inventories.py:363
-#: backend/api/config_mgmt_profiles.py:357
+#: backend/api/config_mgmt_profiles.py:367
 msgid "Invalid site ID format"
 msgstr ""
 
 #: backend/api/file_watches.py:458 backend/api/query_packs.py:284
-#: backend/api/config_mgmt_profiles.py:384
+#: backend/api/config_mgmt_profiles.py:399
 msgid "Invalid assignment ID format"
 msgstr ""
 
 #: backend/api/file_watches.py:463 backend/api/query_packs.py:289
-#: backend/api/config_mgmt_profiles.py:389
+#: backend/api/config_mgmt_profiles.py:404
 msgid "Assignment not found"
 msgstr ""
 
@@ -2361,20 +2363,26 @@ msgstr ""
 msgid "Could not load or generate the federation TLS certificate."
 msgstr ""
 
-#: backend/api/federation_identity.py:150
+#: backend/api/federation_identity.py:138
+msgid ""
+"This server cannot name the TLS certificate it serves: it is not served over "
+"HTTPS, or its federation key is unreadable."
+msgstr ""
+
+#: backend/api/federation_identity.py:178
 msgid "Could not load or generate the federation identity key."
 msgstr ""
 
 #: backend/api/config_mgmt_drift.py:212
 #: backend/api/config_mgmt_remediation.py:182
-#: backend/api/config_mgmt_jobs.py:223 backend/api/config_mgmt_profiles.py:159
+#: backend/api/config_mgmt_jobs.py:223 backend/api/config_mgmt_profiles.py:166
 #: backend/api/config_mgmt_runs.py:235
 msgid "Invalid profile ID format"
 msgstr ""
 
 #: backend/api/config_mgmt_drift.py:217
 #: backend/api/config_mgmt_remediation.py:187
-#: backend/api/config_mgmt_jobs.py:228 backend/api/config_mgmt_profiles.py:164
+#: backend/api/config_mgmt_jobs.py:228 backend/api/config_mgmt_profiles.py:171
 #: backend/api/config_mgmt_runs.py:244
 msgid "Profile not found"
 msgstr ""
@@ -3620,7 +3628,7 @@ msgstr ""
 msgid "A tag policy has that name"
 msgstr ""
 
-#: backend/api/backups_tag_policies.py:318
+#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:94
 msgid "This host has no backup policy"
 msgstr ""
 
@@ -3937,6 +3945,51 @@ msgstr ""
 
 #: backend/api/hardware_health.py:487
 msgid "The setting could not be saved"
+msgstr ""
+
+#: backend/api/backups_rekey.py:37 backend/services/backup_key_release.py:147
+msgid "This host's backups are not encrypted"
+msgstr ""
+
+#: backend/api/backups_rekey.py:42
+msgid ""
+"Moving backups onto a post-quantum key needs the Professional+ backup engine"
+msgstr ""
+
+#: backend/api/backups_rekey.py:49
+msgid ""
+"This host's current backup key is not a post-quantum one yet; rotate the key "
+"once every machine that writes its backups runs restate 5.1 or later"
+msgstr ""
+
+#: backend/api/backups_rekey.py:57
+msgid ""
+"This host's restate cannot move its backups onto the post-quantum key; "
+"upgrade it to 5.5.0.1 or later"
+msgstr ""
+
+#: backend/api/backups_rekey.py:63
+msgid "Moving backups onto the post-quantum key needs restate-proxy"
+msgstr ""
+
+#: backend/api/backups_rekey.py:68
+msgid ""
+"The storage host's restate or restate-proxy is too old to move backups onto "
+"the post-quantum key; upgrade both to 5.5.0.1 or later"
+msgstr ""
+
+#: backend/api/backups_rekey.py:72
+msgid "A step of this move is already under way"
+msgstr ""
+
+#: backend/api/backups_rekey.py:76
+msgid ""
+"The undo journal can be removed only after the backups read back with the "
+"post-quantum key alone"
+msgstr ""
+
+#: backend/api/backups_rekey.py:80
+msgid "This backup target has no storage host"
 msgstr ""
 
 #: backend/api/scim.py:59
@@ -4353,15 +4406,15 @@ msgstr ""
 msgid "Cancelled by an operator"
 msgstr ""
 
-#: backend/api/message_handlers.py:215
+#: backend/api/message_handlers.py:216
 msgid "Failed to process diagnostic result"
 msgstr ""
 
-#: backend/api/message_handlers.py:316
+#: backend/api/message_handlers.py:317
 msgid "Missing message_id in command acknowledgment"
 msgstr ""
 
-#: backend/api/message_handlers.py:341
+#: backend/api/message_handlers.py:342
 msgid "This session cannot acknowledge another host's message"
 msgstr ""
 
@@ -5119,17 +5172,17 @@ msgstr ""
 msgid "Firewall role name cannot be empty"
 msgstr ""
 
-#: backend/api/config_mgmt_profiles.py:199
-#: backend/api/config_mgmt_profiles.py:251
+#: backend/api/config_mgmt_profiles.py:206
+#: backend/api/config_mgmt_profiles.py:258
 #, python-format
 msgid "A profile named '%s' already exists"
 msgstr ""
 
-#: backend/api/config_mgmt_profiles.py:276
+#: backend/api/config_mgmt_profiles.py:286
 msgid "Profile deleted"
 msgstr ""
 
-#: backend/api/config_mgmt_profiles.py:392
+#: backend/api/config_mgmt_profiles.py:407
 msgid "Assignment removed"
 msgstr ""
 
@@ -5771,46 +5824,46 @@ msgstr ""
 msgid "ensure ISO output dir exists"
 msgstr ""
 
-#: backend/api/packages.py:117
+#: backend/api/packages.py:118
 msgid "Failed to retrieve package managers"
 msgstr ""
 
-#: backend/api/packages.py:249
+#: backend/api/packages.py:250
 msgid "Failed to retrieve OS versions"
 msgstr ""
 
-#: backend/api/packages.py:302
+#: backend/api/packages.py:303
 #, python-format
 msgid "Failed to retrieve packages for manager %(manager_name)s"
 msgstr ""
 
-#: backend/api/packages.py:324
+#: backend/api/packages.py:325
 #, python-format
 msgid "No active hosts found for %(os_name)s %(os_version)s"
 msgstr ""
 
-#: backend/api/packages.py:356
+#: backend/api/packages.py:357
 #, python-format
 msgid "Package collection requested from %(count)d host(s)"
 msgstr ""
 
-#: backend/api/packages.py:370
+#: backend/api/packages.py:371
 msgid "Failed to request package refresh"
 msgstr ""
 
-#: backend/api/packages.py:481
+#: backend/api/packages.py:482
 msgid "Failed to retrieve installation history"
 msgstr ""
 
-#: backend/api/packages.py:514
+#: backend/api/packages.py:515
 msgid "Installation record not found"
 msgstr ""
 
-#: backend/api/packages.py:528
+#: backend/api/packages.py:529
 msgid "Installation record deleted successfully"
 msgstr ""
 
-#: backend/api/packages.py:541
+#: backend/api/packages.py:542
 msgid "Failed to delete installation record"
 msgstr ""
 
@@ -6276,11 +6329,11 @@ msgstr ""
 msgid "Snap store proxy is required to repoint a host's snaps"
 msgstr ""
 
-#: backend/api/content_lifecycle_promotion.py:725
+#: backend/api/content_lifecycle_promotion.py:726
 msgid "Container image registry proxy is required to repoint images"
 msgstr ""
 
-#: backend/api/content_lifecycle_promotion.py:733
+#: backend/api/content_lifecycle_promotion.py:734
 msgid "This content view has no captured images"
 msgstr ""
 
@@ -6952,7 +7005,7 @@ msgid ""
 msgstr ""
 
 #: backend/services/fleet_four_eyes.py:207
-#: backend/services/fleet_rate_hold.py:438
+#: backend/services/fleet_rate_hold.py:453
 #, python-brace-format
 msgid ""
 "This action is aimed at {count} hosts and waits for a second person to "
@@ -7021,25 +7074,25 @@ msgid ""
 "The policy could not be applied on this site. The server log has the details."
 msgstr ""
 
-#: backend/services/volume_owner_credentials.py:82
+#: backend/services/volume_owner_credentials.py:83
 msgid ""
 "Enter the account name of a volume owner on this Mac (letters, digits, dots, "
 "hyphens and underscores)"
 msgstr ""
 
-#: backend/services/volume_owner_credentials.py:91
+#: backend/services/volume_owner_credentials.py:92
 msgid "Enter the volume owner's password"
 msgstr ""
 
-#: backend/services/volume_owner_credentials.py:96
+#: backend/services/volume_owner_credentials.py:97
 msgid "The password cannot be longer than 1024 characters or hold a line break"
 msgstr ""
 
-#: backend/services/volume_owner_credentials.py:177
+#: backend/services/volume_owner_credentials.py:178
 msgid "OpenBAO could not store the password; check that it is running"
 msgstr ""
 
-#: backend/services/volume_owner_credentials.py:184
+#: backend/services/volume_owner_credentials.py:185
 #: backend/services/cloud_backup_secrets.py:118
 msgid "OpenBAO did not say where it stored the password"
 msgstr ""
@@ -7196,20 +7249,20 @@ msgstr ""
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr ""
 
-#: backend/services/email_service.py:186
+#: backend/services/email_service.py:203
 msgid "Test Email"
 msgstr ""
 
-#: backend/services/email_service.py:187
+#: backend/services/email_service.py:204
 msgid "This is a test email from SysManage."
 msgstr ""
 
-#: backend/services/email_service.py:189
+#: backend/services/email_service.py:206
 msgid ""
 "If you received this email, your SMTP configuration is working correctly."
 msgstr ""
 
-#: backend/services/email_service.py:192 backend/services/account_emails.py:91
+#: backend/services/email_service.py:209 backend/services/account_emails.py:91
 #: backend/services/account_emails.py:110
 msgid "SysManage System"
 msgstr ""
@@ -7380,19 +7433,19 @@ msgstr ""
 msgid "This run's password was already released"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:264
+#: backend/services/cloud_backup_secrets.py:265
 msgid "This sign-in is not waiting for a code"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:268
+#: backend/services/cloud_backup_secrets.py:269
 msgid "This sign-in waited too long; press Connect again"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:281
+#: backend/services/cloud_backup_secrets.py:282
 msgid "This cloud backup run does not take a code"
 msgstr ""
 
-#: backend/services/cloud_backup_secrets.py:286
+#: backend/services/cloud_backup_secrets.py:287
 msgid "No two-factor code was entered in time"
 msgstr ""
 
@@ -7400,28 +7453,28 @@ msgstr ""
 msgid "This off-site copy has no key yet"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:432
+#: backend/services/fleet_rate_hold.py:447
 msgid ""
 "This action is aimed at every host at a site that has not yet reported how "
 "many hosts it has, and waits for a second person to approve it"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:442
+#: backend/services/fleet_rate_hold.py:457
 #, python-brace-format
 msgid ""
 "You have sent commands to {count} hosts one at a time within a few minutes; "
 "this one waits for a second person to approve it"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:500
+#: backend/services/fleet_rate_hold.py:515
 msgid "This request can only be approved from a signed-in session"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:508
+#: backend/services/fleet_rate_hold.py:523
 msgid "You may not perform this request yourself"
 msgstr ""
 
-#: backend/services/fleet_rate_hold.py:524
+#: backend/services/fleet_rate_hold.py:539
 msgid "Permission denied: approving this request takes the roles it uses"
 msgstr ""
 
@@ -7517,46 +7570,48 @@ msgstr ""
 msgid "Off-site copies need a newer backup operations engine"
 msgstr ""
 
-#: backend/services/backup_key_release.py:98
-#: backend/services/backup_key_release.py:174
+#: backend/services/backup_key_release.py:104
+#: backend/services/backup_key_release.py:237
 msgid "No such backup run for this host"
 msgstr ""
 
-#: backend/services/backup_key_release.py:104
+#: backend/services/backup_key_release.py:110
 msgid "This backup run does not need a key"
 msgstr ""
 
-#: backend/services/backup_key_release.py:106
+#: backend/services/backup_key_release.py:112
 msgid "This backup run has already ended"
 msgstr ""
 
-#: backend/services/backup_key_release.py:108
+#: backend/services/backup_key_release.py:114
 msgid "This backup run's key was already released"
 msgstr ""
 
-#: backend/services/backup_key_release.py:115
+#: backend/services/backup_key_release.py:121
 msgid "This backup run is too old to release its key"
 msgstr ""
 
-#: backend/services/backup_key_release.py:133
-msgid "This host's backups are not encrypted"
-msgstr ""
-
-#: backend/services/backup_key_release.py:153
+#: backend/services/backup_key_release.py:167
 msgid "The backup key could not be read; see the server log for details"
 msgstr ""
 
-#: backend/services/backup_key_release.py:172
-msgid "Snapshot signing is not turned on"
+#: backend/services/backup_key_release.py:192
+msgid "This host's backups have no post-quantum key"
 msgstr ""
 
-#: backend/services/backup_key_release.py:181
+#: backend/services/backup_key_release.py:210
+#: backend/services/backup_key_release.py:244
 msgid "Signed backups need the Professional+ backup engine"
 msgstr ""
 
-#: backend/services/backup_key_release.py:198
+#: backend/services/backup_key_release.py:224
+#: backend/services/backup_key_release.py:267
 msgid ""
 "The snapshot signing key could not be read; see the server log for details"
+msgstr ""
+
+#: backend/services/backup_key_release.py:235
+msgid "Snapshot signing is not turned on"
 msgstr ""
 
 #: backend/services/ubuntu_pro_key_hold.py:57
@@ -7718,14 +7773,14 @@ msgid ""
 "export\" to make a new export. Keep it offline, and destroy the old one."
 msgstr ""
 
-#: backend/services/fleet_schedule_approval.py:183
+#: backend/services/fleet_schedule_approval.py:229
 #, python-brace-format
 msgid ""
 "This schedule runs on {count} hosts, so its runs wait until a second person "
 "approves it"
 msgstr ""
 
-#: backend/services/fleet_schedule_approval.py:271
+#: backend/services/fleet_schedule_approval.py:339
 msgid ""
 "The schedule changed after this approval was asked for; the changed schedule "
 "waits for its own approval"
@@ -7936,21 +7991,21 @@ msgstr ""
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr ""
 
-#: backend/services/volume_owner_dispatch.py:116
+#: backend/services/volume_owner_dispatch.py:115
 #, python-format
 msgid ""
 "Sent the volume owner password of host %(host)s, encrypted to the host, in "
 "%(command)s"
 msgstr ""
 
-#: backend/services/volume_owner_dispatch.py:120
+#: backend/services/volume_owner_dispatch.py:119
 #, python-format
 msgid ""
 "Did not send the volume owner password of host %(host)s in %(command)s "
 "(%(reason)s)"
 msgstr ""
 
-#: backend/services/federation_wire_auth.py:282
+#: backend/services/federation_wire_auth.py:300
 msgid ""
 "This federation request carries only the old signature, which this server no "
 "longer accepts. Upgrade the sending SysManage server, or set "
@@ -8104,7 +8159,7 @@ msgstr ""
 msgid "Invalid secret format"
 msgstr ""
 
-#: backend/services/vault_service.py:589
+#: backend/services/vault_service.py:597
 msgid "Could not reach the secrets store. The server log has the details."
 msgstr ""
 
@@ -8264,4 +8319,8 @@ msgstr ""
 #: backend/utils/bounded_http.py:36
 #, python-brace-format
 msgid "The response from {host} is larger than {limit} bytes; not read."
+msgstr ""
+
+#: backend/api/openbao_escrow.py
+msgid "SysManage cannot read the fingerprint of OpenBAO's unseal material on this server, so there is nothing to confirm."
 msgstr ""

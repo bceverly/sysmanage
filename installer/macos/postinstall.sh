@@ -11,8 +11,7 @@ exec >> "$LOGFILE" 2>&1
 echo "=== SysManage Server Installation ==="
 echo "Date: $(date)"
 echo "Architecture: $(uname -m)"
-echo "Python: $(which python3)"
-echo "Python version: $(python3 --version)"
+echo "System python3: $(command -v python3 || echo none)"
 
 cd /usr/local/lib/sysmanage
 
@@ -25,24 +24,47 @@ echo "Creating virtual environment..."
 ACTUAL_ARCH=$(sysctl -n machdep.cpu.brand_string | grep -q "Apple" && echo "arm64" || uname -m)
 echo "Detected architecture: $ACTUAL_ARCH"
 
+# The server's Python (ROADMAP 28.18): 3.11+ AND linked to OpenSSL 3.5+ or
+# LibreSSL 4.3+, so its outbound connections (license, engine downloads,
+# federation) negotiate post-quantum key exchange.  Apple's and python.org's
+# Pythons do not qualify, so the helper installs a pinned, sha256-verified
+# Python under /usr/local/lib/sysmanage/python and prints the one to use.
+# Without it (offline), a system python3 3.11+ still runs the server, with
+# classical outbound connections, rather than leaving no server at all.
+REQS="$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
+RUN=""
 if [ "$ACTUAL_ARCH" = "arm64" ]; then
 	echo "Apple Silicon detected - forcing ARM64 architecture"
 	export ARCHFLAGS="-arch arm64"
 	export _PYTHON_HOST_PLATFORM="macosx-11.0-arm64"
-	arch -arm64 python3 -m venv .venv.new
-	echo "Installing Python dependencies for ARM64..."
-	arch -arm64 ./.venv.new/bin/pip install --upgrade pip setuptools wheel
-	arch -arm64 ./.venv.new/bin/pip install -r "$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
-else
-	echo "Intel architecture detected"
-	python3 -m venv .venv.new
-	./.venv.new/bin/pip install --upgrade pip setuptools wheel
-	./.venv.new/bin/pip install -r "$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
+	RUN="arch -arm64"
 fi
+if ! SERVER_PY="$($RUN /bin/sh ./installer/python/install-python-macos.sh)"; then
+	SERVER_PY="$(command -v python3 || true)"
+	if [ -n "$SERVER_PY" ] && "$SERVER_PY" -c "import sys; sys.exit(sys.version_info < (3, 11))"; then
+		echo "WARNING: no post-quantum capable Python could be installed; using $SERVER_PY." >&2
+		echo "  SysManage's outbound connections stay classical until it is reinstalled." >&2
+	else
+		echo "ERROR: SysManage needs Python 3.11 or newer; see the messages above." >&2
+		exit 1
+	fi
+fi
+echo "Server Python: $SERVER_PY"
+"$SERVER_PY" -I -c "import ssl; print('Server TLS library:', ssl.OPENSSL_VERSION)" || true
+$RUN "$SERVER_PY" -m venv .venv.new
+$RUN ./.venv.new/bin/pip install --upgrade pip setuptools wheel
+$RUN ./.venv.new/bin/pip install -r "$REQS"
 
 if [ -x .venv.new/bin/python ] && ./.venv.new/bin/python -c "import fastapi, sqlalchemy" 2>/dev/null; then
 	rm -rf .venv
 	mv .venv.new .venv
+	# A venv records its own path in every console script's #! line and in
+	# activate: built as .venv.new and moved, pip, alembic and uvicorn under
+	# .venv/bin still named .venv.new and did not run (air-gap lab, 2026-12-22).
+	for f in .venv/bin/*; do
+		[ -f "$f" ] && [ ! -L "$f" ] && grep -qI "$PWD/.venv.new" "$f" 2>/dev/null || continue
+		sed "s|$PWD/\.venv\.new|$PWD/.venv|g" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
+	done
 else
 	rm -rf .venv.new
 	echo "ERROR: the Python dependencies could not be installed; the previous environment (if any) is kept." >&2

@@ -49,9 +49,11 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	chmod 750 /etc/sysmanage
 
 	# The server needs Python 3.11+ (its dependencies' security fixes ship
-	# only for 3.11+).  The helper prints the system python3 when it is new
-	# enough, and otherwise installs the pinned, sha256-verified Python that
-	# SysManage brings (Ubuntu 22.04 ships 3.10) under /opt/sysmanage/python.
+	# only for 3.11+) linked to OpenSSL 3.5+, so its outbound connections
+	# negotiate post-quantum key exchange (ROADMAP 28.18).  The helper prints
+	# the system python3 when it is both, and otherwise installs the pinned,
+	# sha256-verified Python that SysManage brings under /opt/sysmanage/python
+	# (Ubuntu 22.04 and 24.04, Debian 12: their Pythons link OpenSSL 3.0).
 	echo "Setting up Python virtual environment..."
 	if ! SYSMANAGE_PYTHON="$(/bin/sh /usr/share/sysmanage/python/install-python-linux.sh)"; then
 		echo "ERROR: SysManage needs Python 3.11 or newer; see the messages above." >&2
@@ -110,6 +112,19 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 		[ -z "$PINNED" ] || rm -rf "$PINNED"
 		rm -rf .venv
 		mv .venv.new .venv
+		# A venv records its own path in every console script's #! line and in
+		# activate: built as .venv.new and moved, pip, alembic and uvicorn under
+		# .venv/bin still named .venv.new and did not run (air-gap lab, 2026-12-22).
+		for f in .venv/bin/*; do
+			[ -f "$f" ] && [ ! -L "$f" ] && grep -qI "$PWD/.venv.new" "$f" 2>/dev/null || continue
+			sed "s|$PWD/\.venv\.new|$PWD/.venv|g" "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
+		done
+		# A pinned Python no longer used (the system's Python became capable,
+		# e.g. after a release upgrade) goes with the environment it served.
+		case "$SYSMANAGE_PYTHON" in
+			/opt/sysmanage/python/*) ;;
+			*) rm -rf /opt/sysmanage/python ;;
+		esac
 	else
 		rm -rf .venv.new
 		[ -z "$PINNED" ] || rm -rf "$PINNED"

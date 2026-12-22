@@ -116,6 +116,7 @@ export const remedyText = (t: TFunction, remedy: string | null): string => {
         review_backups: t('posture.remedy.review_backups', 'Configure a backup policy for each host that has none, and fix the backups that failed or are overdue, on the Backups page.'),
         verify_backups: t('posture.remedy.verify_backups', "Set a full-read verification cadence on each host's backup policy, and fix any failed pass."),
         export_backup_keys: t('posture.remedy.export_backup_keys', 'Export the backup keys again from the Backups page, sealed to your escrow key, and replace the older export.'),
+        save_openbao_unseal_material: t('posture.remedy.save_openbao_unseal_material', "Save a copy of OpenBAO's current unseal material (init.json) somewhere safe, away from this server, then confirm it on the OpenBAO card in Settings."),
         set_password_policy: t('posture.remedy.set_password_policy', 'The password policy is set in sysmanage.yaml; SysManage cannot change it for you.'),
     };
     return (remedy && texts[remedy]) || '';
@@ -138,6 +139,7 @@ export const GUIDED_ROUTES: Record<string, string> = {
     malware: '/malware',
     time_sync: '/time-sync',
     backups: '/backups',
+    openbao_settings: '/settings#integrations',
 };
 
 export const ruleTitle = (t: TFunction, key: string, fallback?: string | null): string => {
@@ -171,6 +173,7 @@ export const ruleTitle = (t: TFunction, key: string, fallback?: string | null): 
         'PM-BACKUP-HEALTHY': t('advisor.curated.pmBackupHealthy', "No host's backups have failed or fallen behind"),
         'PM-BACKUP-VERIFIED': t('advisor.curated.pmBackupVerified', "Every host's backups passed a full-read verification in the last 30 days"),
         'PM-BACKUP-KEY-ESCROW': t('advisor.curated.pmBackupKeyEscrow', "Every encrypted host's backup keys are exported for break-glass"),
+        'PM-OPENBAO-UNSEAL-ESCROW': t('advisor.curated.pmOpenbaoUnsealEscrow', "OpenBAO's unseal material is saved, and the saved copy is current"),
         // Baseline pack (21.2)
         'SM-SEC-001': t('advisor.curated.smSec001', 'Critical vulnerability with a fix available'),
         'SM-SEC-002': t('advisor.curated.smSec002', 'High-severity vulnerability with a fix available'),

@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from backend.persistence import models
 from backend.services import maintenance_window_service as mw
+from backend.websocket import queue_secrets
 from backend.websocket.queue_enums import QueueDirection, QueueStatus
 
 # Any parameter whose NAME looks like this is never returned, at any depth.
@@ -184,4 +185,5 @@ def cancel(db: Session, row_id, username: str) -> Optional[models.MessageQueue]:
     row.completed_at = now
     row.last_error_at = now
     row.scheduled_at = None
+    queue_secrets.scrub(row)  # canceled: it will never be sent
     return row

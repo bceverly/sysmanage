@@ -18,6 +18,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    false,
 )
 from sqlalchemy.orm import relationship
 
@@ -169,6 +170,13 @@ class MessageQueue(Base):
     )  # For request-response correlation
     reply_to = Column(String(36), nullable=True)  # Response queue name
     expired_at = Column(DateTime, nullable=True, index=True)  # Message expiration
+    # The body holds a secret in clear (an Ubuntu Pro token, a script
+    # rendered with secret parameters, a password): it is replaced with a
+    # marker once the message reaches a final status, and the flag cleared
+    # (backend/websocket/queue_secrets.py, 2026-12-22).
+    carries_secrets = Column(
+        Boolean, nullable=False, default=False, server_default=false(), index=True
+    )
 
     def __repr__(self):
         return f"<MessageQueue(id={self.id}, message_id='{self.message_id}', direction='{self.direction}', type='{self.message_type}', status='{self.status}', host_id={self.host_id}, priority={self.priority})>"

@@ -342,13 +342,17 @@ def host_configuration(
         # The agent installs it root-owned and adds ``encrypt_to`` to the
         # capture; it never receives the secret key here.
         out["encrypt_key"] = policy.encrypt_public_key
-    if getattr(target, "sign_public_key", None):
-        # The snapshot signer's PUBLIC key (Pro+ 24.6): restores check each
-        # snapshot's signature against it.  Sent like encrypt_key, whether or
-        # not backup_engine is loaded now -- a lapsed license must not turn
-        # signature checking off.
-        out["trusted_key"] = target.sign_public_key
+    # The snapshot signer's PUBLIC keys (Pro+ 24.6, 28.18): restores check
+    # each snapshot's signatures against them (backup_signing).
+    out.update(_signing().host_trusted_keys(policy, target))
     return out
+
+
+def _signing():
+    # pylint: disable-next=import-outside-toplevel
+    from backend.services import backup_signing  # noqa: PLC0415
+
+    return backup_signing
 
 
 DEFAULT_SERVICE_ACCOUNT = "restate"
@@ -414,8 +418,7 @@ def storage_configuration(
         # Started after a lost catalog is rebuilt (du): which snapshots the
         # signer signed, checked here rather than taken from the host.
         out["jobs"][SIGNATURES] = {}
-        if getattr(target, "sign_public_key", None):
-            out["trusted_key"] = target.sign_public_key
+        out.update(_signing().storage_trusted_keys(policy, target))
     if encrypted(policy) and proxy.uses_proxy(target):
         # restate-proxy (25.5): through a proxy the host cannot make its
         # repository, so the storage host's prepare does -- encrypted to this
@@ -442,6 +445,8 @@ STORAGE_ABILITIES = (
     # Its restate-proxy takes post_quantum_tls (restate 5.3.0.0, 28.18).
     "proxy_post_quantum",
     "post_quantum_keys",  # its restate AND proxy seal to ML-KEM keys (5.1+)
+    "dual_signatures",  # restate + proxy 5.4: both signatures (28.18)
+    "rekey_undo",  # restate + proxy 5.5: a rekey's journal dropped (28.18)
     # Backups of hosts that are gone (28.24): its restate lists every
     # repository under a path (``repos``) and removes a whole one
     # (``destroy``); backup_gone_runs asks only then.
@@ -451,7 +456,8 @@ STORAGE_ABILITIES = (
 
 
 # Abilities whose arrival changes what the storage host's configure holds.
-_CONFIGURE_ABILITIES = {SIGNATURES, "replica_copy", "proxy_post_quantum"}
+_CONFIGURE_ABILITIES = {SIGNATURES, "replica_copy", "proxy_post_quantum",
+                        "dual_signatures"}  # fmt: skip
 
 
 def store_storage_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:

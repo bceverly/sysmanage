@@ -60,6 +60,7 @@ class ServerMessageQueueManager:
         correlation_id: str = None,
         reply_to: str = None,
         db: Session = None,
+        carries_secrets: bool = False,
     ) -> str:
         """
         Add a message to the server queue.
@@ -76,6 +77,8 @@ class ServerMessageQueueManager:
             correlation_id: Optional correlation ID for request/response tracking
             reply_to: Optional message ID this is replying to
             db: Optional database session (will create if not provided)
+            carries_secrets: The body holds a secret in clear (see
+                ``queue_secrets``)
 
         Returns:
             str: Message ID of queued message
@@ -92,6 +95,7 @@ class ServerMessageQueueManager:
             correlation_id=correlation_id,
             reply_to=reply_to,
             db=db,
+            carries_secrets=carries_secrets,
         )
 
     def dequeue_messages_for_host(  # pylint: disable=too-many-positional-arguments

@@ -48,6 +48,31 @@ function Stop-WithRefusal {
     exit 1
 }
 
+# OpenBAO unseal material escrow (28.5, 2026-12-22): every run writes the
+# SHA-256 of OpenBAO's init.json -- the hash only, never the content -- for
+# the server's warning that the operator's saved copy may be stale.  The
+# server's request for a fresh one is only removed, never read.
+$OpenBaoKeyFile = "C:\ProgramData\SysManage\openbao\init.json"
+$Fingerprint = "C:\ProgramData\SysManage\openbao-unseal.sha256"
+$FingerprintRequest = "C:\ProgramData\SysManage\openbao-fingerprint-request"
+try {
+    if (Test-Path -LiteralPath $FingerprintRequest) {
+        Remove-Item -LiteralPath $FingerprintRequest -Force -ErrorAction Stop
+    }
+    $keyItem = Get-Item -LiteralPath $OpenBaoKeyFile -Force -ErrorAction SilentlyContinue
+    if ($null -eq $keyItem -or $keyItem.PSIsContainer -or
+        ($keyItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+        Remove-Item -LiteralPath $Fingerprint -Force -ErrorAction SilentlyContinue
+    } else {
+        $digest = (Get-FileHash -LiteralPath $OpenBaoKeyFile -Algorithm SHA256).Hash.ToLowerInvariant()
+        $temp = "$Fingerprint.$([guid]::NewGuid().ToString('N'))"
+        Set-Content -LiteralPath $temp -Value $digest -Encoding ascii -ErrorAction Stop
+        Move-Item -LiteralPath $temp -Destination $Fingerprint -Force -ErrorAction Stop
+    }
+} catch {
+    Write-HelperLog "could not write the OpenBAO fingerprint: $_"
+}
+
 # Nothing asked for: the common case, every minute.
 if (-not (Test-Path -LiteralPath $Request)) {
     exit 0

@@ -460,7 +460,12 @@ def keep_pq_defaults_off(db_url: str) -> None:
     (post_quantum.apply_new_install_defaults).  Those write flag files under
     the shared data directory, where they would also switch on the
     requirement for any other SysManage server on this machine, and a
-    simulated fleet without --pq-channel would land in the upgrade lane."""
+    simulated fleet without --pq-channel would land in the upgrade lane.
+
+    The same goes for agent mutual TLS (agent_mtls_defaults): a new
+    installation enforces client certificates, and none of the simulated
+    agents carries one -- nor does the impersonation scenario's pre-22.0
+    control, which then failed whenever the defaults landed before it ran."""
     from sqlalchemy import (
         create_engine,
         inspect,
@@ -474,7 +479,8 @@ def keep_pq_defaults_off(db_url: str) -> None:
                 return
             conn.execute(text(
                 "UPDATE server_configuration SET settings = (COALESCE(settings::jsonb, "
-                "'{}'::jsonb) || '{\"post_quantum_defaults\": \"existing\"}'::jsonb)::json"
+                "'{}'::jsonb) || '{\"post_quantum_defaults\": \"existing\", "
+                "\"agent_mtls_defaults\": \"existing\"}'::jsonb)::json"
             ))  # fmt: skip
     finally:
         engine.dispose()

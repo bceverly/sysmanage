@@ -47,6 +47,7 @@ def _trust_file(path, ed, pq):
         json.dumps({"ed25519": [_b64_public(ed)], "mldsa87": [_b64_public(pq)]}),
         encoding="utf-8",
     )
+    # codeql[py/overly-permissive-file] a test fixture in a pytest temp dir
     os.chmod(path, 0o644)
     return path
 
@@ -134,6 +135,7 @@ def test_missing_or_malformed_trust_file_trusts_nothing(
     bad = tmp_path / "bad.json"
     for text in ("not json", '{"ed25519": ["***"]}', "[1, 2]"):
         bad.write_text(text, encoding="utf-8")
+        # codeql[py/overly-permissive-file] a test fixture in a pytest temp dir
         os.chmod(bad, 0o644)
         _configure(monkeypatch, bad, owner=os.stat(bad).st_uid)
         dev_trust._CACHE.clear()  # pylint: disable=protected-access

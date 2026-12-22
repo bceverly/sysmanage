@@ -27,7 +27,7 @@ from fastapi.testclient import TestClient
 from backend import i18n
 from backend.api import antivirus_status, config_management, config_mgmt_runs
 from backend.api import cve_refresh_settings, host_graylog, queue
-from backend.auth.auth_bearer import get_current_user
+from backend.auth.auth_bearer import require_authenticated_user
 from backend.i18n import language_scope
 from backend.services import dynamic_secrets, invitation_service
 from backend.services import server_config_service
@@ -89,7 +89,10 @@ def test_failed_messages_list_is_german_through_the_thread_pool(caplog):
     reach it (to_thread, not run_in_executor)."""
     app = FastAPI()
     app.include_router(queue.router, prefix="/api/queue")
-    app.dependency_overrides[get_current_user] = lambda: "admin@example.com"
+    # The list resolves the user (its role decides whether bodies are shown).
+    admin = MagicMock()
+    admin.has_role.return_value = True
+    app.dependency_overrides[require_authenticated_user] = lambda: admin
     app.add_middleware(RequestLanguageMiddleware)
     caplog.set_level(logging.ERROR)
     with patch.object(queue, "sessionmaker", _failing_sessionmaker()), patch.object(

@@ -43,7 +43,8 @@ def clean_whitespace():
 
     for root, dirs, files in os.walk("."):
         # Remove skip directories from dirs list to avoid walking them
-        dirs[:] = [d for d in dirs if d not in skip_dirs]
+        # Every tool venv too (.venv-safety, .venv-semgrep, .venv-*).
+        dirs[:] = [d for d in dirs if d not in skip_dirs and not d.startswith(".venv")]
 
         for file in files:
             if not file.endswith(".py"):

@@ -9,8 +9,9 @@
 #
 #   package-alpine.sh TREE.tar.gz VERSION OUTDIR
 #
-# Signed with a key made for this build, as the server's apk is: install
-# with `apk add --allow-untrusted`.
+# Signed with a key made for this build, as the server's apk is; the
+# release job re-signs both with the project's key (sysmanage-release,
+# scripts/sign-release-packages.sh), which hosts trust in /etc/apk/keys.
 
 set -eu
 

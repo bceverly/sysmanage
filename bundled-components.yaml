@@ -389,22 +389,52 @@ components:
 
   # ==================================================================== server
   - id: server-python-linux
-    name: Python (python-build-standalone) for the server .deb
+    name: Python (python-build-standalone, OpenSSL 3.5) for the server on Linux
     product: server
     kind: runtime
     platforms:
-      - {os: ubuntu, releases: [jammy], processors: all}
+      - {os: ubuntu, releases: [jammy, noble], processors: all}
+      - {os: debian, releases: ["12"], processors: all}
+      - {os: sles, releases: ["15.7"], processors: [x86_64, aarch64]}
+      - {os: openeuler, releases: ["24.03"], processors: [x86_64, aarch64]}
     reason: >-
       The server needs Python 3.11+ (its dependencies' security fixes ship
-      only for 3.11+); Ubuntu 22.04 ships 3.10 and its python3.11 is an
-      unpatched release candidate.  installer/python/install-python-linux.sh
-      installs the pinned build at install time where the system's is older.
+      only for 3.11+), and its outbound connections (license, engine
+      downloads, federation) negotiate post-quantum key exchange only when
+      that Python links OpenSSL 3.5+.  installer/python/install-python-linux.sh
+      keeps the system Python where it is both and otherwise installs the
+      pinned build: at install time for the .deb (deb postinst) and the
+      CentOS-family RPM (%post), at build time for the openSUSE RPM (OBS
+      carries the archives in its vendor tarball).  Ubuntu 22.04 ships 3.10;
+      Ubuntu 24.04, Debian 12, SLE 15 and openEuler 24.03 link OpenSSL 3.0-3.2.
     pins:
-      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_PYTHON}
-      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_TAG}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_PYTHON, same: server-pbs-python}
+      - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_TAG, same: server-pbs-tag}
       - {repo: server, file: installer/python/install-python-linux.sh, var: PBS_OPENSSL}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-linux")
-    needed_by: [ubuntu 22.04 jammy]
+    needed_by: [ubuntu 22.04 jammy, ubuntu 24.04 noble, debian 12, sles 15.7, openeuler 24.03]
+    unknowns:
+      - "Whether a Red Hat-family release's python3.12 links OpenSSL 3.5 (RHEL 9 minors differ): the %post asks it at install time; its DEFAULT crypto policy still offers no ML-KEM group."
+
+  - id: server-python-macos
+    name: Python (python-build-standalone, OpenSSL 3.5) for the server on macOS
+    product: server
+    kind: runtime
+    platforms:
+      - {os: macos, releases: all, processors: [x86_64, aarch64]}
+    reason: >-
+      A stock Mac's python3 is Apple's Python 3.9 with LibreSSL, python.org's
+      links OpenSSL 3.0; the .pkg's postinstall
+      (installer/python/install-python-macos.sh) uses python3 on PATH only
+      when it is 3.11+ with OpenSSL 3.5+ or LibreSSL 4.3+, and otherwise
+      installs the pinned build, downloaded at install time unless
+      SYSMANAGE_PYTHON_BUNDLE points at it.
+    pins:
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_PYTHON, same: server-pbs-python}
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_TAG, same: server-pbs-tag}
+      - {repo: server, file: installer/python/install-python-macos.sh, var: PBS_OPENSSL}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_python_refresh.py, group "server-linux")
+    needed_by: [macos 15, macos 26, macos 27]
 
   - id: server-python-windows
     name: Python (python-build-standalone, OpenSSL 3.5) in the server MSI
@@ -848,9 +878,14 @@ airgap:
   install_downloads:
     - id: server-python-linux
       product: server
-      what: Pinned Python when the system's is older than 3.11 (Ubuntu 22.04)
-      fetched_by: [installer/python/install-python-linux.sh, installer/ubuntu/debian/postinst]
+      what: Pinned Python when the system's is older than 3.11 or links OpenSSL older than 3.5
+      fetched_by: [installer/python/install-python-linux.sh, installer/ubuntu/debian/postinst, installer/centos/sysmanage.spec]
       iso: server-python
+    - id: server-python-macos
+      product: server
+      what: Pinned Python when the Mac's own does not qualify
+      fetched_by: [installer/python/install-python-macos.sh, installer/macos/postinstall.sh]
+      gap: The ISO carries no macOS Python archive for the server.
     - id: server-pip-linux
       product: server
       what: The server's Python dependencies (pip, from PyPI unless offline variables are set)

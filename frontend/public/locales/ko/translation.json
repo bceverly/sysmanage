@@ -2816,7 +2816,14 @@
     "unseal": "봉인 해제",
     "unsealError": "OpenBAO 봉인 해제에 실패했습니다",
     "unsealed": "봉인 해제됨",
-    "unsealing": "봉인 해제 중..."
+    "unsealing": "봉인 해제 중...",
+    "escrow": {
+      "unknown": "SysManage는 이 서버에서 OpenBAO의 봉인 해제 자료가 저장되었는지 확인할 수 없습니다. 여기에는 그 지문이 없습니다. 봉인 해제 키와 루트 토큰의 사본을 이 서버와 떨어진 안전한 곳에 보관하십시오.",
+      "changed": "OpenBAO의 봉인 해제 자료(init.json: 봉인 해제 키와 루트 토큰)가 {{who}} 님이 {{when}}에 사본 저장을 확인한 이후 변경되었습니다. 서버 백업에는 포함되지 않으므로 새 사본을 이 서버와 떨어진 안전한 곳에 저장한 후 확인하십시오.",
+      "unconfirmed": "OpenBAO의 봉인 해제 자료(init.json: 봉인 해제 키와 루트 토큰)의 사본을 저장했다고 확인한 사람이 없습니다. 서버 백업에는 포함되지 않으므로 그 사본이 없으면 이 서버를 잃은 후 복원할 때 OpenBAO를 열 수 없습니다. 이 서버와 떨어진 안전한 곳에 저장한 후 확인하십시오.",
+      "confirm": "현재 봉인 해제 자료를 저장했습니다",
+      "confirmFailed": "확인이 저장되지 않았습니다. 다시 시도하십시오."
+    }
   },
   "openbaoBanner": {
     "affected": "복구될 때까지 SysManage는 다음을 읽거나 저장할 수 없습니다: {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "백업할 수 있는 모든 호스트에 백업 정책이 있음",
       "pmBackupHealthy": "실패했거나 지연된 호스트 백업이 없음",
       "pmBackupKeyEscrow": "암호화된 모든 호스트의 백업 키가 비상용으로 내보내져 있음",
+      "pmOpenbaoUnsealEscrow": "OpenBAO의 봉인 해제 자료가 저장되어 있고 저장된 사본이 최신임",
       "pmBackupVerified": "모든 호스트의 백업이 지난 30일 이내에 전체 읽기 검증을 통과함"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "각 호스트의 시간 서비스를 확인하고 허용 범위를 벗어난 시계를 다시 동기화합니다.",
       "export_backup_keys": "백업 페이지에서 백업 키를 다시 내보내 에스크로 키로 봉인하고, 이전 내보내기를 대체하세요.",
+      "save_openbao_unseal_material": "OpenBAO의 현재 봉인 해제 자료(init.json) 사본을 이 서버와 떨어진 안전한 곳에 저장한 후 설정의 OpenBAO 카드에서 확인하십시오.",
       "review_backups": "백업 페이지에서 정책이 없는 각 호스트에 백업 정책을 구성하고, 실패했거나 지연된 백업을 해결하세요.",
       "verify_backups": "각 호스트의 백업 정책에서 전체 읽기 검증 주기를 설정하고, 실패한 검증을 해결하세요."
     },

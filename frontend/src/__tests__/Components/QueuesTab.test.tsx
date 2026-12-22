@@ -128,6 +128,9 @@ test("viewing a message fetches its detail and shows the payload", async () => {
 
   render(<QueuesTab />);
   await screen.findByText("command");
+  await waitFor(() =>
+    expect(screen.getAllByTitle("View Details")[0]).not.toBeDisabled(),
+  );
 
   fireEvent.click(screen.getAllByTitle("View Details")[0]);
 
@@ -137,4 +140,16 @@ test("viewing a message fetches its detail and shows the payload", async () => {
   expect(await screen.findByText("Message Details")).toBeInTheDocument();
   // The dialog renders the raw payload, which is the whole point of opening it.
   expect(screen.getByText(/collect_packages/)).toBeInTheDocument();
+});
+
+test("without the queue role, a message body cannot be opened", async () => {
+  vi.mocked(hasPermission).mockResolvedValue(false);
+
+  render(<QueuesTab />);
+  await screen.findByText("command");
+
+  // The server refuses bodies to anyone without the role (403); the view
+  // button says so up front instead of failing silently.
+  expect(screen.getAllByTitle("View Details")[0]).toBeDisabled();
+  expect(axiosInstance.get).not.toHaveBeenCalledWith("/api/v1/queue/failed/m1");
 });

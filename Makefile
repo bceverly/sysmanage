@@ -1807,7 +1807,9 @@ else
 endif
 	@echo ""
 	@echo "Running the dependency gate (requirements met + pip-audit of this environment)..."
-	@$(PYTHON) scripts/check_python_deps.py
+	@$(PYTHON) scripts/check_python_deps.py --strict
+	@echo "Running OSV-Scanner over the shipped lockfiles (gating; exceptions in osv-scanner.toml)..."
+	@$(MAKE) --no-print-directory lint-osv-shipped
 	@echo ""
 	@echo "Note: Check Safety web UI at https://platform.safetycli.com/codebases/sysmanage/findings?branch=main"
 	@echo "      for specific version upgrade recommendations when vulnerabilities are found."
@@ -2978,6 +2980,8 @@ installer-rpm-centos:
 	mkdir -p "$$TAR_DIR/installer/openbao"; \
 	cp installer/openbao/openbao.hcl "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/install-openbao-linux.sh "$$TAR_DIR/installer/openbao/"; \
+	mkdir -p "$$TAR_DIR/installer/python"; \
+	cp installer/python/install-python-linux.sh "$$TAR_DIR/installer/python/"; \
 	cp installer/openbao/sysmanage-openbao-init.service "$$TAR_DIR/installer/openbao/"; \
 	mkdir -p "$$TAR_DIR/installer/restart-helper"; \
 	cp installer/restart-helper/* "$$TAR_DIR/installer/restart-helper/"; \
@@ -3138,6 +3142,8 @@ installer-rpm-opensuse:
 	mkdir -p "$$TAR_DIR/installer/openbao"; \
 	cp installer/openbao/openbao.hcl "$$TAR_DIR/installer/openbao/"; \
 	cp installer/openbao/install-openbao-linux.sh "$$TAR_DIR/installer/openbao/"; \
+	mkdir -p "$$TAR_DIR/installer/python"; \
+	cp installer/python/install-python-linux.sh "$$TAR_DIR/installer/python/"; \
 	cp installer/openbao/sysmanage-openbao-init.service "$$TAR_DIR/installer/openbao/"; \
 	mkdir -p "$$TAR_DIR/installer/restart-helper"; \
 	cp installer/restart-helper/* "$$TAR_DIR/installer/restart-helper/"; \
@@ -3424,7 +3430,11 @@ installer-macos: build
 	rsync -a alembic/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/alembic/"; \
 	cp alembic.ini "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
+	cp requirements-prod.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	rsync -a --exclude='__pycache__' --exclude='*.pyc' scripts/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/scripts/"; \
+	: "The helper that picks (or installs) the server's Python (ROADMAP 28.18)."; \
+	mkdir -p "$$PAYLOAD_DIR/usr/local/lib/sysmanage/installer/python"; \
+	install -m 755 installer/python/install-python-macos.sh "$$PAYLOAD_DIR/usr/local/lib/sysmanage/installer/python/"; \
 	echo "✓ Backend files copied"; \
 	echo ""; \
 	echo "Copying frontend files..."; \
@@ -4457,6 +4467,8 @@ deploy-obs:
 		cp "$$WORKSPACE/installer/airgap-bundle/install.sh" "/tmp/$$TAR_NAME/installer/airgap-bundle/" || true; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/openbao"; \
 	cp "$$WORKSPACE/installer/openbao/openbao.hcl" "$$WORKSPACE/installer/openbao/install-openbao-linux.sh" "$$WORKSPACE/installer/openbao/sysmanage-openbao-init.service" "/tmp/$$TAR_NAME/installer/openbao/"; \
+	mkdir -p "/tmp/$$TAR_NAME/installer/python"; \
+	cp "$$WORKSPACE/installer/python/install-python-linux.sh" "/tmp/$$TAR_NAME/installer/python/"; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/restart-helper"; \
 	cp "$$WORKSPACE"/installer/restart-helper/* "/tmp/$$TAR_NAME/installer/restart-helper/"; \
 	cd /tmp; \
@@ -4481,6 +4493,16 @@ deploy-obs:
 	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
 		--python-version 311 \
 		--no-binary :all: 2>/dev/null || true; \
+	: "The pinned Python (3.12) and its archives, for targets whose own"; \
+	: "Python links an OpenSSL older than 3.5 (ROADMAP 28.18)."; \
+	for ARCH in x86_64 aarch64; do \
+		pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
+			--python-version 312 \
+			--platform manylinux2014_$$ARCH \
+			--platform manylinux_2_17_$$ARCH \
+			--only-binary=:all:; \
+		sh "$$WORKSPACE/installer/python/install-python-linux.sh" --fetch-archive /tmp/vendor/python --arch $$ARCH; \
+	done; \
 	cd /tmp; \
 	tar czf "sysmanage-vendor-$$VERSION.tar.gz" vendor/; \
 	echo "Created vendor tarball: sysmanage-vendor-$$VERSION.tar.gz"; \
@@ -4595,6 +4617,8 @@ deploy-copr:
 		cp "$$WORKSPACE/installer/airgap-bundle/install.sh" "/tmp/$$TAR_NAME/installer/airgap-bundle/" 2>/dev/null || true; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/openbao"; \
 	cp "$$WORKSPACE/installer/openbao/openbao.hcl" "$$WORKSPACE/installer/openbao/install-openbao-linux.sh" "$$WORKSPACE/installer/openbao/sysmanage-openbao-init.service" "/tmp/$$TAR_NAME/installer/openbao/"; \
+	mkdir -p "/tmp/$$TAR_NAME/installer/python"; \
+	cp "$$WORKSPACE/installer/python/install-python-linux.sh" "/tmp/$$TAR_NAME/installer/python/"; \
 	mkdir -p "/tmp/$$TAR_NAME/installer/restart-helper"; \
 	cp "$$WORKSPACE"/installer/restart-helper/* "/tmp/$$TAR_NAME/installer/restart-helper/"; \
 	cp "$$WORKSPACE/README.md" "/tmp/$$TAR_NAME/" || touch "/tmp/$$TAR_NAME/README.md"; \
@@ -5225,6 +5249,8 @@ SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
 	--exclude backend/tests,backend/security/pqnative/vendor
 SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --ignore-missing-imports
 SUPPLY_GATING :=
+# What this repository ships, locked: lint-osv-shipped (gating) scans these.
+SUPPLY_OSV_LOCKFILES := requirements-lock.txt frontend/package-lock.json
 include supply-chain.mk
 
 # Hash-pinned runtime dependencies (ROADMAP 28.28, 2026-12-20).

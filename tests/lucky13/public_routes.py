@@ -53,6 +53,10 @@ PUBLIC_ROUTES = {
         "GET",
         "/api/v1/federation/tls-cert",
     ): "public certificate for federation peers to pin",
+    (
+        "GET",
+        "/api/v1/federation/transport-pin",
+    ): "public TLS key hashes, signed with the federation key the peer pinned",
     ("GET", "/api/auth/oidc/{provider_id}/start"): _SIGN_IN + " (OIDC redirect)",
     ("GET", "/api/auth/oidc/{provider_id}/callback"): _SIGN_IN
     + " (OIDC code + state verified in the handler)",

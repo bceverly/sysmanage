@@ -66,11 +66,13 @@ def _public_key_path(private_key_path: str) -> str:
 def _atomic_write(path: str, data: bytes, mode: int) -> None:
     """Write with explicit mode, no world-readable race window before chmod."""
     tmp = path + ".tmp"
+    # codeql[py/overly-permissive-file] callers pass 0600 for the private key and 0644 only for the public key
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
         os.replace(tmp, path)
+        # codeql[py/overly-permissive-file] callers pass 0600 for the private key and 0644 only for the public key
         os.chmod(path, mode)
     finally:
         if os.path.exists(tmp):

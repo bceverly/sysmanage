@@ -3118,6 +3118,9 @@ jobs:
       actions: read        # reads this run's job results for "Not in this release"
     name: Create Release and Publish to R2
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     # 360, GitHub's most for a hosted runner: the agent's R2 publish ran
     # past an hour (2026-11-12) and then past two (2026-11-13) on slow R2
     # days, and this job's publish works the same way.  Each sync says how
@@ -3368,6 +3371,24 @@ jobs:
       # do not control, which inline -o flags cannot reach.
       - uses: ./.github/actions/harden-apt
 
+      # The project's own signatures on the Alpine and OpenBSD packages and a
+      # signed FreeBSD pkg repository (28.6; scripts/sign-release-packages.sh
+      # says what each host checks).  Before anything copies release-files/,
+      # so every published copy and the GitHub release carry them; the
+      # public keys and the FreeBSD repository go to signed-repo/, copied
+      # over repo/server in the publish step.
+      - name: Sign the Alpine, OpenBSD and FreeBSD packages
+        env:
+          ALPINE_SIGNING_KEY: ${{ secrets.ALPINE_SIGNING_KEY }}
+          OPENBSD_SIGNIFY_KEY: ${{ secrets.OPENBSD_SIGNIFY_KEY }}
+          FREEBSD_PKG_SIGNING_KEY: ${{ secrets.FREEBSD_PKG_SIGNING_KEY }}
+          RELEASE_SIGN_REQUIRED: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq -o Acquire::Retries=3
+          sudo apt-get install -y -qq signify-openbsd python3-cryptography zstd >/dev/null
+          scripts/sign-release-packages.sh release-files signed-repo
+
       - name: Publish packages to Cloudflare R2
         # Publishes server packages straight to the R2 bucket (served at
         # https://repo.sysmanage.org), replacing the old "commit the 1.2 GB
@@ -3520,6 +3541,13 @@ jobs:
           cp $RF/sysmanage-*-windows-*.msi.sha256 "repo/server/windows/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-alpine*.apk "repo/server/alpine/$VERSION/" 2>/dev/null || true
           cp $RF/sysmanage-*-alpine*.apk.sha256 "repo/server/alpine/$VERSION/" 2>/dev/null || true
+          # The public keys (alpine/sysmanage-release.rsa.pub,
+          # openbsd/sysmanage-pkg.pub, freebsd/sysmanage-freebsd.pub) and the
+          # signed FreeBSD repositories (freebsd/repo/<ABI>/), from the
+          # signing step.
+          if [ -d "${{ github.workspace }}/signed-repo" ]; then
+            cp -R "${{ github.workspace }}/signed-repo/." repo/server/
+          fi
 
           # Sign the server RPMs.  Same gap the agent had: rpmsign existed only
           # in local `make` targets, so everything CI published was unsigned --
@@ -3626,7 +3654,9 @@ jobs:
             --cache-control "public, max-age=31536000, immutable"
 
           s3sync repo/server/ "s3://${R2_BUCKET}/server/" --only-show-errors \
-            --exclude "*/dists/*" --exclude "*/repodata/*"
+            --exclude "*/dists/*" --exclude "*/repodata/*" \
+            --exclude "*/freebsd/repo/*/meta*" --exclude "*/freebsd/repo/*/packagesite.pkg" \
+            --exclude "*/freebsd/repo/*/data.pkg"
           # Index files are UPLOADED, never synced (agent 3.13.0.7, 2026-11-11).  A
           # re-run of a release rebuilds the .debs at the same version: same size,
           # new bytes, so new Packages and a newly signed InRelease of the SAME size
@@ -3639,7 +3669,10 @@ jobs:
           # Release files last (apt reads Release first, so what it names must
           # already be live), each one copied whatever its size or date; then
           # every one is read back from the bucket and compared byte for byte.
-          META_FILES="$(find repo/server \( -path '*/dists/*' -o -path '*/repodata/*' \) -type f | sort)"
+          # The FreeBSD catalogs (freebsd/repo/<ABI>/meta.conf, packagesite.pkg,
+          # data.pkg) are index files too: their packages (All/) went above.
+          META_FILES="$(find repo/server \( -path '*/dists/*' -o -path '*/repodata/*' \
+            -o \( -path '*/freebsd/repo/*' ! -path '*/All/*' \) \) -type f | sort)"
           RELEASE_RE='/dists/[^/]*/(Release|Release\.gpg|InRelease)$'
           for f in $(echo "$META_FILES" | grep -Ev "$RELEASE_RE") \
                    $(echo "$META_FILES" | grep -E "$RELEASE_RE" | sort -r); do
@@ -3789,12 +3822,23 @@ jobs:
           FILES=$(printf '"%s",' \
             "$BASE/server/sysmanage-archive-keyring.gpg" \
             "$BASE/server/rpm/RPM-GPG-KEY-sysmanage" \
+            "$BASE/server/alpine/sysmanage-release.rsa.pub" \
+            "$BASE/server/openbsd/sysmanage-pkg.pub" \
+            "$BASE/server/freebsd/sysmanage-freebsd.pub" \
             "$BASE/server/deb/dists/stable/InRelease" \
             "$BASE/server/deb/dists/stable/Release" \
             "$BASE/server/deb/dists/stable/Release.gpg" \
             "$BASE/server/deb/dists/stable/main/binary-amd64/Packages" \
             "$BASE/server/deb/dists/stable/main/binary-amd64/Packages.gz" \
             | sed 's/,$//')
+          # The signed FreeBSD catalogs, one set per ABI this release built.
+          for d in "${{ github.workspace }}"/signed-repo/freebsd/repo/*/; do
+            [ -d "$d" ] || continue
+            ABI=$(basename "$d")
+            for f in meta meta.conf packagesite.pkg data.pkg; do
+              FILES="$FILES,\"$BASE/server/freebsd/repo/$ABI/$f\""
+            done
+          done
           # Distinguish "the credential is wrong" from "the purge failed".
           # Cloudflare answers BOTH with error 10000 "Authentication error",
           # which is unactionable on its own -- it covers an expired token, a
@@ -3817,16 +3861,22 @@ jobs:
             exit 1
           fi
 
-          RESP=$(curl -sS -X POST \
-            "https://api.cloudflare.com/client/v4/zones/${ZONE}/purge_cache" \
-            -H "Authorization: Bearer ${TOKEN}" \
-            -H "Content-Type: application/json" \
-            --data "{\"files\":[${FILES}]}")
-          echo "$RESP"
-          echo "$RESP" | grep -q '"success":true' || {
-            echo "::error::Cloudflare purge failed (the token itself is valid - see the response above). 7003 "Could not route" means CLOUDFLARE_ZONE_ID names no zone this token can see (the Account ID instead of the Zone ID, or another account's zone); 10000 means the token is not allowed to purge sysmanage.org. The edge may serve a stale 404 over freshly published files."
-            exit 1
-          }
+          # At most 30 URLs per request (Cloudflare's purge-by-URL limit on
+          # most plans); the FreeBSD catalogs took the list past 30.
+          printf '%s\n' "$FILES" | tr ',' '\n' | split -l 30 - "$RUNNER_TEMP/purge-"
+          for CHUNK in "$RUNNER_TEMP"/purge-*; do
+            BATCH=$(paste -sd, "$CHUNK")
+            RESP=$(curl -sS -X POST \
+              "https://api.cloudflare.com/client/v4/zones/${ZONE}/purge_cache" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              -H "Content-Type: application/json" \
+              --data "{\"files\":[${BATCH}]}")
+            echo "$RESP"
+            echo "$RESP" | grep -q '"success":true' || {
+              echo "::error::Cloudflare purge failed (the token itself is valid - see the response above). 7003 "Could not route" means CLOUDFLARE_ZONE_ID names no zone this token can see (the Account ID instead of the Zone ID, or another account's zone); 10000 means the token is not allowed to purge sysmanage.org. The edge may serve a stale 404 over freshly published files."
+              exit 1
+            }
+          done
 
       - name: Trigger R2 retention prune (keep latest 5)
         env:
@@ -3929,13 +3979,15 @@ jobs:
           ### FreeBSD
           One package per release (14, 15): FreeBSD 14's carries its own Python
           (OpenSSL 3.5, for post-quantum key exchange); FreeBSD 15's uses the
-          system Python, whose base OpenSSL 3.5 already does.  \`pkg install\`
-          (not \`pkg add\`) fetches what it depends on.
+          system Python, whose base OpenSSL 3.5 already does.  The signed pkg
+          repository is checked against the project's key; \`pkg install\` fetches
+          what the server depends on from FreeBSD's own repository.
           \`\`\`bash
-          # Download and install
-          MAJOR=\$(freebsd-version -u | cut -d. -f1)
-          fetch https://github.com/$REPO/releases/download/$REF_NAME/sysmanage-${VERSION}-freebsd\$MAJOR.pkg
-          sudo pkg install -y ./sysmanage-${VERSION}-freebsd\$MAJOR.pkg
+          # Trust the project's key and add its repository (once)
+          sudo mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/ssl
+          sudo fetch -o /usr/local/etc/ssl/sysmanage-freebsd.pub https://repo.sysmanage.org/server/freebsd/sysmanage-freebsd.pub
+          printf 'sysmanage: { url: "https://repo.sysmanage.org/server/freebsd/repo/\${ABI}", signature_type: "pubkey", pubkey: "/usr/local/etc/ssl/sysmanage-freebsd.pub", enabled: yes }\n' | sudo tee /usr/local/etc/pkg/repos/sysmanage.conf
+          sudo pkg update && sudo pkg install -y sysmanage
 
           # The package automatically installs nginx and PostgreSQL as dependencies
           # Initialize PostgreSQL (if not already done)
@@ -4098,8 +4150,9 @@ jobs:
           # on aarch64 add -aarch64, e.g. sysmanage-${VERSION}-alpine325-aarch64.apk)
           wget https://github.com/$REPO/releases/download/$REF_NAME/sysmanage-${VERSION}-alpine325.apk
 
-          # Allow installation of unsigned packages (required for GitHub releases)
-          apk add --allow-untrusted ./sysmanage-${VERSION}-alpine325.apk
+          # The package is signed: trust the project's key once.
+          wget -O /etc/apk/keys/sysmanage-release.rsa.pub https://repo.sysmanage.org/server/alpine/sysmanage-release.rsa.pub
+          apk add ./sysmanage-${VERSION}-alpine325.apk
 
           # The package installs to /usr/libexec/sysmanage with pip packages in a subdirectory
           # Dependencies: python3, nginx, postgresql are automatically installed
@@ -4623,6 +4676,9 @@ jobs:
   deploy-launchpad:
     name: Deploy to Launchpad PPA (${{ matrix.release_name }})
     runs-on: ubuntu-22.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 30
     needs: [build-ubuntu, build-riscv64-wheels, pq-native-arch]
     # Runs even when a riscv64 wheel build failed: that only costs riscv64.
@@ -4943,6 +4999,9 @@ jobs:
   deploy-obs:
     name: Deploy to OBS
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 100  # includes waiting for the OBS build
     needs: [release]
     # !cancelled(): the implicit success() also looks at every job above
@@ -5132,6 +5191,9 @@ jobs:
           mkdir -p /tmp/"$TAR_NAME"/installer/openbao
           cp "$WORKSPACE"/installer/openbao/openbao.hcl /tmp/"$TAR_NAME"/installer/openbao/
           cp "$WORKSPACE"/installer/openbao/install-openbao-linux.sh /tmp/"$TAR_NAME"/installer/openbao/
+          # The helper that picks the server's Python (spec %post / %install).
+          mkdir -p /tmp/"$TAR_NAME"/installer/python
+          cp "$WORKSPACE"/installer/python/install-python-linux.sh /tmp/"$TAR_NAME"/installer/python/
           cp "$WORKSPACE"/installer/openbao/sysmanage-openbao-init.service /tmp/"$TAR_NAME"/installer/openbao/
           # The restart helper + its systemd watcher ("Restart SysManage now").
           mkdir -p /tmp/"$TAR_NAME"/installer/restart-helper
@@ -5169,8 +5231,12 @@ jobs:
           # went without.  3.11 is SLE 15 SP7's and Tumbleweed's python311
           # and openEuler 24.03's python3, 3.13 Leap 16 / SLES 16's python313
           # (installer/opensuse/sysmanage.spec).
-          echo "Pass 1: Downloading Python 3.11 and 3.13 wheels for manylinux..."
-          for PYV in 311 313; do
+          # 3.12 is the pinned Python's (installer/python/install-python-linux.sh):
+          # a target whose own Python links an OpenSSL older than 3.5 (SLE 15's
+          # python311, openEuler's python3) builds the server on it, so the
+          # pinned archives travel in vendor/python (OBS has no network).
+          echo "Pass 1: Downloading Python 3.11, 3.12 and 3.13 wheels for manylinux..."
+          for PYV in 311 312 313; do
             for ARCH in x86_64 aarch64; do
               pip3 download -r "$WORKSPACE"/requirements-lock.txt -d /tmp/vendor \
                 --python-version "$PYV" \
@@ -5191,6 +5257,11 @@ jobs:
           # (pip's --require-hashes takes either; ROADMAP 28.28), and pip's own
           # wheel against requirements-lock-pip.txt.
           python3 "$WORKSPACE"/scripts/requirements_lock.py verify /tmp/vendor "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt
+          # The pinned Python's archives, each checked against the helper's
+          # pinned sha256 (ROADMAP 28.18).
+          for MACH in x86_64 aarch64; do
+            sh "$WORKSPACE"/installer/python/install-python-linux.sh --fetch-archive /tmp/vendor/python --arch "$MACH"
+          done
 
           echo ""
           # shellcheck disable=SC2012  # counts for the log only
@@ -5356,6 +5427,9 @@ jobs:
   deploy-copr:
     name: Deploy to COPR
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 30
     needs: [release]
     # !cancelled(): the implicit success() also looks at every job above
@@ -5521,6 +5595,9 @@ jobs:
           mkdir -p /tmp/"$TAR_NAME"/installer/openbao
           cp "$WORKSPACE"/installer/openbao/openbao.hcl /tmp/"$TAR_NAME"/installer/openbao/
           cp "$WORKSPACE"/installer/openbao/install-openbao-linux.sh /tmp/"$TAR_NAME"/installer/openbao/
+          # The helper that picks the server's Python (spec %post / %install).
+          mkdir -p /tmp/"$TAR_NAME"/installer/python
+          cp "$WORKSPACE"/installer/python/install-python-linux.sh /tmp/"$TAR_NAME"/installer/python/
           cp "$WORKSPACE"/installer/openbao/sysmanage-openbao-init.service /tmp/"$TAR_NAME"/installer/openbao/
           # The restart helper + its systemd watcher ("Restart SysManage now").
           mkdir -p /tmp/"$TAR_NAME"/installer/restart-helper
@@ -5813,6 +5890,9 @@ jobs:
   deploy-snap:
     name: Deploy to Snap Store
     runs-on: ubuntu-24.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 45
     needs: [release]
     # !cancelled(): the implicit success() also looks at every job above
@@ -5957,6 +6037,9 @@ jobs:
   homebrew-tap:
     name: Homebrew tap (Casks/sysmanage.rb)
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -6090,6 +6173,9 @@ jobs:
   winget-manifest:
     name: winget-pkgs manifest (komac)
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 30
     # NO continue-on-error -- deliberately unlike the sibling publish jobs.
     # On 2026-08-07 the agent repo's winget submission failed for an entire
@@ -6442,6 +6528,9 @@ jobs:
   aur:
     name: AUR (sysmanage)
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 30
     # NO continue-on-error -- see winget-manifest for the full rationale.
     # A publish channel that fails silently is one nobody notices is broken:
@@ -7059,6 +7148,9 @@ jobs:
   container-images:
     name: Container images (${{ matrix.image }})
     runs-on: ubuntu-24.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     # sysmanage-nginx compiles OpenSSL; under QEMU for arm64 that is the long
     # part (about an hour).  The server image installs wheels only.
     timeout-minutes: 180
@@ -7282,6 +7374,9 @@ jobs:
   notify-docs:
     name: Tell sysmanage-docs a release is published
     runs-on: ubuntu-26.04
+    # Publish and signing secrets: only after the `release` environment's
+    # reviewers approve (28.6; Settings -> Environments -> release).
+    environment: release
     timeout-minutes: 5
     needs: [release, deploy-launchpad, deploy-obs, deploy-copr, deploy-snap, homebrew-tap, winget-manifest, aur]
     if: always() && needs.release.result == 'success'

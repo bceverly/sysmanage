@@ -2816,7 +2816,14 @@
     "unseal": "解封",
     "unsealError": "解封 OpenBAO 失敗",
     "unsealed": "已解封",
-    "unsealing": "解封中..."
+    "unsealing": "解封中...",
+    "escrow": {
+      "unknown": "SysManage 無法在此伺服器上檢查 OpenBAO 的解封材料是否已保存：這裡沒有它的指紋。請將解封金鑰和根權杖的副本保存在遠離此伺服器的安全位置。",
+      "changed": "自 {{who}} 於 {{when}} 確認保存副本以來，OpenBAO 的解封材料（init.json：解封金鑰和根權杖）已變更。伺服器的備份不包含它，因此請將新副本保存在遠離此伺服器的安全位置，然後確認。",
+      "unconfirmed": "尚無人確認已保存 OpenBAO 解封材料（init.json：解封金鑰和根權杖）的副本。伺服器的備份不包含它，因此沒有該副本時，在失去此伺服器後進行的還原將無法開啟 OpenBAO。請將其保存在遠離此伺服器的安全位置，然後確認。",
+      "confirm": "我已保存目前的解封材料",
+      "confirmFailed": "確認未儲存。請再試一次。"
+    }
   },
   "openbaoBanner": {
     "affected": "在其恢復之前，SysManage 無法讀取或儲存：{{features}}。",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "每台可以備份的主機都有備份原則",
       "pmBackupHealthy": "沒有主機的備份失敗或逾期",
       "pmBackupKeyEscrow": "每台加密主機的備份金鑰都已匯出以備緊急使用",
+      "pmOpenbaoUnsealEscrow": "OpenBAO 的解封材料已保存，且保存的副本是最新的",
       "pmBackupVerified": "每台主機的備份在過去 30 天內都通過了完整讀取驗證"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "檢查每部主機的時間服務，並重新同步超出允許範圍的時鐘。",
       "export_backup_keys": "在備份頁面上重新匯出備份金鑰，以您的託管金鑰封存，並取代舊的匯出。",
+      "save_openbao_unseal_material": "將 OpenBAO 目前解封材料（init.json）的副本保存在遠離此伺服器的安全位置，然後在設定中的 OpenBAO 卡片上確認。",
       "review_backups": "在備份頁面上，為每台沒有備份原則的主機設定備份原則，並修正失敗或逾期的備份。",
       "verify_backups": "在每台主機的備份原則中設定完整讀取驗證的週期，並修正任何失敗的驗證。"
     },

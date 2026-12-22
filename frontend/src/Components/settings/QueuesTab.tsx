@@ -151,6 +151,8 @@ const QueuesTab: React.FC = () => {
       renderCell: (params) => (
         <IconButton
           size="small"
+          // Bodies are shown only to queue managers (the server answers 403).
+          disabled={!canDeleteQueueMessage}
           onClick={() => handleViewMessage(params.row.id)}
           title={t('queues.viewDetails', 'View Details')}
         >

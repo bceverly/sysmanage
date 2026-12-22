@@ -61,7 +61,9 @@ class LoginSecurityValidator:
         # Check user-specific rate limiting
         if self.is_user_rate_limited(username):
             logger.warning(
-                "Rate limited login attempt for user: %s", sanitize_log(username)
+                "Rate limited login attempt for user: %s",
+                # codeql[py/clear-text-logging-sensitive-data] the (sanitized) user name, never the password
+                sanitize_log(username),
             )
             return False, N_("Too many failed attempts for this user")
 
@@ -89,6 +91,7 @@ class LoginSecurityValidator:
         # Log security event
         logger.warning(
             "Failed login attempt - User: %s, IP: %s, User-Agent: %s, Time: %s",
+            # codeql[py/clear-text-logging-sensitive-data] the (sanitized) user name, never the password
             sanitize_log(username),
             client_ip,
             user_agent,

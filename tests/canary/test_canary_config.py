@@ -118,6 +118,7 @@ def test_unreadable_and_invalid_files(tmp_path):
 def test_a_world_readable_file_is_warned_about(tmp_path):
     path = tmp_path / "c.yaml"
     path.write_text("x: 1", encoding="utf-8")
+    # codeql[py/overly-permissive-file] a test fixture in a pytest temp dir
     os.chmod(path, 0o644)
     assert "0600" in cfg.permission_warning(str(path))
     os.chmod(path, 0o600)

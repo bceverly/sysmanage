@@ -48,6 +48,7 @@ def _secure_chmod(path, mode) -> None:
     Callers pass 0o600 for private keys and 0o644 for the public CA/server
     certs that agents must read to validate the TLS chain.
     """
+    # codeql[py/overly-permissive-file] 0600 for private keys; 0644 only for the public CA and server certificates agents must read
     os.chmod(path, mode)  # NOSONAR S2612
 
 

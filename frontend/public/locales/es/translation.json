@@ -2816,7 +2816,14 @@
     "unseal": "Desellar",
     "unsealError": "Error al desellar OpenBAO",
     "unsealed": "Dessellado",
-    "unsealing": "Desellando..."
+    "unsealing": "Desellando...",
+    "escrow": {
+      "unknown": "SysManage no puede comprobar en este servidor si el material de desellado de OpenBAO está guardado: aquí no tiene ninguna huella de él. Guarde una copia de la clave de desellado y del token raíz en un lugar seguro, lejos de este servidor.",
+      "changed": "El material de desellado de OpenBAO (init.json: la clave de desellado y el token raíz) ha cambiado desde que {{who}} confirmó haber guardado una copia el {{when}}. Las copias de seguridad del servidor no lo incluyen, así que guarde la nueva copia en un lugar seguro, lejos de este servidor, y después confírmelo.",
+      "unconfirmed": "Nadie ha confirmado haber guardado una copia del material de desellado de OpenBAO (init.json: la clave de desellado y el token raíz). Las copias de seguridad del servidor no lo incluyen, así que sin esa copia una restauración tras perder este servidor no puede abrir OpenBAO. Guárdelo en un lugar seguro, lejos de este servidor, y después confírmelo.",
+      "confirm": "He guardado el material de desellado actual",
+      "confirmFailed": "La confirmación no se guardó. Inténtelo de nuevo."
+    }
   },
   "openbaoBanner": {
     "affected": "Hasta que vuelva a estar disponible, SysManage no puede leer ni guardar {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Cada host del que se puede hacer copia de seguridad tiene una política de copias de seguridad",
       "pmBackupHealthy": "Ninguna copia de seguridad de un host ha fallado ni está atrasada",
       "pmBackupKeyEscrow": "Las claves de copia de seguridad de cada host cifrado están exportadas para emergencias",
+      "pmOpenbaoUnsealEscrow": "El material de desellado de OpenBAO está guardado y la copia guardada está actualizada",
       "pmBackupVerified": "Las copias de seguridad de cada host superaron una verificación con lectura completa en los últimos 30 días"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Compruebe el servicio de hora de cada host y vuelva a sincronizar los relojes que estén fuera de sus límites.",
       "export_backup_keys": "Exporte de nuevo las claves de copia de seguridad desde la página Copias de seguridad, selladas con su clave en custodia, y reemplace la exportación anterior.",
+      "save_openbao_unseal_material": "Guarde una copia del material de desellado actual de OpenBAO (init.json) en un lugar seguro, lejos de este servidor, y después confírmelo en la tarjeta de OpenBAO en Configuración.",
       "review_backups": "Configure una política de copias de seguridad para cada host que no tenga ninguna y corrija las copias de seguridad fallidas o atrasadas, en la página Copias de seguridad.",
       "verify_backups": "Establezca la frecuencia de verificación con lectura completa en la política de copias de seguridad de cada host y corrija cualquier verificación fallida."
     },

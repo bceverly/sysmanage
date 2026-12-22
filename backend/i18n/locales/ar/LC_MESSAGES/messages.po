@@ -4,8 +4,8 @@
 #
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-20 22:53-0500\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 11:00-0500\n"
 "Language: ar\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -62,15 +62,16 @@ msgstr "تم حظر IP مؤقتًا بسبب عدد كبير من المحاول
 msgid "Too many login attempts, please try again later"
 msgstr "محاولات تسجيل الدخول المتعددة، يرجى المحاولة مرة أخرى لاحقاً"
 
-#: backend/security/login_security.py:66
+#: backend/security/login_security.py:68
 msgid "Too many failed attempts for this user"
 msgstr " demasiاء محاولات فاشلة لهذا المستخدم"
 
-#: backend/security/login_security.py:68
+#: backend/security/login_security.py:70
 msgid "Login attempt allowed"
 msgstr "محاولة تسجيل الدخول مسموح بها"
 
-#: backend/security/pending_cap.py:112 backend/api/message_handlers_core.py:217
+#: backend/security/pending_cap.py:112
+#: backend/api/message_handlers_core.py:217
 msgid ""
 "Too many hosts are waiting for approval. Try again later, or ask an "
 "administrator to approve or remove pending hosts."
@@ -88,8 +89,8 @@ msgid ""
 "presented. The agent requests one automatically; if this persists, check "
 "that the agent is up to date."
 msgstr ""
-"يتطلب هذا الخادم شهادة عميل من هذا المضيف، ولم تُقدَّم أي شهادة. يطلب الوكيل "
-"شهادة تلقائيًا؛ وإذا استمرت المشكلة، فتحقق من أن الوكيل محدَّث."
+"يتطلب هذا الخادم شهادة عميل من هذا المضيف، ولم تُقدَّم أي شهادة. يطلب الوكيل"
+" شهادة تلقائيًا؛ وإذا استمرت المشكلة، فتحقق من أن الوكيل محدَّث."
 
 #: backend/security/agent_mtls.py:204
 msgid ""
@@ -189,31 +190,32 @@ msgstr "المستخدم غير موجود."
 msgid "You do not have access to the selected account."
 msgstr "ليس لديك إذن لوصول الحساب المحدد."
 
-#: backend/api/host_bulk_admin.py:69 backend/api/host_approval.py:406
+#: backend/api/host_bulk_admin.py:77 backend/api/host_approval.py:406
 #: backend/api/host_approval.py:535
 msgid "Permission denied: APPROVE_HOST_REGISTRATION role required"
 msgstr " رفض الوصول: يتطلب دور APPROVE_HOST_REGISTRATION"
 
-#: backend/api/host_bulk_admin.py:72 backend/api/host.py:240
+#: backend/api/host_bulk_admin.py:80 backend/api/host.py:240
 msgid "Permission denied: DELETE_HOST role required"
 msgstr " رفض الوصول: يتطلب دور DELETE_HOST"
 
-#: backend/api/host_bulk_admin.py:94 backend/api/host_approval.py:426
+#: backend/api/host_bulk_admin.py:113 backend/api/host_approval.py:426
 #: backend/api/host_approval.py:482
 msgid "Host is not in pending status"
 msgstr "المضيف ليس في حالة انتظار"
 
-#: backend/api/host_bulk_admin.py:130 backend/api/certificates.py:107
+#: backend/api/host_bulk_admin.py:151 backend/api/certificates.py:107
 #: backend/api/host_utils.py:48 backend/api/host_data_updates.py:130
 msgid "Host is not approved"
 msgstr "المضيف غير معتمد"
 
 #: backend/api/asset_tags.py:59 backend/api/malware.py:127
 #: backend/api/malware.py:482 backend/api/cloud_backup.py:101
-#: backend/api/time_sync_policy.py:54 backend/api/file_watches.py:110
-#: backend/api/time_sync_resync.py:55 backend/api/time_sync_resync.py:181
-#: backend/api/config_mgmt_drift.py:192 backend/api/advisor.py:93
-#: backend/api/query_packs.py:119 backend/api/config_mgmt_inventories.py:110
+#: backend/api/openbao.py:756 backend/api/time_sync_policy.py:54
+#: backend/api/file_watches.py:110 backend/api/time_sync_resync.py:55
+#: backend/api/time_sync_resync.py:181 backend/api/config_mgmt_drift.py:192
+#: backend/api/advisor.py:93 backend/api/query_packs.py:119
+#: backend/api/config_mgmt_inventories.py:110
 #: backend/api/config_mgmt_remediation.py:138 backend/api/backups_equip.py:177
 #: backend/api/hardware_health.py:230 backend/api/role_required.py:32
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
@@ -222,7 +224,7 @@ msgstr "المضيف غير معتمد"
 #: backend/api/malware_policies.py:67 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:146
-#: backend/api/config_mgmt_profiles.py:136 backend/api/backups_gone.py:289
+#: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
 #: backend/api/secrets/permissions.py:50 backend/api/asset_discovery.py:98
 #: backend/api/content_lifecycle_roles.py:34 backend/api/machines.py:149
 #: backend/api/package_cleanup.py:113
@@ -245,7 +247,8 @@ msgstr "تم مسح علامة الأصول"
 
 #: backend/api/fleet.py:87 backend/api/config_mgmt_runs.py:368
 #: backend/api/scripts/routes_executions.py:54
-#: backend/services/fleet_schedule_approval.py:298
+#: backend/services/fleet_schedule_approval.py:366
+#: backend/services/fleet_schedule_approval.py:372
 msgid "Permission denied: RUN_SCRIPT role required"
 msgstr "تم رفض الإذن: يتطلب دور RUN_SCRIPT"
 
@@ -293,7 +296,7 @@ msgstr "تم إرسال أمر إعادة تشغيل الخدمة إلى {hostna
 #: backend/api/upgrade_profiles.py:238 backend/api/upgrade_profiles.py:581
 #: backend/api/content_lifecycle_promotion.py:324
 #: backend/api/content_lifecycle_promotion.py:386
-#: backend/services/fleet_schedule_approval.py:304
+#: backend/services/fleet_schedule_approval.py:378
 msgid "Permission denied: APPLY_SOFTWARE_UPDATE role required"
 msgstr "رفض الوصول: يتطلب دور APPLY_SOFTWARE_UPDATE"
 
@@ -347,7 +350,7 @@ msgstr "فشل في الحصول على شهادة CA"
 #: backend/api/host_command_policy.py:57 backend/api/query_packs.py:347
 #: backend/api/query_packs.py:443 backend/api/config_mgmt_inventories.py:353
 #: backend/api/host_graylog.py:96 backend/api/host_graylog.py:129
-#: backend/api/config_mgmt_profiles.py:347 backend/api/diagnostics.py:96
+#: backend/api/config_mgmt_profiles.py:357 backend/api/diagnostics.py:96
 #: backend/api/diagnostics.py:231 backend/api/error_constants.py:48
 #: backend/api/antivirus_status.py:253 backend/api/maintenance_windows.py:374
 #: backend/api/maintenance_windows.py:431 backend/api/firewall_roles.py:471
@@ -379,13 +382,13 @@ msgstr "تنسيق ID المضيف غير صحيح"
 #: backend/api/updates/query_routes.py:162
 #: backend/api/updates/execution_routes.py:365
 #: backend/api/updates/release_upgrade_routes.py:99
-#: backend/api/updates/release_upgrade_routes.py:154 backend/api/backups.py:158
-#: backend/api/backups.py:161 backend/api/auto_updates.py:243
-#: backend/api/auto_updates.py:322 backend/api/diagnostics.py:111
-#: backend/api/diagnostics.py:244 backend/api/error_constants.py:33
-#: backend/api/antivirus_status.py:258 backend/api/child_host_utils.py:110
-#: backend/api/packages.py:429 backend/api/backups_recovery.py:277
-#: backend/api/lifecycle_actions.py:133
+#: backend/api/updates/release_upgrade_routes.py:154
+#: backend/api/backups.py:158 backend/api/backups.py:161
+#: backend/api/auto_updates.py:243 backend/api/auto_updates.py:322
+#: backend/api/diagnostics.py:111 backend/api/diagnostics.py:244
+#: backend/api/error_constants.py:33 backend/api/antivirus_status.py:258
+#: backend/api/child_host_utils.py:110 backend/api/packages.py:430
+#: backend/api/backups_recovery.py:277 backend/api/lifecycle_actions.py:133
 #: backend/api/repository_mirroring_setup.py:214
 #: backend/api/repository_mirroring_setup.py:278
 #: backend/api/scripts/routes_executions.py:68
@@ -407,9 +410,10 @@ msgstr "لم يتم العثور على المضيف"
 #: backend/api/opentelemetry/grafana_connection.py:204
 #: backend/api/cve_refresh_settings.py:77 backend/api/scim.py:263
 #: backend/api/scim.py:273 backend/api/packages_operations.py:72
-#: backend/api/packages_operations.py:256 backend/api/license_management.py:109
-#: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
-#: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
+#: backend/api/packages_operations.py:256
+#: backend/api/license_management.py:109 backend/api/secrets/permissions.py:39
+#: backend/api/error_constants.py:22 backend/api/child_host_utils.py:33
+#: backend/api/child_host_utils.py:67
 msgid "User not found"
 msgstr "لم يتم العثور على المستخدم"
 
@@ -638,11 +642,11 @@ msgstr "دليل اللقطات"
 #: backend/api/backups_targets.py:137
 #, python-format
 msgid ""
-"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no "
-"trailing '/')"
+"%s must be a plain absolute path (letters, digits, '_', '.', '-' and '/'; no"
+" trailing '/')"
 msgstr ""
-"يجب أن يكون %s مسارًا مطلقًا بسيطًا (حروف وأرقام و'_' و'.' و'-' و'/'؛ بدون '/' "
-"في النهاية)"
+"يجب أن يكون %s مسارًا مطلقًا بسيطًا (حروف وأرقام و'_' و'.' و'-' و'/'؛ بدون "
+"'/' في النهاية)"
 
 #: backend/api/backups_targets.py:145
 msgid "The snapshot directory must be outside the storage path"
@@ -787,19 +791,19 @@ msgstr "تم تحديث الأجهزة"
 msgid "Failed to update hardware information"
 msgstr "فشل في تحديث معلومات الأجهزة"
 
-#: backend/api/handlers/software_package_handlers.py:122
+#: backend/api/handlers/software_package_handlers.py:126
 msgid "software_inventory_updated"
 msgstr "تم تحديث مخزون البرمجيات"
 
-#: backend/api/handlers/software_package_handlers.py:131
+#: backend/api/handlers/software_package_handlers.py:135
 msgid "Failed to update software inventory"
 msgstr "فشل في تحديث سجل البرمجيات"
 
-#: backend/api/handlers/software_package_handlers.py:322
+#: backend/api/handlers/software_package_handlers.py:326
 msgid "Failed to store updates"
 msgstr "فشل في تخزين التحديثات"
 
-#: backend/api/handlers/software_package_handlers.py:346
+#: backend/api/handlers/software_package_handlers.py:350
 #: backend/api/package_handlers.py:97
 #, python-format
 msgid ""
@@ -809,37 +813,37 @@ msgstr ""
 "مستضياف %(host_fqdn)s (%(host_platform)s %(host_platform_release)s) حاول "
 "الإبلاغ عن الحزم لـ %(os_name)s %(os_version)s"
 
-#: backend/api/handlers/software_package_handlers.py:488
+#: backend/api/handlers/software_package_handlers.py:492
 msgid "Failed to process package collection result"
 msgstr "فشل في معالجة نتيجة جمع الحزم"
 
-#: backend/api/handlers/software_package_handlers.py:582
+#: backend/api/handlers/software_package_handlers.py:586
 msgid "Failed to process third-party repository update"
 msgstr "فشل في معالجة تحديث مستودعات الجهات الخارجية"
 
-#: backend/api/handlers/software_package_handlers.py:664
+#: backend/api/handlers/software_package_handlers.py:668
 msgid "Failed to process antivirus status update"
 msgstr "فشل في معالجة تحديث حالة مكافحة الفيروسات"
 
-#: backend/api/handlers/software_package_handlers.py:765
+#: backend/api/handlers/software_package_handlers.py:769
 msgid "Failed to process firewall status update"
 msgstr "فشل في معالجة تحديث حالة جدار الحماية"
 
-#: backend/api/handlers/software_package_handlers.py:851
+#: backend/api/handlers/software_package_handlers.py:855
 msgid "Failed to process Graylog status update"
 msgstr "فشل في معالجة تحديث حالة Graylog"
 
-#: backend/api/handlers/software_package_handlers.py:883
+#: backend/api/handlers/software_package_handlers.py:887
 msgid "Missing request_id in installation_complete"
 msgstr "لا يوجد معرف الطلب في استجابة الإكمال"
 
-#: backend/api/handlers/software_package_handlers.py:906
+#: backend/api/handlers/software_package_handlers.py:910
 #: backend/api/agent.py:973
 #, python-format
 msgid "Installation request not found: %s"
 msgstr "لم يتم العثور على طلب التثبيت: %s"
 
-#: backend/api/handlers/software_package_handlers.py:947
+#: backend/api/handlers/software_package_handlers.py:951
 msgid "Failed to record installation completion"
 msgstr "فشل في تسجيل اكتمال التثبيت"
 
@@ -998,8 +1002,8 @@ msgid ""
 "confirm to enforce anyway."
 msgstr ""
 "لم يقدّم %d من المضيفات المعتمدة شهادة عميل صالحة خلال آخر 24 ساعة؛ وجعل "
-"الشهادة إلزامية الآن سيؤدي إلى رفضها. حدّث برنامج الوكيل على كل منها، أو أكّد "
-"لجعلها إلزامية على أي حال."
+"الشهادة إلزامية الآن سيؤدي إلى رفضها. حدّث برنامج الوكيل على كل منها، أو "
+"أكّد لجعلها إلزامية على أي حال."
 
 #: backend/api/third_party_repos.py:239
 msgid "Failed to list third-party repositories"
@@ -1076,8 +1080,8 @@ msgstr "فشل في إضافة عملية تعطيل المستودع إلى ق�
 
 #: backend/api/reports/endpoints.py:84
 msgid ""
-"Report generation requires a SysManage Professional+ license. Please upgrade "
-"to access this feature."
+"Report generation requires a SysManage Professional+ license. Please upgrade"
+" to access this feature."
 msgstr ""
 "يتطلب إنشاء التقارير ترخيص SysManage Professional+. يرجى الترقية للوصول إلى "
 "هذه الميزة."
@@ -1239,16 +1243,16 @@ msgid ""
 "This host belongs to a tenant, but the agent did not say which host it is. "
 "Re-enroll the host in its tenant, then restart the agent."
 msgstr ""
-"يتبع هذا المضيف لمستأجر، ولكن الوكيل لم يذكر أي مضيف هو. أعد تسجيل المضيف في "
-"مستأجره، ثم أعِد تشغيل الوكيل."
+"يتبع هذا المضيف لمستأجر، ولكن الوكيل لم يذكر أي مضيف هو. أعد تسجيل المضيف في"
+" مستأجره، ثم أعِد تشغيل الوكيل."
 
 #: backend/api/host_registration.py:508
 msgid ""
-"This host already belongs to a tenant. Re-register with its enrollment token "
-"instead of registering server-scoped."
+"This host already belongs to a tenant. Re-register with its enrollment token"
+" instead of registering server-scoped."
 msgstr ""
-"هذا المستضِغف ينتمي بالفعل إلى مستأجر. قم بإعادة التسجيل باستخدام رمز تسجيله "
-"بدلاً من تسجيل نطاق الخادم"
+"هذا المستضِغف ينتمي بالفعل إلى مستأجر. قم بإعادة التسجيل باستخدام رمز تسجيله"
+" بدلاً من تسجيل نطاق الخادم"
 
 #: backend/api/backups_four_eyes.py:59
 msgid "Four-eyes approval needs the Enterprise backup operations engine"
@@ -1338,18 +1342,18 @@ msgid ""
 "SysManage could not write %s, so nginx cannot enforce the setting. Check "
 "that the SysManage service can write to that directory."
 msgstr ""
-"تعذّر على SysManage كتابة %s، لذا لا يمكن لـ nginx تطبيق الإعداد. تحقق من أن "
-"خدمة SysManage يمكنها الكتابة في ذلك الدليل."
+"تعذّر على SysManage كتابة %s، لذا لا يمكن لـ nginx تطبيق الإعداد. تحقق من أن"
+" خدمة SysManage يمكنها الكتابة في ذلك الدليل."
 
 #: backend/api/post_quantum_settings.py:186
 msgid ""
-"This server runs in FIPS mode. Its validated TLS library has no post-quantum "
-"key exchange yet, so connections to it stay classical and post-quantum "
+"This server runs in FIPS mode. Its validated TLS library has no post-quantum"
+" key exchange yet, so connections to it stay classical and post-quantum "
 "cannot be required. FIPS mode and post-quantum key exchange cannot both be "
 "on until validated modules include ML-KEM."
 msgstr ""
-"يعمل هذا الخادم في وضع FIPS. مكتبة TLS المصادق عليها لديه لا تبادل مفاتيح ما "
-"بعد الكم حتى الآن، لذلك تبقى الاتصالات معه كلاسيكية ولا يمكن طلب ما بعد "
+"يعمل هذا الخادم في وضع FIPS. مكتبة TLS المصادق عليها لديه لا تبادل مفاتيح ما"
+" بعد الكم حتى الآن، لذلك تبقى الاتصالات معه كلاسيكية ولا يمكن طلب ما بعد "
 "الكم. لا يمكن أن يكون وضع FIPS وتبادل المفاتيح ما بعد الكم معًا حتى تتضمن "
 "الوحدات المصادق عليها ML-KEM."
 
@@ -1371,8 +1375,8 @@ msgid ""
 "later (or LibreSSL 4.3 or later) first."
 msgstr ""
 "يستخدم nginx على هذا الخادم %s، الذي لا يمكنه تقديم تبادل مفاتيح ما بعد "
-"الكم. قم أولًا بترقية نظام تشغيل الخادم أو nginx إلى إصدار يستخدم OpenSSL 3.5 "
-"أو أحدث (أو LibreSSL 4.3 أو أحدث)."
+"الكم. قم أولًا بترقية نظام تشغيل الخادم أو nginx إلى إصدار يستخدم OpenSSL "
+"3.5 أو أحدث (أو LibreSSL 4.3 أو أحدث)."
 
 #: backend/api/post_quantum_settings.py:214
 msgid ""
@@ -1381,8 +1385,8 @@ msgid ""
 "report first."
 msgstr ""
 "لم يتصل أي مضيف بعد باستخدام تبادل مفاتيح ما بعد الكم، لذا لا يمكن لـ "
-"SysManage معرفة ما إذا كان هذا الخادم يقدمه. قم أولًا بترقية وكيل وانتظر حتى "
-"يبلّغ."
+"SysManage معرفة ما إذا كان هذا الخادم يقدمه. قم أولًا بترقية وكيل وانتظر حتى"
+" يبلّغ."
 
 #: backend/api/post_quantum_settings.py:224
 #, python-format
@@ -1422,8 +1426,8 @@ msgstr ""
 
 #: backend/api/post_quantum_settings.py:295
 msgid ""
-"No host has connected through the post-quantum channel yet. Upgrade an agent "
-"and wait for it to connect first."
+"No host has connected through the post-quantum channel yet. Upgrade an agent"
+" and wait for it to connect first."
 msgstr ""
 "لم يتصل أي مضيف عبر قناة ما بعد الكم بعد. قم بترقية وكيل وانتظر حتى يتصل "
 "أولًا."
@@ -1444,8 +1448,8 @@ msgid ""
 "SysManage could not write %s. Check that the SysManage service can write to "
 "that directory."
 msgstr ""
-"تعذّر على SysManage كتابة %s. تحقق من أن خدمة SysManage تستطيع الكتابة في ذلك "
-"الدليل."
+"تعذّر على SysManage كتابة %s. تحقق من أن خدمة SysManage تستطيع الكتابة في "
+"ذلك الدليل."
 
 #: backend/api/post_quantum_settings.py:350
 msgid "Only an administrator can check the server certificate again."
@@ -1491,7 +1495,7 @@ msgstr "لم يتم العثور على سكريبت بدء OpenBAO"
 msgid "OpenBAO started successfully"
 msgstr "بدأ OpenBAO بنجاح"
 
-#: backend/api/openbao.py:430 backend/api/openbao.py:755
+#: backend/api/openbao.py:430 backend/api/openbao.py:793
 msgid "Failed to start OpenBAO"
 msgstr "فشل في بدء OpenBAO"
 
@@ -1499,7 +1503,7 @@ msgstr "فشل في بدء OpenBAO"
 msgid "OpenBAO start timed out"
 msgstr "انتهت عمليات بدء OpenBAO بوقت انتهاء"
 
-#: backend/api/openbao.py:444 backend/api/openbao.py:763
+#: backend/api/openbao.py:444 backend/api/openbao.py:801
 msgid "An error occurred while starting OpenBAO"
 msgstr "Occurred خطأ أثناء بدء OpenBAO"
 
@@ -1511,7 +1515,7 @@ msgstr "لم يتم العثور على سكريبت إيقاف OpenBAO"
 msgid "OpenBAO stopped successfully"
 msgstr "تم إيقاف OpenBAO بنجاح"
 
-#: backend/api/openbao.py:518 backend/api/openbao.py:780
+#: backend/api/openbao.py:518 backend/api/openbao.py:818
 msgid "Failed to stop OpenBAO"
 msgstr "فشل في إيقاف OpenBAO"
 
@@ -1519,7 +1523,7 @@ msgstr "فشل في إيقاف OpenBAO"
 msgid "OpenBAO stop timed out"
 msgstr "انتهت عمليات إيقاف OpenBAO بوقت انتهاء"
 
-#: backend/api/openbao.py:534 backend/api/openbao.py:788
+#: backend/api/openbao.py:534 backend/api/openbao.py:826
 msgid "An error occurred while stopping OpenBAO"
 msgstr "Occurred خطأ أثناء توقف OpenBAO"
 
@@ -1535,7 +1539,7 @@ msgstr "لم يتم العثور على ملف OpenBAO الثنائي"
 msgid "OpenBAO sealed successfully"
 msgstr "تم إغلاق OpenBAO بنجاح"
 
-#: backend/api/openbao.py:609 backend/api/openbao.py:826
+#: backend/api/openbao.py:609 backend/api/openbao.py:864
 msgid "Failed to seal OpenBAO"
 msgstr "فشل في إغلاق OpenBAO"
 
@@ -1559,7 +1563,7 @@ msgstr "يتم دعم فتح التشفير تلقائيًا فقط في وضع 
 msgid "OpenBAO unsealed successfully"
 msgstr "فتح OpenBAO بنجاح"
 
-#: backend/api/openbao.py:714 backend/api/openbao.py:851
+#: backend/api/openbao.py:714 backend/api/openbao.py:889
 msgid "Failed to unseal OpenBAO"
 msgstr "فشل في فتح OpenBAO"
 
@@ -1571,11 +1575,11 @@ msgstr "انتهت عمليات فتح OpenBAO بوقت انتهاء"
 msgid "Error unsealing OpenBAO"
 msgstr "خطأ أثناء فتح OpenBAO"
 
-#: backend/api/openbao.py:834
+#: backend/api/openbao.py:872
 msgid "An error occurred while sealing OpenBAO"
 msgstr "Occurred خطأ أثناء تغليف OpenBAO"
 
-#: backend/api/openbao.py:859
+#: backend/api/openbao.py:897
 msgid "An error occurred while unsealing OpenBAO"
 msgstr "Occurred خطأ أثناء فك التشفير لـ OpenBAO"
 
@@ -1689,15 +1693,15 @@ msgstr ""
 "لم يتم العثور على مفتاح التوقيع للجمع. قم بتعيين دور هذا الخادم كـ "
 "'Collector Air-Gap' لإنشاء واحد."
 
-#: backend/api/airgap_keys.py:110 backend/api/federation_identity.py:176
+#: backend/api/airgap_keys.py:110 backend/api/federation_identity.py:204
 msgid "Invalid public key"
 msgstr "مفتاح عام غير صالح"
 
-#: backend/api/airgap_keys.py:114 backend/api/federation_identity.py:180
+#: backend/api/airgap_keys.py:114 backend/api/federation_identity.py:208
 msgid "Could not write key to keyring"
 msgstr "تعذّرت كتابة المفتاح إلى حلقة المفاتيح"
 
-#: backend/api/airgap_keys.py:127 backend/api/federation_identity.py:193
+#: backend/api/airgap_keys.py:127 backend/api/federation_identity.py:221
 msgid "Trusted key not found"
 msgstr "لم يتم العثور على المفتاح الموثوق"
 
@@ -2120,11 +2124,11 @@ msgstr "مدير الحزم غير مدعوم: %s"
 msgid "Mirror sync dispatched"
 msgstr "تم إرسال تحديث المرآة بنجاح"
 
-#: backend/api/repository_mirroring.py:431
+#: backend/api/repository_mirroring.py:406
 msgid "Mirror tick requires automation_engine for cron evaluation."
 msgstr "يحتاج التحديث الدوري للمرآة إلى تفعيل خدمة automation_engine."
 
-#: backend/api/repository_mirroring.py:665
+#: backend/api/repository_mirroring.py:643
 #, python-format
 msgid ""
 "Mirror %s has not completed a successful sync yet -- wait for sync to "
@@ -2133,7 +2137,7 @@ msgstr ""
 "لم يتم تحديث المرآة %s بنجاح بعد -- انتظر حتى يكتمل التحديث بنجاح قبل "
 "تعيينها كمرآة افتراضية."
 
-#: backend/api/repository_mirroring.py:674
+#: backend/api/repository_mirroring.py:652
 #, python-format
 msgid ""
 "Mirror %(mirror_name)s is for %(package_manager)s, can't assign to a "
@@ -2142,7 +2146,7 @@ msgstr ""
 "مرآة %(mirror_name)s مخصصة لـ %(package_manager)s، لا يمكن تعيينها إلى "
 "افتراضي %(platform)s"
 
-#: backend/api/repository_mirroring.py:757
+#: backend/api/repository_mirroring.py:735
 msgid "Unknown (platform, version, os_family) tuple"
 msgstr "عدم معرفة (نظام، إصدار، عائلة النظام) الثلاثي"
 
@@ -2175,8 +2179,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:229
 msgid ""
-"Air-gap collection runs require the repository_mirroring_engine module to be "
-"loaded -- the collector reads each target's bundle from a snapshot of its "
+"Air-gap collection runs require the repository_mirroring_engine module to be"
+" loaded -- the collector reads each target's bundle from a snapshot of its "
 "mirror tree."
 msgstr ""
 "تتطلب عمليات جمع الفجوة الهوائية تحميل وحدة معالجة نسخ المستودع "
@@ -2230,8 +2234,8 @@ msgstr "لم يتم العثور على المرآة %s"
 msgid ""
 "Mirror %r is disabled; enable + sync it before using it in a collection run."
 msgstr ""
-"يحتوي المرآة %r على الخاصية غير مفعلة؛ قم بتفعيلها وتحديثها قبل استخدامها في "
-"تشغيل جمع البيانات."
+"يحتوي المرآة %r على الخاصية غير مفعلة؛ قم بتفعيلها وتحديثها قبل استخدامها في"
+" تشغيل جمع البيانات."
 
 #: backend/api/airgap_collector_runs.py:453
 #, python-format
@@ -2240,8 +2244,8 @@ msgid ""
 "dispatches to a single agent). Selected mirrors span %d hosts."
 msgstr ""
 "يجب أن تعيش جميع المرآات المستهدفة على نفس المضيف (يقوم خطة التجميع بإرسال "
-"الدعوات إلى وكيل واحد فقط). تم اختيار المرآات التي تغطي مضيفًا أو أكثر من %d "
-"مضيف."
+"الدعوات إلى وكيل واحد فقط). تم اختيار المرآات التي تغطي مضيفًا أو أكثر من %d"
+" مضيف."
 
 #: backend/api/airgap_collector_runs.py:554
 #, python-format
@@ -2249,8 +2253,8 @@ msgid ""
 "Created one-shot air-gap collection run '%(iso_label)s' with "
 "%(mirror_count)d target mirror(s); snapshots dispatched."
 msgstr ""
-"إنشاء عملية جمع فورية واحدة '(%(iso_label)s)' مع %(mirror_count)d هدف مرآة ؛ "
-"تم توزيع النسخ الاحتياطية."
+"إنشاء عملية جمع فورية واحدة '(%(iso_label)s)' مع %(mirror_count)d هدف مرآة ؛"
+" تم توزيع النسخ الاحتياطية."
 
 #: backend/api/airgap_collector_runs.py:679
 #, python-format
@@ -2262,8 +2266,8 @@ msgstr ""
 
 #: backend/api/airgap_collector_runs.py:689
 msgid ""
-"ISO file no longer on disk; the staging volume may have been cleaned. Re-run "
-"the collection to rebuild."
+"ISO file no longer on disk; the staging volume may have been cleaned. Re-run"
+" the collection to rebuild."
 msgstr ""
 "تم تنظيف مجلد التخزين المؤقت؛ يرجى إعادة تشغيل جمع البيانات لإعادة بناء ملف "
 "ISO."
@@ -2275,7 +2279,8 @@ msgstr "ملف ISO غير موجود."
 #: backend/api/airgap_collector_runs.py:726
 #, python-format
 msgid "Disc %(disc)d not found for this run.  Available discs: %(available)s"
-msgstr "القرص %(disc)d غير موجود لهذه العملية.  الأقراص المتاحة: %(available)s"
+msgstr ""
+"القرص %(disc)d غير موجود لهذه العملية.  الأقراص المتاحة: %(available)s"
 
 #: backend/api/airgap_collector_runs.py:813
 msgid "Invalid or expired download token."
@@ -2289,8 +2294,8 @@ msgstr "هذا التشغيل لا ينتظر قرصا فارغا (الحالة:
 #: backend/api/airgap_collector_runs.py:858
 #, python-format
 msgid ""
-"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run "
-"'%(iso_label)s'"
+"Loaded a blank disc for disc %(disc)d of %(count)d of air-gap collection run"
+" '%(iso_label)s'"
 msgstr ""
 "تم تحميل قرص فارغ للقرص %(disc)d من %(count)d لتشغيل جمع الفجوة الهوائية "
 "'%(iso_label)s'"
@@ -2316,11 +2321,11 @@ msgstr "لم يتم العثور على ملف تعريف الحزمة"
 
 #: backend/api/package_compliance.py:75
 msgid ""
-"Package compliance profiles require a SysManage Professional license. Please "
-"upgrade to access this feature."
+"Package compliance profiles require a SysManage Professional license. Please"
+" upgrade to access this feature."
 msgstr ""
-"تستلزم ملفات الحزم المطابقة ترخيص SysManage Pro. يرجى الترقية للوصول إلى هذه "
-"الميزة."
+"تستلزم ملفات الحزم المطابقة ترخيص SysManage Pro. يرجى الترقية للوصول إلى هذه"
+" الميزة."
 
 #: backend/api/package_compliance.py:205
 #, python-format
@@ -2356,7 +2361,8 @@ msgid ""
 "Dispatched compliance check to agent '%(host_fqdn)s' for profile "
 "'%(profile_name)s'"
 msgstr ""
-"تم إرسال فحص التوافق إلى وكيل '%(host_fqdn)s' للملف الشخصي '%(profile_name)s'"
+"تم إرسال فحص التوافق إلى وكيل '%(host_fqdn)s' للملف الشخصي "
+"'%(profile_name)s'"
 
 #: backend/api/file_watches.py:63
 msgid "Invalid watch ID format"
@@ -2404,23 +2410,23 @@ msgstr "يجب أن تكون فترة التجميع على الأقل %d دقا
 
 #: backend/api/file_watches.py:428 backend/api/query_packs.py:358
 #: backend/api/config_mgmt_inventories.py:358
-#: backend/api/config_mgmt_profiles.py:352
+#: backend/api/config_mgmt_profiles.py:362
 msgid "Invalid tag ID format"
 msgstr "تنسيق معرف العلامة غير صالح"
 
 #: backend/api/file_watches.py:433 backend/api/query_packs.py:352
 #: backend/api/config_mgmt_inventories.py:363
-#: backend/api/config_mgmt_profiles.py:357
+#: backend/api/config_mgmt_profiles.py:367
 msgid "Invalid site ID format"
 msgstr "تنسيق معرف الموقع غير صالح"
 
 #: backend/api/file_watches.py:458 backend/api/query_packs.py:284
-#: backend/api/config_mgmt_profiles.py:384
+#: backend/api/config_mgmt_profiles.py:399
 msgid "Invalid assignment ID format"
 msgstr "تنسيق معرف التعيين غير صالح"
 
 #: backend/api/file_watches.py:463 backend/api/query_packs.py:289
-#: backend/api/config_mgmt_profiles.py:389
+#: backend/api/config_mgmt_profiles.py:404
 msgid "Assignment not found"
 msgstr "لم يتم العثور على التعيين"
 
@@ -2445,8 +2451,8 @@ msgid ""
 "Each check needs a service unit, a port, or an absolute file path with its "
 "SHA-256"
 msgstr ""
-"يحتاج كل فحص إلى وحدة خدمة، أو منفذ، أو مسار ملف مطلق مع قيمة SHA-256 الخاصة "
-"به"
+"يحتاج كل فحص إلى وحدة خدمة، أو منفذ، أو مسار ملف مطلق مع قيمة SHA-256 الخاصة"
+" به"
 
 #: backend/api/backups_drills.py:74
 msgid "A drill can have at most 20 checks"
@@ -2472,26 +2478,35 @@ msgstr "يجري حاليًا تمرين لهذا المضيف"
 msgid ""
 "Another drill is running on this host's hypervisor; start this one when it "
 "finishes"
-msgstr "تُنفذ عملية حفر أخرى على مُضيف هذا الهيبرفيزور؛ ابدأ هذه عندما تنتهي تلك"
+msgstr ""
+"تُنفذ عملية حفر أخرى على مُضيف هذا الهيبرفيزور؛ ابدأ هذه عندما تنتهي تلك"
 
 #: backend/api/federation_identity.py:93
 msgid "Could not load or generate the federation TLS certificate."
 msgstr "تعذر تحميل أو توليد شهادة TLS للاتحاد."
 
-#: backend/api/federation_identity.py:150
+#: backend/api/federation_identity.py:138
+msgid ""
+"This server cannot name the TLS certificate it serves: it is not served over"
+" HTTPS, or its federation key is unreadable."
+msgstr ""
+"لا يستطيع هذا الخادم تحديد شهادة TLS التي يقدمها: فهو لا يُقدَّم عبر HTTPS، "
+"أو أن مفتاح الاتحاد الخاص به غير قابل للقراءة."
+
+#: backend/api/federation_identity.py:178
 msgid "Could not load or generate the federation identity key."
 msgstr "ไม่ يمكن تحميل أو إنشاء مفتاح الهوية الفيدرالية."
 
 #: backend/api/config_mgmt_drift.py:212
 #: backend/api/config_mgmt_remediation.py:182
-#: backend/api/config_mgmt_jobs.py:223 backend/api/config_mgmt_profiles.py:159
+#: backend/api/config_mgmt_jobs.py:223 backend/api/config_mgmt_profiles.py:166
 #: backend/api/config_mgmt_runs.py:235
 msgid "Invalid profile ID format"
 msgstr "تنسيق معرف الملف التعريفي غير صالح"
 
 #: backend/api/config_mgmt_drift.py:217
 #: backend/api/config_mgmt_remediation.py:187
-#: backend/api/config_mgmt_jobs.py:228 backend/api/config_mgmt_profiles.py:164
+#: backend/api/config_mgmt_jobs.py:228 backend/api/config_mgmt_profiles.py:171
 #: backend/api/config_mgmt_runs.py:244
 msgid "Profile not found"
 msgstr "لم يتم العثور على الملف التعريفي"
@@ -2603,8 +2618,8 @@ msgid ""
 "http:// issuer is refused."
 msgstr ""
 "يجب أن يبدأ عنوان URL لمُصدر OIDC بـ https://. يتحقق SysManage من الرموز "
-"المميزة الموقّعة لموفر الهوية مقابل المفاتيح التي ينشرها عبر HTTPS، لذا يُرفض "
-"المُصدر الذي يستخدم http:// العادي."
+"المميزة الموقّعة لموفر الهوية مقابل المفاتيح التي ينشرها عبر HTTPS، لذا "
+"يُرفض المُصدر الذي يستخدم http:// العادي."
 
 #: backend/api/external_idp.py:305
 msgid "The OIDC discovery URL must start with https://."
@@ -2658,8 +2673,8 @@ msgstr "تعذر حل سر مفتاح عميل OIDC."
 
 #: backend/api/external_idp.py:637 backend/api/external_idp.py:897
 msgid ""
-"No sysmanage account is linked to this IdP identity. Ask an administrator to "
-"provision your account first."
+"No sysmanage account is linked to this IdP identity. Ask an administrator to"
+" provision your account first."
 msgstr ""
 "لا يوجد حساب SysManage مرتبط بهذا الهوية IdP. اطلب من المسؤول توفير الحساب "
 "أولاً."
@@ -2825,7 +2840,8 @@ msgid "At most %d hosts can be restored in one job"
 msgstr "لا يمكن استعادة أكثر من %d مضيفين في مهمة واحدة"
 
 #: backend/api/backups_fleet_restore.py:105 backend/api/backups_recovery.py:78
-msgid "Rebuilds need the Enterprise backup operations and provisioning engines"
+msgid ""
+"Rebuilds need the Enterprise backup operations and provisioning engines"
 msgstr ""
 "تتطلب عمليات إعادة البناء محرّكي Enterprise لعمليات النسخ الاحتياطي والتجهيز"
 
@@ -2896,8 +2912,8 @@ msgstr "فشل في استرداد تغطية OpenTelemetry"
 #: backend/api/opentelemetry/deployment.py:171
 #: backend/api/opentelemetry/eligibility.py:45
 msgid ""
-"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded "
-"on the server."
+"OpenTelemetry deployment requires the Pro+ observability_engine to be loaded"
+" on the server."
 msgstr ""
 "يحتاج نشر OpenTelemetry إلى تحميل observability_engine Pro+ على الخادم."
 
@@ -2933,8 +2949,8 @@ msgstr "فشل في نشر OpenTelemetry"
 
 #: backend/api/opentelemetry/deployment.py:285
 msgid ""
-"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on "
-"the server."
+"OpenTelemetry removal requires the Pro+ observability_engine to be loaded on"
+" the server."
 msgstr ""
 "يحتاج إزالة OpenTelemetry إلى تحميل observability_engine Pro+ على الخادم."
 
@@ -2963,8 +2979,8 @@ msgid ""
 "OpenTelemetry service control requires the Pro+ observability_engine to be "
 "loaded on the server."
 msgstr ""
-"يحتاج التحكم في خدمة OpenTelemetry إلى تحميلobservability_engine من نوع Pro+ "
-"على الخادم."
+"يحتاج التحكم في خدمة OpenTelemetry إلى تحميلobservability_engine من نوع Pro+"
+" على الخادم."
 
 #: backend/api/opentelemetry/service_control.py:82
 msgid "Permission denied: START_OPENTELEMETRY_SERVICE role required"
@@ -3038,8 +3054,8 @@ msgstr "فشل في فصل OpenTelemetry عن Grafana"
 
 #: backend/api/content_lifecycle.py:70
 msgid ""
-"Content lifecycle management requires a SysManage Professional+ (Enterprise) "
-"license. Please upgrade to access this feature."
+"Content lifecycle management requires a SysManage Professional+ (Enterprise)"
+" license. Please upgrade to access this feature."
 msgstr ""
 "تطلب إدارة دورة حياة المحتوى ترخيص SysManage Professional+ (Enterprise). "
 "يرجى الترقية للاستفادة من هذه الوظيفة."
@@ -3135,7 +3151,8 @@ msgstr "المرآة '%s' ليس لها مستضيئ م_assigned"
 
 #: backend/api/content_lifecycle.py:704 backend/api/content_lifecycle.py:746
 msgid "All mirrors in a content view must share one host in this release"
-msgstr "جميع المرآت في رؤية المحتوى يجب أن تشارك في مستضيئ واحد في هذه الإصدار"
+msgstr ""
+"جميع المرآت في رؤية المحتوى يجب أن تشارك في مستضيئ واحد في هذه الإصدار"
 
 #: backend/api/content_lifecycle.py:717
 #, python-format
@@ -3256,7 +3273,8 @@ msgstr "لện إعادة تشغيل جدار الحماية تم إرساله �
 msgid "Firewall deploy command sent successfully"
 msgstr " lệnh إرسال تثبيت جدار الحماية تم بنجاح"
 
-#: backend/api/default_repositories.py:279 backend/api/antivirus_defaults.py:67
+#: backend/api/default_repositories.py:279
+#: backend/api/antivirus_defaults.py:67
 #: backend/api/enabled_package_managers.py:112
 msgid "OS name is required"
 msgstr "اسم النظام التشغیعي مطلوب"
@@ -3426,7 +3444,8 @@ msgid "Target '%(t)s' is not valid for %(f)s"
 msgstr "الوجهة '%(t)s' غير صالحة لـ %(f)s"
 
 #: backend/api/logging_settings.py:134
-msgid "Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
+msgid ""
+"Remote syslog forwarding requires a Professional license (LOG_ROUTING)."
 msgstr "يتطلب تحويل syslog البعيد ترخيصًا محترفًا (LOG_ROUTING)."
 
 #: backend/api/logging_settings.py:141
@@ -3450,22 +3469,23 @@ msgstr "عائلة نظام تشغيل غير معروفة: %s"
 #, python-format
 msgid "Memory must be a size such as 4G or 4096M (G = GiB, M = MiB); got '%s'"
 msgstr ""
-"يجب أن تكون الذاكرة حجمًا مثل 4G أو 4096M (G = GiB، M = MiB)؛ القيمة المستلمة "
-"'%s'"
+"يجب أن تكون الذاكرة حجمًا مثل 4G أو 4096M (G = GiB، M = MiB)؛ القيمة "
+"المستلمة '%s'"
 
 #: backend/api/child_host_sizing.py:166
 #, python-format
 msgid "Disk size must be a whole number of GiB, such as 20G or 1T; got '%s'"
 msgstr ""
-"يجب أن يكون حجم القرص عددًا صحيحًا من GiB، مثل 20G أو 1T؛ القيمة المستلمة '%s'"
+"يجب أن يكون حجم القرص عددًا صحيحًا من GiB، مثل 20G أو 1T؛ القيمة المستلمة "
+"'%s'"
 
 #: backend/api/child_host_sizing.py:272
 msgid ""
 "OpenBSD vmm gives every virtual machine exactly one vCPU; leave vCPUs empty "
 "or set it to 1"
 msgstr ""
-"يمنح OpenBSD vmm كل جهاز افتراضي وحدة vCPU واحدة بالضبط؛ اترك vCPUs فارغًا أو "
-"اضبطه على 1"
+"يمنح OpenBSD vmm كل جهاز افتراضي وحدة vCPU واحدة بالضبط؛ اترك vCPUs فارغًا "
+"أو اضبطه على 1"
 
 #: backend/api/child_host_sizing.py:281
 msgid ""
@@ -3481,8 +3501,8 @@ msgid ""
 "set for the whole parent host in .wslconfig; they cannot be set per "
 "distribution"
 msgstr ""
-"تتشارك توزيعات WSL جهازًا افتراضيًا واحدًا تُضبط معالجاته وذاكرته للمضيف الأصل "
-"بأكمله في .wslconfig؛ ولا يمكن ضبطها لكل توزيعة على حدة"
+"تتشارك توزيعات WSL جهازًا افتراضيًا واحدًا تُضبط معالجاته وذاكرته للمضيف "
+"الأصل بأكمله في .wslconfig؛ ولا يمكن ضبطها لكل توزيعة على حدة"
 
 #: backend/api/child_host_sizing.py:293
 msgid "vCPUs"
@@ -3523,8 +3543,8 @@ msgstr ""
 #: backend/api/child_host_sizing.py:341
 #, python-format
 msgid ""
-"Disk size must be between %(min)d GiB and %(max)d GiB for this distribution; "
-"got %(value)d GiB"
+"Disk size must be between %(min)d GiB and %(max)d GiB for this distribution;"
+" got %(value)d GiB"
 msgstr ""
 "يجب أن يكون حجم القرص بين %(min)d GiB و%(max)d GiB لهذه التوزيعة؛ القيمة "
 "المستلمة %(value)d GiB"
@@ -3794,7 +3814,7 @@ msgstr "أعدّ وجهة النسخ الاحتياطي أولًا"
 msgid "A tag policy has that name"
 msgstr "توجد سياسة علامة بهذا الاسم بالفعل"
 
-#: backend/api/backups_tag_policies.py:318
+#: backend/api/backups_tag_policies.py:318 backend/api/backups_rekey.py:94
 msgid "This host has no backup policy"
 msgstr "لا توجد سياسة نسخ احتياطي لهذا المضيف"
 
@@ -3804,7 +3824,8 @@ msgstr "يتبع هذا المضيف سياسة العلامة الخاصة به
 
 #: backend/api/backups_tag_policies.py:321
 msgid "No tag policy covers this host; there is nothing to switch to"
-msgstr "لا توجد سياسة علامة تنطبق على هذا المضيف؛ لا يوجد ما يمكن التبديل إليه"
+msgstr ""
+"لا توجد سياسة علامة تنطبق على هذا المضيف؛ لا يوجد ما يمكن التبديل إليه"
 
 #: backend/api/image_mode_actions.py:81
 msgid ""
@@ -3847,8 +3868,8 @@ msgid ""
 "Cloning to a virtual machine needs the Enterprise backup operations and "
 "virtualization engines"
 msgstr ""
-"يحتاج الاستنساخ إلى آلة افتراضية إلى محرّكَي عمليات النسخ الاحتياطي والمحاكاة "
-"الافتراضية من إصدار Enterprise"
+"يحتاج الاستنساخ إلى آلة افتراضية إلى محرّكَي عمليات النسخ الاحتياطي "
+"والمحاكاة الافتراضية من إصدار Enterprise"
 
 #: backend/api/backups_clone.py:61
 msgid "This host is not backed up to a storage host"
@@ -3873,8 +3894,8 @@ msgid ""
 "This host's backups are encrypted to the escrow key, which SysManage never "
 "holds: it cannot read them to clone"
 msgstr ""
-"النسخ الاحتياطية لهذا المضيف مشفّرة بمفتاح الضمان الذي لا يحتفظ به SysManage "
-"أبدًا: لذا لا يستطيع قراءتها لاستنساخها"
+"النسخ الاحتياطية لهذا المضيف مشفّرة بمفتاح الضمان الذي لا يحتفظ به SysManage"
+" أبدًا: لذا لا يستطيع قراءتها لاستنساخها"
 
 #: backend/api/backups_clone.py:70
 msgid ""
@@ -3899,8 +3920,8 @@ msgstr "هذه اللقطة ليست من اللقطات التي يحتفظ ب�
 #: backend/api/backups_clone.py:75
 msgid ""
 "That snapshot is sealed to a post-quantum key, which the installer a clone "
-"boots cannot read yet: clone a snapshot taken before the host's key became a "
-"post-quantum one"
+"boots cannot read yet: clone a snapshot taken before the host's key became a"
+" post-quantum one"
 msgstr ""
 "هذه اللقطة مختومة بمفتاح ما بعد الكم، ولا يستطيع المثبّت الذي يقلع به "
 "الاستنساخ قراءته بعد: استنسخ لقطة التُقطت قبل أن يصبح مفتاح المضيف مفتاح ما "
@@ -4000,8 +4021,8 @@ msgstr "لا يستطيع وكيل هذا المضيف تثبيت restate بعد
 
 #: backend/api/backups_equip.py:69
 msgid ""
-"restate has no package the agent can install on this operating system; build "
-"and install it by hand (see restate's README)"
+"restate has no package the agent can install on this operating system; build"
+" and install it by hand (see restate's README)"
 msgstr ""
 "لا توجد حزمة restate يستطيع الوكيل تثبيتها على نظام التشغيل هذا؛ ابنِها "
 "وثبّتها يدويًا (راجع ملف README الخاص بـ restate)"
@@ -4079,7 +4100,8 @@ msgstr "يجب أن يكون منفذ الوكيل الوسيط بين 1 و65535
 
 #: backend/api/backups_transport.py:58
 msgid "The pinned key must be a SHA-256 in hex (64 characters)"
-msgstr "يجب أن يكون المفتاح المثبَّت قيمة SHA-256 بالصيغة الست عشرية (64 حرفًا)"
+msgstr ""
+"يجب أن يكون المفتاح المثبَّت قيمة SHA-256 بالصيغة الست عشرية (64 حرفًا)"
 
 #: backend/api/backups_transport.py:61
 msgid "The proxy's CA must be a PEM certificate"
@@ -4091,8 +4113,8 @@ msgstr "حدد 25 قاعدة لعرض النطاق على الأكثر"
 
 #: backend/api/backups_transport.py:123
 msgid ""
-"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours "
-"and a rate (08-18 2MiB/s)"
+"A bandwidth rule is a rate (512KiB/s, 2MiB/s, 1GiB/s or unlimited), or hours"
+" and a rate (08-18 2MiB/s)"
 msgstr ""
 "قاعدة عرض النطاق هي معدل (512KiB/s أو 2MiB/s أو 1GiB/s أو unlimited)، أو "
 "ساعات ومعدل (08-18 2MiB/s)"
@@ -4115,7 +4137,8 @@ msgstr "ساعة واحدة واردة في قاعدتين لعرض النطاق
 
 #: backend/api/backups_transport.py:163
 msgid "Bandwidth limits by the hour need the Professional+ backup engine"
-msgstr "تتطلب حدود عرض النطاق حسب الساعة محرك النسخ الاحتياطي في Professional+"
+msgstr ""
+"تتطلب حدود عرض النطاق حسب الساعة محرك النسخ الاحتياطي في Professional+"
 
 #: backend/api/hardware_health.py:250
 msgid "Hardware event not found"
@@ -4136,6 +4159,62 @@ msgstr "يتطلب التثبيت التلقائي ترخيص SysManage Enterpri
 #: backend/api/hardware_health.py:487
 msgid "The setting could not be saved"
 msgstr "تعذّر حفظ الإعداد"
+
+#: backend/api/backups_rekey.py:37 backend/services/backup_key_release.py:147
+msgid "This host's backups are not encrypted"
+msgstr "النسخ الاحتياطية لهذا المضيف غير مشفّرة"
+
+#: backend/api/backups_rekey.py:42
+msgid ""
+"Moving backups onto a post-quantum key needs the Professional+ backup engine"
+msgstr ""
+"يتطلب نقل النسخ الاحتياطية إلى مفتاح ما بعد كمّي محرك النسخ الاحتياطي في "
+"Professional+"
+
+#: backend/api/backups_rekey.py:49
+msgid ""
+"This host's current backup key is not a post-quantum one yet; rotate the key"
+" once every machine that writes its backups runs restate 5.1 or later"
+msgstr ""
+"مفتاح النسخ الاحتياطي الحالي لهذا المضيف ليس ما بعد كمّي بعد؛ دوِّر المفتاح "
+"بمجرد أن يشغّل كل جهاز يكتب نسخه الاحتياطية restate 5.1 أو أحدث"
+
+#: backend/api/backups_rekey.py:57
+msgid ""
+"This host's restate cannot move its backups onto the post-quantum key; "
+"upgrade it to 5.5.0.1 or later"
+msgstr ""
+"لا يستطيع restate على هذا المضيف نقل نسخه الاحتياطية إلى المفتاح ما بعد "
+"الكمّي؛ رقِّه إلى 5.5.0.1 أو أحدث"
+
+#: backend/api/backups_rekey.py:63
+msgid "Moving backups onto the post-quantum key needs restate-proxy"
+msgstr ""
+"يتطلب نقل النسخ الاحتياطية إلى المفتاح ما بعد الكمّي وجود restate-proxy"
+
+#: backend/api/backups_rekey.py:68
+msgid ""
+"The storage host's restate or restate-proxy is too old to move backups onto "
+"the post-quantum key; upgrade both to 5.5.0.1 or later"
+msgstr ""
+"إصدار restate أو restate-proxy على مضيف التخزين قديم جدًا لنقل النسخ "
+"الاحتياطية إلى المفتاح ما بعد الكمّي؛ رقِّ كليهما إلى 5.5.0.1 أو أحدث"
+
+#: backend/api/backups_rekey.py:72
+msgid "A step of this move is already under way"
+msgstr "هناك خطوة من هذا النقل قيد التنفيذ بالفعل"
+
+#: backend/api/backups_rekey.py:76
+msgid ""
+"The undo journal can be removed only after the backups read back with the "
+"post-quantum key alone"
+msgstr ""
+"لا يمكن إزالة سجل التراجع إلا بعد قراءة النسخ الاحتياطية من جديد بالمفتاح ما"
+" بعد الكمّي وحده"
+
+#: backend/api/backups_rekey.py:80
+msgid "This backup target has no storage host"
+msgstr "ليس لهدف النسخ الاحتياطي هذا مضيف تخزين"
 
 #: backend/api/scim.py:59
 msgid "SCIM provisioning requires a SysManage Professional+ license."
@@ -4329,7 +4408,8 @@ msgstr ""
 "ملح كلمة المرور يستخدم القيمة الافتراضية ولكن تم تغيير سر JWT. تشغيل: "
 "{command}"
 
-#: backend/api/ubuntu_pro_settings.py:95 backend/api/ubuntu_pro_settings.py:339
+#: backend/api/ubuntu_pro_settings.py:95
+#: backend/api/ubuntu_pro_settings.py:339
 msgid "Ubuntu Pro key must start with 'C' for contract-based keys"
 msgstr "يجب أن يبدأ مفتاح Ubuntu Pro بـ 'C' للمفاتيح القائمة على العقود"
 
@@ -4466,7 +4546,8 @@ msgstr "التسجيل تم امتصاصه: كان المضيف قد حُذف م
 
 #: backend/api/host.py:866
 #, python-format
-msgid "Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
+msgid ""
+"Host '%(fqdn)s' enrolled into tenant %(tenant_id)s via enrollment token"
 msgstr "تم تسجيل مستضياف '%(fqdn)s' في المستأجر %(tenant_id)s عبر رمز التسجيل"
 
 #: backend/api/agent_poll.py:149
@@ -4554,7 +4635,8 @@ msgstr "غير نشط ملف التعريف الذي يقوم هذا النمو�
 msgid ""
 "The job template or its profile changed after this launch was asked for; "
 "launch it again"
-msgstr "تغير نموذج الوظيفة أو ملفها الشخصي بعد طلب إطلاقه؛ قم بإطلاقه مرة أخرى"
+msgstr ""
+"تغير نموذج الوظيفة أو ملفها الشخصي بعد طلب إطلاقه؛ قم بإطلاقه مرة أخرى"
 
 #: backend/api/config_mgmt_jobs.py:665
 msgid "This job has already finished"
@@ -4564,15 +4646,15 @@ msgstr "انتهت هذه الوظيفة بالفعل"
 msgid "Cancelled by an operator"
 msgstr "ألغاه مشغل"
 
-#: backend/api/message_handlers.py:215
+#: backend/api/message_handlers.py:216
 msgid "Failed to process diagnostic result"
 msgstr "فشل في معالجة نتيجة التشخيص"
 
-#: backend/api/message_handlers.py:316
+#: backend/api/message_handlers.py:317
 msgid "Missing message_id in command acknowledgment"
 msgstr "لم يتم تحديد معرف الرسالة في تأكيد الطلب"
 
-#: backend/api/message_handlers.py:341
+#: backend/api/message_handlers.py:342
 msgid "This session cannot acknowledge another host's message"
 msgstr "لا يمكن لهذه الجلسة الإقرار برسالة مضيف آخر"
 
@@ -4581,7 +4663,8 @@ msgid ""
 "This server takes an enrollment token when multi-tenancy is on, and a "
 "registration key otherwise."
 msgstr ""
-"يقبل هذا الخادم رمز تسجيل عند تفعيل تعدد المستأجرين، ومفتاح تسجيل في غير ذلك."
+"يقبل هذا الخادم رمز تسجيل عند تفعيل تعدد المستأجرين، ومفتاح تسجيل في غير "
+"ذلك."
 
 #: backend/api/first_boot_snippets.py:169
 msgid "Choose the tenant the new hosts should join."
@@ -4642,7 +4725,8 @@ msgstr "لم يتم تحديد حزم للاستعراض"
 
 #: backend/api/packages_operations.py:185
 #, python-format
-msgid "Queued installation of %(package_count)d packages on host %(host_fqdn)s"
+msgid ""
+"Queued installation of %(package_count)d packages on host %(host_fqdn)s"
 msgstr "تثبيت موقوف لـ %(package_count)d حزم على المستضيء %(host_fqdn)s"
 
 #: backend/api/packages_operations.py:205
@@ -4734,11 +4818,11 @@ msgstr "يلزم امتلاك صلاحيات المسؤول لإعادة تشغ�
 #: backend/api/license_management.py:340
 #, python-format
 msgid ""
-"This server has no restart helper installed. Restart SysManage on the server "
-"with: %(command)s"
+"This server has no restart helper installed. Restart SysManage on the server"
+" with: %(command)s"
 msgstr ""
-"لم يُثبَّت مساعد إعادة التشغيل على هذا الخادم. أعد تشغيل SysManage على الخادم "
-"باستخدام: %(command)s"
+"لم يُثبَّت مساعد إعادة التشغيل على هذا الخادم. أعد تشغيل SysManage على "
+"الخادم باستخدام: %(command)s"
 
 #: backend/api/license_management.py:348
 msgid "A restart of SysManage has already been requested."
@@ -4809,8 +4893,8 @@ msgstr "اسم المستخدم أو كلمة المرور غير صحيحة"
 
 #: backend/api/auth.py:407
 msgid ""
-"Multi-factor authentication is required for this account. Please enroll from "
-"your profile page before signing in."
+"Multi-factor authentication is required for this account. Please enroll from"
+" your profile page before signing in."
 msgstr ""
 "تتطلب عملية تسجيل الدخول إلى هذا الحساب المصادقة متعددة العوامل. يرجى "
 "التسجيل من صفحة ملفك الشخصي قبل تسجيل الدخول."
@@ -4841,14 +4925,14 @@ msgstr " تم تغيير كلمة المرور بنجاح"
 
 #: backend/api/profile.py:261
 msgid ""
-"Profile images cannot be uploaded on this server: it runs Python 3.10, where "
-"the image library still has security issues that are fixed only for Python "
+"Profile images cannot be uploaded on this server: it runs Python 3.10, where"
+" the image library still has security issues that are fixed only for Python "
 "3.11 and later. Move the server to Python 3.11 or later (Ubuntu 24.04 or "
 "newer) to upload images."
 msgstr ""
 "لا يمكن رفع صور الملف الشخصي على هذا الخادم: فهو يعمل بـ Python 3.10، وما "
-"زالت مكتبة الصور فيه تحمل مشكلات أمنية لم تُصلح إلا لـ Python 3.11 وما بعده. "
-"انقل الخادم إلى Python 3.11 أو أحدث (Ubuntu 24.04 أو أحدث) لرفع الصور."
+"زالت مكتبة الصور فيه تحمل مشكلات أمنية لم تُصلح إلا لـ Python 3.11 وما بعده."
+" انقل الخادم إلى Python 3.11 أو أحدث (Ubuntu 24.04 أو أحدث) لرفع الصور."
 
 #: backend/api/profile.py:271
 msgid "File size too large. Maximum allowed size is 5MB."
@@ -4893,8 +4977,10 @@ msgstr "لا توجد ترقيات نظام التشغيل متاحة لهذا �
 
 #: backend/api/updates/os_upgrade_routes.py:388
 #, python-format
-msgid "Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
-msgstr "بدء تحديث نظام التشغيل على مستضياف %(fqdn)s مع %(upgrade_count)d تحديث"
+msgid ""
+"Initiated OS upgrade on host %(fqdn)s with %(upgrade_count)d upgrade(s)"
+msgstr ""
+"بدء تحديث نظام التشغيل على مستضياف %(fqdn)s مع %(upgrade_count)d تحديث"
 
 #: backend/api/updates/os_upgrade_routes.py:446
 msgid "Failed to queue OS upgrade command"
@@ -5029,7 +5115,8 @@ msgstr "نوع غير معروف: %(kind)s (مسموح به: %(allowed)s)"
 #: backend/api/dynamic_secrets.py:159
 #, python-format
 msgid ""
-"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, ttl=%(ttl)ds)"
+"Issued dynamic secret '%(name)s' (kind=%(kind)s, role=%(role)s, "
+"ttl=%(ttl)ds)"
 msgstr ""
 "أرسلت سرية ديناميكية '%(name)s' (نوع=%(kind)s, الدور=%(role)s, فترة "
 "الصلاحية=%(ttl)ds)"
@@ -5086,7 +5173,8 @@ msgstr "تم طلب تهيئة VMM"
 
 #: backend/api/child_host_virtualization_enable.py:306
 msgid ""
-"VMM initialization requested. The agent will enable and start the vmd daemon."
+"VMM initialization requested. The agent will enable and start the vmd "
+"daemon."
 msgstr "تم طلب تهيئة VMM. سيقوم الوكيل بتمكين وبدء عفريت vmd."
 
 #: backend/api/child_host_virtualization_enable.py:348
@@ -5115,8 +5203,8 @@ msgstr "طلب تمهيد bhyve"
 
 #: backend/api/child_host_virtualization_enable.py:433
 msgid ""
-"bhyve initialization requested. The agent will load vmm.ko and configure the "
-"system for bhyve virtual machines."
+"bhyve initialization requested. The agent will load vmm.ko and configure the"
+" system for bhyve virtual machines."
 msgstr ""
 "طلب تمهيد bhyve. سيفك حمل vmm.ko وت congigure النظام لدعم ماكنات bhyve "
 "الافتراضية."
@@ -5147,8 +5235,8 @@ msgstr "طلب تمكين الوحدات النمطية لـ KVM"
 
 #: backend/api/child_host_virtualization_enable.py:558
 msgid ""
-"KVM modules enable requested. The agent will load the KVM kernel modules via "
-"modprobe."
+"KVM modules enable requested. The agent will load the KVM kernel modules via"
+" modprobe."
 msgstr ""
 "طلب تمكين الوحدات النمطية لـ KVM. سيعمل الوكيل على تحميل الوحدات النمطية لـ "
 "KVM باستخدام modprobe."
@@ -5228,8 +5316,8 @@ msgid ""
 "Each path rule is one line of up to 512 characters, without leading or "
 "trailing spaces or a leading #"
 msgstr ""
-"كل قاعدة مسار هي سطر يحتوي على ما يصل إلى 512 حرف، بدون فراغات في البداية أو "
-"النهاية أو علامة # في البداية"
+"كل قاعدة مسار هي سطر يحتوي على ما يصل إلى 512 حرف، بدون فراغات في البداية أو"
+" النهاية أو علامة # في البداية"
 
 #: backend/api/backups.py:225 backend/api/backups_drift.py:103
 #: backend/api/backups_browse.py:96
@@ -5270,8 +5358,8 @@ msgstr "لا توجد سياسة نسخ احتياطي"
 
 #: backend/api/backups.py:455
 msgid ""
-"This host's backup target still uses NFS, which SysManage no longer supports "
-"for backups. Switch the target to restate-proxy."
+"This host's backup target still uses NFS, which SysManage no longer supports"
+" for backups. Switch the target to restate-proxy."
 msgstr ""
 "لا تزال وجهة النسخ الاحتياطي لهذا المضيف تستخدم NFS، الذي لم يعد SysManage "
 "يدعمه للنسخ الاحتياطي. حوّل الوجهة إلى restate-proxy."
@@ -5286,8 +5374,8 @@ msgid ""
 "This host's backup target is on restate-proxy, which is not set up yet: "
 "choose the storage host that runs restate-proxy"
 msgstr ""
-"وجهة النسخ الاحتياطي لهذا المضيف تستخدم restate-proxy، الذي لم يُعدّ بعد: اختر "
-"مضيف التخزين الذي يشغّل restate-proxy"
+"وجهة النسخ الاحتياطي لهذا المضيف تستخدم restate-proxy، الذي لم يُعدّ بعد: "
+"اختر مضيف التخزين الذي يشغّل restate-proxy"
 
 #: backend/api/backups.py:483
 msgid "This host's backup is not configured yet"
@@ -5316,8 +5404,8 @@ msgid ""
 "recovery runbook describes."
 msgstr ""
 "هذه النسخة الاحتياطية مشفرة بمفتاح الضمان للطوارئ الخاص بك، والذي لا يحتفظ "
-"به SysManage أبدًا. استعدها يدويًا باستخدام restate وهذا المفتاح كما يصف دليل "
-"استرداد الخادم."
+"به SysManage أبدًا. استعدها يدويًا باستخدام restate وهذا المفتاح كما يصف "
+"دليل استرداد الخادم."
 
 #: backend/api/backups.py:684 backend/api/backups_drift.py:114
 #: backend/api/backups_browse.py:66
@@ -5338,8 +5426,8 @@ msgid ""
 "SysManage has no firewall rules it can apply to %s, so nothing was sent to "
 "the host."
 msgstr ""
-"لا يملك SysManage قواعد جدار حماية يمكنه تطبيقها على %s، لذا لم يُرسل أي شيء "
-"إلى المضيف."
+"لا يملك SysManage قواعد جدار حماية يمكنه تطبيقها على %s، لذا لم يُرسل أي شيء"
+" إلى المضيف."
 
 #: backend/api/firewall_roles_helpers.py:63
 #: backend/services/agent_capability_service.py:368
@@ -5373,17 +5461,17 @@ msgstr "يجب أن يكون اسم دور جدار الحماية 100 حرفا�
 msgid "Firewall role name cannot be empty"
 msgstr "لا يمكن ترك اسم دور الجدار الناري فارغًا"
 
-#: backend/api/config_mgmt_profiles.py:199
-#: backend/api/config_mgmt_profiles.py:251
+#: backend/api/config_mgmt_profiles.py:206
+#: backend/api/config_mgmt_profiles.py:258
 #, python-format
 msgid "A profile named '%s' already exists"
 msgstr "يوجد ملف تعريف باسم '%s' بالفعل"
 
-#: backend/api/config_mgmt_profiles.py:276
+#: backend/api/config_mgmt_profiles.py:286
 msgid "Profile deleted"
 msgstr "تم حذف الملف التعريفي"
 
-#: backend/api/config_mgmt_profiles.py:392
+#: backend/api/config_mgmt_profiles.py:407
 msgid "Assignment removed"
 msgstr "تم إزالة التعيين"
 
@@ -5527,8 +5615,8 @@ msgid ""
 "Secrets deployment requires a SysManage Professional+ license. Please "
 "upgrade to access this feature."
 msgstr ""
-"يتطلب نشر الأسرار ترخيص SysManage Professional+. يرجى الترقية للوصول إلى هذه "
-"الميزة."
+"يتطلب نشر الأسرار ترخيص SysManage Professional+. يرجى الترقية للوصول إلى هذه"
+" الميزة."
 
 #: backend/api/secrets/deployment.py:56
 msgid "Use /api/v1/secrets/deploy-ssh-keys with Pro+ license"
@@ -5578,10 +5666,11 @@ msgstr ""
 "للوصول إلى هذه الميزة."
 
 #: backend/api/reboot_orchestration.py:138
-msgid "No running child hosts found. Use the standard reboot endpoint instead."
+msgid ""
+"No running child hosts found. Use the standard reboot endpoint instead."
 msgstr ""
-"لم يتم العثور على مضيفين فرعيين قيد التشغيل. استخدم نقطة نهاية إعادة التشغيل "
-"القياسية بدلاً من ذلك."
+"لم يتم العثور على مضيفين فرعيين قيد التشغيل. استخدم نقطة نهاية إعادة التشغيل"
+" القياسية بدلاً من ذلك."
 
 #: backend/api/reboot_orchestration.py:207
 #, python-format
@@ -5598,8 +5687,8 @@ msgstr "لم يتم العثور على ملف الترقية"
 
 #: backend/api/upgrade_profiles.py:78
 msgid ""
-"Scheduled upgrade profiles require a SysManage Professional+ license. Please "
-"upgrade to access this feature."
+"Scheduled upgrade profiles require a SysManage Professional+ license. Please"
+" upgrade to access this feature."
 msgstr ""
 "تتطلب ملفات تعريف الترقية المجدولة ترخيص SysManage Professional+. يرجى "
 "الترقية للوصول إلى هذه الميزة."
@@ -5795,8 +5884,8 @@ msgid ""
 "The storage host's restate cannot keep a held snapshot through a prune; "
 "upgrade it to 3.4.0.0 or later first"
 msgstr ""
-"لا يستطيع restate على مضيف التخزين الإبقاء على لقطة محجوزة أثناء التقليم؛ قم "
-"أولاً بترقيته إلى 3.4.0.0 أو أحدث"
+"لا يستطيع restate على مضيف التخزين الإبقاء على لقطة محجوزة أثناء التقليم؛ قم"
+" أولاً بترقيته إلى 3.4.0.0 أو أحدث"
 
 #: backend/api/backups_legal_hold.py:51
 msgid "This snapshot is already on hold"
@@ -5911,7 +6000,8 @@ msgstr "تم بدء نشر برنامج مكافحة الفيروسات لجمي
 #: backend/api/antivirus_status.py:296
 #, python-format
 msgid ""
-"Antivirus deployment initiated for %(success_count)d of %(total_count)d hosts"
+"Antivirus deployment initiated for %(success_count)d of %(total_count)d "
+"hosts"
 msgstr ""
 "تم بدء نشر برنامج مكافحة الفيروسات لـ %(success_count)d من %(total_count)d "
 "المستضياف"
@@ -5934,8 +6024,8 @@ msgid ""
 "%(package)s needs at least %(needed)d MB of memory and swap; this host has "
 "%(total)d MB of memory and %(swap)d MB of swap"
 msgstr ""
-"يحتاج %(package)s إلى ذاكرة وتبديل على الأقل %(needed)d ميجابايت؛ هذا المضيف "
-"لديه %(total)d ميجابايت من الذاكرة و%(swap)d ميجابايت من التبديل"
+"يحتاج %(package)s إلى ذاكرة وتبديل على الأقل %(needed)d ميجابايت؛ هذا المضيف"
+" لديه %(total)d ميجابايت من الذاكرة و%(swap)d ميجابايت من التبديل"
 
 #: backend/api/antivirus_status.py:441
 msgid ""
@@ -6055,46 +6145,46 @@ msgstr "لا يوجد نسخة مُنشورة %s لتصديرها"
 msgid "ensure ISO output dir exists"
 msgstr " đảm bảo وجود دليل الإخراج ISO"
 
-#: backend/api/packages.py:117
+#: backend/api/packages.py:118
 msgid "Failed to retrieve package managers"
 msgstr "فشل في استرداد مديري الحزم"
 
-#: backend/api/packages.py:249
+#: backend/api/packages.py:250
 msgid "Failed to retrieve OS versions"
 msgstr "فشل في استرداد إصدارات نظام التشغيل"
 
-#: backend/api/packages.py:302
+#: backend/api/packages.py:303
 #, python-format
 msgid "Failed to retrieve packages for manager %(manager_name)s"
 msgstr "فشل في استرداد الحزم الخاصة بالمدير %(manager_name)s"
 
-#: backend/api/packages.py:324
+#: backend/api/packages.py:325
 #, python-format
 msgid "No active hosts found for %(os_name)s %(os_version)s"
 msgstr "لم يتم العثور على أي مستضيئات نشطة لـ %(os_name)s %(os_version)s"
 
-#: backend/api/packages.py:356
+#: backend/api/packages.py:357
 #, python-format
 msgid "Package collection requested from %(count)d host(s)"
 msgstr "طلب مجموعة الحزم من_hosts(s)%(count)d"
 
-#: backend/api/packages.py:370
+#: backend/api/packages.py:371
 msgid "Failed to request package refresh"
 msgstr "فشل في طلب تحديث قائمة الحزم"
 
-#: backend/api/packages.py:481
+#: backend/api/packages.py:482
 msgid "Failed to retrieve installation history"
 msgstr "فشل في استرداد سجل التثبيت"
 
-#: backend/api/packages.py:514
+#: backend/api/packages.py:515
 msgid "Installation record not found"
 msgstr "لم يتم العثور على سجل التثبيت"
 
-#: backend/api/packages.py:528
+#: backend/api/packages.py:529
 msgid "Installation record deleted successfully"
 msgstr "تم حذف سجل التثبيت بنجاح"
 
-#: backend/api/packages.py:541
+#: backend/api/packages.py:542
 msgid "Failed to delete installation record"
 msgstr "فشل في حذف سجل التثبيت"
 
@@ -6213,9 +6303,9 @@ msgstr ""
 
 #: backend/api/backups_recovery.py:63
 msgid ""
-"This host still reports in: rebuilding it as itself on another machine would "
-"put two live machines on one host. Shut it down first, or migrate it with a "
-"new name"
+"This host still reports in: rebuilding it as itself on another machine would"
+" put two live machines on one host. Shut it down first, or migrate it with a"
+" new name"
 msgstr ""
 "لا يزال هذا المضيف يرسل تقاريره: إعادة بنائه بهويته نفسها على جهاز آخر ستضع "
 "جهازين يعملان على مضيف واحد. أوقف تشغيله أولًا، أو رحّله باسم جديد"
@@ -6379,8 +6469,8 @@ msgstr "لم يتم العثور على تكوين المنصة"
 
 #: backend/api/repository_mirroring_helpers.py:37
 msgid ""
-"Disabled after repeated sync failures. Fix the cause, then enable the mirror "
-"again."
+"Disabled after repeated sync failures. Fix the cause, then enable the mirror"
+" again."
 msgstr ""
 "تم تعطيله بعد فشل التزامن المتكرر. قم بإصلاح السبب، ثم قم بتمكين المرآة مرة "
 "أخرى."
@@ -6409,16 +6499,16 @@ msgid ""
 "Snap store proxy requires a SysManage Professional+ license. Please upgrade "
 "to access this feature."
 msgstr ""
-"يتطلب مستودع العروض ترخيص SysManage Professional+. يرجى الترقية لاستخدام هذه "
-"الميزة."
+"يتطلب مستودع العروض ترخيص SysManage Professional+. يرجى الترقية لاستخدام هذه"
+" الميزة."
 
 #: backend/api/repository_mirroring_helpers.py:88
 msgid ""
 "Container image registry proxy requires a SysManage Professional+ license. "
 "Please upgrade to access this feature."
 msgstr ""
-"تتطلب واجهة مستودع الصور للحاويات ترخيص SysManage مهني أو أعلى. يرجى الترقية "
-"للاستفادة من هذه الميزة."
+"تتطلب واجهة مستودع الصور للحاويات ترخيص SysManage مهني أو أعلى. يرجى الترقية"
+" للاستفادة من هذه الميزة."
 
 #: backend/api/repository_mirroring_setup.py:141
 msgid "Could not build the mirror tools install plan"
@@ -6579,11 +6669,11 @@ msgstr "يتطلب تكرار المستودع لإعادة توجيه المض�
 msgid "Snap store proxy is required to repoint a host's snaps"
 msgstr "يُطلب وسيط متجر Snap لإعادة توجيه Snaps لجهاز مضيف"
 
-#: backend/api/content_lifecycle_promotion.py:725
+#: backend/api/content_lifecycle_promotion.py:726
 msgid "Container image registry proxy is required to repoint images"
 msgstr "يتطلب تسجيل مصادقة صورة الحاوية وسيطًا."
 
-#: backend/api/content_lifecycle_promotion.py:733
+#: backend/api/content_lifecycle_promotion.py:734
 msgid "This content view has no captured images"
 msgstr "هذه وجهة المحتوى ليس لديها صور ملتقطة"
 
@@ -6602,7 +6692,8 @@ msgstr " رفض الوصول: يتطلب دور ADD_ENABLED_PACKAGE_MANAGER"
 #: backend/api/enabled_package_managers.py:303
 #, python-format
 msgid ""
-"Package manager '%(package_manager)s' is already enabled for OS '%(os_name)s'"
+"Package manager '%(package_manager)s' is already enabled for OS "
+"'%(os_name)s'"
 msgstr ""
 "'مدير الحزم '%(package_manager)s' تم تمكينه بالفعل لنظام التشغيل "
 "'%(os_name)s'"
@@ -6789,8 +6880,8 @@ msgid ""
 "once it has reported in"
 msgstr ""
 "لا يستطيع restate على مضيف التخزين الاحتفاظ باللقطات السنوية بعد: حدِّث "
-"restate هناك إلى 2.2.0.12 أو أحدث، ثم احفظ السياسة بدون سنوات وحدِّدها بعد أن "
-"يُبلغ عن حالته"
+"restate هناك إلى 2.2.0.12 أو أحدث، ثم احفظ السياسة بدون سنوات وحدِّدها بعد "
+"أن يُبلغ عن حالته"
 
 #: backend/api/machines.py:168
 #, python-format
@@ -7074,7 +7165,8 @@ msgstr ""
 msgid ""
 "Message %(message_id)s permanently failed after %(attempts)d attempts: "
 "%(error)s"
-msgstr "رسالة %(message_id)s فشلت بشكل دائم بعد %(attempts)d محاولة: %(error)s"
+msgstr ""
+"رسالة %(message_id)s فشلت بشكل دائم بعد %(attempts)d محاولة: %(error)s"
 
 #: backend/websocket/queue_operations.py:840
 #, python-format
@@ -7120,8 +7212,8 @@ msgid ""
 "You have sent commands to too many hosts one at a time; this request cannot "
 "wait for approval, so it was refused"
 msgstr ""
-"لقد أرسلت أوامر إلى عدد كبير جدًا من المضيفين واحدًا تلو الآخر؛ لا يمكن لهذا "
-"الطلب انتظار الموافقة، لذا تم رفضه"
+"لقد أرسلت أوامر إلى عدد كبير جدًا من المضيفين واحدًا تلو الآخر؛ لا يمكن لهذا"
+" الطلب انتظار الموافقة، لذا تم رفضه"
 
 #: backend/services/agent_capability_service.py:371
 #, python-brace-format
@@ -7279,8 +7371,9 @@ msgid ""
 "Save a break-glass escrow key first: the SysManage server's own backup is "
 "encrypted to it, so restoring OpenBAO never needs a key kept inside OpenBAO"
 msgstr ""
-"احفظ أولًا مفتاح ضمان للطوارئ: تُشفَّر النسخة الاحتياطية لخادم SysManage نفسه "
-"بهذا المفتاح، فلا تحتاج استعادة OpenBAO أبدًا إلى مفتاح محفوظ داخل OpenBAO"
+"احفظ أولًا مفتاح ضمان للطوارئ: تُشفَّر النسخة الاحتياطية لخادم SysManage "
+"نفسه بهذا المفتاح، فلا تحتاج استعادة OpenBAO أبدًا إلى مفتاح محفوظ داخل "
+"OpenBAO"
 
 #: backend/services/cloud_backup_tick.py:381
 msgid "iCloud sign-in ends soon: sign in again"
@@ -7289,20 +7382,16 @@ msgstr "ينتهي تسجيل الدخول إلى iCloud قريبًا: سجّل 
 #: backend/services/cloud_backup_tick.py:383
 #, python-format
 msgid ""
-"The iCloud sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its photos until someone signs in again.\n"
+"The iCloud sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its photos until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on this account. You will "
-"need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on this account. You will need the Apple ID's two-factor code."
 msgstr ""
-"ينتهي تسجيل الدخول إلى iCloud للحساب %(account)s في حدود %(date)s. بعد ذلك "
-"لن يتمكن SysManage من تنزيل صوره حتى يسجّل أحد الدخول مرة أخرى.\n"
+"ينتهي تسجيل الدخول إلى iCloud للحساب %(account)s في حدود %(date)s. بعد ذلك لن يتمكن SysManage من تنزيل صوره حتى يسجّل أحد الدخول مرة أخرى.\n"
 "\n"
-"افتح النسخ الاحتياطية، ثم النسخ الاحتياطي السحابي، واضغط اتصال لهذا الحساب. "
-"ستحتاج إلى رمز المصادقة الثنائية لـ Apple ID."
+"افتح النسخ الاحتياطية، ثم النسخ الاحتياطي السحابي، واضغط اتصال لهذا الحساب. ستحتاج إلى رمز المصادقة الثنائية لـ Apple ID."
 
 #: backend/services/fleet_four_eyes.py:207
-#: backend/services/fleet_rate_hold.py:438
+#: backend/services/fleet_rate_hold.py:453
 #, python-brace-format
 msgid ""
 "This action is aimed at {count} hosts and waits for a second person to "
@@ -7370,30 +7459,32 @@ msgstr "إذا لم تطلب هذا الرمز، يمكنك تجاهل هذه ا
 
 #: backend/services/federation_policy_apply_service.py:53
 msgid ""
-"The policy could not be applied on this site. The server log has the details."
+"The policy could not be applied on this site. The server log has the "
+"details."
 msgstr "تعذر تطبيق السياسة على هذا الموقع. سجلات الخادم تحتوي على التفاصيل."
 
-#: backend/services/volume_owner_credentials.py:82
+#: backend/services/volume_owner_credentials.py:83
 msgid ""
-"Enter the account name of a volume owner on this Mac (letters, digits, dots, "
-"hyphens and underscores)"
+"Enter the account name of a volume owner on this Mac (letters, digits, dots,"
+" hyphens and underscores)"
 msgstr ""
 "أدخل اسم حساب مالك وحدة التخزين على جهاز Mac هذا (أحرف وأرقام ونقاط وشرطات "
 "وشرطات سفلية)"
 
-#: backend/services/volume_owner_credentials.py:91
+#: backend/services/volume_owner_credentials.py:92
 msgid "Enter the volume owner's password"
 msgstr "أدخل كلمة مرور مالك وحدة التخزين"
 
-#: backend/services/volume_owner_credentials.py:96
-msgid "The password cannot be longer than 1024 characters or hold a line break"
+#: backend/services/volume_owner_credentials.py:97
+msgid ""
+"The password cannot be longer than 1024 characters or hold a line break"
 msgstr "لا يمكن أن تتجاوز كلمة المرور 1024 حرفًا أو أن تحتوي على فاصل أسطر"
 
-#: backend/services/volume_owner_credentials.py:177
+#: backend/services/volume_owner_credentials.py:178
 msgid "OpenBAO could not store the password; check that it is running"
 msgstr "تعذّر على OpenBAO تخزين كلمة المرور؛ تحقق من أنه قيد التشغيل"
 
-#: backend/services/volume_owner_credentials.py:184
+#: backend/services/volume_owner_credentials.py:185
 #: backend/services/cloud_backup_secrets.py:118
 msgid "OpenBAO did not say where it stored the password"
 msgstr "لم يحدد OpenBAO مكان تخزين كلمة المرور"
@@ -7415,7 +7506,8 @@ msgid ""
 "Confirm that packages will be installed, and packages the snapshot did not "
 "have removed, to match the snapshot"
 msgstr ""
-"أكّد أنه ستُثبّت حزم وتُزال الحزم التي لم تكن في اللقطة، ليطابق المضيف اللقطة"
+"أكّد أنه ستُثبّت حزم وتُزال الحزم التي لم تكن في اللقطة، ليطابق المضيف "
+"اللقطة"
 
 #: backend/services/auto_update_runner.py:368
 #, python-format
@@ -7444,7 +7536,8 @@ msgstr ""
 
 #: backend/services/backup_quota.py:218
 #, python-format
-msgid "The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
+msgid ""
+"The plan keeps at least %d snapshots; Snapshots to keep cannot be lower"
 msgstr ""
 "تحتفظ الخطة بما لا يقل عن %d لقطة؛ ولا يمكن أن تكون قيمة \"عدد اللقطات "
 "المحتفظ بها\" أقل من ذلك"
@@ -7461,7 +7554,8 @@ msgstr ""
 msgid ""
 "This target is the operator's backup storage pool; the operator removes it"
 msgstr ""
-"هذه الوجهة هي مجمع تخزين النسخ الاحتياطي الخاص بالمشغّل؛ والمشغّل هو من يزيلها"
+"هذه الوجهة هي مجمع تخزين النسخ الاحتياطي الخاص بالمشغّل؛ والمشغّل هو من "
+"يزيلها"
 
 #: backend/services/backup_quota.py:294
 msgid "Backup storage nearly full"
@@ -7473,8 +7567,8 @@ msgid ""
 "Backups on the storage pool use %(used)s of the %(quota)s quota. Lower "
 "Snapshots to keep, leave more out, or ask for a larger quota."
 msgstr ""
-"تستخدم النسخ الاحتياطية في مجمع التخزين %(used)s من الحصة البالغة %(quota)s. "
-"قلّل \"عدد اللقطات المحتفظ بها\"، أو استبعد المزيد، أو اطلب حصة أكبر."
+"تستخدم النسخ الاحتياطية في مجمع التخزين %(used)s من الحصة البالغة %(quota)s."
+" قلّل \"عدد اللقطات المحتفظ بها\"، أو استبعد المزيد، أو اطلب حصة أكبر."
 
 #: backend/services/backup_quota.py:299
 msgid "Backup storage over quota"
@@ -7488,8 +7582,8 @@ msgid ""
 "existing snapshots are not affected."
 msgstr ""
 "تستخدم النسخ الاحتياطية في مجمع التخزين %(used)s، متجاوزة الحصة البالغة "
-"%(quota)s. ستتوقف النسخ الاحتياطية الجديدة في %(date)s ما لم ينخفض الاستخدام "
-"إلى ما دون الحصة. لا تتأثر عمليات الاستعادة واللقطات الموجودة."
+"%(quota)s. ستتوقف النسخ الاحتياطية الجديدة في %(date)s ما لم ينخفض الاستخدام"
+" إلى ما دون الحصة. لا تتأثر عمليات الاستعادة واللقطات الموجودة."
 
 #: backend/services/backup_quota.py:305
 msgid "New backups blocked: backup storage over quota"
@@ -7569,20 +7663,20 @@ msgstr "لا تحتوي هذه السياسة على مفتاح نسخ احتي�
 msgid "OpenBAO does not hold this policy's backup key"
 msgstr "لا يحتفظ OpenBAO بمفتاح النسخ الاحتياطي لهذه السياسة"
 
-#: backend/services/email_service.py:186
+#: backend/services/email_service.py:203
 msgid "Test Email"
 msgstr "رسالة بريد إلكتروني تجريبية"
 
-#: backend/services/email_service.py:187
+#: backend/services/email_service.py:204
 msgid "This is a test email from SysManage."
 msgstr "هذه رسالة بريد إلكتروني تجريبية من SysManage."
 
-#: backend/services/email_service.py:189
+#: backend/services/email_service.py:206
 msgid ""
 "If you received this email, your SMTP configuration is working correctly."
 msgstr "إذا تلقيت هذه الرسالة، فإن إعدادات SMTP لديك تعمل بشكل صحيح."
 
-#: backend/services/email_service.py:192 backend/services/account_emails.py:91
+#: backend/services/email_service.py:209 backend/services/account_emails.py:91
 #: backend/services/account_emails.py:110
 msgid "SysManage System"
 msgstr "نظام SysManage"
@@ -7605,8 +7699,8 @@ msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 msgstr ""
-"بذور المثبت لا تحتوي على خطوة استعادة يمكن تطبيق اختيار الشبكة عليها؛ لم يتم "
-"تثبيت أي شيء"
+"بذور المثبت لا تحتوي على خطوة استعادة يمكن تطبيق اختيار الشبكة عليها؛ لم يتم"
+" تثبيت أي شيء"
 
 #: backend/services/backup_clone.py:665
 #, python-format
@@ -7661,7 +7755,8 @@ msgid ""
 "To complete your account setup and set your initial password, please click "
 "the following link:"
 msgstr ""
-"لإكمال إعداد حسابك وتعيين كلمة المرور الأولية، يُرجى النقر على الرابط التالي:"
+"لإكمال إعداد حسابك وتعيين كلمة المرور الأولية، يُرجى النقر على الرابط "
+"التالي:"
 
 #: backend/services/account_emails.py:50
 msgid "Set Up Your Account"
@@ -7672,8 +7767,8 @@ msgid ""
 "If you did not expect this email or have questions, please contact your "
 "system administrator."
 msgstr ""
-"إذا لم تكن تتوقع هذه الرسالة أو كانت لديك أسئلة، فيُرجى الاتصال بمسؤول النظام "
-"لديك."
+"إذا لم تكن تتوقع هذه الرسالة أو كانت لديك أسئلة، فيُرجى الاتصال بمسؤول "
+"النظام لديك."
 
 #: backend/services/account_emails.py:56
 msgid "Welcome to SysManage!"
@@ -7703,7 +7798,8 @@ msgstr "تنتهي صلاحية هذه الدعوة خلال 7 أيام."
 msgid "If you did not expect this email, you can ignore it."
 msgstr "إذا لم تكن تتوقع هذه الرسالة، فيمكنك تجاهلها."
 
-#: backend/services/account_emails.py:93 backend/services/account_emails.py:113
+#: backend/services/account_emails.py:93
+#: backend/services/account_emails.py:113
 msgid "Hello,"
 msgstr "مرحبًا،"
 
@@ -7713,8 +7809,8 @@ msgid ""
 "The host refused a command by its own command policy: %s (%s commands are "
 "not accepted there)"
 msgstr ""
-"رفض المضيف أمرًا بموجب سياسة الأوامر الخاصة به: %s (أوامر الفئة %s غير مقبولة "
-"هناك)"
+"رفض المضيف أمرًا بموجب سياسة الأوامر الخاصة به: %s (أوامر الفئة %s غير "
+"مقبولة هناك)"
 
 #: backend/services/cloud_backup_secrets.py:88
 msgid "Enter the Apple ID password"
@@ -7760,19 +7856,19 @@ msgstr "لا تستخدم عملية النسخ الاحتياطي السحاب�
 msgid "This run's password was already released"
 msgstr "تم تسليم كلمة مرور هذا التشغيل بالفعل"
 
-#: backend/services/cloud_backup_secrets.py:264
+#: backend/services/cloud_backup_secrets.py:265
 msgid "This sign-in is not waiting for a code"
 msgstr "تسجيل الدخول هذا لا ينتظر رمزًا"
 
-#: backend/services/cloud_backup_secrets.py:268
+#: backend/services/cloud_backup_secrets.py:269
 msgid "This sign-in waited too long; press Connect again"
 msgstr "انتظر تسجيل الدخول هذا مدة طويلة جدًا؛ اضغط اتصال مرة أخرى"
 
-#: backend/services/cloud_backup_secrets.py:281
+#: backend/services/cloud_backup_secrets.py:282
 msgid "This cloud backup run does not take a code"
 msgstr "تشغيل النسخ الاحتياطي السحابي هذا لا يقبل رمزًا"
 
-#: backend/services/cloud_backup_secrets.py:286
+#: backend/services/cloud_backup_secrets.py:287
 msgid "No two-factor code was entered in time"
 msgstr "لم يُدخل رمز المصادقة الثنائية في الوقت المحدد"
 
@@ -7780,15 +7876,15 @@ msgstr "لم يُدخل رمز المصادقة الثنائية في الوقت
 msgid "This off-site copy has no key yet"
 msgstr "هذه النسخة الاحتياطية خارج الموقع ليس لها مفتاح بعدًا"
 
-#: backend/services/fleet_rate_hold.py:432
+#: backend/services/fleet_rate_hold.py:447
 msgid ""
 "This action is aimed at every host at a site that has not yet reported how "
 "many hosts it has, and waits for a second person to approve it"
 msgstr ""
-"هذا الإجراء موجّه إلى كل مضيف في موقع لم يُبلغ بعد بعدد مضيفيه، وينتظر موافقة "
-"شخص ثانٍ"
+"هذا الإجراء موجّه إلى كل مضيف في موقع لم يُبلغ بعد بعدد مضيفيه، وينتظر "
+"موافقة شخص ثانٍ"
 
-#: backend/services/fleet_rate_hold.py:442
+#: backend/services/fleet_rate_hold.py:457
 #, python-brace-format
 msgid ""
 "You have sent commands to {count} hosts one at a time within a few minutes; "
@@ -7797,15 +7893,15 @@ msgstr ""
 "لقد أرسلت أوامر إلى {count} من المضيفين واحدًا تلو الآخر خلال دقائق قليلة؛ "
 "هذا الأمر ينتظر موافقة شخص ثانٍ"
 
-#: backend/services/fleet_rate_hold.py:500
+#: backend/services/fleet_rate_hold.py:515
 msgid "This request can only be approved from a signed-in session"
 msgstr "لا يمكن الموافقة على هذا الطلب إلا من جلسة مسجَّل الدخول فيها"
 
-#: backend/services/fleet_rate_hold.py:508
+#: backend/services/fleet_rate_hold.py:523
 msgid "You may not perform this request yourself"
 msgstr "لا يحق لك تنفيذ هذا الطلب بنفسك"
 
-#: backend/services/fleet_rate_hold.py:524
+#: backend/services/fleet_rate_hold.py:539
 msgid "Permission denied: approving this request takes the roles it uses"
 msgstr "تم رفض الإذن: تتطلب الموافقة على هذا الطلب الأدوار التي يستخدمها"
 
@@ -7825,8 +7921,8 @@ msgstr "دور أمان واحد أو أكثر غير موجود"
 
 #: backend/services/airgap_bundle_builder.py:39
 msgid ""
-"The air-gap build script is not installed on this server. The server log has "
-"the details."
+"The air-gap build script is not installed on this server. The server log has"
+" the details."
 msgstr ""
 "نص البرنامج النصي لبناء الهواء الفاصل غير مثبت على هذا الخادم. سجلات الخادم "
 "تحتوي على التفاصيل."
@@ -7904,8 +8000,8 @@ msgid ""
 "The off-site copy must be on another storage host; one on the same storage "
 "host is lost with it"
 msgstr ""
-"يجب أن تكون النسخة خارج الموقع على مضيف تخزين آخر؛ فالنسخة الموجودة على مضيف "
-"التخزين نفسه تضيع معه"
+"يجب أن تكون النسخة خارج الموقع على مضيف تخزين آخر؛ فالنسخة الموجودة على مضيف"
+" التخزين نفسه تضيع معه"
 
 #: backend/services/backup_targets.py:105
 msgid "That target already copies, directly or through others, to this one"
@@ -7915,54 +8011,58 @@ msgstr "ذلك الهدف ينسخ بالفعل، مباشرة أو عبر أه�
 msgid "Off-site copies need a newer backup operations engine"
 msgstr "تتطلب النسخ خارج الموقع محركًا أحدث لعمليات النسخ الاحتياطي"
 
-#: backend/services/backup_key_release.py:98
-#: backend/services/backup_key_release.py:174
+#: backend/services/backup_key_release.py:104
+#: backend/services/backup_key_release.py:237
 msgid "No such backup run for this host"
 msgstr "لا توجد مهمة نسخ احتياطي كهذه لهذا المضيف"
 
-#: backend/services/backup_key_release.py:104
+#: backend/services/backup_key_release.py:110
 msgid "This backup run does not need a key"
 msgstr "لا تحتاج مهمة النسخ الاحتياطي هذه إلى مفتاح"
 
-#: backend/services/backup_key_release.py:106
+#: backend/services/backup_key_release.py:112
 msgid "This backup run has already ended"
 msgstr "انتهت مهمة النسخ الاحتياطي هذه بالفعل"
 
-#: backend/services/backup_key_release.py:108
+#: backend/services/backup_key_release.py:114
 msgid "This backup run's key was already released"
 msgstr "سبق إطلاق مفتاح مهمة النسخ الاحتياطي هذه"
 
-#: backend/services/backup_key_release.py:115
+#: backend/services/backup_key_release.py:121
 msgid "This backup run is too old to release its key"
 msgstr "مهمة النسخ الاحتياطي هذه قديمة جدًا لإطلاق مفتاحها"
 
-#: backend/services/backup_key_release.py:133
-msgid "This host's backups are not encrypted"
-msgstr "النسخ الاحتياطية لهذا المضيف غير مشفّرة"
-
-#: backend/services/backup_key_release.py:153
+#: backend/services/backup_key_release.py:167
 msgid "The backup key could not be read; see the server log for details"
 msgstr ""
 "تعذّرت قراءة مفتاح النسخ الاحتياطي؛ راجع سجل الخادم للاطلاع على التفاصيل"
 
-#: backend/services/backup_key_release.py:172
-msgid "Snapshot signing is not turned on"
-msgstr "توقيع اللقطات غير مفعّل"
+#: backend/services/backup_key_release.py:192
+msgid "This host's backups have no post-quantum key"
+msgstr "لا تملك النسخ الاحتياطية لهذا المضيف مفتاحًا ما بعد كمّي"
 
-#: backend/services/backup_key_release.py:181
+#: backend/services/backup_key_release.py:210
+#: backend/services/backup_key_release.py:244
 msgid "Signed backups need the Professional+ backup engine"
 msgstr "تتطلب النسخ الاحتياطية الموقّعة محرك النسخ الاحتياطي في Professional+"
 
-#: backend/services/backup_key_release.py:198
+#: backend/services/backup_key_release.py:224
+#: backend/services/backup_key_release.py:267
 msgid ""
 "The snapshot signing key could not be read; see the server log for details"
-msgstr "تعذّرت قراءة مفتاح توقيع اللقطات؛ راجع سجل الخادم للاطلاع على التفاصيل"
+msgstr ""
+"تعذّرت قراءة مفتاح توقيع اللقطات؛ راجع سجل الخادم للاطلاع على التفاصيل"
+
+#: backend/services/backup_key_release.py:235
+msgid "Snapshot signing is not turned on"
+msgstr "توقيع اللقطات غير مفعّل"
 
 #: backend/services/ubuntu_pro_key_hold.py:57
 msgid ""
-"The key could not be kept in OpenBAO while the enrollment waits for a second "
-"approver"
-msgstr "تعذّر الاحتفاظ بالمفتاح في OpenBAO بينما ينتظر التسجيل موافقة شخص ثانٍ"
+"The key could not be kept in OpenBAO while the enrollment waits for a second"
+" approver"
+msgstr ""
+"تعذّر الاحتفاظ بالمفتاح في OpenBAO بينما ينتظر التسجيل موافقة شخص ثانٍ"
 
 #: backend/services/ubuntu_pro_key_hold.py:68
 msgid "This key belongs to another tenant"
@@ -7983,7 +8083,8 @@ msgstr "نوع غير معروف من بيانات iCloud"
 #: backend/services/cloud_backup_kinds.py:179
 msgid "Notes can only be exported on a Mac signed into the Apple ID"
 msgstr ""
-"لا يمكن تصدير الملاحظات إلا على جهاز Mac مسجَّل الدخول إليه باستخدام Apple ID"
+"لا يمكن تصدير الملاحظات إلا على جهاز Mac مسجَّل الدخول إليه باستخدام Apple "
+"ID"
 
 #: backend/services/cloud_backup_kinds.py:182
 msgid "That Mac is not approved yet"
@@ -8015,8 +8116,8 @@ msgid ""
 "safely or keep them."
 msgstr ""
 "لا تزال هذه النسخ الاحتياطية في التخزين، لكن لا يملكها أي مضيف يديره "
-"SysManage. افتح النسخ الاحتياطية، ثم التخزين، ثم النسخ الاحتياطية لمضيفات لم "
-"تعد موجودة، لإزالتها بأمان أو الاحتفاظ بها."
+"SysManage. افتح النسخ الاحتياطية، ثم التخزين، ثم النسخ الاحتياطية لمضيفات لم"
+" تعد موجودة، لإزالتها بأمان أو الاحتفاظ بها."
 
 #: backend/services/backup_gone_notice.py:76
 msgid "found on storage, owned by no host"
@@ -8092,8 +8193,8 @@ msgstr "لا يوجد أي من المضيفين المختارين لديه ن�
 #: backend/services/backup_reach.py:147
 #, python-format
 msgid ""
-"This host cannot reach the backup storage's restate-proxy (%(address)s, port "
-"%(port)s): %(error)s. Backups need a network path to it, and a certificate "
+"This host cannot reach the backup storage's restate-proxy (%(address)s, port"
+" %(port)s): %(error)s. Backups need a network path to it, and a certificate "
 "this host trusts."
 msgstr ""
 "لا يستطيع هذا المضيف الوصول إلى restate-proxy الخاص بتخزين النسخ الاحتياطي "
@@ -8117,22 +8218,15 @@ msgstr "دُوّرت مفاتيح النسخ الاحتياطي: أنشئ تصد
 #: backend/services/backup_escrow.py:281
 #, python-format
 msgid ""
-"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-"
-"glass export made before this rotation does not hold the new keys, and "
-"backups taken from now on need them.\n"
+"SysManage rotated %(count)d backup encryption key(s) on schedule. A break-glass export made before this rotation does not hold the new keys, and backups taken from now on need them.\n"
 "\n"
-"Open Backups, then a host's Encryption panel, and use \"Break-glass key "
-"export\" to make a new export. Keep it offline, and destroy the old one."
+"Open Backups, then a host's Encryption panel, and use \"Break-glass key export\" to make a new export. Keep it offline, and destroy the old one."
 msgstr ""
-"دوّر SysManage عدد %(count)d من مفاتيح تشفير النسخ الاحتياطي حسب الجدول. لا "
-"يحتوي التصدير الطارئ المُجرى قبل هذا التدوير على المفاتيح الجديدة، والنسخ "
-"الاحتياطية المأخوذة من الآن فصاعدًا تحتاج إليها.\n"
+"دوّر SysManage عدد %(count)d من مفاتيح تشفير النسخ الاحتياطي حسب الجدول. لا يحتوي التصدير الطارئ المُجرى قبل هذا التدوير على المفاتيح الجديدة، والنسخ الاحتياطية المأخوذة من الآن فصاعدًا تحتاج إليها.\n"
 "\n"
-"افتح النسخ الاحتياطية، ثم لوحة \"التشفير\" لأحد المضيفين، واستخدم \"تصدير "
-"المفاتيح لحالات الطوارئ\" لإنشاء تصدير جديد. احفظه دون اتصال، وأتلف التصدير "
-"القديم."
+"افتح النسخ الاحتياطية، ثم لوحة \"التشفير\" لأحد المضيفين، واستخدم \"تصدير المفاتيح لحالات الطوارئ\" لإنشاء تصدير جديد. احفظه دون اتصال، وأتلف التصدير القديم."
 
-#: backend/services/fleet_schedule_approval.py:183
+#: backend/services/fleet_schedule_approval.py:229
 #, python-brace-format
 msgid ""
 "This schedule runs on {count} hosts, so its runs wait until a second person "
@@ -8141,11 +8235,12 @@ msgstr ""
 "يعمل هذا الجدول على {count} من المضيفين، لذا تنتظر عمليات تشغيله حتى يوافق "
 "عليه شخص ثانٍ"
 
-#: backend/services/fleet_schedule_approval.py:271
+#: backend/services/fleet_schedule_approval.py:339
 msgid ""
-"The schedule changed after this approval was asked for; the changed schedule "
-"waits for its own approval"
-msgstr "تغيّر الجدول بعد طلب هذه الموافقة؛ ينتظر الجدول المعدَّل موافقته الخاصة"
+"The schedule changed after this approval was asked for; the changed schedule"
+" waits for its own approval"
+msgstr ""
+"تغيّر الجدول بعد طلب هذه الموافقة؛ ينتظر الجدول المعدَّل موافقته الخاصة"
 
 #: backend/services/malware_policies.py:190
 msgid "Too many paths"
@@ -8256,8 +8351,8 @@ msgstr ""
 
 #: backend/services/backup_moves.py:81
 msgid ""
-"This host still has backups from before its repository was encrypted; it can "
-"move once they have been pruned"
+"This host still has backups from before its repository was encrypted; it can"
+" move once they have been pruned"
 msgstr ""
 "لا يزال هذا المضيف لديه نسخ احتياطية من قبل تشفير مستودعه؛ يمكنه الانتقال "
 "بعد إزالة النسخ الاحتياطية القديمة"
@@ -8279,7 +8374,8 @@ msgid ""
 "This host's old repository is still kept on that target; remove it there "
 "first"
 msgstr ""
-"لا يزال المستودع القديم لهذا المضيف محفوظًا على ذلك الهدف؛ أزله من هناك أولًا"
+"لا يزال المستودع القديم لهذا المضيف محفوظًا على ذلك الهدف؛ أزله من هناك "
+"أولًا"
 
 #: backend/services/backup_moves.py:93
 msgid "That target has no storage host yet"
@@ -8298,7 +8394,8 @@ msgstr "لم يعد المستودع القديم لهذا النقل محفوظ
 msgid ""
 "The old target seals its backups; this old repository can be removed from %s"
 msgstr ""
-"يختم الهدف القديم نسخه الاحتياطية؛ يمكن إزالة هذا المستودع القديم بدءًا من %s"
+"يختم الهدف القديم نسخه الاحتياطية؛ يمكن إزالة هذا المستودع القديم بدءًا من "
+"%s"
 
 #: backend/services/network_sweep.py:65
 msgid "That is not a valid network"
@@ -8369,7 +8466,7 @@ msgstr "دور الواجهة الخلفية مطلوب"
 msgid "The time to live must be between %(min)d and %(max)d seconds"
 msgstr "يجب أن تكون مدة الصلاحية بين %(min)d و %(max)d ثانية"
 
-#: backend/services/volume_owner_dispatch.py:116
+#: backend/services/volume_owner_dispatch.py:115
 #, python-format
 msgid ""
 "Sent the volume owner password of host %(host)s, encrypted to the host, in "
@@ -8378,7 +8475,7 @@ msgstr ""
 "أُرسلت كلمة مرور مالك وحدة التخزين للمضيف %(host)s، مشفّرة للمضيف، في "
 "%(command)s"
 
-#: backend/services/volume_owner_dispatch.py:120
+#: backend/services/volume_owner_dispatch.py:119
 #, python-format
 msgid ""
 "Did not send the volume owner password of host %(host)s in %(command)s "
@@ -8387,16 +8484,16 @@ msgstr ""
 "لم تُرسل كلمة مرور مالك وحدة التخزين للمضيف %(host)s في %(command)s "
 "(%(reason)s)"
 
-#: backend/services/federation_wire_auth.py:282
+#: backend/services/federation_wire_auth.py:300
 msgid ""
-"This federation request carries only the old signature, which this server no "
-"longer accepts. Upgrade the sending SysManage server, or set "
+"This federation request carries only the old signature, which this server no"
+" longer accepts. Upgrade the sending SysManage server, or set "
 "federation.accept_legacy_signatures: true on the receiving server until it "
 "is upgraded."
 msgstr ""
-"يحمل طلب الاتحاد هذا التوقيع القديم فقط، ولم يعد هذا الخادم يقبله. قم بترقية "
-"خادم SysManage المُرسِل، أو اضبط federation.accept_legacy_signatures: true على "
-"الخادم المستقبِل إلى أن تتم الترقية."
+"يحمل طلب الاتحاد هذا التوقيع القديم فقط، ولم يعد هذا الخادم يقبله. قم بترقية"
+" خادم SysManage المُرسِل، أو اضبط federation.accept_legacy_signatures: true "
+"على الخادم المستقبِل إلى أن تتم الترقية."
 
 #: backend/services/airgap_device_service.py:149
 msgid "no device selected"
@@ -8449,8 +8546,8 @@ msgid ""
 "Setting up and running the off-site cloud copy needs Professional+; "
 "restoring from it and exporting its keys do not"
 msgstr ""
-"إعداد وتشغيل نسخة السحابة خارج الموقع يتطلب صلاحيات محترف+؛ استعادة البيانات "
-"منه وتصدير مفاتيحه لا"
+"إعداد وتشغيل نسخة السحابة خارج الموقع يتطلب صلاحيات محترف+؛ استعادة البيانات"
+" منه وتصدير مفاتيحه لا"
 
 #: backend/services/backup_offsite.py:109
 msgid "No such off-site copy"
@@ -8499,18 +8596,13 @@ msgstr "ينتهي تسجيل الدخول إلى iCloud Drive قريبًا: س�
 #: backend/services/cloud_backup_kind_tick.py:144
 #, python-format
 msgid ""
-"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, "
-"SysManage cannot download its iCloud Drive until someone signs in again.\n"
+"The iCloud Drive sign-in for %(account)s ends around %(date)s. After that, SysManage cannot download its iCloud Drive until someone signs in again.\n"
 "\n"
-"Open Backups, then Cloud backup, and press Connect on its Drive line. You "
-"will need the Apple ID's two-factor code."
+"Open Backups, then Cloud backup, and press Connect on its Drive line. You will need the Apple ID's two-factor code."
 msgstr ""
-"ينتهي تسجيل الدخول إلى iCloud Drive للحساب %(account)s في حوالي %(date)s. "
-"بعد ذلك، لا يستطيع SysManage تنزيل iCloud Drive الخاص به حتى يسجّل أحدهم "
-"الدخول مرة أخرى.\n"
+"ينتهي تسجيل الدخول إلى iCloud Drive للحساب %(account)s في حوالي %(date)s. بعد ذلك، لا يستطيع SysManage تنزيل iCloud Drive الخاص به حتى يسجّل أحدهم الدخول مرة أخرى.\n"
 "\n"
-"افتح النسخ الاحتياطية، ثم النسخ الاحتياطي السحابي، واضغط على اتصال في سطر "
-"iCloud Drive الخاص به. ستحتاج إلى رمز المصادقة الثنائية الخاص بـ Apple ID."
+"افتح النسخ الاحتياطية، ثم النسخ الاحتياطي السحابي، واضغط على اتصال في سطر iCloud Drive الخاص به. ستحتاج إلى رمز المصادقة الثنائية الخاص بـ Apple ID."
 
 #: backend/services/asset_tag_csv.py:372
 #, python-format
@@ -8523,8 +8615,8 @@ msgid ""
 "Firewall roles open ports, but the macOS Application Firewall on %s allows "
 "or blocks applications, not ports, so the role cannot be applied there."
 msgstr ""
-"تفتح أدوار جدار الحماية منافذ، لكن جدار حماية التطبيقات في macOS على %s يسمح "
-"بالتطبيقات أو يحظرها، وليس المنافذ، لذا لا يمكن تطبيق الدور هناك."
+"تفتح أدوار جدار الحماية منافذ، لكن جدار حماية التطبيقات في macOS على %s يسمح"
+" بالتطبيقات أو يحظرها، وليس المنافذ، لذا لا يمكن تطبيق الدور هناك."
 
 #: backend/services/vault_service.py:354
 msgid "Vault is not enabled"
@@ -8554,7 +8646,7 @@ msgstr "استجابة vault غير صالحة"
 msgid "Invalid secret format"
 msgstr " định dạng bí mật không hợp lệ"
 
-#: backend/services/vault_service.py:589
+#: backend/services/vault_service.py:597
 msgid "Could not reach the secrets store. The server log has the details."
 msgstr "تعذر الوصول إلى مخزن الأسرار. سجلات الخادم تحتوي على التفاصيل."
 
@@ -8609,8 +8701,8 @@ msgid ""
 "Rollout of policy '%(policy)s' moved on from fleet '%(fleet)s' without the "
 "waiting time: the fleet applied a critical fix and stayed healthy"
 msgstr ""
-"انتقل طرح السياسة '%(policy)s' من الأسطول '%(fleet)s' دون فترة الانتظار: طبّق "
-"الأسطول إصلاحًا حرجًا وبقي سليمًا"
+"انتقل طرح السياسة '%(policy)s' من الأسطول '%(fleet)s' دون فترة الانتظار: "
+"طبّق الأسطول إصلاحًا حرجًا وبقي سليمًا"
 
 #: backend/services/auto_update_rollout.py:405
 #, python-format
@@ -8635,8 +8727,8 @@ msgid ""
 "This Professional+ engine is licensed but needs a newer SysManage server. "
 "Upgrade the SysManage server package, then restart it."
 msgstr ""
-"محرك Professional+ هذا مرخّص لكنه يحتاج إلى إصدار أحدث من خادم SysManage. رقِّ "
-"حزمة خادم SysManage، ثم أعد تشغيله."
+"محرك Professional+ هذا مرخّص لكنه يحتاج إلى إصدار أحدث من خادم SysManage. "
+"رقِّ حزمة خادم SysManage، ثم أعد تشغيله."
 
 #: backend/licensing/migration_compat.py:160
 msgid ""
@@ -8674,7 +8766,8 @@ msgstr "لم يتمكن مفتاح الترخيص من التحقق. سجلات 
 
 #: backend/vulnerability/cve_sources.py:23
 msgid "Primary CVE data source from NIST (includes Apple/macOS CVEs)"
-msgstr "مصدر بيانات CVE الأساسي من NIST (يشمل ثغرات CVE الخاصة بـ Apple/macOS)"
+msgstr ""
+"مصدر بيانات CVE الأساسي من NIST (يشمل ثغرات CVE الخاصة بـ Apple/macOS)"
 
 #: backend/vulnerability/cve_sources.py:30
 msgid "Ubuntu-specific vulnerability data with package fixes"
@@ -8729,6 +8822,10 @@ msgstr "مجموعات ثغرات Arch Linux مع الإصدارات المتأ�
 #, python-brace-format
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قراءته."
+
+#: backend/api/openbao_escrow.py
+msgid "SysManage cannot read the fingerprint of OpenBAO's unseal material on this server, so there is nothing to confirm."
+msgstr "لا يستطيع SysManage قراءة بصمة مواد فك الختم الخاصة بـ OpenBAO على هذا الخادم، لذا لا يوجد ما يمكن تأكيده."
 
 #~ msgid "Hostname is required"
 #~ msgstr "اسم المضيف مطلوب"
@@ -9249,8 +9346,8 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ msgid ""
 #~ "This host is behind NAT: the backup storage (%(storage)s) sees it as "
 #~ "%(seen)s, not %(address)s, so it refuses the mount. Put the host on the "
-#~ "storage host's network (a bridged network for a virtual machine) instead "
-#~ "of behind its NAT."
+#~ "storage host's network (a bridged network for a virtual machine) instead of "
+#~ "behind its NAT."
 #~ msgstr ""
 #~ "هذا المضيف خلف NAT: يراه تخزين النسخ الاحتياطية (%(storage)s) على أنه "
 #~ "%(seen)s، وليس %(address)s، لذا يرفض التحميل. ضع المضيف على شبكة مضيف "
@@ -9262,13 +9359,12 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ "port %(port)s). Backups need a network path to it."
 #~ msgstr ""
 #~ "لا يمكن لهذا المضيف الوصول إلى تخزين النسخ الاحتياطي (%(storage)s، "
-#~ "%(address)s، منفذ NFS ‏%(port)s). تحتاج النسخ الاحتياطية إلى مسار شبكة "
-#~ "إليه."
+#~ "%(address)s، منفذ NFS ‏%(port)s). تحتاج النسخ الاحتياطية إلى مسار شبكة إليه."
 
 #, python-format
 #~ msgid ""
-#~ "%d host(s) do not connect through the post-quantum channel yet. Requiring "
-#~ "it now cuts them off until their agents are upgraded by hand."
+#~ "%d host(s) do not connect through the post-quantum channel yet. Requiring it"
+#~ " now cuts them off until their agents are upgraded by hand."
 #~ msgstr ""
 #~ "عدد المضيفين الذين لا يتصلون عبر قناة ما بعد الكم بعد: %d. اشتراطها الآن "
 #~ "يقطع اتصالهم إلى أن تتم ترقية وكلائهم يدويًا."
@@ -9282,16 +9378,16 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ "طبقت تصحيحًا حرجًا وبقيت سليمة"
 
 #~ msgid ""
-#~ "Turn on Add swap to hosts below the memory floor on the antivirus "
-#~ "defaults page, or add memory."
+#~ "Turn on Add swap to hosts below the memory floor on the antivirus defaults "
+#~ "page, or add memory."
 #~ msgstr ""
-#~ "قم بتشغيل إضافة التبديل إلى المضيفين أدناه أرضية الذاكرة على صفحة "
-#~ "افتراضات برنامج الحماية من الفيروسات، أو أضف ذاكرة."
+#~ "قم بتشغيل إضافة التبديل إلى المضيفين أدناه أرضية الذاكرة على صفحة افتراضات "
+#~ "برنامج الحماية من الفيروسات، أو أضف ذاكرة."
 
 #, python-format
 #~ msgid ""
-#~ "%(package)s needs at least %(needed)d MB of memory; this host has "
-#~ "%(total)d MB"
+#~ "%(package)s needs at least %(needed)d MB of memory; this host has %(total)d "
+#~ "MB"
 #~ msgstr ""
 #~ "يحتاج %(package)s إلى %(needed)d ميغابايت من الذاكرة على الأقل؛ لدى هذا "
 #~ "المضيف %(total)d ميغابايت"
@@ -9307,11 +9403,9 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 
 #, python-format
 #~ msgid ""
-#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d "
-#~ "host(s)"
+#~ "Triggered upgrade profile '%(profile_name)s' against %(host_count)d host(s)"
 #~ msgstr ""
-#~ " kích hoạt ملف الشخصية الترقية '%(profile_name)s' ضد %(host_count)d "
-#~ "مستضيءًا"
+#~ " kích hoạt ملف الشخصية الترقية '%(profile_name)s' ضد %(host_count)d مستضيءًا"
 
 #~ msgid ""
 #~ "Confirm that photos will be deleted from iCloud once they are downloaded"
@@ -9352,8 +9446,8 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ msgstr "خدمة البريد الإلكتروني معطلة. قم بتمكينها في ملف التكوين."
 
 #~ msgid ""
-#~ "Multi-factor authentication is required for this account. Please enrol "
-#~ "from your profile page before signing in."
+#~ "Multi-factor authentication is required for this account. Please enrol from "
+#~ "your profile page before signing in."
 #~ msgstr ""
 #~ "يجب استخدام التحقق المتعدد العوامل لهذا الحساب. يرجى تسجيل الدخول من صفحة "
 #~ "الملف الشخصي الخاصة بك."
@@ -9517,8 +9611,8 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 
 #, python-format
 #~ msgid ""
-#~ "Host %s not found on this database; deferring %d queued message(s) for "
-#~ "retry (NOT deleting) -- may be an in-flight enrollment or a deleted host"
+#~ "Host %s not found on this database; deferring %d queued message(s) for retry"
+#~ " (NOT deleting) -- may be an in-flight enrollment or a deleted host"
 #~ msgstr ""
 #~ "المضيف %s غير موجود في هذه قاعدة البيانات؛ سيتم تأجيل إعادة إرسال الرسائل "
 #~ "المتبقية (%d) -- قد يكون هناك تسجيل جديد أو مضيف محذوف"
@@ -9754,8 +9848,8 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ msgstr "تأكيد ترقية نظام التشغيل"
 
 #~ msgid ""
-#~ "This action will upgrade the operating system and require a system "
-#~ "reboot. Continue?"
+#~ "This action will upgrade the operating system and require a system reboot. "
+#~ "Continue?"
 #~ msgstr "هذا الإجراء سيرقي نظام التشغيل ويتطلب إعادة تشغيل النظام. متابعة؟"
 
 #~ msgid "OS upgrades are always security updates"
@@ -9870,11 +9964,11 @@ msgstr "الرد من {host} أكبر من {limit} بايت؛ لم تتم قرا
 #~ msgstr "تم تهيئة KVM/libvirt بنجاح"
 
 #~ msgid ""
-#~ "Audit log export requires a SysManage Professional+ license. Please "
-#~ "upgrade to access CSV, JSON, CEF, and LEEF export formats."
+#~ "Audit log export requires a SysManage Professional+ license. Please upgrade "
+#~ "to access CSV, JSON, CEF, and LEEF export formats."
 #~ msgstr ""
-#~ "يتطلب تصدير سجل التدقيق ترخيص SysManage Professional+. يرجى الترقية "
-#~ "للوصول إلى تنسيقات التصدير CSV وJSON وCEF وLEEF."
+#~ "يتطلب تصدير سجل التدقيق ترخيص SysManage Professional+. يرجى الترقية للوصول "
+#~ "إلى تنسيقات التصدير CSV وJSON وCEF وLEEF."
 
 # Pro+ redirect messages
 #~ msgid "Use /api/v1/reports/view/{report_type} with Pro+ license"

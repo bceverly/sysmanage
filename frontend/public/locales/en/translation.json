@@ -2816,7 +2816,14 @@
     "unseal": "Unseal",
     "unsealError": "Failed to unseal OpenBAO",
     "unsealed": "Unsealed",
-    "unsealing": "Unsealing..."
+    "unsealing": "Unsealing...",
+    "escrow": {
+      "unknown": "SysManage cannot check on this server whether OpenBAO's unseal material is saved: it has no fingerprint of it here. Keep a copy of the unseal key and root token somewhere safe, away from this server.",
+      "changed": "OpenBAO's unseal material (init.json: the unseal key and the root token) has changed since {{who}} confirmed saving a copy on {{when}}. The server's backups leave it out, so save the new copy somewhere safe, away from this server, then confirm.",
+      "unconfirmed": "Nobody has confirmed saving a copy of OpenBAO's unseal material (init.json: the unseal key and the root token). The server's backups leave it out, so without that copy a restore after losing this server cannot open OpenBAO. Save it somewhere safe, away from this server, then confirm.",
+      "confirm": "I have saved the current unseal material",
+      "confirmFailed": "The confirmation was not saved. Try again."
+    }
   },
   "openbaoBanner": {
     "affected": "Until it is back, SysManage cannot read or store {{features}}.",
@@ -4495,6 +4502,7 @@
       "pmBackupCoverage": "Every host that can be backed up has a backup policy",
       "pmBackupHealthy": "No host's backups have failed or fallen behind",
       "pmBackupKeyEscrow": "Every encrypted host's backup keys are exported for break-glass",
+      "pmOpenbaoUnsealEscrow": "OpenBAO's unseal material is saved, and the saved copy is current",
       "pmBackupVerified": "Every host's backups passed a full-read verification in the last 30 days"
     },
     "curatedPack": {
@@ -4621,6 +4629,7 @@
       },
       "resync_clocks": "Check each host's time service and resynchronize the clocks outside their bounds.",
       "export_backup_keys": "Export the backup keys again from the Backups page, sealed to your escrow key, and replace the older export.",
+      "save_openbao_unseal_material": "Save a copy of OpenBAO's current unseal material (init.json) somewhere safe, away from this server, then confirm it on the OpenBAO card in Settings.",
       "review_backups": "Configure a backup policy for each host that has none, and fix the backups that failed or are overdue, on the Backups page.",
       "verify_backups": "Set a full-read verification cadence on each host's backup policy, and fix any failed pass."
     },

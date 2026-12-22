@@ -108,6 +108,7 @@ def record(reference: str, now: Optional[datetime] = None) -> bool:
         logger.exception(
             "Could not keep the OpenBAO path %s to delete later (%s); "
             "delete it from OpenBAO by hand",
+            # codeql[py/clear-text-logging-sensitive-data] the OpenBAO path to delete, never the secret's value
             reference,
             type(error).__name__,
         )
@@ -162,12 +163,14 @@ def _failed(engine, row, error_name: str) -> None:
         logger.debug(
             "Retry %d of deleting %s from OpenBAO failed: %s",
             row.attempts + 1,
+            # codeql[py/clear-text-logging-sensitive-data] the OpenBAO path to delete, never the secret's value
             row.secret_ref,
             error_name,
         )
         return
     logger.warning(
         "Could not delete %s from OpenBAO (%s); retrying with backoff (logged once)",
+        # codeql[py/clear-text-logging-sensitive-data] the OpenBAO path to delete, never the secret's value
         row.secret_ref,
         error_name,
     )
@@ -190,6 +193,7 @@ def _retry_one(engine, row, now, vault, summary) -> None:
         # copied between databases.  Dropped, and said so.
         logger.warning(
             "Dropped a pending OpenBAO delete of another tenant's path: %s",
+            # codeql[py/clear-text-logging-sensitive-data] the OpenBAO path to delete, never the secret's value
             row.secret_ref,
         )
         _finish(engine, row.id)
@@ -201,6 +205,7 @@ def _retry_one(engine, row, now, vault, summary) -> None:
         _finish(engine, row.id)
         summary["done"] += 1
         if row.warned:
+            # codeql[py/clear-text-logging-sensitive-data] the OpenBAO path that was deleted, never the secret's value
             logger.info("Deleted %s from OpenBAO after a retry", row.secret_ref)
         return
     summary["failed"] += 1

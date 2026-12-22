@@ -71,6 +71,12 @@ def _secret_key(key: str) -> bool:
     return bool(_SECRET_WORD.search(bare)) and not _HARMLESS_SUFFIX.search(bare)
 
 
+def is_secret_key(key: str) -> bool:
+    """Whether a key name names a secret value (the same test the log
+    redaction uses; the queue's ``queue_secrets`` reads it too)."""
+    return _secret_key(key)
+
+
 def _find_key(text: str, pos: int) -> Optional[Tuple[int, str, str, int]]:
     """The first ``key`` + separator starting at or after ``pos``:
     ``(start, key, separator, end)``, or None.

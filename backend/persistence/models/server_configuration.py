@@ -69,6 +69,14 @@ class ServerConfiguration(Base):
     # config layer reads here first, then falls back to YAML.  See
     # docs/planning/config-classification.md and backend/config/settings_service.py.
     settings = Column(JSON, nullable=True)
+    # OpenBAO's unseal material (init.json: unseal key and root token) is
+    # left out of the server's own backup, so a restore needs the operator's
+    # escrowed copy.  The SHA-256 of the material the operator last
+    # confirmed saving -- a fingerprint, never the content -- and who and
+    # when (backend/services/openbao_escrow.py, 2026-12-22).
+    openbao_unseal_fingerprint = Column(String(64), nullable=True)
+    openbao_unseal_confirmed_at = Column(DateTime, nullable=True)
+    openbao_unseal_confirmed_by = Column(String(255), nullable=True)
     updated_at = Column(
         DateTime,
         default=lambda: datetime.now(timezone.utc),

@@ -17,6 +17,12 @@ import sys
 # and serves (startup/worker_supervisor.py; 2026-12-19, Bryan: ~270 MB for a
 # process that only starts workers was too much on a 4 GB server).
 if __name__ == "__main__":
+    # Red Hat-family crypto policy: add ML-KEM to the TLS groups of this
+    # server's own connections (re-executes once, before OpenSSL is used;
+    # ROADMAP 28.18, startup/crypto_policy.py).
+    from backend.startup import crypto_policy as _crypto_policy
+
+    CRYPTO_POLICY = _crypto_policy.apply()
     from backend.startup import worker_supervisor as _supervisor
 
     _PLAN = _supervisor.load_plan()

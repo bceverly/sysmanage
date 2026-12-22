@@ -55,16 +55,25 @@ _ABILITIES = (
     # restate 5.1+ seals to (and reads with) post-quantum keys, and this
     # agent takes them: the Pro+ engine makes ML-KEM keys only then.
     "post_quantum_keys",
+    # restate 5.4 checks both of a dual-signed snapshot's signatures: the
+    # signer's post-quantum public key is sent then (28.18).
+    "dual_signatures",
+    # restate 5.5 rekeys through the proxy and signs again what it rewrites:
+    # the move onto the post-quantum key may be offered (backup_rekey).
+    "rekey",
 )
+# Abilities whose arrival changes what the host's configure holds.
+_RESEND = ("offsite_read", "dual_signatures")
 
 
 def store_abilities(policy: Optional[models.BackupPolicy], found: Any) -> None:
     """Browse / what changed / write cache: what the host's restate offers.
-    An agent that newly reads off-site copies gets their addresses next."""
+    An agent that newly reads off-site copies gets their addresses next, and
+    one that newly checks both signatures the signer's post-quantum key."""
     if policy is not None and isinstance(found, list):
-        could = "offsite_read" in jobs.abilities(policy)
+        could = set(jobs.abilities(policy)) & set(_RESEND)
         policy.host_abilities = json.dumps(sorted(set(found) & set(_ABILITIES)))
-        if "offsite_read" in jobs.abilities(policy) and not could:
+        if (set(jobs.abilities(policy)) & set(_RESEND)) - could:
             policy.config_version += 1
 
 

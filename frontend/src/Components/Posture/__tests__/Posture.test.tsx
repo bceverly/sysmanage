@@ -10,6 +10,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import type { TFunction } from 'i18next';
 
 vi.mock('react-i18next', () => {
     const t = (key: string, fallback?: string, opts?: Record<string, unknown>) => {
@@ -45,7 +46,7 @@ vi.mock('../../../Services/postureService', async () => {
 import { postureService } from '../../../Services/postureService';
 import type { PostureItem, Questionnaire, ThreatModel } from '../../../Services/postureService';
 import { visibleAnswers, visibleQuestions } from '../threatModelLogic';
-import { stateColor } from '../postureLabels';
+import { GUIDED_ROUTES, remedyText, ruleTitle, stateColor } from '../postureLabels';
 import ThreatModelWizard from '../ThreatModelWizard';
 import PostureTab from '../PostureTab';
 import RemedyDialog from '../RemedyDialog';
@@ -137,6 +138,13 @@ describe('posture states', () => {
         expect(stateColor('satisfied')).toBe('success');
         expect(stateColor('waived')).not.toBe('success');
         expect(stateColor('not_assessable')).not.toBe('success');
+    });
+
+    test('the unseal material check has a title, a remedy and a link to the OpenBAO card', () => {
+        const t = ((key: string, fallback?: string) => fallback ?? key) as unknown as TFunction;
+        expect(ruleTitle(t, 'PM-OPENBAO-UNSEAL-ESCROW')).toBe("OpenBAO's unseal material is saved, and the saved copy is current");
+        expect(remedyText(t, 'save_openbao_unseal_material')).toContain('OpenBAO card');
+        expect(GUIDED_ROUTES.openbao_settings).toBe('/settings#integrations');
     });
 });
 

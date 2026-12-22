@@ -10,6 +10,7 @@ import contextlib
 import logging
 import os
 import platform
+import re
 import subprocess  # nosec B404  # required for OpenBAO process management
 from typing import Any, Dict, Optional
 
@@ -80,21 +81,37 @@ def _is_process_running(pid: int) -> bool:
         return False
 
 
+_TABLE_SPLIT = re.compile(r"\s{2,}")
+
+
+def _status_pair(line: str):
+    """One ``bao status`` line as (key, value), or None.  ``bao status``
+    prints a two-column table (``Sealed          false``); a value may hold
+    a colon (``Build Date      2026-05-20T16:08:53Z``), so the columns are
+    split first and ``Key: value`` is only the fallback."""
+    columns = _TABLE_SPLIT.split(line.strip(), maxsplit=1)
+    if len(columns) == 2:
+        key, value = columns
+    elif ":" in line:
+        key, value = line.split(":", 1)
+    else:
+        return None
+    key, value = key.strip(), value.strip()
+    if not key or key == "Key" or set(key) == {"-"}:
+        return None  # the table's header and its rule
+    return key, value
+
+
 def _parse_bao_status_output(stdout: str):
     """Parse ``bao status`` output into (health_info, seal_status)."""
-    # Parse status output for key information
-    status_lines = stdout.strip().split("\n")
     health_info = {}
     seal_status = None
-    for line in status_lines:
-        if ":" not in line:
+    for line in stdout.strip().split("\n"):
+        pair = _status_pair(line)
+        if pair is None:
             continue
-        key, value = line.split(":", 1)
-        key_clean = key.strip()
-        value_clean = value.strip()
+        key_clean, value_clean = pair
         health_info[key_clean] = value_clean
-
-        # Extract seal status
         if key_clean.lower() == "sealed":
             seal_status = value_clean.lower() in ["true", "yes", "1"]
     return health_info, seal_status
@@ -140,7 +157,8 @@ def _query_bao_health(vault_config, server_url):
             check=False,
         )
 
-        if result.returncode == 0:
+        # Exit 2 is "sealed": the table is still printed and says so.
+        if result.returncode in (0, 2) and result.stdout.strip():
             return _parse_bao_status_output(result.stdout)
         health_info = {
             "error": (result.stderr.strip() if result.stderr else _("Unknown error"))
@@ -166,14 +184,10 @@ def _recent_log_lines(log_file: str) -> list:
     return recent_logs
 
 
-def get_openbao_status() -> Dict[str, Any]:  # NOSONAR
-    """
-    Get the current status of the OpenBAO server.
-    Returns a dictionary with status information.
-    """
-    project_dir = _project_dir()
+def _dev_server_status(project_dir: str, log_file: str) -> Dict[str, Any]:
+    """The status of the development server ``scripts/start-openbao`` runs,
+    found by the PID file it writes in the project directory."""
     pid_file = os.path.join(project_dir, ".openbao.pid")
-    log_file = os.path.join(project_dir, "logs", "openbao.log")
 
     # Check if PID file exists
     if not os.path.exists(pid_file):
@@ -184,35 +198,64 @@ def get_openbao_status() -> Dict[str, Any]:  # NOSONAR
     if pid is None:
         return _not_running_status("error", _("Invalid PID file"))
 
-    # Check if process is running
-    process_running = _is_process_running(pid)
-
-    if not process_running:
+    if not _is_process_running(pid):
         # Process not found, clean up stale PID file
         with contextlib.suppress(OSError):
             os.remove(pid_file)
         return _not_running_status("stopped", _("OpenBAO process not found"))
 
-    # Process is running, get additional info
+    return _running_status(pid, log_file, sealed=None)
+
+
+def _running_status(pid: Optional[int], log_file: str, sealed) -> Dict[str, Any]:
+    """The status of a running OpenBAO: ``bao status`` when the binary is
+    here, else what the health probe saw (``sealed``)."""
     vault_config = config.get_vault_config()
     server_url = vault_config.get("url", "OPENBAO_DEFAULT_URL")
 
     # Try to get health status and seal status from OpenBAO API
     health_info, seal_status = _query_bao_health(vault_config, server_url)
-
-    # Get recent log entries
-    recent_logs = _recent_log_lines(log_file)
+    if seal_status is None:
+        seal_status = sealed
 
     return {
-        "running": process_running,
+        "running": True,
         "status": "running",
         "message": _("OpenBAO is running"),
         "pid": pid,
         "server_url": server_url,
         "health": health_info,
-        "recent_logs": recent_logs,
+        "recent_logs": _recent_log_lines(log_file),
         "sealed": seal_status,
     }
+
+
+def get_openbao_status() -> Dict[str, Any]:
+    """
+    Get the current status of the OpenBAO server.
+    Returns a dictionary with status information.
+
+    A packaged install runs OpenBAO as a system service (systemd, rc.d,
+    launchd, a Windows service), with no PID file in the project directory;
+    only the development server writes one.  So when there is no running
+    development server, the configured address is asked, exactly as the
+    app-wide banner does (``/openbao/health``, ``services/openbao_health``):
+    an OpenBAO that answers is running, whoever started it.  This said "not
+    running" for a healthy packaged OpenBAO (lab, 2026-12-22).
+    """
+    # pylint: disable=import-outside-toplevel
+    from backend.services import openbao_health  # noqa: PLC0415
+
+    project_dir = _project_dir()
+    log_file = os.path.join(project_dir, "logs", "openbao.log")
+
+    dev = _dev_server_status(project_dir, log_file)
+    if dev["running"]:
+        return dev
+    probe = openbao_health.status()
+    if probe.get("configured") and probe.get("reachable"):
+        return _running_status(None, log_file, sealed=probe.get("sealed"))
+    return dev
 
 
 def _is_executable(path: str) -> bool:
@@ -896,3 +939,12 @@ def unseal_vault():
             status_code=500,
             detail=_("An error occurred while unsealing OpenBAO"),
         )
+
+
+# The unseal material escrow routes (/openbao/unseal-escrow, 2026-12-22) live
+# in their own module; mounted here so they share this router's prefix.
+from backend.api.openbao_escrow import (  # noqa: E402  pylint: disable=wrong-import-position
+    router as _escrow_router,
+)
+
+router.include_router(_escrow_router)

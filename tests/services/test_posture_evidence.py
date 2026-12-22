@@ -21,6 +21,9 @@ from sqlalchemy.pool import StaticPool
 
 from backend.persistence import models
 from backend.persistence.db import Base
+from backend.persistence.models.server_configuration import (
+    SINGLETON_SERVER_CONFIG_ID,
+)
 from backend.services import posture_evidence as pe
 
 NOW = datetime(2026, 9, 27, 12, 0, 0)
@@ -311,3 +314,67 @@ def test_malware_counts_and_stale_scans(factory):
     assert settings[("malware", "hosts_unscanned")] == "2"
     assert settings[("malware", "open_high")] == "1"
     assert settings[("malware", "legs_skipped")] == "2"
+
+
+# -- 28.5: OpenBAO unseal material escrow on the punch list ------------------
+
+
+@pytest.mark.parametrize("state", ["ok", "unconfirmed", "changed"])
+def test_the_unseal_escrow_state_is_supplied(factory, state):
+    with factory() as db, patch.object(
+        pe.openbao_escrow, "status", return_value={"state": state}
+    ):
+        evidence = pe.gather(db, None, NOW)
+    assert evidence["domains"]["openbao_unseal"] == {"available": True}
+    assert _settings(evidence)[("openbao_unseal", "escrow_state")] == state
+
+
+@pytest.mark.parametrize("state", ["not_applicable", "unknown"])
+def test_unseal_escrow_that_cannot_be_known_is_unavailable(factory, state):
+    with factory() as db, patch.object(
+        pe.openbao_escrow, "status", return_value={"state": state}
+    ):
+        evidence = pe.gather(db, None, NOW)
+    assert evidence["domains"]["openbao_unseal"] == {"available": False}
+    assert not [k for k in _settings(evidence) if k[0] == "openbao_unseal"]
+
+
+def test_a_failed_unseal_escrow_read_is_missing_not_unavailable(factory):
+    with factory() as db, patch.object(
+        pe.openbao_escrow, "status", side_effect=OSError("state dir")
+    ):
+        evidence = pe.gather(db, None, NOW)
+    assert "openbao_unseal" not in evidence["domains"]
+
+
+def test_unseal_escrow_reads_the_server_database(factory, tmp_path):
+    """The confirmed fingerprint lives in the bootstrap database's
+    server_configuration, which the gatherer reads through ``main``."""
+    with patch(
+        "backend.services.server_restart.request_path",
+        return_value=str(tmp_path / "restart-request"),
+    ), patch(
+        "backend.services.server_restart.helper_installed", return_value=False
+    ), patch(
+        "backend.services.openbao_health.configured", return_value=True
+    ):
+        (tmp_path / "openbao-unseal.sha256").write_text("a" * 64 + "\n")
+        with factory() as db:
+            evidence = pe.gather(db, None, NOW)
+        assert _settings(evidence)[("openbao_unseal", "escrow_state")] == "unconfirmed"
+        with factory() as db:
+            db.add(
+                models.ServerConfiguration(
+                    id=SINGLETON_SERVER_CONFIG_ID,
+                    openbao_unseal_fingerprint="a" * 64,
+                )
+            )
+            db.commit()
+            evidence = pe.gather(db, None, NOW)
+        assert _settings(evidence)[("openbao_unseal", "escrow_state")] == "ok"
+
+
+def test_the_unseal_remedy_is_guided_to_the_openbao_settings():
+    from backend.services import posture_remedies  # noqa: PLC0415
+
+    assert posture_remedies.GUIDED["save_openbao_unseal_material"] == "openbao_settings"

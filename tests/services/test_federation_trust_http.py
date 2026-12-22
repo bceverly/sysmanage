@@ -68,9 +68,17 @@ def _signatures_enforced(monkeypatch):
     section["enforce_signatures"] = True
     section["accept_legacy_signatures"] = False
     monkeypatch.setitem(config_module.config, "federation", section)
-    wire.reset_replay_cache()
+    # Nonces are recorded in the request's database (the engines pass their
+    # session); anything without one lands in this throwaway table.
+    nonce_engine = sa.create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(nonce_engine)
+    monkeypatch.setattr(wire, "_default_nonce_bind", lambda: nonce_engine)
     yield
-    wire.reset_replay_cache()
+    nonce_engine.dispose()
 
 
 def _memory_db():
@@ -511,3 +519,84 @@ def test_failed_identity_proof_pins_nothing(site_engine, coordinator_keys):
             assert row.coordinator_identity_public_key_pem == identity_pub
     finally:
         sa_engine.dispose()
+
+
+def _site_worker(site_engine, sa_engine):
+    """One "uvicorn worker": its own engine router over a shared database."""
+    from backend.api.proplus_routes import _cython_compat
+
+    factory = sessionmaker(bind=sa_engine, expire_on_commit=False)
+    with _cython_compat():
+        router = site_engine.get_federation_site_router(
+            **_router_kwargs("federation-trust-worker")
+        )
+    return _app(router, factory), factory
+
+
+def test_replay_to_another_worker_or_after_a_restart_is_refused(
+    site_engine, coordinator_keys, tmp_path
+):
+    """28.4: nonces are kept in the request's database, not process memory,
+    so a captured push replayed to a second worker, or to the restarted
+    server, is refused (it used to be accepted there)."""
+    key, cert, _other = coordinator_keys
+    url = f"sqlite:///{tmp_path / 'site.db'}"
+    first_engine = sa.create_engine(url, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(first_engine)
+    with sessionmaker(bind=first_engine)() as sess:
+        coord_svc.start_enrollment(
+            sess, coordinator_url="https://coord.example", coordinator_tls_cert_pem=cert
+        )
+        coord_svc.mark_enrolled(
+            sess,
+            site_id=str(uuid.uuid4()),
+            site_tls_cert_pem="site-cert",
+            coordinator_inbound_bearer_token_hash=hashlib.sha256(
+                _INBOUND_TOKEN.encode("utf-8")
+            ).hexdigest(),
+        )
+        sess.commit()
+    second_engine = sa.create_engine(url, connect_args={"check_same_thread": False})
+    try:
+        worker_a, factory = _site_worker(site_engine, first_engine)
+        worker_b, _ = _site_worker(site_engine, second_engine)
+        body = _policy(str(uuid.uuid4()), 1, "stable")
+        first, sent = _signed_post(worker_a, key, _POLICY_PATH, body, _INBOUND_TOKEN)
+        assert first.status_code == 200, first.text
+        # The nonce is in the request's own database.
+        with factory() as sess:
+            stored = sess.query(models.FederationRequestNonce.nonce).all()
+        assert [row[0] for row in stored] == [sent["X-Federation-Nonce"]]
+        again, _ = _signed_post(
+            worker_b, key, _POLICY_PATH, body, _INBOUND_TOKEN, headers=sent
+        )
+        assert again.status_code == 401
+        first_engine.dispose()
+        second_engine.dispose()
+        restarted = sa.create_engine(url, connect_args={"check_same_thread": False})
+        try:
+            worker_c, _ = _site_worker(site_engine, restarted)
+            after, _ = _signed_post(
+                worker_c, key, _POLICY_PATH, body, _INBOUND_TOKEN, headers=sent
+            )
+            assert after.status_code == 401
+        finally:
+            restarted.dispose()
+    finally:
+        first_engine.dispose()
+        second_engine.dispose()
+
+
+def test_coordinator_records_site_nonces_in_its_database(coordinator):
+    path = f"/api/v1/federation/sites/{coordinator.site_a}/metadata"
+    resp, sent = _signed_post(
+        coordinator.client,
+        coordinator.key_a,
+        path,
+        {"host_count": 2},
+        coordinator.bearer_a,
+    )
+    assert resp.status_code == 200, resp.text
+    with coordinator.sessions() as sess:
+        stored = sess.query(models.FederationRequestNonce.nonce).all()
+    assert [row[0] for row in stored] == [sent["X-Federation-Nonce"]]

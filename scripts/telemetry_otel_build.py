@@ -504,7 +504,7 @@ def _install_built_binary(binary_path, platform_name):
         # 0o755 -- standard /usr/local/bin permissions for an
         # installed binary; see comment near the prometheus
         # chmod block in install-telemetry.py for the CodeQL FP rationale.
-        # nosemgrep: insecure-file-permissions -- an executable installed for every user needs 0755
+        # nosemgrep: insecure-file-permissions -- an executable installed for every user needs 0755; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod(os.path.join(install_dir, "otelcol-contrib"), 0o755)
         print(f"✅ OpenTelemetry Collector built and installed to {install_dir}")
         return True

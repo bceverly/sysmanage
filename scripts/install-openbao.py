@@ -229,7 +229,7 @@ def _install_previous_build():
         # executable that no other user can read is no
         # use to anyone on a multi-user box, and these
         # are user-bin installs (not setuid).
-        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them
+        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod(
             target_path, 0o755
         )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
@@ -618,7 +618,7 @@ def _install_from_tarball(downloaded_file, temp_dir):
     # see the ~/.local/bin chmod block earlier for the FP
     # rationale.
     if platform.system().lower() != "windows":
-        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them
+        # nosemgrep: insecure-file-permissions -- a binary installed into the developer's bin directory must be executable by them; codeql[py/overly-permissive-file] an installed program, executable by design
         os.chmod(
             binary_path, 0o755
         )  # nosemgrep: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions

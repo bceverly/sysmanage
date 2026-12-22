@@ -27,7 +27,10 @@ def test_deploy_ubuntu_installs_apt_clamav_and_ships_clamd_conf():
     assert "/etc/clamav/clamd.conf" in paths
     assert "/etc/clamav/freshclam.conf" in paths
     services = list(plan["service_actions"])
-    assert {"service": "clamav-daemon", "action": "start"} in services
+    # restart, not start: a clamd already running must pick up the new conf.
+    assert {"service": "clamav-daemon", "action": "restart"} in services
+    assert {"service": "clamav-freshclam", "action": "restart"} in services
+    assert not any(s["action"] == "start" for s in services)
 
 
 def test_deploy_rocky_pulls_in_epel_and_uses_clamd_at_scan():

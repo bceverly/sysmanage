@@ -21,6 +21,10 @@
 # sysmanage service -- that fixed name only -- is restarted.  Everything is
 # logged to syslog (and the journal) under the tag sysmanage-restart.
 #
+# Every run also writes the SHA-256 of OpenBAO's init.json (never its
+# content) for the server's unseal escrow warning; see
+# write_openbao_fingerprint below.
+#
 # Usage:
 #   sysmanage-restart-helper [REQUEST_FILE [OWNER]]
 #   sysmanage-restart-helper --install-cron | --remove-cron
@@ -202,6 +206,69 @@ ensure_agent_mtls() {
 	return 0
 }
 
+# --- OpenBAO unseal material escrow (28.5, Bryan 2026-12-22) ----------------
+#
+# OpenBAO's init.json (unseal key and root token) is root-only and left out
+# of the server's own backup, so the operator keeps a copy.  The server warns
+# while the copy it was told about is not the current one, but it never
+# reads the file: every run of this helper writes the file's SHA-256 -- the
+# hash only -- to openbao-unseal.sha256 beside the restart request (mode
+# 0644).  The server asks for a fresh one with openbao-fingerprint-request
+# (path watchers); nothing in that request is read, it is only removed.  No
+# init.json (a source install, or OpenBAO elsewhere): no fingerprint file.
+
+openbao_keyfile() {
+	case "$os" in
+	FreeBSD)
+		kf=$(sysrc -n sysmanage_openbao_keyfile 2>/dev/null)
+		echo "${kf:-/var/lib/openbao/init.json}"
+		;;
+	*) echo /var/lib/openbao/init.json ;;
+	esac
+}
+
+sha256_of() {
+	if command -v sha256sum >/dev/null 2>&1; then
+		sha256sum "$1" | awk '{print $1}'
+	elif command -v sha256 >/dev/null 2>&1; then
+		sha256 -q "$1"
+	elif command -v shasum >/dev/null 2>&1; then
+		shasum -a 256 "$1" | awk '{print $1}'
+	else
+		openssl dgst -sha256 -r "$1" | awk '{print $1}'
+	fi
+}
+
+write_openbao_fingerprint() {
+	state_dir=$(dirname "$request")
+	fp_request="$state_dir/openbao-fingerprint-request"
+	fp_file="$state_dir/openbao-unseal.sha256"
+	if [ -e "$fp_request" ] || [ -L "$fp_request" ]; then
+		rm -f "$fp_request" || log "could not remove $fp_request"
+	fi
+	[ -d "$state_dir" ] && [ ! -L "$state_dir" ] || return 0
+	keyfile=$(openbao_keyfile)
+	if [ -L "$keyfile" ] || [ ! -f "$keyfile" ]; then
+		rm -f "$fp_file"
+		return 0
+	fi
+	digest=$(sha256_of "$keyfile" 2>/dev/null | tr 'A-F' 'a-f')
+	case "$digest" in
+	*[!0-9a-f]* | "") rm -f "$fp_file"; return 0 ;;
+	esac
+	[ "${#digest}" -eq 64 ] || { rm -f "$fp_file"; return 0; }
+	# The state directory belongs to the server's account: a fresh name made
+	# by mktemp (never a fixed one it could have planted a link at), then a
+	# rename, which replaces a link instead of writing through it.
+	tmp=$(mktemp "$state_dir/.openbao-fp.XXXXXX") || return 0
+	if printf '%s\n' "$digest" > "$tmp" && chmod 0644 "$tmp" \
+	    && mv -f "$tmp" "$fp_file"; then
+		return 0
+	fi
+	rm -f "$tmp"
+	return 0
+}
+
 refuse() {
 	log "refused the restart request $request: $1"
 	rm -f "$request" || log "could not remove $request"
@@ -217,6 +284,7 @@ request=${1:-$(default_request)}
 owner=${2:-$(default_owner)}
 
 ensure_agent_mtls
+write_openbao_fingerprint
 
 # Nothing asked for: the common case for the cron watchers.
 if [ ! -e "$request" ] && [ ! -L "$request" ]; then
