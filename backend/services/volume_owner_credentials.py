@@ -37,8 +37,9 @@ from backend.services import tenant_secret_scope
 logger = logging.getLogger(__name__)
 
 SECRET_TYPE = "volume_owner"  # nosec B105  # the OpenBAO path segment
-# A macOS short (account) name: what --user takes.
-_USERNAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,254}\Z")
+# A macOS short (account) name: what --user takes.  ASCII only: re.ASCII
+# keeps \w to [A-Za-z0-9_] (without it \w takes any Unicode letter).
+_USERNAME = re.compile(r"^\w[\w.-]{0,254}\Z", re.ASCII)
 MAX_PASSWORD = 1024
 
 
@@ -168,7 +169,7 @@ def store(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         )
     except Exception as error:  # pylint: disable=broad-exception-caught
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- args are a host id or vault path and an exception type name, never the password
-        logger.error(
+        logger.error(  # NOSONAR - no traceback: OpenBAO's error can carry the password
             "OpenBAO refused a volume owner password for host %s: %s",
             host.id,
             type(error).__name__,
@@ -226,7 +227,7 @@ def read(row: models.HostVolumeOwner, vault=None) -> Tuple[str, str]:
         stored = _vault(vault).retrieve_secret(row.vault_path)
     except Exception as error:  # pylint: disable=broad-exception-caught
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- args are a host id or vault path and an exception type name, never the password
-        logger.error(
+        logger.error(  # NOSONAR - no traceback: OpenBAO's error can carry the password
             "OpenBAO did not return the volume owner password of host %s: %s",
             row.host_id,
             type(error).__name__,

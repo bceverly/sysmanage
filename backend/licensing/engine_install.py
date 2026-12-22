@@ -96,7 +96,10 @@ def install_plugin(modules_path: str, src: str, code: str) -> str:
     os.close(handle)
     try:
         shutil.copyfile(src, temp)
-        os.chmod(temp, 0o644)
+        # Owner read/write, group read, as the rest of the modules directory
+        # (0750, the server's user); run as root, the file goes to that user.
+        os.chmod(temp, 0o640)
+        engine_floor.match_owner(temp, modules_path)
         os.replace(temp, final)
     finally:
         if os.path.exists(temp):

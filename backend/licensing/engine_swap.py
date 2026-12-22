@@ -385,7 +385,9 @@ def _install(loader, code: str, module: Any, path: str, live_dir: str) -> None:
 
 
 async def _run_hooks(code: str, old: Any, new: Any, best_effort: bool = False):
-    for hook in list(_state.hooks):
+    # A snapshot: a hook awaits, and a module loaded meanwhile may register
+    # another, which must not run in the middle of this swap.
+    for hook in list(_state.hooks):  # NOSONAR - the copy is the point, see above
         try:
             result = hook(code, old, new)
             if inspect.isawaitable(result):

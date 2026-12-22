@@ -262,6 +262,7 @@ def _start_secret_delete_retries() -> None:
         if task is not None:
             _track_background_task(task)
     except Exception as retry_exc:  # pylint: disable=broad-exception-caught
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- an import or task start error; no path or value is in scope
         logger.warning("Failed to start secret delete retries: %s", retry_exc)
 
 

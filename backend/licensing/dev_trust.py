@@ -104,7 +104,7 @@ def dev_keys() -> Tuple[List[str], List[str]]:
         try:
             _CACHE[stamp] = _keys_from(path)
         except (OSError, ValueError, AttributeError) as exc:
-            logger.error(
+            logger.exception(
                 "Ignoring license.dev_module_trust_file %s: unreadable (%s).", path, exc
             )
             return [], []

@@ -12,6 +12,7 @@ made, and scripts/check_secret_logging.py catches a secret written to a log."""
 
 import importlib.util
 import logging
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -331,6 +332,34 @@ def test_secret_shapes_are_cut_out(line, secret):
 )
 def test_harmless_lines_are_kept(line):
     assert log_redaction.redact_text(line) == line
+
+
+@pytest.mark.parametrize(
+    "line, redacted",
+    [
+        ('"password": "x"', '"password": "[REDACTED]"'),
+        ("'token'='x' y", "'token'='[REDACTED]' y"),
+        ('\\"secret\\": \\"x\\"', '\\"secret\\": [REDACTED]'),
+        ("mypassword=x", "mypassword=[REDACTED]"),
+        # a key is a whole word, never the end of one
+        ("a.password=x", "a.password=[REDACTED]"),
+        ("'a'password=x", "'a'password=[REDACTED]"),
+        ("password='x'token=y", "password='[REDACTED]'token=[REDACTED]"),
+        ("name=x password = y", "name=x password = [REDACTED]"),
+    ],
+)
+def test_pair_keys_are_whole_words_quoted_or_not(line, redacted):
+    assert log_redaction.redact_text(line) == redacted
+
+
+@pytest.mark.parametrize(
+    "hostile",
+    ["a" * 200_000, '"a' * 100_000, "a:" * 100_000, "'x" * 100_000 + ":"],
+)
+def test_pair_matching_is_linear(hostile):
+    started = time.monotonic()
+    log_redaction.redact_text(hostile)
+    assert time.monotonic() - started < 2
 
 
 def test_installed_redaction_covers_messages_and_tracebacks(caplog):

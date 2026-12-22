@@ -11,6 +11,7 @@ import html
 import logging
 import os
 import smtplib
+import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import List, Optional
@@ -21,6 +22,29 @@ from backend.persistence.tenant_context import tenant_scope
 from backend.utils.verbosity_logger import sanitize_log
 
 logger = logging.getLogger(__name__)
+
+
+def _connect(host, port, timeout, use_ssl: bool, use_tls: bool):
+    """An SMTP connection, encrypted whenever it can be.
+
+    ``use_ssl``: TLS from the first byte (port 465).  Otherwise STARTTLS when
+    ``use_tls`` is set, or when the server offers it even though it is not
+    set (plain SMTP stays possible only for a relay that offers no TLS at
+    all).  The server's certificate and name are always verified: an
+    unverified TLS session would hand the SMTP password to anyone in the
+    middle."""
+    context = ssl.create_default_context()
+    if use_ssl:
+        return smtplib.SMTP_SSL(host, port, timeout=timeout, context=context)
+    server = smtplib.SMTP(host, port, timeout=timeout)
+    try:
+        server.ehlo_or_helo_if_needed()
+        if use_tls or server.has_extn("starttls"):
+            server.starttls(context=context)
+    except Exception:
+        server.close()
+        raise
+    return server
 
 
 class EmailService:
@@ -142,16 +166,9 @@ class EmailService:
             use_ssl = smtp_config["use_ssl"]
             timeout = smtp_config["timeout"]
 
-            # Create SMTP connection
-            if use_ssl:
-                server = smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=timeout)
-            else:
-                server = smtplib.SMTP(smtp_host, smtp_port, timeout=timeout)
+            server = _connect(smtp_host, smtp_port, timeout, use_ssl, use_tls)
 
             try:
-                if use_tls and not use_ssl:
-                    server.starttls()
-
                 if smtp_username and smtp_password:
                     server.login(smtp_username, smtp_password)
 

@@ -98,7 +98,12 @@ def copy_coverage(db: Session, copy: models.BackupOffsiteCopy,
         if row.get("data_pool") or _under(row["name"], root):
             _place(row, exclude, live, uncovered, waiting)
         # else the OS's pool: the storage host's own backup has it
-    state = "gaps" if uncovered else ("first_copy" if waiting else "covered")
+    if uncovered:
+        state = "gaps"
+    elif waiting:
+        state = "first_copy"
+    else:
+        state = "covered"
     return {
         "state": state, "uncovered": uncovered, "first_copy": waiting,
         "uncovered_bytes": sum(r["bytes"] for r in uncovered),

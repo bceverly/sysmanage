@@ -67,8 +67,8 @@ const RebootDeferredNotice: React.FC<Props> = ({ hostId, initial = null }) => {
         try {
             await doRebootHost(hostId, true);
             setSent(true);
-        } catch (failure) {
-            setError(apiErrorText(failure, t('hosts.rebootFailed', 'Failed to request reboot')));
+        } catch (rebootError) {
+            setError(apiErrorText(rebootError, t('hosts.rebootFailed', 'Failed to request reboot')));
         }
     };
 

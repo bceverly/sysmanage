@@ -6,7 +6,7 @@
 // allows you to do things like:
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import './__tests__/setup';
 
 // Testing Library's findBy*/waitFor default to a 1000ms timeout, which is a

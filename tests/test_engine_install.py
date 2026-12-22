@@ -27,10 +27,9 @@ def _media(tmp_path, key_, version, name=None, pyver="3.12"):
     media = tmp_path / (name or f"media-{version}")
     target = media / f"{CODE}_{pyver}"
     target.mkdir(parents=True)
+    # nosemgrep: trailofbits.python.tarfile-extractall-traversal.tarfile-extractall-traversal -- test fixture: our own freshly built bundle, and filter="data" refuses traversal and links
     with tarfile.open(_bundle(tmp_path, key_, version), "r:gz") as tar:
-        tar.extractall(
-            target, filter="data"
-        )  # nosemgrep: trailofbits.python.tarfile-extractall-traversal.tarfile-extractall-traversal -- test fixture: our own freshly built bundle, and filter="data" refuses traversal and links
+        tar.extractall(target, filter="data")
     (media / ".runtime").mkdir()  # copied from the build host: ignored
     return media
 
@@ -95,6 +94,7 @@ class TestOverlay:
         assert refused and refused[0].startswith(f"plugin {CODE}")
         installed = os.path.join(mods, f"{CODE}-plugin.iife.js")
         assert engine_floor.plugin_identity(installed)[0] == "1.4.41"
+        assert os.stat(installed).st_mode & 0o777 == 0o640
 
 
 class TestCli:

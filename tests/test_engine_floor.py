@@ -126,7 +126,26 @@ class TestFile:
 
     def test_written_readable_by_the_server(self, mods):
         ef.record(mods, "vuln_engine", "1.0.0")
-        assert os.stat(ef._path(mods)).st_mode & 0o777 == 0o644
+        assert os.stat(ef._path(mods)).st_mode & 0o777 == 0o640
+
+    def test_a_symlink_in_place_of_the_file_is_never_followed(
+        self, mods, tmp_path, caplog, monkeypatch
+    ):
+        monkeypatch.undo()  # the real _path, not engine_floor_guard's
+        elsewhere = tmp_path / "elsewhere.json"
+        elsewhere.write_text(json.dumps({"vuln_engine": {"highest": "0.0.1"}}))
+        os.symlink(str(elsewhere), os.path.join(mods, ef.FLOOR_FILE))
+        with pytest.raises(ef.FloorPathError):
+            ef._path(mods)
+        assert ef.load(mods) == {}  # logged, never read through the link
+        ef.record(mods, "vuln_engine", "1.0.0")  # logged, never written there
+        assert json.loads(elsewhere.read_text())["vuln_engine"]["highest"] == "0.0.1"
+        assert "not inside" in caplog.text
+
+    def test_path_is_resolved_inside_the_modules_directory(self, mods, monkeypatch):
+        monkeypatch.undo()  # the real _path, not engine_floor_guard's
+        dotted = os.path.join(mods, "sub", "..")
+        assert ef._path(dotted) == os.path.join(os.path.realpath(mods), ef.FLOOR_FILE)
 
     def test_record_never_raises(self, mods, monkeypatch):
         def broken(*_args):
@@ -173,3 +192,9 @@ class TestCli:
         ef.record(mods, "vuln_engine", "2.0.64", minimum="2.0.64")
         assert ef._main(["--modules-path", mods, "allow", "vuln_engine", "2.0.1"]) == 1
         assert "refused" in capsys.readouterr().err
+
+    def test_a_missing_modules_directory_is_refused(self, tmp_path, capsys):
+        missing = str(tmp_path / "nowhere")
+        assert ef._main(["--modules-path", missing, "show"]) == 2
+        assert "not a modules directory" in capsys.readouterr().err
+        assert not os.path.exists(missing)

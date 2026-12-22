@@ -43,13 +43,27 @@ def collect_vulnerability_rollup(session: Session) -> Optional[Dict[str, Any]]:
         HostVulnerabilityScan,
     )
 
+    # Each host's LATEST scan only.  Counting every finding of every scan
+    # multiplied a site's exposure by its scan count (about 340 times on
+    # the production site, 2026-12-22).
+    ranked = select(
+        HostVulnerabilityScan.id,
+        func.row_number()  # pylint: disable=not-callable
+        .over(
+            partition_by=HostVulnerabilityScan.host_id,
+            order_by=HostVulnerabilityScan.scanned_at.desc(),
+        )
+        .label("rank"),
+    ).subquery()
+    latest_ids = select(ranked.c.id).where(ranked.c.rank == 1)
+
     counts = dict.fromkeys(_SEVERITIES, 0)
     total = 0
     severity_count = func.count()  # pylint: disable=not-callable
     for severity, num in session.execute(
-        select(HostVulnerabilityFinding.severity, severity_count).group_by(
-            HostVulnerabilityFinding.severity
-        )
+        select(HostVulnerabilityFinding.severity, severity_count)
+        .where(HostVulnerabilityFinding.scan_id.in_(latest_ids))
+        .group_by(HostVulnerabilityFinding.severity)
     ).all():
         total += int(num or 0)
         key = (severity or "").strip().lower()
@@ -70,6 +84,7 @@ def collect_vulnerability_rollup(session: Session) -> Optional[Dict[str, Any]]:
                 HostVulnerabilityScan,
                 HostVulnerabilityFinding.scan_id == HostVulnerabilityScan.id,
             )
+            .where(HostVulnerabilityFinding.scan_id.in_(latest_ids))
         ).scalar()
         or 0
     )

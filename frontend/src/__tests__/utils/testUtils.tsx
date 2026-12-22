@@ -5,6 +5,7 @@
 import React from 'react';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router';
+import { vi } from 'vitest';
 
 // Custom render function that includes providers
 interface AllTheProvidersProps {
@@ -32,10 +33,10 @@ export { customRender as render };
 
 // Helper functions for common test scenarios
 export const mockLocalStorage = {
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-  clear: jest.fn(),
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
 };
 
 export const setupLocalStorageMock = () => {

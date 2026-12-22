@@ -33,7 +33,9 @@ cp "$HERE/files/nginx.conf.in" "$HERE/files/sysmanage-nginx.initd" "$HERE/files/
 cp "$TREE" "$B/sysmanage-nginx-tree.tar.gz"
 sed -i "s/^pkgver=.*/pkgver=$VERSION/" "$B/APKBUILD"
 chown -R builder:builder /home/builder
-[ -f /home/builder/.abuild/abuild.conf ] || sudo -u builder abuild-keygen -a -i -n >/dev/null 2>&1
+# The runner's natively made key when mounted (abuild-keygen hung under
+# s390x emulation), else abuild-keygen.
+sh "$HERE/../alpine/abuild-key.sh" install /abuild-key >/dev/null 2>&1
 cd "$B"
 sudo -u builder abuild checksum >/dev/null
 sudo -u builder abuild -r

@@ -102,9 +102,21 @@ package() {
 	# 1.89); 1.11.5 needs 1.85 and meets pydantic-core's >=1.9.4.  Held
 	# only on a Rust older than 1.88, so it ends with Alpine 3.22
 	# (v3.16.1.8, 2026-12-16).
+	# pydantic itself too (v3.16.1.26, 2026-12-22): pydantic-core 2.46+
+	# (pydantic 2.13+) needs rustc 1.88 and 2.50+ (pydantic 2.14+) needs
+	# maturin 1.16, so on rustc 1.87 the newest that builds is pydantic
+	# 2.12.5 (pydantic-core 2.41.5, rustc 1.75).  requirements-prod.txt's
+	# pydantic floor is dropped from the constraints there, or the two
+	# conflict.  tests/test_alpine_old_rust_pins.py holds this together.
 	case "$(rustc --version 2>/dev/null | awk '{print $2}')" in
 	1.[0-7][0-9].*|1.8[0-7].*)
-		echo "maturin<1.12" > "$srcdir"/build-constraints.txt
+		printf 'maturin<1.12\npydantic<2.13\n' > "$srcdir"/build-constraints.txt
+		sed -i '/^pydantic[<>=!~ ]/d' "$srcdir"/pip-constraints.txt
+		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
+		;;
+	1.88.*)
+		printf 'maturin<1.16\npydantic<2.14\n' > "$srcdir"/build-constraints.txt
+		sed -i '/^pydantic[<>=!~ ]/d' "$srcdir"/pip-constraints.txt
 		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
 		;;
 	esac

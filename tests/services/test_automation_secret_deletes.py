@@ -67,7 +67,10 @@ def _engine(url):
 
 
 @pytest.fixture
-def workers(tmp_path):
+def workers(tmp_path, monkeypatch):
+    # Rows are recorded "now": pin it to T0, or every retry time the tests
+    # compute against T0 drifts with the calendar (failed from 2026-12-22).
+    monkeypatch.setattr(pending, "_now", lambda: T0)
     url = f"sqlite:///{tmp_path / 'tenant.db'}"
     pair = [_engine(url) for _ in range(2)]
     yield pair

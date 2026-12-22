@@ -110,6 +110,7 @@ def mock_smtp_server():
     """Create a mock SMTP server."""
     mock_server = MagicMock()
     mock_server.starttls = MagicMock()
+    mock_server.has_extn = MagicMock(return_value=False)  # a relay without TLS
     mock_server.login = MagicMock()
     mock_server.send_message = MagicMock()
     mock_server.quit = MagicMock()
@@ -437,7 +438,7 @@ class TestSMTPConnections:
             )
 
             assert result is True
-            # Should not call starttls if use_tls is False
+            # No STARTTLS: use_tls is False and the relay does not offer it
             mock_smtp_server.starttls.assert_not_called()
             # Should not call login if no username/password
             mock_smtp_server.login.assert_not_called()

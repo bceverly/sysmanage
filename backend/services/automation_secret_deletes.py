@@ -104,7 +104,8 @@ def record(reference: str, now: Optional[datetime] = None) -> bool:
                     session.rollback()  # recorded at the same moment elsewhere
         return True
     except Exception as error:  # pylint: disable=broad-exception-caught
-        logger.error(
+        # The database error names the path at most: the value is never here.
+        logger.exception(
             "Could not keep the OpenBAO path %s to delete later (%s); "
             "delete it from OpenBAO by hand",
             reference,
@@ -120,6 +121,7 @@ def pending_count() -> Optional[int]:
         with _session() as session:
             return session.query(AutomationSecretDelete).count()
     except Exception as error:  # pylint: disable=broad-exception-caught
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- an exception class name, no path or value
         logger.debug("Pending secret deletes not counted: %s", type(error).__name__)
         return None
 
@@ -235,6 +237,9 @@ def run_one_tick() -> Dict[str, int]:
             for key, value in summary.items():
                 total[key] += value
         except Exception:  # pylint: disable=broad-exception-caught
+            # A database label and a database error; OpenBAO errors never
+            # get here (try_delete returns their class name), nor any value.
+            # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- see above
             logger.exception("Retrying secret deletes failed for %s", label)
         finally:
             db_session.close()
@@ -262,5 +267,6 @@ def start():
         return _TASK
     except Exception as exc:  # pylint: disable=broad-exception-caught
         coro.close()  # never scheduled: no "coroutine was never awaited"
+        # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- a task start error; no path or value is in scope
         logger.warning("Secret delete retries did not start: %s", exc)
         return None

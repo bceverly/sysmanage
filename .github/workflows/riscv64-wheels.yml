@@ -75,7 +75,7 @@ jobs:
         arch: [riscv64, ppc64le, s390x]
     steps:
       - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Docker Hub through mirror.gcr.io, without the runner's login (2026-12-16).
@@ -95,7 +95,7 @@ jobs:
 
       - name: Reuse ${{ matrix.arch }} wheels
         id: cache
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ matrix.arch }}-wheels-${{ matrix.release }}-${{ hashFiles('requirements-prod.txt', 'installer/python/install-python-linux.sh') }}-${{ steps.key.outputs.month }}
@@ -105,7 +105,7 @@ jobs:
       # compiling them again, so a cold set completes over a run or two.
       - name: Resume an unfinished build
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
           key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -181,7 +181,7 @@ jobs:
 
       - name: Save ${{ matrix.arch }} wheels
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
           key: ${{ steps.cache.outputs.cache-primary-key }}
@@ -203,7 +203,7 @@ jobs:
 
       - name: Save the finished wheels for the next run
         if: (failure() || cancelled()) && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
           key: partial-${{ steps.cache.outputs.cache-primary-key }}-${{ github.run_id }}-${{ github.run_attempt }}

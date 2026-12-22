@@ -34,6 +34,12 @@ class FakeSMTP:
     def ehlo(self, *_a, **_k):
         return (250, b"fake")
 
+    def ehlo_or_helo_if_needed(self):
+        return None
+
+    def has_extn(self, _name):
+        return False
+
     def starttls(self, *_a, **_k):
         return (220, b"fake")
 

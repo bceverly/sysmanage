@@ -25,7 +25,7 @@ ROADMAP 28.2): linear-time, so a hostile 20 KB value cannot stall a log call.
 
 import logging
 import re
-from typing import Any, List, Optional
+from typing import Any, List, Optional, Tuple
 
 REDACTED = "[REDACTED]"
 
@@ -38,10 +38,13 @@ _JWT = re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+
 _BAO_TOKEN = re.compile(r"\b(?:hv[sbr]|s)\.[A-Za-z0-9_-]{20,}")
 # scheme://user:password@host -- the user is kept, the password is not.
 _URL_PASSWORD = re.compile(r"(\b[a-z][a-z0-9+.-]*://[^\s:/@]+:)[^\s@/]+(@)", re.I)
-_PAIR_KEY = re.compile(
-    r"""(?P<key>(?:["']|(?<![\w.-]))[\w.-]++(?:\\?["'])?)(?P<sep>\s*+[:=]\s*+)""",
-    re.IGNORECASE,
-)
+# A pair's key is a whole run of [\w.-] (never part of one), optionally
+# quoted, then ":" or "=".  Found in two single-quantifier steps -- every
+# maximal run, then what follows it -- so each character is read a fixed
+# number of times however hostile the text.
+_KEY_RUN = re.compile(r"[\w.-]+")
+_KEY_TAIL = re.compile(r"""(?P<close>\\?["'])?(?P<sep>\s*[:=]\s*)""")
+_QUOTES = ("'", '"')
 _SECRET_WORD = re.compile(
     r"""pass(?:word|wd|phrase)|secret|token|credential|private[_-]?key"""
     r"""|api[_-]?key|access[_-]?key|authorization|cookie|license[_-]?key"""
@@ -68,22 +71,42 @@ def _secret_key(key: str) -> bool:
     return bool(_SECRET_WORD.search(bare)) and not _HARMLESS_SUFFIX.search(bare)
 
 
+def _find_key(text: str, pos: int) -> Optional[Tuple[int, str, str, int]]:
+    """The first ``key`` + separator starting at or after ``pos``:
+    ``(start, key, separator, end)``, or None.
+
+    A key starts at a quote just before a run, or at the run itself when
+    the character before it is not a run character (it never starts inside
+    a word)."""
+    for run in _KEY_RUN.finditer(text, pos):
+        start = run.start()
+        if start == pos and start > 0 and _KEY_RUN.match(text, start - 1):
+            continue  # pos is inside a word: that word is not a key
+        if start > pos and text[start - 1] in _QUOTES:
+            start -= 1
+        tail = _KEY_TAIL.match(text, run.end())
+        if tail:
+            key = text[start : tail.start("sep")]
+            return start, key, tail.group("sep"), tail.end()
+    return None
+
+
 def _redact_pairs(text: str) -> str:
     """Every secret-named pair's value replaced; the key and separator kept."""
     out: List[str] = []
     done = 0
-    found = _PAIR_KEY.search(text)
+    found = _find_key(text, 0)
     while found:
-        key = found.group("key")
-        value = _PAIR_VALUE.match(text, found.end()) if _secret_key(key) else None
+        start, key, sep, end = found
+        value = _PAIR_VALUE.match(text, end) if _secret_key(key) else None
         if value:
             quote = value.group()[0] if value.group()[:1] in ("'", '"') else ""
-            out.append(text[done : found.start()])
-            out.append(f"{key}{found.group('sep')}{quote}{REDACTED}{quote}")
+            out.append(text[done:start])
+            out.append(f"{key}{sep}{quote}{REDACTED}{quote}")
             done = value.end()
-            found = _PAIR_KEY.search(text, done)
+            found = _find_key(text, done)
         else:
-            found = _PAIR_KEY.search(text, found.start() + 1)
+            found = _find_key(text, start + 1)
     out.append(text[done:])
     return "".join(out)
 

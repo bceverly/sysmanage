@@ -92,8 +92,24 @@ def plugin_key(module_code: str) -> str:
     return f"plugin:{module_code}"
 
 
+class FloorPathError(OSError):
+    """The floor file would resolve outside the modules directory."""
+
+
+def _modules_dir(modules_path: str) -> str:
+    """The modules directory, absolute with every symlink resolved."""
+    return os.path.realpath(os.fspath(modules_path))
+
+
 def _path(modules_path: str) -> str:
-    return os.path.join(modules_path, FLOOR_FILE)
+    """The floor file: always ``FLOOR_FILE`` directly inside the modules
+    directory.  Raises ``FloorPathError`` when it resolves anywhere else (a
+    symlink planted in its place), so it is never read or written there."""
+    base = _modules_dir(modules_path)
+    target = os.path.realpath(os.path.join(base, FLOOR_FILE))
+    if not target.startswith(os.path.join(base, "")) or os.path.dirname(target) != base:
+        raise FloorPathError(f"the engine version floor is not inside {base}")
+    return target
 
 
 def load(modules_path: str) -> Dict[str, dict]:
@@ -106,7 +122,9 @@ def load(modules_path: str) -> Dict[str, dict]:
     except (OSError, ValueError) as exc:
         # Unreadable is logged, never fatal: a corrupt floor file must not
         # take every engine down.  The next record rewrites it.
-        logger.error("Cannot read the engine version floor %s: %s", modules_path, exc)
+        logger.exception(
+            "Cannot read the engine version floor %s: %s", modules_path, exc
+        )
         return {}
     return data if isinstance(data, dict) else {}
 
@@ -114,15 +132,16 @@ def load(modules_path: str) -> Dict[str, dict]:
 def _save(modules_path: str, table: Dict[str, dict]) -> None:
     """Atomic write (temp file + rename): several workers record at once."""
     target = _path(modules_path)
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    handle, temp = tempfile.mkstemp(
-        prefix=".engine-floor.", dir=os.path.dirname(target)
-    )
+    directory = os.path.dirname(target)
+    os.makedirs(directory, exist_ok=True)
+    handle, temp = tempfile.mkstemp(prefix=".engine-floor.", dir=directory)
     try:
         with os.fdopen(handle, "w", encoding="utf-8") as out:
             json.dump(table, out, indent=1, sort_keys=True)
-        os.chmod(temp, 0o644)
-        _match_owner(temp, modules_path)
+        # Owner read/write, group read: the server's user owns the modules
+        # directory (0750); nobody else needs the table.
+        os.chmod(temp, 0o640)
+        match_owner(temp, directory)
         os.replace(temp, target)
     except OSError:
         if os.path.exists(temp):
@@ -130,13 +149,13 @@ def _save(modules_path: str, table: Dict[str, dict]) -> None:
         raise
 
 
-def _match_owner(path: str, modules_path: str) -> None:
+def match_owner(path: str, directory: str) -> None:
     """Run as root (the operator's command), hand the file to the server's
     user, who owns the modules directory -- or the server could no longer
     read its own floor."""
     if not hasattr(os, "geteuid") or os.geteuid() != 0:
         return
-    stat = os.stat(modules_path)
+    stat = os.stat(directory)
     os.chown(path, stat.st_uid, stat.st_gid)
 
 
@@ -195,7 +214,7 @@ def record(
             table[key] = entry
             _save(modules_path, table)
     except OSError as exc:
-        logger.error("Cannot record the %s version floor: %s", key, exc)
+        logger.exception("Cannot record the %s version floor: %s", key, exc)
 
 
 def allow(modules_path: str, key: str, version: str) -> None:
@@ -361,13 +380,16 @@ def _main(argv=None) -> int:
     allow_cmd.add_argument("key", help="engine code, or plugin:<engine>")
     allow_cmd.add_argument("version")
     args = parser.parse_args(argv)
-    modules_path = args.modules_path or _configured_modules_path()
+    modules_path = _modules_dir(args.modules_path or _configured_modules_path())
+    if not os.path.isdir(modules_path):
+        print(f"not a modules directory: {modules_path}", file=sys.stderr)
+        return 2
     if args.command == "show":
         print(json.dumps(load(modules_path), indent=1, sort_keys=True))
         return 0
     try:
         allow(modules_path, args.key, args.version)
-    except EngineDowngradeError as exc:
+    except (EngineDowngradeError, FloorPathError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 1
     print(f"{args.key} {args.version} will be accepted once.")

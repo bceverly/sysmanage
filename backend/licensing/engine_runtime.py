@@ -263,11 +263,12 @@ def mapped_rss_kb(path: str) -> Optional[int]:
 def current_rss_kb() -> Optional[int]:
     """This process's resident memory in KiB (Linux /proc; else getrusage)."""
     # No /proc (macOS, the BSDs) or an odd line: fall back to getrusage.
-    with contextlib.suppress(OSError, ValueError, IndexError):
-        with open("/proc/self/status", encoding="ascii") as handle:
-            for line in handle:
-                if line.startswith("VmRSS:"):
-                    return int(line.split()[1])
+    with contextlib.suppress(OSError, ValueError, IndexError), open(
+        "/proc/self/status", encoding="ascii"
+    ) as handle:
+        for line in handle:
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1])
     try:
         import resource  # pylint: disable=import-outside-toplevel
 

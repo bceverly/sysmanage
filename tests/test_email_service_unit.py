@@ -7,7 +7,10 @@ Tests for backend/services/email_service.py module.
 Tests email service functionality.
 """
 
+import ssl
 from unittest.mock import MagicMock, patch
+
+import pytest
 
 
 class TestEmailServiceInit:
@@ -126,6 +129,7 @@ class TestEmailServiceSendEmail:
         assert result is True
         mock_smtplib.SMTP.assert_called_once_with("smtp.example.com", 587, timeout=30)
         mock_server.starttls.assert_called_once()
+        _assert_verifying(mock_server.starttls.call_args.kwargs["context"])
         mock_server.login.assert_called_once_with("user", "pass")
         mock_server.send_message.assert_called_once()
         mock_server.quit.assert_called_once()
@@ -162,9 +166,9 @@ class TestEmailServiceSendEmail:
         )
 
         assert result is True
-        mock_smtplib.SMTP_SSL.assert_called_once_with(
-            "smtp.example.com", 465, timeout=30
-        )
+        args, kwargs = mock_smtplib.SMTP_SSL.call_args
+        assert args == ("smtp.example.com", 465) and kwargs["timeout"] == 30
+        _assert_verifying(kwargs["context"])
         mock_server.starttls.assert_not_called()
 
     @patch("backend.services.email_service.smtplib")
@@ -339,6 +343,73 @@ class TestEmailServiceSendEmail:
         )
 
         assert result is True
+
+
+def _assert_verifying(context):
+    """TLS that checks the server's certificate and name."""
+    assert isinstance(context, ssl.SSLContext)
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
+
+
+class TestStartTLS:
+    """Plain SMTP is a setting, but never when the server offers TLS."""
+
+    @staticmethod
+    def _send(mock_config, mock_smtplib, offers_starttls):
+        from backend.services.email_service import EmailService
+
+        mock_config.get_email_config.return_value = {
+            "from_address": "sender@example.com",
+            "from_name": "Test Sender",
+        }
+        mock_config.get_smtp_config.return_value = {
+            "host": "smtp.example.com",
+            "port": 25,
+            "username": "user",
+            "password": "pass",
+            "use_tls": False,
+            "use_ssl": False,
+            "timeout": 30,
+        }
+        mock_config.is_email_enabled.return_value = True
+        mock_server = MagicMock()
+        mock_server.has_extn.return_value = offers_starttls
+        mock_smtplib.SMTP.return_value = mock_server
+        sent = EmailService().send_email(
+            to_addresses=["recipient@example.com"], subject="S", body="B"
+        )
+        assert sent is True
+        mock_server.has_extn.assert_called_once_with("starttls")
+        return mock_server
+
+    @patch("backend.services.email_service.smtplib")
+    @patch("backend.services.email_service.config")
+    def test_offered_starttls_is_used_even_when_not_set(
+        self, mock_config, mock_smtplib
+    ):
+        server = self._send(mock_config, mock_smtplib, offers_starttls=True)
+        server.starttls.assert_called_once()
+        _assert_verifying(server.starttls.call_args.kwargs["context"])
+        server.login.assert_called_once_with("user", "pass")
+
+    @patch("backend.services.email_service.smtplib")
+    @patch("backend.services.email_service.config")
+    def test_a_relay_without_tls_still_works_in_plain(self, mock_config, mock_smtplib):
+        server = self._send(mock_config, mock_smtplib, offers_starttls=False)
+        server.starttls.assert_not_called()
+        server.send_message.assert_called_once()
+
+    @patch("backend.services.email_service.smtplib")
+    def test_a_failed_handshake_closes_the_connection(self, mock_smtplib):
+        from backend.services.email_service import _connect
+
+        server = MagicMock()
+        server.starttls.side_effect = OSError("certificate verify failed")
+        mock_smtplib.SMTP.return_value = server
+        with pytest.raises(OSError):
+            _connect("smtp.example.com", 587, 30, use_ssl=False, use_tls=True)
+        server.close.assert_called_once()
 
 
 class TestEmailServiceSendTestEmail:

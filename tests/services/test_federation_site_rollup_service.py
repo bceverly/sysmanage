@@ -80,6 +80,47 @@ class TestVulnRollup:
         assert roll["low_count"] == 1
         assert roll["affected_host_count"] == 1
 
+    def test_only_each_hosts_latest_scan_counts(self, session):
+        """Older scans' findings were summed in too, multiplying a site's
+        exposure by its scan count (2026-12-22)."""
+        from backend.persistence.models.proplus import (
+            HostVulnerabilityFinding,
+            HostVulnerabilityScan,
+        )
+
+        def scan(host, minutes_ago, severities):
+            row = HostVulnerabilityScan(
+                host_id=host,
+                scanned_at=_now() - datetime.timedelta(minutes=minutes_ago),
+            )
+            session.add(row)
+            session.flush()
+            for sev in severities:
+                session.add(
+                    HostVulnerabilityFinding(
+                        scan_id=row.id,
+                        vulnerability_id=uuid.uuid4(),
+                        package_name="pkg",
+                        installed_version="1.0",
+                        severity=sev,
+                    )
+                )
+
+        fixed_host, other_host = uuid.uuid4(), uuid.uuid4()
+        scan(fixed_host, 60, ["critical", "high", "high"])  # since fixed
+        scan(fixed_host, 1, [])
+        scan(other_host, 90, ["low", "low"])
+        scan(other_host, 5, ["low"])
+        session.commit()
+
+        roll = rsvc.collect_vulnerability_rollup(session)
+        assert (roll["critical_count"], roll["high_count"], roll["low_count"]) == (
+            0,
+            0,
+            1,
+        )
+        assert roll["affected_host_count"] == 1
+
 
 class TestComplianceRollup:
     def test_empty_when_no_scans(self, session):

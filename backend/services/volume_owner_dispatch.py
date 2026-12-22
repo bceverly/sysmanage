@@ -137,8 +137,10 @@ def _audit(
                 },
             )
     except Exception as error:  # pylint: disable=broad-exception-caught
+        # The audit row holds the host, the account name and the outcome,
+        # never the password, so its traceback cannot show one.
         # nosemgrep: python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure -- logs only the exception type name
-        logger.error(
+        logger.exception(
             "Could not audit a volume owner password use: %s", type(error).__name__
         )
 
