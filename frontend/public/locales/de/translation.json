@@ -8106,116 +8106,116 @@
   },
   "passkeys": {
     "add": {
-      "body": "Nennen Sie es nach dem Gerät oder der Schlüssel, damit Sie Ihre Passkeys voneinander unterscheiden können. Dann bestätigen Sie, dass es Sie ist; Ihr Browser wird Sie auffordern, das Gerät zu entsperren oder den Schlüssel anzufassen.",
-      "button": "Fügen Sie ein Passkey hinzu",
+      "body": "Benennen Sie ihn nach dem Gerät oder Schlüssel, damit Sie Ihre Passkeys unterscheiden können. Bestätigen Sie dann Ihre Identität; Ihr Browser fordert Sie auf, das Gerät zu entsperren oder den Schlüssel zu berühren.",
+      "button": "Passkey hinzufügen",
       "confirm": "Passkey erstellen",
-      "nameLabel": "Name (zum Beispiel Arbeitsnotebook)",
-      "title": "Fügen Sie ein Passkey hinzu"
+      "nameLabel": "Name (zum Beispiel Arbeitslaptop)",
+      "title": "Passkey hinzufügen"
     },
     "added": "Passkey hinzugefügt.",
     "error": {
-      "alreadyRegistered": "Dieser Passkey ist bereits für dein Konto registriert.",
-      "cancelled": "Die Passkey-Anfrage wurde abgebrochen oder ist abgelaufen.",
-      "generic": "Der Passkey konnte nicht verwendet werden. Versuche es erneut."
+      "alreadyRegistered": "Dieser Passkey ist bereits für Ihr Konto registriert.",
+      "cancelled": "Die Passkey-Abfrage wurde abgebrochen oder ist abgelaufen.",
+      "generic": "Der Passkey konnte nicht verwendet werden. Versuchen Sie es erneut."
     },
     "factors": {
       "authenticatorApp": "Authenticator-App",
-      "backupLeft": "Ja ({{count}} Rückfallcodes übrig)",
-      "due": "Passkey benötigt von {{date}}",
-      "loadError": "Kann die Anmeldefaktoren nicht laden.",
-      "met": "[TODO] Met",
+      "backupLeft": "Ja (noch {{count}} Backup-Codes)",
+      "due": "Passkey erforderlich bis {{date}}",
+      "loadError": "Die Anmeldefaktoren konnten nicht geladen werden.",
+      "met": "Anforderung erfüllt",
       "no": "Nein",
       "notCovered": "Nicht erforderlich",
-      "passkeys": "[TODO] Passkeys",
-      "passwordless": "passwortlos",
-      "requirement": "Anforderung für Passkey",
+      "passkeys": "Passkeys",
+      "passwordless": "Passwortlos",
+      "requirement": "Passkey-Anforderung",
       "reset": "Anmeldefaktoren zurücksetzen",
-      "resetBody": "Entferne jedes Passkey und die Authentifizierungs-App von {{user}}, und mache sie überall ausgeloggt? Sie werden ihr Passwort verwenden und neue Faktoren einrichten; jede Anforderung nach einem Passkey gibt ihnen eine neue Ablaufzeit.",
+      "resetBody": "Alle Passkeys und die Authenticator-App von {{user}} entfernen und den Benutzer überall abmelden? Der Benutzer meldet sich dann mit seinem Passwort an und richtet neue Faktoren ein; eine geltende Passkey-Anforderung gewährt ihm eine neue Gnadenfrist.",
       "resetConfirm": "Zurücksetzen",
       "resetError": "Die Anmeldefaktoren konnten nicht zurückgesetzt werden.",
       "resetTitle": "Anmeldefaktoren zurücksetzen",
-      "sso": "Einmaliges Anmelden",
+      "sso": "Single Sign-On",
       "title": "Anmeldefaktoren nach Benutzer",
       "user": "Benutzer",
       "yes": "Ja",
-      "backupLeft_one": "Ja ({{count}} Rückfallcode übrig)",
-      "backupLeft_other": "Ja ({{count}} Rückfallcodes übrig)"
+      "backupLeft_one": "Ja (noch {{count}} Backup-Code)",
+      "backupLeft_other": "Ja (noch {{count}} Backup-Codes)"
     },
-    "intro": "Ein Passkey meldet Sie mit dem Fingerabdruck, dem Gesicht oder der PIN Ihres Geräts oder mit einem Sicherheitsschlüssel an. Es funktioniert nur auf dieser Serveradresse, daher kann eine gefälschte Anmelde-Seite es nicht verwenden.",
+    "intro": "Ein Passkey meldet Sie mit dem Fingerabdruck, dem Gesicht oder der PIN Ihres Geräts oder mit einem Sicherheitsschlüssel an. Er funktioniert nur unter der eigenen Adresse dieses Servers, daher kann eine gefälschte Anmeldeseite ihn nicht verwenden.",
     "list": {
       "created": "Erstellt",
-      "disabledClone": "Deaktiviert: eine Kopie dieses Schlüssels wurde erkannt",
-      "empty": "Keine Passkeys vorhanden.",
+      "disabledClone": "Deaktiviert: Eine Kopie dieses Schlüssels wurde erkannt",
+      "empty": "Noch keine Passkeys.",
       "lastUsed": "Zuletzt verwendet",
       "name": "Name",
       "neverUsed": "Noch nicht verwendet",
       "remove": "Entfernen",
       "rename": "Umbenennen"
     },
-    "loadError": "Konnte Ihre Passkeys nicht laden.",
+    "loadError": "Ihre Passkeys konnten nicht geladen werden.",
     "login": {
-      "backupOnlyPrompt": "Falls Sie Ihren Passkey nicht verwenden können, geben Sie einen Ihrer Sicherheitscodes ein.",
+      "backupOnlyPrompt": "Wenn Sie Ihren Passkey nicht verwenden können, geben Sie einen Ihrer Backup-Codes ein.",
       "or": "oder",
-      "passkeyOnlyPrompt": "Melde dich mit deinem Passkey an. Dein Administrator erfordert dies.",
+      "passkeyOnlyPrompt": "Melden Sie sich mit Ihrem Passkey an. Ihr Administrator schreibt dies vor.",
       "signInButton": "Mit einem Passkey anmelden",
-      "useForSecondFactor": "Deinen Passkey verwenden"
+      "useForSecondFactor": "Ihren Passkey verwenden"
     },
     "passwordless": {
-      "forbidden": "Dein Administrator erlaubt keine passwortlose Anmeldung.",
-      "help": "Melde dich mit deinem Passkey an, ohne dein Passwort einzugeben. Der Passkey überprüft deine Fingerabdruck, dein Gesicht oder PIN, so dass es als beide Faktoren zählt.",
-      "label": "Passkey-only-Anmeldung (passwortlos)",
-      "off": "Passwortloses Einloggen ist deaktiviert.",
-      "on": "Passwortloses Anmelden ist aktiviert.",
-      "required": "Dein Administrator hat die passwortlose Anmeldung für alle aktiviert."
+      "forbidden": "Ihr Administrator erlaubt keine passwortlose Anmeldung.",
+      "help": "Melden Sie sich an, indem Sie Ihren Passkey im E-Mail-Feld auswählen, ohne Ihr Passwort einzugeben. Der Passkey prüft Ihren Fingerabdruck, Ihr Gesicht oder Ihre PIN und zählt daher als beide Faktoren.",
+      "label": "Nur mit einem Passkey anmelden (passwortlos)",
+      "off": "Die passwortlose Anmeldung ist deaktiviert.",
+      "on": "Die passwortlose Anmeldung ist aktiviert.",
+      "required": "Ihr Administrator hat die passwortlose Anmeldung für alle aktiviert."
     },
     "policy": {
       "allowed": "Erlaubt: jeder Benutzer wählt",
       "forbidden": "Nicht erlaubt",
-      "graceLabel": "Graubereite zum Registrieren eines Passkeys (Tage)",
-      "inherit": "Wie der Server",
-      "intro": "Codes aus einem Authentifizierungs-App oder per E-Mail können durch eine gefälschte Anmelde-Seite weitergeleitet werden. Ein Passkey funktioniert nur auf dieser Serveradresse, daher stoppt die Anforderung eines Passkeys solche Phishing-Angriffe. Benutzer, die sich über ein einmaliges Anmelden anmelden, sind nicht betroffen: Ihre Identitätsanbieter wenden ihre eigene Mehrfachauthentifizierung an.",
-      "loadError": "Konnte die Passkey-Richtlinie nicht laden.",
-      "passwordlessLabel": "Kennwortlos anmelden",
+      "graceLabel": "Gnadenfrist zum Registrieren eines Passkeys (Tage)",
+      "inherit": "Wie auf dem Server",
+      "intro": "Codes aus einer Authenticator-App oder einer E-Mail können von einer gefälschten Anmeldeseite weitergeleitet werden. Ein Passkey funktioniert nur unter der eigenen Adresse dieses Servers, daher verhindert eine Passkey-Pflicht diese Art von Phishing. Benutzer, die sich über Single Sign-On anmelden, sind nicht betroffen: Für sie gilt die MFA ihres eigenen Identitätsanbieters.",
+      "loadError": "Die Passkey-Richtlinie konnte nicht geladen werden.",
+      "passwordlessLabel": "Passwortlose Anmeldung",
       "required": "Für alle aktiv",
       "save": "Passkey-Richtlinie speichern",
-      "saveError": "Konnte die Passkey-Richtlinie nicht speichern.",
-      "saved": "Passkey Richtlinie gespeichert.",
+      "saveError": "Die Passkey-Richtlinie konnte nicht gespeichert werden.",
+      "saved": "Passkey-Richtlinie gespeichert.",
       "scopeAdmins": "Für Administratoren",
       "scopeEveryone": "Für alle",
-      "scopeLabel": "Phishing-sicherer MFA (Passkeys) erzwingen",
+      "scopeLabel": "Phishing-resistente MFA (Passkeys) erzwingen",
       "scopeOff": "Nicht erforderlich",
-      "tenantLabel": "Kennwortloses Anmelden für diesen Mandant",
-      "title": "[TODO] Passkeys"
+      "tenantLabel": "Passwortlose Anmeldung für diesen Mandanten",
+      "title": "Passkeys"
     },
     "problem": {
-      "insecure": "Diese Seite ist kein sicheres Kontext, daher wird dein Browser hier keine Passkeys verwenden. Öffne die Konsole über HTTPS mit einem von deinem Browser vertrauten Zertifikat (oder auf localhost).",
-      "ipAddress": "Die öffentliche Adresse der Konsole ist eine IP-Adresse. Passkeys benötigen einen Hostnamen; ein Administrator setzt die Adresse (webui.public_url).",
-      "libraryMissing": "Dieser Server wurde ohne Passkey-Unterstützung installiert (die py_webauthn Bibliothek fehlt).",
-      "noHost": "Die öffentliche Adresse des Konsoles hat keinen Hostnamen. Ein Administrator setzt sie ein (webui.public_url).",
-      "notHttps": "Die öffentliche Adresse der Konsole verwendet unverschlüsseltes HTTP. Passkeys benötigen HTTPS mit einem von Browsern vertrauten Zertifikat; ein Administrator setzt die Adresse (webui.public_url).",
+      "insecure": "Diese Seite ist kein sicherer Kontext, daher verwendet Ihr Browser hier keine Passkeys. Öffnen Sie die Konsole über HTTPS mit einem Zertifikat, dem Ihr Browser vertraut (oder über localhost).",
+      "ipAddress": "Die öffentliche Adresse der Konsole ist eine IP-Adresse. Passkeys benötigen einen Hostnamen; ein Administrator legt die Adresse fest (webui.public_url).",
+      "libraryMissing": "Dieser Server wurde ohne Passkey-Unterstützung installiert (die Bibliothek py_webauthn fehlt).",
+      "noHost": "Die öffentliche Adresse der Konsole enthält keinen Hostnamen. Ein Administrator legt sie fest (webui.public_url).",
+      "notHttps": "Die öffentliche Adresse der Konsole verwendet unverschlüsseltes HTTP. Passkeys benötigen HTTPS mit einem Zertifikat, dem Browser vertrauen; ein Administrator legt die Adresse fest (webui.public_url).",
       "unsupported": "Dieser Browser unterstützt keine Passkeys."
     },
     "proof": {
-      "codeLabel": "Code aus Ihrer Auth-App oder ein Backup-Code",
-      "passwordLabel": "Dein aktuelles Passwort",
-      "useCode": "Stattdessen einen Code von deiner Authentifizierungs-App verwenden",
-      "usePassword": "Stattdessen dein Passwort verwenden"
+      "codeLabel": "Code aus Ihrer Authenticator-App oder ein Backup-Code",
+      "passwordLabel": "Ihr aktuelles Passwort",
+      "useCode": "Stattdessen einen Code aus Ihrer Authenticator-App verwenden",
+      "usePassword": "Stattdessen Ihr Passwort verwenden"
     },
     "remove": {
-      "body": "Entferne \"{{name}}\"? Es wird nicht mehr für diese Account verwendet und alle anderen Sitzungen werden abgebrochen. Bestätige, dass es dich bist.",
+      "body": "\"{{name}}\" entfernen? Damit ist keine Anmeldung bei diesem Konto mehr möglich, und Ihre anderen Sitzungen werden abgemeldet. Bestätigen Sie zuerst Ihre Identität.",
       "confirm": "Passkey entfernen",
       "title": "Passkey entfernen"
     },
     "removed": "Passkey entfernt.",
     "rename": {
-      "confirm": "Name speichern",
+      "confirm": "Namen speichern",
       "label": "Name",
       "title": "Passkey umbenennen"
     },
     "renamed": "Passkey umbenannt.",
     "requirement": {
-      "due": "Dein Administrator erfordert einen Passkey zur Anmeldung. Registriere einen vor {{date}}, oder du kannst dich nicht anmelden.",
-      "met": "Dein Administrator erfordert einen Passkey zur Anmeldung. Du hast bereits einen registrierten, also bist du bereit."
+      "due": "Ihr Administrator schreibt für die Anmeldung einen Passkey vor. Registrieren Sie einen vor dem {{date}}, sonst können Sie sich nicht mehr anmelden.",
+      "met": "Ihr Administrator schreibt für die Anmeldung einen Passkey vor. Sie haben bereits einen, es ist also nichts weiter zu tun."
     },
     "title": "Passkeys und Sicherheitsschlüssel"
   }

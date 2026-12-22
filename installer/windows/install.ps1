@@ -329,37 +329,35 @@ try {
 
         # Install dependencies
         $VenvPython = Join-Path $VenvPath "Scripts\python.exe"
-        # Prefer the runtime-only requirements (matches the air-gap wheel
-        # set; the full requirements.txt carries dev tooling like astroid/
-        # pylint/pytest that the server does not need to run).  Fall back to
-        # the full list only if the prod file isn't present.
-        $ProdRequirements = Join-Path $InstallDir "requirements-prod.txt"
-        $RequirementsFile = if (Test-Path $ProdRequirements) { $ProdRequirements } else { Join-Path $InstallDir "requirements.txt" }
-
-        if (-not (Test-Path $RequirementsFile)) {
-            Write-Log "ERROR: requirements file not found at $RequirementsFile"
-            throw "requirements file not found"
-        }
-
+        # Hash-pinned (ROADMAP 28.28): the runtime dependencies at the lock's
+        # exact versions, every file checked against its digests.  With a
+        # bundled wheel set (both MSIs ship one: several ARM64 dependencies
+        # have no PyPI wheel and the target has no build toolchain) the
+        # install is offline, from requirements-lock-wheels.txt, which
+        # build-msi.ps1 derived from the lock and the wheels it bundled;
+        # without one (an MSI built by hand without wheels.zip) from PyPI.
         Write-Log "Installing Python dependencies..."
-        # Prefer a bundled offline wheel set when the MSI ships one. The arm64 MSI
-        # does, because several deps have no arm64 wheels on PyPI and the target
-        # machine has no build toolchain; install from the wheels with no network.
-        # Falls back to an online PyPI install when no wheel set is bundled (x64).
         $WheelsZip = Join-Path $InstallDir "wheels.zip"
         $PipSourceArgs = @()
         if (Test-Path $WheelsZip) {
             $WheelsDir = Join-Path $InstallDir "wheels"
+            $RequirementsFile = Join-Path $InstallDir "requirements-lock-wheels.txt"
             Write-Log "Extracting bundled wheels..."
             if (Test-Path $WheelsDir) { Remove-Item $WheelsDir -Recurse -Force -ErrorAction SilentlyContinue }
             Expand-Archive -Path $WheelsZip -DestinationPath $WheelsDir -Force
             $PipSourceArgs = @("--no-index", "--find-links", $WheelsDir)
             Write-Log "Installing dependencies from bundled wheels (offline): $WheelsDir"
         } else {
+            $RequirementsFile = Join-Path $InstallDir "requirements-lock.txt"
             Write-Log "Installing dependencies from PyPI..."
         }
-        Write-Log "Running: pip install $($PipSourceArgs -join ' ') -r $RequirementsFile"
-        & $VenvPython -m pip install @PipSourceArgs -r $RequirementsFile --disable-pip-version-check 2>&1 | Tee-Object -FilePath $LogFile -Append
+
+        if (-not (Test-Path $RequirementsFile)) {
+            Write-Log "ERROR: requirements file not found at $RequirementsFile"
+            throw "requirements file not found"
+        }
+        Write-Log "Running: pip install --require-hashes $($PipSourceArgs -join ' ') -r $RequirementsFile"
+        & $VenvPython -m pip install --require-hashes @PipSourceArgs -r $RequirementsFile --disable-pip-version-check 2>&1 | Tee-Object -FilePath $LogFile -Append
 
         if ($LASTEXITCODE -eq 0) {
             Write-Log "Dependencies installed successfully"

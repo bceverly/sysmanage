@@ -16,7 +16,8 @@ echo "=== sysmanage-canary postinstall $(date) ==="
 
 LIB=/usr/local/lib/sysmanage-canary
 CONFIG=/usr/local/etc/sysmanage-canary.yaml
-EXAMPLE=/usr/local/share/sysmanage-canary/sysmanage-canary.yaml.example
+SHARE=/usr/local/share/sysmanage-canary
+EXAMPLE="$SHARE/sysmanage-canary.yaml.example"
 LOGDIR=/usr/local/var/log
 PLIST=/Library/LaunchDaemons/org.sysmanage.canary.plist
 ACCOUNT=_sysmanage_canary
@@ -54,15 +55,25 @@ else
 		[ -x "$candidate" ] && PYTHON="$candidate" && break
 	done
 fi
+# Exactly the locked files (canary/requirements-lock-canary.txt: PyYAML and
+# psycopg for every Python 3.8+ on both processors), PyPI's SHA-256 checked
+# by pip on download and our SHA-512 by requirements_lock.py verify, then
+# installed from that folder alone (ROADMAP 28.28).
+LOCK="$SHARE/requirements-lock-canary.txt"
 if [ -n "$PYTHON" ] && "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 8))'; then
 	rm -rf "$LIB/venv"
+	PINNED=$(mktemp -d /var/tmp/sysmanage-canary-wheels.XXXXXX)
 	if "$PYTHON" -m venv "$LIB/venv" &&
+		"$LIB/venv/bin/python3" -m pip download --quiet --no-cache-dir --disable-pip-version-check \
+			--require-hashes --only-binary=:all: -d "$PINNED" -r "$LOCK" &&
+		"$LIB/venv/bin/python3" -I "$SHARE/requirements_lock.py" verify "$PINNED" "$LOCK" &&
 		"$LIB/venv/bin/python3" -m pip install --quiet --no-cache-dir --disable-pip-version-check \
-			pyyaml "psycopg[binary]"; then
+			--require-hashes --no-index --find-links "$PINNED" -r "$LOCK"; then
 		echo "venv ready ($("$LIB/venv/bin/python3" --version))"
 	else
 		echo "WARNING: could not build $LIB/venv; see the pip output above"
 	fi
+	rm -rf "$PINNED"
 else
 	echo "WARNING: no Python 3.8+ found (install Homebrew python or the Command"
 	echo "Line Tools, then reinstall this package)"

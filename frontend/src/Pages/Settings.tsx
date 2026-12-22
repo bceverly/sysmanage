@@ -42,6 +42,7 @@ import AirGapBundlesSettings from '../Components/AirGapBundlesSettings';
 import AgentMirrorsSettings from '../Components/AgentMirrorsSettings';
 import RepositoryMirroringSettings from '../Components/RepositoryMirroringSettings';
 import AuthenticationProvidersSettings from '../Components/AuthenticationProvidersSettings';
+import PasskeyPolicySettings from '../Components/Passkeys/PasskeyPolicySettings';
 import ServerRoleSettings from '../Components/ServerRoleSettings';
 import LoggingSettings from '../Components/LoggingSettings';
 import AssetTagSchemeSettings from '../Components/AssetTagSchemeSettings';
@@ -832,7 +833,12 @@ const Settings: React.FC = () => {
         {tabNames[activeTab] === 'airgap-bundles' && <AirGapBundlesSettings />}
         {tabNames[activeTab] === 'agent-mirrors' && <AgentMirrorsSettings />}
         {tabNames[activeTab] === 'repository-mirroring' && <RepositoryMirroringSettings />}
-        {tabNames[activeTab] === 'authentication' && <AuthenticationProvidersSettings />}
+        {tabNames[activeTab] === 'authentication' && (
+          <>
+            {licenseModules.includes('external_idp_engine') && <AuthenticationProvidersSettings />}
+            <PasskeyPolicySettings />
+          </>
+        )}
         {visiblePluginSettingsTabs.map(pt => (
           tabNames[activeTab] === pt.id && (
             <Box key={pt.id}>

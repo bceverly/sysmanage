@@ -8123,7 +8123,7 @@
       "backupLeft": "Yes ({{count}} backup codes left)",
       "due": "Passkey needed by {{date}}",
       "loadError": "Could not load the sign-in factors.",
-      "met": "Met",
+      "met": "Requirement met",
       "no": "No",
       "notCovered": "Not required",
       "passkeys": "Passkeys",

@@ -8106,117 +8106,117 @@
   },
   "passkeys": {
     "add": {
-      "body": "[TODO] Name it after the device or key, so you can tell your passkeys apart. Then confirm it is you; your browser will ask you to unlock the device or touch the key.",
-      "button": "[TODO] Add a passkey",
-      "confirm": "[TODO] Create passkey",
-      "nameLabel": "[TODO] Name (for example, Work laptop)",
-      "title": "[TODO] Add a passkey"
+      "body": "请以设备或密钥为其命名，以便区分您的通行密钥。然后确认是您本人；浏览器会要求您解锁设备或触摸密钥。",
+      "button": "添加通行密钥",
+      "confirm": "创建通行密钥",
+      "nameLabel": "名称（例如：工作笔记本电脑）",
+      "title": "添加通行密钥"
     },
-    "added": "[TODO] Passkey added.",
+    "added": "已添加通行密钥。",
     "error": {
-      "alreadyRegistered": "[TODO] This passkey is already registered to your account.",
-      "cancelled": "[TODO] The passkey prompt was cancelled or timed out.",
-      "generic": "[TODO] The passkey could not be used. Try again."
+      "alreadyRegistered": "此通行密钥已注册到您的账户。",
+      "cancelled": "通行密钥提示已取消或已超时。",
+      "generic": "无法使用该通行密钥。请重试。"
     },
     "factors": {
-      "authenticatorApp": "[TODO] Authenticator app",
-      "backupLeft": "[TODO] Yes ({{count}} backup codes left)",
-      "due": "[TODO] Passkey needed by {{date}}",
-      "loadError": "[TODO] Could not load the sign-in factors.",
-      "met": "[TODO] Met",
-      "no": "[TODO] No",
-      "notCovered": "[TODO] Not required",
-      "passkeys": "[TODO] Passkeys",
-      "passwordless": "[TODO] Passwordless",
-      "requirement": "[TODO] Passkey requirement",
-      "reset": "[TODO] Reset sign-in factors",
-      "resetBody": "[TODO] Remove every passkey and the authenticator app of {{user}}, and sign them out everywhere? They will sign in with their password and set up new factors; any passkey requirement gives them a new grace period.",
-      "resetConfirm": "[TODO] Reset",
-      "resetError": "[TODO] Could not reset the sign-in factors.",
-      "resetTitle": "[TODO] Reset sign-in factors",
-      "sso": "[TODO] Single sign-on",
-      "title": "[TODO] Sign-in factors by user",
-      "user": "[TODO] User",
-      "yes": "[TODO] Yes",
-      "backupLeft_one": "[TODO] Yes ({{count}} backup code left)",
-      "backupLeft_other": "[TODO] Yes ({{count}} backup codes left)"
+      "authenticatorApp": "身份验证器应用",
+      "backupLeft": "是（剩余 {{count}} 个备份码）",
+      "due": "需要通行密钥，截止日期 {{date}}",
+      "loadError": "无法加载登录因素。",
+      "met": "已满足要求",
+      "no": "否",
+      "notCovered": "不要求",
+      "passkeys": "通行密钥",
+      "passwordless": "无密码登录",
+      "requirement": "通行密钥要求",
+      "reset": "重置登录因素",
+      "resetBody": "要删除 {{user}} 的所有通行密钥和身份验证器应用，并让其在所有位置退出登录吗？该用户将使用密码登录并设置新的因素；任何通行密钥要求都会为其提供新的宽限期。",
+      "resetConfirm": "重置",
+      "resetError": "无法重置登录因素。",
+      "resetTitle": "重置登录因素",
+      "sso": "单点登录",
+      "title": "按用户列出的登录因素",
+      "user": "用户",
+      "yes": "是",
+      "backupLeft_one": "是（剩余 {{count}} 个备份码）",
+      "backupLeft_other": "是（剩余 {{count}} 个备份码）"
     },
-    "intro": "[TODO] A passkey signs you in with your device's fingerprint, face or PIN, or with a security key. It only works on this server's own address, so a fake sign-in page cannot use it.",
+    "intro": "通行密钥让您可以使用设备的指纹、面容或 PIN，或者使用安全密钥登录。它仅在此服务器自己的地址上有效，因此虚假的登录页面无法使用它。",
     "list": {
-      "created": "[TODO] Created",
-      "disabledClone": "[TODO] Disabled: a copy of this key was detected",
-      "empty": "[TODO] No passkeys yet.",
-      "lastUsed": "[TODO] Last used",
-      "name": "[TODO] Name",
-      "neverUsed": "[TODO] Not used yet",
-      "remove": "[TODO] Remove",
-      "rename": "[TODO] Rename"
+      "created": "创建时间",
+      "disabledClone": "已禁用：检测到此密钥的副本",
+      "empty": "尚无通行密钥。",
+      "lastUsed": "上次使用",
+      "name": "名称",
+      "neverUsed": "尚未使用",
+      "remove": "删除",
+      "rename": "重命名"
     },
-    "loadError": "[TODO] Could not load your passkeys.",
+    "loadError": "无法加载您的通行密钥。",
     "login": {
-      "backupOnlyPrompt": "[TODO] If you cannot use your passkey, enter one of your backup codes.",
-      "or": "[TODO] or",
-      "passkeyOnlyPrompt": "[TODO] Sign in with your passkey. Your administrator requires it.",
-      "signInButton": "[TODO] Sign in with a passkey",
-      "useForSecondFactor": "[TODO] Use your passkey"
+      "backupOnlyPrompt": "如果您无法使用通行密钥，请输入您的一个备份码。",
+      "or": "或",
+      "passkeyOnlyPrompt": "请使用您的通行密钥登录。您的管理员要求这样做。",
+      "signInButton": "使用通行密钥登录",
+      "useForSecondFactor": "使用您的通行密钥"
     },
     "passwordless": {
-      "forbidden": "[TODO] Your administrator does not allow passwordless sign-in.",
-      "help": "[TODO] Sign in by choosing your passkey in the email field, without typing your password. The passkey checks your fingerprint, face or PIN, so it counts as both factors.",
-      "label": "[TODO] Sign in with a passkey only (passwordless)",
-      "off": "[TODO] Passwordless sign-in is off.",
-      "on": "[TODO] Passwordless sign-in is on.",
-      "required": "[TODO] Your administrator has turned on passwordless sign-in for everyone."
+      "forbidden": "您的管理员不允许无密码登录。",
+      "help": "在电子邮件字段中选择您的通行密钥即可登录，无需输入密码。通行密钥会验证您的指纹、面容或 PIN，因此它同时算作两个因素。",
+      "label": "仅使用通行密钥登录（无密码）",
+      "off": "无密码登录已关闭。",
+      "on": "无密码登录已开启。",
+      "required": "您的管理员已为所有人开启无密码登录。"
     },
     "policy": {
-      "allowed": "[TODO] Allowed: each user chooses",
-      "forbidden": "[TODO] Not allowed",
-      "graceLabel": "[TODO] Grace period to register a passkey (days)",
-      "inherit": "[TODO] Same as the server",
-      "intro": "[TODO] Codes from an authenticator app or email can be relayed by a fake sign-in page. A passkey only works on this server's own address, so requiring one stops that kind of phishing. Users who sign in through single sign-on are not affected: their identity provider's own MFA applies.",
-      "loadError": "[TODO] Could not load the passkey policy.",
-      "passwordlessLabel": "[TODO] Passwordless sign-in",
-      "required": "[TODO] On for everyone",
-      "save": "[TODO] Save passkey policy",
-      "saveError": "[TODO] Could not save the passkey policy.",
-      "saved": "[TODO] Passkey policy saved.",
-      "scopeAdmins": "[TODO] For administrators",
-      "scopeEveryone": "[TODO] For everyone",
-      "scopeLabel": "[TODO] Require phishing-resistant MFA (passkeys)",
-      "scopeOff": "[TODO] Not required",
-      "tenantLabel": "[TODO] Passwordless sign-in for this tenant",
-      "title": "[TODO] Passkeys"
+      "allowed": "允许：由每个用户自行选择",
+      "forbidden": "不允许",
+      "graceLabel": "注册通行密钥的宽限期（天）",
+      "inherit": "与服务器相同",
+      "intro": "来自身份验证器应用或电子邮件的验证码可能会被虚假的登录页面转发。通行密钥仅在此服务器自己的地址上有效，因此要求使用通行密钥可以阻止这类网络钓鱼。通过单点登录进行登录的用户不受影响：适用其身份提供商自己的 MFA。",
+      "loadError": "无法加载通行密钥策略。",
+      "passwordlessLabel": "无密码登录",
+      "required": "对所有人开启",
+      "save": "保存通行密钥策略",
+      "saveError": "无法保存通行密钥策略。",
+      "saved": "已保存通行密钥策略。",
+      "scopeAdmins": "针对管理员",
+      "scopeEveryone": "针对所有人",
+      "scopeLabel": "要求抗网络钓鱼的 MFA（通行密钥）",
+      "scopeOff": "不要求",
+      "tenantLabel": "此租户的无密码登录",
+      "title": "通行密钥"
     },
     "problem": {
-      "insecure": "[TODO] This page is not a secure context, so your browser will not use passkeys here. Open the console over HTTPS with a certificate your browser trusts (or on localhost).",
-      "ipAddress": "[TODO] The console's public address is an IP address. Passkeys need a host name; an administrator sets the address (webui.public_url).",
-      "libraryMissing": "[TODO] This server was installed without passkey support (the py_webauthn library is missing).",
-      "noHost": "[TODO] The console's public address has no host name. An administrator sets it (webui.public_url).",
-      "notHttps": "[TODO] The console's public address uses plain HTTP. Passkeys need HTTPS with a certificate browsers trust; an administrator sets the address (webui.public_url).",
-      "unsupported": "[TODO] This browser does not support passkeys."
+      "insecure": "此页面不是安全上下文，因此浏览器不会在此处使用通行密钥。请通过 HTTPS 并使用浏览器信任的证书打开控制台（或在 localhost 上打开）。",
+      "ipAddress": "控制台的公共地址是一个 IP 地址。通行密钥需要主机名；该地址由管理员设置（webui.public_url）。",
+      "libraryMissing": "此服务器在安装时未包含通行密钥支持（缺少 py_webauthn 库）。",
+      "noHost": "控制台的公共地址没有主机名。该地址由管理员设置（webui.public_url）。",
+      "notHttps": "控制台的公共地址使用的是普通 HTTP。通行密钥需要使用浏览器信任的证书的 HTTPS；该地址由管理员设置（webui.public_url）。",
+      "unsupported": "此浏览器不支持通行密钥。"
     },
     "proof": {
-      "codeLabel": "[TODO] Code from your authenticator app, or a backup code",
-      "passwordLabel": "[TODO] Your current password",
-      "useCode": "[TODO] Use a code from your authenticator app instead",
-      "usePassword": "[TODO] Use your password instead"
+      "codeLabel": "来自身份验证器应用的验证码或备份码",
+      "passwordLabel": "您当前的密码",
+      "useCode": "改用身份验证器应用中的验证码",
+      "usePassword": "改用您的密码"
     },
     "remove": {
-      "body": "[TODO] Remove \"{{name}}\"? It will no longer sign in to this account, and your other sessions will be signed out. Confirm it is you first.",
-      "confirm": "[TODO] Remove passkey",
-      "title": "[TODO] Remove passkey"
+      "body": "要删除“{{name}}”吗？它将无法再用于登录此账户，并且您的其他会话将被退出登录。请先确认是您本人。",
+      "confirm": "删除通行密钥",
+      "title": "删除通行密钥"
     },
-    "removed": "[TODO] Passkey removed.",
+    "removed": "已删除通行密钥。",
     "rename": {
-      "confirm": "[TODO] Save name",
-      "label": "[TODO] Name",
-      "title": "[TODO] Rename passkey"
+      "confirm": "保存名称",
+      "label": "名称",
+      "title": "重命名通行密钥"
     },
-    "renamed": "[TODO] Passkey renamed.",
+    "renamed": "已重命名通行密钥。",
     "requirement": {
-      "due": "[TODO] Your administrator requires a passkey for signing in. Register one before {{date}}, or you will not be able to sign in.",
-      "met": "[TODO] Your administrator requires a passkey for signing in. You have one, so you are set."
+      "due": "您的管理员要求使用通行密钥登录。请在 {{date}} 之前注册一个，否则您将无法登录。",
+      "met": "您的管理员要求使用通行密钥登录。您已拥有通行密钥，无需进行其他操作。"
     },
-    "title": "[TODO] Passkeys and security keys"
+    "title": "通行密钥和安全密钥"
   }
 }

@@ -1,0 +1,62 @@
+#!/bin/sh
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# PROVIDE: pgsql
+# REQUIRE: DAEMON
+# KEYWORD: shutdown
+#
+# The PostgreSQL server of sysmanage-postgresql@MAJOR@-server (cross-built by
+# SysManage for NetBSD riscv64), with the names and paths of pkgsrc's
+# postgresql@MAJOR@-server, so the same steps work: copy this file to
+# /etc/rc.d, set pgsql=YES in /etc/rc.conf, and start it (the first start
+# creates the cluster).
+#
+# pgsql_data   the cluster (/usr/pkg/pgsql/data)
+# pgsql_flags  pg_ctl's flags for start and stop (-w -s -m fast)
+# pgsql_logfile  the server's output (<data>/postmaster.log)
+
+# rc.subr reads these variables and sets rc_arg.
+# shellcheck disable=SC1091,SC2034,SC2154
+$_rc_subr_loaded . /etc/rc.subr
+
+name=pgsql
+rcvar=$name
+command=/usr/pkg/bin/pg_ctl
+extra_commands="initdb reload"
+start_precmd=pgsql_precmd
+start_cmd=pgsql_command
+stop_cmd=pgsql_command
+status_cmd=pgsql_command
+reload_cmd=pgsql_command
+initdb_cmd=pgsql_initdb
+
+load_rc_config $name
+: "${pgsql_data:=/usr/pkg/pgsql/data}"
+: "${pgsql_flags:=-w -s -m fast}"
+
+pgsql_as() {
+	su -m pgsql -c "exec $*"
+}
+
+pgsql_initdb() {
+	if [ -f "$pgsql_data/PG_VERSION" ]; then
+		echo "$pgsql_data holds a cluster already"
+		return 1
+	fi
+	install -d -o pgsql -g pgsql -m 0700 "$pgsql_data"
+	pgsql_as "env LC_ALL=C /usr/pkg/bin/initdb --encoding=utf-8 --lc-collate=C -D '$pgsql_data' -U pgsql"
+}
+
+pgsql_precmd() {
+	[ -f "$pgsql_data/PG_VERSION" ] || pgsql_initdb
+}
+
+pgsql_command() {
+	log=""
+	[ "$rc_arg" = start ] && log="-l '${pgsql_logfile:-$pgsql_data/postmaster.log}'"
+	pgsql_as "$command -D '$pgsql_data' $pgsql_flags $log $rc_arg </dev/null"
+}
+
+run_rc_command "$1"

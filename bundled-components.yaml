@@ -281,21 +281,26 @@ components:
       - netbsd 11 on aarch64,riscv64
 
   - id: agent-sudo-freebsd
-    name: sudo (the agent's private copy)
+    name: sudo (the agent's private copy; sysmanage-sudo on the NetBSD riscv64 air-gap media)
     product: agent
     kind: tool
     platforms:
       - {os: freebsd, releases: ["14.5", "15.1"], processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["11"], processors: [riscv64]}
     reason: >-
       The agent reaches privileged commands through sudo; FreeBSD publishes no
       package repository for riscv64 and powerpc64le, so security/sudo cannot
-      be a dependency there.
+      be a dependency there.  pkgsrc has NetBSD riscv64 binaries but no
+      checksum list for them, so the air-gap media carry sysmanage-sudo
+      (cross-built, pkgsrc's paths, conflicts with security/sudo) instead;
+      online installs still use pkgsrc's sudo.
     pins:
       - {repo: agent, file: installer/cross/build-sudo.sh, var: SUDO_VERSION}
     watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, SudoWatcher)
     needed_by:
       - freebsd 14 on riscv64,powerpc64le
       - freebsd 15 on riscv64,powerpc64le
+      - netbsd 11 on riscv64
 
   - id: agent-pkg-freebsd
     name: pkg(8), published beside the agent's packages
@@ -666,13 +671,18 @@ components:
       - {os: debian, releases: all, processors: all}
       - {os: rhel, releases: all, processors: all}
       - {os: alpine, releases: all, processors: [x86_64, aarch64]}
-      - {os: freebsd, releases: all, processors: [amd64]}
+      - {os: freebsd, releases: all, processors: [amd64, riscv64, powerpc64le]}
       - {os: netbsd, releases: all, processors: [amd64]}
+      - {os: netbsd, releases: ["11"], processors: [riscv64]}
       - {os: openbsd, releases: ["7.9", "8.0"], processors: [amd64]}
     reason: >-
       An optional package for the releases whose own nginx links an OpenSSL
       older than 3.5 and so cannot offer post-quantum key exchange; the
-      server's postinstall points at it.
+      server's postinstall points at it.  On FreeBSD riscv64 / powerpc64le
+      (no package repository) the server package depends on it instead of
+      www/nginx, and on NetBSD riscv64 (no checksum list for pkgsrc's
+      binaries) the air-gap media carry it; both cross-built
+      (installer/nginx-pq/build-nginx-cross.sh, 2026-12-22).
     pins:
       - {repo: server, file: installer/nginx-pq/pins, var: NGINX_VERSION}
       - {repo: server, file: installer/nginx-pq/pins, var: PCRE2_VERSION}
@@ -688,10 +698,51 @@ components:
       - amazon-linux 2023
       - sles 15.7
       - freebsd 14
+      - freebsd 15 on riscv64,powerpc64le
       - netbsd 10
+      - netbsd 11 on riscv64
     unknowns:
       - "Whether the system nginx of rhel 10, centos-stream 10, opensuse 16.x, azure-linux 3.0, openeuler 24.03, the Alpine releases and OpenBSD 7.9 / 8.0 (LibreSSL) can do post-quantum key exchange; the package is built for them anyway."
-      - "No sysmanage-nginx package exists for FreeBSD riscv64 / powerpc64le, where the server package cannot get nginx from a repository either."
+
+  - id: server-postgresql-bsd-cross
+    name: PostgreSQL server (sysmanage-postgresqlNN-server, OpenSSL 3.5 linked in)
+    product: server
+    kind: service
+    platforms:
+      - {os: freebsd, releases: all, processors: [riscv64, powerpc64le]}
+      - {os: netbsd, releases: ["11"], processors: [riscv64]}
+    reason: >-
+      The server needs a PostgreSQL server; FreeBSD publishes no package
+      repository for riscv64 and powerpc64le, and pkgsrc no checksum list
+      for its NetBSD riscv64 binaries, so the air-gap media cannot carry the
+      operating system's package there.  Cross-built
+      (installer/cross/build-postgresql.sh) with the operating system's
+      package paths, user and rc script, and conflicting with it.
+    pins:
+      - {repo: server, file: installer/cross/pins, var: PG_VERSION}
+      - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION, same: bsd-openssl}
+    watch: none
+    needed_by:
+      - freebsd 14 on riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
+      - netbsd 11 on riscv64
+
+  - id: server-pkg-freebsd
+    name: pkg(8), published beside the server's packages
+    product: server
+    kind: tool
+    platforms:
+      - {os: freebsd, releases: ["14.5", "15.1"], processors: [riscv64, powerpc64le]}
+    reason: >-
+      A fresh FreeBSD has only the pkg bootstrapper, which downloads pkg from a
+      repository riscv64 and powerpc64le do not have; the server's air-gap
+      install bootstraps from this one (the agent's release has the same).
+    pins:
+      - {repo: server, file: installer/cross/build-pkg.sh, var: PKG_VERSION}
+    watch: .github/workflows/pinned-python.yml (scripts/pinned_cross_refresh.py, PkgWatcher)
+    needed_by:
+      - freebsd 14 on riscv64,powerpc64le
+      - freebsd 15 on riscv64,powerpc64le
 
   - id: server-nginx-windows
     name: nginx for Windows (nginx.org's build)
@@ -870,8 +921,9 @@ airgap:
     - {id: nginx-windows, what: "nginx-<version>.zip beside the Windows server MSI."}
     - {id: sysmanage-nginx, what: "The sysmanage-nginx package of the release for each platform."}
     - {id: bsd-packages, base: true, what: "Every FreeBSD / NetBSD / OpenBSD package of the release (each release and processor)."}
-    - {id: bsd-os-dependencies, what: "The FreeBSD / NetBSD / OpenBSD packages ours depend on (deps/<release>-<processor>/ with an ORDER file; sudo, Python modules, nginx, PostgreSQL client and server), resolved from the operating system's own repository with its signatures and checksums checked by scripts/airgap_bsd_deps.py; install.sh installs them first. FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64 have no package repository, so their media carry none."}
-    - {id: freebsd-pkg-tool, what: "Our pkg(8) builds for FreeBSD riscv64 / powerpc64le (agent)."}
+    - {id: bsd-os-dependencies, what: "The FreeBSD / NetBSD / OpenBSD packages ours depend on (deps/<release>-<processor>/ with an ORDER file; sudo, Python modules, nginx, PostgreSQL client and server), resolved from the operating system's own repository with its signatures and checksums checked by scripts/airgap_bsd_deps.py; install.sh installs them first. FreeBSD riscv64 / powerpc64le have no package repository and NetBSD 11 riscv64's has no checksum list, so theirs are resolved from the cross-built stand-ins (cross-built-dependency, sysmanage-nginx) instead."}
+    - {id: cross-built-dependency, base: true, what: "Cross-built stand-ins for what the operating system's repository cannot supply there (cross/): the PostgreSQL server (sysmanage-postgresqlNN-server) for the server on FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64, and sudo (sysmanage-sudo) for the agent on NetBSD 11 riscv64; each checked against the release's .sha256."}
+    - {id: freebsd-pkg-tool, what: "Our pkg(8) builds for FreeBSD riscv64 / powerpc64le (agent and server)."}
     - {id: agent-python-deb, what: "sysmanage-agent-python for Debian / Ubuntu releases whose OpenSSL is older than 3.5."}
     - {id: agent-windows-bundle, what: "The agent's Windows .exe bundle (carries the VC++ runtime)."}
     - {id: agent-macos-python, what: "The agent's pinned Python archives for macOS (both processors)."}

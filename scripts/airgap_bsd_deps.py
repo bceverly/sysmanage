@@ -47,6 +47,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # pylint: disable=wrong-import-position
 import airgap_bsd_match as m  # noqa: E402
+from airgap_bsd_local import LocalRepo, stand_in_pg_major  # noqa: E402
 
 TIMEOUT = 120
 
@@ -163,6 +164,7 @@ def openbsd_key(path):
 
 
 def staged_packages(platform_dir):
+    # Not cross/: the stand-ins are dependencies, never roots.
     for sub in ("packages", "restate", "sysmanage-nginx"):
         folder = platform_dir / sub
         if folder.is_dir():
@@ -401,7 +403,7 @@ class OpenBSDRepo:
 # ---------------------------------------------------------------------------
 
 
-def open_repo(osname, key, target, cache):
+def _official_repo(osname, key, target, cache):
     if osname == "freebsd":
         return FreeBSDRepo(key, cache)
     if osname == "netbsd":
@@ -409,16 +411,41 @@ def open_repo(osname, key, target, cache):
     return OpenBSDRepo(key, cache)
 
 
+def open_repo(osname, key, target, cache, platform_dir=None):
+    """The OS's repository for the key; where it has none we can use
+    (FreeBSD riscv64 / powerpc64le, NetBSD riscv64), the cross-built
+    stand-ins on the media (airgap_bsd_local.py), if there are any."""
+    try:
+        return _official_repo(osname, key, target, cache)
+    except (m.ResolveError, urllib.error.URLError, OSError) as exc:
+        local = LocalRepo(osname, key, platform_dir) if platform_dir else None
+        if not local:
+            raise
+        log(
+            f"{key}: no usable package repository ({exc}); using the cross-built packages"
+        )
+        return local
+
+
+def _manual(osname, product, target, repo):
+    """The packages installed beside ours (extras()); FreeBSD's agent
+    carries its own sudo on the processors served by stand-ins."""
+    manual = extras(osname, product, target["roots"], target.get("pg_major", ""))
+    if isinstance(repo, LocalRepo) and osname == "freebsd" and product != "server":
+        manual = [spec for spec in manual if spec != "sudo"]
+    return manual
+
+
 def stage_target(osname, key, target, product, cache, out):
     """Resolve, download and write ORDER for one key; returns the
     MANIFEST detail."""
     try:
-        repo = open_repo(osname, key, target, cache / osname / key)
+        repo = open_repo(osname, key, target, cache / osname / key, out.parent)
     except (m.ResolveError, urllib.error.URLError, OSError) as exc:
         missing = " ".join(target["roots"])
         log(f"{key}: no usable package repository ({exc})")
         return f"no repository; missing {missing}" if missing else None
-    manual = extras(osname, product, target["roots"], target.get("pg_major", ""))
+    manual = _manual(osname, product, target, repo)
     order, missing = m.closure(manual + target["roots"], repo.lookup)
     if not order and not missing:
         return None
@@ -435,6 +462,8 @@ def stage_target(osname, key, target, product, cache, out):
     if osname == "freebsd":
         repo.bootstrap(dest)
     detail = f"deps/{key}/ ({len(order)} packages)"
+    if isinstance(repo, LocalRepo):
+        detail += " cross-built"
     if missing:
         log(f"{key}: NOT IN THE REPOSITORY: {' '.join(missing)}")
         detail += f"; missing {' '.join(missing)}"
@@ -456,7 +485,7 @@ def main(argv):
     out = platform_dir / "deps"
     status = 0
     targets = discover(osname, platform_dir)
-    major = pg_major(targets)
+    major = pg_major(targets) or stand_in_pg_major(platform_dir)
     for key, target in sorted(targets.items()):
         target["pg_major"] = major
         if only and key not in only:

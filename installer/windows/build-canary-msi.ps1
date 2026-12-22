@@ -86,15 +86,26 @@ Get-ChildItem $pyRoot -Recurse -Filter *.pdb | Remove-Item -Force
 
 # --- the two wheels, fetched by that interpreter ---------------------------
 # psycopg-binary carries libpq on x64; there is no win_arm64 build of it, so
-# ARM64 takes pure-Python psycopg and the libpq DLLs.
+# ARM64 takes pure-Python psycopg and the libpq DLLs (the lock's markers).
+# Hash-pinned (ROADMAP 28.28): canary\requirements-lock-canary.txt's exact
+# files with --require-hashes, then each held to BOTH its SHA-256 and its
+# SHA-512 (pip accepts a file matching either); the lock travels in the zip
+# and install-canary.ps1 installs from it.
 $wheelDir = Join-Path $stage "wheels"
 New-Item -ItemType Directory -Path $wheelDir -Force | Out-Null
-$requirements = if ($Architecture -eq "x64") { @("pyyaml", "psycopg[binary]") } else { @("pyyaml", "psycopg") }
+$lockFile = Join-Path $Root "canary\requirements-lock-canary.txt"
+$verifyStatus = 1
 $ErrorActionPreference = "Continue"
-& $py -m pip download --only-binary=:all: --disable-pip-version-check -d $wheelDir @requirements
+& $py -m pip download --only-binary=:all: --disable-pip-version-check --require-hashes -d $wheelDir -r $lockFile
 $pipStatus = $LASTEXITCODE
+if ($pipStatus -eq 0) {
+    & $py -I (Join-Path $Root "scripts\requirements_lock.py") verify $wheelDir $lockFile
+    $verifyStatus = $LASTEXITCODE
+}
 $ErrorActionPreference = "Stop"
-if ($pipStatus -ne 0) { Fail "pip could not fetch $($requirements -join ', ') for $Architecture" }
+if ($pipStatus -ne 0) { Fail "pip could not fetch the files of $lockFile for $Architecture" }
+if ($verifyStatus -ne 0) { Fail "a downloaded wheel is not the one $lockFile pins (above)" }
+Copy-Item $lockFile $wheelDir
 
 $zlibDefine = @()
 if ($Architecture -eq "arm64") {
@@ -110,7 +121,7 @@ if ($Architecture -eq "arm64") {
 $ProgressPreference = 'SilentlyContinue'
 $zips = @{
     "canary-python.zip" = "$pyRoot\*"
-    "canary-wheels.zip" = "$wheelDir\*.whl"
+    "canary-wheels.zip" = "$wheelDir\*"
 }
 foreach ($name in $zips.Keys) {
     $zip = Join-Path $WinDir $name

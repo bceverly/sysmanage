@@ -191,6 +191,10 @@ it,pt: re:^Backup$
 pt: re:^Backups$
 de,nl,pt: re:^Snapshot$
 de,nl,pt: re:^Snapshots: \{\{n\}\}$
+# Passkeys (2026-12-22): these languages' vendors (Apple, Google, Microsoft)
+# write the term as "Passkeys"; Dutch and Italian UIs keep "Single sign-on".
+de,es,fr,nl,pt: re:^Passkeys$
+it,nl: re:^Single sign-on$
 # "restate {{version}}": the product's name and its version number.
 backups.hosts.restateVersion
 # restate-proxy's version on the hosts table (2026-12-04): a product name and a number.

@@ -1,0 +1,4 @@
+# The account the server runs as (User=sysmanage in sysmanage.service).
+u sysmanage - "SysManage Server" /nonexistent /usr/bin/nologin
+# The account OpenBAO runs as (openbao.service).
+u openbao - "OpenBAO" /var/lib/openbao /usr/bin/nologin

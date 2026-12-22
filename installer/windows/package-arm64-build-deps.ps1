@@ -20,12 +20,12 @@
   It writes, under installer\windows\arm64-deps-dist\ (git-ignored):
       libpq-arm64.zip                    flat: the 6 libpq runtime DLLs
       wheels-arm64.zip                   flat: *.whl
-      wheels-arm64.requirements.sha256   hash of the requirements-prod.txt these
+      wheels-arm64.requirements.sha256   hash of the requirements-lock.txt these
                                          wheels were built against (CI warns on drift)
 
   Then upload them to the release with the gh commands printed at the end
   (you run gh yourself). RE-RUN + RE-UPLOAD whenever an ARM64-affecting dependency
-  in requirements-prod.txt changes, or the MSI will ship stale wheels.
+  in requirements-lock.txt changes, or the MSI will ship stale wheels.
 
 .PARAMETER Tag
   The release tag to target. Default: windows-arm64-deps.
@@ -41,7 +41,7 @@ $RepoRoot = (Resolve-Path (Join-Path $Win '..\..')).Path
 $Libpq  = Join-Path $Win 'libpq-arm64'
 $Wheels = Join-Path $Win 'wheels-arm64'
 $Out    = Join-Path $Win 'arm64-deps-dist'
-$Reqs   = Join-Path $RepoRoot 'requirements-prod.txt'
+$Reqs   = Join-Path $RepoRoot 'requirements-lock.txt'
 
 # The same set build-msi.ps1 stages and WiX references (libpq-arm64.ps1).
 . (Join-Path $Win 'libpq-arm64.ps1')

@@ -87,42 +87,53 @@ package() {
 	# Install uvicorn and fastapi via pip (not available in stable Alpine repos)
 	# Create a local pip packages directory within the application
 	install -d "$pkgdir"/usr/libexec/sysmanage/pip-packages
-	# Held to requirements-prod.txt's pins (as constraints: no extras, no
-	# comments), so the package carries the versions the server is tested
-	# with.  Unpinned, pip took the newest pydantic, past the <2.13 cap,
-	# whose pydantic-core needs rustc 1.88: Alpine 3.22's is 1.87, and on
+	# Hash-pinned (ROADMAP 28.28): exactly the files of
+	# installer/alpine/requirements-lock-alpine.txt (fastapi, uvicorn and
+	# their dependencies at requirements-lock.txt's versions, derived from it
+	# by scripts/requirements_lock.py), PyPI's SHA-256 checked by pip on
+	# download and our SHA-512 by requirements_lock.py verify, then installed
+	# from that folder alone.  Unpinned, pip once took the newest pydantic,
+	# whose pydantic-core needs a newer rustc than Alpine 3.22's 1.87; on
 	# ppc64le / s390x / riscv64 (no musllinux wheel) it is built here
-	# (v3.16.1.3).  pydantic-core 2.41 builds with 1.87.
-	sed -e 's/#.*//' -e 's/\[[^]]*\]//' -e '/^[[:space:]]*$/d' -e '/^-/d' \
-		requirements-prod.txt > "$srcdir"/pip-constraints.txt
-	# The same one layer down: building pydantic-core needs maturin, which
-	# pip fetches into an isolated build environment that -c does not reach
-	# (PIP_CONSTRAINT does).  Where maturin has no musllinux wheel (s390x)
-	# pip compiles the newest, and maturin 1.12+ needs rustc 1.88 (1.16:
-	# 1.89); 1.11.5 needs 1.85 and meets pydantic-core's >=1.9.4.  Held
-	# only on a Rust older than 1.88, so it ends with Alpine 3.22
-	# (v3.16.1.8, 2026-12-16).
-	# pydantic itself too (v3.16.1.26, 2026-12-22): pydantic-core 2.46+
-	# (pydantic 2.13+) needs rustc 1.88 and 2.50+ (pydantic 2.14+) needs
-	# maturin 1.16, so on rustc 1.87 the newest that builds is pydantic
-	# 2.12.5 (pydantic-core 2.41.5, rustc 1.75).  requirements-prod.txt's
-	# pydantic floor is dropped from the constraints there, or the two
-	# conflict.  tests/test_alpine_old_rust_pins.py holds this together.
+	# (v3.16.1.3).
+	_lock=installer/alpine/requirements-lock-alpine.txt
+	# On an old Rust the old-Rust lock: pydantic-core 2.46+ (pydantic 2.13+)
+	# needs rustc 1.88 and 2.50+ (pydantic 2.14+) needs maturin 1.16, which
+	# needs rustc 1.89, so there the newest that builds is pydantic 2.12.5
+	# (pydantic-core 2.41.5, rustc 1.75): requirements-lock-alpine-old-rust.txt
+	# (derived with --cap 'pydantic<2.13').  Building pydantic-core needs
+	# maturin, which pip fetches into an isolated build environment that
+	# only PIP_CONSTRAINT reaches.  Where maturin has no musllinux wheel
+	# (s390x) pip compiles the newest, and maturin 1.12+ needs rustc 1.88
+	# (1.16: 1.89); 1.11.5 needs 1.85 and meets pydantic-core's >=1.9.4.
+	# Held only on a Rust older than 1.89, so it ends with Alpine 3.22
+	# (v3.16.1.8 and v3.16.1.26).  tests/test_alpine_old_rust_pins.py holds
+	# this together.
 	case "$(rustc --version 2>/dev/null | awk '{print $2}')" in
 	1.[0-7][0-9].*|1.8[0-7].*)
-		printf 'maturin<1.12\npydantic<2.13\n' > "$srcdir"/build-constraints.txt
-		sed -i '/^pydantic[<>=!~ ]/d' "$srcdir"/pip-constraints.txt
+		_lock=installer/alpine/requirements-lock-alpine-old-rust.txt
+		printf 'maturin<1.12\n' > "$srcdir"/build-constraints.txt
 		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
 		;;
 	1.88.*)
-		printf 'maturin<1.16\npydantic<2.14\n' > "$srcdir"/build-constraints.txt
-		sed -i '/^pydantic[<>=!~ ]/d' "$srcdir"/pip-constraints.txt
+		_lock=installer/alpine/requirements-lock-alpine-old-rust.txt
+		printf 'maturin<1.16\n' > "$srcdir"/build-constraints.txt
 		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
 		;;
 	esac
+	# Offline from the checked folder, except where pydantic-core is built
+	# from its (hash-checked) source: its build tool, maturin, comes from the
+	# index (build-isolation dependencies are not hash-pinned).
+	_no_index="--no-index"
+	case "$CARCH" in
+		ppc64le|s390x|riscv64) _no_index="" ;;
+	esac
+	rm -rf "$srcdir"/pinned
+	pip3 download --quiet --require-hashes -d "$srcdir"/pinned -r "$_lock"
+	python3 -I scripts/requirements_lock.py verify "$srcdir"/pinned "$_lock"
 	pip3 install --target="$pkgdir"/usr/libexec/sysmanage/pip-packages \
-		--no-compile -c "$srcdir"/pip-constraints.txt \
-		uvicorn fastapi
+		--no-compile --require-hashes $_no_index --find-links "$srcdir"/pinned \
+		-r "$_lock"
 	unset PIP_CONSTRAINT
 
 	# Remove bundled .libs directories from pip packages

@@ -8106,117 +8106,117 @@
   },
   "passkeys": {
     "add": {
-      "body": "Nominalo in base al dispositivo o alla chiave, in modo da poter distinguere le tue passkeys. Poi conferma di essere tu; il tuo browser ti chiederà di sbloccare il dispositivo o toccare la chiave.",
-      "button": "Aggiungi un passkey",
-      "confirm": "Crea chiave di accesso",
-      "nameLabel": "Nome (ad esempio, Work laptop)",
-      "title": "Aggiungi un passkey"
+      "body": "Dalle il nome del dispositivo o della chiave, così potrai distinguere le tue passkey. Poi conferma la tua identità: il browser ti chiederà di sbloccare il dispositivo o di toccare la chiave.",
+      "button": "Aggiungi una passkey",
+      "confirm": "Crea passkey",
+      "nameLabel": "Nome (ad esempio, Portatile di lavoro)",
+      "title": "Aggiungi una passkey"
     },
-    "added": "Passkey aggiunto.",
+    "added": "Passkey aggiunta.",
     "error": {
-      "alreadyRegistered": "Questa chiave di accesso è già registrata al tuo account.",
-      "cancelled": "Il prompt per la passkey è stato annullato o scaduto.",
-      "generic": "La chiave di accesso non può essere utilizzata. Riprova."
+      "alreadyRegistered": "Questa passkey è già registrata nel tuo account.",
+      "cancelled": "La richiesta della passkey è stata annullata o è scaduta.",
+      "generic": "Non è stato possibile usare la passkey. Riprova."
     },
     "factors": {
-      "authenticatorApp": "App autenticazione",
-      "backupLeft": "Sì (restano {{count}} codici di backup)",
-      "due": "Chiave di accesso richiesta da {{date}}",
+      "authenticatorApp": "App di autenticazione",
+      "backupLeft": "Sì ({{count}} codici di backup rimasti)",
+      "due": "Passkey necessaria entro il {{date}}",
       "loadError": "Impossibile caricare i fattori di accesso.",
-      "met": "Metrica",
+      "met": "Requisito soddisfatto",
       "no": "No",
       "notCovered": "Non richiesto",
-      "passkeys": "[TODO] Passkeys",
-      "passwordless": "senza password",
-      "requirement": "Requisito di passkey",
+      "passkeys": "Passkey",
+      "passwordless": "Senza password",
+      "requirement": "Requisito passkey",
       "reset": "Reimposta fattori di accesso",
-      "resetBody": "Rimuovere ogni passkey e l'app di autenticazione di {{user}}, e disconnetterli da tutti i dispositivi? Siaggeranno in con la propria password e configureranno nuovi fattori; qualsiasi richiesta di passkey concede loro un nuovo periodo di grazia.",
+      "resetBody": "Rimuovere tutte le passkey e l'app di autenticazione di {{user}} e disconnettere l'utente ovunque? L'utente accederà con la propria password e configurerà nuovi fattori; qualsiasi requisito passkey gli concederà un nuovo periodo di grazia.",
       "resetConfirm": "Reimposta",
-      "resetError": "Impossibile resettare i fattori di accesso.",
+      "resetError": "Impossibile reimpostare i fattori di accesso.",
       "resetTitle": "Reimposta fattori di accesso",
-      "sso": "single sign-on",
+      "sso": "Single sign-on",
       "title": "Fattori di accesso per utente",
       "user": "Utente",
       "yes": "Sì",
-      "backupLeft_one": "Sì (resta un {{count}} codice di backup)",
-      "backupLeft_other": "Sì (restano {{count}} codici di backup)"
+      "backupLeft_one": "Sì ({{count}} codice di backup rimasto)",
+      "backupLeft_other": "Sì ({{count}} codici di backup rimasti)"
     },
-    "intro": "Un passkey ti autentica con l'impronta digitale del dispositivo, il tuo viso o un PIN, oppure tramite una chiave di sicurezza. Funziona solo sull'indirizzo di questo server, quindi una pagina di accesso falsa non può usarlo.",
+    "intro": "Una passkey ti fa accedere con l'impronta digitale, il volto o il PIN del tuo dispositivo, oppure con una chiave di sicurezza. Funziona solo all'indirizzo di questo server, quindi una falsa pagina di accesso non può usarla.",
     "list": {
-      "created": "Creato",
-      "disabledClone": "Disabilitato: una copia di questa chiave è stata rilevata",
-      "empty": "Nessun passkey ancora.",
+      "created": "Creata",
+      "disabledClone": "Disabilitata: è stata rilevata una copia di questa chiave",
+      "empty": "Ancora nessuna passkey.",
       "lastUsed": "Ultimo utilizzo",
       "name": "Nome",
-      "neverUsed": "Non utilizzato ancora",
+      "neverUsed": "Non ancora usata",
       "remove": "Rimuovi",
       "rename": "Rinomina"
     },
-    "loadError": "Impossibile caricare i tuoi passkeys.",
+    "loadError": "Impossibile caricare le tue passkey.",
     "login": {
-      "backupOnlyPrompt": "Se non puoi utilizzare la tua passkey, inserisci uno dei tuoi codici di backup.",
-      "or": "o",
-      "passkeyOnlyPrompt": "Accedi con il tuo passkey. Il tuo amministratore lo richiede.",
-      "signInButton": "Accedi con un passkey",
+      "backupOnlyPrompt": "Se non puoi usare la tua passkey, inserisci uno dei tuoi codici di backup.",
+      "or": "oppure",
+      "passkeyOnlyPrompt": "Accedi con la tua passkey. Il tuo amministratore lo richiede.",
+      "signInButton": "Accedi con una passkey",
       "useForSecondFactor": "Usa la tua passkey"
     },
     "passwordless": {
       "forbidden": "Il tuo amministratore non consente l'accesso senza password.",
-      "help": "Accedi selezionando la tua chiave di accesso nel campo email, senza digitare la tua password. La chiave di accesso verifica il tuo impronta digitale, il tuo volto o il tuo PIN, quindi conta come entrambi i fattori.",
-      "label": "Accedi con un passkey solo (senza password)",
-      "off": "La firma senza password è disattivata.",
-      "on": "L'accesso senza password è abilitato.",
-      "required": "Il tuo amministratore ha abilitato l'accesso senza password per tutti."
+      "help": "Accedi scegliendo la tua passkey nel campo email, senza digitare la password. La passkey verifica l'impronta digitale, il volto o il PIN, quindi vale come entrambi i fattori.",
+      "label": "Accedi solo con una passkey (senza password)",
+      "off": "L'accesso senza password è disattivato.",
+      "on": "L'accesso senza password è attivo.",
+      "required": "Il tuo amministratore ha attivato l'accesso senza password per tutti."
     },
     "policy": {
-      "allowed": "Permessi: ogni utente sceglie",
-      "forbidden": "Non permesso",
-      "graceLabel": "Periodo di grazia per registrare un passkey (giorni)",
-      "inherit": "Uguali al server",
-      "intro": "Codici da un'app autenticatore o email possono essere rilasciati da una pagina di accesso falsa. Un passkey funziona solo sull'indirizzo di questo server, quindi richiederlo impedisce quel tipo di phishing. Gli utenti che accedono tramite single sign-on non sono interessati: il loro provider di identità applica la propria MFA.",
-      "loadError": "Impossibile caricare la politica del passkey.",
-      "passwordlessLabel": "accesso senza password",
+      "allowed": "Consentito: ogni utente sceglie",
+      "forbidden": "Non consentito",
+      "graceLabel": "Periodo di grazia per registrare una passkey (giorni)",
+      "inherit": "Come il server",
+      "intro": "I codici di un'app di autenticazione o di un'email possono essere inoltrati da una falsa pagina di accesso. Una passkey funziona solo all'indirizzo di questo server, quindi richiederla blocca questo tipo di phishing. Gli utenti che accedono tramite single sign-on non sono interessati: si applica l'MFA del loro provider di identità.",
+      "loadError": "Impossibile caricare la politica delle passkey.",
+      "passwordlessLabel": "Accesso senza password",
       "required": "Attivo per tutti",
-      "save": "Salva politica di passkey",
-      "saveError": "Impossibile salvare la politica del passkey.",
-      "saved": "Politica Passkey salvata.",
+      "save": "Salva politica delle passkey",
+      "saveError": "Impossibile salvare la politica delle passkey.",
+      "saved": "Politica delle passkey salvata.",
       "scopeAdmins": "Per gli amministratori",
       "scopeEveryone": "Per tutti",
-      "scopeLabel": "Richiedi MFA antifishing (passkeys)",
+      "scopeLabel": "Richiedi MFA resistente al phishing (passkey)",
       "scopeOff": "Non richiesto",
       "tenantLabel": "Accesso senza password per questo tenant",
-      "title": "[TODO] Passkeys"
+      "title": "Passkey"
     },
     "problem": {
-      "insecure": "Questa pagina non è un contesto sicuro, quindi il tuo browser non utilizzerà i passkeys qui. Apri la console su HTTPS con un certificato che il tuo browser fida (oppure su localhost).",
-      "ipAddress": "L'indirizzo pubblico della console è un indirizzo IP. I passkeys necessitano di un nome host; un amministratore imposta l'indirizzo (webui.public_url).",
-      "libraryMissing": "Questo server è stato installato senza supporto per le passkeys (la libreria py_webauthn manca).",
-      "noHost": "L'indirizzo pubblico della console non ha un nome di host. Un amministratore lo imposta (webui.public_url).",
-      "notHttps": "L'indirizzo pubblico della console utilizza HTTP in chiaro. I passkeys necessitano di HTTPS con un certificato che i browser considerano attendibile; un amministratore imposta l'indirizzo (webui.public_url).",
-      "unsupported": "Questo browser non supporta le passkeys."
+      "insecure": "Questa pagina non è un contesto sicuro, quindi il browser non userà le passkey qui. Apri la console tramite HTTPS con un certificato considerato attendibile dal browser (oppure su localhost).",
+      "ipAddress": "L'indirizzo pubblico della console è un indirizzo IP. Le passkey richiedono un nome host; l'indirizzo viene impostato da un amministratore (webui.public_url).",
+      "libraryMissing": "Questo server è stato installato senza supporto per le passkey (manca la libreria py_webauthn).",
+      "noHost": "L'indirizzo pubblico della console non contiene un nome host. Viene impostato da un amministratore (webui.public_url).",
+      "notHttps": "L'indirizzo pubblico della console usa il semplice HTTP. Le passkey richiedono HTTPS con un certificato considerato attendibile dai browser; l'indirizzo viene impostato da un amministratore (webui.public_url).",
+      "unsupported": "Questo browser non supporta le passkey."
     },
     "proof": {
-      "codeLabel": "Codice dall'app autenticatore o un codice di backup",
-      "passwordLabel": "La tua password corrente",
-      "useCode": "Usa un codice dall'app autenticazione invece",
-      "usePassword": "Usa la tua password"
+      "codeLabel": "Codice dall'app di autenticazione, oppure un codice di backup",
+      "passwordLabel": "La tua password attuale",
+      "useCode": "Usa invece un codice dall'app di autenticazione",
+      "usePassword": "Usa invece la password"
     },
     "remove": {
-      "body": "Rimuovere \"{{name}}\"? Non sarà più in grado di accedere a questo account e le altre sessioni verranno disconnesse. Conferma che sei tu.",
+      "body": "Rimuovere \"{{name}}\"? Non consentirà più di accedere a questo account e le tue altre sessioni verranno disconnesse. Prima conferma la tua identità.",
       "confirm": "Rimuovi passkey",
       "title": "Rimuovi passkey"
     },
-    "removed": "Passkey rimosso.",
+    "removed": "Passkey rimossa.",
     "rename": {
       "confirm": "Salva nome",
       "label": "Nome",
       "title": "Rinomina passkey"
     },
-    "renamed": "Passkey rinominato.",
+    "renamed": "Passkey rinominata.",
     "requirement": {
-      "due": "Il tuo amministratore richiede una chiave di accesso per l'accesso. Registra una prima di {{date}}, altrimenti non sarai in grado di accedere.",
-      "met": "Il tuo amministratore richiede una chiave di accesso per l'accesso. Ne possedi una, quindi sei pronto."
+      "due": "Il tuo amministratore richiede una passkey per l'accesso. Registrane una entro il {{date}}, altrimenti non potrai più accedere.",
+      "met": "Il tuo amministratore richiede una passkey per l'accesso. Ne hai già una, quindi sei a posto."
     },
-    "title": "Passkeys e sicurezza chiavi"
+    "title": "Passkey e chiavi di sicurezza"
   }
 }

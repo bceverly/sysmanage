@@ -3526,6 +3526,8 @@ installer-macos-canary:
 		"$$PAYLOAD/usr/local/lib/sysmanage-canary/"; \
 	install -m 755 canary/bin/sysmanage-canary "$$PAYLOAD/usr/local/bin/"; \
 	install -m 644 canary/sysmanage-canary.yaml.example "$$PAYLOAD/usr/local/share/sysmanage-canary/"; \
+	install -m 644 canary/requirements-lock-canary.txt scripts/requirements_lock.py \
+		"$$PAYLOAD/usr/local/share/sysmanage-canary/"; \
 	install -m 644 canary/service/org.sysmanage.canary.plist "$$PAYLOAD/Library/LaunchDaemons/"; \
 	install -m 755 installer/macos/canary-postinstall.sh "$$BUILD_TEMP/scripts/postinstall"; \
 	pkgbuild --root "$$PAYLOAD" --scripts "$$BUILD_TEMP/scripts" \
@@ -5256,7 +5258,10 @@ SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
 SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --ignore-missing-imports
 SUPPLY_GATING :=
 # What this repository ships, locked: lint-osv-shipped (gating) scans these.
-SUPPLY_OSV_LOCKFILES := requirements-lock.txt frontend/package-lock.json
+SUPPLY_OSV_LOCKFILES := requirements-lock.txt frontend/package-lock.json \
+	installer/alpine/requirements-lock-alpine.txt \
+	installer/alpine/requirements-lock-alpine-old-rust.txt \
+	canary/requirements-lock-canary.txt
 include supply-chain.mk
 
 # Hash-pinned runtime dependencies (ROADMAP 28.28, 2026-12-20).

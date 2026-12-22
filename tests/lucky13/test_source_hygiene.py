@@ -20,6 +20,10 @@ from tests.lucky13.conftest import REPO
 
 # (check, repo-relative path) -> why this occurrence is safe.
 ALLOWED = {
+    ("6", "installer/cross/package_cross.py"): (
+        "reads a staged file's permission bits (st_mode & 0o7777) to copy them "
+        "unchanged into the package tarball; it sets no mode itself"
+    ),
     ("6", "backend/licensing/dev_trust.py"): (
         "the group/other write bits it names are what it REFUSES: a dev module "
         "trust file with either set is ignored; it makes nothing writable"

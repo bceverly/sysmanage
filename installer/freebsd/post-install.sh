@@ -369,13 +369,33 @@ echo "     sysmanage-migrate"
 echo ""
 echo "4. Start the Services"
 echo "   ------------------"
+# BEGIN START SERVICES - tests/test_freebsd_post_install_message.py runs this block
+# Which nginx to start: on riscv64 / powerpc64le FreeBSD has no package
+# repository, so there is no www/nginx and the package depends on
+# sysmanage-nginx instead; "service nginx start" would only fail there.
+sm_root=${SM_ROOT:-}
+sm_takeover=/usr/local/lib/sysmanage-nginx/libexec/takeover.sh
 echo "     sysrc sysmanage_enable=YES"
-echo "     sysrc nginx_enable=YES"
+if [ -x "$sm_root/usr/local/sbin/nginx" ]; then
+    echo "     sysrc nginx_enable=YES"
+fi
 echo "     service sysmanage_openbao start"
 echo "     service sysmanage start"
-echo "     service nginx start"
-echo "   (With sysmanage-nginx installed, it serves SysManage instead of nginx:"
-echo "     /usr/local/lib/sysmanage-nginx/libexec/takeover.sh start )"
+if [ -x "$sm_root/usr/local/sbin/nginx" ]; then
+    echo "     service nginx start"
+    if [ -x "$sm_root$sm_takeover" ]; then
+        echo "   (With sysmanage-nginx installed, it serves SysManage instead of nginx:"
+        echo "     $sm_takeover start )"
+    fi
+elif [ -x "$sm_root$sm_takeover" ]; then
+    echo "   SysManage is served by sysmanage-nginx (nginx with OpenSSL 3.5):"
+    echo "     $sm_takeover start"
+else
+    echo "   Install nginx (pkg install nginx), then:"
+    echo "     sysrc nginx_enable=YES"
+    echo "     service nginx start"
+fi
+# END START SERVICES
 echo ""
 echo "Log files: /var/log/sysmanage/"
 

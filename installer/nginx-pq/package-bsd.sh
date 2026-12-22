@@ -9,6 +9,13 @@
 #
 #   package-bsd.sh TREE.tar.gz VERSION OUTDIR
 #
+# A cross-built tree (build-nginx-cross.sh) is packed on Linux instead:
+# installer/cross/package-cross.sh runs this with NGINX_PKG_OS (FreeBSD or
+# NetBSD) and NGINX_PKG_STAGE_ONLY=1, and it then writes to OUTDIR what it
+# would hand pkg create / pkg_create (root/, the scripts, comment, desc)
+# instead of making the package, so both packages hold the same files and
+# scripts.
+#
 # The package installs the tree, its nginx.conf (a configuration file),
 # the rc script, and takeover.sh; installing it hands ports 80 and 443 to
 # it when the system nginx serves only SysManage, removing it gives them
@@ -28,7 +35,7 @@ mkdir -p "$3"
 OUTDIR=$(cd "$3" && pwd)
 PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/usr/pkg/sbin:/usr/pkg/bin
 
-OS=$(uname -s)
+OS=${NGINX_PKG_OS:-$(uname -s)}
 case "$OS" in
 	FreeBSD)
 		LOCAL=/usr/local
@@ -64,7 +71,7 @@ esac
 PREFIX=$LOCAL/lib/sysmanage-nginx
 STATE=/var/db/sysmanage-nginx
 
-WORK=$(mktemp -d /tmp/sm-nginx-pkg.XXXXXX)
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/sm-nginx-pkg.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 ROOT=$WORK/root
 mkdir -p "$ROOT"
@@ -110,6 +117,48 @@ chmod 0750 /var/log/sysmanage-nginx
 SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh start || true"
 PRE_DEINSTALL="SYSMANAGE_NGINX_FROM_PKG=1 $PREFIX/libexec/takeover.sh stop || true"
 
+# NetBSD's package scripts: pkg_add passes the package name and the stage
+# (PRE-INSTALL, POST-INSTALL, DEINSTALL...) as arguments.  The workers run
+# as nginx, the account pkgsrc's nginx creates; where that is not installed
+# (NetBSD riscv64 from the air-gap media) the package creates it, as
+# pkgsrc would.
+cat > "$WORK/install" <<EOI
+#!/bin/sh
+case "\$2" in
+PRE-INSTALL)
+	if ! id $USER >/dev/null 2>&1; then
+		/usr/sbin/groupinfo -e $USER || /usr/sbin/groupadd $USER
+		/usr/sbin/useradd -g $USER -d /nonexistent -s /sbin/nologin -c "nginx web server" $USER
+	fi ;;
+POST-INSTALL)
+	cp $RCDIR/sysmanage_nginx /etc/rc.d/sysmanage_nginx
+	chmod 0555 /etc/rc.d/sysmanage_nginx
+$POST_INSTALL ;;
+esac
+exit 0
+EOI
+cat > "$WORK/deinstall" <<EOI
+#!/bin/sh
+case "\$2" in
+DEINSTALL)
+	$PRE_DEINSTALL
+	rm -f /etc/rc.d/sysmanage_nginx ;;
+esac
+exit 0
+EOI
+
+if [ "${NGINX_PKG_STAGE_ONLY:-0}" = 1 ]; then
+	cp -Rp "$ROOT" "$OUTDIR/root"
+	printf '#!/bin/sh\n%s\n' "$POST_INSTALL" > "$OUTDIR/post-install"
+	printf '#!/bin/sh\n%s\n' "$PRE_DEINSTALL" > "$OUTDIR/pre-deinstall"
+	cp "$WORK/install" "$OUTDIR/install"
+	cp "$WORK/deinstall" "$OUTDIR/deinstall"
+	echo "$COMMENT" > "$OUTDIR/comment"
+	echo "$DESC" > "$OUTDIR/desc"
+	printf '%s\n' "$STATE" /var/log/sysmanage-nginx > "$OUTDIR/dirs"
+	exit 0
+fi
+
 case "$OS" in
 FreeBSD)
 	{
@@ -148,27 +197,6 @@ NetBSD)
 		echo "MACHINE_ARCH=$(uname -p)"
 		echo "PKGTOOLS_VERSION=$(pkg_add -V)"
 	} > "$WORK/build-info"
-	# pkg_add passes the package name and the stage (POST-INSTALL,
-	# DEINSTALL...) as arguments.
-	cat > "$WORK/install" <<EOI
-#!/bin/sh
-case "\$2" in
-POST-INSTALL)
-	cp $RCDIR/sysmanage_nginx /etc/rc.d/sysmanage_nginx
-	chmod 0555 /etc/rc.d/sysmanage_nginx
-$POST_INSTALL ;;
-esac
-exit 0
-EOI
-	cat > "$WORK/deinstall" <<EOI
-#!/bin/sh
-case "\$2" in
-DEINSTALL)
-	$PRE_DEINSTALL
-	rm -f /etc/rc.d/sysmanage_nginx ;;
-esac
-exit 0
-EOI
 	(cd "$OUTDIR" && pkg_create -p "$ROOT$LOCAL" -I "$LOCAL" -f "$WORK/plist" \
 		-c "$WORK/comment" -d "$WORK/desc" -B "$WORK/build-info" \
 		-i "$WORK/install" -k "$WORK/deinstall" "sysmanage-nginx-$VERSION.tgz")

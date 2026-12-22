@@ -21,6 +21,7 @@ from fastapi import HTTPException
 
 from backend.api.auth import login, logout, refresh, UserLogin
 from backend.auth.auth_handler import decode_jwt, sign_jwt, sign_refresh_token
+from backend.services.passkey_policy import LoginGate
 
 argon2_hasher = PasswordHasher()
 
@@ -288,8 +289,13 @@ class TestUserLogin:
             mock_db.get_db.return_value = None
             mock_db.get_engine.return_value = MagicMock()
 
-            # Create a properly configured sessionmaker mock
-            with patch("backend.api.auth.sessionmaker") as mock_sessionmaker:
+            # Create a properly configured sessionmaker mock.  The second
+            # step is decided by passkey_policy.login_gate (authenticator app
+            # or passkey); no second factor here.
+            with patch("backend.api.auth.sessionmaker") as mock_sessionmaker, patch(
+                "backend.api.auth.passkey_policy.login_gate",
+                return_value=LoginGate(),
+            ):
                 mock_session_factory = MagicMock()
                 mock_session_factory.return_value.__enter__ = MagicMock(
                     return_value=mock_session

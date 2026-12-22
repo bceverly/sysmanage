@@ -304,3 +304,33 @@ def test_a_runtime_without_libpq_or_a_client_is_still_refused(tmp_path, monkeypa
     )
     monkeypatch.setattr(sys, "argv", ["x", str(staging), "3.16.1.9"])
     assert _load().main() == 1
+
+
+@pytest.mark.parametrize(
+    "arch,nginx",
+    [
+        ("amd64", "nginx"),
+        ("aarch64", "nginx"),
+        ("riscv64", "sysmanage-nginx"),
+        ("powerpc64le", "sysmanage-nginx"),
+    ],
+)
+def test_processors_without_a_repository_depend_on_sysmanage_nginx(
+    tmp_path, monkeypatch, arch, nginx
+):
+    # 2026-12-22: pkg.FreeBSD.org has no riscv64 / powerpc64le repository,
+    # so www/nginx could never be installed there; the release cross-builds
+    # sysmanage-nginx for them instead.
+    monkeypatch.setenv("FREEBSD_ABI_ARCH", arch)
+    staging = _stage_cross_built(
+        tmp_path / "staging",
+        "SysManage private Python, cross-built\nstatic: libpq (PostgreSQL 18.7)\n",
+    )
+    monkeypatch.setattr(sys, "argv", ["x", str(staging), "3.17.0.0"])
+    assert _load().main() == 0
+    deps = json.loads((staging / "+MANIFEST").read_text())["deps"]
+    assert nginx in deps
+    other = {"nginx", "sysmanage-nginx"} - {nginx}
+    assert not other & set(deps)
+    if nginx == "sysmanage-nginx":
+        assert deps[nginx]["origin"] == "sysutils/sysmanage-nginx"

@@ -221,7 +221,7 @@ const PasskeysCard: React.FC = () => {
         : t('passkeys.passwordless.off', 'Passwordless sign-in is off.'),
     );
 
-  const blocked = browserProblemText(t) ?? serverProblemText(t, summary?.environment.problem);
+  const blocked = browserProblemText(t) ?? serverProblemText(t, summary?.environment?.problem);
 
   return (
     <Card variant="outlined" sx={{ mb: 3 }} data-testid="passkeys-card">

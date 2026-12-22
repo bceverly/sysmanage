@@ -41,7 +41,7 @@ const RequirementCell: React.FC<{ row: SignInFactorRow }> = ({ row }) => {
     return <>{t('passkeys.factors.notCovered', 'Not required')}</>;
   }
   if (row.phishing_resistant_ok) {
-    return <Chip size="small" color="success" label={t('passkeys.factors.met', 'Met')} />;
+    return <Chip size="small" color="success" label={t('passkeys.factors.met', 'Requirement met')} />;
   }
   const due = parseUTCTimestamp(row.phishing_resistant_deadline)?.toLocaleDateString(appLocale()) ?? '';
   return (

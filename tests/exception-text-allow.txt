@@ -82,3 +82,9 @@ backend/api/graylog_integration.py | _probe_graylog_safely | str(e) | ResponseTo
 
 # -- the volume owner password of a Mac (2026-12-20) --------------------------
 backend/api/updates/volume_owner_routes.py | set_volume_owner | str(refused) | CredentialRefused: fixed translated sentences of ours (volume_owner_credentials.py: input checks, OpenBAO unavailable); never the password, vault errors are logged by type only
+
+# -- passkeys: our own reason codes ----------------------------------------
+# PasskeyError.reason is one of our fixed codes (unavailable, challenge,
+# invalid, duplicate, name, busy, cloned), never a library message; it goes
+# into the audit entry's details.
+backend/api/passkeys.py | register_verify | exc.reason | PasskeyError carries only our fixed reason codes, never library text

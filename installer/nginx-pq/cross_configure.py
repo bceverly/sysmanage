@@ -20,7 +20,8 @@ guessed.
   test name, as configure prints it); a test with no answer stops
   configure, so a new upstream test is never answered by default;
 * each answered test's program is kept in NGX_CROSS_TESTS with the answer
-  given for it, so the emulated smoke test (smoke-nginx.sh) runs them on
+  given for it, so the emulated smoke test (installer/cross/smoke-packages.sh)
+  runs them on
   the real system and fails if any answer was wrong;
 * ``--crossbuild=OS:RELEASE:MACHINE`` sets the machine from its third part
   (upstream sets "i386", which turns on unaligned access), and FreeBSD's
@@ -116,7 +117,7 @@ EDITS = (
     (
         "auto/feature",
         "#define $ngx_feature_name  `$NGX_AUTOTEST`",
-        "#define $ngx_feature_name  `ngx_cross_answer \"$ngx_feature\"`",
+        '#define $ngx_feature_name  `ngx_cross_answer "$ngx_feature"`',
         1,
     ),
     (

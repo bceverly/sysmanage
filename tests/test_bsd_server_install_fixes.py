@@ -187,14 +187,22 @@ def test_the_site_block_runs_before_the_nginx_preflight():
             "postgresql18-server-18.7",
             "(postgresql18-server-18.7 is already installed.)",
         ),
+        (
+            "sysmanage-postgresql18-server-18.7",
+            "(sysmanage-postgresql18-server-18.7 is already installed.)",
+        ),
         ("", "pkgin install postgresql18-server"),
     ],
 )
 def test_the_postgresql_hint_matches_what_is_installed(tmp_path, installed, expected):
+    # The fake answers a pattern only for a package of its own kind: the
+    # cross-built stand-in (sysmanage-...) or pkgsrc's.
     fake = tmp_path / "pkg_info"
     fake.write_text(
-        f"#!/bin/sh\n[ -n '{installed}' ] && echo '{installed}'\n"
-        f"[ -n '{installed}' ]\n",
+        "#!/bin/sh\n"
+        f"case '{installed}' in sysmanage-*) ours=1 ;; '') exit 1 ;; *) ours=0 ;; esac\n"
+        'case "$2" in sysmanage-*) want=1 ;; *) want=0 ;; esac\n'
+        f'[ "$ours" = "$want" ] && echo \'{installed}\'\n',
         encoding="utf-8",
     )
     fake.chmod(0o755)

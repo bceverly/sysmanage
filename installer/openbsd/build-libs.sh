@@ -125,8 +125,27 @@ echo "--- bundle list ---"; grep -vE '^[[:space:]]*#|^[[:space:]]*$' "${OUT}/pip
 
 rm -rf "${OUT}/bldvenv"
 python3 -m venv --system-site-packages "${OUT}/bldvenv"
-PYTHONNOUSERSITE=1 "${OUT}/bldvenv/bin/python" -m pip install --no-cache-dir \
+# Hash-pinned (ROADMAP 28.28): every package pip adds is held to
+# requirements-lock.txt's version and SHA-256 (pip checks it on download)
+# through a constraints file of the lock less what the ports installed,
+# which stay as before -- unless pip has to replace one (py3-idna 3.19 is
+# older than requirements-prod.txt's idna floor): a dry run against the
+# plain pins finds those, and they keep their pin.  pip honors hashes in
+# constraints from 26 on, hence the pinned pip first.  (No download-then-
+# verify step: pip download ignores what is installed, so it would fetch
+# the ports' packages too.)
+BPY="${OUT}/bldvenv/bin/python"
+PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir \
+	--require-hashes -r "$SRC/requirements-lock-pip.txt"
+PYTHONNOUSERSITE=1 "$BPY" -I "$SRC/scripts/requirements_lock.py" not-installed --plain \
+	"${OUT}/pip-pins-plain.txt" "$SRC/requirements-lock.txt"
+PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir --dry-run --quiet \
+	--report "${OUT}/pip-report.json" -c "${OUT}/pip-pins-plain.txt" \
 	-r "${OUT}/pip-bundle.txt"
+PYTHONNOUSERSITE=1 "$BPY" -I "$SRC/scripts/requirements_lock.py" not-installed \
+	--report "${OUT}/pip-report.json" "${OUT}/pip-constraints.txt" "$SRC/requirements-lock.txt"
+PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir \
+	--require-hashes -c "${OUT}/pip-constraints.txt" -r "${OUT}/pip-bundle.txt"
 cp -R "${OUT}/bldvenv/lib/python"*/site-packages/* "$STAGE/pip-packages/"
 ( cd "$STAGE/pip-packages" && rm -rf pip pip-*.dist-info wheel wheel-*.dist-info \
 	_distutils_hack distutils-precedence.pth 2>/dev/null ) || true

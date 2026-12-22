@@ -1,0 +1,71 @@
+#!/bin/sh
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# PROVIDE: postgresql
+# REQUIRE: DAEMON
+# KEYWORD: shutdown
+#
+# The PostgreSQL server of sysmanage-postgresql@MAJOR@-server (cross-built by
+# SysManage for FreeBSD processors without a package repository), with the
+# names and paths of FreeBSD's own postgresql@MAJOR@-server, so the same
+# commands work:
+#
+#   sysrc postgresql_enable=YES
+#   service postgresql initdb
+#   service postgresql start
+#
+# postgresql_data     the cluster (/var/db/postgres/data@MAJOR@)
+# postgresql_flags    pg_ctl's flags for start and stop (-w -s -m fast)
+# postgresql_logfile  the server's output (<data>/postmaster.log); without
+#                     it the server kept the starting terminal's output
+#                     open, and an ssh session that started it never ended
+# postgresql_initdb_flags  initdb's (--encoding=utf-8 --lc-collate=C)
+#
+# Not ${name}_user: rc.subr would then wrap every command in su -m, and the
+# commands here change to the postgres account themselves.
+
+# rc.subr reads these variables and sets rc_arg.
+# shellcheck disable=SC1091,SC2034,SC2154
+. /etc/rc.subr
+
+name=postgresql
+rcvar=postgresql_enable
+desc="PostgreSQL database server"
+extra_commands="reload initdb"
+
+load_rc_config postgresql
+
+: "${postgresql_enable:=NO}"
+: "${postgresql_data:=/var/db/postgres/data@MAJOR@}"
+: "${postgresql_flags:=-w -s -m fast}"
+: "${postgresql_initdb_flags:=--encoding=utf-8 --lc-collate=C}"
+
+command=/usr/local/bin/pg_ctl
+start_cmd=postgresql_command
+stop_cmd=postgresql_command
+status_cmd=postgresql_command
+reload_cmd=postgresql_command
+initdb_cmd=postgresql_initdb
+
+postgresql_as() {
+	su -l postgres -c "exec $*"
+}
+
+postgresql_command() {
+	log=""
+	[ "$rc_arg" = start ] && log="-l '${postgresql_logfile:-$postgresql_data/postmaster.log}'"
+	postgresql_as "$command -D '$postgresql_data' $postgresql_flags $log $rc_arg </dev/null"
+}
+
+postgresql_initdb() {
+	if [ -f "$postgresql_data/PG_VERSION" ]; then
+		echo "$postgresql_data holds a cluster already"
+		return 1
+	fi
+	install -d -o postgres -g postgres -m 0700 "$postgresql_data"
+	postgresql_as "env LC_ALL=C /usr/local/bin/initdb $postgresql_initdb_flags -D '$postgresql_data' -U postgres"
+}
+
+run_rc_command "$1"

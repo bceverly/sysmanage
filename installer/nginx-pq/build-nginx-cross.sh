@@ -15,8 +15,9 @@
 #
 #   NAME ARCH  a leg of installer/cross/targets (freebsd14 riscv64, ...)
 #   OUT        the tree, rooted at / as build-nginx.sh writes it, for
-#              package-cross.sh; OUT minus .tar.gz plus -tests.tar.gz holds
-#              the answered configure tests (smoke-nginx.sh runs them)
+#              installer/cross/package-cross.sh; OUT minus .tar.gz plus
+#              -tests.tar.gz holds the answered configure tests and an
+#              openssl client (installer/cross/smoke-packages.sh uses both)
 #
 # The toolchain is installer/cross's (clang, lld and the release's base
 # system as sysroot; CROSS_CACHE, default ~/.cache/sysmanage-cross).  Every
@@ -24,7 +25,8 @@
 # for the processor and links only base libraries other than the base
 # OpenSSL (installer/cross/finish.sh), nothing exceeds rv64gc on riscv64,
 # and the binary carries OpenSSL 3.5.  Running it (nginx -t, a TLS page with
-# X25519MLKEM768) is smoke-nginx.sh's job, in an emulated VM.
+# X25519MLKEM768) is installer/cross/smoke-packages.sh's job, in an emulated
+# VM.
 
 set -eu
 
@@ -77,11 +79,21 @@ say "OpenSSL $OPENSSL_VERSION ($OPENSSL_TARGET)"
 cross_build_openssl "$NWORK/src/openssl-$OPENSSL_VERSION" "$NDEPS" "$PREFIX/ssl" "$NWORK/openssl"
 
 say "PCRE2 $PCRE2_VERSION"
+# The JIT as the native builds have it, except on NetBSD riscv64: there it
+# calls __clear_cache, which the base system's static libgcc lacks (only
+# libgcc_s.so has it; "undefined symbol: __clear_cache", 2026-12-22), and
+# nginx matches regular expressions without it just the same.
+JIT=--enable-jit
+NGINX_JIT=--with-pcre-jit
+if [ "$CROSS_OS:$CROSS_ARCH" = netbsd:riscv64 ]; then
+	JIT=--disable-jit
+	NGINX_JIT=""
+fi
 cd "$NWORK/src/pcre2-$PCRE2_VERSION"
 cross_logged "$NWORK/pcre2-configure.log" env CC="$CROSS_CC" AR="$LLVM_BIN/llvm-ar" \
 	RANLIB="$LLVM_BIN/llvm-ranlib" CFLAGS="-O2 -fPIC" \
 	./configure --build="$BUILD_TRIPLE" --host="$TRIPLE" --prefix="$NDEPS" \
-	--disable-shared --enable-static --with-pic --enable-jit \
+	--disable-shared --enable-static --with-pic "$JIT" \
 	--disable-pcre2grep-jit --disable-pcre2grep-callout-fork
 cross_logged "$NWORK/pcre2-build.log" make -j"$JOBS"
 cross_logged "$NWORK/pcre2-install.log" make install
@@ -115,9 +127,9 @@ cross_logged "$NWORK/nginx-configure.log" env NGX_CROSS_OS="$CROSS_OS" \
 	NGX_CROSS_ANSWERS="$HERE/cross-answers" NGX_CROSS_TESTS="$TESTS" \
 	NGX_CROSS_SYSROOT="$SYSROOT" \
 	./configure $NGINX_ARGS --crossbuild="$PLATFORM:$CROSS_RELEASE:$CROSS_ARCH" \
-	--with-cc="$CROSS_CC" --with-cpp="$CROSS_CC -E" --with-pcre-jit \
+	--with-cc="$CROSS_CC" --with-cpp="$CROSS_CC -E" $NGINX_JIT \
 	--with-cc-opt="$CC_OPT" --with-ld-opt="$LD_OPT"
-grep -q "using PCRE2 library" "$NWORK/nginx-configure.log" ||
+grep -q "using system PCRE2 library" "$NWORK/nginx-configure.log" ||
 	die "configure did not find PCRE2 (log: $NWORK/nginx-configure.log)"
 grep -q "using system OpenSSL library" "$NWORK/nginx-configure.log" ||
 	die "configure did not find OpenSSL (log: $NWORK/nginx-configure.log)"
@@ -126,17 +138,23 @@ cross_logged "$NWORK/nginx-build.log" make -j"$JOBS"
 cross_logged "$NWORK/nginx-install.log" make install DESTDIR="$STAGE_ROOT"
 # Ours, not the build's: the package supplies the configuration.
 rm -f "$STAGE_ROOT$PREFIX"/conf/*.default "$STAGE_ROOT$PREFIX/conf/nginx.conf"
-rm -rf "$STAGE_ROOT$PREFIX/html" "$STAGE_ROOT$PREFIX/logs" "$STAGE_ROOT/var"
+rm -rf "$STAGE_ROOT$PREFIX/html" "$STAGE_ROOT$PREFIX/logs" "${STAGE_ROOT:?}/var"
 
 say "Checks"
 NGINX=$STAGE_ROOT$PREFIX/sbin/nginx
 cross_finish "$STAGE_ROOT"
 # nginx -V cannot run here; the version string OpenSSL compiles in can be
-# read (smoke-nginx.sh runs nginx -V on the target).
+# read (smoke-packages.sh runs nginx -V on the target).
 strings "$NGINX" | grep -q "^OpenSSL $OPENSSL_VERSION " ||
 	die "$NGINX does not carry OpenSSL $OPENSSL_VERSION"
 "$LLVM_BIN/llvm-readelf" -d "$NGINX" | grep -q 'FLAGS.*\(NOW\|BIND_NOW\)' ||
 	die "$NGINX is not linked with -z now"
+
+# The configure tests and the openssl command OpenSSL's build made (static
+# OpenSSL 3.5) go to the smoke test: it runs the tests on the target, and
+# uses openssl as its post-quantum client.
+cp "$NWORK/src/openssl-$OPENSSL_VERSION/apps/openssl" "$TESTS/openssl"
+cross_finish "$TESTS"
 
 say "Archive"
 cat > "$STAGE_ROOT$PREFIX/SYSMANAGE-NGINX" <<EOF

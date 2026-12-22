@@ -33,6 +33,18 @@ PUBLIC_ROUTES = {
     ("POST", "/api/auth/mfa/verify"): _SIGN_IN + " (second factor of a pending login)",
     ("POST", "/api/auth/mfa/email/request"): _SIGN_IN
     + " (second factor of a pending login)",
+    ("POST", "/api/auth/mfa/passkey/options"): _SIGN_IN
+    + " (passkey second factor: the pending token is checked in the handler)",
+    ("POST", "/api/auth/mfa/passkey/verify"): _SIGN_IN
+    + " (passkey second factor: the pending token is checked in the handler)",
+    ("POST", "/api/auth/passkey/login/options"): _SIGN_IN
+    + " (passwordless: a single-use challenge only, no account data; per-IP limit)",
+    ("POST", "/api/auth/passkey/login/verify"): _SIGN_IN
+    + " (passwordless: the passkey's signature over a server challenge is the login)",
+    (
+        "GET",
+        "/api/auth/passkeys/environment",
+    ): "whether this server's address allows passkeys (the sign-in page asks); no account data",
     (
         "GET",
         "/api/v1/server-info",

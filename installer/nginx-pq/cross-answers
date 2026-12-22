@@ -12,8 +12,8 @@
 #           time instead); the test is skipped
 # A run test with no line here stops configure.  Every yes/no is checked on
 # the real system: the build keeps each test program with its answer, and
-# smoke-nginx.sh runs them all in the emulated VM and fails on any
-# difference (FreeBSD 14.5 riscv64 and NetBSD 11.0 riscv64, 2026-12-22).
+# installer/cross/smoke-packages.sh runs them all in the emulated VM and
+# fails on any difference (FreeBSD 14.5 riscv64 and NetBSD 11.0 riscv64, 2026-12-22).
 *	C compiler	yes
 *	gcc builtin atomic operations	yes
 *	C99 variadic macros	yes

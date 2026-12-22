@@ -91,6 +91,7 @@ vi.mock("../../Components/AirGapBundlesSettings", () => stub("AirGapBundlesSetti
 vi.mock("../../Components/AgentMirrorsSettings", () => stub("AgentMirrorsSettings"));
 vi.mock("../../Components/RepositoryMirroringSettings", () => stub("RepositoryMirroringSettings"));
 vi.mock("../../Components/AuthenticationProvidersSettings", () => stub("AuthenticationProvidersSettings"));
+vi.mock("../../Components/Passkeys/PasskeyPolicySettings", () => stub("PasskeyPolicySettings"));
 vi.mock("../../Components/ServerRoleSettings", () => stub("ServerRoleSettings"));
 vi.mock("../../Components/LoggingSettings", () => stub("LoggingSettings"));
 vi.mock("../../Components/AssetTagSchemeSettings", () => stub("AssetTagSchemeSettings"));
@@ -605,6 +606,14 @@ describe("tab switching", () => {
       expect(await screen.findByTestId(testId)).toBeInTheDocument();
     }
     expect(globalThis.location.hash).toBe("#configuration");
+  });
+
+  test("Community still has the Authentication tab, with passkeys and no identity providers", async () => {
+    render(<Settings />);
+    await within(rail()).findByText("Authentication");
+    clickTab("Authentication");
+    expect(await screen.findByTestId("stub-PasskeyPolicySettings")).toBeInTheDocument();
+    expect(screen.queryByTestId("stub-AuthenticationProvidersSettings")).not.toBeInTheDocument();
   });
 
   test("entering Available Packages starts a refresh timer that leaving clears", async () => {

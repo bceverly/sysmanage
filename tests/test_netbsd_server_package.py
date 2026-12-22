@@ -106,6 +106,27 @@ def test_plist_header_and_dependencies(tmp_path, repo):
     ]
 
 
+@pytest.mark.parametrize(
+    "machine_arch,nginx",
+    [
+        ("x86_64", "@pkgdep nginx-[0-9]*"),
+        ("aarch64", "@pkgdep nginx-[0-9]*"),
+        # 2026-12-22: no checksum list for pkgsrc's riscv64 binaries, so the
+        # air-gap media carry the cross-built sysmanage-nginx instead.
+        ("riscv64", "@pkgdep {nginx,sysmanage-nginx}-[0-9]*"),
+    ],
+)
+def test_nginx_dependency_per_processor(tmp_path, repo, machine_arch, nginx):
+    assert repo
+    target = mp.build(
+        "9.9.9.9", tmp_path / "out", _runtime(tmp_path), machine_arch, "11.0"
+    )
+    with tarfile.open(target) as tar:
+        plist = tar.extractfile("+CONTENTS").read().decode().splitlines()
+    assert nginx in plist
+    assert len([line for line in plist if "nginx" in line and "@pkgdep" in line]) == 1
+
+
 def test_the_payload(tmp_path, repo):
     assert repo
     _names, plist = _build(tmp_path)

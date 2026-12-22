@@ -43,6 +43,9 @@ class SoftAuthenticator:
     def __init__(self, origin: str, user_verified: bool = True):
         self.origin = origin
         self.user_verified = user_verified
+        # ES256 (P-256) is what real passkeys and security keys use, and the
+        # algorithm the server must accept; a stronger curve would not test it.
+        # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
         self.key = ec.generate_private_key(ec.SECP256R1())
         self.credential_id = os.urandom(16)
         self.counter = 0

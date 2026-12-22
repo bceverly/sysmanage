@@ -308,13 +308,13 @@ cross_logged() {
 # OPENSSL_riscvcap environment variable could switch them on, and an
 # operator who set it would get SIGILL.  The ISA gate would fail them anyway.
 cross_build_openssl() {
-	ossl_asm=""
-	[ "$CROSS_ARCH" = riscv64 ] && ossl_asm=no-asm
+	asm=""
+	[ "$CROSS_ARCH" = riscv64 ] && asm=no-asm
 	(
 		cd "$1" || die "cd $1 failed"
-		# shellcheck disable=SC2086  # ossl_asm is empty or one word
+		# shellcheck disable=SC2086  # asm is empty or one word
 		cross_logged "$4-configure.log" env CC="$CROSS_CC" AR="$LLVM_BIN/llvm-ar" \
-			RANLIB="$LLVM_BIN/llvm-ranlib" ./Configure "$OPENSSL_TARGET" $ossl_asm \
+			RANLIB="$LLVM_BIN/llvm-ranlib" ./Configure "$OPENSSL_TARGET" $asm \
 			no-shared no-module no-tests no-docs -fPIC \
 			--prefix="$2" --libdir=lib --openssldir="$3"
 		cross_logged "$4-build.log" make -j"$JOBS"

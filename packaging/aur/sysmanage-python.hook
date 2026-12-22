@@ -1,0 +1,15 @@
+# Arch's python is a rolling release: after a minor upgrade (3.14 -> 3.15)
+# /opt/sysmanage/.venv's packages are in a site-packages directory the new
+# interpreter does not read, and the server cannot start.  Rebuild the venv
+# (hash-pinned, beside the old one) when that happens, then restart the
+# server if it was running.
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = python
+
+[Action]
+Description = Rebuilding the SysManage server's Python environment if Python changed...
+When = PostTransaction
+Depends = sysmanage
+Exec = /usr/share/sysmanage/build-venv.sh --if-python-changed

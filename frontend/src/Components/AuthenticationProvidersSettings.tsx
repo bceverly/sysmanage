@@ -65,7 +65,6 @@ import {
 } from '../Services/externalIdp';
 import IdpMfaFields from './IdpMfaFields';
 import IdpEndpointField from './IdpEndpointField';
-import PasskeyPolicySettings from './Passkeys/PasskeyPolicySettings';
 
 const DEFAULT_DRAFT: IdpProviderCreate = {
   name: '',
@@ -786,7 +785,6 @@ const AuthenticationProvidersSettings: React.FC = () => {
           <Button onClick={() => setMapDialogOpen(false)}>{t('common.close', 'Close')}</Button>
         </DialogActions>
       </Dialog>
-      <PasskeyPolicySettings />
     </Box>
   );
 };

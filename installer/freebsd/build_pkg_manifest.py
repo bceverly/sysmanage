@@ -232,6 +232,23 @@ def _dependencies(staging: Path, files: dict, system_major):
 # (28.25).  The CI leg says which in FREEBSD_ABI_ARCH; amd64 by default.
 ABI_ARCHS = ("amd64", "aarch64", "riscv64", "powerpc64le")
 
+# Processors pkg.FreeBSD.org has no package repository for (only base and
+# kmods): www/nginx can never be installed there, so the package depends on
+# sysmanage-nginx instead, which the release cross-builds for them
+# (installer/nginx-pq/build-nginx-cross.sh; decided 2026-12-22) and which
+# serves the same site file.
+NO_REPOSITORY_ARCHS = ("riscv64", "powerpc64le")
+SYSMANAGE_NGINX = {"sysmanage-nginx": "sysutils/sysmanage-nginx"}
+
+
+def nginx_for(deps: dict, arch: str) -> dict:
+    """``deps`` with www/nginx replaced by sysmanage-nginx where ``arch``
+    has no package repository."""
+    if arch not in NO_REPOSITORY_ARCHS:
+        return deps
+    out = {name: origin for name, origin in deps.items() if name != "nginx"}
+    return {**out, **SYSMANAGE_NGINX}
+
 
 def abi_arch(environ=None) -> str:
     """The package's processor (FREEBSD_ABI_ARCH); ValueError for one
@@ -262,26 +279,28 @@ def main() -> int:
     if error:
         print(error)
         return 1
+    try:
+        arch = abi_arch()
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        return 2
+    deps = nginx_for(deps, arch)
     # The PostgreSQL client package is what gives the server its libpq,
     # unless the runtime links libpq in (the cross-built FreeBSD 14
     # aarch64 / riscv64 / powerpc64le runtimes: the check refused all three
     # on 2026-12-16).  psql itself is only ever run where the PostgreSQL
     # server, which carries it, is installed.
     pg_client = any(n.startswith("postgresql") for n in deps)
-    if "nginx" not in deps or not (
+    has_nginx = "nginx" in deps or "sysmanage-nginx" in deps
+    if not has_nginx or not (
         pg_client or (not system_major and libpq_is_built_in(staging))
     ):
         print(
-            f"ERROR: expected nginx and a PostgreSQL client (or a runtime with "
-            f"libpq built in) among {sorted(deps)}"
+            f"ERROR: expected nginx (or sysmanage-nginx) and a PostgreSQL client "
+            f"(or a runtime with libpq built in) among {sorted(deps)}"
         )
         return 1
     flatsize = sum((staging / path.lstrip("/")).stat().st_size for path in files)
-    try:
-        arch = abi_arch()
-    except ValueError as exc:
-        print(f"ERROR: {exc}")
-        return 2
     compact = {**COMMON, "version": version, "flatsize": flatsize}
     # Only that major's repository has a python312 that links OpenSSL 3.5.
     compact["arch"] = f"FreeBSD:{system_major or '*'}:{arch}"

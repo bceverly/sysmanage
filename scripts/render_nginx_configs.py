@@ -423,6 +423,41 @@ POST_INSTALL_SCRIPTS = {
     "opensuse": REPO / "installer" / "opensuse" / "sysmanage.spec",
     "ubuntu": REPO / "installer" / "ubuntu" / "debian" / "postinst",
 }
+# More scripts that install a platform's site file: the Arch package ships
+# openSUSE's (the same paths), so it gets openSUSE's generated blocks too.
+SHARED_POST_INSTALL = {
+    "opensuse": (REPO / "packaging" / "aur" / "sysmanage.install",),
+}
+
+
+def _post_install_scripts(platform: str) -> tuple:
+    own = POST_INSTALL_SCRIPTS.get(platform)
+    return ((own,) if own else ()) + SHARED_POST_INSTALL.get(platform, ())
+
+
+def _replace_block(script, begin, end, make_block, check, what):
+    """Rewrite the generated block between ``begin`` and ``end`` in one
+    script (indented as its marker is).  Returns a problem, or "" when the
+    file is current or has no such block."""
+    if not script.is_file():
+        return ""
+    text = script.read_text(encoding="utf-8")
+    if begin not in text:
+        return ""
+    start = text.index(begin)
+    line_start = text.rfind("\n", 0, start) + 1
+    indent = text[line_start:start]
+    stop = text.index(end, start) + len(end)
+    end_of_line = text.find("\n", stop)
+    end_of_line = len(text) if end_of_line == -1 else end_of_line + 1
+    updated = text[:line_start] + make_block(indent) + text[end_of_line:]
+    if updated == text:
+        return ""
+    if check:
+        return f"{script.relative_to(REPO)}: {what} is stale"
+    script.write_text(updated, encoding="utf-8")
+    return ""
+
 
 BEGIN_MARKER = "# BEGIN GENERATED TLS MESSAGE - edit scripts/render_nginx_configs.py"
 END_MARKER = "# END GENERATED TLS MESSAGE"
@@ -666,29 +701,19 @@ def preflight_block(platform: str, indent: str = "") -> str:
 
 
 def inject_preflight(platform: str, check: bool) -> str:
-    """Refresh the generated preflight inside a post-install script."""
-    script = POST_INSTALL_SCRIPTS.get(platform)
-    if script is None or not script.is_file():
-        return ""
-    text = script.read_text(encoding="utf-8")
-    if PREFLIGHT_BEGIN not in text:
-        return ""
-
-    start = text.index(PREFLIGHT_BEGIN)
-    line_start = text.rfind("\n", 0, start) + 1
-    indent = text[line_start:start]
-    end = text.index(PREFLIGHT_END, start) + len(PREFLIGHT_END)
-    end_of_line = text.find("\n", end)
-    end_of_line = len(text) if end_of_line == -1 else end_of_line + 1
-
-    block = preflight_block(platform, indent)
-    updated = text[:line_start] + block + text[end_of_line:]
-    if updated == text:
-        return ""
-    if check:
-        return f"{script.relative_to(REPO)}: TLS preflight is stale"
-    script.write_text(updated, encoding="utf-8")
-    return ""
+    """Refresh the generated preflight inside the post-install scripts."""
+    problems = [
+        _replace_block(
+            script,
+            PREFLIGHT_BEGIN,
+            PREFLIGHT_END,
+            lambda indent: preflight_block(platform, indent),
+            check,
+            "TLS preflight",
+        )
+        for script in _post_install_scripts(platform)
+    ]
+    return "; ".join(p for p in problems if p)
 
 
 # Windows and OpenBSD have no package post-install script that writes the
@@ -727,52 +752,36 @@ def inject_pq(platform: str, check: bool) -> str:
     script = PQ_SCRIPTS.get(platform)
     if script is None or not script.is_file():
         return ""
-    text = script.read_text(encoding="utf-8")
-    if PQ_BEGIN not in text:
+    if PQ_BEGIN not in script.read_text(encoding="utf-8"):
         return f"{script.relative_to(REPO)}: post-quantum snippet markers missing"
-    start = text.index(PQ_BEGIN)
-    line_start = text.rfind("\n", 0, start) + 1
-    indent = text[line_start:start]
-    end = text.index(PQ_END, start) + len(PQ_END)
-    end_of_line = text.find("\n", end)
-    end_of_line = len(text) if end_of_line == -1 else end_of_line + 1
-    updated = text[:line_start] + pq_block(platform, indent) + text[end_of_line:]
-    if updated == text:
-        return ""
-    if check:
-        return f"{script.relative_to(REPO)}: post-quantum snippet is stale"
-    script.write_text(updated, encoding="utf-8")
-    return ""
+    return _replace_block(
+        script,
+        PQ_BEGIN,
+        PQ_END,
+        lambda indent: pq_block(platform, indent),
+        check,
+        "post-quantum snippet",
+    )
 
 
 def inject_message(platform: str, check: bool) -> str:
-    """Refresh the generated block inside a post-install script.
+    """Refresh the generated block inside the post-install scripts.
 
-    Returns a problem description, or "" when the file is already correct or has
-    no markers (a platform that has not opted in yet).
+    Returns a problem description, or "" when the files are already correct or
+    have no markers (a platform that has not opted in yet).
     """
-    script = POST_INSTALL_SCRIPTS.get(platform)
-    if script is None or not script.is_file():
-        return ""
-    text = script.read_text(encoding="utf-8")
-    if BEGIN_MARKER not in text:
-        return ""
-
-    start = text.index(BEGIN_MARKER)
-    line_start = text.rfind("\n", 0, start) + 1
-    indent = text[line_start:start]
-    end = text.index(END_MARKER, start) + len(END_MARKER)
-    end_of_line = text.find("\n", end)
-    end_of_line = len(text) if end_of_line == -1 else end_of_line + 1
-
-    block = shell_block(platform, indent)
-    updated = text[:line_start] + block + text[end_of_line:]
-    if updated == text:
-        return ""
-    if check:
-        return f"{script.relative_to(REPO)}: TLS message is stale"
-    script.write_text(updated, encoding="utf-8")
-    return ""
+    problems = [
+        _replace_block(
+            script,
+            BEGIN_MARKER,
+            END_MARKER,
+            lambda indent: shell_block(platform, indent),
+            check,
+            "TLS message",
+        )
+        for script in _post_install_scripts(platform)
+    ]
+    return "; ".join(p for p in problems if p)
 
 
 def message_target_for(platform: str) -> Path:

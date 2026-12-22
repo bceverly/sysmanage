@@ -176,8 +176,9 @@ export const SETTINGS_TAB_DEFS: SettingsTabDef[] = [
     id: 'authentication',
     labelKey: 'idp.tabLabel',
     labelDefault: 'Authentication',
-    // Phase 10.5: external IdP integration (LDAP/AD + OIDC).
-    // Routes 402 without ``external_idp_engine`` loaded.
-    moduleRequired: 'external_idp_engine',
+    // Every edition: the passkey policy lives here.  The external identity
+    // provider section (LDAP/AD, OIDC, SAML) shows only with
+    // ``external_idp_engine`` loaded (its routes 402 without it); see the
+    // tab's render in Pages/Settings.tsx.
   },
 ];

@@ -132,8 +132,12 @@ const PasskeyPolicySettings: React.FC = () => {
 
   useEffect(() => {
     void (async () => {
-      setCanEdit(await hasPermission(SecurityRoles.EDIT_USER_SECURITY_ROLES));
-      setCanView(await hasPermission(SecurityRoles.VIEW_USER_SECURITY_ROLES));
+      try {
+        setCanEdit(await hasPermission(SecurityRoles.EDIT_USER_SECURITY_ROLES));
+        setCanView(await hasPermission(SecurityRoles.VIEW_USER_SECURITY_ROLES));
+      } catch {
+        // Permissions unknown: show the policy read-only, without the report.
+      }
       try {
         const loaded = await getPasskeySettings();
         setSettings(loaded);
@@ -164,7 +168,7 @@ const PasskeyPolicySettings: React.FC = () => {
     }
   };
 
-  const problem = serverProblemText(t, settings?.environment.problem);
+  const problem = serverProblemText(t, settings?.environment?.problem);
   return (
     <Box sx={{ mt: 3 }} data-testid="passkey-policy-settings">
       <Card variant="outlined">

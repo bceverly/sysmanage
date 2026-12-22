@@ -65,10 +65,13 @@ try {
     $ProgressPreference = 'Continue'
     if (-not (Test-Path $Python)) { throw "python.exe missing after extracting canary-python.zip" }
 
-    $wheels = @(Get-ChildItem (Join-Path $WheelDir "*.whl") | ForEach-Object { $_.FullName })
-    Write-Log "Installing $($wheels.Count) bundled wheels (offline)"
-    & $Python -m pip install --no-index --no-cache-dir --disable-pip-version-check `
-        --find-links $WheelDir @wheels 2>&1 | Out-File -FilePath $InstallLog -Append
+    # Hash-pinned (ROADMAP 28.28): exactly the lock's files, offline.
+    $wheels = @(Get-ChildItem (Join-Path $WheelDir "*.whl"))
+    $CanaryLock = Join-Path $WheelDir "requirements-lock-canary.txt"
+    if (-not (Test-Path $CanaryLock)) { throw "canary-wheels.zip has no requirements-lock-canary.txt" }
+    Write-Log "Installing $($wheels.Count) bundled wheels (offline, hash-pinned)"
+    & $Python -m pip install --require-hashes --no-index --no-cache-dir --disable-pip-version-check `
+        --find-links $WheelDir -r $CanaryLock 2>&1 | Out-File -FilePath $InstallLog -Append
     if ($LASTEXITCODE -ne 0) { throw "pip could not install the bundled wheels (see $InstallLog)" }
     Remove-Item -Recurse -Force $WheelDir
 

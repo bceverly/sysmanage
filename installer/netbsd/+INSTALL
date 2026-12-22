@@ -227,6 +227,8 @@ POST-INSTALL)
 	# package, with no network for pkgin to use (lab, 2026-12-22).
 	# BEGIN PG SERVER HINT - tests/test_bsd_server_install_fixes.py runs this block
 	sm_pg_server=$(${SM_PKG_INFO:-/usr/sbin/pkg_info} -e 'postgresql[0-9]*-server-[0-9]*' 2>/dev/null | head -n 1)
+	# NetBSD riscv64's media carry the cross-built stand-in (2026-12-22).
+	[ -n "$sm_pg_server" ] || sm_pg_server=$(${SM_PKG_INFO:-/usr/sbin/pkg_info} -e 'sysmanage-postgresql[0-9]*-server-[0-9]*' 2>/dev/null | head -n 1)
 	if [ -n "$sm_pg_server" ]; then
 		echo "     ($sm_pg_server is already installed.)"
 	else

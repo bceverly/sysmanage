@@ -16,7 +16,9 @@
 # pkg.pkg.sig against the base system's trusted keys, and OpenBSD's pkg_add
 # verifies each package's signature against /etc/signify.  NetBSD's binary
 # packages are not signed upstream; the ISO build checked them against the
-# repository's SHA512 list.
+# repository's SHA512 list.  Where there is no repository we can use, ORDER
+# names the cross-built stand-ins on the media instead (cross/ and
+# sysmanage-nginx/, checked against the release's own .sha256 files).
 #
 # POSIX sh.  Uses $SUDO from the caller.
 
@@ -30,11 +32,24 @@ bsd_deps_key() {  # OS MAJOR NODOT ARCH
   esac
 }
 
-_bsd_installed() {  # OS NAME
+_bsd_installed_as() {  # OS NAME
   case "$1" in
     freebsd) pkg info -e "$2" ;;
     netbsd)  pkg_info -qe "${2%-*}-[0-9]*" ;;
     openbsd) pkg_info -qe "$2" ;;
+  esac
+}
+
+# Where the OS repository cannot be used (FreeBSD riscv64 / powerpc64le,
+# NetBSD riscv64) the media carry cross-built stand-ins for sudo and the
+# PostgreSQL server, named sysmanage-<the OS package>; each conflicts with
+# the OS package, so one already installed (from a local mirror, say) is
+# kept and the stand-in skipped.
+_bsd_installed() {  # OS NAME
+  _bsd_installed_as "$1" "$2" && return 0
+  case "$2" in
+    sysmanage-sudo-*|sysmanage-postgresql*-server*) _bsd_installed_as "$1" "${2#sysmanage-}" ;;
+    *) return 1 ;;
   esac
 }
 

@@ -340,7 +340,7 @@ if ($Architecture -eq "arm64") {
     Write-Host "Preparing ARM64 wheel set for offline install..." -ForegroundColor Cyan
     $WheelsDir = Join-Path $CurrentDir "installer\windows\wheels-arm64"
     if (-not (Test-Path $WheelsDir) -or @(Get-ChildItem "$WheelsDir\*.whl" -ErrorAction SilentlyContinue).Count -eq 0) {
-        Write-Host "  No prebuilt wheels found - building from requirements-prod.txt (arm64 toolchain)..." -ForegroundColor Yellow
+        Write-Host "  No prebuilt wheels found - building from requirements-lock.txt (arm64 toolchain)..." -ForegroundColor Yellow
         $venvPy = Join-Path $CurrentDir ".venv\Scripts\python.exe"
         if (-not (Test-Path $venvPy)) {
             Write-Host "ERROR: arm64 .venv not found; run 'make install-dev' first." -ForegroundColor Red
@@ -390,7 +390,10 @@ if ($Architecture -eq "arm64") {
         # Cost: OTLP export is unavailable on Windows ARM64.  Prometheus metrics
         # and all instrumentation still work -- otel_config.py imports the OTLP
         # exporters in their own try/except.
-        & $venvPy -m pip wheel -r (Join-Path $CurrentDir "requirements-prod.txt") --find-links $WheelsDir -w $WheelsDir
+        # Hash-pinned (ROADMAP 28.28): exactly the lock's versions, every
+        # downloaded wheel and source archive checked against its digests; the
+        # wheels built here get theirs in requirements-lock-wheels.txt below.
+        & $venvPy -m pip wheel --require-hashes -r (Join-Path $CurrentDir "requirements-lock.txt") --find-links $WheelsDir -w $WheelsDir
         if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: ARM64 wheel build failed." -ForegroundColor Red; exit 1 }
     }
     # The ARM64 wheel set is cross-built on separate hardware and cannot be
@@ -475,6 +478,21 @@ if ($Architecture -eq "x64") {
     $ProgressPreference = 'Continue'
     Write-Host "[OK] Bundled $(@(Get-ChildItem "$WheelsDir\*.whl").Count) x64 wheels into wheels.zip" -ForegroundColor Green
     Write-Host ""
+}
+
+# What install.ps1 installs from wheels.zip, hash-pinned (ROADMAP 28.28): the
+# lock plus the SHA-256 and SHA-512 of every wheel built here (ARM64: no
+# published digest names them).  local-lock refuses a wheel that is not at its
+# locked version, so a stale ARM64 wheel set fails the build here instead of
+# the install on the target.
+$WheelsLock = Join-Path $CurrentDir "installer\windows\requirements-lock-wheels.txt"
+if (Test-Path $WheelsLock) { Remove-Item $WheelsLock -Force }
+& (Join-Path $pyRoot "python.exe") -I (Join-Path $CurrentDir "scripts\requirements_lock.py") `
+    local-lock $WheelsDir $WheelsLock (Join-Path $CurrentDir "requirements-lock.txt")
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "ERROR: the $Architecture wheel set does not match requirements-lock.txt (above)." -ForegroundColor Red
+    Write-Host "  1. Delete $WheelsDir.  2. Run this script again so it rebuilds the set from the lock." -ForegroundColor Red
+    exit 1
 }
 
 # The installer UI (sysmanage-ui.wxs) needs two WiX extensions, pinned to the

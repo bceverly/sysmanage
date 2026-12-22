@@ -86,11 +86,15 @@
         <File Id="AlembicIni" Source="..\..\alembic.ini" KeyPath="yes" />
       </Component>
 
-      <!-- Requirements files (full + runtime-only; the installer prefers
-           requirements-prod.txt to match the air-gap wheel set) -->
+      <!-- Requirements files.  install.ps1 installs hash-pinned from
+           requirements-lock-wheels.txt (the lock plus the digests of the
+           wheels in wheels.zip, made by build-msi.ps1), or from
+           requirements-lock.txt when no wheel set is bundled (ROADMAP 28.28). -->
       <Component Id="Requirements" Guid="B2C3D4E5-F6A7-4B5C-8D9E-0F1A2B3C4D5E">
         <File Id="RequirementsTxt" Source="..\..\requirements.txt" />
         <File Id="RequirementsProdTxt" Source="..\..\requirements-prod.txt" />
+        <File Id="RequirementsLockTxt" Source="..\..\requirements-lock.txt" />
+        <File Id="RequirementsLockWheelsTxt" Source="requirements-lock-wheels.txt" />
       </Component>
 
       <!-- Service wrapper script -->

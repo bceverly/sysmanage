@@ -22,8 +22,8 @@
 # package-cross.sh input).  Fails unless every ELF file is for the
 # processor and links only base libraries or the tree's own (never the base
 # OpenSSL), and nothing exceeds rv64gc on riscv64 (installer/cross/
-# finish.sh).  initdb, start and a connection are smoke-postgresql.sh's
-# job, in an emulated VM.
+# finish.sh).  initdb, start and a connection are smoke-packages.sh's job,
+# in an emulated VM.
 #
 # Host tools: bison and flex (the server's grammars), perl.
 # Same file in sysmanage and sysmanage-agent.
@@ -79,8 +79,11 @@ cd "$PGWORK/src/postgresql-$PG_VERSION"
 #   --without-perl, --without-python, --without-tcl, --without-llvm,
 #   --disable-nls                nothing outside the base system
 # Static OpenSSL inside libpq.so and the programs stays private to each
-# (--exclude-libs); the server exports its own symbols to its modules
-# (the template's -Wl,-export-dynamic).
+# (--exclude-libs).  The server must export its own symbols to its modules
+# (-Wl,--export-dynamic), but configure probes that flag by RUNNING a test
+# program and, cross-compiling, "assumed no": the first build's initdb then
+# failed with dict_snowball.so "Undefined symbol str_tolower" (FreeBSD 14.5
+# riscv64, lab 2026-12-22).  lld supports both flags, so say so.
 cross_logged "$PGWORK/configure.log" env CC="$CROSS_CC" CXX="$CROSS_CXX" \
 	AR="$LLVM_BIN/llvm-ar" RANLIB="$LLVM_BIN/llvm-ranlib" STRIP="$LLVM_BIN/llvm-strip" \
 	CFLAGS="-O2 -g0" CPPFLAGS="-I$PGDEPS/include" \
@@ -89,7 +92,11 @@ cross_logged "$PGWORK/configure.log" env CC="$CROSS_CC" CXX="$CROSS_CXX" \
 	--with-ssl=openssl --with-system-tzdata=/usr/share/zoneinfo --with-zlib \
 	--without-icu --without-readline --without-zstd --without-lz4 --without-libxml \
 	--without-gssapi --without-ldap --without-pam --without-perl --without-python \
-	--without-tcl --without-llvm --disable-nls
+	--without-tcl --without-llvm --disable-nls \
+	pgac_cv_prog_cc_LDFLAGS_EX_BE__Wl___export_dynamic=yes \
+	pgac_cv_prog_cc_LDFLAGS__Wl___as_needed=yes
+grep -Eq '^LDFLAGS_EX_BE = +-Wl,--export-dynamic' src/Makefile.global ||
+	die "configure did not take -Wl,--export-dynamic for the server"
 # libpq's own check that it never calls exit(): the static OpenSSL inside
 # it references atexit and pthread_exit, which PostgreSQL's Makefile says
 # the check cannot tell apart where libpq's infrastructure is linked
@@ -101,6 +108,14 @@ cross_logged "$PGWORK/install.log" make install DESTDIR="$PGSTAGE"
 P=$PGSTAGE$BASE_PREFIX
 rm -rf "$P/include" "$P/lib/pkgconfig" "$P/lib/postgresql/pgxs"
 find "$P/lib" -name '*.a' -delete
+# Regular files only (the package builders take no symlinks): each library
+# under its SONAME, the name programs load it by (libpq.so.5), and no
+# development link (libpq.so).
+find "$P/lib" -type l -name '*.so' -delete
+find "$P/lib" -type l | while read -r link; do
+	mv -f "$(dirname "$link")/$(readlink "$link")" "$link"
+done
+[ -z "$(find "$PGSTAGE" -type l)" ] || die "symlinks remain in the tree: $(find "$PGSTAGE" -type l)"
 [ -x "$P/bin/postgres" ] && [ -x "$P/bin/initdb" ] && [ -x "$P/bin/psql" ] ||
 	die "the install has no postgres, initdb or psql"
 [ -f "$P/share/postgresql/postgres.bki" ] || die "the install has no postgres.bki"
@@ -109,6 +124,9 @@ say "Checks"
 cross_finish "$PGSTAGE"
 "$LLVM_BIN/llvm-readelf" -d "$P/bin/psql" | grep -q 'NEEDED.*libpq.so.5' ||
 	die "psql does not link libpq.so.5"
+# A module's call into the server resolves only if the server exports it.
+"$LLVM_BIN/llvm-readelf" --dyn-syms "$P/bin/postgres" | grep -qw str_tolower ||
+	die "postgres does not export its symbols to its modules"
 strings "$P/bin/postgres" | grep -q "^OpenSSL $OPENSSL_VERSION " ||
 	die "postgres does not carry OpenSSL $OPENSSL_VERSION"
 {

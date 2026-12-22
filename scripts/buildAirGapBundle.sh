@@ -1863,6 +1863,39 @@ fetch_sysmanage_nginx() {
   fi
 }
 
+# The cross-built stand-ins for what the OS's repository cannot supply to
+# the media (ROADMAP 28.35, decided 2026-12-22): FreeBSD has no package
+# repository for riscv64 / powerpc64le, and pkgsrc publishes no checksum
+# list for NetBSD riscv64.  The server's release carries the PostgreSQL
+# server (sysmanage-postgresqlNN-server-...), the agent's NetBSD sudo
+# (sysmanage-sudo-...); each is checked against the release's .sha256 and
+# goes in <platform>/cross/, where scripts/airgap_bsd_local.py resolves the
+# dependencies from (sysmanage-nginx comes from fetch_sysmanage_nginx).
+_cross_pattern() {
+  case "$PRODUCT:$1" in
+    server:freebsd) echo '^sysmanage-postgresql[0-9]+-server-[0-9][^/]*-freebsd-[a-z0-9_]+[.]pkg$' ;;
+    server:netbsd)  echo '^sysmanage-postgresql[0-9]+-server-[0-9][^/]*-netbsd[0-9]+-[a-z0-9_]+[.]tgz$' ;;
+    agent:netbsd)   echo '^sysmanage-sudo-[0-9][^/]*-netbsd[0-9]+-[a-z0-9_]+[.]tgz$' ;;
+    *)              echo "" ;;
+  esac
+}
+
+fetch_cross_standins() {
+  local p="$1"
+  local pattern; pattern=$(_cross_pattern "$p")
+  [[ -n "$pattern" ]] || return 0
+  local dir; dir="$(_platform_dir "$p")/cross"
+  local names
+  if names=$(_fetch_release_assets "$pattern" "" "$dir"); then
+    local n
+    for n in $names; do _manifest cross-built-dependency "$p" "$n"; done
+    log "[$p] cross-built stand-ins: $(wc -w <<<"$names") package(s)"
+  else
+    warn "[$p] the release has no cross-built stand-ins (riscv64 / powerpc64le dependencies)"
+    rm -rf "$dir"
+  fi
+}
+
 # BSD builders fetch the platform's pre-built packages from GitHub Releases:
 # every release and processor the product is built for, into packages/, and
 # install.sh picks the one for the host (uname).  Their operating-system
@@ -2097,6 +2130,7 @@ build_one() {
   local p="$1"
   fetch_restate "$p"
   fetch_sysmanage_nginx "$p"
+  fetch_cross_standins "$p"
   case "$p" in
     ubuntu-*)   build_ubuntu_like "$p" ;;
     debian-*)   build_debian_like "$p" ;;

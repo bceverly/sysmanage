@@ -51,6 +51,22 @@ RUNTIME = Path("lib") / "sysmanage" / "python"
 # another host.
 DEPENDS = ("nginx-[0-9]*",)
 
+# NetBSD riscv64 (11.0 and later): pkgsrc's binaries come with no checksum
+# list, so the air-gap media cannot carry its nginx; the release cross-builds
+# sysmanage-nginx for it (installer/nginx-pq/build-nginx-cross.sh; decided
+# 2026-12-22), which serves the same conf.d site.  Either one satisfies the
+# dependency there (pkg_install's csh-style alternatives).
+NGINX_EITHER = "{nginx,sysmanage-nginx}-[0-9]*"
+NGINX_EITHER_ARCHS = ("riscv64",)
+
+
+def nginx_depends(machine_arch: str = "") -> tuple:
+    """The nginx dependency for a package built for ``machine_arch``."""
+    if machine_arch in NGINX_EITHER_ARCHS:
+        return (NGINX_EITHER,)
+    return DEPENDS
+
+
 IGNORE = shutil.ignore_patterns(
     "__pycache__", "*.pyc", "*.pyo", "htmlcov", ".pytest_cache", "node_modules"
 )
@@ -209,7 +225,7 @@ def build(
         root = Path(tmp) / "root"
         stage(root, runtime)
         files = payload(root)
-        depends = [*runtime_depends(root), *DEPENDS]
+        depends = [*runtime_depends(root), *nginx_depends(machine_arch)]
         meta = {"+CONTENTS": contents(version, depends, files).encode()}
         for name in METADATA[1:]:
             meta[name] = (HERE / name).read_bytes()

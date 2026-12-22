@@ -61,6 +61,13 @@ def test_sources_are_pinned_and_openssl_has_one_pin():
 
 def test_the_build_links_statically_and_proves_post_quantum():
     build = (PQ / "build-nginx.sh").read_text(encoding="utf-8")
+    # The configure flags the native and the cross build share
+    # (build-nginx-cross.sh, 2026-12-22) live in configure-args.sh.
+    assert "configure-args.sh" in build
+    assert "configure-args.sh" in (PQ / "build-nginx-cross.sh").read_text(
+        encoding="utf-8"
+    )
+    build += (PQ / "configure-args.sh").read_text(encoding="utf-8")
     for flag in (
         "--with-http_ssl_module",
         "--with-http_v2_module",

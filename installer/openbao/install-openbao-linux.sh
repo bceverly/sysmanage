@@ -4,7 +4,9 @@
 # See the LICENSE file in the project root for the full terms.
 
 # install-openbao-linux.sh -- install + configure the local OpenBAO secrets
-# broker for the SysManage server's Linux packages (deb and rpm).
+# broker for the SysManage server's Linux packages (deb and rpm, and the
+# Arch package, which carries the pinned `bao` itself: --format pacman only
+# configures it).
 #
 # Shipped at /usr/share/sysmanage/openbao/ (root-owned: root runs it, so it
 # deliberately does NOT live under /opt/sysmanage, which the package chowns
@@ -67,7 +69,7 @@ say() { printf '%s\n' "$*"; }
 warn() { printf '[!] %s\n' "$*" >&2; }
 
 usage() {
-	say "usage: $SELF [--format deb|rpm] [--package FILE] [ensure|postinst]"
+	say "usage: $SELF [--format deb|rpm|pacman] [--package FILE] [ensure|postinst]"
 }
 
 while [ $# -gt 0 ]; do
@@ -83,13 +85,15 @@ done
 if [ -z "$FORMAT" ]; then
 	if command -v dpkg >/dev/null 2>&1 && [ -d /var/lib/dpkg ]; then
 		FORMAT="deb"
+	elif command -v pacman >/dev/null 2>&1 && [ -d /var/lib/pacman ]; then
+		FORMAT="pacman"
 	elif command -v rpm >/dev/null 2>&1; then
 		FORMAT="rpm"
 	fi
 fi
 case "$FORMAT" in
 	deb) DEBIAN_FRONTEND=noninteractive; export DEBIAN_FRONTEND ;;
-	rpm) ;;
+	rpm|pacman) ;;
 	*) warn "cannot tell whether this is a deb or rpm system (use --format)"; exit 2 ;;
 esac
 
@@ -438,6 +442,14 @@ vault_setting_of() {
 fail_loudly() {
 	reason="$1"
 	name="$(asset_name)"
+	if [ "$FORMAT" = "pacman" ]; then
+		say ""
+		say "[!] OpenBAO IS NOT INSTALLED: /usr/bin/bao is missing."
+		say "  Reinstall the sysmanage package, which carries it, then run:"
+		say "      sudo sh $SHARE_DIR/install-openbao-linux.sh"
+		disable_local_vault_if_enabled
+		return 0
+	fi
 	if [ "$FORMAT" = "deb" ]; then
 		install_cmd="sudo apt-get install ./$name"
 	else
@@ -501,7 +513,9 @@ schedule_ensure() {
 }
 
 # Locate an install source (bundled, then download).  Echoes the package path.
+# None on Arch: the sysmanage package carries the pinned bao itself.
 find_package() {
+	[ "$FORMAT" != "pacman" ] || return 1
 	if [ -n "$PACKAGE" ]; then
 		# Re-verify a staged download right before installing it.
 		if [ -f "$(dirname "$PACKAGE")/checksums-linux.txt" ]; then
