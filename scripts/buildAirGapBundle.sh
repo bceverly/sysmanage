@@ -1865,11 +1865,11 @@ fetch_sysmanage_nginx() {
 
 # BSD builders fetch the platform's pre-built packages from GitHub Releases:
 # every release and processor the product is built for, into packages/, and
-# install.sh picks the one for the host (uname).  Unlike Linux we don't
-# bundle native-package dependencies: BSD pkg(8) on the target resolves them
-# from its own repository or a local mirror (bundled-components.yaml lists
-# this as a gap).  We also don't bundle Python wheels: the BSD packages are
-# built with their venv vendored.
+# install.sh picks the one for the host (uname).  Their operating-system
+# dependencies (sudo, Python modules, nginx, PostgreSQL) go in deps/<key>/,
+# resolved and checksum-checked against the OS's own signed repository by
+# scripts/airgap_bsd_deps.py; install.sh installs them first through
+# bsd-deps.sh.  No Python wheels: the BSD packages vendor their venv.
 
 _write_bsd_installer() {
   local outdir="$1" os="$2"
@@ -1932,6 +1932,13 @@ if [ "\$OS" = freebsd ] && ! pkg -N >/dev/null 2>&1; then
     rm -rf "\$WORK"
   fi
 fi
+# The operating-system packages ours depend on, from deps/ (no network).
+KEY=""
+if [ -f bsd-deps.sh ]; then
+  . ./bsd-deps.sh
+  KEY="\$(bsd_deps_key "\$OS" "\$MAJOR" "\$NODOT" "\$ARCH")"
+  bsd_install_deps "\$OS" "\$KEY"
+fi
 # OpenBAO ships no BSD package; place the bundled static binary so the
 # package post-install finds it (offline) instead of trying to fetch it.
 BAO=openbao/bao
@@ -1956,13 +1963,22 @@ if [ "\$OS" = openbsd ]; then
   NAME="\$(cd "\$WORK" && tar -xzf "\$ART" +CONTENTS && sed -n 's/^@name //p' +CONTENTS)"
   cp "\$ART" "\$WORK/\$NAME.tgz"
   RC=0
-  \$SUDO pkg_add -D unsigned "\$WORK/\$NAME.tgz" || RC=\$?
+  \$SUDO env PKG_PATH="\$(pwd)/deps/\$KEY/" pkg_add -D unsigned "\$WORK/\$NAME.tgz" || RC=\$?
   rm -rf "\$WORK"
   exit "\$RC"
 fi
-exec \$SUDO pkg_add -f "./\$ARTIFACT"
+exec \$SUDO env PKG_PATH="\$(pwd)/deps/\$KEY" pkg_add -f "./\$ARTIFACT"
 BSDINSTALL
   chmod +x "$outdir/install.sh"
+}
+
+# The OS dependency closure of everything in $1 (see the comment above).
+_stage_bsd_deps() {
+  local outdir="$1" os="$2" py="${AIRGAP_PYTHON:-$SCRIPT_DIR/../.venv/bin/python}" out line
+  cp "$SCRIPT_DIR/../installer/airgap-bundle/bsd-deps.sh" "$outdir/"
+  out=$("$py" "$SCRIPT_DIR/airgap_bsd_deps.py" "$os" "$outdir" "$PRODUCT" "${BSD_DEPS_CACHE:-$HOME/.cache/sysmanage-airgap-bsd}") \
+    || [[ "$ALLOW_PARTIAL_BUNDLE" == 1 ]] || die "[$os] OS dependencies failed (ALLOW_PARTIAL_BUNDLE=1 to ship without them)"
+  while IFS= read -r line; do [[ -z "$line" ]] || _manifest bsd-os-dependencies "$os" "${line//$'\t'/ }"; done <<<"$out"
 }
 
 # $1 os, $2 package include regex.
@@ -1983,6 +1999,7 @@ _build_bsd() {
     log "[$os] got $(wc -w <<<"$names") package(s)"
     _write_bsd_installer "$outdir" "$os"
     _stage_openbao "$outdir" "binary-$os"
+    _stage_bsd_deps "$outdir" "$os"
   else
     warn "[$os] no $os package found in latest release -- skipping"
     _safe_rmdir "$outdir"

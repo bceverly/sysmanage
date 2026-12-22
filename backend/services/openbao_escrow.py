@@ -96,10 +96,11 @@ def request_refresh(now: Optional[float] = None) -> bool:
     target = os.path.join(_state_dir(), REQUEST_NAME)
     now = time.time() if now is None else now
     try:
-        if now - os.lstat(target).st_mtime < REFRESH_SECONDS:
-            return False  # asked recently; the helper has not run yet
+        asked = os.lstat(target).st_mtime
     except OSError:
-        pass
+        asked = None  # no request waiting: write one below
+    if asked is not None and now - asked < REFRESH_SECONDS:
+        return False  # asked recently; the helper has not run yet
     try:
         with open(target, "w", encoding="ascii") as handle:
             handle.write(datetime.now(timezone.utc).isoformat() + "\n")

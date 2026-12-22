@@ -870,6 +870,7 @@ airgap:
     - {id: nginx-windows, what: "nginx-<version>.zip beside the Windows server MSI."}
     - {id: sysmanage-nginx, what: "The sysmanage-nginx package of the release for each platform."}
     - {id: bsd-packages, base: true, what: "Every FreeBSD / NetBSD / OpenBSD package of the release (each release and processor)."}
+    - {id: bsd-os-dependencies, what: "The FreeBSD / NetBSD / OpenBSD packages ours depend on (deps/<release>-<processor>/ with an ORDER file; sudo, Python modules, nginx, PostgreSQL client and server), resolved from the operating system's own repository with its signatures and checksums checked by scripts/airgap_bsd_deps.py; install.sh installs them first. FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64 have no package repository, so their media carry none."}
     - {id: freebsd-pkg-tool, what: "Our pkg(8) builds for FreeBSD riscv64 / powerpc64le (agent)."}
     - {id: agent-python-deb, what: "sysmanage-agent-python for Debian / Ubuntu releases whose OpenSSL is older than 3.5."}
     - {id: agent-windows-bundle, what: "The agent's Windows .exe bundle (carries the VC++ runtime)."}
@@ -954,7 +955,11 @@ airgap:
       product: server
       what: The BSD packages' dependencies (nginx, PostgreSQL, Python modules) from the operating system's repository
       fetched_by: [installer/openbsd/pkg/MESSAGE]
-      gap: The ISO does not mirror FreeBSD / NetBSD / OpenBSD package repositories; an air-gapped BSD host needs its own OS package mirror.
+      iso: bsd-os-dependencies
+      note: >-
+        FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64 have no package
+        repository to take them from: the media carry none there, and their
+        packages' own dependencies (nginx) must already be on the host.
     - id: server-canary-macos
       product: server
       what: PyYAML and psycopg for the canary's own venv (macOS)
@@ -1004,4 +1009,8 @@ airgap:
       product: agent
       what: The BSD packages' dependencies (sudo, Python modules) from the operating system's repository
       fetched_by: []
-      gap: The ISO does not mirror FreeBSD / NetBSD / OpenBSD package repositories; an air-gapped BSD host needs its own OS package mirror.
+      iso: bsd-os-dependencies
+      note: >-
+        FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64 have no package
+        repository to take them from: the media carry none there (the agent
+        package bundles sudo on those FreeBSD processors).

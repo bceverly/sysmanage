@@ -3431,6 +3431,7 @@ installer-macos: build
 	cp alembic.ini "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	cp requirements-prod.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
+	cp requirements-lock.txt "$$PAYLOAD_DIR/usr/local/lib/sysmanage/"; \
 	rsync -a --exclude='__pycache__' --exclude='*.pyc' scripts/ "$$PAYLOAD_DIR/usr/local/lib/sysmanage/scripts/"; \
 	: "The helper that picks (or installs) the server's Python (ROADMAP 28.18)."; \
 	mkdir -p "$$PAYLOAD_DIR/usr/local/lib/sysmanage/installer/python"; \

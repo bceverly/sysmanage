@@ -37,7 +37,6 @@ development box keeps the system CA store.
 from __future__ import annotations
 
 import base64
-import binascii
 import json
 import logging
 import ssl
@@ -114,7 +113,7 @@ def verify_statement(
             str(document.get("statement") or ""), validate=True
         )
         claims = json.loads(statement)
-    except (binascii.Error, ValueError) as exc:
+    except ValueError as exc:  # binascii.Error and JSONDecodeError are ValueErrors
         raise TransportPinError("the transport statement is malformed") from exc
     if not identity_svc.verify_federation_request(
         _CONTEXT + statement, str(document.get("signature") or ""), peer_cert_pem

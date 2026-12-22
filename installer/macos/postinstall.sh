@@ -31,7 +31,6 @@ echo "Detected architecture: $ACTUAL_ARCH"
 # Python under /usr/local/lib/sysmanage/python and prints the one to use.
 # Without it (offline), a system python3 3.11+ still runs the server, with
 # classical outbound connections, rather than leaving no server at all.
-REQS="$([ -f requirements-prod.txt ] && echo requirements-prod.txt || echo requirements.txt)"
 RUN=""
 if [ "$ACTUAL_ARCH" = "arm64" ]; then
 	echo "Apple Silicon detected - forcing ARM64 architecture"
@@ -52,8 +51,26 @@ fi
 echo "Server Python: $SERVER_PY"
 "$SERVER_PY" -I -c "import ssl; print('Server TLS library:', ssl.OPENSSL_VERSION)" || true
 $RUN "$SERVER_PY" -m venv .venv.new
-$RUN ./.venv.new/bin/pip install --upgrade pip setuptools wheel
-$RUN ./.venv.new/bin/pip install -r "$REQS"
+# Exactly the locked files (requirements-lock.txt: every platform's wheels,
+# PyPI's SHA-256 checked on download, then our SHA-512 by
+# requirements_lock.py verify), installed from that folder alone, as the
+# Linux packages do (Scorecard Pinned-Dependencies, 2026-12-22).  Offline:
+# PIP_NO_INDEX=1 PIP_FIND_LINKS=<folder of wheels>.
+PINNED=$(mktemp -d /var/tmp/sysmanage-wheels.XXXXXX)
+# Intel Macs: argon2-cffi-bindings, bcrypt and cryptography publish no
+# x86_64 macOS wheel at the locked versions, so pip builds them from their
+# (hash-checked) source, and their build tools come from the index.  Every
+# installed package is still held to the lock's hashes.
+NO_INDEX="--no-index"
+[ "$ACTUAL_ARCH" = "x86_64" ] && NO_INDEX=""
+install_requirements() {
+	[ -f requirements-lock.txt ] || { echo "ERROR: requirements-lock.txt is missing from the package." >&2; return 1; }
+	$RUN ./.venv.new/bin/pip download --quiet --require-hashes -d "$PINNED" -r requirements-lock.txt &&
+		$RUN ./.venv.new/bin/python -I scripts/requirements_lock.py verify "$PINNED" requirements-lock.txt &&
+		$RUN ./.venv.new/bin/pip install --quiet --require-hashes $NO_INDEX --find-links "$PINNED" -r requirements-lock.txt
+}
+install_requirements
+rm -rf "$PINNED"
 
 if [ -x .venv.new/bin/python ] && ./.venv.new/bin/python -c "import fastapi, sqlalchemy" 2>/dev/null; then
 	rm -rf .venv
