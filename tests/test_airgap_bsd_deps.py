@@ -527,3 +527,60 @@ def test_builder_stages_and_installs_the_dependencies():
     installer = text[text.index("_write_bsd_installer() {") :]
     installer = installer[: installer.index("\nBSDINSTALL\n")]
     assert installer.index("bsd_install_deps") < installer.index('echo "Installing')
+
+
+def _tgz(path, members):
+    # pylint: disable=import-outside-toplevel
+    import io
+    import tarfile
+
+    with tarfile.open(path, "w:gz") as tar:
+        for name, text in members.items():
+            data = text.encode()
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+
+
+@pytest.mark.skipif(shutil.which("tar") is None, reason="needs tar")
+def test_discover_keys_match_install_sh(tmp_path):
+    """The keys discover() writes are the ones install.sh computes from
+    uname: <major>-<arch> (FreeBSD, NetBSD), <release>-<arch> (OpenBSD)."""
+    fbsd = tmp_path / "freebsd" / "packages"
+    fbsd.mkdir(parents=True)
+    manifest = json.dumps({"name": "sysmanage-agent", "deps": {"python312": {}}})
+    _tgz(fbsd / "sysmanage-agent-1.0-freebsd15-aarch64.pkg", {"+MANIFEST": manifest})
+    _tgz(fbsd / "sysmanage-agent-1.0-freebsd14.pkg", {"+MANIFEST": manifest})
+    _tgz(fbsd / "pkg-2.9.4_freebsd15_riscv64.pkg", {"+MANIFEST": "{}"})
+    assert deps.discover("freebsd", tmp_path / "freebsd") == {
+        "14-amd64": {"roots": ["python312"], "release": None},
+        "15-aarch64": {"roots": ["python312"], "release": None},
+    }
+
+    obsd = tmp_path / "openbsd" / "packages"
+    obsd.mkdir(parents=True)
+    contents = "@name sysmanage-agent-1.0p0\n@depend lang/python/3:python->=3.14:python-3.14.7\n"
+    _tgz(obsd / "sysmanage-agent-1.0-openbsd80-arm64.tgz", {"+CONTENTS": contents})
+    restate = tmp_path / "openbsd" / "restate"
+    restate.mkdir()
+    _tgz(
+        restate / "restate-5.6-openbsd-8.0-amd64.tgz",
+        {"+CONTENTS": "@depend x:zstd-*:zstd-1\n"},
+    )
+    assert deps.discover("openbsd", tmp_path / "openbsd") == {
+        "80-aarch64": {"roots": ["python->=3.14"], "release": None},
+        "80-amd64": {"roots": ["zstd-*"], "release": None},
+    }
+
+    nbsd = tmp_path / "netbsd" / "packages"
+    nbsd.mkdir(parents=True)
+    _tgz(
+        nbsd / "sysmanage-agent-1.0.tgz",
+        {
+            "+CONTENTS": "@name sysmanage-agent-1.0\n@pkgdep sudo-[0-9]*\n",
+            "+BUILD_INFO": "MACHINE_ARCH=x86_64\nOS_VERSION=10.1\n",
+        },
+    )
+    assert deps.discover("netbsd", tmp_path / "netbsd") == {
+        "10-amd64": {"roots": ["sudo-[0-9]*"], "release": "10.1"},
+    }
