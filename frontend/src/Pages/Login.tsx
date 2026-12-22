@@ -2,7 +2,7 @@
 // Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
 // See the LICENSE file in the project root for the full terms.
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from 'react-i18next';
 
@@ -21,18 +21,20 @@ import api from "../Services/api"
 import LanguageSelector from "../Components/LanguageSelector"
 import ForgotPasswordDialog from "../Components/ForgotPasswordDialog"
 import SsoButtons from "../Components/Login/SsoButtons"
-import MfaEmailCode from "../Components/Login/MfaEmailCode"
+import MfaChallenge from "../Components/Login/MfaChallenge"
 import { LoginEmailStep, LoginIdentity } from "../Components/Login/LoginEmailStep"
 import type { LoginMethods } from "../Services/sso"
 import { saveRememberedEmail, getRememberedEmail, clearRememberedEmail } from "../utils/cookieUtils"
 import { clearPermissionsCache } from "../Services/permissions"
 import { storeBearerToken } from "../Services/bearerToken";
-import { isServerUnreachable, loginErrorMessage } from "./loginError";
+import { loginErrorMessage } from "./loginError";
 
 interface LoginResponse {
   Authorization?: string;
   mfa_required?: boolean;
   pending_token?: string;
+  // The second step's methods, passkey first (absent on older servers).
+  methods?: string[];
 }
 
 const Login = () => {
@@ -49,14 +51,11 @@ const Login = () => {
     const [loginError, setLoginError] = useState<string | null>(null);
     // Phase 10.3 -- MFA challenge state.  When the password login succeeds
     // but the user has a second factor, the server returns
-    // ``{mfa_required: true, pending_token: "..."}``.  We store the
-    // pending token + user id and swap the form into the challenge view;
-    // /api/auth/mfa/verify exchanges the pending token + TOTP code for a
-    // real session token.
+    // ``{mfa_required: true, pending_token: "...", methods: [...]}``.  The
+    // challenge view (Components/Login/MfaChallenge) takes over until the
+    // second factor (a passkey or a code) mints the real session token.
     const [mfaPendingToken, setMfaPendingToken] = useState<string | null>(null);
-    const [mfaCode, setMfaCode] = useState("");
-    const [mfaError, setMfaError] = useState<string | null>(null);
-    const mfaCodeRef = useRef<HTMLInputElement>(null);
+    const [mfaMethods, setMfaMethods] = useState<string[] | undefined>(undefined);
     const navigate = useNavigate();
     const { t } = useTranslation();
 
@@ -69,13 +68,13 @@ const Login = () => {
       }
     }, []);
 
-    const finishLogin = (token: string) => {
+    const finishLogin = (token: string, userid: string = input.userid) => {
       // Clear permissions cache before setting new credentials
       clearPermissionsCache();
-      localStorage.setItem("userid", input.userid);
+      localStorage.setItem("userid", userid);
       storeBearerToken(token);
       if (rememberMe) {
-        saveRememberedEmail(input.userid);
+        saveRememberedEmail(userid);
       } else {
         clearRememberedEmail();
       }
@@ -96,6 +95,7 @@ const Login = () => {
           if (response.data.mfa_required && response.data.pending_token) {
             // Step 2 of login: ask for TOTP / backup code.
             setMfaPendingToken(response.data.pending_token);
+            setMfaMethods(response.data.methods);
             setIsLoggingIn(false);
             return;
           }
@@ -114,51 +114,10 @@ const Login = () => {
     };
 
     // Back to the password step.  The reason goes in loginError: the
-    // challenge view (and its mfaError) is gone once the token is cleared.
+    // challenge view is gone once the token is cleared.
     const handleMfaExpired = () => {
       setMfaPendingToken(null);
-      setMfaCode("");
-      setMfaError(null);
       setLoginError(t('login.mfaExpired', 'Challenge expired -- please log in again.'));
-    };
-
-    const handleMfaSubmit = (e: { preventDefault: () => void }) => {
-      e.preventDefault();
-      if (!mfaPendingToken || mfaCode.trim() === "") return;
-      setIsLoggingIn(true);
-      setMfaError(null);
-      api.post<LoginResponse>("/api/auth/mfa/verify", {
-        pending_token: mfaPendingToken,
-        code: mfaCode.trim(),
-      })
-        .then((response) => {
-          if (response.data.Authorization) {
-            finishLogin(response.data.Authorization);
-          }
-        })
-        .catch((err) => {
-          const status = err?.response?.status;
-          if (status === 401) {
-            // 401 from /verify means either the pending token expired
-            // (kick user back to password step) or the TOTP / backup
-            // code was wrong (let them retry).
-            // ``reason`` is the server's untranslated code; ``detail`` is in
-            // the user's language, so the English word is only a fallback
-            // for a server that predates the code.
-            const data = err?.response?.data || {};
-            const detail = typeof data.detail === "string" ? data.detail : "";
-            if (data.reason === "mfa_challenge_expired" || detail.toLowerCase().includes("expired")) {
-              handleMfaExpired();
-            } else {
-              setMfaError(t('login.mfaInvalidCode', 'Invalid code. Try again or use a backup code.'));
-            }
-          } else if (isServerUnreachable(err)) {
-            setMfaError(loginErrorMessage(err, t));
-          } else {
-            setMfaError(t('login.mfaError', 'Verification failed. Please try again.'));
-          }
-          setIsLoggingIn(false);
-        });
     };
 
     const handleInput = (e: { target: { name: string; value: string; }; }) => {
@@ -193,63 +152,13 @@ const Login = () => {
               alignItems: "center",
             }}
           >
-            <Typography component="h1" variant="h5" sx={{ mb: 1 }}>
-              {t('login.mfaTitle', 'Two-Factor Authentication')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, textAlign: 'center' }}>
-              {t('login.mfaPrompt', 'Enter the 6-digit code from your authenticator app, or one of your backup codes.')}
-            </Typography>
-            {mfaError && (
-              <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
-                {mfaError}
-              </Alert>
-            )}
-            <Box component="form" onSubmit={handleMfaSubmit} noValidate sx={{ mt: 1, width: '100%' }}>
-              <TextField
-                margin="normal"
-                required
-                fullWidth
-                id="mfa-code"
-                label={t('login.mfaCode', 'Verification code')}
-                name="mfa-code"
-                value={mfaCode}
-                autoComplete="one-time-code"
-                autoFocus
-                inputRef={mfaCodeRef}
-                slotProps={{ htmlInput: { inputMode: 'text', autoCapitalize: 'characters' } }}
-                onChange={(e) => setMfaCode(e.target.value)}
-              />
-              <MfaEmailCode
-                pendingToken={mfaPendingToken}
-                onFocusCode={() => mfaCodeRef.current?.focus()}
-                onExpired={handleMfaExpired}
-              />
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                sx={{ mt: 3, mb: 2 }}
-                disabled={isLoggingIn || mfaCode.trim() === ""}
-                startIcon={isLoggingIn ? <CircularProgress size={20} color="inherit" /> : undefined}
-              >
-                {isLoggingIn ? t('login.verifying', 'Verifying...') : t('login.mfaVerify', 'Verify')}
-              </Button>
-              <Box sx={{ textAlign: 'center', mt: 2 }}>
-                <Link
-                  component="button"
-                  variant="body2"
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMfaPendingToken(null);
-                    setMfaCode("");
-                    setMfaError(null);
-                  }}
-                >
-                  {t('login.mfaCancel', 'Cancel and sign in again')}
-                </Link>
-              </Box>
-            </Box>
+            <MfaChallenge
+              pendingToken={mfaPendingToken}
+              methods={mfaMethods}
+              onDone={(token) => finishLogin(token)}
+              onExpired={handleMfaExpired}
+              onCancel={() => setMfaPendingToken(null)}
+            />
           </Box>
         </Container>
       </>
@@ -289,6 +198,7 @@ const Login = () => {
             email={input.userid}
             onEmailChange={(userid) => setInput((prev) => ({ ...prev, userid }))}
             onMethods={setMethods}
+            onPasskeySignedIn={(result) => finishLogin(result.Authorization, result.userid ?? input.userid)}
           />
         ) : (
           <>

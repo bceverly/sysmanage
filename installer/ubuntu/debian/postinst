@@ -74,34 +74,32 @@ if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-decon
 	export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}"
 	"$SYSMANAGE_PYTHON" -m venv .venv.new
 	VENV_OK=1
-	# A newer pip is welcome, never required (offline it is not there).
-	.venv.new/bin/pip install --quiet --upgrade pip || true
-	# Install runtime-only deps.  The full requirements.txt carries dev
-	# tooling (pylint/astroid/pytest/playwright) that the server does not
-	# need to run AND that the air-gap wheel set does not contain -- using
-	# it offline fails with "No matching distribution found for astroid".
-	# Fall back to requirements.txt only if the prod file isn't shipped.
-	# riscv64, ppc64el and s390x packages carry the wheels PyPI lacks for them
-	# (debian/rules); elsewhere this directory does not exist.
-	WHEELS=""
-	if [ -d wheels ]; then
-		WHEELS="--prefer-binary --find-links=/opt/sysmanage/wheels"
+	# A newer pip is welcome, never required (offline it is not there): the
+	# one requirements-lock-pip.txt pins, by version and digest.
+	if [ -f requirements-lock-pip.txt ]; then
+		.venv.new/bin/pip install --quiet --require-hashes -r requirements-lock-pip.txt || true
 	fi
-	REQS=requirements.txt
-	[ -f requirements-prod.txt ] && REQS=requirements-prod.txt
 	# Hash-pinned (ROADMAP 28.28): requirements-lock.txt's exact versions,
 	# downloaded with --require-hashes, every file held to BOTH its SHA-256
 	# and its SHA-512 (pip accepts either), then installed offline from what
-	# was checked.  Not where this package carries wheels built for its
-	# processor (wheels/: riscv64, ppc64el, s390x), which no published digest
-	# names; those keep requirements-prod.txt.
+	# was checked.  (The full requirements.txt carries dev tooling the server
+	# does not run and the air-gap wheel set does not contain.)
+	#
+	# riscv64, ppc64el and s390x packages carry wheels CI built for their
+	# processor (wheels/, debian/rules), a complete set for this release's
+	# Python, and requirements-lock-wheels.txt: the lock with each built
+	# wheel's two digests added, made when the package was built, which
+	# refused any wheel not at its locked version.  Those install from
+	# wheels/ alone, checked the same way: pip would rank a published
+	# source archive (its digest allowed) above a local wheel and compile it.
 	PINNED=""
-	if [ -f requirements-lock.txt ] && [ -f scripts/requirements_lock.py ] && [ -z "$WHEELS" ]; then
+	if [ ! -d wheels ]; then
 		PINNED=$(mktemp -d /var/tmp/sysmanage-wheels.XXXXXX)
 	fi
 	install_requirements() {
 		if [ -z "$PINNED" ]; then
-			.venv.new/bin/pip install --quiet $WHEELS -r "$REQS"
+			.venv.new/bin/python -I scripts/requirements_lock.py verify wheels requirements-lock-wheels.txt &&
+				.venv.new/bin/pip install --quiet --require-hashes --no-index --find-links /opt/sysmanage/wheels -r requirements-lock-wheels.txt
 			return
 		fi
 		.venv.new/bin/pip download --quiet --require-hashes -d "$PINNED" -r requirements-lock.txt &&

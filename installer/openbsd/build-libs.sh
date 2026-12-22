@@ -79,8 +79,14 @@ zope.interface"
 # exactly this reason ("no OpenBSD/NetBSD build") and imports it lazily inside
 # the SAML call paths, so OIDC/LDAP external IdPs keep working here and only
 # SAML 2.0 is unavailable.
+#
+# webauthn (passkeys, 2026-12-22): py_webauthn needs cbor2, and cbor2 6.x is a
+# C extension with no pure-Python fallback (py_webauthn 3.x needs cbor2>=6.1),
+# and OpenBSD has no py3-cbor2 port.  backend/services/passkey_service.py
+# imports py_webauthn inside try/except: without it the server runs and
+# reports passkeys as unavailable ("library_missing") instead of failing.
 OMIT="opentelemetry-exporter-otlp geoip2 maxminddb httptools ujson watchfiles \
-python3-saml"
+python3-saml webauthn"
 
 # The dep ports, pkg_add'd so the venv sees them satisfied.
 # py3-regex (devel/py-regex): asset-tag scheme matching needs regex's timeout

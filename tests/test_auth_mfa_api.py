@@ -140,7 +140,10 @@ class _Service:
             "verify_and_claim_totp": lambda db, enr, code, st: code == "123456",
             "generate_backup_codes": lambda n: [f"code-{i}" for i in range(n)],
             "hash_backup_codes": lambda codes: [f"h({c})" for c in codes],
-            "verify_user_code": lambda db, uid, code: (code == "123456", "totp"),
+            "verify_user_code": lambda db, uid, code, **_kw: (
+                code == "123456",
+                "totp",
+            ),
             "is_enrolled": lambda db, uid: self.enrollment is not None,
             "request_email_otp": lambda db, **kw: True,
         }
@@ -152,6 +155,20 @@ class _Service:
             for name, fn in self.defaults.items()
         ]
         self._patches.append(patch(f"{MOD}.AuditService.log", side_effect=self._audit))
+        # Passkeys are out of this file's scope (tests/test_passkey_*.py):
+        # no passkeys, so every code method is allowed.
+        self._patches.append(
+            patch(
+                f"{MOD}.passkey_policy.code_methods_allowed",
+                return_value={"totp", "backup_code", "email_otp"},
+            )
+        )
+        self._patches.append(
+            patch(
+                f"{MOD}.passkey_policy.has_second_factor",
+                side_effect=lambda db, uid: self.enrollment is not None,
+            )
+        )
         # The lockout bookkeeping is faked too; tests/test_auth_mfa_limits.py
         # covers what the routes do with it.
         self.security = MagicMock()
@@ -383,7 +400,7 @@ class TestMfaVerify:
     async def test_the_method_the_service_reports_is_echoed_back(self):
         out, _ = await self._verify(
             code="backup-1",
-            verify_user_code=lambda db, uid, code: (True, "backup_code"),
+            verify_user_code=lambda db, uid, code, **_kw: (True, "backup_code"),
         )
         assert out["method"] == "backup_code"
 

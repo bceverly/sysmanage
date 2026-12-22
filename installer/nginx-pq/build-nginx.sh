@@ -221,10 +221,8 @@ cd "$WORK/src/nginx-$NGINX_VERSION"
 # by the `user` line in the package's nginx.conf: everything SysManage lets
 # nginx read (the console, the air-gap repository, the post-quantum flag) is
 # already readable by that account.
-# What SysManage's configuration uses (installer/nginx/sysmanage-nginx.conf
-# .template) and no more: SSL, HTTP/2, the proxy and the default HTTP
-# modules.  No basic auth (it would link libcrypt), no mail, no stream.
-# The libraries it compiles in are position-independent, as the PIE binary
+# The modules and paths: configure-args.sh (NGINX_ARGS), shared with the
+# cross build.  The libraries it compiles in are position-independent, as the PIE binary
 # needs ("relocation R_X86_64_32S ... can not be used when making a PIE
 # object" from PCRE2 otherwise, AlmaLinux 8, 2026-12-09).
 # OpenSSL's own directory is inside the prefix, NOT the OS's: there the
@@ -233,25 +231,10 @@ cd "$WORK/src/nginx-$NGINX_VERSION"
 # on Rocky 9 (2026-12-06).  nginx needs no CA store of the OS's: agent
 # certificates are checked against the file its configuration names
 # (ssl_client_certificate), and it proxies to the server over loopback.
-./configure \
-	--prefix="$PREFIX" \
-	--sbin-path="$PREFIX/sbin/nginx" \
-	--conf-path="$PREFIX/conf/nginx.conf" \
-	--error-log-path="$LOGS/error.log" \
-	--http-log-path="$LOGS/access.log" \
-	--pid-path="$STATE/nginx.pid" \
-	--lock-path="$STATE/nginx.lock" \
-	--http-client-body-temp-path="$STATE/client_body" \
-	--http-proxy-temp-path="$STATE/proxy" \
-	--http-fastcgi-temp-path="$STATE/fastcgi" \
-	--http-uwsgi-temp-path="$STATE/uwsgi" \
-	--http-scgi-temp-path="$STATE/scgi" \
-	--with-threads \
-	--with-http_ssl_module \
-	--with-http_v2_module \
-	--with-http_realip_module \
-	--without-http_auth_basic_module \
-	--without-mail_pop3_module --without-mail_imap_module --without-mail_smtp_module \
+# shellcheck source=installer/nginx-pq/configure-args.sh
+. "$HERE/configure-args.sh"
+# shellcheck disable=SC2086  # NGINX_ARGS is a word list without spaces
+./configure $NGINX_ARGS \
 	--with-pcre="$WORK/src/pcre2-$PCRE2_VERSION" --with-pcre-jit --with-pcre-opt=-fPIC \
 	--with-zlib="$WORK/src/zlib-$ZLIB_VERSION" --with-zlib-opt=-fPIC \
 	--with-openssl="$WORK/src/openssl-$OPENSSL_VERSION" \

@@ -54,7 +54,8 @@ doas su - _postgresql -c "createdb -O sysmanage sysmanage"
    example ships only placeholders, and a placeholder never signs in):
 ```sh
 doas install -m 600 /usr/local/share/examples/sysmanage/sysmanage.yaml /etc/sysmanage.yaml
-cd /usr/local/libexec/sysmanage && doas python3 -m backend.config.install_secrets --apply /etc/sysmanage.yaml
+cd /usr/local/libexec/sysmanage && doas env PYTHONPATH=/usr/local/libexec/sysmanage:/usr/local/libexec/sysmanage/pip-packages \
+    python3 -m backend.config.install_secrets --apply /etc/sysmanage.yaml
 doas vi /etc/sysmanage.yaml
 ```
 
@@ -64,10 +65,14 @@ registry:
   url: "postgresql://sysmanage:password@localhost/sysmanage"
 ```
 
-4. Initialize database schema:
+4. Initialize the database schema (the control-plane chains and every tenant
+   database; run it again after every upgrade).  `sysmanage-migrate` runs
+   the package's migration tool with the PYTHONPATH its bundled modules need;
+   a bare `alembic upgrade head` finds neither those modules nor the tenant
+   databases:
 ```sh
-cd /usr/local/libexec/sysmanage
-doas python3 -m alembic upgrade head
+doas sysmanage-migrate --status
+doas sysmanage-migrate
 ```
 
 5. Enable and start the service:
@@ -78,8 +83,9 @@ doas rcctl start sysmanage
 
 ## Accessing the Web Interface
 
-By default, SysManage Server listens on port 8080:
-- http://your-server:8080
+nginx serves the console and the API on port 443 (https://your-server/),
+through the site file /etc/nginx/conf.d/sysmanage-nginx.conf; the server
+itself listens on loopback port 8080 only.
 
 ## Dependencies
 

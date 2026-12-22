@@ -8103,5 +8103,120 @@
     "needed": "Questo Mac ha bisogno della password di un proprietario del volume per installare aggiornamenti e avanzamenti di versione di macOS da SysManage.",
     "manage": "Password del proprietario del volume",
     "setAction": "Imposta la password del proprietario del volume"
+  },
+  "passkeys": {
+    "add": {
+      "body": "Nominalo in base al dispositivo o alla chiave, in modo da poter distinguere le tue passkeys. Poi conferma di essere tu; il tuo browser ti chiederà di sbloccare il dispositivo o toccare la chiave.",
+      "button": "Aggiungi un passkey",
+      "confirm": "Crea chiave di accesso",
+      "nameLabel": "Nome (ad esempio, Work laptop)",
+      "title": "Aggiungi un passkey"
+    },
+    "added": "Passkey aggiunto.",
+    "error": {
+      "alreadyRegistered": "Questa chiave di accesso è già registrata al tuo account.",
+      "cancelled": "Il prompt per la passkey è stato annullato o scaduto.",
+      "generic": "La chiave di accesso non può essere utilizzata. Riprova."
+    },
+    "factors": {
+      "authenticatorApp": "App autenticazione",
+      "backupLeft": "Sì (restano {{count}} codici di backup)",
+      "due": "Chiave di accesso richiesta da {{date}}",
+      "loadError": "Impossibile caricare i fattori di accesso.",
+      "met": "Metrica",
+      "no": "No",
+      "notCovered": "Non richiesto",
+      "passkeys": "[TODO] Passkeys",
+      "passwordless": "senza password",
+      "requirement": "Requisito di passkey",
+      "reset": "Reimposta fattori di accesso",
+      "resetBody": "Rimuovere ogni passkey e l'app di autenticazione di {{user}}, e disconnetterli da tutti i dispositivi? Siaggeranno in con la propria password e configureranno nuovi fattori; qualsiasi richiesta di passkey concede loro un nuovo periodo di grazia.",
+      "resetConfirm": "Reimposta",
+      "resetError": "Impossibile resettare i fattori di accesso.",
+      "resetTitle": "Reimposta fattori di accesso",
+      "sso": "single sign-on",
+      "title": "Fattori di accesso per utente",
+      "user": "Utente",
+      "yes": "Sì",
+      "backupLeft_one": "Sì (resta un {{count}} codice di backup)",
+      "backupLeft_other": "Sì (restano {{count}} codici di backup)"
+    },
+    "intro": "Un passkey ti autentica con l'impronta digitale del dispositivo, il tuo viso o un PIN, oppure tramite una chiave di sicurezza. Funziona solo sull'indirizzo di questo server, quindi una pagina di accesso falsa non può usarlo.",
+    "list": {
+      "created": "Creato",
+      "disabledClone": "Disabilitato: una copia di questa chiave è stata rilevata",
+      "empty": "Nessun passkey ancora.",
+      "lastUsed": "Ultimo utilizzo",
+      "name": "Nome",
+      "neverUsed": "Non utilizzato ancora",
+      "remove": "Rimuovi",
+      "rename": "Rinomina"
+    },
+    "loadError": "Impossibile caricare i tuoi passkeys.",
+    "login": {
+      "backupOnlyPrompt": "Se non puoi utilizzare la tua passkey, inserisci uno dei tuoi codici di backup.",
+      "or": "o",
+      "passkeyOnlyPrompt": "Accedi con il tuo passkey. Il tuo amministratore lo richiede.",
+      "signInButton": "Accedi con un passkey",
+      "useForSecondFactor": "Usa la tua passkey"
+    },
+    "passwordless": {
+      "forbidden": "Il tuo amministratore non consente l'accesso senza password.",
+      "help": "Accedi selezionando la tua chiave di accesso nel campo email, senza digitare la tua password. La chiave di accesso verifica il tuo impronta digitale, il tuo volto o il tuo PIN, quindi conta come entrambi i fattori.",
+      "label": "Accedi con un passkey solo (senza password)",
+      "off": "La firma senza password è disattivata.",
+      "on": "L'accesso senza password è abilitato.",
+      "required": "Il tuo amministratore ha abilitato l'accesso senza password per tutti."
+    },
+    "policy": {
+      "allowed": "Permessi: ogni utente sceglie",
+      "forbidden": "Non permesso",
+      "graceLabel": "Periodo di grazia per registrare un passkey (giorni)",
+      "inherit": "Uguali al server",
+      "intro": "Codici da un'app autenticatore o email possono essere rilasciati da una pagina di accesso falsa. Un passkey funziona solo sull'indirizzo di questo server, quindi richiederlo impedisce quel tipo di phishing. Gli utenti che accedono tramite single sign-on non sono interessati: il loro provider di identità applica la propria MFA.",
+      "loadError": "Impossibile caricare la politica del passkey.",
+      "passwordlessLabel": "accesso senza password",
+      "required": "Attivo per tutti",
+      "save": "Salva politica di passkey",
+      "saveError": "Impossibile salvare la politica del passkey.",
+      "saved": "Politica Passkey salvata.",
+      "scopeAdmins": "Per gli amministratori",
+      "scopeEveryone": "Per tutti",
+      "scopeLabel": "Richiedi MFA antifishing (passkeys)",
+      "scopeOff": "Non richiesto",
+      "tenantLabel": "Accesso senza password per questo tenant",
+      "title": "[TODO] Passkeys"
+    },
+    "problem": {
+      "insecure": "Questa pagina non è un contesto sicuro, quindi il tuo browser non utilizzerà i passkeys qui. Apri la console su HTTPS con un certificato che il tuo browser fida (oppure su localhost).",
+      "ipAddress": "L'indirizzo pubblico della console è un indirizzo IP. I passkeys necessitano di un nome host; un amministratore imposta l'indirizzo (webui.public_url).",
+      "libraryMissing": "Questo server è stato installato senza supporto per le passkeys (la libreria py_webauthn manca).",
+      "noHost": "L'indirizzo pubblico della console non ha un nome di host. Un amministratore lo imposta (webui.public_url).",
+      "notHttps": "L'indirizzo pubblico della console utilizza HTTP in chiaro. I passkeys necessitano di HTTPS con un certificato che i browser considerano attendibile; un amministratore imposta l'indirizzo (webui.public_url).",
+      "unsupported": "Questo browser non supporta le passkeys."
+    },
+    "proof": {
+      "codeLabel": "Codice dall'app autenticatore o un codice di backup",
+      "passwordLabel": "La tua password corrente",
+      "useCode": "Usa un codice dall'app autenticazione invece",
+      "usePassword": "Usa la tua password"
+    },
+    "remove": {
+      "body": "Rimuovere \"{{name}}\"? Non sarà più in grado di accedere a questo account e le altre sessioni verranno disconnesse. Conferma che sei tu.",
+      "confirm": "Rimuovi passkey",
+      "title": "Rimuovi passkey"
+    },
+    "removed": "Passkey rimosso.",
+    "rename": {
+      "confirm": "Salva nome",
+      "label": "Nome",
+      "title": "Rinomina passkey"
+    },
+    "renamed": "Passkey rinominato.",
+    "requirement": {
+      "due": "Il tuo amministratore richiede una chiave di accesso per l'accesso. Registra una prima di {{date}}, altrimenti non sarai in grado di accedere.",
+      "met": "Il tuo amministratore richiede una chiave di accesso per l'accesso. Ne possedi una, quindi sei pronto."
+    },
+    "title": "Passkeys e sicurezza chiavi"
   }
 }

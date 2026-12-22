@@ -436,6 +436,10 @@ class MfaSettings(TestBase):
     backup_code_count = Column(Integer, nullable=False, default=10)
     admin_required = Column(Boolean, nullable=False, default=False)
     grace_period_days = Column(Integer, nullable=False, default=14)
+    phishing_resistant_scope = Column(String(16), nullable=False, default="off")
+    phishing_resistant_grace_days = Column(Integer, nullable=False, default=14)
+    phishing_resistant_since = Column(DateTime, nullable=True)
+    passwordless_policy = Column(String(16), nullable=False, default="allowed")
     updated_at = Column(DateTime, nullable=True)
     updated_by = Column(
         GUID(),

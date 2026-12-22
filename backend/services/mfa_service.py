@@ -61,6 +61,9 @@ _BACKUP_CODE_LENGTH = 8
 # user's device; each code is still accepted once only (last_totp_step).
 _TOTP_VALID_WINDOW = 1
 
+# The code methods of the login's second step.
+ALL_CODE_METHODS = frozenset({"totp", "backup_code", "email_otp"})
+
 
 # ---------------------------------------------------------------------
 # settings (singleton row)
@@ -90,6 +93,9 @@ def get_settings(db: Session) -> MfaSettings:
         backup_code_count=10,
         admin_required=False,
         grace_period_days=14,
+        phishing_resistant_scope="off",
+        phishing_resistant_grace_days=14,
+        passwordless_policy="allowed",
     )
 
 
@@ -297,7 +303,35 @@ def decrypt_secret(ciphertext: str) -> str:
     return mfa_crypto.decrypt_totp_secret(ciphertext)
 
 
-def verify_user_code(db: Session, user_id, code: str) -> Tuple[bool, Optional[str]]:
+def _stamp(enrollment: Optional[UserMfaEnrollment], method: str) -> None:
+    if enrollment is not None:
+        enrollment.last_used_at = datetime.now(timezone.utc).replace(tzinfo=None)
+        enrollment.last_used_method = method
+
+
+def _match_code(
+    db: Session,
+    enrollment: Optional[UserMfaEnrollment],
+    user_id,
+    code: str,
+    allowed,
+) -> Optional[str]:
+    """The method ``code`` is valid for (and spends it), or None."""
+    if enrollment is not None:
+        if "totp" in allowed and verify_and_claim_totp(
+            db, enrollment, code, get_settings(db)
+        ):
+            return "totp"
+        if "backup_code" in allowed and consume_backup_code(enrollment, code):
+            return "backup_code"
+    if "email_otp" in allowed and _consume_email_challenge(db, user_id, code):
+        return "email_otp"
+    return None
+
+
+def verify_user_code(
+    db: Session, user_id, code: str, allowed=None
+) -> Tuple[bool, Optional[str]]:
     """End-to-end verify path used by the login challenge.
 
     Tries in order:
@@ -306,7 +340,12 @@ def verify_user_code(db: Session, user_id, code: str) -> Tuple[bool, Optional[st
       2. Backup code (one of the 10 single-use codes from enrollment)
       3. Email-OTP challenge (Phase 10.3 fallback path for users who
          can't reach their authenticator app and have no backup codes
-         left)
+         left; also the fallback of a user whose only second factor is a
+         passkey)
+
+    ``allowed`` limits the methods tried (all three when None): a user
+    covered by the phishing-resistant requirement may use backup codes
+    only (``passkey_policy.code_methods_allowed``).
 
     Returns ``(ok, method)`` where ``method`` is
     ``"totp"`` / ``"backup_code"`` / ``"email_otp"`` / None.
@@ -316,24 +355,15 @@ def verify_user_code(db: Session, user_id, code: str) -> Tuple[bool, Optional[st
     The email-OTP challenge row's ``consumed_at`` is set in the same
     transaction so a successful code can't be replayed.
     """
+    allowed = ALL_CODE_METHODS if allowed is None else set(allowed)
     enrollment = get_enrollment(db, user_id)
-    if enrollment is None:
+    if enrollment is None and "email_otp" not in allowed:
         return False, None
-    settings = get_settings(db)
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    if verify_and_claim_totp(db, enrollment, code, settings):
-        enrollment.last_used_at = now
-        enrollment.last_used_method = "totp"
-        return True, "totp"
-    if consume_backup_code(enrollment, code):
-        enrollment.last_used_at = now
-        enrollment.last_used_method = "backup_code"
-        return True, "backup_code"
-    if _consume_email_challenge(db, user_id, code):
-        enrollment.last_used_at = now
-        enrollment.last_used_method = "email_otp"
-        return True, "email_otp"
-    return False, None
+    method = _match_code(db, enrollment, user_id, code, allowed)
+    if method is None:
+        return False, None
+    _stamp(enrollment, method)
+    return True, method
 
 
 # ---------------------------------------------------------------------

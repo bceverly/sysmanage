@@ -14,14 +14,19 @@ import { Box, Button, CircularProgress, InputAdornment, Link, TextField, Typogra
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import { useTranslation } from 'react-i18next';
 import { discoverLoginMethods, type LoginMethods } from '../../Services/sso';
+import type { SignInResult } from '../../Services/passkeys';
+import PasskeySignIn from './PasskeySignIn';
 
 interface EmailStepProps {
     email: string;
     onEmailChange: (email: string) => void;
     onMethods: (methods: LoginMethods) => void;
+    // Passwordless: a passkey picked from the email field's autofill or the
+    // "Sign in with a passkey" button signed in (see PasskeySignIn).
+    onPasskeySignedIn?: (result: SignInResult) => void;
 }
 
-export const LoginEmailStep: React.FC<EmailStepProps> = ({ email, onEmailChange, onMethods }) => {
+export const LoginEmailStep: React.FC<EmailStepProps> = ({ email, onEmailChange, onMethods, onPasskeySignedIn }) => {
     const { t } = useTranslation();
     const [checking, setChecking] = useState(false);
 
@@ -46,7 +51,8 @@ export const LoginEmailStep: React.FC<EmailStepProps> = ({ email, onEmailChange,
                 label={t('login.username')}
                 name="userid"
                 value={email}
-                autoComplete="email"
+                // "webauthn" lets the browser offer passkeys in the suggestions.
+                autoComplete="username webauthn"
                 autoFocus
                 onChange={(e) => onEmailChange(e.target.value)}
                 slotProps={{
@@ -69,6 +75,7 @@ export const LoginEmailStep: React.FC<EmailStepProps> = ({ email, onEmailChange,
             >
                 {t('login.next', 'Next')}
             </Button>
+            {onPasskeySignedIn && <PasskeySignIn onSignedIn={onPasskeySignedIn} />}
         </Box>
     );
 };

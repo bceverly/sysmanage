@@ -407,10 +407,16 @@ def openbsd_match(pattern, name):
     if "|" in pattern:
         return any(openbsd_match(p, name) for p in pattern.split("|"))
     stem, version, flavor = openbsd_split(name)
-    match = re.match(r"^(.*?)-([0-9*<>=].*)\Z", pattern)
-    if not match:
+    # Split at the first "-" that starts a version (a digit, "*" or a
+    # comparison): "py3-yaml-*" -> ("py3-yaml", "*").
+    cut = next(
+        (i for i, char in enumerate(pattern[:-1])
+         if char == "-" and pattern[i + 1] in "0123456789*<>="),
+        None,
+    )  # fmt: skip
+    if cut is None:
         return fnmatch.fnmatchcase(name, pattern)
-    pstem, rest = match.group(1), match.group(2)
+    pstem, rest = pattern[:cut], pattern[cut + 1 :]
     if not fnmatch.fnmatchcase(stem, pstem):
         return False
     vspec, _, fspec = rest.partition("-")

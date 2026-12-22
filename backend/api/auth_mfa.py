@@ -80,7 +80,7 @@ from backend.security.mfa_pending_guard import (
     mfa_pending_guard,
 )
 from backend.security.roles import load_user_roles, SecurityRoles
-from backend.services import mfa_service
+from backend.services import mfa_service, passkey_policy
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.services.user_language import first_language
 
@@ -570,7 +570,14 @@ def mfa_verify(
         raise HTTPException(status_code=401, detail=_("Invalid MFA challenge."))
     _refuse_if_account_locked(user, client_ip, user_agent)
 
-    ok, method = mfa_service.verify_user_code(db, user.id, request.code)
+    # A user the phishing-resistant requirement covers, who has a passkey,
+    # may type a backup code only (passkey_policy.code_methods_allowed).
+    allowed = passkey_policy.code_methods_allowed(
+        db, mfa_service.get_settings(db), user
+    )
+    ok, method = mfa_service.verify_user_code(
+        db, user.id, request.code, allowed=allowed
+    )
     if not ok:
         _reject_wrong_code(db, user, client_ip, user_agent)
     if not mfa_pending_guard.mark_used(jti):
@@ -684,6 +691,17 @@ def _send_email_code(
         )
 
 
+def _email_code_allowed(db: Session, user: models.User) -> bool:
+    """A second factor exists (authenticator app or passkey) and the
+    phishing-resistant requirement does not rule emailed codes out."""
+    if not passkey_policy.has_second_factor(db, user.id):
+        return False
+    allowed = passkey_policy.code_methods_allowed(
+        db, mfa_service.get_settings(db), user
+    )
+    return "email_otp" in allowed
+
+
 # nosemgrep: sysmanage-route-without-auth -- MFA step: needs the MFA-pending token
 @router.post("/api/auth/mfa/email/request")
 def mfa_email_request(
@@ -723,13 +741,13 @@ def mfa_email_request(
 
     if user and user.active:
         _refuse_if_account_locked(user, client_ip, user_agent)
-        if mfa_service.is_enrolled(db, user.id):
+        if _email_code_allowed(db, user):
             _send_email_code(db, user, fastapi_request, request.language)
         else:
             _audit(
                 db,
                 user,
-                "MFA email-OTP request ignored (not enrolled)",
+                "MFA email-OTP request ignored (not enrolled or not allowed)",
                 success=True,
                 details={"reason": "not_enrolled"},
             )

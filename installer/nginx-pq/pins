@@ -19,17 +19,25 @@
 #   zlib   Mark Adler, 5ED46A6721D365587791E2AA783FCD8E58BCAFBA
 # All three are moved by hand, by the same rule: the newest release of the
 # stable nginx line, PCRE2 and zlib, its signature checked first.
+#
+# Each *_SHA512 is our own SHA-512 of the same, SHA-256-checked bytes
+# (computed 2026-12-22): the cross build (build-nginx-cross.sh) refuses a
+# download unless it has both digests, as every installer/cross source
+# (installer/bsd-python/digests.sh).  Move it with the SHA-256.
 
 NGINX_VERSION=1.30.8
 NGINX_URL=https://nginx.org/download/nginx-1.30.8.tar.gz
 NGINX_SHA256=f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1
+NGINX_SHA512=d5650b0aeb8a9d2d1f5dc3e830a63c51c9777c4aabd22d447bb69fffb6d8cbe2cbbef5b9e4e6650d8ea91601dc394f117bbc05e9eb5f84863a1e9afbf17d4732
 
 PCRE2_VERSION=10.49
 PCRE2_URL=https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.gz
 PCRE2_SHA256=929f0b20e62879252a15886b06c89f1edef61a363cbd5826fb041080a5e557ae
+PCRE2_SHA512=6cfd9f824837078bea959ea89c1494950987892ec9b8546691b1aa94fde37c60429c4711c55f9a629c8a6a86bb6ebae738b3a0ebf6e42c70ab008ec6c394aca0
 
 ZLIB_VERSION=1.4
 # GitHub's release asset, not zlib.net: zlib.net once answered 200 with
 # other bytes (OpenBSD CI, 2026-12-11).  The same file, the same signature.
 ZLIB_URL=https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
 ZLIB_SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+ZLIB_SHA512=13f02285da85956ff722d814695b96807aff7a511ebf4b6d98cf708c353920666093cc18b6653cd7992c8e75c103f7b4baf2de3a105c2db9dcd62bab2c940859

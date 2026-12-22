@@ -79,5 +79,6 @@ grep -q 'share/sysmanage/frontend/index.html' /tmp/pc.txt || { echo "ERROR: no f
 grep -q 'libexec/sysmanage/pip-packages/fastapi' /tmp/pc.txt || { echo "ERROR: no pip bundle"; exit 1; }
 grep -q 'libexec/sysmanage/pip-packages/psycopg_c/pq' /tmp/pc.txt || { echo "ERROR: no compiled psycopg-c (the slow pure-Python driver would be used)"; exit 1; }
 grep -q 'libexec/sysmanage/backend/main.py' /tmp/pc.txt || { echo "ERROR: no backend"; exit 1; }
+grep -q '^bin/sysmanage-migrate$' /tmp/pc.txt || { echo "ERROR: no sysmanage-migrate (operators would be back to a hand-set PYTHONPATH)"; exit 1; }
 cp "$PKG_FILE" "$OUT/sysmanage-${VERSION}-openbsd${NODOT}${SUFFIX}.tgz"
 ls -la "$OUT"/*.tgz

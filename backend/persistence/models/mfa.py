@@ -202,6 +202,17 @@ class MfaSettings(Base):
     # a session token until they enroll.
     admin_required = Column(Boolean, nullable=False, default=False)
     grace_period_days = Column(Integer, nullable=False, default=14)
+    # Phishing-resistant MFA (passkeys): "off", "admins" or "everyone".
+    # Users in scope must sign in with a passkey once their grace period
+    # (counted from ``phishing_resistant_since`` or their account's
+    # creation, whichever is later) has passed.
+    phishing_resistant_scope = Column(String(16), nullable=False, default="off")
+    phishing_resistant_grace_days = Column(Integer, nullable=False, default=14)
+    phishing_resistant_since = Column(DateTime, nullable=True)
+    # Passwordless sign-in with a passkey: "allowed" (each user opts in),
+    # "required" (on for everyone) or "forbidden".  A tenant's own setting
+    # (registry_tenant.settings["passwordless_policy"]) overrides it.
+    passwordless_policy = Column(String(16), nullable=False, default="allowed")
     updated_at = Column(
         DateTime,
         default=lambda: datetime.now(timezone.utc),
@@ -220,5 +231,17 @@ class MfaSettings(Base):
             "backup_code_count": self.backup_code_count,
             "admin_required": self.admin_required,
             "grace_period_days": self.grace_period_days,
+            "phishing_resistant_scope": self.phishing_resistant_scope or "off",
+            "phishing_resistant_grace_days": (
+                14
+                if self.phishing_resistant_grace_days is None
+                else self.phishing_resistant_grace_days
+            ),
+            "phishing_resistant_since": (
+                self.phishing_resistant_since.isoformat()
+                if self.phishing_resistant_since
+                else None
+            ),
+            "passwordless_policy": self.passwordless_policy or "allowed",
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }

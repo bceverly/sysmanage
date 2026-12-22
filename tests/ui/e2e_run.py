@@ -64,6 +64,13 @@ def main(argv=None):
     from tests.ui.ui_stack import UIStack  # pylint: disable=import-outside-toplevel
 
     stack = UIStack(instance=INSTANCE, webui="preview", seed=args.seed)
+    # Passkeys need a host name, not an IP, as the relying party: the
+    # passkey spec opens the console as http://localhost:<port> (a secure
+    # context; its browser maps localhost to 127.0.0.1), so the server's
+    # public address says the same.  Every other spec keeps 127.0.0.1.
+    os.environ.setdefault(
+        "LOAD_WEBUI_PUBLIC_URL", stack.base_url.replace("127.0.0.1", "localhost", 1)
+    )
     try:
         print(
             f"[e2e] starting the isolated stack (instance {INSTANCE}) ...", flush=True

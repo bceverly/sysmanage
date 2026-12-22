@@ -107,11 +107,16 @@ def _isolated():
     mfa_pending_guard.reset()
     with patch(
         f"{MOD}.mfa_service.verify_user_code",
-        side_effect=lambda db, uid, code: (
+        side_effect=lambda db, uid, code, **_kw: (
             code == GOOD,
             "totp" if code == GOOD else None,
         ),
-    ), patch(f"{MOD}.AuditService.log"), patch(
+    ), patch(
+        f"{MOD}.passkey_policy.code_methods_allowed",
+        return_value={"totp", "backup_code", "email_otp"},
+    ), patch(
+        f"{MOD}.AuditService.log"
+    ), patch(
         f"{MOD}.sign_session", return_value=("jwt", "refresh")
     ), patch(
         "backend.api.auth._default_tenant_id_for_user", return_value=None
@@ -330,8 +335,8 @@ def sends():
         return True
 
     with patch(f"{MOD}.mfa_service.is_enrolled", return_value=True), patch(
-        f"{MOD}.mfa_service.request_email_otp", side_effect=_send
-    ):
+        f"{MOD}.passkey_policy.has_second_factor", return_value=True
+    ), patch(f"{MOD}.mfa_service.request_email_otp", side_effect=_send):
         yield mailed
 
 

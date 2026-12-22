@@ -8103,5 +8103,120 @@
     "needed": "This Mac needs a volume owner's password to install macOS updates and upgrades from SysManage.",
     "manage": "Volume owner password",
     "setAction": "Set volume owner password"
+  },
+  "passkeys": {
+    "add": {
+      "body": "Name it after the device or key, so you can tell your passkeys apart. Then confirm it is you; your browser will ask you to unlock the device or touch the key.",
+      "button": "Add a passkey",
+      "confirm": "Create passkey",
+      "nameLabel": "Name (for example, Work laptop)",
+      "title": "Add a passkey"
+    },
+    "added": "Passkey added.",
+    "error": {
+      "alreadyRegistered": "This passkey is already registered to your account.",
+      "cancelled": "The passkey prompt was cancelled or timed out.",
+      "generic": "The passkey could not be used. Try again."
+    },
+    "factors": {
+      "authenticatorApp": "Authenticator app",
+      "backupLeft": "Yes ({{count}} backup codes left)",
+      "due": "Passkey needed by {{date}}",
+      "loadError": "Could not load the sign-in factors.",
+      "met": "Met",
+      "no": "No",
+      "notCovered": "Not required",
+      "passkeys": "Passkeys",
+      "passwordless": "Passwordless",
+      "requirement": "Passkey requirement",
+      "reset": "Reset sign-in factors",
+      "resetBody": "Remove every passkey and the authenticator app of {{user}}, and sign them out everywhere? They will sign in with their password and set up new factors; any passkey requirement gives them a new grace period.",
+      "resetConfirm": "Reset",
+      "resetError": "Could not reset the sign-in factors.",
+      "resetTitle": "Reset sign-in factors",
+      "sso": "Single sign-on",
+      "title": "Sign-in factors by user",
+      "user": "User",
+      "yes": "Yes",
+      "backupLeft_one": "Yes ({{count}} backup code left)",
+      "backupLeft_other": "Yes ({{count}} backup codes left)"
+    },
+    "intro": "A passkey signs you in with your device's fingerprint, face or PIN, or with a security key. It only works on this server's own address, so a fake sign-in page cannot use it.",
+    "list": {
+      "created": "Created",
+      "disabledClone": "Disabled: a copy of this key was detected",
+      "empty": "No passkeys yet.",
+      "lastUsed": "Last used",
+      "name": "Name",
+      "neverUsed": "Not used yet",
+      "remove": "Remove",
+      "rename": "Rename"
+    },
+    "loadError": "Could not load your passkeys.",
+    "login": {
+      "backupOnlyPrompt": "If you cannot use your passkey, enter one of your backup codes.",
+      "or": "or",
+      "passkeyOnlyPrompt": "Sign in with your passkey. Your administrator requires it.",
+      "signInButton": "Sign in with a passkey",
+      "useForSecondFactor": "Use your passkey"
+    },
+    "passwordless": {
+      "forbidden": "Your administrator does not allow passwordless sign-in.",
+      "help": "Sign in by choosing your passkey in the email field, without typing your password. The passkey checks your fingerprint, face or PIN, so it counts as both factors.",
+      "label": "Sign in with a passkey only (passwordless)",
+      "off": "Passwordless sign-in is off.",
+      "on": "Passwordless sign-in is on.",
+      "required": "Your administrator has turned on passwordless sign-in for everyone."
+    },
+    "policy": {
+      "allowed": "Allowed: each user chooses",
+      "forbidden": "Not allowed",
+      "graceLabel": "Grace period to register a passkey (days)",
+      "inherit": "Same as the server",
+      "intro": "Codes from an authenticator app or email can be relayed by a fake sign-in page. A passkey only works on this server's own address, so requiring one stops that kind of phishing. Users who sign in through single sign-on are not affected: their identity provider's own MFA applies.",
+      "loadError": "Could not load the passkey policy.",
+      "passwordlessLabel": "Passwordless sign-in",
+      "required": "On for everyone",
+      "save": "Save passkey policy",
+      "saveError": "Could not save the passkey policy.",
+      "saved": "Passkey policy saved.",
+      "scopeAdmins": "For administrators",
+      "scopeEveryone": "For everyone",
+      "scopeLabel": "Require phishing-resistant MFA (passkeys)",
+      "scopeOff": "Not required",
+      "tenantLabel": "Passwordless sign-in for this tenant",
+      "title": "Passkeys"
+    },
+    "problem": {
+      "insecure": "This page is not a secure context, so your browser will not use passkeys here. Open the console over HTTPS with a certificate your browser trusts (or on localhost).",
+      "ipAddress": "The console's public address is an IP address. Passkeys need a host name; an administrator sets the address (webui.public_url).",
+      "libraryMissing": "This server was installed without passkey support (the py_webauthn library is missing).",
+      "noHost": "The console's public address has no host name. An administrator sets it (webui.public_url).",
+      "notHttps": "The console's public address uses plain HTTP. Passkeys need HTTPS with a certificate browsers trust; an administrator sets the address (webui.public_url).",
+      "unsupported": "This browser does not support passkeys."
+    },
+    "proof": {
+      "codeLabel": "Code from your authenticator app, or a backup code",
+      "passwordLabel": "Your current password",
+      "useCode": "Use a code from your authenticator app instead",
+      "usePassword": "Use your password instead"
+    },
+    "remove": {
+      "body": "Remove \"{{name}}\"? It will no longer sign in to this account, and your other sessions will be signed out. Confirm it is you first.",
+      "confirm": "Remove passkey",
+      "title": "Remove passkey"
+    },
+    "removed": "Passkey removed.",
+    "rename": {
+      "confirm": "Save name",
+      "label": "Name",
+      "title": "Rename passkey"
+    },
+    "renamed": "Passkey renamed.",
+    "requirement": {
+      "due": "Your administrator requires a passkey for signing in. Register one before {{date}}, or you will not be able to sign in.",
+      "met": "Your administrator requires a passkey for signing in. You have one, so you are set."
+    },
+    "title": "Passkeys and security keys"
   }
 }

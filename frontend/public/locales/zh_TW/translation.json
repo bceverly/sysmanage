@@ -8103,5 +8103,120 @@
     "needed": "這台 Mac 需要卷宗擁有者的密碼才能從 SysManage 安裝 macOS 更新和升級。",
     "manage": "卷宗擁有者密碼",
     "setAction": "設定卷宗擁有者密碼"
+  },
+  "passkeys": {
+    "add": {
+      "body": "[TODO] Name it after the device or key, so you can tell your passkeys apart. Then confirm it is you; your browser will ask you to unlock the device or touch the key.",
+      "button": "[TODO] Add a passkey",
+      "confirm": "[TODO] Create passkey",
+      "nameLabel": "[TODO] Name (for example, Work laptop)",
+      "title": "[TODO] Add a passkey"
+    },
+    "added": "[TODO] Passkey added.",
+    "error": {
+      "alreadyRegistered": "[TODO] This passkey is already registered to your account.",
+      "cancelled": "[TODO] The passkey prompt was cancelled or timed out.",
+      "generic": "[TODO] The passkey could not be used. Try again."
+    },
+    "factors": {
+      "authenticatorApp": "[TODO] Authenticator app",
+      "backupLeft": "[TODO] Yes ({{count}} backup codes left)",
+      "due": "[TODO] Passkey needed by {{date}}",
+      "loadError": "[TODO] Could not load the sign-in factors.",
+      "met": "[TODO] Met",
+      "no": "[TODO] No",
+      "notCovered": "[TODO] Not required",
+      "passkeys": "[TODO] Passkeys",
+      "passwordless": "[TODO] Passwordless",
+      "requirement": "[TODO] Passkey requirement",
+      "reset": "[TODO] Reset sign-in factors",
+      "resetBody": "[TODO] Remove every passkey and the authenticator app of {{user}}, and sign them out everywhere? They will sign in with their password and set up new factors; any passkey requirement gives them a new grace period.",
+      "resetConfirm": "[TODO] Reset",
+      "resetError": "[TODO] Could not reset the sign-in factors.",
+      "resetTitle": "[TODO] Reset sign-in factors",
+      "sso": "[TODO] Single sign-on",
+      "title": "[TODO] Sign-in factors by user",
+      "user": "[TODO] User",
+      "yes": "[TODO] Yes",
+      "backupLeft_one": "[TODO] Yes ({{count}} backup code left)",
+      "backupLeft_other": "[TODO] Yes ({{count}} backup codes left)"
+    },
+    "intro": "[TODO] A passkey signs you in with your device's fingerprint, face or PIN, or with a security key. It only works on this server's own address, so a fake sign-in page cannot use it.",
+    "list": {
+      "created": "[TODO] Created",
+      "disabledClone": "[TODO] Disabled: a copy of this key was detected",
+      "empty": "[TODO] No passkeys yet.",
+      "lastUsed": "[TODO] Last used",
+      "name": "[TODO] Name",
+      "neverUsed": "[TODO] Not used yet",
+      "remove": "[TODO] Remove",
+      "rename": "[TODO] Rename"
+    },
+    "loadError": "[TODO] Could not load your passkeys.",
+    "login": {
+      "backupOnlyPrompt": "[TODO] If you cannot use your passkey, enter one of your backup codes.",
+      "or": "[TODO] or",
+      "passkeyOnlyPrompt": "[TODO] Sign in with your passkey. Your administrator requires it.",
+      "signInButton": "[TODO] Sign in with a passkey",
+      "useForSecondFactor": "[TODO] Use your passkey"
+    },
+    "passwordless": {
+      "forbidden": "[TODO] Your administrator does not allow passwordless sign-in.",
+      "help": "[TODO] Sign in by choosing your passkey in the email field, without typing your password. The passkey checks your fingerprint, face or PIN, so it counts as both factors.",
+      "label": "[TODO] Sign in with a passkey only (passwordless)",
+      "off": "[TODO] Passwordless sign-in is off.",
+      "on": "[TODO] Passwordless sign-in is on.",
+      "required": "[TODO] Your administrator has turned on passwordless sign-in for everyone."
+    },
+    "policy": {
+      "allowed": "[TODO] Allowed: each user chooses",
+      "forbidden": "[TODO] Not allowed",
+      "graceLabel": "[TODO] Grace period to register a passkey (days)",
+      "inherit": "[TODO] Same as the server",
+      "intro": "[TODO] Codes from an authenticator app or email can be relayed by a fake sign-in page. A passkey only works on this server's own address, so requiring one stops that kind of phishing. Users who sign in through single sign-on are not affected: their identity provider's own MFA applies.",
+      "loadError": "[TODO] Could not load the passkey policy.",
+      "passwordlessLabel": "[TODO] Passwordless sign-in",
+      "required": "[TODO] On for everyone",
+      "save": "[TODO] Save passkey policy",
+      "saveError": "[TODO] Could not save the passkey policy.",
+      "saved": "[TODO] Passkey policy saved.",
+      "scopeAdmins": "[TODO] For administrators",
+      "scopeEveryone": "[TODO] For everyone",
+      "scopeLabel": "[TODO] Require phishing-resistant MFA (passkeys)",
+      "scopeOff": "[TODO] Not required",
+      "tenantLabel": "[TODO] Passwordless sign-in for this tenant",
+      "title": "[TODO] Passkeys"
+    },
+    "problem": {
+      "insecure": "[TODO] This page is not a secure context, so your browser will not use passkeys here. Open the console over HTTPS with a certificate your browser trusts (or on localhost).",
+      "ipAddress": "[TODO] The console's public address is an IP address. Passkeys need a host name; an administrator sets the address (webui.public_url).",
+      "libraryMissing": "[TODO] This server was installed without passkey support (the py_webauthn library is missing).",
+      "noHost": "[TODO] The console's public address has no host name. An administrator sets it (webui.public_url).",
+      "notHttps": "[TODO] The console's public address uses plain HTTP. Passkeys need HTTPS with a certificate browsers trust; an administrator sets the address (webui.public_url).",
+      "unsupported": "[TODO] This browser does not support passkeys."
+    },
+    "proof": {
+      "codeLabel": "[TODO] Code from your authenticator app, or a backup code",
+      "passwordLabel": "[TODO] Your current password",
+      "useCode": "[TODO] Use a code from your authenticator app instead",
+      "usePassword": "[TODO] Use your password instead"
+    },
+    "remove": {
+      "body": "[TODO] Remove \"{{name}}\"? It will no longer sign in to this account, and your other sessions will be signed out. Confirm it is you first.",
+      "confirm": "[TODO] Remove passkey",
+      "title": "[TODO] Remove passkey"
+    },
+    "removed": "[TODO] Passkey removed.",
+    "rename": {
+      "confirm": "[TODO] Save name",
+      "label": "[TODO] Name",
+      "title": "[TODO] Rename passkey"
+    },
+    "renamed": "[TODO] Passkey renamed.",
+    "requirement": {
+      "due": "[TODO] Your administrator requires a passkey for signing in. Register one before {{date}}, or you will not be able to sign in.",
+      "met": "[TODO] Your administrator requires a passkey for signing in. You have one, so you are set."
+    },
+    "title": "[TODO] Passkeys and security keys"
   }
 }

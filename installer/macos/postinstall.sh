@@ -57,7 +57,7 @@ $RUN "$SERVER_PY" -m venv .venv.new
 # Linux packages do (Scorecard Pinned-Dependencies, 2026-12-22).  Offline:
 # PIP_NO_INDEX=1 PIP_FIND_LINKS=<folder of wheels>.
 PINNED=$(mktemp -d /var/tmp/sysmanage-wheels.XXXXXX)
-# Intel Macs: argon2-cffi-bindings, bcrypt and cryptography publish no
+# Intel Macs: argon2-cffi-bindings, bcrypt, cbor2 and cryptography publish no
 # x86_64 macOS wheel at the locked versions, so pip builds them from their
 # (hash-checked) source, and their build tools come from the index.  Every
 # installed package is still held to the lock's hashes.

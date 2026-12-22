@@ -8103,5 +8103,120 @@
     "needed": "Ce Mac a besoin du mot de passe d'un propriétaire du volume pour installer les mises à jour et les mises à niveau de macOS depuis SysManage.",
     "manage": "Mot de passe du propriétaire du volume",
     "setAction": "Définir le mot de passe du propriétaire du volume"
+  },
+  "passkeys": {
+    "add": {
+      "body": "Nommez-le d'après l'appareil ou la clé afin de pouvoir les distinguer. Ensuite, confirmez que c'est bien vous ; votre navigateur vous demandera de déverrouiller l'appareil ou de toucher la clé.",
+      "button": "Ajouter un passkey",
+      "confirm": "Créer un passkey",
+      "nameLabel": "Nom (par exemple, ordinateur portable professionnel)",
+      "title": "Ajouter un passkey"
+    },
+    "added": "Passkey ajouté.",
+    "error": {
+      "alreadyRegistered": "Ce passkey est déjà enregistré à votre compte.",
+      "cancelled": "La demande de passkey a été annulée ou est expirée.",
+      "generic": "Le passkey ne peut pas être utilisé. Réessayez."
+    },
+    "factors": {
+      "authenticatorApp": "Application d'authentification",
+      "backupLeft": "Oui ({{count}} codes de secours restants)",
+      "due": "Clé d'accès requise par {{date}}",
+      "loadError": "Impossible de charger les facteurs d'identification.",
+      "met": "Mesure",
+      "no": "Non",
+      "notCovered": "Non requis",
+      "passkeys": "Clés d'accès",
+      "passwordless": "sans mot de passe",
+      "requirement": "Requête de passkey",
+      "reset": "Réinitialiser les facteurs d'authentification",
+      "resetBody": "Supprimer tous les passkeys et l'application d'authentification de {{user}}, et les déconnecter partout ? Ils devront se reconnecter avec leur mot de passe et configurer de nouveaux facteurs ; toute exigence de passkey leur donne un nouveau délai de grâce.",
+      "resetConfirm": "Réinitialiser",
+      "resetError": "Impossible de réinitialiser les facteurs d’authentification.",
+      "resetTitle": "Réinitialiser les facteurs d'authentification",
+      "sso": "Authentification unique",
+      "title": "Facteurs d'authentification par utilisateur",
+      "user": "Utilisateur",
+      "yes": "Oui",
+      "backupLeft_one": "Oui ({{count}} code de secours restant)",
+      "backupLeft_other": "Oui ({{count}} codes de secours restants)"
+    },
+    "intro": "Un passkey vous connecte avec l'empreinte digitale, le visage ou le code PIN de votre appareil, ou avec une clé de sécurité. Il ne fonctionne que sur l'adresse propre de ce serveur, donc une page de connexion fausse ne peut pas l'utiliser.",
+    "list": {
+      "created": "Créé",
+      "disabledClone": "Désactivé : une copie de cette clé a été détectée",
+      "empty": "Aucun passkey pour le moment.",
+      "lastUsed": "Dernière utilisation",
+      "name": "Nom",
+      "neverUsed": "Pas encore utilisé",
+      "remove": "Supprimer",
+      "rename": "Renommer"
+    },
+    "loadError": "Impossible de charger vos passkeys.",
+    "login": {
+      "backupOnlyPrompt": "Si vous ne pouvez pas utiliser votre passkey, entrez l'un de vos codes d'appoint.",
+      "or": "ou",
+      "passkeyOnlyPrompt": "Connectez-vous avec votre passkey. Votre administrateur l'exige.",
+      "signInButton": "Se connecter avec un passkey",
+      "useForSecondFactor": "Utiliser votre passkey"
+    },
+    "passwordless": {
+      "forbidden": "Votre administrateur n'autorise pas l'authentification sans mot de passe.",
+      "help": "Connectez-vous en choisissant votre passkey dans le champ du courriel, sans taper votre mot de passe. Le passkey vérifie votre empreinte digitale, votre visage ou votre code PIN, donc cela compte comme les deux facteurs.",
+      "label": "Se connecter uniquement avec un passkey (sans mot de passe)",
+      "off": "L'authentification sans mot de passe est désactivée.",
+      "on": "L'authentification sans mot de passe est activée.",
+      "required": "Votre administrateur a activé l'authentification sans mot de passe pour tout le monde."
+    },
+    "policy": {
+      "allowed": "Autorisé : chaque utilisateur choisit",
+      "forbidden": "Interdiction",
+      "graceLabel": "Période de grâce pour enregistrer un passkey (jours)",
+      "inherit": "Identique au serveur",
+      "intro": "Les codes provenant d'une application d'authentification ou d'un e-mail peuvent être relayés par une page de connexion frauduleuse. Un passkey ne fonctionne que sur l'adresse propre de ce serveur, donc exiger un passkey arrête ce type de phishing. Les utilisateurs qui se connectent via le sign-in unique ne sont pas affectés : leur fournisseur d'identité applique son propre MFA.",
+      "loadError": "Impossible de charger la politique de passkey.",
+      "passwordlessLabel": "Connexion sans mot de passe",
+      "required": "Activé pour tous",
+      "save": "Enregistrer la politique de passkey",
+      "saveError": "Impossible d'enregistrer la politique de passkey.",
+      "saved": "Politique Passkey sauvegardée.",
+      "scopeAdmins": "Pour les administrateurs",
+      "scopeEveryone": "Pour tout le monde",
+      "scopeLabel": "Exiger une authentification à deux facteurs résistante au phishing (passkeys)",
+      "scopeOff": "Non requis",
+      "tenantLabel": "Connexion sans mot de passe pour ce tenant",
+      "title": "Clés d'accès"
+    },
+    "problem": {
+      "insecure": "Cette page n'est pas dans un contexte sécurisé, donc votre navigateur ne pourra pas utiliser les passkeys ici. Ouvrez le tableau de bord sur HTTPS avec un certificat que votre navigateur reconnaît (ou sur localhost).",
+      "ipAddress": "L'adresse publique du tableau de bord est une adresse IP. Les passkeys nécessitent un nom d'hôte ; un administrateur la configure (webui.public_url).",
+      "libraryMissing": "Ce serveur a été installé sans support pour les passkeys (la bibliothèque py_webauthn est manquante).",
+      "noHost": "L'adresse publique du tableau de bord n'a pas de nom d'hôte. Un administrateur la configure (webui.public_url).",
+      "notHttps": "L'adresse publique du tableau de bord utilise HTTP non sécurisé. Les passkeys nécessitent HTTPS avec un certificat que les navigateurs reconnaissent ; un administrateur la configure (webui.public_url).",
+      "unsupported": "Ce navigateur ne prend pas en charge les passkeys."
+    },
+    "proof": {
+      "codeLabel": "Code de votre application d'authentification ou un code de sauvegarde",
+      "passwordLabel": "Votre mot de passe actuel",
+      "useCode": "Utiliser un code de l'application d'authentification au lieu du passkey",
+      "usePassword": "Utiliser votre mot de passe à la place"
+    },
+    "remove": {
+      "body": "Supprimer «{{name}}» ? Vous ne pourrez plus vous connecter à ce compte et toutes vos autres sessions seront déconnectées. Confirmez que c'est bien vous.",
+      "confirm": "Supprimer le passkey",
+      "title": "Supprimer le passkey"
+    },
+    "removed": "Passkey supprimé.",
+    "rename": {
+      "confirm": "Enregistrer le nom",
+      "label": "Nom",
+      "title": "Renommer le passkey"
+    },
+    "renamed": "Passkey renommé.",
+    "requirement": {
+      "due": "Votre administrateur exige un passkey pour se connecter. Enregistrez-en un avant {{date}}, ou vous ne pourrez plus vous connecter.",
+      "met": "Votre administrateur exige un passkey pour se connecter. Vous en avez déjà un, donc vous êtes prêt."
+    },
+    "title": "Passkeys et clés de sécurité"
   }
 }

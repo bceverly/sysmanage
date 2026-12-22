@@ -149,6 +149,9 @@ def test_db():
         HostVolumeOwner,
         UbuntuProInfo,
         UpgradeProfileHost,
+        UserPasskey,
+        UserPasskeyPreference,
+        WebAuthnChallenge,
     )
     from tests.api._orm_mirror_base import SHARED_STATE_ROLES, TestBase
 

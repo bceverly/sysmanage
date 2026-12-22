@@ -15,6 +15,7 @@
 @comment sysmanage-canary (Phase 22.9): rc.d service, launcher, library, example
 @rcscript ${RCDIR}/sysmanage_canary
 bin/sysmanage-canary
+bin/sysmanage-migrate
 @comment "Restart SysManage now": files/sysmanage.rc adds root's cron entry.
 @unexec-delete crontab -l -u root 2>/dev/null | grep -v sysmanage-restart-helper | crontab -u root - || true
 sbin/sysmanage-restart-helper

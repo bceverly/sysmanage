@@ -202,7 +202,11 @@ def _config(port, db, bind_host="127.0.0.1"):
             # site that size would configure.
             "agent_connection_limits": {"per_address": 1000000},
         },
-        "webui": {"host": "127.0.0.1", "port": 3999},
+        "webui": {"host": "127.0.0.1", "port": 3999,
+                  # LOAD_WEBUI_PUBLIC_URL: the console's address as browsers
+                  # see it (the passkey relying party; tests/ui/e2e_run.py).
+                  **({"public_url": os.environ["LOAD_WEBUI_PUBLIC_URL"]}
+                     if os.environ.get("LOAD_WEBUI_PUBLIC_URL") else {})},
         # WARNING keeps a 10k-agent run from writing gigabytes of INFO lines;
         # the measurements come from the database and the agents, not the log.
         "logging": {"level": "WARNING"},

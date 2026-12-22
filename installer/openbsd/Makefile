@@ -189,6 +189,10 @@ do-install:
 	# multi-tenant server's tenants stayed behind on OpenBSD (2026-12-17).
 	${INSTALL_SCRIPT} ${WRKSRC}/scripts/sysmanage_migrate.py \
 		${PREFIX}/libexec/sysmanage/scripts/sysmanage_migrate.py
+	# ... run as `doas sysmanage-migrate`, as on every other platform: the
+	# command sets the PYTHONPATH the bundle needs (2026-12-22).
+	${INSTALL_SCRIPT} ${WRKSRC}/scripts/sysmanage-migrate \
+		${PREFIX}/bin/sysmanage-migrate
 
 	# sysmanage-canary (Phase 22.9): an outside watcher for the server -- its
 	# own library, launcher, rc.d service and example configuration.  Enable

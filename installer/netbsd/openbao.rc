@@ -13,7 +13,13 @@
 name="openbao"
 rcvar=$name
 pidfile="/var/run/openbao.pid"
+# The package downloads bao to /usr/pkg/bin; the installation media put it in
+# /usr/local/bin.  Chosen here, not in openbao_start, so that status and stop
+# look for the same binary: with the choice made only at start, status
+# matched /usr/pkg/bin/bao against a running /usr/local/bin/bao and said
+# "not running" (lab, NetBSD 10.1 from the media, 2026-12-22).
 command="/usr/pkg/bin/bao"
+[ -x "$command" ] || [ ! -x /usr/local/bin/bao ] || command="/usr/local/bin/bao"
 # In a directory of OpenBAO's own: the server runs as openbao, and its log was
 # /var/log/openbao.log, which only root may create -- so OpenBAO never started
 # ("cannot create /var/log/openbao.log: permission denied"; lab, NetBSD 10.1,
@@ -24,13 +30,15 @@ stop_cmd="openbao_stop"
 
 openbao_start()
 {
-	[ -x "$command" ] || command="/usr/local/bin/bao"
 	install -d -o openbao -g openbao /var/lib/openbao /var/lib/openbao/data \
 		/var/log/openbao
 	echo "Starting openbao."
 	su -m openbao -c "$command server -config=/usr/pkg/etc/openbao/openbao.hcl </dev/null >> $logfile 2>&1 &"
 	sleep 1
-	pgrep -f 'bao server' > "$pidfile" 2>/dev/null || true
+	# bao itself, not the su still waiting for it ("su ... -c <command>
+	# server ..." matches 'bao server' as well): one pid, starting at the
+	# command.
+	pgrep -f "^$command server" 2>/dev/null | head -n 1 > "$pidfile" || true
 	# Idempotent init/unseal (the helper waits for the listener), run by the
 	# package's own Python (it depends on no OS Python).
 	/usr/pkg/lib/sysmanage/python/bin/python3.12 \
@@ -47,7 +55,7 @@ openbao_stop()
 		kill "$(cat "$pidfile")" 2>/dev/null || true
 		rm -f "$pidfile"
 	else
-		pkill -f 'bao server' 2>/dev/null || true
+		pkill -f "^$command server" 2>/dev/null || true
 	fi
 }
 

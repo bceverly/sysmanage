@@ -173,11 +173,13 @@ def staged_packages(platform_dir):
 
 def _key_of(osname, path):
     """(key, roots, release) of one staged package."""
-    if osname == "freebsd":
-        return (*freebsd_key(path), None)
     if osname == "netbsd":
         return netbsd_key(path)
-    return (*openbsd_key(path), None)
+    if osname == "freebsd":
+        key, roots = freebsd_key(path)
+    else:
+        key, roots = openbsd_key(path)
+    return key, roots, None
 
 
 def discover(osname, platform_dir):

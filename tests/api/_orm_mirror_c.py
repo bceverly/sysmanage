@@ -4,7 +4,7 @@
 
 """
 API-test ORM schema mirror, part C: automatic updates (ROADMAP 26.1-26.4) and
-recovery at scale (27.2), and the automation engine's records (28.5).
+recovery at scale (27.2), the automation engine's records (28.5) and passkeys (28.33).
 
 SQLite-compatible, hand-written mirrors of the production models.  See
 ``tests/api/conftest.py`` for the full rationale and the maintenance warning.
@@ -335,3 +335,46 @@ class AutomationSecretDelete(TestBase):
     attempts = Column(Integer, nullable=False, default=0)
     next_attempt_at = Column(DateTime, nullable=False)
     warned = Column(Boolean, nullable=False, default=False)
+
+
+# Passkeys (WebAuthn / FIDO2): the login flow asks whether the user has one
+# on every correct password, so the table must exist here.
+class UserPasskey(TestBase):
+    __tablename__ = "user_passkey"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    user_id = Column(GUID(), nullable=False)
+    name = Column(String(100), nullable=False)
+    credential_id = Column(String(1400), nullable=False, unique=True)
+    public_key = Column(Text, nullable=False)
+    sign_count = Column(BigInteger, nullable=False, default=0)
+    transports = Column(JSON, nullable=False, default=list)
+    aaguid = Column(String(36), nullable=True)
+    attestation_format = Column(String(32), nullable=True)
+    attestation_object = Column(Text, nullable=True)
+    backup_eligible = Column(Boolean, nullable=False, default=False)
+    backed_up = Column(Boolean, nullable=False, default=False)
+    discoverable = Column(Boolean, nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    last_used_at = Column(DateTime, nullable=True)
+    disabled_at = Column(DateTime, nullable=True)
+    disabled_reason = Column(String(40), nullable=True)
+
+
+class WebAuthnChallenge(TestBase):
+    __tablename__ = "webauthn_challenge"
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    user_id = Column(GUID(), nullable=True)
+    purpose = Column(String(20), nullable=False)
+    challenge = Column(String(128), nullable=False)
+    pending_jti = Column(String(64), nullable=True)
+    created_at = Column(DateTime, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    consumed_at = Column(DateTime, nullable=True)
+
+
+class UserPasskeyPreference(TestBase):
+    __tablename__ = "user_passkey_preference"
+    user_id = Column(GUID(), primary_key=True)
+    passwordless_enabled = Column(Boolean, nullable=False, default=False)
+    grace_from = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, nullable=False)

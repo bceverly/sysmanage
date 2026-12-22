@@ -4,7 +4,7 @@
 # See the LICENSE file in the project root for the full terms.
 #
 # sysmanage-migrate: apply the database schema (control-plane chains and every
-# tenant database) with the server's OWN virtualenv, as the service user,
+# tenant database) with the server's OWN Python, as the service user,
 # against /etc/sysmanage.yaml.  Arguments pass through to
 # scripts/sysmanage_migrate.py (--status, --dry-run, ...).
 #
@@ -12,14 +12,28 @@
 # "No module named 'alembic'" -- the packages install alembic into the venv,
 # not the system -- so packages put this command on PATH instead.
 SERVICE_USER="${SYSMANAGE_USER:-sysmanage}"
+python=""
 for root in "$SYSMANAGE_HOME" /opt/sysmanage /usr/local/lib/sysmanage \
-	/usr/pkg/lib/sysmanage; do
-	[ -n "$root" ] && [ -x "$root/.venv/bin/python" ] && break
-	root=""
+	/usr/pkg/lib/sysmanage /usr/local/libexec/sysmanage; do
+	[ -n "$root" ] || continue
+	if [ -x "$root/.venv/bin/python" ]; then
+		python="$root/.venv/bin/python"
+		break
+	fi
+	# OpenBSD's package has no .venv: the system python3 (its packages carry
+	# the compiled dependencies) with the package's pure-Python bundle on
+	# PYTHONPATH, as files/sysmanage.rc runs the server -- and that server
+	# runs as root, so the migrations do too.
+	if [ -d "$root/pip-packages" ] && [ -x "${SYSMANAGE_PYTHON:-/usr/local/bin/python3}" ]; then
+		python="${SYSMANAGE_PYTHON:-/usr/local/bin/python3}"
+		PYTHONPATH="$root:$root/pip-packages"
+		SERVICE_USER="${SYSMANAGE_USER:-root}"
+		break
+	fi
 done
-if [ -z "$root" ]; then
-	echo "sysmanage-migrate: no SysManage install with a .venv found" >&2
-	echo "  (set SYSMANAGE_HOME to the install directory)" >&2
+if [ -z "$python" ]; then
+	echo "sysmanage-migrate: no SysManage install found (a .venv, or OpenBSD's" >&2
+	echo "  pip-packages; set SYSMANAGE_HOME to the install directory)" >&2
 	exit 1
 fi
 if [ -z "$SYSMANAGE_CONFIG" ]; then
@@ -31,24 +45,25 @@ if [ -z "$SYSMANAGE_CONFIG" ]; then
 	done
 fi
 cd "$root" || exit 1
-set -- "$root/.venv/bin/python" "$root/scripts/sysmanage_migrate.py" "$@"
+set -- env SYSMANAGE_CONFIG="$SYSMANAGE_CONFIG" ${PYTHONPATH:+"PYTHONPATH=$PYTHONPATH"} \
+	"$python" "$root/scripts/sysmanage_migrate.py" "$@"
 if [ "$(id -un)" = "$SERVICE_USER" ]; then
-	exec env SYSMANAGE_CONFIG="$SYSMANAGE_CONFIG" "$@"
+	exec "$@"
 fi
 if [ "$(id -u)" -ne 0 ]; then
-	echo "sysmanage-migrate: run as root (sudo sysmanage-migrate) or as $SERVICE_USER" >&2
+	echo "sysmanage-migrate: run as root (sudo or doas sysmanage-migrate) or as $SERVICE_USER" >&2
 	exit 1
 fi
 if command -v runuser >/dev/null 2>&1; then
-	exec runuser -u "$SERVICE_USER" -- env SYSMANAGE_CONFIG="$SYSMANAGE_CONFIG" "$@"
+	exec runuser -u "$SERVICE_USER" -- "$@"
 fi
 if command -v sudo >/dev/null 2>&1; then
-	exec sudo -u "$SERVICE_USER" env SYSMANAGE_CONFIG="$SYSMANAGE_CONFIG" "$@"
+	exec sudo -u "$SERVICE_USER" "$@"
 fi
 if command -v doas >/dev/null 2>&1; then
-	exec doas -u "$SERVICE_USER" env SYSMANAGE_CONFIG="$SYSMANAGE_CONFIG" "$@"
+	exec doas -u "$SERVICE_USER" "$@"
 fi
 # A fresh FreeBSD or NetBSD has none of the above.  ``su -m`` keeps root's
 # shell, so it works although the service account's shell is nologin.  The
 # arguments are options and paths without spaces.
-exec su -m "$SERVICE_USER" -c "env SYSMANAGE_CONFIG='$SYSMANAGE_CONFIG' $*"
+exec su -m "$SERVICE_USER" -c "$*"

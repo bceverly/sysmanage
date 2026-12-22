@@ -49,6 +49,12 @@ ifneq ($(filter $(DEB_HOST_ARCH),$(EMULATED_ARCHES)),)
 		{ echo "$(WHEEL_ARCH)-wheels/ is empty: see riscv64-wheels.yml" >&2; exit 1; }
 	install -d debian/sysmanage/opt/sysmanage/wheels
 	install -m 644 $(WHEEL_ARCH)-wheels/*.whl debian/sysmanage/opt/sysmanage/wheels/
+	# The postinst installs them with --require-hashes (ROADMAP 28.28) from
+	# requirements-lock-wheels.txt: requirements-lock.txt with each built
+	# wheel's SHA-256 and SHA-512 added.  A wheel that is not a locked
+	# project at its locked version fails the build here, not the install.
+	python3 -I scripts/requirements_lock.py local-lock $(WHEEL_ARCH)-wheels \
+		debian/sysmanage/opt/sysmanage/requirements-lock-wheels.txt requirements-lock.txt
 	# The wheels CI compiled (linux_<arch>, unlike PyPI's manylinux ones)
 	# link SYSTEM libraries -- libyaml, libxml2, libxslt, libxmlsec1, libjpeg,
 	# libpq.  dh_shlibdeps never sees them (they stay zipped until the

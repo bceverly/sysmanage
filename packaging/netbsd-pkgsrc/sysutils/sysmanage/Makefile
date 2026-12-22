@@ -54,6 +54,10 @@ DEPENDS+=	${PYPKGPREFIX}-reportlab-[0-9]*:../../print/py-reportlab
 DEPENDS+=	${PYPKGPREFIX}-requests-[0-9]*:../../devel/py-requests
 DEPENDS+=	${PYPKGPREFIX}-urllib3-[0-9]*:../../www/py-urllib3
 DEPENDS+=	${PYPKGPREFIX}-packaging-[0-9]*:../../devel/py-packaging
+# Passkeys (py_webauthn, PyPI "webauthn") have no pkgsrc package yet (checked
+# 2026-12-22: security/ has py-fido2, not py-webauthn).  The server runs
+# without it and reports passkeys as unavailable; add the DEPENDS line once a
+# py-webauthn package exists.
 DEPENDS+=	postgresql15-server-[0-9]*:../../databases/postgresql15-server
 DEPENDS+=	nginx-[0-9]*:../../www/nginx
 

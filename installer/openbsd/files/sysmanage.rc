@@ -154,9 +154,7 @@ rc_pre() {
 		echo "  3. Admin user credentials"
 		echo ""
 		echo "Then initialize the database with:"
-		echo "  cd /usr/local/libexec/sysmanage && \\"
-		echo "    PYTHONPATH=/usr/local/libexec/sysmanage:/usr/local/libexec/sysmanage/pip-packages \\"
-		echo "    python3 scripts/sysmanage_migrate.py"
+		echo "  doas sysmanage-migrate"
 		echo ""
 		return 1
 	fi

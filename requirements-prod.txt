@@ -79,6 +79,7 @@ psycopg>=3.2; (platform_system != "Linux" and platform_system != "Darwin" and pl
 argon2-cffi==25.1.0
 bcrypt>=4.0.0
 pyotp>=2.12.5  # Phase 10.3: TOTP-based multi-factor authentication
+webauthn>=3.1.0  # ROADMAP 28.33: passkeys (WebAuthn / FIDO2) -- registration + assertion verification
 ldap3>=2.9.0  # Phase 10.5: LDAP/AD external IdP support
 authlib>=1.9.1  # OIDC external IdP support; 1.8.0-1.9.1 fix nine advisories open on 1.7.x, after 10 CVEs in 1.3-1.6
 python3-saml>=1.16.0  # Phase 13.1.E SAML 2.0 external IdP support (xmlsec signature verification)

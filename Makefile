@@ -2789,6 +2789,7 @@ installer-deb:
 	rsync -a --exclude='node_modules' --exclude='coverage' frontend/public/ "$$BUILD_DIR/frontend/public/"; \
 	cp requirements.txt "$$BUILD_DIR/"; \
 	cp requirements-lock.txt "$$BUILD_DIR/"; \
+	cp requirements-lock-pip.txt "$$BUILD_DIR/"; \
 	cp alembic.ini "$$BUILD_DIR/"; \
 	rsync -a --exclude='__pycache__' --exclude='*.pyc' alembic/ "$$BUILD_DIR/alembic/"; \
 	cp -r config "$$BUILD_DIR/" 2>/dev/null || true; \
@@ -2964,6 +2965,7 @@ installer-rpm-centos:
 	cp requirements.txt "$$TAR_DIR/"; \
 	cp requirements-prod.txt "$$TAR_DIR/"; \
 	cp requirements-lock.txt "$$TAR_DIR/"; \
+	cp requirements-lock-pip.txt "$$TAR_DIR/"; \
 	cp -r alembic "$$TAR_DIR/"; \
 	cp -r config "$$TAR_DIR/"; \
 	cp -r scripts "$$TAR_DIR/"; \
@@ -3126,6 +3128,7 @@ installer-rpm-opensuse:
 	cp requirements.txt "$$TAR_DIR/"; \
 	cp requirements-prod.txt "$$TAR_DIR/"; \
 	cp requirements-lock.txt "$$TAR_DIR/"; \
+	cp requirements-lock-pip.txt "$$TAR_DIR/"; \
 	cp -r alembic "$$TAR_DIR/"; \
 	cp -r config "$$TAR_DIR/"; \
 	cp -r scripts "$$TAR_DIR/"; \
@@ -4453,6 +4456,7 @@ deploy-obs:
 	cp "$$WORKSPACE/requirements.txt" "/tmp/$$TAR_NAME/"; \
 	cp "$$WORKSPACE/requirements-prod.txt" "/tmp/$$TAR_NAME/"; \
 	cp "$$WORKSPACE/requirements-lock.txt" "/tmp/$$TAR_NAME/"; \
+	cp "$$WORKSPACE/requirements-lock-pip.txt" "/tmp/$$TAR_NAME/"; \
 	cp "$$WORKSPACE/README.md" "/tmp/$$TAR_NAME/" || touch "/tmp/$$TAR_NAME/README.md"; \
 	cp "$$WORKSPACE/LICENSE" "/tmp/$$TAR_NAME/" || touch "/tmp/$$TAR_NAME/LICENSE"; \
 	mkdir -p "/tmp/$$TAR_NAME/frontend"; \
@@ -4604,6 +4608,7 @@ deploy-copr:
 	cp "$$WORKSPACE/requirements.txt" "/tmp/$$TAR_NAME/"; \
 	cp "$$WORKSPACE/requirements-prod.txt" "/tmp/$$TAR_NAME/"; \
 	cp "$$WORKSPACE/requirements-lock.txt" "/tmp/$$TAR_NAME/"; \
+	cp "$$WORKSPACE/requirements-lock-pip.txt" "/tmp/$$TAR_NAME/"; \
 	cp -r "$$WORKSPACE/config" "/tmp/$$TAR_NAME/"; \
 	cp -r "$$WORKSPACE/scripts" "/tmp/$$TAR_NAME/"; \
 	cp -r "$$WORKSPACE/canary" "/tmp/$$TAR_NAME/"; \

@@ -152,6 +152,58 @@ POST-INSTALL)
 		echo "[!] OpenBAO ('bao') not installed; install it or set vault.enabled=false."
 	fi
 
+	# BEGIN NGINX SITE - tests/test_bsd_server_install_fixes.py runs this block
+	# The site goes in conf.d, where sysmanage-nginx includes it too, and
+	# pkgsrc's nginx.conf is made to include it: that nginx.conf includes no
+	# conf.d, and the directory did not even exist, so nginx served its stock
+	# page (lab, NetBSD 10.1, 2026-12-22).  Like the FreeBSD package: one
+	# include line, added once at the top of the http block, the original kept
+	# beside it; an nginx.conf that already names the site is left alone.
+	# The site itself is the package's (the certificate and listen lines live
+	# in the includes under /usr/pkg/etc/sysmanage/nginx), so an upgrade
+	# replaces it unless the administrator changed it; then the new one is
+	# written beside it as .new.
+	sm_nginx_etc=${SM_NGINX_ETC:-/usr/pkg/etc/nginx}
+	sm_site_src=${SM_SITE_SRC:-/usr/pkg/share/examples/sysmanage/sysmanage-nginx.conf}
+	sm_site_seen=${SM_SITE_SEEN:-/usr/pkg/etc/sysmanage/nginx/site-as-installed.conf}
+	sm_site="$sm_nginx_etc/conf.d/sysmanage-nginx.conf"
+	mkdir -p "$sm_nginx_etc/conf.d" "$(dirname "$sm_site_seen")"
+	if [ ! -f "$sm_site" ] || cmp -s "$sm_site" "$sm_site_seen" || cmp -s "$sm_site" "$sm_site_src"; then
+		cp "$sm_site_src" "$sm_site"
+		chmod 644 "$sm_site"
+		cp "$sm_site_src" "$sm_site_seen"
+		rm -f "$sm_site.new"
+	else
+		cp "$sm_site_src" "$sm_site.new"
+		echo "[!] $sm_site was changed here, so it was kept."
+		echo "    This version's site is $sm_site.new: compare the two and merge."
+	fi
+	sm_nginx_conf="$sm_nginx_etc/nginx.conf"
+	if [ -f "$sm_nginx_conf" ] && ! grep -Eq '^[[:space:]]*include[[:space:]]+[^#]*sysmanage-nginx[.]conf' "$sm_nginx_conf"; then
+		cp -p "$sm_nginx_conf" "$sm_nginx_conf.before-sysmanage"
+		if awk -v line="    include $sm_site;" '
+			!done && /^[[:space:]]*http[[:space:]]*[{]/ { print; print line; done = 1; next }
+			{ print }
+			END { exit !done }' "$sm_nginx_conf.before-sysmanage" > "$sm_nginx_conf.sysmanage-new"; then
+			# Rewritten in place: nginx.conf keeps its owner and mode.
+			cat "$sm_nginx_conf.sysmanage-new" > "$sm_nginx_conf"
+			echo "[OK] $sm_nginx_conf now includes $sm_site."
+		else
+			echo "[!] No http block in $sm_nginx_conf: add this line to it yourself:"
+			echo "      include $sm_site;"
+		fi
+		rm -f "$sm_nginx_conf.sysmanage-new"
+	elif [ ! -f "$sm_nginx_conf" ]; then
+		echo "[!] $sm_nginx_conf not found: include $sm_site in nginx's http block."
+	fi
+	# pkgsrc leaves rc scripts in examples (PKG_RCD_SCRIPTS is off by
+	# default): without this, /etc/rc.d/nginx start had nothing to run.
+	if [ -z "${SM_NGINX_ETC:-}" ] && [ ! -f /etc/rc.d/nginx ] && [ -f /usr/pkg/share/examples/rc.d/nginx ]; then
+		cp /usr/pkg/share/examples/rc.d/nginx /etc/rc.d/nginx
+		chmod 555 /etc/rc.d/nginx
+	fi
+	# END NGINX SITE
+
 	echo ""
 	echo "==========================================="
 	echo "SysManage Server installed successfully!"
@@ -171,7 +223,16 @@ POST-INSTALL)
 	# pgsql (nologin, so su -m), its rc script must be copied, and the
 	# default SysV semaphore limits are too small for PostgreSQL's initdb.
 	# Server 18, matching the postgresql18-client this package depends on.
-	echo "     pkgin install postgresql18-server"
+	# Only when it is missing: the installation media install it beside this
+	# package, with no network for pkgin to use (lab, 2026-12-22).
+	# BEGIN PG SERVER HINT - tests/test_bsd_server_install_fixes.py runs this block
+	sm_pg_server=$(${SM_PKG_INFO:-/usr/sbin/pkg_info} -e 'postgresql[0-9]*-server-[0-9]*' 2>/dev/null | head -n 1)
+	if [ -n "$sm_pg_server" ]; then
+		echo "     ($sm_pg_server is already installed.)"
+	else
+		echo "     pkgin install postgresql18-server"
+	fi
+	# END PG SERVER HINT
 	echo "     sysctl -w kern.ipc.semmni=128 kern.ipc.semmns=2048 kern.ipc.semmnu=256"
 	echo "       (and each of the three settings on its own line in /etc/sysctl.conf)"
 	echo "     cp /usr/pkg/share/examples/rc.d/pgsql /etc/rc.d/"
@@ -199,8 +260,9 @@ POST-INSTALL)
 	echo ""
 	echo "4. Web Server Setup"
 	echo "   ----------------"
-	echo "   Configure nginx (installed with this package):"
-	echo "     cp /usr/pkg/share/examples/sysmanage/sysmanage-nginx.conf /usr/pkg/etc/nginx/conf.d/"
+	echo "   The site is /usr/pkg/etc/nginx/conf.d/sysmanage-nginx.conf, and nginx.conf"
+	echo "   includes it (the package added that line once and kept the original as"
+	echo "   nginx.conf.before-sysmanage).  Enable and start nginx:"
 	echo "     echo 'nginx=YES' >> /etc/rc.conf"
 	echo "     /etc/rc.d/nginx start"
 	echo ""

@@ -4,6 +4,7 @@ frontend/public/* opt/sysmanage/frontend/public/
 requirements.txt opt/sysmanage/
 requirements-prod.txt opt/sysmanage/
 requirements-lock.txt opt/sysmanage/
+requirements-lock-pip.txt opt/sysmanage/
 alembic.ini opt/sysmanage/
 alembic/* opt/sysmanage/alembic/
 config/* opt/sysmanage/config/

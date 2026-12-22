@@ -32,7 +32,7 @@ from backend.config.install_secrets import is_placeholder
 from backend.i18n import _
 from backend.persistence import db, models
 from backend.security.login_security import login_security
-from backend.services import mfa_service, registry_service
+from backend.services import mfa_service, passkey_policy, registry_service
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.utils.verbosity_logger import get_logger
 
@@ -355,16 +355,21 @@ def _authenticate_db_user(  # NOSONAR
         return _handle_failed_password(user, login_data, session, client_ip, user_agent)
 
     # Password OK from here on -- but a second factor may still gate
-    # the actual session token.  Three branches:
+    # the actual session token.  Four branches:
     #
-    #   a) User has MFA enrolled → issue a short-lived ``mfa_pending``
-    #      token; the client follows up with /api/auth/mfa/verify.
-    #   b) Admin required MFA AND user is past the grace period →
+    #   a) The phishing-resistant requirement covers the user, who has
+    #      no passkey and is past the grace period -> refused (403).
+    #   b) User has a second factor (authenticator app or passkey) ->
+    #      issue a short-lived ``mfa_pending`` token; the client follows
+    #      up with /api/auth/mfa/verify or /api/auth/mfa/passkey/verify.
+    #   c) Admin required MFA AND user is past the grace period ->
     #      refuse with a structured error so the UI can prompt enroll.
-    #   c) Otherwise (no MFA enrolled, no policy gate) → issue a real
+    #   d) Otherwise (no second factor, no policy gate) -> issue a real
     #      session token, matching pre-Phase-10.3 behavior.
-    enrollment = mfa_service.get_enrollment(session, user.id)
-    if enrollment is not None:
+    gate = passkey_policy.login_gate(session, user)
+    if gate.refuse:
+        _refuse_passkey_required(session, user, login_data, client_ip, user_agent)
+    if gate.mfa_required:
         # Record the password-OK event before issuing the pending token
         # so the audit log shows where the second factor came in.
         _log_login_attempt(
@@ -385,6 +390,8 @@ def _authenticate_db_user(  # NOSONAR
         return {
             "mfa_required": True,
             "pending_token": sign_mfa_pending_token(login_data.userid),
+            # What the second step offers, passkey first.
+            "methods": gate.methods,
         }
 
     mfa_settings = mfa_service.get_settings(session)
@@ -429,6 +436,30 @@ def _authenticate_db_user(  # NOSONAR
     )
     _set_refresh_cookie(response, refresh_token, jwt_refresh_timeout, is_secure)
     return {"Authorization": auth_token}
+
+
+def _refuse_passkey_required(session, user, login_data, client_ip, user_agent):
+    """The phishing-resistant requirement's refusal (see passkey_policy)."""
+    _log_login_attempt(
+        session,
+        user.id,
+        str(login_data.userid),
+        False,
+        client_ip,
+        user_agent,
+        error_msg="Passkey required (grace period expired)",
+    )
+    session.commit()
+    refusal = HTTPException(
+        status_code=403,
+        detail=_(
+            "This account must sign in with a passkey, and none is registered. "
+            "Ask an administrator to extend the grace period or to help you "
+            "register one."
+        ),
+    )
+    refusal.reason = passkey_policy.REFUSE_PASSKEY_REQUIRED
+    raise refusal
 
 
 def _try_external_idp_auth(user, login_data, session):

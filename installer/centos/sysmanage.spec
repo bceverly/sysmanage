@@ -146,6 +146,7 @@ install -m 644 alembic.ini %{buildroot}/opt/sysmanage/
 install -m 644 requirements.txt %{buildroot}/opt/sysmanage/
 install -m 644 requirements-prod.txt %{buildroot}/opt/sysmanage/
 install -m 644 requirements-lock.txt %{buildroot}/opt/sysmanage/
+install -m 644 requirements-lock-pip.txt %{buildroot}/opt/sysmanage/
 cp -r config %{buildroot}/opt/sysmanage/
 cp -r scripts %{buildroot}/opt/sysmanage/
 # sysmanage-migrate and sysmanage-provision-bootstrap on PATH: they run
@@ -177,8 +178,9 @@ fi
 # If not (local Makefile builds), skip pip install here - will happen in %%post with network
 %{python3_bin} -m venv %{buildroot}/opt/sysmanage/.venv
 if [ -d %{_builddir}/%{name}-%{version}/vendor ]; then
-    %{buildroot}/opt/sysmanage/.venv/bin/pip install --upgrade pip --no-index --find-links=%{_builddir}/%{name}-%{version}/vendor
-    %{buildroot}/opt/sysmanage/.venv/bin/pip install -r requirements-prod.txt --no-index --find-links=%{_builddir}/%{name}-%{version}/vendor
+    # Hash-pinned (ROADMAP 28.28): vendor/ holds the files of the locks.
+    %{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes -r requirements-lock-pip.txt --no-index --find-links=%{_builddir}/%{name}-%{version}/vendor
+    %{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes -r requirements-lock.txt --no-index --find-links=%{_builddir}/%{name}-%{version}/vendor
 fi
 
 # Fix virtualenv paths to use final installation directory instead of buildroot
@@ -308,7 +310,6 @@ VENV_OK=1
 # every file held to BOTH its SHA-256 and its SHA-512, then installed offline
 # from what was checked.  vendor/ (COPR / OBS) was checked against the same
 # lock when the release built it, and is installed with --require-hashes.
-# requirements-prod.txt is only for a package older than the lock.
 pinned_from_network() {
   PINNED=$(mktemp -d /var/tmp/sysmanage-wheels.XXXXXX) || return 1
   .venv.new/bin/pip download --quiet --require-hashes -d "$PINNED" -r requirements-lock.txt &&
@@ -318,22 +319,16 @@ pinned_from_network() {
   rm -rf "$PINNED"
   return $rc
 }
-if [ -f requirements-lock.txt ] && [ -f scripts/requirements_lock.py ]; then
-  if [ -d vendor ]; then
-    .venv.new/bin/pip install --quiet --upgrade pip --no-index --find-links=vendor || true
-    .venv.new/bin/pip install --quiet --require-hashes --no-index --find-links=vendor -r requirements-lock.txt \
-      || pinned_from_network || VENV_OK=0
-  else
-    # No vendor dir (a direct RPM install outside COPR / OBS): the network,
-    # or an operator's PIP_FIND_LINKS / PIP_NO_INDEX.
-    pinned_from_network || VENV_OK=0
-  fi
-elif [ -d vendor ]; then
-  .venv.new/bin/pip install --quiet --upgrade pip --no-index --find-links=vendor || true
-  .venv.new/bin/pip install --quiet -r requirements-prod.txt --no-index --find-links=vendor || VENV_OK=0
+# pip itself is upgraded only to the one requirements-lock-pip.txt pins.
+if [ -d vendor ]; then
+  .venv.new/bin/pip install --quiet --require-hashes --no-index --find-links=vendor -r requirements-lock-pip.txt || true
+  .venv.new/bin/pip install --quiet --require-hashes --no-index --find-links=vendor -r requirements-lock.txt \
+    || pinned_from_network || VENV_OK=0
 else
-  .venv.new/bin/pip install --quiet --upgrade pip || true
-  .venv.new/bin/pip install --quiet -r requirements-prod.txt || VENV_OK=0
+  # No vendor dir (a direct RPM install outside COPR / OBS): the network,
+  # or an operator's PIP_FIND_LINKS / PIP_NO_INDEX.
+  .venv.new/bin/pip install --quiet --require-hashes -r requirements-lock-pip.txt || true
+  pinned_from_network || VENV_OK=0
 fi
 if [ "$VENV_OK" -eq 1 ]; then
   rm -rf .venv

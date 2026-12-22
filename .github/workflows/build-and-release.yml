@@ -1318,7 +1318,7 @@ jobs:
           # (psycopg's C driver), every file held to both digests.
           sudo env RUNTIME_PKGS="$PACKAGES" RUNTIME_DEPENDS="$PACKAGES" \
             RUNTIME_LIBS="$LIBS" RUNTIME_SKIP="python3-saml xmlsec lxml isodate" \
-            RUNTIME_IMPORTS="fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent" \
+            RUNTIME_IMPORTS="fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent webauthn cbor2 OpenSSL" \
             sh installer/bsd-python/build-runtime.sh "$PREFIX" \
             "$(pwd)/bsd-runtime/sysmanage-server-python-$NAME-amd64.tar.gz" \
             requirements-lock.txt installer/bsd-python/runtime-extras.txt
@@ -1389,7 +1389,7 @@ jobs:
       # As the amd64 bsd-runtime legs: no SAML (python3-saml needs
       # libxmlsec1), psycopg's C implementation, and these must import.
       RUNTIME_SKIP: python3-saml xmlsec lxml isodate
-      RUNTIME_IMPORTS: fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent
+      RUNTIME_IMPORTS: fastapi uvicorn starlette sqlalchemy alembic psycopg psycopg_c PIL cryptography argon2 bcrypt pydantic pydantic_core ujson httptools watchfiles websockets yaml ldap3 jinja2 mako httpx requests grpc reportlab regex gevent webauthn cbor2 OpenSSL
     strategy:
       fail-fast: false
       matrix:
@@ -3967,9 +3967,7 @@ jobs:
           # Update the database connection string
 
           # Run database migrations (control-plane chains + every tenant database)
-          cd /usr/local/libexec/sysmanage
-          doas env PYTHONPATH=/usr/local/libexec/sysmanage:/usr/local/libexec/sysmanage/pip-packages \\
-            python3 scripts/sysmanage_migrate.py
+          doas sysmanage-migrate
 
           # Enable and start the service
           doas rcctl enable sysmanage
@@ -4057,31 +4055,32 @@ jobs:
           su -
           pkg_add sysmanage-${VERSION}-netbsd.tgz
 
-          # The package automatically installs PostgreSQL 16 and nginx as dependencies
-          # Initialize PostgreSQL (if not already done)
-          /etc/rc.d/pgsql initdb
+          # The package installs nginx and the PostgreSQL client with it, puts
+          # its nginx site in /usr/pkg/etc/nginx/conf.d/ and includes it from
+          # nginx.conf.  A local database needs PostgreSQL's server too (the
+          # SysManage installation media install it for you):
+          pkgin install postgresql18-server
+          sysctl -w kern.ipc.semmni=128 kern.ipc.semmns=2048 kern.ipc.semmnu=256
+          cp /usr/pkg/share/examples/rc.d/pgsql /etc/rc.d/
           echo "pgsql=YES" >> /etc/rc.conf
-          /etc/rc.d/pgsql start
+          env LC_ALL=C /etc/rc.d/pgsql start
 
           # Create database and user
-          su - pgsql -c "createuser -P sysmanage"
-          su - pgsql -c "createdb -O sysmanage sysmanage"
+          su -m pgsql -c "createuser -P sysmanage"
+          su -m pgsql -c "createdb -O sysmanage sysmanage"
 
-          # Configure SysManage
-          cp /usr/pkg/etc/sysmanage/sysmanage.yaml.example /usr/pkg/etc/sysmanage.yaml
-          vi /usr/pkg/etc/sysmanage.yaml
+          # Configure SysManage (the package wrote it, with this install's secrets)
+          vi /usr/pkg/etc/sysmanage/config.yaml
           # Update the database connection string
 
           # Run database migrations (control-plane chains + every tenant database)
           sysmanage-migrate
 
-          # Configure nginx (optional)
-          cp /usr/pkg/share/examples/sysmanage/sysmanage-nginx.conf /usr/pkg/etc/nginx/sites-enabled/
+          # TLS certificate for nginx: /usr/pkg/etc/sysmanage/tls/server.crt and server.key
           echo "nginx=YES" >> /etc/rc.conf
 
           # Enable and start the services
           cp /usr/pkg/share/examples/rc.d/sysmanage /etc/rc.d/
-          chmod +x /etc/rc.d/sysmanage
           echo "sysmanage=YES" >> /etc/rc.conf
           /etc/rc.d/sysmanage start
           /etc/rc.d/nginx start
@@ -5161,6 +5160,9 @@ jobs:
           cp -r "$WORKSPACE"/scripts /tmp/"$TAR_NAME"/
           cp "$WORKSPACE"/requirements.txt /tmp/"$TAR_NAME"/
           cp "$WORKSPACE"/requirements-prod.txt /tmp/"$TAR_NAME"/
+          # The spec installs from the hash-pinned locks (ROADMAP 28.28); its
+          # %install fails without them.
+          cp "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt /tmp/"$TAR_NAME"/
           cp "$WORKSPACE"/README.md /tmp/"$TAR_NAME"/ || touch /tmp/"$TAR_NAME"/README.md
           cp "$WORKSPACE"/LICENSE /tmp/"$TAR_NAME"/ || touch /tmp/"$TAR_NAME"/LICENSE
 
@@ -5569,6 +5571,9 @@ jobs:
           cp "$WORKSPACE"/alembic.ini /tmp/"$TAR_NAME"/
           cp "$WORKSPACE"/requirements.txt /tmp/"$TAR_NAME"/
           cp "$WORKSPACE"/requirements-prod.txt /tmp/"$TAR_NAME"/
+          # The spec installs from the hash-pinned locks (ROADMAP 28.28); its
+          # %install fails without them.
+          cp "$WORKSPACE"/requirements-lock.txt "$WORKSPACE"/requirements-lock-pip.txt /tmp/"$TAR_NAME"/
           cp -r "$WORKSPACE"/config /tmp/"$TAR_NAME"/
           cp -r "$WORKSPACE"/scripts /tmp/"$TAR_NAME"/
 

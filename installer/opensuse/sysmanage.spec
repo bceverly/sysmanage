@@ -151,6 +151,7 @@ cp -r alembic %{buildroot}/opt/sysmanage/
 install -m 644 alembic.ini %{buildroot}/opt/sysmanage/
 install -m 644 requirements.txt %{buildroot}/opt/sysmanage/
 install -m 644 requirements-prod.txt %{buildroot}/opt/sysmanage/
+install -m 644 requirements-lock.txt %{buildroot}/opt/sysmanage/
 cp -r config %{buildroot}/opt/sysmanage/
 cp -r scripts %{buildroot}/opt/sysmanage/
 # sysmanage-migrate and sysmanage-provision-bootstrap on PATH: they run
@@ -190,8 +191,10 @@ export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}"
 "%{buildroot}/opt/sysmanage/.venv/bin/python3" -I -c "import ssl; print('Server TLS library:', ssl.OPENSSL_VERSION)"
 # Python 3.13+ venvs write a .gitignore (rpmlint: version-control-internal-file).
 rm -f %{buildroot}/opt/sysmanage/.venv/.gitignore
-# Install from vendor directory (offline installation - no network required)
-%{buildroot}/opt/sysmanage/.venv/bin/pip install --no-index --find-links=%{_builddir}/vendor -r requirements-prod.txt
+# Install from vendor directory (offline installation - no network required),
+# hash-pinned (ROADMAP 28.28): the release checked every vendored file
+# against both digests of requirements-lock.txt, and pip holds each to it.
+%{buildroot}/opt/sysmanage/.venv/bin/pip install --require-hashes --no-index --find-links=%{_builddir}/vendor -r requirements-lock.txt
 
 # Fix virtualenv paths to use final installation directory instead of buildroot
 sed -i 's|%{buildroot}||g' %{buildroot}/opt/sysmanage/.venv/pyvenv.cfg

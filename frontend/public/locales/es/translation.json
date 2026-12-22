@@ -8103,5 +8103,120 @@
     "needed": "Este Mac necesita la contraseña de un propietario del volumen para instalar actualizaciones y nuevas versiones de macOS desde SysManage.",
     "manage": "Contraseña del propietario del volumen",
     "setAction": "Establecer la contraseña del propietario del volumen"
+  },
+  "passkeys": {
+    "add": {
+      "body": "Nombrales con el nombre del dispositivo o la clave para poder distinguir tus passkeys. Luego confirma que eres tú; tu navegador te pedirá que desbloquees el dispositivo o toques la clave.",
+      "button": "Añadir un passkey",
+      "confirm": "Crear clave de acceso",
+      "nameLabel": "Nombre (por ejemplo, portátil de trabajo)",
+      "title": "Añadir un passkey"
+    },
+    "added": "Clave de pasword agregada.",
+    "error": {
+      "alreadyRegistered": "Este passkey ya está registrado para su cuenta.",
+      "cancelled": "Se canceló o agotó el tiempo para la solicitud del passkey.",
+      "generic": "No se pudo usar el passkey. Inténtelo de nuevo."
+    },
+    "factors": {
+      "authenticatorApp": "Aplicación autenticadora",
+      "backupLeft": "Sí ({{count}} códigos de respaldo restantes)",
+      "due": "Clave de passthrough necesaria por {{date}}",
+      "loadError": "No se pudo cargar los factores de inicio de sesión.",
+      "met": "[TODO] Met",
+      "no": "No",
+      "notCovered": "No requerido",
+      "passkeys": "Claves de paso",
+      "passwordless": "sin contraseña",
+      "requirement": "Requisito de passkey",
+      "reset": "Restablecer factores de inicio de sesión",
+      "resetBody": "¿Desea eliminar todos los passkeys y la aplicación autenticadora de {{user}}, y cerrarlas en todas partes? Iniciarán sesión con su contraseña y configurarán nuevos factores; cualquier requisito de passkey les otorgará un nuevo período de gracia.",
+      "resetConfirm": "Restablecer",
+      "resetError": "No se pudo restablecer los factores de inicio de sesión.",
+      "resetTitle": "Restablecer factores de inicio de sesión",
+      "sso": "Inicio único de sesión",
+      "title": "Factores de inicio de sesión por usuario",
+      "user": "Usuario",
+      "yes": "Sí",
+      "backupLeft_one": "Sí ({{count}} código de respaldo restante)",
+      "backupLeft_other": "Sí ({{count}} códigos de respaldo restantes)"
+    },
+    "intro": "Un passkey te autentica con el huella dactilar, la cara o el PIN de tu dispositivo, o con una clave de seguridad. Solo funciona en la dirección propia del servidor, por lo que una página falsa de inicio de sesión no puede usarlo.",
+    "list": {
+      "created": "Creado",
+      "disabledClone": "Deshabilitado: se detectó una copia de esta clave",
+      "empty": "Sin pasclaves aún.",
+      "lastUsed": "Último uso",
+      "name": "Nombre",
+      "neverUsed": "No se ha utilizado aún",
+      "remove": "Eliminar",
+      "rename": "Renombrar"
+    },
+    "loadError": "No se pudo cargar tus passkeys.",
+    "login": {
+      "backupOnlyPrompt": "Si no puedes usar tu passkey, ingresa uno de tus códigos de respaldo.",
+      "or": "o",
+      "passkeyOnlyPrompt": "Inicie sesión con su passkey. Su administrador lo requiere.",
+      "signInButton": "Iniciar sesión con un passkey",
+      "useForSecondFactor": "Usar su passkey"
+    },
+    "passwordless": {
+      "forbidden": "Su administrador no permite el inicio de sesión sin contraseña.",
+      "help": "Inicie sesión eligiendo su passkey en el campo de correo electrónico, sin escribir su contraseña. El passkey verifica su huella dactilar, rostro o PIN, por lo que cuenta como ambos factores.",
+      "label": "Iniciar sesión solo con un passkey (sin contraseña)",
+      "off": "El inicio de sesión sin contraseña está desactivado.",
+      "on": "La entrada sin contraseña está habilitada.",
+      "required": "Su administrador ha habilitado el inicio de sesión sin contraseña para todos."
+    },
+    "policy": {
+      "allowed": "Permitido: cada usuario elige",
+      "forbidden": "No permitido",
+      "graceLabel": "Período de gracia para registrar un passkey (días)",
+      "inherit": "Igual que el servidor",
+      "intro": "Códigos de una aplicación autenticadora o correo electrónico pueden ser retransmitidos por una página de inicio de sesión falsa. Un passkey solo funciona en la dirección propia del servidor, por lo que requerir uno evita ese tipo de phishing. Los usuarios que se conectan a través de inicio de sesión único no están afectados: su proveedor de identidad aplica su propio MFA.",
+      "loadError": "No se pudo cargar la política de passkey.",
+      "passwordlessLabel": "iniciar sesión sin contraseña",
+      "required": "Habilitado para todos",
+      "save": "Guardar política de passkeys",
+      "saveError": "No se pudo guardar la política de passkey.",
+      "saved": "Política de Passkey guardada.",
+      "scopeAdmins": "Para administradores",
+      "scopeEveryone": "Para todos",
+      "scopeLabel": "Requerir MFA resistente a la suplantación (passkeys)",
+      "scopeOff": "No requerido",
+      "tenantLabel": "Inicio de sesión sin contraseña para este tenant",
+      "title": "Claves de paso"
+    },
+    "problem": {
+      "insecure": "Esta página no es un contexto seguro, por lo que su navegador no usará passkeys aquí. Abra el panel a través de HTTPS con un certificado que su navegador confíe en (o en localhost).",
+      "ipAddress": "La dirección pública del panel es una dirección IP. Los passkeys necesitan un nombre de host; un administrador establece la dirección (webui.public_url).",
+      "libraryMissing": "Este servidor se instaló sin soporte para passkeys (la biblioteca py_webauthn está ausente).",
+      "noHost": "La dirección pública del panel no tiene nombre de host. Un administrador la establece (webui.public_url).",
+      "notHttps": "El panel usa HTTP sin cifrado. Los passkeys requieren HTTPS con un certificado que los navegadores confían en; un administrador establece la dirección (webui.public_url).",
+      "unsupported": "Este navegador no soporta passkeys."
+    },
+    "proof": {
+      "codeLabel": "Código de tu aplicación autenticadora o un código de respaldo",
+      "passwordLabel": "Su contraseña actual",
+      "useCode": "Usar un código de su aplicación autenticadora en su lugar",
+      "usePassword": "Usar su contraseña en su lugar"
+    },
+    "remove": {
+      "body": "¿Desea eliminar \"{{name}}\"? Ya no podrá iniciar sesión en esta cuenta y sus otras sesiones serán cerradas. Asegúrese de que es usted mismo primero.",
+      "confirm": "Eliminar passkey",
+      "title": "Eliminar passkey"
+    },
+    "removed": "Clave de pasword eliminada.",
+    "rename": {
+      "confirm": "Guardar nombre",
+      "label": "Nombre",
+      "title": "Renombrar passkey"
+    },
+    "renamed": "Se ha renombrado la clave de acceso.",
+    "requirement": {
+      "due": "Su administrador requiere un passkey para iniciar sesión. Regístrelo antes de {{date}}, o no podrá iniciar sesión.",
+      "met": "Su administrador requiere un passkey para iniciar sesión. Ya tiene uno, por lo que está listo."
+    },
+    "title": "Passkeys y seguridad keys"
   }
 }

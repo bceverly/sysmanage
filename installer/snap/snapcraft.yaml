@@ -118,8 +118,10 @@ parts:
       # Install Python packages using our compiled Python 3.12
       export LD_LIBRARY_PATH=$CRAFT_STAGE/usr/lib:${LD_LIBRARY_PATH:-}
       export PYTHONHASHSEED=0
+      # Hash-pinned (ROADMAP 28.28): requirements-lock.txt's exact versions,
+      # each file held to its pinned digest.
       $CRAFT_STAGE/usr/bin/python3.12 -m pip install --no-cache-dir --target=$CRAFT_PART_INSTALL/lib/python3.12/site-packages \
-        -r /tmp/build/requirements-prod.txt
+        --require-hashes -r "$CRAFT_PROJECT_DIR/requirements-lock.txt"
 
       # Copy application files
       mkdir -p $CRAFT_PART_INSTALL/app

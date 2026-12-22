@@ -81,12 +81,52 @@ def test_server_and_tenant_settings_are_read(factory):
     assert s[("identity", "admins_total")] == "1"
     assert s[("identity", "admins_mfa_enrolled")] == "0"
     assert s[("identity", "mfa_admin_required")] == "0"
+    # Phishing-resistant MFA (passkeys): scope off, nobody has one yet.
+    assert s[("identity", "mfa_phishing_resistant_scope")] == "off"
+    assert s[("identity", "admins_passkey_enrolled")] == "0"
+    assert s[("identity", "users_total")] == "1"
+    assert s[("identity", "users_passkey_enrolled")] == "0"
     assert s[("session", "session_timeout_seconds")] == "6000"
     assert s[("secrets", "openbao_enabled")] == "1"
     assert s[("platform_role", "air_gap_role")] == "standard"
     assert s[("alerting", "channels")] == "0"
     assert evidence["domains"]["backup"] == {"available": False}
     assert ("backup", "enabled") not in s
+
+
+def test_passkey_evidence_counts_usable_passkeys(factory):
+    with factory() as db:
+        admin = models.User(userid="a@b.c", is_admin=True, active=True)
+        other = models.User(userid="d@b.c", is_admin=False, active=True)
+        db.add_all([admin, other])
+        db.flush()
+        for user, disabled in ((admin, None), (other, NOW)):
+            db.add(
+                models.UserPasskey(
+                    user_id=user.id,
+                    name="k",
+                    credential_id=str(user.id),
+                    public_key="pk",
+                    transports=[],
+                    created_at=NOW,
+                    disabled_at=disabled,
+                )
+            )
+        db.add(
+            models.MfaSettings(
+                id=models.SINGLETON_MFA_SETTINGS_ID, phishing_resistant_scope="admins"
+            )
+        )
+        db.commit()
+        values = pe._passkey_evidence(  # pylint: disable=protected-access
+            db, db.query(models.MfaSettings).first(), [admin.id]
+        )
+    assert values == {
+        "mfa_phishing_resistant_scope": "admins",
+        "admins_passkey_enrolled": 1,
+        "users_total": 2,
+        "users_passkey_enrolled": 1,
+    }
 
 
 def test_an_unreadable_domain_is_left_out_not_defaulted(factory):

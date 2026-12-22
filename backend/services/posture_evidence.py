@@ -87,10 +87,29 @@ def _identity(main) -> Dict[str, Any]:
         "mfa_admin_required": _flag(mfa is not None and mfa.admin_required),
         "admins_total": len(admins),
         "admins_mfa_enrolled": int(enrolled or 0),
+        **_passkey_evidence(main, mfa, admins),
         "idp_enabled": main.query(models.ExternalIdpProvider)
         .filter(models.ExternalIdpProvider.enabled.is_(True))
         .count(),
         "idp_local_fallback": _flag(idp is None or idp.local_account_fallback),
+    }
+
+
+def _passkey_evidence(main, mfa, admins) -> Dict[str, Any]:
+    """Phishing-resistant MFA: the requirement's scope and who has a passkey."""
+    with_passkey = {
+        row[0]
+        for row in main.query(models.UserPasskey.user_id)
+        .filter(models.UserPasskey.disabled_at.is_(None))
+        .distinct()
+    }
+    return {
+        "mfa_phishing_resistant_scope": (
+            (mfa.phishing_resistant_scope or "off") if mfa is not None else "off"
+        ),
+        "admins_passkey_enrolled": len(with_passkey.intersection(admins)),
+        "users_total": main.query(models.User).count(),
+        "users_passkey_enrolled": len(with_passkey),
     }
 
 

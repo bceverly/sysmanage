@@ -1,0 +1,28 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+#
+# Answers to nginx configure's run tests for a cross build
+# (installer/nginx-pq/cross_configure.py, build-nginx-cross.sh).  Tab-
+# separated: OS (freebsd, netbsd, or * for both), the test's name exactly as
+# configure prints it, and the answer:
+#   yes     the test program exits 0 on the target
+#   no      it does not
+#   unused  a value test whose value nginx does not need (it probes at run
+#           time instead); the test is skipped
+# A run test with no line here stops configure.  Every yes/no is checked on
+# the real system: the build keeps each test program with its answer, and
+# smoke-nginx.sh runs them all in the emulated VM and fails on any
+# difference (FreeBSD 14.5 riscv64 and NetBSD 11.0 riscv64, 2026-12-22).
+*	C compiler	yes
+*	gcc builtin atomic operations	yes
+*	C99 variadic macros	yes
+*	gcc variadic macros	yes
+*	kqueue's EVFILT_TIMER	yes
+*	mmap(MAP_ANON|MAP_SHARED)	yes
+*	mmap("/dev/zero", MAP_SHARED)	yes
+*	System V shared memory	yes
+*	POSIX semaphores	yes
+*	POSIX semaphores in libpthread	yes
+*	sys_nerr	unused
+*	_sys_nerr	unused

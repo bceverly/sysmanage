@@ -52,6 +52,7 @@ from .host_role import *
 from .logging_config import *
 from .maintenance_windows import *
 from .mfa import *
+from .passkey import *
 from .operations import *
 from .os_lifecycle import *
 from .package_compliance import *
@@ -257,6 +258,13 @@ __all__ = [
     "MfaSettings",
     "MfaEmailChallenge",
     "SINGLETON_MFA_SETTINGS_ID",
+    # Passkeys (WebAuthn / FIDO2)
+    "UserPasskey",
+    "WebAuthnChallenge",
+    "UserPasskeyPreference",
+    "PURPOSE_REGISTER",
+    "PURPOSE_SECOND_FACTOR",
+    "PURPOSE_PASSWORDLESS",
     # Repository mirroring (Phase 10.4)
     "MirrorRepository",
     "MirrorSnapshot",
