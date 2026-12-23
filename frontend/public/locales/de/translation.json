@@ -5352,7 +5352,8 @@
       "scannerTemp": "Temporäre Kopie einer Datei, die ein Scanner gerade gelesen hat",
       "agent": "Eigene Daten, Protokolle oder Quarantäne des SysManage-Agenten, erkannt vom SysManage-Regelfeed",
       "server": "Eine Engine-Datei des SysManage-Servers, erkannt vom SysManage-Regelfeed",
-      "source": "Eine Quell-, Test- oder Protokolldatei von SysManage, erkannt vom SysManage-Regelfeed"
+      "source": "Eine Quell-, Test- oder Protokolldatei von SysManage, erkannt vom SysManage-Regelfeed",
+      "hostRemoved": "Der Host wurde gelöscht, daher kann kein Scan diesen Befund erneut prüfen"
     },
     "alwaysSkipped": {
       "title": "Immer übersprungen",

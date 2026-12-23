@@ -158,7 +158,8 @@ const QueuesTab: React.FC = () => {
           onClick={() => handleViewMessage(params.row.id)}
           title={t('queues.viewDetails', 'View Details')}
         >
-          <VisibilityIcon sx={{ color: 'primary.main' }} />
+          {/* Grey when disabled: a fixed color made it look clickable. */}
+          <VisibilityIcon sx={{ color: canViewQueueBodies ? 'primary.main' : 'action.disabled' }} />
         </IconButton>
       ),
     },

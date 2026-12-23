@@ -163,7 +163,7 @@ def _apply_tenant_policy(request: PasskeySettingsRequest) -> None:
 
     settings_service.set_tenant_setting(
         tenant,
-        passkey_policy.TENANT_PASSWORDLESS_KEY,
+        passkey_policy.TENANT_POLICY_SETTING,
         None if value == _INHERIT else value,
     )
 

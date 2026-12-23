@@ -493,7 +493,6 @@ def _check_counter(passkey: UserPasskey, received: int) -> None:
 
 
 def verify_assertion(
-    db: Session,
     parsed,
     passkey: UserPasskey,
     expected_challenge: bytes,

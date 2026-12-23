@@ -22,7 +22,9 @@ The same shell is generated into:
     before an upgraded server is started again;
   * the rc scripts that run as root before the server starts where no
     package script runs (OpenBSD's package and port, the FreeBSD port) and
-    the snap's wrapper, as a function between markers.
+    the snap's wrapper, as a function between markers.  In the rc scripts
+    the function also patches the admin's copy of the example site file
+    (RC_SITE_FILES), as the packages' preflight patches theirs.
 Windows writes it from install-nginx.ps1; the container image from the nginx
 container's entrypoint.
 """
@@ -76,7 +78,7 @@ fi
 #   * ``proxy_set_header X-SysManage-Proxy-Auth ...`` in each block that sends
 #     X-SSL-Client-Cert and does not send it yet (put before the block's
 #     closing brace, so it is only ever sent where the certificate goes).
-# Idempotent: the second run produces the same file and is a no-op (cmp).
+# Idempotent: the second run produces the same file and is a no-op (cksum).
 # Only the packaged site file is touched -- never the admin's backups beside
 # it -- and only when it has the agent-mtls*.conf include (without it the
 # secret is never loaded).  A backup goes beside the secret, outside every
@@ -109,7 +111,9 @@ if [ -f "$sm_site" ] && [ ! -L "$sm_site" ] && grep -q 'X-SSL-Client-Cert' "$sm_
     sm_needset=1
     if grep -Eq '^[[:space:]]*set[[:space:]]+[$]sysmanage_proxy_auth[[:space:]]' "$sm_site" 2>/dev/null; then sm_needset=0; fi
     if mkdir -p "$sm_bk_dir" 2>/dev/null && awk -v needset="$sm_needset" '@SITE_PATCH_AWK@' "$sm_site" > "$sm_bk_dir/.new" 2>/dev/null; then
-        if cmp -s "$sm_bk_dir/.new" "$sm_site"; then
+        # cksum, not cmp: cmp is diffutils, absent from minimal EL systems,
+        # where every upgrade then rewrote the file (Rocky 9, 2026-12-23).
+        if [ "$(cksum < "$sm_bk_dir/.new")" = "$(cksum < "$sm_site")" ]; then
             rm -f "$sm_bk_dir/.new" || true
         else
             sm_t_before=1
@@ -196,6 +200,98 @@ FUNCTION_SCRIPTS: Dict[Path, tuple] = {
 }
 
 
+# The rc scripts above whose OS has the admin copy the example site file by
+# hand (the port's MESSAGE / pkg-message): no package script ever sees it,
+# so the rc script patches it (SITE_PATCH_SHELL, same idempotent edit) on
+# every start, as root, before the server starts.  An rc script must not
+# restart nginx: when it changed the file it prints the one command that
+# reloads it.  script -> (site file, system nginx, its reload command,
+# sysmanage-nginx binary, its nginx.conf, its reload command).
+_OPENBSD_SITE = (
+    "/etc/nginx/conf.d/sysmanage-nginx.conf",
+    "/usr/local/sbin/nginx",
+    "rcctl reload nginx",
+    "/usr/local/lib/sysmanage-nginx/sbin/nginx",
+    "/etc/sysmanage-nginx/nginx.conf",
+    "rcctl reload sysmanage_nginx",
+)
+RC_SITE_FILES: Dict[Path, tuple] = {
+    REPO / "installer" / "openbsd" / "files" / "sysmanage.rc": _OPENBSD_SITE,
+    REPO
+    / "packaging"
+    / "openbsd-ports"
+    / "sysutils"
+    / "sysmanage"
+    / "pkg"
+    / "sysmanage.rc": _OPENBSD_SITE,
+    REPO
+    / "packaging"
+    / "freebsd-ports"
+    / "sysutils"
+    / "sysmanage"
+    / "files"
+    / "sysmanage.in": (
+        "%%PREFIX%%/etc/nginx/sysmanage-nginx.conf",
+        "%%PREFIX%%/sbin/nginx",
+        "service nginx reload",
+        "%%PREFIX%%/lib/sysmanage-nginx/sbin/nginx",
+        "%%PREFIX%%/etc/sysmanage-nginx/nginx.conf",
+        "service sysmanage_nginx reload",
+    ),
+}
+
+# Around SITE_PATCH_SHELL in an rc script.  Which nginx serves the site is
+# chosen as the packages' preflight chooses it.  A change nginx refused (the
+# file put back) is remembered by the file's checksum in site-backups/.refused,
+# so later starts neither retry it nor leave another backup each time; any
+# edit to the file clears that.
+RC_SITE_BEFORE = """# The admin's copy of the example site file (2026-12-23): the same
+# idempotent patch the packages' preflight applies to theirs.
+sm_nginx_bin='@SYS_NGINX@'
+sm_nginx='@SYS_NGINX@'
+sm_reload='@SYS_RELOAD@'
+if [ -x '@SM_BIN@' ]; then
+    sm_nginx_bin='@SM_BIN@'
+    sm_nginx='@SM_BIN@ -c @SM_CONF@'
+    sm_reload='@SM_RELOAD@'
+fi
+sm_have_nginx=0
+if [ -x "$sm_nginx_bin" ]; then sm_have_nginx=1; fi
+sm_site_was=$(cksum < '@CONF_PATH@' 2>/dev/null || true)
+sm_refused="$(dirname "$sm_pa")/site-backups/.refused"
+if [ -n "$sm_site_was" ] && [ "$(cat "$sm_refused" 2>/dev/null)" = "$sm_site_was" ]; then
+    sm_site_was=''
+fi
+if [ -n "$sm_site_was" ]; then
+sm_nbk=$(find "$(dirname "$sm_pa")/site-backups" -name '*-proxy-auth' 2>/dev/null | wc -l)
+"""
+
+RC_SITE_AFTER = """sm_site_now=$(cksum < '@CONF_PATH@' 2>/dev/null || true)
+if [ "$sm_site_now" != "$sm_site_was" ]; then
+    echo "    Reload nginx to use it: $sm_reload"
+elif [ "$(find "$(dirname "$sm_pa")/site-backups" -name '*-proxy-auth' 2>/dev/null | wc -l)" -gt "$sm_nbk" ]; then
+    printf '%s\\n' "$sm_site_was" > "$sm_refused" 2>/dev/null || true
+fi
+fi
+"""
+
+
+def rc_site_shell(site: tuple) -> str:
+    """The rc script's site patch for one RC_SITE_FILES row."""
+    conf, sys_nginx, sys_reload, sm_bin, sm_conf, sm_reload = site
+    text = RC_SITE_BEFORE + SITE_PATCH_SHELL + RC_SITE_AFTER
+    for key, value in (
+        ("@CONF_PATH@", conf),
+        ("@SYS_NGINX@", sys_nginx),
+        ("@SYS_RELOAD@", sys_reload),
+        ("@SM_BIN@", sm_bin),
+        ("@SM_CONF@", sm_conf),
+        ("@SM_RELOAD@", sm_reload),
+    ):
+        text = text.replace(key, value)
+    return text
+
+
 def snippet_path(values: Dict[str, str]) -> str:
     """The secret file of a platform, from its row in PLATFORMS."""
     include = values["MTLS_INCLUDE"]
@@ -208,9 +304,13 @@ def secret_shell(path: str, group: str = DEFAULT_GROUP) -> str:
     return text.replace("@PROXY_AUTH_GROUP@", group)
 
 
-def function_block(path: str, group: str, indent: str) -> str:
-    """``sysmanage_proxy_secret() { ... }`` between the markers."""
-    body = secret_shell(path, group).rstrip("\n").split("\n")
+def function_block(path: str, group: str, indent: str, site=None) -> str:
+    """``sysmanage_proxy_secret() { ... }`` between the markers; with
+    ``site`` (an RC_SITE_FILES row) it also patches that site file."""
+    text = secret_shell(path, group)
+    if site:
+        text += rc_site_shell(site)
+    body = text.rstrip("\n").split("\n")
     lines = [FUNCTION_BEGIN, "sysmanage_proxy_secret() {"]
     lines += [f"    {line}" if line else "" for line in body]
     lines += ["}", FUNCTION_END]
@@ -231,7 +331,9 @@ def sync_functions(replace_block, check: bool) -> list:
             script,
             FUNCTION_BEGIN,
             FUNCTION_END,
-            lambda indent, path=path, group=group: function_block(path, group, indent),
+            lambda indent, path=path, group=group, script=script: function_block(
+                path, group, indent, RC_SITE_FILES.get(script)
+            ),
             check,
             "proxy secret function",
         )

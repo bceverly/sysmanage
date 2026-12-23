@@ -5352,7 +5352,8 @@
       "scannerTemp": "Copia temporanea di un file che uno scanner stava leggendo",
       "agent": "Dati, log o quarantena dell'agente SysManage, rilevati dal feed di regole di SysManage",
       "server": "Un file di motore del server SysManage, rilevato dal feed di regole di SysManage",
-      "source": "Un file sorgente, di test o di log di SysManage, rilevato dal feed di regole di SysManage"
+      "source": "Un file sorgente, di test o di log di SysManage, rilevato dal feed di regole di SysManage",
+      "hostRemoved": "L'host è stato eliminato, quindi nessuna scansione può ricontrollare questo rilevamento"
     },
     "alwaysSkipped": {
       "title": "Sempre saltato",

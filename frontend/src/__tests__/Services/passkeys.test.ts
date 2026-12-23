@@ -75,6 +75,21 @@ describe('base64url', () => {
     const backing = new Uint8Array([9, 1, 2, 9]);
     expect(toBase64Url(backing.subarray(1, 3))).toBe(toBase64Url(new Uint8Array([1, 2])));
   });
+
+  test('strips exactly the padding: none, one or two = signs', () => {
+    expect(toBase64Url(new Uint8Array([]))).toBe('');
+    expect(toBase64Url(new Uint8Array([251]))).toBe('-w');
+    expect(toBase64Url(new Uint8Array([251, 255]))).toBe('-_8');
+    expect(toBase64Url(new Uint8Array([1, 2, 3]))).toBe('AQID');
+    expect(toBase64Url(new Uint8Array([1, 2, 3, 4]))).toBe('AQIDBA');
+  });
+
+  test('a long input is encoded whole and round-trips', () => {
+    const raw = new Uint8Array(100_000).map((_, i) => i % 256);
+    const text = toBase64Url(raw);
+    expect(text).toHaveLength(Math.ceil((raw.length * 4) / 3));
+    expect(new Uint8Array(fromBase64Url(text))).toEqual(raw);
+  });
 });
 
 describe('options and answers', () => {

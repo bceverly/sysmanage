@@ -5352,7 +5352,8 @@
       "scannerTemp": "スキャナーが読み取り中だったファイルの一時コピー",
       "agent": "SysManage エージェント自身のデータ、ログ、または隔離領域 (SysManage ルールフィードが検出)",
       "server": "SysManage サーバーのエンジンファイル (SysManage ルールフィードが検出)",
-      "source": "SysManage のソース、テスト、またはログファイル (SysManage ルールフィードが検出)"
+      "source": "SysManage のソース、テスト、またはログファイル (SysManage ルールフィードが検出)",
+      "hostRemoved": "ホストが削除されたため、この検出結果をスキャンで再確認することはできません"
     },
     "alwaysSkipped": {
       "title": "常にスキップ",

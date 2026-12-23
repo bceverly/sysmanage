@@ -194,7 +194,7 @@ def _assert(db, user, authenticator, passkey, **kwargs):
     expected = ps.claim_challenge(db, challenge_id, PURPOSE_SECOND_FACTOR, user.id, "j")
     parsed, found = ps.find_credential(db, authenticator.get(options, **kwargs))
     assert found.id == passkey.id
-    ps.verify_assertion(db, parsed, found, expected)
+    ps.verify_assertion(parsed, found, expected)
     db.commit()
     return found
 

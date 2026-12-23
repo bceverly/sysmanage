@@ -5352,7 +5352,8 @@
       "scannerTemp": "掃描器讀取檔案時產生的暫存副本",
       "agent": "SysManage 代理程式自身的資料、日誌或隔離區，由 SysManage 規則來源偵測到",
       "server": "SysManage 伺服器的引擎檔案，由 SysManage 規則來源偵測到",
-      "source": "SysManage 的原始碼、測試或日誌檔案，由 SysManage 規則來源偵測到"
+      "source": "SysManage 的原始碼、測試或日誌檔案，由 SysManage 規則來源偵測到",
+      "hostRemoved": "此主機已被刪除，因此任何掃描都無法重新檢查此發現"
     },
     "alwaysSkipped": {
       "title": "一律略過",

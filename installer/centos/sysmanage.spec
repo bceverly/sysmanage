@@ -395,10 +395,10 @@ for sm_bin in nginx '/usr/lib/sysmanage-nginx/sbin/nginx'; do
 done
 mkdir -p "$(dirname '/etc/sysmanage/nginx/tls-listen.conf')"
 if [ "$sm_h2" = on ]; then
-    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
+    printf '%%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
         'listen 443 ssl;' 'listen [::]:443 ssl;' 'http2 on;' > '/etc/sysmanage/nginx/tls-listen.conf'
 else
-    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
+    printf '%%s\n' '# Written by the SysManage package (rewritten on upgrade): where nginx listens.' \
         'listen 443 ssl http2;' 'listen [::]:443 ssl http2;' > '/etc/sysmanage/nginx/tls-listen.conf'
 fi
 # The certificate (2026-12-11): written ONCE, then the admin's.  An upgrade
@@ -414,7 +414,7 @@ if [ ! -f '/etc/sysmanage/nginx/tls-certificate.conf' ]; then
         sm_key='/etc/sysmanage/tls/server.key'
     fi
     mkdir -p "$(dirname '/etc/sysmanage/nginx/tls-certificate.conf')"
-    printf '%s\n' '# Your TLS certificate for SysManage.  The package wrote this file once' \
+    printf '%%s\n' '# Your TLS certificate for SysManage.  The package wrote this file once' \
         '# and never changes it again: point these two lines at your certificate.' \
         "ssl_certificate     $sm_crt;" "ssl_certificate_key $sm_key;" > '/etc/sysmanage/nginx/tls-certificate.conf'
 fi
@@ -431,7 +431,7 @@ sm_pa='/etc/sysmanage/nginx/agent-mtls-proxy-auth.conf'
 if ! grep -Eq '^set [$]sysmanage_proxy_auth "[0-9a-f]{64}";$' "$sm_pa" 2>/dev/null; then
     mkdir -p "$(dirname "$sm_pa")" || true
     sm_pa_hex=$(od -An -N32 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')
-    if [ "${#sm_pa_hex}" -eq 64 ] && (umask 077 && printf '%s\n' \
+    if [ "${#sm_pa_hex}" -eq 64 ] && (umask 077 && printf '%%s\n' \
         '# Written by the SysManage package: the nginx proxy secret.  Keep it private.' \
         "set \$sysmanage_proxy_auth \"$sm_pa_hex\";" > "$sm_pa.new") && mv -f "$sm_pa.new" "$sm_pa"; then
         echo '[OK] nginx proxy secret created.'
@@ -474,12 +474,14 @@ function lead(s,   t) { t = s; sub(/[^ \t].*$/, "", t); return t }
     if (code ~ /^[ \t]*proxy_set_header[ \t]+X-SSL-Client-Cert[ \t]/) { pend = 1; pdepth = depth; pind = lead($0) }
 }
 ' "$sm_site" > "$sm_bk_dir/.new" 2>/dev/null; then
-        if cmp -s "$sm_bk_dir/.new" "$sm_site"; then
+        # cksum, not cmp: cmp is diffutils, absent from minimal EL systems,
+        # where every upgrade then rewrote the file (Rocky 9, 2026-12-23).
+        if [ "$(cksum < "$sm_bk_dir/.new")" = "$(cksum < "$sm_site")" ]; then
             rm -f "$sm_bk_dir/.new" || true
         else
             sm_t_before=1
             if [ "$sm_have_nginx" = 1 ] && ! $sm_nginx -t >/dev/null 2>&1; then sm_t_before=0; fi
-            sm_bk="$sm_bk_dir/$(basename "$sm_site").bak-$(date +%Y%m%d%H%M%S)-proxy-auth"
+            sm_bk="$sm_bk_dir/$(basename "$sm_site").bak-$(date +%%Y%%m%%d%%H%%M%%S)-proxy-auth"
             # cat > keeps the file's owner, mode and inode (and any symlink to it).
             if cp -p "$sm_site" "$sm_bk" && cat "$sm_bk_dir/.new" > "$sm_site"; then
                 if [ "$sm_have_nginx" = 1 ] && [ "$sm_t_before" = 1 ] && ! $sm_nginx -t >/dev/null 2>&1; then
@@ -510,7 +512,7 @@ if [ -f '/etc/sysmanage/certs/ca.crt' ] && [ ! -f '/etc/sysmanage/nginx/agent-mt
     # only the SysManage CA (browsers are never prompted).  Kept only if nginx
     # accepts it, so a bad CA file can never stop nginx from starting.
     mkdir -p "$(dirname '/etc/sysmanage/nginx/agent-mtls.conf')"
-    printf '%s\n' '# Written by the SysManage package: agent mutual TLS.' \
+    printf '%%s\n' '# Written by the SysManage package: agent mutual TLS.' \
         'ssl_verify_client optional_no_ca;' \
         'ssl_client_certificate /etc/sysmanage/certs/ca.crt;' > '/etc/sysmanage/nginx/agent-mtls.conf'
     if $sm_nginx -t >/dev/null 2>&1; then
@@ -538,7 +540,7 @@ if [ "$sm_have_nginx" = 1 ]; then
     # previous copy back, and the next upgrade tries again.
     mkdir -p "$(dirname '/etc/sysmanage/nginx/agent-mtls-tls-group.conf')"
     if [ -f '/etc/sysmanage/nginx/agent-mtls-tls-group.conf' ]; then cp -p '/etc/sysmanage/nginx/agent-mtls-tls-group.conf' '/etc/sysmanage/nginx/agent-mtls-tls-group.conf.prev'; fi
-    printf '%s\n' '# Written by the SysManage package (rewritten on upgrade): post-quantum.' \
+    printf '%%s\n' '# Written by the SysManage package (rewritten on upgrade): post-quantum.' \
         'add_header X-SysManage-TLS-Group $ssl_curve always;' \
         'set $sysmanage_pq_required "";' \
         'if (-f "/var/lib/sysmanage/tls/post-quantum-required") { set $sysmanage_pq_required "r"; }' \

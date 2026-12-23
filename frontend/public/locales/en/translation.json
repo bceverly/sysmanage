@@ -5352,7 +5352,8 @@
       "scannerTemp": "A scanner's temporary copy of a file it was reading",
       "agent": "The SysManage agent's own data, logs or quarantine, matched by the SysManage rule feed",
       "server": "A SysManage server engine file, matched by the SysManage rule feed",
-      "source": "A SysManage source, test or log file, matched by the SysManage rule feed"
+      "source": "A SysManage source, test or log file, matched by the SysManage rule feed",
+      "hostRemoved": "The host was deleted, so no scan can recheck this finding"
     },
     "alwaysSkipped": {
       "title": "Always skipped",

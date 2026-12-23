@@ -260,8 +260,10 @@ def test_stage_target_falls_back_to_the_stand_ins(tmp_path, monkeypatch):
     order = (out / "11-riscv64" / "ORDER").read_text().splitlines()
     assert sorted(order) == [
         "sysmanage-nginx-3.17.0.0 sysmanage-nginx-3.17.0.0-netbsd11-riscv64.tgz auto",
-        "sysmanage-postgresql18-server-18.7 "
-        "sysmanage-postgresql18-server-18.7-netbsd11-riscv64.tgz manual",
+        (
+            "sysmanage-postgresql18-server-18.7 "
+            "sysmanage-postgresql18-server-18.7-netbsd11-riscv64.tgz manual"
+        ),
     ]
 
 

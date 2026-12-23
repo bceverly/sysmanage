@@ -117,17 +117,32 @@ def parse_secret(text: str) -> Optional[str]:
     return None
 
 
-def read_secret(path: str) -> Tuple[Optional[str], str]:
-    """``(secret, why)``: the secret, or None and why not."""
+def _read_snippet(path: str) -> Tuple[Optional[str], str]:
+    """``(text, why)``: the snippet's text, or None and why it could not be
+    read."""
     try:
         with open(path, "r", encoding="ascii", errors="replace") as handle:
-            text = handle.read(4096)
+            return handle.read(4096), ""
     except FileNotFoundError:
         return None, "absent"
     except OSError as exc:
         return None, f"unreadable ({exc.strerror or exc})"
-    secret = parse_secret(text)
-    return (secret, "") if secret else (None, "malformed")
+
+
+def _why_not(text: Optional[str], why: str, found: bool) -> str:
+    """Why no secret was taken from a snippet ("" when one was).  Worked out
+    from the read and a yes/no, never from the secret itself, so the reason
+    that is logged carries nothing of it."""
+    if text is None:
+        return why
+    return "" if found else "malformed"
+
+
+def read_secret(path: str) -> Tuple[Optional[str], str]:
+    """``(secret, why)``: the secret, or None and why not."""
+    text, why = _read_snippet(path)
+    secret = parse_secret(text) if text is not None else None
+    return secret, _why_not(text, why, secret is not None)
 
 
 class _State:
@@ -152,7 +167,11 @@ def _secret() -> Optional[bytes]:
         if _state.path is not None and now - _state.checked < _RECHECK_SECONDS:
             return _state.secret
     path = secret_path()
-    secret, why = read_secret(path)
+    # Read and parse here rather than through read_secret(): the reason kept
+    # for the log must not come out of the same tuple as the secret.
+    text, read_why = _read_snippet(path)
+    secret = parse_secret(text) if text is not None else None
+    why = _why_not(text, read_why, secret is not None)
     with _state.lock:
         _state.path = path
         _state.secret = secret.encode("ascii") if secret else None

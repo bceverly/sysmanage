@@ -425,7 +425,9 @@ POST-INSTALL)
 	    if (code ~ /^[ \t]*proxy_set_header[ \t]+X-SSL-Client-Cert[ \t]/) { pend = 1; pdepth = depth; pind = lead($0) }
 	}
 	' "$sm_site" > "$sm_bk_dir/.new" 2>/dev/null; then
-	        if cmp -s "$sm_bk_dir/.new" "$sm_site"; then
+	        # cksum, not cmp: cmp is diffutils, absent from minimal EL systems,
+	        # where every upgrade then rewrote the file (Rocky 9, 2026-12-23).
+	        if [ "$(cksum < "$sm_bk_dir/.new")" = "$(cksum < "$sm_site")" ]; then
 	            rm -f "$sm_bk_dir/.new" || true
 	        else
 	            sm_t_before=1

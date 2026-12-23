@@ -9,8 +9,13 @@ email when a user the phishing-resistant requirement covers uses one."""
 # pylint: disable=missing-function-docstring,redefined-outer-name,unused-import
 
 from datetime import datetime
+from pathlib import Path
 from unittest.mock import patch
 
+import polib
+import pytest
+
+from backend import i18n
 from backend.services import mfa_service
 from backend.services import passkey_backup_codes as pbc
 from backend.services import passkey_policy as pp
@@ -149,7 +154,22 @@ def test_the_alert_never_raises(db):
         assert pbc.note_use(db, user, "sign-in", email_send_fn=_boom) == 0
 
 
-def test_the_message_is_translated_with_its_numbers():
+@pytest.fixture
+def compiled_catalogs(tmp_path, monkeypatch):
+    """The .mo catalogs are build output (not in the repository): compile the
+    shipped .po files into a temporary directory, as the other translation
+    tests do, so this passes on a fresh checkout (CI), not only where a
+    developer ran `make i18n-compile-backend`."""
+    source = Path(i18n.__file__).resolve().parent / "locales"
+    for po_path in source.glob("*/LC_MESSAGES/messages.po"):
+        target = tmp_path / po_path.parent.relative_to(source)
+        target.mkdir(parents=True)
+        polib.pofile(str(po_path)).save_as_mofile(str(target / "messages.mo"))
+    monkeypatch.setattr(i18n, "_locale_dir", lambda: str(tmp_path))
+    monkeypatch.setattr(i18n, "TRANSLATIONS", {})
+
+
+def test_the_message_is_translated_with_its_numbers(compiled_catalogs):
     subject, body = pbc.use_message("u@example.com", 3, "de")
     assert "Backup-Code" in subject
     assert "u@example.com" in body and "3" in body

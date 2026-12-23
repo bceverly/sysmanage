@@ -50,6 +50,83 @@ sysmanage_proxy_secret() {
             chmod 0600 "$sm_pa" || true
         fi
     fi
+    # The admin's copy of the example site file (2026-12-23): the same
+    # idempotent patch the packages' preflight applies to theirs.
+    sm_nginx_bin='/usr/local/sbin/nginx'
+    sm_nginx='/usr/local/sbin/nginx'
+    sm_reload='rcctl reload nginx'
+    if [ -x '/usr/local/lib/sysmanage-nginx/sbin/nginx' ]; then
+        sm_nginx_bin='/usr/local/lib/sysmanage-nginx/sbin/nginx'
+        sm_nginx='/usr/local/lib/sysmanage-nginx/sbin/nginx -c /etc/sysmanage-nginx/nginx.conf'
+        sm_reload='rcctl reload sysmanage_nginx'
+    fi
+    sm_have_nginx=0
+    if [ -x "$sm_nginx_bin" ]; then sm_have_nginx=1; fi
+    sm_site_was=$(cksum < '/etc/nginx/conf.d/sysmanage-nginx.conf' 2>/dev/null || true)
+    sm_refused="$(dirname "$sm_pa")/site-backups/.refused"
+    if [ -n "$sm_site_was" ] && [ "$(cat "$sm_refused" 2>/dev/null)" = "$sm_site_was" ]; then
+        sm_site_was=''
+    fi
+    if [ -n "$sm_site_was" ]; then
+    sm_nbk=$(find "$(dirname "$sm_pa")/site-backups" -name '*-proxy-auth' 2>/dev/null | wc -l)
+    # The packaged site file sends the proxy secret (2026-12-23): add only what
+    # is missing; a second run changes nothing.
+    sm_site='/etc/nginx/conf.d/sysmanage-nginx.conf'
+    if [ -f "$sm_site" ] && [ ! -L "$sm_site" ] && grep -q 'X-SSL-Client-Cert' "$sm_site" 2>/dev/null \
+        && grep -Eq '^[[:space:]]*include[[:space:]][^;#]*agent-mtls[*][.]conf' "$sm_site" 2>/dev/null; then
+        sm_bk_dir="$(dirname "$sm_pa")/site-backups"
+        sm_needset=1
+        if grep -Eq '^[[:space:]]*set[[:space:]]+[$]sysmanage_proxy_auth[[:space:]]' "$sm_site" 2>/dev/null; then sm_needset=0; fi
+        if mkdir -p "$sm_bk_dir" 2>/dev/null && awk -v needset="$sm_needset" 'function n(s, c,   k, i) { k = 0; for (i = 1; i <= length(s); i++) if (substr(s, i, 1) == c) k++; return k }
+    function lead(s,   t) { t = s; sub(/[^ \t].*$/, "", t); return t }
+    {
+        code = $0; sub(/#.*$/, "", code)
+        if (needset && code ~ /^[ \t]*include[ \t][^;]*agent-mtls[*][.]conf[ \t]*;/) {
+            print lead($0) "set $sysmanage_proxy_auth \"\";"; needset = 0
+        }
+        if (code ~ /X-SysManage-Proxy-Auth/) pend = 0
+        closes = n(code, "}")
+        if (pend && closes > 0 && depth - closes < pdepth) {
+            print pind "proxy_set_header X-SysManage-Proxy-Auth $sysmanage_proxy_auth;"; pend = 0
+        }
+        print
+        depth += n(code, "{") - closes
+        if (code ~ /^[ \t]*proxy_set_header[ \t]+X-SSL-Client-Cert[ \t]/) { pend = 1; pdepth = depth; pind = lead($0) }
+    }
+    ' "$sm_site" > "$sm_bk_dir/.new" 2>/dev/null; then
+            # cksum, not cmp: cmp is diffutils, absent from minimal EL systems,
+            # where every upgrade then rewrote the file (Rocky 9, 2026-12-23).
+            if [ "$(cksum < "$sm_bk_dir/.new")" = "$(cksum < "$sm_site")" ]; then
+                rm -f "$sm_bk_dir/.new" || true
+            else
+                sm_t_before=1
+                if [ "$sm_have_nginx" = 1 ] && ! $sm_nginx -t >/dev/null 2>&1; then sm_t_before=0; fi
+                sm_bk="$sm_bk_dir/$(basename "$sm_site").bak-$(date +%Y%m%d%H%M%S)-proxy-auth"
+                # cat > keeps the file's owner, mode and inode (and any symlink to it).
+                if cp -p "$sm_site" "$sm_bk" && cat "$sm_bk_dir/.new" > "$sm_site"; then
+                    if [ "$sm_have_nginx" = 1 ] && [ "$sm_t_before" = 1 ] && ! $sm_nginx -t >/dev/null 2>&1; then
+                        cat "$sm_bk" > "$sm_site" || true
+                        echo "[!] $sm_site: nginx refused the proxy secret lines, so the file was put back as it was."
+                        echo "    Add them by hand (see the packaged site file), then reload nginx."
+                    else
+                        echo "[OK] $sm_site now sends the proxy secret (your old copy: $sm_bk)."
+                    fi
+                else
+                    echo "[!] Could not update $sm_site (your old copy, if made: $sm_bk)."
+                fi
+                rm -f "$sm_bk_dir/.new" || true
+            fi
+        else
+            rm -f "$sm_bk_dir/.new" 2>/dev/null || true
+        fi
+    fi
+    sm_site_now=$(cksum < '/etc/nginx/conf.d/sysmanage-nginx.conf' 2>/dev/null || true)
+    if [ "$sm_site_now" != "$sm_site_was" ]; then
+        echo "    Reload nginx to use it: $sm_reload"
+    elif [ "$(find "$(dirname "$sm_pa")/site-backups" -name '*-proxy-auth' 2>/dev/null | wc -l)" -gt "$sm_nbk" ]; then
+        printf '%s\n' "$sm_site_was" > "$sm_refused" 2>/dev/null || true
+    fi
+    fi
 }
 # END GENERATED PROXY SECRET
 

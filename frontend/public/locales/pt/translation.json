@@ -5352,7 +5352,8 @@
       "scannerTemp": "Cópia temporária de um arquivo que um scanner estava lendo",
       "agent": "Dados, logs ou quarentena do próprio agente do SysManage, detectados pelo feed de regras do SysManage",
       "server": "Um arquivo de mecanismo do servidor SysManage, detectado pelo feed de regras do SysManage",
-      "source": "Um arquivo de código-fonte, de teste ou de log do SysManage, detectado pelo feed de regras do SysManage"
+      "source": "Um arquivo de código-fonte, de teste ou de log do SysManage, detectado pelo feed de regras do SysManage",
+      "hostRemoved": "O host foi excluído, portanto nenhuma verificação pode verificar esta detecção novamente"
     },
     "alwaysSkipped": {
       "title": "Sempre ignorado",

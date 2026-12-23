@@ -62,6 +62,8 @@ router = APIRouter()
 # The name failures of anonymous passwordless attempts are recorded under
 # when no account could be found (the per-IP counters are what matter).
 _UNKNOWN = "passkey-sign-in"
+# The audit-log description of a refused passwordless sign-in.
+_PASSWORDLESS_FAILED = "Passkey sign-in failed"
 
 
 class PendingRequest(BaseModel):
@@ -247,7 +249,7 @@ def _check_second_factor(db: Session, user, jti: str, request) -> None:
     parsed, passkey = passkey_service.find_credential(db, request.credential)
     if passkey.user_id != user.id:
         raise PasskeyError("unknown")
-    passkey_service.verify_assertion(db, parsed, passkey, expected)
+    passkey_service.verify_assertion(parsed, passkey, expected)
 
 
 # nosemgrep: sysmanage-route-without-auth -- MFA step: needs the MFA-pending token
@@ -311,21 +313,19 @@ def _passwordless_user(db: Session, request, client_ip, user_agent):
         )
         parsed, passkey = passkey_service.find_credential(db, request.credential)
     except PasskeyError as exc:
-        _reject(db, None, client_ip, user_agent, exc.reason, "Passkey sign-in failed")
+        _reject(db, None, client_ip, user_agent, exc.reason, _PASSWORDLESS_FAILED)
     user = db.query(models.User).filter(models.User.id == passkey.user_id).first()
     if user is None or not user.active:
-        _reject(db, None, client_ip, user_agent, "inactive", "Passkey sign-in failed")
+        _reject(db, None, client_ip, user_agent, "inactive", _PASSWORDLESS_FAILED)
     _refuse_if_account_locked(user, client_ip, user_agent)
     if not passkey_service.user_handle_matches(parsed, user):
-        _reject(
-            db, user, client_ip, user_agent, "user_handle", "Passkey sign-in failed"
-        )
+        _reject(db, user, client_ip, user_agent, "user_handle", _PASSWORDLESS_FAILED)
     try:
-        passkey_service.verify_assertion(db, parsed, passkey, expected)
+        passkey_service.verify_assertion(parsed, passkey, expected)
     except PasskeyCloned as exc:
         _cloned(db, user, exc, client_ip, user_agent)
     except PasskeyError as exc:
-        _reject(db, user, client_ip, user_agent, exc.reason, "Passkey sign-in failed")
+        _reject(db, user, client_ip, user_agent, exc.reason, _PASSWORDLESS_FAILED)
     return user
 
 

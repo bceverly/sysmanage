@@ -5352,7 +5352,8 @@
       "scannerTemp": "扫描器读取文件时生成的临时副本",
       "agent": "SysManage 代理自身的数据、日志或隔离区，由 SysManage 规则源检出",
       "server": "SysManage 服务器的引擎文件，由 SysManage 规则源检出",
-      "source": "SysManage 的源代码、测试或日志文件，由 SysManage 规则源检出"
+      "source": "SysManage 的源代码、测试或日志文件，由 SysManage 规则源检出",
+      "hostRemoved": "该主机已被删除，因此任何扫描都无法重新检查此发现"
     },
     "alwaysSkipped": {
       "title": "始终跳过",

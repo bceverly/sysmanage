@@ -169,3 +169,127 @@ def test_every_packaged_preflight_patches_its_own_site():
         conf = render.PLATFORMS[platform]["CONF_PATH"]
         assert f"sm_site='{conf}'" in block, platform
         assert block.index("sm_site=") < block.index("does not send the proxy secret")
+
+
+def test_spec_preflights_escape_every_percent():
+    """rpm expands macros in a spec's scriptlets: a bare ``%S`` (from the
+    backup's date stamp) failed the server RPM build on rpm 6.  Every percent
+    in a spec's generated block must be rpm's literal ``%%``."""
+    render = _module("render_nginx_configs")
+    for platform in ("centos", "opensuse"):
+        for script in render._post_install_scripts(platform):
+            if not str(script).endswith(".spec"):
+                continue
+            text = Path(script).read_text(encoding="utf-8")
+            start = text.index(render.PREFLIGHT_BEGIN)
+            block = text[start : text.index(render.PREFLIGHT_END, start)]
+            assert "%" in block, script
+            assert "%" not in block.replace("%%", ""), script
+
+
+def _rc_patch(tmp_path, site, nginx=None, shell="sh"):
+    """Run an rc script's generated function (secret + site patch) against
+    ``site``; ``nginx`` is a fake system nginx (its -t result), else none."""
+    module = _module("nginx_proxy_auth")
+    row = (
+        str(site),
+        nginx or str(tmp_path / "no-such-nginx"),
+        "rcctl reload nginx",
+        str(tmp_path / "no-such-sysmanage-nginx"),
+        "/nonexistent.conf",
+        "rcctl reload sysmanage_nginx",
+    )
+    snippet = tmp_path / "snip" / "agent-mtls-proxy-auth.conf"
+    block = module.function_block(str(snippet), "wheel", "", row)
+    script = tmp_path / "rc.sh"
+    script.write_text(block + "sysmanage_proxy_secret\n", encoding="utf-8")
+    return subprocess.run(
+        [shell, str(script)], check=True, capture_output=True, text=True
+    )
+
+
+def test_rc_scripts_patch_the_admins_site_file():
+    module = _module("nginx_proxy_auth")
+    for script, row in module.RC_SITE_FILES.items():
+        text = script.read_text(encoding="utf-8")
+        assert f"sm_site='{row[0]}'" in text, script
+        assert f"sm_reload='{row[2]}'" in text, script
+        assert "rcctl restart" not in text.split(module.FUNCTION_END)[0]
+    assert set(module.RC_SITE_FILES) <= set(module.FUNCTION_SCRIPTS)
+
+
+def test_rc_patch_says_how_to_reload_and_a_second_start_is_silent(tmp_path):
+    site = tmp_path / "sysmanage-nginx.conf"
+    site.write_text(_old_site(), encoding="utf-8")
+    first = _rc_patch(tmp_path, site)
+    assert "now sends the proxy secret" in first.stdout
+    assert "Reload nginx to use it: rcctl reload nginx" in first.stdout
+    assert site.read_text(encoding="utf-8").count(HEADER) == 2
+    second = _rc_patch(tmp_path, site)
+    assert second.stdout == ""
+    assert len(_backups(tmp_path)) == 1
+
+
+def test_rc_patch_refused_by_nginx_is_not_retried_every_start(tmp_path):
+    fake = tmp_path / "fake-nginx"
+    site = tmp_path / "sysmanage-nginx.conf"
+    fake.write_text(
+        f"#!/bin/sh\n! grep -q X-SysManage-Proxy-Auth '{site}'\n", encoding="utf-8"
+    )
+    fake.chmod(0o755)
+    site.write_text(_old_site(), encoding="utf-8")
+    first = _rc_patch(tmp_path, site, nginx=str(fake))
+    assert "put back as it was" in first.stdout
+    assert "Reload nginx" not in first.stdout
+    assert site.read_text(encoding="utf-8") == _old_site()
+    assert (tmp_path / "snip" / "site-backups" / ".refused").is_file()
+    assert len([b for b in _backups(tmp_path) if ".bak-" in b]) == 1
+    # Remembered: the next start neither retries nor leaves another backup.
+    assert _rc_patch(tmp_path, site, nginx=str(fake)).stdout == ""
+    assert len([b for b in _backups(tmp_path) if ".bak-" in b]) == 1
+    # An edit to the file clears it: the patch is tried again.
+    site.write_text(_old_site() + "# edited\n", encoding="utf-8")
+    assert "put back as it was" in _rc_patch(tmp_path, site, nginx=str(fake)).stdout
+
+
+def test_rc_patch_with_no_site_file_does_nothing(tmp_path):
+    out = _rc_patch(tmp_path, tmp_path / "missing.conf")
+    assert "Reload nginx" not in out.stdout
+    assert not _backups(tmp_path)
+
+
+def test_site_patch_needs_no_cmp(tmp_path):
+    """Minimal EL systems have no cmp (diffutils): there the patch took every
+    packaged site file for changed, rewrote it and left a backup on each
+    install (Rocky 9 container, 2026-12-23).  Only base tools on PATH here."""
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for tool in ("awk", "grep", "cksum", "mkdir", "cat", "cp", "rm", "date"):
+        found = shutil.which(tool)
+        if found is None:
+            pytest.skip(f"no {tool}")
+        (tools / tool).symlink_to(found)
+    for tool in ("basename", "dirname"):
+        if shutil.which(tool):
+            (tools / tool).symlink_to(shutil.which(tool))
+    module = _module("nginx_proxy_auth")
+    assert "cmp -s" not in module.SITE_PATCH_SHELL
+    site = tmp_path / "sysmanage-nginx.conf"
+    shutil.copy(PACKAGED, site)
+    script = tmp_path / "patch.sh"
+    script.write_text(
+        "sm_have_nginx=0\n"
+        f"sm_pa='{tmp_path / 'snip' / 'agent-mtls-proxy-auth.conf'}'\n"
+        + module.SITE_PATCH_SHELL.replace("@CONF_PATH@", str(site)),
+        encoding="utf-8",
+    )
+    out = subprocess.run(
+        [shutil.which("sh"), "-e", str(script)],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={"PATH": str(tools)},
+    )
+    assert out.stdout == ""
+    assert site.read_bytes() == PACKAGED.read_bytes()
+    assert not [b for b in _backups(tmp_path) if ".bak-" in b]

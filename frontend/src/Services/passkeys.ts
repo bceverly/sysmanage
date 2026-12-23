@@ -36,7 +36,11 @@ export const toBase64Url = (buffer: ArrayBuffer | ArrayBufferView): string => {
     : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   let text = '';
   bytes.forEach((b) => { text += String.fromCodePoint(b); });
-  return globalThis.btoa(text).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  const encoded = globalThis.btoa(text).replaceAll('+', '-').replaceAll('/', '_');
+  // Drop the '=' padding by index, not with a /=+$/ regex (backtracking).
+  let end = encoded.length;
+  while (end > 0 && encoded[end - 1] === '=') end -= 1;
+  return encoded.slice(0, end);
 };
 
 export const fromBase64Url = (value: string): ArrayBuffer => {
@@ -151,7 +155,7 @@ export type BrowserProblem = 'insecure' | 'unsupported' | null;
  */
 export const browserProblem = (): BrowserProblem => {
   if (!globalThis.isSecureContext) return 'insecure';
-  if (typeof globalThis.PublicKeyCredential === 'undefined' || !globalThis.navigator?.credentials) {
+  if (globalThis.PublicKeyCredential === undefined || !globalThis.navigator?.credentials) {
     return 'unsupported';
   }
   return null;

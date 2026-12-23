@@ -5352,7 +5352,8 @@
       "scannerTemp": "Copia temporal de un archivo que un escáner estaba leyendo",
       "agent": "Datos, registros o cuarentena propios del agente de SysManage, detectados por el feed de reglas de SysManage",
       "server": "Un archivo de motor del servidor de SysManage, detectado por el feed de reglas de SysManage",
-      "source": "Un archivo de código fuente, de prueba o de registro de SysManage, detectado por el feed de reglas de SysManage"
+      "source": "Un archivo de código fuente, de prueba o de registro de SysManage, detectado por el feed de reglas de SysManage",
+      "hostRemoved": "El host se eliminó, por lo que ningún análisis puede volver a comprobar este hallazgo"
     },
     "alwaysSkipped": {
       "title": "Siempre omitido",

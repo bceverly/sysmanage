@@ -541,9 +541,12 @@ def test_powershell_checks_every_published_checksum(tmp_path, sums, broken, expe
                 timeout=120,
             )
         except subprocess.TimeoutExpired:
-            pytest.skip("pwsh did not answer within 120 s on this machine")
+            result = None
     finally:
         server.shutdown()
+        server.server_close()
+    if result is None:
+        pytest.skip("pwsh did not answer within 120 s on this machine")
     output = result.stdout + result.stderr
     assert expected in output, output
     assert (result.returncode == 0) == (expected == "OK"), output

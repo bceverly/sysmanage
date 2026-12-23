@@ -5352,7 +5352,8 @@
       "scannerTemp": "Tijdelijke kopie van een bestand dat een scanner aan het lezen was",
       "agent": "Eigen gegevens, logboeken of quarantaine van de SysManage-agent, gevonden door de SysManage-regelfeed",
       "server": "Een engine-bestand van de SysManage-server, gevonden door de SysManage-regelfeed",
-      "source": "Een bron-, test- of logbestand van SysManage, gevonden door de SysManage-regelfeed"
+      "source": "Een bron-, test- of logbestand van SysManage, gevonden door de SysManage-regelfeed",
+      "hostRemoved": "De host is verwijderd, dus geen enkele scan kan deze bevinding opnieuw controleren"
     },
     "alwaysSkipped": {
       "title": "Altijd overgeslagen",

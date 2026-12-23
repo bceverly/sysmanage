@@ -5352,7 +5352,8 @@
       "scannerTemp": "스캐너가 읽던 파일의 임시 복사본",
       "agent": "SysManage 에이전트 자체의 데이터, 로그 또는 격리 영역(SysManage 규칙 피드가 탐지)",
       "server": "SysManage 서버 엔진 파일(SysManage 규칙 피드가 탐지)",
-      "source": "SysManage 소스, 테스트 또는 로그 파일(SysManage 규칙 피드가 탐지)"
+      "source": "SysManage 소스, 테스트 또는 로그 파일(SysManage 규칙 피드가 탐지)",
+      "hostRemoved": "호스트가 삭제되어 어떤 검사로도 이 탐지 결과를 다시 확인할 수 없습니다"
     },
     "alwaysSkipped": {
       "title": "항상 건너뜀",

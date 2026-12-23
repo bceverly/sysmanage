@@ -212,8 +212,10 @@ def _install_script(
         'case "$sm_family" in',
         *(f"  {f}) {_shell_function_name(f)} ;;" for f in families),
         "  *)",
-        '    echo "sysmanage: no agent install recipe for this system;'
-        ' see https://sysmanage.org/download/" >&2',
+        (
+            '    echo "sysmanage: no agent install recipe for this system;'
+            ' see https://sysmanage.org/download/" >&2'
+        ),
         "    exit 1",
         "    ;;",
         "esac",
@@ -294,15 +296,21 @@ def render_powershell(agent_yaml: str, server_url: str) -> str:
         "# Run once as an administrator or SYSTEM, for example saved as",
         "# C:\\Windows\\Setup\\Scripts\\sysmanage-agent.ps1 and started from",
         "# SetupComplete.cmd or an unattend.xml FirstLogonCommands entry:",
-        "#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "
-        "C:\\Windows\\Setup\\Scripts\\sysmanage-agent.ps1",
+        (
+            "#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "
+            "C:\\Windows\\Setup\\Scripts\\sysmanage-agent.ps1"
+        ),
         "$ErrorActionPreference = 'Stop'",
-        "[Net.ServicePointManager]::SecurityProtocol = "
-        "[Net.ServicePointManager]::SecurityProtocol -bor "
-        "[Net.SecurityProtocolType]::Tls12",
+        (
+            "[Net.ServicePointManager]::SecurityProtocol = "
+            "[Net.ServicePointManager]::SecurityProtocol -bor "
+            "[Net.SecurityProtocolType]::Tls12"
+        ),
         f"$smBase = '{WINDOWS_MSI_BASE}'",
-        "$smArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') "
-        "{ 'arm64' } else { 'x64' }",
+        (
+            "$smArch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') "
+            "{ 'arm64' } else { 'x64' }"
+        ),
         "$smDir = Join-Path $env:ProgramData 'SysManage'",
         "$smConfig = Join-Path $smDir 'sysmanage-agent.yaml'",
         "New-Item -ItemType Directory -Force -Path $smDir | Out-Null",
@@ -314,8 +322,10 @@ def render_powershell(agent_yaml: str, server_url: str) -> str:
         "'@",
         "Set-Content -LiteralPath $smConfig -Value $smYaml -Encoding ASCII",
         "# SYSTEM and Administrators only (SIDs, so any display language works).",
-        "icacls.exe $smConfig /inheritance:r /grant:r '*S-1-5-18:(F)' "
-        "'*S-1-5-32-544:(F)' | Out-Null",
+        (
+            "icacls.exe $smConfig /inheritance:r /grant:r '*S-1-5-18:(F)' "
+            "'*S-1-5-32-544:(F)' | Out-Null"
+        ),
         "",
         "$smWeb = New-Object System.Net.WebClient",
         '$smVersion = $smWeb.DownloadString("$smBase/latest.txt").Trim()',
@@ -325,24 +335,34 @@ def render_powershell(agent_yaml: str, server_url: str) -> str:
         "# Each published checksum (.sha512 and .sha256) must match; one the",
         "# mirror does not have (404) is skipped, but at least one must exist.",
         "function Get-SmSum([string]$Url) {",
-        "    try { return ($smWeb.DownloadString($Url).Trim() -split '\\s+')[0]"
-        ".ToLowerInvariant() }",
+        (
+            "    try { return ($smWeb.DownloadString($Url).Trim() -split '\\s+')[0]"
+            ".ToLowerInvariant() }"
+        ),
         "    catch {",
         "        $e = $_.Exception",
-        "        while ($e -and -not ($e -is [System.Net.WebException])) "
-        "{ $e = $e.InnerException }",
-        "        if ($e -and $e.Response -and [int]$e.Response.StatusCode -eq 404) "
-        "{ return $null }",
+        (
+            "        while ($e -and -not ($e -is [System.Net.WebException])) "
+            "{ $e = $e.InnerException }"
+        ),
+        (
+            "        if ($e -and $e.Response -and [int]$e.Response.StatusCode -eq 404) "
+            "{ return $null }"
+        ),
         "        throw",
         "    }",
         "}",
         "$smChecked = 0",
         "foreach ($smAlg in @('SHA512', 'SHA256')) {",
-        '    $smExpected = Get-SmSum "$smBase/packages/$smVersion/$smFile.'
-        '$($smAlg.ToLowerInvariant())"',
+        (
+            '    $smExpected = Get-SmSum "$smBase/packages/$smVersion/$smFile.'
+            '$($smAlg.ToLowerInvariant())"'
+        ),
         "    if ($null -eq $smExpected) { continue }",
-        "    $smActual = (Get-FileHash -Algorithm $smAlg -LiteralPath $smMsi)"
-        ".Hash.ToLowerInvariant()",
+        (
+            "    $smActual = (Get-FileHash -Algorithm $smAlg -LiteralPath $smMsi)"
+            ".Hash.ToLowerInvariant()"
+        ),
         "    if ($smActual -ne $smExpected) {",
         "        Remove-Item -LiteralPath $smMsi -Force",
         "        throw 'sysmanage-agent: checksum mismatch, not installed'",
@@ -353,8 +373,10 @@ def render_powershell(agent_yaml: str, server_url: str) -> str:
         "    Remove-Item -LiteralPath $smMsi -Force",
         "    throw 'sysmanage-agent: no published checksum, not installed'",
         "}",
-        "$smProc = Start-Process -FilePath msiexec.exe -Wait -PassThru "
-        "-ArgumentList @('/i', \"`\"$smMsi`\"\", '/qn', '/norestart')",
+        (
+            "$smProc = Start-Process -FilePath msiexec.exe -Wait -PassThru "
+            "-ArgumentList @('/i', \"`\"$smMsi`\"\", '/qn', '/norestart')"
+        ),
         "Remove-Item -LiteralPath $smMsi -Force",
         "if (@(0, 3010) -notcontains $smProc.ExitCode) {",
         '    throw "sysmanage-agent: msiexec failed with exit code $($smProc.ExitCode)"',

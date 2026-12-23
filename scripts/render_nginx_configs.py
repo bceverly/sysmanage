@@ -706,6 +706,16 @@ def preflight_block(platform: str, indent: str = "") -> str:
     return "\n".join(lines) + "\n"
 
 
+def _escape_for(script, block: str) -> str:
+    """rpm expands macros in a spec's scriptlets: a bare ``%S`` (from
+    ``date +%Y%m%d%H%M%S``) is its SOURCE macro and fails the build ("%S:
+    argument expected", rpm 6, 2026-12-23).  ``%%`` is rpm's literal percent,
+    so the scriptlet runs exactly the generated shell."""
+    if Path(script).suffix == ".spec":
+        return block.replace("%", "%%")
+    return block
+
+
 def inject_preflight(platform: str, check: bool) -> str:
     """Refresh the generated preflight inside the post-install scripts."""
     problems = [
@@ -713,7 +723,9 @@ def inject_preflight(platform: str, check: bool) -> str:
             script,
             PREFLIGHT_BEGIN,
             PREFLIGHT_END,
-            lambda indent: preflight_block(platform, indent),
+            lambda indent, script=script: _escape_for(
+                script, preflight_block(platform, indent)
+            ),
             check,
             "TLS preflight",
         )

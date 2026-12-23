@@ -62,7 +62,8 @@ const adminToken = async (request: APIRequestContext): Promise<string> => {
 };
 
 const newUser = async (request: APIRequestContext): Promise<string> => {
-  const email = `e2e-test-pk-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  // randomUUID, not Math.random: the address becomes a sign-in identity.
+  const email = `e2e-test-pk-${Date.now()}-${crypto.randomUUID().slice(0, 8)}@example.com`;
   const token = await adminToken(request);
   const response = await request.post(`${API}/api/v1/user`, {
     headers: { Authorization: `Bearer ${token}` },
