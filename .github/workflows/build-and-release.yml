@@ -1034,6 +1034,15 @@ jobs:
           make installer-rpm-centos
           echo "Produced:"
           ls -1 installer/dist/sysmanage-*.rpm
+          # The lead's major version byte is 3 for the v4 package format and 4
+          # for v6 (rpm 4.18 has no RPMFORMAT query tag, so read the byte):
+          # rpm 6 here builds v6 unless told _rpmformat 4 (the Makefile does).
+          for r in installer/dist/sysmanage-*.rpm; do
+            if [ "$(od -An -tu1 -j4 -N1 "$r" | tr -d ' ')" != 3 ]; then
+              echo "::error::$r is not in the v4 package format: rpm 4 (EL, SUSE) may not install it"
+              exit 1
+            fi
+          done
 
       - name: Upload the RPM as artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -1137,6 +1146,15 @@ jobs:
         run: |
           echo "Building OpenSUSE RPM for version: ${VERSION}"
           make installer-rpm-opensuse
+          # The lead's major version byte is 3 for the v4 package format and 4
+          # for v6 (rpm 4.18 has no RPMFORMAT query tag, so read the byte):
+          # rpm 6 here builds v6 unless told _rpmformat 4 (the Makefile does).
+          for r in installer/dist/sysmanage-*.rpm; do
+            if [ "$(od -An -tu1 -j4 -N1 "$r" | tr -d ' ')" != 3 ]; then
+              echo "::error::$r is not in the v4 package format: rpm 4 (EL, SUSE) may not install it"
+              exit 1
+            fi
+          done
           # The openSUSE spec emits the same sysmanage-<ver>-1.x86_64.rpm
           # filename as the CentOS/RHEL/Fedora spec, so the two collide as
           # GitHub release assets -- the survivor (openSUSE, which Requires:
@@ -3428,6 +3446,10 @@ jobs:
           find release-files/ -type f -empty -delete 2>/dev/null || true
           # Also remove very small JSON files (likely failed SBOM generation)
           find release-files/ -name "*.json" -size -500c -delete 2>/dev/null || true
+          # A SHA-512 beside every release file (ROADMAP 28.28); a .sha256
+          # that exists is rewritten with it (kept for one transition release).
+          # The signing step below rewrites both for any file it re-signs.
+          bash scripts/release-checksums.sh release-files
 
           echo "Release files:"
           ls -la release-files/
@@ -3668,17 +3690,37 @@ jobs:
               printf '%s' "${APT_SIGNING_PASSPHRASE:-}" > "$GNUPGHOME_RPM/pp"
               chmod 600 "$GNUPGHOME_RPM/pp"
               KEY_NOBANG="${APT_SIGNING_KEY_ID%!}"
+              # rpm 6 (this Ubuntu 26.04 runner) signs only in its new OpenPGP
+              # header, which rpm 4 (EL8, EL9, Azure Linux, SUSE) does not
+              # read, so dnf's gpgcheck=1 took the package for unsigned.
+              # --rpmv4 adds the v4 header signature rpm 4 checks; rpm 4's
+              # rpmsign has no such option and needs none.
+              RPMV4=""
+              if rpmsign --help 2>&1 | grep -q -- '--rpmv4'; then RPMV4="--rpmv4"; fi
               echo "$RPMS" | while IFS= read -r r; do
                 [ -n "$r" ] || continue
+                # Already carries the signature rpm 4 reads: left byte for
+                # byte, so the sync does not upload it again and the
+                # regenerated repodata matches what is live.
+                if [ "$(rpm -qp --qf '%{RSAHEADER:pgpsig}' "$r" 2>/dev/null)" != "(none)" ]; then
+                  continue
+                fi
                 # Our options go in _gpg_sign_cmd_extra_args, never a whole
                 # __gpg_sign_cmd: rpm 6 (Ubuntu 26.04) dropped the argv0
                 # "gpg" word that rpm 4's command carried, so an override
                 # written for one breaks the other.  __gpg is pinned because
                 # rpm 4.18 defaults to gpg2, which is not installed.
-                GNUPGHOME="$GNUPGHOME_RPM" rpmsign --addsign \
+                # --resign, not --addsign: --addsign skips a package this key
+                # already signed in the v6 header, adding nothing rpm 4 reads.
+                # shellcheck disable=SC2086  # RPMV4 is empty or one option
+                GNUPGHOME="$GNUPGHOME_RPM" rpmsign --resign $RPMV4 \
                   --define "_gpg_name $KEY_NOBANG" \
                   --define "__gpg /usr/bin/gpg" --define "_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file $GNUPGHOME_RPM/pp --no-secmem-warning" \
                   "$r" >/dev/null || { echo "::error::rpmsign failed for $r"; exit 1; }
+                if [ "$(rpm -qp --qf '%{RSAHEADER:pgpsig}' "$r" 2>/dev/null)" = "(none)" ]; then
+                  echo "::error::$r has no v4 header signature after rpmsign: EL and SUSE would refuse it"
+                  exit 1
+                fi
               done
               GNUPGHOME="$GNUPGHOME_RPM" gpg --batch --armor --export "$KEY_NOBANG" \
                 > repo/server/rpm/RPM-GPG-KEY-sysmanage
@@ -3716,6 +3758,10 @@ jobs:
             gpg --batch --export "${APT_SIGNING_KEY_ID%!}" \
               > repo/server/sysmanage-archive-keyring.gpg
           fi
+          # A SHA-512 beside every package that has a .sha256 (ROADMAP 28.28),
+          # and that .sha256 rewritten from the bytes published: RPMs are
+          # signed above, after their .sha256 was made.
+          bash "${{ github.workspace }}/scripts/release-checksums.sh" --beside-sha256 repo/server
           cd "${{ github.workspace }}"
 
           # Publish to R2 (additive -- never deletes; retention is `make prune-repo`).
@@ -4331,62 +4377,40 @@ jobs:
 
           ## Checksum Verification
 
-          All packages include SHA256 checksums. Download both files and verify:
+          Every file of this release has a \`.sha512\` beside it (and, for this transition, a \`.sha256\`). Download the file and its \`.sha512\`, then check it:
 
-          **Linux (Ubuntu/Debian):**
+          **Linux (Ubuntu/Debian, CentOS/RHEL/Fedora, OpenSUSE/SLES, Alpine):**
           \`\`\`bash
-          sha256sum -c sysmanage_${VERSION}-1_all.deb.sha256
-          \`\`\`
-
-          **OpenBSD:**
-          \`\`\`bash
-          sha256 -C sysmanage-openbsd-port-${VERSION}.tar.gz.sha256 sysmanage-openbsd-port-${VERSION}.tar.gz
-          \`\`\`
-
-          **FreeBSD:**
-          \`\`\`bash
-          sha256 -c sysmanage-${VERSION}.pkg.sha256 sysmanage-${VERSION}.pkg
+          sha512sum -c sysmanage_${VERSION}-1_all.deb.sha512
+          # the same for the .rpm or .apk you downloaded, e.g.
+          # sha512sum -c sysmanage-${VERSION}-alpine322.apk.sha512
           \`\`\`
 
           **macOS:**
           \`\`\`bash
-          shasum -a 256 -c sysmanage-${VERSION}-macos.pkg.sha256
           shasum -a 512 -c sysmanage-${VERSION}-macos.pkg.sha512
+          \`\`\`
+
+          **FreeBSD** (compare the two lines):
+          \`\`\`bash
+          sha512 -q sysmanage-${VERSION}-freebsd15.pkg
+          cut -d' ' -f1 sysmanage-${VERSION}-freebsd15.pkg.sha512
+          \`\`\`
+
+          **OpenBSD:**
+          \`\`\`bash
+          sha512 -c sysmanage-${VERSION}p0.tgz.sha512
           \`\`\`
 
           **NetBSD:**
           \`\`\`bash
-          sha256 -c sysmanage-${VERSION}-netbsd.tgz.sha256 sysmanage-${VERSION}-netbsd.tgz
+          sha512 -c sysmanage-${VERSION}-netbsd.tgz.sha512 sysmanage-${VERSION}-netbsd.tgz
           \`\`\`
 
-          **CentOS/RHEL/Fedora:**
-          \`\`\`bash
-          sha256sum -c sysmanage-${VERSION}-1.*.rpm.sha256
-          \`\`\`
-
-          **OpenSUSE/SLES:**
-          \`\`\`bash
-          sha256sum -c sysmanage-${VERSION}-1.noarch.rpm.sha256
-          \`\`\`
-
-          **Alpine Linux:**
-          \`\`\`bash
-          # For Alpine 3.22 (3.23, 3.24, 3.25: alpine323, alpine324, alpine325):
-          sha256sum -c sysmanage-${VERSION}-alpine322.apk.sha256
-          \`\`\`
-
-          **Windows:**
+          **Windows (PowerShell):**
           \`\`\`powershell
-          # For x64:
-          certutil -hashfile sysmanage-${VERSION}-windows-x64.msi SHA256
-          # Compare output with sysmanage-${VERSION}-windows-x64.msi.sha256
-
-          # For ARM64:
-          certutil -hashfile sysmanage-${VERSION}-windows-arm64.msi SHA256
-          # Compare output with sysmanage-${VERSION}-windows-arm64.msi.sha256
-
-          # Or using PowerShell:
-          (Get-FileHash sysmanage-${VERSION}-windows-x64.msi -Algorithm SHA256).Hash
+          \$F = "sysmanage-${VERSION}-windows-x64.msi"   # or -windows-arm64.msi
+          if ((Get-FileHash \$F -Algorithm SHA512).Hash.ToLower() -eq (Get-Content "\$F.sha512").Split()[0]) { "Checksum verified" } else { throw "Checksum mismatch" }
           \`\`\`
 
           ## Software Bill of Materials (SBOM)
@@ -5829,7 +5853,7 @@ jobs:
           sed -i "s/^Version:.*/Version:        $VERSION/" sysmanage.spec
 
           # Build SRPM
-          rpmbuild -bs sysmanage.spec --define "_topdir $HOME/rpmbuild"
+          rpmbuild -bs sysmanage.spec --define "_topdir $HOME/rpmbuild" --define "_rpmformat 4"
 
           # Find the SRPM
           SRPM=$(find ~/rpmbuild/SRPMS -name "sysmanage-*.src.rpm" | head -1)
@@ -7196,7 +7220,7 @@ jobs:
   # variable are set), tagged <version>, <major.minor> and, on a tag push,
   # latest; BuildKit's SBOM and max provenance attached in the registry; the
   # index signed keylessly with cosign in each registry; the SBOMs and (server
-  # leg) the compose bundle sysmanage-compose-<version>.tar.gz + .sha256
+  # leg) the compose bundle sysmanage-compose-<version>.tar.gz + .sha256 + .sha512
   # attached to the GitHub release.  No third-party action: binfmt, BuildKit
   # and cosign run from images pinned by digest.
   attach-port-trees:
@@ -7433,7 +7457,8 @@ jobs:
           sed "s/^SYSMANAGE_VERSION=.*/SYSMANAGE_VERSION=$VERSION/" \
             container/.env.example > "$out/.env.example"
           tar -C /tmp/sbom/bundle -czf "/tmp/sbom/sysmanage-compose-$VERSION.tar.gz" sysmanage-compose
-          (cd /tmp/sbom && sha256sum "sysmanage-compose-$VERSION.tar.gz" > "sysmanage-compose-$VERSION.tar.gz.sha256")
+          (cd /tmp/sbom && sha256sum "sysmanage-compose-$VERSION.tar.gz" > "sysmanage-compose-$VERSION.tar.gz.sha256" \
+            && sha512sum "sysmanage-compose-$VERSION.tar.gz" > "sysmanage-compose-$VERSION.tar.gz.sha512")
           rm -rf /tmp/sbom/bundle
 
       # Not continue-on-error (ROADMAP 28.6, 2026-12-20): a release whose

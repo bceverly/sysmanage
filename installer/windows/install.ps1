@@ -356,13 +356,37 @@ try {
             Write-Log "ERROR: requirements file not found at $RequirementsFile"
             throw "requirements file not found"
         }
-        Write-Log "Running: pip install --require-hashes $($PipSourceArgs -join ' ') -r $RequirementsFile"
-        & $VenvPython -m pip install --require-hashes @PipSourceArgs -r $RequirementsFile --disable-pip-version-check 2>&1 | Tee-Object -FilePath $LogFile -Append
-
+        # SHA-512 (ROADMAP 28.28): pip accepts a file matching EITHER digest
+        # the lock lists, so the files are fetched into one folder first,
+        # each held to BOTH its SHA-256 and its SHA-512 by
+        # requirements_lock.py (the MSI carries it), and installed from that
+        # folder alone.
+        $PinnedDir = Join-Path $InstallDir "pip-pinned"
+        $LockTool = Join-Path $InstallDir "requirements_lock.py"
+        if (Test-Path $PinnedDir) { Remove-Item $PinnedDir -Recurse -Force -ErrorAction SilentlyContinue }
+        if (-not (Test-Path $LockTool)) {
+            Write-Log "ERROR: requirements_lock.py not found at $LockTool"
+            throw "requirements_lock.py not found"
+        }
+        Write-Log "Running: pip download --require-hashes $($PipSourceArgs -join ' ') -d $PinnedDir -r $RequirementsFile"
+        & $VenvPython -m pip download --require-hashes @PipSourceArgs -d $PinnedDir -r $RequirementsFile --disable-pip-version-check 2>&1 | Tee-Object -FilePath $LogFile -Append
         if ($LASTEXITCODE -eq 0) {
+            Write-Log "Checking every file against both digests in $RequirementsFile..."
+            & $VenvPython -I $LockTool verify $PinnedDir $RequirementsFile 2>&1 | Tee-Object -FilePath $LogFile -Append
+            if ($LASTEXITCODE -ne 0) {
+                Remove-Item $PinnedDir -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Log "ERROR: a file is not the one $RequirementsFile pins; nothing was installed"
+                throw "Failed to verify dependencies"
+            }
+            & $VenvPython -m pip install --require-hashes --no-index --find-links $PinnedDir -r $RequirementsFile --disable-pip-version-check 2>&1 | Tee-Object -FilePath $LogFile -Append
+        }
+        $PipExit = $LASTEXITCODE
+        Remove-Item $PinnedDir -Recurse -Force -ErrorAction SilentlyContinue
+
+        if ($PipExit -eq 0) {
             Write-Log "Dependencies installed successfully"
         } else {
-            Write-Log "ERROR: Failed to install dependencies (exit code $LASTEXITCODE)"
+            Write-Log "ERROR: Failed to install dependencies (exit code $PipExit)"
             throw "Failed to install dependencies"
         }
     } else {

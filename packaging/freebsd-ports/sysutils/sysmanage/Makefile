@@ -156,13 +156,14 @@ MASTER_SITES+=	https://repo.sysmanage.org/server/freebsd/${DISTVERSION}/:prefetc
 # by installing the package and starting the service.
 #
 # The matching entries go in ports/UIDs and ports/GIDs and travel WITH this
-# port in the submission diff.  Use 402: the 253 chosen on 2026-08-09 is
-# upstream's _adsuck (checked against cgit ports/UIDs on 2026-10-07, which
-# also has _i2pd on the agent's old 255).  402 (server), 403 (agent) and 404
-# (canary) were free in both files that day; portmgr may still reassign them,
-# which is routine.  Re-check before submitting.
+# port in the submission diff.  Use 416: the 253 chosen on 2026-08-09 is
+# upstream's _adsuck, and the 402 / 403 / 404 chosen on 2026-10-07 for the
+# server, agent and canary are all taken in GIDs since.  415 (agent), 416
+# (server) and 417 (canary) were free in both cgit ports/UIDs and ports/GIDs
+# on 2026-12-22; portmgr may still reassign them, which is routine.
+# Re-check both files before submitting.
 #
-# The AGENT creates a SEPARATE account (sysmanage-agent, uid 403) and must
+# The AGENT creates a SEPARATE account (sysmanage-agent, uid 415) and must
 # keep it separate: its sudoers policy is root-equivalent, and sharing one
 # account would let a compromise of this web application inherit those
 # grants.  The two ports must never converge on one user.

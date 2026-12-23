@@ -17,7 +17,15 @@ def _seed_hosts(session, *fqdns):
     from backend.persistence.models import Host
 
     for fqdn in fqdns:
-        session.add(Host(id=uuid.uuid4(), fqdn=fqdn, active=True, platform="Linux"))
+        session.add(
+            Host(
+                id=uuid.uuid4(),
+                fqdn=fqdn,
+                active=True,
+                platform="Linux",
+                approval_status="approved",
+            )
+        )
     session.commit()
 
 
@@ -558,9 +566,17 @@ class TestBroadcastCommand:
 
         from backend.persistence.models import Host
 
-        # Three active hosts → expect three enqueues.
+        # Three active, approved hosts → expect three enqueues.
         for fqdn in ("a.example.com", "b.example.com", "c.example.com"):
-            session.add(Host(id=uuid.uuid4(), fqdn=fqdn, active=True, platform="Linux"))
+            session.add(
+                Host(
+                    id=uuid.uuid4(),
+                    fqdn=fqdn,
+                    active=True,
+                    platform="Linux",
+                    approval_status="approved",
+                )
+            )
         session.commit()
 
         mock_queue_ops.enqueue_message = Mock()
@@ -685,3 +701,85 @@ class TestFleetRolesAndTenancy:
             "/api/v1/fleet/agent/other-tenant.example.com", headers=auth_headers
         )
         assert response.status_code == 404
+
+
+@patch("backend.api.fleet.queue_ops")
+def test_broadcast_message_names_the_command_not_its_enum(
+    mock_queue_ops, client, auth_headers, session
+):
+    """The answer said "Command CommandType.GET_SYSTEM_INFO broadcast to 3
+    agents" (str() of the enum; lab 2026-12-22): it names the command."""
+    _seed_hosts(session, "a.example.com", "b.example.com")
+    mock_queue_ops.enqueue_message = Mock()
+    body = {"command_type": "get_system_info", "parameters": {}}
+    data = client.post(
+        "/api/v1/fleet/broadcast/command", json=body, headers=auth_headers
+    ).json()
+    assert data["message"] == "Command get_system_info broadcast to 2 agents"
+    data = client.post(
+        "/api/v1/fleet/platform/Linux/command", json=body, headers=auth_headers
+    ).json()
+    assert data["message"] == "Command get_system_info sent to 2 Linux agents"
+
+
+@patch("backend.api.fleet.queue_ops")
+def test_broadcast_reports_hosts_not_yet_approved_apart(
+    mock_queue_ops, client, auth_headers, session
+):
+    """A host still waiting for approval is queued too (it gets the command
+    once approved) but is not counted in ``sent_to`` (lab 2026-12-22: the
+    answer said 3 for 2 hosts that got it)."""
+    import uuid
+
+    from backend.persistence.models import AuditLog, Host
+
+    _seed_hosts(session, "a.example.com", "b.example.com")
+    session.add(
+        Host(
+            id=uuid.uuid4(),
+            fqdn="new.example.com",
+            active=True,
+            platform="Linux",
+            approval_status="pending",
+        )
+    )
+    session.commit()
+    mock_queue_ops.enqueue_message = Mock()
+    body = {"command_type": "get_system_info", "parameters": {}}
+    data = client.post(
+        "/api/v1/fleet/broadcast/command", json=body, headers=auth_headers
+    ).json()
+    assert data["sent_to"] == 2
+    assert data["awaiting_host_approval"] == 1
+    assert data["message"] == (
+        "Command get_system_info broadcast to 2 agents. Hosts that get the "
+        "command once they are approved (not approved yet): 1"
+    )
+    assert mock_queue_ops.enqueue_message.call_count == 3
+    entry = (
+        session.query(AuditLog)
+        .filter(AuditLog.description == "Sent command get_system_info to 2 hosts")
+        .one()
+    )
+    assert _details(entry)["awaiting_host_approval"] == 1
+
+    mock_queue_ops.enqueue_message.reset_mock()
+    shell = {"command": "uptime"}
+    data = client.post(
+        "/api/v1/fleet/broadcast/shell", json=shell, headers=auth_headers
+    ).json()
+    assert (data["sent_to"], data["awaiting_host_approval"]) == (2, 1)
+
+
+@patch("backend.api.fleet.queue_ops")
+def test_broadcast_with_every_host_approved_adds_no_waiting_text(
+    mock_queue_ops, client, auth_headers, session
+):
+    _seed_hosts(session, "a.example.com")
+    mock_queue_ops.enqueue_message = Mock()
+    body = {"command_type": "get_system_info", "parameters": {}}
+    data = client.post(
+        "/api/v1/fleet/broadcast/command", json=body, headers=auth_headers
+    ).json()
+    assert data["awaiting_host_approval"] == 0
+    assert data["message"] == "Command get_system_info broadcast to 1 agents"

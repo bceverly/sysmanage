@@ -124,13 +124,27 @@ const openSecurityTab = async (page: Page) => {
   await expect(page.getByTestId('passkeys-card')).toBeVisible();
 };
 
-const addPasskey = async (page: Page, name: string) => {
+/** Adds a passkey; the account's first one comes with backup codes, shown
+ *  once in the "Save your backup codes" panel: they are returned. */
+const addPasskey = async (page: Page, name: string): Promise<string[]> => {
   await openSecurityTab(page);
   await page.getByTestId('passkey-add').click();
   await page.locator('#passkey-name').fill(name);
   await page.locator('#passkey-proof-password').fill(PASSWORD);
   await page.getByTestId('passkey-add-confirm').click();
-  await expect(page.getByTestId('passkey-row').filter({ hasText: name })).toBeVisible();
+  const panel = page.getByTestId('backup-codes-panel');
+  const row = page.getByTestId('passkey-row').filter({ hasText: name });
+  await expect(panel.or(row)).toBeVisible();
+  let codes: string[] = [];
+  if (await panel.isVisible()) {
+    codes = (await panel.locator('div').filter({ hasText: /^[A-Z0-9]{4}-[A-Z0-9]{4}$/ }).allTextContents()).map((c) =>
+      c.trim(),
+    );
+    await panel.getByRole('checkbox').check();
+    await panel.getByRole('button', { name: 'Done' }).click();
+  }
+  await expect(row).toBeVisible();
+  return codes;
 };
 
 /** A user with one passkey, signed out again, the authenticator still attached. */
@@ -139,8 +153,8 @@ const userWithPasskey = async (page: Page, request: APIRequestContext) => {
   const authenticator = await virtualAuthenticator(page);
   await passwordStep(page, email);
   await signedIn(page);
-  await addPasskey(page, 'Virtual key');
-  return { email, ...authenticator };
+  const backupCodes = await addPasskey(page, 'Virtual key');
+  return { email, backupCodes, ...authenticator };
 };
 
 test.beforeAll(async ({ request }) => {
@@ -157,9 +171,12 @@ test.beforeAll(async ({ request }) => {
 // ---------------------------------------------------------------------------
 
 test('register a passkey from the Profile page', async ({ page, request }) => {
-  const { cdp, id } = await userWithPasskey(page, request);
+  const { cdp, id, backupCodes } = await userWithPasskey(page, request);
   const row = page.getByTestId('passkey-row').filter({ hasText: 'Virtual key' });
   await expect(row).toContainText('Not used yet');
+  // The first passkey came with backup codes, shown once.
+  expect(backupCodes).toHaveLength(10);
+  await expect(page.getByTestId('passkey-backup-codes')).toContainText('Backup codes left: 10');
   const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId: id });
   expect(credentials).toHaveLength(1);
   expect(credentials[0].isResidentCredential).toBe(true);
@@ -231,10 +248,41 @@ test('the phishing-resistant policy keeps the last passkey and narrows the secon
     await signOut(page);
     await passwordStep(page, email);
     await expect(page.getByTestId('mfa-use-passkey')).toBeVisible();
-    // No authenticator app and no emailed code under the policy.
-    await expect(page.locator('#mfa-code')).toHaveCount(0);
+    // No authenticator app and no emailed code under the policy: the only
+    // fallback is a backup code.
+    await expect(page.locator('#mfa-code')).toBeVisible();
+    await expect(page.getByTestId('mfa-email-code')).toHaveCount(0);
+    await expect(page.getByText('If you cannot use your passkey, enter one of your backup codes.')).toBeVisible();
     await page.getByTestId('mfa-use-passkey').click();
     await signedIn(page);
+  } finally {
+    await setPolicy(request, { phishing_resistant_scope: 'off' });
+  }
+});
+
+test('under the policy a backup code still signs in, and its use is audited', async ({ page, request }) => {
+  const { email, backupCodes } = await userWithPasskey(page, request);
+  expect(backupCodes.length).toBeGreaterThan(0);
+  await setPolicy(request, { phishing_resistant_scope: 'everyone', phishing_resistant_grace_days: 14 });
+  try {
+    await signOut(page);
+    await passwordStep(page, email);
+    await page.locator('#mfa-code').fill(backupCodes[0]);
+    await page.getByRole('button', { name: 'Verify' }).click();
+    await signedIn(page);
+    await openSecurityTab(page);
+    await expect(page.getByTestId('passkey-backup-codes')).toContainText(`Backup codes left: ${backupCodes.length - 1}`);
+
+    const token = await adminToken(request);
+    const audit = await request.get(`${API}/api/v1/audit-log/list`, {
+      headers: { Authorization: `Bearer ${token}` },
+      params: { search: 'Backup code used under the phishing-resistant requirement' },
+    });
+    expect(audit.ok(), `audit list: ${audit.status()} ${await audit.text()}`).toBeTruthy();
+    const entries = (await audit.json()).entries as Array<{ username: string; details: Record<string, unknown> }>;
+    const mine = entries.find((entry) => entry.username === email);
+    expect(mine, 'audit entry for the backup-code use').toBeTruthy();
+    expect(mine?.details).toMatchObject({ action: 'sign-in', backup_codes_left: backupCodes.length - 1 });
   } finally {
     await setPolicy(request, { phishing_resistant_scope: 'off' });
   }
@@ -262,7 +310,7 @@ test('a cloned passkey (counter gone backwards) is refused and disabled', async 
   await expect(page).toHaveURL(/\/login/);
 
   // The password alone still does not sign in: the passkey is no longer
-  // offered, and the second step falls back to an emailed code.
+  // offered, and the second step falls back to a backup or emailed code.
   await page.fill('#userid', email);
   await page.click('button[type="submit"]');
   await page.locator('#password').waitFor({ state: 'visible', timeout: 20000 });

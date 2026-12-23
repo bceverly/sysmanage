@@ -137,7 +137,11 @@ class RejectBody(BaseModel):
 
 
 def _can_approve(current_user, view: Dict[str, Any]) -> bool:
-    """Does ``current_user`` hold what approving this request needs?"""
+    """May ``current_user`` approve this request: someone other than the
+    person who asked for it (approving it would be refused), holding what
+    approving it needs."""
+    if view.get("requested_by") == current_user.userid:
+        return False
     return four_eyes.holds_roles(current_user, view["kind"], view.get("roles"))
 
 

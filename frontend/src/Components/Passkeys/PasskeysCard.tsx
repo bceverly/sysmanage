@@ -37,6 +37,7 @@ import {
   type Passkey,
   type PasskeySummary,
   type Proof,
+  regeneratePasskeyBackupCodes,
   registerPasskey,
   removePasskey,
   renamePasskey,
@@ -44,7 +45,14 @@ import {
 } from '../../Services/passkeys';
 import { parseUTCTimestamp } from '../../utils/dateUtils';
 import { appLocale } from '../../utils/locale';
-import { AddPasskeyDialog, RemovePasskeyDialog, RenamePasskeyDialog } from './PasskeyDialogs';
+import BackupCodesPanel from '../BackupCodesPanel';
+import {
+  AddPasskeyDialog,
+  type CodeKind,
+  NewBackupCodesDialog,
+  RemovePasskeyDialog,
+  RenamePasskeyDialog,
+} from './PasskeyDialogs';
 import { browserProblemText, passkeyErrorText, serverProblemText } from './passkeyText';
 
 const when = (value: string | null): string => parseUTCTimestamp(value)?.toLocaleString(appLocale()) ?? '';
@@ -166,7 +174,36 @@ const PasswordlessSwitch: React.FC<{
   );
 };
 
-type DialogState = { kind: 'add' } | { kind: 'rename'; passkey: Passkey } | { kind: 'remove'; passkey: Passkey } | null;
+/** Backup codes left, for a passkey user without an authenticator app (whose
+ *  codes come with the app and are shown on its card). */
+const BackupCodesLine: React.FC<{ summary: PasskeySummary; busy: boolean; onNew: () => void }> = ({
+  summary,
+  busy,
+  onNew,
+}) => {
+  const { t } = useTranslation();
+  if (summary.authenticator_enrolled || summary.passkeys.length === 0) return null;
+  const left = summary.backup_codes_left ?? 0;
+  return (
+    <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 2 }} data-testid="passkey-backup-codes">
+      <Chip
+        size="small"
+        color={left > 2 ? 'default' : 'warning'}
+        label={t('passkeys.backupCodes.left', 'Backup codes left: {{left}}', { left })}
+      />
+      <Button size="small" disabled={busy} onClick={onNew} data-testid="passkey-new-codes">
+        {t('passkeys.backupCodes.newButton', 'New backup codes')}
+      </Button>
+    </Stack>
+  );
+};
+
+type DialogState =
+  | { kind: 'add' }
+  | { kind: 'rename'; passkey: Passkey }
+  | { kind: 'remove'; passkey: Passkey }
+  | { kind: 'codes' }
+  | null;
 
 const PasskeysCard: React.FC = () => {
   const { t } = useTranslation();
@@ -175,6 +212,7 @@ const PasskeysCard: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [shownCodes, setShownCodes] = useState<string[] | null>(null);
 
   const refresh = async () => {
     try {
@@ -208,7 +246,14 @@ const PasskeysCard: React.FC = () => {
   };
 
   const add = (name: string, proof: Proof) =>
-    run(() => registerPasskey(name, proof), t('passkeys.added', 'Passkey added.'));
+    run(async () => {
+      const result = await registerPasskey(name, proof);
+      if (result.backupCodes?.length) setShownCodes(result.backupCodes);
+    }, t('passkeys.added', 'Passkey added.'));
+  const newCodes = (proof: Proof) =>
+    run(async () => {
+      setShownCodes(await regeneratePasskeyBackupCodes(proof));
+    }, t('passkeys.backupCodes.renewed', 'New backup codes issued. The old ones no longer work.'));
   const rename = (passkey: Passkey, name: string) =>
     run(() => renamePasskey(passkey.id, name), t('passkeys.renamed', 'Passkey renamed.'));
   const remove = (passkey: Passkey, proof: Proof) =>
@@ -222,6 +267,21 @@ const PasskeysCard: React.FC = () => {
     );
 
   const blocked = browserProblemText(t) ?? serverProblemText(t, summary?.environment?.problem);
+  const codeKind: CodeKind = summary?.authenticator_enrolled ? 'authenticator' : 'backup';
+  const allowCode = Boolean(summary?.authenticator_enrolled || (summary?.backup_codes_left ?? 0) > 0);
+
+  if (shownCodes) {
+    return (
+      <BackupCodesPanel
+        codes={shownCodes}
+        onDone={() => setShownCodes(null)}
+        warning={t(
+          'passkeys.backupCodes.warning',
+          'These one-time backup codes will not be shown again. Save them in a password manager or print them. Each code works once if you cannot use your passkeys.',
+        )}
+      />
+    );
+  }
 
   return (
     <Card variant="outlined" sx={{ mb: 3 }} data-testid="passkeys-card">
@@ -257,6 +317,7 @@ const PasskeysCard: React.FC = () => {
             >
               {t('passkeys.add.button', 'Add a passkey')}
             </Button>
+            <BackupCodesLine summary={summary} busy={busy} onNew={() => setDialog({ kind: 'codes' })} />
             <PasswordlessSwitch summary={summary} busy={busy} onChange={(enabled) => void toggle(enabled)} />
           </>
         )}
@@ -264,7 +325,8 @@ const PasskeysCard: React.FC = () => {
       <AddPasskeyDialog
         open={dialog?.kind === 'add'}
         busy={busy}
-        allowCode={Boolean(summary?.authenticator_enrolled)}
+        allowCode={allowCode}
+        codeKind={codeKind}
         onCancel={() => setDialog(null)}
         onSubmit={(name, proof) => void add(name, proof)}
       />
@@ -282,11 +344,19 @@ const PasskeysCard: React.FC = () => {
           open
           name={dialog.passkey.name}
           busy={busy}
-          allowCode={Boolean(summary?.authenticator_enrolled)}
+          allowCode={allowCode}
+          codeKind={codeKind}
           onCancel={() => setDialog(null)}
           onSubmit={(proof) => void remove(dialog.passkey, proof)}
         />
       )}
+      <NewBackupCodesDialog
+        open={dialog?.kind === 'codes'}
+        busy={busy}
+        allowCode={allowCode}
+        onCancel={() => setDialog(null)}
+        onSubmit={(proof) => void newCodes(proof)}
+      />
     </Card>
   );
 };

@@ -617,6 +617,47 @@ def _still_here(db: Session, host_ids: list) -> list:
     return [host_id for host_id in host_ids if host_id in have]
 
 
+def _split_by_approval(db: Session, host_ids: list) -> tuple:
+    """(approved, not yet approved) of ``host_ids``, order kept.  Both are
+    queued: a host still waiting for approval gets the command once it is
+    approved (the outbound processor holds it until then), so it is
+    reported apart from the hosts it goes to now."""
+    if not host_ids:
+        return [], []
+    approved = {
+        str(row[0])
+        for row in db.query(models.Host.id).filter(
+            models.Host.id.in_(host_ids), models.Host.approval_status == "approved"
+        )
+    }
+    return (
+        [host_id for host_id in host_ids if host_id in approved],
+        [host_id for host_id in host_ids if host_id not in approved],
+    )
+
+
+def _enqueue_split(db: Session, host_ids: list, message_dict: dict) -> tuple:
+    """Queue ``message_dict`` for ``host_ids``: (sent now, waiting for the
+    host's approval)."""
+    approved, waiting = _split_by_approval(db, _still_here(db, host_ids))
+    return (
+        _enqueue_command_for_hosts(db, approved, message_dict),
+        _enqueue_command_for_hosts(db, waiting, message_dict),
+    )
+
+
+def _with_waiting(answer: dict, waiting: int) -> dict:
+    """Add the hosts that get the command once they are approved."""
+    answer["awaiting_host_approval"] = waiting
+    if waiting:
+        extra = _(
+            "Hosts that get the command once they are approved "
+            "(not approved yet): {count}"
+        ).format(count=waiting)
+        answer["message"] = f"{answer['message']}. {extra}"
+    return answer
+
+
 def _command_request(command: CommandRequest, host_ids: list, platform) -> dict:
     return {
         "command_type": CommandType(command.command_type).value,
@@ -628,6 +669,10 @@ def _command_request(command: CommandRequest, host_ids: list, platform) -> dict:
 
 
 def _hold_or_send_command(db: Session, current_user, request: dict) -> dict:
+    # Four-eyes counts every host the command will reach, hosts not yet
+    # approved included: they get it the moment they are approved, so
+    # leaving them out would let a command reach more hosts than the
+    # threshold without a second person (28.5).
     held = fleet_four_eyes.hold(
         db,
         current_user,
@@ -657,9 +702,7 @@ def _perform_command(db: Session, current_user, request: dict) -> dict:
     cmd_message = CommandMessage(
         command_type, request["parameters"], request["timeout"]
     )
-    sent_count = _enqueue_command_for_hosts(
-        db, _still_here(db, request["host_ids"]), cmd_message.to_dict()
-    )
+    sent_count, waiting = _enqueue_split(db, request["host_ids"], cmd_message.to_dict())
     platform = request.get("platform")
     _audit_many(
         db,
@@ -671,26 +714,37 @@ def _perform_command(db: Session, current_user, request: dict) -> dict:
             "parameter_names": sorted(request["parameters"] or {}),
             "platform": platform,
             "sent_to": sent_count,
+            "awaiting_host_approval": waiting,
         },
     )
     if platform is None:
-        return {
-            "status": "broadcast",
+        return _with_waiting(
+            {
+                "status": "broadcast",
+                "command_id": cmd_message.message_id,
+                "sent_to": sent_count,
+                "message": _(
+                    "Command {command_type} broadcast to {sent_count} agents"
+                ).format(command_type=command_type.value, sent_count=sent_count),
+            },
+            waiting,
+        )
+    return _with_waiting(
+        {
+            "status": "sent",
             "command_id": cmd_message.message_id,
+            "platform": platform,
             "sent_to": sent_count,
             "message": _(
-                "Command {command_type} broadcast to {sent_count} agents"
-            ).format(command_type=command_type, sent_count=sent_count),
-        }
-    return {
-        "status": "sent",
-        "command_id": cmd_message.message_id,
-        "platform": platform,
-        "sent_to": sent_count,
-        "message": _(
-            "Command {command_type} sent to {sent_count} {platform} agents"
-        ).format(command_type=command_type, sent_count=sent_count, platform=platform),
-    }
+                "Command {command_type} sent to {sent_count} {platform} agents"
+            ).format(
+                command_type=command_type.value,
+                sent_count=sent_count,
+                platform=platform,
+            ),
+        },
+        waiting,
+    )
 
 
 def _perform_shell(db: Session, current_user, request: dict) -> dict:
@@ -702,9 +756,7 @@ def _perform_shell(db: Session, current_user, request: dict) -> dict:
     cmd_message = CommandMessage(
         CommandType.EXECUTE_SHELL, parameters, request["timeout"]
     )
-    sent_count = _enqueue_command_for_hosts(
-        db, _still_here(db, request["host_ids"]), cmd_message.to_dict()
-    )
+    sent_count, waiting = _enqueue_split(db, request["host_ids"], cmd_message.to_dict())
     _audit_many(
         db,
         current_user,
@@ -714,17 +766,21 @@ def _perform_shell(db: Session, current_user, request: dict) -> dict:
             "command_type": CommandType.EXECUTE_SHELL.value,
             "command": request["command"][:200],
             "sent_to": sent_count,
+            "awaiting_host_approval": waiting,
         },
     )
-    return {
-        "status": "broadcast",
-        "command_id": cmd_message.message_id,
-        "command": request["command"],
-        "sent_to": sent_count,
-        "message": _("Shell command broadcast to {sent_count} agents").format(
-            sent_count=sent_count
-        ),
-    }
+    return _with_waiting(
+        {
+            "status": "broadcast",
+            "command_id": cmd_message.message_id,
+            "command": request["command"],
+            "sent_to": sent_count,
+            "message": _("Shell command broadcast to {sent_count} agents").format(
+                sent_count=sent_count
+            ),
+        },
+        waiting,
+    )
 
 
 fleet_four_eyes.register(

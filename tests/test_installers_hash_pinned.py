@@ -178,7 +178,7 @@ def test_the_windows_msi_installs_its_wheels_from_a_derived_lock():
     assert 'Source="..\\..\\requirements-lock.txt"' in wxs
     install = _read("installer/windows/install.ps1")
     assert '"requirements-lock-wheels.txt"' in install
-    assert "pip install --require-hashes @PipSourceArgs" in install
+    assert "pip download --require-hashes @PipSourceArgs" in install
     assert "requirements-prod.txt" not in install
     workflow = _read(".github/workflows/build-and-release.yml")
     assert (
@@ -256,3 +256,237 @@ def test_the_aur_package_serves_the_console_like_the_rpm():
     assert "'!strip'" in pkgbuild
     renderer = _read("scripts/render_nginx_configs.py")
     assert '"packaging" / "aur" / "sysmanage.install"' in renderer
+
+
+# --- 2026-12-22: air-gap media, ISO builders, vendor targets, build tools ---
+
+_AIRGAP_HELPER = "scripts/airgap_pinned_wheels.sh"
+
+
+def _pip_lines(name):
+    return [line for line in _commands(_read(name)) if _PIP_ANY.search(line)]
+
+
+def test_the_airgap_helper_fetches_every_file_hash_pinned():
+    """scripts/airgap_pinned_wheels.sh is the one place the air-gap media and
+    the ISO builders fetch Python files: every pip call --require-hashes, an
+    sdist's build tools held to requirements-lock-build.txt, each set checked
+    against both digests before it reaches the media."""
+    lines = _pip_lines(_AIRGAP_HELPER)
+    assert lines, "the helper runs no pip at all"
+    assert [line for line in lines if "--require-hashes" not in line] == []
+    text = _read(_AIRGAP_HELPER)
+    assert text.count('--build-constraint "$BUILD_LOCK"') == 2
+    assert '"$PY" -I "$CHECK" verify "$WORK/' in text
+    for lock in ("$PIP_LOCK", "$LOCK", "$BUILD_LOCK"):
+        assert f'-r "{lock}"' in text, lock
+    assert text.count('"$PY" -I "$CHECK" verify') == 3
+    assert "requirements-prod.txt" not in "".join(_commands(text))
+
+
+def test_the_airgap_media_fetch_no_unpinned_python():
+    """buildAirGapBundle.sh used to run `pip wheel -r requirements` (the
+    floor list, or one curl'd from GitHub) and `pip download pip setuptools
+    wheel`, unpinned, beside the lock.  Every Linux builder now calls the
+    helper with the lock the package carries; Alpine needs no Python files."""
+    name = "scripts/buildAirGapBundle.sh"
+    assert _pip_lines(name) == []
+    text = _read(name)
+    assert text.count("sh /hashpin/airgap_pinned_wheels.sh ") == 5
+    assert text.count('"${HASHPIN_MOUNTS[@]}"') == 5
+    for mounted in (
+        "airgap_pinned_wheels.sh",
+        "requirements_lock.py",
+        "requirements-lock-build.txt",
+        "requirements-lock-pip.txt",
+    ):
+        assert f":/hashpin/{mounted}:ro" in text, mounted
+    assert "/tmp/req.txt" not in text
+    assert "rpm2archive" in text
+
+
+def test_the_airgap_alpine_media_trusts_the_release_key():
+    """The Alpine media checks the package against the published
+    sysmanage-release key (apk verify) and installs without
+    --allow-untrusted when it carries that key."""
+    text = _read("scripts/buildAirGapBundle.sh")
+    assert "/alpine/sysmanage-release.rsa.pub" in text
+    assert 'apk verify "${PKG}.apk"' in text
+    assert "TRUST=--allow-untrusted" in text
+    assert "apk add --no-cache \\$TRUST" in text
+    assert "apk add --no-cache --allow-untrusted" not in text
+
+
+@pytest.mark.parametrize(
+    "name", ["scripts/buildAgentIso.sh", "scripts/buildServerIso.sh"]
+)
+def test_the_iso_builders_fetch_the_lock_through_the_helper(name):
+    assert _pip_lines(name) == []
+    text = _read(name)
+    assert 'sh "$SCRIPT_DIR/airgap_pinned_wheels.sh" "$PYTHON_BIN" "$LOCK_FILE"' in text
+    assert "requirements-lock.txt" in text
+    assert "REQ_FILE" not in text
+
+
+def test_the_makefile_vendor_downloads_are_hash_pinned():
+    """installer-rpm-opensuse, deploy-obs and deploy-copr vendored the floor
+    list (requirements-prod.txt) and today's pip; they now download what the
+    release workflow does, then hold the folder to both digests."""
+    lines = [
+        command.strip()
+        for line in _commands(_read("Makefile"))
+        for command in line.split(";")
+        if re.search(r"\bpip3 download\b", command)
+    ]
+    assert lines
+    assert [line for line in lines if "--require-hashes" not in line] == []
+    assert [line for line in lines if "requirements-prod.txt" in line] == []
+    makefile = _read("Makefile")
+    assert makefile.count("requirements_lock.py verify") >= 1
+    assert makefile.count('requirements_lock.py" verify /tmp/vendor') == 2
+
+
+def test_the_build_tools_lock_is_derived_and_shared():
+    """requirements-lock-build.txt pins the build backends an sdist build may
+    pull (pip --build-constraint hash-checks every one), standalone so the
+    same file serves sysmanage-agent (scripts/sync_cross_tooling.py)."""
+    text = _read("requirements-lock-build.txt")
+    assert "\n# derive: " in text and "--standalone" in text
+    for tool in ("setuptools==", "wheel==", "maturin==", "cython==", "cmake=="):
+        assert f"\n{tool}" in text, tool
+    assert '"requirements-lock-build.txt"' in _read("scripts/sync_cross_tooling.py")
+    agent = ROOT.parent / "sysmanage-agent" / "requirements-lock-build.txt"
+    if agent.exists():
+        assert agent.read_text(encoding="utf-8") == text
+    workflow = _read(".github/workflows/riscv64-wheels.yml")
+    assert "--build-constraint requirements-lock-build.txt" in workflow
+
+
+def test_psycopg_c_comes_from_its_pin_with_pinned_build_tools():
+    """psycopg-c (no wheel on the BSDs) was installed from PyPI by name
+    (make install-psycopg-c) or fetched against PyPI's own JSON digest (the
+    OpenBSD distfile).  Both now use installer/bsd-python/runtime-extras.txt,
+    and its build tools are requirements-lock-psycopg-c-build.txt's (it needs
+    setuptools==84.1.0, which requirements-lock-build.txt cannot also pin)."""
+    build = _read("requirements-lock-psycopg-c-build.txt")
+    assert "\nsetuptools==84.1.0 " in build and "--standalone" in build
+    makefile = _read("Makefile")
+    assert (
+        "--require-hashes -c installer/bsd-python/runtime-extras.txt" in makefile
+        and "--build-constraint requirements-lock-psycopg-c-build.txt" in makefile
+    )
+    libs = _read("installer/openbsd/build-libs.sh")
+    assert "urllib.request" not in libs and "pypi.org/pypi/psycopg-c" not in libs
+    assert 'requirements_lock.py" sources' in libs
+    assert 'EXTRAS="$SRC/installer/bsd-python/runtime-extras.txt"' in libs
+
+
+def test_the_openbsd_bundle_is_held_to_both_digests():
+    """pip accepts a file matching either digest; the OpenBSD bundle now
+    downloads exactly what a dry run says it will install, holds that folder
+    to both digests and installs from it alone."""
+    libs = _read("installer/openbsd/build-libs.sh")
+    assert '--report "${OUT}/pip-install.json"' in libs
+    assert '-d "${OUT}/pip-pinned" -r "${OUT}/pip-install.txt"' in libs
+    assert '"${OUT}/pip-pinned" "$SRC/requirements-lock.txt"' in libs
+    assert '--no-index \\\n\t--find-links "${OUT}/pip-pinned"' in libs
+
+
+def test_the_server_snap_holds_its_wheels_to_both_digests():
+    snap = _read("installer/snap/snapcraft.yaml")
+    assert "--only-binary=:all: --require-hashes -d $PINNED" in snap
+    assert 'scripts/requirements_lock.py" verify $PINNED' in snap
+    assert "--require-hashes --no-index --find-links $PINNED" in snap
+
+
+def test_every_release_file_and_repo_package_carries_a_sha512():
+    """scripts/release-checksums.sh (sysmanage-agent's, synced) writes a
+    SHA-512 beside every release file and every R2 package with a .sha256,
+    rewriting that .sha256 from the bytes published (RPMs are signed after
+    their .sha256 was made)."""
+    workflow = _read(".github/workflows/build-and-release.yml")
+    assert "bash scripts/release-checksums.sh release-files" in workflow
+    assert 'release-checksums.sh" --beside-sha256 repo/server' in workflow
+    publish = workflow.index('release-checksums.sh" --beside-sha256 repo/server')
+    assert (
+        workflow.index("rpmsign")
+        < publish
+        < workflow.index("s3://${R2_BUCKET}/server/", publish)
+    )
+    assert (ROOT / "scripts" / "release-checksums.sh").exists()
+
+
+def test_the_airgap_rpm_media_carry_their_dependencies():
+    """The agent RPM requires config(sysmanage-agent), which only it
+    provides: passed to `dnf download --resolve` with the real requires it
+    failed the whole call, so the RHEL media carried no dependency RPMs."""
+    text = _read("scripts/buildAirGapBundle.sh")
+    assert text.count('grep -vE "^(rpmlib|config\\\\(|/|python\\\\(abi\\\\))"') == 2
+    assert 'grep -v "^rpmlib\\\\|^config(\\\\|^/"' in text
+
+
+def test_the_airgap_rpm_media_install_offline_from_their_own_repository():
+    """The dnf media carry the whole closure (--alldeps, this architecture
+    and noarch) as a repository and install from it with the host's online
+    repositories left out; zypper gets --no-remote instead of dnf's
+    --allowerasing, which it does not have."""
+    text = _read("scripts/buildAirGapBundle.sh")
+    assert text.count("dnf download --resolve --alldeps --arch=") == 4
+    assert text.count("createrepo_c -q rpm-deps") == 2
+    assert "--disablerepo=* --repofrompath=sysmanage-media," in text
+    assert "--enablerepo=sysmanage-media" in text
+    assert "OFFLINE=--no-remote" in text
+    assert "zypper --non-interactive $OFFLINE install" in text
+    assert "zypper install -y --allowerasing" not in text
+
+
+def test_the_bsd_runtime_build_tools_are_hash_pinned():
+    """installer/bsd-python/pinned-install.sh (synced to sysmanage-agent):
+    pip from requirements-lock-pip.txt's wheel, every sdist built with
+    --build-constraint, psycopg-c in its own pass with its own build lock
+    (it needs setuptools 84.1.0; httptools needs 82.0.1 or older)."""
+    helper = _read("installer/bsd-python/pinned-install.sh")
+    lines = [
+        line
+        for line in _commands(helper)
+        if re.search(r"\bpinned_pip (download|install)\b|-m pip\b", line)
+    ]
+    assert len(lines) == 5
+    assert [line for line in lines if "--require-hashes" not in line] == []
+    assert helper.count('--build-constraint "$BUILD_LOCK"') == 2
+    assert helper.count('--build-constraint "$lock"') == 2
+    assert 'SEPARATE="psycopg-c:requirements-lock-psycopg-c-build.txt"' in helper
+    assert '"$PY" "$PIP_WHEEL/pip"' in helper
+    assert helper.count('"$PY" -I "$CHECK" verify') == 2
+    runtime = _read("installer/bsd-python/build-runtime.sh")
+    assert 'sh "$HERE/pinned-install.sh" "$PY" "$WORK" $FILTERED' in runtime
+    assert [line for line in _commands(runtime) if _PIP_ANY.search(line)] == []
+    lab = _read("installer/bsd-lab/build-on-lab-host.sh")
+    assert "requirements-lock-build.txt" in lab
+    assert "requirements-lock-psycopg-c-build.txt" in lab
+    assert '"installer/bsd-python/pinned-install.sh"' in _read(
+        "scripts/sync_cross_tooling.py"
+    )
+
+
+def test_the_alpine_build_tools_are_hash_pinned():
+    """The Alpine server package builds pydantic-core from source where no
+    musllinux wheel exists; maturin (and its own build tools, where it has
+    no wheel either) come from a hash-pinned build lock, the old-Rust one on
+    Alpine 3.22, through the pinned pip's --build-constraint."""
+    apkbuild = _read("installer/alpine/APKBUILD")
+    assert "PIP_CONSTRAINT" not in apkbuild
+    assert apkbuild.count('--build-constraint "$_build_lock"') == 2
+    assert "_build_lock=requirements-lock-build.txt" in apkbuild
+    assert (
+        "_build_lock=installer/alpine/requirements-lock-alpine-build-old-rust.txt"
+        in apkbuild
+    )
+    assert "-r requirements-lock-pip.txt" in apkbuild
+    old = _read("installer/alpine/requirements-lock-alpine-build-old-rust.txt")
+    assert "\n# derive: " in old and "--standalone" in old
+    assert "\nmaturin==1.11.5 " in old
+    staged = _read("installer/alpine/docker-build.sh")
+    assert "/workspace/requirements-lock-build.txt" in staged
+    assert "/workspace/requirements-lock-pip.txt" in staged
+    assert "requirements-lock-alpine*.txt" in staged

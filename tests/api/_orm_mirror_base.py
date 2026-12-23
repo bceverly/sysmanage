@@ -33,4 +33,6 @@ SHARED_STATE_ROLES = (
     ("bc", "Manage Provisioning", "1"),
     # q164volowner
     ("bd", "Manage Volume Owner Passwords", "2"),
+    # q178qbodies
+    ("be", "View Queue Message Bodies", "7"),
 )

@@ -287,6 +287,43 @@ function Set-PostQuantumSnippet {
     Write-Log "Post-quantum key exchange report and requirement written to $file"
 }
 
+function Set-ProxySecret {
+    <#
+        nginx's proxy secret (2026-12-22): nginx sends it on every request it
+        proxies (the agent-mtls*.conf include picks this file up), and the
+        server believes X-SSL-Client-Cert (agent certificates) and
+        X-Forwarded-For only from a request carrying it -- any local process
+        can reach the server's loopback port.  Made once, then kept; SYSTEM and
+        Administrators only (the server and nginx run as LocalSystem).  The
+        same file the Linux and BSD packages write (scripts/nginx_proxy_auth.py).
+    #>
+    $dir = "C:\ProgramData\SysManage\nginx"
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    $file = Join-Path $dir "agent-mtls-proxy-auth.conf"
+    $pattern = '(?m)^set \$sysmanage_proxy_auth "[0-9a-f]{64}";\r?$'
+    if (-not ((Test-Path $file) -and ((Get-Content -Raw -Path $file) -match $pattern))) {
+        $bytes = New-Object byte[] 32
+        $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+        try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+        $hex = -join ($bytes | ForEach-Object { $_.ToString("x2") })
+        $text = "# Written by the SysManage installer: the nginx proxy secret.  Keep it private.`n" +
+            "set `$sysmanage_proxy_auth `"$hex`";`n"
+        # Restricted BEFORE the secret is written into it.
+        [System.IO.File]::WriteAllText($file, "", (New-Object System.Text.UTF8Encoding($false)))
+        icacls $file /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F" | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            Remove-Item -Path $file -Force -ErrorAction SilentlyContinue
+            Write-Log "WARNING: could not restrict $file; agent certificates are ignored until it exists"
+            return
+        }
+        # BOM-less, for the reason given in Set-SysManageConfig.
+        [System.IO.File]::WriteAllText($file, $text, (New-Object System.Text.UTF8Encoding($false)))
+        Write-Log "nginx proxy secret created in $file"
+        return
+    }
+    icacls $file /inheritance:r /grant:r "*S-1-5-18:F" "*S-1-5-32-544:F" | Out-Null
+}
+
 function Register-NginxService {
     <#
         Run nginx under NSSM, the same supervisor the API service uses.
@@ -380,6 +417,7 @@ try {
     $zip = Get-NginxZip
     Install-NginxFiles -Zip $zip
     Set-SysManageConfig
+    Set-ProxySecret
     Set-PostQuantumSnippet
     Register-NginxService
 

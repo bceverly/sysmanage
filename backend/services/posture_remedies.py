@@ -85,6 +85,10 @@ GUIDED = {
     # 28.5: saving the unseal material is the operator's job; the OpenBAO
     # card in the settings records that it was done.
     "save_openbao_unseal_material": "openbao_settings",
+    # 28.33: each administrator registers a passkey (Profile), then the
+    # requirement is switched on in Settings > Authentication; which admins
+    # still lack one is on that page's sign-in factors table.
+    "require_phishing_resistant_mfa": "authentication_settings",
 }
 NONE = {"set_password_policy"}
 

@@ -47,7 +47,9 @@
     "requested_other": "{{count}} hosts gevraagd om een certificaat.",
     "saveError": "De instelling voor agentcertificaten kon niet worden opgeslagen.",
     "title": "Agentcertificaten (wederzijdse TLS)",
-    "tooOld": "Deze agents zijn te oud om een certificaat aan te vragen; werk ze eerst bij:"
+    "tooOld": "Deze agents zijn te oud om een certificaat aan te vragen; werk ze eerst bij:",
+    "proxySecretNotSent": "nginx verstuurt het proxygeheim van deze server niet, dus agentcertificaten worden genegeerd. Met Optioneel worden hosts geaccepteerd op hun hosttoken; met Afgedwongen worden hosts die een certificaat hebben geweigerd. Installeer het nginx-sitebestand uit het serverpakket en laad nginx daarna opnieuw.",
+    "proxySecretMissing": "Deze server heeft geen nginx-proxygeheim, dus agentcertificaten worden genegeerd. Installeer het serverpakket opnieuw of upgrade het om het geheim aan te maken."
   },
   "agentMirrors": {
     "add": "Toevoegen",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "Geen back-up van een host is mislukt of achterstallig",
       "pmBackupKeyEscrow": "De back-upsleutels van elke versleutelde host zijn geëxporteerd voor noodgevallen",
       "pmOpenbaoUnsealEscrow": "Het ontzegelmateriaal van OpenBAO is bewaard en de bewaarde kopie is actueel",
-      "pmBackupVerified": "De back-ups van elke host zijn in de afgelopen 30 dagen geslaagd voor een verificatie met volledig lezen"
+      "pmBackupVerified": "De back-ups van elke host zijn in de afgelopen 30 dagen geslaagd voor een verificatie met volledig lezen",
+      "pmMfaPhishingResistant": "Elke beheerder meldt zich aan met een passkey (phishingbestendige MFA)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "Exporteer de back-upsleutels opnieuw via de pagina Back-ups, verzegeld met uw escrow-sleutel, en vervang de oudere export.",
       "save_openbao_unseal_material": "Bewaar een kopie van het huidige ontzegelmateriaal van OpenBAO (init.json) op een veilige plek, los van deze server, en bevestig dit daarna op de OpenBAO-kaart onder Instellingen.",
       "review_backups": "Stel op de pagina Back-ups een back-upbeleid in voor elke host zonder beleid, en herstel mislukte of achterstallige back-ups.",
-      "verify_backups": "Stel in het back-upbeleid van elke host in hoe vaak een verificatie met volledig lezen wordt uitgevoerd, en herstel elke mislukte verificatie."
+      "verify_backups": "Stel in het back-upbeleid van elke host in hoe vaak een verificatie met volledig lezen wordt uitgevoerd, en herstel elke mislukte verificatie.",
+      "require_phishing_resistant_mfa": "Elke beheerder registreert een passkey via het eigen profiel; vereis daarna phishingbestendige MFA voor beheerders onder Instellingen > Authenticatie."
     },
     "saved": "Dreigingsmodel opgeslagen. De actielijst wordt bij de volgende adviseursronde opnieuw geëvalueerd.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "Weekelijks",
       "what": "Wat",
       "windowsNote": "Scans wachten op het onderhoudsvenster van elke host, net als elk ander commando.",
-      "withTag": "Label: {{name}}"
+      "withTag": "Label: {{name}}",
+      "timeBudget": "Tijdbudget per scan (uren)",
+      "recheckDays": "Periode voor opnieuw controleren (dagen)",
+      "hostDefault": "De eigen instelling van de host",
+      "limitsHelp": "Een scan die zijn tijdbudget bereikt, stopt en gaat bij de volgende run verder waar hij gebleven was. Bestanden die niet zijn gewijzigd, worden binnen de periode voor opnieuw controleren allemaal opnieuw gelezen. Laat een van beide leeg om de eigen instelling van de host te behouden: 6 uur en 30 dagen, tenzij de agentconfiguratie iets anders aangeeft."
     },
     "sigdb": {
       "dated": "Signaturedatabase van {{date}}",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "Beheer Dynamische Geheimen",
       "manage_alerting": "Waarschuwingen beheren",
       "manage_provisioning": "Provisioning beheren",
-      "manage_volume_owner_passwords": "Wachtwoorden van volume-eigenaren beheren"
+      "manage_volume_owner_passwords": "Wachtwoorden van volume-eigenaren beheren",
+      "view_queue_message_bodies": "Inhoud van wachtrijberichten bekijken"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "of",
       "passkeyOnlyPrompt": "Meld u aan met uw passkey. Uw beheerder vereist dit.",
       "signInButton": "Aanmelden met een passkey",
-      "useForSecondFactor": "Uw passkey gebruiken"
+      "useForSecondFactor": "Uw passkey gebruiken",
+      "noAppPrompt": "Als u uw passkey niet kunt gebruiken, voer dan een van uw back-upcodes in of laat een code per e-mail naar u sturen."
     },
     "passwordless": {
       "forbidden": "Uw beheerder staat wachtwoordloos aanmelden niet toe.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "Code uit uw authenticator-app of een back-upcode",
       "passwordLabel": "Uw huidige wachtwoord",
       "useCode": "In plaats daarvan een code uit uw authenticator-app gebruiken",
-      "usePassword": "In plaats daarvan uw wachtwoord gebruiken"
+      "usePassword": "In plaats daarvan uw wachtwoord gebruiken",
+      "backupCodeLabel": "Een van uw back-upcodes",
+      "useBackupCode": "In plaats daarvan een back-upcode gebruiken"
     },
     "remove": {
       "body": "\"{{name}}\" verwijderen? Daarmee kunt u zich niet meer aanmelden bij dit account, en uw andere sessies worden afgemeld. Bevestig eerst dat u het bent.",
@@ -8217,6 +8229,15 @@
       "due": "Uw beheerder vereist een passkey om u aan te melden. Registreer er een vóór {{date}}, anders kunt u zich niet meer aanmelden.",
       "met": "Uw beheerder vereist een passkey om u aan te melden. U hebt er een, dus alles is in orde."
     },
-    "title": "Passkeys en beveiligingssleutels"
+    "title": "Passkeys en beveiligingssleutels",
+    "backupCodes": {
+      "left": "Resterende back-upcodes: {{left}}",
+      "newButton": "Nieuwe back-upcodes",
+      "newTitle": "Nieuwe back-upcodes",
+      "newBody": "U krijgt een nieuwe set back-upcodes, en de codes die u nu hebt werken niet meer. Bevestig eerst dat u het bent.",
+      "newConfirm": "Nieuwe codes ophalen",
+      "renewed": "Nieuwe back-upcodes uitgegeven. De oude werken niet meer.",
+      "warning": "Deze eenmalige back-upcodes worden niet opnieuw getoond. Bewaar ze in een wachtwoordmanager of print ze. Elke code werkt eenmaal als u uw passkeys niet kunt gebruiken."
+    }
   }
 }

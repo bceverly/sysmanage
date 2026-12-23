@@ -11,8 +11,10 @@ MFA requirement:
 * **Phishing-resistant MFA** (``phishing_resistant_scope``): "off",
   "admins" or "everyone".  A user in scope who has a passkey must use it as
   the second factor; the authenticator app and emailed codes, which a fake
-  sign-in page can relay, are refused (backup codes stay, as the recovery
-  path).  A user in scope with no passkey is refused at sign-in once the
+  sign-in page can relay, are refused, and backup codes are the only
+  fallback (each use audited and emailed to the user and the
+  administrators: ``passkey_backup_codes.note_use``).  Emailed codes are
+  never offered to a user in scope, passkey or not.  A user in scope with no passkey is refused at sign-in once the
   grace period has passed, counted from when the policy was switched on or
   from the account's creation, whichever is later -- the same rule as the
   MFA requirement.
@@ -124,11 +126,15 @@ def overdue(db: Session, settings, user, now: Optional[datetime] = None) -> bool
 def code_methods_allowed(db: Session, settings, user) -> Set[str]:
     """The code methods the sign-in's code step accepts for ``user``.
 
-    In scope with a passkey: backup codes only (the recovery path).
+    In scope with a passkey: backup codes only (the recovery path).  In
+    scope without one yet (the grace period): the authenticator app and
+    backup codes, never an emailed code.
     """
-    if in_scope(settings, user) and passkey_service.has_passkey(db, user.id):
+    if not in_scope(settings, user):
+        return set(CODE_METHODS)
+    if passkey_service.has_passkey(db, user.id):
         return {"backup_code"}
-    return set(CODE_METHODS)
+    return {"totp", "backup_code"}
 
 
 # ---------------------------------------------------------------------
@@ -206,12 +212,19 @@ def preference(db: Session, user_id) -> bool:
     return bool(row and row.passwordless_enabled)
 
 
-def _ensure_row(db: Session, user_id):
+def ensure_preference_row(db: Session, user_id):
+    """The user's preference row, added (uncommitted) when absent."""
     row = _preference_row(db, user_id)
     if row is None:
         row = UserPasskeyPreference(user_id=user_id, passwordless_enabled=False)
         db.add(row)
+        # Visible to the next lookup in this session even without autoflush,
+        # so a second call does not add a duplicate row.
+        db.flush()
     return row
+
+
+_ensure_row = ensure_preference_row
 
 
 def set_preference(db: Session, user_id, enabled: bool) -> None:
@@ -271,8 +284,11 @@ def login_gate(db: Session, user) -> LoginGate:
         return LoginGate()
     allowed = code_methods_allowed(db, settings, user)
     methods = [METHOD_PASSKEY] if has_passkey else []
-    if enrolled:
-        methods += [m for m in ("totp", "backup_code") if m in allowed]
+    if enrolled and "totp" in allowed:
+        methods.append("totp")
+    # Backup codes come with the authenticator app or the first passkey.
+    if "backup_code" in allowed:
+        methods.append("backup_code")
     if "email_otp" in allowed:
         methods.append("email_otp")
     return LoginGate(mfa_required=True, methods=methods)

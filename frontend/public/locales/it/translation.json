@@ -47,7 +47,9 @@
     "requested_other": "È stato chiesto a {{count}} host di richiedere un certificato.",
     "saveError": "Impossibile salvare l'impostazione dei certificati degli agenti.",
     "title": "Certificati degli agenti (TLS reciproco)",
-    "tooOld": "Questi agenti sono troppo vecchi per richiedere un certificato; aggiornali prima:"
+    "tooOld": "Questi agenti sono troppo vecchi per richiedere un certificato; aggiornali prima:",
+    "proxySecretNotSent": "nginx non invia il segreto proxy di questo server, quindi i certificati di agente vengono ignorati. Con Facoltativo, gli host vengono accettati con il loro token host; con Obbligatorio, gli host che hanno un certificato vengono rifiutati. Installa il file del sito nginx dal pacchetto del server, quindi ricarica nginx.",
+    "proxySecretMissing": "Questo server non ha un segreto proxy nginx, quindi i certificati di agente vengono ignorati. Reinstalla o aggiorna il pacchetto del server per crearlo."
   },
   "agentMirrors": {
     "add": "Aggiungi",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "Nessun backup di un host è fallito o in ritardo",
       "pmBackupKeyEscrow": "Le chiavi di backup di ogni host cifrato sono esportate per le emergenze",
       "pmOpenbaoUnsealEscrow": "Il materiale di sblocco di OpenBAO è salvato e la copia salvata è aggiornata",
-      "pmBackupVerified": "I backup di ogni host hanno superato una verifica con lettura completa negli ultimi 30 giorni"
+      "pmBackupVerified": "I backup di ogni host hanno superato una verifica con lettura completa negli ultimi 30 giorni",
+      "pmMfaPhishingResistant": "Ogni amministratore accede con una passkey (MFA resistente al phishing)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "Esporti di nuovo le chiavi di backup dalla pagina Backup, sigillate con la sua chiave in custodia, e sostituisca l'esportazione precedente.",
       "save_openbao_unseal_material": "Salvi una copia del materiale di sblocco attuale di OpenBAO (init.json) in un luogo sicuro, lontano da questo server, poi lo confermi nella scheda OpenBAO in Impostazioni.",
       "review_backups": "Configuri un criterio di backup per ogni host che non ne ha uno e corregga i backup non riusciti o in ritardo, nella pagina Backup.",
-      "verify_backups": "Imposti la frequenza della verifica con lettura completa nel criterio di backup di ogni host e corregga ogni verifica non riuscita."
+      "verify_backups": "Imposti la frequenza della verifica con lettura completa nel criterio di backup di ogni host e corregga ogni verifica non riuscita.",
+      "require_phishing_resistant_mfa": "Ogni amministratore registra una passkey dal proprio profilo; poi richiedi la MFA resistente al phishing per gli amministratori in Impostazioni > Autenticazione."
     },
     "saved": "Modello delle minacce salvato. L'elenco dei punti aperti verrà rivalutato al prossimo passaggio del consulente.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "Settimanale",
       "what": "Cosa",
       "windowsNote": "Le scansioni attendono la finestra di manutenzione di ogni host, proprio come qualsiasi altro comando.",
-      "withTag": "Etichetta: {{name}}"
+      "withTag": "Etichetta: {{name}}",
+      "timeBudget": "Tempo massimo per scansione (ore)",
+      "recheckDays": "Periodo di nuovo controllo (giorni)",
+      "hostDefault": "L'impostazione propria dell'host",
+      "limitsHelp": "Una scansione che raggiunge il suo tempo massimo si ferma e riprende da dove si era interrotta all'esecuzione successiva. I file che non sono cambiati vengono riletti tutti entro il periodo di nuovo controllo. Lasciate vuoto uno dei due campi per mantenere l'impostazione propria dell'host: 6 ore e 30 giorni, salvo diversa indicazione nella configurazione del suo agente."
     },
     "sigdb": {
       "dated": "Database delle firme del {{date}}",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "Gestisci i segreti dinamici",
       "manage_alerting": "Gestisci avvisi",
       "manage_provisioning": "Gestisci provisioning",
-      "manage_volume_owner_passwords": "Gestire le password dei proprietari di volume"
+      "manage_volume_owner_passwords": "Gestire le password dei proprietari di volume",
+      "view_queue_message_bodies": "Visualizza contenuto dei messaggi in coda"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "oppure",
       "passkeyOnlyPrompt": "Accedi con la tua passkey. Il tuo amministratore lo richiede.",
       "signInButton": "Accedi con una passkey",
-      "useForSecondFactor": "Usa la tua passkey"
+      "useForSecondFactor": "Usa la tua passkey",
+      "noAppPrompt": "Se non puoi usare la tua passkey, inserisci uno dei tuoi codici di backup oppure fatti inviare un codice via email."
     },
     "passwordless": {
       "forbidden": "Il tuo amministratore non consente l'accesso senza password.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "Codice dall'app di autenticazione, oppure un codice di backup",
       "passwordLabel": "La tua password attuale",
       "useCode": "Usa invece un codice dall'app di autenticazione",
-      "usePassword": "Usa invece la password"
+      "usePassword": "Usa invece la password",
+      "backupCodeLabel": "Uno dei tuoi codici di backup",
+      "useBackupCode": "Usa invece un codice di backup"
     },
     "remove": {
       "body": "Rimuovere \"{{name}}\"? Non consentirà più di accedere a questo account e le tue altre sessioni verranno disconnesse. Prima conferma la tua identità.",
@@ -8217,6 +8229,15 @@
       "due": "Il tuo amministratore richiede una passkey per l'accesso. Registrane una entro il {{date}}, altrimenti non potrai più accedere.",
       "met": "Il tuo amministratore richiede una passkey per l'accesso. Ne hai già una, quindi sei a posto."
     },
-    "title": "Passkey e chiavi di sicurezza"
+    "title": "Passkey e chiavi di sicurezza",
+    "backupCodes": {
+      "left": "Codici di backup rimasti: {{left}}",
+      "newButton": "Nuovi codici di backup",
+      "newTitle": "Nuovi codici di backup",
+      "newBody": "Riceverai un nuovo set di codici di backup e i codici che hai ora smetteranno di funzionare. Prima conferma che sei tu.",
+      "newConfirm": "Ottieni nuovi codici",
+      "renewed": "Nuovi codici di backup emessi. Quelli vecchi non funzionano più.",
+      "warning": "Questi codici di backup monouso non verranno mostrati di nuovo. Salvali in un gestore di password o stampali. Ogni codice funziona una volta se non puoi usare le tue passkey."
+    }
   }
 }

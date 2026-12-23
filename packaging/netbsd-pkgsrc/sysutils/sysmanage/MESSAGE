@@ -33,6 +33,19 @@ console to reach.
    deliberate: a management console must not come up in cleartext because a
    file was missing.
 
+   Then make the proxy secret nginx sends the server.  The server believes
+   agent certificates (and client addresses) only from requests carrying
+   it, so no other local process can forge them on port 8080; until the
+   file exists, agent certificates are ignored.  Make it once, keep it:
+
+     mkdir -p ${PKG_SYSCONFDIR}/sysmanage/nginx
+     (umask 077; printf 'set $sysmanage_proxy_auth "%s";\n' \
+        "$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')" \
+        > ${PKG_SYSCONFDIR}/sysmanage/nginx/agent-mtls-proxy-auth.conf)
+
+   (Readable by root only; if the server runs as another account, chgrp
+   the file to its group and chmod 0640.)  nginx -t && /etc/rc.d/nginx reload
+
 3. Configuration file
 
      cp ${PREFIX}/share/examples/sysmanage/sysmanage.yaml \

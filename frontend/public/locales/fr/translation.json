@@ -47,7 +47,9 @@
     "requested_other": "{{count}} hôtes ont été invités à demander un certificat.",
     "saveError": "Impossible d'enregistrer le paramètre des certificats d'agent.",
     "title": "Certificats d'agent (TLS mutuel)",
-    "tooOld": "Ces agents sont trop anciens pour demander un certificat ; mettez-les d'abord à jour :"
+    "tooOld": "Ces agents sont trop anciens pour demander un certificat ; mettez-les d'abord à jour :",
+    "proxySecretNotSent": "nginx n'envoie pas le secret de proxy de ce serveur : les certificats d'agent sont donc ignorés. En mode Facultatif, les hôtes sont acceptés avec leur jeton d'hôte ; en mode Obligatoire, les hôtes qui ont un certificat sont refusés. Installez le fichier de site nginx du paquet serveur, puis rechargez nginx.",
+    "proxySecretMissing": "Ce serveur n'a pas de secret de proxy nginx : les certificats d'agent sont donc ignorés. Réinstallez ou mettez à niveau le paquet serveur pour le créer."
   },
   "agentMirrors": {
     "add": "Ajouter",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "Aucune sauvegarde d'hôte n'a échoué ni pris de retard",
       "pmBackupKeyEscrow": "Les clés de sauvegarde de chaque hôte chiffré sont exportées pour les urgences",
       "pmOpenbaoUnsealEscrow": "Le matériel de descellement d'OpenBAO est sauvegardé et la copie sauvegardée est à jour",
-      "pmBackupVerified": "Les sauvegardes de chaque hôte ont réussi une vérification par lecture complète au cours des 30 derniers jours"
+      "pmBackupVerified": "Les sauvegardes de chaque hôte ont réussi une vérification par lecture complète au cours des 30 derniers jours",
+      "pmMfaPhishingResistant": "Chaque administrateur se connecte avec un passkey (MFA résistante au phishing)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "Exportez de nouveau les clés de sauvegarde depuis la page Sauvegardes, scellées avec votre clé de séquestre, et remplacez l'export précédent.",
       "save_openbao_unseal_material": "Enregistrez une copie du matériel de descellement actuel d'OpenBAO (init.json) en lieu sûr, à l'écart de ce serveur, puis confirmez-le sur la carte OpenBAO dans Paramètres.",
       "review_backups": "Configurez une politique de sauvegarde pour chaque hôte qui n'en a pas, et corrigez les sauvegardes échouées ou en retard, sur la page Sauvegardes.",
-      "verify_backups": "Définissez une fréquence de vérification par lecture complète dans la politique de sauvegarde de chaque hôte, et corrigez toute vérification échouée."
+      "verify_backups": "Définissez une fréquence de vérification par lecture complète dans la politique de sauvegarde de chaque hôte, et corrigez toute vérification échouée.",
+      "require_phishing_resistant_mfa": "Chaque administrateur enregistre un passkey depuis son propre profil ; exigez ensuite une MFA résistante au phishing pour les administrateurs dans Paramètres > Authentification."
     },
     "saved": "Modèle de menaces enregistré. La liste des points à traiter sera réévaluée lors du prochain passage du conseiller.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "Hebdomadaire",
       "what": "Quoi",
       "windowsNote": "Les analyses attendent la fenêtre de maintenance de chaque hôte, comme n'importe quel autre commande.",
-      "withTag": "Tag : {{name}}"
+      "withTag": "Tag : {{name}}",
+      "timeBudget": "Budget de temps par analyse (heures)",
+      "recheckDays": "Période de nouvelle vérification (jours)",
+      "hostDefault": "Réglage propre à l'hôte",
+      "limitsHelp": "Une analyse qui atteint son budget de temps s'arrête et reprend là où elle s'était arrêtée lors de l'exécution suivante. Les fichiers qui n'ont pas changé sont tous relus au cours de la période de nouvelle vérification. Laissez un champ vide pour conserver le réglage propre à l'hôte : 6 heures et 30 jours, sauf si la configuration de son agent indique autre chose."
     },
     "sigdb": {
       "dated": "Base de signatures du {{date}}",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "Gérer les secrets dynamiques",
       "manage_alerting": "Gérer les alertes",
       "manage_provisioning": "Gérer le provisionnement",
-      "manage_volume_owner_passwords": "Gérer les mots de passe des propriétaires de volume"
+      "manage_volume_owner_passwords": "Gérer les mots de passe des propriétaires de volume",
+      "view_queue_message_bodies": "Voir le contenu des messages de file d'attente"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "ou",
       "passkeyOnlyPrompt": "Connectez-vous avec votre passkey. Votre administrateur l'exige.",
       "signInButton": "Se connecter avec un passkey",
-      "useForSecondFactor": "Utiliser votre passkey"
+      "useForSecondFactor": "Utiliser votre passkey",
+      "noAppPrompt": "Si vous ne pouvez pas utiliser votre passkey, saisissez l'un de vos codes de secours ou faites-vous envoyer un code par e-mail."
     },
     "passwordless": {
       "forbidden": "Votre administrateur n'autorise pas la connexion sans mot de passe.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "Code de votre application d'authentification, ou code de secours",
       "passwordLabel": "Votre mot de passe actuel",
       "useCode": "Utiliser plutôt un code de votre application d'authentification",
-      "usePassword": "Utiliser plutôt votre mot de passe"
+      "usePassword": "Utiliser plutôt votre mot de passe",
+      "backupCodeLabel": "L'un de vos codes de secours",
+      "useBackupCode": "Utiliser plutôt un code de secours"
     },
     "remove": {
       "body": "Supprimer « {{name}} » ? Il ne permettra plus de se connecter à ce compte, et vos autres sessions seront déconnectées. Confirmez d'abord votre identité.",
@@ -8217,6 +8229,15 @@
       "due": "Votre administrateur exige un passkey pour la connexion. Enregistrez-en un avant le {{date}}, sinon vous ne pourrez plus vous connecter.",
       "met": "Votre administrateur exige un passkey pour la connexion. Vous en avez un : vous êtes en règle."
     },
-    "title": "Passkeys et clés de sécurité"
+    "title": "Passkeys et clés de sécurité",
+    "backupCodes": {
+      "left": "Codes de secours restants : {{left}}",
+      "newButton": "Nouveaux codes de secours",
+      "newTitle": "Nouveaux codes de secours",
+      "newBody": "Vous allez recevoir un nouveau jeu de codes de secours, et vos codes actuels ne fonctionneront plus. Confirmez d'abord votre identité.",
+      "newConfirm": "Obtenir de nouveaux codes",
+      "renewed": "Nouveaux codes de secours émis. Les anciens ne fonctionnent plus.",
+      "warning": "Ces codes de secours à usage unique ne seront plus affichés. Enregistrez-les dans un gestionnaire de mots de passe ou imprimez-les. Chaque code fonctionne une fois si vous ne pouvez pas utiliser vos passkeys."
+    }
   }
 }

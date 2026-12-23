@@ -63,7 +63,8 @@ cp /workspace/requirements.txt /tmp/sysmanage-$VERSION/ 2>/dev/null || true
 cp /workspace/requirements-prod.txt /tmp/sysmanage-$VERSION/ 2>/dev/null || true
 # The hash-pinned locks the APKBUILD installs from, and the script that
 # checks every downloaded file against them (ROADMAP 28.28).
-cp /workspace/requirements-lock.txt "/tmp/sysmanage-$VERSION/"
+cp /workspace/requirements-lock.txt /workspace/requirements-lock-pip.txt \
+	/workspace/requirements-lock-build.txt "/tmp/sysmanage-$VERSION/"
 mkdir -p "/tmp/sysmanage-$VERSION/scripts" "/tmp/sysmanage-$VERSION/installer/alpine"
 cp /workspace/scripts/requirements_lock.py "/tmp/sysmanage-$VERSION/scripts/"
 cp /workspace/installer/alpine/requirements-lock-alpine*.txt "/tmp/sysmanage-$VERSION/installer/alpine/"

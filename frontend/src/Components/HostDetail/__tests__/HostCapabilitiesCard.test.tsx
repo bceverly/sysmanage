@@ -3,7 +3,7 @@
 // See the LICENSE file in the project root for the full terms.
 
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HostCapabilitiesCard from '../HostCapabilitiesCard';
 
 vi.mock('react-i18next', () => ({
@@ -150,5 +150,41 @@ describe('HostCapabilitiesCard', () => {
         // absent/empty; the card must not throw on a minimal report.
         render(<HostCapabilitiesCard report={{ commands: ['x'] }} limited={false} />);
         expect(screen.getByText('Full')).toBeTruthy();
+    });
+});
+
+// The server sends naive UTC ("2026-12-23T09:27:12", no "Z").  Parsed as-is,
+// the browser reads it as local time, so a US Eastern reader saw "9:27:12 AM"
+// here while the refused-commands banner showed the same moment as 4:27:12 AM.
+describe('HostCapabilitiesCard report time', () => {
+    beforeEach(() => {
+        vi.stubEnv('TZ', 'America/New_York');
+    });
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it('shows a naive UTC report time in the reader\'s local zone', () => {
+        render(
+            <HostCapabilitiesCard
+                report={{ capabilities: ['packages'] }}
+                limited={false}
+                updatedAt="2026-12-23T09:27:12"
+            />
+        );
+        const line = screen.getByText(/^Reported:/).textContent ?? '';
+        expect(line).toContain('4:27:12');
+        expect(line).not.toContain('9:27:12');
+    });
+
+    it('keeps an explicit offset as sent', () => {
+        render(
+            <HostCapabilitiesCard
+                report={{ capabilities: ['packages'] }}
+                limited={false}
+                updatedAt="2026-12-23T09:27:12+00:00"
+            />
+        );
+        expect(screen.getByText(/^Reported:/).textContent).toContain('4:27:12');
     });
 });

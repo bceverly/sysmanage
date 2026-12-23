@@ -365,16 +365,22 @@ fleet_four_eyes.register(
     role=SecurityRoles.RUN_SCRIPT,
     denied=lambda: _("Permission denied: RUN_SCRIPT role required"),
     perform=_performer(JOB_TEMPLATE),
+    approved=fleet_four_eyes.SCHEDULE_APPROVED,
+    expired=fleet_four_eyes.SCHEDULE_EXPIRED,
 )
 fleet_four_eyes.register(
     ASSIGNMENT,
     role=SecurityRoles.RUN_SCRIPT,
     denied=lambda: _("Permission denied: RUN_SCRIPT role required"),
     perform=_performer(ASSIGNMENT),
+    approved=fleet_four_eyes.SCHEDULE_APPROVED,
+    expired=fleet_four_eyes.SCHEDULE_EXPIRED,
 )
 fleet_four_eyes.register(
     UPGRADE_PROFILE,
     role=SecurityRoles.APPLY_SOFTWARE_UPDATE,
     denied=lambda: _("Permission denied: APPLY_SOFTWARE_UPDATE role required"),
     perform=_performer(UPGRADE_PROFILE),
+    approved=fleet_four_eyes.SCHEDULE_APPROVED,
+    expired=fleet_four_eyes.SCHEDULE_EXPIRED,
 )

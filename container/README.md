@@ -62,7 +62,7 @@ change to any of those reaches the images at the next build.
   | `data` | `/var/lib/sysmanage` (license, post-quantum flags, air-gap trees) | sysmanage; nginx read-only |
   | `engines` | `/var/lib/sysmanage/modules` (Professional+ engines) | sysmanage |
   | `tls` | `/etc/sysmanage/tls` (nginx's certificate) | nginx |
-  | `nginx-run` | `/run/sysmanage-nginx` (`nginx -V`) | nginx; sysmanage read-only |
+  | `nginx-run` | `/run/sysmanage-nginx` (`nginx -V`, nginx's proxy secret) | nginx; sysmanage read-only, through nginx's group |
 
   A named volume starts as a copy of the directory it is first mounted on,
   owner included, in whichever container mounts it first.  So every

@@ -95,6 +95,9 @@
         <File Id="RequirementsProdTxt" Source="..\..\requirements-prod.txt" />
         <File Id="RequirementsLockTxt" Source="..\..\requirements-lock.txt" />
         <File Id="RequirementsLockWheelsTxt" Source="requirements-lock-wheels.txt" />
+        <!-- install.ps1 holds every file to both digests (SHA-256 and
+             SHA-512) of the lock it installs from. -->
+        <File Id="RequirementsLockTool" Source="..\..\scripts\requirements_lock.py" />
       </Component>
 
       <!-- Service wrapper script -->

@@ -55,6 +55,7 @@ def _load_sibling(name: str):
 
 
 nginx_site_tls = _load_sibling("nginx_site_tls")
+nginx_proxy_auth = _load_sibling("nginx_proxy_auth")
 TEMPLATE = REPO / "installer" / "nginx" / "sysmanage-nginx.conf.template"
 
 # The ONLY per-platform differences.  Anything else belongs in the template --
@@ -668,7 +669,10 @@ def preflight_block(platform: str, indent: str = "") -> str:
     take down a site that is currently serving perfectly well on the old
     configuration, in order to apply one nginx has already refused.
     """
-    text = SELECTOR + nginx_site_tls.PREFLIGHT_SNIPPETS + PREFLIGHT
+    text = SELECTOR + nginx_site_tls.PREFLIGHT_SNIPPETS
+    text += nginx_proxy_auth.SECRET_SHELL + nginx_proxy_auth.SITE_PATCH_SHELL
+    text += nginx_proxy_auth.SITE_CHECK_SHELL
+    text += PREFLIGHT
     values = _tls_values(platform)
     # A platform with no sysmanage-nginx tests a path that never exists.
     sm_bin, sm_conf, sm_reload = SM_NGINX.get(
@@ -689,6 +693,8 @@ def preflight_block(platform: str, indent: str = "") -> str:
         "agent-mtls.conf", "agent-mtls-tls-group.conf"
     )
     values["PQ_SNIPPET_LINES"] = _pq_snippet_lines(platform)
+    values["PROXY_AUTH_SNIPPET"] = nginx_proxy_auth.snippet_path(values)
+    values["PROXY_AUTH_GROUP"] = nginx_proxy_auth.DEFAULT_GROUP
     for key, value in values.items():
         text = text.replace(f"@{key}@", value)
     # The FreeBSD table serves the port too (%%PREFIX%%, filled in by the
@@ -944,6 +950,7 @@ def main() -> int:
 
     for platform in sorted(PLATFORMS):
         _sync_platform(platform, args.check, problems, written)
+    problems.extend(nginx_proxy_auth.sync_functions(_replace_block, args.check))
 
     # The FreeBSD port copy: same body, its own header.
     if PORT_COPY.is_file():

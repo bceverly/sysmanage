@@ -34,6 +34,10 @@ export interface AgentCertificateSettings {
   installation_default?: string | null;
   /** nginx has passed at least one valid agent certificate on. */
   certificates_received?: boolean;
+  /** Did this request carry nginx's proxy secret: "ok", "not_sent" (the
+   *  nginx site predates it), "not_configured" (no secret file); null in
+   *  dev mode. */
+  nginx_proxy_status?: 'ok' | 'not_sent' | 'not_configured' | null;
 }
 
 export interface CertificateRequestResult {

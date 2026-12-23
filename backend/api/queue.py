@@ -5,11 +5,12 @@
 """
 Queue Management API endpoints for managing message queues.
 
-A message's body is shown only to a user who may manage the queue (the
-"Delete Queue Message" role, 2026-12-22: bodies hold commands, scripts and
-host details), and a body that still holds a secret is shown as the
-``queue_secrets`` marker, to everyone.  The list gives every signed-in user
-the metadata.
+A message's body is shown only to a holder of the "View Queue Message
+Bodies" role (bodies hold commands, scripts and host details; it came with
+"Delete Queue Message" until 2026-12-23, and migration q178qbodies granted it
+to every holder of that role), and a body that still holds a secret is shown
+as the ``queue_secrets`` marker, to everyone.  The list gives every signed-in
+user the metadata; deleting still needs Delete Queue Message.
 """
 
 import asyncio
@@ -36,8 +37,8 @@ router = APIRouter()
 
 
 def _may_read_bodies(user) -> bool:
-    """Whether ``user`` may see message bodies: the queue manager's role."""
-    return bool(user.has_role(SecurityRoles.DELETE_QUEUE_MESSAGE))
+    """Whether ``user`` may see message bodies: View Queue Message Bodies."""
+    return bool(user.has_role(SecurityRoles.VIEW_QUEUE_MESSAGE_BODIES))
 
 
 def _get_failed_messages_sync(with_bodies: bool = False) -> List[Dict[str, Any]]:
@@ -118,7 +119,7 @@ async def get_failed_messages(
 ) -> List[Dict[str, Any]]:
     """
     Get all expired/failed messages from the queue: their bodies only for a
-    user who may manage the queue.
+    holder of View Queue Message Bodies.
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
     # Run the synchronous database operation in a thread pool.  to_thread,
@@ -293,14 +294,15 @@ async def get_message_details(
 ) -> Dict[str, Any]:
     """
     Get detailed information about a specific message, body included: only
-    for a user who may manage the queue (any signed-in user could read every
-    failed command's body before 2026-12-22).
+    for a holder of View Queue Message Bodies (any signed-in user could read
+    every failed command's body before 2026-12-22).
     Runs the database query in a thread pool to avoid blocking the event loop.
     """
     if not _may_read_bodies(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=_("Permission denied: DELETE_QUEUE_MESSAGE role required"),
+            detail=_("Permission denied: %s role required")
+            % SecurityRoles.VIEW_QUEUE_MESSAGE_BODIES.value,
         )
     # Run the synchronous database operation in a thread pool (to_thread
     # carries the request's language into it; see get_failed_messages).

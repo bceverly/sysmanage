@@ -82,6 +82,9 @@ class SecurityRoles(str, Enum):
     # Integration Management Roles
     # - Queue Operations (alphabetical)
     DELETE_QUEUE_MESSAGE = "Delete Queue Message"
+    # - Reading failed message bodies (2026-12-23, q178qbodies): split out of
+    #   Delete Queue Message; secrets inside bodies stay masked for everyone.
+    VIEW_QUEUE_MESSAGE_BODIES = "View Queue Message Bodies"
     # - Grafana Operations (alphabetical)
     ENABLE_GRAFANA_INTEGRATION = "Enable Grafana Integration"
     # - Graylog Operations (alphabetical)

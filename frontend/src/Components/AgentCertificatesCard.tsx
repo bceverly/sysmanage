@@ -134,6 +134,16 @@ const AgentCertificatesCard: React.FC = () => {
                         {t('agentCertificates.recommendEnforce', 'Recommended: Enforced. New installations enforce agent certificates; this installation keeps its current mode until you change it. Enforce once every host presents a valid certificate.')}
                     </Alert>
                 )}
+                {data.mode !== 'off' && data.nginx_proxy_status === 'not_sent' && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                        {t('agentCertificates.proxySecretNotSent', 'nginx does not send the proxy secret of this server, so agent certificates are ignored. With Optional, hosts are accepted on their host token; with Enforced, hosts that have a certificate are refused. Install the nginx site file from the server package, then reload nginx.')}
+                    </Alert>
+                )}
+                {data.mode !== 'off' && data.nginx_proxy_status === 'not_configured' && (
+                    <Alert severity="warning" sx={{ mb: 2 }}>
+                        {t('agentCertificates.proxySecretMissing', 'This server has no nginx proxy secret, so agent certificates are ignored. Reinstall or upgrade the server package to create it.')}
+                    </Alert>
+                )}
                 {data.mode === 'enforced' && data.installation_default === 'applied' && !data.certificates_received && (
                     <Alert severity="warning" sx={{ mb: 2 }}>
                         {t('agentCertificates.notCheckedYet', 'Certificates are enforced, but nginx has not passed any agent certificate on yet, so hosts are still accepted on their host token. The next server package upgrade adds the nginx settings that ask agents for their certificates.')}

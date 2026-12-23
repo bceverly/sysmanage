@@ -418,3 +418,14 @@ def test_the_unseal_remedy_is_guided_to_the_openbao_settings():
     from backend.services import posture_remedies  # noqa: PLC0415
 
     assert posture_remedies.GUIDED["save_openbao_unseal_material"] == "openbao_settings"
+
+
+def test_the_phishing_resistant_remedy_goes_to_the_authentication_settings():
+    """28.33: the Pro+ check PM-MFA-PHISHING-RESISTANT names this remedy; the
+    UI links its target to Settings > Authentication."""
+    from backend.services import posture_remedies  # noqa: PLC0415
+
+    assert (
+        posture_remedies.GUIDED["require_phishing_resistant_mfa"]
+        == "authentication_settings"
+    )

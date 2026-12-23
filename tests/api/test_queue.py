@@ -346,3 +346,80 @@ class TestQueueBodiesAreGuarded:
         assert detail.json()["data"]["data"]["command_type"] == "ubuntu_pro_attach"
         assert "C1-REAL-TOKEN" not in listed.text
         assert '"redacted": true' in listed.json()[0]["data"]
+
+
+def _user_with_roles(session, userid, role_names):
+    """A signed-in user (real row) holding only ``role_names``."""
+    from backend.persistence import models
+
+    user = models.User(userid=userid, hashed_password="x", active=True, is_admin=False)
+    session.add(user)
+    session.commit()
+    for role in session.query(models.SecurityRole).filter(
+        models.SecurityRole.name.in_(list(role_names))
+    ):
+        session.add(models.UserSecurityRole(user_id=user.id, role_id=role.id))
+    session.commit()
+    return userid
+
+
+class TestViewQueueMessageBodiesRole:
+    """2026-12-23: reading bodies is its own role, apart from deleting."""
+
+    @staticmethod
+    def _as(userid):
+        from backend.auth.auth_bearer import get_current_user
+        from backend.main import app
+
+        app.dependency_overrides[get_current_user] = lambda: userid
+
+    @staticmethod
+    def _done():
+        from backend.auth.auth_bearer import get_current_user
+        from backend.main import app
+
+        app.dependency_overrides.pop(get_current_user, None)
+
+    def test_delete_role_alone_shows_no_bodies_but_still_deletes(self, client, session):
+        _secret_failed_message(session)
+        self._as(
+            _user_with_roles(session, "deleter@example.com", ["Delete Queue Message"])
+        )
+        try:
+            detail = client.get("/api/v1/queue/failed/secret-msg")
+            listed = client.get("/api/v1/queue/failed")
+            deleted = client.request(
+                "DELETE", "/api/v1/queue/failed", json=["secret-msg"]
+            )
+        finally:
+            self._done()
+        assert detail.status_code == status.HTTP_403_FORBIDDEN
+        assert "View Queue Message Bodies" in detail.json()["detail"]
+        assert listed.status_code == status.HTTP_200_OK
+        assert listed.json()[0]["data"] is None
+        assert deleted.status_code == status.HTTP_200_OK
+        assert deleted.json()["deleted_count"] == 1
+
+    def test_view_role_alone_shows_masked_bodies_but_cannot_delete(
+        self, client, session
+    ):
+        _secret_failed_message(session)
+        self._as(
+            _user_with_roles(
+                session, "reader@example.com", ["View Queue Message Bodies"]
+            )
+        )
+        try:
+            detail = client.get("/api/v1/queue/failed/secret-msg")
+            listed = client.get("/api/v1/queue/failed")
+            deleted = client.request(
+                "DELETE", "/api/v1/queue/failed", json=["secret-msg"]
+            )
+        finally:
+            self._done()
+        assert detail.status_code == status.HTTP_200_OK
+        assert detail.json()["data"]["redacted"] is True
+        assert "C1-REAL-TOKEN" not in detail.text
+        assert '"redacted": true' in listed.json()[0]["data"]
+        assert "C1-REAL-TOKEN" not in listed.text
+        assert deleted.status_code == status.HTTP_403_FORBIDDEN

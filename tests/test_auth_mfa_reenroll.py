@@ -41,6 +41,7 @@ from backend.persistence.models import (
     MfaSettings,
     User,
     UserMfaEnrollment,
+    UserPasskeyPreference,
 )
 from backend.security.login_security import LoginSecurityValidator
 from backend.services import mfa_service
@@ -85,6 +86,7 @@ def db(tmp_path):
             UserMfaEnrollment.__table__,
             MfaSettings.__table__,
             MfaEmailChallenge.__table__,
+            UserPasskeyPreference.__table__,
         ],
     )
     session = sessionmaker(bind=engine, autoflush=False)()

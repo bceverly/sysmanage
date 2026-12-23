@@ -64,8 +64,11 @@ def test_deploy_windows_installs_official_clamav_where_the_agent_looks():
     assert "DatabaseDirectory" not in plan["files"][0]["content"]
     argvs = [c["argv"] for c in plan["commands"]]
     assert [r"C:\Program Files\ClamAV\freshclam.exe"] in argvs
-    # The database directory exists before freshclam runs.
-    assert "database" in argvs[0][-1] and argvs[1][0].endswith("freshclam.exe")
+    # The database directory exists, and Windows has the mirror's root
+    # certificate (lab 2026-12-23), before freshclam runs.
+    assert "database" in argvs[0][-1]
+    assert "$h = 'database.clamav.net'" in argvs[1][-1] and "SslStream" in argvs[1][-1]
+    assert argvs[2][0].endswith("freshclam.exe")
     seeded = build_deploy_plan({"platform": "Windows"}, antivirus_package="clamav")
     assert seeded["packages"][0]["name"] == "Cisco.ClamAV"
     custom = build_deploy_plan({"platform": "Windows"}, antivirus_package="Acme.AV")
@@ -632,3 +635,20 @@ def test_clamd_reloads_new_signatures_in_place(host):
     ]
     assert len(confs) == 1, [f["path"] for f in plan["files"]]
     assert "\nConcurrentDatabaseReload no\n" in confs[0]
+
+
+def test_windows_plans_prime_the_root_store_before_freshclam():
+    """freshclam (OpenSSL) never fetches a missing Windows root; one TLS
+    handshake through Windows' own stack does, with no HTTP request to the
+    rate-limited CDN (lab 2026-12-23)."""
+    for plan in (
+        build_deploy_plan({"platform": "Windows"}, antivirus_package="clamav"),
+        build_enable_plan({"platform": "Windows"}),
+    ):
+        argvs = [c["argv"] for c in plan["commands"]]
+        prime = next(i for i, a in enumerate(argvs) if "SslStream" in a[-1])
+        fresh = next(i for i, a in enumerate(argvs) if a[0].endswith("freshclam.exe"))
+        assert prime < fresh
+        command = plan["commands"][prime]
+        assert command["ignore_errors"] is True and command["elevated"] is True
+        assert "Invoke-WebRequest" not in command["argv"][-1]

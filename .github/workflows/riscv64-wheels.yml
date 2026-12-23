@@ -37,6 +37,7 @@ on:
     paths:
       - "requirements-lock.txt"
       - "requirements-lock-pip.txt"
+      - "requirements-lock-build.txt"
       - "scripts/requirements_lock.py"
       - "installer/python/install-python-linux.sh"
       - ".github/workflows/riscv64-wheels.yml"
@@ -96,7 +97,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ matrix.arch }}-wheels
-          key: ${{ matrix.arch }}-wheels-locked-${{ matrix.release }}-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh') }}
+          key: ${{ matrix.arch }}-wheels-locked-${{ matrix.release }}-${{ hashFiles('requirements-lock.txt', 'requirements-lock-pip.txt', 'requirements-lock-build.txt', 'scripts/requirements_lock.py', 'installer/python/install-python-linux.sh') }}
 
       # An earlier run with the same key that ran out of time left the
       # wheels it had finished; pip takes those (--find-links) instead of
@@ -179,7 +180,11 @@ jobs:
             # otherwise inherit "-g -O3" from the interpreter, and debug info
             # costs compile time under QEMU for nothing the package uses (the
             # BSD runtime does the same, installer/bsd-python).
+            # Build dependencies too (2026-12-22): pip installs the build
+            # tools of an sdist only at the versions and digests of
+            # requirements-lock-build.txt (--build-constraint, pip 25.3+).
             CFLAGS=-g0 /tmp/v/bin/pip wheel --prefer-binary --require-hashes \
+              --build-constraint requirements-lock-build.txt \
               --find-links "$ARCH-wheels" -r /tmp/build-lock.txt -w "$ARCH-wheels"
             # What debian/rules will check: every wheel at its locked version.
             /tmp/v/bin/python -I scripts/requirements_lock.py local-lock \

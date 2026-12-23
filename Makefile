@@ -314,7 +314,12 @@ else
 		[ "$$(uname -s)" = "NetBSD" ] && export TMPDIR=/var/tmp; \
 		if command -v pg_config >/dev/null 2>&1; then \
 			echo "[INFO] Building psycopg-c $$PSYV (compiled PostgreSQL driver; no wheel for this OS)..."; \
-			$(PYTHON) -m pip install "psycopg-c==$$PSYV" || echo "[WARN] psycopg-c did not build; keeping the slower pure-Python driver"; \
+			: "Hash-pinned (ROADMAP 28.28): psycopg-c as the BSD runtimes pin it"; \
+			: "(installer/bsd-python/runtime-extras.txt), its build tools as"; \
+			: "requirements-lock-psycopg-c-build.txt does (pip 25.3+)."; \
+			$(PYTHON) -m pip install --require-hashes -c installer/bsd-python/runtime-extras.txt \
+				--build-constraint requirements-lock-psycopg-c-build.txt "psycopg-c==$$PSYV" \
+				|| echo "[WARN] psycopg-c did not build (or psycopg $$PSYV is not the version installer/bsd-python/runtime-extras.txt pins); keeping the slower pure-Python driver"; \
 		else \
 			echo "[WARN] pg_config not found (install the PostgreSQL client package); keeping the slower pure-Python psycopg driver"; \
 		fi ;; \
@@ -2905,7 +2910,9 @@ installer-openbsd:
 	echo ""; \
 	echo "See installer/openbsd/README.md for full instructions"
 
-# Build CentOS/RHEL/Fedora RPM package
+# Build CentOS/RHEL/Fedora RPM package.  Every rpmbuild here passes
+# --define "_rpmformat 4": rpm 6 (Ubuntu 26.04) builds the v6 package format by
+# default, and EL and SUSE run rpm 4, which reads v4; rpm 4 ignores the define.
 installer-rpm-centos:
 	@echo "=== Building CentOS/RHEL/Fedora .rpm Package ==="
 	@echo ""
@@ -2999,7 +3006,7 @@ installer-rpm-centos:
 	echo "✓ Spec file updated to version $$VERSION"; \
 	echo ""; \
 	echo "Building RPM package..."; \
-	cd "$$BUILD_TEMP" && rpmbuild --define "_topdir $$BUILD_TEMP" --nodeps -bb SPECS/sysmanage.spec 2>&1 | tee build.log; \
+	cd "$$BUILD_TEMP" && rpmbuild --define "_topdir $$BUILD_TEMP" --define "_rpmformat 4" --nodeps -bb SPECS/sysmanage.spec 2>&1 | tee build.log; \
 	BUILD_STATUS=$$?; \
 	if [ $$BUILD_STATUS -eq 0 ]; then \
 		echo ""; \
@@ -3086,25 +3093,24 @@ installer-rpm-opensuse:
 	VENDOR_DIR="$$(pwd)/vendor"; \
 	rm -rf "$$VENDOR_DIR"; \
 	mkdir -p "$$VENDOR_DIR"; \
-	: "requirements-PROD, not requirements.txt.  The spec installs with"; \
-	: "  pip install --no-index --find-links=vendor -r requirements-prod.txt"; \
-	: "so the 22 dev-only distributions this used to vendor (semgrep,"; \
-	: "playwright, selenium, pylint, black, bandit, safety, pytest-*, ...)"; \
-	: "were downloaded, had their PEP 517 metadata built, and were tarred"; \
-	: "into the RPM source -- then never installed.  With --no-binary that"; \
-	: "metadata build is the dominant cost of this target."; \
-	: ""; \
-	: "--no-binary :all: is DELIBERATE, do not remove it.  This runs on the"; \
-	: "build host's pip (3.12 on CI) while the spec builds its venv with"; \
-	: "python311 (BuildRequires: python311-devel).  Wheels would be tagged"; \
-	: "cp312 and the rpmbuild's --no-index install would resolve nothing for"; \
-	: "every compiled package.  sdists are interpreter-agnostic, which is"; \
-	: "what makes that mismatch work.  The faster fix is to fetch wheels FOR"; \
-	: "the target instead (--python-version 311 --platform manylinux... "; \
-	: "--only-binary=:all:, as deploy-obs already does) -- but that needs a"; \
-	: "real RPM build to validate, so it is not done here."; \
-	pip3 download -r requirements-prod.txt -d "$$VENDOR_DIR" --no-binary :all: 2>/dev/null || \
-	pip3 download -r requirements-prod.txt -d "$$VENDOR_DIR"; \
+	: "Hash-pinned (ROADMAP 28.28), as the release builds it for OBS"; \
+	: "(build-and-release.yml deploy-obs): pip from requirements-lock-pip.txt"; \
+	: "and requirements-lock.txt's wheels for the spec's interpreters (3.11,"; \
+	: "the pinned 3.12, 3.13) on both processors, every file then held to"; \
+	: "both its digests.  The spec installs them with --require-hashes."; \
+	pip3 download --require-hashes -r requirements-lock-pip.txt -d "$$VENDOR_DIR" --only-binary=:all:; \
+	for PYV in 311 312 313; do \
+		for ARCH in x86_64 aarch64; do \
+			pip3 download --require-hashes -r requirements-lock.txt -d "$$VENDOR_DIR" \
+				--python-version "$$PYV" \
+				--platform "manylinux2014_$$ARCH" \
+				--platform "manylinux_2_17_$$ARCH" \
+				--platform "manylinux_2_24_$$ARCH" \
+				--platform "manylinux_2_28_$$ARCH" \
+				--only-binary=:all: || exit 1; \
+		done; \
+	done; \
+	$(PYTHON3) -I scripts/requirements_lock.py verify "$$VENDOR_DIR" requirements-lock.txt requirements-lock-pip.txt || exit 1; \
 	echo "✓ Vendor dependencies downloaded"; \
 	echo ""; \
 	echo "Setting up RPM build tree..."; \
@@ -3166,7 +3172,7 @@ installer-rpm-opensuse:
 	echo "✓ Spec file updated to version $$VERSION"; \
 	echo ""; \
 	echo "Building RPM package..."; \
-	cd "$$BUILD_TEMP" && rpmbuild --define "_topdir $$BUILD_TEMP" --nodeps -bb SPECS/sysmanage.spec 2>&1 | tee build.log; \
+	cd "$$BUILD_TEMP" && rpmbuild --define "_topdir $$BUILD_TEMP" --define "_rpmformat 4" --nodeps -bb SPECS/sysmanage.spec 2>&1 | tee build.log; \
 	BUILD_STATUS=$$?; \
 	if [ $$BUILD_STATUS -eq 0 ]; then \
 		echo ""; \
@@ -4486,28 +4492,24 @@ deploy-obs:
 	rm -rf /tmp/vendor; \
 	mkdir -p /tmp/vendor; \
 	echo "Downloading pip wheel (needed to upgrade old pip in build chroot)..."; \
-	pip3 download pip -d /tmp/vendor --only-binary=:all:; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 311 \
-		--platform manylinux2014_x86_64 \
-		--platform manylinux_2_17_x86_64 \
-		--only-binary=:all:; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 311 \
-		--platform manylinux2014_aarch64 \
-		--platform manylinux_2_17_aarch64 \
-		--only-binary=:all:; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 311 \
-		--no-binary :all: 2>/dev/null || true; \
-	: "The pinned Python (3.12) and its archives, for targets whose own"; \
-	: "Python links an OpenSSL older than 3.5 (ROADMAP 28.18)."; \
+	: "Hash-pinned (ROADMAP 28.28), as deploy-obs in build-and-release.yml:"; \
+	: "pip from requirements-lock-pip.txt, requirements-lock.txt's wheels for"; \
+	: "3.11, 3.12 (the pinned Python, ROADMAP 28.18) and 3.13 on both"; \
+	: "processors, every file then held to both its digests."; \
+	pip3 download --require-hashes -r "$$WORKSPACE/requirements-lock-pip.txt" -d /tmp/vendor --only-binary=:all:; \
+	for PYV in 311 312 313; do \
+		for ARCH in x86_64 aarch64; do \
+			pip3 download --require-hashes -r "$$WORKSPACE/requirements-lock.txt" -d /tmp/vendor \
+				--python-version "$$PYV" \
+				--platform "manylinux2014_$$ARCH" \
+				--platform "manylinux_2_17_$$ARCH" \
+				--platform "manylinux_2_24_$$ARCH" \
+				--platform "manylinux_2_28_$$ARCH" \
+				--only-binary=:all: || exit 1; \
+		done; \
+	done; \
+	python3 -I "$$WORKSPACE/scripts/requirements_lock.py" verify /tmp/vendor "$$WORKSPACE/requirements-lock.txt" "$$WORKSPACE/requirements-lock-pip.txt" || exit 1; \
 	for ARCH in x86_64 aarch64; do \
-		pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-			--python-version 312 \
-			--platform manylinux2014_$$ARCH \
-			--platform manylinux_2_17_$$ARCH \
-			--only-binary=:all:; \
 		sh "$$WORKSPACE/installer/python/install-python-linux.sh" --fetch-archive /tmp/vendor/python --arch $$ARCH; \
 	done; \
 	cd /tmp; \
@@ -4642,43 +4644,24 @@ deploy-copr:
 	rm -rf /tmp/vendor; \
 	mkdir -p /tmp/vendor; \
 	echo "Downloading pip wheel (needed to upgrade old pip in EPEL 8 build chroot)..."; \
-	pip3 download pip -d /tmp/vendor --only-binary=:all:; \
-	echo "Downloading wheels for Python 3.11 x86_64 (EPEL 8)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.11.11 \
-		--platform manylinux2014_x86_64 \
-		--platform manylinux_2_17_x86_64 \
-		--only-binary=:all:; \
-	echo "Downloading wheels for Python 3.11 aarch64 (EPEL 8)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.11.11 \
-		--platform manylinux2014_aarch64 \
-		--platform manylinux_2_17_aarch64 \
-		--only-binary=:all:; \
-	echo "Downloading wheels for Python 3.12 x86_64 (EPEL 9, EPEL 10)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.12.11 \
-		--platform manylinux2014_x86_64 \
-		--platform manylinux_2_17_x86_64 \
-		--only-binary=:all:; \
-	echo "Downloading wheels for Python 3.12 aarch64 (EPEL 9, EPEL 10)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.12.11 \
-		--platform manylinux2014_aarch64 \
-		--platform manylinux_2_17_aarch64 \
-		--only-binary=:all:; \
-	echo "Downloading wheels for Python 3.13 x86_64 (Fedora 41, 42)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.13.1 \
-		--platform manylinux2014_x86_64 \
-		--platform manylinux_2_17_x86_64 \
-		--only-binary=:all:; \
-	echo "Downloading wheels for Python 3.13 aarch64 (Fedora 41, 42)..."; \
-	pip3 download -r "$$WORKSPACE/requirements-prod.txt" -d /tmp/vendor \
-		--python-version 3.13.1 \
-		--platform manylinux2014_aarch64 \
-		--platform manylinux_2_17_aarch64 \
-		--only-binary=:all:; \
+	: "Hash-pinned (ROADMAP 28.28), as deploy-copr in build-and-release.yml:"; \
+	: "pip from requirements-lock-pip.txt, requirements-lock.txt's wheels for"; \
+	: "the chroots' Pythons on both processors, every file then held to both"; \
+	: "its digests."; \
+	pip3 download --require-hashes -r "$$WORKSPACE/requirements-lock-pip.txt" -d /tmp/vendor --only-binary=:all:; \
+	for PYV in 3.11.11 3.12.11 3.13.1 3.14.0; do \
+		for ARCH in x86_64 aarch64; do \
+			echo "Downloading wheels for Python $$PYV $$ARCH..."; \
+			pip3 download --require-hashes -r "$$WORKSPACE/requirements-lock.txt" -d /tmp/vendor \
+				--python-version "$$PYV" \
+				--platform "manylinux2014_$$ARCH" \
+				--platform "manylinux_2_17_$$ARCH" \
+				--platform "manylinux_2_24_$$ARCH" \
+				--platform "manylinux_2_28_$$ARCH" \
+				--only-binary=:all: || exit 1; \
+		done; \
+	done; \
+	python3 -I "$$WORKSPACE/scripts/requirements_lock.py" verify /tmp/vendor "$$WORKSPACE/requirements-lock.txt" "$$WORKSPACE/requirements-lock-pip.txt" || exit 1; \
 	echo "Total wheels: $$(ls -1 /tmp/vendor/*.whl 2>/dev/null | wc -l)"; \
 	cd /tmp; \
 	tar czf "sysmanage-vendor-$$VERSION.tar.gz" vendor/; \
@@ -4694,7 +4677,7 @@ deploy-copr:
 	cp "$$WORKSPACE/installer/centos/sysmanage.spec" ~/rpmbuild/SOURCES/; \
 	cd ~/rpmbuild/SOURCES; \
 	sed -i "s/^Version:.*/Version:        $$VERSION/" sysmanage.spec; \
-	rpmbuild -bs sysmanage.spec --define "_topdir $$HOME/rpmbuild"; \
+	rpmbuild -bs sysmanage.spec --define "_topdir $$HOME/rpmbuild" --define "_rpmformat 4"; \
 	\
 	SRPM=$$(find ~/rpmbuild/SRPMS -name "sysmanage-*.src.rpm" | head -1); \
 	echo "Created SRPM: $$SRPM"; \

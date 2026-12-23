@@ -24,6 +24,7 @@ vi.mock('../../Services/passkeys', async (importOriginal) => {
     getPasskeys: vi.fn(),
     getPasskeyEnvironment: vi.fn(),
     registerPasskey: vi.fn(),
+    regeneratePasskeyBackupCodes: vi.fn(),
     renamePasskey: vi.fn(),
     removePasskey: vi.fn(),
     setPasswordless: vi.fn(),
@@ -72,6 +73,7 @@ const summary = (over: Partial<pk.PasskeySummary> = {}): pk.PasskeySummary => ({
   passwordless: { policy: 'allowed', preference: false, enabled: false },
   phishing_resistant: { in_scope: false, deadline: null, satisfied: true },
   authenticator_enrolled: true,
+  backup_codes_left: 8,
   has_password: true,
   ...over,
 });
@@ -92,7 +94,7 @@ describe('PasskeysCard', () => {
 
   test('adding asks for a name and proof, then registers', async () => {
     m(pk.getPasskeys).mockResolvedValue(summary({ passkeys: [] }));
-    m(pk.registerPasskey).mockResolvedValue(passkey());
+    m(pk.registerPasskey).mockResolvedValue({ passkey: passkey(), backupCodes: null });
     render(<PasskeysCard />);
     fireEvent.click(await screen.findByTestId('passkey-add'));
     fireEvent.change(screen.getByLabelText('Name (for example, Work laptop)'), { target: { value: 'Key' } });
@@ -332,5 +334,65 @@ describe('PasskeyPolicySettings', () => {
       fireEvent.click(screen.getByText('Reset', { selector: 'button' }));
     });
     expect(pk.resetSignInFactors).toHaveBeenCalledWith('u1');
+  });
+});
+
+describe('Passkey backup codes', () => {
+  test('the first passkey shows its backup codes once, then the card', async () => {
+    m(pk.getPasskeys).mockResolvedValue(summary({ passkeys: [], authenticator_enrolled: false, backup_codes_left: 0 }));
+    m(pk.registerPasskey).mockResolvedValue({ passkey: passkey(), backupCodes: ['AAAA-BBBB', 'CCCC-DDDD'] });
+    render(<PasskeysCard />);
+    fireEvent.click(await screen.findByTestId('passkey-add'));
+    fireEvent.change(screen.getByLabelText('Name (for example, Work laptop)'), { target: { value: 'Key' } });
+    fireEvent.change(screen.getByLabelText('Your current password'), { target: { value: 'pw' } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('passkey-add-confirm'));
+    });
+    expect(await screen.findByTestId('backup-codes-panel')).toBeInTheDocument();
+    expect(screen.getByText('AAAA-BBBB')).toBeInTheDocument();
+    expect(screen.getByText(/if you cannot use your passkeys/)).toBeInTheDocument();
+    const done = screen.getByRole('button', { name: 'Done' });
+    expect(done).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(done);
+    expect(await screen.findByTestId('passkeys-card')).toBeInTheDocument();
+    expect(screen.queryByText('AAAA-BBBB')).not.toBeInTheDocument();
+  });
+
+  test('a passkey user without an authenticator app sees the codes left and can renew them', async () => {
+    m(pk.getPasskeys).mockResolvedValue(summary({ authenticator_enrolled: false, backup_codes_left: 2 }));
+    m(pk.regeneratePasskeyBackupCodes).mockResolvedValue(['EEEE-FFFF']);
+    render(<PasskeysCard />);
+    expect(await screen.findByText('Backup codes left: 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('passkey-new-codes'));
+    fireEvent.click(screen.getByText('Use a backup code instead'));
+    fireEvent.change(screen.getByLabelText('One of your backup codes'), { target: { value: 'AAAA-BBBB' } });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('passkey-new-codes-confirm'));
+    });
+    expect(pk.regeneratePasskeyBackupCodes).toHaveBeenCalledWith({ code: 'AAAA-BBBB' });
+    expect(await screen.findByText('EEEE-FFFF')).toBeInTheDocument();
+  });
+
+  test('a user with an authenticator app gets no separate passkey codes line', async () => {
+    m(pk.getPasskeys).mockResolvedValue(summary());
+    render(<PasskeysCard />);
+    await screen.findByText('Work laptop');
+    expect(screen.queryByTestId('passkey-backup-codes')).not.toBeInTheDocument();
+  });
+
+  test('the second step without an authenticator app offers backup and emailed codes', async () => {
+    render(
+      <MfaChallenge
+        pendingToken="pend"
+        methods={['passkey', 'backup_code', 'email_otp']}
+        onDone={vi.fn()}
+        onExpired={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText('If you cannot use your passkey, enter one of your backup codes, or have a code sent to you by email.'),
+    ).toBeInTheDocument();
   });
 });

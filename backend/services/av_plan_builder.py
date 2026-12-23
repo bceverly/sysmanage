@@ -20,6 +20,7 @@ commercial-AV detection.
 from typing import Any, Dict, List, Optional, Tuple
 
 from backend.services import os_family
+from backend.services.av_plan_windows_tls import windows_prime_roots_command
 from backend.services.av_scan_schedule import (
     pre_download_delay_command,
     update_task_start,
@@ -782,6 +783,7 @@ def _windows_deploy(
         host_info,
         [
             _windows_database_dir_command(),
+            windows_prime_roots_command(),
             _windows_refresh_command(),
             _windows_update_task(WINDOWS_INSTALL_DIR, checks, host_info),
         ],
@@ -858,6 +860,7 @@ def _windows_enable(host_info: Dict[str, Any]) -> Dict[str, Any]:
         "av_product": "clamav",
         "files": [],
         "commands": [
+            windows_prime_roots_command(),
             _windows_refresh_command(),
             _windows_update_task(WINDOWS_INSTALL_DIR, None, host_info),
         ],

@@ -44,6 +44,7 @@ TARGETS = ["sysmanage-agent"]
 SHARED_DIRS = ["installer/cross"]
 SHARED = [
     "installer/bsd-python/build-runtime.sh",
+    "installer/bsd-python/pinned-install.sh",
     "installer/bsd-python/decide.py",
     "installer/bsd-python/digests.sh",
     "installer/bsd-python/pins",
@@ -66,6 +67,10 @@ SHARED = [
     "requirements-lock-pip.txt",
     "requirements-copr.txt",
     "requirements-release-tools.txt",
+    # The build backends an sdist build may use, hash-pinned for pip's
+    # --build-constraint (2026-12-22): derived with --standalone, so one file
+    # serves both repositories.
+    "requirements-lock-build.txt",
     # Digest pins of the container images the workflows pick by version.
     ".github/image-pins.txt",
     "scripts/pinned_image.sh",

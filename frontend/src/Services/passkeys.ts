@@ -209,6 +209,8 @@ export interface PasskeySummary {
   passwordless: { policy: 'allowed' | 'required' | 'forbidden'; preference: boolean; enabled: boolean };
   phishing_resistant: { in_scope: boolean; deadline: string | null; satisfied: boolean };
   authenticator_enrolled: boolean;
+  /** Unused backup codes (the authenticator app's set, or the passkey set). */
+  backup_codes_left: number;
   has_password: boolean;
 }
 
@@ -234,7 +236,13 @@ export const getPasskeyEnvironment = async (): Promise<PasskeyEnvironment> =>
  * credential (the user touches the key or unlocks the device), the server
  * verifies and stores it.
  */
-export const registerPasskey = async (name: string, proof: Proof): Promise<Passkey> => {
+export interface RegisterResult {
+  passkey: Passkey;
+  /** Issued with the account's first passkey: shown once, never again. */
+  backupCodes: string[] | null;
+}
+
+export const registerPasskey = async (name: string, proof: Proof): Promise<RegisterResult> => {
   const start = await axiosInstance.post<Ceremony<CreationOptionsJSON>>(
     '/api/auth/passkeys/register/options',
     proof,
@@ -244,13 +252,23 @@ export const registerPasskey = async (name: string, proof: Proof): Promise<Passk
     publicKey: toCreationOptions(start.data.options),
   });
   if (!credential) throw new Error('no credential');
-  const done = await axiosInstance.post<{ passkey: Passkey; Authorization?: string }>(
+  const done = await axiosInstance.post<{ passkey: Passkey; backup_codes?: string[]; Authorization?: string }>(
     '/api/auth/passkeys/register/verify',
     { challenge_id: start.data.challenge_id, credential: credentialToJSON(credential), name },
   );
   keepSession(done.data);
-  return done.data.passkey;
+  return { passkey: done.data.passkey, backupCodes: done.data.backup_codes ?? null };
 };
+
+/** A new set of backup codes for a passkey user without an authenticator app. */
+export const regeneratePasskeyBackupCodes = async (proof: Proof): Promise<string[]> =>
+  (
+    await axiosInstance.post<{ backup_codes: string[] }>(
+      '/api/auth/passkeys/backup-codes/regenerate',
+      proof,
+      PASSWORD_REQUEST,
+    )
+  ).data.backup_codes;
 
 export const renamePasskey = async (id: string, name: string): Promise<Passkey> =>
   (await axiosInstance.put<{ passkey: Passkey }>(`/api/auth/passkeys/${encodeURIComponent(id)}`, { name })).data.passkey;

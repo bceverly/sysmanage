@@ -140,6 +140,10 @@ services:
         condition: service_completed_successfully
       nginx:
         condition: service_started
+    # nginx's group: the server reads nginx's proxy secret
+    # (nginx-run/agent-mtls-proxy-auth.conf, 0640), nothing else of nginx's.
+    group_add:
+      - "10101"
     volumes:
       - config:/etc/sysmanage
       - certs:/etc/sysmanage/certs
@@ -189,4 +193,4 @@ volumes:
   data: {}          # /var/lib/sysmanage: license, post-quantum flags, air-gap trees
   engines: {}       # /var/lib/sysmanage/modules: the Professional+ engines
   tls: {}           # nginx's TLS certificate and key
-  nginx-run: {}     # nginx -V, for the server's post-quantum check
+  nginx-run: {}     # nginx -V, for the server's post-quantum check; nginx's proxy secret

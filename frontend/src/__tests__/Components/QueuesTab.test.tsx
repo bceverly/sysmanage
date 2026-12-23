@@ -25,7 +25,10 @@ vi.mock("../../Services/api", () => ({
 
 vi.mock("../../Services/permissions", () => ({
   hasPermission: vi.fn(),
-  SecurityRoles: { DELETE_QUEUE_MESSAGE: "DELETE_QUEUE_MESSAGE" },
+  SecurityRoles: {
+    DELETE_QUEUE_MESSAGE: "DELETE_QUEUE_MESSAGE",
+    VIEW_QUEUE_MESSAGE_BODIES: "VIEW_QUEUE_MESSAGE_BODIES",
+  },
 }));
 
 vi.mock("../../hooks/useTablePageSize", () => ({
@@ -152,4 +155,26 @@ test("without the queue role, a message body cannot be opened", async () => {
   // button says so up front instead of failing silently.
   expect(screen.getAllByTitle("View Details")[0]).toBeDisabled();
   expect(axiosInstance.get).not.toHaveBeenCalledWith("/api/v1/queue/failed/m1");
+});
+
+test("bodies follow View Queue Message Bodies, not the delete role", async () => {
+  // Delete alone: the delete button shows, the view button stays disabled.
+  vi.mocked(hasPermission).mockImplementation(
+    async (role: string) => role === "DELETE_QUEUE_MESSAGE",
+  );
+  const { unmount } = render(<QueuesTab />);
+  await screen.findByRole("button", { name: /Delete/ });
+  expect(screen.getAllByTitle("View Details")[0]).toBeDisabled();
+  unmount();
+
+  // View alone: bodies open, deleting is not offered.
+  vi.mocked(hasPermission).mockImplementation(
+    async (role: string) => role === "VIEW_QUEUE_MESSAGE_BODIES",
+  );
+  render(<QueuesTab />);
+  await screen.findByText("command");
+  await waitFor(() =>
+    expect(screen.getAllByTitle("View Details")[0]).not.toBeDisabled(),
+  );
+  expect(screen.queryByRole("button", { name: /Delete/ })).toBeNull();
 });

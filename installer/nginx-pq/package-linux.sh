@@ -155,9 +155,14 @@ rpm)
 		echo "%dir %attr(0750,root,root) /var/log/sysmanage-nginx"
 		echo "%dir /var/lib/sysmanage-nginx"
 	} > "$SPEC"
+	# _rpmformat 4: rpm 6 (Ubuntu 26.04) builds the v6 format by default;
+	# EL and SUSE run rpm 4, which reads v4.  rpm 4 ignores the define.
 	rpmbuild --quiet -bb --target "$ARCH" --define "_topdir $WORK/rpm" \
-		--define "_build_id_links none" "$SPEC"
+		--define "_rpmformat 4" --define "_build_id_links none" "$SPEC"
 	find "$WORK/rpm/RPMS" -name '*.rpm' -exec cp {} "$OUTDIR/" \;
-	OUT=$(find "$OUTDIR" -name "sysmanage-nginx-$VERSION-1.$ARCH.rpm") ;;
+	OUT=$(find "$OUTDIR" -name "sysmanage-nginx-$VERSION-1.$ARCH.rpm")
+	# The lead's major version byte: 3 is the v4 package format, 4 is v6.
+	[ "$(od -An -tu1 -j4 -N1 "$OUT" | tr -d ' ')" = 3 ] ||
+		{ echo "$OUT is not in the v4 package format" >&2; exit 1; } ;;
 esac
 echo "$OUT"

@@ -16,7 +16,9 @@ release only (so an old, vulnerable package is never vouched for):
 
 * ``restate`` (Equip): the latest restate GitHub release's ``SHA256SUMS``;
 * ``agent`` (self-upgrade): the agent repository's ``latest.txt`` for the
-  channel, then ``packages/<version>/<asset>.sha256``;
+  channel, then ``packages/<version>/<asset>.sha512`` and ``.sha256``
+  (SHA-512 since 28.28; a release without one of them is still vouched for
+  with the other, and the helper checks every digest the command carries);
 * an air-gapped server (the ``repository`` role) reaches neither: it vouches
   for what its own tools repository kept after checking an imported bundle
   against the bundle's signed manifest.
@@ -62,6 +64,9 @@ PUBLISHER_HOSTS = frozenset(
 # These check untrusted names: [0-9], never \d, which in a str pattern also
 # matches other scripts' digits (Arabic-Indic, fullwidth, ...).
 _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+_HEX128 = re.compile(r"[0-9a-f]{128}\Z")
+# The checksum files the agent repository publishes beside a package.
+_AGENT_DIGESTS = (("sha512", _HEX128), ("sha256", _HEX64))
 _VERSION = re.compile(
     r"[0-9][0-9A-Za-z.+~_-]{0,63}\Z"  # NOSONAR - ASCII digits on purpose (\d is Unicode)
 )
@@ -244,11 +249,37 @@ def agent_asset(asset: str, current: str) -> str:
     return _asset_folder(folders) + prefix + _asset_tail(name[len(prefix) :])
 
 
+def _not_found(error: Exception) -> bool:
+    response = getattr(error, "response", None)
+    return getattr(response, "status_code", None) == 404
+
+
+def _agent_digests(url: str, asset: str, get) -> Dict[str, str]:
+    """``{algorithm: hex}`` of each checksum file published beside ``url``:
+    one that is not there (404, an older release) is skipped, one that is
+    there must be a digest, and at least one must be there."""
+    found = {}
+    for algorithm, shape in _AGENT_DIGESTS:
+        try:
+            body = get(f"{url}.{algorithm}", SMALL_LIMIT)[1]
+        except httpx.HTTPStatusError as error:
+            if _not_found(error):
+                continue
+            raise
+        words = body.decode("ascii", "replace").split()
+        if not words or not shape.fullmatch(words[0].lower()):
+            raise ValueError(f"no {algorithm} checksum for {asset}")
+        found[algorithm] = words[0].lower()
+    if not found:
+        raise ValueError(f"no checksum for {asset}")
+    return found
+
+
 def agent_latest(
     channel: str, assets: Sequence[str], get=_get
-) -> Tuple[str, Dict[str, str]]:
-    """``(version, {file name: sha256})`` of the agent channel's latest
-    release, for ``assets`` (keyed by the file's own name)."""
+) -> Tuple[str, Dict[str, Dict[str, str]]]:
+    """``(version, {file name: {algorithm: hex}})`` of the agent channel's
+    latest release, for ``assets`` (keyed by the file's own name)."""
     channel = _looked_up(_CHANNEL_TABLE, channel)
 
     def version():
@@ -263,11 +294,8 @@ def agent_latest(
     for asset in [agent_asset(asset, current) for asset in assets]:
 
         def digest(asset=asset):
-            url = f"{AGENT_REPOSITORY}/{channel}/packages/{current}/{asset}.sha256"
-            words = get(url, SMALL_LIMIT)[1].decode("ascii", "replace").split()
-            if not words or not _HEX64.fullmatch(words[0].lower()):
-                raise ValueError(f"no checksum for {asset}")
-            return words[0].lower()
+            url = f"{AGENT_REPOSITORY}/{channel}/packages/{current}/{asset}"
+            return _agent_digests(url, asset, get)
 
         sums[posixpath.basename(asset)] = _cached(
             f"agent:{channel}:{current}:{asset}", digest
@@ -291,27 +319,40 @@ def _checked(kind: str, names: Sequence[str], channel: Optional[str]) -> List[st
     return list(names)
 
 
-def hashes(kind: str, names: Sequence[str], channel: Optional[str] = None,
-           get=None) -> Tuple[str, Dict[str, str]]:  # fmt: skip
-    """``(version, {file name: sha256})`` for these published files of the
-    newest release; ``VouchRefused`` when the publisher does not list one."""
+def vouched(kind: str, names: Sequence[str], channel: Optional[str] = None,
+            get=None) -> Tuple[str, Dict[str, Dict[str, str]]]:  # fmt: skip
+    """``(version, {file name: {algorithm: hex}})`` for these published
+    files of the newest release; ``VouchRefused`` when the publisher does
+    not list one.  restate and the air-gapped repository list SHA-256; the
+    agent repository SHA-512 and SHA-256."""
     names = _checked(kind, names, channel)
     if _air_gapped():
-        return airgap_hashes(names)
+        version, listed = airgap_hashes(names)
+        return version, {name: {"sha256": sha} for name, sha in listed.items()}
     get = get or _get
     try:
         if kind == KIND_RESTATE:
             version, listed = restate_latest(get)
-            sums = {name: listed[name] for name in names if name in listed}
+            sums = {n: {"sha256": listed[n]} for n in names if n in listed}
         else:
             version, sums = agent_latest(str(channel), names, get)
     except (httpx.HTTPError, ValueError, OSError) as error:
-        status = getattr(getattr(error, "response", None), "status_code", None)
-        if status == 404:
+        if _not_found(error):
             raise VouchRefused(404, "not_published") from error
         raise VouchRefused(502, "publisher_unreachable") from error
     if len(sums) != len(names):
         raise VouchRefused(404, "not_in_latest_release")
+    return version, sums
+
+
+def hashes(kind: str, names: Sequence[str], channel: Optional[str] = None,
+           get=None) -> Tuple[str, Dict[str, str]]:  # fmt: skip
+    """``(version, {file name: sha256})``: ``vouched`` as SHA-256 alone
+    (refused for a file the publisher lists no SHA-256 of)."""
+    version, digests = vouched(kind, names, channel, get)
+    sums = {name: d["sha256"] for name, d in digests.items() if "sha256" in d}
+    if len(sums) != len(digests):
+        raise VouchRefused(404, "not_published")
     return version, sums
 
 
@@ -343,18 +384,22 @@ def airgap_hashes(
     return "airgap", sums
 
 
-def envelope(kind: str, version: str, sums: Dict[str, str]) -> Dict[str, Any]:
-    """The command the helper checks (signed by the caller)."""
+def envelope(kind: str, version: str, sums: Dict[str, Any]) -> Dict[str, Any]:
+    """The command the helper checks (signed by the caller).  ``sums`` is
+    ``hashes``' ``{name: sha256}`` or ``vouched``'s ``{name: {algorithm:
+    hex}}``; each algorithm goes in its own ``package_<algorithm>`` (the
+    helper checks every one there is for a file)."""
+    parameters: Dict[str, Any] = {"kind": kind, "version": version}
+    for name, digest in sums.items():
+        digests = digest if isinstance(digest, dict) else {"sha256": digest}
+        for algorithm, value in digests.items():
+            parameters.setdefault(f"package_{algorithm}", {})[name] = value
     return {
         "message_type": "command",
         "message_id": str(uuid.uuid4()),
         "data": {
             "command_type": COMMAND_TYPE,
-            "parameters": {
-                "kind": kind,
-                "version": version,
-                "package_sha256": dict(sums),
-            },
+            "parameters": parameters,
         },
     }
 

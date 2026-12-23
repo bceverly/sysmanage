@@ -26,6 +26,11 @@ TLS=/etc/sysmanage/tls
 CA=/etc/sysmanage/certs/ca.crt
 MTLS=/etc/sysmanage/nginx/agent-mtls.conf
 RECORD=/run/sysmanage-nginx/nginx-V
+# nginx's proxy secret (2026-12-22): made once in the nginx-run volume, which
+# the server reads through nginx's group, and copied beside the agent snippet
+# where the site's agent-mtls*.conf include picks it up.
+SECRET=/run/sysmanage-nginx/agent-mtls-proxy-auth.conf
+SECRET_INCLUDE=/etc/sysmanage/nginx/agent-mtls-proxy-auth.conf
 
 nginx_ok() { "$NGINX" -c "$CONF" -t -q 2>/dev/null; }
 
@@ -44,6 +49,20 @@ add_agent_mtls() {
 	rm -f "$MTLS"
 	echo "sysmanage-nginx: [!] $CA was not accepted; agent certificates left out"
 	return 1
+}
+
+# The server believes X-SSL-Client-Cert and X-Forwarded-For only from a
+# request carrying this secret: the server's port is on the loopback of the
+# namespace the two containers share.
+proxy_secret() {
+	if ! grep -Eq '^set [$]sysmanage_proxy_auth "[0-9a-f]{64}";$' "$SECRET" 2>/dev/null; then
+		hex=$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')
+		[ "${#hex}" -eq 64 ] || { echo "sysmanage-nginx: [!] no proxy secret" >&2; return 0; }
+		(umask 027 && printf '%s\n' '# Written by the SysManage nginx image: the proxy secret.' \
+			"set \$sysmanage_proxy_auth \"$hex\";" > "$SECRET.new") && mv -f "$SECRET.new" "$SECRET"
+	fi
+	chmod 0640 "$SECRET"
+	(umask 077 && cp "$SECRET" "$SECRET_INCLUDE.new") && mv -f "$SECRET_INCLUDE.new" "$SECRET_INCLUDE"
 }
 
 # The server makes its CA at its first start, after nginx is up: add mutual
@@ -138,6 +157,7 @@ EOF
 	exit 1
 fi
 
+proxy_secret
 if [ -f "$CA" ]; then
 	add_agent_mtls || true
 else

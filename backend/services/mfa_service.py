@@ -27,7 +27,7 @@ import secrets
 import string
 import time
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Union
 
 import pyotp
 from argon2 import PasswordHasher
@@ -42,6 +42,7 @@ from backend.persistence.models import (
     MfaEmailChallenge,
     MfaSettings,
     UserMfaEnrollment,
+    UserPasskeyPreference,
 )
 from backend.security import mfa_crypto
 
@@ -242,7 +243,9 @@ def hash_backup_codes(codes: List[str]) -> List[str]:
     return [_BACKUP_CODE_HASHER.hash(_normalize_backup_code(c)) for c in codes]
 
 
-def consume_backup_code(enrollment: UserMfaEnrollment, supplied: str) -> bool:
+def consume_backup_code(
+    enrollment: Union[UserMfaEnrollment, UserPasskeyPreference], supplied: str
+) -> bool:
     """Look for ``supplied`` in the enrollment's backup-code list.  On
     match: remove the matched hash from the list (one-time use) and
     return True.  Returns False on miss.
@@ -324,9 +327,24 @@ def _match_code(
             return "totp"
         if "backup_code" in allowed and consume_backup_code(enrollment, code):
             return "backup_code"
+    if "backup_code" in allowed and _consume_passkey_backup_code(db, user_id, code):
+        return "backup_code"
     if "email_otp" in allowed and _consume_email_challenge(db, user_id, code):
         return "email_otp"
     return None
+
+
+def _consume_passkey_backup_code(db: Session, user_id, code: str) -> bool:
+    """A backup code issued with the user's first passkey (a user with no
+    authenticator app keeps them on ``user_passkey_preference``)."""
+    row = (
+        db.query(UserPasskeyPreference)
+        .filter(UserPasskeyPreference.user_id == user_id)
+        .first()
+    )
+    if row is None or not row.backup_codes_hashed:
+        return False
+    return consume_backup_code(row, code)
 
 
 def verify_user_code(
@@ -337,7 +355,8 @@ def verify_user_code(
     Tries in order:
       1. TOTP (the primary authenticator-app factor); a code is accepted
          once only, see ``verify_and_claim_totp``
-      2. Backup code (one of the 10 single-use codes from enrollment)
+      2. Backup code (one of the single-use codes from the authenticator
+         app's enrollment, or issued with the user's first passkey)
       3. Email-OTP challenge (Phase 10.3 fallback path for users who
          can't reach their authenticator app and have no backup codes
          left; also the fallback of a user whose only second factor is a
@@ -357,7 +376,7 @@ def verify_user_code(
     """
     allowed = ALL_CODE_METHODS if allowed is None else set(allowed)
     enrollment = get_enrollment(db, user_id)
-    if enrollment is None and "email_otp" not in allowed:
+    if enrollment is None and not allowed & {"backup_code", "email_otp"}:
         return False, None
     method = _match_code(db, enrollment, user_id, code, allowed)
     if method is None:

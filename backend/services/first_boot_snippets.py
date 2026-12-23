@@ -322,13 +322,36 @@ def render_powershell(agent_yaml: str, server_url: str) -> str:
         '$smFile = "sysmanage-agent-$smVersion-windows-$smArch.msi"',
         "$smMsi = Join-Path $env:TEMP $smFile",
         '$smWeb.DownloadFile("$smBase/packages/$smVersion/$smFile", $smMsi)',
-        '$smSum = $smWeb.DownloadString("$smBase/packages/$smVersion/$smFile.sha256")',
-        "$smExpected = ($smSum.Trim() -split '\\s+')[0].ToLowerInvariant()",
-        "$smActual = (Get-FileHash -Algorithm SHA256 -LiteralPath $smMsi)"
+        "# Each published checksum (.sha512 and .sha256) must match; one the",
+        "# mirror does not have (404) is skipped, but at least one must exist.",
+        "function Get-SmSum([string]$Url) {",
+        "    try { return ($smWeb.DownloadString($Url).Trim() -split '\\s+')[0]"
+        ".ToLowerInvariant() }",
+        "    catch {",
+        "        $e = $_.Exception",
+        "        while ($e -and -not ($e -is [System.Net.WebException])) "
+        "{ $e = $e.InnerException }",
+        "        if ($e -and $e.Response -and [int]$e.Response.StatusCode -eq 404) "
+        "{ return $null }",
+        "        throw",
+        "    }",
+        "}",
+        "$smChecked = 0",
+        "foreach ($smAlg in @('SHA512', 'SHA256')) {",
+        '    $smExpected = Get-SmSum "$smBase/packages/$smVersion/$smFile.'
+        '$($smAlg.ToLowerInvariant())"',
+        "    if ($null -eq $smExpected) { continue }",
+        "    $smActual = (Get-FileHash -Algorithm $smAlg -LiteralPath $smMsi)"
         ".Hash.ToLowerInvariant()",
-        "if ($smActual -ne $smExpected) {",
+        "    if ($smActual -ne $smExpected) {",
+        "        Remove-Item -LiteralPath $smMsi -Force",
+        "        throw 'sysmanage-agent: checksum mismatch, not installed'",
+        "    }",
+        "    $smChecked++",
+        "}",
+        "if ($smChecked -eq 0) {",
         "    Remove-Item -LiteralPath $smMsi -Force",
-        "    throw 'sysmanage-agent: checksum mismatch, not installed'",
+        "    throw 'sysmanage-agent: no published checksum, not installed'",
         "}",
         "$smProc = Start-Process -FilePath msiexec.exe -Wait -PassThru "
         "-ArgumentList @('/i', \"`\"$smMsi`\"\", '/qn', '/norestart')",

@@ -47,7 +47,9 @@
     "requested_other": "{{count}} hosts asked for a certificate.",
     "saveError": "Could not save the agent certificate setting.",
     "title": "Agent certificates (mutual TLS)",
-    "tooOld": "These agents are too old to request a certificate; update them first:"
+    "tooOld": "These agents are too old to request a certificate; update them first:",
+    "proxySecretNotSent": "nginx does not send the proxy secret of this server, so agent certificates are ignored. With Optional, hosts are accepted on their host token; with Enforced, hosts that have a certificate are refused. Install the nginx site file from the server package, then reload nginx.",
+    "proxySecretMissing": "This server has no nginx proxy secret, so agent certificates are ignored. Reinstall or upgrade the server package to create it."
   },
   "agentMirrors": {
     "add": "Add",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "No host's backups have failed or fallen behind",
       "pmBackupKeyEscrow": "Every encrypted host's backup keys are exported for break-glass",
       "pmOpenbaoUnsealEscrow": "OpenBAO's unseal material is saved, and the saved copy is current",
-      "pmBackupVerified": "Every host's backups passed a full-read verification in the last 30 days"
+      "pmBackupVerified": "Every host's backups passed a full-read verification in the last 30 days",
+      "pmMfaPhishingResistant": "Every administrator signs in with a passkey (phishing-resistant MFA)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "Export the backup keys again from the Backups page, sealed to your escrow key, and replace the older export.",
       "save_openbao_unseal_material": "Save a copy of OpenBAO's current unseal material (init.json) somewhere safe, away from this server, then confirm it on the OpenBAO card in Settings.",
       "review_backups": "Configure a backup policy for each host that has none, and fix the backups that failed or are overdue, on the Backups page.",
-      "verify_backups": "Set a full-read verification cadence on each host's backup policy, and fix any failed pass."
+      "verify_backups": "Set a full-read verification cadence on each host's backup policy, and fix any failed pass.",
+      "require_phishing_resistant_mfa": "Each administrator registers a passkey from their own profile; then require phishing-resistant MFA for administrators in Settings > Authentication."
     },
     "saved": "Threat model saved. The punch list is re-evaluated on the next advisor pass.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "Weekly",
       "what": "What",
       "windowsNote": "Scans wait for each host's maintenance window, like any other command.",
-      "withTag": "Tag: {{name}}"
+      "withTag": "Tag: {{name}}",
+      "timeBudget": "Time budget per scan (hours)",
+      "recheckDays": "Re-check period (days)",
+      "hostDefault": "The host's own setting",
+      "limitsHelp": "A scan that reaches its time budget stops and carries on where it stopped at the next run. Files that have not changed are all read again within the re-check period. Leave either empty to keep the host's own setting: 6 hours and 30 days unless its agent configuration says otherwise."
     },
     "sigdb": {
       "dated": "Signature database from {{date}}",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "Manage Dynamic Secrets",
       "manage_alerting": "Manage Alerting",
       "manage_provisioning": "Manage Provisioning",
-      "manage_volume_owner_passwords": "Manage Volume Owner Passwords"
+      "manage_volume_owner_passwords": "Manage Volume Owner Passwords",
+      "view_queue_message_bodies": "View Queue Message Bodies"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "or",
       "passkeyOnlyPrompt": "Sign in with your passkey. Your administrator requires it.",
       "signInButton": "Sign in with a passkey",
-      "useForSecondFactor": "Use your passkey"
+      "useForSecondFactor": "Use your passkey",
+      "noAppPrompt": "If you cannot use your passkey, enter one of your backup codes, or have a code sent to you by email."
     },
     "passwordless": {
       "forbidden": "Your administrator does not allow passwordless sign-in.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "Code from your authenticator app, or a backup code",
       "passwordLabel": "Your current password",
       "useCode": "Use a code from your authenticator app instead",
-      "usePassword": "Use your password instead"
+      "usePassword": "Use your password instead",
+      "backupCodeLabel": "One of your backup codes",
+      "useBackupCode": "Use a backup code instead"
     },
     "remove": {
       "body": "Remove \"{{name}}\"? It will no longer sign in to this account, and your other sessions will be signed out. Confirm it is you first.",
@@ -8217,6 +8229,15 @@
       "due": "Your administrator requires a passkey for signing in. Register one before {{date}}, or you will not be able to sign in.",
       "met": "Your administrator requires a passkey for signing in. You have one, so you are set."
     },
-    "title": "Passkeys and security keys"
+    "title": "Passkeys and security keys",
+    "backupCodes": {
+      "left": "Backup codes left: {{left}}",
+      "newButton": "New backup codes",
+      "newTitle": "New backup codes",
+      "newBody": "You will get a new set of backup codes, and the codes you have now will stop working. Confirm it is you first.",
+      "newConfirm": "Get new codes",
+      "renewed": "New backup codes issued. The old ones no longer work.",
+      "warning": "These one-time backup codes will not be shown again. Save them in a password manager or print them. Each code works once if you cannot use your passkeys."
+    }
   }
 }

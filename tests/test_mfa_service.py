@@ -243,6 +243,8 @@ class TestVerifyUserCode:
         session.query.return_value.filter.return_value.first.side_effect = [
             enrollment,
             None,
+            None,  # the passkey preference (no passkey backup codes)
+            None,
         ]
         session.query.return_value.filter.return_value.all.return_value = [
             live_challenge
@@ -385,6 +387,8 @@ class TestEmailOtpFlow:
         session = MagicMock()
         session.query.return_value.filter.return_value.first.side_effect = [
             enrollment,
+            None,
+            None,  # the passkey preference (no passkey backup codes)
             None,
         ]
         ok, method = mfa_service.verify_user_code(

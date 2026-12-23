@@ -47,7 +47,9 @@
     "requested_other": "已讓 {{count}} 台主機申請憑證。",
     "saveError": "無法儲存代理憑證設定。",
     "title": "代理憑證（雙向 TLS）",
-    "tooOld": "這些代理程式版本過舊，無法申請憑證；請先更新它們："
+    "tooOld": "這些代理程式版本過舊，無法申請憑證；請先更新它們：",
+    "proxySecretNotSent": "nginx 未傳送此伺服器的反向代理密鑰，因此代理憑證會被忽略。在「選用」模式下，主機憑其主機權杖被接受；在「強制」模式下，持有憑證的主機會被拒絕。請安裝伺服器套件中的 nginx 站台設定檔，然後重新載入 nginx。",
+    "proxySecretMissing": "此伺服器沒有 nginx 反向代理密鑰，因此代理憑證會被忽略。請重新安裝或升級伺服器套件以建立該密鑰。"
   },
   "agentMirrors": {
     "add": "新增",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "沒有主機的備份失敗或逾期",
       "pmBackupKeyEscrow": "每台加密主機的備份金鑰都已匯出以備緊急使用",
       "pmOpenbaoUnsealEscrow": "OpenBAO 的解封材料已保存，且保存的副本是最新的",
-      "pmBackupVerified": "每台主機的備份在過去 30 天內都通過了完整讀取驗證"
+      "pmBackupVerified": "每台主機的備份在過去 30 天內都通過了完整讀取驗證",
+      "pmMfaPhishingResistant": "每位管理員都使用通行金鑰登入（防網路釣魚的 MFA）"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "在備份頁面上重新匯出備份金鑰，以您的託管金鑰封存，並取代舊的匯出。",
       "save_openbao_unseal_material": "將 OpenBAO 目前解封材料（init.json）的副本保存在遠離此伺服器的安全位置，然後在設定中的 OpenBAO 卡片上確認。",
       "review_backups": "在備份頁面上，為每台沒有備份原則的主機設定備份原則，並修正失敗或逾期的備份。",
-      "verify_backups": "在每台主機的備份原則中設定完整讀取驗證的週期，並修正任何失敗的驗證。"
+      "verify_backups": "在每台主機的備份原則中設定完整讀取驗證的週期，並修正任何失敗的驗證。",
+      "require_phishing_resistant_mfa": "每位管理員從自己的個人檔案註冊通行金鑰；然後在 設定 > 身份驗證 中要求管理員使用防網路釣魚的 MFA。"
     },
     "saved": "威脅模型已儲存。改善清單將在下一次顧問評估時重新評估。",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "每週",
       "what": "什麼",
       "windowsNote": "掃描等待每個主機的維護窗口，與其他命令一樣。",
-      "withTag": "標籤：{{name}}"
+      "withTag": "標籤：{{name}}",
+      "timeBudget": "每次掃描的時間上限（小時）",
+      "recheckDays": "重新檢查週期（天）",
+      "hostDefault": "主機自身的設定",
+      "limitsHelp": "達到時間上限的掃描會停止，並在下次執行時從停止處繼續。未變更的檔案會在重新檢查週期內全部重新讀取一遍。任一項留空即保留主機自身的設定：除非其代理程式設定另有規定，否則為 6 小時和 30 天。"
     },
     "sigdb": {
       "dated": "{{date}} 的病毒碼資料庫",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "管理動態密鑰",
       "manage_alerting": "管理警示",
       "manage_provisioning": "管理佈建",
-      "manage_volume_owner_passwords": "管理卷宗擁有者密碼"
+      "manage_volume_owner_passwords": "管理卷宗擁有者密碼",
+      "view_queue_message_bodies": "檢視佇列訊息內容"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "或",
       "passkeyOnlyPrompt": "請使用您的通行金鑰登入。您的管理員要求這麼做。",
       "signInButton": "使用通行金鑰登入",
-      "useForSecondFactor": "使用您的通行金鑰"
+      "useForSecondFactor": "使用您的通行金鑰",
+      "noAppPrompt": "如果您無法使用通行金鑰，請輸入您的其中一組備份碼，或透過電子郵件接收驗證碼。"
     },
     "passwordless": {
       "forbidden": "您的管理員不允許無密碼登入。",
@@ -8199,7 +8209,9 @@
       "codeLabel": "來自驗證器應用程式的驗證碼或備份碼",
       "passwordLabel": "您目前的密碼",
       "useCode": "改用驗證器應用程式中的驗證碼",
-      "usePassword": "改用您的密碼"
+      "usePassword": "改用您的密碼",
+      "backupCodeLabel": "您的其中一組備份碼",
+      "useBackupCode": "改用備份碼"
     },
     "remove": {
       "body": "要移除「{{name}}」嗎？它將無法再用於登入此帳戶，且您的其他工作階段將被登出。請先確認是您本人。",
@@ -8217,6 +8229,15 @@
       "due": "您的管理員要求使用通行金鑰登入。請在 {{date}} 之前註冊一個，否則您將無法登入。",
       "met": "您的管理員要求使用通行金鑰登入。您已擁有通行金鑰，無須進行其他操作。"
     },
-    "title": "通行金鑰與安全金鑰"
+    "title": "通行金鑰與安全金鑰",
+    "backupCodes": {
+      "left": "剩餘備份碼：{{left}}",
+      "newButton": "新的備份碼",
+      "newTitle": "新的備份碼",
+      "newBody": "您將取得一組新的備份碼，現有的備份碼將失效。請先確認您的身分。",
+      "newConfirm": "取得新備份碼",
+      "renewed": "已核發新的備份碼。舊備份碼已失效。",
+      "warning": "這些一次性備份碼不會再次顯示。請將它們儲存在密碼管理員中或列印出來。如果您無法使用通行金鑰，每個備份碼可使用一次。"
+    }
   }
 }

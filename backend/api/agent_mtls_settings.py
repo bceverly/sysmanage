@@ -26,17 +26,18 @@ from datetime import datetime, timezone
 from typing import List, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from backend.api.role_required import role_required
 from backend.auth.auth_bearer import JWTBearer, get_current_user
 from backend.config import config, settings_service
+from backend.config.dev_mode import dev_mode_enabled
 from backend.i18n import _
 from backend.persistence import models
 from backend.persistence.partitions import request_sessionmaker
 from backend.persistence.tenant_context import get_active_tenant
-from backend.security import agent_mtls, agent_mtls_defaults
+from backend.security import agent_mtls, agent_mtls_defaults, proxy_auth
 from backend.security.roles import SecurityRoles
 from backend.services.audit_service import ActionType, AuditService, EntityType
 from backend.utils.verbosity_logger import get_logger
@@ -79,6 +80,10 @@ class MtlsSettings(BaseModel):
     recommended_mode: str = agent_mtls_defaults.RECOMMENDED_MODE
     installation_default: Optional[str] = None
     certificates_received: bool = False
+    # 2026-12-22: did THIS request come through nginx carrying the proxy
+    # secret?  ok / not_sent (nginx's site predates it: certificates are
+    # ignored) / not_configured (no secret file); None in dev mode.
+    nginx_proxy_status: Optional[str] = None
 
 
 class MtlsUpdate(BaseModel):
@@ -155,6 +160,14 @@ def _fleet() -> FleetStatus:
     )
 
 
+def _nginx_proxy_status(request: Optional[Request]) -> Optional[str]:
+    if request is None or dev_mode_enabled():
+        return None
+    # Set by ProxyAuthMiddleware on every request it saw.
+    verdict = request.scope.get("sysmanage.proxy_auth")
+    return proxy_auth.status(verdict) if verdict else None
+
+
 def _current() -> MtlsSettings:
     return MtlsSettings(
         mode=_mode(),
@@ -165,12 +178,20 @@ def _current() -> MtlsSettings:
     )
 
 
+def _with_proxy_status(current, request: Optional[Request]):
+    """``current`` with the request's nginx proxy secret status filled in."""
+    if isinstance(current, MtlsSettings):
+        current.nginx_proxy_status = _nginx_proxy_status(request)
+    return current
+
+
 @router.get("/agent-certificates", dependencies=[Depends(JWTBearer())])
 def get_agent_certificates(
+    request: Request = None,
     _user: str = Depends(get_current_user),
 ) -> MtlsSettings:
     """The rollout mode and the fleet's certificate status."""
-    return _current()
+    return _with_proxy_status(_current(), request)
 
 
 @router.put(
@@ -182,6 +203,7 @@ def get_agent_certificates(
 )
 def update_agent_certificates(
     payload: MtlsUpdate,
+    request: Request = None,
     user: str = Depends(get_current_user),
 ) -> MtlsSettings:
     """Change the rollout mode."""
@@ -217,7 +239,7 @@ def update_agent_certificates(
     else:
         settings_service.set_setting(agent_mtls.MODE_SETTING, mode)
     logger.info("Agent certificate mode set to %s by %s", mode, user)
-    return _current()
+    return _with_proxy_status(_current(), request)
 
 
 def _hosts_to_ask(session, host_ids: List[UUID]):

@@ -1,0 +1,84 @@
+# Copyright (c) 2024-2026 Bryan Everly
+# Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+# See the LICENSE file in the project root for the full terms.
+
+"""Every published server RPM is one rpm 4 can install and verify.
+
+The x86_64 el9, azl3 and openSUSE RPMs (and sysmanage-nginx) are built on
+Ubuntu 26.04, whose rpm 6 builds the v6 package format by default and signs
+only in its new OpenPGP header.  rpm 4 (EL8, EL9, Azure Linux, SUSE) reads
+neither the v6 signature (dnf's gpgcheck=1 refused the agent's signed 3.16.1.x
+x86_64 RPMs as unsigned) nor was it proven to install v6 packages.  Decided
+2026-12-23: build v4 (--define "_rpmformat 4", which rpm 4 ignores) and
+re-sign with --resign --rpmv4, as sysmanage-agent does.
+"""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/build-and-release.yml"
+
+
+def _read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def _rpmbuild_calls(text):
+    """Every line that runs rpmbuild (not `command -v rpmbuild`, not prose)."""
+    return [
+        line
+        for line in text.splitlines()
+        if re.search(r"\brpmbuild\s+(-b|--define|--quiet)", line)
+        and not line.lstrip().startswith("#")
+    ]
+
+
+def _signing_step():
+    workflow = _read(WORKFLOW)
+    start = workflow.index("# Sign the server RPMs.")
+    return workflow[start : workflow.index("RPM-GPG-KEY-sysmanage", start)]
+
+
+def test_every_local_rpmbuild_builds_the_v4_package_format():
+    calls = _rpmbuild_calls(_read(ROOT / "Makefile"))
+    # installer-rpm-centos, installer-rpm-opensuse and the Copr SRPM target.
+    assert len(calls) == 3
+    for line in calls:
+        assert '--define "_rpmformat 4"' in line, line
+
+
+def test_the_release_srpm_and_nginx_rpm_build_the_v4_package_format():
+    calls = _rpmbuild_calls(_read(WORKFLOW))
+    assert len(calls) == 1
+    assert '--define "_rpmformat 4"' in calls[0]
+    nginx = _read(ROOT / "installer/nginx-pq/package-linux.sh")
+    assert '--define "_rpmformat 4" --define "_build_id_links none"' in nginx
+    assert "is not in the v4 package format" in nginx
+
+
+def test_the_release_refuses_a_binary_rpm_not_in_the_v4_format():
+    workflow = _read(WORKFLOW)
+    # The lead's major version byte (3 = v4); rpm 4.18 has no RPMFORMAT tag.
+    check = """if [ "$(od -An -tu1 -j4 -N1 "$r" | tr -d ' ')" != 3 ]; then"""
+    # After `make installer-rpm-centos` (el9, azl3) and the openSUSE build.
+    assert workflow.count(check) == 2
+    assert workflow.count("is not in the v4 package format") == 2
+
+
+def test_the_release_adds_the_v4_header_signature():
+    step = _signing_step()
+    assert (
+        "if rpmsign --help 2>&1 | grep -q -- '--rpmv4'; then RPMV4=\"--rpmv4\"; fi"
+        in step
+    )
+    assert "rpmsign --resign $RPMV4 \\" in step
+    assert "rpmsign --addsign" not in step
+
+
+def test_the_release_leaves_an_rpm4_signed_package_alone_and_checks_the_rest():
+    step = _signing_step()
+    check = "rpm -qp --qf '%{RSAHEADER:pgpsig}' \"$r\" 2>/dev/null"
+    assert step.count(check) == 2
+    assert '!= "(none)" ]; then\n                  continue' in step
+    assert "has no v4 header signature after rpmsign" in step

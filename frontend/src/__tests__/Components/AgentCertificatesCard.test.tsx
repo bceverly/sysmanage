@@ -119,3 +119,24 @@ test("no request button without the role", async () => {
   expect(screen.queryByText("Ask these hosts for a certificate now")).toBeNull();
   role.held = true;
 });
+
+test("warns when nginx does not send this server's proxy secret", async () => {
+  vi.mocked(agentCertificatesService.get).mockResolvedValue({
+    ...SETTINGS, nginx_proxy_status: "not_sent",
+  });
+  render(<AgentCertificatesCard />);
+  expect(await screen.findByText(/nginx does not send the proxy secret/)).toBeInTheDocument();
+});
+
+test("warns when the server has no proxy secret, and not when all is well", async () => {
+  vi.mocked(agentCertificatesService.get).mockResolvedValue({
+    ...SETTINGS, nginx_proxy_status: "not_configured",
+  });
+  const { unmount } = render(<AgentCertificatesCard />);
+  expect(await screen.findByText(/This server has no nginx proxy secret/)).toBeInTheDocument();
+  unmount();
+  vi.mocked(agentCertificatesService.get).mockResolvedValue({ ...SETTINGS, nginx_proxy_status: "ok" });
+  render(<AgentCertificatesCard />);
+  expect(await screen.findByText("old-agent.example.com")).toBeInTheDocument();
+  expect(screen.queryByText(/proxy secret/)).not.toBeInTheDocument();
+});

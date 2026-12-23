@@ -25,7 +25,7 @@ Routes:
 
   POST /api/settings/sign-in-factors/{user_id}/reset
       Account recovery: remove a user's passkeys and authenticator app (and
-      backup codes), end their sessions and restart their grace period, so
+      every backup code, including those issued with a passkey), end their sessions and restart their grace period, so
       they can sign in with the password and set up new factors.  Needs
       Edit User Security Roles.
 """
@@ -49,7 +49,12 @@ from backend.persistence import models
 from backend.persistence.db import get_db
 from backend.persistence.tenant_context import get_active_tenant
 from backend.security.roles import SecurityRoles
-from backend.services import mfa_service, passkey_policy, passkey_service
+from backend.services import (
+    mfa_service,
+    passkey_backup_codes,
+    passkey_policy,
+    passkey_service,
+)
 
 router = APIRouter()
 
@@ -211,9 +216,7 @@ def _factor_row(db: Session, settings, person: models.User) -> dict:
         "single_sign_on": bool(getattr(person, "external_idp_provider_id", None)),
         "password": bool(person.hashed_password),
         "authenticator_app": enrollment is not None,
-        "backup_codes_left": (
-            enrollment.remaining_backup_codes() if enrollment is not None else 0
-        ),
+        "backup_codes_left": passkey_backup_codes.remaining(db, person.id),
         "passkeys": len(passkeys),
         "passwordless": bool(passkeys)
         and passkey_policy.passwordless_enabled(db, settings, person),
@@ -269,6 +272,7 @@ def reset_sign_in_factors(
     if enrollment is not None:
         db.delete(enrollment)
     passkey_policy.restart_grace(db, person.id)
+    passkey_backup_codes.clear(db, person.id)
     session_state.revoke_user_sessions(person)
     db.commit()
     _audit(

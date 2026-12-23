@@ -97,6 +97,7 @@ export const remedyText = (t: TFunction, remedy: string | null): string => {
         enable_firewall: t('posture.remedy.enable_firewall', 'Turn on the firewall on the hosts where it is off, in their maintenance windows.'),
         enable_antivirus: t('posture.remedy.enable_antivirus', 'Turn on the installed antivirus where it is off. Hosts with none need a product chosen on the antivirus page.'),
         enroll_admin_mfa: t('posture.remedy.enroll_admin_mfa', 'Each administrator enrolls MFA from their own profile.'),
+        require_phishing_resistant_mfa: t('posture.remedy.require_phishing_resistant_mfa', 'Each administrator registers a passkey from their own profile; then require phishing-resistant MFA for administrators in Settings > Authentication.'),
         configure_log_forwarding: t('posture.remedy.configure_log_forwarding', 'Choose where logs are forwarded in the logging settings.'),
         set_audit_retention: t('posture.remedy.set_audit_retention', 'Create an audit retention policy of at least 365 days through the audit API. There is no screen for this yet.'),
         configure_alerting: t('posture.remedy.configure_alerting', 'Add a notification channel and an alert rule on the alerts page.'),
@@ -140,6 +141,7 @@ export const GUIDED_ROUTES: Record<string, string> = {
     time_sync: '/time-sync',
     backups: '/backups',
     openbao_settings: '/settings#integrations',
+    authentication_settings: '/settings#authentication',
 };
 
 export const ruleTitle = (t: TFunction, key: string, fallback?: string | null): string => {
@@ -147,6 +149,7 @@ export const ruleTitle = (t: TFunction, key: string, fallback?: string | null): 
         // Posture checks (21.4)
         'PM-MFA-ENFORCED': t('advisor.curated.pmMfaEnforced', 'MFA is required for administrators'),
         'PM-MFA-ENROLLED': t('advisor.curated.pmMfaEnrolled', 'Every administrator has enrolled MFA'),
+        'PM-MFA-PHISHING-RESISTANT': t('advisor.curated.pmMfaPhishingResistant', 'Every administrator signs in with a passkey (phishing-resistant MFA)'),
         'PM-LOCKOUT': t('advisor.curated.pmLockout', 'Repeated failed logins lock the account'),
         'PM-SESSION-TIMEOUT': t('advisor.curated.pmSessionTimeout', 'Sessions expire within an hour'),
         'PM-PASSWORD-LENGTH': t('advisor.curated.pmPasswordLength', 'Passwords are at least 12 characters'),

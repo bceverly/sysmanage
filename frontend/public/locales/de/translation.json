@@ -47,7 +47,9 @@
     "requested_other": "{{count}} Hosts wurden um ein Zertifikat gebeten.",
     "saveError": "Die Einstellung für Agentenzertifikate konnte nicht gespeichert werden.",
     "title": "Agentenzertifikate (gegenseitiges TLS)",
-    "tooOld": "Diese Agents sind zu alt, um ein Zertifikat anzufordern; aktualisieren Sie sie zuerst:"
+    "tooOld": "Diese Agents sind zu alt, um ein Zertifikat anzufordern; aktualisieren Sie sie zuerst:",
+    "proxySecretNotSent": "nginx sendet das Proxy-Geheimnis dieses Servers nicht, daher werden Agentenzertifikate ignoriert. Bei Wahlweise werden Hosts mit ihrem Host-Token akzeptiert; bei Erzwungen werden Hosts, die ein Zertifikat haben, abgewiesen. Installieren Sie die nginx-Site-Datei aus dem Serverpaket und laden Sie nginx danach neu.",
+    "proxySecretMissing": "Dieser Server hat kein nginx-Proxy-Geheimnis, daher werden Agentenzertifikate ignoriert. Installieren Sie das Serverpaket neu oder aktualisieren Sie es, um das Geheimnis zu erstellen."
   },
   "agentMirrors": {
     "add": "Hinzufügung",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "Keine Sicherung eines Hosts ist fehlgeschlagen oder überfällig",
       "pmBackupKeyEscrow": "Die Sicherungsschlüssel jedes verschlüsselten Hosts sind für den Notfall exportiert",
       "pmOpenbaoUnsealEscrow": "Das Entsiegelungsmaterial von OpenBAO ist gesichert, und die gesicherte Kopie ist aktuell",
-      "pmBackupVerified": "Die Sicherungen jedes Hosts haben in den letzten 30 Tagen eine Verifizierung mit vollständigem Lesen bestanden"
+      "pmBackupVerified": "Die Sicherungen jedes Hosts haben in den letzten 30 Tagen eine Verifizierung mit vollständigem Lesen bestanden",
+      "pmMfaPhishingResistant": "Jeder Administrator meldet sich mit einem Passkey an (phishing-resistente MFA)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "Exportieren Sie die Sicherungsschlüssel auf der Seite Sicherungen erneut, versiegelt mit Ihrem Treuhandschlüssel, und ersetzen Sie den älteren Export.",
       "save_openbao_unseal_material": "Sichern Sie eine Kopie des aktuellen Entsiegelungsmaterials von OpenBAO (init.json) an einem sicheren Ort, getrennt von diesem Server, und bestätigen Sie dies dann auf der OpenBAO-Karte unter Einstellungen.",
       "review_backups": "Richten Sie auf der Seite Sicherungen für jeden Host ohne Sicherungsrichtlinie eine ein, und beheben Sie fehlgeschlagene oder überfällige Sicherungen.",
-      "verify_backups": "Legen Sie in der Sicherungsrichtlinie jedes Hosts ein Intervall für die Verifizierung mit vollständigem Lesen fest, und beheben Sie jede fehlgeschlagene Verifizierung."
+      "verify_backups": "Legen Sie in der Sicherungsrichtlinie jedes Hosts ein Intervall für die Verifizierung mit vollständigem Lesen fest, und beheben Sie jede fehlgeschlagene Verifizierung.",
+      "require_phishing_resistant_mfa": "Jeder Administrator registriert in seinem eigenen Profil einen Passkey; danach erzwingen Sie phishing-resistente MFA für Administratoren unter Einstellungen > Authentifizierung."
     },
     "saved": "Bedrohungsmodell gespeichert. Die Maßnahmenliste wird beim nächsten Durchlauf des Beraters neu ausgewertet.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "Wöchentlich",
       "what": "Was",
       "windowsNote": "Scans warten auf die Wartungsfenster jedes Hosts, genau wie jeder andere Befehl.",
-      "withTag": "Mit Tag: {{name}}"
+      "withTag": "Mit Tag: {{name}}",
+      "timeBudget": "Zeitbudget pro Scan (Stunden)",
+      "recheckDays": "Zeitraum für die erneute Prüfung (Tage)",
+      "hostDefault": "Eigene Einstellung des Hosts",
+      "limitsHelp": "Ein Scan, der sein Zeitbudget erreicht, hält an und setzt beim nächsten Lauf dort fort, wo er aufgehört hat. Unveränderte Dateien werden innerhalb des Zeitraums für die erneute Prüfung alle noch einmal gelesen. Lassen Sie ein Feld leer, um die eigene Einstellung des Hosts beizubehalten: 6 Stunden und 30 Tage, sofern seine Agent-Konfiguration nichts anderes festlegt."
     },
     "sigdb": {
       "dated": "Signaturdatenbank vom {{date}}",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "Verwalten dynamischer Geheimnisse",
       "manage_alerting": "Alarmierung verwalten",
       "manage_provisioning": "Bereitstellung verwalten",
-      "manage_volume_owner_passwords": "Volume-Eigentümer-Passwörter verwalten"
+      "manage_volume_owner_passwords": "Volume-Eigentümer-Passwörter verwalten",
+      "view_queue_message_bodies": "Inhalt von Warteschlangennachrichten anzeigen"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "oder",
       "passkeyOnlyPrompt": "Melden Sie sich mit Ihrem Passkey an. Ihr Administrator schreibt dies vor.",
       "signInButton": "Mit einem Passkey anmelden",
-      "useForSecondFactor": "Ihren Passkey verwenden"
+      "useForSecondFactor": "Ihren Passkey verwenden",
+      "noAppPrompt": "Wenn Sie Ihren Passkey nicht verwenden können, geben Sie einen Ihrer Backup-Codes ein oder lassen Sie sich einen Code per E-Mail senden."
     },
     "passwordless": {
       "forbidden": "Ihr Administrator erlaubt keine passwortlose Anmeldung.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "Code aus Ihrer Authenticator-App oder ein Backup-Code",
       "passwordLabel": "Ihr aktuelles Passwort",
       "useCode": "Stattdessen einen Code aus Ihrer Authenticator-App verwenden",
-      "usePassword": "Stattdessen Ihr Passwort verwenden"
+      "usePassword": "Stattdessen Ihr Passwort verwenden",
+      "backupCodeLabel": "Einer Ihrer Backup-Codes",
+      "useBackupCode": "Stattdessen einen Backup-Code verwenden"
     },
     "remove": {
       "body": "\"{{name}}\" entfernen? Damit ist keine Anmeldung bei diesem Konto mehr möglich, und Ihre anderen Sitzungen werden abgemeldet. Bestätigen Sie zuerst Ihre Identität.",
@@ -8217,6 +8229,15 @@
       "due": "Ihr Administrator schreibt für die Anmeldung einen Passkey vor. Registrieren Sie einen vor dem {{date}}, sonst können Sie sich nicht mehr anmelden.",
       "met": "Ihr Administrator schreibt für die Anmeldung einen Passkey vor. Sie haben bereits einen, es ist also nichts weiter zu tun."
     },
-    "title": "Passkeys und Sicherheitsschlüssel"
+    "title": "Passkeys und Sicherheitsschlüssel",
+    "backupCodes": {
+      "left": "Verbleibende Backup-Codes: {{left}}",
+      "newButton": "Neue Backup-Codes",
+      "newTitle": "Neue Backup-Codes",
+      "newBody": "Sie erhalten einen neuen Satz Backup-Codes, und Ihre bisherigen Codes funktionieren nicht mehr. Bestätigen Sie zuerst Ihre Identität.",
+      "newConfirm": "Neue Codes anfordern",
+      "renewed": "Neue Backup-Codes ausgestellt. Die alten funktionieren nicht mehr.",
+      "warning": "Diese einmaligen Backup-Codes werden nicht erneut angezeigt. Speichern Sie sie in einem Passwort-Manager oder drucken Sie sie aus. Jeder Code funktioniert einmalig, falls Sie Ihre Passkeys nicht verwenden können."
+    }
   }
 }

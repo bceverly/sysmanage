@@ -56,7 +56,8 @@ def agent_package_hashes(
     x_host_token: Optional[str] = Header(default=None),
     db: Session = Depends(get_db),
 ) -> JSONResponse:
-    """The signed SHA-256 of these published package files, for this host."""
+    """The signed checksums (SHA-512 and / or SHA-256) of these published
+    package files, for this host."""
     refuse_plain_if_required()  # sealed by agent_poll_sealed.py
     host_id = _authenticated_host_id(request, payload, authorization)
     host_db = _host_session(host_id, db)
@@ -66,7 +67,7 @@ def agent_package_hashes(
         if host_db is not db:
             host_db.close()
     try:
-        version, sums = package_vouch.hashes(
+        version, sums = package_vouch.vouched(
             payload.kind, payload.names, payload.channel
         )
     except package_vouch.VouchRefused as refused:

@@ -157,6 +157,9 @@ def _start_postgres_native(password, max_connections=500):
         f"-p {PG_PORT}", "-c listen_addresses=127.0.0.1",
         f"-c unix_socket_directories={STATE_DIR}", f"-c max_connections={max_connections}",
         "-c fsync=off", "-c synchronous_commit=off", "-c full_page_writes=off",
+        # initdb copies the host's time zone; the server stores naive UTC, so
+        # on a non-UTC machine every fresh token read back as expired.
+        "-c timezone=UTC",
     ]  # fmt: skip
     if _pg_stat_statements_available():
         options.append("-c shared_preload_libraries=pg_stat_statements")
@@ -178,7 +181,7 @@ def _container_exists():
 
 def _config(port, db, bind_host="127.0.0.1"):
     """A complete standalone config -- nothing inherited from this box."""
-    return {
+    cfg = {
         "api": {"host": bind_host, "port": port, "certFile": "", "keyFile": "", "chainFile": "",
                 # --bind-host 0.0.0.0 is deliberate (a fleet on another
                 # machine); unacknowledged, the server binds loopback.
@@ -219,6 +222,22 @@ def _config(port, db, bind_host="127.0.0.1"):
         "discovery": {"port": 0},
         **_tenant_pool(),
     }  # fmt: skip
+    if os.environ.get("LOAD_DOCS_CONFIG"):
+        _docs_config(cfg)
+    return cfg
+
+
+def _docs_config(cfg):
+    """``LOAD_DOCS_CONFIG=1``: configured like a finished installation, for
+    the docs screenshots taken against a throwaway stack (sysmanage-docs
+    screenshots/): no admin credentials left in the file and email turned on
+    (the console warns about both on every page), and no post-quantum banner
+    for demo hosts that never report.  The SMTP server is a closed local
+    port: nothing is ever sent."""
+    for key in ("admin_userid", "admin_password"):
+        cfg["security"].pop(key, None)
+    cfg["security"]["post_quantum_banner"] = False
+    cfg["email"] = {"enabled": True, "smtp": {"host": "127.0.0.1", "port": 9}}
 
 
 def _tenant_pool():

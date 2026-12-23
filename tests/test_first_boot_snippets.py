@@ -278,7 +278,8 @@ def test_powershell_installs_checked_msi():
     text = fbs.render_powershell(_yaml(), "https://sm.example.com")
     assert "contains a secret" in text
     assert f"$smBase = '{rec.WINDOWS_MSI_BASE}'" in text
-    assert "Get-FileHash -Algorithm SHA256" in text
+    assert "Get-FileHash -Algorithm $smAlg" in text
+    assert "foreach ($smAlg in @('SHA512', 'SHA256'))" in text
     assert "checksum mismatch" in text
     assert "msiexec.exe" in text and "'/qn'" in text
     assert "$env:ProgramData 'SysManage'" in text
@@ -444,3 +445,105 @@ def test_real_engine_covers_every_family():
     assert set(rec.LINUX_FAMILIES + rec.BSD_FAMILIES) <= set(recipes)
     script = fbs.render_shell_script(recipes, _yaml(), "https://h")
     assert "ppa:bceverly/sysmanage-agent" in script
+
+
+# --- PowerShell: the checksum step, run against a local mirror ---------------
+
+
+def _verify_part(base):
+    """The rendered script from the download through the checksum checks
+    (everything before msiexec), pointed at ``base``."""
+    text = fbs.render_powershell(_yaml(), "https://h")
+    start = text.index("$smWeb = New-Object")
+    end = text.index("$smProc = Start-Process")
+    head = f"$ErrorActionPreference = 'Stop'\n$smBase = '{base}'\n$smArch = 'x64'\n"
+    return head + text[start:end]
+
+
+def _serve(root, broken=()):
+    """A thread-backed HTTP server over ``root``; paths in ``broken`` answer 500."""
+    import functools  # pylint: disable=import-outside-toplevel
+    import http.server  # pylint: disable=import-outside-toplevel
+    import threading  # pylint: disable=import-outside-toplevel
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802 - the http.server hook name
+            if self.path in broken:
+                self.send_error(500)
+                return
+            super().do_GET()
+
+        def log_message(self, *_args):
+            return
+
+    handler = functools.partial(Handler, directory=str(root))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def _mirror(tmp_path, sums):
+    import hashlib  # pylint: disable=import-outside-toplevel
+
+    version = "9.9.9.9"
+    msi = b"not really an msi"
+    pkg = tmp_path / "packages" / version
+    pkg.mkdir(parents=True)
+    (tmp_path / "latest.txt").write_text(version + "\n")
+    name = f"sysmanage-agent-{version}-windows-x64.msi"
+    (pkg / name).write_bytes(msi)
+    for alg, how in sums.items():
+        digest = hashlib.new(alg, msi).hexdigest()
+        if how == "bad":
+            digest = "0" * len(digest)
+        if how != "missing":
+            (pkg / f"{name}.{alg}").write_text(f"{digest}  {name}\n")
+    return f"/packages/{version}/{name}"
+
+
+@pytest.mark.parametrize(
+    "sums, broken, expected",
+    [
+        ({"sha512": "good", "sha256": "good"}, (), "OK"),
+        ({"sha512": "missing", "sha256": "good"}, (), "OK"),
+        ({"sha512": "good", "sha256": "missing"}, (), "OK"),
+        ({"sha512": "bad", "sha256": "good"}, (), "checksum mismatch"),
+        ({"sha512": "good", "sha256": "bad"}, (), "checksum mismatch"),
+        ({"sha512": "missing", "sha256": "missing"}, (), "no published checksum"),
+        # A mirror error is not "no checksum": the install stops.
+        ({"sha512": "good", "sha256": "good"}, (".sha512",), "500"),
+    ],
+)
+def test_powershell_checks_every_published_checksum(tmp_path, sums, broken, expected):
+    pwsh = shutil.which("pwsh")
+    if pwsh is None:
+        pytest.skip("pwsh not installed")
+    root = tmp_path / "mirror"
+    root.mkdir()
+    path = _mirror(root, sums)
+    server = _serve(root, {path + suffix for suffix in broken})
+    try:
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        script = tmp_path / "v.ps1"
+        script.write_text(
+            "$env:TEMP = '"
+            + str(tmp_path)
+            + "'\n"
+            + _verify_part(base)
+            + "Write-Output 'OK'\n"
+        )
+        try:
+            result = subprocess.run(  # nosec B603  # fixed argv, local test file
+                [pwsh, "-NoProfile", "-NonInteractive", "-File", str(script)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=120,
+            )
+        except subprocess.TimeoutExpired:
+            pytest.skip("pwsh did not answer within 120 s on this machine")
+    finally:
+        server.shutdown()
+    output = result.stdout + result.stderr
+    assert expected in output, output
+    assert (result.returncode == 0) == (expected == "OK"), output

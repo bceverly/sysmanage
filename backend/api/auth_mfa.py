@@ -80,7 +80,7 @@ from backend.security.mfa_pending_guard import (
     mfa_pending_guard,
 )
 from backend.security.roles import load_user_roles, SecurityRoles
-from backend.services import mfa_service, passkey_policy
+from backend.services import mfa_service, passkey_backup_codes, passkey_policy
 from backend.services.audit_service import ActionType, AuditService, EntityType, Result
 from backend.services.user_language import first_language
 
@@ -510,6 +510,8 @@ def enroll_complete(
 
     plaintext_backup = mfa_service.generate_backup_codes(settings.backup_code_count)
     enrollment.backup_codes_hashed = mfa_service.hash_backup_codes(plaintext_backup)
+    # One set per user: this one replaces any set issued with a passkey.
+    passkey_backup_codes.clear(db, user.id)
     enrollment.enrolled_at = _now()
     enrollment.confirmed_at = enrollment.enrolled_at
     # A session signed in before the second factor existed (or with the
@@ -594,6 +596,8 @@ def mfa_verify(
         success=True,
         details={"method": method},
     )
+    if method == "backup_code":
+        passkey_backup_codes.note_use(db, user, "sign-in")
     # Land the user in their sticky/default tenant, same as the password path
     # (MFA completion is where the final token is minted for MFA users).
     from backend.api.auth import _default_tenant_id_for_user  # noqa: PLC0415

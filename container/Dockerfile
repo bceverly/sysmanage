@@ -75,7 +75,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     SYSMANAGE_USER=sysmanage \
     SYSMANAGE_CONFIG=/etc/sysmanage/sysmanage.yaml \
     SYSMANAGE_LOG_DIR=/var/log/sysmanage \
-    SYSMANAGE_NGINX_V_FILE=/run/sysmanage-nginx/nginx-V
+    SYSMANAGE_NGINX_V_FILE=/run/sysmanage-nginx/nginx-V \
+    SYSMANAGE_PROXY_AUTH_FILE=/run/sysmanage-nginx/agent-mtls-proxy-auth.conf
 # The service account, and the directories as the packages lay them out:
 # root owns the configuration (the server reads it through its group), the
 # server owns only what it writes.  A named volume starts as a copy of the
@@ -117,7 +118,7 @@ CMD ["serve"]
 # "Refuse classical connections", rendered from its one source
 # (scripts/render_nginx_configs.py) for the Linux paths.
 FROM ${PYTHON_IMAGE} AS pq-snippet
-COPY scripts/render_nginx_configs.py scripts/nginx_site_tls.py /src/scripts/
+COPY scripts/render_nginx_configs.py scripts/nginx_site_tls.py scripts/nginx_proxy_auth.py /src/scripts/
 COPY container/nginx/pq_snippet.py /src/container/nginx/
 RUN mkdir /out && python /src/container/nginx/pq_snippet.py \
         /src/scripts/render_nginx_configs.py > /out/agent-mtls-tls-group.conf

@@ -31,21 +31,18 @@ import {
   Button,
   Card,
   CardContent,
-  Checkbox,
   Chip,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControlLabel,
   Stack,
   TextField,
   Typography,
 } from '@mui/material';
 import { QRCodeSVG } from 'qrcode.react';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import KeyIcon from '@mui/icons-material/Key';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -59,6 +56,7 @@ import {
 } from '../Services/mfa';
 import { appLocale } from '../utils/locale';
 import AsyncButton from './AsyncButton';
+import BackupCodesPanel from './BackupCodesPanel';
 
 /** The base32 key in groups of four, as authenticator apps show it: easier
  *  to read off a screen and type.  Apps ignore the spaces. */
@@ -126,7 +124,6 @@ const MfaEnrollmentCard: React.FC = () => {
 
   // Backup-codes "show once" state.
   const [shownBackupCodes, setShownBackupCodes] = useState<string[] | null>(null);
-  const [backupAcknowledged, setBackupAcknowledged] = useState(false);
 
   // Disable confirmation dialog.
   const [disableOpen, setDisableOpen] = useState(false);
@@ -216,7 +213,6 @@ const MfaEnrollmentCard: React.FC = () => {
         ? await enrollComplete(code, reenrollPassword)
         : await enrollComplete(code);
       setShownBackupCodes(resp.backup_codes);
-      setBackupAcknowledged(false);
       setEnrollData(null);
       setEnrollCode('');
       setReenrollPassword('');
@@ -251,7 +247,6 @@ const MfaEnrollmentCard: React.FC = () => {
     try {
       const resp = await regenerateBackupCodes(regenCode.trim());
       setShownBackupCodes(resp.backup_codes);
-      setBackupAcknowledged(false);
       setRegenOpen(false);
       setRegenCode('');
       await refreshStatus();
@@ -264,58 +259,7 @@ const MfaEnrollmentCard: React.FC = () => {
 
   // ----- Render: backup-codes "show once" panel ----------------------
   if (shownBackupCodes) {
-    return (
-      <Card variant="outlined" sx={{ mb: 3 }}>
-        <CardContent>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
-            <KeyIcon color="warning" />
-            <Typography variant="h6">
-              {t('mfa.backupCodesTitle', 'Save your backup codes')}
-            </Typography>
-          </Stack>
-          <Alert severity="warning" sx={{ mb: 2 }}>
-            {t(
-              'mfa.backupCodesWarning',
-              'These one-time backup codes will not be shown again. Save them in a password manager or print them. Each code works once if you lose access to your authenticator.',
-            )}
-          </Alert>
-          <Box
-            sx={{
-              fontFamily: 'monospace',
-              backgroundColor: 'gray.100',
-              p: 2,
-              borderRadius: 1,
-              mb: 2,
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: 1,
-            }}
-          >
-            {shownBackupCodes.map((code) => (
-              <Box key={code}>{code}</Box>
-            ))}
-          </Box>
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={backupAcknowledged}
-                onChange={(e) => setBackupAcknowledged(e.target.checked)}
-              />
-            }
-            label={t('mfa.backupCodesConfirm', "I've saved these codes in a safe place")}
-          />
-          <Box>
-            <Button
-              variant="contained"
-              disabled={!backupAcknowledged}
-              onClick={() => setShownBackupCodes(null)}
-            >
-              {t('mfa.done', 'Done')}
-            </Button>
-          </Box>
-        </CardContent>
-      </Card>
-    );
+    return <BackupCodesPanel codes={shownBackupCodes} onDone={() => setShownBackupCodes(null)} />;
   }
 
   // ----- Render: loading / error -------------------------------------

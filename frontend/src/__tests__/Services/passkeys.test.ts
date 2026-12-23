@@ -164,8 +164,8 @@ describe('ceremonies', () => {
         },
       })
       .mockResolvedValueOnce({ data: { passkey: { id: 'p1' }, Authorization: 'tok' } });
-    const passkey = await registerPasskey('Laptop', { password: 'pw' });
-    expect(passkey).toEqual({ id: 'p1' });
+    const result = await registerPasskey('Laptop', { password: 'pw' });
+    expect(result).toEqual({ passkey: { id: 'p1' }, backupCodes: null });
     expect(m(api.post).mock.calls[0][1]).toEqual({ password: 'pw' });
     expect(m(api.post).mock.calls[1][1]).toMatchObject({ challenge_id: 'c1', name: 'Laptop' });
     expect(storeBearerToken).toHaveBeenCalledWith('tok');

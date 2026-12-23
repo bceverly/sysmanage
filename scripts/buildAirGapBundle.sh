@@ -162,6 +162,15 @@ ALLOW_PARTIAL_BUNDLE="${ALLOW_PARTIAL_BUNDLE:-0}"
 # (the dispatcher install.sh) regardless of the cwd we're invoked from.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISPATCHER_SH="${SCRIPT_DIR}/../installer/airgap-bundle/install.sh"
+# The hash-pinned Python download (ROADMAP 28.28), mounted read-only into
+# every Linux container at /hashpin: scripts/airgap_pinned_wheels.sh and the
+# files it reads.  The package's own requirements-lock.txt says what to fetch.
+HASHPIN_MOUNTS=(
+  -v "${SCRIPT_DIR}/airgap_pinned_wheels.sh:/hashpin/airgap_pinned_wheels.sh:ro"
+  -v "${SCRIPT_DIR}/requirements_lock.py:/hashpin/requirements_lock.py:ro"
+  -v "${SCRIPT_DIR}/../requirements-lock-build.txt:/hashpin/requirements-lock-build.txt:ro"
+  -v "${SCRIPT_DIR}/../requirements-lock-pip.txt:/hashpin/requirements-lock-pip.txt:ro"
+)
 
 log()  { printf '\033[1;36m[%s]\033[0m %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -696,6 +705,21 @@ EOF
 _write_rpm_installer() {
   local outdir="$1"
   local tool="$2"   # dnf | yum | zypper
+  local install
+  # dnf: rpm-deps/ is a repository (the builder ran createrepo_c), so dnf
+  # takes from it only what this host lacks, with the host's own online
+  # repositories left out.  Handing dnf every file instead asked it to
+  # install the whole closure at the builder's versions, which it refused
+  # ("would result in removing the following protected packages: dnf").
+  # zypper (no --allowerasing; --no-remote leaves out every remote repo)
+  # still takes the files.
+  # shellcheck disable=SC2016  # $OFFLINE and $MAIN_RPM belong to install.sh
+  case "$tool" in
+    zypper)
+      install='zypper --non-interactive $OFFLINE install --allow-unsigned-rpm rpm-deps/*.rpm "$MAIN_RPM"' ;;
+    *)
+      install="${tool}"' install -y --allowerasing $OFFLINE --nogpgcheck "./$MAIN_RPM"' ;;
+  esac
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
 # Per-platform ${tool} installer for ${PKG_NAME}.
@@ -715,17 +739,23 @@ if [ -z "\$MAIN_RPM" ]; then
   exit 3
 fi
 
-# rpm-deps/ may be empty -- don't let the literal "rpm-deps/*.rpm"
-# reach ${tool} or it'll error before installing anything.
 DEP_COUNT=\$(ls -1 rpm-deps/*.rpm 2>/dev/null | wc -l)
-echo "Installing \$MAIN_RPM + \$DEP_COUNT deps..."
-if [ "\$DEP_COUNT" -gt 0 ]; then
-  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
-       ${tool} install -y --allowerasing rpm-deps/*.rpm "\$MAIN_RPM"
+# Offline: the media carry the whole dependency closure, so the host's own
+# repositories are left out (an air-gapped host cannot reach them, and an
+# unreachable repository makes ${tool} fail before installing anything).
+# MEDIA_USE_HOST_REPOS=1 keeps them, for a host with a local mirror.
+if [ "${tool}" = zypper ]; then
+  OFFLINE=--no-remote
+  [ "\$DEP_COUNT" -gt 0 ] || { echo "ERROR: rpm-deps/ is empty" >&2; exit 3; }
+elif [ -f rpm-deps/repodata/repomd.xml ]; then
+  OFFLINE="--disablerepo=* --repofrompath=sysmanage-media,\$(pwd)/rpm-deps --enablerepo=sysmanage-media"
 else
-  exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
-       ${tool} install -y --allowerasing "\$MAIN_RPM"
+  OFFLINE="--disablerepo=*"
 fi
+[ "\${MEDIA_USE_HOST_REPOS:-0}" = 1 ] && OFFLINE="\${OFFLINE#--disablerepo=\* }"
+echo "Installing \$MAIN_RPM + \$DEP_COUNT deps..."
+# \$OFFLINE is split on purpose; no file name starts with "--disablerepo=".
+exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" ${install}
 EOF
   chmod +x "$outdir/install.sh"
 }
@@ -918,6 +948,7 @@ build_ubuntu_like() {
 
   log "[$platform] docker run $image to fetch packages + wheels"
   docker run --rm \
+    "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
@@ -1027,18 +1058,7 @@ build_ubuntu_like() {
       done
       cd ..
 
-      # requirements -> wheels (pip wheel compiles sdists too).  Prefer
-      # the file shipped inside the package; if it is absent (e.g. the
-      # server package predates requirements-prod.txt) fetch it from the
-      # repo at the released tag so the version still matches.
-      REQ=/tmp/req.txt
-      dpkg-deb --fsys-tarfile "$PKG"_*.deb | tar -xO "$REQ_PATH" > "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
-      fi
+      # The lock the package carries -> the Python files, hash-pinned (below).
       # Build the wheels with the Python the package postinst will use.  The
       # server package carries a helper that picks it: the system python3
       # where it is 3.11+, else a pinned, sha256-verified Python (Ubuntu
@@ -1057,14 +1077,13 @@ build_ubuntu_like() {
       # each held to its hash (ROADMAP 28.28): carry those, not a fresh
       # resolution of requirements-prod.txt, whose newer versions and locally
       # built wheels the lock refuses (the offline install then failed).
+      # A package without the lock is refused (airgap_pinned_wheels.sh).
       LOCK=/tmp/requirements-lock.txt
+      PIPLOCK=/tmp/requirements-lock-pip.txt
       dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock.txt" > "$LOCK" 2>/dev/null || true
-      if [ -s "$LOCK" ]; then
-        "$BUILD_PY" -m pip download --require-hashes -d wheels -r "$LOCK"
-        "$BUILD_PY" -m pip download -d wheels pip setuptools wheel
-      else
-        "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
-      fi
+      dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock-pip.txt" > "$PIPLOCK" 2>/dev/null || true
+      LOCK_OPTIONAL=$([ "$PKG" = sysmanage-agent ] && echo 1 || echo 0) \
+        sh /hashpin/airgap_pinned_wheels.sh "$BUILD_PY" "$LOCK" wheels "$PIPLOCK"
       # A flat apt repository over every .deb on the media (the package,
       # apt-deps/, restate/, sysmanage-nginx/): install.sh lets apt choose
       # from it, as an online install would.
@@ -1100,6 +1119,7 @@ build_debian_like() {
 
   log "[$platform] docker run $image to fetch .deb + apt deps + wheels"
   docker run --rm \
+    "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
@@ -1184,14 +1204,7 @@ build_debian_like() {
       done
       cd ..
 
-      REQ=/tmp/req.txt
-      dpkg-deb --fsys-tarfile ${PKG}.deb | tar -xO "$REQ_PATH" > "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
-      fi
+      # The lock the package carries -> the Python files, hash-pinned (below).
       # Build the wheels with the Python the package postinst will use.  The
       # server package carries a helper that picks it: the system python3
       # where it is 3.11+, else a pinned, sha256-verified Python (Ubuntu
@@ -1210,14 +1223,13 @@ build_debian_like() {
       # each held to its hash (ROADMAP 28.28): carry those, not a fresh
       # resolution of requirements-prod.txt, whose newer versions and locally
       # built wheels the lock refuses (the offline install then failed).
+      # A package without the lock is refused (airgap_pinned_wheels.sh).
       LOCK=/tmp/requirements-lock.txt
+      PIPLOCK=/tmp/requirements-lock-pip.txt
       dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock.txt" > "$LOCK" 2>/dev/null || true
-      if [ -s "$LOCK" ]; then
-        "$BUILD_PY" -m pip download --require-hashes -d wheels -r "$LOCK"
-        "$BUILD_PY" -m pip download -d wheels pip setuptools wheel
-      else
-        "$BUILD_PY" -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
-      fi
+      dpkg-deb --fsys-tarfile "$MAIN_DEB" | tar -xO "$(dirname "$REQ_PATH")/requirements-lock-pip.txt" > "$PIPLOCK" 2>/dev/null || true
+      LOCK_OPTIONAL=$([ "$PKG" = sysmanage-agent ] && echo 1 || echo 0) \
+        sh /hashpin/airgap_pinned_wheels.sh "$BUILD_PY" "$LOCK" wheels "$PIPLOCK"
       # A flat apt repository over every .deb on the media (the package,
       # apt-deps/, restate/, sysmanage-nginx/): install.sh lets apt choose
       # from it, as an online install would.
@@ -1247,6 +1259,7 @@ build_fedora() {
 
   log "[$platform] docker run fedora:$ver to fetch .rpm + dnf deps + wheels"
   docker run --rm \
+    "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
@@ -1262,7 +1275,7 @@ build_fedora() {
       dnf install -y -q \
         curl jq python3 python3-pip python3-devel \
         gcc libffi-devel openssl-devel libpq-devel \
-        cpio rpm-build dnf-plugins-core
+        cpio rpm-build dnf-plugins-core createrepo_c
       # The agent also carries restate (25.9): its own COPR.
       if [ -n "$EXTRA_COPR" ]; then dnf -y copr enable "$EXTRA_COPR"; fi
       cd /out
@@ -1288,34 +1301,33 @@ build_fedora() {
       # let dnf download those by name (plus their transitive deps) from
       # the repos; the main rpm itself is already fetched above.
       REQS=$(rpm -qpR "${PKG}.rpm" | awk "{print \$1}" \
-             | grep -vE "^(rpmlib|/|python\\(abi\\))" | sort -u)
-      dnf download --resolve --destdir=rpm-deps $REQS || true
+             | grep -vE "^(rpmlib|config\\(|/|python\\(abi\\))" | sort -u)
+      # --alldeps: the whole closure, not only what this container lacks
+      # (updated above, it held a newer openssl-libs and the like, so the
+      # offline install failed); this architecture and noarch only (the
+      # i686 multilib copies pulled requires nothing on the media met).
+      dnf download --resolve --alldeps --arch="$(uname -m)" --arch=noarch --destdir=rpm-deps $REQS || true
       # Pull the extra product-specific roots (e.g. postgresql-server)
       # and their transitive deps too.
       for _extra in $EXTRAS; do
-        dnf download --resolve --destdir=rpm-deps "$_extra" || true
+        dnf download --resolve --alldeps --arch="$(uname -m)" --arch=noarch --destdir=rpm-deps "$_extra" || true
       done
       # Drop the main package out of rpm-deps if dnf staged it there.
       find rpm-deps -maxdepth 1 -name "${PKG}-*.rpm" -delete 2>/dev/null || true
+      # The media install from rpm-deps as a repository (see
+      # _write_rpm_installer): dnf takes only what the host lacks.
+      createrepo_c -q rpm-deps
 
-      REQ=/tmp/req.txt
-      rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
-      cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
-      fi
-      # The lock, when the package has one (see the Debian builder).
+      # The lock the package carries -> the Python files, hash-pinned (see the
+      # Debian builder); a package without the lock is refused.
       LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
-      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
-      if [ -s "$LOCK" ]; then
-        python3 -m pip download --require-hashes -d wheels -r "$LOCK"
-        python3 -m pip download -d wheels pip setuptools wheel
-      else
-        python3 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
-      fi
+      PIPLOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock-pip.txt"
+      # rpm2archive first: rpm2cpio stops at "files over 4GB not supported
+      # by cpio" on packages that carry 64-bit sizes (the agent RPMs).
+      { rpm2archive - < "${PKG}.rpm" | tar -xzf - "$LOCK" "$PIPLOCK"; } 2>/dev/null \
+        || rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" "$PIPLOCK" 2>/dev/null || true
+      LOCK_OPTIONAL=$([ "$PKG" = sysmanage-agent ] && echo 1 || echo 0) \
+        sh /hashpin/airgap_pinned_wheels.sh python3 "$LOCK" wheels "$PIPLOCK"
       # What cpio extracted is not media.
       rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
@@ -1335,6 +1347,7 @@ build_rhel() {
 
   log "[$platform] docker run rockylinux:$ver to fetch .rpm + dnf deps + wheels"
   docker run --rm \
+    "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
@@ -1349,7 +1362,7 @@ build_rhel() {
       dnf install -y -q --allowerasing \
         curl jq python3.12 python3.12-pip python3.12-devel \
         gcc libffi-devel openssl-devel libpq-devel \
-        cpio dnf-plugins-core
+        cpio dnf-plugins-core createrepo_c
       cd /out
       mkdir -p rpm-deps wheels
 
@@ -1374,31 +1387,30 @@ build_rhel() {
       # let dnf download those by name (plus their transitive deps); the
       # main rpm itself is already fetched above.
       REQS=$(rpm -qpR "${PKG}.rpm" | awk "{print \$1}" \
-             | grep -vE "^(rpmlib|/|python\\(abi\\))" | sort -u)
-      dnf download --resolve --destdir=rpm-deps $REQS || true
+             | grep -vE "^(rpmlib|config\\(|/|python\\(abi\\))" | sort -u)
+      # --alldeps: the whole closure, not only what this container lacks
+      # (updated above, it held a newer openssl-libs and the like, so the
+      # offline install failed); this architecture and noarch only (the
+      # i686 multilib copies pulled requires nothing on the media met).
+      dnf download --resolve --alldeps --arch="$(uname -m)" --arch=noarch --destdir=rpm-deps $REQS || true
       for _extra in $EXTRAS; do
-        dnf download --resolve --destdir=rpm-deps "$_extra" || true
+        dnf download --resolve --alldeps --arch="$(uname -m)" --arch=noarch --destdir=rpm-deps "$_extra" || true
       done
       find rpm-deps -maxdepth 1 -name "${PKG}-*.rpm" -delete 2>/dev/null || true
+      # The media install from rpm-deps as a repository (see
+      # _write_rpm_installer): dnf takes only what the host lacks.
+      createrepo_c -q rpm-deps
 
-      REQ=/tmp/req.txt
-      rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
-      cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
-      fi
-      # The lock, when the package has one (see the Debian builder).
+      # The lock the package carries -> the Python files, hash-pinned (see the
+      # Debian builder); a package without the lock is refused.
       LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
-      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
-      if [ -s "$LOCK" ]; then
-        python3.12 -m pip download --require-hashes -d wheels -r "$LOCK"
-        python3.12 -m pip download -d wheels pip setuptools wheel
-      else
-        python3.12 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
-      fi
+      PIPLOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock-pip.txt"
+      # rpm2archive first: rpm2cpio stops at "files over 4GB not supported
+      # by cpio" on packages that carry 64-bit sizes (the agent RPMs).
+      { rpm2archive - < "${PKG}.rpm" | tar -xzf - "$LOCK" "$PIPLOCK"; } 2>/dev/null \
+        || rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" "$PIPLOCK" 2>/dev/null || true
+      LOCK_OPTIONAL=$([ "$PKG" = sysmanage-agent ] && echo 1 || echo 0) \
+        sh /hashpin/airgap_pinned_wheels.sh python3.12 "$LOCK" wheels "$PIPLOCK"
       # What cpio extracted is not media.
       rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
@@ -1418,6 +1430,7 @@ build_opensuse() {
 
   log "[$platform] docker run opensuse/leap:15.5 to fetch .rpm + zypper deps + wheels"
   docker run --rm \
+    "${HASHPIN_MOUNTS[@]}" \
     -v "$outdir:/out" \
     -v "$RELEASE_JSON:/release.json:ro" \
     -e PKG="$PKG_NAME" \
@@ -1446,30 +1459,22 @@ build_opensuse() {
       # zypper download each.  This misses transitive closure; for a
       # fully reproducible bundle, rebuild the metadata via createrepo
       # in a follow-up.
-      DIRECT_DEPS=$(rpm -qpR "${PKG}.rpm" | awk "{print \$1}" | grep -v "^rpmlib\\|^/" | sort -u)
+      DIRECT_DEPS=$(rpm -qpR "${PKG}.rpm" | awk "{print \$1}" | grep -v "^rpmlib\\|^config(\\|^/" | sort -u)
       zypper -nq --pkg-cache-dir=rpm-deps download $DIRECT_DEPS $EXTRAS 2>/dev/null || true
       find rpm-deps -name "*.rpm" -exec cp {} rpm-deps/ \;
       find rpm-deps -mindepth 2 -type f -name "*.rpm" -delete 2>/dev/null || true
       find rpm-deps -mindepth 1 -type d -empty -delete 2>/dev/null || true
 
-      REQ=/tmp/req.txt
-      rpm2cpio "${PKG}.rpm" | cpio -id "./${REQ_PATH_RPM}" 2>/dev/null || true
-      cp "./${REQ_PATH_RPM}" "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "$REQ_PATH_RPM")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG}" >&2; exit 1; }
-      fi
-      # The lock, when the package has one (see the Debian builder).
+      # The lock the package carries -> the Python files, hash-pinned (see the
+      # Debian builder); a package without the lock is refused.
       LOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock.txt"
-      rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" 2>/dev/null || true
-      if [ -s "$LOCK" ]; then
-        python3.11 -m pip download --require-hashes -d wheels -r "$LOCK"
-        python3.11 -m pip download -d wheels pip setuptools wheel
-      else
-        python3.11 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
-      fi
+      PIPLOCK="./$(dirname "$REQ_PATH_RPM")/requirements-lock-pip.txt"
+      # rpm2archive first: rpm2cpio stops at "files over 4GB not supported
+      # by cpio" on packages that carry 64-bit sizes (the agent RPMs).
+      { rpm2archive - < "${PKG}.rpm" | tar -xzf - "$LOCK" "$PIPLOCK"; } 2>/dev/null \
+        || rpm2cpio "${PKG}.rpm" | cpio -id "$LOCK" "$PIPLOCK" 2>/dev/null || true
+      LOCK_OPTIONAL=$([ "$PKG" = sysmanage-agent ] && echo 1 || echo 0) \
+        sh /hashpin/airgap_pinned_wheels.sh python3.11 "$LOCK" wheels "$PIPLOCK"
       # What cpio extracted is not media.
       rm -rf ./opt
     ' >"$outdir/build.log" 2>&1 \
@@ -1515,6 +1520,22 @@ build_alpine() {
       [ -n "$ASSET_URL" ] || { echo "no alpine${ALPINE_NODOT}.apk in releases for $REPO" >&2; exit 1; }
       curl -fsSL -o "${PKG}.apk" "$ASSET_URL"
 
+      # The release signs its Alpine packages with the sysmanage-release key
+      # (scripts/sign-release-packages.sh, ROADMAP 28.6).  Its public half
+      # comes from the package repository over https; the package must
+      # verify with it here, and the media carries it so the target installs
+      # without --allow-untrusted.  Before the key existed nothing is
+      # published there: that media installs untrusted, as it always did.
+      case "$PKG" in sysmanage-agent) KEYDIR=agent ;; *) KEYDIR=server ;; esac
+      if curl -fsSL -o /tmp/sysmanage-release.rsa.pub \
+           "https://repo.sysmanage.org/${KEYDIR}/alpine/sysmanage-release.rsa.pub"; then
+        cp /tmp/sysmanage-release.rsa.pub /etc/apk/keys/
+        apk verify "${PKG}.apk"
+        cp /tmp/sysmanage-release.rsa.pub /out/
+      else
+        echo "no published sysmanage-release key: the media installs ${PKG} untrusted"
+      fi
+
       # apk fetch --recursive walks the dep tree and writes .apk files
       # into the current dir.  --output-dir is supported by newer apk.
       ( cd apk-deps
@@ -1531,25 +1552,16 @@ build_alpine() {
         done
       )
 
-      # The Alpine package lays the app out under /usr/libexec/sysmanage
-      # and (unlike the deb/rpm) does not ship requirements.txt at the
-      # deb/rpm path, so extraction from the .apk misses.  Fall back to
-      # the canonical requirements.txt from the repo at the released tag
-      # -- the exact dependency list the venv is built from, independent
-      # of how each platform package happens to be laid out.
-      REQ=/tmp/req.txt
-      tar -xzf "${PKG}.apk" -O "${REQ_PATH_RPM}" > "$REQ" 2>/dev/null || true
-      if [ ! -s "$REQ" ]; then
-        TAG=$(cat /release.json | jq -r .tag_name)
-        curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/$(basename "${REQ_PATH_RPM}")" -o "$REQ" \
-          || curl -fsSL "https://raw.githubusercontent.com/$REPO/${TAG}/requirements.txt" -o "$REQ" \
-          || { echo "could not obtain requirements for ${PKG} (apk + repo fallback both failed)" >&2; exit 1; }
-      fi
-      python3 -m pip wheel --wheel-dir wheels -r "$REQ" pip setuptools wheel
+      # No Python files: the Alpine packages carry their modules, installed
+      # hash-pinned when the package was built (installer/alpine/APKBUILD),
+      # and nothing on the target runs pip.  (This used to build wheels
+      # from the unpinned requirements list that nothing then read.)
     ' >"$outdir/build.log" 2>&1 \
     || { _linux_build_failed "$platform" "$outdir"; return; }
 
-  # Alpine installer uses apk add --allow-untrusted on local files.
+  # Alpine installer: trusts the bundled sysmanage-release key when the
+  # media carries one (checked against the package above), else
+  # apk add --allow-untrusted as before.
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
 # Per-platform Alpine installer for ${PKG_NAME}.
@@ -1571,13 +1583,20 @@ DEP_COUNT=\$(ls -1 apk-deps/*.apk 2>/dev/null | wc -l)
 if [ -x openbao/bao ]; then
   \$SUDO install -m 755 openbao/bao /usr/local/bin/bao
 fi
+# The packages are signed: trust the release key the media carries (the
+# Alpine dependencies are signed by Alpine's own keys, already trusted).
+TRUST=--allow-untrusted
+if [ -f sysmanage-release.rsa.pub ]; then
+  \$SUDO install -m 644 sysmanage-release.rsa.pub /etc/apk/keys/sysmanage-release.rsa.pub
+  TRUST=
+fi
 echo "Installing \$MAIN_APK + \$DEP_COUNT deps..."
 if [ "\$DEP_COUNT" -gt 0 ]; then
   exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
-       apk add --no-cache --allow-untrusted apk-deps/*.apk "\$MAIN_APK"
+       apk add --no-cache \$TRUST apk-deps/*.apk "\$MAIN_APK"
 else
   exec \$SUDO env PIP_NO_INDEX=1 PIP_FIND_LINKS="\$(pwd)/wheels" \\
-       apk add --no-cache --allow-untrusted "\$MAIN_APK"
+       apk add --no-cache \$TRUST "\$MAIN_APK"
 fi
 EOF
   chmod +x "$outdir/install.sh"
@@ -1673,6 +1692,143 @@ _stage_nginx_windows() {
   _manifest nginx-windows windows "nginx-${NGINX_WIN_VERSION}.zip"
 }
 
+# A file of the product's latest release, as of its tag (the lock and the
+# pins the release's installers carry), into $2; the checkout beside this
+# one when the tag cannot be read.  Returns 1 when neither has it.
+_release_file() {
+  local rel="$1" out="$2" repo tag root
+  repo=$(_gh_owner_repo)
+  tag=$(_gh_api "https://api.github.com/repos/${repo}/releases/latest" | jq -r .tag_name) || tag=""
+  if [[ -n "$tag" && "$tag" != null ]] \
+      && curl -fsSL -o "$out" "https://raw.githubusercontent.com/${repo}/${tag}/${rel}" 2>/dev/null; then
+    return 0
+  fi
+  root="$SCRIPT_DIR/.."
+  [[ "$PRODUCT" == agent ]] && root="$SCRIPT_DIR/../../sysmanage-agent"
+  [[ -f "$root/$rel" ]] || return 1
+  warn "$rel could not be read at the release's tag ($tag); using the checkout's copy"
+  cp "$root/$rel" "$out"
+}
+
+# The pinned CPython version (PBS_PYTHON) in a release file ($1).
+_pinned_python_of() {
+  sed -n 's/^PBS_PYTHON *= *"\([0-9.]*\)".*/\1/p' "$1" | head -1
+}
+
+# The product's pinned Python for macOS (both processors), from its helper
+# script $2 (the agent's installer/macos-python/install-python-macos.sh, the
+# server's installer/python/install-python-macos.sh), recorded as MANIFEST
+# item $3: install.sh copies them to the folder that script looks in before
+# it would download; it checks the pinned SHA-256 either way.  Prints the
+# Python version.
+_stage_macos_python() {
+  local outdir="$1" rel="$2" id="$3" script
+  script=$(mktemp "${TMPDIR:-/var/tmp}/sysmanage-pypin-XXXXXX")
+  if ! _release_file "$rel" "$script"; then
+    warn "[macos] $rel could not be read; no pinned Python on the media"
+    rm -f "$script"; return
+  fi
+  local tag py
+  tag=$(sed -n 's/^PBS_TAG="\([0-9]*\)".*/\1/p' "$script" | head -1)
+  py=$(_pinned_python_of "$script")
+  if [[ -z "$tag" || -z "$py" ]]; then
+    warn "[macos] no PBS_TAG / PBS_PYTHON in $rel"; rm -f "$script"; return
+  fi
+  mkdir -p "$outdir/python"
+  local triple archive want got
+  for triple in aarch64-apple-darwin x86_64-apple-darwin; do
+    archive="cpython-${py}+${tag}-${triple}-install_only_stripped.tar.gz"
+    want=$(grep -A1 "TRIPLE=\"$triple\"" "$script" | sed -n 's/.*SHA256="\([0-9a-f]\{64\}\)".*/\1/p' | head -1)
+    if ! curl -fsSL -o "$outdir/python/$archive" \
+        "https://github.com/astral-sh/python-build-standalone/releases/download/${tag}/${archive}"; then
+      warn "[macos] $archive did not download"; rm -f "$outdir/python/$archive"; continue
+    fi
+    got=$(sha256sum "$outdir/python/$archive" | cut -d' ' -f1)
+    if [[ -z "$want" || "$want" != "$got" ]]; then
+      warn "[macos] $archive does not match the SHA-256 the release pins -- left out"
+      rm -f "$outdir/python/$archive"; continue
+    fi
+    # Literal IDs: tests/test_airgap_iso_manifest.py reads them from here.
+    case "$id" in
+      server-macos-python) _manifest server-macos-python macos "$archive" ;;
+      *)                   _manifest agent-macos-python macos "$archive" ;;
+    esac
+  done
+  rm -f "$script"
+  printf '%s\n' "$py"
+}
+
+# The product's Python dependencies for each processor of $2 (windows or
+# macos), for CPython $3: exactly the files of the release's
+# requirements-lock.txt (and requirements-lock-pip.txt) that the target's pip
+# picks, each held to both digests (scripts/airgap_wheels.py), in
+# $1/wheels-<processor>/.  A locked project with no wheel for a processor is
+# named in that folder's MISSING.txt and in the MANIFEST line.
+_stage_wheels() {
+  local outdir="$1" os="$2" python="$3" py="${AIRGAP_PYTHON:-$SCRIPT_DIR/../.venv/bin/python}"
+  [[ -n "$python" ]] || { warn "[$os] no pinned Python version known; no wheel set on the media"; return; }
+  local locks rel
+  locks=$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-locks-XXXXXX")
+  local lock_args=()
+  for rel in requirements-lock.txt requirements-lock-pip.txt; do
+    if _release_file "$rel" "$locks/$rel"; then
+      lock_args+=("$locks/$rel")
+    elif [[ "$rel" == requirements-lock.txt ]]; then
+      warn "[$os] the release's requirements-lock.txt could not be read; no wheel set on the media"
+      rm -rf "$locks"; return
+    fi
+  done
+  local targets="macos-arm64 macos-x86_64" target proc dest count missing
+  [[ "$os" == windows ]] && targets="windows-x64 windows-arm64"
+  for target in $targets; do
+    proc="${target#*-}"
+    dest="$outdir/wheels-$proc"
+    log "[$os] wheels for $proc (CPython $python)" >&2
+    if ! "$py" "$SCRIPT_DIR/airgap_wheels.py" download "${lock_args[@]}" "$dest" \
+        --target "$target" --python "$python" >/dev/null; then
+      rm -rf "$dest"
+      [[ "$ALLOW_PARTIAL_BUNDLE" == 1 ]] || die "[$os] the $proc wheel set failed (ALLOW_PARTIAL_BUNDLE=1 to ship without it)"
+      warn "[$os] no $proc wheel set on the media"
+      continue
+    fi
+    count=$(find "$dest" -name '*.whl' | wc -l)
+    missing=""
+    [[ -f "$dest/MISSING.txt" ]] && missing=", no wheel for: $(tr '\n' ' ' < "$dest/MISSING.txt")"
+    if [[ "$os" == windows ]]; then
+      _manifest windows-wheels windows "wheels-$proc: $count wheels${missing% }"
+    else
+      _manifest macos-wheels macos "wheels-$proc: $count wheels${missing% }"
+    fi
+  done
+  rm -rf "$locks"
+}
+
+# The Visual C++ runtime (2015-2022) for each processor: the server MSI's
+# check-python.ps1 and the agent MSI's Python need it, and check-python.ps1
+# would download it.  Microsoft's aka.ms link always serves the current
+# build, so there is no SHA-256 to pin: the file must carry a valid
+# Authenticode signature by Microsoft Corporation, checked here with
+# osslsigncode when the build host has it, and by install-windows.ps1 on the
+# target before it runs it.
+_stage_vcredist() {
+  local outdir="$1" arch file
+  for arch in x64 arm64; do
+    file="$outdir/vc_redist.$arch.exe"
+    if ! curl -fsSL -o "$file" "https://aka.ms/vs/17/release/vc_redist.$arch.exe"; then
+      warn "[windows] vc_redist.$arch.exe did not download"; rm -f "$file"; continue
+    fi
+    if command -v osslsigncode >/dev/null 2>&1; then
+      if ! osslsigncode verify -in "$file" 2>&1 | grep -q "Subject:.*O=Microsoft Corporation"; then
+        warn "[windows] vc_redist.$arch.exe is not signed by Microsoft Corporation -- left out"
+        rm -f "$file"; continue
+      fi
+    else
+      warn "[windows] osslsigncode is not installed: vc_redist.$arch.exe's signature is checked on the target only"
+    fi
+    _manifest vcredist-windows windows "vc_redist.$arch.exe"
+  done
+}
+
 build_windows() {
   local outdir="$STAGING_DIR/windows"
   mkdir -p "$outdir"
@@ -1697,58 +1853,30 @@ build_windows() {
   if [[ "$PRODUCT" == "server" ]]; then
     _stage_openbao "$outdir" binary-windows
     _stage_nginx_windows "$outdir"
+  else
+    # The agent MSI carries its Python (installer/python/pinned_python.py's
+    # version), not its dependencies: its install.ps1 takes them from the
+    # install folder's wheels folder, which install-windows.ps1 fills.
+    local pins; pins=$(mktemp "${TMPDIR:-/var/tmp}/sysmanage-pypin-XXXXXX")
+    if _release_file installer/python/pinned_python.py "$pins"; then
+      _stage_wheels "$outdir" windows "$(_pinned_python_of "$pins")"
+    else
+      warn "[windows] the agent's pinned_python.py could not be read; no wheel set on the media"
+    fi
+    rm -f "$pins"
   fi
-  # README -- Windows install can't be scripted from POSIX sh; instruct user.
+  _stage_vcredist "$outdir"
+  cp "$SCRIPT_DIR/../installer/airgap-bundle/install-windows.ps1" "$outdir/"
   local list; list=$(tr '\n' ' ' <<<"$names")
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
-echo "The Windows installers are run from File Explorer on the Windows host:"
+echo "Windows installs are run on the Windows host, from an elevated PowerShell:"
+echo "  powershell -ExecutionPolicy Bypass -File <media>\\windows\\install-windows.ps1"
+echo "It installs the Visual C++ runtime and puts the agent's wheels (or the"
+echo "server's OpenBAO and nginx) where the MSI looks, then runs the MSI:"
 echo "  ${list}"
-echo "For the agent, prefer the .exe: it also installs the Visual C++ runtime."
-echo "For the server, copy openbao/bao.exe (openbao/arm64/bao.exe on ARM) and"
-echo "nginx-*.zip into the install folder (C:/Program Files/SysManage Server), then run"
-echo "create-service.ps1 and install-nginx.ps1 from there again: both use the"
-echo "local copy instead of downloading it."
 EOF
   chmod +x "$outdir/install.sh"
-}
-
-# The agent's pinned Python for macOS (both processors): copied by
-# install.sh to /opt/sysmanage-agent/installer/python/, where the .pkg's
-# install-python-macos.sh looks before it would download (it checks the
-# pinned SHA-256 either way).  Versions come from the agent's own script:
-# the sysmanage-agent checkout beside this one, else the release's tag.
-_stage_agent_macos_python() {
-  local outdir="$1"
-  local script="${SCRIPT_DIR}/../../sysmanage-agent/installer/macos-python/install-python-macos.sh"
-  local text
-  if [[ -f "$script" ]]; then
-    text=$(cat "$script")
-  else
-    local tag; tag=$(_gh_api "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" | jq -r .tag_name)
-    text=$(curl -fsSL "https://raw.githubusercontent.com/$(_gh_owner_repo)/${tag}/installer/macos-python/install-python-macos.sh") \
-      || { warn "[macos] the agent's install-python-macos.sh could not be read; no pinned Python on the media"; return; }
-  fi
-  local tag py
-  tag=$(sed -n 's/^PBS_TAG="\([0-9]*\)".*/\1/p' <<<"$text" | head -1)
-  py=$(sed -n 's/^PBS_PYTHON="\([0-9.]*\)".*/\1/p' <<<"$text" | head -1)
-  [[ -n "$tag" && -n "$py" ]] || { warn "[macos] no PBS_TAG / PBS_PYTHON in install-python-macos.sh"; return; }
-  mkdir -p "$outdir/python"
-  local triple archive want got
-  for triple in aarch64-apple-darwin x86_64-apple-darwin; do
-    archive="cpython-${py}+${tag}-${triple}-install_only_stripped.tar.gz"
-    want=$(grep -A1 "TRIPLE=\"$triple\"" <<<"$text" | sed -n 's/.*SHA256="\([0-9a-f]\{64\}\)".*/\1/p' | head -1)
-    if ! curl -fsSL -o "$outdir/python/$archive" \
-        "https://github.com/astral-sh/python-build-standalone/releases/download/${tag}/${archive}"; then
-      warn "[macos] $archive did not download"; rm -f "$outdir/python/$archive"; continue
-    fi
-    got=$(sha256sum "$outdir/python/$archive" | cut -d' ' -f1)
-    if [[ -z "$want" || "$want" != "$got" ]]; then
-      warn "[macos] $archive does not match the SHA-256 the agent pins -- left out"
-      rm -f "$outdir/python/$archive"; continue
-    fi
-    _manifest agent-macos-python macos "$archive"
-  done
 }
 
 build_macos() {
@@ -1765,11 +1893,18 @@ build_macos() {
     _safe_rmdir "$outdir"
     return
   fi
+  local py
   if [[ "$PRODUCT" == "server" ]]; then
     _stage_openbao "$outdir" binary-darwin
+    py=$(_stage_macos_python "$outdir" installer/python/install-python-macos.sh server-macos-python)
   else
-    _stage_agent_macos_python "$outdir"
+    py=$(_stage_macos_python "$outdir" installer/macos-python/install-python-macos.sh agent-macos-python)
   fi
+  _stage_wheels "$outdir" macos "$py"
+  # Where the .pkg's postinstall looks for the pinned Python (python/) and
+  # the wheel set (wheels/).
+  local BASE_DIR=/opt/sysmanage-agent/installer
+  [[ "$PRODUCT" == "server" ]] && BASE_DIR=/usr/local/lib/sysmanage/installer
   cat > "$outdir/install.sh" <<EOF
 #!/bin/sh
 # macOS installer for ${PKG_NAME}: places what the .pkg would otherwise
@@ -1785,12 +1920,24 @@ if [ -x "\$BAO" ]; then
   sudo mkdir -p /usr/local/bin
   sudo cp "\$BAO" /usr/local/bin/bao && sudo chmod 755 /usr/local/bin/bao
 fi
-# The agent's pinned Python: install-python-macos.sh takes it from here.
+# The pinned Python and this processor's wheel set: the .pkg's postinstall
+# takes them from here (install-python-macos.sh checks the pinned SHA-256,
+# pip installs with --no-index from wheels/, each file held to both digests).
+BASE=${BASE_DIR}
+WHEELS=wheels-arm64
+[ "\$ARCH" = x86_64 ] && WHEELS=wheels-x86_64
+sudo rm -rf "\$BASE/wheels"
+sudo mkdir -p "\$BASE/python"
 if [ -d python ]; then
-  sudo mkdir -p /opt/sysmanage-agent/installer/python
-  sudo cp python/*.tar.gz /opt/sysmanage-agent/installer/python/
+  sudo cp python/*.tar.gz "\$BASE/python/"
 fi
-exec sudo installer -pkg ${PKG_NAME}.pkg -target /
+if [ -d "\$WHEELS" ]; then
+  [ -f "\$WHEELS/MISSING.txt" ] && echo "WARNING: no wheel on the media for: \$(cat "\$WHEELS/MISSING.txt")" >&2
+  sudo cp -R "\$WHEELS" "\$BASE/wheels"
+fi
+sudo installer -pkg ${PKG_NAME}.pkg -target /
+# Not kept: a later online upgrade must not be held to these files.
+sudo rm -rf "\$BASE/wheels"
 EOF
   chmod +x "$outdir/install.sh"
 }

@@ -57,6 +57,14 @@ CLOCK_RESYNC = "clock_resync"
 
 FLEET_KINDS: set = set()
 
+# The audit entries of a fleet-wide request (stored English, like every
+# audit description).  A schedule kind says what approving it means: its
+# runs go ahead, nothing is sent now.
+APPROVED = "Fleet-wide command approved and sent"
+EXPIRED = "Fleet-wide command request expired; no one decided it in time"
+SCHEDULE_APPROVED = "Fleet-wide schedule approved; its runs go ahead"
+SCHEDULE_EXPIRED = "Fleet-wide schedule request expired; its runs stay held"
+
 # Set while an approved request is performed, so the action it calls is not
 # held a second time.
 _APPROVING: contextvars.ContextVar = contextvars.ContextVar(
@@ -210,7 +218,9 @@ def hold(  # pylint: disable=too-many-arguments
     }
 
 
-def _performer(kind: str, perform: Callable[..., Dict[str, Any]]):
+def _performer(
+    kind: str, perform: Callable[..., Dict[str, Any]], approved: str = APPROVED
+):
     def run(db: Session, current_user, request, _host) -> Dict[str, Any]:
         body = json.loads(request.body)
         token = _APPROVING.set(True)
@@ -221,7 +231,7 @@ def _performer(kind: str, perform: Callable[..., Dict[str, Any]]):
         _audit(
             db,
             current_user,
-            "Fleet-wide command approved and sent",
+            approved,
             {
                 "request_id": str(request.id),
                 "kind": kind,
@@ -255,19 +265,22 @@ def register(
     denied: Callable[[], str],
     perform: Callable[..., Dict[str, Any]],
     closed: Optional[Callable[[Dict[str, Any]], None]] = None,
+    approved: str = APPROVED,
+    expired: str = EXPIRED,
 ) -> None:
     """A fleet-wide action as a four-eyes kind: ``role`` is the role the
     action itself needs (the approver must hold it too), ``denied`` its
     refusal text, ``perform(db, user, request)`` the action, run with the
     stored request when approved, and ``closed(request)`` -- with the
     stored request -- once it is carried out, rejected, withdrawn or
-    expired (to remove what it kept outside the database)."""
+    expired (to remove what it kept outside the database).  ``approved``
+    and ``expired`` are its audit entries' words."""
     FLEET_KINDS.add(kind)
     four_eyes.register(
         kind,
         four_eyes.Kind(
             role=role,
-            perform=_performer(kind, perform),
+            perform=_performer(kind, perform, approved),
             refusals={
                 "no_role": denied,
                 "own_request": lambda: _(
@@ -284,6 +297,7 @@ def register(
             },
             rejected="Fleet-wide command request rejected",
             withdrawn="Fleet-wide command request withdrawn",
+            expired=expired,
             closed=_closer(closed) if closed is not None else None,
         ),
     )

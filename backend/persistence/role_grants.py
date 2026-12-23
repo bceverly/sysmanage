@@ -103,3 +103,35 @@ def grant_new_role_to_full_holders(
     )
     result = conn.execute(statement)
     return result.rowcount or 0
+
+
+def grant_role_to_holders_of(conn, role_name: str, holder_role: str) -> int:
+    """Grant ``role_name`` to every user who holds ``holder_role``.
+
+    For a role split out of an existing one (q178qbodies: "View Queue Message
+    Bodies" out of "Delete Queue Message"), so nobody loses what the old role
+    gave them.  Idempotent (``NOT EXISTS``); returns rows added.
+    """
+    target, source = _ROLES.alias(), _ROLES.alias()
+    held = _GRANTS.alias()
+    holders = (
+        sa.select(held.c.user_id)
+        .select_from(held.join(source, source.c.id == held.c.role_id))
+        .where(source.c.name == holder_role)
+        .distinct()
+        .subquery()
+    )
+    if conn.dialect.name == "postgresql":
+        new_id, granted_at = sa.func.gen_random_uuid(), sa.func.now()
+    else:
+        new_id = sa.literal_column(_UUID_SQLITE)
+        granted_at = sa.func.datetime("now")
+    select = (
+        sa.select(new_id, holders.c.user_id, target.c.id, granted_at)
+        .select_from(holders.join(target, target.c.name == role_name))
+        .where(~_holds(holders.c.user_id, target.c.id))
+    )
+    statement = _GRANTS.insert().from_select(
+        ["id", "user_id", "role_id", "granted_at"], select
+    )
+    return conn.execute(statement).rowcount or 0

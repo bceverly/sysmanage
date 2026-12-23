@@ -47,7 +47,9 @@
     "requested_other": "{{count}}개 호스트가 인증서를 요청하도록 했습니다.",
     "saveError": "에이전트 인증서 설정을 저장할 수 없습니다.",
     "title": "에이전트 인증서(상호 TLS)",
-    "tooOld": "이 에이전트들은 너무 오래되어 인증서를 요청할 수 없습니다. 먼저 업데이트하세요:"
+    "tooOld": "이 에이전트들은 너무 오래되어 인증서를 요청할 수 없습니다. 먼저 업데이트하세요:",
+    "proxySecretNotSent": "nginx가 이 서버의 프록시 비밀 값을 보내지 않으므로 에이전트 인증서가 무시됩니다. 선택 모드에서는 호스트가 호스트 토큰으로 허용되고, 필수 모드에서는 인증서가 있는 호스트가 거부됩니다. 서버 패키지의 nginx 사이트 파일을 설치한 다음 nginx를 다시 로드하십시오.",
+    "proxySecretMissing": "이 서버에는 nginx 프록시 비밀 값이 없으므로 에이전트 인증서가 무시됩니다. 이를 생성하려면 서버 패키지를 다시 설치하거나 업그레이드하십시오."
   },
   "agentMirrors": {
     "add": "추가",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "실패했거나 지연된 호스트 백업이 없음",
       "pmBackupKeyEscrow": "암호화된 모든 호스트의 백업 키가 비상용으로 내보내져 있음",
       "pmOpenbaoUnsealEscrow": "OpenBAO의 봉인 해제 자료가 저장되어 있고 저장된 사본이 최신임",
-      "pmBackupVerified": "모든 호스트의 백업이 지난 30일 이내에 전체 읽기 검증을 통과함"
+      "pmBackupVerified": "모든 호스트의 백업이 지난 30일 이내에 전체 읽기 검증을 통과함",
+      "pmMfaPhishingResistant": "모든 관리자가 패스키로 로그인함(피싱 방지 MFA)"
     },
     "curatedPack": {
       "baseline": {
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "백업 페이지에서 백업 키를 다시 내보내 에스크로 키로 봉인하고, 이전 내보내기를 대체하세요.",
       "save_openbao_unseal_material": "OpenBAO의 현재 봉인 해제 자료(init.json) 사본을 이 서버와 떨어진 안전한 곳에 저장한 후 설정의 OpenBAO 카드에서 확인하십시오.",
       "review_backups": "백업 페이지에서 정책이 없는 각 호스트에 백업 정책을 구성하고, 실패했거나 지연된 백업을 해결하세요.",
-      "verify_backups": "각 호스트의 백업 정책에서 전체 읽기 검증 주기를 설정하고, 실패한 검증을 해결하세요."
+      "verify_backups": "각 호스트의 백업 정책에서 전체 읽기 검증 주기를 설정하고, 실패한 검증을 해결하세요.",
+      "require_phishing_resistant_mfa": "각 관리자가 자신의 프로필에서 패스키를 등록한 다음, 설정 > 인증에서 관리자에게 피싱 방지 MFA를 요구하세요."
     },
     "saved": "위협 모델이 저장되었습니다. 조치 항목 목록은 다음 어드바이저 실행 시 다시 평가됩니다.",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "주간",
       "what": "무엇",
       "windowsNote": "스캔은 각 호스트의 유지보수 창을 기다립니다. 다른 명령과 마찬가지로요.",
-      "withTag": "태그: {{name}}"
+      "withTag": "태그: {{name}}",
+      "timeBudget": "스캔당 시간 한도 (시간)",
+      "recheckDays": "다시 검사 기간 (일)",
+      "hostDefault": "호스트 자체 설정",
+      "limitsHelp": "시간 한도에 도달한 스캔은 중지되고 다음 실행 때 중지된 위치에서 계속됩니다. 변경되지 않은 파일은 다시 검사 기간 안에 모두 다시 읽습니다. 둘 중 하나를 비워 두면 호스트 자체 설정이 유지됩니다. 에이전트 구성에서 다르게 지정하지 않는 한 6시간과 30일입니다."
     },
     "sigdb": {
       "dated": "{{date}} 기준 시그니처 데이터베이스",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "동적 비밀번호 관리",
       "manage_alerting": "알림 관리",
       "manage_provisioning": "프로비저닝 관리",
-      "manage_volume_owner_passwords": "볼륨 소유자 암호 관리"
+      "manage_volume_owner_passwords": "볼륨 소유자 암호 관리",
+      "view_queue_message_bodies": "큐 메시지 본문 보기"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "또는",
       "passkeyOnlyPrompt": "패스키로 로그인하세요. 관리자가 패스키를 요구합니다.",
       "signInButton": "패스키로 로그인",
-      "useForSecondFactor": "패스키 사용"
+      "useForSecondFactor": "패스키 사용",
+      "noAppPrompt": "패스키를 사용할 수 없으면 백업 코드 중 하나를 입력하거나 이메일로 코드를 받으세요."
     },
     "passwordless": {
       "forbidden": "관리자가 비밀번호 없는 로그인을 허용하지 않습니다.",
@@ -8199,7 +8209,9 @@
       "codeLabel": "인증 앱의 코드 또는 백업 코드",
       "passwordLabel": "현재 비밀번호",
       "useCode": "대신 인증 앱의 코드 사용",
-      "usePassword": "대신 비밀번호 사용"
+      "usePassword": "대신 비밀번호 사용",
+      "backupCodeLabel": "백업 코드 중 하나",
+      "useBackupCode": "대신 백업 코드 사용"
     },
     "remove": {
       "body": "\"{{name}}\"을(를) 제거하시겠습니까? 더 이상 이 계정에 로그인하는 데 사용할 수 없으며, 다른 세션은 로그아웃됩니다. 먼저 본인임을 확인하세요.",
@@ -8217,6 +8229,15 @@
       "due": "관리자가 로그인에 패스키를 요구합니다. {{date}} 전에 패스키를 등록하세요. 그렇지 않으면 로그인할 수 없습니다.",
       "met": "관리자가 로그인에 패스키를 요구합니다. 이미 패스키가 있으므로 추가로 할 일은 없습니다."
     },
-    "title": "패스키 및 보안 키"
+    "title": "패스키 및 보안 키",
+    "backupCodes": {
+      "left": "남은 백업 코드: {{left}}",
+      "newButton": "새 백업 코드",
+      "newTitle": "새 백업 코드",
+      "newBody": "새 백업 코드 세트를 받게 되며, 현재 가지고 있는 코드는 더 이상 작동하지 않습니다. 먼저 본인임을 확인하세요.",
+      "newConfirm": "새 코드 받기",
+      "renewed": "새 백업 코드를 발급했습니다. 이전 코드는 더 이상 작동하지 않습니다.",
+      "warning": "이러한 일회용 백업 코드는 다시 표시되지 않습니다. 비밀번호 관리자에 저장하거나 인쇄하세요. 패스키를 사용할 수 없는 경우 각 코드는 한 번만 작동합니다."
+    }
   }
 }

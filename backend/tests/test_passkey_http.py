@@ -374,7 +374,7 @@ def test_a_cloned_key_is_refused_disabled_and_reported(wire):
     # From then on the key is not offered, but the password alone still
     # does not sign in: the emailed code (or a backup code) is the way.
     pending = _login(client).json()
-    assert pending["methods"] == ["email_otp"]
+    assert pending["methods"] == ["backup_code", "email_otp"]
 
 
 def test_a_pending_token_allows_one_session(wire):
@@ -530,7 +530,8 @@ def test_phishing_resistant_policy_offers_the_passkey_only(wire):
     authenticator, _ = _register(client)
     _require_passkeys(client)
     first = _login(client).json()
-    assert first["methods"] == ["passkey"]
+    # The passkey, and a backup code as the only fallback (no emailed code).
+    assert first["methods"] == ["passkey", "backup_code"]
     assert _second_factor(client, authenticator).status_code == 200
     # The last passkey cannot be removed while the policy needs it.
     passkey_id = client.get("/api/auth/passkeys").json()["passkeys"][0]["id"]
@@ -583,3 +584,88 @@ def test_an_ip_address_console_cannot_use_passkeys(wire):
         assert refused.json()["reason"] == "passkeys_unavailable"
         env = client.get("/api/auth/passkeys/environment").json()
         assert env["available"] is False and env["problem"] == "ip_address"
+
+
+# ---------------------------------------------------------------------
+# Backup codes with the first passkey (decisions of 2026-12-22)
+# ---------------------------------------------------------------------
+
+
+def test_the_first_passkey_comes_with_backup_codes_once(wire):
+    client, _, _ = wire
+    _, done = _register(client)
+    codes = done.json()["backup_codes"]
+    assert len(codes) == 10
+    assert client.get("/api/auth/passkeys").json()["backup_codes_left"] == 10
+    _, second = _register(client, name="Phone")
+    assert second.status_code == 200 and "backup_codes" not in second.json()
+
+
+def test_a_backup_code_is_the_fallback_under_the_policy_and_is_announced(wire):
+    client, _, _ = wire
+    _, done = _register(client)
+    codes = done.json()["backup_codes"]
+    _require_passkeys(client)
+    pending = _login(client).json()
+    assert pending["methods"] == ["passkey", "backup_code"]
+    uses = []
+    with patch(
+        "backend.api.auth_mfa.passkey_backup_codes.note_use",
+        side_effect=lambda db, user, action: uses.append((user.userid, action)),
+    ):
+        signed = client.post(
+            "/api/auth/mfa/verify",
+            json={"pending_token": pending["pending_token"], "code": codes[0]},
+        )
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["method"] == "backup_code"
+    assert uses == [(USERID, "sign-in")]
+    assert client.get("/api/auth/passkeys").json()["backup_codes_left"] == 9
+
+
+def test_a_passkey_user_without_an_app_can_renew_the_codes(wire):
+    client, _, _ = wire
+    _, done = _register(client)
+    old = done.json()["backup_codes"]
+    renewed = client.post(
+        "/api/auth/passkeys/backup-codes/regenerate", json={"code": old[0]}
+    )
+    assert renewed.status_code == 200, renewed.text
+    new = renewed.json()["backup_codes"]
+    assert len(new) == 10 and set(new).isdisjoint(old)
+    # The old set no longer proves anything.
+    stale = client.post(
+        "/api/auth/passkeys/backup-codes/regenerate", json={"code": old[1]}
+    )
+    assert stale.status_code == 401
+
+
+def test_renewing_needs_a_passkey_and_no_authenticator_app(wire):
+    client, factory, _ = wire
+    refused = client.post(
+        "/api/auth/passkeys/backup-codes/regenerate", json={"password": PASSWORD}
+    )
+    assert refused.status_code == 409 and refused.json()["reason"] == "no_passkey"
+    _register(client)
+    with factory() as session:
+        session.add(
+            UserMfaEnrollment(
+                user_id=_user(factory).id,
+                totp_secret_encrypted="x",
+                backup_codes_hashed=[],
+            )
+        )
+        session.commit()
+    refused = client.post(
+        "/api/auth/passkeys/backup-codes/regenerate", json={"password": PASSWORD}
+    )
+    assert refused.json()["reason"] == "use_authenticator"
+
+
+def test_the_reset_removes_the_passkey_backup_codes(wire):
+    client, _, _ = wire
+    _register(client)
+    row = client.get("/api/settings/sign-in-factors").json()["users"][0]
+    assert row["backup_codes_left"] == 10
+    client.post(f"/api/settings/sign-in-factors/{row['user_id']}/reset")
+    assert client.get("/api/auth/passkeys").json()["backup_codes_left"] == 0

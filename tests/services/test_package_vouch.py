@@ -366,3 +366,112 @@ def test_an_unreadable_sums_file_is_ignored(tmp_path):
     bad.mkdir(parents=True)
     (bad / airgap_tools.VERIFIED_SUMS).write_text("not json", encoding="utf-8")
     assert FREEBSD in airgap_tools.verified_sums(repo)
+
+
+# --- SHA-512 beside SHA-256 (28.28, 2026-12-22) ---
+
+_ASSET = "sysmanage-agent-3.15.0.40-freebsd14.pkg"
+_URL = f"{REPO}/freebsd/packages/3.15.0.40/{_ASSET}"
+_A512, _A256 = "c" * 128, "a" * 64
+
+
+def _agent_publisher(sha512=None, sha256=None, sha512_status=None):
+    files = {f"{REPO}/freebsd/latest.txt": (None, b"3.15.0.40\n")}
+    if sha512 is not None:
+        files[_URL + ".sha512"] = (None, f"{sha512}  {_ASSET}\n".encode())
+    if sha256 is not None:
+        files[_URL + ".sha256"] = (None, f"{sha256}  {_ASSET}\n".encode())
+    publisher = Publisher(files)
+    if sha512_status is not None:
+        plain = publisher.__call__
+
+        def get(url, limit):
+            if url == _URL + ".sha512":
+                request = httpx.Request("GET", url)
+                raise httpx.HTTPStatusError(
+                    str(sha512_status), request=request,
+                    response=httpx.Response(sha512_status, request=request),
+                )  # fmt: skip
+            return plain(url, limit)
+
+        return get
+    return publisher
+
+
+@pytest.mark.parametrize(
+    "sha512, sha256, expected",
+    [
+        (_A512, _A256, {"sha512": _A512, "sha256": _A256}),
+        (_A512, None, {"sha512": _A512}),
+        (None, _A256, {"sha256": _A256}),
+    ],
+    ids=["both", "sha512-only", "sha256-only (older release)"],
+)
+def test_the_agent_repository_vouches_every_published_checksum(
+    sha512, sha256, expected
+):
+    got = vouch.vouched(
+        "agent", [_ASSET], "freebsd", get=_agent_publisher(sha512, sha256)
+    )
+    assert got == ("3.15.0.40", {_ASSET: expected})
+
+
+def test_no_published_checksum_is_not_vouched_for():
+    with pytest.raises(vouch.VouchRefused) as refused:
+        vouch.vouched("agent", [_ASSET], "freebsd", get=_agent_publisher())
+    assert refused.value.status == 502
+
+
+def test_a_published_checksum_that_is_not_one_is_refused():
+    with pytest.raises(vouch.VouchRefused):
+        vouch.vouched("agent", [_ASSET], "freebsd",
+                      get=_agent_publisher("not-a-digest", _A256))  # fmt: skip
+
+
+def test_a_sha512_the_repository_fails_to_serve_is_not_skipped():
+    """Only a 404 (a release without the file) is skipped: any other answer
+    refuses rather than vouch on SHA-256 alone."""
+    get = _agent_publisher(None, _A256, sha512_status=500)
+    with pytest.raises(vouch.VouchRefused) as refused:
+        vouch.vouched("agent", [_ASSET], "freebsd", get=get)
+    assert refused.value.status == 502
+
+
+def test_the_command_carries_each_algorithm_the_publisher_lists():
+    parameters = vouch.envelope(
+        "agent", "3.15.0.40", {_ASSET: {"sha512": _A512, "sha256": _A256}}
+    )["data"]["parameters"]
+    assert parameters == {
+        "kind": "agent",
+        "version": "3.15.0.40",
+        "package_sha512": {_ASSET: _A512},
+        "package_sha256": {_ASSET: _A256},
+    }
+    only256 = vouch.envelope("restate", V, {FREEBSD: _sha(FREEBSD)})
+    assert "package_sha512" not in only256["data"]["parameters"]
+
+
+def test_the_sha256_view_refuses_a_file_with_no_sha256():
+    with pytest.raises(vouch.VouchRefused) as refused:
+        vouch.hashes("agent", [_ASSET], "freebsd", get=_agent_publisher(_A512))
+    assert refused.value.code == "not_published"
+
+
+def test_the_route_signs_the_sha512_too():
+    publisher = _agent_publisher(_A512, _A256)
+    with patch.object(vouch, "_get", publisher):
+        with patch.object(api, "_authenticated_host_id", return_value="h1"), patch.object(
+            api, "_verify_host"
+        ), patch.object(api, "_host_session", side_effect=lambda h, db: db), patch.object(
+            api.command_keys, "sign_envelope",
+            side_effect=lambda envelope, host: {**envelope, "signature": {"host_id": host}},
+        ):  # fmt: skip
+            response = api.agent_package_hashes(
+                request=SimpleNamespace(),
+                payload=api.HashRequest(host_id="h1", kind="agent", names=[_ASSET],
+                                        channel="freebsd"),
+                authorization="Bearer t", x_host_token="x", db=object(),
+            )  # fmt: skip
+    parameters = json.loads(response.body)["envelope"]["data"]["parameters"]
+    assert parameters["package_sha512"] == {_ASSET: _A512}
+    assert parameters["package_sha256"] == {_ASSET: _A256}

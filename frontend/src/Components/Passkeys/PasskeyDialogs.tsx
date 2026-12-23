@@ -25,15 +25,21 @@ import { useTranslation } from 'react-i18next';
 
 import type { Proof } from '../../Services/passkeys';
 
+/** Which codes the account has: the authenticator app's (and its backup
+ *  codes), or only the backup codes issued with a passkey. */
+export type CodeKind = 'authenticator' | 'backup';
+
 interface ProofFieldsProps {
   proof: Proof;
   onChange: (proof: Proof) => void;
   allowCode: boolean;
+  codeKind?: CodeKind;
 }
 
 /** The password field, with a switch to a code from another factor. */
-export const ProofFields: React.FC<ProofFieldsProps> = ({ proof, onChange, allowCode }) => {
+export const ProofFields: React.FC<ProofFieldsProps> = ({ proof, onChange, allowCode, codeKind = 'authenticator' }) => {
   const { t } = useTranslation();
+  const backupOnly = codeKind === 'backup';
   const [useCode, setUseCode] = useState(false);
   const toggle = () => {
     setUseCode(!useCode);
@@ -46,7 +52,11 @@ export const ProofFields: React.FC<ProofFieldsProps> = ({ proof, onChange, allow
           fullWidth
           margin="dense"
           id="passkey-proof-code"
-          label={t('passkeys.proof.codeLabel', 'Code from your authenticator app, or a backup code')}
+          label={
+            backupOnly
+              ? t('passkeys.proof.backupCodeLabel', 'One of your backup codes')
+              : t('passkeys.proof.codeLabel', 'Code from your authenticator app, or a backup code')
+          }
           value={proof.code ?? ''}
           autoComplete="one-time-code"
           onChange={(e) => onChange({ code: e.target.value })}
@@ -65,9 +75,9 @@ export const ProofFields: React.FC<ProofFieldsProps> = ({ proof, onChange, allow
       )}
       {allowCode && (
         <Link component="button" type="button" variant="body2" onClick={toggle}>
-          {useCode
-            ? t('passkeys.proof.usePassword', 'Use your password instead')
-            : t('passkeys.proof.useCode', 'Use a code from your authenticator app instead')}
+          {useCode && t('passkeys.proof.usePassword', 'Use your password instead')}
+          {!useCode && backupOnly && t('passkeys.proof.useBackupCode', 'Use a backup code instead')}
+          {!useCode && !backupOnly && t('passkeys.proof.useCode', 'Use a code from your authenticator app instead')}
         </Link>
       )}
     </>
@@ -80,11 +90,12 @@ interface AddDialogProps {
   open: boolean;
   busy: boolean;
   allowCode: boolean;
+  codeKind?: CodeKind;
   onCancel: () => void;
   onSubmit: (name: string, proof: Proof) => void;
 }
 
-export const AddPasskeyDialog: React.FC<AddDialogProps> = ({ open, busy, allowCode, onCancel, onSubmit }) => {
+export const AddPasskeyDialog: React.FC<AddDialogProps> = ({ open, busy, allowCode, codeKind, onCancel, onSubmit }) => {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [proof, setProof] = useState<Proof>({});
@@ -113,7 +124,7 @@ export const AddPasskeyDialog: React.FC<AddDialogProps> = ({ open, busy, allowCo
           inputProps={{ maxLength: 100 }}
           onChange={(e) => setName(e.target.value)}
         />
-        <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} />
+        <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} codeKind={codeKind} />
       </DialogContent>
       <DialogActions>
         <Button onClick={close}>{t('common.cancel', 'Cancel')}</Button>
@@ -173,11 +184,12 @@ interface RemoveDialogProps {
   name: string;
   busy: boolean;
   allowCode: boolean;
+  codeKind?: CodeKind;
   onCancel: () => void;
   onSubmit: (proof: Proof) => void;
 }
 
-export const RemovePasskeyDialog: React.FC<RemoveDialogProps> = ({ open, name, busy, allowCode, onCancel, onSubmit }) => {
+export const RemovePasskeyDialog: React.FC<RemoveDialogProps> = ({ open, name, busy, allowCode, codeKind, onCancel, onSubmit }) => {
   const { t } = useTranslation();
   const [proof, setProof] = useState<Proof>({});
   const close = () => {
@@ -195,7 +207,7 @@ export const RemovePasskeyDialog: React.FC<RemoveDialogProps> = ({ open, name, b
             { name },
           )}
         </Typography>
-        <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} />
+        <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} codeKind={codeKind} />
       </DialogContent>
       <DialogActions>
         <Button onClick={close}>{t('common.cancel', 'Cancel')}</Button>
@@ -210,6 +222,52 @@ export const RemovePasskeyDialog: React.FC<RemoveDialogProps> = ({ open, name, b
           data-testid="passkey-remove-confirm"
         >
           {t('passkeys.remove.confirm', 'Remove passkey')}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
+interface NewCodesDialogProps {
+  open: boolean;
+  busy: boolean;
+  allowCode: boolean;
+  onCancel: () => void;
+  onSubmit: (proof: Proof) => void;
+}
+
+/** A new set of backup codes for a passkey user (the old set stops working). */
+export const NewBackupCodesDialog: React.FC<NewCodesDialogProps> = ({ open, busy, allowCode, onCancel, onSubmit }) => {
+  const { t } = useTranslation();
+  const [proof, setProof] = useState<Proof>({});
+  const close = () => {
+    setProof({});
+    onCancel();
+  };
+  return (
+    <Dialog open={open} onClose={close} fullWidth maxWidth="xs">
+      <DialogTitle>{t('passkeys.backupCodes.newTitle', 'New backup codes')}</DialogTitle>
+      <DialogContent>
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          {t(
+            'passkeys.backupCodes.newBody',
+            'You will get a new set of backup codes, and the codes you have now will stop working. Confirm it is you first.',
+          )}
+        </Typography>
+        <ProofFields proof={proof} onChange={setProof} allowCode={allowCode} codeKind="backup" />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={close}>{t('common.cancel', 'Cancel')}</Button>
+        <Button
+          variant="contained"
+          disabled={busy || !hasProof(proof)}
+          onClick={() => {
+            onSubmit(proof);
+            setProof({});
+          }}
+          data-testid="passkey-new-codes-confirm"
+        >
+          {t('passkeys.backupCodes.newConfirm', 'Get new codes')}
         </Button>
       </DialogActions>
     </Dialog>

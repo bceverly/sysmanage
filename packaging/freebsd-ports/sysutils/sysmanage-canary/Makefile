@@ -35,9 +35,10 @@ GH_TAGNAME=	v${DISTVERSION}
 # The canary runs unprivileged as its OWN account, never the server's
 # ``sysmanage``: it holds a database role and SMTP credentials of its own, and
 # it is often installed where no server exists.  The matching entries go in
-# ports/UIDs and ports/GIDs with this port in the submission diff.  404 was
-# free in both upstream as of 2026-10-07 (402/403 are proposed for the server
-# and agent ports, whose old 253/255 are taken upstream).
+# ports/UIDs and ports/GIDs with this port in the submission diff.  Use 417:
+# the 404 chosen on 2026-10-07 is taken upstream since; 417 was free in both
+# cgit files on 2026-12-22 (415 and 416 are proposed for the agent and server
+# ports).  Re-check both files before submitting.
 USERS=		sysmanage-canary
 GROUPS=		sysmanage-canary
 

@@ -66,3 +66,31 @@ def test_tables_and_columns_are_added_idempotently_and_removed():
         assert not set(TABLES) & _tables(db_path)
     finally:
         os.unlink(db_path)
+
+
+def _preference_columns(db_path):
+    return {
+        row[1] for row in _sql(db_path, "PRAGMA table_info(user_passkey_preference)")
+    }
+
+
+def test_q176_adds_and_removes_the_passkey_backup_codes_column():
+    """q176passkeycodes: backup codes for passkey users without an
+    authenticator app; idempotent both ways."""
+    fd, db_path = tempfile.mkstemp(suffix=".db")
+    os.close(fd)
+    try:
+        _alembic(["upgrade", "q175passkeys"], db_path)
+        assert "backup_codes_hashed" not in _preference_columns(db_path)
+        _alembic(["upgrade", "q176passkeycodes"], db_path)
+        assert "backup_codes_hashed" in _preference_columns(db_path)
+        _alembic(["stamp", "q175passkeys"], db_path)
+        _alembic(["upgrade", "q176passkeycodes"], db_path)
+        assert "backup_codes_hashed" in _preference_columns(db_path)
+        _alembic(["downgrade", "q175passkeys"], db_path)
+        assert "backup_codes_hashed" not in _preference_columns(db_path)
+        _alembic(["stamp", "q176passkeycodes"], db_path)
+        _alembic(["downgrade", "q175passkeys"], db_path)
+        assert "backup_codes_hashed" not in _preference_columns(db_path)
+    finally:
+        os.unlink(db_path)

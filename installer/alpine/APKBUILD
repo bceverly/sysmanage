@@ -101,40 +101,46 @@ package() {
 	# needs rustc 1.88 and 2.50+ (pydantic 2.14+) needs maturin 1.16, which
 	# needs rustc 1.89, so there the newest that builds is pydantic 2.12.5
 	# (pydantic-core 2.41.5, rustc 1.75): requirements-lock-alpine-old-rust.txt
-	# (derived with --cap 'pydantic<2.13').  Building pydantic-core needs
-	# maturin, which pip fetches into an isolated build environment that
-	# only PIP_CONSTRAINT reaches.  Where maturin has no musllinux wheel
-	# (s390x) pip compiles the newest, and maturin 1.12+ needs rustc 1.88
-	# (1.16: 1.89); 1.11.5 needs 1.85 and meets pydantic-core's >=1.9.4.
-	# Held only on a Rust older than 1.89, so it ends with Alpine 3.22
+	# (derived with --cap 'pydantic<2.13').  Ends with Alpine 3.22
 	# (v3.16.1.8 and v3.16.1.26).  tests/test_alpine_old_rust_pins.py holds
 	# this together.
+	#
+	# Building pydantic-core from source (no musllinux wheel on ppc64le /
+	# s390x / riscv64) needs maturin, which pip puts in an isolated build
+	# environment: --build-constraint holds that to a hash-pinned build lock
+	# too (an unlisted or altered build tool is refused).  The shared
+	# requirements-lock-build.txt pins maturin 1.17 (rustc 1.89); on an older
+	# Rust, requirements-lock-alpine-build-old-rust.txt pins 1.11.5 (rustc
+	# 1.85, meets pydantic-core's >=1.9.4), which also builds from source
+	# where maturin has no musllinux wheel (s390x).
+	_build_lock=requirements-lock-build.txt
 	case "$(rustc --version 2>/dev/null | awk '{print $2}')" in
-	1.[0-7][0-9].*|1.8[0-7].*)
+	1.[0-7][0-9].*|1.8[0-8].*)
 		_lock=installer/alpine/requirements-lock-alpine-old-rust.txt
-		printf 'maturin<1.12\n' > "$srcdir"/build-constraints.txt
-		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
-		;;
-	1.88.*)
-		_lock=installer/alpine/requirements-lock-alpine-old-rust.txt
-		printf 'maturin<1.16\n' > "$srcdir"/build-constraints.txt
-		export PIP_CONSTRAINT="$srcdir"/build-constraints.txt
+		_build_lock=installer/alpine/requirements-lock-alpine-build-old-rust.txt
 		;;
 	esac
 	# Offline from the checked folder, except where pydantic-core is built
-	# from its (hash-checked) source: its build tool, maturin, comes from the
-	# index (build-isolation dependencies are not hash-pinned).
+	# from its (hash-checked) source and its build tools come, hash-checked,
+	# from the index.
 	_no_index="--no-index"
 	case "$CARCH" in
 		ppc64le|s390x|riscv64) _no_index="" ;;
 	esac
-	rm -rf "$srcdir"/pinned
-	pip3 download --quiet --require-hashes -d "$srcdir"/pinned -r "$_lock"
+	# pip itself from requirements-lock-pip.txt, run from its wheel
+	# (--build-constraint needs pip 25.3; Alpine 3.22 has 25.1).
+	rm -rf "$srcdir"/pinned "$srcdir"/pip-tool
+	pip3 download --quiet --require-hashes --no-deps -d "$srcdir"/pip-tool \
+		-r requirements-lock-pip.txt
+	python3 -I scripts/requirements_lock.py verify "$srcdir"/pip-tool requirements-lock-pip.txt
+	_pip_whl=$(ls "$srcdir"/pip-tool/pip-*.whl)
+	python3 "$_pip_whl"/pip download --quiet --disable-pip-version-check --require-hashes \
+		--build-constraint "$_build_lock" -d "$srcdir"/pinned -r "$_lock"
 	python3 -I scripts/requirements_lock.py verify "$srcdir"/pinned "$_lock"
-	pip3 install --target="$pkgdir"/usr/libexec/sysmanage/pip-packages \
-		--no-compile --require-hashes $_no_index --find-links "$srcdir"/pinned \
-		-r "$_lock"
-	unset PIP_CONSTRAINT
+	python3 "$_pip_whl"/pip install --disable-pip-version-check \
+		--target="$pkgdir"/usr/libexec/sysmanage/pip-packages \
+		--no-compile --require-hashes $_no_index --build-constraint "$_build_lock" \
+		--find-links "$srcdir"/pinned -r "$_lock"
 
 	# Remove bundled .libs directories from pip packages
 	# These contain bundled copies of libgcc_s, etc. that confuse abuild's

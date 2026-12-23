@@ -41,7 +41,7 @@ def clone_message(
     return subject, body
 
 
-def _recipients(db: Session, user) -> List[tuple]:
+def recipients(db: Session, user) -> List[tuple]:
     """(address, language) for the owner and every active administrator."""
     seen = set()
     out = []
@@ -79,7 +79,7 @@ def notify_clone(db: Session, user, passkey, email_send_fn=None) -> int:
 
             email_send_fn = EmailService().send_email
         sent = 0
-        for address, language in _recipients(db, user):
+        for address, language in recipients(db, user):
             subject, body = clone_message(user.userid, passkey.name, language)
             if email_send_fn(to_addresses=[address], subject=subject, body=body):
                 sent += 1

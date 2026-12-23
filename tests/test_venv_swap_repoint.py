@@ -72,6 +72,8 @@ def test_moved_venv_scripts_name_the_new_path(rel, tmp_path):
 
 def test_airgap_media_carry_the_locked_wheels():
     builder = (REPO / "scripts" / "buildAirGapBundle.sh").read_text(encoding="utf-8")
-    locked = builder.count('-m pip download --require-hashes -d wheels -r "$LOCK"')
-    # Debian/Ubuntu (2 builders) and the three RPM builders.
+    # Debian/Ubuntu (2 builders) and the three RPM builders, through the
+    # hash-pinned helper (scripts/airgap_pinned_wheels.sh, 2026-12-22).
+    locked = builder.count("sh /hashpin/airgap_pinned_wheels.sh ")
     assert locked == 5
+    assert builder.count('"$LOCK" wheels "$PIPLOCK"') == 5

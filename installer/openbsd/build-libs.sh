@@ -131,9 +131,10 @@ python3 -m venv --system-site-packages "${OUT}/bldvenv"
 # which stay as before -- unless pip has to replace one (py3-idna 3.19 is
 # older than requirements-prod.txt's idna floor): a dry run against the
 # plain pins finds those, and they keep their pin.  pip honors hashes in
-# constraints from 26 on, hence the pinned pip first.  (No download-then-
-# verify step: pip download ignores what is installed, so it would fetch
-# the ports' packages too.)
+# constraints from 26 on, hence the pinned pip first.  pip accepts a file
+# matching either digest, so what it will install is downloaded first (a dry
+# run's report names exactly those, not the ports' packages), held to BOTH
+# digests by requirements_lock.py verify, and installed from that folder.
 BPY="${OUT}/bldvenv/bin/python"
 PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir \
 	--require-hashes -r "$SRC/requirements-lock-pip.txt"
@@ -144,7 +145,23 @@ PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir --dry-run --quiet \
 	-r "${OUT}/pip-bundle.txt"
 PYTHONNOUSERSITE=1 "$BPY" -I "$SRC/scripts/requirements_lock.py" not-installed \
 	--report "${OUT}/pip-report.json" "${OUT}/pip-constraints.txt" "$SRC/requirements-lock.txt"
-PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir \
+PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir --dry-run --quiet \
+	--report "${OUT}/pip-install.json" \
+	--require-hashes -c "${OUT}/pip-constraints.txt" -r "${OUT}/pip-bundle.txt"
+PYTHONNOUSERSITE=1 "$BPY" -I -c '
+import json, sys
+for item in json.load(open(sys.argv[1]))["install"]:
+    meta = item["metadata"]
+    print(meta["name"] + "==" + meta["version"])
+' "${OUT}/pip-install.json" > "${OUT}/pip-install.txt"
+rm -rf "${OUT}/pip-pinned"
+PYTHONNOUSERSITE=1 "$BPY" -m pip download --no-cache-dir --no-deps \
+	--require-hashes -c "${OUT}/pip-constraints.txt" \
+	-d "${OUT}/pip-pinned" -r "${OUT}/pip-install.txt"
+PYTHONNOUSERSITE=1 "$BPY" -I "$SRC/scripts/requirements_lock.py" verify \
+	"${OUT}/pip-pinned" "$SRC/requirements-lock.txt"
+PYTHONNOUSERSITE=1 "$BPY" -m pip install --no-cache-dir --no-index \
+	--find-links "${OUT}/pip-pinned" \
 	--require-hashes -c "${OUT}/pip-constraints.txt" -r "${OUT}/pip-bundle.txt"
 cp -R "${OUT}/bldvenv/lib/python"*/site-packages/* "$STAGE/pip-packages/"
 ( cd "$STAGE/pip-packages" && rm -rf pip pip-*.dist-info wheel wheel-*.dist-info \
@@ -169,29 +186,22 @@ fi
 PSYV=$("${OUT}/bldvenv/bin/python" -c 'import importlib.metadata as m; print(m.version("psycopg"))')
 echo "=== Bundling psycopg-c ${PSYV} source ==="
 rm -rf "${OUT}/psycopg-c-src"
-# Fetched straight from PyPI (sha256-checked), NOT `pip download`: pip
-# prepares the sdist's metadata, which for psycopg-c runs pg_config -- absent
-# on the CI VM, so the v3.10.0.0 release build failed here.  Only the port's
-# compile step (do-build) needs pg_config.
-"${OUT}/bldvenv/bin/python" - "$PSYV" "${OUT}/psycopg-c-src" <<'PY'
-import hashlib, json, sys, urllib.request
-from pathlib import Path
-
-version, dest = sys.argv[1], Path(sys.argv[2])
-dest.mkdir(parents=True, exist_ok=True)
-with urllib.request.urlopen(f"https://pypi.org/pypi/psycopg-c/{version}/json", timeout=60) as r:
-    release = json.load(r)
-sdists = [u for u in release["urls"] if u["packagetype"] == "sdist"]
-if not sdists:
-    sys.exit(f"no source distribution of psycopg-c {version} on PyPI")
-sdist = sdists[0]
-with urllib.request.urlopen(sdist["url"], timeout=120) as r:
-    data = r.read()
-if hashlib.sha256(data).hexdigest() != sdist["digests"]["sha256"]:
-    sys.exit(f"sha256 mismatch for {sdist['filename']}")
-(dest / sdist["filename"]).write_bytes(data)
-print("downloaded", sdist["filename"])
-PY
+# Hash-pinned (ROADMAP 28.28): installer/bsd-python/runtime-extras.txt pins
+# it for the BSD runtimes, to PyPI's SHA-256 and our SHA-512, at psycopg's
+# version (tests/test_bsd_python_runtime.py), and requirements_lock.py
+# sources fetches it and checks both.  Not `pip download`: pip prepares the
+# sdist's metadata, which for psycopg-c runs pg_config -- absent on the CI VM,
+# so the v3.10.0.0 release build failed there.  Only the port's compile step
+# (do-build) needs pg_config.
+EXTRAS="$SRC/installer/bsd-python/runtime-extras.txt"
+PSYC=$(sed -n 's/^psycopg-c==\([^ ]*\) .*/\1/p' "$EXTRAS")
+if [ "$PSYC" != "$PSYV" ]; then
+	echo "ERROR: installer/bsd-python/runtime-extras.txt pins psycopg-c ${PSYC}, psycopg is ${PSYV}." >&2
+	echo "1. Move the psycopg-c pin to ${PSYV} (the file's header says how)." >&2
+	exit 1
+fi
+PYTHONNOUSERSITE=1 "$BPY" -I "$SRC/scripts/requirements_lock.py" sources \
+	"${OUT}/psycopg-c-src" "${OUT}/psycopg-c-plain.txt" "$EXTRAS"
 mkdir -p "$STAGE/psycopg-c"
 # (OpenBSD tar has no --strip-components: extract, then copy the top dir.)
 ( cd "${OUT}/psycopg-c-src" && tar xzf psycopg_c-*.tar.gz )

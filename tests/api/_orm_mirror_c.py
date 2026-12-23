@@ -377,4 +377,5 @@ class UserPasskeyPreference(TestBase):
     user_id = Column(GUID(), primary_key=True)
     passwordless_enabled = Column(Boolean, nullable=False, default=False)
     grace_from = Column(DateTime, nullable=True)
+    backup_codes_hashed = Column(JSON, nullable=True)
     updated_at = Column(DateTime, nullable=False)

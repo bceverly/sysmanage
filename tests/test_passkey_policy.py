@@ -216,7 +216,7 @@ def test_gate_offers_passkey_first_then_the_codes(db):
 def test_gate_with_only_a_disabled_passkey_still_needs_a_second_step(db):
     user = _user(db)
     _passkey(db, user, disabled=True)
-    assert pp.login_gate(db, user).methods == ["email_otp"]
+    assert pp.login_gate(db, user).methods == ["backup_code", "email_otp"]
     assert pp.has_second_factor(db, user.id) is True
 
 
@@ -224,8 +224,8 @@ def test_gate_under_the_requirement(db):
     user = _user(db)
     _enroll(db, user)
     _require(db, since=datetime.utcnow())
-    # In grace: still the authenticator app.
-    assert pp.login_gate(db, user).methods == ["totp", "backup_code", "email_otp"]
+    # In grace: still the authenticator app, but never an emailed code.
+    assert pp.login_gate(db, user).methods == ["totp", "backup_code"]
     _require(db, since=datetime.utcnow() - timedelta(days=30))
     assert pp.login_gate(db, user).refuse == pp.REFUSE_PASSKEY_REQUIRED
     _passkey(db, user)

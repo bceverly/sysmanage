@@ -75,3 +75,31 @@ describe('RefusedCommandsBanner', () => {
         expect(commandClassLabel(t, 'brand_new')).toBe('brand_new');
     });
 });
+
+// Same moment, same zone as the capabilities card: naive UTC from the server
+// is shown in the reader's local time (US Eastern here), never as local.
+describe('RefusedCommandsBanner time', () => {
+    afterEach(() => {
+        vi.unstubAllEnvs();
+        refusedCommands.mockReset();
+    });
+
+    it('shows a naive UTC refusal time in the reader\'s local zone', async () => {
+        vi.stubEnv('TZ', 'America/New_York');
+        refusedCommands.mockResolvedValue({
+            window_days: 7,
+            refusals: [
+                {
+                    timestamp: '2026-12-23T09:27:12',
+                    command_type: 'install_packages',
+                    command_class: 'updates',
+                    allowed_classes: ['inventory'],
+                },
+            ],
+        });
+        render(<RefusedCommandsBanner hostId="h-1" />);
+        const item = await screen.findByText(/install_packages \(Software updates/);
+        expect(item.textContent).toContain('4:27:12');
+        expect(item.textContent).not.toContain('9:27:12');
+    });
+});

@@ -47,8 +47,45 @@ load_rc_config $name
 pidfile="/var/run/${name}/${name}.pid"
 start_precmd="sysmanage_precmd"
 
+# nginx's proxy secret (2026-12-22): the server believes nginx's
+# X-SSL-Client-Cert and X-Forwarded-For only from requests carrying it.
+# start_precmd runs as root before the server starts; made once, then kept.
+# The sample nginx site sends it.
+# BEGIN GENERATED PROXY SECRET - edit scripts/nginx_proxy_auth.py
+sysmanage_proxy_secret() {
+    # nginx's proxy secret (2026-12-22): nginx sends it on every request it
+    # proxies, and the server believes X-SSL-Client-Cert (agent certificates)
+    # and X-Forwarded-For only from a request carrying it -- any local process
+    # can reach the server's loopback port, only root and the service can read
+    # this file.  Made once, then kept.
+    sm_pa='%%PREFIX%%/etc/sysmanage/nginx/agent-mtls-proxy-auth.conf'
+    if ! grep -Eq '^set [$]sysmanage_proxy_auth "[0-9a-f]{64}";$' "$sm_pa" 2>/dev/null; then
+        mkdir -p "$(dirname "$sm_pa")" || true
+        sm_pa_hex=$(od -An -N32 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n')
+        if [ "${#sm_pa_hex}" -eq 64 ] && (umask 077 && printf '%s\n' \
+            '# Written by the SysManage package: the nginx proxy secret.  Keep it private.' \
+            "set \$sysmanage_proxy_auth \"$sm_pa_hex\";" > "$sm_pa.new") && mv -f "$sm_pa.new" "$sm_pa"; then
+            echo '[OK] nginx proxy secret created.'
+        else
+            rm -f "$sm_pa.new" || true
+            echo '[!] Could not create the nginx proxy secret: agent certificates are ignored until it exists.'
+        fi
+    fi
+    if [ -f "$sm_pa" ]; then
+        # /etc/group first: a lookup of a group that does not exist can wait on a
+        # network directory (seen on a workstation: getent hung on systemd-userdbd).
+        if grep -q '^sysmanage:' /etc/group 2>/dev/null && chgrp sysmanage "$sm_pa" 2>/dev/null; then
+            chmod 0640 "$sm_pa" || true
+        else
+            chmod 0600 "$sm_pa" || true
+        fi
+    fi
+}
+# END GENERATED PROXY SECRET
+
 sysmanage_precmd()
 {
+	sysmanage_proxy_secret
 	/usr/bin/install -d -o "${sysmanage_user}" -g "${sysmanage_user}" \
 	    -m 0755 "/var/run/${name}"
 	if [ -n "${sysmanage_listen}${sysmanage_port}" ]; then

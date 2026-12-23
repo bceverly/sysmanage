@@ -47,7 +47,9 @@
     "requested_other": "已让 {{count}} 台主机申请证书。",
     "saveError": "无法保存代理证书设置。",
     "title": "代理证书（双向 TLS）",
-    "tooOld": "这些代理版本过旧，无法申请证书；请先更新它们："
+    "tooOld": "这些代理版本过旧，无法申请证书；请先更新它们：",
+    "proxySecretNotSent": "nginx 未发送此服务器的反向代理密钥，因此代理证书会被忽略。在“可选”模式下，主机凭其主机令牌被接受；在“强制”模式下，持有证书的主机会被拒绝。请安装服务器软件包中的 nginx 站点文件，然后重新加载 nginx。",
+    "proxySecretMissing": "此服务器没有 nginx 反向代理密钥，因此代理证书会被忽略。请重新安装或升级服务器软件包以创建该密钥。"
   },
   "agentMirrors": {
     "add": "添加",
@@ -4208,11 +4210,11 @@
     "firstName": "名字",
     "firstNamePlaceholder": "请输入您的名字",
     "imageDeleteError": "删除图像失败。请重试。",
-    "imageDeleteSuccess": "配置文件已成功删除",
+    "imageDeleteSuccess": "个人档案图片已成功删除",
     "imageHelp": "上传配置文件图像（PNG、JPEG、JPG、GIF、WEBP）。最大大小：5MB。图像将自动调整为512x512像素。",
     "imageTooLarge": "图像文件过大。最大大小为 5MB。",
     "imageUploadError": "上传图像失败。请重试。",
-    "imageUploadSuccess": "配置文件上传成功",
+    "imageUploadSuccess": "个人档案图片上传成功",
     "inactive": "非活跃",
     "invalidEmailFormat": "请输入有效的电子邮件地址",
     "invalidImageType": "无效的图像格式。允许的格式:PNG、JPEG、JPG、GIF、WEBP",
@@ -4241,12 +4243,12 @@
     "passwordTooLong": "密码不得超过 {{count}} 个字符",
     "passwordTooShort": "密码必须至少包含 {{count}} 个字符",
     "personalInfo": "个人信息",
-    "profile": "个人资料",
-    "profileImage": "个人资料图片",
+    "profile": "个人档案",
+    "profileImage": "个人档案图片",
     "profileTabs": "配置文件选项卡",
     "save": "保存更改",
     "saveError": "配置文件更改保存失败",
-    "saveSuccess": "配置文件更新成功",
+    "saveSuccess": "个人档案更新成功",
     "saving": "保存中...",
     "securityInfo": "安全信息",
     "unknownUser": "未知用户",
@@ -4503,7 +4505,8 @@
       "pmBackupHealthy": "没有主机的备份失败或逾期",
       "pmBackupKeyEscrow": "每台加密主机的备份密钥都已导出以备紧急使用",
       "pmOpenbaoUnsealEscrow": "OpenBAO 的解封材料已保存，且保存的副本是最新的",
-      "pmBackupVerified": "每台主机的备份在过去 30 天内都通过了完整读取验证"
+      "pmBackupVerified": "每台主机的备份在过去 30 天内都通过了完整读取验证",
+      "pmMfaPhishingResistant": "每位管理员都使用通行密钥登录（抗网络钓鱼的 MFA）"
     },
     "curatedPack": {
       "baseline": {
@@ -4605,7 +4608,7 @@
       "enable_firewall": "在防火墙关闭的主机上，于其维护窗口内开启防火墙。",
       "enable_openbao": "将机密信息存储在 OpenBAO 中。",
       "enforce_lockout": "登录失败 5 次后锁定账户。",
-      "enroll_admin_mfa": "每位管理员在自己的账户中注册 MFA。",
+      "enroll_admin_mfa": "每位管理员在自己的个人档案中注册 MFA。",
       "expire_api_keys": "将永不过期的 API 密钥替换为会过期的密钥。",
       "goThere": "前往",
       "hostFailed": "{{host}}：{{reason}}",
@@ -4631,7 +4634,8 @@
       "export_backup_keys": "在备份页面上重新导出备份密钥，用您的托管密钥封存，并替换旧的导出。",
       "save_openbao_unseal_material": "将 OpenBAO 当前解封材料（init.json）的副本保存在远离此服务器的安全位置，然后在设置中的 OpenBAO 卡片上确认。",
       "review_backups": "在备份页面上，为每台没有备份策略的主机配置备份策略，并修复失败或逾期的备份。",
-      "verify_backups": "在每台主机的备份策略中设置完整读取验证的周期，并修复任何失败的验证。"
+      "verify_backups": "在每台主机的备份策略中设置完整读取验证的周期，并修复任何失败的验证。",
+      "require_phishing_resistant_mfa": "每位管理员在自己的个人档案中注册通行密钥；然后在 设置 > 身份验证 中要求管理员使用抗网络钓鱼的 MFA。"
     },
     "saved": "威胁模型已保存。整改清单将在下一次顾问评估时重新评估。",
     "stale": {
@@ -5325,7 +5329,11 @@
       "weekly": "每周",
       "what": "什么",
       "windowsNote": "扫描等待每个主机的维护窗口，与任何其他命令一样。",
-      "withTag": "标签: {{name}}"
+      "withTag": "标签: {{name}}",
+      "timeBudget": "每次扫描的时间上限（小时）",
+      "recheckDays": "重新检查周期（天）",
+      "hostDefault": "主机自身的设置",
+      "limitsHelp": "达到时间上限的扫描会停止，并在下次运行时从停止处继续。未更改的文件会在重新检查周期内全部重新读取一遍。任一项留空即保留主机自身的设置：除非其代理配置另有规定，否则为 6 小时和 30 天。"
     },
     "sigdb": {
       "dated": "{{date}} 的特征码数据库",
@@ -7490,7 +7498,8 @@
       "manage_dynamic_secrets": "管理动态密钥",
       "manage_alerting": "管理告警",
       "manage_provisioning": "管理置备",
-      "manage_volume_owner_passwords": "管理宗卷所有者密码"
+      "manage_volume_owner_passwords": "管理宗卷所有者密码",
+      "view_queue_message_bodies": "查看队列消息内容"
     }
   },
   "autoUpdates": {
@@ -8158,7 +8167,8 @@
       "or": "或",
       "passkeyOnlyPrompt": "请使用您的通行密钥登录。您的管理员要求这样做。",
       "signInButton": "使用通行密钥登录",
-      "useForSecondFactor": "使用您的通行密钥"
+      "useForSecondFactor": "使用您的通行密钥",
+      "noAppPrompt": "如果您无法使用通行密钥，请输入您的一个备份码，或通过电子邮件接收验证码。"
     },
     "passwordless": {
       "forbidden": "您的管理员不允许无密码登录。",
@@ -8199,7 +8209,9 @@
       "codeLabel": "来自身份验证器应用的验证码或备份码",
       "passwordLabel": "您当前的密码",
       "useCode": "改用身份验证器应用中的验证码",
-      "usePassword": "改用您的密码"
+      "usePassword": "改用您的密码",
+      "backupCodeLabel": "您的一个备份码",
+      "useBackupCode": "改用备份码"
     },
     "remove": {
       "body": "要删除“{{name}}”吗？它将无法再用于登录此账户，并且您的其他会话将被退出登录。请先确认是您本人。",
@@ -8217,6 +8229,15 @@
       "due": "您的管理员要求使用通行密钥登录。请在 {{date}} 之前注册一个，否则您将无法登录。",
       "met": "您的管理员要求使用通行密钥登录。您已拥有通行密钥，无需进行其他操作。"
     },
-    "title": "通行密钥和安全密钥"
+    "title": "通行密钥和安全密钥",
+    "backupCodes": {
+      "left": "剩余备份码：{{left}}",
+      "newButton": "新的备份码",
+      "newTitle": "新的备份码",
+      "newBody": "您将获得一组新的备份码，现有的备份码将失效。请先确认您的身份。",
+      "newConfirm": "获取新备份码",
+      "renewed": "已发放新的备份码。旧备份码已失效。",
+      "warning": "这些一次性备份码不会再次显示。请将它们保存在密码管理器中或打印出来。如果您无法使用通行密钥，每个备份码可使用一次。"
+    }
   }
 }

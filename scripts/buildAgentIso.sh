@@ -7,7 +7,7 @@
 # containing:
 #   * the latest sysmanage-agent .deb from the Launchpad PPA
 #   * every apt dependency the .deb declares (recursive closure)
-#   * every Python wheel the postinst's venv needs (from requirements-prod.txt)
+#   * every Python file the postinst's venv needs (requirements-lock.txt, hash-pinned)
 # so the whole install can run on an air-gapped Ubuntu host.
 #
 # Output (both in /tmp by default):
@@ -119,19 +119,24 @@ log "Downloading ${DEB_NAME}"
 curl -fsSL --progress-bar -o "$DEB_PATH" "$DEB_URL"
 
 # ---------------------------------------------------------------------------
-# 3. Stage + extract requirements-prod.txt
+# 3. Stage + extract requirements-lock.txt
 # ---------------------------------------------------------------------------
 
 STAGE="$(mktemp -d -t sysmanage-agent-iso-XXXXXX)"
 trap 'rm -rf "$STAGE"' EXIT
 cp "$DEB_PATH" "$STAGE/"
 
-REQ_FILE="$STAGE/requirements-prod.txt"
-log "Extracting $REQ_PATH_IN_DEB from the .deb"
-dpkg-deb --fsys-tarfile "$DEB_PATH" | tar -xO "$REQ_PATH_IN_DEB" > "$REQ_FILE" 2>/dev/null \
-  || die "couldn't extract $REQ_PATH_IN_DEB from $DEB_NAME"
-[[ -s "$REQ_FILE" ]] || die "extracted requirements-prod.txt is empty"
-log "requirements-prod.txt: $(grep -cE '^[a-zA-Z0-9]' "$REQ_FILE") top-level packages"
+# The package's hash-pinned lock (ROADMAP 28.28) and its pip pin: what its
+# postinst installs, so what the media must carry.
+LOCK_FILE="$STAGE/requirements-lock.txt"
+PIP_LOCK_FILE="$STAGE/requirements-lock-pip.txt"
+LOCK_DIR_IN_DEB="$(dirname "$REQ_PATH_IN_DEB")"
+log "Extracting $LOCK_DIR_IN_DEB/requirements-lock.txt from the .deb"
+dpkg-deb --fsys-tarfile "$DEB_PATH" | tar -xO "$LOCK_DIR_IN_DEB/requirements-lock.txt" > "$LOCK_FILE" 2>/dev/null \
+  || die "couldn't extract $LOCK_DIR_IN_DEB/requirements-lock.txt from $DEB_NAME (a package built before the lock cannot be bundled hash-pinned)"
+[[ -s "$LOCK_FILE" ]] || die "extracted requirements-lock.txt is empty"
+dpkg-deb --fsys-tarfile "$DEB_PATH" | tar -xO "$LOCK_DIR_IN_DEB/requirements-lock-pip.txt" > "$PIP_LOCK_FILE" 2>/dev/null || true
+log "requirements-lock.txt: $(grep -cE '^[a-zA-Z0-9]' "$LOCK_FILE") pinned projects"
 
 # ---------------------------------------------------------------------------
 # 4. apt-get download -- recursive deps of the .deb's Depends: line
@@ -189,30 +194,26 @@ APT_DEB_COUNT="$(find "$APT_DEPS_DIR" -maxdepth 1 -name '*.deb' | wc -l)"
 log "Final apt .deb count: $APT_DEB_COUNT"
 
 # ---------------------------------------------------------------------------
-# 5. pip download -- wheels for requirements-prod.txt + pip bootstrap deps
+# 5. pip download -- the lock's files + pip, hash-pinned
 # ---------------------------------------------------------------------------
 
 WHEELS_DIR="$STAGE/wheels"
 mkdir -p "$WHEELS_DIR"
 
-log "Running $PYTHON_BIN -m pip wheel into $WHEELS_DIR (this can take a few minutes)"
-# Use ``pip wheel`` (not ``pip download``) so that any package without a
-# pre-built wheel on PyPI gets COMPILED into a wheel here on the build
-# host.  Transitive build dependencies (e.g., Cython for PyYAML on
-# Python 3.14, where PyPI has no cp314 wheel) are fetched from PyPI as
-# part of the build and burned into the resulting wheel -- the air-gap
-# target then installs the wheel directly, no build step, no Cython.
-# Result: ``wheels/`` contains ONLY .whl files; the target's pip never
-# has to compile anything.
-"$PYTHON_BIN" -m pip wheel \
-  --wheel-dir "$WHEELS_DIR" \
-  --requirement "$REQ_FILE" \
-  pip setuptools wheel \
-  >/tmp/pip-wheel.log 2>&1 \
-  || { tail -30 /tmp/pip-wheel.log; die "pip wheel failed (see /tmp/pip-wheel.log)"; }
+log "Fetching the lock's files into $WHEELS_DIR with $PYTHON_BIN (hash-pinned)"
+# Exactly the files requirements-lock.txt pins for this Python and platform,
+# each held to both its digests (scripts/airgap_pinned_wheels.sh, also used
+# by buildAirGapBundle.sh), plus pip's pinned wheel.  The target's postinst
+# installs them with --require-hashes, so a wheel compiled here would be
+# refused there; a project with no wheel comes as its pinned sdist, with the
+# hash-pinned build tools beside it.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+sh "$SCRIPT_DIR/airgap_pinned_wheels.sh" "$PYTHON_BIN" "$LOCK_FILE" "$WHEELS_DIR" "$PIP_LOCK_FILE" \
+  >"$STAGE/pip-download.log" 2>&1 \
+  || { tail -30 "$STAGE/pip-download.log"; die "the hash-pinned download failed (see the lines above)"; }
 
-WHEEL_COUNT="$(find "$WHEELS_DIR" -maxdepth 1 -name '*.whl' | wc -l)"
-log "Built $WHEEL_COUNT wheels (sdists compiled on the build host)"
+WHEEL_COUNT="$(find "$WHEELS_DIR" -maxdepth 1 -type f | wc -l)"
+log "Fetched $WHEEL_COUNT files, each checked against requirements-lock.txt"
 
 # ---------------------------------------------------------------------------
 # 6. README -- explains the offline install path
@@ -227,7 +228,7 @@ Built-on    : Ubuntu ${HOST_RELEASE} / Python $("$PYTHON_BIN" --version 2>&1 | a
 Target      : Ubuntu ${UBUNTU_RELEASE} / ${ARCH}
 Main pkg    : ${DEB_NAME}
 apt-deps/   : ${APT_DEB_COUNT} recursive apt dependencies
-wheels/     : ${WHEEL_COUNT} Python packages (requirements-prod.txt closure + pip/setuptools/wheel)
+wheels/     : ${WHEEL_COUNT} Python files (requirements-lock.txt, each hash-checked, + pip)
 
 Install on the air-gapped host
 ------------------------------

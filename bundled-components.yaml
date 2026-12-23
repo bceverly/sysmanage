@@ -925,8 +925,12 @@ airgap:
     - {id: cross-built-dependency, base: true, what: "Cross-built stand-ins for what the operating system's repository cannot supply there (cross/): the PostgreSQL server (sysmanage-postgresqlNN-server) for the server on FreeBSD riscv64 / powerpc64le and NetBSD 11 riscv64, and sudo (sysmanage-sudo) for the agent on NetBSD 11 riscv64; each checked against the release's .sha256."}
     - {id: freebsd-pkg-tool, what: "Our pkg(8) builds for FreeBSD riscv64 / powerpc64le (agent and server)."}
     - {id: agent-python-deb, what: "sysmanage-agent-python for Debian / Ubuntu releases whose OpenSSL is older than 3.5."}
-    - {id: agent-windows-bundle, what: "The agent's Windows .exe bundle (carries the VC++ runtime)."}
+    - {id: agent-windows-bundle, base: true, what: "The agent's Windows .exe bundle (carries the VC++ runtime)."}
     - {id: agent-macos-python, what: "The agent's pinned Python archives for macOS (both processors)."}
+    - {id: server-macos-python, what: "The server's pinned Python archives for macOS (both processors), copied by macos/install.sh to /usr/local/lib/sysmanage/installer/python, where install-python-macos.sh looks before it would download."}
+    - {id: windows-wheels, what: "The agent's Windows wheel set for each processor (windows/wheels-x64, wheels-arm64): exactly the files of the release's requirements-lock.txt the MSI's Python picks, each held to both digests (scripts/airgap_wheels.py); windows/install-windows.ps1 copies them to the install folder's wheels folder, which install.ps1 installs from with --no-index."}
+    - {id: macos-wheels, what: "The server's or agent's macOS wheel set for each processor (macos/wheels-arm64, wheels-x86_64), from the release's lock (scripts/airgap_wheels.py); macos/install.sh puts it beside the pinned Python, where the .pkg's postinstall installs from it with --no-index.  Intel Macs: projects with no x86_64 macOS wheel at the locked version (bcrypt, cryptography; for the server also argon2-cffi-bindings and cbor2) are named in wheels-x86_64/MISSING.txt and need a build toolchain and the index."}
+    - {id: vcredist-windows, what: "The Visual C++ runtime (vc_redist.x64.exe / vc_redist.arm64.exe); install-windows.ps1 runs it when the runtime is missing, after checking its Authenticode signature is valid and by Microsoft Corporation."}
     - {id: restate, what: "restate and restate-proxy for air-gapped backups (agent)."}
   install_downloads:
     - id: server-python-linux
@@ -938,7 +942,7 @@ airgap:
       product: server
       what: Pinned Python when the Mac's own does not qualify
       fetched_by: [installer/python/install-python-macos.sh, installer/macos/postinstall.sh]
-      gap: The ISO carries no macOS Python archive for the server.
+      iso: server-macos-python
     - id: server-pip-linux
       product: server
       what: The server's Python dependencies (pip, from PyPI unless offline variables are set)
@@ -973,7 +977,11 @@ airgap:
       product: server
       what: The server's Python dependencies on macOS (pip from PyPI)
       fetched_by: [installer/macos/postinstall.sh]
-      gap: The ISO carries no macOS wheel set; the macOS server needs PyPI (or a wheel folder brought by hand) at install time.
+      iso: macos-wheels
+      note: >-
+        The postinstall installs from /usr/local/lib/sysmanage/installer/wheels
+        when it is there (releases after 3.16.1.22).  Intel Macs still need the
+        index for the four projects in wheels-x86_64/MISSING.txt.
     - id: server-pip-windows
       product: server
       what: The server's Python dependencies on Windows
@@ -992,7 +1000,7 @@ airgap:
       product: server
       what: Visual C++ Redistributable, when not installed
       fetched_by: [installer/windows/check-python.ps1]
-      gap: The ISO carries no VC++ Redistributable for the server; a Windows host without it needs it brought by hand.
+      iso: vcredist-windows
     - id: server-python-windows-fallback
       product: server
       what: python.org installer, when no Python 3.9+ is found
@@ -1031,17 +1039,25 @@ airgap:
       product: agent
       what: The agent's Python dependencies on macOS (pip from PyPI, in the postinstall the Makefile writes)
       fetched_by: []
-      gap: The ISO carries no macOS wheel set for the agent.
+      iso: macos-wheels
+      note: >-
+        The postinstall the Makefile writes installs from
+        /opt/sysmanage-agent/installer/wheels when it is there (releases after
+        3.16.1.24).  Intel Macs still need the index for bcrypt and
+        cryptography (wheels-x86_64/MISSING.txt).
     - id: agent-pip-windows
       product: agent
       what: The agent's Python dependencies on Windows (PyPI unless a wheels folder or PIP_FIND_LINKS is there)
       fetched_by: [installer/windows/install.ps1]
-      gap: The agent MSI carries no wheels and the ISO no Windows wheel set; set PIP_NO_INDEX / PIP_FIND_LINKS to a wheel folder brought by hand.
+      iso: windows-wheels
     - id: agent-vcredist-windows
       product: agent
       what: Visual C++ Redistributable, when not installed
       fetched_by: [installer/windows/check-python.ps1]
-      iso: agent-windows-bundle
+      iso: vcredist-windows
+      note: >-
+        Also carried by the agent's .exe bundle (agent-windows-bundle);
+        install-windows.ps1 installs it before the MSI.
     - id: agent-python-windows-fallback
       product: agent
       what: python.org installer, when no Python is found

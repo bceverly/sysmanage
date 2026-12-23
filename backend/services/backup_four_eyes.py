@@ -30,7 +30,7 @@ from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.persistence.tenant_context import get_active_tenant
 from backend.services import backup_jobs as jobs
-from backend.services.audit_service import EntityType
+from backend.services.audit_service import ActionType, AuditService, EntityType
 
 ENGINE = "backup_ops_engine"
 SETTING = "backup_four_eyes"
@@ -50,9 +50,10 @@ class Kind:
     role: Optional[str]
     perform: Callable[..., Dict[str, Any]]
     refusals: Dict[str, Callable[[], str]]
-    # The audit entries when it is rejected or withdrawn.
+    # The audit entries when it is rejected, withdrawn or expires.
     rejected: str = "Restore request rejected"
     withdrawn: str = "Restore request withdrawn"
+    expired: str = "Restore request expired; no one decided it in time"
     # Called once the request is closed -- carried out, rejected, withdrawn
     # or expired -- to remove what it kept outside the database (an Ubuntu
     # Pro key in OpenBAO, 28.5).  Must never raise.
@@ -242,8 +243,7 @@ def recent(db: Session, eng, now, limit: int = 50) -> List[Dict[str, Any]]:
     for request, host in rows:
         view = _as_dict(eng, request, host, now)
         if view["status"] == "expired" and request.status == "pending":
-            request.status, request.decided_at = "expired", now
-            close(request)
+            _expire(db, request, now)
         out.append(view)
     db.commit()
     out.sort(key=lambda r: (r["status"] != "pending", r["requested_at"] or ""))
@@ -292,6 +292,33 @@ def withdraw_refusal(eng, request, user, now) -> Optional[str]:
     return eng.withdraw_refusal(_facts(request), user.userid, now)
 
 
+def _expire(db: Session, request, now) -> None:
+    """A pending request no one decided in time: expired, closed, and
+    audited (by the system: no person decided it), whether the approvals
+    card or the backup tick noticed first."""
+    request.status, request.decided_at = "expired", now
+    close(request)
+    kind = KINDS.get(kind_of(request))
+    AuditService.log(
+        db=db,
+        user_id=None,
+        username="system",
+        action_type=ActionType.UPDATE,
+        entity_type=EntityType.HOST,
+        entity_id=str(request.host_id) if request.host_id else None,
+        description=(
+            kind.expired if kind is not None else "Request expired; no one decided it"
+        ),
+        details={
+            "request_id": str(request.id),
+            "kind": kind_of(request),
+            "requested_by": request.requested_by,
+            "requested_at": _iso(request.requested_at),
+        },
+        commit=False,
+    )
+
+
 def expire_due(db: Session, now) -> int:
     """Mark every pending request past its time expired and close it, so
     what it kept elsewhere goes even when no one opens the approvals card
@@ -308,8 +335,7 @@ def expire_due(db: Session, now) -> int:
             {"status": request.status, "requested_at": request.requested_at}, now
         )
         if state == "expired":
-            request.status, request.decided_at = "expired", now
-            close(request)
+            _expire(db, request, now)
             expired += 1
     if expired:
         db.commit()

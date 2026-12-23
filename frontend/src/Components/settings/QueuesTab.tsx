@@ -49,6 +49,7 @@ const QueuesTab: React.FC = () => {
   const [messageDetailOpen, setMessageDetailOpen] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<QueueMessage | null>(null);
   const [canDeleteQueueMessage, setCanDeleteQueueMessage] = useState<boolean>(false);
+  const [canViewQueueBodies, setCanViewQueueBodies] = useState<boolean>(false);
 
   const { pageSize, pageSizeOptions } = useTablePageSize({ reservedHeight: 350 });
   const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
@@ -75,6 +76,7 @@ const QueuesTab: React.FC = () => {
   useEffect(() => {
     const checkPermission = async () => {
       setCanDeleteQueueMessage(await hasPermission(SecurityRoles.DELETE_QUEUE_MESSAGE));
+      setCanViewQueueBodies(await hasPermission(SecurityRoles.VIEW_QUEUE_MESSAGE_BODIES));
     };
     // Fail CLOSED and say so.  Unguarded, an expired session or a network
     // blip rejected here into an UNHANDLED promise: the permission flags
@@ -151,8 +153,8 @@ const QueuesTab: React.FC = () => {
       renderCell: (params) => (
         <IconButton
           size="small"
-          // Bodies are shown only to queue managers (the server answers 403).
-          disabled={!canDeleteQueueMessage}
+          // Bodies need View Queue Message Bodies (the server answers 403).
+          disabled={!canViewQueueBodies}
           onClick={() => handleViewMessage(params.row.id)}
           title={t('queues.viewDetails', 'View Details')}
         >

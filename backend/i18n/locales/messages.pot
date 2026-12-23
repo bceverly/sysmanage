@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SysManage\n"
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-22 15:41-0500\n"
+"POT-Creation-Date: 2026-12-22 19:58-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -219,7 +219,7 @@ msgstr ""
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
 #: backend/api/time_sync.py:66 backend/api/config_mgmt_jobs.py:175
 #: backend/api/config_mgmt_jobs.py:579 backend/api/first_boot_snippets.py:127
-#: backend/api/malware_policies.py:67 backend/api/posture.py:375
+#: backend/api/malware_policies.py:71 backend/api/posture.py:375
 #: backend/api/package_manager_repair.py:79
 #: backend/api/updates/volume_owner_routes.py:50 backend/api/backups.py:146
 #: backend/api/config_mgmt_profiles.py:143 backend/api/backups_gone.py:289
@@ -246,7 +246,7 @@ msgstr ""
 #: backend/api/fleet.py:87 backend/api/config_mgmt_runs.py:368
 #: backend/api/scripts/routes_executions.py:54
 #: backend/services/fleet_schedule_approval.py:366
-#: backend/services/fleet_schedule_approval.py:372
+#: backend/services/fleet_schedule_approval.py:374
 msgid "Permission denied: RUN_SCRIPT role required"
 msgstr ""
 
@@ -294,7 +294,7 @@ msgstr ""
 #: backend/api/upgrade_profiles.py:238 backend/api/upgrade_profiles.py:581
 #: backend/api/content_lifecycle_promotion.py:324
 #: backend/api/content_lifecycle_promotion.py:386
-#: backend/services/fleet_schedule_approval.py:378
+#: backend/services/fleet_schedule_approval.py:382
 msgid "Permission denied: APPLY_SOFTWARE_UPDATE role required"
 msgstr ""
 
@@ -318,17 +318,23 @@ msgstr ""
 msgid "No agents found for platform %s"
 msgstr ""
 
-#: backend/api/fleet.py:682
+#: backend/api/fleet.py:654
+#, python-brace-format
+msgid ""
+"Hosts that get the command once they are approved (not approved yet): {count}"
+msgstr ""
+
+#: backend/api/fleet.py:727
 #, python-brace-format
 msgid "Command {command_type} broadcast to {sent_count} agents"
 msgstr ""
 
-#: backend/api/fleet.py:691
+#: backend/api/fleet.py:739
 #, python-brace-format
 msgid "Command {command_type} sent to {sent_count} {platform} agents"
 msgstr ""
 
-#: backend/api/fleet.py:724
+#: backend/api/fleet.py:778
 #, python-brace-format
 msgid "Shell command broadcast to {sent_count} agents"
 msgstr ""
@@ -373,7 +379,7 @@ msgstr ""
 #: backend/api/host_graylog.py:208 backend/api/hardware_health.py:88
 #: backend/api/hardware_health.py:91 backend/api/tag.py:515
 #: backend/api/tag.py:679 backend/api/airgap_repository_buckets.py:65
-#: backend/api/malware_policies.py:234 backend/api/host_data_updates.py:121
+#: backend/api/malware_policies.py:238 backend/api/host_data_updates.py:121
 #: backend/api/updates/os_upgrade_routes.py:58
 #: backend/api/updates/volume_owner_routes.py:60
 #: backend/api/updates/volume_owner_routes.py:62
@@ -411,7 +417,7 @@ msgstr ""
 #: backend/api/packages_operations.py:256 backend/api/license_management.py:109
 #: backend/api/secrets/permissions.py:39 backend/api/error_constants.py:22
 #: backend/api/child_host_utils.py:33 backend/api/child_host_utils.py:67
-#: backend/api/passkey_admin.py:259 backend/api/passkey_admin.py:262
+#: backend/api/passkey_admin.py:262 backend/api/passkey_admin.py:265
 msgid "User not found"
 msgstr ""
 
@@ -893,11 +899,11 @@ msgstr ""
 
 #: backend/api/auth_mfa.py:281 backend/api/auth_mfa.py:341
 #: backend/api/passkey_login.py:168 backend/api/auth.py:528
-#: backend/api/passkeys.py:146
+#: backend/api/passkeys.py:156
 msgid "Account locked due to too many failed login attempts"
 msgstr ""
 
-#: backend/api/auth_mfa.py:283 backend/api/passkeys.py:148
+#: backend/api/auth_mfa.py:283 backend/api/passkeys.py:158
 msgid "Invalid MFA code."
 msgstr ""
 
@@ -909,47 +915,47 @@ msgstr ""
 msgid "Call enroll/start before enroll/complete."
 msgstr ""
 
-#: backend/api/auth_mfa.py:447 backend/api/auth_mfa.py:866
+#: backend/api/auth_mfa.py:447 backend/api/auth_mfa.py:870
 msgid "Invalid TOTP code."
 msgstr ""
 
-#: backend/api/auth_mfa.py:570 backend/api/passkey_login.py:185
+#: backend/api/auth_mfa.py:572 backend/api/passkey_login.py:185
 msgid "Invalid MFA challenge."
 msgstr ""
 
-#: backend/api/auth_mfa.py:641
+#: backend/api/auth_mfa.py:645
 msgid ""
 "No more codes can be sent for this sign-in. Use the last code you received, "
 "or sign in again."
 msgstr ""
 
-#: backend/api/auth_mfa.py:648
+#: backend/api/auth_mfa.py:652
 msgid ""
 "A code was sent less than a minute ago. Wait a minute before asking for "
 "another."
 msgstr ""
 
-#: backend/api/auth_mfa.py:687
+#: backend/api/auth_mfa.py:691
 msgid ""
 "The code could not be sent by email. Use your authenticator app or a backup "
 "code, or ask an administrator to check the email settings."
 msgstr ""
 
-#: backend/api/auth_mfa.py:759
+#: backend/api/auth_mfa.py:763
 msgid ""
 "If your account has MFA configured, an email with a verification code has "
 "been dispatched."
 msgstr ""
 
-#: backend/api/auth_mfa.py:794
+#: backend/api/auth_mfa.py:798
 msgid "MFA disabled."
 msgstr ""
 
-#: backend/api/auth_mfa.py:852
+#: backend/api/auth_mfa.py:856
 msgid "MFA is not enrolled for this account."
 msgstr ""
 
-#: backend/api/auth_mfa.py:916 backend/api/passkey_admin.py:82
+#: backend/api/auth_mfa.py:920 backend/api/passkey_admin.py:87
 msgid "Editing MFA settings requires admin privileges."
 msgstr ""
 
@@ -1181,7 +1187,7 @@ msgid ""
 "been disabled. Sign in another way and tell your administrator."
 msgstr ""
 
-#: backend/api/passkey_login.py:171 backend/api/passkeys.py:128
+#: backend/api/passkey_login.py:171 backend/api/passkeys.py:138
 msgid "The passkey could not be verified. Try again."
 msgstr ""
 
@@ -1263,7 +1269,7 @@ msgstr ""
 msgid "Restore request not found"
 msgstr ""
 
-#: backend/api/backups_four_eyes.py:233
+#: backend/api/backups_four_eyes.py:237
 msgid "This server cannot carry out this kind of request"
 msgstr ""
 
@@ -4478,7 +4484,7 @@ msgstr ""
 msgid "Copied a first-boot enrollment snippet"
 msgstr ""
 
-#: backend/api/malware_policies.py:177
+#: backend/api/malware_policies.py:181
 msgid "The policy covers no host that can be scanned now"
 msgstr ""
 
@@ -5207,49 +5213,59 @@ msgstr ""
 msgid "Firewall role name cannot be empty"
 msgstr ""
 
-#: backend/api/passkeys.py:109
+#: backend/api/passkeys.py:119
 msgid ""
 "Passkeys cannot be used with this server's address. Browsers allow them only "
 "over HTTPS with a host name (or on localhost); ask an administrator to set "
 "the console's public address."
 msgstr ""
 
-#: backend/api/passkeys.py:116
+#: backend/api/passkeys.py:126
 msgid "Too many sign-in attempts are in progress. Try again."
 msgstr ""
 
-#: backend/api/passkeys.py:122
+#: backend/api/passkeys.py:132
 msgid "The passkey request expired or was already used. Try again."
 msgstr ""
 
-#: backend/api/passkeys.py:125
+#: backend/api/passkeys.py:135
 msgid "This passkey is already registered."
 msgstr ""
 
-#: backend/api/passkeys.py:127
+#: backend/api/passkeys.py:137
 msgid "Give the passkey a name."
 msgstr ""
 
-#: backend/api/passkeys.py:182 backend/api/passkeys.py:189
+#: backend/api/passkeys.py:195 backend/api/passkeys.py:202
 msgid "Passkey not found."
 msgstr ""
 
-#: backend/api/passkeys.py:355
+#: backend/api/passkeys.py:376
 msgid ""
 "Your account must sign in with a passkey. Register another passkey before "
 "removing this one."
 msgstr ""
 
-#: backend/api/passkeys.py:401
+#: backend/api/passkeys.py:422
 msgid "Your administrator does not allow passwordless sign-in."
 msgstr ""
 
-#: backend/api/passkeys.py:407
+#: backend/api/passkeys.py:428
 msgid "Your administrator requires passwordless sign-in to stay on."
 msgstr ""
 
-#: backend/api/passkeys.py:413
+#: backend/api/passkeys.py:434
 msgid "Register a passkey before turning on passwordless sign-in."
+msgstr ""
+
+#: backend/api/passkeys.py:463
+msgid ""
+"Your backup codes come with your authenticator app. Get new ones from its "
+"card."
+msgstr ""
+
+#: backend/api/passkeys.py:468
+msgid "Register a passkey first."
 msgstr ""
 
 #: backend/api/config_mgmt_profiles.py:206
@@ -5837,7 +5853,7 @@ msgstr ""
 msgid "Permission denied: {} role required"
 msgstr ""
 
-#: backend/api/passkey_admin.py:126
+#: backend/api/passkey_admin.py:131
 msgid "Invalid setting value."
 msgstr ""
 
@@ -7104,7 +7120,7 @@ msgid ""
 "log."
 msgstr ""
 
-#: backend/services/fleet_four_eyes.py:207
+#: backend/services/fleet_four_eyes.py:215
 #: backend/services/fleet_rate_hold.py:453
 #, python-brace-format
 msgid ""
@@ -7112,19 +7128,19 @@ msgid ""
 "approve it"
 msgstr ""
 
-#: backend/services/fleet_four_eyes.py:274
+#: backend/services/fleet_four_eyes.py:287
 msgid "A fleet-wide command you asked for must be approved by someone else"
 msgstr ""
 
-#: backend/services/fleet_four_eyes.py:278
+#: backend/services/fleet_four_eyes.py:291
 msgid "This fleet-wide command request has expired; ask for it again"
 msgstr ""
 
-#: backend/services/fleet_four_eyes.py:280
+#: backend/services/fleet_four_eyes.py:293
 msgid "This request has already been decided"
 msgstr ""
 
-#: backend/services/fleet_four_eyes.py:282
+#: backend/services/fleet_four_eyes.py:295
 msgid "Only the person who asked for this command can withdraw it"
 msgstr ""
 
@@ -7139,7 +7155,7 @@ msgid "Profile '%s' must contain a JSON array of DSC resources"
 msgstr ""
 
 #: backend/services/malware_scan_jobs.py:152
-#: backend/services/malware_scans.py:200
+#: backend/services/malware_scans.py:201
 #: backend/services/malware_quarantine.py:148
 msgid "Malware detection is not available"
 msgstr ""
@@ -7152,20 +7168,20 @@ msgstr ""
 msgid "At most 10000 hosts can be scanned in one job"
 msgstr ""
 
-#: backend/services/mfa_service.py:406
+#: backend/services/mfa_service.py:425
 msgid "Your SysManage verification code"
 msgstr ""
 
-#: backend/services/mfa_service.py:407
+#: backend/services/mfa_service.py:426
 msgid "Your SysManage verification code is:"
 msgstr ""
 
-#: backend/services/mfa_service.py:409
+#: backend/services/mfa_service.py:428
 #, python-format
 msgid "This code expires in %(minutes)d minutes and can only be used once."
 msgstr ""
 
-#: backend/services/mfa_service.py:412
+#: backend/services/mfa_service.py:431
 msgid "If you did not request this code, you can ignore this email."
 msgstr ""
 
@@ -7367,11 +7383,11 @@ msgstr ""
 msgid "SysManage System"
 msgstr ""
 
-#: backend/services/malware_scans.py:203
+#: backend/services/malware_scans.py:204
 msgid "Choose at least one host to scan"
 msgstr ""
 
-#: backend/services/malware_scans.py:206
+#: backend/services/malware_scans.py:207
 msgid "At most 500 hosts can be scanned in one request"
 msgstr ""
 
@@ -7480,6 +7496,20 @@ msgstr ""
 
 #: backend/services/account_emails.py:93 backend/services/account_emails.py:113
 msgid "Hello,"
+msgstr ""
+
+#: backend/services/passkey_backup_codes.py:114
+msgid "SysManage security alert: a backup code was used"
+msgstr ""
+
+#: backend/services/passkey_backup_codes.py:116
+#, python-format
+msgid ""
+"A backup code was used to confirm a sign-in or a security change for the "
+"account %(account)s instead of its passkey. Backup codes left: %(left)s.\n"
+"\n"
+"If this was not the account's owner, treat the account as at risk: change "
+"its password, check its passkeys and review the audit log."
 msgstr ""
 
 #: backend/services/command_policy_refusals.py:96
@@ -7886,57 +7916,65 @@ msgid ""
 "waits for its own approval"
 msgstr ""
 
-#: backend/services/malware_policies.py:190
+#: backend/services/malware_policies.py:241
 msgid "Too many paths"
 msgstr ""
 
-#: backend/services/malware_policies.py:206
-#: backend/services/malware_policies.py:212
+#: backend/services/malware_policies.py:257
+#: backend/services/malware_policies.py:263
 #, python-format
 msgid "Each path must be absolute: %s"
 msgstr ""
 
-#: backend/services/malware_policies.py:219
+#: backend/services/malware_policies.py:270
 msgid "Choose all hosts, a tag or a host"
 msgstr ""
 
-#: backend/services/malware_policies.py:223
+#: backend/services/malware_policies.py:274
 msgid "Choose the tag or host"
 msgstr ""
 
-#: backend/services/malware_policies.py:232
+#: backend/services/malware_policies.py:283
 msgid "The schedule is not valid"
 msgstr ""
 
-#: backend/services/malware_policies.py:240
+#: backend/services/malware_policies.py:303
+msgid "The time budget is a whole number of hours from 1 to 168"
+msgstr ""
+
+#: backend/services/malware_policies.py:309
+msgid "The re-check period is a whole number of days from 1 to 365"
+msgstr ""
+
+#: backend/services/malware_policies.py:317
 msgid "Give the policy a name"
 msgstr ""
 
-#: backend/services/malware_policies.py:243
+#: backend/services/malware_policies.py:320
 msgid "A policy is a schedule or an exclusion"
 msgstr ""
 
-#: backend/services/malware_policies.py:245
+#: backend/services/malware_policies.py:322
 msgid "A policy's kind cannot be changed"
 msgstr ""
 
-#: backend/services/malware_policies.py:254
+#: backend/services/malware_policies.py:331
 msgid "Name at least one path to leave out"
 msgstr ""
 
-#: backend/services/malware_policies.py:294
+#: backend/services/malware_policies.py:373
 msgid "Policy not found"
 msgstr ""
 
-#: backend/services/malware_policies.py:331
+#: backend/services/malware_policies.py:410
 msgid "Switch it off for a host or a tag"
 msgstr ""
 
-#: backend/services/malware_policies.py:358
+#: backend/services/malware_policies.py:437
 msgid "Override not found"
 msgstr ""
 
-#: backend/services/malware_policies.py:374
+#: backend/services/malware_policies.py:453
 msgid "Only a schedule starts scans"
 msgstr ""
 

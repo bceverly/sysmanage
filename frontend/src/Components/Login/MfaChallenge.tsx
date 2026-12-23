@@ -123,6 +123,8 @@ const MfaChallenge: React.FC<MfaChallengeProps> = ({ pendingToken, methods, onDo
   let prompt = t('login.mfaPrompt', 'Enter the 6-digit code from your authenticator app, or one of your backup codes.');
   if (backupOnly) {
     prompt = t('passkeys.login.backupOnlyPrompt', 'If you cannot use your passkey, enter one of your backup codes.');
+  } else if (codes && !offered.includes('totp')) {
+    prompt = t('passkeys.login.noAppPrompt', 'If you cannot use your passkey, enter one of your backup codes, or have a code sent to you by email.');
   } else if (passkey && !codes) {
     prompt = t('passkeys.login.passkeyOnlyPrompt', 'Sign in with your passkey. Your administrator requires it.');
   }

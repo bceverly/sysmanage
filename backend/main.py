@@ -204,6 +204,14 @@ app.add_middleware(
 )
 startup_logger.info("CORS middleware added successfully")
 
+# nginx's proxy secret (2026-12-22): OUTSIDE CORS, so nothing -- CORS
+# included -- reads X-SSL-Client-Cert or X-Forwarded-For before the request
+# is proved to have come through nginx (startup/proxy_auth_middleware.py).
+# It never answers a request itself, so CORS still tags every response.
+from backend.startup.proxy_auth_middleware import ProxyAuthMiddleware  # noqa: E402
+
+app.add_middleware(ProxyAuthMiddleware)
+
 # Add exception handlers to ensure CORS headers are always present
 register_exception_handlers(app, origins)
 
@@ -324,6 +332,9 @@ def _serve(sockets=None) -> None:  # pylint: disable=too-many-locals,too-many-st
         "ws_ping_timeout": ws_ping_timeout,  # handle large message transmissions
         "ws_max_size": ws_max_size,  # 100MB for large software inventories
         "log_config": log_config,
+        # Off: uvicorn believed X-Forwarded-For / X-Forwarded-Proto from any
+        # loopback process.  ProxyAuthMiddleware applies them, from nginx only.
+        "proxy_headers": False,
         **ssl_config,
     }
     try:

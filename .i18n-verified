@@ -97,6 +97,7 @@ ar	031741d545a56745	human Hand-translated and reviewed for the first-boot enroll
 ar	031f6619b91c4af0	model
 ar	032a5ccdeca4525e	model
 ar	032e546bc217346a	model
+ar	0332985fc4979e4b	model
 ar	0336bb139df59320	model
 ar	033aeda2d19a9b70	model
 ar	0343a7d93bf19253	model
@@ -227,6 +228,7 @@ ar	078f2e5f25ea5513	model
 ar	07bc57397bbb9150	model
 ar	07bed6f05b21024b	model
 ar	07c850791f7e6dd8	model
+ar	07d86e384a01fda5	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	07e1b5e09dd70ef9	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ar	07e2b0c72e33928c	model
 ar	07e88d1015cb5367	model
@@ -608,6 +610,7 @@ ar	13d1f768c04ff4df	model
 ar	13e38f9f0648661c	model
 ar	13e760aa1cb78ad5	model
 ar	13e7f2ce697357a2	model
+ar	13ea059b93c588b8	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ar	13f0e4f3c9e4509f	model
 ar	140e3ede42dd30be	model
 ar	14222457d95d08d3	model
@@ -898,6 +901,7 @@ ar	1d77aeec09745001	model
 ar	1d7de7140e1b784a	model
 ar	1d837691e7cdbdcc	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ar	1d892e9974652524	model
+ar	1d94dc2f64115c96	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	1d9a6b9336477257	model
 ar	1da1791a550f9981	model
 ar	1da67f4a4805b50a	model
@@ -962,6 +966,7 @@ ar	1f8b523668a7d475	model
 ar	1f98312a14a11cc6	model
 ar	1f99acfabe9a9e6d	model
 ar	1f9cd0db34f7de6c	model
+ar	1fb29576484fbc33	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	1fb3354c46ab8ca1	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
 ar	1fb5eca5e8c75e3b	model
 ar	1fc9f082d9a5adf8	model
@@ -1274,6 +1279,7 @@ ar	2933de480a8f9dff	model
 ar	293b1f379abc882d	model
 ar	294147ca5c7972a9	model
 ar	2942d888dec2ebe1	model
+ar	2943f2488366d5a0	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	294931c436535a80	model
 ar	295e934e19c17d8a	model
 ar	295f96b0b0700ea3	model
@@ -1936,6 +1942,7 @@ ar	3ec01004bd71ea80	model
 ar	3ec0f43299e0e96d	model
 ar	3ed5144507f067c4	human human hand-translated by Claude 2026-12-18 (malware scanner test signatures); terms matched to the existing malware catalog (Decided tab, finding, EICAR kept)
 ar	3edcde2923dcd032	model (verified in sysmanage-docs)
+ar	3eea17458ae6db05	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ar	3ef38003ee6f8fc6	model
 ar	3ef74656de6b6b90	model
 ar	3f03667b20061cc2	model
@@ -2443,6 +2450,7 @@ ar	508098a1f9c87e22	model
 ar	508da8e8c10eeb18	human hand-translated 2026-12-20 (28.4 request certificates)
 ar	508efb0b0049e3c1	model
 ar	508f5f74b8146e9c	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
+ar	509fd84f603a5c8c	model
 ar	50a447fea553efe9	model
 ar	50a89ab92fc4859b	human Correct with placeholder kept; inventories = host lists in product terminology
 ar	50b30fb087541cbf	human hand-translated (ROADMAP 28.24 cloud copy expiry warning), reviewed
@@ -2544,6 +2552,7 @@ ar	53de5c70f9b349ca	model
 ar	53f2505a4f4937f0	model
 ar	53f83f6d57e33ea2	model
 ar	54130932250fbc5d	model
+ar	54143fc731e9a3f4	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	541d2860525e1320	model
 ar	541dce1804333cb3	model
 ar	5432c34dc1213398	human Hand-translated (clone to a virtual machine), reviewed
@@ -2837,6 +2846,7 @@ ar	5dd9bb50a2b71674	model
 ar	5dda0ea26075af2b	model
 ar	5dda6b296b75cbd3	model
 ar	5ddfee44a158abf5	model
+ar	5de190871dfa6275	model
 ar	5de62f0dda08bd0c	model (verified in sysmanage-professional-plus)
 ar	5ded0f4312df0b1e	model
 ar	5df7cd8b7fa2fb69	model
@@ -2870,6 +2880,7 @@ ar	5e9c40751e826a82	model (verified in sysmanage-professional-plus)
 ar	5eb43c9e4e45a448	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 ar	5eb548b250e2b129	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 ar	5eb59f72d25c16d7	model
+ar	5eb814f60b9f8fa7	model
 ar	5ebc04edc8b23fae	model
 ar	5ebfa0a2444907b3	model
 ar	5ec4ff458bc120fc	model
@@ -3026,6 +3037,7 @@ ar	63be22fff6098653	model
 ar	63c1264b8f04c969	model
 ar	63ca3220aa702d1c	model
 ar	63d7a7ef6def93ee	model
+ar	63dbb4e343abe41a	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ar	63e466b5bcf84c9c	model
 ar	63f194f79a98c942	model
 ar	63f24c7046ba6f67	model
@@ -3123,6 +3135,7 @@ ar	671edffbdf09c3b9	model
 ar	6726a5b1a7f6c59e	model
 ar	672818effd78e52d	model
 ar	6733c4fdb1c2ca4e	model
+ar	6748fc8bfff557ee	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	674e02839e47b245	model
 ar	67507079156af4c8	model
 ar	67523cefcae61ee7	model
@@ -3660,6 +3673,7 @@ ar	7804483dd708b9d3	model
 ar	780f3529b018c249	model
 ar	78206e92abd79a43	model
 ar	782c1a1ab6691f86	model
+ar	782c9ddf633dd2b4	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	782ca330d2e85747	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 ar	78421df6509c3bf2	model
 ar	7844ab3607ad3899	model
@@ -3853,6 +3867,7 @@ ar	7e7cd36d7f3807d6	model
 ar	7e8b91f63ebbdbc4	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ar	7ea00300ebf6b3b7	model
 ar	7ea53ec6cc7305e0	model
+ar	7eaebb4ad808f2ee	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ar	7ec265483b55bef1	model
 ar	7edf52d273a6c487	model
 ar	7ee012c90fbc97d2	model
@@ -4762,6 +4777,7 @@ ar	9ca05cbfa023fa47	model
 ar	9ca3bcc5db0dbd38	model
 ar	9ca47e69be3990fb	model
 ar	9cae8f186b8a1501	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
+ar	9cc8646cb3a5b056	model
 ar	9cf07c05341b0c8e	model
 ar	9cfd712ad1297a49	model
 ar	9cff794efdf1004a	model
@@ -5003,6 +5019,7 @@ ar	a41b91f6eec0222f	model
 ar	a4224067243d3ce2	model
 ar	a42b8fc299a5e005	model
 ar	a42ca9fa6cccd149	model
+ar	a42e9d950f605d58	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ar	a42f5d62f2d1d633	model
 ar	a438cd4260b6c749	model
 ar	a44337c95e45c455	model
@@ -5039,6 +5056,7 @@ ar	a58a1de9c679a12f	model
 ar	a59dad5e2a6301c4	model
 ar	a5b3f3722a3202b2	model
 ar	a5b65422333559cb	model
+ar	a5b69d254db904f3	model
 ar	a5bddd03198c25fa	model
 ar	a5c9793fe8f6ce62	model
 ar	a5cb931fc6129c17	human hand-translated command class label: 'Inventory' = الجرد (written by Claude, not model-verified)
@@ -5099,6 +5117,7 @@ ar	a7ef714cf7d8ff34	model
 ar	a8136d290dfba7df	model
 ar	a8299cff18b3ca6a	model
 ar	a833e76f32fd1fa0	model
+ar	a83d8bb18c3fba04	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	a83e020f630e28c4	model
 ar	a840da0f2ffaad52	model
 ar	a845940d5a32dc99	model
@@ -5275,6 +5294,7 @@ ar	adfd2a583470497e	model
 ar	ae048c6fad92a360	model
 ar	ae104d9c6f752895	model
 ar	ae17aab309b2cfed	model
+ar	ae1947ce54264800	model
 ar	ae2fad91020c34e4	model
 ar	ae3540728fabf091	model
 ar	ae3bfff508c26260	model
@@ -5969,6 +5989,7 @@ ar	c4b40965e8e78ce5	model
 ar	c4b4ace11bb0e48c	human 'العنوان الفرعي' correctly means 'Subtitle'
 ar	c4bb388d3b9ac6fc	model
 ar	c4cd909306b7a567	model
+ar	c4ce928454ff1cfa	model
 ar	c4cec224b1ca25e9	model
 ar	c4d70a26024f5260	model
 ar	c4df56be3ba12dbd	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
@@ -7130,6 +7151,7 @@ ar	ea553cb02c5adfa7	model
 ar	ea55c2e6ba97b9b4	model
 ar	ea57e28949e1b418	model
 ar	ea5a2537831c1496	model
+ar	ea621284d5edf98b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	ea687543e385763f	model
 ar	ea6e5eca87ee56f2	model
 ar	ea76d345e74f0b4f	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -7593,6 +7615,7 @@ ar	f94993c7e9813c68	model
 ar	f94cba2a20392912	model
 ar	f94f4cb0695c8f12	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ar	f94fcd2d028ae248	model
+ar	f95554c8829b115a	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	f95ffa1bc380b31d	model
 ar	f9608eeb239d67c9	model
 ar	f96412338a26b16a	model
@@ -7690,6 +7713,7 @@ ar	fc3436188876d816	model
 ar	fc3db50777c68455	model
 ar	fc430d600e8d1bb6	model
 ar	fc454821e83145b6	model
+ar	fc477bdeb88caa86	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ar	fc4d6b2cb453dd35	model
 ar	fc50296d4858ee35	model
 ar	fc504919b2684d67	model
@@ -7715,6 +7739,7 @@ ar	fcf53f9f2633ae71	model
 ar	fd017933fcd15dca	model
 ar	fd10b27688088278	model
 ar	fd2278c3bf593115	model
+ar	fd2342f1a8929388	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ar	fd29826e4bf99377	model
 ar	fd2e49fbf1f4e1b9	model
 ar	fd379b25437ae4d7	model
@@ -8286,6 +8311,7 @@ de	0ff7000bede07cfd	model
 de	0ff90b540709a3bf	model
 de	0ff92df5ccff42c9	model
 de	1019ec1bcaa2e2c9	model
+de	101a109ad8a65171	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 de	102ac41bb500c597	model
 de	1032724e2c144ef0	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 de	1037408a7e20f7ac	model
@@ -8439,6 +8465,7 @@ de	14dd02ab7809516c	model
 de	14e34f8193bca9dc	model
 de	14fa7554d9522891	model
 de	1507dc7e2d8f5100	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
+de	150f3b5c063f85d9	model
 de	15103996969ff0f8	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 de	1514674989f5d948	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 de	15213320f26a3519	model
@@ -8650,6 +8677,7 @@ de	1c097e6ce7ee1545	model
 de	1c1940dab63d9a13	model
 de	1c23653d421af0bf	model (verified in sysmanage-docs)
 de	1c2ac6794984a681	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
+de	1c33f05ee585745b	model
 de	1c3b6814592a9c86	model
 de	1c3c9df67cd10f22	model
 de	1c4482b07ca0b046	model
@@ -9027,6 +9055,7 @@ de	28cf84168808baca	model
 de	28d8292a9c52c1ef	human hand-translated for child host sizing (28.32)
 de	28dc98137d82fc11	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 de	28eb7c6901db5f63	model
+de	28eba974db9318df	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	28f01921f90dfea9	model
 de	290047a5054674d7	model
 de	2917d476ca026b26	model
@@ -9042,6 +9071,7 @@ de	29ab0b599f1f2a3e	model
 de	29ab1138af95c590	model
 de	29abf38b9f18f93a	model
 de	29b068d4b74b669c	model
+de	29bde88c58eff97e	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	29c3feca655fa6c4	model
 de	29c5bf3df7dd9bbc	model
 de	29cc873e9f820cb4	model
@@ -9273,6 +9303,7 @@ de	3109f245e2ee26e0	human Hand-translated and reviewed for the first-boot enroll
 de	3110e5e55ad4965f	model
 de	3117103d8d8d7116	model
 de	311cdf72427e2948	model
+de	31260e0e21a35f37	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 de	312c18d7e6d28e04	model
 de	31342311c91b713a	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 de	3136232ee16bdafb	model
@@ -9736,6 +9767,7 @@ de	41231ba5872b0dcf	model
 de	414ab9692c6c198b	model
 de	414b16c3200ba68e	model
 de	4153e4897fd08319	model
+de	415e69ed65be3452	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 de	416de89b84f04b2f	model
 de	41783ad4ae97eadf	model
 de	417e7cbb37716e48	model
@@ -10313,6 +10345,7 @@ de	55345734ea1013cb	model
 de	55347307a7a6a22d	model
 de	554065044949c5cf	model
 de	55414a0e522194ea	model
+de	5542ae4b6e8cb354	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	554d48422435e1ce	model
 de	55512cc3ce2cad63	model
 de	5559b13aa63634da	model
@@ -10548,6 +10581,7 @@ de	5c91747a6bfc029f	model
 de	5c97cae3d2187eff	model
 de	5c9b69b570503a2b	model
 de	5c9d8c48b4a79252	model (verified in sysmanage-docs)
+de	5c9def95dcea9fff	model
 de	5cb96b8abf7766b3	model
 de	5cca073002b7b3f9	model
 de	5ccc9baf3dc11605	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
@@ -10569,6 +10603,7 @@ de	5d262e1b64a1af9f	model
 de	5d3b8623280d196d	model
 de	5d407dab00783afa	model
 de	5d42a4b1abf74f6f	model
+de	5d43b90b99f320b1	model
 de	5d43fcdac8368d40	human hand-translated by Claude, reviewed against the English (2026-11-13)
 de	5d48bf49381cf530	model
 de	5d4f5ec3dbf79673	model
@@ -10819,6 +10854,7 @@ de	65c66bd4f341f7fa	human Hand-corrected machine translation of the cloud copy s
 de	65ce4c49241dc801	model
 de	65d711203643840e	model
 de	65f3bfe66acff0da	model
+de	66162420683138d3	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	661ab9cc784e5ee1	model
 de	661c35b562908961	model (verified in sysmanage-professional-plus)
 de	662a8ff1a771db3a	model
@@ -10843,6 +10879,7 @@ de	66f3643b4115d0a5	model
 de	670176c6c660444e	model
 de	67050c92ff26bf32	model
 de	6713f8ea0bf806fa	model
+de	673430fa9013fbc0	model
 de	674586ba62495efd	model
 de	67475dfcbbc62500	model
 de	6747629d8eb1b91d	model
@@ -10853,6 +10890,7 @@ de	677093d800a5a372	model
 de	677c24aa6c5172f8	model
 de	677cb906fa08d051	model
 de	678c25340ec432e8	model
+de	678f2b3b963c4c0a	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	67a2043dc30be02e	model
 de	67a9947dbd6cf082	model
 de	67b163763a25056d	model
@@ -11544,6 +11582,7 @@ de	7e8fadbefafcdb2a	model
 de	7ea9df868fba0021	model
 de	7eb8f5e6c27b7cbf	model
 de	7ed1f8438fe6bd8f	model
+de	7ed78b463bfc91ff	model
 de	7edb52049c926d36	model
 de	7ee9ef6b0b4dc87d	model
 de	7ef18483ea627676	model
@@ -11746,6 +11785,7 @@ de	84fa79f6de7ea439	model
 de	84fea8e42129ff8c	model
 de	8509b9d920d3a55c	model
 de	850f96392b5d3e81	model
+de	851d16844ae860df	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	852bad2910f3eedf	model
 de	85544cd3936fecb0	model
 de	855b4471d6a1ba25	model
@@ -11753,6 +11793,7 @@ de	855ff0284431f732	model
 de	8560ee7043ce1cbd	model
 de	856e05e92b1c89a4	model
 de	8573510cf5015ae2	model
+de	85783191ed99f7bf	model
 de	857fac5f04fc2cbe	model
 de	859a5e230ffa93a6	model
 de	85bd71a66dafd9b2	model
@@ -12123,6 +12164,7 @@ de	90fd3884b4799413	model
 de	911433216ced84cf	model
 de	911708a79555afcc	model
 de	911768bbb5144eb8	model
+de	911da19b5e13bb33	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	912697002e124c81	model
 de	912e5a0d0275051b	model
 de	912eb1f3dabc0dce	model
@@ -13074,6 +13116,7 @@ de	b093cac116b0b0f1	model
 de	b09aceb87aaf023a	model
 de	b09aea795119cd10	model
 de	b09b94618edff3f2	model
+de	b09f4ce31a626d20	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	b0a265916f548137	model
 de	b0a34bc0848a7c33	model
 de	b0a7caeafc4bca14	model
@@ -13554,6 +13597,7 @@ de	bfdfb456a921cfe9	model
 de	bfe0b07506cdad84	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 de	bfe67734e786aace	model
 de	bffeaa028885695f	model
+de	c0059bbe2aeefec1	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 de	c014d8c87c22b6d7	model
 de	c01c2c9c19f46ce0	model
 de	c01e2267edf3eb85	model
@@ -13882,6 +13926,7 @@ de	cadcc92b0e47dc4e	model
 de	cae65bcae9aa9a38	model
 de	caf17d0e85215419	model
 de	cafcf37f76ef9cec	human hand-translated 2026-12-21 (OpenBAO banner)
+de	cafdf08668567eb4	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	cb159c73b1d89307	model
 de	cb27f3cfe7a408ed	model
 de	cb31332d73f5e8ce	model
@@ -13975,6 +14020,7 @@ de	ce35e478fcdd3972	human Hand-corrected machine translation of the cloud copy s
 de	ce4c273cad0e4658	model
 de	ce5032b368527f29	model
 de	ce5452bf0e77c1f1	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+de	ce5ac7190d7e625c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	ce607a37f5223ede	model
 de	ce637b9002279458	model
 de	ce6478efea0e399c	model
@@ -14588,6 +14634,7 @@ de	e24d92075748deb1	model
 de	e24e94d007459ecd	model
 de	e25135971f8c6d92	model
 de	e252e85e7b527906	model
+de	e2586f4190d12058	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 de	e26a645a6a6deb2d	model
 de	e26bfe874de998b5	model
 de	e27477d711943c08	model
@@ -14870,6 +14917,7 @@ de	ec4b421b679c322a	model
 de	ec4e1741e87cf9c1	model
 de	ec50ad546b5c657c	model
 de	ec52321628ec21f9	human hand-translated for child host sizing (28.32)
+de	ec795ab9de10a0bd	model
 de	ec7de5ca3842f424	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 de	ec80d1c6115ca5d0	model
 de	ec8dc0584ea6badb	model
@@ -14940,6 +14988,7 @@ de	ef2430dbf0cb7785	human hand-translated for child host sizing (28.32)
 de	ef3fc93f3de11cc2	model
 de	ef683ef8aa85c678	model
 de	ef685b5f6a2eb8c8	model
+de	ef79862a893c31ba	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 de	ef7e097a5d45d818	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 de	ef8139761fdc2546	model
 de	ef8235eca982e2cc	model
@@ -15012,6 +15061,7 @@ de	f16bd3b7c72bfc1f	model
 de	f16c05be7797b62a	model
 de	f1742618a6ab3d8c	human Hand-translated (new vulnerability feed descriptions, 28.16), reviewed for meaning
 de	f17948f0916c6f84	model
+de	f17b1b0e8f62cd47	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 de	f18aab1b953b2eb1	model
 de	f18af15a1db5092f	model
 de	f1a0d1d99db00b54	model
@@ -15466,6 +15516,7 @@ es	00fd5e3d8a598287	model
 es	01016193c03c29ab	model
 es	010a1a56cc6d432b	model
 es	01158273cfcc66a6	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+es	012a5357be021fd1	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	013c640154ce9bd1	human hand-translated 2026-12-18 (28.4 enrollment), reviewed
 es	0143591912a96550	model
 es	0145a4fa8e8987f8	human Hand-translated (clone to a virtual machine), reviewed
@@ -16133,6 +16184,7 @@ es	16a6a5a52f89fdb0	model
 es	16be1bfa9950f66d	model
 es	16c37c31f705c55a	model
 es	16d5a369ef043502	model
+es	16e0b6087b394ef4	model
 es	16ea2acd073ececf	model
 es	16fb61776610979d	model
 es	170c2f0a812ee042	model
@@ -16709,6 +16761,7 @@ es	296cbc96da6a6fba	model
 es	296f2c29d5717efe	model
 es	2973f714541c4fd2	model
 es	2975513fa32b4f0a	model
+es	29803bca3a770ef1	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 es	29888cad1a7330bf	model
 es	298b96acc1a6d70b	model
 es	29934482816d7770	model
@@ -16798,6 +16851,7 @@ es	2c1268453619e30b	model
 es	2c26c9c82b23961f	model
 es	2c2fa70215e55d3e	model
 es	2c3773f22e4ce345	model
+es	2c3f2735b853b43a	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 es	2c4736ea992ae580	model
 es	2c4b9ee31a0e516e	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 es	2c4cbd88f626af65	model
@@ -16959,6 +17013,7 @@ es	31ae455ec704678d	model
 es	31b24af2c35b527e	model
 es	31be36a2b1e56bc8	model
 es	31c82e3373ca6562	model
+es	31d0e9d28d2251d8	model
 es	31d799a44f8a4196	model
 es	31db223f638dfa51	model
 es	31dfa5f683de1c40	model
@@ -17116,7 +17171,9 @@ es	377c1f89ca62a6aa	model
 es	377da5744a5f2f48	model
 es	378d1ef02ae03469	model
 es	3796c447fce05b6b	model
+es	379b134f2310b57b	model
 es	37a532fb26fb498c	model
+es	37a9c5205a27a165	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	37ad7275ae4f3b03	model
 es	37b4684f5c9e7efc	model
 es	37d06c5d5e92e634	human hand-translated 2026-12-20 (28.4 request certificates)
@@ -17137,6 +17194,7 @@ es	3853215e1385669e	model
 es	3854a88e1c4cb664	model
 es	3859cefffe80861f	model
 es	385f0ef442bec40c	model
+es	386f0ee6f436a18d	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	38728c1f565ce3b7	model
 es	387d3efec9ecfd2d	model
 es	3885903112f96b71	model
@@ -17502,6 +17560,7 @@ es	4566cc62d97eb714	model
 es	4573043bf2acebc3	model
 es	457683597407203c	model
 es	45875b6c2ae157ed	model
+es	4589aaec9907de3a	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	459544f191545441	model
 es	45a81ee84d84ddb3	model
 es	45b62b82ba0bda8e	model
@@ -17672,6 +17731,7 @@ es	4bcfeb68cb3e7691	model
 es	4bd0a12aa2461545	model
 es	4be08cf0149d68cf	model
 es	4be78cd26698b379	model
+es	4bea1cc5d698314d	model
 es	4bf48fb9cca73474	model
 es	4bf52892f6ee31d7	model
 es	4bf6ce9edf6b17a6	model
@@ -17679,6 +17739,7 @@ es	4c07c4433e27c3e2	model
 es	4c096bbb5320ed6c	model
 es	4c23b3e9642a5daa	human button removes the tag; Quitar is the idiomatic verb
 es	4c26ca5ee3753d21	model
+es	4c2a5e06eb572510	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	4c32287d0211c919	model
 es	4c3393ede4d9448f	model
 es	4c3e05046a7e4edc	model
@@ -18623,6 +18684,7 @@ es	69f5f0193523567d	model
 es	6a042c80fc254752	model
 es	6a064414e4e53274	model (verified in sysmanage-docs)
 es	6a0e7916cc1a1dfd	model
+es	6a1c2ef9f3e69799	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 es	6a20edf50792a928	model
 es	6a26155010ba51b0	model
 es	6a2a7829fe4ed7e2	model
@@ -19264,6 +19326,7 @@ es	7efd6e9a88aa3b9b	model
 es	7f093fbb22c185f2	model
 es	7f0ba28435bc18d1	model
 es	7f0ff879ce8e6c02	model
+es	7f2844668093c95d	model
 es	7f4f5085643dfa83	model
 es	7f586276d0d77857	model
 es	7f672fb87bb8b889	human Hand-translated (clone to a virtual machine), reviewed
@@ -19639,6 +19702,7 @@ es	8b9b2d5670a7c8b5	model
 es	8ba7719d5a648ce8	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 es	8bab3769442c48e8	model
 es	8bb7ae129ad02b3e	model
+es	8bc09f4e1ce312ab	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 es	8bc997a69eada13a	model
 es	8bcd42355d17179d	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 es	8bd19f6fb1ba9217	model
@@ -20426,6 +20490,7 @@ es	a58240ac293b202a	model
 es	a58344bf5bca2719	human hand-translated for child host sizing (28.32)
 es	a59198e5da058ded	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 es	a59bcf40d911e107	model
+es	a5a07896eeb06b34	model
 es	a5a4ff4e64a34eb8	model
 es	a5a52f20678f405b	model
 es	a5a5c168eff721d9	model
@@ -20619,6 +20684,7 @@ es	abe8de3483cefc55	model
 es	abe9225fb4a83e23	model
 es	abee9852333ae5f2	model
 es	abf27da6c5d3d1e3	model
+es	abf3e20352bd62a0	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 es	abfb1648ded86b27	model
 es	ac084d8182d2ad91	model
 es	ac0f46284a565301	model
@@ -20696,6 +20762,7 @@ es	ae78fed37b37839c	model
 es	ae8473548ceac8ac	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 es	ae933bbdb00ef399	model
 es	ae9bbbaf60bc4646	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+es	ae9ded919b09a8ac	model
 es	aea5023c0b428d3e	model
 es	aeacf45bdcbc0ff5	model
 es	aeaef4ec713968ee	model
@@ -20815,6 +20882,7 @@ es	b305aaf90f3f623b	model
 es	b306d7ce86423984	model
 es	b315f8a55eaf93f5	model
 es	b34307f41ba32fa5	model
+es	b34ba27b7259cb74	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	b35b5d95932256ee	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 es	b3726f67ab2684b5	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 es	b376fd80c1f583d8	model
@@ -20916,6 +20984,7 @@ es	b68abd6debe306c1	human hand-translated and reviewed 2026-12-19 (signature ref
 es	b68db08b32ff1c9b	model
 es	b69205d04f78dbda	model
 es	b69d7d4cd4c9384c	model
+es	b6b129b6e1157d46	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 es	b6bccde47c751eaf	model
 es	b6d49ba17273245d	model
 es	b6dd249166dbc96c	model
@@ -20929,6 +20998,7 @@ es	b719934115ec83bd	model
 es	b71e3e902d3a54c8	model
 es	b72ed355611a92ea	model
 es	b733e099d1f04be9	model
+es	b734cdf39d3bba29	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	b74222a857f90415	model
 es	b742a6eac04f779a	model
 es	b7446a4107c0de41	model
@@ -21229,6 +21299,7 @@ es	c0e15a391a6cda2b	model
 es	c0e9db87a923d587	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 es	c0ec1febbf704c6c	model
 es	c0f688058d980de8	model
+es	c0fbb339adc8d94c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	c0fc42e518a96132	model
 es	c10853417067392c	model
 es	c11c8f76daca26a5	model
@@ -21301,6 +21372,7 @@ es	c3bfcbdbaeff7759	model
 es	c3d0edd7ccdacf80	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 es	c3d13e2d0b72085c	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 es	c3d2dfda09b4915e	model
+es	c3d2e2cf87126343	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	c3d4059b887d573b	model
 es	c3e0cf738ada404d	model
 es	c3e101d174c9b217	model
@@ -21508,6 +21580,7 @@ es	ca7de5e0ba56db64	model
 es	ca830326c1503906	model
 es	ca8babcc3e087047	model
 es	ca95e94e28b2531b	model
+es	caa0bb62d16ca056	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	caa28cc961f08057	model
 es	caa5bb9707866d9c	model
 es	caab375c1c9b1fd8	model
@@ -21542,6 +21615,7 @@ es	cb84740ab7fb0a0f	model
 es	cb88c0edbc842f66	model
 es	cb8915837e63c2c9	model
 es	cb8bbbe0c4be7f5b	model
+es	cb91b97175301176	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 es	cb9780c701c9a431	model
 es	cba099ed5110a209	model
 es	cba30557b43ee75b	model
@@ -22726,6 +22800,7 @@ es	f29d19de8b75bd50	model
 es	f2a4ae3a4d258cff	model
 es	f2a9829100bb5178	model
 es	f2aeb3a73588f745	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
+es	f2bc129ed977fe07	model
 es	f2bcd6a2eb04cbe7	model
 es	f2c24225267e6d83	model
 es	f2cb28622afaddc5	model
@@ -23175,6 +23250,7 @@ fr	01900efadeeaae86	model
 fr	0197eaa188eeda92	model
 fr	01bbc017b47f9d77	model
 fr	01bc593a244d5b18	model
+fr	01bf6a73392969c6	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	01c131b7fa865933	model
 fr	01cd0ae4b699ff07	model
 fr	01d1e1bf595d12d1	model
@@ -23741,6 +23817,7 @@ fr	146ac19db5885c4d	model
 fr	146ac4c0c84f1601	model
 fr	146c6da443285881	model
 fr	146d9a4450d786e6	model
+fr	147c095adddd522c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	147f2938d5bc4e5e	model
 fr	148b4ebd18e1d451	model
 fr	148be6704f80d409	model
@@ -23771,6 +23848,7 @@ fr	1573826354bc2423	model
 fr	1579277d627d1657	model
 fr	157d11f4c5a00bdb	model
 fr	1581b37bbb2e373e	model
+fr	15840db4611d9535	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 fr	15d1cc195114fd74	model
 fr	15d73c4772ca96f8	model
 fr	15da1f80a083fb1a	model
@@ -23806,6 +23884,7 @@ fr	16ebae6882508885	model
 fr	16f0fd2ce658d7de	model
 fr	16f68f0243320d06	model
 fr	171cacbf2c2fdb9c	model
+fr	172824c5780ef222	model
 fr	1730bdb8a94a638f	model
 fr	1731d7110a42f35e	model
 fr	173c3fd2fcfbe416	model
@@ -24076,6 +24155,7 @@ fr	1fe691d1b34e7ce8	model
 fr	1fee5ea5756aa533	model
 fr	1ff5a06c09413d4c	model
 fr	20095eab2e4d6e55	model
+fr	201078280a6daf3a	model
 fr	2010c31a5cf86209	model
 fr	202310b88250ebbb	model
 fr	203762fa91ff43e4	model
@@ -24124,6 +24204,7 @@ fr	21892785e03e9dfb	model
 fr	218942df2893e41c	model
 fr	218fcce335fdd71e	model
 fr	2194780d8ce30190	model
+fr	21986d18eb267470	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	2199053f1c10e461	model
 fr	219b8d35503b18be	model
 fr	21b4786fbbcde01d	model
@@ -24181,6 +24262,7 @@ fr	231fba9f2704bbd2	model
 fr	23298279ae89cf92	model
 fr	232d001d1daac49c	model
 fr	232dc7bc4c538ffd	model
+fr	232f68aa620ecb57	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 fr	23313c0ec46f4d56	model
 fr	23324adef778f247	model
 fr	233e8815d3b54116	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
@@ -24275,6 +24357,7 @@ fr	2616859b049f204e	model
 fr	26194dff4d10beaa	model
 fr	262525e3518f0365	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 fr	2640b6442c8cedce	model
+fr	2643b80c0b2715ab	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	264737a3c8b5dbb5	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 fr	264e0688bf0ab080	model
 fr	264fdc10dc134a04	model
@@ -25055,6 +25138,7 @@ fr	3f6d90af70ae3b50	model
 fr	3f715584e46d3173	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
 fr	3f7dba8473d12eb4	model
 fr	3f805d5152a6801c	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+fr	3f8a889f13a47513	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 fr	3f9735e1a59f01db	model
 fr	3faa75acc24f1938	model
 fr	3fb14343bc186391	model
@@ -25103,6 +25187,7 @@ fr	40f0edfb535673d5	human hand-translation 2026-12-15 (fixed server error messag
 fr	40f2437c5de94b5b	model
 fr	40fe19ccbeed567f	model
 fr	410538f7a0e00e6e	model
+fr	410b365ae27411f7	model
 fr	411095737b7b8587	model
 fr	4113f02315040508	model
 fr	411c2c108f6ca69e	model
@@ -26692,6 +26777,7 @@ fr	74b3efed97afd5e6	model
 fr	74c17ba4ada3b01a	model
 fr	74c9ed65ae324bf4	model
 fr	74cdfac6f8ecaf17	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+fr	74d48d24e6771ace	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	74dd81127e563931	model
 fr	74df24a53ab22fc5	model
 fr	74e5544fa7062686	model
@@ -26788,10 +26874,12 @@ fr	77d66d13a1ebbb77	human hand translation 2026-12-19, reuses the locale's exist
 fr	77d7b7c77993b33b	model
 fr	77e5a2065bef235f	model
 fr	77e9e68d6522ddd4	model
+fr	77ec7cec5fb5820a	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	77eceb0c1b26fc05	model
 fr	77f48741c110abdf	model
 fr	77fcd9b6914f8812	model
 fr	77febf97066df138	model
+fr	7802d1a451d9afc2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	780787b28dd1af4b	model
 fr	78109da31f1586d7	model
 fr	782e0be52b2c72f3	model
@@ -27163,6 +27251,7 @@ fr	856d4d2f7032150a	model
 fr	856d60c7c646b08c	model
 fr	856f0a8f8345fdc5	model
 fr	857cf88111e43101	model
+fr	8582df455afdbea6	model
 fr	85947c167621c704	model
 fr	85953a41f4ed9de0	model
 fr	85967b87e38b2dc8	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -27397,6 +27486,7 @@ fr	8cddd7f042a8781a	model
 fr	8cdf85b631e7f780	model
 fr	8cdfc5cae2b65897	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 fr	8ce27804a0970398	model
+fr	8ce62858eff58e6c	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 fr	8ceb280e86570447	model
 fr	8ced0cb6ebc6507b	model
 fr	8cef5e49639a792e	model
@@ -27975,6 +28065,7 @@ fr	a07212bf20e9eceb	model
 fr	a081a5aacc6c7b9e	model
 fr	a09c0979ced0fd9b	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 fr	a09e954ea02f119b	model
+fr	a0c0ec29a00705cb	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	a0c2371a2b915e62	model
 fr	a0c29d8a3259b385	model
 fr	a0d05db9b1031a37	model
@@ -28179,6 +28270,7 @@ fr	a7c19d6cf5bd7c4d	model
 fr	a7c1c6771ba11923	model
 fr	a7d759043488a2af	model
 fr	a7d7f14268f14026	model
+fr	a7dd92cb5444beb4	model
 fr	a7e0af625f095612	model
 fr	a7edea57b6ab1d97	model
 fr	a7ef476d902da42e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
@@ -28300,6 +28392,7 @@ fr	ac6041b1b89f7a95	model
 fr	ac614f8b6cbdcce5	model
 fr	ac6493672a9e0d60	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	ac7458782af382bd	human hand-translated for child host sizing (28.32)
+fr	ac7bb26891613d67	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 fr	ac7fb47c3fb01afe	model
 fr	ac8666807e155bf7	model
 fr	ac8de59a783ee04f	model
@@ -28580,6 +28673,7 @@ fr	b6015143d47cb692	model
 fr	b60ad581b7b082ac	model
 fr	b611635fb78e781d	model
 fr	b6161536f4e5e4a4	model
+fr	b619d28d898d813e	model
 fr	b61f32810cdf7da2	model
 fr	b648ef655276cb65	model
 fr	b64cd9b87af4e960	model
@@ -28590,6 +28684,7 @@ fr	b65ece0bd5065ed5	model
 fr	b6611b4704e75432	model
 fr	b6615217b7d368d7	model
 fr	b66c6dd524422fb9	model
+fr	b66fae3e65dc8e30	model
 fr	b673e4f2e91ebd08	model
 fr	b6789339b54c8116	model
 fr	b6880904377f45d7	model
@@ -28969,6 +29064,7 @@ fr	c2994f8a2ac37e11	human hand-translation 2026-12-15 (fixed server error messag
 fr	c29ea0f0de181e8d	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 fr	c2b888f9c39b2cd2	model
 fr	c2bbf16df59229b2	model
+fr	c2c57855c45212f2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	c2c89a8aa24d9264	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 fr	c2c9611f4d32c756	model
 fr	c2f5940cfab2c23b	model
@@ -28989,6 +29085,7 @@ fr	c35a13f0a916e13a	model
 fr	c35c17131d323f68	model
 fr	c375b3ca49cc26e7	model
 fr	c38613826db6647c	model
+fr	c392c0e568407f37	model
 fr	c39ac6170d60715c	model
 fr	c3b4e1c6b25e4c61	model
 fr	c3b68b6250f5e332	model
@@ -29992,6 +30089,7 @@ fr	e5893a3f4dd8a58e	model
 fr	e58cda0f5eea4fda	model
 fr	e593007a86f018b3	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 fr	e59aa31edbf4ef79	model
+fr	e59c1f0d0325faf4	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	e59f804e97e18ede	model
 fr	e5bd43f2dbf28289	model
 fr	e5c011b0a41910b5	model
@@ -30467,6 +30565,7 @@ fr	f45e29d2432e7f30	model
 fr	f4669d5f4545a3fa	model
 fr	f46b9182d0108101	model
 fr	f470d4f5173f5c1d	model
+fr	f477c2620f39199b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 fr	f47e03e77f1187ff	model
 fr	f47e9c180cad2944	model
 fr	f47f53145d3b0a13	model
@@ -30666,6 +30765,7 @@ fr	fb3dfa36a925a723	model
 fr	fb3fd4a0bd4631ec	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 fr	fb408f8eb506c487	model
 fr	fb49c4fedd553f45	model
+fr	fb6a1908370236f2	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 fr	fb730aa06c6f2476	model
 fr	fb7acef57cce8b88	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 fr	fb90fc96ec165434	model
@@ -31199,6 +31299,7 @@ hi	0c4aff4a273ce814	model
 hi	0c4cf9dd2a78d01a	model
 hi	0c57c871a3e5620e	model
 hi	0c5814b553840ec6	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+hi	0c6144af213d723c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	0c6b8222bb515f61	model
 hi	0c6cdc48b5d08cc3	model
 hi	0c707b672ced7870	model
@@ -31880,6 +31981,7 @@ hi	22ee4c00e3109b47	model
 hi	22ef4f4b162d3aef	model
 hi	22ffb80edd2af0b4	model
 hi	230a2c6c4d04b846	human hand translation (MFA emailed one-time code fallback on the login page), reviewed for meaning; terms match the existing login.mfa* strings
+hi	230ac76e58d22376	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	231e5333e82a238f	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 hi	2323c6b199a4849b	model
 hi	23366d6517e6f832	model
@@ -32631,6 +32733,7 @@ hi	3cdfe4d59afc3f06	model
 hi	3ce2a006f67e93bc	model
 hi	3ceaf3de68d6781f	model
 hi	3cf6996521ae859a	model
+hi	3cf7d7e4be091ddb	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	3cfea6ab4dc3ab2f	model
 hi	3cfea9aa37558479	model
 hi	3d08d8ee26db02d9	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
@@ -32821,6 +32924,7 @@ hi	42a0c7cca1136a8d	model
 hi	42a37ca3e8e086c8	model
 hi	42a72586398db765	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 hi	42aaa2e089909c03	model
+hi	42af29e648fb1d09	model
 hi	42b41d6e983043d8	model
 hi	42bbc9fd3643d314	model
 hi	42cb5bd779781ecd	model
@@ -32887,6 +32991,7 @@ hi	44997a7d1df8a8f0	model
 hi	4499d980df3ac754	model
 hi	449af25afdcbb01a	model
 hi	449f3f9995238d23	model
+hi	44a21258324251a2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	44a3aef6da6be9c2	model
 hi	44a9d9c2e57acaec	model
 hi	44b143e4910c1348	model
@@ -34077,6 +34182,7 @@ hi	6c40b0e25ddd6d59	model
 hi	6c43fdbb9ded4642	model
 hi	6c59ad5074a66668	model
 hi	6c5bd986f45e077c	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
+hi	6c650cf7c41a4646	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 hi	6c65b3158be20c0b	model
 hi	6c6ae3bc95d5005c	model
 hi	6c6d7d15f5c66680	model
@@ -34237,6 +34343,7 @@ hi	71843bd4b7172575	human Hand-translated (compliance check details, withdrawn p
 hi	719992dbe34790aa	model
 hi	719ef987f30402d7	model
 hi	71a0cb27355bea39	model
+hi	71a6b4c2b0452a52	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 hi	71a7abf834ae4f61	model
 hi	71aea586dcc9f5bb	human Hand-translated (clone to a virtual machine), reviewed
 hi	71b6f1329742e6d9	model
@@ -34691,6 +34798,7 @@ hi	80c7797427e99537	model
 hi	80ca87c5b7909a3d	model
 hi	80dc45fd366a4203	model
 hi	80e2892e642a1b66	model
+hi	80e9b934e8cf35c9	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 hi	80ecf9c19a1cd27e	model
 hi	80fad574a9a546d3	model
 hi	81012e3e46f7e744	model
@@ -34909,6 +35017,7 @@ hi	877632d00eda7be4	model
 hi	877890f9c9379660	model
 hi	87867058ca32a47a	model
 hi	8793f77d92c26abc	model
+hi	87a66887edc874a8	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	87ab7fff5f0901fa	model
 hi	87b6d2282dbf1cd1	model
 hi	87bfce53aea7edf0	model
@@ -34926,6 +35035,7 @@ hi	88099ab32486362c	model
 hi	880d29fd35ed093c	model
 hi	883b8560a8c0a04d	model
 hi	8859d12fe200f239	model
+hi	88628098ca0d143b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	886b51b80cd35c7c	model
 hi	8870326e9bcb4c28	model
 hi	888bdbbeb2c60d45	model
@@ -35214,6 +35324,7 @@ hi	91c24306ddf27d61	model
 hi	91c4132b562852cb	model
 hi	91c55e238d117cd4	human Only the restate version number changed (5.3.0.0 -> 5.3.0.3, restate session 2026-12-10); the reviewed translation is otherwise unchanged and the number is the same in every language
 hi	91cc13b1c0b295f8	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+hi	91dedf6ddf75e55a	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 hi	91f3a184a3c89dc5	model
 hi	91f653b4ff752d12	model
 hi	91fe8cd2ea7e6c2f	model
@@ -35591,6 +35702,7 @@ hi	9ee0a66569dbb297	model
 hi	9eeae0c692cdbb5b	model
 hi	9eeb2bd8cf8b6da0	model
 hi	9f00a3315a6afb4a	model
+hi	9f082aea283b253e	model
 hi	9f0b470d98d1edcb	model
 hi	9f104cd870e4bdae	model
 hi	9f22f89f303c8100	model
@@ -35698,6 +35810,7 @@ hi	a241988c21b83dcd	model
 hi	a24433129d9201b5	model
 hi	a245b20a4d851664	model
 hi	a25295143839ea4d	model
+hi	a2599fe0354a371c	model
 hi	a268ae4385a57fb2	model
 hi	a269cf031197d976	model
 hi	a2721455e6c9e6b4	model
@@ -35831,6 +35944,7 @@ hi	a6239d96a912e59b	model
 hi	a629de072f58e68c	model
 hi	a62e6310085fa447	model
 hi	a6320a6be0f918b0	model
+hi	a636dc5bbdf8b2e8	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	a63bc205231e9f96	model
 hi	a64c8bca0889e07f	model
 hi	a6501e6b9d64b9df	model
@@ -35947,6 +36061,7 @@ hi	a9fdaaf89e229faf	model
 hi	aa06c6d90bd1b269	model
 hi	aa0b520fbe01f66d	model
 hi	aa0f7050a68a0237	model
+hi	aa102a22fb25f3d7	model
 hi	aa124444ad4e1ef7	model
 hi	aa1d54d58e3418b6	model
 hi	aa1d9279186ad655	model
@@ -36031,6 +36146,7 @@ hi	aca0863bdb6a3ec9	model
 hi	aca60e17ffa15ae9	model
 hi	acb2085fdf28f2a8	model
 hi	acb9d44b63d4dfec	model
+hi	acbb1492278ad2ed	model
 hi	acc5ffbe9c1add0d	model
 hi	acc63e0d4f1a9ab6	model
 hi	acf32bd9dccce9e5	model
@@ -36087,6 +36203,7 @@ hi	aebc723c92400ce9	model (verified in sysmanage-docs)
 hi	aebf7d4b451fd10e	human hand translation (MFA emailed one-time code fallback on the login page), reviewed for meaning; terms match the existing login.mfa* strings
 hi	aec17ad5763b2455	model
 hi	aed41dc906730595	model
+hi	aed7c63118febbd7	model
 hi	aede6fa8f2241a02	model
 hi	aef7444cdd9d6130	model
 hi	aef915991c9fae4a	model
@@ -36553,6 +36670,7 @@ hi	becd189035134361	model
 hi	bedf78a9452d55db	model
 hi	bef92fb2881ce89d	model
 hi	bf086d281041e611	model
+hi	bf09305aa4ef0bed	model
 hi	bf0e3ee77f5984a1	model
 hi	bf0e98a9a90e718b	model
 hi	bf1043fc797e3c3b	model
@@ -37127,6 +37245,7 @@ hi	d23135b12abd80c8	model
 hi	d234fcb5fc4a5e7a	model
 hi	d23cb939dea02515	model
 hi	d24c1f29b9676b73	model
+hi	d24d43f6e2835281	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	d24e550bfc597529	model
 hi	d25368738922e377	model
 hi	d255172ed1bf8434	model
@@ -37308,6 +37427,7 @@ hi	d755c647e25f7940	model
 hi	d75a34798a0f2b0f	model
 hi	d75b9285df9a3830	model
 hi	d75fc304095f2a05	model
+hi	d77014aa8c132a65	model
 hi	d7888204d6077f89	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 hi	d78a0ee2c43ddc4b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 hi	d7975e4a427c1df4	model
@@ -37583,6 +37703,7 @@ hi	e019e78b899fa603	model
 hi	e01b1e2632121f70	model
 hi	e024dec1fc9b875d	model
 hi	e029ebd78ebd465a	model
+hi	e02bc70290c82d14	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 hi	e0390a41e2c0350e	model
 hi	e042da830a792680	model
 hi	e04a7c33702d6199	model
@@ -37792,6 +37913,7 @@ hi	e6d96c456ebd7f49	human hand-translation 2026-12-15 (fixed server error messag
 hi	e6e2c409769c9c05	human Hand-translated (clone to a virtual machine), reviewed
 hi	e6fa546ccb493e3a	model
 hi	e6fe2fe6b7c6884b	model
+hi	e702aa411f5122f6	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	e704281bf6503da6	model
 hi	e704dac20b769baa	model
 hi	e70b7d475948947b	model
@@ -38031,6 +38153,7 @@ hi	ee9e5c662290e624	model
 hi	ee9fab59485c0e3e	model
 hi	eead23b8493f75c4	model
 hi	eeb8484934a401a6	model
+hi	eeb8e2d4b81a0230	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 hi	eec3cb18eed07f52	model
 hi	eee45a5a67faa439	model
 hi	eee6d71c1e1319b5	model
@@ -38315,6 +38438,7 @@ hi	f84408e4f69013c6	model
 hi	f848d4e7f46d02a5	model
 hi	f850f1673e5f5f1e	model
 hi	f8548d2af089301f	model
+hi	f86a2557924ab3a2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	f86aaaff19c00e07	model
 hi	f86abceb0bcde107	model
 hi	f87d9d3994a1aaf8	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
@@ -38378,6 +38502,7 @@ hi	fa64ce61d4294bb0	model
 hi	fa751c59568a9fc0	model
 hi	fa866361c2bcb0c1	model
 hi	fa8ad311dce8ff19	model
+hi	faa50fe0b4172d6e	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 hi	faa558b34f6f4810	model
 hi	faa610d6df5c326a	model
 hi	faaec8fa3b73a71b	model
@@ -39679,6 +39804,7 @@ it	249e124a5afbdf29	model
 it	24a74ed3e4758e53	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 it	24a8e30091fb0431	model
 it	24b6d561b3f826dd	model
+it	24c8ecc8ada73f79	model
 it	24cc7b98d4ff99ce	model
 it	24ccc781e2224131	model
 it	24d3ebb4898129f3	model
@@ -39758,6 +39884,7 @@ it	27332c83c9f49fc4	model
 it	2739303d43a0fd22	model
 it	274087de97713cbb	model
 it	2743584411873cc0	model
+it	274f269c8f2f8a50	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	27547ef1f99739af	model
 it	276d831083978d3a	model
 it	277e9470bb6957a7	model
@@ -39878,6 +40005,7 @@ it	2b1e19be56bfdf5a	model
 it	2b20ca5e0480c3e1	model
 it	2b2e4c3aa2ee25eb	model
 it	2b3b909217ebcc95	model
+it	2b3e0b6964f672d8	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 it	2b4bd3bf272b8cf4	model
 it	2b552532e4862c71	model
 it	2b5de109cf26b955	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -39932,6 +40060,7 @@ it	2cd2892d4511d68f	model
 it	2cd37b4a0c0d5962	model
 it	2ceb7ba2f2dbcec8	model
 it	2ceef6d6d08b5092	model
+it	2cf6637a0d297068	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	2cf79b302f443e36	model
 it	2d02d46429b200b0	model
 it	2d051f6e3e132630	model
@@ -40060,6 +40189,7 @@ it	30f84f540ff8dd5e	model
 it	3101e8d7204a0a80	model
 it	310abb3547213857	model
 it	311206556e344e21	model
+it	311a02b8667601f9	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	311f591a5c509fa8	model
 it	312606bca5864f7c	model
 it	312618fc97817f3a	model
@@ -40102,6 +40232,7 @@ it	326d8b4f933d4b95	model
 it	32765890c18b6e31	model
 it	3277f74c97b6596d	model
 it	327bd978cf3380b9	model
+it	328f5b342b24ba44	model
 it	32910ae8f2e02b8e	model
 it	3297926561a51bb6	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 it	32c8bfdd4fffb391	model
@@ -40238,6 +40369,7 @@ it	3753d052b6f33e66	model
 it	3757ba895c947d80	model
 it	375bdddbbf3baa58	model
 it	376596e8bef621de	model
+it	376bcdc8c123db13	model
 it	3774baece0d7b5e9	model
 it	377f85e8cbcfe555	model
 it	3788746fb044d76f	human Hand-translated (clone to a virtual machine), reviewed
@@ -40702,6 +40834,7 @@ it	462102404351185c	model
 it	46237ca2aec3b83e	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 it	462ad39d3333267d	model
 it	462eff291508c131	model
+it	463a8333a75ec749	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	463b2ca474564d52	model
 it	46436daa28df20d7	model
 it	4655e3c0862fe2ea	model
@@ -40831,6 +40964,7 @@ it	4ac564764f1762b4	model
 it	4ac9b512a3abc2c0	human hand-translated for child host sizing (28.32)
 it	4ad2a856cae3baeb	model
 it	4ad85194b5a1c25c	model
+it	4ada0a31d94e97a1	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 it	4ade962cc9b3dccf	model
 it	4aec064acfccee01	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 it	4afdf0f979efa384	model
@@ -40883,6 +41017,7 @@ it	4c4707c542bf1706	model
 it	4c4bf0eccf5998f2	model
 it	4c5cdd5e145224be	model
 it	4c5ddcdd93b07cf6	model
+it	4c6171e1c4340dcc	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	4c8f3a69dd570c9f	model
 it	4c97c84f0edbac55	model
 it	4c9a7896ff27773a	model
@@ -40918,6 +41053,7 @@ it	4d8864b8a8ab8542	model
 it	4d9bd249b50687a0	model
 it	4d9d0a24edfd7393	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 it	4da85680ccb78d62	model
+it	4dba9f27edccebae	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 it	4dbc2b8934ef7ca4	model
 it	4dbc569c4648acc9	model
 it	4ddb7bc90f39183d	model
@@ -41141,6 +41277,7 @@ it	54ca09b4df53d99a	model
 it	54cb8fa5fc893e61	model
 it	54d714fcc40fbac2	model
 it	54d791f63abbf3ba	model
+it	54ff53e77ac639fc	model
 it	55258e683f252873	human hand-translated 2026-12-18 (ROADMAP 28.5 decisions), reviewed for meaning and terminology against existing strings
 it	55288796eedfb27e	model
 it	552954f4946544ec	model
@@ -41440,6 +41577,7 @@ it	5f566bfb62bddb2b	model
 it	5f56f146aaa17fa0	model
 it	5f793e9468adfdb3	model
 it	5f7de3f04738d542	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
+it	5f8176da4e21b1e8	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 it	5f8b80aa1b1a32c3	model
 it	5f97e1e1bc937663	model
 it	5f9f5a9b52ff246a	model
@@ -41696,6 +41834,7 @@ it	67f7a9debde3f5af	model
 it	6806b0ccae47edf5	model
 it	68109fe79e91314c	model
 it	6818de3fada79f2c	model
+it	681e4a8e0f566b3c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	6834dc7b4560cbd9	model
 it	683a8ae7f4948dda	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 it	683bfb849b75527e	model
@@ -41995,6 +42134,7 @@ it	7235060325a080d6	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 it	7237aaa1503bdbac	model
 it	723aa843023e7674	model
 it	723afb94a7e63e2c	model
+it	724c66b127c04284	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	72660152da14be44	model
 it	726c84a5fcc010c0	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 it	727032100dfdf3f2	model
@@ -42143,6 +42283,7 @@ it	77557ffeb6e9558e	model
 it	775b153d998fe59f	model
 it	776e7ad591af6a7e	model
 it	777512669ea6be24	model
+it	778a395739221d7d	model
 it	778acb29e6ba2e2d	model
 it	779988e50fc4bc08	model
 it	77a20a9824a86c16	model
@@ -43200,6 +43341,7 @@ it	9ad21ecc85a09777	model
 it	9ae2bcca6dc75c18	model
 it	9aeaffc503ff50f8	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 it	9aefcf660d4bd6a5	model
+it	9af358674dad574c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	9b23c96d2e377c61	model
 it	9b390dcafe138b13	model
 it	9b4abde16c53afd6	model
@@ -43501,6 +43643,7 @@ it	a4205bf8fcd77727	model
 it	a42785b0c129660d	model
 it	a42aa4a282547a76	model
 it	a44e260c8178c33f	model
+it	a461379b4040d70e	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 it	a48ac1ad68211601	model
 it	a48cbd0d9d1679f1	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 it	a494d957e223f532	model
@@ -43516,6 +43659,7 @@ it	a4f960ad5b42315b	human hand-translated by Claude, reviewed against the Englis
 it	a5177856806b858b	model
 it	a51ac11ece00a198	model
 it	a5231b255f1469d7	model
+it	a52efedacc9f36a5	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	a5394a2c17f35f21	model
 it	a539844a8f4a65a3	model
 it	a53adc856e46aa59	model
@@ -43889,6 +44033,7 @@ it	b109b450a38f1ee2	model
 it	b11b10f7ae7f2be8	model
 it	b11f57abf872de64	model
 it	b11f6107cd08ed4c	model
+it	b12fed1851de02e0	model
 it	b1334517cf658834	model
 it	b13fcf9837024d9e	model
 it	b140645b59e9f212	model
@@ -44075,6 +44220,7 @@ it	b62f9be569f517d1	human Hand-translated (clone to a virtual machine), reviewed
 it	b634789d6f66bc75	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 it	b634a19317939aa9	model
 it	b63b919df6096fae	model
+it	b63bf5f4e07d7bae	model
 it	b6546a6d9d556a75	model
 it	b658c1f32905efb2	model
 it	b659adb177b77fc2	model
@@ -44199,6 +44345,7 @@ it	b99710877360f6b2	model
 it	b9afec4cf49df931	model
 it	b9ba4a1d67ba1623	model
 it	b9bdfa833e0a45bf	model
+it	b9bf17432a96c2e5	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	b9bf4865751e5031	model
 it	b9cbe8f8bcd050b4	model
 it	b9cfde6f3656b0f6	model
@@ -44444,6 +44591,7 @@ it	c24ac9ffe7d24bc2	human Hand-translated (clone to a virtual machine), reviewed
 it	c24b74f7abcb43da	model
 it	c260c1d57cd3b387	model
 it	c266a59849635db1	model
+it	c26ab27b8656877d	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 it	c26ce637fee60207	model
 it	c272672cd71c047e	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 it	c2953913b55a1e61	model
@@ -44888,6 +45036,7 @@ it	d23ee33acea4be4e	human hand-translation 2026-12-15 (fixed server error messag
 it	d24d101f9a872179	model
 it	d252ac11004c1066	model
 it	d259278f65ad78f6	model
+it	d25aa944b00e8215	model
 it	d2687385c31ad104	model
 it	d27d299b821e8567	model
 it	d285ce6f7993fd76	model
@@ -46093,6 +46242,7 @@ it	fa64447dae81bac3	model
 it	fa710f71d4a8d7d6	model
 it	fa7bb1b5f87c24ee	model
 it	fa7c2e9dad405aca	model
+it	fa7ec666b8e12dd2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 it	fa7f3a822627e1d9	model
 it	fa861dcd6fd698da	model
 it	faa1d42188018e93	model
@@ -46339,6 +46489,7 @@ ja	02d1c6e5cc45c2c7	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 ja	02dc94ccd9a9f575	model
 ja	02e029a0edd1759b	model
 ja	02e57e83beafbd10	model
+ja	02e7bfbe1d236245	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	02f064a20f2ed9bc	model
 ja	02f6d9c20405c581	model
 ja	02f77288b1a52a32	model
@@ -46650,6 +46801,7 @@ ja	0c77f3bffc7e8f9b	model
 ja	0c7b3b2ae0f1b623	model
 ja	0c87fc2c08ef1207	model
 ja	0c9419e889244ea0	model
+ja	0c9570091504fb19	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	0c97ca0d97335ab2	model
 ja	0c9bc6989ba69faa	model
 ja	0c9c50ba1965df0c	model
@@ -47476,6 +47628,7 @@ ja	286fd507da112cec	human hand-translated 2026-12-15 (account/test emails), revi
 ja	287374172de398e5	model
 ja	2879709c05268073	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	287eccde15235907	model
+ja	28829fb9fdd8b936	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ja	289ebed3ee8ef57a	model
 ja	28a179fa634933a2	model
 ja	28a464be72f5b259	model
@@ -47711,6 +47864,7 @@ ja	3068c8ec00059745	model
 ja	306bf6c09b0cd985	model
 ja	306cd91c8a886cbe	model
 ja	306d0dfd6563adcf	model
+ja	306d61db79411976	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ja	3070dbd27ad4a588	model
 ja	3072dadd7a8d9bbb	model
 ja	3076d52bc81ccd56	model
@@ -47761,6 +47915,7 @@ ja	321b0a270d64cce3	model
 ja	322a0a6860b8f4e0	human hand-translated for child host sizing (28.32)
 ja	323d38f1614f4b9e	model
 ja	324fc241f7480f8a	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
+ja	32518f4338fdf48c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	3255b699a62731a8	model
 ja	325c52009fcace2d	model
 ja	326d3964c82a1f11	model
@@ -47899,6 +48054,7 @@ ja	369371400deec41c	model
 ja	36a651481eba7285	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ja	36a6ab522b01277d	model
 ja	36abff70e5ea196b	model
+ja	36b4b65aa3a83597	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ja	36bb00f7966db4f2	model
 ja	36c0b898f5000379	model
 ja	36c255faeb7ecab0	model
@@ -47936,6 +48092,7 @@ ja	37a56f8d51447a3f	model
 ja	37ac9fa6f7b0d5c1	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ja	37af37b139138de4	model
 ja	37b0ea7f5399b5e3	model
+ja	37f1029695a597e8	model
 ja	37f75532a7acf332	model
 ja	37fbb4b645dcf3f7	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 ja	37fbf627fe275ff0	model
@@ -48535,6 +48692,7 @@ ja	4b984f20fbdeb7a4	model
 ja	4b9cc80f65a1181a	human hand-translated by Claude, reviewed against the English (2026-11-13)
 ja	4b9fe5723e3ef305	model
 ja	4bacea9a49743691	human column header for the run's time; 'time' is the intended sense (hand-checked 2026-11-16)
+ja	4bb6273236013071	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ja	4bdcf4ef7587c89a	model
 ja	4c2abb5bc6a6ea4b	model
 ja	4c2d82438569b821	model
@@ -48601,6 +48759,7 @@ ja	4e1b38a0d21a2559	model
 ja	4e1f284158066e26	model
 ja	4e2f893eaca8ddd3	model
 ja	4e3a9a2f76d3c333	human 中 is standard for Medium severity
+ja	4e4b87188f88a9e8	model
 ja	4e56303d618ef0d6	model
 ja	4e59696d540270c8	model
 ja	4e6d1bcd5e581384	model
@@ -48654,6 +48813,7 @@ ja	504808053da6f035	model
 ja	504a20fd882f84ae	model
 ja	504bafa6b8d7baab	model
 ja	50528337dbc90f12	model
+ja	50584b91e0d6e4d4	model
 ja	50690cd5a6137c8d	model
 ja	506a0bd7f86d92fc	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ja	507fde936c6a4c9f	model
@@ -49002,6 +49162,7 @@ ja	5ca5093349017593	human hand-translated for child host sizing (28.32)
 ja	5ca93047c575c6ce	model
 ja	5cb2f185fdfa22cd	model
 ja	5cc52853c9751495	model
+ja	5cd97e16274b8d14	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	5cdd714113cc5446	model
 ja	5ce33608edf42aaa	model
 ja	5ce83361d2241f3d	model
@@ -49144,6 +49305,7 @@ ja	6167cfe990f2d461	model
 ja	616abcea1c3db3bd	model
 ja	616e79a81fc0ac52	model
 ja	616f40a738eefaf1	model
+ja	6176ec68418c6016	model
 ja	6186ede0a3905b11	model
 ja	6188adac4db68b51	model
 ja	6189efd8e77b1318	model
@@ -49245,6 +49407,7 @@ ja	64dd2f9c88440497	model
 ja	64df61a5491f66f1	model
 ja	64e01d5d5f727814	model
 ja	64ed5de63a6a1b96	model
+ja	64f664741e8d9a74	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	6504509ccfcb477a	model
 ja	651321aa1a854fad	model
 ja	651921d9e5d17259	model
@@ -49460,6 +49623,7 @@ ja	6c3345781ea14a2e	human Hand-translated and reviewed for the first-boot enroll
 ja	6c42a6251cb96d77	model
 ja	6c4857a4484b32eb	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
 ja	6c4abcdfa17f6456	model
+ja	6c4de8b113654b40	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ja	6c507ef3955347e8	model
 ja	6c53d007e2380acd	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ja	6c569c1edcda8e47	model
@@ -49919,6 +50083,7 @@ ja	7c518ac7282b691a	model
 ja	7c5866daac281f6d	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ja	7c5c5f5dd74db614	model
 ja	7c5e1e1ee88f4094	model
+ja	7c60ec027a81d0a9	model
 ja	7c6c0b6f34b78404	model
 ja	7c6ee2f12bc668ec	model
 ja	7c70d6fc6cca5e5e	model
@@ -50070,6 +50235,7 @@ ja	80daf27fd0a0bd03	model
 ja	80db3ec8c80c05bc	human hand-translated capability suppression reason label (ROADMAP 28.16), reviewed
 ja	80dbac1589301c56	model
 ja	80e0f14bd740a61c	model
+ja	80e46ee6d6fee1ae	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ja	80ec83abe680daa2	model
 ja	80f9c449281d9774	model
 ja	81309b8806d9e921	model
@@ -50322,6 +50488,7 @@ ja	892cb4e6ab2a6757	model
 ja	8939e74f951975e1	model
 ja	8950160172c08ecd	model
 ja	8952a5df2e6d2f8d	model
+ja	8958e0889753245d	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	895d6874583ff686	model
 ja	895da5752efcdfdf	model
 ja	89610724979edd1f	model
@@ -50433,6 +50600,7 @@ ja	8c86b943b88a19b5	human reviewed hand translation of malware scan progress str
 ja	8c86f77c0a0b2951	model
 ja	8c8bd806b453fd48	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	8c94d6036fdab92c	model
+ja	8c9a00246d3b2e4c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	8ca3cf9cc507409f	model
 ja	8ca7939e9366f720	model
 ja	8caa3050659e87d2	human hand-translated for child host sizing (28.32)
@@ -51984,6 +52152,7 @@ ja	befa5cbdac7fec4b	model
 ja	befd18d21647f3cc	model
 ja	bf14c644511a608f	model
 ja	bf191002998a1f76	model
+ja	bf1ad41cd57586b3	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	bf1b626fd66330ea	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	bf2f195a36a262d0	model
 ja	bf41c0b3ef3b221d	model
@@ -52870,6 +53039,7 @@ ja	dc1291482ae9b440	model
 ja	dc15f272533905db	model
 ja	dc21e5f32757ad22	model
 ja	dc33664d7f0da7d7	model
+ja	dc3514df9205eed2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	dc38b0a16d5e1b64	model
 ja	dc3d3a32cebad473	human hand-translated for child host sizing (28.32)
 ja	dc3df14b3ba3a9b0	model
@@ -52941,6 +53111,7 @@ ja	ddeebe12d00d270b	model
 ja	ddf476694073e511	model
 ja	ddf7949d2552ff3c	model
 ja	ddf946b861a66173	model
+ja	de009f7f6a05f1be	model
 ja	de00c012ffa2445e	model
 ja	de07d0e4470eae8f	human hand-translated signed commands / agent identity key string (written by Claude, not model-verified)
 ja	de0ff89650535086	model
@@ -53038,6 +53209,7 @@ ja	e11eb08059ae0517	model
 ja	e12a4507373feebd	model
 ja	e12e1ec8c9dc1de1	model
 ja	e12e63153adfc00c	model
+ja	e13a9e5f940a5bb8	model
 ja	e1484e384092403f	model
 ja	e14ebb3241961b2b	model
 ja	e1528d1bd4a254d1	model
@@ -53314,6 +53486,7 @@ ja	e9e7d4ecf834de50	model
 ja	ea1ab9fde66f3661	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ja	ea1e2386207bbc27	model
 ja	ea2fdf31c209bfda	model
+ja	ea33023984c91fb4	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	ea368553da34be62	model
 ja	ea3fa2e892bc9067	model
 ja	ea3fa9f6b387253f	model
@@ -53618,6 +53791,7 @@ ja	f38934174be20eb7	model
 ja	f396a1b4c6f6240a	model
 ja	f39a0ce3b5ac52f9	model
 ja	f3a17f6cfa3d33f0	model
+ja	f3a505716831fc57	model
 ja	f3ac2f53783b4398	model
 ja	f3b716eec7dd8406	model
 ja	f3c0d4e3a917cb72	model
@@ -53656,6 +53830,7 @@ ja	f4c87543c583d1fe	model
 ja	f4c8c0198e093031	model
 ja	f4c9251a37068f52	model
 ja	f4c994c43379bd10	model
+ja	f4cc5770610b41c5	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ja	f4cd9bfa13c1a740	model
 ja	f4d9c53350c0e86a	model
 ja	f4e38207a87f3f60	model
@@ -53968,6 +54143,7 @@ ja	ffd9b09069163dd6	model
 ja	ffdad54d5f964c98	model
 ja	ffec4df167221a75	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ja	ffeddb7250f0f401	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+ko	0000578657e53e2e	model
 ko	000720793ccf98a7	model
 ko	000bc03fc9096638	model
 ko	000ca839b27ebbf5	model
@@ -54346,6 +54522,7 @@ ko	0c963568d05b7f2d	human hand-translated by Claude for the Restart SysManage no
 ko	0cb2e03b6519b171	model
 ko	0cb47fc904fb5e47	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 ko	0cb4cc09b0638c8d	model
+ko	0cbc572ab005d1b9	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ko	0cc136009807f7a0	model
 ko	0cc5ad1d251ea095	model
 ko	0cc922869c4f091c	model
@@ -54381,6 +54558,7 @@ ko	0dc4ca15cea1393c	model
 ko	0dc53e68e2298337	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 ko	0dce3fd675ec15c5	model
 ko	0dd1f6afb4bece1b	model
+ko	0dd41d5b5ca87a05	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	0dd81a0b3bd98d71	model
 ko	0ddeb1abe2bd5b9f	model
 ko	0de04e6c5197b6f9	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
@@ -54410,6 +54588,7 @@ ko	0e8b19221c624093	model
 ko	0e8b6b0c97dbc25e	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ko	0e923044209bea84	model
 ko	0e9419d960a4bc74	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ko	0ea3f747498cae86	model
 ko	0ea495df380f9886	model
 ko	0eacd1d8e1ed6eb5	human Hand-translated (post-quantum refused connections), reviewed for meaning, placeholders and the locale's existing post-quantum terms
 ko	0ebeb1e3b6225c9e	model
@@ -54495,6 +54674,7 @@ ko	10ff07115a9ded57	model
 ko	110685c9f67a9d31	model
 ko	110acb71e52ac9d1	model
 ko	111c07bb90ca1ad4	model
+ko	112370a3e1a0dd66	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	11364c23e4162aae	model
 ko	114d397275ac030e	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ko	114dc45302ed1427	model
@@ -54870,6 +55050,7 @@ ko	1d66324ff706d066	human Hand-translated (post-quantum browser page), reviewed 
 ko	1d73a5d12845013c	model
 ko	1d7b009486fb3468	model
 ko	1d7ccfc50e4d7f45	model
+ko	1d8264c079210e9b	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ko	1d8474119a7ecc2c	model
 ko	1d8d7709e394ec85	model
 ko	1d8f3b9b47d6cf59	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -55702,6 +55883,7 @@ ko	397e5d02a8a4b46e	model
 ko	397ef910095cefcd	model
 ko	397f254152994bc4	model
 ko	397f8c7982eb146a	model
+ko	399b75cad9070f0b	model
 ko	39aa142cd0b205d1	model
 ko	39ad9607390303aa	model
 ko	39ae160ed51dd8da	model
@@ -56156,6 +56338,7 @@ ko	47944d38ddb7ea6a	model
 ko	4797c1c644eac9ee	model
 ko	47b112548abc76f5	model
 ko	47b14db9f8124e78	model
+ko	47c1edfc123a3209	model
 ko	47cc9dae0d35d571	model
 ko	47cd84d119191107	model
 ko	47cde5548962ecd3	model
@@ -56391,6 +56574,7 @@ ko	4f66b0af9876feac	model
 ko	4f6c3d877876d569	model
 ko	4f719f3785004c1d	model
 ko	4f8262e7446eb1d1	model
+ko	4f89e698b5961fea	model
 ko	4fa57788016bd347	model
 ko	4fa645e0e427391d	model
 ko	4fb715e3067fd07d	model
@@ -56850,6 +57034,7 @@ ko	5eac1673c61b9066	human hand translation for backups of hosts that are gone, r
 ko	5eaeaa144c02baeb	model
 ko	5eb7bcc7f6a1b02e	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 ko	5ebab08278fddd65	model
+ko	5ec3a62c1eaaeb9c	model
 ko	5ec47c0124220e09	model
 ko	5ec63761f79a0d50	model
 ko	5ed363e7637d2c53	model
@@ -57889,6 +58074,7 @@ ko	81dff3f7d5f5edf7	model
 ko	81e229d00410634e	model
 ko	81e5d0f7bfc3a043	model
 ko	81ff997f945987a1	model
+ko	82003299cb97482c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	820f7963ba96867e	model
 ko	8231c84546842abf	model
 ko	82329304e3e70172	model
@@ -58126,6 +58312,7 @@ ko	89b37a90d27e5c5b	model
 ko	89ce270822ce8830	model
 ko	89cf7ecb1a4f4382	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ko	89d422d66da63692	model
+ko	89d5fbdfac4dcfdd	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	89dd728593cb3d3a	model
 ko	89fd07275ea166d9	model
 ko	8a03e75871053e59	human Hand-translated 2026-12-10 (verification concurrency per storage host, ROADMAP 28.20); terms match the existing backups.verify / backups.target strings in each language
@@ -58243,6 +58430,7 @@ ko	8d7760ba702d07b0	human Hand-translated and reviewed for the first-boot enroll
 ko	8d802a72fd8bcb0a	model
 ko	8d958f18b7bc5231	model
 ko	8d9d3b5e16341729	model
+ko	8da5ee64f340c583	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ko	8da6864c983146f4	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 ko	8db1eb9454ebde83	model
 ko	8dbfc25be1b84e4c	model
@@ -58540,6 +58728,7 @@ ko	97528a8b1e2eaeca	model
 ko	97589dc8bf8f2e95	model
 ko	976886b34a57cbda	model
 ko	976b0e8912cf77bd	model
+ko	9772367ee1bdc133	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ko	977c6534654cb5dc	model
 ko	977f39be86630079	model
 ko	97882af8138f7af8	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
@@ -58668,6 +58857,7 @@ ko	9bd83796a4663510	human human hand-translated by Claude 2026-12-18 (malware sc
 ko	9bd941c4e1aa1231	model
 ko	9bf04e4b19b23a97	model
 ko	9bf26ebb374c855d	model
+ko	9c04197f8332c504	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	9c0e30ab6d725446	model
 ko	9c13cb956d7b61a7	model
 ko	9c18d84abb37bf7c	model
@@ -59125,6 +59315,7 @@ ko	abe6641881dd2ece	model
 ko	abedebe90d0b95dd	model
 ko	abf4dff35cb1240b	model
 ko	abf7098a19324ec9	model
+ko	abfb737d453365ff	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	ac022c35bde9cd9c	model
 ko	ac0a5e697f88579b	model
 ko	ac288b5a4e857fec	model
@@ -59132,6 +59323,7 @@ ko	ac3358460f6ebd9a	model
 ko	ac33ac313d2621d7	model
 ko	ac352736c11c3686	model
 ko	ac5286bc181d72a6	model
+ko	ac6cfa429febde56	model
 ko	ac6e5ea0ce8d3c1b	model
 ko	ac6f3bcb328b3cc3	model
 ko	ac722e4c1b6c565f	model
@@ -59415,6 +59607,7 @@ ko	b5cba892cd959cae	model
 ko	b5ced483d475ec22	model
 ko	b5d08c93b1335a8f	model
 ko	b5e1cbf6faac71fa	model
+ko	b5f1e0c5df40dafb	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ko	b5ff669fb7e54a4f	model
 ko	b604da9872503beb	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ko	b60a0684f9a98025	model
@@ -59767,6 +59960,7 @@ ko	c14b87ca6628bbf4	model
 ko	c14fe4529a830191	model
 ko	c150bc0fdf0508ce	model
 ko	c16a2c83881bc2c5	model
+ko	c16b6488adcd8ea0	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	c17068dec3f7c0e1	model
 ko	c177c93923b2438e	model
 ko	c1812fd8fcdf4707	model
@@ -60208,6 +60402,7 @@ ko	cfe4e1b1ae7cd169	model
 ko	d00a4a73c5ee82eb	model
 ko	d0153c2aa071ffbb	model
 ko	d01f404e24d9a027	model
+ko	d02eb1256e41dabc	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	d031ba224bcde6de	model
 ko	d03297b1e73954f5	model
 ko	d032acc81b9b8b82	model
@@ -60561,6 +60756,7 @@ ko	dc11815478e2830a	model
 ko	dc2156c7d0051ea1	model
 ko	dc24db42d85e6479	model
 ko	dc2defe314208a5e	model
+ko	dc3c159c170ebd9f	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	dc41782974291c06	model
 ko	dc6876ad8824e3b1	model
 ko	dc68b8b71e09963e	model
@@ -60792,6 +60988,7 @@ ko	e443e8b45794397f	model
 ko	e448fd1e583818f1	model
 ko	e44ddda90bb88f0e	model
 ko	e44f70a394051ebf	model
+ko	e458f07649b7f40e	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	e45b1bc00e1aa5a5	model
 ko	e4618c739f9a490d	model
 ko	e46348b86311b4b2	human Hand-translated (new vulnerability feed descriptions, 28.16), reviewed for meaning
@@ -61044,6 +61241,7 @@ ko	ec9cbe5e8b546382	human Hand-translated 2026-12-18 (four-eyes for fleet-wide p
 ko	ecaae5c0fe3bbdd7	model
 ko	ecb0cfa35cab5398	model
 ko	ecb8a6000e70c7e4	model
+ko	ecbdbdc305125ae5	model
 ko	ecc4a984b449d9cc	model
 ko	ecc7e9a474d18bf1	model
 ko	ecd5d2cea050f566	model
@@ -61197,6 +61395,7 @@ ko	f1a8d6ad60bbc1da	model
 ko	f1aa6712722b3704	model
 ko	f1ad4c15b815689f	model
 ko	f1ad7d35c7dcd9a0	human hand-translated for child host sizing (28.32)
+ko	f1aea973ab6f1675	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ko	f1d31cc4e7520839	model
 ko	f1d44daf62fc65ed	model
 ko	f1d5ff8b0dc82728	model
@@ -61256,6 +61455,7 @@ ko	f3587567db29c399	model
 ko	f35c6b1584160134	model
 ko	f37f514573fe21f1	model
 ko	f3893f02249112e7	model
+ko	f393bac5cf24b5e7	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ko	f3bc5812a5668667	model
 ko	f3cb2c5f3487cc91	model
 ko	f3de790334fb1410	model
@@ -62043,6 +62243,7 @@ nl	0d3effa9d5010a9f	model
 nl	0d4e28543e7558ff	model
 nl	0d593b20c8ebcc76	model
 nl	0d5f82bfc123d191	model
+nl	0d5fbf65e4955048	model
 nl	0d842f9a0535cc42	model
 nl	0d8a2201a59b6c8b	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 nl	0d9cab7f69970339	model
@@ -62063,6 +62264,7 @@ nl	0e30160f5dcb531d	model
 nl	0e3517c85d693503	model
 nl	0e3b28c1e0ce5e74	model
 nl	0e43e921b008078d	model
+nl	0e441a9701228f15	model
 nl	0e443ec7f1e4ea5f	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 nl	0e4e7372cb6a2c88	model
 nl	0e542cd7aaf56669	model
@@ -62151,6 +62353,7 @@ nl	10e366051bfc6b2b	human hand-translated for ROADMAP 28.16 platform parity (G1/
 nl	10e631823f5f9ebe	model
 nl	10ed5bbe8fb7ac00	model
 nl	10fde005dbdce474	model
+nl	11017c11ace1387c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	1103ce3d0f4b8803	model
 nl	110a219fe0801cb0	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 nl	110eb43319d7b999	model
@@ -62976,6 +63179,7 @@ nl	2cfe45ddd3639c37	model
 nl	2d072f1d7742a309	model
 nl	2d16bbf2ca136b31	model
 nl	2d25c0005d6e3c84	model
+nl	2d3196b1afc4c12f	model
 nl	2d4568819a98e6e5	human hand-translated 2026-12-20 (28.4 request certificates)
 nl	2d4577ccd5d682af	model (verified in sysmanage-docs)
 nl	2d517ce3b8258362	model
@@ -63034,6 +63238,7 @@ nl	2f01e9f1a3cc3a0b	model
 nl	2f05b6579b866af0	model
 nl	2f0f37f33a8b898d	human hand-translated by Claude, reviewed against the English (2026-11-13)
 nl	2f146a4cc0c4a627	model
+nl	2f2c09a1d3338e36	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	2f3aa4bc49b7c7bc	model
 nl	2f3b419d56b87814	model
 nl	2f4a76eddb8374c8	model
@@ -63384,6 +63589,7 @@ nl	3b707c5c5b40e82e	model
 nl	3b7bbf5865161982	model
 nl	3b7dd1798317c8de	model
 nl	3b8aec8e340ae4b4	model
+nl	3b907dcd3a2f9075	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 nl	3ba3358bd5e22d4b	model
 nl	3ba8122d6011dd95	model
 nl	3ba816efdac07453	model
@@ -63567,6 +63773,7 @@ nl	4156c9d8ad671f7f	model
 nl	415b865d9e319b4c	model
 nl	4165bd29815a3239	model
 nl	416822ae915350ef	model
+nl	41783c318201101c	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 nl	417a43420cf5188d	model
 nl	417a96b949ec012e	model
 nl	418679469982abde	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
@@ -63884,6 +64091,7 @@ nl	4c234b3b2a9d47ee	model
 nl	4c2d4bb475913f58	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 nl	4c2ff559a304dd89	model
 nl	4c3b77e581bd3a22	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+nl	4c5dc5119e6dde89	model
 nl	4c62e8245d26577d	model
 nl	4c64734f54a347f8	model
 nl	4c657f3f4a981d24	model
@@ -64229,6 +64437,7 @@ nl	580db8e496f67ed2	model
 nl	581c3797ebbc5455	model
 nl	5820a7ea65b9eed3	model
 nl	58381d742ae84cdd	model
+nl	583c1e1dbf19f8d3	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	5850d887784d82d5	model
 nl	5853d70bef22acd6	model
 nl	5874673129627eaf	model
@@ -64637,6 +64846,7 @@ nl	65a458f308b98fab	model
 nl	65b10a471b8ca58e	model
 nl	65b8d5aa3f3dc756	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
 nl	65bf181ec8f37c44	model
+nl	65cbebab2af82b4d	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	65ce24b52a5d471c	model
 nl	65ddab720232574a	model
 nl	65e6551e63d5a4fe	model
@@ -64695,6 +64905,7 @@ nl	67939a53394c77da	model
 nl	67a869642ed9dba3	model
 nl	67a921262f51db03	model
 nl	67af9e1fa81e6cc4	model
+nl	67c4db0bddb36d1f	model
 nl	67c83b60b893aef4	model
 nl	67cbd94223d8a3f6	model
 nl	67cf286698b65ba1	model
@@ -64942,6 +65153,7 @@ nl	7071ad3d82a40a2e	model
 nl	708bf99ec967a71b	model
 nl	708dd7d6f6ae300e	model
 nl	7098f66ae971a68f	model
+nl	70af2d35703e3c01	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 nl	70b1c97be9d40030	model
 nl	70b2990a81388fcc	model
 nl	70c14c2c58a81633	model
@@ -65925,6 +66137,7 @@ nl	90ebfb0e2575c9fb	model
 nl	90ef771bdc33876c	model
 nl	90eff0b9d5f010a9	model
 nl	911651176320a72b	model
+nl	9119721412813356	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	9119dbbecef0e0cd	model
 nl	911b0f116a62019f	model
 nl	911c8118cd25d81d	model
@@ -66570,6 +66783,7 @@ nl	a581fc867f2c98d2	model
 nl	a59d639dfd5392c2	model
 nl	a5b1407fa7167d77	model
 nl	a5b6f5bfbc7293ee	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+nl	a5bf9c61279c0216	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	a5c6195f3294e88e	model
 nl	a5cd693140f01ade	model
 nl	a5d884f21f3b79d3	model
@@ -66722,6 +66936,7 @@ nl	aa4e1ef11ea98827	model
 nl	aa63ae5f7a528827	model
 nl	aa6cbd1a96eeb6ff	model
 nl	aa743916096135fb	model
+nl	aa7a2964d7ac67b7	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	aa7f6e3d0cbf5621	model
 nl	aa845222dbf42115	model
 nl	aa8cf52134d124fb	model
@@ -66752,6 +66967,7 @@ nl	ab73976b1bac2611	model
 nl	ab7d7427c58a2cd8	model
 nl	ab7e66d4c7f8de34	model
 nl	ab80b0609ad96194	model
+nl	ab81ec6c0ab73089	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	ab822dbdfb1b4a57	model
 nl	ab8276584a757c4e	model
 nl	ab9920c8240c6be0	model
@@ -66921,6 +67137,7 @@ nl	b0913e4904800a36	model
 nl	b093061724e20358	model
 nl	b0a034fc346a16b1	model
 nl	b0a6e0e98a931d18	model
+nl	b0b543d953fe6944	model
 nl	b0d90f2c80612fc3	model
 nl	b0dcfdf4bb33584a	model
 nl	b0e2c25f761394c2	model
@@ -67481,6 +67698,7 @@ nl	c3e7d13330b4c9a3	model
 nl	c3eafd41ea12fafb	human hand-translated and reviewed 2026-12-21 (pending OpenBAO secret deletes)
 nl	c3f408c4142ace76	model
 nl	c3f411e682ff3fe7	model
+nl	c3f70e1847b4be0c	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 nl	c3fd3a9bceebebb6	model
 nl	c40b4081938cb218	model
 nl	c4171e9ea8c3e370	model
@@ -67575,6 +67793,7 @@ nl	c6e2f133f64941ac	model
 nl	c6f9476f4588eb21	model
 nl	c6fb108e03578aaf	model
 nl	c701fbf34ffe2d42	model
+nl	c711c7cf5eabdc46	model
 nl	c715c0d3a61915df	model
 nl	c717e4289d2bfd8c	model
 nl	c730c4a54a078808	model
@@ -67839,6 +68058,7 @@ nl	cfaee74b288b2423	model
 nl	cfb1df0c8b9dff10	model
 nl	cfb1f75f6febd7eb	model
 nl	cfb5af11276985da	model
+nl	cfb66cdfe552970c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	cfb7da42a9eb17e0	model
 nl	cfbf8a18f3b7565d	model
 nl	cfc060ff483813bf	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -67847,6 +68067,7 @@ nl	cfd0f96a295db88f	model
 nl	cfe047d7214dbba3	model
 nl	cff5957b90046311	model
 nl	cffc9f28375c16d2	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
+nl	d001f291ce87371c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	d02424ca681849be	model
 nl	d0374695a74d9ae6	model
 nl	d0580b0aa533a2c7	model
@@ -68061,6 +68282,7 @@ nl	d77d0dcfac449f18	model
 nl	d7845e1b4b0f9cca	model
 nl	d7860ecb27da8964	model
 nl	d787ee5eef6d7ea8	model
+nl	d78f8e324327161a	model
 nl	d7974ef9dab0cb84	model
 nl	d79e115597f9cf54	model
 nl	d7ac07731f4cae90	model
@@ -68472,6 +68694,7 @@ nl	e345b9be8798fa70	model
 nl	e347b7afb11893b0	model
 nl	e348226564e30485	model
 nl	e34a4bf7f32c3a6b	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
+nl	e34b58783b8ee8d9	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 nl	e369047f73d72f7d	model
 nl	e36b9958f15c954b	model
 nl	e377d90852bb1a53	model
@@ -68824,6 +69047,7 @@ nl	efbff621f5ca01cb	human hand translation (MFA emailed one-time code fallback o
 nl	efcd43bb0f4ec413	model
 nl	efd58e9b3adc3795	model
 nl	efec23838b5f8a65	model
+nl	eff40316279c9645	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 nl	f006c5cbf5c09921	model
 nl	f0112ec8df4a1fe2	model
 nl	f0205a51c570bf9c	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
@@ -69267,6 +69491,7 @@ nl	feb8922896221875	model
 nl	febf791c48eba9a7	model
 nl	fec53ad3b83744f7	model
 nl	fecb5f957511da93	model
+nl	fecc1fbc74bdd662	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 nl	fedea0e0c1de9c76	model
 nl	feffd315aae5df86	model
 nl	ff056c81de011b0f	model
@@ -69695,6 +69920,7 @@ pt	0ddc9c1e1a8e33f7	model
 pt	0de0f742fba430ed	model
 pt	0dea9d149b198aa6	model
 pt	0dfada473e3c3f76	model
+pt	0e07a46a5e2669b1	model
 pt	0e183c0ba303544a	model
 pt	0e1d37bbf32d3c82	model
 pt	0e1fac81e7f9a3ae	model
@@ -69706,6 +69932,7 @@ pt	0e3dfc003ac66d47	model
 pt	0e4694e2175a5966	model
 pt	0e48c486af644798	model
 pt	0e48f9e0dc43d52c	model
+pt	0e6cdf223e81207b	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 pt	0e716d38846eb735	model
 pt	0e7a0115810afa52	model
 pt	0e7f68853400a31a	model
@@ -70313,6 +70540,7 @@ pt	2305178e3e9db102	model
 pt	2326d7a471a1d6c5	model
 pt	232cde9bb89bf9da	model
 pt	23324d401ba4d31b	model
+pt	2335954fb91425cf	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	2335cf1c13514e54	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 pt	2347830ca7fd31cd	model
 pt	2365c2fde332b360	model
@@ -70645,6 +70873,7 @@ pt	2e9c1e9819dbd758	human hand-translated for ROADMAP 28.16 platform parity (G1/
 pt	2eac51d1bfc510ea	model
 pt	2eae512e92e4f5e4	model
 pt	2eb816cc9475df6d	model
+pt	2ed8b0861fa8b478	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	2ee9da473beeed58	model
 pt	2f09952cff729eec	model
 pt	2f09b65b06dc8001	model
@@ -70688,6 +70917,7 @@ pt	30311ff2b8f9aa9f	model
 pt	303c46fed2c6e150	model
 pt	303ce44e64f03a39	model
 pt	304737182bbcb3b5	model
+pt	30498cfe108e1521	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 pt	304ba099dd509973	model
 pt	30521e0cbce691e9	model
 pt	3055ce0d971bed42	model
@@ -71779,6 +72009,7 @@ pt	5628e82debb44cd6	model
 pt	56297ba81fd7bb2d	model
 pt	5643fc74bffebbe1	model
 pt	5647d111b00f2852	human hand-translated 2026-12-14 (geolocation privacy setting), reviewed against the English
+pt	564896b9769874ed	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	565cc8a5b1ac3882	model
 pt	566161dfdfd86404	model
 pt	56628c66916dda78	model
@@ -72157,6 +72388,7 @@ pt	63384c617b3d7557	human hand-translated 2026-12-18 and reviewed against the lo
 pt	6339dfda74a652b7	model
 pt	634275a4263bebb9	model
 pt	634392ef48ec1b3c	model
+pt	63499a1af6d4aafb	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	635315b3592b6842	model
 pt	635f36196d38d5e1	model
 pt	63601ad0fa8f867b	model
@@ -72653,6 +72885,7 @@ pt	72ce334d7604beb4	human Hand-translated (28.10 NFS retirement), reviewed again
 pt	72ddb881b0d926e8	model
 pt	72dddf4bb66cdf7a	model
 pt	72e203e7b8e42a1c	model
+pt	72e3f1e0fe534de9	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 pt	72f02acecbf21eb4	model
 pt	72f067803f0ffde7	model
 pt	72f517e48b3cd128	model
@@ -73064,6 +73297,7 @@ pt	7ff7bac6634df946	model
 pt	7ffe7788c8eb6973	model
 pt	8005b77c6e2e4722	model
 pt	800a1a77b8bf1d24	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
+pt	800d801412623f27	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 pt	80126e0dec17b480	model
 pt	801388f5a1cfe28f	model
 pt	801dfcfdf5d9ba8a	model
@@ -73230,6 +73464,7 @@ pt	8515dc276b2b9087	model
 pt	8535f8495dd23b43	model
 pt	853b16b93156f7f4	model
 pt	853df8ee0163d346	model
+pt	8551c361d87adcf8	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 pt	855202d124da51ff	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	8556d787bebd95f2	model
 pt	855a09230b9a3192	model
@@ -73317,6 +73552,7 @@ pt	882214be34d032eb	model
 pt	882317809dceb6b9	model
 pt	8832265ecac81a2b	model
 pt	883583f77e1efd02	model
+pt	883bc0dfe4bec9af	model
 pt	883bf5f8e39516d9	model
 pt	8852fd1e4210c1af	model
 pt	8855146f172d0240	model
@@ -73363,6 +73599,7 @@ pt	89d848a41a7baeee	model
 pt	89d9044bc26e8c82	model
 pt	89db199b90123e57	model
 pt	89eee71913d26b8a	model
+pt	89f806517aface26	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	89ff7d23d1d03a14	model
 pt	8a0094c768bed2b3	model
 pt	8a06c3fa68cf624f	model
@@ -73913,6 +74150,7 @@ pt	9c02fb1108e9cf16	model
 pt	9c1b61ed45776761	model
 pt	9c30d006fdadded0	model
 pt	9c3d51545e2717d0	model
+pt	9c4791858ea397d1	model
 pt	9c4987accbbd66b9	model
 pt	9c5597f967a1dc2b	model
 pt	9c607eaffd49b635	model
@@ -74088,6 +74326,7 @@ pt	a1d9936c9b2a5419	model
 pt	a1dd6c80afc80574	model
 pt	a1e163b633bec1a0	model
 pt	a1e6d005a23eca14	model (verified in sysmanage-docs)
+pt	a1e8851bdff74524	model
 pt	a1ecd020c483e6c8	model
 pt	a1ed23fcd199d569	model
 pt	a1f0189529eef0c4	model
@@ -74376,6 +74615,7 @@ pt	aadd458a65c72dd5	model
 pt	aaed1a5ac053d122	model
 pt	aaf2122bf9122734	model
 pt	aafd47fd4e882445	human Hand-translated (clone to a virtual machine), reviewed
+pt	ab036a81c8fb9783	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	ab07101d58996ff3	model
 pt	ab08486b72ebc742	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	ab09866614c02b4c	model
@@ -74647,6 +74887,7 @@ pt	b3dc9c1c5bdcf19a	human Hand-translated (compliance check details, withdrawn p
 pt	b3e1d10c3cdc6306	model
 pt	b3ea71fdb254b872	model
 pt	b3f45182876a562f	model
+pt	b3f7acb016490c9d	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	b3f8c248494392f3	model
 pt	b40411f015959e02	model
 pt	b4059e34d07452be	model
@@ -74799,6 +75040,7 @@ pt	b88b54f4b14e9519	human Hand-translated (clone to a virtual machine), reviewed
 pt	b8ab5ab8bdadb887	model
 pt	b8b484f20af23b98	model
 pt	b8b870394463780c	model
+pt	b8c42cc80060bd1d	model
 pt	b8ca942a1a9aa193	model
 pt	b8d7b8596a42561f	model
 pt	b8e025af7bcd7675	model
@@ -75178,6 +75420,7 @@ pt	c4cf4e307a5cde24	model
 pt	c4d28b84d9d3a93f	model
 pt	c4d9584c961e379d	model
 pt	c4dc640e30822504	model
+pt	c4e710a6db252fdf	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	c4efe627fdf2acf9	model
 pt	c4f166df5fa0b40d	model
 pt	c503455ce90956fa	model
@@ -75287,6 +75530,7 @@ pt	c822d34eb943ae26	model
 pt	c830ddc7a2ae7257	model
 pt	c83235a0c76611a9	model
 pt	c83a35669e483927	model
+pt	c84045ea68b40938	model
 pt	c847576a5379690f	model
 pt	c85d5ee14dca08ea	model
 pt	c861f92fd23f1edf	model
@@ -75300,6 +75544,7 @@ pt	c8afc28191652408	model
 pt	c8ba14975e719867	model
 pt	c8c016caf7948d20	model
 pt	c8c0749f25f10585	model
+pt	c8c8369a5ec29723	model
 pt	c8d0611f6d53e7a3	model
 pt	c8d18f89c35d7cb1	model
 pt	c8dab79f71f5aaca	model
@@ -76278,6 +76523,7 @@ pt	e99a3c399d50e403	human hand-translation 2026-12-15 (fixed server error messag
 pt	e9a724d49fac25f6	model
 pt	e9aa826cf67b56fe	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 pt	e9b36e7e7a12ca7c	model
+pt	e9b701d4ace279f0	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 pt	e9bafcffaf319d30	model
 pt	e9c512fafd163eb8	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 pt	e9c6f4b1f1a66b1f	model
@@ -76408,6 +76654,7 @@ pt	ee3074b3ee7147b6	model
 pt	ee32bbc54ca6a1a0	model
 pt	ee33a710e790cabc	model
 pt	ee46fe094a5980a1	model
+pt	ee4b224e9a5f2187	model
 pt	ee53fdbee340c357	model
 pt	ee55ff44284a6a61	model
 pt	ee58e71f3bef407f	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -76498,6 +76745,7 @@ pt	f0d707c4902babe5	model
 pt	f0d8ba984400c1b3	model
 pt	f0d944377caf5ce3	model
 pt	f0f3b6df139a097f	model
+pt	f0ffec7a62cdbcda	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	f10383ef28925791	model
 pt	f10e1205ac604c7f	model (verified in sysmanage-professional-plus)
 pt	f119791f59c5121c	model
@@ -76902,6 +77150,7 @@ pt	fdb155fefb14ad83	model
 pt	fdb5dc336f83ada8	model
 pt	fdbad0beb16997bc	human hand-translated 2026-12-15 (fixed server error messages, no exception text), reviewed against English and existing terms; GPU verifier passed
 pt	fdbd7a8a6e47d902	model
+pt	fdc20f3ae7661e4c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	fdcd8bf85447e39f	model
 pt	fdcdb89f69140b7a	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 pt	fdcea98eba5f531d	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
@@ -76948,6 +77197,7 @@ pt	ff3bc78638847f95	model
 pt	ff3d9e16ffe301cb	model
 pt	ff3fe6251c5db86a	model
 pt	ff40c7350fec9af2	model
+pt	ff4bb1835e2d752c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 pt	ff4f9d8d2651ee2c	model
 pt	ff545fb25db3528a	model
 pt	ff5b08c4dd957e06	model
@@ -78144,6 +78394,7 @@ ru	27836be85bc8dc6f	model
 ru	278f22df1ca4f0e4	model
 ru	27a628b599a7940e	model
 ru	27abcc76cecd49eb	model
+ru	27dbfecc2dfcc20e	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ru	27dc0d919ac9c2d7	model
 ru	27deeb005e704606	model
 ru	27e0bec04e58de5c	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
@@ -78309,6 +78560,7 @@ ru	2c2631b76fb0a098	human hand-translated for ROADMAP 28.16 platform parity (G1/
 ru	2c3b2f9d7a4a5a64	model
 ru	2c40d4f5fdd1a44f	model
 ru	2c4c346d28829468	model
+ru	2c52225d50f842fd	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	2c52d48b5eb842ec	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ru	2c5be2d25fb1a862	model
 ru	2c5e24bf248e5a75	model
@@ -78675,6 +78927,7 @@ ru	380dca8eddc2b83f	model
 ru	3818ae815f90ad53	model
 ru	381b6f37c7cec2b1	model
 ru	3826ec09c1f48536	model
+ru	3828fefeea1bdd5b	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ru	384cc4ca9efe376f	model
 ru	3851b79013e66f62	model
 ru	385a6c259b08abd5	human Correct term
@@ -78854,6 +79107,7 @@ ru	3df86119ccba8c5d	model
 ru	3df97862e43ae380	model
 ru	3df9a52eee7643c2	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 ru	3e00adb0a18f7c7b	model
+ru	3e0261e4d9eb5d8e	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	3e16d415edb3c5b0	model
 ru	3e16ec6073ef2e35	human Paths kept in the server backup; 'Включается в копию' (is included in the copy) is the right label
 ru	3e1e8dc4812534bf	model
@@ -79356,6 +79610,7 @@ ru	4ee805bf020daba2	human Hand-translated (clone to a virtual machine), reviewed
 ru	4eea79c7c63d1e4e	model
 ru	4eedbc3dea35e009	model
 ru	4efa56d7a555242b	model
+ru	4efb5906406f7575	model
 ru	4efffabe35c343c8	model
 ru	4f0b5c56e74b475a	model
 ru	4f2810c0755c6cf2	model
@@ -79400,6 +79655,7 @@ ru	4fe4dd2ba73d7303	model
 ru	4ff0a0dc97064eb5	model
 ru	4ffa0bb2a364d795	model
 ru	4fff5f6bd3ae5592	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+ru	50067a4a5a673077	model
 ru	501ec73c69f90a66	human hand-translated for child host sizing (28.32)
 ru	5027474bc13730e0	model
 ru	5036739c132a2118	model
@@ -79463,6 +79719,7 @@ ru	52013309693d2642	model
 ru	520de88a42ede1c7	model
 ru	522c81f61a6f0b18	model
 ru	522c89f3591d8907	model
+ru	523bfcc940bf1112	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	523e04d6889723fe	model
 ru	524a7135c30be31c	model
 ru	52565c0ed6a52bfb	model
@@ -79470,6 +79727,7 @@ ru	525706c5ad722bfe	model
 ru	525f567de6fe405a	model
 ru	526659b791ad0208	model
 ru	5268600b548c636f	model
+ru	526e6f6427ba6426	model
 ru	52864f186e508417	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
 ru	528cba4a187e8b71	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 ru	529d71c5e0b53bd6	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
@@ -79828,6 +80086,7 @@ ru	5f23a269b7b8c04e	model
 ru	5f2907325ac48b39	model
 ru	5f3363804a0d860e	model
 ru	5f395f6ed29244a7	model
+ru	5f576dcefc21ae23	model
 ru	5f588945a6a1d437	model
 ru	5f62dc80600c4d11	model
 ru	5f668f07f5f4fe5d	human hand-reviewed: 'restore drill' is a rehearsal/test restore; the translation says exactly that (the model reads 'drill' as a tool)
@@ -81117,6 +81376,7 @@ ru	8a194127ef91044b	model
 ru	8a36a0f151a22b24	model
 ru	8a42911db9c36851	model
 ru	8a50724740550f6f	model
+ru	8a531266d56688a9	model
 ru	8a55db2f15ed5b75	model
 ru	8a66690fbd0d043c	model
 ru	8a78a6012e449049	model
@@ -82014,6 +82274,7 @@ ru	a7076bbeeafe37bb	model
 ru	a70c26d73b0dc5a6	model
 ru	a713a2f794dd5a7f	model
 ru	a7236edf130c4bcd	model
+ru	a727d1bff62931cf	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	a7326154ccde2d01	model
 ru	a7331a39c4dc2c8b	model
 ru	a73e896af8939c60	model
@@ -82144,9 +82405,11 @@ ru	aaed86fadec3fed9	human Hand-translated (post-quantum refused connections), re
 ru	aaf1ea99e1e034ec	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
 ru	aaf5f7486c32fe54	model
 ru	ab11990c753f7942	human hand-translated 2026-12-15 (account/test emails), reviewed against English
+ru	ab23d9f5295363f0	model
 ru	ab360c4062d609a8	model
 ru	ab4836556cffc094	human hand-translated for child host sizing (28.32)
 ru	ab4bb6429b3b4e4a	human Hand-translated (28.10 NFS retirement), reviewed against the English and existing backups terminology
+ru	ab4f6e50c12f772f	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	ab51d7e7d66b61e0	model
 ru	ab5a755529ca05f8	model
 ru	ab5cb884b6b777b9	model
@@ -82357,6 +82620,7 @@ ru	b2c24f18d73d5ab9	model
 ru	b2c43941c1ba1708	model
 ru	b2c7731a32ced215	model
 ru	b2cac9d16f2d03f8	model
+ru	b2cb1d1aaa19ba0c	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ru	b2cbdd9d71acde8b	model
 ru	b2d0ff1487767a01	model
 ru	b2fea951fe9f66b8	model
@@ -82519,6 +82783,7 @@ ru	b8c73e9027b2175e	model
 ru	b8cf8692340aa3c1	model
 ru	b8d7bfd0968a3f5a	model
 ru	b8dad02e1363fb11	model
+ru	b8db09cea502f59b	model
 ru	b8e188b6d24386da	model
 ru	b8e1e0825ead0876	model
 ru	b8ea3e505778fdd2	model
@@ -82693,6 +82958,7 @@ ru	bdefd61b64ac707d	human Hand-corrected machine translation of the cloud copy s
 ru	bdf88c25e4d57ad5	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ru	bdff0cc4d26e1c9f	model
 ru	be060bcf9f2be335	model
+ru	be1c90cc14c8d7d0	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ru	be1e85fdb078669c	model
 ru	be1fd80ad04799fc	model
 ru	be2a484da376c3e5	model
@@ -82917,6 +83183,7 @@ ru	c57c88a92e0100b7	model
 ru	c58187cbff458d20	model
 ru	c589d97441122fa5	model
 ru	c58bc5856202d185	model
+ru	c58d610176a33e67	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 ru	c58e9fe357b18032	model (verified in sysmanage-docs)
 ru	c5913e07bec05dfe	model
 ru	c5929065adaaa5d8	model
@@ -82992,6 +83259,7 @@ ru	c7d2b16c73215a69	model
 ru	c802b9e6b2cfa7d7	human hand-translated (28.16 release upgrades); placeholders, product and tool names checked
 ru	c803ef4226e9ca36	model
 ru	c80c768ba10b636c	model
+ru	c811bdd5e73e95ff	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	c82ba63f1c211763	model
 ru	c830c249957f68a6	model
 ru	c83be6321856ec06	model
@@ -83209,6 +83477,7 @@ ru	cf23155ae1dd4b9a	model
 ru	cf28e49045add077	model
 ru	cf2f0690428c794f	model
 ru	cf3801a011ce9223	model
+ru	cf4f63a5bcdcd4d1	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	cf53a7036fc5eb6a	model
 ru	cf55ef86bb25548c	model
 ru	cf58fb1c0c624f84	model
@@ -83379,6 +83648,7 @@ ru	d4a9ff256bc1ccd6	model
 ru	d4b4e99dca99a6c2	model
 ru	d4bc91823199b648	model
 ru	d4bf0d1198e46437	model
+ru	d4ce71c65d8de13c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	d4d77a501bf76d37	model
 ru	d4db21d76d0ad75b	model
 ru	d4dfe7501f76fac3	model
@@ -83435,6 +83705,7 @@ ru	d7051d0a6cc9c735	model
 ru	d715398bcbfe4652	model
 ru	d7313775c7fd580c	model
 ru	d75c50d68e50d238	model
+ru	d7607bfb718ab74b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	d7608b50000e17d0	model
 ru	d76dea6dc9d213df	model
 ru	d773a8d20a90e1da	model
@@ -83603,6 +83874,7 @@ ru	dc8f8a89b629fc70	human Hand-translated (clone to a virtual machine), reviewed
 ru	dc9d70881324e551	model
 ru	dca0bd312fd80a92	model
 ru	dca1b3f3e25456bf	model
+ru	dca337a47e6f4ecc	model
 ru	dca7d58daea401df	model
 ru	dcab95ca40298da6	model
 ru	dcafc9f28daf51e4	model
@@ -83803,6 +84075,7 @@ ru	e28de598c243ca80	model
 ru	e2995cf45c1c850c	model
 ru	e2a79f76aabd594d	human hand-translated 2026-12-20 (28.4 request certificates)
 ru	e2aa5cf3ae63c03b	model
+ru	e2b02b68e26bc82f	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	e2b142a8d9f7153b	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 ru	e2b2d5ea537e256a	model
 ru	e2b3a180bd1c635e	model
@@ -84574,6 +84847,7 @@ ru	fb92c2ad27b1eee7	human Hand-translated (kernel and package cleanup, 27.8), re
 ru	fba49c5efef8cfc4	human hand-reviewed 2026-10-10; the 8b judge disagreed (known over-strict on short strings)
 ru	fba51f7c1928d3a5	model
 ru	fbaee5c2c304d87c	model
+ru	fbb8cbda3100eff2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 ru	fbbb075b21f8e7fc	model
 ru	fbbb4a7bbbe9d59a	model
 ru	fbbba3ebd6ded90e	model
@@ -84684,6 +84958,7 @@ ru	ff2c3d675173cdff	model
 ru	ff3b80638041ade2	model
 ru	ff3f18c1f57b84b2	model
 ru	ff40751d54d2908c	model
+ru	ff44b2ac0272dd8f	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 ru	ff4588765b35e4fb	model
 ru	ff4d57d4870741bc	model
 ru	ff56bc4d27926157	model
@@ -84843,6 +85118,7 @@ zh_CN	037746cc6e9b2d61	model
 zh_CN	0398eb84b2d19ba0	model
 zh_CN	039998f84ae9559c	model
 zh_CN	03ac47569b2a6bd6	model
+zh_CN	03ca6b66c49ced14	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	03cd17b81bdb58aa	model
 zh_CN	03cf7fdeef10265b	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	03d3794f94968335	model
@@ -85111,6 +85387,7 @@ zh_CN	0c4dce37d8be1d1d	model
 zh_CN	0c4e96acd46b6e85	human Hand-translated (compliance check details, withdrawn proposals), reviewed
 zh_CN	0c54d3d136622ae3	model
 zh_CN	0c63df4305b200f0	model
+zh_CN	0c6cd7e0b7f973a2	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	0c6e753db246a640	model
 zh_CN	0c7048c3edf5c36e	model
 zh_CN	0c7166b88a61e6ab	model
@@ -85249,6 +85526,7 @@ zh_CN	10e76e95fa283ca7	model (verified in sysmanage-docs)
 zh_CN	10ea3d6fb67a1b88	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	10fa0180ee738d0b	model
 zh_CN	10fbd9df5f15eb97	model
+zh_CN	1102d5773303ceb4	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_CN	1103fe6e8208a65a	model
 zh_CN	110a71cd7da327eb	model
 zh_CN	11174b44ee2c1ffe	model
@@ -85374,6 +85652,7 @@ zh_CN	14fcf3e77622bd39	model
 zh_CN	14ff2579dcf04222	model
 zh_CN	150492e43d2c16d9	model
 zh_CN	150d1217a8c064a5	model
+zh_CN	15124a854d6ae393	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	152b5ffd5087e9d7	model
 zh_CN	152d28bc27700890	model
 zh_CN	15332329aa200f68	model
@@ -85436,7 +85715,6 @@ zh_CN	172ad2c206606384	model
 zh_CN	1759104e2dbccca7	model
 zh_CN	176137e482f85a8b	model
 zh_CN	1763c82e0aa3e816	model
-zh_CN	17693dee934db184	model
 zh_CN	176fbf0272a083b7	model
 zh_CN	177448c60520e103	model
 zh_CN	177c32ce8049d19c	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
@@ -85525,7 +85803,6 @@ zh_CN	1a7b0d141813f755	human hand translation for backups of hosts that are gone
 zh_CN	1a7c47ec20a6870d	model
 zh_CN	1a80a21d1e5578c9	model
 zh_CN	1a95b96b1385d26b	model
-zh_CN	1a9b1113bebeb720	model
 zh_CN	1aa24e1bbdb1fdc1	model
 zh_CN	1abd903d20e04923	model
 zh_CN	1ad5ebc44410da6b	model
@@ -85534,6 +85811,7 @@ zh_CN	1ae828754bea3979	model
 zh_CN	1aef34d1805bde8d	model
 zh_CN	1af3ae69b53f32ad	model
 zh_CN	1b0de3fff0348b0e	model
+zh_CN	1b0f1a2dbd17aca9	human glossary term 个人档案 for the user's Profile page (Bryan 2026-12-22)
 zh_CN	1b180fe956f37bee	human Hand-translated (cloud copy dataset costs), reviewed for meaning and placeholders
 zh_CN	1b1b382980cec67f	model
 zh_CN	1b1d867368df7731	model
@@ -85553,6 +85831,7 @@ zh_CN	1b624505cb17ee01	model
 zh_CN	1b67344c4b8c77e1	model
 zh_CN	1b7c123daae535b6	model
 zh_CN	1b8085b2590f2ad7	model
+zh_CN	1b81d217264f7cd9	model
 zh_CN	1b9240a5b229a97f	model
 zh_CN	1ba9d96e8786173b	model
 zh_CN	1bb4fba6647033c7	model
@@ -85731,6 +86010,7 @@ zh_CN	21a958f80097275e	model
 zh_CN	21abfa4334eeb505	human Hand-reviewed: 气隙收集 = air-gap collections, standard term 气隙
 zh_CN	21ac8deee3aa8db4	model
 zh_CN	21b3853f161d6687	model
+zh_CN	21b3a2977a2789ff	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	21b7023d12be92ab	model
 zh_CN	21d8826b7275f3fe	model
 zh_CN	21eb709d62913ec5	model
@@ -86484,6 +86764,7 @@ zh_CN	397bcd349449fc34	model
 zh_CN	397d051a35ca2299	model
 zh_CN	398349b8923e4bb8	model
 zh_CN	3992ef713a2b3264	model
+zh_CN	39a2b8c3d6f0bd0e	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 zh_CN	39aa065111b38015	model
 zh_CN	39bbe75bb64a679e	human hand-translated by Claude, reviewed against the English (2026-11-13)
 zh_CN	39c939baa0e45dc9	model
@@ -86500,6 +86781,7 @@ zh_CN	3a5d87e2b4bf6177	model
 zh_CN	3a617ca9a1811b10	model
 zh_CN	3a6c45bcc734f13a	model
 zh_CN	3a6cb402befe7693	model
+zh_CN	3a7db608fd5c5b7a	model
 zh_CN	3a7dfac6620302ee	model
 zh_CN	3a88c87c46ce1ba8	model
 zh_CN	3a912bcaf41fbecc	model
@@ -86777,12 +87059,12 @@ zh_CN	42c5ffc2342e5889	model
 zh_CN	42d5a0fad7794323	model
 zh_CN	42dada58a0fe4764	model
 zh_CN	42e373b30f5d39a6	model
-zh_CN	42e394333a75255c	model
 zh_CN	42e8782fb812100c	model
 zh_CN	42ec99a252003dcf	model
 zh_CN	42f4a655a5d7f753	model
 zh_CN	42f6541eeee99168	model
 zh_CN	42fe58d5158eb903	model
+zh_CN	4305e6ad6f02b40c	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_CN	4307333dcb9d9238	model
 zh_CN	4309ea4ab4dbefec	model
 zh_CN	430bc0fc3fc8861a	model
@@ -87232,6 +87514,7 @@ zh_CN	52679af73d4c1b2c	model
 zh_CN	52767c91382568ca	model
 zh_CN	5279f47947b4cbd5	model
 zh_CN	527b712c0c361f04	model
+zh_CN	52999b0c39ab259c	model
 zh_CN	529c4ccced59ca9d	model
 zh_CN	52a40e5038ba5ddf	model
 zh_CN	52ab8f6e404497dc	model
@@ -87341,12 +87624,14 @@ zh_CN	567b0c07d35db261	model
 zh_CN	567cffafcc869cbf	model
 zh_CN	567dfc28e9e697fb	model
 zh_CN	5690b096b555f1ee	model
+zh_CN	569b1fd44be88b3d	human glossary term 个人档案 for the user's Profile page (Bryan 2026-12-22)
 zh_CN	56a35f74b5dbecb6	model
 zh_CN	56af974a8e95f52a	model
 zh_CN	56b074323696e226	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 zh_CN	56b3f780cb42d375	model
 zh_CN	56b46244e6dc25f1	model
 zh_CN	56b8e402847df906	model
+zh_CN	56bcd608fc8c3e74	model
 zh_CN	56c15d4aa44d3ce7	model
 zh_CN	56c3ca71f135e62c	model
 zh_CN	56d5f93a5ad40b6d	model
@@ -87439,6 +87724,7 @@ zh_CN	59d1b47ff8e5af3a	model
 zh_CN	59d770643284d471	model
 zh_CN	59d855c3babd807f	model
 zh_CN	59e282a30e9311a4	model
+zh_CN	59ecff087c672439	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_CN	59f0d17765b4d56f	model
 zh_CN	59f5617a821b0d3f	model
 zh_CN	59fc874459cde689	model
@@ -87511,6 +87797,7 @@ zh_CN	5c3c838bb78d2d1c	model
 zh_CN	5c425735ef99a181	model
 zh_CN	5c494528b73ee3d3	model
 zh_CN	5c4d204a96a1c644	model
+zh_CN	5c4d67fef24ac14a	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 zh_CN	5c5d8d9a2ebe1f18	model
 zh_CN	5c66e6960de4678c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	5c76126f25f50521	model
@@ -87600,6 +87887,7 @@ zh_CN	5faaf06f80034916	model
 zh_CN	5fab05ba54ebc4b5	model
 zh_CN	5fb2abade87fd9a7	model
 zh_CN	5fb90dcdd7415574	model
+zh_CN	5fbc49fd9a53723b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	5fbf86d8bab16919	model
 zh_CN	5fc465428b1a595c	human hand-translated by Claude, reviewed against the English (2026-11-13)
 zh_CN	5fcd7e8cc4e50e90	model
@@ -87821,6 +88109,7 @@ zh_CN	66c56d7dbe491a26	model
 zh_CN	66d69a99c6180964	model
 zh_CN	66d7d920bcc69ff5	model
 zh_CN	66dea74513d534e1	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+zh_CN	66ded8853a92b4ac	human glossary term 个人档案 for the user's Profile page (Bryan 2026-12-22)
 zh_CN	66ee22046d58ea5d	model
 zh_CN	66ee253b2a0e6306	model
 zh_CN	66fb1152b3cb56e1	model
@@ -88011,6 +88300,7 @@ zh_CN	6df2250752334944	model
 zh_CN	6df79ffe1f36f252	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 zh_CN	6df88402c46be6e6	model
 zh_CN	6e02c38308340033	model
+zh_CN	6e083e56fe7f80ac	human glossary term 个人档案 for the user's Profile page (Bryan 2026-12-22)
 zh_CN	6e219688361d50a1	model
 zh_CN	6e21a8601300e3c8	model
 zh_CN	6e2d44a2ace79c68	model
@@ -88440,7 +88730,6 @@ zh_CN	7c855d4e43a96295	model
 zh_CN	7c8e2ecab9da32fe	model
 zh_CN	7c9002f96c47e866	human hand-translated by Claude for the Restart SysManage now button (engine-update banner), reviewed against the English source and existing terminology
 zh_CN	7c93befee2eb1be1	model
-zh_CN	7ca10c728b386606	model
 zh_CN	7ca36cc1032f39c9	model
 zh_CN	7cac5111d8102144	model
 zh_CN	7caff62189d163f1	model
@@ -88534,7 +88823,6 @@ zh_CN	802b96e59bf53989	model
 zh_CN	802e38277339145c	model
 zh_CN	8031ebf6b069cecf	model
 zh_CN	80412c6d21a34b72	model
-zh_CN	8048f57c1eac6f81	model
 zh_CN	804b600c017170bb	model
 zh_CN	80636f80d7bd88ca	human Hand-translated (clone to a virtual machine), reviewed
 zh_CN	8064d0eec955cd82	model
@@ -88796,7 +89084,6 @@ zh_CN	8947fd2b4fae588c	model
 zh_CN	8954631ee02a6a98	model
 zh_CN	895db7797e0e83eb	model
 zh_CN	8961382384a433c7	model
-zh_CN	8964a26744787712	model
 zh_CN	89677950acf0eb58	model
 zh_CN	896968cc637e6991	model
 zh_CN	896af81b7bcaf3cb	model
@@ -89044,7 +89331,9 @@ zh_CN	90f364b788741817	model
 zh_CN	910132f1fd5eabe2	model
 zh_CN	91021c5be5468fb0	model
 zh_CN	9107439a20db8e8f	model
+zh_CN	9110546edd3b2803	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	9110600a3998939b	model
+zh_CN	912765062ab0df53	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	912a079db532ec5c	model
 zh_CN	91300bc2d6da4aa5	model
 zh_CN	9130b72090e18a5f	model
@@ -89894,6 +90183,7 @@ zh_CN	ad4a5973b0973d26	model
 zh_CN	ad4c9841394067f1	model
 zh_CN	ad4ca7986306ab22	model
 zh_CN	ad4e6057382e0aac	model
+zh_CN	ad652f8bd5d980a2	model
 zh_CN	ad6e792b785639be	model
 zh_CN	ad7270543fe655a5	model
 zh_CN	ad923ffd3828155f	model
@@ -90067,6 +90357,7 @@ zh_CN	b2f8e85a7f2fd2c2	model
 zh_CN	b2fa264c1eb10050	model
 zh_CN	b31a41059ff3a814	model
 zh_CN	b31bce6304af09cd	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
+zh_CN	b330ccd54061bc9d	model
 zh_CN	b33c27c22061dc23	model
 zh_CN	b34499eca5f775ab	model
 zh_CN	b349df07688e20ce	model
@@ -90115,6 +90406,7 @@ zh_CN	b4bd3409fb96284a	model
 zh_CN	b4beddca26a86909	model
 zh_CN	b4c2cc621fda8d72	model
 zh_CN	b4c3131aa274a18e	model
+zh_CN	b4c6d39de93c5e65	human glossary term 个人档案 for the user's Profile page (Bryan 2026-12-22)
 zh_CN	b4c7796038e54b24	model
 zh_CN	b4d59d509e76b673	model
 zh_CN	b4d601b0ff0095ea	model
@@ -90228,7 +90520,6 @@ zh_CN	b8aa02fb49ce19dc	model
 zh_CN	b8b43928b31acfb4	model
 zh_CN	b8d30d5653273316	model
 zh_CN	b8db59670fdb7bc0	model
-zh_CN	b8de36c7283f50c6	model
 zh_CN	b8dff8de4c1655f1	model
 zh_CN	b8f3ce85e36e1e6a	model
 zh_CN	b905050583fd04ea	model
@@ -90627,6 +90918,7 @@ zh_CN	c566253344af8a38	human hand-translation 2026-12-15 (fixed server error mes
 zh_CN	c5732a892946fa8e	model
 zh_CN	c57911e12d40737c	human hand-translated and reviewed 2026-12-19 (signature refresh before scans)
 zh_CN	c579d7310719f51f	model
+zh_CN	c57e21a57cd54300	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	c58351d9f43f3002	model
 zh_CN	c58b5d0532a9d776	model
 zh_CN	c595aceb89e5c465	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -91009,7 +91301,6 @@ zh_CN	d2490b2c0f121e85	model
 zh_CN	d24b6e7215b020ad	model
 zh_CN	d25ae65cdf6e52c8	model
 zh_CN	d25baa7f88ae010e	model
-zh_CN	d26d27a03ad6953b	model
 zh_CN	d27e3c7ea5143530	model
 zh_CN	d285d07e4f383147	model
 zh_CN	d2875b766284fa64	model
@@ -91041,6 +91332,7 @@ zh_CN	d38252b3dc437e75	model (verified in sysmanage-docs)
 zh_CN	d38de64e672072c1	model
 zh_CN	d396093cf2c0a950	model
 zh_CN	d3a45c843f5b192d	model
+zh_CN	d3a61db4a7e3d7c4	model
 zh_CN	d3b798b808998945	model
 zh_CN	d3c60d4bc65c6cd5	model
 zh_CN	d3c7073c85b83dec	model
@@ -91063,6 +91355,7 @@ zh_CN	d454b48a8a29d03b	model
 zh_CN	d45f85969a3a76a4	model
 zh_CN	d46299ebcc877983	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 zh_CN	d46b480d0d624656	model
+zh_CN	d46dd629838f41e3	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	d47434872ad0175e	model
 zh_CN	d4751506ae548971	model
 zh_CN	d4887e6dba4d5f69	model
@@ -91280,6 +91573,7 @@ zh_CN	dafd7415919f71d2	model
 zh_CN	db05e50bdaf59c5e	model
 zh_CN	db1dc2437f031fe9	model
 zh_CN	db26aeb42d0bf37d	model
+zh_CN	db337337db1da68b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	db36908c0041a2eb	model
 zh_CN	db3ba3e64b8ac0b0	model
 zh_CN	db3eeecd92f937f6	model
@@ -91609,6 +91903,7 @@ zh_CN	e5ddeeefac6f1eef	model
 zh_CN	e5e7f0e3cdb23c31	model
 zh_CN	e5e926c8165ba15a	human hand-translated 2026-12-15 (account/test emails), reviewed against English
 zh_CN	e5ebfab17185ce91	human Hand-translated 2026-12-18 (four-eyes for fleet-wide power: bulk host actions, malware, Ubuntu Pro, rate-based hold, schedule approval), reviewed for meaning and placeholders
+zh_CN	e5f0e1408512f511	human glossary term 个人档案 for the user's Profile (Bryan 2026-12-22)
 zh_CN	e5f4582a93832115	model
 zh_CN	e5f8068e3c9f58bf	model
 zh_CN	e601245a5c19a819	model
@@ -91712,6 +92007,7 @@ zh_CN	e9210baa164497a0	model
 zh_CN	e9297ce30b5d2774	model
 zh_CN	e92c8af0df0c31e8	model
 zh_CN	e92e6b2fede6f365	model
+zh_CN	e92ef43c801cf080	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_CN	e93855ec9e938ae7	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
 zh_CN	e944c259f167665b	model
 zh_CN	e94a6b890668d516	human Hand-translated (compliance check details, withdrawn proposals), reviewed
@@ -91775,6 +92071,7 @@ zh_CN	eafb0a6a44d6de73	human hand translation for backups of hosts that are gone
 zh_CN	eb00583dced45526	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_CN	eb17e8154365b3a2	model
 zh_CN	eb1ca1b3d63923f6	model
+zh_CN	eb20e80135f7edc0	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_CN	eb25a0f225186818	model
 zh_CN	eb26a2b230f46a46	model
 zh_CN	eb2956b11e7b42a9	model
@@ -91794,6 +92091,7 @@ zh_CN	eba356a7fb78096e	model
 zh_CN	eba447ca6c428aae	model
 zh_CN	eba4c9ec71b637a3	model
 zh_CN	ebbbbee7b6789432	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+zh_CN	ebbe04a10bafe3a5	model
 zh_CN	ebc7faf3d515bed9	model
 zh_CN	ebf9d263b04bd7de	model
 zh_CN	ebfe159cf984d496	model
@@ -91813,6 +92111,7 @@ zh_CN	ec572435f9a992b4	model
 zh_CN	ec5f8b402a13cec8	model
 zh_CN	ec601d8be48c2ebf	model
 zh_CN	ec60ed5d87b15956	model
+zh_CN	ec706826b6ff3ed4	human glossary term 个人档案 for the user's Profile (Bryan 2026-12-22)
 zh_CN	ec737e4fe387bb57	model
 zh_CN	ec7f3c3f49d79468	model
 zh_CN	ec8a30b0469e3bdb	model
@@ -92917,6 +93216,7 @@ zh_TW	0fe36bf6385f4434	model
 zh_TW	0fe51ef45ca3f0ed	model
 zh_TW	0ff0c629247c88af	human hand-translated for child host sizing (28.32)
 zh_TW	0ff30c0eddfb1e3c	model
+zh_TW	0ff3b726fcd5b98b	model
 zh_TW	0ff93111e046f08b	model
 zh_TW	0ffb8453ab1cfb81	model
 zh_TW	0ffb9367523c8085	model
@@ -93228,6 +93528,7 @@ zh_TW	1b490b1b7eb9cd8b	model
 zh_TW	1b520bf79c183b90	model
 zh_TW	1b59f5155e6467ab	model
 zh_TW	1b617cfb95640d23	model
+zh_TW	1b680844523fbc32	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	1b72f9ceaf7f5ebd	model
 zh_TW	1b77ff5619b4b743	model
 zh_TW	1b7c8500e2966059	model
@@ -93839,6 +94140,7 @@ zh_TW	2f55444ced2cd10f	model
 zh_TW	2f5a2fcd84bdd4e8	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	2f6398f9254ae5a4	model
 zh_TW	2f6ab97aa56c1a89	model
+zh_TW	2fa55112276bdce5	model
 zh_TW	2fc3f0d51b06a07c	model
 zh_TW	2fc7b866a7b1b24f	model
 zh_TW	2fc97b514b958b47	model
@@ -94185,6 +94487,7 @@ zh_TW	3a51f3d48061667a	model
 zh_TW	3a62b8187dcef267	model
 zh_TW	3a68b313817e7da6	model
 zh_TW	3a70fc4eb4f6d860	model
+zh_TW	3a7ef7374304218f	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	3a8873ed85ef6e41	model
 zh_TW	3a89baff02261bb5	human Hand-translated (clone to a virtual machine), reviewed
 zh_TW	3a8d51d1dacfaf55	model
@@ -94715,6 +95018,7 @@ zh_TW	4be4aaa50cb69cc6	model
 zh_TW	4be8c4e8839a2f83	model
 zh_TW	4c01147acb9cac49	model
 zh_TW	4c02673db8e338ee	model
+zh_TW	4c31a5e134248ff0	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	4c33e8276399579f	model
 zh_TW	4c3cd50b61d59c95	model
 zh_TW	4c422585ee549348	model
@@ -95911,6 +96215,7 @@ zh_TW	73e6bc400067b6e6	model
 zh_TW	73eb9ede0588abb5	model
 zh_TW	73f298ff1ea074a5	model
 zh_TW	73f4a1e38facef55	model
+zh_TW	73f856f341d3d3c8	model
 zh_TW	73fb7dda19ff15d6	model
 zh_TW	7402df687b47ecc9	model
 zh_TW	7411532360d52476	human hand-translated by Claude for 28.29 (server TLS certificate banner/card); placeholders and technical terms checked
@@ -96083,6 +96388,7 @@ zh_TW	78e677c49548dc77	model
 zh_TW	78f34183c07746f0	model
 zh_TW	78f5fc2e8fa29371	model
 zh_TW	78fe66cb9c062ece	model
+zh_TW	7902d39c8e77eb0b	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	79309279a2bbca15	model
 zh_TW	7937ad1c0b5da59c	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	79495651eba70c2f	model
@@ -96571,6 +96877,7 @@ zh_TW	8978461de1078d51	model
 zh_TW	897b4e2f1cefb063	model (verified in sysmanage-docs)
 zh_TW	897b55dfbed1b27a	model
 zh_TW	89838be2566f620f	model
+zh_TW	8984d649ed0d772c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	8987bf12d19e8bb7	model (verified in sysmanage-docs)
 zh_TW	89887a7eb56eab13	model
 zh_TW	8995183c0641b53d	model
@@ -96745,6 +97052,7 @@ zh_TW	8f44a12891c0dd42	model
 zh_TW	8f47d91f96355d27	model
 zh_TW	8f51990fe6888107	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
 zh_TW	8f6ed4d66acbbf92	model
+zh_TW	8f82013ea123169c	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	8f8272e1df597cba	model
 zh_TW	8f866fa7a0180e3f	model
 zh_TW	8f88387dce48ff16	model
@@ -97123,6 +97431,7 @@ zh_TW	9ba55728ecfff5a6	model
 zh_TW	9bac8d3262697850	model
 zh_TW	9bae0eadaf7d4ab5	model
 zh_TW	9bbd4591495ff174	model
+zh_TW	9bcd068958b4b2b6	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	9be0580746f2a1b3	model
 zh_TW	9be182dcb295b158	model
 zh_TW	9be2446a98c9d657	human Hand-translated 2026-12-18 (28.4/28.5 decisions: re-enroll code, OTLP TLS, unknown site count, pending cap, legacy federation signatures); reviewed for meaning, placeholders and existing catalog terms
@@ -97160,6 +97469,7 @@ zh_TW	9d0dce9b7eb6949e	model
 zh_TW	9d1a99bbc921eb23	model
 zh_TW	9d1fab2bb2f72461	model
 zh_TW	9d20f14b291af8c0	model
+zh_TW	9d226b36bf7c30d6	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_TW	9d2da4e9cd15f965	model
 zh_TW	9d3178dacfdff697	model
 zh_TW	9d3a4e752fc3a25d	model
@@ -97429,6 +97739,7 @@ zh_TW	a643926e746a765d	human hand translation
 zh_TW	a6486682d7fc75cf	model
 zh_TW	a64f40745bdb7553	model
 zh_TW	a65459a252b7fa24	model
+zh_TW	a661ea03426e03c7	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	a66ff55569c6eb29	model
 zh_TW	a681941772c829ca	model
 zh_TW	a683530eda3dc02e	model
@@ -97522,6 +97833,7 @@ zh_TW	a8f0f277b91d4a0e	model
 zh_TW	a90874a7214cf4ef	model
 zh_TW	a909d0b5c1be48c6	model
 zh_TW	a9151a0e14612f40	model
+zh_TW	a919960f477e51c6	model
 zh_TW	a91a85d504d35070	model
 zh_TW	a91b16670abb0b2e	model
 zh_TW	a91d8c5d815ed228	model
@@ -97724,6 +98036,7 @@ zh_TW	b05ddf1be283659f	model
 zh_TW	b061682cdafa1fdf	model
 zh_TW	b081dc87a75246ef	model
 zh_TW	b088cb84694bdfe1	model
+zh_TW	b09bf50a624332cd	model
 zh_TW	b0a0f05999b3076a	model
 zh_TW	b0a55127e985eac9	human reviewed hand translation of malware scan progress string (Claude review, not model-verified)
 zh_TW	b0a841c823b410cc	model
@@ -97879,6 +98192,7 @@ zh_TW	b5f487a301086472	model
 zh_TW	b612ef444ea46d96	model
 zh_TW	b615bc0b2f62cce3	model
 zh_TW	b618cfc4c16f20ae	model
+zh_TW	b61f430f29c09f74	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	b622e64e2a5cc218	model
 zh_TW	b63725830bbbf307	model
 zh_TW	b669dbd99a8dfef7	model
@@ -98239,6 +98553,7 @@ zh_TW	c1d502d116355947	model
 zh_TW	c1d991ee81055726	model
 zh_TW	c1d9ec12e02d35c5	model (verified in sysmanage-docs)
 zh_TW	c1de99b8984320ce	model
+zh_TW	c1e4fe16e737ce90	model
 zh_TW	c1ed535bfb4dcb5b	model
 zh_TW	c1f396e03bd6f03e	model
 zh_TW	c1ff45a6e2dc1a26	model
@@ -98265,6 +98580,7 @@ zh_TW	c2ed14403c680bbf	model
 zh_TW	c2f611aaef7ad5bb	human Hand-translated (post-quantum browser page), reviewed for meaning, product names and version numbers
 zh_TW	c2f619a9aade4d38	model
 zh_TW	c2f8f0a9e96d36d1	model
+zh_TW	c2f9d324fdd23c98	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_TW	c30dfbc323ec7dbf	model
 zh_TW	c31be10659e3f1f0	model
 zh_TW	c338f9547233b563	model
@@ -98512,6 +98828,7 @@ zh_TW	cbd1101b377065f7	human hand-translation 2026-12-15 (fixed server error mes
 zh_TW	cbd13deb6ad5ff42	model
 zh_TW	cbd39f9b682a85e7	model
 zh_TW	cbd3e9901f063f11	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
+zh_TW	cbd67bae63480be8	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_TW	cbde66bc129f27ca	model
 zh_TW	cbe5a8d28a714330	model
 zh_TW	cbe6d5d53c6e4d31	model
@@ -98520,6 +98837,7 @@ zh_TW	cbf3fa049c909497	model
 zh_TW	cbfb73b9f9782971	model
 zh_TW	cbfda922e56ee4ba	model
 zh_TW	cc10d041412841fd	model
+zh_TW	cc1306500bacc600	model
 zh_TW	cc20ee034914e2a7	human hand translation, reviewed (reboot deferral + interrupted retry, 2026-12-20)
 zh_TW	cc2e28a711eb9235	model
 zh_TW	cc2efc79ed081391	model
@@ -98916,6 +99234,7 @@ zh_TW	d7eb107063ac46f1	model
 zh_TW	d7efa6868224da7d	model
 zh_TW	d801cc4edc0a799e	model
 zh_TW	d81c46cd8ca71f15	model
+zh_TW	d81e4aa8309f683d	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	d82991b2ba6b802a	model
 zh_TW	d82cde7dfa83f6ae	model
 zh_TW	d831b97591c6728a	model
@@ -99029,6 +99348,7 @@ zh_TW	dc11f37b012e7248	model
 zh_TW	dc186729b47867b4	model
 zh_TW	dc1fce79b5eb4ce1	model
 zh_TW	dc2ededd861d9128	model
+zh_TW	dc30f7a4c6813fdf	model
 zh_TW	dc346a2d7d031fc9	model
 zh_TW	dc370d2b619e10e1	model
 zh_TW	dc3c6526e18b4b29	model
@@ -99202,6 +99522,7 @@ zh_TW	e2310fe12c9ea93d	model
 zh_TW	e2395b69ce98d5f8	model
 zh_TW	e25c87b9532ad3db	model
 zh_TW	e25d436310985ba8	model
+zh_TW	e264d45d06ad614b	human hand-translated and reviewed (passkey backup-code alert, 2026-12-22)
 zh_TW	e2719b0b49072053	model
 zh_TW	e2738394b82039e0	model
 zh_TW	e27599a6351eb2d9	model
@@ -99477,6 +99798,7 @@ zh_TW	eb7771507dbb1dbe	model
 zh_TW	eb81ceca47b9c2d6	model
 zh_TW	eb82158ea792aac9	model
 zh_TW	eb8d3fc0687bf09b	model
+zh_TW	eb9041757c026b97	human hand-translated and reviewed (passkey backup codes / posture check, 2026-12-22)
 zh_TW	eb91db181a1bc168	model
 zh_TW	eb9a4421bcfc3b5d	model
 zh_TW	eb9a7223c0023c67	model
@@ -99672,6 +99994,7 @@ zh_TW	f1d6ec7630d7d4f2	model
 zh_TW	f1dc33e19c1b76cb	model
 zh_TW	f1dc88850ed4e1dd	model
 zh_TW	f1edd086faed31fa	model
+zh_TW	f1f20effc717c436	human hand-translated 2026-12-22 (nginx proxy secret warning); site file rendered as 站台設定檔 per the glossary
 zh_TW	f1f512af79c3cbdf	model
 zh_TW	f1f6641b8fb32f4f	model
 zh_TW	f205ae2d29f3493f	model
@@ -100036,6 +100359,7 @@ zh_TW	fc78418145d1cdb2	model
 zh_TW	fc8a360ae7d23ef9	model
 zh_TW	fc9416b2cf7ba6db	model
 zh_TW	fc977b99d445a471	model
+zh_TW	fc9876aed18e140f	human hand-translated 2026-12-22 (nginx proxy secret warning); reviewed against the existing agentCertificates terms in this locale
 zh_TW	fc9d9ec1b01227ca	model
 zh_TW	fca061a48b84a999	model
 zh_TW	fca361bf84f66af3	model

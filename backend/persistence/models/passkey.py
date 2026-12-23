@@ -150,6 +150,10 @@ class UserPasskeyPreference(Base):
     # Set when an administrator resets the user's sign-in factors: the
     # phishing-resistant requirement's grace period starts again from here.
     grace_from = Column(DateTime, nullable=True)
+    # Argon2 hashes of the unused backup codes issued with the user's first
+    # passkey, for a user with no authenticator app (whose codes live on
+    # user_mfa_enrollment instead).  NULL when none were issued.
+    backup_codes_hashed = Column(JSON, nullable=True)
     updated_at = Column(DateTime, nullable=False, default=_utcnow, onupdate=_utcnow)
 
 
