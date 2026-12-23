@@ -87,6 +87,9 @@ def _bundle(tmp_path, key, version, minimum=None, mutate=None) -> str:
 def key(monkeypatch):
     signer = Ed25519PrivateKey.generate()
     monkeypatch.setattr(ms, "_TRUSTED_KEYS", [base64.b64encode(_raw(signer)).decode()])
+    # These bundles carry only the Ed25519 layer: the floor is what is tested
+    # here, the ML-DSA-87 layer in test_licensing_module_signature_pq.py.
+    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
     return signer
 
 

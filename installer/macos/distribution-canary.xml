@@ -6,7 +6,8 @@
 	<title>SysManage Canary</title>
 	<organization>org.sysmanage</organization>
 	<domains enable_localSystem="true"/>
-	<options customize="never" require-scripts="true" rootVolumeOnly="true" />
+	<!-- Native on Apple silicon: without hostArchitectures, Installer runs the scripts under Rosetta and asks for it where it is missing (an air-gapped Mac cannot download it). -->
+	<options customize="never" require-scripts="true" rootVolumeOnly="true" hostArchitectures="arm64,x86_64" />
 	<conclusion file="canary-conclusion.html" mime-type="text/html"/>
 	<choices-outline>
 		<line choice="default">

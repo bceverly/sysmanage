@@ -41,7 +41,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SIBLINGS = ROOT.parent
 TARGETS = ["sysmanage-agent"]
 # Every file directly in these directories (build caches excluded).
-SHARED_DIRS = ["installer/cross"]
+# installer/macos-wheels: the Intel macOS wheels both releases build
+# (ROADMAP 28.35, 2026-12-23).
+SHARED_DIRS = ["installer/cross", "installer/macos-wheels"]
 SHARED = [
     "installer/bsd-python/build-runtime.sh",
     "installer/bsd-python/pinned-install.sh",
@@ -81,6 +83,11 @@ SHARED = [
     "requirements-sbom.txt",
     "scripts/make_sbom.py",
     "tests/test_requirements_lock.py",
+    # The air-gap media's Windows / macOS wheel sets and the Intel macOS
+    # wheels' checks (airgap_wheels.py selfbuilt / extend), which both .pkg
+    # postinstalls run (2026-12-23).
+    "scripts/airgap_wheels.py",
+    "tests/test_macos_wheels.py",
 ]
 IGNORED_SUFFIXES = (".pyc", ".pyo", ".swp", "~")
 

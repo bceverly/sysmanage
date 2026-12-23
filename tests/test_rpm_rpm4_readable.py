@@ -82,3 +82,21 @@ def test_the_release_leaves_an_rpm4_signed_package_alone_and_checks_the_rest():
     assert step.count(check) == 2
     assert '!= "(none)" ]; then\n                  continue' in step
     assert "has no v4 header signature after rpmsign" in step
+
+
+def test_suse_venv_never_links_the_builders_own_python():
+    """The openSUSE RPM's venv links a Python the installed system has.
+
+    The release builds it on Ubuntu, where python3 is a toolcache copy under
+    /opt/hostedtoolcache: 3.16.1.22's .venv/bin/python3 pointed there and the
+    server could not start on any SUSE machine (lab, 2026-12-23).  A builder
+    whose interpreter is not the system /usr/bin one bundles the pinned Python.
+    """
+    spec = _read(ROOT / "installer/opensuse/sysmanage.spec")
+    guard = spec.index("SM_BUILD_PYTHON=%{suse_python_bin}")
+    venv = spec.index('"$SYSMANAGE_PYTHON" -m venv %{buildroot}/opt/sysmanage/.venv')
+    assert guard < venv
+    block = spec[guard:venv]
+    assert '!= "/usr/bin/%{suse_python_bin}"' in block
+    assert '--python "$SM_BUILD_PYTHON"' in block
+    assert "--python %{suse_python_bin})" not in block

@@ -135,3 +135,39 @@ jobs:
       - name: mypy
         if: always()
         run: make analyze-types PYTHON=.venv/bin/python
+
+  # The Windows part of the server's air-gap media, built as an operator
+  # builds it: every Windows file that must be signed (the Visual C++
+  # runtime, PostgreSQL's programs and libraries) is checked with
+  # osslsigncode against pinned roots, and the PostgreSQL zip against its
+  # pinned SHA-256 and SHA-512; a bad or missing signature fails the build
+  # (scripts/airgap_authenticode.sh).  osslsigncode comes from
+  # scripts/install-osslsigncode.sh: the runner's package where it is new
+  # enough, otherwise the hash-pinned source.
+  airgap-windows-media:
+    name: Air-gap media, Windows part (signatures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso jq unzip cmake build-essential \
+            libssl-dev libcurl4-openssl-dev zlib1g-dev
+          scripts/install-osslsigncode.sh
+          osslsigncode --version | head -1
+
+      - name: Build the Windows part of the server media
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PLATFORMS: windows
+          SKIP_RESOURCE_CHECK: "1"
+        run: |
+          mkdir -p "$RUNNER_TEMP/airgap"
+          DEST_DIR="$RUNNER_TEMP/airgap" STAGING_DIR="$RUNNER_TEMP/airgap/stage" \
+            TMPDIR="$RUNNER_TEMP" scripts/buildAirGapBundle.sh server
+          grep -E '^(postgresql-windows|vcredist-windows)' "$RUNNER_TEMP/airgap/stage/MANIFEST.txt"

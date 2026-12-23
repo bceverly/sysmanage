@@ -467,6 +467,19 @@ try {
     # non-English Windows.
     $TlsDir = Join-Path $ConfigDir "tls"
     New-Item -ItemType Directory -Force -Path $TlsDir | Out-Null
+    # And the whole of C:\ProgramData\SysManage: its logs, the OpenBAO
+    # fingerprint and the restart request live there too, and ProgramData
+    # lets every local user read it and create files in it.  The whole DACL
+    # in one step (icacls /grant:r would leave another account's explicit
+    # entries), after taking ownership; what inherits follows.
+    try {
+        icacls $ConfigDir /setowner "*S-1-5-32-544" /T /C /Q | Out-Null
+        $ConfigAcl = Get-Acl -LiteralPath $ConfigDir -ErrorAction Stop
+        $ConfigAcl.SetSecurityDescriptorSddlForm("D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)", "Access")
+        Set-Acl -LiteralPath $ConfigDir -AclObject $ConfigAcl -ErrorAction Stop
+    } catch {
+        Write-Log "WARNING: could not restrict access to ${ConfigDir}: $_"
+    }
     foreach ($secret in @($ConfigFile, $TlsDir)) {
         if (Test-Path $secret) {
             $grant = if ((Get-Item $secret).PSIsContainer) { "(OI)(CI)F" } else { "F" }

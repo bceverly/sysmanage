@@ -76,7 +76,11 @@ permissions:
 # inspect <tag>` (or the registry's manifest API) and copy the index
 # digest; tests/test_workflow_pins.py fails on a tag-only image.
 env:
-  BINFMT_IMAGE: tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
+  # mirror.gcr.io by name, not through the daemon's registry-mirrors: when the
+  # mirror hiccups Docker falls back to Docker Hub's anonymous pull limit
+  # (toomanyrequests, pq-native-arch riscv64, 2026-12-23).  The digest pins
+  # the same image whichever registry serves it.
+  BINFMT_IMAGE: mirror.gcr.io/tonistiigi/binfmt:qemu-v10.0.4@sha256:8f58e6214f4cc9dc83ce8f5acad1ece508eb6b20e696a8c1e9f274481982c541
 
 # Release and publish jobs run on a named runner image (ubuntu-26.04),
 # never ubuntu-latest: GitHub moves -latest to a new release on its own
@@ -2013,6 +2017,15 @@ jobs:
       FRONTEND_PREBUILT: "1"
     steps: *macos-package-steps
 
+  # x86_64 macOS wheels for Intel Macs (macos-x86_64-wheels.yml):
+  # argon2-cffi-bindings, bcrypt, cbor2 and cryptography, which PyPI publishes
+  # for arm64 only at the locked versions.  The release attaches them for the
+  # air-gap media; optional, like the emulated processors (a failure only
+  # leaves them off the media).
+  build-macos-x86_64-wheels:
+    if: startsWith(github.ref, 'refs/tags/')
+    uses: ./.github/workflows/macos-x86_64-wheels.yml
+
   build-netbsd-pkg:
     name: Build NetBSD Package (${{ matrix.name }} ${{ matrix.arch }})
     runs-on: ubuntu-26.04
@@ -3249,7 +3262,7 @@ jobs:
     # made them.  !cancelled() replaces the implicit success(), which
     # would skip this job when ANY job above it (optional ones included)
     # did not succeed -- how v3.16.1.3 lost its whole release.
-    needs: [i18n-gate, ci, security-gate, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-macos-pkg, build-macos-pkg-retry1, build-macos-pkg-retry2, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, build-cross-bsd-components, pq-native-arch]
+    needs: [i18n-gate, ci, security-gate, build-frontend, build-ubuntu, build-openbsd-port, build-openbsd-libs, build-freebsd-npm-distfile, build-openbsd-packages, build-openbsd-packages-emulated, build-centos-rpm, build-el9-rpm, build-opensuse-rpm, build-freebsd-pkg, build-freebsd-pkg-cross, build-macos-pkg, build-macos-pkg-retry1, build-macos-pkg-retry2, build-macos-x86_64-wheels, build-netbsd-pkg, build-netbsd-pkg-cross, build-windows-msi-x64, build-windows-msi-arm64, build-alpine, build-alpine-emulated, build-sysmanage-nginx, build-sysmanage-nginx-emulated, build-sysmanage-nginx-bsd, build-sysmanage-nginx-openbsd, build-cross-bsd-components, pq-native-arch]
     if: >-
       ${{ !cancelled()
       && needs.i18n-gate.result == 'success'
@@ -3367,6 +3380,9 @@ jobs:
                       "alpine-ppc64le", "alpine-s390x", "alpine-riscv64"):
               legs.append((f"sysmanage-nginx-{leg}", f"sysmanage-nginx {leg}",
                            [f"sysmanage-nginx ({leg})"]))
+          legs.append(("macos-x86_64-wheels",
+                       "Intel macOS wheels for the air-gap media (argon2-cffi-bindings, bcrypt, cbor2, cryptography)",
+                       ["build-macos-x86_64-wheels / *"]))
 
           results = {}
           try:
@@ -3440,6 +3456,11 @@ jobs:
           find artifacts/ -name "*.sha256" -exec cp {} release-files/ \;
           find artifacts/ -name "*.sha512" -exec cp {} release-files/ \;
           find artifacts/ -name "*.json" -exec cp {} release-files/ \;
+          # The Intel macOS wheels we build (macos-x86_64-wheels.yml; their
+          # record, macos-x86_64-wheels.json, came with the line above), for
+          # the air-gap media.  From that artifact only: the foreign-processor
+          # wheel artifacts are not release files.
+          find artifacts/macos-x86_64-wheels -name "*.whl" -exec cp {} release-files/ \; 2>/dev/null || true
 
           # Remove any empty files (GitHub rejects files with size < 1 byte)
           echo "Removing any empty files..."
@@ -4630,8 +4651,10 @@ jobs:
           retention-days: 90
 
   # Deploy to Launchpad PPA - Matrix strategy for parallel uploads
-  # riscv64 wheels for the Launchpad upload: see riscv64-wheels.yml.  A
-  # failure there costs only the riscv64 build, never the amd64/arm64 upload.
+  # ppc64le and s390x wheels for the Launchpad upload (riscv64-wheels.yml,
+  # which also builds riscv64's: the PPA stopped building riscv64 on
+  # 2026-12-23, so those are not uploaded).  A failure there costs only that
+  # processor's build, never the amd64/arm64 upload.
   #
   # Both this and deploy-launchpad wait for build-ubuntu (the .deb that
   # proves the source package builds), not for `release`: release waits for
@@ -4983,10 +5006,13 @@ jobs:
           echo "Generating SBOM files..."
           make sbom
 
-      # Only the riscv64, ppc64el and s390x builds put these in their .deb
+      # Only the ppc64el and s390x builds put these in their .deb
       # (debian/rules), each from its own <arch>-wheels/; a processor whose
-      # wheel build failed fails only its own Launchpad build.
-      - name: Add riscv64, ppc64le and s390x wheels
+      # wheel build failed fails only its own Launchpad build.  No riscv64:
+      # the PPA stopped building it on 2026-12-23 (Launchpad's riscv64 queue
+      # outlasted the time between releases, so every riscv64 build was
+      # skipped as superseded), so its wheels stay out of the upload.
+      - name: Add ppc64le and s390x wheels
         id: foreign
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -4994,11 +5020,11 @@ jobs:
           pattern: "*-wheels-${{ matrix.release }}"
           path: foreign-wheels
 
-      - name: Report riscv64, ppc64le and s390x wheels
+      - name: Report ppc64le and s390x wheels
         env:
           RELEASE: ${{ matrix.release }}
         run: |
-          for arch in riscv64 ppc64le s390x; do
+          for arch in ppc64le s390x; do
             mkdir -p "$arch-wheels"
             if [ -d "foreign-wheels/$arch-wheels-$RELEASE" ]; then
               mv "foreign-wheels/$arch-wheels-$RELEASE"/*.whl "$arch-wheels/" 2>/dev/null || true
@@ -5045,7 +5071,7 @@ jobs:
 
           # Launchpad builds sysmanage per architecture (debian/control keeps
           # "all" for the GitHub/R2 builds, whose filenames depend on it): the
-          # riscv64, ppc64el and s390x builds ship the wheels PyPI lacks
+          # ppc64el and s390x builds ship the wheels PyPI lacks
           # (debian/rules).
           sed -i '/^Package: sysmanage$/,/^Architecture:/ s/^Architecture: all$/Architecture: any/' debian/control
           grep -A1 '^Package: sysmanage$' debian/control | grep -q 'Architecture: any' \

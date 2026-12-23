@@ -183,3 +183,15 @@ def test_the_windows_media_installer_checks_the_runtime_signature():
     assert 'Join-Path $InstallDir "wheels"' in text
     assert 'Join-Path $Media "openbao\\bao.exe"' in text
     assert "Invoke-WebRequest" not in text and "DownloadFile" not in text
+
+
+def test_the_builder_stages_the_selfbuilt_intel_wheels():
+    """Intel Macs (2026-12-23): the release's self-built x86_64 wheels go
+    into wheels-x86_64 only through airgap_wheels.py selfbuilt (published
+    digests, the record's locked source archive), each in the MANIFEST."""
+    text = BUILDER.read_text(encoding="utf-8")
+    assert '[[ "$target" == macos-x86_64 && -f "$dest/MISSING.txt" ]]' in text
+    assert 'airgap_wheels.py" selfbuilt' in text
+    assert "_manifest macos-selfbuilt-wheels macos" in text
+    assert "MACOS_SELFBUILT_WHEELS" in text
+    assert "macos-x86_64-wheels[.]json)([.]sha(256|512))?$" in text

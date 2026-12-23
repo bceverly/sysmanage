@@ -25,6 +25,12 @@
 #   * docker (or podman aliased to docker)
 #   * xorriso or genisoimage
 #   * curl, awk, jq
+#   * for the Windows part: osslsigncode (scripts/airgap_authenticode.sh
+#     OSSLSIGNCODE_VERSION or newer; scripts/install-osslsigncode.sh installs
+#     it) and unzip.  The Authenticode signatures of the Visual C++ runtime
+#     and of PostgreSQL's programs and libraries are checked against
+#     scripts/airgap-authenticode-roots.pem; a bad or missing one fails the
+#     build.
 #
 # Output:
 #   $DEST_DIR/sysmanage-(server|agent)-bundle.iso
@@ -161,6 +167,9 @@ ALLOW_PARTIAL_BUNDLE="${ALLOW_PARTIAL_BUNDLE:-0}"
 # Where on the host THIS script lives -- needed to find installer assets
 # (the dispatcher install.sh) regardless of the cwd we're invoked from.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Authenticode checks of the Windows files (osslsigncode).
+# shellcheck source=scripts/airgap_authenticode.sh
+source "$SCRIPT_DIR/airgap_authenticode.sh"
 DISPATCHER_SH="${SCRIPT_DIR}/../installer/airgap-bundle/install.sh"
 # The hash-pinned Python download (ROADMAP 28.28), mounted read-only into
 # every Linux container at /hashpin: scripts/airgap_pinned_wheels.sh and the
@@ -327,6 +336,14 @@ for cmd in docker curl jq awk xorrisofs; do
     || die "missing required tool: $cmd
 Install with:  sudo apt install xorriso docker.io curl jq"
 done
+
+# The Windows part checks the signatures of what it stages: no osslsigncode
+# (or an old one), no build.
+if [[ " $PLATFORMS " == *" windows "* ]]; then
+  authenticode_check_tool || die "osslsigncode is required for the Windows part of the media (see above)."
+  command -v unzip >/dev/null 2>&1 \
+    || die "missing required tool: unzip (the PostgreSQL zip's signatures are checked).  Install with:  sudo apt install unzip"
+fi
 
 docker info >/dev/null 2>&1 \
   || die "docker daemon not reachable.  Start it (sudo systemctl start docker) and add yourself to the docker group (sudo usermod -aG docker \$USER ; re-login)."
@@ -1791,6 +1808,9 @@ _stage_wheels() {
       warn "[$os] no $proc wheel set on the media"
       continue
     fi
+    if [[ "$target" == macos-x86_64 && -f "$dest/MISSING.txt" ]]; then
+      _stage_selfbuilt_wheels "$dest" "$python" "$py" "${lock_args[@]}"
+    fi
     count=$(find "$dest" -name '*.whl' | wc -l)
     missing=""
     [[ -f "$dest/MISSING.txt" ]] && missing=", no wheel for: $(tr '\n' ' ' < "$dest/MISSING.txt")"
@@ -1803,13 +1823,58 @@ _stage_wheels() {
   rm -rf "$locks"
 }
 
+# The x86_64 macOS wheels the release built (installer/macos-wheels/build.sh,
+# .github/workflows/macos-x86_64-wheels.yml) for the projects $1/MISSING.txt
+# names, PyPI having none: each wheel with its .sha256 and .sha512 from the
+# release, and macos-x86_64-wheels.json, which names the locked source
+# archive (both digests) each was built from.  scripts/airgap_wheels.py
+# selfbuilt holds them to all of it and to the lock ($4...), copies them into
+# $1 with requirements-lock-selfbuilt.txt (the .pkg's postinstall adds those
+# digests to the lock) and takes them off MISSING.txt.  CPython $2, the
+# build host's Python $3.  MACOS_SELFBUILT_WHEELS=DIR takes the same files
+# from DIR (a local build.sh run) instead of the release.
+_stage_selfbuilt_wheels() {
+  local dest="$1" python="$2" py="$3" src out line
+  shift 3
+  if [[ -n "${MACOS_SELFBUILT_WHEELS:-}" ]]; then
+    src="$MACOS_SELFBUILT_WHEELS"
+  else
+    src=$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-selfbuilt-XXXXXX")
+    if ! _fetch_release_assets '(-macosx_[0-9_]+_x86_64[.]whl|^macos-x86_64-wheels[.]json)([.]sha(256|512))?$' '' "$src" >/dev/null; then
+      warn "[macos] the release has no self-built x86_64 wheels; Intel Macs need the index for: $(tr '\n' ' ' < "$dest/MISSING.txt")"
+      rm -rf "$src"
+      return
+    fi
+  fi
+  if out=$("$py" "$SCRIPT_DIR/airgap_wheels.py" selfbuilt "$@" "$dest" --from "$src" \
+      --target macos-x86_64 --python "$python"); then
+    while IFS= read -r line; do
+      [[ "$line" == "SELFBUILT "* ]] || continue
+      _manifest macos-selfbuilt-wheels macos "wheels-x86_64/${line#SELFBUILT }"
+    done <<<"$out"
+  else
+    [[ "$ALLOW_PARTIAL_BUNDLE" == 1 ]] || die "[macos] the self-built x86_64 wheels failed their checks (ALLOW_PARTIAL_BUNDLE=1 to ship without them)"
+    warn "[macos] the self-built x86_64 wheels failed their checks -- left out"
+  fi
+  [[ -n "${MACOS_SELFBUILT_WHEELS:-}" ]] || rm -rf "$src"
+}
+
+# A file that must carry a valid signature does not: recorded here, and the
+# build stops once every platform has run (a background platform build
+# cannot stop the script itself).
+_signature_failure() {
+  warn "$*"
+  printf '%s\n' "$*" >> "$STAGING_DIR/SIGNATURE-FAILURES.txt"
+}
+
 # The Visual C++ runtime (2015-2022) for each processor: the server MSI's
 # check-python.ps1 and the agent MSI's Python need it, and check-python.ps1
 # would download it.  Microsoft's aka.ms link always serves the current
 # build, so there is no SHA-256 to pin: the file must carry a valid
 # Authenticode signature by Microsoft Corporation, checked here with
-# osslsigncode when the build host has it, and by install-windows.ps1 on the
-# target before it runs it.
+# osslsigncode against the pinned roots (scripts/airgap_authenticode.sh;
+# a bad or missing signature fails the build), and by install-windows.ps1
+# on the target before it runs it.
 _stage_vcredist() {
   local outdir="$1" arch file
   for arch in x64 arm64; do
@@ -1817,16 +1882,55 @@ _stage_vcredist() {
     if ! curl -fsSL -o "$file" "https://aka.ms/vs/17/release/vc_redist.$arch.exe"; then
       warn "[windows] vc_redist.$arch.exe did not download"; rm -f "$file"; continue
     fi
-    if command -v osslsigncode >/dev/null 2>&1; then
-      if ! osslsigncode verify -in "$file" 2>&1 | grep -q "Subject:.*O=Microsoft Corporation"; then
-        warn "[windows] vc_redist.$arch.exe is not signed by Microsoft Corporation -- left out"
-        rm -f "$file"; continue
-      fi
-    else
-      warn "[windows] osslsigncode is not installed: vc_redist.$arch.exe's signature is checked on the target only"
+    if ! authenticode_verify "$file" "Microsoft Corporation"; then
+      rm -f "$file"
+      _signature_failure "[windows] vc_redist.$arch.exe is not validly signed by Microsoft Corporation"
+      continue
     fi
+    log "[windows] vc_redist.$arch.exe: Authenticode signature by Microsoft Corporation verified"
     _manifest vcredist-windows windows "vc_redist.$arch.exe"
   done
+}
+
+# A pin ($1: PgZipName, PgZipSha256, PgZipSha512) from install-windows.ps1,
+# which checks the same values on the target: one source for both.
+_pg_windows_pin() {
+  sed -n "s/^\\\$$1 = \"\\([^\"]*\\)\".*/\\1/p" \
+    "$SCRIPT_DIR/../installer/airgap-bundle/install-windows.ps1" | head -1
+}
+
+# PostgreSQL for the Windows server (x64; EnterpriseDB publishes no ARM64
+# binaries zip): the EDB binaries zip install-windows.ps1 installs and
+# initializes when the host has no PostgreSQL.  Held to the pinned SHA-256
+# AND SHA-512, and every .exe and .dll in its bin and lib folders must be
+# validly signed by EnterpriseDB Corporation; otherwise the build fails.
+_stage_postgresql_windows() {
+  local outdir="$1" name sha256 sha512 zip check
+  name=$(_pg_windows_pin PgZipName)
+  sha256=$(_pg_windows_pin PgZipSha256)
+  sha512=$(_pg_windows_pin PgZipSha512)
+  if [[ -z "$name" || ${#sha256} -ne 64 || ${#sha512} -ne 128 ]]; then
+    _signature_failure "[postgresql] no PostgreSQL pins in install-windows.ps1"; return
+  fi
+  zip="$outdir/$name"
+  log "[postgresql] fetching $name"
+  if ! curl -fsSL -o "$zip" "https://get.enterprisedb.com/postgresql/$name"; then
+    rm -f "$zip"; _signature_failure "[postgresql] $name did not download"; return
+  fi
+  if [[ "$(sha256sum "$zip" | cut -d' ' -f1)" != "$sha256" \
+        || "$(sha512sum "$zip" | cut -d' ' -f1)" != "$sha512" ]]; then
+    rm -f "$zip"; _signature_failure "[postgresql] $name does not match its pinned SHA-256 and SHA-512"; return
+  fi
+  check=$(mktemp -d "${TMPDIR:-/var/tmp}/sysmanage-pgsig-XXXXXX")
+  unzip -q "$zip" 'pgsql/bin/*' 'pgsql/lib/*' -d "$check"
+  if ! authenticode_verify_tree "EnterpriseDB Corporation" "$check/pgsql/bin" "$check/pgsql/lib"; then
+    rm -rf "$check" "$zip"
+    _signature_failure "[postgresql] $name: not every program and library is validly signed by EnterpriseDB Corporation"
+    return
+  fi
+  rm -rf "$check"
+  log "[postgresql] staged $name (SHA-256 + SHA-512 pinned, EnterpriseDB signatures verified)"
+  _manifest postgresql-windows windows "$name"
 }
 
 build_windows() {
@@ -1853,6 +1957,7 @@ build_windows() {
   if [[ "$PRODUCT" == "server" ]]; then
     _stage_openbao "$outdir" binary-windows
     _stage_nginx_windows "$outdir"
+    _stage_postgresql_windows "$outdir"
   else
     # The agent MSI carries its Python (installer/python/pinned_python.py's
     # version), not its dependencies: its install.ps1 takes them from the
@@ -1873,7 +1978,8 @@ build_windows() {
 echo "Windows installs are run on the Windows host, from an elevated PowerShell:"
 echo "  powershell -ExecutionPolicy Bypass -File <media>\\windows\\install-windows.ps1"
 echo "It installs the Visual C++ runtime and puts the agent's wheels (or the"
-echo "server's OpenBAO and nginx) where the MSI looks, then runs the MSI:"
+echo "server's OpenBAO and nginx) where the MSI looks, then runs the MSI; for"
+echo "the server, on a host with no PostgreSQL, it installs PostgreSQL first:"
 echo "  ${list}"
 EOF
   chmod +x "$outdir/install.sh"
@@ -2324,6 +2430,7 @@ _gh_api "https://api.github.com/repos/$(_gh_owner_repo)/releases/latest" > "$REL
 # MANIFEST.txt starts empty for this build (STAGING_DIR may be reused).
 mkdir -p "$STAGING_DIR"
 : > "$STAGING_DIR/MANIFEST.txt"
+rm -f "$STAGING_DIR/SIGNATURE-FAILURES.txt"
 
 # Run all platforms (serial or parallel based on $PARALLEL).
 if [[ "$PARALLEL" -le 1 ]]; then
@@ -2386,6 +2493,10 @@ log "  succeeded     (${#_built[@]}): ${_built[*]:-none}"
   && warn "  failure logs: $BUNDLE_LOG_DIR/<platform>.log"
 log "============================================================"
 
+if [[ -s "$STAGING_DIR/SIGNATURE-FAILURES.txt" ]]; then
+  die "files that must be signed (or pinned) failed their check -- no ISO built:
+$(cat "$STAGING_DIR/SIGNATURE-FAILURES.txt")"
+fi
 if (( ${#_built[@]} == 0 )); then
   die "no platforms produced output -- every builder failed or stubbed (logs: $BUNDLE_LOG_DIR)"
 fi

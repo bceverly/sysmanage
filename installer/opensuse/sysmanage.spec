@@ -181,9 +181,18 @@ cp -r frontend/public %{buildroot}/opt/sysmanage/frontend/
 # (3.12, OpenSSL 3.5) in /opt/sysmanage/python, from the vendor tarball's
 # python/ (OBS builds have no network) with its cp312 wheels.  With no
 # archive there, the system Python is used and the build log says so.
+# The venv's interpreter link must name a Python the installed system has.
+# The release builds this RPM on Ubuntu, where python3 is a toolcache copy
+# (/opt/hostedtoolcache/...): its venv pointed there and the server could not
+# start on any SUSE machine (3.16.1.22, lab 2026-12-23).  A builder whose
+# interpreter is not the system's /usr/bin one bundles the pinned Python.
+SM_BUILD_PYTHON=%{suse_python_bin}
+if [ "$(command -v %{suse_python_bin} 2>/dev/null)" != "/usr/bin/%{suse_python_bin}" ]; then
+    SM_BUILD_PYTHON=/nonexistent/python-not-on-the-target
+fi
 SYSMANAGE_PYTHON=$(SYSMANAGE_PYTHON_BUNDLE=%{_builddir}/vendor/python \
     /bin/sh installer/python/install-python-linux.sh \
-    --prefix %{buildroot}/opt/sysmanage/python --python %{suse_python_bin}) \
+    --prefix %{buildroot}/opt/sysmanage/python --python "$SM_BUILD_PYTHON") \
     || SYSMANAGE_PYTHON=%{suse_python_bin}
 # The pinned Python records clang and llvm-ar as its tools.
 export CC="${CC:-gcc}" CXX="${CXX:-g++}" AR="${AR:-ar}"

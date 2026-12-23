@@ -64,7 +64,6 @@ def keys(monkeypatch):
     pq = mldsa.MLDSA87PrivateKey.generate()
     monkeypatch.setattr(ms, "_TRUSTED_KEYS", [_b64_public(ed)])
     monkeypatch.setattr(ms, "_TRUSTED_PQ_KEYS", [_b64_public(pq)])
-    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
     return ed, pq
 
 
@@ -119,7 +118,20 @@ def test_the_shipped_trust_anchor_is_a_usable_mldsa87_key():
     assert len(ms._trusted_pq_keys()) == len(ms._TRUSTED_PQ_KEYS) == 1
 
 
-def test_ed25519_only_bundle_loads_during_the_dual_accept_window(tmp_path, keys):
+def test_the_shipped_server_requires_the_mldsa_layer():
+    """The dual-accept window closed on 2026-12-23 (ROADMAP 28.18)."""
+    assert ms.REQUIRE_PQ_SIGNATURE is True
+
+
+def test_ed25519_only_bundle_is_refused_by_default(tmp_path, keys):
+    with pytest.raises(ms.ModuleSignatureError, match="ML-DSA-87 signature required"):
+        _verify(_write_bundle(tmp_path / "m", keys[0], None))
+
+
+def test_ed25519_only_bundle_loads_during_the_dual_accept_window(
+    tmp_path, keys, monkeypatch
+):
+    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
     _verify(_write_bundle(tmp_path / "m", keys[0], None))
 
 
@@ -166,8 +178,10 @@ def test_pq_manifest_that_skips_a_file_is_refused(tmp_path, keys):
 def test_server_without_mldsa_relies_on_ed25519_during_the_window(
     tmp_path, keys, monkeypatch
 ):
-    """A server on a library with no ML-DSA still loads a dual-signed bundle."""
+    """A server on a library with no ML-DSA loaded a dual-signed bundle only
+    while the window was open; now it refuses, saying why."""
     monkeypatch.setattr(ms, "_trusted_pq_keys", lambda: [])
+    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
     _verify(_write_bundle(tmp_path / "m", *keys))
     monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", True)
     with pytest.raises(ms.ModuleSignatureError, match="has no ML-DSA"):
@@ -224,6 +238,7 @@ def test_dual_signed_plugin_verifies(tmp_path, keys):
 
 def test_ed25519_only_plugin_follows_the_window(tmp_path, keys, monkeypatch):
     path = _sign_plugin(_plugin(tmp_path), keys[0], None)
+    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
     ms.verify_plugin_bundle(str(path), "demo_engine")
     monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", True)
     with pytest.raises(ms.ModuleSignatureError, match="required"):

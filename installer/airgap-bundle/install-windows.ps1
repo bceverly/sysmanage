@@ -25,7 +25,20 @@
         these files;
       * server: OpenBAO (openbao\bao.exe, openbao\arm64\bao.exe on ARM) and
         nginx-<version>.zip, copied to the install folder, where the MSI's
-        create-service.ps1 and install-nginx.ps1 look before they download.
+        create-service.ps1 and install-nginx.ps1 look before they download;
+      * server, x64, on a host with no PostgreSQL (no PostgreSQL service, no
+        listener on port 5432, no configured database password): the EDB
+        PostgreSQL binaries zip, held to its pinned SHA-256 and SHA-512 and
+        every program and library to EnterpriseDB's Authenticode signature,
+        installed in C:\Program Files\PostgreSQL\<major> and initialized
+        (UTF-8, built-in C.UTF-8 locale, scram-sha-256, localhost only) as
+        the postgresql-x64-<major> service (NetworkService).  It creates the
+        sysmanage role and database with a generated password, which goes
+        into sysmanage.yaml's registry.password once the MSI has written the
+        file; then it migrates the database and starts the server.  The
+        postgres superuser's generated password is kept in
+        C:\ProgramData\SysManage\postgresql\superuser-password.txt
+        (SYSTEM and Administrators only).
     The MSI's log goes to %TEMP%\sysmanage-airgap-msi.log.
 #>
 
@@ -38,6 +51,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 $Media = $PSScriptRoot
+
+# The PostgreSQL the media carry (EnterpriseDB's Windows x64 binaries zip).
+# scripts/buildAirGapBundle.sh reads these three lines too and refuses a
+# download that does not match: keep the form `$Name = "value"`.
+$PgZipName = "postgresql-18.7-1-windows-x64-binaries.zip"
+$PgZipSha256 = "ead0bbc27fb678fa24dcf86b738981323042abd073c744103bf7f3aed23f9a33"
+$PgZipSha512 = "c9f7ed2a9218273651f3ed2e209eeab972c16d7ad9b96c01eafafe2c5fa4c393d2f6ceafadc74ef94475c295a61a5793ea4b28c5e2348ee0a53257d41f3f4fa1"
+$PgMajor = "18"
+$PgService = "postgresql-x64-$PgMajor"
+$PgSigner = "O=EnterpriseDB Corporation"
+$ServerConfig = "C:\ProgramData\SysManage\sysmanage.yaml"
+# Well-known SIDs: names are translated on non-English Windows.
+$SidSystem = "*S-1-5-18"
+$SidAdmins = "*S-1-5-32-544"
+$SidNetworkService = "*S-1-5-20"
 
 function Write-Step([string]$Message) {
     Write-Host "[air-gap] $Message"
@@ -140,6 +168,235 @@ function Initialize-Server([string]$Arch, [string]$InstallDir) {
     }
 }
 
+function New-Secret {
+    # 32 hex characters from the system's CSPRNG: no quoting is ever needed.
+    $bytes = New-Object byte[] 16
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return -join ($bytes | ForEach-Object { $_.ToString("x2") })
+}
+
+function Set-PrivateAcl([string]$Path, [string[]]$Extra = @()) {
+    # SYSTEM and Administrators (plus $Extra, each "SID:rights") only.
+    $grants = @("${SidSystem}:(OI)(CI)F", "${SidAdmins}:(OI)(CI)F") + $Extra
+    & icacls.exe $Path /inheritance:r /grant:r @grants /Q | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "could not restrict access to $Path" }
+}
+
+# registry.password in sysmanage.yaml ($null when there is no such file or
+# line); the legacy database: block counts too.
+function Get-ConfiguredDbPassword {
+    if (-not (Test-Path $ServerConfig)) { return $null }
+    $block = ""
+    foreach ($line in Get-Content -Path $ServerConfig) {
+        if ($line -match '^([A-Za-z_]+):') { $block = $Matches[1]; continue }
+        if ($block -in @("registry", "database") -and $line -match '^\s+password:\s*["'']?([^"''#]*)') {
+            return $Matches[1].Trim()
+        }
+    }
+    return $null
+}
+
+function Test-Placeholder([string]$Value) {
+    return (-not $Value) -or $Value.ToUpperInvariant().StartsWith("CHANGE_ME")
+}
+
+# Why PostgreSQL must not be installed here ($null: install it).
+function Get-PostgreSQLPresence {
+    $service = Get-CimInstance -ClassName Win32_Service -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like "postgresql*" -or $_.PathName -match '(?i)\\(pg_ctl|postgres)\.exe' } |
+        Select-Object -First 1
+    if ($service) { return "a PostgreSQL service is installed ($($service.Name))" }
+    if (Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue) {
+        return "something already listens on port 5432"
+    }
+    if (-not (Test-Placeholder (Get-ConfiguredDbPassword))) {
+        return "$ServerConfig already names a database password"
+    }
+    return $null
+}
+
+function Test-PgSignatures([string]$Root) {
+    $files = @(Get-ChildItem -Path (Join-Path $Root "bin"), (Join-Path $Root "lib") -Recurse -File -Include *.exe, *.dll)
+    if ($files.Count -eq 0) { throw "no PostgreSQL programs under $Root" }
+    foreach ($file in $files) {
+        $signature = Get-AuthenticodeSignature -FilePath $file.FullName
+        if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Subject -notmatch "(^|, )$PgSigner(,|$)") {
+            throw "$($file.Name) is not validly signed by EnterpriseDB Corporation ($($signature.Status)); PostgreSQL not installed."
+        }
+    }
+    Write-Step "Checked the EnterpriseDB signatures of $($files.Count) PostgreSQL programs and libraries."
+}
+
+function Expand-PgZip([string]$Zip, [string]$Target) {
+    # Only what the server runs: bin, lib and share (not pgAdmin, StackBuilder,
+    # the documentation or the headers).
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
+    try {
+        $root = [System.IO.Path]::GetFullPath($Target)
+        foreach ($entry in $archive.Entries) {
+            if ($entry.FullName -notmatch '^pgsql/(bin|lib|share)/' -or $entry.FullName.EndsWith("/")) { continue }
+            $dest = [System.IO.Path]::GetFullPath((Join-Path $Target $entry.FullName.Substring(6)))
+            if (-not $dest.StartsWith($root, [System.StringComparison]::OrdinalIgnoreCase)) {
+                throw "refusing a zip entry outside the target: $($entry.FullName)"
+            }
+            New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
+            [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
+        }
+    } finally { $archive.Dispose() }
+}
+
+# A native program, its output shown.  Windows PowerShell 5.1 turns each
+# stderr line of a native program into an error record, which "Stop" would
+# make fatal: "Continue" while it runs, its exit code decides.
+function Invoke-Native([string]$Exe, [string[]]$Arguments, [string]$InputText = $null) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        if ($InputText) {
+            $InputText | & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } | Out-Host
+        } else {
+            & $Exe @Arguments 2>&1 | ForEach-Object { "$_" } | Out-Host
+        }
+        return $LASTEXITCODE
+    } finally { $ErrorActionPreference = $saved }
+}
+
+function Invoke-Pg([string]$Exe, [string[]]$Arguments) {
+    $code = Invoke-Native $Exe $Arguments
+    if ($code -ne 0) { throw "$(Split-Path -Leaf $Exe) exited with $code." }
+}
+
+# Installs and initializes PostgreSQL from the media; returns the sysmanage
+# role's password, or $null when nothing was installed.
+function Install-PostgreSQL([string]$Arch) {
+    $why = Get-PostgreSQLPresence
+    if ($why) {
+        Write-Step "PostgreSQL not installed from the media: $why."
+        return $null
+    }
+    $zip = Join-Path $Media $PgZipName
+    if ($Arch -ne "x64" -or -not (Test-Path $zip)) {
+        Write-Step "WARNING: this host has no PostgreSQL and the media carry none for $Arch; install one, then set registry.password in $ServerConfig."
+        return $null
+    }
+    Write-Step "Checking $PgZipName against its pinned SHA-256 and SHA-512..."
+    if ((Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $PgZipSha256 -or
+        (Get-FileHash -Path $zip -Algorithm SHA512).Hash.ToLowerInvariant() -ne $PgZipSha512) {
+        throw "$PgZipName does not match its pinned SHA-256 and SHA-512; not installing it."
+    }
+    $pgHome = Join-Path $env:ProgramFiles "PostgreSQL\$PgMajor"
+    $data = Join-Path $pgHome "data"
+    if (Test-Path $data) { throw "$data already exists; not initializing over it." }
+    Write-Step "Installing PostgreSQL $PgMajor in $pgHome..."
+    Expand-PgZip $zip $pgHome
+    Test-PgSignatures $pgHome
+    $bin = Join-Path $pgHome "bin"
+
+    $secrets = "C:\ProgramData\SysManage\postgresql"
+    New-Item -ItemType Directory -Path $secrets -Force | Out-Null
+    Set-PrivateAcl $secrets
+    $superFile = Join-Path $secrets "superuser-password.txt"
+    $superPassword = New-Secret
+    Set-Content -Path $superFile -Value $superPassword -Encoding ascii -NoNewline
+
+    # initdb drops the Administrators group from its token (PostgreSQL will
+    # not run with administrative rights), so for its run this user is
+    # granted the data directory and a copy of the password file by name;
+    # both grants go again right after.  The service runs as NetworkService.
+    $me = "*" + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    New-Item -ItemType Directory -Path $data -Force | Out-Null
+    Set-PrivateAcl $data @("${SidNetworkService}:(OI)(CI)F", "${me}:(OI)(CI)F")
+    $pwDir = Join-Path $pgHome "initdb-pw"
+    New-Item -ItemType Directory -Path $pwDir -Force | Out-Null
+    Set-PrivateAcl $pwDir @("${me}:(OI)(CI)R")
+    $pwFile = Join-Path $pwDir "pw.txt"
+    Set-Content -Path $pwFile -Value $superPassword -Encoding ascii -NoNewline
+    try {
+        Invoke-Pg (Join-Path $bin "initdb.exe") @("-D", $data, "-U", "postgres", "--pwfile=$pwFile",
+            "-A", "scram-sha-256", "-E", "UTF8", "--locale=C", "--locale-provider=builtin",
+            "--builtin-locale=C.UTF-8")
+    } finally {
+        Remove-Item -Path $pwDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    & icacls.exe $data /remove:g $me /T /C /Q | Out-Null
+    Add-Content -Path (Join-Path $data "postgresql.conf") -Value "listen_addresses = 'localhost'" -Encoding ascii
+    Invoke-Pg (Join-Path $bin "pg_ctl.exe") @("register", "-N", $PgService, "-U", "NT AUTHORITY\NetworkService",
+        "-D", $data, "-S", "auto", "-w")
+    Start-Service -Name $PgService
+    for ($i = 0; $i -lt 30; $i++) {
+        if ((Invoke-Native (Join-Path $bin "pg_isready.exe") @("-q", "-h", "127.0.0.1", "-p", "5432")) -eq 0) { break }
+        Start-Sleep -Seconds 2
+    }
+
+    $password = New-Secret
+    $env:PGPASSWORD = $superPassword
+    try {
+        $sql = "CREATE ROLE sysmanage LOGIN PASSWORD '$password';`nCREATE DATABASE sysmanage OWNER sysmanage ENCODING 'UTF8';"
+        $code = Invoke-Native (Join-Path $bin "psql.exe") @("-X", "-q", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1",
+            "-U", "postgres", "-d", "postgres") $sql
+        if ($code -ne 0) { throw "creating the sysmanage role and database failed (psql exit $code)." }
+    } finally {
+        Remove-Item Env:\PGPASSWORD -ErrorAction SilentlyContinue
+    }
+    Write-Step "PostgreSQL $PgMajor is running as $PgService; database sysmanage created."
+    Write-Step "The postgres superuser's password is in $superFile."
+    return $password
+}
+
+# After the MSI: the generated password into registry.password (only while it
+# is still the example's placeholder), then migrate and start the server.
+function Complete-ServerDatabase([string]$Password, [string]$InstallDir) {
+    if (-not (Test-Path $ServerConfig)) {
+        Write-Step "WARNING: $ServerConfig was not written; set registry.password there to the sysmanage role's password."
+        return
+    }
+    $lines = [System.Collections.Generic.List[string]](Get-Content -Path $ServerConfig)
+    $block = ""
+    $done = $false
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^([A-Za-z_]+):') { $block = $Matches[1]; continue }
+        if ($block -eq "registry" -and $lines[$i] -match '^(\s+)password:\s*["'']?([^"''#]*)') {
+            if (-not (Test-Placeholder $Matches[2].Trim())) {
+                Write-Step "WARNING: registry.password in $ServerConfig is already set; left as is."
+                return
+            }
+            $lines[$i] = "$($Matches[1])password: `"$Password`"   # generated by the air-gap installer"
+            $done = $true
+            break
+        }
+    }
+    if (-not $done) {
+        Write-Step "WARNING: no registry.password line in $ServerConfig; set it to the sysmanage role's password."
+        return
+    }
+    [System.IO.File]::WriteAllLines($ServerConfig, $lines)
+    Write-Step "Wrote the database password to registry.password in $ServerConfig."
+
+    $python = Join-Path $InstallDir ".venv\Scripts\python.exe"
+    $migrate = Join-Path $InstallDir "scripts\sysmanage_migrate.py"
+    if (-not (Test-Path $python) -or -not (Test-Path $migrate)) {
+        Write-Step "WARNING: the server's environment is not there; migrate and start it by hand."
+        return
+    }
+    $env:SYSMANAGE_CONFIG_PATH = $ServerConfig
+    Push-Location $InstallDir
+    try {
+        $code = Invoke-Native $python @($migrate)
+        if ($code -ne 0) { throw "the database migration failed (exit $code)." }
+    } finally { Pop-Location }
+    $nssm = Join-Path $InstallDir "nssm.exe"
+    if (Test-Path $nssm) {
+        # Started at boot, after PostgreSQL.
+        & $nssm set SysManageServer DependOnService $PgService | Out-Null
+        & $nssm set SysManageServer Start SERVICE_AUTO_START | Out-Null
+    }
+    Start-Service -Name SysManageServer
+    Write-Step "Database migrated; SysManageServer started."
+    Write-Step "Next: put a TLS certificate in C:\ProgramData\SysManage\tls (server.crt, server.key), then Start-Service SysManageNginx."
+}
+
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw "Run this from an elevated PowerShell (Run as administrator)."
@@ -151,12 +408,14 @@ Write-Step "Installing $($found.Product) from $(Split-Path -Leaf $found.Msi) ($a
 Install-VcRuntime $arch
 
 $copied = $null
+$dbPassword = $null
 if ($found.Product -eq "agent") {
     $installDir = Join-Path $env:ProgramFiles "SysManage Agent"
     $copied = Initialize-Agent $arch $installDir
 } else {
     $installDir = Join-Path $env:ProgramFiles "SysManage Server"
     Initialize-Server $arch $installDir
+    $dbPassword = Install-PostgreSQL $arch
 }
 
 $log = Join-Path $env:TEMP "sysmanage-airgap-msi.log"
@@ -173,6 +432,9 @@ if ($copied) {
     } else {
         Write-Step "Kept ${copied}: the agent's environment is not built yet."
     }
+}
+if ($found.Product -eq "server" -and $dbPassword) {
+    Complete-ServerDatabase $dbPassword $installDir
 }
 Write-Step "Done (MSI exit $($msi.ExitCode)); MSI log: $log"
 if ($found.Product -eq "agent") {

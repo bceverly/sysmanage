@@ -25,9 +25,30 @@ A locked project with no wheel for the target is reported (``MISSING``
 lines, and DEST/MISSING.txt) rather than failing the whole set: on Intel
 Macs a few projects publish only their source, which needs build tools the
 air-gapped host does not have.
+
+Intel Macs (ROADMAP 28.35): PyPI has no x86_64 macOS wheel for bcrypt,
+cryptography, argon2-cffi-bindings and cbor2 at the locked versions, so the
+releases build them (installer/macos-wheels/build.sh, on the arm64 macOS
+runner) and publish them with a SHA-256, a SHA-512 and SELFBUILT_RECORD,
+which names the locked source archive each was built from.
+
+    airgap_wheels.py missing LOCK... OUT --target macos-x86_64 --python 3.12.16
+        OUT: a marker-free lock of the entries with no wheel for the target
+        (what build.sh builds); --keep DIR keeps the wheels that exist
+    airgap_wheels.py selfbuilt LOCK... DEST --from DIR
+        the media build: the self-built wheels in DIR for what DEST/MISSING.txt
+        names, each held to its published digests and to a record whose source
+        archive is the locked one, copied into DEST with SELFBUILT_LOCK (their
+        digests) and taken off MISSING.txt
+    airgap_wheels.py extend LOCK EXTRA OUT
+        the .pkg's postinstall: OUT is LOCK with EXTRA's digests added, every
+        EXTRA entry a project LOCK pins at the same version
 """
 
 import argparse
+import hashlib
+import json
+import shutil
 import subprocess  # nosec B404  # fixed argv lists, no shell
 import sys
 import tempfile
@@ -175,17 +196,224 @@ def _download(args) -> int:
     return 1 if problems else 0
 
 
+# --- wheels we build (Intel Macs) ---------------------------------------------
+
+# The record build.sh writes beside the wheels and the release publishes.
+SELFBUILT_RECORD = "macos-x86_64-wheels.json"
+# Their digests, in the lock's format, in the media's wheel folder; the
+# postinstall extends requirements-lock.txt with it (``extend``).
+SELFBUILT_LOCK = "requirements-lock-selfbuilt.txt"
+SELFBUILT_HEADER = """\
+# The wheels in this folder that SysManage built (PyPI publishes none for this
+# processor at the locked version), each from the locked source archive named
+# in macos-x86_64-wheels.json: their SHA-256 and SHA-512 as the release
+# publishes them.  The .pkg's postinstall adds them to requirements-lock.txt
+# (airgap_wheels.py extend), for projects that lock pins at these versions only.
+"""
+
+
+def missing(entries: dict, keep: Path, target: str, python: str, run=_run) -> dict:
+    """The entries no wheel for ``target`` exists for (their wheels that do
+    exist are left in ``keep``)."""
+    names = set(download(entries, keep, target, python, run))
+    return {
+        key: entry for key, entry in entries.items() if f"{key[0]}=={key[1]}" in names
+    }
+
+
+def _sidecar(directory: Path, name: str, algorithm: str) -> str:
+    """The digest a release's NAME.sha256 / NAME.sha512 publishes ("" if none)."""
+    path = directory / f"{name}.{algorithm}"
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8").split()[0].lower()
+
+
+def _published_pair(directory: Path, name: str) -> list:
+    """Problems with NAME against both of its published digests."""
+    path = directory / name
+    if not path.is_file():
+        return [f"{name}: not in {directory}"]
+    data = path.read_bytes()
+    problems = []
+    for algorithm, digest in (
+        ("sha256", hashlib.sha256(data).hexdigest()),
+        ("sha512", hashlib.sha512(data).hexdigest()),
+    ):
+        if _sidecar(directory, name, algorithm) != digest:
+            problems.append(f"{name}: its {algorithm.upper()} is not the published one")
+    return problems
+
+
+def wheel_fits(filename: str, target: str, python: str) -> bool:
+    """Whether the target's pip would install the wheel ``filename``."""
+    if not filename.endswith(".whl"):
+        return False
+    _pyver, abi, plats = filename[:-4].split("-")[-3:]
+    nodot = "".join(python.split(".")[:2])
+    tags = set(platform_tags(target))
+    return abi in (f"cp{nodot}", "abi3", "none") and any(
+        plat in tags for plat in plats.split(".")
+    )
+
+
+def _check_built(item: dict, entries: dict, directory: Path, target, python) -> list:
+    """Problems with one wheel of the record (empty when it may be used)."""
+    name = item.get("file", "")
+    key = rl.project_of(name) if name.endswith(".whl") else None
+    if key is None or key not in entries:
+        return [
+            f"{name or 'a record entry'}: not a project the lock pins at that version"
+        ]
+    problems = _published_pair(directory, name)
+    if not wheel_fits(name, target, python):
+        problems.append(f"{name}: not a wheel for {target} on CPython {python}")
+    data = (directory / name).read_bytes() if (directory / name).is_file() else b""
+    if (item.get("sha256"), item.get("sha512")) != (
+        hashlib.sha256(data).hexdigest(),
+        hashlib.sha512(data).hexdigest(),
+    ):
+        problems.append(f"{name}: the record's digests are not the file's")
+    if (item.get("sdist_sha256"), item.get("sdist_sha512")) not in entries[key][
+        "pairs"
+    ]:
+        problems.append(f"{name}: built from a source archive the lock does not pin")
+    return problems
+
+
+def selfbuilt(entries: dict, dest: Path, source: Path, target: str, python: str):
+    """(manifest lines, problems): the self-built wheels of ``source`` for the
+    projects DEST/MISSING.txt names, checked, copied into ``dest``."""
+    wanted_path = dest / "MISSING.txt"
+    wanted = (
+        wanted_path.read_text(encoding="utf-8").split() if wanted_path.is_file() else []
+    )
+    problems = _published_pair(source, SELFBUILT_RECORD)
+    if problems or not wanted:
+        return [], problems
+    record = json.loads((source / SELFBUILT_RECORD).read_text(encoding="utf-8"))
+    chosen = {}
+    for item in record.get("wheels", []):
+        key = rl.project_of(item.get("file", "x-0.whl"))
+        if f"{key[0]}=={key[1]}" not in wanted:
+            continue
+        found = _check_built(item, entries, source, target, python)
+        problems.extend(found)
+        if not found:
+            chosen[key] = item
+    if problems:
+        return [], problems
+    lines, lock = [], {}
+    for key, item in sorted(chosen.items()):
+        shutil.copyfile(source / item["file"], dest / item["file"])
+        lock[key] = {"marker": "", "pairs": [(item["sha256"], item["sha512"])]}
+        lines.append(
+            f"{item['file']} (built by SysManage from {item['sdist']},"
+            f" sha256 {item['sdist_sha256']})"
+        )
+    if lock:
+        (dest / SELFBUILT_LOCK).write_text(
+            SELFBUILT_HEADER + lock_text(lock), encoding="utf-8"
+        )
+    left = [item for item in wanted if tuple(item.split("==", 1)) not in chosen]
+    if left:
+        wanted_path.write_text("\n".join(left) + "\n", encoding="utf-8")
+    else:
+        wanted_path.unlink()
+    return lines, []
+
+
+def extend(entries: dict, extra: dict) -> tuple:
+    """(``entries`` with ``extra``'s digest pairs added, problems)."""
+    out = {
+        key: {"marker": entry["marker"], "pairs": list(entry["pairs"])}
+        for key, entry in entries.items()
+    }
+    problems = []
+    for key, entry in extra.items():
+        if key not in out:
+            problems.append(
+                f"{key[0]}=={key[1]}: not pinned at that version by the lock"
+            )
+            continue
+        out[key]["pairs"].extend(
+            p for p in entry["pairs"] if p not in out[key]["pairs"]
+        )
+    return out, problems
+
+
+def _read_locks(paths) -> dict:
+    return rl.merged([rl.parse(path.read_text(encoding="utf-8")) for path in paths])
+
+
+def _missing(args) -> int:
+    entries = select(_read_locks(args.lock), environment(args.target, args.python))
+    keep = args.keep or Path(tempfile.mkdtemp())
+    found = missing(entries, keep, args.target, args.python)
+    args.out.write_text(lock_text(found) if found else "", encoding="utf-8")
+    for key in sorted(found):
+        print(f"MISSING {key[0]}=={key[1]}")
+    return 0
+
+
+def _selfbuilt(args) -> int:
+    lines, problems = selfbuilt(
+        _read_locks(args.lock), args.dest, args.source, args.target, args.python
+    )
+    for problem in problems:
+        print(f"airgap_wheels.py: {problem}", file=sys.stderr)
+    for line in lines:
+        print(f"SELFBUILT {line}")
+    return 1 if problems else 0
+
+
+def _extend(args) -> int:
+    text = args.lock.read_text(encoding="utf-8")
+    out, problems = extend(
+        rl.parse(text), rl.parse(args.extra.read_text(encoding="utf-8"))
+    )
+    for problem in problems:
+        print(f"airgap_wheels.py: {problem}", file=sys.stderr)
+    if problems:
+        return 1
+    header = "".join(line + "\n" for line in text.splitlines() if line.startswith("#"))
+    args.out.write_text(rl.render_entries(out, header), encoding="utf-8")
+    return 0
+
+
+def _target_options(command) -> None:
+    command.add_argument("--target", choices=sorted(TARGETS), required=True)
+    command.add_argument(
+        "--python", required=True, help="the target's CPython, e.g. 3.12.16"
+    )
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     get = commands.add_parser("download", help="the target's wheels of LOCK into DEST")
     get.add_argument("lock", type=Path, nargs="+")
     get.add_argument("dest", type=Path)
-    get.add_argument("--target", choices=sorted(TARGETS), required=True)
-    get.add_argument(
-        "--python", required=True, help="the target's CPython, e.g. 3.12.16"
+    _target_options(get)
+    gap = commands.add_parser(
+        "missing", help="a lock of what has no wheel for the target"
     )
-    return _download(parser.parse_args(argv))
+    gap.add_argument("lock", type=Path, nargs="+")
+    gap.add_argument("out", type=Path)
+    gap.add_argument("--keep", type=Path, help="keep the wheels that exist here")
+    _target_options(gap)
+    built = commands.add_parser("selfbuilt", help="our wheels for DEST/MISSING.txt")
+    built.add_argument("lock", type=Path, nargs="+")
+    built.add_argument("dest", type=Path)
+    built.add_argument("--from", dest="source", type=Path, required=True)
+    _target_options(built)
+    more = commands.add_parser("extend", help="LOCK with EXTRA's digests added")
+    more.add_argument("lock", type=Path)
+    more.add_argument("extra", type=Path)
+    more.add_argument("out", type=Path)
+    args = parser.parse_args(argv)
+    run = {"download": _download, "missing": _missing, "selfbuilt": _selfbuilt}
+    return run.get(args.command, _extend)(args)
 
 
 if __name__ == "__main__":

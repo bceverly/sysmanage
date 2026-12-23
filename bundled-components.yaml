@@ -81,6 +81,7 @@ shared_files:
   - installer/cross/build-pkg.sh
   - installer/cross/tools.txt
   - installer/bsd-python/pins
+  - installer/macos-wheels/pins
 
 components:
   # ===================================================================== agent
@@ -761,6 +762,25 @@ components:
     unknowns:
       - "Which OpenSSL nginx.org's Windows build links (whether it can offer post-quantum key exchange)."
 
+  - id: server-postgresql-windows
+    name: PostgreSQL server for Windows (air-gap media)
+    product: server
+    kind: service
+    platforms:
+      - {os: windows, releases: all, processors: [x64]}
+    reason: >-
+      Windows has no package repository to install a PostgreSQL server from
+      offline, so the server's air-gap media carry EnterpriseDB's binaries
+      zip, held to a pinned SHA-256 and SHA-512 and to EnterpriseDB's code
+      signature.  The media installer sets it up only on a host with no
+      PostgreSQL.
+    pins:
+      - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipName}
+      - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipSha256}
+      - {repo: server, file: installer/airgap-bundle/install-windows.ps1, var: $PgZipSha512}
+    watch: none
+    needed_by: [windows rolling]
+
   - id: server-openbao
     name: OpenBAO (secrets broker)
     product: server
@@ -835,6 +855,50 @@ components:
     needed_by: always
     always_reason: No supported operating system packages every pinned dependency at its pinned version.
 
+  - id: server-macos-intel-wheels
+    name: x86_64 macOS wheels we build (argon2-cffi-bindings, bcrypt, cbor2, cryptography with static OpenSSL)
+    product: server
+    kind: wheels
+    platforms:
+      - {os: macos, releases: all, processors: [x86_64]}
+    reason: >-
+      At the locked versions, PyPI has wheels for these four projects only
+      for Apple silicon.  An Intel Mac therefore had to compile them during
+      the .pkg's postinstall, which needs the network, so an Intel Mac
+      without network access could not install.  We now build them from the
+      locked source archives (installer/macos-wheels/build.sh, run by
+      .github/workflows/macos-x86_64-wheels.yml).  The release attaches them
+      and the air-gap media carries them (macos-selfbuilt-wheels).
+      cryptography includes OpenSSL statically, at the version pinned in
+      installer/bsd-python/pins, as its own release wheels do.
+    pins:
+      - {repo: server, file: requirements-lock.txt}
+      - {repo: server, file: installer/bsd-python/pins, var: OPENSSL_VERSION}
+    watch: .github/dependabot.yml (pip) moves the lock; .github/workflows/pinned-python.yml moves OpenSSL
+    needed_by: [macos 15 on x86_64, macos 26 on x86_64]
+
+  - id: agent-macos-intel-wheels
+    name: x86_64 macOS wheels we build (bcrypt, cryptography with static OpenSSL)
+    product: agent
+    kind: wheels
+    platforms:
+      - {os: macos, releases: all, processors: [x86_64]}
+    reason: >-
+      At the locked versions, PyPI has bcrypt and cryptography wheels only
+      for Apple silicon.  An Intel Mac therefore had to compile them during
+      the .pkg's postinstall, which needs the network, so an Intel Mac
+      without network access could not install.  We now build them from the
+      locked source archives (installer/macos-wheels/build.sh, run by
+      .github/workflows/macos-x86_64-wheels.yml).  The release attaches them
+      and the air-gap media carries them (macos-selfbuilt-wheels).
+      cryptography includes OpenSSL statically, at the version pinned in
+      installer/bsd-python/pins.
+    pins:
+      - {repo: agent, file: requirements-lock.txt}
+      - {repo: agent, file: installer/bsd-python/pins, var: OPENSSL_VERSION}
+    watch: .github/dependabot.yml (pip) moves the lock; .github/workflows/pinned-python.yml moves OpenSSL
+    needed_by: [macos 15 on x86_64, macos 26 on x86_64]
+
 # Build-time only: never in a package, listed so their pins have an owner.
 build_tools:
   - id: rust-nightly
@@ -873,6 +937,16 @@ build_tools:
     pins:
       - {repo: server, file: installer/snap/snapcraft.yaml, var: NODE_VERSION}
     watch: none
+  - id: osslsigncode
+    name: osslsigncode (signature checks when the air-gap media are built)
+    product: both
+    used_for: >-
+      Checking the code signatures of the Windows files the air-gap media
+      carry (the Visual C++ runtime, PostgreSQL); never shipped.
+    pins:
+      - {repo: server, file: scripts/airgap_authenticode.sh, var: OSSLSIGNCODE_VERSION}
+      - {repo: server, file: scripts/install-osslsigncode.sh, var: OSSLSIGNCODE_SRC_SHA256}
+    watch: none
   - id: komac
     name: Komac (winget manifest submission)
     product: both
@@ -910,6 +984,14 @@ build_tools:
 #     older than 3.5, and only on platforms (Debian / Ubuntu) that cover
 #     every release agent-python-deb's needed_by names.
 # ---------------------------------------------------------------------------
+  - id: macos-wheel-toolchain
+    name: rustup and stable Rust for the x86_64 macOS wheels
+    product: both
+    used_for: Cross-compiling the Rust extensions of the Intel macOS wheels on the arm64 runner (installer/macos-wheels/build.sh).
+    pins:
+      - {repo: server, file: installer/macos-wheels/pins}
+    watch: none
+
 airgap:
   builder: scripts/buildAirGapBundle.sh
   iso_items:
@@ -929,7 +1011,9 @@ airgap:
     - {id: agent-macos-python, what: "The agent's pinned Python archives for macOS (both processors)."}
     - {id: server-macos-python, what: "The server's pinned Python archives for macOS (both processors), copied by macos/install.sh to /usr/local/lib/sysmanage/installer/python, where install-python-macos.sh looks before it would download."}
     - {id: windows-wheels, what: "The agent's Windows wheel set for each processor (windows/wheels-x64, wheels-arm64): exactly the files of the release's requirements-lock.txt the MSI's Python picks, each held to both digests (scripts/airgap_wheels.py); windows/install-windows.ps1 copies them to the install folder's wheels folder, which install.ps1 installs from with --no-index."}
-    - {id: macos-wheels, what: "The server's or agent's macOS wheel set for each processor (macos/wheels-arm64, wheels-x86_64), from the release's lock (scripts/airgap_wheels.py); macos/install.sh puts it beside the pinned Python, where the .pkg's postinstall installs from it with --no-index.  Intel Macs: projects with no x86_64 macOS wheel at the locked version (bcrypt, cryptography; for the server also argon2-cffi-bindings and cbor2) are named in wheels-x86_64/MISSING.txt and need a build toolchain and the index."}
+    - {id: macos-wheels, what: "The server's or agent's macOS wheel set for each processor (macos/wheels-arm64, wheels-x86_64), from the release's lock (scripts/airgap_wheels.py); macos/install.sh puts it beside the pinned Python, where the .pkg's postinstall installs from it with --no-index.  Intel Macs: projects with no x86_64 macOS wheel at the locked version come from macos-selfbuilt-wheels; any still without one are named in wheels-x86_64/MISSING.txt and need a build toolchain and the index."}
+    - {id: macos-selfbuilt-wheels, what: "The x86_64 macOS wheels SysManage builds where PyPI has none at the locked version (bcrypt, cryptography; for the server also argon2-cffi-bindings and cbor2), in macos/wheels-x86_64: built by installer/macos-wheels/build.sh from the locked source archive, attached to the release with a SHA-256 and a SHA-512 and macos-x86_64-wheels.json (the source archive and its digests); scripts/airgap_wheels.py selfbuilt holds each to all of them, and the MANIFEST line names the source archive and its SHA-256.  wheels-x86_64/requirements-lock-selfbuilt.txt carries their digests, which the .pkg's postinstall adds to the lock."}
+    - {id: postgresql-windows, base: true, what: "The server's PostgreSQL for Windows x64 (EnterpriseDB's postgresql-<version>-windows-x64-binaries.zip), held to install-windows.ps1's pinned SHA-256 and SHA-512 and checked for EnterpriseDB's Authenticode signatures at build time; install-windows.ps1 checks both again, then installs and initializes it when the host has no PostgreSQL."}
     - {id: vcredist-windows, what: "The Visual C++ runtime (vc_redist.x64.exe / vc_redist.arm64.exe); install-windows.ps1 runs it when the runtime is missing, after checking its Authenticode signature is valid and by Microsoft Corporation."}
     - {id: restate, what: "restate and restate-proxy for air-gapped backups (agent)."}
   install_downloads:
@@ -980,8 +1064,18 @@ airgap:
       iso: macos-wheels
       note: >-
         The postinstall installs from /usr/local/lib/sysmanage/installer/wheels
-        when it is there (releases after 3.16.1.22).  Intel Macs still need the
-        index for the four projects in wheels-x86_64/MISSING.txt.
+        when it is there (releases after 3.16.1.22).  Intel Macs: see
+        server-pip-macos-intel.
+    - id: server-pip-macos-intel
+      product: server
+      what: The x86_64 builds of argon2-cffi-bindings, bcrypt, cbor2 and cryptography on Intel Macs (PyPI has no x86_64 macOS wheel at the locked versions; pip compiled them from source)
+      fetched_by: [installer/macos/postinstall.sh]
+      iso: macos-selfbuilt-wheels
+      note: >-
+        Releases built after 2026-12-23 attach the wheels; with them on the
+        media the postinstall adds requirements-lock-selfbuilt.txt to the lock
+        (airgap_wheels.py extend) and installs offline.  Media built from an
+        older release still name them in wheels-x86_64/MISSING.txt.
     - id: server-pip-windows
       product: server
       what: The server's Python dependencies on Windows
@@ -1043,8 +1137,18 @@ airgap:
       note: >-
         The postinstall the Makefile writes installs from
         /opt/sysmanage-agent/installer/wheels when it is there (releases after
-        3.16.1.24).  Intel Macs still need the index for bcrypt and
-        cryptography (wheels-x86_64/MISSING.txt).
+        3.16.1.24).  Intel Macs: see agent-pip-macos-intel.
+    - id: agent-pip-macos-intel
+      product: agent
+      what: The x86_64 builds of bcrypt and cryptography on Intel Macs (PyPI has no x86_64 macOS wheel at the locked versions; pip compiled them from source)
+      fetched_by: []
+      iso: macos-selfbuilt-wheels
+      note: >-
+        Releases built after 2026-12-23 attach the wheels; with them on the
+        media the postinstall the Makefile writes adds
+        requirements-lock-selfbuilt.txt to the lock (airgap_wheels.py extend)
+        and installs offline.  Media built from an older release still name
+        them in wheels-x86_64/MISSING.txt.
     - id: agent-pip-windows
       product: agent
       what: The agent's Python dependencies on Windows (PyPI unless a wheels folder or PIP_FIND_LINKS is there)

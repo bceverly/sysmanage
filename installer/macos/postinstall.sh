@@ -73,15 +73,27 @@ if [ -d "$MEDIA_WHEELS" ]; then
 	SOURCE="--no-index --find-links $MEDIA_WHEELS"
 	NO_INDEX="--no-index"
 fi
+# Intel Macs, offline: the media carries the x86_64 wheels SysManage built
+# where PyPI has none (installer/macos-wheels/build.sh), with their published
+# digests (requirements-lock-selfbuilt.txt); airgap_wheels.py extend adds them
+# to the lock, for projects the lock pins at those versions only.
+LOCK=requirements-lock.txt
 install_requirements() {
 	[ -f requirements-lock.txt ] || { echo "ERROR: requirements-lock.txt is missing from the package." >&2; return 1; }
+	if [ -n "$SOURCE" ] && [ -f "$MEDIA_WHEELS/requirements-lock-selfbuilt.txt" ]; then
+		echo "Adding the digests of the wheels SysManage built for this processor"
+		LOCK=$(mktemp /var/tmp/sysmanage-lock.XXXXXX)
+		$RUN ./.venv.new/bin/python -I scripts/airgap_wheels.py extend requirements-lock.txt \
+			"$MEDIA_WHEELS/requirements-lock-selfbuilt.txt" "$LOCK" || return 1
+	fi
 	# shellcheck disable=SC2086  # SOURCE is empty or several options
-	$RUN ./.venv.new/bin/pip download --quiet --require-hashes $SOURCE -d "$PINNED" -r requirements-lock.txt &&
-		$RUN ./.venv.new/bin/python -I scripts/requirements_lock.py verify "$PINNED" requirements-lock.txt &&
-		$RUN ./.venv.new/bin/pip install --quiet --require-hashes $NO_INDEX --find-links "$PINNED" -r requirements-lock.txt
+	$RUN ./.venv.new/bin/pip download --quiet --require-hashes $SOURCE -d "$PINNED" -r "$LOCK" &&
+		$RUN ./.venv.new/bin/python -I scripts/requirements_lock.py verify "$PINNED" "$LOCK" &&
+		$RUN ./.venv.new/bin/pip install --quiet --require-hashes $NO_INDEX --find-links "$PINNED" -r "$LOCK"
 }
 install_requirements
 rm -rf "$PINNED"
+[ "$LOCK" = requirements-lock.txt ] || rm -f "$LOCK"
 
 if [ -x .venv.new/bin/python ] && ./.venv.new/bin/python -c "import fastapi, sqlalchemy" 2>/dev/null; then
 	rm -rf .venv

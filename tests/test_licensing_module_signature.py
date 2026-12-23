@@ -54,6 +54,14 @@ def _canonical_manifest(files: dict, **identity) -> bytes:
     ).encode("utf-8")
 
 
+@pytest.fixture(autouse=True)
+def _ed25519_layer_only(monkeypatch):
+    """These bundles carry only the Ed25519 layer: what is tested here is
+    that layer; the required ML-DSA-87 layer is tested in
+    test_licensing_module_signature_pq.py."""
+    monkeypatch.setattr(ms, "REQUIRE_PQ_SIGNATURE", False)
+
+
 @pytest.fixture
 def signed_module(tmp_path, monkeypatch):
     """A signed module directory plus the key that signed it."""
