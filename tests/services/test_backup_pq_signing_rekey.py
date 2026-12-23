@@ -357,3 +357,101 @@ def test_a_dual_signed_snapshot_names_its_openpgp_signer():
     assert signing.signer_of(dual) == "B" * 40
     assert signing.signer_of({"signer": "C" * 40}) == "C" * 40
     assert signing.signer_of({"signatures": ["x"], "signer": ""}) is None
+
+
+# --- restate 6.0: what the proxy staged, put in place on the storage host ---
+
+
+def _staged_rekey(session, s):
+    _ready(session, s)
+    rekey.start(session, s.policy, jobs.now())
+    s.policy.storage_acked_version = s.policy.config_version
+    rekey.tick(session, s.policy)
+    run = _run(session, rekey.REKEY)
+    results.record_result(session, s.host.id, _result(run, files=11, staged=11))
+    return run
+
+
+def test_a_staged_rekey_is_applied_on_the_storage_host_then_read_back(
+    session, sent, loaded
+):
+    s = _setup(session)
+    _staged_rekey(session, s)
+    assert _run(session, rekey.CHECK) is None  # not before the apply
+    apply = _run(session, rekey.APPLY)
+    params = json.loads(apply.parameters)
+    assert str(apply.host_id) == str(s.nas.id)
+    assert params == {**params, "policy_id": str(s.policy.id),
+                      "action": "rekey_apply", "client": str(s.host.id)}  # fmt: skip
+    assert rekey.state(session, s.policy)["state"] == rekey.APPLYING
+    assert rekey.tick(session, s.policy) is False
+    results.record_result(session, s.nas.id, _result(
+        apply, files=11, already=0, failed=0, stopped=False, pruned=0))  # fmt: skip
+    view = rekey.state(session, s.policy)
+    assert view["state"] == rekey.CHECKING
+    assert view["apply"]["result"]["files"] == 11
+    assert view["rekey"]["result"]["staged"] == 11
+    check = _run(session, rekey.CHECK)
+    assert json.loads(check.parameters)["action"] == "verify"
+
+
+def test_a_partial_apply_is_reported_never_silent(session, sent, loaded):
+    s = _setup(session)
+    _staged_rekey(session, s)
+    apply = _run(session, rekey.APPLY)
+    # restate exits 3 when a file was refused (changed since staged) ...
+    results.record_result(session, s.nas.id, _result(
+        apply, "incomplete", files=10, failed=1, stopped=False))  # fmt: skip
+    view = rekey.state(session, s.policy)
+    assert view["state"] == rekey.APPLY_FAILED
+    assert view["apply"]["result"]["failed"] == 1
+    assert _run(session, rekey.CHECK) is None
+    session.commit()  # as record_result's caller does
+    # ... and a result that says ok but counts a failure is not taken as ok.
+    rekey.start(session, s.policy, jobs.now())
+    s.policy.storage_acked_version = s.policy.config_version
+    assert rekey.tick(session, s.policy) is True
+    results.record_result(session, s.host.id,
+                          _result(_run(session, rekey.REKEY), files=1, staged=1))  # fmt: skip
+    again = _run(session, rekey.APPLY)
+    results.record_result(session, s.nas.id, _result(again, files=0, failed=1))
+    assert again.status == "incomplete"
+    assert rekey.state(session, s.policy)["state"] == rekey.APPLY_FAILED
+    # A boolean is not a count.
+    assert (
+        rekey._count({"failed": True}, "failed") == 0
+    )  # pylint: disable=protected-access
+
+
+def test_a_stopped_apply_is_not_done(session, sent, loaded):
+    s = _setup(session)
+    _staged_rekey(session, s)
+    apply = _run(session, rekey.APPLY)
+    results.record_result(session, s.nas.id, _result(apply, files=3, stopped=True))
+    assert rekey.state(session, s.policy)["state"] == rekey.APPLY_FAILED
+    assert _run(session, rekey.CHECK) is None
+
+
+def test_a_rekey_with_nothing_staged_goes_straight_to_the_read_back(
+    session, sent, loaded
+):
+    s = _setup(session)
+    _ready(session, s)
+    rekey.start(session, s.policy, jobs.now())
+    s.policy.storage_acked_version = s.policy.config_version
+    rekey.tick(session, s.policy)
+    run = _run(session, rekey.REKEY)
+    results.record_result(session, s.host.id, _result(run, files=4, staged=0))
+    assert _run(session, rekey.APPLY) is None
+    assert rekey.state(session, s.policy)["state"] == rekey.CHECKING
+
+
+def test_a_staged_rekey_with_no_storage_host_fails_out_loud(
+    session, sent, loaded, monkeypatch
+):
+    s = _setup(session)
+    monkeypatch.setattr(rekey.jobs, "storage_host", lambda _db, _target: None)
+    run = _staged_rekey(session, s)
+    assert run.status == "failed" and "has no storage host" in run.message
+    assert _run(session, rekey.APPLY) is None
+    assert rekey.state(session, s.policy)["state"] == rekey.FAILED

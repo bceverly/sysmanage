@@ -22,6 +22,16 @@ administrator (Manage Backups) from the host's Encryption panel:
    rewrites each snapshot's index, and restate signs it again with each kind
    it was signed with.  It never drops a signature.  Exit 3 (some files
    failed) leaves it resumable: ``start`` again goes on from there.
+2b. A repository SysManage prepared is append-only, and ``restate protect``
+   makes its finished files root-owned and immutable, so the proxy's
+   account cannot replace them (restate 6.0): the proxy stages each new
+   header instead and the host's run counts it ``staged``.  Then the
+   storage host puts them in place as root (``rekey_apply``, restate
+   ``rekey --apply``): under the prune lock, each file checked again
+   against the undo journal, its owner, mode and flags kept; a file changed
+   since it was staged is refused and stays staged.  A failed or partial
+   apply stops the flow there (``apply_failed``), with restate's counts;
+   ``start`` again rekeys and applies what is left.
 3. A good rekey is followed by ``rekey_check``: a full-read check on the
    host with the post-quantum key ALONE (backup_key_release), so any file
    still wrapped to RSA fails it.  A good check sets ``rekey_checked_at``
@@ -47,6 +57,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
+from backend.i18n import _
 from backend.licensing.module_loader import module_loader
 from backend.persistence import models
 from backend.services import backup_jobs as jobs
@@ -61,15 +72,17 @@ PREVIEW = "rekey_preview"  # run action; the agent's action is ``rekey``
 REKEY = "rekey"
 CHECK = "rekey_check"  # run action; the agent's action is ``verify``
 DROP_UNDO = "rekey_drop_undo"
+APPLY = "rekey_apply"  # the storage host's root apply of what was staged
 HOST_ABILITY = "rekey"
 STORAGE_ABILITY = "rekey_undo"
-ACTIONS = (PREVIEW, REKEY, CHECK, DROP_UNDO)
+ACTIONS = (PREVIEW, REKEY, APPLY, CHECK, DROP_UNDO)
 
-(UNAVAILABLE, IDLE, PREVIEWING, WAITING, RUNNING, FAILED, CHECKING,
- CHECK_FAILED, UNDO_PENDING, DROPPING, DROP_FAILED, DONE) = (
+(UNAVAILABLE, IDLE, PREVIEWING, WAITING, RUNNING, FAILED, APPLYING,
+ APPLY_FAILED, CHECKING, CHECK_FAILED, UNDO_PENDING, DROPPING, DROP_FAILED,
+ DONE) = (
     "unavailable", "idle", "previewing", "waiting", "running", "failed",
-    "checking", "check_failed", "undo_pending", "dropping", "drop_failed",
-    "done",
+    "applying", "apply_failed", "checking", "check_failed", "undo_pending",
+    "dropping", "drop_failed", "done",
 )  # fmt: skip
 
 
@@ -153,7 +166,9 @@ def _result(run: Optional[models.BackupRun]) -> Optional[Dict[str, Any]]:
         return None
     keep = ("files", "bytes", "already_post_quantum", "passphrase_only", "failed",
             "signed_snapshots", "resigned", "unkeyed_openpgp",
-            "unkeyed_post_quantum", "ages", "oldest", "newest", "removed")  # fmt: skip
+            "unkeyed_post_quantum", "ages", "oldest", "newest", "removed",
+            "staged", "already", "pruned", "signatures_dropped",
+            "stopped")  # fmt: skip
     return {key: data[key] for key in keep if key in data}
 
 
@@ -187,6 +202,9 @@ def _run_phase(db: Session, policy: models.BackupPolicy) -> str:
     check = _latest(db, policy, CHECK, since)
     if check is not None:
         return CHECKING if _pending(check) else CHECK_FAILED
+    apply = _latest(db, policy, APPLY, since)
+    if apply is not None:
+        return APPLYING if _pending(apply) else APPLY_FAILED
     run = _latest(db, policy, REKEY, since)
     if run is None:
         return WAITING  # the grant first, then the run (tick)
@@ -220,6 +238,7 @@ def state(db: Session, policy: Optional[models.BackupPolicy]) -> Dict[str, Any]:
         "undo_dropped_at": _iso(policy.rekey_undo_dropped_at),
         "preview": _run_view(_latest(db, policy, PREVIEW)),
         "rekey": _run_view(_latest(db, policy, REKEY)),
+        "apply": _run_view(_latest(db, policy, APPLY)),
         "check": _run_view(_latest(db, policy, CHECK)),
         "drop_undo": _run_view(_latest(db, policy, DROP_UNDO)),
         "signed": backup_signing.signing_on(target),
@@ -262,7 +281,7 @@ def start(db: Session, policy: models.BackupPolicy, now: datetime) -> None:
     storage host's grant takes the rekey on the next configure, and the tick
     queues the host's run once the storage host has it."""
     _require_available(db, policy)
-    if _phase(db, policy) not in (IDLE, FAILED, CHECK_FAILED, DONE):
+    if _phase(db, policy) not in (IDLE, FAILED, APPLY_FAILED, CHECK_FAILED, DONE):
         raise RekeyRefused("busy")
     policy.rekey_requested_at = now
     policy.rekey_checked_at = None
@@ -297,7 +316,7 @@ def tick(db: Session, policy: models.BackupPolicy) -> bool:
         return False
     if (policy.storage_acked_version or 0) < policy.config_version:
         return False  # the grant with the rekey has not reached the proxy yet
-    busy = ("capture", jobs.VERIFY, CHECK) + tuple(jobs.STORAGE_ACTIONS)
+    busy = ("capture", jobs.VERIFY, CHECK, APPLY) + tuple(jobs.STORAGE_ACTIONS)
     if any(jobs.pending(db, policy.id, action) for action in busy):
         return False
     jobs._queue(  # pylint: disable=protected-access
@@ -310,16 +329,77 @@ def tick(db: Session, policy: models.BackupPolicy) -> bool:
     return True
 
 
-def _after_rekey(db: Session, run: models.BackupRun, policy, _result) -> None:
-    """A good rekey is read back with the post-quantum key alone."""
-    if run.status != "ok":
-        logger.error("Backup policy %s: rekey on host %s ended %s: %s",
-                     policy.id, run.host_id, run.status, run.message)  # fmt: skip
-        return
+def _count(result: Any, key: str) -> int:
+    """A count of restate's result (0 when it is not one)."""
+    value = result.get(key) if isinstance(result, dict) else None
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _queue_check(db: Session, policy: models.BackupPolicy) -> None:
     jobs._queue(  # pylint: disable=protected-access
         db, policy, policy.host_id, CHECK, CommandType.BACKUP_RUN,
         {"policy_id": str(policy.id), "action": jobs.VERIFY, "needs_key": True},
         jobs.SYSTEM_ACTOR,
+    )  # fmt: skip
+
+
+def _queue_apply(db: Session, run: models.BackupRun, policy) -> bool:
+    """What the proxy staged goes in place on the storage host, as root;
+    False (said on the run) when there is no storage host to ask."""
+    target = backup_signing.target_of(db, policy)
+    storage = jobs.storage_host(db, target) if target is not None else None
+    host = _host(db, policy)
+    if storage is None or host is None:
+        run.status = "failed"
+        run.message = _(
+            "The rekey left files for the storage host to put in place, but "
+            "this backup has no storage host"
+        )
+        logger.error("Backup policy %s: the rekey staged files and the policy has "
+                     "no storage host to put them in place", policy.id)  # fmt: skip
+        return False
+    jobs._queue(  # pylint: disable=protected-access
+        db, policy, storage.id, APPLY, CommandType.BACKUP_RUN,
+        {"policy_id": str(policy.id), "action": APPLY,
+         "client": proxy.client_name(host)}, jobs.SYSTEM_ACTOR,
+    )  # fmt: skip
+    return True
+
+
+def _after_rekey(db: Session, run: models.BackupRun, policy, result) -> None:
+    """A good rekey is read back with the post-quantum key alone -- after
+    the storage host has put in place what the proxy staged, if anything."""
+    if run.status != "ok":
+        logger.error("Backup policy %s: rekey on host %s ended %s: %s",
+                     policy.id, run.host_id, run.status, run.message)  # fmt: skip
+        return
+    staged = _count(result, "staged")
+    if staged > 0:
+        if _queue_apply(db, run, policy):
+            logger.info("Backup policy %s: rekey staged %d files for the storage "
+                        "host to put in place", policy.id, staged)  # fmt: skip
+        return
+    _queue_check(db, policy)
+
+
+def _after_apply(db: Session, run: models.BackupRun, policy, result) -> None:
+    """Everything staged is in place: read it back.  Anything else (a
+    file refused or failed, the run stopped or busy) stops the flow here,
+    reported with restate's counts; ``start`` again goes on from there."""
+    failed = _count(result, "failed")
+    stopped = isinstance(result, dict) and result.get("stopped") is True
+    if run.status == "ok" and not failed and not stopped:
+        logger.info("Backup policy %s: the storage host put %d rekeyed files in "
+                    "place (%d already)", policy.id, _count(result, "files"),
+                    _count(result, "already"))  # fmt: skip
+        _queue_check(db, policy)
+        return
+    if run.status == "ok":
+        run.status = "incomplete"  # never a silent partial apply
+    logger.error(
+        "Backup policy %s: the storage host's rekey apply ended %s (%d put in "
+        "place, %d failed, stopped %s): %s",
+        policy.id, run.status, _count(result, "files"), failed, stopped, run.message,
     )  # fmt: skip
 
 
@@ -357,6 +437,7 @@ def _after_preview(_db: Session, run: models.BackupRun, policy, _result) -> None
 AFTER = {
     PREVIEW: _after_preview,
     REKEY: _after_rekey,
+    APPLY: _after_apply,
     CHECK: _after_check,
     DROP_UNDO: _after_drop,
 }

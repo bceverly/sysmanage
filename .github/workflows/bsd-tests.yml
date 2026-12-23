@@ -142,6 +142,10 @@ jobs:
           version: ${{ inputs.release_freebsd || '14.5' }}
           environment_variables: PYTEST_MARKER
 
+      - name: Wait for the VM's network (resolver can lag the boot)
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
+
       - name: Run agent integration tests in FreeBSD VM
         shell: cpa.sh {0}
         run: |
@@ -246,6 +250,10 @@ jobs:
           version: ${{ inputs.release_openbsd || '7.9' }}
           environment_variables: PYTEST_MARKER
 
+      - name: Wait for the VM's network (resolver can lag the boot)
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
+
       - name: Run agent integration tests in OpenBSD VM
         shell: cpa.sh {0}
         run: |
@@ -342,6 +350,10 @@ jobs:
           cpu_count: 4
           version: ${{ inputs.release_netbsd || '10.1' }}
           environment_variables: PYTEST_MARKER
+
+      - name: Wait for the VM's network (resolver can lag the boot)
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
 
       - name: Run agent integration tests in NetBSD VM
         shell: cpa.sh {0}

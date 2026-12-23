@@ -638,6 +638,10 @@ jobs:
           # https://www.freebsd.org/security/#sup
           version: '14.5'
 
+      - name: Wait for the VM's network (resolver can lag the boot)
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
+
       - name: Generate the distfile with the ports framework
         shell: cpa.sh {0}
         run: |
@@ -1347,6 +1351,11 @@ jobs:
           version: ${{ matrix.release }}
           memory: 8G
           cpu_count: 4
+
+      - name: Wait for the VM's network (resolver can lag the boot)
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
 
       - name: Build the runtime in the VM
         if: steps.cache.outputs.cache-hit != 'true'
@@ -3214,6 +3223,10 @@ jobs:
           version: ${{ matrix.release }}
           memory: 8G
           cpu_count: 4
+
+      - name: Wait for the VM's network (resolver can lag the boot)
+        shell: cpa.sh {0}
+        run: sh scripts/vm-wait-network.sh
 
       - name: Build and package nginx in the VM
         timeout-minutes: 60

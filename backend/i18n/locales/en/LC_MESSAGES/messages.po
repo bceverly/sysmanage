@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To:  \n"
-"POT-Creation-Date: 2026-12-22 19:58-0500\n"
+"POT-Creation-Date: 2026-12-23 14:59-0500\n"
 "Language: en\n"
 "Content-Type: text/plain; charset=ASCII\n"
 
@@ -58,7 +58,7 @@ msgstr "Decryption failed"
 msgid "IP temporarily blocked due to too many failed attempts"
 msgstr "IP temporarily blocked due to too many failed attempts"
 
-#: backend/security/login_security.py:59 backend/api/passkey_login.py:196
+#: backend/security/login_security.py:59 backend/api/passkey_login.py:198
 msgid "Too many login attempts, please try again later"
 msgstr "Too many login attempts, please try again later"
 
@@ -212,12 +212,12 @@ msgstr "Host is not approved"
 
 #: backend/api/asset_tags.py:59 backend/api/malware.py:127
 #: backend/api/malware.py:482 backend/api/cloud_backup.py:101
-#: backend/api/openbao.py:799 backend/api/time_sync_policy.py:54
-#: backend/api/openbao_escrow.py:46 backend/api/openbao_escrow.py:59
-#: backend/api/file_watches.py:110 backend/api/time_sync_resync.py:55
-#: backend/api/time_sync_resync.py:181 backend/api/config_mgmt_drift.py:192
-#: backend/api/advisor.py:93 backend/api/query_packs.py:119
-#: backend/api/config_mgmt_inventories.py:110
+#: backend/api/openbao.py:799 backend/api/queue.py:304
+#: backend/api/time_sync_policy.py:54 backend/api/openbao_escrow.py:46
+#: backend/api/openbao_escrow.py:59 backend/api/file_watches.py:110
+#: backend/api/time_sync_resync.py:55 backend/api/time_sync_resync.py:181
+#: backend/api/config_mgmt_drift.py:192 backend/api/advisor.py:93
+#: backend/api/query_packs.py:119 backend/api/config_mgmt_inventories.py:110
 #: backend/api/config_mgmt_remediation.py:138 backend/api/backups_equip.py:177
 #: backend/api/hardware_health.py:230 backend/api/role_required.py:32
 #: backend/api/airgap_roles.py:30 backend/api/package_cleanup_policies.py:84
@@ -410,7 +410,7 @@ msgstr "Host not found"
 #: backend/api/security_roles.py:204 backend/api/auth_mfa.py:186
 #: backend/api/airgap_collection_schedule.py:144
 #: backend/api/graylog_integration.py:166 backend/api/broadcast.py:134
-#: backend/api/queue.py:152 backend/api/airgap_collector_runs.py:95
+#: backend/api/queue.py:153 backend/api/airgap_collector_runs.py:95
 #: backend/api/access_groups.py:143 backend/api/grafana_integration.py:370
 #: backend/api/opentelemetry/deployment.py:76
 #: backend/api/opentelemetry/deployment.py:239
@@ -912,7 +912,7 @@ msgid "Account is locked due to too many failed login attempts"
 msgstr "Account is locked due to too many failed login attempts"
 
 #: backend/api/auth_mfa.py:281 backend/api/auth_mfa.py:341
-#: backend/api/passkey_login.py:168 backend/api/auth.py:528
+#: backend/api/passkey_login.py:170 backend/api/auth.py:528
 #: backend/api/passkeys.py:156
 msgid "Account locked due to too many failed login attempts"
 msgstr "Account locked due to too many failed login attempts"
@@ -933,7 +933,7 @@ msgstr "Call enroll/start before enroll/complete."
 msgid "Invalid TOTP code."
 msgstr "Invalid TOTP code."
 
-#: backend/api/auth_mfa.py:572 backend/api/passkey_login.py:185
+#: backend/api/auth_mfa.py:572 backend/api/passkey_login.py:187
 msgid "Invalid MFA challenge."
 msgstr "Invalid MFA challenge."
 
@@ -1001,11 +1001,11 @@ msgstr "Permission denied: APPLY_HOST_OS_UPGRADE role required"
 msgid "Could not plan the FIPS mode change"
 msgstr "Could not plan the FIPS mode change"
 
-#: backend/api/agent_mtls_settings.py:194
+#: backend/api/agent_mtls_settings.py:216
 msgid "The mode must be off, optional or enforced"
 msgstr "The mode must be off, optional or enforced"
 
-#: backend/api/agent_mtls_settings.py:206
+#: backend/api/agent_mtls_settings.py:228
 #, python-format
 msgid ""
 "%d approved host(s) have not presented a valid client certificate in the "
@@ -1215,7 +1215,7 @@ msgstr ""
 "will fire only on the current tick window until the Pro+ license includes "
 "automation_engine."
 
-#: backend/api/passkey_login.py:135
+#: backend/api/passkey_login.py:137
 msgid ""
 "This passkey was refused because a copy of it appears to exist, and it has "
 "been disabled. Sign in another way and tell your administrator."
@@ -1223,11 +1223,11 @@ msgstr ""
 "This passkey was refused because a copy of it appears to exist, and it has "
 "been disabled. Sign in another way and tell your administrator."
 
-#: backend/api/passkey_login.py:171 backend/api/passkeys.py:138
+#: backend/api/passkey_login.py:173 backend/api/passkeys.py:138
 msgid "The passkey could not be verified. Try again."
 msgstr "The passkey could not be verified. Try again."
 
-#: backend/api/passkey_login.py:226
+#: backend/api/passkey_login.py:228
 msgid "No passkey is registered for this account."
 msgstr "No passkey is registered for this account."
 
@@ -2048,37 +2048,37 @@ msgstr "Delta base does not match the stored catalog"
 msgid "Failed to apply package delta"
 msgstr "Failed to apply package delta"
 
-#: backend/api/queue.py:111
+#: backend/api/queue.py:112
 msgid "Failed to fetch failed messages"
 msgstr "Failed to fetch failed messages"
 
-#: backend/api/queue.py:158 backend/api/queue.py:303
+#: backend/api/queue.py:159
 msgid "Permission denied: DELETE_QUEUE_MESSAGE role required"
 msgstr "Permission denied: DELETE_QUEUE_MESSAGE role required"
 
-#: backend/api/queue.py:164
+#: backend/api/queue.py:165
 msgid "No message IDs provided"
 msgstr "No message IDs provided"
 
-#: backend/api/queue.py:183
+#: backend/api/queue.py:184
 #, python-format
 msgid "Expired messages deleted: %d"
 msgstr "Expired messages deleted: %d"
 
-#: backend/api/queue.py:196
+#: backend/api/queue.py:197
 msgid "Failed to delete failed messages"
 msgstr "Failed to delete failed messages"
 
-#: backend/api/queue.py:223
+#: backend/api/queue.py:224
 msgid "Message not found or not expired"
 msgstr "Message not found or not expired"
 
-#: backend/api/queue.py:239
+#: backend/api/queue.py:240
 msgid "Failed to deserialize message data"
 msgstr "Failed to deserialize message data"
 
 # Tag management messages
-#: backend/api/queue.py:285
+#: backend/api/queue.py:286
 msgid "Failed to fetch message details"
 msgstr "Failed to fetch message details"
 
@@ -3260,7 +3260,7 @@ msgid "Refresh interval cannot exceed 168 hours (1 week)"
 msgstr "Refresh interval cannot exceed 168 hours (1 week)"
 
 #: backend/api/cve_refresh_settings.py:148
-#: backend/api/cve_refresh_settings.py:483
+#: backend/api/cve_refresh_settings.py:482
 #, python-format
 msgid "Invalid CVE source: %s"
 msgstr "Invalid CVE source: %s"
@@ -3290,20 +3290,20 @@ msgstr "Failed to retrieve CVE ingestion history"
 msgid "Source %s failed; see the server log for details"
 msgstr "Source %s failed; see the server log for details"
 
-#: backend/api/cve_refresh_settings.py:497
+#: backend/api/cve_refresh_settings.py:496
 msgid "CVE refresh failed; see the server log for details"
 msgstr "CVE refresh failed; see the server log for details"
 
-#: backend/api/cve_refresh_settings.py:502
+#: backend/api/cve_refresh_settings.py:501
 msgid "Failed to trigger CVE refresh"
 msgstr "Failed to trigger CVE refresh"
 
 # Secret deployment messages
-#: backend/api/cve_refresh_settings.py:540
+#: backend/api/cve_refresh_settings.py:539
 msgid "NVD API key cleared successfully"
 msgstr "NVD API key cleared successfully"
 
-#: backend/api/cve_refresh_settings.py:546
+#: backend/api/cve_refresh_settings.py:545
 msgid "Failed to clear NVD API key"
 msgstr "Failed to clear NVD API key"
 
@@ -7845,12 +7845,12 @@ msgstr "Choose at least one host to scan"
 msgid "At most 500 hosts can be scanned in one request"
 msgstr "At most 500 hosts can be scanned in one request"
 
-#: backend/services/backup_clone.py:471
+#: backend/services/backup_clone.py:489
 #, python-format
 msgid "Installing from the snapshot of %s"
 msgstr "Installing from the snapshot of %s"
 
-#: backend/services/backup_clone.py:602
+#: backend/services/backup_clone.py:620
 msgid ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
@@ -7858,17 +7858,17 @@ msgstr ""
 "The installer seed has no restore step that the network choice can be "
 "applied to; nothing was installed"
 
-#: backend/services/backup_clone.py:665
+#: backend/services/backup_clone.py:711
 #, python-format
 msgid "Seed written; %(name)s is being installed on %(hypervisor)s"
 msgstr "Seed written; %(name)s is being installed on %(hypervisor)s"
 
-#: backend/services/backup_clone.py:736
+#: backend/services/backup_clone.py:782
 #, python-format
 msgid "Enrolled as a new host: %s"
 msgstr "Enrolled as a new host: %s"
 
-#: backend/services/backup_clone.py:740
+#: backend/services/backup_clone.py:786
 msgid "Installed and started; waiting for the new host to enroll"
 msgstr "Installed and started; waiting for the new host to enroll"
 
@@ -8867,6 +8867,14 @@ msgstr "That snapshot is not in the off-site copy"
 msgid "This host's agent cannot read its off-site copy yet; upgrade the agent"
 msgstr "This host's agent cannot read its off-site copy yet; upgrade the agent"
 
+#: backend/services/backup_rekey.py:355
+msgid ""
+"The rekey left files for the storage host to put in place, but this backup "
+"has no storage host"
+msgstr ""
+"The rekey left files for the storage host to put in place, but this backup "
+"has no storage host"
+
 #: backend/services/auto_update_rollout.py:149
 #, python-format
 msgid "Rollout of policy '%(policy)s' started: %(count)d fleet(s)"
@@ -9009,6 +9017,13 @@ msgstr "Arch Linux vulnerability groups with affected and fixed versions"
 #, python-brace-format
 msgid "The response from {host} is larger than {limit} bytes; not read."
 msgstr "The response from {host} is larger than {limit} bytes; not read."
+
+#~ msgid ""
+#~ "The rekey staged files for the storage host, and there is no storage host "
+#~ "to put them in place"
+#~ msgstr ""
+#~ "The rekey staged files for the storage host, and there is no storage host "
+#~ "to put them in place"
 
 #~ msgid "Hostname is required"
 #~ msgstr "Hostname is required"

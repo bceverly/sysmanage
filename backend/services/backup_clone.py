@@ -7,7 +7,8 @@
 One snapshot becomes a NEW host on a hypervisor host the operator picks:
 
 1. ``perform`` -- the STORAGE host gets a ``clone`` run: a restate-proxy grant
-   for that one restore of that one snapshot, the build sheet (the VM's size)
+   for that one restore of that one snapshot, the VM's size (restate's
+   machine description, ``vm_spec``, or an older restate's build sheet)
    and the autoinstall seed (``autoinstall --target vm --image-from``), whose
    installer reads the snapshot through the proxy and restores it as a copy
    with an identity of its own (one copy by its new MAC, ``--as`` its name).
@@ -415,6 +416,9 @@ def _queue_clone(  # pylint: disable=too-many-arguments,too-many-positional-argu
         "enroll": enroll,
         "hours": GRANT_HOURS,
         "needs_key": jobs.encrypted(policy),
+        # restate 6.0.0.1+ (vm_spec) is given these as job keys, so the VM it
+        # describes is the one asked for; SysManage's caps still apply after.
+        "vm": vm_choices(body),
     }
     record = {
         "source_host_id": str(host.id),
@@ -438,6 +442,20 @@ def _queue_clone(  # pylint: disable=too-many-arguments,too-many-positional-argu
         host.id, body["snapshot"], body["name"], hypervisor.fqdn, run.id,
     )  # fmt: skip
     return run
+
+
+def vm_choices(body: Dict[str, Any]) -> Dict[str, Any]:
+    """The operator's network, memory and vCPUs, as the storage host's
+    restate is told them.  A drill's network is its own sandbox, made only
+    once the seed is in, so restate is not told one for a drill."""
+    out: Dict[str, Any] = {}
+    if body.get("network") and not body.get("isolated"):
+        out["network"] = body["network"]
+    if body.get("memory_mib"):
+        out["memory_mib"] = body["memory_mib"]
+    if body.get("vcpus"):
+        out["cpus"] = body["vcpus"]
+    return out
 
 
 def _params(run: models.BackupRun) -> Dict[str, Any]:
@@ -607,6 +625,33 @@ def _with_network(run, params: Dict[str, Any], seed: Optional[str]) -> Optional[
         return None
 
 
+def _spec_extra(
+    virt, run, vm: Dict[str, Any], params: Dict[str, Any]
+) -> Dict[str, Any]:
+    """restate's ``virt_install`` list for the plan, when the storage host's
+    restate gave the VM as data (``vm_spec``) and the engine builds from it;
+    logged either way, so the run says which way its VM was sized."""
+    if vm.get("spec") != "vm_spec":
+        logger.info(
+            "Clone run %s: the VM is sized from restate's build sheet line", run.id
+        )
+        return {}
+    first = (vm.get("networks") or [{}])[0] or {}
+    if first.get("mac") and first.get("mac") != params.get("mac"):
+        # The seed finds the copy by the copies file's MAC, which the plan
+        # gives the VM: restate's own word for it is only reported.
+        logger.warning("Clone run %s: restate's VM has MAC %s, not the copy's %s",
+                       run.id, first.get("mac"), params.get("mac"))  # fmt: skip
+    fields = getattr(getattr(virt, "KvmCloneRequest", None), "model_fields", {}) or {}
+    if "virt_install" not in fields or not vm.get("virt_install"):
+        logger.info("Clone run %s: restate gave the VM as data; this virtualization "
+                    "engine sizes it from the numbers alone", run.id)  # fmt: skip
+        return {}
+    logger.info("Clone run %s: the VM is built from restate's vm_spec virt_install list",
+                run.id)  # fmt: skip
+    return {"virt_install": list(vm["virt_install"])}
+
+
 def _building(rec, child, extra: Dict[str, Any], shape: Dict[str, Any]) -> None:
     """The recovery (if any) owns the child being made and is building."""
     if rec is None:
@@ -653,6 +698,7 @@ def after_clone(
     if rec is not None and teardown.engine_tags(virt):
         # The VM carries its recovery's tag: only it is ever torn down.
         extra["owner"] = teardown.owner_of(rec)
+    extra.update(_spec_extra(virt, run, vm, params))
     plan = virt.build_kvm_clone_plan(virt.KvmCloneRequest(
         vm_name=params["name"], seed=seed, iso_url=params.get("iso_url"), mac=params["mac"],
         network=network, **shape, **extra,

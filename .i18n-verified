@@ -7097,6 +7097,7 @@ ar	e8a471558da359dc	model
 ar	e8a99a66254993e0	model
 ar	e8aa344031d2c2bc	model
 ar	e8acdd7810d59e2d	model
+ar	e8ae37364d839372	model
 ar	e8b7dee18de48dbd	model
 ar	e8c6dbd4db6036b3	model
 ar	e8cd9dd6666a2d1c	model
@@ -15182,6 +15183,7 @@ de	f573d32e395f2024	human hand-translation 2026-12-15 (fixed server error messag
 de	f57c384e3b4d9d75	model
 de	f580516d3fafae45	model
 de	f58b3ea9193b097a	model
+de	f58ed1e611dc0894	model
 de	f59a63be23326732	human Hand-translated (kernel and package cleanup, 27.8), reviewed for meaning and placeholders
 de	f59f71b0d86e8c94	model
 de	f5a20530fda2f562	model
@@ -16286,6 +16288,7 @@ es	1a2233b6ed245504	model
 es	1a26267c09e61e85	human hand-translated for ROADMAP 28.16 platform parity (G1/G8/G11/G22/G26), reviewed
 es	1a28e4fdf6afcd9d	model
 es	1a2af73e120a2f87	human Hand-translated (clone to a virtual machine), reviewed
+es	1a32beeb6803a2b4	model
 es	1a3faa2254cfe304	model
 es	1a4f32657916ff7c	model
 es	1a58c97e6fb9368a	model
@@ -26547,6 +26550,7 @@ fr	6cd3ad429e80bcee	model
 fr	6cda32394e104f97	model
 fr	6cdb0fc13672faee	model
 fr	6ce2035d2cc28d80	model
+fr	6ce46effe3a68fdb	model
 fr	6cec752599630e37	model
 fr	6cf5d9aedbdc01ef	model
 fr	6cfda6870e8991ac	model
@@ -35517,6 +35521,7 @@ hi	98462156759a4bfa	model
 hi	985281864e4e6fdc	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
 hi	98532025060cf8c5	model
 hi	985c5909f0347945	model
+hi	9867191fa7cf8b36	model
 hi	98790dbea3f71045	model
 hi	987bd7015fc3b415	model
 hi	988d8a4a7ecef29b	model
@@ -39246,6 +39251,7 @@ it	116780365407f3eb	model
 it	116adf771af6d155	human hand-translated (ROADMAP 28.24 gone-host backups), reviewed
 it	116b9364f7882e29	model
 it	117f1268410b78c5	human Hand-translated and reviewed for the first-boot enrollment snippets; nl Kopiëren typo fix.
+it	118dc695b7969787	model
 it	119468f7d37ed263	human hand-reviewed: correct UI translation of a short label; the model's similarity score is too low for terse labels
 it	1194ff351b14005f	model
 it	11bce75a213670d6	model
@@ -51569,6 +51575,7 @@ ja	ac1ecd6e05118fa3	model
 ja	ac28cfb082254d18	model
 ja	ac2e078d50cbe035	human Hand-corrected machine translation of the cloud copy strings (meaning, grammar, one term per concept)
 ja	ac36f7522bc77738	human hand translation for backups of hosts that are gone, reviewed against existing catalog terminology and placeholders
+ja	ac38a8ef34b9996e	model
 ja	ac3a8fca6616d915	model
 ja	ac3ca073afd482dd	model
 ja	ac3dec3170917f0f	human hand-translation 2026-12-15 (fixed server error messages without exception text); reviewed against the catalog's terminology; GPU verifier (bge-m3 + judge) passed it read-only
@@ -57489,6 +57496,7 @@ ko	6d69e89d1b9af03a	model
 ko	6d69f39bfd6ff79a	model
 ko	6d87e1ffdb9a6ff2	model
 ko	6d8f28949c3cf899	model
+ko	6d92490d138f6a36	model
 ko	6d93440a2439c24c	model
 ko	6db6c47f9ec84839	model
 ko	6dc1290a86652a86	model
@@ -67685,6 +67693,7 @@ nl	c32e8c26a01f6c30	model
 nl	c32f682541b8da1e	model
 nl	c32f6ccf87ef72a1	model (verified in sysmanage-docs)
 nl	c337416b5a40b0d7	model
+nl	c3415ff2e806c699	model
 nl	c3446f73afec8040	human Hand-translated (clone to a virtual machine), reviewed
 nl	c3484b899f0cc104	model
 nl	c34e95a822f04b84	model
@@ -71396,6 +71405,7 @@ pt	409345e63743309f	model
 pt	409f15d83c2f8b64	model
 pt	40b1d783b93f1ec7	model
 pt	40c62bd5212b7c65	model
+pt	40e0ae91b40bc48f	model
 pt	40ebf132e5ea942b	model
 pt	40f217060f617111	model
 pt	40f30ccef2ae5c99	model
@@ -83038,6 +83048,7 @@ ru	c021dc034adef813	model
 ru	c023e9bfe7bbcb89	model
 ru	c027be7a48edd31c	model
 ru	c02a7215ec8f83d4	model
+ru	c02f5b4100970f87	model
 ru	c052e2ad72f19c2c	model
 ru	c059a489b0918f9b	model
 ru	c05b3687fa8226cf	model
@@ -85610,6 +85621,7 @@ zh_CN	12f56cf20db68910	model
 zh_CN	130d224e354c38f3	model
 zh_CN	1319cb53cd440e28	model
 zh_CN	132bd1be48144b8b	model
+zh_CN	1340282aa802ba1a	model
 zh_CN	13512c89ed9c329c	model
 zh_CN	1351ed55ae827ffa	model
 zh_CN	1353e08bd7e8dadc	model
@@ -96162,6 +96174,7 @@ zh_TW	7165a29633142c55	model
 zh_TW	717b25e27f4fddb7	model
 zh_TW	717b99085919b999	model
 zh_TW	717c6b6f68177162	model
+zh_TW	71897d2bfe7ea24c	model
 zh_TW	719e9fbffea30389	model
 zh_TW	71c180e7dc690f4f	model
 zh_TW	71c45a33283e8da4	model
