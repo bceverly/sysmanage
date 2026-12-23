@@ -96,6 +96,11 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -130,6 +135,11 @@ jobs:
       contents: read
       actions: read
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -182,6 +192,11 @@ jobs:
     timeout-minutes: 30
     needs: [i18n-gate, ci, security-gate]
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -233,6 +248,11 @@ jobs:
       FRONTEND_PREBUILT: "1"
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -378,6 +398,11 @@ jobs:
     needs: build-openbsd-libs
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -435,6 +460,11 @@ jobs:
     timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate, build-frontend]
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -550,6 +580,11 @@ jobs:
     timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate]
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -726,6 +761,11 @@ jobs:
         optional: [false]
 
     steps: &openbsd-package-steps
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -816,6 +856,11 @@ jobs:
       FRONTEND_PREBUILT: "1"
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1066,6 +1111,11 @@ jobs:
       FRONTEND_PREBUILT: "1"
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1249,6 +1299,11 @@ jobs:
             bundle: 'true'
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1429,6 +1484,11 @@ jobs:
           - {name: netbsd11, os: netbsd, release: '11.0', arch: riscv64}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1694,6 +1754,11 @@ jobs:
           - {name: freebsd15, major: '15', legacy: false, arch: amd64, optional: false}
 
     steps: &freebsd-package-steps
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1948,6 +2013,11 @@ jobs:
     outputs:
       retry: ${{ steps.check.outputs.retry }}
     steps: &macos-package-steps-runner-check
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Did the attempt get a runner?
         id: check
         env:
@@ -2024,6 +2094,11 @@ jobs:
   # leaves them off the media).
   build-macos-x86_64-wheels:
     if: startsWith(github.ref, 'refs/tags/')
+    # actions: read for its runner checks (a called workflow's token is
+    # limited to what the calling job grants).
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/macos-x86_64-wheels.yml
 
   build-netbsd-pkg:
@@ -2049,6 +2124,11 @@ jobs:
           - {name: netbsd11, major: '11', suffix: '11', arch: x86_64, runtime: amd64, os_version: '11.0', optional: false}
 
     steps: &netbsd-package-steps
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3018,6 +3098,11 @@ jobs:
             suffix: '-netbsd'
             ext: tgz
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3106,6 +3191,11 @@ jobs:
           - {name: freebsd14, arch: powerpc64le}
           - {name: netbsd11, arch: riscv64}
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3190,6 +3280,11 @@ jobs:
       matrix:
         openbsd-version: ['7.9', '8.0']
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -3292,6 +3387,11 @@ jobs:
       version: ${{ steps.version.outputs.version }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -4550,7 +4650,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ROADMAP 28.28, "Behavior diff per release": Chainguard malcontent
-  # compares this release's packages with the previous release's and lists
+  # compares this release's packages and source with the previous release's and lists
   # every file whose capabilities got riskier (new network, exec, crypto,
   # persistence, ... behavior).  ADVISORY for now: it never fails the
   # release; it writes the report to the run summary and an artifact, and a
@@ -4569,7 +4669,12 @@ jobs:
       # malcontent v1.28.5 (index digest, 2026-12-14).
       MALCONTENT_IMAGE: cgr.dev/chainguard/malcontent@sha256:46b45242a3d89440b98e32527383f61edabe538c711aab360a57d8dfdcbc7bba
     steps:
-      - name: Download this and the previous release's packages
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Download this and the previous release's packages and source
         id: fetch
         env:
           GH_TOKEN: ${{ github.token }}
@@ -4598,15 +4703,34 @@ jobs:
               --pattern '*.msi' \
               --pattern '*.pkg' \
               --pattern '*.tgz' || true
+            # The source too, as the tag has it (GitHub's archive of the
+            # tag): a capability added in a script or a test file shows here
+            # even when no package carries it (xz 2024 hid in test files).
+            # Unpacked without its versioned top directory, so each file is
+            # compared with the same file of the previous release (packed, every
+            # file showed as deleted and added; checked 2026-12-23).
+            src="$RUNNER_TEMP/source-$side.tar.gz"
+            if curl -fsSL --retry 3 -o "$src" "https://github.com/$REPO/archive/refs/tags/$tag.tar.gz"; then
+              mkdir -p "$base/$side/source"
+              tar xzf "$src" --strip-components=1 -C "$base/$side/source"
+              rm -f "$src"
+            else
+              echo "::warning::Could not download the source of $tag; the diff covers its packages only."
+            fi
             # Same name on both sides (the version taken out of it), so
             # malcontent pairs each package with its predecessor.
             ver=${tag#v}
             for f in "$base/$side"/*; do
-              [ -e "$f" ] || continue
+              [ -f "$f" ] || continue  # not the unpacked source directory
               name=$(basename "$f")
-              mv "$f" "$base/$side/${name//$ver/VERSION}"
+              new=${name//$ver/VERSION}
+              # mv onto itself fails (and set -e ends the step) for a name
+              # that carries no version.
+              [ "$new" = "$name" ] || mv "$f" "$base/$side/$new"
             done
-            echo "$side ($tag): $(find "$base/$side" -type f | wc -l) package(s)"
+            have_source=no
+            [ -d "$base/$side/source" ] && have_source=yes
+            echo "$side ($tag): $(find "$base/$side" -maxdepth 1 -type f | wc -l) package(s), source: $have_source"
           done
 
       - name: Diff with malcontent
@@ -4726,6 +4850,11 @@ jobs:
         tests/test_av_signature_splay.py tests/test_i18n_hashes.py
         tests/test_verify_source_tarball.py
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -4843,6 +4972,11 @@ jobs:
             release_name: "22.04 Jammy"
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5157,6 +5291,11 @@ jobs:
     if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5588,6 +5727,11 @@ jobs:
     if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -5994,6 +6138,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -6062,6 +6211,11 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -6208,6 +6362,11 @@ jobs:
     if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -6344,6 +6503,11 @@ jobs:
     if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -6699,6 +6863,11 @@ jobs:
     if: ${{ !cancelled() && needs.release.result == 'success' && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -6931,6 +7100,11 @@ jobs:
       (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -7049,6 +7223,11 @@ jobs:
       (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -7146,6 +7325,11 @@ jobs:
       (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -7266,6 +7450,11 @@ jobs:
       (github.event.inputs.bsd_ports_artifacts != 'no') }}
 
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Download the port trees
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -7329,6 +7518,11 @@ jobs:
       COSIGN_IMAGE: ghcr.io/sigstore/cosign/cosign:v3.1.3@sha256:9e5c2f2edc34351160407ca3416c61855bdf9403c3c5936e0f0be7fc261611b8
       PLATFORMS: linux/amd64,linux/arm64
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -7537,6 +7731,11 @@ jobs:
     if: always() && needs.release.result == 'success'
     permissions: {}
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - name: Tell sysmanage-docs a release is published
         env:
           DOCS_REPO_TOKEN: ${{ secrets.DOCS_REPO_TOKEN }}

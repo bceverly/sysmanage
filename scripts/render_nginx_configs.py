@@ -850,30 +850,35 @@ def check_windows_nginx_pin() -> list:
         found = re.search(pattern, text)
         return found.group(1) if found else None
 
-    iv = grab(inst, r'\$NginxVersion\s*=\s*"([0-9.]+)"')
-    ih = grab(inst, r'\$NginxSha256\s*=\s*"([a-f0-9]{64})"')
-    bv = grab(bund, r'NGINX_WIN_VERSION="([0-9.]+)"')
-    bh = grab(bund, r'NGINX_WIN_SHA256="([a-f0-9]{64})"')
-
-    for name, value in (
-        ("installer version", iv),
-        ("installer sha256", ih),
-        ("bundler version", bv),
-        ("bundler sha256", bh),
-    ):
-        if value is None:
-            problems.append(f"windows nginx pin: could not find {name}")
-    if problems:
-        return problems
-    if iv != bv:
-        problems.append(
-            f"windows nginx VERSION differs: installer {iv} vs bundler {bv}"
-        )
-    if ih != bh:
-        problems.append(
-            f"windows nginx SHA256 differs: installer {ih[:16]}... vs "
-            f"bundler {bh[:16]}..."
-        )
+    # (what, installer pattern, bundler pattern): every pin must match.
+    # nginx.org publishes only PGP signatures; both digests are our own, of
+    # the archive whose signature was checked (ROADMAP 28.28, SHA-512).
+    pins = (
+        (
+            "VERSION",
+            r'\$NginxVersion\s*=\s*"([0-9.]+)"',
+            r'NGINX_WIN_VERSION="([0-9.]+)"',
+        ),
+        (
+            "SHA256",
+            r'\$NginxSha256\s*=\s*"([a-f0-9]{64})"',
+            r'NGINX_WIN_SHA256="([a-f0-9]{64})"',
+        ),
+        (
+            "SHA512",
+            r'\$NginxSha512\s*=\s*"([a-f0-9]{128})"',
+            r'NGINX_WIN_SHA512="([a-f0-9]{128})"',
+        ),
+    )
+    for what, inst_re, bund_re in pins:
+        iv, bv = grab(inst, inst_re), grab(bund, bund_re)
+        if iv is None or bv is None:
+            side = "installer" if iv is None else "bundler"
+            problems.append(f"windows nginx pin: could not find {side} {what.lower()}")
+        elif iv != bv:
+            problems.append(
+                f"windows nginx {what} differs: installer {iv[:16]} vs bundler {bv[:16]}"
+            )
     return problems
 
 

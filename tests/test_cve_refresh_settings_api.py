@@ -171,9 +171,7 @@ GATED = [
     ("get_ingestion_history", lambda: cve.get_ingestion_history(db=_FakeSession())),
     (
         "trigger_cve_refresh",
-        lambda: cve.trigger_cve_refresh(
-            background_tasks=None, db=_FakeSession(), current_user="u"
-        ),
+        lambda: cve.trigger_cve_refresh(db=_FakeSession(), current_user="u"),
     ),
     (
         "clear_nvd_api_key",
@@ -479,7 +477,6 @@ class TestTriggerRefresh:
         service = service or _Service()
         with _licensed(), service:
             out = cve.trigger_cve_refresh(
-                background_tasks=None,
                 source=source,
                 db=db,
                 current_user="admin@invalid",

@@ -1682,6 +1682,9 @@ _fetch_latest_release_asset() {
 # something unverified.
 NGINX_WIN_VERSION="1.30.8"
 NGINX_WIN_SHA256="ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
+# Our own SHA-512 of the same signature-checked archive (nginx.org publishes
+# no digests); the bundle and the installer require both.
+NGINX_WIN_SHA512="085a320ec7ddf49acbb012115f27767cd3da2d32dd570aff15eee3197a1901a9473f81078f45416c6185818a0ae1456c9fd61083b9b3fc5f177d26740422b260"
 
 _stage_nginx_windows() {
   local outdir="$1"
@@ -1698,10 +1701,11 @@ _stage_nginx_windows() {
   # Verify HERE, not only in the installer: a corrupt or substituted archive
   # baked into an air-gap bundle gets carried onto a disconnected network where
   # nobody can check it against upstream.
-  local got
+  local got got512
   got=$(sha256sum "$zip" | cut -d' ' -f1)
-  if [ "$got" != "$NGINX_WIN_SHA256" ]; then
-    warn "[nginx] checksum MISMATCH (expected $NGINX_WIN_SHA256, got $got) - not bundling"
+  got512=$(sha512sum "$zip" | cut -d' ' -f1)
+  if [ "$got" != "$NGINX_WIN_SHA256" ] || [ "$got512" != "$NGINX_WIN_SHA512" ]; then
+    warn "[nginx] checksum MISMATCH (expected sha256 $NGINX_WIN_SHA256 and sha512 ${NGINX_WIN_SHA512:0:16}..., got $got and ${got512:0:16}...) - not bundling"
     rm -f "$zip"
     return
   fi

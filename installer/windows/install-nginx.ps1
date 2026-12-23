@@ -23,8 +23,9 @@
 #   1. A bundled nginx-<ver>.zip beside this script (air-gap installs -- the
 #      bundle builder stages it there), used if present.
 #   2. Otherwise downloaded from nginx.org.
-# Either way the SHA-256 is verified before anything is extracted: this runs
-# elevated and unpacks an executable that will front the management console.
+# Either way the SHA-256 AND the SHA-512 are verified before anything is
+# extracted: this runs elevated and unpacks an executable that will front the
+# management console.
 #
 # Run as Administrator.  Idempotent: safe to re-run.
 
@@ -40,13 +41,17 @@ $ErrorActionPreference = "Stop"
 
 # Pinned, not "latest".  An installer that silently tracks upstream changes the
 # software it deploys without anyone choosing to -- and the hash below only
-# means anything against a fixed version.  Bump both together.
+# means anything against a fixed version.  Bump all three together.
 # 1.30.8 (2026-12-09, ROADMAP 28.18): nginx.org's Windows build links OpenSSL
 # 3.5.9, so the Windows server can offer post-quantum key exchange
 # (X25519MLKEM768); 1.28.0's had OpenSSL 3.0.15.  Signature checked first:
 # Sergey Kandaurov, D6786CE303D9A9022998DC6CC8464D549AF75C0A.
 $NginxVersion = "1.30.8"
 $NginxSha256 = "ccd0c03ff665d4534e6595e455624ededc9eeb11a81a6a128920fcc928be1151"
+# nginx.org publishes no digests, only the PGP signature: both digests are
+# ours, taken from the archive whose signature verified (SHA-512 added
+# 2026-12-23, ROADMAP 28.28).  The archive must match both.
+$NginxSha512 = "085a320ec7ddf49acbb012115f27767cd3da2d32dd570aff15eee3197a1901a9473f81078f45416c6185818a0ae1456c9fd61083b9b3fc5f177d26740422b260"
 $NginxUrl = "https://nginx.org/download/nginx-$NginxVersion.zip"
 
 $NginxDir = Join-Path $InstallDir "nginx"
@@ -124,13 +129,15 @@ function Get-NginxZip {
 
     # Verify BEFORE extracting.  This script runs elevated and the archive
     # contains an executable that will terminate TLS for the console.
-    $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-    if ($actual -ne $NginxSha256.ToLower()) {
-        throw ("nginx archive failed checksum verification.`n" +
-               "  expected $NginxSha256`n  got      $actual`n" +
-               "Refusing to extract it.")
+    foreach ($pin in @(@("SHA256", $NginxSha256), @("SHA512", $NginxSha512))) {
+        $actual = (Get-FileHash -Path $zip -Algorithm $pin[0]).Hash.ToLower()
+        if ($actual -ne $pin[1].ToLower()) {
+            throw ("nginx archive failed $($pin[0]) checksum verification.`n" +
+                   "  expected $($pin[1])`n  got      $actual`n" +
+                   "Refusing to extract it.")
+        }
     }
-    Write-Log "nginx archive checksum verified"
+    Write-Log "nginx archive SHA-256 and SHA-512 verified"
     return $zip
 }
 

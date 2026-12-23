@@ -80,6 +80,11 @@ jobs:
     outputs:
       tested: ${{ steps.find.outputs.tested }}
     steps:
+      - name: Harden the runner (audit outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
       - id: find
         env:
           GH_TOKEN: ${{ github.token }}
@@ -162,6 +167,11 @@ jobs:
           - 5432:5432
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -439,6 +449,11 @@ jobs:
           - 5432:5432
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -492,6 +507,11 @@ jobs:
       contents: read
     
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -568,6 +588,11 @@ jobs:
       pull-requests: write  # Allow creating pull requests
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -795,6 +820,11 @@ jobs:
     needs: [test-frontend]  # Only run after frontend tests pass
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -880,6 +910,11 @@ jobs:
           - 5432:5432
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -1351,6 +1386,11 @@ jobs:
           - 5432:5432
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
@@ -1776,6 +1816,11 @@ jobs:
     if: ${{ !cancelled() && needs.reuse.outputs.tested != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - name: Checkout code
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -2476,6 +2521,11 @@ jobs:
     timeout-minutes: 30
 
     steps:
+    - name: Harden the runner (audit outbound calls)
+      uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+      with:
+        egress-policy: audit
+
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false

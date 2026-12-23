@@ -114,7 +114,8 @@ help:
 	@echo "  Supply-chain defenses (supply-chain.mk):"
 	@echo "  make lint-supply-chain - Hidden characters, opaque content, workflows, backdoor rules"
 	@echo "  make lint-workflows    - zizmor + actionlint over .github/ (pinned, verified tools)"
-	@echo "  make analyze-supply-chain - OSV-Scanner, deptry, vulture, mypy (advisory counts)"
+	@echo "  make analyze-supply-chain - OSV-Scanner, deptry, vulture (advisory counts), mypy ratchet"
+	@echo "  make types-baseline   - Rewrite mypy-baseline.txt after fixing type errors"
 	@echo "  make supply-chain-sync - Copy the shared supply-chain tooling to the other repos"
 	@echo "  make sync-cross-tooling - Copy the shared BSD cross-build tooling to sysmanage-agent"
 	@echo "  Backend gettext (.po/.mo):"
@@ -1430,7 +1431,7 @@ pq-cert-vendors-record: $(VENV_ACTIVATE)
 	@$(PYTHON) scripts/check_pq_cert_vendors.py --record
 
 
-lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content lint-malware-self-match supply-chain-sync-check sync-cross-tooling-check lint-bundled-components lint-complexity lint-login-only-routes lint-codebase-rules lint-requirements-lock
+lint: lint-file-length lint-license-headers lint-test-constraints lint-python lint-typescript lint-css check-engine-codes check-nginx-configs check-msi-guids i18n-validate i18n-placeholders i18n-check-backend i18n-check-msgid-style i18n-check-coverage i18n-check-english i18n-strict i18n-verify i18n-markup i18n-complete i18n-sync-check lint-version check-migrations lint-freebsd-port roadmap-version lint-async-handlers lint-hidden-chars lint-opaque-content lint-malware-self-match lint-harden-runner supply-chain-sync-check sync-cross-tooling-check lint-bundled-components lint-complexity lint-login-only-routes lint-codebase-rules lint-requirements-lock
 	@echo "[OK] All linting completed successfully!"
 
 # Guard: the per-platform nginx configs are GENERATED from one template.
@@ -5236,10 +5237,17 @@ SUPPLY_SEMGREP_DEP := $(SEMGREP)
 endif
 SUPPLY_DEPTRY_ARGS := backend --known-first-party backend \
 	--requirements-files requirements-prod.txt --extend-exclude backend/tests
+# vulture's false positives, by name (each is used, just not where vulture
+# looks): dependencies = the FastAPI JWTBearer() auth dependency, kept for
+# its side effect; container_id = path parameters of the unlicensed container
+# stubs (proplus_routes_stubs.py), named by the route; parent_names = the
+# Alembic include_name callback's signature; repository_mirroring_* =
+# imports that register their routes (repository_mirroring.py).
 SUPPLY_VULTURE_ARGS := backend --min-confidence 80 \
-	--exclude backend/tests,backend/security/pqnative/vendor
-SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --ignore-missing-imports
-SUPPLY_GATING :=
+	--exclude backend/tests,backend/security/pqnative/vendor \
+	--ignore-names "dependencies,container_id,parent_names,repository_mirroring_*"
+SUPPLY_MYPY_ARGS := backend --python-executable $(PYTHON) --python-version 3.11 --ignore-missing-imports
+SUPPLY_GATING := vulture
 # What this repository ships, locked: lint-osv-shipped (gating) scans these.
 SUPPLY_OSV_LOCKFILES := requirements-lock.txt frontend/package-lock.json \
 	installer/alpine/requirements-lock-alpine.txt \

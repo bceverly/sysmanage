@@ -54,6 +54,8 @@ SHARED = [
     "ci-security-matrix.txt",
     # 2026-12-18: no file in any repository may be a malware scan finding.
     "scripts/check_malware_self_match.py",
+    # ROADMAP 28.28: Harden-Runner first in every GitHub-hosted Linux job.
+    "scripts/check_harden_runner.py",
 ]
 # Shared with only some repositories: a file goes where its tool runs.
 # safety scans Python dependency files; sysmanage-docs has none to scan.
@@ -68,6 +70,8 @@ SHARED_WITH = {
     # ROADMAP 28.7: this codebase's own semgrep rules and their runner.
     ".semgrep/codebase.yml": ("sysmanage-agent", "sysmanage-professional-plus"),
     "scripts/run_codebase_rules.py": ("sysmanage-agent", "sysmanage-professional-plus"),
+    # ROADMAP 28.28: the mypy ratchet (the repositories with a mypy-baseline.txt).
+    "scripts/type_ratchet.py": ("sysmanage-agent",),
 }
 HEADER_DONOR = "scripts/check_license_headers.py"
 

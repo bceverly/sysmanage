@@ -20,7 +20,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, validator
 from sqlalchemy.orm import Session
 
@@ -457,7 +457,6 @@ def _require_admin(db: Session, current_user):
 
 @router.post("/refresh", response_model=RefreshResultResponse)
 def trigger_cve_refresh(
-    background_tasks: BackgroundTasks,
     source: Optional[str] = None,
     db: Session = Depends(get_shared_db),
     dependencies=Depends(JWTBearer()),
