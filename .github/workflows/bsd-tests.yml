@@ -151,6 +151,16 @@ jobs:
           # everything, leaving the venv empty).  Derive the flavor prefix from
           # the installed default python3 instead of hardcoding it.  pkg aborts
           # the whole batch on one unresolvable name, so install per-package.
+          # The VM's resolver can lag its boot ("Transient resolver failure"
+          # for pkg.freebsd.org, 2026-12-23): refresh the catalogue with
+          # retries before installing anything.
+          ok=0
+          for attempt in 1 2 3 4 5 6; do
+            if sudo pkg update; then ok=1; break; fi
+            echo "pkg update failed (attempt $attempt of 6); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
+          [ "$ok" = 1 ] || { echo "::error::pkg update failed 6 times: the FreeBSD VM has no working network or DNS."; exit 1; }
           sudo pkg install -y python3 git
           PYVER=$(python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')
           PYBIN=$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')
@@ -243,10 +253,19 @@ jobs:
           # pulled in automatically as a dep of any py3-* package.  pytest is not
           # packaged for OpenBSD -- install it via pip below.  pkg_add tolerates
           # missing names (warns and continues), so a single batch is fine.
-          sudo pkg_add -I \
-            git py3-pip \
-            py3-cryptography py3-yaml py3-aiohttp py3-websockets \
-            py3-sqlalchemy py3-bcrypt py3-psutil || true
+          # pkg_add carries on past a name it cannot fetch, so retry until the
+          # required tools are really there (a resolver that lags the VM's boot
+          # would otherwise surface later as missing modules).
+          for attempt in 1 2 3 4 5 6; do
+            sudo pkg_add -I \
+              git py3-pip \
+              py3-cryptography py3-yaml py3-aiohttp py3-websockets \
+              py3-sqlalchemy py3-bcrypt py3-psutil || true
+            if command -v git >/dev/null && command -v python3 >/dev/null; then break; fi
+            [ "$attempt" = 6 ] && { echo "::error::pkg_add could not install git and python3 after 6 attempts: the OpenBSD VM has no working network or DNS."; exit 1; }
+            echo "pkg_add left git or python3 missing (attempt $attempt of 6); retrying in $((attempt * 10)) s"
+            sleep $((attempt * 10))
+          done
           cd sysmanage-agent
           python3 -m venv --system-site-packages .venv
           . .venv/bin/activate

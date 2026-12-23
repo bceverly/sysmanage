@@ -3482,6 +3482,9 @@ installer-macos: build
 	chmod +x "$$SCRIPTS_DIR/postinstall"; \
 	echo "✓ Postinstall script copied"; \
 	echo ""; \
+	: "Every Mach-O in the payload, codesigned inside-out with the Developer ID when"; \
+	: "MACOS_CODESIGN_IDENTITY is set (the release job); otherwise only listed."; \
+	bash scripts/macos-sign.sh payload "$$PAYLOAD_DIR" || exit 1; \
 	echo "Building component package..."; \
 	pkgbuild --root "$$PAYLOAD_DIR" \
 		--scripts "$$SCRIPTS_DIR" \
@@ -3537,6 +3540,7 @@ installer-macos-canary:
 		"$$PAYLOAD/usr/local/share/sysmanage-canary/"; \
 	install -m 644 canary/service/org.sysmanage.canary.plist "$$PAYLOAD/Library/LaunchDaemons/"; \
 	install -m 755 installer/macos/canary-postinstall.sh "$$BUILD_TEMP/scripts/postinstall"; \
+	bash scripts/macos-sign.sh payload "$$PAYLOAD"; \
 	pkgbuild --root "$$PAYLOAD" --scripts "$$BUILD_TEMP/scripts" \
 		--identifier org.sysmanage.canary --version "$$VERSION" --install-location / \
 		"$$BUILD_TEMP/sysmanage-canary-component.pkg"; \

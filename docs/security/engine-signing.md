@@ -207,3 +207,46 @@ old ones, release the server, re-sign everything with the new keys, then remove 
 old public keys in the following release.  Set `minimum_version` on each engine to
 the first version signed with the new key, so nothing signed with the old one can be
 served again.
+
+## The license server's own checks (2026-12-23, ROADMAP 28.14)
+
+A customer's server refuses anything unsigned, but the license server used to take
+whatever R2 held.  With only a builder's R2 write key, an unsigned "9.9.9" was pulled,
+registered and advertised as the newest version, and an hour later the module-sync
+prune deleted the genuine version it now counted as superseded (proven on a lab copy
+with the license server's own scripts, 2026-12-23).  Now:
+
+* **Signature gate** (Pro+ `scripts/artifact_gate.py`, the release public keys in
+  `scripts/module_signing_trust.json`).  `sync_modules.py` checks every pulled bundle
+  and plugin; a refused file is deleted, logged as an ERROR, recorded in
+  `storage/modules/.refused.json` and never pulled again or counted by the keep rule.
+  Files a publish never writes (scripts, bare `.so`, other names) are not even
+  downloaded.  `register_modules.py` and the admin API's register and scan endpoints
+  register only what passes.  If the gate cannot load, nothing is pulled or
+  registered.
+* **Integrity check** (Pro+ `scripts/check_module_integrity.py`, hourly
+  `sysmanage-pro-integrity-check.timer`, root, the read-only R2 key).  It compares R2's
+  listing (size and MD5), the registered rows and files (SHA-512) and the signatures.
+  It writes `/var/lib/sysmanage-pro/integrity/last-report.json`, exits 2 on any alert
+  (the unit shows as failed), and mails `INTEGRITY_ALERT_EMAIL` (set in
+  `/etc/sysmanage-pro/environment`) through `sendmail` when that exists.  Its first run
+  records the bucket as the baseline: old history is not downloaded, and from then on
+  any change to it alerts.
+* **Ownership.**  `make update` now gives the installed code and venv to root, and
+  only `storage/` to `www-data`.  Before, nginx's `www-data` workers could rewrite
+  scripts that root runs every 10 minutes.
+
+### When the integrity check alerts
+
+| Code | What it means | What to do |
+|---|---|---|
+| `refused-by-sync`, `r2-object-unsigned` | an unsigned or wrongly signed file is in R2 | A build box or CI key published it.  Do not re-sign it.  Find the writer (Cloudflare R2 audit log, build box logs), rotate that R2 token, delete the object with the prune key. |
+| `r2-unexpected-object` | a file a publish never writes is in R2 | Same as above.  If it is a known leftover, delete it, or `sudo make -C /opt/sysmanage-professional-plus check-module-integrity ACCEPT="<path>"`. |
+| `r2-object-replaced`, `r2-differs-from-registered` | a published object changed | Customers' servers refuse the changed bytes (signature), but treat it as an R2 write-key compromise: restore the original from a build box's `storage/modules` and rotate the token. |
+| `r2-object-not-in-index`, `r2-version-without-fingerprint` | a signed object appeared without a publish | Signed but not published normally: treat as a signing-key exposure (see Rotation). |
+| `registered-file-changed`, `registered-file-unsigned`, `registered-file-missing` | the license server's own copy changed | The license server is compromised or its disk is failing.  Stop the service, compare with R2, restore with `sudo make update`. |
+| `registered-object-gone-from-r2` | customers' signed links will fail | Republish that version from a build box or the signer. |
+| `download-volume`, `download-addresses` | one license fetches far more than an update needs, or from many addresses | A shared or leaked license key: contact the customer, revoke and reissue. |
+
+Thresholds: `--max-downloads` (2000 a day) and `--max-addresses` (10 a day) in the
+`check-module-integrity` target.

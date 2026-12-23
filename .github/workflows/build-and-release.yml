@@ -1902,8 +1902,12 @@ jobs:
     # failed the same way, so that error is GitHub's macOS capacity (or an
     # incident), not one image -- re-run it rather than re-pinning.
     runs-on: macos-latest
-    timeout-minutes: 60
+    # 90: notarization waits on Apple's notary service (usually minutes).
+    timeout-minutes: 90
     needs: [i18n-gate, ci, security-gate, build-frontend]
+    # The Apple signing secrets live in the `release` environment (28.17);
+    # every attempt names it, so each one signs the same way.
+    environment: release
     env:
       FRONTEND_PREBUILT: "1"
 
@@ -1937,6 +1941,35 @@ jobs:
           # Ensure Xcode command line tools are installed
           xcode-select -p || xcode-select --install
 
+      # Developer ID signing and notarization (ROADMAP 28.17,
+      # scripts/macos-sign.sh).  All seven secrets set: sign, notarize and
+      # verify, and any failure fails the job.  None set: the package is
+      # built unsigned, as before, and the log and the release notes say so.
+      # Some set: the job fails (a half-configured release).
+      - name: Check the Apple signing secrets
+        id: apple
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_DEVID_APP_P12: ${{ secrets.APPLE_DEVID_APP_P12 }}
+          APPLE_DEVID_INSTALLER_P12: ${{ secrets.APPLE_DEVID_INSTALLER_P12 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          APPLE_NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: bash scripts/macos-sign.sh check-secrets
+
+      # A keychain of this run only, deleted by the last step; `make
+      # installer-macos` then codesigns every Mach-O of the payloads
+      # (MACOS_CODESIGN_IDENTITY, set here) before pkgbuild.
+      - name: Import the Developer ID certificates into a temporary keychain
+        if: steps.apple.outputs.sign == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_DEVID_APP_P12: ${{ secrets.APPLE_DEVID_APP_P12 }}
+          APPLE_DEVID_INSTALLER_P12: ${{ secrets.APPLE_DEVID_INSTALLER_P12 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+        run: bash scripts/macos-sign.sh keychain
+
       # The web UI and its SBOM come from the build-frontend job (built once
       # per release, ROADMAP 28.31); FRONTEND_PREBUILT tells the Makefile
       # installer targets and `make sbom` to use them instead of rebuilding.
@@ -1960,6 +1993,49 @@ jobs:
         run: |
           echo "Building macOS package for version: ${VERSION}"
           make installer-macos
+
+      - name: Sign the macOS packages (productsign)
+        if: steps.apple.outputs.sign == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash scripts/macos-sign.sh pkg \
+            "installer/dist/sysmanage-${VERSION}-macos.pkg" \
+            "installer/dist/sysmanage-canary-${VERSION}-macos.pkg"
+
+      - name: Notarize and staple the macOS packages
+        if: steps.apple.outputs.sign == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          APPLE_NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          bash scripts/macos-sign.sh notarize \
+            "installer/dist/sysmanage-${VERSION}-macos.pkg" \
+            "installer/dist/sysmanage-canary-${VERSION}-macos.pkg"
+
+      - name: Verify the macOS package signatures (pkgutil, spctl, codesign)
+        if: steps.apple.outputs.sign == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash scripts/macos-sign.sh verify \
+            "installer/dist/sysmanage-${VERSION}-macos.pkg" \
+            "installer/dist/sysmanage-canary-${VERSION}-macos.pkg"
+
+      # The release job adds this paragraph to the release notes.
+      - name: Say in the release notes whether the packages are signed
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SIGNED: ${{ steps.apple.outputs.sign }}
+        run: |
+          MODE=unsigned
+          [ "$SIGNED" = true ] && MODE=signed
+          bash scripts/macos-sign.sh notes "$MODE" \
+            "sysmanage-${VERSION}-macos.pkg" "sysmanage-canary-${VERSION}-macos.pkg" \
+            > installer/dist/macos-signing.md
+          cat installer/dist/macos-signing.md
 
       # make installer-macos writes no checksum files, so the upload's
       # .sha256 line matched nothing and the release shipped the macOS
@@ -1987,6 +2063,11 @@ jobs:
             installer/dist/sysmanage-*-macos.pkg
             installer/dist/sysmanage-*-macos.pkg.sha256
             installer/dist/sysmanage-*-macos.pkg.sha512
+            installer/dist/macos-signing.md
+
+      - name: Delete the temporary signing keychain
+        if: always() && steps.apple.outputs.sign == 'true'
+        run: bash scripts/macos-sign.sh cleanup
 
   # GitHub's hosted macOS pool runs short: a job fails at once with "The job
   # was not acquired by Runner of type hosted" or is canceled while it
@@ -2055,9 +2136,10 @@ jobs:
   build-macos-pkg-retry1:
     name: Build macOS Package (attempt 2)
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     needs: [build-macos-pkg-runner-check-1]
     if: ${{ !cancelled() && needs.build-macos-pkg-runner-check-1.outputs.retry == 'true' }}
+    environment: release
     env:
       FRONTEND_PREBUILT: "1"
     steps: *macos-package-steps
@@ -2080,9 +2162,10 @@ jobs:
   build-macos-pkg-retry2:
     name: Build macOS Package (attempt 3)
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     needs: [build-macos-pkg-runner-check-2]
     if: ${{ !cancelled() && needs.build-macos-pkg-runner-check-2.outputs.retry == 'true' }}
+    environment: release
     env:
       FRONTEND_PREBUILT: "1"
     steps: *macos-package-steps
@@ -3205,9 +3288,10 @@ jobs:
 
       - name: Install the cross toolchain
         run: |
-          # bison and flex build PostgreSQL's parsers on the build machine.
+          # bison and flex build PostgreSQL's parsers on the build machine;
+          # libarchive-tools is bsdtar, which packs build-pkg.sh's pkg(8).
           MISSING=""
-          for p in clang lld llvm make perl file curl xz-utils bison flex; do
+          for p in clang lld llvm make perl file curl xz-utils bison flex libarchive-tools zstd; do
             dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "ok installed" || MISSING="$MISSING $p"
           done
           if [ -z "$MISSING" ]; then
@@ -4611,6 +4695,21 @@ jobs:
         run: |
           if [ -s not-in-release.md ]; then
             { echo ""; cat not-in-release.md; } >> release_notes.md
+          fi
+
+      # Whether the macOS packages are signed and notarized (28.17): the
+      # paragraph the macOS package job wrote (scripts/macos-sign.sh notes).
+      - name: Say in the notes whether the macOS packages are signed
+        run: |
+          NOTE=artifacts/sysmanage-macos-pkg/macos-signing.md
+          if [ -s "$NOTE" ]; then
+            { echo ""; cat "$NOTE"; } >> release_notes.md
+            if grep -q 'is not signed or notarized' "$NOTE"; then
+              echo "::warning::The macOS packages in this release are NOT signed or notarized (no Apple signing secrets)."
+            fi
+          else
+            echo "::warning::The macOS package job wrote no macos-signing.md: the notes say the packages are not signed."
+            printf '\n### macOS package signature\n\n- **The macOS packages are not signed or notarized by Apple.** Check each against its .sha512 file before installing.\n' >> release_notes.md
           fi
 
       - name: Attest build provenance for the release files
