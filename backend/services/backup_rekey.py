@@ -297,7 +297,7 @@ def drop_undo(db: Session, policy: models.BackupPolicy, actor: str) -> models.Ba
     if STORAGE_ABILITY not in jobs.storage_abilities(policy):
         raise RekeyRefused("storage_restate")
     target = backup_signing.target_of(db, policy)
-    storage = jobs.storage_host(db, target)
+    storage = jobs.storage_host(db, target) if target is not None else None
     host = _host(db, policy)
     if storage is None or host is None:
         raise RekeyRefused("no_storage")
@@ -350,8 +350,8 @@ def _queue_apply(db: Session, run: models.BackupRun, policy) -> bool:
     storage = jobs.storage_host(db, target) if target is not None else None
     host = _host(db, policy)
     if storage is None or host is None:
-        run.status = "failed"
-        run.message = _(
+        run.status = "failed"  # type: ignore[assignment]  # classic Column attribute; a str at runtime
+        run.message = _(  # type: ignore[assignment]  # classic Column attribute; a str at runtime
             "The rekey left files for the storage host to put in place, but "
             "this backup has no storage host"
         )
@@ -395,7 +395,7 @@ def _after_apply(db: Session, run: models.BackupRun, policy, result) -> None:
         _queue_check(db, policy)
         return
     if run.status == "ok":
-        run.status = "incomplete"  # never a silent partial apply
+        run.status = "incomplete"  # never a silent partial apply  # type: ignore[assignment]  # classic Column attribute; a str at runtime
     logger.error(
         "Backup policy %s: the storage host's rekey apply ended %s (%d put in "
         "place, %d failed, stopped %s): %s",

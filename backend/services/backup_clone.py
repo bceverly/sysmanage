@@ -626,12 +626,12 @@ def _with_network(run, params: Dict[str, Any], seed: Optional[str]) -> Optional[
 
 
 def _spec_extra(
-    virt, run, vm: Dict[str, Any], params: Dict[str, Any]
+    virt, run, vm: Optional[Dict[str, Any]], params: Dict[str, Any]
 ) -> Dict[str, Any]:
     """restate's ``virt_install`` list for the plan, when the storage host's
     restate gave the VM as data (``vm_spec``) and the engine builds from it;
     logged either way, so the run says which way its VM was sized."""
-    if vm.get("spec") != "vm_spec":
+    if not vm or vm.get("spec") != "vm_spec":
         logger.info(
             "Clone run %s: the VM is sized from restate's build sheet line", run.id
         )
