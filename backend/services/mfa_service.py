@@ -27,7 +27,7 @@ import secrets
 import string
 import time
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional, Tuple, Union
+from typing import List, Optional, Tuple
 
 import pyotp
 from argon2 import PasswordHasher
@@ -244,7 +244,7 @@ def hash_backup_codes(codes: List[str]) -> List[str]:
 
 
 def consume_backup_code(
-    enrollment: Union[UserMfaEnrollment, UserPasskeyPreference], supplied: str
+    enrollment: UserMfaEnrollment | UserPasskeyPreference, supplied: str
 ) -> bool:
     """Look for ``supplied`` in the enrollment's backup-code list.  On
     match: remove the matched hash from the list (one-time use) and

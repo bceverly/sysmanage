@@ -308,3 +308,8 @@ backend/security/pqnative/_pqnative*.so
 # the sha256-verified release binaries.  Local only.
 .venv-supplychain/
 .tools/
+
+# Tokens a lab or debug session wrote to a file (a jwt.txt was committed once)
+jwt.txt
+*.jwt
+*-token.txt
